@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import type * as OsModule from 'node:os'
 import { join } from 'node:path'
@@ -176,17 +176,26 @@ describe.skipIf(process.platform === 'win32')('Antigravity POSIX hook executable
     expect(body.hookEventName).toBe('PreInvocation')
   })
 
-  it('returns after a bounded wait when stdin has no bytes and remains open', async () => {
-    home = mkdtempSync(join(tmpdir(), 'topo-agy-empty-hook-'))
-    const result = await invoke(installedCommand(home, 'PreInvocation'), '', {
-      ...process.env,
-      TOPO_AGENT_HOOK_ENDPOINT: '',
-      TOPO_AGENT_HOOK_PORT: '',
-      TOPO_AGENT_HOOK_TOKEN: '',
-      TOPO_PANE_KEY: ''
-    })
-    expect(result.code).toBe(0)
-    expect(result.stdout).toBe('{}')
-    expect(result.elapsedMs).toBeLessThan(8000)
-  }, 10000)
+  it.each([
+    ['PreToolUse', '{"decision":"ask"}'],
+    ['Stop', '{"decision":""}'],
+    ['PreInvocation', '{}']
+  ])(
+    'outside a Topo pane, %s skips the managed script and returns while stdin stays open',
+    async (event, expectedStdout) => {
+      home = mkdtempSync(join(tmpdir(), 'topo-agy-outside-'))
+      const command = installedCommand(home, event)
+      const marker = join(home, 'script-ran')
+      writeFileSync(
+        join(home, '.topo', 'agent-hooks', 'antigravity-hook.sh'),
+        `#!/bin/sh\n: > ${quotePosixShell(marker)}\n`
+      )
+      const { TOPO_PANE_KEY: _paneKey, ...outsideEnv } = process.env
+      const result = await invoke(command, '{"tool_name":"run_command"}', outsideEnv)
+      expect(result.code).toBe(0)
+      expect(result.stdout).toBe(expectedStdout)
+      expect(existsSync(marker)).toBe(false)
+    },
+    10000
+  )
 })
