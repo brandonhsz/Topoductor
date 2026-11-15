@@ -116,6 +116,8 @@ export type StructuredAgentChatProgram = {
     env: Record<string, string>,
     settings: AcpHostBackendSettings
   ) => Promise<boolean>
+  /** Whether no release Topo can install runs here, so chats start only on `hostAlternative`. */
+  onlyHostAlternative?: () => boolean
 }
 
 export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {
