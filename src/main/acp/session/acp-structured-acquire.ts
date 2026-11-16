@@ -15,6 +15,7 @@ import {
   isAcpReadySession,
   type AcpStructuredChild
 } from './children/acp-structured-child'
+import { acpClientInfo } from '../launch/acp-client-info'
 import type { AcpSessionEvent } from '../protocol/acp-session-events'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import { acpAgentName } from './acp-structured-agent-definitions'
@@ -104,7 +105,7 @@ export async function acquireAcpStructuredSession(input: {
       envToDelete: launch.envToDelete
     },
     {
-      clientInfo: { name: 'topo', version: '1' },
+      clientInfo: acpClientInfo(spec, launch.version ?? null),
       clientCapabilities: spec.dialect.clientCapabilities,
       retryBusyPrompts: spec.agent === 'omp',
       ...(spec.signIn ? { signIn: spec.signIn } : {}),
