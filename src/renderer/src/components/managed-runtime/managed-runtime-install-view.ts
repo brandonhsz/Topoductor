@@ -104,13 +104,15 @@ function settledView(
     note
   })
   const install = t('components.managed-runtime.installShort', 'Install')
-  // A copy found outside Topo already runs; Topo's own, once installed, runs first.
+  // A copy found outside Topo runs; with Topo's already installed, installing again changes nothing.
   if (state.source === 'external') {
     return view(
       t('components.managed-runtime.external', 'Uses the copy of {{agent}} found on this host.', {
         agent
       }),
-      state.available ? t('components.managed-runtime.installManaged', "Install Topo's copy") : null
+      state.available && state.installedVersion === null
+        ? t('components.managed-runtime.installManaged', "Install Topo's copy")
+        : null
     )
   }
   if (state.installedVersion !== null) {
