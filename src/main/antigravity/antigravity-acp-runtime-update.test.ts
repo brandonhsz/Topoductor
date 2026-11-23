@@ -43,7 +43,7 @@ const launch = () =>
     { dataDirectory: data, homePath: data }
   )
 
-it("pins Google's server 1.5.2 on every platform Orca installs it on", () => {
+it("pins Google's server 1.5.2 on every platform Topo installs it on", () => {
   const pin = ANTIGRAVITY_ACP_RUNTIME.pin()
   if (pin === null) {
     return
@@ -55,9 +55,9 @@ it("pins Google's server 1.5.2 on every platform Orca installs it on", () => {
 })
 
 it('keeps chats running on an installed 1.5.0 after the pin moves, and offers the update', async () => {
-  data = mkdtempSync(join(tmpdir(), 'orca-server-update-'))
+  data = mkdtempSync(join(tmpdir(), 'topo-server-update-'))
   const old = await installRelease('1.5.0', 'c'.repeat(64))
-  // Orca's sign-in lives in the chat home, which no release change touches.
+  // Topo's sign-in lives in the chat home, which no release change touches.
   const chatHome = join(data, 'antigravity-chat', 'antigravity-acp')
   mkdirSync(chatHome, { recursive: true })
   writeFileSync(join(chatHome, 'acp_token.json'), '{"signed":"in"}')
@@ -79,7 +79,7 @@ it('launches the updated 1.5.2 once it is installed beside 1.5.0', async () => {
   if (pin === null || !('archiveSha256' in pin)) {
     return
   }
-  data = mkdtempSync(join(tmpdir(), 'orca-server-update-'))
+  data = mkdtempSync(join(tmpdir(), 'topo-server-update-'))
   await installRelease('1.5.0', 'c'.repeat(64))
   const updated = await installRelease('1.5.2', pin.archiveSha256)
 

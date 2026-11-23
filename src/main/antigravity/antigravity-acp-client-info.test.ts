@@ -30,7 +30,7 @@ async function initializeParams(spec: AcpLaunchSpec, version?: string): Promise<
 
 it.each([
   ['the managed server 1.4.1', MANAGED, '1.4.1', ZED],
-  ['the managed server 1.5.1', MANAGED, '1.5.1', TOPO],
+  ['the managed server 1.5.2', MANAGED, '1.5.2', ZED],
   ["the host's agy 1.5.2", HOST, '1.5.2', TOPO],
   ["the host's agy of unknown version", HOST, undefined, ZED],
   ['other agents', GROK, undefined, TOPO]
