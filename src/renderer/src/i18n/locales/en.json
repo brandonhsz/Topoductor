@@ -18688,7 +18688,12 @@
           "runStatusSkippedMissed": "Skipped",
           "runStatusSkippedUnavailable": "Unavailable",
           "runStatusSkippedNeedsInteractiveAuth": "Needs credentials",
-          "runStatusDispatchFailed": "Failed"
+          "runStatusDispatchFailed": "Failed",
+          "runStatusWaitingForInput": "Needs input",
+          "waitingQuestion": "The agent asked a question and is waiting for your answer.",
+          "waitingApproval": "The agent is waiting for you to approve an action.",
+          "waitingHooksReview": "The agent is waiting for you to review new or changed hooks.",
+          "waitingPrompt": "The agent is waiting for your input."
         },
         "runContent": {
           "noOutput": "No output content available."
@@ -18704,7 +18709,8 @@
           "showingSnapshot": "Showing saved run snapshot.",
           "namedWorkspaceGone": "{{name}} no longer available",
           "workspaceGone": "Workspace no longer available",
-          "noWorkspaceLaunched": "No workspace launched"
+          "noWorkspaceLaunched": "No workspace launched",
+          "openSessionToAnswer": "Open session to answer"
         },
         "runWorkspaceDisplay": {
           "notLaunched": "Not launched",
@@ -22645,6 +22651,13 @@
     "startupRegistration": {
       "title": "Topo is ready to notify you",
       "body": "Allow notifications so Topo can alert you when agents finish or terminals need attention."
+    },
+    "automationInput": {
+      "question": "The agent asked a question.",
+      "approval": "The agent needs an approval.",
+      "hooksReview": "The agent is waiting for a hooks review.",
+      "prompt": "The agent is waiting for you.",
+      "title": "Automation {{name}} needs your input"
     }
   },
   "sessionSearch": {
@@ -24514,6 +24527,7 @@
       "agentNoCompletion": "Automation agent did not report completion.",
       "agentInterrupted": "The agent was interrupted before it finished this run.",
       "watchTimedOut": "Topo stopped watching this run after 6h without a completion signal.",
+      "inputWaitTimedOut": "The agent waited for your input longer than this automation allows, so Topo stopped watching the run. Open its session to answer, or raise the wait timeout.",
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",

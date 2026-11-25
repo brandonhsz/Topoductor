@@ -7,6 +7,7 @@ import type { AutomationRunsDashboardEntry } from './automation-runs-dashboard-m
 import {
   formatAutomationDateTimeWithRelative,
   getAutomationRunStatusLabel,
+  getAutomationRunStatusClassName,
   getAutomationRunStatusVariant
 } from './automation-page-parts'
 
@@ -133,7 +134,10 @@ export function AutomationRunsTable({
                         )}
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <Badge variant={getAutomationRunStatusVariant(entry.run.status)}>
+                      <Badge
+                        variant={getAutomationRunStatusVariant(entry.run.status)}
+                        className={getAutomationRunStatusClassName(entry.run.status)}
+                      >
                         {getAutomationRunStatusLabel(entry.run.status, t)}
                       </Badge>
                       <ChevronRight className="size-3.5 text-muted-foreground" />

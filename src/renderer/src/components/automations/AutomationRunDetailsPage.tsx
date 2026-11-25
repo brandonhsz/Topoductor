@@ -18,7 +18,9 @@ import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automat
 import {
   AutomationRunErrorNotice,
   AutomationRunSetupSkippedNotice,
+  AutomationRunWaitingNotice,
   formatAutomationDateTimeWithRelative,
+  getAutomationRunStatusClassName,
   getAutomationRunStatusLabel,
   getAutomationRunStatusVariant
 } from './automation-page-parts'
@@ -85,6 +87,7 @@ export function AutomationRunDetailsPage({
         }
         statusLabel={getAutomationRunStatusLabel(run.status, t)}
         statusVariant={getAutomationRunStatusVariant(run.status)}
+        statusClassName={getAutomationRunStatusClassName(run.status)}
         actions={
           <>
             {canRerun && automation ? (
@@ -110,6 +113,13 @@ export function AutomationRunDetailsPage({
         }
         onBack={onBack}
       >
+        {run.status === 'waiting_for_input' ? (
+          <AutomationRunWaitingNotice
+            className="mb-4"
+            run={run}
+            onOpen={viewState?.canOpen ? onOpenWorkspace : undefined}
+          />
+        ) : null}
         {run.setupSkippedReason === 'setup-changed' ? (
           <AutomationRunSetupSkippedNotice
             className="mb-4"

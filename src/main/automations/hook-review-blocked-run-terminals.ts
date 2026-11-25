@@ -3,6 +3,7 @@ import type {
   AutomationRun
 } from '../../shared/automations/history/automation-run'
 import { automationRunRecency } from '../../shared/automations/history/automation-session-reuse'
+import { automationRunFailure } from '../../shared/automations/history/automation-run-failure-copy'
 import type { Store } from '../persistence/loading-store/store'
 import { runOwnHandle } from './automation-terminal-launch'
 import {
@@ -45,7 +46,8 @@ export async function closeEarlierHookReviewRunTerminals(
     .listAutomationRuns(latest.automationId)
     .filter(
       (run) =>
-        run.error === AGENT_HOOKS_REVIEW_BLOCKED_ERROR &&
+        (run.error === AGENT_HOOKS_REVIEW_BLOCKED_ERROR ||
+          (run.status === 'waiting_for_input' && run.waitingForInput?.kind === 'hooks_review')) &&
         automationRunRecency(run) < automationRunRecency(latest)
     )
   for (const run of stale) {
@@ -60,11 +62,20 @@ export async function closeEarlierHookReviewRunTerminals(
       continue
     }
     try {
+      // Settle a still-waiting run first so its watcher does not report the closed tab as an exit.
+      const waiting = run.status === 'waiting_for_input'
+      if (waiting) {
+        await deps.markDispatchResult({
+          runId: run.id,
+          status: 'dispatch_failed',
+          ...automationRunFailure('hooksReviewBlocked')
+        })
+      }
       await runtime.closeTerminal(handle)
       await deps.markDispatchResult({
         runId: run.id,
-        status: run.status,
-        error: run.error,
+        status: waiting ? 'dispatch_failed' : run.status,
+        ...(waiting ? automationRunFailure('hooksReviewBlocked') : { error: run.error }),
         terminalSessionId: null,
         terminalPaneKey: null,
         terminalPtyId: null
@@ -73,4 +84,21 @@ export async function closeEarlierHookReviewRunTerminals(
       console.warn('[automations] could not close a run stuck on hook review:', error)
     }
   }
+}
+
+/** Fire-and-forget cleanup; a failure only leaves an extra stuck tab open. */
+export function sweepEarlierHookReviewRunTerminals(
+  deps: Omit<Parameters<typeof closeEarlierHookReviewRunTerminals>[0], 'markDispatchResult'> & {
+    service: { markDispatchResult: (result: AutomationDispatchResult) => Promise<AutomationRun> }
+  },
+  latest: AutomationRun
+): void {
+  const { service, ...rest } = deps
+  const markDispatchResult = (result: AutomationDispatchResult) =>
+    service.markDispatchResult(result)
+  void closeEarlierHookReviewRunTerminals({ ...rest, markDispatchResult }, latest).catch(
+    (error: unknown) => {
+      console.warn('[automations] hook-review tab cleanup failed:', error)
+    }
+  )
 }

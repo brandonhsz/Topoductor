@@ -274,6 +274,7 @@ export const AutomationCreate = z.object({
   dtstart: requiredNumber('Missing trigger start time'),
   enabled: OptionalBoolean,
   missedRunGraceMinutes: OptionalPositiveInt,
+  inputWaitTimeoutMinutes: OptionalPositiveInt,
   destination: Destination
 })
 
@@ -298,7 +299,8 @@ export const AutomationUpdateFields = z.object({
   rrule: AutomationSchedule.optional(),
   dtstart: requiredNumber('Missing trigger start time').optional(),
   enabled: OptionalBoolean,
-  missedRunGraceMinutes: OptionalPositiveInt
+  missedRunGraceMinutes: OptionalPositiveInt,
+  inputWaitTimeoutMinutes: OptionalPositiveInt
 })
 
 export const AutomationUpdate = z.object({
