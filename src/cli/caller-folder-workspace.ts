@@ -14,8 +14,10 @@ export type FolderWorkspaceRepoChoice = {
 }
 
 /** The folder workspace whose terminal runs this command, from the env Topo sets on its terminals. */
-export function getCallerFolderWorkspaceKey(): WorkspaceKey | undefined {
-  return [process.env.TOPO_WORKSPACE_ID, process.env.TOPO_WORKTREE_ID]
+export function getCallerFolderWorkspaceKey(
+  env: NodeJS.ProcessEnv = process.env
+): WorkspaceKey | undefined {
+  return [env.TOPO_WORKSPACE_ID, env.TOPO_WORKTREE_ID]
     .map((id) => id?.trim())
     .find((id): id is WorkspaceKey => !!id && parseWorkspaceKey(id)?.type === 'folder')
 }
