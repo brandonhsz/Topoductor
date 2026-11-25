@@ -64,7 +64,7 @@ describe('read-only linked-thread callers', () => {
   })
 
   it('only name methods the host registers', () => {
-    const registered = new Set(ALL_RPC_METHODS.map((method) => method.name))
+    const registered = new Set<string>(ALL_RPC_METHODS.map((method) => method.name))
     for (const method of LINKED_THREAD_READ_ONLY_METHODS) {
       expect(registered.has(method), method).toBe(true)
     }
