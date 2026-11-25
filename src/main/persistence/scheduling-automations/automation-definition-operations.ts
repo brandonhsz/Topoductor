@@ -96,12 +96,8 @@ export function createAutomation(
   })
   refuseManagedTopodHost(operations.state, executionTarget, workspaceSshPin)
   if (options?.destination) {
-    const context = automationProjectionContext(
-      operations.state,
-      operations.storageAuthority,
-      false
-    )
-    assertAutomationDestination(options.destination, context)
+    const ctx = automationProjectionContext(operations.state, operations.storageAuthority, false)
+    assertAutomationDestination(options.destination, ctx)
     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
   }
   const schedulerOwner = getAutomationSchedulerOwner(repo)
@@ -142,6 +138,7 @@ export function createAutomation(
     nextRunAt: nextAutomationOccurrenceAfter(input.rrule, input.dtstart, now),
     missedRunPolicy: 'run_once_within_grace',
     missedRunGraceMinutes: input.missedRunGraceMinutes ?? 720,
+    inputWaitTimeoutMinutes: input.inputWaitTimeoutMinutes,
     createdAt: now,
     updatedAt: now
   }

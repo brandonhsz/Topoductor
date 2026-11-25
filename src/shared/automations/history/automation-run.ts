@@ -5,6 +5,8 @@ export type AutomationRunStatus =
   | 'pending'
   | 'dispatching'
   | 'dispatched'
+  /** Dispatched, but the agent is blocked on the user (question, approval, hooks review). */
+  | 'waiting_for_input'
   | 'completed'
   | 'skipped_precheck'
   | 'skipped_missed'
@@ -23,6 +25,30 @@ export function isFinalAutomationRunStatus(status: AutomationRunStatus): boolean
     status === 'skipped_missed' ||
     status === 'skipped_unavailable' ||
     status === 'skipped_needs_interactive_auth'
+  )
+}
+
+/** Open for growth: readers treat an unknown kind as a generic prompt. */
+export type AutomationRunInputRequestKind = 'question' | 'approval' | 'hooks_review' | 'prompt'
+
+export type AutomationRunInputRequest = {
+  kind: AutomationRunInputRequestKind
+  /** When the agent started waiting; the wait timeout counts from here, across restarts. */
+  since: number
+  /** What the agent asked, when the surface exposes it. */
+  detail: string | null
+}
+
+/** Default for `Automation.inputWaitTimeoutMinutes`. */
+export const DEFAULT_AUTOMATION_INPUT_WAIT_TIMEOUT_MINUTES = 24 * 60
+
+export function automationInputWaitTimeoutMs(minutes: number | undefined): number {
+  return (
+    (typeof minutes === 'number' && Number.isFinite(minutes) && minutes > 0
+      ? minutes
+      : DEFAULT_AUTOMATION_INPUT_WAIT_TIMEOUT_MINUTES) *
+    60 *
+    1000
   )
 }
 
@@ -119,6 +145,10 @@ export type AutomationRun = {
   setupSkippedReason?: AutomationRunSetupSkippedReason
   /** The skipped setup content, so it can be reviewed and approved for later runs. Older hosts omit it. */
   setupSkippedContent?: SetupTrustMismatch
+  /** Present only while `status` is `waiting_for_input`. */
+  waitingForInput?: AutomationRunInputRequest | null
+  /** Total time spent waiting for input; extends the completion watch deadline. Older records omit it. */
+  inputWaitMs?: number
 }
 
 export type AutomationRunSetupSkippedReason = 'setup-changed'
@@ -149,4 +179,6 @@ export type AutomationDispatchResult = {
   dispatchedAt?: number
   setupSkippedReason?: AutomationRunSetupSkippedReason
   setupSkippedContent?: SetupTrustMismatch
+  /** With `waiting_for_input`: what the agent is waiting on. */
+  waitingForInput?: AutomationRunInputRequest | null
 }

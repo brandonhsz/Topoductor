@@ -60,7 +60,12 @@ export function getToneForAutomationRunStatus(status: AutomationRunStatus): Auto
   if (status === 'completed') {
     return 'succeeded'
   }
-  if (status === 'pending' || status === 'dispatching' || status === 'dispatched') {
+  if (
+    status === 'pending' ||
+    status === 'dispatching' ||
+    status === 'dispatched' ||
+    status === 'waiting_for_input'
+  ) {
     return 'running'
   }
   if (status.startsWith('skipped')) {

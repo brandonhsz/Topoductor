@@ -67,6 +67,8 @@ export type Automation = {
   lastRunAt?: number
   missedRunPolicy: AutomationMissedRunPolicy
   missedRunGraceMinutes: number
+  /** How long a run may wait for the user to answer the agent before it fails. Absent means 24h. */
+  inputWaitTimeoutMinutes?: number
   createdAt: number
   updatedAt: number
 }
@@ -97,6 +99,7 @@ export type AutomationCreateInput = {
   dtstart: number
   enabled?: boolean
   missedRunGraceMinutes?: number
+  inputWaitTimeoutMinutes?: number
 }
 
 export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPatch } & Partial<
@@ -121,5 +124,6 @@ export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPa
     | 'dtstart'
     | 'enabled'
     | 'missedRunGraceMinutes'
+    | 'inputWaitTimeoutMinutes'
   >
 >
