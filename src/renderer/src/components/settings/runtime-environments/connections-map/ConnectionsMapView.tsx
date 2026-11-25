@@ -111,8 +111,9 @@ function moveFocus(container: HTMLElement | null, key: string): boolean {
   if (!container || delta === 0) {
     return false
   }
-  const nodes = [...container.querySelectorAll<HTMLButtonElement>('[data-map-node]')]
-  const index = nodes.indexOf(document.activeElement as HTMLButtonElement)
+  const nodes: HTMLElement[] = [...container.querySelectorAll<HTMLElement>('[data-map-node]')]
+  const active = document.activeElement
+  const index = active instanceof HTMLElement ? nodes.indexOf(active) : -1
   const next = nodes[(index + delta + nodes.length) % nodes.length]
   next?.focus()
   return Boolean(next)

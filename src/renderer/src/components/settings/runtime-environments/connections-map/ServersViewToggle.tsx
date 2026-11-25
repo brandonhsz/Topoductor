@@ -24,11 +24,11 @@ export function ServersViewToggle({
         }
       }}
     >
-      <ToggleGroupItem value="list" className="gap-1.5">
+      <ToggleGroupItem value="list">
         <List className="size-3.5" />
         {t('auto.components.settings.connectionsMap.listView', 'List')}
       </ToggleGroupItem>
-      <ToggleGroupItem value="map" className="gap-1.5">
+      <ToggleGroupItem value="map">
         <Network className="size-3.5" />
         {t('auto.components.settings.connectionsMap.mapView', 'Map')}
       </ToggleGroupItem>
