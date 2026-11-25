@@ -19530,7 +19530,24 @@
         "many_other": "풀 리퀘스트 {{count}}개 열림"
       },
       "splitRight": "오른쪽으로 분할",
-      "splitDown": "아래로 분할"
+      "splitDown": "아래로 분할",
+      "signInNotice": {
+        "signsInAgy": "브라우저에서 Google로 agy에 로그인합니다"
+      },
+      "antigravityAuth": {
+        "keepsOwnLogin": "이 채팅은 agy 자체 Google 로그인을 유지합니다. 새 채팅은 다음을 사용합니다: {{method}}.",
+        "apiKeyEnvironment": "환경 변수에서 가져옴",
+        "foundGcloud": "gcloud 로그인도 사용할 수 있습니다.",
+        "foundKey": "Gemini API 키도 사용할 수 있습니다.",
+        "foundKeyAndGcloud": "Gemini API 키와 gcloud 로그인도 사용할 수 있습니다.",
+        "gcloudProject": "프로젝트 {{project}}",
+        "otherWaysMenu": "다른 로그인 방법…",
+        "useGcloudLogin": "gcloud 로그인 사용",
+        "otherWaysLabel": "다른 로그인 방법"
+      },
+      "mcp": {
+        "manage": "MCP 서버 관리"
+      }
     },
     "tab": {
       "bar": {
