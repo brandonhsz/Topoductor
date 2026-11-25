@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto'
+import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { fingerprintAuthenticatedPairingCredential } from '../../rpc/server/pairing/device-principal'
 import type {
   RuntimeRequestPreparation,
@@ -40,6 +41,10 @@ export type OrchestrationEnvironmentTransport = {
     expectedEnvironmentPairingRevision?: number,
     send?: OrchestrationEnvironmentSendOptions
   ): Promise<RuntimeRpcResponse<unknown>>
+  /** How this host dials a paired server itself; linked-thread relays open read-only sockets with it. */
+  pairedConnection?(
+    selector: string
+  ): Promise<{ environmentId: string; name: string; connection: PairedRuntimeConnection }>
   /** Fires when a server's status turns verified, so backed-off relays retry at once. */
   onEnvironmentVerified?(listener: (environmentId: string) => void): () => void
 }
