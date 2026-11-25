@@ -4,7 +4,10 @@ import {
   type RuntimePairingRepairRoute
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { resolveHostDisplay } from '../../../../../../shared/host-display-resolution'
-import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
+import {
+  lastVerifiedRuntimeStatus,
+  type RuntimeEnvironmentStatus
+} from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeStatus } from '../../../../../../shared/runtime-session-contracts'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
@@ -47,6 +50,16 @@ export function useRuntimeServerRowState(
   const runtimeStatusEntry = useAppStore((state) =>
     state.runtimeStatusByEnvironmentId.get(environment.id)
   )
+  return deriveRuntimeServerRowState(environment, details, runtimeStatusEntry, t)
+}
+
+/** The row verdict from one status entry; surfaces showing many servers derive it without a hook each. */
+export function deriveRuntimeServerRowState(
+  environment: PublicKnownRuntimeEnvironment,
+  details: RuntimeHostDetails | undefined,
+  runtimeStatusEntry: RuntimeEnvironmentStatus | undefined,
+  t: Translate = translate
+): RuntimeServerRowState {
   // Share the host verdict across Settings surfaces: an unverifiable probe can leave transport connected, so raw entry.status would offer Connect while repository setup still reports reachability.
   const entryReachable =
     runtimeStatusEntry !== undefined &&
