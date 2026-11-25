@@ -14,7 +14,7 @@ export function LinkedThreadReadOnlyBadge({
 }): React.JSX.Element {
   const t = useTranslate()
   return (
-    <Badge variant="outline" className="max-w-full text-muted-foreground" data-linked-thread-badge>
+    <Badge variant="outline" className="max-w-full" data-linked-thread-badge>
       <Eye />
       <span className="truncate">
         {t('components.linkedThreads.readOnlyBadge', 'Read-only · {{origin}} via {{relay}}', {
