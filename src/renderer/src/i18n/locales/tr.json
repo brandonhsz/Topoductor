@@ -20218,7 +20218,24 @@
         "many_other": "{{count}} pull request oluşturuldu"
       },
       "splitRight": "Sağa Böl",
-      "splitDown": "Aşağı Böl"
+      "splitDown": "Aşağı Böl",
+      "signInNotice": {
+        "signsInAgy": "agy oturumunu tarayıcınızda Google ile açar"
+      },
+      "antigravityAuth": {
+        "keepsOwnLogin": "Bu sohbet agy’nin kendi Google oturumunu kullanmaya devam eder. Yeni sohbetlerde kullanılacak yöntem: {{method}}.",
+        "apiKeyEnvironment": "Ortamınızdan",
+        "foundGcloud": "gcloud oturumunuz da kullanılabilir.",
+        "foundKey": "Gemini API anahtarınız da kullanılabilir.",
+        "foundKeyAndGcloud": "Gemini API anahtarınız ve gcloud oturumunuz da kullanılabilir.",
+        "gcloudProject": "Proje: {{project}}",
+        "otherWaysMenu": "Diğer oturum açma yolları…",
+        "useGcloudLogin": "gcloud oturumunuzu kullanın",
+        "otherWaysLabel": "Diğer oturum açma yolları"
+      },
+      "mcp": {
+        "manage": "MCP sunucularını yönet"
+      }
     },
     "tab": {
       "bar": {
