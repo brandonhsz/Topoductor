@@ -174,8 +174,10 @@ export type AcpDialect = {
   withheldCommands?: readonly string[]
   /** Which sign-in a not-signed-in chat needs; absent is the agent's usual one. */
   signInAccount?: AgentSessionAccountKind
-  /** Which session rows are the agent's own built-ins, as this process's initialize response proves. */
-  builtinCommands?(initialized: InitializeResponse): (command: AvailableCommand) => boolean
+  /** Which session rows are the agent's own built-ins, given this process's initialize response. */
+  builtinCommands?(
+    initialized: InitializeResponse
+  ): (command: AvailableCommand, reported: readonly AvailableCommand[]) => boolean
 }
 
 export type AcpChildStops = { subagents: boolean; backgroundTasks: boolean }
