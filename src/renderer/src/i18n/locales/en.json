@@ -24603,7 +24603,8 @@
       "chooseAutomation": "Automation",
       "refresh": "Refresh queue",
       "noAutomations": "Create an automation to give it a work queue.",
-      "loading": "Loading queue…"
+      "loading": "Loading queue…",
+      "itemLabelPlaceholder": "OP-46"
     }
   },
   "codeHost": {

@@ -59,7 +59,7 @@ export function AutomationQueueAddItemPopover({
               autoFocus
               required
               maxLength={120}
-              placeholder="OP-46"
+              placeholder={t('automations.queue.itemLabelPlaceholder', 'OP-46')}
               value={draft.label}
               onChange={(event) => setDraft({ ...draft, label: event.target.value })}
             />

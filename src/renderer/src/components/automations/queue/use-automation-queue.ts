@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { toast } from 'sonner'
+import { installWindowVisibilityInterval } from '@/lib/window-visibility-interval'
 import type {
   AutomationQueueItemInput,
   AutomationQueueStatus
@@ -78,11 +79,15 @@ export function useAutomationQueue({
         ? previous
         : { status: null, error: null, loading: true }
     )
-    void load()
-    const timer = setInterval(() => void load(), AUTOMATION_QUEUE_POLL_MS)
+    // Loads now, stops while the window is hidden and slows while unfocused.
+    const uninstall = installWindowVisibilityInterval({
+      run: () => void load(),
+      intervalMs: AUTOMATION_QUEUE_POLL_MS,
+      slowWhileUnfocused: true
+    })
     return () => {
       cancelled = true
-      clearInterval(timer)
+      uninstall()
     }
   }, [automationId, enabled, hostKey, reloadToken])
 
@@ -92,15 +97,15 @@ export function useAutomationQueue({
       if (!current || !automationId) {
         return false
       }
-      try {
-        await change(current, automationId)
-        return true
-      } catch (error) {
-        toast.error(message(error))
-        return false
-      } finally {
-        refresh()
-      }
+      const ok = await change(current, automationId).then(
+        () => true,
+        (error: unknown) => {
+          toast.error(message(error))
+          return false
+        }
+      )
+      refresh()
+      return ok
     },
     [automationId, refresh]
   )
