@@ -84,7 +84,7 @@ export function useAutomationsPageEscape({
         return
       }
 
-      if (pageView === 'runs') {
+      if (pageView === 'runs' || pageView === 'queue') {
         event.preventDefault()
         setPageView('automations')
         return

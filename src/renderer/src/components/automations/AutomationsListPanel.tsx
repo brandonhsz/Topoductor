@@ -114,6 +114,7 @@ export type AutomationsListPanelProps = {
   onRefresh: () => void
   isRefreshing: boolean
   onOpenRuns: () => void
+  onOpenQueue?: () => void
 }
 
 export function AutomationsListPanel(props: AutomationsListPanelProps): React.JSX.Element {
@@ -164,7 +165,8 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
     onOpenDetail,
     onRefresh,
     isRefreshing,
-    onOpenRuns
+    onOpenRuns,
+    onOpenQueue
   } = props
   const listRef = useRef<HTMLDivElement>(null)
   // Use the Filters toolbar as focus fallback now that it owns host controls.
@@ -310,6 +312,7 @@ export function AutomationsListPanel(props: AutomationsListPanelProps): React.JS
         onRefresh={onRefresh}
         isRefreshing={isRefreshing}
         onOpenRuns={onOpenRuns}
+        onOpenQueue={onOpenQueue}
         openCreateDialog={openCreateDialog}
         canCreateAutomation={canCreateAutomation}
       />

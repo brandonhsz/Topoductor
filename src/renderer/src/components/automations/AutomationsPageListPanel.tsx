@@ -119,6 +119,7 @@ export function AutomationsPageListPanel({
         hostCatalog.selectHost({ kind: 'all' })
         setPageView('runs')
       }}
+      onOpenQueue={() => setPageView('queue')}
     />
   )
 }

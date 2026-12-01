@@ -2,6 +2,6 @@
 export type AutomationPaneTab = 'overview' | 'runs'
 
 /** Top-level surface within Automations. */
-export type AutomationsPageView = 'automations' | 'runs' | 'run'
+export type AutomationsPageView = 'automations' | 'runs' | 'run' | 'queue'
 
 export type AutomationRunPageOrigin = 'runs' | 'automation'

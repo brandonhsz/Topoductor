@@ -4,6 +4,7 @@ import { AutomationOwnerConflictNotice } from './AutomationOwnerConflictNotice'
 import { AutomationsPageBreadcrumb } from './AutomationsPageBreadcrumb'
 import type { AutomationHostRecoveryAction } from './automation-host-status-descriptors'
 import type { AutomationActionNotice } from './automation-row-action-dispatch'
+import type { AutomationsPageView } from './automation-page-state'
 
 export function AutomationsPageTopBar({
   pageView,
@@ -17,7 +18,7 @@ export function AutomationsPageTopBar({
   showRunsDashboard,
   showAutomationDetails
 }: {
-  pageView: 'automations' | 'runs' | 'run'
+  pageView: AutomationsPageView
   isDetailOpen: boolean
   selectedAutomationName?: string
   runPageOrigin: 'automation' | 'runs'
@@ -35,7 +36,9 @@ export function AutomationsPageTopBar({
         className="flex shrink-0 items-center px-3 pb-3 md:px-5"
         style={{ paddingRight: 'max(0.75rem, var(--window-controls-width, 0px))' }}
       >
-        {pageView === 'runs' || pageView === 'run' ? (
+        {pageView === 'queue' ? (
+          <AutomationsPageBreadcrumb current="queue" onBackToAutomations={showAutomationsList} />
+        ) : pageView === 'runs' || pageView === 'run' ? (
           <AutomationsPageBreadcrumb
             current={pageView}
             onBackToAutomations={showAutomationsList}
