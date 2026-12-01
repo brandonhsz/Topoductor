@@ -9,14 +9,16 @@ const MAX_LINEAGE_DEPTH = 32
 
 export type AutomationHarnessRunRef = Pick<HarnessRun, 'id' | 'worktreeId' | 'status'>
 
+type ScopedRun = Pick<AutomationRun, 'automationId' | 'workspaceId' | 'status'>
+
 export type AutomationWorkScopeInput = {
   automationId: string
-  runs: readonly AutomationRun[]
-  worktreeMeta: Readonly<Record<string, WorktreeMeta>>
-  lineage: Readonly<Record<string, WorktreeLineage>>
+  runs: readonly ScopedRun[]
+  worktreeMeta: Readonly<Record<string, Pick<WorktreeMeta, 'automationProvenance'>>>
+  lineage: Readonly<Record<string, Pick<WorktreeLineage, 'parentWorktreeId'>>>
 }
 
-export function isActiveAutomationRun(run: AutomationRun): boolean {
+export function isActiveAutomationRun(run: Pick<AutomationRun, 'status'>): boolean {
   return run.status === 'pending' || run.status === 'dispatching' || run.status === 'dispatched'
 }
 
