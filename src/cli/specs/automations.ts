@@ -1,5 +1,6 @@
 import type { CommandSpec } from '../args'
 import { GLOBAL_FLAGS } from '../args'
+import { AUTOMATION_QUEUE_COMMAND_SPECS } from './automation-queue'
 
 const AUTOMATION_TARGET_FLAGS = [
   'repo',
@@ -90,16 +91,19 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       ...AUTOMATION_PRECHECK_FLAGS,
       ...AUTOMATION_TARGET_FLAGS,
       ...AUTOMATION_SCHEDULE_FLAGS,
-      ...AUTOMATION_STATE_FLAGS
+      ...AUTOMATION_STATE_FLAGS,
+      'max-parallel-runs'
     ],
     positionalArgs: ['id'],
     notes: [
-      'Use --setup run|skip only for new-per-run automations. Omit it to preserve the saved setup choice.'
+      'Use --setup run|skip only for new-per-run automations. Omit it to preserve the saved setup choice.',
+      'Use --max-parallel-runs <1-8> to skip scheduled checks (recorded as at capacity) while that many of its Harness flows or runs are active, including flows in workspaces created from its run workspaces; --max-parallel-runs none removes the limit, which is the default.'
     ],
     examples: [
       'topo automations edit 2f9e... --disabled',
       'topo automations edit --id 2f9e... --trigger "30 * * * *" --json',
-      'topo automations edit 2f9e... --extra-agent-args='
+      'topo automations edit 2f9e... --extra-agent-args=',
+      'topo automations edit 2f9e... --max-parallel-runs 2'
     ]
   },
   {
@@ -142,5 +146,6 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'topo automations runs --id 2f9e... --json',
       'topo automations runs --limit 20 --json'
     ]
-  }
+  },
+  ...AUTOMATION_QUEUE_COMMAND_SPECS
 ]

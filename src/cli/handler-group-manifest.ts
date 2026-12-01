@@ -7,6 +7,7 @@ import { SERVE_PAIRING_HANDLER_GROUPS } from './serve-pairing-handler-groups'
 import { PLUGIN_HANDLER_GROUPS } from './plugin-handler-groups'
 import { HOST_HANDLER_GROUPS } from './host-handler-groups'
 import { WORKTREE_HANDLER_GROUPS } from './worktree-handler-groups'
+import { AUTOMATION_QUEUE_COMMAND_KEYS } from './specs/automation-queue'
 
 export type HandlerGroup = {
   name: string
@@ -62,7 +63,8 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'automations edit',
       'automations remove',
       'automations run',
-      'automations runs'
+      'automations runs',
+      ...AUTOMATION_QUEUE_COMMAND_KEYS
     ],
     load: async () => (await import('./handlers/automations.js')).AUTOMATION_HANDLERS
   },
