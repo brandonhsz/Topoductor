@@ -3,6 +3,7 @@ import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { MobilePane } from './MobilePane'
 import {
+  getDeviceApprovalSearchEntry,
   getMobileOverviewSearchEntry,
   getMobileSidebarShortcutSearchEntry
 } from './mobile-settings-search'
@@ -10,6 +11,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { DeviceApprovalsSection } from '../runtime-environments/pairing/device-approvals-section'
 
 const TOPO_IOS_APP_STORE_URL = 'https://apps.apple.com/app/topo-ide/id6766130217'
 const TOPO_ANDROID_APK_URL = 'https://www.onorca.dev/download/android'
@@ -88,6 +90,18 @@ export function MobileSettingsPane(): React.JSX.Element {
 
       <SettingsGroup>
         <MobilePane />
+      </SettingsGroup>
+
+      <SettingsGroup>
+        <SearchableSetting
+          title={getDeviceApprovalSearchEntry().title}
+          description={getDeviceApprovalSearchEntry().description}
+          keywords={getDeviceApprovalSearchEntry().keywords}
+          className="py-3"
+          id="device-approvals"
+        >
+          <DeviceApprovalsSection />
+        </SearchableSetting>
       </SettingsGroup>
     </div>
   )

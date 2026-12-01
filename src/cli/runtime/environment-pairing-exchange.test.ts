@@ -32,4 +32,41 @@ describe('exchangeCliPairingCode', () => {
       })
     }
   })
+
+  it('waits while the host holds this device for approval, then continues', async () => {
+    const pending = {
+      ok: false,
+      error: {
+        code: 'device_approval_pending',
+        message: 'waiting',
+        data: { approvalCode: 'K7QM-2XFD', expiresAt: 1 }
+      }
+    }
+    const send = vi
+      .fn()
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValueOnce(pending)
+      .mockResolvedValueOnce({ ok: true, result: { capabilities: [] } })
+    const onWaiting = vi.fn()
+    await expect(exchangeCliPairingCode(pairingCode, send, { pollMs: 0, onWaiting })).resolves.toBe(
+      pairingCode
+    )
+    expect(send).toHaveBeenCalledTimes(3)
+    expect(onWaiting).toHaveBeenCalledOnce()
+    expect(onWaiting.mock.calls[0]![0]).toContain('topo pair approve K7QM-2XFD')
+  })
+
+  it('stops with the host’s verdict when the device is denied', async () => {
+    const send = vi.fn().mockResolvedValue({
+      ok: false,
+      error: {
+        code: 'device_approval_denied',
+        message: 'denied',
+        data: { approvalCode: 'K7QM-2XFD', expiresAt: 1 }
+      }
+    })
+    await expect(
+      exchangeCliPairingCode(pairingCode, send, { pollMs: 0, onWaiting: vi.fn() })
+    ).rejects.toMatchObject({ code: 'device_approval_denied' })
+  })
 })
