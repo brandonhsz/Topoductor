@@ -215,7 +215,14 @@ export function RuntimeHostAccessForm({
       </p>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onCancel}
+          // Waiting on the other host's approval can be abandoned.
+          disabled={busy && failure?.kind !== 'device-approval-pending'}
+        >
           {t('auto.components.settings.RuntimeHostAccessForm.cancel', 'Cancel')}
         </Button>
         <Button type="submit" size="sm" disabled={!canSubmit}>

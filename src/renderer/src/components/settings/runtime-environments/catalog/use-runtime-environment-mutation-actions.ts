@@ -1,4 +1,4 @@
-import { useState, type MutableRefObject } from 'react'
+import { useRef, useState, type MutableRefObject } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store/index'
@@ -10,6 +10,8 @@ import { defaultServerNameForAccessLink } from '../../../../../../shared/remote-
 import { forgetCachedRuntimeHostDetails } from './use-runtime-environment-catalog'
 import type { RuntimeHostAccessFailure } from '../../../runtime-access/RuntimeHostAccessFailureAlert'
 import { warnWslHostServerStop } from '../../../sidebar/wsl-host-removal'
+import { retryWhileAwaitingDeviceApproval } from '@/lib/device-approval-wait'
+import { deviceApprovalRefusalMessage } from '../../../../../../shared/remote-runtime/pairing/device-approval-contract'
 
 type RuntimeEnvironmentMutationActionParams = {
   settings: GlobalSettings
@@ -38,11 +40,14 @@ export function useRuntimeEnvironmentMutationActions({
   const [name, setName] = useState('')
   const [pairingCode, setPairingCode] = useState('')
   const [addServerFailure, setAddServerFailure] = useState<RuntimeHostAccessFailure | null>(null)
+  // Bumped to abandon a pairing that is waiting on the other host's approval.
+  const approvalWaitGenerationRef = useRef(0)
 
   const closeAddServerForm = (): void => {
-    if (isSaving) {
+    if (isSaving && addServerFailure?.kind !== 'device-approval-pending') {
       return
     }
+    approvalWaitGenerationRef.current += 1
     setAddServerFormOpen(false)
     setName('')
     setPairingCode('')
@@ -67,11 +72,28 @@ export function useRuntimeEnvironmentMutationActions({
     setIsSaving(true)
     try {
       // Main distinguishes duplicate names from refreshing the same saved server.
-      const result = await window.api.runtimeEnvironments.verifyAndAddFromPairingCode({
-        name: trimmedName,
-        pairingCode: trimmedPairingCode,
-        allowLoopback
-      })
+      const generation = ++approvalWaitGenerationRef.current
+      const result = await retryWhileAwaitingDeviceApproval(
+        () =>
+          window.api.runtimeEnvironments.verifyAndAddFromPairingCode({
+            name: trimmedName,
+            pairingCode: trimmedPairingCode,
+            allowLoopback
+          }),
+        {
+          isCancelled: () =>
+            !mountedRef.current || generation !== approvalWaitGenerationRef.current,
+          onWaiting: (approval) =>
+            setAddServerFailure({
+              kind: 'device-approval-pending',
+              message: deviceApprovalRefusalMessage(approval),
+              approval
+            })
+        }
+      )
+      if (!result) {
+        return
+      }
       if (!result.ok) {
         if (mountedRef.current) {
           setAddServerFailure(result)
@@ -79,6 +101,7 @@ export function useRuntimeEnvironmentMutationActions({
         return
       }
       if (mountedRef.current) {
+        setAddServerFailure(null)
         setName('')
         setPairingCode('')
       }

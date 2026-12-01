@@ -32,5 +32,47 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
       'topo pair --address 100.64.1.20',
       'topo pair --mobile --rotate --json'
     ]
+  },
+  {
+    path: ['pair', 'requests'],
+    summary: 'List devices waiting for approval to use this Topo',
+    usage: 'topo pair requests [--json]',
+    allowedFlags: [...GLOBAL_FLAGS],
+    notes: [
+      'Only appears when approval is required (topo pair require-approval on). A device that redeems a pairing link then waits here, showing a code, until it is approved or denied.',
+      'Requests expire after 10 minutes; the device then needs a new pairing link.'
+    ],
+    examples: ['topo pair requests', 'topo pair requests --json']
+  },
+  {
+    path: ['pair', 'approve'],
+    summary: 'Approve a device waiting to use this Topo',
+    usage: 'topo pair approve <code> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'code'],
+    positionalArgs: ['code'],
+    notes: ['Check that the code matches the one the waiting device shows before approving.'],
+    examples: ['topo pair approve K7QM-2XFD']
+  },
+  {
+    path: ['pair', 'deny'],
+    summary: 'Deny a device waiting to use this Topo',
+    usage: 'topo pair deny <code> [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'code'],
+    positionalArgs: ['code'],
+    destructive: true,
+    notes: ['A denied device stays out until it pairs again with a new link.'],
+    examples: ['topo pair deny K7QM-2XFD']
+  },
+  {
+    path: ['pair', 'require-approval'],
+    summary: 'Show or set whether newly paired devices need approval on this host',
+    usage: 'topo pair require-approval [on|off] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'state'],
+    positionalArgs: ['state'],
+    notes: [
+      'Off by default. When on, a device that redeems a pairing link gets no access until someone approves it here (topo pair approve) or in Settings.',
+      'Devices that already paired keep their access.'
+    ],
+    examples: ['topo pair require-approval', 'topo pair require-approval on']
   }
 ]

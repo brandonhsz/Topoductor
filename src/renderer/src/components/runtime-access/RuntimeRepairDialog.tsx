@@ -14,6 +14,8 @@ import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useMountedRef } from '@/hooks/useMountedRef'
+import { retryWhileAwaitingDeviceApproval } from '@/lib/device-approval-wait'
+import { deviceApprovalRefusalMessage } from '../../../../shared/remote-runtime/pairing/device-approval-contract'
 import { useTranslate } from '@/i18n/use-translate'
 import { translateHostAccessLinkError } from '@/lib/remote-pairing-copy'
 import { refreshRuntimeEnvironmentCatalog } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
@@ -81,10 +83,25 @@ function RuntimeRepairForm({
     setBusy(true)
     setFailure(null)
     try {
-      const result = await window.api.runtimeEnvironments.repairFromPairingCode({
-        selector: environmentId,
-        pairingCode: accessLink.trim()
-      })
+      const result = await retryWhileAwaitingDeviceApproval(
+        () =>
+          window.api.runtimeEnvironments.repairFromPairingCode({
+            selector: environmentId,
+            pairingCode: accessLink.trim()
+          }),
+        {
+          isCancelled: () => !mountedRef.current,
+          onWaiting: (approval) =>
+            setFailure({
+              kind: 'device-approval-pending',
+              message: deviceApprovalRefusalMessage(approval),
+              approval
+            })
+        }
+      )
+      if (!result) {
+        return
+      }
       if (!result.ok) {
         if (mountedRef.current) {
           setFailure(result)
