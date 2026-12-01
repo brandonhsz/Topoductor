@@ -81,7 +81,7 @@ export function AutomationQueueAddItemPopover({
             </Label>
             <Input
               id="automation-queue-workspace"
-              className="font-mono text-xs"
+              variant="code"
               maxLength={2000}
               placeholder={t('automations.queue.itemWorkspacePlaceholder', 'Workspace id')}
               value={draft.worktreeId}

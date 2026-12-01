@@ -56,7 +56,7 @@ export function AutomationQueueSourceCard({
       aria-label={t('automations.queue.sourceLabel', 'Queue source')}
       className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded-xl border border-border bg-card px-4 py-3"
     >
-      <div className="flex min-w-0 flex-1 flex-col">
+      <div className="flex min-w-0 flex-1 basis-72 flex-col">
         <span className="truncate text-sm font-semibold">{name}</span>
         <span className="truncate text-xs text-muted-foreground">
           {[hostLabel, scheduleLabel].filter(Boolean).join(' · ')}

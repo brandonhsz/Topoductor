@@ -51,33 +51,34 @@ export function AutomationQueueFlowSheet({
   const worktreeId = flow?.worktreeId ?? null
   return (
     <Sheet open={flow !== null} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 sm:max-w-md">
+      <SheetContent side="right" className="flex w-full flex-col sm:max-w-md">
         {flow ? (
           <>
-            <SheetHeader className="border-b border-border pr-10">
-              <SheetDescription className="flex items-center gap-1.5 text-xs">
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'size-2 rounded-full',
-                    live ? 'bg-workspace-status-progress' : 'bg-workspace-status-done'
-                  )}
-                />
-                <span className="font-medium text-foreground">
-                  {live
-                    ? t('automations.queue.outcomeRunning', 'Running')
-                    : t('automations.queue.flowEnded', 'Ended')}
-                </span>
-                <span>
-                  · {formatQueueElapsed((flow.endedAt ?? now) - flow.startedAt, intlLocale)}
+            <div className="border-b border-border pr-8">
+              <SheetHeader>
+                <SheetDescription>
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'mr-1.5 inline-block size-2 rounded-full',
+                      live ? 'bg-workspace-status-progress' : 'bg-workspace-status-done'
+                    )}
+                  />
+                  <span className="font-medium text-foreground">
+                    {live
+                      ? t('automations.queue.outcomeRunning', 'Running')
+                      : t('automations.queue.flowEnded', 'Ended')}
+                  </span>
+                  {' · '}
+                  {formatQueueElapsed((flow.endedAt ?? now) - flow.startedAt, intlLocale)}
                   {flow.repoName ? ` · ${flow.repoName}` : ''}
-                </span>
-              </SheetDescription>
-              <SheetTitle className="text-base">
-                <span className="mr-2 font-mono text-sm">{flow.label}</span>
-                {flow.title}
-              </SheetTitle>
-            </SheetHeader>
+                </SheetDescription>
+                <SheetTitle>
+                  <span className="mr-2 font-mono text-sm">{flow.label}</span>
+                  {flow.title}
+                </SheetTitle>
+              </SheetHeader>
+            </div>
             <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto p-4">
               <dl className="grid grid-cols-[6rem_1fr] gap-x-3 gap-y-2">
                 <DetailRow term={t('automations.queue.flow', 'Flow')}>{flow.flowName}</DetailRow>
@@ -141,9 +142,9 @@ export function AutomationQueueFlowSheet({
                     {t('automations.queue.activity', 'Latest agent activity')}
                   </h3>
                   <div className="flex flex-col gap-1 rounded-md border border-border bg-muted/40 p-3 text-xs">
-                    {flow.activity.map((line, index) => (
-                      <span key={index}>{line}</span>
-                    ))}
+                    {flow.activity.length > 0 ? (
+                      <p className="whitespace-pre-line">{flow.activity.join('\n')}</p>
+                    ) : null}
                     {flow.error ? <span className="text-destructive">{flow.error}</span> : null}
                   </div>
                 </section>
