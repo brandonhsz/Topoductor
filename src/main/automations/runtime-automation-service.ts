@@ -9,6 +9,7 @@ import type { Store } from '../persistence/loading-store/store'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { AutomationService } from './service'
+import { getHarnessRunService } from '../harness/harness-run-registry'
 import { createRunTerminalRetention, type RunTerminalRetention } from './run-terminal-retention'
 import {
   getTuiAgentDetectCommands,
@@ -48,6 +49,7 @@ export function createRuntimeAutomationService(input: {
   const service = new AutomationService(store, {
     claudeUsage,
     codexUsage,
+    harnessRuns: async () => (await getHarnessRunService()?.listRuns()) ?? [],
     terminalObserver: {
       ...observer,
       resolveRunTerminal: (run) => {

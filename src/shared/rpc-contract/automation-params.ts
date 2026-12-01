@@ -16,6 +16,10 @@ import {
   MAX_AUTOMATION_PRECHECK_TIMEOUT_SECONDS,
   normalizeAutomationPrecheckTimeoutSeconds
 } from '../automations/launch/automation-precheck'
+import {
+  MAX_AUTOMATION_PARALLEL_RUNS,
+  MIN_AUTOMATION_PARALLEL_RUNS
+} from '../automations/queue/automation-queue-types'
 
 export const TuiAgent = requiredString('Missing provider').refine(isTuiAgent, {
   message: 'Unknown provider'
@@ -277,6 +281,15 @@ export const AutomationCreate = z.object({
   destination: Destination
 })
 
+export const AutomationMaxParallelRuns = z
+  .number({ message: 'Parallel runs must be a number.' })
+  .int('Parallel runs must be a whole number.')
+  .min(MIN_AUTOMATION_PARALLEL_RUNS, 'Parallel runs must be at least 1.')
+  .max(
+    MAX_AUTOMATION_PARALLEL_RUNS,
+    `Parallel runs must be at most ${MAX_AUTOMATION_PARALLEL_RUNS}.`
+  )
+
 export const AutomationUpdateFields = z.object({
   name: OptionalString,
   prompt: OptionalString,
@@ -298,7 +311,9 @@ export const AutomationUpdateFields = z.object({
   rrule: AutomationSchedule.optional(),
   dtstart: requiredNumber('Missing trigger start time').optional(),
   enabled: OptionalBoolean,
-  missedRunGraceMinutes: OptionalPositiveInt
+  missedRunGraceMinutes: OptionalPositiveInt,
+  // Null clears the limit; omitted keeps it.
+  maxParallelRuns: AutomationMaxParallelRuns.nullable().optional()
 })
 
 export const AutomationUpdate = z.object({

@@ -39,9 +39,9 @@ import {
   automationContextAfterUpdate,
   getAutomationSchedulerOwner,
   applyAutomationSetupTrust,
-  normalizeAutomationSessionReuse,
   normalizeAutomationSetupDecisionForWorkspaceMode
 } from './automation-context-migration'
+import { maxParallelRunsAfterUpdate } from '../../../shared/automations/queue/automation-queue-types'
 import { refuseManagedTopodHost } from '../../automations/topod-fenced-automation'
 import {
   automationProjectionContext,
@@ -58,11 +58,7 @@ export type AutomationDefinitionOperations = {
   recordAutomationRunsMutation?: (runs: readonly AutomationRun[]) => void
 }
 
-export function listAutomations(state: PersistedState): Automation[] {
-  return (state.automations ?? [])
-    .map((automation) => automationWithLaunchSetup(normalizeAutomationSessionReuse(automation)))
-    .sort((left, right) => left.name.localeCompare(right.name))
-}
+export { listAutomations } from './automation-definition-listing'
 
 export function createAutomation(
   operations: AutomationDefinitionOperations,
@@ -260,6 +256,7 @@ export function updateAutomation(
       workspaceMode === 'existing'
         ? (updates.reuseSession ?? current.reuseSession ?? false)
         : false,
+    maxParallelRuns: maxParallelRunsAfterUpdate(current, definedUpdates),
     rrule,
     dtstart,
     nextRunAt: scheduleChanged

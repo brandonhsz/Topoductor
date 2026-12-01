@@ -211,6 +211,11 @@ export class RuntimeAutomationController {
     })
   }
 
+  /** Null until the scheduler starts; queue status needs its view of live flows. */
+  get scheduler(): AutomationService | null {
+    return this.service
+  }
+
   assertOwner(
     id: string,
     expectedOwner: AutomationOwnerPrecondition | undefined,

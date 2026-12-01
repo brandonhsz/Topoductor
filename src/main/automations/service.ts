@@ -36,6 +36,8 @@ import {
   recordUnevaluableAutomation
 } from './dispatch-refusal'
 import type { RunTerminalRetention } from './run-terminal-retention'
+import type { HarnessRun } from '../../shared/harness/harness-run-types'
+import { AutomationWorkTracker } from './automation-work-tracker'
 import type {
   AutomationsChangedPayload,
   PublishAutomationsChanged
@@ -61,6 +63,8 @@ export class AutomationService {
   private readonly publish: PublishAutomationsChanged | null
   private readonly runs: AutomationRunWriter
   private readonly completionWatcher: AutomationRunCompletionWatcher | null
+  /** Counts each automation's live flows for its parallel-run limit and Queue view. */
+  readonly work: AutomationWorkTracker
   /** Desktop automation traffic holds this lease to defer queued external probes. */
   externalProbePriority: (<T>(run: () => T) => T) | null = null
 
@@ -76,6 +80,8 @@ export class AutomationService {
       terminalObserver?: AutomationRunTerminalObserver
       onAutomationsChanged?: PublishAutomationsChanged
       runTerminalRetention?: (service: AutomationService) => RunTerminalRetention
+      /** Harness flows on this host; they count toward an automation's parallel-run limit. */
+      harnessRuns?: () => Promise<readonly HarnessRun[]>
     } = {}
   ) {
     this.store = store
@@ -86,6 +92,7 @@ export class AutomationService {
     this.terminalLauncher = opts.terminalLauncher ?? null
     this.chatDispatcher = opts.chatDispatcher ?? null
     this.publish = opts.onAutomationsChanged ?? null
+    this.work = new AutomationWorkTracker(store, opts.harnessRuns ?? (async () => []))
     this.runs = createAutomationRunWriter(store, this.publish)
     this.completionWatcher = opts.terminalObserver
       ? new AutomationRunCompletionWatcher({
@@ -270,12 +277,7 @@ export class AutomationService {
     const target = this.resolveTarget(automation)
     const canDispatch = Boolean(this.availableLauncher())
     const refusal = await describeScheduledTickRefusal(this.store, { target, canDispatch })
-    // Once WSL owns the schedule, avoid churning skips on the retained local copy.
-    if (refusal?.errorCode === 'wslMoveOwnedByHost') {
-      await this.runs.advanceNextRun(automation.id, now)
-      return
-    }
-    if (refusal && (await this.runs.repeatSkip(automation.id, refusal.error, scheduledFor))) {
+    if (await this.work.skipScheduledTick(this.runs, automation, scheduledFor, refusal)) {
       await this.runs.advanceNextRun(automation.id, now)
       return
     }
