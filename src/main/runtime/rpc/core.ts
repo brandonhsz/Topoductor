@@ -25,6 +25,11 @@ import type { RpcCallerIdentity } from './rpc-caller-identity'
 import type { TopodPeerDesktopsResult } from '../../../shared/topod-peer-desktops-contract'
 import type { RpcBinarySender } from './rpc-binary-sender'
 import type { RpcMethodPermission } from './rpc-method-permission'
+import type {
+  DeviceApprovalDecisionResult,
+  DeviceApprovalPolicy,
+  DeviceApprovalRequest
+} from '../../../shared/remote-runtime/pairing/device-approval-contract'
 import type { TopodFeatureRequirement } from './topod-feature-readiness'
 import type {
   RegisterDeviceKeyParams,
@@ -53,6 +58,14 @@ export type PairingRpcContext = {
 // Mints new pairing credentials, so only the host owner's local transport provides it.
 export type PairingOffersRpcContext = {
   create(params: PairingCreateOfferParams): Promise<PairingCreateOfferResult>
+}
+
+// Decides who may use this host, so only the host owner's local transport provides it.
+export type DeviceApprovalsRpcContext = {
+  list(): DeviceApprovalRequest[]
+  decide(code: string, decision: 'approve' | 'deny'): DeviceApprovalDecisionResult
+  getPolicy(): DeviceApprovalPolicy
+  setPolicy(policy: DeviceApprovalPolicy): DeviceApprovalPolicy
 }
 
 export type RpcEnvelopeMeta = {
@@ -158,6 +171,7 @@ export type RpcContext = {
   authenticatedCallerFingerprint?: string
   pairing?: PairingRpcContext
   pairingOffers?: PairingOffersRpcContext
+  deviceApprovals?: DeviceApprovalsRpcContext
   deviceSelf?: DeviceSelfRpcContext
   // Available only on a desktop relay for its configured servers.
   mobileRelayHosts?: {

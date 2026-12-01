@@ -2,6 +2,7 @@ import { withDeviceSighting, type DeviceSightingFraming } from './device-sightin
 import { DeviceRegistryStore } from './device-registry-store'
 import type { DeviceEntry } from './device-entry'
 import type { NetworkSourceClass } from '../../network-source-class'
+import { needsApprovalRequest, withApprovalRequest } from './device-approval'
 
 // Coalesce reconnect bookkeeping: each Windows save otherwise spawns synchronous ACL PowerShell twice.
 const LAST_SEEN_FLUSH_DELAY_MS = 250
@@ -13,6 +14,8 @@ export class DeviceRegistrySightings extends DeviceRegistryStore {
   /** First sightings this session, kept even when their persist failed. */
   protected readonly seenDeviceIds = new Set<string>()
   private firstSightingRetryPending = false
+  /** Read at each first sighting, so the switch applies to offers minted before it changed. */
+  protected requiresDeviceApproval: () => boolean = () => false
 
   updateLastSeen(
     deviceId: string,
@@ -22,11 +25,18 @@ export class DeviceRegistrySightings extends DeviceRegistryStore {
     // Persist first sighting inline or rotation could delete a paired row still pending on disk.
     this.seenDeviceIds.add(deviceId)
     const seenAt = Date.now()
+    const requestApproval =
+      this.devices.some((d) => d.deviceId === deviceId && needsApprovalRequest(d)) &&
+      this.requiresDeviceApproval()
     const sight = ({ offerExpiresAt: _paired, ...device }: DeviceEntry): DeviceEntry => {
-      const firstSighting =
+      const ticketSighting =
         device.ticket === true && device.lastSeenAt === 0
           ? { ...device, ticketFirstSeenAt: seenAt }
           : device
+      const firstSighting =
+        requestApproval && needsApprovalRequest(device)
+          ? withApprovalRequest(ticketSighting, this.devices, seenAt)
+          : ticketSighting
       return withDeviceSighting(seen(firstSighting, seenAt, sourceClass), seenAt, framing)
     }
     try {

@@ -7,6 +7,7 @@ import { isExchangeDeviceToken } from '../../../../../shared/remote-runtime/pair
 import { RUNTIME_DEVICE_GRANTS, type RuntimeDeviceGrant } from '../../rpc-method-permission'
 import { isRecord } from '../../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { NETWORK_SOURCE_CLASSES } from '../../network-source-class'
+import { validDeviceApproval } from './device-approval'
 
 const GRANTABLE: ReadonlySet<string> = new Set(RUNTIME_DEVICE_GRANTS)
 
@@ -95,6 +96,7 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     exchangeToken: isExchangeDeviceToken(device.exchangeToken) ? device.exchangeToken : undefined,
     ticketFirstSeenAt: isTimestamp(device.ticketFirstSeenAt) ? device.ticketFirstSeenAt : undefined,
     servesSessionBrowsers: device.servesSessionBrowsers === true ? true : undefined,
+    approval: validDeviceApproval(device.approval),
     ...validDeviceKeyFields(device)
   }
 }

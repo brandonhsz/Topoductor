@@ -11,7 +11,8 @@ import type { AuthenticatedMobileSocket } from '../mobile-socket-wiring'
 import type { RpcRequest, RpcResponse } from '../core'
 import type { WebSocketTransport } from '../ws-transport'
 import type { DeviceScope } from '../../../../shared/runtime-session-contracts'
-import { RuntimeRpcMobileDevices } from './runtime-rpc-mobile-devices'
+import { RuntimeRpcDeviceApprovals } from './runtime-rpc-device-approvals'
+import { deviceApprovalRefusalError, deviceApprovalRefusalOf } from './pairing/device-approval'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
 import type { RpcBinarySender } from '../rpc-binary-sender'
 import { limitRuntimeRpcReplySize } from './runtime-rpc-reply-size-limit'
@@ -34,7 +35,7 @@ function injectDeviceScope(response: string, scope: DeviceScope): string {
   }
 }
 
-export class RuntimeRpcWebSocketDispatch extends RuntimeRpcMobileDevices {
+export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
   // Relay only to configured execution hosts; unreachable targets fail, never run locally. Return null after relay/reply.
   private relayMobileRequest(
     request: RpcRequest,
@@ -177,6 +178,13 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcMobileDevices {
       : this.deviceRegistry?.validateToken(token ?? '')
     if (!device) {
       reply(JSON.stringify(this.buildError(request.id, 'unauthorized', 'Invalid device token')))
+      return
+    }
+    // An unapproved device proves only that it holds a pairing credential; it may run nothing.
+    const approvalRefusal = deviceApprovalRefusalOf(device, Date.now())
+    if (approvalRefusal) {
+      const { code, message, data } = deviceApprovalRefusalError(approvalRefusal)
+      reply(JSON.stringify(this.buildError(request.id, code, message, data)))
       return
     }
     const principal = devicePrincipalOf(device)

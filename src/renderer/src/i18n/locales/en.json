@@ -11132,7 +11132,13 @@
               "5bff6a2ef0": "sidebar",
               "6cf5f54ce1": "button",
               "648eeada79": "hide",
-              "ac79fe4a04": "show"
+              "ac79fe4a04": "show",
+              "requireApproval": "Require approval for new devices",
+              "requireApprovalHelp": "Approve each newly paired phone or Topo client before it gets access.",
+              "approvalKeyword": "approval",
+              "approveKeyword": "approve",
+              "deviceKeyword": "device",
+              "securityKeyword": "security"
             }
           }
         },
@@ -12751,7 +12757,13 @@
           "addServer": "Add server",
           "nameLabel": "Name",
           "optional": "(optional)",
-          "headlessHelpPrefix": "Running Topo without a window? On that computer, run"
+          "headlessHelpPrefix": "Running Topo without a window? On that computer, run",
+          "approvalPending": "Waiting for approval",
+          "approvalDenied": "The other host denied this device",
+          "approvalExpired": "The approval request expired",
+          "approvalPendingHelp": "The other host requires approval for new devices. Pairing continues once someone there approves it.",
+          "approvalDeniedHelp": "Ask for a new access link on the other host to try again.",
+          "approvalExpiredHelp": "Nobody approved this device within 10 minutes. Ask for a new access link on the other host."
         },
         "CloudVmSetupGuide": {
           "cardTitle": "Cloud VMs",
@@ -14068,6 +14080,25 @@
           "routeInUse": "In use",
           "selectHint": "Select a machine to see its details and actions.",
           "viewToggle": "Server view"
+        },
+        "DeviceApprovalsSection": {
+          "expired": "That request expired. The device needs a new pairing link.",
+          "alreadyDenied": "That device was already denied.",
+          "notFound": "That request is no longer waiting.",
+          "policyFailed": "Could not change the approval setting.",
+          "approved": "Approved {{name}}.",
+          "denied": "Denied {{name}}.",
+          "decisionFailed": "Could not record the decision.",
+          "requireApproval": "Require approval for new devices",
+          "requireApprovalHelp": "A device that redeems a pairing link gets no access until you approve it here. It shows a code you can check. Devices already paired keep their access.",
+          "waiting": "Waiting for approval",
+          "phoneRequest": "Phone · {{name}} · expires in {{minutes}} min",
+          "clientRequest": "Topo client · {{name}} · expires in {{minutes}} min",
+          "denyLabel": "Deny {{code}}",
+          "deny": "Deny",
+          "approveLabel": "Approve {{code}}",
+          "approve": "Approve",
+          "checkCode": "Approve only when the code matches the one the waiting device shows."
         }
       },
       "right": {
@@ -19748,6 +19779,14 @@
         "setting-global-off": "Folder trust is turned off in Agents settings, so agents always ask.",
         "keyword-trust": "trust",
         "keyword-hooks": "hooks"
+      },
+      "runtimeAccess": {
+        "DeviceApprovalWaitingNotice": {
+          "title": "Waiting for approval",
+          "description": "The other host requires approval for new devices. Someone there must approve this device in Settings → Remote Topo Servers, or with topo pair approve. Check that it shows this code:",
+          "continues": "Pairing continues on its own once approved. The request expires after 10 minutes.",
+          "stop": "Stop waiting"
+        }
       }
     },
     "i18n": {

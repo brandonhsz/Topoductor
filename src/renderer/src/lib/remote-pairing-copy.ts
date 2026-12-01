@@ -94,6 +94,21 @@ export function translateRemotePairingFailureDescription(
         'auto.components.settings.RuntimeHostAccessForm.differentServerHelp',
         'This pairing link is for a different server. Create the link on the server you are re-pairing.'
       )
+    case 'device-approval-pending':
+      return t(
+        'auto.components.settings.RuntimeHostAccessForm.approvalPendingHelp',
+        'The other host requires approval for new devices. Pairing continues once someone there approves it.'
+      )
+    case 'device-approval-denied':
+      return t(
+        'auto.components.settings.RuntimeHostAccessForm.approvalDeniedHelp',
+        'Ask for a new access link on the other host to try again.'
+      )
+    case 'device-approval-expired':
+      return t(
+        'auto.components.settings.RuntimeHostAccessForm.approvalExpiredHelp',
+        'Nobody approved this device within 10 minutes. Ask for a new access link on the other host.'
+      )
     case 'host-unreachable':
       return t(
         'auto.components.settings.RuntimeHostAccessForm.unavailableHelp',

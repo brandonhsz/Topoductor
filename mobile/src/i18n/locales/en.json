@@ -293,6 +293,13 @@
       "textSize": "Text size",
       "restoreHost": "Restore {{name}}",
       "textSizePickerTitle": "Terminal text size"
+    },
+    "pairApproval": {
+      "title": "Waiting for approval",
+      "description": "Your desktop requires approval for new devices. Approve this phone there and check that it shows this code:",
+      "hint": "Pairing continues once approved. The request expires after 10 minutes.",
+      "denied": "Your desktop denied this phone. Show a new pairing code on your desktop to try again.",
+      "expired": "Nobody approved this phone within 10 minutes. Show a new pairing code on your desktop and scan again."
     }
   },
   "accounts": {

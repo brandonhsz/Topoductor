@@ -25,6 +25,10 @@ import {
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { RuntimeStatus } from '../../../shared/runtime-session-contracts'
 import {
+  deviceApprovalRefusalMessage,
+  readDeviceApprovalRefusal
+} from '../../../shared/remote-runtime/pairing/device-approval-contract'
+import {
   remoteServerPairingFailureText,
   type RemoteServerPairingFailureCode
 } from '../../../shared/remote-runtime/pairing/remote-server-pairing-failure-copy'
@@ -71,11 +75,15 @@ async function verifyPairingCode(
       undefined
     )
     if (!response.ok) {
-      return {
-        ok: false,
-        kind: 'connection-interrupted',
-        message: response.error.message
-      }
+      const approval = readDeviceApprovalRefusal(response.error)
+      return approval
+        ? {
+            ok: false,
+            kind: `device-approval-${approval.state}`,
+            message: deviceApprovalRefusalMessage(approval),
+            approval
+          }
+        : { ok: false, kind: 'connection-interrupted', message: response.error.message }
     }
     const statusVerification = verifyRemotePairingRuntimeStatus(response.result)
     if (!statusVerification.ok) {

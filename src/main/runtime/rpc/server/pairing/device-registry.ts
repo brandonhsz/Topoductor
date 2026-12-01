@@ -37,8 +37,31 @@ import {
   type TokenDeviceEntry
 } from './device-entry'
 import type { MobilePushRegistration } from '../../../../../shared/mobile-push-contract'
+import { readDeviceApprovalPolicy } from './device-approval-policy-store'
+import { approvedRow, deniedRow, findPendingApprovalRow } from './device-approval'
 
 export class DeviceRegistry extends DeviceRegistrySightings {
+  constructor(
+    userDataPath: string,
+    requiresDeviceApproval: () => boolean = () =>
+      readDeviceApprovalPolicy(userDataPath).requireApproval
+  ) {
+    super(userDataPath)
+    this.requiresDeviceApproval = requiresDeviceApproval
+  }
+
+  /** Durable before the reply: an approval must survive a restart, and so must a denial. */
+  decideDeviceApproval(code: string, decision: 'approve' | 'deny', now = Date.now()): DeviceEntry {
+    this.adoptExternalEdits({ fresh: true })
+    const row = findPendingApprovalRow(this.devices, code, now)
+    const decided = decision === 'approve' ? approvedRow(row, now) : deniedRow(row)
+    this.devices = this.save(
+      this.devices.map((device) => (device === row ? decided : device)),
+      { durable: true }
+    )
+    return this.getDevice(row.deviceId) ?? decided
+  }
+
   addDevice(
     name: string,
     scope: DeviceScope = 'mobile',
