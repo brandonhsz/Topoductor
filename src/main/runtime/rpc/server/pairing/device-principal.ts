@@ -1,5 +1,5 @@
 import type { DeviceEntry } from './device-entry'
-import type { RpcCallerScope } from '../../rpc-caller-scope'
+import type { LimitedPairedAccess, RpcCallerScope } from '../../rpc-caller-scope'
 import { createHash } from 'node:crypto'
 
 /** Socket revoke/close uses deviceId; per-client drivers, dictation and file grants use clientId. */
@@ -24,10 +24,11 @@ export function devicePrincipalOf(device: DeviceEntry): DevicePrincipal {
   }
 }
 
-export function callerScopeOf(device: DeviceEntry): RpcCallerScope {
+export function callerScopeOf(device: DeviceEntry, limited?: LimitedPairedAccess): RpcCallerScope {
+  const restriction = limited ? { limited } : {}
   return device.scope === 'mobile'
-    ? { kind: 'mobile', delegated: device.parentDeviceId !== undefined }
-    : { kind: 'runtime-paired', grants: device.grants ?? [] }
+    ? { kind: 'mobile', delegated: device.parentDeviceId !== undefined, ...restriction }
+    : { kind: 'runtime-paired', grants: device.grants ?? [], ...restriction }
 }
 
 export function fingerprintAuthenticatedPairingCredential(token: string): string {

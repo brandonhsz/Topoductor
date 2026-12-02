@@ -4,6 +4,11 @@ import type { RuntimeAccessGrant } from '../../shared/runtime-access-grants'
 import type { MobilePairingConnectionMode } from '../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../shared/runtime-pairing-reach'
 import type { DeviceEntry } from '../runtime/rpc/server/pairing/device-entry'
+import { effectiveRuntimeAccess } from '../runtime/rpc/server/pairing/runtime-access-lineage'
+import {
+  parseRuntimeAccessMode,
+  type RuntimeAccessMode
+} from '../../shared/remote-runtime/pairing/runtime-access-mode'
 import {
   requestMobilePairingOffer,
   requestRuntimePairingOffer
@@ -43,6 +48,7 @@ function toRuntimeAccessGrant(
     name: device.name,
     createdAt: device.pairedAt,
     lastSeenAt: device.lastSeenAt > 0 ? device.lastSeenAt : null,
+    access: effectiveRuntimeAccess(device, devices),
     usesLegacyEncryption: usesLegacyE2EE(device),
     ...(usesOlderPairingMethod(device, devices) ? { olderPairingMethod: true as const } : {})
   }
@@ -127,13 +133,22 @@ export function registerMobileHandlers(
 
   ipcMain.handle(
     'mobile:getRuntimePairingUrl',
-    async (_event, args?: { address?: string; rotate?: boolean; reach?: RuntimePairingReach }) => {
+    async (
+      _event,
+      args?: {
+        address?: string
+        rotate?: boolean
+        reach?: RuntimePairingReach
+        access?: RuntimeAccessMode
+      }
+    ) => {
       const offer = await requestRuntimePairingOffer(
         rpcServer,
         {
           address: args?.address,
           rotate: args?.rotate,
           reach: args?.reach,
+          access: parseRuntimeAccessMode(args?.access),
           offerTtlMs: RUNTIME_PAIRING_OFFER_TTL_MS
         },
         getDefaultRouteInterfaceNames
@@ -208,6 +223,16 @@ export function registerMobileHandlers(
     }
     return { revoked: rpcServer.revokeRuntimeAccess(args.deviceId) }
   })
+
+  ipcMain.handle(
+    'mobile:setRuntimeAccess',
+    (_event, args: { deviceId: string; access: RuntimeAccessMode }) => {
+      const updated = rpcServer
+        .getDeviceRegistry()
+        ?.setRuntimeAccess(String(args.deviceId), parseRuntimeAccessMode(args.access))
+      return { updated: updated !== null && updated !== undefined }
+    }
+  )
 
   ipcMain.handle('mobile:listDeviceApprovals', () => ({
     requests: rpcServer.listDeviceApprovals()

@@ -7,13 +7,14 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Pair a phone or another Topo with the Topo already running here, without restarting it',
     usage:
-      'topo pair [--mobile [--relay]] [--address <host>] [--grant-desktop-control] [--rotate] [--json]',
+      'topo pair [--mobile [--relay]] [--address <host>] [--grant-desktop-control] [--access full|limited] [--rotate] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'mobile',
       'relay',
       'address',
       'grant-desktop-control',
+      'access',
       'rotate'
     ],
     notes: [
@@ -24,12 +25,14 @@ export const PAIR_COMMAND_SPECS: CommandSpec[] = [
       'Mobile pairing is LAN-only (same network or tailnet) unless --relay is given; Relay needs a signed-in desktop app.',
       'An unused offer is reused until --rotate replaces it. Clients that already paired keep their access.',
       "--grant-desktop-control lets the paired Topo drive this machine's desktop (topo computer). It applies only to an access link, not to a phone.",
+      '--access limited lets the paired Topo create workspaces, terminals and agent sessions here and use only those it created (orchestration workers included). It cannot touch this machine’s own workspaces, projects, settings, accounts or skills, and never runs project setup scripts. Default is full. Change it later in Settings.',
       'Only this machine’s own user can run it: paired clients and phones cannot create pairing offers.'
     ],
     examples: [
       'topo pair --mobile',
       'topo pair --mobile --address 100.64.1.20',
       'topo pair --address 100.64.1.20',
+      'topo pair --access limited',
       'topo pair --mobile --rotate --json'
     ]
   },

@@ -14,6 +14,7 @@ import {
   type DefaultRouteInterfaceLookup
 } from './network/pairing-network-interfaces'
 import type { RuntimeDeviceGrant } from '../../rpc-method-permission'
+import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 import type { RuntimeRpcPairing } from '../runtime-rpc-pairing'
 import {
   pairingUnavailable,
@@ -98,6 +99,7 @@ export async function requestRuntimePairingOffer(
     rotate?: boolean
     reach?: RuntimePairingReach
     grants?: readonly RuntimeDeviceGrant[]
+    access?: RuntimeAccessMode
     offerTtlMs?: number
   },
   lookup: DefaultRouteInterfaceLookup = getWindowsDefaultRouteInterfaceNames
@@ -128,6 +130,7 @@ export async function requestRuntimePairingOffer(
     // Persist local reach so local authentication cannot expose the next launch to the LAN.
     reach: thisComputerOnly ? 'this-computer' : 'network',
     grants: args.grants,
+    access: args.access,
     offerTtlMs: args.offerTtlMs
   })
 }
@@ -167,7 +170,8 @@ export async function createOwnerPairingOffer(
     {
       address: params.address,
       rotate: params.rotate,
-      grants: params.grantDesktopControl ? ['desktop-control'] : []
+      grants: params.grantDesktopControl ? ['desktop-control'] : [],
+      access: params.access
     },
     lookup
   )
