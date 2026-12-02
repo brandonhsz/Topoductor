@@ -9,7 +9,6 @@ type AutomationRunPageFrameProps = {
   breadcrumbs: string[]
   statusLabel: string
   statusVariant: React.ComponentProps<typeof Badge>['variant']
-  statusClassName?: string
   detail?: string | null
   actions?: React.ReactNode
   children: React.ReactNode
@@ -21,7 +20,6 @@ export function AutomationRunPageFrame({
   breadcrumbs,
   statusLabel,
   statusVariant,
-  statusClassName,
   detail,
   actions,
   children,
@@ -78,9 +76,7 @@ export function AutomationRunPageFrame({
           </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
-          <Badge variant={statusVariant} className={statusClassName}>
-            {statusLabel}
-          </Badge>
+          <Badge variant={statusVariant}>{statusLabel}</Badge>
           {actions}
         </div>
       </div>

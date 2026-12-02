@@ -20,7 +20,6 @@ import {
   AutomationRunSetupSkippedNotice,
   AutomationRunWaitingNotice,
   formatAutomationDateTimeWithRelative,
-  getAutomationRunStatusClassName,
   getAutomationRunStatusLabel,
   getAutomationRunStatusVariant
 } from './automation-page-parts'
@@ -87,7 +86,6 @@ export function AutomationRunDetailsPage({
         }
         statusLabel={getAutomationRunStatusLabel(run.status, t)}
         statusVariant={getAutomationRunStatusVariant(run.status)}
-        statusClassName={getAutomationRunStatusClassName(run.status)}
         actions={
           <>
             {canRerun && automation ? (

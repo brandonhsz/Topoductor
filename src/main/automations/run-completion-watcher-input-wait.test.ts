@@ -99,6 +99,7 @@ describe('automation runs waiting for input', () => {
     expect(observation.options.inputWaitTimeoutMs).toBe(90 * 60 * 1000)
     const dispatchedAt = readRun(store, automation.id, run.id).dispatchedAt
 
+    // ast-grep-ignore: test-no-wall-clock -- The store measures the wait against the live clock.
     const since = Date.now() - 5_000
     observation.options.onWaitingForInput?.({ kind: 'question', since, detail: 'Which branch?' })
     observation.options.onWaitingForInput?.({ kind: 'question', since, detail: 'Which branch?' })
@@ -135,6 +136,7 @@ describe('automation runs waiting for input', () => {
     })
     const run = await runNowSettled(before, store, automation.id)
     await vi.waitFor(() => expect(first.observations).toHaveLength(1))
+    // ast-grep-ignore: test-no-wall-clock -- The store measures the wait against the live clock.
     const since = Date.now() - 60_000
     first.observations[0].options.onWaitingForInput?.({ kind: 'approval', since, detail: null })
     await vi.waitFor(() =>
@@ -158,8 +160,8 @@ describe('automation runs waiting for input', () => {
       status: 'waiting_for_input',
       waitingForInput: { kind: 'approval', since }
     })
-    // The restarted observer re-reports the same wait with a fresh clock; its start is kept.
-    restored.onWaitingForInput?.({ kind: 'approval', since: Date.now(), detail: null })
+    // The restarted observer re-reports the same wait with a later start; the recorded one is kept.
+    restored.onWaitingForInput?.({ kind: 'approval', since: since + 60_000, detail: null })
     second.observations[0].settle({ status: 'completed', error: null })
     await vi.waitFor(() => expect(readRun(store, automation.id, run.id).status).toBe('completed'))
     expect(notified).toHaveLength(1)
