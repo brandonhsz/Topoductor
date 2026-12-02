@@ -1,12 +1,14 @@
 import {
   isExpiredPairingOffer,
   isPendingTokenRow,
+  runtimeAccessOf,
   sameGrants,
   type DeviceEntry,
   type TokenDeviceEntry
 } from './device-entry'
 import type { DeviceScope } from '../../../../../shared/runtime-session-contracts'
 import type { RuntimeDeviceGrant } from '../../rpc-method-permission'
+import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 
 // Desktop UI offers only; headless serve passes no TTL so its offers never expire.
 export const MOBILE_PAIRING_OFFER_TTL_MS = 10 * 60_000
@@ -30,12 +32,14 @@ export function reusablePairingOffer(
   offers: readonly TokenDeviceEntry[],
   grants: readonly RuntimeDeviceGrant[],
   offerTtlMs: number | undefined,
+  access: RuntimeAccessMode = 'full',
   now = Date.now()
 ): TokenDeviceEntry | null {
   return (
     offers.find(
       (d) =>
         sameGrants(d, grants) &&
+        runtimeAccessOf(d) === access &&
         (offerTtlMs === undefined
           ? d.offerExpiresAt === undefined
           : d.offerExpiresAt !== undefined &&

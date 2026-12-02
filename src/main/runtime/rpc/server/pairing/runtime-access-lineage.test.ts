@@ -1,0 +1,92 @@
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { DeviceRegistry } from './device-registry'
+import { DEVICE_REGISTRY_FILENAME } from './mobile-pairing-files'
+import { pairedCallerScopeOf } from './runtime-access-lineage'
+
+let dir: string
+
+beforeEach(() => {
+  dir = mkdtempSync(join(tmpdir(), 'topo-runtime-access-'))
+})
+
+afterEach(() => {
+  rmSync(dir, { recursive: true, force: true })
+})
+
+function pairedLink(registry: DeviceRegistry, access: 'full' | 'limited') {
+  const link = registry.addDevice('Laptop', 'runtime', 'network', [], undefined, access)
+  registry.updateLastSeen(link.deviceId)
+  const fork = registry.forkDeviceKey(
+    link.deviceId,
+    Buffer.alloc(32, 1).toString('base64'),
+    'Migrated installation'
+  )
+  const [phone] = registry.upsertDelegatedMobileDevices(fork, [{ phoneKey: 'p', name: 'Pixel' }])
+  return { link, fork, phone }
+}
+
+const scopeOf = (registry: DeviceRegistry, deviceId: string) =>
+  pairedCallerScopeOf(registry.getDevice(deviceId)!, registry.listDevices())
+
+describe('runtime access on pairing rows', () => {
+  it('treats grants minted before access modes as full access', () => {
+    const registry = new DeviceRegistry(dir)
+    const link = registry.addDevice('Older link', 'runtime')
+    const path = join(dir, DEVICE_REGISTRY_FILENAME)
+    const rows = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>[]
+    expect(rows[0]).not.toHaveProperty('access')
+    writeFileSync(path, JSON.stringify(rows))
+
+    const reloaded = new DeviceRegistry(dir)
+    expect(scopeOf(reloaded, link.deviceId)).toEqual({ kind: 'runtime-paired', grants: [] })
+  })
+
+  it('keeps a limited link limited across restart, through its installations and phones', () => {
+    const { link, fork, phone } = pairedLink(new DeviceRegistry(dir), 'limited')
+    const reloaded = new DeviceRegistry(dir)
+    for (const deviceId of [link.deviceId, fork.deviceId, phone.deviceId]) {
+      expect(scopeOf(reloaded, deviceId)).toMatchObject({
+        limited: { ownerDeviceIds: expect.arrayContaining([link.deviceId, fork.deviceId]) }
+      })
+    }
+  })
+
+  it('fails closed on an unreadable access value', () => {
+    const registry = new DeviceRegistry(dir)
+    const link = registry.addDevice('Edited', 'runtime')
+    const path = join(dir, DEVICE_REGISTRY_FILENAME)
+    const rows = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>[]
+    writeFileSync(path, JSON.stringify(rows.map((row) => ({ ...row, access: 'read-only?' }))))
+    expect(scopeOf(new DeviceRegistry(dir), link.deviceId)).toHaveProperty('limited')
+  })
+
+  it('lets the host owner narrow or widen a link and everything derived from it', () => {
+    const registry = new DeviceRegistry(dir)
+    const { link, fork, phone } = pairedLink(registry, 'full')
+    registry.setRuntimeAccess(link.deviceId, 'limited')
+    expect(scopeOf(new DeviceRegistry(dir), phone.deviceId)).toHaveProperty('limited')
+
+    const reloaded = new DeviceRegistry(dir)
+    reloaded.setRuntimeAccess(link.deviceId, 'full')
+    expect(scopeOf(new DeviceRegistry(dir), fork.deviceId)).not.toHaveProperty('limited')
+  })
+
+  it('never reuses a pending offer across access modes', () => {
+    const registry = new DeviceRegistry(dir)
+    const full = registry.getOrCreatePendingDevice('cli', 'runtime')
+    const limited = registry.getOrCreatePendingDevice(
+      'cli',
+      'runtime',
+      'network',
+      [],
+      undefined,
+      'limited'
+    )
+    expect(limited.token).not.toBe(full.token)
+    expect(registry.getDevice(full.deviceId)?.access).toBeUndefined()
+    expect(registry.getOrCreatePendingDevice('cli', 'runtime').token).toBe(full.token)
+  })
+})

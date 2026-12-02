@@ -12,6 +12,7 @@ import { orchestrationMigrationFence } from './orchestration-contract-fence'
 import { runtimeSourceFence } from './runtime-source-admission'
 import type { RpcDispatchStreamingOptions } from './dispatcher-stream-options'
 import { mapDispatcherError } from './dispatcher-error-response'
+import { admitLimitedAccessParams } from './limited-access/limited-access-admission'
 import { parseRpcRequestParams } from './dispatcher-request-parsing'
 import {
   denyRpcMethodForCaller,
@@ -74,7 +75,18 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
         )
       )
     }
-    return { method, request, caller, params: parsedParams.value }
+    const admitted = { method, request, caller, params: parsedParams.value }
+    const limited = callerScope.kind === 'owner' ? undefined : callerScope.limited
+    // Ownership is rechecked on every call, so a revoked or narrowed link stops at once.
+    return limited
+      ? admitLimitedAccessParams(runtime, limited, request.method, admitted.params).then(
+          (verdict) =>
+            'denial' in verdict
+              ? reject(errorResponse(request.id, meta, 'forbidden', verdict.denial))
+              : { ...admitted, params: verdict.params },
+          (error) => reject(mapDispatcherError(request, meta, error))
+        )
+      : admitted
   }
   // Resolve once before parse and unary/streaming branching so both see the same caller.
   return needsOrchestrationCallerResolution(rawRequest)
