@@ -27,3 +27,13 @@ En esas áreas el cherry-pick es un merge semántico ≈ reimplementación. Conv
 - **Reimplementar desde referencia**: áreas reestructuradas (editor).
 - Evaluar divergencia **por área** antes de atacar su subtrack, no commit por commit a ciegas.
 - Los commits del editor con reestructuración profunda se **despriorizan** (bajo valor relativo: git blame, toggle de vista, Reload from Disk son nice-to-have).
+
+## Hallazgo 2: la capa RPC generada diverge en casi todo commit
+
+6 de los 16 commits de quickwins tocan `src/shared/rpc-contract/rpc-params-catalog.generated.ts` (archivo **generado**) más contratos RPC hand-written que divergieron: `0f0fc6e19b5`, `04643024955`, `2a929a3d9b1`, `acb4aa3e5a6`, `aca315dc607`, `fd60d2198ca`.
+
+Un cherry-pick que toca un archivo generado produce conflictos espurios; lo correcto es resolver la parte hand-written y **regenerar el catálogo** con el codegen del repo, no mergearlo. Esto sube el costo por commit.
+
+### Implicación de cadencia
+
+El port **no es un stream mecánico de cherry-picks**. Cada commit que cruza RPC/contratos/dirs reestructurados es un merge semántico + regen (≈30–60 min c/u con verificación). Commits puramente aditivos fuera de esas zonas sí son rápidos (caso `ef26fd8ea3c`). Por eso el avance se mide por feature verificado en verde, no por "commits aplicados", y se ataca por área evaluando divergencia primero.
