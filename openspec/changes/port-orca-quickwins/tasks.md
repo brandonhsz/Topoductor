@@ -5,16 +5,16 @@
 
 ## 1. Setup del flujo de port
 
-- [ ] Confirmar remote `orca-upstream` y fetch de `main`
-- [ ] Activar `git config rerere.enabled true`
-- [ ] Crear rama `brandonhsz/port-orca-quickwins` desde `main`
+- [x] Confirmar remote `orca-upstream` y fetch de `main`
+- [x] Activar `git config rerere.enabled true`
+- [x] Crear rama `brandonhsz/port-orca-quickwins` desde `main`
 
 ## 2. Editor
 
-- [ ] `0f0fc6e19b5` git blame en la línea del cursor (#42982)
-- [ ] `db72e46f528` Reload from Disk en el header del editor (#51194)
-- [ ] `ef26fd8ea3c` abrir archivo no soportado con la app por defecto (#40971)
-- [ ] `1b798754319` atajo bindable para alternar Edit/Changes (#11144)
+- [ ] ⛔ `0f0fc6e19b5` git blame en la línea del cursor (#42982) — BLOQUEADO: reestructuración del dir editor + rename `orca-profiles`. Reimplementar desde referencia (despriorizado)
+- [ ] ⛔ `db72e46f528` Reload from Disk en el header del editor (#51194) — BLOQUEADO: misma reestructuración (despriorizado)
+- [x] `ef26fd8ea3c` abrir archivo no soportado con la app por defecto (#40971) — portado, tc:web verde (commit `1e449aaf5bb`). Remap: `@/runtime/errors/ipc-error`→`@/lib/ipc-error`, `@/app-shell/chrome/desktop-window-chrome`→`@/lib/desktop-window-chrome`; rebrand "Orca server"→"Topo server"
+- [ ] ⛔ `1b798754319` atajo bindable para alternar Edit/Changes (#11144) — BLOQUEADO: dir editor reestructurado + esquema i18n distinto (hashes vs semántico) + rename `canUseChangesModeForFile`→`canToggleChangesModeForFile`. Cherry-pick abortado; reimplementar desde referencia (bajo valor)
 
 ## 3. Worktrees / limpieza
 
