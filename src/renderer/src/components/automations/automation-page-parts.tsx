@@ -72,6 +72,10 @@ export function getAutomationRunStatusVariant(
   if (status === 'dispatched' || status === 'completed') {
     return 'secondary'
   }
+  // Runs blocked on the user stand out from runs that are simply in flight.
+  if (status === 'waiting_for_input') {
+    return 'warning'
+  }
   if (status.startsWith('skipped')) {
     return 'outline'
   }
@@ -79,15 +83,6 @@ export function getAutomationRunStatusVariant(
     return 'destructive'
   }
   return 'dot'
-}
-
-/** Runs blocked on the user stand out from runs that are simply in flight. */
-export function getAutomationRunStatusClassName(
-  status: AutomationRun['status']
-): string | undefined {
-  return status === 'waiting_for_input'
-    ? 'border-status-warning-border bg-status-warning-background text-status-warning-text'
-    : undefined
 }
 
 export function getAutomationRunStatusLabel(
@@ -191,6 +186,8 @@ function describeAutomationRunWait(run: AutomationRun, t: Translate): string {
         'auto.components.automations.automationPageParts.waitingHooksReview',
         'The agent is waiting for you to review new or changed hooks.'
       )
+    case 'prompt':
+    case undefined:
     default:
       return t(
         'auto.components.automations.automationPageParts.waitingPrompt',

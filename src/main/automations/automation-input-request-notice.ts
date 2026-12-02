@@ -53,6 +53,8 @@ function noticeBody(run: AutomationRun, translate: Translate): string {
         'notifications.automationInput.hooksReview',
         'The agent is waiting for a hooks review.'
       )
+    case 'prompt':
+    case undefined:
     default:
       return translate('notifications.automationInput.prompt', 'The agent is waiting for you.')
   }

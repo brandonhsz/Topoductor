@@ -7,7 +7,6 @@ import type { Worktree } from '../../../../shared/worktree/types'
 import {
   formatAutomationDateTime,
   getAutomationRunStatusLabel,
-  getAutomationRunStatusClassName,
   getAutomationRunStatusVariant
 } from './automation-page-parts'
 import {
@@ -336,10 +335,7 @@ export function AutomationRunHistory({
                         : t('auto.components.automations.AutomationRunHistory.a00e38d1a3', 'n/a')}
                     </div>
                     <div className="flex justify-start">
-                      <Badge
-                        variant={getAutomationRunStatusVariant(run.status)}
-                        className={getAutomationRunStatusClassName(run.status)}
-                      >
+                      <Badge variant={getAutomationRunStatusVariant(run.status)}>
                         {getAutomationRunStatusLabel(run.status, t)}
                       </Badge>
                     </div>
