@@ -1,3 +1,4 @@
+import type { RuntimeAccessMode } from '../../../../shared/remote-runtime/pairing/runtime-access-mode'
 import type { RuntimeDeviceGrant } from '../rpc-method-permission'
 import type { DeviceRegistry } from './pairing/device-registry'
 import type { DeviceScope } from '../../../../shared/runtime-session-contracts'
@@ -185,6 +186,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     reach?: RuntimePairingReach
     // Grant administrative permissions only at pairing, never as later device upgrades.
     grants?: readonly RuntimeDeviceGrant[]
+    // Limited links act only in workspaces they create; absent is full, as before access modes.
+    access?: RuntimeAccessMode
     // Desktop UI only; absent keeps headless offers valid until scanned.
     offerTtlMs?: number
   }):
@@ -227,9 +230,17 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
       const reach = args.reach ?? 'network'
       const grants = args.grants ?? []
       const ttl = args.offerTtlMs
+      const access = args.access ?? 'full'
       device = args.rotate
-        ? this.deviceRegistry.rotatePendingDevice(deviceName, scope, reach, grants, ttl)
-        : this.deviceRegistry.getOrCreatePendingDevice(deviceName, scope, reach, grants, ttl)
+        ? this.deviceRegistry.rotatePendingDevice(deviceName, scope, reach, grants, ttl, access)
+        : this.deviceRegistry.getOrCreatePendingDevice(
+            deviceName,
+            scope,
+            reach,
+            grants,
+            ttl,
+            access
+          )
     } catch (error) {
       console.error('[runtime] Failed to persist pairing credential:', error)
       return pairingUnavailable('device_registry_unavailable', DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE)

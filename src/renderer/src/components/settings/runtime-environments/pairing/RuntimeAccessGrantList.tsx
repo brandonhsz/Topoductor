@@ -4,6 +4,8 @@ import { Button } from '../../../ui/button'
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { LegacyEncryptionNotice } from '../../legacy-encryption-notice'
+import type { RuntimeAccessMode } from '../../../../../../shared/remote-runtime/pairing/runtime-access-mode'
+import { RuntimeAccessModeToggle } from './RuntimeAccessModeToggle'
 
 function formatAccessTimestamp(timestamp: number, intlLocale: string = getIntlLocale()): string {
   return new Intl.DateTimeFormat(intlLocale, {
@@ -36,6 +38,8 @@ type RuntimeAccessGrantListProps = {
   isLoading: boolean
   revokingGrantId: string | null
   onRevoke: (grant: RuntimeAccessGrant) => void
+  changingAccessGrantId?: string | null
+  onAccessChange?: (grant: RuntimeAccessGrant, access: RuntimeAccessMode) => void
 }
 
 export function RuntimeAccessGrantList({
@@ -44,7 +48,9 @@ export function RuntimeAccessGrantList({
   currentGrantId,
   isLoading,
   revokingGrantId,
-  onRevoke
+  onRevoke,
+  changingAccessGrantId = null,
+  onAccessChange
 }: RuntimeAccessGrantListProps): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -118,21 +124,35 @@ export function RuntimeAccessGrantList({
                     </div>
                   ) : null}
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onRevoke(grant)}
-                  disabled={isRevoking}
-                  aria-label={t(
-                    'auto.components.settings.RuntimeAccessGrantList.6f6d5188ed',
-                    'Revoke {{value0}}',
-                    { value0: grantDisplayName(grant, t, intlLocale) }
-                  )}
-                >
-                  {isRevoking ? <Loader2 className="animate-spin" /> : null}
-                  {t('auto.components.settings.RuntimeAccessGrantList.revoke', 'Revoke')}
-                </Button>
+                <div className="flex shrink-0 items-center gap-2">
+                  {onAccessChange ? (
+                    <RuntimeAccessModeToggle
+                      value={grant.access ?? 'full'}
+                      disabled={changingAccessGrantId === grant.deviceId}
+                      ariaLabel={t(
+                        'auto.components.settings.RuntimeAccessGrantList.accessFor',
+                        'Access for {{value0}}',
+                        { value0: grantDisplayName(grant, t, intlLocale) }
+                      )}
+                      onValueChange={(access) => onAccessChange(grant, access)}
+                    />
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => onRevoke(grant)}
+                    disabled={isRevoking}
+                    aria-label={t(
+                      'auto.components.settings.RuntimeAccessGrantList.6f6d5188ed',
+                      'Revoke {{value0}}',
+                      { value0: grantDisplayName(grant, t, intlLocale) }
+                    )}
+                  >
+                    {isRevoking ? <Loader2 className="animate-spin" /> : null}
+                    {t('auto.components.settings.RuntimeAccessGrantList.revoke', 'Revoke')}
+                  </Button>
+                </div>
               </div>
             )
           })}

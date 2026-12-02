@@ -2,6 +2,7 @@ import { ipcRenderer } from 'electron'
 import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../shared/runtime-pairing-reach'
+import type { RuntimeAccessMode } from '../../shared/remote-runtime/pairing/runtime-access-mode'
 import type { MobileRelayMintFailure } from '../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { PreloadApi } from '../api-types'
 
@@ -46,6 +47,7 @@ export const mobileApi = {
     rotate?: boolean
     // Gate host-wide exposure on the chosen reach: a loopback address may front an SSH tunnel.
     reach?: RuntimePairingReach
+    access?: RuntimeAccessMode
   }): Promise<
     | { available: false; reason?: 'network_exposure_failed'; guidance?: string }
     | {
@@ -76,6 +78,11 @@ export const mobileApi = {
 
   revokeRuntimeAccess: (args: { deviceId: string }): Promise<{ revoked: boolean }> =>
     ipcRenderer.invoke('mobile:revokeRuntimeAccess', args),
+
+  setRuntimeAccess: (args: {
+    deviceId: string
+    access: RuntimeAccessMode
+  }): Promise<{ updated: boolean }> => ipcRenderer.invoke('mobile:setRuntimeAccess', args),
 
   listDeviceApprovals: () => ipcRenderer.invoke('mobile:listDeviceApprovals'),
 

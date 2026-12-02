@@ -1,12 +1,20 @@
 /** Transport stamps proven scope; unstamped calls are local desktop/owner CLI. Non-owner methods require an explicitly granted permission. */
 import { MOBILE_RPC_METHOD_ALLOWLIST } from './server/runtime-rpc-mobile-method-allowlist'
 import type { RpcMethodPermission, RuntimeDeviceGrant } from './rpc-method-permission'
+import { denyLimitedAccessMethod } from './limited-access/limited-access-admission'
+
+/** A limited link acts only inside workspaces created by these pairing rows (see limited-access/). */
+export type LimitedPairedAccess = { ownerDeviceIds: readonly string[] }
 
 export type RpcCallerScope =
   | { kind: 'owner' }
   /** Delegated phones inherit at most their paired desktop's scope, which never includes pairing-admin. */
-  | { kind: 'mobile'; delegated?: boolean }
-  | { kind: 'runtime-paired'; grants: readonly RuntimeDeviceGrant[] }
+  | { kind: 'mobile'; delegated?: boolean; limited?: LimitedPairedAccess }
+  | {
+      kind: 'runtime-paired'
+      grants: readonly RuntimeDeviceGrant[]
+      limited?: LimitedPairedAccess
+    }
 
 export const OWNER_RPC_CALLER_SCOPE: RpcCallerScope = { kind: 'owner' }
 
@@ -31,15 +39,19 @@ export function denyRpcMethodForCaller(
     if (!MOBILE_RPC_METHOD_ALLOWLIST.has(methodName)) {
       return `Method '${methodName}' is not available to mobile clients`
     }
-    return scope.delegated && permission === 'pairing-admin'
-      ? `Method '${methodName}' is not available to a phone connected through a paired desktop`
-      : null
+    if (scope.delegated && permission === 'pairing-admin') {
+      return `Method '${methodName}' is not available to a phone connected through a paired desktop`
+    }
+    return scope.limited ? denyLimitedAccessMethod(methodName, permission) : null
   }
   if (scope.kind === 'owner' || permission === undefined) {
     return null
   }
-  return !RUNTIME_PAIRED_STANDARD.has(permission) &&
+  if (
+    !RUNTIME_PAIRED_STANDARD.has(permission) &&
     !scope.grants.some((grant) => grant === permission)
-    ? `Method '${methodName}' needs the '${permission}' permission, which this paired client was not granted when it paired.`
-    : null
+  ) {
+    return `Method '${methodName}' needs the '${permission}' permission, which this paired client was not granted when it paired.`
+  }
+  return scope.limited ? denyLimitedAccessMethod(methodName, permission) : null
 }
