@@ -1,3 +1,4 @@
+import { isRecord } from '../../agent-status/child-work/agent-status-child-work-value-guards'
 export type AutomationStepTemplateValue = {
   output: string
   /** Present when the step declared `returns`; paths like `.output.field` read into it. */
@@ -28,13 +29,23 @@ export function automationStepTemplateReferences(template: string): {
   return { previous, stepIds: [...stepIds] }
 }
 
+function readKey(value: unknown, key: string): unknown {
+  if (Array.isArray(value)) {
+    return /^\d+$/.test(key) ? value[Number(key)] : undefined
+  }
+  if (!isRecord(value) || !Object.hasOwn(value, key)) {
+    return undefined
+  }
+  return value[key]
+}
+
 function readPath(value: unknown, path: readonly string[]): unknown {
   let current = value
   for (const key of path) {
-    if (current === null || typeof current !== 'object' || !Object.hasOwn(current, key)) {
+    current = readKey(current, key)
+    if (current === undefined) {
       return undefined
     }
-    current = Reflect.get(current, key)
   }
   return current
 }
