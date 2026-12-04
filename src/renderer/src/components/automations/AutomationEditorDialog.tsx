@@ -24,6 +24,7 @@ import type { TopoHooks } from '../../../../shared/topo-yaml-hook-types'
 import type { ProjectHostSetup } from '../../../../shared/project-types'
 import type { Repo } from '../../../../shared/repo-types'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { AutomationStep } from '../../../../shared/automations/workflow/automation-workflow-steps'
 import type { SetupDecision } from '../../../../shared/worktree/create-types'
 import type { Worktree } from '../../../../shared/worktree/types'
 import { closeUnfocusedMonacoFindOrPreventDialogDismiss } from '@/components/editor/monaco-find-widget'
@@ -44,6 +45,8 @@ export const AUTOMATION_EDITOR_PICKER_TRIGGER_CLASS =
 export type AutomationDraft = {
   name: string
   prompt: string
+  /** Workflow steps; step 1 mirrors `prompt`. Empty or absent is a single-prompt automation. */
+  steps?: AutomationStep[]
   agentId: TuiAgent
   surface?: 'chat' | 'terminal'
   /** Saved as-is; empty means none. */

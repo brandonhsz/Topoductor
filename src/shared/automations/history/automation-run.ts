@@ -1,4 +1,5 @@
 import type { SetupTrustMismatch } from '../../worktree/create-types'
+import type { AutomationRunWorkflow } from '../workflow/automation-run-workflow'
 import type { TaskSourceContext, WorkspaceRunContext } from '../../work-items/task-source-context'
 
 export type AutomationRunStatus =
@@ -7,7 +8,11 @@ export type AutomationRunStatus =
   | 'dispatched'
   /** Dispatched, but the agent is blocked on the user (question, approval, hooks review). */
   | 'waiting_for_input'
+  /** A workflow step failed; the run waits to be resumed or cancelled. */
+  | 'paused'
   | 'completed'
+  /** Stopped by the user, a stop choice, or an approval timeout. */
+  | 'cancelled'
   | 'skipped_precheck'
   | 'skipped_missed'
   | 'skipped_unavailable'
@@ -20,6 +25,7 @@ export type AutomationRunTrigger = 'scheduled' | 'manual'
 export function isFinalAutomationRunStatus(status: AutomationRunStatus): boolean {
   return (
     status === 'completed' ||
+    status === 'cancelled' ||
     status === 'dispatch_failed' ||
     status === 'skipped_precheck' ||
     status === 'skipped_missed' ||
@@ -29,7 +35,13 @@ export function isFinalAutomationRunStatus(status: AutomationRunStatus): boolean
 }
 
 /** Open for growth: readers treat an unknown kind as a generic prompt. */
-export type AutomationRunInputRequestKind = 'question' | 'approval' | 'hooks_review' | 'prompt'
+export type AutomationRunInputRequestKind =
+  | 'question'
+  | 'approval'
+  | 'hooks_review'
+  | 'prompt'
+  /** A workflow approval step, answered in Topo rather than in the agent's session. */
+  | 'workflow_approval'
 
 export type AutomationRunInputRequest = {
   kind: AutomationRunInputRequestKind
@@ -149,6 +161,8 @@ export type AutomationRun = {
   waitingForInput?: AutomationRunInputRequest | null
   /** Total time spent waiting for input; extends the completion watch deadline. Older records omit it. */
   inputWaitMs?: number
+  /** Step journal of a workflow run; absent for single-prompt runs and on older hosts. */
+  workflow?: AutomationRunWorkflow
 }
 
 export type AutomationRunSetupSkippedReason = 'setup-changed'
@@ -181,4 +195,5 @@ export type AutomationDispatchResult = {
   setupSkippedContent?: SetupTrustMismatch
   /** With `waiting_for_input`: what the agent is waiting on. */
   waitingForInput?: AutomationRunInputRequest | null
+  workflow?: AutomationRunWorkflow
 }

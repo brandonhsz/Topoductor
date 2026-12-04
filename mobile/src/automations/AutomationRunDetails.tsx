@@ -24,6 +24,7 @@ import type { MobileAutomationRun } from './automation-reply-schema'
 import type { AutomationRunObservation } from './use-automation-runs'
 import { useFullAutomationRun } from './use-full-automation-run'
 import { automationStyles as styles } from './automation-styles'
+import { AutomationRunWorkflowSteps } from './AutomationRunWorkflowSteps'
 
 export function AutomationRunDetails(props: {
   run: MobileAutomationRun
@@ -203,6 +204,13 @@ export function AutomationRunDetails(props: {
         <AutomationMetadata label={t('automations.mobile.run', 'Run')} value={run.id} />
       </View>
       {runError ? <Text style={styles.error}>{runError}</Text> : null}
+      <AutomationRunWorkflowSteps
+        run={run}
+        client={props.client}
+        connected={props.connected}
+        scope={history.scope}
+        onChanged={history.reload}
+      />
       <Text style={styles.heading}>{t('automations.mobile.output', 'Output')}</Text>
       {full.failed ? (
         <>
@@ -252,7 +260,7 @@ export function AutomationRunDetails(props: {
       ) : null}
       <AutomationButton
         label={
-          waitText
+          waitText && run.waitingForInput?.kind !== 'workflow_approval'
             ? t('automations.mobile.openSessionToAnswer', 'Open session to answer')
             : t('automations.mobile.openAgent', 'Open agent')
         }

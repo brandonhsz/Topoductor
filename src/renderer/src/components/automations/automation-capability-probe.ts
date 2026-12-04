@@ -10,7 +10,9 @@ import {
   AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY,
   AUTOMATION_OWNER_FENCING_UPDATE_REQUIRED_MESSAGE,
   AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY,
-  AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY
+  AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY,
+  AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
+  AUTOMATION_WORKFLOW_UPDATE_REQUIRED_MESSAGE
 } from '../../../../shared/automations/automation-runtime-capabilities'
 import { getRuntimeEnvironmentStatus } from '@/runtime/rpc/compatibility/runtime-compatibility-probe'
 import type { AutomationAuthorityRef } from '../../../../shared/automations/ownership/automation-owner-ref'
@@ -205,6 +207,13 @@ export async function prepareAutomationLaunchSetup<
   input: T
 ): Promise<Omit<T, 'launchSetupPatch'> & Pick<AutomationCreateInput, 'launchSetupPatch'>> {
   const { launchSetupPatch, ...legacy } = input
+  if (input.steps?.length && authority.kind !== 'desktop') {
+    await assertAuthorityCapability(
+      authority,
+      AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
+      AUTOMATION_WORKFLOW_UPDATE_REQUIRED_MESSAGE
+    )
+  }
   if (launchSetupPatch === undefined) {
     await assertExtraAgentArgsSupported(authority, input.extraAgentArgs)
     return input

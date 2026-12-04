@@ -98,6 +98,7 @@ import {
   AutomationRuns,
   AutomationUpdate
 } from './automation-params'
+import { AutomationRunApprove, AutomationRunRef } from './automation-run-control-params'
 import { AvenaPMQueueParams } from './avenapm-params'
 import { CertificateProceed } from './browser-core-params'
 import { ExtensionList, ExtensionReload } from './browser-extension-params'
@@ -921,7 +922,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
+  'automation.runApprove': AutomationRunApprove,
+  'automation.runCancel': AutomationRunRef,
   'automation.runNow': AutomationId,
+  'automation.runResume': AutomationRunRef,
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
