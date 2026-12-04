@@ -22,13 +22,13 @@ describe('OMP ask forms', () => {
         },
         {
           id: 'q2',
-          question: 'Answer 3 questions\n\nWhich features?',
+          question: 'Which features?',
           multiSelect: true,
           freeTextQuestionId: 'q2'
         },
         {
           id: 'q3',
-          question: 'Answer 3 questions\n\nOther (type your own)',
+          question: 'Other (type your own)',
           options: [],
           freeTextQuestionId: 'q3'
         }
