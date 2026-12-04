@@ -8,11 +8,10 @@ import {
   type AcpModelCatalogProbeDeps
 } from '../acp/discovery/acp-model-catalog-probe'
 import { resolveAcpLaunchInvocation } from '../acp/launch/acp-structured-launch-resolution'
-import { antigravityHostAccountHome } from './antigravity-host-acp'
 
 import { selectAcpHostAccountHome } from '../acp/launch/acp-launch-command'
 import type { AcpHostBackendSettings } from '../acp/launch/acp-launch-contract'
-import { hasAgyCredential } from './antigravity-host-acp'
+import { antigravityHostAccountHome, hasAgyCredential } from './antigravity-host-acp'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 
 // agy's own sign-in, read from the host's keyring or token file.
