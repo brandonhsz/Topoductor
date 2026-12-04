@@ -1,5 +1,6 @@
 /** What a limited paired link may call. Only 'workspace' methods need a rule: every other permission
  * tier is refused outright and 'device-self' is always allowed. Methods with no rule are refused. */
+import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
 import { LimitedAccessDenied, type LimitedAccessOwnership } from './limited-access-ownership'
 import {
   LIMITED_ACCESS_FORBIDDEN_NAMESPACES,
@@ -22,20 +23,17 @@ export type LimitedAccessRule =
   /** Creates, or acts on something it owns; may narrow params. Throws LimitedAccessDenied. */
   | { admit: LimitedAccessAdmit }
 
+function fieldsOf(params: unknown): Record<string, unknown> {
+  return isRecord(params) ? params : {}
+}
+
 function stringField(params: unknown, key: string): string | undefined {
-  const value =
-    typeof params === 'object' && params !== null
-      ? (params as Record<string, unknown>)[key]
-      : undefined
+  const value = fieldsOf(params)[key]
   return typeof value === 'string' && value.length > 0 ? value : undefined
 }
 
 function sessionIdOf(params: unknown): string | undefined {
-  const envelope =
-    typeof params === 'object' && params !== null
-      ? (params as Record<string, unknown>).envelope
-      : undefined
-  return stringField(params, 'sessionId') ?? stringField(envelope, 'sessionId')
+  return stringField(params, 'sessionId') ?? stringField(fieldsOf(params).envelope, 'sessionId')
 }
 
 const ownsTerminal: LimitedAccessRule = {
@@ -73,7 +71,7 @@ const WORKTREE_CREATE_REFUSED_FIELDS = [
 
 const createsWorktree: LimitedAccessRule = {
   admit: async (params) => {
-    const fields = params as Record<string, unknown>
+    const fields = fieldsOf(params)
     const refused = WORKTREE_CREATE_REFUSED_FIELDS.find((key) => fields[key] !== undefined)
     if (refused) {
       throw new LimitedAccessDenied(
@@ -106,7 +104,7 @@ const createsAgentSession: LimitedAccessRule = {
 
 const startsFederatedWorker: LimitedAccessRule = {
   admit: async (params, ownership) => {
-    const fields = params as Record<string, unknown>
+    const fields = fieldsOf(params)
     const createsNew = fields.worktree === 'new-top-level'
     if (!createsNew) {
       await ownership.requireWorkspace(stringField(params, 'worktree'))
