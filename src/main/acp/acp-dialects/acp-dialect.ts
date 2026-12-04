@@ -146,6 +146,8 @@ export type AcpDialect = {
   /** Claimed permission requests are never auto-approved. */
   request?(method: string, params: unknown): AcpRequestPresentation | undefined
   settleRequest?(method: string, params: unknown): AcpRequestSettlement | undefined
+  /** The cause, when this agent text only announces a retry of a failed model call. */
+  providerRetry?(text: string): string | undefined
   promptErrorDetail?(error: AcpAgentError): string | undefined
   promptFailure?(
     error: AcpAgentError,

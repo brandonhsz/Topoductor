@@ -73,3 +73,24 @@ Cherry-picks tractables (archivos presentes en Topo), rebrand orca→topo aplica
 ### Lección de proceso
 
 El chequeo de tractabilidad debe verificar **resolución de imports** (módulos y named-exports) de los archivos nuevos, no solo existencia de archivos. Lote 1 falló typecheck en CI por `overlayEnvironmentVariables` (módulo `shared/environment-overlay` no portado) e `isDescendantOrEqualExact` (Topo lo hizo privado). Corregido y aplicado como gate previo al push en lote 2.
+
+## Lote 3 — native chat (PR #67, mergeado a main)
+
+- [x] `46b91ea0e84` mostrar modelo agy / ocultar overlays de chats ocultos (#43328) — 6 primitivas shadcn (command/context-menu/dialog/hover-card/select/sheet) resueltas tomando upstream (+`usePortalContainer`) y reescribiendo paths de Topo (`@/lib/class-names`→`@/lib/utils`, `@/lib/overlay-interaction/overlay-focus-ownership`→`@/lib/overlay-focus-ownership`); `StructuredAgentSessionPaneOverlayLayer` adaptado envolviendo `NativeChatView` en `<ActivityPortalContainer>` (nuevo componente) sobre el `RetainedPaneHost` de Topo (se descartaron NativeChatPaneLifetime/HostOutageOwner/ComposerEditorOwner/Activity que Topo no tiene).
+
+## Lote 4 — ACP/Antigravity fixes (PR #68)
+
+- [x] `e113e4d1c1a` fix(acp): reintentar lista de modelos de OpenCode cuando `session/new` falla mientras abren providers (#40894)
+- [x] `e6eeba1489f` fix(native-chat): enviar imágenes de hasta 20 MB inline a agentes ACP (#41400) — test recortado al caso `host image up to 20 MiB inline`.
+- [x] `592a2db4e17` fix(acp): mostrar el mensaje de un form una sola vez (#42571) — **nota**: rompió el test OMP `acp-form-elicitation.test.ts` (Topo-específico, no tocado por el commit); corregido en commit de seguimiento actualizando expectativas q2/q3 a "message-once".
+- [x] `4bd58e359c4` fix(antigravity): saltar hook script y python3 fuera de un pane de Topo (#42790) — skip generalizado a todos los eventos con `requiredEnvVar:'TOPO_PANE_KEY'`+`stdinMayStayOpen`; test `it.each` outside-pane rebrandeado.
+- [x] `5c661b47f34` fix(antigravity): aceptar texto libre en question cards (#42894) — conflicto AA en test fusionado (efforts + forms); `OTHER_SUFFIXES`+=`_other`.
+
+### Diferido lote 4
+
+- [ ] `dbf655b8a95` no parpadear pantalla de install cuando los chats corren el agy del host (#43507) — depende de `structuredAgentHostAlternativeReady`, definido en upstream por `2b0b04bb3bf` (Enable Antigravity on Windows), aún no portado. Portar tras `2b0b04bb3bf`.
+- [ ] `1500ba41539` — divergencia de tipos (`KnownSubagent.reply` vs `replyDigest`; `AcpSubagentUpdate` sin `restart`). Requiere reimplementación.
+
+### Lección de proceso (lote 4)
+
+Un cambio de comportamiento ya commiteado (`592a2db4e17`) puede romper un test **Topo-específico** que el commit upstream no tocaba porque su propio test sí fue actualizado allá. El gate de tractabilidad no lo atrapa (typecheck pasa); solo CI de tests. Al portar un fix de comportamiento, buscar tests Topo-específicos del mismo módulo (`grep` del símbolo/fixture) y actualizarlos.

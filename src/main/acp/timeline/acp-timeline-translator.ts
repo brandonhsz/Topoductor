@@ -262,7 +262,8 @@ export class AcpTimelineTranslator {
           backgroundTasks: this.backgroundTasks,
           subagents: this.subagents,
           messageKey,
-          scope: owner.scope
+          scope: owner.scope,
+          failures: this.failures
         })
       ]
     }
