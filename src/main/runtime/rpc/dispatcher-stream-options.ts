@@ -20,6 +20,7 @@ export type RpcDispatchStreamingOptions = Pick<
   | 'updateClientCapabilities'
   | 'pairing'
   | 'pairingOffers'
+  | 'deviceApprovals'
   | 'deviceSelf'
   | 'mobileRelayHosts'
   | 'peerDesktops'
@@ -73,6 +74,7 @@ export function rpcContextFromTransport(
     authenticatedCallerFingerprint: options?.authenticatedCallerFingerprint,
     pairing: options?.pairing,
     pairingOffers: options?.pairingOffers,
+    deviceApprovals: options?.deviceApprovals,
     deviceSelf: options?.deviceSelf,
     mobileRelayHosts: options?.mobileRelayHosts,
     peerDesktops: options?.peerDesktops,

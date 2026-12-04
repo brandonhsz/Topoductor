@@ -26,7 +26,8 @@ import {
   connectMobileRelayForPairing,
   type PairingCandidateClient
 } from './mobile-relay-physical-client'
-import { racePairingCandidates, type PairingCandidate } from './pairing-candidate-race'
+import type { PairingCandidate } from './pairing-candidate-race'
+import * as wait from './pairing-approval-wait'
 import { attributePairingLogPath } from '../diagnostics/connection/pairing-log-path'
 import { resolvePairingInviteThroughDirector } from './mobile-relay-invite-director'
 import { createRecoveringPairingRelayCandidate } from './pairing-relay-candidate'
@@ -93,27 +94,20 @@ export function startPreProfilePairing(args: {
   const clients = new Set<PairingCandidateClient>()
   let disposed = false
   let timedOut = false
-  let timer: ReturnType<typeof setTimeout> | null = null
+  const deadline = wait.createPairingDeadline(() => {
+    timedOut = true
+    dispose()
+  })
 
   const dispose = (): void => {
     if (disposed) {
       return
     }
     disposed = true
-    if (timer) {
-      clearTimeout(timer)
-      timer = null
-    }
-    for (const client of clients) {
-      client.close()
-    }
-    clients.clear()
+    wait.releasePairingAttempt(deadline, clients)
   }
 
-  timer = setTimeout(() => {
-    timedOut = true
-    dispose()
-  }, args.timeoutMs)
+  deadline.arm(args.timeoutMs)
 
   let savedJournalId: string | null = null
   const result = runPairing(
@@ -124,7 +118,11 @@ export function startPreProfilePairing(args: {
     () => disposed,
     (journalId) => {
       savedJournalId = journalId
-    }
+    },
+    wait.approvalWaitNotifier({
+      deadline,
+      isDisposed: () => disposed
+    })
   )
     .catch((error: unknown) => {
       if (timedOut) {
@@ -136,14 +134,7 @@ export function startPreProfilePairing(args: {
       if (savedJournalId) {
         dependencies.releaseJournal(savedJournalId)
       }
-      if (timer) {
-        clearTimeout(timer)
-        timer = null
-      }
-      for (const client of clients) {
-        client.close()
-      }
-      clients.clear()
+      wait.releasePairingAttempt(deadline, clients)
     })
 
   return {
@@ -161,7 +152,8 @@ async function runPairing(
   dependencies: Dependencies,
   clients: Set<PairingCandidateClient>,
   isDisposed: () => boolean,
-  onJournalSaved: (journalId: string) => void
+  onJournalSaved: (journalId: string) => void,
+  onAwaitingApproval: wait.AwaitingApprovalListener
 ): Promise<{ hostId: string }> {
   const now = dependencies.now()
   // Use the preserved host id for every artifact so re-pairing updates one card (STA-1840).
@@ -231,7 +223,11 @@ async function runPairing(
     clients.add(relayClient)
     candidates.push({ path: 'relay', client: relayClient })
   }
-  const winner = await racePairingCandidates(candidates)
+  const winner = await wait.raceAwaitingApproval(candidates, {
+    isDisposed,
+    onAwaitingApproval,
+    log
+  })
   log('success', 'Pairing path selected', `winner: ${winner.path}`)
   assertActive(isDisposed)
 

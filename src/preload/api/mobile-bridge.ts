@@ -77,6 +77,16 @@ export const mobileApi = {
   revokeRuntimeAccess: (args: { deviceId: string }): Promise<{ revoked: boolean }> =>
     ipcRenderer.invoke('mobile:revokeRuntimeAccess', args),
 
+  listDeviceApprovals: () => ipcRenderer.invoke('mobile:listDeviceApprovals'),
+
+  decideDeviceApproval: (args: { code: string; decision: 'approve' | 'deny' }) =>
+    ipcRenderer.invoke('mobile:decideDeviceApproval', args),
+
+  getDeviceApprovalPolicy: () => ipcRenderer.invoke('mobile:getDeviceApprovalPolicy'),
+
+  setDeviceApprovalPolicy: (policy: { requireApproval: boolean }) =>
+    ipcRenderer.invoke('mobile:setDeviceApprovalPolicy', policy),
+
   getRelayStatus: (): Promise<MobileRelayStatusDetail> =>
     ipcRenderer.invoke('mobile:getRelayStatus'),
 
