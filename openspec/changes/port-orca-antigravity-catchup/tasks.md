@@ -40,3 +40,17 @@
 
 - [ ] Tests `acp-structured-antigravity` + `pnpm check:changed` en verde
 - [ ] PR por lotes (runtime → native-chat → uso/UX → fixes), revisar y mergear
+
+## Lote 1 — portado (rama `brandonhsz/port-orca-antigravity-1`)
+
+Cherry-picks tractables (archivos presentes en Topo), rebrand orca→topo aplicado, lint-gate local (oxlint/ast-grep/oxfmt) en verde. Verificación de tests: solo por CI (restricción de RAM).
+
+- [x] `5c5cd9344a9` unwrap del wrapper `sh -c` al capturar el proceso de hook de Antigravity (#40153) — resuelto conflicto en `hook-process-capture.ts` tomando la lógica nueva del fix (Linux+macOS) rebrandeada.
+- [x] `08f4f03d390` mantener conexiones locales gestionadas fuera de proxies (#41511) — rebrand `@orca/process-host`→`@topo/process-host`.
+- [x] `557aec5dd06` honrar reglas de usuario en chats de Antigravity gestionados (#41504) — import muerto `withAcpStartupDiagnostic` descartado (Topo lo removió); `acp-structured-options.ts` recortado 1 línea de código para no romper `max-lines` (inline de `confirmed`).
+- [x] `b57fbb5b452` mostrar opciones de effort para familias de modelo no activas (#42282) — portado SOLO `EFFORT_LEVELS`+`familyEfforts` (el delta real del commit).
+
+### Diferido (no tractable / fuera de alcance)
+
+- [ ] `1a4b0c76b18` match del acrónimo AGY en new worktree/new tab (#41128) — modifica `split-pane-landing-agents.tsx`, que Topo **reestructuró (DU)** → requiere reimplementación, no cherry-pick.
+- [ ] Sub-feature `promptErrorDetail` de Antigravity (parseo de errores de Cloud Code Assist API) — preexistente en upstream, no en Topo. Depende de `acpErrorDataWords`, que Topo hizo **función privada local** en `acp-prompt-failure.ts` (no exportada). El interface `AcpDialect` ya tiene el slot opcional `promptErrorDetail?`; para portarlo habría que exportar `acpErrorDataWords` o inlinar un equivalente. Deferido.
