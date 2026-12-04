@@ -7,13 +7,11 @@ import { capturedAutomationOwner } from './automation-captured-owner'
 import {
   automationChatSupport,
   automationDraftLaunchSetup,
-  automationCopyLaunchSetup,
   automationLaunchWorkspace
 } from './automation-launch-surface'
 import { toast } from 'sonner'
 import type {
   Automation,
-  AutomationCreateInput,
   AutomationUpdateInput
 } from '../../../../shared/automations/automation-definition'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host'
@@ -37,6 +35,7 @@ import {
 } from './automation-topo-save-operations'
 import type { AutomationSaveContext } from './automation-save-context'
 import { automationDraftStepsUpdate } from './automation-workflow-draft-steps'
+import { automationSaveCreateInput } from './automation-save-create-input'
 
 /** Saves a Topo automation, including destination validation and host moves. */
 export async function saveTopoAutomation(
@@ -225,30 +224,16 @@ export async function saveTopoAutomation(
     updates.rrule = rrule
     updates.dtstart = time.now
   }
-  const createInput: AutomationCreateInput = automationCopyLaunchSetup(currentAutomation, updates, {
-    name: currentAutomation ? currentAutomation.name : draft.name,
-    prompt: currentAutomation ? currentAutomation.prompt : draft.prompt,
-    precheck: currentAutomation ? currentAutomation.precheck : precheck,
-    agentId: currentAutomation ? currentAutomation.agentId : draft.agentId,
-    ...launchSetup,
-    runContext: currentAutomation ? currentAutomation.runContext : runContext,
-    projectId: currentAutomation ? currentAutomation.projectId : draft.projectId,
-    workspaceMode: currentAutomation ? currentAutomation.workspaceMode : draft.workspaceMode,
-    workspaceId: currentAutomation ? currentAutomation.workspaceId : draft.workspaceId,
-    baseBranch: currentAutomation ? currentAutomation.baseBranch : draft.baseBranch.trim() || null,
-    setupDecision: currentAutomation ? currentAutomation.setupDecision : setupDecision,
-    setupTrustHash: currentAutomation ? currentAutomation.setupTrustHash : setupTrustHash,
-    reuseSession: currentAutomation
-      ? currentAutomation.reuseSession
-      : draft.workspaceMode === 'existing' && draft.reuseSession,
+  const createInput = automationSaveCreateInput(currentAutomation, draft, updates, {
+    launchSetup,
+    precheck,
+    runContext,
+    setupDecision,
+    setupTrustHash,
     timezone,
-    rrule: currentAutomation ? currentAutomation.rrule : rrule,
-    dtstart: currentAutomation ? currentAutomation.dtstart : (updates.dtstart ?? time.now),
-    missedRunGraceMinutes: currentAutomation
-      ? currentAutomation.missedRunGraceMinutes
-      : missedRunGraceMinutes,
-    ...(currentAutomation?.steps?.length ? { steps: currentAutomation.steps } : {}),
-    ...updates
+    rrule,
+    missedRunGraceMinutes,
+    now: time.now
   })
 
   const destinationResult = resolveAutomationEditDestination({
