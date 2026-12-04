@@ -11,12 +11,15 @@ import {
 } from '@/components/ui/select'
 import { getAgentCatalog } from '@/lib/agent-catalog/agent-catalog'
 import { useTranslate } from '@/i18n/use-translate'
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import type {
   AutomationAgentStep,
   AutomationApprovalStep
 } from '../../../../shared/automations/workflow/automation-workflow-steps'
-import type { AutomationReturnsSchema } from '../../../../shared/automations/workflow/automation-step-returns'
+import {
+  isAutomationReturnsSchema,
+  type AutomationReturnsSchema
+} from '../../../../shared/automations/workflow/automation-step-returns'
+import { isTuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent-config'
 import { Field } from './automation-page-parts'
 import { parseAutomationChoiceList } from './automation-workflow-draft-steps'
 
@@ -52,7 +55,8 @@ function ReturnsSchemaField({
       <Textarea
         aria-label={label}
         aria-invalid={invalid || undefined}
-        className="min-h-16 font-mono text-xs"
+        variant="code"
+        className="min-h-16"
         placeholder='{"type":"object","required":["ok"],"properties":{"ok":{"type":"boolean"}}}'
         value={text}
         onChange={(event) => {
@@ -63,17 +67,23 @@ function ReturnsSchemaField({
             onChange(undefined)
             return
           }
+          let parsed: unknown
           try {
-            onChange(JSON.parse(next) as AutomationReturnsSchema)
-            setInvalid(false)
+            parsed = JSON.parse(next)
           } catch {
+            parsed = undefined
+          }
+          if (isAutomationReturnsSchema(parsed)) {
+            onChange(parsed)
+            setInvalid(false)
+          } else {
             setInvalid(true)
           }
         }}
       />
       {invalid ? (
         <p className="text-xs text-destructive">
-          {t('automations.workflow.returnsInvalid', 'Not valid JSON yet.')}
+          {t('automations.workflow.returnsInvalid', 'Not a valid JSON schema yet.')}
         </p>
       ) : null}
     </Field>
@@ -98,7 +108,7 @@ export function AutomationAgentStepFields({
       <Field label={promptLabel}>
         <Textarea
           aria-label={promptLabel}
-          className="min-h-20 text-sm"
+          className="min-h-20"
           value={step.prompt}
           onChange={(event) => onChange({ ...step, prompt: event.target.value })}
         />
@@ -108,13 +118,7 @@ export function AutomationAgentStepFields({
           <Select
             value={step.agentId ?? DEFAULT_AGENT}
             onValueChange={(value) =>
-              onChange(
-                withOptional(
-                  step,
-                  'agentId',
-                  value === DEFAULT_AGENT ? undefined : (value as TuiAgent)
-                )
-              )
+              onChange(withOptional(step, 'agentId', isTuiAgent(value) ? value : undefined))
             }
           >
             <SelectTrigger size="sm" className="w-full" aria-label={agentLabel}>
@@ -193,7 +197,7 @@ export function AutomationApprovalStepFields({
       <Field label={detailLabel}>
         <Textarea
           aria-label={detailLabel}
-          className="min-h-12 text-sm"
+          className="min-h-12"
           value={step.detail ?? ''}
           onChange={(event) =>
             onChange(withOptional(step, 'detail', event.target.value || undefined))

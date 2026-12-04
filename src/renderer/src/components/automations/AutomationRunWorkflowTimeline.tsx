@@ -79,11 +79,13 @@ function StepOutput({ record }: { record: AutomationRunStepRecord }): React.JSX.
   }
   return (
     <Collapsible className="mt-1">
-      <CollapsibleTrigger className="group flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground">
-        <ChevronRight className="size-3.5 transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" />
-        {record.structured !== undefined
-          ? t('automations.workflow.result', 'Result')
-          : t('automations.workflow.output', 'Output')}
+      <CollapsibleTrigger asChild>
+        <Button type="button" variant="ghost" size="xs" className="group">
+          <ChevronRight className="transition-transform group-data-[state=open]:rotate-90 motion-reduce:transition-none" />
+          {record.structured !== undefined
+            ? t('automations.workflow.result', 'Result')
+            : t('automations.workflow.output', 'Output')}
+        </Button>
       </CollapsibleTrigger>
       <CollapsibleContent>
         <pre className="scrollbar-sleek mt-1 max-h-64 overflow-auto whitespace-pre-wrap rounded-md border border-border bg-muted/40 p-2 font-mono text-xs text-foreground">

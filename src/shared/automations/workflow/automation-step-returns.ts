@@ -27,6 +27,10 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
 }
 
 /** Null when `schema` is usable; otherwise why not, phrased to follow "returns ". */
+export function isAutomationReturnsSchema(value: unknown): value is AutomationReturnsSchema {
+  return isPlainObject(value) && automationReturnsSchemaProblem(value) === null
+}
+
 export function automationReturnsSchemaProblem(schema: unknown, depth = 0): string | null {
   if (depth > MAX_DEPTH) {
     return `nests deeper than ${MAX_DEPTH} levels.`

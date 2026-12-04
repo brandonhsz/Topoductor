@@ -24583,7 +24583,7 @@
       "resume": "Resume",
       "cancelRun": "Cancel run",
       "returnsLabel": "Structured result (JSON schema, optional)",
-      "returnsInvalid": "Not valid JSON yet.",
+      "returnsInvalid": "Not a valid JSON schema yet.",
       "stepPrompt": "Prompt",
       "stepModel": "Model (optional)",
       "stepAgent": "Agent",
