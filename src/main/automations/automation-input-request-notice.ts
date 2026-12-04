@@ -55,9 +55,10 @@ function noticeBody(run: AutomationRun, translate: Translate): string {
       )
     case 'prompt':
     case undefined:
-    default:
-      return translate('notifications.automationInput.prompt', 'The agent is waiting for you.')
+      break
   }
+  // Also covers a kind a newer host sends.
+  return translate('notifications.automationInput.prompt', 'The agent is waiting for you.')
 }
 
 /** Desktop + phone alert that an automation run is blocked on the user; taps open its session. */
