@@ -3,6 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { ChevronRightIcon, CircleIcon } from 'lucide-react'
 import * as ContextMenuPrimitive from 'radix-ui/context-menu'
 
+import { usePortalContainer } from './portal-container-context'
 import { cn } from '@/lib/utils'
 import { handleOverlayCloseAutoFocus } from '@/lib/overlay-focus-ownership'
 import { OverlayFocusScope, useOverlayFocusScope } from './use-overlay-focus-scope'
@@ -77,7 +78,7 @@ function ContextMenuSubContent({
   const pointerHighlight = useMenuPointerHighlight(props)
   const { ref: focusScopeRef, scope } = useOverlayFocusScope(pointerHighlight.ref)
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal container={usePortalContainer() ?? undefined}>
       <OverlayFocusScope value={scope}>
         <ContextMenuPrimitive.SubContent
           data-slot="context-menu-sub-content"
@@ -111,7 +112,7 @@ function ContextMenuContent({
   const pointerHighlight = useMenuPointerHighlight(props)
   const { ref: focusScopeRef, scope } = useOverlayFocusScope(pointerHighlight.ref)
   return (
-    <ContextMenuPrimitive.Portal>
+    <ContextMenuPrimitive.Portal container={usePortalContainer() ?? undefined}>
       <OverlayFocusScope value={scope}>
         <ContextMenuPrimitive.Content
           data-slot="context-menu-content"
