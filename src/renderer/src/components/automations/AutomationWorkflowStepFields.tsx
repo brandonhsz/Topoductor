@@ -57,7 +57,10 @@ function ReturnsSchemaField({
         aria-invalid={invalid || undefined}
         variant="code"
         className="min-h-16"
-        placeholder='{"type":"object","required":["ok"],"properties":{"ok":{"type":"boolean"}}}'
+        placeholder={t(
+          'automations.workflow.returnsPlaceholder',
+          '{"type":"object","required":["ok"],"properties":{"ok":{"type":"boolean"}}}'
+        )}
         value={text}
         onChange={(event) => {
           const next = event.target.value
@@ -209,7 +212,7 @@ export function AutomationApprovalStepFields({
           <Input
             aria-label={choicesLabel}
             className="h-8"
-            placeholder="Approve, Reject"
+            placeholder={t('automations.workflow.defaultChoices', 'Approve, Reject')}
             value={choices}
             onChange={(event) => {
               setChoices(event.target.value)
@@ -221,7 +224,9 @@ export function AutomationApprovalStepFields({
           <Input
             aria-label={stopsLabel}
             className="h-8"
-            placeholder={step.choices?.length ? '' : 'Reject'}
+            placeholder={
+              step.choices?.length ? '' : t('automations.workflow.defaultStopChoice', 'Reject')
+            }
             value={stops}
             onChange={(event) => {
               setStops(event.target.value)

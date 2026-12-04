@@ -24709,7 +24709,11 @@
       "followUps": "Follow-up steps",
       "editorHint": "Each step starts after the previous one finishes. Reference earlier replies with {{previous}} or {{byId}}. Workflows run in Chat.",
       "addAgent": "Agent step",
-      "addApproval": "Approval"
+      "addApproval": "Approval",
+      "returnsPlaceholder": "{\"type\":\"object\",\"required\":[\"ok\"],\"properties\":{\"ok\":{\"type\":\"boolean\"}}}",
+      "defaultChoices": "Approve, Reject",
+      "defaultStopChoice": "Reject",
+      "defaultApprovalTitle": "Continue?"
     }
   },
   "codeHost": {
