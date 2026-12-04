@@ -65,7 +65,7 @@ function StepStatusIcon({ status }: { status: AutomationRunStepStatus }): React.
       return <PauseCircle className="size-4 text-destructive" aria-hidden />
     case 'cancelled':
       return <XCircle className="size-4 text-muted-foreground" aria-hidden />
-    default:
+    case 'pending':
       return <Circle className="size-4 text-muted-foreground" aria-hidden />
   }
 }
