@@ -145,10 +145,8 @@ describe('orchestration federation onto a server paired with limited access', ()
     expect(workerRuntime.createManagedWorktree).not.toHaveBeenCalled()
   })
 
-  it('refuses a worker in one of the server’s own workspaces', async () => {
-    vi.spyOn(workerRuntime, 'showManagedWorktree').mockResolvedValue({
-      creatorProvenance: { kind: 'host' }
-    } as Awaited<ReturnType<TopoRuntimeService['showManagedWorktree']>>)
+  // Provenance-based ownership is covered in limited-access.test.ts; any workspace not its own is refused.
+  it('refuses a worker in an existing workspace it did not create', async () => {
     const task = createHomeTask()
     const started = await homeDispatcher.dispatch(
       startRequest(task.id, { worktree: 'id:repo::server-own', repo: undefined, name: undefined })

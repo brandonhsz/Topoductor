@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { TopoRuntimeService } from '../../topo-runtime'
 import type { RpcResponse } from '../core'
 import { RpcDispatcher } from '../dispatcher'
@@ -141,13 +141,8 @@ describe('limited access ownership', () => {
 
 describe('dispatch under limited access', () => {
   async function dispatch(scope: RpcCallerScope, method: string, params?: unknown) {
+    // Terminals this host does not know resolve to no owned workspace, as the host's own do.
     const runtime = new TopoRuntimeService()
-    vi.spyOn(runtime, 'showTerminal').mockResolvedValue({
-      worktreeId: 'host-own'
-    } as Awaited<ReturnType<TopoRuntimeService['showTerminal']>>)
-    vi.spyOn(runtime, 'showManagedWorktree').mockResolvedValue({
-      creatorProvenance: { kind: 'host' }
-    } as Awaited<ReturnType<TopoRuntimeService['showManagedWorktree']>>)
     return new RpcDispatcher({ runtime, methods: ALL_RPC_METHODS }).dispatch(
       { id: method, authToken: 'unused', method, params },
       { callerScope: scope }

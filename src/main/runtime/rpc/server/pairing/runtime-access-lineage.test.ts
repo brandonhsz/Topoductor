@@ -36,7 +36,7 @@ describe('runtime access on pairing rows', () => {
     const registry = new DeviceRegistry(dir)
     const link = registry.addDevice('Older link', 'runtime')
     const path = join(dir, DEVICE_REGISTRY_FILENAME)
-    const rows = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>[]
+    const rows: Record<string, unknown>[] = JSON.parse(readFileSync(path, 'utf8'))
     expect(rows[0]).not.toHaveProperty('access')
     writeFileSync(path, JSON.stringify(rows))
 
@@ -58,7 +58,7 @@ describe('runtime access on pairing rows', () => {
     const registry = new DeviceRegistry(dir)
     const link = registry.addDevice('Edited', 'runtime')
     const path = join(dir, DEVICE_REGISTRY_FILENAME)
-    const rows = JSON.parse(readFileSync(path, 'utf8')) as Record<string, unknown>[]
+    const rows: Record<string, unknown>[] = JSON.parse(readFileSync(path, 'utf8'))
     writeFileSync(path, JSON.stringify(rows.map((row) => ({ ...row, access: 'read-only?' }))))
     expect(scopeOf(new DeviceRegistry(dir), link.deviceId)).toHaveProperty('limited')
   })

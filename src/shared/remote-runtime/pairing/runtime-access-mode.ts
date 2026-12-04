@@ -8,5 +8,5 @@ export function parseRuntimeAccessMode(value: unknown): RuntimeAccessMode {
 }
 
 export function isRuntimeAccessMode(value: unknown): value is RuntimeAccessMode {
-  return typeof value === 'string' && (RUNTIME_ACCESS_MODES as readonly string[]).includes(value)
+  return value === 'full' || value === 'limited'
 }
