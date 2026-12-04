@@ -10,7 +10,7 @@ export function AutomationsPageBreadcrumb({
   automationName,
   onBackToAutomation
 }: {
-  current: 'runs' | 'run' | 'automation'
+  current: 'runs' | 'run' | 'automation' | 'queue'
   onBackToAutomations: () => void
   onBackToRuns?: () => void
   automationName?: string
@@ -34,7 +34,11 @@ export function AutomationsPageBreadcrumb({
         {t('auto.components.automations.AutomationsPage.77c2778945', 'Automations')}
       </Button>
       <ChevronRight className="mx-1 size-3.5 shrink-0 text-muted-foreground" />
-      {current === 'automation' ? (
+      {current === 'queue' ? (
+        <span className="truncate font-medium" aria-current="page">
+          {t('automations.queue.title', 'Queue')}
+        </span>
+      ) : current === 'automation' ? (
         <span className="truncate font-medium" aria-current="page">
           {automationName}
         </span>

@@ -16,7 +16,20 @@ import {
   type AutomationListResult
 } from '../../../../shared/automations/ownership/automation-list-scope'
 import type { AutomationService } from '../../../automations/service'
+import {
+  getAutomationQueueStore,
+  type AutomationQueueStore
+} from '../../../automations/automation-queue-store'
+import { getHarnessRunService } from '../../../harness/harness-run-registry'
+import type { AutomationQueueStatus } from '../../../../shared/automations/queue/automation-queue-types'
 import { TopoRuntimeWithCrewOperations } from './crew-operations'
+
+function requireScheduler(service: AutomationService | null): AutomationService {
+  if (!service) {
+    throw new Error('runtime_unavailable')
+  }
+  return service
+}
 
 export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntimeWithCrewOperations {
   abstract notifyAutomationsChanged(payload?: AutomationsChangedPayload): void
@@ -124,8 +137,9 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
   ): Promise<{ removed: boolean; id: string }> {
     return this.automation.withExternalProbePriority(() => {
       const selector = this.automationChangeSelector(id)
-      return this.automation.delete(id, expectedOwner).then((result) => {
+      return this.automation.delete(id, expectedOwner).then(async (result) => {
         this.publishAutomationDefinitionChange(selector, selector)
+        await getAutomationQueueStore().forget(id)
         return result
       })
     })
@@ -142,6 +156,31 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
 
   listAutomationsForScope(params = {}): AutomationListResult {
     return this.automation.withExternalProbePriority(() => this.automation.listForScope(params))
+  }
+
+  async describeAutomationQueue(id: string): Promise<AutomationQueueStatus> {
+    const queue = this.automationQueue(id)
+    return await requireScheduler(this.automation.scheduler).work.describeQueue(id, {
+      items: await queue.list(id),
+      taken: await queue.taken(id)
+    })
+  }
+
+  /** Throws when this host does not hold the automation, so a queue never outlives its owner. */
+  automationQueue(id: string): AutomationQueueStore {
+    this.automation.show(id)
+    return getAutomationQueueStore()
+  }
+
+  async stopAutomationQueueFlow(id: string, flowId: string): Promise<{ stopped: boolean }> {
+    this.automation.show(id)
+    const run = await requireScheduler(this.automation.scheduler).work.findFlow(id, flowId)
+    const harness = getHarnessRunService()
+    if (!run || !harness) {
+      throw new Error('Flow not found for this automation.')
+    }
+    harness.stop(run.id)
+    return { stopped: true }
   }
 
   automationOwnerPrecondition(id: string): AutomationOwnerPrecondition | null {

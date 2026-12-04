@@ -1,5 +1,5 @@
 import React from 'react'
-import { History, Plus, RefreshCw } from 'lucide-react'
+import { History, ListOrdered, Plus, RefreshCw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
@@ -26,6 +26,8 @@ type AutomationListToolbarProps = {
   onRefresh: () => void
   isRefreshing: boolean
   onOpenRuns: () => void
+  /** Absent hides the Queue view entry, as in tests that render the toolbar alone. */
+  onOpenQueue?: () => void
   openCreateDialog: (template?: AutomationTemplate) => void
   canCreateAutomation: boolean
 }
@@ -43,6 +45,7 @@ export function AutomationListToolbar({
   onRefresh,
   isRefreshing,
   onOpenRuns,
+  onOpenQueue,
   openCreateDialog,
   canCreateAutomation
 }: AutomationListToolbarProps): React.JSX.Element {
@@ -99,6 +102,12 @@ export function AutomationListToolbar({
           <History className="size-4" />
           {t('auto.components.automations.AutomationListToolbar.runs', 'Runs')}
         </Button>
+        {onOpenQueue ? (
+          <Button type="button" variant="outline" size="sm" onClick={onOpenQueue}>
+            <ListOrdered className="size-4" />
+            {t('automations.queue.title', 'Queue')}
+          </Button>
+        ) : null}
         <Button
           type="button"
           size="sm"

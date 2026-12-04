@@ -50,6 +50,8 @@ import {
   getSourceContextFlag,
   getWorkspaceModeFlag
 } from './automation-handler-flags'
+import { AUTOMATION_QUEUE_HANDLERS } from './automation-queue'
+import { getMaxParallelRunsFlag } from './automation-max-parallel-runs-flag'
 import { getExtraAgentArgsFlag } from './automation-extra-agent-args-flag'
 import { assertAutomationFieldsSupported } from './automation-host-support'
 import { assertAutomationSetupMode, getAutomationSetupFlag } from './automation-setup-flag'
@@ -157,6 +159,7 @@ function buildAutomationRunContextFromSetup(setup: ProjectHostSetup): WorkspaceR
 }
 
 export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
+  ...AUTOMATION_QUEUE_HANDLERS,
   'automations list': async ({ client, json }) => {
     const result = await client.call<{ automations: Automation[] }>('automation.list')
     printResult(result, json, formatAutomationList)
@@ -230,6 +233,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       timezone: getOptionalStringFlag(flags, 'timezone'),
       enabled: getEnabledFlag(flags),
       missedRunGraceMinutes: getOptionalPositiveIntegerFlag(flags, 'missed-run-grace-minutes'),
+      maxParallelRuns: getMaxParallelRunsFlag(flags),
       ...schedule
     } satisfies AutomationUpdateParams
     await assertAutomationFieldsSupported(client, updates)

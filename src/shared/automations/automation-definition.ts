@@ -67,6 +67,8 @@ export type Automation = {
   lastRunAt?: number
   missedRunPolicy: AutomationMissedRunPolicy
   missedRunGraceMinutes: number
+  /** Scheduled checks skip while this many flows run; absent allows overlapping runs. */
+  maxParallelRuns?: number
   createdAt: number
   updatedAt: number
 }
@@ -122,4 +124,7 @@ export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPa
     | 'enabled'
     | 'missedRunGraceMinutes'
   >
->
+> & {
+    /** Null clears the limit. */
+    maxParallelRuns?: number | null
+  }

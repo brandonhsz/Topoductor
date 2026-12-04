@@ -13,6 +13,7 @@ import { AutomationRunsDashboardSurface } from './AutomationRunsDashboardSurface
 import { AutomationRunDetailsPage } from './AutomationRunDetailsPage'
 import { AutomationsPageDeleteDialogs } from './AutomationsPageDeleteDialogs'
 import { AutomationsPageListPanel } from './AutomationsPageListPanel'
+import { AutomationQueueSurface } from './queue/AutomationQueueSurface'
 export function AutomationsPageSurface({
   controller
 }: {
@@ -205,7 +206,9 @@ export function AutomationsPageSurface({
           void externalActions.confirmDeleteExternalAutomation()
         }
       />
-      {pageView === 'runs' ? (
+      {pageView === 'queue' ? (
+        <AutomationQueueSurface controller={controller} />
+      ) : pageView === 'runs' ? (
         <AutomationRunsDashboardSurface
           rows={list.visibleRows}
           entries={runsDashboard.entries}
