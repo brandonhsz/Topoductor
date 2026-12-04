@@ -1,9 +1,10 @@
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { afterEach, expect, it, vi } from 'vitest'
+import { dirname, join } from 'node:path'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { selectAcpHostAccountHome } from '../acp/launch/acp-launch-command'
 import type { AcpHostBackendSettings } from '../acp/launch/acp-launch-contract'
+import { hasAgyCredential } from './antigravity-host-acp'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 
 // agy's own sign-in, read from the host's keyring or token file.
@@ -13,7 +14,9 @@ vi.mock('./native-credential-backend', () => ({
     read: async () => (agyCredential.present ? { contents: '{}' } : null),
     write: async () => {}
   }),
-  isAntigravityFileStorageHost: () => false
+  isAntigravityFileStorageHost: () => false,
+  antigravityKeyringFallbackMarker: (home: string) =>
+    join(home, '.gemini', 'antigravity-cli', 'cache', 'antigravity-keyring-unavailable')
 }))
 vi.mock('./native-macos-credentials', () => ({
   hasAntigravityMacOSCredential: async () => agyCredential.present
@@ -167,3 +170,17 @@ it.skipIf(process.platform === 'win32')(
     await expect(select('{"modelProvider":"gemini"}')).resolves.toBeNull()
   }
 )
+
+describe('hasAgyCredential', () => {
+  it('leaves a keyring-fallback marker to the ACP readiness probe', async () => {
+    const home = await mkdtemp(join(tmpdir(), 'agy-home-'))
+    try {
+      const marker = join(home, '.gemini/antigravity-cli/cache/antigravity-keyring-unavailable')
+      await mkdir(dirname(marker), { recursive: true })
+      await writeFile(marker, '1794977777')
+      await expect(hasAgyCredential(home)).resolves.toBe(true)
+    } finally {
+      await rm(home, { recursive: true, force: true })
+    }
+  })
+})

@@ -73,6 +73,8 @@ const ANTIGRAVITY_MANAGED_LAUNCH_SPEC = {
   transcriptImport: null,
   sessionHistory: ANTIGRAVITY_SESSION_HISTORY,
   privateTempDirectory: true,
+  // The server otherwise writes its workflow tool into every chat workspace.
+  sessionMeta: { antigravity: { disabledTools: ['run_workflow'] } },
   // `session/load` replays the whole conversation, which the chat already holds.
   resumePreference: 'resume',
   resolveSessionMeta: antigravityChatRulesMeta,
