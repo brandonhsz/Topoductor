@@ -8,6 +8,7 @@ import { getAutomationLegacyRepoId } from '../shared/automations/history/automat
 import { formatAutomationPrecheckTimeout } from '../shared/automations/launch/automation-precheck'
 import { formatAutomationSchedule } from '../shared/automations/scheduling/automation-schedules'
 import { quoteCliCommandArgument } from './shell-command-quote'
+import { formatAutomationRunSteps, formatAutomationSteps } from './automation-workflow-format'
 
 export type AutomationListPayload = {
   automations: Automation[]
@@ -84,6 +85,7 @@ export function formatAutomationShow(result: AutomationShowPayload): string {
     `nextRunAt: ${new Date(automation.nextRunAt).toISOString()}`,
     ...projectLines,
     `workspaceMode: ${automation.workspaceMode}`,
+    ...formatAutomationSteps(automation.steps),
     // The saved choice only: what an unset choice does depends on the host's Topo version.
     ...(automation.workspaceMode === 'new_per_run'
       ? [`setup: ${automation.setupDecision ?? 'not set'}`]
@@ -113,6 +115,10 @@ function formatAutomationRunAcknowledgement(run: { id: string; status: string })
       return `Started run ${run.id} (dispatched).`
     case 'waiting_for_input':
       return `Run ${run.id} is waiting for your input (waiting_for_input).`
+    case 'paused':
+      return `Run ${run.id} is paused at a failed step (paused).`
+    case 'cancelled':
+      return `Cancelled run ${run.id}.`
     case 'completed':
       return `Completed run ${run.id}.`
     case 'dispatch_failed':
@@ -169,6 +175,7 @@ export function formatAutomationRun(
     ...(result.run.terminalPaneKey ? [`terminalPaneKey: ${result.run.terminalPaneKey}`] : []),
     ...(result.run.terminalPtyId ? [`terminalPtyId: ${result.run.terminalPtyId}`] : []),
     ...(formatAutomationRunWait(result.run) ? [formatAutomationRunWait(result.run).trim()] : []),
+    ...(result.run.workflow ? [formatAutomationRunSteps(result.run).trim()] : []),
     ...(result.run.precheckResult ? [`precheck: ${formatAutomationRunPrecheck(result.run)}`] : []),
     ...(result.run.error ? [`error: ${result.run.error}`] : []),
     formatAutomationRunFollowUp(result.run.automationId, target)
@@ -178,7 +185,8 @@ export function formatAutomationRun(
 const INPUT_REQUEST_LABELS: Record<string, string> = {
   question: 'a question',
   approval: 'an approval',
-  hooks_review: 'a hooks review'
+  hooks_review: 'a hooks review',
+  workflow_approval: 'a workflow approval'
 }
 
 function formatAutomationRunWait(run: AutomationRun): string {
@@ -188,7 +196,11 @@ function formatAutomationRunWait(run: AutomationRun): string {
   }
   const what = INPUT_REQUEST_LABELS[wait.kind] ?? 'input'
   const detail = wait.detail ? `: ${wait.detail}` : ''
-  return `\nwaiting: ${what} since ${new Date(wait.since).toISOString()}${detail} (open the session in Topo to answer)`
+  const answer =
+    wait.kind === 'workflow_approval'
+      ? 'answer with topo automations approve or in Topo'
+      : 'open the session in Topo to answer'
+  return `\nwaiting: ${what} since ${new Date(wait.since).toISOString()}${detail} (${answer})`
 }
 
 function formatAutomationRunPrecheck(run: AutomationRun): string {
@@ -220,7 +232,7 @@ export function formatAutomationRuns(result: { runs: AutomationRun[] }): string 
   return result.runs
     .map(
       (run) =>
-        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${formatAutomationRunWait(run)}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
+        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${formatAutomationRunWait(run)}${formatAutomationRunSteps(run)}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
     )
     .join('\n\n')
 }

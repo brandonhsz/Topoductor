@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { AutomationRun } from '../../../../shared/automations/history/automation-run'
-import { automationActionAvailability } from './automation-captured-owner'
+import { automationRunHistoryOwner } from './automation-run-control-client'
 import { readFullAutomationRun } from './automation-scoped-list-client'
 import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automation-run-history'
 import { useTranslate } from '../../i18n/use-translate'
@@ -18,18 +18,9 @@ export function useFullAutomationRun(
   history: SelectedAutomationRunHistoryOutcome
 ): FullAutomationRun {
   const t = useTranslate()
-  const captured = history.capturedOwner
-  const availability = captured ? automationActionAvailability(captured, 'history', t) : null
-  const authority =
-    availability?.kind === 'owned'
-      ? availability.owner.authority
-      : availability?.kind === 'orphan-fenced'
-        ? (captured?.authority ?? history.authority)
-        : null
-  const expectedOwner =
-    availability?.kind === 'owned' || availability?.kind === 'orphan-fenced'
-      ? availability.precondition
-      : null
+  const owner = automationRunHistoryOwner(history, t)
+  const authority = owner?.authority ?? null
+  const expectedOwner = owner?.expectedOwner ?? null
   // Only cut previews re-read; a new status or capture re-reads, and another owner never answers.
   const key =
     authority && expectedOwner && run.outputSnapshot?.truncated

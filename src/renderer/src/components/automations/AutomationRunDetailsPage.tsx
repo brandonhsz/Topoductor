@@ -7,6 +7,7 @@ import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../../shared/automations/history/automation-run'
 import { AutomationRunPageFrame } from './AutomationRunPageFrame'
+import { AutomationRunWorkflowTimeline } from './AutomationRunWorkflowTimeline'
 import { getAutomationRunContent } from './automation-run-content'
 import { automationRunErrorText } from './automation-run-error-copy'
 import type { AutomationRunViewState } from './automation-run-view-state'
@@ -115,7 +116,11 @@ export function AutomationRunDetailsPage({
           <AutomationRunWaitingNotice
             className="mb-4"
             run={run}
-            onOpen={viewState?.canOpen ? onOpenWorkspace : undefined}
+            onOpen={
+              viewState?.canOpen && run.waitingForInput?.kind !== 'workflow_approval'
+                ? onOpenWorkspace
+                : undefined
+            }
           />
         ) : null}
         {run.setupSkippedReason === 'setup-changed' ? (
@@ -126,13 +131,16 @@ export function AutomationRunDetailsPage({
           />
         ) : null}
         {/* Why: saved terminal output otherwise hides why the run failed. */}
-        {run.status === 'dispatch_failed' && errorText && content !== errorText ? (
+        {(run.status === 'dispatch_failed' || run.status === 'paused') &&
+        errorText &&
+        content !== errorText ? (
           <AutomationRunErrorNotice
             className="mb-4"
             label={t('auto.components.automations.AutomationsPage.runError', 'Error:')}
             error={errorText}
           />
         ) : null}
+        <AutomationRunWorkflowTimeline className="mb-4" run={run} history={history} />
         {full.failed ? (
           <div role="alert" className="mb-4 flex items-center gap-2 text-sm text-muted-foreground">
             {t(

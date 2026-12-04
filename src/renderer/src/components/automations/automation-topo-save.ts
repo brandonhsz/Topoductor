@@ -36,14 +36,20 @@ import {
   saveExistingAutomation
 } from './automation-topo-save-operations'
 import type { AutomationSaveContext } from './automation-save-context'
+import { automationDraftStepsUpdate } from './automation-workflow-draft-steps'
 
 /** Saves a Topo automation, including destination validation and host moves. */
 export async function saveTopoAutomation(
   context: AutomationSaveContext,
   time: { hour: number; minute: number; now: number; surface: 'chat' | 'terminal' }
 ): Promise<void> {
-  const { store, local, setup, destination, destinationForm } = context
-  const { projectHostSetups } = store
+  const {
+    store: { projectHostSetups },
+    local,
+    setup,
+    destination,
+    destinationForm
+  } = context
   const {
     draft,
     editingAutomationId,
@@ -188,6 +194,7 @@ export async function saveTopoAutomation(
   const updates: AutomationUpdateInput = {
     ...(edited('name') ? { name: draft.name } : {}),
     ...(edited('prompt') ? { prompt: draft.prompt } : {}),
+    ...automationDraftStepsUpdate(draft, edited),
     ...(edited('precheckCommand') || edited('precheckTimeoutSeconds') ? { precheck } : {}),
     ...(edited('agentId') ? { agentId: draft.agentId } : {}),
     ...(!currentAutomation ||
@@ -240,6 +247,7 @@ export async function saveTopoAutomation(
     missedRunGraceMinutes: currentAutomation
       ? currentAutomation.missedRunGraceMinutes
       : missedRunGraceMinutes,
+    ...(currentAutomation?.steps?.length ? { steps: currentAutomation.steps } : {}),
     ...updates
   })
 

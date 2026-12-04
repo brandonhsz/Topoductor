@@ -26,7 +26,9 @@ export function automationRunStatusLabel(status: string): string {
       'automations.mobile.skippedSignInNeeded',
       'Skipped · sign-in needed'
     ),
-    dispatch_failed: translate('automations.mobile.couldNotStart', 'Could not start')
+    dispatch_failed: translate('automations.mobile.couldNotStart', 'Could not start'),
+    paused: translate('automations.mobile.paused', 'Paused'),
+    cancelled: translate('automations.mobile.cancelled', 'Cancelled')
   }
   return runStatusLabels[status] ?? translate('automations.mobile.unknownResult', 'Unknown result')
 }
@@ -48,12 +50,17 @@ export function automationRunWaitText(run: MobileAutomationRun): string | null {
             'automations.mobile.waitingApproval',
             'The agent is waiting for you to approve an action.'
           )
-        : kind === 'hooks_review'
+        : kind === 'workflow_approval'
           ? translate(
-              'automations.mobile.waitingHooksReview',
-              'The agent is waiting for you to review new or changed hooks.'
+              'automations.mobile.waitingWorkflowApproval',
+              'The workflow is waiting for you to choose how to continue.'
             )
-          : translate('automations.mobile.waitingPrompt', 'The agent is waiting for your input.')
+          : kind === 'hooks_review'
+            ? translate(
+                'automations.mobile.waitingHooksReview',
+                'The agent is waiting for you to review new or changed hooks.'
+              )
+            : translate('automations.mobile.waitingPrompt', 'The agent is waiting for your input.')
   return detail ? `${summary}\n${detail}` : summary
 }
 
@@ -79,7 +86,9 @@ export function runMatchesOutcome(run: MobileAutomationRun, outcome: string): bo
     return run.status.startsWith('skipped_')
   }
   if (outcome === 'active') {
-    return ['pending', 'dispatching', 'dispatched', 'waiting_for_input'].includes(run.status)
+    return ['pending', 'dispatching', 'dispatched', 'waiting_for_input', 'paused'].includes(
+      run.status
+    )
   }
   return run.status === outcome
 }
