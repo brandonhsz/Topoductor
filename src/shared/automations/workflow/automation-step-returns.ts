@@ -87,7 +87,8 @@ function typeMatches(type: AutomationReturnsType, value: unknown): boolean {
       return typeof value === 'number' && Number.isFinite(value)
     case 'null':
       return value === null
-    default:
+    case 'boolean':
+    case 'string':
       return typeof value === type
   }
 }
