@@ -14,7 +14,9 @@ vi.mock('./native-credential-backend', () => ({
     read: async () => (agyCredential.present ? { contents: '{}' } : null),
     write: async () => {}
   }),
-  isAntigravityFileStorageHost: () => false
+  isAntigravityFileStorageHost: () => false,
+  antigravityKeyringFallbackMarker: (home: string) =>
+    join(home, '.gemini', 'antigravity-cli', 'cache', 'antigravity-keyring-unavailable')
 }))
 vi.mock('./native-macos-credentials', () => ({
   hasAntigravityMacOSCredential: async () => agyCredential.present
