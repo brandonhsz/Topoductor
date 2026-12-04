@@ -34,7 +34,7 @@ function readPath(value: unknown, path: readonly string[]): unknown {
     if (current === null || typeof current !== 'object' || !Object.hasOwn(current, key)) {
       return undefined
     }
-    current = (current as Record<string, unknown>)[key]
+    current = Reflect.get(current, key)
   }
   return current
 }
