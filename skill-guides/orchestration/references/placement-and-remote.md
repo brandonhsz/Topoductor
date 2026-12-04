@@ -18,15 +18,18 @@ when requesting a child of the current workspace.
 TOPO orchestration worker-start --task <task_id> --worktree new-child --agent codex --setup run
 
 # On a connected server, nested under your workspace; the Run stays on yours.
-TOPO orchestration worker-start --task <task_id> --on <server> --worktree new-child --repo <exact_remote_repo_selector> --name <name> --agent codex --setup run
+TOPO orchestration worker-start --task <task_id> --on <server> --worktree new-child --name <name> --agent codex --setup run
 
 # On a connected server, with no parent.
 TOPO orchestration worker-start --task <task_id> --on <server> --worktree new-top-level --repo <exact_remote_repo_selector> --name <name> --agent codex --setup run
 ```
 
-With `--on`, both `new-child` and `new-top-level` need `--repo` naming a
-project on that server. `new-child` nests the server's worktree under your
-workspace on this machine. A server whose Topo is too old to nest across
+With `--on`, `new-child` and `new-top-level` use the project on that server
+that matches yours (same git remote, then same name, then same folder name).
+Pass `--repo` when it reports no match or several, or to pick another project.
+`orchestration delegate --on <server>` is this with `new-top-level` chosen for
+you. `new-child` nests the server's worktree under your workspace on this
+machine. A server whose Topo is too old to nest across
 machines still starts the worker, top-level, and the receipt's `warning` says
 so; the worker is fine to use. `current` is not valid with `--on`.
 
@@ -35,3 +38,13 @@ workspace, and the start output names the workspace it created.
 
 After start, address a remote worker only by Dispatch ID, never by a terminal
 handle.
+
+## When the coordinator is gone
+
+Results wait in the Run inbox. If no chat, terminal or waiter of the
+coordinator can take a `worker_done` or escalation, Topo notifies the user
+(desktop and phone). Any agent can then adopt the Run with
+`TOPO orchestration run-use --id <run_id>` and take the waiting mail with
+`TOPO orchestration check`, or just read it with
+`TOPO orchestration inbox --terminal run:<run_id>` or
+`TOPO orchestration worker-read --dispatch <dispatch_id>`.

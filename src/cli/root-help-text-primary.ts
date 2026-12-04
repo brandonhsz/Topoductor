@@ -161,6 +161,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  orchestration dispatch    Dispatch a task to a terminal',
   '  orchestration dispatch-show Show dispatch context for a task',
   '  orchestration worker-start Start a supervised worker locally or on a connected Topo server',
+  '  orchestration delegate    Run a task as an agent here or on a saved environment; you are woken with its result',
   '  orchestration worker-show Inspect one supervised worker',
   '  orchestration worker-read Read bounded output from one supervised worker',
   '  orchestration worker-stop Fence one Dispatch; stop its supervised worker and its helpers',

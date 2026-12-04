@@ -35,6 +35,7 @@ import { releaseRetriedWorkerTerminal } from '../worker/retried-worker-terminal-
 import { withWorkerStartNext } from '../receipt-next'
 import { recordReadyFederatedDispatch } from './federated-worker-ready-record'
 import { resolveFederatedChildParent } from './federated-worker-child-parent'
+import { resolveFederatedWorkerRepo } from './federated-worker-repo-match'
 import { prepareWorkerStartCard } from '../../../../orchestration/workers/launch/worker-start-card'
 import {
   recordWorkerLaunchObservation,
@@ -101,6 +102,9 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
     capabilities: status.capabilities,
     serverName: server.name
   })
+  const repo = createsWorktree
+    ? await resolveFederatedWorkerRepo(args, server, budgets.preflightTimeoutMs)
+    : params.repo
   const childParent =
     worktree === 'new-child'
       ? await resolveFederatedChildParent({
@@ -139,7 +143,7 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
       serverName: server.name,
       worktree,
       name: params.name ?? null,
-      repo: params.repo ?? null,
+      repo: repo ?? null,
       baseBranch: params.baseBranch ?? null,
       terminal: params.terminal ?? null,
       agent: params.agent ?? null,
@@ -190,7 +194,7 @@ export async function startFederatedWorker(args: FederatedWorkerStartRequest): P
               }
             : {}),
           name: params.name,
-          repo: params.repo,
+          repo,
           baseBranch: params.baseBranch,
           displayName: params.displayName,
           ...(params.displayName !== undefined ? { displayNameKind: 'user' as const } : {}),

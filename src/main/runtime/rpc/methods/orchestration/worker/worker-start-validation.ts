@@ -19,12 +19,7 @@ export function validateFederatedWorkerStartPlacement(
   params: WorkerStartInput,
   createsWorktree: boolean
 ): void {
-  if (createsWorktree && !params.repo) {
-    throw new OrchestrationError(
-      'invalid_argument',
-      'Remote new-child and new-top-level require an explicit --repo from remote discovery.'
-    )
-  }
+  // Without --repo, remote new-worktree creation matches the caller's project on the server.
   if (createsWorktree && params.terminal) {
     throw new OrchestrationError(
       'invalid_argument',
