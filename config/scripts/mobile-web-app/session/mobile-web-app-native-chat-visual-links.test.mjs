@@ -11,6 +11,7 @@ const describeEngines = bundles ? describe : describe.skip
 
 const THEME = { colorScheme: 'light', tokens: {} }
 const PONG_TIMEOUT_MS = 300
+const NATIVE_HOST_URL = 'http://native-host.test/'
 const VISUAL =
   '<style>section{height:900px}section:target{outline:1px solid}</style>' +
   '<script>window.marker = String(Math.random())</script>' +
@@ -92,7 +93,14 @@ window.addEventListener('message', function(event) {
   }
 });
 </script>`
-  await page.setContent(host.replace('<head>\n', `<head>\n${BRIDGE}\n${recorder}\n`))
+  // Navigate, not setContent: Chrome 158+ aborts (has_site_) on a sandboxed srcdoc child of a written about:blank.
+  // The base keeps the WebView's about:blank base (source={html}, no baseUrl) that srcdoc links resolve against.
+  const body = host.replace(
+    '<head>\n',
+    `<head>\n<base href="about:blank">\n${BRIDGE}\n${recorder}\n`
+  )
+  await page.route(NATIVE_HOST_URL, (route) => route.fulfill({ contentType: 'text/html', body }))
+  await page.goto(NATIVE_HOST_URL)
   const frame = await visualFrame(page)
   await expect
     .poll(() => frame.evaluate(() => typeof window.marker).catch(() => null))
