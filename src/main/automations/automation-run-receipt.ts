@@ -6,6 +6,10 @@ import {
 import type { AgentSessionRecordStore } from '../runtime/agent-session/records/agent-session-record-store'
 import { rpcCallerOperationKey } from '../runtime/rpc/rpc-caller-identity'
 import { AUTOMATION_AGENT_CALLER, automationRunOperationId } from './automation-run-operation'
+import {
+  automationRunStepOperationIdentity,
+  type AutomationRunWorkflow
+} from '../../shared/automations/workflow/automation-run-workflow'
 
 export type AutomationRunReceipt =
   | {
@@ -26,8 +30,10 @@ export type AutomationRunReceipt =
 /** Publication and acceptance are separate receipts; neither recovery path sends again. */
 export function readAutomationRunReceipt(
   store: Pick<AgentSessionRecordStore, 'getOperationRow' | 'getConversation'>,
-  run: Pick<AutomationRun, 'id' | 'createdAt'>
+  source: Pick<AutomationRun, 'id' | 'createdAt'> & { workflow?: AutomationRunWorkflow | null }
 ): AutomationRunReceipt | null {
+  // A workflow run's active step owns its own operation ids.
+  const run = automationRunStepOperationIdentity(source)
   const callerKey = rpcCallerOperationKey(AUTOMATION_AGENT_CALLER)
   for (const purpose of ['fresh-launch'] as const) {
     const row = store.getOperationRow(callerKey, automationRunOperationId(run, purpose))

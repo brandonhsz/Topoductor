@@ -6,6 +6,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationDraft } from './AutomationEditorDialog'
 import { AutomationEditorPromptEditor } from './AutomationEditorPromptEditor'
+import { AutomationWorkflowStepsEditor } from './AutomationWorkflowStepsEditor'
 
 type AutomationEditorPromptSectionProps = {
   draft: AutomationDraft
@@ -98,6 +99,9 @@ export function AutomationEditorPromptSection({
         </code>
         .
       </p>
+      <div className="scrollbar-sleek max-h-[45%] shrink-0 overflow-y-auto">
+        <AutomationWorkflowStepsEditor draft={draft} onDraftChange={onDraftChange} />
+      </div>
     </div>
   )
 }

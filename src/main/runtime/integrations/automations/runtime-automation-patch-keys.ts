@@ -17,5 +17,6 @@ export const RUNTIME_AUTOMATION_PATCH_KEYS = [
   'dtstart',
   'enabled',
   'missedRunGraceMinutes',
-  'inputWaitTimeoutMinutes'
+  'inputWaitTimeoutMinutes',
+  'steps'
 ] as const

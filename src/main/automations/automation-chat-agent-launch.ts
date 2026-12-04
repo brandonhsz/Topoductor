@@ -16,6 +16,7 @@ import {
 import { automationRunOperationId, AUTOMATION_AGENT_CALLER } from './automation-run-operation'
 import { createAutomationDispatchToken } from './dispatch-tokens'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
+import { automationFirstStepLaunch } from '../../shared/automations/workflow/automation-step-launch-view'
 
 export type AutomationChatAgentLaunch = AutomationLaunch & {
   terminalHandle: string | null
@@ -49,10 +50,12 @@ async function launchChat(
   runtime: TopoRuntimeService,
   request: AutomationChatLaunchRequest
 ): Promise<AutomationChatAgentLaunch> {
-  const { automation, run, target } = request
+  const { run, target } = request
+  // A workflow run starts as its first step; the engine sends the rest.
+  const automation = automationFirstStepLaunch(request.automation)
   let published: AutomationChatAgentLaunch | undefined
   if (automation.reuseSession && automation.workspaceId) {
-    const reused = await reuseAutomationChat(runtime, request)
+    const reused = await reuseAutomationChat(runtime, { ...request, automation })
     if (reused) {
       return reused
     }

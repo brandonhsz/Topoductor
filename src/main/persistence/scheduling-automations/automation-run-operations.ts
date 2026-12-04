@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
+import { createAutomationRunWorkflow } from '../../../shared/automations/workflow/automation-run-workflow'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputs } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -108,7 +109,8 @@ export function createAutomationRun(
     error: null,
     startedAt: null,
     dispatchedAt: null,
-    createdAt: now
+    createdAt: now,
+    ...(automation.steps?.length ? { workflow: createAutomationRunWorkflow(automation.steps) } : {})
   }
   operations.state.automationRuns = pruneAutomationRuns([
     ...(operations.state.automationRuns ?? []),
@@ -244,6 +246,7 @@ export function updateAutomationRun(
         : current.dispatchedAt,
     ...(waitingForInput ? { waitingForInput } : {}),
     ...(inputWaitMs > 0 ? { inputWaitMs } : {}),
+    ...(result.workflow ? { workflow: result.workflow } : {}),
     // Later updates (completion) keep the dispatch's note.
     ...(result.setupSkippedReason === 'setup-changed'
       ? {
