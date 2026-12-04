@@ -1,5 +1,3 @@
-import type { TopoRuntimeService } from '../../../../topo-runtime'
-import type { OrchestrationSessionCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { Repo } from '../../../../../../shared/repo-types'
 import { isFolderRepo } from '../../../../../../shared/repo-kind'
@@ -46,6 +44,27 @@ export function selectMatchingServerRepo(
   return { candidates: [...serverRepos] }
 }
 
+function isRepoIdentity(value: unknown): value is RepoIdentity {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    'id' in value &&
+    typeof value.id === 'string' &&
+    'path' in value &&
+    typeof value.path === 'string' &&
+    'displayName' in value &&
+    typeof value.displayName === 'string'
+  )
+}
+
+/** A server's `repo.list` reply, keeping only well-formed rows. */
+function readServerRepos(reply: unknown): RepoIdentity[] {
+  if (typeof reply !== 'object' || reply === null || !('repos' in reply)) {
+    return []
+  }
+  return Array.isArray(reply.repos) ? reply.repos.filter(isRepoIdentity) : []
+}
+
 function repoChoices(repos: readonly RepoIdentity[]): string {
   return repos.length === 0
     ? 'it has no projects'
@@ -57,30 +76,19 @@ function repoChoices(repos: readonly RepoIdentity[]): string {
  * as `id:<repoId>`. Refuses rather than guesses when the match is missing or ambiguous.
  */
 export async function resolveCallerRepoOnServer(args: {
-  runtime: Pick<
-    TopoRuntimeService,
-    'showTerminal' | 'getOrchestrationDispatchAuthority' | 'showManagedWorktree' | 'showRepo'
-  >
-  from: string
-  callerSession: OrchestrationSessionCaller | undefined
+  callerWorktreeId: string
+  readCallerRepo: () => Promise<RepoIdentity>
   serverName: string
   listServerRepos: () => Promise<unknown>
 }): Promise<string> {
-  const callerId = await resolveDispatchCallerWorktreeId(
-    args.runtime,
-    args.from,
-    args.callerSession
-  )
-  if (parseWorkspaceKey(callerId)?.type === 'folder') {
+  if (parseWorkspaceKey(args.callerWorktreeId)?.type === 'folder') {
     throw new OrchestrationError(
       'invalid_argument',
       `This folder workspace spans several projects, so name the one to use on ${args.serverName} with --repo.`
     )
   }
-  const callerWorktree = await args.runtime.showManagedWorktree(`id:${callerId}`)
-  const callerRepo = (await args.runtime.showRepo(`id:${callerWorktree.repoId}`)) as RepoIdentity
-  const listed = (await args.listServerRepos()) as { repos?: RepoIdentity[] } | null
-  const serverRepos = listed?.repos ?? []
+  const callerRepo = await args.readCallerRepo()
+  const serverRepos = readServerRepos(await args.listServerRepos())
   const selected = selectMatchingServerRepo(callerRepo, serverRepos)
   if (!('repo' in selected)) {
     throw new OrchestrationError(
@@ -105,22 +113,29 @@ export async function resolveFederatedWorkerRepo(
   server: OrchestrationWorkerServer,
   timeoutMs: number
 ): Promise<string> {
-  return (
-    params.repo ??
-    resolveCallerRepoOnServer({
-      runtime,
-      from: params.from,
-      callerSession,
-      serverName: server.name,
-      listServerRepos: () =>
-        runtime.callOrchestrationWorkerServer(
-          server.environmentId,
-          'repo.list',
-          {},
-          timeoutMs,
-          undefined,
-          { expectedEnvironmentPairingRevision: server.pairingRevision }
-        )
-    })
+  if (params.repo) {
+    return params.repo
+  }
+  const callerWorktreeId = await resolveDispatchCallerWorktreeId(
+    runtime,
+    params.from,
+    callerSession
   )
+  return resolveCallerRepoOnServer({
+    callerWorktreeId,
+    readCallerRepo: async () => {
+      const worktree = await runtime.showManagedWorktree(`id:${callerWorktreeId}`)
+      return runtime.showRepo(`id:${worktree.repoId}`)
+    },
+    serverName: server.name,
+    listServerRepos: () =>
+      runtime.callOrchestrationWorkerServer(
+        server.environmentId,
+        'repo.list',
+        {},
+        timeoutMs,
+        undefined,
+        { expectedEnvironmentPairingRevision: server.pairingRevision }
+      )
+  })
 }

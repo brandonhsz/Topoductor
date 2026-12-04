@@ -66,21 +66,14 @@ describe('selectMatchingServerRepo', () => {
 })
 
 describe('resolveCallerRepoOnServer', () => {
-  function runtimeFor(callerWorktreeId: string, callerRepo: Repo) {
-    return {
-      showTerminal: vi.fn().mockResolvedValue({ worktreeId: callerWorktreeId }),
-      getOrchestrationDispatchAuthority: vi.fn(),
-      showManagedWorktree: vi.fn().mockResolvedValue({ repoId: callerRepo.id }),
-      showRepo: vi.fn().mockResolvedValue(callerRepo)
-    } as never
+  function callerIn(callerWorktreeId: string, callerRepo: Repo) {
+    return { callerWorktreeId, readCallerRepo: async () => callerRepo }
   }
 
   it('names the matched server project by id', async () => {
     await expect(
       resolveCallerRepoOnServer({
-        runtime: runtimeFor('local::wt', repo('local', { displayName: 'api' })),
-        from: 'term_coord',
-        callerSession: undefined,
+        ...callerIn('local::wt', repo('local', { displayName: 'api' })),
         serverName: 'linux-box',
         listServerRepos: async () => ({ repos: [repo('srv-api', { displayName: 'api' })] })
       })
@@ -90,9 +83,7 @@ describe('resolveCallerRepoOnServer', () => {
   it('lists the choices when nothing matches', async () => {
     await expect(
       resolveCallerRepoOnServer({
-        runtime: runtimeFor('local::wt', repo('local', { displayName: 'api' })),
-        from: 'term_coord',
-        callerSession: undefined,
+        ...callerIn('local::wt', repo('local', { displayName: 'api' })),
         serverName: 'linux-box',
         listServerRepos: async () => ({ repos: [repo('srv-web', { displayName: 'web' })] })
       })
@@ -105,9 +96,7 @@ describe('resolveCallerRepoOnServer', () => {
   it('refuses a matched folder project and a multi-repo folder caller', async () => {
     await expect(
       resolveCallerRepoOnServer({
-        runtime: runtimeFor('local::wt', repo('local', { displayName: 'notes' })),
-        from: 'term_coord',
-        callerSession: undefined,
+        ...callerIn('local::wt', repo('local', { displayName: 'notes' })),
         serverName: 'linux-box',
         listServerRepos: async () => ({
           repos: [repo('srv-notes', { displayName: 'notes', kind: 'folder' })]
@@ -116,9 +105,7 @@ describe('resolveCallerRepoOnServer', () => {
     ).rejects.toMatchObject({ message: expect.stringContaining('is a folder project') })
     await expect(
       resolveCallerRepoOnServer({
-        runtime: runtimeFor('folder:fw1', repo('local')),
-        from: 'term_coord',
-        callerSession: undefined,
+        ...callerIn('folder:fw1', repo('local')),
         serverName: 'linux-box',
         listServerRepos: async () => ({ repos: [] })
       })
@@ -126,11 +113,13 @@ describe('resolveCallerRepoOnServer', () => {
   })
 })
 
+const CALLER_WORKTREE_ID = 'local-app::/Users/me/app'
+
 describe('remote worker-start without --repo', () => {
   let homeDb: OrchestrationDb
   let workerDb: OrchestrationDb
   let homeRuntime: TopoRuntimeService
-  let attachParams: Record<string, unknown> | undefined
+  let attachParams: unknown
 
   beforeEach(() => {
     homeDb = new OrchestrationDb(':memory:')
@@ -174,7 +163,7 @@ describe('remote worker-start without --repo', () => {
           }
         }
         if (method === 'orchestration.federationAttachStart') {
-          attachParams = params as Record<string, unknown>
+          attachParams = params
         }
         return await workerDispatcher.dispatch({
           id: `remote_${method}`,
@@ -195,12 +184,48 @@ describe('remote worker-start without --repo', () => {
     )
     vi.spyOn(homeRuntime, 'showTerminal').mockResolvedValue({
       handle: 'term_coord',
-      worktreeId: 'local-app::/Users/me/app'
-    } as never)
+      ptyId: 'term_coord',
+      worktreeId: CALLER_WORKTREE_ID,
+      worktreePath: '/Users/me/app',
+      branch: 'main',
+      tabId: 'tab_coord',
+      leafId: 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+      title: 'Claude',
+      connected: true,
+      writable: true,
+      lastOutputAt: null,
+      preview: '',
+      paneRuntimeId: 1,
+      rendererGraphEpoch: 1
+    })
+    const git = {
+      path: '/Users/me/app',
+      head: 'head',
+      branch: 'main',
+      isBare: false,
+      isMainWorktree: true
+    }
     vi.spyOn(homeRuntime, 'showManagedWorktree').mockResolvedValue({
-      id: 'local-app::/Users/me/app',
-      repoId: 'local-app'
-    } as never)
+      ...git,
+      git,
+      id: CALLER_WORKTREE_ID,
+      repoId: 'local-app',
+      parentWorktreeId: null,
+      childWorktreeIds: [],
+      lineage: null,
+      workspaceLineage: null,
+      linkedItems: [],
+      displayName: 'app',
+      comment: '',
+      linkedIssue: null,
+      linkedPR: null,
+      linkedLinearIssue: null,
+      isArchived: false,
+      isUnread: false,
+      isPinned: false,
+      sortOrder: 0,
+      lastActivityAt: 0
+    })
     vi.spyOn(homeRuntime, 'showRepo').mockResolvedValue(
       repo('local-app', {
         displayName: 'app',
@@ -236,7 +261,9 @@ describe('remote worker-start without --repo', () => {
     expect(attachParams).toMatchObject({ repo: 'id:windows-repo', worktree: 'new-top-level' })
     expect(response).toMatchObject({ ok: true })
     // The caller became the coordinator of the Run it created, so worker_done wakes it.
-    const runId = (response as { result: { runId: string } }).result.runId
+    const result: unknown = response.ok ? response.result : undefined
+    const runId =
+      typeof result === 'object' && result !== null && 'runId' in result ? String(result.runId) : ''
     expect(homeDb.getRun(runId)).toMatchObject({ coordinator_handle: 'term_coord' })
   })
 })

@@ -14,7 +14,8 @@ const DISCONNECTED_PTY_RECORD_MAX = 128
 
 export abstract class TopoRuntimeWithRefreshFloatingWorkspacePtyLiveness extends TopoRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory {
   private readonly unreachableCoordinatorNotice = new UnreachableCoordinatorNotice({
-    getDb: () => this._orchestrationDb,
+    getUnreadMessages: (handle, types) =>
+      this._orchestrationDb?.getUnreadMessages(handle, types) ?? [],
     resolveTerminal: (handle) => this.orchestrationMailboxDeliveryTarget.resolveTerminal(handle),
     custody: (handle) => structuredMailboxCustody(handle, this._orchestrationDb),
     hasWaiters: (handle) => (this.messageWaiters.get(handle)?.size ?? 0) > 0,

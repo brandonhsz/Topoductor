@@ -1,11 +1,26 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
 import type { StructuredMailboxCustody } from '../routing/structured-session-mail-target'
 import { UnreachableCoordinatorNotice } from './unreachable-coordinator-notice'
 
 function message(id: string, type: MessageRow['type'], subject: string): MessageRow {
-  return { id, type, subject, to_handle: 'run:run_1', read: 0 } as MessageRow
+  return {
+    id,
+    run_id: 'run_1',
+    from_handle: 'dispatch:d1',
+    to_handle: 'run:run_1',
+    subject,
+    body: '',
+    type,
+    priority: 'normal',
+    thread_id: null,
+    payload: null,
+    read: 0,
+    sequence: 1,
+    created_at: '2026-01-01T00:00:00Z',
+    delivered_at: null,
+    sender_pane_key: null
+  }
 }
 
 function harness(overrides: {
@@ -15,12 +30,12 @@ function harness(overrides: {
   waiters?: boolean
 }) {
   const unread = overrides.unread ?? [message('msg_1', 'worker_done', 'Task t1 done')]
-  const getUnreadMessages = vi.fn((_handle: string, types?: string[]) =>
+  const getUnreadMessages = vi.fn((_handle: string, types?: readonly string[]): MessageRow[] =>
     unread.filter((row) => !types || types.includes(row.type))
   )
   const notify = vi.fn()
   const notice = new UnreachableCoordinatorNotice({
-    getDb: () => ({ getUnreadMessages }) as unknown as OrchestrationDb,
+    getUnreadMessages,
     resolveTerminal: () => overrides.terminal ?? null,
     custody: () => overrides.custody ?? 'elsewhere',
     hasWaiters: () => overrides.waiters ?? false,

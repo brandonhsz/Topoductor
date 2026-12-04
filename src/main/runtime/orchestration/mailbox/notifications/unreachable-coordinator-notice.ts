@@ -1,15 +1,22 @@
-import type { OrchestrationDb } from '../../db/orchestration-db'
-import type { MessageType } from '../../db/orchestration-records'
+import type { MessageRow, MessageType } from '../../db/orchestration-records'
 import type { StructuredMailboxCustody } from '../routing/structured-session-mail-target'
 
 /** Results a coordinator is woken for; questions and gates already wait in the worker. */
-const RESULT_TYPES: readonly MessageType[] = ['worker_done', 'escalation']
+const RESULT_TYPES = ['worker_done', 'escalation'] satisfies MessageType[]
+
+function isResultType(type: string): boolean {
+  return RESULT_TYPES.some((resultType) => resultType === type)
+}
 
 /** Long enough for restored terminals and chats to reattach after a restart. */
 export const UNREACHABLE_COORDINATOR_GRACE_MS = 60_000
 
 type UnreachableCoordinatorNoticeDependencies = {
-  getDb: () => OrchestrationDb | null
+  /** Unread mail of these types; empty when there is no database. */
+  getUnreadMessages: (
+    mailboxHandle: string,
+    types: MessageType[]
+  ) => readonly Pick<MessageRow, 'id' | 'type' | 'subject'>[]
   /** The live terminal Run mail would be typed into, or null. */
   resolveTerminal: (mailboxHandle: string) => unknown
   custody: (mailboxHandle: string) => StructuredMailboxCustody
@@ -31,9 +38,17 @@ export class UnreachableCoordinatorNotice {
   observeArrival(mailboxHandle: string, messageType: string | undefined): void {
     if (
       !mailboxHandle.startsWith('run:') ||
-      (messageType !== undefined && !RESULT_TYPES.includes(messageType as MessageType)) ||
+      (messageType !== undefined && !isResultType(messageType)) ||
       this.pending.has(mailboxHandle)
     ) {
+      return
+    }
+    // A reachable coordinator takes its mail; arm nothing for it.
+    try {
+      if (!this.isUnreachable(mailboxHandle)) {
+        return
+      }
+    } catch {
       return
     }
     this.pending.add(mailboxHandle)
@@ -50,11 +65,10 @@ export class UnreachableCoordinatorNotice {
 
   /** Returns the ids of the messages it told the user about. */
   check(mailboxHandle: string): string[] {
-    const db = this.deps.getDb()
-    if (!db || !this.isUnreachable(mailboxHandle)) {
+    if (!this.isUnreachable(mailboxHandle)) {
       return []
     }
-    const unread = db
+    const unread = this.deps
       .getUnreadMessages(mailboxHandle, [...RESULT_TYPES])
       .filter((message) => !this.notified.has(message.id))
     if (unread.length === 0) {

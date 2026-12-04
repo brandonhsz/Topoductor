@@ -10,13 +10,13 @@ const COORDINATOR_WORKTREE = { id: 'repo::/tmp/coord', repoId: 'repo', path: '/t
 
 function clientWithRepoKind(kind: string | Error) {
   return {
-    call: vi.fn(async () => {
+    call: vi.fn(async (_method: 'repo.show', _params: { repo: string }) => {
       if (kind instanceof Error) {
         throw kind
       }
-      return okFixture('req_repo', { repo: { kind } })
+      return { result: { repo: { kind } } }
     })
-  } as unknown as Pick<RuntimeClient, 'call'>
+  }
 }
 
 describe('resolveDelegatePlacement', () => {

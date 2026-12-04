@@ -1,6 +1,11 @@
 import type { CommandHandler } from '../../dispatch'
 import { getOptionalStringFlag } from '../../flags'
-import type { RuntimeClient } from '../../runtime-client'
+type RepoShowClient = {
+  call(
+    method: 'repo.show',
+    params: { repo: string }
+  ): Promise<{ result: { repo: { kind?: string } } }>
+}
 import { getCallerFolderWorkspaceKey } from '../../caller-folder-workspace'
 import { ORCHESTRATION_WORKER_LAUNCH_HANDLER } from './worker-launch-handler'
 
@@ -12,7 +17,7 @@ import { ORCHESTRATION_WORKER_LAUNCH_HANDLER } from './worker-launch-handler'
 export async function resolveDelegatePlacement(args: {
   on: string | undefined
   repo: string | undefined
-  client: Pick<RuntimeClient, 'call'>
+  client: RepoShowClient
   env?: NodeJS.ProcessEnv
 }): Promise<'new-top-level' | 'new-child' | 'current'> {
   if (args.on) {
@@ -28,7 +33,7 @@ export async function resolveDelegatePlacement(args: {
     return 'new-child'
   }
   try {
-    const { result } = await args.client.call<{ repo: { kind?: string } }>('repo.show', {
+    const { result } = await args.client.call('repo.show', {
       repo: `id:${repoId}`
     })
     return result.repo.kind === 'folder' ? 'current' : 'new-child'
