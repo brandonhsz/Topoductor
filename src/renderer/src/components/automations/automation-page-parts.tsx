@@ -188,12 +188,13 @@ function describeAutomationRunWait(run: AutomationRun, t: Translate): string {
       )
     case 'prompt':
     case undefined:
-    default:
-      return t(
-        'auto.components.automations.automationPageParts.waitingPrompt',
-        'The agent is waiting for your input.'
-      )
+      break
   }
+  // Also covers a kind a newer host sends.
+  return t(
+    'auto.components.automations.automationPageParts.waitingPrompt',
+    'The agent is waiting for your input.'
+  )
 }
 
 /** A run blocked on the user; Topo keeps watching it once they answer in its session. */
