@@ -1,3 +1,4 @@
+import { LinkedThreadRelayError } from '../linked-threads/linked-thread-relay'
 import { BranchSwitchCollisionError } from '../../git/branch-switch-target'
 import {
   RECIPE_VM_REFUSAL_CODES,
@@ -204,6 +205,10 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
   const message = error instanceof Error ? error.message : String(error)
   if (isAgentSessionRefusalError(error)) {
     return agentSessionRefusalErrorResponse(id, meta, error)
+  }
+  // A linked-thread relay keeps the origin's own refusal so viewers see why the read failed.
+  if (error instanceof LinkedThreadRelayError) {
+    return errorResponse(id, meta, error.code, message, error.data)
   }
   // A recipe workspace removal keeps its environment's own code (archive hook, PTY stop, selector).
   if (

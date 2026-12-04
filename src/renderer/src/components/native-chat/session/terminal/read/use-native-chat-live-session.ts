@@ -46,9 +46,10 @@ export function useNativeChatLiveSession(
   args: UseNativeChatLiveSessionArgs
 ): NativeChatLiveSession {
   const { paneKey, agent, sessionId, transcriptPath, runtimeEnvironmentId, enabled = true } = args
+  const { linkedThread } = args
   const transport = useMemo(
-    () => getNativeChatSessionTransport(runtimeEnvironmentId ?? null),
-    [runtimeEnvironmentId]
+    () => getNativeChatSessionTransport(runtimeEnvironmentId ?? null, linkedThread ?? null),
+    [runtimeEnvironmentId, linkedThread]
   )
   const [read, setRead] = useState<ReadState>({ phase: 'loading' })
   const [hasMore, setHasMore] = useState(false)
@@ -84,6 +85,7 @@ export function useNativeChatLiveSession(
   const sourceKey = JSON.stringify([
     paneKey,
     runtimeEnvironmentId ?? null,
+    linkedThread ? [linkedThread.relayEnvironmentId, linkedThread.originEnvironmentId] : null,
     agent,
     sessionId,
     transcriptPath ?? null
