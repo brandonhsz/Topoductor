@@ -18693,7 +18693,10 @@
           "waitingQuestion": "The agent asked a question and is waiting for your answer.",
           "waitingApproval": "The agent is waiting for you to approve an action.",
           "waitingHooksReview": "The agent is waiting for you to review new or changed hooks.",
-          "waitingPrompt": "The agent is waiting for your input."
+          "waitingPrompt": "The agent is waiting for your input.",
+          "runStatusPaused": "Paused",
+          "runStatusCancelled": "Cancelled",
+          "waitingWorkflowApproval": "The workflow is waiting for you to choose how to continue."
         },
         "runContent": {
           "noOutput": "No output content available."
@@ -24562,6 +24565,43 @@
       "reviewAction": "Review and approve setup",
       "listSkipped": "Setup skipped",
       "listSkippedTitle": "The last run skipped setup because its branch's topo.yaml setup commands changed. Review them from the actions menu."
+    },
+    "workflow": {
+      "stepPending": "Not started",
+      "stepRunning": "Running",
+      "stepWaiting": "Waiting for you",
+      "stepCompleted": "Done",
+      "stepFailed": "Failed",
+      "stepCancelled": "Stopped",
+      "result": "Result",
+      "output": "Output",
+      "kindApproval": "Approval",
+      "kindAgent": "Agent",
+      "attempt": "attempt {{n}}",
+      "answered": "Answered: {{choice}}",
+      "steps": "Steps",
+      "resume": "Resume",
+      "cancelRun": "Cancel run",
+      "returnsLabel": "Structured result (JSON schema, optional)",
+      "returnsInvalid": "Not valid JSON yet.",
+      "stepPrompt": "Prompt",
+      "stepModel": "Model (optional)",
+      "stepAgent": "Agent",
+      "sameAgent": "Automation agent",
+      "continueSession": "Continue in the previous step’s chat",
+      "approvalQuestion": "Question",
+      "approvalDetail": "Details (optional)",
+      "approvalChoices": "Choices (default: Approve, Reject)",
+      "approvalStops": "Choices that stop the run",
+      "approvalTimeout": "Stop after (minutes, optional)",
+      "moveUp": "Move {{step}} up",
+      "moveDown": "Move {{step}} down",
+      "removeStep": "Remove {{step}}",
+      "firstStep": "Runs the prompt above.",
+      "followUps": "Follow-up steps",
+      "editorHint": "Each step starts after the previous one finishes. Reference earlier replies with {{previous}} or {{byId}}. Workflows run in Chat.",
+      "addAgent": "Agent step",
+      "addApproval": "Approval"
     }
   },
   "codeHost": {

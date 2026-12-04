@@ -73,10 +73,10 @@ export function getAutomationRunStatusVariant(
     return 'secondary'
   }
   // Runs blocked on the user stand out from runs that are simply in flight.
-  if (status === 'waiting_for_input') {
+  if (status === 'waiting_for_input' || status === 'paused') {
     return 'warning'
   }
-  if (status.startsWith('skipped')) {
+  if (status.startsWith('skipped') || status === 'cancelled') {
     return 'outline'
   }
   if (status === 'dispatch_failed') {
@@ -122,6 +122,10 @@ export function getAutomationRunStatusLabel(
       )
     case 'dispatch_failed':
       return t('auto.components.automations.automationPageParts.runStatusDispatchFailed', 'Failed')
+    case 'paused':
+      return t('auto.components.automations.automationPageParts.runStatusPaused', 'Paused')
+    case 'cancelled':
+      return t('auto.components.automations.automationPageParts.runStatusCancelled', 'Cancelled')
   }
 }
 
@@ -180,6 +184,11 @@ function describeAutomationRunWait(run: AutomationRun, t: Translate): string {
       return t(
         'auto.components.automations.automationPageParts.waitingApproval',
         'The agent is waiting for you to approve an action.'
+      )
+    case 'workflow_approval':
+      return t(
+        'auto.components.automations.automationPageParts.waitingWorkflowApproval',
+        'The workflow is waiting for you to choose how to continue.'
       )
     case 'hooks_review':
       return t(

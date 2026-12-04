@@ -20,7 +20,13 @@ export const AUTOMATION_SURFACE_RUNTIME_CAPABILITY = 'automations.surface.v1' as
 
 export const AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY = 'automations.launch-setup.v1' as const
 
+// Hosts: accept steps and run-control methods. Clients: read paused/cancelled runs and step journals.
+export const AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY = 'automations.workflow-steps.v1' as const
+export const AUTOMATION_WORKFLOW_UPDATE_REQUIRED_MESSAGE =
+  'Workflow steps need a newer Topo on this host. Update Topo there and try again.'
+
 export const AUTOMATION_RUNTIME_CAPABILITIES = [
+  AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
   AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY,
   AUTOMATION_SURFACE_RUNTIME_CAPABILITY,
   AUTOMATION_LIST_HOST_SCOPE_RUNTIME_CAPABILITY,
@@ -31,6 +37,7 @@ export const AUTOMATION_RUNTIME_CAPABILITIES = [
 ] as const
 
 export const AUTOMATION_RUNTIME_CLIENT_CAPABILITIES = [
+  AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
   AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY,
   AUTOMATION_CREATE_IDEMPOTENCY_RUNTIME_CAPABILITY
 ] as const

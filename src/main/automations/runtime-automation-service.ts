@@ -8,7 +8,8 @@ import type { CodexUsageStore } from '../codex-usage/store'
 import type { Store } from '../persistence/loading-store/store'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
-import { AutomationService } from './service'
+import type { AutomationService } from './service'
+import { WorkflowAutomationService } from './workflow-automation-service'
 import { createRunTerminalRetention, type RunTerminalRetention } from './run-terminal-retention'
 import {
   getTuiAgentDetectCommands,
@@ -22,6 +23,8 @@ import {
 } from './runtime-terminal-run-observer'
 import { sweepEarlierHookReviewRunTerminals } from './hook-review-blocked-run-terminals'
 import { automationRunSetupSkip } from './automation-run-setup-skip'
+import { launchAutomationWorkflowStep } from './automation-workflow-step-launch'
+import type { AutomationLaunch, AutomationLauncher } from './automation-launch'
 import {
   notifyAutomationNeedsInput,
   runtimeInputNoticeDeps
@@ -40,6 +43,28 @@ export function createRuntimeAutomationService(input: {
   const { store, runtime, claudeUsage, codexUsage } = input
   // Launch handles remain usable before pane-key lookup resolves.
   const launchedHandles = new Map<string, string>()
+  const finishLaunch = async (
+    request: Parameters<AutomationLauncher>[0],
+    launched: AutomationLaunch,
+    handle: string | null
+  ): Promise<AutomationLaunch> => {
+    const launch = {
+      ...launched,
+      ...(await automationRunSetupSkip(
+        runtime,
+        request.automation,
+        request.target.repo,
+        launched.workspaceId
+      ))
+    }
+    if (launch.terminalPaneKey && handle) {
+      launchedHandles.set(launch.terminalPaneKey, handle)
+      if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
+        launchedHandles.delete(launchedHandles.keys().next().value ?? '')
+      }
+    }
+    return launch
+  }
   const observer = createRuntimeAutomationRunTerminalObserver(runtime, {
     getAgentStatusRowsForPane: (paneKey) => runtime.getAgentStatusRowsForPane(paneKey),
     getAcceptedReply: (paneKey, leadTurnKey) => runtime.getAcceptedAgentReply(paneKey, leadTurnKey),
@@ -49,7 +74,7 @@ export function createRuntimeAutomationService(input: {
         store.listAutomations().find((entry) => entry.id === run.automationId)?.agentId
       )
   })
-  const service = new AutomationService(store, {
+  const service = new WorkflowAutomationService(store, {
     claudeUsage,
     codexUsage,
     terminalObserver: {
@@ -170,22 +195,7 @@ export function createRuntimeAutomationService(input: {
         ...request,
         runs: store.listAutomationRuns(request.automation.id)
       })
-      const launch = {
-        ...launched,
-        ...(await automationRunSetupSkip(
-          runtime,
-          request.automation,
-          request.target.repo,
-          launched.workspaceId
-        ))
-      }
-      if (launch.terminalPaneKey && terminalHandle) {
-        launchedHandles.set(launch.terminalPaneKey, terminalHandle)
-        if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
-          launchedHandles.delete(launchedHandles.keys().next().value ?? '')
-        }
-      }
-      return launch
+      return await finishLaunch(request, launched, terminalHandle)
     },
     terminalLauncher: {
       launch: async (request) => {
@@ -193,27 +203,13 @@ export function createRuntimeAutomationService(input: {
           ...request,
           runs: store.listAutomationRuns(request.automation.id)
         })
-        const launch = {
-          ...launched,
-          ...(await automationRunSetupSkip(
-            runtime,
-            request.automation,
-            request.target.repo,
-            launched.workspaceId
-          ))
-        }
-        if (launch.terminalPaneKey) {
-          launchedHandles.set(launch.terminalPaneKey, terminalHandle)
-          if (launchedHandles.size > MAX_REMEMBERED_LAUNCHES) {
-            launchedHandles.delete(launchedHandles.keys().next().value ?? '')
-          }
-        }
         // Let the watcher retry wait timeouts until completion or its observation deadline.
-        return launch
+        return await finishLaunch(request, launched, terminalHandle)
       },
       available: () => runtime.canOpenRunTerminals()
     },
-    runTerminalRetention: (owner) => createRuntimeRunTerminalRetention(owner, store, runtime)
+    runTerminalRetention: (owner) => createRuntimeRunTerminalRetention(owner, store, runtime),
+    workflowStepLauncher: (request) => launchAutomationWorkflowStep(runtime, request)
   })
   runtime.setAutomationService(service)
   return service

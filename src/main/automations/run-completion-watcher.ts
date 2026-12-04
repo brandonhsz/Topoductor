@@ -165,6 +165,10 @@ export class AutomationRunCompletionWatcher {
       observation = { status: 'dispatch_failed', error: describeObservationError(error) }
     }
     await waitWrites
+    // A workflow's next step may start watching this run before finalize returns.
+    if (this.watching.get(run.id) === controller) {
+      this.watching.delete(run.id)
+    }
     try {
       await this.finalize(run, observation)
     } catch (error) {
