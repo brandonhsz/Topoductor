@@ -54,3 +54,22 @@ Cherry-picks tractables (archivos presentes en Topo), rebrand orca→topo aplica
 
 - [ ] `1a4b0c76b18` match del acrónimo AGY en new worktree/new tab (#41128) — modifica `split-pane-landing-agents.tsx`, que Topo **reestructuró (DU)** → requiere reimplementación, no cherry-pick.
 - [ ] Sub-feature `promptErrorDetail` de Antigravity (parseo de errores de Cloud Code Assist API) — preexistente en upstream, no en Topo. Depende de `acpErrorDataWords`, que Topo hizo **función privada local** en `acp-prompt-failure.ts` (no exportada). El interface `AcpDialect` ya tiene el slot opcional `promptErrorDetail?`; para portarlo habría que exportar `acpErrorDataWords` o inlinar un equivalente. Deferido.
+
+> **Estado lote 1:** mergeado a `main` como squash #57 (2026-12-04). Único check rojo `persistence (macos-15)` por no-asignación de runner de GitHub (infra), con persistence verde en `macos-15-intel` y `ubuntu-22.04`; `main` sin branch protection.
+
+## Lote 2 — runtime ACP (PR #65, apilado→rebaseado sobre main)
+
+- [x] `715e4321dc6` correr chats sobre Antigravity ACP server **1.5.0** en toda plataforma (#43938) — bump de pins 1.4.1→1.5.0; `sessionMeta.antigravity.disabledTools:['run_workflow']` coexiste por diseño con el `resolveSessionMeta` del lote 1.
+- [x] `5a6ab254540` usar el token file de agy cuando el keyring headless de Linux es inalcanzable (#44430) — rebrand `@orca/process-host`; mock de `node:fs/promises`.
+- [x] `5832300fd1a` mantener la cuenta agy seleccionada lanzable tras reescritura de login (#43941) — archivo nuevo `native-account-rewritten-login.ts`.
+- [x] `491eaa8f1e2` dejar que un host agy sano sirva chats pese a un marcador keyring-fallback (#43940) — conflicto AA en el test: conservado el test de Topo (`selectAcpHostAccountHome`) + añadido el caso `hasAgyCredential` adaptado a async.
+
+### Diferido lote 2 (Topo reestructuró estas áreas)
+
+- [ ] `d840256c353` Windows `AppData\Local` en fallback CLI discovery (#44538) — `src/shared/shell/command-resolution/node-cli-command-resolution.ts` ausente en Topo.
+- [ ] `98f9479155c` reportar 401 streamed como turn error (#44517) — `hermes-dialect.ts` ausente; `acp-turn-failures`/timeline divergen.
+- [ ] `294ff590e08` lanzar familia de modelo con `--effort` (#44559) — `catalog-providers/agent-session-option-catalog-antigravity.ts` reestructurado.
+
+### Lección de proceso
+
+El chequeo de tractabilidad debe verificar **resolución de imports** (módulos y named-exports) de los archivos nuevos, no solo existencia de archivos. Lote 1 falló typecheck en CI por `overlayEnvironmentVariables` (módulo `shared/environment-overlay` no portado) e `isDescendantOrEqualExact` (Topo lo hizo privado). Corregido y aplicado como gate previo al push en lote 2.
