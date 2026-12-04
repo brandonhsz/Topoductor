@@ -2,6 +2,7 @@ import { resolveChatAutomationRun } from './automation-chat-run-observation'
 export { chatAutomationRunObservation } from './automation-chat-run-observation'
 import type { JournalPublication } from '../native-chat/agent-session-wire/host/structured-agent-session-conversations'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
+import { ChatRunWatchClock, type ChatRunInputWait } from './chat-run-watch-clock'
 import { agentJournalSubmissionKey } from '../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   readAgentJournalTurn,
@@ -13,10 +14,13 @@ import { readAutomationRunReceipt } from './automation-run-receipt'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
 
+const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
+
 export async function observeAutomationChatRun(
   runtime: TopoRuntimeService,
   run: AutomationRun,
-  signal: AbortSignal
+  signal: AbortSignal,
+  inputWait: Omit<ChatRunInputWait, 'waitingSince'> = {}
 ): Promise<AutomationRunCompletionObservation> {
   if (!run.chatSessionId) {
     throw new Error('Chat session unavailable')
@@ -42,9 +46,16 @@ export async function observeAutomationChatRun(
       sessionId: run.chatSessionId,
       messageId: receipt.messageId,
       agent,
-      deadlineAt: (run.dispatchedAt ?? run.createdAt) + 6 * 60 * 60 * 1000
+      // Time spent waiting on the user does not count against the watch.
+      deadlineAt: (run.dispatchedAt ?? run.createdAt) + OBSERVE_DEADLINE_MS + (run.inputWaitMs ?? 0)
     },
-    signal
+    signal,
+    {
+      ...inputWait,
+      ...(run.status === 'waiting_for_input' && run.waitingForInput
+        ? { waitingSince: run.waitingForInput.since }
+        : {})
+    }
   )
 }
 
@@ -52,7 +63,8 @@ export async function observeAutomationChatRun(
 export async function observeChatPromptReply(
   runtime: TopoRuntimeService,
   target: { sessionId: string; messageId: string; agent: string; deadlineAt: number },
-  signal: AbortSignal
+  signal: AbortSignal,
+  inputWait: ChatRunInputWait = {}
 ): Promise<AutomationRunCompletionObservation> {
   await runtime.ensureStructuredAgentSessionHost()
   const host = getStructuredAgentSessionHost()
@@ -73,6 +85,7 @@ export async function observeChatPromptReply(
     let submissionId = messageId
     let providerItemId: string | null = null
     let turnItemId: string | null = null
+    let clock: ChatRunWatchClock | undefined
     const finish = (result?: AutomationRunCompletionObservation, error?: unknown): void => {
       if (settled) {
         return
@@ -81,7 +94,7 @@ export async function observeChatPromptReply(
       source = null
       currentJournal = null
       cursor = undefined
-      clearTimeout(deadline)
+      clock?.stop()
       signal.removeEventListener('abort', abort)
       release?.()
       if (error) {
@@ -91,14 +104,10 @@ export async function observeChatPromptReply(
       }
     }
     const abort = (): void => finish(undefined, new Error('request_aborted'))
-    const deadline = setTimeout(
-      () =>
-        finish({
-          status: 'dispatch_failed',
-          error: `${agent} did not report a result within 6 hours. Open the chat before running again.`
-        }),
-      Math.max(1, target.deadlineAt - Date.now())
-    )
+    clock = new ChatRunWatchClock(target.deadlineAt, inputWait, finish, () => ({
+      status: 'dispatch_failed',
+      error: `${agent} did not report a result within 6 hours. Open the chat before running again.`
+    }))
     const interest = (): string => {
       const journal = currentJournal
       const card = journal?.queuedMessages.get(messageId)
@@ -139,7 +148,7 @@ export async function observeChatPromptReply(
           if (!current()) {
             continue
           }
-          const { submission, turnItem, observation } = resolveChatAutomationRun(
+          const { submission, turnItem, observation, inputRequest } = resolveChatAutomationRun(
             snapshot,
             messageId,
             agent,
@@ -155,6 +164,7 @@ export async function observeChatPromptReply(
             finish(observation)
             return
           }
+          clock?.report(inputRequest)
         } while (dirty && !settled)
       } catch (error) {
         if (!dirty) {
@@ -205,6 +215,8 @@ export async function observeChatPromptReply(
             const turn = readAgentJournalTurn(item.body)
             return (
               (item.body.kind === 'message' && item.body.role === 'user') ||
+              item.body.kind === 'question' ||
+              item.body.kind === 'approval' ||
               (turn &&
                 !turnItemId &&
                 !item.agentId &&

@@ -55,18 +55,36 @@ export function canRerunAutomationRun({
   )
 }
 
-export function getAutomationRunViewState({
-  run,
-  workspaceExists,
-  terminalTargetExists,
-  terminalOnPairedServer = false
-}: {
+type AutomationRunViewStateInput = {
   run: AutomationRun
   workspaceExists: boolean
   terminalTargetExists: boolean
   /** The workspace's paired server holds the terminal; only it can say whether it still lives. */
   terminalOnPairedServer?: boolean
-}): AutomationRunViewState {
+}
+
+export function getAutomationRunViewState(
+  input: AutomationRunViewStateInput
+): AutomationRunViewState {
+  const state = getOpenableRunViewState(input)
+  // A run blocked on the user is answered in its session, so the open action says so.
+  return input.run.status === 'waiting_for_input' && state.canOpen
+    ? {
+        ...state,
+        actionLabel: translate(
+          'auto.components.automations.runViewState.openSessionToAnswer',
+          'Open session to answer'
+        )
+      }
+    : state
+}
+
+function getOpenableRunViewState({
+  run,
+  workspaceExists,
+  terminalTargetExists,
+  terminalOnPairedServer = false
+}: AutomationRunViewStateInput): AutomationRunViewState {
   if (run.sessionKind === 'chat' && run.chatSessionId && run.workspaceId && workspaceExists) {
     return {
       availability: 'chat',

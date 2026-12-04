@@ -72,6 +72,10 @@ export function getAutomationRunStatusVariant(
   if (status === 'dispatched' || status === 'completed') {
     return 'secondary'
   }
+  // Runs blocked on the user stand out from runs that are simply in flight.
+  if (status === 'waiting_for_input') {
+    return 'warning'
+  }
   if (status.startsWith('skipped')) {
     return 'outline'
   }
@@ -92,6 +96,11 @@ export function getAutomationRunStatusLabel(
       return t('auto.components.automations.automationPageParts.runStatusDispatching', 'Starting')
     case 'dispatched':
       return t('auto.components.automations.automationPageParts.runStatusDispatched', 'Launched')
+    case 'waiting_for_input':
+      return t(
+        'auto.components.automations.automationPageParts.runStatusWaitingForInput',
+        'Needs input'
+      )
     case 'completed':
       return t('auto.components.automations.automationPageParts.runStatusCompleted', 'Done')
     case 'skipped_precheck':
@@ -156,6 +165,71 @@ export function AutomationRunErrorNotice({
       )}
     >
       <span className="font-medium">{label}</span> {error}
+    </div>
+  )
+}
+
+function describeAutomationRunWait(run: AutomationRun, t: Translate): string {
+  switch (run.waitingForInput?.kind) {
+    case 'question':
+      return t(
+        'auto.components.automations.automationPageParts.waitingQuestion',
+        'The agent asked a question and is waiting for your answer.'
+      )
+    case 'approval':
+      return t(
+        'auto.components.automations.automationPageParts.waitingApproval',
+        'The agent is waiting for you to approve an action.'
+      )
+    case 'hooks_review':
+      return t(
+        'auto.components.automations.automationPageParts.waitingHooksReview',
+        'The agent is waiting for you to review new or changed hooks.'
+      )
+    case 'prompt':
+    case undefined:
+      break
+  }
+  // Also covers a kind a newer host sends.
+  return t(
+    'auto.components.automations.automationPageParts.waitingPrompt',
+    'The agent is waiting for your input.'
+  )
+}
+
+/** A run blocked on the user; Topo keeps watching it once they answer in its session. */
+export function AutomationRunWaitingNotice({
+  run,
+  onOpen,
+  className
+}: {
+  run: AutomationRun
+  /** Absent when the run's session can no longer be opened from here. */
+  onOpen?: () => void
+  className?: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  const detail = run.waitingForInput?.detail
+  return (
+    <div
+      role="status"
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2 text-sm text-status-warning-text',
+        className
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        {describeAutomationRunWait(run, t)}
+        {detail ? <span className="block truncate font-medium">{detail}</span> : null}
+      </span>
+      {onOpen ? (
+        <Button type="button" variant="outline" size="xs" onClick={onOpen}>
+          {t(
+            'auto.components.automations.runViewState.openSessionToAnswer',
+            'Open session to answer'
+          )}
+        </Button>
+      ) : null}
     </div>
   )
 }

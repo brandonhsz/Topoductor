@@ -191,7 +191,18 @@ export function updateAutomationRun(
   }
   const now = Date.now()
   const previous = operations.state.automationRuns[index]
-  const { errorCode: _code, errorParams: _params, ...current } = previous
+  const {
+    errorCode: _code,
+    errorParams: _params,
+    waitingForInput: previousWait,
+    ...current
+  } = previous
+  const waiting = result.status === 'waiting_for_input'
+  const waitingForInput = waiting ? (result.waitingForInput ?? previousWait ?? null) : null
+  // A finished wait extends the watch deadline by its length.
+  const inputWaitMs =
+    (current.inputWaitMs ?? 0) +
+    (previousWait && !waiting ? Math.max(0, now - previousWait.since) : 0)
   const workspaceId = result.workspaceId ?? current.workspaceId
   const workspaceDisplayName = Object.hasOwn(result, 'workspaceDisplayName')
     ? normalizeAutomationRunWorkspaceDisplayName(result.workspaceDisplayName ?? null)
@@ -228,7 +239,11 @@ export function updateAutomationRun(
     ...resultErrorCodeFields(result, previous),
     startedAt: current.startedAt ?? now,
     dispatchedAt:
-      result.status === 'dispatched' ? (result.dispatchedAt ?? now) : current.dispatchedAt,
+      result.status === 'dispatched' && current.status !== 'waiting_for_input'
+        ? (result.dispatchedAt ?? now)
+        : current.dispatchedAt,
+    ...(waitingForInput ? { waitingForInput } : {}),
+    ...(inputWaitMs > 0 ? { inputWaitMs } : {}),
     // Later updates (completion) keep the dispatch's note.
     ...(result.setupSkippedReason === 'setup-changed'
       ? {
