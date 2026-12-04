@@ -4,7 +4,7 @@ import { dirname, join, resolve } from 'node:path'
 import { z } from 'zod'
 import { readNodeFileHandleWithinLimit } from '../../shared/file-content/node-bounded-file-reader'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
-import { isDescendantOrEqualExact } from '../ipc/filesystem/access/filesystem-path-containment'
+import { isDescendantOrEqual } from '../ipc/filesystem/access/filesystem-path-containment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 
 const MAX_DIRECTORIES = 128
@@ -84,7 +84,7 @@ export const antigravityChatRulesMeta: NonNullable<AcpLaunchSpec['resolveSession
     try {
       const path = await realpath(source.file)
       signal?.throwIfAborted()
-      if (source.root !== null && !isDescendantOrEqualExact(path, source.root)) {
+      if (source.root !== null && !isDescendantOrEqual(path, source.root)) {
         continue
       }
       const identity = process.platform === 'win32' ? path.toLowerCase() : path
