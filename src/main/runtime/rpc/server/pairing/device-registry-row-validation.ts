@@ -71,6 +71,8 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     // Legacy registries held phones only; missing scope must not grant CLI powers.
     scope: device.scope === 'runtime' ? 'runtime' : 'mobile',
     grants: validGrants(device.grants, device.scope === 'runtime' ? 'runtime' : 'mobile'),
+    // Unknown values must not widen: anything but an exact older-row absence stays limited.
+    access: device.access === undefined ? undefined : 'limited',
     relayBinding: validRelayBinding(device.relayBinding, device.deviceId),
     mobilePairingConnectionMode:
       device.mobilePairingConnectionMode === 'local-only' ? 'local-only' : 'automatic',

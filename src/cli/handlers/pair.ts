@@ -17,6 +17,7 @@ import {
   type DeviceApprovalRequest
 } from '../../shared/remote-runtime/pairing/device-approval-contract'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../flags'
+import { isRuntimeAccessMode } from '../../shared/remote-runtime/pairing/runtime-access-mode'
 
 export function formatPairingOffer(offer: PairingCreateOfferResult): string {
   if (!offer.available) {
@@ -140,11 +141,23 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
         '--grant-desktop-control applies only to an access link, not --mobile'
       )
     }
+    const access = getOptionalStringFlag(flags, 'access')
+    if (access !== undefined && !isRuntimeAccessMode(access)) {
+      throw new RuntimeClientError('invalid_argument', '--access must be full or limited')
+    }
+    if (access !== undefined && mobile) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--access applies only to an access link, not --mobile'
+      )
+    }
     const params: PairingCreateOfferParams = {
       scope: mobile ? 'mobile' : 'runtime',
       address: getOptionalStringFlag(flags, 'address'),
       relay: flags.get('relay') === true,
       grantDesktopControl: flags.get('grant-desktop-control') === true,
+      // Omitted for full so hosts that predate access modes still accept the request.
+      ...(access === 'limited' ? { access } : {}),
       rotate: flags.get('rotate') === true
     }
     const response = await client.call<PairingCreateOfferResult>(

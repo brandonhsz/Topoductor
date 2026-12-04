@@ -12,9 +12,12 @@ import type { RuntimePairingIntent } from './runtime-pairing-link-state'
 import type { RuntimePairingLinkExpiry } from './use-runtime-pairing-link-expiry'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { uiDateTimeFormat } from '@/i18n/ui-intl-formatters'
+import type { RuntimeAccessMode } from '../../../../../../shared/remote-runtime/pairing/runtime-access-mode'
+import { RuntimeAccessModeToggle, useRuntimeAccessModeDescription } from './RuntimeAccessModeToggle'
 
 type RuntimePairingGeneratorFormProps = {
   intent: RuntimePairingIntent
+  access: RuntimeAccessMode
   loopbackAddress: string
   networkInterfaces: { name: string; address: string }[]
   selectedAddress: string
@@ -26,6 +29,7 @@ type RuntimePairingGeneratorFormProps = {
   generatedAddress: string | null
   linkExpiry: RuntimePairingLinkExpiry
   onIntentChange: (intent: RuntimePairingIntent) => void
+  onAccessChange: (access: RuntimeAccessMode) => void
   onSelectedAddressChange: (address: string) => void
   onRefreshNetworkInterfaces: () => void
   onGenerate: () => void
@@ -34,6 +38,7 @@ type RuntimePairingGeneratorFormProps = {
 
 export function RuntimePairingGeneratorForm({
   intent,
+  access,
   loopbackAddress,
   networkInterfaces,
   selectedAddress,
@@ -45,6 +50,7 @@ export function RuntimePairingGeneratorForm({
   generatedAddress,
   linkExpiry,
   onIntentChange,
+  onAccessChange,
   onSelectedAddressChange,
   onRefreshNetworkInterfaces,
   onGenerate,
@@ -52,6 +58,7 @@ export function RuntimePairingGeneratorForm({
 }: RuntimePairingGeneratorFormProps): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
+  const describeAccess = useRuntimeAccessModeDescription()
   const options: AddressOption[] = networkInterfaces.map((networkInterface) => ({
     value: networkInterface.address,
     label: describeNetworkAddress(networkInterface.name, networkInterface.address, t)
@@ -287,6 +294,18 @@ export function RuntimePairingGeneratorForm({
             ) : null}
           </div>
         )}
+        <div className="space-y-2">
+          <div id="runtime-pairing-access-label" className="text-sm font-medium">
+            {t('auto.components.settings.RuntimePairingUrlGenerator.accessLabel', 'Access')}
+          </div>
+          <RuntimeAccessModeToggle
+            className="w-full"
+            ariaLabelledBy="runtime-pairing-access-label"
+            value={access}
+            onValueChange={onAccessChange}
+          />
+          <p className="text-xs text-muted-foreground">{describeAccess(access)}</p>
+        </div>
         {staleGeneratedLink && selectedAddress !== '' ? (
           <div className="rounded-md border border-border bg-muted/30 px-3 py-2 text-xs">
             {t(
