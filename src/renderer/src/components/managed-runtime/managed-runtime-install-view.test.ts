@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { ManagedRuntimeInstallState } from '../../../../shared/agent-launch/installation/managed-runtime-install'
+import type { ManagedRuntimeInstallState } from '../../../../shared/managed-runtime-install'
 import { managedRuntimeInstallView } from './managed-runtime-install-view'
 
 function external(installedVersion: string | null): ManagedRuntimeInstallState {

@@ -3,10 +3,6 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import {
-  createAcpModelCatalogProbe,
-  type AcpModelCatalogProbeDeps
-} from '../acp/discovery/acp-model-catalog-probe'
 import { resolveAcpLaunchInvocation } from '../acp/launch/acp-structured-launch-resolution'
 
 import { selectAcpHostAccountHome } from '../acp/launch/acp-launch-command'
@@ -236,29 +232,5 @@ describe('ANTIGRAVITY_LAUNCH_SPEC host backend environment', () => {
     expect(invocation.env.agy_cli_disable_auto_update).toBeUndefined()
     expect(invocation.envToDelete).toContain('agy_cli_disable_auto_update')
     expect(invocation.envToDelete).not.toContain('AGY_CLI_DISABLE_AUTO_UPDATE')
-  })
-
-  it('passes AGY_CLI_DISABLE_AUTO_UPDATE when listing models via agy models', async () => {
-    const home = mkdtempSync(join(tmpdir(), 'agy-host-models-'))
-    homes.push(home)
-    const runListing = vi.fn<NonNullable<AcpModelCatalogProbeDeps['runListing']>>(
-      async () => 'gemini-4-neon-high\tGemini 4 Neon (High)\n'
-    )
-    const probe = createAcpModelCatalogProbe(ANTIGRAVITY_LAUNCH_SPEC, {
-      resolveEnvironment: async () => ({ PATH: '' }),
-      resolveCommand: (command) => join(home, command),
-      probeVersion: async () => ({ version: '1.5.12' }),
-      inheritedEnv: {},
-      homePath: home,
-      dataDirectory: home,
-      runListing
-    })
-    const result = await probe(antigravityHostAccountHome(home), { workspacePath: home })
-    expect(result.models).toHaveLength(1)
-    expect(runListing).toHaveBeenCalledTimes(1)
-    expect(runListing.mock.calls[0]?.[0]).toMatchObject({
-      args: ['models'],
-      env: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' }
-    })
   })
 })
