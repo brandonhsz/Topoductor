@@ -1,10 +1,13 @@
 import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { resolveAcpLaunchInvocation } from '../acp/launch/acp-structured-launch-resolution'
+
 import { selectAcpHostAccountHome } from '../acp/launch/acp-launch-command'
 import type { AcpHostBackendSettings } from '../acp/launch/acp-launch-contract'
-import { hasAgyCredential } from './antigravity-host-acp'
+import { antigravityHostAccountHome, hasAgyCredential } from './antigravity-host-acp'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 
 // agy's own sign-in, read from the host's keyring or token file.
@@ -171,6 +174,12 @@ it.skipIf(process.platform === 'win32')(
   }
 )
 
+const homes: string[] = []
+afterEach(() => {
+  vi.restoreAllMocks()
+  homes.splice(0).forEach((home) => rmSync(home, { recursive: true, force: true }))
+})
+
 describe('hasAgyCredential', () => {
   it('leaves a keyring-fallback marker to the ACP readiness probe', async () => {
     const home = await mkdtemp(join(tmpdir(), 'agy-home-'))
@@ -182,5 +191,46 @@ describe('hasAgyCredential', () => {
     } finally {
       await rm(home, { recursive: true, force: true })
     }
+  })
+})
+
+describe('ANTIGRAVITY_LAUNCH_SPEC host backend environment', () => {
+  it('disables agy background auto-updates for host ACP launches', async () => {
+    const home = mkdtempSync(join(tmpdir(), 'agy-host-env-'))
+    homes.push(home)
+    const invocation = await resolveAcpLaunchInvocation(
+      ANTIGRAVITY_LAUNCH_SPEC,
+      antigravityHostAccountHome(home),
+      {
+        resolveEnvironment: async () => ({ PATH: '', AGY_CLI_DISABLE_AUTO_UPDATE: 'false' }),
+        resolveCommand: (command) => join(home, command),
+        inheritedEnv: { AGY_CLI_DISABLE_AUTO_UPDATE: 'false' },
+        homePath: home,
+        dataDirectory: home
+      }
+    )
+    expect(invocation.env.AGY_CLI_DISABLE_AUTO_UPDATE).toBe('true')
+    expect(invocation.envToDelete).not.toContain('AGY_CLI_DISABLE_AUTO_UPDATE')
+  })
+
+  it('scrubs alternate-case auto-update flags on Windows so they cannot shadow the uppercase entry', async () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+    const home = mkdtempSync(join(tmpdir(), 'agy-host-win-env-'))
+    homes.push(home)
+    const invocation = await resolveAcpLaunchInvocation(
+      ANTIGRAVITY_LAUNCH_SPEC,
+      antigravityHostAccountHome(home),
+      {
+        resolveEnvironment: async () => ({ PATH: '', agy_cli_disable_auto_update: 'false' }),
+        resolveCommand: (command) => join(home, command),
+        inheritedEnv: { agy_cli_disable_auto_update: 'false' },
+        homePath: home,
+        dataDirectory: home
+      }
+    )
+    expect(invocation.env.AGY_CLI_DISABLE_AUTO_UPDATE).toBe('true')
+    expect(invocation.env.agy_cli_disable_auto_update).toBeUndefined()
+    expect(invocation.envToDelete).toContain('agy_cli_disable_auto_update')
+    expect(invocation.envToDelete).not.toContain('AGY_CLI_DISABLE_AUTO_UPDATE')
   })
 })
