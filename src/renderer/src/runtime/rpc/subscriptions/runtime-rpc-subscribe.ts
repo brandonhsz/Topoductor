@@ -23,7 +23,8 @@ export async function subscribeRuntimeRpc(
       handlers.onError(response.error)
       return
     }
-    handlers.onEvent(response.result, response._meta.runtimeId)
+    // Older local bridges send frames without _meta.
+    handlers.onEvent(response.result, response._meta?.runtimeId)
   }
   if (target.kind === 'local') {
     return window.api.runtime.subscribe({ method, params }, onResponse)
