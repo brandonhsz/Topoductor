@@ -44,4 +44,76 @@ describe('automation run formatting', () => {
   it('omits the wait line once the run moved on', () => {
     expect(formatAutomationRuns({ runs: [run({})] })).not.toContain('waiting:')
   })
+
+  it('shows per-step progress and the approve command for a workflow run', () => {
+    const waiting = run({
+      status: 'waiting_for_input',
+      waitingForInput: { kind: 'workflow_approval', since: 0, detail: 'Ship it?' },
+      workflow: {
+        steps: [
+          { id: 'plan', kind: 'agent', prompt: 'Plan' },
+          { id: 'gate', kind: 'approval', title: 'Ship it?' }
+        ],
+        records: [
+          {
+            id: 'plan',
+            status: 'completed',
+            attempt: 0,
+            corrections: 0,
+            startedAt: 1,
+            completedAt: 2,
+            chatSessionId: 'c',
+            output: 'A plan',
+            error: null
+          },
+          {
+            id: 'gate',
+            status: 'waiting',
+            attempt: 0,
+            corrections: 0,
+            startedAt: 2,
+            completedAt: null,
+            chatSessionId: null,
+            output: null,
+            error: null
+          }
+        ]
+      }
+    })
+    const text = formatAutomationRuns({ runs: [waiting] })
+    expect(text).toContain('1. Step 1 [agent] completed: A plan')
+    expect(text).toContain('2. Ship it? [approval] waiting')
+    expect(text).toContain('next: topo automations approve run-1 --choice <Approve|Reject>')
+    expect(text).toContain('answer with topo automations approve or in Topo')
+  })
+
+  it('points a paused run at resume and cancel', () => {
+    const paused = run({
+      status: 'paused',
+      error: 'boom',
+      workflow: {
+        steps: [{ id: 'plan', kind: 'agent', prompt: 'Plan' }],
+        records: [
+          {
+            id: 'plan',
+            status: 'failed',
+            attempt: 1,
+            corrections: 0,
+            startedAt: 1,
+            completedAt: 2,
+            chatSessionId: null,
+            output: null,
+            error: 'boom'
+          }
+        ]
+      }
+    })
+    expect(formatAutomationRun({ run: paused })).toContain('paused at a failed step')
+    expect(formatAutomationRuns({ runs: [paused] })).toContain(
+      '1. Step 1 [agent] failed (attempt 2): boom'
+    )
+    expect(formatAutomationRuns({ runs: [paused] })).toContain(
+      'next: topo automations resume run-1'
+    )
+  })
 })
