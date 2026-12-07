@@ -114,6 +114,8 @@ function getBaseVersionManagerDirectories(platform: NodeJS.Platform, homePath: s
     directories.push(join(homePath, 'AppData', 'Roaming', 'npm'))
     directories.push(join(homePath, 'AppData', 'Local', 'pnpm'))
     directories.push(join(homePath, 'AppData', 'Local', 'Yarn', 'bin'))
+    // Antigravity's official Windows installer; also absent from a GUI launch's PATH until restart.
+    directories.push(join(homePath, 'AppData', 'Local', 'agy', 'bin'))
   } else {
     directories.push(join(homePath, '.local', 'bin'))
     // pnpm global bins vary by platform, unlike npm’s ~/.local/bin.
