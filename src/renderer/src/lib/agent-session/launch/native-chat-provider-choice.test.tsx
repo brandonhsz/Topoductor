@@ -42,6 +42,7 @@ vi.mock('../../../store/index', () => ({
 }))
 vi.mock('@/runtime/native-chat/agent-catalogs/chat-provider-agents', () => ({
   chatProviderAgents: () => ['claude', 'codex', 'antigravity'],
+  managedRuntimeChatAgents: () => new Set<string>(),
   useHostStructuredAgentsVersion: () => 0
 }))
 vi.mock('@/hooks/useDetectedAgents', () => ({
