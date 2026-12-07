@@ -15,7 +15,11 @@ import {
 import { AgentModelCatalogListingStoppedError } from '../../native-chat/agent-model-catalog/agent-model-catalog-failures'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
 import type { AgentSessionModelOption } from '../../../shared/agent-session/agent-session-wire'
-import { createAcpAgentConnection } from '../process/acp-agent-connection'
+import {
+  createAcpAgentConnection,
+  type AcpAgentConnectionOptions
+} from '../process/acp-agent-connection'
+import { acpClientInfo } from '../launch/acp-client-info'
 import { acpRunFolder } from '../launch/acp-private-temp'
 import {
   acpListingDependsOnRelease,
@@ -57,8 +61,14 @@ export type AcpModelCatalogSessionConnection = Omit<
 
 export type AcpModelCatalogProbeDeps = AcpLaunchInvocationDeps & {
   probeVersion?: AgentCliVersionReader
-  connect?: (launch: ProviderProcessLaunch) => AcpModelCatalogConnection
-  connectSession?: (launch: ProviderProcessLaunch) => AcpModelCatalogSessionConnection
+  connect?: (
+    launch: ProviderProcessLaunch,
+    options?: AcpAgentConnectionOptions
+  ) => AcpModelCatalogConnection
+  connectSession?: (
+    launch: ProviderProcessLaunch,
+    options?: AcpAgentConnectionOptions
+  ) => AcpModelCatalogSessionConnection
   runListing?: typeof runAgentModelCatalogListing
 }
 
@@ -113,6 +123,8 @@ export function createAcpModelCatalogProbe(
       envToDelete
     }
     const run = { label: spec.agent, signal: options?.signal }
+    // Chats send this identity, and some servers list models only to clients they allowlist.
+    const connectionOptions = { clientInfo: acpClientInfo(spec) }
     let models: AgentSessionModelOption[]
     let attemptedModels: string[] | undefined
     if (listing.kind === 'command') {
@@ -141,7 +153,11 @@ export function createAcpModelCatalogProbe(
         const args =
           folderArgs && folder ? [...launch.args, ...folderArgs(folder.path)] : launch.args
         const result = await runAgentModelCatalogSession(
-          () => (deps.connectSession ?? createAcpAgentConnection)({ ...launch, args }),
+          () =>
+            (deps.connectSession ?? createAcpAgentConnection)(
+              { ...launch, args },
+              connectionOptions
+            ),
           (connection, ready) =>
             readSessionModels(
               spec,
@@ -161,7 +177,7 @@ export function createAcpModelCatalogProbe(
       }
     } else {
       models = await runAgentModelCatalogSession(
-        () => (deps.connect ?? createAcpAgentConnection)(launch),
+        () => (deps.connect ?? createAcpAgentConnection)(launch, connectionOptions),
         async (connection) => {
           const initialized = await connection.initialize()
           assertStructuredAgentResolutionCurrent(operation)

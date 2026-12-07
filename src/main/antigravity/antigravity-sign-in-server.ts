@@ -46,7 +46,7 @@ export function antigravitySignInServers({
   ): Promise<T> => {
     const connect = await connectServer()
     const server = connect(launch, {
-      clientInfo: acpClientInfo(launch.spec, launch.version ?? null),
+      clientInfo: acpClientInfo(launch.spec),
       signIn: watch
     })
     spawned(server)

@@ -32,9 +32,8 @@ export type AcpLaunchSpec = {
   /** Scrubs inherited Topo plumbing and returns keys to omit entirely. */
   scrubEnvironment?(env: Record<string, string>, inherited: NodeJS.ProcessEnv): string[]
   dialect: AcpDialect
-  /** Initialize's identity for the launched version (null when unknown), for agents that grant
-   *  features by client name; absent sends Topo's. */
-  clientInfo?(version: string | null): Implementation
+  /** Initialize's fixed identity for an agent that needs one; absent sends Topo's. */
+  clientInfo?: Implementation
   loginCommand: readonly string[]
   /** Selects authentication from the execution host's resolved launch inputs. */
   authMethod?(input: {

@@ -13,7 +13,6 @@ import {
 } from '../../shared/antigravity-chat-auth-config'
 import { agentSessionSignInFor } from '../../shared/agent-session/lifecycle/agent-session-sign-in'
 import { ANTIGRAVITY_ACP_COMMAND, ANTIGRAVITY_ACP_RUNTIME } from './antigravity-acp-runtime'
-import { compareAppVersions, isValidAppVersion } from '../../shared/app-version'
 import { ANTIGRAVITY_ACP_ENV, scrubAntigravityAcpEnvironment } from './antigravity-acp-environment'
 import {
   ANTIGRAVITY_LAUNCH_GATE,
@@ -47,15 +46,6 @@ const ZED_CLIENT_INFO: Implementation = { name: 'zed', version: '0.0.0' }
 
 // Google's ACP server (still in 1.5.2) offers non-Gemini models only to allowlisted editors such
 // as Zed; named `topo`, a Google-account chat loses Claude and GPT-OSS. Its versions are not agy's.
-const managedServerClientInfo = (): Implementation => ZED_CLIENT_INFO
-
-// agy 1.5.1 and later offer every model to any client. Topo requires a newer agy, so `zed` is only
-// the fallback when agy's version is unknown.
-function agyClientInfo(version: string | null): Implementation {
-  return version && isValidAppVersion(version) && compareAppVersions(version, '1.5.1') >= 0
-    ? TOPO_ACP_CLIENT_INFO
-    : ZED_CLIENT_INFO
-}
 
 // Topo's managed ACP server keeps its own sign-in under <userData>/antigravity-chat.
 const ANTIGRAVITY_MANAGED_LAUNCH_SPEC = {
@@ -67,7 +57,7 @@ const ANTIGRAVITY_MANAGED_LAUNCH_SPEC = {
   env: ANTIGRAVITY_ACP_ENV,
   scrubEnvironment: scrubAntigravityAcpEnvironment,
   dialect: ANTIGRAVITY_ACP_DIALECT,
-  clientInfo: managedServerClientInfo,
+  clientInfo: ZED_CLIENT_INFO,
   loginCommand: agentSessionSignInFor('antigravity')?.loginCommand ?? [],
   authMethod: ({ antigravityChatAuth }) =>
     resolveAntigravityChatAuthConfig(antigravityChatAuth).method,
@@ -123,7 +113,8 @@ const ANTIGRAVITY_HOST_LAUNCH_SPEC: AcpLaunchSpec = {
   ...ANTIGRAVITY_MANAGED_LAUNCH_SPEC,
   command: 'agy',
   args: ({ fullAccess }) => ['acp', ...(fullAccess ? [AGY_SKIP_PERMISSIONS_FLAG] : [])],
-  clientInfo: agyClientInfo,
+  // The host's agy (newer than 1.5.1) offers every model to any client.
+  clientInfo: TOPO_ACP_CLIENT_INFO,
   // Match terminal and quota launches: a background updater steals focus on Windows (#27390)
   // and can replace agy mid-probe.
   env: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },
