@@ -111,6 +111,8 @@ function formatAutomationRunAcknowledgement(run: { id: string; status: string })
       return `Accepted run ${run.id}; launch is still in progress (dispatching).`
     case 'dispatched':
       return `Started run ${run.id} (dispatched).`
+    case 'waiting_for_input':
+      return `Run ${run.id} is waiting for your input (waiting_for_input).`
     case 'completed':
       return `Completed run ${run.id}.`
     case 'dispatch_failed':
@@ -166,10 +168,27 @@ export function formatAutomationRun(
     ...(result.run.terminalSessionId ? [`terminalSessionId: ${result.run.terminalSessionId}`] : []),
     ...(result.run.terminalPaneKey ? [`terminalPaneKey: ${result.run.terminalPaneKey}`] : []),
     ...(result.run.terminalPtyId ? [`terminalPtyId: ${result.run.terminalPtyId}`] : []),
+    ...(formatAutomationRunWait(result.run) ? [formatAutomationRunWait(result.run).trim()] : []),
     ...(result.run.precheckResult ? [`precheck: ${formatAutomationRunPrecheck(result.run)}`] : []),
     ...(result.run.error ? [`error: ${result.run.error}`] : []),
     formatAutomationRunFollowUp(result.run.automationId, target)
   ].join('\n')
+}
+
+const INPUT_REQUEST_LABELS: Record<string, string> = {
+  question: 'a question',
+  approval: 'an approval',
+  hooks_review: 'a hooks review'
+}
+
+function formatAutomationRunWait(run: AutomationRun): string {
+  const wait = run.status === 'waiting_for_input' ? run.waitingForInput : null
+  if (!wait) {
+    return ''
+  }
+  const what = INPUT_REQUEST_LABELS[wait.kind] ?? 'input'
+  const detail = wait.detail ? `: ${wait.detail}` : ''
+  return `\nwaiting: ${what} since ${new Date(wait.since).toISOString()}${detail} (open the session in Topo to answer)`
 }
 
 function formatAutomationRunPrecheck(run: AutomationRun): string {
@@ -201,7 +220,7 @@ export function formatAutomationRuns(result: { runs: AutomationRun[] }): string 
   return result.runs
     .map(
       (run) =>
-        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
+        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${run.title}${formatAutomationRunWait(run)}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
     )
     .join('\n\n')
 }

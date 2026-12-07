@@ -99,7 +99,12 @@ function matchesStatus(status: AutomationRunStatus, filter: AutomationRunsStatus
   if (filter === 'skipped') {
     return status.startsWith('skipped')
   }
-  return status === 'pending' || status === 'dispatching' || status === 'dispatched'
+  return (
+    status === 'pending' ||
+    status === 'dispatching' ||
+    status === 'dispatched' ||
+    status === 'waiting_for_input'
+  )
 }
 
 export function filterAutomationRunsDashboardEntries({

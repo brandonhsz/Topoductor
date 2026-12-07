@@ -18,6 +18,7 @@ const AUTOMATION_STATE_FLAGS = [
   'enabled',
   'disabled',
   'missed-run-grace-minutes',
+  'input-wait-timeout-minutes',
   'reuse-session',
   'fresh-session'
 ]
@@ -65,6 +66,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'Use --precheck to run a command only before scheduled runs; exit code 0 continues, any other exit, error, or timeout skips the run.',
       'Use --precheck-timeout <seconds> to set the time limit (default 60 seconds). Skips appear in Topo run history and topo automations runs --id <automation-id> as skipped_precheck.',
       'Run now in Topo and topo automations run intentionally bypass the precheck so you can test or override the scheduled condition.',
+      'Use --input-wait-timeout-minutes <n> to set how long a run waits for you to answer the agent (a question, an approval, or a hooks review) before it fails (default 1440, 24 hours).',
       'Use --reuse-session only with existing-workspace automations to submit later runs to the previous live automation session when it is still available. Use --fresh-session to disable reuse.',
       'Use --extra-agent-args="--model opus --effort high" to add arguments after the host\'s default agent Arguments on each fresh run. Only model, effort, and a few safe options are accepted (Antigravity, Claude, Codex, CodeBuddy, Cursor, Grok, OMP, Pi); extras cannot be combined with --reuse-session. On edit, --extra-agent-args= clears them.'
     ],
@@ -135,7 +137,8 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'limit', 'cursor'],
     notes: [
       'Without --limit or --cursor, reads the whole history in pages, so a large history from a paired server still fits in its replies.',
-      'With --limit or --cursor, prints one page (newest first, at most 100 runs) and its nextCursor; pass that as --cursor for the next page.'
+      'With --limit or --cursor, prints one page (newest first, at most 100 runs) and its nextCursor; pass that as --cursor for the next page.',
+      'A waiting_for_input run is blocked on you: open its session in Topo (desktop or mobile) to answer, and Topo keeps watching it until it finishes.'
     ],
     examples: [
       'topo automations runs',

@@ -11,6 +11,7 @@ export function automationRunStatusLabel(status: string): string {
     pending: translate('automations.mobile.pending', 'Pending'),
     dispatching: translate('automations.mobile.starting', 'Starting'),
     dispatched: translate('automations.mobile.dispatched', 'Dispatched'),
+    waiting_for_input: translate('automations.mobile.waitingForInput', 'Needs your input'),
     completed: translate('automations.mobile.completed', 'Completed'),
     skipped_precheck: translate('automations.mobile.skippedPrecheck', 'Skipped · precheck'),
     skipped_missed: translate(
@@ -29,6 +30,33 @@ export function automationRunStatusLabel(status: string): string {
   }
   return runStatusLabels[status] ?? translate('automations.mobile.unknownResult', 'Unknown result')
 }
+/** What a waiting run is blocked on; null unless the run waits for the user. */
+export function automationRunWaitText(run: MobileAutomationRun): string | null {
+  if (run.status !== 'waiting_for_input') {
+    return null
+  }
+  const detail = run.waitingForInput?.detail
+  const kind = run.waitingForInput?.kind
+  const summary =
+    kind === 'question'
+      ? translate(
+          'automations.mobile.waitingQuestion',
+          'The agent asked a question and is waiting for your answer.'
+        )
+      : kind === 'approval'
+        ? translate(
+            'automations.mobile.waitingApproval',
+            'The agent is waiting for you to approve an action.'
+          )
+        : kind === 'hooks_review'
+          ? translate(
+              'automations.mobile.waitingHooksReview',
+              'The agent is waiting for you to review new or changed hooks.'
+            )
+          : translate('automations.mobile.waitingPrompt', 'The agent is waiting for your input.')
+  return detail ? `${summary}\n${detail}` : summary
+}
+
 export function automationDate(timestamp: number | null | undefined, timezone?: string): string {
   if (timestamp == null) {
     return translate('automations.mobile.notReported', 'Not reported')
@@ -51,7 +79,7 @@ export function runMatchesOutcome(run: MobileAutomationRun, outcome: string): bo
     return run.status.startsWith('skipped_')
   }
   if (outcome === 'active') {
-    return ['pending', 'dispatching', 'dispatched'].includes(run.status)
+    return ['pending', 'dispatching', 'dispatched', 'waiting_for_input'].includes(run.status)
   }
   return run.status === outcome
 }
@@ -140,6 +168,8 @@ const COPY: Record<
   agentInterrupted: () =>
     translate('automations.runFailures.agentInterrupted', EN.agentInterrupted),
   watchTimedOut: () => translate('automations.runFailures.watchTimedOut', EN.watchTimedOut),
+  inputWaitTimedOut: () =>
+    translate('automations.runFailures.inputWaitTimedOut', EN.inputWaitTimedOut),
   wslDistroStopped: (params) => {
     const distro = params?.distro
     return typeof distro === 'string'
