@@ -94,3 +94,21 @@ El chequeo de tractabilidad debe verificar **resolución de imports** (módulos 
 ### Lección de proceso (lote 4)
 
 Un cambio de comportamiento ya commiteado (`592a2db4e17`) puede romper un test **Topo-específico** que el commit upstream no tocaba porque su propio test sí fue actualizado allá. El gate de tractabilidad no lo atrapa (typecheck pasa); solo CI de tests. Al portar un fix de comportamiento, buscar tests Topo-específicos del mismo módulo (`grep` del símbolo/fixture) y actualizarlos.
+
+## Lote 5 — ACP/Antigravity fixes (PR #69, mergeado)
+
+- [x] `a57702055b5` reintentos de salida vacía como fila _retrying_ (#43257) — solo `RETRY_NOTICE`+`providerRetry`; translator pasa `scope` + `failures`.
+- [x] `eb87b46e64f` no re-ofrecer "Install Topo's copy" ya instalada (#43937)
+- [x] `1b304113c00` desactivar auto-updates de agy en host ACP (#44534) — test de listado de modelos omitido (Topo reporta `modelDiscovery` unavailable en ese path).
+- [x] `70a9cc48141` hook PreToolUse silencioso (#44660)
+- [ ] `5e8611064eb` respuestas tras llamada en background (#44578) — depende de `AcpChildSessions` / modelo de turnos `open` no portado.
+
+## Lote 6 — Windows + resume (PR pendiente)
+
+- [x] `7923959bffd` retener readiness del worker agy mientras firma en silencio (#44625) — ruta del harness de tests ajustada a `topo-runtime-tests/`.
+- [x] `2b0b04bb3bf` Enable Antigravity Chat on Windows (#41021) — conflictos resueltos conservando HEAD donde Topo ya era más nuevo (pins 1.5.0, `disabledTools` en toda plataforma, scrub de #44534); sign-in adopta `antigravity-sign-in-server.ts` upstream.
+- [x] `dbf655b8a95` no parpadear la pantalla de install con el agy del host (#43507) — desbloqueado por `2b0b04bb3bf`.
+- [x] `b1fe34dc050` chats de Antigravity en scope Workspace de /resume (#44484)
+- [x] `6c104c15b27` reanudar con solo el `--model` resuelto (#43154) — helper extraído a `antigravity-resume-model-args.ts` por `max-lines`.
+- [~] `d816232198a` skills de agy en el slash picker (#42572) — ya presente en Topo (cherry-pick vacío).
+- [~] `1a905441783` retirar tests de bajo valor (#41708) — omitido: solo borra tests y Topo divergió.

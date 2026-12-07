@@ -8,9 +8,9 @@ import { probeAntigravityAcpServer } from './antigravity-acp-runtime-probe'
 // session disables run_workflow; check a newer release in an empty folder before moving this pin.
 const VERSION = '1.5.0'
 const RELEASES = 'https://dl.google.com/agy-extensions/releases'
-const COMMAND = 'agy_acp_server.par'
+const COMMAND = process.platform === 'win32' ? 'agy_acp_server.exe' : 'agy_acp_server.par'
 // The server finds its harness beside itself.
-const HARNESS = 'localharness_external'
+const HARNESS = process.platform === 'win32' ? 'localharness_external.exe' : 'localharness_external'
 
 type Pinned = {
   path: string

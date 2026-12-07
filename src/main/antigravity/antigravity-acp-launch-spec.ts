@@ -133,7 +133,8 @@ const ANTIGRAVITY_HOST_LAUNCH_SPEC: AcpLaunchSpec = {
     values: { ask: 'default', 'accept-edits': 'accept-edits', 'full-access': 'default' },
     fullAccessAtLaunch: true
   },
-  keepsEverySession: true
+  keepsEverySession: true,
+  sessionMeta: undefined
 }
 
 // The host's agy ignores Topo's account type, so any other saved choice, a malformed one, or one
