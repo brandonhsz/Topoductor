@@ -1,11 +1,10 @@
-import { denyRpcMethodForCaller, withReadOnly } from '../rpc-caller-scope'
 import type { WebSocket } from 'ws'
 import type {
   PairingGetEndpointsParams,
   PairingProvisionRelayParams
 } from '../../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import { devicePrincipalOf } from './pairing/device-principal'
-import { pairedCallerScopeOf } from './pairing/runtime-access-lineage'
+import { admitSocketCaller, requestDeviceTokenOf } from './runtime-rpc-socket-caller-admission'
 import { registerSocketDeviceKey } from './runtime-rpc-device-key-registration'
 import { exchangeSocketPairingTicket } from './runtime-rpc-pairing-ticket-exchange'
 import type { AuthenticatedMobileSocket } from '../mobile-socket-wiring'
@@ -13,7 +12,6 @@ import type { RpcRequest, RpcResponse } from '../core'
 import type { WebSocketTransport } from '../ws-transport'
 import type { DeviceScope } from '../../../../shared/runtime-session-contracts'
 import { RuntimeRpcDeviceApprovals } from './runtime-rpc-device-approvals'
-import { deviceApprovalRefusalError, deviceApprovalRefusalOf } from './pairing/device-approval'
 import { classifyRuntimeLongPoll } from './runtime-rpc-long-poll'
 import type { RpcBinarySender } from '../rpc-binary-sender'
 import { limitRuntimeRpcReplySize } from './runtime-rpc-reply-size-limit'
@@ -155,10 +153,7 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
       return
     }
 
-    const requestToken =
-      typeof (request as Record<string, unknown>).deviceToken === 'string'
-        ? ((request as Record<string, unknown>).deviceToken as string)
-        : null
+    const requestToken = requestDeviceTokenOf(request)
     // Why: a keyed socket proved no token, so any request token is a mismatch.
     const boundToken = authenticatedSocket
       ? (authenticatedSocket.device.deviceToken ?? null)
@@ -181,27 +176,19 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
       reply(JSON.stringify(this.buildError(request.id, 'unauthorized', 'Invalid device token')))
       return
     }
-    // An unapproved device proves only that it holds a pairing credential; it may run nothing.
-    const approvalRefusal = deviceApprovalRefusalOf(device, Date.now())
-    if (approvalRefusal) {
-      const { code, message, data } = deviceApprovalRefusalError(approvalRefusal)
+    const principal = devicePrincipalOf(device)
+    const admission = admitSocketCaller(
+      device,
+      this.deviceRegistry?.listDevices(),
+      authenticatedSocket?.readOnly,
+      request.method
+    )
+    if (admission.refusal) {
+      const { code, message, data } = admission.refusal
       reply(JSON.stringify(this.buildError(request.id, code, message, data)))
       return
     }
-    const principal = devicePrincipalOf(device)
-    // Use authenticated scope for dispatcher permissions, never request scope.
-    const callerScope = withReadOnly(
-      pairedCallerScopeOf(device, this.deviceRegistry?.listDevices()),
-      authenticatedSocket?.readOnly
-    )
-    // Refuse before the phone relay below, which forwards without local admission.
-    const readOnlyDenial = callerScope.readOnly
-      ? denyRpcMethodForCaller(callerScope, request.method, undefined)
-      : null
-    if (readOnlyDenial) {
-      reply(JSON.stringify(this.buildError(request.id, 'forbidden', readOnlyDenial)))
-      return
-    }
+    const { callerScope } = admission
 
     // Relay bypasses local dispatcher checks; admit only mobile-allowlisted methods.
     if (device.scope === 'mobile' && MOBILE_RPC_METHOD_ALLOWLIST.has(request.method)) {
