@@ -1,11 +1,14 @@
+import type { RpcRequest } from '../core'
 import { denyRpcMethodForCaller, withReadOnly, type RpcCallerScope } from '../rpc-caller-scope'
 import type { DeviceEntry } from './pairing/device-entry'
 import { deviceApprovalRefusalError, deviceApprovalRefusalOf } from './pairing/device-approval'
 import { pairedCallerScopeOf } from './pairing/runtime-access-lineage'
 
-export function requestDeviceTokenOf(request: object): string | null {
-  const token: unknown = Reflect.get(request, 'deviceToken')
-  return typeof token === 'string' ? token : null
+/** Legacy clients put their device token on the request itself. */
+export function requestDeviceTokenOf(
+  request: RpcRequest & { deviceToken?: unknown }
+): string | null {
+  return typeof request.deviceToken === 'string' ? request.deviceToken : null
 }
 
 export type SocketCallerAdmission =
