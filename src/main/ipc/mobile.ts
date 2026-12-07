@@ -25,6 +25,8 @@ import {
   RUNTIME_PAIRING_OFFER_TTL_MS
 } from '../runtime/rpc/server/pairing/pairing-offer-expiry'
 import { getWindowsDefaultRouteInterfaceNames } from '../runtime/rpc/server/pairing/network/windows-default-route-interfaces'
+import { DeviceApprovalError } from '../runtime/rpc/server/pairing/device-approval'
+import type { DeviceApprovalDecisionOutcome } from '../../shared/remote-runtime/pairing/device-approval-contract'
 import {
   getWebSocketPort,
   inspectWindowsMobileFirewall,
@@ -163,7 +165,8 @@ export function registerMobileHandlers(
     // Never-scanned QR tokens are not paired devices.
     return {
       devices: all
-        .filter((d) => d.scope === 'mobile' && d.lastSeenAt > 0)
+        // Unapproved phones appear only as approval requests.
+        .filter((d) => d.scope === 'mobile' && d.lastSeenAt > 0 && !d.approval)
         .map((d) => ({
           deviceId: d.deviceId,
           name: d.name,
@@ -184,7 +187,7 @@ export function registerMobileHandlers(
     const all = registry.listDevices()
     return {
       grants: all
-        .filter((d) => d.scope === 'runtime')
+        .filter((d) => d.scope === 'runtime' && !d.approval)
         .sort((a, b) => b.pairedAt - a.pairedAt)
         .map((d) => toRuntimeAccessGrant(d, all))
     }
@@ -205,6 +208,39 @@ export function registerMobileHandlers(
     }
     return { revoked: rpcServer.revokeRuntimeAccess(args.deviceId) }
   })
+
+  ipcMain.handle('mobile:listDeviceApprovals', () => ({
+    requests: rpcServer.listDeviceApprovals()
+  }))
+
+  ipcMain.handle(
+    'mobile:decideDeviceApproval',
+    (
+      _event,
+      args: { code: string; decision: 'approve' | 'deny' }
+    ): DeviceApprovalDecisionOutcome => {
+      try {
+        return {
+          ok: true,
+          ...rpcServer.decideDeviceApproval(
+            String(args.code),
+            args.decision === 'approve' ? 'approve' : 'deny'
+          )
+        }
+      } catch (error) {
+        if (error instanceof DeviceApprovalError) {
+          return { ok: false, code: error.code }
+        }
+        throw error
+      }
+    }
+  )
+
+  ipcMain.handle('mobile:getDeviceApprovalPolicy', () => rpcServer.getDeviceApprovalPolicy())
+
+  ipcMain.handle('mobile:setDeviceApprovalPolicy', (_event, args: { requireApproval: boolean }) =>
+    rpcServer.setDeviceApprovalPolicy({ requireApproval: args.requireApproval === true })
+  )
 
   ipcMain.handle('mobile:getWindowsFirewallStatus', (_event, args?: { address?: string }) => {
     const port = getWebSocketPort(rpcServer.getWebSocketEndpoint())

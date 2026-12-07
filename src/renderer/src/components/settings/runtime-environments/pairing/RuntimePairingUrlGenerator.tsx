@@ -4,6 +4,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import type { RuntimeAccessGrant } from '../../../../../../shared/runtime-access-grants'
 import { Label } from '../../../ui/label'
 import { RuntimeAccessGrantList } from './RuntimeAccessGrantList'
+import { DeviceApprovalsSection } from './device-approvals-section'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { RuntimePairingGeneratorForm } from './RuntimePairingGeneratorForm'
@@ -378,6 +379,7 @@ export function RuntimePairingUrlGenerator({
         revokingGrantId={revokingGrantId}
         onRevoke={(grant) => void revokeRuntimeAccess(grant)}
       />
+      <DeviceApprovalsSection className="border-t border-border/40 pt-3" />
     </div>
   )
 }

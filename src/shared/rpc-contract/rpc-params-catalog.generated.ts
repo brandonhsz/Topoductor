@@ -33,6 +33,10 @@ import {
 } from '../desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { CrewSubscribeParams } from '../orchestration/orchestration-crew'
+import {
+  DeviceApprovalCodeParamsSchema,
+  DeviceApprovalPolicyParamsSchema
+} from '../remote-runtime/pairing/device-approval-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
 import { PairingCreateOfferParamsSchema } from '../remote-runtime/pairing/pairing-create-offer-contract'
 import { ExchangePairingTicketParamsSchema } from '../remote-runtime/pairing/ticket-exchange-contract'
@@ -1424,6 +1428,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStart': WorkerStartParams,
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
+  'pairing.approvals.approve': DeviceApprovalCodeParamsSchema,
+  'pairing.approvals.deny': DeviceApprovalCodeParamsSchema,
+  'pairing.approvals.getPolicy': null,
+  'pairing.approvals.list': null,
+  'pairing.approvals.setPolicy': DeviceApprovalPolicyParamsSchema,
   'pairing.createOffer': PairingCreateOfferParamsSchema,
   'pairing.delegatedMobileDevice.sync': DelegatedMobileDeviceSyncParamsSchema,
   'pairing.exchangeTicket': ExchangePairingTicketParamsSchema,
