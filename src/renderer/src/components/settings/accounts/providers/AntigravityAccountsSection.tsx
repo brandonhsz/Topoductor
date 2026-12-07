@@ -209,7 +209,7 @@ export function AntigravityAccountsSection({
   // Installing or removing agy changes what its account rows can read.
   const installKey =
     chatRuntime.kind === 'active' && chatRuntime.snapshot.kind === 'known'
-      ? `${chatRuntime.snapshot.state.program}:${chatRuntime.snapshot.state.source}`
+      ? `${chatRuntime.snapshot.state.source}:${chatRuntime.snapshot.state.installedVersion}`
       : null
   useOnLaterChange(installKey, reread)
   // Signing in or adding an account changes agy's login, which the account rows read again.
