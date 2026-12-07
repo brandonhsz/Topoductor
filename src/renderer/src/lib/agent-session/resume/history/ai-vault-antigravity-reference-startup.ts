@@ -1,3 +1,11 @@
+import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
+import { buildAgentStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
+import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { buildAiVaultResumeCommand } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-command'
+import type {
+  AiVaultResumeLaunchSettings,
+  AiVaultResumeStartup
+} from '../../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
 import { isAntigravityReferenceSession } from '../../../../../../shared/antigravity-session-origin'
 import { canResumeAiVaultSessionOnTarget } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-target'
 import {
@@ -5,14 +13,7 @@ import {
   getAiVaultResumeWorkspaceTargetStatus
 } from './ai-vault-resume-target'
 import { getAiVaultResumeWorkspaceWslDistro } from './ai-vault-resume-shell'
-import { buildAiVaultResumeCommand } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-command'
-import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
-import { buildAgentStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
-import type { AgentLaunchProfileSettings } from '../../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import type { GlobalSettings } from '../../../../../../shared/global-settings-types'
 import type { buildAiVaultResumeStartupForWorktree } from './ai-vault-resume-command'
-import type { AiVaultResumeStartup } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
 
 /** References are fresh launches, so preserve normal model arguments and environment. */
 export function buildAntigravityReferenceStartup(args: {
@@ -21,9 +22,7 @@ export function buildAntigravityReferenceStartup(args: {
   platform: NodeJS.Platform
   shell?: AgentStartupShell
   commandOverride?: string | null
-  settings?:
-    | (Partial<Pick<GlobalSettings, 'agentCmdOverrides'>> & AgentLaunchProfileSettings)
-    | null
+  settings?: AiVaultResumeLaunchSettings | null
 }): AiVaultResumeStartup | null {
   const plan = buildAgentStartupPlan({
     ...resolveAgentStartupPlanInputs({

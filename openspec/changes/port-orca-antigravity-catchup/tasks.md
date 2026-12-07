@@ -155,3 +155,23 @@ API key sobre agy), `antigravity-model-listing` (`9b18f84bc6e`), `acp-reply-noti
 (`19b930e8d87`), y sobre todo `d7811d7b57f` (todo chat sobre agy, 121 archivos). Upstream terminó
 retirando el servidor ACP gestionado; Topo lo conserva. Portarlos exige decidir primero si Topo adopta
 esa arquitectura.
+
+## Lote 9 — sincronización del estado final de upstream (PR #73)
+
+En vez de cherry-picks (94 de 105 commits pedían resolución manual), se copia el estado actual de
+los módulos Antigravity de upstream, rebrandeado y con imports remapeados a las rutas de Topo.
+
+- [x] Lote 1 de archivos (138) y lote 2 (142, incluye 70 módulos auxiliares nuevos), sin imports rotos.
+- [x] Imports con alias `@/` remapeados (`lib/utils`, `hooks/use-now`, `lib/web-client-location`, …).
+- [x] Se sincronizan los módulos independientes del servidor gestionado: hook listener
+      (transcripts asíncronos, child work, eventos), diálogos ACP, compactación, credenciales
+      nativas, helpers de transcript y redacción de capacidades.
+- [~] Topo conserva su servidor ACP gestionado, así que el clúster de sign-in de upstream (era agy:
+  `antigravity-chat-sign-in`, `-sign-in-url`, `-sign-in-failure`, `-chat-account`,
+  `components/provider-accounts/*`), los scanners de ai-vault y los módulos de cuentas en
+  mobile se quedan en la versión de Topo.
+- [~] Podados ~125 módulos de upstream sin consumidores en Topo (cuentas agy, swarm/subagentes,
+  API key de chat, aprobaciones de workers, text tasks, relay móvil…) y los tests de upstream
+  que describen comportamiento que Topo aún no tiene. Lista en `excluded.txt` del lote.
+- [ ] Portarlos exige primero adoptar la arquitectura agy-only (sin servidor gestionado).
+- [ ] CI verde y merge.

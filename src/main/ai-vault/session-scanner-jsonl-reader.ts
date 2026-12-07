@@ -161,3 +161,11 @@ export async function consumeCompleteJsonlLines(args: {
     ...(hash ? { prefixHash: committedHash ?? hash } : {})
   }
 }
+
+export function noteTranscriptSourceFailure(error: unknown): void {
+  if (typeof error === 'object' && error !== null) {
+    sourceFailures.add(error)
+  }
+}
+
+const sourceFailures = new WeakSet<object>()

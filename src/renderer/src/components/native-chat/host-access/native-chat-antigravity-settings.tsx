@@ -1,8 +1,9 @@
 import { Trans } from 'react-i18next'
 import { i18n, translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
-import { useAppStore } from '@/store'
+import { openAntigravitySignInSettings } from '@/components/provider-accounts/open-antigravity-sign-in-settings'
 import { agentSessionSignInFor } from '../../../../../shared/agent-session/lifecycle/agent-session-sign-in'
+import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
 import { NativeChatActionButton } from '../composer/controls/NativeChatActionButton'
 
 /** Links Topo's own Antigravity sign-in; chats on the host's agy (`system`) use agy's instead. */
@@ -10,7 +11,9 @@ export function nativeChatAntigravitySignInContent(
   failureKind: string | undefined,
   agentName: string | undefined,
   account?: string,
-  t: Translate = translate
+  t: Translate = translate,
+  /** The chat's host; transcript rows leave it out and open this host's Settings. */
+  host?: RuntimeClientTarget
 ): React.JSX.Element | undefined {
   if (
     failureKind !== 'notSignedIn' ||
@@ -27,22 +30,23 @@ export function nativeChatAntigravitySignInContent(
         "Antigravity isn't signed in. Sign in under <settings>Settings → Accounts → Antigravity</settings>. Then send your message again."
       )}
       components={{
-        settings: (
-          <NativeChatActionButton
-            primary
-            href="#accounts-antigravity"
-            onClick={() => {
-              const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
-              openSettingsTarget({
-                pane: 'accounts',
-                repoId: null,
-                sectionId: 'accounts-antigravity'
-              })
-              openSettingsPage()
-            }}
-          />
-        )
+        settings: <AntigravitySignInSettingsLink host={host} />
       }}
     />
+  )
+}
+
+function AntigravitySignInSettingsLink(props: {
+  host: RuntimeClientTarget | undefined
+  children?: React.ReactNode
+}): React.JSX.Element {
+  return (
+    <NativeChatActionButton
+      primary
+      href="#accounts-antigravity"
+      onClick={() => openAntigravitySignInSettings(props.host)}
+    >
+      {props.children}
+    </NativeChatActionButton>
   )
 }
