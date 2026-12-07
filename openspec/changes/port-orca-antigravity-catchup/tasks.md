@@ -167,6 +167,6 @@ los módulos Antigravity de upstream, rebrandeado y con imports remapeados a las
       `answerAntigravityChatAuth`, `closeAntigravitySignInOwner`, `readAntigravitySignInLine`,
       `antigravitySignInFailure` y las políticas de sign-in del renderer junto a lo sincronizado.
 - [~] Quitados por depender de infraestructura ausente: `AntigravityAgyCliRow`,
-      `use-agy-login-change`, `AntigravityChatSwitcherMenu` (sin consumidores en Topo).
+  `use-agy-login-change`, `AntigravityChatSwitcherMenu` (sin consumidores en Topo).
 - [ ] CI verde y merge.
 - [ ] Resto de archivos bloqueados (`excluded.txt`): adoptar la arquitectura agy-only de upstream.
