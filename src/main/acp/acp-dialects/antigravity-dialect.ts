@@ -1,6 +1,7 @@
+import type { StructuredAgentListedSelection } from '../../native-chat/agent-session-wire/providers/structured-agent-definition'
 import { z } from 'zod'
 import { legacyAgentSessionQuestionAnswers } from '../../../shared/agent-session/agent-session-question-answer'
-import { AcpRpcError } from '../transport/acp-errors'
+import { AcpRpcError, acpErrorDataWords, type AcpAgentError } from '../transport/acp-errors'
 import { readAcpPermissionRequest } from '../protocol/acp-permission-requests'
 import {
   ACP_FORM_ELICITATION_METHOD,
@@ -9,7 +10,12 @@ import {
 import { acpPermissionPresentation } from '../requests/acp-timeline-requests'
 import type { ModelInfo, ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { pendingAcpResolution, type AcpDialect, type AcpRequestPresentation } from './acp-dialect'
-import { ANTIGRAVITY_EFFORT_LEVELS } from '../../../shared/agent-session/options/agent-session-option-catalog-antigravity'
+import { acpReplyNoticeFailure } from './acp-reply-notice-failure'
+import { antigravityExecutorErrorWords } from './antigravity-executor-error'
+import {
+  ANTIGRAVITY_EFFORT_LEVELS,
+  ANTIGRAVITY_LEVEL_SUFFIX
+} from '../../../shared/agent-session/options/agent-session-option-catalog-antigravity'
 
 // The server's question forms open with only a count; each field's title is the real question.
 const QUESTION_FORM_MESSAGE = /^The agent has (?:a question|\d+ questions)\.$/
@@ -126,17 +132,85 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
   }
 }
 
+const cloudCodeErrorSchema = z.object({
+  error: z.object({ message: z.string().trim().min(1) })
+})
+
+function promptErrorDetail(error: AcpAgentError): string | undefined {
+  const text = acpErrorDataWords(error.data) ?? error.message
+  const prefix = /^Cloud Code Assist API error \(\d{3}\):\s*/.exec(text)
+  if (!prefix) {
+    return undefined
+  }
+  try {
+    return cloudCodeErrorSchema.safeParse(JSON.parse(text.slice(prefix[0].length))).data?.error
+      .message
+  } catch {
+    return undefined
+  }
+}
+
 // agy 1.5+ retries an empty model reply until it gets output, sending this text each time.
 const RETRY_NOTICE = /^\s*\u26a0 (Model produced invalid output\.)\s*$/
-const EFFORT_LEVELS = ANTIGRAVITY_EFFORT_LEVELS
+// Notices that end a turn as failed: agy's when a request outlived its OAuth token, its
+// executor-error line when it couldn't run the turn at all (a rejected Gemini API key, quota, a
+// server error), and the one when it could not rebuild its agent, whose reason may span lines;
+// Topo's server answers a rejected key or missing gcloud credentials the same way.
+const TURN_FAILURE_NOTICE =
+  /^\s*(?:\u26a0 (?:UNAUTHENTICATED \(code 401\)|agent executor error): [^\n]*|API key not valid\. Please pass a valid API key\.|Agent execution error: failed to create Gemini client: [^\n]*|Agent connection was lost and could not be re-established: Failed to rebuild agent: [\s\S]*)\s*$/
+// agy drops a session whose agent it cannot rebuild; later prompts find no session.
+const REBUILD_FAILED = 'Failed to rebuild agent: '
 
 // Model options list families; availableModels lists each level as "<family>-<level>".
 function familyEfforts(family: string, models: readonly ModelInfo[]) {
-  const efforts = EFFORT_LEVELS.flatMap((value) => {
+  const efforts = ANTIGRAVITY_EFFORT_LEVELS.flatMap((value) => {
     const variant = models.find((model) => model.modelId === `${family}-${value}`)
     return variant ? [{ value, label: /\(([^()]+)\)$/.exec(variant.name)?.[1] ?? value }] : []
   })
   return efforts.length > 0 ? { efforts } : undefined
+}
+
+/** The model choices a chat offers: a family for levels listed as "<family>-<level>" (two or
+ *  more, and the family isn't a model itself), every other model on its own. */
+export function antigravityModelChoices(
+  models: readonly Pick<ModelInfo, 'modelId' | 'name'>[]
+): { id: string; label: string }[] {
+  const ids = new Set(models.map((model) => model.modelId))
+  const levels = new Map<string, number>()
+  for (const model of models) {
+    const family = ANTIGRAVITY_LEVEL_SUFFIX.exec(model.modelId)?.[1]
+    if (family && !ids.has(family)) {
+      levels.set(family, (levels.get(family) ?? 0) + 1)
+    }
+  }
+  const choices = new Map<string, string>()
+  for (const model of models) {
+    const family = ANTIGRAVITY_LEVEL_SUFFIX.exec(model.modelId)?.[1]
+    if (family && (levels.get(family) ?? 0) > 1) {
+      if (!choices.has(family)) {
+        choices.set(family, model.name.replace(/\s*\([^()]+\)$/, ''))
+      }
+    } else {
+      choices.set(model.modelId, model.name)
+    }
+  }
+  return [...choices].map(([id, label]) => ({ id, label }))
+}
+
+/** A level id as the family row and level a chat lists in its place; null when the listing names
+ *  the id itself or the family does not offer that level and the requested effort. */
+export const antigravityListedFamilySelection: StructuredAgentListedSelection = (
+  options,
+  listed
+) => {
+  const [, family, level] = ANTIGRAVITY_LEVEL_SUFFIX.exec(options.model ?? '') ?? []
+  const offered = listed.find((model) => model.id === family)?.efforts.map(({ value }) => value)
+  const effort = options.effort ?? level
+  return offered?.includes(level) &&
+    offered.includes(effort) &&
+    !listed.some((model) => model.id === options.model)
+    ? { ...options, model: family, effort }
+    : null
 }
 
 // agy lists a user's own `goal` beside its built-in and marks neither, so any namesake withholds it.
@@ -150,6 +224,17 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
     questionRequest(method, params) ??
     warnedApproval(method, params),
   normalizeToolUpdate,
+  promptErrorDetail,
+  sessionLost: (error, sessionId) => {
+    const detail = acpErrorDataWords(error.data)
+    return (
+      detail === `Session not found: ${sessionId}` || detail?.startsWith(REBUILD_FAILED) === true
+    )
+  },
+  // Not marked signed out: agy may already hold a refreshed token for the next prompt. A Google API
+  // error leads with Google's sentence, its full line under Details.
+  notification: (method, params) =>
+    acpReplyNoticeFailure(method, params, TURN_FAILURE_NOTICE, {}, antigravityExecutorErrorWords),
   providerRetry: (text) => RETRY_NOTICE.exec(text)?.[1],
   // Avoid using the full command line as the tool name.
   toolName: (update) => (update.kind === 'execute' ? 'execute' : undefined),
@@ -161,5 +246,19 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
   withheldCommands: ['logout'],
   // agy's compaction usage_update carries the summarization call's pre-compaction total.
   compactionUsageIsStale: true,
-  familyEfforts
+  familyEfforts,
+  listedSelection: antigravityListedFamilySelection
+}
+
+// agy answers "Authentication required" alone; on Topo's home it couldn't use the saved method
+// (a key, gcloud, or agy's Google login for Enterprise), so the notice points where that is set.
+const TOPO_HOME_SIGN_IN =
+  "agy couldn't sign in with this chat's sign-in method. Check it under Settings → Accounts → Antigravity."
+
+/** agy running on Topo's home (any method but a Google account): Sign in opens Settings. */
+export const ANTIGRAVITY_AGY_TOPO_HOME_DIALECT: AcpDialect = {
+  ...ANTIGRAVITY_ACP_DIALECT,
+  signInAccount: 'managed',
+  promptErrorDetail: (error) =>
+    error.code === -32000 ? TOPO_HOME_SIGN_IN : ANTIGRAVITY_ACP_DIALECT.promptErrorDetail?.(error)
 }

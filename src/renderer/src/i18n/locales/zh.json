@@ -60,7 +60,6 @@
       },
       "providers": {
         "title": "提供方",
-        "antigravityAccount": "账户",
         "searchAgents": "智能体",
         "searchTerminal": "终端",
         "searchCli": "CLI"
@@ -21287,22 +21286,16 @@
       "cancel": "取消"
     },
     "antigravity": {
-      "chatSignIn": "登录",
-      "chatChangeAccount": "更换帐户",
-      "chatRetry": "重试登录",
       "chatCancel": "取消",
       "chatCopyLink": "复制登录链接",
       "chatCopyFailed": "无法复制链接。",
       "chatStarting": "正在开始登录…",
-      "chatWaiting": "请在浏览器中完成登录。",
       "chatOpenFailed": "复制链接并在浏览器中打开。",
       "chatVerifying": "正在完成登录…",
-      "chatPasteHelp": "如果登录后的最后一个页面无法加载，请从浏览器复制它的完整地址并粘贴到这里。",
       "chatContinue": "继续",
       "chatCancelled": "已取消登录。",
       "chatExpired": "登录超时。请重试。",
       "chatFailed": "登录失败。请重试。",
-      "chatOtherClient": "另一个客户端正在登录。",
       "chatReadFailed": "无法检查 {{host}} 上的登录。",
       "retry": "重试",
       "changed": "本机帐户已更改。在启动 agy 之前再次选择已保存的帐户。",

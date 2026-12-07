@@ -29,8 +29,13 @@ export type AcpLaunchSpec = {
   launchesWithModel?: true
   /** Applied after the account and user environment. */
   env: Readonly<Record<string, string>>
-  /** Scrubs inherited Topo plumbing and returns keys to omit entirely. */
-  scrubEnvironment?(env: Record<string, string>, inherited: NodeJS.ProcessEnv): string[]
+  /** Scrubs inherited Topo plumbing and returns keys to omit entirely; the chat's saved
+   *  Antigravity account type keeps the credentials it reads. */
+  scrubEnvironment?(
+    env: Record<string, string>,
+    inherited: NodeJS.ProcessEnv,
+    antigravityChatAuth?: AntigravityChatAuthConfig
+  ): string[]
   dialect: AcpDialect
   /** Initialize's fixed identity for an agent that needs one; absent sends Topo's. */
   clientInfo?: Implementation
@@ -45,6 +50,9 @@ export type AcpLaunchSpec = {
   /** A valid sign-in output line closes the chat signed out. */
   signIn?: Omit<AcpSignInWatch, 'link'>
   account: AcpAccountBinding
+  /** Launches read the account type Topo's Chat saves (its key, gcloud project and settings); set
+   *  for a host program run on Topo's own home for it. */
+  readsAntigravityChatAuth?: boolean
   /** Ascending release-line minimums, checked before creation and at every launch. */
   minimumVersions?: readonly string[]
   /** Searched after PATH. */
@@ -90,20 +98,46 @@ export type AcpLaunchSpec = {
   hostBackend?: AcpHostBackend
 }
 
+/** What the host backend weighs: the host program a launch would run, and this host's facts. */
+export type AcpHostBackendInput = {
+  /** Absolute when the host program resolves; otherwise the bare name nothing answered for. */
+  command: string
+  env: Record<string, string>
+  envToDelete: string[]
+  homePath: string
+  /** Topo's data folder on this host, where the agent's own account lives. */
+  stateDirectory: string
+  /** The shell environment before the host program's scrub, for a credential that a launch on
+   *  another home keeps. */
+  shellEnv?: Readonly<Record<string, string>>
+  /** The account type Topo's own Chat signs in with, saved on this host. */
+  settings: AcpHostBackendSettings
+  /** The question comes from someone using the agent, so it may start the program to answer;
+   *  otherwise only what is already known (files, earlier answers) decides. */
+  startsProgram: boolean
+}
+
 export type AcpHostBackend = {
   spec: AcpLaunchSpec
+  /** Whether chats pinned to `home` run the host program (any of its homes). */
   pins(home: AgentSessionAccountHome): boolean
-  /** The account home pinning a new chat to `spec`, or null when the host should not run it. */
-  select(input: {
-    command: string
-    env: Record<string, string>
-    envToDelete: string[]
-    homePath: string
-    /** Topo's data folder on this host, where the agent's own account lives. */
-    stateDirectory: string
-    /** The account type Topo's own Chat signs in with, saved on this host. */
-    settings: AcpHostBackendSettings
-  }): Promise<AgentSessionAccountHome | null>
+  /** Whether chats pinned to `home` run on the program's own login, not the saved method. */
+  ownLogin?(home: AgentSessionAccountHome): boolean
+  /** A chat with no conversation yet launches in what `select` picks now, so a sign-in method
+   *  chosen before its first turn applies to it. */
+  followsSelectionBeforeFirstTurn?: true
+  /** The spec a pinned home launches, when the host program runs differently per home (its own
+   *  home, or one Topo owns); absent or null launches `spec`. */
+  specFor?(home: AgentSessionAccountHome): AcpLaunchSpec | null
+  /** Other specs `specFor` may answer, whose model listings the catalog also weighs. */
+  otherSpecs?: readonly AcpLaunchSpec[]
+  /** The account home pinning a new chat to `spec`, or null when the host should not run it. It
+   *  may pin a program `input.command` didn't find, which an Install then provides. */
+  select(input: AcpHostBackendInput): Promise<AgentSessionAccountHome | null>
+  /** Changes whenever a sign-in that `select` weighs changes, so remembered answers are retired. */
+  selectionRevision?(): number
+  /** Tells when a fact `select` weighs changes apart from settings and Topo's installs. */
+  onSelectionChanged?(listener: () => void): () => void
 }
 
 export type AcpHostBackendSettings = Partial<Pick<GlobalSettings, 'antigravityChatAuth'>>

@@ -9,7 +9,6 @@ import type { TuiAgent } from '../../../../../shared/agent-launch/catalog/tui-ag
 import type { ManagedRuntimeInstallObservation } from '@/runtime/hosts/installation/use-managed-runtime-install'
 import type * as HostChatProgramModule from '@/lib/host-chat-program'
 import type * as ManagedRuntimeInstallModule from '@/runtime/hosts/installation/managed-runtime-install-status'
-import type * as SignInAreaModule from '../../../components/provider-accounts/AntigravityProviderSignInArea'
 import { TooltipProvider } from '../../../components/ui/tooltip'
 import { AgentLaunchSettingsCatalog } from '../../../components/settings/agents/launch/AgentLaunchSettingsCatalog'
 
@@ -83,13 +82,6 @@ vi.mock('@/runtime/hosts/installation/use-managed-runtime-install', () => ({
 vi.mock('../../../components/provider-accounts/use-antigravity-chat-sign-in', () => ({
   useAntigravityChatSignIn: () => ({ flow: null })
 }))
-vi.mock(
-  '../../../components/provider-accounts/AntigravityProviderSignInArea',
-  async (importOriginal) => ({
-    ...(await importOriginal<typeof SignInAreaModule>()),
-    AntigravityProviderSignInArea: () => <p>Antigravity account</p>
-  })
-)
 beforeEach(() => {
   inventory.detected = ['claude']
   inventory.failed = false

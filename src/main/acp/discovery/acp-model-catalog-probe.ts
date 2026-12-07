@@ -1,10 +1,6 @@
 import { observeAcpForkSupport } from '../capabilities/acp-fork-support'
-import {
-  assertStructuredAgentResolutionCurrent,
-  type StructuredAgentResolutionOperation
-} from '../../native-chat/structured-agent-command-resolution'
+import { assertStructuredAgentResolutionCurrent } from '../../native-chat/structured-agent-command-resolution'
 import { homedir } from 'node:os'
-import { setTimeout as delay } from 'node:timers/promises'
 import { join } from 'node:path'
 import type { AgentCliVersionReader } from '../../agent-launch/preflight/agent-cli-version-probe'
 import type { AgentModelCatalogProbe } from '../../native-chat/agent-model-catalog/agent-model-catalog-store'
@@ -24,40 +20,27 @@ import { acpRunFolder } from '../launch/acp-private-temp'
 import {
   acpListingDependsOnRelease,
   acpListingNeedsChatFolder,
-  acpModelListingForRelease,
-  type AcpSessionModelDiscovery
+  acpModelListingForRelease
 } from './acp-model-discovery-policy'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
-import type { AcpSessionStarted, AcpSessionStartOptions } from '../protocol/acp-session-setup'
 import { checkAcpLaunchVersion } from '../launch/acp-launch-version'
 import {
   resolveAcpLaunchInvocation,
   type AcpLaunchInvocationDeps
 } from '../launch/acp-structured-launch-resolution'
-import { AcpStructuredOptions } from '../options/acp-structured-options'
-import type {
-  InitializeResponse,
-  SetSessionConfigOptionResponse
-} from '../generated/acp-protocol.generated'
-import { withTimeout } from '../../../shared/promise-timeout-fallback'
 import { AcpAgentError } from '../transport/acp-errors'
 import { AgentModelCatalogUnavailableError } from '../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
+import { agentSessionAccountHomePath } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
+import { discardAcpListingSessions } from './acp-listing-session-discard'
+import { prepareAcpListingAccount } from './acp-listing-account'
+import { acpLaunchSpecForAccount } from '../launch/acp-launch-command'
+import {
+  readSessionModels,
+  type AcpModelCatalogConnection,
+  type AcpModelCatalogSessionConnection
+} from './acp-listing-session-models'
 
-/** Session-free capability boundary: no session methods are exposed. */
-export type AcpModelCatalogConnection = {
-  initialize(): Promise<InitializeResponse>
-  requestSessionFreeExtension(method: string, params: unknown): Promise<unknown>
-  close(): Promise<unknown>
-}
-
-export type AcpModelCatalogSessionConnection = Omit<
-  AcpModelCatalogConnection,
-  'requestSessionFreeExtension'
-> & {
-  start(options: AcpSessionStartOptions): Promise<AcpSessionStarted>
-  setConfigOption(configId: string, value: string): Promise<SetSessionConfigOptionResponse>
-  deleteSession(sessionId: string): Promise<unknown>
-}
+export type { AcpModelCatalogConnection, AcpModelCatalogSessionConnection }
 
 export type AcpModelCatalogProbeDeps = AcpLaunchInvocationDeps & {
   probeVersion?: AgentCliVersionReader
@@ -74,12 +57,14 @@ export type AcpModelCatalogProbeDeps = AcpLaunchInvocationDeps & {
 
 /** Uses the same binary, account and scrubbed environment as chats. */
 export function createAcpModelCatalogProbe(
-  spec: AcpLaunchSpec,
+  agentSpec: AcpLaunchSpec,
   deps: AcpModelCatalogProbeDeps
 ): AgentModelCatalogProbe {
   const probe: AgentModelCatalogProbe = async (accountHome, options) => {
     const operation = options?.operation ?? { signal: options?.signal }
     assertStructuredAgentResolutionCurrent(operation)
+    // The home's own backend lists: agy on Topo's home runs with that home's arguments.
+    const spec = acpLaunchSpecForAccount(agentSpec, accountHome)
     const discovery = spec.modelDiscovery
     if (discovery.kind === 'unavailable') {
       throw new Error(discovery.reason)
@@ -91,15 +76,12 @@ export function createAcpModelCatalogProbe(
     }
     // Start in home; only explicit chat-folder discovery reads project config.
     const cwd = deps.homePath ?? homedir()
-    const { command, prefixArgs, env, envToDelete } = await resolveAcpLaunchInvocation(
-      spec,
-      accountHome,
-      {
+    const { command, prefixArgs, env, envToDelete, antigravityChatAuth } =
+      await resolveAcpLaunchInvocation(agentSpec, accountHome, {
         ...deps,
         operation,
         resolveWorkingDirectory: () => cwd
-      }
-    )
+      })
     assertStructuredAgentResolutionCurrent(operation)
     const release = await checkAcpLaunchVersion(
       spec,
@@ -115,6 +97,9 @@ export function createAcpModelCatalogProbe(
     if (listing === null) {
       throw new Error(`${spec.agent} at ${command} lists its models only through its chats`)
     }
+    await prepareAcpListingAccount(spec, env, antigravityChatAuth, () =>
+      assertStructuredAgentResolutionCurrent(operation)
+    )
     const launch = {
       command,
       args: [...prefixArgs, ...spec.args({ fullAccess: false, pluginDir: null })],
@@ -140,14 +125,18 @@ export function createAcpModelCatalogProbe(
       )
       models = listing.parse(stdout)
     } else if (listing.kind === 'session') {
-      if (!workspace) {
+      const inPrivateFolder = listing.inPrivateFolder === true
+      if (!workspace && !inPrivateFolder) {
         throw folderlessListing(spec)
       }
       // Remove disposable session storage after the process closes.
       const folderArgs = listing.sessionFolderArgs
-      const folder = folderArgs
-        ? await acpRunFolder(join(deps.dataDirectory, 'acp-listing-sessions', spec.agent))
-        : null
+      const folder =
+        folderArgs || inPrivateFolder
+          ? await acpRunFolder(join(deps.dataDirectory, 'acp-listing-sessions', spec.agent))
+          : null
+      const sessionCwd = inPrivateFolder && folder ? folder.path : (workspace ?? cwd)
+      const started: string[] = []
       try {
         assertStructuredAgentResolutionCurrent(operation)
         const args =
@@ -163,16 +152,30 @@ export function createAcpModelCatalogProbe(
               spec,
               listing,
               connection,
-              workspace,
+              sessionCwd,
               operation,
               options?.selectedModels,
-              spec.dialect.effortChangesModel ? ready : undefined
+              spec.dialect.effortChangesModel ? ready : undefined,
+              (sessionId) => started.push(sessionId)
             ),
           run
         )
         models = result.models
         attemptedModels = result.attemptedModels
       } finally {
+        const accountHomePath = agentSessionAccountHomePath(accountHome)
+        if (accountHomePath) {
+          await discardAcpListingSessions(spec.agent, listing, started, {
+            cwd: sessionCwd,
+            accountHomePath,
+            // Unbounded by the listing's signal: a cancelled listing still discards its session.
+            runAgent: (agentArgs) =>
+              (deps.runListing ?? runAgentModelCatalogListing)(
+                { ...launch, args: [...prefixArgs, ...agentArgs] },
+                { site: `${spec.agent}-listing-discard` }
+              )
+          })
+        }
         await folder?.remove()
       }
     } else {
@@ -206,107 +209,3 @@ export function createAcpModelCatalogProbe(
 
 const folderlessListing = (spec: AcpLaunchSpec) =>
   new AgentModelCatalogListingStoppedError(`${spec.agent} lists in a chat's folder`)
-
-// OpenCode can answer -32603 while its providers are still opening; a later attempt lists them.
-async function startListingSession(
-  connection: AcpModelCatalogSessionConnection,
-  workspace: string,
-  operation?: StructuredAgentResolutionOperation
-): Promise<AcpSessionStarted> {
-  for (const backoffMs of [250, 500]) {
-    try {
-      return await connection.start({ cwd: workspace, mcpServers: [] })
-    } catch (error) {
-      if (!(error instanceof AcpAgentError && error.code === -32603)) {
-        throw error
-      }
-    }
-    await delay(backoffMs, undefined, { signal: operation?.signal })
-    assertStructuredAgentResolutionCurrent(operation)
-  }
-  return connection.start({ cwd: workspace, mcpServers: [] })
-}
-
-async function readSessionModels(
-  spec: AcpLaunchSpec,
-  listing: AcpSessionModelDiscovery,
-  connection: AcpModelCatalogSessionConnection,
-  workspace: string,
-  operation?: StructuredAgentResolutionOperation,
-  selectedModels?: readonly string[],
-  ready?: (cleanup: () => Promise<unknown>) => void
-): Promise<{ models: AgentSessionModelOption[]; attemptedModels: string[] }> {
-  const initialized = await connection.initialize()
-  assertStructuredAgentResolutionCurrent(operation)
-  observeAcpForkSupport(spec.agent, initialized)
-  const deletes = Boolean(initialized.agentCapabilities?.sessionCapabilities?.delete)
-  if (!deletes && !listing.sessionFolderArgs) {
-    throw new Error(`${spec.agent} cannot delete a session, so it lists its models only in chats`)
-  }
-  const started = await startListingSession(connection, workspace, operation)
-  let stopped = false
-  const cleanup = async (): Promise<void> => {
-    stopped = true
-    if (deletes) {
-      await connection.deleteSession(started.sessionId).catch((error: unknown) => {
-        console.warn(`[acp-model-catalog] ${spec.agent} kept its listing session:`, error)
-      })
-    }
-  }
-  // Startup and menu discovery have separate budgets; cleanup also runs on cancellation.
-  ready?.(cleanup)
-  const options = new AcpStructuredOptions(spec.dialect)
-  options.adoptSession(started.response, 'new')
-  let models = options.read().models
-  const attemptedModels: string[] = []
-  try {
-    if (spec.dialect.effortChangesModel) {
-      const byId = new Map(models.map((model) => [model.id, model]))
-      const targets = selectedModels ? selectedModels.flatMap((id) => byId.get(id) ?? []) : models
-      const sweep = async () => {
-        for (const model of targets) {
-          if (stopped) {
-            return
-          }
-          assertStructuredAgentResolutionCurrent(operation)
-          if (model.effortsKnown !== false) {
-            continue
-          }
-          attemptedModels.push(model.id)
-          try {
-            for (let attempt = 0; attempt < 2 && !stopped; attempt++) {
-              const write = options.write('model', model.id)
-              if (write?.method !== 'config') {
-                break
-              }
-              const reply = await connection.setConfigOption(write.configId, write.value)
-              if (stopped) {
-                return
-              }
-              assertStructuredAgentResolutionCurrent(operation)
-              options.adoptConfigOptions(reply.configOptions)
-              const observed = options.read()
-              if (observed.current.model !== model.id) {
-                continue
-              }
-              const known = observed.models.find((row) => row.id === model.id)
-              if (known) {
-                models = models.map((row) => (row.id === model.id ? known : row))
-              }
-              break
-            }
-          } catch {
-            assertStructuredAgentResolutionCurrent(operation)
-          }
-        }
-      }
-      await withTimeout(sweep(), 5_000, undefined)
-    }
-    assertStructuredAgentResolutionCurrent(operation)
-    return { models, attemptedModels }
-  } finally {
-    if (!ready) {
-      await cleanup()
-    }
-  }
-}

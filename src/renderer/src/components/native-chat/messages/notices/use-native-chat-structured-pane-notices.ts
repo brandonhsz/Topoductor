@@ -53,10 +53,14 @@ export function useNativeChatStructuredPaneNotices({
     ...props,
     worktreeId: ownerWorktreeId,
     failure: provisionalLaunch.failure,
-    startFailures
+    startFailures,
+    ...(controller.unavailable?.reason === 'notSignedIn' && controller.unavailable.account
+      ? { account: controller.unavailable.account }
+      : {})
   })
   const availability = useNativeChatAvailabilityNotice({
-    unavailable: controller.unavailable,
+    // While the sign-in strip shows, it already says what is missing and offers the fix.
+    unavailable: install.signIn ? null : controller.unavailable,
     signIn: props.agent === 'claude' ? null : signIn,
     agent: props.agent,
     wslDistro: continuation.view.wslDistro,

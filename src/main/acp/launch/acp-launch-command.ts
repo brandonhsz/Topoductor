@@ -15,7 +15,12 @@ import {
   resolveInstalledRuntimeRelease
 } from '../../node-runtime/managed-runtime-release'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
-import type { AcpHostBackendSettings, AcpLaunchSpec } from './acp-launch-contract'
+import { resolveCliCommandAsync } from '../../../shared/node-cli-command-async-resolution'
+import type {
+  AcpHostBackendInput,
+  AcpHostBackendSettings,
+  AcpLaunchSpec
+} from './acp-launch-contract'
 
 /** Prefer explicit commands, then managed releases, then complete pinned copies on PATH. */
 export function resolveAcpLaunchCommand(
@@ -63,17 +68,42 @@ export function acpLaunchSpecForAccount(
   spec: AcpLaunchSpec,
   home: AgentSessionAccountHome
 ): AcpLaunchSpec {
-  return spec.hostBackend?.pins(home) ? spec.hostBackend.spec : spec
+  const backend = spec.hostBackend
+  return backend?.pins(home) ? (backend.specFor?.(home) ?? backend.spec) : spec
 }
 
-/** The account home pinning a new chat to the compatible host program `env` finds, or null. */
-export async function selectAcpHostAccountHome(
+const WINDOWS_DRIVE_MOUNT = /^\/mnt\/[a-z]\//i
+
+/** `command` on PATH or in its installers' folders, found without blocking; null when absent. A
+ *  WSL host can't run a Windows-drive copy, so that copy doesn't count. */
+export async function findHostProgram(
+  command: string,
+  env: Readonly<Record<string, string>>,
+  installDirectories: readonly string[]
+): Promise<string | null> {
+  const homePath = env.HOME ?? env.USERPROFILE
+  const path = env.PATH ?? env.Path ?? null
+  const resolved = await resolveCliCommandAsync(command, {
+    pathEnv:
+      installDirectories.length > 0
+        ? [path, ...installDirectories].filter(Boolean).join(delimiter)
+        : path,
+    ...(homePath ? { homePath } : {})
+  })
+  return isAbsolute(resolved) && !WINDOWS_DRIVE_MOUNT.test(resolved) ? resolved : null
+}
+
+/** `startsProgram`: someone is using the agent, so answering may start its program. */
+export type AcpHostQuestion = { startsProgram?: boolean; inherited?: NodeJS.ProcessEnv }
+
+/** What the host backend weighs for a new chat; its command is bare when nothing resolves. */
+export async function acpHostBackendInput(
   spec: AcpLaunchSpec,
   shellEnv: Readonly<Record<string, string>>,
   stateDirectory: string,
   settings: AcpHostBackendSettings,
-  inherited: NodeJS.ProcessEnv = process.env
-): Promise<AgentSessionAccountHome | null> {
+  { startsProgram = false, inherited = process.env }: AcpHostQuestion = {}
+): Promise<AcpHostBackendInput | null> {
   const backend = spec.hostBackend
   if (!backend) {
     return null
@@ -85,8 +115,46 @@ export async function selectAcpHostAccountHome(
   ]
   Object.assign(env, backend.spec.env)
   const homePath = env.HOME ?? env.USERPROFILE ?? homedir()
-  const { command } = resolveAcpLaunchCommand(backend.spec, env, { homePath, dataDirectory: null })
-  return isAbsolute(command)
-    ? backend.select({ command, env, envToDelete, homePath, stateDirectory, settings })
-    : null
+  const { command } = backend.spec
+  const found = await findHostProgram(
+    command,
+    env,
+    backend.spec.installDirectories({ env, homePath })
+  )
+  return {
+    command: found ?? command,
+    env,
+    envToDelete,
+    homePath,
+    stateDirectory,
+    shellEnv,
+    settings,
+    startsProgram
+  }
+}
+
+/** The account home pinning a new chat to the compatible host program `env` finds, or null. */
+export async function selectAcpHostAccountHome(
+  spec: AcpLaunchSpec,
+  shellEnv: Readonly<Record<string, string>>,
+  stateDirectory: string,
+  settings: AcpHostBackendSettings,
+  question: AcpHostQuestion = {}
+): Promise<AgentSessionAccountHome | null> {
+  const input = await acpHostBackendInput(spec, shellEnv, stateDirectory, settings, question)
+  // A backend may pin new chats to a program not installed yet, so Install lands where they run.
+  return input && spec.hostBackend ? spec.hostBackend.select(input) : null
+}
+
+/** Whether new chats would start on a host program that is here now. */
+export async function acpHostProgramTakesNewChats(
+  spec: AcpLaunchSpec,
+  shellEnv: Readonly<Record<string, string>>,
+  stateDirectory: string,
+  settings: AcpHostBackendSettings
+): Promise<boolean> {
+  const input = await acpHostBackendInput(spec, shellEnv, stateDirectory, settings)
+  return Boolean(
+    input && spec.hostBackend && isAbsolute(input.command) && (await spec.hostBackend.select(input))
+  )
 }

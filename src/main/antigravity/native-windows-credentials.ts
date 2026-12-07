@@ -63,6 +63,11 @@ function readNativeBytes(target: string): Uint8Array | null {
   return bytes
 }
 
+/** Whether Credential Manager holds agy's login; never prompts. */
+export async function hasAntigravityWindowsCredential(target = nativeTarget): Promise<boolean> {
+  return readNativeBytes(target) !== null
+}
+
 export async function readAntigravityWindowsCredentialContents(
   target = nativeTarget
 ): Promise<string | null> {

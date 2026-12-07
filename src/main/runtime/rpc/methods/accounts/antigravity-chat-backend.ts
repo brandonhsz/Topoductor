@@ -1,0 +1,107 @@
+import type {
+  AntigravityAccountState,
+  AntigravityAccountTarget
+} from '../../../../../shared/antigravity-account-types'
+import {
+  forgetAntigravityHostAcpChecks,
+  isAntigravityHostAccountHome,
+  readyAntigravityHostAcpVersion
+} from '../../../../antigravity/antigravity-host-acp'
+import { isAntigravityAgyTopoAccountHome } from '../../../../antigravity/antigravity-agy-topo-home'
+import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { resolveHostStructuredAgentLaunchEnvironment } from '../../../agent-session/launch/structured-agent-launch-support'
+import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
+import { getProfileUserDataPath } from '../../../../topo-profiles/profile-storage-paths'
+import type { TopoRuntimeService } from '../../../topo-runtime'
+import {
+  antigravityAgySignIn,
+  savedChatAuthIsPersonal,
+  savedChatAuthUsesAgyLogin
+} from '../../../../antigravity/antigravity-chat-route'
+import { withTimeout } from '../../../../../shared/promise-timeout-fallback'
+
+const CHAT_BACKEND_WAIT_MS = 1_500
+
+/** Where new chats on this host run, and agy's own sign-in for those on its home. */
+async function hostChatRoute(runtime: TopoRuntimeService) {
+  const settings = runtime.requireStore().getSettings()
+  const topoHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
+  // Enterprise runs on Topo's home but with agy's login, so its sign-in is read too.
+  if (topoHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
+    return { agy: false as const, topoHome }
+  }
+  const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
+  // Someone is looking (a chat or Settings), so agy may be started once to answer.
+  const input = await acpHostBackendInput(
+    ANTIGRAVITY_LAUNCH_SPEC,
+    env,
+    getProfileUserDataPath(),
+    settings,
+    { startsProgram: true }
+  )
+  return { agy: input ? await antigravityAgySignIn(input) : ('unknown' as const), topoHome }
+}
+
+/** Asks agy's sign-in for Google-account chats without waiting, so every surface that subscribes
+ *  to it (a chat, Settings) gets an answer, not only the one that asked first. */
+export function readAgySignInInBackground(runtime: TopoRuntimeService): void {
+  void hostChatRoute(runtime).catch((error: unknown) =>
+    console.warn("[antigravity] agy's sign-in couldn't be read:", error)
+  )
+}
+
+/** Adds whether new chats on this host run on agy, and so on the account these rows switch. */
+export async function withAntigravityChatBackend(
+  runtime: TopoRuntimeService,
+  target: AntigravityAccountTarget,
+  state: AntigravityAccountState
+): Promise<AntigravityAccountState> {
+  // Chats never run in WSL.
+  if (target.runtime !== 'host') {
+    return state
+  }
+  // A cold agy check takes seconds; the rows don't wait for it, and a later refresh shows it.
+  const route = await withTimeout(
+    hostChatRoute(runtime).catch(() => ({ agy: 'unknown' as const, topoHome: false })),
+    CHAT_BACKEND_WAIT_MS,
+    null
+  )
+  if (route === null) {
+    return state
+  }
+  const agy = route.topoHome ? false : route.agy
+  const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion() : null
+  return {
+    ...state,
+    chatUsesAgy: agy === 'signedIn',
+    chatAgySignedOut: agy === 'signedOut',
+    ...(route.topoHome ? { chatKeyOnAgy: true } : {}),
+    ...(version ? { chatAgyVersion: version } : {})
+  }
+}
+
+/** A running `agy acp` may keep the login it started with, so idle chats on agy stop and resume on
+ *  the newly selected account at their next send; busy ones keep their turn (#43375). */
+export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
+  if (target.runtime !== 'host') {
+    return
+  }
+  // The cached answer vouched for the previous login.
+  forgetAntigravityHostAcpChecks()
+  const host = getStructuredAgentSessionHost()
+  // Hosts without idle release keep running chats on their login until they next start.
+  if (!host || !('releaseIdleSession' in host) || typeof host.releaseIdleSession !== 'function') {
+    return
+  }
+  const release = host.releaseIdleSession as (id: string, anyway?: boolean) => Promise<unknown>
+  for (const id of host.loadedSessionIds()) {
+    const home = host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id) : undefined
+    // Topo's homes use agy's Google login too (Enterprise, the retired server's chats).
+    if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyTopoAccountHome(home))) {
+      void release(id, true).catch((error: unknown) => {
+        console.warn('[antigravity] an idle chat kept the previous account:', error)
+      })
+    }
+  }
+}

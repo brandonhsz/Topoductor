@@ -39,6 +39,7 @@ export function acpStructuredAgentDefinition(spec: AcpLaunchSpec): StructuredAge
     },
     ...(managedRuntime && { managedRuntime: () => managedRuntime.pin() !== null }),
     ...(hostBackend && { runsHostProgram: (home) => hostBackend.pins(home) }),
+    ...(hostBackend?.ownLogin && { usesOwnLogin: hostBackend.ownLogin }),
     restingOptions: {
       acceptsKey: isAcpStructuredOptionKey,
       // Populate catalogs from live agents.

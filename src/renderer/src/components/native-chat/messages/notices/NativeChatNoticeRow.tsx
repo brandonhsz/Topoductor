@@ -36,6 +36,8 @@ import {
   ProviderFrameRow
 } from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatSignInButton } from '../../host-access/NativeChatSignInButton'
+import { useNativeChatSignInView } from '../../host-access/native-chat-sign-in'
+import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { agentSessionFailureDetailText } from '../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
 import { readWholeAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
 import { agentSessionFailureSentence } from '../../../../../../shared/agent-session/failures/agent-session-failure-words'
@@ -88,6 +90,7 @@ export function NativeChatNoticeRow({
   useTranslation()
   const topoStopView = useNativeChatTopoStopView()
   const openForkSource = useContext(NativeChatForkedFromContext)
+  const signIn = useNativeChatSignInView()
 
   if (block.presentation === PULL_REQUEST_EVENT_PRESENTATION) {
     return <NativeChatPullRequestEventLine block={block} messageId={messageId} />
@@ -231,7 +234,7 @@ export function NativeChatNoticeRow({
   const antigravitySignInContent = nativeChatAntigravitySignInContent(
     failure?.kind,
     agentName,
-    failure?.account,
+    signIn !== null,
     t
   )
   const usageLimitContinue =
@@ -324,6 +327,7 @@ export function NativeChatNoticeRow({
         <NativeChatUsageLimitAutoContinue state={topoStopView.usageLimitAutoContinue} />
       ) : null}
       <NativeChatSignInButton failureKind={block.failure?.kind} />
+      <NativeChatNoticeAuthRecovery block={block} agentName={agentName} />
       {block.providerFrame || detail ? (
         <ProviderFrameRow
           block={block}
