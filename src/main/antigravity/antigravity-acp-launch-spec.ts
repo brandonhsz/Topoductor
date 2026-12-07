@@ -144,6 +144,8 @@ const ANTIGRAVITY_HOST_LAUNCH_SPEC: AcpLaunchSpec = {
     fullAccessAtLaunch: true
   },
   keepsEverySession: true,
+  // `agy` runs text after `/compact` as another turn, so leave compactionInstructions off.
+  compaction: true,
   sessionMeta: undefined
 }
 
