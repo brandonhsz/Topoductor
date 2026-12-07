@@ -1,6 +1,21 @@
 import { agentChoiceCliApply } from '../../agent-launch/choices/agent-choice-cli-apply'
 import type { AgentSessionOptionCatalog, CatalogOption } from './agent-session-option-catalog-types'
 
+/** agy lists each level of a model family as "<family>-<level>", e.g. gemini-3.8-flash-low. */
+export const ANTIGRAVITY_EFFORT_LEVELS = [
+  'none',
+  'minimal',
+  'low',
+  'medium',
+  'high',
+  'xhigh',
+  'max'
+] as const
+
+export const ANTIGRAVITY_LEVEL_SUFFIX = new RegExp(
+  `^(.+)-(${ANTIGRAVITY_EFFORT_LEVELS.join('|')})$`
+)
+
 const ANTIGRAVITY_EFFORT: CatalogOption = {
   id: 'effort',
   label: 'Reasoning effort',
