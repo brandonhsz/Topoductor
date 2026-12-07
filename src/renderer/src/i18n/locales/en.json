@@ -22149,6 +22149,23 @@
         "saveFailed": "Could not save the version"
       },
       "unsavedHeld": "Not saved yet"
+    },
+    "linkedThreads": {
+      "readOnlyBadge": "Read-only · {{origin}} via {{relay}}",
+      "composerDisabled": "Replying is off in a read-only view.",
+      "connectHint": "Pair with {{origin}} to reply or stop it.",
+      "connect": "Connect to interact",
+      "back": "Back to linked threads",
+      "noServers": "Connect to a server to see the agents it runs on other servers.",
+      "via": "Via {{relay}}",
+      "noWorkers": "No workers running on other servers.",
+      "onServer": "On {{origin}}",
+      "noTerminal": "This worker has no terminal yet.",
+      "noChat": "The agent in this worker has not reported a chat session yet.",
+      "title": "Linked threads",
+      "subtitle": "Agents on other servers, shown read-only through a server you are connected to.",
+      "refresh": "Refresh linked threads",
+      "opening": "Opening {{title}}…"
     }
   },
   "dashboardPopout": {

@@ -24,6 +24,19 @@ export function createOrchestrationEnvironmentTransport(): OrchestrationEnvironm
         pairingRevision: environment.pairingRevision ?? environment.createdAt
       }
     },
+    // Prepares tunnels like any call, but never starts a stopped WSL host just to be watched.
+    pairedConnection: async (selector) => {
+      const { resolveManagedRuntimeEnvironment } =
+        await import('./runtime-environment-managed-tunnel')
+      const environment = await resolveManagedRuntimeEnvironment(registryRoot(), selector, {
+        wslStart: 'never'
+      })
+      return {
+        environmentId: environment.id,
+        name: environment.name,
+        connection: getPreferredPairedRuntimeConnection(environment)
+      }
+    },
     hasEnvironment: (environmentId) =>
       listEnvironments(registryRoot()).some((environment) => environment.id === environmentId),
     // Loaded on first dial: the routing graph is large and most hosts never place remote workers.

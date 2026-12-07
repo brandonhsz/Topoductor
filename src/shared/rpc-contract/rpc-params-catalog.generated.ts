@@ -464,6 +464,11 @@ import {
 import { CreateProject } from './linear-project-create-params'
 import { LinkPreviewGetParams } from './link-preview-params'
 import {
+  LinkedThreadReadParams,
+  LinkedThreadSubscribeParams,
+  LinkedThreadTerminalChatParams
+} from './linked-thread-params'
+import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
 } from './managed-runtime-install-params'
@@ -1339,6 +1344,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
+  'linkedThread.list': null,
+  'linkedThread.read': LinkedThreadReadParams,
+  'linkedThread.subscribe': LinkedThreadSubscribeParams,
+  'linkedThread.terminalChat': LinkedThreadTerminalChatParams,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
