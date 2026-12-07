@@ -1244,6 +1244,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'harness.wait': HarnessWaitParams,
   'host.declareClient': TopodDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
+  'host.pairedEnvironments': null,
   'host.peerDesktops': TopodPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
