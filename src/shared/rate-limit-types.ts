@@ -158,8 +158,12 @@ export type InactiveAccountUsage = {
 export type AntigravityAccountUsage = {
   accountId: string
   email: string | null
+  /** The name the user gave this account; the email stays its sign-in identity. */
+  displayName?: string
   /** True when this account is the native agy login right now. */
   active: boolean
+  /** True when Topo selected this account for launches (even if a running agy wrote another login). */
+  selected?: boolean
   /** Null until a reading verified as this account succeeded; `updatedAt` is when it was read. */
   rateLimits: ProviderRateLimits | null
 }

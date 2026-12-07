@@ -1,6 +1,6 @@
 /** True when the filesystem itself can't make hard links, as opposed to a failed link. */
 export function isHardLinkUnsupported(error: unknown): boolean {
-  const code = (error as NodeJS.ErrnoException).code
+  const code = error instanceof Error && 'code' in error ? error.code : undefined
   if (code === 'ENOTSUP' || code === 'EOPNOTSUPP' || code === 'ENOSYS') {
     return true
   }

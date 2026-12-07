@@ -1,5 +1,12 @@
 import { ANTIGRAVITY_BROWSER_MARKER } from './antigravity-browser-helper'
 import type { AntigravitySignInPending } from './antigravity-sign-in-callback'
+
+export const ANTIGRAVITY_SIGN_IN_PROMPT = 'Open the following link to authenticate the ACP server: '
+
+const MAX_URL_CHARS = 16_384
+
+const MAX_LINE_CHARS = ANTIGRAVITY_SIGN_IN_PROMPT.length + MAX_URL_CHARS + 2
+
 // `agy acp --login` prints Google's sign-in link on its own line, then reads the code (or the
 // address of the page Google lands on) from stdin. Only Google's own link back to agy's callback
 // page is shown or opened, and only one line is ever written back.
@@ -72,10 +79,6 @@ export function readAntigravitySignInLine(
   return text.length <= MAX_LINE_CHARS && antigravitySignInUrl(link) ? link : null
 }
 
-export const ANTIGRAVITY_SIGN_IN_PROMPT = 'Open the following link to authenticate the ACP server: '
-
-const MAX_LINE_CHARS = ANTIGRAVITY_SIGN_IN_PROMPT.length + MAX_URL_CHARS + 2
-
 /** Only expose Google sign-in URLs that return to a loopback port on this host. */
 export function antigravitySignInUrl(
   link: string
@@ -100,5 +103,3 @@ export function antigravitySignInUrl(
     port <= 65_535
   return valid ? { url: link, redirectUri: one('redirect_uri'), state: one('state') } : null
 }
-
-const MAX_URL_CHARS = 16_384

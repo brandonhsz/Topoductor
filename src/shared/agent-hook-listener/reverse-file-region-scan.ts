@@ -156,3 +156,29 @@ export async function scanFileRegionsBackwardAsync<T>(
     await handle?.close().catch(() => {})
   }
 }
+
+/** Whole lines of the block just read; the partial first line carries into the next (earlier) block. */
+function nextRegion(
+  buffer: Buffer,
+  position: number,
+  carryChunks: Buffer[]
+): { region: Buffer; regionPosition: number } {
+  if (position === 0) {
+    // Only BOF proves a leading partial line is whole; byte-capped scans must discard it.
+    const region = carryChunks.length === 0 ? buffer : Buffer.concat([buffer, ...carryChunks])
+    carryChunks.length = 0
+    return { region, regionPosition: position }
+  }
+  // Carry has no newline; search only the new block.
+  const firstNewline = buffer.indexOf(0x0a)
+  if (firstNewline === -1) {
+    carryChunks.unshift(buffer)
+    return { region: EMPTY_REGION, regionPosition: position }
+  }
+  const afterNewline = buffer.subarray(firstNewline + 1)
+  const region =
+    carryChunks.length === 0 ? afterNewline : Buffer.concat([afterNewline, ...carryChunks])
+  carryChunks.length = 0
+  carryChunks.push(buffer.subarray(0, firstNewline))
+  return { region, regionPosition: position + firstNewline + 1 }
+}

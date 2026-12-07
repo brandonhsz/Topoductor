@@ -58,8 +58,7 @@ function nativeChatLaunchNotice(
     details?.reason,
     agentLabel,
     details && 'account' in details ? details.account : undefined,
-    t,
-    setup?.host
+    t
   )
   return {
     content: signInContent,

@@ -3,6 +3,23 @@ import type {
   RuntimeTerminalRowMetadata
 } from '../../../../../shared/runtime-terminal-contracts'
 
+const WRAP_LINE_BREAK_SOURCE = String.raw`(?:[ \t]*\\?(?:\r\n|\r|\n)|(?:\\r\\n|\\r|\\n))[ \t]*`
+
+const WRAP_LINE_BREAK_RE = new RegExp(WRAP_LINE_BREAK_SOURCE, 'g')
+
+const WRAPPED_DISPATCH_CAPABILITY_PATTERN = new RegExp(
+  String.raw`(?:\b|(?<=\\[nrt]))d(?:${WRAP_LINE_BREAK_SOURCE})?c(?:${WRAP_LINE_BREAK_SOURCE})?a(?:${WRAP_LINE_BREAK_SOURCE})?p(?:${WRAP_LINE_BREAK_SOURCE})?_[A-Za-z0-9_-]*(?:${WRAP_LINE_BREAK_SOURCE}(?![Rr][Ee][Aa][Ss][Oo][Nn]:)[A-Za-z0-9_-]+)*\b`,
+  'g'
+)
+
+const REAL_LINE_BREAK_RE = /\r\n|\r|\n/g
+
+const ESCAPED_LINE_BREAK_RE = /\\r\\n|\\r|\\n/g
+
+const DISPATCH_CAPABILITY_MIN_LENGTH = 'dcap_'.length + 20
+
+export type LogicalTerminalLine = { startRow: number; endRow: number; text: string }
+
 const DISPATCH_CAPABILITY_PATTERN = /\bdcap_[A-Za-z0-9_-]{20,}\b/g
 const DISPATCH_CAPABILITY_REDACTION = '[dispatch capability redacted]'
 const TERMINAL_REDACTION_WARNING = 'Dispatch capability tokens were redacted from terminal output.'

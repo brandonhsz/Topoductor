@@ -5,7 +5,7 @@ export function parseJsonObject(line: string): Record<string, unknown> | null {
     return null
   }
   try {
-    const parsed = JSON.parse(line) as unknown
+    const parsed: unknown = JSON.parse(line)
     return asRecord(parsed)
   } catch {
     return null

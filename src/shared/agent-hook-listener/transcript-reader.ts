@@ -151,3 +151,12 @@ export function readLastTextFromTranscriptAsync(
     onError
   )
 }
+
+// Topo has no Copilot turn reader yet, so every format reads with the shared rules.
+export type AssistantTranscriptFormat = 'shared' | 'copilot'
+
+function assistantLineExtractor(
+  _format: AssistantTranscriptFormat
+): (line: string) => string | undefined {
+  return extractAssistantTextFromLine
+}

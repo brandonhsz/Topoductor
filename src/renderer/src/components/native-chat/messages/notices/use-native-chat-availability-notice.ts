@@ -136,8 +136,7 @@ export function useNativeChatAvailabilityNotice(input: {
       unavailable.reason,
       input.agent,
       unavailable.reason === 'notSignedIn' ? unavailable.account : undefined,
-      t,
-      input.setup?.host
+      t
     ),
     onDismiss: () => setDismissal({ key, dismissed: true })
   }

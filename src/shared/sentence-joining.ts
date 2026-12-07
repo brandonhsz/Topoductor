@@ -34,3 +34,6 @@ function withoutTrailingClosers(text: string): string {
   }
   return text.slice(0, end)
 }
+
+// Why: CJK closers and curly quotes only; ASCII ' " ) ] keep their space so an ASCII-quoted CJK value in English text isn't stopped.
+const CLOSERS = new Set('”’」』）】》〉')

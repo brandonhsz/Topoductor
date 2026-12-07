@@ -1,8 +1,11 @@
 import { extractString } from '../../../shared/text/trimmed-string'
+
 export function asRecord(value: unknown): Record<string, unknown> | null {
-  return value && typeof value === 'object' && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null
+  return isPlainRecord(value) ? value : null
+}
+
+function isPlainRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === 'object' && !Array.isArray(value)
 }
 
 export function extractModel(value: unknown): string | null {
