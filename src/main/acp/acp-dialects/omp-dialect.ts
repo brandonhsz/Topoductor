@@ -97,6 +97,14 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
 const COMPACTION_FAILED = /\bcompaction failed\b|\bdoes not take focus instructions\b/i
 const COMPACTION_NOOP = /\b(?:nothing to compact|already compacted)\b/i
 
+// `/compact` replies "Compaction complete. Tokens: <before> -> <after> (saved <n>)."
+const COMPACTED_TOKENS = /^Compaction complete\. Tokens: \d+ -> (\d+) /
+
+function compactedContextTokens(reply: string): number | undefined {
+  const tokens = COMPACTED_TOKENS.exec(reply.trim())?.[1]
+  return tokens === undefined ? undefined : Number(tokens)
+}
+
 function compactionReply(text: string): AcpCompactionReply | undefined {
   const reply = text.trim()
   if (!COMPACTION_FAILED.test(reply)) {
@@ -136,6 +144,7 @@ export const OMP_ACP_DIALECT: AcpDialect = {
   clientCapabilities: { elicitation: { form: {} } },
   normalizeToolUpdate,
   compactionReply,
+  compactedContextTokens,
   modelCommand: {
     // #setModelById (acp-agent.ts) takes listed provider/id values only.
     refusedByOption: (error) => errorDetails(error)?.startsWith('Unknown ACP model: ') === true,
