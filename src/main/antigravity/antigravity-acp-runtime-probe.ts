@@ -8,6 +8,7 @@ import {
   type AcpAgentConnection
 } from '../acp/process/acp-agent-connection'
 import type { InitializeResponse } from '../acp/generated/acp-protocol.generated'
+import { TOPO_ACP_CLIENT_INFO } from '../acp/launch/acp-client-info'
 import {
   AgentModelCatalogProbeError,
   runAgentModelCatalogSession
@@ -80,16 +81,19 @@ async function initializeFromDisposableFolder(
       () => {
         probe.connection = createAcpAgentConnection(
           { ...launch(folder), cwd: folder },
-          observe
-            ? {
-                onExit: (_error, { expected, exit }) => {
-                  // Topo closing the check, or a spawn that never ran, says nothing about the runtime.
-                  if (!expected && !exit.processless) {
-                    probe.exit = exit
+          {
+            clientInfo: TOPO_ACP_CLIENT_INFO,
+            ...(observe
+              ? {
+                  onExit: (_error, { expected, exit }) => {
+                    // Topo closing the check, or a spawn that never ran, says nothing about the runtime.
+                    if (!expected && !exit.processless) {
+                      probe.exit = exit
+                    }
                   }
                 }
-              }
-            : {}
+              : {})
+          }
         )
         return probe.connection
       },

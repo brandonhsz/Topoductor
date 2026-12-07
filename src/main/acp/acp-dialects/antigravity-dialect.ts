@@ -9,6 +9,7 @@ import {
 import { acpPermissionPresentation } from '../requests/acp-timeline-requests'
 import type { ModelInfo, ToolCallUpdate } from '../generated/acp-protocol.generated'
 import { pendingAcpResolution, type AcpDialect, type AcpRequestPresentation } from './acp-dialect'
+import { ANTIGRAVITY_EFFORT_LEVELS } from '../../../shared/agent-session/options/agent-session-option-catalog-antigravity'
 
 // The server's question forms open with only a count; each field's title is the real question.
 const QUESTION_FORM_MESSAGE = /^The agent has (?:a question|\d+ questions)\.$/
@@ -127,7 +128,7 @@ function normalizeToolUpdate(update: ToolCallUpdate): ToolCallUpdate {
 
 // agy 1.5+ retries an empty model reply until it gets output, sending this text each time.
 const RETRY_NOTICE = /^\s*\u26a0 (Model produced invalid output\.)\s*$/
-const EFFORT_LEVELS = ['none', 'minimal', 'low', 'medium', 'high', 'xhigh', 'max'] as const
+const EFFORT_LEVELS = ANTIGRAVITY_EFFORT_LEVELS
 
 // Model options list families; availableModels lists each level as "<family>-<level>".
 function familyEfforts(family: string, models: readonly ModelInfo[]) {
@@ -158,5 +159,7 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
     reported.filter(({ name }) => name === command.name).length === 1,
   // Logout would clear the account shared by every Antigravity chat on this host.
   withheldCommands: ['logout'],
+  // agy's compaction usage_update carries the summarization call's pre-compaction total.
+  compactionUsageIsStale: true,
   familyEfforts
 }

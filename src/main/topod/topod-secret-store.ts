@@ -8,6 +8,9 @@ import {
   type StoreState
 } from './topod-secret-key-resolution'
 import { openTopodSecret, sealTopodSecret } from './topod-secret-sealing'
+import { describeTopodHostKeyGap } from './topod-secret-protection-gap'
+
+const PENDING_KEY = "Topo's headless server has not loaded its credential key yet."
 
 export type TopodSecretStore = SecretStore & {
   prepare(options: TopodSecretStorePrepareOptions): Promise<boolean>
@@ -40,7 +43,19 @@ export function createTopodSecretStore(
         case 'plaintext':
           return state.reason
         case 'pending':
-          return "Topo's headless server has not loaded its credential key yet."
+          return PENDING_KEY
+      }
+    },
+    describeSealing: () => {
+      switch (state.kind) {
+        case 'ready':
+          return { kind: 'host-key', warning: state.gap ?? describeTopodHostKeyGap(false) }
+        case 'unavailable':
+          return { kind: 'none', reason: state.message }
+        case 'plaintext':
+          return { kind: 'none', reason: state.reason }
+        case 'pending':
+          return { kind: 'none', reason: PENDING_KEY }
       }
     },
     async prepare(next) {

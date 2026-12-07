@@ -20,6 +20,7 @@ import type {
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
+import { ANTIGRAVITY_LEVEL_SUFFIX } from '../../../../../../shared/agent-session/options/agent-session-option-catalog-antigravity'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import { mintAgentSessionOperationId } from '../../../../orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
@@ -85,6 +86,14 @@ export function rebindReusedStructuredWorker(handle: string, db: OrchestrationDb
   }
 }
 
+/** A leveled Antigravity id names its effort, so a saved effort for the seeded model must not override it (#45701). */
+function structuredWorkerModelReplacesSavedSelection(
+  agent: TuiAgent,
+  model: string | undefined
+): boolean {
+  return agent === 'antigravity' && model !== undefined && ANTIGRAVITY_LEVEL_SUFFIX.test(model)
+}
+
 export async function createStructuredWorkerSession(args: {
   runtime: TopoRuntimeService
   worktreeId: string
@@ -130,6 +139,9 @@ export async function createStructuredWorkerSession(args: {
       agent: args.agent,
       // Absent, the host seeds the user's saved selection — the same fallback a chat gets.
       ...(args.options ? { options: args.options } : {}),
+      ...(structuredWorkerModelReplacesSavedSelection(args.agent, args.options?.model)
+        ? { optionsMode: 'replace-model-selection' as const }
+        : {}),
       // Dispatching a worker is background work; it must not pull the surface away from the user.
       atRest: true,
       activate: false

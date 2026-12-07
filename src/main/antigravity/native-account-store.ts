@@ -59,7 +59,10 @@ function isStoredUsage(value: unknown): value is StoredAntigravityUsage {
 
 function requireProtection(): void {
   const secrets = getSecretStore()
-  if (!secrets.isEncryptionAvailable() || secrets.describeProtectionGap() !== null) {
+  // A headless server seals with a key kept beside its data and always reports that gap, so a gap
+  // alone is no refusal; `none` (e.g. Linux basic_text) or an unstated seal leaves the file readable.
+  const sealing = secrets.describeSealing?.()
+  if (!secrets.isEncryptionAvailable() || !sealing || sealing.kind === 'none') {
     throw new Error(
       'Protected secret storage is unavailable; Antigravity accounts were not changed.'
     )

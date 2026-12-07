@@ -25,6 +25,7 @@ beforeEach(() => {
   setSecretStore({
     isEncryptionAvailable: () => true,
     describeProtectionGap: () => null,
+    describeSealing: () => ({ kind: 'os-keychain' }),
     encryptString: (value) => Buffer.from(`sealed:${Buffer.from(value).toString('base64')}`),
     decryptString: (value) => {
       if (!value.toString().startsWith('sealed:')) {
@@ -254,6 +255,51 @@ describe('protected Antigravity account snapshots', () => {
       expect(readFileSync(path).equals(before)).toBe(true)
     }
   )
+
+  it('saves through a host-key seal that reports a protection gap', async () => {
+    // The headless server keeps its key beside its data and always reports that gap (#50266).
+    setSecretStore({
+      isEncryptionAvailable: () => true,
+      describeProtectionGap: () => 'sealed with a key kept beside the vault',
+      describeSealing: () => ({
+        kind: 'host-key',
+        warning: 'sealed with a key kept beside the vault'
+      }),
+      encryptString: (value) => Buffer.from(`sealed:${Buffer.from(value).toString('base64')}`),
+      decryptString: (value) => Buffer.from(value.toString().slice(7), 'base64').toString()
+    })
+    const h = harness()
+    await h.service.addCurrentAccount()
+    const vault = h.getVault()
+    const path = join(dir, 'vault')
+    createEncryptedAntigravityAccountStore(path).write(vault)
+    expect(readFileSync(path).toString()).not.toContain(vault.accounts[0].credentials)
+    expect(createEncryptedAntigravityAccountStore(path).read()).toEqual(vault)
+  })
+
+  it('refuses a built-in-key seal that leaves the vault readable', async () => {
+    const h = harness()
+    await h.service.addCurrentAccount()
+    const path = join(dir, 'vault')
+    const store = createEncryptedAntigravityAccountStore(path)
+    store.write(h.getVault())
+    const before = readFileSync(path)
+    setSecretStore({
+      isEncryptionAvailable: () => true,
+      describeProtectionGap: () => 'Secrets are obfuscated with a built-in key',
+      describeSealing: () => ({ kind: 'none', reason: 'built-in key' }),
+      encryptString: () => {
+        throw new Error('must not encrypt')
+      },
+      decryptString: () => {
+        throw new Error('must not decrypt')
+      }
+    })
+    expect(() => store.write({ accounts: [], selectedAccountId: null })).toThrow(
+      'Protected secret storage'
+    )
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
 
   it('keeps the selected account launchable after agy refreshes its token without an id_token', async () => {
     const h = harness()

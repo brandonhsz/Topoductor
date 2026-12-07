@@ -131,3 +131,27 @@ Un cambio de comportamiento ya commiteado (`592a2db4e17`) puede romper un test *
 - [ ] `fa46d929cef`, `2659050391c` identidad fija en toda conexión agy — catálogo de modelos/at-rest commands reescritos upstream.
 - [ ] `ab8eb0820b5` asserts de rutas Windows (solo tests, divergidos).
 - [ ] i18n ko/tr/ru (`23d883b58d5`, `a698b946ee5`, `df922e49725`, `82e2f3b912a`) — conflictos en locales; portar con merge JSON dedicado.
+
+## Lote 8 — reimplementaciones (PR #72, PR único)
+
+- [x] `fa46d929cef` + `2659050391c` identidad fija de cliente — servidor gestionado `zed`, agy del host `topo`; también en listado de modelos/comandos y probe.
+- [x] `9559e16dfa0` cuentas con sello host-key — `SecretStore.describeSealing` (Electron + topod).
+- [x] `5814dd7c194` /compact fallido de OpenCode → fallo (`compactionUpdate` en dialecto).
+- [x] `b29a96ec506` refrescar uso de contexto tras /compact (OMP `compactedContextTokens`).
+- [x] `55286559216` /compact en el agy del host (`compactionUsageIsStale`); el servidor gestionado sigue sin compaction.
+- [x] `d840256c353` `AppData\Local\agy\bin` en Windows.
+- [x] `b342cee0ff0` turnos de terminal cortados por cuota → fallo.
+- [x] `e6ef6335f31` workers con modelo nivelado conservan el nivel (`ANTIGRAVITY_LEVEL_SUFFIX` en el catálogo compartido).
+- [~] i18n ko/tr/ru — no aplica (cadenas de pantallas ausentes en Topo).
+- [~] `dfab9813978` _meta en capas — no aplica: Topo no tiene instrucciones permanentes en el handshake.
+
+### Bloqueado por las reescrituras de arquitectura de upstream
+
+La mayoría del backlog restante (~110 commits) toca archivos que upstream creó en sus reescrituras
+grandes y que Topo no tiene: `antigravity-chat-route` (`ae0e8f73bc5`, Install entrega el agy real),
+`antigravity-chat-credential` (`e40c797c53c`), `antigravity-executor-error` (`d19c18ea08d`, chats con
+API key sobre agy), `antigravity-model-listing` (`9b18f84bc6e`), `acp-reply-notice-failure`
+(`98f9479155c`), `configured-proxy-child-env` (`0144e5735d3`), `antigravity-generation-stream`
+(`19b930e8d87`), y sobre todo `d7811d7b57f` (todo chat sobre agy, 121 archivos). Upstream terminó
+retirando el servidor ACP gestionado; Topo lo conserva. Portarlos exige decidir primero si Topo adopta
+esa arquitectura.
