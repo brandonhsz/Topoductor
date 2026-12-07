@@ -6,7 +6,8 @@ description: >-
   decision gates), or when the work needs something your own subagents cannot
   give: a different agent (such as Codex from Claude) or its own Topo workspace.
   "Have Codex (or Claude) review this and report back" means a Topo worker of
-  that agent, even when you have your own model subagents.
+  that agent, even when you have your own model subagents. "Run this on
+  <machine/server/environment>" means `orchestration delegate --on`.
   Also use when you are a dispatched worker (a prompt with Task and Dispatch
   IDs: ask, worker_done). Otherwise prefer your own subagents,
   including for long or parallel work. Use `topo-cli` to hand work off with
@@ -29,6 +30,17 @@ place and use it for every command.
 ```text
 TOPO orchestration worker-start --spec "<task>" --worktree current --agent codex
 ```
+
+To run a task on another machine and get its result back, delegate it:
+
+```text
+TOPO orchestration delegate --spec "<self-contained task>" --on <environment> --agent <agent>
+```
+
+`--on` names a saved environment (`TOPO environment list`). The agent works in a
+new worktree of the matching project there; pass `--repo` only when Topo asks.
+Without `--on` it runs here, in a child worktree (your own workspace for a folder
+project). Then end your turn: Topo wakes you with its `worker_done`.
 
 - Start every independent worker, then **end your turn**. "Report back" and
   "tell me when it's done" still mean end your turn; Topo wakes you and you
