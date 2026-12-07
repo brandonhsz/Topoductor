@@ -45,3 +45,10 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GITLAB_READY_FOR_REVIEW_RUNTIME_CAPABILITY,
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY
 ] as const
+
+// Hosts with this capability execute Antigravity headless text generation rather than falling back.
+export const ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY =
+  'git.antigravity-headless-generation.v1' as const
+
+export const ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE =
+  'This remote Topo server does not support Antigravity text generation. Update the remote server or choose another Source Control AI agent.'

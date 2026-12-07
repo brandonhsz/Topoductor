@@ -107,3 +107,9 @@ export type AcpHostBackend = {
 }
 
 export type AcpHostBackendSettings = Partial<Pick<GlobalSettings, 'antigravityChatAuth'>>
+
+export type AcpSharedServerRetireScope =
+  | 'direct'
+  | 'all'
+  | { accountKey: string }
+  | { exceptAccountKey: string }

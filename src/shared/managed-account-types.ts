@@ -141,3 +141,17 @@ export type ClaudeManagedAccountRuntimeSelection = {
   host: string | null
   wsl: Record<string, string | null>
 }
+
+/** What a server did with its running Claude terminals when its account switched. */
+export type ClaudeHostRunningSessionsMove = {
+  /** Restarting on the new account, each resuming its conversation. */
+  restarting: number
+  /** Running Claude terminals that may still be on the previous account. */
+  notMoved: number
+  /** Of `notMoved`, those the server restarts when the same switch is sent again with `restart`. */
+  canRestart?: number
+  /** Identifies this Ask so only a reply to this exact toast can restart the sessions it counted. */
+  askId?: string
+  /** Of `restarting`, those starting a new conversation because the server doesn't know theirs. */
+  fresh?: number
+}

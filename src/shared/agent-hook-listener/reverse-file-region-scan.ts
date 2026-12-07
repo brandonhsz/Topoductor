@@ -1,4 +1,7 @@
-import { closeSync, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, constants, openSync, readSync, statSync } from 'node:fs'
+import { open } from 'node:fs/promises'
+
+export const REGULAR_FILE_OPEN_FLAGS = constants.O_RDONLY | (constants.O_NONBLOCK ?? 0)
 
 /** Scan from EOF for the latest match; chunk lists avoid quadratic copies of oversized lines. visit gets whole lines and absolute byte offsets; stop on a result/budget/BOF, and treat errors as absent. */
 export function scanFileRegionsBackward<T>(
@@ -69,3 +72,87 @@ export function scanFileRegionsBackward<T>(
 }
 
 const EMPTY_REGION = Buffer.alloc(0)
+
+/** The async twin, for callers on the event loop: same regions, same budget, same visit order. */
+export async function scanFileRegionsBackwardAsync<T>(
+  filePath: string,
+  /** `floor`: an earlier scan already searched the whole lines before this byte; stop there, but
+   *  finish a line that crosses it. */
+  limits: { chunkBytes: number; maxScanBytes: number; floor?: number },
+  visit: (region: Buffer, regionPosition: number) => T | undefined,
+  /** Checked before each read; a superseded scan stops instead of reading on. */
+  keepReading: () => boolean = () => true,
+  /** A scan that couldn't open or read the file, as opposed to one that found nothing. */
+  onError?: () => void
+): Promise<T | undefined> {
+  let handle: Awaited<ReturnType<typeof open>> | undefined
+  try {
+    handle = await open(filePath, REGULAR_FILE_OPEN_FLAGS)
+    if (!keepReading()) {
+      return undefined
+    }
+    const stat = await handle.stat()
+    if (!stat.isFile()) {
+      // A directory or FIFO opens but isn't a readable transcript: a failed scan, not an empty one.
+      onError?.()
+      return undefined
+    }
+    const size = stat.size
+    const carryChunks: Buffer[] = []
+    let bytesRead = 0
+    let scanEnd = size
+    const shrankBelowFloor = limits.floor !== undefined && limits.floor > size
+    if (shrankBelowFloor) {
+      // The file shrank since the caller's previous scan; scan from EOF in full and report it.
+      onError?.()
+    }
+    const floor = shrankBelowFloor ? 0 : (limits.floor ?? 0)
+    const carriedLineEnd = () => carryChunks.reduce((end, chunk) => end + chunk.length, scanEnd)
+    while (
+      scanEnd > 0 &&
+      (scanEnd > floor || carriedLineEnd() > floor) &&
+      bytesRead < limits.maxScanBytes &&
+      keepReading()
+    ) {
+      const chunkSize = Math.min(scanEnd, limits.chunkBytes, limits.maxScanBytes - bytesRead)
+      const position = scanEnd - chunkSize
+      const buffer = Buffer.alloc(chunkSize)
+      let filled = 0
+      while (filled < chunkSize && keepReading()) {
+        const { bytesRead: read } = await handle.read(
+          buffer,
+          filled,
+          chunkSize - filled,
+          position + filled
+        )
+        if (read === 0) {
+          break
+        }
+        filled += read
+      }
+      if (!keepReading()) {
+        return undefined
+      }
+      if (filled < chunkSize) {
+        // The file shrank mid-scan: report it so a retry reads in full rather than trusting its size.
+        onError?.()
+        return undefined
+      }
+      bytesRead += filled
+      scanEnd = position
+      const { region, regionPosition } = nextRegion(buffer, position, carryChunks)
+      if (region.length > 0) {
+        const found = visit(region, regionPosition)
+        if (found !== undefined) {
+          return found
+        }
+      }
+    }
+    return undefined
+  } catch {
+    onError?.()
+    return undefined
+  } finally {
+    await handle?.close().catch(() => {})
+  }
+}

@@ -24,3 +24,8 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
 export type DirectoryAccountAgentDefinition = StructuredAgentDefinition & {
   accountHomeVariable: string
 }
+
+export type StructuredAgentListedSelection = (
+  saved: Readonly<Record<string, string>>,
+  listed: readonly Pick<AgentSessionModelOption, 'id' | 'efforts'>[]
+) => Record<string, string> | null

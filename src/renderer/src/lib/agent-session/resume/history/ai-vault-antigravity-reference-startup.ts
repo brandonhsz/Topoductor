@@ -1,18 +1,11 @@
-import { isAntigravityReferenceSession } from '../../../../../../shared/antigravity-session-origin'
-import { canResumeAiVaultSessionOnTarget } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-target'
-import {
-  getAiVaultResumeWorkspaceExecutionHostId,
-  getAiVaultResumeWorkspaceTargetStatus
-} from './ai-vault-resume-target'
-import { getAiVaultResumeWorkspaceWslDistro } from './ai-vault-resume-shell'
-import { buildAiVaultResumeCommand } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-command'
 import { resolveAgentStartupPlanInputs } from '../../../../../../shared/agent-launch/startup/agent-startup-plan-inputs'
 import { buildAgentStartupPlan } from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
-import type { AgentLaunchProfileSettings } from '../../../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
 import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
-import type { GlobalSettings } from '../../../../../../shared/global-settings-types'
-import type { buildAiVaultResumeStartupForWorktree } from './ai-vault-resume-command'
-import type { AiVaultResumeStartup } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
+import { buildAiVaultResumeCommand } from '../../../../../../shared/ai-vault/resume/ai-vault-resume-command'
+import type {
+  AiVaultResumeLaunchSettings,
+  AiVaultResumeStartup
+} from '../../../../../../shared/ai-vault/resume/ai-vault-resume-startup'
 
 /** References are fresh launches, so preserve normal model arguments and environment. */
 export function buildAntigravityReferenceStartup(args: {
@@ -21,9 +14,7 @@ export function buildAntigravityReferenceStartup(args: {
   platform: NodeJS.Platform
   shell?: AgentStartupShell
   commandOverride?: string | null
-  settings?:
-    | (Partial<Pick<GlobalSettings, 'agentCmdOverrides'>> & AgentLaunchProfileSettings)
-    | null
+  settings?: AiVaultResumeLaunchSettings | null
 }): AiVaultResumeStartup | null {
   const plan = buildAgentStartupPlan({
     ...resolveAgentStartupPlanInputs({
@@ -57,25 +48,5 @@ export function buildAntigravityReferenceStartup(args: {
     }),
     ...(plan.env ? { env: plan.env } : {}),
     launchConfig: plan.launchConfig
-  }
-}
-
-export function assertAntigravityReferenceTarget(
-  args: Parameters<typeof buildAiVaultResumeStartupForWorktree>[0]
-): void {
-  const workspaceId = args.worktreeId ?? args.state.activeWorktreeId
-  if (
-    isAntigravityReferenceSession(args.session) &&
-    !canResumeAiVaultSessionOnTarget({
-      sessionFilePath: args.session.filePath,
-      sessionExecutionHostId: args.session.executionHostId,
-      targetStatus: getAiVaultResumeWorkspaceTargetStatus(args.state, workspaceId),
-      targetExecutionHostId: getAiVaultResumeWorkspaceExecutionHostId(args.state, workspaceId),
-      targetWslDistro: getAiVaultResumeWorkspaceWslDistro(args.state, workspaceId)
-    })
-  ) {
-    throw new Error(
-      'The Antigravity transcript belongs to a different execution host or WSL distro.'
-    )
   }
 }

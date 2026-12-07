@@ -150,3 +150,61 @@ export function redactWorkerTerminalView(
     ]
   }
 }
+
+/** Joins emulator soft-wrapped rows into logical lines while recording each line's physical row span. */
+export function buildSoftWrappedLogicalLines(
+  rawLines: readonly string[],
+  rows?: readonly RuntimeTerminalRowMetadata[]
+): LogicalTerminalLine[] {
+  const hasWrap = validRows(rawLines, rows)
+  const logical: LogicalTerminalLine[] = []
+  for (let i = 0; i < rawLines.length; i += 1) {
+    const prev = logical.at(-1)
+    if (prev && hasWrap && rows[i].wrapped) {
+      prev.text += `${rows[i - 1].trailingSpaces > 0 ? ' ' : ''}${rawLines[i]}`
+      prev.endRow = i
+    } else {
+      logical.push({ startRow: i, endRow: i, text: rawLines[i].trim() })
+    }
+  }
+  return logical
+}
+
+/**
+ * Masks `dcap_...` tokens including tokens split across line breaks (CR/LF, shell `\`, or
+ * JSON-escaped `\n`), marking every consumed line so redacted continuations are never invisible.
+ * Reports `wrapped` when a multi-line match extends past `minWrappedOffset` so callers refuse allow.
+ */
+export function replaceWrappedDispatchCapabilities(
+  value: string,
+  minWrappedOffset = 0
+): {
+  value: string
+  redacted: boolean
+  wrapped: boolean
+} {
+  let redacted = false
+  let wrapped = false
+  const replaced = value.replace(WRAPPED_DISPATCH_CAPABILITY_PATTERN, (match, offset: number) => {
+    const compact = match.replace(WRAP_LINE_BREAK_RE, '')
+    if (compact.length < DISPATCH_CAPABILITY_MIN_LENGTH) {
+      return match
+    }
+    redacted = true
+    if (compact.length === match.length) {
+      return DISPATCH_CAPABILITY_REDACTION
+    }
+    if (offset + match.length > minWrappedOffset) {
+      wrapped = true
+    }
+    const realBreaks = (match.match(REAL_LINE_BREAK_RE) ?? []).length
+    if (realBreaks > 0) {
+      return Array.from({ length: realBreaks + 1 }, () => DISPATCH_CAPABILITY_REDACTION).join('\n')
+    }
+    const escapedBreaks = (match.match(ESCAPED_LINE_BREAK_RE) ?? []).length
+    return escapedBreaks > 0
+      ? Array.from({ length: escapedBreaks + 1 }, () => DISPATCH_CAPABILITY_REDACTION).join('\\n')
+      : DISPATCH_CAPABILITY_REDACTION
+  })
+  return { value: replaced, redacted, wrapped }
+}
