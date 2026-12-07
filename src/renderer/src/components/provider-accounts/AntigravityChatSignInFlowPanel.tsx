@@ -126,7 +126,6 @@ function PastedCodeForm({
             type="button"
             variant="link"
             size="inline"
-            className="h-auto text-xs underline underline-offset-2"
             onClick={() => void signIn.copy.copyText()}
           >
             {signIn.copy.status === 'copied'

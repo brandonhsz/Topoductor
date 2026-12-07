@@ -94,6 +94,7 @@ export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
   if (!host || !('releaseIdleSession' in host) || typeof host.releaseIdleSession !== 'function') {
     return
   }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: guarded as a function above; hosts that expose it take (id, anyway).
   const release = host.releaseIdleSession as (id: string, anyway?: boolean) => Promise<unknown>
   for (const id of host.loadedSessionIds()) {
     const home = host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id) : undefined
