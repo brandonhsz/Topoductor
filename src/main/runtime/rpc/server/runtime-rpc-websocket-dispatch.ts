@@ -1,3 +1,4 @@
+import { denyRpcMethodForCaller, withReadOnly } from '../rpc-caller-scope'
 import type { WebSocket } from 'ws'
 import type {
   PairingGetEndpointsParams,
@@ -180,7 +181,15 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcMobileDevices {
     }
     const principal = devicePrincipalOf(device)
     // Use authenticated scope for dispatcher permissions, never request scope.
-    const callerScope = callerScopeOf(device)
+    const callerScope = withReadOnly(callerScopeOf(device), authenticatedSocket?.readOnly)
+    // Refuse before the phone relay below, which forwards without local admission.
+    const readOnlyDenial = callerScope.readOnly
+      ? denyRpcMethodForCaller(callerScope, request.method, undefined)
+      : null
+    if (readOnlyDenial) {
+      reply(JSON.stringify(this.buildError(request.id, 'forbidden', readOnlyDenial)))
+      return
+    }
 
     // Relay bypasses local dispatcher checks; admit only mobile-allowlisted methods.
     if (device.scope === 'mobile' && MOBILE_RPC_METHOD_ALLOWLIST.has(request.method)) {

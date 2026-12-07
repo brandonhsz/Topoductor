@@ -1,3 +1,4 @@
+import { declaresLinkedThreadReadOnly } from './rpc-caller-scope'
 import type { RuntimeClientCapabilities } from './runtime-client-capabilities'
 import { randomBytes } from 'node:crypto'
 import type { WebSocket } from 'ws'
@@ -48,6 +49,8 @@ export type AuthenticatedMobileSocket = {
   transcriptHashB64: string | null
   clientCapabilities: readonly RuntimeCapability[]
   capabilitySource?: RuntimeClientCapabilities
+  /** Declared at authentication by a linked-thread viewer; the socket stays read-only for life. */
+  readOnly?: boolean
   transport: MobileSocketTransportMetadata
 }
 
@@ -240,6 +243,7 @@ export class MobileSocketWiring {
             set clientCapabilities(next: readonly RuntimeCapability[]) {
               channel.capabilitySource.replace(next)
             },
+            readOnly: declaresLinkedThreadReadOnly(channel.capabilitySource.current),
             transport: metadata
           }
           this.authenticatedSockets.set(ws, socket)
