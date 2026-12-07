@@ -14042,6 +14042,32 @@
           "noMatches": "No matches.",
           "searchHosts": "Search hosts…",
           "searchLanguages": "Search languages…"
+        },
+        "connectionsMap": {
+          "externalPairedFrom": "Paired with {{names}}. Not saved on this computer.",
+          "label": "Connections map",
+          "legend": {
+            "connected": "Connected route",
+            "notConnected": "Not connected",
+            "paired": "Server pairs with server"
+          },
+          "linkedWith": "Linked with {{names}}",
+          "listView": "List",
+          "mapView": "Map",
+          "notSavedHere": "Not saved here",
+          "pairsWith": "Pairs with {{names}}",
+          "pairsWithNone": "Pairs with no other servers",
+          "reportUnsupported": "Update this server to see which servers it pairs with.",
+          "route": {
+            "internet": "Internet",
+            "lan": "Local network",
+            "loopback": "This computer",
+            "sshTunnel": "SSH tunnel",
+            "tailscale": "Tailscale"
+          },
+          "routeInUse": "In use",
+          "selectHint": "Select a machine to see its details and actions.",
+          "viewToggle": "Server view"
         }
       },
       "right": {
