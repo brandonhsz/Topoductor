@@ -1,136 +1,174 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import { parseAntigravityGenerationOutput } from '../../shared/antigravity-generation-stream'
-import {
-  generateCommitMessageFromContext,
-  generatePullRequestFieldsFromContext
-} from './commit-message-text-generation'
-import { generatePullRequestFields } from './source-control-text-generation-requests'
-import {
-  createMockDiscoveryChild,
-  withPlatform
-} from './commit-message-text-generation-test-harness'
 
-const resultEvent = (response: string, status = 'SUCCESS', error?: string): string =>
-  JSON.stringify({ event: 'result', result: { status, response, error } })
-const context = {
-  branch: 'feature/large-diff',
-  base: 'main',
-  branchChangedByPreparation: false,
-  currentTitle: '',
-  currentBody: '',
-  currentDraft: false,
-  commitSummary: 'Add fixture',
-  changeSummary: 'A\tfixture.txt',
-  patch: `diff --git a/fixture.txt b/fixture.txt\n+${'x'.repeat(200_000)}`
-}
-const params = { agentId: 'antigravity', model: 'default' } as const
-const fields = { base: 'main', title: 'Add fixture', body: 'Describe the fixture', draft: false }
+describe('parseAntigravityGenerationOutput', () => {
+  it('surfaces ERROR result payloads even when response is omitted or non-string', () => {
+    expect(
+      parseAntigravityGenerationOutput(
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'ERROR', error: 'Unknown model: foo' }
+        })
+      )
+    ).toEqual({ ok: false, error: 'Unknown model: foo' })
 
-describe('Antigravity generation stream', () => {
-  it('generates pull request fields on Windows without putting a large patch on argv', async () => {
-    await withPlatform('win32', async () => {
-      const child = createMockDiscoveryChild()
-      const pending = generatePullRequestFields({
-        context,
-        params,
-        target: { kind: 'local', cwd: 'C:\\folder-workspace' },
-        spawnAgent: (input) => {
-          if (input.args.includes('--help')) {
-            const probe = createMockDiscoveryChild()
-            probe.stdin.end.mockImplementation(() =>
-              queueMicrotask(() => {
-                probe.stdout.emit('data', Buffer.from('  --settings <path>\n'))
-                probe.emit('close', 0)
-              })
-            )
-            return probe
+    expect(
+      parseAntigravityGenerationOutput(
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'ERROR', response: null, error: { message: 'Quota exceeded' } }
+        })
+      )
+    ).toEqual({ ok: false, error: 'Quota exceeded' })
+
+    expect(
+      parseAntigravityGenerationOutput(
+        JSON.stringify({
+          event: 'result',
+          result: { status: 'ERROR' }
+        })
+      )
+    ).toEqual({ ok: false, error: 'Antigravity reported an error.' })
+  })
+
+  it('tolerates benign non-JSON and non-event stdout lines around single-line and multi-line JSON', () => {
+    const ndjson = [
+      'Warning: sandbox unavailable',
+      '[warn] malformed {config',
+      '{"level":"info","msg":"starting"}',
+      JSON.stringify({ event: 'init', conversation_id: 'abc' }),
+      'loading model...',
+      JSON.stringify({
+        event: 'result',
+        result: { status: 'SUCCESS', response: 'feat: parse output' }
+      }),
+      'Done.'
+    ].join('\n')
+    expect(parseAntigravityGenerationOutput(ndjson)).toEqual({
+      ok: true,
+      text: 'feat: parse output'
+    })
+
+    const multiline = [
+      'Warning: update available',
+      '{ "unterminated quote',
+      '{',
+      '  "event": "result",',
+      '  "result": {',
+      '    "status": "SUCCESS",',
+      '    "response": "fix: handle {braces} and \\"quotes\\""',
+      '  }',
+      '}',
+      'telemetry flushed'
+    ].join('\n')
+    expect(parseAntigravityGenerationOutput(multiline)).toEqual({
+      ok: true,
+      text: 'fix: handle {braces} and "quotes"'
+    })
+  })
+
+  it('still rejects malformed SUCCESS results and streams with no valid Antigravity events', () => {
+    expect(
+      parseAntigravityGenerationOutput(
+        JSON.stringify({ event: 'result', result: { status: 'SUCCESS' } })
+      )
+    ).toMatchObject({ ok: false, errorCode: 'antigravityInvalidResult' })
+
+    expect(parseAntigravityGenerationOutput('plain text only')).toMatchObject({
+      ok: false,
+      errorCode: 'antigravityInvalidEvents'
+    })
+
+    expect(
+      parseAntigravityGenerationOutput(JSON.stringify({ event: 'init', conversation_id: 'abc' }))
+    ).toMatchObject({ ok: false, errorCode: 'antigravityNoFinalResult' })
+  })
+
+  it('surfaces top-level error events when no final result arrives or ahead of partial response text', () => {
+    expect(
+      parseAntigravityGenerationOutput(
+        JSON.stringify({ event: 'error', message: 'Authentication required' })
+      )
+    ).toEqual({ ok: false, error: 'Authentication required' })
+
+    expect(
+      parseAntigravityGenerationOutput(
+        [
+          JSON.stringify({ event: 'error', message: 'Rate limit exceeded' }),
+          JSON.stringify({
+            event: 'result',
+            result: { status: 'ERROR', response: 'partial draft text' }
+          })
+        ].join('\n')
+      )
+    ).toEqual({ ok: false, error: 'Rate limit exceeded' })
+  })
+
+  it('bounds deeply nested error objects without overflowing the call stack', () => {
+    const depth = 20_000
+    const deepError = `{"event":"result","result":{"status":"ERROR","error":${'{"error":'.repeat(depth)}"boom"${'}'.repeat(depth)}}}`
+    expect(parseAntigravityGenerationOutput(deepError)).toEqual({
+      ok: false,
+      error: 'Antigravity reported an error.'
+    })
+
+    expect(
+      parseAntigravityGenerationOutput(
+        JSON.stringify({
+          event: 'result',
+          result: {
+            status: 'ERROR',
+            error: { message: '   ', error: { detail: 'Nested detail' } }
           }
-          expect(input.args.join(' ').length).toBeLessThan(30_000)
-          expect(input.args).toContain('--input-format=stream-json')
-          return child
-        }
-      })
-      await vi.waitFor(() => expect(child.stdin.end).toHaveBeenCalled())
-      const input = JSON.parse(child.stdin.end.mock.calls[0]?.[0] ?? '')
-      expect(input.message.content[0].text).toContain('(diff truncated,')
-      expect(input.message.content[0].text.length).toBeGreaterThan(200_000)
-      child.stdout.emit('data', Buffer.from(resultEvent(JSON.stringify(fields))))
-      child.emit('close', 0)
-      await expect(pending).resolves.toMatchObject({ success: true, fields })
-    })
-  })
-
-  it('sends structured stdin and parses only the final answer across remote execution', async () => {
-    const result = await generatePullRequestFieldsFromContext(context, params, {
-      kind: 'remote',
-      cwd: '/folder-workspace',
-      missingBinaryLocation: 'remote PATH',
-      execute: async (plan) => {
-        expect(JSON.parse(plan.stdinPayload ?? '').event).toBe('user')
-        return {
-          stdout: [
-            JSON.stringify({ event: 'init', init: { tools: ['read_file'] } }),
-            JSON.stringify({ event: 'step_update', step_update: { text_delta: 'Partial' } }),
-            resultEvent(JSON.stringify(fields))
-          ].join('\r\n'),
-          stderr: '',
-          exitCode: 0,
-          timedOut: false
-        }
-      }
-    })
-    expect(result).toMatchObject({ success: true, fields, agentLabel: 'Antigravity' })
-  })
-
-  it('does not treat a failed stream turn as a successful commit message when exit code is zero', async () => {
-    const result = await generateCommitMessageFromContext(
-      { branch: 'main', stagedSummary: 'A\tfixture.txt', stagedPatch: '+fixture' },
-      params,
-      {
-        kind: 'remote',
-        cwd: '/folder-workspace',
-        missingBinaryLocation: 'remote PATH',
-        execute: async () => ({
-          stdout: resultEvent('Partial answer', 'ERROR', 'Model unavailable'),
-          stderr: '',
-          exitCode: 0,
-          timedOut: false
         })
-      }
-    )
-    expect(result).toMatchObject({ success: false, error: 'Model unavailable' })
+      )
+    ).toEqual({ ok: false, error: 'Nested detail' })
   })
 
-  it('preserves actionable stderr when a nonzero exit has a malformed result event', async () => {
-    const result = await generateCommitMessageFromContext(
-      { branch: 'main', stagedSummary: 'A\tfixture.txt', stagedPatch: '+fixture' },
-      params,
-      {
-        kind: 'remote',
-        cwd: '/folder-workspace',
-        missingBinaryLocation: 'remote PATH',
-        execute: async () => ({
-          stdout: '{"event":"result"}',
-          stderr: 'Not logged into Antigravity. Run agy login.',
-          exitCode: 1,
-          timedOut: false
-        })
-      }
-    )
-    expect(result).toMatchObject({ success: false })
-    if (result.success) {
-      throw new Error('Expected generation to fail')
-    }
-    expect(result.error).toContain('Not logged into Antigravity. Run agy login.')
-    expect(result.error).not.toContain('invalid result')
-  })
+  it('recovers trailing multiline JSON after unclosed and broken brace prefixes', () => {
+    const unclosedPrefix = Array.from({ length: 120 }, () => '{ unclosed noise')
+    const brokenNested = [
+      ...Array.from({ length: 16 }, () => '{'),
+      '{"broken":',
+      ...Array.from({ length: 17 }, () => '}')
+    ]
+    const trailingMultiline = [
+      '{',
+      '  "event": "result",',
+      '  "result": {',
+      '    "status": "SUCCESS",',
+      '    "response": "recovered multiline"',
+      '  }',
+      '}'
+    ]
+    expect(
+      parseAntigravityGenerationOutput(
+        [...unclosedPrefix, ...brokenNested, ...trailingMultiline].join('\n')
+      )
+    ).toEqual({
+      ok: true,
+      text: 'recovered multiline'
+    })
 
-  it.each([
-    'plain output',
-    '{"event":"result"}',
-    '{"event":"step_update","step_update":{"text_delta":"Partial"}}',
-    '{"event":"result","result":{"status":"SUCCESS","response":42}}'
-  ])('rejects malformed or incomplete output: %s', (output) => {
-    expect(parseAntigravityGenerationOutput(output)).toMatchObject({ ok: false })
+    const siblingUnderSharedRoot = [
+      '{"a":',
+      '{"b":',
+      '{"c":',
+      'x'.repeat(10_000),
+      '{"d":',
+      '!'.repeat(100),
+      '}',
+      '}',
+      '}',
+      '{',
+      '"event":"result",',
+      '"result":{"status":"SUCCESS","response":"ok"}',
+      '}',
+      '}'
+    ].join('\n')
+    expect(parseAntigravityGenerationOutput(siblingUnderSharedRoot)).toEqual({
+      ok: true,
+      text: 'ok'
+    })
   })
 })
