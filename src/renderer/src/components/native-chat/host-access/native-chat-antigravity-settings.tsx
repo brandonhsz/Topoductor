@@ -6,18 +6,19 @@ import { agentSessionSignInFor } from '../../../../../shared/agent-session/lifec
 import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
 import { NativeChatActionButton } from '../composer/controls/NativeChatActionButton'
 
-/** Links Topo's own Antigravity sign-in; chats on the host's agy (`system`) use agy's instead. */
+/** Links Settings' saved sign-in method where the chat itself can't sign agy in (a key, gcloud,
+ *  Enterprise's project); where it can, the row's Sign in signs agy in instead. */
 export function nativeChatAntigravitySignInContent(
   failureKind: string | undefined,
   agentName: string | undefined,
-  account?: string,
+  signInOffered: boolean,
   t: Translate = translate,
   /** The chat's host; transcript rows leave it out and open this host's Settings. */
   host?: RuntimeClientTarget
 ): React.JSX.Element | undefined {
   if (
     failureKind !== 'notSignedIn' ||
-    account === 'system' ||
+    signInOffered ||
     agentSessionSignInFor(agentName)?.agent !== 'antigravity'
   ) {
     return undefined

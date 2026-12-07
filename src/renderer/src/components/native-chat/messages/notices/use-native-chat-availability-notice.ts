@@ -135,7 +135,7 @@ export function useNativeChatAvailabilityNotice(input: {
     content: nativeChatAntigravitySignInContent(
       unavailable.reason,
       input.agent,
-      unavailable.reason === 'notSignedIn' ? unavailable.account : undefined,
+      Boolean(input.signIn),
       t
     ),
     onDismiss: () => setDismissal({ key, dismissed: true })

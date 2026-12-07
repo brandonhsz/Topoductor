@@ -175,3 +175,22 @@ los módulos Antigravity de upstream, rebrandeado y con imports remapeados a las
   que describen comportamiento que Topo aún no tiene. Lista en `excluded.txt` del lote.
 - [ ] Portarlos exige primero adoptar la arquitectura agy-only (sin servidor gestionado).
 - [ ] CI verde y merge.
+
+## Lote 10 — chats solo sobre agy (upstream `d7811d7b57f`)
+
+Se adopta la arquitectura de upstream en su estado de `d7811d7b57f` (no el upstream actual, cuya
+infraestructura exigiría ~900 módulos ajenos a Antigravity).
+
+- [x] Todo chat de Antigravity corre `agy acp`: la cuenta de Google usa el home de agy; Gemini
+      Enterprise, API key o gcloud usan un home propio de Topo. Los chats del servidor anterior
+      retoman sobre agy.
+- [x] Sign-in en la app con `agy acp --login` y el código pegado; se retiran el servidor ACP
+      gestionado, su descarga/actualización y el sign-in propio de Topo.
+- [x] Settings: un grupo de Antigravity (método de sign-in, cuentas de agy con Sign in y Add
+      account, runtime). Chat: chip del método y tira de sign-in con el código.
+- [x] Listado de modelos antes del primer turno, con motivo cuando espera.
+- [~] Quedan en la versión de Topo: almacén de credenciales síncrono, hooks nativos de Windows,
+  copia gestionada de agy, entrega de instrucciones por ACP, reinicio de chats inactivos tras
+  cambiar de cuenta (falta `releaseIdleSession`).
+- [ ] CI verde y merge.
+- [ ] Siguiente: commits de Antigravity de upstream posteriores a `d7811d7b57f`.

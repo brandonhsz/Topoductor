@@ -10,6 +10,8 @@ import { notifyWebRuntimeTerminalCreateFailure } from '@/runtime/hosted-terminal
 import { startStoppedWslHostForUserAct } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import { toast } from 'sonner'
 import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
+import type { AgentSessionAccountKind } from '../../../../../shared/agent-session/agent-session-availability'
+import { useNativeChatAgySignIn } from './native-chat-agy-sign-in'
 
 const SIGN_IN_FAILURE_KINDS: ReadonlySet<string> = new Set([
   'notSignedIn',
@@ -101,12 +103,15 @@ export function useNativeChatSignIn(input: {
   groupId?: string
   failure: unknown
   startFailures: readonly { kind: string }[]
+  account?: AgentSessionAccountKind
 }): NativeChatSignIn | null {
   const managed = useManagedClaudeSignIn({
     ...input,
     failureRows: input.startFailures.filter((fact) => isNativeChatSignInFailureKind(fact.kind))
       .length
   })
+  // agy signs in from Topo, so no terminal login runs for it from here.
+  const antigravity = useNativeChatAgySignIn(input.agent, input.account, input.target)
   const command = TERMINAL_SIGN_IN_AGENTS.has(input.agent)
     ? agentSessionRemoteSignInCommand(input.agent)
     : null
@@ -166,5 +171,5 @@ export function useNativeChatSignIn(input: {
     () => (command && worktreeId ? { signingIn: opening, signIn, loginCommand: command } : null),
     [command, worktreeId, opening, signIn]
   )
-  return managed ?? terminal
+  return managed ?? antigravity ?? terminal
 }

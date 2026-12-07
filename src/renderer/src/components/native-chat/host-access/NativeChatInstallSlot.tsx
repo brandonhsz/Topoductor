@@ -12,16 +12,15 @@ import type { ManagedRuntimeInstallState } from '../../../../../shared/managed-r
 import { NativeChatInstallStrip } from './NativeChatInstallStrip'
 import {
   NativeChatSignInStrip,
-  nativeChatSignInTitle,
+  useAntigravityChatSignInStrip,
   type NativeChatSignInStripState
 } from './NativeChatSignInStrip'
-import { useAntigravityChatSignIn } from '@/components/provider-accounts/use-antigravity-chat-sign-in'
 import {
-  antigravityChatSignInPrompt,
-  antigravityOrcaRuntimeSignsIn
-} from '@/components/provider-accounts/antigravity-chat-runtime-sign-in-policy'
-import { useStructuredAgentSessionHostProgram } from '../session/status/structured-agent-session-status-hooks'
+  useStructuredAgentSessionHostProgram,
+  useStructuredAgentSessionOwnLogin
+} from '../session/status/structured-agent-session-status-hooks'
 import type { NativeChatStructuredViewProps } from '../native-chat-view-types'
+import type { NativeChatAntigravityAuthTarget } from '../antigravity-auth/native-chat-antigravity-auth'
 
 export type NativeChatInstallSlotState =
   | { kind: 'none' }
@@ -49,39 +48,54 @@ export function useNativeChatInstallSlot(
   signIn: NativeChatSignInStripState | null
   sendBlockedReason: string | null
   unavailableHint: string | undefined
+  /** How this Antigravity chat signs in on its host; null for every other chat. */
+  antigravityAuth: NativeChatAntigravityAuthTarget | null
 } {
   const t = useTranslate()
   const hostProgram = useStructuredAgentSessionHostProgram(props.sessionId, props.target)
+  const ownLogin = useStructuredAgentSessionOwnLogin(props.sessionId, props.target)
+  const antigravity = props.agent === 'antigravity' && props.isVisible
+  // Antigravity chats follow the host's agy install even on the host program, to name it.
   const observation = useManagedRuntimeInstall(
     props.target,
     props.agent,
-    props.isVisible && !hostProgram
+    props.isVisible && (!hostProgram || antigravity)
   )
   const slot = nativeChatInstallSlotState(observation, layout, hostProgram)
-  // Once Topo's own runtime is ready, chats still need its sign-in; the host's agy signs itself in.
-  const signsIn =
-    props.agent === 'antigravity' &&
-    props.isVisible &&
-    !hostProgram &&
-    slot.kind === 'none' &&
-    observation.kind === 'active' &&
-    antigravityOrcaRuntimeSignsIn(observation)
-  const signInView = useAntigravityChatSignIn(signsIn ? props.target : null)
-  const prompt = signsIn ? antigravityChatSignInPrompt(signInView) : null
-  const signIn =
-    prompt === null ? null : { prompt, view: signInView, agent: props.agent, host: props.target }
+  // Advisory, as the host's other verdicts: a login agy gets elsewhere isn't seen at once.
+  const signIn = useAntigravityChatSignInStrip(
+    antigravity && slot.kind === 'none' ? props.target : null,
+    props.agent
+  )
   const unavailableHint =
     slot.kind === 'install'
       ? managedRuntimeInstallCard(slot.state, agentLabel, slot.layout, undefined, t).title
-      : signIn
-        ? nativeChatSignInTitle(agentLabel, t)
-        : undefined
+      : undefined
   return {
     slot,
     signIn,
     sendBlockedReason: unavailableHint ?? installSlotSendBlockedReason(slot, agentLabel, t),
-    unavailableHint
+    unavailableHint,
+    antigravityAuth: antigravity
+      ? { host: props.target, ownLogin, ...antigravityAgy(observation) }
+      : null
   }
+}
+
+/** Which agy runs Antigravity chats on the host, once its install status says. */
+function antigravityAgy(
+  observation: ManagedRuntimeInstallObservation
+): Pick<NativeChatAntigravityAuthTarget, 'agy' | 'managedVersion'> {
+  const state =
+    observation.kind === 'active' && observation.snapshot.kind === 'known'
+      ? observation.snapshot.state
+      : null
+  if (!state?.source) {
+    return { agy: null, managedVersion: null }
+  }
+  return state.source === 'managed'
+    ? { agy: 'topos', managedVersion: state.installedVersion }
+    : { agy: 'yours', managedVersion: null }
 }
 
 /** A chat running the host's own program needs no managed install, whatever its state. */

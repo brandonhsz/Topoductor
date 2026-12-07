@@ -13,7 +13,7 @@ import type { AntigravityAccountState } from '../../../../../../shared/antigravi
 vi.mock('@/runtime/provider-accounts/sign-in/runtime-antigravity-accounts-client', () => ({
   callAntigravityAccounts: vi.fn(),
   callAntigravityChatSignIn: vi.fn(),
-  subscribeAntigravityChatSignIn: vi.fn()
+  subscribeAntigravityChatSignIn: vi.fn(async () => ({ unsubscribe: () => {} }))
 }))
 vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
   callRuntimeRpc: vi.fn()
