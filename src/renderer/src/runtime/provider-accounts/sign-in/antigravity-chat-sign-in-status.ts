@@ -5,7 +5,7 @@ import type {
   AntigravityChatSignInStartResult,
   AntigravityChatSignInStatus
 } from '../../../../../shared/antigravity-account-types'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { isWebClientLocation } from '@/lib/web-client-location'
 import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
 import { onRuntimeEnvironmentsRetired } from '../../rpc/environment-revisions/runtime-environment-revision'
 import { forgetHostModelCatalogSnapshots } from '../../native-chat/model-catalogs/host-model-catalog-snapshots'

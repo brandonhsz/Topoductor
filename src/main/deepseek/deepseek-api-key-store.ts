@@ -43,7 +43,7 @@ export async function saveDeepSeekApiKey(key: string): Promise<void> {
   if (/[\r\n]/.test(trimmed)) {
     throw new Error('DeepSeek API key must be a single line')
   }
-  await deepSeekApiKeyStore.save(trimmed)
+  deepSeekApiKeyStore.save(trimmed)
 }
 
 export function readSavedDeepSeekApiKey(): Promise<string | null> {

@@ -1,5 +1,5 @@
 import { useCallback, useSyncExternalStore } from 'react'
-import { useNowSnapshot } from '@/lib/window-activity/use-now'
+import { useNowSnapshot } from '@/hooks/use-now'
 
 const MAX_TIMEOUT_MS = 2_147_483_647
 

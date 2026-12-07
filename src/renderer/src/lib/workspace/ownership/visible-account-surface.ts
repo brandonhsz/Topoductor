@@ -1,4 +1,4 @@
-import { workspaceTabById } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
+import { workspaceTabById } from '@/lib/structured-chat-tab-index'
 import { getRepoExecutionHostId, type ExecutionHostId } from '../../../../../shared/execution-host'
 import { getRepoMainWorktreeId } from '../../../../../shared/worktree/id'
 import { pendingCreationOpensNativeChat } from '../creation/pending-worktree-creation'
