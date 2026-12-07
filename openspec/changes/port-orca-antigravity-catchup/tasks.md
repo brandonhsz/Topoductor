@@ -112,3 +112,22 @@ Un cambio de comportamiento ya commiteado (`592a2db4e17`) puede romper un test *
 - [x] `6c104c15b27` reanudar con solo el `--model` resuelto (#43154) — helper extraído a `antigravity-resume-model-args.ts` por `max-lines`.
 - [~] `d816232198a` skills de agy en el slash picker (#42572) — ya presente en Topo (cherry-pick vacío).
 - [~] `1a905441783` retirar tests de bajo valor (#41708) — omitido: solo borra tests y Topo divergió.
+
+## Lote 7 — identidad de cliente + fixes (PR pendiente)
+
+- [x] `6d2e6337b9f` descartar solo el token del tipo de cuenta fallido (#42896)
+- [x] `7a36f95b5e5` ofrecer todos los modelos en el chat gestionado (#42950) — `acp-client-info.ts` nuevo (`TOPO_ACP_CLIENT_INFO`, `topo-chat-naming`); `clientCapabilities` de Topo conservado (sin `withAcpUrlElicitation`).
+- [x] `e71aed39a4f` leer el secreto del keyring en KDE (#48267) — tests upstream en `native-linux-credentials-kde.test.ts` (Topo conserva su suite).
+- [x] `97fbb71adfe` /goal de agy abre el composer de Goal (#50006) — `builtinCommands` recibe filas reportadas; sin `acpSessionSlashCommand`.
+- [x] `9479ff6a2ed` pin del ACP server 1.5.2 (#46101)
+- [x] `3b890790608` Claude/GPT-OSS en chats con cuenta Google sobre 1.5.2 (#47329) — test de client-info ajustado (servidor gestionado → `zed`).
+
+### Diferido lote 7
+
+- [ ] `18673a8c62c` cola de clics de cuentas agy — `AntigravityAccountsSection.tsx` divergió (hooks/componentes ausentes).
+- [ ] `5814dd7c194`, `b29a96ec506` compactación OpenCode/contexto — falta `compactionUpdate` en el dialecto.
+- [ ] `9559e16dfa0` guardar cuentas con sello host-key — Topo sin `describeSealing` y store síncrono.
+- [ ] `d16e7bbbc23` prompts largos de Windows a archivo — terminal input divergió (guards/hold).
+- [ ] `fa46d929cef`, `2659050391c` identidad fija en toda conexión agy — catálogo de modelos/at-rest commands reescritos upstream.
+- [ ] `ab8eb0820b5` asserts de rutas Windows (solo tests, divergidos).
+- [ ] i18n ko/tr/ru (`23d883b58d5`, `a698b946ee5`, `df922e49725`, `82e2f3b912a`) — conflictos en locales; portar con merge JSON dedicado.

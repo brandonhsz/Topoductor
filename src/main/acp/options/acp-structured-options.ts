@@ -50,7 +50,7 @@ export class AcpStructuredOptions {
   private models: SessionModelState | null = null
   private commands: AgentSessionSlashCommand[] | undefined
   private reportedCommands: readonly AvailableCommand[] | undefined
-  private isBuiltin: (command: AvailableCommand) => boolean = () => false
+  private isBuiltin: ReturnType<NonNullable<AcpDialect['builtinCommands']>> = () => false
   // Only new sessions resolve configured defaults; loaded sessions retain their saved choices.
   private resolvesConfig = false
   readonly picked = new Set<string>()
@@ -201,7 +201,7 @@ export class AcpStructuredOptions {
         kind: 'command',
         ...(command.description ? { description: command.description } : {}),
         ...(command.input?.hint ? { argumentHint: command.input.hint } : {}),
-        ...(this.isBuiltin(command) ? { builtin: true as const } : {})
+        ...(this.isBuiltin(command, commands) ? { builtin: true as const } : {})
       }))
   }
 
