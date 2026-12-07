@@ -7,6 +7,9 @@ import {
 } from '../../shared/agent-session/lifecycle/agent-session-turn-record'
 import { createAutomationOutputSnapshotBuffer } from './automation-launch'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
+import type { AutomationRunInputRequest } from '../../shared/automations/history/automation-run'
+
+const INPUT_REQUEST_DETAIL_LIMIT = 200
 
 export function resolveChatAutomationRun(
   snapshot: AgentJournalSnapshot,
@@ -19,11 +22,39 @@ export function resolveChatAutomationRun(
       ? queued.submission
       : snapshot.submissions.find((entry) => entry.clientMessageId === messageId)
   const turnItem = submission ? submissionTurn(snapshot, submission) : undefined
+  const observation = observationForResolvedRun(snapshot, submission, turnItem, agent, queued)
   return {
     submission,
     turnItem,
-    observation: observationForResolvedRun(snapshot, submission, turnItem, agent, queued)
+    observation,
+    inputRequest: observation || !turnItem ? null : chatRunInputRequest(snapshot, turnItem.itemId)
   }
+}
+
+/** The run's turn is blocked on a question or approval nobody has answered yet. */
+export function chatRunInputRequest(
+  snapshot: AgentJournalSnapshot,
+  turnItemId: string
+): Omit<AutomationRunInputRequest, 'since'> | null {
+  for (const item of snapshot.items) {
+    const { body } = item
+    if (
+      (body.kind !== 'question' && body.kind !== 'approval') ||
+      body.resolution.state !== 'pending' ||
+      (item.turnScope?.kind === 'turn' && item.turnScope.turnItemId !== turnItemId)
+    ) {
+      continue
+    }
+    const detail =
+      body.kind === 'question'
+        ? (body.questions?.[0]?.question ?? body.question)
+        : (body.displayName ?? body.title)
+    return {
+      kind: body.kind,
+      detail: detail.trim() ? detail.trim().slice(0, INPUT_REQUEST_DETAIL_LIMIT) : null
+    }
+  }
+  return null
 }
 
 export function chatAutomationRunObservation(

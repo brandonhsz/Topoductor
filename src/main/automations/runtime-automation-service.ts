@@ -20,8 +20,12 @@ import {
   AGENT_HOOKS_REVIEW_BLOCKED_ERROR,
   createRuntimeAutomationRunTerminalObserver
 } from './runtime-terminal-run-observer'
-import { closeEarlierHookReviewRunTerminals } from './hook-review-blocked-run-terminals'
+import { sweepEarlierHookReviewRunTerminals } from './hook-review-blocked-run-terminals'
 import { automationRunSetupSkip } from './automation-run-setup-skip'
+import {
+  notifyAutomationNeedsInput,
+  runtimeInputNoticeDeps
+} from './automation-input-request-notice'
 
 const MAX_REMEMBERED_LAUNCHES = 256
 
@@ -121,7 +125,10 @@ export function createRuntimeAutomationService(input: {
           }
           if (run.sessionKind === 'chat') {
             try {
-              return await observeAutomationChatRun(runtime, run, options.signal)
+              return await observeAutomationChatRun(runtime, run, options.signal, {
+                onWaitingForInput: options.onWaitingForInput,
+                inputWaitTimeoutMs: options.inputWaitTimeoutMs
+              })
             } catch (error) {
               if (options.signal.aborted) {
                 throw error
@@ -141,15 +148,19 @@ export function createRuntimeAutomationService(input: {
         }
         const observation = await observer.observeCompletion(handle, { ...options, run })
         if (options.run && observation.error === AGENT_HOOKS_REVIEW_BLOCKED_ERROR) {
-          const markDispatchResult = service.markDispatchResult.bind(service)
-          void closeEarlierHookReviewRunTerminals(
-            { store, runtime, markDispatchResult },
-            options.run
-          ).catch((error: unknown) => {
-            console.warn('[automations] hook-review tab cleanup failed:', error)
-          })
+          sweepEarlierHookReviewRunTerminals({ store, runtime, service }, options.run)
         }
         return observation
+      },
+      onRunWaitingForInput: (run, automation) => {
+        notifyAutomationNeedsInput(
+          runtimeInputNoticeDeps(runtime),
+          run,
+          automation?.name ?? run.title
+        )
+        if (run.waitingForInput?.kind === 'hooks_review') {
+          sweepEarlierHookReviewRunTerminals({ store, runtime, service }, run)
+        }
       }
     },
     onAutomationsChanged: (payload) => runtime.notifyAutomationsChanged(payload),
@@ -282,7 +293,7 @@ function createRuntimeRunTerminalRetention(
       service.runInAutomationLane(automationId, operation),
     forgetRunTerminal: async (run) => {
       // An idle shell proves a dispatched run exited without a completion result.
-      const unfinished = run.status === 'dispatched'
+      const unfinished = run.status === 'dispatched' || run.status === 'waiting_for_input'
       await service.markDispatchResult({
         runId: run.id,
         status: unfinished ? 'dispatch_failed' : run.status,

@@ -5,6 +5,10 @@ import { Text, View } from 'react-native'
 import type { ExecutionHostId } from '../../../src/shared/execution-host'
 import { getAutomationRunContent } from '../../../src/shared/automations/history/automation-run-content'
 import { mobileSessionRouteTarget } from '../session/mobile-session-route'
+import {
+  structuredAgentSessionPaneKey,
+  structuredAgentSessionTabId
+} from '../../../src/shared/agent-session/view/structured-agent-session-projection'
 import { hostStackRouteHref } from '../navigation/host-stack-navigation'
 import { useRouteHandoff } from '../navigation/route-handoff'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
@@ -12,7 +16,8 @@ import { AutomationButton, AutomationMetadata } from './AutomationControls'
 import {
   automationDate,
   automationRunErrorText,
-  automationRunStatusLabel
+  automationRunStatusLabel,
+  automationRunWaitText
 } from './automation-run-presentation'
 import { canOpenAutomationRunAgent } from './automation-run-agent'
 import type { MobileAutomationRun } from './automation-reply-schema'
@@ -40,6 +45,16 @@ export function AutomationRunDetails(props: {
   )
   const run = full.run
   const runError = automationRunErrorText(run)
+  const waitText = automationRunWaitText(run)
+  // A chat run opens by its session, which notification taps route the same way.
+  const chatPaneKey =
+    run.sessionKind === 'chat' && run.chatSessionId
+      ? structuredAgentSessionPaneKey(
+          structuredAgentSessionTabId(run.chatSessionId),
+          run.chatSessionId
+        )
+      : null
+  const paneKey = chatPaneKey ?? run.terminalPaneKey
   const [opening, setOpening] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const router = useRouteHandoff()
@@ -81,7 +96,7 @@ export function AutomationRunDetails(props: {
       generation === client.getGeneration?.() &&
       client.getState() === 'connected'
     try {
-      const found = await canOpenAutomationRunAgent(client, run)
+      const found = chatPaneKey ? 'available' : await canOpenAutomationRunAgent(client, run)
       if (!current()) {
         return
       }
@@ -94,7 +109,7 @@ export function AutomationRunDetails(props: {
         )
         return
       }
-      if (found !== 'available' || !run.workspaceId || !run.terminalPaneKey) {
+      if (found !== 'available' || !run.workspaceId || !paneKey) {
         setError(
           t(
             'automations.mobile.theOriginalAgentPaneIsNoLongerAvailableToOpenSavedOutputRemainsHere',
@@ -108,7 +123,7 @@ export function AutomationRunDetails(props: {
           mobileSessionRouteTarget({
             hostId: props.hostId,
             worktreeId: run.workspaceId,
-            paneKey: run.terminalPaneKey,
+            paneKey,
             name: run.workspaceDisplayName ?? run.title,
             executionHost: props.executionHost
           })
@@ -150,6 +165,11 @@ export function AutomationRunDetails(props: {
       ) : null}
       <Text style={styles.title}>{run.title}</Text>
       <Text style={styles.text}>{automationRunStatusLabel(run.status)}</Text>
+      {waitText ? (
+        <Text accessibilityRole="alert" style={styles.text}>
+          {waitText}
+        </Text>
+      ) : null}
       <View style={styles.card}>
         <AutomationMetadata
           label={t('automations.mobile.scheduledFor', 'Scheduled for')}
@@ -220,7 +240,7 @@ export function AutomationRunDetails(props: {
           {error}
         </Text>
       ) : null}
-      {(!run.terminalPaneKey || !run.workspaceId) &&
+      {(!paneKey || !run.workspaceId) &&
       run.status !== 'pending' &&
       run.status !== 'dispatching' ? (
         <Text style={styles.meta}>
@@ -231,9 +251,13 @@ export function AutomationRunDetails(props: {
         </Text>
       ) : null}
       <AutomationButton
-        label={t('automations.mobile.openAgent', 'Open agent')}
+        label={
+          waitText
+            ? t('automations.mobile.openSessionToAnswer', 'Open session to answer')
+            : t('automations.mobile.openAgent', 'Open agent')
+        }
         onPress={() => void openAgent()}
-        disabled={opening || !props.connected || !run.terminalPaneKey || !run.workspaceId}
+        disabled={opening || !props.connected || !paneKey || !run.workspaceId}
       />
     </View>
   )

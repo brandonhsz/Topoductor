@@ -92,7 +92,8 @@ export class AutomationService {
           observer: opts.terminalObserver,
           readRun: (automationId, runId) =>
             this.store.listAutomationRuns(automationId).find((entry) => entry.id === runId) ?? null,
-          markDispatchResult: (result) => this.markDispatchResult(result)
+          markDispatchResult: (result) => this.markDispatchResult(result),
+          readAutomation: (id) => this.store.listAutomations().find((a) => a.id === id) ?? null
         })
       : null
     this.runTerminalRetention = opts.runTerminalRetention?.(this) ?? null

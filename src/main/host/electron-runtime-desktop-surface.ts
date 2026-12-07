@@ -6,13 +6,24 @@ import { translateMain } from '../i18n/main-i18n'
 import { encodeRepoIconPng } from './electron-repo-icon-png'
 import { fetchWithElectronManualRedirects } from './electron-manual-redirect-fetch'
 import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-inputs-switch'
+import { deliverNativeNotification } from '../ipc/native-notification-delivery'
+import { getDefaultNotificationSettings } from '../../shared/notification-settings-defaults'
 
 export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
   translateNotification: translateMain,
   isAwayForMobileNotifications: () => readDesktopAwayState(powerMonitor),
-  showNotification: ({ title, body }) => {
+  showNotification: ({ title, body, target }) => {
     if (!Notification.isSupported()) {
       return false
+    }
+    if (target) {
+      // Reuse agent-alert click routing so the banner opens the run's session.
+      void deliverNativeNotification(
+        { source: 'agent-task-complete', ...target },
+        { title, body },
+        getDefaultNotificationSettings()
+      )
+      return true
     }
     new Notification({ title, body }).show()
     return true

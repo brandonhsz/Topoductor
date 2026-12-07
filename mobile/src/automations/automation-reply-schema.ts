@@ -92,6 +92,13 @@ export const runSchema = z.looseObject({
   workspaceDisplayName: z.string().nullish(),
   terminalPaneKey: z.string().nullable(),
   terminalPtyId: z.string().nullable(),
+  sessionKind: z.string().nullish().catch(null),
+  chatSessionId: z.string().nullish().catch(null),
+  // Newer hosts only; an unreadable wait must not cost the run its row.
+  waitingForInput: z
+    .object({ kind: z.string(), since: z.number(), detail: z.string().nullish() })
+    .nullish()
+    .catch(null),
   error: z.string().nullable(),
   errorCode: z.string().nullish(),
   errorParams: z.record(z.string(), z.union([z.string(), z.number()])).nullish(),
