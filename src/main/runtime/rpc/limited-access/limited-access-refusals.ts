@@ -29,6 +29,7 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
   'layout',
   'linear',
   'linkPreview',
+  'linkedThread',
   'managedRuntime',
   'managedServer',
   'markdown',
@@ -195,6 +196,7 @@ export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
   'preflight.detectRemoteWindowsTerminalCapabilities',
   'preflight.refreshAgents',
   'host.peerDesktops',
+  'host.pairedEnvironments',
   'runtime.clientEvents.subscribe',
   'runtime.clientEvents.unsubscribe',
   'runtime.automaticWork.status'

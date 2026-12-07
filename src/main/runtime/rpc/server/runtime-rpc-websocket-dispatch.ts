@@ -4,7 +4,7 @@ import type {
   PairingProvisionRelayParams
 } from '../../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import { devicePrincipalOf } from './pairing/device-principal'
-import { pairedCallerScopeOf } from './pairing/runtime-access-lineage'
+import { admitSocketCaller, requestDeviceTokenOf } from './runtime-rpc-socket-caller-admission'
 import { registerSocketDeviceKey } from './runtime-rpc-device-key-registration'
 import { exchangeSocketPairingTicket } from './runtime-rpc-pairing-ticket-exchange'
 import type { AuthenticatedMobileSocket } from '../mobile-socket-wiring'
@@ -177,26 +177,18 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
       return
     }
     const principal = devicePrincipalOf(device)
-    const admission = admitSocketCaller(device, authenticatedSocket?.readOnly, request.method)
+    const admission = admitSocketCaller(
+      device,
+      this.deviceRegistry?.listDevices(),
+      authenticatedSocket?.readOnly,
+      request.method
+    )
     if (admission.refusal) {
       const { code, message, data } = admission.refusal
       reply(JSON.stringify(this.buildError(request.id, code, message, data)))
       return
     }
-    const principal = devicePrincipalOf(device)
-    // Use authenticated scope for dispatcher permissions, never request scope.
-    const callerScope = withReadOnly(
-      pairedCallerScopeOf(device, this.deviceRegistry?.listDevices()),
-      authenticatedSocket?.readOnly
-    )
-    // Refuse before the phone relay below, which forwards without local admission.
-    const readOnlyDenial = callerScope.readOnly
-      ? denyRpcMethodForCaller(callerScope, request.method, undefined)
-      : null
-    if (readOnlyDenial) {
-      reply(JSON.stringify(this.buildError(request.id, 'forbidden', readOnlyDenial)))
-      return
-    }
+    const { callerScope } = admission
 
     // Relay bypasses local dispatcher checks; admit only mobile-allowlisted methods.
     if (device.scope === 'mobile' && MOBILE_RPC_METHOD_ALLOWLIST.has(request.method)) {
