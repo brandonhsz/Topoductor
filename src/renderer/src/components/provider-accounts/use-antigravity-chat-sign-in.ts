@@ -30,7 +30,7 @@ export function chatSignInLine(
   t: Translate = translate
 ): string | null {
   if (otherClients(flow)) {
-    return t('accounts.antigravity.chatOtherWindow', 'Sign-in is in progress in another window.')
+    return t('accounts.antigravity.chatOtherClient', 'Sign-in is in progress in another client.')
   }
   switch (flow?.phase) {
     case 'starting':
@@ -38,10 +38,7 @@ export function chatSignInLine(
     case 'waiting':
       return openFailed
         ? t('accounts.antigravity.chatOpenFailed', 'Copy the link and open it in your browser.')
-        : t(
-            'accounts.antigravity.chatFinishInBrowser',
-            'Finish in your browser, then paste the code.'
-          )
+        : t('accounts.antigravity.chatWaiting', 'Finish signing in in your browser.')
     case 'verifying':
       return t('accounts.antigravity.chatVerifying', 'Finishing sign-in…')
     // A settled flow only stands in until the host answers whether it is signed in.
@@ -78,15 +75,12 @@ function signInAction(
   return auth === 'signedIn' ? 'changeAccount' : 'signIn'
 }
 
-const subscribeToNothing = (): (() => void) => () => {}
-
 const NOT_FOLLOWED: AntigravityChatSignInView = {
   status: 'unknown',
   flow: null,
   auth: 'unknown',
   error: null,
-  openFailed: false,
-  retryIntent: 'signIn'
+  openFailed: false
 }
 
 export function useAntigravityChatSignIn(
@@ -105,12 +99,7 @@ export function useAntigravityChatSignIn(
   )
   const read = (): AntigravityChatSignInView =>
     owner ? readAntigravityChatSignIn(owner) : NOT_FOLLOWED
-  // Panes that follow no host (every non-Antigravity chat) skip this store's publications.
-  return useSyncExternalStore(
-    shown ? subscribeAntigravityChatSignIns : subscribeToNothing,
-    read,
-    read
-  )
+  return useSyncExternalStore(subscribeAntigravityChatSignIns, read, read)
 }
 
 /** Share host auth across Settings layouts; auth stays unknown until a chat or sign-in asks the host. */
@@ -118,8 +107,7 @@ export type AntigravityChatSignInControls = ReturnType<typeof useAntigravityChat
 
 export function useAntigravityChatSignInControls(props: {
   owner: RuntimeClientTarget
-  /** Names the host in a failed read's alert; omitted where no alert shows. */
-  label?: string
+  label: string
   disabled: boolean
 }) {
   const t = useTranslate()
@@ -134,18 +122,16 @@ export function useAntigravityChatSignInControls(props: {
   const failed = t('accounts.antigravity.chatFailed', 'Sign-in failed. Try again.')
   const error = view.error === null ? null : view.error || failed
   const copyFailed = t('accounts.antigravity.chatCopyFailed', 'Could not copy the link.')
-  const readFailed =
-    label === undefined
-      ? null
-      : t('accounts.antigravity.chatReadFailed', 'Could not check the sign-in on {{host}}.', {
-          host: label
-        })
+  const readFailed = t(
+    'accounts.antigravity.chatReadFailed',
+    'Could not check the sign-in on {{host}}.',
+    { host: label }
+  )
   const ownFlow = running(flow) && flow.flowId !== null
   const action = signInAction(flow, auth, error)
   const line = status === 'known' ? chatSignInLine(flow, auth, openFailed, t) : null
   return {
     flow,
-    known: status === 'known',
     auth: status === 'known' ? auth : 'unknown',
     signingIn: running(flow),
     ownFlow,
@@ -162,14 +148,11 @@ export function useAntigravityChatSignInControls(props: {
     copyLabel: t('accounts.antigravity.chatCopyLink', 'Copy sign-in link'),
     signInDisabled: props.disabled || pending || status !== 'known' || otherClients(flow),
     recoveryDisabled: props.disabled || pending || otherClients(flow),
-    start: () =>
-      act(() => startAntigravityChatSignIn(owner, action === 'retry' ? view.retryIntent : action)),
-    /** Signs agy in to another Google account; the host saves both logins. */
-    addAccount: () => act(() => startAntigravityChatSignIn(owner, 'changeAccount')),
+    start: () => act(() => startAntigravityChatSignIn(owner)),
     cancel: () => act(() => cancelAntigravityChatSignIn(owner)),
-    send: (pasted: string, refused: (message: string) => void) =>
+    send: (callbackUrl: string, refused: (message: string) => void) =>
       act(async () => {
-        const refusal = await completeAntigravityChatSignIn(owner, pasted)
+        const refusal = await completeAntigravityChatSignIn(owner, callbackUrl)
         if (refusal !== null) {
           refused(refusal || failed)
         }

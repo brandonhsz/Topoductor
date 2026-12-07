@@ -1,8 +1,4 @@
-import {
-  appendChunkedAntigravityTranscripts,
-  completeAntigravityTranscriptPairs,
-  recordChunkOnlyAntigravityLogsDir
-} from './antigravity-transcript-candidates'
+import { completeAntigravityTranscriptPairs } from './antigravity-transcript-candidates'
 import { recordAntigravityArtifactPath } from './antigravity-session-artifacts'
 import { ANTIGRAVITY_HISTORY_ROOTS } from '../../../../shared/antigravity-session-origin'
 import { homedir } from 'node:os'
@@ -10,24 +6,24 @@ import { join } from 'node:path'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import {
   isAntigravityTranscriptPath,
-  shouldDescendAntigravityBrainDirectory,
-  shouldDescendAntigravityLogsDirectory
+  shouldDescendAntigravityBrainDirectory
 } from './session-scanner-antigravity-paths'
 import { discoverFiles } from '../../session-scanner-discovery'
-import type { AiVaultAgentSource } from '../../session-scanner-agent-sources'
 import type { AiVaultScanOptions, SessionFileDiscovery } from '../../session-scanner-types'
 import { scopeWalksAgentFiles } from '../../session-scope-cwd'
 
-export function antigravityBrainRootDirs(
+export function antigravityDiscoveries(
   options: AiVaultScanOptions,
-  wslHomeDirs: readonly string[]
-): string[] {
+  wslHomeDirs: readonly string[],
+  limit: number,
+  issues: AiVaultScanIssue[]
+): Promise<SessionFileDiscovery>[] {
   const origins =
     options.includeAntigravityIdeSessions === true
       ? ANTIGRAVITY_HISTORY_ROOTS
       : (['antigravity-cli'] as const)
   const home = options.antigravityAppHome ?? homedir()
-  return [
+  const rootDirs = [
     options.antigravityBrainDir ?? join(home, '.gemini', 'antigravity-cli', 'brain'),
     ...(options.includeAntigravityIdeSessions === true &&
     (!options.antigravityBrainDir || options.antigravityAppHome)
@@ -43,53 +39,21 @@ export function antigravityBrainRootDirs(
       origins.map((origin) => join(homeDir, '.gemini', origin, 'brain'))
     )
   ]
-}
-
-export const ANTIGRAVITY_SESSION_SOURCE: AiVaultAgentSource = {
-  rootDirs: antigravityBrainRootDirs,
-  extensions: ['.jsonl'],
-  filePredicate: isAntigravityTranscriptPath,
-  directoryPredicate: shouldDescendAntigravityBrainDirectory
-}
-
-export function antigravityDiscoveries(
-  options: AiVaultScanOptions,
-  wslHomeDirs: readonly string[],
-  limit: number,
-  issues: AiVaultScanIssue[]
-): Promise<SessionFileDiscovery>[] {
-  const rootDirs = antigravityBrainRootDirs(options, wslHomeDirs)
-  const keepScopeFiles = scopeWalksAgentFiles('antigravity', options.scopePaths)
   return rootDirs.map((rootDir) => {
     const antigravityArtifactPaths = new Map<string, string>()
-    const chunkOnlyLogsDirs: string[] = []
     return discoverFiles({
       rootDir,
       limit,
       agent: 'antigravity',
       issues,
-      extensions: [...ANTIGRAVITY_SESSION_SOURCE.extensions],
-      filePredicate: ANTIGRAVITY_SESSION_SOURCE.filePredicate,
-      directoryPredicate: shouldDescendAntigravityLogsDirectory,
-      onDirectoryEntries: (dirPath, entries) => {
-        recordAntigravityArtifactPath(antigravityArtifactPaths, rootDir, dirPath, entries)
-        recordChunkOnlyAntigravityLogsDir(chunkOnlyLogsDirs, rootDir, dirPath, entries)
-      },
-      keepScopeFiles,
-      statCache: options.statCache,
+      extensions: ['.jsonl'],
+      filePredicate: isAntigravityTranscriptPath,
+      directoryPredicate: shouldDescendAntigravityBrainDirectory,
+      onDirectoryEntries: (dirPath, entries) =>
+        recordAntigravityArtifactPath(antigravityArtifactPaths, rootDir, dirPath, entries),
+      keepScopeFiles: scopeWalksAgentFiles('antigravity', options.scopePaths),
       signal: options.signal
     })
-      .then((discovery) =>
-        appendChunkedAntigravityTranscripts(
-          discovery,
-          chunkOnlyLogsDirs,
-          limit,
-          keepScopeFiles,
-          issues,
-          options.signal,
-          options.statCache
-        )
-      )
       .then((discovery) => completeAntigravityTranscriptPairs(discovery, issues))
       .then((discovery) => ({ ...discovery, antigravityArtifactPaths }))
   })
