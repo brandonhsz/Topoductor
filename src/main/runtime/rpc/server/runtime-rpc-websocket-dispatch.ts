@@ -4,7 +4,8 @@ import type {
   PairingGetEndpointsParams,
   PairingProvisionRelayParams
 } from '../../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
-import { callerScopeOf, devicePrincipalOf } from './pairing/device-principal'
+import { devicePrincipalOf } from './pairing/device-principal'
+import { pairedCallerScopeOf } from './pairing/runtime-access-lineage'
 import { registerSocketDeviceKey } from './runtime-rpc-device-key-registration'
 import { exchangeSocketPairingTicket } from './runtime-rpc-pairing-ticket-exchange'
 import type { AuthenticatedMobileSocket } from '../mobile-socket-wiring'
@@ -189,7 +190,10 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
     }
     const principal = devicePrincipalOf(device)
     // Use authenticated scope for dispatcher permissions, never request scope.
-    const callerScope = withReadOnly(callerScopeOf(device), authenticatedSocket?.readOnly)
+    const callerScope = withReadOnly(
+      pairedCallerScopeOf(device, this.deviceRegistry?.listDevices()),
+      authenticatedSocket?.readOnly
+    )
     // Refuse before the phone relay below, which forwards without local admission.
     const readOnlyDenial = callerScope.readOnly
       ? denyRpcMethodForCaller(callerScope, request.method, undefined)

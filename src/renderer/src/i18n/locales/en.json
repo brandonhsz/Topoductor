@@ -9267,7 +9267,8 @@
           "noActiveLinks": "No active links.",
           "createdAt": "Created {{value0}}",
           "revoke": "Revoke",
-          "legacyEncryption": "Last used with older encryption. Update Topo where this link is used."
+          "legacyEncryption": "Last used with older encryption. Update Topo where this link is used.",
+          "accessFor": "Access for {{value0}}"
         },
         "RuntimeEnvironmentsPane": {
           "af53761f31": "Cancel",
@@ -9372,7 +9373,9 @@
           "accessLinkHelp": "Paste this into Add server on the other Topo.",
           "staleAddressCreate": "The connection address changed. Create a new link for {{address}}.",
           "linkExpired": "Link expired",
-          "unusedLinkExpires": "Unused link expires at {{time}}"
+          "unusedLinkExpires": "Unused link expires at {{time}}",
+          "accessLabel": "Access",
+          "accessChangeFailed": "Could not change this link’s access."
         },
         "Settings": {
           "3bf149e873": "Project Settings > {{value0}}",
@@ -14100,6 +14103,12 @@
           "approveLabel": "Approve {{code}}",
           "approve": "Approve",
           "checkCode": "Approve only when the code matches the one the waiting device shows."
+        },
+        "RuntimeAccessModeToggle": {
+          "full": "Full",
+          "limited": "Limited",
+          "limitedHelp": "Can create workspaces, terminals and agent sessions here and use only those. No access to this computer’s own workspaces, projects, settings, accounts or skills; setup scripts never run.",
+          "fullHelp": "Can use everything on this Topo, as you can."
         }
       },
       "right": {

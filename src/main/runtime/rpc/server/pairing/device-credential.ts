@@ -4,6 +4,7 @@ import type { RuntimePairingReach } from '../../../../../shared/runtime-pairing-
 import type { TokenDeviceEntry } from './device-entry'
 import { validGrants } from './device-registry-row-validation'
 import type { RuntimeDeviceGrant } from '../../rpc-method-permission'
+import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 
 export function mintDeviceCredential(): { deviceId: string; token: string } {
   return { deviceId: randomUUID(), token: randomBytes(24).toString('hex') }
@@ -15,7 +16,8 @@ export function mintTokenDevice(
   scope: DeviceScope,
   pairingReach: RuntimePairingReach,
   grants: readonly RuntimeDeviceGrant[],
-  offerTtlMs?: number
+  offerTtlMs?: number,
+  access: RuntimeAccessMode = 'full'
 ): TokenDeviceEntry {
   const validatedGrants = validGrants(grants, scope)
   const pairedAt = Date.now()
@@ -29,6 +31,7 @@ export function mintTokenDevice(
     ticket: true,
     pairingReach,
     ...(validatedGrants ? { grants: validatedGrants } : {}),
+    ...(access === 'limited' && scope === 'runtime' ? { access } : {}),
     ...(offerTtlMs !== undefined ? { offerExpiresAt: pairedAt + offerTtlMs } : {})
   }
 }
