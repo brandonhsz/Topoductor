@@ -15,7 +15,7 @@ export async function serveSignedContent(env: Env, token: string, path: string |
       'content-type': object.httpMetadata?.contentType || 'application/octet-stream',
       'cache-control': 'private, max-age=300',
       'x-content-type-options': 'nosniff',
-      'content-security-policy': 'frame-ancestors *',
+      // No frame-ancestors: its `*` excludes file:, the desktop renderer's scheme, and blanks the frame.
       // The token is in the path; keep it out of Referer headers sent by the page.
       'referrer-policy': 'no-referrer'
     }
