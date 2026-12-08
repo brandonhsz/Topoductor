@@ -1,7 +1,9 @@
 import { PHONE_RELAY_CONNECT_BUDGET_MS } from '../../../shared/remote-runtime/recipe-vm-wake'
-import { verifyRelayedGitHubAuthority } from './relay-github-authority'
+import {
+  relayedFailureUnavailable,
+  verifyRelayedPhoneAuthority
+} from './relay-antigravity-generation'
 import { createRelayedBrowserTab } from './relayed-browser-tab-create'
-import { GITHUB_EXACT_OPERATION_UNSUPPORTED } from '../../../shared/github/work-item-target'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { randomUUID } from 'node:crypto'
 import type { RpcRequest } from '../rpc/core'
@@ -118,7 +120,7 @@ export class MobileDesktopRelay {
           ) {
             return
           }
-          const verification = verifyRelayedGitHubAuthority({
+          const verification = verifyRelayedPhoneAuthority({
             method: request.method,
             frame: outgoing,
             socket,
@@ -137,9 +139,7 @@ export class MobileDesktopRelay {
             const reply = link.replies.text(
               failure(
                 request.id,
-                request.method === 'browser.tabCreate' ||
-                  request.method === 'status.get' ||
-                  (error instanceof Error && error.message === GITHUB_EXACT_OPERATION_UNSUPPORTED)
+                relayedFailureUnavailable(request.method, error)
                   ? 'remote_runtime_unavailable'
                   : 'runtime_source_mismatch',
                 error instanceof Error

@@ -209,5 +209,20 @@ plugin prompt, AppImage env y el padding del launch card.
       instalación de agy por Topo.
 - [~] Fuera del lote por falta de infraestructura: cambio de cuenta desde el teléfono, preguntar o
   mover terminales de agy no vistas al cambiar de cuenta, liberar chats limitados por cuota.
+- [x] CI verde y merge (#76).
+- [x] Siguiente: desde #51255 (Lote 12).
+
+## Lote 12 — upstream `4b75a7e070f` → `81406091854` (2026-12-02)
+
+Excluidos: relay y agente retenido, historial acotado en reemplazos (43e8b87), política general de
+proveedores ocultos o deshabilitados (89dc0c7, 12378da), hold de cuenta por límite de uso, avatares
+y bots, i18n de upstream.
+
+- [x] Login vencido de agy en cuentas y refresco del estado de sesión en todos los chats.
+- [x] Uso de Antigravity reactivado (carril propio) y agy headless para generación (toolFree).
+- [x] Sesiones ACP envenenadas, cursor de reanudación y aviso de agy desactualizado (< 1.5.15).
+- [x] Borrado de sesiones Antigravity en ai-vault con testigo; carrusel de imágenes en markdown.
+- [~] Fuera del lote: actualizar el CLI de agy desde la app y la comprobación de uso obsoleto
+  (#53790).
 - [ ] CI verde y merge.
-- [ ] Siguiente: desde #51255 (requiere portar la infraestructura de cuentas que falta).
+- [ ] Siguiente: posterior a `81406091854` (las dependencias faltantes suben a ~750).

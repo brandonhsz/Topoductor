@@ -15,7 +15,6 @@ import { rejectedAcpDispatch } from '../turns/acp-dispatch-rejection'
 import type { AcpStructuredSession } from './acp-structured-session-contract'
 
 import { applyAcpMessageOptions } from '../turns/acp-message-execution-options'
-import { AgentSessionOptionRejectedError } from '../../native-chat/agent-session-wire/options/structured-agent-session-option-error'
 import * as stop from '../turns/acp-structured-stop'
 import { acpDispatchPrompt } from '../turns/acp-prompt-content'
 import {
@@ -23,7 +22,7 @@ import {
   type AcpStructuredSessionAdapterDeps
 } from './acp-structured-session-adapter-deps'
 import { readAcpLiveOptions } from '../options/acp-live-options'
-import { acpControlsSettled, writeAcpSessionOption } from '../options/acp-session-option-write'
+import { acpControlsSettled, applyAcpSessionOption } from '../options/acp-session-option-write'
 import { acpOptionWriteBound, withAcpModelFallback } from '../turns/acp-model-command'
 import { stopAcpChildren, acpChildStopCapabilities } from '../turns/acp-structured-child-stop'
 import * as childState from './children/acp-structured-child'
@@ -174,19 +173,10 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
   answerPrompt: SessionAdapter['answerPrompt'] = (input) =>
     this.live(input.sessionId).prompts.answer(input)
 
-  async setOption(input: SetOptionInput) {
+  setOption = (input: SetOptionInput) => {
     const session = this.live(input.sessionId)
-    const write = session.options.write(input.key, input.value)
-    if (!write) {
-      throw new AgentSessionOptionRejectedError(
-        `${session.spec.agent} offers no session option named ${input.key}`
-      )
-    }
-    session.options.notePick(input.key)
     // Bound option writes so they cannot hold the session queue indefinitely.
-    const bound = { ...this.writeBound(session, input.signal), key: input.key, value: input.value }
-    await writeAcpSessionOption(session.connection, session.options, write, bound)
-    return session.options.reported()
+    return applyAcpSessionOption(session, input, this.writeBound(session, input.signal))
   }
 
   private writeBound = (session: AcpStructuredSession, signal?: AbortSignal) =>

@@ -1,7 +1,7 @@
 import { execFile } from 'node:child_process'
 import { promisify } from 'node:util'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import { containedDeleteCommand } from '../../wsl/filesystem/wsl-contained-delete'
+import { containedBatchDeleteCommand } from '../../wsl/filesystem/wsl-contained-delete'
 import { parseWslPath } from '../../wsl/filesystem/unc-path-access'
 
 const execFileAsync = promisify(execFile)
@@ -61,7 +61,10 @@ exec /usr/bin/stat "$@"
     const approvedRoot = `${fixtureRoot}/race/vault`
     const target = parseWslPath(unc(`${approvedRoot}/session.json`))
     const command = target
-      ? containedDeleteCommand(target, [unc(approvedRoot)], parseWslPath, false)
+      ? containedBatchDeleteCommand(
+          [{ target, approvedRoots: [unc(approvedRoot)], recursive: false }],
+          parseWslPath
+        )
       : null
     expect(command).not.toBeNull()
 
@@ -95,7 +98,10 @@ exec /usr/bin/stat "$@"
     const approvedRoot = `${fixtureRoot}/execute-only/vault`
     const target = parseWslPath(unc(`${approvedRoot}/session.json`))
     const command = target
-      ? containedDeleteCommand(target, [unc(approvedRoot)], parseWslPath, false)
+      ? containedBatchDeleteCommand(
+          [{ target, approvedRoots: [unc(approvedRoot)], recursive: false }],
+          parseWslPath
+        )
       : null
     expect(command).not.toBeNull()
 

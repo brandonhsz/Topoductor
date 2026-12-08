@@ -11,6 +11,7 @@ import type {
   AgentSessionJournalIdentity
 } from '../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentJournalDispatchRejection } from '../../../shared/agent-session/failures/agent-session-failure-words'
+import type { AgentSessionProviderHandle } from '../../../shared/agent-session/lifecycle/agent-session-provider-handle'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import type { ConnectAcpAgent } from '../process/acp-structured-connection'
 import type { AgentChildWorkEvidence } from '../../../shared/agent-status/child-work/agent-status-child-work-evidence'
@@ -53,6 +54,11 @@ export type AcpStructuredSessionAdapterDeps = {
       | { state: 'unknown'; reason: string }
     )
   ) => void
+  persistResumePoint?: (input: {
+    sessionId: string
+    fence: number
+    handle: AgentSessionProviderHandle
+  }) => Promise<void>
   logger?: StructuredAgentSessionLogger
   now?: () => number
   mintGeneration?: () => string

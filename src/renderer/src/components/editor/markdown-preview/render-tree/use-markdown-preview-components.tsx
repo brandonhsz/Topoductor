@@ -22,6 +22,12 @@ import type { MarkdownPreviewFoundation } from '../surface/use-markdown-preview-
 import type { MarkdownPreviewReviewActions } from '../review/use-markdown-preview-review-actions'
 import type { MarkdownPreviewViewport } from '../viewport/use-markdown-preview-viewport'
 import { useLocalImageSrc } from '../../document-images/useLocalImageSrc'
+import { DocumentMarkdownImageCarousel } from '../../document-images/MarkdownImageCarousel'
+import {
+  hasMarkdownCarouselCodeClass,
+  parseMarkdownImageCarousel
+} from '../../../../../../shared/markdown/markdown-carousel'
+import { getMarkdownPreviewTreeText } from './markdown-preview-tree-content'
 import { documentResourceAccess } from '@/lib/local-file-access'
 import { MarkdownGitHubCallout } from '@/components/markdown-github-callout'
 import { readGitHubCalloutKind } from '../../../../../../shared/github/github-callouts'
@@ -73,6 +79,30 @@ export function useMarkdownPreviewComponents({
   return useMemo(() => {
     // Why: preview images come from document text, so main limits them to the document's roots.
     const imageAccess = documentResourceAccess(filePath)
+    const carouselImageContext = { filePath, runtimeContext: imageRuntimeContext }
+    const handleImageModifierClick = (
+      event: React.MouseEvent<HTMLImageElement>,
+      src: string | undefined
+    ): boolean => {
+      if (
+        !isMarkdownPreviewOpenModifier(event, isMac) ||
+        !src ||
+        !sourceRoutingWorktreeId ||
+        !worktreeRoot
+      ) {
+        return false
+      }
+      event.preventDefault()
+      event.stopPropagation()
+      void activateMarkdownLink(src, {
+        sourceFilePath: filePath,
+        worktreeId: sourceRoutingWorktreeId,
+        worktreeRoot,
+        runtimeEnvironmentId: resolvedSourceRuntimeEnvironmentId,
+        sourceOwner
+      })
+      return true
+    }
     const linkContext = {
       isMac,
       sourceOwner,
@@ -151,27 +181,14 @@ export function useMarkdownPreviewComponents({
           imageRuntimeContext,
           imageAccess
         )
-        const handleImageClick = (event: React.MouseEvent<HTMLImageElement>): void => {
-          if (!isMarkdownPreviewOpenModifier(event, isMac)) {
-            return
-          }
-
-          if (!src || !sourceRoutingWorktreeId || !worktreeRoot) {
-            return
-          }
-
-          event.preventDefault()
-          event.stopPropagation()
-          void activateMarkdownLink(src, {
-            sourceFilePath: filePath,
-            worktreeId: sourceRoutingWorktreeId,
-            worktreeRoot,
-            runtimeEnvironmentId: resolvedSourceRuntimeEnvironmentId,
-            sourceOwner
-          })
-        }
-
-        return <img {...props} src={resolvedSrc} alt={alt ?? ''} onClick={handleImageClick} />
+        return (
+          <img
+            {...props}
+            src={resolvedSrc}
+            alt={alt ?? ''}
+            onClick={(event) => void handleImageModifierClick(event, src)}
+          />
+        )
       },
       code: ({ className, children, ...props }) => {
         if (hasMermaidCodeClass(className)) {
@@ -190,19 +207,31 @@ export function useMarkdownPreviewComponents({
         )
       },
       pre: ({ node, children, ...props }) => {
-        const isMermaid = node?.children.some(
-          (child) =>
-            child.type === 'element' &&
-            child.tagName === 'code' &&
-            Array.isArray(child.properties.className) &&
-            child.properties.className.some(hasMermaidCodeClass)
+        const code = node?.children.find(
+          (child) => child.type === 'element' && child.tagName === 'code'
         )
+        const classes =
+          code?.type === 'element' && Array.isArray(code.properties.className)
+            ? code.properties.className
+            : []
+        const images =
+          code && classes.some(hasMarkdownCarouselCodeClass)
+            ? parseMarkdownImageCarousel(getMarkdownPreviewTreeText(code))
+            : null
         return wrapAnnotatedBlock(
           'pre',
           node,
-          <CodeBlockCopyButton {...props} wrapInPre={!isMermaid}>
-            {children}
-          </CodeBlockCopyButton>
+          images ? (
+            <DocumentMarkdownImageCarousel
+              images={images}
+              imageContext={carouselImageContext}
+              onModifierClick={handleImageModifierClick}
+            />
+          ) : (
+            <CodeBlockCopyButton {...props} wrapInPre={!classes.some(hasMermaidCodeClass)}>
+              {children}
+            </CodeBlockCopyButton>
+          )
         )
       },
       p: ({ node, children, ...props }) =>

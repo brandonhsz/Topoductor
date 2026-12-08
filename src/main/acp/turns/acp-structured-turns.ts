@@ -269,7 +269,7 @@ export class AcpStructuredTurns {
     } else {
       lane.apply(lane.translator.promptFailed(send.clientMessageId, error, this.deps.now()))
     }
-    const lost = lane.translator.sessionLost(error)
+    const lost = lane.translator.sessionLost(error) && !this.deps.keepSessionAfterLoss?.(error)
     // Held steers must not reach the dead session.
     this.ended ||= lost
     this.finish(send)

@@ -107,7 +107,8 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     return null
   }
 
-  const { claude, codex, gemini, opencodeGo, kimi, minimax, grok, cursor, zcode } = rateLimits
+  const { claude, codex, gemini, antigravity, opencodeGo, kimi, minimax, grok, cursor, zcode } =
+    rateLimits
   const muse = rateLimits.muse
 
   // Use owner-specific durable setup flags; viewer credentials cannot establish remote configuration.
@@ -124,6 +125,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const visibleCodex = getVisibleUsageProvider('codex', codex, usageSettings)
   const visibleGemini = getVisibleUsageProvider('gemini', gemini, usageSettings)
   const visibleKimi = getVisibleUsageProvider('kimi', kimi, usageSettings)
+  const visibleAntigravity = getVisibleUsageProvider('antigravity', antigravity, usageSettings)
   const visibleMiniMax = getVisibleUsageProvider('minimax', minimax, usageSettings)
   const visibleGrok = getVisibleUsageProvider('grok', grok, usageSettings)
   const visibleCursor = getVisibleUsageProvider('cursor', cursor, usageSettings)
@@ -145,6 +147,10 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     visibleKimi !== null &&
     statusBarItems.includes('kimi') &&
     isStatusBarItemAvailable('kimi', detectedAgentIds)
+  const showAntigravity =
+    visibleAntigravity !== null &&
+    statusBarItems.includes('antigravity') &&
+    isStatusBarItemAvailable('antigravity', detectedAgentIds)
   // MiniMax supports cookie/API-key usage without an installed CLI.
   const showMiniMax = visibleMiniMax !== null && statusBarItems.includes('minimax')
   const showGrok =
@@ -175,6 +181,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     showClaude ||
     showCodex ||
     showGemini ||
+    showAntigravity ||
     showOpencodeGo ||
     showKimi ||
     showMiniMax ||
@@ -185,7 +192,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const anyVisible = hasVisibleUsageMeters || showResourceUsage
   // Why: include Settings so durable managed accounts count — a configured user isn't shown the empty state while snapshots hydrate.
   const isEmptyUsageState = isUsageEmptyState(
-    { claude, codex, gemini, opencodeGo, kimi, minimax, grok, cursor, zcode, muse },
+    { claude, codex, gemini, antigravity, opencodeGo, kimi, minimax, grok, cursor, zcode, muse },
     usageSettings
   )
   // Why: one-time nudge — once dismissed, stays hidden even if providers reconnect later.
@@ -194,6 +201,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     claude?.status === 'fetching' ||
     codex?.status === 'fetching' ||
     gemini?.status === 'fetching' ||
+    antigravity?.status === 'fetching' ||
     opencodeGo?.status === 'fetching' ||
     kimi?.status === 'fetching' ||
     minimax?.status === 'fetching' ||
@@ -212,6 +220,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     showClaude ? visibleClaude : null,
     showCodex ? visibleCodex : null,
     showGemini ? visibleGemini : null,
+    showAntigravity ? visibleAntigravity : null,
     showOpencodeGo ? visibleOpencodeGo : null,
     showKimi ? visibleKimi : null,
     showMiniMax ? visibleMiniMax : null,

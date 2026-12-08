@@ -78,14 +78,17 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
       kimi: this.state.kimi,
       minimax: this.state.minimax,
       grok: this.state.grok,
+      antigravity: this.state.antigravity,
       cursor: this.state.cursor,
       zcode: this.state.zcode,
       muse: this.state.muse
     }
-    // A hidden Muse meter keeps an idle snapshot, which must not force a full refresh on every focus.
+    // Hidden Muse/Antigravity meters keep idle snapshots, which must not force a full refresh on every focus.
     const museEnabled = this.museUsageEnabledResolver?.() ?? true
+    const antigravityEnabled = this.isAntigravityUsageEnabled()
     return Object.entries(byProvider)
       .filter(([provider]) => provider !== 'muse' || museEnabled)
+      .filter(([provider]) => provider !== 'antigravity' || antigravityEnabled)
       .map(([provider, limits]) => ({
         provider: provider as ActiveRateLimitProvider,
         limits
@@ -95,6 +98,9 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
   protected getActiveWindowRefreshPlan(now: number): ActiveWindowRefreshPlan {
     const retryableFailures: ActiveRateLimitProvider[] = []
     for (const { provider, limits } of this.getActiveProviderState()) {
+      if (provider === 'antigravity' && this.isAntigravityFetching) {
+        continue
+      }
       if (!limits || limits.status === 'idle' || limits.status === 'fetching') {
         return { kind: 'full' }
       }
@@ -140,29 +146,37 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
     }
     if (plan.kind === 'full') {
       // Full fetches retry failures too; restart clocks only if one can start, never for an in-flight no-op.
-      if (!this.isFetching) {
-        const now = Date.now()
-        for (const { provider, limits } of this.getActiveProviderState()) {
-          if (limits?.status === 'error') {
-            this.lastActiveFailureRetryAtByProvider[provider] = now
-          }
+      const now = Date.now()
+      for (const { provider, limits } of this.getActiveProviderState()) {
+        if (limits?.status !== 'error') {
+          continue
+        }
+        const canStart = provider === 'antigravity' ? !this.isAntigravityFetching : !this.isFetching
+        if (canStart) {
+          this.lastActiveFailureRetryAtByProvider[provider] = now
         }
       }
       await this.fetchAll()
       return
     }
 
+    const sharedProviders = plan.providers.filter((provider) => provider !== 'antigravity')
+    if (plan.providers.includes('antigravity') && !this.isAntigravityFetching) {
+      this.lastActiveFailureRetryAtByProvider.antigravity = Date.now()
+      void this.fetchAntigravityOnly().catch(() => {})
+    }
+
     // In-flight work already refreshes this data; preserve retry allowance for the next activation.
-    if (this.isFetching) {
+    if (sharedProviders.length === 0 || this.isFetching) {
       return
     }
 
     const now = Date.now()
-    for (const provider of plan.providers) {
+    for (const provider of sharedProviders) {
       this.lastActiveFailureRetryAtByProvider[provider] = now
     }
 
-    const canRefreshIndividually = plan.providers.every((provider) =>
+    const canRefreshIndividually = sharedProviders.every((provider) =>
       INDIVIDUALLY_REFRESHABLE_PROVIDERS.has(provider)
     )
     if (!canRefreshIndividually) {
@@ -171,13 +185,13 @@ export abstract class RateLimitServicePolling extends RateLimitServiceFetchQueue
     }
 
     // Dedicated cycles retry failing providers without rereading healthy debounced siblings.
-    if (plan.providers.includes('claude')) {
+    if (sharedProviders.includes('claude')) {
       await this.fetchClaudeOnly()
     }
-    if (plan.providers.includes('codex')) {
+    if (sharedProviders.includes('codex')) {
       await this.fetchCodexOnly()
     }
-    if (plan.providers.includes('grok')) {
+    if (sharedProviders.includes('grok')) {
       await this.fetchGrokOnly()
     }
   }

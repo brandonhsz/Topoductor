@@ -4,6 +4,8 @@ import { credential, harness } from '../../../../antigravity/native-account-test
 import { antigravityHostCatalogFingerprints } from '../../../../antigravity/antigravity-host-acp'
 import { agentModelCatalogStore as store } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-store'
 import { parseAgyModelListing } from '../../../../antigravity/antigravity-model-listing'
+import { antigravityChatSignIn } from '../../../../antigravity/antigravity-chat-account'
+import { AgentModelCatalogUnavailableError } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
 
 const agy = vi.hoisted(() => new Map<string, unknown>())
 vi.mock('../../../../antigravity/native-account-host', () => ({
@@ -60,4 +62,24 @@ it("selecting a WSL distro's account reads its agy login only as the switch need
     context
   )
   expect(vi.mocked(wsl.backend.read).mock.calls.length).toBe(2)
+})
+
+it('selecting another host account clears stale notSignedIn catalog failures and bumps sign-in revision', async () => {
+  const host = await accounts()
+  agy.set('host', host.service)
+  const [hostAgy] = antigravityHostCatalogFingerprints()
+  await store.refresh(hostAgy!, 'antigravity', () =>
+    Promise.reject(new AgentModelCatalogUnavailableError({ reason: 'notSignedIn' }))
+  )
+  expect(store.failure(hostAgy!)).not.toBeNull()
+  antigravityChatSignIn.set({ auth: 'signedOut', flow: null })
+  const before = antigravityChatSignIn.get()
+  if ('stream' in select) {
+    throw new Error('select streams')
+  }
+  await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
+  expect(store.failure(hostAgy!)).toBeNull()
+  const after = antigravityChatSignIn.get()
+  expect(after.revision).toBeGreaterThan(before.revision)
+  expect(after.value.auth).not.toBe('signedOut')
 })

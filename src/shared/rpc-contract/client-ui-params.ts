@@ -181,8 +181,9 @@ export const UiUpdateFields = z
     _portsStatusBarDefaultAdded: z.boolean().optional(),
     _kimiStatusBarDefaultAdded: z.boolean().optional(),
     _minimaxStatusBarDefaultAdded: z.boolean().optional(),
-    // Retired with Antigravity usage; older clients still send it.
+    // Legacy flag from before Antigravity usage was retired; older clients still send it.
     _antigravityStatusBarDefaultAdded: z.boolean().optional(),
+    _antigravityStatusBarDefaultRestored: z.boolean().optional(),
     _grokStatusBarDefaultAdded: z.boolean().optional(),
     _cursorStatusBarDefaultAdded: z.boolean().optional(),
     _zcodeStatusBarDefaultAdded: z.boolean().optional(),

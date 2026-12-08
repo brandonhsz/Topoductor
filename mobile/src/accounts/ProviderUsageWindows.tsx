@@ -10,6 +10,12 @@ import {
   UsageBar,
   type ProviderRateLimits
 } from '../components/AccountUsage'
+import {
+  createPoolGroupLabelIndex,
+  formatPoolLabel,
+  isGroupedUsagePool,
+  type PoolGroupLabelIndex
+} from '../../../src/shared/agent-usage/display/grouped-usage-pool'
 import type { Translate } from '../i18n/mobile-i18n'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { spacing } from '../theme/mobile-theme'
@@ -22,20 +28,7 @@ const EMPTY_SECTIONS: UsageWindowSection[] = [
   { kind: 'weekly', window: null }
 ]
 
-// The desktop roster's labels, except 5h and 7d use mobile's translated copy (desktop shows 7d as "wk").
-function getWindowLabel(section: UsageWindowSection, t: Translate): string {
-  if (section.kind === 'bucket') {
-    return section.name
-  }
-  if (section.kind === 'fableWeekly') {
-    return t('accounts.screen.fableWindow', 'Fable')
-  }
-  if (section.kind === 'mcp') {
-    return t('accounts.screen.mcpWindow', 'MCP')
-  }
-  const minutes =
-    section.window?.windowMinutes ??
-    (section.kind === 'session' ? SESSION_WINDOW_MINUTES : WEEKLY_WINDOW_MINUTES)
+function formatWindowLength(minutes: number, t: Translate): string {
   if (minutes === SESSION_WINDOW_MINUTES) {
     return t('accounts.screen.sessionWindow', '5h')
   }
@@ -43,6 +36,30 @@ function getWindowLabel(section: UsageWindowSection, t: Translate): string {
     return t('accounts.screen.weeklyWindow', '7d')
   }
   return formatWindowLabel(minutes)
+}
+
+// The desktop roster's labels, except 5h and 7d use mobile's translated copy (desktop shows 7d as "wk").
+function getWindowLabel(
+  section: UsageWindowSection,
+  poolLabels: PoolGroupLabelIndex,
+  t: Translate
+): string {
+  if (section.kind === 'bucket') {
+    return isGroupedUsagePool(section.window)
+      ? formatPoolLabel(section.window, poolLabels, (minutes) => formatWindowLength(minutes, t))
+      : section.name
+  }
+  if (section.kind === 'fableWeekly') {
+    return t('accounts.screen.fableWindow', 'Fable')
+  }
+  if (section.kind === 'mcp') {
+    return t('accounts.screen.mcpWindow', 'MCP')
+  }
+  return formatWindowLength(
+    section.window?.windowMinutes ??
+      (section.kind === 'session' ? SESSION_WINDOW_MINUTES : WEEKLY_WINDOW_MINUTES),
+    t
+  )
 }
 
 /** One bar per usage window desktop shows for this provider. */
@@ -59,6 +76,8 @@ export function ProviderUsageWindows({
   showEmptyWindows?: boolean
 }) {
   const t = useMobileTranslation()
+  const buckets = limits?.buckets ?? []
+  const poolLabels = createPoolGroupLabelIndex(buckets)
   const sections = (limits ? getUsageWindowSections(limits) : EMPTY_SECTIONS).filter(
     (section) => showEmptyWindows || section.window !== null
   )
@@ -75,7 +94,7 @@ export function ProviderUsageWindows({
         return (
           <UsageBar
             key={`${name}:${occurrence}`}
-            label={getWindowLabel(section, t)}
+            label={getWindowLabel(section, poolLabels, t)}
             usedPercent={bar.usedPercent}
             unavailable={bar.unavailable}
             loading={bar.loading}

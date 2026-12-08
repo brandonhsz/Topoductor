@@ -110,7 +110,6 @@ export function runLocalSourceControlPlan(
     let stderrBytes = 0
     let outputLimitExceeded = false
     let settled = false
-    let canceledByUser = false
     const laneKey = localGenerationLaneKey(operation, cwd)
     let timer: ReturnType<typeof setTimeout> | null = null
     let terminal = false
@@ -145,7 +144,6 @@ export function runLocalSourceControlPlan(
       markClosedAfterTermination()
     }
     const cancel = (): void => {
-      canceledByUser = true
       startTermination()
       finalize({
         success: false,
@@ -209,12 +207,7 @@ export function runLocalSourceControlPlan(
       stop.abort()
       child.off?.('close', onClose)
       markClosedAfterTermination()
-      if (canceledByUser) {
-        finalize({
-          success: false,
-          error: 'Generation canceled.',
-          canceled: true
-        })
+      if (settled) {
         return
       }
       if (outputLimitExceeded) {

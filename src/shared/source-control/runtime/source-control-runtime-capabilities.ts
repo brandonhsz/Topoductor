@@ -24,9 +24,15 @@ export const GITLAB_READY_FOR_REVIEW_UPDATE_REQUIRED_MESSAGE =
 export const GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY = 'gitlab.listMRs.involvement.v1' as const
 export const GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE =
   'Filtering merge requests by you requires a newer Topo server. Update the server and try again.'
-// Still advertised so older clients send a saved Antigravity choice here, where it falls back.
+// Commit-message generation: the host plans Antigravity with the model the user configured.
+// Hosts that retired agy -p still advertised it, so do not gate headless generation on it.
 export const ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY =
   'git.antigravity-configured-model.v1' as const
+// Hosts with this capability execute Antigravity headless text generation rather than falling back.
+export const ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY =
+  'git.antigravity-headless-generation.v1' as const
+export const ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE =
+  'This remote Topo server does not support Antigravity text generation. Update the remote server or choose another Source Control AI agent.'
 // Older servers lack bitbucket.connect; clients refuse rather than save the credential on the wrong machine.
 export const BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY = 'bitbucket.credentials.v1' as const
 
@@ -41,6 +47,7 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GITHUB_COMPLETE_PR_CHECK_OBSERVATION_CAPABILITY,
   GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY,
   ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY,
+  ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY,
   GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
   MOBILE_GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,
   MOBILE_GITHUB_MARK_PR_DRAFT_RUNTIME_CAPABILITY,
@@ -48,10 +55,3 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY,
   BITBUCKET_CREDENTIALS_RUNTIME_CAPABILITY
 ] as const
-
-// Hosts with this capability execute Antigravity headless text generation rather than falling back.
-export const ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY =
-  'git.antigravity-headless-generation.v1' as const
-
-export const ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE =
-  'This remote Topo server does not support Antigravity text generation. Update the remote server or choose another Source Control AI agent.'

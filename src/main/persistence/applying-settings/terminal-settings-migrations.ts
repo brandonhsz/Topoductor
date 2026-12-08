@@ -86,6 +86,8 @@ type RetiredGlobalSettings = {
   pluginFullAccessEnabled?: unknown
   // Topo no longer keeps its own agy, so its kill switch has nothing to turn off.
   antigravityManagedAgyEnabled?: unknown
+  // Antigravity usage is enabled by default via the standard status-bar toggle again.
+  antigravityUsageEnabled?: unknown
 }
 
 // Topo's own agy and its retired ACP server lived here; users install agy themselves now.
@@ -131,6 +133,7 @@ export function stripRetiredGlobalSettings(
     orchestrationHeartbeatIntervalMinutes: _retiredHeartbeatInterval,
     pluginFullAccessEnabled: _retiredPluginFullAccessSwitch,
     antigravityManagedAgyEnabled: _retiredManagedAgySwitch,
+    antigravityUsageEnabled: _retiredAntigravityUsageOptIn,
     ...rest
   } = (settings ?? {}) as Partial<GlobalSettings> & RetiredGlobalSettings
   void _retiredChatPermissionCopies
@@ -147,6 +150,7 @@ export function stripRetiredGlobalSettings(
   void _retiredHeartbeatInterval
   void _retiredPluginFullAccessSwitch
   void _retiredManagedAgySwitch
+  void _retiredAntigravityUsageOptIn
   const agentCmdOverrides = withoutRetiredAgyCommand(rest.agentCmdOverrides)
   return agentCmdOverrides === rest.agentCmdOverrides ? rest : { ...rest, agentCmdOverrides }
 }

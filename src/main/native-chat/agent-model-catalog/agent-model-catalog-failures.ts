@@ -67,6 +67,18 @@ export class AgentModelCatalogFailures {
     }
   }
 
+  clearAgentUnavailable(agent: string, reason?: AgentSessionUnavailable['reason']): void {
+    for (const [fingerprint, failure] of this.failures) {
+      if (
+        failure.agent === agent &&
+        failure.unavailable &&
+        (reason === undefined || failure.unavailable.reason === reason)
+      ) {
+        this.failures.delete(fingerprint)
+      }
+    }
+  }
+
   /** Only probes replace chat-unavailability verdicts; successful live listings cannot clear them. */
   listed(
     fingerprint: string,

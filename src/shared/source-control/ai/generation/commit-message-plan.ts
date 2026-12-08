@@ -29,6 +29,7 @@ import {
   openCodeGenerationLauncherBoundary,
   mergeOpenCodeGenerationArgs
 } from '../../../opencode-generation-command'
+import { buildAntigravityGenerationInput } from '../../../text-generation/output/antigravity-generation-stream'
 
 // Share pure request/prompt-to-spawn validation and argv planning between local main and SSH JSON-RPC generators.
 
@@ -41,6 +42,8 @@ export type CommitMessagePlanInput = {
   customAgentCommand?: string
   agentCommandOverride?: string
   agentArgs?: string
+  /** The prompt is the user's own words, not a repo task: the agent gets no tools where its CLI allows. */
+  toolFree?: boolean
 }
 
 export type CommitMessagePlan = {
@@ -53,11 +56,13 @@ export type CommitMessagePlan = {
   /** Task-owned UTF-8 policy artifacts, materialized on the execution host. */
   taskFiles?: { name: string; content: string; argIndex?: number; interpolateDirectory?: boolean }[]
   policyProbeArgs?: string[]
+  /** True when the run carries zero workspace/tool authority (e.g. dictation cleanup). */
+  toolFree?: boolean
   /** Human-readable label used in error prefixes (e.g. "Claude failed: ..."). */
   label: string
   /** Leading command assignments, applied on the execution host. */
   env?: Record<string, string>
-  outputFormat?: 'opencode-json' | 'kimi-stream-json'
+  outputFormat?: 'opencode-json' | 'antigravity-stream-json' | 'kimi-stream-json'
   /** Resolved native-task inputs; the receiving execution runtime owns the server. */
   openCodeTask?: { prefixArgs: string[]; runArgs: string[] }
 }
@@ -168,8 +173,14 @@ export function planCommitMessageGeneration(
   if (!command.ok) {
     return { ok: false, error: command.error }
   }
-  const prefixArgs = taskPolicyRecipeArgs(input.agentId, command.prefixArgs)
-  const recipeArgs = taskPolicyRecipeArgs(input.agentId, agentArgs.args)
+  const prefixArgs = taskPolicyRecipeArgs(input.agentId, command.prefixArgs, {
+    toolFree: input.toolFree,
+    isPrefix: true,
+    binary: command.binary
+  })
+  const recipeArgs = taskPolicyRecipeArgs(input.agentId, agentArgs.args, {
+    toolFree: input.toolFree
+  })
   const baseArgs = spec.buildArgs({
     prompt: argvPrompt,
     model: input.model,
@@ -227,7 +238,12 @@ export function planCommitMessageGeneration(
     plan: {
       binary: command.binary,
       args: generationArgs,
-      stdinPayload: spec.promptDelivery === 'stdin' ? prompt : null,
+      stdinPayload:
+        input.agentId === 'antigravity'
+          ? buildAntigravityGenerationInput(prompt)
+          : spec.promptDelivery === 'stdin'
+            ? prompt
+            : null,
       ...(spec.promptDelivery === 'file'
         ? {
             promptFile: {
@@ -245,6 +261,8 @@ export function planCommitMessageGeneration(
             ]
           }
         : {}),
+      ...(input.agentId === 'antigravity' ? { policyProbeArgs: merged.prefixArgs } : {}),
+      ...(input.toolFree ? { toolFree: true } : {}),
       ...(input.agentId === 'opencode' || input.agentId === 'opencode2'
         ? {
             openCodeTask: {
@@ -258,6 +276,9 @@ export function planCommitMessageGeneration(
       ...(formatOption?.value === 'json' ? { outputFormat: 'opencode-json' as const } : {}),
       ...(kimiFormatOption?.value === 'stream-json'
         ? { outputFormat: 'kimi-stream-json' as const }
+        : {}),
+      ...(input.agentId === 'antigravity'
+        ? { outputFormat: 'antigravity-stream-json' as const }
         : {}),
       ...(command.env ? { env: command.env } : {})
     }

@@ -144,6 +144,12 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     }
   }
 
+  // An explicit read bypasses the hidden status-bar gate.
+  async refreshAntigravity(): Promise<RateLimitState> {
+    await this.fetchAntigravityOnly({ force: true, allowDisabled: true })
+    return this.getState()
+  }
+
   async refreshForClaudeAccountChange(
     outgoingAccountId?: string | null,
     target?: ClaudeAccountSelectionTarget

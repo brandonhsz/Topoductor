@@ -1,3 +1,4 @@
+import { CircleCheck } from 'lucide-react'
 import { NativeChatActionButton } from '../composer/controls/NativeChatActionButton'
 import {
   isNativeChatSignInFailureKind,
@@ -23,6 +24,14 @@ function EligibleNativeChatSignInButton({
 }): React.JSX.Element | null {
   const t = useTranslate()
   const signIn = useNativeChatSignInView()
+  if (signIn?.signedIn) {
+    return (
+      <p className="flex items-center gap-1.5 text-sm text-chat-foreground-faint">
+        <CircleCheck aria-hidden="true" className="size-4 shrink-0 text-status-success" />
+        {t('components.native-chat.signInNotice.signedIn', 'Signed in. Send again.')}
+      </p>
+    )
+  }
   return signIn && isNativeChatSignInFailureKind(failureKind, signIn) ? (
     <NativeChatActionButton primary disabled={signIn.signingIn} onClick={signIn.signIn}>
       {nativeChatSignInLabel(signIn, t)}

@@ -6,6 +6,7 @@ export const StatusBarItem = lazyZodSchema(() =>
     'claude',
     'codex',
     'gemini',
+    'antigravity',
     'opencode-go',
     'kimi',
     'minimax',
@@ -19,11 +20,4 @@ export const StatusBarItem = lazyZodSchema(() =>
   ])
 )
 
-// Older clients still list the removed Antigravity usage item; drop it instead of rejecting their list.
-export const StatusBarItems = lazyZodSchema(() =>
-  z
-    .array(z.union([StatusBarItem, z.literal('antigravity')]))
-    .transform((items) =>
-      items.filter((item): item is z.infer<typeof StatusBarItem> => item !== 'antigravity')
-    )
-)
+export const StatusBarItems = lazyZodSchema(() => z.array(StatusBarItem))

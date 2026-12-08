@@ -42,6 +42,7 @@ export async function startAcpStructuredSession(
     // selection as the child spawns.
     await deps.spec.launchAccount?.atLaunch()
     let accountKey: string | undefined
+    let launchedAccountId: string | undefined
     const { acquisition, session } = await acquireAcpStructuredSession({
       acquire: input,
       deps: deps,
@@ -57,6 +58,7 @@ export async function startAcpStructuredSession(
           account?.usedBy?.(launch) === false || foreign
             ? undefined
             : (login?.key ?? account?.current() ?? undefined)
+        launchedAccountId = foreign ? undefined : account?.launchedId?.(launch, accountKey)
         connection.onExit((_exit, requested, lost) => {
           if (!requested) {
             input.events?.observeRootExit?.()
@@ -77,6 +79,7 @@ export async function startAcpStructuredSession(
         }
       },
       onConnectionLost: (session, error) => children.connectionLost(session, error),
+      poisoned: { has: children.isPoisonedSession, clear: children.clearPoisonedSession },
       onSettled: (settlement) => deps.onDispatchSettledLate?.({ sessionId, ...settlement }),
       forceClose: (id, reason) => children.stopAfterFailure(id, reason)
     })
@@ -85,7 +88,11 @@ export async function startAcpStructuredSession(
       throw new Error('closed while starting')
     }
     children.sessions.set(sessionId, session)
-    return accountKey === undefined ? acquisition : { ...acquisition, accountKey }
+    return {
+      ...acquisition,
+      ...(accountKey === undefined ? {} : { accountKey }),
+      ...(launchedAccountId === undefined ? {} : { launchedAccountId })
+    }
   } catch (error) {
     children.endings.retire(sessionId, generation)
     const { connection } = attempt

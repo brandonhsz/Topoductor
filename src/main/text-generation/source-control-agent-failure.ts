@@ -13,6 +13,7 @@ import type {
   TextGenerationOperation
 } from './source-control-text-generation-types'
 import { parseOpenCodeGenerationOutput } from '../../shared/opencode-generation-output'
+import { parseAntigravityGenerationOutput } from '../../shared/text-generation/output/antigravity-generation-stream'
 import {
   findKimiGenerationFailure,
   parseKimiGenerationOutput
@@ -104,7 +105,7 @@ export function emptyResultFailure(
     : textGenerationFailure(plain, { label })
 }
 
-export function finalizeFromAgentOutput(args: {
+type AgentOutputArgs = {
   code: number | null
   stdout: string
   stderr: string
@@ -113,14 +114,28 @@ export function finalizeFromAgentOutput(args: {
   includeLocalMacDnsHint?: boolean
   includeStdoutDetail?: boolean
   outputFormat?: CommitMessagePlan['outputFormat']
-}): InternalTextGenerationResult {
+}
+
+export function finalizeFromAgentOutput(args: AgentOutputArgs): InternalTextGenerationResult {
+  try {
+    return finalizeParsedAgentOutput(args)
+  } catch (error) {
+    // A malformed stream must settle the generation, never leave it pending.
+    console.error('[commit-message] Failed to parse generator output:', error)
+    return { success: false, ...textGenerationFailure('agentReportedError', { label: args.label }) }
+  }
+}
+
+function finalizeParsedAgentOutput(args: AgentOutputArgs): InternalTextGenerationResult {
   const { code, stdout, stderr, label } = args
   const parsed =
     args.outputFormat === 'opencode-json'
       ? parseOpenCodeGenerationOutput(stdout)
-      : args.outputFormat === 'kimi-stream-json' && code === 0
-        ? parseKimiGenerationOutput(stdout)
-        : null
+      : args.outputFormat === 'antigravity-stream-json'
+        ? parseAntigravityGenerationOutput(stdout)
+        : args.outputFormat === 'kimi-stream-json' && code === 0
+          ? parseKimiGenerationOutput(stdout)
+          : null
   if (code !== 0) {
     console.error('[commit-message] Generator failed:', {
       label,

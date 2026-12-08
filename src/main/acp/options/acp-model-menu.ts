@@ -55,3 +55,20 @@ export function acpModelMenuModels(input: {
     }
   })
 }
+
+/** Concrete model id this session runs, resolving a family+effort config pair against `availableModels`. */
+export function acpConcreteModelId(
+  model: string | undefined,
+  effort: string | undefined,
+  state: SessionModelState | null
+): string | undefined {
+  if (!model) {
+    return undefined
+  }
+  const available = state?.availableModels
+  if (!available || available.length === 0 || available.some((entry) => entry.modelId === model)) {
+    return model
+  }
+  const variant = effort ? `${model}-${effort}` : undefined
+  return variant && available.some((entry) => entry.modelId === variant) ? variant : model
+}

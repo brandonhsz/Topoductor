@@ -44,6 +44,11 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     }
   }
 
+  // On by default; hiding the status-bar item turns automated agy probes off.
+  protected isAntigravityUsageEnabled(): boolean {
+    return this.antigravityUsageEnabledResolver?.() ?? true
+  }
+
   // Retry-After remains binding even when live posts restore ok display; early polls waste budget and prolong 429s.
   protected isRetryAfterActive(limits: ProviderRateLimits | null): boolean {
     return Boolean(limits?.usageMetadata?.retryAtMs && limits.usageMetadata.retryAtMs > Date.now())
@@ -58,12 +63,12 @@ export abstract class RateLimitServiceFetchPolicy extends RateLimitServiceFetchT
     )
   }
 
-  // Claude's Retry-After binds automated checks; user refreshes may pass.
+  // Claude's Retry-After and Antigravity's interactive sign-in hold bind automated checks; user refreshes may pass.
   protected shouldSkipAutomatedFetch(
     provider: ActiveRateLimitProvider,
     limits: ProviderRateLimits | null
   ): boolean {
-    return provider === 'claude' && this.isRetryAfterActive(limits)
+    return (provider === 'claude' || provider === 'antigravity') && this.isRetryAfterActive(limits)
   }
 
   protected resolveClaudeFetchApply(

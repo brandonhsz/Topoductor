@@ -84,11 +84,16 @@ export const AddCodexFromHomeParams = z.object({
   wslDistro: z.string().nullish()
 })
 
+export const ExplicitUsageRefreshProvider = z.enum(['grok', 'cursor', 'opencode-go', 'zcode'])
+export type ExplicitUsageRefreshProvider = z.infer<typeof ExplicitUsageRefreshProvider>
+
 // Account list opts out: forced usage refresh bypasses throttle/Retry-After and costs a serial round trip per account.
 export const ListAccountsParams = z.object({
   refreshUsage: z.boolean().default(true),
   // Older hosts strip this and skip the refresh, which matches their prior behavior.
-  refreshStaleUsage: z.boolean().optional()
+  refreshStaleUsage: z.boolean().optional(),
+  // Older hosts strip this and fall back to refreshUsage, preserving backwards compatibility.
+  refreshProvider: ExplicitUsageRefreshProvider.optional()
 })
 
 export const AccountsUnsubscribeParams = z.object({

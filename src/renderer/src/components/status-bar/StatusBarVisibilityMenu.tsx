@@ -75,6 +75,18 @@ export function StatusBarVisibilityMenu({
             {t('auto.components.status.bar.StatusBar.c1df0d67ec', 'Gemini Usage')}
           </DropdownMenuCheckboxItem>
         )}
+        {isStatusBarItemAvailable('antigravity', detectedAgentIds) && (
+          <DropdownMenuCheckboxItem
+            checked={statusBarItems.includes('antigravity')}
+            onCheckedChange={() => {
+              recordFeatureInteraction('usage-tracking')
+              toggleStatusBarItem('antigravity')
+            }}
+          >
+            <AgentIcon agent="antigravity" size={14} />
+            {t('auto.components.status.bar.StatusBar.antigravityUsageMenu', 'Antigravity Usage')}
+          </DropdownMenuCheckboxItem>
+        )}
         <DropdownMenuCheckboxItem
           checked={statusBarItems.includes('opencode-go')}
           onCheckedChange={() => {
