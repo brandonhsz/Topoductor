@@ -2,6 +2,7 @@ import type { RuntimeTerminalCreate } from '../../../../../../shared/runtime-ter
 import { waitForWorkerAgentReady } from '../../../../terminal/wait/launched-agent-composer-readiness'
 import { describeTerminalWaitBlockedReason } from '../../../../../../shared/terminal/runtime-policy/terminal-wait-blocked-reason-legacy-alias'
 import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/worker-dispatch-preamble'
+import { resolveDeliveryRunsInAntigravity } from '../../../../orchestration/workers/launch/orchestration-cli-command'
 import { sendAgentTurn } from '../../../../orchestration/turn-delivery/send-agent-turn'
 import { createWorkerBriefWriteGuard } from '../../../../terminal/wait/launched-agent-write-guard'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
@@ -230,7 +231,11 @@ export const ORCHESTRATION_FEDERATION_ATTACH_METHODS = [
               // Enforce the execution host's nesting cap using its own setting.
               canDispatchSubWorkers: (params.depth ?? 1) < runtime.getNestedWorkerMaxDepth(),
               subWorkersInOwnRun: true,
-              cliCommand: runtime.getTerminalOrchestrationCliCommand(terminalHandle)
+              cliCommand: runtime.getTerminalOrchestrationCliCommand(terminalHandle),
+              runsInAntigravity: await resolveDeliveryRunsInAntigravity(runtime, terminalHandle, {
+                recheckLiveForeground: Boolean(params.terminal),
+                fallbackAgent: params.terminal ? null : agent
+              })
             })
           }
         }).finally(() => briefGuard?.dispose())

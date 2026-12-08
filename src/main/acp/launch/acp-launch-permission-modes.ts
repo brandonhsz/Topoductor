@@ -1,5 +1,25 @@
 import type { AgentChatPermissionMode } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { AcpLaunchSpec } from './acp-launch-contract'
+import type { SessionConfigOption } from '../generated/acp-protocol.generated'
+import { acpSelectChoices } from '../options/acp-select-choices'
+import { AgentSessionAcquisitionRefusal } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
+
+/** Some accounts or org policies omit Auto from the session's permission selector. */
+export function assertAutoPermissionOffered(
+  options: readonly SessionConfigOption[],
+  configId: string,
+  requested: string,
+  agentName: string
+): void {
+  const selector = options.find((option) => option.id === configId)
+  const choices = selector?.type === 'select' ? acpSelectChoices(selector) : []
+  if (choices.length > 0 && !choices.some((item) => item.value === requested)) {
+    throw new AgentSessionAcquisitionRefusal(
+      `${agentName} did not offer ${requested}`,
+      'autoPermissionUnavailable'
+    )
+  }
+}
 
 /** The session modes a launch reports as Topo's: a full-access launch holds only that mode. */
 export function acpLaunchPermissionModes(

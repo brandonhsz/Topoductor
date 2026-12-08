@@ -10,6 +10,7 @@ import { closedTerminalTabTombstoneSchema } from '../workspace-layout/closed-ter
 import type { TabGroupLayoutNode } from '../tab-types'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { WorkspaceSessionState } from './workspace-session-state-types'
+import { AI_VAULT_TITLE_AGENTS } from '../ai-vault/contracts/ai-vault-session-title'
 import { terminalTabIdSchema } from '../workspace-layout/terminal-tab-id-schema'
 import { terminalSurfaceTombstoneSchema } from '../workspace-layout/terminal-surface-tombstone-schema'
 import { parseExecutionHostId, type ExecutionHostId } from '../execution-host'
@@ -45,7 +46,7 @@ export const terminalTabSchema = z.object({
   generatedTitle: z.string().nullable().optional(),
   aiVaultTitle: z
     .object({
-      agent: z.enum(['claude', 'codex']),
+      agent: z.enum(AI_VAULT_TITLE_AGENTS),
       sessionId: z.string(),
       title: z.string(),
       kind: z.enum(['named', 'fallback']).optional().catch(undefined)
@@ -91,7 +92,7 @@ const tabSchema = z.object({
   generatedLabel: z.string().nullable().optional(),
   aiVaultTitle: z
     .object({
-      agent: z.enum(['claude', 'codex']),
+      agent: z.enum(AI_VAULT_TITLE_AGENTS),
       sessionId: z.string(),
       title: z.string(),
       kind: z.enum(['named', 'fallback']).optional().catch(undefined)

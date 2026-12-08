@@ -161,6 +161,7 @@ export abstract class TopoRuntimeWithRegisterPty extends TopoRuntimeWithInvalida
       pty.launchToken = agentLaunchAuthority.launchToken
       pty.launchIncarnationId = binding.incarnationId
       pty.launchAgent = agentLaunchAuthority.launchAgent
+      pty.foregroundAgent = null
     }
     this.watchLaunchComposer(ptyId, binding?.launchedAgent ?? null)
     const providerReattachLaunchIdentity = binding?.providerReattachLaunchIdentity

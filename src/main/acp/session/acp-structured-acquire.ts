@@ -11,14 +11,16 @@ import { providerTimelineSink } from '../../native-chat/agent-session-timeline/p
 import { providerSpawnedProcessIdentity } from '../../provider-process/provider-spawned-process-identity'
 import { acpPrivateTempConnect } from '../launch/acp-private-temp'
 import {
+  acpStartupFailure,
   assertAcpStartingSession,
   isAcpReadySession,
   type AcpStructuredChild
 } from './children/acp-structured-child'
 import { acpClientInfo } from '../launch/acp-client-info'
-import type { AcpSessionEvent } from '../protocol/acp-session-events'
+import { acpNotificationEnvelopeSchema, type AcpSessionEvent } from '../protocol/acp-session-events'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import { acpAgentName } from './acp-structured-agent-definitions'
+import { AcpSessionLaneSlot } from './acp-session-lane-slot'
 import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import { acpLaneChildWorkDelivery } from '../journal/acp-lane-child-work-delivery'
 import { NO_ACP_CHILD_STOPS } from '../turns/acp-structured-child-stop'
@@ -30,15 +32,12 @@ import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolu
 import { AcpStructuredOptions } from '../options/acp-structured-options'
 import { acpAnswersRequests, acpLaunchPermissionModes } from '../launch/acp-launch-permission-modes'
 import { AcpStructuredPrompts } from '../requests/acp-structured-prompts'
-import { AcpLoadHistory } from '../history/acp-history-replay'
 import { asReattachHistory } from '../history/acp-reattach-history'
 import { routeAcpSessionEvent } from '../timeline/acp-session-event-routing'
 import type { AcpStructuredSessionAdapterDeps } from './acp-structured-session-adapter-deps'
 import type { AcpStructuredTurnsDeps } from '../turns/acp-turn-dispatch-contract'
 import { RequestPermissionResponseSchema } from '../generated/acp-protocol.generated'
 import { createStructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
-
-const MAX_EARLY_FRAMES = 2_048
 
 export async function acquireAcpStructuredSession(input: {
   acquire: StructuredAgentSessionAcquireInput
@@ -75,25 +74,14 @@ export async function acquireAcpStructuredSession(input: {
   const { spec } = launch
   let session: AcpStructuredChild | null = null
   // Use a slot so closure writes do not conflict with control-flow narrowing.
-  const slot: {
-    lane: AcpStructuredLane | null
-    reattaching: boolean
-    history: AcpLoadHistory | null
-  } = { lane: null, reattaching: false, history: null }
+  const slot = new AcpSessionLaneSlot()
   const options = new AcpStructuredOptions(spec.dialect)
   const permissionModes = acpLaunchPermissionModes(spec, launch.fullAccess)
   const prompts = new AcpStructuredPrompts(
     () => slot.lane,
     () => isAcpReadySession(session) && session.turns?.acceptsRequests === true
   )
-  const early: (() => void)[] = []
-  const whenLane = (deliver: () => void): void => {
-    if (slot.lane) {
-      deliver()
-    } else if (early.length < MAX_EARLY_FRAMES) {
-      early.push(deliver)
-    }
-  }
+  const whenLane = (deliver: () => void): void => slot.whenReady(deliver)
   // Keep the last abort check and spawn synchronous when no temp directory is needed.
   const connect = spec.privateTempDirectory
     ? await acpPrivateTempConnect(deps, closedBeforeSpawn)
@@ -166,6 +154,12 @@ export async function acquireAcpStructuredSession(input: {
           )
         }
         routeAcpSessionEvent({ lane: slot.lane, options }, event, now(), slot.reattaching)
+        if (event.kind === 'known') {
+          const isReplay =
+            acpNotificationEnvelopeSchema.safeParse(event.notification).data?._meta?.isReplay ===
+            true
+          slot.observeChildUpdate(event.notification.update, isReplay)
+        }
         if (
           event.kind === 'known' &&
           event.notification.update.sessionUpdate === 'available_commands_update'
@@ -220,25 +214,19 @@ export async function acquireAcpStructuredSession(input: {
           `Topo stopped ${agentName} after its chat journal refused a write (${reason})`
         )
     })
-    slot.lane = lane
-    slot.reattaching = attaching
-    // What the agent replays is kept for catch-up, never written as it arrives.
-    slot.history =
-      attaching && spec.historyCatchUp
-        ? new AcpLoadHistory(providerSessionId, () =>
-            logger.warn(`${agentName} chat did not catch up on turns made outside it`, {
-              scope: 'acp-history-catch-up',
-              sessionId,
-              reason: 'replay-too-large'
-            })
-          )
-        : null
-    if (attaching) {
-      lane.translator.beginLoad()
-    }
-    for (const deliver of early.splice(0)) {
-      deliver()
-    }
+    slot.open({
+      launch,
+      lane,
+      providerSessionId,
+      attaching,
+      now,
+      onReplayOverflow: () =>
+        logger.warn(`${agentName} chat did not catch up on turns made outside it`, {
+          scope: 'acp-history-catch-up',
+          sessionId,
+          reason: 'replay-too-large'
+        })
+    })
     return lane
   }
   await connection.spawned
@@ -282,25 +270,20 @@ export async function acquireAcpStructuredSession(input: {
         abandoned: () => signal.aborted,
         lanes: {
           create: makeLane,
-          clear: () => {
-            slot.lane = null
-            slot.history = null
-          },
-          finishLoad: () => {
-            slot.reattaching = false
-            const replayed = slot.history?.frames() ?? null
-            slot.history = null
-            return replayed
-          }
+          clear: () => slot.clear(),
+          finishLoad: () => slot.finishLoad(),
+          setReadingPaused: (paused) => slot.setReadingPaused(paused)
         },
         onSettled: input.onSettled,
         onSessionLost: (error) => input.onConnectionLost(child, error),
         poisoned: input.poisoned
+      }).catch((error: unknown) => {
+        if (acpStartupFailure(child, error)) {
+          spec.onAuthObserved?.(false, launch)
+        }
+        throw error
       }),
-    dispose: () => {
-      slot.lane?.dispose()
-      early.length = 0
-    }
+    dispose: () => slot.dispose()
   }
   session = child
   assertAcpStartingSession(child, input.abandoned)

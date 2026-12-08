@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { NativeChatMessage, NativeChatTextBlock } from '../native-chat-types'
+import { AGENT_SESSION_REPLY_BOUNDARY_FRAME } from '../../agent-session/journal/agent-session-reply-boundary'
 import {
   nativeChatTurnAnswerRows,
   nativeChatTurnFold,
@@ -163,5 +164,40 @@ describe('nativeChatTurnFold', () => {
     })
     expect([...foldedRows]).toEqual([1])
     expect([...nativeChatTurnAnswerRows(rows)]).toEqual([3])
+  })
+
+  it('keeps a reply before an in-turn wakeup boundary visible and folds the wakeup work', () => {
+    const boundary: NativeChatMessage = {
+      id: 'boundary',
+      role: 'system',
+      timestamp: 1,
+      source: 'transcript',
+      blocks: [
+        {
+          type: 'text',
+          text: 'reply-boundary',
+          providerFrame: {
+            ...AGENT_SESSION_REPLY_BOUNDARY_FRAME,
+            payload: { head: '', byteLength: 0, digest: '', truncated: false }
+          }
+        }
+      ]
+    }
+    const messages = [
+      PROMPT,
+      message('first', 'assistant', 'Started the check; will follow up.'),
+      boundary,
+      WORK,
+      message('wakeup', 'assistant', 'Build succeeded.')
+    ]
+    const rows = messages.map((item) => nativeChatTurnFoldRow(item, 'turn-1', false))
+    expect([...nativeChatTurnAnswerRows(rows)].sort()).toEqual([1, 4])
+    const { foldedRows } = nativeChatTurnFold({
+      rows,
+      settledTurnKeys: SETTLED,
+      expandedTurnKeys: NONE
+    })
+    expect(foldedRows.has(1)).toBe(false)
+    expect(foldedRows.has(3)).toBe(true)
   })
 })

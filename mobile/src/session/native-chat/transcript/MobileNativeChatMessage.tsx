@@ -37,6 +37,7 @@ import { MobileNativeChatSubagentGroup } from './MobileNativeChatSubagentGroup'
 import { MobileNativeChatBackgroundTaskRun } from './MobileNativeChatBackgroundTaskRun'
 import { withoutBackgroundTaskRows } from '../../../../../src/shared/native-chat/input/native-chat-background-task-row'
 import { ToolRun } from './MobileNativeChatToolRun'
+import { isAgentSessionReplyBoundary } from '../../../../../src/shared/agent-session/journal/agent-session-reply-boundary'
 import type { NativeChatTurnStatus } from '../../../../../src/shared/native-chat/transcript/native-chat-turn-status'
 import { styles } from './mobile-native-chat-message-styles'
 import { MobileNativeChatAgentMessageCard } from './MobileNativeChatAgentMessageCard'
@@ -203,8 +204,8 @@ function MobileNativeChatMessageImpl({
       onToggleExpanded={turnKey && onToggleTurn ? () => onToggleTurn(turnKey) : undefined}
     />
   ) : null
-  // Keep answered receipts visible even when their tool run folds away.
-  if (joinsWorkRun || (foldedAway && !receipt)) {
+  // Keep answered receipts visible even when their tool run folds away; a reply boundary draws only its status.
+  if (joinsWorkRun || (foldedAway && !receipt) || isAgentSessionReplyBoundary(message)) {
     return <>{statusRow}</>
   }
   if (receipt) {

@@ -134,7 +134,7 @@ export function analyzeChoiceArgs(
           count = !inline && first.analysis.roles[index + 1] === `value:${name}` ? 2 : 1
           lift =
             form.lift !== 'never' &&
-            (!inline || name.startsWith('--')) &&
+            (!inline || (token[name.length] === '=' && name.length > 2)) &&
             !!value &&
             !value.startsWith('-')
           if (form.kind === 'settings') {

@@ -22,7 +22,14 @@ import type { EnrichedAgentHookEventPayload, NormalizedLocalHook } from './serve
 import { AgentHookServerTmuxStatus } from './server-tmux-status'
 import { getClaudeObservedConfigDirs } from '../../claude-accounts/claude-profile-installed-router'
 
+import {
+  ServerHookTranscriptPrefetch,
+  type PrefetchedHookScope
+} from './server-hook-transcript-prefetch'
+
 export abstract class AgentHookServerIngestNormalization extends AgentHookServerTmuxStatus {
+  protected readonly hookTranscriptPrefetch = new ServerHookTranscriptPrefetch()
+
   protected readonly attributionDiagnostics = new AgentHookAttributionDiagnostics()
   /** Unset in tests and embedders without a process table: every acquisition reads as unknown. */
   protected readHookRootEvidence: HookRootEvidenceReader | undefined
@@ -183,19 +190,30 @@ export abstract class AgentHookServerIngestNormalization extends AgentHookServer
     }
     const token = this.token
     const statusHookGeneration = this.statusHookGeneration
-    const apply = () => {
-      if (
-        !this.statusHooksEnabled ||
-        this.token !== token ||
-        this.statusHookGeneration !== statusHookGeneration
-      ) {
-        throw new Error('Status hook spool replay interrupted')
+    const apply = (prefetched?: PrefetchedHookScope) => {
+      try {
+        if (
+          !this.statusHooksEnabled ||
+          this.token !== token ||
+          this.statusHookGeneration !== statusHookGeneration
+        ) {
+          throw new Error('Status hook spool replay interrupted')
+        }
+        const run = () => this.applySpoolHook(record, body)
+        ;(prefetched?.run ?? ((fn: () => void) => fn()))(run)
+      } finally {
+        prefetched?.release()
       }
-      this.applySpoolHook(record, body)
     }
+    const source = record.source
     const body = this.normalizeHookBodyPaneKeyAlias(buildSpoolHookBody(record))
-    const pending = this.checkHookOwner(record.source, body, answerBy)
-    return pending ? pending.then(apply) : apply()
+    const pending = this.checkHookOwner(source, body, answerBy)
+    if (source === 'antigravity') {
+      return Promise.resolve(pending)
+        .then(() => this.hookTranscriptPrefetch.prefetchSpool(this.state, source, body))
+        .then(apply)
+    }
+    return pending ? pending.then(() => apply()) : apply()
   }
 
   private applySpoolHook(record: SpoolRecord, body: unknown): void {

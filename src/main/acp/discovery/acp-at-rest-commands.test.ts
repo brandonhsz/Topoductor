@@ -97,8 +97,13 @@ it('handles actual root exit just before listener registration without changing 
   const evidence = Object.freeze({ root: 'live' as const, tree: 'unverifiable' as const })
   const { catalog, children, root } = await rig((child) => {
     const onExit = child.onExit.bind(child)
+    let registrations = 0
+    // The listing gate registers first at retain; the root exits just before the owner's own listener.
     vi.spyOn(child, 'onExit').mockImplementation((listener) => {
-      child.exit()
+      registrations += 1
+      if (registrations === 2) {
+        child.exit()
+      }
       onExit(listener)
     })
     child.proveClose = async () => {

@@ -49,18 +49,25 @@ export function useNativeChatStructuredPaneNotices({
 }) {
   const t = useTranslate()
   const launch = { ...provisionalLaunch, retry: submits.retryLaunch }
+  // A ready Antigravity session proves its login, so an earlier signed-out verdict is stale.
+  const unavailable =
+    props.agent === 'antigravity' &&
+    install.sessionActive &&
+    controller.unavailable?.reason === 'notSignedIn'
+      ? null
+      : controller.unavailable
   const signIn = useNativeChatSignIn({
     ...props,
     worktreeId: ownerWorktreeId,
     failure: provisionalLaunch.failure,
     startFailures,
-    ...(controller.unavailable?.reason === 'notSignedIn' && controller.unavailable.account
-      ? { account: controller.unavailable.account }
+    ...(unavailable?.reason === 'notSignedIn' && unavailable.account
+      ? { account: unavailable.account }
       : {})
   })
   const availability = useNativeChatAvailabilityNotice({
     // While the sign-in strip shows, it already says what is missing and offers the fix.
-    unavailable: install.signIn ? null : controller.unavailable,
+    unavailable: install.signIn ? null : unavailable,
     signIn: props.agent === 'claude' ? null : signIn,
     agent: props.agent,
     wslDistro: continuation.view.wslDistro,

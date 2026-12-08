@@ -11,7 +11,6 @@ import { readFirstString } from './interactive-tool'
 import type { HookListenerState } from './listener-state'
 import type { ExtractedPromptText } from './prompt-fields'
 import { isNewTurnEvent } from './provider-event-routing'
-import { readLastUserPromptFromTranscript } from './transcript-lines'
 import { readJcodeTurnPrompt } from './providers/jcode-turn-prompt'
 import type { AntigravityTranscriptOrigin } from './providers/antigravity/antigravity-transcript-prefetch-scope'
 import { normalizeAntigravityEvent } from './providers/antigravity-events'
@@ -101,14 +100,6 @@ export function normalizeProviderEvent(input: {
       payload = normalizeGeminiEvent(state, eventName, promptText, paneKey, hookPayload)
       break
     case 'antigravity':
-      if (isNewTurnEvent('antigravity', eventName)) {
-        resolvedPromptText =
-          promptText ||
-          readLastUserPromptFromTranscript(
-            readFirstString(hookPayload, ['transcriptPath', 'transcript_path'])
-          ) ||
-          ''
-      }
       payload = normalizeAntigravityEvent(
         state,
         eventName,
@@ -117,6 +108,9 @@ export function normalizeProviderEvent(input: {
         hookPayload,
         input.antigravityTranscriptOrigin
       )
+      if (payload && isNewTurnEvent('antigravity', eventName)) {
+        resolvedPromptText = promptText || payload.prompt
+      }
       break
     case 'amp':
       payload = normalizeAmpEvent(state, eventName, promptText, paneKey, hookPayload)

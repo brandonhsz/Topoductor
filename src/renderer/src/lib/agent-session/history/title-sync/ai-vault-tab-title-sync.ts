@@ -15,6 +15,7 @@ import {
   aiVaultTitleRequestKey,
   changedOwningPaneTitleRequests,
   changedTitleRefreshHosts,
+  supportsAiVaultTitleRequest,
   titleRefreshInterval,
   supportsSessionTitleRefresh
 } from './ai-vault-tab-title-freshness'
@@ -155,6 +156,9 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
     }
     const now = Date.now()
     const requestsToScan = requests.filter((request) => {
+      if (!supportsAiVaultTitleRequest(state, request)) {
+        return false
+      }
       const stored = tabsById.get(request.tabId)?.aiVaultTitle
       const identityMatches =
         stored?.agent === request.agent && stored.sessionId === request.providerSession.id
@@ -205,7 +209,7 @@ export function startAiVaultTabTitleSync(dependencies: SyncDependencies): () => 
       const currentState = dependencies.getState()
       const currentRequests = collectAiVaultTitleRequests(currentState)
       const delays = currentRequests
-        .filter((request) => request.refresh)
+        .filter((request) => request.refresh && supportsAiVaultTitleRequest(currentState, request))
         .map((request) =>
           Math.max(
             0,

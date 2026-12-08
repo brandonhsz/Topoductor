@@ -31,11 +31,18 @@ import type { NativeChatSessionOptionSettingsMutation } from '../../../shared/na
 import type { WorktreeTerminalStopOptions } from '../terminal/stop/worktree-terminal-stop-options'
 import type { PtyLivenessVerdict } from '../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
 import type { Automation } from '../../../shared/automations/automation-definition'
+import type { TerminalAgent } from '../../../shared/agent-status/identity/terminal-agent'
+import { resolveRuntimeTerminalRunsInAntigravity } from '../orchestration/workers/launch/orchestration-cli-command'
+import { GENERIC_PROCESS_NAME_AGENTS } from '../../../shared/agent-status/process/agent-process-recognition'
 
 export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRuntimeWithStateFields {
   abstract retireStructuredAgentSessionTabFromSnapshot(sessionId: string): boolean
 
   abstract getPtyLivenessVerdict(ptyId: string): PtyLivenessVerdict | null
+
+  abstract getTerminalPtyIdForHandle(handle: string): string | null
+
+  abstract resolveLeafForHandle(handle: string): { ptyId: string | null } | null
 
   abstract forgetStructuredSessionMail(sessionId: string): void
 
@@ -62,6 +69,31 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
     options: { afterTitleObservation?: number } = {}
   ): Promise<boolean> {
     return this.ptyForegroundAgent.refresh(ptyId, options.afterTitleObservation ?? 0)
+  }
+
+  /** Live unambiguous foreground agent for `handle` right now; null when unavailable or a shared basename. */
+  async identifyLiveTerminalAgent(handle: string): Promise<TerminalAgent | null> {
+    let ptyId: string | null = null
+    try {
+      ptyId = this.getTerminalPtyIdForHandle(handle)
+    } catch {
+      return null
+    }
+    if (!ptyId) {
+      return null
+    }
+    const agent = await this.ptyForegroundAgent.identifyForeground(ptyId)
+    return agent && !GENERIC_PROCESS_NAME_AGENTS.has(agent) ? agent : null
+  }
+
+  /** Whether the target runs Antigravity, whose sandbox the worker brief must name; undefined when unknown. */
+  getTerminalRunsInAntigravity(handle: string): boolean | undefined {
+    return resolveRuntimeTerminalRunsInAntigravity(handle, {
+      // A mounted renderer-owned pane resolves through its handle before its leaf.
+      resolvePtyId: (h) => this.getTerminalPtyIdForHandle(h) ?? this.resolveLeafForHandle(h)?.ptyId,
+      getPty: (ptyId) => this.ptysById.get(ptyId),
+      orchestrationDb: this.getOrchestrationDbIfAvailable()
+    })
   }
 
   // Compatibility seam for diagnostics/tests that inspect waiter ownership.

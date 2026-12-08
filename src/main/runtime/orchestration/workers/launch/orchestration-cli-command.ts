@@ -5,6 +5,13 @@ import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/ex
 import { isWslUncPath } from '../../../../../shared/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
 import { getAppEnvironment, hasAppEnvironment } from '../../../../../shared/app-environment'
+import type { OrchestrationDb } from '../../db/orchestration-db'
+import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
+import {
+  readStructuredAgentSessionRecord,
+  resolveStructuredWorkerIdentity,
+  structuredWorkerSession
+} from '../../terminal-authority/structured-sessions/structured-worker-authority'
 
 export type OrchestrationCliCommand = 'topo' | 'topo-dev' | 'topo-ide'
 
@@ -73,4 +80,86 @@ export function resolveRuntimeTerminalOrchestrationCliCommand(
     runtimeCliCommand: runtimeOrchestrationCliCommand(),
     projectRuntime: source.getProjectRuntime(pty)
   })
+}
+
+/** Prefer a live agent observed during admission over the cached PTY agent, then the launch agent;
+ *  undefined when unknown, so the preamble keeps its default wording. */
+export function resolveDispatchRunsInAntigravity(
+  cached: boolean | undefined,
+  observedAgent: TerminalAgent | null | undefined,
+  fallbackAgent?: string | null
+): boolean | undefined {
+  if (observedAgent != null) {
+    return observedAgent === 'antigravity'
+  }
+  return cached ?? (fallbackAgent ? fallbackAgent === 'antigravity' : undefined)
+}
+
+/** Re-checks the live foreground on reused explicit terminals, which may switch agent during the readiness wait. */
+export async function resolveDeliveryRunsInAntigravity(
+  runtime: {
+    getTerminalRunsInAntigravity?(handle: string): boolean | undefined
+    identifyLiveTerminalAgent?(handle: string): Promise<TerminalAgent | null>
+  },
+  handle: string,
+  options: { recheckLiveForeground: boolean; fallbackAgent?: string | null }
+): Promise<boolean | undefined> {
+  const observedAgent = options.recheckLiveForeground
+    ? await runtime.identifyLiveTerminalAgent?.(handle)
+    : null
+  return resolveDispatchRunsInAntigravity(
+    runtime.getTerminalRunsInAntigravity?.(handle),
+    observedAgent,
+    options.fallbackAgent
+  )
+}
+
+export function resolveStructuredSessionAgent(
+  handle: string,
+  db: OrchestrationDb | null | undefined
+): string | null {
+  try {
+    const sessionId = parseTopoSessionAddress(handle)
+    if (sessionId) {
+      const running = structuredWorkerSession({ sessionId })
+      return running.kind !== 'unverifiable'
+        ? running.record.provider
+        : (readStructuredAgentSessionRecord(sessionId)?.provider ?? null)
+    }
+    const identity = resolveStructuredWorkerIdentity(handle, db)
+    if (!identity) {
+      return null
+    }
+    const running = structuredWorkerSession(identity)
+    if (running.kind !== 'unverifiable') {
+      return running.record.provider
+    }
+    return identity.agent ?? readStructuredAgentSessionRecord(identity.sessionId)?.provider ?? null
+  } catch {
+    return null
+  }
+}
+
+/** Whether a dispatch target runs Antigravity, whose terminal sandbox blocks Topo's runtime; undefined when unknown. */
+export function resolveRuntimeTerminalRunsInAntigravity(
+  handle: string,
+  source: {
+    resolvePtyId: (handle: string) => string | null | undefined
+    getPty: (ptyId: string) => RuntimePtyWorktreeRecord | undefined
+    orchestrationDb?: OrchestrationDb | null
+  }
+): boolean | undefined {
+  if (isStructuredWorkerHandle(handle) || parseTopoSessionAddress(handle)) {
+    const agent = resolveStructuredSessionAgent(handle, source.orchestrationDb)
+    return agent ? agent === 'antigravity' : undefined
+  }
+  let pty: RuntimePtyWorktreeRecord | undefined
+  try {
+    const ptyId = source.resolvePtyId(handle)
+    pty = ptyId ? source.getPty(ptyId) : undefined
+  } catch {
+    return undefined
+  }
+  const agent = pty ? (pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent) : null
+  return agent ? agent === 'antigravity' : undefined
 }

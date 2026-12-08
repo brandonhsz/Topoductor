@@ -75,7 +75,11 @@ describe('ACP model catalog probes', () => {
           start: (options) => runtime.start(options),
           setConfigOption: (id, value) => runtime.setConfigOption(id, value),
           deleteSession: (sessionId) => runtime.deleteSession(sessionId),
-          close: async () => runtime.close()
+          close: async () => {
+            runtime.close()
+            return true
+          },
+          onExit: () => {}
         }
       }
     })({ kind: 'opencode', locator: { kind: 'unmanaged' } }, { workspacePath: '/work/project' })

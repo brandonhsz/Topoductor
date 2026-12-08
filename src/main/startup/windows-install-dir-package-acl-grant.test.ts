@@ -38,6 +38,7 @@ function installFakeAddon(
     setDaclSddlAsync: unexpected,
     createFileWithDacl: unexpected,
     readFileWithDacl: unexpected,
+    compareAndWriteGenericCredential: unexpected,
     readGenericCredential: unexpected,
     writeGenericCredential: unexpected,
     grantAccess: unexpected,

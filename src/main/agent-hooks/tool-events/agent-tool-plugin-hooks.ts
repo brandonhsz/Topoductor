@@ -109,6 +109,9 @@ function harnessDenialFor(
     : null
 }
 
+const TOOL_HOOKS_DISABLED_HEADERS = { 'x-topo-tool-hooks': '0' } as const
+const TOOL_HOOKS_ENABLED_HEADERS = { 'x-topo-tool-hooks': '1' } as const
+
 /**
  * Ends a hook post: 200 with the agent's decision when a plugin made one, else 204 as before.
  * `owner` is the event status ingestion accepted; null (rejected or fenced) skips plugins.
@@ -129,8 +132,10 @@ export async function respondAfterAgentToolPluginHooks(
     return
   }
   // The usual case: no plugin listens, so answer at once without reading the call.
-  if (!owner || (!pluginHookWanted('agent.tool.before') && !pluginHookWanted('agent.tool.after'))) {
-    res.writeHead(204)
+  const wantsToolHooks =
+    pluginHookWanted('agent.tool.before') || pluginHookWanted('agent.tool.after')
+  if (!owner || !wantsToolHooks) {
+    res.writeHead(204, wantsToolHooks ? TOOL_HOOKS_ENABLED_HEADERS : TOOL_HOOKS_DISABLED_HEADERS)
     res.end()
     return
   }
@@ -138,10 +143,13 @@ export async function respondAfterAgentToolPluginHooks(
   res.socket?.setTimeout(0)
   const answer = await answerAgentToolPluginHooks(source, body, headers, owner)
   if (answer) {
-    res.writeHead(200, { 'content-type': 'application/json' })
+    res.writeHead(200, {
+      'x-topo-tool-hooks': '1',
+      'content-type': 'application/json'
+    })
     res.end(answer)
     return
   }
-  res.writeHead(204)
+  res.writeHead(204, TOOL_HOOKS_ENABLED_HEADERS)
   res.end()
 }

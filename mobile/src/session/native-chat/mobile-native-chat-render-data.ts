@@ -4,6 +4,7 @@ import type { NativeChatEmptyStateCopy } from '../../../../src/shared/native-cha
 import { isRootAgentJournalItem } from '../../../../src/shared/agent-session/journal/agent-session-journal-producer'
 import { stripNoiseMessages } from '../../../../src/shared/native-chat/native-chat-noise'
 import { nativeChatStreamingMessage } from '../../../../src/shared/native-chat/native-chat-streaming'
+import { isAgentSessionReplyBoundary } from '../../../../src/shared/agent-session/journal/agent-session-reply-boundary'
 import { isWordlessProviderFrameMessage } from '../../../../src/shared/native-chat/native-chat-provider-frame-summary'
 import {
   foldToolMessages,
@@ -130,7 +131,8 @@ export function finishMobileNativeChatMessages(
 ): NativeChatMessage[] {
   // Plan frames must not consume another call's result.
   return projectNativeChatTaskListFrames(stripNoiseMessages(messages)).filter(
-    (message) => !isWordlessProviderFrameMessage(message)
+    // A reply boundary draws nothing but still ends the answer before it in the turn fold.
+    (message) => !isWordlessProviderFrameMessage(message) || isAgentSessionReplyBoundary(message)
   )
 }
 

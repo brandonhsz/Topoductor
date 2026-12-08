@@ -33,6 +33,10 @@ export type AcpConversationBackend = {
     launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>
   ): boolean
   movedAfterResume?(cursor: string | undefined, response: AcpSessionStarted['response']): boolean
+  offeredResumeModel?(
+    cursor: string | undefined,
+    response: AcpSessionStarted['response']
+  ): string | undefined
 }
 
 /** Where preparation left a login several saved accounts share (`AcpLaunchAccount`): `key` is the
@@ -63,6 +67,8 @@ export type AcpLaunchAccount = {
     process: { onExit(listener: () => void): void },
     chat: { sessionId: string; key?: string; prepared?: AcpPreparedLogin }
   ): void
+  /** Monotonic revision for out-of-band direct logins when no saved account is selected. */
+  directLoginRevision?(): number
 }
 
 export type AcpLaunchSpec = {
@@ -72,10 +78,23 @@ export type AcpLaunchSpec = {
   ignoreAgentCommandSetting?: true
   /** `model` is the chat's saved model, passed only to specs that launch with it. */
   args(input: { fullAccess: boolean; pluginDir: string | null; model?: string }): string[]
+  /** Filters user `agentDefaultArgs` down to flags compatible with this ACP server subcommand. */
+  userLaunchArgs?(
+    tokens: readonly string[],
+    env: Readonly<Record<string, string>>,
+    cwd?: string
+  ): string[]
+  /** Whether `permissionMode === 'own'` launches with full-access flags per the agent's own config. */
+  ownPermissionGrantsFullAccess?(env: Readonly<Record<string, string>>): Promise<boolean>
   /** The ACP model option cannot name every selection the CLI resolves, so the launch line carries it. */
   launchesWithModel?: true
   /** Applied after the account and user environment. */
   env: Readonly<Record<string, string>>
+  /** Process spawn working directory when the agent process must not start in the session's `cwd`. */
+  processCwd?(input: {
+    cwd: string
+    env: Readonly<Record<string, string | undefined>>
+  }): Promise<string> | string
   /** Scrubs inherited Topo plumbing and returns keys to omit entirely; the chat's saved
    *  Antigravity account type keeps the credentials it reads. */
   scrubEnvironment?(
@@ -100,6 +119,21 @@ export type AcpLaunchSpec = {
   authMethodUnavailableMessage?: string
   /** A valid sign-in output line closes the chat signed out. */
   signIn?: Omit<AcpSignInWatch, 'link'>
+  /** Captures the auth/config snapshot at launch or discovery start so late completions cannot
+   *  vouch for a config edited while the probe or handshake was in flight. */
+  captureAuthSnapshot?(
+    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'> &
+      Partial<Pick<AcpStructuredLaunch, 'env' | 'envToDelete'>>
+  ): Promise<string> | undefined
+  /** Called when a session handshake or catalog probe proves this launch is signed in, or when
+   *  opening a session fails with `notSignedIn`. */
+  onAuthObserved?(
+    signedIn: boolean,
+    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'> &
+      Partial<Pick<AcpStructuredLaunch, 'env' | 'envToDelete'>> & {
+        authSnapshot?: Promise<string>
+      }
+  ): void
   account: AcpAccountBinding
   /** Launches read the account type Topo's Chat saves (its key, gcloud project and settings); set
    *  for a host program run on Topo's own home for it. */
@@ -112,11 +146,16 @@ export type AcpLaunchSpec = {
   managedRuntime?: ManagedRuntime
   /** Agent-enforced modes; Topo answers permission requests only with `fullAccessAnswersRequests`. */
   permissionModeConfig?: {
+    /** Oldest CLI version whose ACP session advertises this selector; older supported CLIs
+     *  fall back to Topo-answered Ask/Full access and refuse `auto` as too old. */
+    minimumVersion?: string
     values: { ask: string } & Partial<Record<AgentChatPermissionMode, string>>
     /** `args` grants full access; its session mode can equal another mode's. */
     fullAccessAtLaunch?: true
     /** A full-access launch still raises some requests, which Topo answers like a mode-less agent. */
     fullAccessAnswersRequests?: true
+    /** Refuse `auto` with `autoPermissionUnavailable` when the session selector omits it. */
+    checkAutoOffered?: true
   }
   /** Enables /compact as a prompt command. */
   compaction?: true
@@ -157,7 +196,31 @@ export type AcpLaunchSpec = {
   textTaskHome?(chatHome: AgentSessionAccountHome, folder: string): AcpTextTaskHome | null
   /** A program on the host preferred for new chats; chats whose account home it pins keep it. */
   hostBackend?: AcpHostBackend
+  /** Observes out-of-band child-session state (such as local transcripts or swarm metadata) and
+   *  emits extension notifications into the session lane; absent for protocol-only agents. */
+  observeChildSessions?: AcpChildSessionObserverFactory
 }
+
+export type AcpChildSessionObserver = {
+  /** Signals a live root session update that may have created or changed child sessions. */
+  observeUpdate(update: unknown): void
+  /** Begins polling and emission after a deferred attach load completes. */
+  start?(): void
+  /** Suspends transcript polling and emission while downstream journal writes are backpressured. */
+  pause?(): void
+  /** Resumes transcript polling and triggers a catch-up pass once backpressure clears. */
+  resume?(): void
+  dispose(): void
+}
+
+export type AcpChildSessionObserverFactory = (input: {
+  launch: Pick<AcpStructuredLaunch, 'args' | 'env'>
+  providerSessionId: string
+  emit: (method: string, params: unknown) => void
+  now: () => number
+  /** Seed initial cursors at attach start, deferring polling/emission until `start()`. */
+  deferred?: boolean
+}) => AcpChildSessionObserver | null
 
 /** What the host backend weighs: the host program a launch would run, and this host's facts. */
 export type AcpHostBackendInput = {
@@ -215,9 +278,3 @@ export type AcpHostBackend = {
 }
 
 export type AcpHostBackendSettings = Partial<Pick<GlobalSettings, 'antigravityChatAuth'>>
-
-export type AcpSharedServerRetireScope =
-  | 'direct'
-  | 'all'
-  | { accountKey: string }
-  | { exceptAccountKey: string }

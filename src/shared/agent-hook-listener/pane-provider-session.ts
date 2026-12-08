@@ -9,13 +9,17 @@ import { readFirstString } from './interactive-tool'
 import type { HookListenerState } from './listener-state'
 import type { AgentHookEventPayload } from './listener-event'
 import { isGrokSubagentEvent } from './providers/grok-tool-fields'
-import {
-  classifyAntigravityTranscriptOrigin,
-  type AntigravityTranscriptOrigin
-} from './providers/antigravity/antigravity-transcript-prefetch-scope'
 import { isHermesRootSessionEvent, withHermesPaneSessionId } from './providers/hermes-events'
 import { readString } from './tool-input-preview'
 import { readFirstTranscriptRecord } from './transcript-reader'
+import {
+  antigravityTranscriptReadsPrefetched,
+  classifyAndCacheAntigravityTranscriptOrigin,
+  prefetchedAntigravityTranscriptOrigin,
+  type AntigravityTranscriptOrigin
+} from './providers/antigravity/antigravity-transcript-prefetch-scope'
+
+export type { AntigravityTranscriptOrigin }
 
 export function hasSeparateHookSessionAdmission(
   source: string | undefined
@@ -34,9 +38,19 @@ export function readPaneSessionContext(
     source === 'antigravity'
       ? readPathFromKeys(hookPayloadRecord, ['transcriptPath', 'transcript_path'])
       : undefined
-  const antigravityTranscriptOrigin: AntigravityTranscriptOrigin = antigravityTranscriptPath
-    ? classifyAntigravityTranscriptOrigin(readFirstTranscriptRecord(antigravityTranscriptPath))
-    : 'unknown'
+  const cachedAntigravityOrigin = antigravityTranscriptPath
+    ? state.antigravityTranscriptCache.origins.get(antigravityTranscriptPath)
+    : undefined
+  const antigravityTranscriptOrigin: AntigravityTranscriptOrigin = !antigravityTranscriptPath
+    ? 'unknown'
+    : (cachedAntigravityOrigin ??
+      (antigravityTranscriptReadsPrefetched()
+        ? (prefetchedAntigravityTranscriptOrigin(antigravityTranscriptPath) ?? 'unknown')
+        : classifyAndCacheAntigravityTranscriptOrigin(
+            state,
+            antigravityTranscriptPath,
+            readFirstTranscriptRecord(antigravityTranscriptPath)
+          )))
   return {
     providerSession: readPaneProviderSession(
       state,

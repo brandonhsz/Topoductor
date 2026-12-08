@@ -11,6 +11,7 @@ import {
   resolveDispatchAssigneeParty
 } from '../../../../orchestration/addressing/orchestration-party'
 import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/worker-dispatch-preamble'
+import { resolveDeliveryRunsInAntigravity } from '../../../../orchestration/workers/launch/orchestration-cli-command'
 import { sendAgentTurn } from '../../../../orchestration/turn-delivery/send-agent-turn'
 import { createWorkerBriefWriteGuard } from '../../../../terminal/wait/launched-agent-write-guard'
 import { sendStructuredWorkerPreamble } from '../structured-workers/orchestration-structured-worker-session'
@@ -53,6 +54,10 @@ export async function deliverWorkerDispatchPreamble(args: {
   const chat = structuredSession
     ? null
     : chatAssigneeOf(resolveDispatchAssigneeParty(terminalHandle, args.db))
+  const runsInAntigravity = await resolveDeliveryRunsInAntigravity(runtime, terminalHandle, {
+    recheckLiveForeground: !chat && !structuredSession && !args.launchedAgent,
+    fallbackAgent: args.launchedAgent ?? structuredSession?.identity.agent
+  })
   const preamble = buildDispatchPreamble({
     // Only depth gates nesting; resolve structured callers' workspace so they can dispatch like PTY workers.
     canDispatchSubWorkers: args.dispatchDepth < runtime.getNestedWorkerMaxDepth(),
@@ -69,6 +74,7 @@ export async function deliverWorkerDispatchPreamble(args: {
           : terminalHandle,
     devMode: args.devMode,
     cliCommand: runtime.getTerminalOrchestrationCliCommand(terminalHandle),
+    runsInAntigravity,
     unreadMail: args.db.getLatestUnreadMessageSequence(`dispatch:${args.dispatchId}`) !== undefined
   })
   if (chat) {

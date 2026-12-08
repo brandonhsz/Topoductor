@@ -69,6 +69,7 @@ export function recordTerminalLaunchMetadata(
   pty.launchToken = launch.launchToken ?? null
   pty.launchIncarnationId = launch.launchToken ? pty.incarnationId : null
   pty.launchAgent = launch.launchAgent ?? null
+  pty.foregroundAgent = null
   if (result.agentResumeRefused) {
     pty.launchCommandAgent = null
     return null
