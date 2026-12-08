@@ -121,12 +121,11 @@ it.each(CHILD_HOOKS.map((_, index) => index))(
       expectResume(server)
       server.ingestRemote(normalized(hook(rootPath, 'later-root')), 'host-1')
       expectResume(server, 'later-root')
+      // Child work never replaces the root's resume identity, from any host or worktree.
       ingestChild(server, hook(childPath, CHILD), 'host-1', { worktreeId: 'other-worktree' })
-      expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
       ingestChild(server, hook(childPath, CHILD), 'host-2')
-      expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
       ingestChild(server, hook(childPath, CHILD), 'host-1')
-      expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
+      expectResume(server, 'later-root')
     } finally {
       server.stop()
       rmSync(dir, { recursive: true, force: true })
