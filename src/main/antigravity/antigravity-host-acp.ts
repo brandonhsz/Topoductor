@@ -9,17 +9,22 @@ import { AcpAgentError, AcpConnectionClosedError } from '../acp/transport/acp-er
 import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
-} from '../../shared/agent-session/lifecycle/agent-session-account-home'
-import { compareAppVersions, isValidAppVersion } from '../../shared/app-version'
+} from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import {
+  compareAppVersions,
+  isValidAppVersion
+} from '../../shared/app-lifecycle/identity/app-version'
 import type { AcpHostBackendInput } from '../acp/launch/acp-launch-contract'
 import { resolveProviderChildEnv } from '../provider-process/provider-process-launch'
 import {
   openLocalRegularFile,
   readLocalFileBounded
-} from '../ipc/filesystem/local-regular-file-read'
+} from '../filesystem/local-file-io/local-regular-file-read'
+import { parseJsonWithoutByteOrderMark } from '../../shared/text/byte-order-mark'
 import { ANTIGRAVITY_SETTINGS_MAX_BYTES } from './antigravity-cli-settings'
 import { initializeAntigravityAcp } from './antigravity-acp-runtime-probe'
 import { agyAuthProbeConfigFingerprint } from './agy-non-google-auth'
+import { antigravityTakesSystemPrompt } from '../acp/launch/acp-instructions'
 
 /** The oldest agy shown to run a chat on a home it is given (`--gemini-dir`) and to ignore an
  *  inherited GEMINI_API_KEY unless its own settings pick a key provider (checked on 1.5.5, 1.5.13
@@ -27,9 +32,9 @@ import { agyAuthProbeConfigFingerprint } from './agy-non-google-auth'
 export const ANTIGRAVITY_HOST_ACP_MINIMUM_VERSION = '1.5.5'
 /** agy keeps its sign-in and conversations here and ignores GEMINI_HOME, so this only pins the chat. */
 const AGY_HOME_FOLDER = '.gemini'
-/** Approves tools, not plans; the check launches with it, so a build without it is incompatible. */
+/** Approves tools, not plans; the check launches with it, so a build without it stays managed. */
 export const AGY_SKIP_PERMISSIONS_FLAG = '--dangerously-skip-permissions'
-// agy.exe took 6-7s to list sessions while Topo started.
+// agy.exe took 6-7s to list sessions while Topo started, and Windows has no managed fallback.
 const PROBE_TIMEOUT_MS = process.platform === 'win32' ? 15_000 : 5_000
 const RECHECK_MS = 5 * 60_000
 const MAX_LOGIN_CHECKS = 32
@@ -47,7 +52,9 @@ export function isCompatibleAntigravityHostAcp(initialized: InitializeResponse):
     capabilities?.loadSession === true &&
     Boolean(capabilities.sessionCapabilities?.resume) &&
     // Readiness is checked by listing sessions.
-    Boolean(capabilities.sessionCapabilities?.list)
+    Boolean(capabilities.sessionCapabilities?.list) &&
+    // A managed agent's identity rides the system prompt; without it Topo's own server runs.
+    antigravityTakesSystemPrompt(initialized)
   )
 }
 
@@ -73,7 +80,7 @@ export function antigravityHostCatalogFingerprints(launchHome?: string): string[
   )
 }
 
-/** Topo-home chats pin folders under Topo's data, so only this folder name selects agy's own home. */
+/** Managed chats pin `<userData>/antigravity-chat`, so only this folder name selects the host's agy. */
 export function isAntigravityHostAccountHome(home: AgentSessionAccountHome): boolean {
   return (
     isLegacyAgentSessionAccountHome(home) &&
@@ -189,7 +196,7 @@ export async function checkAntigravityHostAcp(
         // answer "Authentication required" until it has. Unlike session/new, listing writes no
         // conversation into agy's history.
         if (sessions) {
-          await connection.listSessions(folder)
+          await connection.listSessions({ cwd: folder })
         }
       }
     ).then(
@@ -248,7 +255,7 @@ export async function agyUsesApiKey(homePath: string): Promise<boolean> {
     return false
   }
   try {
-    const settings: unknown = JSON.parse(text)
+    const settings: unknown = parseJsonWithoutByteOrderMark(text)
     return typeof settings === 'object' && settings !== null && 'modelProvider' in settings
       ? Boolean(settings.modelProvider)
       : false
@@ -286,7 +293,7 @@ export async function agySignsInWithPersonalGoogle(homePath: string): Promise<bo
     await opened.handle.close().catch(() => undefined)
   }
   try {
-    const settings: unknown = JSON.parse(text.replace(/^\uFEFF/, ''))
+    const settings: unknown = parseJsonWithoutByteOrderMark(text)
     if (typeof settings !== 'object' || settings === null) {
       return false
     }

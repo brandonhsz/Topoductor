@@ -1,14 +1,15 @@
 import {
   agentArgTerminatorIndex,
   removeAgentArgOption
-} from '../../agent-session/options/agent-session-option-agent-args'
+} from '../../agent-session/options/launch/agent-session-option-agent-args'
 import { getAgentSessionOptionLaunchCatalog } from '../../agent-session/options/agent-session-option-catalog'
 import {
   ANTIGRAVITY_EFFORT_FLAGS,
   ANTIGRAVITY_MODEL_FLAGS
-} from '../../agent-session/options/agent-session-option-catalog-antigravity'
-import { PI_THINKING_LEVELS } from '../../agent-session/options/structured-agent-session-effective-effort'
-import { findOptionOccurrence } from '../../command-option-occurrence'
+} from '../../agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
+import { COPILOT_EFFORT_LEVELS } from '../../agent-session/options/catalog-providers/agent-session-option-catalog-copilot'
+import { PI_THINKING_LEVELS } from '../../agent-session/options/reconciliation/structured-agent-session-effective-effort'
+import { findOptionOccurrence } from '../../cli/command-option-occurrence'
 import {
   quoteStartupArg,
   tokenizeStartupCommand,
@@ -55,6 +56,11 @@ const EXTRA_AGENT_ARG_OPTIONS: Partial<Record<TuiAgent, readonly ExtraAgentArgOp
     { kind: 'effort', aliases: ['-c', '--config'], valuePrefix: 'model_reasoning_effort=' }
   ],
   codebuddy: [MODEL_OPTION, { kind: 'effort', aliases: ['--effort'] }],
+  copilot: [
+    MODEL_OPTION,
+    { kind: 'effort', aliases: ['--reasoning-effort'], values: COPILOT_EFFORT_LEVELS },
+    { kind: 'repeatable', aliases: ['--context'], values: ['default', 'long_context'] }
+  ],
   // Cursor composes effort into the model id, so only the model is a flag.
   cursor: [MODEL_OR_M_OPTION],
   grok: [MODEL_OR_M_OPTION, { kind: 'effort', aliases: ['--effort', '--reasoning-effort'] }],

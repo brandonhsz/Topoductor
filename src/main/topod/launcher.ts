@@ -2,10 +2,13 @@ import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { TOPOD_SERVER_ENTRY_FILENAME } from '../../shared/topod-artifacts'
-import { assertTopodServerRuntime, handoffToBundledTopod } from './topod-bundled-runtime'
-import { TOPOD_EXIT_CONFIGURATION } from './topod-configuration-exit'
-import { enableManagedTopodCompileCache } from './topod-compile-cache'
+import { TOPOD_SERVER_ENTRY_FILENAME } from '../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import {
+  assertTopodServerRuntime,
+  handoffToBundledTopod
+} from './runtime-launch/topod-bundled-runtime'
+import { TOPOD_EXIT_CONFIGURATION } from './serve-startup/topod-configuration-exit'
+import { enableManagedTopodCompileCache } from './runtime-launch/topod-compile-cache'
 
 declare const TOPOD_SERVER_SHA256: string
 

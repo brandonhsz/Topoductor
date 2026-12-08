@@ -7,13 +7,14 @@ import {
   promoteExchangedTicket
 } from './pairing-ticket-exchange'
 import { planIdleEphemeralPrune } from './ephemeral-device-rows'
-import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/relay-revoke-outbox'
+import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
-import type { DelegatedPhone } from '../../../../../shared/delegated-mobile-device-contract'
+import type { DelegatedPhone } from '../../../../../shared/remote-runtime/pairing/delegated-mobile-device-contract'
 import {
   planDelegatedMobileDevices,
   type DelegatedMobileDeviceEntry
 } from './delegated-mobile-devices'
+import { sameTopoAccount } from './paired-device-typist'
 import {
   mobilePairingConnectionModeOf,
   findPrincipalDevice,
@@ -21,9 +22,11 @@ import {
   type AuthenticatedPrincipalBinding,
   lookupDeviceKeyRow,
   type DeviceEntry,
-  type DeviceKeyLookup
+  type DeviceTopoAccount,
+  type DeviceKeyLookup,
+  withPushRegistration
 } from './device-entry'
-import type { MobilePushRegistration } from '../../../../../shared/mobile-push-contract'
+import type { MobilePushRegistration } from '../../../../../shared/notifications/mobile-push-contract'
 import { readDeviceApprovalPolicy } from './device-approval-policy-store'
 import { approvedRow, deniedRow, findPendingApprovalRow } from './device-approval'
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
@@ -52,23 +55,35 @@ export class DeviceRegistry extends DeviceRegistryOffers {
     return this.getDevice(row.deviceId) ?? decided
   }
 
-  listDelegatedMobileDevices(parentDeviceId: string): DeviceEntry[] {
-    return this.devices.filter((device) => device.parentDeviceId === parentDeviceId)
-  }
-
   /** Create-or-return one mobile child per phoneKey under `parent`, in `phones` order. */
   upsertDelegatedMobileDevices(
     parent: DeviceEntry,
-    phones: readonly DelegatedPhone[]
+    phones: readonly DelegatedPhone[],
+    origin?: string
   ): DelegatedMobileDeviceEntry[] {
     // Plan over the file as it is: an unchanged child removed on disk would skip the save's merge.
     this.adoptExternalEdits({ fresh: true })
-    const { nextDevices, entries } = planDelegatedMobileDevices(this.devices, parent, phones)
-    if (nextDevices !== this.devices) {
-      this.devices = this.save(nextDevices)
+    const plan = planDelegatedMobileDevices(
+      this.devices,
+      parent,
+      phones,
+      origin,
+      Date.now(),
+      this.sessionTokens
+    )
+    if (plan.nextDevices !== this.devices) {
+      this.devices = this.save(plan.nextDevices)
     }
     // A child the file had already lost is dropped by the save: never hand out its token.
-    return entries.filter((entry) => this.getDevice(entry.deviceId) !== null)
+    return plan.entries.filter((entry) => {
+      const kept = this.getDevice(entry.deviceId) !== null
+      if (kept) {
+        this.sessionTokens.set(entry.deviceId, entry.token)
+      } else {
+        this.sessionTokens.delete(entry.deviceId)
+      }
+      return kept
+    })
   }
 
   /** Host-owner change; reaches the link's own installations and the phones it relays. */
@@ -83,11 +98,15 @@ export class DeviceRegistry extends DeviceRegistryOffers {
   }
 
   removeDevice(deviceId: string): boolean {
-    const nextDevices = this.devices.filter((d) => d.deviceId !== deviceId)
+    return this.removeDevices(new Set([deviceId]))
+  }
+
+  removeDevices(deviceIds: ReadonlySet<string>): boolean {
+    this.dropSessionTokens(deviceIds)
+    const nextDevices = this.devices.filter((device) => !deviceIds.has(device.deviceId))
     if (nextDevices.length === this.devices.length) {
       return false
     }
-    // Persist before swapping memory so failure cannot revoke a device only until restart.
     this.devices = this.save(nextDevices)
     return true
   }
@@ -102,11 +121,27 @@ export class DeviceRegistry extends DeviceRegistryOffers {
   setPushRegistration(deviceId: string, registration: MobilePushRegistration | null): boolean {
     return (
       this.getDevice(deviceId)?.scope === 'mobile' &&
-      this.replaceRow(deviceId, (device) => {
-        const { pushRegistration: _dropped, ...rest } = device
-        return registration ? { ...rest, pushRegistration: registration } : rest
-      })
+      this.replaceRow(deviceId, (device) => withPushRegistration(device, registration))
     )
+  }
+
+  /** A paired desktop's claimed Topo account; null forgets it (signed out). */
+  setTopoAccount(deviceId: string, account: DeviceTopoAccount | null): boolean {
+    const current = this.getDevice(deviceId)
+    if (current?.scope !== 'runtime') {
+      return false
+    }
+    if (sameTopoAccount(current.topoAccount, account)) {
+      return true
+    }
+    return this.replaceRow(deviceId, (device) => {
+      const { topoAccount: _dropped, ...rest } = device
+      return account ? { ...rest, topoAccount: account } : rest
+    })
+  }
+
+  setOriginClientInstance(deviceId: string, originClientInstanceId: string): boolean {
+    return this.replaceRow(deviceId, (device) => ({ ...device, originClientInstanceId }))
   }
 
   setMobilePairingConnectionMode(deviceId: string, mode: MobilePairingConnectionMode): boolean {
@@ -120,7 +155,10 @@ export class DeviceRegistry extends DeviceRegistryOffers {
     return mobilePairingConnectionModeOf(this.getDevice(deviceId))
   }
 
-  listDevices(): readonly DeviceEntry[] {
+  listDevices(options: { fresh?: boolean } = {}): readonly DeviceEntry[] {
+    if (options.fresh) {
+      this.adoptExternalEdits({ fresh: true })
+    }
     return this.devices
   }
 
@@ -151,7 +189,7 @@ export class DeviceRegistry extends DeviceRegistryOffers {
   }
 
   /** First sign-in with the replacement; a failed write keeps both tokens and retries next sign-in. */
-  private retirePairingToken(device: DeviceEntry & { exchangeToken: string }): DeviceEntry {
+  private retirePairingToken(device: DeviceEntry): DeviceEntry {
     const promoted = promoteExchangedTicket(device)
     try {
       this.devices = this.save(
@@ -163,7 +201,7 @@ export class DeviceRegistry extends DeviceRegistryOffers {
       console.error('[runtime] Failed to retire an exchanged pairing token:', error)
       return {
         ...device,
-        token: device.exchangeToken,
+        tokenHash: promoted.tokenHash,
         callerFingerprint: promoted.callerFingerprint
       }
     }

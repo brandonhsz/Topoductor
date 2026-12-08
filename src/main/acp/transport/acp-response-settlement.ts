@@ -5,9 +5,9 @@ export type AcpRequestOptions<T = unknown> = {
   /** 'cancel': a timeout asks the agent to drop the call and never touches the stream, so an
    *  unanswered control cannot end the connection. Default withdraws the write. */
   onTimeout?: 'withdraw' | 'cancel'
-  /** Learns the wire id before the request is written, so a steer can name the prompt it joins. */
-  onId?: (id: number) => void
   settle: (response: AcpResponse) => T
+  /** Told the request's id as it is assigned, before it is written. */
+  onId?: (id: number) => void
 }
 
 export type AcpPendingResponse = {

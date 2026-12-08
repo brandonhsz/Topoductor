@@ -1,5 +1,5 @@
 import { AlertCircle } from 'lucide-react'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { AntigravityChatAuthForm } from './AntigravityChatAuthForm'
 
 /** Settings rows for how a host's chats sign in: the method and its key or project. agy's Google

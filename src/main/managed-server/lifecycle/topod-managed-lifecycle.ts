@@ -5,15 +5,15 @@ import { requireManagedTopodEnvironment } from './topod-managed-runtime-context'
 
 export type LifecycleArgs = { selector: string; signal?: AbortSignal }
 
-export function withManagedTopodLifecycle<T>(
+export async function withManagedTopodLifecycle<T>(
   userDataPath: string,
   selector: string,
-  run: (managed: ReturnType<typeof requireManagedTopodEnvironment>) => Promise<T>
+  run: (managed: Awaited<ReturnType<typeof requireManagedTopodEnvironment>>) => Promise<T>
 ): Promise<T> {
-  const { environment, deployment } = requireManagedTopodEnvironment(userDataPath, selector)
+  const { environment, deployment } = await requireManagedTopodEnvironment(userDataPath, selector)
   return runTargetLifecycle(deployment.sshTargetId, async () => {
     // Re-read in the lifecycle queue because reconciliation/stop may have won first.
-    const current = requireManagedTopodEnvironment(userDataPath, environment.id)
+    const current = await requireManagedTopodEnvironment(userDataPath, environment.id)
     assertRuntimeEnvironmentNotReconciling(current.environment)
     return run(current)
   })

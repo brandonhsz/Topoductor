@@ -39,7 +39,7 @@ function mapTask(value: unknown, baseUrl: string): AvenaPMTask | null {
 export async function listAvenaPMTasks(
   args: AvenaPMListTasksArgs = {}
 ): Promise<AvenaPMListTasksResult> {
-  const credential = readAvenaPMCredential()
+  const credential = await readAvenaPMCredential()
   if (!credential) {
     return { ok: false, reason: 'not_connected', message: 'AvenaPM is not connected.' }
   }

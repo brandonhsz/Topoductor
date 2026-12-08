@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-environment'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import type { HarnessSubagentResult } from '../../shared/harness/harness-subagent-contract'
 import type {

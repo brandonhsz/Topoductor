@@ -16,12 +16,7 @@ import type { OrderAddress } from './schedule-types'
 const MAX_STEPS = 10
 
 function normalize(value: string): string {
-  return value
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
-    .replace(/\s+/g, ' ')
-    .trim()
+  return value.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim()
 }
 
 /** Whether the review names the order's street and number (it does not show the postal code). */

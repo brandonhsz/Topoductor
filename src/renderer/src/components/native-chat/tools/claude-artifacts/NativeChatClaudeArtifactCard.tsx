@@ -11,7 +11,7 @@ import type {
 } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { openOwnedHttpLink } from '@/lib/browser/navigation/http-link-routing'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { useAppStore } from '@/store'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'

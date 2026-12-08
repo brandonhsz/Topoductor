@@ -1,11 +1,11 @@
-import { addWslEnvKeys } from '../../../shared/wsl-env'
+import { addWslEnvKeys } from '../../../shared/shell/wsl/wsl-env'
 import {
   commandLineLength,
   MAX_COMMAND_LINE_CHARS
-} from '../../../shared/windows-command-line-budget'
+} from '../../../shared/shell/launch/windows-command-line-budget'
 import { runProcess } from '@topo/process-host'
 import { resolveWslInteropSpawnCwd } from './wsl-interop-spawn-directory'
-import { buildWslExecArgs } from '../../../shared/wsl-login-shell-command'
+import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
 import { getWslGuestEnvironment, type WslGuestEnvironment } from './wsl-guest-environment'
 import { resolveWslExecutablePath } from './wsl-executable-path'
 
@@ -224,7 +224,9 @@ export async function runWslProcess(spec: WslSpec): Promise<WslResult> {
     input: delivery === 'stdin' ? spec.script : spec.input,
     timeoutMs: remainingMs,
     maxOutputBytes: spec.maxOutputBytes,
-    signal: spec.signal
+    signal: spec.signal,
+    // Root-only kill leaves wsl.exe's Windows-side children (conhost) behind on a wedged distro.
+    terminationBarrier: true
   })
 
   return {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { canUseMobileRelay } from './mobile-relay-availability'
-import type { TopoProfileAuthStatus } from './topo-profiles'
+import type { TopoProfileAuthStatus } from './topo-profiles/topo-profiles'
 
 const local: TopoProfileAuthStatus = {
   activeProfileId: 'p',

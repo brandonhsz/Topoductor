@@ -1,19 +1,24 @@
-import type { StructuredAgentListedSelection } from '../../native-chat/agent-session-wire/providers/structured-agent-definition'
-import type { AgentSessionAccountKind } from '../../../shared/agent-session/agent-session-availability'
-import type { AgentSessionContextUsage } from '../../../shared/agent-session/agent-session-context-usage'
 import type { AgentSessionHostStatusPresentation } from '../../../shared/agent-session/view/agent-session-host-status-rows'
+import type { AgentSessionAccountKind } from '../../../shared/agent-session/failures/agent-session-availability'
+import type {
+  AgentSessionContextUsage,
+  AgentSessionContextUsed
+} from '../../../shared/agent-session/conversation-context/agent-session-context-usage'
 import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
+import type { AgentSessionProviderRetry } from '../../../shared/agent-session/failures/agent-session-failure'
+import type { AgentSessionInteractionMode } from '../../../shared/agent-session/options/permissions/agent-session-interaction-mode'
 import type {
   AgentJournalThreadGoal,
   AgentJournalToolCallItem
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import type { AgentSessionPromptResponse } from '../../../shared/agent-session/agent-session-question-answer'
+import type { AgentSessionPromptResponse } from '../../../shared/agent-session/requests/prompts/agent-session-question-answer'
 import type {
   NativeChatBackgroundTaskBlock,
   NativeChatSubagentState
 } from '../../../shared/native-chat/native-chat-types'
 import type { ProviderTimelineRequestBody } from '../../native-chat/agent-session-timeline/provider-timeline-event'
 import type { AcpAgentError } from '../transport/acp-errors'
+import type { StructuredAgentListedSelection } from '../../native-chat/agent-session-wire/providers/structured-agent-definition'
 import type { AgentSessionOptionChoice } from '../../../shared/agent-session/agent-session-wire'
 import type {
   AvailableCommand,
@@ -25,6 +30,7 @@ import type {
   SessionUpdate,
   ToolCallUpdate
 } from '../generated/acp-protocol.generated'
+import type { AgentSessionCompactionTokens } from '../../../shared/agent-session/conversation-context/agent-session-compaction'
 
 export const pendingAcpResolution = {
   state: 'pending',
@@ -66,6 +72,8 @@ export type AcpModelVariantFamilies = {
 export type AcpRequestPresentation = {
   body: ProviderTimelineRequestBody
   reply(response: AgentSessionPromptResponse | null): unknown
+  /** A URL request the agent may later report finished with `elicitation/complete`. */
+  elicitationId?: string
 }
 
 export type AcpRequestSettlement = { reply: unknown; plan?: string }
@@ -76,6 +84,12 @@ export type AcpBackgroundTaskUpdate = Pick<NativeChatBackgroundTaskBlock, 'taskI
     fallbackKind?: NativeChatBackgroundTaskBlock['kind']
   }
 
+export type AcpIdleWorkChange = {
+  open?: readonly string[]
+  settled?: readonly string[]
+  clearPrefixes?: readonly string[]
+}
+
 /** Omitted fields leave existing subagent state unchanged. */
 export type AcpSubagentUpdate = {
   id: string
@@ -85,6 +99,10 @@ export type AcpSubagentUpdate = {
   /** Spawning provider turn. */
   turn?: string
   result?: string
+  /** Why a failed subagent failed. */
+  error?: string
+  /** A completed subagent's final message, unlike `result` never posted as a reply row. */
+  reply?: string
   /** Ambiguous task reports apply only to known subagents. */
   knownOnly?: true
   /** The provider started this subagent again; reopens it after an ending. */
@@ -134,7 +152,14 @@ export type AcpDialectNotification =
         AcpTurnEnding,
         'stopReason' | 'failureDetail' | 'failureFrame' | 'usageLimit' | 'notSignedIn'
       >
+      /** Failure came from an assistant reply chunk; hold until turn end and flush as text if more turn output follows. */
+      provisionalFailure?: true
       usage?: AgentSessionContextUsage
+      /** A model response completed; see `usageAwaitsResponse`. */
+      responded?: true
+      /** Used count from a completed response's billing; applies only while the session has never
+       *  reported `usage.used`. */
+      billedUsed?: AgentSessionContextUsed
       backgroundTasks?: AcpBackgroundTaskUpdate[]
       subagents?: AcpSubagentUpdate[]
       child?: AcpChildSessionReport
@@ -176,6 +201,14 @@ export type AcpModelCommandReply =
   | { applied: string }
   | { refused: 'notSignedIn' | 'modelUnavailable'; detail: string }
 
+/** A listed chat model and the choices a CLI model id encodes for it. */
+export type AcpListedChatModel = {
+  model: string
+  effort?: string
+  fastMode: 'true' | 'false'
+  thinking: 'true' | 'false'
+}
+
 /** Hooks interpret extensions; lifecycle and row identity stay shared. */
 export type AcpDialect = {
   /** The session steering extension can join a prompt without cancelling it. */
@@ -184,6 +217,10 @@ export type AcpDialect = {
   permissionConfig?: { readonly category: string; readonly defaultId: string }
   /** Effort replaces part of the native composite model selection. */
   effortChangesModel?: true
+  /** Model listing switches models on demand to learn model-specific effort menus. */
+  probesModelEfforts?: true
+  /** Reversible mapping between DSH-like empty wire effort values and Topo's nonempty option ids. */
+  wireEffortValue?: { toTopo(value: string): string; toWire(value: string): string }
   subagentStop?: {
     /** Probe without a target to establish support without cancelling a child. */
     probe: { method: string; params: unknown }
@@ -191,6 +228,8 @@ export type AcpDialect = {
     request(sessionId: string, id: string): { method: string; params: unknown }
     response(value: unknown, id: string): { cancelled: boolean; state?: NativeChatSubagentState }
   }
+  /** Subagents are child sessions that `session/close` interrupts; a user's Stop also ends them. */
+  childSessionStop?: { supported(initialized: InitializeResponse): boolean }
   backgroundTaskStop?: {
     /** Probe without a target to establish support without killing a task. */
     probe: { method: string; params: unknown }
@@ -210,6 +249,9 @@ export type AcpDialect = {
   /** Each model step ends with `usage_update` before any tool calls it requested; a later step in
    *  the same prompt after a visible reply with no tool call marks an in-turn wakeup boundary. */
   usageEndsModelStep?: true
+  /** The used count omits the system prompt until the session's first model response, so it is
+   *  held back until one completes. */
+  usageAwaitsResponse?: true
   /** An `in_progress` execute call still open when later planner output arrives in the same turn
    *  was handed off to a background task while `session/prompt` remains open. */
   inTurnBackgroundExecute?: true
@@ -219,12 +261,19 @@ export type AcpDialect = {
   outdatedBelow?: { version: string; notice: AgentSessionHostStatusPresentation }
   /** Normalize before reading tools: rawOutput.stdout and rawOutput.exitCode. */
   normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
+  /** A diff with no old text is a file the call created; others also omit it for edits. */
+  diffNullOldTextIsNewFile?: true
   toolName?(update: ToolCallUpdate): string | undefined
   toolBackgroundTasks?(
     update: ToolCallUpdate,
     tool: AgentJournalToolCallItem
   ): AcpBackgroundTaskUpdate[]
   toolSubagents?(update: ToolCallUpdate, tool: AgentJournalToolCallItem): AcpSubagentUpdate[]
+  /** Background work whose completion may go unreported after a turn ends (gates idle stop only). */
+  toolIdleWork?(
+    update: ToolCallUpdate,
+    tool?: AgentJournalToolCallItem
+  ): AcpIdleWorkChange | undefined
   /** A child-session notice supplies only its outcome; the translator owns membership and replay. */
   subagentSessionEnd?(method: string, params: unknown): 'completed' | 'stopped' | undefined
   notification?(method: string, params: unknown, at: number): AcpDialectNotification | undefined
@@ -244,7 +293,9 @@ export type AcpDialect = {
   /** Native thinking choices remain valid across models; the agent clamps unsupported levels. */
   clampsUnlistedEffort?: true
   /** Opt-in because advertising forms changes agent behaviour; requests use the generic handlers. */
-  clientCapabilities?: Pick<ClientCapabilities, 'elicitation'>
+  clientCapabilities?: Pick<ClientCapabilities, 'elicitation' | '_meta'>
+  /** Requests that name no session; they belong to the chat's own. */
+  sessionlessRequests?: readonly string[]
   /** Claimed permission requests are never auto-approved. */
   request?(method: string, params: unknown): AcpRequestPresentation | undefined
   /** The agent abandons this request, without `$/cancel_request`, once the prompt that raised it ends. */
@@ -252,8 +303,11 @@ export type AcpDialect = {
   /** The agent's own notification that a URL request it raised finished, carrying `elicitationId`. */
   elicitationComplete?(method: string): boolean
   settleRequest?(method: string, params: unknown): AcpRequestSettlement | undefined
-  /** The cause, when this agent text only announces a retry of a failed model call. */
-  providerRetry?(text: string): string | undefined
+  /** Requests `settleRequest` always answers alike, by method: a kept agent's daemon answers these
+   *  while no app is attached, so its work never waits on one. */
+  detachedReplies?: Readonly<Record<string, unknown>>
+  /** A retry of a failed model call this update announces; null when the agent says retrying is over. */
+  providerRetry?(update: SessionUpdate): AgentSessionProviderRetry | null | undefined
   promptErrorDetail?(error: AcpAgentError): string | undefined
   promptFailure?(
     error: AcpAgentError,
@@ -264,6 +318,8 @@ export type AcpDialect = {
   authenticationRequired?(error: AcpAgentError): boolean
   /** The agent dropped this session; only a new child can reopen it. */
   sessionLost?(error: AcpAgentError, sessionId: string): boolean
+  /** A mapped failure notice says the agent dropped this session, though its prompt ends normally. */
+  sessionLostNotice?(notice: string): boolean
   /** A session loss on a resumed session proves the saved provider session cannot be resumed again. */
   replacesPoisonedSession?(error: Error): boolean
   /** Some failed turns only make the conversation unusable if it was resumed. */
@@ -281,14 +337,31 @@ export type AcpDialect = {
   /** A permission-mode write refused only because the session is mid-turn; it applies once idle. */
   modeChangeBusy?(error: AcpAgentError): boolean
   hookBlock?(meta: unknown): AcpHookBlock | undefined
+  /** Context the agent reports in the prompt result's `_meta`. */
+  promptUsage?(meta: unknown, at: number): AgentSessionContextUsage | undefined
   failedTurnText?(stopReason: string): string
   compactionReply?(text: string): AcpCompactionReply | undefined
-  /** Context tokens left after a compaction, as its reply states them. */
-  compactedContextTokens?(reply: string): number | undefined
-  /** Compaction's `usage_update` reports the summarization call, not the compacted context. */
+  /** Context tokens before and after a compaction, as its reply states them. */
+  compactionReplyTokens?(reply: string): AgentSessionCompactionTokens | undefined
+  /** Usage reported during a compaction (its `usage_update` or the dialect's own count) is not the
+   *  compacted context's. */
   compactionUsageIsStale?: true
   /** The agent's own compaction report, read as the standard `compaction_update`. */
   compactionUpdate?(update: SessionUpdate): CompactionUpdate | undefined
+  /** The agent's own command for /compact. */
+  compactCommand?: string
+  /** Topo's catalog ids (the agent CLI's) its chat server names differently, as the server's ids. */
+  chatModelIds?: ReadonlyMap<string, string>
+  /** The CLI's `model#variant` is `model/variant` on the chat server's model option. */
+  chatModelSplitsVariant?: true
+  /** Resolves a CLI model id or name the chat server does not list to a listed model plus its
+   *  effort, thinking and Fast; null if none. */
+  unlistedChatModel?(
+    value: string,
+    listed: readonly { id: string; label: string }[]
+  ): AcpListedChatModel | null
+  /** CLI efforts some of the chat server's models spell differently, as those models' ids. */
+  chatEffortIds?: ReadonlyMap<string, string>
   /** The agent's own model command resolves selections its model option cannot name. */
   modelCommand?: {
     /** Only the model option's own "unknown model" refusal sends the value to the command. */
@@ -300,20 +373,32 @@ export type AcpDialect = {
     text(value: string): string
     reply(text: string): AcpModelCommandReply
   }
+  /** The agent reads a mentioned file only from a resource link, not from `@path` text. */
+  linksFileMentions?: true
   /** The agent runs slash commands named mid-prompt; this keeps Topo's prepended context from
    *  naming one, leaving the person's own words as sent. */
   escapeContextCommands?(text: string): string
   /** The agent joins a prompt's text blocks with nothing between them, so Topo ends each one that
    *  another follows with a break. */
   gluesTextBlocks?: true
+  /** The agent advertises image prompts but drops image blocks, so images go as file references. */
+  dropsPromptImages?: true
   /** Hide these commands and reject command-only prompts before dispatch. */
   withheldCommands?: readonly string[]
   /** Which sign-in a not-signed-in chat needs; absent is the agent's usual one. */
   signInAccount?: AgentSessionAccountKind
+  /** A session row's own description when the row is one of the agent's skills; null for a command. */
+  skillDescription?(command: AvailableCommand): string | null
   /** Which session rows are the agent's own built-ins, given this process's initialize response. */
   builtinCommands?(
     initialized: InitializeResponse
   ): (command: AvailableCommand, reported: readonly AvailableCommand[]) => boolean
+  /** This agent's fast parameter, mapped to Topo's fast mode toggle. */
+  fastConfigId?: string
+  /** This agent's on/off thinking parameter, written only for a CLI model id that names it. */
+  thinkingConfigId?: string
+  /** This agent's mode values, mapped to Topo's Build/Plan interaction mode. */
+  interactionModes?: Readonly<Record<AgentSessionInteractionMode, string>>
   /** Translate ACP `plan`, `plan_update` and `plan_removed` into structured task lists. */
   structuredPlanTasks?: true
 }

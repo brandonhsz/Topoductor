@@ -3,7 +3,7 @@ import type {
   ClaudeArtifactListPage,
   ClaudeArtifactRecord
 } from '../../../../shared/artifacts/claude-artifacts'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useActiveWorkspaceOwnerTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import {

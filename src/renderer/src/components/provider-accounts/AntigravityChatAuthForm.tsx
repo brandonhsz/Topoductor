@@ -13,16 +13,16 @@ import { useStructuredAgentSessionHostCapabilityState } from '@/runtime/native-c
 import {
   ANTIGRAVITY_CHAT_AUTH_CONFIG_RUNTIME_CAPABILITY,
   ANTIGRAVITY_CHAT_KEY_AND_ADC_AUTH_RUNTIME_CAPABILITY
-} from '../../../../shared/account-runtime-capabilities'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
+} from '../../../../shared/remote-runtime/protocol/account-runtime-capabilities'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import {
   resolveAntigravityChatAuthConfig,
   type AntigravityChatAuthConfig
-} from '../../../../shared/antigravity-chat-auth-config'
+} from '../../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { AntigravityChatAuthSettingRow } from './AntigravityChatAuthSettingRow'
 import { AntigravityChatApiKeyField } from './AntigravityChatApiKeyField'
 import { AntigravityChatGcpFields } from './AntigravityChatGcpFields'
-import type { AntigravityChatApiKeyStatus } from '../../../../shared/rpc-contract/antigravity-accounts-params'
+import type { AntigravityChatApiKeyStatus } from '../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import {
   AntigravityChatAuthMethodItems,
   antigravityChatAuthMethodLabel

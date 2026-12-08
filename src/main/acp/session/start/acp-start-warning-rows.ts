@@ -1,6 +1,9 @@
 import type { ProviderTimelineEvent } from '../../../native-chat/agent-session-timeline/provider-timeline-event'
 import { agentSessionHostStatusBody } from '../../../../shared/agent-session/view/agent-session-host-status-rows'
-import { compareAppVersions, isValidAppVersion } from '../../../../shared/app-version'
+import {
+  compareAppVersions,
+  isValidAppVersion
+} from '../../../../shared/app-lifecycle/identity/app-version'
 import type { AcpDialect } from '../../acp-dialects/acp-dialect'
 import { acpSessionNotRestoredRow, type acpReopenTakeover } from './acp-session-reopen-failure'
 import { acpAgentName } from '../acp-structured-agent-definitions'
@@ -15,10 +18,7 @@ export function acpStartWarningRows(
   providerSessionId: string
 ): ProviderTimelineEvent[] {
   // Include warning rows missed by earlier failed starts.
-  const lost = [
-    ...(resume?.unannouncedLosses() ?? []),
-    ...(takeover?.replaces ? [takeover.replaces] : [])
-  ]
+  const lost = [...(resume?.lossKeys ?? []), ...(takeover?.replaces ? [takeover.replaces] : [])]
   const agentName = acpAgentName(spec.agent)
   return [
     ...lost.flatMap(({ key, reason }) =>
@@ -47,6 +47,7 @@ function outdatedAgentRows(
     {
       type: 'item.update',
       item: `agent-outdated:${version}`,
+      lossWarning: true,
       body: { ...agentSessionHostStatusBody(outdated.notice), tone: 'warning' },
       join: { thread: providerSessionId }
     }

@@ -1,21 +1,37 @@
 import { createHash } from 'node:crypto'
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { TOPOD_VERSION, topodArtifactFilenames } from '../../../../src/shared/topod-artifacts.ts'
+import {
+  TOPOD_MOBILE_WEB_MANIFEST,
+  TOPOD_VERSION,
+  topodArtifactFilenames
+} from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
+import { topodStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/topod-distribution/topod-standalone-artifacts.ts'
 import { readTopodMobileWebAssetFilenames } from './topod-mobile-web-bundle.mjs'
 
 /** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes (design D2). */
-export function computeTopodFullVersion(artifactDir, { target, agentBrowserFilename }) {
+export function computeTopodFullVersion(
+  artifactDir,
+  { target, agentBrowserFilename, standalone = false }
+) {
   const hash = createHash('sha256')
-  for (const filename of topodArtifactFilenames(
-    target,
-    readTopodMobileWebAssetFilenames(artifactDir)
-  )) {
+  const filenames = standalone
+    ? topodStandaloneArtifactFilenames(
+        target,
+        existsSync(join(artifactDir, TOPOD_MOBILE_WEB_MANIFEST))
+          ? readTopodMobileWebAssetFilenames(artifactDir)
+          : null
+      )
+    : topodArtifactFilenames(target, readTopodMobileWebAssetFilenames(artifactDir))
+  for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {
+      const manifestFile = standalone
+        ? 'src/shared/remote-runtime/topod-distribution/topod-standalone-artifacts.ts'
+        : 'src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
       throw new Error(
-        `topod declares ${filename} in TOPOD_ARTIFACTS but never emitted it. Add the build ` +
-          'step, or drop it from src/shared/topod-artifacts.ts.'
+        `topod declares ${filename} in ${standalone ? 'STANDALONE_COMMON_FILES' : 'TOPOD_ARTIFACTS'} ` +
+          `but never emitted it. Add the build step, or drop it from ${manifestFile}.`
       )
     }
     hash.update(readFileSync(artifactPath))

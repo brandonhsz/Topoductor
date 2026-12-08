@@ -1,10 +1,9 @@
-import type { RateLimitBucket, RateLimitWindow } from '../../rate-limit-types'
+import type { RateLimitBucket, RateLimitWindow } from './rate-limit-types'
 
 const GEMINI_BUCKET_ID_RE = /^gemini(?:-|$)/i
 const GEMINI_GROUP_NAME_RE = /^gemini\b/i
 
-// Main's parsed buckets carry agy's ids; published readings drop them, so the group name decides.
-function isAntigravityPrimaryBucket(bucket: { id?: string; group?: string }): boolean {
+function isAntigravityPrimaryBucket(bucket: Pick<RateLimitBucket, 'id' | 'group'>): boolean {
   return bucket.id
     ? GEMINI_BUCKET_ID_RE.test(bucket.id)
     : GEMINI_GROUP_NAME_RE.test(bucket.group ?? '')

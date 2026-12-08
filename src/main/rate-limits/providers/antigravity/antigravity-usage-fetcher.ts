@@ -3,17 +3,20 @@ import type { ProcessResult } from '@topo/process-host/process-spec'
 import {
   localAccountRuntimeTargetKey,
   type LocalAccountRuntimeTarget
-} from '../../../../shared/local-account-runtime'
+} from '../../../../shared/agent-accounts/local-account-runtime'
 import {
   resolveWslDefaultDistro,
   UNRESOLVED_WSL_DEFAULT
 } from '../../../wsl/discovery/wsl-default-distro'
 import { runWslProcess } from '../../../wsl/execution/wsl-runner'
 import { isWslDistroRunningForBackgroundWork } from '../../../wsl/discovery/wsl-background-distro-gate'
-import { hasReachedAppVersion, parseCliVersion } from '../../../../shared/app-version'
+import {
+  hasReachedAppVersion,
+  parseCliVersion
+} from '../../../../shared/app-lifecycle/identity/app-version'
 import type { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
-import type { ProviderRateLimits } from '../../../../shared/rate-limit-types'
-import type { NetworkProxySettings } from '../../../../shared/network-proxy'
+import type { ProviderRateLimits } from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
 import {
   ANTIGRAVITY_MIN_USAGE_VERSION,
   ANTIGRAVITY_PROBE_ENV,
@@ -33,7 +36,6 @@ import {
   antigravityUsageUnavailable as unavailable,
   checkHostAntigravityUsageCredentials,
   checkWslAntigravityUsageCredentials,
-  ownsAntigravityQuotaCredential,
   type AntigravityCredentialPresenceCheck,
   type WslAntigravityRunner
 } from './antigravity-usage-credential-gate'
@@ -69,7 +71,6 @@ export type AntigravityUsageDependencies = {
 }
 
 export type FetchAntigravityRateLimitsOptions = AntigravityUsageDependencies & {
-  accountSwitchingEnabled?: () => boolean
   signal?: AbortSignal
   /** A WSL target reads the agy installed and signed in inside that distro. */
   target?: LocalAccountRuntimeTarget
@@ -138,7 +139,6 @@ async function readAntigravityUsage(
     )
 
   let run: AgyRun
-  let ownsQuotaCredential = false
   let verifyVersion: HostAntigravityRunner['verifyVersion'] | null = null
   const wslDistro = wsl?.wslDistro
   if (wsl) {
@@ -192,9 +192,6 @@ async function readAntigravityUsage(
     if (hostBlocked) {
       return hostBlocked
     }
-    ownsQuotaCredential =
-      options.accountSwitchingEnabled?.() === true &&
-      ownsAntigravityQuotaCredential(hostRunner.env, hostRunner.homePath, hostRunner.platform)
     run = hostRunner.run
     verifyVersion = hostRunner.verifyVersion
   }
@@ -247,8 +244,7 @@ async function readAntigravityUsage(
 
   const result = await run(ANTIGRAVITY_USAGE_ARGS, ANTIGRAVITY_USAGE_TIMEOUT_MS)
 
-  const includeEvidence = ownsQuotaCredential && options.accountSwitchingEnabled?.() === true
-  const reading = parseAntigravityUsageStdout(result.stdout, includeEvidence)
+  const reading = parseAntigravityUsageStdout(result.stdout)
   // Check valid reading before model-turn evidence (even on timeout/abort) so a billed turn latches unsupported immediately.
   if (!reading && (result.sawModelTurn || stdoutShowsModelTurn(result.stdout))) {
     unsupportedUsageRuntimes.add(runtimeKey)
@@ -283,5 +279,5 @@ async function readAntigravityUsage(
     )
   }
 
-  return projectAntigravityUsageLimits(reading, now(), includeEvidence)
+  return projectAntigravityUsageLimits(reading, now())
 }

@@ -1,6 +1,6 @@
 import { readdir, readFile, rm } from 'node:fs/promises'
 import { isAbsolute, join, relative } from 'node:path'
-import { errnoCodeOrUnknown } from '../../../shared/errno-code'
+import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { writeDurableSecureJsonFile } from '../../../shared/secure-storage/secure-file'
 import { jsonFields } from './claude-artifact-json-fields'
 

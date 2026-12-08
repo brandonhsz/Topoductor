@@ -197,6 +197,9 @@ export const LIMITED_ACCESS_METHOD_RULES: ReadonlyMap<string, LimitedAccessRule>
   ['agentSession.conversationOutline', ownsAgentSession],
   ['agentSession.options', ownsAgentSession],
   ['agentSession.commands', ownsAgentSession],
+  ['agentSession.earlierOperations', ownsAgentSession],
+  ['agentSession.find', ownsAgentSession],
+  ['agentSession.liveTextShown', ownsAgentSession],
 
   ['orchestration.federationAttachStart', startsFederatedWorker],
   ['orchestration.federationPull', 'federation'],

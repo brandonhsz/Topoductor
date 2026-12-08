@@ -1,8 +1,11 @@
 /** Rewrite differing source/destination paths, such as WSL via \wsl.localhost; SSH identity rewriting must preserve payload bytes. */
 import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
 import { isRecord } from '../../../../shared/topod-migration/topod-migration-manifest-fields'
-import { PTY_SESSION_ID_SEPARATOR } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
-import { parseWorkspaceKey } from '../../../../shared/workspace-scope'
+import {
+  decodeSavedLocalPtyId,
+  PTY_SESSION_ID_SEPARATOR
+} from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
+import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { rewriteWorktreeIdPath } from '../../../../shared/worktree/id'
 import {
   TOPOD_MIGRATION_PATH_FIELDS,
@@ -151,13 +154,15 @@ function rewriteOwnerKey(value: string, rewriter: TopodMigrationPathRewriter): s
 }
 
 function rewritePtySessionId(value: string, rewriter: TopodMigrationPathRewriter): string {
-  const at = value.lastIndexOf(PTY_SESSION_ID_SEPARATOR)
+  const physicalId = decodeSavedLocalPtyId(value)
+  const prefix = physicalId === value ? '' : 'local|'
+  const at = physicalId.lastIndexOf(PTY_SESSION_ID_SEPARATOR)
   if (at <= 0) {
     return value
   }
-  const owner = value.slice(0, at)
+  const owner = physicalId.slice(0, at)
   const mapped = rewriteOwnerKey(owner, rewriter)
-  return mapped === owner ? value : `${mapped}${value.slice(at)}`
+  return mapped === owner ? value : `${prefix}${mapped}${physicalId.slice(at)}`
 }
 
 function rewriteEditorFileId(value: string, rewriter: TopodMigrationPathRewriter): string {

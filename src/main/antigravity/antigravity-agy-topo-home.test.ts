@@ -16,8 +16,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   AntigravityChatAuthConfigSchema,
   type AntigravityChatAuthConfig
-} from '../../shared/antigravity-chat-auth-config'
-import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/agent-session-account-home'
+} from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 
 // The test homes have no selected OS account to restore.
 vi.mock('./native-account-launch', () => ({
@@ -48,16 +48,13 @@ function parsed(value: unknown): AntigravityChatAuthConfig {
 }
 
 const args = (home: AgentSessionAccountHome) =>
-  acpLaunchSpecForAccount(ANTIGRAVITY_LAUNCH_SPEC, home).args({
-    fullAccess: false,
-    pluginDir: null
-  })
+  acpLaunchSpecForAccount(ANTIGRAVITY_LAUNCH_SPEC, home).args({ fullAccess: false, pluginDirs: [] })
 
 it.each([
   ['a Google account', { method: 'oauth-personal' }, 'own'],
-  ['Gemini Enterprise', { method: 'oauth-business', gcpProject: 'p', gcpLocation: 'l' }, 'orca'],
-  ['a Gemini API key', { method: 'gemini-api-key' }, 'orca'],
-  ['gcloud', { method: 'agent-platform', gcpProject: 'p' }, 'orca']
+  ['Gemini Enterprise', { method: 'oauth-business', gcpProject: 'p', gcpLocation: 'l' }, 'topo'],
+  ['a Gemini API key', { method: 'gemini-api-key' }, 'topo'],
+  ['gcloud', { method: 'agent-platform', gcpProject: 'p' }, 'topo']
 ])('runs new %s chats on agy, in the home the method alone picks', async (_case, auth, where) => {
   const homePath = folder()
   const stateDirectory = folder()

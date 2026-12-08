@@ -1,5 +1,5 @@
 import { approvalStepChoices } from '../../../src/shared/automations/workflow/automation-workflow-steps'
-import { translate } from '../i18n/mobile-i18n'
+import type { Translate } from '../i18n/mobile-i18n'
 import type { MobileAutomation, MobileAutomationRun } from './automation-reply-schema'
 
 const STEP_OUTPUT_PREVIEW_CHARS = 600
@@ -12,17 +12,17 @@ export type MobileAutomationRunStepRow = {
   statusLabel: string
   detail: string | null
   /** Present only on the approval the run is waiting on. */
-  choices: string[] | null
+  choices: readonly string[] | null
 }
 
-function stepStatusLabel(status: string): string {
+function stepStatusLabel(status: string, t: Translate): string {
   const labels: Record<string, string> = {
-    pending: translate('automations.mobile.stepPending', 'Not started'),
-    running: translate('automations.mobile.stepRunning', 'Running'),
-    waiting: translate('automations.mobile.stepWaiting', 'Waiting for you'),
-    completed: translate('automations.mobile.stepCompleted', 'Done'),
-    failed: translate('automations.mobile.stepFailed', 'Failed'),
-    cancelled: translate('automations.mobile.stepCancelled', 'Stopped')
+    pending: t('automations.mobile.stepPending', 'Not started'),
+    running: t('automations.mobile.stepRunning', 'Running'),
+    waiting: t('automations.mobile.stepWaiting', 'Waiting for you'),
+    completed: t('automations.mobile.stepCompleted', 'Done'),
+    failed: t('automations.mobile.stepFailed', 'Failed'),
+    cancelled: t('automations.mobile.stepCancelled', 'Stopped')
   }
   return labels[status] ?? status
 }
@@ -31,7 +31,7 @@ function choicesOf(step: {
   id: string
   title?: string | null
   choices?: string[] | null
-}): string[] {
+}): readonly string[] {
   return approvalStepChoices({
     id: step.id,
     kind: 'approval',
@@ -49,7 +49,8 @@ function preview(text: string): string {
 
 /** Read-only step rows for a workflow run; null for single-prompt runs. */
 export function automationRunStepRows(
-  run: MobileAutomationRun
+  run: MobileAutomationRun,
+  t: Translate
 ): MobileAutomationRunStepRow[] | null {
   const workflow = run.workflow
   if (!workflow?.steps.length) {
@@ -64,7 +65,7 @@ export function automationRunStepRows(
     const output =
       record?.structured !== undefined ? JSON.stringify(record.structured, null, 2) : record?.output
     const detail = record?.choice
-      ? translate('automations.mobile.stepAnswered', 'Answered: {{choice}}', {
+      ? t('automations.mobile.stepAnswered', 'Answered: {{choice}}', {
           choice: record.choice
         })
       : record?.error && status !== 'completed'
@@ -77,11 +78,10 @@ export function automationRunStepRows(
     return {
       id: step.id,
       label:
-        step.title?.trim() ||
-        translate('automations.mobile.stepNumber', 'Step {{n}}', { n: index + 1 }),
+        step.title?.trim() || t('automations.mobile.stepNumber', 'Step {{n}}', { n: index + 1 }),
       kind,
       status,
-      statusLabel: stepStatusLabel(status),
+      statusLabel: stepStatusLabel(status, t),
       detail,
       choices: waiting ? choicesOf(step) : null
     }
@@ -103,14 +103,16 @@ export function automationRunWorkflowControls(run: MobileAutomationRun): {
 }
 
 /** One line per defined step; phones show workflows read-only. */
-export function automationDefinitionStepLines(automation: MobileAutomation): string[] {
+export function automationDefinitionStepLines(
+  automation: MobileAutomation,
+  t: Translate
+): string[] {
   return (automation.steps ?? []).map((step, index) => {
     const label =
-      step.title?.trim() ||
-      translate('automations.mobile.stepNumber', 'Step {{n}}', { n: index + 1 })
+      step.title?.trim() || t('automations.mobile.stepNumber', 'Step {{n}}', { n: index + 1 })
     const body =
       step.kind === 'approval'
-        ? translate('automations.mobile.stepApprovalSummary', 'Approval: {{choices}}', {
+        ? t('automations.mobile.stepApprovalSummary', 'Approval: {{choices}}', {
             choices: choicesOf(step).join(' / ')
           })
         : preview(step.prompt ?? '')

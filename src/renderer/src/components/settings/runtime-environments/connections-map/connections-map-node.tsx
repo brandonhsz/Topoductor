@@ -1,8 +1,8 @@
 import { Laptop, Server, ServerCog, Smartphone } from 'lucide-react'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatUiRelativeTime } from '@/i18n/relative-time-format'
-import { cn } from '@/lib/utils'
-import { LoadingSpinner } from '../../../LoadingSpinner'
+import { cn } from '@/lib/class-names'
+import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import type { ServerRowStatus } from '../../host-rows/ServerListRow'
 import {
   linkedNodeNames,

@@ -7,7 +7,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { LoadingSpinner } from '@/components/LoadingSpinner'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { useTranslate } from '@/i18n/use-translate'
 import type { NativeChatAntigravityAuth } from './native-chat-antigravity-auth'
 import type { AntigravityChatAuthAlternative } from './antigravity-chat-auth-choices'
@@ -40,7 +40,7 @@ export function NativeChatAntigravitySignInButton({
   const spinner = starting ? <LoadingSpinner className="size-3.5" /> : null
   if (!auth) {
     return (
-      <Button type="button" size="sm" variant="outline" disabled={busy} onClick={onSignIn}>
+      <Button type="button" size="sm" variant="outline-strong" disabled={busy} onClick={onSignIn}>
         {spinner}
         {label}
       </Button>

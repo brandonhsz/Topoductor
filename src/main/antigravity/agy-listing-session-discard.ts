@@ -1,6 +1,6 @@
 import { basename, join } from 'node:path'
 import { rm, stat } from 'node:fs/promises'
-import { ANTIGRAVITY_ACP_HOME } from '../../shared/antigravity-session-origin'
+import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import type { AcpListingSession } from '../acp/discovery/acp-model-discovery-policy'
 import { ANTIGRAVITY_AGY_CHAT_HOME_FOLDER } from './antigravity-agy-topo-home'
 import { ANTIGRAVITY_CHAT_HOME_FOLDER } from './antigravity-chat-home'

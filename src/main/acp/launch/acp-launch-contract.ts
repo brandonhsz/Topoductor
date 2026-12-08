@@ -1,38 +1,63 @@
-import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
-import type { GlobalSettings } from '../../../shared/global-settings-types'
+import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { AcpHistoryTurnIdentity } from '../history/acp-history-replay'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { AcpAccountBinding } from './acp-account-binding'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentChatPermissionMode } from '../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { ManagedRuntime } from '../../node-runtime/managed-runtime-release'
-import type { AcpVisualsSkillLoader } from './acp-visuals-skill'
+import type { AcpSkillRootsLoader } from './acp-skill-roots'
+import type { AcpInstructionsDelivery } from './acp-instructions'
 import type {
   StructuredAgentSessionHistory,
   StructuredAgentTranscriptImport
-} from '../../native-chat/structured-agent-cli-conversations'
+} from '../../native-chat/conversation-adoption/structured-agent-cli-conversations'
 
+import type { StructuredAgentSessionGoneRun } from '../../native-chat/agent-session-wire/host/structured-agent-session-conversation-open'
 import type { AcpSignInWatch } from '../process/acp-agent-connection'
 import type { AcpLaunchGate } from './acp-launch-gate'
-import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
+import type { PublishSharedToolProcessSessionEnv } from '../../runtime/agent-session/environment/shared-tool-process-session-env'
+import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AcpModelDiscovery } from '../discovery/acp-model-discovery-policy'
 import type { AcpSessionStarted } from '../protocol/acp-session-setup'
 import type { AcpStructuredLaunch } from './acp-structured-launch-resolution'
-import type { Implementation, InitializeResponse } from '../generated/acp-protocol.generated'
+import type {
+  Implementation,
+  InitializeResponse,
+  McpServer
+} from '../generated/acp-protocol.generated'
+
+/** Per-chat session store fields carried on an ACP launch across preparation and spawn refresh. */
+export type AcpSessionStoreLaunchFields = {
+  sessionId?: string
+  dataDirectory?: string
+  preparedDirectLoginRevision?: number
+  sessionStoreArgs?: readonly string[]
+  commitSessionMigration?: () => Promise<void>
+  discardSessionMigration?: () => Promise<void>
+}
+
+export type AcpConversationBackendLaunch = Pick<
+  AcpStructuredLaunch,
+  'antigravityChatAuth' | 'mcpServers' | 'topoMcpServerNames' | 'botScopedMcp'
+>
+
+export type AcpConversationBackendReplacementReason = 'backend-changed' | 'mcp-servers-changed'
 
 export type AcpConversationBackend = {
   record(
-    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>,
+    launch: AcpConversationBackendLaunch,
     response: AcpSessionStarted['response'],
     resumedCursor?: string,
     reattach?: { kept: boolean; effectiveModel?: string }
   ): string | undefined
   withModel?(cursor: string | undefined, model: string | undefined): string | undefined
   recordedModel?(cursor: string | undefined, effort?: string): string | undefined
-  movedBeforeResume?(
+  movedBeforeResume?(cursor: string | undefined, launch: AcpConversationBackendLaunch): boolean
+  replacementReasonBeforeResume?(
     cursor: string | undefined,
-    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>
-  ): boolean
+    launch: AcpConversationBackendLaunch
+  ): AcpConversationBackendReplacementReason | undefined
   movedAfterResume?(cursor: string | undefined, response: AcpSessionStarted['response']): boolean
   offeredResumeModel?(
     cursor: string | undefined,
@@ -46,6 +71,39 @@ export type AcpPreparedLogin = { key: string; target: string; failure?: string }
 /** `foreign`: the launch runs on another home or credential store than the login saved accounts
  *  swap, so none names its login and no switch moves it. */
 export type AcpPreparedAccount = AcpPreparedLogin | { foreign: true }
+
+export type AcpSharedServerRetireScope =
+  | 'direct'
+  | 'all'
+  | { accountKey: string }
+  | { exceptAccountKey: string }
+
+/** Whether a process login identity falls under a login-invalidation retirement scope. */
+export function matchesSharedServerRetireIdentity(
+  accountKey: string | undefined,
+  hasLoginRevision: boolean,
+  scope: AcpSharedServerRetireScope
+): boolean {
+  if (scope === 'direct') {
+    return hasLoginRevision
+  }
+  if (scope === 'all') {
+    return accountKey !== undefined || hasLoginRevision
+  }
+  if ('accountKey' in scope) {
+    return accountKey === scope.accountKey
+  }
+  return (accountKey !== undefined || hasLoginRevision) && accountKey !== scope.exceptAccountKey
+}
+
+export type AcpSharedServerArgsResolver = (input: {
+  command: string
+  prefixArgs: readonly string[]
+  args: readonly string[]
+  env: Readonly<Record<string, string>>
+  cwd?: string
+  signal?: AbortSignal
+}) => Promise<readonly string[]> | readonly string[]
 
 /** Opaque saved-account keys, where several share one login. A launch records the account its
  *  preparation left the login on (`AcpPreparedAccount`), else `current()` as it spawns. */
@@ -70,7 +128,13 @@ export type AcpLaunchAccount = {
   ): void
   /** Monotonic revision for out-of-band direct logins when no saved account is selected. */
   directLoginRevision?(): number
+  /** Notifies when pooled shared servers holding a stale login should retire immediately. */
+  onSharedServersRetire?(listener: (scope: AcpSharedServerRetireScope) => void): () => void
 }
+
+/** A chat whose agent the terminal host kept running when its launch resolved; `only`: the launch
+ *  couldn't resolve its program or prepare its login, so only that agent's reattach may go on. */
+export type AcpKeptLaunch = 'running' | 'only'
 
 export type AcpLaunchSpec = {
   agent: TuiAgent
@@ -78,7 +142,7 @@ export type AcpLaunchSpec = {
   /** The terminal agent's Command setting may name a different program than this chat server. */
   ignoreAgentCommandSetting?: true
   /** `model` is the chat's saved model, passed only to specs that launch with it. */
-  args(input: { fullAccess: boolean; pluginDir: string | null; model?: string }): string[]
+  args(input: { fullAccess: boolean; pluginDirs: readonly string[]; model?: string }): string[]
   /** Filters user `agentDefaultArgs` down to flags compatible with this ACP server subcommand. */
   userLaunchArgs?(
     tokens: readonly string[],
@@ -138,17 +202,20 @@ export type AcpLaunchSpec = {
         authSnapshot?: Promise<string>
       }
   ): void
-  account: AcpAccountBinding
-  /** Launches read the account type Topo's Chat saves (its key, gcloud project and settings); set
-   *  for a host program run on Topo's own home for it. */
+  /** Launches read the account type Topo's Chat saves (its key, gcloud project and settings),
+   *  like the managed server's; set for a host program run on Topo's own home for it. */
   readsAntigravityChatAuth?: boolean
+  account: AcpAccountBinding
   /** Ascending release-line minimums, checked before creation and at every launch. */
   minimumVersions?: readonly string[]
+  /** Arguments before `--version` when the bare flag is slow or not the chat server's version. */
+  versionArgs?: readonly string[]
   /** Searched after PATH. */
   installDirectories(input: { env: Readonly<Record<string, string>>; homePath: string }): string[]
-  /** Installed only on request; takes precedence over PATH and excludes `minimumVersions`. */
+  /** Installed only on request, then kept at its pin when it `updatesToPin`; takes precedence over
+   *  PATH and excludes `minimumVersions`. */
   managedRuntime?: ManagedRuntime
-  /** Agent-enforced modes; Topo answers permission requests only with `fullAccessAnswersRequests`. */
+  /** Agent-enforced modes; Topo does not answer its permission requests. */
   permissionModeConfig?: {
     /** Oldest CLI version whose ACP session advertises this selector; older supported CLIs
      *  fall back to Topo-answered Ask/Full access and refuse `auto` as too old. */
@@ -156,8 +223,10 @@ export type AcpLaunchSpec = {
     values: { ask: string } & Partial<Record<AgentChatPermissionMode, string>>
     /** `args` grants full access; its session mode can equal another mode's. */
     fullAccessAtLaunch?: true
-    /** A full-access launch still raises some requests, which Topo answers like a mode-less agent. */
+    /** The modes govern only some requests; under full access Topo answers the rest itself. */
     fullAccessAnswersRequests?: true
+    /** A reopen reports the mode the session enforces, so a matching mode is not written again. */
+    reopenReportsEnforcedMode?: true
     /** Refuse `auto` with `autoPermissionUnavailable` when the session selector omits it. */
     checkAutoOffered?: true
   }
@@ -170,10 +239,49 @@ export type AcpLaunchSpec = {
   /** How the agent names each turn its reopen replays, when a reopened chat catches up on the
    *  turns made outside it; absent, the replay is only dropped. */
   historyCatchUp?: AcpHistoryTurnIdentity
+  /** Reconciles an at-rest journal with external provider transcript changes on disk (no child). */
+  reconcileAtRestHistory?: (input: StructuredAgentSessionGoneRun) => Promise<void>
   modelDiscovery: AcpModelDiscovery
-  visualsSkill?: AcpVisualsSkillLoader
+  /** Config files whose edits can change what a listing in `directory` returns; read only when
+   *  the model catalog resolves. */
+  modelConfigFiles?(input: {
+    env: Readonly<Record<string, string>>
+    homePath: string
+    directory: string
+  }): string[]
+  /** Loads Topo's visuals skill and linked projects' skills; absent loads none. */
+  skillRoots?: AcpSkillRootsLoader
+  /** The agent's own MCP servers to pass at session open (for agents that omit or skip them in ACP). */
+  ownMcpServers?: AcpOwnMcpServersLoader
+  /** Deliver synced host-list bridge entries directly at session open and silence the synced file bridges. */
+  directBridgedMcp?: true
+  /** Why a bot's own tools never reach this agent (its ACP server ignores a session's MCP servers):
+   *  its chats start without them and are told so, and its Tools rows show them off. */
+  botToolsOff?: string
+  /** The agent rejects a session's stdio MCP server whose `command` is not an absolute path, so
+   *  Topo sends the path it finds and leaves out a server whose command it can't find. */
+  absoluteMcpCommands?: true
+  /** How a session's standing instructions reach the agent's system prompt; absent, a session
+   *  with any cannot start. */
+  instructions?: AcpInstructionsDelivery
+  /** `instructions` writes into the chat's own folder, so Topo never adds any just for visuals. */
+  instructionsInWorkspace?: true
   transcriptImport: StructuredAgentTranscriptImport | null
   sessionHistory: StructuredAgentSessionHistory
+  /** Multiplexes concurrent chats onto one ACP server process per launch key instead of spawning
+   *  overlapping processes against the same conversation store. */
+  sharedServer?:
+    | true
+    | {
+        readonly stripArgs?: readonly string[]
+        readonly resolveArgs?: AcpSharedServerArgsResolver
+        /** Spawn the shared server in a dedicated empty subfolder of its private temp dir instead of `$HOME`. */
+        readonly isolatedCwd?: true
+      }
+  /** Tools run in a process other chats share, which keeps the environment of the chat that
+   *  started it, so no chat's process carries caller identity. Each session's tools get theirs from
+   *  `publishSessionEnv`; without it, Topo's CLI there refuses to guess one. */
+  sharedToolProcess?: { publishSessionEnv: PublishSharedToolProcessSessionEnv }
   /** Isolate processes whose agent temp files collide. */
   privateTempDirectory?: true
   /** Prefer session/resume even when loading is supported. */
@@ -200,9 +308,44 @@ export type AcpLaunchSpec = {
   textTaskHome?(chatHome: AgentSessionAccountHome, folder: string): AcpTextTaskHome | null
   /** A program on the host preferred for new chats; chats whose account home it pins keep it. */
   hostBackend?: AcpHostBackend
+  /** Whether Topo may bring an installed `managedRuntime` up to its pin by itself; absent means it may. */
+  managedRuntimeUpdatesAllowed?(settings: ManagedCopySettings): boolean
   /** Observes out-of-band child-session state (such as local transcripts or swarm metadata) and
    *  emits extension notifications into the session lane; absent for protocol-only agents. */
   observeChildSessions?: AcpChildSessionObserverFactory
+  /** Prepares a per-chat session store (such as a derived `--app-data-dir` slot and lazy migration).
+   *  Runs during launch preparation and again right before spawn if the account or direct login changed. */
+  prepareSessionStore?(input: {
+    sessionId: string
+    dataDirectory: string
+    accountHome?: AgentSessionAccountHome
+    env: Readonly<Record<string, string>>
+    antigravityChatAuth?: AntigravityChatAuthConfig
+    resumeNativeId?: string
+    assertCurrent: () => void
+  }): Promise<
+    | {
+        args?: readonly string[]
+        commitMigration?: () => Promise<void>
+        discardMigration?: () => Promise<void>
+      }
+    | undefined
+  >
+  /** Prepares an isolated store for `session/fork` or CLI copy without touching a live chat slot. */
+  prepareCopyStore?(input: {
+    dataDirectory: string
+    sourceSessionId: string
+    targetSessionId?: string
+    providerSessionId: string
+    accountHome?: AgentSessionAccountHome
+    env: Readonly<Record<string, string>>
+    antigravityChatAuth?: AntigravityChatAuthConfig
+    assertCurrent: () => void
+  }): Promise<{
+    args: readonly string[]
+    finalize: (copiedSessionId: string) => Promise<void>
+    cleanup: () => Promise<void>
+  }>
 }
 
 export type AcpChildSessionObserver = {
@@ -225,6 +368,17 @@ export type AcpChildSessionObserverFactory = (input: {
   /** Seed initial cursors at attach start, deferring polling/emission until `start()`. */
   deferred?: boolean
 }) => AcpChildSessionObserver | null
+
+/** Reads on the host the agent runs on; a missing or unreadable file contributes none. */
+export type AcpOwnMcpServersLoader = (input: {
+  cwd: string
+  env: Readonly<Record<string, string>>
+  version: string | null
+}) => Promise<McpServer[]>
+
+export type ManagedCopySettings = Partial<
+  Pick<GlobalSettings, 'antigravityServerAutoUpdateEnabled'>
+>
 
 /** What the host backend weighs: the host program a launch would run, and this host's facts. */
 export type AcpHostBackendInput = {
@@ -281,4 +435,8 @@ export type AcpHostBackend = {
   onSelectionChanged?(listener: () => void): () => void
 }
 
-export type AcpHostBackendSettings = Partial<Pick<GlobalSettings, 'antigravityChatAuth'>>
+/** The settings a host backend weighs; a change to any of them can change its answers. */
+export const ACP_HOST_BACKEND_SETTING_KEYS = ['antigravityChatAuth'] as const
+export type AcpHostBackendSettings = Partial<
+  Pick<GlobalSettings, (typeof ACP_HOST_BACKEND_SETTING_KEYS)[number]>
+>

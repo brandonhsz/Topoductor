@@ -1,13 +1,10 @@
 import { CLAUDE_ARTIFACT_TOOL_NAME } from '../../../shared/artifacts/claude-artifact-publish-parse'
-import {
-  structuredAgentSessionPaneKey,
-  structuredAgentSessionTabId
-} from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
 import {
   claudeToolResultFailed,
   isClaudeToolResultContent,
   isClaudeToolUseContent
-} from '../../../shared/claude-tool-content'
+} from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content'
 import type { ClaudeArtifactToolCall } from './claude-artifact-capture'
 import { observeClaudeArtifactToolCall } from './claude-artifact-capture-entry'
 import { jsonFields } from './claude-artifact-json-fields'
@@ -41,10 +38,7 @@ export function createClaudeArtifactStructuredFrames(
   const pending = new Map<string, { tool: string; input: unknown }>()
   const capture = options.capture ?? observeClaudeArtifactToolCall
   let cwd: string | null = null
-  const paneKey = structuredAgentSessionPaneKey(
-    structuredAgentSessionTabId(options.sessionId),
-    options.sessionId
-  )
+  const paneKey = chatPaneKey(options.sessionId)
   const observeUse = (frame: Record<string, unknown>): void => {
     for (const block of contentBlocks(frame)) {
       if (isClaudeToolUseContent(block) && isArtifactTool(block.name)) {

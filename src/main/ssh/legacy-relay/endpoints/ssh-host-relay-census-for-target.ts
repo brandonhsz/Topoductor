@@ -1,4 +1,4 @@
-import type { SshTarget } from '../../../../shared/ssh-types'
+import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { CensusHostRelayTerminals } from '../../migration-source/topod-migration-terminal-gate'
 import { requireManagedTopodInfrastructure } from '../../../managed-server/lifecycle/topod-managed-runtime-context'
 import {

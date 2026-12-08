@@ -6,6 +6,7 @@ import {
   acpAuthRequiredError
 } from '../transport/acp-errors'
 import type { AcpJsonRpcPeer, AcpRequestContext } from '../transport/acp-json-rpc-peer'
+import type { AcpResponse } from '../transport/acp-response-settlement'
 import { answerAcpPermission, readAcpPermissionRequest } from './acp-permission-requests'
 import { readAcpSessionEvent, type AcpSessionEvent } from './acp-session-events'
 import type { AcpSessionRuntimeOptions } from './acp-session-runtime-options'
@@ -13,6 +14,42 @@ import type { AcpSessionRuntimeOptions } from './acp-session-runtime-options'
 export type AcpSessionCallOptions = {
   onId?: (id: number) => void
   rejected?: (error: unknown) => void
+}
+
+/** Reads a session call's answer: auth refusals, schema check, and the sign-in answer. */
+export function settleAcpSessionCall<T>(
+  method: string,
+  schema: z.ZodType<T>,
+  answered: ((signedIn: boolean) => void) | undefined,
+  received?: (response: T) => void,
+  rejected?: (error: unknown) => void
+): (response: AcpResponse) => T {
+  return (response) => {
+    if ('error' in response) {
+      const error = response.error
+      const mapped =
+        error instanceof AcpAgentError && error.code === -32000
+          ? (answered?.(false), acpAuthRequiredError(error))
+          : error
+      rejected?.(mapped)
+      throw mapped
+    }
+    const parsed = schema.safeParse(response.value)
+    if (!parsed.success) {
+      const invalid = new AcpInvalidResponseError(
+        `Invalid ACP response: ${method}`,
+        response.value,
+        parsed.error.issues
+      )
+      rejected?.(invalid)
+      throw invalid
+    }
+    if (['session/new', 'session/load', 'session/resume'].includes(method)) {
+      answered?.(true)
+    }
+    received?.(parsed.data)
+    return parsed.data
+  }
 }
 
 export function callAcpSession<T>(
@@ -30,32 +67,7 @@ export function callAcpSession<T>(
     ...(options?.onId ? { onId: options.onId } : {}),
     // A bounded session control fails only itself; the agent is asked to drop it.
     ...(timeoutMs === null ? {} : { onTimeout: 'cancel' as const }),
-    settle: (response) => {
-      if ('error' in response) {
-        const error = response.error
-        const mapped =
-          error instanceof AcpAgentError && error.code === -32000
-            ? (answered?.(false), acpAuthRequiredError(error))
-            : error
-        options?.rejected?.(mapped)
-        throw mapped
-      }
-      const parsed = schema.safeParse(response.value)
-      if (!parsed.success) {
-        const invalid = new AcpInvalidResponseError(
-          `Invalid ACP response: ${method}`,
-          response.value,
-          parsed.error.issues
-        )
-        options?.rejected?.(invalid)
-        throw invalid
-      }
-      if (['session/new', 'session/load', 'session/resume'].includes(method)) {
-        answered?.(true)
-      }
-      received?.(parsed.data)
-      return parsed.data
-    }
+    settle: settleAcpSessionCall(method, schema, answered, received, options?.rejected)
   })
 }
 

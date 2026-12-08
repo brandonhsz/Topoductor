@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { appendAgentSessionProviderHandleLink } from '../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
 import { AcpStructuredOptions } from './acp-structured-options'
 import { applyAcpSessionOption } from './acp-session-option-write'
-import { syncAcpResumeCursor } from './acp-resume-cursor-sync'
+import { buildAcpHandshakeLink, syncAcpResumeCursor } from './acp-resume-cursor-sync'
 import { initializeAcpStructuredSession } from '../session/start/acp-structured-handshake'
 import { AcpStructuredChildren } from '../session/children/acp-structured-child-lifecycle'
 import type { AcpStructuredSession } from '../session/acp-structured-session-contract'
@@ -64,7 +65,7 @@ describe('mid-session ACP resumeCursor sync', () => {
         setConfigOption: (
           configId: string,
           value: string
-        ) => Promise<{ configOptions: (typeof options)['configOptions'] }>
+        ) => Promise<{ configOptions: typeof options.configOptions }>
         setModel: () => Promise<Record<string, never>>
       }
       syncResumeCursor: () => void
@@ -78,7 +79,7 @@ describe('mid-session ACP resumeCursor sync', () => {
       persistedResumeCursor: '{"v":1,"auth":"agy-login","model":"gemini-4-carbon-medium"}',
       connection: {
         setConfigOption: async (configId, value) => ({
-          configOptions: options['configOptions'].map((opt) =>
+          configOptions: options.configOptions.map((opt) =>
             opt.id === configId && opt.type === 'select' ? { ...opt, currentValue: value } : opt
           )
         }),
@@ -179,9 +180,10 @@ describe('mid-session ACP resumeCursor sync', () => {
       spec: ANTIGRAVITY_LAUNCH_SPEC,
       options,
       lane: { translator: { providerSessionId: 'native-colon' } },
-      resumeCursor: '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:low"}',
+      resumeCursor:
+        '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:low","mcp":[]}',
       persistedResumeCursor:
-        '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:low"}',
+        '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:low","mcp":[]}',
       connection: {
         setConfigOption: async (_configId, value) => ({ configOptions: configOptionsFor(value) }),
         setModel: async () => ({})
@@ -209,7 +211,7 @@ describe('mid-session ACP resumeCursor sync', () => {
     await session.resumeCursorWrite
 
     expect(persisted).toEqual([
-      '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:high"}'
+      '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:high","mcp":[]}'
     ])
 
     // Cold resume against the same config-only response keeps the provider conversation.
@@ -285,8 +287,7 @@ describe('mid-session ACP resumeCursor sync', () => {
             key: 'k',
             cwd: '/tmp',
             cursor: persisted.at(-1),
-            lossKeys: [],
-            unannouncedLosses: () => []
+            lossKeys: []
           }
         },
         connection: coldConnection,
@@ -311,7 +312,7 @@ describe('mid-session ACP resumeCursor sync', () => {
     expect(opened.link?.handle.nativeId).toBe('native-colon')
     expect(opened.link?.origin).toBe('resumed')
     expect(opened.link?.handle.resumeCursor).toBe(
-      '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:high"}'
+      '{"v":1,"auth":"agy-login","model":"magpie/copilot/claude-opus-4-6:high","mcp":[]}'
     )
   })
 
@@ -472,5 +473,130 @@ describe('mid-session ACP resumeCursor sync', () => {
       '{"v":1,"auth":"agy-login","model":"model-b"}'
     ])
     expect(child.resumeCursor).toBe('{"v":1,"auth":"agy-login","model":"model-b"}')
+  })
+
+  it('preserves newer model B across kept-agent reattachment instead of overwriting with stale startup A', async () => {
+    const startupResponse = {
+      sessionId: 'kept-session',
+      models: {
+        currentModelId: 'model-a',
+        availableModels: [
+          { modelId: 'model-a', name: 'A' },
+          { modelId: 'model-b', name: 'B' }
+        ]
+      }
+    }
+    const runKeptReattach = async (opts: { persistedCursor: string; replayModelB: boolean }) => {
+      const options = new AcpStructuredOptions(ANTIGRAVITY_LAUNCH_SPEC.dialect)
+      const connection = {
+        kept: {},
+        exited: false,
+        closed: false,
+        stderrTail: () => '',
+        initialize: async () => ({ protocolVersion: 1, authMethods: [] }),
+        start: async (
+          _params: unknown,
+          onAccepted?: (accepted: {
+            kind: 'loaded'
+            sessionId: string
+            response: typeof startupResponse
+          }) => void
+        ) => {
+          const accepted = {
+            kind: 'loaded' as const,
+            sessionId: 'kept-session',
+            response: startupResponse
+          }
+          onAccepted?.(accepted)
+          if (opts.replayModelB) {
+            options.adoptModel('model-b')
+          }
+          return accepted
+        }
+      }
+      const lane = {
+        dispose: () => {},
+        apply: () => {},
+        translator: {
+          providerSessionId: 'kept-session',
+          finishLoad: () => {},
+          contextModels: () => []
+        }
+      }
+      const launch = {
+        spec: ANTIGRAVITY_LAUNCH_SPEC,
+        cwd: '/tmp',
+        env: {},
+        resume: {
+          sessionId: 'kept-session',
+          key: 'k',
+          cwd: '/tmp',
+          cursor: opts.persistedCursor,
+          lossKeys: []
+        }
+      }
+      const opened = await initializeAcpStructuredSession(
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only handshake-read members are exercised.
+        {
+          acquire: { identity: { sessionId: 'chat-kept' }, fence: 2, permissionMode: 'own' },
+          signal: new AbortController().signal,
+          deps: { now: () => 42 },
+          generation: 'gen-2',
+          launch,
+          connection,
+          options,
+          prompts: { withdrawAll: () => {}, withdrawPrompt: () => {} },
+          child: {
+            sessionId: 'chat-kept',
+            fence: 2,
+            ended: false,
+            closeRequested: false,
+            journalClosed: null,
+            connection,
+            spec: ANTIGRAVITY_LAUNCH_SPEC,
+            permissionModes: ANTIGRAVITY_LAUNCH_SPEC.permissionModeConfig?.values
+          },
+          abandoned: () => false,
+          lanes: { create: () => lane, clear: () => {}, finishLoad: () => null },
+          onSettled: () => {},
+          onSessionLost: () => {}
+        } as unknown as Parameters<typeof initializeAcpStructuredSession>[0]
+      )
+      return opened.link?.handle.resumeCursor
+    }
+
+    // Relay replays B over stale startup A and stale persisted A -> records B.
+    expect(
+      await runKeptReattach({
+        persistedCursor: '{"v":1,"auth":"agy-login","model":"model-a"}',
+        replayModelB: true
+      })
+    ).toBe('{"v":1,"auth":"agy-login","model":"model-b"}')
+
+    // Persisted cursor already has B while startup response still has A -> preserves B.
+    expect(
+      await runKeptReattach({
+        persistedCursor: '{"v":1,"auth":"agy-login","model":"model-b"}',
+        replayModelB: false
+      })
+    ).toBe('{"v":1,"auth":"agy-login","model":"model-b"}')
+  })
+})
+
+describe('buildAcpHandshakeLink linkId', () => {
+  it('builds an appendable link for an opaque ACP sessionId and keeps nativeId verbatim', () => {
+    const sessionId = 'acp:coder-acp:0193c8a1-2b4d-7e9f-8a12-3456789abcde'
+    const { link } = buildAcpHandshakeLink({
+      backend: undefined,
+      kept: false,
+      launch: { spec: ANTIGRAVITY_LAUNCH_SPEC, resume: null, antigravityChatAuth: undefined },
+      started: { kind: 'new', sessionId, response: { sessionId } },
+      options: { concreteModelId: () => undefined },
+      takeover: null,
+      fence: 1,
+      now: 1_000
+    })
+    expect(link.handle.nativeId).toBe(sessionId)
+    expect(appendAgentSessionProviderHandleLink([], link)).toEqual([link])
   })
 })

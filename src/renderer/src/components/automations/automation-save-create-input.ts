@@ -3,11 +3,11 @@ import type {
   AutomationCreateInput,
   AutomationUpdateInput
 } from '../../../../shared/automations/automation-definition'
-import type { AutomationDraft } from './AutomationEditorDialog'
+import type { AutomationDraft } from './authoring/AutomationEditorDialog'
 import {
   automationCopyLaunchSetup,
   type automationDraftLaunchSetup
-} from './automation-launch-surface'
+} from './authoring/automation-launch-surface'
 
 export type AutomationSaveResolvedFields = Pick<
   AutomationCreateInput,
@@ -42,7 +42,7 @@ export function automationSaveCreateInput(
     workspaceId: current ? current.workspaceId : draft.workspaceId,
     baseBranch: current ? current.baseBranch : draft.baseBranch.trim() || null,
     setupDecision: current ? current.setupDecision : resolved.setupDecision,
-    setupTrustHash: current ? current.setupTrustHash : resolved.setupTrustHash,
+    setupTrustHash: 'setupDecision' in updates ? resolved.setupTrustHash : current?.setupTrustHash,
     reuseSession: current
       ? current.reuseSession
       : draft.workspaceMode === 'existing' && draft.reuseSession,

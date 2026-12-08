@@ -3,7 +3,7 @@ import { Check, Loader2, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
-import { installWindowVisibilityInterval } from '@/lib/window-visibility-interval'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import type {
   DeviceApprovalDecisionErrorCode,
   DeviceApprovalRequest

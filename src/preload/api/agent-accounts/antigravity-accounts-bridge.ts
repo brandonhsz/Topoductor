@@ -1,6 +1,6 @@
 import { ipcRenderer } from 'electron'
-import type { AntigravityAccountSelectionChange } from '../../../shared/antigravity-account-types'
-import type { AntigravityAccountsApi } from '../agent-account-api'
+import type { AntigravityAccountSelectionChange } from '../../../shared/agent-accounts/antigravity/antigravity-account-types'
+import type { AntigravityAccountsApi } from './agent-account-api'
 
 export const antigravityAccountsApi = {
   onSelectedElsewhere: (callback: (change: AntigravityAccountSelectionChange) => void) => {

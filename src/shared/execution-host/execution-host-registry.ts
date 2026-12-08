@@ -9,12 +9,17 @@ import {
   toRuntimeExecutionHostId,
   toSshExecutionHostId,
   type ExecutionHostId
-} from '../execution-host'
-import type { SshConnectionState } from '../ssh-types'
+} from './execution-host'
+import type { SshConnectionState } from '../remote-runtime/ssh/ssh-types'
 import type { RuntimeEnvironmentSource } from '../remote-runtime/host-catalog/runtime-environments'
-import type { GlobalSettings } from '../global-settings-types'
-import type { Repo } from '../repo-types'
+import type { GlobalSettings } from '../settings/global-settings-types'
+import type { Repo } from '../repository/repo-types'
+import { isRepoOnProjectsHiddenHost } from '../project/catalog/hidden-projects'
 import { annotateManagedTopodExecutionHosts } from './managed-topod-execution-host'
+import {
+  annotateRelayedWslHosts,
+  readRelayedWslHosts
+} from '../remote-runtime/relay/relayed-wsl-hosts'
 import { getSshConnectionHealth, type EphemeralVmHostLifecycle } from './execution-host-health'
 import { applyEphemeralVmHostLifecycles } from './execution-host-vm-lifecycle'
 import type {
@@ -114,6 +119,7 @@ export function buildExecutionHostRegistry(args: {
   hostLabelOverrides?: ReadonlyMap<ExecutionHostId, string>
   /** Defaults to this process's platform, which only the host itself may use. */
   localHostLabel?: string
+  localHostLabelIsDefault?: boolean
   /** VM runtime records by the server they host; their lifecycle outranks transport health. */
   ephemeralVmHosts?: readonly EphemeralVmHostLifecycle[]
 }): ExecutionHostRegistryEntry[] {
@@ -122,6 +128,7 @@ export function buildExecutionHostRegistry(args: {
     id: LOCAL_EXECUTION_HOST_ID,
     kind: 'local',
     label: args.localHostLabel ?? getLocalExecutionHostLabel(),
+    isDefaultLocalLabel: args.localHostLabelIsDefault ?? args.localHostLabel == null,
     detail: 'This computer',
     health: 'local'
   })
@@ -139,7 +146,11 @@ export function buildExecutionHostRegistry(args: {
       args.runtimeStatusByEnvironmentId
     )
   }
-  for (const environmentId of args.runtimeStatusByEnvironmentId?.keys() ?? []) {
+  for (const [environmentId, entry] of args.runtimeStatusByEnvironmentId ?? []) {
+    // A shared agent's host is reached for its agent alone, never listed as one of this user's hosts.
+    if (entry.snapshot?.sharedHost) {
+      continue
+    }
     addRuntimeHost(
       hosts,
       environmentId,
@@ -165,7 +176,7 @@ export function buildExecutionHostRegistry(args: {
   if (args.hostSource !== 'configured-only') {
     for (const repo of args.repos) {
       const parsedHost = parseExecutionHostId(repo.executionHostId)
-      if (parsedHost?.kind === 'runtime') {
+      if (parsedHost?.kind === 'runtime' && !isRepoOnProjectsHiddenHost(repo)) {
         addRuntimeHost(
           hosts,
           parsedHost.environmentId,
@@ -208,6 +219,11 @@ export function buildExecutionHostRegistry(args: {
     })
   }
 
+  // Paired machines' own WSL hosts, listed whether or not their projects have loaded yet.
+  for (const view of readRelayedWslHosts()) {
+    addRuntimeHost(hosts, view.environmentId, view.label, undefined, undefined)
+  }
+  annotateRelayedWslHosts(hosts)
   annotateManagedTopodExecutionHosts({
     hosts,
     runtimeEnvironments: args.runtimeEnvironments ?? [],
@@ -224,6 +240,8 @@ export function buildExecutionHostRegistry(args: {
     const label =
       overrides.get(host.id) ??
       host.aliasHostIds?.map((aliasHostId) => overrides.get(aliasHostId)).find(Boolean)
-    return label ? { ...host, label } : host
+    return label
+      ? { ...host, label, ...(host.kind === 'local' ? { isDefaultLocalLabel: false } : {}) }
+      : host
   })
 }

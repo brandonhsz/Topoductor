@@ -18,7 +18,7 @@ import { TooltipProvider } from '@/components/ui/tooltip'
 import { useAppStore } from '@/store'
 import { CLOSED_CLAUDE_ARTIFACT_PANEL } from '@/store/slices/ui/claude-artifact-panel-slice'
 import { makeWorktree } from '@/store/slices/worktrees/worktree.test-fixture'
-import { makeTerminalTab } from '@/store/terminals/terminal-row.test-fixture'
+import { makeTerminalTab } from '../activity/threads/activity-thread-projection.test-fixture'
 import { ArtifactCollection } from './ArtifactCollection'
 import type { ClaudeArtifactCatalogEntry } from './claude-artifact-catalog'
 
@@ -83,23 +83,34 @@ function renderCollection(
     <TooltipProvider>
       <ArtifactCollection
         artifacts={[topoArtifact('quarterly', 'Quarterly report', 3)]}
-        deletingId={null}
+        deleteBusy={false}
+        deletingSlugs={new Set()}
+        filterButtonRef={{ current: null }}
+        restoreFocus={vi.fn()}
         selectedSlug={null}
         selectArtifact={vi.fn()}
-        deleteArtifact={vi.fn()}
+        deleteArtifacts={vi.fn(async () => true)}
+        clearSelectionRef={{ current: null }}
         hasMore={false}
         loadingMore={false}
         loadMore={vi.fn()}
-        onRefresh={vi.fn()}
-        isRefreshing={false}
         claude={{ entries: claude, deletingKey: null, deleteClaudeArtifact }}
       />
     </TooltipProvider>
   )
 }
 
+function nameButton(title: string): HTMLElement {
+  return screen.getByRole('button', { name: title, hidden: true })
+}
+
+/** The row holds its name, cells and actions; its name button is the keyboard path to open it. */
 function rowFor(title: string): HTMLElement {
-  return screen.getByRole('button', { name: new RegExp(title), hidden: true })
+  const row = nameButton(title).closest<HTMLElement>('.grid')
+  if (!row) {
+    throw new Error(`No row for ${title}`)
+  }
+  return row
 }
 
 describe('ArtifactCollection with Claude artifacts', () => {
@@ -118,12 +129,7 @@ describe('ArtifactCollection with Claude artifacts', () => {
       },
       tabsByWorktree: {
         'repo-1::/src/app': [
-          makeTerminalTab({
-            id: 'tab-claude',
-            worktreeId: 'repo-1::/src/app',
-            title: 'Claude',
-            customTitle: 'Rediseño'
-          })
+          makeTerminalTab('tab-claude', 'repo-1::/src/app', 'Claude', { customTitle: 'Rediseño' })
         ]
       }
     })
@@ -133,11 +139,8 @@ describe('ArtifactCollection with Claude artifacts', () => {
 
   it('lists Claude rows beside Topo rows, newest first, with their origin and copy state', () => {
     renderCollection([claudeEntry('ClaudePage000001', 'Libreta', 1)])
-    const rows = screen.getAllByRole('button', { name: /Quarterly report|Libreta/ })
-    expect(rows.map((row) => row.getAttribute('aria-label') ?? row.textContent)).toEqual([
-      expect.stringContaining('Libreta'),
-      expect.stringContaining('Quarterly report')
-    ])
+    const names = screen.getAllByRole('button', { name: /^(Quarterly report|Libreta)$/ })
+    expect(names.map((name) => name.textContent)).toEqual(['Libreta', 'Quarterly report'])
     const row = rowFor('Libreta')
     expect(within(row).getByText('Claude')).toBeInTheDocument()
     expect(within(row).getByText('Page')).toBeInTheDocument()

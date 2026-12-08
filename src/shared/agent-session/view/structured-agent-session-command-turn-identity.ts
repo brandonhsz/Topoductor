@@ -23,3 +23,7 @@ export function structuredAgentSessionCommandTurn(clientMessageId: string): {
     resultIdentity: { provider: 'topo', clientMessageId: `command-result:${clientMessageId}` }
   }
 }
+
+export function isStructuredAgentSessionCommandTurnId(turnId: string): boolean {
+  return turnId.startsWith('compact:')
+}

@@ -3,11 +3,11 @@ import type {
   StructuredAgentCommand,
   StructuredAgentCommandSettings,
   StructuredAgentResolutionOperation
-} from '../../native-chat/structured-agent-command-resolution'
-import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
-import type { GlobalSettings } from '../../../shared/global-settings-types'
+} from '../../native-chat/agent-launch/structured-agent-command-resolution'
+import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { StructuredAgentLaunchBasis } from '../../runtime/agent-session/launch/structured-agent-launch-composition'
-import type { AcpLaunchSpec } from './acp-launch-contract'
+import type { AcpKeptLaunch, AcpLaunchSpec } from './acp-launch-contract'
 import type { AcpStructuredLaunchPartDeps } from './acp-structured-launch-resolution'
 
 export type AcpLaunchSettings = StructuredAgentCommandSettings &
@@ -24,6 +24,8 @@ export type AcpLaunchInvocationDeps = {
   refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
   /** Resolves relative PATH entries against the launch directory. */
   resolveWorkingDirectory?: () => Promise<string> | string
+  /** The chat launching: one whose agent the terminal host kept reattaches without its program. */
+  chat?: string
 } & Pick<
   AcpStructuredLaunchPartDeps,
   'resolveCommand' | 'homePath' | 'inheritedEnv' | 'dataDirectory'
@@ -33,6 +35,7 @@ export type AcpLaunchInvocationDeps = {
 export type AcpLaunchInvocation = StructuredAgentCommand & {
   /** The managed release's version, when the launch runs one. */
   version?: string
+  kept?: AcpKeptLaunch
   env: Record<string, string>
   envToDelete: string[]
   spec: AcpLaunchSpec
@@ -48,22 +51,32 @@ export async function acpProcessCwd(launch: {
   return (await launch.spec.processCwd?.({ cwd: launch.cwd, env: launch.env })) ?? launch.cwd
 }
 
-/** Filtered user launch args, and full access (`own` asks the agent's own config). */
+/** Resolves user launch overrides (filtered user args and fullAccess under `own`), gated off for read-only/tool-free runs. */
 export async function resolveAcpLaunchUserOverrides(
-  invocation: Pick<AcpLaunchInvocation, 'spec' | 'env'>,
-  basis: Pick<StructuredAgentLaunchBasis, 'permissionMode' | 'record'>,
+  invocation: Pick<AcpLaunchInvocation, 'spec' | 'env' | 'kept'>,
+  basis: Pick<StructuredAgentLaunchBasis, 'permissionMode' | 'readOnly' | 'toolFree' | 'record'>,
   resolveLaunchArgs?: () => Promise<string[]> | string[],
   cwd?: string
-): Promise<{ userArgs: string[]; fullAccess: boolean }> {
+): Promise<{ userArgs: string[]; kept: AcpKeptLaunch | undefined; fullAccess: boolean }> {
   const { spec, env } = invocation
-  const raw = spec.userLaunchArgs
-    ? resolveLaunchArgs
-      ? await resolveLaunchArgs()
-      : (basis.record.launchArgs ?? [])
-    : []
-  const userArgs = spec.userLaunchArgs ? spec.userLaunchArgs(raw, env, cwd) : []
+  const allowUserOverrides = !basis.readOnly && !basis.toolFree
+  let { kept } = invocation
+  let userArgs: string[] = []
+  if (allowUserOverrides && kept !== 'only' && spec.userLaunchArgs) {
+    try {
+      const raw = resolveLaunchArgs ? await resolveLaunchArgs() : (basis.record.launchArgs ?? [])
+      userArgs = spec.userLaunchArgs(raw, env, cwd)
+    } catch (error) {
+      if (!kept) {
+        throw error
+      }
+      kept = 'only'
+    }
+  }
   const fullAccess =
-    basis.permissionMode === 'full-access' ||
-    (basis.permissionMode === 'own' && (await spec.ownPermissionGrantsFullAccess?.(env)) === true)
-  return { userArgs, fullAccess }
+    allowUserOverrides &&
+    (basis.permissionMode === 'full-access' ||
+      (basis.permissionMode === 'own' &&
+        (await spec.ownPermissionGrantsFullAccess?.(env)) === true))
+  return { userArgs, kept, fullAccess }
 }

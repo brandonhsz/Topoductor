@@ -49,6 +49,7 @@ try {
   mainProfiling = false
   await evaluateRenderer('window.__topoTypingDiagnostic.stop()')
   echoStarted = false
+  await evaluateRenderer('window.__topoTypingDiagnostic.settled?.()')
   const echo = await evaluateRenderer('window.__topoTypingDiagnostic.report()')
   await writeFile(join(result.directory, 'main.cpuprofile'), JSON.stringify(profile), {
     mode: 0o600

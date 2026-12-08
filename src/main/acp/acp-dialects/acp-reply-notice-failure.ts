@@ -26,7 +26,7 @@ export function acpReplyNoticeFailure(
   ) =>
     | Partial<Pick<AcpTurnEnding, 'failureDetail' | 'failureFrame' | 'stopReason' | 'usageLimit'>>
     | undefined,
-  options?: { unkeyedOnly?: boolean }
+  options?: { provisional?: boolean; unkeyedOnly?: boolean }
 ): AcpDialectNotification | undefined {
   const update =
     method === 'session/update' ? replyTextSchema.safeParse(params).data?.update : undefined
@@ -38,5 +38,9 @@ export function acpReplyNoticeFailure(
     return undefined
   }
   const words = readable?.(text.trim()) ?? { failureDetail: text.trim() }
-  return { disposition: 'map', failure: { stopReason: 'error', ...cause, ...words } }
+  return {
+    disposition: 'map',
+    failure: { stopReason: 'error', ...cause, ...words },
+    ...(options?.provisional ? { provisionalFailure: true as const } : {})
+  }
 }

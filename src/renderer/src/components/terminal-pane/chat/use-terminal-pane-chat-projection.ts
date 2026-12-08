@@ -6,16 +6,22 @@ import {
 } from '../../native-chat/pane/routing/native-chat-leaf-routing'
 import { canContinueAgentSessionInNewSession } from '../session-continuation/terminal-agent-session-continuation'
 import type { TerminalPaneMobileController } from '../controller/use-terminal-pane-mobile-actions'
-import { useShallow } from 'zustand/react/shallow'
-import { useAppStore } from '@/store'
+import { shallow } from 'zustand/shallow'
+import { useAppStoreWithHostStatuses } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import { resolvePaneAgentSessionId } from '../../../lib/agent-session/identity/pane-agent-session-id'
+import {
+  canPaneOfferAgentId,
+  resolvePaneAgentSessionId
+} from '../../../lib/agent-session/identity/pane-agent-session-id'
+import { canOwnerResolveSleepingAgentId } from '../../../lib/agent-session/identity/sleeping-agent-id-owner'
+import { useAppStore } from '@/store/index'
+import { readRuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import {
   canPaneOfferResumeInNewChat,
   resolvePaneResumeInNewChatOffer
-} from '../../tab-bar/tab-session-history-switch'
-import { resolveCliChatResumeSource } from '../../tab-bar/cli-chat-resume-source'
-import { runCliChatResume } from '../../tab-bar/cli-chat-resume-run'
+} from '../../tab-bar/session-actions/tab-session-history-switch'
+import { resolveCliChatResumeSource } from '../../tab-bar/session-actions/cli-chat-resume-source'
+import { runCliChatResume } from '../../tab-bar/session-actions/cli-chat-resume-run'
 
 export function useTerminalPaneChatProjection({
   applyNativeChatLeafRoute,
@@ -135,17 +141,28 @@ export function useTerminalPaneChatProjection({
   const contextMenuCanToggleChat = canToggleChatForLeaf(contextMenuLeafId)
   const activeLeafId = activePane?.leafId ?? null
   // One subscription for both reads keeps the pane inside its store listener budget.
-  const { menuAgentSessionId, activePaneCanResumeInChat, contextMenuCanResumeInChat } = useAppStore(
-    useShallow((state) => ({
+  const {
+    menuAgentSessionId,
+    menuAgentIdAvailable,
+    activePaneCanResumeInChat,
+    contextMenuCanResumeInChat
+  } = useAppStoreWithHostStatuses(
+    (state, statuses) => ({
       menuAgentSessionId:
         contextMenu.open && contextMenuLeafId
           ? resolvePaneAgentSessionId(state, makePaneKey(tabId, contextMenuLeafId))
           : null,
+      menuAgentIdAvailable:
+        contextMenu.open &&
+        contextMenuLeafId !== null &&
+        canPaneOfferAgentId(state, makePaneKey(tabId, contextMenuLeafId), () =>
+          canOwnerResolveSleepingAgentId(state, statuses, worktreeId)
+        ),
       // Cheap stand-in for the tab menu's gate, on this pane's own conversation; the click looks it up.
       activePaneCanResumeInChat:
         !activePaneIsChatLeaf &&
         activeLeafId !== null &&
-        canPaneOfferResumeInNewChat(state, {
+        canPaneOfferResumeInNewChat(state, statuses, {
           worktreeId,
           paneKey: makePaneKey(tabId, activeLeafId)
         }),
@@ -154,11 +171,12 @@ export function useTerminalPaneChatProjection({
         contextMenu.open &&
         !contextMenuCanToggleChat &&
         contextMenuLeafId !== null &&
-        resolvePaneResumeInNewChatOffer(state, {
+        resolvePaneResumeInNewChatOffer(state, statuses, {
           worktreeId,
           paneKey: makePaneKey(tabId, contextMenuLeafId)
         }) === 'available'
-    }))
+    }),
+    shallow
   )
   const contextMenuIsChatView = effectiveChatViewMode && contextMenuLeafId === chatLeafId
   const handleContextMenuToggleNativeChat = useCallback(() => {
@@ -173,7 +191,7 @@ export function useTerminalPaneChatProjection({
     if (!leafId) {
       return
     }
-    const source = resolveCliChatResumeSource(useAppStore.getState(), {
+    const source = resolveCliChatResumeSource(useAppStore.getState(), readRuntimeStatuses(), {
       tab: { id: tabId, worktreeId },
       paneKey: makePaneKey(tabId, leafId)
     })
@@ -183,6 +201,7 @@ export function useTerminalPaneChatProjection({
   }, [getContextMenuLeafId, tabId, worktreeId])
   return {
     menuAgentSessionId,
+    menuAgentIdAvailable,
     chatLeafStillMounted,
     chatPane,
     chatPanePtyId,

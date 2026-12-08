@@ -1,0 +1,177 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { useTranslate } from '@/i18n/use-translate'
+import { reviewTopoYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
+import {
+  isDesktopHookRepoTrusted,
+  showTopoYamlReviewInspectionError
+} from '@/runtime/repo-hooks/hook-script-confirmation'
+import { useAppStore } from '@/store/index'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { SearchableSetting } from '../../section-layout/SearchableSetting'
+
+type TopoYamlApprovalRowProps = {
+  repoId: string
+  hostId: ExecutionHostId
+  hasSharedSetup: boolean
+  forceVisible?: boolean
+}
+
+export async function requestSettingsTopoYamlApproval(
+  repoId: string,
+  scriptKind: 'setup' | 'archive',
+  hostId: ExecutionHostId,
+  signal: AbortSignal,
+  onSettled: () => void,
+  getState: () => ReturnType<typeof useAppStore.getState> = useAppStore.getState
+): Promise<void> {
+  try {
+    const result = await reviewTopoYamlApproval(
+      getState,
+      repoId,
+      scriptKind,
+      hostId,
+      'settings',
+      undefined,
+      signal
+    )
+    if (
+      !signal.aborted &&
+      result.decision === 'skip' &&
+      result.skipReason === 'inspection-failed'
+    ) {
+      showTopoYamlReviewInspectionError()
+    }
+  } catch (error) {
+    if (!signal.aborted) {
+      console.error('Failed to review topo.yaml approval:', error)
+      showTopoYamlReviewInspectionError()
+    }
+  } finally {
+    if (!signal.aborted) {
+      onSettled()
+    }
+  }
+}
+
+export function TopoYamlApprovalRow({
+  repoId,
+  hostId,
+  hasSharedSetup,
+  forceVisible = false
+}: TopoYamlApprovalRowProps): React.JSX.Element {
+  const t = useTranslate()
+  const [pending, setPending] = useState(false)
+  const abortRef = useRef<AbortController | null>(null)
+  useEffect(
+    () => () => {
+      abortRef.current?.abort()
+      abortRef.current = null
+    },
+    []
+  )
+  const repos = useAppStore((state) => state.repos)
+  const projectGroups = useAppStore((state) => state.projectGroups)
+  const repoTrust = useAppStore((state) => state.trustedTopoHooks[repoId])
+  // Why 'archive': folders require repo-wide trust for archive scripts, matching delete checks.
+  const isApproved = useMemo(
+    () =>
+      isDesktopHookRepoTrusted(
+        { repos, projectGroups, trustedTopoHooks: repoTrust ? { [repoId]: repoTrust } : {} },
+        repoId,
+        'workspace',
+        'archive',
+        hostId
+      ),
+    [repos, projectGroups, repoTrust, repoId, hostId]
+  )
+  const clearTopoHookTrustForRepo = useAppStore((state) => state.clearTopoHookTrustForRepo)
+
+  const title = t(
+    'components.settings.RepositoryHooksSection.topoYamlApprovalTitle',
+    'topo.yaml scripts'
+  )
+  const description = t(
+    'components.settings.RepositoryHooksSection.topoYamlApprovalDescription',
+    'Approve shared repository scripts to run without prompting.'
+  )
+
+  const handleApprove = (): void => {
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setPending(true)
+    void requestSettingsTopoYamlApproval(
+      repoId,
+      hasSharedSetup ? 'setup' : 'archive',
+      hostId,
+      controller.signal,
+      () => {
+        if (abortRef.current === controller) {
+          abortRef.current = null
+          setPending(false)
+        }
+      }
+    )
+  }
+
+  return (
+    <SearchableSetting
+      title={title}
+      description={description}
+      className="py-4"
+      forceVisible={forceVisible}
+      keywords={['topo.yaml', 'approve', 'approval', 'trust', 'revoke', 'scripts', 'hooks']}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <h5 className="text-sm font-semibold">{title}</h5>
+            {isApproved ? (
+              <Badge variant="success">
+                {t('components.settings.RepositoryHooksSection.topoYamlApproved', 'Approved')}
+              </Badge>
+            ) : (
+              <Badge variant="warning">
+                {t(
+                  'components.settings.RepositoryHooksSection.topoYamlNeedsApproval',
+                  'Needs approval'
+                )}
+              </Badge>
+            )}
+          </div>
+          <p className="text-xs text-muted-foreground">{description}</p>
+        </div>
+        {isApproved ? (
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            onClick={() => clearTopoHookTrustForRepo(repoId)}
+            aria-label={t(
+              'components.settings.RepositoryHooksSection.revokeTopoYamlApprovalAria',
+              'Revoke approval of topo.yaml scripts'
+            )}
+          >
+            {t('components.settings.RepositoryHooksSection.revokeTopoYamlApproval', 'Revoke')}
+          </Button>
+        ) : (
+          <Button
+            type="button"
+            variant="outline"
+            size="xs"
+            disabled={pending}
+            onClick={handleApprove}
+            aria-label={t(
+              'components.settings.RepositoryHooksSection.approveTopoYamlAria',
+              'Approve topo.yaml scripts'
+            )}
+          >
+            {t('components.settings.RepositoryHooksSection.approveTopoYaml', 'Approve')}
+          </Button>
+        )}
+      </div>
+    </SearchableSetting>
+  )
+}

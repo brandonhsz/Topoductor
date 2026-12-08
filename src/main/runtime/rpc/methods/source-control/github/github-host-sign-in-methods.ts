@@ -1,5 +1,5 @@
 import { defineMethod, type RpcContext } from '../../../core'
-import { rpcCallerOperationKey } from '../../../rpc-caller-identity'
+import { rpcCallerOperationKey } from '../../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../../agent-session/environment/host-account-sign-in-flows'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
 import { runGhDeviceLogin } from '../../../../../github/gh-device-login'
@@ -7,7 +7,7 @@ import {
   GitHubHostSignInStartParams,
   HostAccountSignInFlowParams,
   HostAccountSignInWaitParams
-} from '../../../../../../shared/rpc-contract/accounts-params'
+} from '../../../../../../shared/rpc-contract/accounts/accounts-params'
 
 // Why its own queue: a GitHub login must not block, or be blocked by, a Claude/Codex sign-in.
 const flowsByRuntime = new WeakMap<TopoRuntimeService, HostAccountSignInFlows>()
@@ -34,6 +34,7 @@ export const GITHUB_HOST_SIGN_IN_METHODS = [
   defineMethod({
     name: 'github.hostSignInStart',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: GitHubHostSignInStartParams,
     handler: async (_params, ctx) =>
       githubSignInFlows(ctx.runtime).start(signInOwner(ctx), 'github')
@@ -41,6 +42,7 @@ export const GITHUB_HOST_SIGN_IN_METHODS = [
   defineMethod({
     name: 'github.hostSignInWait',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: HostAccountSignInWaitParams,
     handler: async ({ flowId, afterRevision }, ctx) =>
       githubSignInFlows(ctx.runtime).wait(signInOwner(ctx), flowId, afterRevision, ctx.signal)
@@ -48,6 +50,7 @@ export const GITHUB_HOST_SIGN_IN_METHODS = [
   defineMethod({
     name: 'github.hostSignInCancel',
     permission: 'accounts-admin',
+    share: 'not-shared',
     params: HostAccountSignInFlowParams,
     handler: async ({ flowId }, ctx) =>
       githubSignInFlows(ctx.runtime).cancel(signInOwner(ctx), flowId)

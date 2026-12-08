@@ -7,7 +7,7 @@ import type {
   RefreshCurrentTopoProfileAuthResult,
   SelectTopoProfileOrgResult,
   SignOutCurrentTopoProfileResult
-} from '../../../../../shared/topo-profiles'
+} from '../../../../../shared/topo-profiles/topo-profiles'
 import type { AppState } from '../../types'
 
 export type TopoProfilesAuthActions = {
@@ -17,7 +17,9 @@ export type TopoProfilesAuthActions = {
   }) => Promise<CreateCloudLinkedTopoProfileResult | null>
   connectCurrentTopoProfile: () => Promise<ConnectCurrentTopoProfileResult | null>
   refreshCurrentTopoProfileAuth: () => Promise<RefreshCurrentTopoProfileAuthResult | null>
-  signOutCurrentTopoProfile: () => Promise<SignOutCurrentTopoProfileResult | null>
+  signOutCurrentTopoProfile: (options?: {
+    suppressSuccessToast?: boolean
+  }) => Promise<SignOutCurrentTopoProfileResult | null>
   selectTopoProfileOrg: (orgId: string) => Promise<SelectTopoProfileOrgResult | null>
 }
 
@@ -178,7 +180,7 @@ export const createTopoProfilesAuthActions: StateCreator<
       }
     },
 
-    signOutCurrentTopoProfile: async () => {
+    signOutCurrentTopoProfile: async (options) => {
       nextConnectAttempt += 1
       appliedConnectAttempt = nextConnectAttempt
       try {
@@ -188,9 +190,9 @@ export const createTopoProfilesAuthActions: StateCreator<
           topoProfiles: result.profiles,
           topoProfileAuthStatus: result.auth
         })
-        if (result.auth.state !== 'connected') {
+        if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(
-            translate('auto.store.slices.topo.profiles.a37b5e6d37', 'Signed out of profile')
+            translate('auto.store.slices.topo.profiles.a37b5e6d37', 'Signed out of Topo')
           )
         }
         return result

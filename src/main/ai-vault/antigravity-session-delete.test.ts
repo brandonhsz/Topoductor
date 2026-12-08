@@ -11,18 +11,18 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import {
   deleteHostAiVaultSession,
   removeAiVaultSessionPathPermanently
-} from './host-session-delete'
-import { deleteAiVaultSessionFile, type AiVaultSessionPathRemover } from './session-delete'
+} from './deletion/host-session-delete'
+import { deleteAiVaultSessionFile, type AiVaultSessionPathRemover } from './deletion/session-delete'
 import {
   validateAiVaultSessionDeleteTarget,
   type ValidateAiVaultSessionDeleteTargetArgs
-} from './session-delete-target'
+} from './deletion/session-delete-target'
 import { scanAiVaultSessions } from './session-scanner'
-import { isolatedScanRoots } from './session-scanner-test-fixtures'
+import { isolatedScanRoots } from './scanner-fixtures/session-scanner-test-fixtures'
 import {
   invalidateSessionParseCacheEntry,
   resetSessionParseCacheForTests
@@ -32,7 +32,7 @@ import {
   containedBatchDeleteCommand,
   WSL_CONTAINED_DELETE_SCRIPT
 } from '../wsl/filesystem/wsl-contained-delete'
-import { parseWslUncPath } from '../../shared/wsl-paths'
+import { parseWslUncPath } from '../../shared/file-access/wsl-paths'
 
 const LINE = `${JSON.stringify({ source: 'USER_EXPLICIT', type: 'USER_INPUT', content: '<USER_REQUEST>delete me cleanly</USER_REQUEST>', created_at: '2026-11-30T10:00:00.000Z' })}\n`
 const CONV_EXTS = ['.db', '.db-wal', '.db-shm', '.db-journal', '.pb', '.meta']

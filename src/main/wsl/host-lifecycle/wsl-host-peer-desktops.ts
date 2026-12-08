@@ -1,10 +1,11 @@
 /** R39: a WSL host's server lives in the Linux login's ~/.topo, so another Topo on this computer may share it. */
 import { z } from 'zod'
-import { TOPOD_PEER_DESKTOPS_RUNTIME_CAPABILITY } from '../../../shared/topod-runtime-capabilities'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { TOPOD_PEER_DESKTOPS_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
 import {
   TOPOD_PEER_DESKTOPS_METHOD,
   TopodPeerDesktopsResultSchema
-} from '../../../shared/topod-peer-desktops-contract'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
 import { wslHostClientInstanceId } from './wsl-host-client-instance'
 
 export type WslHostPeerDesktops =
@@ -13,7 +14,9 @@ export type WslHostPeerDesktops =
   /** An older server can't say: Remove keeps today's teardown. */
   | { kind: 'unsupported' }
 
-const StatusCapabilitiesSchema = z.looseObject({ capabilities: z.array(z.string()).optional() })
+const StatusCapabilitiesSchema = lazyZodSchema(() =>
+  z.looseObject({ capabilities: z.array(z.string()).optional() })
+)
 
 /**
  * Another Topo counts only while its control socket is open on the server right now; a closed one

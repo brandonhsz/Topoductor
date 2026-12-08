@@ -4,18 +4,21 @@ import {
   prefetchAntigravityHookTranscriptReadsWithin
 } from '../../../shared/agent-hook-listener/providers/antigravity/antigravity-hook-transcript-prefetch'
 import { withPrefetchedAntigravityTranscriptReads } from '../../../shared/agent-hook-listener/providers/antigravity/antigravity-transcript-prefetch-scope'
+import {
+  CodexHookRolloutPrefetcher,
+  prefetchCodexHookRolloutReadsWithin
+} from '../../../shared/agent-hook-listener/providers/codex/codex-hook-rollout-prefetch'
+import { withPrefetchedRolloutReads } from '../../../shared/agent-hook-listener/providers/codex/codex-rollout-prefetch-scope'
 import type { AgentHookSource } from '../../../shared/agent-hook-listener/transport/agent-hook-relay'
-
-// Topo's Stop normalization reads the reply through tool fields, so prefetch it too.
-const STOP_REPLY = { includeStopReply: true }
 
 export type PrefetchedHookScope = {
   run: <T>(fn: () => T) => T
   release: () => void
 }
 
-/** Keeps Antigravity transcript opens off Electron main for both live hooks and spool replay (#55044). */
+/** Keeps provider transcript/rollout opens off Electron main for both live hooks and spool replay (#43539, #55044). */
 export class ServerHookTranscriptPrefetch {
+  private readonly codex = new CodexHookRolloutPrefetcher()
   private readonly antigravity = new AntigravityHookTranscriptPrefetcher()
 
   async prefetchLive(
@@ -23,8 +26,15 @@ export class ServerHookTranscriptPrefetch {
     source: AgentHookSource,
     body: unknown
   ): Promise<PrefetchedHookScope | undefined> {
+    if (source === 'codex') {
+      const prefetch = await this.codex.prefetch(state, body)
+      return {
+        run: (fn) => withPrefetchedRolloutReads(prefetch.reads, fn),
+        release: prefetch.release
+      }
+    }
     if (source === 'antigravity') {
-      const prefetch = await this.antigravity.prefetch(state, body, STOP_REPLY)
+      const prefetch = await this.antigravity.prefetch(state, body)
       return {
         run: (fn) => withPrefetchedAntigravityTranscriptReads(prefetch.reads, fn),
         release: prefetch.release
@@ -38,13 +48,17 @@ export class ServerHookTranscriptPrefetch {
     source: AgentHookSource,
     body: unknown
   ): Promise<PrefetchedHookScope> | undefined {
+    if (source === 'codex') {
+      return prefetchCodexHookRolloutReadsWithin(state, body).then((reads) => ({
+        run: (fn) => withPrefetchedRolloutReads(reads, fn),
+        release: () => reads.batch.release()
+      }))
+    }
     if (source === 'antigravity') {
-      return prefetchAntigravityHookTranscriptReadsWithin(state, body, STOP_REPLY).then(
-        (reads) => ({
-          run: (fn) => withPrefetchedAntigravityTranscriptReads(reads, fn),
-          release: () => undefined
-        })
-      )
+      return prefetchAntigravityHookTranscriptReadsWithin(state, body).then((reads) => ({
+        run: (fn) => withPrefetchedAntigravityTranscriptReads(reads, fn),
+        release: () => undefined
+      }))
     }
     return undefined
   }

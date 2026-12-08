@@ -1,6 +1,6 @@
-import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
+import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
-import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
+import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import { enterAcpListingGate } from './acp-listing-launch-gate'
 
 /** An account a listing must not run on: its agent would otherwise sign in some other way. */

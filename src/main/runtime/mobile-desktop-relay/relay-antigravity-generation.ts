@@ -1,8 +1,5 @@
-import { randomUUID } from 'node:crypto'
-import { z } from 'zod'
 import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { GitGenerateCommitMessage } from '../../../shared/rpc-contract/git-params'
+import { GitGenerateCommitMessage } from '../../../shared/rpc-contract/source-control/git-params'
 import {
   isCustomAgentId,
   type CommitMessageAgentChoice
@@ -11,67 +8,21 @@ import {
   requiresAntigravityHeadlessGeneration,
   type AntigravityGenerationRequestInput
 } from '../../../shared/source-control/ai/generation/antigravity-headless-generation-requirement'
-import { normalizeRepoSourceControlAiOverrides } from '../../../shared/source-control/ai/settings/source-control-ai-repo-settings'
+import { ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE } from '../../../shared/source-control/runtime/source-control-runtime-capabilities'
+import { relayedSourceControlGenerationOperation } from './relayed-phone-frames'
 import {
-  ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY,
-  ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE
-} from '../../../shared/source-control/runtime/source-control-runtime-capabilities'
-import type { RemoteRuntimePassthroughSocket } from '../../../shared/remote-runtime/remote-runtime-passthrough-socket'
-import { splitWorktreeId } from '../../../shared/worktree/id'
-import type { RelayedPhoneReplies } from './relayed-phone-frames'
-import { verifyRelayedGitHubAuthority } from './relay-github-authority'
-import { GITHUB_EXACT_OPERATION_UNSUPPORTED } from '../../../shared/github/work-item-target'
+  hostSupportsAntigravityGeneration,
+  RELAY_ANTIGRAVITY_PREFLIGHT_TIMEOUT_MS,
+  type RelayAntigravityCapabilityCache,
+  type RelayAntigravityProbeArgs
+} from './relay-antigravity-host-probes'
+import { readHostRepoOverride } from './relay-antigravity-repo-override'
 
-const GENERATION_OPERATIONS_BY_METHOD = new Map<string, 'commitMessage' | 'pullRequest'>([
-  ['git.generateCommitMessage', 'commitMessage'],
-  ['git.generatePullRequestFields', 'pullRequest']
-])
+export { RELAY_ANTIGRAVITY_PREFLIGHT_TIMEOUT_MS, type RelayAntigravityCapabilityCache }
 
-export function relayedSourceControlGenerationOperation(
-  method: string
-): 'commitMessage' | 'pullRequest' | undefined {
-  return GENERATION_OPERATIONS_BY_METHOD.get(method)
-}
-
-const antigravityGenerationStatus = lazyZodSchema(() =>
-  z.looseObject({
-    ok: z.literal(true),
-    result: z.looseObject({
-      capabilities: z.array(z.string()).optional()
-    })
-  })
-)
-
-const relayedWorktreeShowReply = lazyZodSchema(() =>
-  z.looseObject({
-    ok: z.literal(true),
-    result: z.looseObject({
-      worktree: z.looseObject({ repoId: z.string() })
-    })
-  })
-)
-
-const relayedRepoListReply = lazyZodSchema(() =>
-  z.looseObject({
-    ok: z.literal(true),
-    result: z.looseObject({
-      repos: z.array(
-        z.looseObject({
-          id: z.string(),
-          sourceControlAi: z.unknown().optional()
-        })
-      )
-    })
-  })
-)
-
-type RelayVerifyArgs = {
+type RelayVerifyArgs = RelayAntigravityProbeArgs & {
   method: string
   frame: string
-  socket: RemoteRuntimePassthroughSocket
-  replies: RelayedPhoneReplies
-  isCurrent: () => boolean
-  timeoutMs: number
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -148,73 +99,6 @@ function rawMentionsAntigravity(value: unknown, depth = 0): boolean {
   return false
 }
 
-async function hostSupportsAntigravityGeneration(args: RelayVerifyArgs): Promise<boolean | null> {
-  const id = `relay-antigravity-generation:${randomUUID()}`
-  const reply = await args.replies.request(
-    id,
-    () => args.socket.send(JSON.stringify({ id, method: 'status.get' })),
-    args.timeoutMs
-  )
-  if (!args.isCurrent()) {
-    return null
-  }
-  const status = antigravityGenerationStatus.safeParse(reply)
-  if (!status.success) {
-    throw new Error('Unable to confirm the executing Topo server. Try again.')
-  }
-  return (
-    status.data.result.capabilities?.includes(
-      ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY
-    ) === true
-  )
-}
-
-async function readHostRepoOverride(
-  args: RelayVerifyArgs,
-  worktree: string
-): Promise<{ sourceControlAi?: ReturnType<typeof normalizeRepoSourceControlAiOverrides> } | null> {
-  let repoId = worktree.startsWith('id:')
-    ? (splitWorktreeId(worktree.slice(3))?.repoId ?? null)
-    : null
-  if (!repoId) {
-    const showId = `relay-antigravity-worktree:${randomUUID()}`
-    const showReply = await args.replies.request(
-      showId,
-      () =>
-        args.socket.send(
-          JSON.stringify({ id: showId, method: 'worktree.show', params: { worktree } })
-        ),
-      args.timeoutMs
-    )
-    if (!args.isCurrent()) {
-      return null
-    }
-    const parsedShow = relayedWorktreeShowReply.safeParse(showReply)
-    if (!parsedShow.success) {
-      throw new Error('Unable to confirm the executing Topo server. Try again.')
-    }
-    repoId = parsedShow.data.result.worktree.repoId
-  }
-  const listId = `relay-antigravity-repos:${randomUUID()}`
-  const listReply = await args.replies.request(
-    listId,
-    () => args.socket.send(JSON.stringify({ id: listId, method: 'repo.list', params: {} })),
-    args.timeoutMs
-  )
-  if (!args.isCurrent()) {
-    return null
-  }
-  const parsedList = relayedRepoListReply.safeParse(listReply)
-  if (!parsedList.success) {
-    throw new Error('Unable to confirm the executing Topo server. Try again.')
-  }
-  const matched = parsedList.data.result.repos.find((repo) => repo.id === repoId)
-  if (!matched || matched.sourceControlAi === undefined) {
-    return null
-  }
-  return { sourceControlAi: normalizeRepoSourceControlAiOverrides(matched.sourceControlAi) }
-}
-
 export function verifyRelayedAntigravityGeneration(
   args: RelayVerifyArgs
 ): Promise<void> | undefined {
@@ -222,8 +106,15 @@ export function verifyRelayedAntigravityGeneration(
   if (!operation) {
     return
   }
+  if (args.signal?.aborted) {
+    return Promise.reject(new Error('The relayed request was cancelled.'))
+  }
   const parsed: unknown = JSON.parse(args.frame)
   const rawParams = isRecord(parsed) ? parsed.params : undefined
+  const budgetMs = Math.min(args.timeoutMs, RELAY_ANTIGRAVITY_PREFLIGHT_TIMEOUT_MS)
+  const deadline = Date.now() + budgetMs
+  const remainingMs = (): number => Math.max(0, deadline - Date.now())
+
   // Check raw resolved params before full schema parsing so malformed sibling fields cannot bypass the gate.
   const rawResolved =
     isRecord(rawParams) && isRecord(rawParams.sourceControlAiResolvedParams)
@@ -233,15 +124,21 @@ export function verifyRelayedAntigravityGeneration(
     if (rawResolved.agentId !== 'antigravity') {
       return
     }
-    return hostSupportsAntigravityGeneration(args).then((supported) => {
-      if (supported === false) {
+    if (args.capabilityCache?.antigravityHeadlessSupported === true) {
+      return
+    }
+    return hostSupportsAntigravityGeneration(args, remainingMs).then((support) => {
+      if (support?.supported === false) {
         throw new Error(ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE)
       }
     })
   }
+  if (args.capabilityCache?.antigravityHeadlessSupported === true) {
+    return
+  }
   return (async () => {
-    const supported = await hostSupportsAntigravityGeneration(args)
-    if (supported === null || supported) {
+    const support = await hostSupportsAntigravityGeneration(args, remainingMs)
+    if (support === null || support.supported) {
       return
     }
     const generation = parseRelayedGenerationInput(rawParams)
@@ -251,31 +148,18 @@ export function verifyRelayedAntigravityGeneration(
       }
       return
     }
-    if (requiresAntigravityHeadlessGeneration(operation, generation.input)) {
-      throw new Error(ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE)
-    }
-    // Check host-side repo overrides (which can select Antigravity even when desktop settings pick another agent).
-    const repo = await readHostRepoOverride(args, generation.worktree)
+    // Host repo action overrides take precedence over global desktop defaults on the executing host.
+    const repo = await readHostRepoOverride(
+      args,
+      generation.worktree,
+      support.runtimeId,
+      remainingMs
+    )
     if (!args.isCurrent()) {
       return
     }
-    if (repo && requiresAntigravityHeadlessGeneration(operation, generation.input, repo)) {
+    if (requiresAntigravityHeadlessGeneration(operation, generation.input, repo)) {
       throw new Error(ANTIGRAVITY_HEADLESS_GENERATION_UPDATE_REQUIRED_MESSAGE)
     }
   })()
-}
-
-/** Every authority check a relayed phone request needs before it is forwarded; undefined when none. */
-export function verifyRelayedPhoneAuthority(args: RelayVerifyArgs): Promise<void> | undefined {
-  return verifyRelayedGitHubAuthority(args) ?? verifyRelayedAntigravityGeneration(args)
-}
-
-/** Whether a relayed request that failed before forwarding reads as an unreachable server. */
-export function relayedFailureUnavailable(method: string, error: unknown): boolean {
-  return (
-    method === 'browser.tabCreate' ||
-    method === 'status.get' ||
-    relayedSourceControlGenerationOperation(method) !== undefined ||
-    (error instanceof Error && error.message === GITHUB_EXACT_OPERATION_UNSUPPORTED)
-  )
 }

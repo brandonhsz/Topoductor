@@ -1,9 +1,9 @@
 import { useState } from 'react'
-import { Text, View } from 'react-native'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
-import { AutomationButton } from './AutomationControls'
+import { ListRow } from '../components/list/ListGroup'
+import { SettingsNote, SettingsSection } from '../settings/settings-screen-frame'
 import {
   automationRunApproveWrite,
   automationRunCancelWrite,
@@ -17,7 +17,6 @@ import {
 } from './automation-run-workflow-presentation'
 import type { AutomationRunScope } from './use-automation-runs'
 import type { AutomationOwnerPrecondition } from '../../../src/shared/automations/ownership/automation-owner-precondition'
-import { automationStyles as styles } from './automation-styles'
 
 type RunControl =
   | { action: 'resume' }
@@ -49,10 +48,10 @@ export function AutomationRunWorkflowSteps(props: {
   onChanged: () => void
 }) {
   const t = useMobileTranslation()
-  useMobileColorScheme()
+  const colors = useMobileColors()
   const [pending, setPending] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const rows = automationRunStepRows(props.run)
+  const rows = automationRunStepRows(props.run, t)
   if (!rows) {
     return null
   }
@@ -78,69 +77,67 @@ export function AutomationRunWorkflowSteps(props: {
       )
       props.onChanged()
     } catch (caught) {
-      setError(automationErrorMessage(caught))
+      setError(automationErrorMessage(caught, t))
     } finally {
       setPending(false)
     }
   }
   return (
-    <View style={styles.stack}>
-      <Text style={styles.heading}>{t('automations.mobile.steps', 'Steps')}</Text>
-      {rows.map((row, index) => (
-        <View key={row.id} style={[styles.card, styles.stack]}>
-          <Text style={styles.text}>{`${index + 1}. ${row.label}`}</Text>
-          <Text style={styles.meta}>
-            {`${
-              row.kind === 'approval'
-                ? t('automations.mobile.stepApproval', 'Approval')
-                : t('automations.mobile.stepAgent', 'Agent')
-            } · ${row.statusLabel}`}
-          </Text>
-          {row.detail ? (
-            <Text selectable style={row.status === 'failed' ? styles.error : styles.meta}>
-              {row.detail}
-            </Text>
-          ) : null}
-          {row.choices ? (
-            <View style={styles.wrap}>
-              {row.choices.map((choice, at) => (
-                <AutomationButton
-                  key={choice}
-                  label={choice}
-                  primary={at === 0}
-                  disabled={disabled}
-                  onPress={() => void control({ action: 'approve', choice })}
-                />
-              ))}
-            </View>
-          ) : null}
-        </View>
-      ))}
+    <>
+      <SettingsSection
+        title={t('automations.mobile.steps', 'Steps')}
+        footer={error ? <SettingsNote error>{error}</SettingsNote> : undefined}
+      >
+        {rows.flatMap((row, index) => [
+          <ListRow
+            key={row.id}
+            marker={String(index + 1)}
+            title={row.label}
+            wrapTitle
+            subtitle={[
+              `${
+                row.kind === 'approval'
+                  ? t('automations.mobile.stepApproval', 'Approval')
+                  : t('automations.mobile.stepAgent', 'Agent')
+              } · ${row.statusLabel}`,
+              row.detail
+            ]
+              .filter(Boolean)
+              .join('\n')}
+            subtitleLines={6}
+            subtitleColor={row.status === 'failed' ? colors.statusRed : undefined}
+          />,
+          ...(row.choices ?? []).map((choice) => (
+            <ListRow
+              key={`${row.id}:${choice}`}
+              title={choice}
+              accent
+              disabled={disabled}
+              onPress={() => void control({ action: 'approve', choice })}
+            />
+          ))
+        ])}
+      </SettingsSection>
       {controls.resume || controls.cancel ? (
-        <View style={styles.wrap}>
+        <SettingsSection>
           {controls.resume ? (
-            <AutomationButton
-              label={t('automations.mobile.resumeRun', 'Resume')}
-              primary
+            <ListRow
+              title={t('automations.mobile.resumeRun', 'Resume')}
+              accent
               disabled={disabled}
               onPress={() => void control({ action: 'resume' })}
             />
           ) : null}
           {controls.cancel ? (
-            <AutomationButton
-              label={t('automations.mobile.cancelRun', 'Cancel run')}
+            <ListRow
+              title={t('automations.mobile.cancelRun', 'Cancel run')}
               destructive
               disabled={disabled}
               onPress={() => void control({ action: 'cancel' })}
             />
           ) : null}
-        </View>
+        </SettingsSection>
       ) : null}
-      {error ? (
-        <Text accessibilityRole="alert" style={styles.error}>
-          {error}
-        </Text>
-      ) : null}
-    </View>
+    </>
   )
 }

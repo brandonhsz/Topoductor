@@ -1,4 +1,4 @@
-import { pluginFrameContentType } from '../../plugins/panels/plugin-frame-content-types'
+import { pluginFrameContentType } from '../../plugins/panels/frame-serving/plugin-frame-content-types'
 import type { ClaudeArtifactCapturedFile } from './claude-artifact-queue-journal'
 
 /** Adds the files the store carried over from the previous version, keeping their known metadata. */

@@ -27,7 +27,7 @@ export type TopodActivationExpectation = {
 }
 
 export function evaluateTopodActivation(
-  readiness: ServeReadiness | null,
+  readiness: Pick<ServeReadiness, 'health' | 'boundEndpoint'> | null,
   expected: TopodActivationExpectation
 ): TopodActivationVerdict {
   if (!readiness) {

@@ -1,3 +1,4 @@
+import { FISH_CWD_REPORT_BLOCK } from '../../../shared/shell/fish-cwd-report'
 import { SHELL_STARTUP_FEATURE_ENV } from './shell-startup-features'
 import { POSIX_SHELL_STARTUP_COMMAND_ENV } from './posix-shell-startup-command'
 
@@ -28,12 +29,7 @@ export const ZSH_ZDOTDIR_HANDBACK_BLOCK = `__topo_usable_zdotdir() {
   [[ -n "\${1:-}" ]] || return 1
   [[ "$1" != */shell-ready/zsh ]] || return 1
   [[ ! -f "$1/${ZSH_WRAPPER_DIR_MARKER_FILE}" ]] || return 1
-  # Reject empty config roots so stale wrapper state cannot hide the user's real .zshenv.
-  local _topo_startup_file
-  for _topo_startup_file in .zshenv .zshrc .zprofile .zlogin; do
-    [[ -r "$1/$_topo_startup_file" ]] && return 0
-  done
-  return 1
+  [[ -d "$1" ]]
 }
 if __topo_usable_zdotdir "\${TOPO_ORIG_ZDOTDIR:-}"; then
   builtin export ZDOTDIR="$TOPO_ORIG_ZDOTDIR"
@@ -61,11 +57,11 @@ export function getZshShellReadyMarkerRegistrationBlock(
   escapedMarker: string,
   supportsStartupCommand = false
 ): string {
-  const markerBlock = supportsStartupCommand
-    ? `  if [[ "\${__topo_emit_ready_marker-1}" == 1 ]]; then
+  // Emit the shell-ready marker once on the first prompt so subsequent redraws stay clean.
+  const markerBlock = `  if [[ "\${__topo_emit_ready_marker-1}" == 1 ]]; then
+    builtin typeset -g __topo_emit_ready_marker=0
     printf "${escapedMarker}"
   fi`
-    : `  printf "${escapedMarker}"`
   const startupCommandBlock = supportsStartupCommand
     ? `
   if (( \${+${POSIX_SHELL_STARTUP_COMMAND_ENV}} )); then
@@ -109,7 +105,8 @@ export function getFishShellReadyInitCommand(
     return $status
   end\n`
     : ''
-  return `function __topo_shell_ready_marker --on-event fish_prompt
+  return `${FISH_CWD_REPORT_BLOCK}
+function __topo_shell_ready_marker --on-event fish_prompt
 ${readyMarkerBlock}  functions -e __topo_shell_ready_marker
 ${startupCommandBlock}end`
 }

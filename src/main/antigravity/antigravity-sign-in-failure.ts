@@ -2,11 +2,11 @@ import {
   ANTIGRAVITY_ACCOUNT_INELIGIBLE,
   ANTIGRAVITY_SUBSCRIPTION_REQUIRED
 } from '../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
-import { redactString } from '../observability/redactor'
+import { redactString } from '../../shared/observability/redactor'
 import {
   stripAnsiEscapeSequences,
   TERMINAL_CONTROL_CHARACTER_PATTERN
-} from '../../shared/ansi-escape-sequences'
+} from '../../shared/terminal/protocol/escape/ansi-escape-sequences'
 
 export const SIGN_IN_FAILED = 'Google sign-in for Antigravity failed. Start sign-in again.'
 

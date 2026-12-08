@@ -28,7 +28,7 @@ function dispatcher(): InstanceType<typeof RpcDispatcher> {
 }
 
 function writeSession(name: string): string {
-  const dir = join(home.dir, '.gemini', 'tmp', 'project-a')
+  const dir = join(home.dir, '.gemini', 'tmp', 'project-a', 'chats')
   mkdirSync(dir, { recursive: true })
   const filePath = join(dir, name)
   writeFileSync(filePath, '{}')

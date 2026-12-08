@@ -9,7 +9,7 @@ export type AcpSessionRuntimeOptions = {
   /** Allow overlapping `session/prompt` RPCs for agents that steer in place without `session/cancel`. */
   concurrentPrompts?: boolean
   clientInfo?: InitializeRequest['clientInfo']
-  clientCapabilities?: Pick<ClientCapabilities, 'elicitation'>
+  clientCapabilities?: Pick<ClientCapabilities, 'elicitation' | '_meta'>
   peer?: AcpPeerOptions
   onPermission?: AcpPermissionHandler
   /** After abort, handlers still reply or throw (-32800); close ends unanswered requests. */

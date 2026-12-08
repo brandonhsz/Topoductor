@@ -2,6 +2,7 @@ import Constants from 'expo-constants'
 import * as Linking from 'expo-linking'
 import { useSyncExternalStore } from 'react'
 import { AppState, Platform } from 'react-native'
+import { TopoPlayStorePresence } from '../../modules/topo-play-store-presence/src'
 import {
   loadAppUpdatePreferences,
   saveAppUpdateCheck,
@@ -10,15 +11,31 @@ import {
 import { appStoreUpdateSource } from './app-store-update-source'
 import { createAppUpdateChecker, type AppUpdateState } from './app-update-checker'
 import type { AppUpdateSource } from './app-update-source'
-import { githubReleaseUpdateSource } from './github-release-update-source'
+import {
+  ANDROID_RELEASE_TAG_PREFIX,
+  createGithubReleaseUpdateSource
+} from './github-release-update-source'
 
 // expoConfig is embedded binary manifest because app does not use expo-updates; SDK 55 removed nativeAppVersion. Revisit version source if adopting OTA updates.
 export const installedAppVersion: string | null = Constants.expoConfig?.version ?? null
 
+/** Topo never moved its Android package (com.brandonhsz.topo.mobile), so no install is retired. */
+export const isRetiredGithubAndroidApp = false
+
+/** Play delivers this install's updates and forbids other update channels. */
+export const isGooglePlayInstall =
+  Platform.OS === 'android' && (TopoPlayStorePresence?.isInstalledByPlayStore() ?? false)
+
 /** The channel that installed this binary. */
 function resolveAppUpdateSource(): AppUpdateSource | null {
   if (Platform.OS === 'android') {
-    return githubReleaseUpdateSource
+    if (isGooglePlayInstall) {
+      return null
+    }
+    return createGithubReleaseUpdateSource(
+      (input, init) => fetch(input, init),
+      ANDROID_RELEASE_TAG_PREFIX
+    )
   }
   if (Platform.OS === 'ios') {
     return appStoreUpdateSource
@@ -26,8 +43,13 @@ function resolveAppUpdateSource(): AppUpdateSource | null {
   return null
 }
 
+const appUpdateSource = resolveAppUpdateSource()
+
+/** False where no channel can be asked, so there is nothing to check by hand. */
+export const canCheckForAppUpdates = appUpdateSource !== null
+
 export const appUpdateChecker = createAppUpdateChecker({
-  source: resolveAppUpdateSource(),
+  source: appUpdateSource,
   installedVersion: installedAppVersion,
   now: () => Date.now(),
   setTimer: (run, delayMs) => setTimeout(run, delayMs),
@@ -49,7 +71,7 @@ export function useAppUpdateState(): AppUpdateState {
   return useSyncExternalStore(appUpdateChecker.subscribe, appUpdateChecker.getSnapshot)
 }
 
-/** Opens the channel's page for the update: the GitHub release (Android) or App Store (iOS). */
+/** Opens the update the check found: the GitHub release (Android) or App Store (iOS). */
 export function openAppUpdate(url: string): void {
   void Linking.openURL(url).catch(() => {})
 }

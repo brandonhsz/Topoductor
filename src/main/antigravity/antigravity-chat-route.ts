@@ -8,7 +8,7 @@ import {
   resolveProviderChildEnv,
   type ProviderProcessLaunch
 } from '../provider-process/provider-process-launch'
-import { AntigravityChatAuthConfigSchema } from '../../shared/antigravity-chat-auth-config'
+import { AntigravityChatAuthConfigSchema } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { assertAntigravityChatAuthPublished } from './antigravity-chat-auth-publication'
 import { checkAntigravityHostAcp, forgetAntigravityHostAcpChecks } from './antigravity-host-acp'
 import { antigravityUserHome } from './antigravity-chat-user-skills'

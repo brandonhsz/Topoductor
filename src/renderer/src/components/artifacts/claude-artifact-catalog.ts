@@ -4,10 +4,10 @@ import type {
   ClaudeArtifactOrigin,
   ClaudeArtifactRecord
 } from '../../../../shared/artifacts/claude-artifacts'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
-import { resolveTerminalTabTitle } from '../../../../shared/tab-title-resolution'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { resolveTerminalTabTitle } from '../../../../shared/workspace-layout/tab-groups/tab-title-resolution'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
-import { parseWorkspaceKey } from '../../../../shared/workspace-scope'
+import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { Translate } from '@/i18n/use-translate'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
@@ -19,7 +19,12 @@ import {
   claudeArtifactKindLabel,
   claudeArtifactRecordKind
 } from '../claude-artifact-panel/claude-artifact-presentation'
-import { activeArtifactListSearchQuery, artifactSearchHaystack } from './artifact-list-search'
+import { activeArtifactListSearchQuery } from './artifact-list-search'
+import {
+  artifactUpdatedSinceMs,
+  type ArtifactListFilter,
+  type ArtifactListSort
+} from './artifact-list-view'
 
 /** A Claude record and the host that holds it. */
 export type ClaudeArtifactCatalogEntry = {
@@ -98,42 +103,21 @@ export function useClaudeArtifactOriginLabels(
   )
 }
 
-/** Interleaves both lists by update time; each keeps its own order, so a lone list is untouched. */
-export function mergeArtifactCatalogRows(
-  topo: readonly ArtifactListItem[],
-  claude: readonly ClaudeArtifactCatalogEntry[],
+type ClaudeArtifactCatalogRow = Extract<ArtifactCatalogRow, { source: 'claude' }>
+
+export function claudeArtifactCatalogRows(
+  entries: readonly ClaudeArtifactCatalogEntry[],
   originLabels: readonly (string | null)[]
-): ArtifactCatalogRow[] {
-  const rows: ArtifactCatalogRow[] = []
-  let topoIndex = 0
-  let claudeIndex = 0
-  while (topoIndex < topo.length || claudeIndex < claude.length) {
-    const item = topo[topoIndex]
-    const entry = claude[claudeIndex]
-    const takeClaude =
-      entry !== undefined &&
-      (item === undefined ||
-        Date.parse(entry.record.updatedAt) > Date.parse(item.artifact.updatedAt))
-    if (takeClaude) {
-      rows.push({
-        source: 'claude',
-        key: claudeArtifactCatalogKey(entry),
-        entry,
-        originLabel: originLabels[claudeIndex] ?? null
-      })
-      claudeIndex += 1
-    } else {
-      rows.push({ source: 'topo', key: item!.artifact.slug, item: item! })
-      topoIndex += 1
-    }
-  }
-  return rows
+): ClaudeArtifactCatalogRow[] {
+  return entries.map((entry, index) => ({
+    source: 'claude',
+    key: claudeArtifactCatalogKey(entry),
+    entry,
+    originLabel: originLabels[index] ?? null
+  }))
 }
 
-function claudeSearchHaystack(
-  row: Extract<ArtifactCatalogRow, { source: 'claude' }>,
-  t: Translate
-): string {
+function claudeSearchHaystack(row: ClaudeArtifactCatalogRow, t: Translate): string {
   const { record } = row.entry
   return [
     claudeArtifactCatalogTitle(record, t),
@@ -148,27 +132,67 @@ function claudeSearchHaystack(
     .toLowerCase()
 }
 
-export function filterArtifactCatalogRows(
-  rows: readonly ArtifactCatalogRow[],
-  source: ArtifactCatalogSource,
+/** Claude artifacts have no content type or expiry, so those filters leave none of them. */
+export function filterClaudeArtifactRows(
+  rows: readonly ClaudeArtifactCatalogRow[],
   query: string,
+  filter: ArtifactListFilter,
+  nowMs: number,
   t: Translate
-): readonly ArtifactCatalogRow[] {
+): readonly ClaudeArtifactCatalogRow[] {
+  if (filter.types.length > 0 || filter.expires !== 'any') {
+    return []
+  }
   const activeQuery = activeArtifactListSearchQuery(query)
-  if (source === 'all' && activeQuery === null) {
+  const updatedSince = artifactUpdatedSinceMs(filter.updated, nowMs)
+  if (activeQuery === null && updatedSince === null) {
     return rows
   }
-  return rows.filter((row) => {
-    if (source !== 'all' && row.source !== source) {
-      return false
+  return rows.filter(
+    (row) =>
+      (updatedSince === null || Date.parse(row.entry.record.updatedAt) >= updatedSince) &&
+      (activeQuery === null || claudeSearchHaystack(row, t).includes(activeQuery))
+  )
+}
+
+/** Interleaves both lists by update time when sorted by it; otherwise Claude rows follow Topo's, which
+ * have no Claude equivalent for the other sort keys. Each list keeps its own order. */
+export function mergeArtifactCatalogRows(
+  topo: readonly ArtifactListItem[],
+  claudeRows: readonly ClaudeArtifactCatalogRow[],
+  sort: ArtifactListSort | null
+): ArtifactCatalogRow[] {
+  const topoRows = topo.map((item): ArtifactCatalogRow => ({
+    source: 'topo',
+    key: item.artifact.slug,
+    item
+  }))
+  if (sort?.field !== 'updated') {
+    return [...topoRows, ...claudeRows]
+  }
+  // Hosts list Claude artifacts newest first.
+  const ascending = sort.direction === 'asc'
+  const orderedClaude = ascending ? claudeRows.toReversed() : claudeRows
+  const rows: ArtifactCatalogRow[] = []
+  let topoIndex = 0
+  let claudeIndex = 0
+  while (topoIndex < topo.length || claudeIndex < orderedClaude.length) {
+    const item = topo[topoIndex]
+    const claudeRow = orderedClaude[claudeIndex]
+    const claudeTime = claudeRow ? Date.parse(claudeRow.entry.record.updatedAt) : Number.NaN
+    const topoTime = item ? Date.parse(item.artifact.updatedAt) : Number.NaN
+    const takeClaude =
+      claudeRow !== undefined &&
+      (item === undefined || (ascending ? claudeTime < topoTime : claudeTime > topoTime))
+    if (takeClaude) {
+      rows.push(claudeRow)
+      claudeIndex += 1
+    } else {
+      rows.push(topoRows[topoIndex]!)
+      topoIndex += 1
     }
-    if (activeQuery === null) {
-      return true
-    }
-    const haystack =
-      row.source === 'topo' ? artifactSearchHaystack(row.item, t) : claudeSearchHaystack(row, t)
-    return haystack.includes(activeQuery)
-  })
+  }
+  return rows
 }
 
 export function openClaudeArtifactCatalogEntry({

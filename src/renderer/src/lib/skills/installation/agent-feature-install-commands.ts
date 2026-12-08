@@ -1,5 +1,5 @@
 // COMPAT(wsl-bridge): removed when WSL runs as an topod host.
-import { buildAgentFeatureSkillInstallCommand as buildPinnedSkillInstallCommand } from '../../../../../shared/agent-feature-install-commands'
+import { buildAgentFeatureSkillInstallCommand as buildPinnedSkillInstallCommand } from '../../../../../shared/skills/installation/agent-feature-install-commands'
 import {
   TOPO_CLI_SKILL_NAME,
   TOPO_LINEAR_SKILL_NAME,

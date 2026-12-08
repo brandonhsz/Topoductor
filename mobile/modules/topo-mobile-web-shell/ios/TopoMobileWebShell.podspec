@@ -5,9 +5,9 @@ Pod::Spec.new do |s|
   s.description = s.summary
   s.license = { :type => 'MIT' }
   s.author = 'Topo'
-  s.homepage = 'https://onorca.dev'
+  s.homepage = 'https://orca.dev'
   s.source = { :git => 'https://github.com/brandonhsz/Topoductor.git' }
-  s.platforms = { :ios => '15.1' }
+  s.platforms = { :ios => '16.4' }
   s.swift_version = '5.9'
   s.static_framework = true
   s.dependency 'ExpoModulesCore'

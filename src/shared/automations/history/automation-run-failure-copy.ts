@@ -37,11 +37,30 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   watchTimedOut: 'Topo stopped watching this run after 6h without a completion signal.',
   inputWaitTimedOut:
     'The agent waited for your input longer than this automation allows, so Topo stopped watching the run. Open its session to answer, or raise the wait timeout.',
+  runCancelled: 'Cancelled before Topo saw it finish.',
   wslDistroStopped:
-    'The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.'
+    'The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.',
+  botsOff: 'Bots are turned off in Settings, so Topo skipped this run.',
+  botsOffByTeam: 'Bots are turned off by your team, so Topo skipped this run.',
+  botMissing: 'The bot this automation runs as no longer exists.',
+  botFolderMissing: "The bot's folder is no longer available.",
+  botPaused: '{{bot}} is paused, so Topo skipped this run.',
+  earlierRunQueued:
+    'An earlier scheduled run was still waiting to start, so Topo skipped this one.',
+  precheckDidNotExit: 'Precheck did not exit within {{seconds}} s.',
+  newWorkspaceDidNotStart: 'The new workspace and its agent did not start within {{seconds}} s.',
+  chatDidNotTakeRun: "The agent's chat did not take this run within {{seconds}} s.",
+  terminalDidNotStart: "The agent's terminal did not start within {{seconds}} s."
 } as const
 
 export type AutomationRunFailureCode = keyof typeof AUTOMATION_RUN_FAILURE_COPY
+
+/** A launch step outlived its limit; `seconds` is that limit. */
+export type AutomationLaunchStepTimeoutCode =
+  | 'precheckDidNotExit'
+  | 'newWorkspaceDidNotStart'
+  | 'chatDidNotTakeRun'
+  | 'terminalDidNotStart'
 
 /** Optional wire/persisted fields next to the English `error`; absent on older hosts and records. */
 export type AutomationRunFailureCodeFields = {
@@ -54,7 +73,11 @@ export type AutomationRunFailure = { error: string } & AutomationRunFailureCodeF
 export function automationRunFailure(
   errorCode: Exclude<
     AutomationRunFailureCode,
-    'projectSetupNotReady' | 'wslDistroStopped' | 'managedHostServer'
+    | 'projectSetupNotReady'
+    | 'wslDistroStopped'
+    | 'managedHostServer'
+    | 'botPaused'
+    | AutomationLaunchStepTimeoutCode
   >
 ): AutomationRunFailure
 export function automationRunFailure(
@@ -68,6 +91,14 @@ export function automationRunFailure(
 export function automationRunFailure(
   errorCode: 'managedHostServer',
   params: { host: string }
+): AutomationRunFailure
+export function automationRunFailure(
+  errorCode: 'botPaused',
+  params: { bot: string }
+): AutomationRunFailure
+export function automationRunFailure(
+  errorCode: AutomationLaunchStepTimeoutCode,
+  params: { seconds: string }
 ): AutomationRunFailure
 export function automationRunFailure(
   errorCode: AutomationRunFailureCode,

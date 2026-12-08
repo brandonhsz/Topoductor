@@ -1,7 +1,9 @@
-import { posixCurlCommand } from '../agent-hooks/installation/scripts/hook-post-command'
+import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import { TOPO_AGENT_HOOKS_DISABLED_ENV } from '../../shared/agent-hook-listener/transport/agent-hook-suppression-env'
+import { buildPosixScrubSafeEnvRestoreLines } from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installation/commands/windows-agent-hook-post-command'
 import {
+  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   buildPosixHookSpoolLines,
   buildWindowsHookEnvironmentGuardLines
@@ -15,27 +17,38 @@ export function buildCommandCodeManagedScript(
   if (target === 'local' && process.platform === 'win32') {
     return [
       '@echo off',
-      'setlocal',
+      'setlocal DisableDelayedExpansion',
       `if "%${TOPO_AGENT_HOOKS_DISABLED_ENV}%"=="1" exit /b 0`,
-      'if "%TOPO_AGENT_HOOK_PORT%"=="" if defined TOPO_AGENT_HOOK_ENDPOINT if exist "%TOPO_AGENT_HOOK_ENDPOINT%" call "%TOPO_AGENT_HOOK_ENDPOINT%" 2>nul',
+      // The pane may still carry a port and token from before Topo restarted.
+      WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       'if "%TOPO_AGENT_HOOK_TOKEN%"=="" if not "%TOPO_AGENT_HOOK_PORT%"=="" call :sourceEndpointByPort',
       ...buildWindowsHookEnvironmentGuardLines(),
       buildWindowsAgentHookPostCommand('command-code'),
       'exit /b 0',
       ':sourceEndpointByPort',
       'if not defined APPDATA exit /b 0',
-      'if exist "%APPDATA%\\topo-dev\\agent-hooks" for /r "%APPDATA%\\topo-dev\\agent-hooks" %%F in (endpoint.cmd) do call :maybeSourceEndpoint "%%~fF"',
-      // Per-worktree `pnpm dev` profiles live one level down; FOR /R cannot take a FOR variable as its root.
-      'if "%TOPO_AGENT_HOOK_TOKEN%"=="" if exist "%APPDATA%\\topo-dev-wt" for /d %%P in ("%APPDATA%\\topo-dev-wt\\*") do call :scanEndpointDir "%%~fP\\agent-hooks"',
-      'if "%TOPO_AGENT_HOOK_TOKEN%"=="" if exist "%APPDATA%\\topo\\agent-hooks" for /r "%APPDATA%\\topo\\agent-hooks" %%F in (endpoint.cmd) do call :maybeSourceEndpoint "%%~fF"',
+      // CALL reparses arguments, so pass paths through variables and read the port without a child cmd.
+      'set "TOPO_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\topo-dev\\agent-hooks"',
+      'call :scanEndpointDir',
+      // Per-worktree profiles live one level down; FOR /R needs a literal root.
+      'if not defined TOPO_AGENT_HOOK_TOKEN if exist "%APPDATA%\\topo-dev-wt" for /d %%D in ("%APPDATA%\\topo-dev-wt\\*") do (',
+      '  set "TOPO_COMMAND_CODE_ENDPOINT_DIR=%%~fD\\agent-hooks"',
+      '  call :scanEndpointDir',
+      ')',
+      'set "TOPO_COMMAND_CODE_ENDPOINT_DIR=%APPDATA%\\topo\\agent-hooks"',
+      'call :scanEndpointDir',
       'exit /b 0',
       ':scanEndpointDir',
-      'if not "%TOPO_AGENT_HOOK_TOKEN%"=="" exit /b 0',
-      'if exist "%~1" for /r "%~1" %%F in (endpoint.cmd) do call :maybeSourceEndpoint "%%~fF"',
+      'if defined TOPO_AGENT_HOOK_TOKEN exit /b 0',
+      'if exist "%TOPO_COMMAND_CODE_ENDPOINT_DIR%" for /r "%TOPO_COMMAND_CODE_ENDPOINT_DIR%" %%F in (endpoint.cmd) do if exist "%%~fF" (',
+      '  set "TOPO_COMMAND_CODE_ENDPOINT_FILE=%%~fF"',
+      // A candidate can be locked or disappear between enumeration and FOR /F.
+      '  call :maybeSourceEndpoint 2>nul',
+      ')',
       'exit /b 0',
       ':maybeSourceEndpoint',
-      'if not "%TOPO_AGENT_HOOK_TOKEN%"=="" exit /b 0',
-      'for /f "tokens=2 delims==" %%P in (\'findstr /b /c:"set TOPO_AGENT_HOOK_PORT=" "%~1" 2^>nul\') do if "%%P"=="%TOPO_AGENT_HOOK_PORT%" call "%~1" 2>nul',
+      'if defined TOPO_AGENT_HOOK_TOKEN exit /b 0',
+      'for /f "usebackq tokens=1,* delims==" %%K in ("%TOPO_COMMAND_CODE_ENDPOINT_FILE%") do if "%%K"=="set TOPO_AGENT_HOOK_PORT" if "%%L"=="%TOPO_AGENT_HOOK_PORT%" call "%%TOPO_COMMAND_CODE_ENDPOINT_FILE%%" 2>nul',
       'exit /b 0',
       ''
     ].join('\r\n')
@@ -43,6 +56,8 @@ export function buildCommandCodeManagedScript(
 
   return [
     '#!/bin/sh',
+    // Command Code strips TOKEN-named variables from hook env; pane identity survives.
+    ...buildPosixScrubSafeEnvRestoreLines(),
     ...buildPosixHookPayloadCapture(),
     `if [ "\${${TOPO_AGENT_HOOKS_DISABLED_ENV}:-}" = 1 ]; then exit 0; fi`,
     ...buildPosixHookSpoolLines('command-code'),
@@ -68,22 +83,9 @@ export function buildCommandCodeManagedScript(
     '  done',
     '  return 1',
     '}',
-    '__topo_fill_from_ancestor() {',
-    '  __topo_name="$1"',
-    '  case "$__topo_name" in',
-    '    TOPO_AGENT_HOOK_ENDPOINT) [ -z "${TOPO_AGENT_HOOK_ENDPOINT:-}" ] || return 0 ;;',
-    '    TOPO_AGENT_HOOK_PORT) [ -z "${TOPO_AGENT_HOOK_PORT:-}" ] || return 0 ;;',
-    '    TOPO_AGENT_HOOK_TOKEN) [ -z "${TOPO_AGENT_HOOK_TOKEN:-}" ] || return 0 ;;',
-    '    TOPO_AGENT_HOOK_ENV) [ -z "${TOPO_AGENT_HOOK_ENV:-}" ] || return 0 ;;',
-    '    TOPO_AGENT_HOOK_VERSION) [ -z "${TOPO_AGENT_HOOK_VERSION:-}" ] || return 0 ;;',
-    '    TOPO_PANE_KEY) [ -z "${TOPO_PANE_KEY:-}" ] || return 0 ;;',
-    '    TOPO_TAB_ID) [ -z "${TOPO_TAB_ID:-}" ] || return 0 ;;',
-    '    TOPO_WORKTREE_ID) [ -z "${TOPO_WORKTREE_ID:-}" ] || return 0 ;;',
-    '    TOPO_AGENT_LAUNCH_TOKEN) [ -z "${TOPO_AGENT_LAUNCH_TOKEN:-}" ] || return 0 ;;',
-    '    *) return 0 ;;',
-    '  esac',
-    '  __topo_value=$(__topo_read_ancestor_var "$__topo_name") || return 0',
-    '  [ -n "$__topo_value" ] && export "$__topo_name=$__topo_value"',
+    '__topo_fill_token_from_ancestor() {',
+    '  __topo_value=$(__topo_read_ancestor_var TOPO_AGENT_HOOK_TOKEN) || return 0',
+    '  [ -n "$__topo_value" ] && export "TOPO_AGENT_HOOK_TOKEN=$__topo_value"',
     '}',
     '__topo_endpoint_value() {',
     '  __topo_endpoint_name="$1"',
@@ -95,6 +97,7 @@ export function buildCommandCodeManagedScript(
     '  [ -r "$__topo_endpoint_path" ] || return 0',
     '  __topo_endpoint_port=$(__topo_endpoint_value TOPO_AGENT_HOOK_PORT "$__topo_endpoint_path")',
     '  if [ -n "${TOPO_AGENT_HOOK_PORT:-}" ] && [ -n "$__topo_endpoint_port" ] && [ "$__topo_endpoint_port" != "$TOPO_AGENT_HOOK_PORT" ]; then',
+    '    if [ "$__topo_endpoint_path" = "${TOPO_AGENT_HOOK_ENDPOINT:-}" ]; then TOPO_AGENT_HOOK_ENDPOINT=; fi',
     '    return 0',
     '  fi',
     '  for __topo_endpoint_name in TOPO_AGENT_HOOK_PORT TOPO_AGENT_HOOK_TOKEN TOPO_AGENT_HOOK_ENV TOPO_AGENT_HOOK_VERSION; do',
@@ -104,10 +107,6 @@ export function buildCommandCodeManagedScript(
     '    [ -n "$__topo_endpoint_value" ] && export "$__topo_endpoint_name=$__topo_endpoint_value"',
     '  done',
     '}',
-    '# Recover pane/hook metadata from the parent TUI after Command Code sanitizes hook env.',
-    'for __topo_name in TOPO_AGENT_HOOK_ENDPOINT TOPO_AGENT_HOOK_PORT TOPO_AGENT_HOOK_TOKEN TOPO_AGENT_HOOK_ENV TOPO_AGENT_HOOK_VERSION TOPO_PANE_KEY TOPO_TAB_ID TOPO_WORKTREE_ID TOPO_AGENT_LAUNCH_TOKEN; do',
-    '  __topo_fill_from_ancestor "$__topo_name"',
-    'done',
     'if [ -n "$TOPO_AGENT_HOOK_ENDPOINT" ] && [ -r "$TOPO_AGENT_HOOK_ENDPOINT" ]; then',
     '  __topo_fill_from_endpoint_file "$TOPO_AGENT_HOOK_ENDPOINT"',
     'fi',
@@ -126,26 +125,33 @@ export function buildCommandCodeManagedScript(
     '    endpoint_port=$(sed -n "s/^TOPO_AGENT_HOOK_PORT=//p" "$endpoint" | head -n 1)',
     '    if [ "$endpoint_port" = "$TOPO_AGENT_HOOK_PORT" ]; then',
     '      __topo_fill_from_endpoint_file "$endpoint"',
+    '      TOPO_AGENT_HOOK_ENDPOINT="$endpoint"',
     '      break',
     '    fi',
     '  done',
+    'fi',
+    // Last resort for hosts without an endpoint file: read only the token from the parent TUI.
+    'if [ -z "$TOPO_AGENT_HOOK_TOKEN" ] && [ -n "$TOPO_PANE_KEY" ] && [ -n "$TOPO_AGENT_HOOK_PORT" ]; then',
+    '  TOPO_AGENT_HOOK_ENDPOINT=',
+    '  __topo_fill_token_from_ancestor',
     'fi',
     'if [ -z "$TOPO_AGENT_HOOK_PORT" ] || [ -z "$TOPO_AGENT_HOOK_TOKEN" ] || [ -z "$TOPO_PANE_KEY" ]; then',
     '  spool_hook_event',
     '  exit 0',
     'fi',
-    // Bound stalled posts and pipe large payloads through stdin to avoid EDR command-line false positives.
-    `printf '%s' "$payload" | ${posixCurlCommand()} -sS -X POST "http://127.0.0.1:\${TOPO_AGENT_HOOK_PORT}/hook/command-code" \\`,
-    '  --connect-timeout 0.5 --max-time 1.5 \\',
-    '  -H "Content-Type: application/x-www-form-urlencoded" \\',
-    '  -H "X-Topo-Agent-Hook-Token: ${TOPO_AGENT_HOOK_TOKEN}" \\',
-    '  --data-urlencode "paneKey=${TOPO_PANE_KEY}" \\',
-    '  --data-urlencode "tabId=${TOPO_TAB_ID}" \\',
-    '  --data-urlencode "launchToken=${TOPO_AGENT_LAUNCH_TOKEN}" \\',
-    '  --data-urlencode "worktreeId=${TOPO_WORKTREE_ID}" \\',
-    '  --data-urlencode "env=${TOPO_AGENT_HOOK_ENV}" \\',
-    '  --data-urlencode "version=${TOPO_AGENT_HOOK_VERSION}" \\',
-    '  --data-urlencode "payload@-" >/dev/null 2>&1 || spool_hook_event',
+    // Bound stalled posts and keep payloads and tokens off curl argv.
+    ...buildPosixFormHookPostCommand({
+      pathname: '/hook/command-code',
+      includeLaunchToken: true,
+      dataUrlencodeFields: [
+        'paneKey=${TOPO_PANE_KEY}',
+        'tabId=${TOPO_TAB_ID}',
+        'worktreeId=${TOPO_WORKTREE_ID}',
+        'env=${TOPO_AGENT_HOOK_ENV}',
+        'version=${TOPO_AGENT_HOOK_VERSION}'
+      ],
+      suffix: ' >/dev/null 2>&1 || spool_hook_event'
+    }),
     'exit 0',
     ''
   ].join('\n')

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { extractAgentProviderSession } from '../../../shared/agent-session/lifecycle/agent-session-resume'
-import { terminalTabSchema } from '../../../shared/workspace-session/workspace-session-schema'
+import { terminalTabSchema } from '../../../shared/workspace-session/workspace-session-tab-schemas'
 import { antigravityMetadataCachePathFromTranscriptPath } from '../scanners/antigravity/session-scanner-antigravity-paths'
 import { readAiVaultSessionTitlesFromFiles } from './session-title-file-reader'
 

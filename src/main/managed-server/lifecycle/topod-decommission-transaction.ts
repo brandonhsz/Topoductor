@@ -6,7 +6,7 @@ import {
   type TopodActivationRecord
 } from '../activation/topod-activation-record'
 import { TOPOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from '../activation/topod-activation-transaction-schema'
-import type { TopodManagedStopRequest } from '../../../shared/topod-stop-request'
+import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 export type TopodDecommissionTransaction = {
   schemaVersion: typeof TOPOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION

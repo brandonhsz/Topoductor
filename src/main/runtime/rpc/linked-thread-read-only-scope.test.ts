@@ -8,7 +8,7 @@ import {
   denyRpcMethodForCaller,
   withReadOnly,
   type RpcCallerScope
-} from './rpc-caller-scope'
+} from './callers/rpc-caller-scope'
 import {
   LINKED_THREAD_READ_ONLY_CLIENT_CAPABILITY,
   LINKED_THREAD_READ_ONLY_METHODS
@@ -59,7 +59,7 @@ describe('read-only linked-thread callers', () => {
       'linkedThread.read',
       'status.get'
     ]) {
-      expect(denyRpcMethodForCaller(READ_ONLY_PAIRED, method, 'workspace')).toBeNull()
+      expect(denyRpcMethodForCaller(READ_ONLY_PAIRED, method, 'workspace', undefined)).toBeNull()
     }
   })
 
@@ -99,7 +99,8 @@ describe('callers that are not read-only', () => {
       denyRpcMethodForCaller(
         { kind: 'runtime-paired', grants: [] },
         'agentSession.send',
-        'workspace'
+        'workspace',
+        undefined
       )
     ).toBeNull()
   })

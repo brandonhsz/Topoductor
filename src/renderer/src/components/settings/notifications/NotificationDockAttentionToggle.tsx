@@ -1,8 +1,8 @@
 import { AppWindow, Dock } from 'lucide-react'
-import type { GlobalSettings } from '../../../../../shared/global-settings-types'
-import type { NotificationSettings } from '../../../../../shared/notification-settings-types'
+import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { NotificationSettings } from '../../../../../shared/notifications/notification-settings-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { isMacUserAgent } from '@/lib/user-agent-platform'
+import { isMacUserAgent } from '@/app-shell/platform/user-agent-platform'
 import { NotificationSettingToggle } from './NotificationSettingToggle'
 
 type NotificationDockAttentionToggleProps = {

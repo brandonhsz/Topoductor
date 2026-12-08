@@ -1,5 +1,6 @@
-import type { CommandSpec } from '../args'
-import { GLOBAL_FLAGS, LOCAL_COMMAND_FLAGS } from '../args'
+import type { CommandSpec } from '../discovery/command-spec'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { LOCAL_COMMAND_FLAGS } from '../arguments/args'
 
 export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -26,7 +27,8 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
       'SSH rows also include whether the target is currently connected and its lifecycle status when known.',
       'Paired-server rows come from the pairing store and report platform unknown; ask one server directly with `topo host name --environment <name>`.',
       "SSH targets are read from this machine's own Topo runtime, so this lists that machine's targets and not another server's. Run `topo host list` on the other machine to see the targets registered there.",
-      '--environment and --pairing-code are rejected rather than ignored: paired servers come from this machine\u2019s pairing store, so a routed answer would describe two machines at once.'
+      '--environment and --pairing-code are rejected rather than ignored: paired servers come from this machine\u2019s pairing store, so a routed answer would describe two machines at once.',
+      'To see which of these hosts a project is set up on, run `topo project setups --environment local` for this machine and `topo project setups --environment <id>` for each paired server.'
     ],
     examples: ['topo host list', 'topo host list --json']
   },
@@ -51,7 +53,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Save a remote Topo runtime environment from a pairing code',
     usage: 'topo environment add --name <name> --pairing-code <code> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'pairing-code', 'name'],
-    examples: ['topo environment add --name work-laptop --pairing-code topo://pair?code=...']
+    examples: ['topo environment add --name work-laptop --pairing-code orca://pair?code=...']
   },
   {
     path: ['environment', 'list'],

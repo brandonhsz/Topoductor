@@ -1,13 +1,17 @@
 import {
   GIT_HISTORY_REFS_CAPABILITY,
   GIT_GRAPH_TAB_CAPABILITY,
-  GIT_COMMIT_ACTIONS_CAPABILITY
+  GIT_COMMIT_ACTIONS_CAPABILITY,
+  GIT_BLAME_CAPABILITY
 } from './git-graph-capabilities'
 export const GITHUB_COMPLETE_PR_CHECK_OBSERVATION_CAPABILITY =
   'github.complete-pr-check-observation.v1' as const
 export const GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY = 'github.markPRReadyForReview' as const
 export const GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY =
   'github.exact-work-item-target.v1' as const
+export const HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY = 'hostedReview.exact-base.v1' as const
+export const HOSTED_REVIEW_EXACT_BASE_UPDATE_REQUIRED_MESSAGE =
+  'This branch name requires a newer Topo server. Update the server and try again.'
 // Hosts with this capability let mobile call github.markPRReadyForReview.
 export const MOBILE_GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY =
   'mobile.github.markPRReadyForReview.v1' as const
@@ -25,7 +29,7 @@ export const GITLAB_MR_INVOLVEMENT_RUNTIME_CAPABILITY = 'gitlab.listMRs.involvem
 export const GITLAB_MR_INVOLVEMENT_UPDATE_REQUIRED_MESSAGE =
   'Filtering merge requests by you requires a newer Topo server. Update the server and try again.'
 // Commit-message generation: the host plans Antigravity with the model the user configured.
-// Hosts that retired agy -p still advertised it, so do not gate headless generation on it.
+// Kept for pre-#50123 clients; v1.4.286 also advertised it while retiring agy -p, so do not gate on it.
 export const ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY =
   'git.antigravity-configured-model.v1' as const
 // Hosts with this capability execute Antigravity headless text generation rather than falling back.
@@ -44,8 +48,10 @@ export const SOURCE_CONTROL_RUNTIME_CAPABILITIES = [
   GIT_HISTORY_REFS_CAPABILITY,
   GIT_GRAPH_TAB_CAPABILITY,
   GIT_COMMIT_ACTIONS_CAPABILITY,
+  GIT_BLAME_CAPABILITY,
   GITHUB_COMPLETE_PR_CHECK_OBSERVATION_CAPABILITY,
   GITHUB_EXACT_WORK_ITEM_TARGET_RUNTIME_CAPABILITY,
+  HOSTED_REVIEW_EXACT_BASE_RUNTIME_CAPABILITY,
   ANTIGRAVITY_CONFIGURED_MODEL_RUNTIME_CAPABILITY,
   ANTIGRAVITY_HEADLESS_GENERATION_RUNTIME_CAPABILITY,
   GITHUB_MARK_PR_READY_RUNTIME_CAPABILITY,

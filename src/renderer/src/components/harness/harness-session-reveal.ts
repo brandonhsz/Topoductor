@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import { openExistingStructuredSession } from '@/lib/open-existing-structured-session'
+import { openExistingStructuredSession } from '@/lib/agent-session/open/open-existing-structured-session'
 import { activateAndRevealWorkspace } from '@/lib/workspace/activation/worktree-activation'
 import { useAppStore } from '@/store'
 import type { HarnessAgentSessionRef } from '../../../../shared/harness/harness-run-types'

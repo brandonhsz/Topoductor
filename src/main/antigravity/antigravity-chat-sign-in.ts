@@ -5,7 +5,7 @@
 import { randomUUID } from 'node:crypto'
 import type { ChildProcessWithoutNullStreams } from 'node:child_process'
 import { spawnProcess } from '@topo/process-host'
-import type * as accountTypes from '../../shared/antigravity-account-types'
+import type * as accountTypes from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { antigravityChatSignIn } from './antigravity-chat-account'
 import { agyOpensHostBrowser } from './antigravity-chat-credential'
 import { agyLoginFailure, agyLoginLogSummary } from './antigravity-sign-in-failure'

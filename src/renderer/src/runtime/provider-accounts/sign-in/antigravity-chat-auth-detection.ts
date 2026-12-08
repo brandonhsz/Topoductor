@@ -1,6 +1,6 @@
 import { useEffect, useSyncExternalStore } from 'react'
-import type { AntigravityChatAuthDetection } from '../../../../../shared/rpc-contract/antigravity-accounts-params'
-import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
+import type { AntigravityChatAuthDetection } from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callAntigravityChatAuthDetect } from './runtime-antigravity-accounts-client'
 
 /**

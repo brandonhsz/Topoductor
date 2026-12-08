@@ -30,6 +30,7 @@ export function createRemoteDesktopStreamMethods(
     defineStreamingMethod({
       name: 'remoteDesktop.stream',
       permission: 'desktop-control',
+      share: 'not-shared',
       params: RemoteDesktopStreamParams,
       handler: async (params, { runtime, connectionId, signal }, emit) => {
         const send = (event: RemoteDesktopStreamEvent): void => emit(event)
@@ -96,6 +97,7 @@ export function createRemoteDesktopStreamMethods(
     defineMethod({
       name: 'remoteDesktop.write',
       permission: 'desktop-control',
+      share: 'not-shared',
       params: RemoteDesktopWriteParams,
       handler: async (params, { connectionId }) => {
         const session = sessions.get(params.subscriptionId)
@@ -110,6 +112,7 @@ export function createRemoteDesktopStreamMethods(
     defineMethod({
       name: 'remoteDesktop.close',
       permission: 'desktop-control',
+      share: 'not-shared',
       params: RemoteDesktopCloseParams,
       handler: async (params, { runtime, connectionId }) => ({
         closed: runtime.cleanupSubscriptionIfOwnedByConnection(params.subscriptionId, connectionId)

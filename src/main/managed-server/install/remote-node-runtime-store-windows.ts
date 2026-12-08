@@ -4,7 +4,7 @@ import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_RUNTIMES_DIRNAME
-} from '../../../shared/topod-artifacts'
+} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { RUNTIME_STORE_STAGE_PREFIX } from './topod-remote-node-runtime'
 import {
   INVENTORY_OK,
@@ -21,7 +21,7 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { powerShellCommand } from '../../ssh/remote-exec/ssh-remote-powershell'
-import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/powershell-native-argument'
+import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
 
 const REPARSE = '[IO.FileAttributes]::ReparsePoint'
 

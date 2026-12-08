@@ -1,4 +1,4 @@
-import type { TopoProfileAuthStatus } from '../../../../shared/topo-profiles'
+import type { TopoProfileAuthStatus } from '../../../../shared/topo-profiles/topo-profiles'
 
 export type UnexpectedSignoutGate = {
   authStatus: TopoProfileAuthStatus | null

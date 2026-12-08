@@ -40,15 +40,16 @@ import {
   type SetSessionModelRequest,
   type SetSessionModelResponse
 } from '../generated/acp-protocol.generated'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
-const ForkSessionResponseSchema = z.looseObject({ sessionId: SessionIdSchema })
+const ForkSessionResponseSchema = lazyZodSchema(() => z.looseObject({ sessionId: SessionIdSchema }))
 
 type Meta = PromptRequest['_meta']
 const withMeta = (meta: Meta): { _meta?: Meta } => (meta ? { _meta: meta } : {})
 
 /** Stream-level protocol seam; production agents use createAcpAgentConnection. */
 export class AcpSessionRuntime {
-  private readonly peer: AcpJsonRpcPeer
+  protected readonly peer: AcpJsonRpcPeer
   private readonly listeners = new Set<(event: AcpSessionEvent) => void>()
   private initialized?: Promise<InitializeResponse>
   private starting?: Promise<AcpSessionStarted>
@@ -278,9 +279,7 @@ export class AcpSessionRuntime {
     this.listeners.clear()
   }
 
-  protected drainNotifications(error?: Error): void {
-    this.peer.drainNotifications(error)
-  }
+  protected drainNotifications = (error?: Error): void => this.peer.drainNotifications(error)
 
   private sessionId(): string {
     if (!this.started) {
@@ -314,7 +313,7 @@ export class AcpSessionRuntime {
     }
   }
 
-  private handleNotification(method: string, params: unknown): void {
+  protected handleNotification(method: string, params: unknown): void {
     dispatchAcpSessionNotification(
       method,
       params,

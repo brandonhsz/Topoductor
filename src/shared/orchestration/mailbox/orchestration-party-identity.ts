@@ -1,4 +1,4 @@
-import type { TopoSessionId } from '../../topo-session-address'
+import type { TopoSessionId } from '../../agent-session/identity/topo-session-address'
 
 /** PTY parties use terminal handle/pane, structured parties use Topo session identity (topo_session_id:<id>).
  * Structured workers also have handles/panes; ordinary chats do not. Build identity at lookup boundaries and pass it whole. */

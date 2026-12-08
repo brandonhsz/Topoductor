@@ -1,5 +1,5 @@
 // Lost channels drop their sockets but keep the listener; tunnel reconnect logic owns recovery.
-import { TopodStdioBridgeUnavailableError } from '../../topod/topod-host-unavailable'
+import { TopodStdioBridgeUnavailableError } from '../../topod/diagnostics/topod-host-unavailable'
 import type { TopodHostTransport } from '../install/topod-host-transport'
 import {
   checkTopodStdioBridge,
@@ -46,7 +46,8 @@ export class TopodStdioBridgePortForwardProvider implements SshPortForwardProvid
 export async function startTopodStdioBridge(
   host: TopodHostTransport,
   options: PortForwardStartOptions,
-  deps: TopodStdioBridgeDependencies
+  deps: TopodStdioBridgeDependencies,
+  maxChannels?: number
 ): Promise<StartedPortForward> {
   let bridge: Promise<TopodStdioBridge> | null = null
   // Retry failed bridge resolution on the next socket.
@@ -66,8 +67,12 @@ export async function startTopodStdioBridge(
     // Lost contact does not prove bridge absence; let new sockets resolve it again.
     console.warn('[ssh] Topo stdio bridge check was unverifiable:', error)
   }
-  return listenTopodStdioBridge(options, async () => {
-    const resolved = await resolveBridge()
-    return { channel: await deps.openChannel(host, resolved), mode: resolved.mode }
-  })
+  return listenTopodStdioBridge(
+    options,
+    async () => {
+      const resolved = await resolveBridge()
+      return { channel: await deps.openChannel(host, resolved), mode: resolved.mode }
+    },
+    maxChannels
+  )
 }

@@ -1,0 +1,54 @@
+import type { TopoCloudAuthConfig } from '../../../topo-profiles/cloud-auth/profile-cloud-auth-config'
+import { ensureActiveTopoProfile } from '../../../topo-profiles/profile-index-store'
+import { readFreshTopoCloudSession } from '../../../topo-profiles/cloud-session/profile-cloud-session-refresh'
+import { relayAuthConfigAt } from '../session-lifecycle/relay-renewal-origin'
+import type { RelayAuthContext } from './relay-auth-identity'
+import type { E2EEKeypair } from '../../rpc/server/pairing/e2ee-keypair'
+import { deriveRelayHostId } from '../director/relay-http-client'
+import { soloRelayAuthContext } from '../relay-host-key-authorization'
+
+export async function readRelayAuthContext(
+  authConfig: TopoCloudAuthConfig,
+  userDataPath: string,
+  // A director-provided origin for the session refresh (relay token renewal); see RelayRenewalOrigin.
+  authOrigin?: string
+): Promise<RelayAuthContext | null> {
+  const active = ensureActiveTopoProfile(userDataPath)
+  if (!active.profile.cloud) {
+    return null
+  }
+  const session = await readFreshTopoCloudSession(
+    authOrigin ? relayAuthConfigAt(authConfig, authOrigin) : authConfig,
+    active,
+    userDataPath
+  )
+  if (session.status !== 'found') {
+    return null
+  }
+  // Refresh/org selection can change linkage; derive identity from post-refresh profile state.
+  const refreshed = ensureActiveTopoProfile(userDataPath)
+  const cloud = refreshed.profile.cloud
+  if (!cloud || refreshed.profile.id !== active.profile.id) {
+    return null
+  }
+  return {
+    identity: {
+      userId: cloud.userId,
+      profileId: cloud.cloudProfileId,
+      organizationId: cloud.activeOrgId ?? ''
+    },
+    accessToken: session.session.accessToken,
+    relayEntitled: session.session.capabilities.flags['relay.use'] === true
+  }
+}
+
+/** Solo relays authenticate as the host key; hosted relays read the signed-in Topo Cloud session. */
+export function relayAuthContextReader(
+  options: { authConfig: TopoCloudAuthConfig; userDataPath: string },
+  keypair: E2EEKeypair
+): (authOrigin?: string) => Promise<RelayAuthContext | null> {
+  return (authOrigin) =>
+    options.authConfig.relayAuthMode === 'host-key'
+      ? Promise.resolve(soloRelayAuthContext(deriveRelayHostId(keypair.publicKey)))
+      : readRelayAuthContext(options.authConfig, options.userDataPath, authOrigin)
+}

@@ -1,5 +1,5 @@
-import type { RuntimeRpcResponse } from '../../../../../shared/runtime-rpc-envelope'
-import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
+import type { RuntimeRpcResponse } from '../../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { subscribeRuntimeEnvironment } from '../environment-revisions/runtime-environment-pairing-refresh'
 import { getRuntimeEnvironmentRevision } from '../environment-revisions/runtime-environment-revision'
 
@@ -23,8 +23,7 @@ export async function subscribeRuntimeRpc(
       handlers.onError(response.error)
       return
     }
-    // Older local bridges send frames without _meta.
-    handlers.onEvent(response.result, response._meta?.runtimeId)
+    handlers.onEvent(response.result, response._meta.runtimeId)
   }
   if (target.kind === 'local') {
     return window.api.runtime.subscribe({ method, params }, onResponse)

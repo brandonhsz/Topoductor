@@ -1,4 +1,4 @@
-import type { SkillInstallDestination } from '../../../shared/skill-install-contract'
+import type { SkillInstallDestination } from '../../../shared/skills/installation/skill-install-contract'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 
 export async function classifySkillCloudInstallTarget(

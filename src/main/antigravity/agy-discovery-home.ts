@@ -1,18 +1,24 @@
-import { copyFile, cp, mkdir, mkdtemp, stat, symlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, stat, symlink, writeFile } from 'node:fs/promises'
 import { basename, join } from 'node:path'
+import { copyPath } from '../../shared/copy-path'
 import {
   fileTooLargeError,
   openLocalRegularFile,
   readLocalFileBounded
-} from '../ipc/filesystem/local-regular-file-read'
+} from '../filesystem/local-file-io/local-regular-file-read'
 import {
   ensureOwnedTempStagingRoot,
   removeOwnedDirectory,
   sweepExpiredOwnedDirectories
-} from '../window/owned-temp-staging-root'
+} from '../filesystem/owned-temp-staging-root'
 import { inspectProcessSignal } from '../daemon/endpoint/identity/daemon-process-inspection'
-import { ANTIGRAVITY_ACP_HOME } from '../../shared/antigravity-session-origin'
+import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { ANTIGRAVITY_SETTINGS_MAX_BYTES } from './antigravity-cli-settings'
+import {
+  hasCrossProcessAntigravityCredentialSwitch,
+  waitForAntigravityCredentialSwitchSettlement
+} from './native-file-credential-switch-wait'
+import { reconcileAbandonedAntigravityCredentialSwitch } from './native-file-credentials'
 
 // A crashed host's stdio child can briefly outlive it while its supervisor drains.
 const CRASH_GRACE_MS = 5 * 60_000
@@ -114,12 +120,36 @@ export async function agyDiscoveryHomeArgs(
       }
     }
     await copyFile(join(from, 'settings.json'), join(target, 'settings.json')).catch(ignoreMissing)
-    await copyFile(
-      join(from, 'antigravity-oauth-token'),
-      join(target, 'antigravity-oauth-token')
-    ).catch(ignoreMissing)
+    const tokenSource = join(from, 'antigravity-oauth-token')
+    await copyFile(tokenSource, join(target, 'antigravity-oauth-token')).catch(async (error) => {
+      if (isMissing(error) && appData === 'antigravity-cli' && process.platform !== 'win32') {
+        const settlement = await waitForAntigravityCredentialSwitchSettlement(tokenSource)
+        if (settlement === 'pending') {
+          const recovery = await reconcileAbandonedAntigravityCredentialSwitch(tokenSource)
+          if (recovery.status !== 'reconciled') {
+            throw new Error('Antigravity is switching accounts; try again in a moment.')
+          }
+        } else if (settlement !== 'settled') {
+          throw new Error('Antigravity is switching accounts; try again in a moment.')
+        }
+        await copyFile(tokenSource, join(target, 'antigravity-oauth-token')).catch(
+          async (retryError) => {
+            if (
+              isMissing(retryError) &&
+              (await hasCrossProcessAntigravityCredentialSwitch(tokenSource))
+            ) {
+              throw new Error('Antigravity is switching accounts; try again in a moment.')
+            }
+            ignoreMissing(retryError)
+          }
+        )
+        return
+      }
+      ignoreMissing(error)
+    })
     // Copy gateway config for personal homes (defaulting to ~/.gemini unless callers explicitly opt in/out).
-    if (options?.includeUserGatewayConfig ?? basename(sourceHome) === '.gemini') {
+    const includeGateway = options?.includeUserGatewayConfig ?? basename(sourceHome) === '.gemini'
+    if (includeGateway) {
       await copyBoundedRegularFile(
         join(sourceHome, 'config', 'config.json'),
         join(home, 'config', 'config.json')
@@ -127,7 +157,7 @@ export async function agyDiscoveryHomeArgs(
     }
     // agy uses the age of its keyring-timeout marker to decide which credential store to read.
     const marker = join('cache', 'antigravity-keyring-unavailable')
-    await cp(join(from, marker), join(target, marker), {
+    await copyPath(join(from, marker), join(target, marker), {
       preserveTimestamps: true,
       dereference: true
     }).catch(ignoreMissing)

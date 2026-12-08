@@ -1,3 +1,4 @@
+import { useAgentStatus } from '@/runtime/agent-status/use-agent-status'
 import { Fragment, useLayoutEffect, useRef, useState } from 'react'
 import { Folder, GitBranch } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
@@ -12,15 +13,15 @@ import type { AccountSwitchCopy } from '@/lib/provider-accounts/account-switch-c
 import {
   resolveWorktreeBranchLabel,
   resolveWorktreeDisplayName
-} from '@/lib/worktree-default-display-name'
+} from '@/lib/workspace/display/worktree-default-display-name'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
-import { useAppStore } from '../../../store'
-import { ResumeTreeRow } from '../../NativeChatResumeTreeRow'
+import { useAppStore } from '../../../store/index'
+import { ResumeTreeRow } from '../../native-chat-recovery/tree/NativeChatResumeTreeRow'
 import {
   resumeSelectionState,
   toggleResumeSelection
-} from '../../native-chat-resume-on-restart-grouping'
-import { moveInTree } from '../../native-chat-resume-tree-keys'
+} from '../../native-chat-recovery/tree/native-chat-resume-on-restart-grouping'
+import { moveInTree } from '../../native-chat-recovery/tree/native-chat-resume-tree-keys'
 
 type SessionRowData = AccountSwitchSessionCandidate & { reason?: string }
 
@@ -264,9 +265,9 @@ function SessionRow({
     )
     return tab?.customTitle || tab?.title || ''
   })
-  const lastPrompt = useAppStore((store) => store.agentStatusByPaneKey[paneKey]?.prompt?.trim())
+  const lastPrompt = useAgentStatus(paneKey)?.prompt?.trim()
   const busy = useAppStore((store) => {
-    const entry = store.agentStatusByPaneKey[paneKey]
+    const entry = store.agentStatusByPaneKey.get(paneKey)
     return entry?.agentType === copy.agent && entry.state !== 'done'
   })
   const title = lastPrompt || tabTitle || copy.session

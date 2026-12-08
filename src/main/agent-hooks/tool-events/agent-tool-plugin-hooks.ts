@@ -9,6 +9,7 @@ import {
 } from '../../plugins/hooks/plugin-hook-dispatch'
 import { harnessEditDenial } from '../../harness/harness-edit-guard'
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
+import { observeAgentWorkingDirectory } from './agent-working-directory-observer'
 import { observeClaudeArtifactPublish } from '../../artifacts/claude/claude-artifact-capture-entry'
 
 /** Sent by hook scripts that print Topo's answer as Claude Code's PreToolUse decision. */
@@ -114,7 +115,8 @@ const TOOL_HOOKS_ENABLED_HEADERS = { 'x-topo-tool-hooks': '1' } as const
 
 /**
  * Ends a hook post: 200 with the agent's decision when a plugin made one, else 204 as before.
- * `owner` is the event status ingestion accepted; null (rejected or fenced) skips plugins.
+ * `owner` is the event status ingestion accepted; null (rejected or fenced) skips plugins and
+ * the working-directory observer.
  */
 export async function respondAfterAgentToolPluginHooks(
   res: ServerResponse,
@@ -123,6 +125,9 @@ export async function respondAfterAgentToolPluginHooks(
   headers: IncomingHttpHeaders,
   owner: AgentToolCallOwner | null
 ): Promise<void> {
+  if (owner) {
+    observeAgentWorkingDirectory(owner, body)
+  }
   // Fire-and-forget: capture copies files in the background and never delays the agent.
   observeClaudeArtifactPublish(source, body, owner)
   const harnessDenial = owner ? harnessDenialFor(source, body, headers, owner) : null

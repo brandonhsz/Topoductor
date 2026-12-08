@@ -1,21 +1,19 @@
 import React from 'react'
 import { ChevronRight, CircleAlert, CircleSlash, Link, Loader2 } from 'lucide-react'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
-import { cn } from '@/lib/utils'
-import { FileTypeIcon, FolderIcon } from '@/components/FileTypeIcon'
+import { cn } from '@/lib/class-names'
+import { FileTypeIcon, FolderIcon } from '@/components/icons/FileTypeIcon'
 import {
-  encodeWorkspaceFilePaths,
-  WORKSPACE_FILE_PATH_MIME,
-  WORKSPACE_FILE_PATHS_MIME,
+  writeWorkspaceFileDragPaths,
   writeWorkspaceFileDragSourceIfResolved,
   type WorkspaceFileDragSource
-} from '@/lib/workspace-file-drag'
+} from '@/lib/files/drop/workspace-file-drag'
 import type { GitFileStatus } from '../../../../../../shared/git/status/git-status-types'
 import { STATUS_LABELS } from '../../../../../../shared/git/status/git-status-labels'
 import type { TreeNode } from '../tree/file-explorer-types'
 import { useFileExplorerRowDrag } from '../mutations/useFileExplorerRowDrag'
 import { useTranslate } from '@/i18n/use-translate'
-import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/close-all-context-menus'
+import { CLOSE_ALL_CONTEXT_MENUS_EVENT } from '@/lib/overlay-interaction/close-all-context-menus'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { createMultiSelectDragGhost } from '../mutations/file-explorer-multi-drag-image'
 import { FileExplorerRowContextMenu } from './file-explorer-row-context-menu'
@@ -41,7 +39,6 @@ export type FileExplorerRowProps = {
     paths: readonly string[]
   ) => Omit<WorkspaceFileDragSource, 'workspaceId'> | null
   runtimeDownloadContext?: RuntimeFileOperationArgs | null
-  supportsFolderDownload?: boolean
   canOpenInTopoBrowser: boolean
   canCollapseFolderSubtree: boolean
   targetDir: string
@@ -87,7 +84,6 @@ export function FileExplorerRow({
   sourceWorkspaceId,
   resolveDragSourceOwner,
   runtimeDownloadContext,
-  supportsFolderDownload = false,
   canOpenInTopoBrowser,
   canCollapseFolderSubtree,
   targetDir,
@@ -162,10 +158,7 @@ export function FileExplorerRow({
               selectedPaths.has(node.path) && selectedPaths.size > 1
                 ? [...selectedPaths]
                 : [node.path]
-            event.dataTransfer.setData(WORKSPACE_FILE_PATH_MIME, node.path)
-            if (paths.length > 1) {
-              event.dataTransfer.setData(WORKSPACE_FILE_PATHS_MIME, encodeWorkspaceFilePaths(paths))
-            }
+            writeWorkspaceFileDragPaths(event.dataTransfer, paths, node.path)
             const sourceOwner = resolveDragSourceOwner?.(paths)
             writeWorkspaceFileDragSourceIfResolved(
               event.dataTransfer,
@@ -274,7 +267,6 @@ export function FileExplorerRow({
         deleteShortcutLabel={deleteShortcutLabel}
         connectionId={connectionId}
         runtimeDownloadContext={runtimeDownloadContext}
-        supportsFolderDownload={supportsFolderDownload}
         canOpenInTopoBrowser={canOpenInTopoBrowser}
         canCollapseFolderSubtree={canCollapseFolderSubtree}
         targetDir={targetDir}

@@ -1,4 +1,4 @@
-import type { TopoCloudAuthConfig } from '../../topo-profiles/profile-cloud-auth-config'
+import type { TopoCloudAuthConfig } from '../../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import type { MobilePairingConnectionContext } from '../rpc/server/runtime-rpc-pairing-types'
 import type { TopoRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import type {
@@ -7,24 +7,24 @@ import type {
   PairingGetEndpointsResult,
   PairingProvisionRelayParams
 } from '../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
-import type { RelayHostCloseReason } from '../../../shared/relay-host-close-reason'
-import { readRelayAuthContext } from './relay-auth-context'
-import { relayIdentityKey } from './relay-auth-identity'
-import { RelayAuthCoordinator } from './relay-auth-coordinator'
-import { RelayUnavailableError } from './relay-readiness'
-import { RelaySessionBroker } from './relay-session-broker'
+import type { RelayHostCloseReason } from '../../../shared/remote-runtime/relay/relay-host-close-reason'
+import { relayIdentityKey } from './authentication/relay-auth-identity'
+import { RelayAuthCoordinator } from './authentication/relay-auth-coordinator'
+import { RelayUnavailableError } from './authentication/relay-readiness'
+import { RelaySessionBroker } from './session-lifecycle/relay-session-broker'
 import type { MobileRelayStatusPublisher } from '../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { PairingRelay } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type {
   RelayRevokeOutbox,
   RelayDeviceBinding,
   RelayRevokeOutboxItem
-} from './relay-revoke-outbox'
-import { pairingAuthorizationForContext } from './relay-pairing-authorization'
-import { deriveRelayHostId } from './relay-http-client'
-import { RelayDemandLedger } from './relay-demand-ledger'
-import { createRelayRegionPreferenceReader } from './relay-region-preference-reader'
-import { soloRelayAuthContext } from './relay-host-key-authorization'
+} from './pairing/relay-revoke-outbox'
+import { pairingAuthorizationForContext } from './pairing/relay-pairing-authorization'
+import { deriveRelayHostId } from './director/relay-http-client'
+import { RelayDemandLedger } from './demand/relay-demand-ledger'
+import { createRelayRegionPreferenceReader } from './region-selection/relay-region-preference-reader'
+import { createRelayNetworkRoutes } from './relay-network-routes'
+import { relayAuthContextReader } from './authentication/relay-auth-context'
 import { createRelayArtifactStoreToken } from './relay-artifact-store-token'
 
 type DesktopRelayServiceOptions = {
@@ -66,15 +66,13 @@ export class DesktopRelayService {
     this.revokeOutbox = options.runtimeRpc.getRelayRevokeOutbox()
     this.demandLedger = new RelayDemandLedger({
       deviceRegistry: options.runtimeRpc.getDeviceRegistry()!,
+      botShareDevices: () => options.runtimeRpc.getBotShareDevices()?.list() ?? [],
       revokeOutbox: this.revokeOutbox,
       relayHostId: deriveRelayHostId(keypair.publicKey)
     })
     const regionPreference = createRelayRegionPreferenceReader(options)
     this.coordinator = new RelayAuthCoordinator({
-      readContext: () =>
-        options.authConfig.relayAuthMode === 'host-key'
-          ? Promise.resolve(soloRelayAuthContext(deriveRelayHostId(keypair.publicKey)))
-          : readRelayAuthContext(options.authConfig, options.userDataPath),
+      readContext: relayAuthContextReader(options, keypair),
       hasDemand: ({ identity }) => this.demandLedger.hasDemand(relayIdentityKey(identity)),
       openBroker: async ({ context, isCurrent, refreshAccessToken }) => {
         const broker = await RelaySessionBroker.connect({
@@ -86,10 +84,13 @@ export class DesktopRelayService {
           mobileSocketWiring,
           isCurrent,
           refreshAccessToken,
+          // A self-closed broker is neither live nor recovering, so this rebuilds it now.
+          onSelfClose: () => this.ensureLive(),
           resolvePreferredRegion: regionPreference.resolvePreferredRegion,
           measureRegionDecision: regionPreference.measureRegionDecision,
           onAssignedCellActive: regionPreference.noteAssignedCell,
-          onStatus: options.onStatus
+          onStatus: options.onStatus,
+          ...createRelayNetworkRoutes()
         })
         void this.flushRevokeOutbox(broker)
         return broker
@@ -114,10 +115,7 @@ export class DesktopRelayService {
 
   fenceAndCloseNow(hostCloseReason?: RelayHostCloseReason): void {
     // Hard sign-out fences must stop ticks until the next auth mutation re-arms demand.
-    if (this.livenessTimer) {
-      clearInterval(this.livenessTimer)
-      this.livenessTimer = null
-    }
+    this.clearLivenessTimer()
     this.coordinator.fenceAndCloseNow(hostCloseReason)
   }
 
@@ -155,11 +153,7 @@ export class DesktopRelayService {
     context: MobilePairingConnectionContext,
     params: PairingGetEndpointsParams
   ): Promise<PairingGetEndpointsResult> {
-    this.requireMobileDevice(context.deviceId)
-    if (
-      this.runtimeRpc.getDeviceRegistry()?.getMobilePairingConnectionMode(context.deviceId) ===
-      'local-only'
-    ) {
+    if (this.isLocalOnlyMobileDevice(context.deviceId)) {
       return { v: 1, relay: null }
     }
     return await this.withTransientDemand(`endpoints:${context.deviceId}`, async () => {
@@ -170,10 +164,11 @@ export class DesktopRelayService {
         return { v: 1, relay: null }
       }
       this.assertRelayHost(context, broker)
+      const relayDeviceId = this.resolveRelayBindingDeviceId(context.deviceId)
       const result: PairingGetEndpointsResult = { v: 1, relay: broker.endpoint }
       if (params.installReqId) {
         result.installStatus = await broker.credentialInstallStatus(
-          context.deviceId,
+          relayDeviceId,
           params.installReqId
         )
       }
@@ -197,11 +192,7 @@ export class DesktopRelayService {
     context: MobilePairingConnectionContext,
     params: PairingProvisionRelayParams
   ): Promise<DeviceCredentialInstalled> {
-    this.requireMobileDevice(context.deviceId)
-    if (
-      this.runtimeRpc.getDeviceRegistry()?.getMobilePairingConnectionMode(context.deviceId) ===
-      'local-only'
-    ) {
+    if (this.isLocalOnlyMobileDevice(context.deviceId)) {
       throw new Error('relay_disabled_for_device')
     }
     return await this.withTransientDemand(`provision:${context.deviceId}`, async () => {
@@ -215,18 +206,26 @@ export class DesktopRelayService {
         // Resume confirmation proves renewal, never either initial-install authorization mode.
         throw new Error('relay_provision_authorization_unavailable')
       }
+      const relayDeviceId = this.resolveRelayBindingDeviceId(context.deviceId)
       if (
-        !this.runtimeRpc.setMobileRelayBinding(context.deviceId, {
+        !(await this.runtimeRpc.setRelayDeviceBinding(relayDeviceId, {
           relayHostId: broker.hostId,
-          relayDeviceId: context.deviceId,
+          relayDeviceId,
           ownerIdentityKey: broker.ownerIdentityKey
-        })
+        }))
       ) {
         throw new Error('mobile_device_not_found')
       }
       this.refreshDemand()
-      return await broker.installCredential(context.deviceId, params, authorization)
+      return await broker.installCredential(relayDeviceId, params, authorization)
     })
+  }
+
+  // Migrated mobile device-key rows inherit their parent token row's existing Relay credential family.
+  private resolveRelayBindingDeviceId(deviceId: string): string {
+    const registry = this.runtimeRpc.getDeviceRegistry()
+    const parent = registry?.getDevice(deviceId)?.forkedFrom
+    return parent && registry?.getDevice(parent)?.relayBinding ? parent : deviceId
   }
 
   demandStateChanged(): void {
@@ -239,10 +238,7 @@ export class DesktopRelayService {
       clearTimeout(this.demandExpiryTimer)
       this.demandExpiryTimer = null
     }
-    if (this.livenessTimer) {
-      clearInterval(this.livenessTimer)
-      this.livenessTimer = null
-    }
+    this.clearLivenessTimer()
     this.coordinator.stop()
   }
 
@@ -252,10 +248,20 @@ export class DesktopRelayService {
     }
   }
 
-  private requireMobileDevice(deviceId: string): void {
-    if (this.runtimeRpc.getDeviceRegistry()?.getDevice(deviceId)?.scope !== 'mobile') {
+  private clearLivenessTimer(): void {
+    if (this.livenessTimer) {
+      clearInterval(this.livenessTimer)
+      this.livenessTimer = null
+    }
+  }
+
+  /** Throws for devices that may not use the relay; true when the device opted out of it. */
+  private isLocalOnlyMobileDevice(deviceId: string): boolean {
+    if (!this.runtimeRpc.isRelayClientDevice(deviceId)) {
       throw new Error('mobile_device_not_found')
     }
+    const registry = this.runtimeRpc.getDeviceRegistry()
+    return registry?.getMobilePairingConnectionMode(deviceId) === 'local-only'
   }
 
   private assertRelayHost(

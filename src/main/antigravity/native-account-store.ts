@@ -1,14 +1,29 @@
-import { existsSync, lstatSync, mkdirSync, readFileSync, statSync } from 'node:fs'
+import {
+  credentialFileExists,
+  inCredentialFileOrder,
+  stageCredentialFile
+} from '../credentials/credential-file-io'
+import { lstat, mkdir, readFile, stat } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { getSecretStore } from '../../shared/secret-store'
+import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { writeCredentialFileAtomic } from '../credentials/integration-credential-file'
-import type { AntigravityAccountSummary } from '../../shared/antigravity-account-types'
+import type { AntigravityAccountSummary } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { MANAGED_ACCOUNT_DISPLAY_NAME_MAX_LENGTH } from '../../shared/agent-accounts/managed-account-display-names'
 import { parseAntigravityNativeCredential } from './native-credential-codec'
-import { readPrivateWindowsFile } from '../../shared/secure-storage/secure-path-windows-acl'
+import { readPrivateWindowsCredentialFile } from '../../shared/secure-storage/windows-credential-file-io'
+import {
+  sanitizeStoredAntigravityUsage,
+  type StoredAntigravityUsage
+} from './native-account-usage-reading'
+
+export type { StoredAntigravityUsage }
 
 export type StoredAntigravityAccount = AntigravityAccountSummary & {
   credentials: string
+  /** Last-known successful quota readings cached per runtime target so inactive rows never swap agy's login. */
+  usage?: StoredAntigravityUsage[]
+  /** When usage last found this login signed out; a later saved credential (`updatedAt`) or ok reading clears it. */
+  signedOutAt?: number
 }
 /** agy's login as Topo last read it, keyed by the fingerprint its keychain item had then, so a
  *  later listing can name it without reading the secret, which may raise a keychain dialog. */
@@ -18,6 +33,8 @@ export type VerifiedAntigravityLogin = {
   subject: string | null
   authMethod: string
   accountId: string | null
+  /** Digest of the checked OAuth grant, retained only in the encrypted vault. */
+  oauthGrant?: string
   /** When the login's access token expires; absent where agy saved none, and in older vaults. */
   expiresAt?: number
   /** The login has no refresh token, so agy can't renew it once its access token expires. */
@@ -27,13 +44,15 @@ export type VerifiedAntigravityLogin = {
 }
 export type AntigravityAccountVault = {
   accounts: StoredAntigravityAccount[]
+  accountOrder?: string[]
   selectedAccountId: string | null
+  pendingAutomaticSelection?: string
   /** Older builds drop it when they write the vault; Topo then reads the login again on request. */
   verifiedLogin?: VerifiedAntigravityLogin
 }
 export type AntigravityAccountStore = {
-  read(): AntigravityAccountVault
-  write(vault: AntigravityAccountVault): void
+  read(): Promise<AntigravityAccountVault>
+  write(vault: AntigravityAccountVault): Promise<void>
 }
 
 const MAX_VAULT_BYTES = 4 * 1024 * 1024
@@ -76,6 +95,8 @@ function isVerifiedLogin(value: unknown): value is VerifiedAntigravityLogin {
     nullableString(value.subject) &&
     typeof value.authMethod === 'string' &&
     nullableString(value.accountId) &&
+    (value.oauthGrant === undefined ||
+      (typeof value.oauthGrant === 'string' && /^[a-f0-9]{64}$/.test(value.oauthGrant))) &&
     (value.expiresAt === undefined || Number.isFinite(value.expiresAt)) &&
     (value.cannotRefresh === undefined || value.cannotRefresh === true) &&
     (value.expiryRead === undefined || value.expiryRead === true)
@@ -84,10 +105,15 @@ function isVerifiedLogin(value: unknown): value is VerifiedAntigravityLogin {
 
 function requireProtection(): void {
   const secrets = getSecretStore()
-  // A headless server seals with a key kept beside its data and always reports that gap, so a gap
-  // alone is no refusal; `none` (e.g. Linux basic_text) or an unstated seal leaves the file readable.
+  // A gap alone is not a refusal: a headless server seals with a key kept beside its credential
+  // directory and always reports that gap, so gating on the gap makes saving impossible there (#50266).
+  // Writers here differ by what they promise: profile-cloud-session-sealing.ts accepts the same
+  // kinds, mcp-server-set-key-secret.ts demands a real OS keychain, and
+  // browser-password-vault-file.ts refuses on any gap. Kind `none` is the Electron `basic_text`
+  // backend, whose built-in key leaves the file readable — and a store that cannot describe its
+  // seal is treated as unsealed, per the SecretStore contract.
   const sealing = secrets.describeSealing?.()
-  if (!secrets.isEncryptionAvailable() || !sealing || sealing.kind === 'none') {
+  if (!secrets.isEncryptionAvailable() || sealing?.kind === 'none' || !sealing) {
     throw new Error(
       'Protected secret storage is unavailable; Antigravity accounts were not changed.'
     )
@@ -99,114 +125,148 @@ export function createEncryptedAntigravityAccountStore(
   parseCredential = parseAntigravityNativeCredential
 ): AntigravityAccountStore {
   return {
-    read() {
-      if (!existsSync(path)) {
-        return { accounts: [], selectedAccountId: null }
-      }
-      requireProtection()
-      let stage: 'file access' | 'decryption' | 'JSON parsing' | 'account validation' =
-        'file access'
-      try {
-        const stat = lstatSync(path)
-        if (
-          !stat.isFile() ||
-          stat.size > MAX_VAULT_BYTES ||
-          (process.platform !== 'win32' && (stat.mode & 0o077) !== 0)
-        ) {
-          throw new Error('unsafe vault')
+    async read() {
+      return inCredentialFileOrder(`${path}.mutation`, async () => {
+        if (!(await credentialFileExists(path))) {
+          return { accounts: [], selectedAccountId: null }
         }
-        const raw =
-          process.platform === 'win32'
-            ? readPrivateWindowsFile(path, MAX_VAULT_BYTES)
-            : readFileSync(path)
-        if (!raw) {
-          throw new Error('vault disappeared')
-        }
-        stage = 'decryption'
-        const decrypted = getSecretStore().decryptString(raw)
-        stage = 'JSON parsing'
-        const value: unknown = JSON.parse(decrypted)
-        stage = 'account validation'
-        if (
-          !isRecord(value) ||
-          !Array.isArray(value.accounts) ||
-          !value.accounts.every(isAccount) ||
-          (value.selectedAccountId !== null && typeof value.selectedAccountId !== 'string')
-        ) {
-          throw new Error('invalid vault')
-        }
-        const ids = new Set(value.accounts.map((account) => account.id))
-        if (
-          ids.size !== value.accounts.length ||
-          (value.selectedAccountId !== null && !ids.has(value.selectedAccountId))
-        ) {
-          throw new Error('invalid selection')
-        }
-        for (const account of value.accounts) {
-          const credential = parseCredential(account.credentials)
-          // agy refreshes drop the id_token, so a saved account may hold a credential without one,
-          // and one saved before Google named it has no subject to check.
+        requireProtection()
+        let stage: 'file access' | 'decryption' | 'JSON parsing' | 'account validation' =
+          'file access'
+        try {
+          const stat = await lstat(path)
           if (
-            credential.authMethod !== account.authMethod ||
-            (credential.identity !== null &&
-              account.subject !== null &&
-              credential.identity.subject !== account.subject)
+            !stat.isFile() ||
+            stat.size > MAX_VAULT_BYTES ||
+            (process.platform !== 'win32' && (stat.mode & 0o077) !== 0)
           ) {
-            throw new Error('inconsistent identity')
+            throw new Error('unsafe vault')
           }
-        }
-        return {
-          // Older builds cached quota readings in `usage`; drop them so the next write removes them.
-          accounts: value.accounts.map(
-            ({
-              usage: _usage,
-              displayName,
-              ...account
-            }: StoredAntigravityAccount & { usage?: unknown; displayName?: unknown }) => {
-              const validDisplayName = sanitizeStoredDisplayName(displayName)
-              return { ...account, ...(validDisplayName ? { displayName: validDisplayName } : {}) }
+          const raw =
+            process.platform === 'win32'
+              ? await readPrivateWindowsCredentialFile(path, MAX_VAULT_BYTES)
+              : await readFile(path)
+          if (!raw) {
+            throw new Error('vault disappeared')
+          }
+          stage = 'decryption'
+          const decrypted = getSecretStore().decryptString(raw)
+          stage = 'JSON parsing'
+          const value: unknown = JSON.parse(decrypted)
+          stage = 'account validation'
+          if (
+            !isRecord(value) ||
+            !Array.isArray(value.accounts) ||
+            !value.accounts.every(isAccount) ||
+            (value.selectedAccountId !== null && typeof value.selectedAccountId !== 'string')
+          ) {
+            throw new Error('invalid vault')
+          }
+          const ids = new Set(value.accounts.map((account) => account.id))
+          if (
+            ids.size !== value.accounts.length ||
+            (value.selectedAccountId !== null && !ids.has(value.selectedAccountId))
+          ) {
+            throw new Error('invalid selection')
+          }
+          for (const account of value.accounts) {
+            const credential = parseCredential(account.credentials)
+            // agy refreshes drop the id_token, so a saved account may hold a credential without one,
+            // and one saved before Google named it has no subject to check.
+            if (
+              credential.authMethod !== account.authMethod ||
+              (credential.identity !== null &&
+                account.subject !== null &&
+                credential.identity.subject !== account.subject)
+            ) {
+              throw new Error('inconsistent identity')
             }
-          ),
-          selectedAccountId: value.selectedAccountId,
-          // A malformed cache only costs a read on request, so it never fails the vault.
-          ...(isVerifiedLogin(value.verifiedLogin)
-            ? {
-                verifiedLogin: {
-                  fingerprint: value.verifiedLogin.fingerprint,
-                  email: value.verifiedLogin.email,
-                  subject: value.verifiedLogin.subject,
-                  authMethod: value.verifiedLogin.authMethod,
-                  accountId: value.verifiedLogin.accountId,
-                  ...(value.verifiedLogin.expiresAt === undefined
-                    ? {}
-                    : { expiresAt: value.verifiedLogin.expiresAt }),
-                  ...(value.verifiedLogin.cannotRefresh ? { cannotRefresh: true as const } : {}),
-                  ...(value.verifiedLogin.expiryRead ? { expiryRead: true as const } : {})
+          }
+          return {
+            accounts: value.accounts.map(
+              ({
+                usage,
+                displayName,
+                signedOutAt,
+                ...account
+              }: StoredAntigravityAccount & {
+                usage?: unknown
+                displayName?: unknown
+                signedOutAt?: unknown
+              }) => {
+                const validUsage = sanitizeStoredAntigravityUsage(usage)
+                const validDisplayName = sanitizeStoredDisplayName(displayName)
+                return {
+                  ...account,
+                  ...(validDisplayName ? { displayName: validDisplayName } : {}),
+                  ...(validUsage ? { usage: validUsage } : {}),
+                  ...(typeof signedOutAt === 'number' && Number.isFinite(signedOutAt)
+                    ? { signedOutAt }
+                    : {})
                 }
               }
-            : {})
+            ),
+            selectedAccountId: value.selectedAccountId,
+            ...(typeof value.pendingAutomaticSelection === 'string' &&
+            ids.has(value.pendingAutomaticSelection)
+              ? { pendingAutomaticSelection: value.pendingAutomaticSelection }
+              : {}),
+            ...(Array.isArray(value.accountOrder) &&
+            value.accountOrder.every((id): id is string => typeof id === 'string')
+              ? { accountOrder: value.accountOrder }
+              : {}),
+            // A malformed cache only costs a read on request, so it never fails the vault.
+            ...(isVerifiedLogin(value.verifiedLogin)
+              ? {
+                  verifiedLogin: {
+                    fingerprint: value.verifiedLogin.fingerprint,
+                    email: value.verifiedLogin.email,
+                    subject: value.verifiedLogin.subject,
+                    authMethod: value.verifiedLogin.authMethod,
+                    accountId: value.verifiedLogin.accountId,
+                    ...(value.verifiedLogin.oauthGrant
+                      ? { oauthGrant: value.verifiedLogin.oauthGrant }
+                      : {}),
+                    ...(value.verifiedLogin.expiresAt === undefined
+                      ? {}
+                      : { expiresAt: value.verifiedLogin.expiresAt }),
+                    ...(value.verifiedLogin.cannotRefresh ? { cannotRefresh: true as const } : {}),
+                    ...(value.verifiedLogin.expiryRead ? { expiryRead: true as const } : {})
+                  }
+                }
+              : {})
+          }
+        } catch {
+          throw new Error(
+            `Antigravity account snapshots could not be read (failed stage: ${stage}); the existing vault was preserved.`
+          )
         }
-      } catch {
-        throw new Error(
-          `Antigravity account snapshots could not be read (failed stage: ${stage}); the existing vault was preserved.`
-        )
-      }
+      })
     },
-    write(vault) {
-      requireProtection()
-      mkdirSync(dirname(path), { recursive: true, mode: 0o700 })
-      try {
-        const encrypted = getSecretStore().encryptString(JSON.stringify(vault))
-        if (encrypted.length > MAX_VAULT_BYTES) {
-          throw new Error('vault exceeds readable size')
+    async write(vault) {
+      return inCredentialFileOrder(`${path}.mutation`, async () => {
+        requireProtection()
+        await mkdir(dirname(path), { recursive: true, mode: 0o700 })
+        try {
+          const encrypted = getSecretStore().encryptString(JSON.stringify(vault))
+          if (encrypted.length > MAX_VAULT_BYTES) {
+            throw new Error('vault exceeds readable size')
+          }
+          await (vault.pendingAutomaticSelection
+            ? inCredentialFileOrder(path, () =>
+                stageCredentialFile(path, encrypted, {
+                  durable: true,
+                  requirePrivateWindowsFile: true
+                })
+              )
+            : writeCredentialFileAtomic(path, encrypted, undefined, true))
+          if (process.platform !== 'win32' && ((await stat(path)).mode & 0o077) !== 0) {
+            throw new Error('unsafe permissions')
+          }
+        } catch {
+          throw new Error('Antigravity account snapshots could not be saved.')
         }
-        writeCredentialFileAtomic(path, encrypted, undefined, true)
-        if (process.platform !== 'win32' && (statSync(path).mode & 0o077) !== 0) {
-          throw new Error('unsafe permissions')
-        }
-      } catch {
-        throw new Error('Antigravity account snapshots could not be saved.')
-      }
+      })
     }
   }
 }

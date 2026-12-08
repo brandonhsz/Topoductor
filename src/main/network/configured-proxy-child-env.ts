@@ -2,14 +2,12 @@ import {
   buildConfiguredProxyEnv,
   getProxyBypassRulesFromEnvironment,
   normalizeProxyBypassRules,
-  PROXY_ENVIRONMENT_KEYS
-} from '../../shared/network-proxy'
+  PROXY_ENV_KEYS
+} from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 
 export const GO_NET_HTTP_UNSUPPORTED_PROXY_PROTOCOLS = new Set(['socks:', 'socks4:'])
-const PROXY_URL_KEYS = new Set(
-  PROXY_ENVIRONMENT_KEYS.map((key) => key.toLowerCase()).filter((key) => key !== 'no_proxy')
-)
+const PROXY_URL_KEYS = new Set(PROXY_ENV_KEYS.map((key) => key.toLowerCase()))
 const NO_PROXY_KEY_LOWER = 'no_proxy'
 const SCHEME_ENV_PAIRS = [
   ['HTTP_PROXY', 'http_proxy'],

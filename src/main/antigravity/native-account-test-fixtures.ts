@@ -44,14 +44,23 @@ export function refreshedWithoutIdToken(generation: number, refreshToken = 'refr
 
 /** `keychain`: agy's login sits where reading it may raise a dialog, as in the macOS keychain;
  *  its fingerprint changes with every write. */
-export function harness(initial: string | null = credential('a'), { keychain = false } = {}) {
+export function harness(
+  initial: string | null = credential('a'),
+  {
+    keychain = false,
+    accountSwitchingEnabled = () => false
+  }: {
+    keychain?: boolean
+    accountSwitchingEnabled?: () => boolean
+  } = {}
+) {
   let native = initial
   let revision = 0
   let signInHeld = false
   let vault: AntigravityAccountVault = { accounts: [], selectedAccountId: null }
   const store: AntigravityAccountStore = {
-    read: vi.fn(() => structuredClone(vault)),
-    write: vi.fn((next) => {
+    read: vi.fn(async () => structuredClone(vault)),
+    write: vi.fn(async (next) => {
       vault = structuredClone(next)
     })
   }
@@ -83,9 +92,14 @@ export function harness(initial: string | null = credential('a'), { keychain = f
     store,
     backend,
     lookupIdentity,
-    service: new AntigravityAccountService(store, backend, Date.now, lookupIdentity, {
-      signInHoldsLogin: () => signInHeld
-    }),
+    service: new AntigravityAccountService(
+      store,
+      backend,
+      Date.now,
+      lookupIdentity,
+      { signInHoldsLogin: () => signInHeld },
+      accountSwitchingEnabled
+    ),
     setSignInHeld: (held: boolean) => {
       signInHeld = held
     },

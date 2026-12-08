@@ -1,7 +1,10 @@
-import type { SkillCloudOperation, SkillCloudOptions } from '../../../shared/skill-cloud-contract'
+import type {
+  SkillCloudOperation,
+  SkillCloudOptions
+} from '../../../shared/skills/sharing/skill-cloud-contract'
 import { ensureActiveTopoProfile } from '../../topo-profiles/profile-index-store'
-import { getTopoCloudAuthConfig } from '../../topo-profiles/profile-cloud-auth-config'
-import { runWithFreshTopoCloudSession } from '../../topo-profiles/profile-cloud-session-refresh'
+import { getTopoCloudAuthConfig } from '../../topo-profiles/cloud-auth/profile-cloud-auth-config'
+import { runWithFreshTopoCloudSession } from '../../topo-profiles/cloud-session/profile-cloud-session-refresh'
 import {
   allowsArtifactCloudAuthOverride,
   resolveArtifactCloudApiUrl

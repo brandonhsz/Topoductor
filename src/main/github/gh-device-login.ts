@@ -1,16 +1,16 @@
 import { spawnProcess } from '@topo/process-host'
-import { stripAnsiEscapeSequences } from '../../shared/ansi-escape-sequences'
+import { stripAnsiEscapeSequences } from '../../shared/terminal/protocol/escape/ansi-escape-sequences'
 import type {
   GitHubHostSignInResult,
   HostAccountSignInChannel
-} from '../../shared/host-account-sign-in-types'
+} from '../../shared/agent-accounts/host-account-sign-in-types'
 import {
   execLocalPreflightCommandOrThrow,
   findRunnableLocalCommand
-} from '../ipc/preflight-command-exec'
-import { buildLocalPreflightEnv } from '../ipc/preflight-local-env'
+} from '../ipc/preflight/preflight-command-exec'
+import { buildLocalPreflightEnv } from '../ipc/preflight/preflight-local-env'
 import { _resetPreflightCache } from '../preflight/agent-detection'
-import { resetGhLoginCache } from '../git/git-username'
+import { resetGhLoginCache } from '../git/repositories/git-username'
 
 const GITHUB_HOSTNAME = 'github.com'
 // Matches GitHub's 15-minute device-code validity.

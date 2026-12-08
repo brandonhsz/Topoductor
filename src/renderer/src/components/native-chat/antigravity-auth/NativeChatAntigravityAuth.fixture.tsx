@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { AntigravityChatAuthDetection } from '../../../../../shared/rpc-contract/antigravity-accounts-params'
+import type { AntigravityChatAuthDetection } from '../../../../../shared/rpc-contract/accounts/antigravity-accounts-params'
 import { ANTIGRAVITY_VERIFICATION_REQUIRED } from '../../../../../shared/agent-accounts/antigravity/antigravity-account-verification'
 import { ANTIGRAVITY_SUBSCRIPTION_REQUIRED } from '../../../../../shared/agent-accounts/antigravity/antigravity-sign-in-sentences'
 import { agentSessionFailureFact } from '../../../../../shared/agent-session/failures/agent-session-failure'

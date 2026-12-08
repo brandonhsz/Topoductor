@@ -1,5 +1,5 @@
 /** Use kernel boot ID and /proc start ticks for distro/process identity; wall-clock jumps after host sleep can misidentify live processes (microsoft/WSL#4179/#10006). */
-import type { TopodProcessIncarnation } from '../../topod/topod-process-start-time'
+import type { TopodProcessIncarnation } from '../../topod/instance-lock/topod-process-start-time'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 
@@ -10,7 +10,7 @@ export type WslGuestIdentity = {
   topod: string | null
 }
 
-const SECTION = '--topo-identity--'
+const SECTION = '--orca-identity--'
 const IDENTITY_TIMEOUT_MS = 10_000
 
 /** One exec, so a classification never mixes two distro incarnations. */

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 import { createHookListenerState } from '../listener-state'
-import { normalizeAntigravityEvent } from './antigravity-events'
+import { normalizeAntigravityEvent } from './antigravity/antigravity-events'
 
 it('distinguishes a quota stop from a successful turn that mentions the same error', () => {
   const state = createHookListenerState()

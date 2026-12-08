@@ -7,7 +7,7 @@ import {
   automationStepLabel,
   type AutomationStep
 } from '../../../../shared/automations/workflow/automation-workflow-steps'
-import type { AutomationDraft } from './AutomationEditorDialog'
+import type { AutomationDraft } from './authoring/AutomationEditorDialog'
 import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS } from './automation-page-parts'
 import {
   AutomationAgentStepFields,

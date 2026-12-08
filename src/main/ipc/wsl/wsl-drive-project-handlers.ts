@@ -2,13 +2,12 @@
  * IPC for converting a WSL-runtime project on a Windows drive to Windows Git (D1c). Refused while
  * the internal WSL hosts gate is closed or off Windows, before anything is read.
  */
-import { join } from 'node:path'
 import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { registerWslDriveUncConversionHandlers } from './wsl-drive-unc-conversion-handlers'
 import { gitExecFileAsync } from '../../git/command-runner/git-exec-file'
-import { readWorktreeLinks as readWorktreeAdminLinks } from '../../git/worktrees/removal/worktree-prune-guard'
+import { readWorktreeLinks } from './wsl-drive-worktree-links'
 import { resolveLocalProjectRuntimeForProject } from '../../workspaces/execution-host/local-project-runtime-resolution'
 import { wslHostsOptedIn } from '../../wsl/host-lifecycle/wsl-host-gate'
 import {
@@ -16,10 +15,12 @@ import {
   previewWslDriveProjectWindowsGit,
   type WslDriveProjectDeps
 } from '../../wsl/filesystem/wsl-drive-project-windows-git'
+import { repairWslDriveProjectWorktrees } from '../../wsl/filesystem/wsl-drive-project-worktree-repair'
 
 export const WSL_DRIVE_PROJECT_HANDLER_CHANNELS = [
   'wslDriveProject:preview',
-  'wslDriveProject:convert'
+  'wslDriveProject:convert',
+  'wslDriveProject:repairWorktrees'
 ] as const
 
 export function registerWslDriveProjectHandlers(store: Store, runtime: TopoRuntimeService): void {
@@ -38,6 +39,14 @@ export function registerWslDriveProjectHandlers(store: Store, runtime: TopoRunti
       requireId('projectId' in request ? request.projectId : undefined),
       { alignLineEndings }
     )
+  })
+  // A user's click only; Git for Windows rewrites just the named worktrees' links.
+  ipcMain.handle('wslDriveProject:repairWorktrees', async (_event, args: unknown) => {
+    const request = typeof args === 'object' && args !== null ? args : {}
+    return repairWslDriveProjectWorktrees(gatedDeps(store), {
+      projectId: requireId('projectId' in request ? request.projectId : undefined),
+      repoId: requireId('repoId' in request ? request.repoId : undefined)
+    })
   })
 }
 
@@ -68,8 +77,4 @@ function gatedDeps(store: Store): WslDriveProjectDeps {
       (await gitExecFileAsync(args, { cwd, hostGit: true })).stdout,
     readWorktreeLinks
   }
-}
-
-export async function readWorktreeLinks(commonDir: string): Promise<string[]> {
-  return (await readWorktreeAdminLinks(join(commonDir, 'worktrees'))).map(({ link }) => link)
 }

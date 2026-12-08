@@ -3,12 +3,12 @@ import type { Store } from '../../persistence/loading-store/store'
 import {
   getManagedTopodFenceEnvironmentId,
   isEphemeralRuntimeSshOwner
-} from '../../../shared/managed-topod-ssh-owner'
+} from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import type {
   TopodMigrationBlocker,
   TopodMigrationPreflight
 } from '../../../shared/topod-migration/topod-migration-preflight'
-import type { SshTarget } from '../../../shared/ssh-types'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import {
   collectDependentStateBlockers,
   dependentStateMessage,

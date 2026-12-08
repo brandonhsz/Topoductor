@@ -26,7 +26,10 @@ export class FakeAcpChild extends AcpSessionRuntime implements AcpStructuredConn
   private exitedWith: ProviderProcessExit | null = null
   closes = 0
 
-  listSessions = (cwd: string): Promise<unknown> => this.call('session/list', { cwd }, z.unknown())
+  closeSession = (sessionId: string, timeoutMs = 10_000): Promise<unknown> =>
+    this.peer.request('session/close', { sessionId }, { timeoutMs, onTimeout: 'cancel' })
+  listSessions = (params: { cwd?: string; cursor?: string }): Promise<unknown> =>
+    this.call('session/list', params, z.unknown())
 
   constructor(
     readonly launch: ProviderProcessLaunch,

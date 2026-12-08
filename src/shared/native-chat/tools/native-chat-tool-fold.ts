@@ -7,10 +7,10 @@ import {
   type NativeChatBlock,
   type NativeChatMessage
 } from '../native-chat-types'
-import { isKnownHarnessInjectedUserTurnText } from '../../harness-injected-user-turns'
-import { isNoiseMessage } from '../native-chat-noise'
-import { isTaskListProviderFrame } from '../input/native-chat-task-list-frames'
-import { isWordlessProviderFrameMessage } from '../native-chat-provider-frame-summary'
+import { isKnownHarnessInjectedUserTurnText } from '../../agent-session/journal/harness-injected-user-turns'
+import { isNoiseMessage } from '../transcript/messages/native-chat-noise'
+import { isTaskListProviderFrame } from '../input/task-lists/native-chat-task-list-frames'
+import { isWordlessProviderFrameMessage } from '../transcript/notices/native-chat-provider-frame-summary'
 import {
   FoldedToolResultSources,
   type NativeChatOrphanOrigin

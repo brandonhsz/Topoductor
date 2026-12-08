@@ -11,12 +11,12 @@ const store = createEncryptedApiKeyFileStore({
   logScope: 'avenapm'
 })
 
-export function saveAvenaPMCredential(credential: AvenaPMCredential): void {
-  store.save(JSON.stringify(credential))
+export function saveAvenaPMCredential(credential: AvenaPMCredential): Promise<void> {
+  return store.save(JSON.stringify(credential))
 }
 
-export function readAvenaPMCredential(): AvenaPMCredential | null {
-  const raw = store.read()
+export async function readAvenaPMCredential(): Promise<AvenaPMCredential | null> {
+  const raw = await store.read()
   if (!raw) {
     return null
   }

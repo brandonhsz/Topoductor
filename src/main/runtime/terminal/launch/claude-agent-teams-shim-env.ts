@@ -7,10 +7,13 @@ import {
   addClaudeTeammateModeInProcess,
   isDirectClaudeCommand,
   type ClaudeAgentTeamsMode
-} from '../../../../shared/claude-agent-teams-tmux-compat'
-import { getAppEnvironment, hasAppEnvironment } from '../../../../shared/app-environment'
-import { getTopoCliCommandNameForPlatform } from '../../../../shared/topo-cli-command-name'
-import { getBundledLauncherPath } from '../../../cli/bundled-cli-launcher-path'
+} from '../../../../shared/agent-launch/startup/claude-agent-teams-tmux-compat'
+import {
+  getAppEnvironment,
+  hasAppEnvironment
+} from '../../../../shared/app-lifecycle/app-environment'
+import { getTopoCliCommandNameForPlatform } from '../../../../shared/cli/topo-cli-command-name'
+import { getBundledLauncherPath } from '../../../cli/packaged-assets/bundled-cli-launcher-path'
 import { resolvePathEnvKey } from '../../../pty/environment/windows-path-segment-merge'
 
 export type ClaudeAgentTeamsLaunchPlan = {

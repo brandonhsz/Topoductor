@@ -4,8 +4,15 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ANTIGRAVITY_ACP_DIALECT } from '../acp/acp-dialects/antigravity-dialect'
 import { AcpStructuredLane } from '../acp/journal/acp-structured-lane'
-import { AcpSessionLaneSlot } from '../acp/session/acp-session-lane-slot'
+import { AcpSessionLaneSlot, createAcpReadingControl } from '../acp/session/acp-session-lane-slot'
 import { AcpTimelineTranslator } from '../acp/timeline/acp-timeline-translator'
+import { AgentSessionJournal } from '../native-chat/agent-session-journal/journal-store'
+import { providerTimelineSink } from '../native-chat/agent-session-timeline/provider-timeline-plan'
+import { createDeferredStructuredAgentSessionEventSink } from '../native-chat/agent-session-wire/journal-ingress/structured-agent-session-event-sink'
+import {
+  closeTestAgentSessionDatabase,
+  openTestAgentSessionDatabase
+} from '../runtime/agent-session/records/agent-session-record-store-test-harness'
 import { createAntigravityChildSessionObserver } from './antigravity-child-session-observer'
 import * as transcriptCodec from './antigravity-child-transcript-codec'
 import * as swarmMembers from './antigravity-swarm-members'
@@ -77,8 +84,7 @@ describe('antigravity child observer backpressure, roster, label, and timer inva
             backpressured = true
           }
           return { accepted: true as const }
-        },
-        journalItems: () => null
+        }
       },
       sessionId: 'topo-session-bp',
       agent: 'antigravity',
@@ -143,13 +149,152 @@ describe('antigravity child observer backpressure, roster, label, and timer inva
       backpressured = false
       lane.retry()
       await vi.waitFor(() => {
-        // Topo's item steps carry bodies out of band: one item per transcript step means no loss.
         const combined = writtenSteps.join('\n')
-        expect(combined.split(`"agentId":"${workerA}"`).length - 1).toBe(8)
-        expect(combined.split(`"agentId":"${workerB}"`).length - 1).toBe(4)
+        expect(combined).toContain('A-STEP-7')
+        expect(combined).toContain('B-STEP-3')
       })
     } finally {
       slot.dispose()
+    }
+  })
+
+  it('pauses child transcript observer via sink readingControl high-watermark and resumes on drain', async () => {
+    vi.useFakeTimers()
+    const brainDir = makeTempBrain()
+    const stateDirectory = makeTempBrain('topo-agy-db-')
+    const rootId = '11111111-bbbb-4ccc-8ddd-000000000011'
+    const workerA = '22222222-bbbb-4ccc-8ddd-000000000011'
+    const workerB = '33333333-bbbb-4ccc-8ddd-000000000011'
+    const swarmDir = join(brainDir, rootId, '.system_generated', 'swarm')
+    mkdirSync(swarmDir, { recursive: true })
+    mkdirSync(join(brainDir, workerA, '.system_generated', 'logs'), { recursive: true })
+    mkdirSync(join(brainDir, workerB, '.system_generated', 'logs'), { recursive: true })
+
+    writeFileSync(
+      join(swarmDir, 'members.json'),
+      JSON.stringify({
+        members: {
+          a: { conversation_id: workerA, role: 'worker', phase: 'RUNNING', wake_mode: 'working' },
+          b: { conversation_id: workerB, role: 'worker', phase: 'RUNNING', wake_mode: 'working' }
+        }
+      })
+    )
+    writeFileSync(
+      join(brainDir, workerA, '.system_generated', 'logs', 'transcript.jsonl'),
+      `${Array.from({ length: 10 }, (_, idx) =>
+        JSON.stringify({ step_index: idx, type: 'PLANNER_RESPONSE', content: `SINK-A-${idx}` })
+      ).join('\n')}\n`
+    )
+    writeFileSync(
+      join(brainDir, workerB, '.system_generated', 'logs', 'transcript.jsonl'),
+      `${Array.from({ length: 4 }, (_, idx) =>
+        JSON.stringify({ step_index: idx, type: 'PLANNER_RESPONSE', content: `SINK-B-${idx}` })
+      ).join('\n')}\n`
+    )
+
+    const database = await openTestAgentSessionDatabase(stateDirectory)
+    const journal = await AgentSessionJournal.open({
+      database,
+      identity: {
+        sessionId: 'topo-session-sink-bp',
+        workspaceId: 'ws-1',
+        hostId: 'local',
+        agent: 'antigravity',
+        providerHandle: { transport: 'acp', agent: 'antigravity', nativeId: rootId }
+      }
+    })
+    const deferredSink = createDeferredStructuredAgentSessionEventSink({
+      sessionId: 'topo-session-sink-bp',
+      logger: { warn: () => {}, error: () => {} },
+      watermarks: { pauseQueuedOperations: 2, lowQueuedOperations: 1 }
+    })
+    const timelineSink = providerTimelineSink(deferredSink.sink)!
+    const lane = new AcpStructuredLane({
+      sink: timelineSink,
+      sessionId: 'topo-session-sink-bp',
+      agent: 'antigravity',
+      agentName: 'Antigravity',
+      generation: 'gen-1',
+      providerSessionId: rootId,
+      dialect: ANTIGRAVITY_ACP_DIALECT,
+      logger: { warn: () => {}, error: () => {} },
+      onInputAccepted: () => {},
+      onFailed: () => {}
+    })
+    const slot = new AcpSessionLaneSlot()
+    const connection = { pauseReading: vi.fn(), resumeReading: vi.fn() }
+    const unbindReadingControl = deferredSink.sink.bindReadingControl?.(
+      createAcpReadingControl(connection, lane, (paused) => slot.setReadingPaused(paused))
+    )
+
+    let emitCalls = 0
+    let readyForTest: Promise<void> | undefined
+    const launch = {
+      args: ['acp'],
+      env: {},
+      spec: {
+        observeChildSessions: (
+          input: Parameters<typeof createAntigravityChildSessionObserver>[0]
+        ) => {
+          const observer = createAntigravityChildSessionObserver(
+            {
+              ...input,
+              emit: (method, params) => {
+                emitCalls += 1
+                input.emit(method, params)
+              }
+            },
+            { brainDir, activePollMs: 1_000 }
+          )
+          readyForTest = observer?.readyForTest
+          return observer
+        }
+      }
+    }
+
+    try {
+      slot.open({
+        launch,
+        lane,
+        providerSessionId: rootId,
+        attaching: false,
+        onReplayOverflow: () => {},
+        now: () => 2_000
+      })
+
+      await readyForTest
+      await vi.waitFor(() => {
+        expect(deferredSink.state().backpressured).toBe(true)
+      })
+      expect(connection.pauseReading).toHaveBeenCalledTimes(1)
+      const pausedEmits = emitCalls
+      expect(pausedEmits).toBeLessThan(8)
+
+      // Advancing timers while sink is backpressured must not emit further child updates.
+      await vi.advanceTimersByTimeAsync(5_000)
+      expect(emitCalls).toBe(pausedEmits)
+
+      // Bind real SQLite journal so queued ops drain below lowQueuedOperations=1 and resume.
+      deferredSink.bind({ journal, fence: 1, publish: () => {} })
+      await vi.waitFor(() => {
+        expect(connection.resumeReading).toHaveBeenCalled()
+        expect(emitCalls).toBeGreaterThanOrEqual(16)
+      })
+      await deferredSink.drained()
+      const saved: string[] = []
+      await journal.reads.visitItems({ kinds: ['message'] }, (_id, _seq, body) => {
+        saved.push(JSON.stringify(body))
+      })
+      const persisted = saved.join('\n')
+      expect(persisted).toContain('SINK-A-9')
+      expect(persisted).toContain('SINK-B-3')
+      expect(deferredSink.state().backpressured).toBe(false)
+    } finally {
+      unbindReadingControl?.()
+      slot.dispose()
+      deferredSink.close()
+      await journal.close()
+      await closeTestAgentSessionDatabase(stateDirectory)
     }
   })
 

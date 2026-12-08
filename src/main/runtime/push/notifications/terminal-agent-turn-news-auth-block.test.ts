@@ -25,9 +25,7 @@ function createHarness() {
   const news = new TerminalAgentTurnNews({
     readHookRow: (k) => detector.latestRow(k),
     prepare: (item) => item,
-    deliver: (prepared) => {
-      delivered.push(prepared.row)
-    },
+    deliver: (_prepared, row) => delivered.push(row),
     setTimer: (run, ms) => {
       const id = setTimeout(run, ms)
       return { cancel: () => clearTimeout(id) }
@@ -140,9 +138,7 @@ describe('TerminalAgentTurnNews transient OSC 7501 auth blocks', () => {
     const news = new TerminalAgentTurnNews({
       readHookRow: (k) => (k === PANE_KEY ? current : null),
       prepare: (item) => item,
-      deliver: (prepared) => {
-        delivered.push(prepared.row)
-      },
+      deliver: (_prepared, row) => delivered.push(row),
       setTimer: (run, ms) => {
         const id = setTimeout(run, ms)
         return { cancel: () => clearTimeout(id) }

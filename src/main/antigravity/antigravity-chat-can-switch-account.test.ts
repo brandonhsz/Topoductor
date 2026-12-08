@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import type { AgentSessionRecord } from '../../shared/agent-session/lifecycle/agent-session-record'
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
 import { antigravityHostAccountHome } from './antigravity-host-acp'
 import { antigravityAgyTopoAccountHome } from './antigravity-agy-topo-home'
 import { AntigravityAccountService } from './native-account-service'
@@ -47,7 +47,7 @@ function sources(vault: AntigravityAccountVault, savedChatAuth: unknown = undefi
       throw new Error("read agy's login")
     })
   }
-  const store = { read: () => structuredClone(vault), write: vi.fn(() => {}) }
+  const store = { read: async () => structuredClone(vault), write: vi.fn(async () => {}) }
   const service = new AntigravityAccountService(store, backend)
   let signIn = false
   return {
@@ -92,7 +92,7 @@ it('offers a switch only for a host chat on agy’s Google login with another sa
   }
 })
 
-it('offers a switch for an Topo-home chat only while its saved method uses agy’s Google login', async () => {
+it('offers a switch for a Topo-home chat only while its saved method uses agy’s Google login', async () => {
   const topoHome = chat({ accountHome: antigravityAgyTopoAccountHome('/data/topo') })
   const method = async (savedChatAuth: unknown) =>
     antigravityChatCanSwitchAccount(topoHome, sources(twoAccounts, savedChatAuth).sources)

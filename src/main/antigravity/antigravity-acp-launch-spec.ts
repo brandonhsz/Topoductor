@@ -22,7 +22,7 @@ import {
 import {
   requireLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
-} from '../../shared/agent-session/lifecycle/agent-session-account-home'
+} from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
   agyTopoHomeArgs,
   antigravityAgyTopoAccount,
@@ -35,14 +35,23 @@ import {
 import {
   resumeInvocationFromOptions,
   type StructuredAgentSessionHistory
-} from '../native-chat/structured-agent-cli-conversations'
+} from '../native-chat/conversation-adoption/structured-agent-cli-conversations'
 import { ANTIGRAVITY_TRANSCRIPT_IMPORT } from './antigravity-transcript-import'
-import { agentSessionSignInFor } from '../../shared/agent-session/lifecycle/agent-session-sign-in'
+import { reconcileAntigravityTranscriptHistory } from './antigravity-transcript-reconcile'
+import { agentSessionSetupFor } from '../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
+import { ACP_CHAT_COMMAND_IGNORING_TERMINAL } from '../../shared/agent-launch/catalog/acp-chat-command-display'
+import { deliverAntigravityInstructions } from '../acp/launch/acp-instructions'
 import { scrubAgyTopoHomeEnvironment } from './antigravity-agy-topo-home-environment'
 import { ANTIGRAVITY_LAUNCH_GATE } from './antigravity-chat-account'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
+import {
+  agyDirectSharedServerRevision,
+  onAgySharedServersRetire
+} from './agy-direct-login-revision'
 import { reconcileAgyDirectLoginFromDisk } from './agy-login-store-snapshot'
+import { antigravityBillingAccountId } from './agy-usage-limit-accounts'
 import { restoreSelectedAntigravityAccount } from './native-account-launch'
+import { agyHomeAuthFilePaths } from './agy-non-google-auth'
 import { clearStaleAgyOverrideAuthState } from './agy-acp-auth-state'
 import { agySessionModelDiscovery } from './agy-session-model-discovery'
 import { antigravityChatNamingHome } from './antigravity-chat-naming-home'
@@ -61,9 +70,11 @@ import {
   resolveAntigravityUserLaunchArgs
 } from './antigravity-cli-settings'
 import { resolveAntigravityProcessCwd } from './antigravity-process-cwd'
+import { readAntigravityOwnHttpMcpServers } from './antigravity-own-mcp-servers'
+import { ANTIGRAVITY_SESSION_STORE_HOOKS } from './antigravity-session-store-hooks'
 
 // Chats and terminals share agy's conversation store when a chat runs the host's `agy acp`. A bare
-// `-c` is not refused: Topo-home chats live elsewhere, so it would block agy for every Chat user.
+// `-c` is not refused: managed chats live elsewhere, so it would block agy for every Chat user.
 const ANTIGRAVITY_SESSION_HISTORY: StructuredAgentSessionHistory = {
   rowAgents: ['antigravity'],
   rowSessionId: (link) => link.handle.nativeId,
@@ -98,9 +109,12 @@ function scrubAgyHostEnvironment(
 // method via ACP `authenticate`, which agy persists, so a Google chat clears it before launch.
 const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   agent: 'antigravity',
-  command: 'agy',
+  command: ACP_CHAT_COMMAND_IGNORING_TERMINAL.antigravity.command,
   ignoreAgentCommandSetting: true,
-  args: ({ fullAccess }) => ['acp', ...(fullAccess ? [AGY_SKIP_PERMISSIONS_FLAG] : [])],
+  args: ({ fullAccess }) => [
+    ...ACP_CHAT_COMMAND_IGNORING_TERMINAL.antigravity.args,
+    ...(fullAccess ? [AGY_SKIP_PERMISSIONS_FLAG] : [])
+  ],
   userLaunchArgs: (tokens, env, cwd) =>
     resolveAntigravityUserLaunchArgs(tokens, antigravityUserHome(env), process.platform, cwd),
   ownPermissionGrantsFullAccess: (env) => antigravityOwnPermissionGrantsFullAccess(env),
@@ -134,8 +148,10 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
       }
     }
   },
-  loginCommand: agentSessionSignInFor('antigravity')?.loginCommand ?? [],
+  loginCommand: agentSessionSetupFor('antigravity')?.loginCommand ?? [],
   modelDiscovery: agySessionModelDiscovery(),
+  modelConfigFiles: ({ env, homePath }) =>
+    agyHomeAuthFilePaths(antigravityUserHome(env) || homePath, env),
   account: {
     pin: { accountHomeVariable: 'GEMINI_HOME' },
     resolve: async ({ launchEnv }) => antigravityHostAccountHome(antigravityUserHome(launchEnv)),
@@ -176,18 +192,24 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
     fullAccessAnswersRequests: true,
     checkAutoOffered: true
   },
+  instructions: deliverAntigravityInstructions,
+  ownMcpServers: readAntigravityOwnHttpMcpServers,
+  directBridgedMcp: true,
   // `agy` runs text after `/compact` as another turn, so leave compactionInstructions off.
   compaction: true,
+  reconcileAtRestHistory: reconcileAntigravityTranscriptHistory,
   transcriptImport: ANTIGRAVITY_TRANSCRIPT_IMPORT,
   observeChildSessions: observeAntigravityChildSessions,
   sessionHistory: ANTIGRAVITY_SESSION_HISTORY,
+  // Each Antigravity chat runs its own `agy acp` process with an isolated `--app-data-dir` slot.
+  ...ANTIGRAVITY_SESSION_STORE_HOOKS,
   privateTempDirectory: true,
   // `session/load` replays the whole conversation, which the chat already holds.
   resumePreference: 'resume',
   conversationBackend: AGY_CONVERSATION_BACKEND,
   launchGate: ANTIGRAVITY_LAUNCH_GATE,
   // Saved accounts swap agy's one login, which Topo's homes share too, so the home can't tell them
-  // apart; an Topo home on a key or gcloud runs on no saved account.
+  // apart; a Topo home on a key or gcloud runs on no saved account.
   launchAccount: {
     atLaunch: async () => {
       const selected = await AGY_HOST_SELECTION.atLaunch()
@@ -199,8 +221,12 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
     current: AGY_HOST_SELECTION.current,
     target: AGY_HOST_SELECTION.target,
     spawned: AGY_HOST_SELECTION.spawned,
+    directLoginRevision: agyDirectSharedServerRevision,
+    onSharedServersRetire: onAgySharedServersRetire,
     usedBy: (launch) =>
-      !launch.antigravityChatAuth || savedChatAuthUsesAgyLogin(launch.antigravityChatAuth)
+      !launch.antigravityChatAuth || savedChatAuthUsesAgyLogin(launch.antigravityChatAuth),
+    launchedId: (launch, accountKey) =>
+      antigravityBillingAccountId(launch.antigravityChatAuth, accountKey, true)
   },
   keepsEverySession: true
 } satisfies AcpLaunchSpec
@@ -223,6 +249,11 @@ const ANTIGRAVITY_AGY_TOPO_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
         clearAntigravityAgySignedInProof()
       }
     }
+  },
+  launchAccount: {
+    ...ANTIGRAVITY_AGY_LAUNCH_SPEC.launchAccount,
+    launchedId: (launch, accountKey) =>
+      antigravityBillingAccountId(launch.antigravityChatAuth, accountKey, false)
   },
   scrubEnvironment: (env, inherited, auth) =>
     savedChatAuthIsPersonal(auth)

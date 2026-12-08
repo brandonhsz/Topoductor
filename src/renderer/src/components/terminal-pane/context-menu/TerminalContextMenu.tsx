@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useRef } from 'react'
 import {
   Clipboard,
   Copy,
@@ -27,19 +27,21 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { shouldIgnoreTerminalMenuPointerDownOutside } from './terminal-context-menu-dismiss'
 import type { TerminalQuickCommand } from '../../../../../shared/terminal/quick-commands/terminal-quick-command-types'
-import type { ExecutionHostId } from '../../../../../shared/execution-host'
+import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import {
   formatOptionalPrimaryShortcutLabel,
   formatPrimaryShortcutLabel
-} from '@/hooks/useShortcutLabel'
+} from '@/lib/keyboard/useShortcutLabel'
 import type { KeybindingOverrides } from '../../../../../shared/keybindings/types'
 import { useTranslate } from '@/i18n/use-translate'
 import { AgentSessionContinuationMenuItem } from '../../agent-session-continuation/AgentSessionContinuationMenuItem'
 import { AgentSessionContextCopyMenuItem } from '../clipboard/AgentSessionContextCopyMenuItem'
 import { ClearPaneTitleMenuItem } from '../titles/ClearPaneTitleMenuItem'
-import type { TerminalQuickCommandMenuHost } from '@/hooks/use-terminal-quick-command-hosts'
+import type { TerminalQuickCommandMenuHost } from '@/lib/terminal/quick-commands/use-terminal-quick-command-hosts'
 import { TerminalQuickCommandsSubmenu } from '../quick-commands/TerminalQuickCommandsSubmenu'
 import { AddToChatSubmenu } from '../../native-chat/selection-quotes/AddToChatMenu'
+import type { TerminalPaneAgentIdCopy } from './terminal-pane-context-menu-types'
+import { CopyTopoIdMenuItem } from '../../native-chat/pane/actions/NativeChatCopyTopoSessionIdMenuItem'
 
 type TerminalContextMenuProps = {
   open: boolean
@@ -89,10 +91,14 @@ type TerminalContextMenuProps = {
   onCopyPaneId: () => void
   canCopyAgentSessionId: boolean
   onCopyAgentSessionId: () => void
+  /** Copies `topo_session_id:<id>` from the pane's host; absent where the menu has no agent. */
+  agentIdCopy?: TerminalPaneAgentIdCopy
+  onRestoreTerminalFocus: () => void
 }
 
 export default function TerminalContextMenu(props: TerminalContextMenuProps): React.JSX.Element {
-  const { open, onOpenChange, menuPoint, menuOpenedAtRef } = props
+  const { open, onOpenChange, menuPoint, menuOpenedAtRef, onRestoreTerminalFocus } = props
+  const outsideDismissAtRef = useRef(0)
   return (
     <DropdownMenu
       open={open}
@@ -119,6 +125,10 @@ export default function TerminalContextMenu(props: TerminalContextMenuProps): Re
         onCloseAutoFocus={(e) => {
           // Keep xterm focused instead of Radix's hidden trigger.
           e.preventDefault()
+          // Outside clicks release terminal focus; only reclaim after Escape or item selection.
+          if (outsideDismissAtRef.current <= menuOpenedAtRef.current) {
+            onRestoreTerminalFocus()
+          }
         }}
         onFocusOutside={(e) => {
           // xterm reclaiming focus after contextmenu is not an outside dismissal.
@@ -132,7 +142,9 @@ export default function TerminalContextMenu(props: TerminalContextMenuProps): Re
             })
           ) {
             e.preventDefault()
+            return
           }
+          outsideDismissAtRef.current = Date.now()
         }}
       >
         <TerminalContextMenuItems {...props} />
@@ -182,7 +194,8 @@ function TerminalContextMenuItems({
   onCopyTerminalId,
   onCopyPaneId,
   canCopyAgentSessionId,
-  onCopyAgentSessionId
+  onCopyAgentSessionId,
+  agentIdCopy
 }: TerminalContextMenuProps): React.JSX.Element {
   const t = useTranslate()
   // Why: one primary binding prevents Windows/Linux shortcut labels from forcing row wraps.
@@ -197,6 +210,7 @@ function TerminalContextMenuItems({
       expand: formatPrimaryShortcutLabel('terminal.expandPane', keybindings),
       setTitle: formatPrimaryShortcutLabel('terminal.setTitle', keybindings),
       clearPaneTitle: formatPrimaryShortcutLabel('terminal.clearPaneTitle', keybindings),
+      copySessionId: formatOptionalPrimaryShortcutLabel('terminal.copySessionId', keybindings),
       close: formatPrimaryShortcutLabel('terminal.closePane', keybindings),
       nativeChat: formatOptionalPrimaryShortcutLabel('terminal.toggleNativeChat', keybindings)
     }),
@@ -253,12 +267,9 @@ function TerminalContextMenuItems({
           {isNativeChatView
             ? t(
                 'components.tab.bar.SortableTabContextMenu.switchToTerminalView',
-                'Continue with Terminal Agent'
+                'Continue in terminal'
               )
-            : t(
-                'components.tab.bar.SortableTabContextMenu.switchToChatView',
-                'Continue in Chat UI'
-              )}
+            : t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
           {shortcuts.nativeChat ? (
             <DropdownMenuShortcut>{shortcuts.nativeChat}</DropdownMenuShortcut>
           ) : null}
@@ -266,7 +277,7 @@ function TerminalContextMenuItems({
       ) : canResumeInNewNativeChat ? (
         <DropdownMenuItem onSelect={onResumeInNewNativeChat}>
           <MessageSquare />
-          {t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in Chat UI')}
+          {t('components.tab.bar.SortableTabContextMenu.switchToChatView', 'Continue in chat')}
         </DropdownMenuItem>
       ) : null}
       <DropdownMenuSeparator />
@@ -322,7 +333,34 @@ function TerminalContextMenuItems({
         <DropdownMenuItem onSelect={onCopyAgentSessionId}>
           <Copy />
           {t('components.terminalPane.TerminalContextMenu.copySessionId', 'Copy Session ID')}
+          {shortcuts.copySessionId ? (
+            <DropdownMenuShortcut>{shortcuts.copySessionId}</DropdownMenuShortcut>
+          ) : null}
         </DropdownMenuItem>
+      ) : null}
+      {agentIdCopy ? (
+        <CopyTopoIdMenuItem
+          resolveTopoSessionId={agentIdCopy.resolve}
+          onSettled={agentIdCopy.focusPane}
+          copy={{
+            label: t(
+              'components.terminalPane.TerminalContextMenu.copyTopoSessionId',
+              'Copy Topo Session ID'
+            ),
+            tooltip: t(
+              'components.terminalPane.TerminalContextMenu.topoSessionIdTooltip',
+              "Topo's ID for this agent, separate from the agent CLI's own session ID. Agents use it to refer to each other through Topo."
+            ),
+            copied: t(
+              'components.terminalPane.TerminalContextMenu.topoSessionIdCopied',
+              'Topo session ID copied'
+            ),
+            failed: t(
+              'components.terminalPane.TerminalContextMenu.topoSessionIdCopyFailed',
+              'Unable to copy Topo session ID'
+            )
+          }}
+        />
       ) : null}
       <DropdownMenuItem onSelect={onCopyTerminalId}>
         <Copy />

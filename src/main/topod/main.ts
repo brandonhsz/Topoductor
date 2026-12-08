@@ -1,52 +1,69 @@
 import '../memory/host-malloc-tunables-claim'
+import '../ipc/pty/host-env/inherited-topo-identity-claim'
+import '../layout-owner/server-layout-owner-claim'
+import { readFile } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import process from 'node:process'
-import { main } from './topod-command-startup'
-import { resolveTopodExitCode } from './topod-exit-code'
+import {
+  TOPOD_VERSION,
+  TOPOD_VERSION_FILENAME
+} from '../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { installSiblingDir } from '../../shared/runtime/install-sibling-require'
+import { main } from './serve-startup/topod-command-startup'
+import { resolveTopodExitCode } from './serve-startup/topod-exit-code'
 import { reserveServeStdoutForReadiness } from '../server/serve-stdout-boundary'
-import { runTopodNativePreflightVerdict } from './topod-native-preflight'
+import {
+  evaluateTopodNativePreflightReport,
+  runTopodNativePreflightVerdict
+} from './native-runtime/topod-native-preflight'
 import {
   TOPOD_PROFILE_PREFLIGHT_FLAG,
   TOPOD_STARTUP_PREFLIGHT_FLAG
-} from '../../shared/topod-profile-preflight'
-import { onNodePtyLoadFailure } from '../providers/node-pty-load-failure'
+} from '../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { onNodePtyLoadFailure } from '../providers/pty/node-pty-load-failure'
 import {
   confirmBundledTopodStartupQualified,
   discardBundledTopodStartupQualification,
   forgetBundledTopodStartupQualification,
   preflightBundledTopodStartup,
   runTopodProfilePreflight
-} from './topod-profile-preflight'
-import { assertTopodServerRuntime } from './topod-bundled-runtime'
+} from './runtime-launch/topod-profile-preflight'
+import { assertTopodServerRuntime } from './runtime-launch/topod-bundled-runtime'
 import {
   formatTopodNativePreflightReport,
   TOPOD_NATIVE_PREFLIGHT_FLAG
-} from '../../shared/topod-native-preflight-report'
+} from '../../shared/remote-runtime/topod-distribution/topod-native-preflight-report'
 import {
   TOPOD_CANCEL_MANAGED_STOP_FLAG,
   TOPOD_COMPLETE_MANAGED_STOP_FLAG
-} from '../../shared/topod-stop-request'
+} from '../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   TOPOD_WINDOWS_BREAKAWAY_CONTRACT,
   WINDOWS_BREAKAWAY_LAUNCH_FLAG
-} from '../../shared/windows-breakaway-launch'
-import { runWindowsBreakawayLaunchIfRequested } from '../../shared/windows-breakaway-launcher'
-import { parseArgs } from './topod-command-arguments'
-import { TOPOD_RECLAIM_STALE_LOCK_FLAG } from '../../shared/topod-stale-lock-reclaim'
+} from '../../shared/remote-runtime/topod-lifecycle/windows-breakaway-launch'
+import { runWindowsBreakawayLaunchIfRequested } from './runtime-launch/windows-breakaway-launcher'
+import { parseArgs } from './serve-startup/topod-command-arguments'
+import { TOPOD_RECLAIM_STALE_LOCK_FLAG } from '../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
+import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal-listener-guard'
+import { probeRustPtyHostReadiness } from '../pty/rust-pty-host/rust-pty-binary-path'
+import { TOPOD_STARTUP_FAILURE_PREFIX } from '../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 
-// A resolved plain-Node module graph proves the build guard; skip probes, ports and data-root locks.
-if (process.argv.includes('--topod-smoke-load-check')) {
-  process.exit(0)
-}
+// A fatal V8 trap must crash, never spin on a JS fault-signal listener.
+installFatalSignalListenerGuard()
 
 function failStartup(error: unknown): void {
-  console.error('topod: failed to start:', error)
+  console.error(TOPOD_STARTUP_FAILURE_PREFIX, error)
   // Distinguish configuration refusals so supervisors cannot restart-spin on them.
   process.exit(resolveTopodExitCode(error))
 }
 
-// One-shot launch and stop commands must skip server startup and preflights.
-if (process.argv[2] === '--topod-structured-provider-load-check') {
-  void import('./topod-structured-provider-smoke')
+// A resolved plain-Node module graph proves the build guard; skip probes, ports and data-root locks.
+if (process.argv.includes('--topod-smoke-load-check')) {
+  // Activation loads lazily at startup; load it here so the guard still covers its graph.
+  void import('../backend/core-runtime-activation').then(() => process.exit(0), failStartup)
+} else if (process.argv[2] === '--topod-structured-provider-load-check') {
+  // One-shot launch and stop commands must skip server startup and preflights.
+  void import('./native-runtime/topod-structured-provider-smoke')
     .then(({ smokeLoadTopodStructuredProviders }) => smokeLoadTopodStructuredProviders())
     .then(() => process.exit(0))
     .catch(failStartup)
@@ -56,20 +73,43 @@ if (process.argv[2] === '--topod-structured-provider-load-check') {
   process.argv[2] === TOPOD_COMPLETE_MANAGED_STOP_FLAG ||
   process.argv[2] === TOPOD_CANCEL_MANAGED_STOP_FLAG
 ) {
-  void import('./topod-managed-stop-command').then(({ runTopodManagedStopCommandAndExit }) =>
-    runTopodManagedStopCommandAndExit(process.argv.slice(2))
+  void import('./host-lifecycle/managed-stop/topod-managed-stop-command').then(
+    ({ runTopodManagedStopCommandAndExit }) =>
+      runTopodManagedStopCommandAndExit(process.argv.slice(2))
   )
 } else if (process.argv[2] === TOPOD_RECLAIM_STALE_LOCK_FLAG) {
-  void import('./topod-stale-lock-reclaim').then(({ runTopodStaleLockReclaimCommandAndExit }) =>
-    runTopodStaleLockReclaimCommandAndExit(process.argv.slice(2))
+  void import('./instance-lock/topod-stale-lock-reclaim').then(
+    ({ runTopodStaleLockReclaimCommandAndExit }) =>
+      runTopodStaleLockReclaimCommandAndExit(process.argv.slice(2))
   )
 } else {
   startTopodProcess()
 }
 
+async function readTopodCliVersion(): Promise<string> {
+  try {
+    const raw = (
+      await readFile(join(installSiblingDir(dirname(__filename)), TOPOD_VERSION_FILENAME), 'utf8')
+    ).trim()
+    if (raw) {
+      return raw
+    }
+  } catch {
+    // Fall back to the compiled version constant when `.version` is absent (dev runs).
+  }
+  return TOPOD_VERSION
+}
+
 function startTopodProcess(): void {
   try {
     const argv = process.argv.slice(2)
+    if ((argv.includes('--version') || argv.includes('-v')) && parseArgs(argv).version) {
+      void readTopodCliVersion().then((version) => {
+        process.stdout.write(`${version}\n`)
+        process.exit(0)
+      }, failStartup)
+      return
+    }
     if ((argv.includes('--help') || argv.includes('-h')) && parseArgs(argv).help) {
       void main(argv).catch(failStartup)
       return
@@ -77,11 +117,12 @@ function startTopodProcess(): void {
     assertTopodServerRuntime()
     const flag = process.argv[2]
     if (flag === TOPOD_NATIVE_PREFLIGHT_FLAG && process.argv.length === 3) {
-      void import('./node-pty-precondition').then(({ checkNodePtyPrecondition }) => {
-        const verdict = checkNodePtyPrecondition()
-        const report = formatTopodNativePreflightReport(verdict.status, verdict.reason ?? null)
-        process.stdout.write(`${report}\n`, () => process.exit(0))
-      }, failStartup)
+      void evaluateTopodNativePreflightReport()
+        .then(({ status, reason }) => {
+          const report = formatTopodNativePreflightReport(status, reason)
+          process.stdout.write(`${report}\n`, () => process.exit(0))
+        })
+        .catch(failStartup)
     } else if (
       (flag === TOPOD_STARTUP_PREFLIGHT_FLAG && process.argv.length === 4) ||
       (flag === TOPOD_PROFILE_PREFLIGHT_FLAG &&
@@ -98,11 +139,15 @@ function startTopodProcess(): void {
       // Stdout is the readiness API; send incidental diagnostics to stderr.
       reserveServeStdoutForReadiness()
       void preflightBundledTopodStartup()
-        .then((qualified) => {
+        .then(async (qualified) => {
           onNodePtyLoadFailure(() => void discardBundledTopodStartupQualification())
-          // Probe before deferred node-pty loading can crash this process; a slot qualified on this
-          // unchanged host passed it on its last launch.
-          if (runTopodNativePreflightVerdict({ qualified }) !== 'ok') {
+          // Probe before deferred node-pty loading can crash this process; skip when a slot already
+          // qualified on this unchanged host or the Rust topo-terminal-host binary passes its probe.
+          const rustPtyHost = qualified ? 'ready' : await probeRustPtyHostReadiness()
+          if (
+            runTopodNativePreflightVerdict({ qualified: rustPtyHost === 'ready', rustPtyHost }) !==
+            'ok'
+          ) {
             forgetBundledTopodStartupQualification()
           }
           return main()

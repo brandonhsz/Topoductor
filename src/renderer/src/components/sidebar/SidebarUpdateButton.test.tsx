@@ -2,15 +2,17 @@
 import type React from 'react'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { UpdateStatus } from '../../../../shared/update-status-types'
-import { getUpdateCheckClickOptions } from '@/lib/update-check-click-options'
+import type { UpdateStatus } from '../../../../shared/updater/update-status-types'
+import { getUpdateCheckClickOptions } from '@/app-shell/updates/update-check-click-options'
 import { useAppStore } from '../../store'
 import { TooltipProvider } from '../ui/tooltip'
-import { UpdateCard } from '../UpdateCard'
+import { UpdateCard } from '../maintenance/update-card/UpdateCard'
 import { SidebarUpdateButton } from './SidebarUpdateButton'
 
 const mocks = vi.hoisted(() => ({ web: false }))
-vi.mock('@/lib/web-client-location', () => ({ isWebClientLocation: () => mocks.web }))
+vi.mock('@/app-shell/platform/web-client-location', () => ({
+  isWebClientLocation: () => mocks.web
+}))
 
 const VERSION = '1.4.300'
 const check = vi.fn()
@@ -247,6 +249,8 @@ describe('SidebarUpdateButton', () => {
     const button = updateButton(/ready/i)
     fireEvent.click(button)
     await act(async () => {})
+    // The tooltip opens on focus only when the keyboard moved it there.
+    fireEvent.keyDown(window, { key: 'Tab' })
     fireEvent.focus(button)
 
     expect((await screen.findAllByText(/disk is full/)).length).toBeGreaterThan(0)
@@ -261,8 +265,9 @@ describe('SidebarUpdateButton', () => {
 
     setStatus({ state: 'downloaded', version: VERSION, installing: true })
     setStatus({ state: 'downloaded', version: VERSION })
+    fireEvent.keyDown(window, { key: 'Tab' })
     fireEvent.focus(updateButton(/ready/i))
-    await act(async () => {})
+    expect((await screen.findAllByText(/restart to install/)).length).toBeGreaterThan(0)
     expect(screen.queryAllByText(/disk is full/)).toHaveLength(0)
   })
 

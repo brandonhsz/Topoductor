@@ -27,9 +27,9 @@ export type AutomationApprovalStep = {
   title: string
   detail?: string
   /** Defaults to Approve / Reject. */
-  choices?: string[]
+  choices?: readonly string[]
   /** Choices that stop the run; defaults to Reject when choices are defaulted. */
-  stopChoices?: string[]
+  stopChoices?: readonly string[]
   /** Unanswered approvals stop the run after this long; absent waits indefinitely. */
   timeoutMinutes?: number
 }
@@ -42,11 +42,11 @@ const MAX_APPROVAL_CHOICES = 6
 const STEP_ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/
 const DEFAULT_APPROVAL_CHOICES = ['Approve', 'Reject']
 
-export function approvalStepChoices(step: AutomationApprovalStep): string[] {
+export function approvalStepChoices(step: AutomationApprovalStep): readonly string[] {
   return step.choices?.length ? step.choices : DEFAULT_APPROVAL_CHOICES
 }
 
-export function approvalStepStopChoices(step: AutomationApprovalStep): string[] {
+export function approvalStepStopChoices(step: AutomationApprovalStep): readonly string[] {
   return step.stopChoices ?? (step.choices?.length ? [] : ['Reject'])
 }
 

@@ -1,9 +1,9 @@
 import { ActivityIndicator, Text, View, type StyleProp, type TextStyle } from 'react-native'
 import { PairingProgress } from './pairing-visuals'
 import { pairingApprovalCodeOf } from './pairing-approval-wait'
-import { colors, spacing, typography } from '../theme/mobile-theme'
-import { themedStyleSheet } from '../theme/themed-styles'
-import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { spacing, typography } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 
 /** Pairing progress, or the approval code while the desktop holds this phone. */
@@ -27,7 +27,8 @@ export function PairingProgressOrApproval(props: {
 
 /** The desktop holds this phone until someone there approves it; pairing resumes by itself. */
 export function PairingApprovalWaiting({ approvalCode }: { approvalCode: string }) {
-  useMobileColorScheme()
+  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   return (
     <View style={styles.container} accessibilityLiveRegion="polite">
@@ -52,7 +53,7 @@ export function PairingApprovalWaiting({ approvalCode }: { approvalCode: string 
   )
 }
 
-const styles = themedStyleSheet(() => ({
+const stylesSheet = themedStyleSheet((colors) => ({
   container: {
     alignItems: 'center',
     gap: spacing.sm

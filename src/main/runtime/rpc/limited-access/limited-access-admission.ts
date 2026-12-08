@@ -1,5 +1,5 @@
-import type { LimitedPairedAccess } from '../rpc-caller-scope'
-import type { RpcMethodPermission } from '../rpc-method-permission'
+import type { LimitedPairedAccess } from '../callers/rpc-caller-scope'
+import type { RpcMethodPermission } from '../callers/rpc-method-permission'
 import { limitedAccessRuleFor } from './limited-access-method-rules'
 import {
   createLimitedAccessOwnership,

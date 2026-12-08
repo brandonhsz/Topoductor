@@ -2,8 +2,8 @@
 
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../../shared/constants'
-import type { GlobalSettings } from '../../../../../shared/global-settings-types'
+import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
+import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import {
   NEUTRAL_SUPPORTED_FAN_STATUS_FIELDS,
   type FanControlApi,
@@ -27,7 +27,7 @@ const confirmDialog = vi.hoisted(() => ({
   answer: true,
   confirm: vi.fn<(options: ConfirmOptions) => Promise<boolean>>()
 }))
-vi.mock('@/components/confirmation-dialog-context', () => ({
+vi.mock('@/components/dismiss/confirmation/confirmation-dialog-context', () => ({
   useConfirmationDialog: () => confirmDialog.confirm
 }))
 
@@ -187,7 +187,7 @@ describe('FanSmartModeSetting search', () => {
   it('lists no fan entries off macOS, where the row renders nothing', async () => {
     expect(fanEntries(getGeneralPaneSearchEntries({ includeFans: false }))).toHaveLength(0)
     const { buildSettingsNavigationMetadata } =
-      await import('@/hooks/useSettingsNavigationMetadata')
+      await import('@/components/settings/navigation/useSettingsNavigationMetadata')
     const generalEntries = (isMac: boolean): SettingsSearchEntry[] =>
       buildSettingsNavigationMetadata({
         isMac,

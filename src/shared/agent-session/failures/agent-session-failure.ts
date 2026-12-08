@@ -3,11 +3,11 @@ import {
   readAttachmentProblem,
   type AgentSessionAttachmentProblem
 } from './agent-session-failure-details'
-import type { AgentSessionAccountKind } from '../agent-session-availability'
+import type { AgentSessionAccountKind } from './agent-session-availability'
 import {
   readAgentSessionArgumentProblem,
   type AgentSessionArgumentProblem
-} from '../agent-session-argument-problem'
+} from './agent-session-argument-problem'
 import {
   readAgentSessionUsageLimit,
   type AgentSessionUsageLimit
@@ -15,13 +15,13 @@ import {
 import {
   readAgentSessionRequestTimeout,
   type AgentSessionRequestTimeout
-} from '../agent-session-request-timeout'
-import { structuralValuesEqualIgnoringUndefined } from '../../structural-value-equality'
+} from './agent-session-request-timeout'
+import { structuralValuesEqualIgnoringUndefined } from '../../collections/structural-value-equality'
 import {
   readAgentSessionRefusalReference,
   type AgentSessionRefusalReference
 } from './agent-session-wire-refusals'
-import { sliceAtCodeUnitLimit } from '../../surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 // Write typed facts with legacy text/reason sentences that released clients print directly. Set provider detail only at composition; later strings cannot prove authorship.
 
 /** One per situation with its own honest next step; a new one needs copy before it compiles. */
@@ -29,6 +29,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   /** Only an observed exit: the provider stopped while starting. */
   'providerStartFailed',
   'savedConversationMissing',
+  'claudeBackgroundSessionOwned',
   /** A start that did not land, with no one to blame: Topo's fault, a failed spawn, a close. */
   'startFailed',
   'notSignedIn',
@@ -42,12 +43,18 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'historyInOtherAccount',
   'claudeAccountFolderMissing',
   'claudeAccountSetupFailed',
+  /** Codex's System Default ~/.codex was missing when a shared server would start in it. */
+  'codexSystemHomeMissing',
   'agentCommandNotRunnable',
   'runtimeNotInstalled',
   /** AGY lists its available permission modes and omits Auto on this host or account. */
   'autoPermissionUnavailable',
   /** The agent refuses Full access while it runs as root. */
   'fullAccessAsRoot',
+  /** A bot's tools would run without its limits: Topo's plugin for the agent is off. */
+  'botToolsNeedStatusHooks',
+  /** A bot's tools would run without its limits: the agent's shared process kept an older plugin. */
+  'botToolsGatewayOutdated',
   /** Topo's own launch preparation on the host failed before any agent process was spawned. */
   'launchPreparationFailed',
   'conversationOpenInTerminal',
@@ -55,6 +62,11 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'providerExited',
   'restartFailed',
   'providerRejected',
+  'providerUnavailable',
+  'providerSafetyStopped',
+  'providerResponseFailed',
+  'permissionCheckUnavailable',
+  'contextFull',
   'pluginInputRequired',
   'modelUnavailable',
   /** The agent had no model when the message reached it; why (selection, sign-in) is unknown. */
@@ -95,6 +107,7 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'previousExitUnverifiable',
   /** The agent could not reopen the chat's saved session, so a fresh one without its memory continues it. */
   'sessionNotRestored',
+  'sessionRestoredWithHistory',
   'sessionBackendChanged'
 ] as const
 export type AgentSessionFailureKind = (typeof AGENT_SESSION_FAILURE_KINDS)[number]
@@ -105,6 +118,10 @@ export function isAgentSessionFailureKind(value: unknown): value is AgentSession
 
 /** Kinds only a status row reports: none is ever why a message was not sent. */
 const STATUS_ROW_ONLY_FAILURE_KINDS = [
+  'providerUnavailable',
+  'providerSafetyStopped',
+  'providerResponseFailed',
+  'permissionCheckUnavailable',
   'compactionFailed',
   'compactionUnconfirmed',
   'cancelUnconfirmed',
@@ -116,6 +133,7 @@ const STATUS_ROW_ONLY_FAILURE_KINDS = [
   'usageLimitReached',
   'previousExitUnverifiable',
   'sessionNotRestored',
+  'sessionRestoredWithHistory',
   'sessionBackendChanged'
 ] as const satisfies readonly AgentSessionFailureKind[]
 
@@ -215,19 +233,7 @@ export function providerDiagnostic(
 
 export function agentSessionFailureFact<TKind extends AgentSessionFailureKind>(
   kind: TKind,
-  extra: {
-    account?: AgentSessionAccountKind
-    detail?: ProviderDiagnostic
-    refusal?: AgentSessionRefusalReference
-    attachment?: AgentSessionAttachmentProblem
-    retry?: AgentSessionProviderRetry
-    usageLimit?: AgentSessionUsageLimit
-    argumentProblem?: AgentSessionArgumentProblem
-    neverReachedAgent?: true
-    backgroundStop?: AgentSessionBackgroundStop
-    requestTimeout?: AgentSessionRequestTimeout
-    agentUpdate?: string
-  } = {}
+  extra: Omit<AgentSessionFailureFact, 'kind'> = {}
 ): AgentSessionFailureFact & { kind: TKind } {
   // Re-bounded here, so no writer can store more than the cap however it built the detail.
   const detail = extra.detail

@@ -1,5 +1,7 @@
-import type { PairingOfferUnavailableReason } from '../runtime/rpc/server/runtime-rpc-pairing-types'
-import type { TopodHealth } from '../topod/topod-health'
+import type {
+  TopodHealth,
+  PairingOfferUnavailableReason
+} from '../../shared/remote-runtime/topod-distribution/topod-health-types'
 import { describePtyProcessCeiling } from '../../shared/terminal/pty/native-process/pty-process-ceiling-state'
 
 export type ServePairingUnavailableReason = PairingOfferUnavailableReason | 'disabled_by_operator'

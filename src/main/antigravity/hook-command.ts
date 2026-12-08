@@ -27,12 +27,7 @@ export function getAntigravityPosixManagedCommand(
   const command = wrapPosixHookCommand(
     scriptPath,
     { TOPO_ANTIGRAVITY_EVENT: event.eventName },
-    // Outside a Topo pane, skip the script's shell and python3 start on every agy event.
-    {
-      fallbackStdout: getAntigravityNoOpStdout(event.eventName),
-      requiredEnvVar: 'TOPO_PANE_KEY',
-      stdinMayStayOpen: true
-    }
+    { fallbackStdout: getAntigravityNoOpStdout(event.eventName), stdinMayStayOpen: true }
   )
   // ACP hosts tokenize the command into argv; the shell must be the executable, not `if`.
   return `/bin/sh -c ${quotePosixShell(`${HOOK_PARENT_CAPTURE}${command}`)}`
@@ -40,7 +35,6 @@ export function getAntigravityPosixManagedCommand(
 
 export function getAntigravityManagedCommand(scriptPath: string, event: AntigravityEvent): string {
   if (process.platform === 'win32') {
-    // A guarded command exits 0 when the script is missing instead of failing or hanging agy.
     return wrapWindowsGuardedBatchHookCommand(getAntigravityWindowsWrapperScriptPath(event), {
       fallbackStdout: getAntigravityNoOpStdout(event.eventName),
       stdinMayStayOpen: true

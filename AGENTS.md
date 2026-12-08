@@ -7,6 +7,8 @@
 > [!IMPORTANT]
 > Run `pnpm check:changed` after your last edit/rebase, right before every push. Never `--no-verify`.
 
+- **While iterating**: run only what you touched: `pnpm test <file.test.ts> --maxWorkers=2`, `pnpm tc:node|tc:web|tc:cli`, `pnpm exec oxlint <files>`, `pnpm exec oxfmt --write <files>`. Transitive tests and the full suite are CI's job.
+
 If selection fans out excessively, use scoped checks and report limits. Use the PR base (default `origin/main`; `TOPO_CODE_QUALITY_BASE=<ref>` for stacks). `--base=HEAD` and dirty-only checks provide incremental evidence only.
 
 # Don't Poll the CI
@@ -30,6 +32,7 @@ All UI work — layout, color, typography, spacing, component selection, UX beha
 - Rebuild modified launch-policy code before running an app (stale build wrappers are not safe).
 - Use the `$electron` skill and Playwright CDP for rendered Topo UI checks. Do not use computer-use for Topo UI validation.
 - Screenshot presentational components without Electron: `pnpm fixtures:shot <id>` ([fixtures](docs/agents-md-refs/component-fixtures.md)).
+- Screenshots/GIFs: dev build with seeded data, fixtures or mockups only; never real data.
 
 # Code Style
 

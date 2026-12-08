@@ -1,6 +1,6 @@
 /** Classify legacy relay installs (≤1.4.224) left by older clients; Topo no longer builds/deploys them. Retire this inventory with the host census. */
-import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../shared/topod-artifacts'
-import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../shared/remote-bundle-artifacts'
+import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { OPENCODE_SQLITE_READER_FILENAME } from '../../../../shared/remote-runtime/topod-distribution/remote-bundle-artifacts'
 
 type RelayArtifact = {
   filename: string

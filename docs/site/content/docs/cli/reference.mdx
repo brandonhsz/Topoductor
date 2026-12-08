@@ -1,6 +1,6 @@
 ---
 title: Topo CLI reference
-description: Commands, selectors, and agent-friendly patterns for driving Topo from a shell.
+description: Complete Topo CLI reference covering selectors, hosts, worktrees, terminals, agents, browser automation, Linear, artifacts, and automations.
 ---
 
 import { Callout } from '@/components/docs/prose'
@@ -37,6 +37,8 @@ If Topo is not already running:
 topo open --json
 topo status --json
 ```
+
+`topo open` starts Topo without taking keyboard focus from the app you're using. If a Topo window is already open, it does nothing.
 
 Use `--json` when another tool will parse the result. Human-readable output is for quick terminal checks.
 
@@ -80,10 +82,17 @@ It removes the target the same way Settings does, so the passive `~/.ssh/config`
 topo open --json
 topo status --json
 topo serve --port 6768 --bind 100.64.1.20 --pairing-address 100.64.1.20 --json
+topo serve --supervise --json
+topo serve service install --port 6768 --dry-run
+topo serve service status --json
+topo serve service uninstall --json
+topo serve restore resume --json
 ```
 
 `topo serve` starts a runtime server in the foreground without opening the desktop window. Use it for [Remote Topo Servers](/docs/remote-servers) or headless environments, and stop it with `Ctrl-C`. It accepts clients from localhost, LAN and Tailscale addresses; add `--allow-public` to accept public internet addresses too.
 Use `--bind <literal-ip>` to choose the listening interface; `--pairing-address` changes the address advertised to clients.
+
+`topo serve --supervise` is for service managers: the server restarts itself with growing delays instead of exiting when it stops, waits while an update replaces the app, and gives up after repeated failures. `topo serve service install` writes a per-user LaunchAgent (macOS) or systemd user unit (Linux) that runs `topo serve --supervise --no-pairing` for this profile; `topo serve service status` reports whether it is running, and `topo serve service uninstall` stops and removes it. `topo serve restore resume` clears a pause on automatic terminal restores and lists restores an older client asked for. None of these are available on Windows yet, and the service and supervisor commands need the Topo app installed on the machine. See [Remote Topo Servers → `topo serve` as a service](/docs/remote-servers#topo-serve-as-a-service).
 
 ## Repos
 
@@ -94,11 +103,27 @@ topo repo add --path /abs/path/to/folder --kind folder --json
 topo repo show --repo id:<repoId> --json
 topo repo set-base-ref --repo id:<repoId> --ref origin/main --json
 topo repo search-refs --repo id:<repoId> --query main --limit 10 --json
+topo repo hide --repo id:<repoId> --json
+topo repo unhide --repo id:<repoId> --json
 ```
 
 Set the repo base ref before creating lots of worktrees so new tasks branch from the right place by default.
 
+`repo hide` takes a project out of the sidebar, project pickers and the workspace switcher without stopping anything: its terminals, agents and automations keep running, `repo list` still lists it with `hiddenAt` set, and commands that name it keep working. Hiding applies to one host's copy of a project; add `--host <host>` to pick which copy when it is set up on several. On a paired Topo server the setting lives on that server, so hiding a project there hides it for everyone connected to it. `repo unhide`, or the Hidden projects list at the bottom of the sidebar, shows it again.
+
 `repo add` defaults to `--kind git`. Use `--kind folder` to open an ordinary directory, including a repo-tool root containing separate Git repositories, as a folder workspace without Git worktrees or source control. With `--environment`, use an absolute path on that Topo server.
+
+## Session search
+
+Search indexed agent transcripts on the selected Topo host from the shell:
+
+```bash
+topo search "rate limit" --scope conversation --limit 20 --json
+topo search "migration" --agent codex --since 2026-08-01T00:00:00Z --sort newest --json
+topo search --index-status --json
+```
+
+Quote a multi-word query or pass `--query "<text>"`. `--scope conversation` and `--scope all` (default) search user and assistant turns (excluding tool output). `--fresh` refreshes the index before searching; `--limit`, `--cursor`, `--agent`, `--path`, `--since` (ISO 8601 timestamp with offset), and `--sort relevance|newest` narrow or page results. `--index-status` reports indexing state without running a query. Searches run against one host — this machine by default, or a paired server via `--environment <selector>`.
 
 ## Worktrees
 
@@ -146,6 +171,16 @@ Omitting a flag leaves its link unchanged. On `set`, literal `null` clears only 
 
 Folder-based repositories can store numeric links through these commands, but a number does not supply a provider host or project. Without existing source context or a stored remote, pasted GitLab URLs are refused and provider details or clickable links may be unavailable. These flags use fields already supported by the runtime; an older runtime that predates a field may ignore it, so check `worktree show --json` after writing to an older host.
 
+### Workspace cleanup
+
+```bash
+topo workspace cleanup preview --json
+topo workspace cleanup run --json
+topo workspace cleanup report --json
+```
+
+`preview` shows what your cleanup rules would remove now and why every other workspace stays. `run` applies the rules now: each workspace is checked again right before removal and nothing is forced. `report` lists recent runs and when the next one is due. With no rule on, nothing is removed. With **Delete Topo chats when a workspace is deleted** (Settings > Agents, on by default for new installs) on, `run` also deletes Topo chats from workspaces that no longer exist; **Delete Claude Code and Codex history when a workspace is deleted** does the same for those agents' transcripts. Rules are opt-in and set in Topo settings — these commands never change them; see [Automatic workspace cleanup](/docs/model/worktrees#automatic-workspace-cleanup) before enabling them. Add `--environment <id>` to run them on a paired server.
+
 ## Ports
 
 ```bash
@@ -178,8 +213,8 @@ topo reference find STA-1234 --json
 Choose an agent from `find`, then use its exact address:
 
 ```bash
-topo terminal send --terminal '<terminal-from-find>' --text 'Status?' --enter
-topo orchestration send --to '<mailbox-from-find>' --subject 'Status?' --type question
+topo orchestration send --to '<terminal-from-find>' --subject 'Status' --body 'Status?' --type question
+topo orchestration send --to '<mailbox-from-find>' --subject 'Status' --body 'Status?' --type question
 ```
 
 Mailboxes are `dispatch:<id>` or `topo_session_id:<id>`; a `run:<id>` addresses a coordinator. Find never sends messages or assigns ownership. Adding references from a shell does not associate that shell with an agent.
@@ -192,7 +227,7 @@ topo terminal show --terminal <handle> --json
 topo terminal read --terminal <handle> --json
 topo terminal read --terminal <handle> --screen --json
 topo terminal read --terminal <handle> --cursor <cursor> --limit 1000 --json
-topo terminal send --terminal <handle> --text "continue" --enter --json
+topo terminal send --terminal <handle> --text "npm test" --enter --json
 topo terminal wait --terminal <handle> --for tui-idle --timeout-ms 300000 --json
 topo terminal create --worktree active --title "tests" --command "npm test" --json
 topo terminal split --terminal <handle> --direction horizontal --command "npm run dev" --json
@@ -223,6 +258,44 @@ By default, `terminal read` returns the accumulated output stream with terminal 
 
 For long output, use cursor reads. Save `nextCursor` from one stream read, then pass it back with `--cursor` to fetch only new output.
 
+## Installed agents
+
+```bash
+topo agent installed --json
+topo agent installed --worktree active
+```
+
+Lists the agent CLIs Topo detects on the host that can start: agents turned off in Settings → Agents are left out, and ones set up there with a custom command are included. Each `id` is what `--agent` takes in `topo agent launch` and `topo worktree create`, and `default` marks the default agent. For running agents, use `agent list`. `--worktree` checks where that workspace runs agents, such as its SSH host or WSL distro; a stopped WSL distro is not started to check.
+
+## Launch an agent in an existing workspace
+
+```bash
+topo agent launch --agent codex --json
+topo agent launch --agent codex --model <model-id> --effort high --prompt "Write the design doc" --json
+topo agent launch --agent claude --worktree path:/projects/myapp --focus --json
+```
+
+`agent launch` starts an agent the same way a new agent tab does: as a structured chat when your [Chat UI](/docs/agents/native-chat) setting is on and the agent and host support it, otherwise as a terminal. The result says which surface opened (`outcome.kind`) and why. `--worktree` defaults to the worktree or folder workspace containing the current directory; for a brand-new checkout use `topo worktree create --agent`. `--model` and `--effort` (which requires `--model`) apply to either surface, and the tab opens without stealing focus unless you pass `--focus`. If the launch reply is lost, re-issue the same command from the same directory on the same host with `--retry-launch <operationId>` rather than starting a second agent.
+
+## Agents by ID
+
+```bash
+topo agent list --json
+topo agent show topo_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
+topo agent read topo_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --limit 10
+topo agent read topo_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 --json
+topo agent send topo_session_id:3540ecf3-47c3-4876-b825-81bf5d6b3595 "Run the tests again" --json
+topo agent wait 0d6f3f0e-6b0d-4b8e-9d4c-3f2a1b0c9d8e --timeout 300 --json
+```
+
+Every agent, chat or terminal, has a Topo session ID (`topo_session_id:<id>`), what Copy Topo Session ID copies. `agent list` lists agents in this host's workspaces with their IDs; a terminal agent shows none until it first reports to Topo. A chat keeps its ID across `/clear`; a terminal agent gets a new one. IDs belong to the host that runs the agent: agents on other hosts are not listed, and the output names those hosts with the `--environment` that lists them. A finished terminal agent stays listed as `done` while asleep, even after Topo restarts, unless it was reopened and slept again before doing anything new. An agent put to sleep mid-turn is not listed. After reopening, a terminal agent reappears only once it reports to Topo (for Codex, on its next turn). `agent read` still reads it in all these cases. `agent show` shows a listed sleeping agent's last state and where it wakes when its workspace is reopened.
+
+`agent read` reads the conversation, not a screen: a chat's history, or a terminal agent's own transcript. The agent need not be running and reading never starts it. A terminal agent can be read while Topo knows where its transcript is (it is open, or asleep in a workspace; on Windows, a sleeping WSL agent only once its tab is reopened). The read can start with a state (`state` in `--json`) for the latest turn its own history records: `working` means that history shows an unfinished turn, so its reply may not be there yet, and `done` means the turn ended with its reply in the read. A terminal agent that exited mid-turn may keep reading `working`; check `topo agent show`. No state means unknown, never done. `agent list` and `agent show` report the last state known to Topo, which may differ. To send an agent Topo mail, use `topo orchestration send` with its terminal handle (a terminal agent) or `topo_session_id:<id>` (a chat), not `topo terminal send`; a sleeping terminal agent can't be messaged, so reopen its workspace first.
+
+`agent send` sends a message to a chat agent on the host it runs on (add `--environment <host>` for a paired host). A busy chat queues it behind its current turn; `--now` steers the running turn instead. It reports the message as accepted, which means the chat took it, not that the agent read or answered it, and prints a request ID. Terminal agents are refused. If the reply is lost, rerun the exact command with `--retry-request <request-id>`: it only replays that send, never sends twice, and is refused once the host no longer keeps its receipt (normally up to about 30 days, on the same host and from the same caller).
+
+`agent wait <request-id>` waits, up to `--timeout` seconds (default 60, at most 600), for the turn that took that message, on the same host as the send. `done` means that turn ended, with its outcome; only `success` means it answered, and `shared` means the message joined a turn another message opened. `timed_out` means it is still queued or running; `unproven` means Topo can't tell which turn handled it; `fenced` means the chat's conversation was replaced; `refused` means the agent refused it before any turn. It exits 0 only for `done`, 2 for `timed_out` and 1 otherwise.
+
 ## Chats
 
 ```bash
@@ -241,11 +314,11 @@ topo file diff src/App.tsx --staged --worktree active --json
 topo file open-changed --mode both --worktree active --json
 ```
 
-Paths are relative to the selected worktree. `--line` and `--column` are 1-based; a column requires a line. Positions are applied when you select the file, or immediately with `--focus`. Markdown switches to source view for positioning. Older hosts open the file without positioning. `open-changed` reads git status and opens changed files in edit, diff, or both modes. Tabs open without changing what you are looking at; pass `--focus` to be brought to them.
+Paths are relative to the selected worktree; a leading `./` resolves from the current directory locally. `--line` and `--column` are 1-based; a column requires a line. Positions are applied when you select the file, or immediately with `--focus`. Markdown switches to source view for positioning. Older hosts open the file without positioning. `open-changed` reads git status and opens changed files in edit, diff, or both modes. Tabs open without changing what you are looking at; pass `--focus` to be brought to them.
 
 ## Built-in browser
 
-Browser commands control Topo's embedded browser tab for the selected worktree. They do not control Chrome, Safari, or the Topo desktop UI.
+Browser commands control Topo's embedded browser tab for the selected worktree. They do not control Chrome, Safari, or the Topo desktop UI. A chat agent's untargeted commands use its chat workspace when Topo can resolve it, even if the agent runs outside that folder. If the workspace cannot be resolved, pass `--worktree` or run from the intended workspace folder; commands acting on an existing page can instead use `--page` with an ID from `topo tab list --json`.
 
 Use a snapshot -> act -> snapshot loop:
 
@@ -258,7 +331,7 @@ topo wait --text "Welcome" --worktree active --json
 topo screenshot --worktree active --json
 ```
 
-Refs such as `@e3` come from `snapshot`. Re-snapshot after navigation, tab switches, clicks that change the page, and any stale-ref error.
+Refs such as `@e3` come from `snapshot`. Re-snapshot after navigation, tab switches, clicks that change the page, and any stale-ref error. For supported page actions, add `--expect-url <absolute-url>` to refuse the action if the page has moved to another URL. The comparison includes the path, query, fragment, and trailing slash. This is a URL precondition, not a lock or proof of page identity; it does not check iframe content. Older hosts that cannot enforce it refuse the flag.
 
 `snapshot --interactive` lists only controls and links, `--delta` returns only what changed since the last `--delta` snapshot, and `--selector <css>` or `--depth <n>` narrow the tree. `screenshot` and `full-screenshot` save the image where the CLI runs and print its path; `screenshot` is in CSS pixels in Topo's desktop browser.
 
@@ -291,6 +364,7 @@ Use `topo computer` for native desktop apps outside the built-in browser:
 ```bash
 topo computer permissions --json
 topo computer list-apps --json
+topo computer launch-app Safari --json
 topo computer get-app-state --app com.apple.Safari --json
 topo computer click --app com.apple.Safari --element-index 12 --json
 topo computer paste-text --app com.apple.Safari --text "hello" --json
@@ -321,6 +395,17 @@ Coordinates are normalized from `0` to `1`. Prefer `tap` for single taps, and us
 
 The `topo linear` surface is what agents use via the `topo-linear` skill (legacy install name `linear-tickets` still works). Prefer `--json`. Linked worktrees resolve with `--current`.
 
+### Connect
+
+Each Topo host keeps its own Linear connection. For a paired server, add it in Topo under Settings > Integrations > Linear, with that server picked in the Host menu. Or connect a paired server, headless server or recipe VM from its own shell, with the API key on stdin:
+
+```bash
+printf %s "$LINEAR_API_KEY" | topo linear connect
+printf %s "$LINEAR_API_KEY" | topo linear connect --json
+# PowerShell
+$env:LINEAR_API_KEY | topo linear connect
+```
+
 ### Read
 
 ```bash
@@ -334,9 +419,15 @@ topo linear team list --json
 topo linear team states --team ENG --json
 topo linear team labels --team ENG --json
 topo linear project list --query launch --json
+topo linear view list --model issue --json
+topo linear view show https://linear.app/acme/view/release-blockers-b2d9e46c90d1 --json
+topo linear view issues <view-id|url> --limit 50 --json
+topo linear view projects <view-id|url> --json
 ```
 
 `--full` expands comments, children, attachments, relations, and activity. Section flags (`--comments`, `--children`, `--attachments`, `--relations`, `--activity`) work individually.
+
+`topo linear view` reads Linear custom views. `view show`, `view issues`, and `view projects` take a view UUID, slug, or `https://linear.app/<org>/view/...` URL; `view issues` needs an issue view and `view projects` a project view.
 
 ### MCP-style write
 
@@ -362,9 +453,13 @@ topo linear estimate set --current --to 3 --json
 topo linear due-date set --current --to 2026-08-01 --json
 topo linear label add --current --label backend --json
 topo linear comment add --current --body "Investigating regression" --json
+topo linear comment edit <commentId> --body "Investigating the regression" --json
+topo linear comment delete <commentId> --json
 topo linear attach --current --url https://example.com/repro --title "Repro" --json
 topo linear create --title "Flaky login test" --team ENG --priority high --json
 ```
+
+`comment edit` and `comment delete` target the exact Linear comment ID; `comment rm` is an alias for delete. Use `--body-file <path|->` with edit when the replacement text comes from a file or standard input.
 
 Run `topo linear --help` or `topo skills get topo-linear` for the version-matched list. Pass an explicit issue id (e.g. `ENG-123`) when a script may run outside a Topo-linked worktree.
 
@@ -411,7 +506,7 @@ A selection applies to every agent of that provider launched on the host after i
 
 ## Artifacts
 
-Publish HTML or Markdown through the signed-in Topo account. Viewing a public link does not require sign-in; create/list/update/delete do. **Publishing is off by default** — a human must enable **Settings → Artifacts → Allow publishing public artifact links** on the device. There is no CLI flag that grants the gate. `list`, `unshare`, and `delete` stay available so you can audit or revoke links after turning publishing off.
+Publish HTML or Markdown through the signed-in Topo account. Viewing a public link does not require sign-in; create/list/update/delete do. Publishing follows **Settings → Artifacts → Allow publishing public artifact links** on the device: on by default for new profiles, while profiles created before this default keep their previous setting. Only a human can change it; there is no CLI flag that grants the gate. `list`, `unshare`, and `delete` stay available so you can audit or revoke links after turning publishing off.
 
 ```bash
 topo artifacts share ./report.html --json
@@ -424,6 +519,7 @@ topo artifacts delete <id> --json
 ```
 
 - Accepted files: `.html`, `.htm`, `.md`, `.markdown`.
+- Shared artifact content is limited to **10 MiB** per file.
 - `share` stores the edit token in the active Topo profile and does not print it. `update` / `unshare` resolve by the same local path and profile that originally shared the file.
 - `list` is paged (`nextCursor` → `--cursor`). `delete` takes the artifact id from `list` and does not need the original file.
 - Relative HTML assets are not uploaded — share self-contained HTML or absolute asset URLs.
@@ -437,9 +533,25 @@ Scheduled prompts:
 
 ```bash
 topo automations list --json
-topo automations create --name "Daily review" --trigger daily --time 09:00 --prompt "Review open changes" --provider codex --repo id:<repoId> --disabled --json
+topo automations create --name "Daily review" --trigger daily --time 09:00 --prompt "Review open changes" --provider claude --repo id:<repoId> --extra-agent-args="--model opus" --disabled --json
 topo automations run <automationId> --json
 ```
+
+`--extra-agent-args` sets a model or effort for one automation's fresh runs without changing the host's defaults; see [Scheduled automations](/docs/cli/automations#extra-agent-args).
+
+Managed SSH servers:
+
+```bash
+topo environment list --json
+topo environment status --environment <selector> --json
+topo environment update --environment <selector> --json
+topo environment rollback --environment <selector> --json
+topo environment recover --environment <selector> --json
+topo environment stop --environment <selector> --yes --json
+topo environment forget --environment <selector> --yes --json
+```
+
+`--environment` names a managed Topo server this machine deployed over SSH (the same actions as **Settings → Managed servers**); `stop` decommissions a server and `forget` unlinks one whose host is gone. See [SSH worktrees → Managed Topo server](/docs/ssh#managed-topo-server).
 
 Remote runtime environments:
 

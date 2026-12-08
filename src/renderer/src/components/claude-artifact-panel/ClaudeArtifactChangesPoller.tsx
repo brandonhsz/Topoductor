@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react'
 import type { ClaudeArtifactChangesPage } from '../../../../shared/artifacts/claude-artifacts'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useActiveWorkspaceOwnerTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
-import { installWindowVisibilityInterval } from '@/lib/window-visibility-interval'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
 import { useAppStore } from '@/store'
 import {
   CLAUDE_ARTIFACT_CHANGES_INTERVAL_MS,

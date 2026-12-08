@@ -4,7 +4,7 @@ import {
   recordChunkOnlyAntigravityLogsDir
 } from './antigravity-transcript-candidates'
 import { recordAntigravityArtifactPath } from './antigravity-session-artifacts'
-import { ANTIGRAVITY_HISTORY_ROOTS } from '../../../../shared/antigravity-session-origin'
+import { ANTIGRAVITY_HISTORY_ROOTS } from '../../../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import type { AiVaultScanIssue } from '../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -13,10 +13,10 @@ import {
   shouldDescendAntigravityBrainDirectory,
   shouldDescendAntigravityLogsDirectory
 } from './session-scanner-antigravity-paths'
-import { discoverFiles } from '../../session-scanner-discovery'
-import type { AiVaultAgentSource } from '../../session-scanner-agent-sources'
+import { discoverFiles } from '../../discovery/session-scanner-discovery'
+import type { AiVaultAgentSource } from '../../discovery/session-scanner-agent-sources'
 import type { AiVaultScanOptions, SessionFileDiscovery } from '../../session-scanner-types'
-import { scopeWalksAgentFiles } from '../../session-scope-cwd'
+import { scopeWalksAgentFiles } from '../../scope/session-scope-cwd'
 
 export function antigravityBrainRootDirs(
   options: AiVaultScanOptions,
@@ -76,6 +76,7 @@ export function antigravityDiscoveries(
         recordChunkOnlyAntigravityLogsDir(chunkOnlyLogsDirs, rootDir, dirPath, entries)
       },
       keepScopeFiles,
+      statCache: options.statCache,
       signal: options.signal
     })
       .then((discovery) =>
@@ -85,7 +86,8 @@ export function antigravityDiscoveries(
           limit,
           keepScopeFiles,
           issues,
-          options.signal
+          options.signal,
+          options.statCache
         )
       )
       .then((discovery) => completeAntigravityTranscriptPairs(discovery, issues))

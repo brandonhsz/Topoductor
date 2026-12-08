@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
-import { textGenerationFailure } from '../../text-generation-failure-copy'
-import type { GenerationOutputParse } from '../../opencode-generation-output'
+import { textGenerationFailure } from '../text-generation-failure-copy'
+import type { GenerationOutputParse } from './opencode-generation-output'
 
 export function buildAntigravityGenerationInput(prompt: string): string {
   return `${JSON.stringify({

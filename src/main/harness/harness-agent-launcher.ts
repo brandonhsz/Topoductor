@@ -1,19 +1,19 @@
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent-display-names'
-import { canonicalAgentSessionDigest } from '../../shared/agent-session/lifecycle/agent-session-mutation-envelope'
+import { canonicalAgentSessionDigest } from '../../shared/agent-session/lifecycle/operations/agent-session-mutation-envelope'
 import {
   structuredAgentSessionMessageSendMutation,
   structuredAgentSessionSendBody
 } from '../../shared/agent-session/requests/structured-agent-session-send-mutation'
 import type { HarnessAgentSessionRef } from '../../shared/harness/harness-run-types'
-import type { AutomationRunCompletionObservation } from '../automations/run-completion-watcher'
-import { observeChatPromptReply } from '../automations/runtime-chat-run-observer'
-import { createRuntimeAutomationRunTerminalObserver } from '../automations/runtime-terminal-run-observer'
+import type { AutomationRunCompletionObservation } from '../automations/observation/run-completion-watcher'
+import { observeChatPromptReply } from '../automations/observation/runtime-chat-run-observer'
+import { createRuntimeAutomationRunTerminalObserver } from '../automations/observation/runtime-terminal-run-observer'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { closeStructuredAgentSessionChild } from '../runtime/agent-session/structured-agent-session-close'
+import { closeStructuredAgentSessionChild } from '../runtime/agent-session/lifecycle/structured-agent-session-close'
 import { launchAgentOnHost } from '../runtime/rpc/methods/agent-launch/agent-launch'
 import { structuredAgentRuntimeMetadata } from '../runtime/agent-session/installation/structured-agent-runtime-metadata'
-import { rpcCallerOperationKey } from '../runtime/rpc/rpc-caller-identity'
+import { rpcCallerOperationKey } from '../runtime/rpc/callers/rpc-caller-identity'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 
 const REPLY_DEADLINE_MS = 6 * 60 * 60 * 1000

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { sayBackgroundTaskEnglish } from '../../background-task-copy'
-import { nativeChatBackgroundTaskRun } from './native-chat-background-task-run'
+import { sayBackgroundTaskEnglish } from '../../agent-status/presentation/background-tasks/background-task-copy'
+import { nativeChatBackgroundTaskRun } from './turns/native-chat-background-task-run'
 
 // A call-backed task (ACP handoff) reports stdout; a provider's own task reports a sentence, however long.
 it('separates a handed-off call’s stdout from a provider’s outcome sentence', () => {

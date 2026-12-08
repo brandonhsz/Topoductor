@@ -1,4 +1,6 @@
+import { dirname } from 'node:path'
 import { forkProcess } from '@topo/process-host/fork-process'
+import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
 import { getSttWorkerPath } from './stt-worker-paths'
 import {
   logSttWorkerStderr,
@@ -9,13 +11,15 @@ import {
 
 /** For topod, which has no Electron utility processes. */
 export function spawnSttForkedProcess(options: { cpuOnly: boolean }): SttWorkerProcess {
+  const modulePath = getSttWorkerPath()
   const child = forkProcess({
-    modulePath: getSttWorkerPath(),
+    modulePath,
+    cwd: dirname(process.execPath),
     // Structured clone keeps feed audio a Float32Array.
     serialization: 'advanced',
     execArgv: [],
     stdio: ['ignore', 'ignore', 'pipe', 'ipc'],
-    env: { ...sttWorkerEnv(options), ELECTRON_RUN_AS_NODE: '1' }
+    env: nodeModeEnv(sttWorkerEnv(options))
   })
   const kill = (): void => {
     child.kill('SIGKILL')

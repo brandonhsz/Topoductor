@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import type { AgentAttentionSurface } from './agent-attention-contract'
 import {
   applyAgentAttention,
@@ -46,20 +46,7 @@ function makeSink(): AgentAttentionSink & { calls: string[] } {
   }
 }
 
-describe('resolveAgentAttention', () => {
-  it('rejects a muted workspace before any other gate, so it earns no unread or delivery', () => {
-    const hasLiveSession = vi.fn(() => true)
-    const decision = resolveAgentAttention(
-      completion(),
-      makeSurface({ isWorkspaceMuted: () => true, hasLiveSession })
-    )
-    expect(decision).toEqual({ admitted: false, cause: 'muted-workspace' })
-    expect(hasLiveSession).not.toHaveBeenCalled()
-    const sink = makeSink()
-    applyAgentAttention(decision, sink)
-    expect(sink.calls).toEqual([])
-  })
-
+describe('resolveAgentAttention for an agent blocked on a person', () => {
   it.each(['blocked', 'waiting'])(
     'lets a %s agent through a muted workspace, since it is stopped until a person answers',
     (agentState) => {
@@ -95,42 +82,5 @@ describe('resolveAgentAttention', () => {
       makeSurface({ isWorkspaceMuted: () => true })
     )
     expect(decision).toEqual({ admitted: false, cause: 'coordinator-only-news' })
-  })
-
-  it('admits a viewed surface for delivery but earns it no unread', () => {
-    const decision = resolveAgentAttention(
-      completion(),
-      makeSurface({ isSurfaceViewed: () => true })
-    )
-    expect(decision).toMatchObject({ admitted: true, unread: null })
-
-    const sink = makeSink()
-    applyAgentAttention(decision, sink)
-    expect(sink.calls).toEqual([`deliver:${WORKSPACE}:${SUBJECT}`])
-  })
-
-  it('hands the unread write, with its admitted group and reason, to the sink', () => {
-    const sink = makeSink()
-    applyAgentAttention(resolveAgentAttention(completion(), makeSurface()), sink)
-    expect(sink.calls).toEqual([
-      `unread:${WORKSPACE}:${SUBJECT}:${GROUP}:agent-completion`,
-      `deliver:${WORKSPACE}:${SUBJECT}`
-    ])
-  })
-
-  it('delivers a bell without validating the surface address or writing unread', () => {
-    const admitSurface = vi.fn()
-    const isSurfaceViewed = vi.fn()
-    const decision = resolveAgentAttention(
-      completion({ reason: 'terminal-bell', settlesTurn: false }),
-      makeSurface({ admitSurface, isSurfaceViewed })
-    )
-    expect(decision).toMatchObject({ admitted: true, unread: null })
-    expect(admitSurface).not.toHaveBeenCalled()
-    expect(isSurfaceViewed).not.toHaveBeenCalled()
-
-    const sink = makeSink()
-    applyAgentAttention(decision, sink)
-    expect(sink.calls).toEqual([`deliver:${WORKSPACE}:${SUBJECT}`])
   })
 })

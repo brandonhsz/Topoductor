@@ -4,8 +4,8 @@ import { asRecord } from '../../shared/workspace-setup/setup-script-import-parse
 import { readUser, requestJson, resolveBaseUrl } from './avenapm-http'
 import {
   TOPO_CLOUD_CALLBACK_RESPONSE_HEADERS,
-  TOPO_CLOUD_CALLBACK_SUCCESS_PAGE
-} from '../topo-profiles/profile-cloud-callback-page'
+  topoCallbackSuccessPage
+} from '../topo-profiles/cloud-auth/profile-cloud-callback-page'
 import {
   clearAvenaPMCredential,
   readAvenaPMCredential,
@@ -14,8 +14,8 @@ import {
 
 let connectAbort: AbortController | null = null
 
-export function getAvenaPMStatus(): AvenaPMConnectionStatus {
-  const credential = readAvenaPMCredential()
+export async function getAvenaPMStatus(): Promise<AvenaPMConnectionStatus> {
+  const credential = await readAvenaPMCredential()
   if (!credential) {
     return { connected: false, baseUrl: resolveBaseUrl() }
   }
@@ -31,7 +31,7 @@ export async function connectAvenaPM(): Promise<AvenaPMConnectionStatus> {
   try {
     const authorization = await beginLoopbackPkceAuthorization({
       errorPrefix: 'avenapm_auth',
-      successPage: TOPO_CLOUD_CALLBACK_SUCCESS_PAGE,
+      successPage: topoCallbackSuccessPage('Signed in to Topo'),
       successHeaders: TOPO_CLOUD_CALLBACK_RESPONSE_HEADERS,
       signal: abort.signal,
       buildAuthorizeUrl: ({ redirectUri, state, codeChallenge }) => {
@@ -60,7 +60,7 @@ export async function connectAvenaPM(): Promise<AvenaPMConnectionStatus> {
     if (status !== 200 || typeof token !== 'string' || !user) {
       throw new Error(`AvenaPM sign-in failed (${status}).`)
     }
-    saveAvenaPMCredential({ baseUrl, token, user })
+    await saveAvenaPMCredential({ baseUrl, token, user })
     return { connected: true, baseUrl, user }
   } finally {
     if (connectAbort === abort) {
@@ -74,8 +74,8 @@ export function cancelAvenaPMConnect(): void {
 }
 
 export async function disconnectAvenaPM(): Promise<AvenaPMConnectionStatus> {
-  const credential = readAvenaPMCredential()
-  clearAvenaPMCredential()
+  const credential = await readAvenaPMCredential()
+  await clearAvenaPMCredential()
   if (credential) {
     // Server-side revocation is best-effort; the local token is already gone.
     await requestJson(`${credential.baseUrl}/api/app/token`, {

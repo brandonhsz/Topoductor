@@ -1,3 +1,5 @@
+import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
+
 // The guard asks Topo before each edit (a step may forbid edits); capture hands Topo each Harness subagent's exact prompt and reply.
 const HARNESS_GUARD_SETTINGS = JSON.stringify({
   hooks: {
@@ -16,19 +18,37 @@ const HARNESS_GUARD_SETTINGS = JSON.stringify({
   }
 })
 
-/** SDK options for a chat that drives a Harness flow: its instructions plus the edit guard. */
+/** What a chat that drives a Harness flow adds: its instructions plus the edit guard. */
 export async function claudeHarnessLaunchOptions(
   resolve: ((workspaceId: string, sessionId: string) => Promise<string | null>) | undefined,
   record: { sessionId: string; location: { workspaceId: string } }
-): Promise<{
-  options: { systemPrompt?: { type: 'preset'; preset: 'claude_code'; append: string } }
-  extraArgs: Record<string, string>
-}> {
+): Promise<{ append: string | null; extraArgs: Record<string, string> }> {
   const append = (await resolve?.(record.location.workspaceId, record.sessionId)) ?? null
   return append
-    ? {
-        options: { systemPrompt: { type: 'preset', preset: 'claude_code', append } },
-        extraArgs: { settings: HARNESS_GUARD_SETTINGS }
-      }
-    : { options: {}, extraArgs: {} }
+    ? { append, extraArgs: { settings: HARNESS_GUARD_SETTINGS } }
+    : { append: null, extraArgs: {} }
+}
+
+/** Appends the Harness instructions after the chat's own appended system prompt. */
+export function withHarnessSystemPrompt<T extends Pick<ClaudeAgentSdkOptions, 'systemPrompt'>>(
+  options: T,
+  append: string | null
+): T {
+  if (!append) {
+    return options
+  }
+  const prior =
+    typeof options.systemPrompt === 'object' &&
+    !Array.isArray(options.systemPrompt) &&
+    'append' in options.systemPrompt
+      ? options.systemPrompt.append
+      : undefined
+  return {
+    ...options,
+    systemPrompt: {
+      type: 'preset',
+      preset: 'claude_code',
+      append: [prior, append].filter(Boolean).join('\n\n')
+    }
+  }
 }

@@ -29,7 +29,3 @@ export function topodUpdateFailedThisLaunch(host: TopodUpdateFailureHost): boole
 export function clearTopodUpdateFailedThisLaunch(host: TopodUpdateFailureHost): void {
   failedThisLaunch.delete(key(host))
 }
-
-export function resetTopodUpdateFailuresForTests(): void {
-  failedThisLaunch.clear()
-}

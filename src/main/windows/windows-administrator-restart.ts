@@ -2,10 +2,11 @@ import { existsSync } from 'node:fs'
 import { win32 } from 'node:path'
 import { app } from 'electron'
 import { quoteWindowsArgument } from '@topo/process-host/windows-command-line'
-import { getBundledLauncherPath } from '../cli/bundled-cli-launcher-path'
+import { getBundledLauncherPath } from '../cli/packaged-assets/bundled-cli-launcher-path'
 import { getWindowsAdministratorStatus } from './windows-administrator-status'
+import { BACKGROUND_OPEN_ARG } from '../../shared/app-lifecycle/launch/background-open-argv'
 
-const RESTART_LOCAL_TERMINALS_ARG = '--topo-restart-local-terminals-as-administrator'
+const RESTART_LOCAL_TERMINALS_ARG = '--orca-restart-local-terminals-as-administrator'
 
 export function getWindowsAdministratorRelaunchOptions(): Electron.RelaunchOptions | undefined {
   if (
@@ -28,11 +29,14 @@ export function prepareWindowsAdministratorRestart(): Electron.RelaunchOptions {
   if (!launcher || !existsSync(launcher)) {
     throw new Error('The Windows administrator launcher is unavailable.')
   }
-  const args = process.argv.slice(1).filter((arg) => arg !== RESTART_LOCAL_TERMINALS_ARG)
+  // The user asked for this restart, so the elevated window comes forward even when `topo open` started this one.
+  const args = process.argv
+    .slice(1)
+    .filter((arg) => arg !== RESTART_LOCAL_TERMINALS_ARG && arg !== BACKGROUND_OPEN_ARG)
   return {
     execPath: launcher,
     args: [
-      '--topo-restart-as-administrator',
+      '--orca-restart-as-administrator',
       process.execPath,
       [...args, RESTART_LOCAL_TERMINALS_ARG].map(quoteWindowsArgument).join(' '),
       args.map(quoteWindowsArgument).join(' ')

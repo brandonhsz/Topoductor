@@ -133,6 +133,49 @@ describe('Windows guarded cmd.exe batch hook command', () => {
     }
   })
 
+  it('rejects relative, non-.topo, non-System32, tampered, or composite guarded cmd.exe commands during ownership matching', () => {
+    const path = 'C:\\Users\\Alice\\.topo\\agent-hooks\\antigravity-pre-tool-use.cmd'
+    const valid = buildWindowsGuardedCmdHookCommand(path, { env: ENV })!
+    const matchesPreTool = createManagedCommandMatcher('antigravity-pre-tool-use.cmd')
+    const matchesStop = createManagedCommandMatcher('antigravity-stop.cmd')
+
+    expect(matchesPreTool(`${valid} & echo user`)).toBe(false)
+    expect(
+      matchesPreTool(
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist ${path} (call C:\\Users\\Alice\\custom.cmd 2>nul || exit /b 0)"`
+      )
+    ).toBe(false)
+    expect(
+      matchesPreTool(
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist ${path} (call ${path} 2>nul || exit /b 0) else (echo custom)"`
+      )
+    ).toBe(false)
+    expect(
+      matchesPreTool(
+        `C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\a&b\\.topo\\agent-hooks\\antigravity-pre-tool-use.cmd (call C:\\Users\\a&b\\.topo\\agent-hooks\\antigravity-pre-tool-use.cmd 2>nul || exit /b 0)"`
+      )
+    ).toBe(false)
+    // User-owned relative, non-.topo, or non-System32 launchers must never be matched or deleted.
+    expect(
+      matchesStop(
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist team\\agent-hooks\\antigravity-stop.cmd (call team\\agent-hooks\\antigravity-stop.cmd 2>nul || exit /b 0) else (echo {})"'
+      )
+    ).toBe(false)
+    expect(
+      matchesStop(
+        'C:\\Windows\\System32\\cmd.exe /d /v:off /c "if exist C:\\Users\\Alice\\team\\agent-hooks\\antigravity-stop.cmd (call C:\\Users\\Alice\\team\\agent-hooks\\antigravity-stop.cmd 2>nul || exit /b 0) else (echo {})"'
+      )
+    ).toBe(false)
+    expect(
+      matchesPreTool(`cmd.exe /d /v:off /c "if exist ${path} (call ${path} 2>nul || exit /b 0)"`)
+    ).toBe(false)
+    expect(
+      matchesPreTool(
+        `C:\\Tools\\cmd.exe /d /v:off /c "if exist ${path} (call ${path} 2>nul || exit /b 0)"`
+      )
+    ).toBe(false)
+  })
+
   it.skipIf(process.platform !== 'win32')(
     'exits 0 with expected fallback when missing and executes the wrapper when present under real cmd.exe',
     () => {

@@ -2,9 +2,19 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from 'node
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { argumentProblemOf } from '../native-chat/structured-agent-arguments-error'
+import { acpStructuredLaunchPart } from '../acp/launch/acp-structured-launch-resolution'
+import { SessionMcpTools } from '../mcp-servers/session-mcp-tools'
+import { argumentProblemOf } from '../native-chat/agent-launch/structured-agent-arguments-error'
+import { NO_LINKED_SKILLS } from '../native-chat/native-chat-skill-roots'
+import type { StructuredAgentLaunchBasis } from '../runtime/agent-session/launch/structured-agent-launch-composition'
 import { readAgentSessionFailureFact } from '../../shared/agent-session/failures/agent-session-failure'
 import { readAgentSessionRefusalDetails } from '../../shared/agent-session/failures/agent-session-refusal-details'
+import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
+import {
+  ANTIGRAVITY_AGY_CHAT_HOME_FOLDER,
+  antigravityAgyTopoAccountHome
+} from './antigravity-agy-topo-home'
 import {
   ANTIGRAVITY_SETTINGS_MAX_BYTES,
   antigravityOwnPermissionGrantsFullAccess,
@@ -12,6 +22,7 @@ import {
   readAntigravityConfiguredModel,
   resolveAntigravityUserLaunchArgs
 } from './antigravity-cli-settings'
+import { antigravityHostAccountHome } from './antigravity-host-acp'
 
 const folders: string[] = []
 afterEach(() => {
@@ -162,6 +173,105 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
       expect(
         readAgentSessionFailureFact({ kind: 'startFailed', argumentProblem: parsed })
       ).toMatchObject({ kind: 'startFailed', argumentProblem: parsed })
+    }
+  })
+
+  it('applies host toolPermission and --add-dir in acpStructuredLaunchPart while guarding ask and readOnly/toolFree', async () => {
+    const home = tempDir('agy-launch-home-')
+    const stateDir = tempDir('agy-launch-state-')
+    const cwd = join(home, 'workspace')
+    mkdirSync(cwd, { recursive: true })
+    writeSettings(home, '{"toolPermission":"always-proceed"}')
+
+    const identity = {
+      sessionId: 's1',
+      workspaceId: 'w1',
+      hostId: 'local',
+      agent: 'antigravity' as const,
+      providerHandle: null
+    }
+    const hostEnv = { HOME: home, USERPROFILE: home, PATH: '' }
+    const resolveLaunch = async (
+      accountHome: AgentSessionAccountHome,
+      launchArgs: string[],
+      overrides: Partial<StructuredAgentLaunchBasis> = {}
+    ) => {
+      const part = acpStructuredLaunchPart(ANTIGRAVITY_LAUNCH_SPEC, {
+        savedSession: { hasProviderTurn: async () => false },
+        resolveCommand: () => '/usr/local/bin/agy',
+        resolveLaunchArgs: () => launchArgs,
+        probeVersion: async () => ({ status: 'supported', version: '1.5.22' }),
+        dataDirectory: stateDir
+      })
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: acpStructuredLaunchPart reads only accountHome and providerHandleChain on record.
+      const record = { accountHome, providerHandleChain: [] } as never
+      const basis: StructuredAgentLaunchBasis = {
+        record,
+        launchDirectory: async () => cwd,
+        baseEnvironment: async () => ({ ...hostEnv }),
+        launchEnv: () => ({}),
+        environment: async () => ({ ...hostEnv }),
+        visuals: async () => null,
+        instructions: async () => null,
+        toolServers: async () => SessionMcpTools.none,
+        linkedSkills: async () => NO_LINKED_SKILLS,
+        ownSkills: async () => [],
+        linkedSkillsRefused: () => {},
+        commandSettings: () => ({}),
+        readOnly: null,
+        toolFree: false,
+        permissionMode: 'own',
+        ...overrides
+      }
+      return (await part(basis, identity)).launch
+    }
+
+    const hostOwn = await resolveLaunch(antigravityHostAccountHome(home), [
+      '--mode',
+      'auto',
+      '--add-dir',
+      '/extra'
+    ])
+    expect(hostOwn.fullAccess).toBe(true)
+    expect(hostOwn.args).toEqual(['acp', '--dangerously-skip-permissions', '--add-dir', '/extra'])
+
+    // Explicit `ask` must never escalate to --dangerously-skip-permissions from host settings.json.
+    const hostAsk = await resolveLaunch(antigravityHostAccountHome(home), ['--add-dir', '/extra'], {
+      permissionMode: 'ask'
+    })
+    expect(hostAsk.fullAccess).toBe(false)
+    expect(hostAsk.args).toEqual(['acp', '--add-dir', '/extra'])
+
+    // Topo-owned home (API key / Enterprise / Agent Platform) also honors host toolPermission and --add-dir.
+    const topoOwn = await resolveLaunch(
+      antigravityAgyTopoAccountHome(stateDir),
+      ['--add-dir', '/extra'],
+      { commandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }) }
+    )
+    expect(topoOwn.fullAccess).toBe(true)
+    expect(topoOwn.args).toEqual([
+      'acp',
+      '--dangerously-skip-permissions',
+      '--gemini-dir',
+      join(stateDir, ANTIGRAVITY_AGY_CHAT_HOME_FOLDER),
+      '--app-data-dir',
+      'antigravity-acp',
+      '--add-dir',
+      '/extra'
+    ])
+
+    // Read-only and tool-free runs withhold both own full-access and user launch args.
+    for (const guarded of [
+      { readOnly: 'look-around' as const, permissionMode: 'ask' as const },
+      { toolFree: true, permissionMode: 'own' as const }
+    ]) {
+      const res = await resolveLaunch(
+        antigravityHostAccountHome(home),
+        ['--add-dir', '/extra'],
+        guarded
+      )
+      expect(res.fullAccess).toBe(false)
+      expect(res.args).toEqual(['acp'])
     }
   })
 })

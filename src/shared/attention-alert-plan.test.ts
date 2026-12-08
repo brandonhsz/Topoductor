@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { FALLBACK_ATTENTION_SOUND_ID, resolveAttentionAlertPlan } from './attention-alert-plan'
-import type { NotificationDispatchResult, NotificationSoundId } from './notification-settings-types'
+import type {
+  NotificationDispatchResult,
+  NotificationSoundId
+} from './notifications/notification-settings-types'
 
 type Reason = NonNullable<NotificationDispatchResult['reason']>
 

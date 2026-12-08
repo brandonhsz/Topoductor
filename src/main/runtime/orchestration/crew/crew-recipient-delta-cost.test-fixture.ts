@@ -1,7 +1,7 @@
-import { agentSessionRecordFixture } from '../../../native-chat/agent-session-record-test-fixture'
-import { agentSessionConversationView } from '../../../../shared/agent-session/lifecycle/agent-session-conversation-view'
-import { testTopoSessionId } from '../../../../shared/topo-session-address-test-fixture'
-import { formatTopoSessionAddress as address } from '../../../../shared/topo-session-address'
+import { agentSessionRecordFixture } from '../../../native-chat/testing/agent-session-record-test-fixture'
+import { agentSessionConversationView } from '../../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { testTopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { formatTopoSessionAddress as address } from '../../../../shared/agent-session/identity/topo-session-address'
 import { fixture } from './crew-read-model.test-fixture'
 
 export const SELF = testTopoSessionId('aaaaaaaa-1111-4111-8111-aaaaaaaaaaaa')

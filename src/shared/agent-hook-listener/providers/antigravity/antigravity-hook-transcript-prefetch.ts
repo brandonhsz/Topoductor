@@ -12,7 +12,7 @@ import {
   isAntigravityChildConversationHook,
   isAntigravityStopFailed,
   isAntigravityStopStillBusy
-} from '../antigravity-event-rules'
+} from './antigravity-event-rules'
 import {
   createCoalescedAntigravityReader,
   createSerializedAntigravityReader,

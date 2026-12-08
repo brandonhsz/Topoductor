@@ -5,10 +5,10 @@ import {
 } from '../../../../shared/automations/automation-runtime-capabilities'
 import type { AutomationAuthorityRef } from '../../../../shared/automations/ownership/automation-owner-ref'
 import type { AutomationOwnerPrecondition } from '../../../../shared/automations/ownership/automation-owner-precondition'
-import { automationActionAvailability } from './automation-captured-owner'
-import { assertAuthorityCapability } from './automation-capability-probe'
-import { callAuthority } from './automation-scoped-list-client'
-import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automation-run-history'
+import { automationActionAvailability } from './hosts/automation-captured-owner'
+import { assertAuthorityCapability } from './hosts/automation-capability-probe'
+import { callAuthority } from './hosts/automation-scoped-list-client'
+import type { SelectedAutomationRunHistoryOutcome } from './runs/use-selected-automation-run-history'
 import type { Translate } from '@/i18n/use-translate'
 
 export type AutomationRunOwner = {

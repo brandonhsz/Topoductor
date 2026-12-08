@@ -1,6 +1,6 @@
 import type React from 'react'
-import type { StatusBarItem } from '../../../../../shared/ui-chrome-types'
-import type { FeatureInteractionId } from '../../../../../shared/feature-interaction-catalog'
+import type { StatusBarItem } from '../../../../../shared/ui-chrome/ui-chrome-types'
+import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 
@@ -32,7 +32,9 @@ function recordStatusBarToggleInteraction(
     id === 'minimax' ||
     id === 'grok' ||
     id === 'cursor' ||
-    id === 'muse'
+    id === 'zcode' ||
+    id === 'muse' ||
+    id === 'deepseek'
   ) {
     recordFeatureInteraction('usage-tracking')
   }

@@ -1,4 +1,4 @@
-import { closeSync, constants, openSync, readSync, statSync } from 'node:fs'
+import { closeSync, constants, fstatSync, openSync, readSync } from 'node:fs'
 import { open } from 'node:fs/promises'
 
 export const REGULAR_FILE_OPEN_FLAGS = constants.O_RDONLY | (constants.O_NONBLOCK ?? 0)
@@ -10,13 +10,15 @@ export function scanFileRegionsBackward<T>(
   visit: (region: Buffer, regionPosition: number) => T | undefined
 ): T | undefined {
   try {
-    const size = statSync(filePath).size
-    if (size <= 0) {
-      return undefined
-    }
-    const fd = openSync(filePath, 'r')
+    // O_NONBLOCK + fstat avoids blocking on a FIFO and eliminates stat-then-open races.
+    const fd = openSync(filePath, REGULAR_FILE_OPEN_FLAGS)
     try {
-      let carryChunks: Buffer[] = []
+      const stat = fstatSync(fd)
+      if (!stat.isFile() || stat.size <= 0) {
+        return undefined
+      }
+      const size = stat.size
+      const carryChunks: Buffer[] = []
       let bytesRead = 0
       let scanEnd = size
       while (scanEnd > 0 && bytesRead < limits.maxScanBytes) {
@@ -37,24 +39,7 @@ export function scanFileRegionsBackward<T>(
         }
         bytesRead += filled
         scanEnd = position
-        // Carry has no newline; search only the new block.
-        const firstNewline = buffer.indexOf(0x0a)
-        let region: Buffer
-        let regionPosition = position
-        if (position === 0) {
-          // Only BOF proves a leading partial line is whole; byte-capped scans must discard it.
-          region = carryChunks.length === 0 ? buffer : Buffer.concat([buffer, ...carryChunks])
-          carryChunks = []
-        } else if (firstNewline === -1) {
-          region = EMPTY_REGION
-          carryChunks.unshift(buffer)
-        } else {
-          const afterNewline = buffer.subarray(firstNewline + 1)
-          region =
-            carryChunks.length === 0 ? afterNewline : Buffer.concat([afterNewline, ...carryChunks])
-          regionPosition = position + firstNewline + 1
-          carryChunks = [buffer.subarray(0, firstNewline)]
-        }
+        const { region, regionPosition } = nextRegion(buffer, position, carryChunks)
         if (region.length > 0) {
           const found = visit(region, regionPosition)
           if (found !== undefined) {
@@ -70,8 +55,6 @@ export function scanFileRegionsBackward<T>(
     return undefined
   }
 }
-
-const EMPTY_REGION = Buffer.alloc(0)
 
 /** The async twin, for callers on the event loop: same regions, same budget, same visit order. */
 export async function scanFileRegionsBackwardAsync<T>(
@@ -182,3 +165,5 @@ function nextRegion(
   carryChunks.push(buffer.subarray(0, firstNewline))
   return { region, regionPosition: position + firstNewline + 1 }
 }
+
+const EMPTY_REGION = Buffer.alloc(0)

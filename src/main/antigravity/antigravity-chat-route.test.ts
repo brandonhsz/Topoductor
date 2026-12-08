@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import type { AntigravityChatAuthConfig } from '../../shared/antigravity-chat-auth-config'
+import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { AcpHostBackendInput } from '../acp/launch/acp-launch-contract'
 import { AcpAuthRequiredError } from '../acp/transport/acp-errors'
 import { resolveProviderChildEnv } from '../provider-process/provider-process-launch'
@@ -140,8 +140,7 @@ it('recovers stale signedOut/failed auth and catalog state once a Google-login s
     auth: 'signedOut',
     flow: { flowId: 'f1', owner: 'local', intent: 'signIn', phase: 'failed', error: 'bad' }
   })
-  // Topo's store records probe failures only through its private failure book.
-  agentModelCatalogStore['failures'].probeFailed(
+  agentModelCatalogStore.probeFailed(
     'antigravity-stale-fp',
     'antigravity',
     new AgentModelCatalogUnavailableError({ reason: 'notSignedIn' })

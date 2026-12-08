@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 
 /** A host with approval on refuses every request from a newly paired device until it is approved. */
 export const DEVICE_APPROVAL_TTL_MS = 10 * 60_000
@@ -43,10 +44,14 @@ export type DeviceApprovalRequest = {
 
 export type DeviceApprovalPolicy = { requireApproval: boolean }
 
-export const DeviceApprovalCodeParamsSchema = z.object({ code: z.string().min(1).max(64) }).strict()
+export const DeviceApprovalCodeParamsSchema = lazyZodSchema(() =>
+  z.object({ code: z.string().min(1).max(64) }).strict()
+)
 export type DeviceApprovalCodeParams = z.infer<typeof DeviceApprovalCodeParamsSchema>
 
-export const DeviceApprovalPolicyParamsSchema = z.object({ requireApproval: z.boolean() }).strict()
+export const DeviceApprovalPolicyParamsSchema = lazyZodSchema(() =>
+  z.object({ requireApproval: z.boolean() }).strict()
+)
 
 export type DeviceApprovalDecisionResult = { deviceId: string; name: string }
 
@@ -70,10 +75,12 @@ const REFUSAL_STATES: Record<string, DeviceApprovalState> = {
   [DEVICE_APPROVAL_EXPIRED_CODE]: 'expired'
 }
 
-const RefusalDataSchema = z.object({
-  approvalCode: z.string(),
-  expiresAt: z.number()
-})
+const RefusalDataSchema = lazyZodSchema(() =>
+  z.object({
+    approvalCode: z.string(),
+    expiresAt: z.number()
+  })
+)
 
 /** The host's approval refusal carried by an RPC error, or null for any other error. */
 export function readDeviceApprovalRefusal(
@@ -97,4 +104,12 @@ export function deviceApprovalRefusalMessage(refusal: DeviceApprovalRefusal): st
     return 'The approval request expired. Ask for a new pairing link to try again.'
   }
   return `Waiting for approval on the host. Check that it shows code ${refusal.approvalCode}.`
+}
+
+// Decides who may use this host, so only the host owner's local transport provides it.
+export type DeviceApprovalsRpcContext = {
+  list(): DeviceApprovalRequest[]
+  decide(code: string, decision: 'approve' | 'deny'): DeviceApprovalDecisionResult
+  getPolicy(): DeviceApprovalPolicy
+  setPolicy(policy: DeviceApprovalPolicy): DeviceApprovalPolicy
 }

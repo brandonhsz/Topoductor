@@ -5,7 +5,10 @@ import {
   automationRunStepRows,
   automationRunWorkflowControls
 } from './automation-run-workflow-presentation'
-import { savedRun } from './automation-test-fixtures'
+import { savedRun } from './automation-run-fixture'
+import { translate, type Translate } from '../i18n/mobile-i18n'
+
+const t: Translate = (_key, fallback) => fallback
 
 const workflow = {
   steps: [
@@ -32,7 +35,7 @@ describe('workflow runs on mobile', () => {
         }
       ]
     }).runs
-    const rows = automationRunStepRows(run)!
+    const rows = automationRunStepRows(run, translate)!
     expect(rows.map((row) => [row.label, row.statusLabel])).toEqual([
       ['Plan', 'Done'],
       ['Ship?', 'Waiting for you'],
@@ -48,7 +51,7 @@ describe('workflow runs on mobile', () => {
     const [run] = runsPageSchema.parse({
       runs: [{ ...savedRun('paused'), status: 'paused', error: 'boom', workflow }]
     }).runs
-    expect(automationRunStatusLabel(run.status)).toBe('Paused')
+    expect(automationRunStatusLabel(run.status, t)).toBe('Paused')
     expect(runMatchesOutcome(run, 'active')).toBe(true)
     expect(automationRunWorkflowControls(run).resume).toBe(true)
   })
@@ -57,6 +60,6 @@ describe('workflow runs on mobile', () => {
     const runs = runsPageSchema.parse({
       runs: [savedRun('plain'), { ...savedRun('odd'), workflow: { steps: 'x' } }]
     }).runs
-    expect(runs.map((run) => automationRunStepRows(run))).toEqual([null, null])
+    expect(runs.map((run) => automationRunStepRows(run, translate))).toEqual([null, null])
   })
 })

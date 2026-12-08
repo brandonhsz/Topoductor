@@ -1,9 +1,9 @@
 import type {
   ProviderRateLimits,
   UsageRateLimitFailureKind
-} from '../../../../shared/rate-limit-types'
+} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
 import { stripTerminalControl } from '../../../../shared/terminal/protocol/escape/terminal-control-stripping'
-import { redactString } from '../../../observability/redactor'
+import { redactString } from '../../../../shared/observability/redactor'
 import { isProxyAuthenticationError } from '../../../network/system-proxy-pac-rules'
 import {
   ANTIGRAVITY_SIGNED_OUT_REASON,

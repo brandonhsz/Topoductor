@@ -263,4 +263,20 @@ la Mac mini), no en Actions.
   slots de copia por chat, steer a media respuesta, `send --interrupt`, retención de mailbox,
   cambio automático de cuenta, uso por cuenta en la barra de estado, bots, session store de agy.
 - [x] Merge (#87).
-- [ ] Siguiente: el resto de upstream requiere journal, relay y session store compartido.
+- [x] Siguiente: el resto de upstream requiere journal, relay y session store compartido (re-sync completo).
+
+## Re-sync completo — upstream hasta `0c8ff2814d0` y posteriores (2026-12-08)
+
+Merge de tres vías de los árboles rebrandeados (base = punto de fork, theirs = upstream completo),
+incluyendo journal, relay, session store y la reorganización de carpetas. Verificado en local (esta
+Mac y la Mac mini vía delegate), no en Actions.
+
+- [x] Conflictos resueltos por archivo según los commits propios de Topo (agy, rebrand, releases, CI),
+  incluyendo rutas viejas de archivos que upstream movió.
+- [x] Features de Topo reaplicadas en archivos movidos (CLI, updater, secret store, settings, lineage #84/#88).
+- [x] Contrato de plugins se queda en `orca` (manifest, `window.orca`, dominios `orca.dev`).
+- [x] Updater y APK de mobile apuntan a `brandonhsz/Topoductor`.
+- [x] `pnpm tc`, typecheck de mobile, build desktop, suites unitarias (local + Mac mini).
+- [x] E2E golden: el fixture de e2e muestra el workspace primario (Topo lo oculta por defecto).
+- [x] Gate de code-quality en lotes para no exceder el límite de argv.
+- [ ] Pendiente: release nativa mobile 1.0.3 antes del OTA; revisión visual de tokens nuevos.

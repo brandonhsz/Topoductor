@@ -37,8 +37,8 @@ export type AutomationRunStepRecord = {
 
 /** Step journal stored on the run; `steps` snapshots the definition so later edits never alter a run in flight. */
 export type AutomationRunWorkflow = {
-  steps: AutomationStep[]
-  records: AutomationRunStepRecord[]
+  steps: readonly AutomationStep[]
+  records: readonly AutomationRunStepRecord[]
 }
 
 /** Per-step output kept on the run; the final output keeps the larger run snapshot cap. */

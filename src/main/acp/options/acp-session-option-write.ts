@@ -1,4 +1,4 @@
-import { abortSignalReason } from '../../../shared/abort-signal-reason'
+import { abortSignalReason } from '../../../shared/concurrency/abort-signal-reason'
 import {
   providerDiagnostic,
   withProviderDiagnostic

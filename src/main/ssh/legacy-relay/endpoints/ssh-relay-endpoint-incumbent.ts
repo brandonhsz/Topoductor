@@ -12,7 +12,7 @@ import {
   isUnconfirmedSshCommandTermination
 } from '../../remote-exec/remote-exec-command'
 import { isWindowsRemoteHost, type RemoteHostPlatform } from '../../remote-host/ssh-remote-platform'
-import { filesystemTypeIsLocalDisk } from '../../../topod/topod-data-root-locality'
+import { filesystemTypeIsLocalDisk } from '../../../topod/instance-lock/topod-data-root-locality'
 
 type RelayEndpointVerdict = 'live' | 'unverifiable' | 'exited'
 

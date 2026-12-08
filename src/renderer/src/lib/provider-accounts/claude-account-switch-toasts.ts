@@ -1,7 +1,36 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import type { ClaudeHostRunningSessionsMove } from '../../../../shared/agent-accounts/managed-account-types'
+import { getClaudeAccountLabel } from './claude-account-label'
+import type { ClaudeAccountSnapshot } from './claude-account-switch-sessions'
 import { claudeAccountSwitchCopy } from './account-switch-copy'
-import { announceAccountRestart } from './account-switch-toasts'
+import {
+  announceAccountRestart,
+  announceHostAccountMove,
+  warnStrandedAccountSessions,
+  type RestartHostSessions
+} from './account-switch-toasts'
+
+export { dismissHostAskToast } from './account-switch-toasts'
+
+export function announceHostMove(
+  move: ClaudeHostRunningSessionsMove | undefined,
+  before: ClaudeAccountSnapshot,
+  after: ClaudeAccountSnapshot,
+  restart?: RestartHostSessions,
+  toastId?: string
+): 'show-confirmation' | 'handled' {
+  return announceHostAccountMove(
+    claudeAccountSwitchCopy(),
+    move,
+    {
+      previous: getClaudeAccountLabel(before.state, before.accountId),
+      next: getClaudeAccountLabel(after.state, after.accountId)
+    },
+    restart,
+    toastId
+  )
+}
 
 export function announceRestart(
   count: number,
@@ -27,6 +56,10 @@ export function warnUncheckedSessions(count: number, previous: string): void {
           { count, previous }
         )
   )
+}
+
+export function warnStrandedSessions(count: number, previous: string, review?: () => void): void {
+  warnStrandedAccountSessions(claudeAccountSwitchCopy(), count, previous, review)
 }
 
 /** Why a toast: with nothing else to move, no dialog says why these sessions stayed. */

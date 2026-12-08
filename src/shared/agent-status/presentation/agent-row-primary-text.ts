@@ -1,10 +1,11 @@
 import type { AgentStatusEntry } from '../contracts/agent-status-types'
-import { getRuntimePathBasename } from '../../cross-platform-path'
+import { getRuntimePathBasename } from '../../file-access/cross-platform-path'
 import {
   findTopoDispatchPreambleStart,
   findTopoDispatchTaskMarkerIndex,
+  getTopoDispatchBriefPointerDispatchId,
   TOPO_DISPATCH_STATUS_TASK_MARKER
-} from '../../topo-dispatch-status-prompt'
+} from '../../orchestration/workers/topo-dispatch-status-prompt'
 
 const TOPO_DISPATCH_TASK_MARKER = TOPO_DISPATCH_STATUS_TASK_MARKER
 const TOPO_DISPATCH_TASK_ID_MARKER = 'Your task ID is:'
@@ -21,13 +22,21 @@ const PASTED_DATA_LEAD = /^(?:\{\s*"[^"]*"\s*:|\[\s*\{\s*"|\[\s*"[^"]*"\s*,|<\?x
 
 /** True when the live prompt is still a Topo dispatch turn (not sticky metadata alone). */
 export function isTopoDispatchPrompt(prompt: string): boolean {
-  return findTopoDispatchPreambleStart(prompt) !== -1
+  return (
+    findTopoDispatchPreambleStart(prompt) !== -1 ||
+    getTopoDispatchBriefPointerDispatchId(prompt) !== null
+  )
 }
 
-/** Only matching live dispatch task IDs may use sticky labels; missing IDs in truncated status prompts still trust labels. */
+/** Only matching live dispatch IDs (or legacy task IDs) may use sticky labels; missing legacy IDs in truncated status prompts still trust labels. */
 export function orchestrationLabelsMatchLiveDispatch(
   entry: Pick<AgentStatusEntry, 'orchestration' | 'prompt'>
 ): boolean {
+  const liveDispatchId = getTopoDispatchBriefPointerDispatchId(entry.prompt)
+  if (liveDispatchId) {
+    const orchestrationDispatchId = entry.orchestration?.dispatchId?.trim()
+    return Boolean(orchestrationDispatchId && liveDispatchId === orchestrationDispatchId)
+  }
   if (!isTopoDispatchPrompt(entry.prompt)) {
     return false
   }

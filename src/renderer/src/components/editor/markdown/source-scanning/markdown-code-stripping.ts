@@ -1,7 +1,7 @@
 import {
   createMarkdownCodeSpanScanner,
   skipMarkdownBacktickRun
-} from './markdown-code-span-scanner'
+} from '../../../../../../shared/markdown/markdown-code-span-scanner'
 import {
   forEachMarkdownLine,
   getMarkdownFenceRanges

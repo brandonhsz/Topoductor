@@ -1,6 +1,6 @@
 import { useTranslate } from '../../../i18n/use-translate'
 import { useAppStore } from '../../../store/index'
-import { TopoSignInButton, TopoSignInWaitNotice } from '../../TopoSignInProgress'
+import { TopoSignInButton, TopoSignInWaitNotice } from '../../topo-profiles/TopoSignInProgress'
 
 export function MobileRelaySignInPanel({
   reconnectRequired
@@ -36,7 +36,7 @@ export function MobileRelaySignInPanel({
         {reconnectRequired
           ? t(
               'auto.components.settings.MobilePairingConnectionOptions.signInAgain',
-              'Sign in again for Relay'
+              'Sign in again'
             )
           : t(
               'auto.components.settings.MobilePairingConnectionOptions.signIn',

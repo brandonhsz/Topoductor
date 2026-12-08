@@ -3,11 +3,13 @@ import { TopoRuntimeService } from '../../topo-runtime'
 import type { RpcResponse } from '../core'
 import { RpcDispatcher } from '../dispatcher'
 import { ALL_RPC_METHODS } from '../methods/rpc-method-registry'
-import type { RpcCallerScope } from '../rpc-caller-scope'
+import type { RpcCallerScope } from '../callers/rpc-caller-scope'
 import { admitLimitedAccessParams, denyLimitedAccessMethod } from './limited-access-admission'
 import { LIMITED_ACCESS_METHOD_RULES, limitedAccessRuleFor } from './limited-access-method-rules'
 import { LIMITED_ACCESS_FORBIDDEN_NAMESPACES } from './limited-access-refusals'
 import type { LimitedAccessRuntime } from './limited-access-ownership'
+import { statusForCallerScope } from './limited-access-status'
+import { ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
 
 const OWNER_DEVICE = 'device-a'
 const LIMITED = { ownerDeviceIds: [OWNER_DEVICE, 'device-a-fork'] }
@@ -170,5 +172,14 @@ describe('dispatch under limited access', () => {
 
   it('still answers status to a limited link', async () => {
     expect((await dispatch(LIMITED_SCOPE, 'status.get')).ok).toBe(true)
+  })
+
+  it('offers a limited link no remote-owned workers, so its home attaches through federation', () => {
+    const status = new TopoRuntimeService().getStatus()
+    expect(status.capabilities).toContain(ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY)
+    expect(statusForCallerScope(status, FULL_SCOPE)).toBe(status)
+    expect(statusForCallerScope(status, LIMITED_SCOPE).capabilities).not.toContain(
+      ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY
+    )
   })
 })

@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useMemo } from 'react'
 import type { ClaudeArtifactChangesPage } from '../../../../shared/artifacts/claude-artifacts'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
 export const CLAUDE_ARTIFACT_CHANGES_INTERVAL_MS = 3_000
 const MAX_BACKOFF_MS = 5 * 60_000

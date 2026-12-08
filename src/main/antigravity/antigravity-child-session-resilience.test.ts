@@ -230,8 +230,7 @@ describe('antigravity child observer resilience and reattach invariants', () => 
         tryAppendTransition: (transition) => {
           transition.onPublished?.()
           return { accepted: true as const }
-        },
-        journalItems: () => null
+        }
       },
       sessionId: 'topo-session-attach',
       agent: 'antigravity',

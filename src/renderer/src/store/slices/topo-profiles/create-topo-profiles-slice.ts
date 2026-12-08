@@ -8,7 +8,7 @@ import type {
   SwitchTopoProfileResult,
   TransferTopoProfileProjectArgs,
   TransferTopoProfileProjectResult
-} from '../../../../../shared/topo-profiles'
+} from '../../../../../shared/topo-profiles/topo-profiles'
 import type { AppState } from '../../types'
 import {
   createTopoProfilesAuthActions,
@@ -19,6 +19,7 @@ export type TopoProfilesSlice = TopoProfilesAuthActions & {
   topoProfiles: TopoProfileSummary[]
   activeTopoProfileId: string | null
   topoProfileAuthStatus: TopoProfileAuthStatus | null
+  topoProfileAuthStatusError: string | null
   topoProfileSignInProgress: TopoCloudSignInProgress | null
   topoProfilesMultiProfileUi: boolean
   topoProfilesLoading: boolean
@@ -32,6 +33,15 @@ export type TopoProfilesSlice = TopoProfilesAuthActions & {
   ) => Promise<TransferTopoProfileProjectResult | null>
 }
 
+function formatAuthStatusError(err: unknown): string {
+  return err instanceof Error && err.message.trim().length > 0
+    ? err.message
+    : translate(
+        'auto.store.slices.topo.profiles.authStatusFailed',
+        'Could not verify your organization sign-in status.'
+      )
+}
+
 export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfilesSlice> = (
   set,
   get,
@@ -40,6 +50,7 @@ export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfile
   topoProfiles: [],
   activeTopoProfileId: null,
   topoProfileAuthStatus: null,
+  topoProfileAuthStatusError: null,
   topoProfileSignInProgress: null,
   topoProfilesMultiProfileUi: false,
   topoProfilesLoading: false,
@@ -57,21 +68,28 @@ export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfile
         topoProfiles: state.profiles,
         topoProfilesMultiProfileUi: state.multiProfileUi,
         topoProfileAuthStatus: authStatus,
+        topoProfileAuthStatusError: null,
         topoProfilesLoading: false
       })
     } catch (err) {
       console.error('Failed to fetch Topo profiles:', err)
-      set({ topoProfilesLoading: false })
+      set({
+        topoProfilesLoading: false,
+        ...(get().topoProfileAuthStatus === null
+          ? { topoProfileAuthStatusError: formatAuthStatusError(err) }
+          : {})
+      })
     }
   },
 
   fetchTopoProfileAuthStatus: async () => {
     try {
       const authStatus = await window.api.topoProfiles.authStatus()
-      set({ topoProfileAuthStatus: authStatus })
+      set({ topoProfileAuthStatus: authStatus, topoProfileAuthStatusError: null })
       return authStatus
     } catch (err) {
       console.error('Failed to fetch Topo profile auth status:', err)
+      set({ topoProfileAuthStatusError: formatAuthStatusError(err) })
       return null
     }
   },

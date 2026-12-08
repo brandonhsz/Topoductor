@@ -6,22 +6,19 @@ import {
   sanitizeGeneratedConversationName
 } from '../../../../shared/source-control/ai/generation/conversation-name-generation'
 import { chatNamingAgentTarget } from './structured-chat-naming-agent-launch'
-import type { GlobalSettings } from '../../../../shared/global-settings-types'
+import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { AgentLaunchProfileSettings } from '../../../../shared/agent-launch/choices/tui-agent-launch-defaults'
-import { chatNamingFailure } from '../../../../shared/chat-naming-failure-copy'
-import { agentSessionCurrentContextRows } from '../../../../shared/agent-session/agent-session-context-clear'
-import { LOCAL_EXECUTION_HOST_ID, type ExecutionHostId } from '../../../../shared/execution-host'
-import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/commit-message-agent-environment'
-import type { StructuredChatNamingDeps } from '../../../native-chat/structured-chat-naming'
+import { chatNamingFailure } from '../../../../shared/text-generation/chat-naming-failure-copy'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../shared/execution-host/execution-host'
+import type { CommitMessageAgentEnvironmentResolvers } from '../../../text-generation/execution/commit-message-agent-environment'
+import type { StructuredChatNamingDeps } from '../../../native-chat/conversation-naming/structured-chat-naming-types'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { firstStructuredChatNamingPrompt } from '../../../../shared/structured-chat-naming-eligibility'
-import { firstStructuredAgentSessionPrompt } from '../../../../shared/agent-session/requests/structured-agent-session-first-prompt'
 import { LOCAL_COMMIT_MESSAGE_HOST_KEY } from '../../../../shared/source-control/ai/generation/commit-message-host-key'
-import {
-  generateConversationNameFromContext,
-  resolveTextGenerationParams
-} from '../../../text-generation/commit-message-text-generation'
+import type { resolveCommitMessageSettings as resolveTextGenerationParams } from '../../../text-generation/commit-message-text-generation'
 import { resolveGenerationTarget } from '../../../agent-hooks/first-work/first-work-generation-target'
 
 type StructuredChatNamingRuntime = {
@@ -31,6 +28,7 @@ type StructuredChatNamingRuntime = {
   resolveNamingEnvironment: (agent: string) => Promise<Record<string, string>>
   getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
   workerTaskTitle: StructuredChatNamingDeps['workerTaskTitle']
+  isWorkerChat?: StructuredChatNamingDeps['isWorkerChat']
   retitleOpenTab: StructuredChatNamingDeps['onNamed']
 }
 
@@ -49,19 +47,16 @@ export function structuredChatNamingDeps(
     getSettings: () => getStore().getSettings(),
     readFirstPrompt: async (sessionId, hostStartedAt) => {
       const host = getStructuredAgentSessionHost()
-      return host
-        ? firstStructuredChatNamingPrompt(await host.journalCurrentRead(sessionId), hostStartedAt)
-        : ''
+      return host ? host.namingPrompt(sessionId, hostStartedAt) : ''
     },
     readJournalFirstPrompt: async (sessionId) => {
       const host = getStructuredAgentSessionHost()
-      return host
-        ? firstStructuredAgentSessionPrompt(
-            agentSessionCurrentContextRows((await host.journalCurrentRead(sessionId)).items).items
-          )
-        : ''
+      return host ? host.namingPrompt(sessionId) : ''
     },
     workerTaskTitle: runtime.workerTaskTitle,
+    isWorkerChat: runtime.isWorkerChat,
+    isBotHome: (workspaceId) =>
+      getStructuredAgentSessionHost()?.deps.isBotHome?.(workspaceId) === true,
     generate: async (record, firstPrompt, shouldExecute) => {
       // Unsupported execution contexts keep the seed regardless of native naming settings.
       if (record.location.wslDistro !== null) {
@@ -82,6 +77,31 @@ export function structuredChatNamingDeps(
       })
       const useChatAgent = !recipe.agentId && !recipe.agentArgs?.trim()
       const log = { scope: 'conversation-name', sessionId: record.sessionId }
+      // These save every CLI run, so a naming run would sit in the user's own history.
+      if (
+        useChatAgent &&
+        [
+          'copilot',
+          'kimi',
+          'cursor',
+          'hermes',
+          'kiro',
+          'goose',
+          'aug',
+          'kilo',
+          'mimo-code',
+          'gemini',
+          'droid',
+          'qwen-code',
+          'cline',
+          'devin',
+          'codebuddy',
+          'dsh',
+          'qoder-cn'
+        ].includes(record.provider)
+      ) {
+        return null
+      }
       // agy names a chat by sending Topo's prompt on the chat's sign-in, so only once opted in.
       const agyNamingAllowed = (): boolean =>
         getStore().getSettings().antigravityChatNaming === true
@@ -120,6 +140,10 @@ export function structuredChatNamingDeps(
           return chatNamingFailure(record.provider === 'grok' ? 'grokFailed' : 'antigravityFailed')
         }
       }
+      const {
+        generateConversationNameFromContext,
+        resolveCommitMessageSettings: resolveTextGenerationParams
+      } = await import('../../../text-generation/commit-message-text-generation')
       const settings = resolveTextGenerationParams(
         useChatAgent
           ? {

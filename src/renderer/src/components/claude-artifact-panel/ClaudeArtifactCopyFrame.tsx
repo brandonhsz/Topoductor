@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from 'react'
-import { cn } from '@/lib/utils'
-import { useWebviewDragPassthroughActive } from '../browser-pane/host-guest/use-webview-drag-passthrough-active'
+import { cn } from '@/lib/class-names'
+import { useWebviewDragPassthroughActive } from '../browser-pane/host-guest/drag/use-webview-drag-passthrough-active'
 
 // The width a thumbnail lays the page out at before scaling it down, like a laptop window.
 const THUMBNAIL_LAYOUT_WIDTH = 1280

@@ -10,7 +10,7 @@ import {
   ANTIGRAVITY_EFFORT_LEVELS,
   parseAntigravityLevelModelId,
   type AntigravityEffortLevel
-} from '../../../shared/agent-session/options/agent-session-option-catalog-antigravity'
+} from '../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 
 const EFFORT_LABELS: Readonly<Record<AntigravityEffortLevel, string>> = {
   none: 'None',

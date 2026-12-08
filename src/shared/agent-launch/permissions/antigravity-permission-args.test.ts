@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { findOptionOccurrence } from '../../command-option-occurrence'
-import { agentRequiredValueOptions } from '../../agent-session/options/agent-session-option-agent-args'
+import { findOptionOccurrence } from '../../cli/command-option-occurrence'
+import { agentRequiredValueOptions } from '../../agent-session/options/launch/agent-session-option-agent-args'
 import { sourceControlActionPermissionModeRoute } from '../../source-control/ai/recipes/source-control-action-options'
 import { agentPickerPermissions } from '../picker/agent-launch-picker-catalog'
 import { resolveAgentLaunchCommand } from '../startup/tui-agent-launch-command'

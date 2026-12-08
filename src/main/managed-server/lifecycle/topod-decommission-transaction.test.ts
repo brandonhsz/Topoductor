@@ -11,7 +11,7 @@ import {
   withTopodDecommissionStopDispatched
 } from './topod-decommission-transaction'
 import { FakeTopodHost, NEW } from '../activation/topod-activation-host-test-harness'
-import type { TopodManagedStopRequest } from '../../../shared/topod-stop-request'
+import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 const T = new Date('2026-02-02T00:00:00.000Z')
 const ID = '7f1c2a7e-6c1b-4a8e-9f0e-0a1b2c3d4e5f'
@@ -61,7 +61,11 @@ describe('the decommission journal entry', () => {
       withTopodDecommissionStopDispatched(versioned, request, T),
       T
     )
-    expect(planTopodTransactionRecovery(interrupted, versionedBefore)).toMatchObject({
+    const stored = parseTopodActivationTransaction(serializeTopodActivationTransaction(interrupted))
+    if (stored.state !== 'ok') {
+      throw new Error('Expected the persisted decommission transaction to be readable')
+    }
+    expect(planTopodTransactionRecovery(stored.transaction, versionedBefore)).toMatchObject({
       action: 'confirm-decommissioned',
       record: { active: null, activeAppVersion: '1.5.0', rolledBackFrom: '0.9.0+ff01' }
     })
@@ -69,14 +73,6 @@ describe('the decommission journal entry', () => {
       previous: NEW,
       activeAppVersion: '1.5.0'
     })
-  })
-
-  it('round-trips every phase', () => {
-    for (const transaction of [prepared, dispatched, exited]) {
-      expect(
-        parseTopodActivationTransaction(serializeTopodActivationTransaction(transaction))
-      ).toEqual({ state: 'ok', transaction })
-    }
   })
 
   it.each([

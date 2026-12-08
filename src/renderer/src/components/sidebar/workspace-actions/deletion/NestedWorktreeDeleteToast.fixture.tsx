@@ -7,11 +7,11 @@ import type { GitWorktreeInfo } from '../../../../../../shared/worktree/types'
 import {
   toRuntimeExecutionHostId,
   type ExecutionHostId
-} from '../../../../../../shared/execution-host'
+} from '../../../../../../shared/execution-host/execution-host'
 
 const PARENT = '/home/neil/topo/workspaces/topo/react-use-effects'
 const CHILD = `${PARENT}/.context/wt-safe-merge`
-const WORKTREE_ID = `topo::${PARENT}`
+const WORKTREE_ID = `orca::${PARENT}`
 const REMOTE_HOST: ExecutionHostId = toRuntimeExecutionHostId('omarchy')
 
 const plan: GitWorktreeInfo[] = [
@@ -95,7 +95,7 @@ export const review = defineFixture({
   width: 1280,
   render: () => <NestedRefusalToast hostId={null} />,
   interact: async (frame) => {
-    ;(await waitFor(() => findButton(frame, /nested worktrees/))).click()
+    ;(await waitFor(() => findButton(frame, /^Delete all$/))).click()
     await waitFor(() => document.querySelector('[role="dialog"]'))
     await new Promise((resolve) => setTimeout(resolve, 800))
   }

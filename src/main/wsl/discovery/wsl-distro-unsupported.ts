@@ -2,10 +2,10 @@
  * Distros that can't host Topo's server, each refused with the step that fixes it. There is no
  * fallback once the WSL bridge is gone, so a refusal must say what to run, not only what failed.
  */
-import { TopodHostUnsupportedError } from '../../topod/topod-host-unavailable'
+import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import { TopodHostGlibcUnsupportedError } from '../../managed-server/lifecycle/topod-runtime-target'
 import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/topod-remote-node-runtime-report'
-import { wslHostAddRefusalText } from '../../../shared/wsl-host-failure-copy'
+import { wslHostAddRefusalText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 
 /** Keeps TopodHostUnsupportedError's name, so callers that classify by name still see it. */
 export class WslDistroVersion1Error extends TopodHostUnsupportedError {

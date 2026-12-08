@@ -3,14 +3,14 @@ import opencodeUrl from '../../../../../resources/opencode.webp?url'
 import gremlinUrl from '../../../../../resources/gremlin.webp?url'
 import topoUrl from '../../../../../resources/topo.webp?url'
 import { translate } from '@/i18n/i18n'
-import type { CustomPet } from '../../../../shared/pet-types'
+import type { CustomPet } from '../../../../shared/pets/pet-types'
 import {
   CODEX_PET_ANIMATIONS,
   CODEX_PET_DEFAULT_ANIMATION,
   CODEX_PET_DEFAULT_COLUMNS,
   CODEX_PET_DEFAULT_FPS,
   CODEX_PET_FRAME
-} from '../../../../shared/codex-pet-sprite-defaults'
+} from '../../../../shared/pets/codex-pet-sprite-defaults'
 
 export const TOPO_PET_ID = 'topo-the-miner'
 export const CLAUDE_PET_ID = 'claude-the-mage'

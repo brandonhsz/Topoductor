@@ -3,7 +3,7 @@
 
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { resolveStructuredWorkerAuthority } from './structured-worker-authority'
-import { parseTopoSessionAddress } from '../../../../../shared/topo-session-address'
+import { parseTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
 
 const TERMINAL_HANDLE_STALE = 'terminal_handle_stale'
 const AGENT_SESSION_HAS_NO_TERMINAL = 'terminal_unsupported_for_agent_session'
@@ -14,16 +14,17 @@ export function structuredWorkerTerminalRefusal(
 ): Error {
   if (resolveStructuredWorkerAuthority(handle, db)) {
     return agentSessionRefusal(
-      `${handle} is an agent session, not a terminal, so terminal commands cannot address it. ` +
-        'Read its output with `topo terminal read` or `topo orchestration worker-read --source transcript`, ' +
-        'send it work with `topo orchestration send`, and open it from its chat tab.'
+      `${handle} is a chat worker, not a terminal, so it takes no typed input. ` +
+        `Send it work with \`topo orchestration send --to ${handle} --subject "<topic>" --body "<message>"\`, ` +
+        'read its recent output with `topo orchestration worker-read --dispatch <dispatch_id>` (or `topo terminal read`), ' +
+        'and open it from its chat tab.'
     )
   }
   // A chat address never names a terminal, live or not.
   if (parseTopoSessionAddress(handle)) {
     return agentSessionRefusal(
       `${handle} is a chat session, not a terminal, so terminal commands cannot address it. ` +
-        `Message it with \`topo orchestration send --to ${handle}\`.`
+        `Message it with \`topo orchestration send --to ${handle} --subject "<topic>" --body "<message>"\`.`
     )
   }
   return new Error(TERMINAL_HANDLE_STALE)

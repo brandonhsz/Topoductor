@@ -3,8 +3,8 @@
 
 import { stat } from 'node:fs/promises'
 import type { AcpLaunchSpec, AcpTextTaskHome } from '../acp/launch/acp-launch-contract'
-import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/agent-session-account-home'
-import { resolveAntigravityChatAuthConfig } from '../../shared/antigravity-chat-auth-config'
+import type { AgentSessionAccountHome } from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { resolveAntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { agyCredentialPresence } from './agy-credential-presence'
 import { antigravityKeyringFallbackMarker } from './native-credential-backend'
 import { agySignsInWithPersonalGoogle, isAntigravityHostAccountHome } from './antigravity-host-acp'
@@ -36,6 +36,8 @@ export function antigravityChatNamingHome(
     spec: {
       ...topoHomeSpec,
       scrubEnvironment: scrubAgyTopoHomeEnvironment,
+      prepareSessionStore: undefined,
+      prepareCopyStore: undefined,
       account: antigravityAgyNamingAccount(folder),
       args: (options) => [...topoHomeSpec.args(options), ...agyTopoHomeArgs(home)]
     },

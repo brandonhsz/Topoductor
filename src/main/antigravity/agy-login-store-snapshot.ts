@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto'
 import { stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-environment'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { getAntigravityWindowsHome } from './native-windows-credentials'
 import { readAntigravityMacOSCredentialRevision } from './native-macos-credentials'
 import {
   forcesAntigravityFileStore,
   readAntigravityCredentialFile
 } from './native-file-credentials'
+import { waitForAntigravityCredentialSwitchSettlement } from './native-file-credential-switch-wait'
 import { parseAntigravityNativeCredential } from './native-credential-codec'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
 import {
@@ -30,6 +31,8 @@ export type AgyLoginStoreSnapshot = {
   /** Whether the store could be read cleanly (`false` for transient errors or invalid files). */
   readable: boolean
   uncertain: boolean
+  /** True while a POSIX credential switch holds the token file aside past the settle wait. */
+  pending?: boolean
 }
 
 /** Where agy keeps its login: its token file everywhere, and on macOS the login keychain, whose
@@ -84,7 +87,8 @@ function fileStoreGrantId(raw: string): string | null {
  *  - Token file: uses `readAntigravityCredentialFile` (symlink, mode, and 64 KiB guards) and
  *    requires a valid parsed credential before producing a `grantId`. */
 export async function readAgyLoginStoreSnapshot(
-  store: AgyLoginStore
+  store: AgyLoginStore,
+  options?: { signal?: AbortSignal }
 ): Promise<AgyLoginStoreSnapshot> {
   if (store.keychain) {
     const revision = await readAntigravityMacOSCredentialRevision().catch(() => undefined)
@@ -120,7 +124,7 @@ export async function readAgyLoginStoreSnapshot(
     const contents = `${file.ino}:${file.size}:${file.mtimeMs}`
     let raw: string | null
     try {
-      raw = readAntigravityCredentialFile(path)
+      raw = await readAntigravityCredentialFile(path)
     } catch {
       return { contents: 'unreadable', grantId: null, readable: false, uncertain: false }
     }
@@ -132,12 +136,30 @@ export async function readAgyLoginStoreSnapshot(
       ? { contents: 'unreadable', grantId: null, readable: false, uncertain: false }
       : { contents, grantId, readable: true, uncertain: false }
   }
+  const initial = await readLive()
+  if (initial || process.platform === 'win32') {
+    return initial ?? { contents: 'none', grantId: null, readable: true, uncertain: false }
+  }
+  const settlement = await waitForAntigravityCredentialSwitchSettlement(path, options?.signal)
+  if (settlement === 'aborted' || settlement === 'conflict') {
+    return { contents: 'unreadable', grantId: null, readable: false, uncertain: false }
+  }
+  if (settlement === 'pending') {
+    return {
+      contents: 'unreadable',
+      grantId: null,
+      readable: false,
+      uncertain: false,
+      pending: true
+    }
+  }
   return (await readLive()) ?? { contents: 'none', grantId: null, readable: true, uncertain: false }
 }
 
 /** Resolves the effective store snapshot for direct-login attribution from `snapshots`: on macOS
  *  keychain hosts, the keychain takes precedence over the fallback token file whenever present or
- *  unreadable (matching `agyCredentialPresence`), so an inactive fallback file never counts. */
+ *  unreadable (matching `agyCredentialPresence`), so writes to an inactive fallback file never
+ *  release holds. */
 export function resolveEffectiveDirectLoginSnapshot(
   stores: readonly AgyLoginStore[],
   snapshots: ReadonlyMap<string, AgyLoginStoreSnapshot>

@@ -1,12 +1,13 @@
+import { acceptedAgentStatuses } from '@/store/slices/agent-status/status-ownership/accepted-agent-statuses'
 import { useState } from 'react'
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import { useAppStore } from '@/store'
-import type { Repo } from '../../../../../../shared/repo-types'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import type { Tab } from '../../../../../../shared/tab-types'
+import type { Tab } from '../../../../../../shared/workspace-layout/tab-groups/tab-types'
 import type { AgentStatusEntry } from '../../../../../../shared/agent-status/contracts/agent-status-types'
-import { structuredAgentSessionPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import WorktreeCard from '../surface/WorktreeCard'
+import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 
 const repo: Repo = {
   id: 'lineage-preview',
@@ -58,7 +59,7 @@ const tabs: Tab[] = children.slice(0, 3).map((child, index) => ({
   createdAt: Date.now()
 }))
 const entries: AgentStatusEntry[] = tabs.map((tab, index) => ({
-  paneKey: structuredAgentSessionPaneKey(tab.id, tab.entityId),
+  paneKey: chatPaneKey(tab.entityId),
   worktreeId: tab.worktreeId,
   agentType: 'codex',
   prompt: '',
@@ -114,7 +115,7 @@ const store = {
   repos: [repo],
   worktreesByRepo: { [repo.id]: [parent, ...children] },
   unifiedTabsByWorktree: Object.fromEntries(tabs.map((tab) => [tab.worktreeId, [tab]])),
-  agentStatusByPaneKey: Object.fromEntries(entries.map((entry) => [entry.paneKey, entry])),
+  agentStatusByPaneKey: acceptedAgentStatuses(entries.map((entry) => [entry.paneKey, entry])),
   agentStatusEpoch: 1,
   agentActivityDisplayMode: 'compact' as const
 }
@@ -122,7 +123,12 @@ export const collapsed = defineFixture({ width: 288, store, render: () => <Previ
 export const expanded = defineFixture({ width: 288, store, render: () => <Preview expanded /> })
 export const mixedDelegates = defineFixture({
   width: 288,
-  store: { ...store, agentStatusEpoch: 5, unifiedTabsByWorktree: {}, agentStatusByPaneKey: {} },
+  store: {
+    ...store,
+    agentStatusEpoch: 5,
+    unifiedTabsByWorktree: {},
+    agentStatusByPaneKey: acceptedAgentStatuses()
+  },
   render: () => <Preview childWorktrees={children.slice(0, 3)} delegatedChildCount={2} />
 })
 export const onlyDelegates = defineFixture({
@@ -159,9 +165,9 @@ export const manyNarrow = defineFixture({
     agentStatusEpoch: 2,
     worktreesByRepo: { [repo.id]: [parent, ...manyChildren] },
     unifiedTabsByWorktree: Object.fromEntries(manyTabs.map((tab) => [tab.worktreeId, [tab]])),
-    agentStatusByPaneKey: Object.fromEntries(
+    agentStatusByPaneKey: acceptedAgentStatuses(
       manyTabs.map((tab, index) => {
-        const paneKey = structuredAgentSessionPaneKey(tab.id, tab.entityId)
+        const paneKey = chatPaneKey(tab.entityId)
         return [
           paneKey,
           { ...entries[index % entries.length], paneKey, worktreeId: tab.worktreeId }
@@ -173,6 +179,103 @@ export const manyNarrow = defineFixture({
 })
 export const inactive = defineFixture({
   width: 288,
-  store: { ...store, agentStatusEpoch: 3, unifiedTabsByWorktree: {}, agentStatusByPaneKey: {} },
+  store: {
+    ...store,
+    agentStatusEpoch: 3,
+    unifiedTabsByWorktree: {},
+    agentStatusByPaneKey: acceptedAgentStatuses(Object.entries({}))
+  },
   render: () => <Preview />
+})
+
+const otherRepo: Repo = {
+  id: 'lineage-preview-at',
+  path: '/preview/AT',
+  displayName: 'AT',
+  badgeColor: '#14b8a6',
+  addedAt: 1
+}
+const adoptedPath = '/preview/AT/.claude/worktrees/gateway-fix'
+const adoptedChild: Worktree = {
+  ...worktree('gateway-fix', 'gateway-fix'),
+  id: `${otherRepo.id}::${adoptedPath}`,
+  repoId: otherRepo.id,
+  path: adoptedPath,
+  lineageAdoptedAt: 1
+}
+function adoptedStore(confidence: 'inferred' | 'explicit') {
+  return {
+    ...store,
+    repos: [repo, otherRepo],
+    worktreesByRepo: { [repo.id]: [parent, ...children], [otherRepo.id]: [adoptedChild] },
+    worktreeLineageById: {
+      [adoptedChild.id]: {
+        worktreeId: adoptedChild.id,
+        worktreeInstanceId: 'child-instance',
+        parentWorktreeId: parent.id,
+        parentWorktreeInstanceId: 'parent-instance',
+        origin: 'cli' as const,
+        capture:
+          confidence === 'inferred'
+            ? { source: 'cwd-context' as const, confidence }
+            : { source: 'manual-action' as const, confidence },
+        createdAt: 1
+      }
+    }
+  }
+}
+function AdoptedPreview({ expanded = false }: { expanded?: boolean }) {
+  const [collapsed, setCollapsed] = useState(!expanded)
+  const childWorktrees = [children[0], adoptedChild]
+  return (
+    <div className="bg-worktree-sidebar p-2 text-worktree-sidebar-foreground">
+      <WorktreeCard
+        worktree={parent}
+        repo={repo}
+        isActive={false}
+        nativeDragEnabled={false}
+        lineageChildWorktreeIds={childWorktrees.map((child) => child.id)}
+        lineageChildCount={childWorktrees.length}
+        lineageCollapsed={collapsed}
+        onLineageToggle={(event) => {
+          event.stopPropagation()
+          setCollapsed(!collapsed)
+        }}
+        lineageChildren={
+          collapsed
+            ? undefined
+            : childWorktrees.map((child) => (
+                <WorktreeCard
+                  key={child.id}
+                  worktree={child}
+                  repo={child.repoId === otherRepo.id ? otherRepo : repo}
+                  isActive={false}
+                  nativeDragEnabled={false}
+                  hideRepoBadge={child.repoId === repo.id}
+                />
+              ))
+        }
+      />
+    </div>
+  )
+}
+export const adoptedCollapsed = defineFixture({
+  width: 288,
+  store: { ...adoptedStore('inferred'), agentStatusEpoch: 5 },
+  render: () => <AdoptedPreview />
+})
+export const adoptedInferred = defineFixture({
+  width: 288,
+  store: { ...adoptedStore('inferred'), agentStatusEpoch: 6 },
+  render: () => <AdoptedPreview expanded />
+})
+export const adoptedConfirmed = defineFixture({
+  width: 288,
+  store: { ...adoptedStore('explicit'), agentStatusEpoch: 7 },
+  render: () => <AdoptedPreview expanded />
+})
+export const adoptedNarrow = defineFixture({
+  width: 180,
+  store: { ...adoptedStore('inferred'), agentStatusEpoch: 8 },
+  render: () => <AdoptedPreview expanded />
 })

@@ -9,7 +9,7 @@ import { ORCHESTRATION_METHODS } from '../orchestration'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../../core'
 import { COORDINATOR_PANE_KEY } from '../rpc-test-harness'
 import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/worker-dispatch-preamble'
-import { deliverWorkerDispatchPreamble } from '../worker/deliver-worker-dispatch-preamble'
+import { deliverWorkerDispatchPreamble } from '../worker/start/readiness/deliver-worker-dispatch-preamble'
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 
@@ -166,7 +166,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(bypassSection).toContain('with the terminal sandbox bypassed (`BypassSandbox: true`)')
     expect(bypassSection).not.toContain('such as')
     expect(bypassSection).not.toContain('Run `topo-dev` commands')
-    expect(bypassSection).not.toContain('Run `topo` commands')
+    expect(bypassSection).not.toContain('Run `orca` commands')
   })
 
   it('omits the sandbox bypass when live foreground codex overrides stale cached antigravity PTY fields, without an extra foreground read', async () => {
@@ -244,6 +244,27 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(receiptB.preamble).toContain('BypassSandbox: true')
   })
 
+  it('does not let the shared process basename `orca` override cached antigravity', async () => {
+    const { db, ctx, activeRunId } = setupReusedTerminal({
+      foregroundProcess: 'topo',
+      cachedLaunchAgent: 'antigravity'
+    })
+    const task = db.createTask({ spec: 'Reply with hello', runId: activeRunId })
+    const receipt = readDispatchReceipt(
+      await callDispatch(
+        {
+          task: task.id,
+          to: WORKER_HANDLE,
+          from: 'term_coord',
+          inject: true,
+          returnPreamble: true
+        },
+        ctx
+      )
+    )
+    expect(receipt.preamble).toContain('BypassSandbox: true')
+  })
+
   it('re-checks post-wait live foreground on explicit reused mounted pane handles when provider switches during readiness wait', async () => {
     let liveProcess = 'agy'
     const { db, runtime, activeRunId } = createRuntimeFixture()
@@ -258,7 +279,8 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     runtime.registerPty(WORKER_PTY_ID, WORKTREE_ID, null, {
       tabId: WORKER_TAB_ID,
       leafId: WORKER_LEAF_ID,
-      launchedAgent: 'antigravity'
+      launchedAgent: 'antigravity',
+      freshSpawn: true
     })
     await runtime.syncWindowGraph(1, {
       tabs: [
@@ -347,7 +369,27 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(delivered[1]).toContain('BypassSandbox: true')
   })
 
-  it('scopes bypass wording to the closed orchestration list', () => {
+  it('clears stale cached foregroundAgent when a fresh Antigravity spawn reuses a PTY that previously ran codex', () => {
+    const { runtime } = createRuntimeFixture()
+    runtime.registerPty(WORKER_PTY_ID, WORKTREE_ID, null, {
+      tabId: WORKER_TAB_ID,
+      leafId: WORKER_LEAF_ID,
+      terminalHandle: WORKER_HANDLE
+    })
+    runtime.setPtyAgents(WORKER_PTY_ID, { foregroundAgent: 'codex' })
+    expect(runtime.getTerminalOrchestrationCliTarget(WORKER_HANDLE).runsInAntigravity).toBe(false)
+
+    runtime.registerPty(WORKER_PTY_ID, WORKTREE_ID, null, {
+      tabId: WORKER_TAB_ID,
+      leafId: WORKER_LEAF_ID,
+      terminalHandle: WORKER_HANDLE,
+      launchedAgent: 'antigravity',
+      freshSpawn: true
+    })
+    expect(runtime.getTerminalOrchestrationCliTarget(WORKER_HANDLE).runsInAntigravity).toBe(true)
+  })
+
+  it('scopes bypass wording to the closed orchestration list and avoids conflicting blanket Windows escalation on Antigravity', () => {
     const packaged = buildDispatchPreamble({
       taskId: 'task_1',
       dispatchId: 'ctx_1',
@@ -364,9 +406,33 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
       'Run only these `topo orchestration` commands (`check`, `ask`, `send`, `task-update`, `reply`)'
     )
     expect(bypassSection).not.toContain('such as')
-    expect(bypassSection).not.toContain('Run `topo` commands')
+    expect(bypassSection).not.toContain('Run `orca` commands')
     expect(bypassSection).not.toContain('worker-start')
     expect(bypassSection).not.toContain('plugin')
+
+    const windowsAgy = buildDispatchPreamble({
+      taskId: 'task_1',
+      dispatchId: 'ctx_1',
+      taskSpec: 'Reply with hello',
+      coordinatorHandle: 'term_coord',
+      workerHandle: WORKER_HANDLE,
+      runsOnNativeWindows: true,
+      runsInAntigravity: true
+    })
+    expect(windowsAgy).toContain('BypassSandbox: true')
+    expect(windowsAgy).not.toContain('with escalated permissions')
+
+    const windowsCodex = buildDispatchPreamble({
+      taskId: 'task_1',
+      dispatchId: 'ctx_1',
+      taskSpec: 'Reply with hello',
+      coordinatorHandle: 'term_coord',
+      workerHandle: WORKER_HANDLE,
+      runsOnNativeWindows: true,
+      runsInAntigravity: false
+    })
+    expect(windowsCodex).toContain('with escalated permissions')
+    expect(windowsCodex).not.toContain('BypassSandbox')
 
     const dev = buildDispatchPreamble({
       taskId: 'task_1',

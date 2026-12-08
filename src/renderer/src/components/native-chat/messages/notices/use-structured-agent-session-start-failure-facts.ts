@@ -4,23 +4,32 @@ import type {
   AgentJournalRenderItem,
   AgentJournalSubmission
 } from '../../../../../../shared/agent-session/journal/agent-session-journal-types'
-import { dispatchWasWithdrawn } from '../../../../../../shared/agent-session/requests/structured-agent-session-dispatch-rejection'
 import {
   sameAgentSessionFailureFact,
   agentSessionVisibleFailureFacts
 } from '../../../../../../shared/agent-session/failures/agent-session-visible-failures'
+import { structuredAgentSessionReplacedStartFailureRowIds } from '../../../../../../shared/agent-session/view/structured-agent-session-message-projection'
+import { rowsBesideStreamedText } from '../../../../../../shared/agent-session/view/structured-agent-session-streamed-text-rows'
 
 const NO_FACTS: readonly AgentSessionFailureFact[] = []
 
 /** Read start failures only while enabled; retain unchanged facts so streaming cannot rebuild delivery notices. */
 export function useStructuredAgentSessionStartFailureFacts(
   items: readonly AgentJournalRenderItem[],
-  enabled: boolean
+  enabled: boolean,
+  submissions?: readonly AgentJournalSubmission[]
 ): readonly AgentSessionFailureFact[] {
-  const facts = useMemo(
-    () => (enabled ? agentSessionVisibleFailureFacts(items) : NO_FACTS),
-    [enabled, items]
-  )
+  // Failures are status rows, so a streamed reply's text revision keeps the last scan.
+  const rows = rowsBesideStreamedText(items)
+  const facts = useMemo(() => {
+    if (!enabled) {
+      return NO_FACTS
+    }
+    const hiddenRows = submissions
+      ? structuredAgentSessionReplacedStartFailureRowIds(rows, submissions)
+      : undefined
+    return agentSessionVisibleFailureFacts(rows, hiddenRows)
+  }, [enabled, rows, submissions])
   const previousRef = useRef<readonly AgentSessionFailureFact[]>(NO_FACTS)
   const previous = previousRef.current
   const stable =
@@ -32,22 +41,4 @@ export function useStructuredAgentSessionStartFailureFacts(
     previousRef.current = stable
   }, [stable])
   return stable
-}
-
-/** A chat's start failures, read while a returned queued card or a rejected send needs them to
- *  explain itself, or `always`. */
-export function useStructuredChatStartFailureFacts(
-  chat: {
-    journalItems: readonly AgentJournalRenderItem[]
-    submissions: readonly Pick<AgentJournalSubmission, 'dispatchState' | 'reason' | 'rejection'>[]
-  },
-  cards: readonly { state: string }[],
-  always: boolean
-): readonly AgentSessionFailureFact[] {
-  const needed =
-    cards.some((card) => card.state === 'returned') ||
-    chat.submissions.some(
-      (submission) => submission.dispatchState === 'rejected' && !dispatchWasWithdrawn(submission)
-    )
-  return useStructuredAgentSessionStartFailureFacts(chat.journalItems, needed || always)
 }

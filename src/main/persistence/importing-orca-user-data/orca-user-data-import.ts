@@ -1,13 +1,14 @@
-import { access, copyFile, cp, lstat, mkdir, readdir, rm } from 'node:fs/promises'
+import { access, copyFile, lstat, mkdir, readdir, rm } from 'node:fs/promises'
 import { constants } from 'node:fs'
 import { basename, join } from 'node:path'
 import { durableWriteTempPath, writeFileDurable } from '../../filesystem/durable-file-write'
-import { renameFileWithWindowsRetryAsync } from '../../../shared/windows-retry-file-operations'
+import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
+import { copyPath } from '../../../shared/copy-path'
 import { MOBILE_PAIRING_USERDATA_FILES } from '../../runtime/rpc/server/pairing/mobile-pairing-files'
 import { HOST_INSTALLATION_FILENAME } from '../../runtime/hosts/platform-probe/host-descriptor'
 import { NETWORK_SOURCE_POLICY_FILE } from '../../runtime/rpc/server/network-source-policy-store'
-import { PROFILE_STATE_DATABASE_FILE_NAME } from '../../../shared/profile-state-storage-paths'
-import { profileStateAuthorityMarkerPath } from '../profile-state/profile-state-authority-marker'
+import { PROFILE_STATE_DATABASE_FILE_NAME } from '../../../shared/topo-profiles/profile-state-storage-paths'
+import { profileStateAuthorityMarkerPath } from '../profile-state/database/profile-state-authority-marker'
 import {
   getTopoProfileBrowserSessionMetaFile,
   getTopoProfileDataFile,
@@ -223,7 +224,7 @@ async function stageProfiles(source: string, target: string, scratchDir: string)
 }
 
 async function copyDirectory(source: string, target: string): Promise<void> {
-  await cp(source, target, {
+  await copyPath(source, target, {
     recursive: true,
     errorOnExist: true,
     force: false,

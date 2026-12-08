@@ -3,7 +3,7 @@ import {
   buildPushChallengeFixture,
   createPushHostKeypair
 } from '../push/push-host-challenge-fixtures'
-import { deriveRelayHostId, RelayHttpError } from './relay-http-client'
+import { deriveRelayHostId, RelayHttpError } from './director/relay-http-client'
 import {
   exchangeRelayHostKeyAuthorization,
   soloRelayAuthContext

@@ -1,24 +1,30 @@
-import type { GitHubWorkItem } from '../github/work-item-types'
-import type { GitLabWorkItem } from '../gitlab-types'
+import type { GitHubWorkItem } from '../github/work-items/work-item-types'
+import type { GitLabWorkItem } from '../gitlab/gitlab-types'
 import type { AvenaPMTask } from '../avenapm/avenapm-types'
 import type { JiraIssue } from '../jira/jira-types'
 import type { LinearIssue } from '../linear/issue-types'
 import type { LinearCollectionResult } from '../linear/workspace-types'
-import type { BaseRefSearchResult } from '../repo-types'
+import type { BaseRefSearchResult } from '../repository/repo-types'
+import { branchRefLabel, branchRefLabels } from '../git/refs/branch-ref-label'
 import { parseJiraIssueUrl } from '../jira/jira-issue-url'
 import { buildJiraTextMatchJql } from '../jira/jira-search-input-jql'
-import type { GitHubIssueOrPRLink } from '../github/links'
+import type { GitHubIssueOrPRLink } from '../github/repositories/links'
 import type { TaskProvider } from '../work-items/task-providers'
 import {
   buildSmartWorkspaceUrlSourceRows,
   type SmartWorkspaceGitLabUrlIntent
 } from './smart-workspace-url-source-results'
 import { isSmartWorkspaceSourceQueryWithinLimit } from './smart-workspace-source-query'
+import { shouldHoldSourceResultsForQuery } from './smart-workspace-source-result-hold'
 
 export {
   SMART_WORKSPACE_SOURCE_QUERY_MAX_BYTES,
   isSmartWorkspaceSourceQueryWithinLimit
 } from './smart-workspace-source-query'
+export {
+  getVisibleHeldProviderResults,
+  shouldHoldSourceResultsForQuery
+} from './smart-workspace-source-result-hold'
 
 /** Every task connector is a mode, so a new provider cannot ship without its composer tab. */
 export type SmartNameMode = 'smart' | 'branches' | 'text' | TaskProvider
@@ -28,7 +34,7 @@ export type SmartWorkspaceSourceRow =
   | { kind: 'create-branch'; value: string; name: string }
   | { kind: 'github'; value: string; item: GitHubWorkItem }
   | { kind: 'gitlab'; value: string; item: GitLabWorkItem }
-  | { kind: 'branch'; value: string; refName: string; localBranchName: string }
+  | { kind: 'branch'; value: string; refName: string; localBranchName: string; label?: string }
   | { kind: 'linear'; value: string; issue: LinearIssue }
   | { kind: 'jira'; value: string; issue: JiraIssue }
   | { kind: 'avenapm'; value: string; task: AvenaPMTask }
@@ -121,25 +127,6 @@ export function getBranchSearchRequest({
   return { repoId: selectedRepoId, query: trimmedQuery, limit }
 }
 
-/** Hold provider results during 200ms debounce, but clear immediately on empty input so stale rows cannot remain selectable. */
-export function getVisibleHeldProviderResults<T>({
-  items,
-  value,
-  debouncedQuery
-}: {
-  items: readonly T[]
-  value: string
-  debouncedQuery: string
-}): T[] {
-  if (!isSmartWorkspaceSourceQueryWithinLimit(value)) {
-    return []
-  }
-  if (value.trim() === '' && debouncedQuery.trim() !== '') {
-    return []
-  }
-  return items.slice()
-}
-
 export function getVisibleBranchResults({
   branches,
   mode,
@@ -173,28 +160,6 @@ export function getVisibleBranchResults({
     return []
   }
   return branches
-}
-
-/** Max |live − settled| length while still treating a prefix as "still typing". */
-const SOURCE_RESULT_HOLD_MAX_DELTA = 4
-
-/** Bound prefix-hold length delta: a settled f must not remain under a long unrelated continuation for the full debounce. */
-export function shouldHoldSourceResultsForQuery({
-  resultQuery,
-  value
-}: {
-  resultQuery: string
-  value: string
-}): boolean {
-  const currentQueryKey = value.trim().toLowerCase()
-  const resultQueryKey = resultQuery.trim().toLowerCase()
-  if (resultQueryKey === currentQueryKey) {
-    return true
-  }
-  if (!currentQueryKey.startsWith(resultQueryKey) && !resultQueryKey.startsWith(currentQueryKey)) {
-    return false
-  }
-  return Math.abs(currentQueryKey.length - resultQueryKey.length) <= SOURCE_RESULT_HOLD_MAX_DELTA
 }
 
 export function buildSmartWorkspaceSourceRows({
@@ -286,16 +251,20 @@ export function buildSmartWorkspaceSourceRows({
   const shouldShowBranches = mode === 'branches' || (mode === 'smart' && trimmed.length > 0)
   if (shouldShowBranches) {
     const branchExactMatch = branches.some(
-      (branch) => branch.refName === trimmed || branch.localBranchName === trimmed
+      (branch) => branchRefLabel(branch.refName) === trimmed || branch.localBranchName === trimmed
     )
     if (trimmed && mode === 'branches' && !branchExactMatch) {
       nextRows.push({ kind: 'create-branch', value: 'create-branch', name: trimmed })
     }
+    const labels = branchRefLabels(branches.map((branch) => branch.refName))
     nextRows.push(
       ...branches.map((branch) => ({
         kind: 'branch' as const,
         value: `branch-${branch.refName}`,
         refName: branch.refName,
+        ...(labels.get(branch.refName) !== branchRefLabel(branch.refName)
+          ? { label: labels.get(branch.refName) }
+          : {}),
         localBranchName: branch.localBranchName
       }))
     )

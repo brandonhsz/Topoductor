@@ -5,8 +5,9 @@ import { join } from 'node:path'
 import {
   _resetSecretStoreForTests,
   getSecretStore,
-  setSecretStore
-} from '../../shared/secret-store'
+  setSecretStore,
+  type SecretStore
+} from '../../shared/secure-storage/secret-store'
 import { createEncryptedAntigravityAccountStore } from './native-account-store'
 import { AntigravityAccountService } from './native-account-service'
 import type { AntigravityCredentialIdentity } from './native-credential-codec'
@@ -14,11 +15,11 @@ import { credential, harness, refreshedWithoutIdToken } from './native-account-t
 import { createAntigravityWindowsCredentialBackend } from './native-windows-credentials'
 import { AntigravityKeychainAccessError, keychainAccessIsBrief } from './native-macos-credentials'
 import { parseAntigravityWindowsSnapshot } from './native-windows-token-decode'
-import { createFakeWindowsSecurity } from '../../shared/windows-security-addon.test-fixture'
+import { createFakeWindowsSecurity } from '../../shared/secure-storage/windows-security-addon.test-fixture'
 import {
   resetWindowsSecurityLoadForTests,
   setWindowsSecurityForTests
-} from '../../shared/windows-security-addon'
+} from '../../shared/secure-storage/windows-security-addon'
 
 let dir: string
 beforeEach(() => {
@@ -45,21 +46,146 @@ afterEach(() => {
 })
 
 describe('protected Antigravity account snapshots', () => {
+  it('persists a complete reorder without changing the selected login or another vault', async () => {
+    const native = harness(credential('alpha', 1))
+    const path = join(dir, 'host')
+    const reopen = () =>
+      new AntigravityAccountService(
+        createEncryptedAntigravityAccountStore(path),
+        native.backend,
+        undefined,
+        undefined,
+        undefined,
+        () => true
+      )
+    const service = reopen()
+    const alpha = (await service.addCurrentAccount()).activeAccountId!
+    native.setNative(credential('bravo', 2))
+    const bravo = (await service.addCurrentAccount()).activeAccountId!
+    await service.selectAccount(alpha)
+    const otherStore = createEncryptedAntigravityAccountStore(join(dir, 'distro'))
+    await otherStore.write(await createEncryptedAntigravityAccountStore(path).read())
+    await service.reorderAccounts([bravo, alpha])
+    expect(await reopen().readSelection()).toEqual({
+      selectedAccountId: alpha,
+      accountIds: [bravo, alpha]
+    })
+    expect((await otherStore.read()).accounts.map(({ id }) => id)).toEqual([alpha, bravo])
+    expect(native.getNative()).toBe(credential('alpha', 1))
+
+    native.setNative(credential('charlie', 3))
+    const adding = service.addCurrentAccount()
+    const staleOrder = service.reorderAccounts([alpha, bravo])
+    const charlie = (await adding).activeAccountId!
+    await expect(staleOrder).rejects.toThrow('accounts changed')
+    await expect(service.reorderAccounts([alpha, alpha, charlie])).rejects.toThrow(
+      'accounts changed'
+    )
+    expect((await reopen().readSelection()).accountIds).toEqual([bravo, alpha, charlie])
+    await service.removeAccount(bravo)
+    expect((await reopen().listAccounts()).accounts.map(({ id }) => id)).toEqual([alpha, charlie])
+  })
+
+  it('persists custom display names across restarts, switches, refreshes, and merges without prompting keychain', async () => {
+    const h = harness(credential('alpha', 1), { keychain: true })
+    const path = join(dir, 'rename-vault')
+    const store = () => createEncryptedAntigravityAccountStore(path)
+    const reopen = () =>
+      new AntigravityAccountService(store(), h.backend, Date.now, h.lookupIdentity)
+    const service = reopen()
+    const alpha = (await service.addCurrentAccount()).activeAccountId!
+    h.setNative(credential('bravo', 2))
+    const bravo = (await service.addCurrentAccount()).activeAccountId!
+    await service.selectAccount(alpha)
+    vi.mocked(h.backend.read).mockClear()
+
+    // Rename trims whitespace, persists without prompting keychain, and leaves native login untouched.
+    const renamed = await service.renameAccount(alpha, '  Work Pro  ')
+    expect(h.backend.read).not.toHaveBeenCalled()
+    expect(renamed).toEqual({ accountId: alpha, displayName: 'Work Pro' })
+    expect(h.getNative()).toBe(credential('alpha', 1))
+
+    // Concurrent renames while a keychain prompt is waiting both persist atomically without lost writes.
+    let releasePrompt!: () => void
+    vi.mocked(h.backend.read).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          releasePrompt = () => resolve(null)
+        })
+    )
+    const promptingRead = service.readCurrentAccount()
+    await expect(
+      Promise.all([
+        service.renameAccount(alpha, 'Primary Pro'),
+        service.renameAccount(bravo, 'Secondary')
+      ])
+    ).resolves.toEqual([
+      { accountId: alpha, displayName: 'Primary Pro' },
+      { accountId: bravo, displayName: 'Secondary' }
+    ])
+    releasePrompt()
+    await promptingRead
+    expect(
+      (await store().read()).accounts.map(({ id, displayName }) => ({ id, displayName }))
+    ).toEqual([
+      { id: alpha, displayName: 'Primary Pro' },
+      { id: bravo, displayName: 'Secondary' }
+    ])
+    await service.renameAccount(alpha, 'Work Pro')
+
+    // Survives restart, account switch, and token refresh.
+    const restarted = reopen()
+    expect((await restarted.listAccounts()).accounts.find((a) => a.id === alpha)?.displayName).toBe(
+      'Work Pro'
+    )
+    await restarted.selectAccount(bravo)
+    await restarted.selectAccount(alpha)
+    h.setNative(refreshedWithoutIdToken(3, 'refresh-1'))
+    await restarted.readCurrentAccount()
+    expect((await store().read()).accounts.find((a) => a.id === alpha)?.displayName).toBe(
+      'Work Pro'
+    )
+
+    // Blank clears the name; overlong name rejects without altering saved bytes.
+    const cleared = await restarted.renameAccount(alpha, '   ')
+    expect(cleared).toEqual({ accountId: alpha, displayName: null })
+    const bytesBeforeReject = readFileSync(path)
+    await expect(restarted.renameAccount(alpha, 'x'.repeat(121))).rejects.toThrow('at most 120')
+    expect(readFileSync(path).equals(bytesBeforeReject)).toBe(true)
+
+    // Malformed displayName metadata in vault JSON is sanitized instead of failing decryption.
+    const rawVault = await store().read()
+    await store().write({
+      ...rawVault,
+      accounts: rawVault.accounts.map((account) =>
+        account.id === alpha
+          ? // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: simulating corrupt optional metadata in vault JSON.
+            ({ ...account, displayName: 'x'.repeat(200) } as typeof account)
+          : account
+      )
+    })
+    expect((await store().read()).accounts.find((a) => a.id === alpha)?.displayName).toBeUndefined()
+
+    // Renaming an unnamed login before Google identifies it preserves the alias through merge.
+    const mergeHarness = harness(refreshedWithoutIdToken(1))
+    const unnamedId = (await mergeHarness.service.addCurrentAccount({ keepUnidentified: true }))
+      .activeAccountId!
+    await mergeHarness.service.renameAccount(unnamedId, 'Primary Alias')
+    mergeHarness.setNative(credential('a', 2))
+    const namedId = (await mergeHarness.service.addCurrentAccount()).activeAccountId!
+    await mergeHarness.service.selectAccount(unnamedId)
+    mergeHarness.setNative(credential('a', 1))
+    const merged = await mergeHarness.service.listAccounts()
+    expect(merged.accounts).toMatchObject([{ id: namedId, displayName: 'Primary Alias' }])
+  })
+
   it.skipIf(process.platform === 'win32').each([
-    [
-      '{"auth_method":"consumer","token":{"ACCESS_TOKEN":"fixture-access","refresh_token":"typed-grant"}}',
-      'consumer'
-    ],
-    [
-      '{"auth_method":"consumer","token":{"access_token":"fixture-access","access_token":null,"refresh_token":"typed-grant"}}',
-      'consumer'
-    ],
     [
       '{"auth_method":"consumer","access_token":"fixture-access","refresh_token":"typed-grant"}',
       ''
     ],
     [
-      '{"auth_method":"old","AUTH_METHOD":"consumer","token":{"access_token":"fixture-access","refresh_token":"typed-grant"}}',
+      '{"auth_method":"old","AUTH_METHOD":"consumer","token":{"ACCESS_TOKEN":"fixture-access","access_token":null,"refresh_token":"typed-grant"}}',
       'consumer'
     ]
   ])(
@@ -97,11 +223,10 @@ describe('protected Antigravity account snapshots', () => {
       native(raw)
       const typed = (await service.addCurrentAccount()).activeAccountId!
       expect(typed).not.toBe(prior)
-      expect(
-        store()
-          .read()
-          .accounts.map((account) => account.credentials)
-      ).toEqual([credential('prior'), raw])
+      expect((await store().read()).accounts.map((account) => account.credentials)).toEqual([
+        credential('prior'),
+        raw
+      ])
       service = reopen()
       expect(await service.listAccounts()).toMatchObject({
         activeAccountId: typed,
@@ -129,11 +254,10 @@ describe('protected Antigravity account snapshots', () => {
         : '{"ACCESS_TOKEN":"rotated","REFRESH_TOKEN":"typed-grant"}'
       native(refreshed)
       expect((await service.listAccounts()).activeAccountId).toBe(typed)
-      expect(
-        store()
-          .read()
-          .accounts.map((account) => account.credentials)
-      ).toEqual([credential('prior'), refreshed])
+      expect((await store().read()).accounts.map((account) => account.credentials)).toEqual([
+        credential('prior'),
+        refreshed
+      ])
       service = reopen()
       expect(await service.listAccounts()).toMatchObject({
         activeAccountId: typed,
@@ -151,11 +275,9 @@ describe('protected Antigravity account snapshots', () => {
         selectedAccountId: prior,
         accounts: [{ id: prior, subject: 'prior' }]
       })
-      expect(
-        store()
-          .read()
-          .accounts.map((account) => account.credentials)
-      ).toEqual([credential('prior')])
+      expect((await store().read()).accounts.map((account) => account.credentials)).toEqual([
+        credential('prior')
+      ])
     }
   )
 
@@ -189,17 +311,17 @@ describe('protected Antigravity account snapshots', () => {
     expect(cap - encryptedSize()).toBeLessThan(2000)
     const path = join(dir, 'vault')
     const store = createEncryptedAntigravityAccountStore(path)
-    store.write(vault)
+    await store.write(vault)
     const before = readFileSync(path)
     const service = new AntigravityAccountService(store, h.backend)
     h.setNative(paddedCredential('new-account', 60000))
     await expect(service.addCurrentAccount()).rejects.toThrow('could not be saved')
     expect(readFileSync(path).equals(before)).toBe(true)
-    expect(store.read().accounts).toHaveLength(52)
+    expect((await store.read()).accounts).toHaveLength(52)
     h.setNative(paddedCredential('large-51', 65000))
     await expect(service.listAccounts()).rejects.toThrow('could not be saved')
     expect(readFileSync(path).equals(before)).toBe(true)
-    expect(store.read().accounts).toHaveLength(52)
+    expect((await store.read()).accounts).toHaveLength(52)
   })
 
   it('persists a selected account with exact provider fields and private permissions across restart', async () => {
@@ -208,32 +330,32 @@ describe('protected Antigravity account snapshots', () => {
     const vault = h.getVault()
     vault.selectedAccountId = state.activeAccountId
     const path = join(dir, 'accounts', 'vault')
-    createEncryptedAntigravityAccountStore(path).write(vault)
+    await createEncryptedAntigravityAccountStore(path).write(vault)
     expect(readFileSync(path, 'utf8')).not.toContain('synthetic-1')
     if (process.platform !== 'win32') {
       expect(statSync(path).mode & 0o077).toBe(0)
     }
-    expect(createEncryptedAntigravityAccountStore(path).read()).toEqual(vault)
-    expect(createEncryptedAntigravityAccountStore(path).read().accounts[0].credentials).toBe(
-      credential('a')
-    )
+    expect(await createEncryptedAntigravityAccountStore(path).read()).toEqual(vault)
+    expect(
+      (await createEncryptedAntigravityAccountStore(path).read()).accounts[0].credentials
+    ).toBe(credential('a'))
     const typedStore = createEncryptedAntigravityAccountStore(path, parseAntigravityWindowsSnapshot)
-    expect(typedStore.read()).toEqual(vault)
+    expect(await typedStore.read()).toEqual(vault)
     for (const mismatch of [{ authMethod: 'inconsistent' }, { subject: 'inconsistent' }]) {
-      typedStore.write({
+      await typedStore.write({
         ...vault,
         accounts: vault.accounts.map((account) => ({ ...account, ...mismatch }))
       })
       const before = readFileSync(path)
-      expect(() => typedStore.read()).toThrow('preserved')
+      await expect(typedStore.read()).rejects.toThrow('preserved')
       expect(readFileSync(path)).toEqual(before)
     }
   })
 
-  it('reports only the failing vault-read stage while preserving saved bytes', () => {
+  it('reports only the failing vault-read stage while preserving saved bytes', async () => {
     const path = join(dir, 'vault')
     const store = createEncryptedAntigravityAccountStore(path)
-    store.write({ accounts: [], selectedAccountId: null })
+    await store.write({ accounts: [], selectedAccountId: null })
     const secret = 'secret-account@example.invalid'
     const encrypted = (value: string) => getSecretStore().encryptString(value)
     const cases = [
@@ -246,7 +368,7 @@ describe('protected Antigravity account snapshots', () => {
     for (const [stage, bytes] of cases) {
       writeFileSync(path, bytes)
       const before = readFileSync(path)
-      expect(() => store.read()).toThrow(
+      await expect(store.read()).rejects.toThrow(
         new Error(
           `Antigravity account snapshots could not be read (failed stage: ${stage}); the existing vault was preserved.`
         )
@@ -255,35 +377,33 @@ describe('protected Antigravity account snapshots', () => {
     }
   })
 
-  it.each([false, true])(
-    'refuses unavailable or weak encryption without changing saved bytes (available=%s)',
-    async (available) => {
-      const h = harness()
-      await h.service.addCurrentAccount()
-      const path = join(dir, 'vault')
-      const store = createEncryptedAntigravityAccountStore(path)
-      store.write(h.getVault())
-      const before = readFileSync(path)
-      setSecretStore({
-        isEncryptionAvailable: () => available,
-        describeProtectionGap: () => 'unprotected',
-        encryptString: () => {
-          throw new Error('must not encrypt')
-        },
-        decryptString: () => {
-          throw new Error('must not decrypt')
-        }
-      })
-      expect(() => store.write({ accounts: [], selectedAccountId: null })).toThrow(
-        'Protected secret storage'
-      )
-      expect(() => store.read()).toThrow('Protected secret storage')
-      expect(readFileSync(path).equals(before)).toBe(true)
-    }
-  )
+  it('refuses unavailable encryption without changing saved bytes', async () => {
+    const h = harness()
+    await h.service.addCurrentAccount()
+    const path = join(dir, 'vault')
+    const store = createEncryptedAntigravityAccountStore(path)
+    await store.write(h.getVault())
+    const before = readFileSync(path)
+    setSecretStore({
+      isEncryptionAvailable: () => false,
+      describeProtectionGap: () => 'unprotected',
+      encryptString: () => {
+        throw new Error('must not encrypt')
+      },
+      decryptString: () => {
+        throw new Error('must not decrypt')
+      }
+    })
+    await expect(store.write({ accounts: [], selectedAccountId: null })).rejects.toThrow(
+      'Protected secret storage'
+    )
+    await expect(store.read()).rejects.toThrow('Protected secret storage')
+    expect(readFileSync(path).equals(before)).toBe(true)
+  })
 
   it('saves through a host-key seal that reports a protection gap', async () => {
-    // The headless server keeps its key beside its data and always reports that gap (#50266).
+    // The headless server keeps its key beside the vault and always reports that gap; refusing it
+    // left Antigravity accounts unsaveable there while every other credential saved fine (#50266).
     setSecretStore({
       isEncryptionAvailable: () => true,
       describeProtectionGap: () => 'sealed with a key kept beside the vault',
@@ -292,42 +412,65 @@ describe('protected Antigravity account snapshots', () => {
         warning: 'sealed with a key kept beside the vault'
       }),
       encryptString: (value) => Buffer.from(`sealed:${Buffer.from(value).toString('base64')}`),
-      decryptString: (value) => Buffer.from(value.toString().slice(7), 'base64').toString()
+      decryptString: (value) => {
+        if (!value.toString().startsWith('sealed:')) {
+          throw new Error('synthetic decrypt failure')
+        }
+        return Buffer.from(value.toString().slice(7), 'base64').toString()
+      }
     })
     const h = harness()
     await h.service.addCurrentAccount()
     const vault = h.getVault()
     const path = join(dir, 'vault')
-    createEncryptedAntigravityAccountStore(path).write(vault)
-    expect(readFileSync(path).toString()).not.toContain(vault.accounts[0].credentials)
-    expect(createEncryptedAntigravityAccountStore(path).read()).toEqual(vault)
+    await createEncryptedAntigravityAccountStore(path).write(vault)
+    const saved = readFileSync(path).toString()
+    expect(saved).not.toContain(vault.accounts[0].credentials)
+    expect(await createEncryptedAntigravityAccountStore(path).read()).toEqual(vault)
   })
 
-  it('refuses a built-in-key seal that leaves the vault readable', async () => {
+  it.each<[string, SecretStore]>([
+    [
+      'the Linux basic_text built-in key',
+      {
+        isEncryptionAvailable: () => true,
+        describeProtectionGap: () => 'Secrets are obfuscated with a built-in key',
+        describeSealing: () => ({ kind: 'none', reason: 'built-in key' }),
+        encryptString: () => {
+          throw new Error('must not encrypt')
+        },
+        decryptString: () => {
+          throw new Error('must not decrypt')
+        }
+      }
+    ],
+    [
+      'a store that cannot describe its seal',
+      {
+        isEncryptionAvailable: () => true,
+        describeProtectionGap: () => null,
+        encryptString: () => {
+          throw new Error('must not encrypt')
+        },
+        decryptString: () => {
+          throw new Error('must not decrypt')
+        }
+      }
+    ]
+  ])('still refuses %s, leaving saved bytes unchanged', async (_label, weakStore) => {
     const h = harness()
     await h.service.addCurrentAccount()
     const path = join(dir, 'vault')
-    const store = createEncryptedAntigravityAccountStore(path)
-    store.write(h.getVault())
+    await createEncryptedAntigravityAccountStore(path).write(h.getVault())
     const before = readFileSync(path)
-    setSecretStore({
-      isEncryptionAvailable: () => true,
-      describeProtectionGap: () => 'Secrets are obfuscated with a built-in key',
-      describeSealing: () => ({ kind: 'none', reason: 'built-in key' }),
-      encryptString: () => {
-        throw new Error('must not encrypt')
-      },
-      decryptString: () => {
-        throw new Error('must not decrypt')
-      }
-    })
-    expect(() => store.write({ accounts: [], selectedAccountId: null })).toThrow(
-      'Protected secret storage'
-    )
+    setSecretStore(weakStore)
+    await expect(
+      createEncryptedAntigravityAccountStore(path).write({ accounts: [], selectedAccountId: null })
+    ).rejects.toThrow('Protected secret storage')
     expect(readFileSync(path).equals(before)).toBe(true)
   })
 
-  it('keeps the selected account launchable after agy refreshes its token without an id_token', async () => {
+  it('keeps the selected account launchable across refreshes and a verified grant rotation', async () => {
     const h = harness()
     const store = createEncryptedAntigravityAccountStore(join(dir, 'vault'))
     const service = new AntigravityAccountService(store, h.backend)
@@ -343,27 +486,22 @@ describe('protected Antigravity account snapshots', () => {
       currentAccount: { subject: 'a', identityKnown: true }
     })
     await restarted.prepareForLaunch()
-    expect(store.read().accounts[0].credentials).toBe(refreshedWithoutIdToken(3))
+    expect((await store.read()).accounts[0].credentials).toBe(refreshedWithoutIdToken(3))
     h.setNative(refreshedWithoutIdToken(4, 'refresh-other-grant'))
     await expect(restarted.prepareForLaunch()).rejects.toThrow('native Antigravity account changed')
-    expect(h.backend.write).not.toHaveBeenCalled()
-  })
+    h.lookupIdentity.mockClear()
 
-  it('follows a rewritten login with a new grant when Google names the same account', async () => {
-    const h = harness()
-    const store = createEncryptedAntigravityAccountStore(join(dir, 'vault'))
-    const service = new AntigravityAccountService(store, h.backend, Date.now, h.lookupIdentity)
-    const id = (await service.addCurrentAccount()).activeAccountId!
-    await service.selectAccount(id)
     h.lookupIdentity.mockResolvedValue({
       issuer: 'https://accounts.google.com',
       subject: 'a',
       email: 'a@example.invalid'
     })
     h.setNative(refreshedWithoutIdToken(5, 'refresh-rotated'))
-    await service.prepareForLaunch()
-    expect(store.read().accounts[0].credentials).toBe(refreshedWithoutIdToken(5, 'refresh-rotated'))
-    await service.prepareForLaunch()
+    await restarted.prepareForLaunch()
+    expect((await store.read()).accounts[0].credentials).toBe(
+      refreshedWithoutIdToken(5, 'refresh-rotated')
+    )
+    await restarted.prepareForLaunch()
     expect(h.lookupIdentity).toHaveBeenCalledTimes(1)
     h.lookupIdentity.mockResolvedValue({
       issuer: 'https://accounts.google.com',
@@ -371,7 +509,7 @@ describe('protected Antigravity account snapshots', () => {
       email: null
     })
     h.setNative(refreshedWithoutIdToken(6, 'refresh-other-grant'))
-    await expect(service.prepareForLaunch()).rejects.toThrow('native Antigravity account changed')
+    await expect(restarted.prepareForLaunch()).rejects.toThrow('native Antigravity account changed')
     expect(h.backend.write).not.toHaveBeenCalled()
   })
 
@@ -493,21 +631,22 @@ describe('protected Antigravity account snapshots', () => {
     expect(h.getNative()).toBe(credential('a'))
   })
 
-  it('removes the selected account after agy signs in to another one, unblocking launches', async () => {
+  it('removes the selected account after agy signs in to an unidentified login, unblocking launches', async () => {
     const h = harness()
     const id = (await h.service.addCurrentAccount()).activeAccountId!
     await h.service.selectAccount(id)
     await expect(h.service.removeAccount(id)).rejects.toThrow('Switch agy to another account')
-    h.setNative(credential('b'))
+    const unidentified = refreshedWithoutIdToken(2, 'refresh-unidentified')
+    h.setNative(unidentified)
     await expect(h.service.prepareForLaunch()).rejects.toThrow('native Antigravity account changed')
     expect(await h.service.removeAccount(id)).toMatchObject({
       accounts: [],
       activeAccountId: null,
       selectedAccountId: null,
-      currentAccount: { subject: 'b' }
+      currentAccount: { subject: null, identityKnown: false }
     })
     await h.service.prepareForLaunch()
-    expect(h.getNative()).toBe(credential('b'))
+    expect(h.getNative()).toBe(unidentified)
   })
 
   it('keeps a login Google will not name when signing in over it, through a restart and a later named token', async () => {
@@ -592,9 +731,9 @@ describe('protected Antigravity account snapshots', () => {
       await h.service.addCurrentAccount()
       const path = join(dir, 'vault')
       const store = createEncryptedAntigravityAccountStore(path)
-      store.write(h.getVault())
+      await store.write(h.getVault())
       chmodSync(path, 0o644)
-      expect(() => store.read()).toThrow('preserved')
+      await expect(store.read()).rejects.toThrow('preserved')
     }
   )
 })

@@ -1,3 +1,6 @@
+import type { RuntimeBrowserClientPage } from '../browser/client-pages/runtime-browser-client-page'
+import { TEAMMATE_HOMES_SESSION_PARTITION } from '../../../shared/workspace-session/teammate-homes-session-partition'
+import { toWireWorkspaceId } from '../session-tabs/person/person-workspace-target'
 import { TopoRuntimeWithStateFields } from '../construction/runtime-construction'
 import {
   persistClientHostedBrowserPages,
@@ -9,20 +12,22 @@ import type { WorkspaceSessionState } from '../../../shared/workspace-session/wo
 
 import {
   type ExecutionHostId,
+  getSettingsFocusedExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   getRepoExecutionHostId
-} from '../../../shared/execution-host'
-import type { IPtyProvider } from '../../providers/pty-provider-contract'
-import { killAllProcessesForWorktree } from '../workspaces/removal/worktree-teardown'
-import type { MemorySnapshot, StatsSummary } from '../../../shared/process-stats-types'
+} from '../../../shared/execution-host/execution-host'
+import type { IPtyProvider } from '../../providers/pty/provider-contract'
+import { killAllProcessesForWorktree } from '../workspaces/removal/lazy-worktree-teardown'
+import type { MemorySnapshot, StatsSummary } from '../../../shared/diagnostics/process-stats-types'
 import { collectMemorySnapshot } from '../../memory/collector'
-import type { PersistedUIState } from '../../../shared/persisted-ui-state-types'
-import { isDeepStrictEqual } from 'node:util'
+import type { PersistedUIState } from '../../../shared/topo-profiles/persisted-ui-state-types'
 import type {
   AgentListPublication,
+  AgentListVerdictUpdate,
   AgentPaneActivityChange
 } from '../../../shared/agent-status/presentation/agent-list-status'
-import type { FeatureInteractionId } from '../../../shared/feature-interaction-catalog'
+import { AgentListVerdictMirror, type AgentListChangeListener } from './agent-list-verdict-mirror'
+import type { FeatureInteractionId } from '../../../shared/feature-education/interactions/feature-interaction-catalog'
 import type { RuntimeClientSettingsUpdate } from './settings/runtime-client-settings-shape'
 import type { AgentLaunchSettingsMutation } from '../../../shared/agent-launch/choices/agent-launch-settings'
 import type { TerminalQuickCommand } from '../../../shared/terminal/quick-commands/terminal-quick-command-types'
@@ -32,7 +37,6 @@ import type { WorktreeTerminalStopOptions } from '../terminal/stop/worktree-term
 import type { PtyLivenessVerdict } from '../../../shared/terminal/pty/lifecycle/pty-liveness-verdict'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { TerminalAgent } from '../../../shared/agent-status/identity/terminal-agent'
-import { resolveRuntimeTerminalRunsInAntigravity } from '../orchestration/workers/launch/orchestration-cli-command'
 import { GENERIC_PROCESS_NAME_AGENTS } from '../../../shared/agent-status/process/agent-process-recognition'
 
 export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRuntimeWithStateFields {
@@ -40,15 +44,11 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
 
   abstract getPtyLivenessVerdict(ptyId: string): PtyLivenessVerdict | null
 
-  abstract getTerminalPtyIdForHandle(handle: string): string | null
-
-  abstract resolveLeafForHandle(handle: string): { ptyId: string | null } | null
-
   abstract forgetStructuredSessionMail(sessionId: string): void
 
   abstract stopTerminalsForWorktree(
     worktreeSelector: string,
-    options?: WorktreeTerminalStopOptions
+    options: WorktreeTerminalStopOptions
   ): Promise<{ stopped: number }>
 
   protected abstract setWorkspaceSessionForWorktree(
@@ -86,16 +86,6 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
     return agent && !GENERIC_PROCESS_NAME_AGENTS.has(agent) ? agent : null
   }
 
-  /** Whether the target runs Antigravity, whose sandbox the worker brief must name; undefined when unknown. */
-  getTerminalRunsInAntigravity(handle: string): boolean | undefined {
-    return resolveRuntimeTerminalRunsInAntigravity(handle, {
-      // A mounted renderer-owned pane resolves through its handle before its leaf.
-      resolvePtyId: (h) => this.getTerminalPtyIdForHandle(h) ?? this.resolveLeafForHandle(h)?.ptyId,
-      getPty: (ptyId) => this.ptysById.get(ptyId),
-      orchestrationDb: this.getOrchestrationDbIfAvailable()
-    })
-  }
-
   // Compatibility seam for diagnostics/tests that inspect waiter ownership.
   get messageWaitersByHandle() {
     return this.messageWaiters.map
@@ -118,7 +108,7 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
           return !ownerRepoId || liveRepoIds.has(ownerRepoId)
         }
       })
-      for (const page of registry.listPages()) {
+      for (const page of registry.everyPage()) {
         this.persistedClientHostedBrowserWorktreeIds.add(page.workspaceId)
       }
     } catch (error) {
@@ -126,25 +116,44 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
     }
   }
 
-  /** Skip session reads for workspaces without client pages on this hot terminal/editor-change seam. */
+  /** Skip session reads for workspaces without client pages on this hot terminal/editor-change seam.
+   *  A Home saves its teammates' own workspaces' pages too, each in their partition. */
   protected persistClientHostedBrowserPagesForWorktree(worktreeId: string): void {
     const registry = getRuntimeBrowserPageRegistry(this)
-    const hasPages = registry.listPages(worktreeId).length > 0
-    if (!hasPages && !this.persistedClientHostedBrowserWorktreeIds.has(worktreeId)) {
+    const lists = new Set([worktreeId])
+    for (const id of [
+      ...this.persistedClientHostedBrowserWorktreeIds,
+      ...registry.everyPage().map((page) => page.workspaceId)
+    ]) {
+      if (toWireWorkspaceId(id) === worktreeId) {
+        lists.add(id)
+      }
+    }
+    for (const list of lists) {
+      this.persistClientHostedBrowserPagesOfList(list, registry.pagesOf(list))
+    }
+  }
+
+  private persistClientHostedBrowserPagesOfList(
+    list: string,
+    pages: readonly RuntimeBrowserClientPage[]
+  ): void {
+    const hasPages = pages.length > 0
+    if (!hasPages && !this.persistedClientHostedBrowserWorktreeIds.has(list)) {
       return
     }
     if (hasPages) {
-      this.persistedClientHostedBrowserWorktreeIds.add(worktreeId)
+      this.persistedClientHostedBrowserWorktreeIds.add(list)
     } else {
-      this.persistedClientHostedBrowserWorktreeIds.delete(worktreeId)
+      this.persistedClientHostedBrowserWorktreeIds.delete(list)
     }
     persistClientHostedBrowserPages(
       {
         getWorkspaceSession: (id) => this.getWorkspaceSessionForWorktree(id),
         setWorkspaceSession: (id, session) => this.setWorkspaceSessionForWorktree(id, session)
       },
-      registry,
-      worktreeId
+      pages,
+      list
     )
   }
 
@@ -153,7 +162,8 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
     for (const repo of this.store?.getRepos?.() ?? []) {
       hostIds.add(getRepoExecutionHostId(repo))
     }
-    return [...hostIds].flatMap((hostId) => {
+    // The teammates' partition saves their own workspaces' pages.
+    return [...hostIds, TEAMMATE_HOMES_SESSION_PARTITION].flatMap((hostId) => {
       const session = this.store?.getWorkspaceSession?.(hostId)
       return session ? [session] : []
     })
@@ -228,18 +238,34 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
   }
 
   /** The live desktop window's Agents-list verdicts; null with no window, so worktree.ps claims none. */
-  private agentListPublication: AgentListPublication | null = null
+  private readonly agentList = new AgentListVerdictMirror(() =>
+    this.emitClientEvent({ type: 'agentListChanged' })
+  )
 
   readAgentListPublication(): AgentListPublication | null {
-    return this.agentListPublication
+    return this.agentList.read()
   }
 
   setAgentListPublication(next: AgentListPublication | null): void {
-    const changed = !isDeepStrictEqual(this.agentListPublication?.verdicts, next?.verdicts)
-    this.agentListPublication = next
-    if (changed) {
-      this.emitClientEvent({ type: 'agentListChanged' })
-    }
+    this.agentList.set(next)
+  }
+
+  applyAgentListUpdate(update: AgentListVerdictUpdate | null): void {
+    this.agentList.apply(update)
+  }
+
+  /** Hides the list while the window reloads; a cancelled reload restores it. */
+  withholdAgentList(): void {
+    this.agentList.withhold()
+  }
+
+  restoreAgentList(): void {
+    this.agentList.restore()
+  }
+
+  /** In-process readers that re-project only the panes whose verdicts changed. */
+  onAgentListChanged(listener: AgentListChangeListener): () => void {
+    return this.agentList.subscribe(listener)
   }
 
   /** Applies through the window's own Activity actions and keeps the verdicts it answers with, so the next worktree.ps already shows them. */
@@ -267,6 +293,11 @@ export abstract class TopoRuntimeWithPtyForegroundProcessReads extends TopoRunti
 
   getClientTerminalQuickCommands(): TerminalQuickCommand[] {
     return this.clientSettings.getTerminalQuickCommands()
+  }
+
+  /** The "New projects open on" host, which desktop's Linear and Jira pages read from. */
+  getClientDefaultScopeHost(): ExecutionHostId {
+    return getSettingsFocusedExecutionHostId(this.store?.getSettings?.())
   }
 
   getClientAgentLaunchSettings() {

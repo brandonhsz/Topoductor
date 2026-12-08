@@ -34,6 +34,14 @@ const COPY: Record<AiVaultScanIssueCode, (values: Values) => string | null> = {
       : translate('aiVault.scanIssues.openCodeScanIncomplete', EN.openCodeScanIncomplete, {
           detail
         }),
+  topoJournalScannerUnavailable: () =>
+    translate('aiVault.scanIssues.topoJournalScannerUnavailable', EN.topoJournalScannerUnavailable),
+  topoJournalScanIncomplete: ({ detail }) =>
+    detail === null
+      ? null
+      : translate('aiVault.scanIssues.topoJournalScanIncomplete', EN.topoJournalScanIncomplete, {
+          detail
+        }),
   openCodeWslReaderPreparing: () =>
     translate('aiVault.scanIssues.openCodeWslReaderPreparing', EN.openCodeWslReaderPreparing),
   openCodeWslReaderNotPrepared: () =>

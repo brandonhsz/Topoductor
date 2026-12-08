@@ -1,13 +1,17 @@
-import type { RuntimeTerminalPresentation } from '../../../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalPresentation } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 
 export function createTerminalRevealWarning(handle: string, error?: unknown): string {
   const reason =
     error instanceof Error && error.message.trim().length > 0
       ? ` Reason: ${error.message.trim()}.`
       : ''
+  const status =
+    error === undefined
+      ? 'no Topo window was available to focus it.'
+      : `Topo could not make it discoverable.${reason}`
   return [
-    `Terminal ${handle} is running, but Topo could not make it discoverable.${reason}`,
-    `Run \`topo terminal focus --terminal ${handle}\` to reveal and focus it.`
+    `Terminal ${handle} is running, but ${status}`,
+    `Run \`topo terminal switch --terminal ${handle}\` to ask Topo to show it.`
   ].join(' ')
 }
 

@@ -1,8 +1,50 @@
 /** Capture before Topo inserts its managed-script shell. */
 export const HOOK_PARENT_CAPTURE = 'TOPO_HOOK_AGENT_PID="${PPID:-}"; export TOPO_HOOK_AGENT_PID; '
 
-// Uncached, as no builtin tells a reused PID from its old process: Linux reads /proc, macOS runs only ps.
-export function buildHookProcessCapture(): string[] {
+const DARWIN_PS_CAPTURE = [
+  '    topo_agent_cmdline=$(exec /bin/ps -p "$topo_agent_pid" -o ppid=,args= 2>/dev/null)',
+  '    topo_agent_cmdline=${topo_agent_cmdline#"${topo_agent_cmdline%%[! ]*}"}',
+  '    topo_agent_ppid=${topo_agent_cmdline%% *}',
+  '    topo_agent_cmdline=${topo_agent_cmdline#* }',
+  '    topo_agent_cmdline=${topo_agent_cmdline#"${topo_agent_cmdline%%[! ]*}"}',
+  // Match the shell on argv[0] only: an agent's prompt in its args can quote this wrapper.
+  '    case "${topo_agent_cmdline%% *}" in sh|*/sh|dash|*/dash|bash|*/bash|zsh|*/zsh)',
+  '      case "$topo_agent_cmdline" in *TOPO_HOOK_AGENT_PID=*)',
+  '        case "$topo_agent_ppid" in ""|0|1|*[!0-9]*) ;; *) topo_agent_pid=$topo_agent_ppid ;; esac ;; esac ;; esac',
+  // Match the host probe's timezone when comparing local-time lstart strings.
+  '    topo_agent_start=$(TZ=UTC0 LC_ALL=C exec /bin/ps -p "$topo_agent_pid" -o lstart= 2>/dev/null)',
+  '    topo_agent_start=${topo_agent_start#"${topo_agent_start%%[! ]*}"}',
+  '    topo_agent_start=${topo_agent_start%"${topo_agent_start##*[! ]}"}',
+  '    [ -z "$topo_agent_start" ] || topo_agent_process="{\\"pid\\":$topo_agent_pid,\\"platform\\":\\"darwin\\",\\"startTime\\":\\"$topo_agent_start\\"}"'
+]
+
+/** Linux reads /proc; macOS needs ps. With `reuseOnToolEvents`, a tool event (`topo_hook_tool_event`, set by
+ *  `buildPosixClaudeDecisionModeLines`) takes the pane's last ps answer for the same PID and launch; every other
+ *  event asks ps again, and each Claude process sends SessionStart first, so a reused PID never inherits an old
+ *  answer. Needs `buildPosixHookMetadataCacheLines` first. */
+export function buildHookProcessCapture(options: { reuseOnToolEvents?: boolean } = {}): string[] {
+  const darwin = options.reuseOnToolEvents
+    ? [
+        '    topo_agent_cache= topo_agent_cached= topo_agent_header= topo_agent_key="$topo_agent_pid ${#TOPO_AGENT_LAUNCH_TOKEN}:${TOPO_AGENT_LAUNCH_TOKEN:-}"',
+        // The pane's header cache file holds the record as its second line.
+        '    if topo_hook_cache_file; then',
+        '      topo_agent_cache=$topo_hook_cache_path',
+        '      topo_hook_cache_read',
+        '      topo_agent_header=$topo_hook_cache_line topo_agent_cached=$topo_hook_cache_agent',
+        '    fi',
+        `    case "\${topo_hook_tool_event:-}:$topo_agent_cached" in "1:$topo_agent_key {\\"pid\\":$topo_agent_pid,\\"platform\\":\\"darwin\\",\\"startTime\\":\\""?*'"}') topo_agent_process=\${topo_agent_cached#"$topo_agent_key "} ;; esac`,
+        '    if [ -z "$topo_agent_process" ]; then',
+        ...DARWIN_PS_CAPTURE.map((line) => `  ${line}`),
+        // Only the hook's own caller (an unwrapped shell's PID is new on every run), only into a file the header
+        // cache made, and never over another live agent sharing the pane, which would evict it on every switch.
+        '      topo_agent_owner=${topo_agent_cached%% *}',
+        '      case "$topo_agent_owner" in ""|*[!0-9]*|"$topo_agent_pid") ;; *) ! kill -0 "$topo_agent_owner" 2>/dev/null || topo_agent_cache= ;; esac',
+        // A failed ps empties the record, so a later tool event can't reuse another process's answer.
+        '      topo_agent_record=${topo_agent_process:+"$topo_agent_key $topo_agent_process"}',
+        '      [ ! -f "$topo_agent_cache" ] || [ "$topo_agent_pid" != "${TOPO_HOOK_AGENT_PID:-}" ] || [ "$topo_agent_cached" = "$topo_agent_record" ] || topo_hook_cache_write "$topo_agent_cache" "$topo_agent_header" "$topo_agent_record"',
+        '    fi'
+      ]
+    : DARWIN_PS_CAPTURE
   return [
     'topo_agent_process= topo_agent_pid="${TOPO_HOOK_AGENT_PID:-}"',
     // Field 2 after the command name is ppid; field 20 is the start time in clock ticks since boot.
@@ -28,24 +70,19 @@ export function buildHookProcessCapture(): string[] {
     '      [ -z "$topo_agent_boot" ] || topo_agent_process="{\\"pid\\":$topo_agent_pid,\\"platform\\":\\"linux\\",\\"startTime\\":\\"$topo_agent_boot:$topo_agent_start\\"}" ;; esac',
     // Bash sets OSTYPE on macOS; other shells still ask uname.
     '  elif case "${OSTYPE-}" in darwin*) ;; *) [ "$(uname -s 2>/dev/null)" = Darwin ] ;; esac; then',
-    '    topo_agent_cmdline=$(exec /bin/ps -p "$topo_agent_pid" -o ppid=,args= 2>/dev/null)',
-    '    topo_agent_cmdline=${topo_agent_cmdline#"${topo_agent_cmdline%%[! ]*}"}',
-    '    topo_agent_ppid=${topo_agent_cmdline%% *}',
-    '    topo_agent_cmdline=${topo_agent_cmdline#* }',
-    '    topo_agent_cmdline=${topo_agent_cmdline#"${topo_agent_cmdline%%[! ]*}"}',
-    // Match the shell on argv[0] only: an agent's prompt in its args can quote this wrapper.
-    '    case "${topo_agent_cmdline%% *}" in sh|*/sh|dash|*/dash|bash|*/bash|zsh|*/zsh)',
-    '      case "$topo_agent_cmdline" in *TOPO_HOOK_AGENT_PID=*)',
-    '        case "$topo_agent_ppid" in ""|0|1|*[!0-9]*) ;; *) topo_agent_pid=$topo_agent_ppid ;; esac ;; esac ;; esac',
-    // Match the host probe's timezone when comparing local-time lstart strings.
-    '    topo_agent_start=$(TZ=UTC0 LC_ALL=C exec /bin/ps -p "$topo_agent_pid" -o lstart= 2>/dev/null)',
-    '    topo_agent_start=${topo_agent_start#"${topo_agent_start%%[! ]*}"}',
-    '    topo_agent_start=${topo_agent_start%"${topo_agent_start##*[! ]}"}',
-    '    [ -z "$topo_agent_start" ] || topo_agent_process="{\\"pid\\":$topo_agent_pid,\\"platform\\":\\"darwin\\",\\"startTime\\":\\"$topo_agent_start\\"}"',
+    ...darwin,
     '  fi ;;',
     'esac',
-    // A tmux pane's own server, socket and pane id; only a lookup hint for the host's attachment check.
+    ...buildHookTmuxPaneCapture()
+  ]
+}
+
+/** A tmux pane's own server, socket and pane id: a hook from inside tmux names a conversation its
+ *  server, not the Topo pane, keeps alive; also a lookup hint for the host's attachment check. */
+export function buildHookTmuxPaneCapture(): string[] {
+  return [
     'topo_tmux_pane=',
-    'case "${TMUX_PANE:-}" in %[0-9]*) [ -z "${TMUX:-}" ] || topo_tmux_pane="$TMUX_PANE ${TMUX%,*,*}" ;; esac'
+    'case "${TMUX_PANE:-}" in %[0-9]*) [ -z "${TMUX:-}" ] || topo_tmux_pane="$TMUX_PANE ${TMUX%,*,*}" ;; esac',
+    '[ "$topo_tmux_pane" != "${TOPO_INHERITED_TMUX:-}" ] || topo_tmux_pane='
   ]
 }
