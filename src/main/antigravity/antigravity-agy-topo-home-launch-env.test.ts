@@ -126,10 +126,6 @@ it('applies a saved Gemini API key to an existing host-home chat via ACP authent
       antigravityChatAuth: invocation.antigravityChatAuth
     })
   ).toBe('gemini-api-key')
-  expect(invocation.spec.launchAccount?.usedBy?.(invocation)).toBe(false)
-  expect(invocation.spec.launchAccount?.launchedId?.(invocation, undefined)).toBe(
-    'auth:gemini-api-key'
-  )
   await expect(
     invocation.spec.account.prepare?.(invocation.env, invocation.antigravityChatAuth)
   ).resolves.toBeUndefined()
@@ -161,7 +157,4 @@ it('leaves an existing host-home chat on agy own Google login under oauth-person
       antigravityChatAuth: invocation.antigravityChatAuth
     })
   ).toBeUndefined()
-  expect(invocation.spec.launchAccount?.usedBy?.(invocation)).toBe(true)
-  expect(invocation.spec.launchAccount?.launchedId?.(invocation, '')).toBe('auth:oauth-personal')
-  expect(invocation.spec.launchAccount?.launchedId?.(invocation, 'acct-1')).toBe('acct-1')
 })

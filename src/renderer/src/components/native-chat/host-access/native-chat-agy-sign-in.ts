@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react'
+import { useMemo, useState, useSyncExternalStore } from 'react'
 import { useAntigravityChatSignIn } from '@/components/provider-accounts/use-antigravity-chat-sign-in'
 import { isAntigravityGoogleMethod } from '@/components/provider-accounts/antigravity-chat-runtime-sign-in-policy'
 import { useAntigravityChatAuthDetection } from '@/runtime/provider-accounts/sign-in/antigravity-chat-auth-detection'
@@ -43,22 +43,18 @@ export function useNativeChatAgySignIn(
     rows: number
     authVersion: number
   } | null>(null)
-  useEffect(() => {
-    if (!antigravity || !hasFailure) {
-      if (baseline !== null) {
-        setBaseline(null)
-      }
-      return
-    }
-    if (
-      baseline === null ||
+  const tracksFailure = antigravity && hasFailure
+  if (!tracksFailure && baseline !== null) {
+    setBaseline(null)
+  } else if (
+    tracksFailure &&
+    (baseline === null ||
       baseline.hostKey !== hostKey ||
       baseline.failure !== failure ||
-      baseline.rows !== failureRows
-    ) {
-      setBaseline({ hostKey, failure, rows: failureRows, authVersion })
-    }
-  }, [antigravity, hasFailure, baseline, setBaseline, hostKey, failure, failureRows, authVersion])
+      baseline.rows !== failureRows)
+  ) {
+    setBaseline({ hostKey, failure, rows: failureRows, authVersion })
+  }
   const signedInSinceFailure =
     antigravity &&
     hasFailure &&

@@ -4,7 +4,7 @@ import {
   getRichMarkdownPassthroughOutput,
   getRichMarkdownRoundTripOutput
 } from './markdown-round-trip'
-import { createMarkdownFenceTracker } from '../source-scanning/markdown-fence-scanner'
+import { createMarkdownFenceTracker } from '../../../../../../shared/markdown/markdown-fence-scanner'
 import { extractFrontMatter } from '../source-scanning/markdown-frontmatter'
 import {
   canRenderMarkdownAtSize,
