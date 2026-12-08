@@ -272,7 +272,7 @@ incluyendo journal, relay, session store y la reorganización de carpetas. Verif
 Mac y la Mac mini vía delegate), no en Actions.
 
 - [x] Conflictos resueltos por archivo según los commits propios de Topo (agy, rebrand, releases, CI),
-  incluyendo rutas viejas de archivos que upstream movió.
+      incluyendo rutas viejas de archivos que upstream movió.
 - [x] Features de Topo reaplicadas en archivos movidos (CLI, updater, secret store, settings, lineage #84/#88).
 - [x] Contrato de plugins se queda en `orca` (manifest, `window.orca`, dominios `orca.dev`).
 - [x] Updater y APK de mobile apuntan a `brandonhsz/Topoductor`.

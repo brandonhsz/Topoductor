@@ -145,7 +145,10 @@ export function AvenaPMTaskToolbar({
               </DropdownMenuRadioItem>
               {assigneeOptions.length > 0 ? <DropdownMenuSeparator /> : null}
               {assigneeOptions.map((option) => (
-                <DropdownMenuRadioItem key={option.email} value={`${ASSIGNEE_EMAIL_PREFIX}${option.email}`}>
+                <DropdownMenuRadioItem
+                  key={option.email}
+                  value={`${ASSIGNEE_EMAIL_PREFIX}${option.email}`}
+                >
                   <span className="min-w-0 flex-1 truncate" title={option.email}>
                     {option.name}
                   </span>
