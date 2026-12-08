@@ -5,6 +5,7 @@ import { persistedUIValuesEqual } from '../../../../../../shared/persisted-ui-eq
 import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store/index'
 import { selectSidebarLineageParentIdentities } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
+import { selectIsDelegatedLineageChild } from '@/store/slices/worktrees/metadata/delegated-lineage-children'
 import type { AppState } from '@/store/types'
 import type { Repo } from '../../../../../../shared/repo-types'
 import {
@@ -92,6 +93,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
   const { repos, worktrees, repoMap, defaultHostId } = args
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
   const lineageParentIdentities = useAppStore(selectSidebarLineageParentIdentities)
+  const isDelegatedChild = useAppStore(selectIsDelegatedLineageChild)
   const workspaceHostOrder = useAppStore((s) => s.workspaceHostOrder)
   const setWorkspaceHostOrder = useAppStore((s) => s.setWorkspaceHostOrder)
 
@@ -169,6 +171,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
         projectOrderBy: args.projectOrderBy,
         lineageById: args.worktreeLineageById,
         lineageParentIdentities,
+        isDelegatedChild,
         worktreeMap: args.worktreeMap,
         nestLineage: true,
         projectGroups: args.visibleProjectGroupsForRows,
@@ -196,6 +199,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
       args.projectOrderBy,
       args.worktreeLineageById,
       lineageParentIdentities,
+      isDelegatedChild,
       args.worktreeMap,
       args.projectGrouping,
       args.visibleProjectGroupsForRows,

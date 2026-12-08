@@ -3,7 +3,7 @@ import type { Worktree } from '../worktree/types'
 import { getWorktreeExecutionHostId } from '../execution-host'
 import type { ExecutionHostId } from '../execution-host'
 import { PINNED_GROUP_KEY } from './group-keys'
-import { appendWorktreeRows } from './row-builders'
+import { appendWorktreeRows, type DelegatedChildPredicate } from './row-builders'
 import type { RepoOfWorktree, Row } from './row-types'
 
 export function emitPinnedGroup(
@@ -13,7 +13,8 @@ export function emitPinnedGroup(
   collapsedGroups: Set<string>,
   result: Row[],
   occurrencePlan: WorktreeOccurrencePlan<Worktree>,
-  hostContextLabelByWorktreeIdentity?: ReadonlyMap<string, string>
+  hostContextLabelByWorktreeIdentity?: ReadonlyMap<string, string>,
+  isDelegatedChild?: DelegatedChildPredicate
 ): void {
   if (pinnedSectionWorktrees.length === 0) {
     return
@@ -45,6 +46,7 @@ export function emitPinnedGroup(
     collapsedGroups,
     groupDepth: 0,
     sectionKey: PINNED_GROUP_KEY,
-    hostContextLabelByWorktreeIdentity
+    hostContextLabelByWorktreeIdentity,
+    isDelegatedChild
   })
 }

@@ -2,6 +2,7 @@ import { draggedWorktreeCopiesOf } from '../../worktree-list/drag/dragged-worktr
 import React, { useCallback } from 'react'
 
 import { useTranslate } from '@/i18n/use-translate'
+import { formatLineageChildLabel } from '../../../../../../shared/sidebar-list/lineage-child-label'
 import { useAppStore } from '@/store'
 import { runWorktreeDelete } from '../../workspace-actions/deletion/delete-worktree-flow'
 import { deleteFolderWorkspaceUnlessUnsaved } from '../../workspace-actions/deletion/folder-workspace-delete'
@@ -20,6 +21,7 @@ type ReviewDetails = ReturnType<typeof useWorktreeCardReviewDetails>
 export function useWorktreeCardWorkspaceActions({
   worktree,
   lineageChildCount,
+  lineageDelegatedChildCount,
   lineageCollapsed,
   onLineageToggle,
   isMultiSelected,
@@ -35,6 +37,7 @@ export function useWorktreeCardWorkspaceActions({
   ResolvedWorktreeCardProps,
   | 'worktree'
   | 'lineageChildCount'
+  | 'lineageDelegatedChildCount'
   | 'lineageCollapsed'
   | 'onLineageToggle'
   | 'isMultiSelected'
@@ -90,10 +93,21 @@ export function useWorktreeCardWorkspaceActions({
         'Hide {{count}} child workspaces',
         { count: lineageChildCount, defaultValue_one: 'Hide {{count}} child workspace' }
       )
-  const childWorkspaceShortLabel = t(
-    'auto.components.sidebar.WorktreeList.childCount',
-    '{{count}} children',
-    { count: lineageChildCount, defaultValue_one: '{{count}} child' }
+  const childWorkspaceShortLabel = formatLineageChildLabel(
+    lineageChildCount,
+    lineageDelegatedChildCount,
+    {
+      children: (count) =>
+        t('auto.components.sidebar.WorktreeList.childCount', '{{count}} children', {
+          count,
+          defaultValue_one: '{{count}} child'
+        }),
+      delegates: (count) =>
+        t('auto.components.sidebar.WorktreeList.delegateCount', '{{count}} delegates', {
+          count,
+          defaultValue_one: '{{count}} delegate'
+        })
+    }
   )
   const showLineageChildChip = lineageChildCount > 0 && onLineageToggle !== undefined
 

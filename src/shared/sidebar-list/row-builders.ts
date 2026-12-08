@@ -65,6 +65,13 @@ export function buildNewExternalWorktreesInboxRow(
   }
 }
 
+/** Rows orchestration created; the parent's chip counts them as delegates. */
+export type DelegatedChildPredicate = (worktree: Worktree) => boolean
+
+function delegatedCountField(count: number | undefined): { lineageDelegatedChildCount?: number } {
+  return count ? { lineageDelegatedChildCount: count } : {}
+}
+
 export function appendWorktreeRows(
   result: Row[],
   repoOf: RepoOfWorktree,
@@ -77,15 +84,21 @@ export function appendWorktreeRows(
     hostContextLabelByWorktreeIdentity?: ReadonlyMap<string, string>
     /** Occurrences that are folder workspaces render as folder rows. */
     folderPairByIdentity?: ReadonlyMap<string, RenderableFolderWorkspace>
+    isDelegatedChild?: DelegatedChildPredicate
   }
 ): void {
   const sectionOccurrences = plan.bySection.get(options.sectionKey) ?? []
   const childIdsByParent = new Map<string, string[]>()
+  const delegatedCountByParent = new Map<string, number>()
   for (const occurrence of sectionOccurrences) {
     if (occurrence.parent) {
-      const children = childIdsByParent.get(occurrence.parent.key) ?? []
+      const parentKey = occurrence.parent.key
+      const children = childIdsByParent.get(parentKey) ?? []
       children.push(occurrence.row.id)
-      childIdsByParent.set(occurrence.parent.key, children)
+      childIdsByParent.set(parentKey, children)
+      if (options.isDelegatedChild?.(occurrence.row)) {
+        delegatedCountByParent.set(parentKey, (delegatedCountByParent.get(parentKey) ?? 0) + 1)
+      }
     }
   }
   const occurrences = getExpandedWorktreeOccurrences(sectionOccurrences, (worktree) =>
@@ -99,6 +112,7 @@ export function appendWorktreeRows(
         buildFolderWorkspaceRow(folderPair, options.groupDepth, occurrence, {
           collapsedGroups: options.collapsedGroups,
           childWorktreeIds: childIdsByParent.get(occurrence.key),
+          delegatedChildCount: delegatedCountByParent.get(occurrence.key),
           hostContextLabel: options.hostContextLabelByWorktreeIdentity?.get(
             getWorktreeHostIdentity(worktree)
           )
@@ -117,6 +131,7 @@ export function appendWorktreeRows(
       groupDepth: options.groupDepth,
       isLastLineageChild: occurrence.isLastChild,
       lineageChildCount: occurrence.childCount,
+      ...delegatedCountField(delegatedCountByParent.get(occurrence.key)),
       lineageChildWorktreeIds: childIdsByParent.get(occurrence.key),
       showProjectName: occurrence.showProjectName,
       hostContextLabel:
@@ -140,6 +155,7 @@ export function buildFolderWorkspaceRow(
   options?: {
     collapsedGroups: ReadonlySet<string>
     childWorktreeIds?: readonly string[]
+    delegatedChildCount?: number
     hostContextLabel?: string
   }
 ): FolderWorkspaceRow {
@@ -156,6 +172,7 @@ export function buildFolderWorkspaceRow(
     ...(occurrence && occurrence.childCount > 0 && lineageGroupKey
       ? {
           lineageChildCount: occurrence.childCount,
+          ...delegatedCountField(options?.delegatedChildCount),
           lineageChildWorktreeIds: options?.childWorktreeIds,
           lineageGroupKey,
           lineageCollapsed: options?.collapsedGroups.has(lineageGroupKey) === true

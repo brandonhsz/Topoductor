@@ -123,7 +123,8 @@ export function appendProjectGroupSections(
         groupDepth: depth + 1,
         sectionKey: getFolderLaneSectionKey(projectGroup.id),
         hostContextLabelByWorktreeIdentity: ctx.mixedWorktreeHostContextLabels,
-        folderPairByIdentity: ctx.folderPairByIdentity
+        folderPairByIdentity: ctx.folderPairByIdentity,
+        isDelegatedChild: ctx.isDelegatedChild
       })
       appendOrderedGroups(ctx, withRepoSectionDisplayLabels(repoEntries), depth + 1)
       for (const childGroup of childGroups) {

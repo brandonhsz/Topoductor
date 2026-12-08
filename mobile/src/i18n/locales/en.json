@@ -1357,6 +1357,8 @@
       "child": "Child",
       "children_one": "{{count}} child",
       "children_other": "{{count}} children",
+      "delegates_one": "{{count}} delegate",
+      "delegates_other": "{{count}} delegates",
       "unsavedName": "Unsaved name: {{name}}"
     },
     "accountsSnapshot": {

@@ -62,6 +62,8 @@ export type WorktreeRow = {
   groupDepth: number
   isLastLineageChild: boolean
   lineageChildCount: number
+  /** Of those, the ones orchestration delegated; set only when any. */
+  lineageDelegatedChildCount?: number
   lineageChildWorktreeIds?: readonly string[]
   lineageGroupKey?: string
   lineageCollapsed?: boolean
@@ -122,6 +124,7 @@ export type FolderWorkspaceRow = {
   hostContextLabel?: string
   /** Workspaces nested under this folder; set only when it has any. */
   lineageChildCount?: number
+  lineageDelegatedChildCount?: number
   lineageChildWorktreeIds?: readonly string[]
   lineageGroupKey?: string
   lineageCollapsed?: boolean

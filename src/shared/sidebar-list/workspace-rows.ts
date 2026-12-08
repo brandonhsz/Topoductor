@@ -18,11 +18,13 @@ import {
 } from '../worktree/host-qualified-identity'
 import type {
   CrossStoreWorkspaceLineage,
+  WorkspaceLineage,
   WorkspaceLineageEdge,
   WorktreeLineage
 } from '../worktree/lineage-types'
 import { folderLineageEdgeOf } from '../worktree/folder-lineage-parents'
 import { isCrossStoreWorkspaceLineage } from '../worktree/cross-store-lineage-records'
+import { delegatedLineageFact } from '../worktree/delegated-lineage'
 import type { Worktree } from '../worktree/types'
 import { getWorkspaceRowKindFacts } from '../worktree/workspace-kinds'
 import { SMART_TIERS } from './sort-stamps'
@@ -96,6 +98,8 @@ export const WorkspaceRowSchema = z.object({
   automationName: z.string().optional(),
   cliCreated: z.literal(true).optional(),
   detachedHead: z.literal(true).optional(),
+  /** Orchestration created it (delegated-lineage.ts); old hosts omit it. */
+  delegated: z.literal(true).optional(),
   /** Main-owned terminal platform. */
   terminalPlatform: z.string().optional(),
   /** Host-owned sort stamps (sort-stamps.ts); old hosts omit tiers. */
@@ -111,6 +115,9 @@ export const WorkspaceRowsSnapshotSchema = z.object({
 })
 
 export type WorkspaceRow = z.infer<typeof WorkspaceRowSchema>
+
+/** A saved workspace record (list 2); its origin marks a delegated child. */
+type FolderLineageRecord = WorkspaceLineageEdge & Partial<Pick<WorkspaceLineage, 'origin'>>
 export type WorkspaceRowsSnapshot = z.infer<typeof WorkspaceRowsSnapshotSchema>
 
 function toWorkspaceRow(
@@ -120,9 +127,13 @@ function toWorkspaceRow(
   repo: Repo | undefined,
   lineage: WorktreeLineage | undefined,
   crossStoreParent?: unknown,
-  workspaceLineage?: WorkspaceLineageEdge | null
+  workspaceLineage?: WorkspaceLineageEdge | null,
+  folderLineageRecord?: FolderLineageRecord
 ): WorkspaceRow {
   const kindFacts = getWorkspaceRowKindFacts(worktree, repo)
+  const validCrossStoreParent = isCrossStoreWorkspaceLineage(crossStoreParent)
+    ? crossStoreParent
+    : undefined
   return {
     id: worktree.id,
     hostId,
@@ -140,8 +151,13 @@ function toWorkspaceRow(
           parentWorktreeInstanceId: lineage.parentWorktreeInstanceId
         }
       : null,
-    ...(isCrossStoreWorkspaceLineage(crossStoreParent) ? { crossStoreParent } : {}),
+    ...(validCrossStoreParent ? { crossStoreParent: validCrossStoreParent } : {}),
     ...(workspaceLineage !== undefined ? { workspaceLineage } : {}),
+    ...delegatedLineageFact([
+      lineage,
+      workspaceLineage ? folderLineageRecord : null,
+      validCrossStoreParent
+    ]),
     isPinned: worktree.isPinned,
     isArchived: worktree.isArchived,
     isUnread: worktree.isUnread,
@@ -226,7 +242,7 @@ export function buildWorkspaceRows(catalog: {
   /** This store's saved cross-store parents, by child workspace key. */
   crossStoreLineageByChildKey?: Readonly<Record<string, unknown>>
   /** This store's workspace records (list 2), by child workspace key. */
-  workspaceLineageByChildKey?: Readonly<Record<string, WorkspaceLineageEdge>>
+  workspaceLineageByChildKey?: Readonly<Record<string, FolderLineageRecord>>
 }): Map<HostScopedWorktreeKey, WorkspaceRow> {
   const rows = new Map<HostScopedWorktreeKey, WorkspaceRow>()
   const add = (
@@ -241,12 +257,13 @@ export function buildWorkspaceRows(catalog: {
         kind === 'git'
           ? catalog.crossStoreLineageByChildKey?.[worktreeWorkspaceKey(worktree.id)]
           : undefined
+      const folderLineageRecord =
+        kind === 'git'
+          ? catalog.workspaceLineageByChildKey?.[worktreeWorkspaceKey(worktree.id)]
+          : undefined
       const workspaceLineage =
         kind === 'git' && catalog.workspaceLineageByChildKey
-          ? folderLineageEdgeOf(
-              catalog.workspaceLineageByChildKey[worktreeWorkspaceKey(worktree.id)],
-              worktree.instanceId
-            )
+          ? folderLineageEdgeOf(folderLineageRecord, worktree.instanceId)
           : undefined
       rows.set(
         listed.identity,
@@ -257,7 +274,8 @@ export function buildWorkspaceRows(catalog: {
           repo,
           lineage,
           crossStoreParent,
-          workspaceLineage
+          workspaceLineage,
+          folderLineageRecord
         )
       )
     }

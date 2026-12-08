@@ -35,6 +35,8 @@ export type WorktreeCardProps = {
   contentIndent?: number
   flushSurface?: boolean
   lineageChildCount?: number
+  /** Of lineageChildCount, those orchestration delegated. */
+  lineageDelegatedChildCount?: number
   lineageChildWorktreeIds?: readonly string[]
   lineageCollapsed?: boolean
   lineageChildren?: React.ReactNode
