@@ -61,7 +61,7 @@ const buttonVariants = cva(
         'ghost-destructive':
           'text-destructive hover:bg-destructive/10 hover:text-destructive dark:hover:bg-destructive/15',
         // A status that is also its fix, e.g. "Update in Slack": loud colour, link weight.
-        'warning-link': 'text-status-warning-foreground underline-offset-4 hover:underline',
+        'warning-link': 'text-status-warning-text underline-offset-4 hover:underline',
         // An inline action in a menu row, e.g. an account's Sign in: accent text, underlined while hovered or highlighted.
         'theme-accent-link': `text-theme-accent underline-offset-4 hover:underline focus:underline ${insetFocusRingClasses}`,
         // A chat notice's quiet icon tool: faint until hovered or open; pressed fills like a toggle.
