@@ -182,7 +182,7 @@ describe('Antigravity AI Vault session deletion', () => {
   it('rejects traversal, undiscoverable paths, mismatched sessionId, and non-local hosts', () => {
     const brain = join(cliHomeOf(), 'brain')
     const cases = [
-      ['./conversations/a.db', LOCAL_EXECUTION_HOST_ID, undefined, 'path-outside-known-roots'],
+      ['../conversations/a.db', LOCAL_EXECUTION_HOST_ID, undefined, 'path-outside-known-roots'],
       ['conv-1/notes.jsonl', LOCAL_EXECUTION_HOST_ID, undefined, 'undiscoverable-path'],
       [
         '.system_generated/logs/transcript.jsonl',
