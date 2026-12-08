@@ -26,6 +26,8 @@ describe('resolveDelegatePlacement', () => {
       resolveDelegatePlacement({ on: 'linux-box', repo: undefined, client: repoClient, env })
     await expect(place({ TOPO_WORKTREE_ID: 'repo-1::/tmp/coord' })).resolves.toBe('new-child')
     await expect(place({ TOPO_WORKSPACE_ID: 'folder:fw1' })).resolves.toBe('new-child')
+    await expect(place({ TOPO_AGENT_SESSION_ID: 'claude_1' })).resolves.toBe('new-child')
+    await expect(place({ TOPO_TERMINAL_HANDLE: 'term_1' })).resolves.toBe('new-child')
     await expect(place({})).resolves.toBe('new-top-level')
     expect(repoClient.call).not.toHaveBeenCalled()
   })

@@ -7,6 +7,7 @@ type RepoShowClient = {
   ): Promise<{ result: { repo: { kind?: string } } }>
 }
 import { getCallerFolderWorkspaceKey } from '../../caller-folder-workspace'
+import { readInjectedAgentSessionId } from '../../../shared/agent-session/lifecycle/agent-session-caller-env'
 import { ORCHESTRATION_WORKER_LAUNCH_HANDLER } from './worker-launch-handler'
 
 /**
@@ -22,7 +23,12 @@ export async function resolveDelegatePlacement(args: {
 }): Promise<'new-top-level' | 'new-child' | 'current'> {
   const env = args.env ?? process.env
   if (args.on) {
-    const callerWorkspace = env.TOPO_WORKTREE_ID?.trim() || getCallerFolderWorkspaceKey(env)
+    // Chat sessions and terminals carry no worktree env; the host resolves their workspace itself.
+    const callerWorkspace =
+      env.TOPO_WORKTREE_ID?.trim() ||
+      getCallerFolderWorkspaceKey(env) ||
+      readInjectedAgentSessionId(env) ||
+      env.TOPO_TERMINAL_HANDLE?.trim()
     return callerWorkspace ? 'new-child' : 'new-top-level'
   }
   if (getCallerFolderWorkspaceKey(env)) {
