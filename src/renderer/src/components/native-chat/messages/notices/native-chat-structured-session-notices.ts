@@ -57,7 +57,7 @@ function nativeChatLaunchNotice(
   const signInContent = nativeChatAntigravitySignInContent(
     details?.reason,
     agentLabel,
-    details && 'account' in details ? details.account : undefined,
+    Boolean(signIn),
     t
   )
   return {

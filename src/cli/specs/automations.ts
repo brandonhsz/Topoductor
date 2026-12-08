@@ -15,9 +15,11 @@ const AUTOMATION_TARGET_FLAGS = [
 const AUTOMATION_SCHEDULE_FLAGS = ['trigger', 'schedule', 'time', 'day', 'timezone']
 const AUTOMATION_PRECHECK_FLAGS = ['precheck', 'precheck-timeout']
 const AUTOMATION_STATE_FLAGS = [
+  'steps-file',
   'enabled',
   'disabled',
   'missed-run-grace-minutes',
+  'input-wait-timeout-minutes',
   'reuse-session',
   'fresh-session'
 ]
@@ -65,7 +67,9 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'Use --precheck to run a command only before scheduled runs; exit code 0 continues, any other exit, error, or timeout skips the run.',
       'Use --precheck-timeout <seconds> to set the time limit (default 60 seconds). Skips appear in Topo run history and topo automations runs --id <automation-id> as skipped_precheck.',
       'Run now in Topo and topo automations run intentionally bypass the precheck so you can test or override the scheduled condition.',
+      'Use --input-wait-timeout-minutes <n> to set how long a run waits for you to answer the agent (a question, an approval, or a hooks review) before it fails (default 1440, 24 hours).',
       'Use --reuse-session only with existing-workspace automations to submit later runs to the previous live automation session when it is still available. Use --fresh-session to disable reuse.',
+      'Use --steps-file <path> for a multi-step workflow: a JSON list of steps. Agent steps ({"id","kind":"agent","prompt"} plus optional "agentId", "model", "continueSession": true, "returns": <JSON schema with type/properties/required/items/enum>) can reference {{previous.output}} and {{steps.<id>.output}} (or .output.<field> of a returns value). Approval steps ({"id","kind":"approval","title"} plus optional "choices", "stopChoices", "timeoutMinutes") wait for topo automations approve. The first step must be an agent step; workflows run in Chat, and --prompt defaults to the first step\'s prompt. On edit, a file holding [] clears the steps.',
       'Use --extra-agent-args="--model opus --effort high" to add arguments after the host\'s default agent Arguments on each fresh run. Only model, effort, and a few safe options are accepted (Antigravity, Claude, Codex, CodeBuddy, Cursor, Grok, OMP, Pi); extras cannot be combined with --reuse-session. On edit, --extra-agent-args= clears them.'
     ],
     examples: [
@@ -135,12 +139,48 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'limit', 'cursor'],
     notes: [
       'Without --limit or --cursor, reads the whole history in pages, so a large history from a paired server still fits in its replies.',
-      'With --limit or --cursor, prints one page (newest first, at most 100 runs) and its nextCursor; pass that as --cursor for the next page.'
+      'With --limit or --cursor, prints one page (newest first, at most 100 runs) and its nextCursor; pass that as --cursor for the next page.',
+      'A waiting_for_input run is blocked on you: open its session in Topo (desktop or mobile) to answer, and Topo keeps watching it until it finishes.'
     ],
     examples: [
       'topo automations runs',
       'topo automations runs --id 2f9e... --json',
       'topo automations runs --limit 20 --json'
     ]
+  },
+  {
+    path: ['automations', 'resume'],
+    summary: 'Resume a paused workflow run at its failed step',
+    usage: 'topo automations resume <run-id> [--id <automation-id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'run-id', 'id'],
+    positionalArgs: ['run-id'],
+    notes: [
+      'A workflow run pauses when a step fails. Resume retries that step; completed steps are never sent again.',
+      'Without --id the CLI finds the run in the automation history.'
+    ],
+    examples: [
+      'topo automations resume 7c1d...',
+      'topo automations resume 7c1d... --id 2f9e... --json'
+    ]
+  },
+  {
+    path: ['automations', 'cancel'],
+    summary: 'Cancel a started, waiting or paused automation run',
+    usage: 'topo automations cancel <run-id> [--id <automation-id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'run-id', 'id'],
+    positionalArgs: ['run-id'],
+    notes: ['No later workflow step starts. An agent turn already in flight finishes in its chat.'],
+    examples: ['topo automations cancel 7c1d...']
+  },
+  {
+    path: ['automations', 'approve'],
+    summary: 'Answer a workflow approval step',
+    usage: 'topo automations approve <run-id> --choice <choice> [--id <automation-id>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'run-id', 'id', 'choice'],
+    positionalArgs: ['run-id'],
+    notes: [
+      'Choices are matched without regard to case. Approval steps default to Approve / Reject, where Reject stops the run.'
+    ],
+    examples: ['topo automations approve 7c1d... --choice approve']
   }
 ]

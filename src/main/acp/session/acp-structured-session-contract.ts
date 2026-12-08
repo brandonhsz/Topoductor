@@ -28,6 +28,11 @@ export type AcpStructuredSession = {
   failureClose: string | null
   /** Null while provider events can still reach the journal. */
   journalClosed: string | null
+  resumeCursor?: string
+  persistedResumeCursor?: string
+  resumeCursorWriteRevision?: number
+  resumeCursorWrite?: Promise<void>
+  syncResumeCursor?: () => void
   /** Exit was proven and reported to the host. */
   ended: boolean
   exitObservedAt: number | null

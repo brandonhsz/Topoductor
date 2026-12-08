@@ -53,6 +53,7 @@ import {
 import { getExtraAgentArgsFlag } from './automation-extra-agent-args-flag'
 import { assertAutomationFieldsSupported } from './automation-host-support'
 import { assertAutomationSetupMode, getAutomationSetupFlag } from './automation-setup-flag'
+import { AUTOMATION_WORKFLOW_HANDLERS, automationStepsFields } from './automation-workflow-handlers'
 
 type AutomationCreateParams = Omit<AutomationCreateInput, 'projectId' | 'timezone'> & {
   destination?: AutomationDestination
@@ -157,6 +158,7 @@ function buildAutomationRunContextFromSetup(setup: ProjectHostSetup): WorkspaceR
 }
 
 export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
+  ...AUTOMATION_WORKFLOW_HANDLERS,
   'automations list': async ({ client, json }) => {
     const result = await client.call<{ automations: Automation[] }>('automation.list')
     printResult(result, json, formatAutomationList)
@@ -178,10 +180,12 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const workspaceMode =
       getWorkspaceModeFlag(flags) ?? (target.workspace ? 'existing' : 'new_per_run')
     assertAutomationSetupMode(setupDecision, workspaceMode, flags)
+    const workflow = await automationStepsFields(flags, cwd, client)
     // Built before the destination read so a contradictory flag still fails without a runtime call.
     const create = {
+      ...workflow,
       name: getRequiredStringFlag(flags, 'name'),
-      prompt: getRequiredStringFlag(flags, 'prompt'),
+      prompt: workflow.prompt ?? getRequiredStringFlag(flags, 'prompt'),
       precheck: getPrecheckFlag(flags),
       agentId: getProviderFlag(flags),
       extraAgentArgs: getExtraAgentArgsFlag(flags),
@@ -196,6 +200,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       timezone: getOptionalStringFlag(flags, 'timezone'),
       enabled: getEnabledFlag(flags),
       missedRunGraceMinutes: getOptionalPositiveIntegerFlag(flags, 'missed-run-grace-minutes'),
+      inputWaitTimeoutMinutes: getOptionalPositiveIntegerFlag(flags, 'input-wait-timeout-minutes'),
       ...schedule
     } satisfies AutomationCreateParams
     await assertAutomationFieldsSupported(client, create)
@@ -214,6 +219,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
     const id = getRequiredStringFlag(flags, 'id')
     // Built before the owner read so a contradictory flag still fails without a runtime call.
     const updates = {
+      ...(await automationStepsFields(flags, cwd, client, { keepPrompt: true })),
       name: getOptionalStringFlag(flags, 'name'),
       prompt: getOptionalStringFlag(flags, 'prompt'),
       precheck: getPrecheckFlag(flags),
@@ -230,6 +236,7 @@ export const AUTOMATION_HANDLERS: Record<string, CommandHandler> = {
       timezone: getOptionalStringFlag(flags, 'timezone'),
       enabled: getEnabledFlag(flags),
       missedRunGraceMinutes: getOptionalPositiveIntegerFlag(flags, 'missed-run-grace-minutes'),
+      inputWaitTimeoutMinutes: getOptionalPositiveIntegerFlag(flags, 'input-wait-timeout-minutes'),
       ...schedule
     } satisfies AutomationUpdateParams
     await assertAutomationFieldsSupported(client, updates)

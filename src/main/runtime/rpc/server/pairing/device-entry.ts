@@ -5,6 +5,8 @@ import type { RuntimePairingReach } from '../../../../../shared/runtime-pairing-
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/relay-revoke-outbox'
 import type { RuntimeDeviceGrant } from '../../rpc-method-permission'
 import type { NetworkSourceClass } from '../../network-source-class'
+import type { DeviceApproval } from './device-approval'
+import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 
 export type DeviceEntry = {
   deviceId: string
@@ -27,6 +29,8 @@ export type DeviceEntry = {
   phoneKey?: string
   // Grant only at pairing; absent on older rows means no administrative powers.
   grants?: RuntimeDeviceGrant[]
+  // Limited links may touch only workspaces they created; absent (older rows) is full access.
+  access?: 'limited'
   // Credential changes invalidate bound sockets; absent revision is 0.
   credentialRevision?: number
   // Preserve orchestration ownership across credential change; absent defaults to sha256(token).
@@ -50,6 +54,8 @@ export type DeviceEntry = {
   ticketFirstSeenAt?: number
   // A plain-http browser re-registers a session-only key from this link on each page load.
   servesSessionBrowsers?: true
+  // Set on first sign-in while the host requires approval; absent once approved (and on older rows).
+  approval?: DeviceApproval
 }
 
 export type TokenDeviceEntry = DeviceEntry & { token: string }
@@ -78,6 +84,10 @@ export function isExpiredPairingOffer(device: DeviceEntry, now: number): boolean
 export function sameGrants(entry: DeviceEntry, grants: readonly RuntimeDeviceGrant[]): boolean {
   const current = entry.grants ?? []
   return current.length === grants.length && current.every((grant) => grants.includes(grant))
+}
+
+export function runtimeAccessOf(entry: DeviceEntry): RuntimeAccessMode {
+  return entry.access === 'limited' ? 'limited' : 'full'
 }
 
 // Clients erase keys on unknown; reserve that verdict for readable absence.

@@ -44,6 +44,25 @@ function normalized(payload: Record<string, unknown>, state = createHookListener
   return event
 }
 
+// Child-origin hooks are child work, not pane status: they may yield no event at all.
+function ingestChild(
+  server: AgentHookServer,
+  payload: Record<string, unknown>,
+  host: string | null,
+  extra: Record<string, unknown> = {}
+): void {
+  const event = normalizeHookPayload(
+    createHookListenerState(),
+    'antigravity',
+    buildBody(payload),
+    'production'
+  )
+  if (event) {
+    expect(event.providerSession).toBeUndefined()
+    server.ingestRemote({ ...event, ...extra }, host)
+  }
+}
+
 function hook(transcriptPath: string, conversationId = ROOT, extra: Record<string, unknown> = {}) {
   return {
     hook_event_name: 'PreInvocation',
@@ -93,9 +112,7 @@ it.each(CHILD_HOOKS.map((_, index) => index))(
       server = new AgentHookServer()
       await server.start({ env: 'production', userDataPath: dir })
       for (const suffix of CHILD_HOOKS.slice(start)) {
-        const event = normalized(hook(childPath, CHILD, { lastUserInput: '', ...suffix }))
-        expect(event.providerSession).toBeUndefined()
-        server.ingestRemote(event, 'host-1')
+        ingestChild(server, hook(childPath, CHILD, { lastUserInput: '', ...suffix }), 'host-1')
         expectResume(server)
       }
       server.stop()
@@ -104,15 +121,11 @@ it.each(CHILD_HOOKS.map((_, index) => index))(
       expectResume(server)
       server.ingestRemote(normalized(hook(rootPath, 'later-root')), 'host-1')
       expectResume(server, 'later-root')
-      server.ingestRemote(
-        { ...normalized(hook(childPath, CHILD)), worktreeId: 'other-worktree' },
-        'host-1'
-      )
-      expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
-      server.ingestRemote(normalized(hook(childPath, CHILD)), 'host-2')
-      expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
-      server.ingestRemote(normalized(hook(childPath, CHILD)), 'host-1')
-      expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
+      // Child work never replaces the root's resume identity, from any host or worktree.
+      ingestChild(server, hook(childPath, CHILD), 'host-1', { worktreeId: 'other-worktree' })
+      ingestChild(server, hook(childPath, CHILD), 'host-2')
+      ingestChild(server, hook(childPath, CHILD), 'host-1')
+      expectResume(server, 'later-root')
     } finally {
       server.stop()
       rmSync(dir, { recursive: true, force: true })
@@ -129,7 +142,14 @@ it('derives root identity from bounded first-record provenance, independently of
       writeFileSync(transcriptPath, jsonl(first, ROOT_ORIGIN))
       return normalized(hook(transcriptPath, ROOT, { lastUserInput }))
     }
-    for (const first of [CHILD_ORIGIN, { source: 'USER', type: 'REQUEST' }, {}, null]) {
+    writeFileSync(transcriptPath, jsonl(CHILD_ORIGIN, ROOT_ORIGIN))
+    ingestChild(
+      server,
+      hook(transcriptPath, ROOT, { lastUserInput: 'nonempty input grants no authority' }),
+      null
+    )
+    expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
+    for (const first of [{ source: 'USER', type: 'REQUEST' }, {}, null]) {
       const event = accepts(first, 'nonempty input grants no authority')
       expect(event.providerSession).toBeUndefined()
       server.ingestRemote(event, null)
@@ -167,7 +187,7 @@ it('derives root identity from bounded first-record provenance, independently of
       origin: 'process',
       payload: { state: 'working', prompt: '', agentType: 'antigravity' }
     })
-    server.ingestRemote(normalized(hook(transcriptPath, CHILD)), null)
+    ingestChild(server, hook(transcriptPath, CHILD), null)
     expect(server.getStatusSnapshot()[0]?.providerSession).toBeUndefined()
   } finally {
     server.stop()

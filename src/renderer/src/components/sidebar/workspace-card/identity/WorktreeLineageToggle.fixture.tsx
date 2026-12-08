@@ -69,10 +69,12 @@ const entries: AgentStatusEntry[] = tabs.map((tab, index) => ({
 }))
 function Preview({
   expanded = false,
-  childWorktrees = children
+  childWorktrees = children,
+  delegatedChildCount
 }: {
   expanded?: boolean
   childWorktrees?: Worktree[]
+  delegatedChildCount?: number
 }) {
   const [collapsed, setCollapsed] = useState(!expanded)
   return (
@@ -84,6 +86,7 @@ function Preview({
         nativeDragEnabled={false}
         lineageChildWorktreeIds={childWorktrees.map((child) => child.id)}
         lineageChildCount={childWorktrees.length}
+        lineageDelegatedChildCount={delegatedChildCount}
         lineageCollapsed={collapsed}
         onLineageToggle={(event) => {
           event.stopPropagation()
@@ -117,6 +120,16 @@ const store = {
 }
 export const collapsed = defineFixture({ width: 288, store, render: () => <Preview /> })
 export const expanded = defineFixture({ width: 288, store, render: () => <Preview expanded /> })
+export const mixedDelegates = defineFixture({
+  width: 288,
+  store: { ...store, agentStatusEpoch: 5, unifiedTabsByWorktree: {}, agentStatusByPaneKey: {} },
+  render: () => <Preview childWorktrees={children.slice(0, 3)} delegatedChildCount={2} />
+})
+export const onlyDelegates = defineFixture({
+  width: 288,
+  store: { ...store, agentStatusEpoch: 6 },
+  render: () => <Preview childWorktrees={children.slice(0, 2)} delegatedChildCount={2} />
+})
 export const narrow = defineFixture({ width: 180, store, render: () => <Preview /> })
 export const newCards = defineFixture({
   width: 288,

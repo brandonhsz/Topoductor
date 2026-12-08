@@ -107,19 +107,13 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     return null
   }
 
-  const { claude, codex, gemini, opencodeGo, kimi, antigravity, minimax, grok, cursor, zcode } =
+  const { claude, codex, gemini, antigravity, opencodeGo, kimi, minimax, grok, cursor, zcode } =
     rateLimits
   const muse = rateLimits.muse
 
-  // Antigravity has no saved credential; the checked item and detected CLI establish setup.
-  const antigravityUsageConfigured =
-    !remoteOwned &&
-    statusBarItems.includes('antigravity') &&
-    isStatusBarItemAvailable('antigravity', detectedAgentIds)
   // Use owner-specific durable setup flags; viewer credentials cannot establish remote configuration.
   const usageSettings = {
     ...(remoteOwned ? {} : settings),
-    antigravityUsageConfigured,
     minimaxCookieConfigured: rateLimits.minimaxCookieConfigured,
     minimaxApiKeyConfigured: rateLimits.minimaxApiKeyConfigured,
     opencodeGoApiKeyConfigured: rateLimits.opencodeGoApiKeyConfigured,
@@ -187,9 +181,9 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     showClaude ||
     showCodex ||
     showGemini ||
+    showAntigravity ||
     showOpencodeGo ||
     showKimi ||
-    showAntigravity ||
     showMiniMax ||
     showGrok ||
     showCursor ||
@@ -198,7 +192,7 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   const anyVisible = hasVisibleUsageMeters || showResourceUsage
   // Why: include Settings so durable managed accounts count — a configured user isn't shown the empty state while snapshots hydrate.
   const isEmptyUsageState = isUsageEmptyState(
-    { claude, codex, gemini, opencodeGo, kimi, antigravity, minimax, grok, cursor, zcode, muse },
+    { claude, codex, gemini, antigravity, opencodeGo, kimi, minimax, grok, cursor, zcode, muse },
     usageSettings
   )
   // Why: one-time nudge — once dismissed, stays hidden even if providers reconnect later.
@@ -207,9 +201,9 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
     claude?.status === 'fetching' ||
     codex?.status === 'fetching' ||
     gemini?.status === 'fetching' ||
+    antigravity?.status === 'fetching' ||
     opencodeGo?.status === 'fetching' ||
     kimi?.status === 'fetching' ||
-    antigravity?.status === 'fetching' ||
     minimax?.status === 'fetching' ||
     grok?.status === 'fetching' ||
     cursor?.status === 'fetching' ||
@@ -277,7 +271,6 @@ export function useStatusBarController(floatingTerminalOpen: boolean) {
   }
 
   return {
-    antigravityAccounts: rateLimits.antigravityAccounts,
     anyFetching,
     anyVisible,
     barRef,

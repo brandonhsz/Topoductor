@@ -11,6 +11,8 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
   managedRuntime?: () => boolean
   /** Whether a chat pinned to `home` runs a program the host has rather than the managed runtime. */
   runsHostProgram?: (home: AgentSessionAccountHome) => boolean
+  /** Chats pinned to `home` run on the host program's own login. */
+  usesOwnLogin?: (home: AgentSessionAccountHome) => boolean
   restingOptions: {
     acceptsKey: (key: string) => boolean
     /** Null means no fallback catalog. */
@@ -24,3 +26,8 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
 export type DirectoryAccountAgentDefinition = StructuredAgentDefinition & {
   accountHomeVariable: string
 }
+
+export type StructuredAgentListedSelection = (
+  saved: Readonly<Record<string, string>>,
+  listed: readonly Pick<AgentSessionModelOption, 'id' | 'efforts'>[]
+) => Record<string, string> | null

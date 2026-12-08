@@ -47,6 +47,7 @@
       "automationChanged": "The automation changed before this run could launch.",
       "destinationChanged": "The automation destination changed before this run could launch.",
       "hooksReviewBlocked": "The agent is waiting for someone to review new or changed hooks (\"Hooks need review\"). Open this run and trust them, or remove them. Scheduled runs keep going and succeed once nothing needs review.",
+      "inputWaitTimedOut": "The agent waited for your input longer than this automation allows, so Topo stopped watching the run. Open its session to answer, or raise the wait timeout.",
       "legacyTwinHosts": "This automation was saved before Topo tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
       "managedHostServer": "Needs migration to {{host}}",
       "missedGraceWindow": "This run was past its missed-run grace window when Topo next checked.",
@@ -179,7 +180,9 @@
     },
     "worktreeListRow": {
       "children_one": "{{count}} child",
-      "children_other": "{{count}} children"
+      "children_other": "{{count}} children",
+      "delegates_one": "{{count}} delegate",
+      "delegates_other": "{{count}} delegates"
     }
   },
   "dictation": {
@@ -315,7 +318,8 @@
       "forkOriginalMissingNamed": "{{agent}} could not find this response in \"{{detail}}\". Open that chat and fork from there.",
       "forkOriginalUnavailable": "{{agent}} cannot fork this response in the original chat. Open it and fork from there.",
       "forkOriginalUnavailableNamed": "{{agent}} cannot fork this response in \"{{detail}}\". Open that chat and fork from there.",
-      "pluginInputRequired": "{{agent}} stopped because the \"{{plugin}}\" plugin is waiting for input in a terminal pane. Disable the plugin for chat sessions, or run the task in a {{agent}} terminal."
+      "pluginInputRequired": "{{agent}} stopped because the \"{{plugin}}\" plugin is waiting for input in a terminal pane. Disable the plugin for chat sessions, or run the task in a {{agent}} terminal.",
+      "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages."
     },
     "fileReader": {
       "reviewNotes_one": "{{count}} review note",

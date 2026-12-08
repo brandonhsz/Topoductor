@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type Dispatch, type SetStateAction } from 'react'
+import { toast } from 'sonner'
 import type {
   ArtifactCloudOperation,
   ArtifactListItem
 } from '../../../../shared/artifacts/artifacts'
+import type { ClaudeArtifactOperation } from '../../../../shared/artifacts/claude-artifacts'
 import { useConfirmationDialog } from '@/components/confirmation-dialog-context'
 import { persistConfirmationSkipPreference } from '@/components/confirmation-skip-preference'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -17,8 +19,42 @@ import {
   ArtifactsPageErrorBanner
 } from './ArtifactsPageStates'
 import { artifactAccountIdentity, useArtifactPagination } from './useArtifactPagination'
+import {
+  claudeArtifactCatalogKey,
+  claudeArtifactCatalogTitle,
+  type ClaudeArtifactCatalogEntry
+} from './claude-artifact-catalog'
+import { useClaudeArtifactCatalog } from './use-claude-artifact-catalog'
 
 const LOCAL_RUNTIME = { kind: 'local' } as const
+
+// Module scope: React Compiler bails out on try/finally inside a component.
+async function deleteClaudeArtifactOnHost(
+  entry: ClaudeArtifactCatalogEntry,
+  handlers: {
+    setDeletingKey: Dispatch<SetStateAction<string | null>>
+    onDeleted: () => void
+    onFailed: () => void
+  }
+): Promise<void> {
+  const key = claudeArtifactCatalogKey(entry)
+  handlers.setDeletingKey(key)
+  try {
+    await callRuntimeRpc<ClaudeArtifactOperation<void>>(
+      entry.target,
+      'artifacts.claude.delete',
+      { id: entry.record.id },
+      {}
+    )
+    // 'not-found' means another client removed it already.
+    handlers.onDeleted()
+  } catch (deleteError) {
+    console.error('Failed to delete Claude artifact:', deleteError)
+    handlers.onFailed()
+  } finally {
+    handlers.setDeletingKey((current) => (current === key ? null : current))
+  }
+}
 
 export default function ArtifactsPage(): React.JSX.Element {
   const t = useTranslate()
@@ -53,6 +89,11 @@ export default function ArtifactsPage(): React.JSX.Element {
     setError
   } = useArtifactPagination(authStatus, refreshAuth)
   const deletingId = deleting?.identity === accountIdentity ? deleting.slug : null
+  const claudeCatalog = useClaudeArtifactCatalog()
+  const [deletingClaudeKey, setDeletingClaudeKey] = useState<string | null>(null)
+  // Claude artifacts need no Topo account, so they keep the catalog open without one.
+  const hasClaude = claudeCatalog.entries.length > 0 || claudeCatalog.hasMore
+  const topoHasMore = signedIn && Boolean(nextCursor)
   const selectedArtifact =
     selectedSlug === null
       ? null
@@ -167,6 +208,33 @@ export default function ArtifactsPage(): React.JSX.Element {
     }
   }
 
+  const deleteClaudeArtifact = async (entry: ClaudeArtifactCatalogEntry): Promise<void> => {
+    const accepted = await confirm({
+      title: t('auto.components.artifacts.ArtifactsPage.deleteTitle', 'Delete artifact?'),
+      description: t(
+        'auto.components.artifacts.ArtifactsPage.deleteClaudeDescription',
+        '“{{name}}” and its copies in Topo will be removed from this list. It stays on claude.ai.',
+        { name: claudeArtifactCatalogTitle(entry.record, t) }
+      ),
+      confirmLabel: t('auto.components.artifacts.ArtifactsPage.delete', 'Delete'),
+      confirmVariant: 'destructive'
+    })
+    if (!accepted) {
+      return
+    }
+    await deleteClaudeArtifactOnHost(entry, {
+      setDeletingKey: setDeletingClaudeKey,
+      onDeleted: () => claudeCatalog.remove(entry),
+      onFailed: () =>
+        toast.error(
+          t(
+            'auto.components.artifacts.ArtifactsPage.deleteFailed',
+            'Could not delete the artifact.'
+          )
+        )
+    })
+  }
+
   return (
     <main className="relative flex h-full min-h-0 flex-1 flex-col bg-background pt-5 text-foreground md:pt-6">
       <header
@@ -190,15 +258,15 @@ export default function ArtifactsPage(): React.JSX.Element {
           onRetry={() => void loadArtifacts()}
         />
       ) : null}
-      {!signedIn ? (
+      {!signedIn && !hasClaude ? (
         <ArtifactsPageAuthState
           needsReconnect={needsReconnect}
           configured={authStatus?.configured === true}
           onOpenAccountSettings={openAccountSettings}
         />
-      ) : loading && artifacts.length === 0 ? (
+      ) : loading && artifacts.length === 0 && !hasClaude ? (
         <ArtifactsPageSkeleton />
-      ) : artifacts.length === 0 ? (
+      ) : artifacts.length === 0 && !hasClaude ? (
         <ArtifactsPageEmptyState
           hasMore={Boolean(nextCursor)}
           loadingMore={loadingMore}
@@ -211,16 +279,33 @@ export default function ArtifactsPage(): React.JSX.Element {
         />
       ) : (
         <ArtifactCollection
-          artifacts={artifacts}
+          artifacts={signedIn ? artifacts : []}
           deletingId={deletingId}
           selectedSlug={selectedSlug}
           selectArtifact={setSelectedSlug}
           deleteArtifact={(target) => void deleteArtifact(target)}
-          hasMore={Boolean(nextCursor)}
-          loadingMore={loadingMore}
-          loadMore={() => void loadMoreArtifacts()}
-          onRefresh={() => void loadArtifacts()}
-          isRefreshing={loading}
+          hasMore={topoHasMore || claudeCatalog.hasMore}
+          loadingMore={loadingMore || claudeCatalog.loadingMore}
+          loadMore={() => {
+            if (topoHasMore) {
+              void loadMoreArtifacts()
+            }
+            if (claudeCatalog.hasMore) {
+              void claudeCatalog.loadMore()
+            }
+          }}
+          onRefresh={() => {
+            if (signedIn) {
+              void loadArtifacts()
+            }
+            void claudeCatalog.reload()
+          }}
+          isRefreshing={loading || claudeCatalog.loading}
+          claude={{
+            entries: claudeCatalog.entries,
+            deletingKey: deletingClaudeKey,
+            deleteClaudeArtifact: (entry) => void deleteClaudeArtifact(entry)
+          }}
         />
       )}
 

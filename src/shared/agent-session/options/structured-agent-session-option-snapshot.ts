@@ -28,18 +28,7 @@ import { listedModelDescribing } from './structured-agent-session-listed-model'
 import { structuredAgentSessionPermissionDescriptor } from './structured-agent-session-permission-option'
 import { structuredAgentSessionInteractionDescriptor } from './agent-session-interaction-mode'
 import type { StructuredAgentSessionOptionState } from './structured-agent-session-options'
-
-/** Unpickable placeholder cannot become a launch selection before a real model answer. */
-const PROVIDER_DEFAULT_MODEL_PLACEHOLDER: SessionOptionDescriptor = {
-  id: 'model',
-  label: 'Model',
-  category: 'model',
-  kind: { type: 'select', choices: [] },
-  valueSource: 'unknown',
-  transport: 'agent-session',
-  settable: false,
-  disabledReason: 'available-after-session-start'
-}
+import { modelPlaceholder } from './structured-agent-session-model-placeholder'
 
 /** Name a catalog default only when the host says this launch runs it; otherwise use it solely for controls. */
 export function structuredAgentSessionShownModel(
@@ -208,7 +197,7 @@ function modelOptionSnapshot(state: StructuredAgentSessionOptionState): SessionO
   const drawn = drawnModelControls(state)
   // Wait for host labels instead of flashing built-in names the answer may replace.
   if (!drawn) {
-    return [PROVIDER_DEFAULT_MODEL_PLACEHOLDER]
+    return [modelPlaceholder(state)]
   }
   const { catalog, models, shown, controlsModelId, isCliDefault, controls, values } = drawn
   const snapshot =
@@ -234,7 +223,7 @@ function modelOptionSnapshot(state: StructuredAgentSessionOptionState): SessionO
         snapshot,
         state.record.agent
       )
-    : [PROVIDER_DEFAULT_MODEL_PLACEHOLDER]
+    : [modelPlaceholder(state)]
 }
 
 export function structuredAgentSessionOptionSnapshot(

@@ -14,6 +14,12 @@ export function createWebMobileApi(): Partial<PreloadApi> {
       revokeDevice: () => Promise.resolve({ revoked: false }),
       listRuntimeAccessGrants: () => Promise.resolve({ grants: [] }),
       revokeRuntimeAccess: () => Promise.resolve({ revoked: false }),
+      setRuntimeAccess: () => Promise.resolve({ updated: false }),
+      listDeviceApprovals: () => Promise.resolve({ requests: [] }),
+      decideDeviceApproval: () =>
+        Promise.resolve({ ok: false as const, code: 'approval_not_found' as const }),
+      getDeviceApprovalPolicy: () => Promise.resolve({ requireApproval: false }),
+      setDeviceApprovalPolicy: () => Promise.resolve({ requireApproval: false }),
       getRelayStatus: () => Promise.resolve({ status: 'offline' as const }),
       onRelayStatusChanged: () => noopUnsubscribe,
       consumePendingUnpairedDeviceAuthFailure: () => Promise.resolve(false),

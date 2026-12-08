@@ -23,10 +23,8 @@
 2 src/main/ai-vault/scanners/opencode/reader-transport/session-scanner-opencode-sqlite-worker-spawn.ts
 8 src/main/amp/hook-service.ts
 2 src/main/amp/managed-plugin-install-status.ts
-1 src/main/antigravity/antigravity-host-acp.ts
 1 src/main/antigravity/native-account-launch.ts
 5 src/main/antigravity/native-account-store.ts
-2 src/main/antigravity/native-credential-backend.ts
 7 src/main/antigravity/native-file-credentials.ts
 12 src/main/artifacts/artifact-create-intent-store.ts
 2 src/main/artifacts/artifact-share-record-store.ts
@@ -481,6 +479,7 @@
 2 src/main/runtime/push/push-unregister-outbox.ts
 2 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 1 src/main/runtime/rpc/server/network-source-policy-store.ts
+1 src/main/runtime/rpc/server/pairing/device-approval-policy-store.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-corruption.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts

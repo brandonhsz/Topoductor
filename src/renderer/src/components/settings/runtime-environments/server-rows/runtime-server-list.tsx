@@ -32,7 +32,7 @@ function ManagedRuntimeServerRow({
   return <RuntimeServerRow {...props} managed={lifecycle} onChanged={onChanged} />
 }
 
-type RuntimeServerListProps = {
+export type RuntimeServerListProps = {
   environments: PublicKnownRuntimeEnvironment[]
   detailsByEnvironmentId: Record<string, RuntimeHostDetails>
   activeRuntimeEnvironmentId: string | null | undefined
@@ -55,50 +55,57 @@ type RuntimeServerListProps = {
   onChanged: () => void
 }
 
-export function RuntimeServerList({
+export type RuntimeServerListRowProps = Omit<RuntimeServerListProps, 'environments'> & {
+  environment: PublicKnownRuntimeEnvironment
+  /** Every saved server, to flag the same machine paired twice. */
+  environments: PublicKnownRuntimeEnvironment[]
+}
+
+/** One saved server with its status and actions; the list and the connections map share it. */
+export function RuntimeServerListRow({
+  environment,
   environments,
   detailsByEnvironmentId,
   activeRuntimeEnvironmentId,
   remoteServerUpdates,
-  remoteServerUpdatesRunning,
   connectingId,
   switchingValue,
   disconnectingId,
   removingId,
-  isBusy,
   managedCatalog,
-  onOpenUpdate,
-  onConnect,
-  onDisconnect,
-  onRemove,
-  onMakeDefault,
-  onCheckForUpdates,
-  onRecheck,
-  rechecking,
-  onChanged
-}: RuntimeServerListProps): React.JSX.Element {
+  onChanged,
+  ...shared
+}: RuntimeServerListRowProps): React.JSX.Element {
+  const { api, targets, reload } = managedCatalog
+  const rowProps = {
+    ...shared,
+    environment,
+    duplicateOfNames: duplicatePairedServerNames(environments, environment.id),
+    details: detailsByEnvironmentId[environment.id],
+    isActive: activeRuntimeEnvironmentId === environment.id,
+    remoteUpdate: remoteServerUpdates.get(environment.id),
+    connecting: connectingId === environment.id,
+    switching: switchingValue === environment.id,
+    disconnecting: disconnectingId === environment.id,
+    removing: removingId === environment.id,
+    sshAccessApi: api ?? null,
+    sshTargets: targets,
+    onRefreshSshTargets: () => void reload().catch(() => {})
+  }
+  return api && getTopodSshDeployment(environment) ? (
+    <ManagedRuntimeServerRow {...rowProps} api={api} onChanged={onChanged} />
+  ) : (
+    <RuntimeServerRow {...rowProps} onChanged={onChanged} />
+  )
+}
+
+export function RuntimeServerList(props: RuntimeServerListProps): React.JSX.Element {
   const t = useTranslate()
-  const { api, pending, targets, resumingId, resume, reload } = managedCatalog
+  const { environments, managedCatalog } = props
+  const { pending, targets, resumingId, resume } = managedCatalog
 
   if (environments.length === 0 && pending.length === 0) {
-    return (
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-10 text-center">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-muted-foreground">
-          <Server className="size-5" />
-        </span>
-        <div className="space-y-1">
-          <div className="text-sm font-medium">
-            {t('auto.components.settings.serverList.noSavedServers', 'No saved servers')}
-          </div>
-          <p className="max-w-sm text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.serverList.emptyDescription',
-              'Pair a dev box, a cloud machine, or a desktop at home. Its sessions keep running there when this computer sleeps.'
-            )}
-          </p>
-        </div>
-      </div>
-    )
+    return <RuntimeServerListEmpty />
   }
 
   const firstManagedId = environments.find((environment) => getTopodSshDeployment(environment))?.id
@@ -108,36 +115,7 @@ export function RuntimeServerList({
       className="divide-y divide-border rounded-lg border border-border bg-card"
     >
       {environments.map((environment) => {
-        const rowProps = {
-          environment,
-          duplicateOfNames: duplicatePairedServerNames(environments, environment.id),
-          details: detailsByEnvironmentId[environment.id],
-          isActive: activeRuntimeEnvironmentId === environment.id,
-          remoteUpdate: remoteServerUpdates.get(environment.id),
-          remoteServerUpdatesRunning,
-          connecting: connectingId === environment.id,
-          switching: switchingValue === environment.id,
-          disconnecting: disconnectingId === environment.id,
-          removing: removingId === environment.id,
-          isBusy,
-          sshAccessApi: api ?? null,
-          sshTargets: targets,
-          onOpenUpdate,
-          onConnect,
-          onDisconnect,
-          onRemove,
-          onMakeDefault,
-          onCheckForUpdates,
-          onRefreshSshTargets: () => void reload().catch(() => {}),
-          onRecheck,
-          rechecking
-        }
-        const row =
-          api && getTopodSshDeployment(environment) ? (
-            <ManagedRuntimeServerRow {...rowProps} api={api} onChanged={onChanged} />
-          ) : (
-            <RuntimeServerRow {...rowProps} onChanged={onChanged} />
-          )
+        const row = <RuntimeServerListRow {...props} environment={environment} />
         // Preserve the managed-servers deep link on the first managed row.
         return environment.id === firstManagedId ? (
           <div key={environment.id} data-settings-section="managed-servers" className="scroll-mt-8">
@@ -170,6 +148,28 @@ export function RuntimeServerList({
           }
         />
       ))}
+    </div>
+  )
+}
+
+export function RuntimeServerListEmpty(): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-10 text-center">
+      <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-muted-foreground">
+        <Server className="size-5" />
+      </span>
+      <div className="space-y-1">
+        <div className="text-sm font-medium">
+          {t('auto.components.settings.serverList.noSavedServers', 'No saved servers')}
+        </div>
+        <p className="max-w-sm text-xs text-muted-foreground">
+          {t(
+            'auto.components.settings.serverList.emptyDescription',
+            'Pair a dev box, a cloud machine, or a desktop at home. Its sessions keep running there when this computer sleeps.'
+          )}
+        </p>
+      </div>
     </div>
   )
 }

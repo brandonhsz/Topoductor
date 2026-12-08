@@ -1,10 +1,7 @@
-import { acpListedModels, acpSelectChoices } from './acp-select-choices'
+import { acpSelectChoices } from './acp-select-choices'
+import { acpConcreteModelId, acpModelMenuModels } from './acp-model-menu'
 import { acpInitializeForkSupport } from '../capabilities/acp-fork-support'
-import type {
-  AgentSessionModelOption,
-  AgentSessionOptionChoice,
-  AgentSessionSlashCommand
-} from '../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
 
 import type { AgentSessionOptionsResult } from '../../../shared/agent-session/options/agent-session-options-result'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
@@ -34,7 +31,7 @@ function isSelect(option: SessionConfigOption): option is SelectOption {
 
 export class AcpStructuredOptions {
   constructor(
-    private readonly dialect: Pick<
+    readonly dialect: Pick<
       AcpDialect,
       | 'modelEfforts'
       | 'familyEfforts'
@@ -42,6 +39,7 @@ export class AcpStructuredOptions {
       | 'effortChangesModel'
       | 'clampsUnlistedEffort'
       | 'builtinCommands'
+      | 'invalidOptionValue'
     > = {}
   ) {}
 
@@ -53,11 +51,13 @@ export class AcpStructuredOptions {
   private isBuiltin: ReturnType<NonNullable<AcpDialect['builtinCommands']>> = () => false
   // Only new sessions resolve configured defaults; loaded sessions retain their saved choices.
   private resolvesConfig = false
+  /** Replacement opened after a backend change: unlisted saved choices keep the new backend's default. */
+  replacedBackend = false
   readonly picked = new Set<string>()
   readonly appliedInput = new Map<string, string>()
   readonly applied = new Map<string, string>()
   // A control without refreshed options leaves the prior current values unproven.
-  private readonly unobservedCurrent = new Set<'model' | 'effort'>()
+  private readonly unobservedCurrent = new Set<string>()
   writeRevision = 0
   /** Topo's own writes in flight; config changes outside them are the agent's own. */
   writing = 0
@@ -88,17 +88,14 @@ export class AcpStructuredOptions {
   }
 
   invalidateInput(key: string): void {
-    this.appliedInput.delete(key)
-    if (key === 'model' || key === 'effort') {
-      this.unobservedCurrent.add(key)
-    }
-    if (key === 'model') {
-      this.appliedInput.delete('effort')
-      this.unobservedCurrent.add('effort')
-    }
-    if (key === 'effort' && this.dialect.effortChangesModel) {
-      this.appliedInput.delete('model')
-      this.unobservedCurrent.add('model')
+    const keys = [
+      key,
+      ...(key === 'model' ? ['effort'] : []),
+      ...(key === 'effort' && this.dialect.effortChangesModel ? ['model'] : [])
+    ]
+    for (const k of keys) {
+      this.appliedInput.delete(k)
+      this.unobservedCurrent.add(k)
     }
   }
 
@@ -144,6 +141,33 @@ export class AcpStructuredOptions {
     return value.length > 0 && this.currentValues()[key] === value
   }
 
+  /** The agent already runs `value` for `key`, so the write is adopted without sending it. */
+  adoptSatisfiedWrite(key: string, value: string, write: AcpOptionWrite): boolean {
+    if (
+      write.method !== 'config' ||
+      this.writing > 0 ||
+      this.unsettled.size > 0 ||
+      this.unobservedCurrent.has(key)
+    ) {
+      return false
+    }
+    const opt = this.configOptions.find((entry) => entry.id === write.configId)
+    if (
+      !opt ||
+      !isSelect(opt) ||
+      opt.currentValue !== write.value ||
+      this.dialect.invalidOptionValue?.(key, opt.currentValue)
+    ) {
+      return false
+    }
+    if (key === 'model') {
+      this.appliedInput.delete('effort')
+    }
+    this.notePick(key)
+    this.adoptOwnWrite(key, value)
+    return true
+  }
+
   notePick(key: string): void {
     this.picked.add(key)
   }
@@ -153,14 +177,16 @@ export class AcpStructuredOptions {
       return
     }
     this.configOptions = configOptions
-    if (this.writing === 0 && this.unsettled.size === 0) {
-      if (this.select('model')) {
-        this.unobservedCurrent.delete('model')
-      }
-      if (this.select('thought_level')) {
-        this.unobservedCurrent.delete('effort')
+    const settled = this.writing === 0 && this.unsettled.size === 0
+    const observe = (key: string, option: SelectOption | null) => {
+      if (option && this.dialect.invalidOptionValue?.(key, option.currentValue)) {
+        this.invalidateInput(key)
+      } else if (settled && option) {
+        this.unobservedCurrent.delete(key)
       }
     }
+    observe('model', this.select('model'))
+    observe('effort', this.select('thought_level'))
     const proof = this.selectorProof
     if (!proof || this.writing > 0) {
       return
@@ -237,44 +263,13 @@ export class AcpStructuredOptions {
   read(): Pick<AgentSessionOptionsResult, 'models' | 'current' | 'forkSupport'> {
     const modelOption = this.select('model')
     const effortOption = this.select('thought_level')
-    const sessionEfforts: AgentSessionOptionChoice[] = effortOption
-      ? acpSelectChoices(effortOption).map((choice) => ({
-          value: choice.value,
-          label: choice.name,
-          ...(choice.description ? { description: choice.description } : {})
-        }))
-      : []
-    const currentModel = (modelOption?.currentValue ?? this.models?.currentModelId) || undefined
-    const listed = acpListedModels(modelOption, this.models)
-    const models: AgentSessionModelOption[] = listed.map((model) => {
-      const info = this.models?.availableModels.find((entry) => entry.modelId === model.id)
-      // The running model's live menu outranks variants advertised for its family.
-      const advertised = info
-        ? this.dialect.modelEfforts?.(info)
-        : model.id === currentModel
-          ? undefined
-          : this.dialect.familyEfforts?.(model.id, this.models?.availableModels ?? [])
-      // A current-session menu supplies no negative evidence about an unobserved model.
-      const sessionMenu =
-        model.id === currentModel
-          ? { efforts: sessionEfforts }
-          : (modelOption || effortOption) && !advertised
-            ? {
-                efforts: this.dialect.clampsUnlistedEffort ? sessionEfforts : [],
-                effortsKnown: false as const
-              }
-            : { efforts: [] }
-      return {
-        ...model,
-        isDefault: false,
-        // Fall back to the running session's menu when the advertised menu is empty.
-        ...(advertised && (advertised.efforts.length > 0 || model.id !== currentModel)
-          ? advertised
-          : sessionMenu),
-        ...(advertised?.declaredDefaultEffort !== undefined
-          ? { declaredDefaultEffort: advertised.declaredDefaultEffort }
-          : {})
-      }
+    const currentModel = this.currentModelValue(modelOption)
+    const models = acpModelMenuModels({
+      dialect: this.dialect,
+      modelOption,
+      effortOption,
+      state: this.models ?? null,
+      currentModel
     })
     return {
       models,
@@ -331,12 +326,21 @@ export class AcpStructuredOptions {
     return this.select('mode')?.id ?? 'mode'
   }
 
+  concreteModelId = (): string | undefined =>
+    acpConcreteModelId(
+      this.currentModelValue(),
+      this.select('thought_level')?.currentValue,
+      this.models
+    )
+
+  private currentModelValue(modelOption = this.select('model')): string | undefined {
+    const raw = (modelOption?.currentValue ?? this.models?.currentModelId) || undefined
+    return raw && !this.dialect.invalidOptionValue?.('model', raw) ? raw : undefined
+  }
+
   // Only the running values, so config notifications don't project the whole catalog again.
   private currentValues(): Readonly<Record<string, string | undefined>> {
-    return {
-      model: (this.select('model')?.currentValue ?? this.models?.currentModelId) || undefined,
-      effort: this.select('thought_level')?.currentValue
-    }
+    return { model: this.currentModelValue(), effort: this.select('thought_level')?.currentValue }
   }
 
   private select(category: string): SelectOption | null {

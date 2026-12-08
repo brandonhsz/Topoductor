@@ -62,6 +62,13 @@ export function structuredChatTabById(
   return indexedTab(tabs, 'byId', id)
 }
 
+export function workspaceTabById<T extends DirectoryTab>(
+  tabs: readonly T[] | undefined,
+  id: string
+): T | undefined {
+  return indexedTab(tabs, 'byId', id)
+}
+
 export function structuredChatTabBySessionId(
   tabsByWorkspace: TabsByWorkspace,
   workspaceId: string,

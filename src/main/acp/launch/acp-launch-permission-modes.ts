@@ -13,3 +13,8 @@ export function acpLaunchPermissionModes(
   const { 'full-access': fullAccessMode, ...others } = config.values
   return fullAccess ? { 'full-access': fullAccessMode } : others
 }
+
+/** Whether a full-access chat answers the agent's permission requests itself. */
+export function acpAnswersRequests(spec: Pick<AcpLaunchSpec, 'permissionModeConfig'>): boolean {
+  return !spec.permissionModeConfig || spec.permissionModeConfig.fullAccessAnswersRequests === true
+}

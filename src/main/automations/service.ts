@@ -44,7 +44,6 @@ import type {
 const DEFAULT_TICK_MS = 60 * 1000
 
 export class AutomationService {
-  private readonly store: Store
   private readonly tickMs: number
   private timer: ReturnType<typeof setInterval> | null = null
   private evaluating = false
@@ -59,13 +58,13 @@ export class AutomationService {
   /** Shares this service's lanes and tick; `drain` closes unused completed run terminals. */
   readonly runTerminalRetention: RunTerminalRetention | null
   private readonly publish: PublishAutomationsChanged | null
-  private readonly runs: AutomationRunWriter
+  protected readonly runs: AutomationRunWriter
   private readonly completionWatcher: AutomationRunCompletionWatcher | null
   /** Desktop automation traffic holds this lease to defer queued external probes. */
   externalProbePriority: (<T>(run: () => T) => T) | null = null
 
   constructor(
-    store: Store,
+    protected readonly store: Store,
     opts: {
       tickMs?: number
       claudeUsage?: ClaudeUsageStore
@@ -78,7 +77,6 @@ export class AutomationService {
       runTerminalRetention?: (service: AutomationService) => RunTerminalRetention
     } = {}
   ) {
-    this.store = store
     this.tickMs = opts.tickMs ?? DEFAULT_TICK_MS
     this.claudeUsage = opts.claudeUsage ?? null
     this.codexUsage = opts.codexUsage ?? null
@@ -92,7 +90,8 @@ export class AutomationService {
           observer: opts.terminalObserver,
           readRun: (automationId, runId) =>
             this.store.listAutomationRuns(automationId).find((entry) => entry.id === runId) ?? null,
-          markDispatchResult: (result) => this.markDispatchResult(result)
+          markDispatchResult: (result) => this.markDispatchResult(result),
+          readAutomation: (id) => this.store.listAutomations().find((a) => a.id === id) ?? null
         })
       : null
     this.runTerminalRetention = opts.runTerminalRetention?.(this) ?? null
@@ -112,12 +111,15 @@ export class AutomationService {
       void this.runTerminalRetention?.sweep()
     }, this.tickMs)
     // Settles unclaimed pending rows before catch-up could claim one again.
-    this.completionWatcher?.reconcileRetainedRuns(this.store.listAutomationRuns())
+    this.completionWatcher?.reconcileRetainedRuns(this.runsToReattach())
     reportAutomationScheduleDrift(this.store.listAutomations())
     if (this.availableLauncher()) {
       void this.evaluateDueRuns()
     }
   }
+
+  /** Retained runs the completion watcher reattaches at start. */
+  protected runsToReattach = (): AutomationRun[] => this.store.listAutomationRuns()
 
   stop(): void {
     this.stopped = true
@@ -286,7 +288,7 @@ export class AutomationService {
     )
   }
 
-  private resolveTarget(automation: Automation): AutomationRunTargetResult {
+  protected resolveTarget(automation: Automation): AutomationRunTargetResult {
     return resolveAutomationRunTarget(this.store, automation, {
       allowRemoteHostScheduling: this.allowRemoteHostScheduling
     })

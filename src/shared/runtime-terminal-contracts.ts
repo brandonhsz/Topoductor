@@ -339,6 +339,7 @@ export type RuntimeTerminalWaitBlockedReason =
   | 'agent-interactive-prompt'
   | 'agent-approval-prompt'
   | 'agent-sign-in-prompt'
+  | 'agent-unexpected-composer-text'
 
 export type RuntimeTerminalWait = {
   handle: string

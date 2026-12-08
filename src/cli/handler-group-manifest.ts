@@ -62,7 +62,10 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'automations edit',
       'automations remove',
       'automations run',
-      'automations runs'
+      'automations runs',
+      'automations resume',
+      'automations cancel',
+      'automations approve'
     ],
     load: async () => (await import('./handlers/automations.js')).AUTOMATION_HANDLERS
   },
@@ -132,6 +135,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'orchestration task-list',
       'orchestration task-update',
       'orchestration worker-start',
+      'orchestration delegate',
       'orchestration worker-show',
       'orchestration worker-read',
       'orchestration worker-stop',

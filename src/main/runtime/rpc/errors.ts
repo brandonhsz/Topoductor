@@ -1,3 +1,4 @@
+import { LinkedThreadRelayError } from '../linked-threads/linked-thread-relay'
 import { BranchSwitchCollisionError } from '../../git/branch-switch-target'
 import {
   RECIPE_VM_REFUSAL_CODES,
@@ -34,6 +35,7 @@ import {
   AGENT_SKILL_BUNDLE_NAME_TAKEN_CODE,
   AGENT_SKILL_SHARING_UNSUPPORTED_ENVIRONMENT_CODE
 } from '../../../shared/agent-skill-sharing-contract'
+import { DEVICE_APPROVAL_DECISION_ERROR_CODES } from '../../../shared/remote-runtime/pairing/device-approval-contract'
 import {
   SKILL_INSTALL_RPC_ERROR_CODE,
   classifySkillInstallFailureCode
@@ -110,7 +112,8 @@ const RUNTIME_PASSTHROUGH_CODES: ReadonlySet<string> = new Set([
   'connectors_disabled',
   'external_conversation_not_found',
   ...CONNECTOR_REPLY_ERROR_CODES,
-  ...AGENT_SESSION_RPC_ERROR_CODES
+  ...AGENT_SESSION_RPC_ERROR_CODES,
+  ...DEVICE_APPROVAL_DECISION_ERROR_CODES
 ])
 
 const COMPUTER_PASSTHROUGH_CODES: ReadonlySet<string> = new Set(Object.values(COMPUTER_ERROR_CODES))
@@ -204,6 +207,10 @@ export function mapRuntimeError(id: string, meta: RpcEnvelopeMeta, error: unknow
   const message = error instanceof Error ? error.message : String(error)
   if (isAgentSessionRefusalError(error)) {
     return agentSessionRefusalErrorResponse(id, meta, error)
+  }
+  // A linked-thread relay keeps the origin's own refusal so viewers see why the read failed.
+  if (error instanceof LinkedThreadRelayError) {
+    return errorResponse(id, meta, error.code, message, error.data)
   }
   // A recipe workspace removal keeps its environment's own code (archive hook, PTY stop, selector).
   if (

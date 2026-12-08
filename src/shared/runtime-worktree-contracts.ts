@@ -150,6 +150,8 @@ export type RuntimeWorktreePsSummary = {
   automationName?: string
   cliCreated?: true
   detachedHead?: true
+  /** Orchestration created it, so its parent counts it as a delegate; older hosts omit it. */
+  delegated?: true
   /** Other-client classification for this host’s own phone, which shares its filter setting. */
   desktopOtherClient?: true
   /** Set by a relaying desktop that created this workspace's environment from a recipe. */

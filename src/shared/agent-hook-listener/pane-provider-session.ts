@@ -9,6 +9,10 @@ import { readFirstString } from './interactive-tool'
 import type { HookListenerState } from './listener-state'
 import type { AgentHookEventPayload } from './listener-event'
 import { isGrokSubagentEvent } from './providers/grok-tool-fields'
+import {
+  classifyAntigravityTranscriptOrigin,
+  type AntigravityTranscriptOrigin
+} from './providers/antigravity/antigravity-transcript-prefetch-scope'
 import { isHermesRootSessionEvent, withHermesPaneSessionId } from './providers/hermes-events'
 import { readString } from './tool-input-preview'
 import { readFirstTranscriptRecord } from './transcript-reader'
@@ -26,8 +30,22 @@ export function readPaneSessionContext(
   eventName: unknown
 ) {
   const { paneKey, hookPayloadRecord } = envelope
+  const antigravityTranscriptPath =
+    source === 'antigravity'
+      ? readPathFromKeys(hookPayloadRecord, ['transcriptPath', 'transcript_path'])
+      : undefined
+  const antigravityTranscriptOrigin: AntigravityTranscriptOrigin = antigravityTranscriptPath
+    ? classifyAntigravityTranscriptOrigin(readFirstTranscriptRecord(antigravityTranscriptPath))
+    : 'unknown'
   return {
-    providerSession: readPaneProviderSession(state, source, paneKey, hookPayloadRecord, eventName),
+    providerSession: readPaneProviderSession(
+      state,
+      source,
+      paneKey,
+      hookPayloadRecord,
+      eventName,
+      antigravityTranscriptOrigin
+    ),
     statusAdmissionSession: hasSeparateHookSessionAdmission(source)
       ? extractAgentProviderSession(
           source,
@@ -35,7 +53,8 @@ export function readPaneSessionContext(
             ? withHermesPaneSessionId(state, paneKey, hookPayloadRecord)
             : hookPayloadRecord
         )?.id
-      : undefined
+      : undefined,
+    antigravityTranscriptOrigin
   }
 }
 
@@ -45,7 +64,8 @@ function readPaneProviderSession(
   source: AgentHookSource,
   paneKey: string,
   hookPayload: Record<string, unknown>,
-  eventName: unknown
+  eventName: unknown,
+  antigravityTranscriptOrigin: AntigravityTranscriptOrigin = 'unknown'
 ): AgentProviderSessionMetadata | null {
   if (
     source === 'copilot' &&
@@ -73,19 +93,8 @@ function readPaneProviderSession(
   if (!providerSession) {
     return null
   }
-  if (source === 'antigravity') {
-    const transcriptPath = readPathFromKeys(hookPayload, ['transcriptPath', 'transcript_path'])
-    const origin = transcriptPath ? readFirstTranscriptRecord(transcriptPath) : undefined
-    if (
-      typeof origin !== 'object' ||
-      origin === null ||
-      !('source' in origin) ||
-      origin.source !== 'USER_EXPLICIT' ||
-      !('type' in origin) ||
-      origin.type !== 'USER_INPUT'
-    ) {
-      return null
-    }
+  if (source === 'antigravity' && antigravityTranscriptOrigin !== 'root') {
+    return null
   }
   const continued = continuedProviderSession(
     state,

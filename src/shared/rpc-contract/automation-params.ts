@@ -12,6 +12,7 @@ import {
 } from './rpc-param-primitives'
 import { normalizeExecutionHostId } from '../execution-host'
 import { isValidAutomationSchedule } from '../automations/scheduling/automation-schedule-parsing'
+import { AutomationSteps } from './automation-workflow-params'
 import {
   MAX_AUTOMATION_PRECHECK_TIMEOUT_SECONDS,
   normalizeAutomationPrecheckTimeoutSeconds
@@ -274,6 +275,8 @@ export const AutomationCreate = z.object({
   dtstart: requiredNumber('Missing trigger start time'),
   enabled: OptionalBoolean,
   missedRunGraceMinutes: OptionalPositiveInt,
+  inputWaitTimeoutMinutes: OptionalPositiveInt,
+  steps: AutomationSteps,
   destination: Destination
 })
 
@@ -298,7 +301,9 @@ export const AutomationUpdateFields = z.object({
   rrule: AutomationSchedule.optional(),
   dtstart: requiredNumber('Missing trigger start time').optional(),
   enabled: OptionalBoolean,
-  missedRunGraceMinutes: OptionalPositiveInt
+  missedRunGraceMinutes: OptionalPositiveInt,
+  inputWaitTimeoutMinutes: OptionalPositiveInt,
+  steps: AutomationSteps
 })
 
 export const AutomationUpdate = z.object({

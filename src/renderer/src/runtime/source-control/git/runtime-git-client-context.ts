@@ -4,6 +4,7 @@ import type {
 } from '../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
 import { getCommitMessageModelDiscoveryHostKeyForScope } from '../../../../../shared/source-control/ai/generation/commit-message-host-key'
 import type { GlobalSettings } from '../../../../../shared/global-settings-types'
+import type { Repo } from '../../../../../shared/repo-types'
 import type { HostedReviewProvider } from '../../../../../shared/source-control/hosted-review/hosted-review-contracts'
 import type { ResolvedSourceControlAiGenerationParams } from '../../../../../shared/source-control/ai/source-control-ai-operation-resolution'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
@@ -59,6 +60,7 @@ export type RuntimeGitContext = {
   /** Transport to the worktree's owner. */
   target: RuntimeClientTarget
   prefs?: RuntimeGitPrefs | null
+  repo?: Pick<Repo, 'sourceControlAi'> | null
   worktreeId: string | null | undefined
   worktreePath: string
   connectionId?: string

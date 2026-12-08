@@ -1,13 +1,25 @@
 {
   "accounts": {
+    "antigravity": {
+      "switchSessions": {
+        "bodyFreshCount_one": "{{count}} of them starts a new conversation, because Topo doesn't know which one it was in.",
+        "bodyFreshCount_other": "{{count}} of them start new conversations, because Topo doesn't know which ones they were in.",
+        "body_one": "{{count}} Antigravity session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "body_other": "{{count}} Antigravity sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "freshRestarts_one": "{{count}} starts a new conversation, because Topo doesn't know which one it was in.",
+        "freshRestarts_other": "{{count}} start new conversations, because Topo doesn't know which ones they were in.",
+        "reviewBody_one": "{{count}} Antigravity session wasn't moved to {{next}}.",
+        "reviewBody_other": "{{count}} Antigravity sessions weren't moved to {{next}}."
+      }
+    },
     "claude": {
       "switchSessions": {
-        "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions wait for idle before restarting.",
-        "body_other": "{{count}} Claude sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions wait for idle before restarting.",
+        "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "body_other": "{{count}} Claude sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions stop their current work and restart now.",
         "restartCount_one": "Restart {{count}} session",
         "restartCount_other": "Restart {{count}} sessions",
-        "reviewBody_one": "{{count}} other Claude session wasn't moved to {{next}}.",
-        "reviewBody_other": "{{count}} other Claude sessions weren't moved to {{next}}."
+        "reviewBody_one": "{{count}} Claude session wasn't moved to {{next}}.",
+        "reviewBody_other": "{{count}} Claude sessions weren't moved to {{next}}."
       }
     },
     "hostSignIn": {
@@ -933,6 +945,8 @@
         "WorktreeList": {
           "childCount_one": "{{count}} child",
           "childCount_other": "{{count}} children",
+          "delegateCount_one": "{{count}} delegate",
+          "delegateCount_other": "{{count}} delegates",
           "groupProjectsRemained_one": "{{remaining}} of {{count}} contained project remained after deleting the group.",
           "groupProjectsRemained_other": "{{remaining}} of {{count}} contained projects remained after deleting the group.",
           "hideChildWorkspaces_one": "Hide {{count}} child workspace",
@@ -1292,6 +1306,7 @@
       "automationChanged": "The automation changed before this run could launch.",
       "destinationChanged": "The automation destination changed before this run could launch.",
       "hooksReviewBlocked": "The agent is waiting for someone to review new or changed hooks (\"Hooks need review\"). Open this run and trust them, or remove them. Scheduled runs keep going and succeed once nothing needs review.",
+      "inputWaitTimedOut": "The agent waited for your input longer than this automation allows, so Topo stopped watching the run. Open its session to answer, or raise the wait timeout.",
       "legacyTwinHosts": "This automation was saved before Topo tracked which host it runs on, and its project is on more than one host. Open the automation and pick the host it should run on.",
       "managedHostServer": "Needs migration to {{host}}",
       "missedGraceWindow": "This run was past its missed-run grace window when Topo next checked.",
@@ -1650,6 +1665,7 @@
         "savedConversationMissing": "{{agent}} couldn't find this chat's saved conversation.",
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
         "sendToTryAgain": "Send your message to try again.",
+        "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages.",
         "sessionNotRestored": "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
         "signInFirst": "Sign in first.",
         "signInThenRunCommand": "Sign in, then run /{{command}} again.",
@@ -1679,6 +1695,9 @@
         "stopUnconfirmed": "Codex could not confirm Stop. Check the chat before continuing."
       },
       "notices": {
+        "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
+        "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
+        "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
         "compaction": "Context compacted",
         "contextCleared": "Context cleared",
         "continuedOutside": "Continued outside this chat.",

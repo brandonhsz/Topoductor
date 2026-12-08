@@ -515,8 +515,7 @@
         "title": "Sağlayıcılar",
         "searchAgents": "ajanlar",
         "searchCli": "CLI",
-        "searchTerminal": "terminal",
-        "antigravityAccount": "Hesap"
+        "searchTerminal": "terminal"
       },
       "permissionsDescriptionOwnAgents": "Yeni sohbetlerde her ajanın Ayarlar → Ajanlar bölümündeki izni geçerlidir.",
       "launch": {
@@ -598,7 +597,6 @@
         "sshToggleDescription": "Herhangi biri kullanılabilir olduğunda yapılandırılmış SSH ve uzak Topo sunucularını göster.",
         "resourceUsageToggleDescription": "Kaynak Yöneticisini göster. CPU, bellek, oturumlar, arka plan hizmeti kontrolleri ve çalışma alanı disk taramaları için tıklayın.",
         "portsToggleDescription": "Canlı çalışma alanı portlarını göster. Çalışma alanı kapsamındaki portlar ve dış dinleyiciler için tıklayın.",
-        "antigravityToggleDescription": "Etkin çalışma alanı için Antigravity abonelik kullanımını göster.",
         "grokToggleDescription": "Grok CLI üzerinden oturum açıldığında Grok abonelik kredisi kullanımını göster.",
         "cursorToggleDescription": "cursor-agent veya Cursor IDE üzerinden oturum açıldığında Cursor plan kullanımını göster.",
         "zcodeToggleDescription": "ZCode Coding Plan kota kullanımını göster."
@@ -4561,7 +4559,6 @@
             "c0e972d726": "İptal",
             "3bbf140864": "MiniMax Kullanımı",
             "remoteServerLabel": "Uzak sunucu",
-            "antigravityUsage": "Antigravity Kullanımı",
             "grokUsageMenu": "Grok Kullanımı",
             "floatingTerminalNewActivity": "{{label}}, yeni etkinlik",
             "4fba7dc1e7": "{{value0}} bakiye",
@@ -4584,10 +4581,7 @@
             "9a542f46c7": "Durum çubuğundan gizle",
             "84c3b15dca": "Ajan kullanım sınırları",
             "d663430cf9": "Kullanım izlemeyi yapılandır",
-            "remoteLabel": "{{host}} üzerinde kullanım yok",
-            "remoteTitle": "{{host}} üzerindeki kullanım",
-            "remoteBody": "Bu çalışma alanı {{host}} üzerinde çalıştığından çubuk o ana makinenin kullanımını gösterir. Oradaki bir ajanda oturum açın veya bu bilgisayarın kullanımını görmek için yerel bir çalışma alanına odaklanın.",
-            "remoteOpenAccounts": "{{host}} hesaplarını aç"
+            "remoteLabel": "{{host}} üzerinde kullanım yok"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Beceriler güncelleniyor",
@@ -5014,12 +5008,6 @@
             },
             "mainWorktree": "ana worktree",
             "detached": "ayrık"
-          },
-          "antigravity": {
-            "unknownAccount": "Google hesabı",
-            "accounts": "Kayıtlı Antigravity Hesapları",
-            "readAgo": "Okunma zamanı: {{time}}",
-            "notRead": "Kullanım bilinmiyor: henüz okunmadı"
           },
           "InlineUsageBars": {
             "resetsAt": "Sıfırlanma zamanı: {{when}}"
@@ -9815,9 +9803,6 @@
               "pr": "pr",
               "duplicate": "yinelenen"
             },
-            "antigravityUsageTitle": "Antigravity Kullanımı",
-            "antigravityUsageDescription": "Durum çubuğunda Antigravity abonelik kullanımını gösterin.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Grok Kullanımı",
             "e7d1b0f3a5": "Grok CLI OAuth'tan haftalık kredi kullanımını gösterin.",
             "d6c0a9e2f4": "grok",
@@ -21692,41 +21677,22 @@
       "description": "WSL'deki Topo güncellenene kadar buradaki ajanlar dağıtımın varsayılan Claude ve Codex hesaplarını kullanır."
     },
     "antigravity": {
-      "chatTitle": "Antigravity sohbetleri",
-      "chatSignIn": "Oturum aç",
-      "chatChangeAccount": "Hesabı değiştir",
-      "chatRetry": "Oturum açmayı yeniden dene",
       "chatCancel": "İptal",
       "chatCopyLink": "Oturum açma bağlantısını kopyala",
       "chatCopyFailed": "Bağlantı kopyalanamadı.",
       "chatStarting": "Oturum açma başlatılıyor…",
-      "chatWaiting": "Tarayıcınızda oturum açmayı tamamlayın.",
       "chatOpenFailed": "Bağlantıyı kopyalayıp tarayıcınızda açın.",
       "chatVerifying": "Oturum açma tamamlanıyor…",
-      "chatPasteHelp": "Oturum açtıktan sonra son sayfa yüklenmezse tarayıcınızdan tam adresini kopyalayıp buraya yapıştırın.",
       "chatContinue": "Devam et",
       "chatCancelled": "Oturum açma iptal edildi.",
       "chatExpired": "Oturum açma zaman aşımına uğradı. Yeniden deneyin.",
       "chatFailed": "Oturum açılamadı. Yeniden deneyin.",
-      "chatOtherClient": "Başka bir istemcide oturum açma işlemi devam ediyor.",
       "chatReadFailed": "{{host}} üzerindeki oturum durumu kontrol edilemedi.",
-      "signIn": "Bu ana makinede agy'yi başlatıp tarayıcıda oturum açma işlemini tamamlayın, ardından mevcut hesabı kaydedin. Farklı bir hesap eklemek için agy'de /logout kullanıp yeniden oturum açın.",
-      "docs": "Oturum açma talimatları",
       "retry": "Tekrar dene",
-      "identityUnknown": "Oturum açan kimlik bilgisi kullanılamıyor",
-      "signedOut": "agy'nin kendi hesabıyla oturum açılmamış.",
       "changed": "agy'nin kendi hesabı değişti. agy'yi başlatmadan önce kayıtlı bir hesabı yeniden seçin.",
-      "save": "Mevcut hesabı kaydet",
       "refresh": "Hesapları yenile",
-      "usage": "Kullanımı yenile",
-      "working": "Hesap güncelleniyor",
-      "usageReading": "Oturum: {{session}} · Haftalık: {{weekly}}",
       "saved": "Kaydedilmiş Google hesabı",
-      "nativeActive": "agy'nin kendi hesabı",
-      "selected": "Seçili",
-      "select": "Seç",
       "remove": "Kaldır",
-      "sessions": "Seçim, bu ana makinedeki yeni agy oturumları için geçerlidir. Mevcut oturumlar önceki hesaplarını kullanmaya devam edebilir.",
       "searchTitle": "Antigravity Hesapları",
       "searchDescription": "Çalıştırma ana makinesinde agy'nin kullandığı Google hesaplarını kaydedin ve seçin.",
       "title": "Antigravity",
@@ -21739,12 +21705,9 @@
       "authMethod": "Şununla oturum aç",
       "personal": "Google hesabı",
       "gcpProject": "Google Cloud projesi",
-      "gcpLocation": "Google Cloud konumu",
       "settingsIncomplete": "Bir Antigravity hesap türü seçin ve Google Cloud projesini ve konumunu girin.",
       "settingsLoadFailed": "Topo Antigravity oturum açma ayarlarınızı yükleyemedi. Tekrar deneyin.",
-      "settingsSaveFailed": "Topo Antigravity oturum açma ayarlarınızı kaydedemedi. Tekrar deneyin.",
-      "lastReading": "{{reading}} · Okunma zamanı: {{time}}",
-      "noReading": "Kullanım bilinmiyor: henüz okunmadı"
+      "settingsSaveFailed": "Topo Antigravity oturum açma ayarlarınızı kaydedemedi. Tekrar deneyin."
     },
     "claude": {
       "added": "Hesap eklendi. Başlatacağınız bir sonraki Claude'da kullanmak için bu hesabı seçin.",

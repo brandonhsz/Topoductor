@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
+import { createAutomationRunWorkflow } from '../../../shared/automations/workflow/automation-run-workflow'
 import { normalizeSetupSkippedContent } from './automation-setup-skipped-content'
 import { invalidateLocalWorktreeMetadataPruneInputs } from '../../workspaces/catalog/local-worktree-metadata-prune-gate'
 import type { Automation } from '../../../shared/automations/automation-definition'
@@ -108,7 +109,8 @@ export function createAutomationRun(
     error: null,
     startedAt: null,
     dispatchedAt: null,
-    createdAt: now
+    createdAt: now,
+    ...(automation.steps?.length ? { workflow: createAutomationRunWorkflow(automation.steps) } : {})
   }
   operations.state.automationRuns = pruneAutomationRuns([
     ...(operations.state.automationRuns ?? []),
@@ -191,7 +193,18 @@ export function updateAutomationRun(
   }
   const now = Date.now()
   const previous = operations.state.automationRuns[index]
-  const { errorCode: _code, errorParams: _params, ...current } = previous
+  const {
+    errorCode: _code,
+    errorParams: _params,
+    waitingForInput: previousWait,
+    ...current
+  } = previous
+  const waiting = result.status === 'waiting_for_input'
+  const waitingForInput = waiting ? (result.waitingForInput ?? previousWait ?? null) : null
+  // A finished wait extends the watch deadline by its length.
+  const inputWaitMs =
+    (current.inputWaitMs ?? 0) +
+    (previousWait && !waiting ? Math.max(0, now - previousWait.since) : 0)
   const workspaceId = result.workspaceId ?? current.workspaceId
   const workspaceDisplayName = Object.hasOwn(result, 'workspaceDisplayName')
     ? normalizeAutomationRunWorkspaceDisplayName(result.workspaceDisplayName ?? null)
@@ -228,7 +241,12 @@ export function updateAutomationRun(
     ...resultErrorCodeFields(result, previous),
     startedAt: current.startedAt ?? now,
     dispatchedAt:
-      result.status === 'dispatched' ? (result.dispatchedAt ?? now) : current.dispatchedAt,
+      result.status === 'dispatched' && current.status !== 'waiting_for_input'
+        ? (result.dispatchedAt ?? now)
+        : current.dispatchedAt,
+    ...(waitingForInput ? { waitingForInput } : {}),
+    ...(inputWaitMs > 0 ? { inputWaitMs } : {}),
+    ...(result.workflow ? { workflow: result.workflow } : {}),
     // Later updates (completion) keep the dispatch's note.
     ...(result.setupSkippedReason === 'setup-changed'
       ? {

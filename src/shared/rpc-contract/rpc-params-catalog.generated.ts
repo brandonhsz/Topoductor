@@ -33,6 +33,10 @@ import {
 } from '../desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { CrewSubscribeParams } from '../orchestration/orchestration-crew'
+import {
+  DeviceApprovalCodeParamsSchema,
+  DeviceApprovalPolicyParamsSchema
+} from '../remote-runtime/pairing/device-approval-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
 import { PairingCreateOfferParamsSchema } from '../remote-runtime/pairing/pairing-create-offer-contract'
 import { ExchangePairingTicketParamsSchema } from '../remote-runtime/pairing/ticket-exchange-contract'
@@ -84,9 +88,13 @@ import {
 } from './ai-vault-params'
 import {
   AntigravityAccountMutationParams,
+  AntigravityAccountSelectParams,
   AntigravityAccountTargetParams,
+  AntigravityChatApiKeySaveParams,
   AntigravityChatSignInCompleteParams,
-  AntigravityChatSignInFlowParams
+  AntigravityChatSignInFlowParams,
+  AntigravityChatSignInStartParams,
+  AntigravityLoginUnsubscribeParams
 } from './antigravity-accounts-params'
 import { ArtifactsDeleteParams, ListOptions, SourceRequest, WriteRequest } from './artifacts-params'
 import {
@@ -96,6 +104,7 @@ import {
   AutomationRuns,
   AutomationUpdate
 } from './automation-params'
+import { AutomationRunApprove, AutomationRunRef } from './automation-run-control-params'
 import { AvenaPMQueueParams } from './avenapm-params'
 import { CertificateProceed } from './browser-core-params'
 import { ExtensionList, ExtensionReload } from './browser-extension-params'
@@ -156,6 +165,14 @@ import {
 } from './browser-params'
 import { ScreencastAck, ScreencastUnsubscribe } from './browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser-tab-create-params'
+import {
+  ClaudeArtifactsChangesParams,
+  ClaudeArtifactsDeleteParams,
+  ClaudeArtifactsGetParams,
+  ClaudeArtifactsListParams,
+  ClaudeArtifactsRegisterPastedParams,
+  ClaudeArtifactsViewParams
+} from './claude-artifacts-params'
 import { ClientEventsSubscribeParams, ClientEventsUnsubscribeParams } from './client-events-params'
 import {
   NativeChatSessionOptionsMutation,
@@ -461,6 +478,11 @@ import {
 } from './linear-params'
 import { CreateProject } from './linear-project-create-params'
 import { LinkPreviewGetParams } from './link-preview-params'
+import {
+  LinkedThreadReadParams,
+  LinkedThreadSubscribeParams,
+  LinkedThreadTerminalChatParams
+} from './linked-thread-params'
 import {
   ManagedRuntimeAgentParams,
   ManagedRuntimeCancelParams
@@ -794,15 +816,22 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.addCodexFromHome': AddCodexFromHomeParams,
   'accounts.addDataFromHome': AddDataAccountParams,
   'accounts.antigravityAddCurrent': AntigravityAccountTargetParams,
+  'accounts.antigravityChatApiKeyClear': null,
+  'accounts.antigravityChatApiKeySave': AntigravityChatApiKeySaveParams,
+  'accounts.antigravityChatApiKeyStatus': null,
   'accounts.antigravityChatAuthApply': AntigravityChatAuthConfigSchema,
+  'accounts.antigravityChatAuthDetect': null,
   'accounts.antigravityChatAuthGet': null,
   'accounts.antigravityChatSignInCancel': AntigravityChatSignInFlowParams,
   'accounts.antigravityChatSignInComplete': AntigravityChatSignInCompleteParams,
-  'accounts.antigravityChatSignInStart': null,
+  'accounts.antigravityChatSignInStart': AntigravityChatSignInStartParams,
   'accounts.antigravityChatSignInSubscribe': null,
   'accounts.antigravityList': AntigravityAccountTargetParams,
+  'accounts.antigravityLoginSubscribe': null,
+  'accounts.antigravityLoginUnsubscribe': AntigravityLoginUnsubscribeParams,
+  'accounts.antigravityReadCurrent': AntigravityAccountTargetParams,
   'accounts.antigravityRemove': AntigravityAccountMutationParams,
-  'accounts.antigravitySelect': AntigravityAccountMutationParams,
+  'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,
   'accounts.consumeCodexResetCredit': ConsumeCodexResetCreditParams,
@@ -900,6 +929,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchSessions': AiVaultSearchRequestSchema,
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
+  'artifacts.claude.changes': ClaudeArtifactsChangesParams,
+  'artifacts.claude.delete': ClaudeArtifactsDeleteParams,
+  'artifacts.claude.get': ClaudeArtifactsGetParams,
+  'artifacts.claude.list': ClaudeArtifactsListParams,
+  'artifacts.claude.registerPasted': ClaudeArtifactsRegisterPastedParams,
+  'artifacts.claude.view': ClaudeArtifactsViewParams,
   'artifacts.delete': ArtifactsDeleteParams,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
@@ -910,7 +945,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
+  'automation.runApprove': AutomationRunApprove,
+  'automation.runCancel': AutomationRunRef,
   'automation.runNow': AutomationId,
+  'automation.runResume': AutomationRunRef,
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
@@ -1244,6 +1282,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'harness.wait': HarnessWaitParams,
   'host.declareClient': TopodDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
+  'host.pairedEnvironments': null,
   'host.peerDesktops': TopodPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
@@ -1332,6 +1371,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.testConnection': WorkspaceSelection,
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
+  'linkedThread.list': null,
+  'linkedThread.read': LinkedThreadReadParams,
+  'linkedThread.subscribe': LinkedThreadSubscribeParams,
+  'linkedThread.terminalChat': LinkedThreadTerminalChatParams,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
@@ -1410,6 +1453,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'orchestration.workerStart': WorkerStartParams,
   'orchestration.workerStop': WorkerDispatchParamsOfOrchestrationWorkerStopParams,
   'orchestration.workerTerminalUserInput': OrchestrationWorkerSubjectParams,
+  'pairing.approvals.approve': DeviceApprovalCodeParamsSchema,
+  'pairing.approvals.deny': DeviceApprovalCodeParamsSchema,
+  'pairing.approvals.getPolicy': null,
+  'pairing.approvals.list': null,
+  'pairing.approvals.setPolicy': DeviceApprovalPolicyParamsSchema,
   'pairing.createOffer': PairingCreateOfferParamsSchema,
   'pairing.delegatedMobileDevice.sync': DelegatedMobileDeviceSyncParamsSchema,
   'pairing.exchangeTicket': ExchangePairingTicketParamsSchema,

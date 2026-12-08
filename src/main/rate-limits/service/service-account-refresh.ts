@@ -47,14 +47,6 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
     })
   }
 
-  invalidateAntigravityCredentialState(): void {
-    this.antigravityFetchGeneration += 1
-    this.updateState({
-      ...this.state,
-      antigravity: null
-    })
-  }
-
   invalidateMiniMaxCredentialState(): void {
     this.minimaxFetchGeneration += 1
     // Clear before an old-cookie fetch can return.
@@ -150,6 +142,12 @@ export abstract class RateLimitServiceAccountRefresh extends RateLimitServiceIna
       }
       throw error
     }
+  }
+
+  // An explicit read bypasses the hidden status-bar gate.
+  async refreshAntigravity(): Promise<RateLimitState> {
+    await this.fetchAntigravityOnly({ force: true, allowDisabled: true })
+    return this.getState()
   }
 
   async refreshForClaudeAccountChange(

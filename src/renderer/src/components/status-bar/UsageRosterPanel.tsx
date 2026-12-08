@@ -20,6 +20,8 @@ import { getProviderDisplayName } from '../../../../shared/usage-provider-window
 import { formatPlanLabel, usageTextColorClass } from './usage-roster-formatting'
 import { getUsageRosterRowState, type UsageRosterRowState } from './usage-roster-row-state'
 import type { StatusBarUsageMode } from '../../../../shared/status-bar-usage-mode'
+import { isGroupedUsagePool } from '../../../../shared/agent-usage/display/grouped-usage-pool'
+import { formatPoolRosterLabel } from './usage/usage-pool-label'
 
 type ProviderId = ProviderRateLimits['provider']
 export type UsageSection = { label: string; window: RateLimitWindow }
@@ -37,12 +39,16 @@ function providerMaxUsed(sections: UsageSection[]): number {
     : 0
 }
 
-// Buckets (Gemini Flash/Pro) keep their model name; windows use their duration.
+// Buckets (Gemini Flash/Pro) keep their model name, Antigravity pools their group; windows use their duration.
 function shortLabel(
   p: ProviderRateLimits,
   section: UsageSection,
-  useRemainingDuration = false
+  useRemainingDuration = false,
+  t?: Translate
 ): string {
+  if (isGroupedUsagePool(section.window)) {
+    return formatPoolRosterLabel(section.window, p.buckets ?? [], t)
+  }
   if (p.buckets?.some((b) => b.name === section.label)) {
     return section.label
   }
@@ -69,7 +75,7 @@ export function getTightestUsageSection(p: ProviderRateLimits, t?: Translate): U
       ? candidate
       : current
   )
-  return { ...tightest, label: shortLabel(p, tightest, true) }
+  return { ...tightest, label: shortLabel(p, tightest, true, t) }
 }
 
 export function getUsageHeadlineSection(p: ProviderRateLimits, t?: Translate): UsageSection | null {
@@ -78,7 +84,7 @@ export function getUsageHeadlineSection(p: ProviderRateLimits, t?: Translate): U
       (section) => section.label === CURSOR_MODELS_BUCKET_NAME
     )
     if (primary) {
-      return { ...primary, label: shortLabel(p, primary, true) }
+      return { ...primary, label: shortLabel(p, primary, true, t) }
     }
   }
   return getTightestUsageSection(p, t)
@@ -190,7 +196,7 @@ export function UsageRow({
             <UsageMetric
               key={section.label}
               section={section}
-              label={shortLabel(p, section)}
+              label={shortLabel(p, section, false, t)}
               display={display}
             />
           ))}

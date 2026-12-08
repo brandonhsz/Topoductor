@@ -38,9 +38,9 @@ export type ExtraUsageBalance = CurrencyExtraUsageBalance | CreditExtraUsageBala
 
 export type RateLimitBucket = RateLimitWindow & {
   name: string
-  /** Model-group name the pool belongs to (Antigravity), when the provider groups pools. */
+  /** Named quota pool shared by sibling models (e.g. Antigravity model groups). */
   group?: string
-  /** Provider's own window name for the pool, e.g. agy's "Weekly Limit Remaining". */
+  /** Window label reported by the provider when the duration is unknown. */
   windowName?: string
 }
 
@@ -83,8 +83,6 @@ export type UsageRateLimitMetadata = {
   unverifiableOwner?: boolean
   /** Renderer-only: set up on this device but not on the remote host that owns usage. Hosts never set it. */
   ownerNotSetUp?: OwnerNotSetUpPlaceholder
-  /** Antigravity: the native login verified before and after the read; id is null for an unsaved login. */
-  account?: { id: string | null; email: string | null }
 }
 
 export type ProviderRateLimits = {
@@ -154,16 +152,6 @@ export type InactiveAccountUsage = {
   isFetching: boolean
 }
 
-/** One saved Antigravity account's last verified reading on the runtime the meter reads. */
-export type AntigravityAccountUsage = {
-  accountId: string
-  email: string | null
-  /** True when this account is the native agy login right now. */
-  active: boolean
-  /** Null until a reading verified as this account succeeded; `updatedAt` is when it was read. */
-  rateLimits: ProviderRateLimits | null
-}
-
 export type GrokAccountStatus = {
   signedIn: boolean
   email: string | null
@@ -189,9 +177,9 @@ export type RateLimitState = {
   gemini: ProviderRateLimits | null
   opencodeGo: ProviderRateLimits | null
   kimi: ProviderRateLimits | null
-  antigravity: ProviderRateLimits | null
   minimax: ProviderRateLimits | null
   grok: ProviderRateLimits | null
+  antigravity: ProviderRateLimits | null
   cursor: ProviderRateLimits | null
   zcode: ProviderRateLimits | null
   muse: ProviderRateLimits | null
@@ -211,6 +199,19 @@ export type RateLimitState = {
   codexTarget: RateLimitRuntimeTarget
   inactiveClaudeAccounts: InactiveAccountUsage[]
   inactiveCodexAccounts: InactiveAccountUsage[]
-  /** Saved Antigravity accounts; agy has one shared login, so only the active one is ever read. */
-  antigravityAccounts: AntigravityAccountUsage[]
+  /** Retired with Antigravity usage and always empty; older clients read it unguarded. */
+  antigravityAccounts?: []
 }
+
+export type RuntimeTargetUsageProvider = 'claude' | 'codex'
+
+/** A reading and the account it was taken for; null is the target's System default. */
+export type AttributedProviderUsage = {
+  accountId: string | null
+  reading: ProviderRateLimits | null
+}
+
+/** One runtime target's selected-account usage; a provider is absent when its account is unknown. */
+export type RuntimeTargetUsageRead = Partial<
+  Record<RuntimeTargetUsageProvider, AttributedProviderUsage>
+>

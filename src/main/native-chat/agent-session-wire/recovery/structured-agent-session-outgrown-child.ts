@@ -96,16 +96,24 @@ function picksNewLaunchModel(
 }
 
 /** Loop-free while a start launches under the account `current` reads; a read that throws is no
- *  answer, so unreadable account evidence replaces nothing. */
+ *  answer, so unreadable account evidence replaces nothing. In one home, the account key a start
+ *  would record now tells accounts apart (agy swaps its one login there). */
 async function launchedUnderOtherAccount(
   child: OutgrownChildReading['child'],
-  current: (() => Promise<AgentSessionAccountHome | null>) | undefined
+  current: (() => Promise<AgentSessionAccountHome | null>) | undefined,
+  currentKey: (() => string | null) | undefined
 ): Promise<boolean> {
-  if (!child || child.phase === 'starting' || child.close || !child.accountHome || !current) {
+  if (!child || child.phase === 'starting' || child.close) {
     return false
   }
-  const home = await current().catch(() => null)
-  return home !== null && !agentSessionAccountHomesEqual(home, child.accountHome)
+  if (child.accountHome && current) {
+    const home = await current().catch(() => null)
+    if (home !== null && !agentSessionAccountHomesEqual(home, child.accountHome)) {
+      return true
+    }
+  }
+  const key = child.accountKey === undefined ? null : (currentKey?.() ?? null)
+  return key !== null && key !== child.accountKey
 }
 
 /** Retire under serialization only when no work is owed; failed Stop leaves a close for startup to join. */
@@ -119,14 +127,34 @@ export async function retireOutgrownStructuredAgentSessionChild(
     }
     launchPermission?: () => Promise<AgentChatPermissionChoice | null>
     launchAccountHome?: () => Promise<AgentSessionAccountHome | null>
+    launchAccountKey?: () => string | null
     /** The send about to be handed over; a new model pick may need the requested approval mode. */
     next?: AgentJournalSubmission
     requiresModelTransitionRestart?: (next: AgentJournalSubmission) => boolean
     permissionRequiresAcquisition?: (mode: AgentChatPermissionChoice) => boolean
     stopAgent: (sessionId: string) => Promise<void>
     logger: StructuredAgentSessionLogger
+    /** An account switch, with no send to hand over: only the account the child launched under
+     *  outgrows it, and only while the selection it was told of is still `committed`. */
+    accountSwitch?: { committed: () => boolean }
   }
 ): Promise<void> {
+  if (deps.accountSwitch) {
+    if (
+      !session ||
+      !(await launchedUnderOtherAccount(
+        session.child,
+        deps.launchAccountHome,
+        deps.launchAccountKey
+      )) ||
+      structuredAgentSessionChildOwesWork(session.journal, deps.work) ||
+      !deps.accountSwitch.committed()
+    ) {
+      return
+    }
+    await stopOutgrown(sessionId, deps)
+    return
+  }
   if (
     !session ||
     !(
@@ -137,13 +165,27 @@ export async function retireOutgrownStructuredAgentSessionChild(
         deps.launchPermission,
         deps.permissionRequiresAcquisition
       )) ||
-      (await launchedUnderOtherAccount(session.child, deps.launchAccountHome))
+      (await launchedUnderOtherAccount(
+        session.child,
+        deps.launchAccountHome,
+        deps.launchAccountKey
+      ))
     ) ||
     structuredAgentSessionChildOwesWork(session.journal, deps.work)
   ) {
     return
   }
-  await deps.stopAgent(sessionId).catch((error: unknown) =>
+  await stopOutgrown(sessionId, deps)
+}
+
+function stopOutgrown(
+  sessionId: string,
+  deps: Pick<
+    Parameters<typeof retireOutgrownStructuredAgentSessionChild>[2],
+    'stopAgent' | 'logger'
+  >
+): Promise<void> {
+  return deps.stopAgent(sessionId).catch((error: unknown) =>
     deps.logger.warn('replacing an outgrown agent failed', {
       scope: 'outgrown-child',
       sessionId,

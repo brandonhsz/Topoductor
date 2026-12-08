@@ -8,7 +8,8 @@ import { ButtonGroup } from '../../../ui/button-group'
 import { Label } from '../../../ui/label'
 import { ClaudeIcon } from '../../../status-bar/icons'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
-import { ClaudeRunningSessionSwitchSetting } from './claude-running-session-switch-setting'
+import { RunningSessionSwitchSetting } from '../running-session-switch-setting'
+import { claudeAccountSwitchCopy } from '@/lib/provider-accounts/account-switch-copy'
 import {
   getProviderAccountRuntime,
   providerAccountIsActiveInView
@@ -384,7 +385,11 @@ export function renderClaudeAccountsSection(
           </div>
         </SearchableSetting>
         {isRemoteAccountScope ? null : (
-          <ClaudeRunningSessionSwitchSetting settings={settings} updateSettings={updateSettings} />
+          <RunningSessionSwitchSetting
+            copy={claudeAccountSwitchCopy(t)}
+            value={settings.claudeAccountSwitchRunningSessions}
+            onChange={(value) => updateSettings({ claudeAccountSwitchRunningSessions: value })}
+          />
         )}
       </SettingsGroup>
     </div>

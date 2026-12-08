@@ -1,6 +1,7 @@
 import { parseAgentHookJson } from './request-body'
 import {
   readLastAssistantFromTranscriptOnce,
+  readLastTextFromTranscriptAsync,
   readLastTextFromTranscriptOnce
 } from './transcript-reader'
 
@@ -48,4 +49,22 @@ export function readLastUserPromptFromTranscript(transcriptPath: unknown): strin
     return undefined
   }
   return readLastTextFromTranscriptOnce(transcriptPath, extractUserPromptTextFromLine)
+}
+
+export async function readLastUserPromptFromTranscriptAsync(
+  transcriptPath: unknown,
+  keepReading?: () => boolean,
+  floor?: number,
+  onError?: () => void
+): Promise<string | undefined> {
+  if (typeof transcriptPath !== 'string' || transcriptPath.length === 0) {
+    return undefined
+  }
+  return readLastTextFromTranscriptAsync(
+    transcriptPath,
+    extractUserPromptTextFromLine,
+    keepReading,
+    floor,
+    onError
+  )
 }

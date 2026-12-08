@@ -3,6 +3,7 @@ import { getAiVaultWslHomeDirs, invalidateAiVaultSessionListCache } from './cach
 import { deleteAiVaultSessionFile, type AiVaultSessionPathRemover } from './session-delete'
 import { invalidateSessionParseCacheEntry } from './parse-cache/session-parse-cache-store'
 import { invalidateAiVaultBackgroundCache } from './scan-service/session-scanner-background'
+import { antigravitySiblingTranscriptPath } from './scanners/antigravity/session-scanner-antigravity-paths'
 import type { AiVaultAgent } from '../../shared/ai-vault/contracts/ai-vault-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host'
 import type {
@@ -59,17 +60,23 @@ export async function deleteHostAiVaultSession(
   )
 
   if (result.outcome === 'deleted') {
+    const cachePaths = deletedCachePaths(args?.agent, args?.filePath ?? '')
     // Invalidate desktop, shared runtime/mobile and raw-path parse caches to prevent resurrection.
     deps.invalidateMultiHostListCache?.()
     invalidateAiVaultSessionListCache()
     // Use the scanner's raw key; path normalization could miss its parse-cache entry.
-    invalidateSessionParseCacheEntry(args?.filePath ?? '')
-    await (deps.invalidateBackgroundCache ?? invalidateAiVaultBackgroundCache)([
-      args?.filePath ?? ''
-    ]).catch((error) => {
-      console.warn('[ai-vault] background cache invalidation failed:', error)
-    })
+    cachePaths.forEach(invalidateSessionParseCacheEntry)
+    await (deps.invalidateBackgroundCache ?? invalidateAiVaultBackgroundCache)(cachePaths).catch(
+      (error) => {
+        console.warn('[ai-vault] background cache invalidation failed:', error)
+      }
+    )
   }
 
   return result
+}
+
+function deletedCachePaths(agent: AiVaultAgent | undefined, filePath: string): string[] {
+  const sibling = agent === 'antigravity' ? antigravitySiblingTranscriptPath(filePath) : null
+  return sibling ? [filePath, sibling] : [filePath]
 }

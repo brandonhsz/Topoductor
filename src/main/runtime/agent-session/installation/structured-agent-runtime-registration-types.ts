@@ -47,7 +47,7 @@ export type StructuredAgentAccountHomeRequest = {
   location: AgentSessionExecutionLocation | null
   /** A `read` has no side effects: it syncs no home, starts no bridge, clears no selection.
    *  `identity` is a read that names the selected account before its folder exists. */
-  purpose: 'launch' | 'read' | 'identity'
+  purpose: 'launch' | 'read' | 'identity' | 'catalog'
   /** The launch's workspace directory on this host; a read has none. */
   workspacePath: (() => Promise<string>) | null
   /** The permission mode a new chat starts in, when it names one. */
@@ -140,6 +140,9 @@ export type StructuredAgentRuntimeMetadata = StructuredAgentCliConversations & {
   /** Whether a start of an existing chat launches under the account `resolveAccountHome` picks now
    *  rather than the one its record pins; absent keeps the record's. */
   launchFollowsSelection?: () => boolean
+  /** A chat with no conversation yet follows the selection: its launch, model list and sign-in
+   *  verdict use the account `resolveAccountHome` picks now. */
+  followsSelectionBeforeFirstTurn?: true
 }
 
 export type StructuredAgentRuntimeRegistration = StructuredAgentRuntimeMetadata & {

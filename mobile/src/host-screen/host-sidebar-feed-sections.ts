@@ -195,6 +195,9 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
               ? { inFolderScanGroup: true }
               : {}),
             lineageChildCount: row.lineageChildCount,
+            ...(row.lineageDelegatedChildCount
+              ? { lineageDelegatedChildCount: row.lineageDelegatedChildCount }
+              : {}),
             lineageCollapsed: row.lineageCollapsed === true,
             isLastLineageChild: row.isLastLineageChild,
             ...(row.lineageGroupKey ? { lineageGroupKey: row.lineageGroupKey } : {}),
@@ -235,6 +238,9 @@ export function buildHostFeedSections(sources: HostFeedListSources): Section[] {
             ...(row.groupDepth ? { projectGroupDepth: row.groupDepth } : {}),
             ...(row.projectGroup.createdFrom === 'folder-scan' ? { inFolderScanGroup: true } : {}),
             lineageChildCount: row.lineageChildCount ?? 0,
+            ...(row.lineageDelegatedChildCount
+              ? { lineageDelegatedChildCount: row.lineageDelegatedChildCount }
+              : {}),
             lineageCollapsed: row.lineageCollapsed === true,
             ...(row.lineageGroupKey ? { lineageGroupKey: row.lineageGroupKey } : {})
           }

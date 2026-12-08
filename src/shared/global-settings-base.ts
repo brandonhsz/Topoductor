@@ -6,6 +6,7 @@ import type { BrowserLinkOpeningSettings } from './browser-link-opening-settings
 import type { BrowserPasswordsGlobalSettings } from './browser-passwords-types'
 import type { ClaudeAccountSwitchSettings } from './claude-account-switch-settings'
 import type { ExternalConversationSettings } from './external-conversation-settings'
+import type { AntigravityAccountSwitchSettings } from './agent-accounts/antigravity/antigravity-account-switch-settings'
 import type { NativeChatGlobalSettings } from './native-chat/native-chat-appearance-settings'
 import type { NativeChatIdleStopSettings } from './native-chat/native-chat-idle-stop'
 import type { EditorTypographySettings } from './editor-typography-settings-types'
@@ -35,6 +36,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NativeChatIdleStopSettings &
   WorktreeDeletionPreferences &
   ClaudeAccountSwitchSettings &
+  AntigravityAccountSwitchSettings &
   AgentPermissionGlobalSettings &
   ExternalConversationSettings &
   BrowserLinkOpeningSettings &

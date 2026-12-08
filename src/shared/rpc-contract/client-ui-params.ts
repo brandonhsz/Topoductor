@@ -1,5 +1,6 @@
 import { GitHistoryRefName } from './git-params'
 import { z } from 'zod'
+import { StatusBarItems } from './client-ui/client-ui-status-bar-params'
 import { isFeatureTipSeenId } from '../feature-tips'
 import {
   WORKTREE_CARD_PROPERTIES,
@@ -45,7 +46,8 @@ export const STATIC_RIGHT_SIDEBAR_TABS = [
   'pr-checks',
   'source-control',
   'checks',
-  'ports'
+  'ports',
+  'linked-threads'
 ] as const
 
 // Plugin panels are open-ended `plugin:<publisher>.<id>/<panel>` keys, so the
@@ -59,23 +61,6 @@ export const RightSidebarTabParam = z.custom<StaticRightSidebarTab | `plugin:${s
 )
 
 export const AgentActivityDisplayMode = z.enum(['compact', 'full'])
-
-export const StatusBarItem = z.enum([
-  'claude',
-  'codex',
-  'gemini',
-  'antigravity',
-  'opencode-go',
-  'kimi',
-  'minimax',
-  'grok',
-  'cursor',
-  'zcode',
-  'muse',
-  'ssh',
-  'resource-usage',
-  'ports'
-])
 
 export const WorkspaceStatusDefinition = z.object({
   id: z.string(),
@@ -192,11 +177,13 @@ export const UiUpdateFields = z
     _workspaceStatusesReorderedDefaultRepaired: z.boolean().optional(),
     _workspaceStatusesDefaultWorkflowMigrated: z.boolean().optional(),
     _workspaceStatusesDefaultVisualsMigrated: z.boolean().optional(),
-    statusBarItems: z.array(StatusBarItem).optional(),
+    statusBarItems: StatusBarItems.optional(),
     _portsStatusBarDefaultAdded: z.boolean().optional(),
     _kimiStatusBarDefaultAdded: z.boolean().optional(),
     _minimaxStatusBarDefaultAdded: z.boolean().optional(),
+    // Legacy flag from before Antigravity usage was retired; older clients still send it.
     _antigravityStatusBarDefaultAdded: z.boolean().optional(),
+    _antigravityStatusBarDefaultRestored: z.boolean().optional(),
     _grokStatusBarDefaultAdded: z.boolean().optional(),
     _cursorStatusBarDefaultAdded: z.boolean().optional(),
     _zcodeStatusBarDefaultAdded: z.boolean().optional(),

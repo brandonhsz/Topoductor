@@ -1,7 +1,7 @@
 import type { IRange } from 'monaco-editor'
 import { describe, expect, it } from 'vitest'
 import { getMarkdownDocLinkTarget } from '../../markdown/documents/markdown-doc-links'
-import { createMarkdownFenceTracker } from '../../markdown/source-scanning/markdown-fence-scanner'
+import { createMarkdownFenceTracker } from '../../../../../../shared/markdown/markdown-fence-scanner'
 import { getMarkdownDocLinkDecorationRanges } from './monaco-markdown-doc-link-decorations'
 
 // Keep the pre-offset scan as an independent oracle; fence detection remains the shared scanner’s contract.

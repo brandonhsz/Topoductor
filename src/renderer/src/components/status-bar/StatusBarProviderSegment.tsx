@@ -28,10 +28,14 @@ import { formatBareUsagePercentage, formatUsagePercentageLabel } from './usage-p
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { getStatusBarUsageSections } from './status-bar-usage-sections'
-import { GroupedPoolUsage } from './usage-grouped-pools'
-import { formatStatusBarSectionLabel, isGroupedUsagePool } from './usage-pool-label'
-import { useResetCountdownClock } from '@/hooks/useResetCountdownClock'
 import { useNow } from '@/hooks/use-now'
+import { useResetCountdownClock } from '@/hooks/useResetCountdownClock'
+import { GroupedPoolUsage } from './usage/usage-grouped-pools'
+import { formatStatusBarSectionLabel } from './usage/usage-pool-label'
+import {
+  createPoolGroupLabelIndex,
+  isGroupedUsagePool
+} from '../../../../shared/agent-usage/display/grouped-usage-pool'
 
 const CALM_STALE_USAGE_MAX_AGE_MS = 30 * 60_000
 
@@ -261,10 +265,11 @@ export function ProviderSegment({
   const sections = getStatusBarUsageSections(p, mode, t)
   const groupedBuckets = sections.map((section) => section.window).filter(isGroupedUsagePool)
   const showLabels = mode === 'verbose' || !compact
+  // Why: only warning-level pools show a reset countdown, so only they need the clock.
   const now = useResetCountdownClock(
-    showLabels
+    mode === 'verbose'
       ? groupedBuckets
-          .filter((bucket) => clampUsedPercent(bucket.usedPercent) >= USAGE_URGENT_PERCENT)
+          .filter((bucket) => clampUsedPercent(bucket.usedPercent) >= USAGE_WARNING_PERCENT)
           .map((bucket) => bucket.resetsAt)
       : []
   )
@@ -316,6 +321,10 @@ export function ProviderSegment({
   const showBalance = isExtraUsageActive(p)
   const showGroupedPools =
     mode === 'verbose' && groupedBuckets.length > 0 && groupedBuckets.length === sections.length
+  const sectionPoolLabels =
+    !showGroupedPools && mode !== 'compact' && p.buckets?.length
+      ? createPoolGroupLabelIndex(p.buckets)
+      : undefined
 
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -336,7 +345,11 @@ export function ProviderSegment({
             {index > 0 ? <span className="text-muted-foreground">·</span> : null}
             <WindowLabel
               w={section.window}
-              label={formatStatusBarSectionLabel(p, section, now, t)}
+              label={
+                mode === 'compact'
+                  ? section.label
+                  : formatStatusBarSectionLabel(p, section, now, t, sectionPoolLabels)
+              }
               display={display}
               showLabel={showLabels}
               labelFirst={section.labelFirst}

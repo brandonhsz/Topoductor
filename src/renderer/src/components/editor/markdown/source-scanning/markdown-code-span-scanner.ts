@@ -7,7 +7,7 @@ import {
   createMarkdownFenceTracker,
   findMarkdownLineEnd,
   forEachMarkdownLine
-} from './markdown-fence-scanner'
+} from '../../../../../../shared/markdown/markdown-fence-scanner'
 
 const BLANK_LINE = /^[ \t\r]*$/
 const BLOCKQUOTE_PREFIX = /^(?: {0,3}>[ \t]?)+/

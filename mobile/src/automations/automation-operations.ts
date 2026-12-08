@@ -77,6 +77,33 @@ export const automationRunsRead = bindDeferredRpcOperation(
     read: rpcResultVariant('runs-page', runsPageSchema)
   })
 )
+export const automationRunResumeWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'automation.mobile-run-resume',
+    method: 'automation.runResume',
+    acceptance: 'require-result-or-throw',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('run', z.object({ run: runSchema }))
+  })
+)
+export const automationRunCancelWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'automation.mobile-run-cancel',
+    method: 'automation.runCancel',
+    acceptance: 'require-result-or-throw',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('run', z.object({ run: runSchema }))
+  })
+)
+export const automationRunApproveWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'automation.mobile-run-approve',
+    method: 'automation.runApprove',
+    acceptance: 'require-result-or-throw',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('run', z.object({ run: runSchema }))
+  })
+)
 // An old host ignores `runId` and lists instead, which reads as no `run`.
 export const automationRunRead = bindDeferredRpcOperation(
   defineRpcOperation({

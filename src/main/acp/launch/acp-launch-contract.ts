@@ -16,7 +16,54 @@ import type { AcpSignInWatch } from '../process/acp-agent-connection'
 import type { AcpLaunchGate } from './acp-launch-gate'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
 import type { AcpModelDiscovery } from '../discovery/acp-model-discovery-policy'
+import type { AcpSessionStarted } from '../protocol/acp-session-setup'
+import type { AcpStructuredLaunch } from './acp-structured-launch-resolution'
 import type { Implementation, InitializeResponse } from '../generated/acp-protocol.generated'
+
+export type AcpConversationBackend = {
+  record(
+    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>,
+    response: AcpSessionStarted['response'],
+    resumedCursor?: string,
+    reattach?: { kept: boolean; effectiveModel?: string }
+  ): string | undefined
+  withModel?(cursor: string | undefined, model: string | undefined): string | undefined
+  movedBeforeResume?(
+    cursor: string | undefined,
+    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>
+  ): boolean
+  movedAfterResume?(cursor: string | undefined, response: AcpSessionStarted['response']): boolean
+}
+
+/** Where preparation left a login several saved accounts share (`AcpLaunchAccount`): `key` is the
+ *  account the launch runs on, `target` the selection it prepared for, `failure` why they differ. */
+export type AcpPreparedLogin = { key: string; target: string; failure?: string }
+/** `foreign`: the launch runs on another home or credential store than the login saved accounts
+ *  swap, so none names its login and no switch moves it. */
+export type AcpPreparedAccount = AcpPreparedLogin | { foreign: true }
+
+/** Opaque saved-account keys, where several share one login. A launch records the account its
+ *  preparation left the login on (`AcpPreparedAccount`), else `current()` as it spawns. */
+export type AcpLaunchAccount = {
+  atLaunch(): Promise<string>
+  /** The selected account; null until known. */
+  current(): string | null
+  /** What a running child should match: the selection, or null while moving to it is known to fail. */
+  target(): string | null
+  /** False for a launch that signs in some other way (a key, gcloud), which no saved account names. */
+  usedBy?(launch: { antigravityChatAuth?: AntigravityChatAuthConfig }): boolean
+  /** Billing/auth identity stored on `launchedAccount.accountId` for usage-limit attribution. */
+  launchedId?(
+    launch: { antigravityChatAuth?: AntigravityChatAuthConfig; spec: AcpLaunchSpec },
+    accountKey: string | undefined
+  ): string | undefined
+  /** A chat's process spawned on `key` (none: on a login no saved account names); `prepared` when
+   *  its preparation said so. */
+  spawned?(
+    process: { onExit(listener: () => void): void },
+    chat: { sessionId: string; key?: string; prepared?: AcpPreparedLogin }
+  ): void
+}
 
 export type AcpLaunchSpec = {
   agent: TuiAgent
@@ -29,9 +76,16 @@ export type AcpLaunchSpec = {
   launchesWithModel?: true
   /** Applied after the account and user environment. */
   env: Readonly<Record<string, string>>
-  /** Scrubs inherited Topo plumbing and returns keys to omit entirely. */
-  scrubEnvironment?(env: Record<string, string>, inherited: NodeJS.ProcessEnv): string[]
+  /** Scrubs inherited Topo plumbing and returns keys to omit entirely; the chat's saved
+   *  Antigravity account type keeps the credentials it reads. */
+  scrubEnvironment?(
+    env: Record<string, string>,
+    inherited: NodeJS.ProcessEnv,
+    antigravityChatAuth?: AntigravityChatAuthConfig
+  ): string[]
   dialect: AcpDialect
+  /** Dialect override when a host-home launch runs under a saved auth method. */
+  dialectForAuth?(auth?: AntigravityChatAuthConfig): AcpDialect
   /** Initialize's fixed identity for an agent that needs one; absent sends Topo's. */
   clientInfo?: Implementation
   loginCommand: readonly string[]
@@ -41,21 +95,28 @@ export type AcpLaunchSpec = {
     antigravityChatAuth?: AntigravityChatAuthConfig
     env: Readonly<Record<string, string>>
   }): string | undefined
+  /** Authenticate before opening or resuming a session instead of waiting for -32000. */
+  authMethodBeforeSession?: true
   authMethodUnavailableMessage?: string
   /** A valid sign-in output line closes the chat signed out. */
   signIn?: Omit<AcpSignInWatch, 'link'>
   account: AcpAccountBinding
+  /** Launches read the account type Topo's Chat saves (its key, gcloud project and settings); set
+   *  for a host program run on Topo's own home for it. */
+  readsAntigravityChatAuth?: boolean
   /** Ascending release-line minimums, checked before creation and at every launch. */
   minimumVersions?: readonly string[]
   /** Searched after PATH. */
   installDirectories(input: { env: Readonly<Record<string, string>>; homePath: string }): string[]
   /** Installed only on request; takes precedence over PATH and excludes `minimumVersions`. */
   managedRuntime?: ManagedRuntime
-  /** Agent-enforced modes; Topo does not answer its permission requests. */
+  /** Agent-enforced modes; Topo answers permission requests only with `fullAccessAnswersRequests`. */
   permissionModeConfig?: {
     values: { ask: string } & Partial<Record<AgentChatPermissionMode, string>>
     /** `args` grants full access; its session mode can equal another mode's. */
     fullAccessAtLaunch?: true
+    /** A full-access launch still raises some requests, which Topo answers like a mode-less agent. */
+    fullAccessAnswersRequests?: true
   }
   /** Enables /compact as a prompt command. */
   compaction?: true
@@ -74,6 +135,7 @@ export type AcpLaunchSpec = {
   privateTempDirectory?: true
   /** Prefer session/resume even when loading is supported. */
   resumePreference?: 'resume'
+  conversationBackend?: AcpConversationBackend
   /** Extra ACP session metadata required by this provider's protocol implementation. */
   sessionMeta?: Readonly<Record<string, unknown>>
   /** Conversation-only configuration, resolved again when a process reopens its session. */
@@ -84,26 +146,78 @@ export type AcpLaunchSpec = {
     signal?: AbortSignal
   }): Promise<Readonly<Record<string, unknown>> | undefined>
   launchGate?: AcpLaunchGate
+  /** For an agent whose saved accounts swap one login inside one home, so the home can't tell
+   *  which account a child launched on. */
+  launchAccount?: AcpLaunchAccount
   /** Writes sessions it cannot delete into the user's own history, so it runs no naming tasks. */
   keepsEverySession?: true
+  /** Lets an agent that keeps every session run naming tasks anyway, each on a home of its own in
+   *  `folder`, which Topo removes with everything the agent kept there once the task's process
+   *  exits. Null runs none for this chat. */
+  textTaskHome?(chatHome: AgentSessionAccountHome, folder: string): AcpTextTaskHome | null
   /** A program on the host preferred for new chats; chats whose account home it pins keep it. */
   hostBackend?: AcpHostBackend
 }
 
+/** What the host backend weighs: the host program a launch would run, and this host's facts. */
+export type AcpHostBackendInput = {
+  /** Absolute when the host program resolves; otherwise the bare name nothing answered for. */
+  command: string
+  env: Record<string, string>
+  envToDelete: string[]
+  homePath: string
+  /** Topo's data folder on this host, where the agent's own account lives. */
+  stateDirectory: string
+  /** The shell environment before the host program's scrub, for a credential that a launch on
+   *  another home keeps. */
+  shellEnv?: Readonly<Record<string, string>>
+  /** The account type Topo's own Chat signs in with, saved on this host. */
+  settings: AcpHostBackendSettings
+  /** The question comes from someone using the agent, so it may start the program to answer;
+   *  otherwise only what is already known (files, earlier answers) decides. */
+  startsProgram: boolean
+}
+
+/** See `AcpLaunchSpec.textTaskHome`. */
+export type AcpTextTaskHome = {
+  home: AgentSessionAccountHome
+  spec: AcpLaunchSpec
+  /** Read before anything is written to the home; false runs no task, as when the agent could
+   *  ask for a login or would sign in differently than the chat. */
+  admits(launch: {
+    env: Readonly<Record<string, string>>
+    envToDelete: readonly string[]
+    antigravityChatAuth?: AntigravityChatAuthConfig
+  }): Promise<boolean>
+}
+
 export type AcpHostBackend = {
   spec: AcpLaunchSpec
+  /** Whether chats pinned to `home` run the host program (any of its homes). */
   pins(home: AgentSessionAccountHome): boolean
-  /** The account home pinning a new chat to `spec`, or null when the host should not run it. */
-  select(input: {
-    command: string
-    env: Record<string, string>
-    envToDelete: string[]
-    homePath: string
-    /** Topo's data folder on this host, where the agent's own account lives. */
-    stateDirectory: string
-    /** The account type Topo's own Chat signs in with, saved on this host. */
-    settings: AcpHostBackendSettings
-  }): Promise<AgentSessionAccountHome | null>
+  /** Whether chats pinned to `home` run on the program's own login, not the saved method. */
+  ownLogin?(home: AgentSessionAccountHome): boolean
+  /** A chat with no conversation yet launches in what `select` picks now, so a sign-in method
+   *  chosen before its first turn applies to it. */
+  followsSelectionBeforeFirstTurn?: true
+  /** The spec a pinned home launches, when the host program runs differently per home (its own
+   *  home, or one Topo owns); absent or null launches `spec`. */
+  specFor?(home: AgentSessionAccountHome): AcpLaunchSpec | null
+  /** Other specs `specFor` may answer, whose model listings the catalog also weighs. */
+  otherSpecs?: readonly AcpLaunchSpec[]
+  /** The account home pinning a new chat to `spec`, or null when the host should not run it. It
+   *  may pin a program `input.command` didn't find, which the user installs later. */
+  select(input: AcpHostBackendInput): Promise<AgentSessionAccountHome | null>
+  /** Changes whenever a sign-in that `select` weighs changes, so remembered answers are retired. */
+  selectionRevision?(): number
+  /** Tells when a fact `select` weighs changes apart from settings and Topo's installs. */
+  onSelectionChanged?(listener: () => void): () => void
 }
 
 export type AcpHostBackendSettings = Partial<Pick<GlobalSettings, 'antigravityChatAuth'>>
+
+export type AcpSharedServerRetireScope =
+  | 'direct'
+  | 'all'
+  | { accountKey: string }
+  | { exceptAccountKey: string }

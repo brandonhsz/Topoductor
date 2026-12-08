@@ -6,8 +6,8 @@ const CLI_GATED_ITEMS: ReadonlySet<StatusBarItem> = new Set([
   'claude',
   'codex',
   'gemini',
-  'kimi',
   'antigravity',
+  'kimi',
   'grok',
   'zcode',
   'muse'

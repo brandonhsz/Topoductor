@@ -43,6 +43,7 @@ import {
   normalizeAutomationSetupDecisionForWorkspaceMode
 } from './automation-context-migration'
 import { refuseManagedTopodHost } from '../../automations/topod-fenced-automation'
+import { applyAutomationWorkflowSteps } from './automation-workflow-definition'
 import {
   automationProjectionContext,
   automationWorkspaceSshPin,
@@ -96,12 +97,8 @@ export function createAutomation(
   })
   refuseManagedTopodHost(operations.state, executionTarget, workspaceSshPin)
   if (options?.destination) {
-    const context = automationProjectionContext(
-      operations.state,
-      operations.storageAuthority,
-      false
-    )
-    assertAutomationDestination(options.destination, context)
+    const ctx = automationProjectionContext(operations.state, operations.storageAuthority, false)
+    assertAutomationDestination(options.destination, ctx)
     assertExecutionTargetMatchesDestination(executionTarget, options.destination, workspaceSshPin)
   }
   const schedulerOwner = getAutomationSchedulerOwner(repo)
@@ -142,11 +139,13 @@ export function createAutomation(
     nextRunAt: nextAutomationOccurrenceAfter(input.rrule, input.dtstart, now),
     missedRunPolicy: 'run_once_within_grace',
     missedRunGraceMinutes: input.missedRunGraceMinutes ?? 720,
+    inputWaitTimeoutMinutes: input.inputWaitTimeoutMinutes,
     createdAt: now,
     updatedAt: now
   }
   applyAutomationSetupTrust(automation, input)
   assertAutomationExtraAgentArgs(automation)
+  applyAutomationWorkflowSteps(automation, input.steps)
   operations.state.automations = [...(operations.state.automations ?? []), automation]
   operations.recordCreated()
   operations.flush()
@@ -277,6 +276,7 @@ export function updateAutomation(
   }
   Object.assign(merged, automationCanonicalLaunchSetup(launchSetupUpdate))
   assertAutomationExtraAgentArgs(merged)
+  applyAutomationWorkflowSteps(merged, merged.steps, Object.hasOwn(definedUpdates, 'steps'))
   const previousPin = automationWorkspaceSshPin(operations.state, current.workspaceId)
   const workspaceSshPin = automationWorkspaceSshPin(operations.state, merged.workspaceId)
   const workspaceSshPinMoved = previousPin?.targetId !== workspaceSshPin?.targetId

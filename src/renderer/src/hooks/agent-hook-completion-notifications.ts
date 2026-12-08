@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store'
+import { subscribePaneAgentStatus } from './pane-agent-status-subscription'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { createAgentCompletionCoordinator } from '@/components/terminal-pane/agent-completion/agent-completion-coordinator'
 import type {
@@ -242,6 +243,8 @@ function createCoordinator(paneKey: string, worktreeId: string): AgentCompletion
         agentStatusSnapshot: meta.agentStatus
       })
     },
+    readCurrentAgentStatus: () => useAppStore.getState().agentStatusByPaneKey[paneKey],
+    subscribeCurrentAgentStatus: (onChange) => subscribePaneAgentStatus(paneKey, onChange),
     isLive: () => paneCanReceiveHookCompletion(paneKey)
   })
 }

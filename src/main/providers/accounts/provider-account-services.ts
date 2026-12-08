@@ -16,14 +16,12 @@ import { readMiniMaxSessionCookie } from '../../minimax/minimax-cookie-store'
 import { readMiniMaxApiKey } from '../../minimax/minimax-api-key-store'
 import { readZcodePlanApiKey } from '../../zcode/zcode-plan-api-key-store'
 import { readOpenCodeGoApiKey } from '../../opencode/opencode-go-api-key-store'
-import {
-  getAntigravityAccountService,
-  setAntigravityNativeCredentialChangeListener
-} from '../../antigravity/native-account-host'
 import { createAccountRuntimeTargetSettingsSync } from '../../rate-limits/service/account-runtime-target-sync'
 import { normalizeCodexRuntimeSelection } from '../../codex-accounts/runtime-selection'
 import { normalizeClaudeRuntimeSelection } from '../../claude-accounts/runtime-selection'
 import type { ClaudeStatusLineRateLimits } from '../../../shared/claude-statusline-rate-limits'
+import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { AGY_HOST_SELECTION } from '../../antigravity/agy-account-selection'
 
 export type ProviderAccountServices = {
   rateLimits: RateLimitService
@@ -52,6 +50,34 @@ export function createProviderAccountServices(
   )
   const claudeRuntimeAuth = new ClaudeRuntimeAuthService(store)
   const claudeAccounts = new ClaudeAccountService(store, rateLimits, claudeRuntimeAuth)
+  // agy's saved accounts swap its one login, which a chat's running agy keeps: idle chats restart on
+  // the new account, and a chat still running a turn on the previous account says so.
+  AGY_HOST_SELECTION.onChanged((committed) => {
+    void import('../../native-chat/agent-session-wire/host/structured-agent-session-saved-account-switch')
+      .then(({ moveChatsToSelectedAccount }) =>
+        moveChatsToSelectedAccount(
+          getStructuredAgentSessionHost(),
+          'antigravity',
+          AGY_HOST_SELECTION,
+          committed
+        )
+      )
+      .catch((error: unknown) => {
+        console.warn('[accounts] Failed to move chats after Antigravity account switch:', error)
+      })
+  })
+  AGY_HOST_SELECTION.onChatNotMoved((chat) => {
+    void import('../../native-chat/agent-session-wire/host/structured-agent-session-saved-account-switch')
+      .then(({ noteChatNotMovedToAccount }) =>
+        noteChatNotMovedToAccount(getStructuredAgentSessionHost(), {
+          ...chat,
+          to: AGY_HOST_SELECTION.email(chat.to) ?? 'the selected account'
+        })
+      )
+      .catch((error: unknown) => {
+        console.warn('[accounts] Failed to note unmoved chat after account switch:', error)
+      })
+  })
   // Background quota polls must not boot stopped distros; user-driven resets may prepare them.
   rateLimits.setCodexHomePathResolver((target) =>
     resolveCodexRateLimitHomeUnlessStopped(codexRuntimeHome, target)
@@ -137,21 +163,11 @@ export function createProviderAccountServices(
     apiKey: readZcodePlanApiKey() ?? ''
   }))
   rateLimits.setGeminiCliOAuthEnabledResolver(() => store.getSettings().geminiCliOAuthEnabled)
-  // Reuse the meter switch so hidden Antigravity usage does not spawn agy.
+  // Hidden Muse meters must not spawn the Muse CLI.
+  rateLimits.setMuseUsageEnabledResolver(() => store.getUI().statusBarItems.includes('muse'))
   rateLimits.setAntigravityUsageEnabledResolver(() =>
     store.getUI().statusBarItems.includes('antigravity')
   )
-  // Hidden Muse meters must not spawn the Muse CLI.
-  rateLimits.setMuseUsageEnabledResolver(() => store.getUI().statusBarItems.includes('muse'))
-  setAntigravityNativeCredentialChangeListener(() =>
-    rateLimits.invalidateAntigravityCredentialState()
-  )
-  // agy has one shared login: attribute readings to saved accounts instead of switching to read others.
-  rateLimits.setAntigravityAccountUsageRecorder({
-    begin: async (target) => (await getAntigravityAccountService(target)).beginUsageRead(),
-    finish: async (target, login, limits) =>
-      (await getAntigravityAccountService(target)).finishUsageRead(login, limits)
-  })
   rateLimits.setNetworkProxySettingsResolver(() => store.getSettings())
   rateLimits.setInactiveClaudeAccountsResolver(() => {
     const settings = store.getSettings()

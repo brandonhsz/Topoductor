@@ -37,6 +37,7 @@ import {
   PLUGIN_FRAME_GUEST_RENDERER_ARGUMENTS
 } from '../plugins/panels/plugin-frame-guest-registry'
 import { attachBrowserPasswordGuest } from '../browser-passwords/browser-password-guest-service'
+import { isAdmissibleClaudeAiAttach } from './claude-ai-webview-admission'
 
 /** topo-preview is outside normal browser URL admission; require the doc partition and a main-minted user-preview grant. */
 function isAdmissibleDocPreviewAttach(partition: string, src: string): boolean {
@@ -109,11 +110,14 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
     const isLocalSshPartition = isLocalSshBrowserPartition(partition)
     const isDocPreviewAttach = isAdmissibleDocPreviewAttach(partition, src)
     const isExtensionPageAttach = isAdmissibleExtensionPageAttach(partition, src)
+    // The Claude artifact panel keeps claude.ai's session in its own persistent partition.
+    const isClaudeAiAttach = isAdmissibleClaudeAiAttach(partition, src)
 
     // Require an allowlisted src/partition; renderer mistakes must not grant preload/Node authority.
     if (
       !isDocPreviewAttach &&
       !isExtensionPageAttach &&
+      !isClaudeAiAttach &&
       (!normalizedSrc ||
         (!isProfilePartition && !isRoutePartition && !isLocalSshPartition) ||
         (isRoutePartition && normalizedSrc !== TOPO_BROWSER_BLANK_URL))

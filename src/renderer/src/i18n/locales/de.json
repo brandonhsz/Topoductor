@@ -519,8 +519,7 @@
         "title": "Anbieter",
         "searchAgents": "Agenten",
         "searchCli": "CLI",
-        "searchTerminal": "Terminal",
-        "antigravityAccount": "Konto"
+        "searchTerminal": "Terminal"
       },
       "permissionsDescriptionOwnAgents": "Neue Chats verwenden die jeweilige Agentenberechtigung unter Einstellungen → Agenten.",
       "launch": {
@@ -606,7 +605,6 @@
         "sshToggleDescription": "Konfigurierte SSH-Hosts und entfernte Topo-Hosts anzeigen, sofern vorhanden.",
         "resourceUsageToggleDescription": "Den Ressourcenverwaltung anzeigen. Ein Klick öffnet eine Übersicht mit CPU- und Arbeitsspeichernutzung, Sitzungen, Daemon-Steuerung und Speicherplatzanalysen für Arbeitsbereiche.",
         "portsToggleDescription": "Aktive Ports der Arbeitsbereiche anzeigen. Ein Klick zeigt Ports des Arbeitsbereichs und externe lauschende Dienste an.",
-        "antigravityToggleDescription": "Nutzung des Antigravity-Abonnements für den aktiven Arbeitsbereich anzeigen.",
         "grokToggleDescription": "Credit-Verbrauch des Grok-Abonnements bei Anmeldung über Grok CLI anzeigen.",
         "cursorToggleDescription": "Nutzung des Cursor-Tarifs bei Anmeldung über cursor-agent oder Cursor IDE anzeigen.",
         "zcodeToggleDescription": "Kontingentnutzung des ZCode Coding Plan anzeigen."
@@ -4588,7 +4586,6 @@
             "c0e972d726": "Abbrechen",
             "3bbf140864": "MiniMax-Nutzung",
             "remoteServerLabel": "Remote-Server",
-            "antigravityUsage": "Antigravity-Nutzung",
             "grokUsageMenu": "Grok-Nutzung",
             "floatingTerminalNewActivity": "{{label}}, neue Aktivität",
             "4fba7dc1e7": "{{value0}} Guthaben",
@@ -4609,10 +4606,7 @@
             "9a542f46c7": "In der Statusleiste ausblenden",
             "84c3b15dca": "Nutzungslimits der Agenten",
             "d663430cf9": "Nutzungserfassung konfigurieren",
-            "remoteLabel": "Keine Nutzung auf {{host}}",
-            "remoteTitle": "Nutzung auf {{host}}",
-            "remoteBody": "Dieser Arbeitsbereich läuft auf {{host}}, daher zeigt die Leiste die Nutzung dieses Hosts an. Dort bei einem Agenten anmelden oder einen lokalen Arbeitsbereich fokussieren, um die Nutzung dieses Computers anzuzeigen.",
-            "remoteOpenAccounts": "Konten auf {{host}} öffnen"
+            "remoteLabel": "Keine Nutzung auf {{host}}"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Skills werden aktualisiert",
@@ -5030,12 +5024,6 @@
             },
             "mainWorktree": "Haupt-Worktree",
             "detached": "losgelöst"
-          },
-          "antigravity": {
-            "unknownAccount": "Google-Konto",
-            "accounts": "Gespeicherte Antigravity-Konten",
-            "readAgo": "Ausgelesen {{time}}",
-            "notRead": "Nutzung unbekannt: noch nicht ausgelesen"
           },
           "InlineUsageBars": {
             "resetsAt": "Zurücksetzung um {{when}}"
@@ -9831,9 +9819,6 @@
               "pr": "PR",
               "duplicate": "Duplikat"
             },
-            "antigravityUsageTitle": "Antigravity-Nutzung",
-            "antigravityUsageDescription": "Nutzung des Antigravity-Abonnements in der Statusleiste anzeigen.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Grok-Nutzung",
             "e7d1b0f3a5": "Wöchentliche Credit-Nutzung von Grok über OAuth von Grok CLI anzeigen.",
             "d6c0a9e2f4": "grok",
@@ -21711,41 +21696,22 @@
       "description": "Die Agenten dort verwenden die Standardkonten der Distribution für Claude und Codex, bis Topo in WSL aktualisiert wird."
     },
     "antigravity": {
-      "chatTitle": "Antigravity-Chats",
-      "chatSignIn": "Anmelden",
-      "chatChangeAccount": "Konto wechseln",
-      "chatRetry": "Anmeldung erneut versuchen",
       "chatCancel": "Abbrechen",
       "chatCopyLink": "Anmeldelink kopieren",
       "chatCopyFailed": "Der Link konnte nicht kopiert werden.",
       "chatStarting": "Anmeldung wird gestartet…",
-      "chatWaiting": "Anmeldung im Browser abschließen.",
       "chatOpenFailed": "Den Link kopieren und im Browser öffnen.",
       "chatVerifying": "Anmeldung wird abgeschlossen…",
-      "chatPasteHelp": "Falls die letzte Seite nach der Anmeldung nicht geladen wird, ihre vollständige Adresse aus dem Browser kopieren und hier einfügen.",
       "chatContinue": "Fortfahren",
       "chatCancelled": "Anmeldung abgebrochen.",
       "chatExpired": "Zeitüberschreitung bei der Anmeldung. Erneut versuchen.",
       "chatFailed": "Anmeldung fehlgeschlagen. Erneut versuchen.",
-      "chatOtherClient": "In einem anderen Client läuft bereits eine Anmeldung.",
       "chatReadFailed": "Die Anmeldung auf {{host}} konnte nicht überprüft werden.",
-      "signIn": "agy auf diesem Host starten und die Anmeldung im Browser abschließen, dann das aktuelle Konto speichern. Um ein anderes Konto hinzuzufügen, /logout in agy ausführen und erneut anmelden.",
-      "docs": "Anmeldeanleitung",
       "retry": "Erneut versuchen",
-      "identityUnknown": "Angemeldete Identität nicht verfügbar",
-      "signedOut": "Es ist kein natives agy-Konto angemeldet.",
       "changed": "Das native Konto hat sich geändert. Vor dem Start von agy erneut ein gespeichertes Konto auswählen.",
-      "save": "Aktuelles Konto speichern",
       "refresh": "Konten aktualisieren",
-      "usage": "Nutzung aktualisieren",
-      "working": "Konto wird aktualisiert",
-      "usageReading": "Sitzung: {{session}} · Wöchentlich: {{weekly}}",
       "saved": "Gespeichertes Google-Konto",
-      "nativeActive": "Natives Konto",
-      "selected": "Ausgewählt",
-      "select": "Auswählen",
       "remove": "Entfernen",
-      "sessions": "Die Auswahl gilt für neue agy-Sitzungen auf diesem Host. Bestehende Sitzungen behalten möglicherweise ihr bisheriges Konto.",
       "searchTitle": "Antigravity-Konten",
       "searchDescription": "Native Google-Konten von agy auf dem Ausführungshost speichern und auswählen.",
       "title": "Antigravity",
@@ -21758,12 +21724,9 @@
       "authMethod": "Anmelden mit",
       "personal": "Google-Konto",
       "gcpProject": "Google-Cloud-Projekt",
-      "gcpLocation": "Google-Cloud-Standort",
       "settingsIncomplete": "Wähle einen Antigravity-Kontotyp und gib dessen Google-Cloud-Projekt und -Standort ein.",
       "settingsLoadFailed": "Topo konnte deine Antigravity-Anmeldeeinstellungen nicht laden. Versuche es erneut.",
-      "settingsSaveFailed": "Topo konnte deine Antigravity-Anmeldeeinstellungen nicht speichern. Versuche es erneut.",
-      "lastReading": "{{reading}} · Ausgelesen {{time}}",
-      "noReading": "Nutzung unbekannt: noch nicht ausgelesen"
+      "settingsSaveFailed": "Topo konnte deine Antigravity-Anmeldeeinstellungen nicht speichern. Versuche es erneut."
     },
     "claude": {
       "added": "Konto hinzugefügt. Das Konto auswählen, um es beim nächsten Start von Claude zu verwenden.",

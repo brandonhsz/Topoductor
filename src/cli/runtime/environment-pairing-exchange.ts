@@ -6,6 +6,12 @@ import { RemoteRuntimeClientError } from '../../shared/remote-runtime/remote-run
 import type { RuntimeRpcResponse } from '../../shared/runtime-rpc-envelope'
 import type { RuntimeStatus } from '../../shared/runtime-session-contracts'
 import { RuntimeClientError } from './types'
+import {
+  deviceApprovalRefusalMessage,
+  readDeviceApprovalRefusal
+} from '../../shared/remote-runtime/pairing/device-approval-contract'
+
+const APPROVAL_POLL_MS = 3_000
 
 // `environment add` works offline; a short probe keeps an unreachable host from stalling it.
 const STATUS_PROBE_TIMEOUT_MS = 5_000
@@ -20,13 +26,53 @@ function pairingCodeRefused(): RuntimeClientError {
 /** Best effort: the pairing code to save, exchanged for a token only this machine holds when the host supports it. */
 export async function exchangeCliPairingCode(
   pairingCode: string,
-  send: typeof sendRemoteRuntimeRequestOnSocket = sendRemoteRuntimeRequestOnSocket
+  send: typeof sendRemoteRuntimeRequestOnSocket = sendRemoteRuntimeRequestOnSocket,
+  options: { pollMs?: number; onWaiting?: (message: string) => void } = {}
 ): Promise<string> {
   const offer = parsePairingCode(pairingCode)
   if (!offer) {
     // The store reports the invalid code.
     return pairingCode
   }
+  let announced = false
+  for (;;) {
+    const status = await probeHostStatus(offer, pairingCode, send)
+    if (typeof status === 'string') {
+      return status
+    }
+    const approval = status.ok ? null : readDeviceApprovalRefusal(status.error)
+    if (!approval) {
+      return status.ok
+        ? exchangeRemotePairingTicket({
+            pairingCode,
+            offer,
+            hostCapabilities: status.result.capabilities,
+            send
+          })
+        : pairingCode
+    }
+    if (approval.state !== 'pending') {
+      throw new RuntimeClientError(
+        `device_approval_${approval.state}`,
+        deviceApprovalRefusalMessage(approval)
+      )
+    }
+    if (!announced) {
+      announced = true
+      ;(options.onWaiting ?? ((message) => process.stderr.write(`${message}\n`)))(
+        `${deviceApprovalRefusalMessage(approval)} Approve it there with \`topo pair approve ${approval.approvalCode}\` or in Settings.`
+      )
+    }
+    await new Promise((resolve) => setTimeout(resolve, options.pollMs ?? APPROVAL_POLL_MS))
+  }
+}
+
+/** The host's status reply, or the code to save unchanged when the host could not answer. */
+async function probeHostStatus(
+  offer: NonNullable<ReturnType<typeof parsePairingCode>>,
+  pairingCode: string,
+  send: typeof sendRemoteRuntimeRequestOnSocket
+): Promise<RuntimeRpcResponse<RuntimeStatus> | string> {
   let status: RuntimeRpcResponse<RuntimeStatus>
   try {
     status = await send<RuntimeStatus>(
@@ -48,16 +94,8 @@ export async function exchangeCliPairingCode(
     }
     return pairingCode
   }
-  if (!status.ok) {
-    if (status.error.code === 'unauthorized') {
-      throw pairingCodeRefused()
-    }
-    return pairingCode
+  if (!status.ok && status.error.code === 'unauthorized') {
+    throw pairingCodeRefused()
   }
-  return exchangeRemotePairingTicket({
-    pairingCode,
-    offer,
-    hostCapabilities: status.result.capabilities,
-    send
-  })
+  return status
 }

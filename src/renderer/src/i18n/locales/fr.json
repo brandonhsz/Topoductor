@@ -281,7 +281,6 @@
       },
       "providers": {
         "title": "Fournisseurs",
-        "antigravityAccount": "Compte",
         "searchTerminal": "Terminal",
         "searchAgents": "agents",
         "searchCli": "CLI"
@@ -386,7 +385,6 @@
         "sshToggleDescription": "Afficher les hôtes SSH et les hôtes Topo distants configurés lorsqu'ils sont disponibles.",
         "resourceUsageToggleDescription": "Afficher le gestionnaire de ressources. Cliquez dessus pour le CPU, la mémoire, les sessions, les contrôles des daemons et les analyses disque des espaces de travail.",
         "portsToggleDescription": "Afficher les ports actifs de l'espace de travail. Cliquez dessus pour les ports par espace de travail et les écouteurs externes.",
-        "antigravityToggleDescription": "Afficher l'utilisation de l'abonnement Antigravity pour l'espace de travail actif.",
         "grokToggleDescription": "Afficher l'utilisation des crédits de l'abonnement Grok lorsque vous êtes connecté via Grok CLI.",
         "cursorToggleDescription": "Afficher l'utilisation du forfait Cursor lorsque vous êtes connecté via cursor-agent ou Cursor IDE.",
         "zcodeToggleDescription": "Afficher l'utilisation du quota du plan de codage ZCode."
@@ -4351,7 +4349,6 @@
             "c0e972d726": "Annuler",
             "3bbf140864": "Utilisation MiniMax",
             "remoteServerLabel": "Serveur distant",
-            "antigravityUsage": "Utilisation Antigravity",
             "grokUsageMenu": "Utilisation Grok",
             "floatingTerminalNewActivity": "{{label}}, nouvelle activité",
             "4fba7dc1e7": "solde {{value0}}",
@@ -4374,10 +4371,7 @@
             "9a542f46c7": "Masquer de la barre d'état",
             "84c3b15dca": "Limites d'utilisation des agents",
             "d663430cf9": "Configurer le suivi d'utilisation",
-            "remoteLabel": "Aucune utilisation sur {{host}}",
-            "remoteTitle": "Utilisation sur {{host}}",
-            "remoteBody": "Cet espace de travail s’exécute sur {{host}}, la barre affiche donc l’utilisation de cet hôte. Connectez-vous à un agent sur cet hôte, ou sélectionnez un espace de travail local pour voir l’utilisation de cet ordinateur.",
-            "remoteOpenAccounts": "Ouvrir les comptes de {{host}}"
+            "remoteLabel": "Aucune utilisation sur {{host}}"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Mise à jour des skills",
@@ -4821,12 +4815,6 @@
             },
             "mainWorktree": "worktree principal",
             "detached": "détaché"
-          },
-          "antigravity": {
-            "unknownAccount": "Compte Google",
-            "accounts": "Comptes Antigravity enregistrés",
-            "readAgo": "Relevé {{time}}",
-            "notRead": "Utilisation inconnue : pas encore relevée"
           },
           "InlineUsageBars": {
             "resetsAt": "Réinitialisation à {{when}}"
@@ -9699,9 +9687,6 @@
               "pr": "pr",
               "duplicate": "Doublon"
             },
-            "antigravityUsageTitle": "Utilisation Antigravity",
-            "antigravityUsageDescription": "Afficher l'utilisation de l'abonnement Antigravity dans la barre d'état.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Utilisation Grok",
             "e7d1b0f3a5": "Afficher l'utilisation hebdomadaire des crédits Grok issue de l'OAuth de Grok CLI.",
             "d6c0a9e2f4": "grok",
@@ -21941,41 +21926,22 @@
       "cancel": "Annuler"
     },
     "antigravity": {
-      "chatTitle": "Discussions Antigravity",
-      "chatSignIn": "Se connecter",
-      "chatChangeAccount": "Changer de compte",
-      "chatRetry": "Réessayer la connexion",
       "chatCancel": "Annuler",
       "chatCopyLink": "Copier le lien de connexion",
       "chatCopyFailed": "Impossible de copier le lien.",
       "chatStarting": "Démarrage de la connexion…",
-      "chatWaiting": "Terminez la connexion dans votre navigateur.",
       "chatOpenFailed": "Copiez le lien et ouvrez-le dans votre navigateur.",
       "chatVerifying": "Finalisation de la connexion…",
-      "chatPasteHelp": "Si la dernière page après la connexion ne se charge pas, copiez son adresse complète depuis votre navigateur et collez-la ici.",
       "chatContinue": "Continuer",
       "chatCancelled": "Connexion annulée.",
       "chatExpired": "La connexion a expiré. Réessayez.",
       "chatFailed": "La connexion a échoué. Réessayez.",
-      "chatOtherClient": "Une connexion est en cours dans un autre client.",
       "chatReadFailed": "Impossible de vérifier la connexion sur {{host}}.",
-      "signIn": "Démarrez agy sur cet hôte et complétez la connexion au navigateur, puis enregistrez le compte actuel. Pour ajouter un autre compte, utilisez /logout dans agy et reconnectez-vous.",
-      "docs": "Instructions de connexion",
       "retry": "Réessayer",
-      "identityUnknown": "Identité connectée indisponible",
-      "signedOut": "Aucun compte agy natif n'est connecté.",
       "changed": "Le compte natif a changé. Sélectionnez à nouveau un compte enregistré avant de lancer agy.",
-      "save": "Enregistrer le compte courant",
       "refresh": "Actualiser les comptes",
-      "usage": "Actualiser l'utilisation",
-      "working": "Mise à jour du compte",
-      "usageReading": "Séance : {{session}} · Hebdomadaire : {{weekly}}",
       "saved": "Compte Google enregistré",
-      "nativeActive": "Compte natif",
-      "selected": "Choisi",
-      "select": "Sélectionner",
       "remove": "Retirer",
-      "sessions": "La sélection s'applique aux nouvelles sessions agy sur cet hôte. Les sessions existantes peuvent conserver leur compte précédent.",
       "searchTitle": "Comptes antigravité",
       "searchDescription": "Enregistrez et sélectionnez les comptes Google agy natifs sur l’hôte d’exécution.",
       "title": "Antigravity",
@@ -21988,12 +21954,9 @@
       "authMethod": "Se connecter avec",
       "personal": "Compte Google",
       "gcpProject": "Projet Google Cloud",
-      "gcpLocation": "Emplacement Google Cloud",
       "settingsIncomplete": "Choisissez un type de compte Antigravity et saisissez son projet et son emplacement Google Cloud.",
       "settingsLoadFailed": "Topo n’a pas pu charger vos paramètres de connexion Antigravity. Réessayez.",
-      "settingsSaveFailed": "Topo n’a pas pu enregistrer vos paramètres de connexion Antigravity. Réessayez.",
-      "lastReading": "{{reading}} · Relevé {{time}}",
-      "noReading": "Utilisation inconnue : pas encore relevée"
+      "settingsSaveFailed": "Topo n’a pas pu enregistrer vos paramètres de connexion Antigravity. Réessayez."
     },
     "claude": {
       "added": "Compte ajouté. Sélectionnez-le pour l'utiliser pour le prochain Claude que vous démarrez.",

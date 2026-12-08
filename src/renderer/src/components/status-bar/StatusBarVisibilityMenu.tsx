@@ -84,7 +84,7 @@ export function StatusBarVisibilityMenu({
             }}
           >
             <AgentIcon agent="antigravity" size={14} />
-            {t('auto.components.status.bar.StatusBar.antigravityUsage', 'Antigravity Usage')}
+            {t('auto.components.status.bar.StatusBar.antigravityUsageMenu', 'Antigravity Usage')}
           </DropdownMenuCheckboxItem>
         )}
         <DropdownMenuCheckboxItem

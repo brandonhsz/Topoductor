@@ -15,6 +15,8 @@ import { AddRemoteHostSshFormPanel } from './AddRemoteHostSshFormPanel'
 import { AddRemoteHostServerFormPanel } from './AddRemoteHostServerFormPanel'
 import { AddWslHostDialogBody } from '../wsl/AddWslHostDialogBody'
 import { remoteServerPairingFailureMessage } from '@/lib/remote-server-pairing-error-copy'
+import { retryWhileAwaitingDeviceApproval } from '@/lib/device-approval-wait'
+import { DeviceApprovalWaitingNotice } from '../../../runtime-access/DeviceApprovalWaitingNotice'
 import {
   addAllSshConfigHostsToTopo,
   loadSshConfigHostsForPicker,
@@ -58,6 +60,9 @@ export function AddRemoteHostDialog({
   const [pairingCode, setPairingCode] = useState('')
   const [allowLoopback, setAllowLoopback] = useState(false)
   const [isSaving, setIsSaving] = useState(false)
+  const [approvalCode, setApprovalCode] = useState<string | null>(null)
+  // Bumped to abandon a pairing that is waiting on the other host's approval.
+  const approvalWaitGeneration = useRef(0)
   const configSearchGeneration = useRef(0)
   const configSearchQuery = useRef('')
   const configResolveGeneration = useRef(0)
@@ -98,11 +103,17 @@ export function AddRemoteHostDialog({
     setAllowLoopback(false)
   }
 
+  const stopWaitingForApproval = () => {
+    approvalWaitGeneration.current += 1
+    setApprovalCode(null)
+  }
+
   const close = () => {
     // A stuck resolve must not block closing; reset invalidates it.
-    if (isSaving || isBulkImporting) {
+    if ((isSaving && approvalCode === null) || isBulkImporting) {
       return
     }
+    stopWaitingForApproval()
     reset()
     onOpenChange(null)
   }
@@ -265,11 +276,23 @@ export function AddRemoteHostDialog({
 
     setIsSaving(true)
     try {
-      const result = await window.api.runtimeEnvironments.verifyAndAddFromPairingCode({
-        name: trimmedName,
-        pairingCode: trimmedPairingCode,
-        allowLoopback
-      })
+      const generation = ++approvalWaitGeneration.current
+      const result = await retryWhileAwaitingDeviceApproval(
+        () =>
+          window.api.runtimeEnvironments.verifyAndAddFromPairingCode({
+            name: trimmedName,
+            pairingCode: trimmedPairingCode,
+            allowLoopback
+          }),
+        {
+          isCancelled: () => generation !== approvalWaitGeneration.current,
+          onWaiting: (approval) => setApprovalCode(approval.approvalCode)
+        }
+      )
+      if (!result) {
+        return
+      }
+      setApprovalCode(null)
       if (!result.ok) {
         toast.error(
           result.kind === 'environment-save-failed'
@@ -367,22 +390,30 @@ export function AddRemoteHostDialog({
             onFillFromConfig={() => void openSshConfigPicker()}
           />
         ) : (
-          <AddRemoteHostServerFormPanel
-            name={serverName}
-            pairingCode={pairingCode}
-            parsedLink={parsedServerLink}
-            allowLoopback={allowLoopback}
-            disabled={busy}
-            canSubmit={serverFormCanSubmit}
-            onNameChange={setServerName}
-            onPairingCodeChange={(value) => {
-              setPairingCode(value)
-              setAllowLoopback(false)
-            }}
-            onAllowLoopbackChange={setAllowLoopback}
-            onSubmit={() => void saveRemoteServer()}
-            onCancel={close}
-          />
+          <>
+            {approvalCode ? (
+              <DeviceApprovalWaitingNotice
+                approvalCode={approvalCode}
+                onCancel={stopWaitingForApproval}
+              />
+            ) : null}
+            <AddRemoteHostServerFormPanel
+              name={serverName}
+              pairingCode={pairingCode}
+              parsedLink={parsedServerLink}
+              allowLoopback={allowLoopback}
+              disabled={busy}
+              canSubmit={serverFormCanSubmit}
+              onNameChange={setServerName}
+              onPairingCodeChange={(value) => {
+                setPairingCode(value)
+                setAllowLoopback(false)
+              }}
+              onAllowLoopbackChange={setAllowLoopback}
+              onSubmit={() => void saveRemoteServer()}
+              onCancel={close}
+            />
+          </>
         )}
       </DialogContent>
     </Dialog>

@@ -12,6 +12,7 @@ export const getChatNamingSearchEntry = createLocalizedCatalog((): SettingsSearc
   keywords: [
     translate('settings.chat.names.enable', 'Name chats automatically'),
     translate('settings.chat.names.searchAgent', 'agent'),
+    translate('settings.chat.names.antigravity', 'Generate chat titles with Antigravity'),
     translate('settings.chat.names.searchTemplate', 'command template')
   ]
 }))

@@ -25,6 +25,7 @@ import { deriveRelayHostId } from './relay-http-client'
 import { RelayDemandLedger } from './relay-demand-ledger'
 import { createRelayRegionPreferenceReader } from './relay-region-preference-reader'
 import { soloRelayAuthContext } from './relay-host-key-authorization'
+import { createRelayArtifactStoreToken } from './relay-artifact-store-token'
 
 type DesktopRelayServiceOptions = {
   authConfig: TopoCloudAuthConfig
@@ -48,6 +49,8 @@ export class DesktopRelayService {
   private demandExpiryTimer: ReturnType<typeof setTimeout> | null = null
   private livenessTimer: ReturnType<typeof setInterval> | null = null
   private stopped = false
+  /** A relay JWT for Claude artifact uploads, minted on demand when no phone keeps a broker live. */
+  readonly relayTokenForArtifactStore: () => Promise<string | null>
 
   constructor(options: DesktopRelayServiceOptions) {
     const keypair = options.runtimeRpc.getE2EEKeypair()
@@ -56,6 +59,10 @@ export class DesktopRelayService {
       throw new Error('mobile_runtime_not_ready')
     }
     this.runtimeRpc = options.runtimeRpc
+    this.relayTokenForArtifactStore = createRelayArtifactStoreToken(options, keypair, {
+      activeBroker: () => this.coordinator.getActiveBroker(),
+      isStopped: () => this.stopped
+    })
     this.revokeOutbox = options.runtimeRpc.getRelayRevokeOutbox()
     this.demandLedger = new RelayDemandLedger({
       deviceRegistry: options.runtimeRpc.getDeviceRegistry()!,

@@ -19,6 +19,14 @@ export const TOPOD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY = 'topod.migration-
 // Push desktop-owned host accounts (WSL) only to hosts supporting accounts.setHostLaunchEnv.
 export const HOST_ACCOUNT_LAUNCH_ENV_RUNTIME_CAPABILITY = 'accounts.host-launch-env.v1' as const
 
+// settings.update accepts nativeChatAutoName, so a WSL host's chat naming follows the desktop switch.
+export const HOST_CHAT_AUTO_NAME_SETTING_RUNTIME_CAPABILITY =
+  'settings.native-chat-auto-name.v1' as const
+
+// settings.update accepts antigravityChatNaming, so a WSL host's Antigravity naming follows the desktop switch.
+export const HOST_ANTIGRAVITY_CHAT_NAMING_SETTING_RUNTIME_CAPABILITY =
+  'settings.antigravity-chat-naming.v1' as const
+
 // Older topods reject --reclaim-stale-lock; without this capability offer manual instructions.
 export const TOPOD_STALE_LOCK_RECLAIM_RUNTIME_CAPABILITY = 'topod.stale-lock-reclaim.v1' as const
 
@@ -31,5 +39,7 @@ export const TOPOD_RUNTIME_CAPABILITIES = [
   TOPOD_MIGRATION_CATALOG_RUNTIME_CAPABILITY,
   TOPOD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY,
   HOST_ACCOUNT_LAUNCH_ENV_RUNTIME_CAPABILITY,
+  HOST_CHAT_AUTO_NAME_SETTING_RUNTIME_CAPABILITY,
+  HOST_ANTIGRAVITY_CHAT_NAMING_SETTING_RUNTIME_CAPABILITY,
   TOPOD_PEER_DESKTOPS_RUNTIME_CAPABILITY
 ] as const

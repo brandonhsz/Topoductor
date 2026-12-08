@@ -172,9 +172,10 @@ export class AgentModelCatalogStore {
     this.failures.expireAgent(agent)
   }
 
-  expireFailure(fingerprint: string): void {
-    this.failures.expire(fingerprint)
-  }
+  expireFailure = (fingerprint: string): void => this.failures.expire(fingerprint)
+
+  clearAgentUnavailable: AgentModelCatalogFailures['clearAgentUnavailable'] = (...args) =>
+    this.failures.clearAgentUnavailable(...args)
 
   expireAgent(agent: string): void {
     this.retireListings(agent)

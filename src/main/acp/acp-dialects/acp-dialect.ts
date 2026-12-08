@@ -1,5 +1,7 @@
+import type { StructuredAgentListedSelection } from '../../native-chat/agent-session-wire/providers/structured-agent-definition'
 import type { AgentSessionAccountKind } from '../../../shared/agent-session/agent-session-availability'
 import type { AgentSessionContextUsage } from '../../../shared/agent-session/agent-session-context-usage'
+import type { AgentSessionHostStatusPresentation } from '../../../shared/agent-session/view/agent-session-host-status-rows'
 import type { AgentSessionUsageLimit } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import type { AgentJournalToolCallItem } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import type { AgentSessionPromptResponse } from '../../../shared/agent-session/agent-session-question-answer'
@@ -69,7 +71,11 @@ export type AcpDialectNotification =
       started?: boolean
       end?: Omit<AcpTurnEnding, 'at' | 'notSignedIn'>
       failureDetail?: string
-      failure?: Pick<AcpTurnEnding, 'stopReason' | 'failureDetail' | 'usageLimit'>
+      /** Replaces the update that reported it. */
+      failure?: Pick<
+        AcpTurnEnding,
+        'stopReason' | 'failureDetail' | 'failureFrame' | 'usageLimit' | 'notSignedIn'
+      >
       usage?: AgentSessionContextUsage
       backgroundTasks?: AcpBackgroundTaskUpdate[]
       subagents?: AcpSubagentUpdate[]
@@ -83,6 +89,9 @@ export type AcpTurnEnding = {
   at: number
   durationMs?: number
   failureDetail?: string
+  /** The agent's own failure line, verbatim, kept under Details when `failureDetail` is a shorter
+   *  sentence drawn from it. */
+  failureFrame?: string
   notSignedIn?: boolean
   /** The agent had no model for the prompt; why (selection or sign-in) is unknown. */
   modelNotSelected?: boolean
@@ -121,6 +130,8 @@ export type AcpDialect = {
     response(value: unknown, taskId: string): 'killed' | 'gone' | 'refused'
   }
   injectedPromptIdentity?: true
+  /** Older releases than `version` run, but the chat warns with `notice`. */
+  outdatedBelow?: { version: string; notice: AgentSessionHostStatusPresentation }
   /** Normalize before reading tools: rawOutput.stdout and rawOutput.exitCode. */
   normalizeToolUpdate?(update: ToolCallUpdate): ToolCallUpdate
   toolName?(update: ToolCallUpdate): string | undefined
@@ -141,6 +152,8 @@ export type AcpDialect = {
   modelEfforts?(model: ModelInfo): AcpAdvertisedEfforts
   /** Efforts of a listed model family that `models` advertises only as per-effort variants. */
   familyEfforts?(family: string, models: readonly ModelInfo[]): AcpAdvertisedEfforts | undefined
+  /** A saved model id the chat lists as another row and effort, e.g. a family's level id. */
+  listedSelection?: StructuredAgentListedSelection
   /** Native thinking choices remain valid across models; the agent clamps unsupported levels. */
   clampsUnlistedEffort?: true
   /** Opt-in because advertising forms changes agent behaviour; requests use the generic handlers. */
@@ -158,6 +171,12 @@ export type AcpDialect = {
   authenticationRequired?(error: AcpAgentError): boolean
   /** The agent dropped this session; only a new child can reopen it. */
   sessionLost?(error: AcpAgentError, sessionId: string): boolean
+  /** A session loss on a resumed session proves the saved provider session cannot be resumed again. */
+  replacesPoisonedSession?(error: Error): boolean
+  /** Some failed turns only make the conversation unusable if it was resumed. */
+  sessionLossNeedsResume?(error: Error): boolean
+  /** Rejects a config-option value the agent reported (e.g. an internal display enum); returns reason. */
+  invalidOptionValue?(key: string, value: string): string | undefined
   hookBlock?(meta: unknown): AcpHookBlock | undefined
   failedTurnText?(stopReason: string): string
   compactionReply?(text: string): AcpCompactionReply | undefined
@@ -191,3 +210,27 @@ export type AcpDialect = {
 export type AcpChildStops = { subagents: boolean; backgroundTasks: boolean }
 
 export const GENERIC_ACP_DIALECT: AcpDialect = {}
+
+export type AcpListedModelChoice = { id: string; label: string; description?: string }
+
+export type AcpModelVariantFamilies = {
+  collapseChoices(models: readonly AcpListedModelChoice[]): AcpListedModelChoice[]
+  splitCurrent(
+    modelId: string,
+    rawModels: readonly AcpListedModelChoice[]
+  ): { model: string; effort: string } | null
+  resolveModelId(
+    family: string,
+    effort: string | undefined,
+    rawModels: readonly AcpListedModelChoice[],
+    currentRawModel?: string
+  ): string | null
+  efforts(
+    family: string,
+    rawModels: readonly AcpListedModelChoice[]
+  ): AcpAdvertisedEfforts | undefined
+  /** Pre-indexes variant efforts for all families in one pass when building a model menu. */
+  effortsByFamily?(
+    rawModels: readonly AcpListedModelChoice[]
+  ): ReadonlyMap<string, AcpAdvertisedEfforts>
+}

@@ -7,9 +7,34 @@ import type {
 } from '../records/runtime-terminal-state-records'
 
 import { questionAnswerWaitPrefix } from '../../orchestration/mailbox/questions/question-answer-delivery'
+import { UnreachableCoordinatorNotice } from '../../orchestration/mailbox/notifications/unreachable-coordinator-notice'
+import { getRuntimeDesktopSurface } from '../../construction/runtime-desktop-surface'
+import { structuredMailboxCustody } from '../../orchestration/mailbox/routing/structured-session-mail-target'
 const DISCONNECTED_PTY_RECORD_MAX = 128
 
 export abstract class TopoRuntimeWithRefreshFloatingWorkspacePtyLiveness extends TopoRuntimeWithRefreshPtyWorktreeRecordsWithControllerInventory {
+  private readonly unreachableCoordinatorNotice = new UnreachableCoordinatorNotice({
+    getUnreadMessages: (handle, types) =>
+      this._orchestrationDb?.getUnreadMessages(handle, types) ?? [],
+    resolveTerminal: (handle) => this.orchestrationMailboxDeliveryTarget.resolveTerminal(handle),
+    custody: (handle) => structuredMailboxCustody(handle, this._orchestrationDb),
+    hasWaiters: (handle) => (this.messageWaiters.get(handle)?.size ?? 0) > 0,
+    notify: ({ title, body }) => {
+      try {
+        getRuntimeDesktopSurface().showNotification({ title, body })
+      } catch {
+        // Headless runtimes still relay it to paired phones.
+      }
+      this.mobileNotifications.dispatch({
+        type: 'notification',
+        source: 'agent-task-complete',
+        title,
+        body,
+        emittedAt: Date.now()
+      })
+    }
+  })
+
   protected refreshFloatingWorkspacePtyLiveness(): Set<string> | null {
     const controller = this.ptyController
     if (!controller?.hasPty) {
@@ -193,5 +218,6 @@ export abstract class TopoRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
       this.messageWaiters.notifyPrefix(questionAnswerWaitPrefix(handle.slice('dispatch:'.length)))
     }
     this.orchestrationMailboxNotifications.notifyMessageArrived(handle, messageType)
+    this.unreachableCoordinatorNotice.observeArrival(handle, messageType)
   }
 }

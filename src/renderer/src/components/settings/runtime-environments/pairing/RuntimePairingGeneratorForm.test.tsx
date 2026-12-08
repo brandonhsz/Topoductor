@@ -30,6 +30,8 @@ function renderForm(
         generatedAddress={generated?.address ?? null}
         linkExpiry={linkExpiry}
         onIntentChange={vi.fn()}
+        access="full"
+        onAccessChange={vi.fn()}
         onSelectedAddressChange={vi.fn()}
         onRefreshNetworkInterfaces={vi.fn()}
         onGenerate={vi.fn()}

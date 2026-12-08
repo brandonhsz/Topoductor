@@ -200,6 +200,12 @@ const COPY: Record<AgentSessionFailureCopyId, (values: AgentSessionFailureCopyVa
       'session.failure.sessionNotRestored',
       "{{agent}} couldn't reopen its earlier session, so this chat continues in a new one. {{agent}} doesn't remember the earlier messages.",
       values
+    ),
+  sessionBackendChanged: (values) =>
+    translate(
+      'session.failure.sessionBackendChanged',
+      AGENT_SESSION_FAILURE_COPY.sessionBackendChanged,
+      values
     )
 }
 

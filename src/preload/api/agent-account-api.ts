@@ -1,3 +1,4 @@
+import type { AntigravityAccountSelectionChange } from '../../shared/antigravity-account-types'
 import type {
   ClaudeAccountSelectionChange,
   ClaudeRateLimitAccountsState,
@@ -92,4 +93,9 @@ export type ZcodePlanCredentialsApi = {
 
 export type CodexConfigSyncApi = {
   status: () => Promise<CodexConfigSyncStatus>
+}
+
+export type AntigravityAccountsApi = {
+  /** A CLI or another client switched agy's login on this desktop's host. */
+  onSelectedElsewhere: (callback: (change: AntigravityAccountSelectionChange) => void) => () => void
 }

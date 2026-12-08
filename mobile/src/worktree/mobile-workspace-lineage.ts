@@ -177,7 +177,15 @@ export function getMobileOccurrenceRows(
   collapsedGroups: ReadonlySet<string>,
   hostContextOf: WorktreeHostContextOf = NO_WORKTREE_HOST_CONTEXT
 ): WorkspaceListItem[] {
-  return getExpandedWorktreeOccurrences(plan.bySection.get(sectionKey) ?? [], (worktree) =>
+  const occurrences = plan.bySection.get(sectionKey) ?? []
+  const delegatedCountByParent = new Map<string, number>()
+  for (const occurrence of occurrences) {
+    if (occurrence.parent && occurrence.row.delegated === true) {
+      const parentKey = occurrence.parent.key
+      delegatedCountByParent.set(parentKey, (delegatedCountByParent.get(parentKey) ?? 0) + 1)
+    }
+  }
+  return getExpandedWorktreeOccurrences(occurrences, (worktree) =>
     collapsedGroups.has(getMobileWorkspaceLineageGroupKey(worktree))
   ).map((occurrence) => ({
     row: occurrence.row,
@@ -186,6 +194,9 @@ export function getMobileOccurrenceRows(
       sectionListKey: occurrence.key,
       lineageDepth: occurrence.depth,
       lineageChildCount: occurrence.childCount,
+      ...(delegatedCountByParent.has(occurrence.key)
+        ? { lineageDelegatedChildCount: delegatedCountByParent.get(occurrence.key) }
+        : {}),
       lineageCollapsed:
         occurrence.childCount > 0 &&
         collapsedGroups.has(getMobileWorkspaceLineageGroupKey(occurrence.row)),

@@ -7,6 +7,7 @@ import type { RuntimeWorktreePsSummary } from '../../../../shared/runtime-worktr
 import { folderWorkspaceToWorktree } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { getWorkspaceAttachments } from '../../../../shared/workspace-attachments/workspace-attachments'
 import { getWorkspaceRowKindFacts } from '../../../../shared/worktree/workspace-kinds'
+import { delegatedLineageFact } from '../../../../shared/worktree/delegated-lineage'
 import { readWorkspaceReviewPR } from '../../../../shared/sidebar-list/workspace-review-facts'
 import { withOwnerRepos } from '../../../../shared/sidebar-list/workspace-rows'
 import { UNCACHED_LINKED_PR_STATE } from '../../../../shared/runtime-worktree-contracts'
@@ -69,6 +70,10 @@ export function buildRuntimeWorktreePsSummaries(args: {
       (!worktree.instanceId || recordedCrossStoreParent.childInstanceId === worktree.instanceId)
         ? recordedCrossStoreParent
         : undefined
+    const folderLineageRecord = workspaceLineage?.[worktreeWorkspaceKey(worktree.id)]
+    const folderLineage = workspaceLineage
+      ? folderLineageEdgeOf(folderLineageRecord, worktree.instanceId)
+      : undefined
     const priorWorktreeIds = meta?.priorWorktreeIds ?? worktree.priorWorktreeIds
     const hostId = meta?.hostId ?? worktree.hostId
     setPsSummary(summaries, {
@@ -102,14 +107,12 @@ export function buildRuntimeWorktreePsSummaries(args: {
         ? { lineageInferred: true as const }
         : {}),
       ...(crossStoreParent ? { crossStoreParent } : {}),
-      ...(workspaceLineage
-        ? {
-            workspaceLineage: folderLineageEdgeOf(
-              workspaceLineage[worktreeWorkspaceKey(worktree.id)],
-              worktree.instanceId
-            )
-          }
-        : {}),
+      ...(folderLineage !== undefined ? { workspaceLineage: folderLineage } : {}),
+      ...delegatedLineageFact([
+        lineage,
+        folderLineage ? folderLineageRecord : null,
+        crossStoreParent
+      ]),
       displayName: worktree.displayName,
       workspaceStatus: meta?.workspaceStatus ?? DEFAULT_WORKSPACE_STATUS_ID,
       sortOrder: meta?.sortOrder ?? 0,

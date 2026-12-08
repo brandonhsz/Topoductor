@@ -206,7 +206,7 @@ export class AgentHookResultRetryScheduler {
   ): void {
     if (
       original.payload.lastAssistantMessage ||
-      !hasPendingAgentResultText(source, body) ||
+      !hasPendingAgentResultText(source, body, original.payload.state) ||
       attempt > ASSISTANT_MESSAGE_RETRY_ATTEMPTS
     ) {
       return

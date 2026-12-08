@@ -22,9 +22,13 @@ import { acpAgentName } from './acp-structured-agent-definitions'
 import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import { acpLaneChildWorkDelivery } from '../journal/acp-lane-child-work-delivery'
 import { NO_ACP_CHILD_STOPS } from '../turns/acp-structured-child-stop'
-import { prepareAcpStructuredLaunch } from '../launch/acp-structured-launch-preparation'
+import {
+  currentAcpLaunchAccount,
+  prepareAcpStructuredLaunch
+} from '../launch/acp-structured-launch-preparation'
+import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
-import { acpLaunchPermissionModes } from '../launch/acp-launch-permission-modes'
+import { acpAnswersRequests, acpLaunchPermissionModes } from '../launch/acp-launch-permission-modes'
 import { AcpStructuredPrompts } from '../requests/acp-structured-prompts'
 import { AcpLoadHistory } from '../history/acp-history-replay'
 import { asReattachHistory } from '../history/acp-reattach-history'
@@ -42,16 +46,14 @@ export async function acquireAcpStructuredSession(input: {
   generation: string
   /** Checked until spawn; afterward `track` gives cancellation the connection. */
   abandoned: () => boolean
-  track: (connection: AcpStructuredConnection) => void
+  track: (connection: AcpStructuredConnection, launch: AcpStructuredLaunch) => void
   onExit: (session: AcpStructuredChild | null) => void
   /** Protocol loss may precede process exit; null means startup has not produced a session. */
   onConnectionLost: (session: AcpStructuredChild | null, error: Error) => void
+  poisoned?: { has: (id: string) => boolean; clear: (id: string) => void }
   onSettled: AcpStructuredTurnsDeps['settle']
   forceClose: (sessionId: string, reason: string) => void
-}): Promise<{
-  acquisition: AgentSessionAcquisition
-  session: AcpStructuredChild
-}> {
+}): Promise<{ acquisition: AgentSessionAcquisition; session: AcpStructuredChild }> {
   const { acquire, deps, generation } = input
   const agentName = acpAgentName(deps.spec.agent)
   const logger = deps.logger ?? createStructuredAgentSessionLogger()
@@ -96,14 +98,11 @@ export async function acquireAcpStructuredSession(input: {
   const connect = spec.privateTempDirectory
     ? await acpPrivateTempConnect(deps, closedBeforeSpawn)
     : deps.connect
+  // The last wait before the synchronous spawn.
+  const spawning = await currentAcpLaunchAccount(launch, closedBeforeSpawn)
+  const { command, args, cwd, env, envToDelete } = launch
   const connection = connect(
-    {
-      command: launch.command,
-      args: launch.args,
-      cwd: launch.cwd,
-      env: launch.env,
-      envToDelete: launch.envToDelete
-    },
+    { command, args, cwd, env, envToDelete },
     {
       clientInfo: acpClientInfo(spec),
       clientCapabilities: spec.dialect.clientCapabilities,
@@ -116,7 +115,7 @@ export async function acquireAcpStructuredSession(input: {
         }
         // Do not auto-approve questions or permissions enforced by the agent's own mode.
         const claimed = spec.dialect.request?.('session/request_permission', request)
-        if (launch.fullAccess && !spec.permissionModeConfig && !claimed) {
+        if (launch.fullAccess && acpAnswersRequests(spec) && !claimed) {
           const allow = request.options.find((option) => option.kind === 'allow_once')
           if (allow) {
             return { outcome: { outcome: 'selected', optionId: allow.optionId } }
@@ -156,7 +155,7 @@ export async function acquireAcpStructuredSession(input: {
     options.applied.set('permissionMode', launch.fullAccess ? 'full-access' : 'ask')
   }
   // From here, cancellation closes this connection even before exit is proven.
-  input.track(connection)
+  input.track(connection, spawning)
   connection.subscribe((event: AcpSessionEvent) =>
     whenLane(() => {
       if (slot.lane) {
@@ -295,7 +294,8 @@ export async function acquireAcpStructuredSession(input: {
           }
         },
         onSettled: input.onSettled,
-        onSessionLost: (error) => input.onConnectionLost(child, error)
+        onSessionLost: (error) => input.onConnectionLost(child, error),
+        poisoned: input.poisoned
       }),
     dispose: () => {
       slot.lane?.dispose()
@@ -305,7 +305,12 @@ export async function acquireAcpStructuredSession(input: {
   session = child
   assertAcpStartingSession(child, input.abandoned)
   return {
-    acquisition: { process, acquisitionGeneration: generation },
+    acquisition: {
+      process,
+      acquisitionGeneration: generation,
+      // The chat keeps the home this launch moved it to.
+      ...(launch.launchedAccountHome ? { movedAccountHome: launch.launchedAccountHome } : {})
+    },
     session: child
   }
 }

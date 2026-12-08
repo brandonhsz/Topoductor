@@ -17,9 +17,10 @@ export function getUsageProviderAccountsSectionId(
       return 'accounts-minimax'
     case 'grok':
       return 'accounts-grok'
+    case 'antigravity':
+      return 'accounts-antigravity'
     case 'cursor':
       return 'accounts-cursor'
-    case 'antigravity':
     case 'kimi':
     case 'muse':
       // These CLIs keep their own credentials; Topo has no account settings for them.

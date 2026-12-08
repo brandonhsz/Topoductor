@@ -17,7 +17,10 @@ import {
 import { RuntimeAddServerDialog } from '../pairing/runtime-add-server-dialog'
 import { RuntimeDefaultHostRow } from './runtime-default-host-row'
 import { RuntimeInstallServerDialog } from '../managed-servers/runtime-install-server-dialog'
-import { RuntimeServerList } from '../server-rows/runtime-server-list'
+import { RuntimeServerList, type RuntimeServerListProps } from '../server-rows/runtime-server-list'
+import { ConnectionsMap } from '../connections-map/ConnectionsMap'
+import { ServersViewToggle } from '../connections-map/ServersViewToggle'
+import { useServersViewMode } from '../connections-map/use-servers-view-mode'
 import { useRuntimeServersPage } from '../runtime-servers-page-context'
 import { WslHostsSection } from '../../wsl/hosts/WslHostsSection'
 import { useManagedServerCatalog } from '../managed-servers/use-managed-server-catalog'
@@ -52,6 +55,7 @@ export function RuntimeEnvironmentsPane({
     (state) => state.setRemoteServerUpdateDialogOpen
   )
   const consumedAddServerIntentSignalRef = useRef(0)
+  const [viewMode, setViewMode] = useServersViewMode()
   const {
     environments,
     isLoading,
@@ -184,6 +188,35 @@ export function RuntimeEnvironmentsPane({
     })
   }
 
+  const serverListProps: RuntimeServerListProps = {
+    environments,
+    detailsByEnvironmentId,
+    activeRuntimeEnvironmentId: settings.activeRuntimeEnvironmentId,
+    remoteServerUpdates,
+    remoteServerUpdatesRunning,
+    connectingId,
+    switchingValue,
+    disconnectingId,
+    removingId,
+    isBusy,
+    managedCatalog,
+    onOpenUpdate: () => setRemoteServerUpdateDialogOpen(true),
+    onConnect: (environment) => void connectEnvironment(environment),
+    onDisconnect: (environment) => void disconnectEnvironment(environment),
+    onRemove: (environment) => {
+      setRemoveError(null)
+      setPendingRemove(environment)
+    },
+    onMakeDefault: (environment) => requestSwitch(environment.id),
+    onCheckForUpdates: (options) => {
+      setRemoteServerUpdateDialogOpen(true)
+      void refreshRemoteServerUpdates(options)
+    },
+    onRecheck: () => void loadEnvironments(),
+    rechecking: isLoading,
+    onChanged: reloadAll
+  }
+
   return (
     <SearchableSetting
       title={searchEntry.title}
@@ -199,34 +232,21 @@ export function RuntimeEnvironmentsPane({
         onValueChange={requestSwitch}
       />
 
-      <RuntimeServerList
-        environments={environments}
-        detailsByEnvironmentId={detailsByEnvironmentId}
-        activeRuntimeEnvironmentId={settings.activeRuntimeEnvironmentId}
-        remoteServerUpdates={remoteServerUpdates}
-        remoteServerUpdatesRunning={remoteServerUpdatesRunning}
-        connectingId={connectingId}
-        switchingValue={switchingValue}
-        disconnectingId={disconnectingId}
-        removingId={removingId}
-        isBusy={isBusy}
-        managedCatalog={managedCatalog}
-        onOpenUpdate={() => setRemoteServerUpdateDialogOpen(true)}
-        onConnect={(environment) => void connectEnvironment(environment)}
-        onDisconnect={(environment) => void disconnectEnvironment(environment)}
-        onRemove={(environment) => {
-          setRemoveError(null)
-          setPendingRemove(environment)
-        }}
-        onMakeDefault={(environment) => requestSwitch(environment.id)}
-        onCheckForUpdates={(options) => {
-          setRemoteServerUpdateDialogOpen(true)
-          void refreshRemoteServerUpdates(options)
-        }}
-        onRecheck={() => void loadEnvironments()}
-        rechecking={isLoading}
-        onChanged={reloadAll}
-      />
+      <div className="space-y-3">
+        {environments.length > 0 ? (
+          <div className="flex justify-end">
+            <ServersViewToggle mode={viewMode} onModeChange={setViewMode} />
+          </div>
+        ) : null}
+        {viewMode === 'map' && environments.length > 0 ? (
+          // Keeps the managed-servers deep link landing on this section in map view.
+          <div data-settings-section="managed-servers" className="scroll-mt-8">
+            <ConnectionsMap {...serverListProps} showPhones={allowLocalRuntime} />
+          </div>
+        ) : (
+          <RuntimeServerList {...serverListProps} />
+        )}
+      </div>
 
       {managedCatalog.loadFailed ? (
         <p className="text-xs text-destructive">

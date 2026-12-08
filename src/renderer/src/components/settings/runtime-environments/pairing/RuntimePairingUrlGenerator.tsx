@@ -4,6 +4,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import type { RuntimeAccessGrant } from '../../../../../../shared/runtime-access-grants'
 import { Label } from '../../../ui/label'
 import { RuntimeAccessGrantList } from './RuntimeAccessGrantList'
+import { DeviceApprovalsSection } from './device-approvals-section'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { RuntimePairingGeneratorForm } from './RuntimePairingGeneratorForm'
@@ -18,6 +19,8 @@ import {
 } from './runtime-pairing-link-state'
 import { useRuntimePairingLinkExpiry } from './use-runtime-pairing-link-expiry'
 import { useRuntimePairingUrlCopy } from './use-runtime-pairing-url-copy'
+import { useRuntimeAccessGrantMode } from './use-runtime-access-grant-mode'
+import type { RuntimeAccessMode } from '../../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 
 type RuntimePairingUrlGeneratorProps = {
   framed?: boolean
@@ -49,6 +52,7 @@ export function RuntimePairingUrlGenerator({
     runtimePairingLinkCache.runtimePairingDeviceId
   )
   const [expiresAt, setExpiresAt] = useState(runtimePairingLinkCache.expiresAt)
+  const [access, setAccess] = useState<RuntimeAccessMode>('full')
   const [runtimeAccessGrants, setRuntimeAccessGrants] = useState<RuntimeAccessGrant[]>([])
   const [isLoadingAccessGrants, setIsLoadingAccessGrants] = useState(false)
   const [refreshingNetworkInterfaces, setRefreshingNetworkInterfaces] = useState(false)
@@ -181,7 +185,8 @@ export function RuntimePairingUrlGenerator({
         address,
         rotate: true,
         // Send declared reach with the address; loopback alone cannot distinguish local-only intent from a tunnel frontend.
-        reach: runtimePairingReachForIntent(intent)
+        reach: runtimePairingReachForIntent(intent),
+        access
       })
       if (!result.available) {
         clearGeneratedUrls()
@@ -293,6 +298,11 @@ export function RuntimePairingUrlGenerator({
     }
   }
 
+  const { changingAccessGrantId, changeGrantAccess } = useRuntimeAccessGrantMode(
+    mountedRef,
+    loadRuntimeAccessGrants
+  )
+
   const linkExpiry = useRuntimePairingLinkExpiry({
     expiresAt,
     grantId: runtimePairingDeviceId,
@@ -363,6 +373,14 @@ export function RuntimePairingUrlGenerator({
           generatedAddress={generatedAddress}
           linkExpiry={linkExpiry}
           onIntentChange={updateIntent}
+          access={access}
+          onAccessChange={(next) => {
+            // A link already shown was minted with the previous access.
+            if (next !== access) {
+              clearGeneratedUrls()
+            }
+            setAccess(next)
+          }}
           onSelectedAddressChange={updateSelectedAddress}
           onRefreshNetworkInterfaces={() => void loadNetworkInterfaces({ showToastOnError: true })}
           onGenerate={() => void generateRuntimePairingUrl()}
@@ -377,7 +395,10 @@ export function RuntimePairingUrlGenerator({
         isLoading={isLoadingAccessGrants}
         revokingGrantId={revokingGrantId}
         onRevoke={(grant) => void revokeRuntimeAccess(grant)}
+        changingAccessGrantId={changingAccessGrantId}
+        onAccessChange={(grant, next) => void changeGrantAccess(grant, next)}
       />
+      <DeviceApprovalsSection className="border-t border-border/40 pt-3" />
     </div>
   )
 }

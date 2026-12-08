@@ -247,6 +247,13 @@ export function MobileNativeChatNoticeRow({
           )}
         </Text>
       )
+    case 'account-switch':
+      // Why: the phone has no switch copy yet; the frame's own sentence says the same.
+      return (
+        <Text selectable={INLINE_TEXT_SELECTION} style={aside}>
+          {notice.text}
+        </Text>
+      )
     case 'plan':
       return (
         <View style={styles.card}>

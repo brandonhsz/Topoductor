@@ -1,13 +1,8 @@
-import {
-  localAccountRuntimeTargetKey,
-  type LocalAccountRuntimeTarget
-} from '../../../shared/local-account-runtime'
 import type { BrowserWindow } from 'electron'
 import { hasMiniMaxSessionCookie } from '../../minimax/minimax-cookie-store'
 import { hasMiniMaxApiKey } from '../../minimax/minimax-api-key-store'
 import { hasZcodePlanApiKey } from '../../zcode/zcode-plan-api-key-store'
 import { RateLimitServiceAccountRefresh } from './service-account-refresh'
-import type { AntigravityAccountUsageRecorder } from '../providers/antigravity/antigravity-account-usage'
 import {
   type CodexAccountSelectionTarget,
   normalizeCodexAccountSelectionTarget
@@ -18,8 +13,8 @@ import type {
   ClaudeAuthPreparationResolver,
   OpenCodeGoRateLimitConfig,
   MiniMaxRateLimitConfig,
-  AntigravityUsageEnabledResolver,
   MuseUsageEnabledResolver,
+  AntigravityUsageEnabledResolver,
   ZcodePlanRateLimitConfig,
   GeminiCliOAuthEnabledResolver,
   InactiveCodexAccountInfo
@@ -31,6 +26,10 @@ import {
 import type { InactiveClaudeAccount } from '../providers/claude/claude-managed-account-usage'
 import type { RateLimitState } from '../../../shared/rate-limit-types'
 import type { NetworkProxySettings } from '../../../shared/network-proxy'
+import {
+  localAccountRuntimeTargetKey,
+  type LocalAccountRuntimeTarget
+} from '../../../shared/local-account-runtime'
 
 export class RateLimitService extends RateLimitServiceAccountRefresh {
   setCodexHomePathResolver(resolver: CodexHomePathResolver): void {
@@ -73,30 +72,28 @@ export class RateLimitService extends RateLimitServiceAccountRefresh {
     this.geminiCliOAuthEnabledResolver = resolver
   }
 
+  setMuseUsageEnabledResolver(resolver: MuseUsageEnabledResolver): void {
+    this.museUsageEnabledResolver = resolver
+  }
+
   setAntigravityUsageEnabledResolver(resolver: AntigravityUsageEnabledResolver): void {
     this.antigravityUsageEnabledResolver = resolver
   }
 
   setAntigravityFetchTarget(target: LocalAccountRuntimeTarget): void {
-    if (
-      localAccountRuntimeTargetKey(target) ===
-      localAccountRuntimeTargetKey(this.antigravityFetchTarget)
-    ) {
+    const changed =
+      localAccountRuntimeTargetKey(this.antigravityFetchTarget) !==
+      localAccountRuntimeTargetKey(target)
+    this.antigravityFetchTarget = target
+    if (!changed) {
       return
     }
-    this.antigravityFetchTarget = { ...target }
+    this.abortAntigravityUsageFetch()
     this.antigravityFetchGeneration += 1
-    this.antigravityAccounts = []
     this.activeFailureStreakByProvider.antigravity = 0
-    this.updateState({ ...this.state, antigravity: null })
-  }
-
-  setAntigravityAccountUsageRecorder(recorder: AntigravityAccountUsageRecorder): void {
-    this.antigravityAccountUsageRecorder = recorder
-  }
-
-  setMuseUsageEnabledResolver(resolver: MuseUsageEnabledResolver): void {
-    this.museUsageEnabledResolver = resolver
+    if (this.state.antigravity !== null) {
+      this.updateState({ ...this.state, antigravity: null })
+    }
   }
 
   setNetworkProxySettingsResolver(resolver: () => NetworkProxySettings): void {
@@ -201,7 +198,7 @@ export class RateLimitService extends RateLimitServiceAccountRefresh {
         this.inactiveCodexCache,
         this.inactiveCodexFetching
       ),
-      antigravityAccounts: this.antigravityAccounts
+      antigravityAccounts: []
     }
   }
 }

@@ -5,6 +5,19 @@ import type {
 } from './run-completion-watcher'
 import type { AutomationRunOutputSnapshot } from '../../shared/automations/history/automation-run'
 import {
+  createInputWait,
+  endRestoredWait,
+  isGraphUnavailable,
+  isHooksReviewPrompt,
+  isTerminalWaitTimeout,
+  isTuiIdleSatisfiedNow,
+  restoredWaitProbeMs,
+  sleep,
+  waitForAgentStart,
+  waitWhileBlocked,
+  type InputWait
+} from './terminal-run-probes'
+import {
   AUTOMATION_RUN_FAILURE_COPY,
   automationRunFailure,
   type AutomationRunFailure
@@ -23,9 +36,6 @@ import { readProvenTerminalExit } from '../runtime/terminal/wait/terminal-wait-r
 const TERMINAL_SNAPSHOT_LIMIT = 2_000
 
 const AGENT_EVIDENCE_POLL_INTERVAL_MS = 1_000
-const AGENT_START_POLL_INTERVAL_MS = 250
-/** Stay below the runtime's 2s fallback to avoid starting a foreground-process poll. */
-const AGENT_START_PROBE_TIMEOUT_MS = 250
 /** Allow prompt submission delays and SSH startup before declaring the agent unstarted. */
 const AGENT_START_DEADLINE_MS = 2 * 60 * 1000
 /** How long the agent's own `done` must stand before it settles a run whose screen never reads
@@ -120,72 +130,10 @@ async function settleIdlePane(
   return null
 }
 
-function isTerminalWaitTimeout(error: unknown): boolean {
-  return error instanceof Error && error.message === 'timeout'
-}
-
-function isGraphUnavailable(error: unknown): boolean {
-  return error instanceof Error && error.message === 'runtime_unavailable'
-}
-
-async function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  await new Promise<void>((resolve, reject) => {
-    if (signal.aborted) {
-      reject(new Error('request_aborted'))
-      return
-    }
-    const onAbort = (): void => {
-      clearTimeout(timer)
-      reject(new Error('request_aborted'))
-    }
-    const timer = setTimeout(() => {
-      signal.removeEventListener('abort', onAbort)
-      resolve()
-    }, ms)
-    signal.addEventListener('abort', onAbort, { once: true })
-  })
-}
-
-/** Reuse runtime idle detection across sticky status, pane titles and ready shell prompts. */
-async function isTuiIdleSatisfiedNow(
-  runtime: AutomationRunTerminalHost,
-  handle: string,
-  signal: AbortSignal
-): Promise<boolean> {
-  try {
-    const wait = await runtime.waitForTerminal(handle, {
-      condition: 'tui-idle',
-      timeoutMs: AGENT_START_PROBE_TIMEOUT_MS,
-      signal
-    })
-    return wait.satisfied
-  } catch (error) {
-    if (isTerminalWaitTimeout(error)) {
-      return false
-    }
-    throw error
-  }
-}
-
-async function waitForAgentStart(
-  runtime: AutomationRunTerminalHost,
-  handle: string,
-  signal: AbortSignal,
-  deadlineAt: number
-): Promise<boolean> {
-  while (Date.now() < deadlineAt) {
-    await sleep(AGENT_START_POLL_INTERVAL_MS, signal)
-    if (!(await isTuiIdleSatisfiedNow(runtime, handle, signal))) {
-      return true
-    }
-  }
-  return false
-}
-
 export const AGENT_HOOKS_REVIEW_BLOCKED_ERROR = AUTOMATION_RUN_FAILURE_COPY.hooksReviewBlocked
 
 function describeBlockedAgent(blockedReason: string): AutomationRunFailure {
-  return blockedReason === 'agent-hooks-review-prompt'
+  return isHooksReviewPrompt(blockedReason)
     ? automationRunFailure('hooksReviewBlocked')
     : { error: `Automation agent is blocked: ${blockedReason}.` }
 }
@@ -242,13 +190,22 @@ export function createRuntimeAutomationRunTerminalObserver(
   return {
     resolveRunTerminal: (run) =>
       run.terminalPaneKey ? runtime.getTerminalHandleForPaneKey(run.terminalPaneKey) : null,
-    observeCompletion: async (handle, { signal, run }) => {
+    observeCompletion: async (handle, { signal, run, onWaitingForInput, inputWaitTimeoutMs }) => {
       const startedAt = Date.now()
       const runStartedAt = run?.startedAt ?? run?.dispatchedAt ?? startedAt
       const judged =
         evidence && run?.terminalPaneKey ? captureRunAgentTurn(evidence, run, runStartedAt) : null
+      const inputWait = createInputWait(run, onWaitingForInput, inputWaitTimeoutMs)
       try {
-        return await observeTerminalRun(runtime, handle, signal, judged, startedAt, runStartedAt)
+        return await observeTerminalRun(
+          runtime,
+          handle,
+          signal,
+          judged,
+          startedAt,
+          runStartedAt,
+          inputWait
+        )
       } finally {
         judged?.stop()
       }
@@ -262,7 +219,8 @@ async function observeTerminalRun(
   signal: AbortSignal,
   judged: JudgedRun | null,
   startedAt: number,
-  runStartedAt: number
+  runStartedAt: number,
+  inputWait: InputWait
 ): Promise<AutomationRunCompletionObservation> {
   // Without agent evidence, require a busy edge to exclude a previous run's idle state.
   if (!judged && (await isTuiIdleSatisfiedNow(runtime, handle, signal))) {
@@ -280,14 +238,30 @@ async function observeTerminalRun(
       )
     }
   }
-  const deadlineAt = startedAt + OBSERVE_DEADLINE_MS
+  let deadlineAt = startedAt + OBSERVE_DEADLINE_MS
   while (Date.now() < deadlineAt) {
     try {
+      const timeoutMs = restoredWaitProbeMs(inputWait) ?? (judged ? HELD_DONE_SETTLE_MS : null)
       const wait = await runtime.waitForTerminal(handle, {
         condition: 'tui-idle',
         signal,
-        ...(judged ? { timeoutMs: HELD_DONE_SETTLE_MS } : {})
+        ...(timeoutMs ? { timeoutMs } : {})
       })
+      if (!wait.satisfied && wait.blockedReason) {
+        const waited = await waitWhileBlocked(
+          runtime,
+          handle,
+          signal,
+          wait.blockedReason,
+          inputWait
+        )
+        if ('failure' in waited) {
+          return await buildUnobservedObservation(runtime, handle, waited.failure)
+        }
+        deadlineAt += waited.waitedMs
+        continue
+      }
+      endRestoredWait(inputWait)
       if (!judged || !wait.satisfied) {
         return await buildObservation(runtime, handle, wait)
       }
@@ -316,6 +290,7 @@ async function observeTerminalRun(
       if (signal.aborted || !isTerminalWaitTimeout(error)) {
         throw error
       }
+      endRestoredWait(inputWait)
       const held = judged
         ? judgeHeldRunTurn(
             judged.evidence,

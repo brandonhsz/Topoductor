@@ -1,8 +1,14 @@
 import type { MobileRelayStatusDetail } from '../../shared/remote-runtime/relay/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import type { RuntimePairingReach } from '../../shared/runtime-pairing-reach'
+import type { RuntimeAccessMode } from '../../shared/remote-runtime/pairing/runtime-access-mode'
 import type { MobileRelayMintFailure } from '../../shared/remote-runtime/relay/mobile-relay-mint-failure'
 import type { RuntimeAccessGrant } from '../../shared/runtime-access-grants'
+import type {
+  DeviceApprovalDecisionOutcome,
+  DeviceApprovalPolicy,
+  DeviceApprovalRequest
+} from '../../shared/remote-runtime/pairing/device-approval-contract'
 
 export type MobileApi = {
   listNetworkInterfaces: () => Promise<{
@@ -54,6 +60,7 @@ export type MobileApi = {
     address?: string
     rotate?: boolean
     reach?: RuntimePairingReach
+    access?: RuntimeAccessMode
   }) => Promise<
     | {
         available: false
@@ -82,6 +89,17 @@ export type MobileApi = {
   revokeDevice: (args: { deviceId: string }) => Promise<{ revoked: boolean }>
   listRuntimeAccessGrants: () => Promise<{ grants: RuntimeAccessGrant[] }>
   revokeRuntimeAccess: (args: { deviceId: string }) => Promise<{ revoked: boolean }>
+  setRuntimeAccess: (args: {
+    deviceId: string
+    access: RuntimeAccessMode
+  }) => Promise<{ updated: boolean }>
+  listDeviceApprovals: () => Promise<{ requests: DeviceApprovalRequest[] }>
+  decideDeviceApproval: (args: {
+    code: string
+    decision: 'approve' | 'deny'
+  }) => Promise<DeviceApprovalDecisionOutcome>
+  getDeviceApprovalPolicy: () => Promise<DeviceApprovalPolicy>
+  setDeviceApprovalPolicy: (policy: DeviceApprovalPolicy) => Promise<DeviceApprovalPolicy>
   getRelayStatus: () => Promise<MobileRelayStatusDetail>
   onRelayStatusChanged: (callback: (detail: MobileRelayStatusDetail) => void) => () => void
   consumePendingUnpairedDeviceAuthFailure?: () => Promise<boolean>

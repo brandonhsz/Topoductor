@@ -132,8 +132,10 @@ export type PersistedUIState = {
   _kimiStatusBarDefaultAdded?: boolean
   /** One-shot migration flag for adding the default-on MiniMax status item. */
   _minimaxStatusBarDefaultAdded?: boolean
-  /** One-shot migration flag for adding the default-on Antigravity status item. */
+  /** Legacy flag from before Antigravity usage was retired; kept for older builds sharing the profile. */
   _antigravityStatusBarDefaultAdded?: boolean
+  /** One-shot migration flag for restoring the default-on Antigravity status item after it was retired. */
+  _antigravityStatusBarDefaultRestored?: boolean
   /** One-shot migration flag for adding the default-on Grok status item. */
   _grokStatusBarDefaultAdded?: boolean
   /** One-shot migration flag for adding the default-on Cursor status item. */

@@ -36,7 +36,7 @@ import {
   LIST_TABLE_ROW_SELECTED_CLASS
 } from '@/lib/list-table-layout'
 
-type ArtifactRowAction = {
+export type ArtifactRowAction = {
   key: string
   label: string
   icon: LucideIcon
@@ -53,24 +53,34 @@ function artifactRowActions(
   deleteArtifact: (item: ArtifactListItem) => void,
   t: Translate = translate
 ): readonly ArtifactRowAction[] {
+  return artifactLinkRowActions(item.shareUrl, deleting, () => deleteArtifact(item), t)
+}
+
+/** Copy, open and delete for any artifact that lives at a URL. */
+export function artifactLinkRowActions(
+  url: string,
+  deleting: boolean,
+  onDelete: () => void,
+  t: Translate = translate
+): readonly ArtifactRowAction[] {
   return [
     {
       key: 'copy',
       label: t('auto.components.artifacts.copyLink', 'Copy link'),
       icon: Copy,
-      onSelect: () => void copyArtifactLink(item.shareUrl)
+      onSelect: () => void copyArtifactLink(url)
     },
     {
       key: 'open',
       label: t('auto.components.artifacts.openInBrowser', 'Open in browser'),
       icon: ExternalLink,
-      onSelect: () => openArtifactInBrowser(item.shareUrl)
+      onSelect: () => openArtifactInBrowser(url)
     },
     {
       key: 'delete',
       label: t('auto.components.artifacts.ArtifactsPage.deleteArtifact', 'Delete artifact'),
       icon: Trash2,
-      onSelect: () => deleteArtifact(item),
+      onSelect: onDelete,
       destructive: true,
       disabled: deleting
     }
@@ -103,6 +113,48 @@ export function ArtifactListRow({
   const rowActions = artifactRowActions(item, deleting, deleteArtifact, t)
 
   return (
+    <ArtifactRowFrame
+      actions={rowActions}
+      isSelected={isSelected}
+      showDivider={showDivider}
+      onActivate={() => selectArtifact(item.artifact.slug)}
+    >
+      <span className="min-w-0 truncate font-medium" title={name}>
+        {name}
+      </span>
+      <span className="min-w-0 truncate text-muted-foreground" title={typeLabel}>
+        {typeLabel}
+      </span>
+      <span className="min-w-0 truncate text-muted-foreground" title={sizeLabel}>
+        {sizeLabel}
+      </span>
+      <span className="min-w-0 truncate text-muted-foreground" title={updatedLabel}>
+        {updatedLabel}
+      </span>
+      <span className="min-w-0 truncate text-muted-foreground" title={expiryLabel}>
+        {expiryLabel}
+      </span>
+    </ArtifactRowFrame>
+  )
+}
+
+/** A table row with the same actions in its dropdown and its context menu. */
+export function ArtifactRowFrame({
+  actions,
+  isSelected,
+  showDivider,
+  onActivate,
+  children
+}: {
+  actions: readonly ArtifactRowAction[]
+  isSelected: boolean
+  showDivider: boolean
+  onActivate: () => void
+  /** The cells before the actions column. */
+  children: React.ReactNode
+}): React.JSX.Element {
+  const t = useTranslate()
+  return (
     // Non-modal, so scrolling is never blocked: windowing unmounting an open menu mid-scroll reads as dismissal.
     <ContextMenu>
       <ContextMenuTrigger asChild>
@@ -114,14 +166,14 @@ export function ArtifactListRow({
             if (isPortaledRowMenuClick(event)) {
               return
             }
-            selectArtifact(item.artifact.slug)
+            onActivate()
           }}
           onKeyDown={(event) => {
             if (!isRowActivationKey(event)) {
               return
             }
             event.preventDefault()
-            selectArtifact(item.artifact.slug)
+            onActivate()
           }}
           className={cn(
             ARTIFACTS_TABLE_GRID_CLASS,
@@ -130,21 +182,7 @@ export function ArtifactListRow({
             isSelected && LIST_TABLE_ROW_SELECTED_CLASS
           )}
         >
-          <span className="min-w-0 truncate font-medium" title={name}>
-            {name}
-          </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={typeLabel}>
-            {typeLabel}
-          </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={sizeLabel}>
-            {sizeLabel}
-          </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={updatedLabel}>
-            {updatedLabel}
-          </span>
-          <span className="min-w-0 truncate text-muted-foreground" title={expiryLabel}>
-            {expiryLabel}
-          </span>
+          {children}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button
@@ -159,7 +197,7 @@ export function ArtifactListRow({
               </Button>
             </DropdownMenuTrigger>
             <DropdownMenuContent align="end" className="w-48">
-              {rowActions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
+              {actions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
                 <Fragment key={key}>
                   {destructive ? <DropdownMenuSeparator /> : null}
                   <DropdownMenuItem
@@ -177,7 +215,7 @@ export function ArtifactListRow({
         </div>
       </ContextMenuTrigger>
       <ContextMenuContent className="w-48">
-        {rowActions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
+        {actions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
           <Fragment key={key}>
             {destructive ? <ContextMenuSeparator /> : null}
             <ContextMenuItem

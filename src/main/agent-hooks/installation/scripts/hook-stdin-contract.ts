@@ -164,3 +164,8 @@ export const WINDOWS_GIT_BASH_HOOK_ENVIRONMENT_GUARD = `if ${WINDOWS_HOOK_ENVIRO
 export const WINDOWS_POWERSHELL_HOOK_ENVIRONMENT_GUARD = `if (${WINDOWS_HOOK_ENVIRONMENT_VARS.map(
   (name) => `-not $env:${name}`
 ).join(' -or ')}) { exit 0 }`
+
+// Expand the endpoint path on CALL's second pass so percent signs in the path stay literal.
+// Clear any inherited curl config path so a fallback without endpoint.cmd never uses a stale token file.
+export const WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND =
+  'set "TOPO_AGENT_HOOK_CURL_CONFIG="\r\nif defined TOPO_AGENT_HOOK_ENDPOINT if exist "%TOPO_AGENT_HOOK_ENDPOINT%" call "%%TOPO_AGENT_HOOK_ENDPOINT%%" 2>nul'

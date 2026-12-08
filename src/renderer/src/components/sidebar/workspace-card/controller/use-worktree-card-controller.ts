@@ -111,6 +111,7 @@ export function useWorktreeCardController(props: ResolvedWorktreeCardProps) {
   const workspaceActions = useWorktreeCardWorkspaceActions({
     worktree,
     lineageChildCount: props.lineageChildCount,
+    lineageDelegatedChildCount: props.lineageDelegatedChildCount,
     lineageCollapsed: props.lineageCollapsed,
     onLineageToggle: props.onLineageToggle,
     isMultiSelected: props.isMultiSelected,

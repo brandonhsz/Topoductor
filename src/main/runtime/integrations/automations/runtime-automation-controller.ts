@@ -2,6 +2,7 @@ import { hostQualifiedRepoSelector } from '../../workspaces/catalog/runtime-repo
 import { RUNTIME_AUTOMATION_PATCH_KEYS } from './runtime-automation-patch-keys'
 import { parseExecutionHostId } from '../../../../shared/execution-host'
 import type { AutomationService } from '../../../automations/service'
+import { WorkflowAutomationService } from '../../../automations/workflow-automation-service'
 import type {
   Automation,
   AutomationUpdateInput
@@ -126,7 +127,9 @@ export class RuntimeAutomationController {
         rrule: input.rrule,
         dtstart: input.dtstart,
         enabled: input.enabled,
-        missedRunGraceMinutes: input.missedRunGraceMinutes
+        missedRunGraceMinutes: input.missedRunGraceMinutes,
+        inputWaitTimeoutMinutes: input.inputWaitTimeoutMinutes,
+        steps: input.steps
       },
       { destination: destination ?? input.destination, resolvedRepo: target.repo ?? undefined }
     )
@@ -209,6 +212,20 @@ export class RuntimeAutomationController {
       service: this.service,
       fence: () => this.assertOwner(id, expectedOwner, 'execute')
     })
+  }
+
+  /** Resume, cancel or approve one run of `automationId` under its owner fence. */
+  async controlRun(
+    automationId: string,
+    expectedOwner: AutomationOwnerPrecondition | undefined,
+    action: (service: WorkflowAutomationService) => Promise<AutomationRun>
+  ): Promise<AutomationRun> {
+    this.assertOwner(automationId, expectedOwner, 'execute')
+    const service = this.service
+    if (!(service instanceof WorkflowAutomationService)) {
+      throw new Error('runtime_unavailable')
+    }
+    return await action(service)
   }
 
   assertOwner(

@@ -50,11 +50,43 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
       'Drive every worker the same way whichever way it was started: the same orchestration verbs, the same handle. Mail, dispatch, worker-show, worker-read and the whole lifecycle behave identically. The start receipt records which one ran, for operators and telemetry.',
       'Not every worker has a terminal. Read output with worker-read --source auto or --source transcript, which always work; --source terminal is refused when there is none, and topo terminal verbs do not accept every worker handle. Nothing above needs you to know which kind you have — the orchestration verbs cover all of them.',
       '--on selects only the worker server; the Run and this command remain on the current Topo server.',
-      'With --on, use an exact remote selector, new-child or new-top-level (new-child and new-top-level need a remote --repo); new-child nests the server worktree under your workspace, or starts it top-level with a warning when that server is too old to nest across machines. Remote current is invalid.',
+      'With --on, use an exact remote selector, new-child or new-top-level (without --repo, new-child and new-top-level use the project on that server matching yours, and refuse when none or several match); new-child nests the server worktree under your workspace, or starts it top-level with a warning when that server is too old to nest across machines. Remote current is invalid.',
       '--retry-of needs --task naming the failed Task (--spec creates a new one) and does not inherit placement; repeat the intended --on/worktree and --agent/terminal choices.',
       '--spec-file reads the spec from a file (relative to the current directory) or stdin (-) on this machine, so quotes and backticks need no shell escaping.',
       '--keep-open keeps the worker open after it finishes, as worker-keep-open does right after start.',
       'The call exits 0 for ready, and in the concise view for a start whose turn was not yet observed (--full exits 1 for anything but ready). Failed or outcome_unknown exits 1 and JSON includes stage/failedStage, setup, effects, residualResources, and recovery commands when needed.'
+    ]
+  },
+  {
+    path: ['orchestration', 'delegate'],
+    summary: 'Run a task as an agent here or on a saved environment and get woken with its result',
+    usage:
+      'topo orchestration delegate (--spec <text> | --spec-file <path|->) --agent <agent> [--on <saved-environment>] [--repo <selector>] [--model <id>] [--effort <level>] [--worktree <current|selector|new-child|new-top-level>] [--name <name>] [--task-title <text>] [--setup <run|skip|inherit>] [--keep-open] [--timeout-ms <n>] [--from <handle>] [--retry-request <id>] [--json]',
+    allowedFlags: [
+      ...GLOBAL_FLAGS,
+      'spec',
+      'spec-file',
+      'agent',
+      'on',
+      'repo',
+      'model',
+      'effort',
+      'worktree',
+      'name',
+      'task-title',
+      'setup',
+      'keep-open',
+      'timeout-ms',
+      'from',
+      'retry-request'
+    ],
+    identityFlagRoles: { from: 'caller' },
+    notes: [
+      'worker-start --spec with placement chosen for you: you become the coordinator of its Run, so end your turn and Topo wakes you with worker_done (outcome and result) when the agent finishes, also after a restart.',
+      'With --on, the agent runs in a new worktree of the project on that environment matching yours (same git remote, then same name, then same folder name), nested under your workspace; pass --repo when none or several match.',
+      'Without --on it runs on this machine in a child worktree of yours, or in your own workspace for a folder project or a multi-repo folder workspace without --repo.',
+      'If your chat or terminal is gone when the result arrives, Topo keeps it in the Run inbox and notifies the user; any agent can take it over with run-use --id <run_id> then check, or read it with inbox --terminal run:<run_id> or worker-read --dispatch <dispatch_id>.',
+      'Receipts, failures and recovery are those of worker-start.'
     ]
   },
   {

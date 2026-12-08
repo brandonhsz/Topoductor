@@ -1,3 +1,4 @@
+import { agentChatPermissionModes } from '../permissions/agent-chat-permission-support'
 import {
   discoveredModel,
   structuredModelEfforts
@@ -97,8 +98,11 @@ export function agentPickerEntryOptions(
 }
 
 export function agentPickerPermissions(agent: TuiAgent, surface: AgentPickerSurface) {
-  return agentPermissionChoices(agent).filter(
-    (choice) => surface === 'chat' || agentPermissionHasTerminalChoice(agent, choice)
+  const chatModes = agentChatPermissionModes(agent)?.modes
+  return agentPermissionChoices(agent).filter((choice) =>
+    surface === 'chat'
+      ? choice === 'own' || !chatModes || chatModes.some((mode) => mode === choice)
+      : agentPermissionHasTerminalChoice(agent, choice)
   )
 }
 

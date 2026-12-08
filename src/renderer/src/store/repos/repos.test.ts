@@ -139,12 +139,14 @@ describe('repo slice runtime routing', () => {
 
     await store.getState().removeProject(remoteRepo.id, ownerOf(serverRepo))
 
-    expect(runtimeEnvironmentCall).toHaveBeenCalledWith({
-      selector: 'env-1',
-      method: 'terminal.stop',
-      params: { worktree: `id:${worktreeId}` },
-      timeoutMs: 15_000
-    })
+    expect(runtimeEnvironmentCall).toHaveBeenCalledWith(
+      expect.objectContaining({
+        selector: 'env-1',
+        method: 'terminal.stop',
+        params: { worktree: `id:${worktreeId}` },
+        timeoutMs: 15_000
+      })
+    )
     expect(ptyKill).toHaveBeenCalledWith('pty-local-stale')
     expect(ptyKill).not.toHaveBeenCalledWith('remote:term-1')
   })

@@ -34,7 +34,6 @@ import {
 import { pairScanStyles as styles } from '../src/pair-scan-styles'
 import {
   PAIRING_SUCCESS_HOLD_MS,
-  PairingProgress,
   SCAN_DECODE_BEAT_MS,
   ScanReticle,
   Step,
@@ -42,6 +41,7 @@ import {
 } from '../src/pairing/pairing-visuals'
 import { triggerSuccess } from '../src/platform/haptics'
 import { getPairingFailureMessage } from '../src/pairing/pairing-failure-message'
+import { PairingProgressOrApproval } from '../src/pairing/pairing-approval-waiting'
 
 // Bound initial pairing at ~25s (one connect timeout plus retry) so broken routes show an actionable error/log; live RPC retries indefinitely.
 const PAIRING_OVERALL_TIMEOUT_MS = 25_000
@@ -363,7 +363,8 @@ export default function PairScanScreen() {
 
       {status === 'connecting' && (
         <View style={styles.centered}>
-          <PairingProgress
+          <PairingProgressOrApproval
+            logs={logs}
             succeeded={paired}
             connectingLabel={t('app.pairScan.connecting', 'Connecting…')}
             labelStyle={styles.connectingText}

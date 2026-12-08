@@ -1,3 +1,4 @@
+import type { LinkedThreadRoute } from '../../../../../../../shared/linked-threads/linked-thread-worker'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import type {
   NativeChatMessage,
@@ -54,6 +55,8 @@ export type UseNativeChatLiveSessionArgs = {
   transcriptPath?: string | null
   /** Non-null routes reads/subscriptions to the owning remote host; null uses local IPC. */
   runtimeEnvironmentId?: string | null
+  /** A thread on a server this client is not paired with, read through a relay; it wins over runtimeEnvironmentId. */
+  linkedThread?: LinkedThreadRoute | null
   /** False suspends transcript IO while retaining the last committed session. */
   enabled?: boolean
 }

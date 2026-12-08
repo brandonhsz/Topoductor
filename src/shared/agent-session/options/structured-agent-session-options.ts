@@ -26,6 +26,7 @@ import type {
 } from './agent-session-options-result'
 import { labelFromModelId } from '../../model-id-label'
 import type { AgentSessionModelCatalogResult } from '../agent-session-wire'
+import { withCatalogListingFacts } from './structured-agent-session-catalog-listing-facts'
 import { listingVerifiedModelIds } from './structured-agent-session-listing-verified-ids'
 import {
   decodeStructuredAgentSessionOptionValue,
@@ -79,6 +80,8 @@ export type StructuredAgentSessionOptionState = {
   reportedEffort?: string
   /** The host is still listing models; it only keeps a seed from settling to built-in, since controls follow their data. */
   listingInProgress?: boolean
+  /** The latest listing failed because the agent isn't signed in, so no models can show yet. */
+  catalogSignedOut?: boolean
   fastModeRestricted?: boolean
 }
 
@@ -116,17 +119,7 @@ export function applyStructuredAgentSessionModelCatalog(
   options: { newLaunch: boolean; coherentCatalog?: boolean }
 ): StructuredAgentSessionOptionState {
   const installed = usesInstalledAgentModelCatalog(state.record.agent, options.coherentCatalog)
-  const listingInProgress = catalog.listingInProgress === true
-  const catalogNamesConfiguredModel =
-    catalog.origin === 'unknown' || catalog.unavailable
-      ? undefined
-      : catalog.listingNamesConfiguredModel
-  if (
-    Boolean(state.listingInProgress) !== listingInProgress ||
-    state.catalogNamesConfiguredModel !== catalogNamesConfiguredModel
-  ) {
-    state = { ...state, listingInProgress, catalogNamesConfiguredModel }
-  }
+  state = withCatalogListingFacts(state, catalog)
   if (state.catalogSource === 'live' && !installed) {
     return enrichStructuredAgentEfforts(state, catalog)
   }

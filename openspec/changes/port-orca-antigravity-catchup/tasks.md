@@ -155,3 +155,74 @@ API key sobre agy), `antigravity-model-listing` (`9b18f84bc6e`), `acp-reply-noti
 (`19b930e8d87`), y sobre todo `d7811d7b57f` (todo chat sobre agy, 121 archivos). Upstream terminó
 retirando el servidor ACP gestionado; Topo lo conserva. Portarlos exige decidir primero si Topo adopta
 esa arquitectura.
+
+## Lote 9 — sincronización del estado final de upstream (PR #73)
+
+En vez de cherry-picks (94 de 105 commits pedían resolución manual), se copia el estado actual de
+los módulos Antigravity de upstream, rebrandeado y con imports remapeados a las rutas de Topo.
+
+- [x] Lote 1 de archivos (138) y lote 2 (142, incluye 70 módulos auxiliares nuevos), sin imports rotos.
+- [x] Imports con alias `@/` remapeados (`lib/utils`, `hooks/use-now`, `lib/web-client-location`, …).
+- [x] Se sincronizan los módulos independientes del servidor gestionado: hook listener
+      (transcripts asíncronos, child work, eventos), diálogos ACP, compactación, credenciales
+      nativas, helpers de transcript y redacción de capacidades.
+- [~] Topo conserva su servidor ACP gestionado, así que el clúster de sign-in de upstream (era agy:
+  `antigravity-chat-sign-in`, `-sign-in-url`, `-sign-in-failure`, `-chat-account`,
+  `components/provider-accounts/*`), los scanners de ai-vault y los módulos de cuentas en
+  mobile se quedan en la versión de Topo.
+- [~] Podados ~125 módulos de upstream sin consumidores en Topo (cuentas agy, swarm/subagentes,
+  API key de chat, aprobaciones de workers, text tasks, relay móvil…) y los tests de upstream
+  que describen comportamiento que Topo aún no tiene. Lista en `excluded.txt` del lote.
+- [ ] Portarlos exige primero adoptar la arquitectura agy-only (sin servidor gestionado).
+- [ ] CI verde y merge.
+
+## Lote 10 — chats solo sobre agy (upstream `d7811d7b57f`)
+
+Se adopta la arquitectura de upstream en su estado de `d7811d7b57f` (no el upstream actual, cuya
+infraestructura exigiría ~900 módulos ajenos a Antigravity).
+
+- [x] Todo chat de Antigravity corre `agy acp`: la cuenta de Google usa el home de agy; Gemini
+      Enterprise, API key o gcloud usan un home propio de Topo. Los chats del servidor anterior
+      retoman sobre agy.
+- [x] Sign-in en la app con `agy acp --login` y el código pegado; se retiran el servidor ACP
+      gestionado, su descarga/actualización y el sign-in propio de Topo.
+- [x] Settings: un grupo de Antigravity (método de sign-in, cuentas de agy con Sign in y Add
+      account, runtime). Chat: chip del método y tira de sign-in con el código.
+- [x] Listado de modelos antes del primer turno, con motivo cuando espera.
+- [~] Quedan en la versión de Topo: almacén de credenciales síncrono, hooks nativos de Windows,
+  copia gestionada de agy, entrega de instrucciones por ACP, reinicio de chats inactivos tras
+  cambiar de cuenta (falta `releaseIdleSession`).
+- [x] CI verde y merge (#74).
+- [x] Siguiente: commits de Antigravity de upstream posteriores a `d7811d7b57f` (Lote 11).
+
+## Lote 11 — upstream `d7811d7b57f` → `4b75a7e070f` (2026-11-29)
+
+Se corta antes de #51255 (login vencido de agy), que sube las dependencias faltantes de ~80 a ~190.
+Excluidos: retiro de Gemini CLI (Topo lo conserva), open-in, memory upkeep, terminal, release,
+plugin prompt, AppImage env y el padding del launch card.
+
+- [x] Cambio de cuenta guardada de agy al instante; cada chat se mueve en su siguiente mensaje con
+      una nota en el chat.
+- [x] Títulos de chat con Antigravity (opt-in), fila del CLI de agy, filas de cuentas de agy como
+      las de Claude y Codex.
+- [x] Retirados: lectura de uso de Antigravity, agy headless para mensajes de commit y avatares,
+      instalación de agy por Topo.
+- [~] Fuera del lote por falta de infraestructura: cambio de cuenta desde el teléfono, preguntar o
+  mover terminales de agy no vistas al cambiar de cuenta, liberar chats limitados por cuota.
+- [x] CI verde y merge (#76).
+- [x] Siguiente: desde #51255 (Lote 12).
+
+## Lote 12 — upstream `4b75a7e070f` → `81406091854` (2026-12-02)
+
+Excluidos: relay y agente retenido, historial acotado en reemplazos (43e8b87), política general de
+proveedores ocultos o deshabilitados (89dc0c7, 12378da), hold de cuenta por límite de uso, avatares
+y bots, i18n de upstream.
+
+- [x] Login vencido de agy en cuentas y refresco del estado de sesión en todos los chats.
+- [x] Uso de Antigravity reactivado (carril propio) y agy headless para generación (toolFree).
+- [x] Sesiones ACP envenenadas, cursor de reanudación y aviso de agy desactualizado (< 1.5.15).
+- [x] Borrado de sesiones Antigravity en ai-vault con testigo; carrusel de imágenes en markdown.
+- [~] Fuera del lote: actualizar el CLI de agy desde la app y la comprobación de uso obsoleto
+  (#53790).
+- [ ] CI verde y merge.
+- [ ] Siguiente: posterior a `81406091854` (las dependencias faltantes suben a ~750).

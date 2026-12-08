@@ -121,6 +121,12 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
     '--extra-agent-args=<args> Extra agent arguments for fresh runs; empty clears',
   'workspace-mode': '--workspace-mode <mode> existing or new-per-run',
   'missed-run-grace-minutes': '--missed-run-grace-minutes <n> Missed-run grace window',
+  'input-wait-timeout-minutes':
+    '--input-wait-timeout-minutes <n> How long a run waits for your answer before it fails',
+  'steps-file':
+    '--steps-file <path>  JSON list of workflow steps (agent / approval); an empty list clears them',
+  'run-id': '--run-id <id>          Automation run id from topo automations runs',
+  choice: '--choice <name>        Approval choice to answer with',
   'value-stdin': '--value-stdin         Read set-value payload from stdin',
   'window-id': '--window-id <id>      Target a window id from list-windows',
   'window-index': '--window-index <n>   Target a window index from list-windows',

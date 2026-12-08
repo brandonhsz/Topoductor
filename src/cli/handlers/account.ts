@@ -43,12 +43,8 @@ import {
   formatDataAccounts
 } from './account-list-format'
 import { resolveOpenCodeLoginCommand } from './opencode-account-login-command'
-import {
-  listAgentAccounts,
-  readAntigravityAccountsForList,
-  removeAgentAccount,
-  selectAgentAccount
-} from './account-selection'
+import { listAgentAccounts, removeAgentAccount, selectAgentAccount } from './account-selection'
+import { readAntigravityAccountsForList } from './antigravity-account-host'
 import type { AntigravityAccountState } from '../../shared/antigravity-account-types'
 
 type AccountsListSnapshot = {

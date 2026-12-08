@@ -9,7 +9,7 @@ import type { StructuredAgentSessionAcquireInput } from '../../native-chat/agent
 import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
 import type { AcpStructuredLaunch } from './acp-structured-launch-resolution'
 import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
-import type { AcpLaunchSpec } from './acp-launch-contract'
+import type { AcpLaunchSpec, AcpPreparedAccount } from './acp-launch-contract'
 
 export function prepareAcpStructuredLaunch(
   deps: Pick<AcpStructuredSessionAdapterDeps, 'resolveLaunch'>,
@@ -32,12 +32,10 @@ export async function prepareAcpLaunch<
     env: Record<string, string>
     spec: AcpLaunchSpec
     antigravityChatAuth?: AntigravityChatAuthConfig
+    preparedAccount?: AcpPreparedAccount
   }
 >(resolve: () => Promise<Launch>, closedBeforeSpawn: () => void): Promise<Launch> {
-  const preparationFailure = (error: unknown): never => {
-    closedBeforeSpawn()
-    throw launchPreparationFailure(error)
-  }
+  const preparationFailure = preparationFailureFor(closedBeforeSpawn)
   const launch = await resolve().catch(preparationFailure)
   const { spec } = launch
   closedBeforeSpawn()
@@ -50,10 +48,47 @@ export async function prepareAcpLaunch<
   }
   const { prepare } = spec.account
   if (prepare) {
-    await prepare(launch.env, launch.antigravityChatAuth, closedBeforeSpawn).catch(
-      preparationFailure
-    )
+    const preparedAccount = await prepare(
+      launch.env,
+      launch.antigravityChatAuth,
+      closedBeforeSpawn
+    ).catch(preparationFailure)
     closedBeforeSpawn()
+    return preparedAccount ? { ...launch, preparedAccount } : launch
   }
   return launch
+}
+
+function preparationFailureFor(closedBeforeSpawn: () => void) {
+  return (error: unknown): never => {
+    closedBeforeSpawn()
+    throw launchPreparationFailure(error)
+  }
+}
+
+/** Right before the spawn, with nothing awaited after it: a login prepared for a selection that
+ *  was replaced meanwhile is prepared once more, so the chat starts on the new one. */
+export async function currentAcpLaunchAccount<
+  Launch extends Pick<
+    AcpStructuredLaunch,
+    'spec' | 'env' | 'antigravityChatAuth' | 'preparedAccount'
+  >
+>(launch: Launch, closedBeforeSpawn: () => void): Promise<Launch> {
+  const prepared = launch.preparedAccount
+  const current = launch.spec.launchAccount?.current()
+  const { prepare } = launch.spec.account
+  if (
+    !prepared ||
+    'foreign' in prepared ||
+    !prepare ||
+    current == null ||
+    current === prepared.target
+  ) {
+    return launch
+  }
+  const again = await prepare(launch.env, launch.antigravityChatAuth, closedBeforeSpawn).catch(
+    preparationFailureFor(closedBeforeSpawn)
+  )
+  closedBeforeSpawn()
+  return again ? { ...launch, preparedAccount: again } : launch
 }

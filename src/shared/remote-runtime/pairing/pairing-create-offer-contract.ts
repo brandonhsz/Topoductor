@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import type { MobilePairingConnectionMode } from './mobile-pairing-connection-mode'
+import { RUNTIME_ACCESS_MODES } from './runtime-access-mode'
 
 export const PAIRING_CREATE_OFFER_METHOD = 'pairing.createOffer'
 
@@ -9,6 +10,8 @@ export const PairingCreateOfferParamsSchema = z
     address: z.string().min(1).max(512).optional(),
     relay: z.boolean().optional(),
     grantDesktopControl: z.boolean().optional(),
+    // Absent is full access, as older CLIs mint.
+    access: z.enum(RUNTIME_ACCESS_MODES).optional(),
     rotate: z.boolean().optional()
   })
   .strict()
@@ -17,6 +20,9 @@ export const PairingCreateOfferParamsSchema = z
   })
   .refine((params) => params.scope === 'runtime' || params.grantDesktopControl !== true, {
     message: 'desktop control can be granted only to a runtime client'
+  })
+  .refine((params) => params.scope === 'runtime' || params.access === undefined, {
+    message: 'access applies only to a runtime client'
   })
 
 export type PairingCreateOfferParams = z.infer<typeof PairingCreateOfferParamsSchema>

@@ -280,6 +280,11 @@ const PIECES: Record<AgentSessionFailureCopyId, (values: AgentSessionFailureCopy
         COPY.previousExitUnverifiable,
         values
       ),
+    sessionBackendChanged: () =>
+      translate(
+        'components.native-chat.failureWords.sessionBackendChanged',
+        COPY.sessionBackendChanged
+      ),
     sessionNotRestored: (values) =>
       translate(
         'components.native-chat.failureWords.sessionNotRestored',
