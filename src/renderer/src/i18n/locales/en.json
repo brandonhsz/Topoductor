@@ -7776,7 +7776,19 @@
           "running": "Running",
           "idle": "Idle"
         },
-        "projectOrderSaveFailed": "Could not save the complete project order"
+        "projectOrderSaveFailed": "Could not save the complete project order",
+        "WorktreeLineageAdoptionRow": {
+          "hiddenInProject": "Hidden in {{project}}",
+          "confirmFailed": "Failed to confirm parent workspace",
+          "hiddenTooltip": "Discovered worktree shown here because an agent of this parent worked in it",
+          "inferred": "inferred",
+          "confirmParent": "Confirm parent",
+          "notRelated": "Not related",
+          "notRelatedTooltip": "Not related - hide it again in its project"
+        },
+        "WorktreeLineageToggle": {
+          "alsoIn": "Also in {{projects}}"
+        }
       },
       "shared": {
         "useDaemonActions": {

@@ -88,6 +88,10 @@ export type RuntimeWorktreePsSummary = {
   parentWorktreeInstanceId?: string
   parentWorktreeId: string | null
   childWorktreeIds: string[]
+  /** A discovered worktree shown only under the parent whose agent worked in it. Old hosts omit it. */
+  lineageAdopted?: true
+  /** Set when the host guessed the parent; the person has not confirmed it. Old hosts omit it. */
+  lineageInferred?: true
   /** This row's parent in another Topo store; lineage fields above stay null for it, so older readers show it standalone. */
   crossStoreParent?: CrossStoreWorkspaceLineage
   /** Its folder workspace parent; null for none, absent from older hosts. Lineage fields above stay null for it. */

@@ -196,6 +196,7 @@
             "when": "vars.inlineAgents",
             "props": { "tight": "=!(vars.hasMetaRow || git.remoteBranchConflict != null)" }
           },
+          { "el": "LineageAdoption", "when": "lineage.adopted" },
           { "el": "ChildToggle", "when": "lineage.toggleable" }
         ]
       }

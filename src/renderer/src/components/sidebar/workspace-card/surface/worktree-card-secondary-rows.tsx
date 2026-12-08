@@ -7,6 +7,7 @@ import {
   WorktreeCardRemoteBranchConflict
 } from '../metadata/worktree-card-meta-items'
 import { WorktreeLineageToggle } from '../identity/WorktreeLineageToggle'
+import { WorktreeLineageAdoptionRow } from '../identity/WorktreeLineageAdoptionRow'
 import type { WorktreeCardPresentation } from './worktree-card-presentation'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
 
@@ -68,6 +69,8 @@ export function WorktreeCardSecondaryRows({
         />
       )}
 
+      <WorktreeLineageAdoptionRow worktree={worktree} repo={repo} />
+
       {showLineageChildChip && (
         <WorktreeLineageToggle
           childWorktreeIds={lineageChildWorktreeIds}
@@ -76,6 +79,7 @@ export function WorktreeCardSecondaryRows({
           label={childWorkspaceShortLabel}
           count={card.lineageChildCount}
           onToggle={onLineageToggle}
+          parentRepoId={worktree.repoId}
         />
       )}
     </>

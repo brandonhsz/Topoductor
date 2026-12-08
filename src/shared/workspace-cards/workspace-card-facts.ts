@@ -81,7 +81,13 @@ export type WorkspaceCardFacts = {
   }
   provenance: { automation: boolean; cli: boolean }
   ports: { count: number }
-  lineage: { childCount: number; collapsed: boolean; toggleable: boolean }
+  lineage: {
+    childCount: number
+    collapsed: boolean
+    toggleable: boolean
+    /** A discovered worktree shown only under the workspace whose agent worked in it. */
+    adopted: boolean
+  }
   place: {
     isActive: boolean
     inPinnedSection: boolean

@@ -7,6 +7,9 @@ import { getWorktreeStatusLabel, type WorktreeStatus } from '@/lib/worktree-stat
 import { cn } from '@/lib/utils'
 import StatusIndicator from '../surface/StatusIndicator'
 import { useWorktreeActivityStatuses } from '../activity/use-worktree-activity-statuses'
+import { RepoBadgeMark } from '@/components/repo/RepoBadgeLabel'
+import { resolveRepoHeaderColor } from '../../worktree-list/rows/project-header-color'
+import { useLineageChildExternalRepos } from './lineage-child-external-repos'
 
 const EMPTY_CHILD_IDS: readonly string[] = []
 const STATUS_ORDER: readonly WorktreeStatus[] = [
@@ -26,7 +29,8 @@ export function WorktreeLineageToggle({
   ariaLabel,
   label,
   count,
-  onToggle
+  onToggle,
+  parentRepoId
 }: {
   childWorktreeIds?: readonly string[]
   collapsed: boolean
@@ -34,10 +38,19 @@ export function WorktreeLineageToggle({
   label: string
   count: number
   onToggle?: MouseEventHandler<HTMLButtonElement>
+  /** Children in other projects show those projects' badges, so a cross-project child reads at a glance. */
+  parentRepoId?: string
 }) {
   const t = useTranslate()
   const descriptionId = useId()
   const statuses = useWorktreeActivityStatuses(childWorktreeIds)
+  const externalRepos = useLineageChildExternalRepos(childWorktreeIds, parentRepoId ?? '')
+  const externalProjectsLabel =
+    parentRepoId && externalRepos.length > 0
+      ? t('auto.components.sidebar.WorktreeLineageToggle.alsoIn', 'Also in {{projects}}', {
+          projects: externalRepos.map((repo) => repo.displayName).join(', ')
+        })
+      : null
   const counts = new Map<WorktreeStatus, number>()
   for (const status of statuses.values()) {
     counts.set(status, (counts.get(status) ?? 0) + 1)
@@ -57,7 +70,7 @@ export function WorktreeLineageToggle({
             size="chip"
             className="relative z-10 h-auto min-h-4 max-w-full"
             aria-label={ariaLabel}
-            aria-describedby={description ? descriptionId : undefined}
+            aria-describedby={description || externalProjectsLabel ? descriptionId : undefined}
             aria-expanded={!collapsed}
             onClick={onToggle}
           >
@@ -71,6 +84,21 @@ export function WorktreeLineageToggle({
                 </span>
                 {summary.length > 0 ? (
                   <span className="tabular-nums @min-[13rem]:hidden">{count}</span>
+                ) : null}
+                {externalProjectsLabel ? (
+                  <span
+                    className="inline-flex shrink-0 items-center gap-0.5 pl-0.5"
+                    data-lineage-external-projects=""
+                    aria-hidden="true"
+                  >
+                    {externalRepos.map((repo) => (
+                      <RepoBadgeMark
+                        key={repo.id}
+                        color={resolveRepoHeaderColor(repo.badgeColor)}
+                        className="size-2 rounded-[2px]"
+                      />
+                    ))}
+                  </span>
                 ) : null}
               </span>
               <span className="inline-flex min-w-0 max-w-full items-center gap-0.5">
@@ -104,11 +132,12 @@ export function WorktreeLineageToggle({
             ? t('auto.components.sidebar.WorktreeCard.8cb634cda6', 'Show child workspaces')
             : t('auto.components.sidebar.WorktreeCard.57eaa61b55', 'Hide child workspaces')}
           {description ? <div>{description}</div> : null}
+          {externalProjectsLabel ? <div>{externalProjectsLabel}</div> : null}
         </TooltipContent>
       </Tooltip>
-      {description ? (
+      {description || externalProjectsLabel ? (
         <span id={descriptionId} className="sr-only">
-          {description}
+          {[description, externalProjectsLabel].filter(Boolean).join('. ')}
         </span>
       ) : null}
     </div>

@@ -9,6 +9,7 @@ import {
 } from '../../plugins/hooks/plugin-hook-dispatch'
 import { harnessEditDenial } from '../../harness/harness-edit-guard'
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
+import { observeAgentWorkingDirectory } from './agent-working-directory-observer'
 
 /** Sent by hook scripts that print Topo's answer as Claude Code's PreToolUse decision. */
 export const AGENT_TOOL_DECISION_HEADER = 'x-topo-hook-decision'
@@ -110,7 +111,8 @@ function harnessDenialFor(
 
 /**
  * Ends a hook post: 200 with the agent's decision when a plugin made one, else 204 as before.
- * `owner` is the event status ingestion accepted; null (rejected or fenced) skips plugins.
+ * `owner` is the event status ingestion accepted; null (rejected or fenced) skips plugins and
+ * the working-directory observer.
  */
 export async function respondAfterAgentToolPluginHooks(
   res: ServerResponse,
@@ -119,6 +121,9 @@ export async function respondAfterAgentToolPluginHooks(
   headers: IncomingHttpHeaders,
   owner: AgentToolCallOwner | null
 ): Promise<void> {
+  if (owner) {
+    observeAgentWorkingDirectory(owner, body)
+  }
   const harnessDenial = owner ? harnessDenialFor(source, body, headers, owner) : null
   if (harnessDenial) {
     res.writeHead(200, { 'content-type': 'application/json' })

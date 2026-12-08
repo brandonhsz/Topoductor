@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { openExternalLink } from '../platform/external-link'
 import { Pressable, Text, View } from 'react-native'
-import { Edit3, Moon, Pin, PinOff } from 'lucide-react-native'
+import { Check, Edit3, Moon, Pin, PinOff, Unlink } from 'lucide-react-native'
 import { buildWorktreeNavigationActions } from '../agent-history/worktree-navigation-actions'
 import { workspaceRouteHref } from '../navigation/workspace-execution-host'
 import { useWorkspaceServer } from '../worktree/workspace-server'
@@ -165,6 +165,35 @@ export function HostScreenOverlays({ controller }: { controller: HostScreenContr
                               }
                             }
                           ]),
+                      ...(actionTarget.lineageInferred
+                        ? [
+                            {
+                              id: 'confirmParent',
+                              label: t(
+                                'hostScreen.hostScreenOverlays.confirmParent',
+                                'Confirm parent'
+                              ),
+                              icon: Check,
+                              onPress: () => {
+                                void actions.writeWorktreeLineage(actionTarget, 'confirm')
+                                state.setActionTarget(null)
+                              }
+                            }
+                          ]
+                        : []),
+                      ...(actionTarget.lineageAdopted
+                        ? [
+                            {
+                              id: 'notRelated',
+                              label: t('hostScreen.hostScreenOverlays.notRelated', 'Not related'),
+                              icon: Unlink,
+                              onPress: () => {
+                                void actions.writeWorktreeLineage(actionTarget, 'detach')
+                                state.setActionTarget(null)
+                              }
+                            }
+                          ]
+                        : []),
                       {
                         id: 'togglePin',
                         label: isWorktreePinned(actionTarget, state.pinnedIds)

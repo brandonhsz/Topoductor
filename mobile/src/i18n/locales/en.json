@@ -695,7 +695,9 @@
       "removeHost": "Remove Host",
       "removeHostMessage": "Remove \"{{name}}\"? You can re-pair later.",
       "deleteFailed": "Failed to delete \"{{name}}\"",
-      "deleteAnyway": "Delete Anyway"
+      "deleteAnyway": "Delete Anyway",
+      "confirmParent": "Confirm parent",
+      "notRelated": "Not related"
     },
     "workspaceRenameSheet": {
       "title": "Rename Workspace",
@@ -1350,7 +1352,9 @@
       "child": "Child",
       "children_one": "{{count}} child",
       "children_other": "{{count}} children",
-      "unsavedName": "Unsaved name: {{name}}"
+      "unsavedName": "Unsaved name: {{name}}",
+      "hiddenInProject": "Hidden in {{repo}}",
+      "inferred": "inferred"
     },
     "accountsSnapshot": {
       "invalidSnapshot": "Invalid accounts snapshot from host"
