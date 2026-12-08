@@ -8,6 +8,7 @@ import {
 } from '../../../../../../shared/native-chat/native-chat-work-run'
 import {
   type NativeChatRowTypography,
+  claudeArtifactRowCounts,
   estimateNativeChatRowHeight,
   nativeChatRowContentMetrics,
   nativeChatWorkRunContentMetrics
@@ -43,13 +44,14 @@ function workRunSlot(
 ): NativeChatMessageSlot {
   const head = members[0]!
   // A turn's bar sits on its first row and its rollup on its last, so the run takes each from there.
-  const { turnDiff, openedPullRequests } = members.at(-1)!
+  const { turnDiff, openedPullRequests, claudeArtifacts } = members.at(-1)!
   return {
     ...head,
     workRun: members.map((member) => member.message),
     trailingRun: members.some((member) => member.trailingRun),
     turnDiff,
     openedPullRequests,
+    claudeArtifacts,
     estimatedHeight: estimateNativeChatRowHeight(
       nativeChatWorkRunContentMetrics(
         nativeChatRowContentMetrics(head.message, typography),
@@ -61,6 +63,7 @@ function workRunSlot(
         hasTurnDiff: turnDiff !== undefined,
         turnDiffFileCount: turnDiff?.files.length,
         openedPullRequestCount: openedPullRequests?.length,
+        ...claudeArtifactRowCounts(claudeArtifacts),
         inSubagentSection: head.depth > 0
       },
       typography

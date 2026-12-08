@@ -49,12 +49,12 @@ const NON_UNIT_TEST_RUNNERS = [
     sources: [`cloud/apps/${app}/vitest.config.ts`],
     mirrors: ["include: ['src/**/*.test.ts']"]
   })),
-  {
-    name: 'cloud relay-edge',
-    include: ['cloud/apps/relay-edge/test/**/*.test.ts'],
-    sources: ['cloud/apps/relay-edge/vitest.config.ts'],
+  ...['relay-edge', 'artifact-store'].map((app) => ({
+    name: `cloud ${app}`,
+    include: [`cloud/apps/${app}/test/**/*.test.ts`],
+    sources: [`cloud/apps/${app}/vitest.config.ts`],
     mirrors: ["include: ['test/**/*.test.ts']"]
-  },
+  })),
   ...[
     'cloud/apps/relay-fence-broker',
     'cloud/packages/cloud-database',

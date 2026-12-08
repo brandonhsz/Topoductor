@@ -10,6 +10,9 @@ declare const TOPO_DIAGNOSTICS_TOKEN_URL: string | null
 // Self-hosted relay origin baked in by the builder (cloud/apps/relay-edge solo Worker); null uses Topo Cloud's relay.
 declare const TOPO_SOLO_RELAY_URL: string | null
 
+// Claude artifact store Worker origin (cloud/apps/artifact-store) baked in by the builder; null leaves copies unavailable.
+declare const TOPO_CLAUDE_ARTIFACT_STORE_URL: string | null
+
 // Full commit the build was made from (`git rev-parse HEAD`); official skill installs pin to it.
 declare const TOPO_BUILD_COMMIT: string
 

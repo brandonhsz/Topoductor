@@ -28,6 +28,8 @@ export type NativeChatRowChromeMetrics = {
   hasTurnDiff: boolean
   turnDiffFileCount?: number
   openedPullRequestCount?: number
+  claudeArtifactCardCount?: number
+  claudeArtifactUpdateCount?: number
   /** Folded prose/tools paint only a roster and must not reserve their expanded height. */
   folded?: boolean
   /** Inside a subagent's section, where assistant prose keeps its controls in flow. */
@@ -60,6 +62,9 @@ const STATUS_ROW_PX = 28
 const TURN_DIFF_PX = 28
 /** The opened-PR card: its heading, then one row per pull request. */
 const OPENED_PULL_REQUEST_ROW_PX = 30
+/** A Claude artifact card (thumbnail beside its text) and the one-line note of a later republish. */
+const CLAUDE_ARTIFACT_CARD_PX = 140
+const CLAUDE_ARTIFACT_UPDATE_PX = 28
 const RECEIPT_PX = 56
 /** How far assistant prose's controls hang below the row (`-mb-5`) outside a section. */
 const AGENT_CONTROLS_OVERHANG_PX = 20
@@ -214,6 +219,26 @@ export function estimateNativeChatRowHeight(
     height += OPENED_PULL_REQUEST_ROW_PX * scale * (1 + chrome.openedPullRequestCount)
     partCount += 1
   }
+  const artifactRows =
+    (chrome.claudeArtifactCardCount ?? 0) + (chrome.claudeArtifactUpdateCount ?? 0)
+  if (artifactRows > 0) {
+    height +=
+      scale *
+        (CLAUDE_ARTIFACT_CARD_PX * (chrome.claudeArtifactCardCount ?? 0) +
+          CLAUDE_ARTIFACT_UPDATE_PX * (chrome.claudeArtifactUpdateCount ?? 0)) +
+      8 * (artifactRows - 1)
+    partCount += 1
+  }
   height += Math.max(0, partCount - 1) * NATIVE_CHAT_ROW_GAP_PX
   return Math.min(ROW_MAX_PX, Math.max(ROW_MIN_PX, height))
+}
+
+export function claudeArtifactRowCounts(
+  entries: readonly { role: 'card' | 'update' }[] | undefined
+): { claudeArtifactCardCount?: number; claudeArtifactUpdateCount?: number } {
+  if (!entries) {
+    return {}
+  }
+  const cards = entries.filter((entry) => entry.role === 'card').length
+  return { claudeArtifactCardCount: cards, claudeArtifactUpdateCount: entries.length - cards }
 }

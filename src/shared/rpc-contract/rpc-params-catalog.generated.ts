@@ -164,6 +164,14 @@ import {
 } from './browser-params'
 import { ScreencastAck, ScreencastUnsubscribe } from './browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser-tab-create-params'
+import {
+  ClaudeArtifactsChangesParams,
+  ClaudeArtifactsDeleteParams,
+  ClaudeArtifactsGetParams,
+  ClaudeArtifactsListParams,
+  ClaudeArtifactsRegisterPastedParams,
+  ClaudeArtifactsViewParams
+} from './claude-artifacts-params'
 import { ClientEventsSubscribeParams, ClientEventsUnsubscribeParams } from './client-events-params'
 import {
   NativeChatSessionOptionsMutation,
@@ -918,6 +926,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchSessions': AiVaultSearchRequestSchema,
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
+  'artifacts.claude.changes': ClaudeArtifactsChangesParams,
+  'artifacts.claude.delete': ClaudeArtifactsDeleteParams,
+  'artifacts.claude.get': ClaudeArtifactsGetParams,
+  'artifacts.claude.list': ClaudeArtifactsListParams,
+  'artifacts.claude.registerPasted': ClaudeArtifactsRegisterPastedParams,
+  'artifacts.claude.view': ClaudeArtifactsViewParams,
   'artifacts.delete': ArtifactsDeleteParams,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,

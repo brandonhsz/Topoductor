@@ -15,6 +15,7 @@ import type { LaunchSource } from '../../../../../shared/telemetry-events'
 import type { TaskSourceContext } from '../../../../../shared/work-items/task-source-context'
 import type { ExecutionHostId } from '../../../../../shared/execution-host'
 import type { TaskResumeState, TopLevelView } from '../../../../../shared/ui-chrome-types'
+import type { ClaudeArtifactPanelSlice } from './claude-artifact-panel-slice'
 
 export type PendingSidebarWorktreeReveal = {
   rowKey?: string
@@ -127,7 +128,7 @@ export type UiViewHistory =
   | 'harness'
   | 'remote-desktop'
 
-export type UISliceCore = {
+export type UISliceCore = ClaudeArtifactPanelSlice & {
   sidebarOpen: boolean
   sidebarWidth: number
   toggleSidebar: () => void

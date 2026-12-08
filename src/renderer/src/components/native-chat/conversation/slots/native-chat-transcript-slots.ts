@@ -10,12 +10,14 @@ import {
 } from '../../../../../../shared/native-chat/transcript/native-chat-turn-fold'
 import { nativeChatRowRendersContent } from '../../../../../../shared/native-chat/transcript/native-chat-row-content'
 import {
+  claudeArtifactRowCounts,
   estimateNativeChatRowHeight,
   nativeChatRowContentMetrics
 } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-chat/native-chat-resolution-receipt'
 import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
+import type { NativeChatTurnClaudeArtifact } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
 import {
   NO_NATIVE_CHAT_SUBAGENT_CHOICES,
   NO_NATIVE_CHAT_SUBAGENT_SECTIONS,
@@ -76,6 +78,8 @@ export type NativeChatMessageSlot = {
   turnDiff: NativeChatTurnDiff | undefined
   /** Pull requests this row's turn opened, drawn after it. */
   openedPullRequests?: readonly NativeChatOpenedPullRequest[]
+  /** Claude artifacts this row's turn published, drawn after it. */
+  claudeArtifacts?: readonly NativeChatTurnClaudeArtifact[]
   /** A closed roster list hides child sections regardless of their individual expansion state. */
   subagentRoster: NativeChatSubagentRosterState | undefined
   /** Subagent sections this row sits inside; 0 is the conversation. */
@@ -110,6 +114,7 @@ export function buildNativeChatTranscript(
     turnStatuses,
     turnDiffs,
     openedPullRequests: openedPullRequestsByTurn,
+    claudeArtifacts: claudeArtifactsByTurn,
     expandedTurnKeys,
     isWorking,
     lifecycleWorking,
@@ -170,6 +175,7 @@ export function buildNativeChatTranscript(
     const endsTurn = turnKey !== undefined && lastRowByTurn.get(turnKey) === index
     const turnDiff = endsTurn ? turnDiffs.get(turnKey) : undefined
     const openedPullRequests = endsTurn ? openedPullRequestsByTurn?.get(turnKey) : undefined
+    const claudeArtifacts = endsTurn ? claudeArtifactsByTurn?.get(turnKey) : undefined
     const folded = foldedRows.has(index)
     // Exclude nondrawing folded rows so virtualized estimates cannot leave empty gaps.
     const activeTurnIsWorking = isNativeChatRowInLiveWorkingTurn(
@@ -188,7 +194,8 @@ export function buildNativeChatTranscript(
       drawsRow ||
       status !== undefined ||
       turnDiff !== undefined ||
-      openedPullRequests !== undefined
+      openedPullRequests !== undefined ||
+      claudeArtifacts !== undefined
     ) {
       slots.push({
         kind: 'message',
@@ -204,6 +211,7 @@ export function buildNativeChatTranscript(
         turnFolds: turnKey !== undefined && foldableTurnKeys.has(turnKey),
         turnDiff,
         openedPullRequests,
+        claudeArtifacts,
         subagentRoster: roster,
         depth: 0,
         estimatedHeight: estimateNativeChatRowHeight(
@@ -214,6 +222,7 @@ export function buildNativeChatTranscript(
             hasTurnDiff: turnDiff !== undefined,
             turnDiffFileCount: turnDiff?.files.length,
             openedPullRequestCount: openedPullRequests?.length,
+            ...claudeArtifactRowCounts(claudeArtifacts),
             folded
           },
           typography

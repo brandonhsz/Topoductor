@@ -15,6 +15,9 @@ import { NativeChatVisualGuestThemePublisher } from '../components/native-chat/m
 import { usePairedMobileDevices } from '../components/mobile/paired-mobile-devices'
 import { HarnessDecisionAttentionBridge } from '../attention/harness-decision-attention-bridge'
 import { ReconnectAttentionBridge } from '../attention/reconnect-attention-bridge'
+import { ClaudeArtifactChangesPoller } from '../components/claude-artifact-panel/ClaudeArtifactChangesPoller'
+import { ClaudeArtifactOverlayHost } from '../components/claude-artifact-panel/ClaudeArtifactOverlayHost'
+import { ClaudeArtifactTerminalNotices } from '../components/claude-artifact-panel/ClaudeArtifactTerminalNotices'
 
 const DashboardPopoutBridge = lazy(() => import('../components/dashboard/DashboardPopoutBridge'))
 const AgentListVerdictPublisher = lazy(
@@ -62,6 +65,10 @@ export function AppBackgroundServices(): React.JSX.Element {
       <HarnessDecisionAttentionBridge />
       {/* A host's reconnect replays each missed completion; only the first one sounds and bounces. */}
       <ReconnectAttentionBridge />
+      {/* One reader of Claude artifact changes for cards, panels and terminal notices. */}
+      <ClaudeArtifactChangesPoller />
+      <ClaudeArtifactOverlayHost />
+      <ClaudeArtifactTerminalNotices />
     </>
   )
 }

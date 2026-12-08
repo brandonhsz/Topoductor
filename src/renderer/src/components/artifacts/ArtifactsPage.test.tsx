@@ -50,6 +50,19 @@ vi.mock('@/runtime/rpc/calls/runtime-rpc-call', () => ({
   callRuntimeRpc: mocks.rpc
 }))
 
+// Claude artifacts are covered by ArtifactsPage.claude.test.tsx; keep this suite on Topo's RPC calls.
+vi.mock('./use-claude-artifact-catalog', () => ({
+  useClaudeArtifactCatalog: () => ({
+    entries: [],
+    hasMore: false,
+    loading: false,
+    loadingMore: false,
+    reload: async () => {},
+    loadMore: async () => {},
+    remove: () => {}
+  })
+}))
+
 vi.mock('@/store', () => ({
   useAppStore: Object.assign(
     (selector: (state: Record<string, unknown>) => unknown) => selector(storeState()),

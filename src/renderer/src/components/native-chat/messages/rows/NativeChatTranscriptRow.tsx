@@ -1,4 +1,5 @@
 import { memo, useContext } from 'react'
+import { NativeChatClaudeArtifactCard } from '../../tools/claude-artifacts/NativeChatClaudeArtifactCard'
 import { cn } from '@/lib/utils'
 import type { RuntimeFileOperationArgs } from '@/runtime/files/runtime-file-client-types'
 import { MessageRow, type NativeChatDeliveryNotice } from './NativeChatMessageRow'
@@ -80,7 +81,16 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       />
     )
   }
-  const { message, turnKey, status, receipt, turnDiff, openedPullRequests, workRun } = slot
+  const {
+    message,
+    turnKey,
+    status,
+    receipt,
+    turnDiff,
+    openedPullRequests,
+    claudeArtifacts,
+    workRun
+  } = slot
   const deliveryNotice = context.deliveryNotices?.get(message.id)
   const predecessors = context.taskListPredecessors.get(message.id)
   const expanded = turnKey ? context.expandedTurnIds.has(turnKey) : undefined
@@ -159,6 +169,7 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
       {openedPullRequests ? (
         <NativeChatOpenedPullRequestCard pullRequests={openedPullRequests} />
       ) : null}
+      {claudeArtifacts ? <NativeChatClaudeArtifactCard entries={claudeArtifacts} /> : null}
     </div>
   )
 })
