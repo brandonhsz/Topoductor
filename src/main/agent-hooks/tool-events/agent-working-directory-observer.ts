@@ -1,9 +1,12 @@
+import { isAbsolute } from 'node:path'
 import { parseAgentHookJson } from '../../../shared/agent-hook-listener/request-body'
+import { FILE_EDIT_TOOLS } from '../../harness/harness-edit-guard'
 
 export type AgentWorkingDirectoryObservation = {
   /** Workspace that owns the agent's pane. */
   worktreeId: string
-  cwd: string
+  /** Where the agent works: its cwd, or a file it edits outside it. */
+  path: string
 }
 
 type Observer = (observation: AgentWorkingDirectoryObservation) => void
@@ -21,17 +24,46 @@ function record(value: unknown): Record<string, unknown> | null {
     : null
 }
 
-/** The `cwd` agents put in their hook payloads (Claude Code, Codex, Gemini…), when present. */
-export function readAgentHookCwd(body: unknown): string | null {
+function firstString(
+  source: Record<string, unknown> | null,
+  keys: readonly string[]
+): string | null {
+  for (const key of keys) {
+    const value = source?.[key]
+    if (typeof value === 'string' && value.trim().length > 0) {
+      return value.trim()
+    }
+  }
+  return null
+}
+
+function readHook(body: unknown): Record<string, unknown> | null {
   const rawPayload = record(body)?.payload
-  let hook: Record<string, unknown> | null = null
   try {
-    hook = record(typeof rawPayload === 'string' ? parseAgentHookJson(rawPayload) : rawPayload)
+    return record(typeof rawPayload === 'string' ? parseAgentHookJson(rawPayload) : rawPayload)
   } catch {
     return null
   }
-  const cwd = hook?.cwd
-  return typeof cwd === 'string' && cwd.trim().length > 0 ? cwd.trim() : null
+}
+
+/** The `cwd` agents put in their hook payloads (Claude Code, Codex, Gemini…), when present. */
+export function readAgentHookCwd(body: unknown): string | null {
+  return firstString(readHook(body), ['cwd'])
+}
+
+/**
+ * The absolute file an edit tool writes. Agents often edit another checkout by path without
+ * changing their cwd, so this is the only trace of where they actually work.
+ */
+export function readAgentHookEditedPath(body: unknown): string | null {
+  const hook = readHook(body)
+  const tool = firstString(hook, ['tool_name', 'toolName', 'tool'])
+  if (!tool || !FILE_EDIT_TOOLS.has(tool)) {
+    return null
+  }
+  const input = record(hook?.tool_input ?? hook?.toolInput ?? hook?.input ?? hook?.args)
+  const path = firstString(input, ['file_path', 'filePath', 'notebook_path', 'path'])
+  return path && isAbsolute(path) ? path : null
 }
 
 /** Called for hook posts status ingestion accepted; never throws into the hook response. */
@@ -42,13 +74,15 @@ export function observeAgentWorkingDirectory(
   if (!observer || !owner.worktreeId) {
     return
   }
-  const cwd = readAgentHookCwd(body)
-  if (!cwd) {
-    return
-  }
-  try {
-    observer({ worktreeId: owner.worktreeId, cwd })
-  } catch (error) {
-    console.warn('[agent-hooks] working-directory observer failed:', error)
+  const paths = new Set([readAgentHookCwd(body), readAgentHookEditedPath(body)])
+  for (const path of paths) {
+    if (!path) {
+      continue
+    }
+    try {
+      observer({ worktreeId: owner.worktreeId, path })
+    } catch (error) {
+      console.warn('[agent-hooks] working-directory observer failed:', error)
+    }
   }
 }

@@ -122,9 +122,10 @@ function setup(
     ]
   }
   const onAdopted = vi.fn()
+  const listDetected = vi.fn(async () => listing)
   const adopter = createExternalWorktreeLineageAdopter({
     getStore: () => store,
-    listDetected: async () => listing,
+    listDetected,
     onAdopted,
     locateLinkedWorktree: async () =>
       options.location === undefined
@@ -136,14 +137,15 @@ function setup(
     store: { getRepos, setWorktreeMeta, setWorktreeLineage },
     lineage,
     meta,
-    onAdopted
+    onAdopted,
+    listDetected
   }
 }
 
 describe('external worktree lineage adoption', () => {
   it('nests a discovered worktree under the workspace whose agent works in it', async () => {
     const { adopter, lineage, meta, onAdopted } = setup()
-    await adopter.observe({ worktreeId: PARENT_ID, cwd: `${CHILD_PATH}/src` })
+    await adopter.observe({ worktreeId: PARENT_ID, path: `${CHILD_PATH}/src` })
 
     expect(meta.get(CHILD_ID)?.lineageAdoptedAt).toEqual(expect.any(Number))
     expect(lineage.get(CHILD_ID)).toMatchObject({
@@ -158,7 +160,7 @@ describe('external worktree lineage adoption', () => {
 
   it('ignores an agent working inside its own workspace', async () => {
     const { adopter, store } = setup()
-    await adopter.observe({ worktreeId: PARENT_ID, cwd: '/work/angelfish/src' })
+    await adopter.observe({ worktreeId: PARENT_ID, path: '/work/angelfish/src' })
     expect(store.setWorktreeMeta).not.toHaveBeenCalled()
   })
 
@@ -169,7 +171,7 @@ describe('external worktree lineage adoption', () => {
       { childMeta: { lineageAdoptionDismissedAt: 5 } }
     ]) {
       const { adopter, store } = setup(options)
-      await adopter.observe({ worktreeId: PARENT_ID, cwd: CHILD_PATH })
+      await adopter.observe({ worktreeId: PARENT_ID, path: CHILD_PATH })
       expect(store.setWorktreeLineage).not.toHaveBeenCalled()
     }
   })
@@ -185,14 +187,14 @@ describe('external worktree lineage adoption', () => {
       createdAt: 1
     } satisfies WorktreeLineage
     const { adopter, store } = setup({ lineage: existing })
-    await adopter.observe({ worktreeId: PARENT_ID, cwd: CHILD_PATH })
+    await adopter.observe({ worktreeId: PARENT_ID, path: CHILD_PATH })
     expect(store.setWorktreeLineage).not.toHaveBeenCalled()
   })
 
   it('looks a repeated observation up once per cooldown', async () => {
     const { adopter, store } = setup({ location: null })
-    await adopter.observe({ worktreeId: PARENT_ID, cwd: '/tmp/scratch' })
-    await adopter.observe({ worktreeId: PARENT_ID, cwd: '/tmp/scratch' })
+    await adopter.observe({ worktreeId: PARENT_ID, path: '/tmp/scratch' })
+    await adopter.observe({ worktreeId: PARENT_ID, path: '/tmp/scratch' })
     expect(store.getRepos).toHaveBeenCalledTimes(1)
   })
 })
