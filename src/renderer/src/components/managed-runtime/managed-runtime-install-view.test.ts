@@ -4,7 +4,7 @@ import { managedRuntimeInstallView } from './managed-runtime-install-view'
 
 function external(installedVersion: string | null): ManagedRuntimeInstallState {
   return {
-    agent: 'antigravity',
+    agent: 'opencode',
     revision: 1,
     available: true,
     version: '1.5.0',

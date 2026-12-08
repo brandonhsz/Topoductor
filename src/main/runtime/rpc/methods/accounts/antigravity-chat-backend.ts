@@ -1,3 +1,4 @@
+import { isAbsolute } from 'node:path'
 import type {
   AntigravityAccountState,
   AntigravityAccountTarget
@@ -20,27 +21,55 @@ import {
   savedChatAuthUsesAgyLogin
 } from '../../../../antigravity/antigravity-chat-route'
 import { withTimeout } from '../../../../../shared/promise-timeout-fallback'
+import { antigravityUsesFileStoreAsync } from '../../../../antigravity/native-file-credentials'
 
 const CHAT_BACKEND_WAIT_MS = 1_500
+const LAUNCH_HOME_WAIT_MS = 1_000
+
+/** The agy new chats on this host would run, found where launches look; bare when absent. */
+async function hostAgyInput(runtime: TopoRuntimeService) {
+  const settings = runtime.requireStore().getSettings()
+  const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
+  // Someone is looking (a chat or Settings), so agy may be started once to answer.
+  return acpHostBackendInput(ANTIGRAVITY_LAUNCH_SPEC, env, getProfileUserDataPath(), settings, {
+    startsProgram: true
+  })
+}
 
 /** Where new chats on this host run, and agy's own sign-in for those on its home. */
-async function hostChatRoute(runtime: TopoRuntimeService) {
+async function hostChatRoute(
+  runtime: TopoRuntimeService,
+  input?: Awaited<ReturnType<typeof hostAgyInput>>
+) {
   const settings = runtime.requireStore().getSettings()
   const topoHome = !savedChatAuthIsPersonal(settings.antigravityChatAuth)
   // Enterprise runs on Topo's home but with agy's login, so its sign-in is read too.
   if (topoHome && !savedChatAuthUsesAgyLogin(settings.antigravityChatAuth)) {
     return { agy: false as const, topoHome }
   }
-  const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
-  // Someone is looking (a chat or Settings), so agy may be started once to answer.
-  const input = await acpHostBackendInput(
-    ANTIGRAVITY_LAUNCH_SPEC,
-    env,
-    getProfileUserDataPath(),
-    settings,
-    { startsProgram: true }
+  const agy = input === undefined ? await hostAgyInput(runtime) : input
+  return { agy: agy ? await antigravityAgySignIn(agy) : ('unknown' as const), topoHome }
+}
+
+/** The HOME new host agy chats launch with, when it shares the login an account switch changes;
+ *  a login shell or the agent's settings can set one other than Topo's own. Unknown after
+ *  LAUNCH_HOME_WAIT_MS, or when unreadable. */
+export function sharedAgyLaunchHome(runtime: TopoRuntimeService): Promise<string | undefined> {
+  const read = async (): Promise<string | undefined> => {
+    // agy's login is in the system keyring, which every HOME shares, unless it keeps a file per HOME.
+    if (process.platform === 'win32' || (await antigravityUsesFileStoreAsync(process.env))) {
+      return undefined
+    }
+    const settings = runtime.requireStore().getSettings()
+    const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
+    // The launch environment can keep a file per HOME even where Topo's own uses the keyring.
+    return (await antigravityUsesFileStoreAsync(env)) ? undefined : (env.HOME ?? env.USERPROFILE)
+  }
+  return withTimeout(
+    read().catch(() => undefined),
+    LAUNCH_HOME_WAIT_MS,
+    undefined
   )
-  return { agy: input ? await antigravityAgySignIn(input) : ('unknown' as const), topoHome }
 }
 
 /** Asks agy's sign-in for Google-account chats without waiting, so every surface that subscribes
@@ -61,19 +90,30 @@ export async function withAntigravityChatBackend(
   if (target.runtime !== 'host') {
     return state
   }
+  // Found as a launch finds it (PATH, then Google's install folders), on the host, not in WSL.
+  const input = await withTimeout(
+    hostAgyInput(runtime).catch(() => null),
+    CHAT_BACKEND_WAIT_MS,
+    null
+  )
+  const installed = input ? { agyInstalled: isAbsolute(input.command) } : {}
   // A cold agy check takes seconds; the rows don't wait for it, and a later refresh shows it.
   const route = await withTimeout(
-    hostChatRoute(runtime).catch(() => ({ agy: 'unknown' as const, topoHome: false })),
+    hostChatRoute(runtime, input ?? undefined).catch(() => ({
+      agy: 'unknown' as const,
+      topoHome: false
+    })),
     CHAT_BACKEND_WAIT_MS,
     null
   )
   if (route === null) {
-    return state
+    return { ...state, ...installed }
   }
   const agy = route.topoHome ? false : route.agy
   const version = agy === 'signedIn' ? readyAntigravityHostAcpVersion() : null
   return {
     ...state,
+    ...installed,
     chatUsesAgy: agy === 'signedIn',
     chatAgySignedOut: agy === 'signedOut',
     ...(route.topoHome ? { chatKeyOnAgy: true } : {}),

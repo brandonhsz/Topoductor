@@ -1,13 +1,8 @@
-import {
-  localAccountRuntimeTargetKey,
-  type LocalAccountRuntimeTarget
-} from '../../../shared/local-account-runtime'
 import type { BrowserWindow } from 'electron'
 import { hasMiniMaxSessionCookie } from '../../minimax/minimax-cookie-store'
 import { hasMiniMaxApiKey } from '../../minimax/minimax-api-key-store'
 import { hasZcodePlanApiKey } from '../../zcode/zcode-plan-api-key-store'
 import { RateLimitServiceAccountRefresh } from './service-account-refresh'
-import type { AntigravityAccountUsageRecorder } from '../providers/antigravity/antigravity-account-usage'
 import {
   type CodexAccountSelectionTarget,
   normalizeCodexAccountSelectionTarget
@@ -18,7 +13,6 @@ import type {
   ClaudeAuthPreparationResolver,
   OpenCodeGoRateLimitConfig,
   MiniMaxRateLimitConfig,
-  AntigravityUsageEnabledResolver,
   MuseUsageEnabledResolver,
   ZcodePlanRateLimitConfig,
   GeminiCliOAuthEnabledResolver,
@@ -71,28 +65,6 @@ export class RateLimitService extends RateLimitServiceAccountRefresh {
 
   setGeminiCliOAuthEnabledResolver(resolver: GeminiCliOAuthEnabledResolver): void {
     this.geminiCliOAuthEnabledResolver = resolver
-  }
-
-  setAntigravityUsageEnabledResolver(resolver: AntigravityUsageEnabledResolver): void {
-    this.antigravityUsageEnabledResolver = resolver
-  }
-
-  setAntigravityFetchTarget(target: LocalAccountRuntimeTarget): void {
-    if (
-      localAccountRuntimeTargetKey(target) ===
-      localAccountRuntimeTargetKey(this.antigravityFetchTarget)
-    ) {
-      return
-    }
-    this.antigravityFetchTarget = { ...target }
-    this.antigravityFetchGeneration += 1
-    this.antigravityAccounts = []
-    this.activeFailureStreakByProvider.antigravity = 0
-    this.updateState({ ...this.state, antigravity: null })
-  }
-
-  setAntigravityAccountUsageRecorder(recorder: AntigravityAccountUsageRecorder): void {
-    this.antigravityAccountUsageRecorder = recorder
   }
 
   setMuseUsageEnabledResolver(resolver: MuseUsageEnabledResolver): void {
@@ -201,7 +173,7 @@ export class RateLimitService extends RateLimitServiceAccountRefresh {
         this.inactiveCodexCache,
         this.inactiveCodexFetching
       ),
-      antigravityAccounts: this.antigravityAccounts
+      antigravityAccounts: []
     }
   }
 }

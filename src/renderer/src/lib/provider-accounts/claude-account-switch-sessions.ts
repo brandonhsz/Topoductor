@@ -1,11 +1,20 @@
-import { toast } from 'sonner'
-import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import type { CodexAccountSelectionTarget } from '../../../../shared/codex-selection-lane'
 import type { ClaudeAccountSwitchRunningSessions } from '../../../../shared/claude-account-switch-settings'
 import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
-import { INLINE_ACTION_CLASS_NAMES } from '@/components/ui/sonner'
+import {
+  announceRestart,
+  warnSharedSessions,
+  warnUncheckedSessions
+} from './claude-account-switch-toasts'
 import { getClaudeAccountLabel } from './claude-account-label'
+import {
+  createAccountSwitchPromptStore,
+  currentPtyIds,
+  pickedSwitchSessions,
+  type AccountSwitchPrompt,
+  type AccountSwitchPromptAnswer
+} from './account-switch-prompt'
 import type { ClaudeHostFolders } from '../agent-session/accounts/claude/claude-pane-account-folder'
 import {
   claudeLaunchAccountId,
@@ -21,68 +30,32 @@ export type ClaudeAccountSwitchPromptSessions = {
   cantMove: ClaudeSwitchSessions['cantMove']
 }
 
-export type ClaudeAccountSwitchPrompt = {
-  id: number
+export type ClaudeAccountSwitchPrompt = Omit<AccountSwitchPrompt, 'sessions'> & {
   sessions: ClaudeAccountSwitchPromptSessions
-  /** Opened from the restart toast: the outgoing account's sessions are already restarting. */
-  review?: true
-  previousAccountLabel: string
-  nextAccountLabel: string
 }
 
 let switchGeneration = 0
-let prompt: ClaudeAccountSwitchPrompt | null = null
-const promptListeners = new Set<() => void>()
-
-function setPrompt(next: ClaudeAccountSwitchPrompt | null): void {
-  prompt = next
-  for (const listener of promptListeners) {
-    listener()
-  }
-}
-
-export function getClaudeAccountSwitchPrompt(): ClaudeAccountSwitchPrompt | null {
-  return prompt
-}
-
-export function subscribeClaudeAccountSwitchPrompt(listener: () => void): () => void {
-  promptListeners.add(listener)
-  return () => promptListeners.delete(listener)
-}
+const promptStore = createAccountSwitchPromptStore<ClaudeAccountSwitchPrompt>()
+const setPrompt = promptStore.set
+export const getClaudeAccountSwitchPrompt = promptStore.get
+export const subscribeClaudeAccountSwitchPrompt = promptStore.subscribe
 
 function queueClaudeRestarts(ptyIds: string[]): void {
   useAppStore.getState().queuePaneAccountRestarts(ptyIds, 'claude')
 }
 
-/** Why now: a reattach can rebind a pane while the dialog is open, and a closed pane has none. */
-function currentPtyIds(sessions: readonly ClaudeSessionMoveCandidate[]): string[] {
-  const layouts = useAppStore.getState().terminalLayoutsByTabId
-  return sessions.flatMap((session) => {
-    const ptyId = layouts[session.tabId]?.ptyIdsByLeafId?.[session.leafId]
-    return ptyId ? [ptyId] : []
-  })
-}
-
 /** Answers the open dialog. "Don't ask again" only turns restarts on, as native chat's resume prompt does. */
-export function answerClaudeAccountSwitchPrompt(
-  answer: 'restart' | 'keep',
-  options: {
-    /** The sessions the user ticked; every listed session when absent. */
-    ptyIds?: readonly string[]
-    dontAskAgain?: boolean
-  } = {}
-): void {
-  const request = prompt
+export const answerClaudeAccountSwitchPrompt: AccountSwitchPromptAnswer = (
+  answer,
+  options = {}
+) => {
+  const request = promptStore.get()
   if (!request) {
     return
   }
   setPrompt(null)
   if (answer === 'restart') {
-    const chosen = options.ptyIds
-    // Why filtered: only sessions this question listed may restart.
-    const listed = [...request.sessions.onAccount, ...request.sessions.elsewhere]
-    const picked = chosen ? listed.filter((session) => chosen.includes(session.ptyId)) : listed
-    queueClaudeRestarts(currentPtyIds(picked))
+    queueClaudeRestarts(currentPtyIds(pickedSwitchSessions(request.sessions, options.ptyIds)))
   }
   if (options.dontAskAgain) {
     void useAppStore.getState().updateSettings({ claudeAccountSwitchRunningSessions: 'restart' })
@@ -199,75 +172,6 @@ export async function handleRunningClaudeSessionsAfterSwitch(args: {
   }
   setPrompt({ id: generation, sessions, ...labels })
   return 'handled'
-}
-
-/** Name the sessions left behind and offer the same list, without the ones already restarting. */
-function announceRestart(count: number, account: string, others: number, review: () => void): void {
-  const title =
-    count === 1
-      ? translate(
-          'accounts.claude.switchSessions.restartingOne',
-          'Restarting 1 Claude session on {{account}}',
-          { account }
-        )
-      : translate(
-          'accounts.claude.switchSessions.restartingOther',
-          'Restarting {{count}} Claude sessions on {{account}}',
-          { count, account }
-        )
-  if (others === 0) {
-    toast.success(title)
-    return
-  }
-  toast.success(title, {
-    description:
-      others === 1
-        ? translate('accounts.claude.switchSessions.notMovedOne', "1 other session wasn't moved.")
-        : translate(
-            'accounts.claude.switchSessions.notMovedOther',
-            "{{count}} other sessions weren't moved.",
-            { count: others }
-          ),
-    classNames: INLINE_ACTION_CLASS_NAMES,
-    action: {
-      label: translate('accounts.claude.switchSessions.review', 'Review'),
-      onClick: review
-    }
-  })
-}
-
-/** Why a toast: these sessions keep the previous account, and only a manual restart moves them. */
-function warnUncheckedSessions(count: number, previous: string): void {
-  toast.warning(
-    count === 1
-      ? translate(
-          'accounts.claude.switchSessions.uncheckedOne',
-          "Couldn't check 1 terminal for Claude. If Claude is running there, it stays on {{previous}} until restarted.",
-          { previous }
-        )
-      : translate(
-          'accounts.claude.switchSessions.uncheckedOther',
-          "Couldn't check {{count}} terminals for Claude. Any Claude running there stays on {{previous}} until restarted.",
-          { count, previous }
-        )
-  )
-}
-
-/** Why a toast: with nothing else to move, no dialog says why these sessions stayed. */
-function warnSharedSessions(count: number, previous: string): void {
-  toast.warning(
-    count === 1
-      ? translate(
-          'accounts.claude.switchSessions.sharedOne',
-          "1 Claude session stays on {{previous}} because another pane has the same conversation open. Restarting could reopen the other pane's conversation.",
-          { previous }
-        )
-      : translate(
-          'accounts.claude.switchSessions.sharedOther',
-          "{{count}} Claude sessions stay on {{previous}} because another pane has the same conversation open. Restarting could reopen the other pane's conversation.",
-          { count, previous }
-        )
-  )
 }
 
 function readPolicy(): ClaudeAccountSwitchRunningSessions {

@@ -45,13 +45,9 @@ type Method = AntigravityChatAuthConfig['method']
 /** Gemini Enterprise needs a project and location, which only Settings collects. */
 export type AntigravitySwitchableMethod = Exclude<Method, 'oauth-business'>
 
-/** An Antigravity chat's host and which agy runs its chats there. */
+/** An Antigravity chat's host. */
 export type NativeChatAntigravityAuthTarget = {
   host: RuntimeClientTarget
-  /** Topo's installed agy or the person's own; null until the host says, or while none is. */
-  agy: 'topos' | 'yours' | null
-  /** The version of Topo's installed agy, when the host has reported one. */
-  managedVersion: string | null
   /** This chat runs on agy's own home and Google login, whatever method new chats use. */
   ownLogin: boolean
 }
@@ -78,6 +74,8 @@ export const NativeChatAntigravityAuthContext = createContext<NativeChatAntigrav
 export function useNativeChatAntigravityAuth(): NativeChatAntigravityAuth | null {
   return useContext(NativeChatAntigravityAuthContext)
 }
+
+const subscribeToNothing = (): (() => void) => () => {}
 
 /** Signs agy in with Google, keeping the saved method. */
 const GOOGLE_SIGN_IN = 'google-sign-in'
@@ -134,8 +132,6 @@ export function NativeChatAntigravityAuthProvider({
   children: React.ReactNode
 }): React.JSX.Element {
   const hostProp = target?.host ?? null
-  const agy = target?.agy ?? null
-  const managedVersion = target?.managedVersion ?? null
   const ownLogin = target?.ownLogin === true
   const t = useTranslate()
   // Callers rebuild the target each render; one per host keeps the context value steady.
@@ -207,10 +203,14 @@ export function NativeChatAntigravityAuthProvider({
 
   // A sign-in or a method saved elsewhere (Settings, another client) changes what's detected.
   useAntigravityChatSignIn(host)
-  const signInRevision = useSyncExternalStore(subscribeAntigravityChatSignIns, () => {
-    const snapshot = host ? readAntigravityChatSignInSnapshot(host) : null
-    return snapshot?.kind === 'known' ? snapshot.state.revision : -1
-  })
+  // Panes with no Antigravity host (every other agent's) skip the store's publications.
+  const signInRevision = useSyncExternalStore(
+    host ? subscribeAntigravityChatSignIns : subscribeToNothing,
+    () => {
+      const snapshot = host ? readAntigravityChatSignInSnapshot(host) : null
+      return snapshot?.kind === 'known' ? snapshot.state.revision : -1
+    }
+  )
   useEffect(() => {
     if (host) {
       refreshAntigravityChatAuthDetectionAt(host, signInRevision)
@@ -223,8 +223,6 @@ export function NativeChatAntigravityAuthProvider({
     }
     return {
       host,
-      agy,
-      managedVersion,
       ownLogin,
       detection,
       keyAndAdc,
@@ -241,7 +239,7 @@ export function NativeChatAntigravityAuthProvider({
       openSettings: () => openAntigravitySignInSettings(host),
       refresh: () => void refreshAntigravityChatAuthDetection(host, { force: true })
     }
-  }, [host, agy, managedVersion, ownLogin, detection, keyAndAdc, switching, decide])
+  }, [host, ownLogin, detection, keyAndAdc, switching, decide])
 
   const confirmTitle = t(
     'components.native-chat.antigravityAuth.confirmTitle',

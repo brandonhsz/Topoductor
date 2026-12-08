@@ -1,6 +1,12 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
+import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../../../shared/agent-session/journal/agent-session-turn-notice'
+import {
+  AGENT_ACCOUNT_SWITCH_FRAME_KIND,
+  agentAccountSwitchText,
+  type AgentAccountSwitchNotice
+} from '../../../../../../shared/native-chat/transcript/notices/agent-account-switch-notice'
 
 function guardianReview(text: string): NativeChatTextBlock {
   const head = JSON.stringify({ message: text })
@@ -46,4 +52,47 @@ export const guardianReviewsExpanded = defineFixture({
   interact: (frame) => {
     frame.querySelectorAll('summary').forEach((summary) => summary.click())
   }
+})
+
+function AccountSwitchNote({ notice }: { notice: AgentAccountSwitchNotice }): React.JSX.Element {
+  const head = JSON.stringify(notice)
+  // The row the host writes into a chat about its saved account.
+  const block: NativeChatTextBlock = {
+    type: 'text',
+    text: agentAccountSwitchText(notice),
+    tone: 'notice',
+    presentation: AGENT_SESSION_TURN_NOTICE_PRESENTATION,
+    providerFrame: {
+      provider: 'topo',
+      kind: AGENT_ACCOUNT_SWITCH_FRAME_KIND,
+      payload: { head, byteLength: head.length, digest: 'synthetic', truncated: false }
+    }
+  }
+  return (
+    <div className="bg-chat-pane p-4">
+      <NativeChatNoticeRow block={block} agentName="Antigravity" />
+    </div>
+  )
+}
+
+// A chat still running a turn when the account was switched.
+export const accountSwitch = defineFixture({
+  width: 600,
+  render: () => (
+    <AccountSwitchNote notice={{ from: 'personal@example.com', to: 'work@example.com' }} />
+  )
+})
+
+// A chat that couldn't start on the selected account.
+export const accountNotMoved = defineFixture({
+  width: 600,
+  render: () => (
+    <AccountSwitchNote
+      notice={{
+        to: 'work@example.com',
+        reason:
+          "Checking agy's login for the selected account could ask for keychain access, so it was left as it is."
+      }}
+    />
+  )
 })

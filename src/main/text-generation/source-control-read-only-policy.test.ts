@@ -23,7 +23,7 @@ async function directory() {
   owned.push(result)
   return result
 }
-function planned(agentId: 'codex' | 'kimi' | 'antigravity', agentArgs?: string) {
+function planned(agentId: 'codex' | 'kimi', agentArgs?: string) {
   const result = planCommitMessageGeneration(
     { agentId, model: agentId === 'codex' ? 'gpt-5.4-mini' : 'default', agentArgs },
     'Name this chat'
@@ -125,53 +125,4 @@ it('copies an explicit Kimi profile with its prompt and identity preserved and a
   })
   expect(sections[2]).toBe('Review precisely. ${base_prompt}\n')
   expect(await readFile(join(cwd, 'reviewer.md'), 'utf8')).toContain('tools: ["*"]')
-})
-
-it('composes agy session settings without losing existing read denies or selected recipe fields', async () => {
-  probe.mockReturnValue({
-    result: Promise.resolve({
-      stdout: '',
-      stderr:
-        '  --settings  Settings for this session only, never saved: a JSON object of settings.json keys, inline or as a file path'
-    }),
-    processClosed: Promise.resolve()
-  })
-  const cwd = await directory()
-  await writeFile(
-    join(cwd, 'settings.json'),
-    '\uFEFF{"customSetting":"retained","permissions":{"deny":["read_file(secret/*)"],"ask":["read_file(review/*)"]}}'
-  )
-  const policy = await prepareSourceControlReadOnlyPlan({
-    agentId: 'antigravity',
-    plan: planned(
-      'antigravity',
-      '--settings settings.json --settings \'{"permissions":{"deny":["read_file(other/*)"]},"anotherSetting":true}\' --agent review --effort high'
-    ),
-    target: { kind: 'local', cwd },
-    signal: new AbortController().signal,
-    spawnAgent
-  }).result
-  const value = policy.args[policy.args.indexOf('--settings') + 1]
-  expect(JSON.parse(value)).toEqual({
-    customSetting: 'retained',
-    anotherSetting: true,
-    toolPermission: 'request-review',
-    allowNonWorkspaceAccess: true,
-    permissions: {
-      allow: ['read_file(*)'],
-      ask: ['read_file(review/*)'],
-      deny: [
-        'read_file(secret/*)',
-        'read_file(other/*)',
-        'write_file(*)',
-        'command(*)',
-        'mcp(*)',
-        'read_url(*)',
-        'execute_url(*)'
-      ]
-    }
-  })
-  expect(policy.args).toContain('review')
-  expect(policy.args).toContain('high')
-  expect(await readFile(join(cwd, 'settings.json'), 'utf8')).not.toContain('write_file')
 })

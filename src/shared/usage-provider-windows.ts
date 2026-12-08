@@ -24,7 +24,6 @@ const PROVIDER_DISPLAY_NAMES: Readonly<Record<string, string>> = {
   gemini: 'Gemini',
   'opencode-go': 'OpenCode Go',
   kimi: 'Kimi',
-  antigravity: 'Antigravity',
   minimax: 'MiniMax',
   grok: 'Grok',
   zcode: 'ZCode',

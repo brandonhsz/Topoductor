@@ -11,7 +11,9 @@ import {
 import { CUSTOM_AGENT_ID } from '../../../../../shared/source-control/ai/generation/commit-message-agent-spec'
 import { isTuiAgent } from '../../../../../shared/agent-launch/catalog/tui-agent-config'
 import { getAgentLabel } from '@/lib/agent-catalog/agent-catalog'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
+import type { AntigravityChatAuthConfig } from '../../../../../shared/antigravity-chat-auth-config'
+import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { Switch } from '../../ui/switch'
 import { Card, CardContent } from '../../ui/card'
 import { SourceControlActionRecipeRow } from '../source-control/SourceControlActionRecipeRow'
@@ -214,6 +216,20 @@ export function ChatNamingSetting({
                 onCheckedChange={(checked) => updateSettings({ nativeChatAutoName: checked })}
               />
             </div>
+            {/* Manual names need it too; a chosen naming agent names Antigravity chats instead. */}
+            {!recipe?.agentId && !recipe?.agentArgs?.trim() ? (
+              <SettingsSwitchRow
+                label={t(
+                  'settings.chat.names.antigravity',
+                  'Generate chat titles with Antigravity'
+                )}
+                description={antigravityNamingCopy(t, settings.antigravityChatAuth?.method)}
+                checked={settings.antigravityChatNaming === true}
+                onChange={() =>
+                  updateSettings({ antigravityChatNaming: settings.antigravityChatNaming !== true })
+                }
+              />
+            ) : null}
             {settings.nativeChatAutoName !== false || dirty ? (
               <AppearanceAdvancedDisclosure
                 forceOpen={dirty || isSaving}
@@ -295,4 +311,34 @@ export function ChatNamingSetting({
       <span ref={clearDirtyOnUnmount} />
     </SearchableSetting>
   )
+}
+
+/** Where a naming run's usage lands depends on the saved Antigravity sign-in method. */
+function antigravityNamingCopy(
+  t: Translate,
+  method: AntigravityChatAuthConfig['method'] | undefined
+): string {
+  switch (method) {
+    case 'oauth-business':
+      return t(
+        'settings.chat.names.antigravityEnterprise',
+        'Sends each chat’s first message to Antigravity to name it, which uses your Gemini Enterprise quota.'
+      )
+    case 'gemini-api-key':
+      return t(
+        'settings.chat.names.antigravityApiKey',
+        'Sends each chat’s first message to Antigravity to name it, billed to your Gemini API key.'
+      )
+    case 'agent-platform':
+      return t(
+        'settings.chat.names.antigravityAgentPlatform',
+        'Sends each chat’s first message to Antigravity to name it, billed to your Google Cloud project.'
+      )
+    case 'oauth-personal':
+    case undefined:
+      return t(
+        'settings.chat.names.antigravityGoogle',
+        'Sends each chat’s first message to Antigravity to name it, which uses your Antigravity quota on your Google account.'
+      )
+  }
 }

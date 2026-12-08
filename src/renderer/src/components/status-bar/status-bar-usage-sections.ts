@@ -28,12 +28,9 @@ export function getStatusBarUsageSections(
     return headline ? [{ key: 'headline', ...headline }] : []
   }
   if (p.buckets?.length) {
-    // Antigravity pool names vary by account tier; Gemini's experimental pools stay hidden.
+    // Gemini's experimental pools stay hidden.
     const buckets = p.buckets.filter(
-      (bucket) =>
-        p.provider === 'antigravity' ||
-        STATUS_BAR_BUCKET_NAMES.has(bucket.name) ||
-        isCursorUsageBucket(bucket.name)
+      (bucket) => STATUS_BAR_BUCKET_NAMES.has(bucket.name) || isCursorUsageBucket(bucket.name)
     )
     if (buckets.length > 0) {
       return buckets.map((bucket) => ({

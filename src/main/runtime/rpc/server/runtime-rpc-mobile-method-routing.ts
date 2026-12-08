@@ -9,6 +9,9 @@ export const EXECUTION_HOST_METHODS = [
   'ui.setJiraQuickFilters',
   'ui.getJiraSavedFilters',
   'ui.mutateJiraSavedFilters',
+  // Saved agy accounts belong to the host whose chats run agy.
+  'accounts.antigravityList',
+  'accounts.antigravitySelect',
   'agent.launch',
   'agent.launchReplay',
   // Read state lives with the host whose worktree.ps reports it.
