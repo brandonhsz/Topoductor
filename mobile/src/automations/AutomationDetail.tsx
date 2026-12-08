@@ -16,6 +16,7 @@ import type { MobileAutomationRow } from './automation-reply-schema'
 import { AutomationButton, AutomationMetadata } from './AutomationControls'
 import { automationDate } from './automation-run-presentation'
 import { automationStyles as styles } from './automation-styles'
+import { automationDefinitionStepLines } from './automation-run-workflow-presentation'
 
 export function AutomationDetail(props: {
   row: MobileAutomationRow
@@ -31,6 +32,7 @@ export function AutomationDetail(props: {
   const t = useMobileTranslation()
   useMobileColorScheme()
   const { automation, item } = props.row
+  const stepLines = automationDefinitionStepLines(automation)
   const orphan = item.selector.kind === 'orphan'
   const client = props.client
   const [inventory, setInventory] = useState<{
@@ -173,6 +175,19 @@ export function AutomationDetail(props: {
       <Text selectable style={styles.text}>
         {automation.prompt}
       </Text>
+      {stepLines.length ? (
+        <>
+          <Text style={styles.heading}>{t('automations.mobile.steps', 'Steps')}</Text>
+          {stepLines.map((line) => (
+            <Text key={line} selectable style={styles.text}>
+              {line}
+            </Text>
+          ))}
+          <Text style={styles.meta}>
+            {t('automations.mobile.stepsEditOnDesktop', 'Edit workflow steps in Topo on desktop.')}
+          </Text>
+        </>
+      ) : null}
       <View style={styles.row}>
         <View style={styles.grow}>
           <AutomationButton

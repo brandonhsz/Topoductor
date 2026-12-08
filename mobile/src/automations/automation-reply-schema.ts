@@ -19,6 +19,14 @@ export const ownerSelectorSchema = z.discriminatedUnion('kind', [
   }),
   z.object({ kind: z.literal('orphan'), issue: z.string() })
 ])
+const workflowStepSchema = z.looseObject({
+  id: z.string(),
+  kind: z.string(),
+  title: z.string().nullish(),
+  detail: z.string().nullish(),
+  prompt: z.string().nullish(),
+  choices: z.array(z.string()).nullish()
+})
 export const automationSchema = z.looseObject({
   id: z.string().min(1),
   name: z.string(),
@@ -27,6 +35,8 @@ export const automationSchema = z.looseObject({
   // and the host validates the agent on every write.
   agentId: z.string().min(1),
   surface: z.string().optional(),
+  // Workflow hosts only; shown read-only, and the phone never writes steps.
+  steps: z.array(workflowStepSchema).nullish().catch(null),
   projectId: z.string(),
   workspaceMode: z.enum(['existing', 'new_per_run']),
   workspaceId: z.string().nullable(),
@@ -78,6 +88,19 @@ export const automationListSchema = z
       return item ? [{ automation, item }] : []
     })
   })
+const workflowRecordSchema = z.looseObject({
+  status: z.string(),
+  attempt: z.number().catch(0),
+  output: z.string().nullish(),
+  structured: z.unknown().optional(),
+  choice: z.string().nullish(),
+  error: z.string().nullish()
+})
+// Workflow hosts only; a journal this build can't read must not cost the run its row.
+const workflowSchema = z
+  .object({ steps: z.array(workflowStepSchema), records: z.array(workflowRecordSchema) })
+  .nullish()
+  .catch(null)
 export const runSchema = z.looseObject({
   id: z.string().min(1),
   automationId: z.string(),
@@ -110,7 +133,8 @@ export const runSchema = z.looseObject({
     .nullable(),
   usage: z.object({ unavailableMessage: z.string().nullish() }).nullable(),
   // Display-only, so a newer host kind shows by its id instead of costing the run.
-  runContext: z.object({ hostId: z.string(), repoId: z.string(), path: z.string() }).nullish()
+  runContext: z.object({ hostId: z.string(), repoId: z.string(), path: z.string() }).nullish(),
+  workflow: workflowSchema
 })
 const readableRuns = salvagingArray(runSchema)
 export const runsPageSchema = z

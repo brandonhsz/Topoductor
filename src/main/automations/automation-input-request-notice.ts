@@ -54,6 +54,7 @@ function noticeBody(run: AutomationRun, translate: Translate): string {
         'The agent is waiting for a hooks review.'
       )
     case 'prompt':
+    case 'workflow_approval':
     case undefined:
       break
   }

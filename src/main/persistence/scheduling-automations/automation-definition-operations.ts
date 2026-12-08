@@ -43,6 +43,7 @@ import {
   normalizeAutomationSetupDecisionForWorkspaceMode
 } from './automation-context-migration'
 import { refuseManagedTopodHost } from '../../automations/topod-fenced-automation'
+import { applyAutomationWorkflowSteps } from './automation-workflow-definition'
 import {
   automationProjectionContext,
   automationWorkspaceSshPin,
@@ -144,6 +145,7 @@ export function createAutomation(
   }
   applyAutomationSetupTrust(automation, input)
   assertAutomationExtraAgentArgs(automation)
+  applyAutomationWorkflowSteps(automation, input.steps)
   operations.state.automations = [...(operations.state.automations ?? []), automation]
   operations.recordCreated()
   operations.flush()
@@ -274,6 +276,7 @@ export function updateAutomation(
   }
   Object.assign(merged, automationCanonicalLaunchSetup(launchSetupUpdate))
   assertAutomationExtraAgentArgs(merged)
+  applyAutomationWorkflowSteps(merged, merged.steps, Object.hasOwn(definedUpdates, 'steps'))
   const previousPin = automationWorkspaceSshPin(operations.state, current.workspaceId)
   const workspaceSshPin = automationWorkspaceSshPin(operations.state, merged.workspaceId)
   const workspaceSshPinMoved = previousPin?.targetId !== workspaceSshPin?.targetId

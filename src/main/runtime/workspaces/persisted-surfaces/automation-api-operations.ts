@@ -140,6 +140,40 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
     )
   }
 
+  resumeAutomationRun(
+    automationId: string,
+    runId: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    this.showAutomationRun(automationId, runId, expectedOwner)
+    return this.automation.controlRun(automationId, expectedOwner, (service) =>
+      service.workflow.resume(runId)
+    )
+  }
+
+  cancelAutomationRun(
+    automationId: string,
+    runId: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    this.showAutomationRun(automationId, runId, expectedOwner)
+    return this.automation.controlRun(automationId, expectedOwner, (service) =>
+      service.workflow.cancel(runId)
+    )
+  }
+
+  approveAutomationRun(
+    automationId: string,
+    runId: string,
+    choice: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    this.showAutomationRun(automationId, runId, expectedOwner)
+    return this.automation.controlRun(automationId, expectedOwner, (service) =>
+      service.workflow.approve(runId, choice)
+    )
+  }
+
   listAutomationsForScope(params = {}): AutomationListResult {
     return this.automation.withExternalProbePriority(() => this.automation.listForScope(params))
   }

@@ -1,6 +1,7 @@
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import type { SetupDecision } from '../worktree/create-types'
 import type { TaskSourceContext, WorkspaceRunContext } from '../work-items/task-source-context'
+import type { AutomationStep } from './workflow/automation-workflow-steps'
 import type {
   AutomationLaunchSetup,
   AutomationLaunchSetupPatch,
@@ -69,6 +70,8 @@ export type Automation = {
   missedRunGraceMinutes: number
   /** How long a run may wait for the user to answer the agent before it fails. Absent means 24h. */
   inputWaitTimeoutMinutes?: number
+  /** Ordered workflow steps; absent or empty runs `prompt` as one step. Needs the chat surface. */
+  steps?: AutomationStep[]
   createdAt: number
   updatedAt: number
 }
@@ -100,6 +103,7 @@ export type AutomationCreateInput = {
   enabled?: boolean
   missedRunGraceMinutes?: number
   inputWaitTimeoutMinutes?: number
+  steps?: AutomationStep[]
 }
 
 export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPatch } & Partial<
@@ -125,5 +129,6 @@ export type AutomationUpdateInput = { launchSetupPatch?: AutomationLaunchSetupPa
     | 'enabled'
     | 'missedRunGraceMinutes'
     | 'inputWaitTimeoutMinutes'
+    | 'steps'
   >
 >

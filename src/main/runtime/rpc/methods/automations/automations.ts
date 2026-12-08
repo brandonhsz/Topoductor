@@ -1,5 +1,17 @@
 import '../../../../../shared/protocol-version'
-import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shared/automations/automation-runtime-capabilities'
+import {
+  AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY,
+  AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY
+} from '../../../../../shared/automations/automation-runtime-capabilities'
+import type {
+  AutomationRun,
+  AutomationRunsPage
+} from '../../../../../shared/automations/history/automation-run'
+import { projectAutomationRunForLegacyClient } from '../../../../../shared/automations/workflow/automation-run-legacy-projection'
+import {
+  AutomationRunApprove,
+  AutomationRunRef
+} from '../../../../../shared/rpc-contract/automation-run-control-params'
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-rpc-content-budget'
 import { defineMethod, type RpcContext } from '../../core'
@@ -26,6 +38,26 @@ function mutationOwner(
   }
   // Legacy clients cannot echo owner metadata, so snapshot it at the RPC boundary.
   return context.runtime.automationOwnerPrecondition(id) ?? undefined
+}
+
+function legacyClient(context: RpcContext): boolean {
+  return (
+    context.clientCapabilities !== undefined &&
+    !context.clientCapabilities.includes(AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY)
+  )
+}
+
+function clientRun(run: AutomationRun, context: RpcContext): AutomationRun {
+  return legacyClient(context) ? projectAutomationRunForLegacyClient(run) : run
+}
+
+function clientRunsPage<T extends Pick<AutomationRunsPage, 'runs'>>(
+  page: T,
+  context: RpcContext
+): T {
+  return legacyClient(context)
+    ? { ...page, runs: page.runs.map(projectAutomationRunForLegacyClient) }
+    : page
 }
 
 export const AUTOMATION_METHODS = [
@@ -82,9 +114,49 @@ export const AUTOMATION_METHODS = [
     permission: 'workspace',
     params: AutomationId,
     handler: async (params, context) => ({
-      run: await context.runtime.runAutomationNow(
-        params.id,
-        mutationOwner(params.id, params.expectedOwner, context)
+      run: clientRun(
+        await context.runtime.runAutomationNow(
+          params.id,
+          mutationOwner(params.id, params.expectedOwner, context)
+        ),
+        context
+      )
+    })
+  }),
+  defineMethod({
+    name: 'automation.runResume',
+    permission: 'workspace',
+    params: AutomationRunRef,
+    handler: async (params, { runtime }) => ({
+      run: await runtime.resumeAutomationRun(
+        params.automationId,
+        params.runId,
+        params.expectedOwner
+      )
+    })
+  }),
+  defineMethod({
+    name: 'automation.runCancel',
+    permission: 'workspace',
+    params: AutomationRunRef,
+    handler: async (params, { runtime }) => ({
+      run: await runtime.cancelAutomationRun(
+        params.automationId,
+        params.runId,
+        params.expectedOwner
+      )
+    })
+  }),
+  defineMethod({
+    name: 'automation.runApprove',
+    permission: 'workspace',
+    params: AutomationRunApprove,
+    handler: async (params, { runtime }) => ({
+      run: await runtime.approveAutomationRun(
+        params.automationId,
+        params.runId,
+        params.choice,
+        params.expectedOwner
       )
     })
   }),
@@ -92,35 +164,48 @@ export const AUTOMATION_METHODS = [
     name: 'automation.runs',
     permission: 'workspace',
     params: AutomationRuns,
-    handler: (params, { runtime, requestId }) => {
+    handler: (params, context) => {
+      const { runtime, requestId } = context
       if (params.runId !== undefined) {
         if (!params.automationId) {
           throw new Error('A run id requires an automation id.')
         }
         return {
-          run: runtime.showAutomationRun(params.automationId, params.runId, params.expectedOwner)
+          run: clientRun(
+            runtime.showAutomationRun(params.automationId, params.runId, params.expectedOwner),
+            context
+          )
         }
       }
       if (params.preview) {
         return previewAutomationRunsPage(
+          clientRunsPage(
+            runtime.listAutomationRunsPage(
+              params.automationId,
+              params.expectedOwner,
+              params.limit,
+              params.cursor
+            ),
+            context
+          ),
+          remoteRpcContentBudget(requestId ?? '')
+        )
+      }
+      if (params.limit !== undefined || params.cursor !== undefined) {
+        return clientRunsPage(
           runtime.listAutomationRunsPage(
             params.automationId,
             params.expectedOwner,
             params.limit,
             params.cursor
           ),
-          remoteRpcContentBudget(requestId ?? '')
+          context
         )
       }
-      if (params.limit !== undefined || params.cursor !== undefined) {
-        return runtime.listAutomationRunsPage(
-          params.automationId,
-          params.expectedOwner,
-          params.limit,
-          params.cursor
-        )
-      }
-      return { runs: runtime.listAutomationRuns(params.automationId, params.expectedOwner) }
+      return clientRunsPage(
+        { runs: runtime.listAutomationRuns(params.automationId, params.expectedOwner) },
+        context
+      )
     }
   })
 ]
