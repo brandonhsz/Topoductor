@@ -55,15 +55,32 @@ export function readAgentHookCwd(body: unknown): string | null {
  * The absolute file an edit tool writes. Agents often edit another checkout by path without
  * changing their cwd, so this is the only trace of where they actually work.
  */
-export function readAgentHookEditedPath(body: unknown): string | null {
-  const hook = readHook(body)
-  const tool = firstString(hook, ['tool_name', 'toolName', 'tool'])
+export function editedPathFromToolUse(tool: string | null, toolInput: unknown): string | null {
   if (!tool || !FILE_EDIT_TOOLS.has(tool)) {
     return null
   }
-  const input = record(hook?.tool_input ?? hook?.toolInput ?? hook?.input ?? hook?.args)
-  const path = firstString(input, ['file_path', 'filePath', 'notebook_path', 'path'])
+  const path = firstString(record(toolInput), ['file_path', 'filePath', 'notebook_path', 'path'])
   return path && isAbsolute(path) ? path : null
+}
+
+export function readAgentHookEditedPath(body: unknown): string | null {
+  const hook = readHook(body)
+  return editedPathFromToolUse(
+    firstString(hook, ['tool_name', 'toolName', 'tool']),
+    hook?.tool_input ?? hook?.toolInput ?? hook?.input ?? hook?.args
+  )
+}
+
+/** Reports where a workspace's agent works; never throws into the caller. */
+export function reportAgentWorkingPath(worktreeId: string | null | undefined, path: string | null) {
+  if (!observer || !worktreeId || !path) {
+    return
+  }
+  try {
+    observer({ worktreeId, path })
+  } catch (error) {
+    console.warn('[agent-hooks] working-directory observer failed:', error)
+  }
 }
 
 /** Called for hook posts status ingestion accepted; never throws into the hook response. */
@@ -74,15 +91,7 @@ export function observeAgentWorkingDirectory(
   if (!observer || !owner.worktreeId) {
     return
   }
-  const paths = new Set([readAgentHookCwd(body), readAgentHookEditedPath(body)])
-  for (const path of paths) {
-    if (!path) {
-      continue
-    }
-    try {
-      observer({ worktreeId: owner.worktreeId, path })
-    } catch (error) {
-      console.warn('[agent-hooks] working-directory observer failed:', error)
-    }
+  for (const path of new Set([readAgentHookCwd(body), readAgentHookEditedPath(body)])) {
+    reportAgentWorkingPath(owner.worktreeId, path)
   }
 }

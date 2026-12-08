@@ -1,4 +1,4 @@
-import { withArtifactCapture } from '../../artifacts/claude/claude-artifact-structured-frames'
+import { withClaudeFrameObservers } from './claude-structured-working-paths'
 import { dispatchClaudeCommand } from './turns/claude-structured-command-dispatch'
 import { isKillDeliveredExitReceipt } from './lifecycle/claude-kill-delivered-exit-receipt'
 import {
@@ -103,7 +103,9 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
             event,
             payload
           ),
-        emit: withArtifactCapture(input, (session, _events, event) => this.emit(session, event)),
+        emit: withClaudeFrameObservers(input, (session, _events, event) =>
+          this.emit(session, event)
+        ),
         handleExit: (sessionId, attempt, error) =>
           claudeExit.observeClaudeSessionExit(this.exitLifecycle, sessionId, attempt, error),
         finishClose: (sessionId, attempt) =>
