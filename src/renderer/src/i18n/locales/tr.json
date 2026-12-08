@@ -597,7 +597,6 @@
         "sshToggleDescription": "Herhangi biri kullanılabilir olduğunda yapılandırılmış SSH ve uzak Topo sunucularını göster.",
         "resourceUsageToggleDescription": "Kaynak Yöneticisini göster. CPU, bellek, oturumlar, arka plan hizmeti kontrolleri ve çalışma alanı disk taramaları için tıklayın.",
         "portsToggleDescription": "Canlı çalışma alanı portlarını göster. Çalışma alanı kapsamındaki portlar ve dış dinleyiciler için tıklayın.",
-        "antigravityToggleDescription": "Etkin çalışma alanı için Antigravity abonelik kullanımını göster.",
         "grokToggleDescription": "Grok CLI üzerinden oturum açıldığında Grok abonelik kredisi kullanımını göster.",
         "cursorToggleDescription": "cursor-agent veya Cursor IDE üzerinden oturum açıldığında Cursor plan kullanımını göster.",
         "zcodeToggleDescription": "ZCode Coding Plan kota kullanımını göster."
@@ -4560,7 +4559,6 @@
             "c0e972d726": "İptal",
             "3bbf140864": "MiniMax Kullanımı",
             "remoteServerLabel": "Uzak sunucu",
-            "antigravityUsage": "Antigravity Kullanımı",
             "grokUsageMenu": "Grok Kullanımı",
             "floatingTerminalNewActivity": "{{label}}, yeni etkinlik",
             "4fba7dc1e7": "{{value0}} bakiye",
@@ -4583,10 +4581,7 @@
             "9a542f46c7": "Durum çubuğundan gizle",
             "84c3b15dca": "Ajan kullanım sınırları",
             "d663430cf9": "Kullanım izlemeyi yapılandır",
-            "remoteLabel": "{{host}} üzerinde kullanım yok",
-            "remoteTitle": "{{host}} üzerindeki kullanım",
-            "remoteBody": "Bu çalışma alanı {{host}} üzerinde çalıştığından çubuk o ana makinenin kullanımını gösterir. Oradaki bir ajanda oturum açın veya bu bilgisayarın kullanımını görmek için yerel bir çalışma alanına odaklanın.",
-            "remoteOpenAccounts": "{{host}} hesaplarını aç"
+            "remoteLabel": "{{host}} üzerinde kullanım yok"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Beceriler güncelleniyor",
@@ -5013,12 +5008,6 @@
             },
             "mainWorktree": "ana worktree",
             "detached": "ayrık"
-          },
-          "antigravity": {
-            "unknownAccount": "Google hesabı",
-            "accounts": "Kayıtlı Antigravity Hesapları",
-            "readAgo": "Okunma zamanı: {{time}}",
-            "notRead": "Kullanım bilinmiyor: henüz okunmadı"
           },
           "InlineUsageBars": {
             "resetsAt": "Sıfırlanma zamanı: {{when}}"
@@ -9814,9 +9803,6 @@
               "pr": "pr",
               "duplicate": "yinelenen"
             },
-            "antigravityUsageTitle": "Antigravity Kullanımı",
-            "antigravityUsageDescription": "Durum çubuğunda Antigravity abonelik kullanımını gösterin.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Grok Kullanımı",
             "e7d1b0f3a5": "Grok CLI OAuth'tan haftalık kredi kullanımını gösterin.",
             "d6c0a9e2f4": "grok",
@@ -21705,8 +21691,6 @@
       "retry": "Tekrar dene",
       "changed": "agy'nin kendi hesabı değişti. agy'yi başlatmadan önce kayıtlı bir hesabı yeniden seçin.",
       "refresh": "Hesapları yenile",
-      "usage": "Kullanımı yenile",
-      "usageReading": "Oturum: {{session}} · Haftalık: {{weekly}}",
       "saved": "Kaydedilmiş Google hesabı",
       "remove": "Kaldır",
       "searchTitle": "Antigravity Hesapları",
@@ -21723,9 +21707,7 @@
       "gcpProject": "Google Cloud projesi",
       "settingsIncomplete": "Bir Antigravity hesap türü seçin ve Google Cloud projesini ve konumunu girin.",
       "settingsLoadFailed": "Topo Antigravity oturum açma ayarlarınızı yükleyemedi. Tekrar deneyin.",
-      "settingsSaveFailed": "Topo Antigravity oturum açma ayarlarınızı kaydedemedi. Tekrar deneyin.",
-      "lastReading": "{{reading}} · Okunma zamanı: {{time}}",
-      "noReading": "Kullanım bilinmiyor: henüz okunmadı"
+      "settingsSaveFailed": "Topo Antigravity oturum açma ayarlarınızı kaydedemedi. Tekrar deneyin."
     },
     "claude": {
       "added": "Hesap eklendi. Başlatacağınız bir sonraki Claude'da kullanmak için bu hesabı seçin.",

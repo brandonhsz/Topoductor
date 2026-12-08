@@ -37,7 +37,6 @@ test('ten usage providers survive a narrow viewport and expand again', async ({
         'claude',
         'codex',
         'gemini',
-        'antigravity',
         'opencode-go',
         'kimi',
         'minimax',
@@ -55,7 +54,6 @@ test('ten usage providers survive a narrow viewport and expand again', async ({
         claude: limits('claude'),
         codex: limits('codex'),
         gemini: limits('gemini'),
-        antigravity: limits('antigravity'),
         opencodeGo: limits('opencode-go'),
         kimi: limits('kimi'),
         minimax: limits('minimax'),
@@ -70,7 +68,7 @@ test('ten usage providers survive a narrow viewport and expand again', async ({
   const collapsed = usage.locator('[data-usage-chip][data-usage-collapsed=true]')
   const overflow = usage.locator('[data-usage-more]')
   await expect(usage).toBeVisible()
-  await expect(usage.locator('[data-usage-chip]')).toHaveCount(10)
+  await expect(usage.locator('[data-usage-chip]')).toHaveCount(9)
   await expect(collapsed).toHaveCount(0)
 
   let badgeWidth = 0
@@ -78,9 +76,9 @@ test('ten usage providers survive a narrow viewport and expand again', async ({
     await page.setViewportSize({ width, height: 800 })
     await expect(usage).toBeVisible()
     if (width === 180) {
-      await expect(collapsed).toHaveCount(10)
+      await expect(collapsed).toHaveCount(9)
       await expect(overflow).toBeVisible()
-      await expect.poll(() => overflow.innerText()).toBe('+10')
+      await expect.poll(() => overflow.innerText()).toBe('+9')
       badgeWidth = await overflow.evaluate((element) => element.getBoundingClientRect().width)
     } else if (width === 600) {
       await expect(overflow).toBeVisible()

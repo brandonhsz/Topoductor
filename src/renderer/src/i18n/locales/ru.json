@@ -651,7 +651,6 @@
         "sshToggleDescription": "Показывать настроенные SSH-серверы и удалённые серверы Topo, если они есть.",
         "resourceUsageToggleDescription": "Показывать диспетчер ресурсов. Нажмите, чтобы посмотреть загрузку процессора, использование памяти и список сессий, управлять демоном и проверить, сколько места рабочие пространства занимают на диске.",
         "portsToggleDescription": "Показывать активные порты рабочего пространства. Нажмите для просмотра портов рабочего пространства и внешних слушающих процессов.",
-        "antigravityToggleDescription": "Показывать использование подписки Antigravity для активного рабочего пространства.",
         "grokToggleDescription": "Показывать расход кредитов подписки Grok при входе через Grok CLI.",
         "cursorToggleDescription": "Показывать использование тарифа Cursor при входе через cursor-agent или Cursor IDE.",
         "zcodeToggleDescription": "Показывать использование квоты ZCode Coding Plan."
@@ -4708,7 +4707,6 @@
             "c0e972d726": "Отмена",
             "3bbf140864": "Использование MiniMax",
             "remoteServerLabel": "Удалённый сервер",
-            "antigravityUsage": "Использование Antigravity",
             "grokUsageMenu": "Использование Grok",
             "floatingTerminalNewActivity": "{{label}}, новая активность",
             "4fba7dc1e7": "баланс {{value0}}",
@@ -4735,10 +4733,7 @@
             "9a542f46c7": "Скрыть из строки состояния",
             "84c3b15dca": "Лимиты использования агентов",
             "d663430cf9": "Настроить учёт использования",
-            "remoteLabel": "Нет данных об использовании на {{host}}",
-            "remoteTitle": "Использование на {{host}}",
-            "remoteBody": "Это рабочее пространство работает на {{host}}, поэтому панель показывает использование на этом сервере. Войдите в учётную запись агента там или выберите локальное рабочее пространство, чтобы видеть использование на этом компьютере.",
-            "remoteOpenAccounts": "Открыть учётные записи на {{host}}"
+            "remoteLabel": "Нет данных об использовании на {{host}}"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Обновление навыков",
@@ -5217,12 +5212,6 @@
             },
             "mainWorktree": "основное рабочее дерево",
             "detached": "отсоединено"
-          },
-          "antigravity": {
-            "unknownAccount": "Аккаунт Google",
-            "accounts": "Сохранённые аккаунты Antigravity",
-            "readAgo": "Считано {{time}}",
-            "notRead": "Использование неизвестно: данные ещё не считаны"
           },
           "InlineUsageBars": {
             "resetsAt": "Сброс: {{when}}"
@@ -10182,9 +10171,6 @@
               "pr": "pr",
               "duplicate": "дублировать"
             },
-            "antigravityUsageTitle": "Использование Antigravity",
-            "antigravityUsageDescription": "Показывать использование подписки Antigravity в строке состояния.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Использование Grok",
             "e7d1b0f3a5": "Показывать недельный расход кредитов Grok через OAuth Grok CLI.",
             "d6c0a9e2f4": "grok",
@@ -22436,8 +22422,6 @@
       "retry": "Повторить",
       "changed": "Учётная запись agy изменилась. Снова выберите сохранённую учётную запись перед запуском agy.",
       "refresh": "Обновить учётные записи",
-      "usage": "Обновить расход",
-      "usageReading": "Сессия: {{session}} · За неделю: {{weekly}}",
       "saved": "Сохранённая учётная запись Google",
       "remove": "Удалить",
       "searchTitle": "Учётные записи Antigravity",
@@ -22454,9 +22438,7 @@
       "gcpProject": "Проект Google Cloud",
       "settingsIncomplete": "Выберите тип аккаунта Antigravity и укажите проект и регион Google Cloud.",
       "settingsLoadFailed": "Topo не удалось загрузить настройки входа в Antigravity. Попробуйте ещё раз.",
-      "settingsSaveFailed": "Topo не удалось сохранить настройки входа в Antigravity. Попробуйте ещё раз.",
-      "lastReading": "{{reading}} · Считано {{time}}",
-      "noReading": "Использование неизвестно: данные ещё не считаны"
+      "settingsSaveFailed": "Topo не удалось сохранить настройки входа в Antigravity. Попробуйте ещё раз."
     },
     "claude": {
       "added": "Учётная запись добавлена. Выберите её для следующего запуска Claude.",

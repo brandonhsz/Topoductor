@@ -28,9 +28,6 @@ import { formatBareUsagePercentage, formatUsagePercentageLabel } from './usage-p
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { getStatusBarUsageSections } from './status-bar-usage-sections'
-import { GroupedPoolUsage } from './usage-grouped-pools'
-import { formatStatusBarSectionLabel, isGroupedUsagePool } from './usage-pool-label'
-import { useResetCountdownClock } from '@/hooks/useResetCountdownClock'
 import { useNow } from '@/hooks/use-now'
 
 const CALM_STALE_USAGE_MAX_AGE_MS = 30 * 60_000
@@ -181,8 +178,6 @@ function getProviderLetter(provider: ProviderRateLimits['provider']): string {
       return 'O'
     case 'kimi':
       return 'K'
-    case 'antigravity':
-      return 'A'
     case 'minimax':
       return 'M'
     case 'grok':
@@ -259,15 +254,7 @@ export function ProviderSegment({
       : getTightestUsageSection(p, t)
     : null
   const sections = getStatusBarUsageSections(p, mode, t)
-  const groupedBuckets = sections.map((section) => section.window).filter(isGroupedUsagePool)
   const showLabels = mode === 'verbose' || !compact
-  const now = useResetCountdownClock(
-    showLabels
-      ? groupedBuckets
-          .filter((bucket) => clampUsedPercent(bucket.usedPercent) >= USAGE_URGENT_PERCENT)
-          .map((bucket) => bucket.resetsAt)
-      : []
-  )
 
   // Why static: unfocused windows never poll, so a pending chip's pulse would redraw the compositor indefinitely.
   if (!p || p.status === 'idle' || (p.status === 'fetching' && !tightest)) {
@@ -314,8 +301,6 @@ export function ProviderSegment({
   const isStale =
     p.status === 'error' && (!calm || calmClock - p.updatedAt > CALM_STALE_USAGE_MAX_AGE_MS)
   const showBalance = isExtraUsageActive(p)
-  const showGroupedPools =
-    mode === 'verbose' && groupedBuckets.length > 0 && groupedBuckets.length === sections.length
 
   return (
     <span className="inline-flex items-center gap-1.5">
@@ -323,27 +308,18 @@ export function ProviderSegment({
       {mode === 'verbose' && tightest && !compact ? (
         <MiniBar usedPct={clampUsedPercent(tightest.window.usedPercent)} display={display} />
       ) : null}
-      {showGroupedPools ? (
-        <GroupedPoolUsage
-          visibleBuckets={groupedBuckets}
-          allBuckets={p.buckets ?? []}
-          display={display}
-          now={now}
-        />
-      ) : (
-        sections.map((section, index) => (
-          <React.Fragment key={section.key}>
-            {index > 0 ? <span className="text-muted-foreground">·</span> : null}
-            <WindowLabel
-              w={section.window}
-              label={formatStatusBarSectionLabel(p, section, now, t)}
-              display={display}
-              showLabel={showLabels}
-              labelFirst={section.labelFirst}
-            />
-          </React.Fragment>
-        ))
-      )}
+      {sections.map((section, index) => (
+        <React.Fragment key={section.key}>
+          {index > 0 ? <span className="text-muted-foreground">·</span> : null}
+          <WindowLabel
+            w={section.window}
+            label={section.label}
+            display={display}
+            showLabel={showLabels}
+            labelFirst={section.labelFirst}
+          />
+        </React.Fragment>
+      ))}
       {showBalance && p.extraUsage ? (
         <>
           <span className="text-muted-foreground">·</span>

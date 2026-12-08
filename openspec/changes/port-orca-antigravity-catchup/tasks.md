@@ -192,5 +192,22 @@ infraestructura exigiría ~900 módulos ajenos a Antigravity).
 - [~] Quedan en la versión de Topo: almacén de credenciales síncrono, hooks nativos de Windows,
   copia gestionada de agy, entrega de instrucciones por ACP, reinicio de chats inactivos tras
   cambiar de cuenta (falta `releaseIdleSession`).
+- [x] CI verde y merge (#74).
+- [x] Siguiente: commits de Antigravity de upstream posteriores a `d7811d7b57f` (Lote 11).
+
+## Lote 11 — upstream `d7811d7b57f` → `4b75a7e070f` (2026-11-29)
+
+Se corta antes de #51255 (login vencido de agy), que sube las dependencias faltantes de ~80 a ~190.
+Excluidos: retiro de Gemini CLI (Topo lo conserva), open-in, memory upkeep, terminal, release,
+plugin prompt, AppImage env y el padding del launch card.
+
+- [x] Cambio de cuenta guardada de agy al instante; cada chat se mueve en su siguiente mensaje con
+      una nota en el chat.
+- [x] Títulos de chat con Antigravity (opt-in), fila del CLI de agy, filas de cuentas de agy como
+      las de Claude y Codex.
+- [x] Retirados: lectura de uso de Antigravity, agy headless para mensajes de commit y avatares,
+      instalación de agy por Topo.
+- [~] Fuera del lote por falta de infraestructura: cambio de cuenta desde el teléfono, preguntar o
+  mover terminales de agy no vistas al cambiar de cuenta, liberar chats limitados por cuota.
 - [ ] CI verde y merge.
-- [ ] Siguiente: commits de Antigravity de upstream posteriores a `d7811d7b57f`.
+- [ ] Siguiente: desde #51255 (requiere portar la infraestructura de cuentas que falta).

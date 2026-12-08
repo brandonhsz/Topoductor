@@ -1,13 +1,25 @@
 {
   "accounts": {
+    "antigravity": {
+      "switchSessions": {
+        "bodyFreshCount_one": "{{count}} of them starts a new conversation, because Topo doesn't know which one it was in.",
+        "bodyFreshCount_other": "{{count}} of them start new conversations, because Topo doesn't know which ones they were in.",
+        "body_one": "{{count}} Antigravity session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "body_other": "{{count}} Antigravity sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "freshRestarts_one": "{{count}} starts a new conversation, because Topo doesn't know which one it was in.",
+        "freshRestarts_other": "{{count}} start new conversations, because Topo doesn't know which ones they were in.",
+        "reviewBody_one": "{{count}} Antigravity session wasn't moved to {{next}}.",
+        "reviewBody_other": "{{count}} Antigravity sessions weren't moved to {{next}}."
+      }
+    },
     "claude": {
       "switchSessions": {
-        "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions wait for idle before restarting.",
-        "body_other": "{{count}} Claude sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions wait for idle before restarting.",
+        "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "body_other": "{{count}} Claude sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions stop their current work and restart now.",
         "restartCount_one": "Restart {{count}} session",
         "restartCount_other": "Restart {{count}} sessions",
-        "reviewBody_one": "{{count}} other Claude session wasn't moved to {{next}}.",
-        "reviewBody_other": "{{count}} other Claude sessions weren't moved to {{next}}."
+        "reviewBody_one": "{{count}} Claude session wasn't moved to {{next}}.",
+        "reviewBody_other": "{{count}} Claude sessions weren't moved to {{next}}."
       }
     },
     "hostSignIn": {
@@ -1680,6 +1692,8 @@
         "stopUnconfirmed": "Codex could not confirm Stop. Check the chat before continuing."
       },
       "notices": {
+        "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
+        "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
         "compaction": "Context compacted",
         "contextCleared": "Context cleared",
         "continuedOutside": "Continued outside this chat.",

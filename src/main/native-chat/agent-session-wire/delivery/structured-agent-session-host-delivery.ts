@@ -27,15 +27,9 @@ import type {
 import { structuredAgentSessionConversationFence } from '../host/structured-agent-session-provider-child'
 import { structuredAgentSessionFailureWordsContext } from '../operations/structured-agent-session-send-preparation'
 import { settleInterruptedStructuredAgentSessionCommands } from '../rewind/structured-rewind-recovery'
-import {
-  retireOutgrownStructuredAgentSessionChild,
-  structuredAgentSessionChildOwesWork
-} from '../recovery/structured-agent-session-outgrown-child'
-import {
-  structuredAgentSessionLaunchPermission,
-  structuredAgentSessionInputCompilerPermission,
-  structuredAgentSessionImmediatePermission
-} from '../options/structured-agent-session-launch-permission'
+import { structuredAgentSessionChildOwesWork } from '../recovery/structured-agent-session-outgrown-child'
+import { structuredAgentSessionImmediatePermission } from '../options/structured-agent-session-launch-permission'
+import { createStructuredAgentSessionOutgrownRetirement } from './structured-agent-session-outgrown-retirement'
 import { acceptedNoLaterThan } from '../startup/structured-agent-session-start-failure-row'
 import type { StructuredAgentSessionAcquireAborts } from '../startup/structured-agent-session-acquire-aborts'
 import { settleStructuredAgentSessionLeftovers } from '../termination/structured-agent-session-leftover-settlement'
@@ -51,6 +45,9 @@ export type StructuredAgentSessionConversationDelivery = {
   afterCommit: (sessionId: string, journal: AgentSessionJournal) => void
   /** Settle edges affect status/steer holds without rows or renewed idle activity. */
   afterSettleEdge: (sessionId: string, journal: AgentSessionJournal) => void
+  /** After an account switch: stop the chat's idle agent when it runs on another account than the
+   *  committed selection and owes no work; a running or queued send's handover replaces it. */
+  offAccount: (sessionId: string, committed: () => boolean) => Promise<void>
   dispose: () => void
   adoptOpened: (
     sessionId: string,
@@ -100,6 +97,13 @@ export function createStructuredAgentSessionConversationDelivery(input: {
       deps.adapter.holdsDispatch?.(sessionId) === true ||
       [...(sessions.get(sessionId)?.child?.heldSends?.() ?? [])].some((id) => id !== continuingId)
   })
+  const retireOutgrownChild = createStructuredAgentSessionOutgrownRetirement({
+    deps,
+    sessions,
+    retainedWork,
+    readStopping: input.clientDelivery.readStopping,
+    stopOutgrownAgent: input.stopOutgrownAgent
+  })
   const loop = new StructuredAgentSessionDeliveryLoop({
     sessions,
     adapter: deps.adapter,
@@ -108,44 +112,7 @@ export function createStructuredAgentSessionConversationDelivery(input: {
     trackStart: input.trackStart,
     startProviderChild: input.startProviderChild,
     stopPermissionTransitionChild: input.stopPermissionTransitionChild,
-    retireOutgrownChild: async (sessionId, continuingId, next) => {
-      // Defer retirement while personal Stop holds handover; its next step decides.
-      const session = input.clientDelivery.readStopping(sessionId)
-        ? undefined
-        : sessions.get(sessionId)
-      await retireOutgrownStructuredAgentSessionChild(sessionId, session, {
-        next,
-        requiresModelTransitionRestart: (submission) =>
-          session?.child?.phase === 'ready' &&
-          deps.adapter.requiresModelTransitionRestart?.({
-            sessionId,
-            fence: session.child.fence,
-            executionOptions: submission.options
-          }) === true,
-        work: retainedWork(sessionId, continuingId),
-        launchPermission: async () => {
-          const record = deps.store.getRecord(sessionId)
-          return (
-            structuredAgentSessionInputCompilerPermission(session?.journal, continuingId) ??
-            (record ? structuredAgentSessionLaunchPermission(deps, record) : null)
-          )
-        },
-        permissionRequiresAcquisition: (mode) =>
-          structuredAgentSessionInputCompilerPermission(session?.journal, continuingId)
-            ? true
-            : (deps.adapter.permissionModeRequiresAcquisition?.(sessionId, mode) ??
-              mode !== session?.child?.permissionMode),
-        stopAgent: (sessionId) => {
-          deps.store.requireWritableRecord(sessionId)
-          return input.stopOutgrownAgent(sessionId)
-        },
-        launchAccountHome: async () => {
-          const record = deps.store.getRecord(sessionId)
-          return record ? ((await deps.launchAccountHome?.(record, 'identity')) ?? null) : null
-        },
-        logger: deps.logger
-      })
-    },
+    retireOutgrownChild,
     immediatePermission: (sessionId) => {
       const record = deps.store.getRecord(sessionId)
       return record ? structuredAgentSessionImmediatePermission(deps, record) : null
@@ -291,6 +258,18 @@ export function createStructuredAgentSessionConversationDelivery(input: {
       afterCommit(sessionId, journal)
     },
     adoptOpened,
+    offAccount: (sessionId, committed) =>
+      input.serialize(sessionId, async () => {
+        const session = sessions.get(sessionId)
+        if (
+          !session?.child ||
+          loop.isRunning(sessionId) ||
+          session.journal.inputOrder.recoverableSubmissions().some(isQueuedAgentJournalSubmission)
+        ) {
+          return
+        }
+        await retireOutgrownChild(sessionId, undefined, undefined, committed)
+      }),
     dispose: () => {
       loop.dispose()
       stopResettling()

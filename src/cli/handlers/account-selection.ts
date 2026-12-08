@@ -1,10 +1,9 @@
 import type { HandlerContext } from '../dispatch'
 import { printResult } from '../format'
 import { RuntimeClientError } from '../runtime-client'
-import { ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY } from '../../shared/account-runtime-capabilities'
-import type {
-  AntigravityAccountState,
-  AntigravityAccountTarget
+import {
+  ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS,
+  type AntigravityAccountState
 } from '../../shared/antigravity-account-types'
 import type {
   ClaudeRateLimitAccountsState,
@@ -12,7 +11,6 @@ import type {
   ManagedDataAccountProvider,
   ManagedDataAccountsState
 } from '../../shared/managed-account-types'
-import type { RuntimeStatus } from '../../shared/runtime-types'
 import { getWslAccountTarget } from './account-wsl-location'
 import {
   formatAccountsBlock,
@@ -20,6 +18,7 @@ import {
   formatDataAccounts
 } from './account-list-format'
 import { assertDataAccountsSupported, listDataAccounts } from './data-account-commands'
+import { antigravityTarget, supportsAntigravityAccounts } from './antigravity-account-host'
 
 const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode', 'devin', 'antigravity'] as const
 type AccountAgent = (typeof ACCOUNT_AGENTS)[number]
@@ -145,15 +144,6 @@ function dataAccounts(ctx: HandlerContext, provider: ManagedDataAccountProvider)
   }
 }
 
-async function supportsAntigravityAccounts({ client }: HandlerContext): Promise<boolean> {
-  const status = await client.call<RuntimeStatus>('status.get')
-  return status.result.capabilities?.includes(ANTIGRAVITY_ACCOUNTS_RUNTIME_CAPABILITY) ?? false
-}
-
-function antigravityTarget(cwd: string): AntigravityAccountTarget {
-  return getWslAccountTarget(cwd) ?? { runtime: 'host' }
-}
-
 function antigravityAccounts(ctx: HandlerContext): ProviderAccounts {
   const { client, cwd, json } = ctx
   const target = antigravityTarget(cwd)
@@ -166,9 +156,11 @@ function antigravityAccounts(ctx: HandlerContext): ProviderAccounts {
     }
     return client.call<AntigravityAccountState>('accounts.antigravityList', target)
   }
+  // Selecting or removing reads agy's login, which may wait on a macOS keychain dialog.
+  const timeoutMs = ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS
   const print = async (method: string, accountId: string) =>
     printResult(
-      await client.call<AntigravityAccountState>(method, { target, accountId }),
+      await client.call<AntigravityAccountState>(method, { target, accountId }, { timeoutMs }),
       json,
       formatAntigravityAccounts
     )
@@ -325,25 +317,4 @@ export async function listAgentAccounts(ctx: HandlerContext, agentFlag: unknown)
     throw new RuntimeClientError('invalid_argument', AGENT_FLAG_HINT)
   }
   await providerAccounts(ctx, agentFlag).list()
-}
-
-/** The Antigravity block for the full `topo account list`, or null on a host that cannot read it. */
-export async function readAntigravityAccountsForList(
-  ctx: HandlerContext
-): Promise<AntigravityAccountState | null> {
-  if (!(await supportsAntigravityAccounts(ctx))) {
-    return null
-  }
-  // Why: a host can advertise the capability yet have no native credential adapter
-  // (Linux Secret Service today). The overview must still show every other provider;
-  // `topo account list --agent antigravity` keeps reporting the reason.
-  try {
-    const response = await ctx.client.call<AntigravityAccountState>(
-      'accounts.antigravityList',
-      antigravityTarget(ctx.cwd)
-    )
-    return response.result
-  } catch {
-    return null
-  }
 }

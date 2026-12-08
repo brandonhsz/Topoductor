@@ -594,7 +594,12 @@
         "customCommandDescription": "Command line shared by recipes that select Custom command. Use {prompt} to pass the input as an argument; otherwise it is piped to stdin.",
         "saveFailed": "Could not save chat name settings.",
         "searchAgent": "agent",
-        "searchTemplate": "command template"
+        "searchTemplate": "command template",
+        "antigravity": "Generate chat titles with Antigravity",
+        "antigravityEnterprise": "Sends each chat’s first message to Antigravity to name it, which uses your Gemini Enterprise quota.",
+        "antigravityApiKey": "Sends each chat’s first message to Antigravity to name it, billed to your Gemini API key.",
+        "antigravityAgentPlatform": "Sends each chat’s first message to Antigravity to name it, billed to your Google Cloud project.",
+        "antigravityGoogle": "Sends each chat’s first message to Antigravity to name it, which uses your Antigravity quota on your Google account."
       },
       "providers": {
         "title": "Providers",
@@ -695,7 +700,6 @@
         "sshToggleDescription": "Show configured SSH and remote Topo hosts when any are available.",
         "resourceUsageToggleDescription": "Show the Resource Manager. Click it for CPU, memory, sessions, daemon controls, and workspace disk scans.",
         "portsToggleDescription": "Show live workspace ports. Click it for workspace-scoped ports and external listeners.",
-        "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace.",
         "grokToggleDescription": "Show Grok subscription credit usage when signed in via Grok CLI.",
         "cursorToggleDescription": "Show Cursor plan usage when signed in through cursor-agent or Cursor IDE.",
         "zcodeToggleDescription": "Show ZCode Coding Plan quota usage.",
@@ -4949,7 +4953,6 @@
             "c0e972d726": "Cancel",
             "3bbf140864": "MiniMax Usage",
             "remoteServerLabel": "Remote server",
-            "antigravityUsage": "Antigravity Usage",
             "grokUsageMenu": "Grok Usage",
             "floatingTerminalNewActivity": "{{label}}, new activity",
             "4fba7dc1e7": "{{value0}} bal",
@@ -4976,9 +4979,8 @@
             "84c3b15dca": "Agent usage limits",
             "d663430cf9": "Configure usage tracking",
             "remoteLabel": "No usage on {{host}}",
-            "remoteTitle": "Usage on {{host}}",
-            "remoteBody": "This workspace runs on {{host}}, so the bar shows that host's usage. Sign in to an agent there, or focus a local workspace to see this computer's usage.",
-            "remoteOpenAccounts": "Open {{host}} accounts"
+            "remoteNoUsageYet": "No usage yet. Sign in there.",
+            "remoteAccounts": "Accounts"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Updating skills",
@@ -5406,12 +5408,6 @@
             "mainWorktree": "main worktree",
             "detached": "detached"
           },
-          "antigravity": {
-            "unknownAccount": "Google account",
-            "accounts": "Saved Antigravity Accounts",
-            "readAgo": "Read {{time}}",
-            "notRead": "Usage unknown: not read yet"
-          },
           "InlineUsageBars": {
             "resetsAt": "Resets {{when}}"
           },
@@ -5481,6 +5477,9 @@
             "pointValue": "{{temp}}, {{percent}}% speed",
             "activePoint": "Point {{n}}: {{temp}} → {{percent}}% speed",
             "hint": "Below the first point macOS decides. Drag points or use the arrow keys."
+          },
+          "AccountSwitchList": {
+            "accounts": "Accounts"
           }
         }
       },
@@ -10340,9 +10339,6 @@
               "pr": "pr",
               "duplicate": "duplicate"
             },
-            "antigravityUsageTitle": "Antigravity Usage",
-            "antigravityUsageDescription": "Show Antigravity subscription usage in the status bar.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Grok Usage",
             "e7d1b0f3a5": "Show Grok weekly credit usage from Grok CLI OAuth.",
             "d6c0a9e2f4": "grok",
@@ -20076,7 +20072,8 @@
         "readFailed": "Unable to read this attachment on its host. Reconnect and try again. The file may have been removed or changed."
       },
       "install": {
-        "checking": "Checking whether {{agent}} is ready on this host…"
+        "checking": "Checking whether {{agent}} is ready on this host…",
+        "cliRecheck": "Check again"
       },
       "reasoning": "Reasoning",
       "failureWords": {
@@ -20342,7 +20339,9 @@
         "safetyReview": "{{agent}} reported a safety review warning. View details.",
         "truncatedResponse": "Provider response truncated (original size: {{bytes}} bytes).",
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
-        "forkedFrom": "Forked from"
+        "forkedFrom": "Forked from",
+        "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
+        "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}."
       },
       "composer": {
         "send": "Send",
@@ -21201,7 +21200,6 @@
         "refused": "Google refused this chat's credentials.",
         "usageLimit": "This sign-in reached its usage limit.",
         "signInGoogle": "Sign in with Google",
-        "yourAgy": "Your agy",
         "yourAgyVersion": "Your agy · v{{version}}",
         "runsOn": "Runs on: {{program}}",
         "keepsOwnLogin": "This chat keeps agy's own Google login. New chats use {{method}}.",
@@ -21219,9 +21217,7 @@
         "switched": "Antigravity now uses {{method}}.",
         "switchFailed": "Topo couldn't change how Antigravity signs in. Try again.",
         "confirmTitle": "Switch to {{method}}?",
-        "confirmBody": "Antigravity chats running on this host restart. A reply in progress stops; your conversations stay.",
-        "toposAgy": "Topo's agy",
-        "toposAgyVersion": "Topo's agy · v{{version}}"
+        "confirmBody": "Antigravity chats running on this host restart. A reply in progress stops; your conversations stay."
       }
     },
     "tab": {
@@ -23137,8 +23133,6 @@
       "retry": "Retry",
       "changed": "The native account changed. Select a saved account again before launching agy.",
       "refresh": "Refresh accounts",
-      "usage": "Refresh usage",
-      "usageReading": "Session: {{session}} · Weekly: {{weekly}}",
       "saved": "Saved Google account",
       "remove": "Remove",
       "searchTitle": "Antigravity Accounts",
@@ -23160,9 +23154,6 @@
       "settingsIncomplete": "Choose an Antigravity account type and enter its Google Cloud project and location.",
       "settingsLoadFailed": "Topo couldn't load your Antigravity sign-in settings. Try again.",
       "settingsSaveFailed": "Topo couldn't save your Antigravity sign-in settings. Try again.",
-      "lastReading": "{{reading}} · Read {{time}}",
-      "noReading": "Usage unknown: not read yet",
-      "usageWithReading": "Refresh usage ({{reading}})",
       "personalOption": "Your personal Google AI plan",
       "enterpriseOption": "Your organization's license",
       "apiKeyOption": "A key from Google AI Studio",
@@ -23191,9 +23182,6 @@
       "currentNotSaved": "Current agy login · not saved",
       "noEmailNotSaved": "agy didn't report an email · not saved",
       "saveShort": "Save",
-      "readAt": "Read {{time}}",
-      "active": "Active",
-      "runtime": "Runtime",
       "terminalDescription": "Uses agy's own saved accounts. Switching applies to new agy sessions.",
       "addAccountHelp": "To add an account, run /logout in agy, sign in again, then Save it here.",
       "description": "Chats and agy in the terminal share agy's Google accounts. Chats can sign in with a Gemini API key or gcloud instead.",
@@ -23208,7 +23196,43 @@
       "chatOtherWindow": "Sign-in is in progress in another window.",
       "chatPageDidntOpen": "Page didn't open?",
       "chatPasteCode": "Paste the code",
-      "chatPasteCodeLabel": "The code Google shows after you sign in, or that page's address"
+      "chatPasteCodeLabel": "The code Google shows after you sign in, or that page's address",
+      "chatTitle": "Antigravity Chat",
+      "terminalTitle": "agy in the terminal",
+      "signedInUnread": "agy is signed in",
+      "unreadDetail": "Show the account to see which one. macOS may ask you to allow keychain access.",
+      "showAccount": "Show account",
+      "launchesUse": "New agy launches use this account",
+      "loginNow": "agy's login right now",
+      "agyNotInstalled": "Not installed on this host.",
+      "agyCli": "agy CLI",
+      "agyInstallLink": "Install it with Google's installer",
+      "switchSessions": {
+        "bodyFresh": "1 Antigravity session is still running on {{previous}}. Topo doesn't know its conversation, so restarting starts a new one on {{next}}. A busy session stops its current work and restarts now.",
+        "body_one": "{{count}} Antigravity session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "body_other": "{{count}} Antigravity sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "bodyFreshCount_one": "{{count}} of them starts a new conversation, because Topo doesn't know which one it was in.",
+        "bodyFreshCount_other": "{{count}} of them start new conversations, because Topo doesn't know which ones they were in.",
+        "reviewBody_one": "{{count}} Antigravity session wasn't moved to {{next}}.",
+        "reviewBody_other": "{{count}} Antigravity sessions weren't moved to {{next}}.",
+        "listLabel": "Antigravity sessions to restart",
+        "session": "Antigravity session",
+        "reasonNewConversation": "Starts a new conversation",
+        "restartingOne": "Restarting 1 Antigravity session on {{account}}",
+        "restartingOther": "Restarting {{count}} Antigravity sessions on {{account}}",
+        "freshRestarts_one": "{{count}} starts a new conversation, because Topo doesn't know which one it was in.",
+        "freshRestarts_other": "{{count}} start new conversations, because Topo doesn't know which ones they were in.",
+        "hostAskOne": "1 Antigravity session is still on {{previous}}.",
+        "hostAskOther": "{{count}} Antigravity sessions are still on {{previous}}.",
+        "strandedOne": "1 Antigravity session may still be on {{previous}}. Restart it manually to switch.",
+        "strandedOther": "{{count}} Antigravity sessions may still be on {{previous}}. Restart them manually to switch.",
+        "settingTitle": "When you switch accounts while agy is running in terminals",
+        "settingDescription": "Restarting continues each terminal conversation on the new account, or starts a new one when Topo doesn't know it. Busy sessions stop their current work.",
+        "unsavedLogin": "agy's earlier login"
+      },
+      "switchFailedToast": "Antigravity account update failed.",
+      "switched": "Switched to {{account}}",
+      "switchedDescription": "New chats use it now. Chats running a turn switch at their next message."
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",
@@ -23239,7 +23263,7 @@
         "busy": "Working",
         "idle": "Idle",
         "settingTitle": "When you switch accounts while Claude is running in terminals",
-        "settingDescription": "Restarting continues each terminal conversation on the new account.",
+        "settingDescription": "Restarting continues each terminal conversation on the new account. Busy sessions stop their current work.",
         "keyword": {
           "restart": "restart",
           "running": "running"
@@ -23266,11 +23290,17 @@
         "notMovedOther": "{{count}} other sessions weren't moved.",
         "review": "Review",
         "restartCount_other": "Restart {{count}} sessions",
-        "reviewBody_one": "{{count}} other Claude session wasn't moved to {{next}}.",
-        "reviewBody_other": "{{count}} other Claude sessions weren't moved to {{next}}.",
-        "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions wait for idle before restarting.",
-        "body_other": "{{count}} Claude sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions wait for idle before restarting.",
-        "restartCount_one": "Restart {{count}} session"
+        "reviewBody_one": "{{count}} Claude session wasn't moved to {{next}}.",
+        "reviewBody_other": "{{count}} Claude sessions weren't moved to {{next}}.",
+        "body_one": "{{count}} Claude session is still running on {{previous}}. Restarting continues the conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "body_other": "{{count}} Claude sessions are still running on {{previous}}. Restarting continues each conversation on {{next}}. Busy sessions stop their current work and restart now.",
+        "restartCount_one": "Restart {{count}} session",
+        "hostAskOne": "1 Claude session is still on {{previous}}.",
+        "hostAskOther": "{{count}} Claude sessions are still on {{previous}}.",
+        "strandedOne": "1 Claude session may still be on {{previous}}. Restart it manually to switch.",
+        "strandedOther": "{{count}} Claude sessions may still be on {{previous}}. Restart them manually to switch.",
+        "hostAskDescription": "Restarting stops any work in progress.",
+        "hostAskRestart": "Restart"
       }
     },
     "managedData": {
@@ -23307,7 +23337,16 @@
         "failed": "Sign-in failed. Try again."
       }
     },
-    "remoteScopeAccountsAddHere": "Showing accounts managed by {{value0}}. New accounts sign in there; you finish in this device’s browser."
+    "remoteScopeAccountsAddHere": "Showing accounts managed by {{value0}}. New accounts sign in there; you finish in this device’s browser.",
+    "search": {
+      "placeholder": "Search accounts…",
+      "ariaLabel": "Search accounts",
+      "noMatches": "No accounts match “{{value0}}”",
+      "resultsStatus": "{{value0}} of {{value1}} accounts",
+      "matchCount": "{{value0}} of {{value1}}",
+      "clear": "Clear search",
+      "clearButton": "Clear"
+    }
   },
   "fileSearch": {
     "failed": "Search failed. Try again.",

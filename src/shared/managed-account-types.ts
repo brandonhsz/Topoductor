@@ -1,4 +1,5 @@
 import type { CodexAccountSelectionTarget } from './codex-selection-lane'
+import type { ClaudeAccountSwitchRunningSessions } from './claude-account-switch-settings'
 
 export type ManagedDataAccountProvider = 'opencode' | 'devin'
 
@@ -135,11 +136,12 @@ export type ClaudeAccountSelectionChange = {
   target: CodexAccountSelectionTarget
   before: { state: ClaudeRateLimitAccountsState; accountId: string | null }
   after: { state: ClaudeRateLimitAccountsState; accountId: string | null }
-}
-
-export type ClaudeManagedAccountRuntimeSelection = {
-  host: string | null
-  wsl: Record<string, string | null>
+  /** The switching client's own choice for running sessions; absent, the host's setting decides. */
+  runningSessions?: ClaudeAccountSwitchRunningSessions
+  /** Nothing was selected: this answers the Ask a switch to this account left open. */
+  answersAskFor?: string | null
+  /** Opaque token from the Ask summary being answered so an older toast cannot answer a later switch. */
+  answersAskId?: string
 }
 
 /** What a server did with its running Claude terminals when its account switched. */
@@ -154,4 +156,19 @@ export type ClaudeHostRunningSessionsMove = {
   askId?: string
   /** Of `restarting`, those starting a new conversation because the server doesn't know theirs. */
   fresh?: number
+}
+
+/** `runningSessions` is absent from older servers, and from hosts whose window moves its own. */
+export type ClaudeAccountSelectResult = ClaudeRateLimitAccountsState & {
+  runningSessions?: ClaudeHostRunningSessionsMove
+}
+
+/** Moves a host's running Claude sessions after a switch; a host without a window reports them. */
+export type ClaudeAccountSelectedHandler = (
+  change: ClaudeAccountSelectionChange
+) => Promise<ClaudeHostRunningSessionsMove | undefined>
+
+export type ClaudeManagedAccountRuntimeSelection = {
+  host: string | null
+  wsl: Record<string, string | null>
 }

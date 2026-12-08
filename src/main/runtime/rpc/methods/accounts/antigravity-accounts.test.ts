@@ -6,17 +6,16 @@ import { agentModelCatalogStore as store } from '../../../../native-chat/agent-m
 import { parseAgyModelListing } from '../../../../antigravity/antigravity-model-listing'
 
 const agy = vi.hoisted(() => new Map<string, unknown>())
-vi.mock('../../../agent-session/launch/structured-agent-launch-support', async (original) => ({
-  ...(await original<object>()),
-  resolveHostStructuredAgentLaunchEnvironment: async () => ({ HOME: '/Users/shell-home' })
-}))
 vi.mock('../../../../antigravity/native-account-host', () => ({
   getAntigravityAccountService: async (target: { runtime: string }) => agy.get(target.runtime)
 }))
 const { ANTIGRAVITY_ACCOUNT_METHODS } = await import('./antigravity-accounts')
 
-// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reaches the runtime only to show the chat backend, which catches a failed read.
-const context: RpcContext = { runtime: {} as RpcContext['runtime'], caller: { kind: 'local-cli' } }
+const context: RpcContext = {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: select reaches the runtime only to show the chat backend, which catches a failed read, and to hand it the switch.
+  runtime: { onAntigravityAccountSwitched: async () => ({}) } as unknown as RpcContext['runtime'],
+  caller: { kind: 'local-cli' }
+}
 const select = eraseRpcMethods(ANTIGRAVITY_ACCOUNT_METHODS).find(
   (method) => method.name === 'accounts.antigravitySelect'
 )!
@@ -35,14 +34,30 @@ async function accounts() {
   return { ...native, a: id('a'), b: id('b') }
 }
 
-it('selecting another host account lists the host agy catalog again', async () => {
+// Topo's catalog has no per-login rows: a switch lists every Antigravity catalog again.
+it('selecting another host account lists every Antigravity catalog again', async () => {
   const host = await accounts()
   agy.set('host', host.service)
   const [hostAgy] = antigravityHostCatalogFingerprints()
   saveCatalog(hostAgy!)
+  saveCatalog('topo-home')
   if ('stream' in select) {
     throw new Error('select streams')
   }
   await select.handler({ target: { runtime: 'host' }, accountId: host.b }, context)
-  expect(store.shouldRefresh(hostAgy!)).toBe(true)
+  expect([store.shouldRefresh(hostAgy!), store.shouldRefresh('topo-home')]).toEqual([true, true])
+})
+
+it("selecting a WSL distro's account reads its agy login only as the switch needs", async () => {
+  const wsl = await accounts()
+  agy.set('wsl', wsl.service)
+  vi.mocked(wsl.backend.read).mockClear()
+  if ('stream' in select) {
+    throw new Error('select streams')
+  }
+  await select.handler(
+    { target: { runtime: 'wsl', wslDistro: 'Ubuntu' }, accountId: wsl.b },
+    context
+  )
+  expect(vi.mocked(wsl.backend.read).mock.calls.length).toBe(2)
 })

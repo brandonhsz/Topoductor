@@ -99,15 +99,14 @@ afterEach(() => {
 })
 
 describe('Windows launch ownership', () => {
-  it('returns before observing command, environment, vault or native account', async () => {
+  // The environment is read first: any host terminal may run agy later, so a switch notes its login.
+  it('returns before observing command, vault or native account', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     await prepareAntigravityAccountForLaunch({
       get command(): string {
         throw new Error('command interpretation')
       },
-      get env(): NodeJS.ProcessEnv {
-        throw new Error('environment interpretation')
-      }
+      env: {}
     })
     expect(existsSync).not.toHaveBeenCalled()
     expect(createEncryptedAntigravityAccountStore).not.toHaveBeenCalled()

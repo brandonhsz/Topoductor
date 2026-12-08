@@ -19,13 +19,24 @@ import {
 import { isPathInsideOrEqual } from '../../../../../shared/cross-platform-path'
 import { defineMethod, defineStreamingMethod } from '../../core'
 import { bindStructuredAgentSessionStream } from '../structured-sessions/subscriptions/structured-agent-session-status-stream'
+import { agentSessionInstallCommand } from '../../../../../shared/agent-session/lifecycle/launch/agent-session-setup-commands'
 
 const installations = new Map<string, ManagedRuntimeInstallation>()
+
+// An older client may still offer Install for agy, which Topo does not download.
+function noRuntimeError(agent: string): Error {
+  const command = agent === 'antigravity' && agentSessionInstallCommand(agent, process.platform)
+  return new Error(
+    command
+      ? `Topo does not install agy. Install it with: ${command}`
+      : `Topo installs no runtime for ${agent}.`
+  )
+}
 
 function installationFor(agent: string, runtime: TopoRuntimeService): ManagedRuntimeInstallation {
   const spec = acpLaunchSpecFor(agent)
   if (!spec?.managedRuntime) {
-    throw new Error(`Topo installs no runtime for ${agent}.`)
+    throw noRuntimeError(agent)
   }
   const dataDirectory = getProfileUserDataPath()
   const releases = spec.managedRuntime.root(dataDirectory)
@@ -50,7 +61,7 @@ function installationFor(agent: string, runtime: TopoRuntimeService): ManagedRun
       throw error
     }
   }
-  // New chats start on a ready host program (e.g. the user's agy) instead, so it needs no install.
+  // New chats start on a ready host program instead, so it needs no install.
   const findExternal = async (): Promise<boolean> =>
     (await findExternalCommand()) || (await structuredAgentHostAlternativeReady(agent, runtime))
   const { launchGate } = spec

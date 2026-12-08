@@ -1,9 +1,6 @@
-import {
-  CLAUDE_MODEL_FALLBACK_COPY,
-  claudeModelFallbackLabels
-} from '../../../../../../shared/native-chat/claude-model-fallback'
 import { NativeChatUsageLimitAutoContinue } from '../../usage/NativeChatUsageLimitAutoContinue'
 import { NativeChatUsageLimitActions } from '../../usage/NativeChatUsageLimitActions'
+import { nativeChatSwitchNoticeText } from './native-chat-switch-notice-text'
 import { agentSessionGoalControlWords } from '../../session/goals/agent-session-goal-control-words'
 import { AlertCircle, AlertTriangle, Info } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -153,14 +150,10 @@ export function NativeChatNoticeRow({
       </p>
     )
   }
-  if (look.kind === 'model-fallback') {
+  if (look.kind === 'account-switch' || look.kind === 'model-fallback') {
     return (
       <p className="min-w-0 max-w-full select-text text-sm text-chat-foreground-faint [overflow-wrap:anywhere]">
-        {t(
-          'components.native-chat.notices.modelFallback',
-          CLAUDE_MODEL_FALLBACK_COPY,
-          claudeModelFallbackLabels(look)
-        )}
+        {nativeChatSwitchNoticeText(look, t)}
       </p>
     )
   }

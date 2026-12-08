@@ -30,8 +30,7 @@ import {
 } from '../launch/acp-structured-launch-resolution'
 import { AcpAgentError } from '../transport/acp-errors'
 import { AgentModelCatalogUnavailableError } from '../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
-import { agentSessionAccountHomePath } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
-import { discardAcpListingSessions } from './acp-listing-session-discard'
+import { acpListingSessionDiscard } from './acp-listing-session-discard'
 import { prepareAcpListingAccount } from './acp-listing-account'
 import { acpLaunchSpecForAccount } from '../launch/acp-launch-command'
 import {
@@ -163,19 +162,14 @@ export function createAcpModelCatalogProbe(
         models = result.models
         attemptedModels = result.attemptedModels
       } finally {
-        const accountHomePath = agentSessionAccountHomePath(accountHome)
-        if (accountHomePath) {
-          await discardAcpListingSessions(spec.agent, listing, started, {
-            cwd: sessionCwd,
-            accountHomePath,
-            // Unbounded by the listing's signal: a cancelled listing still discards its session.
-            runAgent: (agentArgs) =>
-              (deps.runListing ?? runAgentModelCatalogListing)(
-                { ...launch, args: [...prefixArgs, ...agentArgs] },
-                { site: `${spec.agent}-listing-discard` }
-              )
-          })
-        }
+        await acpListingSessionDiscard(
+          spec.agent,
+          listing,
+          accountHome,
+          sessionCwd,
+          { ...launch, prefixArgs },
+          deps.runListing
+        )?.(started)
         await folder?.remove()
       }
     } else {

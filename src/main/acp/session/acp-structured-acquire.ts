@@ -22,7 +22,11 @@ import { acpAgentName } from './acp-structured-agent-definitions'
 import { AcpStructuredLane } from '../journal/acp-structured-lane'
 import { acpLaneChildWorkDelivery } from '../journal/acp-lane-child-work-delivery'
 import { NO_ACP_CHILD_STOPS } from '../turns/acp-structured-child-stop'
-import { prepareAcpStructuredLaunch } from '../launch/acp-structured-launch-preparation'
+import {
+  currentAcpLaunchAccount,
+  prepareAcpStructuredLaunch
+} from '../launch/acp-structured-launch-preparation'
+import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
 import { AcpStructuredOptions } from '../options/acp-structured-options'
 import { acpLaunchPermissionModes } from '../launch/acp-launch-permission-modes'
 import { AcpStructuredPrompts } from '../requests/acp-structured-prompts'
@@ -42,7 +46,7 @@ export async function acquireAcpStructuredSession(input: {
   generation: string
   /** Checked until spawn; afterward `track` gives cancellation the connection. */
   abandoned: () => boolean
-  track: (connection: AcpStructuredConnection) => void
+  track: (connection: AcpStructuredConnection, launch: AcpStructuredLaunch) => void
   onExit: (session: AcpStructuredChild | null) => void
   /** Protocol loss may precede process exit; null means startup has not produced a session. */
   onConnectionLost: (session: AcpStructuredChild | null, error: Error) => void
@@ -96,14 +100,11 @@ export async function acquireAcpStructuredSession(input: {
   const connect = spec.privateTempDirectory
     ? await acpPrivateTempConnect(deps, closedBeforeSpawn)
     : deps.connect
+  // The last wait before the synchronous spawn.
+  const spawning = await currentAcpLaunchAccount(launch, closedBeforeSpawn)
+  const { command, args, cwd, env, envToDelete } = launch
   const connection = connect(
-    {
-      command: launch.command,
-      args: launch.args,
-      cwd: launch.cwd,
-      env: launch.env,
-      envToDelete: launch.envToDelete
-    },
+    { command, args, cwd, env, envToDelete },
     {
       clientInfo: acpClientInfo(spec),
       clientCapabilities: spec.dialect.clientCapabilities,
@@ -156,7 +157,7 @@ export async function acquireAcpStructuredSession(input: {
     options.applied.set('permissionMode', launch.fullAccess ? 'full-access' : 'ask')
   }
   // From here, cancellation closes this connection even before exit is proven.
-  input.track(connection)
+  input.track(connection, spawning)
   connection.subscribe((event: AcpSessionEvent) =>
     whenLane(() => {
       if (slot.lane) {

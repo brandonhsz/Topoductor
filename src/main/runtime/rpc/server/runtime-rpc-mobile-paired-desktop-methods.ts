@@ -41,10 +41,17 @@ export const PAIRED_DESKTOP_METHODS = [
   'ui.set',
   // The desktop's accounts pane, Linear and project pickers target its active runtime, not a workspace's host.
   'accounts.consumeCodexResetCredit',
+  // Adds or re-authenticates a Claude/Codex account on the Mac whose accounts.list the phone shows.
+  'accounts.hostSignInCancel',
+  'accounts.hostSignInStart',
+  'accounts.hostSignInSubmitCode',
+  'accounts.hostSignInWait',
   'accounts.list',
   'accounts.selectClaude',
   'accounts.selectCodex',
   'accounts.selectCodexForTarget',
+  // OpenCode and Devin profiles, listed in the same accounts.list snapshot.
+  'accounts.selectData',
   'accounts.subscribe',
   'accounts.unsubscribe',
   // Jira credentials and issue mutations remain desktop-only.
