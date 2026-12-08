@@ -24,6 +24,11 @@ vi.mock('react-native-gesture-handler', async () => {
   return gestureHandlerStub()
 })
 vi.mock('lucide-react-native', () => ({
+  Circle: 'Circle',
+  CircleCheck: 'CircleCheck',
+  CircleDot: 'CircleDot',
+  CircleMinus: 'CircleMinus',
+  CircleX: 'CircleX',
   ArrowDown: 'ArrowDown',
   ChevronsDownUp: 'ChevronsDownUp',
   ChevronsUpDown: 'ChevronsUpDown',
