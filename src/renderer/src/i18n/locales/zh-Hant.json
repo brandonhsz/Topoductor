@@ -570,7 +570,6 @@
         "sshToggleDescription": "當有可用且已設定的 SSH 和遠端 Topo 主機時，顯示這些主機。",
         "resourceUsageToggleDescription": "顯示資源管理員。點選可檢視 CPU、記憶體、工作階段、常駐程式控制和工作區磁碟掃描。",
         "portsToggleDescription": "顯示即時工作區連接埠。點選可檢視工作區範圍的連接埠和外部監聽器。",
-        "antigravityToggleDescription": "顯示目前工作區的 Antigravity 訂閱用量。",
         "grokToggleDescription": "透過 Grok CLI 登入後顯示 Grok 訂閱額度用量。",
         "cursorToggleDescription": "透過 cursor-agent 或 Cursor IDE 登入後顯示 Cursor 方案用量。",
         "zcodeToggleDescription": "顯示 ZCode Coding Plan 配額用量。"
@@ -4499,7 +4498,6 @@
             "c0e972d726": "取消",
             "3bbf140864": "MiniMax 用量",
             "remoteServerLabel": "遠端伺服器",
-            "antigravityUsage": "Antigravity 用量",
             "grokUsageMenu": "Grok 用量",
             "floatingTerminalNewActivity": "{{label}}，有新活動",
             "4fba7dc1e7": "餘額 {{value0}}",
@@ -4518,10 +4516,7 @@
             "9a542f46c7": "從狀態列隱藏",
             "84c3b15dca": "代理程式用量限制",
             "d663430cf9": "設定用量追蹤",
-            "remoteLabel": "{{host}} 上沒有用量資料",
-            "remoteTitle": "{{host}} 上的用量",
-            "remoteBody": "此工作區在 {{host}} 上執行，因此狀態列會顯示該主機的用量。請在該主機上登入代理程式，或切換至本機工作區以查看這台電腦的用量。",
-            "remoteOpenAccounts": "開啟 {{host}} 的帳戶"
+            "remoteLabel": "{{host}} 上沒有用量資料"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "正在更新技能",
@@ -4914,12 +4909,6 @@
             },
             "mainWorktree": "主工作樹",
             "detached": "分離狀態"
-          },
-          "antigravity": {
-            "unknownAccount": "Google 帳戶",
-            "accounts": "已儲存的 Antigravity 帳戶",
-            "readAgo": "讀取於 {{time}}",
-            "notRead": "用量未知：尚未讀取"
           },
           "InlineUsageBars": {
             "resetsAt": "將於 {{when}} 重設"
@@ -9651,9 +9640,6 @@
               "pr": "PR",
               "duplicate": "複製"
             },
-            "antigravityUsageTitle": "Antigravity 用量",
-            "antigravityUsageDescription": "在狀態列中顯示 Antigravity 訂閱用量。",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Grok 用量",
             "e7d1b0f3a5": "顯示透過 Grok CLI OAuth 取得的 Grok 每週額度用量。",
             "d6c0a9e2f4": "grok",
@@ -21401,8 +21387,6 @@
       "retry": "重試",
       "changed": "原生帳戶已變更。請在啟動 agy 前重新選擇已儲存的帳戶。",
       "refresh": "重新整理帳戶",
-      "usage": "重新整理用量",
-      "usageReading": "工作階段：{{session}} · 每週：{{weekly}}",
       "saved": "已儲存的 Google 帳戶",
       "remove": "移除",
       "searchTitle": "Antigravity 帳戶",
@@ -21419,9 +21403,7 @@
       "gcpProject": "Google Cloud 專案",
       "settingsIncomplete": "請選擇 Antigravity 帳戶類型並輸入其 Google Cloud 專案和位置。",
       "settingsLoadFailed": "Topo 無法載入 Antigravity 登入設定。請再試一次。",
-      "settingsSaveFailed": "Topo 無法儲存 Antigravity 登入設定。請再試一次。",
-      "lastReading": "{{reading}} · 讀取於 {{time}}",
-      "noReading": "用量未知：尚未讀取"
+      "settingsSaveFailed": "Topo 無法儲存 Antigravity 登入設定。請再試一次。"
     },
     "claude": {
       "added": "已新增帳戶。選擇它即可將其用於您下次啟動的 Claude。",

@@ -183,7 +183,6 @@
         "sshToggleDescription": "Muestra hosts SSH configurados y hosts remotos de Topo cuando haya alguno disponible.",
         "resourceUsageToggleDescription": "Muestra el Administrador de recursos. Haz clic para ver CPU, memoria, sesiones, controles del daemon y análisis de disco de los espacios de trabajo.",
         "portsToggleDescription": "Muestra los puertos activos de los espacios de trabajo. Haz clic para ver los puertos de cada espacio de trabajo y los puertos externos.",
-        "antigravityToggleDescription": "Muestra el uso de suscripción de Antigravity para el espacio de trabajo activo.",
         "grokToggleDescription": "Muestra el uso de créditos de suscripción de Grok cuando has iniciado sesión con Grok CLI.",
         "cursorToggleDescription": "Muestra el uso del plan de Cursor cuando inicias sesión con cursor-agent o el IDE de Cursor.",
         "zcodeToggleDescription": "Mostrar el uso de la cuota del plan de codificación ZCode."
@@ -4152,7 +4151,6 @@
             "c0e972d726": "Cancelar",
             "3bbf140864": "Uso de MiniMax",
             "remoteServerLabel": "Servidor remoto",
-            "antigravityUsage": "Uso de Antigravity",
             "grokUsageMenu": "Uso de Grok",
             "floatingTerminalNewActivity": "{{label}}, nueva actividad",
             "4fba7dc1e7": "saldo {{value0}}",
@@ -4175,10 +4173,7 @@
             "9a542f46c7": "Ocultar de la barra de estado",
             "84c3b15dca": "Límites de uso de agentes",
             "d663430cf9": "Configurar seguimiento de uso",
-            "remoteLabel": "Sin uso en {{host}}",
-            "remoteTitle": "Uso en {{host}}",
-            "remoteBody": "Este espacio de trabajo se ejecuta en {{host}}, por lo que la barra muestra el uso de ese host. Inicia sesión en un agente allí o enfoca un espacio de trabajo local para ver el uso de este equipo.",
-            "remoteOpenAccounts": "Abrir cuentas de {{host}}"
+            "remoteLabel": "Sin uso en {{host}}"
           },
           "UpdateStatusSegment": {
             "5cd13105a3": "La actualización falló. Haz clic para expandir.",
@@ -4614,12 +4609,6 @@
             },
             "mainWorktree": "worktree principal",
             "detached": "desacoplado"
-          },
-          "antigravity": {
-            "unknownAccount": "Cuenta de Google",
-            "accounts": "Cuentas de Antigravity guardadas",
-            "readAgo": "Consultado {{time}}",
-            "notRead": "Uso desconocido: aún no consultado"
           },
           "InlineUsageBars": {
             "resetsAt": "Se restablece a las {{when}}"
@@ -9515,9 +9504,6 @@
               "pr": "pr",
               "duplicate": "duplicado"
             },
-            "antigravityUsageTitle": "Uso de Antigravity",
-            "antigravityUsageDescription": "Muestra el uso de suscripción de Antigravity en la barra de estado.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Uso de Grok",
             "e7d1b0f3a5": "Muestra el uso semanal de créditos de Grok desde OAuth de Grok CLI.",
             "d6c0a9e2f4": "grok",
@@ -21631,10 +21617,8 @@
       "chatReadFailed": "No se pudo comprobar el inicio de sesión en {{host}}.",
       "retry": "Reintentar",
       "remove": "Eliminar",
-      "usage": "Actualizar uso",
       "changed": "La cuenta nativa cambió. Selecciona de nuevo una cuenta guardada antes de iniciar agy.",
       "refresh": "Actualizar cuentas",
-      "usageReading": "Sesión: {{session}} · Semanal: {{weekly}}",
       "saved": "Cuenta de Google guardada",
       "searchTitle": "Cuentas de Antigravity",
       "searchDescription": "Guarda y selecciona cuentas nativas de Google de agy en el host de ejecución.",
@@ -21650,9 +21634,7 @@
       "gcpProject": "Proyecto de Google Cloud",
       "settingsIncomplete": "Elige un tipo de cuenta de Antigravity e introduce su proyecto y ubicación de Google Cloud.",
       "settingsLoadFailed": "Topo no pudo cargar tus ajustes de inicio de sesión de Antigravity. Inténtalo de nuevo.",
-      "settingsSaveFailed": "Topo no pudo guardar tus ajustes de inicio de sesión de Antigravity. Inténtalo de nuevo.",
-      "lastReading": "{{reading}} · Consultado {{time}}",
-      "noReading": "Uso desconocido: aún no consultado"
+      "settingsSaveFailed": "Topo no pudo guardar tus ajustes de inicio de sesión de Antigravity. Inténtalo de nuevo."
     },
     "claude": {
       "added": "Cuenta agregada. Selecciónala para usarla en el próximo Claude que inicies.",

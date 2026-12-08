@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Why: one exit path releases every per-PTY record in order; splitting it would scatter that order across files. */
 import { TopoRuntimeWithOnClientDisconnected } from '../layout/terminal-client-disconnect'
 import type { PtyIncarnationId } from '../../../../shared/terminal/pty/lifecycle/pty-incarnation'
 
@@ -17,7 +16,6 @@ import { TOPO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/layout-owner-switc
 import { exitedSplitPaneFacts } from './exited-split-pane-rule'
 import { closedPaneOfExitedPty, type ClosedPaneOfExit } from './closed-pane-of-exited-pty'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
-import { forgetAgyTerminalAuthority } from '../../../antigravity/agy-terminal-authority'
 
 export abstract class TopoRuntimeWithOnPtyExit extends TopoRuntimeWithOnClientDisconnected {
   protected abstract pruneDisconnectedPtyRecords(): void
@@ -97,7 +95,6 @@ export abstract class TopoRuntimeWithOnPtyExit extends TopoRuntimeWithOnClientDi
       pty?.connectionId != null &&
       exitCode < 0 &&
       options.hostExitConfirmed !== true
-    forgetAgyTerminalAuthority(ptyId)
     // Why: collect before retirePtyAgentLaunchAuthority, which deletes the restored-authority
     // receipt a receipt-only pane's key comes from.
     const exitPaneKeys = this.collectAgentStatusPaneKeysForPty(ptyId)

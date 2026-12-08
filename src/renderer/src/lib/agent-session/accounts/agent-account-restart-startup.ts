@@ -166,7 +166,7 @@ export function buildPaneAccountRestartStartup(
 function paneStillRunsAgent(agent: AccountRestartAgent, args: AccountRestartPane): boolean {
   const state = useAppStore.getState()
   const paneKey = makePaneKey(args.tabId, args.leafId)
-  const entry = state.agentStatusByPaneKey.get(paneKey)
+  const entry = state.agentStatusByPaneKey[paneKey]
   const foreground = state.paneForegroundAgentByPaneKey[paneKey]
   if (foreground?.shellForeground || (foreground?.agent && foreground.agent !== agent)) {
     return false

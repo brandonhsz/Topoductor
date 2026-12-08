@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs'
+import { access } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-environment'
 import type { AntigravityAccountTarget } from '../../shared/antigravity-account-types'
@@ -61,7 +61,11 @@ function notingSelection(store: AntigravityAccountStore): AntigravityAccountStor
 
 // A chat start reads the selection before any account work did.
 AGY_HOST_SELECTION.readWith(async () => {
-  if (existsSync(getAntigravityAccountVaultPath())) {
+  const vaultExists = await access(getAntigravityAccountVaultPath()).then(
+    () => true,
+    () => false
+  )
+  if (vaultExists) {
     await (await getAntigravityAccountService({ runtime: 'host' })).readSelection()
   } else {
     AGY_HOST_SELECTION.note({ selectedAccountId: null, accounts: [] })

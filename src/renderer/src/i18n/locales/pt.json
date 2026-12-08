@@ -1295,7 +1295,6 @@
         "sshToggleDescription": "Mostra hosts SSH e hosts remotos do Topo configurados quando disponíveis.",
         "resourceUsageToggleDescription": "Mostra o Gerenciador de Recursos. Clique para ver CPU, memória, sessões, controles do daemon e varreduras de disco do espaço de trabalho.",
         "portsToggleDescription": "Mostra as portas ativas do espaço de trabalho. Clique para ver portas específicas do espaço de trabalho e listeners externos.",
-        "antigravityToggleDescription": "Mostra o uso da assinatura do Antigravity para o espaço de trabalho ativo.",
         "grokToggleDescription": "Mostra o uso de créditos da assinatura do Grok quando conectado via Grok CLI.",
         "cursorToggleDescription": "Mostrar o uso do plano Cursor quando você estiver conectado via cursor-agent ou Cursor IDE.",
         "zcodeToggleDescription": "Mostrar o uso da cota do ZCode Coding Plan."
@@ -3134,7 +3133,6 @@
             "c0e972d726": "Cancelar",
             "3bbf140864": "Uso do MiniMax",
             "remoteServerLabel": "Servidor remoto",
-            "antigravityUsage": "Uso do Antigravity",
             "grokUsageMenu": "Uso do Grok",
             "floatingTerminalNewActivity": "{{label}}, nova atividade",
             "codexSignInSuccess": "Login realizado no Codex",
@@ -3159,10 +3157,7 @@
             "9a542f46c7": "Ocultar da barra de status",
             "84c3b15dca": "Limites de uso do agente",
             "d663430cf9": "Configurar acompanhamento de uso",
-            "remoteLabel": "Sem dados de uso em {{host}}",
-            "remoteTitle": "Uso em {{host}}",
-            "remoteBody": "Este espaço de trabalho é executado em {{host}}, então a barra mostra o uso desse host. Entre em um agente lá ou selecione um espaço de trabalho local para ver o uso deste computador.",
-            "remoteOpenAccounts": "Abrir contas de {{host}}"
+            "remoteLabel": "Sem dados de uso em {{host}}"
           },
           "SkillUpdateStatusSegment": {
             "runningLabel": "Atualizando skills",
@@ -3615,12 +3610,6 @@
             },
             "mainWorktree": "worktree principal",
             "detached": "desanexado"
-          },
-          "antigravity": {
-            "unknownAccount": "Conta Google",
-            "accounts": "Contas Antigravity salvas",
-            "readAgo": "Lido {{time}}",
-            "notRead": "Uso desconhecido: ainda não consultado"
           },
           "InlineUsageBars": {
             "resetsAt": "Redefinição em {{when}}"
@@ -4370,9 +4359,6 @@
               "pr": "pr",
               "duplicate": "duplicado"
             },
-            "antigravityUsageTitle": "Uso do Antigravity",
-            "antigravityUsageDescription": "Mostra o uso da assinatura do Antigravity na barra de status.",
-            "antigravityKeyword": "antigravity",
             "f8e2a1c4b6": "Uso do Grok",
             "e7d1b0f3a5": "Mostra o uso semanal de créditos do Grok via OAuth da Grok CLI.",
             "d6c0a9e2f4": "grok",
@@ -22083,8 +22069,6 @@
       "retry": "Tentar novamente",
       "changed": "A conta nativa mudou. Selecione uma conta salva novamente antes de iniciar o agy.",
       "refresh": "Atualizar contas",
-      "usage": "Atualizar uso",
-      "usageReading": "Sessão: {{session}} · Semanal: {{weekly}}",
       "saved": "Conta Google salva",
       "remove": "Remover",
       "searchTitle": "Contas do Antigravity",
@@ -22101,9 +22085,7 @@
       "gcpProject": "Projeto do Google Cloud",
       "settingsIncomplete": "Escolha um tipo de conta Antigravity e informe seu projeto e local do Google Cloud.",
       "settingsLoadFailed": "O Topo não conseguiu carregar suas configurações de login do Antigravity. Tente novamente.",
-      "settingsSaveFailed": "O Topo não conseguiu salvar suas configurações de login do Antigravity. Tente novamente.",
-      "lastReading": "{{reading}} · Lido {{time}}",
-      "noReading": "Uso desconhecido: ainda não consultado"
+      "settingsSaveFailed": "O Topo não conseguiu salvar suas configurações de login do Antigravity. Tente novamente."
     },
     "claude": {
       "added": "Conta adicionada. Selecione-a para usar no próximo Claude que iniciar.",
