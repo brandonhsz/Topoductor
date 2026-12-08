@@ -25,7 +25,14 @@ vi.mock('./cli-chat-resume-close-terminal', async (importOriginal) => ({
   ...(await importOriginal<typeof CloseTerminalModule>()),
   closeCliChatResumeTerminal: mocks.closeTerminal
 }))
-vi.mock('./cli-chat-resume-source', () => ({ resolveCliChatResumeSource: () => mocks.source }))
+vi.mock('./cli-chat-resume-source', () => ({
+  resolveCliChatResumeSource: () => mocks.source,
+  isCliChatResumePaneSettling: () => false,
+  settleCliChatResumeSource: async (source: CliChatResumeSource) => source,
+  isCliChatResumeSourceCurrent: (source: CliChatResumeSource) =>
+    mocks.source?.executionHostId === source.executionHostId &&
+    mocks.source.providerSessionId === source.providerSessionId
+}))
 vi.mock('../terminal/pty-running-work-probe', () => ({ probePtyRunningWork: mocks.probe }))
 vi.mock(
   '../../runtime/native-chat/host-capabilities/structured-agent-session-host-support',

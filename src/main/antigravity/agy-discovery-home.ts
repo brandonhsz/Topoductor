@@ -118,8 +118,8 @@ export async function agyDiscoveryHomeArgs(
       join(from, 'antigravity-oauth-token'),
       join(target, 'antigravity-oauth-token')
     ).catch(ignoreMissing)
-    // agy reads user gateway config from ~/.gemini/config/config.json on its own personal home only.
-    if (basename(sourceHome) === '.gemini' && options?.includeUserGatewayConfig !== false) {
+    // Copy gateway config for personal homes (defaulting to ~/.gemini unless callers explicitly opt in/out).
+    if (options?.includeUserGatewayConfig ?? basename(sourceHome) === '.gemini') {
       await copyBoundedRegularFile(
         join(sourceHome, 'config', 'config.json'),
         join(home, 'config', 'config.json')

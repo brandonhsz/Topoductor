@@ -6,8 +6,9 @@ import type { AcpSubagents } from './acp-subagents'
 import type { AcpTurnFailures } from './acp-turn-failures'
 import type { AgentJournalTurnScope } from '../../../shared/agent-session/journal/agent-session-journal-turn-scope'
 import type { AcpToolTimeline } from './acp-tool-timeline'
-import type { SessionNotification } from '../generated/acp-protocol.generated'
-import { acpNamedTextKey } from './acp-turn-messages'
+import type { SessionNotification, SessionUpdate } from '../generated/acp-protocol.generated'
+import { hasStructuredPlanSteps, translateStructuredAcpPlanUpdate } from './acp-plan-update'
+import { ACP_ANONYMOUS_TEXT_STREAM, acpNamedTextKey } from './acp-turn-messages'
 
 /** Updates that open the turn they belong to. */
 export const ACP_SUBSTANTIVE_UPDATES = [
@@ -18,6 +19,15 @@ export const ACP_SUBSTANTIVE_UPDATES = [
   'tool_call_update',
   'plan'
 ]
+
+export function isAcpSubstantiveUpdate(update: SessionUpdate, dialect: AcpDialect): boolean {
+  return (
+    ACP_SUBSTANTIVE_UPDATES.includes(update.sessionUpdate) ||
+    (dialect.structuredPlanTasks === true &&
+      update.sessionUpdate === 'plan_update' &&
+      hasStructuredPlanSteps(update))
+  )
+}
 
 export function acpSessionUpdate(
   notification: SessionNotification,
@@ -30,6 +40,7 @@ export function acpSessionUpdate(
     subagents: AcpSubagents
     failures: AcpTurnFailures
     messageKey?: string
+    planSnapshotKey?: string
     scope?: AgentJournalTurnScope
   }
 ): ProviderTimelineEvent[] {
@@ -57,7 +68,7 @@ export function acpSessionUpdate(
                 ? { id: context.messageKey }
                 : update.messageId
                   ? { id: acpNamedTextKey(update.messageId, channel) }
-                  : { stream: update.sessionUpdate },
+                  : { stream: ACP_ANONYMOUS_TEXT_STREAM },
               channel,
               text: update.content.text,
               ...join
@@ -83,6 +94,22 @@ export function acpSessionUpdate(
       return [...events, ...backgroundTasks.translate(tasks, join.join), ...subagentEvents]
     }
     case 'plan':
+    case 'plan_update':
+    case 'plan_removed': {
+      if (context.dialect.structuredPlanTasks) {
+        const event = translateStructuredAcpPlanUpdate(
+          update,
+          turn,
+          join.join,
+          context.planSnapshotKey
+        )
+        return event ? [event] : []
+      }
+      if (update.sessionUpdate !== 'plan') {
+        return [
+          { type: 'provider.frame', frameKind: update.sessionUpdate, payload: update, ...join }
+        ]
+      }
       return [
         {
           type: 'item.update',
@@ -100,6 +127,7 @@ export function acpSessionUpdate(
           ...join
         }
       ]
+    }
     case 'usage_update':
       return [{ type: 'context.usage', usage: acpWindowUsage(update, at), ...join }]
     case 'available_commands_update':
@@ -108,8 +136,6 @@ export function acpSessionUpdate(
     case 'session_info_update':
       // Options, commands and titles update outside the timeline.
       return []
-    case 'plan_update':
-    case 'plan_removed':
     case 'compaction_update':
     case 'compaction_summary_chunk':
       return [{ type: 'provider.frame', frameKind: update.sessionUpdate, payload: update, ...join }]

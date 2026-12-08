@@ -17,7 +17,7 @@ import type { AcpAgentError } from '../transport/acp-errors'
 import { acpTurnEndEvents, AcpPromptTurns } from './acp-prompt-turns'
 
 import { translateAcpRequest } from '../requests/acp-timeline-requests'
-import { ACP_SUBSTANTIVE_UPDATES, acpSessionUpdate } from './acp-session-update'
+import { acpSessionUpdate, isAcpSubstantiveUpdate } from './acp-session-update'
 import { AcpSubagents } from './acp-subagents'
 import { AcpChildSessions } from './acp-child-sessions'
 import { AcpTimelineOwnership } from './acp-timeline-ownership'
@@ -53,8 +53,8 @@ export class AcpTimelineTranslator {
   protected activeTurn?: string
 
   constructor(private readonly options: AcpTimelineTranslatorOptions) {
-    this.ownership = new AcpTimelineOwnership(options.ownership)
     this.dialect = options.dialect ?? GENERIC_ACP_DIALECT
+    this.ownership = new AcpTimelineOwnership(options.ownership, this.dialect.structuredPlanTasks)
     this.providerSessionId = options.sessionId
     this.injectsPromptIdentity = this.dialect.injectedPromptIdentity === true
     this.failures = new AcpTurnFailures(options.sessionId, this.dialect, options.agentName)
@@ -192,7 +192,7 @@ export class AcpTimelineTranslator {
     }
     const providerTurn = extension?.turn
     const opens =
-      (update !== undefined && ACP_SUBSTANTIVE_UPDATES.includes(update.sessionUpdate)) ||
+      (update !== undefined && isAcpSubstantiveUpdate(update, this.dialect)) ||
       extension?.end !== undefined ||
       extension?.started === true
     const offeredTurn =
@@ -262,6 +262,7 @@ export class AcpTimelineTranslator {
           backgroundTasks: this.backgroundTasks,
           subagents: this.subagents,
           messageKey,
+          planSnapshotKey: this.ownership.messages.planSnapshotKey(turn, standard.update),
           scope: owner.scope,
           failures: this.failures
         })

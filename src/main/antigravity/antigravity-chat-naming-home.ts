@@ -14,7 +14,10 @@ import {
   antigravityAgyNamingAccount,
   antigravityTopoHomeFolder
 } from './antigravity-agy-topo-home'
-import { isAgySignInSelector } from './antigravity-agy-topo-home-environment'
+import {
+  isAgySignInSelector,
+  scrubAgyTopoHomeEnvironment
+} from './antigravity-agy-topo-home-environment'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 
 /** A naming run for a chat on agy's own home or one Topo owns, signed in as that chat is. */
@@ -32,6 +35,7 @@ export function antigravityChatNamingHome(
     home,
     spec: {
       ...topoHomeSpec,
+      scrubEnvironment: scrubAgyTopoHomeEnvironment,
       account: antigravityAgyNamingAccount(folder),
       args: (options) => [...topoHomeSpec.args(options), ...agyTopoHomeArgs(home)]
     },
@@ -52,15 +56,16 @@ export async function admitsAntigravityNaming(
 ): Promise<boolean> {
   const user = antigravityUserHome(launch.env)
   const { method } = resolveAntigravityChatAuthConfig(launch.antigravityChatAuth)
-  // On its own home without an API-key/Agent Platform override, agy follows its own settings.
+  // Personal chats follow agy's own settings/gateway on both homes; naming runs must not fall back to Google.
   if (
-    chatOnAgyHome &&
-    method !== 'gemini-api-key' &&
-    method !== 'agent-platform' &&
-    (method !== 'oauth-personal' ||
-      launch.envToDelete.some((key) => isAgySignInSelector(key)) ||
-      !(await agySignsInWithPersonalGoogle(user)) ||
-      (await agyHomeMayUseFileGateway(user, launch.env)))
+    (chatOnAgyHome &&
+      method !== 'gemini-api-key' &&
+      method !== 'agent-platform' &&
+      method !== 'oauth-personal') ||
+    (method === 'oauth-personal' &&
+      (launch.envToDelete.some((key) => isAgySignInSelector(key)) ||
+        !(await agySignsInWithPersonalGoogle(user)) ||
+        (await agyHomeMayUseFileGateway(user, launch.env))))
   ) {
     return false
   }

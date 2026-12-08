@@ -111,6 +111,7 @@ export type PtyApi = {
     refusedResume?: TerminalLaunchResult['refusedResume']
     launchToken?: string
     resumeProviderSession?: TerminalLaunchResult['resumeProviderSession']
+    antigravityAccountNotice?: TerminalLaunchResult['antigravityAccountNotice']
     /** Host verdict on the shell-ready marker; absent when the execution host predates the field. */
     shellReadyArmed?: boolean
   }>

@@ -13,7 +13,7 @@ import {
   seedPtySpawnSize
 } from '../spawn-options-assembly'
 import { isRuntimeWslBackgroundStart, type RuntimePtySpawnState } from './spawn-state'
-import { prepareAntigravityAccountForLaunch } from '../../../antigravity/native-account-launch'
+import { prepareAntigravityAccountForSpawnOptions } from '../../../antigravity/native-account-launch'
 
 export async function buildRuntimePtySpawnOptions(
   ctx: RuntimePtySpawnState
@@ -44,14 +44,6 @@ export async function buildRuntimePtySpawnOptions(
     settings
   })
   ctx.env = deletions.env
-  await prepareAntigravityAccountForLaunch({
-    launchAgent: args.launchAgent,
-    command: ctx.launchCommand,
-    connectionId: args.connectionId,
-    isWsl: ctx.codexSelectionTarget.runtime === 'wsl',
-    env: ctx.env,
-    envToDelete: deletions.envToDelete
-  })
   ctx.materializedPaneKey = ctx.hostSessionBinding
     ? makePaneKey(ctx.hostSessionBinding.tabId, ctx.hostSessionBinding.leafId)
     : null
@@ -91,6 +83,22 @@ export async function buildRuntimePtySpawnOptions(
   ctx.spawnOptions = launch.spawnOptions
   ctx.env = launch.env
   ctx.launchCommand = launch.launchCommand
+  ctx.antigravityAccountNotice = ctx.preAdoptedStablePane
+    ? undefined
+    : await prepareAntigravityAccountForSpawnOptions({
+        launchAgent: args.launchAgent,
+        command:
+          launch.spawnOptions.command ??
+          args.command ??
+          launch.launchCommand ??
+          args.launchConfig?.agentCommand,
+        connectionId: args.connectionId,
+        isWsl: ctx.codexSelectionTarget.runtime === 'wsl',
+        env: launch.env,
+        envToDelete: deletions.envToDelete,
+        isDaemonHostSpawn: ctx.isDaemonHostSpawn,
+        spawnOptions: launch.spawnOptions
+      })
   ctx.provisionalPtySize = seedPtySpawnSize({
     sessionId: ctx.sessionId,
     sessionAppId: ctx.effectiveSessionAppId,

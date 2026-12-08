@@ -68,7 +68,6 @@ export function acpIsBackendReplacementReason(reason: string | undefined): boole
 }
 
 export function acpVerifyReplacementSession(
-  options: { replacedBackend: boolean },
   acceptedSessionId: string,
   previousSessionId: string | undefined,
   takeover: { replaces?: { reason: string } } | null
@@ -78,9 +77,6 @@ export function acpVerifyReplacementSession(
       new Error('ACP agent reused the previous session ID'),
       'never'
     )
-  }
-  if (acpIsBackendReplacementReason(takeover?.replaces?.reason)) {
-    options.replacedBackend = true
   }
 }
 

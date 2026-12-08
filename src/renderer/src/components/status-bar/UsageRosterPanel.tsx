@@ -22,6 +22,7 @@ import { getUsageRosterRowState, type UsageRosterRowState } from './usage-roster
 import type { StatusBarUsageMode } from '../../../../shared/status-bar-usage-mode'
 import { isGroupedUsagePool } from '../../../../shared/agent-usage/display/grouped-usage-pool'
 import { formatPoolRosterLabel } from './usage/usage-pool-label'
+import { isAntigravitySecondaryBucket } from '../../../../shared/agent-usage/rate-limits/antigravity-usage-buckets'
 
 type ProviderId = ProviderRateLimits['provider']
 export type UsageSection = { label: string; window: RateLimitWindow }
@@ -64,8 +65,11 @@ function shortLabel(
     : formatWindowLabel(section.window.windowMinutes)
 }
 
-export function getTightestUsageSection(p: ProviderRateLimits, t?: Translate): UsageSection | null {
-  const sections = usedSections(p, t)
+export function getTightestUsageSection(
+  p: ProviderRateLimits,
+  t?: Translate,
+  sections: UsageSection[] = usedSections(p, t)
+): UsageSection | null {
   if (sections.length === 0) {
     return null
   }
@@ -85,6 +89,16 @@ export function getUsageHeadlineSection(p: ProviderRateLimits, t?: Translate): U
     )
     if (primary) {
       return { ...primary, label: shortLabel(p, primary, true, t) }
+    }
+  }
+  if (p.provider === 'antigravity') {
+    // Gemini is the pool most chats draw on; a spent Claude/GPT pool must not read as the account's.
+    const primary = usedSections(p, t).filter(
+      (section) => !isAntigravitySecondaryBucket(p.buckets, section.window)
+    )
+    const headline = getTightestUsageSection(p, t, primary)
+    if (headline) {
+      return headline
     }
   }
   return getTightestUsageSection(p, t)

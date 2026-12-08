@@ -1,6 +1,7 @@
 import type { AntigravityChatAuthConfig } from '../../../../../shared/antigravity-chat-auth-config'
 import {
   ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS,
+  type AntigravityAccountRenameResult,
   type AntigravityAccountSelectResult,
   type AntigravityAccountState,
   type AntigravityChatSignInIntent,
@@ -29,6 +30,8 @@ import {
   runtimeEnvironmentSupportsCapability
 } from '../../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc, callRuntimeRpcResponse } from '../../rpc/calls/runtime-rpc-call'
+import { RuntimeRpcCallError } from '../../rpc/calls/runtime-rpc-result'
+import { translate } from '@/i18n/i18n'
 import {
   subscribeRuntimeRpc,
   type RuntimeRpcSubscriptionHandlers
@@ -55,6 +58,38 @@ export async function callAntigravityAccounts(
     // Every action but List may wait on the keychain dialog that reading agy's login can raise.
     { timeoutMs: action === 'List' ? 20_000 : ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS }
   )
+}
+
+/** Hosts older than account names lack the rename method; say what to do instead of the raw RPC error. */
+function renameUnsupportedOnOldHost(error: unknown, hostLabel: string): unknown {
+  return error instanceof RuntimeRpcCallError && error.code === 'method_not_found'
+    ? new Error(
+        translate(
+          'accounts.rename.unsupportedHost',
+          'Update Topo on {{host}} to change this setting there.',
+          { host: hostLabel }
+        )
+      )
+    : error
+}
+
+export async function renameAntigravityAccount(
+  owner: RuntimeClientTarget,
+  target: AntigravityAccountTarget,
+  accountId: string,
+  displayName: string | null,
+  hostLabel: string
+): Promise<AntigravityAccountRenameResult> {
+  try {
+    return await callRuntimeRpc<AntigravityAccountRenameResult>(
+      owner,
+      'accounts.antigravityRename',
+      { target, accountId, displayName },
+      { timeoutMs: 20_000 }
+    )
+  } catch (error) {
+    throw owner.kind === 'environment' ? renameUnsupportedOnOldHost(error, hostLabel) : error
+  }
 }
 
 /** Selects a saved account. This desktop window restarts its own agy terminals, so its host only

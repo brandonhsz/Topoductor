@@ -42,6 +42,8 @@ export type AcpStructuredLaunch = StructuredAgentCommand & {
   fullAccess: boolean
   /** The saved model the launch line carries. */
   launchModel?: string
+  /** The chat's saved model and effort picks, carried for replacement restoration. */
+  intendedOptions?: { model?: string; effort?: string }
   /** Set by the account's preparation (`prepareAcpLaunch`). */
   preparedAccount?: AcpPreparedAccount
   /** The launched program's version, when its check or managed release names it. */
@@ -198,6 +200,9 @@ export function acpStructuredLaunchPart(
         args: [...prefixArgs, ...args],
         fullAccess,
         ...(model ? { launchModel: model } : {}),
+        ...(record.options?.model || record.options?.effort
+          ? { intendedOptions: { model: record.options.model, effort: record.options.effort } }
+          : {}),
         ...(launchedVersion ? { version: launchedVersion } : {}),
         accountHome,
         ...(movedHome ? { launchedAccountHome: movedHome } : {}),

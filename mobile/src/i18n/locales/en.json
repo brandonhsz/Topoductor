@@ -3010,7 +3010,11 @@
       "reset": "Marked pending: {{task}}",
       "updated": "Updated {{task}}",
       "unchanged": "Tasks unchanged",
-      "showAll": "Full task list"
+      "showAll": "Full task list",
+      "skipped": "Skipped",
+      "failed": "Failed",
+      "skippedTask": "Skipped {{task}}",
+      "failedTask": "Failed {{task}}"
     },
     "sessionOptionCopy": {
       "ultracode": "Ultracode",
@@ -3090,7 +3094,8 @@
       "signIn": "Sign in",
       "signInHint": "Opens a terminal on the computer running this chat",
       "verifyGoogleAccount": "Verify Google account",
-      "googleVerificationHelp": "Google verification help"
+      "googleVerificationHelp": "Google verification help",
+      "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy."
     },
     "ciResultLine": {
       "failingLead": "CI failing on",
@@ -3133,7 +3138,10 @@
       "triedFetch": "Tried to fetch",
       "searchingWeb": "Searching the web",
       "searchedWeb": "Searched the web",
-      "triedSearchWeb": "Tried to search the web"
+      "triedSearchWeb": "Tried to search the web",
+      "task": "Task",
+      "scheduling": "Scheduling",
+      "scheduled": "Scheduled"
     },
     "nativeChatUserMessageFold": {
       "showLess": "Show less",

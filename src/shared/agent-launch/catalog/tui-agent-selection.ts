@@ -2,12 +2,13 @@ import type { TuiAgent } from './tui-agent'
 import type { GlobalSettings } from '../../global-settings-types'
 import { isTuiAgent } from './tui-agent-config'
 
-// Match desktop catalog order: this determines fallback priority without a selected default.
+// Single source for launcher order everywhere; also the fallback priority without a selected default.
 export const TUI_AGENT_AUTO_PICK_ORDER = [
   'claude',
   'claude-agent-teams',
   'openclaude',
   'codex',
+  'antigravity',
   'grok',
   'copilot',
   'opencode2',
@@ -24,7 +25,6 @@ export const TUI_AGENT_AUTO_PICK_ORDER = [
   'omp',
   'prime-agent',
   'gemini',
-  'antigravity',
   'aider',
   'goose',
   'amp',

@@ -89,7 +89,7 @@ const KIND_CATEGORY = {
   conversationOpenElsewhere: 'startFailed',
   restartFailed: 'startFailed',
   providerRejected: 'content',
-  modelUnavailable: 'content',
+  modelUnavailable: 'startFailed',
   modelNotSelected: 'content',
   claudeEffortInvalid: 'content',
   attachmentInvalid: 'content',

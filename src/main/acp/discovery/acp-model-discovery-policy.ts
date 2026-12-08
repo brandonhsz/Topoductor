@@ -1,4 +1,5 @@
 import type { AgentSessionModelOption } from '../../../shared/agent-session/agent-session-wire'
+import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
 import type { InitializeResponse } from '../generated/acp-protocol.generated'
 
 /** Model discovery never authenticates interactively. */
@@ -35,7 +36,8 @@ export type AcpSessionModelDiscovery = {
   argsInSessionFolder?(
     folder: string,
     args: string[],
-    env: Readonly<Record<string, string>>
+    env: Readonly<Record<string, string>>,
+    options?: { antigravityChatAuth?: AntigravityChatAuthConfig }
   ): string[] | Promise<string[]>
   /** Models follow the account, not the project, so the session runs in a private folder. */
   inPrivateFolder?: true

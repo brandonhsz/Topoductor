@@ -88,6 +88,7 @@ import {
 } from './ai-vault-params'
 import {
   AntigravityAccountMutationParams,
+  AntigravityAccountRenameParams,
   AntigravityAccountSelectParams,
   AntigravityAccountTargetParams,
   AntigravityChatApiKeySaveParams,
@@ -831,6 +832,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'accounts.antigravityLoginUnsubscribe': AntigravityLoginUnsubscribeParams,
   'accounts.antigravityReadCurrent': AntigravityAccountTargetParams,
   'accounts.antigravityRemove': AntigravityAccountMutationParams,
+  'accounts.antigravityRename': AntigravityAccountRenameParams,
   'accounts.antigravitySelect': AntigravityAccountSelectParams,
   'accounts.beginClaudeSignIn': BeginClaudeSignInParams,
   'accounts.cancelClaudeSignIn': FinishClaudeSignInParams,

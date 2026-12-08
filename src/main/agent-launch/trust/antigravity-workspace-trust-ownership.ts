@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { createAgentTrustOwnershipLedger } from './agent-trust-ownership-ledger'
+import { parseJsonWithoutByteOrderMark } from './json-without-byte-order-mark'
 
 // Why resolve, not realpath: removal runs after the worktree directory is gone.
 const antigravityTrustOwnership = createAgentTrustOwnershipLedger(
@@ -41,7 +42,7 @@ function removeRecordedEntry(settingsPath: string, workspacePath: string): void 
     antigravityTrustOwnership.forget(settingsPath, workspacePath)
     return
   }
-  const parsed: unknown = JSON.parse(readFileSync(settingsPath, 'utf-8'))
+  const parsed = parseJsonWithoutByteOrderMark(readFileSync(settingsPath, 'utf-8'))
   if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
     const config: Record<string, unknown> = { ...parsed }
     const trusted = Array.isArray(config.trustedWorkspaces) ? config.trustedWorkspaces : []

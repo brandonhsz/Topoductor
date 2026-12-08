@@ -13,6 +13,10 @@ import { isHermesRootSessionEvent, withHermesPaneSessionId } from './providers/h
 import { readString } from './tool-input-preview'
 import { readFirstTranscriptRecord } from './transcript-reader'
 import {
+  ANTIGRAVITY_TUI_CONVERSATION_EVENT,
+  resolveAntigravityPaneSession
+} from './providers/antigravity-event-rules'
+import {
   antigravityTranscriptReadsPrefetched,
   classifyAndCacheAntigravityTranscriptOrigin,
   prefetchedAntigravityTranscriptOrigin,
@@ -35,7 +39,7 @@ export function readPaneSessionContext(
 ) {
   const { paneKey, hookPayloadRecord } = envelope
   const antigravityTranscriptPath =
-    source === 'antigravity'
+    source === 'antigravity' && eventName !== ANTIGRAVITY_TUI_CONVERSATION_EVENT
       ? readPathFromKeys(hookPayloadRecord, ['transcriptPath', 'transcript_path'])
       : undefined
   const cachedAntigravityOrigin = antigravityTranscriptPath
@@ -107,8 +111,15 @@ function readPaneProviderSession(
   if (!providerSession) {
     return null
   }
-  if (source === 'antigravity' && antigravityTranscriptOrigin !== 'root') {
-    return null
+  if (source === 'antigravity') {
+    const resolved = resolveAntigravityPaneSession(
+      eventName,
+      antigravityTranscriptOrigin,
+      providerSession
+    )
+    if (!resolved || eventName === ANTIGRAVITY_TUI_CONVERSATION_EVENT) {
+      return resolved
+    }
   }
   const continued = continuedProviderSession(
     state,

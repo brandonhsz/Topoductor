@@ -3,6 +3,7 @@ import {
   type TerminalLaunchResult
 } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
 import { useAppStore } from '@/store/index'
+import { announceAntigravityTerminalAccountFallback } from '@/lib/provider-accounts/antigravity-account-switch-toasts'
 import type { ConnectPanePtySession } from '../connect-pane-pty-session'
 import type { ReattachPayloadSession } from '../reattach/reattach-payload-session'
 import type { ColdRestoreAgentResumeStartup } from './fresh-spawn-types'
@@ -90,6 +91,9 @@ export function applyTerminalLaunchResult(
   }
   if (rejected && !superseded) {
     session.showSessionRestoredBanner('resume-unavailable')
+  }
+  if (result.antigravityAccountNotice && !result.isReattach && !superseded && kind === 'creator') {
+    announceAntigravityTerminalAccountFallback(result.antigravityAccountNotice)
   }
   return rejected
 }

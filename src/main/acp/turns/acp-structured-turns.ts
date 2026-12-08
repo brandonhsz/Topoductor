@@ -265,7 +265,10 @@ export class AcpStructuredTurns {
     const noModel = this.deps.modelRefusal?.(error)
     if (refusal !== null) {
       const signedOut = lane.translator.authenticationRequired(error)
-      this.reject(send.clientMessageId, acpPromptRejection(refusal, signedOut, noModel))
+      this.reject(
+        send.clientMessageId,
+        acpPromptRejection(refusal, signedOut, noModel, this.deps.dialect?.signInAccount)
+      )
     } else {
       lane.apply(lane.translator.promptFailed(send.clientMessageId, error, this.deps.now()))
     }

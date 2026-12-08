@@ -29,7 +29,7 @@ import type { AcpStructuredSessionAdapterDeps } from '../acp-structured-session-
 import { AcpStructuredTurns } from '../../turns/acp-structured-turns'
 import type { AcpStructuredTurnsDeps } from '../../turns/acp-turn-dispatch-contract'
 import { acpNoModelSelected } from '../../turns/acp-model-command'
-import { bindAcpResumeCursor, buildAcpHandshakeLink } from '../../options/acp-resume-cursor-sync'
+import { bindAcpResumeCursor, completeAcpHandshakeLink } from '../../options/acp-resume-cursor-sync'
 import {
   assertAcpStartingSession,
   isAcpReadySession,
@@ -100,7 +100,7 @@ export async function initializeAcpStructuredSession(
     assertStarting()
     if (accepted.kind === 'new') {
       if (backend) {
-        acpVerifyReplacementSession(options, accepted.sessionId, resume?.sessionId, takeover)
+        acpVerifyReplacementSession(accepted.sessionId, resume?.sessionId, takeover)
       }
       liveLane = input.lanes.create(accepted.sessionId)
       assertStarting()
@@ -159,9 +159,6 @@ export async function initializeAcpStructuredSession(
   if (!liveLane) {
     throw new Error('ACP session did not open')
   }
-  if (backend && resume?.backendReplaced) {
-    options.replacedBackend = true
-  }
   // Only a load that reopened the chat's own conversation catches up, and only from what that
   // conversation replayed; a replacement session has no history of the chat's to add.
   if (
@@ -214,21 +211,7 @@ export async function initializeAcpStructuredSession(
     })
     assertStarting()
   }
-  // A load restores the conversation's own model, so only a new session runs the launch choice.
-  if (started.kind === 'new' && launch.launchModel) {
-    options.adoptLaunchModel(launch.launchModel)
-  }
-  const { link, resumeCursor } = buildAcpHandshakeLink({
-    backend,
-    kept: false,
-    launch,
-    started,
-    options,
-    takeover,
-    fence: acquire.fence,
-    now: now(),
-    mintLinkId: deps.mintLinkId
-  })
+  const { link, resumeCursor } = await completeAcpHandshakeLink(input, started, takeover)
   const reading = liveLane
   const unbind = acquire.events?.bindReadingControl?.(
     createAcpReadingControl(connection, reading, input.lanes.setReadingPaused)
@@ -254,6 +237,7 @@ export async function initializeAcpStructuredSession(
       withdrawRequests: () => prompts.withdrawAll(),
       lane: liveLane,
       agentName,
+      dialect: spec.dialect,
       now,
       settle: onSettled,
       sessionLost: input.onSessionLost,

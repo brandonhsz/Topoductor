@@ -1,5 +1,7 @@
 import { toast } from 'sonner'
+import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
+import { agentLabel } from '../../../../shared/ai-vault/session-display/ai-vault-session-filters'
 import { getExecutionHostIdForWorktree } from '@/lib/workspace/ownership/worktree-runtime-owner'
 import { admitStructuredLaunchOnHost } from '@/lib/agent-session/launch/structured-agent-session-host-admission'
 import { structuredChatUnavailableText } from '@/lib/agent-session/launch/structured-agent-session-launch-failure'
@@ -144,17 +146,33 @@ export async function admitCliChatResumeClose(
   // The host's create refuses another terminal running the conversation; asked now, this terminal
   // stays open. Its own panes are left out: the close stops them before create.
   const support = await waitForPromiseWithSignal(
-    admitStructuredLaunchOnHost(target, toRuntimeWorktreeSelector(source.workspaceId), agent, {
-      providerSessionId: source.providerSessionId,
-      closingPaneKeys: cliChatResumeClosingPaneKeys(state, source)
-    }),
+    admitStructuredLaunchOnHost(
+      target,
+      toRuntimeWorktreeSelector(source.workspaceId),
+      agent,
+      {
+        providerSessionId: source.providerSessionId,
+        closingPaneKeys: cliChatResumeClosingPaneKeys(state, source)
+      },
+      // agy writes a resumed conversation's transcript late, so its host may answer slowly.
+      agent === 'antigravity' ? { localWaitMs: 15_000 } : undefined
+    ),
     signal
   )
   if (!isCurrent()) {
     return null
   }
   if (support.kind === 'refused') {
-    toast.error(cliConversationExitGuidance(source.agent))
+    toast.error(
+      support.refusal.code === 'agent_session_identity_required' &&
+        support.refusal.details?.reason === 'transcriptNotFound'
+        ? translate(
+            'components.native-chat.resumeInNewChat.notSavedYet',
+            "{{agent}} hasn't saved this conversation yet. Try again after it replies.",
+            { agent: agentLabel(source.agent) }
+          )
+        : cliConversationExitGuidance(source.agent)
+    )
     return null
   }
   if (support.kind === 'declined') {

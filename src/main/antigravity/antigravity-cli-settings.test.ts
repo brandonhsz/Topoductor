@@ -9,6 +9,7 @@ import {
   ANTIGRAVITY_SETTINGS_MAX_BYTES,
   antigravityOwnPermissionGrantsFullAccess,
   readAntigravityCliSettings,
+  readAntigravityConfiguredModel,
   resolveAntigravityUserLaunchArgs
 } from './antigravity-cli-settings'
 
@@ -58,6 +59,14 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
         'linux'
       )
     ).toBe(true)
+
+    writeFileSync(file, '{"model":" Gemini 4 Carbon (High) "}')
+    expect(
+      await readAntigravityConfiguredModel({ HOME: '/unused', USERPROFILE: home }, 'win32')
+    ).toBe('Gemini 4 Carbon (High)')
+    expect(await readAntigravityConfiguredModel({ HOME: home }, 'linux')).toBe(
+      'Gemini 4 Carbon (High)'
+    )
   })
 
   it.skipIf(process.platform === 'win32')('follows symlinked dotfiles settings.json', async () => {
