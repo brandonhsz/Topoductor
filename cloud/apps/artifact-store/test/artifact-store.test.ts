@@ -140,7 +140,7 @@ describe('upload and view', () => {
     expect(page.headers.get('content-type')).toBe('text/html; charset=utf-8')
     expect(page.headers.get('cache-control')).toBe('private, max-age=300')
     expect(page.headers.get('x-content-type-options')).toBe('nosniff')
-    expect(page.headers.get('content-security-policy')).toBe('frame-ancestors *')
+    expect(page.headers.get('content-security-policy')).toBeNull()
 
     const css = await get(new URL('assets/app.css', contentUrl).toString())
     expect(css.status).toBe(200)
