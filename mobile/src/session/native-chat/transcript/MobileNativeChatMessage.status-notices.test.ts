@@ -37,6 +37,9 @@ vi.mock('react-native', async () => {
 })
 vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn() }))
 vi.mock('lucide-react-native', () => ({
+  Circle: 'Circle',
+  CircleDot: 'CircleDot',
+  CircleMinus: 'CircleMinus',
   AlertCircle: 'AlertCircle',
   AlertTriangle: 'AlertTriangle',
   ArrowUp: 'ArrowUp',

@@ -13,6 +13,7 @@ import {
 } from '../metadata/worktree-card-meta-items'
 import { WorktreeCardStatusLane } from '../surface/worktree-card-status-lane'
 import { WorktreeLineageToggle } from '../identity/WorktreeLineageToggle'
+import { WorktreeLineageAdoptionRow } from '../identity/WorktreeLineageAdoptionRow'
 import { cardElement } from './card-template-compiler'
 
 type Card = WorktreeCardController
@@ -85,7 +86,11 @@ export const CARD_ACTIVITY_PARTS = {
       label={card.childWorkspaceShortLabel}
       count={card.lineageChildCount}
       onToggle={card.onLineageToggle}
+      parentRepoId={card.worktree.repoId}
     />
+  )),
+  LineageAdoption: part([], (_props, _children, card) => (
+    <WorktreeLineageAdoptionRow worktree={card.worktree} repo={card.repo} />
   )),
   Indicators: part(['hover'], (props, _children, card) => {
     const content = renderWorktreeCardIndicators(card)

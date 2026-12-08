@@ -9,6 +9,7 @@ import { worktreeRetentionPathComparisonKey } from './worktree-retention-path-co
 import type { Store } from '../../persistence/loading-store/store'
 import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/wsl-move-background-backoff'
 import { hostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
+import { isLineageAdoptedWorktreeMeta } from '../../../shared/worktree/lineage-adoption'
 
 type WorktreeLineagePruningStore = Pick<Store, 'getRepos' | 'getWorktreeMeta' | 'setWorktreeMeta'> &
   Partial<
@@ -20,6 +21,17 @@ type WorktreeLineagePruningStore = Pick<Store, 'getRepos' | 'getWorktreeMeta' | 
       | 'removeWorktreeLineage'
     >
   >
+
+/** A discovered child shown only under its parent returns behind its project's notice. */
+function releaseLineageAdoptedOrphan(store: WorktreeLineagePruningStore, childId: string): void {
+  const childMeta = store.getWorktreeMeta(childId)
+  if (!isLineageAdoptedWorktreeMeta(childMeta) || !childMeta.hostId) {
+    return
+  }
+  const target = hostWorktreeTarget({ id: childId, hostId: childMeta.hostId })
+  store.removeWorktreeLineage?.(target)
+  store.setWorktreeMeta(target, { lineageAdoptedAt: undefined })
+}
 
 function worktreeIdBelongsToRepo(worktreeId: string, repoPrefix: string): boolean {
   return worktreeId.startsWith(repoPrefix)
@@ -137,6 +149,7 @@ export function pruneLineageForMissingRepoWorktrees(
       canMutateWorktree(lineage.parentWorktreeId) &&
       !isLive(lineage.parentWorktreeId)
     ) {
+      releaseLineageAdoptedOrphan(store, childId)
       const parentMeta = store.getWorktreeMeta(lineage.parentWorktreeId)
       if (parentMeta?.instanceId === lineage.parentWorktreeInstanceId) {
         // Rotate once so path reuse cannot validate the missing parent's old identity.

@@ -102,6 +102,10 @@ export function buildRuntimeWorktreePsSummaries(args: {
         : {}),
       parentWorktreeId: worktree.parentWorktreeId,
       childWorktreeIds: worktree.childWorktreeIds,
+      ...(worktree.lineageAdoptedAt !== undefined ? { lineageAdopted: true as const } : {}),
+      ...(worktree.parentWorktreeId && lineage?.capture.confidence === 'inferred'
+        ? { lineageInferred: true as const }
+        : {}),
       ...(crossStoreParent ? { crossStoreParent } : {}),
       ...(folderLineage !== undefined ? { workspaceLineage: folderLineage } : {}),
       ...delegatedLineageFact([

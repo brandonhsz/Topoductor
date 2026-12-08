@@ -176,3 +176,95 @@ export const inactive = defineFixture({
   store: { ...store, agentStatusEpoch: 3, unifiedTabsByWorktree: {}, agentStatusByPaneKey: {} },
   render: () => <Preview />
 })
+
+const otherRepo: Repo = {
+  id: 'lineage-preview-at',
+  path: '/preview/AT',
+  displayName: 'AT',
+  badgeColor: '#14b8a6',
+  addedAt: 1
+}
+const adoptedPath = '/preview/AT/.claude/worktrees/gateway-fix'
+const adoptedChild: Worktree = {
+  ...worktree('gateway-fix', 'gateway-fix'),
+  id: `${otherRepo.id}::${adoptedPath}`,
+  repoId: otherRepo.id,
+  path: adoptedPath,
+  lineageAdoptedAt: 1
+}
+function adoptedStore(confidence: 'inferred' | 'explicit') {
+  return {
+    ...store,
+    repos: [repo, otherRepo],
+    worktreesByRepo: { [repo.id]: [parent, ...children], [otherRepo.id]: [adoptedChild] },
+    worktreeLineageById: {
+      [adoptedChild.id]: {
+        worktreeId: adoptedChild.id,
+        worktreeInstanceId: 'child-instance',
+        parentWorktreeId: parent.id,
+        parentWorktreeInstanceId: 'parent-instance',
+        origin: 'cli' as const,
+        capture:
+          confidence === 'inferred'
+            ? { source: 'cwd-context' as const, confidence }
+            : { source: 'manual-action' as const, confidence },
+        createdAt: 1
+      }
+    }
+  }
+}
+function AdoptedPreview({ expanded = false }: { expanded?: boolean }) {
+  const [collapsed, setCollapsed] = useState(!expanded)
+  const childWorktrees = [children[0], adoptedChild]
+  return (
+    <div className="bg-worktree-sidebar p-2 text-worktree-sidebar-foreground">
+      <WorktreeCard
+        worktree={parent}
+        repo={repo}
+        isActive={false}
+        nativeDragEnabled={false}
+        lineageChildWorktreeIds={childWorktrees.map((child) => child.id)}
+        lineageChildCount={childWorktrees.length}
+        lineageCollapsed={collapsed}
+        onLineageToggle={(event) => {
+          event.stopPropagation()
+          setCollapsed(!collapsed)
+        }}
+        lineageChildren={
+          collapsed
+            ? undefined
+            : childWorktrees.map((child) => (
+                <WorktreeCard
+                  key={child.id}
+                  worktree={child}
+                  repo={child.repoId === otherRepo.id ? otherRepo : repo}
+                  isActive={false}
+                  nativeDragEnabled={false}
+                  hideRepoBadge={child.repoId === repo.id}
+                />
+              ))
+        }
+      />
+    </div>
+  )
+}
+export const adoptedCollapsed = defineFixture({
+  width: 288,
+  store: { ...adoptedStore('inferred'), agentStatusEpoch: 5 },
+  render: () => <AdoptedPreview />
+})
+export const adoptedInferred = defineFixture({
+  width: 288,
+  store: { ...adoptedStore('inferred'), agentStatusEpoch: 6 },
+  render: () => <AdoptedPreview expanded />
+})
+export const adoptedConfirmed = defineFixture({
+  width: 288,
+  store: { ...adoptedStore('explicit'), agentStatusEpoch: 7 },
+  render: () => <AdoptedPreview expanded />
+})
+export const adoptedNarrow = defineFixture({
+  width: 180,
+  store: { ...adoptedStore('inferred'), agentStatusEpoch: 8 },
+  render: () => <AdoptedPreview expanded />
+})

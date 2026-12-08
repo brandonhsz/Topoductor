@@ -5,6 +5,7 @@ import { getLinkedWorkItemMetadata } from './worktree-linked-work-item-metadata'
 import { normalizeWorkspaceCreatorProvenance } from '../../shared/workspace-creator-provenance'
 import { createWorktreeIdentity } from '../../shared/worktree/identity'
 import { automaticWorktreeDisplayName } from '../../shared/worktree/display-name-provenance'
+import { isLineageAdoptedWorktreeMeta } from '../../shared/worktree/lineage-adoption'
 
 export function mergeWorktree(
   repoId: string,
@@ -45,6 +46,7 @@ export function mergeWorktree(
       ? { ephemeralVmCheckoutMode: meta.ephemeralVmCheckoutMode }
       : {}),
     ...(creatorProvenance ? { creatorProvenance } : {}),
+    ...(isLineageAdoptedWorktreeMeta(meta) ? { lineageAdoptedAt: meta.lineageAdoptedAt } : {}),
     path: git.path,
     head: git.head,
     branch: git.branch,

@@ -27,6 +27,7 @@ import {
 } from './host-screen-operations'
 import type { HostScreenState } from './use-host-screen-state'
 import { useHostWorktreeDelete } from './use-host-worktree-delete'
+import { useHostWorktreeLineageWrite } from './use-host-worktree-lineage-write'
 import { defineHostMutation, useHostMutation, type HostMutationPhase } from '../query/host-mutation'
 
 async function sendWorkspaceRename(
@@ -192,6 +193,12 @@ export function useHostWorktreeActions(args: {
     [client, setSleptIds]
   )
 
+  const { writeWorktreeLineage } = useHostWorktreeLineageWrite({
+    clientForRow,
+    fetchWorktrees,
+    setActionError
+  })
+
   const workspaceRenameWrite = useHostMutation(workspaceRename, { hostId: hostId ?? '', client })
   const { mutate: mutateWorkspaceName } = workspaceRenameWrite
   // Written at the row's owner, as desktop does; empty text returns the label to automatic.
@@ -321,7 +328,8 @@ export function useHostWorktreeActions(args: {
     putWorktreeToSleep,
     renameWorktree,
     workspaceRenameWrite,
-    togglePin
+    togglePin,
+    writeWorktreeLineage
   }
 }
 

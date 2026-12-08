@@ -102,6 +102,8 @@ export type Worktree = {
   runtimeOwnerEnvironmentId?: string
   /** Authenticated client that created this workspace. Missing means unknown legacy origin. */
   creatorProvenance?: WorkspaceCreatorProvenance
+  /** A discovered worktree shown only because an agent of its lineage parent worked in it. */
+  lineageAdoptedAt?: number
   /** Host-specific setup used to create/run this workspace. */
   projectHostSetupId?: string
   /** Checkout ownership for a recipe-provisioned main workspace. */

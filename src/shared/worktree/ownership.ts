@@ -16,6 +16,7 @@ import {
 } from './visibility-sources'
 import { isLegacyRepoForExternalWorktreeVisibility } from '../external-worktree-visibility'
 import { shouldShowWorktree } from '../worktree-visibility-resolution'
+import { isLineageAdoptedWorktreeMeta } from './lineage-adoption'
 import type { GlobalSettings, TopoWorkspaceLayout } from '../global-settings-types'
 import type { Repo } from '../repo-types'
 import type { WorktreeMeta } from './meta-types'
@@ -190,7 +191,8 @@ export function toDetectedWorktree(args: {
     isSelectedCheckout: selectedCheckout,
     importedExternalWorktreePaths: args.repo.importedExternalWorktreePaths,
     visibilityDefaults: args.settings.worktreeVisibilityDefaults,
-    visibilitySource
+    visibilitySource,
+    isLineageAdopted: isLineageAdoptedWorktreeMeta(args.meta)
   })
 
   return {
@@ -220,7 +222,7 @@ export function areRuntimePathsEqual(leftPath: string, rightPath: string): boole
   )
 }
 
-function hasStrongTopoMetadata(meta: WorktreeMeta | undefined): boolean {
+export function hasStrongTopoMetadata(meta: WorktreeMeta | undefined): boolean {
   return Boolean(
     meta?.topoCreatedAt ||
     meta?.topoCreationWorkspaceLayout ||

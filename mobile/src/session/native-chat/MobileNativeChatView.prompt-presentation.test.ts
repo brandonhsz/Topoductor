@@ -46,6 +46,11 @@ vi.mock('react-native-gesture-handler', () => {
 vi.mock('lucide-react-native', () =>
   Object.fromEntries(
     [
+      'Circle',
+      'CircleCheck',
+      'CircleDot',
+      'CircleMinus',
+      'CircleX',
       'ArrowDown',
       'ArrowUp',
       'ListEnd',

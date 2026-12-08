@@ -27,6 +27,7 @@ import type { ResolvedWorkspaceParent } from '../lineage/runtime-worktree-lineag
 import { assertParentInAnotherStore } from '../lineage/cross-store-parent-store-check'
 import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-types'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
+import { isLineageAdoptedWorktreeMeta } from '../../../../shared/worktree/lineage-adoption'
 
 type Updates = Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
   pushTarget?: GitPushTarget | null
@@ -105,6 +106,10 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   }
   if (lineage?.noParent === true) {
     args.store.removeWorktreeLineage?.(target)
+    // A discovered child exists in the list only through its parent; detaching hides it again.
+    if (isLineageAdoptedWorktreeMeta(args.store.getWorktreeMeta(worktree.id))) {
+      persisted.lineageAdoptionDismissedAt = Date.now()
+    }
   } else if (lineage?.crossStoreParent) {
     // Trusted like any paired mutation, unverified here: a forged ref only nests falsely and readers drop cycles.
     await assertParentInAnotherStore(

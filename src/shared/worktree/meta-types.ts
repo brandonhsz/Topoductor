@@ -29,6 +29,10 @@ export type WorktreeMeta = {
   ephemeralVmCheckoutMode?: EphemeralVmCheckoutMode
   /** See Worktree.creatorProvenance. */
   creatorProvenance?: WorkspaceCreatorProvenance
+  /** See Worktree.lineageAdoptedAt. */
+  lineageAdoptedAt?: number
+  /** Set by "Not related": an agent's cwd must not re-adopt this discovered worktree. */
+  lineageAdoptionDismissedAt?: number
   displayName: string
   /** True when a user-authored label must survive branch changes. */
   displayNameIsPinned?: boolean

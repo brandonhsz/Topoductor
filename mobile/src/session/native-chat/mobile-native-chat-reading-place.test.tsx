@@ -67,7 +67,17 @@ vi.mock('react-native', async () => {
 })
 vi.mock('lucide-react-native', () => {
   const icon = () => null
-  const names = ['Bot', 'Brain', 'Check', 'ChevronRight', 'Circle', 'CircleCheck', 'CircleDot']
+  const names = [
+    'Bot',
+    'Brain',
+    'Check',
+    'ChevronRight',
+    'Circle',
+    'CircleCheck',
+    'CircleDot',
+    'CircleMinus',
+    'CircleX'
+  ]
   const more = ['Eye', 'FileMinus2', 'FilePen', 'FilePlus2', 'Folder', 'Globe', 'ListChecks']
   const rest = ['MessageSquareMore', 'Pencil', 'Plug', 'Search', 'SquareTerminal', 'Wrench']
   return Object.fromEntries([...names, ...more, ...rest].map((name) => [name, icon]))

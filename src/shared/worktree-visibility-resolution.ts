@@ -20,8 +20,10 @@ export function shouldShowWorktree(args: {
   visibilityDefaults?: GlobalSettings['worktreeVisibilityDefaults']
   importedExternalWorktreePaths?: readonly string[] | undefined
   visibilitySource?: ReturnType<WorktreeVisibilitySourceMatcher>
+  /** Shown under the workspace whose agent worked in it, whatever its project hides. */
+  isLineageAdopted?: boolean
 }): boolean {
-  if (args.isSelectedCheckout || args.ownership === 'topo-managed') {
+  if (args.isSelectedCheckout || args.ownership === 'topo-managed' || args.isLineageAdopted) {
     return true
   }
   if (

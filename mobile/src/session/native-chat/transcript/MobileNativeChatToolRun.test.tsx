@@ -38,6 +38,8 @@ vi.mock('react-native', async () => {
   }
 })
 vi.mock('lucide-react-native', () => ({
+  CircleMinus: 'CircleMinus',
+  CircleX: 'CircleX',
   Bot: 'Bot',
   Brain: 'Brain',
   Check: 'Check',

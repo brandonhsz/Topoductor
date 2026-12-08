@@ -22,6 +22,7 @@ import { MobileRepoIcon } from './MobileRepoIcon'
 import { WorktreeAgentList } from './WorktreeAgentList'
 import { WorktreeMetaGlyphs, prStateColor } from './WorktreeMetaGlyphs'
 import { WorktreeUnsavedName } from './WorktreeUnsavedName'
+import { WorktreeLineageAdoptedNote } from './WorktreeLineageAdoptedNote'
 import { WORKTREE_ROW_LAYOUT } from './worktree-list-row-layout'
 
 type Props = {
@@ -219,6 +220,7 @@ function WorktreeListRowComponent({
             )}
           </View>
         )}
+        <WorktreeLineageAdoptedNote item={item} />
         {unsavedName ? <WorktreeUnsavedName name={unsavedName} /> : null}
         {/* Match desktop agent activity only; plain terminal shell-output tails stay hidden. */}
         {cardDetails.inlineAgents && item.agents && item.agents.length > 0 ? (

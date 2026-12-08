@@ -97,6 +97,17 @@ export const worktreeDisplayNameWrite = bindDeferredRpcOperation(
   })
 )
 
+// Confirms an inferred parent (writes it as explicit) or detaches a discovered child.
+export const worktreeLineageWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'worktree.set-lineage',
+    method: 'worktree.set',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('lineage-written', hostScreenUnreadReplySchema)
+  })
+)
+
 export const worktreeSleep = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'worktree.sleep-or-skip',

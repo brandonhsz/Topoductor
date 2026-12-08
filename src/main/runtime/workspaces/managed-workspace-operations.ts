@@ -49,6 +49,11 @@ export abstract class TopoRuntimeWithListManagedWorktrees extends RuntimeWorkspa
     )
   }
 
+  /** Detected rows for a repo already resolved from the store (lineage adoption). */
+  listDetectedWorktreesForRepo(repo: Repo): Promise<DetectedWorktreeListResult> {
+    return this.listDetectedWorktreesForResolvedRepo(repo)
+  }
+
   protected listDetectedWorktreesForResolvedRepo(
     repo: Repo,
     sourceDefaultsSupported = true

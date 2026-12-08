@@ -35,6 +35,11 @@ vi.mock('../../../components/AgentStateDot', () => ({
 }))
 vi.mock('expo-clipboard', () => ({ setStringAsync: vi.fn() }))
 vi.mock('lucide-react-native', () => ({
+  Circle: 'Circle',
+  CircleCheck: 'CircleCheck',
+  CircleDot: 'CircleDot',
+  CircleMinus: 'CircleMinus',
+  CircleX: 'CircleX',
   AlertCircle: 'AlertCircle',
   AlertTriangle: 'AlertTriangle',
   ArrowUp: 'ArrowUp',
