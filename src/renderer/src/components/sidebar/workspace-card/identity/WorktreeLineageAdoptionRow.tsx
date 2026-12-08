@@ -54,7 +54,10 @@ export function WorktreeLineageAdoptionRow({
     <div className="mt-1 flex min-w-0 items-center gap-1 text-[11px] leading-none text-muted-foreground">
       <Tooltip>
         <TooltipTrigger asChild>
-          <span className="inline-flex min-w-0 items-center gap-1" aria-label={hiddenLabel}>
+          <span
+            className="inline-flex min-w-3 items-center gap-1 overflow-hidden"
+            aria-label={hiddenLabel}
+          >
             <EyeOff className="size-3 shrink-0" aria-hidden="true" />
             <span className="min-w-0 truncate">{hiddenLabel}</span>
           </span>
@@ -68,7 +71,7 @@ export function WorktreeLineageAdoptionRow({
       </Tooltip>
       {inferred ? (
         <>
-          <span className="shrink-0 rounded-[4px] border border-dashed border-border px-1 py-0.5 text-[10px]">
+          <span className="min-w-0 truncate rounded-[4px] border border-dashed border-border px-1 py-0.5 text-[10px]">
             {t('auto.components.sidebar.WorktreeLineageAdoptionRow.inferred', 'inferred')}
           </span>
           <span className="ml-auto inline-flex shrink-0 items-center gap-0.5">
