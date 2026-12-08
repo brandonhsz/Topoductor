@@ -262,5 +262,5 @@ la Mac mini), no en Actions.
 - [~] Fuera del lote: journal (reconciliación de transcripts, FTS, Continue-in-chat completo),
   slots de copia por chat, steer a media respuesta, `send --interrupt`, retención de mailbox,
   cambio automático de cuenta, uso por cuenta en la barra de estado, bots, session store de agy.
-- [ ] Merge.
+- [x] Merge (#87).
 - [ ] Siguiente: el resto de upstream requiere journal, relay y session store compartido.
