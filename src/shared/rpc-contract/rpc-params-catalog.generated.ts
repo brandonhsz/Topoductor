@@ -2553,7 +2553,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'webhooks.secret': WebhookSecret,
   'workspaceCleanup.codexHistoryDiskUsage': WorkspaceCleanupCodexHistoryDiskUsageParams,
   'workspaceCleanup.getCachedScan': null,
-  'workspaceCleanup.topoChatHistoryDiskUsage': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
@@ -2562,6 +2561,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.runNow': WorkspaceCleanupRunNowParams,
   'workspaceCleanup.scan': WorkspaceCleanupScanParams,
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
+  'workspaceCleanup.topoChatHistoryDiskUsage': null,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
   'workspacePorts.probePage': WorkspacePortProbePageParams,
