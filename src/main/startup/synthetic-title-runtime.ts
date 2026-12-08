@@ -1,6 +1,8 @@
 import { registerPaneKeyTeardownListener, getPtyIdForPaneKey } from '../ipc/pty/pane/key-state'
 import { agentHookServer } from '../agent-hooks/server/agent-hook-server'
 import type { AgentStatusState } from '../../shared/agent-status/contracts/agent-status-types'
+import { isTransientAuthBlockStatus } from '../../shared/agent-status/lifecycle/agent-transitions'
+import type { ProgramStatusFacet } from '../../shared/program-status/facet'
 import { normalizeTerminalTitle } from '../../shared/agent-status/title/agent-title-status'
 import {
   getSyntheticAgentTitleProfile,
@@ -120,7 +122,8 @@ export function resumeSyntheticTitleSpinnerTimer(): void {
 export function driveSyntheticTitleFromHook(
   paneKey: string,
   agentState: AgentStatusState,
-  profile: SyntheticAgentTitleProfile
+  profile: SyntheticAgentTitleProfile,
+  suppressBell = false
 ): void {
   const ptyId = getPtyIdForPaneKey(paneKey)
   if (!ptyId) {
@@ -146,7 +149,9 @@ export function driveSyntheticTitleFromHook(
   stopSyntheticTitleSpinner(paneKey)
   const needsUserInput = agentState === 'blocked' || agentState === 'waiting'
   const label = needsUserInput ? profile.permissionLabel : profile.idleLabel
-  sendSyntheticTitle(ptyId, `\x1b]0;${label}\x07${needsUserInput ? '\x07' : ''}`, { force: true })
+  sendSyntheticTitle(ptyId, `\x1b]0;${label}\x07${needsUserInput && !suppressBell ? '\x07' : ''}`, {
+    force: true
+  })
 }
 
 // Why: a profile that leaves working titles to the agent never overwrites the rest label Topo
@@ -188,6 +193,7 @@ export function initializeSyntheticTitleRuntime(): void {
 export function driveSyntheticTitleFromHookStatus(event: {
   paneKey: string
   payload: { state: AgentStatusState; agentType?: string }
+  programStatus?: ProgramStatusFacet | null
   providerSessionOnly?: boolean
   structuredHost?: unknown
 }): void {
@@ -201,7 +207,12 @@ export function driveSyntheticTitleFromHookStatus(event: {
     return
   }
   if (shouldDriveSyntheticAgentTitleFromHook(event.payload.agentType, event.payload.state)) {
-    driveSyntheticTitleFromHook(event.paneKey, event.payload.state, profile)
+    driveSyntheticTitleFromHook(
+      event.paneKey,
+      event.payload.state,
+      profile,
+      isTransientAuthBlockStatus({ state: event.payload.state, programStatus: event.programStatus })
+    )
   } else if (event.payload.state === 'working' && profile.synthesizeTerminalTitle !== false) {
     retractSyntheticRestTitle(event.paneKey, profile)
   }

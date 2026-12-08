@@ -12,6 +12,7 @@ import {
   pickParsedAgentStatusPayload,
   type TurnEndDisposition
 } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { ProgramStatusFacet } from '../../../../shared/program-status/facet'
 import { normalizeTurnCompletedAtField } from '../../../../shared/agent-status/contracts/agent-status-field-normalization'
 import { isSeenHostReplay } from '@/hooks/ipc-events/agent-status-routing'
 import { isClientAuthoritativeAgentStatusPane } from '@/components/terminal-pane/agent-status/renderer-owned-agent-status-registry'
@@ -51,6 +52,7 @@ export function applyWebSessionTabsStorePatch(
     worktreeId: string
     seedOnly?: true
     payload: ReturnType<typeof pickParsedAgentStatusPayload> & {
+      programStatus?: ProgramStatusFacet
       stateStartedAt: number
       turnEndedAt?: number
       turnEndDisposition?: TurnEndDisposition
@@ -177,6 +179,9 @@ export function applyWebSessionTabsStorePatch(
                 ...notificationStatus,
                 ...(turnCompletedAt !== undefined ? { turnCompletedAt } : {})
               }),
+              ...(notificationStatus.programStatus
+                ? { programStatus: notificationStatus.programStatus }
+                : {}),
               stateStartedAt: notificationStatus.stateStartedAt,
               ...pickHostTurnEnd(notificationStatus),
               ...(clientOwnedNotification ? { localStateStartedAt } : {})

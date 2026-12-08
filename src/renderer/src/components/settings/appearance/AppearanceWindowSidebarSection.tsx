@@ -1,8 +1,6 @@
 import type React from 'react'
 
 import type { GlobalSettings } from '../../../../../shared/global-settings-types'
-import type { StatusBarItem } from '../../../../../shared/ui-chrome-types'
-import type { FeatureInteractionId } from '../../../../../shared/feature-interaction-catalog'
 import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { AppearanceAdvancedDisclosure } from './AppearanceAdvancedDisclosure'
 import { useAppStore } from '../../../store/index'
@@ -27,6 +25,7 @@ import {
 } from './appearance-usage-percentage-search'
 
 import { LeftSidebarAppearanceSetting } from './LeftSidebarAppearanceSetting'
+import { AppearanceStatusBarToggles } from './AppearanceStatusBarToggles'
 
 import { useTranslate } from '@/i18n/use-translate'
 import { matchesSettingsSearch, normalizeSettingsSearchQuery } from '../search/settings-search'
@@ -35,31 +34,6 @@ type AppearanceWindowSidebarSectionProps = {
   settings: GlobalSettings
   updateSettings: (updates: Partial<GlobalSettings>) => void
   forceVisiblePrimary?: boolean
-}
-
-function recordStatusBarToggleInteraction(
-  id: StatusBarItem,
-  recordFeatureInteraction: (feature: FeatureInteractionId) => void
-): void {
-  if (id === 'resource-usage') {
-    recordFeatureInteraction('resource-manager')
-  } else if (id === 'ports') {
-    recordFeatureInteraction('ports')
-  } else if (id === 'ssh') {
-    recordFeatureInteraction('ssh')
-  } else if (
-    id === 'claude' ||
-    id === 'codex' ||
-    id === 'gemini' ||
-    id === 'opencode-go' ||
-    id === 'kimi' ||
-    id === 'minimax' ||
-    id === 'grok' ||
-    id === 'cursor' ||
-    id === 'muse'
-  ) {
-    recordFeatureInteraction('usage-tracking')
-  }
 }
 
 export function AppearanceWindowSidebarSection({
@@ -169,28 +143,12 @@ export function AppearanceWindowSidebarSection({
                 />
               </SearchableSetting>
 
-              {visibleStatusBarToggles.map((toggle) => {
-                const enabled = statusBarItems.includes(toggle.id)
-                return (
-                  <SearchableSetting
-                    key={toggle.id}
-                    title={toggle.title}
-                    description={toggle.description}
-                    keywords={toggle.keywords}
-                  >
-                    <SettingsSwitchRow
-                      label={toggle.title}
-                      description={toggle.toggleDescription}
-                      checked={enabled}
-                      onChange={() => {
-                        recordStatusBarToggleInteraction(toggle.id, recordFeatureInteraction)
-                        toggleStatusBarItem(toggle.id)
-                      }}
-                      ariaLabel={toggle.title}
-                    />
-                  </SearchableSetting>
-                )
-              })}
+              <AppearanceStatusBarToggles
+                toggles={visibleStatusBarToggles}
+                statusBarItems={statusBarItems}
+                toggleStatusBarItem={toggleStatusBarItem}
+                recordFeatureInteraction={recordFeatureInteraction}
+              />
             </div>
           ) : null}
         </SearchableSetting>

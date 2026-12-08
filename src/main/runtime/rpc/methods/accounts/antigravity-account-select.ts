@@ -3,6 +3,7 @@ import type { TopoRuntimeService } from '../../../topo-runtime'
 import type { AntigravityAccountSelectParams } from '../../../../../shared/rpc-contract/antigravity-accounts-params'
 import type { AntigravityAccountSelectResult } from '../../../../../shared/antigravity-account-types'
 import { getAntigravityAccountService } from '../../../../antigravity/native-account-host'
+import { antigravityChatSignIn } from '../../../../antigravity/antigravity-chat-account'
 import { antigravitySignInHoldsNativeLogin } from '../../../../antigravity/antigravity-chat-sign-in'
 import { AGY_HOST_SELECTION } from '../../../../antigravity/agy-account-selection'
 import { withAntigravityChatBackend } from './antigravity-chat-backend'
@@ -41,8 +42,13 @@ export async function selectAntigravityAccount(
   }
   // Chats here run only on the host's agy; a WSL distro's run their own.
   if (target.runtime === 'host' && switched.previous !== undefined) {
-    // What chats listed belongs to the previous account.
+    // What chats listed belongs to the previous account; bump sign-in revision so open chats refresh.
     forgetAgyLogin()
+    const currentSignIn = antigravityChatSignIn.get().value
+    antigravityChatSignIn.set({
+      ...currentSignIn,
+      auth: currentSignIn.auth === 'signedOut' ? 'unknown' : currentSignIn.auth
+    })
   }
   return withAntigravityChatBackend(runtime, target, state)
 }

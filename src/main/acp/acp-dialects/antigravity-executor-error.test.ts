@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { antigravityExecutorErrorWords } from './antigravity-executor-error'
+import { AcpAgentError } from '../transport/acp-errors'
+import { ANTIGRAVITY_ACP_DIALECT } from './antigravity-dialect'
+import {
+  ANTIGRAVITY_POISONED_MODEL_MESSAGE,
+  antigravityExecutorErrorWords
+} from './antigravity-executor-error'
 
 const KEY_DETAILS =
   '[map[@type:type.googleapis.com/google.rpc.ErrorInfo domain:googleapis.com metadata:map[service:generativelanguage.googleapis.com] reason:API_KEY_INVALID] map[@type:type.googleapis.com/google.rpc.LocalizedMessage locale:en-US message:API key not valid. Please pass a valid API key.]]'
@@ -80,5 +85,32 @@ describe('antigravityExecutorErrorWords', () => {
     expect(antigravityExecutorErrorWords('API key not valid. Please pass a valid API key.')).toBe(
       undefined
     )
+  })
+})
+
+describe('Antigravity poisoned model key', () => {
+  it.each([
+    new AcpAgentError(-32603, 'Internal error', {
+      details:
+        'failed to construct executor: unknown model key MODEL_PLACEHOLDER_M532: model not found'
+    }),
+    new AcpAgentError(-32603, 'unknown model key MODEL_PLACEHOLDER_M532: model not found', {
+      details: 'Internal error'
+    })
+  ])('recognizes poisoned placeholder model RPC errors in data or message', (err) => {
+    expect(ANTIGRAVITY_ACP_DIALECT.sessionLost?.(err, 'root')).toBe(true)
+    expect(ANTIGRAVITY_ACP_DIALECT.promptErrorDetail?.(err)).toBe(
+      ANTIGRAVITY_POISONED_MODEL_MESSAGE
+    )
+    expect(ANTIGRAVITY_ACP_DIALECT.replacesPoisonedSession?.(err)).toBe(true)
+  })
+
+  it('maps a poisoned model notice to the reset message', () => {
+    const notice =
+      '⚠ failed to construct executor: unknown model key MODEL_PLACEHOLDER_M532: model not found'
+    expect(antigravityExecutorErrorWords(notice)).toEqual({
+      failureDetail: ANTIGRAVITY_POISONED_MODEL_MESSAGE,
+      failureFrame: notice
+    })
   })
 })

@@ -274,11 +274,10 @@ const FAILURE_SENTENCES = {
         )
       : providerRetryWords(say, agent(say, context), retry),
   usageLimitReached: (context, { usageLimit }, _surface, say) =>
-    usageLimitWords(say, agent(say, context), usageLimit, {
-      resetWords: context.usageLimitReset
-    }),
+    usageLimitWords(say, agent(say, context), usageLimit, { resetWords: context.usageLimitReset }),
   previousExitUnverifiable: namingAgent('previousExitUnverifiable'),
-  sessionNotRestored: namingAgent('sessionNotRestored')
+  sessionNotRestored: namingAgent('sessionNotRestored'),
+  sessionBackendChanged: (_context, _fact, _surface, say) => say('sessionBackendChanged')
 } satisfies Record<AgentSessionFailureKind, Sentence>
 
 /** The sentence a person reads for this fact on this surface; never a marker. */

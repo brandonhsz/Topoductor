@@ -72,7 +72,10 @@ export const MARKDOWN_REHYPE_NORMALIZATION_PLUGINS: MarkdownPluginList = [
   [rehypeSanitize, markdownPreviewSanitizeSchema],
   rehypeSlug
 ]
-export const MARKDOWN_REHYPE_EXPANSION_PLUGINS: MarkdownPluginList = [rehypeHighlight, rehypeKatex]
+export const MARKDOWN_REHYPE_EXPANSION_PLUGINS: MarkdownPluginList = [
+  [rehypeHighlight, { plainText: ['carousel'] }],
+  rehypeKatex
+]
 
 // Sanitize raw HTML before math and syntax expansion.
 export const MARKDOWN_REHYPE_PLUGINS: MarkdownPluginList = [

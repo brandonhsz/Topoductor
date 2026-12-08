@@ -1,7 +1,10 @@
-import { RateLimitServiceProviderCycles } from './service-provider-cycles'
+import { RateLimitServiceAntigravityLane } from './service-antigravity-lane'
 
-export abstract class RateLimitServiceFetchQueue extends RateLimitServiceProviderCycles {
+export abstract class RateLimitServiceFetchQueue extends RateLimitServiceAntigravityLane {
   protected async fetchAll(options?: { force?: boolean }): Promise<void> {
+    if (options?.force || !this.isFetching || !this.antigravityFetchStartedRecently()) {
+      void this.fetchAntigravityOnly({ force: options?.force ?? false }).catch(() => {})
+    }
     if (this.isFetching) {
       if (options?.force) {
         this.fullFetchQueued = true

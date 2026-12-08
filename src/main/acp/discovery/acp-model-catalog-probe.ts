@@ -155,7 +155,8 @@ export function createAcpModelCatalogProbe(
               operation,
               options?.selectedModels,
               spec.dialect.effortChangesModel ? ready : undefined,
-              (sessionId) => started.push(sessionId)
+              (sessionId) => started.push(sessionId),
+              { env, antigravityChatAuth }
             ),
           run
         )

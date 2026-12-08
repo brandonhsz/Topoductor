@@ -703,7 +703,8 @@
         "grokToggleDescription": "Show Grok subscription credit usage when signed in via Grok CLI.",
         "cursorToggleDescription": "Show Cursor plan usage when signed in through cursor-agent or Cursor IDE.",
         "zcodeToggleDescription": "Show ZCode Coding Plan quota usage.",
-        "museToggleDescription": "Show Muse subscription quota from the Muse CLI."
+        "museToggleDescription": "Show Muse subscription quota from the Muse CLI.",
+        "antigravityToggleDescription": "Show Antigravity subscription usage for the active workspace."
       },
       "menuBarIcon": {
         "title": "Show Menu Bar Icon",
@@ -4969,7 +4970,8 @@
             "addAnotherAccount": "Add another account…",
             "staleCodexSessions_one": "{{count}} Codex session is still on the old account.",
             "staleCodexSessions_other": "{{count}} Codex sessions are still on the old account.",
-            "museUsageMenu": "Muse Usage"
+            "museUsageMenu": "Muse Usage",
+            "antigravityUsageMenu": "Antigravity Usage"
           },
           "StatusBarUsageEmptyCta": {
             "828c764a79": "Connect an account",
@@ -10371,7 +10373,10 @@
             "museUsageTitle": "Muse Usage",
             "museUsageDescription": "Show Muse subscription quota in the status bar.",
             "muse": "muse",
-            "meta": "meta"
+            "meta": "meta",
+            "ba1f9d39a6": "Antigravity usage",
+            "antigravityUsageDescription": "Show Antigravity subscription usage in the status bar.",
+            "antigravityKeyword": "antigravity"
           }
         },
         "auto": {
@@ -17630,6 +17635,13 @@
           "open": "Open with default app",
           "downloadOpen": "Download & open with default app",
           "openFailed": "No app on this computer opened this file."
+        },
+        "MarkdownImageCarousel": {
+          "label": "Image carousel",
+          "roledescription": "carousel",
+          "unavailable": "Image unavailable",
+          "previous": "Previous image",
+          "next": "Next image"
         }
       },
       "diff": {
@@ -20201,7 +20213,8 @@
         "agentNotSignedIn": "Sign in to {{agent}}.",
         "thenSendAgain": "Then send your message again.",
         "runCommandWhenDone": "Run /{{command}} when it's done.",
-        "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}."
+        "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
+        "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages."
       },
       "writeNotice": {
         "notDoneReadHistory": "This chat's history couldn't be loaded.",
@@ -20343,7 +20356,8 @@
         "modelFallback": "Claude switched models: {{from}} → {{to}}.",
         "forkedFrom": "Forked from",
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
-        "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}."
+        "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
+        "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat."
       },
       "composer": {
         "send": "Send",
@@ -21220,6 +21234,9 @@
         "switchFailed": "Topo couldn't change how Antigravity signs in. Try again.",
         "confirmTitle": "Switch to {{method}}?",
         "confirmBody": "Antigravity chats running on this host restart. A reply in progress stops; your conversations stay."
+      },
+      "signInNotice": {
+        "signedIn": "Signed in. Send again."
       }
     },
     "tab": {
@@ -23234,7 +23251,16 @@
       },
       "switchFailedToast": "Antigravity account update failed.",
       "switched": "Switched to {{account}}",
-      "switchedDescription": "New chats use it now. Chats running a turn switch at their next message."
+      "switchedDescription": "New chats use it now. Chats running a turn switch at their next message.",
+      "expired": "Expired",
+      "expiredOn": "Expired {{date}}",
+      "signInAgain": "Sign in again",
+      "adcTitle": "gcloud credentials",
+      "environment": "Environment",
+      "adcAuth": "AGY_ADC_AUTH is set, so agy and chats use gcloud · unset it to use a Google account",
+      "adcAuthTerminal": "AGY_ADC_AUTH is set, so agy in the terminal uses gcloud · unset it to use a Google account",
+      "googleLogin": "Google login",
+      "expiredUnused": "Expired {{date}} · not saved"
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",

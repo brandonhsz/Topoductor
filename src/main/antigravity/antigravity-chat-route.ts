@@ -41,6 +41,16 @@ export function savedChatAuthUsesAgyLogin(value: unknown): boolean {
   return method === 'oauth-personal' || method === 'oauth-business'
 }
 
+/** Non-Google methods agy can apply in-memory via ACP `authenticate` on an existing `~/.gemini` chat. */
+export function savedChatAuthOverridesAgyHost(
+  value: unknown
+): value is
+  | { method: 'gemini-api-key' }
+  | { method: 'agent-platform'; gcpProject?: string; gcpLocation?: string } {
+  const method = savedChatAuthMethod(value)
+  return method === 'gemini-api-key' || method === 'agent-platform'
+}
+
 let lastAgySignIn: AntigravityAgySignIn | null = null
 let agyLoginGeneration = 0
 
@@ -66,6 +76,7 @@ export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
 }
 let agyTopoHomeRevision = 0
 const agyTopoHomeListeners = new Set<() => void>()
+const chatAuthChangeListeners = new Set<() => void>()
 
 /** Changes whenever a saved key changes, which decides whether key chats and their listings run. */
 export function antigravityAgyTopoHomeRevision(): number {
@@ -75,6 +86,16 @@ export function antigravityAgyTopoHomeRevision(): number {
 export function onAntigravityAgyTopoHomeChanged(listener: () => void): () => void {
   agyTopoHomeListeners.add(listener)
   return () => agyTopoHomeListeners.delete(listener)
+}
+
+/** Fires when `antigravityChatAuth` is saved to a different method. */
+export function onAntigravityChatAuthChanged(listener: () => void): () => void {
+  chatAuthChangeListeners.add(listener)
+  return () => chatAuthChangeListeners.delete(listener)
+}
+
+export function notifyAntigravityChatAuthChanged(): void {
+  chatAuthChangeListeners.forEach((listener) => listener())
 }
 
 /** A saved Gemini API key was added or removed. */

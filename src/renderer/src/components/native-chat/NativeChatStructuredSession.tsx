@@ -132,7 +132,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const startFailures = useStructuredChatStartFailureFacts(
     controller,
     submits.queuedMessages.cards,
-    props.agent === 'claude'
+    props.agent === 'claude' || props.agent === 'antigravity'
   )
   const deliveryNotices = useStructuredAgentSessionDeliveryNotices({
     pending: controller.pending,

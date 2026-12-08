@@ -32,6 +32,8 @@ export function isNativeChatSignInFailureKind(
 
 export type NativeChatSignIn = {
   signingIn: boolean
+  /** Signed in since this chat's sign-in failure; the notice says so instead of offering it. */
+  signedIn?: boolean
   signIn: () => void
   loginCommand?: string
 }
@@ -105,13 +107,18 @@ export function useNativeChatSignIn(input: {
   startFailures: readonly { kind: string }[]
   account?: AgentSessionAccountKind
 }): NativeChatSignIn | null {
-  const managed = useManagedClaudeSignIn({
-    ...input,
-    failureRows: input.startFailures.filter((fact) => isNativeChatSignInFailureKind(fact.kind))
-      .length
-  })
+  const signInFailureRows = input.startFailures.filter((fact) =>
+    isNativeChatSignInFailureKind(fact.kind)
+  ).length
+  const managed = useManagedClaudeSignIn({ ...input, failureRows: signInFailureRows })
   // agy signs in from Topo, so no terminal login runs for it from here.
-  const antigravity = useNativeChatAgySignIn(input.agent, input.account, input.target)
+  const antigravity = useNativeChatAgySignIn(
+    input.agent,
+    input.account,
+    input.target,
+    input.failure,
+    signInFailureRows
+  )
   const command = TERMINAL_SIGN_IN_AGENTS.has(input.agent)
     ? agentSessionRemoteSignInCommand(input.agent)
     : null

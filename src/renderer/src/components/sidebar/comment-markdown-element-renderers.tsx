@@ -1,6 +1,5 @@
 import { GitHubBodyImageUrlsContext } from './comment-markdown-github-image-urls'
 import React from 'react'
-import { jiraImageReference } from '../../../../shared/jira/jira-attachment-image'
 import type { Components } from 'react-markdown'
 import { NATIVE_CHAT_FILE_HREF_PREFIX } from '../../../../shared/native-chat/native-chat-href-routing'
 import {
@@ -14,6 +13,9 @@ import {
   isGitHubUserAttachmentVideoLink
 } from './comment-markdown-github-attachment-media'
 import { ExpandableMarkdownImage } from './MarkdownImageLightbox'
+import { isTrustedCompactImageSrc } from './comment-markdown-trusted-image-src'
+
+export { isTrustedCompactImageSrc }
 import { MarkdownGitHubCallout } from '@/components/markdown-github-callout'
 import { readGitHubCalloutKind } from '../../../../shared/github/github-callouts'
 
@@ -29,18 +31,6 @@ export type DocumentCodeBlockRenderer = (props: {
   /** Whole-document fence line stays stable while streaming only escapes within lines or appends text. */
   sourceLine?: number
 }) => React.JSX.Element
-
-export function isTrustedCompactImageSrc(src: string | undefined): src is string {
-  if (!src) {
-    return false
-  }
-  const normalized = src.trim().toLowerCase()
-  return (
-    jiraImageReference(src) !== null ||
-    normalized.startsWith('blob:') ||
-    /^data:image\/(?:png|jpe?g|gif|webp);base64,/.test(normalized)
-  )
-}
 
 function handleMarkdownAnchorClick(
   event: React.MouseEvent<HTMLAnchorElement>,
@@ -306,7 +296,10 @@ export function createDocumentCommentMarkdownComponents(
     pre: ({ node, children }) => (
       <CommentMarkdownDocumentPre
         renderCodeBlock={renderCodeBlock}
-        blockLine={node?.position?.start.line}
+        renderDefaultCarouselImage={(image) => (
+          <DocumentMarkdownImage alt={image.alt} src={image.src} onLinkClick={onLinkClick} />
+        )}
+        node={node}
       >
         {children}
       </CommentMarkdownDocumentPre>

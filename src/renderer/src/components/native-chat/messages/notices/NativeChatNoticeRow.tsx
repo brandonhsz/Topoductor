@@ -11,13 +11,8 @@ import { PULL_REQUEST_EVENT_PRESENTATION } from '../../../../../../shared/native
 import { NativeChatMarkdown } from '../../markdown/NativeChatMarkdown'
 import { NativeChatCodeBlock } from '../../markdown/code/NativeChatCodeBlock'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/utils'
-import {
-  AGENT_SESSION_HOST_STATUS_COPY as HOST_STATUS_COPY,
-  type AgentSessionHostStatusPresentation
-} from '../../../../../../shared/agent-session/view/agent-session-host-status-rows'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import {
   NATIVE_CHAT_NOTICE_COPY,
@@ -34,6 +29,7 @@ import {
 } from '../diagnostics/NativeChatProviderDetails'
 import { NativeChatSignInButton } from '../../host-access/NativeChatSignInButton'
 import { useNativeChatSignInView } from '../../host-access/native-chat-sign-in'
+import { NativeChatHostStatusLine } from './NativeChatHostStatusLine'
 import { NativeChatNoticeAuthRecovery } from '../../antigravity-auth/NativeChatAntigravityAuthRecovery'
 import { agentSessionFailureDetailText } from '../../../../../../shared/agent-session/failures/agent-session-failure-quoted-detail'
 import { readWholeAgentSessionFailureFact } from '../../../../../../shared/agent-session/failures/agent-session-failure'
@@ -41,29 +37,6 @@ import { agentSessionFailureSentence } from '../../../../../../shared/agent-sess
 import { sayAgentSessionFailureTranslated } from './agent-session-failure-words-text'
 import { nativeChatAntigravitySignInContent } from '../../host-access/native-chat-antigravity-settings'
 import { formatUsageLimitResetClock } from '../../../../../../shared/agent-session/failures/agent-session-usage-limit'
-
-const HOST_STATUS_WORDS: Record<AgentSessionHostStatusPresentation, () => string> = {
-  'history-repaired': () =>
-    translate(
-      'components.native-chat.notices.historyRepaired',
-      HOST_STATUS_COPY['history-repaired']
-    ),
-  'history-item-too-large': () =>
-    translate(
-      'components.native-chat.notices.historyItemTooLarge',
-      HOST_STATUS_COPY['history-item-too-large']
-    ),
-  'continued-outside': () =>
-    translate(
-      'components.native-chat.notices.continuedOutside',
-      HOST_STATUS_COPY['continued-outside']
-    ),
-  'continued-outside-rewound': () =>
-    translate(
-      'components.native-chat.notices.continuedOutsideRewound',
-      HOST_STATUS_COPY['continued-outside-rewound']
-    )
-}
 
 function toneClass(tone: NativeChatNoticeTone): string {
   return tone === 'warning'
@@ -143,12 +116,7 @@ export function NativeChatNoticeRow({
     )
   }
   if (look.kind === 'host-status') {
-    // The look of any other host status line; only the words are the reader's.
-    return (
-      <p className="min-w-0 max-w-full select-text text-sm text-chat-foreground-faint [overflow-wrap:anywhere]">
-        {HOST_STATUS_WORDS[look.presentation]()}
-      </p>
-    )
+    return <NativeChatHostStatusLine presentation={look.presentation} tone={block.tone} />
   }
   if (look.kind === 'account-switch' || look.kind === 'model-fallback') {
     return (

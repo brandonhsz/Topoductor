@@ -1,6 +1,7 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
 import type { NativeChatTextBlock } from '../../../../../../shared/native-chat/native-chat-types'
 import { NativeChatNoticeRow } from './NativeChatNoticeRow'
+import { AGENT_SESSION_HOST_STATUS_COPY } from '../../../../../../shared/agent-session/view/agent-session-host-status-rows'
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../../../../../shared/agent-session/journal/agent-session-turn-notice'
 import {
   AGENT_ACCOUNT_SWITCH_FRAME_KIND,
@@ -94,5 +95,21 @@ export const accountNotMoved = defineFixture({
           "Checking agy's login for the selected account could ask for keychain access, so it was left as it is."
       }}
     />
+  )
+})
+
+const outdatedAgyBlock: NativeChatTextBlock = {
+  type: 'text',
+  text: AGENT_SESSION_HOST_STATUS_COPY['antigravity-outdated'],
+  tone: 'warning',
+  presentation: 'antigravity-outdated'
+}
+
+export const antigravityOutdated = defineFixture({
+  width: 600,
+  render: () => (
+    <div className="native-chat-appearance bg-chat-pane p-4">
+      <NativeChatNoticeRow block={outdatedAgyBlock} agentName="Antigravity" />
+    </div>
   )
 })

@@ -10,6 +10,7 @@ import { forgetAntigravityHostAcpChecks } from '../../../../antigravity/antigrav
 export function forgetAgyLogin(): void {
   noteAgyLoginChanged()
   agentModelCatalogStore.expireAgent('antigravity')
+  agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
   // The cached answer vouched for the previous login.
   forgetAntigravityHostAcpChecks()
 }

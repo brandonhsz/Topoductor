@@ -16,7 +16,24 @@ import type { AcpSignInWatch } from '../process/acp-agent-connection'
 import type { AcpLaunchGate } from './acp-launch-gate'
 import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
 import type { AcpModelDiscovery } from '../discovery/acp-model-discovery-policy'
+import type { AcpSessionStarted } from '../protocol/acp-session-setup'
+import type { AcpStructuredLaunch } from './acp-structured-launch-resolution'
 import type { Implementation, InitializeResponse } from '../generated/acp-protocol.generated'
+
+export type AcpConversationBackend = {
+  record(
+    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>,
+    response: AcpSessionStarted['response'],
+    resumedCursor?: string,
+    reattach?: { kept: boolean; effectiveModel?: string }
+  ): string | undefined
+  withModel?(cursor: string | undefined, model: string | undefined): string | undefined
+  movedBeforeResume?(
+    cursor: string | undefined,
+    launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth'>
+  ): boolean
+  movedAfterResume?(cursor: string | undefined, response: AcpSessionStarted['response']): boolean
+}
 
 /** Where preparation left a login several saved accounts share (`AcpLaunchAccount`): `key` is the
  *  account the launch runs on, `target` the selection it prepared for, `failure` why they differ. */
@@ -35,6 +52,11 @@ export type AcpLaunchAccount = {
   target(): string | null
   /** False for a launch that signs in some other way (a key, gcloud), which no saved account names. */
   usedBy?(launch: { antigravityChatAuth?: AntigravityChatAuthConfig }): boolean
+  /** Billing/auth identity stored on `launchedAccount.accountId` for usage-limit attribution. */
+  launchedId?(
+    launch: { antigravityChatAuth?: AntigravityChatAuthConfig; spec: AcpLaunchSpec },
+    accountKey: string | undefined
+  ): string | undefined
   /** A chat's process spawned on `key` (none: on a login no saved account names); `prepared` when
    *  its preparation said so. */
   spawned?(
@@ -62,6 +84,8 @@ export type AcpLaunchSpec = {
     antigravityChatAuth?: AntigravityChatAuthConfig
   ): string[]
   dialect: AcpDialect
+  /** Dialect override when a host-home launch runs under a saved auth method. */
+  dialectForAuth?(auth?: AntigravityChatAuthConfig): AcpDialect
   /** Initialize's fixed identity for an agent that needs one; absent sends Topo's. */
   clientInfo?: Implementation
   loginCommand: readonly string[]
@@ -71,6 +95,8 @@ export type AcpLaunchSpec = {
     antigravityChatAuth?: AntigravityChatAuthConfig
     env: Readonly<Record<string, string>>
   }): string | undefined
+  /** Authenticate before opening or resuming a session instead of waiting for -32000. */
+  authMethodBeforeSession?: true
   authMethodUnavailableMessage?: string
   /** A valid sign-in output line closes the chat signed out. */
   signIn?: Omit<AcpSignInWatch, 'link'>
@@ -84,11 +110,13 @@ export type AcpLaunchSpec = {
   installDirectories(input: { env: Readonly<Record<string, string>>; homePath: string }): string[]
   /** Installed only on request; takes precedence over PATH and excludes `minimumVersions`. */
   managedRuntime?: ManagedRuntime
-  /** Agent-enforced modes; Topo does not answer its permission requests. */
+  /** Agent-enforced modes; Topo answers permission requests only with `fullAccessAnswersRequests`. */
   permissionModeConfig?: {
     values: { ask: string } & Partial<Record<AgentChatPermissionMode, string>>
     /** `args` grants full access; its session mode can equal another mode's. */
     fullAccessAtLaunch?: true
+    /** A full-access launch still raises some requests, which Topo answers like a mode-less agent. */
+    fullAccessAnswersRequests?: true
   }
   /** Enables /compact as a prompt command. */
   compaction?: true
@@ -107,6 +135,7 @@ export type AcpLaunchSpec = {
   privateTempDirectory?: true
   /** Prefer session/resume even when loading is supported. */
   resumePreference?: 'resume'
+  conversationBackend?: AcpConversationBackend
   /** Extra ACP session metadata required by this provider's protocol implementation. */
   sessionMeta?: Readonly<Record<string, unknown>>
   /** Conversation-only configuration, resolved again when a process reopens its session. */

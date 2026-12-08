@@ -2,6 +2,7 @@ import '../../../native-chat/agent-session-wire/providers/structured-agent-sessi
 import type { StructuredAgentSessionAdapter } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { AgentSessionAcquisitionRootExitObservedError } from '../../../native-chat/agent-session-wire/acquisition/structured-agent-session-acquisition-errors'
 import { ProviderAcquisitionStarts } from '../../../provider-process/provider-acquisition-starts'
+import { BoundedMap } from '../../../../shared/bounded-map'
 import { isAcpReadySession, type AcpStructuredChild } from './acp-structured-child'
 import type { AcpStructuredConnection } from '../../process/acp-structured-connection'
 import { closeAcpSessionJournal, endAcpStructuredSession } from '../acp-session-ending'
@@ -24,6 +25,7 @@ import { windDownAcpTurn } from '../../turns/acp-structured-stop'
 import { AcpAgentExitedError } from '../../transport/acp-errors'
 import { AgentSessionStartEndings } from '../../../native-chat/agent-session-wire/startup/structured-agent-session-start-failure'
 import { acpRefusedStart, acpStartFailure } from '../start/acp-startup-outcome'
+import { acpPoisonedSessionRow } from '../start/acp-session-reopen-failure'
 
 /** An agent that never ran names its missing CLI or folder; any other end while starting is its exit. */
 function acpStartupEndFailure(session: AcpStructuredChild): SubmissionRejectionFact {
@@ -42,7 +44,17 @@ export class AcpStructuredChildren {
   /** Children that ended before they were ready answer for that ending, open included. */
   readonly endings = new AgentSessionStartEndings()
   readonly starts = new ProviderAcquisitionStarts<AcpStructuredConnection>()
+  // Resumed provider sessions that failed with a poisoned model key are replaced on next start.
+  private readonly poisonedProviderSessions = new BoundedMap<string, true>({ maxEntries: 2_048 })
   constructor(private readonly deps: AcpStructuredSessionAdapterDeps) {}
+
+  isPoisonedSession = (providerSessionId: string): boolean =>
+    this.poisonedProviderSessions.has(providerSessionId)
+
+  clearPoisonedSession = (providerSessionId: string): void => {
+    this.poisonedProviderSessions.delete(providerSessionId)
+  }
+
   capturePendingOutput: StructuredAgentSessionAdapter['capturePendingOutput'] = (input) => {
     const session = this.sessions.get(input.sessionId)
     if (
@@ -110,6 +122,7 @@ export class AcpStructuredChildren {
   }
 
   async closeAll(tasks: (Promise<boolean | void> | undefined)[]): Promise<void> {
+    this.poisonedProviderSessions.clear()
     const ids = new Set([...this.sessions.keys(), ...this.starts.failedSessionIds()])
     // The host aborts in-progress starts before this teardown.
     const results = await Promise.allSettled([
@@ -127,7 +140,17 @@ export class AcpStructuredChildren {
 
   private async stopSession(sessionId: string, requested: boolean): Promise<boolean> {
     const session = this.sessions.get(sessionId)
-    if (!session || session.ended) {
+    if (!session) {
+      return true
+    }
+    while (session.resumeCursorWrite) {
+      const pending = session.resumeCursorWrite
+      await pending
+      if (session.resumeCursorWrite === pending) {
+        break
+      }
+    }
+    if (session.ended) {
       return true
     }
     if (!isAcpReadySession(session)) {
@@ -232,6 +255,11 @@ export class AcpStructuredChildren {
     if (!isAcpReadySession(session)) {
       session.journalClosed = error.message || error.name
       return
+    }
+    if (session.resumed && session.spec.dialect.replacesPoisonedSession?.(error)) {
+      const providerSessionId = session.lane.translator.providerSessionId
+      this.poisonedProviderSessions.set(providerSessionId, true)
+      session.lane.apply([acpPoisonedSessionRow(providerSessionId)])
     }
     const reason = `${session.spec.agent} ACP connection closed: ${error.message || error.name}`
     // Record the cause first: publishing the close can re-enter cleanup through a refused write.

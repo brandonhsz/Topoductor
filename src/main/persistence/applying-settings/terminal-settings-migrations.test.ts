@@ -11,7 +11,8 @@ it("drops only an Antigravity Command whose program is Topo's deleted agy copy",
   for (const antigravity of topoCopies) {
     const stored = {
       agentCmdOverrides: { antigravity, claude: '/opt/claude' },
-      antigravityManagedAgyEnabled: false
+      antigravityManagedAgyEnabled: false,
+      antigravityUsageEnabled: false
     }
     expect(stripRetiredGlobalSettings(stored)).toEqual({
       agentCmdOverrides: { claude: '/opt/claude' }
