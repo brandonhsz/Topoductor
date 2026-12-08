@@ -111,7 +111,7 @@ const agySignInHost = (runtime: TopoRuntimeService): AntigravityChatSignInHost =
     return { command: input.command, env }
   },
   signedIn: async (intent) => {
-    forgetAgyLogin(runtime)
+    forgetAgyLogin()
     // A new login with no new selection: idle chats start again on it.
     restartIdleAgyChats({ runtime: 'host' })
     if (intent === 'changeAccount') {

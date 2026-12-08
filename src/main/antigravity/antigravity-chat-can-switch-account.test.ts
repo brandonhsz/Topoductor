@@ -47,7 +47,7 @@ function sources(vault: AntigravityAccountVault, savedChatAuth: unknown = undefi
       throw new Error("read agy's login")
     })
   }
-  const store = { read: async () => structuredClone(vault), write: vi.fn(async () => {}) }
+  const store = { read: () => structuredClone(vault), write: vi.fn(() => {}) }
   const service = new AntigravityAccountService(store, backend)
   let signIn = false
   return {

@@ -31,7 +31,7 @@ export async function selectAntigravityAccount(
     .catch((error: unknown) => {
       // agy's login changed even though a check after the write failed: drop what described the old one.
       if (target.runtime === 'host' && switched.previous !== undefined) {
-        forgetAgyLogin(runtime)
+        forgetAgyLogin()
       }
       throw error
     })
@@ -42,7 +42,7 @@ export async function selectAntigravityAccount(
   // Chats here run only on the host's agy; a WSL distro's run their own.
   if (target.runtime === 'host' && switched.previous !== undefined) {
     // What chats listed belongs to the previous account.
-    forgetAgyLogin(runtime)
+    forgetAgyLogin()
   }
   return withAntigravityChatBackend(runtime, target, state)
 }
