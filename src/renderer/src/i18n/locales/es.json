@@ -18423,7 +18423,8 @@
           "reconnectHeading": "Inicia sesión en Topo de nuevo",
           "reconnectCopy": "Inicia sesión de nuevo para ver y gestionar los artefactos compartidos desde tu cuenta.",
           "unconfiguredCopy": "El inicio de sesión de la cuenta de Topo aún no está configurado en esta máquina.",
-          "openAccountSettings": "Abrir ajustes de la cuenta"
+          "openAccountSettings": "Abrir ajustes de la cuenta",
+          "deleteClaudeDescription": "“{{name}}” y sus copias en Topo se quitarán de esta lista. Seguirá en claude.ai."
         },
         "ArtifactPublishButton": {
           "a4a49da6af": "Compartir como artefacto",
@@ -18473,7 +18474,8 @@
           "name": "Nombre",
           "type": "Tipo",
           "size": "Tamaño",
-          "expires": "Caduca"
+          "expires": "Caduca",
+          "copy": "Copia"
         },
         "typeMarkdown": "Markdown",
         "typeHtml": "HTML",
@@ -18507,7 +18509,23 @@
         "ArtifactsPageSkeleton": {
           "loading": "Cargando artefactos"
         },
-        "expiredCompact": "Caducado"
+        "expiredCompact": "Caducado",
+        "source": {
+          "all": "Todos",
+          "topo": "Topo",
+          "claude": "Claude",
+          "label": "Origen"
+        },
+        "claude": {
+          "sourceBadge": "Claude",
+          "copyState": {
+            "claudeOnly": "En claude.ai",
+            "copied": "Copiado en Topo",
+            "copying": "Copiando…",
+            "tooLarge": "Demasiado grande para copiar",
+            "noCopy": "Sin copia"
+          }
+        }
       },
       "ComposerParentWorktreePicker": {
         "label": "Worktree padre",
@@ -18910,6 +18928,62 @@
         "setting-global-off": "La confianza de carpetas está desactivada en los ajustes de Agentes, así que los agentes siempre preguntan.",
         "keyword-trust": "confianza",
         "keyword-hooks": "hooks"
+      },
+      "claudeArtifacts": {
+        "panel": {
+          "viewer": "Artifact de claude.ai",
+          "pending": "Topo todavía está copiando esta versión.",
+          "tooLarge": "Esta versión es demasiado grande para que Topo guarde una copia.",
+          "noCopy": "Topo no tiene copia de esta versión.",
+          "notFound": "Este host no tiene registro de este artifact.",
+          "openOutside": "Solo claude.ai puede mostrar este artifact. Ábrelo en un navegador con sesión en claude.ai.",
+          "viewWithClaude": "Ver con claude.ai",
+          "backToChat": "Volver al chat",
+          "reload": "Recargar",
+          "close": "Cerrar artifact",
+          "loadFailed": "claude.ai no cargó",
+          "resize": "Cambiar tamaño del panel del artifact"
+        },
+        "card": {
+          "copied": "Enlace copiado",
+          "copyFailed": "No se pudo copiar el enlace",
+          "updated": "Actualizado",
+          "openInBrowser": "Abrir en navegador",
+          "copyLink": "Copiar enlace",
+          "copying": "Copiando…",
+          "tooLarge": "Demasiado grande para guardar una copia en Topo",
+          "noCopy": "Aún no hay copia en Topo",
+          "viewer": "Se abre con tu sesión de claude.ai",
+          "openPreview": "Ver {{title}}",
+          "view": "Ver",
+          "updatedLine": "Actualizó {{title}}"
+        },
+        "signIn": {
+          "design": "Inicia sesión en claude.ai para ver este diseño",
+          "deck": "Inicia sesión en claude.ai para ver esta presentación",
+          "document": "Inicia sesión en claude.ai para ver este documento",
+          "page": "Inicia sesión en claude.ai para ver esta página",
+          "artifact": "Inicia sesión en claude.ai para ver este artifact",
+          "description": "Topo conserva esta sesión para todos los artifacts de claude.ai que abras aquí.",
+          "action": "Iniciar sesión en claude.ai"
+        },
+        "versions": {
+          "latest": "Más reciente ({{version}})",
+          "label": "Versión"
+        },
+        "kind": {
+          "page": "Página",
+          "design": "Diseño",
+          "deck": "Presentación",
+          "document": "Documento",
+          "artifact": "Artifact"
+        },
+        "versionLabel": "v{{value}}",
+        "untitled": "Artifact sin título",
+        "terminalNotice": {
+          "published": "Claude publicó “{{title}}”",
+          "view": "Ver"
+        }
       }
     },
     "i18n": {

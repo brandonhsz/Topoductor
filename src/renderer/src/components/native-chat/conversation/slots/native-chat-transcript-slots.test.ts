@@ -226,6 +226,28 @@ describe('turn-owned grouping', () => {
     ])
   })
 
+  it("draws the turn's Claude artifacts after its last row, even in a run of tool calls", () => {
+    const artifact = {
+      artifactKey: 'k1',
+      artifactUrl: 'https://claude.ai/artifact/5BLZHbn4X7qqgDZVKeZrDi',
+      title: 'Libreta',
+      typeUrl: null,
+      renderMode: 'topo-copy' as const,
+      kind: 'page' as const,
+      latest: { versionId: 'v1', versionNumber: 1 },
+      publishCount: 1
+    }
+    const slots = build([text('A', 'make a page', 'user'), toolRun('write'), toolRun('publish')], {
+      claudeArtifacts: new Map([['A', [{ role: 'card' as const, artifact }]]])
+    })
+    expect(
+      slots.map((slot) => [slot.message.id, slot.claudeArtifacts?.[0]?.artifact.artifactKey])
+    ).toEqual([
+      ['A', undefined],
+      ['write', 'k1']
+    ])
+  })
+
   it('skips only the open reasoning the live line discloses, and only while it does', () => {
     const reasoning = (id: string, state: 'running' | 'completed'): NativeChatMessage => ({
       ...text(id, 'Weighing two approaches', 'reasoning'),

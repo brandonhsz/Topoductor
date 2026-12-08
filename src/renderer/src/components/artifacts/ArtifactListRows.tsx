@@ -2,49 +2,66 @@ import { VirtualizedList } from '@/components/virtualized-list'
 import type { ArtifactListItem } from '../../../../shared/artifacts/artifacts'
 import { ArtifactListRow } from './ArtifactListRow'
 import { ARTIFACTS_TABLE_ROW_HEIGHT_PX } from './artifacts-table-layout'
+import type { ArtifactCatalogRow, ClaudeArtifactCatalogEntry } from './claude-artifact-catalog'
+import { ClaudeArtifactListRow } from './ClaudeArtifactListRow'
 
 /** Window the append-only artifact list inside the collection scroller; below the threshold, keep natural flow. */
 export function ArtifactListRows({
-  artifacts,
+  rows,
   deletingId,
+  deletingClaudeKey,
   selectedSlug,
   scrollElement,
   hasMore,
   selectArtifact,
-  deleteArtifact
+  deleteArtifact,
+  deleteClaudeArtifact
 }: {
-  artifacts: readonly ArtifactListItem[]
+  rows: readonly ArtifactCatalogRow[]
   deletingId: string | null
+  deletingClaudeKey: string | null
   selectedSlug: string | null
   scrollElement: HTMLDivElement | null
   // Propagate the cursor so rows do not announce loaded count as the total while Load more still exists.
   hasMore: boolean
   selectArtifact: (slug: string) => void
   deleteArtifact: (item: ArtifactListItem) => void
+  deleteClaudeArtifact: (entry: ClaudeArtifactCatalogEntry) => void
 }): React.JSX.Element {
-  // Pages are slug-deduped and renderRow has no index, so identify the last row by its unique slug.
-  const lastSlug = artifacts.at(-1)?.artifact.slug
+  // Rows are key-deduped and renderRow has no index, so identify the last row by its unique key.
+  const lastKey = rows.at(-1)?.key
 
   // Transform-positioned inserts do not cause layout shifts that scroll anchoring could correct.
   return (
     <VirtualizedList
-      rows={artifacts}
+      rows={rows}
       scrollElement={scrollElement}
       estimateRowHeightPx={ARTIFACTS_TABLE_ROW_HEIGHT_PX}
       announceListPosition
       hasUnloadedRows={hasMore}
-      getRowKey={(item) => item.artifact.slug}
-      renderRow={(item) => (
-        <ArtifactListRow
-          key={item.artifact.slug}
-          item={item}
-          deleting={deletingId === item.artifact.slug}
-          isSelected={selectedSlug === item.artifact.slug}
-          showDivider={item.artifact.slug !== lastSlug}
-          selectArtifact={selectArtifact}
-          deleteArtifact={deleteArtifact}
-        />
-      )}
+      getRowKey={(row) => row.key}
+      renderRow={(row) =>
+        row.source === 'topo' ? (
+          <ArtifactListRow
+            key={row.key}
+            item={row.item}
+            deleting={deletingId === row.item.artifact.slug}
+            isSelected={selectedSlug === row.item.artifact.slug}
+            showDivider={row.key !== lastKey}
+            selectArtifact={selectArtifact}
+            deleteArtifact={deleteArtifact}
+          />
+        ) : (
+          <ClaudeArtifactListRow
+            key={row.key}
+            entry={row.entry}
+            originLabel={row.originLabel}
+            deleting={deletingClaudeKey === row.key}
+            showDivider={row.key !== lastKey}
+            deleteClaudeArtifact={deleteClaudeArtifact}
+          />
+        )
+      }
     />
   )
 }

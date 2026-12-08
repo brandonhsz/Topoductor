@@ -89,6 +89,12 @@ export class RelaySessionBroker {
     return relayIdentityKey(this.options.identity)
   }
 
+  /** The relay JWT this host holds now, for host services that authenticate as it. */
+  get relayToken(): string | null {
+    const auth = this.closed ? null : this.authorization
+    return auth && auth.expiresAt > (this.options.now ?? Date.now)() ? auth.relayToken : null
+  }
+
   isLive(): boolean {
     return !this.closed && this.originPool.hasLiveControl()
   }
@@ -156,11 +162,7 @@ export class RelaySessionBroker {
     if (!control) {
       throw new Error('relay_control_not_active')
     }
-    const message = await control.installCredential({
-      relayDeviceId,
-      authorization,
-      ...params
-    })
+    const message = await control.installCredential({ relayDeviceId, authorization, ...params })
     this.assertCurrent()
     const { type: _type, ...result } = message
     return result

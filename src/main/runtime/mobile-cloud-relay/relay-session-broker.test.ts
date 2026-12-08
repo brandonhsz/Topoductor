@@ -138,6 +138,27 @@ describe('RelaySessionBroker lifecycle ownership', () => {
     expect(onStatus).toHaveBeenLastCalledWith('offline')
   })
 
+  it('lends its live relay token to other host services until it closes or expires', async () => {
+    fakes.controlConnect.mockResolvedValue({
+      type: 'host-hello-ack',
+      v: 1,
+      generation: 1,
+      controlResumeSecret: 'A'.repeat(43),
+      leaseExpiresAt: 1_000_000,
+      activeConnIds: [],
+      pendingConns: []
+    } satisfies RelayHostHelloAckMessage)
+    let now = 0
+    const broker = await RelaySessionBroker.connect(brokerOptions({ now: () => now }))
+
+    expect(broker.relayToken).toBe('relay-jwt')
+    now = 1_000_000
+    expect(broker.relayToken).toBeNull()
+    now = 0
+    broker.closeNow()
+    expect(broker.relayToken).toBeNull()
+  })
+
   it('closes partially opened resources without publishing stale state', async () => {
     const controlAck = deferred<RelayHostHelloAckMessage>()
     fakes.controlConnect.mockReturnValue(controlAck.promise)

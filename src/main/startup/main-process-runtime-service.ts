@@ -51,6 +51,7 @@ import {
 import { resolveHostAgentBaseEnvironment } from '../runtime/agent-session/environment/structured-agent-shell-environment'
 import type { RuntimeDesktopWindowStatus } from '../../shared/runtime-types'
 import { ArtifactCloudService } from '../artifacts/artifact-cloud-service'
+import { installClaudeArtifactServices } from '../artifacts/claude/claude-artifact-host-services'
 import { SkillCloudService } from '../skills/cloud/skill-cloud-package-service'
 import { isArtifactSharingEnabled } from '../../shared/artifacts/artifact-sharing-gate'
 import {
@@ -216,6 +217,13 @@ export function configureRuntimeServices(runtime: TopoRuntimeService): void {
     )
   )
   runtime.setSkillCloudService(new SkillCloudService(app.getPath('userData')))
+  runtime.setClaudeArtifactCatalog(
+    installClaudeArtifactServices({
+      userDataPath: app.getPath('userData'),
+      resolveRelayToken: () =>
+        state.desktopRelayService?.relayTokenForArtifactStore() ?? Promise.resolve(null)
+    })
+  )
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
   installWslTopodAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({

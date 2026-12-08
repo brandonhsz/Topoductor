@@ -257,6 +257,22 @@ describe('createMainWindow', () => {
     )
     expect(denyInlineHtmlEvent.preventDefault).toHaveBeenCalledTimes(1)
 
+    const claudeAiEvent = { preventDefault: vi.fn() }
+    const claudeAiPrefs = { partition: 'persist:claude-ai' }
+    fire('will-attach-webview', claudeAiEvent, claudeAiPrefs, {
+      src: 'https://claude.ai/artifact/5BLZHbn4X7qqgDZVKeZrDi'
+    })
+    expect(claudeAiEvent.preventDefault).not.toHaveBeenCalled()
+    expect(claudeAiPrefs).toMatchObject({ partition: 'persist:claude-ai', sandbox: true })
+    const otherSiteInClaudeAiEvent = { preventDefault: vi.fn() }
+    fire(
+      'will-attach-webview',
+      otherSiteInClaudeAiEvent,
+      { partition: 'persist:claude-ai' },
+      { src: 'https://example.com/' }
+    )
+    expect(otherSiteInClaudeAiEvent.preventDefault).toHaveBeenCalledOnce()
+
     const guest = { marker: 'guest' }
     fire('did-attach-webview', {} as never, guest as never)
     expect(attachGuestPoliciesMock).toHaveBeenCalledWith(guest)

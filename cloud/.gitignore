@@ -24,6 +24,7 @@ data/
 # Solo relay (apps/relay-edge): deploy config and generated secrets stay local.
 apps/relay-edge/wrangler.solo.jsonc
 apps/relay-edge/.solo-secrets.json
+apps/artifact-store/wrangler.solo.jsonc
 .dev.vars
 .dev.vars.*
 .wrangler/

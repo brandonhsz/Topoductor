@@ -32,6 +32,7 @@ export function useNativeChatTranscriptSlots({
     turnStatuses,
     turnDiffs,
     openedPullRequests,
+    claudeArtifacts,
     expandedTurnKeys,
     isWorking,
     lifecycleWorking,
@@ -82,6 +83,7 @@ export function useNativeChatTranscriptSlots({
         turnStatuses,
         turnDiffs,
         openedPullRequests,
+        claudeArtifacts,
         expandedTurnKeys,
         isWorking,
         lifecycleWorking,
@@ -91,6 +93,7 @@ export function useNativeChatTranscriptSlots({
         forkOffer
       }),
     [
+      claudeArtifacts,
       expandedTurnKeys,
       forkOffer,
       isWorking,

@@ -68,7 +68,7 @@ import type { AgentSessionLatestTurn } from '../../../../shared/agent-session/ag
 import { isStructuredAgentSessionThinking } from '../../../../shared/agent-session/view/structured-agent-session-live-turn'
 import type { NativeChatSettledTurns } from '../../../../shared/native-chat/transcript/native-chat-turn-status'
 import { useNativeChatTurnDiffs } from './tools/diffs/use-native-chat-turn-diffs'
-import { useNativeChatTurnOpenedPullRequests } from './tools/pull-requests/use-native-chat-turn-opened-pull-requests'
+import { useNativeChatTurnCards } from './tools/use-native-chat-turn-cards'
 import { NativeChatPullRequestChangeContext } from './tools/pull-requests/NativeChatOpenedPullRequestCard'
 import { transcriptTailRow } from './conversation/slots/native-chat-transcript-tail-row'
 import type { NativeChatAwaitingInput } from '../../../../shared/native-chat/native-chat-terminal-turn'
@@ -186,7 +186,7 @@ export function NativeChatMessageList({
     subagentRowsInOrder,
     subagentSections.pathOf
   )
-  const openedPullRequests = useNativeChatTurnOpenedPullRequests(turnRows, subagentRowsInOrder)
+  const turnCards = useNativeChatTurnCards(turnRows, subagentRowsInOrder)
   // Only real tail reasoning counts as thinking; an in-flight request with no output does not.
   const thinking = useMemo(
     () => isStructuredAgentSessionThinking({ items: journalItems ?? [], latestTurn }),
@@ -214,7 +214,7 @@ export function NativeChatMessageList({
     receipts,
     turnStatuses,
     turnDiffs,
-    openedPullRequests: openedPullRequests.byTurn,
+    ...turnCards.byTurn,
     expandedTurnKeys: expandedTurnIds,
     isWorking,
     lifecycleWorking,
@@ -365,7 +365,7 @@ export function NativeChatMessageList({
 
   return (
     <NativeChatDisclosureContext.Provider value={disclosures}>
-      <NativeChatPullRequestChangeContext.Provider value={openedPullRequests.latestChangeKey}>
+      <NativeChatPullRequestChangeContext.Provider value={turnCards.latestChangeKey}>
         <div className="relative flex min-h-0 flex-1 flex-col bg-chat-pane">
           <div className="relative min-h-0 flex-1">
             <div

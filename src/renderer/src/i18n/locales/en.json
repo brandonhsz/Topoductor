@@ -19371,7 +19371,8 @@
           "reconnectCopy": "Sign in again to view and manage the artifacts shared through your account.",
           "signInAgainAction": "Sign in again",
           "unconfiguredCopy": "Topo account sign-in is not configured on this machine yet.",
-          "openAccountSettings": "Open account settings"
+          "openAccountSettings": "Open account settings",
+          "deleteClaudeDescription": "“{{name}}” and its copies in Topo will be removed from this list. It stays on claude.ai."
         },
         "copySuccess": "Artifact link copied",
         "copyFailed": "Could not copy artifact link",
@@ -19448,14 +19449,31 @@
           "size": "Size",
           "updated": "Updated",
           "expires": "Expires",
-          "actions": "Actions"
+          "actions": "Actions",
+          "copy": "Copy"
         },
         "ArtifactsPageSkeleton": {
           "loading": "Loading artifacts"
         },
         "expiredCompact": "Expired",
         "typeMarkdown": "Markdown",
-        "typeHtml": "HTML"
+        "typeHtml": "HTML",
+        "source": {
+          "all": "All",
+          "topo": "Topo",
+          "claude": "Claude",
+          "label": "Origin"
+        },
+        "claude": {
+          "sourceBadge": "Claude",
+          "copyState": {
+            "claudeOnly": "On claude.ai",
+            "copied": "Copied to Topo",
+            "copying": "Copying…",
+            "tooLarge": "Too large to copy",
+            "noCopy": "No copy"
+          }
+        }
       },
       "BrowserCookieImportMachineNotice": {
         "clientLabel": "Browsers on this device",
@@ -19808,6 +19826,62 @@
           "description": "The other host requires approval for new devices. Someone there must approve this device in Settings → Remote Topo Servers, or with topo pair approve. Check that it shows this code:",
           "continues": "Pairing continues on its own once approved. The request expires after 10 minutes.",
           "stop": "Stop waiting"
+        }
+      },
+      "claudeArtifacts": {
+        "panel": {
+          "viewer": "claude.ai artifact",
+          "pending": "Topo is still copying this version.",
+          "tooLarge": "This version is too large for Topo to keep a copy.",
+          "noCopy": "Topo has no copy of this version.",
+          "notFound": "This host has no record of this artifact.",
+          "openOutside": "Only claude.ai can draw this artifact. Open it in a browser signed in to claude.ai.",
+          "viewWithClaude": "View with claude.ai",
+          "backToChat": "Back to chat",
+          "reload": "Reload",
+          "close": "Close artifact",
+          "loadFailed": "claude.ai did not load",
+          "resize": "Resize artifact panel"
+        },
+        "card": {
+          "copied": "Link copied",
+          "copyFailed": "Could not copy the link",
+          "updated": "Updated",
+          "openInBrowser": "Open in browser",
+          "copyLink": "Copy link",
+          "copying": "Copying…",
+          "tooLarge": "Too large to keep a copy in Topo",
+          "noCopy": "No copy in Topo yet",
+          "viewer": "Opens with your claude.ai session",
+          "openPreview": "View {{title}}",
+          "view": "View",
+          "updatedLine": "Updated {{title}}"
+        },
+        "signIn": {
+          "design": "Sign in to claude.ai to view this design",
+          "deck": "Sign in to claude.ai to view this deck",
+          "document": "Sign in to claude.ai to view this document",
+          "page": "Sign in to claude.ai to view this page",
+          "artifact": "Sign in to claude.ai to view this artifact",
+          "description": "Topo keeps this sign-in for every claude.ai artifact you open here.",
+          "action": "Sign in to claude.ai"
+        },
+        "versions": {
+          "latest": "Latest ({{version}})",
+          "label": "Version"
+        },
+        "kind": {
+          "page": "Page",
+          "design": "Design",
+          "deck": "Deck",
+          "document": "Document",
+          "artifact": "Artifact"
+        },
+        "versionLabel": "v{{value}}",
+        "untitled": "Untitled artifact",
+        "terminalNotice": {
+          "published": "Claude published “{{title}}”",
+          "view": "View"
         }
       }
     },

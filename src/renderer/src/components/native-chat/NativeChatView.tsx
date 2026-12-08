@@ -7,6 +7,7 @@ import { NativeChatPaneFileDropSurface } from './attachments/intake/NativeChatPa
 import { NativeChatVisualOwnerProvider } from './media/visuals/native-chat-visual-owner'
 import { NativeChatFileLinkExistenceProvider } from './links/actions/use-native-chat-file-link-existence'
 import { NativeChatMarkdownImageOwnerProvider } from './media/images/native-chat-markdown-image-owner'
+import { NativeChatClaudeArtifactSplit } from './tools/claude-artifacts/NativeChatClaudeArtifactSplit'
 
 export default function NativeChatView(props: NativeChatViewProps): React.JSX.Element {
   return (
@@ -24,7 +25,9 @@ export default function NativeChatView(props: NativeChatViewProps): React.JSX.El
               isVisible={props.isVisible}
               sessionId={props.sessionId}
             >
-              <NativeChatStructuredSession {...props} />
+              <NativeChatClaudeArtifactSplit target={props.target} hostKey={props.tabId}>
+                <NativeChatStructuredSession {...props} />
+              </NativeChatClaudeArtifactSplit>
             </NativeChatMarkdownImageOwnerProvider>
           </NativeChatFileLinkExistenceProvider>
         </NativeChatVisualOwnerProvider>
@@ -68,21 +71,23 @@ function NativeChatBridgeView({
             tabId={terminalTabId}
             isVisible={isVisible}
           >
-            <NativeChatResolvedView
-              paneKey={resolution.paneKey}
-              agent={resolution.agent}
-              sessionId={resolution.sessionId}
-              transcriptPath={resolution.transcriptPath}
-              isVisible={isVisible}
-              isFocusedGroup={isFocusedGroup}
-              targetPtyId={targetPtyId}
-              terminalTabId={terminalTabId}
-              ownsTabWideLaunchDraft={ownsTabWideLaunchDraft}
-              onSwitchToTerminal={onSwitchToTerminal}
-              readTerminalScreen={readTerminalScreen}
-              readTerminalDraft={readTerminalDraft}
-              contextMenuActions={contextMenuActions}
-            />
+            <NativeChatClaudeArtifactSplit hostKey={terminalTabId}>
+              <NativeChatResolvedView
+                paneKey={resolution.paneKey}
+                agent={resolution.agent}
+                sessionId={resolution.sessionId}
+                transcriptPath={resolution.transcriptPath}
+                isVisible={isVisible}
+                isFocusedGroup={isFocusedGroup}
+                targetPtyId={targetPtyId}
+                terminalTabId={terminalTabId}
+                ownsTabWideLaunchDraft={ownsTabWideLaunchDraft}
+                onSwitchToTerminal={onSwitchToTerminal}
+                readTerminalScreen={readTerminalScreen}
+                readTerminalDraft={readTerminalDraft}
+                contextMenuActions={contextMenuActions}
+              />
+            </NativeChatClaudeArtifactSplit>
           </NativeChatMarkdownImageOwnerProvider>
         </NativeChatFileLinkExistenceProvider>
       )}

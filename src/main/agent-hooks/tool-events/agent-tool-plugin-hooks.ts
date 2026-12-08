@@ -9,6 +9,7 @@ import {
 } from '../../plugins/hooks/plugin-hook-dispatch'
 import { harnessEditDenial } from '../../harness/harness-edit-guard'
 import { readAgentToolCall, type AgentToolCallOwner } from './agent-tool-call-reader'
+import { observeClaudeArtifactPublish } from '../../artifacts/claude/claude-artifact-capture-entry'
 
 /** Sent by hook scripts that print Topo's answer as Claude Code's PreToolUse decision. */
 export const AGENT_TOOL_DECISION_HEADER = 'x-topo-hook-decision'
@@ -119,6 +120,8 @@ export async function respondAfterAgentToolPluginHooks(
   headers: IncomingHttpHeaders,
   owner: AgentToolCallOwner | null
 ): Promise<void> {
+  // Fire-and-forget: capture copies files in the background and never delays the agent.
+  observeClaudeArtifactPublish(source, body, owner)
   const harnessDenial = owner ? harnessDenialFor(source, body, headers, owner) : null
   if (harnessDenial) {
     res.writeHead(200, { 'content-type': 'application/json' })
