@@ -304,7 +304,8 @@ it('reenters Antigravity from retained first-record authority when that file is 
   await post('antigravity', hook('rejected-C', { hook_event_name: 'SessionStart' }))
   expect(server.getStatusSnapshot()).toEqual(beforeRejectedRoot)
   rmSync(transcriptPath)
-  await post('antigravity', hook('child-A'))
+  // Settled origins are cached per transcript, so the unknown conversation names its own unreadable one.
+  await post('antigravity', hook('child-A', { transcriptPath: join(dir, 'child-a.jsonl') }))
   expect(frame().agentType).toBe('codex')
   await post('antigravity', hook(ROOT))
   expectReturned(ROOT, 'antigravity')

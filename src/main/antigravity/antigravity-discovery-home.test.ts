@@ -217,11 +217,8 @@ it('lists API-key models without recovering turns in the Topo chat home', async 
   const child = await opened.promise
   const args = child.launch.args
   const temporary = args[args.indexOf('--gemini-dir') + 1]!
-  try {
-    expect(existsSync(temporary)).toBe(true)
-  } finally {
-    child.exit()
-  }
+  child.exit()
+  // Topo removes the throwaway home when the listing ends, not on a later proven exit.
   await vi.waitFor(() => expect(existsSync(temporary)).toBe(false))
 })
 

@@ -1,3 +1,4 @@
+import { z } from 'zod'
 import type { ProviderProcessExit } from '../../../provider-process/managed-provider-process'
 import type { ProviderProcessLaunch } from '../../../provider-process/provider-process-launch'
 import {
@@ -24,6 +25,8 @@ export class FakeAcpChild extends AcpSessionRuntime implements AcpStructuredConn
   private lostWith: Error | undefined
   private exitedWith: ProviderProcessExit | null = null
   closes = 0
+
+  listSessions = (cwd: string): Promise<unknown> => this.call('session/list', { cwd }, z.unknown())
 
   constructor(
     readonly launch: ProviderProcessLaunch,
