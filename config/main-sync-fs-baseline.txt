@@ -479,6 +479,7 @@
 2 src/main/runtime/push/push-unregister-outbox.ts
 2 src/main/runtime/rpc/methods/mobile-delivery/bundled-mobile-web-bundle.ts
 1 src/main/runtime/rpc/server/network-source-policy-store.ts
+1 src/main/runtime/rpc/server/pairing/device-approval-policy-store.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-corruption.ts
 2 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
 1 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts

@@ -22,13 +22,10 @@ import {
   loadMobileOnboardingSteps,
   mobileOnboardingDestination
 } from '../src/onboarding/mobile-onboarding-plan'
-import {
-  PAIRING_SUCCESS_HOLD_MS,
-  PairingProgress,
-  waitForBeat
-} from '../src/pairing/pairing-visuals'
+import { PAIRING_SUCCESS_HOLD_MS, waitForBeat } from '../src/pairing/pairing-visuals'
 import { triggerSuccess } from '../src/platform/haptics'
 import { getPairingFailureMessage } from '../src/pairing/pairing-failure-message'
+import { PairingProgressOrApproval } from '../src/pairing/pairing-approval-waiting'
 
 type Status = 'awaiting-confirm' | 'connecting' | 'error'
 
@@ -213,7 +210,8 @@ function PairConfirmContent({ routeState }: { routeState: PairConfirmRouteState 
 
         {resolvedStatus === 'connecting' && (
           <>
-            <PairingProgress
+            <PairingProgressOrApproval
+              logs={logs}
               succeeded={paired}
               connectingLabel={t('app.pairConfirm.connecting', 'Connecting…')}
               labelStyle={styles.connectingText}

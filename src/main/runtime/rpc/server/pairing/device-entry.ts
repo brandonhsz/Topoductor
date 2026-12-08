@@ -5,6 +5,7 @@ import type { RuntimePairingReach } from '../../../../../shared/runtime-pairing-
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/relay-revoke-outbox'
 import type { RuntimeDeviceGrant } from '../../rpc-method-permission'
 import type { NetworkSourceClass } from '../../network-source-class'
+import type { DeviceApproval } from './device-approval'
 
 export type DeviceEntry = {
   deviceId: string
@@ -50,6 +51,8 @@ export type DeviceEntry = {
   ticketFirstSeenAt?: number
   // A plain-http browser re-registers a session-only key from this link on each page load.
   servesSessionBrowsers?: true
+  // Set on first sign-in while the host requires approval; absent once approved (and on older rows).
+  approval?: DeviceApproval
 }
 
 export type TokenDeviceEntry = DeviceEntry & { token: string }
