@@ -177,7 +177,12 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
       return
     }
     const principal = devicePrincipalOf(device)
-    const admission = admitSocketCaller(device, authenticatedSocket?.readOnly, request.method)
+    const admission = admitSocketCaller(
+      device,
+      this.deviceRegistry?.listDevices(),
+      authenticatedSocket?.readOnly,
+      request.method
+    )
     if (admission.refusal) {
       const { code, message, data } = admission.refusal
       reply(JSON.stringify(this.buildError(request.id, code, message, data)))

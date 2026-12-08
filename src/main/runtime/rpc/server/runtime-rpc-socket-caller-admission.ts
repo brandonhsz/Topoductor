@@ -2,7 +2,7 @@ import type { RpcRequest } from '../core'
 import { denyRpcMethodForCaller, withReadOnly, type RpcCallerScope } from '../rpc-caller-scope'
 import type { DeviceEntry } from './pairing/device-entry'
 import { deviceApprovalRefusalError, deviceApprovalRefusalOf } from './pairing/device-approval'
-import { callerScopeOf } from './pairing/device-principal'
+import { pairedCallerScopeOf } from './pairing/runtime-access-lineage'
 
 /** Legacy clients put their device token on the request itself. */
 export function requestDeviceTokenOf(
@@ -18,6 +18,7 @@ export type SocketCallerAdmission =
 /** Runs before the phone relay, which forwards without local admission. */
 export function admitSocketCaller(
   device: DeviceEntry,
+  devices: readonly DeviceEntry[] | undefined,
   readOnly: boolean | undefined,
   method: string
 ): SocketCallerAdmission {
@@ -27,7 +28,7 @@ export function admitSocketCaller(
     return { refusal: deviceApprovalRefusalError(approvalRefusal) }
   }
   // Use authenticated scope for dispatcher permissions, never request scope.
-  const callerScope = withReadOnly(callerScopeOf(device), readOnly)
+  const callerScope = withReadOnly(pairedCallerScopeOf(device, devices), readOnly)
   const readOnlyDenial = callerScope.readOnly
     ? denyRpcMethodForCaller(callerScope, method, undefined)
     : null
