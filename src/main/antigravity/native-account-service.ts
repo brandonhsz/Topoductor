@@ -1,6 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import type { AntigravityAccountState } from '../../shared/antigravity-account-types'
 import {
+  reportAntigravitySwitch,
+  type AntigravityAccountSwitchedCallback
+} from './native-account-switch-callback'
+import {
   parseAntigravityNativeCredential,
   type AntigravityNativeCredential
 } from './native-credential-codec'
@@ -93,14 +97,6 @@ export class AntigravityAccountService {
     }
   }
 
-  /** The saved account agy's login holds; only where reading it raises no dialog (Windows). */
-  readLoginHolder(): Promise<string | null> {
-    return this.serialize(async () => {
-      const { vault, current } = await this.reconcile()
-      return current ? this.logins.view(vault, current).accountId : null
-    }, false)
-  }
-
   /** Reads agy's login even where that may raise a keychain dialog; only for an explicit request. */
   readCurrentAccount(): Promise<AntigravityAccountState> {
     return this.serialize(async () => this.state(await this.reconcile()))
@@ -149,7 +145,7 @@ export class AntigravityAccountService {
    *  with the selection it replaced (read in this serialized step, so each sees its own). */
   selectAccount(
     id: string,
-    switched?: (previous: string | null) => void
+    switched?: AntigravityAccountSwitchedCallback
   ): Promise<AntigravityAccountState> {
     return this.serialize(async () => {
       const { vault, current } = await this.reconcile(id)
@@ -157,8 +153,9 @@ export class AntigravityAccountService {
       if (!selected) {
         throw new Error('Antigravity account was not found.')
       }
+      const native = current && vault.accounts.find((entry) => this.matches(entry, current))?.id
       const { readback } = await this.switchNative(selected, current, () =>
-        switched?.(vault.selectedAccountId ?? null)
+        reportAntigravitySwitch(switched, id, vault.selectedAccountId, native)
       )
       const latest = this.store.read()
       if (

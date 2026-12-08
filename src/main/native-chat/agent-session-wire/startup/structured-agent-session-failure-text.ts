@@ -46,6 +46,7 @@ const TYPED_START_REFUSALS = [
   'claudeAccountSetupFailed',
   'agentCommandNotRunnable',
   'runtimeNotInstalled',
+  'autoPermissionUnavailable',
   'fullAccessAsRoot',
   'launchPreparationFailed',
   'conversationOpenInTerminal',

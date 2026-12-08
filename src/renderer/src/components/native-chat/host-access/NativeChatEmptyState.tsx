@@ -10,7 +10,8 @@ export function NativeChatEmptyState({
   message,
   headline,
   agent,
-  retrying = false
+  retrying = false,
+  status
 }: {
   kind: 'loading' | 'empty' | 'error' | 'not-agent'
   message?: string
@@ -19,6 +20,8 @@ export function NativeChatEmptyState({
   agent?: NativeChatSession['agent']
   /** Structured reads retry automatically; show a loading failure without directing users back to a terminal. */
   retrying?: boolean
+  /** Progress the chat is waiting on before it can start, e.g. its workspace being created. */
+  status?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const copy = emptyStateCopy(kind, { message, headline }, agent, retrying, t)
@@ -41,6 +44,7 @@ export function NativeChatEmptyState({
       {copy.subtitle ? (
         <p className="max-w-sm text-balance text-xs text-chat-foreground-faint">{copy.subtitle}</p>
       ) : null}
+      {status}
     </div>
   )
 }

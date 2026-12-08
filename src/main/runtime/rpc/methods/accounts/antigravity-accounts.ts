@@ -111,7 +111,7 @@ const agySignInHost = (runtime: TopoRuntimeService): AntigravityChatSignInHost =
     return { command: input.command, env: agyGoogleSignInEnv(input.env, input.envToDelete) }
   },
   beforeSignedIn: () => {
-    forgetAgyLogin()
+    forgetAgyLogin(runtime, { signedIn: true })
     // A new login with no new selection: idle chats start again on it.
     restartIdleAgyChats({ runtime: 'host' })
   },

@@ -1,0 +1,222 @@
+import { rm } from 'node:fs/promises'
+import { afterEach, describe, expect, it } from 'vitest'
+import { ANTIGRAVITY_LAUNCH_SPEC } from '../../antigravity/antigravity-acp-launch-spec'
+import { commandDiscoveryRig } from '../discovery/testing/acp-command-discovery.test-fixture'
+import { ACP_PROTOCOL_VERSION } from '../generated/acp-protocol.generated'
+import { agentSessionRecordFixture } from '../../native-chat/agent-session-record-test-fixture'
+import { AcpLaunchGate, acpSpawnWindowKey } from './acp-launch-gate'
+import type { AcpLaunchSpec } from './acp-launch-contract'
+
+const flush = (): Promise<void> => new Promise((resolve) => setTimeout(resolve, 0))
+const dirs: string[] = []
+afterEach(async () => {
+  await Promise.all(dirs.splice(0).map((dir) => rm(dir, { recursive: true, force: true })))
+})
+
+const home = (path: string) => ({ variable: 'GEMINI_HOME', path })
+
+describe('acpSpawnWindowKey', () => {
+  it('normalizes trailing separators and Windows path casing', () => {
+    expect(acpSpawnWindowKey(home('/home/alice/.gemini/'), 'linux')).toBe('/home/alice/.gemini')
+    expect(acpSpawnWindowKey(home('/home/alice/.gemini'), 'linux')).toBe('/home/alice/.gemini')
+    expect(acpSpawnWindowKey(home('C:\\Users\\Alice\\.gemini\\'), 'win32')).toBe(
+      'c:\\users\\alice\\.gemini'
+    )
+    expect(acpSpawnWindowKey(home('c:/users/alice/.gemini'), 'win32')).toBe(
+      'c:\\users\\alice\\.gemini'
+    )
+    expect(acpSpawnWindowKey(home('/home/alice/.gemini'), 'linux')).not.toBe(
+      acpSpawnWindowKey(home('/home/alice/topo-home'), 'linux')
+    )
+  })
+})
+
+describe('AcpLaunchGate startup windows', () => {
+  it('serializes same-account starts in FIFO order while keeping other accounts and agents concurrent', async () => {
+    const gate = new AcpLaunchGate('Antigravity')
+    const otherGate = new AcpLaunchGate('Other')
+    const order: string[] = []
+
+    const releaseFirst = await gate.enterSpawnWindow('/home/agy')
+    order.push('first')
+    const releaseOtherAccount = await gate.enterSpawnWindow('/home/agy-work')
+    const releaseOtherAgent = await otherGate.enterSpawnWindow('/home/agy')
+
+    const second = gate.enterSpawnWindow('/home/agy').then((release) => {
+      order.push('second')
+      return release
+    })
+    const third = gate.enterSpawnWindow('/home/agy').then((release) => {
+      order.push('third')
+      return release
+    })
+
+    await flush()
+    expect(order).toEqual(['first'])
+
+    releaseFirst()
+    const releaseSecond = await second
+    expect(order).toEqual(['first', 'second'])
+
+    releaseSecond()
+    const releaseThird = await third
+    expect(order).toEqual(['first', 'second', 'third'])
+
+    releaseThird()
+    releaseOtherAccount()
+    releaseOtherAgent()
+  })
+
+  it('ejects an aborted waiter without waking later waiters or deadlocking the queue', async () => {
+    const gate = new AcpLaunchGate('Antigravity')
+    const releaseFirst = await gate.enterSpawnWindow('/home/agy')
+
+    const aborted = new AbortController()
+    const second = gate.enterSpawnWindow('/home/agy', aborted.signal)
+    let thirdGranted = false
+    const third = gate.enterSpawnWindow('/home/agy').then((release) => {
+      thirdGranted = true
+      return release
+    })
+
+    aborted.abort(new Error('cancelled'))
+    await expect(second).rejects.toThrow('cancelled')
+    await flush()
+    expect(thirdGranted).toBe(false)
+
+    releaseFirst()
+    const releaseThird = await third
+    expect(thirdGranted).toBe(true)
+    releaseThird()
+  })
+
+  it('keeps a held window closed on abort until cleanup releases it', async () => {
+    const gate = new AcpLaunchGate('Antigravity')
+    const held = new AbortController()
+    const releaseFirst = await gate.enterSpawnWindow('/home/agy', held.signal)
+
+    let secondGranted = false
+    const second = gate.enterSpawnWindow('/home/agy').then((release) => {
+      secondGranted = true
+      return release
+    })
+
+    held.abort(new Error('timeout'))
+    await flush()
+    // The aborted child may still be closing; the next start must wait for cleanup release.
+    expect(secondGranted).toBe(false)
+
+    releaseFirst()
+    const releaseSecond = await second
+    expect(secondGranted).toBe(true)
+    releaseSecond()
+  })
+
+  it('does not deadlock gate.run() when a waiter is queued behind a retained open', async () => {
+    const gate = new AcpLaunchGate('Antigravity')
+    const releaseFirst = await gate.enterSpawnWindow('/home/agy')
+    const exited = new Set<() => void>()
+    const connection = {
+      onExit: (listener: () => void) => {
+        exited.add(listener)
+        return () => exited.delete(listener)
+      },
+      close: async () => {
+        exited.forEach((listener) => listener())
+        releaseFirst()
+        return true
+      }
+    }
+    gate.retain(connection)
+
+    const waiterGate = gate.enter(undefined)
+    const waiter = gate
+      .enterSpawnWindow('/home/agy', waiterGate.signal)
+      .finally(() => waiterGate.leave())
+
+    let workRan = false
+    await gate.run(
+      async () => {},
+      async () => {
+        workRan = true
+      }
+    )
+
+    await expect(waiter).rejects.toThrow()
+    expect(workRan).toBe(true)
+  })
+})
+
+function testSpec(gate: AcpLaunchGate, accountHomePath: string): AcpLaunchSpec {
+  return {
+    ...ANTIGRAVITY_LAUNCH_SPEC,
+    privateTempDirectory: undefined,
+    launchGate: gate,
+    launchAccount: undefined,
+    hostBackend: undefined,
+    account: {
+      pin: { accountHomeVariable: 'GEMINI_HOME' },
+      resolve: async () => home(accountHomePath),
+      environment: (_h, env) => env
+    },
+    modelDiscovery: {
+      kind: 'session',
+      listingNamesConfiguredModel: false,
+      inPrivateFolder: true,
+      discardSession: async () => {},
+      listsCommandsInChatFolder: true
+    }
+  }
+}
+
+describe('ACP startup window across real session, listing, and command paths', () => {
+  it('releases at-rest command discovery window as soon as session/new answers', async () => {
+    const gate = new AcpLaunchGate('Antigravity')
+    const accountPath = '/accounts/agy'
+    const spec = testSpec(gate, accountPath)
+    const sessionStarted = Promise.withResolvers<void>()
+
+    const rig = await commandDiscoveryRig(
+      (child) => {
+        child.agent.on('initialize', (frame) =>
+          child.agent.reply(frame, {
+            protocolVersion: ACP_PROTOCOL_VERSION,
+            agentCapabilities: { sessionCapabilities: { delete: {} } }
+          })
+        )
+        // Reply to session/new without sending available_commands_update yet.
+        child.agent.on('session/new', (frame) => {
+          child.agent.reply(frame, { sessionId: 'cmd-1' })
+          sessionStarted.resolve()
+        })
+        child.agent.on('session/delete', (frame) => child.agent.reply(frame, {}))
+      },
+      {
+        resolveEnvironment: async () => ({ PATH: '/bin', HOME: '/accounts' }),
+        resolveCommand: () => '/usr/local/bin/agy',
+        probeVersion: async () => ({ version: '1.5.16' })
+      },
+      spec
+    )
+    try {
+      const record = agentSessionRecordFixture({
+        sessionId: 'chat-cmd-1',
+        provider: 'antigravity',
+        accountHome: home(accountPath),
+        location: { workspaceId: 'workspace-1', workspaceKind: 'folder' }
+      })
+      const scanPromise = rig.catalog.settled(record, 5_000, true)
+      await sessionStarted.promise
+      await flush()
+
+      // Even while command discovery still waits for available_commands_update, the startup window is free.
+      const release = await gate.enterSpawnWindow(acpSpawnWindowKey(home(accountPath)))
+      release()
+
+      await rig.dispose()
+      await scanPromise.catch(() => undefined)
+    } finally {
+      await rig.dispose().catch(() => undefined)
+    }
+  })
+})

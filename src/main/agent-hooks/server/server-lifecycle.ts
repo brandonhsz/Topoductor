@@ -2,7 +2,6 @@ import {
   AgentHookStartup,
   listenForAgentHooks
 } from '../../../shared/agent-hook-listener/transport/agent-hook-startup'
-import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { randomUUID } from 'node:crypto'
 
@@ -21,8 +20,9 @@ import { AgentHookServerStatusHookLifecycle } from './server-status-hook-lifecyc
 import { OPENCODE_STARTUP_PROMPT_CLAIM_PATH } from '../../../shared/agent-launch/startup/opencode-startup-prompt'
 import { CLAUDE_AGENT_VIEW_PATH } from '../../../shared/claude-agent-view'
 import { respondAfterAgentToolPluginHooks } from '../tool-events/agent-tool-plugin-hooks'
+import { clearAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
 
-import type { HookServerStartOptions } from './server-types'
+import type { HookServerStartOptions, NormalizedLocalHook } from './server-types'
 
 export abstract class AgentHookServerLifecycle extends AgentHookServerStatusHookLifecycle {
   private readonly startup = new AgentHookStartup()
@@ -138,55 +138,25 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerStatusHook
           return
         }
         await this.checkHookOwner(source, aliasedBody)
+        // Why: transcript reads stay off the main thread; a slow AV open on Windows froze the window (#55044).
+        const prefetch = await this.hookTranscriptPrefetch.prefetchLive(
+          this.state,
+          source,
+          aliasedBody
+        )
         if (!isStatusCurrent()) {
+          prefetch?.release()
           res.writeHead(204)
           res.end()
           return
         }
-        const normalized = this.normalizeLocalHookPayload(source, aliasedBody)
-        if (source === 'muse' && !normalized.event) {
-          this.rearmIgnoredMuseHook(aliasedBody)
-        }
-        const statusDisposition = normalized.event
-          ? this.getAgentStatusDisposition(normalized.event.paneKey, {
-              source,
-              hookEventName: normalized.event.hookEventName,
-              isReplay: normalized.event.isReplay,
-              hasExplicitPrompt: normalized.event.hasExplicitPrompt,
-              launchToken: normalized.event.launchToken
-            })
-          : 'suppress'
-        let toolCallOwner: typeof normalized.event = null
-        if (normalized.event && statusDisposition !== 'suppress') {
-          const restartedAuthority =
-            statusDisposition === 'restart' && source === 'omp'
-              ? this.restoreRetiredStatusRestart(normalized.event.paneKey)
-              : undefined
-          const event =
-            statusDisposition === 'restart'
-              ? {
-                  ...normalized.event,
-                  launchToken: undefined,
-                  ...(restartedAuthority
-                    ? {
-                        ...restartedAuthority,
-                        tabId: parsePaneKey(restartedAuthority.paneKey)?.tabId
-                      }
-                    : {})
-                }
-              : normalized.event
-          if (statusDisposition === 'restart') {
-            // A new session must not inherit the retired one's observation order.
-            this.observations.rebind(event.paneKey)
-          }
-          this.recordCurrentAuthorityObservation(event)
-          toolCallOwner = event
-          const enriched = this.applyObservedLocalHook(event, normalized.onAccepted)
-          if (enriched) {
-            this.checkAgentPresenceAfterHook(event, enriched)
-            this.scheduleAssistantMessageRetry(source, aliasedBody, enriched)
-            this.scheduleTranscriptPoll(source, aliasedBody, enriched)
-          }
+        let toolCallOwner: NormalizedLocalHook['event'] = null
+        try {
+          toolCallOwner = prefetch
+            ? prefetch.run(() => this.ingestLocalHook(source, aliasedBody))
+            : this.ingestLocalHook(source, aliasedBody)
+        } finally {
+          prefetch?.release()
         }
         // Plugins see only calls status accepted, so a fenced or reused pane's old agent is skipped.
         await respondAfterAgentToolPluginHooks(res, source, aliasedBody, req.headers, toolCallOwner)
@@ -251,6 +221,7 @@ export abstract class AgentHookServerLifecycle extends AgentHookServerStatusHook
   stop(options?: { keepStatus?: boolean }): void {
     this.startup.stop()
     this.claudeAgentViews.clear()
+    clearAgentToolCallInputs()
     // Terminal status may still have a pending write while hook ingress is disabled.
     if (this.statusHooksEnabled || this.statusPersistTimer) {
       this.flushStatusPersistSync()

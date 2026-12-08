@@ -14,6 +14,8 @@ export type PreambleParams = {
   devMode?: boolean
   // Packaged WSL uses topo-ide; other hosts retain their existing launcher.
   cliCommand?: OrchestrationCliCommand
+  // Antigravity's terminal sandbox blocks Topo runtime metadata/socket access (#55341).
+  runsInAntigravity?: boolean
   // Supply actual preflight drift only; spurious warnings train workers to ignore stale-base evidence.
   baseDrift?: {
     base: string
@@ -48,6 +50,17 @@ function dispatchIdentityLines(params: PreambleParams): string {
   ].join('\n')
 }
 
+// Antigravity tries commands sandboxed first "unless mentioned otherwise"; stating the bypass up front avoids a failing turn per call.
+function antigravitySandboxLine(cli: string, runsInAntigravity: boolean | undefined): string {
+  if (!runsInAntigravity) {
+    return ''
+  }
+  return `Run only these \`${cli} orchestration\` commands (\`check\`, \`ask\`, \`send\`, \`task-update\`, \`reply\`)
+with the terminal sandbox bypassed (\`BypassSandbox: true\`); Antigravity's sandbox blocks Topo runtime access.
+
+`
+}
+
 // Place behavior rules beside CLI examples, where agent readers use them.
 export function buildDispatchPreamble(params: PreambleParams): string {
   // Dev agents must reach the dev socket through topo-dev.
@@ -71,7 +84,7 @@ Do only this task, yourself: no subagents or helper workers unless the task asks
 
 === CLI COMMANDS ===
 
-\`\`\`sh
+${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
 ${
   params.unreadMail
     ? chat

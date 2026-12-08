@@ -1,6 +1,10 @@
 import { buildOrchestrationTaskDisplayMetadata } from '../../../../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { DispatchContextRow, MessageRow } from '../../db/orchestration-records'
+import {
+  replaceWrappedDispatchCapabilities,
+  stringifyRedactedPayload
+} from '../../terminal-authority/views/worker-terminal-redaction'
 
 export type WorkerFailureEscalation = {
   /** The worker's own handle: the escalation is from it. */
@@ -51,11 +55,11 @@ export function escalateWorkerFailure(
       ...(escalation.id ? { id: escalation.id } : {}),
       from: escalation.from,
       to,
-      subject,
-      body,
+      subject: replaceWrappedDispatchCapabilities(subject).value,
+      body: replaceWrappedDispatchCapabilities(body).value,
       type: 'escalation',
       priority: 'high',
-      payload: JSON.stringify(escalation.payload),
+      payload: stringifyRedactedPayload(escalation.payload),
       runId: dispatch.run_id
     })
     notify(message.to_handle, message.type)

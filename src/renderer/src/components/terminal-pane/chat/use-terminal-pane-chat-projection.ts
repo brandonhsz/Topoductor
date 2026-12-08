@@ -10,7 +10,12 @@ import { useShallow } from 'zustand/react/shallow'
 import { useAppStore } from '@/store'
 import { makePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { resolvePaneAgentSessionId } from '../../../lib/agent-session/identity/pane-agent-session-id'
-import { canPaneOfferResumeInNewChat } from '../../tab-bar/tab-session-history-switch'
+import {
+  canPaneOfferResumeInNewChat,
+  resolvePaneResumeInNewChatOffer
+} from '../../tab-bar/tab-session-history-switch'
+import { resolveCliChatResumeSource } from '../../tab-bar/cli-chat-resume-source'
+import { runCliChatResume } from '../../tab-bar/cli-chat-resume-run'
 
 export function useTerminalPaneChatProjection({
   applyNativeChatLeafRoute,
@@ -130,7 +135,7 @@ export function useTerminalPaneChatProjection({
   const contextMenuCanToggleChat = canToggleChatForLeaf(contextMenuLeafId)
   const activeLeafId = activePane?.leafId ?? null
   // One subscription for both reads keeps the pane inside its store listener budget.
-  const { menuAgentSessionId, activePaneCanResumeInChat } = useAppStore(
+  const { menuAgentSessionId, activePaneCanResumeInChat, contextMenuCanResumeInChat } = useAppStore(
     useShallow((state) => ({
       menuAgentSessionId:
         contextMenu.open && contextMenuLeafId
@@ -143,7 +148,16 @@ export function useTerminalPaneChatProjection({
         canPaneOfferResumeInNewChat(state, {
           worktreeId,
           paneKey: makePaneKey(tabId, activeLeafId)
-        })
+        }),
+      // Adopting-only agents (e.g. agy) cannot toggle in place, so the menu falls back to resuming in a new chat.
+      contextMenuCanResumeInChat:
+        contextMenu.open &&
+        !contextMenuCanToggleChat &&
+        contextMenuLeafId !== null &&
+        resolvePaneResumeInNewChatOffer(state, {
+          worktreeId,
+          paneKey: makePaneKey(tabId, contextMenuLeafId)
+        }) === 'available'
     }))
   )
   const contextMenuIsChatView = effectiveChatViewMode && contextMenuLeafId === chatLeafId
@@ -154,6 +168,19 @@ export function useTerminalPaneChatProjection({
     }
     toggleNativeChatForLeaf(leafId)
   }, [getContextMenuLeafId, toggleNativeChatForLeaf])
+  const handleContextMenuResumeInChat = useCallback(() => {
+    const leafId = getContextMenuLeafId()
+    if (!leafId) {
+      return
+    }
+    const source = resolveCliChatResumeSource(useAppStore.getState(), {
+      tab: { id: tabId, worktreeId },
+      paneKey: makePaneKey(tabId, leafId)
+    })
+    if (source) {
+      void runCliChatResume(source, true)
+    }
+  }, [getContextMenuLeafId, tabId, worktreeId])
   return {
     menuAgentSessionId,
     chatLeafStillMounted,
@@ -170,6 +197,8 @@ export function useTerminalPaneChatProjection({
     activePaneCanResumeInChat,
     contextMenuCanToggleChat,
     contextMenuIsChatView,
-    handleContextMenuToggleNativeChat
+    handleContextMenuToggleNativeChat,
+    contextMenuCanResumeInChat,
+    handleContextMenuResumeInChat
   }
 }

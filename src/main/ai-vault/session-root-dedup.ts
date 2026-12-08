@@ -1,4 +1,8 @@
 import { antigravitySessionOrigin } from '../../shared/antigravity-session-origin'
+import {
+  isAntigravityChunkTranscriptPath,
+  isAntigravityFullTranscriptPath
+} from './scanners/antigravity/session-scanner-antigravity-paths'
 import type { AiVaultSession } from '../../shared/ai-vault/contracts/ai-vault-types'
 import {
   codexSessionAliasKey,
@@ -10,7 +14,7 @@ function sessionAliasKey(session: AiVaultSession): string | null {
   if (session.agent === 'antigravity') {
     const root = session.filePath
       .split(/[\\/]+/)
-      .slice(0, -4)
+      .slice(0, isAntigravityChunkTranscriptPath(session.filePath) ? -6 : -4)
       .join('/')
     return `antigravity\0${session.executionHostId}\0${antigravitySessionOrigin(session.filePath) ?? 'cli'}\0${root}\0${session.sessionId}`
   }
@@ -28,9 +32,11 @@ function sessionAliasBeats(candidate: AiVaultSession, best: AiVaultSession): boo
     if (candidate.messageCount > 0 !== best.messageCount > 0) {
       return candidate.messageCount > 0
     }
-    const full = (path: string): boolean => path.split(/[\\/]+/).at(-1) === 'transcript_full.jsonl'
-    if (full(candidate.filePath) !== full(best.filePath)) {
-      return full(candidate.filePath)
+    if (
+      isAntigravityFullTranscriptPath(candidate.filePath) !==
+      isAntigravityFullTranscriptPath(best.filePath)
+    ) {
+      return isAntigravityFullTranscriptPath(candidate.filePath)
     }
     return sessionSortTime(candidate) > sessionSortTime(best)
   }

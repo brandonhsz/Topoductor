@@ -4,13 +4,21 @@ import type {
   AgentSessionModelOption,
   AgentSessionOptionChoice
 } from '../../../shared/agent-session/agent-session-wire'
-import type { SessionConfigOption, SessionModelState } from '../generated/acp-protocol.generated'
+import type {
+  ModelInfo,
+  SessionConfigOption,
+  SessionModelState
+} from '../generated/acp-protocol.generated'
+export { acpConcreteModelId } from './acp-option-write-resolution'
 
 type SelectOption = Extract<SessionConfigOption, { type: 'select' }>
 
 /** Native choices never establish an unobserved model's capability or configured default. */
 export function acpModelMenuModels(input: {
-  dialect: Pick<AcpDialect, 'modelEfforts' | 'familyEfforts' | 'clampsUnlistedEffort'>
+  dialect: Pick<
+    AcpDialect,
+    'modelEfforts' | 'familyEfforts' | 'clampsUnlistedEffort' | 'modelVariantFamilies'
+  >
   modelOption: SelectOption | null
   effortOption: SelectOption | null
   state: SessionModelState | null
@@ -24,14 +32,31 @@ export function acpModelMenuModels(input: {
         ...(choice.description ? { description: choice.description } : {})
       }))
     : []
-  return acpListedModels(modelOption, state).map((model) => {
-    const info = state?.availableModels.find((entry) => entry.modelId === model.id)
+  const rawModels = acpListedModels(modelOption, state)
+  const families = dialect.modelVariantFamilies
+  const listed = families ? families.collapseChoices(rawModels) : rawModels
+  const availableModels = state?.availableModels ?? []
+  const availableById = new Map<string, ModelInfo>()
+  for (const entry of availableModels) {
+    if (!availableById.has(entry.modelId)) {
+      availableById.set(entry.modelId, entry)
+    }
+  }
+  const variantEffortsByFamily = families?.effortsByFamily?.(rawModels)
+  const familyEffortsById =
+    availableModels.length > 0 ? dialect.familyEfforts?.(availableModels) : undefined
+  return listed.map((model) => {
+    const info = availableById.get(model.id)
+    const variantEfforts = variantEffortsByFamily
+      ? variantEffortsByFamily.get(model.id)
+      : families?.efforts(model.id, rawModels)
     // The running model's live menu outranks variants advertised for its family.
-    const advertised = info
-      ? dialect.modelEfforts?.(info)
-      : model.id === currentModel
+    const advertised =
+      (info ? dialect.modelEfforts?.(info) : undefined) ??
+      (model.id === currentModel && sessionEfforts.length > 0
         ? undefined
-        : dialect.familyEfforts?.(model.id, state?.availableModels ?? [])
+        : (variantEfforts ??
+          (model.id === currentModel ? undefined : familyEffortsById?.get(model.id))))
     // A current-session menu supplies no negative evidence about an unobserved model.
     const sessionMenu =
       model.id === currentModel
@@ -54,21 +79,4 @@ export function acpModelMenuModels(input: {
         : {})
     }
   })
-}
-
-/** Concrete model id this session runs, resolving a family+effort config pair against `availableModels`. */
-export function acpConcreteModelId(
-  model: string | undefined,
-  effort: string | undefined,
-  state: SessionModelState | null
-): string | undefined {
-  if (!model) {
-    return undefined
-  }
-  const available = state?.availableModels
-  if (!available || available.length === 0 || available.some((entry) => entry.modelId === model)) {
-    return model
-  }
-  const variant = effort ? `${model}-${effort}` : undefined
-  return variant && available.some((entry) => entry.modelId === variant) ? variant : model
 }

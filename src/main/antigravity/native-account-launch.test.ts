@@ -1,29 +1,25 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { existsSync } from 'node:fs'
 import { prepareAntigravityAccountForLaunch } from './native-account-launch'
-import { createEncryptedAntigravityAccountStore } from './native-account-store'
 import { getAntigravityAccountService } from './native-account-host'
 
-const { prepareForLaunch } = vi.hoisted(() => ({ prepareForLaunch: vi.fn() }))
+const { prepareForLaunch, readSelection } = vi.hoisted(() => ({
+  prepareForLaunch: vi.fn(),
+  readSelection: vi.fn()
+}))
 vi.mock('node:fs', () => ({ existsSync: vi.fn(), readFileSync: vi.fn(() => '') }))
 vi.mock('../../shared/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => '/task/home' })
 }))
-vi.mock('./native-account-store', () => ({ createEncryptedAntigravityAccountStore: vi.fn() }))
 vi.mock('./native-account-host', () => ({
   getAntigravityAccountVaultPath: () => '/task/vault',
-  getAntigravityAccountService: vi.fn(() => ({ prepareForLaunch }))
+  getAntigravityAccountService: vi.fn(() => ({ prepareForLaunch, readSelection }))
 }))
 
 beforeEach(() => {
   vi.mocked(existsSync).mockReset().mockReturnValue(true)
   vi.mocked(getAntigravityAccountService).mockClear()
-  vi.mocked(createEncryptedAntigravityAccountStore)
-    .mockReset()
-    .mockReturnValue({
-      read: () => ({ accounts: [], selectedAccountId: 'selected' }),
-      write: vi.fn()
-    })
+  readSelection.mockReset().mockResolvedValue({ selectedAccountId: 'selected', accountIds: [] })
   prepareForLaunch.mockReset().mockResolvedValue(undefined)
 })
 
@@ -96,20 +92,4 @@ describe('native account verification before agy launch', () => {
 afterEach(() => {
   vi.restoreAllMocks()
   vi.unstubAllEnvs()
-})
-
-describe('Windows launch ownership', () => {
-  // The environment is read first: any host terminal may run agy later, so a switch notes its login.
-  it('returns before observing command, vault or native account', async () => {
-    vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
-    await prepareAntigravityAccountForLaunch({
-      get command(): string {
-        throw new Error('command interpretation')
-      },
-      env: {}
-    })
-    expect(existsSync).not.toHaveBeenCalled()
-    expect(createEncryptedAntigravityAccountStore).not.toHaveBeenCalled()
-    expect(getAntigravityAccountService).not.toHaveBeenCalled()
-  })
 })

@@ -24,7 +24,8 @@ export type AcpAccountBinding = {
     env: Readonly<Record<string, string>>,
     antigravityChatAuth?: AntigravityChatAuthConfig,
     assertCurrent?: () => void,
-    purpose?: 'chat' | 'listing'
+    purpose?: 'chat' | 'listing',
+    envToDelete?: readonly string[]
   ): Promise<AcpPreparedAccount | void>
 }
 

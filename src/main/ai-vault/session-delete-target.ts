@@ -25,7 +25,10 @@ import {
   sessionDeleteAgentSource,
   sessionRowRootDirs
 } from './session-scanner-agent-sources'
-import { antigravityConversationIdFromTranscriptPath } from './scanners/antigravity/session-scanner-antigravity-paths'
+import {
+  antigravityConversationDirFromTranscriptPath,
+  antigravityConversationIdFromTranscriptPath
+} from './scanners/antigravity/session-scanner-antigravity-paths'
 import { subagentTranscriptsDirFor } from './scanners/claude/session-scanner-subagent-transcripts'
 import type { AiVaultScanOptions } from './session-scanner-types'
 
@@ -184,8 +187,9 @@ function antigravityDeletePlan(
       return { allowed: false, reason: 'invalid-path' }
     }
   }
-  const conversationDir = dirname(dirname(dirname(resolvedPath)))
+  const conversationDir = antigravityConversationDirFromTranscriptPath(resolvedPath)
   if (
+    !conversationDir ||
     normalizeRuntimePathForComparison(dirname(conversationDir)) !==
       normalizeRuntimePathForComparison(matchedRoot) ||
     basename(conversationDir) !== conversationId

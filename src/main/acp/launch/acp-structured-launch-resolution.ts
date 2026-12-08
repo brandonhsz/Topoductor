@@ -3,14 +3,11 @@ import { checkAcpLaunchVersion } from './acp-launch-version'
 import {
   assertStructuredAgentResolutionCurrent,
   resolveAgainAfterRefreshOnMissingProgram,
-  type StructuredAgentCommand,
-  type StructuredAgentCommandSettings,
-  type StructuredAgentResolutionOperation
+  type StructuredAgentCommand
 } from '../../native-chat/structured-agent-command-resolution'
 // Launch from durable record values for the working directory, pinned account and resume session.
 
 import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
-import type { GlobalSettings } from '../../../shared/global-settings-types'
 import {
   antigravityChatAuthEnvironment,
   launchAntigravityChatAuth
@@ -49,6 +46,8 @@ export type AcpStructuredLaunch = StructuredAgentCommand & {
   preparedAccount?: AcpPreparedAccount
   /** The launched program's version, when its check or managed release names it. */
   version?: string
+  /** The home this launch runs on (moved home before first turn, else the record's home). */
+  accountHome?: AgentSessionAccountHome
   /** The home this launch moved the chat to, which the chat keeps from now on. */
   launchedAccountHome?: AgentSessionAccountHome
   resume: {
@@ -71,40 +70,23 @@ export type AcpStructuredLaunchPartDeps = {
   /** Reads without opening the journal. */
   readJournal: (sessionId: string) => JournalLoad | null
   resolveCommand?: typeof resolveCliCommand
+  resolveLaunchArgs?: () => Promise<string[]> | string[]
   homePath?: string
   inheritedEnv?: NodeJS.ProcessEnv
   probeVersion?: AgentCliVersionReader
   dataDirectory: string
 } & Pick<AcpLaunchVisualsDeps, 'logger'>
 
-export type AcpLaunchSettings = StructuredAgentCommandSettings &
-  Partial<Pick<GlobalSettings, 'antigravityChatAuth'>>
-
-export type AcpLaunchInvocationDeps = {
-  operation?: StructuredAgentResolutionOperation
-  /** Reread per acquisition. */
-  resolveEnvironment: () => Promise<Record<string, string>>
-  resolveLaunchEnv?: (agent: string) => Record<string, string>
-  /** Reread per acquisition; absent uses the stock command. */
-  resolveCommandSettings?: () => AcpLaunchSettings
-  /** Optional environment refresh after a missing-program lookup. */
-  refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Resolves relative PATH entries against the launch directory. */
-  resolveWorkingDirectory?: () => Promise<string> | string
-} & Pick<
-  AcpStructuredLaunchPartDeps,
-  'resolveCommand' | 'homePath' | 'inheritedEnv' | 'dataDirectory'
->
-
-/** What a launch runs, and the spec of the backend the account home pins. */
-export type AcpLaunchInvocation = StructuredAgentCommand & {
-  /** The managed release's version, when the launch runs one. */
-  version?: string
-  env: Record<string, string>
-  envToDelete: string[]
-  spec: AcpLaunchSpec
-  antigravityChatAuth?: AntigravityChatAuthConfig
-}
+export type {
+  AcpLaunchInvocation,
+  AcpLaunchInvocationDeps,
+  AcpLaunchSettings
+} from './acp-launch-invocation'
+import {
+  resolveAcpLaunchUserOverrides,
+  type AcpLaunchInvocation,
+  type AcpLaunchInvocationDeps
+} from './acp-launch-invocation'
 
 /** Resolve chats and probes consistently; optionally refresh once after a missing-program lookup. */
 export function resolveAcpLaunchInvocation(
@@ -191,14 +173,22 @@ export function acpStructuredLaunchPart(
           inherited: deps.inheritedEnv ?? process.env
         })
       : null
-    const fullAccess = basis.permissionMode === 'full-access'
+    const { userArgs, fullAccess } = await resolveAcpLaunchUserOverrides(
+      { spec, env },
+      basis,
+      deps.resolveLaunchArgs,
+      cwd
+    )
     // A managed release's receipt names its version; other programs answer the check.
     const launchedVersion = version ?? launchVersion.version
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     // A load restores the conversation's own model, and a stale role there would stop the agent
     // before it opens; resumed chats apply their model through the session instead.
     const model = spec.launchesWithModel && !head ? record.options?.model : undefined
-    const args = spec.args({ fullAccess, pluginDir: skill?.pluginDir ?? null, model })
+    const args = [
+      ...spec.args({ fullAccess, pluginDir: skill?.pluginDir ?? null, model }),
+      ...userArgs
+    ]
     return {
       launch: {
         spec,
@@ -209,6 +199,7 @@ export function acpStructuredLaunchPart(
         fullAccess,
         ...(model ? { launchModel: model } : {}),
         ...(launchedVersion ? { version: launchedVersion } : {}),
+        accountHome,
         ...(movedHome ? { launchedAccountHome: movedHome } : {}),
         resume: resolveAcpLaunchResume({
           agent: spec.agent,

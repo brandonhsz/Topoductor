@@ -1,4 +1,9 @@
-import type { RateLimitBucket, RateLimitWindow } from '../../../../shared/rate-limit-types'
+import type {
+  AntigravityQuotaReading,
+  ProviderRateLimits,
+  RateLimitBucket,
+  RateLimitWindow
+} from '../../../../shared/rate-limit-types'
 import { stripPoolDirectionSuffix } from '../../../../shared/agent-usage/display/grouped-usage-pool'
 import { deriveMostConstrainedWindow } from '../../rate-limit-bucket-summary'
 
@@ -18,6 +23,30 @@ export type AntigravityUsageReading = {
   weekly: RateLimitWindow | null
   buckets: AntigravityUsageBucket[]
   description: string | null
+  quota?: AntigravityQuotaReading
+}
+
+export function projectAntigravityUsageLimits(
+  reading: AntigravityUsageReading,
+  updatedAt: number,
+  ownsQuotaCredential: boolean
+): ProviderRateLimits {
+  return {
+    provider: 'antigravity',
+    session: reading.session,
+    weekly: reading.weekly,
+    buckets: reading.buckets.map(({ id: _id, ...bucket }) => bucket),
+    updatedAt,
+    error: null,
+    status: 'ok',
+    usageMetadata: {
+      source: 'cli',
+      attemptedSources: ['cli'],
+      lastSuccessfulSource: 'cli',
+      credentialSource: 'antigravity-cli',
+      ...(reading.quota && ownsQuotaCredential ? { antigravityQuota: reading.quota } : {})
+    }
+  }
 }
 
 type RawBucket = {
@@ -120,8 +149,44 @@ function parseGroups(groups: unknown[]): AntigravityUsageBucket[] {
   return parsed
 }
 
+function readIncludedGeminiQuota(groups: unknown[]): AntigravityQuotaReading | undefined {
+  let quota: AntigravityQuotaReading | undefined
+  for (const group of groups) {
+    if (!isRecord(group) || !Array.isArray(group.buckets) || group.buckets.length === 0) {
+      return undefined
+    }
+    for (const bucket of group.buckets) {
+      if (!isRecord(bucket)) {
+        return undefined
+      }
+      if (group.name !== 'Gemini models' && (bucket.id === '3p-5h' || bucket.id === '3p-weekly')) {
+        continue
+      }
+      const fraction = bucket.remaining_fraction
+      const resetsAt = parseResetsAt(bucket.reset_time)
+      if (
+        quota ||
+        group.name !== 'Gemini models' ||
+        bucket.id !== 'gemini-weekly' ||
+        bucket.window !== 'weekly' ||
+        bucket.disabled !== false ||
+        typeof fraction !== 'number' ||
+        !(fraction >= 0 && fraction <= 1) ||
+        resetsAt === null
+      ) {
+        return undefined
+      }
+      quota = { pool: 'gemini-weekly', remainingFraction: fraction, resetsAt }
+    }
+  }
+  return quota
+}
+
 /** Null means no valid usage reply, distinct from a successful empty quota payload. */
-export function parseAntigravityUsageEnvelope(value: unknown): AntigravityUsageReading | null {
+export function parseAntigravityUsageEnvelope(
+  value: unknown,
+  includeEvidence = false
+): AntigravityUsageReading | null {
   if (!isRecord(value)) {
     return null
   }
@@ -150,7 +215,8 @@ export function parseAntigravityUsageEnvelope(value: unknown): AntigravityUsageR
     session: deriveMostConstrainedWindow(windowsOf(SESSION_WINDOW_MINUTES)),
     weekly: deriveMostConstrainedWindow(windowsOf(WEEKLY_WINDOW_MINUTES)),
     buckets,
-    description: readString(data.description)
+    description: readString(data.description),
+    ...(includeEvidence ? { quota: readIncludedGeminiQuota(data.groups) } : {})
   }
 }
 
@@ -173,8 +239,13 @@ function findInStdoutEnvelopes<T>(stdout: string, read: (value: unknown) => T | 
   return null
 }
 
-export function parseAntigravityUsageStdout(stdout: string): AntigravityUsageReading | null {
-  return findInStdoutEnvelopes(stdout, parseAntigravityUsageEnvelope)
+export function parseAntigravityUsageStdout(
+  stdout: string,
+  includeEvidence = false
+): AntigravityUsageReading | null {
+  return findInStdoutEnvelopes(stdout, (value) =>
+    parseAntigravityUsageEnvelope(value, includeEvidence)
+  )
 }
 
 /** agy's own error text from a `{"status":"ERROR","error":…}` print envelope. */

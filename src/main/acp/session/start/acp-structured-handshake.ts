@@ -35,6 +35,8 @@ import {
   isAcpReadySession,
   type AcpStructuredChild
 } from '../children/acp-structured-child'
+import { createAcpReadingControl } from '../acp-session-lane-slot'
+import { assertAutoPermissionOffered } from '../../launch/acp-launch-permission-modes'
 
 type AcpHandshakeInput = {
   acquire: StructuredAgentSessionAcquireInput
@@ -52,6 +54,7 @@ type AcpHandshakeInput = {
     clear: () => void
     /** The attach window is over: what the agent replayed in it, when it was kept. */
     finishLoad: () => AcpLoadHistoryFrame[] | null
+    setReadingPaused?: (paused: boolean) => void
   }
   onSettled: AcpStructuredTurnsDeps['settle']
   onSessionLost: AcpStructuredTurnsDeps['sessionLost']
@@ -63,6 +66,7 @@ export async function initializeAcpStructuredSession(
 ): Promise<StructuredAgentSessionProviderOpenResult> {
   const { acquire, deps, launch, connection, options, prompts, child, onSettled } = input
   const { spec, cwd, env, resume } = launch
+  const authSnapshot = spec.captureAuthSnapshot?.(launch)
   const backend = spec.conversationBackend
   const sessionId = acquire.identity.sessionId
   const now = deps.now ?? Date.now
@@ -193,6 +197,14 @@ export async function initializeAcpStructuredSession(
       throw new Error(`${agentName} on this host cannot run in the ${wanted} permission mode`)
     }
     const configId = options.modeConfigId()
+    if (mode.checkAutoOffered && wanted === 'auto') {
+      assertAutoPermissionOffered(
+        started.response.configOptions ?? [],
+        configId,
+        requested,
+        agentName
+      )
+    }
     await connection.setConfigOption(configId, requested, undefined, ({ configOptions }) => {
       assertStarting()
       if (configOptions.find((option) => option.id === configId)?.currentValue !== requested) {
@@ -218,13 +230,9 @@ export async function initializeAcpStructuredSession(
     mintLinkId: deps.mintLinkId
   })
   const reading = liveLane
-  const unbind = acquire.events?.bindReadingControl?.({
-    pauseReading: () => connection.pauseReading(),
-    resumeReading: () => {
-      connection.resumeReading()
-      reading.retry()
-    }
-  })
+  const unbind = acquire.events?.bindReadingControl?.(
+    createAcpReadingControl(connection, reading, input.lanes.setReadingPaused)
+  )
   if (unbind) {
     child.unbindReadingControl = unbind
   }
@@ -260,6 +268,7 @@ export async function initializeAcpStructuredSession(
   if (takeover && resume) {
     input.poisoned?.clear(resume.sessionId)
   }
+  spec.onAuthObserved?.(true, { ...launch, authSnapshot })
   return {
     link,
     reportedOptions: options.observedCurrent(child.permissionModes),

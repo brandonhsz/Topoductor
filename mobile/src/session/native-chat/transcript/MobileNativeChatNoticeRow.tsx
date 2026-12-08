@@ -44,6 +44,7 @@ import { MONO_SIZE, TEXT_SIZE, scaledType } from './mobile-native-chat-message-s
 import { MobileNativeChatOwnedScrollView } from './MobileNativeChatOwnedScrollView'
 import { toolStyles } from './mobile-native-chat-tool-styles'
 import { MobileNativeChatUsageLimitStatus } from './MobileNativeChatUsageLimitStatus'
+import { MobileAntigravityVerificationAction as VerifyAction } from './MobileAntigravityVerificationAction'
 import { MobileNativeChatNoticeDisclosure } from './MobileNativeChatNoticeDisclosure'
 import { sheetPrimaryButtonStyles } from '../../../components/SheetPrimaryButton'
 
@@ -311,6 +312,7 @@ export function MobileNativeChatNoticeRow({
               </Text>
             </Pressable>
           ) : null}
+          <VerifyAction notice={notice} tone={look.tone} fontScale={fontScale} />
           <MobileNativeChatUsageLimitStatus notice={notice} fontScale={fontScale} />
           {detail || payload ? (
             <View>
