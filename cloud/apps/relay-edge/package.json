@@ -30,7 +30,7 @@
     "typescript": "^5.9.3",
     "vitest": "^5.0.5",
     "wrangler": "^4.157.0",
-    "ws": "^8.22.0"
+    "ws": "^8.23.0"
   },
   "allowScripts": {
     "workerd@1.20261103.1": true,

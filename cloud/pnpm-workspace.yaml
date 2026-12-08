@@ -12,4 +12,5 @@ allowBuilds:
   workerd: false
 
 overrides:
+  miniflare>ws: 8.23.0
   vite@>=8.0.0 <8.1.6: 8.3.4
