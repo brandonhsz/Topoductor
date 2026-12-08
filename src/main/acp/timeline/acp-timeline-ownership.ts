@@ -9,9 +9,12 @@ export class AcpTimelineOwnership {
   readonly messages: AcpTurnMessages
   disposed = false
 
-  constructor(private readonly read?: AcpOwnershipReader) {
+  constructor(
+    private readonly read?: AcpOwnershipReader,
+    structuredPlanTasks?: boolean
+  ) {
     this.tools = new AcpToolTimeline(this.items, read)
-    this.messages = new AcpTurnMessages(this.items, read)
+    this.messages = new AcpTurnMessages(this.items, read, structuredPlanTasks)
   }
 
   operation(): { settled: (turn: string) => boolean; open: (turn: string) => void } {

@@ -9,6 +9,7 @@ import { sweepAcpTextTaskHomes } from '../acp/text-task/acp-text-task-launch'
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/antigravity-session-origin'
 import { agyCredentialPresence } from './agy-credential-presence'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
+import { antigravityAgyTopoAccountHome } from './antigravity-agy-topo-home'
 import { antigravityHostAccountHome } from './antigravity-host-acp'
 
 vi.mock('./agy-credential-presence', () => ({ agyCredentialPresence: vi.fn() }))
@@ -168,5 +169,44 @@ describe('Antigravity chat naming', () => {
 
     expect(title).toBeNull()
     expect(children).toHaveLength(0)
+  })
+
+  it('starts no agy for chat naming when ~/.gemini/config/config.json configures a gateway', async () => {
+    vi.mocked(agyCredentialPresence).mockResolvedValue('present')
+    const dataDirectory = await mkdtemp(join(tmpdir(), 'topo-agy-naming-gw-data-'))
+    const user = await mkdtemp(join(tmpdir(), 'topo-agy-naming-gw-user-'))
+    folders.push(dataDirectory, user)
+    await mkdir(join(user, '.gemini', 'config'), { recursive: true })
+    await writeFile(
+      join(user, '.gemini', 'config', 'config.json'),
+      JSON.stringify({ gateway: { url: 'http://127.0.0.1:4000' } })
+    )
+    const connect = vi.fn()
+    const tasks = new AcpTextTasks({
+      spec: ANTIGRAVITY_LAUNCH_SPEC,
+      dataDirectory,
+      textTaskLaunch: {
+        resolveEnvironment: async () => ({ HOME: user, USERPROFILE: user, PATH: '' }),
+        resolveCommand: () => join(user, 'bin', 'agy'),
+        resolveCommandSettings: () => ({ antigravityChatAuth: { method: 'oauth-personal' } }),
+        dataDirectory
+      },
+      connect
+    })
+    const title = await tasks.generate({
+      agent: 'antigravity',
+      accountHome: antigravityHostAccountHome(user),
+      prompt: 'Name this chat'
+    })
+    expect(title).toBeNull()
+    expect(connect).not.toHaveBeenCalled()
+
+    const topoTitle = await tasks.generate({
+      agent: 'antigravity',
+      accountHome: antigravityAgyTopoAccountHome(dataDirectory),
+      prompt: 'Name this chat'
+    })
+    expect(topoTitle).toBeNull()
+    expect(connect).not.toHaveBeenCalled()
   })
 })

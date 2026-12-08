@@ -44,6 +44,8 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'claudeAccountSetupFailed',
   'agentCommandNotRunnable',
   'runtimeNotInstalled',
+  /** AGY lists its available permission modes and omits Auto on this host or account. */
+  'autoPermissionUnavailable',
   /** The agent refuses Full access while it runs as root. */
   'fullAccessAsRoot',
   /** Topo's own launch preparation on the host failed before any agent process was spawned. */

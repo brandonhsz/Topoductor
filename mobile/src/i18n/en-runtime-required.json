@@ -72,6 +72,7 @@
   },
   "chat": {
     "notice": {
+      "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy.",
       "modelFallback": "Claude switched models: {{from}} → {{to}}."
     },
     "subagentGroup": {

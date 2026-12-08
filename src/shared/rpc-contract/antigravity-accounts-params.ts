@@ -20,13 +20,6 @@ export const AntigravityAccountMutationParams = lazyZodSchema(() =>
     .strict()
 )
 
-export const AntigravityAccountReorderParams = lazyZodSchema(() =>
-  z.strictObject({
-    target: AntigravityAccountTargetParams,
-    accountIds: z.array(z.string().min(1).max(128)).max(4096)
-  })
-)
-
 // Blank clears the name; the service enforces the length limit with a readable error.
 export const AntigravityAccountRenameParams = lazyZodSchema(() =>
   z.strictObject({

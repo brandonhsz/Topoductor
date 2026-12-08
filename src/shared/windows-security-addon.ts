@@ -1,4 +1,5 @@
 import { realpathSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { basename, isAbsolute, join, relative, toNamespacedPath } from 'node:path'
 import type * as WindowsSecurityModule from '@topo/windows-security'
@@ -11,6 +12,12 @@ export type {
   WindowsDacl
 } from '@topo/windows-security'
 export type WindowsSecurityAddon = typeof WindowsSecurityModule
+/** Raw staged `.node` binaries omit `index.js`'s `hasNativeExport` wrapper, and stale builds may lack newer exports. */
+export type RawWindowsSecurityBinding = Omit<
+  WindowsSecurityAddon,
+  'hasNativeExport' | 'compareAndWriteGenericCredential'
+> &
+  Partial<Pick<WindowsSecurityAddon, 'hasNativeExport' | 'compareAndWriteGenericCredential'>>
 
 /** The addon (every path namespaced, async writes ordered per path) and the token's user SID. */
 export type WindowsSecurity = {
@@ -32,6 +39,43 @@ let loaded: WindowsSecurity | { error: string } | null = null
 export function loadWindowsSecurity(): WindowsSecurity | { error: string } {
   loaded ??= loadOnce()
   return loaded
+}
+
+let loading: Promise<WindowsSecurity | { error: string }> | undefined
+
+/** Event-loop twin of loadWindowsSecurity: resolves the package path without sync fs. */
+export async function loadWindowsSecurityAsync(): Promise<WindowsSecurity | { error: string }> {
+  if (loaded) {
+    return loaded
+  }
+  loading ??= loadOnceAsync()
+  try {
+    const result = await loading
+    loaded ??= result
+    return loaded
+  } finally {
+    loading = undefined
+  }
+}
+
+async function loadOnceAsync(): Promise<WindowsSecurity | { error: string }> {
+  if (process.platform !== 'win32') {
+    return { error: `unsupported on ${process.platform}` }
+  }
+  const failures: string[] = []
+  const candidates = [
+    () => join(__dirname, TOPOD_WINDOWS_SECURITY_FILENAME),
+    () => join(__dirname, '..', '..', TOPOD_WINDOWS_SECURITY_FILENAME),
+    () => trustedPackagePathAsync(requireFromHere.resolve('@topo/windows-security'), appRoots())
+  ]
+  for (const candidate of candidates) {
+    try {
+      return prepare(requireFromHere(await candidate()))
+    } catch (error) {
+      failures.push(error instanceof Error ? error.message : String(error))
+    }
+  }
+  return { error: failures.join('; ') }
 }
 
 function loadOnce(): WindowsSecurity | { error: string } {
@@ -70,19 +114,34 @@ function appRoots(): string[] {
 /** `resolved` when its real location is inside one of `roots`; throws otherwise. */
 export function trustedPackagePath(resolved: string, roots: readonly string[]): string {
   const real = realpathSync(resolved)
-  const inside = roots.some((root) => {
-    const fromRoot = relative(realpathSync(root), real)
-    return fromRoot !== '' && !fromRoot.startsWith('..') && !isAbsolute(fromRoot)
-  })
+  const inside = roots.some((root) => isInsidePackageRoot(real, realpathSync(root)))
   if (!inside) {
     throw new Error(`refusing @topo/windows-security outside the app: ${real}`)
   }
   return real
 }
 
+export async function trustedPackagePathAsync(
+  resolved: string,
+  roots: readonly string[]
+): Promise<string> {
+  const real = await realpath(resolved)
+  for (const root of roots) {
+    if (isInsidePackageRoot(real, await realpath(root))) {
+      return real
+    }
+  }
+  throw new Error(`refusing @topo/windows-security outside the app: ${real}`)
+}
+
+function isInsidePackageRoot(real: string, root: string): boolean {
+  const fromRoot = relative(root, real)
+  return fromRoot !== '' && !fromRoot.startsWith('..') && !isAbsolute(fromRoot)
+}
+
 /** Namespace paths once for MAX_PATH-limited Win32 APIs. Serialize async writes per path so a read/merge grant cannot race a re-lock and restore broader access.
  * Sync grants finish on main before restrictAsync’s post-apply verification; a broader result fails verification and evicts the directory for bounded retry. */
-function prepare(raw: WindowsSecurityAddon): WindowsSecurity {
+function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
   const writes = new Map<string, Promise<unknown>>()
   const inPathOrder = (path: string, write: (namespaced: string) => Promise<void>) => {
     const namespaced = toNamespacedPath(path)
@@ -111,6 +170,12 @@ function prepare(raw: WindowsSecurityAddon): WindowsSecurity {
       readGenericCredential: (target) => raw.readGenericCredential(target),
       writeGenericCredential: (target, user, data) =>
         raw.writeGenericCredential(target, user, data),
+      compareAndWriteGenericCredential: (target, user, data, expected) => {
+        if (typeof raw.compareAndWriteGenericCredential !== 'function') {
+          throw new Error('compareAndWriteGenericCredential is unavailable in windows-security')
+        }
+        return raw.compareAndWriteGenericCredential(target, user, data, expected)
+      },
       grantAccess: (path, sid, mask, options) =>
         raw.grantAccess(toNamespacedPath(path), sid, mask, options),
       grantAccessAsync: (path, sid, mask, options) =>
@@ -119,13 +184,17 @@ function prepare(raw: WindowsSecurityAddon): WindowsSecurity {
       spawnDetachedIsolated: (file, commandLine, cwd, environmentBlock, onExit) =>
         raw.spawnDetachedIsolated(file, commandLine, cwd, environmentBlock, onExit),
       isolatedSpawnBreaksAwayFromJob: () => raw.isolatedSpawnBreaksAwayFromJob(),
-      hasNativeExport: (name) => raw.hasNativeExport(name)
+      // Staged topod binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
+      hasNativeExport: (name) =>
+        typeof raw.hasNativeExport === 'function'
+          ? raw.hasNativeExport(name)
+          : typeof Object.getOwnPropertyDescriptor(raw, name)?.value === 'function'
     }
   }
 }
 
 /** Wrap fake addons identically to production; null simulates load failure. */
-export function setWindowsSecurityForTests(addon: WindowsSecurityAddon | null): void {
+export function setWindowsSecurityForTests(addon: RawWindowsSecurityBinding | null): void {
   loaded = addon ? prepare(addon) : { error: 'disabled for tests' }
 }
 

@@ -1,6 +1,7 @@
 // The faint lines about what an agent switched mid-chat: Claude's model, or the saved account.
 
 import type { Translate } from '@/i18n/use-translate'
+import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../../../shared/agent-accounts/antigravity/antigravity-launch-messages'
 import * as Fallback from '../../../../../../shared/native-chat/claude-model-fallback'
 import {
   AGENT_ACCOUNT_NOT_MOVED_COPY,
@@ -16,7 +17,13 @@ export function nativeChatSwitchNoticeText(
     return 'reason' in look
       ? t('components.native-chat.notices.accountNotMoved', AGENT_ACCOUNT_NOT_MOVED_COPY, {
           to: look.to,
-          reason: look.reason
+          reason:
+            look.reason === ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED
+              ? t(
+                  'components.native-chat.notices.antigravityNativeAccountChanged',
+                  ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED
+                )
+              : look.reason
         })
       : t('components.native-chat.notices.accountSwitch', AGENT_ACCOUNT_SWITCH_COPY, {
           from: look.from,

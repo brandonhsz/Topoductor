@@ -17,6 +17,7 @@ export type StructuredAgentSessionSendControl = {
   options?: Readonly<Record<string, string>>
   selection?: Readonly<Record<string, string>>
   usageLimitContinuationOfTurnItemId?: string
+  failedTurnContinuationOfTurnItemId?: string
 }
 
 export type StructuredAgentSessionSendMutation = StructuredAgentSessionSendControl & {
@@ -33,6 +34,9 @@ export function agentSessionSendControlFields(
     ...(send.selection !== undefined ? { selection: send.selection } : {}),
     ...(send.usageLimitContinuationOfTurnItemId
       ? { usageLimitContinuationOfTurnItemId: send.usageLimitContinuationOfTurnItemId }
+      : {}),
+    ...(send.failedTurnContinuationOfTurnItemId
+      ? { failedTurnContinuationOfTurnItemId: send.failedTurnContinuationOfTurnItemId }
       : {})
   }
 }

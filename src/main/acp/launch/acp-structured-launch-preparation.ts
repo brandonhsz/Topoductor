@@ -30,6 +30,7 @@ export async function prepareAcpLaunch<
   Launch extends {
     command: string
     env: Record<string, string>
+    envToDelete?: readonly string[]
     spec: AcpLaunchSpec
     antigravityChatAuth?: AntigravityChatAuthConfig
     preparedAccount?: AcpPreparedAccount
@@ -51,7 +52,9 @@ export async function prepareAcpLaunch<
     const preparedAccount = await prepare(
       launch.env,
       launch.antigravityChatAuth,
-      closedBeforeSpawn
+      closedBeforeSpawn,
+      'chat',
+      launch.envToDelete
     ).catch(preparationFailure)
     closedBeforeSpawn()
     return preparedAccount ? { ...launch, preparedAccount } : launch
@@ -72,23 +75,28 @@ export async function currentAcpLaunchAccount<
   Launch extends Pick<
     AcpStructuredLaunch,
     'spec' | 'env' | 'antigravityChatAuth' | 'preparedAccount'
-  >
+  > & { envToDelete?: readonly string[] }
 >(launch: Launch, closedBeforeSpawn: () => void): Promise<Launch> {
   const prepared = launch.preparedAccount
   const current = launch.spec.launchAccount?.current()
   const { prepare } = launch.spec.account
-  if (
-    !prepared ||
-    'foreign' in prepared ||
-    !prepare ||
-    current == null ||
-    current === prepared.target
-  ) {
+  if (!prepared || 'foreign' in prepared || !prepare) {
     return launch
   }
-  const again = await prepare(launch.env, launch.antigravityChatAuth, closedBeforeSpawn).catch(
-    preparationFailureFor(closedBeforeSpawn)
-  )
+  const alreadyCurrent =
+    current == null ||
+    (current === prepared.target &&
+      (prepared.key === current || launch.spec.launchAccount?.target?.() !== current))
+  if (alreadyCurrent) {
+    return launch
+  }
+  const again = await prepare(
+    launch.env,
+    launch.antigravityChatAuth,
+    closedBeforeSpawn,
+    'chat',
+    launch.envToDelete
+  ).catch(preparationFailureFor(closedBeforeSpawn))
   closedBeforeSpawn()
   return again ? { ...launch, preparedAccount: again } : launch
 }

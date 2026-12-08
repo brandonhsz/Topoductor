@@ -281,11 +281,11 @@ export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsS
   ...getAccountsLocationSearchEntries(),
   ...getAccountsClaudeSearchEntries(),
   ...getAccountsCodexSearchEntries(),
-  ...getAccountsGeminiSearchEntries(),
   ...getAccountsOpencodeSearchEntries(),
   ...getAccountsMiniMaxSearchEntries(),
   ...getAccountsGrokSearchEntries(),
   ...getAccountsAntigravitySearchEntries(),
+  ...getAccountsGeminiSearchEntries(),
   ...getAccountsCursorSearchEntries(),
   ...getAccountsZcodePlanSearchEntries()
 ])

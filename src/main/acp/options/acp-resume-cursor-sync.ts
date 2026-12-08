@@ -1,11 +1,20 @@
 import type { AgentSessionProviderHandleLink } from '../../../shared/agent-session/lifecycle/agent-session-provider-handle'
 import type { AcpConversationBackend } from '../launch/acp-launch-contract'
 import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
+import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import type { AcpSessionStarted } from '../protocol/acp-session-setup'
 import { ACP_HANDLE_TRANSPORT } from '../session/acp-structured-agent-definitions'
-import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
+import {
+  ACP_OPTION_WRITE_TIMEOUT_MS,
+  type AcpStructuredSessionAdapterDeps
+} from '../session/acp-structured-session-adapter-deps'
 import type { AcpStructuredChild } from '../session/children/acp-structured-child'
-import type { acpReopenTakeover } from '../session/start/acp-session-reopen-failure'
+import {
+  acpIsBackendReplacementReason,
+  type acpReopenTakeover
+} from '../session/start/acp-session-reopen-failure'
+import { applyAcpConfiguredModel, restoreReplacementModel } from './acp-new-session-model'
+import { applyAcpSessionOption } from './acp-session-option-write'
 import type { AcpStructuredOptions } from './acp-structured-options'
 
 type AcpResumeCursorSession = Pick<
@@ -22,19 +31,74 @@ type AcpResumeCursorSession = Pick<
   | 'syncResumeCursor'
 >
 
+export async function completeAcpHandshakeLink(
+  input: {
+    launch: AcpStructuredLaunch
+    connection: AcpStructuredConnection
+    options: AcpStructuredOptions
+    acquire: { fence: number }
+    deps: Pick<
+      AcpStructuredSessionAdapterDeps,
+      'optionWriteTimeoutMs' | 'now' | 'mintLinkId' | 'logger'
+    >
+    signal: AbortSignal
+  },
+  started: AcpSessionStarted,
+  takeover: Parameters<typeof buildAcpHandshakeLink>[0]['takeover']
+): Promise<ReturnType<typeof buildAcpHandshakeLink>> {
+  const { launch, connection, options, acquire, deps, signal } = input
+  const { spec } = launch
+  const backend = spec.conversationBackend
+  if (started.kind === 'new' && launch.launchModel) {
+    options.adoptLaunchModel(launch.launchModel)
+  }
+  const bound = {
+    agent: spec.agent,
+    timeoutMs: deps.optionWriteTimeoutMs ?? ACP_OPTION_WRITE_TIMEOUT_MS,
+    signal
+  }
+  const write = (key: 'model' | 'effort', value: string) =>
+    applyAcpSessionOption({ spec, connection, options }, { key, value }, bound)
+  const restoredModel =
+    started.kind === 'new'
+      ? backend && acpIsBackendReplacementReason(takeover?.replaces?.reason)
+        ? await restoreReplacementModel(input, backend, write)
+        : await applyAcpConfiguredModel(input, started.response.models?.availableModels, bound)
+      : backend?.offeredResumeModel?.(launch.resume?.cursor, started.response)
+  if (started.kind !== 'new' && restoredModel && options.concreteModelId() !== restoredModel) {
+    await write('model', restoredModel)
+    if (options.concreteModelId() !== restoredModel) {
+      throw new Error(`${spec.agent} did not restore the saved model ${restoredModel}`)
+    }
+  }
+  return buildAcpHandshakeLink({
+    backend,
+    kept: false,
+    launch,
+    started,
+    options,
+    restoredModel,
+    takeover,
+    fence: acquire.fence,
+    now: (deps.now ?? Date.now)(),
+    mintLinkId: deps.mintLinkId
+  })
+}
+
 export function buildAcpHandshakeLink(input: {
   backend: AcpConversationBackend | undefined
   kept: boolean
   launch: Pick<AcpStructuredLaunch, 'antigravityChatAuth' | 'resume' | 'spec'>
   started: AcpSessionStarted
   options: Pick<AcpStructuredOptions, 'concreteModelId'>
+  restoredModel?: string
   takeover: Awaited<ReturnType<typeof acpReopenTakeover>> | null
   fence: number
   now: number
   mintLinkId?: () => string
 }): { link: AgentSessionProviderHandleLink; resumeCursor: string | undefined } {
   const { backend, kept, launch, started, options, takeover, fence, now, mintLinkId } = input
-  const resumeCursor =
+  const recordedCursor =
     kept && !launch.resume?.cursor
       ? undefined
       : backend?.record(
@@ -43,6 +107,9 @@ export function buildAcpHandshakeLink(input: {
           !takeover ? launch.resume?.cursor : undefined,
           kept ? { kept: true, effectiveModel: options.concreteModelId() } : undefined
         )
+  const resumeCursor = input.restoredModel
+    ? (backend?.withModel?.(recordedCursor, input.restoredModel) ?? recordedCursor)
+    : recordedCursor
   const link: AgentSessionProviderHandleLink = {
     linkId: mintLinkId?.() ?? `${launch.spec.agent}-${fence}-${started.sessionId}`.slice(0, 128),
     handle: {

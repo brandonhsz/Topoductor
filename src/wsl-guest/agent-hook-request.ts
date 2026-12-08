@@ -19,6 +19,7 @@ import {
   type RelayHookAdmissionOptions
 } from './agent-hook-event-admission'
 import { CLAUDE_AGENT_VIEW_PATH } from '../shared/claude-agent-view'
+import { withPrefetchedAntigravityTranscriptReads } from '../shared/agent-hook-listener/providers/antigravity/antigravity-transcript-prefetch-scope'
 
 export async function handleRelayHookRequest(
   req: IncomingMessage,
@@ -101,26 +102,35 @@ export async function handleRelayHookRequest(
         })
       )
     )
-    if (!options.isCurrent()) {
-      res.writeHead(204)
-      res.end()
-      return
-    }
+    const antigravityPrefetch =
+      source === 'antigravity'
+        ? await options.providerNormalization.antigravityTranscriptPrefetcher.prefetch(
+            options.state,
+            hookBody,
+            { includeStopReply: true }
+          )
+        : undefined
     let admittedOpenCodeTuiOwner = false
-    const event = options.providerNormalization.normalize(
-      options.state,
-      source,
-      hookBody,
-      options.env,
-      {
-        deferCompactOwnershipToClient: true,
-        admitOpenCodeTui: (identity) => {
-          const admission = admitRelayOpenCodeTui(options, identity)
-          admittedOpenCodeTuiOwner = admission === true
-          return admission
-        }
+    let event: AgentHookEventPayload | null = null
+    try {
+      if (!options.isCurrent()) {
+        res.writeHead(204)
+        res.end()
+        return
       }
-    )
+      const normalize = () =>
+        options.providerNormalization.normalize(options.state, source, hookBody, options.env, {
+          deferCompactOwnershipToClient: true,
+          admitOpenCodeTui: (identity) => {
+            const admission = admitRelayOpenCodeTui(options, identity)
+            admittedOpenCodeTuiOwner = admission === true
+            return admission
+          }
+        })
+      event = withPrefetchedAntigravityTranscriptReads(antigravityPrefetch?.reads, normalize)
+    } finally {
+      antigravityPrefetch?.release()
+    }
     if (source === 'muse' && !event) {
       options.retryScheduler.rearmIgnoredMuseHook(hookBody)
     }

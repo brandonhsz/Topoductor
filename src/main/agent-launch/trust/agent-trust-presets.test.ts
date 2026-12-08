@@ -31,7 +31,8 @@ vi.mock('electron', () => ({
   }
 }))
 
-const { markCodexProjectTrusted, markCopilotFolderTrusted } = await import('./agent-trust-presets')
+const { markAntigravityWorkspaceTrusted, markCodexProjectTrusted, markCopilotFolderTrusted } =
+  await import('./agent-trust-presets')
 const { runExclusivelyForCodexTrustConfig } =
   await import('../../codex/trust/toml/codex-trust-config-mutation-queue')
 const { getLocalCodexTrustConfigFiles } =
@@ -206,3 +207,21 @@ describe('markCodexProjectTrusted', () => {
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null
 }
+
+describe('markAntigravityWorkspaceTrusted', () => {
+  it('records trust when the settings.json starts with a UTF-8 BOM', () => {
+    const workspace = join(testState.fakeHomeDir, 'workspace')
+    const configDir = join(testState.fakeHomeDir, '.gemini', 'antigravity-cli')
+    const configPath = join(configDir, 'settings.json')
+    mkdirSync(workspace)
+    mkdirSync(configDir, { recursive: true })
+    writeFileSync(configPath, `\uFEFF${JSON.stringify({ trustedWorkspaces: [], otherKey: 1 })}`)
+
+    markAntigravityWorkspaceTrusted(workspace, testState.fakeHomeDir)
+
+    expect(JSON.parse(readFileSync(configPath, 'utf-8'))).toEqual({
+      trustedWorkspaces: [realpathSync.native(workspace)],
+      otherKey: 1
+    })
+  })
+})

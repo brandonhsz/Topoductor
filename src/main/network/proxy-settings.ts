@@ -15,6 +15,7 @@ import {
 } from './electron-proxy-credentials'
 import { runBoundedProxyApplication } from './bounded-proxy-application'
 import { defaultProxySession, type ProxySession } from './electron-default-proxy-session'
+import { notifyProxySessionReadinessChanged } from './proxy-session-readiness-listeners'
 import { resolveProxyPolicyWithoutSession, type ProxyApplyResult } from './proxy-policy-resolution'
 
 const PROXY_PROBE_URL = 'https://api.anthropic.com/'
@@ -79,16 +80,19 @@ export function getProxySessionApplicationReadiness(
   proxySession: ProxySession
 ): boolean | Promise<boolean> {
   const state = sessionProxyApplications.get(proxySession)
-  if (!state) {
+  if (!state || (!state.retired && state.readiness === 'ready')) {
     return true
   }
   if (state.retired || state.readiness === 'failed') {
     return false
   }
-  if (state.readiness === 'ready') {
-    return true
-  }
   return awaitProxySessionApplication(proxySession)
+}
+
+/** True when proxySession is pinned to an app/env fixed_servers override rather than OS system policy. */
+export function isProxySessionPinnedOverride(proxySession: ProxySession): boolean {
+  const state = sessionProxyApplications.get(proxySession)
+  return state !== undefined && !state.retired && state.appliedKey !== null
 }
 
 export async function releaseProxySessionApplication(
@@ -109,6 +113,7 @@ export async function releaseProxySessionApplication(
 export async function retireProxySessionApplication(proxySession: ProxySession): Promise<void> {
   const state = getSessionProxyApplicationState(proxySession)
   state.retired = true
+  notifyProxySessionReadinessChanged(proxySession)
   try {
     await releaseProxySessionApplication(proxySession, true)
   } finally {
@@ -147,17 +152,16 @@ async function enqueueSessionProxyApplication(
     .then(() => runBoundedProxyApplication(() => apply(state)))
   state.tail = operation
   state.readiness = 'pending'
-  void operation.then(
-    () => {
-      if (state.tail === operation) {
-        state.readiness = 'ready'
-      }
-    },
-    () => {
-      if (state.tail === operation) {
-        state.readiness = 'failed'
-      }
+  notifyProxySessionReadinessChanged(proxySession)
+  const settle = (readiness: 'ready' | 'failed'): void => {
+    if (state.tail === operation) {
+      state.readiness = readiness
+      notifyProxySessionReadinessChanged(proxySession)
     }
+  }
+  void operation.then(
+    () => settle('ready'),
+    () => settle('failed')
   )
   return operation
 }

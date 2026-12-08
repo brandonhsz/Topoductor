@@ -229,6 +229,12 @@ export const START_FAILURE_COPY = {
       "{{agent}} isn't installed on the computer running this chat. Install it from the chat in a current version of Topo.",
       values
     ),
+  autoPermissionUnavailable: (values) =>
+    translate(
+      'session.failure.autoPermissionUnavailable',
+      "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message.",
+      values
+    ),
   fullAccessAsRoot: (values) =>
     translate(
       'session.failure.fullAccessAsRoot',

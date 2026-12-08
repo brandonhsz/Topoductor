@@ -16,6 +16,7 @@ import {
   readFirstTranscriptRecord,
   TRANSCRIPT_CHUNK_BYTES
 } from './transcript-reader'
+import { REGULAR_FILE_OPEN_FLAGS } from './reverse-file-region-scan'
 import { extractAssistantTextFromLine } from './transcript-entry-text'
 
 vi.mock('node:fs', async (importOriginal) => {
@@ -47,7 +48,7 @@ it('reads the same bounded first-record prefix with N and 10N later records and 
       // Call only the origin reader, excluding the unrelated reverse/prompt reader's IO.
       expect(readFirstTranscriptRecord(transcriptPath)).toEqual(first)
 
-      expect(openSync).toHaveBeenCalledExactlyOnceWith(transcriptPath, 'r')
+      expect(openSync).toHaveBeenCalledExactlyOnceWith(transcriptPath, REGULAR_FILE_OPEN_FLAGS)
       expect(vi.mocked(readSync).mock.results.map((result) => result.value)).toEqual([
         TRANSCRIPT_CHUNK_BYTES,
         TRANSCRIPT_CHUNK_BYTES

@@ -1,5 +1,11 @@
 import { acpSelectChoices } from './acp-select-choices'
 import { acpConcreteModelId, acpModelMenuModels } from './acp-model-menu'
+import {
+  acpCurrentModelAndEffort,
+  acpOptionWrite,
+  acpVariantEfforts,
+  type AcpOptionWrite
+} from './acp-option-write-resolution'
 import { acpInitializeForkSupport } from '../capabilities/acp-fork-support'
 import type { AgentSessionSlashCommand } from '../../../shared/agent-session/agent-session-wire'
 
@@ -21,9 +27,7 @@ import type {
 
 type SelectOption = Extract<SessionConfigOption, { type: 'select' }>
 
-export type AcpOptionWrite =
-  | { method: 'config'; configId: string; value: string }
-  | { method: 'model'; modelId: string }
+export type { AcpOptionWrite }
 
 function isSelect(option: SessionConfigOption): option is SelectOption {
   return option.type === 'select'
@@ -40,6 +44,7 @@ export class AcpStructuredOptions {
       | 'clampsUnlistedEffort'
       | 'builtinCommands'
       | 'invalidOptionValue'
+      | 'modelVariantFamilies'
     > = {}
   ) {}
 
@@ -186,7 +191,12 @@ export class AcpStructuredOptions {
       }
     }
     observe('model', this.select('model'))
-    observe('effort', this.select('thought_level'))
+    const effortOption = this.select('thought_level')
+    observe('effort', effortOption)
+    // A flat per-effort model id reports the effort through the model select.
+    if (settled && !effortOption && this.variantEfforts().length > 0) {
+      this.unobservedCurrent.delete('effort')
+    }
     const proof = this.selectorProof
     if (!proof || this.writing > 0) {
       return
@@ -237,33 +247,24 @@ export class AcpStructuredOptions {
 
   offersEffort(value: string): boolean {
     const option = this.select('thought_level')
-    return !!(
-      option &&
-      (this.dialect.clampsUnlistedEffort ||
-        acpSelectChoices(option).some((choice) => choice.value === value))
-    )
+    return option
+      ? this.dialect.clampsUnlistedEffort === true ||
+          acpSelectChoices(option).some((choice) => choice.value === value)
+      : this.variantEfforts().includes(value)
   }
 
   write(key: string, value: string): AcpOptionWrite | null {
-    if (key === 'model') {
-      const option = this.select('model')
-      if (option) {
-        return { method: 'config', configId: option.id, value }
-      }
-      return this.models ? { method: 'model', modelId: value } : null
-    }
-    if (key === 'effort') {
-      const option = this.select('thought_level')
-      return option ? { method: 'config', configId: option.id, value } : null
-    }
-    return null
+    return acpOptionWrite(this.dialect, this.selects(), this.models, key, value)
   }
+
+  private variantEfforts = (): string[] =>
+    acpVariantEfforts(this.dialect, this.select('model'), this.models, this.currentValues().model)
 
   /** Native choices never establish an unobserved model's capability or configured default. */
   read(): Pick<AgentSessionOptionsResult, 'models' | 'current' | 'forkSupport'> {
     const modelOption = this.select('model')
     const effortOption = this.select('thought_level')
-    const currentModel = this.currentModelValue(modelOption)
+    const { model: currentModel, effort } = this.currentValues()
     const models = acpModelMenuModels({
       dialect: this.dialect,
       modelOption,
@@ -276,8 +277,8 @@ export class AcpStructuredOptions {
       forkSupport: this.forkSupport,
       current: {
         ...(currentModel ? { model: currentModel } : {}),
-        ...(effortOption ? { effort: effortOption.currentValue } : {}),
-        confirmed: [...(currentModel ? ['model'] : []), ...(effortOption ? ['effort'] : [])]
+        ...(effort !== undefined ? { effort } : {}),
+        confirmed: [...(currentModel ? ['model'] : []), ...(effort !== undefined ? ['effort'] : [])]
       }
     }
   }
@@ -326,22 +327,16 @@ export class AcpStructuredOptions {
     return this.select('mode')?.id ?? 'mode'
   }
 
-  concreteModelId = (): string | undefined =>
-    acpConcreteModelId(
-      this.currentModelValue(),
-      this.select('thought_level')?.currentValue,
-      this.models
-    )
-
-  private currentModelValue(modelOption = this.select('model')): string | undefined {
-    const raw = (modelOption?.currentValue ?? this.models?.currentModelId) || undefined
-    return raw && !this.dialect.invalidOptionValue?.('model', raw) ? raw : undefined
+  concreteModelId = (): string | undefined => {
+    const { model, effort } = this.currentValues()
+    return acpConcreteModelId(model, effort, this.models, this.dialect, this.configOptions)
   }
 
   // Only the running values, so config notifications don't project the whole catalog again.
-  private currentValues(): Readonly<Record<string, string | undefined>> {
-    return { model: this.currentModelValue(), effort: this.select('thought_level')?.currentValue }
-  }
+  private currentValues = (): Readonly<Record<string, string | undefined>> =>
+    acpCurrentModelAndEffort(this.dialect, this.selects(), this.models)
+
+  private selects = () => ({ model: this.select('model'), effort: this.select('thought_level') })
 
   private select(category: string): SelectOption | null {
     const option = this.configOptions.find(

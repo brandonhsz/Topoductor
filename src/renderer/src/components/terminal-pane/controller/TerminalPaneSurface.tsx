@@ -298,6 +298,8 @@ export function TerminalPaneSurface({
         canToggleNativeChat={contextMenuCanToggleChat}
         isNativeChatView={contextMenuIsChatView}
         onToggleNativeChat={handleContextMenuToggleNativeChat}
+        canResumeInNewNativeChat={controller.contextMenuCanResumeInChat}
+        onResumeInNewNativeChat={controller.handleContextMenuResumeInChat}
         onCopyAgentSessionContext={() => void contextMenu.onCopyAgentSessionContext()}
         quickCommandHosts={visibleQuickCommandHosts}
         quickCommandHostLoadFailed={quickCommandHostLoadFailed}

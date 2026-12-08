@@ -1,10 +1,6 @@
 import type { HandlerContext } from '../dispatch'
 import { printResult } from '../format'
 import { RuntimeClientError } from '../runtime-client'
-import {
-  ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS,
-  type AntigravityAccountState
-} from '../../shared/antigravity-account-types'
 import type {
   ClaudeRateLimitAccountsState,
   CodexRateLimitAccountsState,
@@ -12,13 +8,9 @@ import type {
   ManagedDataAccountsState
 } from '../../shared/managed-account-types'
 import { getWslAccountTarget } from './account-wsl-location'
-import {
-  formatAccountsBlock,
-  formatAntigravityAccounts,
-  formatDataAccounts
-} from './account-list-format'
+import { formatAccountsBlock, formatDataAccounts } from './account-list-format'
+import { antigravityAccounts } from './antigravity-account-commands'
 import { assertDataAccountsSupported, listDataAccounts } from './data-account-commands'
-import { antigravityTarget, supportsAntigravityAccounts } from './antigravity-account-host'
 
 const ACCOUNT_AGENTS = ['claude', 'codex', 'opencode', 'devin', 'antigravity'] as const
 type AccountAgent = (typeof ACCOUNT_AGENTS)[number]
@@ -141,47 +133,6 @@ function dataAccounts(ctx: HandlerContext, provider: ManagedDataAccountProvider)
     list: () => listDataAccounts(ctx, provider),
     select: (accountId) => print('accounts.selectData', accountId),
     remove: (accountId) => print('accounts.removeData', accountId)
-  }
-}
-
-function antigravityAccounts(ctx: HandlerContext): ProviderAccounts {
-  const { client, cwd, json } = ctx
-  const target = antigravityTarget(cwd)
-  const read = async () => {
-    if (!(await supportsAntigravityAccounts(ctx))) {
-      throw new RuntimeClientError(
-        'incompatible_runtime',
-        'Update or restart this Topo host to manage Antigravity accounts.'
-      )
-    }
-    return client.call<AntigravityAccountState>('accounts.antigravityList', target)
-  }
-  // Selecting or removing reads agy's login, which may wait on a macOS keychain dialog.
-  const timeoutMs = ANTIGRAVITY_ACCOUNT_ACTION_TIMEOUT_MS
-  const print = async (method: string, accountId: string) =>
-    printResult(
-      await client.call<AntigravityAccountState>(method, { target, accountId }, { timeoutMs }),
-      json,
-      formatAntigravityAccounts
-    )
-  return {
-    label: 'Antigravity',
-    // Why: the native `agy` login is always one of the saved accounts; there is no
-    // separate system sign-in to fall back to.
-    hasSystemDefault: false,
-    choices: async () =>
-      (await read()).result.accounts.map((account) => ({
-        id: account.id,
-        names: [account.email, account.subject]
-      })),
-    list: async () => printResult(await read(), json, formatAntigravityAccounts),
-    select: async (accountId) => {
-      if (accountId === null) {
-        throw new RuntimeClientError('invalid_argument', 'Antigravity has no system default.')
-      }
-      await print('accounts.antigravitySelect', accountId)
-    },
-    remove: (accountId) => print('accounts.antigravityRemove', accountId)
   }
 }
 

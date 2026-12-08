@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { isTerminalLeafId } from '../workspace-layout/stable-pane-id'
+import { AI_VAULT_TITLE_AGENTS } from '../ai-vault/contracts/ai-vault-session-title'
 import { SleepCommand, StartPaneCommand, WakeCommand } from './workspace-layout-sleep-wake-params'
 import { RenameTabsCommand } from './workspace-layout-rename-tabs-params'
 import { EditorFileRecord, EditorViewRecord } from './workspace-layout-editor-file-params'
@@ -133,7 +134,7 @@ const MovePaneToNewTabCommand = z.object({
 })
 
 const AiVaultTitle = z.object({
-  agent: z.enum(['claude', 'codex']),
+  agent: z.enum(AI_VAULT_TITLE_AGENTS),
   sessionId: z.string(),
   title: z.string(),
   kind: z.enum(['named', 'fallback']).optional().catch(undefined)

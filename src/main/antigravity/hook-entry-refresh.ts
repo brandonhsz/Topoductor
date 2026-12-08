@@ -56,7 +56,7 @@ function removeArgumentProperties(node: Node, edits: Edit[]): void {
 
 export function refreshAntigravityHookEntries(
   raw: string,
-  commandForEvent: (event: AntigravityEvent) => string | undefined
+  commandForEvent: (event: AntigravityEvent, existingCommand: string) => string | undefined
 ): string {
   const bom = raw.charCodeAt(0) === 0xfeff ? '\ufeff' : ''
   const content = bom ? raw.slice(1) : raw
@@ -68,18 +68,18 @@ export function refreshAntigravityHookEntries(
   const bundle = findActiveJsonNode(tree, [ANTIGRAVITY_HOOK_BUNDLE_NAME])
   const isManaged = createAntigravityManagedCommandMatcher()
   const edits: Edit[] = []
-  const replace = (node: Node | undefined, command: string): void => {
+  const replace = (node: Node | undefined, command: string | undefined): boolean => {
+    if (command === undefined) {
+      return false
+    }
     if (node && node.value !== command) {
       edits.push({ offset: node.offset, length: node.length, content: JSON.stringify(command) })
     }
+    return true
   }
   for (const event of ANTIGRAVITY_EVENTS) {
     const definitions = findActiveJsonNode(bundle, [event.eventName])
     if (definitions?.type !== 'array') {
-      continue
-    }
-    const command = commandForEvent(event)
-    if (command === undefined) {
       continue
     }
     for (const node of definitions.children ?? []) {
@@ -88,8 +88,9 @@ export function refreshAntigravityHookEntries(
         continue
       }
       for (const key of ['command', 'bash', 'powershell'] as const) {
-        if (isManaged(definition[key])) {
-          replace(findActiveJsonNode(node, [key]), command)
+        const existing = definition[key]
+        if (typeof existing === 'string' && isManaged(existing)) {
+          replace(findActiveJsonNode(node, [key]), commandForEvent(event, existing))
         }
       }
       const hooks = findActiveJsonNode(node, ['hooks'])
@@ -98,11 +99,13 @@ export function refreshAntigravityHookEntries(
       }
       for (const hookNode of hooks.children ?? []) {
         const hook: HookDefinition = { hooks: [getNodeValue(hookNode)] }
-        if (!hookDefinitionHasManagedCommand(hook, isManaged)) {
+        const existing = hook.hooks?.[0]?.command
+        if (!hookDefinitionHasManagedCommand(hook, isManaged) || typeof existing !== 'string') {
           continue
         }
-        replace(findActiveJsonNode(hookNode, ['command']), command)
-        removeArgumentProperties(hookNode, edits)
+        if (replace(findActiveJsonNode(hookNode, ['command']), commandForEvent(event, existing))) {
+          removeArgumentProperties(hookNode, edits)
+        }
       }
     }
   }

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { AcpConversationBackend } from '../acp/launch/acp-launch-contract'
+import { parseAntigravityLevelModelId } from '../../shared/agent-session/options/agent-session-option-catalog-antigravity'
 import { savedChatAuthOverridesAgyHost } from './antigravity-chat-route'
 
 const MAX_CURSOR_LENGTH = 4096
@@ -43,6 +44,18 @@ function modelSelectOptionIds(option: ReturnType<typeof modelSelectOption>): str
   )
 }
 
+function resumeModelInventory(response: Parameters<AcpConversationBackend['record']>[1]) {
+  const { models } = response
+  if (models && models.availableModels.length > 0) {
+    return {
+      ids: models.availableModels.map(({ modelId }) => modelId),
+      current: models.currentModelId
+    }
+  }
+  const option = modelSelectOption(response)
+  return { ids: modelSelectOptionIds(option), current: option?.currentValue }
+}
+
 export const AGY_CONVERSATION_BACKEND: AcpConversationBackend = {
   record: (launch, response, cursor, reattach) => {
     const recorded = readAgyConversationBackend(cursor)
@@ -66,29 +79,24 @@ export const AGY_CONVERSATION_BACKEND: AcpConversationBackend = {
     }
     return JSON.stringify({ ...recorded, model })
   },
+  recordedModel: (cursor, effort) => {
+    const model = readAgyConversationBackend(cursor)?.model
+    const parsed = model && effort ? parseAntigravityLevelModelId(model) : null
+    return parsed ? `${parsed.family}${parsed.separator}${effort}` : model
+  },
   movedBeforeResume: (cursor, launch) => {
     const recorded = readAgyConversationBackend(cursor)
     return recorded !== undefined && recorded.auth !== authRoute(launch)
   },
   movedAfterResume: (cursor, response) => {
-    const recorded = readAgyConversationBackend(cursor)
-    const { models } = response
-    if (models && models.availableModels.length > 0) {
-      const offered = new Set(models.availableModels.map(({ modelId }) => modelId))
-      return Boolean(
-        (recorded?.model && !offered.has(recorded.model)) ||
-        (models.currentModelId && !offered.has(models.currentModelId))
-      )
-    }
-    const option = modelSelectOption(response)
-    const ids = modelSelectOptionIds(option)
-    if (ids.length === 0) {
-      return false
-    }
-    const offered = new Set(ids)
+    const model = readAgyConversationBackend(cursor)?.model
+    const { ids, current } = resumeModelInventory(response)
     return Boolean(
-      (recorded?.model && !offered.has(recorded.model)) ||
-      (option?.currentValue && !offered.has(option.currentValue))
+      ids.length && ((model && !ids.includes(model)) || (current && !ids.includes(current)))
     )
+  },
+  offeredResumeModel: (cursor, response) => {
+    const model = readAgyConversationBackend(cursor)?.model
+    return model && resumeModelInventory(response).ids.includes(model) ? model : undefined
   }
 }

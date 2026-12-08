@@ -200,6 +200,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/cli/wsl-cli-powershell-boundary.test.ts',
   'src/main/computer/desktop-script-runtime-host.win32.test.ts',
   'src/main/cursor/hook-service.test.ts',
+  'src/main/agent-hooks/installation/commands/windows-guarded-cmd-hook-command.test.ts',
   'src/main/topo-profiles/profile-index-store.test.ts',
   'src/main/startup/windows-install-dir-acl-repair.win32.test.ts',
   'src/main/startup/windows-app-data-path.test.ts',
@@ -237,7 +238,8 @@ const WINDOWS_PROCESS_PROBE_PREFIXES = [
   'config/scripts/workspace-source-exports',
   'config/scripts/workspace/source-exports/workspace-source-exports',
   'config/dark-build-switches.',
-  'src/packages/process-host/'
+  'src/packages/process-host/',
+  'src/main/agent-hooks/installation/commands/windows-guarded-cmd-hook-command.ts'
 ]
 
 export function isWindowsProcessProbePath(file) {

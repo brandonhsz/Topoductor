@@ -70,6 +70,12 @@ export type OwnerNotSetUpPlaceholder =
   /** The host reports Claude on API-key billing and with no login alike, so it cannot say which. */
   | { kind: 'claude-unknown'; ownerLabel: string }
 
+export type AntigravityQuotaReading = {
+  pool: 'gemini-weekly'
+  remainingFraction: number
+  resetsAt: number
+}
+
 export type UsageRateLimitMetadata = {
   source?: UsageRateLimitSource
   attemptedSources?: UsageRateLimitSource[]
@@ -83,6 +89,8 @@ export type UsageRateLimitMetadata = {
   unverifiableOwner?: boolean
   /** Renderer-only: set up on this device but not on the remote host that owns usage. Hosts never set it. */
   ownerNotSetUp?: OwnerNotSetUpPlaceholder
+  /** Exact included quota from the native host CLI, before account attribution. */
+  antigravityQuota?: AntigravityQuotaReading
 }
 
 export type ProviderRateLimits = {

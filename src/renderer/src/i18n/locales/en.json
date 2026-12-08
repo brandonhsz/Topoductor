@@ -20300,7 +20300,8 @@
         "thenSendAgain": "Then send your message again.",
         "runCommandWhenDone": "Run /{{command}} when it's done.",
         "commandAfterAnswer": "Answer the agent's question or approval, then run /{{command}}.",
-        "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages."
+        "sessionBackendChanged": "Antigravity is signed in differently now, so this chat continues in a new conversation that includes its earlier messages.",
+        "autoPermissionUnavailable": "{{agent}} doesn't offer Approve for me on this computer or account. Choose another permission, then retry your message."
       },
       "writeNotice": {
         "notDoneReadHistory": "This chat's history couldn't be loaded.",
@@ -20396,7 +20397,11 @@
         "unchanged": "Tasks unchanged",
         "showAll": "Full task list",
         "progress_one": "{{completed}} of {{count}} task completed",
-        "progress_other": "{{completed}} of {{count}} tasks completed"
+        "progress_other": "{{completed}} of {{count}} tasks completed",
+        "skipped": "Skipped",
+        "failed": "Failed",
+        "skippedTask": "Skipped {{task}}",
+        "failedTask": "Failed {{task}}"
       },
       "turnDiff": {
         "partial": "Partial diff",
@@ -20443,7 +20448,8 @@
         "forkedFrom": "Forked from",
         "accountNotMoved": "Couldn't move this chat to {{to}}: {{reason}}",
         "accountSwitch": "Finishing this turn on {{from}}. Your next message uses {{to}}.",
-        "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat."
+        "antigravityOutdated": "Your Antigravity CLI is older than 1.5.15. A background subagent can be stopped when this chat goes idle, and a finished background command may not show until your next message. Run \"agy update\", then start a new chat.",
+        "antigravityNativeAccountChanged": "The native Antigravity account changed. Select the account again in Accounts before launching agy."
       },
       "composer": {
         "send": "Send",
@@ -20608,7 +20614,10 @@
           "triedSearch": "Tried to search",
           "triedList": "Tried to list",
           "triedFetch": "Tried to fetch",
-          "triedSearchWeb": "Tried to search the web"
+          "triedSearchWeb": "Tried to search the web",
+          "task": "Task",
+          "scheduling": "Scheduling",
+          "scheduled": "Scheduled"
         },
         "runBrowserOne": "Used the browser",
         "runPlanOne": "Updated the plan",
@@ -21319,10 +21328,18 @@
         "switched": "Antigravity now uses {{method}}.",
         "switchFailed": "Topo couldn't change how Antigravity signs in. Try again.",
         "confirmTitle": "Switch to {{method}}?",
-        "confirmBody": "Antigravity chats running on this host restart. A reply in progress stops; your conversations stay."
+        "confirmBody": "Antigravity chats running on this host restart. A reply in progress stops; your conversations stay.",
+        "verifyGoogleAccount": "Verify Google account",
+        "googleVerificationHelp": "Google verification help",
+        "useGateway": "Use configured gateway",
+        "gatewayFound": "Configured for Antigravity on this host",
+        "askGateway": "Use the configured Antigravity gateway instead?"
       },
       "signInNotice": {
         "signedIn": "Signed in. Send again."
+      },
+      "steer": {
+        "unread": "Steer · waiting to be read"
       }
     },
     "tab": {
@@ -23346,7 +23363,13 @@
       "adcAuth": "AGY_ADC_AUTH is set, so agy and chats use gcloud · unset it to use a Google account",
       "adcAuthTerminal": "AGY_ADC_AUTH is set, so agy in the terminal uses gcloud · unset it to use a Google account",
       "googleLogin": "Google login",
-      "expiredUnused": "Expired {{date}} · not saved"
+      "expiredUnused": "Expired {{date}} · not saved",
+      "gateway": "Configured gateway",
+      "gatewayOption": "Your configured Antigravity gateway",
+      "selectedAccount": "the selected account",
+      "terminalAccountFallbackActual": "Antigravity opened on {{account}}",
+      "terminalAccountFallbackCurrent": "Antigravity opened without switching accounts",
+      "terminalAccountFallbackDescription": "Couldn't use {{selected}}: {{reason}}"
     },
     "claude": {
       "added": "Account added. Select it to use it for the next Claude you start.",
@@ -23460,6 +23483,16 @@
       "matchCount": "{{value0}} of {{value1}}",
       "clear": "Clear search",
       "clearButton": "Clear"
+    },
+    "rename": {
+      "title": "Rename account",
+      "description": "Only the name Topo shows changes. Leave it blank to show {{email}}.",
+      "label": "Display name",
+      "reset": "Reset to default",
+      "cancel": "Cancel",
+      "save": "Save",
+      "action": "Rename",
+      "unsupportedHost": "Update Topo on {{host}} to change this setting there."
     }
   },
   "fileSearch": {

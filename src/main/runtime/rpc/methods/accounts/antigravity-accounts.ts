@@ -58,6 +58,7 @@ import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp
 import { getProfileUserDataPath } from '../../../../topo-profiles/profile-storage-paths'
 import type { AntigravityChatSignInHost } from '../../../../antigravity/antigravity-chat-sign-in'
 import { ANTIGRAVITY_LOGIN_METHODS } from './antigravity-login-methods'
+import { antigravityAccountRenameMethod } from './antigravity-account-rename'
 import { agyGoogleSignInEnv } from '../../../../antigravity/antigravity-chat-credential'
 
 const stopLiveChats = () => stopStructuredAgentChats('antigravity', 'Antigravity')
@@ -111,7 +112,7 @@ const agySignInHost = (runtime: TopoRuntimeService): AntigravityChatSignInHost =
     return { command: input.command, env: agyGoogleSignInEnv(input.env, input.envToDelete) }
   },
   beforeSignedIn: () => {
-    forgetAgyLogin()
+    forgetAgyLogin(runtime, { signedIn: true })
     // A new login with no new selection: idle chats start again on it.
     restartIdleAgyChats({ runtime: 'host' })
   },
@@ -158,6 +159,26 @@ const accountsAnswer =
       await operation(await getAntigravityAccountService(target))
     )
 
+async function applyApiKeyChange(
+  runtime: TopoRuntimeService,
+  mutate: () => Promise<void>,
+  saved: boolean
+): Promise<ReturnType<typeof apiKeyStatus>> {
+  await mutate()
+  onAntigravityChatApiKeyChanged()
+  agentModelCatalogStore.expireAgent('antigravity')
+  const current = antigravityChatSignIn.get().value
+  if (saved) {
+    agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
+    antigravityChatSignIn.set({ ...current })
+  } else {
+    // A cleared key invalidates the catalog's sign-in verdict without claiming a settled auth change.
+    antigravityChatSignIn.set({ ...current, invalidation: (current.invalidation ?? 0) + 1 })
+  }
+  await restartLiveKeyChats(runtime)
+  return apiKeyStatus(runtime)
+}
+
 export const ANTIGRAVITY_ACCOUNT_METHODS = [
   defineMethod({
     name: 'accounts.antigravityList',
@@ -196,6 +217,7 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
         await (await getAntigravityAccountService(target)).removeAccount(accountId)
       )
   }),
+  antigravityAccountRenameMethod,
   defineMethod({
     name: 'accounts.antigravityChatSignInStart',
     permission: 'accounts-admin',
@@ -297,26 +319,13 @@ export const ANTIGRAVITY_ACCOUNT_METHODS = [
     name: 'accounts.antigravityChatApiKeySave',
     permission: 'accounts-admin',
     params: AntigravityChatApiKeySaveParams,
-    handler: async ({ apiKey }, ctx) => {
-      await storeAntigravityChatApiKey(apiKey)
-      onAntigravityChatApiKeyChanged()
-      agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
-      antigravityChatSignIn.set({ ...antigravityChatSignIn.get().value })
-      await restartLiveKeyChats(ctx.runtime)
-      return apiKeyStatus(ctx.runtime)
-    }
+    handler: ({ apiKey }, ctx) =>
+      applyApiKeyChange(ctx.runtime, () => storeAntigravityChatApiKey(apiKey), true)
   }),
   defineMethod({
     name: 'accounts.antigravityChatApiKeyClear',
     permission: 'accounts-admin',
     params: null,
-    handler: async (_, ctx) => {
-      await clearAntigravityChatApiKey()
-      onAntigravityChatApiKeyChanged()
-      agentModelCatalogStore.clearAgentUnavailable('antigravity', 'notSignedIn')
-      antigravityChatSignIn.set({ ...antigravityChatSignIn.get().value })
-      await restartLiveKeyChats(ctx.runtime)
-      return apiKeyStatus(ctx.runtime)
-    }
+    handler: (_, ctx) => applyApiKeyChange(ctx.runtime, clearAntigravityChatApiKey, false)
   })
 ] as const

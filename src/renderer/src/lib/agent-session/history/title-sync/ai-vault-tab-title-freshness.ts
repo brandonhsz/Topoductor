@@ -1,4 +1,7 @@
-import { AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY } from '../../../../../../shared/ai-vault/contracts/ai-vault-runtime-capabilities'
+import {
+  AI_VAULT_ANTIGRAVITY_SESSION_TITLES_RUNTIME_CAPABILITY,
+  AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY
+} from '../../../../../../shared/ai-vault/contracts/ai-vault-runtime-capabilities'
 import { lastVerifiedRuntimeStatus } from '../../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import { getDecorativeAgentTitleSignature } from '../../../../../../shared/agent-status/title/agent-decorative-title-signature'
 import { parsePaneKey } from '../../../../../../shared/workspace-layout/stable-pane-id'
@@ -21,19 +24,43 @@ export function supportsSessionTitleRefresh(
   const host = request.executionHostId
   return (
     host === 'local' ||
-    (host.startsWith('runtime:') && runtimeSupportsSessionTitleRefresh(state, host.slice(8)))
+    (host.startsWith('runtime:') &&
+      runtimeHasCapability(state, host.slice(8), AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY))
   )
 }
 
-function runtimeSupportsSessionTitleRefresh(state: AppState, environmentId: string): boolean {
+function runtimeHasCapability(state: AppState, environmentId: string, capability: string): boolean {
   return Boolean(
     lastVerifiedRuntimeStatus(
       state.runtimeStatusByEnvironmentId?.get(environmentId)
-    )?.capabilities?.includes(AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY)
+    )?.capabilities?.includes(capability)
   )
 }
 
-/** Execution hosts whose title-refresh support flipped. Host-status pings arrive constantly, so callers check this
+/** Older paired hosts reject `antigravity` in `aiVault.resolveSessionTitles`; skip until advertised. */
+export function supportsAiVaultTitleRequest(
+  state: AppState,
+  request: AiVaultTitleRequest
+): boolean {
+  if (request.agent !== 'antigravity' || request.executionHostId === 'local') {
+    return true
+  }
+  return (
+    request.executionHostId.startsWith('runtime:') &&
+    runtimeHasCapability(
+      state,
+      request.executionHostId.slice(8),
+      AI_VAULT_ANTIGRAVITY_SESSION_TITLES_RUNTIME_CAPABILITY
+    )
+  )
+}
+
+const HOST_TITLE_CAPABILITIES = [
+  AI_VAULT_SESSION_TITLE_REFRESH_RUNTIME_CAPABILITY,
+  AI_VAULT_ANTIGRAVITY_SESSION_TITLES_RUNTIME_CAPABILITY
+]
+
+/** Execution hosts whose title-refresh or agent support flipped. Host-status pings arrive constantly, so callers check this
  * before paying for a full tab/conversation catalog walk. */
 export function changedTitleRefreshHosts(state: AppState, previous: AppState): Set<string> {
   const changed = new Set<string>()
@@ -45,8 +72,11 @@ export function changedTitleRefreshHosts(state: AppState, previous: AppState): S
   for (const environmentId of new Set([...(current?.keys() ?? []), ...(prior?.keys() ?? [])])) {
     if (
       current?.get(environmentId) !== prior?.get(environmentId) &&
-      runtimeSupportsSessionTitleRefresh(state, environmentId) !==
-        runtimeSupportsSessionTitleRefresh(previous, environmentId)
+      HOST_TITLE_CAPABILITIES.some(
+        (capability) =>
+          runtimeHasCapability(state, environmentId, capability) !==
+          runtimeHasCapability(previous, environmentId, capability)
+      )
     ) {
       changed.add(`runtime:${environmentId}`)
     }

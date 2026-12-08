@@ -1,5 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import type { AntigravityAccountState } from '../../shared/antigravity-account-types'
+import { renameAntigravityVaultAccount } from './native-account-rename'
+import {
+  reportAntigravitySwitch,
+  type AntigravityAccountSwitchedCallback
+} from './native-account-switch-callback'
 import {
   parseAntigravityNativeCredential,
   type AntigravityNativeCredential
@@ -40,6 +45,8 @@ export class AntigravityAccountService {
   // Queued or running operations that may wait on a keychain dialog.
   private prompting = 0
   private readonly logins: AntigravityLoginReader
+  readonly renameAccount = (id: string, name: string | null) =>
+    this.serialize(async () => renameAntigravityVaultAccount(this.store, id, name), false)
   private readonly rewrittenLogins = new saved.AntigravityRewrittenLoginIdentity(
     () => this.lookupIdentity,
     () => this.now()
@@ -53,9 +60,7 @@ export class AntigravityAccountService {
     // Only the host's service restores at launch; absent, launches still refuse a moved login.
     private readonly launchRestore?: AntigravityLaunchRestore
   ) {
-    this.logins = new AntigravityLoginReader(backend, store, (account, login) =>
-      this.matches(account, login)
-    )
+    this.logins = new AntigravityLoginReader(backend, store, (a, b) => this.matches(a, b))
   }
 
   /** Resolves once every account operation queued before it has finished. */
@@ -91,14 +96,6 @@ export class AntigravityAccountService {
       selectedAccountId: vault.selectedAccountId,
       accountIds: vault.accounts.map((account) => account.id)
     }
-  }
-
-  /** The saved account agy's login holds; only where reading it raises no dialog (Windows). */
-  readLoginHolder(): Promise<string | null> {
-    return this.serialize(async () => {
-      const { vault, current } = await this.reconcile()
-      return current ? this.logins.view(vault, current).accountId : null
-    }, false)
   }
 
   /** Reads agy's login even where that may raise a keychain dialog; only for an explicit request. */
@@ -149,7 +146,7 @@ export class AntigravityAccountService {
    *  with the selection it replaced (read in this serialized step, so each sees its own). */
   selectAccount(
     id: string,
-    switched?: (previous: string | null) => void
+    switched?: AntigravityAccountSwitchedCallback
   ): Promise<AntigravityAccountState> {
     return this.serialize(async () => {
       const { vault, current } = await this.reconcile(id)
@@ -157,8 +154,9 @@ export class AntigravityAccountService {
       if (!selected) {
         throw new Error('Antigravity account was not found.')
       }
+      const native = current && vault.accounts.find((entry) => this.matches(entry, current))?.id
       const { readback } = await this.switchNative(selected, current, () =>
-        switched?.(vault.selectedAccountId ?? null)
+        reportAntigravitySwitch(switched, id, vault.selectedAccountId, native)
       )
       const latest = this.store.read()
       if (
@@ -241,9 +239,7 @@ export class AntigravityAccountService {
       if (!vault.selectedAccountId || (selected && current && this.matches(selected, current))) {
         return vault.selectedAccountId ?? ''
       }
-      // Each running agy writes its own login back to the one native slot on every token refresh.
-      // Exactly one saved account holding it (reconcile just saved it) restores the selection, as
-      // best effort as selecting: the native store has no compare-and-swap.
+      // Running agys rewrite the one native slot on refresh; only a single saved holder restores it.
       const holders = current ? vault.accounts.filter((entry) => this.matches(entry, current)) : []
       if (!selected || holders.length !== 1 || !this.launchRestore) {
         throw new Error(

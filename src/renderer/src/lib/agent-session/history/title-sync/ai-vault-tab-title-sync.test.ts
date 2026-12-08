@@ -239,4 +239,39 @@ describe('AI Vault tab title sync', () => {
       vi.useRealTimers()
     }
   })
+
+  it('resolves Antigravity titles locally and skips remote hosts that do not advertise them', async () => {
+    const local = makeState({
+      agent: 'antigravity',
+      executionHostId: 'local',
+      worktreeId: 'wt-1',
+      path: '/repo'
+    })
+    const stopLocal = startAiVaultTabTitleSync({
+      ...local,
+      resolveSessionTitles: async () => titleResult('antigravity', 'Agy title')
+    })
+    try {
+      await vi.waitFor(() =>
+        expect(local.getState().tabsByWorktree['wt-1'][0].aiVaultTitle?.title).toBe('Agy title')
+      )
+    } finally {
+      stopLocal()
+    }
+
+    const remote = makeState({
+      agent: 'antigravity',
+      executionHostId: 'runtime:server-1',
+      worktreeId: 'wt-1',
+      path: '/repo'
+    })
+    const resolveSessionTitles = vi.fn(async () => titleResult('antigravity', 'Remote title'))
+    const stopRemote = startAiVaultTabTitleSync({ ...remote, resolveSessionTitles })
+    try {
+      await new Promise((resolve) => setTimeout(resolve, 0))
+      expect(resolveSessionTitles).not.toHaveBeenCalled()
+    } finally {
+      stopRemote()
+    }
+  })
 })

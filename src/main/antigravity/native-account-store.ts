@@ -3,6 +3,7 @@ import { dirname } from 'node:path'
 import { getSecretStore } from '../../shared/secret-store'
 import { writeCredentialFileAtomic } from '../credentials/integration-credential-file'
 import type { AntigravityAccountSummary } from '../../shared/antigravity-account-types'
+import { MANAGED_ACCOUNT_DISPLAY_NAME_MAX_LENGTH } from '../../shared/agent-accounts/managed-account-display-names'
 import { parseAntigravityNativeCredential } from './native-credential-codec'
 import { readPrivateWindowsFile } from '../../shared/secure-storage/secure-path-windows-acl'
 
@@ -57,6 +58,16 @@ function isAccount(value: unknown): value is StoredAntigravityAccount {
 
 const nullableString = (value: unknown): boolean => value === null || typeof value === 'string'
 
+function sanitizeStoredDisplayName(value: unknown): string | undefined {
+  if (typeof value !== 'string') {
+    return undefined
+  }
+  const trimmed = value.trim()
+  return trimmed.length > 0 && trimmed.length <= MANAGED_ACCOUNT_DISPLAY_NAME_MAX_LENGTH
+    ? trimmed
+    : undefined
+}
+
 function isVerifiedLogin(value: unknown): value is VerifiedAntigravityLogin {
   return (
     isRecord(value) &&
@@ -93,6 +104,8 @@ export function createEncryptedAntigravityAccountStore(
         return { accounts: [], selectedAccountId: null }
       }
       requireProtection()
+      let stage: 'file access' | 'decryption' | 'JSON parsing' | 'account validation' =
+        'file access'
       try {
         const stat = lstatSync(path)
         if (
@@ -109,7 +122,11 @@ export function createEncryptedAntigravityAccountStore(
         if (!raw) {
           throw new Error('vault disappeared')
         }
-        const value: unknown = JSON.parse(getSecretStore().decryptString(raw))
+        stage = 'decryption'
+        const decrypted = getSecretStore().decryptString(raw)
+        stage = 'JSON parsing'
+        const value: unknown = JSON.parse(decrypted)
+        stage = 'account validation'
         if (
           !isRecord(value) ||
           !Array.isArray(value.accounts) ||
@@ -141,8 +158,14 @@ export function createEncryptedAntigravityAccountStore(
         return {
           // Older builds cached quota readings in `usage`; drop them so the next write removes them.
           accounts: value.accounts.map(
-            ({ usage: _usage, ...account }: StoredAntigravityAccount & { usage?: unknown }) =>
-              account
+            ({
+              usage: _usage,
+              displayName,
+              ...account
+            }: StoredAntigravityAccount & { usage?: unknown; displayName?: unknown }) => {
+              const validDisplayName = sanitizeStoredDisplayName(displayName)
+              return { ...account, ...(validDisplayName ? { displayName: validDisplayName } : {}) }
+            }
           ),
           selectedAccountId: value.selectedAccountId,
           // A malformed cache only costs a read on request, so it never fails the vault.
@@ -165,7 +188,7 @@ export function createEncryptedAntigravityAccountStore(
         }
       } catch {
         throw new Error(
-          'Antigravity account snapshots could not be read; the existing vault was preserved.'
+          `Antigravity account snapshots could not be read (failed stage: ${stage}); the existing vault was preserved.`
         )
       }
     },

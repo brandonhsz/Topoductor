@@ -23,8 +23,7 @@ import {
 } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { createAcpOwnershipReader } from './acp-ownership-reader'
 import type { AcpTextDrop } from '../timeline/acp-turn-messages'
-
-const BACKPRESSURE_RETRY_MS = 250
+import { AcpLaneBackpressure } from './acp-lane-backpressure'
 
 // Publish child-work evidence only after preceding journal events commit.
 type OwnershipPublication = { type: 'ownership.publish'; publish: () => void }
@@ -55,7 +54,7 @@ export class AcpStructuredLane {
   private readonly backlog: (ProviderTimelineEvent | SubagentWork | OwnershipPublication)[] = []
   private readonly turnWatchers = new Set<() => void>()
   private readonly requestIdentity: ReturnType<typeof createLegacyProviderTimelineIdentityScheme>
-  private retryTimer: ReturnType<typeof setTimeout> | null = null
+  readonly backpressure = new AcpLaneBackpressure()
   private failed = false
   private ended = false
   private disposed = false
@@ -177,8 +176,8 @@ export class AcpStructuredLane {
       return
     }
     this.disposed = true
+    this.backpressure.close()
     this.translator.dispose()
-    this.clearRetry()
     this.backlog.length = 0
     this.assembler.dispose()
     this.notifyTurnWatchers()
@@ -190,7 +189,7 @@ export class AcpStructuredLane {
   }
 
   private drain(): void {
-    this.clearRetry()
+    this.backpressure.clearRetry()
     while (this.backlog.length > 0 && !this.failed && !this.disposed) {
       const event = this.backlog[0]
       if (event.type === 'ownership.publish') {
@@ -236,6 +235,9 @@ export class AcpStructuredLane {
         this.deps.onInputAccepted(event.clientMessageId)
       }
     }
+    if (this.backlog.length === 0 && !this.failed && !this.disposed) {
+      this.backpressure.clearBackpressure()
+    }
     this.notifyTurnWatchers()
   }
 
@@ -250,10 +252,11 @@ export class AcpStructuredLane {
 
   private refused(reason: string): void {
     if (reason === 'backpressure') {
-      this.retryTimer = setTimeout(() => this.drain(), BACKPRESSURE_RETRY_MS)
+      this.backpressure.scheduleRetry(() => this.drain())
       return
     }
     this.failed = true
+    this.backpressure.close()
     this.translator.dispose()
     this.backlog.length = 0
     this.notifyTurnWatchers()
@@ -322,12 +325,5 @@ export class AcpStructuredLane {
       generation: this.deps.generation,
       ...drop
     })
-  }
-
-  private clearRetry(): void {
-    if (this.retryTimer) {
-      clearTimeout(this.retryTimer)
-      this.retryTimer = null
-    }
   }
 }

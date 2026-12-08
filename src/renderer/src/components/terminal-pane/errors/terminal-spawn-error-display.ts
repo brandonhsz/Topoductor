@@ -1,6 +1,7 @@
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
 import { resolveClientEnvironmentFooter } from '@/lib/client-environment-info'
+import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../../shared/agent-accounts/antigravity/antigravity-launch-messages'
 import {
   LEGACY_PTY_ALLOCATION_HINT,
   LEGACY_TERMINAL_PROCESS_LIMIT_HINT,
@@ -10,8 +11,14 @@ import {
   TERMINAL_SPAWN_ISSUE_REQUEST
 } from '../../../../../shared/terminal/pty/lifecycle/terminal-spawn-error-copy'
 
-/** Swaps the host's English resource-limit hints for the viewer's locale. */
+/** Localizes recognized host spawn errors for the viewer. */
 export function localizeTerminalSpawnHints(error: string, t: Translate = translate): string {
+  if (error === ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED) {
+    return t(
+      'components.native-chat.notices.antigravityNativeAccountChanged',
+      ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED
+    )
+  }
   const ptyAllocation = t(
     'auto.components.terminal.pane.TerminalErrorToast.ptyAllocationLimit',
     PTY_ALLOCATION_HINT

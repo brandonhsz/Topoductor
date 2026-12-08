@@ -5,6 +5,7 @@ import { AGENT_SESSION_COMPACTION_SKIPPED_PRESENTATION } from '../../agent-sessi
 import { AGENT_SESSION_HOOK_SENT_BACK_PRESENTATION } from '../../agent-session/journal/agent-session-hook-outcome'
 import { AGENT_SESSION_TOPO_STOP_PRESENTATION } from '../../agent-session/lifecycle/agent-session-topo-stop'
 import { AGENT_SESSION_TURN_NOTICE_PRESENTATION } from '../../agent-session/journal/agent-session-turn-notice'
+import { isAgentSessionReplyBoundaryBlock } from '../../agent-session/journal/agent-session-reply-boundary'
 import { nativeChatRowRendersContent } from './native-chat-row-content'
 import { isStoppedBeforeStartBlock } from '../native-chat-stopped-before-start'
 import { nativeChatRowRendersProse } from '../native-chat-trailing-run'
@@ -30,7 +31,7 @@ export type NativeChatTurnFoldRow = {
   reportsFailure: boolean
   /** Plans and turn notices remain visible independently of the agent's answer. */
   explainsTurn: boolean
-  /** A Stop hook sent the agent back after it answered, so the prose before this row is an answer too. */
+  /** A Stop hook's send-back or a reply boundary ends the reply before it, so that prose is an answer too. */
   sendsBack: boolean
 }
 
@@ -88,7 +89,8 @@ function deriveTurnFoldRow(
     ),
     sendsBack: message.blocks.some(
       (block) =>
-        block.type === 'text' && block.presentation === AGENT_SESSION_HOOK_SENT_BACK_PRESENTATION
+        isAgentSessionReplyBoundaryBlock(block) ||
+        (block.type === 'text' && block.presentation === AGENT_SESSION_HOOK_SENT_BACK_PRESENTATION)
     )
   }
 }

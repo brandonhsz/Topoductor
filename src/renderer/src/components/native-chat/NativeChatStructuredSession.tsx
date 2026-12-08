@@ -183,11 +183,11 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
   const promptsUnanswerable = pendingPromptsAllUnanswerableHere(controller.prompts)
   const composerShown = (prompt === null || promptsUnanswerable) && readFailure?.final !== true
   // An owned prompt keeps its card; otherwise a missing program leaves the composer disabled.
+  const sessionActive = hostExecution.phase === 'ready' || controller.turnId !== null
   const installLayout = viewState.kind === 'empty' ? 'hero' : 'strip'
-  const install = useNativeChatInstallSlot(props, agentLabel, installLayout)
+  const install = useNativeChatInstallSlot(props, agentLabel, installLayout, sessionActive)
   const canMention = composerShown && install.unavailableHint === undefined
   const approval = prompt?.body.kind === 'approval' ? chatApprovalFromJournal(prompt.body) : null
-  const cancelPrompt = () => cancelStructuredPrompt(controller, prompt)
   const rootInput = useNativeChatRootInputRouting({
     tabId: props.tabId,
     rootRef,
@@ -365,7 +365,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                 void promptResponse.respond(prompt, { kind: 'option', optionId })
               }
               isSubmitting={promptResponse.holds(prompt)}
-              onCancel={cancelPrompt}
+              onCancel={() => cancelStructuredPrompt(controller, prompt)}
               shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
             />
           ) : null}
@@ -375,7 +375,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               questions={agentSessionPromptQuestions(questionBody)}
               onAnswer={(response) => void promptResponse.respond(prompt, response)}
               isSubmitting={promptResponse.holds(prompt)}
-              onCancel={cancelPrompt}
+              onCancel={() => cancelStructuredPrompt(controller, prompt)}
               shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}
               answerInputRef={questionAnswerInputRef}
             />

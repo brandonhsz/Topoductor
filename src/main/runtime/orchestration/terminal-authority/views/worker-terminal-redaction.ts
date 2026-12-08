@@ -225,3 +225,10 @@ export function replaceWrappedDispatchCapabilities(
   })
   return { value: replaced, redacted, wrapped }
 }
+
+/** Serializes a JSON payload after masking inline and newline-split dispatch capabilities in string values. */
+export function stringifyRedactedPayload(payload: Record<string, unknown>): string {
+  return JSON.stringify(payload, (_key, value: unknown) =>
+    typeof value === 'string' ? replaceWrappedDispatchCapabilities(value).value : value
+  )
+}

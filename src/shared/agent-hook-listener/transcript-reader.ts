@@ -10,10 +10,12 @@ import {
 
 export const TRANSCRIPT_CHUNK_BYTES = 64 * 1024
 export const TRANSCRIPT_MAX_SCAN_BYTES = 4 * 1024 * 1024
+
 /** Read origin evidence from the first record only; later user records cannot establish root ownership. */
 export function readFirstTranscriptRecord(transcriptPath: string): unknown {
   try {
-    const fd = openSync(transcriptPath, 'r')
+    // O_NONBLOCK prevents blocking on a FIFO; positioned readSync then fails immediately with ESPIPE.
+    const fd = openSync(transcriptPath, REGULAR_FILE_OPEN_FLAGS)
     try {
       const chunks: Buffer[] = []
       let bytesRead = 0
@@ -27,6 +29,9 @@ export function readFirstTranscriptRecord(transcriptPath: string): unknown {
         }
         bytesRead += count
         const chunk = buffer.subarray(0, count)
+        if (chunk.includes(0)) {
+          return undefined
+        }
         const newline = chunk.indexOf(10)
         chunks.push(newline === -1 ? chunk : chunk.subarray(0, newline))
         if (newline !== -1) {

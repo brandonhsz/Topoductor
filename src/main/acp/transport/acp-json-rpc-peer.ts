@@ -127,6 +127,7 @@ export class AcpJsonRpcPeer {
       return Promise.reject(error)
     }
     const id = this.nextId++
+    options.onId?.(id)
     const controller = new AbortController()
     return new Promise((resolve, reject) => {
       const settle = (response: AcpResponse): void => {
@@ -165,14 +166,11 @@ export class AcpJsonRpcPeer {
     })
   }
 
-  notify(method: string, params: unknown): Promise<void> {
-    return this.send({ jsonrpc: '2.0', method, params })
-  }
+  notify = (method: string, params: unknown): Promise<void> =>
+    this.send({ jsonrpc: '2.0', method, params })
 
   /** Aborts signals; handlers still own replies. */
-  cancelIncomingRequests(): void {
-    this.incoming.cancel()
-  }
+  cancelIncomingRequests = (): void => this.incoming.cancel()
 
   close(error: Error = new AcpConnectionClosedError()): void {
     this.shutdown(error, false)

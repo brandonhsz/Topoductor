@@ -224,5 +224,43 @@ y bots, i18n de upstream.
 - [x] Borrado de sesiones Antigravity en ai-vault con testigo; carrusel de imágenes en markdown.
 - [~] Fuera del lote: actualizar el CLI de agy desde la app y la comprobación de uso obsoleto
   (#53790).
-- [ ] CI verde y merge.
-- [ ] Siguiente: posterior a `81406091854` (las dependencias faltantes suben a ~750).
+- [x] CI verde y merge (#79).
+- [x] Siguiente: posterior a `81406091854` (Lote 13).
+
+## Lote 13 — upstream `81406091854` → `e0c3a9a22d1` (2026-12-05)
+
+Se corta antes de #57925/#57909, donde las dependencias faltantes suben de ~280 a ~750.
+Excluidos: equipos compartidos (13fd109d4b2), layout owner (034dfff56e4, b2d547757a3), vuelta de
+Gemini CLI (Topo ya lo tiene), consentimiento de hooks (81fbafab40c, 698d7b45dde), cooldown de
+cuentas (f696224dc28) y entrega de tareas a workers en Windows (0e8f899bced).
+Verificado en local (typecheck y tests afectados en esta Mac y la Mac mini), no en Actions.
+
+- [x] Subagentes y workers de Swarm de Antigravity en el chat nativo.
+- [x] Approve for me (modo auto) con verificación al arrancar.
+- [x] Transcripts de agy leídos fuera del event loop; `agent.tool.after` para Antigravity.
+- [x] Login de agy: credenciales vencidas, gateways propios, sondas aisladas, verificación de cuenta.
+- [x] toolPermission y `--add-dir`, cwd local para WSL UNC, variantes de modelo con dos puntos.
+- [x] AI vault: transcripts de Hub, IDE y por chunks; títulos de sesiones agy.
+- [x] Proxy del sistema para el uso de agy; permiso de sandbox de Antigravity en orquestación.
+- [~] Fuera del lote: servidor ACP compartido entre chats (requiere relay), buzón y preparación de
+  agy en la terminal, cambio automático de cuenta, menú de cuentas en Usage, workspace desde
+  `conversation_summaries.db`, escritura asíncrona de credenciales.
+- [x] Merge (#86).
+- [x] Siguiente: posterior a `e0c3a9a22d1` (Lote 14).
+
+## Lote 14 — upstream `e0c3a9a22d1` → `0c8ff2814d0` (2026-12-08)
+
+Solo los commits de Antigravity cuya infraestructura existe en Topo. Verificado en local (esta Mac y
+la Mac mini), no en Actions.
+
+- [x] Nombres de cuentas de Antigravity (RPC `accounts.antigravityRename`, CLI y Settings).
+- [x] Preparación de la cuenta de agy al lanzar la terminal (etapa spawn-options) con aviso.
+- [x] Modelo configurado en listado/catálogo, restauración del modelo al reanudar o cambiar backend.
+- [x] Plan estructurado, contexto antepuesto, rechazo de prompt con sign-in, preguntas de agy.
+- [x] Lista de tareas con estados skipped/failed (desktop y mobile), filas de herramientas agy, steer sin leer.
+- [x] BOM en `settings.json` de agy, testigos de borrado por chunks, PRs Gitea/Azure en WSL.
+- [~] Fuera del lote: journal (reconciliación de transcripts, FTS, Continue-in-chat completo),
+  slots de copia por chat, steer a media respuesta, `send --interrupt`, retención de mailbox,
+  cambio automático de cuenta, uso por cuenta en la barra de estado, bots, session store de agy.
+- [x] Merge (#87).
+- [ ] Siguiente: el resto de upstream requiere journal, relay y session store compartido.
