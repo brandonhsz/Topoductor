@@ -1,4 +1,4 @@
-import { withArtifactCapture } from '../../artifacts/claude/claude-artifact-structured-frames'
+import { withClaudeFrameObservers } from './claude-structured-working-paths'
 import { dispatchClaudeCommand } from './claude-structured-command-dispatch'
 import { AgentSessionAcquisitionRootExitObservedError } from '../../native-chat/agent-session-wire/acquisition/structured-agent-session-acquisition-errors'
 import { claudeAcquireFailure } from '../claude-startup-failure'
@@ -94,7 +94,9 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
         publish: start.publish,
         deliver: (attempt, sessionId, event) =>
           deliverClaudeConnectionEvent(this.sessions, this.exits, attempt, sessionId, event),
-        emit: withArtifactCapture(input, (session, _events, event) => this.emit(session, event)),
+        emit: withClaudeFrameObservers(input, (session, _events, event) =>
+          this.emit(session, event)
+        ),
         handleExit: (sessionId, attempt, error) =>
           observeClaudeSessionExit(this.exitLifecycle, sessionId, attempt, error),
         finishClose: (sessionId, attempt) =>
