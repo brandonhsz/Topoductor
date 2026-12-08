@@ -233,6 +233,7 @@ export function planSidebarFeedRows(
     projectOrderBy: view.projectOrderBy,
     lineageById,
     lineageParentIdentities: index.lineageParentIdentities,
+    isDelegatedChild: (worktree) => factsOf(worktree)?.delegated === true,
     worktreeMap,
     nestLineage: true,
     projectGroups: visibleProjectGroups,

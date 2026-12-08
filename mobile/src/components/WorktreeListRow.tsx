@@ -15,6 +15,7 @@ import type { WorktreeStatus } from '../../../src/shared/worktree-status-rollup'
 import { areStructurallyEqual } from '../worktree/structural-equality'
 import { projectGroupRowIndent } from '../worktree/project-group-indent'
 import { getWorktreeMetaGlyphPresence } from '../worktree/worktree-meta-glyph-presence'
+import { lineageChildChipLabel } from '../worktree/lineage-child-chip-label'
 import { AgentSpinner } from './AgentSpinner'
 import { HostKindIcon } from './HostKindIcon'
 import { MobileRepoIcon } from './MobileRepoIcon'
@@ -247,9 +248,7 @@ function WorktreeListRowComponent({
             )}
             <GitBranch size={12} color={colors.textSecondary} />
             <Text style={styles.lineageToggleText}>
-              {count === 1
-                ? t('components.worktreeListRow.children_one', '{{count}} child', { count })
-                : t('components.worktreeListRow.children_other', '{{count}} children', { count })}
+              {lineageChildChipLabel(t, count, view.lineageDelegatedChildCount)}
             </Text>
           </Pressable>
         ) : null}

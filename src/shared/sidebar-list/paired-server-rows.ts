@@ -18,6 +18,7 @@ import type {
 } from '../worktree/lineage-types'
 import type { Worktree } from '../worktree/types'
 import { getWorkspaceRowKindFacts } from '../worktree/workspace-kinds'
+import { delegatedLineageFact } from '../worktree/delegated-lineage'
 import { openEnum } from '../zod-salvage'
 import { DEFAULT_WORKSPACE_STATUS_ID } from '../workspace-statuses'
 import { SMART_TIERS } from './sort-stamps'
@@ -57,6 +58,7 @@ const PairedServerWorkspaceRowSchema = z
       automationCreated: true,
       cliCreated: true,
       detachedHead: true,
+      delegated: true,
       recentAt: true,
       smartTier: true,
       smartAt: true
@@ -145,7 +147,8 @@ export function pairedServerRowOfWorktree(
     smartTier: worktree.smartTier,
     smartAt: worktree.smartAt,
     ...(crossStoreParent ? { crossStoreParent } : {}),
-    ...(workspaceLineage ? { workspaceLineage } : {})
+    ...(workspaceLineage ? { workspaceLineage } : {}),
+    ...delegatedLineageFact([lineage, workspaceLineage, crossStoreParent])
   }
 }
 
@@ -196,6 +199,7 @@ const ServerWorktreePsRowSchema = z.object({
   automationCreated: z.literal(true).optional().catch(undefined),
   cliCreated: z.literal(true).optional().catch(undefined),
   detachedHead: z.literal(true).optional().catch(undefined),
+  delegated: z.literal(true).optional().catch(undefined),
   lastActivityAt: z.number().optional().catch(undefined),
   smartTier: z.enum(SMART_TIERS).optional().catch(undefined),
   smartAt: z.number().optional().catch(undefined),

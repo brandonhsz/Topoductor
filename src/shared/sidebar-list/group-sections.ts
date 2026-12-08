@@ -17,6 +17,7 @@ import type { RenderableFolderWorkspace } from './folder-workspace-lanes'
 import type { ProjectGroupingIndex } from '../project-section-grouping'
 import {
   appendWorktreeRows,
+  type DelegatedChildPredicate,
   buildImportedWorktreesCardRow,
   buildNewExternalWorktreesInboxRow,
   buildPendingCreationRow
@@ -49,6 +50,7 @@ export type SectionAppendContext = {
   noticeHostContextLabelByRepoId: Map<string, NoticeHostContext> | undefined
   occurrencePlan: WorktreeOccurrencePlan<Worktree>
   folderPairByIdentity?: ReadonlyMap<string, RenderableFolderWorkspace>
+  isDelegatedChild?: DelegatedChildPredicate
 }
 
 function getProjectHeaderHostScope(
@@ -218,7 +220,8 @@ export function appendOrderedGroups(
         sectionKey: key,
         hostContextLabelByRepoId,
         hostContextLabelByWorktreeIdentity: mixedWorktreeHostContextLabels,
-        folderPairByIdentity: ctx.folderPairByIdentity
+        folderPairByIdentity: ctx.folderPairByIdentity,
+        isDelegatedChild: ctx.isDelegatedChild
       })
     }
   }

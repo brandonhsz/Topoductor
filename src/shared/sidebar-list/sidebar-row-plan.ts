@@ -1,11 +1,4 @@
-import type { FolderWorkspace } from '../folder-workspaces/folder-workspace-types'
-import type { ProjectGroup } from '../project-group-types'
-import type { Repo } from '../repo-types'
-import type { ProjectOrderBy } from '../ui-chrome-types'
-import type { WorktreeLineage } from '../worktree/lineage-types'
-import type { SidebarLineageParentIdentities } from './worktree-lineage-projection'
-import type { WorkspaceStatusDefinition, Worktree } from '../worktree/types'
-import type { ExecutionHostId } from '../execution-host'
+import type { Worktree } from '../worktree/types'
 import { ALL_GROUP_KEY, PINNED_GROUP_KEY } from './group-keys'
 import { appendOrderedGroups, type SectionAppendContext } from './group-sections'
 
@@ -15,11 +8,7 @@ import {
   getMixedWorktreeHostContextLabels,
   getNoticeHostContextLabels
 } from './host-labels'
-import {
-  buildProjectGroupingIndex,
-  getProjectGroupingForRepo,
-  type ProjectSectionModel
-} from '../project-section-grouping'
+import { buildProjectGroupingIndex, getProjectGroupingForRepo } from '../project-section-grouping'
 import {
   buildWorktreeOccurrencePlan,
   type WorktreeOccurrenceSection
@@ -40,54 +29,14 @@ import {
   getSidebarFolderOccurrences,
   isFolderLaneSectionKey
 } from './folder-workspace-occurrences'
-import type {
-  ImportedWorktreesCardCandidate,
-  NewExternalWorktreesInboxCandidate,
-  PendingCreationRef,
-  PinnedWorktreeDisplayPolicy,
-  RepoOfWorktree,
-  Row,
-  SidebarPRGroupReader,
-  WorktreeGroupBy
-} from './row-types'
+import type { PendingCreationRef, Row } from './row-types'
+import type { SidebarRowPlanInputs } from './sidebar-row-plan-inputs'
 import { orderMainWorktreeFirst } from './section-order'
 import { appendImportedWorktreeLines } from './imported-worktree-lines'
 import { withRepoSectionDisplayLabels } from '../project-section-order'
 import { buildOrderedGroups } from './worktree-grouping'
-import type { WorkspaceSortBy } from '../workspace-view/workspace-row-sort'
 
 type SidebarOccurrenceSection = WorktreeOccurrenceSection<Worktree> & { group: WorktreeGroupEntry }
-
-/** Everything the row builder reads. Pure data: no store, clock or client-specific state. */
-export type SidebarRowPlanInputs = {
-  groupBy: WorktreeGroupBy
-  sortBy: WorkspaceSortBy
-  /** Visible worktrees in the frozen sort order. */
-  worktrees: Worktree[]
-  repoMap: Map<string, Repo>
-  /** Defaults to repoMap's registration for the row's repo id. */
-  repoOfWorktree?: RepoOfWorktree
-  prGroupOf: SidebarPRGroupReader
-  repoOrder?: Map<string, number>
-  workspaceStatuses: readonly WorkspaceStatusDefinition[]
-  projectOrderBy: ProjectOrderBy
-  lineageById: Record<string, WorktreeLineage>
-  /** Parents resolved once over every visible store's complete rows; nesting reuses them. */
-  lineageParentIdentities?: SidebarLineageParentIdentities
-  worktreeMap: Map<string, Worktree>
-  nestLineage: boolean
-  projectGroups: readonly ProjectGroup[]
-  placeholderRepoIds: ReadonlySet<string>
-  importedWorktreesByRepo: ReadonlyMap<string, ImportedWorktreesCardCandidate>
-  newExternalWorktreesInboxByRepo: ReadonlyMap<string, NewExternalWorktreesInboxCandidate>
-  pendingCreations: readonly PendingCreationRef[]
-  projectGrouping?: ProjectSectionModel
-  folderWorkspaces: readonly FolderWorkspace[]
-  hostLabelById?: ReadonlyMap<string, string>
-  defaultHostId: ExecutionHostId
-  pinnedDisplayPolicy: PinnedWorktreeDisplayPolicy
-  filterRepoIds: readonly string[]
-}
 
 /** Plans the sidebar's sections once; `render` emits rows for a collapse state. */
 export function planSidebarRows(inputs: SidebarRowPlanInputs) {
@@ -103,6 +52,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     projectOrderBy,
     lineageById,
     lineageParentIdentities,
+    isDelegatedChild,
     worktreeMap,
     nestLineage,
     projectGroups,
@@ -240,7 +190,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       collapsedGroups,
       result,
       occurrencePlan,
-      mixedWorktreeHostContextLabels
+      mixedWorktreeHostContextLabels,
+      isDelegatedChild
     )
     const withImportedLines = (rows: Row[]): Row[] =>
       appendImportedWorktreeLines(rows, { importedWorktreesByRepo, defaultHostId, hostLabelById })
@@ -272,7 +223,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
             groupDepth: 0,
             sectionKey: ALL_GROUP_KEY,
             hostContextLabelByWorktreeIdentity: mixedWorktreeHostContextLabels,
-            folderPairByIdentity: folders.pairByIdentity
+            folderPairByIdentity: folders.pairByIdentity,
+            isDelegatedChild
           })
         }
       }
@@ -295,7 +247,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       mixedWorktreeHostContextLabels,
       noticeHostContextLabelByRepoId,
       occurrencePlan,
-      folderPairByIdentity: folders.pairByIdentity
+      folderPairByIdentity: folders.pairByIdentity,
+      isDelegatedChild
     }
 
     if (groupBy !== 'repo' || projectGroups.length === 0) {
