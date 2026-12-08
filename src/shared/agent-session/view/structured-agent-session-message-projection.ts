@@ -18,6 +18,7 @@ import { compareNativeChatTranscriptMessages } from '../../native-chat/transcrip
 import type { NativeChatMessage } from '../../native-chat/native-chat-types'
 import { dispatchWasWithdrawn } from '../requests/structured-agent-session-dispatch-rejection'
 import { projectStructuredItemsToNativeChat } from './structured-agent-session-projection'
+import { structuredAgentSessionUnreadSteers } from './structured-agent-session-unread-steers'
 import { isActionableStructuredAgentSessionPrompt } from './structured-agent-session-live-turn'
 import {
   agentSessionContextSequenceFor,
@@ -137,6 +138,7 @@ export function projectStructuredAgentSessionMessages(
       submission
     ])
   )
+  const unreadSteers = structuredAgentSessionUnreadSteers(visibleItems, submissions)
   const delivered: NativeChatMessage[] = []
   const held: NativeChatMessage[] = []
   const shownStopped = new Set<string>()
@@ -148,6 +150,7 @@ export function projectStructuredAgentSessionMessages(
         ? {
             ...row,
             deliveryState: submission.dispatchState,
+            ...(unreadSteers.has(row.id) ? { unreadSteer: true as const } : {}),
             ...(submission.queuedMessageId ? { queuedMessageId: submission.queuedMessageId } : {})
           }
         : row

@@ -3,7 +3,6 @@
 
 import { join } from 'node:path'
 import type { AcpLaunchSpec } from '../acp/launch/acp-launch-contract'
-import type { AcpSessionModelDiscovery } from '../acp/discovery/acp-model-discovery-policy'
 import {
   antigravityAgyTopoHomeRevision,
   antigravityChatRunsOnAgyHome,
@@ -45,11 +44,7 @@ import { AGY_HOST_SELECTION } from './agy-account-selection'
 import { reconcileAgyDirectLoginFromDisk } from './agy-login-store-snapshot'
 import { restoreSelectedAntigravityAccount } from './native-account-launch'
 import { clearStaleAgyOverrideAuthState } from './agy-acp-auth-state'
-import {
-  agentArgTerminatorIndex,
-  removeAgentArgOption
-} from '../../shared/agent-session/options/agent-session-option-agent-args'
-import { agyDiscoveryFolder, agyDiscoveryHomeArgs } from './agy-discovery-home'
+import { agySessionModelDiscovery } from './agy-session-model-discovery'
 import { antigravityChatNamingHome } from './antigravity-chat-naming-home'
 import { observeAntigravityChildSessions } from './antigravity-child-session-observer'
 import { AGY_CONVERSATION_BACKEND } from './agy-conversation-backend'
@@ -62,6 +57,7 @@ import {
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import {
   antigravityOwnPermissionGrantsFullAccess,
+  readAntigravityConfiguredModel,
   resolveAntigravityUserLaunchArgs
 } from './antigravity-cli-settings'
 import { resolveAntigravityProcessCwd } from './antigravity-process-cwd'
@@ -98,43 +94,6 @@ function scrubAgyHostEnvironment(
   return removed
 }
 
-// A session lists what a chat is offered; `agy models` can return a shorter fallback list. It runs
-// in a throwaway home so listing sessions stay out of agy's live conversation store.
-function agySessionModelDiscovery(pinnedHome?: string): AcpSessionModelDiscovery {
-  return {
-    kind: 'session',
-    listingNamesConfiguredModel: false,
-    inPrivateFolder: true,
-    createSessionFolder: agyDiscoveryFolder,
-    argsInSessionFolder: async (folder, args, env) => {
-      const kept = removeAgentArgOption(
-        'antigravity',
-        args,
-        [
-          '--gemini-dir',
-          '--gemini_dir',
-          '-gemini-dir',
-          '-gemini_dir',
-          '--app-data-dir',
-          '--app_data_dir',
-          '-app-data-dir',
-          '-app_data_dir'
-        ],
-        undefined,
-        'required'
-      )
-      const homeArgs = await agyDiscoveryHomeArgs(
-        folder,
-        pinnedHome ?? join(antigravityUserHome(env), '.gemini')
-      )
-      kept.splice(agentArgTerminatorIndex('antigravity', kept), 0, ...homeArgs)
-      return kept
-    },
-    // Its commands and skills differ per folder (`.agents/skills`), unlike its models.
-    listsCommandsInChatFolder: true
-  }
-}
-
 // agy on its own home uses its own Google login by default and a saved API key or Agent Platform
 // method via ACP `authenticate`, which agy persists, so a Google chat clears it before launch.
 const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
@@ -145,6 +104,7 @@ const ANTIGRAVITY_AGY_LAUNCH_SPEC = {
   userLaunchArgs: (tokens, env, cwd) =>
     resolveAntigravityUserLaunchArgs(tokens, antigravityUserHome(env), process.platform, cwd),
   ownPermissionGrantsFullAccess: (env) => antigravityOwnPermissionGrantsFullAccess(env),
+  configuredModel: (env) => readAntigravityConfiguredModel(env),
   // Match terminal and quota launches: a background updater steals focus on Windows (#27390)
   // and can replace agy mid-probe.
   env: { AGY_CLI_DISABLE_AUTO_UPDATE: 'true' },
@@ -253,6 +213,8 @@ const ANTIGRAVITY_AGY_TOPO_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
   dialectForAuth: undefined,
   authMethod: undefined,
   authMethodBeforeSession: undefined,
+  // Only agy's own home applies the host settings.json model; this home holds the saved method's.
+  configuredModel: undefined,
   onAuthObserved: (signedIn, launch) => {
     if (!launch.antigravityChatAuth || savedChatAuthUsesAgyLogin(launch.antigravityChatAuth)) {
       if (signedIn) {
@@ -262,7 +224,10 @@ const ANTIGRAVITY_AGY_TOPO_HOME_LAUNCH_SPEC: AcpLaunchSpec = {
       }
     }
   },
-  scrubEnvironment: scrubAgyTopoHomeEnvironment,
+  scrubEnvironment: (env, inherited, auth) =>
+    savedChatAuthIsPersonal(auth)
+      ? scrubAgyHostEnvironment(env, inherited)
+      : scrubAgyTopoHomeEnvironment(env, inherited, auth),
   dialect: ANTIGRAVITY_AGY_TOPO_HOME_DIALECT,
   account: antigravityAgyTopoAccount
 }

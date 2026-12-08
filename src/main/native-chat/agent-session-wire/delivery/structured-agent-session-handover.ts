@@ -19,6 +19,7 @@ import { agentSessionFailureWords } from '../../../../shared/agent-session/failu
 import { resolveHandover } from '../operations/structured-agent-session-operation-settlement'
 import { contextStructuredAgentSessionCurrentWork } from '../observations/structured-agent-session-current-work'
 import type { AgentSessionDispatchOutcome } from '../providers/structured-agent-session-adapter'
+import { agentSessionPrependedContext } from '../providers/structured-agent-session-dispatch-input'
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   handOverStructuredAgentSessionCommand,
@@ -134,6 +135,7 @@ export async function beginSubmissionHandover(
                       ctx,
                       clientMessageId,
                       carried ? withStoppedHistory(body, carried.messages) : body,
+                      body,
                       requestedAt,
                       submission.options,
                       queued,
@@ -228,6 +230,7 @@ async function dispatchSafely(
   ctx: AgentSessionHandoverContext,
   clientMessageId: string,
   body: AgentJournalMessageItem,
+  own: AgentJournalMessageItem,
   requestedAt: number,
   executionOptions: AgentSessionExecutionOptions | undefined,
   queued: boolean,
@@ -236,11 +239,13 @@ async function dispatchSafely(
   signal?: AbortSignal
 ): Promise<AgentSessionDispatchOutcome> {
   const { admitFreshInput } = ctx
+  const prependedContext = agentSessionPrependedContext(own, body)
   try {
     const outcome = await ctx.adapter.dispatch({
       sessionId: ctx.sessionId,
       clientMessageId,
       body,
+      ...(prependedContext ? { prependedContext } : {}),
       ...(executionOptions ? { executionOptions } : {}),
       ...(signal ? { signal } : {}),
       ...(admitFreshInput

@@ -14,6 +14,20 @@ import { forgetAgyLogin } from './agy-login-change'
 import { AgentModelCatalogUnavailableError } from '../../../../native-chat/agent-model-catalog/agent-model-catalog-unavailable'
 
 const agy = vi.hoisted(() => new Map<string, unknown>())
+const apiKeyOps = vi.hoisted(() => ({
+  saved: false,
+  save: vi.fn(async () => {
+    apiKeyOps.saved = true
+  }),
+  clear: vi.fn(async () => {
+    apiKeyOps.saved = false
+  })
+}))
+vi.mock('../../../../antigravity/antigravity-chat-api-key', () => ({
+  storeAntigravityChatApiKey: apiKeyOps.save,
+  clearAntigravityChatApiKey: apiKeyOps.clear,
+  readAntigravityChatApiKeyStatus: async () => ({ saved: apiKeyOps.saved, inEnvironment: false })
+}))
 vi.mock('../../../../antigravity/native-account-host', () => ({
   getAntigravityAccountService: async (target: { runtime: string }) => agy.get(target.runtime)
 }))
@@ -116,6 +130,46 @@ it('completed in-app Google sign-in keeps immediate auth detection and rechecks 
     ).toBe('signedIn')
   } finally {
     noteAgyLoginChanged()
+    antigravityChatSignIn.set({ auth: 'unknown', flow: null })
+  }
+})
+
+it('clearing the Gemini API key publishes an invalidation without clearing notSignedIn, while saving clears it', async () => {
+  const saveKey = eraseRpcMethods(ANTIGRAVITY_ACCOUNT_METHODS).find(
+    (method) => method.name === 'accounts.antigravityChatApiKeySave'
+  )!
+  const clearKey = eraseRpcMethods(ANTIGRAVITY_ACCOUNT_METHODS).find(
+    (method) => method.name === 'accounts.antigravityChatApiKeyClear'
+  )!
+  if ('stream' in saveKey || 'stream' in clearKey) {
+    throw new Error('api key methods stream')
+  }
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: API key handlers read settings from the runtime store.
+  const runtime = {
+    requireStore: () => ({
+      getSettings: () => ({ antigravityChatAuth: { method: 'oauth-personal' } })
+    })
+  } as unknown as RpcContext['runtime']
+  const [hostAgy] = antigravityHostCatalogFingerprints()
+  try {
+    antigravityChatSignIn.set({ auth: 'unknown', flow: null })
+    await store.refresh(hostAgy!, 'antigravity', () =>
+      Promise.reject(new AgentModelCatalogUnavailableError({ reason: 'notSignedIn' }))
+    )
+    const beforeClear = antigravityChatSignIn.get()
+    await clearKey.handler(undefined, { ...context, runtime })
+    const afterClear = antigravityChatSignIn.get()
+    expect(afterClear.revision).toBeGreaterThan(beforeClear.revision)
+    expect(afterClear.value.invalidation).toBe((beforeClear.value.invalidation ?? 0) + 1)
+    expect(store.failure(hostAgy!)?.unavailable?.reason).toBe('notSignedIn')
+
+    await saveKey.handler({ apiKey: 'test-key' }, { ...context, runtime })
+    const afterSave = antigravityChatSignIn.get()
+    expect(afterSave.revision).toBeGreaterThan(afterClear.revision)
+    expect(afterSave.value.invalidation).toBe(afterClear.value.invalidation)
+    expect(store.failure(hostAgy!)).toBeNull()
+  } finally {
+    store.clearAgentUnavailable('antigravity', 'notSignedIn')
     antigravityChatSignIn.set({ auth: 'unknown', flow: null })
   }
 })

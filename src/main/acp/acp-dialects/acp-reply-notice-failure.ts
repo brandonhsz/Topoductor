@@ -7,7 +7,8 @@ const replyTextSchema = lazyZodSchema(() =>
   z.object({
     update: z.object({
       sessionUpdate: z.literal('agent_message_chunk'),
-      content: z.object({ type: z.literal('text'), text: z.string() })
+      content: z.object({ type: z.literal('text'), text: z.string() }),
+      messageId: z.string().nullish()
     })
   })
 )
@@ -24,12 +25,15 @@ export function acpReplyNoticeFailure(
     notice: string
   ) =>
     | Partial<Pick<AcpTurnEnding, 'failureDetail' | 'failureFrame' | 'stopReason' | 'usageLimit'>>
-    | undefined
+    | undefined,
+  options?: { unkeyedOnly?: boolean }
 ): AcpDialectNotification | undefined {
-  const text =
-    method === 'session/update'
-      ? replyTextSchema.safeParse(params).data?.update.content.text
-      : undefined
+  const update =
+    method === 'session/update' ? replyTextSchema.safeParse(params).data?.update : undefined
+  if (!update || (options?.unkeyedOnly && update.messageId)) {
+    return undefined
+  }
+  const { text } = update.content
   if (!text || !notice.test(text)) {
     return undefined
   }

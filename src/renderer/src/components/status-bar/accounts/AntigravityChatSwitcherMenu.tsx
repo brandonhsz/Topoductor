@@ -19,6 +19,7 @@ import type {
   AntigravityAccountState,
   AntigravityAccountTarget
 } from '../../../../../shared/antigravity-account-types'
+import { getOptionalEmailAccountPrimaryLabel } from '../../../../../shared/agent-accounts/managed-account-display-names'
 import { useStatusBarMenuFocusHandoff } from '../ProviderDetailsMenu'
 import { AccountSwitchRowItem } from '../AccountSwitchRowItem'
 import { providerChatAccountControl, type ChatAccountAction } from '../ProviderAccountChatButton'
@@ -150,10 +151,16 @@ export function AntigravityChatSwitcherMenu({
         <div className="max-h-[min(300px,40vh)] overflow-y-auto pb-1 scrollbar-sleek">
           {accounts.map((account) => {
             const active = account.id === current
+            const label = getOptionalEmailAccountPrimaryLabel(
+              account,
+              t('accounts.antigravity.saved', 'Saved Google account')
+            )
+            const detail = account.email && label !== account.email ? account.email : undefined
             return (
               <AccountSwitchRowItem
                 key={account.id}
-                label={account.email ?? t('accounts.antigravity.saved', 'Saved Google account')}
+                label={label}
+                detail={detail}
                 active={active}
                 disabled={switching || active}
                 onSelect={(event) => {

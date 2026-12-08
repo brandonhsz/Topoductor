@@ -5,6 +5,7 @@ import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
 import { upsertTopoCreatedProjectTrustLevel } from '../../codex/trust/toml/config-toml-trust'
 import { runExclusivelyForCodexTrustConfig } from '../../codex/trust/toml/codex-trust-config-mutation-queue'
 import { recordTopoCreatedAntigravityTrust } from './antigravity-workspace-trust-ownership'
+import { parseJsonWithoutByteOrderMark } from './json-without-byte-order-mark'
 import type { TuiAgentConfig } from '../../../shared/agent-launch/catalog/tui-agent-config-types'
 
 export type AgentTrustPreset = NonNullable<TuiAgentConfig['preflightTrust']>
@@ -80,8 +81,7 @@ export function markAntigravityWorkspaceTrusted(
   let config: Record<string, unknown> = {}
   try {
     if (existsSync(configPath)) {
-      const raw = readFileSync(configPath, 'utf-8')
-      const parsed = JSON.parse(raw)
+      const parsed = parseJsonWithoutByteOrderMark(readFileSync(configPath, 'utf-8'))
       if (parsed && typeof parsed === 'object') {
         config = parsed as Record<string, unknown>
       }

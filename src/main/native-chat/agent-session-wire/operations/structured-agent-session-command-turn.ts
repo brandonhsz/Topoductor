@@ -11,10 +11,7 @@ import {
   type AgentJournalDispatchRejection,
   type AgentSessionFailureWordsContext
 } from '../../../../shared/agent-session/failures/agent-session-failure-words'
-import {
-  agentJournalSubmissionKey,
-  parseAgentJournalItemKey
-} from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
+import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   AGENT_JOURNAL_THREAD_SCOPE,
   type AgentJournalMessageItem,
@@ -46,6 +43,7 @@ import {
   contextStructuredAgentSessionCurrentWork,
   type StructuredAgentSessionCurrentWork
 } from '../observations/structured-agent-session-current-work'
+import { isStructuredAgentSessionStopNote } from '../../../../shared/agent-session/view/structured-agent-session-stop-note-identity'
 
 export const STRUCTURED_AGENT_SESSION_COMPACT_COMMAND = 'compact'
 
@@ -111,10 +109,7 @@ export function structuredAgentSessionStopNoteIdentity(stopKey: string): AgentJo
   return { provider: 'topo', clientMessageId: `${STOP_NOTE_PREFIX}${stopKey}` }
 }
 
-export function isStructuredAgentSessionStopNote(itemId: string): boolean {
-  const identity = parseAgentJournalItemKey(itemId)
-  return identity?.provider === 'topo' && identity.clientMessageId.startsWith(STOP_NOTE_PREFIX)
-}
+export { isStructuredAgentSessionStopNote }
 
 /** Read Stop from the journal so cached state cannot outlive the command. */
 export function structuredAgentSessionCommandWasStopped(

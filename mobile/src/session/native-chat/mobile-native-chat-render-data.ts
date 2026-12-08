@@ -10,7 +10,10 @@ import {
   foldToolMessages,
   isUndrawnProviderFrameMessage
 } from '../../../../src/shared/native-chat/tools/native-chat-tool-fold'
-import { projectNativeChatTaskListFrames } from '../../../../src/shared/native-chat/input/native-chat-task-list-frames'
+import {
+  isTaskListControlFrameMessage,
+  projectNativeChatTaskListFrames
+} from '../../../../src/shared/native-chat/input/native-chat-task-list-frames'
 import { foldSubagentItems } from '../../../../src/shared/native-chat/transcript/native-chat-subagent-items'
 import { prepareNativeChatMessages } from '../../../../src/shared/native-chat/transcript/native-chat-message-preparation'
 import {
@@ -131,8 +134,11 @@ export function finishMobileNativeChatMessages(
 ): NativeChatMessage[] {
   // Plan frames must not consume another call's result.
   return projectNativeChatTaskListFrames(stripNoiseMessages(messages)).filter(
-    // A reply boundary draws nothing but still ends the answer before it in the turn fold.
-    (message) => !isWordlessProviderFrameMessage(message) || isAgentSessionReplyBoundary(message)
+    // Reply boundaries and plan-clearing frames draw nothing but govern turn folding and task state.
+    (message) =>
+      !isWordlessProviderFrameMessage(message) ||
+      isAgentSessionReplyBoundary(message) ||
+      isTaskListControlFrameMessage(message)
   )
 }
 

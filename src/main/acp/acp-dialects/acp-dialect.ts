@@ -300,6 +300,12 @@ export type AcpDialect = {
     text(value: string): string
     reply(text: string): AcpModelCommandReply
   }
+  /** The agent runs slash commands named mid-prompt; this keeps Topo's prepended context from
+   *  naming one, leaving the person's own words as sent. */
+  escapeContextCommands?(text: string): string
+  /** The agent joins a prompt's text blocks with nothing between them, so Topo ends each one that
+   *  another follows with a break. */
+  gluesTextBlocks?: true
   /** Hide these commands and reject command-only prompts before dispatch. */
   withheldCommands?: readonly string[]
   /** Which sign-in a not-signed-in chat needs; absent is the agent's usual one. */
@@ -308,6 +314,8 @@ export type AcpDialect = {
   builtinCommands?(
     initialized: InitializeResponse
   ): (command: AvailableCommand, reported: readonly AvailableCommand[]) => boolean
+  /** Translate ACP `plan`, `plan_update` and `plan_removed` into structured task lists. */
+  structuredPlanTasks?: true
 }
 
 export type AcpChildStops = { subagents: boolean; backgroundTasks: boolean }

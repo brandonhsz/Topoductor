@@ -2,11 +2,15 @@ import type {
   ClaudeManagedAccount,
   ClaudeRateLimitAccountsState
 } from '../../../../../../shared/managed-account-types'
+import { isCaseInsensitiveRuntimeRoot } from '../../../../../../shared/cross-platform-path'
 import { getRendererAppPlatform } from '../../../renderer-app-platform'
 
+/** Fold case by the path's owner: Windows drive/UNC folders, never a WSL guest's Linux folders. */
 function normalizeFolder(path: string): string {
   const slashed = path.replace(/\\/g, '/').replace(/\/+$/, '')
-  return getRendererAppPlatform() === 'win32' ? slashed.toLowerCase() : slashed
+  return getRendererAppPlatform() === 'win32' && isCaseInsensitiveRuntimeRoot(path)
+    ? slashed.toLowerCase()
+    : slashed
 }
 
 /** The host's Claude folders and logins as main read them at the switch; WSL guests' are never read. */

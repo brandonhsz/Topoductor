@@ -183,6 +183,7 @@ it('treats an external file-store account switch as a direct login change, but i
 
     // Logout removes the token file without bumping directLoginRevision.
     const countAfterSwitch = revisions.length
+    antigravityChatSignIn.set({ auth: 'signedIn', flow: null })
     const signInBeforeLogout = antigravityChatSignIn.get().revision
     await rm(tokenPath)
     await vi.waitFor(() => expect(revisions.length).toBeGreaterThan(countAfterSwitch), {
@@ -190,6 +191,7 @@ it('treats an external file-store account switch as a direct login change, but i
     })
     expect(agyDirectLoginRevision()).toBe(1)
     expect(antigravityChatSignIn.get().revision).toBeGreaterThan(signInBeforeLogout)
+    expect(antigravityChatSignIn.get().value.auth).toBe('unknown')
 
     // Logging back in (even to the same account with a fresh refresh_token) bumps once.
     const countAfterLogout = revisions.length

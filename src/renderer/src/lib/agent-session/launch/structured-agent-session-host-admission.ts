@@ -141,7 +141,8 @@ export async function admitStructuredLaunchOnHost(
   target: RuntimeClientTarget,
   worktree: string,
   agent: TuiAgent,
-  resumeFrom?: StructuredLaunchResumeAdmission
+  resumeFrom?: StructuredLaunchResumeAdmission,
+  options?: { localWaitMs?: number }
 ): Promise<StructuredLaunchAdmission> {
   const asked = askHostCreateSupport(target, worktree, agent, resumeFrom).then(
     (support): StructuredLaunchAdmission =>
@@ -152,7 +153,10 @@ export async function admitStructuredLaunchOnHost(
   }
   let timer: ReturnType<typeof setTimeout> | undefined
   const timedOut = new Promise<StructuredLaunchAdmission>((resolve) => {
-    timer = setTimeout(() => resolve({ kind: 'unreachable' }), LOCAL_ADMISSION_WAIT_MS)
+    timer = setTimeout(
+      () => resolve({ kind: 'unreachable' }),
+      options?.localWaitMs ?? LOCAL_ADMISSION_WAIT_MS
+    )
   })
   try {
     return await Promise.race([asked, timedOut])

@@ -58,6 +58,8 @@ export type PtySpawnOptions = {
   envToDelete?: string[]
   /** Main-validated home provenance for an automatic Codex session resume. */
   codexHomePathOverride?: { value: string | null }
+  /** In-process local spawn handoff: spawn assembly already ran Antigravity terminal preparation. */
+  antigravityAccountPrepared?: true
   command?: string
   commandDelivery?: 'renderer' | 'provider'
   startupCommandDelivery?: StartupCommandDelivery

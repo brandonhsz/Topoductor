@@ -20,6 +20,8 @@ it('records only the auth route and reported model', () => {
     auth: 'agent-platform',
     model: 'gemini-4-carbon'
   })
+  expect(AGY_CONVERSATION_BACKEND.recordedModel?.(cursor)).toBe('gemini-4-carbon')
+  expect(AGY_CONVERSATION_BACKEND.recordedModel?.('{"v":1,"auth":"agy-login"}')).toBeUndefined()
 })
 
 it.each([

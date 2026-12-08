@@ -1,6 +1,6 @@
 import { NativeChatSignInButton } from '../../host-access/NativeChatSignInButton'
 import { NativeChatTextAttachments } from '../../media/text/NativeChatTextAttachments'
-import { Goal } from 'lucide-react'
+import { Clock, Goal } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import { useTranslate } from '@/i18n/use-translate'
@@ -147,6 +147,14 @@ export function NativeChatUserMessageRow({
         <div className="flex items-center gap-1 text-xs text-chat-foreground-faint">
           <Goal className="size-3" aria-hidden />
           <span>{t('components.native-chat.goal.sentAsGoal', 'Sent as goal')}</span>
+        </div>
+      ) : null}
+      {!from && message.unreadSteer ? (
+        <div className="flex max-w-[85%] items-center gap-1.5 text-2xs text-chat-foreground-faint">
+          <Clock className="size-3 shrink-0" aria-hidden />
+          <span className="min-w-0 break-words">
+            {t('components.native-chat.steer.unread', 'Steer · waiting to be read')}
+          </span>
         </div>
       ) : null}
       {!from ? (

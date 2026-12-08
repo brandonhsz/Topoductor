@@ -27,7 +27,7 @@ import { clearProviderPtyState } from './state-cleanup'
 import { visibleRendererPtys } from '../delivery/visibility-state'
 import { TOPO_LAYOUT_OWNER_IS_MAIN } from '../../../../shared/layout-owner-switch'
 import { awaitExplicitAgentPluginGuestReadiness } from '../../../agent-hooks/wsl-relay/wsl-agent-plugin-readiness'
-import { prepareAntigravityAccountForLaunch } from '../../../antigravity/native-account-launch'
+import { prepareAntigravityAccountForTerminalLaunch } from '../../../antigravity/native-account-launch'
 
 export function configureLocalPtyProvider(args: {
   runtime?: TopoRuntimeService
@@ -45,13 +45,15 @@ export function configureLocalPtyProvider(args: {
     baseEnv,
     ctx
   ) => {
-    await prepareAntigravityAccountForLaunch({
-      launchAgent: ctx?.launchAgent,
-      command: ctx?.command,
-      isWsl: ctx?.isWsl,
-      env: baseEnv,
-      envIsComplete: true
-    })
+    if (!ctx?.antigravityAccountPrepared) {
+      await prepareAntigravityAccountForTerminalLaunch({
+        launchAgent: ctx?.launchAgent,
+        command: ctx?.command,
+        isWsl: ctx?.isWsl,
+        env: baseEnv,
+        envIsComplete: true
+      })
+    }
     const codexSelectionTarget: CodexAccountSelectionTarget =
       ctx?.isWsl === true
         ? { runtime: 'wsl', wslDistro: ctx.wslDistro ?? null }

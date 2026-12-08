@@ -4,6 +4,7 @@ import type { AgentJournalItemIdentity } from '../../../shared/agent-session/jou
 import type { AcpAgentError } from '../transport/acp-errors'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import type { AcpStructuredLane } from '../journal/acp-structured-lane'
+import type { AcpDialect } from '../acp-dialects/acp-dialect'
 
 export type AcpDispatchSettlement = { clientMessageId: string } & (
   | { providerIdentity: AgentJournalItemIdentity }
@@ -16,6 +17,8 @@ export type AcpStructuredTurnsDeps = {
   withdrawRequests: () => void
   lane: AcpStructuredLane
   agentName: string
+  /** Names the account a not-signed-in refusal belongs to. */
+  dialect?: Pick<AcpDialect, 'signInAccount'>
   now: () => number
   settle: (settlement: AcpDispatchSettlement) => void
   /** Replace the child so the next send reopens the session. */

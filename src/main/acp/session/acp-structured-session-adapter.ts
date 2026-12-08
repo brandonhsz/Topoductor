@@ -100,7 +100,7 @@ export class AcpStructuredSessionAdapter implements SessionAdapter {
       return rejectedAcpDispatch(lost)
     }
     const session = this.live(input.sessionId)
-    const prompt = await acpDispatchPrompt(input.body, session)
+    const prompt = await acpDispatchPrompt(input.body, session, input.prependedContext)
     if (!Array.isArray(prompt)) {
       return { state: 'rejected', ...prompt }
     }

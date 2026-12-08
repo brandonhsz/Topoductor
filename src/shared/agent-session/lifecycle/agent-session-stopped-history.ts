@@ -139,7 +139,7 @@ export function agentSessionStoppedHistoryOwed(
 }
 
 /** A message's words as an agent joins its text blocks. */
-function messageWords(body: AgentJournalMessageItem): string {
+export function messageWords(body: AgentJournalMessageItem): string {
   return body.blocks
     .flatMap((block) => (block.type === 'text' && block.text.length > 0 ? [block.text] : []))
     .join('\n')

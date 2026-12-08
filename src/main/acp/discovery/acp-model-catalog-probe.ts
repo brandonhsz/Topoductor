@@ -107,8 +107,9 @@ export function createAcpModelCatalogProbe(
     const authSnapshot = spec.captureAuthSnapshot?.({ antigravityChatAuth, env, envToDelete })
     let models: AgentSessionModelOption[]
     let attemptedModels: string[] | undefined
+    let configured: { model?: string; effort?: string } | undefined
     try {
-      ;({ models, attemptedModels } = await listAcpModels({
+      ;({ models, attemptedModels, configured } = await listAcpModels({
         spec,
         deps,
         listing,
@@ -129,7 +130,12 @@ export function createAcpModelCatalogProbe(
       throw new Error(`${spec.agent} listed no models`)
     }
     spec.onAuthObserved?.(true, { antigravityChatAuth, env, envToDelete, authSnapshot })
-    return { models, origin: 'probe', ...(attemptedModels ? { attemptedModels } : {}) }
+    return {
+      models,
+      origin: 'probe',
+      ...(attemptedModels ? { attemptedModels } : {}),
+      ...(configured ? { configured } : {})
+    }
   }
   return async (home, options) => {
     try {
@@ -157,7 +163,11 @@ async function listAcpModels(input: {
     'command' | 'prefixArgs' | 'env' | 'envToDelete' | 'antigravityChatAuth'
   >
   selectedModels: readonly string[] | undefined
-}): Promise<{ models: AgentSessionModelOption[]; attemptedModels?: string[] }> {
+}): Promise<{
+  models: AgentSessionModelOption[]
+  attemptedModels?: string[]
+  configured?: { model?: string; effort?: string }
+}> {
   const { spec, deps, listing, gate, accountHome, operation, workspace, cwd } = input
   const { command, prefixArgs, env, envToDelete, antigravityChatAuth } = input.invocation
   const current = () => assertStructuredAgentResolutionCurrent(operation)
@@ -202,7 +212,9 @@ async function listAcpModels(input: {
     try {
       current()
       const args =
-        folderArgs && folder ? await folderArgs(folder.path, launch.args, env) : launch.args
+        folderArgs && folder
+          ? await folderArgs(folder.path, launch.args, env, { antigravityChatAuth })
+          : launch.args
       current()
       return await runAgentModelCatalogSession(
         () =>

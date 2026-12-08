@@ -9,10 +9,8 @@ import {
 } from '../native-chat-types'
 import { isKnownHarnessInjectedUserTurnText } from '../../harness-injected-user-turns'
 import { isNoiseMessage } from '../native-chat-noise'
-import {
-  CODEX_PLAN_UPDATED_FRAME_KIND,
-  isWordlessProviderFrameMessage
-} from '../native-chat-provider-frame-summary'
+import { isTaskListProviderFrame } from '../input/native-chat-task-list-frames'
+import { isWordlessProviderFrameMessage } from '../native-chat-provider-frame-summary'
 import {
   FoldedToolResultSources,
   type NativeChatOrphanOrigin
@@ -59,10 +57,7 @@ export function isUndrawnProviderFrameMessage(message: NativeChatMessage): boole
     isWordlessProviderFrameMessage(message) &&
     !isAgentSessionReplyBoundary(message) &&
     !message.blocks.some(
-      (block) =>
-        block.type === 'text' &&
-        block.providerFrame?.provider === 'codex' &&
-        block.providerFrame.kind === CODEX_PLAN_UPDATED_FRAME_KIND
+      (block) => block.type === 'text' && isTaskListProviderFrame(block.providerFrame)
     )
   )
 }

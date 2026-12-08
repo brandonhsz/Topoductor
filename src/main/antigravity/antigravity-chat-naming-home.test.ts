@@ -9,6 +9,7 @@ import { sweepAcpTextTaskHomes } from '../acp/text-task/acp-text-task-launch'
 import { ANTIGRAVITY_ACP_HOME } from '../../shared/antigravity-session-origin'
 import { agyCredentialPresence } from './agy-credential-presence'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
+import { antigravityAgyTopoAccountHome } from './antigravity-agy-topo-home'
 import { antigravityHostAccountHome } from './antigravity-host-acp'
 
 vi.mock('./agy-credential-presence', () => ({ agyCredentialPresence: vi.fn() }))
@@ -198,6 +199,14 @@ describe('Antigravity chat naming', () => {
       prompt: 'Name this chat'
     })
     expect(title).toBeNull()
+    expect(connect).not.toHaveBeenCalled()
+
+    const topoTitle = await tasks.generate({
+      agent: 'antigravity',
+      accountHome: antigravityAgyTopoAccountHome(dataDirectory),
+      prompt: 'Name this chat'
+    })
+    expect(topoTitle).toBeNull()
     expect(connect).not.toHaveBeenCalled()
   })
 })
