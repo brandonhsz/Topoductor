@@ -20,11 +20,13 @@ function clientWithRepoKind(kind: string | Error) {
 }
 
 describe('resolveDelegatePlacement', () => {
-  it('uses a new top-level worktree on another environment', async () => {
-    const repoClient = clientWithRepoKind('git')
-    await expect(
-      resolveDelegatePlacement({ on: 'linux-box', repo: undefined, client: repoClient, env: {} })
-    ).resolves.toBe('new-top-level')
+  it("nests a server's worktree under the caller's workspace, top-level without one", async () => {
+    const repoClient = clientWithRepoKind('folder')
+    const place = (env: NodeJS.ProcessEnv) =>
+      resolveDelegatePlacement({ on: 'linux-box', repo: undefined, client: repoClient, env })
+    await expect(place({ TOPO_WORKTREE_ID: 'repo-1::/tmp/coord' })).resolves.toBe('new-child')
+    await expect(place({ TOPO_WORKSPACE_ID: 'folder:fw1' })).resolves.toBe('new-child')
+    await expect(place({})).resolves.toBe('new-top-level')
     expect(repoClient.call).not.toHaveBeenCalled()
   })
 

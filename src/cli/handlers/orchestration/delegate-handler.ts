@@ -10,9 +10,9 @@ import { getCallerFolderWorkspaceKey } from '../../caller-folder-workspace'
 import { ORCHESTRATION_WORKER_LAUNCH_HANDLER } from './worker-launch-handler'
 
 /**
- * Where delegated work runs when the caller names no --worktree: its own new top-level worktree on
- * a server (in the project matching the caller's), a child of the caller's worktree here, and the
- * caller's own workspace for folder projects, which have no worktrees to create.
+ * Where delegated work runs when the caller names no --worktree: on a server, a new worktree of the
+ * matching project nested under the caller's workspace (top-level when the caller has none); here,
+ * a child of the caller's worktree, or the caller's own workspace for folder projects.
  */
 export async function resolveDelegatePlacement(args: {
   on: string | undefined
@@ -20,10 +20,11 @@ export async function resolveDelegatePlacement(args: {
   client: RepoShowClient
   env?: NodeJS.ProcessEnv
 }): Promise<'new-top-level' | 'new-child' | 'current'> {
-  if (args.on) {
-    return 'new-top-level'
-  }
   const env = args.env ?? process.env
+  if (args.on) {
+    const callerWorkspace = env.TOPO_WORKTREE_ID?.trim() || getCallerFolderWorkspaceKey(env)
+    return callerWorkspace ? 'new-child' : 'new-top-level'
+  }
   if (getCallerFolderWorkspaceKey(env)) {
     // A multi-repo folder workspace nests a child only in a repo the caller names.
     return args.repo ? 'new-child' : 'current'

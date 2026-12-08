@@ -38,7 +38,8 @@ TOPO orchestration delegate --spec "<self-contained task>" --on <environment> --
 ```
 
 `--on` names a saved environment (`TOPO environment list`). The agent works in a
-new worktree of the matching project there; pass `--repo` only when Topo asks.
+new worktree of the matching project there, nested under your workspace; pass
+`--repo` only when Topo asks.
 Without `--on` it runs here, in a child worktree (your own workspace for a folder
 project). Then end your turn: Topo wakes you with its `worker_done`.
 

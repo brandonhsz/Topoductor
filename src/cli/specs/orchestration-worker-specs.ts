@@ -83,7 +83,7 @@ export const ORCHESTRATION_WORKER_COMMAND_SPECS: CommandSpec[] = [
     identityFlagRoles: { from: 'caller' },
     notes: [
       'worker-start --spec with placement chosen for you: you become the coordinator of its Run, so end your turn and Topo wakes you with worker_done (outcome and result) when the agent finishes, also after a restart.',
-      'With --on, the agent runs in a new top-level worktree of the project on that environment matching yours (same git remote, then same name, then same folder name); pass --repo when none or several match.',
+      'With --on, the agent runs in a new worktree of the project on that environment matching yours (same git remote, then same name, then same folder name), nested under your workspace; pass --repo when none or several match.',
       'Without --on it runs on this machine in a child worktree of yours, or in your own workspace for a folder project or a multi-repo folder workspace without --repo.',
       'If your chat or terminal is gone when the result arrives, Topo keeps it in the Run inbox and notifies the user; any agent can take it over with run-use --id <run_id> then check, or read it with inbox --terminal run:<run_id> or worker-read --dispatch <dispatch_id>.',
       'Receipts, failures and recovery are those of worker-start.'
