@@ -25,7 +25,7 @@ export type ExternalWorktreeLineageAdoptionPorts = {
   /** Called once per adoption with both projects, so each list re-reads the catalog. */
   onAdopted: (repoIds: readonly string[]) => void
   /** Linked-worktree lookup; injectable for tests. */
-  locateLinkedWorktree?: (cwd: string) => Promise<LinkedWorktreeLocation | null>
+  locateLinkedWorktree?: (path: string) => Promise<LinkedWorktreeLocation | null>
   now?: () => number
 }
 
@@ -36,11 +36,11 @@ export type LinkedWorktreeLocation = {
 }
 
 /**
- * Finds the linked worktree holding `cwd` from its `.git` file. A main checkout has a `.git`
- * directory instead, and is never a discovered child.
+ * Finds the linked worktree holding `path` (a dir or file) from its `.git` file. A main checkout
+ * has a `.git` directory instead, and is never a discovered child.
  */
-export async function locateLinkedWorktree(cwd: string): Promise<LinkedWorktreeLocation | null> {
-  let dir = resolve(cwd)
+export async function locateLinkedWorktree(path: string): Promise<LinkedWorktreeLocation | null> {
+  let dir = resolve(path)
   for (;;) {
     const marker = join(dir, '.git')
     const info = await stat(marker).catch(() => null)
@@ -70,8 +70,9 @@ function isLocalGitRepo(repo: Repo): boolean {
 }
 
 /**
- * Adopts a discovered worktree as a lineage child of the workspace whose agent works in it, so it
- * shows under that parent (in any project) instead of only behind its project's "Hiding" notice.
+ * Adopts a discovered worktree as a lineage child of the workspace whose agent works in it (its cwd
+ * or files it edits), so it shows under that parent (in any project) instead of only behind its
+ * project's "Hiding" notice.
  * The link is `inferred` until the person confirms it; "Not related" detaches and keeps it hidden.
  */
 export function createExternalWorktreeLineageAdopter(ports: ExternalWorktreeLineageAdoptionPorts) {
@@ -92,12 +93,12 @@ export function createExternalWorktreeLineageAdopter(ports: ExternalWorktreeLine
     return true
   }
 
-  async function observe(observation: { worktreeId: string; cwd: string }): Promise<void> {
+  async function observe(observation: { worktreeId: string; path: string }): Promise<void> {
     const parent = splitWorktreeId(observation.worktreeId)
-    if (!parent || relativePathInsideRoot(parent.worktreePath, observation.cwd) !== null) {
+    if (!parent || relativePathInsideRoot(parent.worktreePath, observation.path) !== null) {
       return
     }
-    if (!claimObservation(`${observation.worktreeId}\0${observation.cwd}`)) {
+    if (!claimObservation(`${observation.worktreeId}\0${observation.path}`)) {
       return
     }
     const store = ports.getStore()
@@ -112,8 +113,12 @@ export function createExternalWorktreeLineageAdopter(ports: ExternalWorktreeLine
     if (!parentRepo || !parentMeta?.instanceId) {
       return
     }
-    const location = await locate(observation.cwd)
-    if (!location) {
+    const location = await locate(observation.path)
+    // Many edited files share one worktree; list its project once per cooldown.
+    if (
+      !location ||
+      !claimObservation(`${observation.worktreeId}\0worktree\0${location.worktreePath}`)
+    ) {
       return
     }
     const childRepo = repos.find(
