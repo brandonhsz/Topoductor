@@ -1,5 +1,5 @@
 import { topoSessionAddressSql } from '../topo-session-address-sql'
-import type { TopoSessionId } from '../../../../../shared/topo-session-address'
+import type { TopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
 import type { RunRow } from '../orchestration-records'
 
 type RunCoordinatorTopoSessionFields = Pick<

@@ -7,7 +7,8 @@ import '../../../../orchestration/db/dispatch-row-writer'
 import '../../../../orchestration/db/attempt-outcome-projection'
 import type { OrchestrationEnvironmentTransport } from '../../../../orchestration/federation/environment-transport'
 import { RpcDispatcher } from '../../../dispatcher'
-import type { RpcCallerScope } from '../../../rpc-caller-scope'
+import type { RpcCallerScope } from '../../../callers/rpc-caller-scope'
+import { statusForCallerScope } from '../../../limited-access/limited-access-status'
 import { ORCHESTRATION_METHODS } from '../orchestration'
 import { createFederationWorkerStartRequest as startRequest } from './federation-request.test-support'
 import { configureFederationWorkerRuntime } from './federation-runtime.test-support'
@@ -51,7 +52,8 @@ describe('orchestration federation onto a server paired with limited access', ()
           return {
             id: 'status',
             ok: true,
-            result: workerRuntime.getStatus(),
+            // As status.get answers this link: without what limited access refuses.
+            result: statusForCallerScope(workerRuntime.getStatus(), LIMITED),
             _meta: { runtimeId: workerRuntime.getRuntimeId() }
           }
         }

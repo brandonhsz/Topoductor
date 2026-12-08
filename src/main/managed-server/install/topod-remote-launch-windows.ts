@@ -8,7 +8,7 @@ import {
   WINDOWS_BREAKAWAY_STDERR_FLAG,
   WINDOWS_BREAKAWAY_STDERR_KEEP_PREVIOUS_FLAG,
   WINDOWS_BREAKAWAY_STDOUT_FLAG
-} from '../../../shared/windows-breakaway-launch'
+} from '../../../shared/remote-runtime/topod-lifecycle/windows-breakaway-launch'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   topodWindowsNodeCommandLine,
@@ -25,7 +25,7 @@ import {
   TOPOD_WINDOWS_PROCESS_FILENAME
 } from './topod-remote-host-support'
 import { topodManagedLaunchEnv, type TopodLaunchSpec } from './topod-remote-launch'
-import { TOPOD_WINDOWS_LAUNCH_REFUSED_CODE } from '../../topod/topod-host-unavailable'
+import { TOPOD_WINDOWS_LAUNCH_REFUSED_CODE } from '../../topod/diagnostics/topod-host-unavailable'
 
 export class TopodWindowsLaunchRefusedError extends Error {
   readonly code = TOPOD_WINDOWS_LAUNCH_REFUSED_CODE
@@ -83,7 +83,7 @@ export function windowsTopodLaunchCommand(
 ): string {
   const dir = spec.remoteInstallDir
   return topodWindowsNodeCommandLine(slotRuntime, [
-    slotEntry,
+    ...(slotEntry ? [slotEntry] : []),
     WINDOWS_BREAKAWAY_LAUNCH_FLAG,
     // CREATE_ALWAYS removes stale readiness before the launcher returns.
     WINDOWS_BREAKAWAY_STDOUT_FLAG,

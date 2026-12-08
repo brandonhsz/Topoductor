@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useState } from 'react'
-import { documentResourceAccess } from '@/lib/local-file-access'
+import { documentResourceAccess } from '@/lib/files/access/local-file-access'
 import {
   resolveDocumentCarouselSrc,
   type MarkdownCarouselImageContext

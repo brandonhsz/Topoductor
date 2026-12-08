@@ -3,7 +3,7 @@ import {
   isTopoSessionId,
   parseTopoSessionAddress,
   type TopoSessionId
-} from '../../../../shared/topo-session-address'
+} from '../../../../shared/agent-session/identity/topo-session-address'
 import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
 import {
   isRecordedStructuredWorkerSession,
@@ -14,6 +14,7 @@ import type { StructuredWorkerIdentity } from '../terminal-authority/structured-
 import { canonicalTopoSessionId } from './session-lineage/canonical-topo-session-id'
 import type { AgentSessionRecordReader } from './session-lineage/structured-session-lineage'
 import type { OrchestrationDb } from '../db/orchestration-db'
+import type { SessionPartyReader } from './session-party-reader'
 import { mailboxAddressOf } from './orchestration-caller-identity'
 import type { OrchestrationPartyIdentity as OrchestrationParty } from '../../../../shared/orchestration/mailbox/orchestration-party-identity'
 import { OrchestrationError } from '../orchestration-error'
@@ -41,7 +42,7 @@ export const ORCHESTRATION_TARGET_PARAM: Readonly<
 /** The party a Topo session id names. Throws when it is a worker this host lost the identity of. */
 export function resolveTopoSessionParty(
   topoSessionId: TopoSessionId,
-  db: OrchestrationDb | null | undefined,
+  db: SessionPartyReader | null | undefined,
   store?: Pick<AgentSessionRecordReader, 'listRecords'> | null
 ): OrchestrationSessionParty {
   const id = canonicalTopoSessionId(topoSessionId, store)

@@ -5,6 +5,7 @@ import {
   TOPOD_ACTIVATION_FILENAME,
   emptyTopodActivationRecord,
   parseTopodActivationRecord,
+  parseTopodActivationRecordStrict,
   serializeTopodActivationRecord,
   type TopodActivationReadResult,
   type TopodActivationRecord
@@ -50,6 +51,24 @@ export async function readTopodActivationRecord(
     throw new Error(`Cannot read this host's topod activation record: ${parsed.reason}`)
   }
   return emptyTopodActivationRecord()
+}
+
+/** For a supervisor boot: only a missing file or an explicit null means nothing is active. */
+export async function readTopodActivationRecordStrict(
+  options: ActivationRecordTarget
+): Promise<TopodActivationRecord> {
+  const path = topodActivationPath(options.host, options.remoteHome)
+  const read = await readBoundedTopodRemoteRecord(options, path, TOPOD_ACTIVATION_RECORD_MAX_BYTES)
+  if (read.state === 'absent') {
+    return emptyTopodActivationRecord()
+  }
+  const parsed = parseTopodActivationRecordStrict(read.raw)
+  if (parsed.state !== 'ok') {
+    throw new Error(
+      `The activation record at ${path} is malformed (${parsed.state === 'absent' ? 'empty' : parsed.reason}).`
+    )
+  }
+  return parsed.record
 }
 
 /** Refuse replacement of unreadable records, including schemas written by newer clients. */

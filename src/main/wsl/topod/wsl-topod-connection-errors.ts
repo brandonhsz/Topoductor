@@ -67,6 +67,33 @@ export async function assertWslDistroMayStart(
   }
 }
 
+/** A launch connect (#49559) found no server installed: only the user's own Connect installs one. */
+export class WslTopodNotInstalledError extends Error {
+  constructor(distro: string) {
+    super(`Topo's server isn't installed in ${distro}; connect it to install it.`)
+    this.name = 'WslTopodNotInstalledError'
+  }
+}
+
+/**
+ * Joins a connect already in flight. A joiner that may install must not inherit the launch
+ * connect's install refusal: once that refusal lands, it runs its own connect instead.
+ */
+export function joinUnlessRefused<T>(
+  pending: Promise<T>,
+  { requireInstalled }: { requireInstalled?: boolean },
+  connectOwn: () => Promise<T>
+): Promise<T> {
+  return requireInstalled
+    ? pending
+    : pending.catch((error: unknown) => {
+        if (error instanceof WslTopodNotInstalledError) {
+          return connectOwn()
+        }
+        throw error
+      })
+}
+
 /** A no-boot gate refused before anything spawned: stopped, or the running list was unreadable. */
 export function isNoBootRefusal(error: unknown): boolean {
   return (
@@ -76,5 +103,9 @@ export function isNoBootRefusal(error: unknown): boolean {
 
 /** Failures the connection's status must not report as `failed`: liveness owns those verdicts. */
 export function isQuietConnectFailure(error: unknown): boolean {
-  return error instanceof WslTopodConnectionSupersededError || isNoBootRefusal(error)
+  return (
+    error instanceof WslTopodConnectionSupersededError ||
+    error instanceof WslTopodNotInstalledError ||
+    isNoBootRefusal(error)
+  )
 }

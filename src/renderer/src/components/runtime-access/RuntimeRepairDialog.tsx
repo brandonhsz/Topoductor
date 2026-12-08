@@ -17,7 +17,7 @@ import { useMountedRef } from '@/hooks/useMountedRef'
 import { retryWhileAwaitingDeviceApproval } from '@/lib/device-approval-wait'
 import { deviceApprovalRefusalMessage } from '../../../../shared/remote-runtime/pairing/device-approval-contract'
 import { useTranslate } from '@/i18n/use-translate'
-import { translateHostAccessLinkError } from '@/lib/remote-pairing-copy'
+import { translateHostAccessLinkError } from '@/lib/remote-pairing/remote-pairing-copy'
 import { refreshRuntimeEnvironmentCatalog } from '@/runtime/rpc/environment-revisions/runtime-environment-pairing-refresh'
 import { clearRuntimeCompatibilityCache } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'
 import { useAppStore } from '@/store/index'
@@ -31,18 +31,20 @@ type RuntimeRepairDialogProps = {
   onOpenChange: (open: boolean) => void
   environmentId: string
   name: string
+  onCloseAutoFocus?: (event: Event) => void
 }
 
 export function RuntimeRepairDialog({
   open,
   onOpenChange,
   environmentId,
-  name
+  name,
+  onCloseAutoFocus
 }: RuntimeRepairDialogProps): React.JSX.Element {
   const [busy, setBusy] = useState(false)
   return (
     <Dialog open={open} onOpenChange={(next) => !busy && onOpenChange(next)}>
-      <DialogContent className="sm:max-w-md">
+      <DialogContent className="sm:max-w-md" onCloseAutoFocus={onCloseAutoFocus}>
         {/* Unmount form content on close so reopening starts with an empty link. */}
         <RuntimeRepairForm
           environmentId={environmentId}

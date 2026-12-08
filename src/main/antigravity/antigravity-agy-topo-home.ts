@@ -2,13 +2,13 @@
 // settings.json picks the method, so the person's own ~/.gemini login and settings stay untouched.
 
 import { basename, join } from 'node:path'
-import type { AntigravityChatAuthConfig } from '../../shared/antigravity-chat-auth-config'
-import { resolveAntigravityChatAuthConfig } from '../../shared/antigravity-chat-auth-config'
+import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import { resolveAntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import {
   isLegacyAgentSessionAccountHome,
   type AgentSessionAccountHome
-} from '../../shared/agent-session/lifecycle/agent-session-account-home'
-import { ANTIGRAVITY_ACP_HOME } from '../../shared/antigravity-session-origin'
+} from '../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { hostFolderAccountBinding, type AcpAccountBinding } from '../acp/launch/acp-account-binding'
 import { AcpListingRefused } from '../acp/discovery/acp-listing-account'
 import { AgentSessionAcquisitionRefusal } from '../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
@@ -125,7 +125,7 @@ function failListingBoundary(purpose: 'chat' | 'listing', error: unknown): never
   throw error
 }
 
-/** An Topo home's binding: before every start or listing, settings.json for the saved method and
+/** A Topo home's binding: before every start or listing, settings.json for the saved method and
  *  that method's credential. A key chat without a key is refused: agy would fall back to its own
  *  saved login. A Google method uses agy's login; gcloud's ADC is agy's to find. */
 function topoHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): AcpAccountBinding {
@@ -207,6 +207,10 @@ function topoHomeAccount(folderName: string, role: 'chat' | 'naming' = 'chat'): 
           ? await restoreSelectedAntigravityAccount(env, envToDelete)
           : undefined
       const copied = await copyAgyLoginIntoTopoHome(home, user, isGoogle(auth.method))
+      if (copied === 'pending') {
+        const error = new Error('Antigravity is switching accounts; try again in a moment.')
+        failListingBoundary(purpose, error)
+      }
       // Non-Google listings must never proceed if a stale OAuth token copy could not be removed.
       if (!copied && purpose === 'listing' && !isGoogle(auth.method)) {
         throw new AcpListingRefused("agy's login file could not be cleared from the chat home")

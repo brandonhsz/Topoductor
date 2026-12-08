@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Amplify remote bulk-open freezes against running desktop/paired runtime using multi-worktree concurrent switches.
-// Run: TOPO_FREEZE_ENV=paired-remote TOPO_FREEZE_CREATE=12 TOPO_FREEZE_SWITCH_PASSES=5 TOPO_FREEZE_PARALLEL=8 node config/scripts/live-remote-bulk-open-freeze-repro.mjs
+// Run: TOPO_FREEZE_ENV=paired-remote TOPO_FREEZE_CREATE=12 TOPO_FREEZE_SWITCH_PASSES=5 TOPO_FREEZE_PARALLEL=8 node config/scripts/diagnostics/remote-freeze/live-remote-bulk-open-freeze-repro.mjs
 import { spawnSync } from 'node:child_process'
 import { mkdirSync, writeFileSync, copyFileSync } from 'node:fs'
 import path from 'node:path'

@@ -13,15 +13,15 @@ import {
 /** Files that decide which runtime executable launches topod or the terminal daemon. */
 export const RUNTIME_LAUNCHER_PATHS = [
   // topod handoff to its bundled runtime, and the pinned runtimes it can hand off to.
-  'src/main/topod/topod-bundled-runtime.ts',
+  'src/main/topod/runtime-launch/topod-bundled-runtime.ts',
   'src/main/topod/launcher.ts',
   'config/scripts/topod-distribution/server-bundle/topod-entry-build.mjs',
-  'src/shared/node-runtime-pin.ts',
+  'src/shared/node-runtime/node-runtime-pin.ts',
   'src/main/node-runtime/pinned-runtime-materializer.ts',
   'src/main/node-runtime/runtime-archive-download.ts',
   'src/main/managed-server/install/topod-remote-node-runtime.ts',
   // topod slot layout: which runtime file a packaged slot carries.
-  'src/shared/topod-artifacts.ts',
+  'src/shared/remote-runtime/topod-distribution/topod-artifacts.ts',
   'config/scripts/topod-distribution/server-bundle/build-topod.mjs',
   'config/scripts/topod-distribution/prebuilds/build-topod-node.mjs',
   'config/scripts/topod-distribution/template/build-topod-template.mjs',

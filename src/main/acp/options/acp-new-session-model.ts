@@ -3,14 +3,14 @@ import {
   providerDiagnostic
 } from '../../../shared/agent-session/failures/agent-session-failure'
 import { AgentSessionStartFailure } from '../../native-chat/agent-session-wire/startup/structured-agent-session-start-failure'
-import type { AgentSessionModelOption } from '../../../shared/agent-session/agent-session-wire'
+import type { AgentSessionModelOption } from '../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { AcpDialect } from '../acp-dialects/acp-dialect'
 import type { ModelInfo } from '../generated/acp-protocol.generated'
 import type { AcpConversationBackend } from '../launch/acp-launch-contract'
 import type { AcpStructuredLaunch } from '../launch/acp-structured-launch-resolution'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
 import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
-import { AcpAuthRequiredError } from '../transport/acp-errors'
+import { AcpAuthRequiredError, isAcpAuthenticateFailure } from '../transport/acp-errors'
 import { type AcpOptionWriteBound, writeAcpSessionOption } from './acp-session-option-write'
 import type { AcpStructuredOptions } from './acp-structured-options'
 
@@ -66,7 +66,8 @@ export async function restoreReplacementModel(
     signal.aborted ||
     connection.exited ||
     connection.closed ||
-    error instanceof AcpAuthRequiredError
+    error instanceof AcpAuthRequiredError ||
+    isAcpAuthenticateFailure(error)
   const apply = async (key: 'model' | 'effort', value: string) => {
     try {
       await write(key, value)
@@ -81,6 +82,9 @@ export async function restoreReplacementModel(
     await apply('model', targetModel)
   }
   if (targetEffort !== undefined) {
+    if (options.refusesEffort(targetEffort)) {
+      throw unavailable()
+    }
     if (options.offersEffort(targetEffort) && options.read().current.effort !== targetEffort) {
       await apply('effort', targetEffort)
     }

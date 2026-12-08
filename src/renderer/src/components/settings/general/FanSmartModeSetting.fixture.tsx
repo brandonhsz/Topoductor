@@ -1,7 +1,7 @@
-import { getDefaultSettings } from '../../../../../shared/constants'
+import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
 import { NEUTRAL_SUPPORTED_FAN_STATUS_FIELDS } from '../../../../../shared/fan-control-contract'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { ConfirmationDialogProvider } from '../../confirmation-dialog'
+import { ConfirmationDialogProvider } from '../../dismiss/confirmation/confirmation-dialog'
 import { FanSmartModeSetting } from './FanSmartModeSetting'
 
 const status = {

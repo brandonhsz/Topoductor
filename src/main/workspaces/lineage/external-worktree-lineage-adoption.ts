@@ -1,12 +1,15 @@
 import { readFile, stat } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
-import { LOCAL_EXECUTION_HOST_ID, getRepoExecutionHostId } from '../../../shared/execution-host'
-import { relativePathInsideRoot } from '../../../shared/cross-platform-path'
-import { isFolderRepo } from '../../../shared/repo-kind'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  getRepoExecutionHostId
+} from '../../../shared/execution-host/execution-host'
+import { relativePathInsideRoot } from '../../../shared/file-access/cross-platform-path'
+import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { splitWorktreeId } from '../../../shared/worktree/id'
 import { hostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
-import { areRuntimePathsEqual } from '../../../shared/worktree/ownership'
-import type { Repo } from '../../../shared/repo-types'
+import { areRuntimePathsEqual } from '../../../shared/worktree/visibility/ownership'
+import type { Repo } from '../../../shared/repository/repo-types'
 import type { DetectedWorktreeListResult } from '../../../shared/worktree/types'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 

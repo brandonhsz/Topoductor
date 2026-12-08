@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import * as localRegularFileRead from '../ipc/filesystem/local-regular-file-read'
+import * as localRegularFileRead from '../filesystem/local-file-io/local-regular-file-read'
 import {
   agyAdminSettingsPath,
   agyAdminSettingsUsesGateway,

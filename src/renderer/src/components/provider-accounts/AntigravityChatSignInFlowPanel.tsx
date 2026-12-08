@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { X } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
-import { LoadingSpinner } from '../LoadingSpinner'
+import { LoadingSpinner } from '../ui/LoadingSpinner'
 import { Button } from '../ui/button'
 import { Input } from '../ui/input'
 import type { AntigravityChatSignInControls } from './use-antigravity-chat-sign-in'
@@ -104,7 +104,7 @@ function PastedCodeForm({
         <Button
           type="submit"
           size="sm"
-          variant="outline"
+          variant="outline-strong"
           className="min-w-20"
           disabled={busy || !answer}
         >
@@ -124,8 +124,8 @@ function PastedCodeForm({
           {t('accounts.antigravity.chatPageDidntOpen', "Page didn't open?")}{' '}
           <Button
             type="button"
-            variant="link"
-            size="inline"
+            variant="link-underlined"
+            size="inlineText"
             onClick={() => void signIn.copy.copyText()}
           >
             {signIn.copy.status === 'copied'

@@ -3,11 +3,12 @@ import { randomUUID } from 'node:crypto'
 import { mkdtemp, realpath, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { waitForPromiseWithSignal } from '../../../shared/abort-signal-reason'
+import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
 import type { StructuredAgentSessionAdapter } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter'
 import { ProviderAcquisitionStarts } from '../../provider-process/provider-acquisition-starts'
-import { SOURCE_CONTROL_GENERATION_TIMEOUT_MS } from '../../text-generation/source-control-generation-limits'
+import { SOURCE_CONTROL_GENERATION_TIMEOUT_MS } from '../../text-generation/execution/source-control-generation-limits'
 import { acpPrivateTempConnect } from '../launch/acp-private-temp'
+import { resolveAcpTextTaskAskWrite } from '../launch/acp-launch-permission-modes'
 import { acpTextTaskLaunch } from './acp-text-task-launch'
 import { acpClientInfo } from '../launch/acp-client-info'
 import {
@@ -21,6 +22,7 @@ import {
   TASK_ENV_TO_DELETE
 } from './acp-text-task-policy'
 import type { AcpStructuredConnection } from '../process/acp-structured-connection'
+import { isAcpToolWork } from '../session/acp-tool-free-run'
 import type { AcpStructuredSessionAdapterDeps } from '../session/acp-structured-session-adapter-deps'
 import { grokTextTaskPreservesAccount, runGrokTextTask } from '../../grok/grok-text-task'
 
@@ -88,7 +90,6 @@ export class AcpTextTasks {
     let cwd: string | undefined
     let release = (): void => {}
     let sessionId = ''
-    let modeConfigId = 'mode'
     let completed = false
     let headless = false
     let starting = false
@@ -190,7 +191,7 @@ export class AcpTextTasks {
           return
         }
         const update = params.update
-        if (update.sessionUpdate === 'tool_call' || update.sessionUpdate === 'tool_call_update') {
+        if (isAcpToolWork(update)) {
           failed.abort(new Error('The naming agent attempted tool work'))
         }
         if (
@@ -235,7 +236,7 @@ export class AcpTextTasks {
         })
       }
       starting = true
-      await waitForPromiseWithSignal(
+      const askPermissionWrite = await waitForPromiseWithSignal(
         server
           .start({
             cwd,
@@ -246,10 +247,7 @@ export class AcpTextTasks {
           })
           .then((started) => {
             sessionId = started.sessionId
-            modeConfigId =
-              started.response.configOptions?.find(
-                (option) => option.category === 'mode' && option.type === 'select'
-              )?.id ?? 'mode'
+            return resolveAcpTextTaskAskWrite(spec, started.response.configOptions)
           })
           .finally(() => {
             starting = false
@@ -257,9 +255,9 @@ export class AcpTextTasks {
           }),
         taskSignal
       )
-      if (spec.permissionModeConfig) {
+      if (askPermissionWrite) {
         await waitForPromiseWithSignal(
-          server.setConfigOption(modeConfigId, spec.permissionModeConfig.values.ask),
+          server.setConfigOption(askPermissionWrite.configId, askPermissionWrite.value),
           taskSignal
         )
       }

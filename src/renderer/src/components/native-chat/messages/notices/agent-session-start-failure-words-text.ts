@@ -12,11 +12,28 @@ export const START_FAILURE_PIECES = {
       COPY.autoPermissionUnavailable,
       values
     ),
+  botToolsNeedStatusHooks: (values) =>
+    translate(
+      'components.native-chat.failureWords.botToolsNeedStatusHooks',
+      COPY.botToolsNeedStatusHooks,
+      values
+    ),
+  botToolsGatewayOutdated: (values) =>
+    translate(
+      'components.native-chat.failureWords.botToolsGatewayOutdated',
+      COPY.botToolsGatewayOutdated,
+      values
+    ),
   savedConversationMissing: (values) =>
     translate(
       'components.native-chat.failureWords.savedConversationMissing',
       COPY.savedConversationMissing,
       values
+    ),
+  claudeBackgroundSessionOwned: () =>
+    translate(
+      'components.native-chat.failureWords.claudeBackgroundSessionOwned',
+      COPY.claudeBackgroundSessionOwned
     ),
   providerStartFailed: (values) =>
     translate(
@@ -39,6 +56,12 @@ export const START_FAILURE_PIECES = {
     translate(
       'components.native-chat.failureWords.sessionBackendChanged',
       COPY.sessionBackendChanged
+    ),
+  sessionRestoredWithHistory: (values) =>
+    translate(
+      'components.native-chat.failureWords.sessionRestoredWithHistory',
+      COPY.sessionRestoredWithHistory,
+      values
     ),
   sessionNotRestored: (values) =>
     translate(

@@ -2,7 +2,7 @@ import { isAbsolute } from 'node:path'
 import type {
   AntigravityAccountState,
   AntigravityAccountTarget
-} from '../../../../../shared/antigravity-account-types'
+} from '../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import {
   forgetAntigravityHostAcpChecks,
   isAntigravityHostAccountHome,
@@ -10,7 +10,10 @@ import {
 } from '../../../../antigravity/antigravity-host-acp'
 import { isAntigravityAgyTopoAccountHome } from '../../../../antigravity/antigravity-agy-topo-home'
 import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { resolveHostStructuredAgentLaunchEnvironment } from '../../../agent-session/launch/structured-agent-launch-support'
+import {
+  resolveHostStructuredAgentLaunchEnvironment,
+  type LaunchEnvironmentSettings
+} from '../../../agent-session/launch/structured-agent-launch-support'
 import { acpHostBackendInput } from '../../../../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from '../../../../antigravity/antigravity-acp-launch-spec'
 import { getProfileUserDataPath } from '../../../../topo-profiles/profile-storage-paths'
@@ -20,10 +23,18 @@ import {
   savedChatAuthIsPersonal,
   savedChatAuthUsesAgyLogin
 } from '../../../../antigravity/antigravity-chat-route'
-import { withTimeout } from '../../../../../shared/promise-timeout-fallback'
+import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
+import { antigravityUsesFileStoreAsync } from '../../../../antigravity/native-file-credentials'
 import { envSelectsAgyAdcAuth } from '../../../../antigravity/antigravity-chat-credential'
+import { AGY_HOST_SELECTION } from '../../../../antigravity/agy-account-selection'
+import { retireAgySharedServers } from '../../../../antigravity/agy-direct-login-revision'
+import {
+  resolveWslDefaultDistro,
+  UNRESOLVED_WSL_DEFAULT
+} from '../../../../wsl/discovery/wsl-default-distro'
 
 const CHAT_BACKEND_WAIT_MS = 1_500
+const LAUNCH_HOME_WAIT_MS = 1_000
 
 /** The agy new chats on this host would run, found where launches look; bare when absent. */
 async function hostAgyInput(runtime: TopoRuntimeService) {
@@ -58,6 +69,33 @@ export function readAgySignInInBackground(runtime: TopoRuntimeService): void {
   )
 }
 
+/** The HOME new host agy chats launch with, when it shares the login an account switch changes;
+ *  a login shell or the agent's settings can set one other than Topo's own. Unknown after
+ *  LAUNCH_HOME_WAIT_MS, or when unreadable. */
+export type AgyLaunchSettingsRuntime = {
+  requireStore: () => { getSettings: () => LaunchEnvironmentSettings }
+}
+
+export function sharedAgyLaunchHome(
+  runtime: AgyLaunchSettingsRuntime
+): Promise<string | undefined> {
+  const read = async (): Promise<string | undefined> => {
+    // agy's login is in the system keyring, which every HOME shares, unless it keeps a file per HOME.
+    if (process.platform === 'win32' || (await antigravityUsesFileStoreAsync(process.env))) {
+      return undefined
+    }
+    const settings = runtime.requireStore().getSettings()
+    const env = await resolveHostStructuredAgentLaunchEnvironment('antigravity', settings)
+    // The launch environment can keep a file per HOME even where Topo's own uses the keyring.
+    return (await antigravityUsesFileStoreAsync(env)) ? undefined : (env.HOME ?? env.USERPROFILE)
+  }
+  return withTimeout(
+    read().catch(() => undefined),
+    LAUNCH_HOME_WAIT_MS,
+    undefined
+  )
+}
+
 /** agy in the terminal and on agy's own home starts with the shell's AGY_ADC_AUTH. */
 async function agyLaunchUsesAdc(runtime: TopoRuntimeService): Promise<boolean> {
   const settings = runtime.requireStore().getSettings()
@@ -72,9 +110,14 @@ export async function withAntigravityChatBackend(
   target: AntigravityAccountTarget,
   state: AntigravityAccountState
 ): Promise<AntigravityAccountState> {
-  // Chats never run in WSL.
+  // Chats never run in WSL; attach the concrete distro so "WSL default" callers invalidate only it.
   if (target.runtime !== 'host') {
-    return state
+    const trimmed = target.wslDistro?.trim()
+    const resolved =
+      trimmed || (await resolveWslDefaultDistro().catch(() => UNRESOLVED_WSL_DEFAULT))
+    return typeof resolved === 'string' && resolved
+      ? { ...state, resolvedWslDistro: resolved }
+      : state
   }
   // Found as a launch finds it (PATH, then Google's install folders), on the host, not in WSL.
   const input = await withTimeout(
@@ -123,20 +166,47 @@ export function restartIdleAgyChats(target: AntigravityAccountTarget): void {
   }
   // The cached answer vouched for the previous login.
   forgetAntigravityHostAcpChecks()
+  // Retire pooled agy-login shared servers so idle ones stop immediately instead of lingering 60s
+  // and reopened chats never land on an old-login process.
+  retireAgySharedServers('all')
   const host = getStructuredAgentSessionHost()
-  // Hosts without idle release keep running chats on their login until they next start.
-  if (!host || !('releaseIdleSession' in host) || typeof host.releaseIdleSession !== 'function') {
+  if (!host) {
     return
   }
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: guarded as a function above; hosts that expose it take (id, anyway).
-  const release = host.releaseIdleSession as (id: string, anyway?: boolean) => Promise<unknown>
   for (const id of host.loadedSessionIds()) {
-    const home = host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id) : undefined
+    const home =
+      host.sessionAgent(id) === 'antigravity' ? host.childAccountHome(id, true) : undefined
     // Topo's homes use agy's Google login too (Enterprise, the retired server's chats).
     if (home && (isAntigravityHostAccountHome(home) || isAntigravityAgyTopoAccountHome(home))) {
-      void release(id, true).catch((error: unknown) => {
+      void host.releaseIdleSession(id, true).catch((error: unknown) => {
         console.warn('[antigravity] an idle chat kept the previous account:', error)
       })
     }
   }
+}
+
+/** Retires pooled shared servers and idle chats still pinned to a removed host account without
+ *  disturbing chats or servers already running on the selected account. */
+export function evictRemovedAgyAccount<T>(
+  target: AntigravityAccountTarget,
+  accountId: string,
+  state: T
+): T {
+  if (target.runtime !== 'host') {
+    return state
+  }
+  AGY_HOST_SELECTION.noteRemoved(accountId)
+  retireAgySharedServers({ accountKey: accountId })
+  const host = getStructuredAgentSessionHost()
+  if (!host) {
+    return state
+  }
+  for (const id of host.loadedSessionIds()) {
+    if (host.reads.childAccountKey(id) === accountId && host.sessionAgent(id) === 'antigravity') {
+      void host.releaseIdleSession(id, true, accountId).catch((error: unknown) => {
+        console.warn('[antigravity] an idle chat kept the removed account:', error)
+      })
+    }
+  }
+  return state
 }

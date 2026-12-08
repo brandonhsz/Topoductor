@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createPluginWorkerRuntime } from '../../plugins/workers/plugin-host-runtime'
+import { createAgentStatusExtensionHarness } from '../../pi/managed-extensions/agent-status/agent-status-extension-test-harness'
+import { createPluginWorkerRuntime } from '../../plugins/workers/child-runtime/plugin-host-runtime'
 import {
   pluginCancel,
   pluginEvent,
@@ -12,6 +13,34 @@ import { clearAgentToolCallInputs, moveAgentToolCallInputs } from './agent-tool-
 
 function owner(hookEventName: string, paneKey = 'pane-1'): AgentToolCallOwner {
   return { paneKey, worktreeId: 'wt-1', hookEventName }
+}
+
+function hookResponse(toolHooksWanted: '0' | '1') {
+  return {
+    ok: true,
+    status: 204,
+    headers: {
+      get: (name: string) => (name.toLowerCase() === 'x-topo-tool-hooks' ? toolHooksWanted : null)
+    }
+  }
+}
+
+function readPostedPayloads(calls: readonly unknown[][]): Record<string, unknown>[] {
+  return calls.flatMap((call) => {
+    const init = call[1]
+    const body = typeof init === 'object' && init !== null && 'body' in init ? init.body : ''
+    const parsed: unknown = JSON.parse(String(body))
+    if (
+      typeof parsed === 'object' &&
+      parsed !== null &&
+      'payload' in parsed &&
+      typeof parsed.payload === 'object' &&
+      parsed.payload !== null
+    ) {
+      return [Object.fromEntries(Object.entries(parsed.payload))]
+    }
+    return []
+  })
 }
 
 afterEach(() => {
@@ -195,6 +224,162 @@ describe('readAgentToolCall', () => {
         output: 'permission denied'
       }
     })
+  })
+
+  it('coalesces Pi bursts when no plugin listens, and preserves ordered before/after and nested eval tool_result when interested', async () => {
+    // 1. Without plugin interest, rapid bursts stay coalesced and omit tool_input on end.
+    let releaseIdleFirst!: () => void
+    let resolveIdleDone!: () => void
+    const idleDone = new Promise<void>((resolve) => {
+      resolveIdleDone = resolve
+    })
+    let idleCalls = 0
+    const idleHarness = createAgentStatusExtensionHarness({
+      kind: 'pi',
+      fetchImpl: () => {
+        idleCalls += 1
+        if (idleCalls === 1) {
+          return new Promise((resolve) => {
+            releaseIdleFirst = () => resolve(hookResponse('0'))
+          })
+        }
+        resolveIdleDone()
+        return Promise.resolve(hookResponse('0'))
+      }
+    })
+    await idleHarness.callHook('agent_start')
+    for (let i = 0; i < 10; i += 1) {
+      await idleHarness.callHook('tool_call', {
+        toolCallId: `c-${i}`,
+        toolName: 'edit',
+        input: { i }
+      })
+      await idleHarness.callHook('tool_result', {
+        toolCallId: `c-${i}`,
+        toolName: 'edit',
+        input: { i }
+      })
+      await idleHarness.callHook('tool_execution_end', { toolCallId: `c-${i}`, toolName: 'edit' })
+    }
+    releaseIdleFirst()
+    await idleDone
+    expect(idleHarness.fetchMock).toHaveBeenCalledTimes(2)
+    expect(readPostedPayloads(idleHarness.fetchMock.mock.calls)[1]).toEqual({
+      hook_event_name: 'tool_execution_end',
+      tool_name: 'edit'
+    })
+
+    // 2. With plugin interest, ordered tool_call + tool_result (with or without parentToolCallId) + deduped end all arrive in order.
+    let releaseFirst!: () => void
+    let resolveDrained!: () => void
+    const drained = new Promise<void>((resolve) => {
+      resolveDrained = resolve
+    })
+    let callIndex = 0
+    const harness = createAgentStatusExtensionHarness({
+      kind: 'pi',
+      fetchImpl: () => {
+        callIndex += 1
+        // 1: agent_start enables pluginToolHooksWanted; 2: held outer tool_execution_start;
+        // 3..9: inner-1 call+end, inner-2 (no parentToolCallId) call+end, outer-1 end, agent_end = 8 total.
+        if (callIndex === 2) {
+          return new Promise((resolve) => {
+            releaseFirst = () => resolve(hookResponse('1'))
+          })
+        }
+        if (callIndex === 8) {
+          resolveDrained()
+        }
+        return Promise.resolve(hookResponse('1'))
+      }
+    })
+
+    await harness.callHook('agent_start')
+    await Promise.resolve()
+
+    await harness.callHook('tool_execution_start', {
+      toolCallId: 'outer-1',
+      toolName: 'codemode',
+      args: { code: 'await tools.edit(...)' }
+    })
+    await harness.callHook('tool_call', {
+      toolCallId: 'inner-1',
+      parentToolCallId: 'outer-1',
+      toolName: 'edit',
+      input: { path: 'src/a.ts' }
+    })
+    await harness.callHook('tool_result', {
+      toolCallId: 'inner-1',
+      parentToolCallId: 'outer-1',
+      toolName: 'edit',
+      input: { path: 'src/a.ts' }
+    })
+    // Nested eval tool_result without parentToolCallId (OMP 18.12.2 shape) + credential redaction.
+    await harness.callHook('tool_call', {
+      toolCallId: 'inner-2',
+      toolName: 'write',
+      input: { path: '~/.ssh/id_rsa' }
+    })
+    await harness.callHook('tool_result', {
+      toolCallId: 'inner-2',
+      toolName: 'write',
+      input: { path: '~/.ssh/id_rsa' }
+    })
+    // Top-level tool_result + tool_execution_end with same toolCallId must post once.
+    await harness.callHook('tool_result', {
+      toolCallId: 'outer-1',
+      toolName: 'codemode',
+      input: { code: 'await tools.edit(...)' }
+    })
+    await harness.callHook('tool_execution_end', {
+      toolCallId: 'outer-1',
+      toolName: 'codemode'
+    })
+    await harness.callHook('agent_end', {})
+
+    releaseFirst()
+    await drained
+
+    const payloads = readPostedPayloads(harness.fetchMock.mock.calls)
+    expect(
+      payloads.filter(
+        (p) => p.hook_event_name === 'tool_call' || p.hook_event_name === 'tool_execution_end'
+      )
+    ).toEqual([
+      {
+        hook_event_name: 'tool_call',
+        tool_name: 'edit',
+        tool_call_id: 'inner-1',
+        parent_tool_call_id: 'outer-1',
+        tool_input: { path: 'src/a.ts' }
+      },
+      {
+        hook_event_name: 'tool_execution_end',
+        tool_name: 'edit',
+        tool_call_id: 'inner-1',
+        parent_tool_call_id: 'outer-1',
+        tool_input: { path: 'src/a.ts' }
+      },
+      {
+        hook_event_name: 'tool_call',
+        tool_name: 'write',
+        tool_call_id: 'inner-2',
+        tool_input: { redacted: true }
+      },
+      {
+        hook_event_name: 'tool_execution_end',
+        tool_name: 'write',
+        tool_call_id: 'inner-2',
+        tool_input: { redacted: true }
+      },
+      {
+        hook_event_name: 'tool_execution_end',
+        tool_name: 'codemode',
+        tool_call_id: 'outer-1',
+        tool_input: { code: 'await tools.edit(...)' }
+      }
+    ])
+    expect(payloads.at(-1)?.hook_event_name).toBe('agent_end')
   })
 
   it('cancels descendant host calls when a plugin worker hook invocation is cancelled', async () => {

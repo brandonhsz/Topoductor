@@ -3,7 +3,7 @@ import { existsSync, rmSync } from 'node:fs'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { runProcess } from '@topo/process-host'
-import { runMacPrivilegedCommand } from '../cli/cli-privileged-processes'
+import { runMacPrivilegedCommand } from '../cli/installation/cli-privileged-processes'
 import {
   FAN_CONTROL_HELPER_BINARY,
   type FanControlGlobalSettings

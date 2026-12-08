@@ -60,3 +60,29 @@ export function useRuntimeAccessModeDescription(): (access: RuntimeAccessMode) =
           'Can use everything on this Topo, as you can.'
         )
 }
+
+/** The new link's access choice, with what it allows. */
+export function RuntimePairingAccessField({
+  access,
+  onAccessChange
+}: {
+  access: RuntimeAccessMode
+  onAccessChange: (access: RuntimeAccessMode) => void
+}): React.JSX.Element {
+  const t = useTranslate()
+  const describeAccess = useRuntimeAccessModeDescription()
+  return (
+    <div className="space-y-2">
+      <div id="runtime-pairing-access-label" className="text-sm font-medium">
+        {t('auto.components.settings.RuntimePairingUrlGenerator.accessLabel', 'Access')}
+      </div>
+      <RuntimeAccessModeToggle
+        className="w-full"
+        ariaLabelledBy="runtime-pairing-access-label"
+        value={access}
+        onValueChange={onAccessChange}
+      />
+      <p className="text-xs text-muted-foreground">{describeAccess(access)}</p>
+    </div>
+  )
+}

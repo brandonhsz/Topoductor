@@ -1,6 +1,8 @@
 import type { NativeChatMessage } from '../../shared/native-chat/native-chat-types'
 import { extractAntigravityUserRequest } from '../../shared/agent-hook-listener/transcript-lines'
-import { extractString, parseJsonObject, timestampMs } from '../ai-vault/session-scanner-values'
+import { extractString } from '../../shared/text/trimmed-string'
+import { parseJsonObject } from '../ai-vault/parsing/session-json-object'
+import { timestampMs } from '../ai-vault/parsing/session-record-time'
 
 /** One agy transcript step as chat history: the person's request or the model's reply text.
  *  Tool steps, system notices and checkpoints stay in agy's own conversation, which the chat

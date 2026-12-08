@@ -12,11 +12,16 @@ export type AcpStructuredChild = Pick<
   | 'fence'
   | 'acquisitionGeneration'
   | 'spec'
+  | 'cwd'
   | 'permissionModes'
+  | 'permission'
+  | 'launchArgsGrantFullAccess'
+  | 'endedBeforeAcquire'
   | 'connection'
   | 'closeRequested'
   | 'failureClose'
   | 'journalClosed'
+  | 'historyCatchUp'
   | 'resumeCursor'
   | 'persistedResumeCursor'
   | 'resumeCursorWriteRevision'
@@ -33,7 +38,10 @@ export type AcpStructuredChild = Pick<
   unbindReadingControl?: () => void
   open: (signal: AbortSignal) => Promise<StructuredAgentSessionProviderOpenResult>
   resumed?: boolean
+  /** True once an unpooled child's login was retired (e.g. account switch or direct-login change). */
+  loginInvalidated?: boolean
   closing?: Promise<boolean>
+  releaseSpawnWindow?: () => void
   dispose: () => void
 }
 

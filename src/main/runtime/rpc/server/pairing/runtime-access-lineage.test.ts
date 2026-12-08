@@ -17,7 +17,7 @@ afterEach(() => {
 })
 
 function pairedLink(registry: DeviceRegistry, access: 'full' | 'limited') {
-  const link = registry.addDevice('Laptop', 'runtime', 'network', [], undefined, access)
+  const link = registry.addDevice('Laptop', 'runtime', 'network', [], { access })
   registry.updateLastSeen(link.deviceId)
   const fork = registry.forkDeviceKey(
     link.deviceId,
@@ -77,14 +77,9 @@ describe('runtime access on pairing rows', () => {
   it('never reuses a pending offer across access modes', () => {
     const registry = new DeviceRegistry(dir)
     const full = registry.getOrCreatePendingDevice('cli', 'runtime')
-    const limited = registry.getOrCreatePendingDevice(
-      'cli',
-      'runtime',
-      'network',
-      [],
-      undefined,
-      'limited'
-    )
+    const limited = registry.getOrCreatePendingDevice('cli', 'runtime', 'network', [], {
+      access: 'limited'
+    })
     expect(limited.token).not.toBe(full.token)
     expect(registry.getDevice(full.deviceId)?.access).toBeUndefined()
     expect(registry.getOrCreatePendingDevice('cli', 'runtime').token).toBe(full.token)

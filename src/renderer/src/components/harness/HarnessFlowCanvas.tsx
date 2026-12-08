@@ -17,7 +17,7 @@ import {
 import '@xyflow/react/dist/style.css'
 import './harness-canvas.css'
 import { Bot, Flag, Layers, Loader2, Play, UserRound } from 'lucide-react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import { describeCondition } from '../../../../shared/harness/harness-agent-prompt'
 import { tuiAgentDisplayName } from '../../../../shared/agent-launch/catalog/tui-agent-display-names'

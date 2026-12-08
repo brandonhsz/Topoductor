@@ -1,13 +1,13 @@
 import React from 'react'
-import type { RateLimitBucket } from '../../../../../shared/rate-limit-types'
-import type { UsagePercentageDisplay } from '../../../../../shared/usage-percentage-display'
+import type { RateLimitBucket } from '../../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import type { UsagePercentageDisplay } from '../../../../../shared/agent-usage/display/usage-percentage-display'
 import {
   createPoolGroupLabelIndex,
   formatPoolGroupLabel,
   type GroupedUsagePool
 } from '../../../../../shared/agent-usage/display/grouped-usage-pool'
 import { formatPoolWindowLabel } from './usage-pool-label'
-import { formatBareUsagePercentage } from '../usage-percentage-label'
+import { formatBareUsagePercentage } from './usage-percentage-label'
 import { useTranslate } from '../../../i18n/use-translate'
 
 // Shortest window first; an unknown window (0) sorts last. Stable, so ties keep agy's order.
@@ -70,7 +70,7 @@ export function GroupedPoolUsage({
             </span>
             {windows.map(({ bucket, key }, index) => {
               const percentage = formatBareUsagePercentage(bucket.usedPercent, display, t)
-              const window = formatPoolWindowLabel(bucket, now, t)
+              const window = formatPoolWindowLabel(bucket, t, now)
               return (
                 <React.Fragment key={key}>
                   {index > 0 ? <span className="text-muted-foreground">·</span> : null}

@@ -1,5 +1,4 @@
-import { existsSync } from 'node:fs'
-import { access } from 'node:fs/promises'
+import { credentialFileExists } from '../credentials/credential-file-io'
 import { recognizeAgentProcessFromCommandLine } from '../../shared/agent-status/process/agent-process-recognition'
 import type { AntigravityTerminalAccountNotice } from '../../shared/agent-session/lifecycle/agent-session-resume'
 import { envSelectsAgyAdcAuth, envValue } from './antigravity-chat-credential'
@@ -97,12 +96,11 @@ export async function prepareAntigravityAccountForLaunch(args: {
     return undefined
   }
   const path = getAntigravityAccountVaultPath()
-  if (!existsSync(path)) {
+  if (!(await credentialFileExists(path))) {
     notePane()
     return ''
   }
   const service = await getAntigravityAccountService({ runtime: 'host' })
-  // The service's store parses saved logins with this platform's credential parser.
   if (!(await service.readSelection()).selectedAccountId) {
     notePane()
     return ''
@@ -229,12 +227,7 @@ export async function prepareAntigravityAccountForTerminalLaunch(args: {
     return { foreign: true }
   }
   // Skip waiting on foreign-authority probes and vault selection when no saved vault exists.
-  if (
-    !(await access(getAntigravityAccountVaultPath()).then(
-      () => true,
-      () => false
-    ))
-  ) {
+  if (!(await credentialFileExists(getAntigravityAccountVaultPath()))) {
     return undefined
   }
   if (

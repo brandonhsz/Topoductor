@@ -2,10 +2,11 @@ import { join, resolve, win32 } from 'node:path'
 import {
   openLocalRegularFile,
   readLocalFileBounded
-} from '../ipc/filesystem/local-regular-file-read'
-import { StructuredAgentArgumentsError } from '../native-chat/structured-agent-arguments-error'
+} from '../filesystem/local-file-io/local-regular-file-read'
+import { StructuredAgentArgumentsError } from '../native-chat/agent-launch/structured-agent-arguments-error'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
-import { stripWin32LongPathPrefix } from '../../shared/windows-path-access'
+import { parseJsonWithoutByteOrderMark } from '../../shared/text/byte-order-mark'
+import { stripWin32LongPathPrefix } from '../../shared/file-access/windows-path-access'
 import { isWindowsWslUncPath } from './antigravity-process-cwd'
 
 export const ANTIGRAVITY_SETTINGS_MAX_BYTES = 1024 * 1024
@@ -69,7 +70,7 @@ export async function readAntigravityCliSettings(
   }
   let parsed: unknown
   try {
-    parsed = JSON.parse(text.replace(/^\uFEFF/, ''))
+    parsed = parseJsonWithoutByteOrderMark(text)
   } catch {
     return null
   }

@@ -1,4 +1,4 @@
-import { isWindowsAbsolutePathLike } from '../cross-platform-path'
+import { isWindowsAbsolutePathLike } from '../file-access/cross-platform-path'
 import { createMarkdownFenceTracker, forEachMarkdownLine } from './markdown-fence-scanner'
 
 export type MarkdownCarouselImage = {

@@ -11,7 +11,10 @@ import {
   readRemoteTopodMigrationCatalogState,
   stageRemoteTopodMigrationCatalog
 } from '../migration/catalog/topod-migration-catalog-client'
-import { listRemoteTopodRepositories } from '../migration/linking/topod-server-repositories'
+import {
+  listRemoteTopodRepositories,
+  type TopodServerRepository
+} from '../migration/linking/topod-server-repositories'
 import {
   stageRemoteTopodMigrationBlobChunk,
   stageRemoteTopodMigrationSnapshotChunk
@@ -21,11 +24,11 @@ import { abortRemoteTopodMigrationCatalogByReference } from '../migration/catalo
 import {
   enableRemoteTopodAutomation,
   type EnableServerAutomation
-} from '../../persistence/migrating-topod-catalog/topod-migration-moved-automations'
+} from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-moved-automations'
 import { censusHostRelayTerminalsFor } from '../../ssh/legacy-relay/endpoints/ssh-host-relay-census-for-target'
 import { isBridgeableLease } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-leases'
 import type { TopodManagedConversionArgs } from './topod-runtime-conversion'
-import type { TopodServerRepository } from '../migration/linking/topod-server-repositories'
+
 import {
   listRemoteTopodFolderCatalog,
   type TopodServerFolderCatalog

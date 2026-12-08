@@ -3,7 +3,7 @@
 
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { AntigravityAccountState } from '../../../../shared/antigravity-account-types'
+import type { AntigravityAccountState } from '../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../../../shared/agent-accounts/antigravity/antigravity-launch-messages'
 import { getOptionalEmailAccountInlineLabel } from '../../../../shared/agent-accounts/managed-account-display-names'
 import type { AntigravityTerminalAccountNotice } from '../../../../shared/agent-session/lifecycle/agent-session-resume'

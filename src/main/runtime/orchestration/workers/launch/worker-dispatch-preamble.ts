@@ -1,19 +1,25 @@
 import type { OrchestrationCliCommand } from './orchestration-cli-command'
+import { AGENT_MAIL_ANSWER_RULE } from '../../../../../shared/orchestration/mailbox/agent-status-rule'
 import type { RuntimeAgentPromptWriteOptions } from '../../../terminal/input/agent-prompt-write-options'
-import { TOPO_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/topo-dispatch-status-prompt'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/topo-session-address-prefix'
+import { TOPO_DISPATCH_PROMPT_LEAD_LINE } from '../../../../../shared/orchestration/workers/topo-dispatch-status-prompt'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
+import { windowsSandboxCliEscalationRule } from '../../../../../shared/cli/windows-sandbox-cli-escalation'
 
 export type PreambleParams = {
   taskId: string
   // Dispatch ids fence completion authority across retries of one Task.
   dispatchId: string
   taskSpec: string
-  /** A terminal handle, or a session's `topo_session_id:<id>`; each is labelled by its kind. */
+  /** A terminal handle, or a session's `topo_session_id:<id>`; a terminal handle is not printed. */
   coordinatorHandle: string
+  /** The paired Topo's name when it coordinates this worker's Run from another computer. */
+  coordinatedFrom?: string
   workerHandle: string
   devMode?: boolean
   // Packaged WSL uses topo-ide; other hosts retain their existing launcher.
   cliCommand?: OrchestrationCliCommand
+  // Codex's Windows sandbox account cannot read Topo's install there (#49301).
+  runsOnNativeWindows?: boolean
   // Antigravity's terminal sandbox blocks Topo runtime metadata/socket access (#55341).
   runsInAntigravity?: boolean
   // Supply actual preflight drift only; spurious warnings train workers to ignore stale-base evidence.
@@ -37,17 +43,30 @@ function isSessionHandle(handle: string): boolean {
   return handle.startsWith(TOPO_SESSION_ADDRESS_PREFIX)
 }
 
-/** Terminal agents keep their handle's wording; only a session is named by its Topo session ID. */
+/** A terminal coordinator's handle is not printed: workers splice a second term_ UUID into their own --from (#14570). */
 function dispatchIdentityLines(params: PreambleParams): string {
   return [
-    isSessionHandle(params.coordinatorHandle)
-      ? `Your coordinator's Topo session ID is: ${params.coordinatorHandle}`
-      : `Your coordinator's terminal handle is: ${params.coordinatorHandle}`,
+    params.coordinatedFrom
+      ? `You are coordinated from ${params.coordinatedFrom}. Your coordinator's address here is: ${params.coordinatorHandle}`
+      : isSessionHandle(params.coordinatorHandle)
+        ? `Your coordinator's Topo session ID is: ${params.coordinatorHandle}`
+        : 'Your coordinator receives mail you send with no recipient.',
     `Your task ID is: ${params.taskId}`,
     ...(isSessionHandle(params.workerHandle)
       ? [`Your Topo session ID is: ${params.workerHandle}`]
       : [])
   ].join('\n')
+}
+
+function windowsSandboxLine(
+  cli: string,
+  runsOnNativeWindows: boolean | undefined,
+  runsInAntigravity: boolean | undefined
+): string {
+  // Antigravity gets its own closed-list BypassSandbox instruction below; avoid a second blanket escalation rule.
+  return runsOnNativeWindows && !runsInAntigravity
+    ? `${windowsSandboxCliEscalationRule(cli, 'worker_done')}\n`
+    : ''
 }
 
 // Antigravity tries commands sandboxed first "unless mentioned otherwise"; stating the bypass up front avoids a failing turn per call.
@@ -57,6 +76,34 @@ function antigravitySandboxLine(cli: string, runsInAntigravity: boolean | undefi
   }
   return `Run only these \`${cli} orchestration\` commands (\`check\`, \`ask\`, \`send\`, \`task-update\`, \`reply\`)
 with the terminal sandbox bypassed (\`BypassSandbox: true\`); Antigravity's sandbox blocks Topo runtime access.
+
+`
+}
+
+// Chat mail arrives directly; terminal workers need the check syntax so they never guess `check --from`.
+function checkLines({
+  chat,
+  unreadMail,
+  cli,
+  workerHandle
+}: {
+  chat: boolean
+  unreadMail?: boolean
+  cli: string
+  workerHandle: string
+}): string {
+  if (chat) {
+    return unreadMail
+      ? `  # Messages for this task arrive next, one at a time.
+
+`
+      : ''
+  }
+  const comment = unreadMail
+    ? 'Messages for this task are waiting; read them'
+    : 'When Topo says you have messages, read them'
+  return `  # ${comment}:
+  ${cli} orchestration check --terminal ${workerHandle}
 
 `
 }
@@ -78,25 +125,16 @@ export function buildDispatchPreamble(params: PreambleParams): string {
 ${dispatchIdentityLines(params)}
 
 The coordinator cannot see this ${surface}. Reach it with the \`${cli} orchestration\` commands
-below, and message it only to ask, report a blocker, or finish; it needs no progress updates
-unless the task asks.
-Do only this task, yourself: no subagents or helper workers unless the task asks.
+below: ask, report a blocker, and finish with one worker_done; it needs no progress mail unless
+the task asks. An unthreaded status to your own coordinator is recorded passively and does not wake it when sent without --item.
+Use task-update --note for progress. ${AGENT_MAIL_ANSWER_RULE}
+${windowsSandboxLine(cli, params.runsOnNativeWindows, params.runsInAntigravity)}Do only this task, yourself: no subagents or helper workers unless the task asks.
+Terminals you open with \`${cli} terminal create\` or \`split\` close with this worker; add --keep-open to one the user keeps.
 
 === CLI COMMANDS ===
 
 ${antigravitySandboxLine(cli, params.runsInAntigravity)}\`\`\`sh
-${
-  params.unreadMail
-    ? chat
-      ? `  # Messages for this task arrive next, one at a time.
-
-`
-      : `  # Messages for this task are waiting; read them:
-  ${cli} orchestration check --terminal ${params.workerHandle}
-
-`
-    : ''
-}  # Ask the coordinator, then end your turn; Topo wakes you with the answer.
+${checkLines({ chat, unreadMail: params.unreadMail, cli, workerHandle: params.workerHandle })}  # Ask the coordinator, then end your turn; Topo wakes you with the answer.
   # Never use a local question prompt such as AskUserQuestion; the
   # coordinator cannot see or answer it.
   ${cli} orchestration ask --from ${params.workerHandle} --question "<your question>"
@@ -105,11 +143,14 @@ ${
   ${cli} orchestration send --from ${params.workerHandle} --type escalation --subject "Blocked: <reason>" --body "<details>" --task-id ${params.taskId} --dispatch-id ${params.dispatchId}
 
   # Finish: send exactly once. --body is three sentences: what you did, what
-  # you found, what is left. Use --outcome failed if the work is not done;
-  # never hide failure in prose. Add --files-modified or --report-path only
-  # with real values. You are done when it confirms; if it fails, follow the
-  # recovery it prints.
+  # you found, what is left. --outcome failed means only that you could not
+  # finish (e.g. no access to the repo). Finished work is succeeded even when
+  # results are bad (e.g. tests found bugs); list the problems in --body.
+  # Add --files-modified or --report-path only with real values. You are
+  # done when it confirms; if it fails, follow the recovery it prints.
   ${cli} orchestration send --from ${params.workerHandle} --type worker_done --subject "<short status>" --body "<3-sentence summary: what you did, what you found, what's left>" --task-id ${params.taskId} --dispatch-id ${params.dispatchId} --outcome succeeded
+
+  # Optional passive progress for long runs: ${cli} orchestration task-update --from ${params.workerHandle} --note "<status>"
 \`\`\`
 
 ${postDoneInstructions}`
@@ -147,10 +188,10 @@ export function dispatchPreambleSendOptions(requestId: string): DispatchPreamble
 }
 
 export const TERMINAL_REDISPATCH_PARAGRAPH = `Do not exit the shell. More supervised work arrives here as a fresh preamble
-and TASK block; follow it under its new Dispatch.`
+and TASK block; follow it under its new Dispatch, using that preamble's --task-id and --dispatch-id.`
 
 export const CHAT_REDISPATCH_PARAGRAPH = `More supervised work arrives in this chat as a fresh preamble and TASK
-block; follow it under its new Dispatch.`
+block; follow it under its new Dispatch, using that preamble's --task-id and --dispatch-id.`
 
 function buildPostWorkerDoneInstructions({
   cli,

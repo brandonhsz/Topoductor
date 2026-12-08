@@ -1,7 +1,7 @@
 import {
   ANTIGRAVITY_EFFORT_FLAGS,
   ANTIGRAVITY_MODEL_FLAGS
-} from '../../../agent-session/options/agent-session-option-catalog-antigravity'
+} from '../../../agent-session/options/catalog-providers/agent-session-option-catalog-antigravity'
 
 export { ANTIGRAVITY_EFFORT_FLAGS, ANTIGRAVITY_MODEL_FLAGS }
 

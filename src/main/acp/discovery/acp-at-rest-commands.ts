@@ -1,21 +1,21 @@
 import { observeAcpForkSupport } from '../capabilities/acp-fork-support'
 import { join } from 'node:path'
-import { PrioritySemaphore } from '../../../shared/priority-semaphore'
+import { PrioritySemaphore } from '../../../shared/concurrency/priority-semaphore'
 import {
   AtRestCommandCatalog,
   type AtRestCommandScan
 } from '../../native-chat/agent-session-wire/options/at-rest-command-catalog'
-import { resolveNativeChatVisualsSkillLocation } from '../../native-chat/native-chat-visuals-skill-location'
+import { resolveNativeChatVisualsSkillLocation } from '../../native-chat/conversation-files/native-chat-visuals-skill-location'
 import type { StructuredAgentSessionLogger } from '../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import type { AgentCliVersionReader } from '../../agent-launch/preflight/agent-cli-version-probe'
 import type { ProviderProcessLaunch } from '../../provider-process/provider-process-launch'
-import { TOPO_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/agent-session-caller-env'
+import { TOPO_AGENT_SESSION_SPAWN_TOKEN_ENV } from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { TOPO_AGENT_SESSION_CALLER_ENV_KEYS } from '../../ipc/pty/host-env/spawn-env-keys'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
   NATIVE_CHAT_SCRATCH_DIR_ENV
-} from '../../native-chat/native-chat-visuals-delivery'
+} from '../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { acpListingDependsOnRelease, acpModelListingForRelease } from './acp-model-discovery-policy'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import {
@@ -43,7 +43,7 @@ export type AcpAtRestCommandDeps = AcpLaunchInvocationDeps & {
   probeVersion?: AgentCliVersionReader
   connect?: (
     launch: ProviderProcessLaunch,
-    options?: AcpAgentConnectionOptions
+    options: AcpAgentConnectionOptions
   ) => AcpDiscoveryConnection
   resolveVisualsSkill?: typeof resolveNativeChatVisualsSkillLocation
   logger?: StructuredAgentSessionLogger
@@ -148,7 +148,6 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
                 ...STRUCTURED_CHILD_ENV_TO_DELETE,
                 ...TOPO_AGENT_SESSION_CALLER_ENV_KEYS,
                 TOPO_AGENT_SESSION_SPAWN_TOKEN_ENV,
-                'TOPO_TERMINAL_HANDLE',
                 NATIVE_CHAT_SCRATCH_DIR_ENV,
                 LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV
               ]
@@ -170,7 +169,7 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               answer({ commands: undefined, fromAgent: false })
               return
             }
-            const location = launchSpec.visualsSkill
+            const location = launchSpec.skillRoots
               ? await awaitAcpDiscovery(
                   (deps.resolveVisualsSkill ?? resolveNativeChatVisualsSkillLocation)(),
                   signal
@@ -178,10 +177,10 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               : null
             check()
             const skill =
-              location && launchSpec.visualsSkill
+              location && launchSpec.skillRoots
                 ? await awaitAcpDiscovery(
-                    launchSpec.visualsSkill({
-                      skill: location,
+                    launchSpec.skillRoots({
+                      roots: [location],
                       version: version.version,
                       env: launch.env
                     }),
@@ -201,7 +200,10 @@ export class AcpAtRestCommandCatalog extends AtRestCommandCatalog {
               cwd,
               launch
             )
-            let args = launchSpec.args({ fullAccess: false, pluginDir: skill?.pluginDir ?? null })
+            let args = [
+              ...launchSpec.args({ fullAccess: false, pluginDirs: skill?.pluginDirs ?? [] }),
+              ...(skill?.args ?? [])
+            ]
             if (listing.argsInSessionFolder) {
               folder = await (listing.createSessionFolder?.(deps.dataDirectory) ??
                 acpRunFolder(

@@ -3,7 +3,7 @@ import type {
   ClaudeArtifactOperation,
   ClaudeArtifactRecord
 } from '../../../../shared/artifacts/claude-artifacts'
-import type { RuntimeClientTarget } from '../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { useAppStore } from '@/store'

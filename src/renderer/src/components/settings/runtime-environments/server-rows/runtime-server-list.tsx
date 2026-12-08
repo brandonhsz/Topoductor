@@ -1,15 +1,14 @@
-import { Server } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
   getTopodSshDeployment,
   type PublicKnownRuntimeEnvironment
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/managed-topod-api'
-import type { RemoteServerUpdateEntry } from '@/runtime/hosts/updates/remote-server-update-coordinator'
-import type { UpdateCheckOptions } from '../../../../../../shared/update-status-types'
+import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
+import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
+import type { UpdateCheckOptions } from '../../../../../../shared/updater/update-status-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { duplicatePairedServerNames } from '@/lib/duplicate-paired-servers'
-import { LoadingSpinner } from '../../../LoadingSpinner'
+import { duplicatePairedServerNames } from '@/lib/workspace/ownership/duplicate-paired-servers'
+import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import { Button } from '../../../ui/button'
 import { migrationPhaseLabel } from '../managed-servers/managed-server-copy'
 import type { RuntimeHostDetails } from '../catalog/runtime-environment-host-details'
@@ -44,12 +43,15 @@ export type RuntimeServerListProps = {
   removingId: string | null
   isBusy: boolean
   managedCatalog: ManagedServerCatalog
-  onOpenUpdate: () => void
   onConnect: (environment: PublicKnownRuntimeEnvironment) => void
   onDisconnect: (environment: PublicKnownRuntimeEnvironment) => void
   onRemove: (environment: PublicKnownRuntimeEnvironment) => void
-  onMakeDefault: (environment: PublicKnownRuntimeEnvironment) => void
-  onCheckForUpdates: (options: UpdateCheckOptions) => void
+  onMakeDefault: (
+    environment: PublicKnownRuntimeEnvironment,
+    trigger: HTMLButtonElement | null
+  ) => void
+  onMakeLocalDefault?: (trigger: HTMLButtonElement | null) => void
+  onCheckForUpdates: (options: UpdateCheckOptions, trigger: HTMLButtonElement | null) => void
   onRecheck: () => void
   rechecking: boolean
   onChanged: () => void
@@ -105,7 +107,12 @@ export function RuntimeServerList(props: RuntimeServerListProps): React.JSX.Elem
   const { pending, targets, resumingId, resume } = managedCatalog
 
   if (environments.length === 0 && pending.length === 0) {
-    return <RuntimeServerListEmpty />
+    // The Servers caption above already holds Add server, so the empty list is one quiet line.
+    return (
+      <p className="border-x border-transparent px-4 text-xs text-muted-foreground">
+        {t('auto.components.settings.serverList.noServers', 'No servers')}
+      </p>
+    )
   }
 
   const firstManagedId = environments.find((environment) => getTopodSshDeployment(environment))?.id
@@ -128,6 +135,7 @@ export function RuntimeServerList(props: RuntimeServerListProps): React.JSX.Elem
       {pending.map((row) => (
         <ServerListRow
           key={row.migrationId}
+          layout="inline-status"
           name={targets.find((target) => target.id === row.sshTargetId)?.label ?? row.name}
           meta={<span className="truncate">{migrationPhaseLabel(row.phase, t)}</span>}
           status={{
@@ -138,7 +146,7 @@ export function RuntimeServerList(props: RuntimeServerListProps): React.JSX.Elem
             <Button
               type="button"
               size="xs"
-              variant="outline"
+              variant="ghost"
               disabled={resumingId !== null}
               onClick={() => void resume(row)}
             >
@@ -148,28 +156,6 @@ export function RuntimeServerList(props: RuntimeServerListProps): React.JSX.Elem
           }
         />
       ))}
-    </div>
-  )
-}
-
-export function RuntimeServerListEmpty(): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-10 text-center">
-      <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-muted-foreground">
-        <Server className="size-5" />
-      </span>
-      <div className="space-y-1">
-        <div className="text-sm font-medium">
-          {t('auto.components.settings.serverList.noSavedServers', 'No saved servers')}
-        </div>
-        <p className="max-w-sm text-xs text-muted-foreground">
-          {t(
-            'auto.components.settings.serverList.emptyDescription',
-            'Pair a dev box, a cloud machine, or a desktop at home. Its sessions keep running there when this computer sleeps.'
-          )}
-        </p>
-      </div>
     </div>
   )
 }

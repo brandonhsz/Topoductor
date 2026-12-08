@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
-import type { AntigravityAccountState } from '../../../../../../shared/antigravity-account-types'
+import type { AntigravityAccountState } from '../../../../../../shared/agent-accounts/antigravity/antigravity-account-types'
 import type { AntigravityChatSignInControls } from '../../../provider-accounts/use-antigravity-chat-sign-in'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import {
@@ -66,7 +66,13 @@ function rows(
           busy={false}
           windowsHost={options.windowsHost ?? false}
           run={() => {}}
-          onRename={() => {}}
+          rename={{
+            editingId: null,
+            pendingIds: new Set(),
+            start: () => {},
+            save: () => {},
+            cancel: () => {}
+          }}
           {...(options.signIn ? { signIn: options.signIn } : {})}
         />
       </SettingsGroup>

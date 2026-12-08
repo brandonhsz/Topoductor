@@ -1,6 +1,7 @@
 // Store and layout-owner main derive generated tab titles by the same rule.
 
 import { deriveGeneratedTabTitle } from './agent-tab-title'
+import { getTopoDispatchBriefPointerDispatchId } from '../../orchestration/workers/topo-dispatch-status-prompt'
 import {
   getAgentRowGeneratedTitleText,
   getTopoDispatchTaskId,
@@ -29,16 +30,22 @@ export function generatedTitleReplacesExisting(entry: TitleStatus): boolean {
     (entry.orchestration?.displayName?.trim() || entry.orchestration?.taskTitle?.trim()) &&
     orchestrationLabelsMatchLiveDispatch(entry)
   )
-  const liveDispatchTaskId = isTopoDispatchPrompt(entry.prompt)
-    ? getTopoDispatchTaskId(entry.prompt)
-    : null
+  const liveDispatchId = getTopoDispatchBriefPointerDispatchId(entry.prompt)
+  const stickyOrchestrationDispatchId = entry.orchestration?.dispatchId?.trim() || null
+  const liveDispatchTaskId =
+    !liveDispatchId && isTopoDispatchPrompt(entry.prompt)
+      ? getTopoDispatchTaskId(entry.prompt)
+      : null
   const stickyOrchestrationTaskId = entry.orchestration?.taskId?.trim() || null
   return (
     hasMatchingOrchestrationLabels ||
     Boolean(
-      liveDispatchTaskId &&
-      stickyOrchestrationTaskId &&
-      liveDispatchTaskId !== stickyOrchestrationTaskId
+      (liveDispatchId &&
+        stickyOrchestrationDispatchId &&
+        liveDispatchId !== stickyOrchestrationDispatchId) ||
+      (liveDispatchTaskId &&
+        stickyOrchestrationTaskId &&
+        liveDispatchTaskId !== stickyOrchestrationTaskId)
     )
   )
 }

@@ -19,7 +19,7 @@
     "@topo-cloud/cloud-database": "workspace:*",
     "@topo-cloud/push-contract": "workspace:*",
     "google-auth-library": "^11.3.1",
-    "hono": "^4.13.16",
+    "hono": "^4.13.17",
     "tweetnacl": "^1.0.3",
     "zod": "^4.6.7"
   },

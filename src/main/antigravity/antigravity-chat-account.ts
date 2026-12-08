@@ -1,15 +1,15 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import type { AntigravityChatAuthConfig } from '../../shared/antigravity-chat-auth-config'
+import type { AntigravityChatAuthConfig } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { durableWriteTempPath, writeFileDurableIfCurrent } from '../filesystem/durable-file-write'
 import type {
   AntigravityChatAuth,
   AntigravityChatSignInState
-} from '../../shared/antigravity-account-types'
+} from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import { RevisionedState } from '../runtime/events/revisioned-state'
 import { AcpLaunchGate } from '../acp/launch/acp-launch-gate'
 import { AGY_HOST_SELECTION } from './agy-account-selection'
-import { ANTIGRAVITY_ACP_HOME } from '../../shared/antigravity-session-origin'
+import { ANTIGRAVITY_ACP_HOME } from '../../shared/agent-session/lifecycle/provider-handles/antigravity-session-origin'
 import { resolveAgentPlatformProject } from './antigravity-agent-platform-project'
 
 export const ANTIGRAVITY_LAUNCH_GATE = new AcpLaunchGate('Antigravity', AGY_HOST_SELECTION.started)

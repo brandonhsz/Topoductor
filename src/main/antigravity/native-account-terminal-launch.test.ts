@@ -2,13 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import type { AppEnvironment } from '../../shared/app-environment'
+import type { AppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { ANTIGRAVITY_NATIVE_ACCOUNT_CHANGED } from '../../shared/agent-accounts/antigravity/antigravity-launch-messages'
 import {
   createFakeWindowsSecurity,
   FAKE_USER_SID
-} from '../../shared/windows-security-addon.test-fixture'
-import { hardenedDaclSddl } from '../../shared/windows-secure-dacl'
+} from '../../shared/secure-storage/windows-security-addon.test-fixture'
+import { hardenedDaclSddl } from '../../shared/secure-storage/windows-secure-dacl'
 import { credential, refreshedWithoutIdToken } from './native-account-test-fixtures'
 
 const PANE_KEY = 'tab-1:11111111-1111-4111-8111-111111111111'
@@ -43,8 +43,8 @@ async function setupFileStoreHost() {
     { antigravityTerminalAccountNotice, prepareAntigravityAccountForTerminalLaunch },
     { agyTerminalIsForeign }
   ] = await Promise.all([
-    import('../../shared/app-environment'),
-    import('../../shared/secret-store'),
+    import('../../shared/app-lifecycle/app-environment'),
+    import('../../shared/secure-storage/secret-store'),
     import('./agy-account-selection'),
     import('./native-account-host'),
     import('./native-account-launch'),
@@ -129,9 +129,9 @@ async function setupKeyringHost() {
     { antigravityTerminalAccountNotice, prepareAntigravityAccountForTerminalLaunch },
     { agyTerminalIsForeign }
   ] = await Promise.all([
-    import('../../shared/app-environment'),
-    import('../../shared/secret-store'),
-    import('../../shared/windows-security-addon'),
+    import('../../shared/app-lifecycle/app-environment'),
+    import('../../shared/secure-storage/secret-store'),
+    import('../../shared/secure-storage/windows-security-addon'),
     import('./agy-account-selection'),
     import('./native-account-host'),
     import('./native-account-launch'),
@@ -214,9 +214,25 @@ describe('prepareAntigravityAccountForTerminalLaunch', () => {
     expect(h.readNative()).toBe(credA)
     expect(await h.agyTerminalIsForeign(PANE_KEY)).toBe(false)
 
+    // 2. Identified unsaved login C: auto-saves C and launches without error or notice.
+    const credC = credential('c', 4)
+    h.writeNative(credC)
+    const autoSaved = await h.prepareAntigravityAccountForTerminalLaunch({
+      command: 'agy',
+      env: { TOPO_PANE_KEY: PANE_KEY }
+    })
+    expect(autoSaved).toBeDefined()
+    expect(autoSaved && !('foreign' in autoSaved)).toBe(true)
+    if (autoSaved && !('foreign' in autoSaved)) {
+      expect(autoSaved.failure).toBeUndefined()
+      expect(autoSaved.key).toBe(autoSaved.target)
+      expect(autoSaved.key).not.toBe(a)
+    }
+    expect(h.antigravityTerminalAccountNotice(autoSaved)).toBeUndefined()
+    expect(h.readNative()).toBe(credC)
     await service.selectAccount(a)
 
-    // 2. Slot signed out: never throws; returns fallback notice naming selected account and marks selection stuck.
+    // 3. Slot signed out: never throws; returns fallback notice naming selected account and marks selection stuck.
     h.writeNative(null)
     const signedOut = await h.prepareAntigravityAccountForTerminalLaunch({
       launchAgent: 'antigravity',
@@ -234,7 +250,7 @@ describe('prepareAntigravityAccountForTerminalLaunch', () => {
     expect(h.readNative()).toBeNull()
     expect(h.AGY_HOST_SELECTION.target()).toBeNull()
 
-    // 3. Unidentified unsaved login (no id_token): never throws; leaves native login intact with notice.
+    // 4. Unidentified unsaved login (no id_token): never throws; leaves native login intact with notice.
     const unidentified = refreshedWithoutIdToken(5, 'refresh-unknown')
     h.writeNative(unidentified)
     const unknownLogin = await h.prepareAntigravityAccountForTerminalLaunch({
@@ -252,7 +268,7 @@ describe('prepareAntigravityAccountForTerminalLaunch', () => {
     })
     expect(h.readNative()).toBe(unidentified)
 
-    // 4. Ambiguous saved accounts matching B while A is selected: never throws; notice names actual holder B.
+    // 5. Ambiguous saved accounts matching B while A is selected: never throws; notice names actual holder B.
     const vaultWithDup = h.readVault()
     const bEntry = vaultWithDup.accounts.find((entry: { id: string }) => entry.id === b)
     vaultWithDup.accounts.push({ ...bEntry, id: 'dup-b-id' })
@@ -289,7 +305,7 @@ describe('prepareAntigravityAccountForTerminalLaunch', () => {
     expect(h.AGY_HOST_SELECTION.target()).toBe(a)
     expect(h.readNative()).toBe(credA)
 
-    // 5. Corrupted/invalid vault (missing selected account id): never throws; surfaces notice instead of aborting spawn.
+    // 6. Corrupted/invalid vault (missing selected account id): never throws; surfaces notice instead of aborting spawn.
     const missingSelectedVault = h.readVault()
     missingSelectedVault.selectedAccountId = 'missing-account-id'
     h.writeVault(missingSelectedVault)
@@ -307,7 +323,7 @@ describe('prepareAntigravityAccountForTerminalLaunch', () => {
       reason: expect.stringContaining('Antigravity account snapshots could not be read')
     })
 
-    // 6. Custom HOME or deleted HOME: treated as foreign, never throws, records foreign pane authority.
+    // 7. Custom HOME or deleted HOME: treated as foreign, never throws, records foreign pane authority.
     const foreignHome = await h.prepareAntigravityAccountForTerminalLaunch({
       launchAgent: 'antigravity',
       env: { TOPO_PANE_KEY: PANE_KEY, HOME: join(h.dir, 'other-home') }

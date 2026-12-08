@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { useAppStore } from '@/store/index'
+import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
+import { runtimeHostStatusEntry } from '@/store/slices/runtime-status/views/runtime-host-status-entry'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePairedMobileDevices } from '../../../mobile/paired-mobile-devices'
 import { getTopodSshDeployment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -27,7 +28,7 @@ export function ConnectionsMap({
 }: ConnectionsMapProps): React.JSX.Element {
   const t = useTranslate()
   const { environments, detailsByEnvironmentId, managedCatalog } = listProps
-  const runtimeStatusByEnvironmentId = useAppStore((state) => state.runtimeStatusByEnvironmentId)
+  const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
   const thisMachine = useThisMachineIdentity()
   const { devices } = usePairedMobileDevices({ enabled: showPhones })
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -40,7 +41,7 @@ export function ConnectionsMap({
           deriveRuntimeServerRowState(
             environment,
             detailsByEnvironmentId[environment.id],
-            runtimeStatusByEnvironmentId.get(environment.id),
+            runtimeHostStatusEntry(runtimeStatusByEnvironmentId, environment.id),
             t
           )
         ])

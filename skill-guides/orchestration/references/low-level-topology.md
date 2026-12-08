@@ -9,5 +9,5 @@ TOPO orchestration dispatch --task <task_id> --to <handle> --inject
 To give a Task to a terminal or chat Topo did not start:
 
 ```text
-TOPO orchestration worker-start --task <task_id> --terminal <handle> --worktree <its_workspace> --json
+TOPO orchestration worker-start --task <task_id> --terminal <handle> --json
 ```

@@ -5,7 +5,7 @@ import {
   type NativeChatClaudeArtifactsCache,
   type NativeChatTurnClaudeArtifacts
 } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
-import { nativeChatRowsInTranscriptOrder } from '../../subagents/native-chat-subagent-sections'
+import { nativeChatRowsInTranscriptOrder } from '../../subagents/native-chat-subagent-scope'
 import type { NativeChatTurnRows } from '../../conversation/slots/use-native-chat-turn-membership'
 
 const NONE: NativeChatTurnClaudeArtifacts = { byTurn: new Map() }

@@ -1,4 +1,4 @@
-import type { ClaudeAccountSwitchRunningSessions } from '../../../../../shared/claude-account-switch-settings'
+import type { ClaudeAccountSwitchRunningSessions } from '../../../../../shared/agent-accounts/claude/claude-account-switch-settings'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AccountSwitchCopy } from '@/lib/provider-accounts/account-switch-copy'
 import { Label } from '../../ui/label'
@@ -51,12 +51,12 @@ export function RunningSessionSwitchSetting({
           }
         }}
       >
-        <SelectTrigger size="sm" className="w-[140px]" aria-label={title}>
+        <SelectTrigger size="sm" className="w-[176px]" aria-label={title}>
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="ask">
-            {t('accounts.claude.switchSessions.settingAsk', 'Ask')}
+            {t('accounts.claude.switchSessions.settingAsk', 'Restart idle sessions')}
           </SelectItem>
           <SelectItem value="restart">
             {t('accounts.claude.switchSessions.settingRestart', 'Always restart')}

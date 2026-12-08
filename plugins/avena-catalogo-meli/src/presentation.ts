@@ -25,10 +25,7 @@ const TOLERANCE = 0.02
 const MIN_PIECES = 10
 
 function normalize(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+  return text.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
 }
 
 function amount(raw: string): number {

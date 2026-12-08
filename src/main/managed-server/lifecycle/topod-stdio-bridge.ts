@@ -1,7 +1,7 @@
 import {
   TopodHostUnsupportedError,
   TopodStdioBridgeUnavailableError
-} from '../../topod/topod-host-unavailable'
+} from '../../topod/diagnostics/topod-host-unavailable'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
 import { topodWindowsHomeOpCommand } from '../install/topod-remote-windows-node'
 import {

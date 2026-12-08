@@ -18,6 +18,7 @@ export const LINKED_THREAD_METHODS = [
   defineStreamingMethod({
     name: 'linkedThread.subscribe',
     permission: 'workspace',
+    share: 'not-shared',
     params: LinkedThreadSubscribeParams,
     handler: async (params, ctx, emit) => {
       assertLinkedThreadRelayable('stream', params.method)
@@ -46,6 +47,7 @@ export const LINKED_THREAD_METHODS = [
   defineMethod({
     name: 'linkedThread.read',
     permission: 'workspace',
+    share: 'not-shared',
     params: LinkedThreadReadParams,
     handler: async (params, ctx) => {
       assertLinkedThreadRelayable('read', params.method)
@@ -62,6 +64,7 @@ export const LINKED_THREAD_METHODS = [
   defineMethod({
     name: 'linkedThread.list',
     permission: 'workspace',
+    share: 'not-shared',
     params: null,
     handler: (_params, { runtime }): { workers: LinkedThreadWorker[] } => {
       const db = runtime.getOrchestrationDb()
@@ -83,6 +86,7 @@ export const LINKED_THREAD_METHODS = [
   defineMethod({
     name: 'linkedThread.terminalChat',
     permission: 'workspace',
+    share: 'not-shared',
     params: LinkedThreadTerminalChatParams,
     handler: async (params, { runtime }) => {
       const terminal = await runtime.showTerminal(params.terminalHandle)

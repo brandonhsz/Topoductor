@@ -1,14 +1,13 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
 import {
+  topodUpdateAnywayConfirmation,
   TOPOD_RECOVERY_CHANGED_STATE_CODE,
-  TOPOD_UPDATE_TERMINALS_RUNNING_CODE,
-  type TopodManagedDeferral,
   type TopodManagedPastLiveTerminals,
   type TopodManagedRuntimeStatus
-} from '../../../../../../shared/topod-managed-runtime'
+} from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { PublicKnownRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/managed-topod-api'
+import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { managedServerOutcomeLabel } from './managed-server-copy'
 
@@ -30,7 +29,7 @@ export type ManagedServerLifecycle = {
   confirmingStop: boolean
   confirmingForget: boolean
   confirmingRestore: boolean
-  /** An Update deferred only by running terminals, which Update anyway restarts past. */
+  /** An Update deferred only by running or uncounted terminals, which Update anyway restarts past. */
   confirmingForceUpdate: TopodManagedPastLiveTerminals | null
   setConfirmingForceUpdate: (value: TopodManagedPastLiveTerminals | null) => void
   setConfirmingStop: (value: boolean) => void
@@ -38,15 +37,6 @@ export type ManagedServerLifecycle = {
   setConfirmingRestore: (value: boolean) => void
   loadStatus: () => Promise<void>
   run: (action: ManagedServerAction) => Promise<void>
-}
-
-function isLiveTerminalsDeferral(result: { outcome: string } | TopodManagedDeferral): boolean {
-  return (
-    result.outcome === 'deferred' &&
-    'code' in result &&
-    result.forceable === true &&
-    result.code === TOPOD_UPDATE_TERMINALS_RUNNING_CODE
-  )
 }
 
 function outcomeMessage(result: Parameters<typeof managedServerOutcomeLabel>[0]): string | null {
@@ -148,11 +138,14 @@ export function useManagedServerLifecycle({
                 : action === 'forget'
                   ? await api.forget(selector)
                   : await api.cancelStop(selector)
-      const forceable = action === 'update' && isLiveTerminalsDeferral(result)
+      const forceable = action === 'update' ? topodUpdateAnywayConfirmation(result) : null
       const message = forceable ? null : outcomeMessage(result)
       if (mountedRef.current) {
         if (forceable) {
-          setConfirmingForceUpdate({ incumbentVersion })
+          setConfirmingForceUpdate({
+            incumbentVersion,
+            ...(forceable === 'uncounted' ? { uncounted: true as const } : {})
+          })
         } else if (action === 'update' || action === 'forceUpdate') {
           setConfirmingForceUpdate(null)
         }

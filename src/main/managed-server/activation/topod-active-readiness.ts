@@ -32,7 +32,12 @@ export class TopodActiveReadinessError extends Error {
 
 /** A launched topod that did not publish acceptable readiness; inspection failures stay the base error. */
 export class TopodLaunchReadinessError extends TopodActiveReadinessError {
-  constructor(verdict: TopodReadinessFailureVerdict, message: string) {
+  constructor(
+    verdict: TopodReadinessFailureVerdict,
+    message: string,
+    /** A setup deferral code, when the host proved why the launch failed. */
+    readonly code?: string
+  ) {
     super(verdict, message)
     this.name = 'TopodLaunchReadinessError'
   }

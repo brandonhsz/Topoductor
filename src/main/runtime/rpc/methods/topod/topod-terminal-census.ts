@@ -5,9 +5,9 @@ import {
   TOPOD_TERMINAL_CENSUS_METHOD,
   TopodTerminalCensusParamsSchema,
   type TopodTerminalCensus
-} from '../../../../../shared/topod-terminal-census'
+} from '../../../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { getStructuredAgentSessionHost } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 
-const SPAWN_SETTLE_MS = 10_000
 const UNVERIFIABLE: TopodTerminalCensus = {
   liveSessions: null,
   startedSinceActivation: null,
@@ -18,29 +18,42 @@ export const TOPOD_TERMINAL_CENSUS_METHODS = [
   defineMethod({
     name: TOPOD_TERMINAL_CENSUS_METHOD,
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodTerminalCensusParamsSchema,
     handler: async (params, { runtime }) => {
       if (params.closeAdmissionForMs === undefined) {
-        return countTerminals(params, runtime)
+        return withChatSessions(await countTerminals(params, runtime))
       }
       // Before counting: a terminal admitted after the count would die with the stop, uncounted.
-      const admission = runtime.terminalUpdateAdmission
-      const admissionClosedUntil = admission.close(params.closeAdmissionForMs)
-      // A spawn admitted before the close may still be starting; count only once it has.
-      if (admissionClosedUntil > 0 && !(await admission.waitForSpawnsToSettle(SPAWN_SETTLE_MS))) {
-        return { ...UNVERIFIABLE, admissionClosedUntil }
-      }
-      return { ...(await countTerminals(params, runtime)), admissionClosedUntil }
+      const drained = await runtime.terminalUpdateAdmission.closeAndCount(
+        { durationMs: params.closeAdmissionForMs, fenceId: params.admissionFenceId },
+        async () => withChatSessions(await countTerminals(params, runtime))
+      )
+      return drained.settled
+        ? { ...drained.value, admissionClosedUntil: drained.closedUntil }
+        : { ...UNVERIFIABLE, inProcessSessions: null, admissionClosedUntil: drained.closedUntil }
     }
   })
 ]
+
+/** Chats are not terminals, but their providers run inside topod and end with its stop. */
+function withChatSessions(census: TopodTerminalCensus): TopodTerminalCensus {
+  let chatSessions: number | null
+  try {
+    chatSessions = getStructuredAgentSessionHost()?.chatSessionCount() ?? 0
+  } catch {
+    chatSessions = null
+  }
+  return { ...census, chatSessions }
+}
 
 async function countTerminals(
   params: z.infer<typeof TopodTerminalCensusParamsSchema>,
   runtime: Pick<TopoRuntimeService, 'releaseFinishedAutomationRunTerminals'>
 ): Promise<TopodTerminalCensus> {
   // Import lazily: daemon modules install xterm's global window and must not contaminate every dispatcher process.
-  const { collectTopodTerminalCensus } = await import('../../../../topod/topod-terminal-census')
+  const { collectTopodTerminalCensus } =
+    await import('../../../../topod/diagnostics/topod-terminal-census')
   if (!params.releaseFinishedAutomationTerminals) {
     return collectTopodTerminalCensus(params.activatedAt)
   }

@@ -1,6 +1,9 @@
 /** Unknown failures, including older hosts without census support, stay unverifiable and never mean zero live terminals. */
-import { TOPOD_TERMINAL_CENSUS_RUNTIME_CAPABILITY } from '../../../shared/topod-runtime-capabilities'
-import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/electron-remote-runtime-client-capabilities'
+import {
+  TOPOD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY,
+  TOPOD_TERMINAL_CENSUS_RUNTIME_CAPABILITY
+} from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
 import type { PairedRuntimeConnection } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import {
   getPreferredPairedRuntimeConnection,
@@ -11,7 +14,7 @@ import {
   TopodTerminalCensusSchema,
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/topod-terminal-census'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
 import { ensureTopodManagedTunnel } from './topod-managed-tunnel'
@@ -21,6 +24,7 @@ export type TopodTerminalCensusRequestOptions = {
   releaseFinishedAutomationTerminals?: boolean
   /** Close the server's terminal admission this long before counting; 0 reopens it. */
   closeAdmissionForMs?: number
+  admissionFenceId?: string
 }
 
 /** Wake idle servers behind ensured tunnels; failed wake/tunnel stays unverifiable. */
@@ -74,7 +78,8 @@ export async function requestTopodTerminalCensus(
         // Older servers safely omit both unsupported admission request and reply fields.
         ...(options.closeAdmissionForMs === undefined
           ? {}
-          : { closeAdmissionForMs: options.closeAdmissionForMs })
+          : { closeAdmissionForMs: options.closeAdmissionForMs }),
+        ...(options.admissionFenceId ? { admissionFenceId: options.admissionFenceId } : {})
       },
       timeoutMs,
       undefined,
@@ -85,6 +90,14 @@ export async function requestTopodTerminalCensus(
         ) {
           throw new Error('This host’s Topo server does not report a terminal census.')
         }
+        if (
+          options.admissionFenceId &&
+          !status.result.capabilities?.includes(TOPOD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY)
+        ) {
+          throw new Error(
+            'This host’s Topo server does not support a managed stop admission fence.'
+          )
+        }
       },
       undefined,
       ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES,
@@ -92,7 +105,7 @@ export async function requestTopodTerminalCensus(
       undefined
     )
     return response.ok
-      ? TopodTerminalCensusSchema.parse(response.result)
+      ? { ...TopodTerminalCensusSchema.parse(response.result), answered: true }
       : UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
   } catch {
     return UNVERIFIABLE_TOPOD_TERMINAL_CENSUS

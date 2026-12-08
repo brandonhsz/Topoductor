@@ -5,7 +5,7 @@
 
 import { realpath as realpathAsync } from 'node:fs/promises'
 import { posix, win32 } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-environment'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
   antigravityUsesFileStoreAsync,
   forcesAntigravityFileStore

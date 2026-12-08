@@ -1,5 +1,14 @@
-import { errorMessage } from '../../../shared/error-message'
-import { preflightInstalledTopod } from '../install/topod-remote-preflight'
+import { errorMessage } from '../../../shared/errors/error-message'
+import {
+  TopodPreflightUnansweredError,
+  preflightInstalledTopod
+} from '../install/topod-remote-preflight'
+
+type TopodCandidatePreflightFailure = {
+  // A failed preflight is remembered as host incompatibility; an unanswered one is retried next connect.
+  code: 'topod_candidate_preflight_failed' | 'topod_candidate_preflight_unanswered'
+  failure: string
+}
 
 /** Preflight before any stop; asked to, the candidate also names the daemon generations under the served data root. */
 export async function preflightTopodCandidate(
@@ -7,7 +16,9 @@ export async function preflightTopodCandidate(
     userDataDir: string
   },
   probeDaemons: boolean
-): Promise<{ hostDaemonProtocols: readonly number[] | undefined } | { failure: string }> {
+): Promise<
+  { hostDaemonProtocols: readonly number[] | undefined } | TopodCandidatePreflightFailure
+> {
   try {
     const answer = await preflightInstalledTopod({
       ...options,
@@ -17,6 +28,10 @@ export async function preflightTopodCandidate(
   } catch (error) {
     options.signal?.throwIfAborted()
     return {
+      code:
+        error instanceof TopodPreflightUnansweredError
+          ? 'topod_candidate_preflight_unanswered'
+          : 'topod_candidate_preflight_failed',
       failure: `Candidate profile preflight failed; the incumbent was not stopped: ${errorMessage(error)}`
     }
   }

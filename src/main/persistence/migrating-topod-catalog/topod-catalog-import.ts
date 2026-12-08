@@ -1,4 +1,5 @@
 import { MAX_TOPOD_MIGRATION_STAGED_CATALOGS } from '../../../shared/topod-migration/topod-migration-staged-catalog-validation'
+import { TOPOD_CATALOG_COMMIT_DOMAINS } from './catalog-commit/topod-catalog-commit-domains'
 import { TOPOD_MIGRATION_MANIFEST_VERSION } from '../../../shared/topod-migration/topod-migration-manifest-validation'
 import type {
   TopodMigrationCatalogAbortResult,
@@ -17,17 +18,18 @@ import type {
   TopodMigrationBlobChunkResult,
   TopodMigrationBlobDescriptor
 } from '../../../shared/topod-migration/topod-migration-blob-transfer'
-import type { RepoLifecycleOperations } from '../loading-store/repo-lifecycle-operations'
+import type { RepoLifecycleOperations } from '../loading-store/project-catalog/repo-lifecycle-operations'
 import type { StoreRuntimeState } from '../loading-store/store-runtime-state'
-import type { WriteSchedulingOperations } from '../loading-store/write-scheduling'
-import { scheduleSave } from '../loading-store/write-scheduling'
+
+import { scheduleSave } from '../loading-store/profile-writing/write-scheduling'
+import type { WriteSchedulingOperations } from '../loading-store/profile-writing/write-scheduling'
 import {
   applyPreparedTopodMigrationCatalog,
   assertTopodMigrationReceiptMatchesManifest,
   assertSameTopodMigrationManifest,
   prepareTopodMigrationCatalog,
   type PreparedTopodMigrationCatalog
-} from './topod-catalog-records'
+} from './catalog-commit/topod-catalog-records'
 import {
   expireTopodMigrationStages,
   findTopodMigrationImportReceipt,
@@ -35,7 +37,7 @@ import {
   recordTopodMigrationCommitWriteGeneration,
   recordTopodMigrationImportReceipt,
   type TopodMigrationCommitGenerationRuntime
-} from './topod-catalog-receipt-ledger'
+} from './catalog-commit/topod-catalog-receipt-ledger'
 import {
   abortTopodMigrationSnapshots,
   assertTopodMigrationSnapshotsReady,
@@ -43,7 +45,7 @@ import {
   inspectTopodMigrationSnapshotUploads,
   pruneTopodMigrationSnapshotStaging,
   stageTopodMigrationSnapshotChunk
-} from './topod-scrollback-snapshot-transfer'
+} from './terminal-history/topod-scrollback-snapshot-transfer'
 import {
   abortTopodMigrationBlobs,
   assertTopodMigrationBlobSetMatches,
@@ -52,14 +54,14 @@ import {
   inspectTopodMigrationBlobUploads,
   pruneTopodMigrationBlobStaging,
   stageTopodMigrationBlobChunk
-} from './topod-migration-blob-staging'
-import { withStagedAutomationRunHistory } from './topod-staged-automation-run-history'
-import { assertTopodMigrationBlobContentsValid } from './topod-migration-blob-installers'
+} from './blob-transfer/topod-migration-blob-staging'
+import { withStagedAutomationRunHistory } from './catalog-commit/topod-staged-automation-run-history'
+import { assertTopodMigrationBlobContentsValid } from './blob-transfer/topod-migration-blob-installers'
 import {
   abortTopodMigrationCatalogByReference,
   committedMigrations,
   stagedManifests
-} from './topod-catalog-reference-abort'
+} from './catalog-commit/topod-catalog-reference-abort'
 
 type TopodCatalogImportRuntime = TopodMigrationCommitGenerationRuntime &
   Pick<StoreRuntimeState, 'state' | 'terminalScrollbackSnapshotStorage' | 'topodMigrationBlobRoot'>
@@ -72,6 +74,7 @@ type TopodCatalogImportContext = {
 }
 
 // Manifests arrive parsed; the RPC boundary verified the digest over the bytes as sent.
+
 export class TopodCatalogImportPersistence {
   readonly [topodCatalogImportContext]: TopodCatalogImportContext
 
@@ -90,7 +93,7 @@ export class TopodCatalogImportPersistence {
     const context = this[topodCatalogImportContext]
     const now = options.now ?? (() => new Date())
     if (expireTopodMigrationStages(context.runtime.state, now().getTime())) {
-      scheduleSave(context.scheduling)
+      scheduleSave(context.scheduling, ['topodMigrationStagedCatalogs'])
     }
     pruneTopodMigrationSnapshotStaging(
       stagedManifests(context.runtime.state),
@@ -122,7 +125,7 @@ export class TopodCatalogImportPersistence {
         stagedAt
       }
     ]
-    scheduleSave(context.scheduling)
+    scheduleSave(context.scheduling, ['topodMigrationStagedCatalogs'])
     return stagedCatalogState(manifest, stagedAt, context.runtime)
   }
 
@@ -182,7 +185,7 @@ export class TopodCatalogImportPersistence {
     commitTopodMigrationBlobs(manifest, blobRoot)
     const receipt = commitPreparedCatalog(context, manifest, prepared, options.now)
     const generationBefore = context.runtime.writeGeneration
-    scheduleSave(context.scheduling)
+    scheduleSave(context.scheduling, TOPOD_CATALOG_COMMIT_DOMAINS)
     recordTopodMigrationCommitWriteGeneration(context.runtime, manifest, generationBefore)
     return committedCatalogState(receipt)
   }
@@ -201,7 +204,7 @@ export class TopodCatalogImportPersistence {
     ).filter((entry) => entry.manifest.migrationId !== manifest.migrationId)
     abortTopodMigrationSnapshots(manifest, context.runtime.terminalScrollbackSnapshotStorage)
     abortTopodMigrationBlobs(manifest, context.runtime.topodMigrationBlobRoot)
-    scheduleSave(context.scheduling)
+    scheduleSave(context.scheduling, ['topodMigrationStagedCatalogs'])
     return { ...absentCatalogState(manifest), aborted: true }
   }
 

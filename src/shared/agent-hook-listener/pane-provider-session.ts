@@ -1,5 +1,8 @@
 import type { AgentHookSource } from './transport/agent-hook-relay'
-import { readAgentEffortLevel } from '../agent-launch/choices/agent-effort-level'
+import {
+  readClaudeLiveEffort,
+  readClaudeLivePermissionMode
+} from '../agent-session/lifecycle/resume/provider-session-live-settings'
 import {
   extractAgentProviderSession,
   readPathFromKeys,
@@ -8,14 +11,20 @@ import {
 import { readFirstString } from './interactive-tool'
 import type { HookListenerState } from './listener-state'
 import type { AgentHookEventPayload } from './listener-event'
-import { isGrokSubagentEvent } from './providers/grok-tool-fields'
-import { isHermesRootSessionEvent, withHermesPaneSessionId } from './providers/hermes-events'
+import {
+  isDroidWorkerSession,
+  openDroidRootTurn,
+  rememberDroidWorkerSession
+} from './providers/droid/droid-worker-sessions'
+import { isGrokSubagentEvent } from './providers/grok/grok-tool-fields'
+import { isDshSubagentProviderSession } from './providers/dsh/dsh-events'
+import { isHermesRootSessionEvent, withHermesPaneSessionId } from './providers/hermes/hermes-events'
 import { readString } from './tool-input-preview'
 import { readFirstTranscriptRecord } from './transcript-reader'
 import {
   ANTIGRAVITY_TUI_CONVERSATION_EVENT,
   resolveAntigravityPaneSession
-} from './providers/antigravity-event-rules'
+} from './providers/antigravity/antigravity-event-rules'
 import {
   antigravityTranscriptReadsPrefetched,
   classifyAndCacheAntigravityTranscriptOrigin,
@@ -111,6 +120,29 @@ function readPaneProviderSession(
   if (!providerSession) {
     return null
   }
+  if (source === 'droid') {
+    const previous = state.lastStatusByPaneKey.get(paneKey)
+    const owner = previous?.payload.agentType === 'droid' ? previous.providerSession : undefined
+    if (
+      owner?.id !== providerSession.id &&
+      (isDroidWorkerSession(state, paneKey, providerSession.id) || isDroidSubSession(hookPayload))
+    ) {
+      // Sub-droids inherit the pane, so a worker's hook keeps the orchestrator's session.
+      if (owner) {
+        rememberDroidWorkerSession(state, paneKey, providerSession.id)
+      }
+      return owner ?? null
+    }
+    if (eventName === 'UserPromptSubmit') {
+      openDroidRootTurn(state, paneKey)
+    }
+  }
+  if (source === 'dsh') {
+    const owner = isDshSubagentProviderSession(state, paneKey, eventName, providerSession)
+    if (owner !== undefined) {
+      return owner
+    }
+  }
   if (source === 'antigravity') {
     const resolved = resolveAntigravityPaneSession(
       eventName,
@@ -129,12 +161,31 @@ function readPaneProviderSession(
     hookPayload
   )
   const cwd = readAgentCwd(source, hookPayload, continued)
-  const effort = readClaudeEffort(source, hookPayload, continued)
+  const effort =
+    source === 'claude' ? readClaudeLiveEffort(hookPayload, continued?.effort) : undefined
+  const permissionMode =
+    source === 'claude'
+      ? readClaudeLivePermissionMode(hookPayload, continued?.permissionMode)
+      : undefined
   return {
     ...providerSession,
     ...(cwd ? { cwd } : {}),
-    ...(effort ? { effort } : {})
+    ...(effort ? { effort } : {}),
+    ...(permissionMode ? { permissionMode } : {})
   }
+}
+
+/** Droid marks a sub-session only in its transcript's first record. */
+function isDroidSubSession(hookPayload: Record<string, unknown>): boolean {
+  const transcriptPath = readPathFromKeys(hookPayload, ['transcriptPath', 'transcript_path'])
+  const origin = transcriptPath ? readFirstTranscriptRecord(transcriptPath) : undefined
+  return (
+    typeof origin === 'object' &&
+    origin !== null &&
+    'callingSessionId' in origin &&
+    typeof origin.callingSessionId === 'string' &&
+    origin.callingSessionId.length > 0
+  )
 }
 
 /** The pane's previous session when this hook continues it; /clear and compact restart Claude in the same process. */
@@ -178,27 +229,6 @@ function readAgentCwd(
   return hookPayload.source === 'startup' || hookPayload.source === 'resume'
     ? (reported ?? continued?.cwd)
     : (continued?.cwd ?? reported)
-}
-
-/** Claude 2.1.133+ reports `effort.level` on tool and Stop hooks only, so other events keep the last one. */
-function readClaudeEffort(
-  source: AgentHookSource,
-  hookPayload: Record<string, unknown>,
-  continued: AgentProviderSessionMetadata | undefined
-): string | undefined {
-  if (source !== 'claude') {
-    return undefined
-  }
-  const effort = hookPayload.effort
-  // Why skip subagents: their hooks name the parent session but report the subagent's own effort.
-  const reported =
-    typeof effort === 'object' &&
-    effort !== null &&
-    'level' in effort &&
-    !readString(hookPayload, 'agent_id')
-      ? readAgentEffortLevel(effort.level)
-      : undefined
-  return reported ?? continued?.effort
 }
 
 /** A status correlation may reuse an established owner without publishing a new restore locator. */
@@ -254,16 +284,22 @@ export function retainHookRootContext(
     previous.payload.agentType === incoming.payload.agentType &&
     ((incoming.payload.agentType === 'codex' && incoming.toolAgentId) ||
       (fromHook &&
-        ['copilot', 'hermes', 'antigravity'].includes(incoming.payload.agentType ?? '') &&
+        ['copilot', 'hermes', 'antigravity', 'droid'].includes(incoming.payload.agentType ?? '') &&
         sameTerminalOwner))
       ? previous
       : undefined
   const providerSession =
     !incoming.providerSession && (previousRoot?.providerSession ?? returningProviderSession)
-  const model =
-    incoming.payload.agentType === 'codex' && !incoming.payload.model
-      ? previousRoot?.payload.model
-      : undefined
+  // Claude reports its model only on SessionStart; OSC rows and post-restart hooks keep the saved one.
+  const modelSource =
+    incoming.payload.agentType === 'codex'
+      ? previousRoot
+      : incoming.payload.agentType === 'claude' &&
+          sameTerminalOwner &&
+          previous?.payload.agentType === 'claude'
+        ? previous
+        : undefined
+  const model = incoming.payload.model ? undefined : modelSource?.payload.model
   return providerSession || model
     ? {
         ...incoming,

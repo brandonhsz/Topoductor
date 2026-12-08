@@ -49,15 +49,23 @@ import {
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_PARCEL_WATCHER_ENTRY,
   TOPOD_PARCEL_WATCHER_NATIVE,
+  TOPOD_PROVIDER_EXEC_FILENAME,
+  TOPOD_PROVIDER_EXEC_SLOT_FILE,
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION_FILENAME,
   topodNodePtySlotFiles,
   topodRipgrepArtifact
-} from '../../../../src/shared/topod-artifacts.ts'
+} from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import { computeTopodFullVersion } from './topod-artifact-version.mjs'
-import { NODE_RUNTIME_ASSETS, NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime-pin.ts'
+import {
+  NODE_RUNTIME_ASSETS,
+  NODE_RUNTIME_PIN
+} from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import { findSlotProblems, readManifest } from '../prebuilds/topod-prebuild-slot-contents.mjs'
-import { topodAgentBrowserNativeName } from '../../../../src/shared/topod-agent-browser-name.ts'
+import {
+  agentBrowserDependencyBinaryPath,
+  topodAgentBrowserNativeName
+} from '../../../../src/shared/remote-runtime/topod-distribution/topod-agent-browser-name.ts'
 import { runProcessSync } from '@topo/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
 import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
@@ -91,12 +99,16 @@ const PREBUILDS_DIR = process.env.TOPOD_PREBUILDS_DIR
 if (!PREBUILDS_DIR) {
   throw new Error('TOPOD_PREBUILDS_DIR is required; run `pnpm build:topod`')
 }
+const AGENT_BROWSER_LIBC = BUILD_TARGET.endsWith('-musl') ? 'musl' : 'glibc'
 const AGENT_BROWSER_NAME = topodAgentBrowserNativeName(
   targetPlatform,
   targetArch,
-  BUILD_TARGET.endsWith('-musl') ? 'musl' : 'glibc'
+  AGENT_BROWSER_LIBC
 )
-const AGENT_BROWSER_SOURCE = join(ROOT, 'node_modules', 'agent-browser', 'bin', AGENT_BROWSER_NAME)
+const AGENT_BROWSER_SOURCE = join(
+  ROOT,
+  ...agentBrowserDependencyBinaryPath(targetPlatform, targetArch, AGENT_BROWSER_LIBC)
+)
 const AGENT_BROWSER_OUTPUT = join(OUT_DIR, AGENT_BROWSER_NAME)
 const WATCHER_MODULE_DIR = join(OUT_DIR, 'node_modules', '@parcel', 'watcher')
 
@@ -129,17 +141,19 @@ async function stageParcelWatcher(target) {
   copyFileSync(nativeSource, join(OUT_DIR, TOPOD_PARCEL_WATCHER_NATIVE))
 }
 
-/** node-pty's JS plus only this target's prebuild slot, laid out the way node-pty's loader looks. */
-function stageNodePty(target) {
+/** node-pty's JS plus only this target's prebuild slot: its addons where node-pty's loader looks,
+ * and on POSIX the provider exec helper. */
+function stagePrebuildSlot(target) {
   const problems = findSlotProblems(readManifest(PREBUILDS_DIR), PREBUILDS_DIR, [target])
   if (problems.length > 0) {
     throw new Error(`[build-topod] node-pty prebuild for ${target}: ${problems.join('; ')}`)
   }
   const slotFiles = Object.keys(readManifest(PREBUILDS_DIR).slots[target].files).sort()
   const expected = topodNodePtySlotFiles(target).sort()
-  if (slotFiles.join('\0') !== expected.join('\0')) {
+  const providerExec = targetIsWindows ? [] : [TOPOD_PROVIDER_EXEC_SLOT_FILE]
+  if (slotFiles.join('\0') !== [...expected, ...providerExec].sort().join('\0')) {
     throw new Error(
-      `[build-topod] ${target} prebuild ships ${slotFiles.join(', ')}; topod-artifacts.ts expects ${expected.join(', ')}`
+      `[build-topod] ${target} prebuild ships ${slotFiles.join(', ')}; topod-artifacts.ts expects ${[...expected, ...providerExec].join(', ')}`
     )
   }
   const sourceDir = dirname(createRequire(import.meta.url).resolve('node-pty/package.json'))
@@ -156,6 +170,13 @@ function stageNodePty(target) {
       chmodSync(destination, 0o755)
     }
   }
+  // Beside the server entry: the server execs every POSIX provider CLI through it.
+  for (const file of providerExec) {
+    const destination = join(OUT_DIR, ...TOPOD_PROVIDER_EXEC_FILENAME.split('/'))
+    mkdirSync(dirname(destination), { recursive: true })
+    copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
+    chmodSync(destination, 0o755)
+  }
 }
 
 rmSync(OUT_DIR, { recursive: true, force: true })
@@ -169,7 +190,7 @@ writeFileSync(
   join(OUT_DIR, TOPOD_NODE_RUNTIME_MARKER_FILENAME),
   `${runtimeAsset.executableSha256}\n`
 )
-stageNodePty(BUILD_TARGET)
+stagePrebuildSlot(BUILD_TARGET)
 await stageParcelWatcher(BUILD_TARGET)
 stageTopodWindowsProcessTree(ROOT, OUT_DIR, BUILD_TARGET)
 stageTopodWindowsCliLauncher(ROOT, OUT_DIR, BUILD_TARGET)

@@ -5,8 +5,11 @@ import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME
-} from '../../../shared/topod-artifacts'
-import { pinnedNodeRuntimeAsset, type NodeRuntimeTarget } from '../../../shared/node-runtime-pin'
+} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import {
+  pinnedNodeRuntimeAsset,
+  type NodeRuntimeTarget
+} from '../../../shared/node-runtime/node-runtime-pin'
 import { randomUUID } from 'node:crypto'
 import type { TopodHostTransport } from './topod-host-transport'
 import {
@@ -19,8 +22,8 @@ import {
   remoteDirname,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/powershell-native-argument'
-import { TOPOD_WINDOWS_COMMAND_LINE_UNSAFE_CODE } from '../../topod/topod-host-unavailable'
+import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
+import { TOPOD_WINDOWS_COMMAND_LINE_UNSAFE_CODE } from '../../topod/diagnostics/topod-host-unavailable'
 import {
   TOPOD_WINDOWS_HOST_SCRIPT,
   TOPOD_WINDOWS_HOST_SCRIPT_FILENAME,
@@ -60,10 +63,16 @@ function quotedArgument(value: string): string {
   return `"${value}"`
 }
 
+function isStandaloneWindowsTopodExecutable(program: string): boolean {
+  const lower = program.toLowerCase()
+  return lower === 'topod.exe' || lower.endsWith('\\topod.exe')
+}
+
 export function topodWindowsNodeCommandLine(executable: string, args: readonly string[]): string {
   const program = windowsPath(executable)
+  const standalone = isStandaloneWindowsTopodExecutable(program)
   const argv = args.map(quotedArgument)
-  if (BARE_EXECUTABLE.test(program)) {
+  if (!standalone && BARE_EXECUTABLE.test(program)) {
     return [program, ...argv].join(' ')
   }
   // The inner line is single-quoted PowerShell inside one double-quoted argument both shells keep.
@@ -72,7 +81,11 @@ export function topodWindowsNodeCommandLine(executable: string, args: readonly s
       throw new TopodWindowsCommandLineError(value)
     }
   }
-  const inner = ['&', ...[program, ...args].map(powerShellLiteral)].join(' ')
+  // Compiled standalone Bun binaries honor BUN_BE_BUN/BUN_OPTIONS; scrub both across cmd.exe & PowerShell.
+  const scrubPrefix = standalone
+    ? ['Remove-Item', 'Env:BUN_BE_BUN,Env:BUN_OPTIONS', '-ErrorAction', 'SilentlyContinue;']
+    : []
+  const inner = [...scrubPrefix, '&', ...[program, ...args].map(powerShellLiteral)].join(' ')
   return `powershell.exe -NoProfile -NonInteractive -Command "${inner}"`
 }
 
@@ -81,7 +94,7 @@ export function topodRemoteBaseDir(host: RemoteHostPlatform, remoteHome: string)
 }
 
 export function topodWindowsBaseDir(host: RemoteHostPlatform, slotDir: string): string {
-  return remoteDirname(slotDir.replace(/\/+$/u, ''), host)
+  return remoteDirname(slotDir, host)
 }
 
 export function topodWindowsPinnedNodePath(host: RemoteHostPlatform, baseDir: string): string {

@@ -1,6 +1,6 @@
 import { vi } from 'vitest'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
-import type { RuntimeTerminalShow } from '../../../../../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalShow } from '../../../../../../shared/terminal/runtime/runtime-terminal-contracts'
 
 export function configureFederationWorkerRuntime(
   runtime: TopoRuntimeService,
@@ -84,7 +84,6 @@ export function configureFederationWorkerRuntime(
     'tab_worker:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   )
   vi.spyOn(runtime, 'getTerminalProcessIncarnation').mockReturnValue('windows_runtime:pty:1')
-  vi.spyOn(runtime, 'getTerminalOrchestrationCliCommand').mockReturnValue('topo')
   vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({
     handle,
     accepted: true,

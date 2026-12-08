@@ -1,6 +1,6 @@
-import { SessionReadTerminalScrollbackParams } from '../../../../../shared/rpc-contract/session-terminal-scrollback-params'
+import { SessionReadTerminalScrollbackParams } from '../../../../../shared/rpc-contract/session-tabs/session-terminal-scrollback-params'
 import { defineMethod } from '../../core'
-import { servesWslMovedPaneHistory } from '../../../../topod/topod-migration-wsl-destination'
+import { servesWslMovedPaneHistory } from '../../../../topod/migration/topod-migration-wsl-destination'
 
 // Defined statically so the params catalog types it; registration is gated per host below.
 export const SESSION_TERMINAL_SCROLLBACK_METHODS = [
@@ -8,6 +8,7 @@ export const SESSION_TERMINAL_SCROLLBACK_METHODS = [
   defineMethod({
     name: 'session.readTerminalScrollback',
     permission: 'workspace',
+    share: 'not-shared',
     params: SessionReadTerminalScrollbackParams,
     handler: async (params, { runtime }) =>
       runtime.readTerminalScrollbackForClient({ worktree: params.worktree, ref: params.ref })

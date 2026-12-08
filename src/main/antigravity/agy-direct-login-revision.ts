@@ -1,8 +1,13 @@
 // Tracks host `agy` login changes outside Topo's saved-account selection (external terminal
-// account switches and in-app `agy acp --login` completions), so subscribers refresh state tied
-// to agy's own login. Each Topo boot mints a fresh nonce (`bootId`) for direct-login IDs.
+// account switches and in-app `agy acp --login` completions), so usage-limited Antigravity chats
+// running on `agy`'s own login release stale quota holds and restart idle `agy acp` processes.
+//
+// Each Topo boot mints a fresh nonce (`bootId`) embedded in direct-login billing IDs so a restart
+// never mistakes a persisted cut from a prior boot for a moved account and never collides with
+// prior-boot IDs on subsequent switches.
 
 import { randomBytes } from 'node:crypto'
+import type { AcpSharedServerRetireScope } from '../acp/launch/acp-launch-contract'
 
 export type DirectLoginChangeOptions = {
   /** True when the caller already stopped idle `agy acp` processes (e.g. in-app sign-in). */
@@ -17,13 +22,17 @@ export type ObserveDirectLoginGrantOptions = DirectLoginChangeOptions & {
 }
 
 type DirectLoginListener = (options: DirectLoginChangeOptions) => void
+export type AgySharedServerRetireScope = AcpSharedServerRetireScope
+type SharedServerRetireListener = (scope: AgySharedServerRetireScope) => void
 
 let bootId = randomBytes(4).toString('hex')
 let directLoginRevision = 0
+let directSharedServerRevision = 0
 // Most recent verified effective-store grant ID seen in this process:
 // `undefined` = never observed yet, `null` = observed signed out, `string` = signed-in grant ID.
 let verifiedGrantId: string | null | undefined
 const listeners = new Set<DirectLoginListener>()
+const serverRetireListeners = new Set<SharedServerRetireListener>()
 
 /** Per-process nonce identifying direct-login IDs created in this Topo boot. */
 export function agyDirectLoginBootId(): string {
@@ -35,23 +44,46 @@ export function agyDirectLoginRevision(): number {
   return directLoginRevision
 }
 
+/** Monotonic count of host `agy` direct-login transitions (including sign-out) for shared-server pooling. */
+export function agyDirectSharedServerRevision(): number {
+  return directSharedServerRevision
+}
+
 /** Last verified effective-store grant ID observed in this process (`undefined` before first read). */
 export function agyVerifiedDirectLoginGrantId(): string | null | undefined {
   return verifiedGrantId
 }
 
-/** Records a new host `agy` login and notifies subscribers. */
+/** Records a new host `agy` login and notifies usage-limit and idle-session subscribers. */
 export function noteAgyDirectLoginChanged(options: DirectLoginChangeOptions = {}): void {
   directLoginRevision += 1
+  directSharedServerRevision += 1
+  retireAgySharedServers('direct')
   for (const listener of listeners) {
     listener(options)
   }
 }
 
+/** Retires pooled `agy` shared servers holding a stale login so idle ones stop immediately and
+ *  active siblings finish cleanly before exit. */
+export function retireAgySharedServers(scope: AgySharedServerRetireScope = 'all'): void {
+  for (const listener of serverRetireListeners) {
+    listener(scope)
+  }
+}
+
+/** Subscribes a shared-server pool to `agy` login invalidations; returns the unsubscribe callback. */
+export function onAgySharedServersRetire(listener: SharedServerRetireListener): () => void {
+  serverRetireListeners.add(listener)
+  return () => {
+    serverRetireListeners.delete(listener)
+  }
+}
+
 /** Idempotently reconciles an effective-store grant ID against the last verified baseline.
  *  - First observation seeds the baseline without bumping (so switches while Topo is closed are
- *    not tracked across restarts).
- *  - Logout (`null`) records signed-out without notifying; a later login bumps once
+ *    not tracked across restarts, and restarts never spuriously release persisted holds).
+ *  - Logout (`null`) records signed-out without releasing holds; a later login bumps once
  *    (including re-login to the same account, since `cdat` or `refresh_token` rotates).
  *  - Identical grant ID is a no-op unless `force: true` (explicit in-app sign-in), preventing
  *    double bumps between in-app sign-in and subsequent watcher callbacks.
@@ -71,12 +103,18 @@ export function observeAgyDirectLoginGrant(
   }
   if (verifiedGrantId === undefined) {
     verifiedGrantId = grantId
+    if (grantId === null) {
+      directSharedServerRevision += 1
+      retireAgySharedServers('direct')
+    }
     return false
   }
   if (grantId === null) {
     if (verifiedGrantId !== null) {
       verifiedGrantId = null
+      directSharedServerRevision += 1
       beforeNotify?.()
+      retireAgySharedServers('direct')
     }
     return false
   }
@@ -101,6 +139,8 @@ export function onAgyDirectLoginChanged(listener: DirectLoginListener): () => vo
 export function resetAgyDirectLoginRevisionForTesting(nextBootId?: string): void {
   bootId = nextBootId ?? randomBytes(4).toString('hex')
   directLoginRevision = 0
+  directSharedServerRevision = 0
   verifiedGrantId = undefined
   listeners.clear()
+  serverRetireListeners.clear()
 }

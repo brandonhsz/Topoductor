@@ -5,11 +5,14 @@ import {
 } from '../../../shared/agent-hook-listener/listener-state'
 import { moveAgentToolCallInputs } from '../tool-events/agent-tool-input-cache'
 import { AGENT_STATUS_2A_CURRENT_PRODUCER_MODE } from '../../../shared/agent-status/transport/agent-status-legacy-adapter'
-import { canRegisterPaneKeyAlias, isOpaqueRemintedPaneKey } from '../../../shared/pane-key-alias'
+import {
+  canRegisterPaneKeyAlias,
+  isOpaqueRemintedPaneKey
+} from '../../../shared/workspace-layout/pane-key-alias'
 import { parsePaneKey } from '../../../shared/workspace-layout/stable-pane-id'
 import { PANE_KEY_ALIASES_MAX } from './server-constants'
 import type { EnrichedAgentHookEventPayload, PaneKeyAliasPersistenceListener } from './server-types'
-import type { LegacyPaneKeyAliasEntry } from '../../../shared/persisted-state-types'
+import type { LegacyPaneKeyAliasEntry } from '../../../shared/topo-profiles/persisted-state-types'
 import { isValidPaneKey } from './server-status-identity'
 import { AgentHookServerAuthorityEvidence } from './server-authority-evidence'
 

@@ -11,6 +11,7 @@ export function getRequiredReleaseAssetNames(tag) {
     'latest-linux-arm64.yml',
     'latest-mac.yml',
     'latest.yml',
+    'latest-arm64.yml',
     'topo-linux.AppImage',
     'topo-linux-arm64.AppImage',
     `topo-ide_${version}_amd64.deb`,
@@ -19,6 +20,8 @@ export function getRequiredReleaseAssetNames(tag) {
     `topo-ide-${version}.aarch64.rpm`,
     'topo-windows-setup.exe',
     'topo-windows-setup.exe.blockmap',
+    'topo-windows-setup-arm64.exe',
+    'topo-windows-setup-arm64.exe.blockmap',
     `Topo-${version}-mac.zip`,
     `Topo-${version}-mac.zip.blockmap`,
     `Topo-${version}-arm64-mac.zip`,
@@ -94,7 +97,8 @@ export async function verifyRequiredReleaseAssets({ repo, tag, token }) {
     'latest-linux.yml',
     'latest-linux-arm64.yml',
     'latest-mac.yml',
-    'latest.yml'
+    'latest.yml',
+    'latest-arm64.yml'
   ]
 
   for (const manifestName of manifestNames) {

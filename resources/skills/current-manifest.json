@@ -4,176 +4,176 @@
     {
       "name": "jira-tickets",
       "sourcePath": "skills/jira-tickets",
-      "packageDigest": "75009e1b05299709518f20538e9d2454f8ab5ea63c5e26a58968398b2afc6a29",
+      "packageDigest": "4cf8ea3d60f465a772d45b7e11541049df2e3749a223463dc69e10bb1644beed",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2032,
+          "size": 3200,
           "executable": false,
           "classification": "text",
-          "exactSha256": "4e0bf1fe4bcb0ca850dced7dd3986e9785a7311c604f59db29daa689cc595b6f",
-          "textNormalizedSha256": "4e0bf1fe4bcb0ca850dced7dd3986e9785a7311c604f59db29daa689cc595b6f",
-          "identitySha256": "4e0bf1fe4bcb0ca850dced7dd3986e9785a7311c604f59db29daa689cc595b6f"
+          "exactSha256": "1734de1720e0cc7fc5d65d405d4cb2e80907c021b2a3cca03d57e5bb765bc9c7",
+          "textNormalizedSha256": "1734de1720e0cc7fc5d65d405d4cb2e80907c021b2a3cca03d57e5bb765bc9c7",
+          "identitySha256": "1734de1720e0cc7fc5d65d405d4cb2e80907c021b2a3cca03d57e5bb765bc9c7"
         }
       ]
     },
     {
       "name": "linear-tickets",
       "sourcePath": "skills/linear-tickets",
-      "packageDigest": "55ab84acd574c929976ca705d6735d0f486d690d903134e00890d2e15894e471",
+      "packageDigest": "362349ff5afcbf18976f982fbea4b6dbb0fd138613f3cd7d2f6945d4d7dbc5c2",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2134,
+          "size": 3302,
           "executable": false,
           "classification": "text",
-          "exactSha256": "7f8fdd032a1cb2c9ac9a7a72ec6d83a9aabbbf27b2a33e5fbbdf6cc420235784",
-          "textNormalizedSha256": "7f8fdd032a1cb2c9ac9a7a72ec6d83a9aabbbf27b2a33e5fbbdf6cc420235784",
-          "identitySha256": "7f8fdd032a1cb2c9ac9a7a72ec6d83a9aabbbf27b2a33e5fbbdf6cc420235784"
+          "exactSha256": "b20f07bc09937c88b6bb6c51ae2613730666a3a20369c8a886c1b4e9b9dabafe",
+          "textNormalizedSha256": "b20f07bc09937c88b6bb6c51ae2613730666a3a20369c8a886c1b4e9b9dabafe",
+          "identitySha256": "b20f07bc09937c88b6bb6c51ae2613730666a3a20369c8a886c1b4e9b9dabafe"
         }
       ]
     },
     {
       "name": "orchestration",
       "sourcePath": "skills/orchestration",
-      "packageDigest": "7420e331cccd273a472195c7cbf21b0ff4f027604682084844b20360a0c019f4",
+      "packageDigest": "3f8383afa722c2cdbd59bb6c4e2917e8835420ce50ae4fd2077811df5599a0c9",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3257,
+          "size": 4334,
           "executable": false,
           "classification": "text",
-          "exactSha256": "d22695420ace1125e7135ff232b7089cf691e5614ff6b7ec0e4e92872440381e",
-          "textNormalizedSha256": "d22695420ace1125e7135ff232b7089cf691e5614ff6b7ec0e4e92872440381e",
-          "identitySha256": "d22695420ace1125e7135ff232b7089cf691e5614ff6b7ec0e4e92872440381e"
+          "exactSha256": "83566375d63611bcfdcf8afbe6afa965db8950dc32c5e896f6c31b22a5006ff3",
+          "textNormalizedSha256": "83566375d63611bcfdcf8afbe6afa965db8950dc32c5e896f6c31b22a5006ff3",
+          "identitySha256": "83566375d63611bcfdcf8afbe6afa965db8950dc32c5e896f6c31b22a5006ff3"
         }
       ]
     },
     {
       "name": "topo-cli",
       "sourcePath": "skills/topo-cli",
-      "packageDigest": "bdae4241027bd153ee1bcffd137d8b09b1d927ecafb2a9a6ebddae51b51f125f",
+      "packageDigest": "72d85cc6748a0f66b204f2aacbd0d93a92c204be88dc0ae310e261b3c191144f",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2215,
+          "size": 3700,
           "executable": false,
           "classification": "text",
-          "exactSha256": "79facba72431edb3e8107473bb9bf3885894af41801badb96ff6bafeff688708",
-          "textNormalizedSha256": "79facba72431edb3e8107473bb9bf3885894af41801badb96ff6bafeff688708",
-          "identitySha256": "79facba72431edb3e8107473bb9bf3885894af41801badb96ff6bafeff688708"
+          "exactSha256": "053427db465cb66031989574cd5755fb42a4c80cc8c9b21229cf42272e6c4988",
+          "textNormalizedSha256": "053427db465cb66031989574cd5755fb42a4c80cc8c9b21229cf42272e6c4988",
+          "identitySha256": "053427db465cb66031989574cd5755fb42a4c80cc8c9b21229cf42272e6c4988"
         }
       ]
     },
     {
       "name": "topo-computer-use",
       "sourcePath": "skills/topo-computer-use",
-      "packageDigest": "878378aa829ffaf733d5d1ccc60ab3c0a8d927e1bc5f71831669d6870494e50b",
+      "packageDigest": "b5b2271934e147a98bb0e3e8fba0d6b2e887649ed414024d806db723a13a02b9",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2124,
+          "size": 3398,
           "executable": false,
           "classification": "text",
-          "exactSha256": "90a751423437684179e81e7b7829ac3c9262a2310686b90de55ddb5e4f9f29bc",
-          "textNormalizedSha256": "90a751423437684179e81e7b7829ac3c9262a2310686b90de55ddb5e4f9f29bc",
-          "identitySha256": "90a751423437684179e81e7b7829ac3c9262a2310686b90de55ddb5e4f9f29bc"
+          "exactSha256": "27ccf4ff6e07ed67240009ac2e49f4479b2049c8ec478fc3e3f25f56aded1e83",
+          "textNormalizedSha256": "27ccf4ff6e07ed67240009ac2e49f4479b2049c8ec478fc3e3f25f56aded1e83",
+          "identitySha256": "27ccf4ff6e07ed67240009ac2e49f4479b2049c8ec478fc3e3f25f56aded1e83"
         }
       ]
     },
     {
       "name": "topo-emulator",
       "sourcePath": "skills/topo-emulator",
-      "packageDigest": "a2bce173bce99a5b8e15ac25a5d3593fcf7355b926012a2628667d37986194b4",
+      "packageDigest": "64f1f28e7d8ab912831707a2e070687491d6a686d431dc6b230f24831abae035",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2240,
+          "size": 3408,
           "executable": false,
           "classification": "text",
-          "exactSha256": "368ec81892805008d0c0c2f3382c72c9f6a07bc3297efedfe2b0ed03f8abaa9c",
-          "textNormalizedSha256": "368ec81892805008d0c0c2f3382c72c9f6a07bc3297efedfe2b0ed03f8abaa9c",
-          "identitySha256": "368ec81892805008d0c0c2f3382c72c9f6a07bc3297efedfe2b0ed03f8abaa9c"
+          "exactSha256": "549649bd9947b4c8c575c6721637c1b1b2fed0884c8cc9deb03719283a358d41",
+          "textNormalizedSha256": "549649bd9947b4c8c575c6721637c1b1b2fed0884c8cc9deb03719283a358d41",
+          "identitySha256": "549649bd9947b4c8c575c6721637c1b1b2fed0884c8cc9deb03719283a358d41"
         }
       ]
     },
     {
       "name": "topo-emulator-android",
       "sourcePath": "skills/topo-emulator-android",
-      "packageDigest": "15390e969cc516e9c1f60a890509175c150d430ec3b4734c2f28018b5e5839ec",
+      "packageDigest": "a04f4dd7068fdf5fdb419c42026efd506032663eb987976010a0e5813dc710fe",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2137,
+          "size": 3305,
           "executable": false,
           "classification": "text",
-          "exactSha256": "c750fd8e86fce1f20354276c1e584b315a4c3b40b01eb8e28b2ab4933204791e",
-          "textNormalizedSha256": "c750fd8e86fce1f20354276c1e584b315a4c3b40b01eb8e28b2ab4933204791e",
-          "identitySha256": "c750fd8e86fce1f20354276c1e584b315a4c3b40b01eb8e28b2ab4933204791e"
+          "exactSha256": "c75c72bb9772d9ca621013e72c977c735d247fe14ede908601b89acbaed85d24",
+          "textNormalizedSha256": "c75c72bb9772d9ca621013e72c977c735d247fe14ede908601b89acbaed85d24",
+          "identitySha256": "c75c72bb9772d9ca621013e72c977c735d247fe14ede908601b89acbaed85d24"
         }
       ]
     },
     {
       "name": "topo-jira",
       "sourcePath": "skills/topo-jira",
-      "packageDigest": "bec294ebd1d726db24fd2f339871cfa52294f9b179912646a8bbad1115e82db9",
+      "packageDigest": "ad2ff069df5e0befc471ac7fda248dd10d27bff2af9238b25d60caba3e58cdc1",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 1983,
+          "size": 3151,
           "executable": false,
           "classification": "text",
-          "exactSha256": "8103e3f8c7b194e67ec53f92f8b8c2aa035b27f037ff25a51224e02d3cc7dcef",
-          "textNormalizedSha256": "8103e3f8c7b194e67ec53f92f8b8c2aa035b27f037ff25a51224e02d3cc7dcef",
-          "identitySha256": "8103e3f8c7b194e67ec53f92f8b8c2aa035b27f037ff25a51224e02d3cc7dcef"
+          "exactSha256": "c19c0b69844bfe4fe2517d85718e18386dcd0e749535be14fd6e0c925aff482e",
+          "textNormalizedSha256": "c19c0b69844bfe4fe2517d85718e18386dcd0e749535be14fd6e0c925aff482e",
+          "identitySha256": "c19c0b69844bfe4fe2517d85718e18386dcd0e749535be14fd6e0c925aff482e"
         }
       ]
     },
     {
       "name": "topo-linear",
       "sourcePath": "skills/topo-linear",
-      "packageDigest": "7fa0f46b4f711e719a63628e74a816b6025b39c32a27450bd07ff550e4c0a5b3",
+      "packageDigest": "6577b1960a06badc72887ab0fa80e70a861f88dbf78fe4f37df92fb6d583ec63",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 1991,
+          "size": 3159,
           "executable": false,
           "classification": "text",
-          "exactSha256": "0ac2e1266d8b884f3b7e29597c5d6bcdfa1aee625abd9359937d8864249914f0",
-          "textNormalizedSha256": "0ac2e1266d8b884f3b7e29597c5d6bcdfa1aee625abd9359937d8864249914f0",
-          "identitySha256": "0ac2e1266d8b884f3b7e29597c5d6bcdfa1aee625abd9359937d8864249914f0"
+          "exactSha256": "7da4ae70fde159cacd3dcc33955c95c55cbce6f4e05d34f5e8cdb101c0f66c65",
+          "textNormalizedSha256": "7da4ae70fde159cacd3dcc33955c95c55cbce6f4e05d34f5e8cdb101c0f66c65",
+          "identitySha256": "7da4ae70fde159cacd3dcc33955c95c55cbce6f4e05d34f5e8cdb101c0f66c65"
         }
       ]
     },
     {
       "name": "topo-per-workspace-env",
       "sourcePath": "skills/topo-per-workspace-env",
-      "packageDigest": "41a211767831054b61327497f486297b6a1103a812b240bcb19457125441b979",
+      "packageDigest": "0b8b28cfc3210020b8cedffec1aa0f922baeafe9c19e3a63eddc8f8ea8ba394d",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2159,
+          "size": 3327,
           "executable": false,
           "classification": "text",
-          "exactSha256": "705e952341d8fc1c8ff274838cf841806efbfef555bada3e74f37ca2c3ccccdc",
-          "textNormalizedSha256": "705e952341d8fc1c8ff274838cf841806efbfef555bada3e74f37ca2c3ccccdc",
-          "identitySha256": "705e952341d8fc1c8ff274838cf841806efbfef555bada3e74f37ca2c3ccccdc"
+          "exactSha256": "42ce41a042dce98d8b09bcd7f47e9ba2bcead632453924e93374c1b524eb858d",
+          "textNormalizedSha256": "42ce41a042dce98d8b09bcd7f47e9ba2bcead632453924e93374c1b524eb858d",
+          "identitySha256": "42ce41a042dce98d8b09bcd7f47e9ba2bcead632453924e93374c1b524eb858d"
         }
       ]
     },
     {
       "name": "topo-plugin-authoring",
       "sourcePath": "skills/topo-plugin-authoring",
-      "packageDigest": "e7d1bd7aa59659d11af27b52dfddc3c7a76472b3c71266af12d0e1fa50144e75",
+      "packageDigest": "eff8c2ef0de4ef0937af20387d8208534041ebe49b7cb252f628cf18ae789240",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 2222,
+          "size": 3390,
           "executable": false,
           "classification": "text",
-          "exactSha256": "5bc524a3a514027706589b30c9f8a671cd563c16b87d8f40ba0f31b8a7559b66",
-          "textNormalizedSha256": "5bc524a3a514027706589b30c9f8a671cd563c16b87d8f40ba0f31b8a7559b66",
-          "identitySha256": "5bc524a3a514027706589b30c9f8a671cd563c16b87d8f40ba0f31b8a7559b66"
+          "exactSha256": "2e3d4a7b4f6256309ab79aca0de0e2b3edf41458c2d81d96efddfaa914bbff80",
+          "textNormalizedSha256": "2e3d4a7b4f6256309ab79aca0de0e2b3edf41458c2d81d96efddfaa914bbff80",
+          "identitySha256": "2e3d4a7b4f6256309ab79aca0de0e2b3edf41458c2d81d96efddfaa914bbff80"
         }
       ]
     }

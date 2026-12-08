@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
-import { writeAntigravityTranscript } from '../ai-vault/session-scanner-test-fixtures'
+import { writeAntigravityTranscript } from '../ai-vault/scanner-fixtures/session-scanner-test-fixtures'
 import {
   antigravityConversationDirFromTranscriptPath,
   antigravityConversationIdFromTranscriptPath,
@@ -10,12 +10,12 @@ import {
   isAntigravityFullTranscriptPath
 } from '../ai-vault/scanners/antigravity/session-scanner-antigravity-paths'
 import { scanAiVaultSessions } from '../ai-vault/session-scanner'
-import { SessionSearchDirectoryListings } from './session-search-directory-listings'
-import { SessionSearchEngine } from './session-search-engine'
-import { SessionSearchStore } from './session-search-store'
-import { registerSessionSearchIndexConsumer } from './session-search-index-consumer'
-import { openSessionSearchIndexerHarness } from './session-search-indexer-test-fixture'
-import { runSessionSearchPass } from './session-search-pass'
+import { SessionSearchDirectoryListings } from './discovery/session-search-directory-listings'
+import { SessionSearchEngine } from './query/session-search-engine'
+import { SessionSearchStore } from './storage/session-search-store'
+import { registerSessionSearchIndexConsumer } from './indexing/session-search-index-consumer'
+import { openSessionSearchIndexerHarness } from './indexing/session-search-indexer-test-fixture'
+import { runSessionSearchPass } from './indexing/session-search-pass'
 
 async function writeChunkedTranscript(
   brainDir: string,

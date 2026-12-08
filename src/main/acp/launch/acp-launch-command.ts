@@ -1,27 +1,32 @@
 // Which program an ACP chat runs: its Command setting, Topo's managed release, PATH, or a host backend.
 
 import { delimiter, isAbsolute } from 'node:path'
+import { resolveCliCommandAsync } from '../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import { homedir } from 'node:os'
-import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/agent-session-account-home'
-import type { resolveCliCommand } from '../../../shared/node-cli-command-resolution'
+import type { AgentSessionAccountHome } from '../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+import type { resolveCliCommand } from '../../../shared/shell/command-resolution/node-cli-command-resolution'
 import { hasExplicitTuiLaunchCommand } from '../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   resolveStructuredAgentCommand,
+  resolveStructuredAgentCommandAsync,
   type StructuredAgentCommand,
   type StructuredAgentCommandSettings
-} from '../../native-chat/structured-agent-command-resolution'
+} from '../../native-chat/agent-launch/structured-agent-command-resolution'
 import {
   copyBesidePinnedMembers,
   resolveInstalledRuntimeRelease
 } from '../../node-runtime/managed-runtime-release'
 import {
+  copyBesidePinnedMembersAsync,
+  resolveInstalledRuntimeReleaseAsync
+} from '../../node-runtime/managed-runtime-release-async'
+import {
   isUnderWindowsDriveMount,
   isWslGuestProcessAsync,
   readGuestWindowsDriveMountsAsync,
   withoutWindowsDriveMountDirs
-} from '../../ipc/wsl-guest-windows-drive-path'
+} from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { STRUCTURED_CHILD_ENV_TO_DELETE } from '../../runtime/agent-session/environment/structured-session-child-env'
-import { resolveCliCommandAsync } from '../../../shared/node-cli-command-async-resolution'
 import type {
   AcpHostBackendInput,
   AcpHostBackendSettings,
@@ -69,6 +74,47 @@ export function resolveAcpLaunchCommand(
   return { command: pinned || spec.command, prefixArgs: [] }
 }
 
+/** Async counterpart to resolveAcpLaunchCommand, keeping PATH probes off the main thread. */
+export async function resolveAcpLaunchCommandAsync(
+  spec: AcpLaunchSpec,
+  env: Readonly<Record<string, string>>,
+  options: {
+    commandSettings?: StructuredAgentCommandSettings
+    resolveCommand?: typeof resolveCliCommandAsync
+    homePath?: string
+    dataDirectory: string | null
+  }
+): Promise<StructuredAgentCommand & { version?: string }> {
+  const homePath = env.HOME ?? env.USERPROFILE ?? options.homePath ?? homedir()
+  const pathEnv = [env.PATH ?? env.Path, ...spec.installDirectories({ env, homePath })]
+    .filter((entry): entry is string => Boolean(entry))
+    .join(delimiter)
+  const settings = spec.ignoreAgentCommandSetting ? {} : (options.commandSettings ?? {})
+  const resolve = (searchPath: string) =>
+    resolveStructuredAgentCommandAsync(
+      spec.agent,
+      settings,
+      { pathEnv: searchPath, homePath },
+      {
+        command: spec.command,
+        ...(options.resolveCommand ? { resolve: options.resolveCommand } : {})
+      }
+    )
+  const { managedRuntime } = spec
+  if (!managedRuntime || hasExplicitTuiLaunchCommand(settings, spec.agent)) {
+    return resolve(pathEnv)
+  }
+  const pin = managedRuntime.pin()
+  const root = options.dataDirectory && managedRuntime.root(options.dataDirectory)
+  const release = root ? (await resolveInstalledRuntimeReleaseAsync(root, pin)).release : null
+  if (release) {
+    return { ...(await resolve(release.folder)), version: release.version }
+  }
+  const { command } = await resolve(pathEnv)
+  const pinned = command !== spec.command && (await copyBesidePinnedMembersAsync(command, pin))
+  return { command: pinned || spec.command, prefixArgs: [] }
+}
+
 /** Chats whose account home a host backend pins launch with its spec. */
 export function acpLaunchSpecForAccount(
   spec: AcpLaunchSpec,
@@ -76,6 +122,37 @@ export function acpLaunchSpecForAccount(
 ): AcpLaunchSpec {
   const backend = spec.hostBackend
   return backend?.pins(home) ? (backend.specFor?.(home) ?? backend.spec) : spec
+}
+
+// Model catalogs reuse the answer as long as the host check itself does (RECHECK_MS).
+const CATALOG_SELECTION_MS = 5 * 60_000
+const catalogSelections = new Map<
+  string,
+  { key: string; at: number; home: Promise<AgentSessionAccountHome | null> }
+>()
+
+/** The host answer for model catalogs; opening a picker reuses a recent one instead of probing. */
+export function selectAcpHostAccountHomeForCatalog(
+  spec: AcpLaunchSpec,
+  shellEnv: Readonly<Record<string, string>>,
+  stateDirectory: string,
+  settings: AcpHostBackendSettings,
+  now = Date.now()
+): Promise<AgentSessionAccountHome | null> {
+  const key = JSON.stringify([
+    stateDirectory,
+    settings,
+    spec.hostBackend?.selectionRevision?.(),
+    shellEnv.PATH ?? shellEnv.Path,
+    shellEnv.HOME ?? shellEnv.USERPROFILE
+  ])
+  const remembered = catalogSelections.get(spec.agent)
+  if (remembered?.key === key && now - remembered.at < CATALOG_SELECTION_MS) {
+    return remembered.home
+  }
+  const home = selectAcpHostAccountHome(spec, shellEnv, stateDirectory, settings)
+  catalogSelections.set(spec.agent, { key, at: now, home })
+  return home
 }
 
 const WINDOWS_DRIVE_MOUNT = /^\/mnt\/[a-z]\//i

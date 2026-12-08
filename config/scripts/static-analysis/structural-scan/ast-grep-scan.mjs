@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import process from 'node:process'
+import { batchPaths } from '../../ci/main-push-lint/oxlint-batches.mjs'
 
 export const AST_GREP_CONFIG = 'config/sgconfig.yml'
 export const AST_GREP_SCAN_PATHS = ['src', 'config', 'tests', 'mobile']
@@ -25,6 +26,11 @@ export function scanAstGrep(root, { filter, minSeverity, paths = AST_GREP_SCAN_P
   if (minSeverity) {
     args.push('--min-severity', minSeverity)
   }
+  // Batches keep each argv under the OS limit (E2BIG) for very large explicit path lists.
+  return batchPaths(paths).flatMap((batch) => scanAstGrepBatch(root, args, batch))
+}
+
+function scanAstGrepBatch(root, args, paths) {
   const result = spawnSync(resolveAstGrepBinary(), [...args, '--', ...paths], {
     cwd: root,
     encoding: 'utf8',

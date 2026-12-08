@@ -71,7 +71,7 @@ it("launches a key chat on agy with the saved key and none of agy's own sign-in 
   }
   // Topo's own process environment is dropped from the child too.
   expect(envToDelete).toEqual(expect.arrayContaining(['AGY_ADC_AUTH', 'AGY_LLM_GATEWAY_API_KEY']))
-  expect(invocation.spec.args({ fullAccess: false, pluginDir: null })).toEqual(
+  expect(invocation.spec.args({ fullAccess: false, pluginDirs: [] })).toEqual(
     expect.arrayContaining(['--gemini-dir', join(dataDirectory, 'antigravity-agy-chat')])
   )
   // The final env passes the guard before agy starts; without its key it would not.
@@ -126,6 +126,10 @@ it('applies a saved Gemini API key to an existing host-home chat via ACP authent
       antigravityChatAuth: invocation.antigravityChatAuth
     })
   ).toBe('gemini-api-key')
+  expect(invocation.spec.launchAccount?.usedBy?.(invocation)).toBe(false)
+  expect(invocation.spec.launchAccount?.launchedId?.(invocation, undefined)).toBe(
+    'auth:gemini-api-key'
+  )
   await expect(
     invocation.spec.account.prepare?.(invocation.env, invocation.antigravityChatAuth)
   ).resolves.toBeUndefined()
@@ -157,6 +161,9 @@ it('leaves an existing host-home chat on agy own Google login under oauth-person
       antigravityChatAuth: invocation.antigravityChatAuth
     })
   ).toBeUndefined()
+  expect(invocation.spec.launchAccount?.usedBy?.(invocation)).toBe(true)
+  expect(invocation.spec.launchAccount?.launchedId?.(invocation, '')).toBe('auth:oauth-personal')
+  expect(invocation.spec.launchAccount?.launchedId?.(invocation, 'acct-1')).toBe('acct-1')
 })
 
 it('clears a persisted key method before a Google chat on agy own home, never for a listing', async () => {

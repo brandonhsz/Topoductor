@@ -1,11 +1,16 @@
-import { posixCurlCommand } from '../agent-hooks/installation/scripts/hook-post-command'
+import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
 import { buildHookProcessCapture } from '../agent-hooks/installation/scripts/hook-process-capture'
 import {
+  WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
   POSIX_HOOK_JSON_STDIN,
   buildPosixHookSpoolLines,
   buildWindowsHookEnvironmentGuardLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
+import { WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME } from '../agent-hooks/installation/commands/windows-native-hook-executable'
+
+// Matches ANTIGRAVITY_HANDLED_EXIT_CODE in native/windows-agent-hook/src/main.rs.
+const ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE = 17
 
 export function getManagedScript(
   target: 'local' | 'posix' = 'local',
@@ -21,11 +26,25 @@ export function getManagedScript(
       ') else if /I not "%TOPO_ANTIGRAVITY_EVENT%"=="PreToolUse" (',
       '  echo {}',
       ')',
-      'if defined TOPO_AGENT_HOOK_ENDPOINT if exist "%TOPO_AGENT_HOOK_ENDPOINT%" call "%TOPO_AGENT_HOOK_ENDPOINT%" 2>nul',
+      WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
       ...buildWindowsHookEnvironmentGuardLines(),
+      // The native reader skips an Electron start, whose cost under load hit agy's 10 s kill (#41298).
+      // Drop its stdout: an older copy prints {}, which agy reads as deny. Only the handled code
+      // proves this build read stdin; an older copy (0) or a failed start falls back to Node, and a
+      // crash (negative NTSTATUS) may have consumed stdin, so it skips a duplicate post.
+      `if exist "%~dp0${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}" (`,
+      `  "%~dp0${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}" antigravity >nul 2>nul`,
+      `  if errorlevel ${ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE} if not errorlevel ${ANTIGRAVITY_NATIVE_HANDLED_EXIT_CODE + 1} exit /b 0`,
+      '  if not errorlevel 0 exit /b 0',
+      ')',
       'set "ELECTRON_RUN_AS_NODE=1"',
+      'set "BUN_BE_BUN=1"',
+      'set "BUN_OPTIONS="',
       `if not defined TOPO_AGENT_HOOK_NODE set "TOPO_AGENT_HOOK_NODE=${windowsRuntimePath.replaceAll('%', '%%')}"`,
+      // Run from Topo's own hooks directory so BUN_BE_BUN cannot autoload untrusted repo bunfig.toml/.env; fail closed if pushd fails.
+      'pushd "%~dp0" >nul 2>nul || exit /b 0',
       '"%TOPO_AGENT_HOOK_NODE%" "%~dp0antigravity-hook-post.cjs" >nul 2>nul',
+      'popd >nul 2>nul',
       'exit /b 0',
       ''
     ].join('\r\n')
@@ -54,21 +73,22 @@ export function getManagedScript(
     '  spool_hook_event',
     '  exit 0',
     'fi',
-    // Keep large payloads off command lines to avoid EDR false positives.
-    `printf '%s' "$payload" | ${posixCurlCommand()} -sS -X POST "http://127.0.0.1:\${TOPO_AGENT_HOOK_PORT}/hook/antigravity" \\`,
-    '  --connect-timeout 0.5 --max-time 1.5 \\',
-    '  -H "Content-Type: application/x-www-form-urlencoded" \\',
-    '  -H "X-Topo-Agent-Hook-Token: ${TOPO_AGENT_HOOK_TOKEN}" \\',
-    '  --data-urlencode "paneKey=${TOPO_PANE_KEY}" \\',
-    '  --data-urlencode "tabId=${TOPO_TAB_ID}" \\',
-    '  --data-urlencode "launchToken=${TOPO_AGENT_LAUNCH_TOKEN}" \\',
-    '  --data-urlencode "worktreeId=${TOPO_WORKTREE_ID}" \\',
-    '  --data-urlencode "env=${TOPO_AGENT_HOOK_ENV}" \\',
-    '  --data-urlencode "version=${TOPO_AGENT_HOOK_VERSION}" \\',
-    '  --data-urlencode "hook_event_name=${TOPO_ANTIGRAVITY_EVENT}" \\',
-    '  --data-urlencode "agentProcess=${topo_agent_process}" \\',
-    '  --data-urlencode "tmuxPane=${topo_tmux_pane}" \\',
-    '  --data-urlencode "payload@-" >/dev/null 2>&1 || spool_hook_event',
+    // Keep large payloads and tokens off command lines.
+    ...buildPosixFormHookPostCommand({
+      pathname: '/hook/antigravity',
+      includeLaunchToken: true,
+      dataUrlencodeFields: [
+        'paneKey=${TOPO_PANE_KEY}',
+        'tabId=${TOPO_TAB_ID}',
+        'worktreeId=${TOPO_WORKTREE_ID}',
+        'env=${TOPO_AGENT_HOOK_ENV}',
+        'version=${TOPO_AGENT_HOOK_VERSION}',
+        'hook_event_name=${TOPO_ANTIGRAVITY_EVENT}',
+        'agentProcess=${topo_agent_process}',
+        'tmuxPane=${topo_tmux_pane}'
+      ],
+      suffix: ' >/dev/null 2>&1 || spool_hook_event'
+    }),
     'exit 0',
     ''
   ].join('\n')
@@ -81,10 +101,9 @@ export function getWindowsWrapperScript(eventName: string): string {
     'setlocal DisableDelayedExpansion',
     `set "TOPO_ANTIGRAVITY_EVENT=${eventName}"`,
     'set "TOPO_ANTIGRAVITY_CORE=%~dp0antigravity-hook.cmd"',
-    'if exist "%TOPO_ANTIGRAVITY_CORE%" (',
-    '  call "%TOPO_ANTIGRAVITY_CORE%"',
-    '  exit /b 0',
-    ')',
+    'if not exist "%TOPO_ANTIGRAVITY_CORE%" goto :missing_core',
+    '"%TOPO_ANTIGRAVITY_CORE%"',
+    ':missing_core',
     'if /I "%TOPO_ANTIGRAVITY_EVENT%"=="Stop" (',
     '  echo {"decision":""}',
     ') else if /I not "%TOPO_ANTIGRAVITY_EVENT%"=="PreToolUse" (',

@@ -1,6 +1,6 @@
 // TOPO_MACHINE_NAME separates hosts that share a home and a cloned machine-id (#32918).
 import { createHash } from 'node:crypto'
-import { TOPO_MACHINE_NAME_ENV } from '../../../shared/topod-managed-launch-env'
+import { TOPO_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { TopodMachineHomeDecision } from './topod-machine-home'
 

@@ -5,7 +5,10 @@ import {
   automationRunWaitText,
   runMatchesOutcome
 } from './automation-run-presentation'
-import { savedRun } from './automation-test-fixtures'
+import { savedRun } from './automation-run-fixture'
+import type { Translate } from '../i18n/mobile-i18n'
+
+const t: Translate = (_key, fallback) => fallback
 
 describe('automation runs waiting for input on mobile', () => {
   it('reads a waiting run, lists it as active, and says what it waits on', () => {
@@ -20,9 +23,9 @@ describe('automation runs waiting for input on mobile', () => {
         }
       ]
     }).runs
-    expect(automationRunStatusLabel(run.status)).toBe('Needs your input')
+    expect(automationRunStatusLabel(run.status, t)).toBe('Needs your input')
     expect(runMatchesOutcome(run, 'active')).toBe(true)
-    expect(automationRunWaitText(run)).toContain('Which branch?')
+    expect(automationRunWaitText(run, t)).toContain('Which branch?')
   })
 
   it('keeps runs whose status or wait this build cannot read', () => {
@@ -33,8 +36,8 @@ describe('automation runs waiting for input on mobile', () => {
       ]
     }).runs
     expect(runs.map((run) => run.id)).toEqual(['future', 'odd-wait'])
-    expect(automationRunStatusLabel('some_future_status')).toBe('Unknown result')
+    expect(automationRunStatusLabel('some_future_status', t)).toBe('Unknown result')
     expect(runs[1].waitingForInput).toBeNull()
-    expect(automationRunWaitText(runs[1])).toBe('The agent is waiting for your input.')
+    expect(automationRunWaitText(runs[1], t)).toBe('The agent is waiting for your input.')
   })
 })

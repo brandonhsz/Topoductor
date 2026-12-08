@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { withCodexArgs } from '../../shared/agent-launch/startup/tui-agent-launch-command'
 import type { AgentStartupShell } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { withClaudeOption } from '../../shared/claude-plugin-dir-launch'
+import { withClaudeOption } from '../../shared/agent-launch/startup/claude-plugin-dir-launch'
 import { getHarnessRunService } from './harness-run-registry'
 
 /** Terminal agents get the Harness flow as system instructions: Claude from a file, Codex as config. */

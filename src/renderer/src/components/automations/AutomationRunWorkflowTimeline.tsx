@@ -11,7 +11,7 @@ import {
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import {
   isFinalAutomationRunStatus,
@@ -33,7 +33,7 @@ import {
   controlAutomationRun,
   type AutomationRunControl
 } from './automation-run-control-client'
-import type { SelectedAutomationRunHistoryOutcome } from './use-selected-automation-run-history'
+import type { SelectedAutomationRunHistoryOutcome } from './runs/use-selected-automation-run-history'
 import { AUTOMATION_EDITOR_SECTION_LABEL_CLASS } from './automation-page-parts'
 
 function stepStatusLabel(status: AutomationRunStepStatus, t: Translate): string {

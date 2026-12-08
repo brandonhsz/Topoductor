@@ -15,7 +15,7 @@ import type {
 import {
   navigationTargetsHost,
   resolveRuntimeNavigationTarget
-} from '../../../../../shared/runtime-navigation'
+} from '../../../../../shared/remote-runtime/session-graph/runtime-navigation'
 import { makePaneKey, parsePaneKey } from '../../../../../shared/workspace-layout/stable-pane-id'
 import { workspaceKindForWorktreeId } from '../../../../../shared/agent-launch/contracts/workspace-launch-kind'
 import { trackRunningAgentLaunchPane } from '../../../../agent-launch/agent-launch-pane-attachment'
@@ -25,9 +25,9 @@ import {
   readAgentLaunchModeSettings
 } from '../../../../agent-launch/agent-launch-mode'
 import type { RpcContext } from '../../core'
-import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch-params'
+import type { AgentLaunchParams } from '../../../../../shared/rpc-contract/agent-launch/agent-launch-params'
 import { agentLaunchOperationCallerKey } from './agent-launch-replay'
-import { TOPO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/layout-owner-switch'
+import { TOPO_LAYOUT_OWNER_IS_MAIN } from '../../../../../shared/workspace-layout/layout-owner-switch'
 
 /** Paired launches move only the caller's view; both early publication and spawn must obey this. */
 export function agentLaunchMovesHostWindow(
@@ -86,13 +86,6 @@ export type AgentLaunchView = {
   withoutChatTab?: boolean
 }
 
-/** What in-process launchers (schedules, Harness) decide beyond the RPC params. */
-export type AgentLaunchPolicy = {
-  onSurfacePublished?: (surface: AgentLaunchResult) => void
-  /** A chat runs without a tab until someone opens it; never reachable from RPC params. */
-  withoutChatTab?: boolean
-}
-
 export function withPlacement(result: AgentLaunchResult, view: AgentLaunchView): AgentLaunchResult {
   const placement = view.early?.placement()
   return placement ? { ...result, placement } : result
@@ -144,6 +137,10 @@ export async function publishAgentLaunchTabEarly(
   }
   let workspace: Awaited<ReturnType<typeof runtime.showTerminalWorkspaceLaunchScope>>
   try {
+    // A teammate's own workspace in a Home is headless, as on a paired server: its tab comes at spawn.
+    if (await runtime.tabListHolderOf(params.target.worktree, context.callerScope)) {
+      return null
+    }
     workspace = await runtime.showTerminalWorkspaceLaunchScope(params.target.worktree)
   } catch {
     // The launch resolves it again after admission and answers for it there.
@@ -169,6 +166,7 @@ export async function publishAgentLaunchTabEarly(
   if (!pane) {
     return null
   }
+  const address = { worktreeId: workspace.id, tabId: pane.tabId, leafId: pane.leafId }
   // Before the window hears of the tab, so a pane that mounts at once already waits.
   const running = trackRunningAgentLaunchPane({ worktreeId: workspace.id, paneKey })
   let publishing: ReturnType<typeof runtime.publishAgentLaunchTab>
@@ -200,11 +198,17 @@ export async function publishAgentLaunchTabEarly(
     paneKey,
     publishing,
     finishRunning: (verdict) => running.finish(verdict),
-    agentBound: () => running.agentBound(),
+    agentBound: () => {
+      running.agentBound()
+      const ptyId = runtime.getLivePtyIdForPaneKey(paneKey)
+      if (ptyId) {
+        // An unmounted pane never attaches, so the window binds the agent to its tab here.
+        runtime.reportAgentLaunchPaneVerdict(address, { kind: 'proceed', ptyId })
+      }
+    },
     paneIsLive: () => runtime.hasLiveTerminalForPaneKey(paneKey),
     closedByUser: () => running.closedByUser(),
     report: (verdict) => {
-      const address = { worktreeId: workspace.id, tabId: pane.tabId, leafId: pane.leafId }
       // Main withdraws panes it owns; the window still receives the verdict to release retained launch state.
       if (TOPO_LAYOUT_OWNER_IS_MAIN && verdict.kind === 'withdrawn') {
         runtime.withdrawAgentLaunchPaneInMainLayout(address)

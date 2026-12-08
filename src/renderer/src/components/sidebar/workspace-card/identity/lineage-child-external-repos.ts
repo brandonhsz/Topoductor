@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
-import type { Repo } from '../../../../../../shared/repo-types'
+import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { splitWorktreeId } from '../../../../../../shared/worktree/id'
 
 const MAX_EXTERNAL_REPOS = 3

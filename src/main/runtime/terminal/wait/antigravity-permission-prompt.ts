@@ -1,6 +1,6 @@
 /** Parses Antigravity CLI's interactive tool confirmation dialog from a caught-up terminal screen. */
 import { createHash } from 'node:crypto'
-import type { RuntimeTerminalRowMetadata } from '../../../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalRowMetadata } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import { replaceWrappedDispatchCapabilities } from '../../orchestration/terminal-authority/views/worker-terminal-redaction'
 import {
   extractAntigravityPromptContext,

@@ -1,27 +1,29 @@
 import { joinPath } from '@/lib/path'
-import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import { areLocalWindowsWslPathAliases } from '../../../../../shared/cross-platform-path'
+import { areLocalWindowsWslPathAliases } from '../../../../../shared/file-access/wsl-path-aliases'
 import { externalChangePathKeyFor } from '@/store/slices/editor/buffers/editor-buffer-identity'
-import { isLocalWindowsDesktopClient } from '@/lib/desktop-window-chrome'
+import { isLocalWindowsDesktopClient } from '@/app-shell/chrome/desktop-window-chrome'
 import {
   DEFAULT_EDITOR_AUTO_SAVE_DELAY_MS,
   MAX_EDITOR_AUTO_SAVE_DELAY_MS,
   MIN_EDITOR_AUTO_SAVE_DELAY_MS
-} from '../../../../../shared/constants'
-import { clampNumber } from '@/lib/terminal-theme'
+} from '../../../../../shared/editor/saving/editor-auto-save-delay'
+import { clampNumber } from '@/lib/terminal/appearance/terminal-theme'
 import { isAutosavePausedForNonUtf8File } from './editor-non-utf8-autosave-pause'
+import type { OpenFile } from '@/store/slices/editor/types/open-file'
 
 export const TOPO_EDITOR_QUIESCE_FILE_SAVES_EVENT = 'topo:editor-quiesce-file-saves'
 export const TOPO_EDITOR_EXTERNAL_FILE_CHANGE_EVENT = 'topo:editor-external-file-change'
 export const TOPO_EDITOR_SAVE_FILE_EVENT = 'topo:editor-save-file'
 export const TOPO_EDITOR_SAVE_AND_CLOSE_EVENT = 'topo:save-and-close'
 export const TOPO_EDITOR_FILE_SAVED_EVENT = 'topo:editor-file-saved'
-// Drop sibling content caches when their disk baseline advances without cached text.
+// Refresh sibling caches when their disk baseline advances.
 export const TOPO_EDITOR_FILE_CACHE_STALE_EVENT = 'topo:editor-file-cache-stale'
 
-export function notifyEditorFileCacheStale(fileId: string): void {
+export function notifyEditorFileCacheStale(fileId: string, savedContent?: string): void {
   window.dispatchEvent(
-    new CustomEvent<{ fileId: string }>(TOPO_EDITOR_FILE_CACHE_STALE_EVENT, { detail: { fileId } })
+    new CustomEvent<{ fileId: string; savedContent?: string }>(TOPO_EDITOR_FILE_CACHE_STALE_EVENT, {
+      detail: { fileId, savedContent }
+    })
   )
 }
 export const TOPO_EDITOR_REQUEST_CMD_SAVE_EVENT = 'topo:editor-request-cmd-save'

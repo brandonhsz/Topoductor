@@ -1,6 +1,6 @@
 import { useState } from 'react'
-import type { TopodManagedRestartResult } from '../../../../../../shared/topod-managed-runtime'
-import type { SshManagedServerStatus } from '../../../../../../shared/ssh-types'
+import type { TopodManagedRestartResult } from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { SshManagedServerStatus } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -106,9 +106,19 @@ function refusalText(result: Exclude<TopodManagedRestartResult, { outcome: 'rest
       'Topo couldn’t confirm whether terminals are running on this host, so it didn’t restart Topo’s server.'
     )
   }
+  if (result.liveRelays) {
+    return translate(
+      'auto.components.settings.restartServer.keptChatsRunning',
+      'This host still has kept chats. Close them and any running terminals, then restart Topo’s server.'
+    )
+  }
   return translate(
     'auto.components.settings.restartServer.terminalsRunning',
     '{{count}} terminals are still running on this host. Close them, then restart Topo’s server.',
-    { count: result.liveSessions }
+    {
+      count: result.liveSessions,
+      defaultValue_one:
+        '{{count}} terminal is still running on this host. Close it, then restart Topo’s server.'
+    }
   )
 }

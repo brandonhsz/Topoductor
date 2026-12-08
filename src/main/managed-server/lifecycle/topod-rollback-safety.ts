@@ -1,5 +1,5 @@
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
-import type { TopodTerminalCensus } from '../../../shared/topod-terminal-census'
+import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   assessTopodLiveDaemonCrossing,
   describeDaemonProtocols

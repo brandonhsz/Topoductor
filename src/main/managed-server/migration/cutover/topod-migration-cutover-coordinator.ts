@@ -21,10 +21,11 @@ import type {
 import { resolveDurableTopodCatalogMutation } from './topod-catalog-durable-mutation'
 import { TOPOD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/topod-migration-request'
 import { topodMigrationRequestFits } from '../catalog/topod-migration-request-budget'
+import { computeTopodMigrationManifestSha256 } from '../../../topod/migration/topod-migration-manifest-digest'
 import {
   listTopodMigrationSourceCutovers,
   writeTopodMigrationSourceCutover
-} from '../../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+} from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import type { TopodMigrationSourceCutoverPort } from './topod-migration-source'
 import {
   transferTopodMigrationSnapshots,
@@ -34,7 +35,7 @@ import {
   exportedTopodMigrationBlobSource,
   transferTopodMigrationBlobs
 } from '../transfers/topod-migration-blob-coordinator'
-import type { TopodMigrationExportedBlob } from '../../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+import type { TopodMigrationExportedBlob } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import type { TopodMigrationPreflightStore } from '../../../ssh/targets/ssh-target-topod-preflight'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/topod-migration-ssh-relay-source'
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
@@ -153,8 +154,12 @@ export async function abortTopodMigrationCutover(
     return committedRefusal()
   }
   const { destination } = context
-  // Older journals can hold oversized manifests; identity-only abort must still release them.
-  if (!topodMigrationRequestFits({ manifest: cutover.manifest })) {
+  // Older journals can hold oversized manifests, and rolled-back builds drop unknown fields from newer manifests;
+  // identity-only abort must still release them.
+  if (
+    !topodMigrationRequestFits({ manifest: cutover.manifest }) ||
+    !manifestDigestMatches(cutover.manifest)
+  ) {
     const aborted = await destination.abortByReference(cutover.manifest)
     if (aborted.state === 'committed') {
       return committedRefusal()
@@ -286,6 +291,11 @@ function committedRefusal(): TopodMigrationAbortResult {
     code: 'topod_migration_committed_source_cannot_be_released',
     reason: 'This host’s Topo server already holds this migration; it can only move forward.'
   }
+}
+
+function manifestDigestMatches(manifest: TopodMigrationManifest): boolean {
+  const { manifestSha256, ...unsigned } = manifest
+  return computeTopodMigrationManifestSha256(unsigned) === manifestSha256
 }
 
 function isDestinationUnsupported(error: unknown): boolean {

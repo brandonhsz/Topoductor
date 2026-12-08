@@ -9,15 +9,16 @@ import {
 import {
   readAgentSessionUnavailable,
   type AgentSessionUnavailable
-} from '../../../../../../../shared/agent-session/agent-session-availability'
+} from '../../../../../../../shared/agent-session/failures/agent-session-availability'
 import type { AgentSessionModelCatalogResult } from '../../../../../../../shared/agent-session/agent-session-wire'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
-import type { AgentSessionOptionCatalog } from '../../../../../../../shared/agent-session/options/agent-session-option-catalog-types'
+import type { AgentSessionOptionCatalog } from '../../../../../../../shared/agent-session/options/catalog-providers/agent-session-option-catalog-types'
 import {
   settleStructuredAgentSessionBuiltinCatalog,
   type StructuredAgentSessionOptionState
 } from '../../../../../../../shared/agent-session/options/structured-agent-session-options'
-import type { RuntimeClientTarget } from '../../../../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import { useAppStore } from '@/store/index'
 import { callStructuredAgentSession } from '@/runtime/native-chat/requests/structured-agent-session-call'
 import { recordHostModelCatalogSnapshot } from '@/runtime/native-chat/model-catalogs/host-model-catalog-snapshots'
 import {
@@ -28,13 +29,13 @@ import {
   structuredAgentSessionHostKey,
   useStructuredAgentSessionHostCapabilityState
 } from '@/runtime/native-chat/host-capabilities/structured-agent-session-host-capability'
-import type { StructuredAgentSessionOptionRecord } from '../../../../../../../shared/agent-session/options/structured-agent-session-option-state'
+import type { StructuredAgentSessionOptionRecord } from '../../../../../../../shared/agent-session/options/reconciliation/structured-agent-session-option-state'
 import {
   isHostModelListingWaitInFlight,
   joinHostModelListingWait
-} from '../../../../../../../shared/host-model-listing-waits'
-import { usesModelSpecificAcpEfforts } from '../../../../../../../shared/agent-session/options/agent-model-catalog-ownership'
-import { AGENT_SESSION_MODEL_EFFORT_DISCOVERY_CAPABILITY } from '../../../../../../../shared/agent-session/structured-agent-session-surface-capabilities'
+} from '../../../../../../../shared/agent-session/options/model-catalog/host-model-listing-waits'
+import { usesModelSpecificAcpEfforts } from '../../../../../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
+import { AGENT_SESSION_MODEL_EFFORT_DISCOVERY_CAPABILITY } from '../../../../../../../shared/agent-session/capabilities/structured-agent-session-surface-capabilities'
 
 const subscribeToNothing = (): (() => void) => () => {}
 
@@ -98,22 +99,40 @@ export function useHostModelCatalogUpgrade(args: {
     () => (agent === 'antigravity' ? readAntigravityChatCatalogVersion(target) : 0),
     () => 0
   )
+  // Re-read Claude/Codex catalogs on active account switch, removal, or re-sign-in so chats at rest clear immediately.
+  const managedAccountKey = useAppStore((s) => {
+    const settings = enabled && target.kind === 'local' ? s.settings : null
+    if (!settings || (agent !== 'claude' && agent !== 'codex')) {
+      return ''
+    }
+    const id =
+      agent === 'claude'
+        ? (settings.activeClaudeManagedAccountIdsByRuntime?.host ??
+          settings.activeClaudeManagedAccountId ??
+          null)
+        : (settings.activeCodexManagedAccountIdsByRuntime?.host ??
+          settings.activeCodexManagedAccountId ??
+          null)
+    const accounts =
+      agent === 'claude' ? settings.claudeManagedAccounts : settings.codexManagedAccounts
+    const active = id ? accounts?.find((entry) => entry.id === id) : undefined
+    return `${id ?? ''}:${active?.lastAuthenticatedAt ?? ''}`
+  })
+  const catalogVersion = `${antigravityCatalogVersion}\u0000${managedAccountKey}`
   const [verdict, setVerdict] = useState<{
     key: string
     unavailable: AgentSessionUnavailable | null
-    catalogVersion: number
+    catalogVersion: string
   } | null>(null)
   const unavailable =
     verdict?.key === waitKey &&
-    !(
-      verdict.unavailable?.reason === 'notSignedIn' &&
-      verdict.catalogVersion !== antigravityCatalogVersion
-    )
+    !(verdict.unavailable?.reason === 'notSignedIn' && verdict.catalogVersion !== catalogVersion)
       ? verdict.unavailable
       : null
   const [rereads, setRereads] = useState(0)
   const recheck = useCallback(() => setRereads((count) => count + 1), [])
-  const said = unavailable !== null
+  // Rechecking a refused Command spawns a login shell, so focus and turn edges leave it to picker opens.
+  const said = unavailable !== null && unavailable.reason !== 'agentCommandNotRunnable'
   const turnWhileSaid = said ? (args.turnId ?? null) : null
   const reportedUnpickedModel = args.reportedUnpickedModel === true
   // Agent start/stop invalidates reasons derived from its previous run.
@@ -168,16 +187,16 @@ export function useHostModelCatalogUpgrade(args: {
           current?.key === waitKey &&
           !(
             current.unavailable?.reason === 'notSignedIn' &&
-            current.catalogVersion !== antigravityCatalogVersion
+            current.catalogVersion !== catalogVersion
           )
             ? current.unavailable
             : null
         // Retain existing reasons during listing but never newly show stale ones; the shared wait’s reply decides.
         return (JSON.stringify(shown) === JSON.stringify(next) &&
-          current?.catalogVersion === antigravityCatalogVersion) ||
+          current?.catalogVersion === catalogVersion) ||
           (catalog?.listingInProgress === true && next !== null)
           ? current
-          : { key: waitKey, unavailable: next, catalogVersion: antigravityCatalogVersion }
+          : { key: waitKey, unavailable: next, catalogVersion }
       })
       // A new chat's answer is the account's a new chat pins, so the next chat starts from it.
       if (catalog && records) {
@@ -243,7 +262,7 @@ export function useHostModelCatalogUpgrade(args: {
   }, [
     activeOptionRecordRef,
     agent,
-    antigravityCatalogVersion,
+    catalogVersion,
     enabled,
     fence,
     newLaunch,

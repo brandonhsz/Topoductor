@@ -1,10 +1,13 @@
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
-import { parseTopoSessionAddress } from '../../../../../shared/topo-session-address'
+import { parseTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
 import type { ProjectExecutionRuntimeResolution } from '../../../../../shared/execution-host/project-execution-runtime'
-import { isWslUncPath } from '../../../../../shared/wsl-paths'
+import { isWslUncPath } from '../../../../../shared/file-access/wsl-paths'
 import { splitWorktreeIdForFilesystem } from '../../../../../shared/worktree/id'
-import { getAppEnvironment, hasAppEnvironment } from '../../../../../shared/app-environment'
+import {
+  getAppEnvironment,
+  hasAppEnvironment
+} from '../../../../../shared/app-lifecycle/app-environment'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TerminalAgent } from '../../../../../shared/agent-status/identity/terminal-agent'
 import {
@@ -29,7 +32,8 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   connectionId: string | null
   isWsl: boolean | null | undefined
   worktreeId: string
-  projectRuntime?: ProjectExecutionRuntimeResolution
+  /** Read only when nothing cheaper decides: it searches the project catalog. */
+  getProjectRuntime?: () => ProjectExecutionRuntimeResolution | undefined
   runtimeCliCommand?: OrchestrationCliCommand
 }): OrchestrationCliCommand {
   if (args.connectionId) {
@@ -41,7 +45,8 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   if (args.isWsl !== null && args.isWsl !== undefined) {
     return args.isWsl ? 'topo-ide' : 'topo'
   }
-  if (args.projectRuntime?.status === 'resolved' && args.projectRuntime.runtime.kind === 'wsl') {
+  const projectRuntime = args.getProjectRuntime?.()
+  if (projectRuntime?.status === 'resolved' && projectRuntime.runtime.kind === 'wsl') {
     return 'topo-ide'
   }
 
@@ -49,69 +54,55 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   return worktreePath && isWslUncPath(worktreePath) ? 'topo-ide' : 'topo'
 }
 
-export function resolveRuntimeTerminalOrchestrationCliCommand(
-  handle: string,
-  source: {
-    resolvePtyId: (handle: string) => string | null | undefined
-    getPty: (ptyId: string) => RuntimePtyWorktreeRecord | undefined
-    getProjectRuntime: (
-      pty: RuntimePtyWorktreeRecord
-    ) => ProjectExecutionRuntimeResolution | undefined
-  }
-): OrchestrationCliCommand {
-  // A structured session runs in this process: it is told what the structured mail lane types.
-  if (isStructuredWorkerHandle(handle) || parseTopoSessionAddress(handle)) {
-    return localOrchestrationCliCommand()
-  }
-  let pty: RuntimePtyWorktreeRecord | null = null
-  try {
-    const ptyId = source.resolvePtyId(handle)
-    pty = ptyId ? (source.getPty(ptyId) ?? null) : null
-  } catch {
-    return 'topo'
-  }
-  if (!pty) {
-    return 'topo'
-  }
-  return resolveTerminalOrchestrationCliCommand({
-    connectionId: pty.connectionId,
-    isWsl: pty.isWsl,
-    worktreeId: pty.worktreeId,
-    runtimeCliCommand: runtimeOrchestrationCliCommand(),
-    projectRuntime: source.getProjectRuntime(pty)
-  })
+export type OrchestrationCliTarget = {
+  cliCommand: OrchestrationCliCommand
+  runsOnNativeWindows: boolean
+  /** Present when the target agent is known; absent when unresolved so launch callers can fall back. */
+  runsInAntigravity?: boolean
+  /** Resolved terminal/session agent when known, used to gate Windows pointer sandbox hints. */
+  agent?: string
 }
 
-/** Prefer a live agent observed during admission over the cached PTY agent, then the launch agent;
- *  undefined when unknown, so the preamble keeps its default wording. */
-export function resolveDispatchRunsInAntigravity(
-  cached: boolean | undefined,
+/** Prefer a live agent observed during admission over cached PTY fields, falling back to launch agent. */
+export function resolveDispatchCliTarget(
+  target: OrchestrationCliTarget,
   observedAgent: TerminalAgent | null | undefined,
   fallbackAgent?: string | null
-): boolean | undefined {
-  if (observedAgent != null) {
-    return observedAgent === 'antigravity'
+): OrchestrationCliTarget {
+  const agent = observedAgent ?? target.agent ?? fallbackAgent ?? undefined
+  const runsInAntigravity =
+    observedAgent != null
+      ? observedAgent === 'antigravity'
+      : (target.runsInAntigravity ?? (fallbackAgent ? fallbackAgent === 'antigravity' : undefined))
+  return {
+    ...target,
+    ...(agent ? { agent } : {}),
+    ...(runsInAntigravity !== undefined ? { runsInAntigravity } : {})
   }
-  return cached ?? (fallbackAgent ? fallbackAgent === 'antigravity' : undefined)
 }
 
-/** Re-checks the live foreground on reused explicit terminals, which may switch agent during the readiness wait. */
-export async function resolveDeliveryRunsInAntigravity(
+/** Resolve delivery target; re-checks live foreground on reused explicit terminals that may switch provider during readiness wait. */
+export async function resolveDeliveryDispatchCliTarget(
   runtime: {
-    getTerminalRunsInAntigravity?(handle: string): boolean | undefined
+    getTerminalOrchestrationCliTarget(handle: string): OrchestrationCliTarget
     identifyLiveTerminalAgent?(handle: string): Promise<TerminalAgent | null>
   },
   handle: string,
   options: { recheckLiveForeground: boolean; fallbackAgent?: string | null }
-): Promise<boolean | undefined> {
+): Promise<OrchestrationCliTarget> {
   const observedAgent = options.recheckLiveForeground
     ? await runtime.identifyLiveTerminalAgent?.(handle)
     : null
-  return resolveDispatchRunsInAntigravity(
-    runtime.getTerminalRunsInAntigravity?.(handle),
+  return resolveDispatchCliTarget(
+    runtime.getTerminalOrchestrationCliTarget(handle),
     observedAgent,
     options.fallbackAgent
   )
+}
+
+const UNRESOLVED_TERMINAL_CLI_TARGET: OrchestrationCliTarget = {
+  cliCommand: 'topo',
+  runsOnNativeWindows: false
 }
 
 export function resolveStructuredSessionAgent(
@@ -140,26 +131,61 @@ export function resolveStructuredSessionAgent(
   }
 }
 
-/** Whether a dispatch target runs Antigravity, whose terminal sandbox blocks Topo's runtime; undefined when unknown. */
-export function resolveRuntimeTerminalRunsInAntigravity(
+export function resolveRuntimeTerminalOrchestrationCliTarget(
   handle: string,
   source: {
     resolvePtyId: (handle: string) => string | null | undefined
     getPty: (ptyId: string) => RuntimePtyWorktreeRecord | undefined
+    getProjectRuntime: (
+      pty: RuntimePtyWorktreeRecord
+    ) => ProjectExecutionRuntimeResolution | undefined
     orchestrationDb?: OrchestrationDb | null
+    getStructuredAgent?: (handle: string) => string | null | undefined
   }
-): boolean | undefined {
+): OrchestrationCliTarget {
+  // A structured session runs in this process: it is told what the structured mail lane types.
   if (isStructuredWorkerHandle(handle) || parseTopoSessionAddress(handle)) {
-    const agent = resolveStructuredSessionAgent(handle, source.orchestrationDb)
-    return agent ? agent === 'antigravity' : undefined
+    const agent = source.getStructuredAgent
+      ? source.getStructuredAgent(handle)
+      : resolveStructuredSessionAgent(handle, source.orchestrationDb)
+    return {
+      cliCommand: localOrchestrationCliCommand(),
+      runsOnNativeWindows: process.platform === 'win32',
+      ...(agent ? { agent, runsInAntigravity: agent === 'antigravity' } : {})
+    }
   }
-  let pty: RuntimePtyWorktreeRecord | undefined
+  let pty: RuntimePtyWorktreeRecord | null = null
   try {
     const ptyId = source.resolvePtyId(handle)
-    pty = ptyId ? source.getPty(ptyId) : undefined
+    pty = ptyId ? (source.getPty(ptyId) ?? null) : null
   } catch {
-    return undefined
+    return UNRESOLVED_TERMINAL_CLI_TARGET
   }
-  const agent = pty ? (pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent) : null
-  return agent ? agent === 'antigravity' : undefined
+  if (!pty) {
+    return UNRESOLVED_TERMINAL_CLI_TARGET
+  }
+  const terminal = {
+    connectionId: pty.connectionId,
+    isWsl: pty.isWsl,
+    worktreeId: pty.worktreeId,
+    getProjectRuntime: () => source.getProjectRuntime(pty)
+  }
+  const cliCommand = resolveTerminalOrchestrationCliCommand({
+    ...terminal,
+    runtimeCliCommand: runtimeOrchestrationCliCommand()
+  })
+  const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
+  return {
+    cliCommand,
+    // Native means this host, not SSH or WSL; dev builds name every pane topo-dev, so WSL is resolved without it.
+    runsOnNativeWindows:
+      process.platform === 'win32' &&
+      !pty.connectionId &&
+      (cliCommand === 'topo-dev'
+        ? resolveTerminalOrchestrationCliCommand(terminal)
+        : cliCommand) === 'topo',
+    ...(terminalAgent
+      ? { agent: terminalAgent, runsInAntigravity: terminalAgent === 'antigravity' }
+      : {})
+  }
 }

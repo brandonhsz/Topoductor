@@ -1,19 +1,23 @@
 /** Pairing offers requested by this host's owner: the desktop's Settings and `topo pair` mint the same offers. */
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
+import type { MobileRelayMintFailure } from '../../../../../shared/remote-runtime/relay/mobile-relay-mint-failure'
+import type { PairingAdminRpcContext } from '../../core'
+import type { DesktopPairingNotification } from '../../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
 import type {
   PairingCreateOfferParams,
   PairingCreateOfferResult
 } from '../../../../../shared/remote-runtime/pairing/pairing-create-offer-contract'
 import { classifyRemotePairingHostname } from '../../../../../shared/remote-runtime/pairing/remote-pairing-address'
-import type { RuntimePairingReach } from '../../../../../shared/runtime-pairing-reach'
+import type { RuntimePairingReach } from '../../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import { renderServePairingQr } from '../../../../server/serve-pairing-output'
 import { NETWORK_EXPOSURE_FAILED_GUIDANCE } from './network/network-exposure-guidance'
 import { resolveAdvertisedPairingHostname } from './network/pairing-endpoint'
 import {
   getDefaultPairingAddress,
+  pinnedListenerAddress,
   type DefaultRouteInterfaceLookup
 } from './network/pairing-network-interfaces'
-import type { RuntimeDeviceGrant } from '../../rpc-method-permission'
+import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 import type { RuntimeRpcPairing } from '../runtime-rpc-pairing'
 import {
@@ -34,11 +38,37 @@ export type PairingOfferServer = Pick<
     name?: string
     rotate?: boolean
     offerTtlMs?: number
+    createdByDeviceId?: string
+    reach?: RuntimePairingReach
+    exposure?: 'widen' | 'as-bound'
   }): Promise<MobilePairingOffer>
+  getBoundWebSocketHost(): string | null
 }
 
 const NO_PAIRING_ADDRESS_GUIDANCE =
   'No reachable network address is available for pairing. Connect to Wi‑Fi or Tailscale, or pick an address manually.'
+
+const LOOPBACK_PINNED_GUIDANCE =
+  'This Topo listens only on loopback, so nothing can dial it directly. Give an address that forwards to it, such as a tunnel or SSH port-forward.'
+
+function isLoopbackPinned(server: PairingOfferServer): boolean {
+  return pinnedListenerAddress(server.getNetworkExposureBindHost()) === null
+}
+
+function noPairingAddress(
+  server: PairingOfferServer,
+  scope: 'mobile' | 'runtime'
+): PairingOfferUnavailable {
+  if (!isLoopbackPinned(server)) {
+    return pairingUnavailable('invalid_advertised_endpoint', NO_PAIRING_ADDRESS_GUIDANCE)
+  }
+  return pairingUnavailable(
+    'invalid_advertised_endpoint',
+    scope === 'mobile'
+      ? `${LOOPBACK_PINNED_GUIDANCE} Or pair the phone through Topo Relay.`
+      : LOOPBACK_PINNED_GUIDANCE
+  )
+}
 
 // Only explicit this-computer intent plus a loopback address avoids widening; custom tunnel endpoints still need remote reach.
 function servesThisComputerOnly(reach: RuntimePairingReach | undefined, address: string): boolean {
@@ -66,6 +96,7 @@ export async function requestMobilePairingOffer(
     rotate?: boolean
     // Unset leaves the offer without an expiry, as headless serve/topod mint today.
     offerTtlMs?: number
+    createdByDeviceId?: string
   },
   lookup: DefaultRouteInterfaceLookup = getWindowsDefaultRouteInterfaceNames
 ): Promise<
@@ -75,15 +106,19 @@ export async function requestMobilePairingOffer(
   const ip = await pairingAddress(server, args.address, lookup)
   // Relay works without a direct candidate; LAN-only must refuse when none is usable.
   if (!ip && args.connectionMode === 'local-only') {
-    return pairingUnavailable('invalid_advertised_endpoint', NO_PAIRING_ADDRESS_GUIDANCE)
+    return noPairingAddress(server, 'mobile')
   }
   // Reuse never-scanned tokens until explicit rotation; authenticated entries remain independent.
   const offer = await server.createMobilePairingOffer({
     address: ip,
     connectionMode: args.connectionMode,
+    // A Relay offer with no direct candidate advertises nothing a phone could dial, so it never
+    // widens the listener beyond loopback for it, now or at a later launch (#36632, #53751).
+    ...(ip ? {} : { exposure: 'as-bound' as const, reach: 'relay' as const }),
     rotate: args.rotate,
     name: `Mobile ${new Date().toLocaleDateString()}`,
-    offerTtlMs: args.offerTtlMs
+    offerTtlMs: args.offerTtlMs,
+    createdByDeviceId: args.createdByDeviceId
   })
   if (!offer.available) {
     return offer
@@ -101,12 +136,13 @@ export async function requestRuntimePairingOffer(
     grants?: readonly RuntimeDeviceGrant[]
     access?: RuntimeAccessMode
     offerTtlMs?: number
+    createdByDeviceId?: string
   },
   lookup: DefaultRouteInterfaceLookup = getWindowsDefaultRouteInterfaceNames
 ): Promise<ReturnType<PairingOfferServer['createPairingOffer']>> {
   const ip = await pairingAddress(server, args.address, lookup)
   if (!ip) {
-    return pairingUnavailable('invalid_advertised_endpoint', NO_PAIRING_ADDRESS_GUIDANCE)
+    return noPairingAddress(server, 'runtime')
   }
   // Widen before advertising remote reach; this-computer intent must not trigger the irreversible widening (STA-2370).
   const thisComputerOnly = servesThisComputerOnly(args.reach, ip)
@@ -131,28 +167,55 @@ export async function requestRuntimePairingOffer(
     reach: thisComputerOnly ? 'this-computer' : 'network',
     grants: args.grants,
     access: args.access,
-    offerTtlMs: args.offerTtlMs
+    offerTtlMs: args.offerTtlMs,
+    createdByDeviceId: args.createdByDeviceId
   })
+}
+
+// The terminal has no Relay notice: name the fix, and never suggest LAN to a loopback-only host.
+function ownerRelayGuidance(
+  failure: MobileRelayMintFailure | undefined,
+  loopbackPinned: boolean
+): string | null {
+  if (!failure) {
+    return null
+  }
+  if (failure.code === 'relay_signed_out') {
+    return 'Topo Relay needs this host signed in to Topo. Run `topo auth login` here, then retry.'
+  }
+  if (failure.code === 'relay_not_entitled') {
+    return 'Topo Relay isn’t included with the Topo account this host is signed in to.'
+  }
+  if (failure.stage === 'provider_missing') {
+    return 'Topo Relay isn’t running on this host yet. Retry in a moment; `topo auth status` shows whether this host is signed in.'
+  }
+  return loopbackPinned ? 'Topo Relay could not create a pairing invite. Retry.' : null
 }
 
 export async function createOwnerPairingOffer(
   server: PairingOfferServer,
   params: PairingCreateOfferParams,
-  lookup?: DefaultRouteInterfaceLookup
+  lookup?: DefaultRouteInterfaceLookup,
+  createdByDeviceId?: string
 ): Promise<PairingCreateOfferResult> {
   if (params.scope === 'mobile') {
     const offer = await requestMobilePairingOffer(
       server,
       {
         address: params.address,
-        // A headless host has no Relay; Relay stays an explicit opt-in here as on the desktop.
+        // Relay stays an explicit opt-in here, as on the desktop.
         connectionMode: params.relay ? 'automatic' : 'local-only',
-        rotate: params.rotate
+        rotate: params.rotate,
+        createdByDeviceId
       },
       lookup
     )
     if (!offer.available) {
-      return { available: false, reason: offer.reason, guidance: offer.guidance }
+      return {
+        available: false,
+        reason: offer.reason,
+        guidance: ownerRelayGuidance(offer.relayFailure, isLoopbackPinned(server)) ?? offer.guidance
+      }
     }
     return {
       available: true,
@@ -171,7 +234,8 @@ export async function createOwnerPairingOffer(
       address: params.address,
       rotate: params.rotate,
       grants: params.grantDesktopControl ? ['desktop-control'] : [],
-      access: params.access
+      access: params.access,
+      createdByDeviceId
     },
     lookup
   )
@@ -187,5 +251,33 @@ export async function createOwnerPairingOffer(
     webClientUrl: offer.webClientUrl,
     connectionMode: null,
     qr: null
+  }
+}
+
+export function createOwnerPairingAdminContext(args: {
+  server: PairingOfferServer
+  listDevices: PairingAdminRpcContext['listDevices']
+  revokeDevice: PairingAdminRpcContext['revokeDevice']
+  setOriginClientInstance: (deviceId: string, clientInstanceId: string) => void
+  onOfferCreated: (notification: DesktopPairingNotification) => void
+}): PairingAdminRpcContext {
+  return {
+    listDevices: args.listDevices,
+    revokeDevice: args.revokeDevice,
+    create: async (params, createdByDeviceId, createdByClientInstanceId) => {
+      const offer = await createOwnerPairingOffer(args.server, params, undefined, createdByDeviceId)
+      if (offer.available) {
+        if (createdByClientInstanceId) {
+          args.setOriginClientInstance(offer.deviceId, createdByClientInstanceId)
+        }
+        args.onOfferCreated({
+          kind: 'cli-offer-created',
+          deviceId: offer.deviceId,
+          scope: offer.scope,
+          createdAt: Date.now()
+        })
+      }
+      return offer
+    }
   }
 }

@@ -9,7 +9,7 @@ import {
   resolveAgentLaunchCommand,
   terminalSessionOptionInputs
 } from '../../../agent-launch/startup/tui-agent-launch-command'
-import { findOptionOccurrence } from '../../../command-option-occurrence'
+import { findOptionOccurrence } from '../../../cli/command-option-occurrence'
 import { getCommitMessageAgentSpec } from '../../../source-control/ai/generation/commit-message-agent-spec'
 import { planCommitMessageGeneration } from '../../../source-control/ai/generation/commit-message-plan'
 import { removeSourceControlAiArgumentFlag } from '../../../source-control/ai/recipes/source-control-ai-argument-flags'

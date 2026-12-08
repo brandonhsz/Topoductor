@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import type { ClaudeArtifactRecord } from '../../../../../../shared/artifacts/claude-artifacts'
 import type { NativeChatClaudeArtifact } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
-import type { RuntimeClientTarget } from '../../../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import {
   claudeArtifactTargetKey,

@@ -1,4 +1,5 @@
 import { ipcMain } from 'electron'
+import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import type {
   TopoOrgRole,
   TopoProfileOrgInviteRevokeArgs,
@@ -8,7 +9,7 @@ import type {
   TopoProfileOrgMemberRemoveArgs,
   TopoProfileOrgMembersListArgs,
   TopoProfileOrgMembersListResult
-} from '../../../shared/topo-profiles'
+} from '../../../shared/topo-profiles/topo-profiles'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import {
   changeTopoProfileOrgMemberRole,
@@ -16,7 +17,7 @@ import {
   listTopoProfileOrgMembers,
   removeTopoProfileOrgMember,
   revokeTopoProfileOrgInvite
-} from '../../topo-profiles/profile-cloud-org-members-service'
+} from '../../topo-profiles/cloud-org/profile-cloud-org-members-service'
 
 function orgMembersScopedArgs(args: unknown): { orgId: string; record: Record<string, unknown> } {
   if (!args || typeof args !== 'object') {
@@ -77,8 +78,8 @@ function orgMemberRemoveArgsFromUnknown(args: unknown): TopoProfileOrgMemberRemo
   return { orgId, userId: orgUserIdFromUnknown(record.userId) }
 }
 
-export function registerTopoProfileOrgMemberHandlers(): void {
-  ipcMain.handle(
+export function registerTopoProfileOrgMemberHandlers(ipc: IpcHandleRegistrar = ipcMain): void {
+  ipc.handle(
     'topoProfiles:orgMembersList',
     async (
       _event,
@@ -87,7 +88,7 @@ export function registerTopoProfileOrgMemberHandlers(): void {
       listTopoProfileOrgMembers(getProfileUserDataPath(), orgMembersScopedArgs(rawArgs).orgId)
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'topoProfiles:orgMemberInvite',
     async (
       _event,
@@ -96,7 +97,7 @@ export function registerTopoProfileOrgMemberHandlers(): void {
       inviteTopoProfileOrgMember(getProfileUserDataPath(), orgMemberInviteArgsFromUnknown(rawArgs))
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'topoProfiles:orgInviteRevoke',
     async (
       _event,
@@ -105,7 +106,7 @@ export function registerTopoProfileOrgMemberHandlers(): void {
       revokeTopoProfileOrgInvite(getProfileUserDataPath(), orgInviteRevokeArgsFromUnknown(rawArgs))
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'topoProfiles:orgMemberChangeRole',
     async (
       _event,
@@ -117,7 +118,7 @@ export function registerTopoProfileOrgMemberHandlers(): void {
       )
   )
 
-  ipcMain.handle(
+  ipc.handle(
     'topoProfiles:orgMemberRemove',
     async (
       _event,

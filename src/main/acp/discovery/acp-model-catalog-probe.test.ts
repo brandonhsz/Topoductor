@@ -4,7 +4,7 @@ import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { createAcpModelCatalogProbe } from './acp-model-catalog-probe'
 import { AcpSessionRuntime } from '../protocol/acp-session-runtime'
 import { AcpScriptedAgent } from '../process/testing/acp-scripted-agent.test-support'
-import { openCodeAcpAccountBinding } from '../../opencode/opencode-structured-account-home'
+import { openCodeAcpAccountBinding } from '../../opencode/accounts/opencode-structured-account-home'
 
 // Bypass the app's managed-account service for this fixture.
 const OPENCODE: AcpLaunchSpec = {

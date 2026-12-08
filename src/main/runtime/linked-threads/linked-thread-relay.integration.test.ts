@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import {
   pairedRuntimeConnectionFromOffer,
+  pairedRuntimeConnectionToken,
   type PairedRuntimeConnection
 } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
 import { openRemoteRuntimePassthroughSocket } from '../../../shared/remote-runtime/remote-runtime-passthrough-socket'
@@ -12,7 +13,7 @@ import { LINKED_THREAD_READ_ONLY_CLIENT_CAPABILITY } from '../../../shared/linke
 import { TopoRuntimeService } from '../topo-runtime'
 import { TopoRuntimeRpcServer } from '../rpc/server/runtime-rpc'
 import { makeStore } from '../rpc/server/runtime-rpc-worktree-store-fixtures'
-import { partialRuntimeStore } from '../topo-runtime-tests/runtime-store-partial-fixture'
+import { partialRuntimeStore } from '../construction/test-context/runtime-store-partial-fixture'
 import { relayLinkedThreadRead, relayLinkedThreadStream } from './linked-thread-relay'
 
 describe('linked-thread relay: viewer -> relay -> origin server', () => {
@@ -68,7 +69,7 @@ describe('linked-thread relay: viewer -> relay -> origin server', () => {
     socket.send(
       JSON.stringify({
         id: 'req-1',
-        deviceToken: connection.credential.deviceToken,
+        deviceToken: pairedRuntimeConnectionToken(connection),
         method,
         params: { sessionId: 'session-1', message: 'hi' }
       })

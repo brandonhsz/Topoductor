@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildHostHeaderMenuModel } from './host-header-menu-items'
+import { buildHostHeaderMenuModel } from './host-lifecycle/host-header-menu-items'
 
 describe('buildHostHeaderMenuModel remote desktop', () => {
   it('offers remote desktop for a connected SSH host and a runtime server', () => {

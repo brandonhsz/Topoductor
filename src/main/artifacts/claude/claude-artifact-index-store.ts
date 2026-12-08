@@ -6,7 +6,7 @@ import type {
   ClaudeArtifactListPage,
   ClaudeArtifactRecord
 } from '../../../shared/artifacts/claude-artifacts'
-import { errnoCodeOrUnknown } from '../../../shared/errno-code'
+import { errnoCodeOrUnknown } from '../../../shared/errors/errno-code'
 import { writeDurableSecureJsonFile } from '../../../shared/secure-storage/secure-file'
 import { getTopoProfileDirectory } from '../../topo-profiles/profile-storage-paths'
 import { jsonFields } from './claude-artifact-json-fields'

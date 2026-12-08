@@ -4,9 +4,9 @@ import process from 'node:process'
 import {
   formatServeRuntimeSelection,
   TOPOD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS
-} from '../../shared/topod-local-serve-selection'
-import { selectServeRuntime } from './topod-local-serve-selection'
-import { pruneDesktopTopodArtifactCache } from './topod-artifact-cache-retention'
+} from '../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
+import { selectServeRuntime } from './serve-startup/topod-local-serve-selection'
+import { pruneDesktopTopodArtifactCache } from './artifact-slots/topod-artifact-cache-retention'
 import { findAppImageNodeRuntime } from '../node-runtime/appimage-bundled-node-runtime'
 
 function flagValue(argv: readonly string[], flag: string): string | null {

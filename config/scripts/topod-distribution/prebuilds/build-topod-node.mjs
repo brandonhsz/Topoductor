@@ -7,8 +7,8 @@ import {
   NODE_RUNTIME_ASSETS,
   NODE_RUNTIME_PIN,
   SERVER_TARGETS
-} from '../../../../src/shared/node-runtime-pin.ts'
-import { topodNodeRuntimeRelativePath } from '../../../../src/shared/topod-artifacts.ts'
+} from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
+import { topodNodeRuntimeRelativePath } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import { TOPOD_PREBUILDS_DIR } from './build-topod-prebuilds.mjs'
 import { findSlotProblems, readManifest } from './topod-prebuild-slot-contents.mjs'
 import { ensurePinnedNodeExecutable } from './pinned-node-downloads.mjs'
@@ -61,6 +61,7 @@ function ensurePrebuildSlot(target, isCurrent) {
     const result = runProcessSync({
       program: process.execPath,
       args: [
+        '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
         join(root, 'config/scripts/topod-distribution/prebuilds/build-topod-prebuilds.mjs'),
         `--slot=${target}`
       ],
@@ -85,7 +86,10 @@ async function main() {
   const runtimePath = isCurrent ? await placeRuntime(outputDir, target) : null
   const result = runProcessSync({
     program: process.execPath,
-    args: [join(root, 'config/scripts/topod-distribution/server-bundle/build-topod.mjs')],
+    args: [
+      '--disable-warning=MODULE_TYPELESS_PACKAGE_JSON',
+      join(root, 'config/scripts/topod-distribution/server-bundle/build-topod.mjs')
+    ],
     cwd: root,
     env: {
       ...process.env,

@@ -90,7 +90,7 @@ ITEM rowKey=pinned:ssh:gpu-vm|shared::/w/same depth=0 groupDepth=0 lastChild=tru
 HEADER key=project-group:pg-remote-folders label="Remote folders" count=1 tone="text-foreground" icon=FolderTree projectGroup=pg-remote-folders projectGroupDepth=0
 FOLDER key=folder-workspace:ssh:gpu-vm|folder:fw-remote projectGroup=pg-remote-folders depth=0 groupDepth=1
 HEADER key=project:p-topo label="topo" count=1 tone="text-foreground" icon=FolderTree repo=topo-ssh projectGroupDepth=0
-ITEM rowKey=project:p-topo:|topo-ssh::/topo-ssh depth=0 groupDepth=0 lastChild=true children=0 placement=natural owning=project:p-topo
+ITEM rowKey=project:p-orca:|topo-ssh::/topo-ssh depth=0 groupDepth=0 lastChild=true children=0 placement=natural owning=project:p-topo
 HEADER key=project:repo:api label="api" count=0 tone="text-foreground" icon=FolderTree repo=api projectGroupDepth=0
 PENDING key=pending:creation-1 creation=creation-1 repo=api
 SECTION project:repo:api: -
@@ -118,7 +118,7 @@ HEADER key=project:p-topo label="topo" count=1 tone="text-foreground" icon=Folde
 HEADER key=project:repo:api label="api" count=0 tone="text-foreground" icon=FolderTree repo=api projectGroupDepth=0
 PENDING key=pending:creation-1 creation=creation-1 repo=api
 SECTION pinned: pinned:ssh:gpu-vm|topo-ssh::/w/remote-x pinned:ssh:gpu-vm|shared::/w/same
-SECTION project:p-topo: project:p-topo:|topo-ssh::/topo-ssh
+SECTION project:p-orca: project:p-orca:|topo-ssh::/topo-ssh
 SECTION project:repo:api: -
 renderedKeys: 7
 placeholders: -
@@ -134,14 +134,14 @@ ITEM rowKey=pinned:ssh:gpu-vm|shared::/w/same depth=0 groupDepth=0 lastChild=tru
 HEADER key=project-group:pg-remote-folders label="Remote folders" count=1 tone="text-foreground" icon=FolderTree projectGroup=pg-remote-folders projectGroupDepth=0
 FOLDER key=folder-workspace:ssh:gpu-vm|folder:fw-remote projectGroup=pg-remote-folders depth=0 groupDepth=1
 HEADER key=project:p-topo label="topo" count=2 tone="text-foreground" icon=FolderTree repo=topo-ssh projectGroupDepth=0
-ITEM rowKey=project:p-topo:ssh:gpu-vm|topo-ssh::/w/remote-x depth=0 groupDepth=0 children=0 placement=natural owning=project:p-topo
-ITEM rowKey=project:p-topo:|topo-ssh::/topo-ssh depth=0 groupDepth=0 lastChild=true children=0 placement=natural owning=project:p-topo
+ITEM rowKey=project:p-orca:ssh:gpu-vm|topo-ssh::/w/remote-x depth=0 groupDepth=0 children=0 placement=natural owning=project:p-topo
+ITEM rowKey=project:p-orca:|topo-ssh::/topo-ssh depth=0 groupDepth=0 lastChild=true children=0 placement=natural owning=project:p-topo
 HEADER key=project:repo:api label="api" count=0 tone="text-foreground" icon=FolderTree repo=api projectGroupDepth=0
 PENDING key=pending:creation-1 creation=creation-1 repo=api
 HEADER key=project:repo:shared label="shared" count=1 tone="text-foreground" icon=FolderTree repo=shared projectGroupDepth=0
 ITEM rowKey=project:repo:shared:ssh:gpu-vm|shared::/w/same depth=0 groupDepth=0 lastChild=true children=0 placement=natural owning=project:repo:shared
 SECTION project:repo:api: -
-PREFERRED ssh:gpu-vm|topo-ssh::/w/remote-x -> project:p-topo:ssh:gpu-vm|topo-ssh::/w/remote-x
+PREFERRED ssh:gpu-vm|topo-ssh::/w/remote-x -> project:p-orca:ssh:gpu-vm|topo-ssh::/w/remote-x
 PREFERRED ssh:gpu-vm|shared::/w/same -> project:repo:shared:ssh:gpu-vm|shared::/w/same
 renderedKeys: 13
 placeholders: -
@@ -169,10 +169,10 @@ HEADER key=project:repo:api label="api" count=0 tone="text-foreground" icon=Fold
 PENDING key=pending:creation-1 creation=creation-1 repo=api
 HEADER key=project:repo:shared label="shared" count=1 tone="text-foreground" icon=FolderTree repo=shared projectGroupDepth=0
 SECTION pinned: pinned:ssh:gpu-vm|topo-ssh::/w/remote-x pinned:ssh:gpu-vm|shared::/w/same
-SECTION project:p-topo: project:p-topo:ssh:gpu-vm|topo-ssh::/w/remote-x project:p-topo:|topo-ssh::/topo-ssh
+SECTION project:p-orca: project:p-orca:ssh:gpu-vm|topo-ssh::/w/remote-x project:p-orca:|topo-ssh::/topo-ssh
 SECTION project:repo:api: -
 SECTION project:repo:shared: project:repo:shared:ssh:gpu-vm|shared::/w/same
-PREFERRED ssh:gpu-vm|topo-ssh::/w/remote-x -> project:p-topo:ssh:gpu-vm|topo-ssh::/w/remote-x
+PREFERRED ssh:gpu-vm|topo-ssh::/w/remote-x -> project:p-orca:ssh:gpu-vm|topo-ssh::/w/remote-x
 PREFERRED ssh:gpu-vm|shared::/w/same -> project:repo:shared:ssh:gpu-vm|shared::/w/same
 renderedKeys: 8
 placeholders: -

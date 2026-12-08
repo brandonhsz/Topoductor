@@ -1,4 +1,4 @@
-import { isClaudeToolUseContent } from '../../../shared/claude-tool-content'
+import { isClaudeToolUseContent } from '../../../shared/agent-hook-listener/providers/claude/transcripts/claude-tool-content'
 import { withArtifactCapture } from '../../artifacts/claude/claude-artifact-structured-frames'
 import { jsonFields } from '../../artifacts/claude/claude-artifact-json-fields'
 import {

@@ -28,16 +28,18 @@ import {
   avenaPMWorkStateOptions
 } from './avenapm-task-labels'
 
+const ASSIGNEE_EMAIL_PREFIX = 'assignee:'
+
 function assigneeValue(filter: AvenaPMAssigneeFilter): string {
-  return filter.kind === 'person' ? `person:${filter.email}` : filter.kind
+  return filter.kind === 'person' ? `${ASSIGNEE_EMAIL_PREFIX}${filter.email}` : filter.kind
 }
 
 function assigneeFromValue(value: string): AvenaPMAssigneeFilter {
   if (value === 'me' || value === 'unassigned') {
     return { kind: value }
   }
-  if (value.startsWith('person:')) {
-    return { kind: 'person', email: value.slice('person:'.length) }
+  if (value.startsWith(ASSIGNEE_EMAIL_PREFIX)) {
+    return { kind: 'person', email: value.slice(ASSIGNEE_EMAIL_PREFIX.length) }
   }
   return { kind: 'all' }
 }
@@ -143,7 +145,10 @@ export function AvenaPMTaskToolbar({
               </DropdownMenuRadioItem>
               {assigneeOptions.length > 0 ? <DropdownMenuSeparator /> : null}
               {assigneeOptions.map((option) => (
-                <DropdownMenuRadioItem key={option.email} value={`person:${option.email}`}>
+                <DropdownMenuRadioItem
+                  key={option.email}
+                  value={`${ASSIGNEE_EMAIL_PREFIX}${option.email}`}
+                >
                   <span className="min-w-0 flex-1 truncate" title={option.email}>
                     {option.name}
                   </span>

@@ -1,6 +1,7 @@
 import { closeSync, openSync, readSync } from 'node:fs'
 import { open } from 'node:fs/promises'
 import { parseAgentHookJson } from './request-body'
+import { CopilotReplyLineReader } from './providers/copilot/copilot-transcript-reply'
 import { extractAssistantTextFromLine } from './transcript-entry-text'
 import {
   REGULAR_FILE_OPEN_FLAGS,
@@ -47,43 +48,6 @@ export function readFirstTranscriptRecord(transcriptPath: string): unknown {
   return undefined
 }
 
-export function readLastAssistantFromTranscriptOnce(transcriptPath: string): string | undefined {
-  return readLastTextFromTranscriptOnce(transcriptPath, extractAssistantTextFromLine)
-}
-
-export function readLastTextFromTranscriptOnce(
-  transcriptPath: string,
-  extractLineText: (line: string) => string | undefined
-): string | undefined {
-  return scanFileRegionsBackward(
-    transcriptPath,
-    { chunkBytes: TRANSCRIPT_CHUNK_BYTES, maxScanBytes: TRANSCRIPT_MAX_SCAN_BYTES },
-    (region) => findLastExtractedTranscriptLineText(region.toString('utf8'), extractLineText)
-  )
-}
-
-export function findLastExtractedTranscriptLineText(
-  text: string,
-  extractLineText: (line: string) => string | undefined
-): string | undefined {
-  let lineEnd = text.length
-
-  while (lineEnd > 0) {
-    const index = text.lastIndexOf('\n', lineEnd - 1)
-
-    const line = text.slice(index + 1, lineEnd).trim()
-    if (line.length > 0) {
-      const extracted = extractLineText(line)
-      if (extracted !== undefined) {
-        return extracted
-      }
-    }
-    lineEnd = index
-  }
-
-  return undefined
-}
-
 /** Async twin of readFirstTranscriptRecord for event-loop callers. */
 export async function readFirstTranscriptRecordAsync(
   transcriptPath: string,
@@ -121,23 +85,31 @@ export async function readFirstTranscriptRecordAsync(
   return undefined
 }
 
-/** For event-loop callers: the same scan as readLastAssistantFromTranscriptOnce, without blocking. */
-export async function readLastAssistantFromTranscriptAsync(
+/** Copilot's events.jsonl has its own turn records; every other transcript reads with the shared rules. */
+export type AssistantTranscriptFormat = 'shared' | 'copilot'
+
+export function readLastAssistantFromTranscriptOnce(
   transcriptPath: string,
-  keepReading?: () => boolean,
-  /** A retry passes the size its last scan saw: only lines reaching past it are searched again. */
-  floor?: number,
-  onError?: () => void,
   format: AssistantTranscriptFormat = 'shared'
-): Promise<string | undefined> {
-  const text = await readLastTextFromTranscriptAsync(
+): string | undefined {
+  return readLastTextFromTranscriptOnce(transcriptPath, assistantLineExtractor(format)) || undefined
+}
+
+function assistantLineExtractor(
+  format: AssistantTranscriptFormat
+): (line: string) => string | undefined {
+  return format === 'copilot' ? new CopilotReplyLineReader().extract : extractAssistantTextFromLine
+}
+
+export function readLastTextFromTranscriptOnce(
+  transcriptPath: string,
+  extractLineText: (line: string) => string | undefined
+): string | undefined {
+  return scanFileRegionsBackward(
     transcriptPath,
-    assistantLineExtractor(format),
-    keepReading,
-    floor,
-    onError
+    { chunkBytes: TRANSCRIPT_CHUNK_BYTES, maxScanBytes: TRANSCRIPT_MAX_SCAN_BYTES },
+    (region) => findLastExtractedTranscriptLineText(region.toString('utf8'), extractLineText)
   )
-  return text || undefined
 }
 
 /** Async twin of readLastTextFromTranscriptOnce for event-loop callers. */
@@ -157,11 +129,43 @@ export function readLastTextFromTranscriptAsync(
   )
 }
 
-// Topo has no Copilot turn reader yet, so every format reads with the shared rules.
-export type AssistantTranscriptFormat = 'shared' | 'copilot'
+/** For event-loop callers: the same scan as readLastAssistantFromTranscriptOnce, without blocking. */
+export async function readLastAssistantFromTranscriptAsync(
+  transcriptPath: string,
+  keepReading?: () => boolean,
+  /** A retry passes the size its last scan saw: only lines reaching past it are searched again. */
+  floor?: number,
+  onError?: () => void,
+  format: AssistantTranscriptFormat = 'shared'
+): Promise<string | undefined> {
+  const text = await readLastTextFromTranscriptAsync(
+    transcriptPath,
+    assistantLineExtractor(format),
+    keepReading,
+    floor,
+    onError
+  )
+  return text || undefined
+}
 
-function assistantLineExtractor(
-  _format: AssistantTranscriptFormat
-): (line: string) => string | undefined {
-  return extractAssistantTextFromLine
+export function findLastExtractedTranscriptLineText(
+  text: string,
+  extractLineText: (line: string) => string | undefined
+): string | undefined {
+  let lineEnd = text.length
+
+  while (lineEnd > 0) {
+    const index = text.lastIndexOf('\n', lineEnd - 1)
+
+    const line = text.slice(index + 1, lineEnd).trim()
+    if (line.length > 0) {
+      const extracted = extractLineText(line)
+      if (extracted !== undefined) {
+        return extracted
+      }
+    }
+    lineEnd = index
+  }
+
+  return undefined
 }

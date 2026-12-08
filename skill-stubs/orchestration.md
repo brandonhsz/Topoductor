@@ -22,9 +22,15 @@ recovery, or expanded DAG work, load only the reference that gate names with
 
 <!-- shared-omit: no-guessing -->
 
-Use the selected executable's `--help` for commands or flags the guide does not cover. If a
-command reports that Topo is not running, start it with `TOPO open --json` and retry. If it
-fails with `runtime_access_denied`, your sandbox blocked the connection: re-run it with
-escalated permissions, and do not run `TOPO open` or restart Topo. If `skills get` is unknown,
+Use the selected executable's `--help` for commands or flags the guide does not cover. A
+`runtime_unavailable` error is usually transient while Topo is busy or restarting: wait a few
+seconds and retry the command. Before retrying a command that changes something, check whether
+it already took effect, and reuse any request ID the error names. `TOPO open` can bring Topo's
+window to the front over the user's work, so never run it to retry a failed command. Run it only
+when the user asks, or when Topo is really not running: `TOPO status --json` reports
+`result.app.running: false` and no `result.app.restarting`, or every command, `TOPO status` included, still cannot connect
+after about 30 seconds of retries. If a command fails with `runtime_access_denied`, your
+sandbox blocked the connection: re-run it with escalated permissions, and do not run
+`TOPO open` or restart Topo. If `skills get` is unknown,
 explain that updating Topo restores the guide; use `--help` for read-only discovery and do not
 guess unsupported commands.

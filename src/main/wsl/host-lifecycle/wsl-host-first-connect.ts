@@ -1,7 +1,7 @@
 /** Before Add persists its record, removal/disable/startup cannot find the connection or detached holder. Every unsuccessful Add must release both here. */
-import { errorMessage } from '../../../shared/error-message'
-import type { WslHostAddResult } from '../../../shared/wsl-host-types'
-import { TopodHostUnsupportedError } from '../../topod/topod-host-unavailable'
+import { errorMessage } from '../../../shared/errors/error-message'
+import type { WslHostAddResult } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import { WslTopodLaunchDeferredError } from '../topod/wsl-topod-connection-errors'
 import {

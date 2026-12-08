@@ -14,11 +14,11 @@ import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { DeviceApprovalsSection } from '../runtime-environments/pairing/device-approvals-section'
 
 const TOPO_IOS_APP_STORE_URL = 'https://apps.apple.com/app/topo-ide/id6766130217'
-const TOPO_ANDROID_APK_URL = 'https://www.onorca.dev/download/android'
+const TOPO_ANDROID_APK_URL = 'https://orca.dev/download/android'
 
 export function MobileSettingsPane(): React.JSX.Element {
   const t = useTranslate()
-  const showMobileButton = useAppStore((s) => s.settings?.showMobileButton !== false)
+  const showMobileButton = useAppStore((s) => s.settings?.showMobileButton === true)
   const updateSettings = useAppStore((s) => s.updateSettings)
 
   return (
@@ -63,8 +63,8 @@ export function MobileSettingsPane(): React.JSX.Element {
 
         <SearchableSetting
           title={t(
-            'auto.components.settings.MobileSettingsPane.1de96ec8a6',
-            'Show Topo Mobile Button'
+            'auto.components.settings.MobileSettingsPane.49089c92b3',
+            'Show Topo Mobile button'
           )}
           description={t(
             'auto.components.settings.MobileSettingsPane.682293cadf',
@@ -75,8 +75,8 @@ export function MobileSettingsPane(): React.JSX.Element {
           {/* Why: the in-page removal toast points users to Settings > Mobile. */}
           <SettingsSwitchRow
             label={t(
-              'auto.components.settings.MobileSettingsPane.1de96ec8a6',
-              'Show Topo Mobile Button'
+              'auto.components.settings.MobileSettingsPane.49089c92b3',
+              'Show Topo Mobile button'
             )}
             description={t(
               'auto.components.settings.MobileSettingsPane.d4f2b65f30',

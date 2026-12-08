@@ -2,13 +2,13 @@ import { normalizeManagedAccountDisplayName } from '../../shared/agent-accounts/
 import type { AntigravityAccountStore } from './native-account-store'
 
 /** Sets or clears a saved account's custom display name in the vault without touching native credentials. */
-export function renameAntigravityVaultAccount(
+export async function renameAntigravityVaultAccount(
   store: AntigravityAccountStore,
   accountId: string,
   displayName: string | null
-): { accountId: string; displayName: string | null } {
+): Promise<{ accountId: string; displayName: string | null }> {
   const normalized = normalizeManagedAccountDisplayName(displayName)
-  const vault = store.read()
+  const vault = await store.read()
   const account = vault.accounts.find((entry) => entry.id === accountId)
   if (!account) {
     throw new Error('Antigravity account was not found.')
@@ -19,7 +19,17 @@ export function renameAntigravityVaultAccount(
     } else {
       account.displayName = normalized
     }
-    store.write(vault)
+    await store.write(vault)
   }
   return { accountId: account.id, displayName: account.displayName ?? null }
+}
+
+/** Per-service mutex for fast read-modify-write vault metadata updates (never held across keychain prompts). */
+export function createVaultMutationLock(): <T>(operation: () => Promise<T>) => Promise<T> {
+  let queue: Promise<unknown> = Promise.resolve()
+  return <T>(operation: () => Promise<T>): Promise<T> => {
+    const next = queue.then(operation, operation)
+    queue = next.catch(() => undefined)
+    return next
+  }
 }

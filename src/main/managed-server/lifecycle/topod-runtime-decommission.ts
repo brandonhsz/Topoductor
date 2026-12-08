@@ -3,8 +3,8 @@ import type {
   TopodManagedCancelStopResult,
   TopodManagedForgetResult,
   TopodManagedStopResult
-} from '../../../shared/topod-managed-runtime'
-import type { TopodDaemonRetirementVerdict } from '../../../shared/topod-stop-request'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodDaemonRetirementVerdict } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { removeManagedTopodEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { findManagedSshTwin } from '../../../shared/remote-runtime/host-catalog/runtime-environment-host-key-match'
@@ -24,7 +24,7 @@ import {
 } from './topod-managed-runtime-context'
 import { closeTopodManagedTunnel, ensureTopodManagedTunnel } from './topod-managed-tunnel'
 import { clearManagedTopodUpdateDeferral } from './topod-managed-update-deferrals'
-import { removeTopodMigrationJournalsForDestination } from '../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+import { removeTopodMigrationJournalsForDestination } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { decommissionRemoteTopod } from '../install/topod-remote-decommission'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
@@ -44,18 +44,18 @@ function refuse(verdict: Refusal['verdict'], code: string, reason: string): Refu
   return { outcome: 'refused', verdict, code, reason }
 }
 
-export function stopManagedTopodEnvironment(
+export async function stopManagedTopodEnvironment(
   userDataPath: string,
   args: { selector: string; signal?: AbortSignal },
   policy: ManagedTopodStopPolicy
 ): Promise<TopodManagedStopResult> {
-  return withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
+  return await withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
     const { environment, deployment } = managed
     if (policy.isActiveEnvironment(environment.id)) {
       return refuse(
         'live',
         'topod_stop_active_environment',
-        'This server is the default host for new projects. Choose another one under New projects open on before stopping it.'
+        'This server is the default host for new projects. Make another host the default in Remote Topo servers settings before stopping it.'
       )
     }
     const stopped = await stopRemote(userDataPath, environment, deployment, args.signal)
@@ -75,31 +75,29 @@ export function stopManagedTopodEnvironment(
 }
 
 /** Forget local state without assuming host exit; later connects may relink a still-running server. */
-export function forgetManagedTopodEnvironment(
+export async function forgetManagedTopodEnvironment(
   userDataPath: string,
   args: { selector: string },
   policy: ManagedTopodStopPolicy
 ): Promise<TopodManagedForgetResult> {
-  return withManagedTopodLifecycle(userDataPath, args.selector, (managed) =>
+  return await withManagedTopodLifecycle(userDataPath, args.selector, (managed) =>
     forgetLinkedEnvironment(userDataPath, managed, policy)
   )
 }
 
 /** Forget one of two saved entries for one managed server; the other keeps managing it, so the host is not contacted. */
-export function forgetRedundantManagedTopodEnvironment(
+export async function forgetRedundantManagedTopodEnvironment(
   userDataPath: string,
   args: { selector: string },
   policy: ManagedTopodStopPolicy
 ): Promise<TopodManagedForgetResult> {
-  return withManagedTopodLifecycle(userDataPath, args.selector, (managed) => {
+  return await withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
     // Checked in the queue and unlinked in the same tick, so two Removes cannot each count the other as the twin.
-    if (!findManagedSshTwin(listEnvironments(userDataPath), managed.environment)) {
-      return Promise.resolve(
-        refuse(
-          'live',
-          'topod_forget_no_managed_twin',
-          'No other saved entry manages this server anymore, so removing this one would leave it unmanaged. Stop it instead.'
-        )
+    if (!findManagedSshTwin(await listEnvironments(userDataPath), managed.environment)) {
+      return refuse(
+        'live',
+        'topod_forget_no_managed_twin',
+        'No other saved entry manages this server anymore, so removing this one would leave it unmanaged. Stop it instead.'
       )
     }
     return forgetLinkedEnvironment(userDataPath, managed, policy)
@@ -118,7 +116,7 @@ async function forgetLinkedEnvironment(
     return refuse(
       'live',
       'topod_forget_active_environment',
-      'This server is the default host for new projects. Choose another one under New projects open on before forgetting it.'
+      'This server is the default host for new projects. Make another host the default in Remote Topo servers settings before forgetting it.'
     )
   }
   await unlinkEnvironmentLocally(userDataPath, environment, deployment, policy)
@@ -180,7 +178,13 @@ async function stopRemote(
     return { version: null, retirement: null }
   }
   const census = await collectManagedTerminalCensus(userDataPath, environment, record)
-  const result = await decommissionRemoteTopod({ ...slot, record, census })
+  const result = await decommissionRemoteTopod({
+    ...slot,
+    record,
+    census,
+    fencedCensus: (options) =>
+      collectManagedTerminalCensus(userDataPath, environment, record, undefined, options)
+  })
   if (result.outcome === 'refused') {
     return refuse(result.verdict, result.code, result.reason)
   }
@@ -194,7 +198,7 @@ async function unlinkEnvironmentLocally(
   policy: ManagedTopodStopPolicy
 ): Promise<void> {
   // Remove registration before releasing claims so crashes leave a resumable hidden target.
-  removeManagedTopodEnvironment(userDataPath, environment.id)
+  await removeManagedTopodEnvironment(userDataPath, environment.id)
   await policy.retireLocalState(environment.id)
   await closeTopodManagedTunnel(environment.id)
   const { claims } = requireManagedTopodInfrastructure()
@@ -207,11 +211,11 @@ async function unlinkEnvironmentLocally(
   await policy.releaseHostTransport(deployment.sshTargetId)
 }
 
-export function cancelManagedTopodStop(
+export async function cancelManagedTopodStop(
   userDataPath: string,
   args: { selector: string; signal?: AbortSignal }
 ): Promise<TopodManagedCancelStopResult> {
-  return withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
+  return await withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
     const { environment, deployment } = managed
     const context = await resolveLinkedTopodContext(environment, deployment, args.signal)
     const slot = managedTopodSlot(context, deployment.remotePort, args.signal)

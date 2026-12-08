@@ -1,16 +1,33 @@
-const { chmodSync, existsSync, readdirSync, readFileSync, writeFileSync } = require('node:fs')
+const {
+  chmodSync,
+  existsSync,
+  lstatSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync
+} = require('node:fs')
 const { execFileSync } = require('node:child_process')
 const { join, resolve } = require('node:path')
 const {
   MACOS_FOLDER_USAGE_DESCRIPTIONS,
   applyMacHelperFolderUsageDescriptions
 } = require('./scripts/desktop-distribution/macos/macos-folder-usage-descriptions.cjs')
+const {
+  giveMacExecutableUniqueUuid
+} = require('./scripts/desktop-distribution/macos/macos-executable-uuid.cjs')
 const electronBuilderNativeRebuild = require('./scripts/desktop-distribution/runtime-verification/electron-builder-native-rebuild.cjs')
 const {
   assertPackagedDaemonEntryExists,
   verifyPackagedDaemonEntryBoots,
   verifyPackagedMacTerminalHostBoots
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-daemon-entry.cjs')
+const {
+  verifyPackagedRustTerminalHostBoots
+} = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-rust-terminal-host.cjs')
+const {
+  verifyPackagedMainChunks
+} = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-main-chunks.cjs')
 const {
   buildMacTerminalHost,
   macTerminalHostSignIgnore,
@@ -22,9 +39,11 @@ const {
   createPackagedRuntimeNodeModuleResources,
   normalizeElectronArchitecture,
   prunePackagedRuntimeNodeModules,
+  prunePackagedUnusedSharedFiles,
   readPackage,
   verifyPackagedMainRuntimeDeps
 } = require('./packaged-runtime-node-modules.cjs')
+const { minifyPackagedRuntimeNodeModules } = require('./minify-packaged-runtime-node-modules.cjs')
 const { copyPackagedTranscribeCpp } = require('./packaged-transcribe-cpp.cjs')
 const {
   assertNoWindowsExecutablesInRuntimeNodeModules
@@ -40,8 +59,15 @@ const {
   finalizePackagedWaylandClipboard
 } = require('./wayland-clipboard-resources.cjs')
 const {
+  ensureBundledProviderExec,
+  finalizePackagedProviderExec
+} = require('./provider-exec-resources.cjs')
+const {
   writeMacBuildCompatibility
 } = require('./scripts/desktop-distribution/macos/mac-build-compatibility.cjs')
+const {
+  createUpdateManifestReleaseInfo
+} = require('./scripts/release/publication/update-manifest-release-info.cjs')
 const {
   MOBILE_WEB_BUNDLE_DIR,
   assertMobileWebBundleBuilt
@@ -64,16 +90,27 @@ const {
   verifyPackagedWindowsNodePty
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-node-pty-job-ownership.cjs')
 const {
+  assertPackagedWindowsRegistryAddon
+} = require('./scripts/native-build/windows/windows-registry-contract.cjs')
+const {
   assertTopodTemplateBuilt,
   finalizePackagedTopodTemplate,
   topodTemplateExtraResource,
   topodTemplateNodeModulesExtraResource,
+  topodTemplateMacEntitlements,
   topodTemplateMacSignIgnore
 } = require('./scripts/topod-distribution/template/packaged-topod-template.cjs')
 const {
   verifySkillsCliRuntime
 } = require('./scripts/runtime-verification/skills-cli/verify-skills-cli-runtime.cjs')
 const { assertNotDarkBuild } = require('./dark-build-switches.cjs')
+const {
+  applyWindowsInstallerArchiveFilter,
+  getWindowsInstallerArtifactName,
+  getWindowsUpdateChannelPublishOptions
+} = require('./windows-package-architecture.cjs')
+
+applyWindowsInstallerArchiveFilter()
 const {
   verifyStaticAppImagePackage
 } = require('./scripts/desktop-distribution/appimage/static-appimage-package-contract.cjs')
@@ -88,38 +125,43 @@ const {
 const {
   buildMacShipItScheduling
 } = require('./scripts/desktop-distribution/macos/macos-shipit-scheduling.cjs')
+const {
+  packageWindowsWerHelper
+} = require('./scripts/desktop-distribution/windows/package-windows-wer-helper.cjs')
+
+const {
+  buildMacNativeAddon
+} = require('./scripts/desktop-distribution/macos/build-macos-native-addon.cjs')
+const {
+  thinMacFatResourceBinaries
+} = require('./scripts/desktop-distribution/macos/thin-macos-fat-binaries.cjs')
+const { generateNodeCompileCache } = require('./scripts/generate-node-compile-cache.cjs')
 
 // Dev channels need release bundle ID/signature/notarization so Squirrel.Mac accepts updates and macOS retains app identity.
 const isMacHourly = process.env.TOPO_MAC_HOURLY === '1'
-const isMacDaily = process.env.TOPO_MAC_DAILY === '1'
 const isMacAdhoc = process.env.TOPO_MAC_ADHOC === '1'
-// Keep Windows dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable Windows cert.
+// Keep Windows/Linux dev flags separate: mac flags enable hardened runtime/notarization/global signing, which would demand an unavailable cert.
 const isWinHourly = process.env.TOPO_WIN_HOURLY === '1'
-const isWinDaily = process.env.TOPO_WIN_DAILY === '1'
 const isWinAdhoc = process.env.TOPO_WIN_ADHOC === '1'
-const isWinDevChannel = isWinHourly || isWinDaily || isWinAdhoc
-const isMacRelease = process.env.TOPO_MAC_RELEASE === '1' || isMacHourly || isMacDaily || isMacAdhoc
+const isWinDevChannel = isWinHourly || isWinAdhoc
+const isLinuxHourly = process.env.TOPO_LINUX_HOURLY === '1'
+const isLinuxAdhoc = process.env.TOPO_LINUX_ADHOC === '1'
+const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
+const isMacRelease = process.env.TOPO_MAC_RELEASE === '1' || isMacHourly || isMacAdhoc
 const isLinuxArm64Release = process.env.TOPO_LINUX_ARM64_RELEASE === '1'
 const localBuildVersion =
-  isMacRelease || isWinDevChannel ? undefined : process.env.TOPO_LOCAL_BUILD_VERSION
-const isHourlyChannel = isMacHourly || isWinHourly
-const isDailyChannel = isMacDaily || isWinDaily
-const isAdhocChannel = isMacAdhoc || isWinAdhoc
+  isMacRelease || isWinDevChannel || isLinuxDevChannel
+    ? undefined
+    : process.env.TOPO_LOCAL_BUILD_VERSION
+const isHourlyChannel = isMacHourly || isWinHourly || isLinuxHourly
+const isAdhocChannel = isMacAdhoc || isWinAdhoc || isLinuxAdhoc
 const devChannelBuildVersion = isHourlyChannel
   ? process.env.TOPO_HOURLY_BUILD_VERSION
-  : isDailyChannel
-    ? process.env.TOPO_DAILY_BUILD_VERSION
-    : isAdhocChannel
-      ? process.env.TOPO_ADHOC_BUILD_VERSION
-      : undefined
-// Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc/daily from hourly subscribers too.
-const devChannelRepo = isHourlyChannel
-  ? 'topo-hourly'
-  : isDailyChannel
-    ? 'topo-daily'
-    : isAdhocChannel
-      ? 'topo-adhoc'
-      : null
+  : isAdhocChannel
+    ? process.env.TOPO_ADHOC_BUILD_VERSION
+    : undefined
+// Separate dev-channel repos: 24 hourly tags/day would evict stable/RC from the ten-entry release feed; isolate adhoc from hourly subscribers too.
+const devChannelRepo = isHourlyChannel ? 'topo-hourly' : isAdhocChannel ? 'topo-adhoc' : null
 const appId = 'com.brandonhsz.topo'
 const featureWallResources = {
   from: 'resources/onboarding/feature-wall',
@@ -162,7 +204,32 @@ const emojiShortcodeDatasetResource = {
   from: 'node_modules/emojibase-data/en/shortcodes/emojibase.json',
   to: 'node_modules/emojibase-data/en/shortcodes/emojibase.json'
 }
+// The native dependency rebuild runs after beforePack and replaces node-pty/build.
+const journalFileLockBuildDir = 'native/journal-file-lock/.build'
+const topoSidecarBuildDir = 'native/topo-sidecar/.build'
+const topoTerminalHostBuildDir = 'native/topo-terminal-host/.build'
+function createPlatformRustHelperResources(platform) {
+  const exe = platform === 'win32' ? '.exe' : ''
+  return [
+    {
+      from: `${topoSidecarBuildDir}/${platform}-\${arch}`,
+      to: 'bin',
+      filter: [`topo-sidecar${exe}`]
+    },
+    {
+      from: `${topoTerminalHostBuildDir}/${platform}-\${arch}`,
+      to: 'bin',
+      filter: [`topo-terminal-host${exe}`]
+    }
+  ]
+}
+
 const commonExtraResources = [
+  {
+    from: `${journalFileLockBuildDir}/\${arch}`,
+    to: 'bin',
+    filter: ['journal-file-lock', 'journal-file-lock.exe']
+  },
   relayExtraResource,
   topodTemplateExtraResource,
   topodTemplateNodeModulesExtraResource,
@@ -174,24 +241,13 @@ const commonExtraResources = [
   nativeChatVisualsResource,
   emojiShortcodeDatasetResource
 ]
-// Native speech addons need real disk paths; copy only the artifact target’s variant.
-const macSpeechNativeResource = {
-  from: 'node_modules/sherpa-onnx-darwin-${arch}',
-  to: 'node_modules/sherpa-onnx-darwin-${arch}'
-}
-const linuxSpeechNativeResource = {
-  from: 'node_modules/sherpa-onnx-linux-${arch}',
-  to: 'node_modules/sherpa-onnx-linux-${arch}'
-}
-const winSpeechNativeResource = {
-  from: 'node_modules/sherpa-onnx-win-x64',
-  to: 'node_modules/sherpa-onnx-win-x64'
-}
 // electron-builder replaces these defaults when `depends` is configured; retain
 // Electron's loader requirements alongside Topo's headless-host dependencies.
 const debElectronRuntimeDependencies = [
   'libgtk-3-0',
   'libnotify4',
+  'dbus-bin | dbus',
+  'libglib2.0-bin',
   'libnss3',
   'libxss1',
   'libxtst6',
@@ -206,13 +262,17 @@ const debElectronRuntimeDependencies = [
 const rpmElectronRuntimeDependencies = [
   'gtk3',
   'libnotify',
+  '/usr/bin/dbus-send',
   'nss',
   'libXScrnSaver',
   '(libXtst or libXtst6)',
   'xdg-utils',
   'at-spi2-core',
   '(libuuid or libuuid1)',
-  'alsa-lib'
+  'libsecret',
+  // Electron links these but electron-builder's RPM defaults omit them.
+  'alsa-lib',
+  '(mesa-libgbm or libgbm1)'
 ]
 
 // Mirror OS document extensions: CJS packager cannot import TS; keep startup/os-opened-documents.ts and NSIS hooks aligned.
@@ -263,6 +323,7 @@ module.exports = {
   appId,
   productName: 'Topo',
   protocols: [{ name: 'Topo', schemes: ['topo'] }],
+  releaseInfo: createUpdateManifestReleaseInfo(),
   toolsets: { appimage: '1.0.3' },
   ...(devChannelBuildVersion
     ? { extraMetadata: { version: devChannelBuildVersion } }
@@ -288,8 +349,11 @@ module.exports = {
     '!cloud{,/**/*}',
     // Release archives and other build staging are not runtime resources.
     '!.build{,/**/*}',
-    // Worktree-local dev caches (Vite deps, typecheck, fixture shots) are never runtime inputs.
+    // Worktree-local build, typecheck, test, and lint caches are development inputs.
     '!.cache{,/**/*}',
+    '!.tmp{,/**/*}',
+    '!.anti-slop-plugin{,/**/*}',
+    '!.mcp.json',
     '!docs{,/**/*}',
     '!mobile{,/**/*}',
     '!native{,/**/*}',
@@ -317,8 +381,12 @@ module.exports = {
     '!out/renderer/.vite{,/**/*}',
     // The installed browser serves its allowlisted assets from the unpacked renderer.
     '!out/web{,/**/*}',
-    // Local dev Electron.app caches (~270MB/branch) must not enter packaged builds.
+    // Local dev Electron.app caches (~270MB/branch) and dev-only native/fixture outputs must not enter packaged builds.
     '!out/electron-dev{,/**/*}',
+    '!out/native{,/**/*}',
+    '!out/packages{,/**/*}',
+    // The e2e harness's unsigned socket owner helper must never ship.
+    '!out/e2e-native{,/**/*}',
     // extraResources already ships relay; duplicating it in asar added 14MB and let script-heuristic quarantine gut the whole archive (#20966/#20972).
     '!out/relay{,/**/*}',
     '!electron.vite.config.{js,ts,mjs,cjs}',
@@ -332,10 +400,19 @@ module.exports = {
     '!resources/native-chat-visuals/**',
     // extraResources already ships plugin bytes; exclude source duplicates.
     '!resources/plugins/launch/**',
-    // Platform extraResources selects speech natives; asar would duplicate it and ship other variants.
-    '!node_modules/{sherpa-onnx*,transcribe-cpp,@transcribe-cpp,koffi,@koromix}{,/**/*}',
+    // extraResources/afterPack copy pruned runtime deps to resources/node_modules; exclude node_modules from app.asar so CI does not duplicate unpruned deps.
+    '!node_modules{,/**/*}',
     // CLI shim belongs beside resources/bin/topo.exe; unpacking source creates a second .cmd without its executable (#7351).
-    '!resources/win32{,/**/*}'
+    '!resources/win32{,/**/*}',
+    // Platform CLI launchers/scripts and ripgrep licenses ship via extraResources, not app.asar.
+    '!resources/darwin{,/**/*}',
+    '!resources/linux{,/**/*}',
+    '!resources/licenses/ripgrep{,/**/*}',
+    // Renderer-only assets bundled into out/renderer/assets by Vite (?url) and icon source scripts.
+    '!resources/{gremlin,opencode,claude}.webp',
+    '!resources/ghostty.svg',
+    '!resources/openclaude-logo.png',
+    '!resources/icon-source{,/**/*}'
   ],
   // Node-mode CLI/daemon/foreign SQLite reader/serve entries cannot read asar; unpack their shared/main dependencies too.
   // Keep out/package.json’s CommonJS boundary and remote CLI WebSocket/E2EE deps. Electron-only workers may stay packed.
@@ -344,6 +421,7 @@ module.exports = {
     'out/package.json',
     'out/cli/**',
     'out/shared/**',
+    'out/main/worker-threads/{worker-thread-entry-path,worker-thread-spawn,worker-send-ledger}.js',
     'out/main/agent-hooks/**',
     'out/main/antigravity/**',
     'out/main/claude/**',
@@ -354,41 +432,52 @@ module.exports = {
     'out/main/cursor/**',
     'out/main/droid/**',
     'out/main/gemini/**',
-    'out/main/gitlab/project-ref-parser.js',
+    'out/main/gitlab/projects/project-ref-parser.js',
     'out/main/grok/**',
     'out/main/hermes/**',
     'out/main/filesystem/asar-transparent-fs.js',
     'out/main/filesystem/macos-tree-clone.js',
     'out/main/topo-profiles/profile-index-store.js',
     'out/main/persistence/profile-state/**',
-    'out/main/plugins/plugin-authoring-checks.js',
+    'out/main/plugins/artifacts/plugin-artifact-validation.js',
+    'out/main/plugins/artifacts/plugin-content-hash.js',
+    'out/main/plugins/artifacts/plugin-host-call-validation.js',
+    'out/main/plugins/catalog/plugin-catalog-release-entry.js',
     'out/main/environment-doctor/environment-doctor.js',
     'out/main/environment-doctor/environment-doctor-host.js',
     // `topo plugin test` and `topo plugin check` load the runtime, kit and hooks in Node.
     'resources/plugins/declarative/*.mjs',
     'out/main/skills/bundled-skill-install/bundled-skill-local-host.js',
     'out/main/skills/bundled-skill-install/bundled-skill-installation.js',
-    'out/main/startup/http1-compatibility-marker.js',
+    'out/main/startup/network-compatibility/http1-compatibility-marker.js',
+    // `topo agent hooks` gives main hook code an app environment in the CLI process.
+    'out/main/backend/node-service-environment.js',
+    'out/main/mcp-servers/agent-files/mcp-connect-bridge.js',
     'out/main/daemon-entry.js',
+    'out/main/daemon-relay-entry.js',
     'out/main/session-scanner-service-entry.js',
     'out/main/wsl-transcript-fs-process-entry.js',
     'out/main/foreign-sqlite-reader-entry.js',
+    'out/main/agent-identity-worker-entry.js',
+    'out/main/bots-db-worker-entry.js',
+    'out/main/orchestration-reader-entry.js',
     'out/main/session-search-worker-entry.js',
+    'out/main/journal-sql-worker-entry.js',
+    'out/main/journal-sql-reader-entry.js',
     'out/main/plugin-host-entry.js',
     'out/main/browser-extension-native-host-supervisor-entry.js',
     'out/main/computer-sidecar.js',
     'out/main/parcel-watcher-process-entry.js',
     'out/main/topod/topod-local-serve-selection-entry.js',
-    'out/main/topod/topod-stale-lock-reclaim.js',
-    'out/main/topod/topod-host-identity-reset.js',
-    'out/main/chunks/**',
+    'out/main/topod/instance-lock/topod-stale-lock-reclaim.js',
+    'out/main/topod/profile-state/topod-host-identity-reset.js',
+    'out/main/managed-server/topod-serve-update-runtime.js',
+    // Unpack plain-Node/CLI/daemon shared chunks and non-JS ?asset&asarUnpack assets; desktop main JS chunks stay inside app.asar.
+    'out/main/chunks/node-*.js',
+    'out/main/chunks/!(*.js)',
     'out/renderer/**',
     'out/mobile-web/**',
-    'resources/**',
-    'node_modules/ws/**',
-    'node_modules/tweetnacl/**',
-    'node_modules/zod/**',
-    'node_modules/yaml/**'
+    'resources/**'
   ],
   artifactBuildCompleted: ({ file, arch }) => {
     if (file.endsWith('.AppImage')) {
@@ -401,7 +490,8 @@ module.exports = {
     context,
     mobileWebBundleDir = MOBILE_WEB_BUNDLE_DIR,
     ensureWaylandClipboard = ensureBundledWaylandClipboard,
-    topodTemplateDir = join(__dirname, '..', topodTemplateExtraResource.from)
+    topodTemplateDir = join(__dirname, '..', topodTemplateExtraResource.from),
+    ensureProviderExec = ensureBundledProviderExec
   ) => {
     // The template is the server every SSH host gets, so a dark test template must never ship.
     assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, topodTemplateDir])
@@ -413,8 +503,72 @@ module.exports = {
     if (context.electronPlatformName === 'linux') {
       ensureWaylandClipboard(context.arch)
     }
+    if (context.electronPlatformName !== 'win32') {
+      ensureProviderExec(context.electronPlatformName, context.arch)
+    }
+    return Promise.all([
+      import('./scripts/native-build/build-journal-file-lock.mjs').then(
+        ({ buildJournalFileLock }) => {
+          const lockName =
+            context.electronPlatformName === 'win32' ? 'journal-file-lock.exe' : 'journal-file-lock'
+          const arch = normalizeElectronArchitecture(context.arch)
+          buildJournalFileLock(
+            join(__dirname, '..', journalFileLockBuildDir, arch, lockName),
+            arch,
+            {
+              glibcFloor: context.electronPlatformName === 'linux' ? 'desktop' : false
+            }
+          )
+        }
+      ),
+      import('./scripts/native-build/build-topo-sidecar.mjs').then(({ buildTopoSidecar }) => {
+        const sidecarName =
+          context.electronPlatformName === 'win32' ? 'topo-sidecar.exe' : 'topo-sidecar'
+        const arch = normalizeElectronArchitecture(context.arch)
+        buildTopoSidecar(
+          join(
+            __dirname,
+            '..',
+            topoSidecarBuildDir,
+            `${context.electronPlatformName}-${arch}`,
+            sidecarName
+          ),
+          arch,
+          {
+            platform: context.electronPlatformName,
+            optional: true
+          }
+        )
+      }),
+      import('./scripts/native-build/build-topo-terminal-host.mjs').then(
+        ({ buildTopoTerminalHost }) => {
+          const binName =
+            context.electronPlatformName === 'win32'
+              ? 'topo-terminal-host.exe'
+              : 'topo-terminal-host'
+          const arch = normalizeElectronArchitecture(context.arch)
+          buildTopoTerminalHost(
+            join(
+              __dirname,
+              '..',
+              topoTerminalHostBuildDir,
+              `${context.electronPlatformName}-${arch}`,
+              binName
+            ),
+            arch,
+            {
+              platform: context.electronPlatformName,
+              optional: false
+            }
+          )
+        }
+      )
+    ])
   },
   afterPack: async (context) => {
+    if (context.electronPlatformName === 'win32') {
+      packageWindowsWerHelper(context.appOutDir, context.packager.appInfo.productFilename)
+    }
     const resourcesDir =
       context.electronPlatformName === 'darwin'
         ? join(
@@ -436,9 +590,38 @@ module.exports = {
         join(context.appOutDir, `${context.packager.appInfo.productFilename}.app`),
         context.packager.appInfo.productFilename
       )
+      // Before signing, so the signature seals the rewritten executable.
+      giveMacExecutableUniqueUuid(
+        join(
+          context.appOutDir,
+          `${context.packager.appInfo.productFilename}.app`,
+          'Contents',
+          'MacOS',
+          context.packager.appInfo.productFilename
+        ),
+        context.packager.appInfo.id
+      )
       const architecture = macSliceArch(context.arch, 'local-build compatibility')
       const schedulingAddon = buildMacShipItScheduling(resourcesDir, architecture)
       await signMacStandaloneHelper(schedulingAddon, 'ShipIt scheduling', context.packager)
+      const menuDeadKeyAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-menu-dead-key',
+        'topo_menu_dead_key.node'
+      )
+      await signMacStandaloneHelper(menuDeadKeyAddon, 'Menu dead-key guard', context.packager)
+      const historySwipeAddon = buildMacNativeAddon(
+        resourcesDir,
+        architecture,
+        'macos-history-swipe',
+        'topo_history_swipe.node'
+      )
+      await signMacStandaloneHelper(
+        historySwipeAddon,
+        'History swipe lift monitor',
+        context.packager
+      )
       const version = context.packager.appInfo.version
       let commit = process.env.TOPO_BUILD_COMMIT || process.env.GITHUB_SHA || 'unknown'
       if (commit === 'unknown') {
@@ -461,6 +644,21 @@ module.exports = {
       normalizeElectronArchitecture(context.arch)
     )
     prunePackagedRuntimeNodeModules(resourcesDir, context.electronPlatformName, context.arch)
+    minifyPackagedRuntimeNodeModules(resourcesDir)
+    prunePackagedUnusedSharedFiles(resourcesDir)
+    // Platform-specific app icons: macOS uses -mac variants; Windows/Linux use the standard tile.
+    if (context.electronPlatformName === 'darwin') {
+      rmSync(
+        join(resourcesDir, 'app.asar.unpacked', 'resources', 'app-icons/topo-watercolor.png'),
+        {
+          force: true
+        }
+      )
+    } else {
+      for (const macIcon of ['app-icons/topo-watercolor-mac.png', 'icon-dev-mac.png']) {
+        rmSync(join(resourcesDir, 'app.asar.unpacked', 'resources', macIcon), { force: true })
+      }
+    }
     assertNoWindowsExecutablesInRuntimeNodeModules(resourcesDir, context.electronPlatformName)
     // Gate native glibc floor after pruning foreign CPU variants; GLIBC_2.34 once broke Ubuntu 20.04 startup (#9902).
     let appImageNodeRuntime = null
@@ -471,9 +669,11 @@ module.exports = {
       // Why the arch is passed: symbol-version checks pass happily on a wrong-architecture binary,
       // so a cross-built slice could ship the host's pty.node and only fail at runtime.
       finalizePackagedWaylandClipboard(resourcesDir)
+      finalizePackagedProviderExec(resourcesDir, 'linux')
       verifyLinuxGlibcFloor(context.appOutDir, { targetArch })
     }
     verifyPackagedMainRuntimeDeps(resourcesDir)
+    verifyPackagedMainChunks(resourcesDir)
     // Smoke only host-runnable slices: daemon JS loads target-arch node-pty. Arch enum ia32=0, x64=1, armv7l=2, arm64=3, universal=4.
     const archEnumByNodeArch = { ia32: 0, x64: 1, armv7l: 2, arm64: 3 }
     const hostArchEnum = archEnumByNodeArch[process.arch]
@@ -481,6 +681,7 @@ module.exports = {
     if (context.electronPlatformName === 'win32') {
       verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
       verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
+      assertPackagedWindowsRegistryAddon(resourcesDir, context.arch)
     }
     verifySkillsCliRuntime(join(resourcesDir, 'app.asar.unpacked', 'out'), resourcesDir, {
       executeCommands: canExecuteTargetArch
@@ -508,10 +709,16 @@ module.exports = {
     assertPackagedWebClient(resourcesDir)
     assertPackagedServeSelectionEntry(resourcesDir)
     finalizePackagedRipgrep(resourcesDir)
-    for (const filename of readdirSync(resourcesDir)) {
-      if (!filename.startsWith('agent-browser-')) {
-        continue
-      }
+    const agentBrowserDrivers = readdirSync(resourcesDir).filter((filename) =>
+      filename.startsWith('agent-browser-')
+    )
+    // Each driver now comes from its own optional package, which a host-only install skips.
+    if (agentBrowserDrivers.length === 0) {
+      throw new Error(
+        `No agent-browser driver in ${resourcesDir}; install with --cpu/--os for the target`
+      )
+    }
+    for (const filename of agentBrowserDrivers) {
       // Upstream executable bits vary (notably darwin-x64); restore them so packaged execFile works.
       chmodSync(join(resourcesDir, filename), 0o755)
       // The topod template hashes this exact file next, so app signing must not rewrite it later.
@@ -524,14 +731,61 @@ module.exports = {
         )
       }
     }
-    await finalizePackagedTopodTemplate(resourcesDir, {
+    const { signedDarwinRipgrep } = await finalizePackagedTopodTemplate(resourcesDir, {
       platform: context.electronPlatformName,
       signMacBinary: (path) =>
-        signMacStandaloneHelper(path, 'topod template binary', context.packager)
+        signMacStandaloneHelper(
+          path,
+          'topod template binary',
+          context.packager,
+          topodTemplateMacEntitlements(
+            path,
+            resolve(__dirname, '../resources/build/entitlements.mac.plist')
+          )
+        )
     })
+    // Local builds without an topod template still need signed darwin ripgrep (ignored by outer app signIgnore).
+    if (context.electronPlatformName === 'darwin' && !signedDarwinRipgrep) {
+      for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
+        const rgPath = join(resourcesDir, 'ripgrep', rgArch, 'rg')
+        if (existsSync(rgPath)) {
+          await signMacStandaloneHelper(rgPath, `ripgrep-${rgArch}`, context.packager)
+        }
+      }
+    }
     chmodUnixCliLaunchers(resourcesDir, context.electronPlatformName)
+    const packagedTerminalHostBin = join(
+      resourcesDir,
+      'bin',
+      context.electronPlatformName === 'win32' ? 'topo-terminal-host.exe' : 'topo-terminal-host'
+    )
+    if (!existsSync(packagedTerminalHostBin)) {
+      throw new Error(`Missing required packaged binary: ${packagedTerminalHostBin}`)
+    }
     if (context.electronPlatformName === 'darwin') {
+      await signMacStandaloneHelper(
+        join(resourcesDir, 'bin', 'journal-file-lock'),
+        'journal file lock',
+        context.packager
+      )
+      const topoSidecarBin = join(resourcesDir, 'bin', 'topo-sidecar')
+      if (existsSync(topoSidecarBin)) {
+        await signMacStandaloneHelper(topoSidecarBin, 'topo sidecar', context.packager)
+      }
+      await signMacStandaloneHelper(packagedTerminalHostBin, 'topo terminal host', context.packager)
+      // Strip unreachable foreign CPU slices from host-macOS fat binaries before signing.
+      thinMacFatResourceBinaries(resourcesDir, macSliceArch(context.arch, 'macOS binary thinning'))
       await signMacComputerUseHelper(join(resourcesDir, 'Topo Computer Use.app'), context.packager)
+      const menuBarApp = join(resourcesDir, 'Topo Menu Bar.app')
+      if (!existsSync(join(menuBarApp, 'Contents', 'MacOS', 'topo-menu-bar'))) {
+        throw new Error('Missing Topo Menu Bar helper app')
+      }
+      await signMacStandaloneHelper(
+        join(menuBarApp, 'Contents', 'MacOS', 'topo-menu-bar'),
+        'topo-menu-bar',
+        context.packager
+      )
+      await signMacStandaloneHelper(menuBarApp, 'Topo Menu Bar app', context.packager)
       await signMacStandaloneHelper(
         join(resourcesDir, '..', 'MacOS', 'topo-notification-status'),
         'topo-notification-status',
@@ -552,8 +806,40 @@ module.exports = {
         'topo-fan-control',
         context.packager
       )
+      await signMacStandaloneHelper(
+        join(resourcesDir, '..', 'MacOS', 'topo-socket-owner'),
+        'topo-socket-owner',
+        context.packager
+      )
+      await signMacStandaloneHelper(
+        finalizePackagedProviderExec(resourcesDir, 'darwin'),
+        'topo-provider-exec',
+        context.packager
+      )
       await packageMacTerminalHost(join(resourcesDir, '..', '..'), context)
     }
+    const packagedArch = normalizeElectronArchitecture(context.arch)
+    verifyPackagedRustTerminalHostBoots(resourcesDir, {
+      platform: context.electronPlatformName,
+      arch: packagedArch,
+      required:
+        context.electronPlatformName === 'darwin'
+          ? isMacRelease || process.env.CI === 'true'
+          : context.electronPlatformName === process.platform && packagedArch === process.arch
+    })
+    if (context.electronPlatformName === 'linux') {
+      // Strip group/world write bits so deb/rpm/AppImage never unpack 0777/0666 runtime binaries or chrome-sandbox.
+      stripGroupWorldWritePermissions(context.appOutDir)
+    }
+    // Before app signing/packaging so the read-only compile cache is sealed into the bundle and flows into all formats.
+    await generateNodeCompileCache({
+      appOutDir: context.appOutDir,
+      resourcesDir,
+      platform: context.electronPlatformName,
+      arch: normalizeElectronArchitecture(context.arch),
+      productFilename: context.packager.appInfo.productFilename,
+      executableName: context.packager.executableName
+    })
   },
   win: {
     executableName: 'Topo',
@@ -567,8 +853,8 @@ module.exports = {
     ...(isWinDevChannel ? { verifyUpdateCodeSignature: false } : {}),
     extraResources: [
       ...commonExtraResources,
+      ...createPlatformRustHelperResources('win32'),
       ...windowsRuntimeResources,
-      winSpeechNativeResource,
       {
         from: 'resources/win32/bin/topo.cmd',
         to: 'bin/topo.cmd'
@@ -588,7 +874,7 @@ module.exports = {
         to: 'bin/topo-agent-hook.exe'
       },
       {
-        from: 'node_modules/agent-browser/bin/agent-browser-win32-x64.exe',
+        from: 'node_modules/@agent-browser/cli-win32-x64-msvc/bin/agent-browser.exe',
         to: 'agent-browser-win32-x64.exe'
       },
       {
@@ -599,7 +885,7 @@ module.exports = {
     ]
   },
   nsis: {
-    artifactName: 'topo-windows-setup.${ext}',
+    artifactName: getWindowsInstallerArtifactName(),
     shortcutName: '${productName}',
     uninstallDisplayName: '${productName}',
     createDesktopShortcut: 'always',
@@ -625,7 +911,8 @@ module.exports = {
         rank: 'Alternate'
       }))
     ],
-    // Bundled ONNX Runtime (speech) needs macOS 13.4 (#22690); the update-manifest gate reads this from Info.plist.
+    // Set for ONNX Runtime (#22690, #39135), now gone; transcribe-cpp needs 11.0, Electron 12.0. Kept until
+    // Kelvin decides. The update-manifest gate reads this from Info.plist.
     minimumSystemVersion: '13.4',
     icon: 'resources/build/icon.icns',
     entitlements: 'resources/build/entitlements.mac.plist',
@@ -638,6 +925,11 @@ module.exports = {
       ...topodTemplateMacSignIgnore,
       // afterPack signs it before the topod template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',
+      // afterPack signs this permission-free nested app before sealing the outer bundle.
+      '/Contents/Resources/Topo Menu Bar\\.app(?:/|$)',
+      // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
+      '/Contents/Resources/Topo Computer Use\\.app(?:/|$)',
+      '/Contents/MacOS/topo-(notification-status|keyboard-layout|process-footprint|fan-control|socket-owner|provider-exec)$',
       ...macTerminalHostSignIgnore
     ],
     extendInfo: macUsageDescriptions,
@@ -647,19 +939,23 @@ module.exports = {
     notarize: isMacRelease,
     extraResources: [
       ...commonExtraResources,
+      ...createPlatformRustHelperResources('darwin'),
       ...createPackagedRuntimeNodeModuleResources('darwin'),
-      macSpeechNativeResource,
       {
         from: 'resources/darwin/bin/topo',
         to: 'bin/topo'
       },
       {
-        from: 'node_modules/agent-browser/bin/agent-browser-darwin-${arch}',
+        from: 'node_modules/@agent-browser/cli-darwin-${arch}/bin/agent-browser',
         to: 'agent-browser-darwin-${arch}'
       },
       {
         from: 'native/computer-use-macos/.build/release/Topo Computer Use.app',
         to: 'Topo Computer Use.app'
+      },
+      {
+        from: 'native/menu-bar-macos/.build/release/Topo Menu Bar.app',
+        to: 'Topo Menu Bar.app'
       },
       featureWallResources
     ],
@@ -680,6 +976,15 @@ module.exports = {
       {
         from: 'native/fan-control-macos/.build/release/topo-fan-control',
         to: 'MacOS/topo-fan-control'
+      },
+      {
+        from: 'native/socket-owner-macos/.build/release/topo-socket-owner',
+        to: 'MacOS/topo-socket-owner'
+      },
+      // Nested executables belong in Contents/MacOS, where afterPack signs them before the app.
+      {
+        from: 'native/provider-exec/.build/darwin-${arch}/topo-provider-exec',
+        to: 'MacOS/topo-provider-exec'
       }
     ],
     target: [
@@ -697,7 +1002,9 @@ module.exports = {
   // silently downgrading to ad-hoc artifacts that look shippable in CI logs.
   forceCodeSigning: isMacRelease,
   dmg: {
-    artifactName: 'topo-macos-${arch}.${ext}'
+    artifactName: 'topo-macos-${arch}.${ext}',
+    // LZFSE (macOS 10.11+, app requires 13.4+) is smaller and faster to mount than UDZO.
+    format: 'ULFO'
   },
   linux: {
     // shared-mime-info already maps md/markdown: advertise handler only, leaving mimeapps.list defaults intact.
@@ -711,23 +1018,31 @@ module.exports = {
       entry: {
         // Why: Electron reports WM_CLASS=topo for the visible Linux window;
         // GNOME docks need an exact match to group it with topo-ide.desktop.
-        StartupWMClass: 'topo'
+        StartupWMClass: 'topo',
+        // Why: without GenericName/Keywords, searches like "coding" or "agent" miss Topo,
+        // and the bare name collides with the GNOME screen reader.
+        GenericName: 'IDE',
+        Keywords: 'IDE;agent;agents;AI;coding;terminal;git;worktree;'
       }
     },
     extraResources: [
       ...commonExtraResources,
+      ...createPlatformRustHelperResources('linux'),
       ...createPackagedRuntimeNodeModuleResources('linux'),
-      linuxSpeechNativeResource,
       {
         from: 'native/wayland-clipboard/.build/${arch}/topo-wayland-clipboard',
         to: 'bin/topo-wayland-clipboard'
+      },
+      {
+        from: 'native/provider-exec/.build/linux-${arch}/topo-provider-exec',
+        to: 'bin/topo-provider-exec'
       },
       {
         from: 'resources/linux/bin/topo-ide',
         to: 'bin/topo-ide'
       },
       {
-        from: 'node_modules/agent-browser/bin/agent-browser-linux-${arch}',
+        from: 'node_modules/@agent-browser/cli-linux-${arch}-gnu/bin/agent-browser',
         to: 'agent-browser-linux-${arch}'
       },
       {
@@ -739,7 +1054,7 @@ module.exports = {
     // Keep local artifacts aligned with the release pipeline.
     target: ['AppImage', 'deb', 'rpm'],
     maintainer: 'brandonhsz',
-    category: 'Utility'
+    category: 'Development;IDE'
   },
   appImage: {
     artifactName: isLinuxArm64Release ? 'topo-linux-arm64.${ext}' : 'topo-linux.${ext}'
@@ -781,7 +1096,9 @@ module.exports = {
     afterInstall: 'resources/linux/packaging/after-install.sh',
     afterRemove: 'resources/linux/packaging/after-remove.sh',
     // Why: only an AppImage's files can vanish under a running daemon (see appimage-node-runtime.cjs).
-    fpm: appImageNodeRuntimeFpmArgs
+    // Why: Electron's prebuilt ELFs share build-ids with every app on the same Electron version, so
+    // rpmbuild's /usr/lib/.build-id links conflict with those apps' RPMs (e.g. Slack) on install.
+    fpm: [...appImageNodeRuntimeFpmArgs, '--rpm-rpmbuild-define=_build_id_links none']
   },
   beforeBuild: electronBuilderNativeRebuild,
   // Dual-arch builds need target node-pty rebuilds or Intel Macs get arm64 binaries and posix_spawnp failure.
@@ -792,7 +1109,8 @@ module.exports = {
     owner: 'brandonhsz',
     repo: devChannelRepo ?? 'Topoductor',
     // Keep main-repo releases draft until release-cut verifies all assets; early --publish always would expose missing Windows installers.
-    releaseType: devChannelRepo ? 'prerelease' : 'draft'
+    releaseType: devChannelRepo ? 'prerelease' : 'draft',
+    ...getWindowsUpdateChannelPublishOptions()
   }
 }
 
@@ -817,6 +1135,26 @@ function chmodUnixCliLaunchers(resourcesDir, electronPlatformName) {
     }
     // Public shell commands need executable extraResources modes despite source/packager drift.
     chmodSync(launcherPath, 0o755)
+  }
+}
+
+function stripGroupWorldWritePermissions(rootDir) {
+  const stack = [rootDir]
+  while (stack.length > 0) {
+    const current = stack.pop()
+    const stats = lstatSync(current)
+    if (stats.isSymbolicLink()) {
+      continue
+    }
+    const mode = stats.mode & 0o7777
+    if ((mode & 0o022) !== 0) {
+      chmodSync(current, mode & ~0o022)
+    }
+    if (stats.isDirectory()) {
+      for (const entry of readdirSync(current)) {
+        stack.push(join(current, entry))
+      }
+    }
   }
 }
 

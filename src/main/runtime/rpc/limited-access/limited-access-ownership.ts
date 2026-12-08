@@ -1,5 +1,5 @@
-import { normalizeWorkspaceCreatorProvenance } from '../../../../shared/workspace-creator-provenance'
-import type { LimitedPairedAccess } from '../rpc-caller-scope'
+import { normalizeWorkspaceCreatorProvenance } from '../../../../shared/workspace/identity/workspace-creator-provenance'
+import type { LimitedPairedAccess } from '../callers/rpc-caller-scope'
 
 /** Runtime lookups ownership needs; workspace creator provenance is the persisted owner record. */
 export type LimitedAccessRuntime = {

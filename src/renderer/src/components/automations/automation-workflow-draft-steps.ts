@@ -1,5 +1,5 @@
 import { translate } from '@/i18n/i18n'
-import type { AutomationDraft } from './AutomationEditorDialog'
+import type { AutomationDraft } from './authoring/AutomationEditorDialog'
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
 import {
   MAX_AUTOMATION_STEPS,

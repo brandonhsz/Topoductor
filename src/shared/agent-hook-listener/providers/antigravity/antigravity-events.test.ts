@@ -5,16 +5,19 @@ import { expect, it } from 'vitest'
 import { AGENT_STATUS_PERSISTED_HYDRATION_MODE } from '../../../agent-status/transport/agent-status-legacy-adapter'
 import { admitLegacyAgentStatus, createHookListenerState } from '../../listener-state'
 import { normalizeHookPayload } from '../../normalization/normalize-hook-payload'
-import { normalizeAntigravityEvent } from '../antigravity-events'
-import { ANTIGRAVITY_TUI_CONVERSATION_EVENT } from '../antigravity-event-rules'
+import { normalizeAntigravityEvent } from './antigravity-events'
+import { ANTIGRAVITY_TUI_CONVERSATION_EVENT } from './antigravity-event-rules'
 
-it('tracks idle TUI conversation switches, drops non-idle ticks, strips bogus transcript paths, and guards completed transcripts', () => {
+it('tracks idle TUI conversation switches, drops replays/non-idle ticks, strips bogus transcript paths, and guards completed transcripts', () => {
   const paneKey = 'tab-1:11111111-1111-4111-8111-111111111111'
   const a = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
   const b = 'bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   const transcriptA = '/tmp/agy-completed-a/transcript.jsonl'
   const state = createHookListenerState()
-  const send = (id: string, opts: { agentState?: string; path?: string } = {}) =>
+  const send = (
+    id: string,
+    opts: { agentState?: string; isReplay?: boolean; path?: string } = {}
+  ) =>
     normalizeHookPayload(
       state,
       'antigravity',
@@ -30,7 +33,8 @@ it('tracks idle TUI conversation switches, drops non-idle ticks, strips bogus tr
           ...(opts.path ? { transcript_path: opts.path } : {})
         }
       },
-      'production'
+      'production',
+      { isReplay: opts.isReplay }
     )
   expect(send(a, { agentState: 'working' })).toBeNull()
   expect(send('not-a-uuid')).toBeNull()
@@ -45,6 +49,7 @@ it('tracks idle TUI conversation switches, drops non-idle ticks, strips bogus tr
   state.lastPromptByPaneKey.set(paneKey, 'Earlier prompt')
   state.antigravityCompletedTranscriptByPaneKey.set(paneKey, transcriptA)
   expect(send(a)).toBeNull()
+  expect(send(b, { isReplay: true })).toBeNull()
   const switched = send(b, { path: `/brain/${b}/t.jsonl` })
   expect(switched).toMatchObject({
     providerSession: { key: 'conversation_id', id: b },

@@ -1,4 +1,4 @@
-import { parseMissingSharedLibrary } from '../../topod/native-host-abi'
+import { parseMissingSharedLibrary } from '../../topod/native-runtime/native-host-abi'
 import { RelayHostAnsweredError } from '../../ssh/remote-exec/remote-host-answered-failure'
 
 export const REMOTE_NODE_RUNTIME_READY = 'TOPO_NODE_RUNTIME_READY'

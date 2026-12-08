@@ -3,10 +3,10 @@ import {
   TOPOD_MIGRATION_SOURCE_CUTOVER_VERSION,
   type TopodMigrationSourceCutover
 } from '../../../../shared/topod-migration/topod-migration-source-cutover'
-import type { TopodDeltaMoveResult } from '../../../../shared/topod-managed-runtime'
+import type { TopodDeltaMoveResult } from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { recordManagedTopodMigration } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
 import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../../shared/ssh-types'
+import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
   abortTopodMigrationCutover,
@@ -19,7 +19,7 @@ import {
   listTopodMigrationCutoverChainForTarget,
   removeTopodMigrationSourceCutover,
   writeTopodMigrationSourceCutover
-} from '../../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+} from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import {
   committedTopodMigrationChain,
   topodDeltaSourceStore,
@@ -28,7 +28,7 @@ import {
   type TopodDeltaMovePlan
 } from './topod-migration-delta-plan'
 import { assertTopodMigrationRequestFits } from '../catalog/topod-migration-request-budget'
-import { retainTopodMigrationSource } from '../../../persistence/migrating-topod-catalog/topod-migration-source-retention'
+import { retainTopodMigrationSource } from '../../../persistence/migrating-topod-catalog/retained-source/topod-migration-source-retention'
 import {
   assessTopodMigrationTerminals,
   type TopodMigrationTerminalVerdict,
@@ -40,11 +40,11 @@ import {
   topodCatalogFingerprint,
   unmovedTopodSourceRows,
   withKeptTopodSourceRows
-} from '../../../persistence/migrating-topod-catalog/topod-retained-source'
-import { collectTopodMigrationSourceCatalog } from '../../../persistence/migrating-topod-catalog/topod-source-catalog'
+} from '../../../persistence/migrating-topod-catalog/retained-source/topod-retained-source'
+import { collectTopodMigrationSourceCatalog } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-source-catalog'
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
 import { topodMigrationRefusalReason } from './topod-migration-refusal-reason'
-import { errorMessage } from '../../../../shared/error-message'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 type TopodDeltaMoveArgs = {
   userDataPath: string
@@ -150,7 +150,7 @@ async function commitDelta(
   store.updateSshTarget(target.id, { topodFence: { environmentId: plan.environmentId } })
   await args.claims.flush()
   // Record before any new/resumed commit so rollback cannot cross the migration.
-  recordManagedTopodMigration(userDataPath, plan.environmentId, now().toISOString())
+  await recordManagedTopodMigration(userDataPath, plan.environmentId, now().toISOString())
   let destination: TopodMigrationDestinationCatalog
   try {
     destination = await args.connectDestination()

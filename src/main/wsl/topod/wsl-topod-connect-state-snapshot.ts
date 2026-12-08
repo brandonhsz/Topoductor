@@ -21,7 +21,7 @@ import {
 } from '../../managed-server/activation/topod-activation-transaction'
 import { execTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
 import { probeInstallLockExistsCommand } from '../../managed-server/install/remote-install-lock-commands'
-import { TOPOD_LOCK_FILE_NAME } from '../../topod/topod-instance-lock'
+import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
 import {
   parseWslGuestIdentity,
   wslGuestIdentityShellCommand,

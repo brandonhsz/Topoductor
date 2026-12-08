@@ -1,5 +1,5 @@
 /** Read-only export preflight: catalog rows and representable dormant state can migrate; ownership, live leases and untransferred dependencies block. */
-import { isLiveSshPtyLease } from '../../../shared/ssh-types'
+import { isLiveSshPtyLease } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
   TopodMigrationBlocker,
@@ -8,7 +8,7 @@ import type {
 import {
   createTopodMigrationManifest,
   type TopodMigrationExportStore
-} from '../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+} from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import {
   collectTargetCatalogBlockers,
   resolveTopodPreflightTarget

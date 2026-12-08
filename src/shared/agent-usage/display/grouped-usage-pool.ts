@@ -1,4 +1,4 @@
-import type { RateLimitBucket, RateLimitWindow } from '../../rate-limit-types'
+import type { RateLimitBucket, RateLimitWindow } from '../rate-limits/rate-limit-types'
 
 export type GroupedUsagePool = RateLimitBucket & { group: string }
 

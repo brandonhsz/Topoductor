@@ -1,5 +1,5 @@
-import type { CommandSpec } from '../args'
-import { GLOBAL_FLAGS } from '../args'
+import type { CommandSpec } from '../discovery/command-spec'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
   {
@@ -15,6 +15,7 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
     usage: 'topo project setups [--project <id>] [--host <host>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'project', 'host'],
     notes: [
+      "Lists only the Topo that answers: a project set up only on a paired server is not listed until you ask that server. --environment <environment-id> returns everything that server lists, with its own machine's rows as hostId local; --host runtime:<environment-id> returns only those rows and leaves out the server's SSH targets. --environment local pins the read to this machine whatever TOPO_ENVIRONMENT or a pairing code selects.",
       'A setup means a project is available on a host at a concrete filesystem path.',
       '--host runtime:<environment-id> runs the command on that paired Topo server instead of filtering this runtime; unknown environment ids are rejected rather than answered with an empty list.',
       'Run `topo environment list` to see the environment ids that runtime:<environment-id> accepts. It matches ids only, never environment names.',
@@ -119,8 +120,8 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Path and availability state changes are only supported for independent setup records.'
     ],
     examples: [
-      'topo project setup-update --setup github:brandonhsz/Topoductor::gpu --display-name "GPU VM"',
-      'topo project setup-update --setup github:brandonhsz/Topoductor::gpu --path /srv/topo --state ready --json'
+      'topo project setup-update --setup github:stablyai/orca::gpu --display-name "GPU VM"',
+      'topo project setup-update --setup github:stablyai/orca::gpu --path /srv/topo --state ready --json'
     ]
   },
   {
@@ -134,6 +135,6 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Repo-backed setups remove the registered repo compatibility record.',
       'Refuses while the project has open terminals or saved workspace details; --force removes it anyway.'
     ],
-    examples: ['topo project setup-delete --setup github:brandonhsz/Topoductor::gpu --json']
+    examples: ['topo project setup-delete --setup github:stablyai/orca::gpu --json']
   }
 ]

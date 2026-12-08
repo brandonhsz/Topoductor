@@ -1,10 +1,11 @@
-import type { AntigravityAccountState } from '../../shared/antigravity-account-types'
+import type { AntigravityAccountState } from '../../shared/agent-accounts/antigravity/antigravity-account-types'
 import {
   parseAntigravityNativeCredential,
   type AntigravityNativeCredential
 } from './native-credential-codec'
 import { keychainAccessIsBrief, type AntigravityKeychainRevision } from './native-macos-credentials'
 import { takeOverReplacedSelection } from './native-account-rewritten-login'
+import { antigravityOAuthGrant } from './native-account-usage-schema'
 import type {
   AntigravityAccountStore,
   AntigravityAccountVault,
@@ -84,6 +85,7 @@ export function refreshSavedAntigravityLogin(
     owner.credentials = current.contents
     owner.email = current.identity?.email ?? owner.email
     owner.updatedAt = now
+    owner.usage ??= account.usage
     owner.displayName ??= account.displayName
     vault.accounts = vault.accounts.filter((entry) => entry !== account)
     if (vault.selectedAccountId === account.id) {
@@ -118,7 +120,8 @@ export class AntigravityLoginReader {
     private readonly matches: (
       account: StoredAntigravityAccount,
       current: AntigravityNativeCredential
-    ) => boolean
+    ) => boolean,
+    private readonly accountSwitchingEnabled = () => false
   ) {}
 
   /** `quiet`: what the caller already read without a prompt. `fingerprint`: the keychain item's,
@@ -206,7 +209,7 @@ export class AntigravityLoginReader {
     if (!quiet || !('fingerprint' in quiet)) {
       return null
     }
-    const vault = this.store.read()
+    const vault = await this.store.read()
     const login = await this.known(vault, quiet.fingerprint, persist)
     if (!vault.selectedAccountId || login?.accountId === vault.selectedAccountId) {
       return vault.selectedAccountId ?? ''
@@ -247,15 +250,14 @@ export class AntigravityLoginReader {
       cached.subject !== next.subject ||
       cached.authMethod !== next.authMethod ||
       cached.accountId !== next.accountId ||
+      cached.oauthGrant !== next.oauthGrant ||
       cached.expiresAt !== next.expiresAt ||
       cached.cannotRefresh !== next.cannotRefresh ||
       cached.expiryRead !== next.expiryRead
     ) {
       vault.verifiedLogin = { fingerprint, ...next }
       // Only a cache: losing it costs one read on request.
-      try {
-        this.store.write(vault)
-      } catch {}
+      await this.store.write(vault).catch(() => undefined)
     }
     return next
   }
@@ -275,7 +277,7 @@ export class AntigravityLoginReader {
    *  restore read itself before any write. */
   async holderAfterFailure(seen: AntigravityLoginEvidence): Promise<string | null> {
     const quiet = await this.backend.readWithoutPrompt?.().catch(() => undefined)
-    const vault = this.store.read()
+    const vault = await this.store.read()
     if (quiet && 'fingerprint' in quiet) {
       return (await this.known(vault, quiet.fingerprint, false))?.accountId ?? null
     }
@@ -291,6 +293,7 @@ export class AntigravityLoginReader {
       subject: current.identity?.subject ?? active?.subject ?? null,
       authMethod: current.authMethod,
       accountId: active?.id ?? null,
+      oauthGrant: this.accountSwitchingEnabled() ? antigravityOAuthGrant(current) : undefined,
       ...(current.accessTokenExpiresAt === null ? {} : { expiresAt: current.accessTokenExpiresAt }),
       ...(current.refreshToken ? {} : { cannotRefresh: true as const }),
       expiryRead: true
@@ -312,7 +315,12 @@ export function antigravityAccountState(
       : null
   return {
     accounts: vault.accounts.map((account) => {
-      const { credentials: _credentials, ...summary } = account
+      const {
+        credentials: _credentials,
+        usage: _usage,
+        signedOutAt: _signedOutAt,
+        ...summary
+      } = account
       return summary
     }),
     activeAccountId,

@@ -2,8 +2,10 @@ import {
   FOLDER_WORKSPACE_INSTANCE_SEPARATOR,
   splitWorktreeId
 } from '../../../../shared/worktree/id'
-import { removeTopoCreatedProjectTrustEntries } from '../../../codex/trust/toml/config-toml-trust'
-import { removeTopoCreatedAntigravityTrust } from '../../../agent-launch/trust/antigravity-workspace-trust-ownership'
+import {
+  removeTopoCreatedAntigravityTrustOffMain,
+  removeTopoCreatedProjectTrustEntries
+} from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
 
 /**
  * Drops the workspace trust entries Topo's preflight wrote for a removed
@@ -23,8 +25,10 @@ export function dropTopoCreatedAgentTrustForRemovedWorktree(worktreeId: string):
   if (!worktreePath || worktreePath.includes(FOLDER_WORKSPACE_INSTANCE_SEPARATOR)) {
     return Promise.resolve()
   }
-  removeTopoCreatedAntigravityTrust(worktreePath)
-  return removeTopoCreatedProjectTrustEntries(worktreePath).catch((error) => {
-    console.warn('[codex-config] Failed to drop a Topo-created project trust entry:', error)
-  })
+  return Promise.all([
+    removeTopoCreatedAntigravityTrustOffMain(worktreePath),
+    removeTopoCreatedProjectTrustEntries(worktreePath).catch((error) => {
+      console.warn('[codex-config] Failed to drop a Topo-created project trust entry:', error)
+    })
+  ]).then(() => undefined)
 }

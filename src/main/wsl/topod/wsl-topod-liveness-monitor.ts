@@ -1,3 +1,4 @@
+import { wslTopodVerifyRetryDelayMs } from './wsl-topod-reconnect-backoff'
 import type { WslTopodConnection } from './wsl-topod-connection-types'
 import type {
   Supervised,
@@ -122,4 +123,18 @@ export async function attachSupervisedWatch(
     }
   })
   return 'ready'
+}
+
+export function scheduleSupervisedVerify(
+  entry: Supervised,
+  schedule: (delayMs: number, task: () => void) => WslTopodTimer,
+  verify: () => void
+): void {
+  entry.timer?.cancel()
+  const delayMs = wslTopodVerifyRetryDelayMs(entry.verifyStreak)
+  entry.verifyStreak += 1
+  entry.timer = schedule(delayMs, () => {
+    entry.timer = null
+    verify()
+  })
 }

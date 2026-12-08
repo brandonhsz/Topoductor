@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import type { SecretStore } from '../../shared/secret-store'
+import type { SecretStore } from '../../shared/secure-storage/secret-store'
 import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
 import type {
   RemoteDesktopCredentialInput,

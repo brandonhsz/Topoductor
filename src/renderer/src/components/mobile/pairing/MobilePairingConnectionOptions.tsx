@@ -1,19 +1,19 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Badge } from '../../ui/badge'
 import { translate } from '../../../i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useAppStore } from '../../../store/index'
 import { canUseMobileRelay } from '../../../../../shared/mobile-relay-availability'
-import { useTopoProfileAuthStatusRefresh } from '@/hooks/use-topo-profile-auth-status-refresh'
-import { cn } from '@/lib/utils'
-import type {
-  MobileRelayStatus,
-  MobileRelayStatusDetail
-} from '../../../../../shared/remote-runtime/relay/mobile-relay-status'
+import { useTopoProfileAuthStatusRefresh } from '@/components/topo-profiles/use-topo-profile-auth-status-refresh'
+import { cn } from '@/lib/class-names'
+import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+import type { MobileRelayStatus } from '../../../../../shared/remote-runtime/relay/mobile-relay-status'
 import type { MobilePairingConnectionMode } from '../../../../../shared/remote-runtime/pairing/mobile-pairing-connection-mode'
 import { MobilePairingPathOption } from './MobilePairingPathOption'
 import { MobileRelaySignInPanel } from './MobileRelaySignInPanel'
 import { relayClockSkewMessage } from '../relay-clock-skew-message'
+import { useMobileRelayStatus } from '../use-mobile-relay-status'
 
 function relayStatusLabel(status: MobileRelayStatus, t: Translate = translate): string {
   if (status === 'registered') {
@@ -56,14 +56,15 @@ export function MobilePairingConnectionOptions({
 }): React.JSX.Element {
   const t = useTranslate()
   const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
-  const [relayStatus, setRelayStatus] = useState<MobileRelayStatusDetail>({ status: 'offline' })
+  const relayBlocked = useTopoTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+  const relayStatus = useMobileRelayStatus()
   const signedIn = canUseMobileRelay(authStatus)
   const reconnectRequired = authStatus?.state === 'reconnect-required'
   // Unconfigured builds have no Relay sign-in endpoint; mark unavailable instead of offering a dead CTA.
   const configured = authStatus?.configured !== false
   const needsSignIn = value === 'automatic' && !signedIn && configured
   // Availability is a property of the build, not of the current selection.
-  const relayUnavailable = !signedIn && !configured
+  const relayUnavailable = relayBlocked || (!signedIn && !configured)
   const relayDisabled = relayMintRetrying || relayUnavailable
   const optionRefs = useRef<Record<MobilePairingConnectionMode, HTMLDivElement | null>>({
     automatic: null,
@@ -90,34 +91,19 @@ export function MobilePairingConnectionOptions({
   }
 
   const relayCell = relayStatus.cellUrl ? relayCellLabel(relayStatus.cellUrl) : null
+  const relayDescription = relayBlocked
+    ? t('settings.mobile.teamDisabledRelay', 'Topo Relay is turned off by your team. Use LAN.')
+    : relayUnavailable
+      ? t(
+          'auto.components.settings.MobilePairingConnectionOptions.relayUnavailable',
+          'Topo Relay isn’t available in this build. Use LAN.'
+        )
+      : t(
+          'auto.components.settings.MobilePairingConnectionOptions.anywhereDescription',
+          'Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.'
+        )
 
   useTopoProfileAuthStatusRefresh()
-
-  useEffect(() => {
-    let receivedEvent = false
-    let active = true
-    const apply = (detail: MobileRelayStatusDetail): void => {
-      setRelayStatus(detail)
-    }
-    const unsubscribe = window.api.mobile.onRelayStatusChanged((detail) => {
-      receivedEvent = true
-      if (active) {
-        apply(detail)
-      }
-    })
-    void window.api.mobile
-      .getRelayStatus()
-      .then((detail) => {
-        if (active && !receivedEvent) {
-          apply(detail)
-        }
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-      unsubscribe()
-    }
-  }, [])
 
   return (
     <div className={cn('space-y-2', compact && 'space-y-1.5')}>
@@ -144,17 +130,7 @@ export function MobilePairingConnectionOptions({
             'auto.components.settings.MobilePairingConnectionOptions.anywhereTitle',
             'Topo Relay'
           )}
-          description={
-            relayUnavailable
-              ? t(
-                  'auto.components.settings.MobilePairingConnectionOptions.relayUnavailable',
-                  'Topo Relay isn’t available in this build. Use LAN.'
-                )
-              : t(
-                  'auto.components.settings.MobilePairingConnectionOptions.anywhereDescription',
-                  'Phone can be on cellular or any Wi‑Fi. Sign-in required for Relay only.'
-                )
-          }
+          description={relayDescription}
           trailing={
             relayUnavailable ? (
               <Badge variant="outline" className="text-[11px]">

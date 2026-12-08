@@ -118,7 +118,6 @@ function MapHarness({
             disconnecting={false}
             removing={false}
             isBusy={false}
-            onOpenUpdate={noop}
             onConnect={noop}
             onDisconnect={noop}
             onRemove={noop}
@@ -146,7 +145,6 @@ function MapHarness({
               resume: async () => {},
               reload: async () => {}
             }}
-            onOpenUpdate={noop}
             onConnect={noop}
             onDisconnect={noop}
             onRemove={noop}

@@ -7,6 +7,7 @@ import {
   agyCredentialPresence,
   type AgyCredentialPresence
 } from '../../../antigravity/agy-credential-presence'
+import { getProviderUsageErrorMessage } from '../../../../shared/agent-usage/status-copy/usage-error-copy'
 import { fetchAntigravityRateLimits } from './antigravity-usage-fetcher'
 
 vi.mock('../../../antigravity/native-file-credentials', () => ({
@@ -60,6 +61,8 @@ it('skips spawning agy on Linux with missing secret-tool guidance (not locked-ke
     expect(limits.error).toContain('secret-tool')
     expect(limits.error).toContain('libsecret-tools')
     expect(limits.error).not.toMatch(/locked|unlock/i)
+    // User-facing formatter must preserve the missing-tool guidance rather than collapsing it to generic auth copy.
+    expect(getProviderUsageErrorMessage(limits, (_key, fallback) => fallback)).toBe(limits.error)
 
     // When a token file exists alongside missing secret-tool, confirmed presence succeeds.
     const tokenDir = path.join(home, '.gemini', 'antigravity-cli')

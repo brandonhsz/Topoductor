@@ -2,8 +2,11 @@ import { stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { runProcess } from '@topo/process-host'
-import { hasReachedAppVersion, parseCliVersion } from '../../../../shared/app-version'
-import type { NetworkProxySettings } from '../../../../shared/network-proxy'
+import {
+  hasReachedAppVersion,
+  parseCliVersion
+} from '../../../../shared/app-lifecycle/identity/app-version'
+import type { NetworkProxySettings } from '../../../../shared/network/network-proxy'
 import { windowsLocalAppDataBinDirectories } from '../../../acp/launch/acp-windows-install-directories'
 import { resolveCommandOnLocalPath } from '../../../ipc/command-path/command-path-resolver'
 import {

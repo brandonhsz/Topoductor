@@ -1,7 +1,7 @@
 import { writeTopodActivationRecord } from '../activation/topod-activation-record-store'
 import type { TopodActivationRecoveryResult } from '../activation/topod-activation-recovery'
 import type { TopodDecommissionRecoveryPlan } from './topod-decommission-transaction'
-import { settleTopodDecommissionStop } from './topod-decommission-stop'
+import { recoverFencedTopodStop, settleTopodDecommissionStop } from './topod-decommission-stop'
 import {
   topodLivenessProbeCommand,
   topodLivenessProvenExited,
@@ -30,7 +30,9 @@ export async function reconcileTopodDecommission(
     }
   }
   if (plan.action === 'resume-stop') {
-    const settlement = await settleTopodDecommissionStop(options, plan.request)
+    const settlement = await (plan.request.schemaVersion === 2
+      ? recoverFencedTopodStop(options, plan.request)
+      : settleTopodDecommissionStop(options, plan.request))
     if (settlement.state === 'unsettled') {
       return {
         outcome: 'refused',

@@ -133,6 +133,33 @@ export function addOnceDefaultedTaskProviders(
   return migrated
 }
 
+/** A loaded profile's task providers, with providers added since it saved its list shown once. */
+export function migrateLoadedTaskProviderSettings(saved: {
+  visibleTaskProviders?: unknown
+  defaultTaskSource?: unknown
+  visibleTaskProvidersDefaultedForJira?: boolean
+  visibleTaskProvidersDefaultedForAvenaPM?: boolean
+}): {
+  settings: { visibleTaskProviders: TaskProvider[]; defaultTaskSource: TaskProvider }
+  needsSave: boolean
+} {
+  const raw = normalizeTaskProviderSettings({
+    visibleTaskProviders: saved.visibleTaskProviders,
+    defaultTaskSource: saved.defaultTaskSource
+  })
+  const defaulted = {
+    jira: saved.visibleTaskProvidersDefaultedForJira === true,
+    avenapm: saved.visibleTaskProvidersDefaultedForAvenaPM === true
+  }
+  return {
+    settings: normalizeTaskProviderSettings({
+      visibleTaskProviders: addOnceDefaultedTaskProviders(raw.visibleTaskProviders, defaulted),
+      defaultTaskSource: raw.defaultTaskSource
+    }),
+    needsSave: !defaulted.jira || !defaulted.avenapm
+  }
+}
+
 /** AvenaPM signs in through a desktop browser loopback, so phone clients never list it. */
 export function isMobileTaskProvider(provider: TaskProvider): boolean {
   return provider !== 'avenapm'

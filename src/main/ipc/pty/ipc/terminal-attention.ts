@@ -1,4 +1,4 @@
-import type { RuntimeTerminalAttention } from '../../../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalAttention } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import type { TopoRuntimeService } from '../../../runtime/topo-runtime'
 import { getPtyIpc } from '../pty-host-bindings'
 import type { PtyRendererDelivery } from '../session'

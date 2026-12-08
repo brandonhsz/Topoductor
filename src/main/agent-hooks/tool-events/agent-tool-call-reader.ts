@@ -4,12 +4,12 @@ import type { AgentHookEventPayload } from '../../../shared/agent-hook-listener/
 import { normalizeHookEventName } from '../../../shared/agent-hook-listener/provider-event-names'
 import { parseAgentHookJson } from '../../../shared/agent-hook-listener/request-body'
 import { parseJsonObjectString } from '../../../shared/agent-hook-listener/interactive-tool'
-import { readAntigravityToolCall } from '../../../shared/agent-hook-listener/providers/antigravity-tool-fields'
+import { readAntigravityToolCall } from '../../../shared/agent-hook-listener/providers/antigravity/antigravity-tool-fields'
 import {
   normalizeCopilotEventName,
   readCopilotToolCall,
   resolveCopilotEventName
-} from '../../../shared/agent-hook-listener/providers/copilot-tool-fields'
+} from '../../../shared/agent-hook-listener/providers/copilot/copilot-tool-fields'
 import type { agentToolAfterHookPayloadSchema } from '../../../shared/plugins/events/plugin-hook-payloads'
 import {
   clearAgentToolCallInputs,

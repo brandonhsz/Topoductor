@@ -1,9 +1,9 @@
-import type { TopoCloudAuthConfig } from '../../topo-profiles/profile-cloud-auth-config'
+import type { TopoCloudAuthConfig } from '../../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import type { E2EEKeypair } from '../rpc/server/pairing/e2ee-keypair'
-import { readRelayAuthContext } from './relay-auth-context'
+import { readRelayAuthContext } from './authentication/relay-auth-context'
 import { exchangeRelayHostKeyAuthorization } from './relay-host-key-authorization'
-import { exchangeRelayAuthorization } from './relay-http-client'
-import { RelaySessionBroker } from './relay-session-broker'
+import { exchangeRelayAuthorization } from './director/relay-http-client'
+import { RelaySessionBroker } from './session-lifecycle/relay-session-broker'
 import { RelayTokenOnDemand } from './relay-token-on-demand'
 
 /** Relay JWTs for Claude artifact uploads: the live broker's, else one minted with this host's

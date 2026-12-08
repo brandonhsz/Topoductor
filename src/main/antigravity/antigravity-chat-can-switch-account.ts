@@ -13,7 +13,7 @@ export type AntigravitySavedAccounts = {
 }
 
 export type AntigravityChatSwitchSources = {
-  /** The host's saved chat sign-in method, which an Topo-home chat's next start uses. */
+  /** The host's saved chat sign-in method, which a Topo-home chat's next start uses. */
   savedChatAuth: unknown
   /** True while an in-app agy sign-in may hold a login Topo hasn't saved yet. */
   signInRunning: () => boolean

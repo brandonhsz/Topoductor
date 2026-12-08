@@ -1,234 +1,132 @@
-import { Fragment } from 'react'
-import { Copy, ExternalLink, MoreHorizontal, Trash2 } from 'lucide-react'
-import type { LucideIcon } from 'lucide-react'
+import { File, FileText, Image as ImageIcon } from 'lucide-react'
 import type { ArtifactListItem } from '../../../../shared/artifacts/artifacts'
-import { Button } from '@/components/ui/button'
-import {
-  ContextMenu,
-  ContextMenuContent,
-  ContextMenuItem,
-  ContextMenuSeparator,
-  ContextMenuTrigger
-} from '@/components/ui/context-menu'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger
-} from '@/components/ui/dropdown-menu'
-import { translate } from '@/i18n/i18n'
-import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
-import { isPortaledRowMenuClick, isRowActivationKey } from '@/lib/list-row-interaction'
+import { formatBytesOneDecimal } from '../../../../shared/text/format-bytes'
+import { Checkbox } from '@/components/ui/checkbox'
+import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
+import { getSelectionIntent } from '@/lib/list-interaction/list-multi-selection'
 import {
   artifactName,
   artifactTypeLabel,
   formatArtifactExpiryCompact,
-  formatArtifactUpdatedCompact,
-  formatByteSize
+  formatArtifactUpdatedCompact
 } from './artifact-display-labels'
-import { copyArtifactLink, openArtifactInBrowser } from './artifact-link-actions'
-import { ARTIFACTS_TABLE_GRID_CLASS } from './artifacts-table-layout'
-import {
-  LIST_TABLE_ROW_CLASS,
-  LIST_TABLE_ROW_DIVIDER_CLASS,
-  LIST_TABLE_ROW_SELECTED_CLASS
-} from '@/lib/list-table-layout'
-
-export type ArtifactRowAction = {
-  key: string
-  label: string
-  icon: LucideIcon
-  onSelect: () => void
-  /** Rendered after a separator, styled as destructive. */
-  destructive?: boolean
-  disabled?: boolean
-}
-
-// Why: the row dropdown and the row context menu must offer the same actions; one source keeps them from drifting.
-function artifactRowActions(
-  item: ArtifactListItem,
-  deleting: boolean,
-  deleteArtifact: (item: ArtifactListItem) => void,
-  t: Translate = translate
-): readonly ArtifactRowAction[] {
-  return artifactLinkRowActions(item.shareUrl, deleting, () => deleteArtifact(item), t)
-}
-
-/** Copy, open and delete for any artifact that lives at a URL. */
-export function artifactLinkRowActions(
-  url: string,
-  deleting: boolean,
-  onDelete: () => void,
-  t: Translate = translate
-): readonly ArtifactRowAction[] {
-  return [
-    {
-      key: 'copy',
-      label: t('auto.components.artifacts.copyLink', 'Copy link'),
-      icon: Copy,
-      onSelect: () => void copyArtifactLink(url)
-    },
-    {
-      key: 'open',
-      label: t('auto.components.artifacts.openInBrowser', 'Open in browser'),
-      icon: ExternalLink,
-      onSelect: () => openArtifactInBrowser(url)
-    },
-    {
-      key: 'delete',
-      label: t('auto.components.artifacts.ArtifactsPage.deleteArtifact', 'Delete artifact'),
-      icon: Trash2,
-      onSelect: onDelete,
-      destructive: true,
-      disabled: deleting
-    }
-  ]
-}
+import { ArtifactRowCell, ArtifactRowFrame, artifactLinkRowActions } from './ArtifactRowFrame'
 
 export function ArtifactListRow({
   item,
   deleting,
+  deleteDisabled,
   isSelected,
+  checked,
+  selecting,
   showDivider,
   selectArtifact,
+  toggleChecked,
   deleteArtifact
 }: {
   item: ArtifactListItem
+  /** This row is being deleted: its actions button shows a spinner until the row is removed. */
   deleting: boolean
+  deleteDisabled: boolean
   isSelected: boolean
+  /** Checked for a bulk action; separate from `isSelected`, the row open in the drawer. */
+  checked: boolean
+  /** Any row is checked, so checkboxes replace type icons on every row. */
+  selecting: boolean
   /** Omit only the final divider; the next Load more block or table border supplies that edge. */
   showDivider: boolean
   selectArtifact: (slug: string) => void
+  toggleChecked: (slug: string, range: boolean) => void
   deleteArtifact: (item: ArtifactListItem) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const name = artifactName(item)
   const typeLabel = artifactTypeLabel(item, t)
+  const contentType = item.artifact.sourceContentType
+  const TypeIcon =
+    contentType === 'text/html' ? FileText : contentType.startsWith('image/') ? ImageIcon : File
   const updatedLabel = formatArtifactUpdatedCompact(item.artifact.updatedAt, t, intlLocale)
   const expiryLabel = formatArtifactExpiryCompact(item.artifact.expiresAt, t, intlLocale)
-  const sizeLabel = formatByteSize(item.artifact.byteSize)
-  const rowActions = artifactRowActions(item, deleting, deleteArtifact, t)
+  const sizeLabel = formatBytesOneDecimal(item.artifact.byteSize)
+  const rowActions = artifactLinkRowActions(
+    item.shareUrl,
+    deleteDisabled,
+    () => deleteArtifact(item),
+    t
+  )
 
   return (
     <ArtifactRowFrame
       actions={rowActions}
+      deleting={deleting}
       isSelected={isSelected}
+      highlighted={isSelected || checked}
       showDivider={showDivider}
-      onActivate={() => selectArtifact(item.artifact.slug)}
+      onRowClick={(event) => {
+        const intent = getSelectionIntent(event, navigator.userAgent.includes('Mac'))
+        if (intent !== 'replace') {
+          toggleChecked(item.artifact.slug, intent === 'range')
+          return
+        }
+        selectArtifact(item.artifact.slug)
+      }}
     >
-      <span className="min-w-0 truncate font-medium" title={name}>
-        {name}
-      </span>
-      <span className="min-w-0 truncate text-muted-foreground" title={typeLabel}>
-        {typeLabel}
-      </span>
-      <span className="min-w-0 truncate text-muted-foreground" title={sizeLabel}>
-        {sizeLabel}
-      </span>
-      <span className="min-w-0 truncate text-muted-foreground" title={updatedLabel}>
-        {updatedLabel}
-      </span>
-      <span className="min-w-0 truncate text-muted-foreground" title={expiryLabel}>
-        {expiryLabel}
-      </span>
-    </ArtifactRowFrame>
-  )
-}
-
-/** A table row with the same actions in its dropdown and its context menu. */
-export function ArtifactRowFrame({
-  actions,
-  isSelected,
-  showDivider,
-  onActivate,
-  children
-}: {
-  actions: readonly ArtifactRowAction[]
-  isSelected: boolean
-  showDivider: boolean
-  onActivate: () => void
-  /** The cells before the actions column. */
-  children: React.ReactNode
-}): React.JSX.Element {
-  const t = useTranslate()
-  return (
-    // Non-modal, so scrolling is never blocked: windowing unmounting an open menu mid-scroll reads as dismissal.
-    <ContextMenu>
-      <ContextMenuTrigger asChild>
-        <div
-          role="button"
-          tabIndex={0}
-          data-current={isSelected ? 'true' : undefined}
-          onClick={(event) => {
-            if (isPortaledRowMenuClick(event)) {
-              return
-            }
-            onActivate()
-          }}
-          onKeyDown={(event) => {
-            if (!isRowActivationKey(event)) {
-              return
-            }
-            event.preventDefault()
-            onActivate()
-          }}
-          className={cn(
-            ARTIFACTS_TABLE_GRID_CLASS,
-            LIST_TABLE_ROW_CLASS,
-            showDivider && LIST_TABLE_ROW_DIVIDER_CLASS,
-            isSelected && LIST_TABLE_ROW_SELECTED_CLASS
-          )}
-        >
-          {children}
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button
-                type="button"
-                variant="ghost"
-                size="icon-xs"
-                className="size-7 text-muted-foreground"
-                aria-label={t('auto.components.artifacts.actions', 'Artifact actions')}
-                onClick={(event) => event.stopPropagation()}
+      {(focusWithin) => (
+        <>
+          <div className="flex min-w-0 items-center gap-2">
+            {/* The checkbox swaps in over the type icon, so checking never shifts the Name column. */}
+            <span className="relative flex size-4 shrink-0 items-center justify-center">
+              <TypeIcon
+                aria-hidden="true"
+                className={cn(
+                  'size-4 text-muted-foreground',
+                  selecting
+                    ? 'invisible'
+                    : 'group-hover/list-table-row:invisible group-focus-within/list-table-row:invisible'
+                )}
+              />
+              <span
+                className={cn(
+                  'absolute inset-0 flex items-center justify-center',
+                  // Hidden, it takes no pointer or touch hits, so a tap there opens the row instead.
+                  !selecting &&
+                    'pointer-events-none opacity-0 group-hover/list-table-row:pointer-events-auto group-hover/list-table-row:opacity-100 group-focus-within/list-table-row:pointer-events-auto group-focus-within/list-table-row:opacity-100'
+                )}
               >
-                <MoreHorizontal className="size-4" />
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent align="end" className="w-48">
-              {actions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
-                <Fragment key={key}>
-                  {destructive ? <DropdownMenuSeparator /> : null}
-                  <DropdownMenuItem
-                    variant={destructive ? 'destructive' : 'default'}
-                    disabled={disabled}
-                    onSelect={onSelect}
-                  >
-                    <Icon className="size-3.5" />
-                    {label}
-                  </DropdownMenuItem>
-                </Fragment>
-              ))}
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-      </ContextMenuTrigger>
-      <ContextMenuContent className="w-48">
-        {actions.map(({ key, label, icon: Icon, onSelect, destructive, disabled }) => (
-          <Fragment key={key}>
-            {destructive ? <ContextMenuSeparator /> : null}
-            <ContextMenuItem
-              variant={destructive ? 'destructive' : 'default'}
-              disabled={disabled}
-              onSelect={onSelect}
+                <Checkbox
+                  checked={checked}
+                  tabIndex={selecting || focusWithin ? undefined : -1}
+                  className="scroll-mt-12"
+                  aria-label={t(
+                    'auto.components.artifacts.ArtifactListRow.select',
+                    'Select {{name}}',
+                    { name }
+                  )}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    event.preventDefault()
+                    toggleChecked(item.artifact.slug, event.shiftKey)
+                  }}
+                />
+              </span>
+            </span>
+            {/* The keyboard path to open the row: Enter/Space click it and the click reaches the row. */}
+            <button
+              type="button"
+              className="min-w-0 scroll-mt-12 truncate rounded-sm text-left font-medium outline-none focus-visible:ring-[3px] focus-visible:ring-ring/50"
+              title={name}
             >
-              <Icon className="size-3.5" />
-              {label}
-            </ContextMenuItem>
-          </Fragment>
-        ))}
-      </ContextMenuContent>
-    </ContextMenu>
+              {name}
+            </button>
+          </div>
+          <ArtifactRowCell label={typeLabel} wideOnly />
+          <ArtifactRowCell label={sizeLabel} wideOnly />
+          <ArtifactRowCell label={updatedLabel} />
+          <ArtifactRowCell label={expiryLabel} wideOnly />
+        </>
+      )}
+    </ArtifactRowFrame>
   )
 }

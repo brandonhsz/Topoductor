@@ -1,10 +1,10 @@
-import type { DelegatedChildPredicate } from '../../../../../../shared/sidebar-list/row-builders'
-import { isCrossStoreWorkspaceLineage } from '../../../../../../shared/worktree/cross-store-lineage-records'
-import { lineageStoreKeyOfRow } from '../../../../../../shared/worktree/cross-store-lineage-resolution'
+import type { DelegatedChildPredicate } from '../../../../../../shared/sidebar-list/sections/row-builders'
+import { isCrossStoreWorkspaceLineage } from '../../../../../../shared/worktree/lineage/cross-store-lineage-records'
+import { lineageStoreKeyOfRow } from '../../../../../../shared/worktree/lineage/cross-store-lineage-resolution'
 import { isDelegatedLineage } from '../../../../../../shared/worktree/delegated-lineage'
-import { folderLineageEdgeOf } from '../../../../../../shared/worktree/folder-lineage-parents'
-import { workspaceKeyOfRow } from '../../../../../../shared/worktree/lineage-row-identity'
-import { getProjectedWorktreeLineage } from '../../../../../../shared/worktree/workspace-lineage-graph'
+import { folderLineageEdgeOf } from '../../../../../../shared/worktree/lineage/folder-lineage-parents'
+import { workspaceKeyOfRow } from '../../../../../../shared/worktree/lineage/lineage-row-identity'
+import { getProjectedWorktreeLineage } from '../../../../../../shared/worktree/lineage/workspace-lineage-graph'
 import type { AppState } from '../../../types'
 
 type DelegatedLineageInputs = Pick<

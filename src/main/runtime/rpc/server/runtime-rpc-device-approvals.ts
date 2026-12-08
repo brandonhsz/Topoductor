@@ -1,9 +1,9 @@
 import type {
   DeviceApprovalDecisionResult,
   DeviceApprovalPolicy,
-  DeviceApprovalRequest
+  DeviceApprovalRequest,
+  DeviceApprovalsRpcContext
 } from '../../../../shared/remote-runtime/pairing/device-approval-contract'
-import type { DeviceApprovalsRpcContext } from '../core'
 import {
   readDeviceApprovalPolicy,
   writeDeviceApprovalPolicy
@@ -13,10 +13,15 @@ import {
   pendingDeviceApprovals,
   staleUnapprovedDevices
 } from './pairing/device-approval'
-import { RuntimeRpcMobileDevices } from './runtime-rpc-mobile-devices'
+import { RuntimeRpcDeviceDispatch } from './runtime-rpc-device-dispatch'
+import { admitSocketCaller } from './runtime-rpc-socket-caller-admission'
+import type { DeviceEntry } from './pairing/device-entry'
+import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
+import type { RpcRequest } from '../core'
+import type { RpcCallerScope } from '../callers/rpc-caller-scope'
 
 /** Host-side approval of newly paired devices; the dispatch below refuses unapproved ones. */
-export class RuntimeRpcDeviceApprovals extends RuntimeRpcMobileDevices {
+export class RuntimeRpcDeviceApprovals extends RuntimeRpcDeviceDispatch {
   protected override ownerDeviceApprovals(): DeviceApprovalsRpcContext {
     return {
       list: () => this.listDeviceApprovals(),
@@ -24,6 +29,29 @@ export class RuntimeRpcDeviceApprovals extends RuntimeRpcMobileDevices {
       getPolicy: () => this.getDeviceApprovalPolicy(),
       setPolicy: (policy) => this.setDeviceApprovalPolicy(policy)
     }
+  }
+
+  /** Unapproved devices run nothing; limited links and read-only viewers narrow the scope. */
+  protected admitDeviceCaller(
+    device: DeviceEntry,
+    socket: AuthenticatedMobileSocket | undefined,
+    request: RpcRequest,
+    reply: (response: string) => void
+  ): RpcCallerScope | null {
+    const transport = socket?.transport
+    const admission = admitSocketCaller(
+      device,
+      this.deviceRegistry?.listDevices(),
+      socket?.readOnly,
+      request.method,
+      transport?.transport === 'direct' && transport.hasUpgradeOrigin === true
+    )
+    if (admission.refusal) {
+      const { code, message, data } = admission.refusal
+      reply(JSON.stringify(this.buildError(request.id, code, message, data)))
+      return null
+    }
+    return admission.callerScope
   }
 
   getDeviceApprovalPolicy(): DeviceApprovalPolicy {

@@ -1,12 +1,23 @@
 // Agent modules declare definitions; the runtime registry owns shared lookup instead of agent-name branches.
 
-import type { AgentSessionCapabilities } from '../../../../shared/agent-session/agent-session-capabilities'
-import type { AgentSessionStoredAgent } from '../../../../shared/agent-session/lifecycle/agent-session-stored-agent'
-import type { AgentSessionModelOption } from '../../../../shared/agent-session/agent-session-wire'
-import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/agent-session-account-home'
+import type { AgentSessionCapabilities } from '../../../../shared/agent-session/capabilities/agent-session-capabilities'
+import type { AgentSessionStoredAgent } from '../../../../shared/agent-session/lifecycle/records/agent-session-stored-agent'
+import type { AgentSessionModelOption } from '../../../../shared/agent-session/options/model-catalog/agent-session-model-option'
+import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
+
+export type StructuredAgentListedSelection = (
+  saved: Readonly<Record<string, string>>,
+  listed: readonly Pick<AgentSessionModelOption, 'id' | 'efforts'>[]
+) => Record<string, string> | null
 
 export type StructuredAgentDefinition = AgentSessionStoredAgent & {
   capabilities: AgentSessionCapabilities
+  /** Every start gives the agent its session's current standing instructions, a reopened
+   *  conversation included; otherwise a reopened one keeps those it began with. */
+  instructionsEachStart: boolean
+  /** Whether the agent starts its own turn on background exit: `guaranteed` skips Topo wakes;
+   *  `fallback` lets the agent wake itself first and wakes via Topo only if no turn starts. */
+  wakesOnBackgroundExit?: 'guaranteed' | 'fallback'
   /** Absent means Topo never supplies this agent’s managed runtime. */
   managedRuntime?: () => boolean
   /** Whether a chat pinned to `home` runs a program the host has rather than the managed runtime. */
@@ -19,6 +30,8 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
     fallbackModels: () => AgentSessionModelOption[] | null
     /** Unpicked effort follows the model default, matching running-child reports. */
     effortDefaultsToModel: boolean
+    /** Saved options as the chat's listing names them; null when it names them as saved. */
+    listedSelection?: StructuredAgentListedSelection
   }
 }
 
@@ -26,8 +39,3 @@ export type StructuredAgentDefinition = AgentSessionStoredAgent & {
 export type DirectoryAccountAgentDefinition = StructuredAgentDefinition & {
   accountHomeVariable: string
 }
-
-export type StructuredAgentListedSelection = (
-  saved: Readonly<Record<string, string>>,
-  listed: readonly Pick<AgentSessionModelOption, 'id' | 'efforts'>[]
-) => Record<string, string> | null

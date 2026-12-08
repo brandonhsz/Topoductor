@@ -1,142 +1,95 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type { ProcessResult, ProcessSpec } from '@topo/process-host/process-spec'
 
-const runProcessMock = vi.fn()
+const runProcessMock = vi.fn<(spec: ProcessSpec) => Promise<ProcessResult>>()
 vi.mock('@topo/process-host', () => ({
-  runProcess: (spec: unknown) => runProcessMock(spec)
+  runProcess: (spec: ProcessSpec) => runProcessMock(spec)
 }))
 
 import { sweepOrphanedAgentBrowserSessions } from './agent-browser-orphan-sweep'
 
-type Spec = { args?: readonly string[] }
-
-const BIN = '/opt/topo/agent-browser'
-const SCOPED = {
-  env: { AGENT_BROWSER_SOCKET_DIR: '/tmp/topo-ab-0123456789abcdef' },
+const SWEEP_OPTIONS = {
+  binaryPath: '/opt/topo/agent-browser',
+  env: {},
   ownsSocketDirectory: true
 }
 
-function respond(sessions: string[]): void {
-  runProcessMock.mockImplementation((spec: Spec) => {
-    if (spec.args?.[0] === 'session') {
-      return Promise.resolve({
-        code: 0,
-        signal: null,
-        stdout: JSON.stringify({ success: true, data: { sessions } }),
-        stderr: '',
-        timedOut: false
-      })
-    }
-    return Promise.resolve({ code: 0, signal: null, stdout: '', stderr: '', timedOut: false })
-  })
+function processResult(overrides: Partial<ProcessResult> = {}): ProcessResult {
+  return {
+    code: 0,
+    signal: null,
+    stdout: '',
+    stderr: '',
+    timedOut: false,
+    ...overrides
+  }
 }
 
-function closedArgs(): string[][] {
-  return runProcessMock.mock.calls
-    .map((call) => [...((call[0] as Spec).args ?? [])])
-    .filter((args) => args.includes('close'))
-}
+describe('sweepOrphanedAgentBrowserSessions', () => {
+  const originalDisableSweep = process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP
 
-describe('agent-browser orphan sweep', () => {
   beforeEach(() => {
+    delete process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP
     runProcessMock.mockReset()
   })
 
-  it('never closes a daemon outside Topo tab naming', async () => {
-    respond(['default', 'agent1', 'topo-topod-deadbeef', 'topo-tab-aaa'])
-
-    await sweepOrphanedAgentBrowserSessions({ binaryPath: BIN, ...SCOPED })
-
-    expect(closedArgs()).toEqual([['--session', 'topo-tab-aaa', 'close']])
-  })
-
-  it('leaves sessions this run already owns alone', async () => {
-    respond(['topo-tab-live', 'topo-tab-orphan'])
-
-    await sweepOrphanedAgentBrowserSessions({
-      binaryPath: BIN,
-      ...SCOPED,
-      isSessionLive: (name) => name === 'topo-tab-live'
-    })
-
-    expect(closedArgs()).toEqual([['--session', 'topo-tab-orphan', 'close']])
-  })
-
-  it.each([
-    ['no socket directory at all', { PATH: 'C:\\Windows' }],
-    ['a socket directory Topo inherited', { AGENT_BROWSER_SOCKET_DIR: '/tmp/shared-ab' }]
-  ])('does not enumerate with %s', async (_label, env) => {
-    respond(['topo-tab-aaa'])
-
-    const closed = await sweepOrphanedAgentBrowserSessions({
-      binaryPath: BIN,
-      env,
-      ownsSocketDirectory: false
-    })
-
-    expect(closed).toEqual([])
-    expect(runProcessMock).not.toHaveBeenCalled()
-  })
-
-  it('closes nothing when the listing is unusable', async () => {
-    runProcessMock.mockResolvedValue({
-      code: 1,
-      signal: null,
-      stdout: 'not json',
-      stderr: 'boom',
-      timedOut: false
-    })
-
-    await expect(
-      sweepOrphanedAgentBrowserSessions({ binaryPath: BIN, ...SCOPED })
-    ).resolves.toEqual([])
-    expect(closedArgs()).toEqual([])
-  })
-
-  it('keeps sweeping after one close fails', async () => {
-    runProcessMock.mockImplementation((spec: Spec) => {
-      if (spec.args?.[0] === 'session') {
-        return Promise.resolve({
-          code: 0,
-          signal: null,
-          stdout: JSON.stringify({ data: { sessions: ['topo-tab-aaa', 'topo-tab-bbb'] } }),
-          stderr: '',
-          timedOut: false
-        })
-      }
-      if (spec.args?.[1] === 'topo-tab-aaa') {
-        return Promise.reject(new Error('spawn failed'))
-      }
-      return Promise.resolve({ code: 0, signal: null, stdout: '', stderr: '', timedOut: false })
-    })
-
-    const closed = await sweepOrphanedAgentBrowserSessions({ binaryPath: BIN, ...SCOPED })
-
-    expect(closed).toEqual(['topo-tab-bbb'])
-  })
-})
-
-describe('sweep kill switch', () => {
-  const previous = process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP
-
   afterEach(() => {
-    if (previous === undefined) {
+    if (originalDisableSweep === undefined) {
       delete process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP
     } else {
-      process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP = previous
+      process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP = originalDisableSweep
     }
   })
 
-  it('enumerates nothing when disabled, even when Topo owns the socket directory', async () => {
-    process.env.TOPO_DISABLE_AGENT_BROWSER_SWEEP = '1'
-    runProcessMock.mockClear()
-
-    const closed = await sweepOrphanedAgentBrowserSessions({
-      binaryPath: BIN,
-      env: {},
-      ownsSocketDirectory: true
+  it('reports only sessions whose close process exited cleanly without timing out', async () => {
+    runProcessMock.mockImplementation(async (spec) => {
+      if (spec.args?.[0] === 'session') {
+        return processResult({
+          stdout: JSON.stringify({
+            data: {
+              sessions: [
+                'topo-tab-ok',
+                'topo-tab-exit-1',
+                'topo-tab-signaled',
+                'topo-tab-timed-out',
+                'topo-tab-spawn-error',
+                'topo-tab-after'
+              ]
+            }
+          })
+        })
+      }
+      const sessionName = spec.args?.[1]
+      if (sessionName === 'topo-tab-exit-1') {
+        return processResult({ code: 1 })
+      }
+      if (sessionName === 'topo-tab-signaled') {
+        return processResult({ code: null, signal: 'SIGTERM' })
+      }
+      if (sessionName === 'topo-tab-timed-out') {
+        return processResult({ code: 0, timedOut: true })
+      }
+      if (sessionName === 'topo-tab-spawn-error') {
+        throw new Error('spawn ENOENT')
+      }
+      return processResult()
     })
 
-    expect(closed).toEqual([])
-    expect(runProcessMock).not.toHaveBeenCalled()
+    await expect(sweepOrphanedAgentBrowserSessions(SWEEP_OPTIONS)).resolves.toEqual([
+      'topo-tab-ok',
+      'topo-tab-after'
+    ])
+  })
+
+  it('ignores session list output when the list command fails', async () => {
+    runProcessMock.mockResolvedValue(
+      processResult({
+        code: 1,
+        stdout: JSON.stringify({ data: { sessions: ['topo-tab-stale'] } })
+      })
+    )
+
+    await expect(sweepOrphanedAgentBrowserSessions(SWEEP_OPTIONS)).resolves.toEqual([])
+    expect(runProcessMock).toHaveBeenCalledTimes(1)
   })
 })

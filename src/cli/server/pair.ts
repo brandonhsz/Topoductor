@@ -1,0 +1,160 @@
+import type { CommandHandler } from '../dispatch/dispatch'
+import { getOptionalStringFlag } from '../arguments/flags'
+import { printResult } from '../output/command-result-output'
+import { RuntimeClientError } from '../runtime/connection/types'
+import type { RuntimeClient } from '../runtime/client'
+import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { PAIRING_OFFER_CREATOR_RUNTIME_CAPABILITY } from '../../shared/remote-runtime/pairing/pairing-offer-creator-capability'
+import {
+  PAIRING_CREATE_OFFER_METHOD,
+  type PairingCreateOfferParams,
+  type PairingCreateOfferResult
+} from '../../shared/remote-runtime/pairing/pairing-create-offer-contract'
+import {
+  PAIRING_LIST_DEVICES_METHOD,
+  PAIRING_REVOKE_DEVICE_METHOD,
+  type PairingListDevicesResult,
+  type PairingRevokeDeviceResult
+} from '../../shared/remote-runtime/pairing/pairing-device-admin-contract'
+import { isRuntimeAccessMode } from '../../shared/remote-runtime/pairing/runtime-access-mode'
+import { escapeTerminalControlCharacters } from '../../shared/terminal/output/terminal-control-character-escape'
+
+/** The terminal this runs in, so a link minted from a paired client's terminal goes when that client is revoked. */
+async function callerTerminal(
+  client: RuntimeClient
+): Promise<Pick<PairingCreateOfferParams, 'callerTerminalHandle'>> {
+  const handle = process.env.TOPO_TERMINAL_HANDLE
+  if (!handle) {
+    return {}
+  }
+  const status = await client.call<RuntimeStatus>('status.get')
+  return status.result.capabilities?.includes(PAIRING_OFFER_CREATOR_RUNTIME_CAPABILITY)
+    ? { callerTerminalHandle: handle }
+    : {}
+}
+
+export function formatPairingOffer(offer: PairingCreateOfferResult): string {
+  if (!offer.available) {
+    return `Pairing is unavailable (${offer.reason}). ${offer.guidance}`
+  }
+  const lines: string[] = []
+  if (offer.scope === 'mobile') {
+    if (offer.qr) {
+      lines.push(offer.qr.trimEnd(), '')
+    }
+    lines.push('Scan with Topo Mobile (Pair), or paste this link:', offer.pairingUrl)
+  } else {
+    lines.push(
+      'Paste this link in Topo: Settings → Remote Topo Servers → Add Server.',
+      offer.pairingUrl
+    )
+    if (offer.webClientUrl) {
+      lines.push('', 'Or open it in a browser:', offer.webClientUrl)
+    }
+  }
+  if (offer.endpoint) {
+    lines.push('', `The client will connect to ${offer.endpoint}.`)
+  }
+  lines.push('Treat the link like a password: it grants access to this Topo.')
+  return lines.join('\n')
+}
+
+function formatPairingDevices({ devices }: PairingListDevicesResult): string {
+  if (devices.length === 0) {
+    return 'No paired devices or access links.'
+  }
+  return devices
+    .map(({ deviceId, name, scope, pairedAt, lastSeenAt }) => {
+      const kind = scope === 'mobile' ? 'Mobile' : 'Remote Topo'
+      const label = escapeTerminalControlCharacters(name, true)
+      const id = escapeTerminalControlCharacters(deviceId, true)
+      const created = new Date(pairedAt).toJSON() ?? 'Unknown'
+      const seen = lastSeenAt === null ? 'Never' : (new Date(lastSeenAt).toJSON() ?? 'Unknown')
+      return `${id}  ${label} (${kind})  ${lastSeenAt === null ? 'Created' : 'Paired'} ${created}  Last seen ${seen}`
+    })
+    .join('\n')
+}
+
+function requirePairingOwner(client: RuntimeClient): void {
+  if (client.isRemote) {
+    throw new RuntimeClientError(
+      'forbidden',
+      'Run this command in a shell on the server as the user running Topo. An SSH shell works. Use --environment local on the server to override a paired selection.'
+    )
+  }
+}
+
+export const PAIR_HANDLERS: Record<string, CommandHandler> = {
+  pair: async ({ client, flags, json }) => {
+    const mobile = flags.get('mobile') === true
+    if (flags.get('relay') === true && !mobile) {
+      throw new RuntimeClientError('invalid_argument', '--relay applies only with --mobile')
+    }
+    if (flags.get('grant-desktop-control') === true && mobile) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--grant-desktop-control applies only to an access link, not --mobile'
+      )
+    }
+    const access = getOptionalStringFlag(flags, 'access')
+    if (access !== undefined && !isRuntimeAccessMode(access)) {
+      throw new RuntimeClientError('invalid_argument', '--access must be full or limited')
+    }
+    if (access !== undefined && mobile) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        '--access applies only to an access link, not --mobile'
+      )
+    }
+    const params: PairingCreateOfferParams = {
+      scope: mobile ? 'mobile' : 'runtime',
+      address: getOptionalStringFlag(flags, 'address'),
+      relay: flags.get('relay') === true,
+      grantDesktopControl: flags.get('grant-desktop-control') === true,
+      // Omitted for full so hosts that predate access modes still accept the request.
+      ...(access === 'limited' ? { access } : {}),
+      rotate: flags.get('rotate') === true,
+      ...(await callerTerminal(client))
+    }
+    const response = await client.call<PairingCreateOfferResult>(
+      PAIRING_CREATE_OFFER_METHOD,
+      params
+    )
+    printResult(response, json, formatPairingOffer)
+    if (!response.result.available) {
+      process.exitCode = 1
+    }
+  },
+  'pair devices': async ({ client, json }) => {
+    requirePairingOwner(client)
+    const response = await client.call<PairingListDevicesResult>(PAIRING_LIST_DEVICES_METHOD)
+    printResult(response, json, formatPairingDevices)
+  },
+  'pair revoke': async ({ client, flags, json }) => {
+    const deviceId = getOptionalStringFlag(flags, 'device-id')
+    if (!deviceId) {
+      throw new RuntimeClientError('invalid_argument', 'Usage: topo pair revoke <id>')
+    }
+    requirePairingOwner(client)
+    const response = await client.call<PairingRevokeDeviceResult>(PAIRING_REVOKE_DEVICE_METHOD, {
+      deviceId
+    })
+    if (response.result.status === 'not_found') {
+      throw new RuntimeClientError(
+        'device_not_found',
+        'No device or access link has that ID. Run `topo pair devices` to list IDs.'
+      )
+    }
+    if (response.result.status === 'cleanup_failed') {
+      throw new RuntimeClientError(
+        'device_revoke_failed',
+        'Could not finish revoking access. Retry the command.'
+      )
+    }
+    printResult(
+      response,
+      json,
+      () => `Revoked access for ${escapeTerminalControlCharacters(deviceId, true)}.`
+    )
+  }
+}

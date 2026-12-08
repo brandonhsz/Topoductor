@@ -1,21 +1,28 @@
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { TOPOD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../shared/topod-managed-runtime'
+import {
+  isTopodUncountedTerminalsDeferral,
+  TOPOD_UPDATE_TERMINALS_RUNNING_CODE
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   getTopodSshDeployment,
   type KnownRuntimeEnvironment,
   type TopodSshDeploymentLink
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/managed-topod-ssh-owner'
+import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { computeLocalTopodBuildHash } from '../install/topod-local-build-hash'
 
 import type { TopodHostTarget } from '../install/topod-host-transport'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
-import { admitTopodRecordForIntent, type TopodUpdateIntent } from './topod-managed-update-decision'
+import {
+  admitConfirmedIncumbent,
+  admitTopodRecordForIntent,
+  type TopodUpdateIntent
+} from './topod-managed-update-decision'
 import {
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/topod-terminal-census'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { probeActiveTopodReadiness } from '../activation/topod-active-readiness'
 import { resolveTopodRemoteContext, type TopodRemoteContext } from '../install/topod-remote-context'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
@@ -47,12 +54,19 @@ export function requireManagedTopodTargetStore() {
   return targetStore
 }
 
-export function requireManagedTopodEnvironment(
+export const WSL_HOST_SERVER_ACTION_MESSAGE =
+  'Topo runs this server in a WSL distro for you. To stop it, remove the WSL host in Topo; to remove the host without contacting its distro, run `topo environment forget --environment <name> --yes`.'
+
+export async function requireManagedTopodEnvironment(
   userDataPath: string,
   selector: string
-): { environment: KnownRuntimeEnvironment; deployment: TopodSshDeploymentLink } {
-  const environment = resolveEnvironment(userDataPath, selector)
+): Promise<{ environment: KnownRuntimeEnvironment; deployment: TopodSshDeploymentLink }> {
+  const environment = await resolveEnvironment(userDataPath, selector)
   const deployment = getTopodSshDeployment(environment)
+  // #49180: a WSL host's server is stopped by removing the host, not by these SSH actions.
+  if (environment.topodDeployment?.kind === 'wsl') {
+    throw new Error(WSL_HOST_SERVER_ACTION_MESSAGE)
+  }
   if (!deployment || environment.connectionDependency !== 'ssh-tunnel') {
     throw new Error('This server is not managed through an topod SSH deployment.')
   }
@@ -127,7 +141,9 @@ export function probeManagedTopodReadiness(
 export function managedTopodDeployPolicy(
   context: Pick<TopodRemoteContext<TopodHostTarget>, 'activationRecord'>,
   appVersion: string,
-  intent: TopodUpdateIntent
+  intent: TopodUpdateIntent,
+  /** Update anyway's confirmed incumbent: a build activated since then is refused. */
+  confirmed?: { incumbentVersion: string | null }
 ): {
   census: TopodTerminalCensus
   recountCensus: () => Promise<TopodTerminalCensus>
@@ -145,11 +161,19 @@ export function managedTopodDeployPolicy(
     releaseIncumbentAdmission: async () => {},
     censusRecord: context.activationRecord,
     // Only the fenced read can reject newer migrated state or rolled-back builds on this unlinked path.
-    admitRecord: admitTopodRecordForIntent(intent, appVersion)
+    admitRecord: confirmed
+      ? admitConfirmedIncumbent(
+          admitTopodRecordForIntent(intent, appVersion),
+          confirmed.incumbentVersion
+        )
+      : admitTopodRecordForIntent(intent, appVersion)
   }
 }
 
-// Force can override live terminal counts, never unknown census or protocol deferrals.
-export function isForceableTopodDeferral(code: string): boolean {
-  return code === TOPOD_UPDATE_TERMINALS_RUNNING_CODE
+// Force can override live terminal counts, and an answered uncounted census once the planner proves no daemon is running.
+export function isForceableTopodDeferral(deferral: { code: string; forceable?: true }): boolean {
+  return (
+    deferral.code === TOPOD_UPDATE_TERMINALS_RUNNING_CODE ||
+    (deferral.forceable === true && isTopodUncountedTerminalsDeferral(deferral.code))
+  )
 }

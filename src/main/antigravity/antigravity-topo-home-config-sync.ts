@@ -7,7 +7,7 @@ import {
   fileTooLargeError,
   openLocalRegularFile,
   readLocalFileBounded
-} from '../ipc/filesystem/local-regular-file-read'
+} from '../filesystem/local-file-io/local-regular-file-read'
 import { realFolderUnderRoot } from '../filesystem/real-folder-under-root'
 import { windowsFsPath } from '../wsl/filesystem/wsl-unc-drive-fs-path'
 import { clearStaleAgyOverrideAuthStateAt } from './agy-acp-auth-state'
@@ -271,7 +271,7 @@ export async function writeBoundedUserBytes(
   }
 }
 
-/** Syncs a bounded user config file into an Topo-owned agy home; removes a stale copy when absent. */
+/** Syncs a bounded user config file into a Topo-owned agy home; removes a stale copy when absent. */
 export async function syncBoundedUserFile(
   home: string,
   subDir: string,

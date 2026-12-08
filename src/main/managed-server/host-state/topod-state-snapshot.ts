@@ -15,6 +15,7 @@ import {
 } from '../../ssh/remote-host/ssh-remote-platform'
 import type { TopodWindowsHostStateOp } from './topod-windows-host-state-ops'
 import { pruneTopodSnapshotsScript } from './topod-state-snapshot-space'
+import { TOPOD_POSIX_PROFILE_STATE_COMPARE } from './topod-profile-state-compare'
 import {
   TOPOD_SNAPSHOT_FAILURE,
   TOPOD_SNAPSHOT_MEMBERS,
@@ -291,10 +292,13 @@ export function compareTopodStateSnapshotCommand(
     `trap 'rm -rf "$comparison"' EXIT HUP INT TERM;`,
     `tar -C "$comparison" -xf "$archive" || ${unknown}`,
     `links=$(find "$comparison" -type l -print) && [ -z "$links" ] || ${unknown}`,
+    TOPOD_POSIX_PROFILE_STATE_COMPARE,
     `verdict=UNCHANGED; for m in ${plainMemberWords()}; do`,
     'if [ -e "$root/$m" ] || [ -L "$root/$m" ]; then',
     `links=$(find "$root/$m" -type l -print) && [ -z "$links" ] || ${unknown}`,
-    'diff -r "$root/$m" "$comparison/$m" >/dev/null 2>&1 || verdict=CHANGED;',
+    'if [ "$m" = profiles ] && [ -d "$root/$m" ] && [ -d "$comparison/$m" ]; then',
+    '  compare_profile_state "$root/$m" "$comparison/$m" || verdict=CHANGED;',
+    'else diff -rq "$root/$m" "$comparison/$m" >/dev/null 2>&1 || verdict=CHANGED; fi;',
     'elif [ -e "$comparison/$m" ] || [ -L "$comparison/$m" ]; then verdict=CHANGED; fi; done;',
     'echo "$verdict"'
   ].join(' ')

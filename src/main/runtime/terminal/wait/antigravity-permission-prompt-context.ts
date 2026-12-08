@@ -1,5 +1,5 @@
 /** Extracts redacted tool, detail, reason, and wrap/clipping signals from an Antigravity prompt body. */
-import type { RuntimeTerminalRowMetadata } from '../../../../shared/runtime-terminal-contracts'
+import type { RuntimeTerminalRowMetadata } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
 import {
   buildSoftWrappedLogicalLines,
   replaceWrappedDispatchCapabilities

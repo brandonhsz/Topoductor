@@ -375,7 +375,11 @@ describe('createAntigravityChildSessionObserver', () => {
     await observer!.flushForTest!()
     expect(
       evidence.some(
-        (ev) => ev.type === 'ended' && ev.handle.id === childId && ev.outcome === 'succeeded'
+        (ev) =>
+          ev.type === 'ended' &&
+          ev.handle.id === childId &&
+          ev.outcome === 'succeeded' &&
+          ev.lastMessage === 'PONG'
       )
     ).toBe(true)
 
@@ -478,7 +482,11 @@ describe('createAntigravityChildSessionObserver', () => {
     ).toBe(true)
     expect(
       evidence.some(
-        (ev) => ev.type === 'ended' && ev.handle.id === child1 && ev.outcome === 'succeeded'
+        (ev) =>
+          ev.type === 'ended' &&
+          ev.handle.id === child1 &&
+          ev.outcome === 'succeeded' &&
+          ev.lastMessage === 'Reported via send_message.'
       )
     ).toBe(true)
 
@@ -594,8 +602,7 @@ describe('createAntigravityChildSessionObserver', () => {
         tryAppendTransition: (transition) => {
           transition.onPublished?.()
           return { accepted: true as const }
-        },
-        journalItems: () => null
+        }
       },
       sessionId: 'topo-session-1',
       agent: 'antigravity',
@@ -657,8 +664,7 @@ describe('createAntigravityChildSessionObserver', () => {
           written.push(JSON.stringify(transition.steps))
           transition.onPublished?.()
           return { accepted: true as const }
-        },
-        journalItems: () => null
+        }
       },
       sessionId: 'topo-session-1',
       agent: 'antigravity',
@@ -692,10 +698,8 @@ describe('createAntigravityChildSessionObserver', () => {
       }
     }
 
-    lane.flush()
-    // Topo's item steps carry the body out of band; each child keeping its own item is the invariant.
-    expect(written.join('\n')).toContain('"agentId":"child-a"')
-    expect(written.join('\n')).toContain('"agentId":"child-b"')
+    expect(written.join('\n')).toContain('ALPHA')
+    expect(written.join('\n')).toContain('BRAVO')
   })
 
   it('drains a newly-stopped Swarm worker final response once and consumes queued invoke labels', async () => {

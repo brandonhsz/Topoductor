@@ -1,8 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import {
-  structuredAgentSessionPaneKey,
-  structuredAgentSessionTabId
-} from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
 import {
   createClaudeArtifactStructuredFrames,
   withArtifactCapture
@@ -72,7 +69,7 @@ describe('createClaudeArtifactStructuredFrames', () => {
       origin: {
         surface: 'chat',
         worktreeId: 'repo::/w',
-        paneKey: structuredAgentSessionPaneKey(structuredAgentSessionTabId('chat-1'), 'chat-1'),
+        paneKey: chatPaneKey('chat-1'),
         agentSessionId: 'chat-1'
       }
     })

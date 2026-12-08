@@ -9,6 +9,7 @@ export const AVENAPM_METHODS = [
   defineMethod({
     name: 'avenapm.queue',
     permission: 'workspace',
+    share: 'not-shared',
     params: AvenaPMQueueParams,
     handler: async (params): Promise<AvenaPMQueueResult> => {
       const result = await listAvenaPMTasks({ status: params.status ?? null })

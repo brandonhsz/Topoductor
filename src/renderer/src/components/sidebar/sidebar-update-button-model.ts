@@ -1,4 +1,4 @@
-import type { UpdateStatus } from '../../../../shared/update-status-types'
+import type { UpdateStatus } from '../../../../shared/updater/update-status-types'
 import { clampUpdateDownloadPercent } from '@/lib/update-download-percent'
 
 export type SidebarUpdateButtonKind =

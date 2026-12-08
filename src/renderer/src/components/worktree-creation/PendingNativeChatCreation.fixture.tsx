@@ -41,10 +41,13 @@ function frame(agent: TuiAgent, patch: Partial<PendingWorktreeCreation> = {}) {
 
 export const antigravityCreatingWorktree = frame('antigravity')
 
-export const grokCheckingOut = frame('grok', {
+export const deepSeekCheckingOut = frame('dsh', {
   checkoutProgress: { percent: 62, completed: 1_240, total: 2_000 }
 })
 
 export const runtimeHostSettingUp = frame('codex', { indeterminate: true })
 
-export const openingChat = frame('claude', { chatInputHandedOff: true })
+export const openingChat = frame('claude', {
+  chatInputHandedOff: true,
+  chatHandedOffAt: Date.now() - 1_000
+})

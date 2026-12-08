@@ -3,9 +3,9 @@ export type AutomationReturnsSchema = {
   type?: AutomationReturnsType
   description?: string
   properties?: Record<string, AutomationReturnsSchema>
-  required?: string[]
+  required?: readonly string[]
   items?: AutomationReturnsSchema
-  enum?: (string | number | boolean | null)[]
+  enum?: readonly (string | number | boolean | null)[]
 }
 
 type AutomationReturnsType =

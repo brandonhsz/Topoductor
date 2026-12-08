@@ -23,7 +23,7 @@ import {
   readAgentToolCall,
   type AgentToolCallOwner
 } from '../../agent-hooks/tool-events/agent-tool-call-reader'
-import { pluginFrameContentType } from '../../plugins/panels/plugin-frame-content-types'
+import { pluginFrameContentType } from '../../plugins/panels/frame-serving/plugin-frame-content-types'
 import type {
   ClaudeArtifactCaptureQueue,
   ClaudeArtifactUploadSubject

@@ -1,11 +1,17 @@
 // @vitest-environment happy-dom
 import { act, cleanup, renderHook, waitFor } from '@testing-library/react'
-import { useRef } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { RuntimeClientTarget } from '../../../../../shared/runtime-client-target'
+import { useAppStore } from '@/store'
+import type { Tab } from '../../../../../shared/workspace-layout/tab-groups/tab-types'
+import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import type { AgentSessionModelCatalogResult } from '../../../../../shared/agent-session/agent-session-wire'
-import { structuredAgentSessionSeedCatalog } from '../../../../../shared/agent-session/options/structured-agent-session-seed-catalog'
-import { createStructuredAgentSessionOptionRecord } from '../../../../../shared/agent-session/options/structured-agent-session-option-state'
+import { structuredAgentSessionSeedCatalog } from '../../../../../shared/agent-session/options/model-catalog/structured-agent-session-seed-catalog'
+import { createStructuredAgentSessionOptionRecord } from '../../../../../shared/agent-session/options/reconciliation/structured-agent-session-option-state'
+import {
+  NativeChatViewTabContext,
+  releaseNativeChatViewTabs
+} from '../pane/ownership/native-chat-view-memory'
 
 const state = vi.hoisted(
   (): {
@@ -63,6 +69,16 @@ import { antigravityChatSignInPrompt } from '@/components/provider-accounts/anti
 import type { AntigravityChatSignInView } from '@/runtime/provider-accounts/sign-in/antigravity-chat-sign-in-status'
 
 const HOST: RuntimeClientTarget = { kind: 'environment', environmentId: 'omarchy-test' }
+const TAB_A = { tabId: 'tab-a', worktreeId: 'wt-1', conversation: 'antigravity:sess-a' }
+const TAB_B = { tabId: 'tab-b', worktreeId: 'wt-1', conversation: 'antigravity:sess-b' }
+const TAB_C = { tabId: 'tab-c', worktreeId: 'wt-1', conversation: 'antigravity:sess-c' }
+
+const inTab =
+  (tab: typeof TAB_A) =>
+  ({ children }: { children: ReactNode }) => (
+    <NativeChatViewTabContext value={tab}>{children}</NativeChatViewTabContext>
+  )
+
 const optionCatalog = structuredAgentSessionSeedCatalog('antigravity')!
 
 function useAntigravityThread(sessionId: string, enabled: boolean, failure: unknown) {
@@ -89,17 +105,30 @@ beforeEach(() => {
     origin: 'unknown',
     unavailable: { reason: 'notSignedIn', account: 'system' }
   }
+  useAppStore.setState({
+    unifiedTabsByWorktree: {
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: tab memory checks only tab ids.
+      'wt-1': [{ id: TAB_A.tabId } as Tab, { id: TAB_B.tabId } as Tab, { id: TAB_C.tabId } as Tab]
+    }
+  })
 })
 
 afterEach(() => {
   cleanup()
+  releaseNativeChatViewTabs([TAB_A.tabId, TAB_B.tabId, TAB_C.tabId])
 })
 
 it('clears signed-out unavailability, re-lists models, and marks prior failures signed in across threads without sending a message', async () => {
   const failure = { reason: 'notSignedIn' }
-  const threadA = renderHook(() => useAntigravityThread('sess-a', true, failure))
-  const threadB = renderHook(() => useAntigravityThread('sess-b', true, failure))
-  const threadC = renderHook(() => useAntigravityThread('sess-c', true, failure))
+  const threadA = renderHook(() => useAntigravityThread('sess-a', true, failure), {
+    wrapper: inTab(TAB_A)
+  })
+  const threadB = renderHook(() => useAntigravityThread('sess-b', true, failure), {
+    wrapper: inTab(TAB_B)
+  })
+  const threadC = renderHook(() => useAntigravityThread('sess-c', true, failure), {
+    wrapper: inTab(TAB_C)
+  })
 
   const emit = (payload: Record<string, unknown>) => {
     act(() => {
@@ -163,9 +192,12 @@ it('clears signed-out unavailability, re-lists models, and marks prior failures 
     expect(state.catalogCalls).toContain('sess-b')
   })
 
-  // Returning to Thread C after signing in elsewhere no longer reports it signed out.
-  const threadCReturn = renderHook(() => useAntigravityThread('sess-c', true, failure))
+  // Returning to Thread C after signing in elsewhere immediately reflects signed-in state.
+  const threadCReturn = renderHook(() => useAntigravityThread('sess-c', true, failure), {
+    wrapper: inTab(TAB_C)
+  })
   expect(threadCReturn.result.current.unavailable).toBeNull()
+  expect(threadCReturn.result.current.signIn?.signedIn).toBe(true)
   await waitFor(() => expect(state.catalogCalls).toContain('sess-c'))
 })
 

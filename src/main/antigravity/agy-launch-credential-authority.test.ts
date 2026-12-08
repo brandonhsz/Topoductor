@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { setAppEnvironment, type AppEnvironment } from '../../shared/app-environment'
+import { setAppEnvironment, type AppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
   agyLaunchIsForeign,
   agySharesHostCredentialInputs

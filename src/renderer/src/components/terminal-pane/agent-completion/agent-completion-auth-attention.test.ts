@@ -3,7 +3,7 @@ import { AGENT_AUTH_BLOCK_QUIET_MS } from '../../../../../shared/agent-status/li
 import { useAppStore } from '@/store'
 import { createAgentCompletionCoordinator } from './agent-completion-coordinator'
 import type { AgentCompletionStatusSnapshot } from './agent-completion-coordinator-types'
-import { subscribePaneAgentStatus } from '../../../hooks/pane-agent-status-subscription'
+import { subscribePaneAgentStatus } from './hook-lane/agent-hook-completion-notifications'
 
 const cleanups: (() => void)[] = []
 

@@ -10,6 +10,10 @@ export const GITHUB_CACHE_STORAGE_KEY = 'topo.web.githubCache.v1'
 
 export const KEYBINDINGS_STORAGE_KEY = 'topo.web.keybindings.v1'
 
+export const SEARCH_DEFAULTS_STORAGE_KEY = 'topo.web.searchKeybindingSeed.v1'
+
+export const NON_MAC_SEARCH_DEFAULTS_STORAGE_KEY = 'topo.web.nonMacSearchKeybindingSeed.v1'
+
 export function getBrowserPlatform(): NodeJS.Platform {
   if (navigator.userAgent.includes('Windows')) {
     return 'win32'

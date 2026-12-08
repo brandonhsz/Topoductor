@@ -3,14 +3,17 @@ import { createPortal } from 'react-dom'
 import { ChevronLeft, ChevronRight, ImageOff, Loader2, Maximize2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
+import { documentResourceAccess } from '@/lib/files/access/local-file-access'
+import { cn } from '@/lib/class-names'
 import type { MarkdownCarouselImage } from '../../../../../shared/markdown/markdown-carousel'
 import {
   markdownImageCarouselExports,
+  resolveDocumentCarouselSrc,
   type MarkdownCarouselImageContext
 } from './markdown-image-carousel-export'
-import { PanZoomImageDialog } from '../PanZoomImageDialog'
-import { useDocumentCarouselImageSrc } from './use-document-carousel-image-src'
+import { PanZoomImageDialog } from './PanZoomImageDialog'
+import type { LocalImageSrcStatus } from './local-image-src-status'
+import { useLocalImageSrcResult } from './useLocalImageSrc'
 
 type NonEmptyCarouselImages = [MarkdownCarouselImage, ...MarkdownCarouselImage[]]
 
@@ -112,10 +115,7 @@ export function MarkdownImageCarousel({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={t(
-              'auto.components.editor.MarkdownImageCarousel.previous',
-              'Previous image'
-            )}
+            aria-label={t('auto.components.editor.PanZoomImageDialog.previous', 'Previous image')}
             onClick={() => step(-1)}
           >
             <ChevronLeft aria-hidden="true" />
@@ -128,7 +128,7 @@ export function MarkdownImageCarousel({
             type="button"
             variant="ghost"
             size="icon-sm"
-            aria-label={t('auto.components.editor.MarkdownImageCarousel.next', 'Next image')}
+            aria-label={t('auto.components.editor.PanZoomImageDialog.next', 'Next image')}
             onClick={() => step(1)}
           >
             <ChevronRight aria-hidden="true" />
@@ -137,6 +137,20 @@ export function MarkdownImageCarousel({
       ) : null}
     </div>
   )
+}
+
+function useDocumentCarouselImageSrc(
+  imageSrc: string,
+  imageContext: MarkdownCarouselImageContext
+): { src: string | undefined; status: LocalImageSrcStatus } {
+  const { src, status } = useLocalImageSrcResult(
+    resolveDocumentCarouselSrc(imageSrc, imageContext) ?? undefined,
+    imageContext.filePath,
+    undefined,
+    imageContext.runtimeContext,
+    documentResourceAccess(imageContext.filePath)
+  )
+  return { src: status === 'ready' ? src : undefined, status }
 }
 
 function DocumentCarouselSlideImage({
@@ -207,42 +221,25 @@ function DocumentCarouselLightbox({
       open
       onOpenChange={onOpenChange}
       src={src}
+      imageKey={`${active}:${image.src}`}
       title={
         image.title?.trim() ||
         image.alt.trim() ||
         t('auto.components.sidebar.MarkdownImageLightbox.image', 'Image')
       }
       showTitle
-      toolbarActions={
+      onPrevious={
+        multi ? () => onActiveChange((active + images.length - 1) % images.length) : undefined
+      }
+      onNext={multi ? () => onActiveChange((active + 1) % images.length) : undefined}
+      stepStatus={
         multi ? (
-          <>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t(
-                'auto.components.editor.MarkdownImageCarousel.previous',
-                'Previous image'
-              )}
-              onClick={() => onActiveChange((active + images.length - 1) % images.length)}
-            >
-              <ChevronLeft aria-hidden="true" />
-            </Button>
-            <span className="px-1.5 text-xs text-muted-foreground tabular-nums">
-              {active + 1} / {images.length}
-            </span>
-            <Button
-              type="button"
-              variant="ghost"
-              size="icon-sm"
-              aria-label={t('auto.components.editor.MarkdownImageCarousel.next', 'Next image')}
-              onClick={() => onActiveChange((active + 1) % images.length)}
-            >
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </>
+          <span className="px-1.5 text-xs text-muted-foreground tabular-nums">
+            {active + 1} / {images.length}
+          </span>
         ) : undefined
       }
+      loadingFallback={spinner}
       fallback={
         status === 'loading' ? (
           spinner

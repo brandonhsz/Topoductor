@@ -21,7 +21,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { HarnessFlow, HarnessNodeKind } from '../../../../shared/harness/harness-flow-types'
 import { harnessFlowToMarkdown } from '../../../../shared/harness/harness-flow-markdown'

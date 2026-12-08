@@ -3,7 +3,7 @@ import type { AcpSessionModelDiscovery } from '../acp/discovery/acp-model-discov
 import {
   agentArgTerminatorIndex,
   removeAgentArgOption
-} from '../../shared/agent-session/options/agent-session-option-agent-args'
+} from '../../shared/agent-session/options/launch/agent-session-option-agent-args'
 import { agyDiscoveryFolder, agyDiscoveryHomeArgs } from './agy-discovery-home'
 import { antigravityUserHome } from './antigravity-chat-user-skills'
 import { savedChatAuthIsPersonal, savedChatAuthOverridesAgyHost } from './antigravity-chat-route'
@@ -25,6 +25,7 @@ export function agySessionModelDiscovery(pinnedHome?: string): AcpSessionModelDi
     kind: 'session',
     listingNamesConfiguredModel: false,
     inPrivateFolder: true,
+    listsOnDemand: true,
     createSessionFolder: agyDiscoveryFolder,
     argsInSessionFolder: async (folder, args, env, options) => {
       const kept = removeAgentArgOption('antigravity', args, AGY_DIR_OPTIONS, undefined, 'required')

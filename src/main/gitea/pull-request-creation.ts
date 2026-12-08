@@ -1,4 +1,4 @@
-import type { ExecutionHostId } from '../../shared/execution-host'
+import type { ExecutionHostId } from '../../shared/execution-host/execution-host'
 import { hostedReviewSshConnectionId } from '../source-control/hosted-review-execution-host'
 import type {
   CreateHostedReviewInput,
@@ -17,38 +17,27 @@ import {
   type HostedReviewExecutionOptions
 } from '../source-control/hosted-review-git-options'
 import { readHostedPullRequestTemplate } from '../source-control/pull-request-template'
+import {
+  getGiteaAuthConfig,
+  giteaApiBaseUrlForRepo,
+  giteaAuthHeadersForBaseUrl
+} from './auth-config'
 import { getGiteaPullRequestForBranch, invalidateGiteaPullRequestScanForRepo } from './client'
 import { mapGiteaPullRequest, type RawGiteaPullRequest } from './pull-request-mappers'
 import { getGiteaRepoRef, type GiteaRepoRef } from './repository-ref'
 
 const CREATE_REQUEST_TIMEOUT_MS = 60_000
 
-function envValue(name: string): string | null {
-  const value = process.env[name]?.trim() ?? ''
-  return value.length > 0 ? value : null
-}
-
-function normalizeApiBaseUrl(value: string): string {
-  const trimmed = value.trim().replace(/\/+$/, '')
-  return /\/api\/v1$/i.test(trimmed) ? trimmed : `${trimmed}/api/v1`
-}
-
-function configuredApiBaseUrl(repo: GiteaRepoRef): string {
-  const configured = envValue('TOPO_GITEA_API_BASE_URL')
-  return configured ? normalizeApiBaseUrl(configured) : repo.apiBaseUrl
-}
-
 export function isGiteaReviewCreationAuthenticated(): boolean {
-  return envValue('TOPO_GITEA_TOKEN') !== null
+  const config = getGiteaAuthConfig()
+  return (
+    config.apiBaseUrl !== null &&
+    Object.keys(giteaAuthHeadersForBaseUrl(config.apiBaseUrl, config)).length > 0
+  )
 }
 
-function authHeaders(): Record<string, string> {
-  const token = envValue('TOPO_GITEA_TOKEN')
-  return token ? { Authorization: `token ${token}` } : {}
-}
-
-function apiUrl(repo: GiteaRepoRef, path: string): URL {
-  return new URL(`${configuredApiBaseUrl(repo).replace(/\/+$/, '')}${path}`)
+function apiUrl(baseUrl: string, path: string): URL {
+  return new URL(`${baseUrl.replace(/\/+$/, '')}${path}`)
 }
 
 function encodedRepoPath(repo: GiteaRepoRef): string {
@@ -77,7 +66,7 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
       ok: false,
       code: 'auth_required',
       error:
-        'Create PR failed: Gitea is not authenticated. Next step: set TOPO_GITEA_TOKEN in this environment.',
+        'Create PR failed: Gitea is not authenticated. Next step: set TOPO_GITEA_TOKEN and configure your Gitea server URL in Settings > Integrations (or set TOPO_GITEA_API_BASE_URL).',
       reason: 'auth_required'
     }
   }
@@ -89,7 +78,7 @@ function classifyCreateError(error: unknown): CreateHostedReviewResult {
       reason: 'existing_review'
     }
   }
-  if (error instanceof HostedReviewApiRequestError && error.timedOut) {
+  if (error instanceof HostedReviewApiRequestError && error.unconfirmed) {
     return {
       ok: false,
       code: 'unknown_completion',
@@ -176,7 +165,7 @@ export async function createGiteaPullRequest(
       reason: 'base_head_title_required'
     }
   }
-  if (head.toLowerCase() === base.toLowerCase()) {
+  if (head === base) {
     return {
       ok: false,
       code: 'validation',
@@ -189,23 +178,24 @@ export async function createGiteaPullRequest(
     input.useTemplate && !input.body?.trim()
       ? await readHostedPullRequestTemplate(repoPath, connectionId)
       : (input.body ?? '')
+  // Gitea has no draft field. It marks a draft by the default WIP: or [WIP] title prefix.
   const requestBody = {
     base,
     head,
-    title,
-    body,
-    ...(input.draft ? { draft: true } : {})
+    title: input.draft && !/^(wip:|\[wip\])/i.test(title) ? `WIP: ${title}` : title,
+    body
   }
 
   try {
+    const targetBaseUrl = giteaApiBaseUrlForRepo(repo)
     const raw = await requestHostedReviewJson<RawGiteaPullRequest>(
-      apiUrl(repo, `/repos/${encodedRepoPath(repo)}/pulls`),
+      apiUrl(targetBaseUrl, `/repos/${encodedRepoPath(repo)}/pulls`),
       {
         method: 'POST',
         headers: {
           Accept: 'application/json',
           'Content-Type': 'application/json',
-          ...authHeaders()
+          ...giteaAuthHeadersForBaseUrl(targetBaseUrl)
         },
         body: JSON.stringify(requestBody)
       },

@@ -14,7 +14,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { CommandDiscoveryChild } from '../acp/discovery/testing/acp-command-discovery.test-fixture'
 import { createAcpModelCatalogProbe } from '../acp/discovery/acp-model-catalog-probe'
 import { AcpAtRestCommandCatalog } from '../acp/discovery/acp-at-rest-commands'
-import { agentSessionRecordFixture } from '../native-chat/agent-session-record-test-fixture'
+import { agentSessionRecordFixture } from '../native-chat/testing/agent-session-record-test-fixture'
 import { antigravityAgySignIn } from './antigravity-chat-route'
 import { agyDiscoveryFolder, agyDiscoveryHomeArgs } from './agy-discovery-home'
 import { AGY_HOME_SKILL_FOLDERS, linkAntigravityUserSkills } from './antigravity-chat-user-skills'
@@ -225,8 +225,11 @@ it('lists API-key models without recovering turns in the Topo chat home', async 
   const child = await opened.promise
   const args = child.launch.args
   const temporary = args[args.indexOf('--gemini-dir') + 1]!
-  child.exit()
-  // Topo removes the throwaway home when the listing ends, not on a later proven exit.
+  try {
+    expect(existsSync(temporary)).toBe(true)
+  } finally {
+    child.exit()
+  }
   await vi.waitFor(() => expect(existsSync(temporary)).toBe(false))
 })
 
@@ -306,14 +309,14 @@ it('drops a settings.json model removed since the last listing from the configur
 
 it('shares only the skill directories and keeps agy config migrations in each probe', async () => {
   const host = fakeHost()
-  const orca = join(host.root, 'antigravity-agy-chat')
+  const topo = join(host.root, 'antigravity-agy-chat')
   for (const skills of ['skills', join('config', 'skills'), join('antigravity-cli', 'skills')]) {
     mkdirSync(join(host.home, skills), { recursive: true })
   }
-  await linkAntigravityUserSkills(orca, host.root, process.platform, AGY_HOME_SKILL_FOLDERS)
+  await linkAntigravityUserSkills(topo, host.root, process.platform, AGY_HOME_SKILL_FOLDERS)
   for (const [source, appData] of [
     [host.home, 'antigravity-cli'],
-    [orca, 'antigravity-acp']
+    [topo, 'antigravity-acp']
   ] as const) {
     const config = join(source, 'config')
     const privateFiles = ['hooks.json', 'mcp_config.json', '.migrated']
@@ -430,19 +433,19 @@ it('copies ~/.gemini/config/config.json into personal discovery homes only and d
   ).toBe('signedOut')
 
   // Topo-owned homes do not inherit config/config.json by default, but personal Topo-home discovery opts in.
-  const orca = join(host.root, 'antigravity-agy-chat')
-  mkdirSync(join(orca, 'config'), { recursive: true })
+  const topo = join(host.root, 'antigravity-agy-chat')
+  mkdirSync(join(topo, 'config'), { recursive: true })
   writeFileSync(
-    join(orca, 'config', 'config.json'),
+    join(topo, 'config', 'config.json'),
     JSON.stringify({ gateway: { url: 'http://127.0.0.1:4000' } })
   )
-  const folder = mkdtempSync(join(host.root, 'probe-orca-'))
-  const [, discoveryHome] = await agyDiscoveryHomeArgs(folder, orca)
+  const folder = mkdtempSync(join(host.root, 'probe-topo-'))
+  const [, discoveryHome] = await agyDiscoveryHomeArgs(folder, topo)
   expect(existsSync(join(discoveryHome!, 'config', 'config.json'))).toBe(false)
 
   const topoSpec = ANTIGRAVITY_LAUNCH_SPEC.hostBackend.specFor({
     variable: 'GEMINI_HOME',
-    path: orca
+    path: topo
   })!
   expect(topoSpec.modelDiscovery.kind).toBe('session')
   if (topoSpec.modelDiscovery.kind !== 'session') {

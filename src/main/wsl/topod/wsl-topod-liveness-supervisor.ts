@@ -1,12 +1,11 @@
 /** D2c/C6 classify watch exits against fresh running lists and guest incarnation, publishing through onChange. Boot only for visible demand; background work waits for running evidence. Use monotonic timers and reverify after resume. */
-/** D2c/C6 classify watch exits against fresh running lists and guest incarnation, publishing through onChange. Boot only for visible demand; background work waits for running evidence. Use monotonic timers and reverify after resume. */
 import type { WslTopodConnection } from './wsl-topod-connection-types'
 import { settleExitedDistroRunning } from './wsl-topod-liveness-stopping-poll'
 import { isNoBootRefusal } from './wsl-topod-connection-errors'
 import type { WslTopodConnectIntent, WslTopodConnectionStatus } from './wsl-topod-connection-status'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { recoverWslTopod, type WslTopodRecoveryReason } from './wsl-topod-liveness-recovery'
-import { confirmsRunning, gatherWslLivenessEvidence } from './wsl-topod-liveness-evidence'
+import { confirmsRunning, gatherWslLivenessEvidence, revives } from './wsl-topod-liveness-evidence'
 import {
   attachSupervisedWatch,
   cancellableWait,
@@ -14,9 +13,11 @@ import {
   ensureHolderQuietly,
   probeTopodPort,
   scheduleSupervisedHeartbeat,
+  scheduleSupervisedVerify,
   subscribeWake
 } from './wsl-topod-liveness-monitor'
 import {
+  deferSupervisedUntilRunning,
   disarmSupervised,
   isSupervisedSettling,
   isWatchOrHolderExit,
@@ -33,9 +34,7 @@ import {
   type WslLivenessEvidence,
   type WslLivenessVerdict
 } from './wsl-topod-liveness-verdict'
-import { WslTopodReconnectBackoff, wslTopodVerifyRetryDelayMs } from './wsl-topod-reconnect-backoff'
-
-const VERIFY: Trigger = { source: 'verify' }
+import { WslTopodReconnectBackoff } from './wsl-topod-reconnect-backoff'
 
 export class WslTopodLivenessSupervisor {
   private readonly supervised = new Map<string, Supervised>()
@@ -175,19 +174,17 @@ export class WslTopodLivenessSupervisor {
   }
 
   private scheduleHeartbeat(entry: Supervised): void {
-    scheduleSupervisedHeartbeat(entry, this.schedule, this.now, this.heartbeatMs, (trigger) =>
-      this.trigger(entry, trigger)
+    scheduleSupervisedHeartbeat(
+      entry,
+      this.schedule,
+      this.now,
+      this.heartbeatMs,
+      this.trigger.bind(this, entry)
     )
   }
 
   private scheduleVerify(entry: Supervised): void {
-    entry.timer?.cancel()
-    const delayMs = wslTopodVerifyRetryDelayMs(entry.verifyStreak)
-    entry.verifyStreak += 1
-    entry.timer = this.schedule(delayMs, () => {
-      entry.timer = null
-      this.trigger(entry, { source: 'verify' })
-    })
+    scheduleSupervisedVerify(entry, this.schedule, () => this.trigger(entry, { source: 'verify' }))
   }
 
   private trigger(entry: Supervised, trigger: Trigger): void {
@@ -280,17 +277,22 @@ export class WslTopodLivenessSupervisor {
         return
       case 'distro-stopped':
         return this.onDistroStopped(entry)
+      // A restarted distro, like an exited topod, relaunches only for visible work and never after an idle stop.
       case 'distro-restarted':
+      case 'topod-exited': {
         disarmSupervised(entry)
-        return this.recover(entry, 'distro-restarted')
-      case 'topod-exited':
-        disarmSupervised(entry)
-        if (!this.deps.hasUserVisibleWork(entry.distro)) {
+        const generation = entry.generation
+        const visible = await revives(this.deps, entry.distro)
+        if (entry.generation !== generation) {
+          return
+        }
+        if (!visible) {
           // Relaunch without visible demand would defeat managed topod idle exit.
           this.publish(entry, { state: 'idle', terminals: 'unverifiable' })
           return this.deps.manager.retireListener(entry.distro)
         }
-        return this.recover(entry, 'topod-exited')
+        return this.recover(entry, verdict.kind)
+      }
     }
   }
 
@@ -301,11 +303,12 @@ export class WslTopodLivenessSupervisor {
       this.publish(entry, { state: 'distro-stopped', terminals: 'exited', recovering: false })
     }
     // Read before the retire: a connect starting during it must make the deferred verify a no-op.
-    const { generation, key } = entry
+    const { generation } = entry
     await this.deps.manager.retireListener(entry.distro)
     // A confirmed stop stays down, even with visible work, until the user or a running distro (E9).
-    const verify = (): unknown => entry.generation === generation && this.trigger(entry, VERIFY)
-    this.deps.deferUntilRunning(entry.distro, `wsl-topod-liveness:${key}`, verify)
+    const verify = () =>
+      entry.generation === generation && this.trigger(entry, { source: 'verify' })
+    deferSupervisedUntilRunning(entry, this.deps, verify)
   }
 
   private async recover(entry: Supervised, reason: WslTopodRecoveryReason): Promise<void> {

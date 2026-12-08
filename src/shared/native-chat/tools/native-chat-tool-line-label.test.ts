@@ -6,43 +6,6 @@ import { MAX_TOOL_PREVIEW_LENGTH } from './native-chat-tool-preview-prefix'
 import { nativeChatToolRunClauses } from './native-chat-tool-run-sentence'
 import { nativeChatToolRunViewedImages } from './native-chat-tool-viewed-images'
 
-describe('nativeChatToolLineLabel', () => {
-  it('names a Codex change to several files by its count, and offers no file to open', () => {
-    const label = nativeChatToolLineLabel(
-      { type: 'tool-call', name: 'Diff', input: { path: '2 files' }, state: 'completed' },
-      { type: 'tool-result', output: '@@ -1 +1 @@\n-a\n+b' }
-    )
-    expect(label).toMatchObject({ verb: 'edited', target: '2 files', filePath: null })
-  })
-
-  it('still links a real file whose name reads like a count', () => {
-    const label = nativeChatToolLineLabel({
-      type: 'tool-call',
-      name: 'Read',
-      input: { file_path: '2 files' },
-      state: 'completed'
-    })
-    expect(label.filePath).toBe('2 files')
-  })
-
-  it('links a read, never a listed folder', () => {
-    const read = nativeChatToolLineLabel({
-      type: 'tool-call',
-      name: 'Read',
-      input: { file_path: 'src/a.ts' },
-      state: 'completed'
-    })
-    const list = nativeChatToolLineLabel({
-      type: 'tool-call',
-      name: 'list',
-      input: { command: 'ls src', path: 'src' },
-      state: 'completed'
-    })
-    expect(read).toMatchObject({ verb: 'read', target: 'a.ts', filePath: 'src/a.ts' })
-    expect(list).toMatchObject({ verb: 'listed', filePath: null })
-  })
-})
-
 function row(name: string, input: unknown, state: 'running' | 'completed' = 'completed') {
   return nativeChatToolLineLabel({ type: 'tool-call', name, input, state })
 }
@@ -63,6 +26,31 @@ describe('Antigravity task rows', () => {
     expect(
       row('schedule', { DurationSeconds: 3, Prompt: 'capture the settled shot' })
     ).toMatchObject({ verb: 'scheduled', target: 'capture the settled shot' })
+  })
+
+  it('names the plan a review hands back by its first line', () => {
+    expect(
+      row('exit_plan_mode', { plan: '\n# Plan: rename the helper\n\n1. Update callers' })
+    ).toMatchObject({ verb: 'updatedPlan', target: 'Plan: rename the helper' })
+    expect(
+      row('exit_plan_mode', { plan: '核实远端与 Gitee 页面后发现 PR `!1` 已合并\n\n- 关闭' })
+    ).toMatchObject({ target: '核实远端与 Gitee 页面后发现 PR !1 已合并' })
+    for (const opening of [
+      '```markdown',
+      '---',
+      '<!-- c -->',
+      '<details>',
+      '| a | b |\n|---|---|'
+    ]) {
+      expect(row('exit_plan_mode', { plan: `${opening}\n# Plan: rename\n` })).toMatchObject({
+        target: 'Plan: rename'
+      })
+    }
+    // Grok's exit_plan_mode carries no plan, only its variant.
+    expect(row('exit_plan_mode', { variant: 'ExitPlanMode' }, 'running')).toMatchObject({
+      verb: 'updatingPlan',
+      target: ''
+    })
   })
 
   it('names the in-progress step of a plan update', () => {

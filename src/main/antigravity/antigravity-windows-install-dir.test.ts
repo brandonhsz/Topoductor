@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { resolveCliCommand } from '../../shared/node-cli-command-resolution'
+import { resolveCliCommand } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { resolveAcpLaunchCommand } from '../acp/launch/acp-launch-command'
 import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
 

@@ -32,7 +32,9 @@ export function PendingCreationStatusLine({
         <span id={progressLabelId} role="status" className="tabular-nums">
           {label}
         </span>
-        <span className="tabular-nums opacity-70">{formatElapsedTime(now - entry.startedAt)}</span>
+        <span className="tabular-nums opacity-70">
+          {formatElapsedTime(now - (entry.chatHandedOffAt ?? entry.startedAt))}
+        </span>
       </div>
       {checkoutProgress ? (
         <Progress

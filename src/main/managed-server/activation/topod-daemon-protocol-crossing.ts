@@ -3,7 +3,7 @@ import {
   PREVIOUS_DAEMON_PROTOCOL_VERSIONS,
   PROTOCOL_VERSION
 } from '../../daemon/protocol/daemon-protocol-version'
-import type { TopodTerminalCensus } from '../../../shared/topod-terminal-census'
+import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 
 export type TopodDaemonProtocolFacts = {
   protocolVersion: number
@@ -33,7 +33,7 @@ export type TopodLiveDaemonCrossing =
 
 /** A counted census of live terminals from a host that predates the protocol set, so it cannot name mixed generations. */
 export function censusNeedsHostDaemonProtocols(census: TopodTerminalCensus): boolean {
-  // An uncounted census may hide in-process terminals no daemon answer can vouch for.
+  // An uncounted census is not crossed here: only force passes it, once the candidate proves no daemon alive.
   return (
     census.liveSessions !== null &&
     census.liveSessions > 0 &&

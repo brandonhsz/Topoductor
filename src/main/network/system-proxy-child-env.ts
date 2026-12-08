@@ -1,5 +1,5 @@
-import { sharedPromiseSettlementWaiters } from '../../shared/promise-settlement-waiters'
-import { normalizeProxyUrl, type NetworkProxySettings } from '../../shared/network-proxy'
+import { sharedPromiseSettlementWaiters } from '../../shared/concurrency/promise-settlement-waiters'
+import { normalizeProxyUrl, type NetworkProxySettings } from '../../shared/network/network-proxy'
 import { readNetworkProxySettings } from '../browser/network/execution-routes/browser-network-proxy-settings-source'
 import {
   applyProxyEnvToChild,

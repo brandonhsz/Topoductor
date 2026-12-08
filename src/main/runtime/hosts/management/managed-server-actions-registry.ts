@@ -8,14 +8,20 @@ import type {
   TopodManagedRollbackResult,
   TopodManagedRuntimeStatus,
   TopodManagedStopResult
-} from '../../../../shared/topod-managed-runtime'
+} from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 
 export type ManagedServerActions = {
-  status: (selector: string) => Promise<TopodManagedRuntimeStatus>
+  /** `terminalCensus: false` reports terminals as uncounted instead of asking the server. */
+  status: (
+    selector: string,
+    options?: { terminalCensus?: boolean }
+  ) => Promise<TopodManagedRuntimeStatus>
   update: (
     selector: string,
     force: boolean,
-    pastLiveTerminals?: TopodManagedPastLiveTerminals
+    pastLiveTerminals?: TopodManagedPastLiveTerminals,
+    /** With force, accepts that terminals topod runs itself end when the census cannot count them. */
+    endInProcessTerminals?: boolean
   ) => Promise<TopodManagedDeployResult>
   rollback: (selector: string) => Promise<TopodManagedRollbackResult>
   /** `acceptChangedState` restores the snapshot over state a rejected build changed. */

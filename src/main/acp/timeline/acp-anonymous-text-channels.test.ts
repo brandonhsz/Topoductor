@@ -6,7 +6,7 @@ import type { ProviderTimelineEvent } from '../../native-chat/agent-session-time
 import { AcpTimelineTranslator } from './acp-timeline-translator'
 
 function runUpdates(updates: readonly Record<string, unknown>[]) {
-  const overlay = new AcpHistoryJournalOverlay('epoch-1')
+  const overlay = new AcpHistoryJournalOverlay()
   const translator = new AcpTimelineTranslator({
     sessionId: 'sess-1',
     dialect: ANTIGRAVITY_ACP_DIALECT

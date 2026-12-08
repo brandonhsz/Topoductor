@@ -1,4 +1,4 @@
-import { createNonSecureContextUuid } from '../../../../../shared/non-secure-context-uuid'
+import { createNonSecureContextUuid } from '../../../../../shared/identifiers/non-secure-context-uuid'
 import type { TopoMcpServer, TopoMcpValue } from '../../../../../shared/mcp/topo-mcp-server-types'
 import {
   isTopoMcpEntryKey,

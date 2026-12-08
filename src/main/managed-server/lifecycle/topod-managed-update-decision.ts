@@ -1,5 +1,10 @@
-import { compareAppVersions, isValidAppVersion } from '../../../shared/app-version'
+import {
+  compareAppVersions,
+  isValidAppVersion
+} from '../../../shared/app-lifecycle/identity/app-version'
+import type { TopodManagedPastLiveTerminals } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
+import type { TopodUpdateForce } from '../activation/topod-update-plan'
 import {
   refuseTopodHostDowngrade,
   type TopodHostVersionRefusal
@@ -59,6 +64,22 @@ export function planTopodUpdateForIntent(
   }
   const { rolledBackFrom: _retried, ...record } = input.record
   return planManagedTopodAutoUpdate({ ...input, record, failedBefore: false })
+}
+
+/** Full force over an uncounted census ends terminals topod runs itself, so it needs a confirmation, never a bare force. */
+export function managedTopodUpdateForce(input: {
+  force?: boolean
+  pastLiveTerminals?: TopodManagedPastLiveTerminals
+  /** The caller confirmed terminals topod runs itself end, as CLI `--force --yes` does. */
+  endInProcessTerminals?: boolean
+}): TopodUpdateForce | undefined {
+  if (input.pastLiveTerminals) {
+    return input.pastLiveTerminals.uncounted ? true : 'live-terminals'
+  }
+  if (!input.force) {
+    return input.force
+  }
+  return input.endInProcessTerminals === true ? true : 'live-terminals'
 }
 
 export function admitTopodRecordForIntent(
@@ -122,4 +143,15 @@ export function availableManagedTopodUpdate(input: {
     failedBefore: false
   })
   return plan.action === 'update' ? candidateVersion : null
+}
+
+/** Update anyway was confirmed over one incumbent build; a build activated since then voids it. */
+export function admitConfirmedIncumbent(
+  admit: (record: TopodActivationRecord, candidateVersion: string) => string | null,
+  incumbentVersion: string | null
+): (record: TopodActivationRecord, candidateVersion: string) => string | null {
+  return (record, candidateVersion) =>
+    record.active !== incumbentVersion
+      ? "This host's server changed since the update was confirmed. Review it and update again."
+      : admit(record, candidateVersion)
 }

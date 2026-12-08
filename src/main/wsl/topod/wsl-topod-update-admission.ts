@@ -2,8 +2,9 @@
 import {
   TOPOD_HOST_NEWER_DEFERRAL_CODE,
   TOPOD_UPDATE_WSL_MOVE_RUNNING_CODE,
-  type WslHostDeferredUpdate
-} from '../../../shared/wsl-host-types'
+  type WslHostDeferredUpdate,
+  type WslHostPastLiveTerminals
+} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { refuseTopodHostDowngrade } from '../../managed-server/activation/topod-host-version-admission'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
@@ -11,6 +12,7 @@ import { readTopodActivationRecord } from '../../managed-server/activation/topod
 import { readTopodActivationTransaction } from '../../managed-server/activation/topod-activation-transaction-store'
 import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/topod-managed-auto-update'
 import {
+  managedTopodUpdateForce,
   topodUpdateSkipRefusal,
   planTopodUpdateForIntent,
   type ManagedTopodAutoUpdatePlan,
@@ -23,9 +25,19 @@ import {
   type TopodUpdateFailureHost
 } from '../../managed-server/lifecycle/topod-managed-update-failure-memory'
 import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../../managed-server/activation/topod-installed-activation'
-import type { TopodSlotOptions } from '../../managed-server/activation/topod-recovery-slot'
+import {
+  topodSlotDir,
+  slotProvenStopped,
+  type TopodSlotOptions
+} from '../../managed-server/activation/topod-recovery-slot'
 import { adoptRunningTopodVersion } from '../../managed-server/activation/topod-running-version-adoption'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
+import type { TopodUpdateForce } from '../../managed-server/activation/topod-update-plan'
+import {
+  isForceableTopodDeferral,
+  managedTopodDeployPolicy
+} from '../../managed-server/lifecycle/topod-managed-runtime-context'
+import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 
 type WslTopodReadyLaunch = Extract<WslTopodLaunch, { outcome: 'ready' }>
 
@@ -52,7 +64,8 @@ export async function admitWslTopodUpdate(args: {
   moveRunning?: boolean
 }): Promise<WslTopodUpdateAdmission> {
   const { record, candidateVersion, appVersion } = args
-  if (!record.active) {
+  const incumbent = record.active
+  if (!incumbent) {
     return { action: 'deploy', record }
   }
   const failure = topodUpdateFailureThisLaunch(args.host)
@@ -66,7 +79,19 @@ export async function admitWslTopodUpdate(args: {
   if (!heldForMove && (plan.action !== 'skip' || plan.reason === 'current')) {
     return { action: 'deploy', record }
   }
-  const adopted = await adoptRunningTopodVersion(args.slot, record, candidateVersion)
+  const adopted = await adoptRunningTopodVersion(args.slot, record, candidateVersion).catch(
+    async (error: unknown) => {
+      // An incumbent proven dead and unable to start has nothing to keep serving; deploy re-plans (#52171).
+      const dir = (version: string): string => topodSlotDir(args.slot, version)
+      const stopped = await slotProvenStopped(args.slot, dir(incumbent), [
+        dir(candidateVersion)
+      ]).catch(() => false)
+      if (!stopped) {
+        throw error
+      }
+      return null
+    }
+  )
   if (!adopted) {
     // Nothing active any more: deploy on the record the wake read; its fenced admission re-plans.
     return { action: 'deploy', record: await readTopodActivationRecord(args.slot) }
@@ -195,4 +220,49 @@ export async function readRestoredWslTopodRecord(
   }
   const record = await readTopodActivationRecord(slot).catch(() => null)
   return record?.active === incumbent ? record : null
+}
+
+/**
+ * Passing live terminals stays an Update (its admission keeps refusing a newer Topo's host) and
+ * passes only a counted census; only a confirmed Update anyway passes an uncounted one, and plain
+ * Force defers that back to the confirm.
+ */
+export function wslTopodDeployForce(
+  intent: TopodUpdateIntent,
+  pastLiveTerminals: WslHostPastLiveTerminals | undefined
+): TopodUpdateForce | undefined {
+  if (pastLiveTerminals) {
+    return managedTopodUpdateForce({ pastLiveTerminals })
+  }
+  return intent === 'force' ? 'live-terminals' : undefined
+}
+
+/** SSH's deploy policy for this intent, with the force passing live terminals implies. */
+export function wslTopodDeployPolicy(
+  ...[context, appVersion, intent, pastLiveTerminals]: Parameters<typeof managedTopodDeployPolicy>
+): ReturnType<typeof managedTopodDeployPolicy> & { force: TopodUpdateForce | undefined } {
+  return {
+    ...managedTopodDeployPolicy(context, appVersion, intent, pastLiveTerminals),
+    force: wslTopodDeployForce(intent, pastLiveTerminals)
+  }
+}
+
+/** A deferred deploy as the host row shows it, with whether its census counted no chats. */
+export async function wslTopodDeferredUpdate(
+  slot: TopodSlotOptions,
+  deployed: { code: string; reason: string; fullVersion: string; forceable?: true },
+  appVersion: string,
+  incumbent: { version: string | null; census: TopodTerminalCensus | undefined }
+): Promise<WslHostDeferredUpdate> {
+  return {
+    candidateVersion: deployed.fullVersion,
+    code: await wslTopodDeferralCode(slot, deployed, appVersion),
+    reason: deployed.reason,
+    incumbentVersion: incumbent.version,
+    forceable:
+      isForceableTopodDeferral(deployed) || deployed.code === TOPOD_ACTIVATION_POLICY_REFUSED_CODE,
+    // Only a counted zero lets passing live terminals proceed; older servers report no chat count.
+    ...(incumbent.census?.chatSessions === 0 ? { countedNoChats: true as const } : {}),
+    ...(incumbent.census?.incumbentStopped ? { incumbentStopped: true as const } : {})
+  }
 }

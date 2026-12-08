@@ -1,4 +1,4 @@
-import { isWslHostTopodProcess } from '../../../ipc/wsl-guest-windows-drive-path'
+import { isWslHostTopodProcess } from '../../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { resolveGuestNativeAgentCommand } from '../../../codex-cli/command'
 import {
   isWindowsOnlyAgentCommand,
@@ -10,7 +10,7 @@ import {
   getTuiAgentLaunchCommand,
   TUI_AGENT_CONFIG
 } from '../../../../shared/agent-launch/catalog/tui-agent-config'
-import { getTopoCliCommandNameForPlatform } from '../../../../shared/topo-cli-command-name'
+import { getTopoCliCommandNameForPlatform } from '../../../../shared/cli/topo-cli-command-name'
 import { hasExplicitTuiLaunchCommand } from '../../../../shared/agent-launch/startup/tui-agent-launch-command-override'
 import {
   quoteStartupArg,
@@ -112,7 +112,7 @@ function resolveWslHostStockProgram(
       throw windowsOnlyRefusal(required, name, agent)
     }
   }
-  // Wrapper launches (Agent Teams runs Topo's CLI as `topo` or `topo-ide`) keep their command.
+  // Wrapper launches (Agent Teams runs Topo's CLI as `orca` or `topo-ide`) keep their command.
   if (
     program !== config.detectCmd ||
     getTuiAgentDetectCommands(config).includes(getTopoCliCommandNameForPlatform(platform))

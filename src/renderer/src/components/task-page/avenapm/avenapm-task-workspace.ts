@@ -1,4 +1,4 @@
-import { getLinkedWorkItemWorkspaceName } from '../../../../../shared/workspace-name'
+import { getLinkedWorkItemWorkspaceName } from '../../../../../shared/workspace/naming/workspace-name'
 import type { AvenaPMTask } from '../../../../../shared/avenapm/avenapm-types'
 
 function ticketNumber(shortId: string | null): number {

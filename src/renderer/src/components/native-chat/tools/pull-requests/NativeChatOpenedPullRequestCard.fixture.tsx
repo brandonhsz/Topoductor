@@ -5,7 +5,7 @@ import type { NativeChatOpenedPullRequest } from '../../../../../../shared/nativ
 const pullRequest: NativeChatOpenedPullRequest = {
   provider: 'github',
   url: 'https://github.com/brandonhsz/Topoductor/pull/3',
-  slug: { owner: 'brandonhsz', repo: 'topo' },
+  slug: { owner: 'stablyai', repo: 'topo' },
   number: 3
 }
 
@@ -23,4 +23,22 @@ export const hideShown = defineFixture({
   width: 560,
   render: () => <NativeChatOpenedPullRequestCard pullRequests={[pullRequest]} />,
   interact: focusHide
+})
+export const severalOpened = defineFixture({
+  width: 560,
+  render: () => (
+    <NativeChatOpenedPullRequestCard
+      pullRequests={[
+        pullRequest,
+        { ...pullRequest, url: 'https://github.com/brandonhsz/Topoductor/pull/4', number: 4 },
+        {
+          provider: 'github',
+          url: 'https://github.com/stablyai/website/pull/12',
+          slug: { owner: 'stablyai', repo: 'website' },
+          number: 12
+        }
+      ]}
+    />
+  ),
+  interact: (frame) => frame.querySelector<HTMLButtonElement>('button[aria-expanded]')?.click()
 })

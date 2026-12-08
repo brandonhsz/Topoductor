@@ -1,7 +1,10 @@
 #!/usr/bin/env node
 
 import { spawn, spawnSync } from 'node:child_process'
+import { existsSync } from 'node:fs'
+import path from 'node:path'
 import { resolvePnpmCliInvocation } from '../../tool-invocation/pnpm-cli-invocation.mjs'
+import { forwardSynchronousChildFailure } from '../../synchronous-child-process-result.mjs'
 
 if (process.platform === 'win32') {
   runNodeScript('config/scripts/native-build/windows/build-windows-cli-launcher.mjs')
@@ -17,6 +20,24 @@ if (process.platform === 'linux') {
 if (process.platform !== 'darwin') {
   console.log(`[native-build] no macOS native computer build required on ${process.platform}`)
   process.exit(0)
+}
+
+if (process.env.TOPO_REUSE_MACOS_NATIVE_HELPERS === '1') {
+  const repoRoot = path.resolve(import.meta.dirname, '../../../..')
+  const cachedOutputs = [
+    'native/computer-use-macos/.build/release/topo-computer-use-macos',
+    'native/computer-use-macos/.build/release/Topo Computer Use.app/Contents/MacOS/topo-computer-use-macos',
+    'native/fan-control-macos/.build/release/topo-fan-control',
+    'native/keyboard-layout-macos/.build/release/topo-keyboard-layout',
+    'native/menu-bar-macos/.build/release/Topo Menu Bar.app/Contents/MacOS/topo-menu-bar',
+    'native/notification-status-macos/.build/release/topo-notification-status',
+    'native/process-footprint-macos/.build/release/topo-process-footprint',
+    'native/socket-owner-macos/.build/release/topo-socket-owner'
+  ]
+  if (cachedOutputs.every((rel) => existsSync(path.join(repoRoot, rel)))) {
+    console.log('[native-build] reusing cached macOS native helpers')
+    process.exit(0)
+  }
 }
 
 // Each compiler tree needs its own group so cancellation reaches Swift descendants.
@@ -47,7 +68,9 @@ const exitCodes = await Promise.all(
     'build:keyboard-layout-macos',
     'build:notification-status-macos',
     'build:process-footprint-macos',
-    'build:fan-control-macos'
+    'build:fan-control-macos',
+    'build:menu-bar-macos',
+    'build:socket-owner-macos'
   ].map((scriptName) => runPnpmScript(scriptName))
 )
 clearTimeout(forceTimer)
@@ -205,10 +228,5 @@ function pipePrefixed(stream, label, target) {
 
 function runNodeScript(scriptPath) {
   const result = spawnSync(process.execPath, [scriptPath], { stdio: 'inherit' })
-  if (result.signal) {
-    process.kill(process.pid, result.signal)
-  }
-  if (result.status !== 0 || result.error) {
-    process.exit(result.status ?? 1)
-  }
+  forwardSynchronousChildFailure(result)
 }

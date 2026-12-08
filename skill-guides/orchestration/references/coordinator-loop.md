@@ -6,10 +6,10 @@ A Task needs a Run, so create one first. Workers editing the same files at once
 need separate workspaces.
 
 ```text
-TOPO orchestration run-create --objective "<goal>"
-TOPO orchestration task-create --spec "<dependent work>" --deps <json_array>
-TOPO orchestration task-list --ready --brief
-TOPO orchestration worker-start --task <task_id> --worktree current --agent codex
+TOPO orchestration run-create --environment local --objective "<goal>"
+TOPO orchestration task-create --environment local --spec "<dependent work>" --deps <json_array>
+TOPO orchestration task-list --environment local --ready --brief
+TOPO orchestration worker-start --environment local --task <task_id> --worktree current --agent <agent>
 ```
 
 On every wake, start the Tasks `task-list --ready` shows.

@@ -1,5 +1,5 @@
-import type { AgentSessionModelOption } from '../../../shared/agent-session/agent-session-wire'
-import type { AntigravityChatAuthConfig } from '../../../shared/antigravity-chat-auth-config'
+import type { AntigravityChatAuthConfig } from '../../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
+import type { AgentSessionModelOption } from '../../../shared/agent-session/options/model-catalog/agent-session-model-option'
 import type { InitializeResponse } from '../generated/acp-protocol.generated'
 
 /** Model discovery never authenticates interactively. */
@@ -41,6 +41,8 @@ export type AcpSessionModelDiscovery = {
   ): string[] | Promise<string[]>
   /** Models follow the account, not the project, so the session runs in a private folder. */
   inPrivateFolder?: true
+  /** Starting the agent is heavy, so it lists only when a picker asks, never in warm-up. */
+  listsOnDemand?: true
   /** Removes a listing session, after its process exits, from an agent that can't delete sessions
    *  over ACP. */
   discardSession?(session: AcpListingSession): Promise<void>

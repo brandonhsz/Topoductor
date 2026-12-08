@@ -1,6 +1,6 @@
 import { parse as parseJson, type ParseError } from 'jsonc-parser'
 import { z } from 'zod'
-import { findOptionOccurrence } from '../../shared/command-option-occurrence'
+import { findOptionOccurrence } from '../../shared/cli/command-option-occurrence'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { ANTIGRAVITY_VALUE_OPTIONS } from '../../shared/source-control/ai/generation/antigravity-recipe-options'
 import { compactRecipeOptions } from '../../shared/source-control/ai/generation/commit-message-generation-options'

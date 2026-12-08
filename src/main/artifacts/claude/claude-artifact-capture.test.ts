@@ -2,10 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSyn
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  structuredAgentSessionPaneKey,
-  structuredAgentSessionTabId
-} from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
 import { ClaudeArtifactCapture, claudeArtifactSurfaceForPane } from './claude-artifact-capture'
 import {
   ClaudeArtifactCaptureQueue,
@@ -200,7 +197,7 @@ describe('ClaudeArtifactCapture', () => {
 
   it('never reads files for claude-viewer artifacts and marks them not-applicable', async () => {
     const { capture, index, queue } = await setup()
-    const chatPane = structuredAgentSessionPaneKey(structuredAgentSessionTabId('chat-1'), 'chat-1')
+    const chatPane = chatPaneKey('chat-1')
 
     await capture.capturePostToolUse(
       'claude',
@@ -289,11 +286,7 @@ describe('ClaudeArtifactCapture from structured chat sessions', () => {
 
 describe('claudeArtifactSurfaceForPane', () => {
   it('names structured chat panes chat and PTY panes terminal', () => {
-    expect(
-      claudeArtifactSurfaceForPane(
-        structuredAgentSessionPaneKey(structuredAgentSessionTabId('s-1'), 's-1')
-      )
-    ).toBe('chat')
+    expect(claudeArtifactSurfaceForPane(chatPaneKey('s-1'))).toBe('chat')
     expect(claudeArtifactSurfaceForPane('tab-1:0')).toBe('terminal')
   })
 })

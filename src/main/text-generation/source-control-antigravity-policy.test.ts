@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { createFakeSpawnedChild } from '../../shared/__fixtures__/fake-spawned-child'
 import { planCommitMessageGeneration } from '../../shared/source-control/ai/generation/commit-message-plan'
+import { generationArgumentText } from '../../shared/source-control/ai/generation/generation-argument'
 import type { SpawnSourceControlAgent } from './source-control-text-generation-types'
-import { prepareSourceControlReadOnlyPlan } from './source-control-read-only-policy'
+import { prepareSourceControlReadOnlyPlan } from './policies/source-control-read-only-policy'
 
 function helpProbeSpawner(helpText: string): SpawnSourceControlAgent {
   return () => {
@@ -62,7 +63,7 @@ describe('prepareSourceControlReadOnlyPlan for Antigravity', () => {
     const args = prepared.args
     const settingsIndex = args.indexOf('--settings')
     expect(settingsIndex).toBeGreaterThan(args.indexOf('--print='))
-    expect(JSON.parse(args[settingsIndex + 1])).toEqual({
+    expect(JSON.parse(generationArgumentText(args[settingsIndex + 1]))).toEqual({
       agentMode: '',
       toolPermission: 'strict',
       allowNonWorkspaceAccess: false,
@@ -222,7 +223,7 @@ describe('prepareSourceControlReadOnlyPlan for Antigravity', () => {
     const settingsIndex = args.indexOf('--settings')
     expect(settingsIndex).toBeGreaterThan(-1)
     expect(settingsIndex).toBeLessThan(args.indexOf('--'))
-    expect(JSON.parse(args[settingsIndex + 1])).toEqual({
+    expect(JSON.parse(generationArgumentText(args[settingsIndex + 1]))).toEqual({
       toolPermission: 'strict',
       allowNonWorkspaceAccess: false,
       permissions: {
@@ -262,7 +263,7 @@ describe('prepareSourceControlReadOnlyPlan for Antigravity', () => {
     }).result
     const args = prepared.args
     const settingsIndex = args.indexOf('--settings')
-    expect(JSON.parse(args[settingsIndex + 1])).toEqual({
+    expect(JSON.parse(generationArgumentText(args[settingsIndex + 1]))).toEqual({
       agentMode: '',
       toolPermission: 'request-review',
       allowNonWorkspaceAccess: true,

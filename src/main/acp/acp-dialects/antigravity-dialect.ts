@@ -224,6 +224,12 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
       isCorruptedThoughtSignatureError(error)
     )
   },
+  // agy can report session loss as a reply notice and then end the prompt normally.
+  sessionLostNotice: (notice) =>
+    notice.includes(REBUILD_FAILED) ||
+    isAntigravityMissingPlanModelError(notice) ||
+    isAntigravityUnknownPlaceholderModelError(notice) ||
+    isCorruptedThoughtSignature(notice),
   replacesPoisonedSession: (error) =>
     isPoisonedModelError(error) || isCorruptedThoughtSignatureError(error),
   sessionLossNeedsResume: isCorruptedThoughtSignatureError,
@@ -239,6 +245,7 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
   notification: (method, params, at) =>
     antigravityChildUpdate(method, params) ??
     acpReplyNoticeFailure(method, params, FAILURE_NOTICE, {}, (n) => noticeFailure(n, at), {
+      provisional: true,
       unkeyedOnly: true
     }),
   promptFailure: (error, at) => {
@@ -252,7 +259,13 @@ export const ANTIGRAVITY_ACP_DIALECT: AcpDialect = {
       ? { stopReason: 'error', providerFailure: true, failureFrame: verificationFrame }
       : undefined
   },
-  providerRetry: (text) => RETRY_NOTICE.exec(text)?.[1],
+  providerRetry: (update) => {
+    const cause =
+      update.sessionUpdate === 'agent_message_chunk' && update.content.type === 'text'
+        ? RETRY_NOTICE.exec(update.content.text)?.[1]
+        : undefined
+    return cause === undefined ? undefined : { cause }
+  },
   // Avoid using the full command line as the tool name.
   toolName: (update) => (update.kind === 'execute' ? 'execute' : undefined),
   builtinCommands: () => (command, reported) =>

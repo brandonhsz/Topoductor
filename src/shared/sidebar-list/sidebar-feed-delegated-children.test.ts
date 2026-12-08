@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { LOCAL_EXECUTION_HOST_ID } from '../execution-host'
-import type { Repo } from '../repo-types'
+import { LOCAL_EXECUTION_HOST_ID } from '../execution-host/execution-host'
+import type { Repo } from '../repository/repo-types'
 import { NO_WORKSPACE_ROW_FILTERS } from '../workspace-view/workspace-row-filters'
 import type { WorktreeLineage, WorktreeLineageOrigin } from '../worktree/lineage-types'
 import type { Worktree } from '../worktree/types'
-import { normalizePairedServerRow } from './paired-server-rows'
-import type { SidebarFeedDomains } from './sidebar-feed-domains'
-import { buildSidebarFeedRows, type SidebarFeedView } from './sidebar-feed-rows'
-import { buildWorkspaceRows } from './workspace-rows'
+import { normalizePairedServerRow } from './feed-facts/paired-server-rows'
+import type { SidebarFeedDomains } from './feed/sidebar-feed-domains'
+import { buildSidebarFeedRows, type SidebarFeedView } from './feed/sidebar-feed-rows'
+import { buildWorkspaceRows } from './feed-facts/workspace-rows'
 
 function worktree(path: string): Worktree {
   return {

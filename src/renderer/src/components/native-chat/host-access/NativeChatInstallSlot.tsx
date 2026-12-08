@@ -8,7 +8,7 @@ import {
   useManagedRuntimeInstall,
   type ManagedRuntimeInstallObservation
 } from '@/runtime/hosts/installation/use-managed-runtime-install'
-import type { ManagedRuntimeInstallState } from '../../../../../shared/managed-runtime-install'
+import type { ManagedRuntimeInstallState } from '../../../../../shared/agent-launch/installation/managed-runtime-install'
 import { NativeChatInstallStrip } from './NativeChatInstallStrip'
 import {
   NativeChatSignInStrip,
@@ -48,8 +48,6 @@ export function useNativeChatInstallSlot(
   unavailableHint: string | undefined
   /** How this Antigravity chat signs in on its host; null for every other chat. */
   antigravityAuth: NativeChatAntigravityAuthTarget | null
-  /** The host already runs this chat, which proves its login. */
-  sessionActive: boolean
 } {
   const t = useTranslate()
   const ownLogin = useStructuredAgentSessionOwnLogin(props.sessionId, props.target)
@@ -71,8 +69,7 @@ export function useNativeChatInstallSlot(
     signIn,
     sendBlockedReason: unavailableHint ?? installSlotSendBlockedReason(slot, agentLabel, t),
     unavailableHint,
-    antigravityAuth: antigravity ? { host: props.target, ownLogin } : null,
-    sessionActive
+    antigravityAuth: antigravity ? { host: props.target, ownLogin } : null
   }
 }
 
@@ -118,14 +115,15 @@ function installSlotSendBlockedReason(
 export function NativeChatInstallSlot(props: {
   install: { slot: NativeChatInstallSlotState; signIn: NativeChatSignInStripState | null }
   agentLabel: string
+  /** A new bot's setup card offers the install and the sign-in itself. */
+  inCard?: boolean
 }): React.JSX.Element | null {
   const { slot, signIn } = props.install
-  const strip =
-    slot.kind === 'install' && slot.layout === 'strip' ? (
-      <NativeChatInstallStrip slot={slot} agentLabel={props.agentLabel} />
-    ) : signIn ? (
-      <NativeChatSignInStrip state={signIn} agentLabel={props.agentLabel} />
-    ) : null
+  const strip = props.inCard ? null : slot.kind === 'install' && slot.layout === 'strip' ? (
+    <NativeChatInstallStrip slot={slot} agentLabel={props.agentLabel} />
+  ) : signIn ? (
+    <NativeChatSignInStrip state={signIn} agentLabel={props.agentLabel} />
+  ) : null
   if (!strip) {
     return null
   }

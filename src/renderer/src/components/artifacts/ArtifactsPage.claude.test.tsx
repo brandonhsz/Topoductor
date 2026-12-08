@@ -21,7 +21,7 @@ const mocks = vi.hoisted<PageMocks>(() => ({
   activeTarget: { kind: 'local' }
 }))
 
-vi.mock('@/components/confirmation-dialog-context', () => ({
+vi.mock('@/components/dismiss/confirmation/confirmation-dialog-context', () => ({
   useConfirmationDialog: () => mocks.confirm
 }))
 vi.mock('@/components/ui/tooltip', () => ({
@@ -164,7 +164,8 @@ describe('ArtifactsPage with Claude artifacts', () => {
     serve({ local: { '': { records: [record('ClaudeFirst00001', 'Primera')] } } })
     mocks.confirm.mockResolvedValueOnce(false).mockResolvedValueOnce(true)
     render(<ArtifactsPage />)
-    const row = await screen.findByRole('button', { name: /Primera/ })
+    const name = await screen.findByRole('button', { name: 'Primera' })
+    const row = name.closest<HTMLElement>('.grid')!
 
     const deleteFromMenu = async (): Promise<void> => {
       await userEvent.click(within(row).getByRole('button', { name: 'Artifact actions' }))

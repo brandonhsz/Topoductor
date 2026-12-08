@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
-import type { ProviderRateLimits, RateLimitBucket } from '../../../../shared/rate-limit-types'
-import { getUsageHeadlineSection } from './UsageRosterPanel'
+import type {
+  ProviderRateLimits,
+  RateLimitBucket
+} from '../../../../shared/agent-usage/rate-limits/rate-limit-types'
+import { getUsageHeadlineSection } from './usage/usage-headline-sections'
 
 vi.mock('@/i18n/i18n', () => ({
   i18n: { language: 'en' },

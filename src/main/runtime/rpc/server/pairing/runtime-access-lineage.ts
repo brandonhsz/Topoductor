@@ -1,7 +1,7 @@
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 import { runtimeAccessOf, type DeviceEntry } from './device-entry'
 import { callerScopeOf, devicePrincipalOf } from './device-principal'
-import type { LimitedPairedAccess, RpcCallerScope } from '../../rpc-caller-scope'
+import type { LimitedPairedAccess, RpcCallerScope } from '../../callers/rpc-caller-scope'
 
 function ancestorsOf(device: DeviceEntry, devices: readonly DeviceEntry[]): DeviceEntry[] {
   const chain: DeviceEntry[] = []
@@ -82,7 +82,8 @@ export function limitedPairedAccessOf(
 
 export function pairedCallerScopeOf(
   device: DeviceEntry,
-  devices: readonly DeviceEntry[] = [device]
+  devices: readonly DeviceEntry[] = [device],
+  hasUpgradeOrigin = false
 ): RpcCallerScope {
-  return callerScopeOf(device, limitedPairedAccessOf(device, devices))
+  return callerScopeOf(device, hasUpgradeOrigin, limitedPairedAccessOf(device, devices))
 }

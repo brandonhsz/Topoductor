@@ -3,11 +3,11 @@ import {
   type ManagedTopodAutoUpdateSkip
 } from './topod-managed-update-decision'
 import { TopodCrashLoopError } from './topod-managed-crash-loop'
-import { materializeTopodArtifact } from '../../topod/topod-artifact-materializer'
+import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import {
   TopodArtifactsUnavailableError,
   TopodHostUnsupportedError
-} from '../../topod/topod-host-unavailable'
+} from '../../topod/diagnostics/topod-host-unavailable'
 import { findIncompleteManagedTopodMigration } from './topod-managed-migration-status'
 import { TOPOD_ACTIVATION_FENCE_BUSY_CODE } from '../activation/topod-activation-fence-hold'
 import { resolveLinkedTopodContext } from './topod-managed-runtime-context'
@@ -31,7 +31,9 @@ const WAITING_CODES: ReadonlySet<string> = new Set<
   'topod_update_terminal_census_unavailable',
   'topod_update_strands_live_terminals',
   'topod_update_daemon_protocol_unverifiable',
-  'topod_update_ends_in_process_terminals'
+  'topod_update_ends_in_process_terminals',
+  'topod_update_chats_running',
+  'topod_update_chats_uncounted'
 ])
 
 /** Temporary deferrals retry on later connects; interrupted activations require recovery. */
@@ -39,7 +41,7 @@ export function isWaitingTopodUpdateDeferral(code: string): boolean {
   return WAITING_CODES.has(code)
 }
 
-export function autoUpdateManagedTopodEnvironment(
+export async function autoUpdateManagedTopodEnvironment(
   userDataPath: string,
   args: {
     environmentId: string
@@ -49,7 +51,7 @@ export function autoUpdateManagedTopodEnvironment(
     onUpdating: () => void
   }
 ): Promise<ManagedTopodAutoUpdateOutcome> {
-  return withManagedTopodLifecycle(userDataPath, args.environmentId, async (managed) => {
+  return await withManagedTopodLifecycle(userDataPath, args.environmentId, async (managed) => {
     // Restarting during migration would race cutover staging.
     if (findIncompleteManagedTopodMigration(userDataPath, managed.environment.id)) {
       return { outcome: 'skipped', reason: 'migrating' }
@@ -126,8 +128,4 @@ export function bundledManagedTopodVersion(target: TopodTarget): Promise<string 
     bundledVersions.set(target, version)
   }
   return version
-}
-
-export function resetBundledTopodVersionsForTests(): void {
-  bundledVersions.clear()
 }
