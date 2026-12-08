@@ -3,6 +3,7 @@ import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { getDockAttentionSearchEntry } from './dock-attention-search-entry'
 
 const getNotificationsCatalog = createLocalizedCatalog(() => [
   {
@@ -127,30 +128,7 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
       ...translateSearchKeyword('auto.components.settings.notifications.search.mute', 'mute')
     ]
   },
-  {
-    title: translate(
-      'auto.components.settings.notifications.search.dockAttention',
-      'Dock and Taskbar Attention'
-    ),
-    description: translate(
-      'auto.components.settings.notifications.search.dockAttentionDescription',
-      'Bounce the Dock icon on macOS, or flash the taskbar on Windows and Linux, when an agent finishes or needs you.'
-    ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.dock', 'dock'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.bounce', 'bounce'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.taskbar', 'taskbar'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.flash', 'flash'),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.a2ab73b325',
-        'attention'
-      )
-    ]
-  },
+  getDockAttentionSearchEntry(),
   {
     title: translate(
       'auto.components.settings.notifications.search.8eeee85a4f',
@@ -259,6 +237,21 @@ const getNotificationsCatalog = createLocalizedCatalog(() => [
     keywords: [
       ...translateSearchKeyword('settings.notifications.perfNotices.search.tabs', 'tabs'),
       ...translateSearchKeyword('settings.notifications.perfNotices.search.memory', 'memory')
+    ]
+  },
+  {
+    title: translate(
+      'settings.notifications.perfNotices.topoChatHistory.label',
+      'Large chat history'
+    ),
+    description: translate(
+      'settings.notifications.perfNotices.topoChatHistory.description',
+      'Suggest deleting Topo chats with their workspace when chat history grows large.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.chat', 'chat'),
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.history', 'history'),
+      ...translateSearchKeyword('settings.notifications.perfNotices.search.disk', 'disk')
     ]
   },
   {

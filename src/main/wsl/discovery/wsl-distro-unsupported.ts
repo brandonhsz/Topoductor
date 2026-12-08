@@ -6,6 +6,7 @@ import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-un
 import { TopodHostGlibcUnsupportedError } from '../../managed-server/lifecycle/topod-runtime-target'
 import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/topod-remote-node-runtime-report'
 import { wslHostAddRefusalText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { isWslDistroNotFoundText } from '../../../shared/terminal/pty/lifecycle/wsl-distro-not-found-output'
 
 /** Keeps TopodHostUnsupportedError's name, so callers that classify by name still see it. */
 export class WslDistroVersion1Error extends TopodHostUnsupportedError {
@@ -20,11 +21,8 @@ export class WslDistroNotRegisteredError extends TopodHostUnsupportedError {
   }
 }
 
-// wsl.exe localizes its sentence but not the error code that newer builds print after it.
-const DISTRO_NOT_FOUND = /WSL_E_DISTRO_NOT_FOUND|There is no distribution with the supplied name/i
-
 export function isWslDistroNotFoundFailure(error: unknown): boolean {
-  return error instanceof Error && DISTRO_NOT_FOUND.test(error.message)
+  return error instanceof Error && isWslDistroNotFoundText(error.message)
 }
 
 /** Rethrows wsl.exe's missing-distro failure as the refusal that says how to fix it. */

@@ -1,6 +1,8 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { startTopodWithHost } from '../topod/host-lifecycle/topod-lifecycle'
 import type { TopodHandle, TopodOptions } from '../topod/serve-startup/topod-start-contract'
+import type { Store } from '../persistence/loading-store/store'
+import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { activateBackendServices } from './service-composition'
 import { BackendCoreProfileShutdown } from './core-profile-shutdown'
 
@@ -11,6 +13,8 @@ export type BackendCoreHost = {
   prepareCliLauncher(): Promise<void>
   prepareSecrets(userDataPath: string): Promise<void>
   runQuitHandlers(): void
+  onProgress?(stage: string): void
+  exposeRuntime?(runtime: TopoRuntimeService, store: Store): void
 }
 
 export async function startBackendCore(host: BackendCoreHost): Promise<TopodHandle> {

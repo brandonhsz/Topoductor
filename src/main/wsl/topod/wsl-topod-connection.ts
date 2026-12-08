@@ -22,14 +22,15 @@ import {
 } from './wsl-topod-connection-status'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { defaultWslTopodEnvironmentId, deployAndLaunchWslTopod } from './wsl-topod-deploy'
-import type { WslTopodConnectDeployOptions, WslTopodLaunch } from './wsl-topod-launch-contract'
+import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
 import { resolveWslTopodPairing } from './wsl-topod-pairing-identity'
+import * as pairing from './wsl-topod-connect-pairing'
 import { trackWslTopodHostEnvironment } from './wsl-topod-host-environments'
 import { listenWslTopodStdioBridgeOnPreferredPort } from './wsl-topod-stdio-bridge'
 import { wslConnectDeploySpawns } from './wsl-topod-connect-stop-fence'
 
-export type WslTopodConnectOptions = WslTopodConnectDeployOptions & {
+export type WslTopodConnectOptions = pairing.WslConnectPairingOptions & {
   environmentId?: string
   label?: string
   /** Rebinds a port a persisted pairing offer already names; 0 or absent picks a free one. */
@@ -70,7 +71,7 @@ export class WslTopodConnectionManager {
     const key = wslDistroHolderKey(name)
     const pending = this.inFlight.get(key)
     if (pending) {
-      if (!options.intent && (!pending.noBoot || options.requireRunning)) {
+      if (pairing.joinsPendingConnect(options) && (!pending.noBoot || options.requireRunning)) {
         return joinUnlessRefused(pending.promise, options, () => this.ensure(distro, options))
       }
       // Update/Force needs its own deploy, and a connect that may boot can't ride on one that may
@@ -201,7 +202,7 @@ export class WslTopodConnectionManager {
       label,
       intent: options.intent,
       pastLiveTerminals: options.pastLiveTerminals,
-      pairedOffer: await this.enrolledOffer(key, environmentId),
+      pairedOffer: options.freshPairing ? null : await this.enrolledOffer(key, environmentId),
       signal: options.signal,
       // Only a connect that showed "Connecting" says what it waits for and which step it is on.
       ...wslAddProgressReporter((pending) => {
@@ -218,13 +219,12 @@ export class WslTopodConnectionManager {
       throw new WslTopodConnectionSupersededError(distro)
     }
     const current = this.active.get(key)
-    const persisted = (await this.dependencies.getPairingOffer?.(environmentId)) ?? null
-    const paired = persisted ?? (await this.enrolledOffer(key, environmentId))
-    // Repair only persisted enrollment; an in-progress Add has no stored record to repair.
-    const recovery =
-      persisted && this.dependencies.pairingRecovery
-        ? { ...this.dependencies.pairingRecovery, environmentId }
-        : undefined
+    const enrolled = () => this.enrolledOffer(key, environmentId)
+    const { paired, recovery, verifyIdentity } = await pairing.wslConnectPairing(
+      this.dependencies,
+      options,
+      { environmentId, distro, enrolled }
+    )
     if (
       current &&
       current.connection.remotePort === launch.port &&
@@ -234,7 +234,7 @@ export class WslTopodConnectionManager {
         launch,
         current.connection.localPort,
         paired,
-        this.dependencies.verifyIdentity,
+        verifyIdentity,
         recovery
       ).catch(async (error: unknown) => {
         // Retire the rejected bridge or publishing its stale token would overwrite pairing repaired by the gate.
@@ -281,7 +281,7 @@ export class WslTopodConnectionManager {
         launch,
         forward.entry.localPort,
         paired,
-        this.dependencies.verifyIdentity,
+        verifyIdentity,
         recovery
       )
       if (this.generation(key) !== generation) {

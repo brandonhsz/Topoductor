@@ -28,7 +28,7 @@ import { assertParentInAnotherStore } from '../lineage/cross-store-parent-store-
 import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-types'
 import { LINEAGE_PARENT_CHANGED } from '../../../../shared/worktree/lineage-parent-changed'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
-import { isLineageAdoptedWorktreeMeta } from '../../../../shared/worktree/lineage/lineage-adoption'
+import { dismissLineageAdoptionOnDetach } from '../../../../shared/worktree/lineage/lineage-adoption'
 
 type Updates = Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
   pushTarget?: GitPushTarget | null
@@ -121,10 +121,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   if (lineage?.noParent === true) {
     assertParentUnchanged()
     args.store.removeWorktreeLineage?.(target)
-    // A discovered child exists in the list only through its parent; detaching hides it again.
-    if (isLineageAdoptedWorktreeMeta(args.store.getWorktreeMeta(worktree.id))) {
-      persisted.lineageAdoptionDismissedAt = Date.now()
-    }
+    dismissLineageAdoptionOnDetach(args.store.getWorktreeMeta(worktree.id), persisted)
   } else if (lineage?.crossStoreParent) {
     // Trusted like any paired mutation, unverified here: a forged ref only nests falsely and readers drop cycles.
     await assertParentInAnotherStore(
@@ -183,7 +180,10 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   }
   const metadataUpdates = stripTopoProvenanceMetaUpdates(persisted)
   if (handedOverBotOwner) {
-    metadataUpdates.botOwner = { ...handedOverBotOwner, how: 'handed-over' }
+    const { installationId, botId } = handedOverBotOwner
+    metadataUpdates.botOwner = { installationId, botId, how: 'handed-over' }
+  } else if (lineage?.noParent === true) {
+    metadataUpdates.botOwner = undefined
   }
   // Recheck removal: an earlier resolution snapshot may still contain this workspace (#22712).
   if (isRemovedFolderWorkspaceInstance(args.store, worktree.id, executionHostId)) {

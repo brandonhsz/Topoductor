@@ -6,3 +6,13 @@ export function isLineageAdoptedWorktreeMeta(
 ): meta is Pick<WorktreeMeta, 'lineageAdoptionDismissedAt'> & { lineageAdoptedAt: number } {
   return typeof meta?.lineageAdoptedAt === 'number' && meta.lineageAdoptionDismissedAt === undefined
 }
+
+/** A discovered child exists in the list only through its parent; detaching hides it again. */
+export function dismissLineageAdoptionOnDetach(
+  meta: Pick<WorktreeMeta, 'lineageAdoptedAt' | 'lineageAdoptionDismissedAt'> | undefined | null,
+  target: Pick<WorktreeMeta, 'lineageAdoptionDismissedAt'>
+): void {
+  if (isLineageAdoptedWorktreeMeta(meta)) {
+    target.lineageAdoptionDismissedAt = Date.now()
+  }
+}
