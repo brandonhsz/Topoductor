@@ -1,14 +1,40 @@
-// `bots.create`: the owner's New bot, in Topo (desktop or phone). A bot only proposes one
-// (`bots.createOffer`); creating from its card records the new bot against that card.
+// `bots.create`: the owner's New bot, in Topo (desktop or phone) or `topo bot create`. A bot only
+// proposes one (`bots.createOffer`); creating from its card records the new bot against that card.
 import { BotCreate } from '../../../../shared/rpc-contract/bots-params'
 import { botFirstKickoff } from '../../../../shared/bots/bot-import'
 import { botMadeForWorkspacesKickoff } from '../../../../shared/bots/bot-made-for-workspaces'
 import { runtimeBotChats } from '../../../bots/bot-chat-session'
-import { ownerOnly } from './bots-caller-gates'
+import { botOfCaller, botOfToken } from '../../../bots/bot-of-caller'
+import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
 import { createBotFromShare } from '../../../bots/sharing/bot-share-create'
 import { botTemplateCreation, createBotFromTemplate } from '../../../bots/bot-template-create'
 import { botShareCreateDeps } from './bots-share-create-deps'
-import { defineMethod, InvalidArgumentError } from '../core'
+import { defineMethod, InvalidArgumentError, type RpcContext } from '../core'
+
+const BOT_CANT_CREATE =
+  'A bot can’t create a bot. Propose one with `topo bot create --offer`; your owner creates it from the card.'
+
+/** A terminal or a non-bot agent may create a plain or template bot; a bot's chat or run never, and
+ *  cards, links and hand-overs stay with the owner's Topo. */
+function refuseBotCaller(
+  params: { callerSessionId?: string; botToken?: string },
+  uiOnly: boolean,
+  context: RpcContext
+): void {
+  if (!isAgentRpcCaller(context.caller)) {
+    return
+  }
+  const { runtime, pairedDeviceId } = context
+  if (
+    botOfCaller(runtime, params.callerSessionId, pairedDeviceId) ||
+    botOfToken(runtime, params.botToken, pairedDeviceId).kind !== 'owner'
+  ) {
+    throw new InvalidArgumentError(BOT_CANT_CREATE)
+  }
+  if (uiOnly) {
+    throw new InvalidArgumentError('Create this bot from its card or link in Topo.')
+  }
+}
 
 export const BOT_CREATE_METHOD = defineMethod({
   name: 'bots.create',
@@ -16,15 +42,24 @@ export const BOT_CREATE_METHOD = defineMethod({
   share: 'not-shared',
   params: BotCreate,
   handler: async (
-    { handOff, takingOver, fromOffer, fromShare, fromTemplate, ...params },
+    {
+      handOff,
+      takingOver,
+      fromOffer,
+      fromShare,
+      fromTemplate,
+      callerSessionId,
+      botToken,
+      ...params
+    },
     context
   ) => {
     const { runtime } = context
     runtime.bots.assertEnabled()
-    // A bot proposes new bots (`bot create --offer`); only its owner creates one, in Topo.
-    ownerOnly(
-      context,
-      'A bot can’t create a bot. Propose one with `topo bot create --offer`; your owner creates it from the card.'
+    refuseBotCaller(
+      { callerSessionId, botToken },
+      Boolean(fromOffer || fromShare || takingOver || params.importFrom),
+      context
     )
     let bot
     if (fromShare) {

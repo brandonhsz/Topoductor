@@ -99,7 +99,11 @@ export const BotCreate = lazyZodSchema(() =>
       name: z.string().trim().min(1).max(200),
       /** What the old bot wrote back when asked for its setup. */
       reply: z.string().max(BOT_IMPORT_REPLY_MAX).optional()
-    }).optional()
+    }).optional(),
+    /** `topo bot create` from an agent: the chat it runs in, so a bot's own chat is refused. */
+    callerSessionId: z.string().min(1).max(256).optional(),
+    /** `topo bot create` from a bot run: the token Topo handed it, so that run is refused. */
+    botToken: z.string().min(1).max(512).optional()
   })
 )
 
