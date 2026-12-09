@@ -102,7 +102,7 @@ describe('pluginEngineFloor for real panel icons', () => {
 })
 
 describe('status bar item alignment', () => {
-  const parseItems = (topo: string, ...alignments: string[]) =>
+  const parseItems = (orca: string, ...alignments: string[]) =>
     parsePluginManifest({
       manifestVersion: 2,
       execution: 'declarative',
@@ -110,7 +110,7 @@ describe('status bar item alignment', () => {
       publisher: 'samples',
       name: 'Demo',
       version: '1.0.0',
-      engines: { topo },
+      engines: { orca },
       contributes: {
         statusBarItems: alignments.length
           ? alignments.map((alignment, index) => ({ id: `mode-${index}`, text: 'Mode', alignment }))
