@@ -1,10 +1,14 @@
 import type { ImageSourcePropType } from 'react-native'
 import type { BotMascotId } from '../../../src/shared/bot-avatar'
+import { isMoleMascotId, MOLE_MASCOT_PICTURES } from './mobile-bot-mole-mascots'
 
 // The desktop's mascot pictures at 256 px, like their rims: mobile draws them at most 88 pt, so desktop's 512 px set
 // would only add page bytes. Literal paths, which the bundler follows; read on use, so code that never draws a bot
 // never loads one.
 export function mobileBotMascotAsset(id: BotMascotId): ImageSourcePropType {
+  if (isMoleMascotId(id)) {
+    return { uri: MOLE_MASCOT_PICTURES[id].picture }
+  }
   switch (id) {
     case 'A1':
       return require('../../assets/bot-mascots/A1.webp')
@@ -46,27 +50,14 @@ export function mobileBotMascotAsset(id: BotMascotId): ImageSourcePropType {
       return require('../../assets/bot-mascots/S2.webp')
     case 'T1':
       return require('../../assets/bot-mascots/T1.webp')
-    case 'MO1':
-      return require('../../assets/bot-mascots/MO1.webp')
-    case 'MO2':
-      return require('../../assets/bot-mascots/MO2.webp')
-    case 'MO3':
-      return require('../../assets/bot-mascots/MO3.webp')
-    case 'MO4':
-      return require('../../assets/bot-mascots/MO4.webp')
-    case 'MO5':
-      return require('../../assets/bot-mascots/MO5.webp')
-    case 'MO6':
-      return require('../../assets/bot-mascots/MO6.webp')
-    case 'MO7':
-      return require('../../assets/bot-mascots/MO7.webp')
-    case 'MO8':
-      return require('../../assets/bot-mascots/MO8.webp')
   }
 }
 
 /** The mascot's light rim alone, drawn under it on a dark tile so a dark mascot doesn't sink into it. */
 export function mobileBotMascotRimAsset(id: BotMascotId): ImageSourcePropType {
+  if (isMoleMascotId(id)) {
+    return { uri: MOLE_MASCOT_PICTURES[id].rim }
+  }
   switch (id) {
     case 'A1':
       return require('../../../src/shared/bot-mascots/A1-rim.webp')
@@ -108,21 +99,5 @@ export function mobileBotMascotRimAsset(id: BotMascotId): ImageSourcePropType {
       return require('../../../src/shared/bot-mascots/S2-rim.webp')
     case 'T1':
       return require('../../../src/shared/bot-mascots/T1-rim.webp')
-    case 'MO1':
-      return require('../../../src/shared/bot-mascots/MO1-rim.webp')
-    case 'MO2':
-      return require('../../../src/shared/bot-mascots/MO2-rim.webp')
-    case 'MO3':
-      return require('../../../src/shared/bot-mascots/MO3-rim.webp')
-    case 'MO4':
-      return require('../../../src/shared/bot-mascots/MO4-rim.webp')
-    case 'MO5':
-      return require('../../../src/shared/bot-mascots/MO5-rim.webp')
-    case 'MO6':
-      return require('../../../src/shared/bot-mascots/MO6-rim.webp')
-    case 'MO7':
-      return require('../../../src/shared/bot-mascots/MO7-rim.webp')
-    case 'MO8':
-      return require('../../../src/shared/bot-mascots/MO8-rim.webp')
   }
 }
