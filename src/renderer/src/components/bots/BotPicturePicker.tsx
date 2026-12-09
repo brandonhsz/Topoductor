@@ -6,7 +6,11 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { isMacUserAgent } from '@/app-shell/platform/user-agent-platform'
-import { PICKABLE_BOT_MASCOT_IDS, type BotMascotId } from '../../../../shared/bot-avatar'
+import {
+  botMascotTakesOutfit,
+  PICKABLE_BOT_MASCOT_IDS,
+  type BotMascotId
+} from '../../../../shared/bot-avatar'
 import type { BotAvatarOutfit } from '../../../../shared/bots/bot-avatar-outfit'
 import { BOT_AVATAR_ACCEPT } from './bot-avatar-intake'
 import { useBotMascotTileLooks, type BotMascotTileLook } from './bot-mascot-look'
@@ -236,7 +240,13 @@ export function BotPicturePicker({
   const dropping = line.kind === 'drop'
   const outfitsId = useId()
   const [outfitsOpen, setOutfitsOpen] = useState(false)
-  const dressable = Boolean(onOutfitChange) && !generating && pictureTakesLook(value, custom)
+  const currentMascot =
+    currentKey === CUSTOM_FACE ? custom?.mascot : generating ? undefined : currentKey
+  const dressable =
+    Boolean(onOutfitChange) &&
+    !generating &&
+    pictureTakesLook(value, custom) &&
+    (!currentMascot || botMascotTakesOutfit(currentMascot))
   const select = (key: PictureFaceKey | undefined): void => {
     // Choosing a picture is the newest action, so one still being read is dropped. Browsing onto an
     // empty Generate face chooses nothing, and a picture still being read lands as usual.

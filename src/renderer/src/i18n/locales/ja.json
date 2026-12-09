@@ -28389,6 +28389,9 @@
     "options": {
       "title": "ボットのオプション",
       "activeFilters_other": "ボットのオプション（{{count}} 件のフィルターが有効）",
+      "viewAs": "表示形式",
+      "layoutList": "リスト",
+      "layoutGrid": "グリッド",
       "sortBy": "並べ替え",
       "sortManual": "手動",
       "sortSmart": "Agent のアクティビティ",

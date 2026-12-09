@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
 import { ImageUp } from 'lucide-react-native'
 import {
+  botMascotTakesOutfit,
   mascotAvatar,
   parseBotAvatar,
   PICKABLE_BOT_MASCOT_IDS,
@@ -46,7 +47,7 @@ type IdentityUpdates = Pick<
   'name' | 'avatar' | 'avatarColor' | 'avatarOutfit'
 >
 
-// Seven to a row: the 19 mascots end on a row of five, not one.
+// Seven to a row: the 27 mascots end on a row of six, not one.
 const COLUMNS = 7
 
 export function MobileBotIdentityPage(props: {
@@ -115,7 +116,11 @@ export function MobileBotIdentityPage(props: {
       ...(trimmed !== opened.name ? { name: trimmed } : {}),
       ...(mascot && mascot !== opened.mascot ? { avatar: mascotAvatar(mascot) } : {}),
       ...(mascot && props.takesColor && color !== opened.color ? { avatarColor: color } : {}),
-      ...(mascot && props.takesOutfit && picked !== undefined && picked !== opened.outfit
+      ...(mascot &&
+      props.takesOutfit &&
+      botMascotTakesOutfit(mascot) &&
+      picked !== undefined &&
+      picked !== opened.outfit
         ? { avatarOutfit: picked }
         : {})
     }
@@ -193,7 +198,7 @@ export function MobileBotIdentityPage(props: {
         ...(props.takesColor
           ? [{ value: 'color' as const, label: t('bots.picture.color', 'Color') }]
           : []),
-        ...(props.takesOutfit
+        ...(props.takesOutfit && botMascotTakesOutfit(mascot)
           ? [{ value: 'outfit' as const, label: t('bots.picture.outfit', 'Outfit') }]
           : [])
       ]

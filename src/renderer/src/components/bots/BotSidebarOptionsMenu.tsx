@@ -25,8 +25,10 @@ import {
   useTeamSharingOffered
 } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import {
+  BOT_SIDEBAR_LAYOUTS,
   BOT_SIDEBAR_SORT_CHOICES,
   countActiveBotSidebarFilters,
+  type BotSidebarLayout,
   type BotSidebarSortBy
 } from '../../../../shared/bots/bot-sidebar-view'
 
@@ -37,6 +39,10 @@ const SORT_LABELS: Record<BotSidebarSortBy, (t: Translate) => string> = {
   smart: (t) => t('bots.options.sortSmart', 'Agent Activity'),
   recent: (t) => t('bots.options.sortRecent', 'Recent'),
   name: (t) => t('bots.options.sortName', 'Name')
+}
+const LAYOUT_LABELS: Record<BotSidebarLayout, (t: Translate) => string> = {
+  list: (t) => t('bots.options.layoutList', 'List'),
+  grid: (t) => t('bots.options.layoutGrid', 'Grid')
 }
 const SORT_DESCRIPTIONS: Partial<Record<BotSidebarSortBy, (t: Translate) => string>> = {
   manual: (t) =>
@@ -96,6 +102,11 @@ export function BotSidebarOptionsMenu({
   // Only while team sharing is offered and something is shared with this account (or on to undo).
   const showHideShared = sharingOffered && (anyShared || view.hideSharedBots)
   const title = t('bots.options.title', 'Bot options')
+  const layoutChoices = BOT_SIDEBAR_LAYOUTS.map((id) => ({
+    id,
+    label: LAYOUT_LABELS[id](t),
+    description: null
+  }))
   const choices = BOT_SIDEBAR_SORT_CHOICES.map(({ id }) => ({
     id,
     label: SORT_LABELS[id](t),
@@ -121,6 +132,12 @@ export function BotSidebarOptionsMenu({
           <DropdownMenuSeparator />
         </>
       ) : null}
+      <OptionChoiceSubmenu
+        label={t('bots.options.viewAs', 'View as')}
+        choices={layoutChoices}
+        value={view.layout}
+        onChange={(layout) => setView({ layout })}
+      />
       <OptionChoiceSubmenu
         label={t('bots.options.sortBy', 'Sort by')}
         choices={choices}

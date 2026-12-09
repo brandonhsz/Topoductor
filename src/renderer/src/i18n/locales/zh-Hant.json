@@ -28226,6 +28226,9 @@
     "options": {
       "title": "機器人選項",
       "activeFilters_other": "機器人選項（已啟用 {{count}} 個篩選條件）",
+      "viewAs": "檢視方式",
+      "layoutList": "清單",
+      "layoutGrid": "格狀",
       "sortBy": "排序方式",
       "sortManual": "手動",
       "sortSmart": "代理程式活動",

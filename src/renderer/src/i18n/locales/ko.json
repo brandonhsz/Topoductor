@@ -29074,6 +29074,9 @@
     "options": {
       "title": "봇 옵션",
       "activeFilters_other": "봇 옵션 (필터 {{count}}개 적용 중)",
+      "viewAs": "보기 방식",
+      "layoutList": "목록",
+      "layoutGrid": "그리드",
       "sortBy": "정렬 기준",
       "sortManual": "수동",
       "sortSmart": "에이전트 활동",
