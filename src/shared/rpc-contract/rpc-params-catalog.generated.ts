@@ -1571,6 +1571,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.memory.forget': BotMemoryForget,
   'bots.memory.history': BotChat,
   'bots.memory.undo': BotMemoryUndo,
+  'bots.metrics.get': BotUsageRead,
   'bots.offer.abandon': BotRemoteOfferReservation,
   'bots.offer.answer': BotOfferAnswerParams,
   'bots.offer.create': BotRemoteOfferSubmit,

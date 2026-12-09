@@ -108,6 +108,7 @@ export const MOBILE_BOT_RPC_METHODS = [
   'bots.tidyUp.now',
   'bots.tidyUp.undo',
   'bots.usage.get',
+  'bots.metrics.get',
   'bots.versions.list',
   'bots.versions.restore',
   'bots.tools.add',

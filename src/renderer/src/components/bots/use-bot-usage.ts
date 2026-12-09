@@ -3,12 +3,15 @@ import { useEffect, useState } from 'react'
 import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import type { BotUsageView } from '../../../../shared/bots/bot-usage'
 
-export function useBotUsage(bot: BotRef): BotUsageView | null {
+export function useBotUsage(bot: BotRef, enabled = true): BotUsageView | null {
   const { hostId, id: botId } = bot
   const [usage, setUsage] = useState<BotUsageView | null>(null)
   useEffect(() => {
-    let current = true
     setUsage(null)
+    if (!enabled) {
+      return
+    }
+    let current = true
     callBotRpc<{ usage: BotUsageView }>({ hostId }, 'bots.usage.get', { botId })
       .then((result) => {
         if (current) {
@@ -19,6 +22,6 @@ export function useBotUsage(bot: BotRef): BotUsageView | null {
     return () => {
       current = false
     }
-  }, [botId, hostId])
+  }, [botId, hostId, enabled])
   return usage
 }

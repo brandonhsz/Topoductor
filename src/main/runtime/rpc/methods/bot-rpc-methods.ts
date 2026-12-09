@@ -12,6 +12,7 @@ import { BOT_LOOK_AROUND_METHODS } from './bots-look-around'
 import { BOT_TIDY_UP_METHODS } from './bots-tidy-up'
 import { BOT_USAGE_METHODS } from './bots-usage'
 import { BOT_VERSION_METHODS } from './bots-versions'
+import { BOT_METRICS_METHODS } from './bots-metrics'
 import { BOT_AUTOMATION_PREVIEW_METHODS } from './bots-automation-preview'
 import { BOT_WORK_METHODS } from './bots-work'
 import { BOT_ITEMS_METHODS } from './bots-items'
@@ -57,6 +58,7 @@ export const BOT_RPC_METHODS = [
   ...BOT_TIDY_UP_METHODS,
   ...BOT_USAGE_METHODS,
   ...BOT_VERSION_METHODS,
+  ...BOT_METRICS_METHODS,
   ...BOT_AUTOMATION_PREVIEW_METHODS,
   ...BOT_WORK_METHODS,
   ...BOT_ITEMS_METHODS,

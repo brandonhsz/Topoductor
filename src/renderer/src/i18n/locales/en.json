@@ -33912,6 +33912,14 @@
         "one": "{{bots}} answers on Discord now. It stops until you sign in as @{{username}} again.",
         "many": "{{bots}} answer on Discord now. They stop until you sign in as @{{username}} again."
       }
+    },
+    "metrics": {
+      "title": "Last 7 days",
+      "runs": "Runs",
+      "failed": "{{count}} failed",
+      "chats": "Active chats",
+      "spend": "Spend",
+      "untracked": "Not tracked"
     }
   },
   "plugins": {
