@@ -10,12 +10,8 @@ import {
 } from '../../../../../shared/bots/bot-usage'
 import { SettingsRow, SettingsSubsectionHeader } from '../form-controls/SettingsFormControls'
 
-function totalsLine(totals: BotUsageTotals, t: Translate): string {
-  const cost = formatCost(totals.costUsd)
-  const tokens = t('settings.bots.usage.tokens', '{{value}} tokens', {
-    value: formatTokens(totals.tokens)
-  })
-  return `${totals.costPartial ? '≥ ' : ''}${cost} · ${tokens}`
+function costText(totals: BotUsageTotals): string {
+  return `${totals.costPartial ? '≥ ' : ''}${formatCost(totals.costUsd)}`
 }
 
 function rangeLabel(range: BotUsageRange, t: Translate): string {
@@ -67,13 +63,17 @@ export function BotUsageSection({ bot }: { bot: Bot }): React.JSX.Element {
               key={range}
               label={rangeLabel(range, t)}
               description={t(
-                'settings.bots.usage.split',
-                'Its own chats and runs: {{home}}. Workers: {{workers}}.',
-                { home: totalsLine(period.home, t), workers: totalsLine(period.workers, t) }
+                'settings.bots.usage.detail',
+                '{{tokens}} tokens. Its own chats and runs: {{home}}. Workers: {{workers}}.',
+                {
+                  tokens: formatTokens(period.home.tokens + period.workers.tokens),
+                  home: costText(period.home),
+                  workers: costText(period.workers)
+                }
               )}
               control={
                 <span className="text-sm font-medium tabular-nums">
-                  {totalsLine(addBotUsage(period.home, period.workers), t)}
+                  {costText(addBotUsage(period.home, period.workers))}
                 </span>
               }
             />
