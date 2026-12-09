@@ -24,6 +24,7 @@ import { useBrowserIdentityMigrationNotice } from '../components/settings/browse
 import { useBrowserClientHostedDownloadNotices } from '../components/browser-pane/navigate/browser-client-hosted-download-notices'
 import { useCodexTerminalServerIsolationNotice } from '../components/terminal-pane/provider-notices/codex-server-isolation/codex-terminal-server-isolation-notice'
 import { useClaudeThemeSyncOffer } from '../components/terminal-pane/provider-notices/claude-theme-sync/claude-theme-sync-offer'
+import { useReleaseNotesOnLaunch } from '../components/release-notes/use-release-notes-on-launch'
 import { usePerfNotices } from '../components/perf-notices/use-perf-notices'
 import { useVisibleHostedReviewRefresh } from '../store/slices/hosted-review/refresh/use-visible-hosted-review-refresh'
 import { useProfileStateSaveDelayNotice } from './storage/use-profile-state-save-delay-notice'
@@ -60,6 +61,7 @@ export function useAppShellServices(): void {
   useOsc52ClipboardDefaultOnNotice(persistedUIReady)
   useWindowsTerminalFontWeightNotice(persistedUIReady)
   useTerminalAttentionDeprecationNotice(persistedUIReady)
+  useReleaseNotesOnLaunch(persistedUIReady)
   useBrowserIdentityMigrationNotice()
   useBrowserClientHostedDownloadNotices()
   useCodexTerminalServerIsolationNotice()

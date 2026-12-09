@@ -1725,6 +1725,14 @@
         "loadFailed": "No se pudo cargar la URL del servidor Gitea guardada para este host.",
         "retryLoad": "Reintentar"
       }
+    },
+    "releaseNotes": {
+      "title": "Novedades tras actualizar",
+      "description": "Muestra qué cambió la primera vez que Topo se abre después de una actualización.",
+      "unavailable": "No se pudieron cargar las novedades. Inténtalo más tarde.",
+      "open": "Ver novedades",
+      "keywordReleaseNotes": "novedades",
+      "keywordChangelog": "cambios"
     }
   },
   "menu": {
@@ -32481,6 +32489,34 @@
     "removal": {
       "gitUnconfirmed": "No se pudo verificar con Git, así que la limpieza quedó sin terminar",
       "replacementCheckoutKept": "Se conservó esta carpeta porque ahora la usa un nuevo checkout"
+    }
+  },
+  "releaseNotes": {
+    "eyebrow": "Novedades",
+    "eyebrowWithDate": "Novedades · {{date}}",
+    "title": "Topo se actualizó",
+    "srDescription": "Cambios de esta versión de Topo.",
+    "missed": "También te perdiste:",
+    "tab": {
+      "highlights": "Lo destacado",
+      "all": "Todo"
+    },
+    "section": {
+      "new": "Nuevo",
+      "improvements": "Mejoras",
+      "fixes": "Arreglos"
+    },
+    "tag": {
+      "new": "Nuevo",
+      "improvement": "Mejora",
+      "fix": "Arreglo"
+    },
+    "showOnUpdate": "Mostrar en cada actualización",
+    "viewOnGitHub": "Ver en GitHub",
+    "gotIt": "Entendido",
+    "origin": {
+      "orca": "Orca",
+      "topo": "Topo"
     }
   }
 }

@@ -5,10 +5,16 @@ import type {
   UpdateStatus
 } from '../../../shared/updater/update-status-types'
 import type { ReleaseChannel } from '../../../shared/updater/release-channel'
+import type {
+  ReleaseNotesRequest,
+  VersionReleaseNotes
+} from '../../../shared/release-notes/release-notes-types'
 
 export type UpdaterApi = {
   getVersion: () => Promise<string>
   getStatus: () => Promise<UpdateStatus>
+  /** GitHub release notes for the range, newest first; empty offline without a cached copy. */
+  getReleaseNotes: (request: ReleaseNotesRequest) => Promise<VersionReleaseNotes[]>
   check: (options?: UpdateCheckOptions) => Promise<void>
   download: () => Promise<void>
   quitAndInstall: () => Promise<void>

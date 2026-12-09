@@ -10,6 +10,8 @@ import { updaterErrorMessage } from './updater-coded-error'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
 import { getLoadedUpdateStatus, loadUpdaterService } from '../updater-service-slot'
 import { ensureAutoUpdaterConfigured } from './main-window-updater'
+import { getReleaseNotes } from '../releases/release-notes-feed'
+import type { ReleaseNotesRequest } from '../../../shared/release-notes/release-notes-types'
 
 const UPDATER_IPC_CHANNELS = [
   'updater:getStatus',
@@ -22,7 +24,8 @@ const UPDATER_IPC_CHANNELS = [
   'updater:snoozeRequiredUpdate',
   'updater:getLinuxPackageInstallInstructions',
   'updater:showLinuxPackage',
-  'updater:listBuilds'
+  'updater:listBuilds',
+  'updater:getReleaseNotes'
 ] as const
 
 export function registerUpdaterHandlers(): void {
@@ -32,6 +35,15 @@ export function registerUpdaterHandlers(): void {
 
   ipcMain.handle('updater:getStatus', () => getLoadedUpdateStatus())
   ipcMain.handle('updater:getVersion', () => app.getVersion())
+  ipcMain.handle('updater:getReleaseNotes', (_event, request: ReleaseNotesRequest) => {
+    if (
+      typeof request?.toVersion !== 'string' ||
+      (request.fromVersion !== null && typeof request.fromVersion !== 'string')
+    ) {
+      return []
+    }
+    return getReleaseNotes({ fromVersion: request.fromVersion, toVersion: request.toVersion })
+  })
   ipcMain.handle('updater:check', async (_event, options?: UpdateCheckOptions) => {
     await ensureAutoUpdaterConfigured()
     return (await loadUpdaterService()).checkForUpdatesFromMenu(options)

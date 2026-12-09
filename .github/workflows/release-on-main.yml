@@ -187,6 +187,10 @@ jobs:
           set -euo pipefail
           changes="$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
             -f tag_name="v$VERSION" ${PREVIOUS_TAG:+-f previous_tag_name="$PREVIOUS_TAG"} --jq .body)"
+          # In-app "Topo se actualizó" notes; a generator failure must never block the release.
+          novedades="$(node config/scripts/release/notes/build-release-notes.mjs \
+            ${PREVIOUS_TAG:+--previous-tag "$PREVIOUS_TAG"} --head "v$VERSION" 2>"$RUNNER_TEMP/novedades.log")" \
+            || { cat "$RUNNER_TEMP/novedades.log"; echo "::warning::Release notes block skipped"; novedades=""; }
           cat >"$RUNNER_TEMP/notes.md" <<EOF
           ## Download
 
@@ -198,6 +202,8 @@ jobs:
           ## Opening the app (not signed yet)
 
           This build is not signed or notarized by Apple, so macOS blocks a fresh install the first time. After dragging Topo to Applications, either right-click Topo.app → **Open** → **Open**, or run \`xattr -dr com.apple.quarantine /Applications/Topo.app\`.
+
+          $novedades
 
           $changes
           EOF

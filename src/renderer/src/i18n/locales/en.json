@@ -3010,6 +3010,14 @@
       "upgradeBannerTitle": "Upgrade to Multi-Repo Project",
       "upgradeBannerDescription": "Convert this folder group into a single Multi-Repo Project with coordinated worktrees and unified Source Control. Your custom hooks and workspaces are preserved.",
       "upgradeButton": "Upgrade to Multi-Repo Project"
+    },
+    "releaseNotes": {
+      "title": "What's new after updates",
+      "description": "Show what changed the first time Topo opens after an update.",
+      "unavailable": "Couldn't load the release notes. Try again later.",
+      "open": "See what's new",
+      "keywordReleaseNotes": "release notes",
+      "keywordChangelog": "changelog"
     }
   },
   "menu": {
@@ -34446,6 +34454,34 @@
       "open": "Open",
       "alwaysAllow": "Always allow {{host}}",
       "cancel": "Cancel"
+    }
+  },
+  "releaseNotes": {
+    "eyebrow": "What's new",
+    "eyebrowWithDate": "What's new · {{date}}",
+    "title": "Topo was updated",
+    "srDescription": "Changes in this Topo version.",
+    "missed": "You also missed:",
+    "tab": {
+      "highlights": "Highlights",
+      "all": "All"
+    },
+    "section": {
+      "new": "New",
+      "improvements": "Improvements",
+      "fixes": "Fixes"
+    },
+    "tag": {
+      "new": "New",
+      "improvement": "Improvement",
+      "fix": "Fix"
+    },
+    "showOnUpdate": "Show after every update",
+    "viewOnGitHub": "View on GitHub",
+    "gotIt": "Got it",
+    "origin": {
+      "orca": "Orca",
+      "topo": "Topo"
     }
   }
 }

@@ -1,4 +1,5 @@
 import { getAutomaticUpdatesSettingCopy } from '../updates/automatic-updates-copy'
+import { getReleaseNotesSettingCopy } from '../updates/release-notes-setting-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
 import { getGeneralSubPageTitle } from './general-sub-pages'
@@ -186,6 +187,17 @@ export const getGeneralCliSearchEntries = createLocalizedCatalog(() => [
 
 export const getGeneralUpdateSearchEntries = createLocalizedCatalog(() => [
   ...(isWebClientLocation() ? [] : [getAutomaticUpdatesSettingCopy()]),
+  ...(isWebClientLocation()
+    ? []
+    : [
+        {
+          ...getReleaseNotesSettingCopy(),
+          keywords: [
+            ...translateSearchKeyword('settings.releaseNotes.keywordReleaseNotes', 'release notes'),
+            ...translateSearchKeyword('settings.releaseNotes.keywordChangelog', 'changelog')
+          ]
+        }
+      ]),
   {
     title: translate('auto.components.settings.general.search.0504f69ba0', 'Check for updates'),
     description: translate(
