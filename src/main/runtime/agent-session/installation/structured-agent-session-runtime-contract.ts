@@ -1,4 +1,5 @@
 import type { TeammateHomeBots } from '../records/agent-session-record-home-names'
+import type { BotActionRulesOf } from '../launch/structured-agent-launch-composition'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'
@@ -98,6 +99,8 @@ export type StructuredAgentSessionRuntimeDeps = StructuredAgentSessionTransportO
   ) => Promise<string | null>
   /** See `StructuredAgentLaunchSources.readOnlySession`. */
   readOnlySession?: (sessionId: string) => ReadOnlySessionMode | null
+  /** See `StructuredAgentLaunchSources.botActionRules`. */
+  botActionRules?: BotActionRulesOf
   /** See `StructuredAgentLaunchSources.prepareLaunch`. */
   prepareSessionLaunch?: (record: AgentSessionRecord, launchDirectory: string) => Promise<void>
   /** See `StructuredAgentLaunchSources.resolveToolServers`. */

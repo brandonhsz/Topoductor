@@ -2154,6 +2154,26 @@
         "loading": "Reading usage…",
         "trackingOff": "Usage tracking is off on this computer. Turn it on in Usage to see what this bot spends.",
         "detail": "{{tokens}} tokens. Its own chats and runs: {{home}}. Workers: {{workers}}."
+      },
+      "actionRules": {
+        "title": "Action rules",
+        "merge": "Merge pull requests",
+        "mergeDetail": "gh pr merge, and merges through gh api",
+        "review": "Approve or request changes",
+        "reviewDetail": "gh pr review --approve or --request-changes",
+        "close": "Close issues and pull requests",
+        "closeDetail": "gh issue close, gh pr close",
+        "forcePush": "Force-push",
+        "forcePushDetail": "git push --force, -f or +branch",
+        "post": "Post messages and comments",
+        "postDetail": "Replies in Slack and other connectors, and comments on GitHub issues and pull requests",
+        "allow": "On its own",
+        "ask": "Ask me first",
+        "never": "Never",
+        "noneHeld": "Not limited",
+        "held": "{{count}} limited",
+        "description": "Topo checks each command {{name}} runs and stops the ones it recognizes. Ask me first waits for your approval, whatever its permission mode. A command built while it runs can still get past this check.",
+        "claudeOnly": "Only bots on Claude Code follow these rules. Switch its agent to Claude Code to use them."
       }
     },
     "windowMaterial": {

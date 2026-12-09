@@ -8,6 +8,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../execution-host/execution-host'
 import { BotLookAroundSchema } from './bot-look-around'
 import { BotLaunchSchema } from './bot-launch'
 import { BotTidyUpSchema } from './bot-tidy-up'
+import { BotActionRulesSchema } from './bot-action-rules'
 import { BotOfferAnswerSchema } from './bot-offer-answers'
 import { BotCancelledWaitSchema } from './bot-cancelled-waits'
 import { BotAvatarColorSchema } from './bot-avatar-color'
@@ -230,6 +231,8 @@ export const BotSchema = lazyZodSchema(() =>
     /** Days an untouched item waits before it moves to Stale, or never;
      *  absent is 5. Older hosts drop it. */
     itemsStale: BotItemsStaleSchema.optional().catch(undefined),
+    /** Which actions it may take on its own; absent allows every kind. Older hosts drop it. */
+    actionRules: BotActionRulesSchema.optional().catch(undefined),
     /** The newest item event its owner has seen in its Items tab; absent is none. Older hosts drop it. */
     itemsSeen: z.number().int().nonnegative().optional().catch(undefined),
     ...BotSharePeopleFields,

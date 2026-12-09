@@ -3,6 +3,8 @@ import { claudeLaunchServers } from '../../../bots/bot-tools-claude'
 import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
+import type { BotActionRules } from '../../../../shared/bots/bot-action-rules'
+import { claudeBotActionRulesOptions } from '../../claude-bot-action-rules-hook'
 import {
   linkedSkillsSection,
   type LinkedSkillProject
@@ -20,6 +22,7 @@ export async function claudeBotSessionOptions(
   basis: {
     instructions(linkedSkills?: string | null): Promise<string | null>
     readOnly?: ReadOnlySessionMode | null
+    actionRules?: (() => BotActionRules | undefined) | null
   },
   linked: readonly LinkedSkillProject[],
   tools: SessionMcpTools,
@@ -43,7 +46,11 @@ export async function claudeBotSessionOptions(
     ...(instructions
       ? { systemPrompt: { type: 'preset', preset: 'claude_code', append: instructions } }
       : {}),
-    ...(basis.readOnly ? claudeReadOnlyOptions(basis.readOnly) : {}),
+    ...(basis.readOnly
+      ? claudeReadOnlyOptions(basis.readOnly)
+      : basis.actionRules
+        ? claudeBotActionRulesOptions(basis.actionRules)
+        : {}),
     ...(tools.servers.length > 0 && !toolsOff
       ? { mcpServers: claudeLaunchServers(tools), mcpServersDelivery }
       : {})

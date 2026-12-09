@@ -7,6 +7,7 @@ import { botHomeFolder, localBotHomeFilesystem } from './bot-home'
 import type { BotChatRow } from '../../shared/bots/bot-chat-row'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotRunSessionReads } from './bot-look-around-store'
+import { botRunSessionModes } from './bot-run-session-modes'
 import type { BotTurnNoteRead } from './bot-active-work'
 import {
   createSessionLaunchedToolsStore,
@@ -96,6 +97,7 @@ export function botStructuredSessionWiring(deps: {
     | 'prepareSessionLaunch'
     | 'turnContext'
     | 'readOnlySession'
+    | 'botActionRules'
     | 'quietTurnEnd'
     | 'isBotHome'
   >
@@ -318,16 +320,11 @@ export function botStructuredSessionWiring(deps: {
       },
       turnReplied: deps.turnReplied
     },
-    // A look and an automation preview read through its allow-list; a tidy-up only replies.
-    readOnlySession: (sessionId) =>
-      deps.lookAround.botOfLook(sessionId) !== null ||
-      deps.lookAround.botOfPreview(sessionId) !== null
-        ? 'look-around'
-        : deps.lookAround.botOfTidyUp(sessionId) !== null
-          ? 'reply-only'
-          : null,
-    quietTurnEnd: (sessionId, outcome, usageLimited) =>
-      deps.lookAround.lookTurnIsQuiet(sessionId, outcome, usageLimited === true),
+    ...botRunSessionModes(deps.lookAround),
+    botActionRules: (record) => {
+      const botId = botOfRecord(record)?.id
+      return botId ? () => botById(botId)?.actionRules : null
+    },
     isBotHome: (workspaceId) => lookup.byHome(workspaceId) !== null
   }
 }

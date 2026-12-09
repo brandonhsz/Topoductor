@@ -13,6 +13,7 @@ import {
   Server,
   Share2,
   Shield,
+  ShieldCheck,
   Smile,
   Trash2,
   Users,
@@ -49,6 +50,7 @@ import {
 import { useBotTools } from '../bot-tool-checks'
 import { useBotUsage } from '../use-bot-usage'
 import { botUsageRowValue } from '../../settings/bots/BotUsageSection'
+import { botActionRulesValue } from '../../settings/bots/BotActionRulesSection'
 import { useDeleteBot } from '../use-delete-bot'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { BotShareFlow } from '../sharing/BotShareFlow'
@@ -349,6 +351,13 @@ export function BotSettingsRoot({
           value={permissionValue}
           page="permissions"
           onOpen={() => open('permissions')}
+        />
+        <SettingsInsetRow
+          icon={<ShieldCheck />}
+          title={t('settings.bots.actionRules.title', 'Action rules')}
+          value={botActionRulesValue(bot)}
+          page="action-rules"
+          onOpen={() => open('action-rules')}
         />
         <SettingsInsetRow
           icon={bot.hostId === 'local' ? <Laptop /> : <Server />}

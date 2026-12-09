@@ -2,6 +2,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
+import { BotActionRulesSection } from '../../settings/bots/BotActionRulesSection'
 import { BotConnectorsSection } from '../../settings/bots/BotConnectorsSection'
 import { BotAgentSettings, BotPermissionSettings } from '../../settings/bots/BotGeneralSettings'
 import type { BotHome } from '../../settings/bots/bot-home-files'
@@ -55,6 +56,8 @@ export function BotSettingsSubpage({
       return <BotAgentSettings bot={bot} update={update} />
     case 'permissions':
       return <BotPermissionSettings bot={bot} update={update} />
+    case 'action-rules':
+      return <BotActionRulesSection bot={bot} update={update} />
     case 'computer':
       return <BotComputerPage bot={bot} folderPath={home?.folderPath ?? null} />
     case 'usage':
