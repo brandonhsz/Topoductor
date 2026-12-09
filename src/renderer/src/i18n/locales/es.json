@@ -7420,7 +7420,7 @@
           "d599269755": "Ocultar de la barra lateral",
           "artifacts": "Artefactos",
           "skills": "Habilidades",
-          "harness": "Harness"
+          "harness": "Workflows"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Limpiar",
@@ -24689,7 +24689,7 @@
         "allowEdits": "Permitir editar archivos",
         "allowEditsHint": "Apagado bloquea editar archivos mientras el chat está en este paso (Claude), como en la ideación antes de aprobar el plan."
       },
-      "title": "Harness",
+      "title": "Workflows",
       "tabs": {
         "flows": "Flujos",
         "runsWaiting": "Ejecuciones ({{count}} esperando)",
@@ -24733,7 +24733,7 @@
         "stacked": "PRs apilados, uno por oleada",
         "stackedHint": "Cada oleada abre su propio PR encima del anterior. Requiere «Commit después de cada oleada»."
       },
-      "close": "Cerrar Harness",
+      "close": "Cerrar Workflows",
       "closeTooltip": "Cerrar · Esc",
       "composer": {
         "auto": "Automático (desde el origen)",
@@ -30576,13 +30576,13 @@
     "section": {
       "scrollLeft": "Desplazar a la izquierda · {{amount}} ocultos",
       "scrollRight": "Desplazar a la derecha · {{amount}} ocultos",
-      "title": "Bots",
+      "title": "Topos",
       "newBot": "Nuevo bot",
       "startFromScratch": "Empezar de cero",
       "emptyCardTitle": "Tu compañero de equipo con IA",
       "emptySkip": "Omitir",
-      "expand": "Expandir Bots",
-      "collapse": "Contraer Bots",
+      "expand": "Expandir Topos",
+      "collapse": "Contraer Topos",
       "summary": "{{action}}, total de bots: {{total}}, requieren tu atención: {{attention}}, sin leer: {{unread}}, en actividad: {{working}}",
       "new": "Nuevo bot o grupo",
       "expandAll": "Expandir todos los bots",

@@ -322,7 +322,9 @@ const SidebarNav = React.memo(function SidebarNav() {
           className={cn('size-4 shrink-0', !harnessActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME)}
           strokeWidth={harnessActive ? 2.25 : 1.75}
         />
-        <span className="flex-1">{t('auto.components.sidebar.SidebarNav.harness', 'Harness')}</span>
+        <span className="flex-1">
+          {t('auto.components.sidebar.SidebarNav.harness', 'Workflows')}
+        </span>
       </button>
       <PluginPanelSidebarEntries />
     </div>

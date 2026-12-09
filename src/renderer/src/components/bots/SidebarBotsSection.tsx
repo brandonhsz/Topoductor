@@ -189,8 +189,8 @@ export function SidebarBotsSection({
     }
   }
   const collapseLabel = collapsed
-    ? t('bots.section.expand', 'Expand Bots')
-    : t('bots.section.collapse', 'Collapse Bots')
+    ? t('bots.section.expand', 'Expand Topos')
+    : t('bots.section.collapse', 'Collapse Topos')
 
   return (
     // The sidebar's SidebarBotsSplit owns this section's height cap.
@@ -198,7 +198,7 @@ export function SidebarBotsSection({
     <div className={cn('flex min-h-0 flex-col', searchOpen && 'grow')}>
       {/* Each folded face is a button of its own above the shared fold button. */}
       <SidebarSectionHeader
-        title={t('bots.section.title', 'Bots')}
+        title={t('bots.section.title', 'Topos')}
         sectionId="bots"
         reorderable={reorderable}
         fold={{
