@@ -30,7 +30,8 @@ import {
   type ServerSignInApprovalDeps
 } from './topo-server-sign-in-approval'
 
-const DEFAULT_SERVER_CLIENT_ID = 'topo-server'
+// The default cloud is Orca's (login.onorca.dev), which only registers its own client ids.
+const DEFAULT_SERVER_CLIENT_ID = 'orca-server'
 const HOSTED_CODE_PAGE_PATH = '/v1/desktop/auth/server-sign-in/code'
 // The cloud's code lives 5 minutes; a flow nobody finishes stops holding the host after 10.
 const FLOW_TTL_MS = 10 * 60 * 1000
@@ -77,7 +78,7 @@ export async function runServerSignIn(
     throw new Error(`Topo can't save your sign-in on this server: ${storage.reason}`)
   }
   assertMayStart(deps, intentOf(provider))
-  const clientId = deps.env?.TOPO_CLOUD_SERVER_CLIENT_ID?.trim() || DEFAULT_SERVER_CLIENT_ID
+  const clientId = serverSignInClientId(deps.env)
   const probe = deps.probe ?? probeTopoServerSignIn
   if (!(await probe(config, clientId))) {
     throw new Error("Topo Cloud doesn't support server sign-in yet.")
@@ -210,6 +211,10 @@ function assertMayStart(deps: TopoServerSignInDeps, intent: TopoAccountSignInInt
   if (intent === 'sign-in' && deps.account.getAuthStatus().state === 'connected') {
     throw new Error('This server is already signed in. Use Switch account to change it.')
   }
+}
+
+export function serverSignInClientId(env: NodeJS.ProcessEnv = process.env): string {
+  return env.TOPO_CLOUD_SERVER_CLIENT_ID?.trim() || DEFAULT_SERVER_CLIENT_ID
 }
 
 export function intentOf(provider: SignInProvider): TopoAccountSignInIntent {
