@@ -1311,6 +1311,7 @@
     "webhooks.call",
     "workspaceCleanup.codexHistoryDiskUsage",
     "workspaceCleanup.getCachedScan",
+    "workspaceCleanup.topoChatHistoryDiskUsage",
     "workspaceCleanup.preview",
     "workspaceCleanup.releaseCodexHistoryDiskUsage",
     "workspaceCleanup.report",

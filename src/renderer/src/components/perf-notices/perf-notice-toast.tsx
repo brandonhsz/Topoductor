@@ -4,12 +4,16 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { TRAILING_ACTIONS_CLASS_NAMES } from '@/components/ui/sonner'
 import { getEffectiveBrowserMemorySaverHours } from '../../../../shared/browser/guest-lifecycle/browser-memory-saver'
+import { formatBytes } from '../../../../shared/text/format-bytes'
+import { getDeleteTopoChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
+import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
 import { recordPerfNoticeShown, snoozePerfNotice } from './perf-notice-ledger'
 import { setPerfNoticeOff } from './perf-notice-opt-out'
 
 export type PerfNotice =
   | { id: 'hidden-browser-tabs'; count: number; hours: number }
   | { id: 'disk-almost-full' }
+  | { id: 'topo-chat-history'; bytes: number }
 
 type Copy = {
   title: string
@@ -81,6 +85,34 @@ function copyFor(notice: PerfNotice): Copy {
               pane: 'workspace-cleanup',
               repoId: null,
               hostScope: { kind: 'local' }
+            })
+            openSettingsPage()
+          }
+        }
+      }
+    case 'topo-chat-history':
+      return {
+        title: translate('perfNotices.topoChatHistory.title', 'Free up space from old chats'),
+        description: translate(
+          'perfNotices.topoChatHistory.description',
+          'Your saved chats use {{size}}. Delete chats from deleted workspaces to free space.',
+          { size: formatBytes(notice.bytes) }
+        ),
+        action: {
+          label: (
+            <span className="inline-flex items-center gap-1.5">
+              {translate('perfNotices.topoChatHistory.review', 'Review setting')}
+              <ArrowRight className="size-3.5" aria-hidden />
+            </span>
+          ),
+          onClick: () => {
+            const { openSettingsTarget, openSettingsPage } = useAppStore.getState()
+            openSettingsTarget({
+              pane: 'agents',
+              repoId: null,
+              hostScope: { kind: 'local' },
+              sectionId: getSettingsTitleTargetId(getDeleteTopoChatsSearchEntry().title),
+              focusFirstControl: true
             })
             openSettingsPage()
           }

@@ -52,6 +52,7 @@ import type { UncHostGlobalSettings } from '../file-access/unc-host'
 import type { WslDriveLegacyGitSetting } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
 import type { TopoMcpServerGlobalSettings } from '../mcp/topo-mcp-server-types'
 import type { FanControlGlobalSettings } from '../fan-control-contract'
+import type { WslDriveRuntimeAskSetting } from '../wsl-move/wsl-drive-runtime-ask'
 
 type DesktopWindowSettings = {
   /** Windows-only: close (X) hides to tray instead of quitting; the tray icon is always present regardless. */
@@ -115,7 +116,8 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorkspaceBoardRolloutSettings &
   WslDriveLegacyGitSetting &
   TopoMcpServerGlobalSettings &
-  FanControlGlobalSettings & {
+  FanControlGlobalSettings &
+  WslDriveRuntimeAskSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     providerAccountOrder?: ProviderAccountOrder

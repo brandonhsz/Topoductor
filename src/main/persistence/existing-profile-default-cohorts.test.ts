@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { nativeChatMarksNewMessages } from '../../shared/native-chat/settings/native-chat-appearance-settings'
+import { isTopoChatHistoryNoticeEligible } from '../../shared/perf-notices/perf-notice-settings'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import {
   closeTestStores,
@@ -779,5 +780,49 @@ describe('existing-profile default cohorts', () => {
     )
     expect(readPersistedState().settings.showMobileButton).toBe(false)
     expect(createStore().getSettings().showMobileButton).toBe(false)
+  })
+
+  it('gates the large chat history tip to existing profiles whose deletion switch is off', async () => {
+    // New profile: deleteTopoChatsWithWorkspace starts on and tip cohort is frozen off even if later disabled.
+    const fresh = createStore()
+    expect(fresh.getSettings()).toMatchObject({
+      deleteTopoChatsWithWorkspace: true,
+      topoChatHistoryNoticeEligible: false
+    })
+    expect(isTopoChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
+    fresh.updateSettings({ deleteTopoChatsWithWorkspace: false })
+    expect(isTopoChatHistoryNoticeEligible(fresh.getSettings())).toBe(false)
+    await fresh.flushAsync()
+    await closeTestStores()
+
+    // Existing profile with setting off: eligible for the tip.
+    rmSync(testState.dir, { recursive: true, force: true })
+    testState.dir = mkdtempSync(join(tmpdir(), 'topo-default-cohorts-'))
+    writePersistedStateJson(dataFile(), JSON.stringify(legacyProfile({ theme: 'dark' })))
+    const existingOff = createStore()
+    expect(existingOff.getSettings()).toMatchObject({
+      deleteTopoChatsWithWorkspace: false,
+      topoChatHistoryNoticeEligible: true
+    })
+    expect(isTopoChatHistoryNoticeEligible(existingOff.getSettings())).toBe(true)
+    // Turning the setting on immediately suppresses the tip.
+    existingOff.updateSettings({ deleteTopoChatsWithWorkspace: true })
+    expect(isTopoChatHistoryNoticeEligible(existingOff.getSettings())).toBe(false)
+    await existingOff.flushAsync()
+    await closeTestStores()
+
+    // Existing profile with combined setting already on: never eligible.
+    rmSync(testState.dir, { recursive: true, force: true })
+    testState.dir = mkdtempSync(join(tmpdir(), 'topo-default-cohorts-'))
+    writePersistedStateJson(
+      dataFile(),
+      JSON.stringify(legacyProfile({ deleteChatHistoryWithWorkspace: true }))
+    )
+    const existingOn = createStore()
+    expect(existingOn.getSettings()).toMatchObject({
+      deleteTopoChatsWithWorkspace: true,
+      topoChatHistoryNoticeEligible: true
+    })
+    expect(isTopoChatHistoryNoticeEligible(existingOn.getSettings())).toBe(false)
   })
 })

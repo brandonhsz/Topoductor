@@ -9,12 +9,14 @@ type TopodStartupPhase = [name: string, startMs: number, endMs: number]
 export function createTopodStartupTiming(
   env: NodeJS.ProcessEnv = process.env,
   now: () => number = () => performance.now(),
-  write: (line: string) => void = (line) => console.error(line)
+  write: (line: string) => void = (line) => console.error(line),
+  onPhaseStart?: (name: string) => void
 ) {
   const enabled = env[TOPOD_STARTUP_TIMING_ENV] === '1'
   const phases: TopodStartupPhase[] = []
   return {
     async time<T>(name: string, run: () => Promise<T>): Promise<T> {
+      onPhaseStart?.(name)
       if (!enabled) {
         return run()
       }
@@ -34,4 +36,8 @@ export function createTopodStartupTiming(
       }
     }
   }
+}
+
+export function createTopodStartupTimingForHost(onPhaseStart?: (name: string) => void) {
+  return createTopodStartupTiming(undefined, undefined, undefined, onPhaseStart)
 }
