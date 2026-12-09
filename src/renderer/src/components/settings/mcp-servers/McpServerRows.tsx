@@ -67,7 +67,8 @@ export function McpServerListRow({
   status,
   summary,
   onOpen,
-  onSignIn
+  onSignIn,
+  menu
 }: {
   name: string
   detail: string
@@ -76,6 +77,8 @@ export function McpServerListRow({
   summary: string
   onOpen: () => void
   onSignIn?: () => void
+  /** The row's ⋯, after its other controls. */
+  menu?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   const title = mcpServerTitle(name)
@@ -113,6 +116,7 @@ export function McpServerListRow({
           </button>
         </span>
       ) : null}
+      {menu}
     </div>
   )
 }
