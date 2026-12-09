@@ -126,6 +126,46 @@ export async function removeMcpServer(target: RuntimeClientTarget, id: string): 
   await change(target, 'remove', { id })
 }
 
+export type McpServerDigest = { id: string; name: string; digest: string }
+
+/** The host's own servers, each with a digest under `nonce` that matches another host's same server. */
+export async function readMcpServerDigests(
+  target: RuntimeClientTarget,
+  nonce: string
+): Promise<McpServerDigest[]> {
+  return (await call<{ servers: McpServerDigest[] }>(target, 'digests', { nonce })).servers
+}
+
+/** A server with its saved values, for sending to another host; only Topo's app may read it. */
+export type McpSendableServer = {
+  config: BotToolInput
+  agentsOff: string[]
+  sharedProcess: boolean
+  signIn: boolean
+  keysLeftBehind: boolean
+}
+
+export function readMcpSendableServer(
+  target: RuntimeClientTarget,
+  id: string
+): Promise<McpSendableServer> {
+  return call(target, 'sendable', { id })
+}
+
+export type McpReceivedServer = { server: McpServerView; replaced: boolean; keysDropped: boolean }
+
+/** Adds the server on `target`, or replaces its server of the same name. */
+export function receiveMcpServer(
+  target: RuntimeClientTarget,
+  sent: Pick<McpSendableServer, 'config' | 'agentsOff' | 'sharedProcess'>
+): Promise<McpReceivedServer> {
+  return change(target, 'receive', {
+    config: sent.config,
+    agentsOff: sent.agentsOff,
+    sharedProcess: sent.sharedProcess
+  })
+}
+
 export async function setMcpServerAgent(
   target: RuntimeClientTarget,
   id: string,

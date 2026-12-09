@@ -149,6 +149,23 @@ export const McpServerSetSharedProcess = lazyZodSchema(() =>
   z.object({ id: ServerId, enabled: z.boolean() })
 )
 
+// Sending a server to another host. `nonce`: the asking client's, the same for every host it
+// compares, so the digests match across hosts and say nothing outside that one comparison.
+export const McpServerDigests = lazyZodSchema(() =>
+  z.strictObject({ nonce: z.string().regex(/^[A-Za-z0-9_-]{16,64}$/) })
+)
+
+export const McpServerSendable = lazyZodSchema(() => z.strictObject({ id: ServerId }))
+
+// What mcpServers.sendable gave, added on this host or replacing its server of the same name.
+export const McpServerReceive = lazyZodSchema(() =>
+  z.strictObject({
+    config: BotToolInputSchema,
+    agentsOff: z.array(Agent).max(64),
+    sharedProcess: z.boolean()
+  })
+)
+
 // Sessions still on an older list: how many, and how many Topo can restart in place.
 export const McpServerSessions = lazyZodSchema(() => z.object({}))
 

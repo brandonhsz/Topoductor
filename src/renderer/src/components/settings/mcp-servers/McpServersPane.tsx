@@ -40,6 +40,8 @@ import { McpAddServerRow, McpDiscoveredRow, McpServerListRow } from './McpServer
 import { McpServerSignInDialog, type McpSignInServer } from './McpServerSignInDialog'
 import { McpServersAddDialog } from './McpServersAddDialog'
 import { McpEmptyHost } from './McpEmptyHost'
+import { McpServerSendMenu } from './McpServerSendMenu'
+import { useMcpSendHosts } from './use-mcp-send-hosts'
 import { showMcpServerChangeToast } from './mcp-server-change-toast'
 import { useMountedRef } from '@/hooks/useMountedRef'
 
@@ -72,6 +74,7 @@ export function McpServersPane({
     useMcpServers(target, true)
   const agents = useMcpServerAgents(target)
   const workspaces = useMcpHostWorkspaces(target, list?.projectBoundBotHomeKeys)
+  const sendHosts = useMcpSendHosts(target)
   const [adding, setAdding] = useState(false)
   const [signingIn, setSigningIn] = useState<McpSignInServer | null>(null)
   const [moving, setMoving] = useState<ReadonlySet<string>>(new Set())
@@ -123,6 +126,11 @@ export function McpServersPane({
           mcpServerNeedsSignIn(server)
             ? () => setSigningIn({ id: server.id, name: server.name, detail: server.detail })
             : undefined
+        }
+        menu={
+          !server.plugin && sendHosts.length > 0 ? (
+            <McpServerSendMenu source={target} server={server} hosts={sendHosts} />
+          ) : undefined
         }
       />
     )
