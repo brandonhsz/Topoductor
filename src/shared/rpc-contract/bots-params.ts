@@ -228,6 +228,7 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     lookAround,
     tidyUp,
     actionRules,
+    maxWorkers,
     offerAnswer,
     cancelledWait,
     lookAtRevision,
@@ -264,6 +265,11 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
   }
   if (actionRules) {
     next.actionRules = patchBotActionRules(bot.actionRules, actionRules)
+  }
+  if (maxWorkers === null) {
+    delete next.maxWorkers
+  } else if (maxWorkers !== undefined) {
+    next.maxWorkers = maxWorkers
   }
   next.members = applyBotMemberUpdates(next.members, { removeMember, removeMembers, addMembers })
   // `slack` and `linear` mirror the first of their lists, for readers that know one workspace.

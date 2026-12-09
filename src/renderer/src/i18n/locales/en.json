@@ -33252,7 +33252,10 @@
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
       "standaloneBot": "None (standalone)",
-      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs."
+      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs.",
+      "workersAtOnce": "Workers at once",
+      "workersAtOnceFoot": "Counted on each computer apart. At the limit, Topo refuses a new worker and tells the bot which paired computers have room for work not tied to an item.",
+      "noLimit": "No limit"
     },
     "items": {
       "activity": {

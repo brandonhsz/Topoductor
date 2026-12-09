@@ -16,6 +16,7 @@ import {
   qualifyLiveWorkerFollowUp
 } from './start/admission/worker-start-authority'
 import { parseTaskDeps } from './start/admission/task-deps-argument'
+import { assertBotWorkerRoom } from './start/admission/worker-start-bot-limit'
 import { WorkerStartParams } from '../../../../../../shared/rpc-contract/orchestration/orchestration-worker-start-params'
 import {
   isWorkerStartTimeoutWithinTimerLimit,
@@ -177,6 +178,9 @@ export async function prepareWorkerStart(
       'Only the paired Topo coordinating a Run names its Task IDs. No effects were applied.',
       { effectsApplied: false }
     )
+  }
+  if (!followUp && orchestrationCaller) {
+    await assertBotWorkerRoom(runtime, orchestrationCaller, params.on)
   }
   const placement = params.worktree ?? 'current'
   if (

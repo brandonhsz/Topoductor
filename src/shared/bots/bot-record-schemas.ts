@@ -8,6 +8,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../execution-host/execution-host'
 import { BotLookAroundSchema } from './bot-look-around'
 import { BotLaunchSchema } from './bot-launch'
 import { BotTidyUpSchema } from './bot-tidy-up'
+import { BotMaxWorkersSchema } from './bot-worker-limit'
 import { BotActionRulesSchema } from './bot-action-rules'
 import { BotOfferAnswerSchema } from './bot-offer-answers'
 import { BotCancelledWaitSchema } from './bot-cancelled-waits'
@@ -233,6 +234,8 @@ export const BotSchema = lazyZodSchema(() =>
     itemsStale: BotItemsStaleSchema.optional().catch(undefined),
     /** Which actions it may take on its own; absent allows every kind. Older hosts drop it. */
     actionRules: BotActionRulesSchema.optional().catch(undefined),
+    /** Workers it may run at once on each computer; absent is no limit. Older hosts drop it. */
+    maxWorkers: BotMaxWorkersSchema.optional().catch(undefined),
     /** The newest item event its owner has seen in its Items tab; absent is none. Older hosts drop it. */
     itemsSeen: z.number().int().nonnegative().optional().catch(undefined),
     ...BotSharePeopleFields,
