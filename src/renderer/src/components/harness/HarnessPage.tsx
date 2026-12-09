@@ -29,7 +29,7 @@ export default function HarnessPage(): React.JSX.Element {
         style={{ paddingRight: 'max(0.75rem, var(--window-controls-width, 0px))' }}
       >
         <h1 className="truncate text-base leading-8 font-semibold">
-          {t('components.harness.title', 'Harness')}
+          {t('components.harness.title', 'Workflows')}
         </h1>
         <Tabs value={tab} onValueChange={(value) => setTab(value === 'runs' ? 'runs' : 'flows')}>
           <TabsList>
@@ -50,7 +50,7 @@ export default function HarnessPage(): React.JSX.Element {
               size="icon"
               className="ml-auto size-7 shrink-0"
               onClick={closePage}
-              aria-label={t('components.harness.close', 'Close Harness')}
+              aria-label={t('components.harness.close', 'Close Workflows')}
             >
               <X className="size-4" />
             </Button>

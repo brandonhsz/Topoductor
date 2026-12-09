@@ -8811,7 +8811,7 @@
           "d599269755": "Hide from sidebar",
           "artifacts": "Artifacts",
           "skills": "Skills",
-          "harness": "Harness"
+          "harness": "Workflows"
         },
         "SidebarRepositoryFilterSection": {
           "d3a9c4cea1": "Clear",
@@ -26370,7 +26370,7 @@
         "allowEdits": "Allow editing files",
         "allowEditsHint": "Off blocks file edits while the chat is on this step (Claude), like ideation before the plan is approved."
       },
-      "title": "Harness",
+      "title": "Workflows",
       "tabs": {
         "flows": "Flows",
         "runsWaiting": "Runs ({{count}} waiting)",
@@ -26414,7 +26414,7 @@
         "stacked": "Stacked PRs, one per wave",
         "stackedHint": "Each wave opens its own PR on top of the previous one. Needs “Commit after each wave”."
       },
-      "close": "Close Harness",
+      "close": "Close Workflows",
       "closeTooltip": "Close · Esc",
       "composer": {
         "auto": "Automatic (from the source)",

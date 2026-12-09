@@ -23,6 +23,7 @@ Use `gh run watch <run-id> --compact --exit-status` or `gh pr checks --watch` to
 # Glossary
 
 - **Topos = Bots.** The sidebar shows Bots as "Topos"; code, keys and i18n ids keep `bot`. Treat either word as the same feature.
+- **Workflows = Harness.** The sidebar and page show Harness as "Workflows"; code, CLI (`topo harness`) and i18n ids keep `harness`.
 
 # Design System
 
