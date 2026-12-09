@@ -1,5 +1,9 @@
 import type { ImageSourcePropType } from 'react-native'
-import { BOT_MASCOT_IDS, type BotMascotId } from '../../../src/shared/bot-avatar'
+import {
+  BOT_MASCOT_IDS,
+  botMascotTakesOutfit,
+  type BotMascotId
+} from '../../../src/shared/bot-avatar'
 import type { BotAvatarOutfit } from '../../../src/shared/bots/bot-avatar-outfit'
 
 // One sheet per outfit, each mascot's transparent render in BOT_MASCOT_IDS order, so an outfit adds one
@@ -18,7 +22,10 @@ const OUTFIT_SHEETS: Record<BotAvatarOutfit, () => ImageSourcePropType> = {
 
 /** Mascots per row of an outfit sheet. */
 export const OUTFIT_SHEET_COLUMNS = 5
-export const OUTFIT_SHEET_ROWS = Math.ceil(BOT_MASCOT_IDS.length / OUTFIT_SHEET_COLUMNS)
+// Only mascots that take an outfit have a cell; outfitless ones come last, so indexes hold.
+export const OUTFIT_SHEET_ROWS = Math.ceil(
+  BOT_MASCOT_IDS.filter(botMascotTakesOutfit).length / OUTFIT_SHEET_COLUMNS
+)
 
 /** The reviewer looks down at its page, so its render is the whole mascot, drawn instead of the picture. */
 export function mobileBotOutfitReplacesPicture(outfit: BotAvatarOutfit): boolean {
