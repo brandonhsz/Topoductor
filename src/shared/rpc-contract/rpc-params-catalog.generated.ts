@@ -274,6 +274,7 @@ import {
 } from './bots-look-around-params'
 import {
   BotActivityRead,
+  BotAutomationPreviewStart,
   BotChat,
   BotChatAdoptContinuedHome,
   BotChatOpen,
@@ -289,7 +290,8 @@ import {
   BotRoster,
   BotRunSendAgainParams,
   BotSessionStart,
-  BotTakeOverParams
+  BotTakeOverParams,
+  BotUsageRead
 } from './bots-params'
 import {
   BotSharePartView,
@@ -1463,6 +1465,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.access.redeem': BotAccessRedeem,
   'bots.activity': BotActivityRead,
   'bots.agentChoices': BotAgentChoices,
+  'bots.automations.preview': BotAutomationPreviewStart,
   'bots.avatar.read': BotAvatarRead,
   'bots.avatar.slackIcon.upload': BotSlackIconUpload,
   'bots.avatar.slackIcon.wanted': BotSlackIconWanted,
@@ -1626,6 +1629,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.upNext.seen': BotUpNextSeen,
   'bots.upNext.unseen': null,
   'bots.update': BotUpdate,
+  'bots.usage.get': BotUsageRead,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,
   'browser.addWordToDictionary': PageMenuWord,

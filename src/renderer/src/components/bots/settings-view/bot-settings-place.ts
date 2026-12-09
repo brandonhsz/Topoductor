@@ -7,6 +7,7 @@ export type BotSettingsPage =
   | 'agent'
   | 'permissions'
   | 'computer'
+  | 'usage'
   | 'look-around'
   | 'tidy-up'
   | 'soul'
@@ -58,6 +59,8 @@ export function botSettingsPageTitle(page: BotSettingsPage): string {
       return translate('settings.bots.permissions', 'Permissions')
     case 'computer':
       return translate('bots.settingsView.computer', 'Computer')
+    case 'usage':
+      return translate('settings.bots.usage.title', 'Usage')
     case 'look-around':
       return translate('settings.bots.lookAround.title', 'Look around')
     case 'tidy-up':

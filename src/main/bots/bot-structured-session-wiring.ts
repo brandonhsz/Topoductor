@@ -6,7 +6,7 @@ import type { StructuredAgentSessionRuntimeDeps } from '../runtime/agent-session
 import { botHomeFolder, localBotHomeFilesystem } from './bot-home'
 import type { BotChatRow } from '../../shared/bots/bot-chat-row'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
-import type { BotLookAroundStore } from './bot-look-around-store'
+import type { BotRunSessionReads } from './bot-look-around-store'
 import type { BotTurnNoteRead } from './bot-active-work'
 import {
   createSessionLaunchedToolsStore,
@@ -63,7 +63,7 @@ export function botStructuredSessionWiring(deps: {
   chats: BotChatJournal
   /** Which worker a turn's conversation handed its code work to. */
   work: Pick<BotWorkRecord, 'turnNote' | 'handedOver' | 'turnEnded'>
-  lookAround: Pick<BotLookAroundStore, 'botOfLook' | 'botOfTidyUp' | 'lookTurnIsQuiet'>
+  lookAround: BotRunSessionReads
   /** A turn ended: one that worked on another bot's request and left it unanswered tells that bot. */
   requestTurnEnded?: (sessionId: string, turnId: string, ended?: TurnEndedVerdict) => void
   /** A turn's reply is final, before work it started finishes: a group member's goes to its room. */
@@ -318,9 +318,10 @@ export function botStructuredSessionWiring(deps: {
       },
       turnReplied: deps.turnReplied
     },
-    // A look reads through its allow-list; a tidy-up only replies, its new memory in its reply.
+    // A look and an automation preview read through its allow-list; a tidy-up only replies.
     readOnlySession: (sessionId) =>
-      deps.lookAround.botOfLook(sessionId) !== null
+      deps.lookAround.botOfLook(sessionId) !== null ||
+      deps.lookAround.botOfPreview(sessionId) !== null
         ? 'look-around'
         : deps.lookAround.botOfTidyUp(sessionId) !== null
           ? 'reply-only'

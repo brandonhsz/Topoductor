@@ -25,6 +25,19 @@ export const BotActivityRead = lazyZodSchema(() =>
   z.object({ botId: requiredString('Missing bot id') })
 )
 
+/** The bot's spend over its home and its workers' worktrees. */
+export const BotUsageRead = lazyZodSchema(() =>
+  z.object({ botId: requiredString('Missing bot id') })
+)
+
+/** Start a read-only test run of one of the bot's automations, in a chat of its own. */
+export const BotAutomationPreviewStart = lazyZodSchema(() =>
+  z.object({
+    botId: requiredString('Missing bot id'),
+    automationId: requiredString('Missing automation id')
+  })
+)
+
 /** The bot's chats with their workers; with `chatId`, that chat's next finished workers after `finishedAfter`. */
 export const BotChatTreeRead = lazyZodSchema(() =>
   z.object({

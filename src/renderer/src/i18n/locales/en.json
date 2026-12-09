@@ -2145,7 +2145,17 @@
         "linkDiscord": "Link Discord",
         "notInstalled": "Not installed"
       },
-      "noDiscordBots": "No bots on Discord yet"
+      "noDiscordBots": "No bots on Discord yet",
+      "usage": {
+        "title": "Usage",
+        "tokens": "{{value}} tokens",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "description": "What {{name}} and its workers spent, estimated at API prices. Your plan may bill differently.",
+        "loading": "Reading usage…",
+        "trackingOff": "Usage tracking is off on this computer. Turn it on in Usage to see what this bot spends.",
+        "split": "Its own chats and runs: {{home}}. Workers: {{workers}}."
+      }
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -31129,7 +31139,9 @@
       "nextAt": "next {{time}}",
       "deleting": "Deleting…",
       "deleteFailed": "Couldn’t delete {{name}}",
-      "deleteDescription": "Delete <name/> and its run history."
+      "deleteDescription": "Delete <name/> and its run history.",
+      "preview": "Test run (read-only)",
+      "previewStarted": "Test run started. It can only read, and it reports what it would do."
     },
     "access": {
       "thisComputer": "this computer",

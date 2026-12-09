@@ -1,4 +1,5 @@
 // What a bot's looks found, and what the owner did with it. Pure: the store persists it.
+import type { AutomationPreview } from './bot-automation-previews'
 import type { BotTidyUpState } from './bot-memory-tidy-up'
 import { botRunFailure } from './bot-run-failure-code'
 import { randomUUID } from 'node:crypto'
@@ -62,6 +63,8 @@ export type BotLookState = BackgroundRuns & {
   /** When the owner last saw Up next; suggestions made after it count as new. */
   seenAt?: number
   tidyUp?: BotTidyUpState
+  /** Read-only test runs of the bot's automations. */
+  previews?: AutomationPreview[]
 }
 
 /** `key` is the suggestion's key (see `suggestionKey`); absent in a record from before links keyed it. */
