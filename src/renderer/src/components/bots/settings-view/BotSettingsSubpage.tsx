@@ -13,6 +13,7 @@ import { BotMemoryBody, BotSoulBody } from '../../settings/bots/BotSoulAndMemory
 import { BotTidyUpSection } from '../../settings/bots/BotTidyUpSection'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
 import { BotUsageSection } from '../../settings/bots/BotUsageSection'
+import { BotVersionsSection } from '../../settings/bots/BotVersionsSection'
 import { botFolderDisplay } from '../bot-presentation'
 import { BotComputerPage } from './BotComputerPage'
 import { BotMemoryTopicFiles } from './BotMemoryTopicFiles'
@@ -62,6 +63,8 @@ export function BotSettingsSubpage({
       return <BotComputerPage bot={bot} folderPath={home?.folderPath ?? null} />
     case 'usage':
       return <BotUsageSection bot={bot} />
+    case 'versions':
+      return <BotVersionsSection bot={bot} />
     case 'look-around':
       return <BotLookAroundSection bot={bot} update={update} />
     case 'tidy-up':

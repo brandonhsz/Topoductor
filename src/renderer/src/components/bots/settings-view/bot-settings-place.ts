@@ -9,6 +9,7 @@ export type BotSettingsPage =
   | 'action-rules'
   | 'computer'
   | 'usage'
+  | 'versions'
   | 'look-around'
   | 'tidy-up'
   | 'soul'
@@ -64,6 +65,8 @@ export function botSettingsPageTitle(page: BotSettingsPage): string {
       return translate('bots.settingsView.computer', 'Computer')
     case 'usage':
       return translate('settings.bots.usage.title', 'Usage')
+    case 'versions':
+      return translate('settings.bots.versions.title', 'Versions')
     case 'look-around':
       return translate('settings.bots.lookAround.title', 'Look around')
     case 'tidy-up':

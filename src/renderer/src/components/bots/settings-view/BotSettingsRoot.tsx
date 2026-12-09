@@ -5,7 +5,6 @@ import {
   BookOpen,
   Bot as BotIcon,
   Brain,
-  ChartColumn,
   Eye,
   Laptop,
   Moon,
@@ -48,8 +47,7 @@ import {
   whoCanAskValue
 } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
-import { useBotUsage } from '../use-bot-usage'
-import { botUsageRowValue } from '../../settings/bots/BotUsageSection'
+import { BotSettingsRecordRows } from './BotSettingsRecordRows'
 import { botActionRulesValue } from '../../settings/bots/BotActionRulesSection'
 import { useDeleteBot } from '../use-delete-bot'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -291,7 +289,6 @@ export function BotSettingsRoot({
   const sharingOffered = useTeamSharingOffered()
   const [sharingCopy, setSharingCopy] = useState(false)
   const picture = useBotPictureSetting(bot, update)
-  const usageValue = botUsageRowValue(useBotUsage(bot))
   return (
     <>
       {sharingCopy ? <BotShareFlow bot={bot} onClose={() => setSharingCopy(false)} /> : null}
@@ -366,13 +363,7 @@ export function BotSettingsRoot({
           page="computer"
           onOpen={() => open('computer')}
         />
-        <SettingsInsetRow
-          icon={<ChartColumn />}
-          title={t('settings.bots.usage.title', 'Usage')}
-          value={usageValue ?? undefined}
-          page="usage"
-          onOpen={() => open('usage')}
-        />
+        <BotSettingsRecordRows bot={bot} open={open} />
         <SettingsInsetRow
           icon={<Activity />}
           title={t('settings.bots.active', 'Active')}

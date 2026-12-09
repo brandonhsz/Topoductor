@@ -1630,6 +1630,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.upNext.unseen': null,
   'bots.update': BotUpdate,
   'bots.usage.get': BotUsageRead,
+  'bots.versions.list': BotChat,
+  'bots.versions.restore': BotMemoryUndo,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,
   'browser.addWordToDictionary': PageMenuWord,

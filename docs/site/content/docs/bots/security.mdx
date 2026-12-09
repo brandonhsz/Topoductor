@@ -106,6 +106,7 @@ When a bot hands off code work, the worker runs in a new git worktree under the 
 - Every chat a bot has, including runs started by automations and events, stays in its history.
 - Each automation has a run history, and each webhook has a list of the calls it received.
 - A bot's soul and memory are plain Markdown files in its folder. You can read and edit them, and review the changes its nightly tidy-up makes.
+- **Versions** in a bot's settings keeps its last 30 souls, tool lists and automation setups, saved before and after each of its turns. Restore one to undo a change. What it replaces is kept too. Tool sign-ins and deleted automations don't come back, and automations added since are turned off, not deleted.
 - Code work arrives as branches and pull requests.
 
 ## Take access back

@@ -2174,6 +2174,30 @@
         "held": "{{count}} limited",
         "description": "Topo checks each command {{name}} runs and stops the ones it recognizes. Ask me first waits for your approval, whatever its permission mode. A command built while it runs can still get past this check.",
         "claudeOnly": "Only bots on Claude Code follow these rules. Switch its agent to Claude Code to use them."
+      },
+      "versions": {
+        "title": "Versions",
+        "soul": "Soul",
+        "tools": "Tools",
+        "automations": "Automations",
+        "byChat": "In {{chat}}",
+        "byClosedChat": "In a chat",
+        "byOutside": "Outside its chats",
+        "byRestore": "Restored",
+        "toolCount_one": "{{count}} tool",
+        "toolCount_other": "{{count}} tools",
+        "automationCount_one": "{{count}} automation",
+        "automationCount_other": "{{count}} automations",
+        "earliest": "Earliest saved",
+        "lines": "{{added}} lines added, {{removed}} removed",
+        "current": "(current)",
+        "restore": "Restore this version",
+        "redacted": "Saved with something secret-looking hidden, so it can’t be restored.",
+        "restoredMissing_one": "Restored. 1 deleted automation couldn’t come back.",
+        "restoredMissing_other": "Restored. {{count}} deleted automations couldn’t come back.",
+        "restored": "Restored. The version it replaced is kept.",
+        "description": "Topo saves {{name}}’s soul, tools and automations before and after each of its turns. Restoring keeps the version it replaces. Tool sign-ins and deleted automations don’t come back.",
+        "loading": "Reading versions…"
       }
     },
     "windowMaterial": {

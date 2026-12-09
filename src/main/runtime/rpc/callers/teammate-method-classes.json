@@ -870,6 +870,8 @@
     "bots.upNext.seen",
     "bots.upNext.unseen",
     "bots.usage.get",
+    "bots.versions.list",
+    "bots.versions.restore",
     "bots.work.forget",
     "bots.work.list",
     "browser.extensionList",

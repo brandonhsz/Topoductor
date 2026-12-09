@@ -18,6 +18,8 @@ import {
 import type { BotWorkspacePlace } from '../../shared/bots/bot-spawned-agent-mute'
 import { listeningClients } from './orchestration/federation/client-asks/client-ask-listeners'
 import { TopoRuntimeWithBots } from './topo-runtime-bots'
+import { botOfSession } from '../bots/bot-session-tabs'
+import type { BotVersionAuthor } from '../../shared/bots/bot-versions'
 
 /** The bot side of the structured chat host and phone attention, layered on the bots it reads. */
 export abstract class TopoRuntimeWithBotSessionHost extends TopoRuntimeWithBots {
@@ -47,6 +49,13 @@ export abstract class TopoRuntimeWithBotSessionHost extends TopoRuntimeWithBots 
   }
 
   /** The structured host's bot side: their sessions' tools and memory, Look around, and the queued-message gate. */
+  private observeBotVersions(sessionId: string, by: BotVersionAuthor): void {
+    const bot = botOfSession(this.bots, sessionId)
+    if (bot) {
+      void this.botVersions.observe(bot, by)
+    }
+  }
+
   protected botStructuredSessionHostDeps(store: () => RuntimeStore) {
     return {
       owedItemAttachmentUploads: (stateDirectory: string, root: string) =>
@@ -56,10 +65,20 @@ export abstract class TopoRuntimeWithBotSessionHost extends TopoRuntimeWithBots 
         botsAtInstall: this.store?.getBots?.() ?? [],
         bots: this.bots,
         chats: botChatJournal(),
-        work: this.botWork,
+        work: {
+          turnNote: (...args) => this.botWork.turnNote(...args),
+          turnEnded: (sessionId) => this.botWork.turnEnded(sessionId),
+          // What changed since its last turn is saved first, so its own changes are told apart.
+          handedOver: (sessionId, message) => {
+            this.observeBotVersions(sessionId, { kind: 'outside' })
+            this.botWork.handedOver(sessionId, message)
+          }
+        },
         lookAround: this.lookAround,
-        requestTurnEnded: (sessionId, turnId, ended) =>
-          this.botSessions.turnEnded(sessionId, turnId, ended),
+        requestTurnEnded: (sessionId, turnId, ended) => {
+          this.observeBotVersions(sessionId, { kind: 'chat', sessionId })
+          this.botSessions.turnEnded(sessionId, turnId, ended)
+        },
         turnReplied: (sessionId, turnId) => this.botSessions.turnReplied(sessionId, turnId),
         recentChats: (botId, sessionId) => this.botSessions.recentChats(botId, sessionId),
         unansweredQuestionNote: (...args) => this.botSessions.unansweredQuestionNote(...args),
