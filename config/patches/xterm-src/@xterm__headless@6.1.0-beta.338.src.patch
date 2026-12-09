@@ -1,5 +1,5 @@
 diff --git a/src/common/CircularList.ts b/src/common/CircularList.ts
-index b773391f9645e157801aa6d6b1c10a08972fc5f3..f6852e5bdde5b91f1470a1c2a58bcde307e1787f 100644
+index b773391f9645e157801aa6d6b1c10a08972fc5f3..bf9ac7280df5256946e0b62e36916e4cd9b9f836 100644
 --- a/src/common/CircularList.ts
 +++ b/src/common/CircularList.ts
 @@ -93,6 +93,11 @@ export class CircularList<T> extends Disposable implements ICircularList<T> {
@@ -48,7 +48,7 @@ index b773391f9645e157801aa6d6b1c10a08972fc5f3..f6852e5bdde5b91f1470a1c2a58bcde3
      this._length -= count;
      this.onTrimEmitter.fire(count);
 diff --git a/src/common/buffer/Buffer.ts b/src/common/buffer/Buffer.ts
-index b3ad14ee041fac933a7f90bf66fe7985eef4beed..80699cbe254eef12987035541511d9b3bceb7182 100644
+index b3ad14ee041fac933a7f90bf66fe7985eef4beed..8e9846c1094d959061a5cbefea130414af85c063 100644
 --- a/src/common/buffer/Buffer.ts
 +++ b/src/common/buffer/Buffer.ts
 @@ -270,6 +270,12 @@ export class Buffer extends Disposable implements IBuffer {
@@ -1041,7 +1041,7 @@ index d21032f31175f9f6d738b5724e4365e85a2e2a54..c5d2b0963d6628ea040ca176127cfec3
      }
    }
 diff --git a/src/common/services/BufferService.ts b/src/common/services/BufferService.ts
-index 3bd1f7e42df645b1a98af7feeb316784f06d754d..72b21a840d909c69635986953a154990f770f555 100644
+index 3bd1f7e42df645b1a98af7feeb316784f06d754d..83a95f2ac18b9e3db0f6a2cbed9251b90d9910a9 100644
 --- a/src/common/services/BufferService.ts
 +++ b/src/common/services/BufferService.ts
 @@ -110,6 +110,11 @@ export class BufferService extends Disposable implements IBufferService {
