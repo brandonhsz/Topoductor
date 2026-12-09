@@ -461,3 +461,40 @@ describe('paired bot offer acceptance', () => {
     expect(await source.call('bots.offer.reservation', offer)).toEqual({ reservation })
   })
 })
+
+describe('bots.create from the CLI', () => {
+  it('creates for a terminal or a paired agent, never for a bot’s chat or a card', async () => {
+    const source = host('source')
+    source.store.saveBot(sourceBot)
+    await source.store.flushPendingOrThrowAsync()
+    const pairedAgent = {
+      caller: { kind: 'paired-device', deviceId: 'cli', agent: true },
+      callerScope: { kind: 'runtime-paired', grants: [] },
+      pairedDeviceId: 'cli'
+    } as const
+    expect(await source.rpc('bots.create', create, { caller: LOCAL_CLI_RPC_CALLER })).toMatchObject(
+      { ok: true, result: { bot: { name: 'Release reader' } } }
+    )
+    expect(
+      await source.rpc('bots.create', { ...create, name: 'Server reader' }, pairedAgent)
+    ).toMatchObject({ ok: true, result: { bot: { name: 'Server reader' } } })
+    // A bot run's token (here one whose run has ended) never passes as the owner.
+    expect(
+      await source.rpc(
+        'bots.create',
+        { ...create, name: 'Child', botToken: 'bot-run-token' },
+        { caller: LOCAL_CLI_RPC_CALLER }
+      )
+    ).toMatchObject({
+      ok: false,
+      error: { message: expect.stringContaining('A bot can’t create a bot') }
+    })
+    expect(
+      await source.rpc(
+        'bots.create',
+        { ...create, name: 'Carded', fromOffer: offer },
+        { caller: LOCAL_CLI_RPC_CALLER }
+      )
+    ).toMatchObject({ ok: false, error: { message: expect.stringContaining('card or link') } })
+  })
+})
