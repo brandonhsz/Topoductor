@@ -10,6 +10,10 @@ declare const TOPO_DIAGNOSTICS_TOKEN_URL: string | null
 // Self-hosted relay origin baked in by the builder (cloud/apps/relay-edge solo Worker); null uses Topo Cloud's relay.
 declare const TOPO_SOLO_RELAY_URL: string | null
 
+// Self-hosted Topo Cloud (cloud/apps/topo-cloud) origins baked in by the builder; null uses the default cloud.
+declare const TOPO_CLOUD_API_URL: string | null
+declare const TOPO_CONNECTOR_URL: string | null
+
 // Claude artifact store Worker origin (cloud/apps/artifact-store) baked in by the builder; null leaves copies unavailable.
 declare const TOPO_CLAUDE_ARTIFACT_STORE_URL: string | null
 

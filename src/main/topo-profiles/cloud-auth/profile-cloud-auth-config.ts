@@ -2,6 +2,7 @@ import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
 } from '../../../shared/network/cloud-service-url'
+import { buildTopoCloudApiUrl } from '../../../shared/network/topo-cloud-build-urls'
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
@@ -64,10 +65,16 @@ function endpoint(baseUrl: string, path: string): string {
   return new URL(path, `${baseUrl}/`).toString()
 }
 
+/** The packaged default: a self-hosted cloud baked in by the builder, else Topo Cloud. */
+function packagedApiBaseUrl(buildApiUrl: string | null): string {
+  return cleanUrl(buildApiUrl ?? undefined, false) ?? PRODUCTION_API_BASE_URL
+}
+
 export function getTopoCloudAuthConfig(
   env: NodeJS.ProcessEnv = process.env,
   packaged: boolean = isPackagedTopoBuild(),
-  managed: boolean = isDeviceManaged()
+  managed: boolean = isDeviceManaged(),
+  buildApiUrl: string | null = buildTopoCloudApiUrl()
 ): { configured: true; config: TopoCloudAuthConfig } | { configured: false; setupMessage: string } {
   // Packaged managed builds pin first-party endpoints so local env vars cannot spoof topo-cloud.
   const effectiveEnv: NodeJS.ProcessEnv = packaged && managed ? {} : env
@@ -80,7 +87,7 @@ export function getTopoCloudAuthConfig(
   const apiBaseUrl = configuredApiBaseUrl
     ? cleanEndpointUrl(configuredApiBaseUrl)
     : packaged
-      ? PRODUCTION_API_BASE_URL
+      ? packagedApiBaseUrl(buildApiUrl)
       : null
   const clientId =
     effectiveEnv.TOPO_CLOUD_CLIENT_ID?.trim() || (packaged ? PRODUCTION_CLIENT_ID : undefined)

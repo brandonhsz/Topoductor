@@ -1,5 +1,6 @@
 import type { HostAccountSignInPhase } from './agent-accounts/host-account-sign-in-types'
 import type { TopoCloudOrgSummary } from './topo-profiles/topo-profiles'
+import { buildTopoCloudApiUrl } from './network/topo-cloud-build-urls'
 
 /** Where the host saves its sign-in; sign-in is refused unless it is sealed. */
 export type TopoAccountStorage =
@@ -63,11 +64,24 @@ export type TopoAccountApprovalPrompt = {
 // Why a prefix and not `new URL().origin`: React Native's URL reads parts with regexes, not a real
 // parser. The computer always sends the normalized link, so its text starts with the origin and `/`.
 // Keep in step with PRODUCTION_API_BASE_URL in profile-cloud-auth-config.ts if the sign-in host moves.
-const TOPO_CLOUD_SIGN_IN_PAGE_PREFIXES: readonly string[] = ['https://login.onorca.dev/']
+const DEFAULT_TOPO_CLOUD_SIGN_IN_PAGE_PREFIX = 'https://login.onorca.dev/'
+
+/** A builder-baked self-hosted cloud replaces the default; only an https origin counts. */
+export function topoCloudSignInPagePrefix(
+  buildApiUrl: string | null = buildTopoCloudApiUrl()
+): string {
+  const origin = buildApiUrl?.trim().replace(/\/$/, '')
+  return origin && /^https:\/\/[A-Za-z0-9.-]+(:\d+)?$/.test(origin)
+    ? `${origin}/`
+    : DEFAULT_TOPO_CLOUD_SIGN_IN_PAGE_PREFIX
+}
 
 /** Whether `url` is an https page of Topo Cloud's own sign-in site. */
-export function isTopoCloudSignInPage(url: string): boolean {
-  return TOPO_CLOUD_SIGN_IN_PAGE_PREFIXES.some((prefix) => url.startsWith(prefix))
+export function isTopoCloudSignInPage(
+  url: string,
+  buildApiUrl: string | null = buildTopoCloudApiUrl()
+): boolean {
+  return url.startsWith(topoCloudSignInPagePrefix(buildApiUrl))
 }
 
 export type TopoAccountSignInPrompt = TopoAccountAuthorizeRequest | TopoAccountApprovalPrompt

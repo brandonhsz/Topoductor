@@ -1,0 +1,13 @@
+// Substituted by electron.vite.config.ts; undeclared in the CLI and mobile builds that also reach this module.
+declare const TOPO_CLOUD_API_URL: string | null | undefined
+declare const TOPO_CONNECTOR_URL: string | null | undefined
+
+/** The self-hosted Topo Cloud origin baked in by the builder; null keeps the default cloud. */
+export function buildTopoCloudApiUrl(): string | null {
+  return typeof TOPO_CLOUD_API_URL === 'string' && TOPO_CLOUD_API_URL ? TOPO_CLOUD_API_URL : null
+}
+
+/** The self-hosted connector origin baked in by the builder; null keeps the default connector. */
+export function buildTopoConnectorUrl(): string | null {
+  return typeof TOPO_CONNECTOR_URL === 'string' && TOPO_CONNECTOR_URL ? TOPO_CONNECTOR_URL : null
+}
