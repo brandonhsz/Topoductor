@@ -20,6 +20,10 @@ Use `gh run watch <run-id> --compact --exit-status` or `gh pr checks --watch` to
 - Ensure main is always releasable
 - Never break the CI. If it's broken borken, merge fixes.
 
+# Glossary
+
+- **Topos = Bots.** The sidebar shows Bots as "Topos"; code, keys and i18n ids keep `bot`. Treat either word as the same feature.
+
 # Design System
 
 All UI work — layout, color, typography, spacing, component selection, UX behavior — must follow [`docs/STYLEGUIDE.md`](./docs/STYLEGUIDE.md). Use the tokens defined in `src/renderer/src/assets/main.css` (the canonical source) and the shadcn primitives in `src/renderer/src/components/ui/`. Don't invent new color values, font sizes, or shadow tiers when a documented one already covers the role.
