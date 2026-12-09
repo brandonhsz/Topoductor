@@ -8,6 +8,7 @@ export function createUpdaterApi(): NonNullable<Partial<PreloadApi>['updater']> 
   return {
     getVersion: () => Promise.resolve('web'),
     getStatus: () => Promise.resolve({ state: 'idle' } as never),
+    getReleaseNotes: () => Promise.resolve([]),
     check: () => Promise.resolve(),
     download: () => Promise.resolve(),
     quitAndInstall: () => Promise.resolve(),
