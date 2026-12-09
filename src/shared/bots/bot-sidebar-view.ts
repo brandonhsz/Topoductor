@@ -15,9 +15,15 @@ export const BOT_SIDEBAR_SORT_CHOICES = [
 
 export type BotSidebarSortBy = (typeof BOT_SIDEBAR_SORT_CHOICES)[number]['id']
 
+export const BOT_SIDEBAR_LAYOUTS = ['list', 'grid'] as const
+
+export type BotSidebarLayout = (typeof BOT_SIDEBAR_LAYOUTS)[number]
+
 /** The Bots section's "Bot options": how this computer's bots list, on desktop and on a paired phone. */
 export type BotSidebarView = {
   sortBy: BotSidebarSortBy
+  /** Rows with their activity line, or a grid of faces that fits more bots at once. */
+  layout: BotSidebarLayout
   hidePausedBots: boolean
   /** Bots with nothing running, waiting on the owner, or unread drop off; groups stay. */
   hideSleepingBots: boolean
@@ -29,6 +35,7 @@ export type BotSidebarView = {
 
 export const DEFAULT_BOT_SIDEBAR_VIEW: BotSidebarView = {
   sortBy: 'manual',
+  layout: 'list',
   hidePausedBots: false,
   hideSleepingBots: false,
   hideSharedBots: false,
@@ -40,8 +47,10 @@ export function normalizeBotSidebarView(value: unknown): BotSidebarView {
   const saved: Partial<Record<keyof BotSidebarView, unknown>> =
     typeof value === 'object' && value !== null ? value : {}
   const sortBy = BOT_SIDEBAR_SORT_CHOICES.find((choice) => choice.id === saved.sortBy)?.id
+  const layout = BOT_SIDEBAR_LAYOUTS.find((id) => id === saved.layout)
   return {
     sortBy: sortBy ?? DEFAULT_BOT_SIDEBAR_VIEW.sortBy,
+    layout: layout ?? DEFAULT_BOT_SIDEBAR_VIEW.layout,
     hidePausedBots: saved.hidePausedBots === true,
     hideSleepingBots: saved.hideSleepingBots === true,
     hideSharedBots: saved.hideSharedBots === true,

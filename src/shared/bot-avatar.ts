@@ -24,13 +24,38 @@ export const BOT_MASCOT_IDS = [
   'Q1',
   'R3',
   'S2',
-  'T1'
+  'T1',
+  'MO1',
+  'MO2',
+  'MO3',
+  'MO4',
+  'MO5',
+  'MO6',
+  'MO7',
+  'MO8'
 ] as const
 
 export type BotMascotId = (typeof BOT_MASCOT_IDS)[number]
 
 // Retired from the picker; a bot that already has one keeps it.
 const RETIRED_BOT_MASCOT_IDS: readonly BotMascotId[] = ['S2']
+
+// The Topo moles: painted bitmaps with no face layer, so no outfit fits them.
+const OUTFITLESS_BOT_MASCOT_IDS: readonly BotMascotId[] = [
+  'MO1',
+  'MO2',
+  'MO3',
+  'MO4',
+  'MO5',
+  'MO6',
+  'MO7',
+  'MO8'
+]
+
+/** Whether the outfits are drawn for this mascot. */
+export function botMascotTakesOutfit(id: BotMascotId): boolean {
+  return !OUTFITLESS_BOT_MASCOT_IDS.includes(id)
+}
 
 /** The mascots a new picture is picked from, in carousel order. */
 export const PICKABLE_BOT_MASCOT_IDS = BOT_MASCOT_IDS.filter(

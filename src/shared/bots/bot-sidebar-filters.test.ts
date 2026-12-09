@@ -72,9 +72,13 @@ describe('Bot options saved and relayed values', () => {
     const old = { sortBy: 'recent', hidePausedBots: true, hideSleepingWorkers: false }
     expect(normalizeBotSidebarView(old)).toEqual({
       ...old,
+      layout: 'list',
       hideSleepingBots: false,
       hideSharedBots: false
     })
+    expect(normalizeBotSidebarView({ ...old, layout: 'grid' }).layout).toBe('grid')
+    expect(normalizeBotSidebarView({ ...old, layout: 'tiles' }).layout).toBe('list')
+    expect(BotSidebarViewParam.safeParse({ ...old, layout: 'grid' }).success).toBe(true)
     expect(normalizeBotSidebarView({ sortBy: 'future', hideSleepingBots: 'yes' })).toEqual(
       DEFAULT_BOT_SIDEBAR_VIEW
     )

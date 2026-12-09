@@ -21,6 +21,14 @@ import Q1 from '../../../../shared/bot-mascots/Q1.svg?url'
 import R3 from '../../../../shared/bot-mascots/R3.svg?url'
 import S2 from '../../../../shared/bot-mascots/S2.svg?url'
 import T1 from '../../../../shared/bot-mascots/T1.svg?url'
+import MO1 from '../../../../shared/bot-mascots/MO1.svg?url'
+import MO2 from '../../../../shared/bot-mascots/MO2.svg?url'
+import MO3 from '../../../../shared/bot-mascots/MO3.svg?url'
+import MO4 from '../../../../shared/bot-mascots/MO4.svg?url'
+import MO5 from '../../../../shared/bot-mascots/MO5.svg?url'
+import MO6 from '../../../../shared/bot-mascots/MO6.svg?url'
+import MO7 from '../../../../shared/bot-mascots/MO7.svg?url'
+import MO8 from '../../../../shared/bot-mascots/MO8.svg?url'
 
 export const BOT_MASCOT_URLS: Record<BotMascotId, string> = {
   A1,
@@ -42,5 +50,13 @@ export const BOT_MASCOT_URLS: Record<BotMascotId, string> = {
   Q1,
   R3,
   S2,
-  T1
+  T1,
+  MO1,
+  MO2,
+  MO3,
+  MO4,
+  MO5,
+  MO6,
+  MO7,
+  MO8
 }

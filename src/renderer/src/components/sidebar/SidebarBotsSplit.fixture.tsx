@@ -16,6 +16,7 @@ import SidebarHeader from './chrome/SidebarHeader'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { getDefaultSettings } from '../../../../shared/topo-profiles/constants'
 import { useBotsEnabled } from '@/lib/bot-catalog'
+import { DEFAULT_BOT_SIDEBAR_VIEW } from '../../../../shared/bots/bot-sidebar-view'
 
 function bot(id: string, name: string, mascot: BotMascotId, sidebarOrder: number): Bot {
   return {
@@ -203,3 +204,66 @@ export const onboardingCard = onboarding({ skipped: false })
 /** Skipped: bots are off, so no Bots section at all and Projects at the top. */
 export const onboardingSkipped = onboarding({ skipped: true })
 export const onboardingSkippedNarrow = onboarding({ skipped: true, width: 220 })
+
+/** Grid layout: the bots as tiles of faces and names, more at a glance than rows. */
+export const gridLayout = defineFixture({
+  width: 300,
+  store: {
+    sidebarBotsHeight: 300,
+    botSidebarView: { ...DEFAULT_BOT_SIDEBAR_VIEW, layout: 'grid' },
+    activeWorkspaceKey: folderWorkspaceKey('fw-builder'),
+    folderWorkspaces: MANY_BOTS.map((owner) =>
+      makeFolderWorkspace({
+        id: owner.folderWorkspaceId,
+        projectGroupId: 'bots',
+        name: owner.name,
+        folderPath: `/home/me/.topo/bots/${owner.folder}`
+      })
+    )
+  },
+  setup: () => stubBots(MANY_BOTS),
+  render: () => (
+    <ConfirmationDialogProvider>
+      <SidebarFrame />
+    </ConfirmationDialogProvider>
+  )
+})
+
+const MOLE_BOTS = [
+  bot('builder', 'Builder', 'MO1', 0),
+  bot('reviewer', 'Reviewer', 'MO2', 1),
+  bot('triage', 'Triage', 'MO3', 2),
+  bot('docs', 'Docs', 'MO4', 3),
+  bot('cleaner', 'Disk cleaner', 'MO5', 4),
+  bot('perf', 'Perf', 'MO6', 5),
+  bot('digger', 'Digger', 'MO7', 6),
+  bot('meli', 'Mercado Libre', 'MO8', 7)
+]
+
+/** The Topo moles in the grid, with one bot on a dark tile to show the rim. */
+export const gridTopoMoles = defineFixture({
+  width: 300,
+  store: {
+    sidebarBotsHeight: 320,
+    botSidebarView: { ...DEFAULT_BOT_SIDEBAR_VIEW, layout: 'grid' },
+    folderWorkspaces: MOLE_BOTS.map((owner) =>
+      makeFolderWorkspace({
+        id: owner.folderWorkspaceId,
+        projectGroupId: 'bots',
+        name: owner.name,
+        folderPath: `/home/me/.topo/bots/${owner.folder}`
+      })
+    )
+  },
+  setup: () =>
+    stubBots(
+      MOLE_BOTS.map((owner) =>
+        owner.id === 'digger' ? { ...owner, avatarColor: '#1f2a44' } : owner
+      )
+    ),
+  render: () => (
+    <ConfirmationDialogProvider>
+      <SidebarFrame />
+    </ConfirmationDialogProvider>
+  )
+})
