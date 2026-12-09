@@ -1,7 +1,6 @@
 import type { BotSessionHooks } from '../bots/bot-turn-ended'
 import { UNSET_BOT_SESSION_HOOKS } from '../bots/bot-session-hooks-unset'
 import { join } from 'node:path'
-import type { Bot } from '../../shared/bot-types'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
 import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
@@ -15,6 +14,9 @@ import {
   lookAroundStoreFile
 } from '../bots/bot-look-around-store'
 import { botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import type { RuntimeAutomationUpdateInput } from './integrations/automations/runtime-automation-run-context'
+import { createBotVersions } from '../bots/bot-versions'
+import { createBotVersionsStore } from '../bots/bot-versions-store'
 import { journaledItemsNotice } from '../bots/bot-memory-journal-runtime'
 import { hostSalvageStore } from '../bots/bot-memory-salvage-store'
 import type { BotSharePicksStore } from '../bots/sharing/bot-share-picks-store'
@@ -115,6 +117,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
       void this.botWork.forgetBot(botId)
       await this.botItems.forgetBot(botId)
       this.bots.memory.removed(botId)
+      void this.botVersions.removed(botId).catch(() => undefined)
       void hostSalvageStore()
         .forget(botId)
         .catch(() => undefined)
@@ -165,6 +168,13 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
     this.botItems.startRecovery()
     this.botJournal.catchUp()
   }
+
+  /** Each bot's saved soul, tools and automations, which Settings can put back. */
+  readonly botVersions = createBotVersions(createBotVersionsStore(), {
+    fs: localBotHomeFilesystem,
+    automations: () => this.store?.listAutomations?.() ?? [],
+    updateAutomation: (id, updates) => this.updateAutomation(id, updates)
+  })
 
   /** Each bot's looks and Up next, on this host. */
   readonly lookAround = new BotLookAroundStore(
@@ -250,7 +260,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
   }
 
   abstract deleteAutomation(id: string): Promise<{ removed: boolean; id: string }>
-  abstract updateAutomation(id: string, updates: { agentId: Bot['agent'] }): Promise<unknown>
+  abstract updateAutomation(id: string, updates: RuntimeAutomationUpdateInput): Promise<unknown>
   abstract notifyMcpServersChanged(): void
 
   protected abstract leaveBotGroups(botId: string): Promise<void>

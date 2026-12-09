@@ -1,5 +1,6 @@
 // Compose shared admission, cwd, environment, visuals and child sealing; agent parts add only agent-specific inputs and never set cwd/sealed env.
 
+import type { BotActionRules } from '../../../../shared/bots/bot-action-rules'
 import { toolFreeSession, type ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import {
@@ -55,6 +56,8 @@ export type StructuredAgentLaunchSources = {
   refreshAfterMissingProgram?: (askedAt: number) => Promise<void>
   /** How a session may only read (a bot's look-around or tidy-up); absent or null: it isn't. */
   readOnlySession?: (sessionId: string) => ReadOnlySessionMode | null
+  /** A bot chat's action rules, read live at each tool call; null for any other session. */
+  botActionRules?: BotActionRulesOf
   /** Work every launch of this session waits for, read-only ones too; a rejection stops the launch. */
   prepareLaunch?: (record: AgentSessionRecord, launchDirectory: string) => Promise<void>
   /** The MCP servers Topo adds to the session: a bot's own, and the host's list; absent adds none. */
@@ -74,6 +77,11 @@ export type StructuredAgentLaunchSources = {
 }
 
 /** Resolve each input lazily once in agent-defined order; refusals before directory reads leave floating records unpinned. */
+/** A bot chat's action rules as a live read, or null when the record is no bot's chat. */
+export type BotActionRulesOf = (
+  record: AgentSessionRecord
+) => (() => BotActionRules | undefined) | null
+
 export type StructuredAgentLaunchBasis = {
   /** Exists, belongs to this agent, runs on this host, and pins what this agent drives. */
   record: AgentSessionRecord
@@ -103,6 +111,8 @@ export type StructuredAgentLaunchBasis = {
   permissionMode?: AgentChatPermissionChoice
   /** The session may only read: the agent's part adds its own enforcement of this mode. */
   readOnly: ReadOnlySessionMode | null
+  /** The bot's rules for actions it takes on its own, read live; null when it is no bot's chat. */
+  actionRules?: (() => BotActionRules | undefined) | null
   /** The run needs no tools (`toolFreeSession`): it gets no skills either, and a part that can't
    *  turn tools off refuses every request and stops the run at its first tool call. */
   toolFree: boolean
@@ -243,6 +253,7 @@ async function composedPart<L>(
     // Ask, whatever the chat chose: the agent's part answers its asks from the read-only allow-list.
     ...(readOnly ? { permissionMode: 'ask' as const } : permissionMode ? { permissionMode } : {}),
     readOnly,
+    actionRules: readOnly ? null : (sources.botActionRules?.(record) ?? null),
     toolFree
   }
   // A launch that resolves no tools leaves no earlier launch's pin behind.
@@ -326,6 +337,7 @@ export function structuredAgentLaunchSources(
       ? { resolveInstructions: deps.resolveSessionInstructions }
       : {}),
     ...(deps.readOnlySession ? { readOnlySession: deps.readOnlySession } : {}),
+    ...(deps.botActionRules ? { botActionRules: deps.botActionRules } : {}),
     ...(deps.resolveSessionToolServers
       ? { resolveToolServers: deps.resolveSessionToolServers }
       : {}),

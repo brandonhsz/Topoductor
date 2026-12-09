@@ -3891,6 +3891,14 @@
         "moved_other": "Moved {{count}} old lines to memory/archive.md",
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
+      },
+      "versions": {
+        "automationCount_one": "{{count}} automation",
+        "automationCount_other": "{{count}} automations",
+        "restoredMissing_one": "Restored. 1 deleted automation couldn’t come back.",
+        "restoredMissing_other": "Restored. {{count}} deleted automations couldn’t come back.",
+        "toolCount_one": "{{count}} tool",
+        "toolCount_other": "{{count}} tools"
       }
     },
     "browser": {

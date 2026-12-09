@@ -2145,7 +2145,60 @@
         "linkDiscord": "Link Discord",
         "notInstalled": "Not installed"
       },
-      "noDiscordBots": "No bots on Discord yet"
+      "noDiscordBots": "No bots on Discord yet",
+      "usage": {
+        "title": "Usage",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "description": "What {{name}} and its workers spent, estimated at API prices. Your plan may bill differently.",
+        "loading": "Reading usage…",
+        "trackingOff": "Usage tracking is off on this computer. Turn it on in Usage to see what this bot spends.",
+        "detail": "{{tokens}} tokens. Its own chats and runs: {{home}}. Workers: {{workers}}."
+      },
+      "actionRules": {
+        "title": "Action rules",
+        "merge": "Merge pull requests",
+        "mergeDetail": "gh pr merge, and merges through gh api",
+        "review": "Approve or request changes",
+        "reviewDetail": "gh pr review --approve or --request-changes",
+        "close": "Close issues and pull requests",
+        "closeDetail": "gh issue close, gh pr close",
+        "forcePush": "Force-push",
+        "forcePushDetail": "git push --force, -f or +branch",
+        "post": "Post messages and comments",
+        "postDetail": "Replies in Slack and other connectors, and comments on GitHub issues and pull requests",
+        "allow": "On its own",
+        "ask": "Ask me first",
+        "never": "Never",
+        "noneHeld": "Not limited",
+        "held": "{{count}} limited",
+        "description": "Topo checks each command {{name}} runs and stops the ones it recognizes. Ask me first waits for your approval, whatever its permission mode. A command built while it runs can still get past this check.",
+        "claudeOnly": "Only bots on Claude Code follow these rules. Switch its agent to Claude Code to use them."
+      },
+      "versions": {
+        "title": "Versions",
+        "soul": "Soul",
+        "tools": "Tools",
+        "automations": "Automations",
+        "byChat": "In {{chat}}",
+        "byClosedChat": "In a chat",
+        "byOutside": "Outside its chats",
+        "byRestore": "Restored",
+        "toolCount_one": "{{count}} tool",
+        "toolCount_other": "{{count}} tools",
+        "automationCount_one": "{{count}} automation",
+        "automationCount_other": "{{count}} automations",
+        "earliest": "Earliest saved",
+        "lines": "{{added}} lines added, {{removed}} removed",
+        "current": "(current)",
+        "restore": "Restore this version",
+        "redacted": "Saved with something secret-looking hidden, so it can’t be restored.",
+        "restoredMissing_one": "Restored. 1 deleted automation couldn’t come back.",
+        "restoredMissing_other": "Restored. {{count}} deleted automations couldn’t come back.",
+        "restored": "Restored. The version it replaced is kept.",
+        "description": "Topo saves {{name}}’s soul, tools and automations before and after each of its turns. Restoring keeps the version it replaces. Tool sign-ins and deleted automations don’t come back.",
+        "loading": "Reading versions…"
+      }
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -31129,7 +31182,9 @@
       "nextAt": "next {{time}}",
       "deleting": "Deleting…",
       "deleteFailed": "Couldn’t delete {{name}}",
-      "deleteDescription": "Delete <name/> and its run history."
+      "deleteDescription": "Delete <name/> and its run history.",
+      "preview": "Test run (read-only)",
+      "previewStarted": "Test run started. It can only read, and it reports what it would do."
     },
     "access": {
       "thisComputer": "this computer",
@@ -33197,7 +33252,10 @@
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
       "standaloneBot": "None (standalone)",
-      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs."
+      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs.",
+      "workersAtOnce": "Workers at once",
+      "workersAtOnceFoot": "Counted on each computer apart. At the limit, Topo refuses a new worker and tells the bot which paired computers have room for work not tied to an item.",
+      "noLimit": "No limit"
     },
     "items": {
       "activity": {
@@ -33857,6 +33915,14 @@
         "one": "{{bots}} answers on Discord now. It stops until you sign in as @{{username}} again.",
         "many": "{{bots}} answer on Discord now. They stop until you sign in as @{{username}} again."
       }
+    },
+    "metrics": {
+      "title": "Last 7 days",
+      "runs": "Runs",
+      "failed": "{{count}} failed",
+      "chats": "Active chats",
+      "spend": "Spend",
+      "untracked": "Not tracked"
     }
   },
   "plugins": {

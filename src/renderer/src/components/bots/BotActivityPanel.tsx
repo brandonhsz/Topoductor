@@ -58,6 +58,7 @@ import { useBotItems } from './items/use-bot-items'
 import { useBotItemsSeenMark, useMarkBotItemsOpened } from './items/use-bot-items-seen-mark'
 import { useBotItemWalk } from './items/use-bot-item-walk'
 import { useBotItemBackFocus } from './items/use-bot-item-back-focus'
+import { BotHomeMetrics } from './BotMetricsStrip'
 import {
   botItemsShownReadState,
   useBotItemsShownGroups,
@@ -296,6 +297,7 @@ function BotActivityTab({
       </BotPanelStickyHeader>
       {/* Items act for a teammate as for the owner; only the agent's settings stay the owner's. */}
       <fieldset disabled={offline} className={`contents ${BOT_PANEL_STICKY_HEADER_CLEARANCE}`}>
+        <BotHomeMetrics bot={bot} shown={!readOnly && !offline} />
         {list.read ? (
           <BotItemsFilterChips filter={filter} onFilter={setFilter} people={personPick} />
         ) : null}

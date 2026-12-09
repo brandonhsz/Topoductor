@@ -10,6 +10,7 @@ import { SUGGESTION_SOURCES } from '../../shared/bots/bot-look-around'
 import { backgroundRunSessionIds, EMPTY_BOT_LOOK, type BotLookState } from './bot-look-around-state'
 import { lookFailureIsQuiet, usageLimitNotedBefore } from './bot-look-around-failures'
 import { backgroundRunSlept } from './bot-background-run'
+import { AutomationPreviewSchema } from './bot-automation-previews'
 
 export function lookAroundStoreFile(userDataPath: string): string {
   return join(userDataPath, 'bot-look-around.json')
@@ -71,7 +72,8 @@ const BotLookSchema = lazyZodSchema(() =>
         last: BotTidyUpSummarySchema.optional().catch(undefined),
         offeredAt: z.number().optional()
       })
-      .optional()
+      .optional(),
+    previews: z.array(AutomationPreviewSchema).optional().catch(undefined)
   })
 )
 
@@ -98,10 +100,22 @@ export function lookAroundFileIo(path: () => string): LookAroundStoreIo {
   }
 }
 
+/** What a session's wiring asks of the store: whose run a session is, and whether its turn is news. */
+export type BotRunSessionReads = Pick<
+  BotLookAroundStore,
+  'botOfLook' | 'botOfTidyUp' | 'botOfPreview' | 'lookTurnIsQuiet'
+>
+
+type RunOwners = {
+  look: Map<string, string>
+  tidyUp: Map<string, string>
+  preview: Map<string, string>
+}
+
 export class BotLookAroundStore {
   private bots: Map<string, BotLookState> | null = null
   /** Each run's session to its bot; every chat read asks per session, so it is built once per change. */
-  private runOwners: { look: Map<string, string>; tidyUp: Map<string, string> } | null = null
+  private runOwners: RunOwners | null = null
   private writing: Promise<void> = Promise.resolve()
   private saveQueued = false
 
@@ -141,17 +155,24 @@ export class BotLookAroundStore {
     return this.owners().tidyUp.get(sessionId) ?? null
   }
 
-  private owners(): { look: Map<string, string>; tidyUp: Map<string, string> } {
+  /** The bot whose automation preview this session is; null for any other session. */
+  botOfPreview(sessionId: string): string | null {
+    return this.owners().preview.get(sessionId) ?? null
+  }
+
+  private owners(): RunOwners {
     if (!this.runOwners) {
       const look = new Map<string, string>()
       const tidyUp = new Map<string, string>()
+      const preview = new Map<string, string>()
       for (const [botId, state] of this.all()) {
         backgroundRunSessionIds(state).forEach((id) => look.set(id, botId))
         if (state.tidyUp) {
           backgroundRunSessionIds(state.tidyUp).forEach((id) => tidyUp.set(id, botId))
         }
+        state.previews?.forEach((entry) => preview.set(entry.sessionId, botId))
       }
-      this.runOwners = { look, tidyUp }
+      this.runOwners = { look, tidyUp, preview }
     }
     return this.runOwners
   }

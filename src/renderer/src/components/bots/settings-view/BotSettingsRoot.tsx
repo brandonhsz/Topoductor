@@ -12,6 +12,7 @@ import {
   Server,
   Share2,
   Shield,
+  ShieldCheck,
   Smile,
   Trash2,
   Users,
@@ -46,6 +47,8 @@ import {
   whoCanAskValue
 } from '../bot-settings-row-states'
 import { useBotTools } from '../bot-tool-checks'
+import { BotSettingsRecordRows } from './BotSettingsRecordRows'
+import { botActionRulesValue } from '../../settings/bots/BotActionRulesSection'
 import { useDeleteBot } from '../use-delete-bot'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { BotShareFlow } from '../sharing/BotShareFlow'
@@ -347,12 +350,20 @@ export function BotSettingsRoot({
           onOpen={() => open('permissions')}
         />
         <SettingsInsetRow
+          icon={<ShieldCheck />}
+          title={t('settings.bots.actionRules.title', 'Action rules')}
+          value={botActionRulesValue(bot)}
+          page="action-rules"
+          onOpen={() => open('action-rules')}
+        />
+        <SettingsInsetRow
           icon={bot.hostId === 'local' ? <Laptop /> : <Server />}
           title={t('bots.settingsView.computer', 'Computer')}
           value={computer}
           page="computer"
           onOpen={() => open('computer')}
         />
+        <BotSettingsRecordRows bot={bot} open={open} />
         <SettingsInsetRow
           icon={<Activity />}
           title={t('settings.bots.active', 'Active')}

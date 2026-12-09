@@ -1,4 +1,6 @@
 import { TIDY_UP_EVERY_CHOICES } from '../bots/bot-tidy-up'
+import { BotMaxWorkersSchema } from '../bots/bot-worker-limit'
+import { BotActionRulesSchema } from '../bots/bot-action-rules'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import { BOT_IMPORT_REPLY_MAX, BotImportFromSchema } from '../bots/bot-import'
@@ -195,6 +197,10 @@ export const BotUpdate = lazyZodSchema(() =>
          *  Applied inside the host's update queue, so a claim is a compare-and-set. */
         offerAnswer: BotOfferAnswerUpdateSchema.optional(),
         itemsStale: BotItemsStaleSchema.optional(),
+        // Only the changed kinds, like Look around.
+        actionRules: BotActionRulesSchema.optional(),
+        // Null removes the limit.
+        maxWorkers: BotMaxWorkersSchema.nullable().optional(),
         slackMirror: z.boolean().optional()
       })
       // Strict so a phone's unknown key fails the phone gate instead of being dropped.

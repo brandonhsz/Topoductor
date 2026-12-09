@@ -274,6 +274,7 @@ import {
 } from './bots-look-around-params'
 import {
   BotActivityRead,
+  BotAutomationPreviewStart,
   BotChat,
   BotChatAdoptContinuedHome,
   BotChatOpen,
@@ -289,7 +290,8 @@ import {
   BotRoster,
   BotRunSendAgainParams,
   BotSessionStart,
-  BotTakeOverParams
+  BotTakeOverParams,
+  BotUsageRead
 } from './bots-params'
 import {
   BotSharePartView,
@@ -1463,6 +1465,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.access.redeem': BotAccessRedeem,
   'bots.activity': BotActivityRead,
   'bots.agentChoices': BotAgentChoices,
+  'bots.automations.preview': BotAutomationPreviewStart,
   'bots.avatar.read': BotAvatarRead,
   'bots.avatar.slackIcon.upload': BotSlackIconUpload,
   'bots.avatar.slackIcon.wanted': BotSlackIconWanted,
@@ -1568,6 +1571,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.memory.forget': BotMemoryForget,
   'bots.memory.history': BotChat,
   'bots.memory.undo': BotMemoryUndo,
+  'bots.metrics.get': BotUsageRead,
   'bots.offer.abandon': BotRemoteOfferReservation,
   'bots.offer.answer': BotOfferAnswerParams,
   'bots.offer.create': BotRemoteOfferSubmit,
@@ -1626,6 +1630,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.upNext.seen': BotUpNextSeen,
   'bots.upNext.unseen': null,
   'bots.update': BotUpdate,
+  'bots.usage.get': BotUsageRead,
+  'bots.versions.list': BotChat,
+  'bots.versions.restore': BotMemoryUndo,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,
   'browser.addWordToDictionary': PageMenuWord,
