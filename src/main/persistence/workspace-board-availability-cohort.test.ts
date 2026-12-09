@@ -14,7 +14,7 @@ import { initializeNewTopoProfileState } from '../topo-profiles/storage/new-prof
 import { getTopoProfileDataFile } from '../topo-profiles/profile-storage-paths'
 import { sanitizeRendererSettingsUpdate } from '../ipc/settings/renderer-settings-update'
 import { isWorkspaceBoardAvailable } from '../../shared/settings/workspace-board-availability'
-import { getUnavailableKeybindingActionIds } from '../keybindings/keybinding-feature-gates'
+import { getUnavailableKeybindingActionIds } from '../../shared/keybindings/keybinding-feature-gates'
 
 vi.mock('electron', () => ({
   app: { getPath: () => testState.dir },

@@ -72,7 +72,7 @@ import {
   NativeChatWorkerApprovalTimeline,
   nativeChatWorkerApprovalParty
 } from './worker-approvals/NativeChatWorkerApprovals'
-import { NativeChatHarnessFlowStatus } from './harness/NativeChatHarnessFlowStatus'
+import { HarnessFlowDock } from './harness/HarnessFlowDock'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
   const { ownerWorktreeId, turnBot, bot: chatBot } = useBotChatOwner(props)
@@ -211,7 +211,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     transport
   })
 
-  const bot = useNativeChatBotHome(session, controller, transport, ownerWorktreeId, hostExecution)
+  const home = ownerWorktreeId ? { worktreeId: ownerWorktreeId, target: props.target } : null
+  const bot = useNativeChatBotHome(session, controller, transport, home, hostExecution)
 
   const { setup, notices } = useNativeChatStructuredPaneNotices({
     props: activeProps,
@@ -278,7 +279,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                       kind={viewState.kind}
                       readFailure={readFailure}
                       cue={historyPhase !== 'unread'}
-                      pane={{ slot: install.slot, agent: activeAgent, tabId: props.tabId }}
+                      pane={{ slot: install.slot, agent: activeAgent, home }}
                     />
                   ) : (
                     <NativeChatRowActionsProvider
@@ -330,8 +331,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               </NativeChatWorkerChipHost>
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
-              <NativeChatHarnessFlowStatus sessionId={props.sessionId} />
-              {subagents.dock}
+              <HarnessFlowDock sessionId={props.sessionId}>{subagents.dock}</HarnessFlowDock>
               <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
               {prompt ? null : (
                 <NativeChatStructuredComposerTabStrips

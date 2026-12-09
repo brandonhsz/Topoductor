@@ -103,6 +103,7 @@ export async function registerCoreHandlers(
     registerAppHandlers(store, {
       rendererCheckpoint,
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
+      onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted,
       onQuit: lifecycleOptions.onQuit,
       // Restart/profile switching closes this through will-quit; this callback covers relaunch exit.
       onBeforeRelaunchExit: () => closeNotificationDismissalsBeforeRelaunch(runtime)
@@ -158,7 +159,8 @@ export async function registerCoreHandlers(
       throw new Error('Topo account service must be initialized before core handlers')
     }
     registerTopoProfileHandlers(store, topoAccount, {
-      onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch
+      onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
+      onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted
     })
     registerBrowserHandlers(store)
     registerSessionHandlers(store, runtime)

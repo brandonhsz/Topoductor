@@ -27,6 +27,8 @@ export function topoCliInvocations(command: string): string[][] {
 
 /** Canonical form a child row carries for a worker wait; raw commands outgrow the operation preview. */
 export const TOPO_ORCHESTRATION_WAIT_COMMAND = 'topo orchestration check --wait'
+/** Canonical form a child row carries for a backgrounded worker-start command. */
+export const TOPO_ORCHESTRATION_WORKER_START_COMMAND = 'topo orchestration worker-start'
 
 /** A command that blocks on `topo orchestration check --wait` is waiting on worker agents, not monitoring. */
 export function runsTopoOrchestrationWait(command: unknown): boolean {

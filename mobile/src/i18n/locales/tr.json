@@ -1923,7 +1923,16 @@
       "label": "Mermaid diyagramı"
     },
     "native-chat": {
+      "slashCommandDescriptions": {
+        "newChat": "Yeni bir sohbet başlat",
+        "compactContext": "Sohbet bağlamını sıkıştır",
+        "mcpManage": "MCP sunucularını yönet",
+        "model": "Modeli seç",
+        "effort": "Akıl yürütme düzeyini seç",
+        "planSwitch": "Plan moduna geç"
+      },
       "composer": {
+        "clearDescription": "Konuşma bağlamını temizle",
         "planMode": "Plan",
         "exitPlanMode": "Plan modundan çık",
         "pastedTextLabel": "Yapıştırılan metin",
@@ -3445,6 +3454,8 @@
       "accountSwitchInProgress": "Bu ana makinede {{agent}} yapılandırması değiştiriliyor. İşlem tamamlandıktan sonra yeniden deneyin.",
       "agentCommandNotRunnable": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı, Topo'nın bulabileceği bir program yolu veya adı olmalı; argüman ya da değişken içermemelidir. Değiştirin veya sıfırlayın.",
       "agentCommandFailed": "Ayarlar → Ajanlar bölümündeki {{agent}} Komut ayarı {{agent}} uygulamasını başlatmadı: {{detail}}. Değiştirin veya sıfırlayın.",
+      "antigravityAccountTypeUnsupported": "Antigravity seçilen hesap türünü desteklemiyor. Antigravity'yi güncelleyin veya Ayarlar bölümünde hesap türünü değiştirin.",
+      "antigravityCloudProjectMissing": "Google Agent Platform için bir Google Cloud projesi gerekir. `gcloud config set project <id>` komutunu çalıştırın veya Ayarlar bölümünde bir proje girin.",
       "agentCommandNotSignedIn": "Bu sohbetin çalıştığı bilgisayarda `{{loginCommand}}` komutuyla {{agent}} oturumu açın.",
       "agentNotSignedIn": "{{agent}} oturumu açın.",
       "agentStarting": "Ajan hâlâ başlatılıyor.",
@@ -8739,10 +8750,6 @@
       "longerPurposeNeedsNewerTopo": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin.",
       "agentAsked": "{{bot}}, {{agent}} ajanını istedi.",
       "agentAskedUnavailableOn": "{{bot}}, {{agent}} ajanını istedi ancak {{computer}} bu ajanı çalıştıramıyor."
-    },
-    "workspaces": {
-      "show": "{{name}} için çalışma alanlarını göster",
-      "hide": "{{name}} için çalışma alanlarını gizle"
     },
     "usageLimit": {
       "continuesAt": "{{time}} saatinde devam eder",

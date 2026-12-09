@@ -4,11 +4,16 @@ import {
   TOPOD_NATIVE_CHAT_VISUALS_ARTIFACTS,
   TOPOD_RIPGREP_LICENSE_ARTIFACTS,
   TOPOD_SERVER_ENTRY_FILENAME,
+  TOPOD_WINDOWS_REGISTRY_FILENAME,
+  topodArtifactFilenames,
   topodRipgrepArtifact,
   topodTemplateCommonFilenames,
   topodTemplatePackagedRipgrep
 } from './topod-artifacts'
-import { topodStandaloneTemplateCommonFilenames } from './topod-standalone-artifacts'
+import {
+  topodStandaloneTargetNativeArtifacts,
+  topodStandaloneTemplateCommonFilenames
+} from './topod-standalone-artifacts'
 
 function rootWorkerEntries(filenames: string[]): string[] {
   return filenames.filter((name) => !name.includes('/') && name.endsWith('.js')).sort()
@@ -55,5 +60,16 @@ it('accepts packaged ripgrep references for schema 5 and standalone schema 6', (
   }
   expect(() => topodTemplatePackagedRipgrep(3, 'darwin-arm64', true)).toThrow(
     /Invalid packaged ripgrep/
+  )
+})
+
+// Its readers (WSL install check, managed policy, PATH) only resolve the staged binding in a slot.
+it('every Windows slot carries the registry binding, so a build or install without it fails', () => {
+  for (const target of ['win32-x64', 'win32-arm64']) {
+    expect(topodArtifactFilenames(target, [])).toContain(TOPOD_WINDOWS_REGISTRY_FILENAME)
+    expect(topodStandaloneTargetNativeArtifacts(target)).toContain(TOPOD_WINDOWS_REGISTRY_FILENAME)
+  }
+  expect(topodArtifactFilenames('linux-x64-glibc', [])).not.toContain(
+    TOPOD_WINDOWS_REGISTRY_FILENAME
   )
 })

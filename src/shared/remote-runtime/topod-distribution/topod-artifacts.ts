@@ -7,6 +7,8 @@ export const TOPOD_BUILD_TARGET_FILENAME = '.build-target'
 export const TOPOD_WINDOWS_PROCESS_TREE_FILENAME = 'windows-process-tree.node'
 /** native/windows-security: secure-file ACLs without spawning icacls. */
 export const TOPOD_WINDOWS_SECURITY_FILENAME = 'windows-security.node'
+/** native/windows-registry: the raw binding, since a slot ships no node_modules/@topo package. */
+export const TOPOD_WINDOWS_REGISTRY_FILENAME = 'windows-registry.node'
 /** native/windows-cli-launcher: cmd.exe and .ps1 shims cannot carry every argv intact. */
 export const TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME = 'bin/topo.exe'
 /** native/provider-exec: POSIX provider CLIs launch through it; there is no fallback launcher. */
@@ -110,8 +112,6 @@ export const TOPOD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js
 export const TOPOD_PARCEL_WATCHER_NATIVE = 'node_modules/@parcel/watcher/watcher.node'
 export const TOPOD_EMOJI_SHORTCODE_DATASET =
   'node_modules/emojibase-data/en/shortcodes/emojibase.json'
-// linear-sdk.ts loads it through createRequire, which the server bundle cannot follow.
-export const TOPOD_LINEAR_SDK_ENTRY = 'node_modules/@linear/sdk/index.js'
 
 export const TOPOD_VERSION = '0.1.0'
 export const TOPOD_LAUNCHER_FILENAME = 'topod.js'
@@ -272,6 +272,8 @@ export const TOPOD_ARTIFACTS: readonly TopodArtifact[] = [
   { filename: 'codex-project-trust-worker-entry.js' },
   { filename: 'codex-history-disk-usage-worker-entry.js' },
   { filename: 'codex-account-copies-worker-entry.js' },
+  // Routine GitHub cache saves commit in this worker thread, off the event loop.
+  { filename: 'github-cache-writer-worker-entry.js' },
   { filename: 'codex-rollout-history-references-worker-entry.js' },
   // Orchestration read queries (connector worker activity) run in this worker thread, off the event loop.
   { filename: 'orchestration-reader-entry.js' },
@@ -302,7 +304,6 @@ export const TOPOD_ARTIFACTS: readonly TopodArtifact[] = [
   { filename: TOPOD_PARCEL_WATCHER_ENTRY },
   { filename: TOPOD_PARCEL_WATCHER_NATIVE },
   { filename: TOPOD_EMOJI_SHORTCODE_DATASET },
-  { filename: TOPOD_LINEAR_SDK_ENTRY },
   ...TOPOD_NODE_PTY_JS_ARTIFACTS.map((filename) => ({ filename })),
   ...TOPOD_RIPGREP_LICENSE_ARTIFACTS.map((filename) => ({ filename })),
   ...TOPOD_NATIVE_CHAT_VISUALS_ARTIFACTS.map((filename) => ({ filename })),
@@ -363,6 +364,7 @@ export function topodArtifactFilenames(
     filenames.push(
       TOPOD_WINDOWS_PROCESS_TREE_FILENAME,
       TOPOD_WINDOWS_SECURITY_FILENAME,
+      TOPOD_WINDOWS_REGISTRY_FILENAME,
       TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME
     )
   } else {

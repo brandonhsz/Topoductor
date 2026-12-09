@@ -12,6 +12,7 @@ export type WorkerThreadRole =
   | 'topo-command-path-directory'
   | 'topo-environment-store'
   | 'topo-foreign-sqlite-reader'
+  | 'topo-github-cache-writer'
   | 'topo-google-pdf-text'
   | 'topo-journal-checkpoint'
   | 'topo-journal-sql-reader'

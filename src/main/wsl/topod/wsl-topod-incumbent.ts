@@ -29,6 +29,7 @@ import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forw
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { listenWslTopodStdioBridge } from './wsl-topod-stdio-bridge'
+import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 
 export type WslTopodIncumbent = {
   census: TopodTerminalCensus
@@ -195,7 +196,7 @@ const LAUNCH_FAILURE_SUMMARY_MAX_CHARS = 240
 export function launchFailureSummary(error: unknown): string {
   const first = errorMessage(error).split(/\r?\n/u)[0]?.trim() ?? ''
   return first.length > LAUNCH_FAILURE_SUMMARY_MAX_CHARS
-    ? `${first.slice(0, LAUNCH_FAILURE_SUMMARY_MAX_CHARS - 1)}…`
+    ? `${sliceAtCodeUnitLimit(first, LAUNCH_FAILURE_SUMMARY_MAX_CHARS - 1)}…`
     : first
 }
 

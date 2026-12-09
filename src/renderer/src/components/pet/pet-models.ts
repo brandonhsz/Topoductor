@@ -12,20 +12,27 @@ import {
   CODEX_PET_DEFAULT_FPS,
   CODEX_PET_FRAME
 } from '../../../../shared/pets/codex-pet-sprite-defaults'
+import {
+  CLAUDE_PET_ID,
+  DEFAULT_PET_ID,
+  GOPHER_PET_ID,
+  GREMLIN_PET_ID,
+  OPENCODE_PET_ID,
+  TOPO_PET_ID,
+  isBundledPetId,
+  type BundledPetId
+} from './pet-model-ids'
 
-export const TOPO_PET_ID = 'topo-the-miner'
-export const CLAUDE_PET_ID = 'claude-the-mage'
-export const DEFAULT_PET_ID = TOPO_PET_ID
-export const OPENCODE_PET_ID = 'opencode-the-rogue'
-export const GREMLIN_PET_ID = 'gremlin-the-trickster'
-export const GOPHER_PET_ID = 'gopher-the-dancer'
-
-export type BundledPetId =
-  | typeof TOPO_PET_ID
-  | typeof CLAUDE_PET_ID
-  | typeof OPENCODE_PET_ID
-  | typeof GREMLIN_PET_ID
-  | typeof GOPHER_PET_ID
+export {
+  CLAUDE_PET_ID,
+  DEFAULT_PET_ID,
+  GOPHER_PET_ID,
+  GREMLIN_PET_ID,
+  OPENCODE_PET_ID,
+  TOPO_PET_ID,
+  isBundledPetId,
+  type BundledPetId
+}
 
 export type BundledPet = {
   id: BundledPetId
@@ -101,10 +108,6 @@ export const BUNDLED_PETS: readonly BundledPet[] = [
 ] as const
 
 export const BUNDLED_PET: BundledPet = BUNDLED_PETS[0]
-
-export function isBundledPetId(id: string | undefined): boolean {
-  return BUNDLED_PETS.some((s) => s.id === id)
-}
 
 export function findBundledPet(id: string | undefined): BundledPet | undefined {
   return BUNDLED_PETS.find((s) => s.id === id)
