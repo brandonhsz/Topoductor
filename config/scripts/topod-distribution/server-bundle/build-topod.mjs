@@ -35,7 +35,7 @@ import { materializeWatcherPackage } from './topod-watcher-package.mjs'
 import { stageTopodWindowsProcessTree } from './topod-windows-process-tree.mjs'
 import { stageTopodWindowsCliLauncher } from './topod-windows-cli-launcher.mjs'
 import { stageTopodWindowsSecurity } from './topod-windows-security.mjs'
-import { stageTopodLinearSdk } from './topod-linear-sdk-package.mjs'
+import { stageTopodWindowsRegistry } from './topod-windows-registry.mjs'
 import { stageTopodMobileWebBundle } from './topod-mobile-web-bundle.mjs'
 import {
   TOPOD_EMOJI_SHORTCODE_DATASET,
@@ -198,13 +198,10 @@ stageTopodWindowsSecurity(ROOT, OUT_DIR, BUILD_TARGET, undefined, undefined, {
   enabled: process.env.TOPO_REUSE_PREPARED_WINDOWS_SECURITY === 'true',
   runtimePath: nodeRuntimePath
 })
+stageTopodWindowsRegistry(ROOT, OUT_DIR, BUILD_TARGET)
 const emojiDatasetOutput = join(OUT_DIR, TOPOD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDatasetOutput), { recursive: true })
-copyFileSync(
-  createRequire(import.meta.url).resolve('emojibase-data/en/shortcodes/emojibase.json'),
-  emojiDatasetOutput
-)
-await stageTopodLinearSdk(ROOT, OUT_DIR)
+copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDatasetOutput)
 // The desktop template omits it: ~10 MB per target, and topod already treats it as optional.
 if (existsSync(AGENT_BROWSER_SOURCE) && process.env.TOPOD_OMIT_AGENT_BROWSER !== '1') {
   copyFileSync(AGENT_BROWSER_SOURCE, AGENT_BROWSER_OUTPUT)

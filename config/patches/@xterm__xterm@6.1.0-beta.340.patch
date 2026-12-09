@@ -8,7 +8,7 @@ index bea34bfedb819a18f93550d40d7db9ab838506d6..03872362057d681568e48fbac6d1b866
  //# sourceMappingURL=xterm.js.map
 \ No newline at end of file
 diff --git a/lib/xterm.js.map b/lib/xterm.js.map
-index f68e8b517e1b129ce212eae7899a30a1655b2861..8795be205957ac014e4f90c8ae1d98b071c0751f 100644
+index f68e8b517e1b129ce212eae7899a30a1655b2861..87fd2f9d6c5ea18afeb9eb2d39a5a639f0c2ce85 100644
 --- a/lib/xterm.js.map
 +++ b/lib/xterm.js.map
 @@ -1 +1 @@
@@ -44,7 +44,7 @@ index b3eb65747ad7513c50b2ed4b9898f95043aca26f..3360b7e2728bb0a9f1e651d1e0e0547b
 +`,e)}paste(t){this._core.paste(t)}refresh(t,e){this._verifyIntegers(t,e),this._core.refresh(t,e)}reset(){this._core.reset()}clearTextureAtlas(){this._core.clearTextureAtlas()}loadAddon(t){this._addonManager.loadAddon(this,t)}static get strings(){return{get promptLabel(){return Jt.get()},set promptLabel(t){Jt.set(t)},get tooMuchOutput(){return at.get()},set tooMuchOutput(t){at.set(t)}}}_verifyIntegers(...t){for(Re of t)if(Re===1/0||isNaN(Re)||Re%1!==0)throw new Error("This API only accepts integers")}_verifyPositiveIntegers(...t){for(Re of t)if(Re&&(Re===1/0||isNaN(Re)||Re%1!==0||Re<0))throw new Error("This API only accepts positive integers")}};export{Kn as Terminal};
  //# sourceMappingURL=xterm.mjs.map
 diff --git a/lib/xterm.mjs.map b/lib/xterm.mjs.map
-index 1b51cba0d8e0d767b5e4071b6ae7650f218cfdc6..0edabe06dd298e68ea88fd73d78fbc0c15090d98 100644
+index 1b51cba0d8e0d767b5e4071b6ae7650f218cfdc6..b9b24242fb6b521065acc9814f892b97d4cf0351 100644
 --- a/lib/xterm.mjs.map
 +++ b/lib/xterm.mjs.map
 @@ -1,7 +1,7 @@
@@ -255,7 +255,7 @@ index 18c275ccbe583f48ccb5c5f66cd26d0bd8621e39..2dc0ef346d3ce07b3d0b5f03fd72c4f5
      if (diff !== 0) {
        this._latestYDisp = newRow;
 diff --git a/src/browser/input/CompositionHelper.ts b/src/browser/input/CompositionHelper.ts
-index c9ec396ab66cb966d49aa63bed09cdf9cd6c4246..c5fb9747231c3984060f834db16b6df48dbf293c 100644
+index c9ec396ab66cb966d49aa63bed09cdf9cd6c4246..06739a51ae50f519f25ec0230adfe79b93dbc2f3 100644
 --- a/src/browser/input/CompositionHelper.ts
 +++ b/src/browser/input/CompositionHelper.ts
 @@ -1,17 +1,65 @@
@@ -1906,7 +1906,7 @@ index c9ec396ab66cb966d49aa63bed09cdf9cd6c4246..c5fb9747231c3984060f834db16b6df4
 +  return node.nodeType === Node.TEXT_NODE;
  }
 diff --git a/src/browser/renderer/dom/DomRenderer.ts b/src/browser/renderer/dom/DomRenderer.ts
-index 70e9c3a6d130d687b7f6c70ca8e8b518a8bee654..7d0ecdbccfb6039475ab1e47b7799da0b97ea78b 100644
+index 70e9c3a6d130d687b7f6c70ca8e8b518a8bee654..40de1676421bf0e89d555b44d535b9c8e8a35dcf 100644
 --- a/src/browser/renderer/dom/DomRenderer.ts
 +++ b/src/browser/renderer/dom/DomRenderer.ts
 @@ -236,14 +236,10 @@ export class DomRenderer extends Disposable implements IRenderer {
@@ -1955,7 +1955,7 @@ index 70e9c3a6d130d687b7f6c70ca8e8b518a8bee654..7d0ecdbccfb6039475ab1e47b7799da0
        ` color: ${colors.cursorAccent.css} !important;` +
        `}` +
 diff --git a/src/browser/renderer/dom/DomRendererRowFactory.ts b/src/browser/renderer/dom/DomRendererRowFactory.ts
-index 6ae089a4387de14488f39f5dab7024cffdcd9d10..9deba6019223f2e26bcf7534fc43eae2522b89ae 100644
+index 6ae089a4387de14488f39f5dab7024cffdcd9d10..97784123c6e309972117b25326bd1074824094d3 100644
 --- a/src/browser/renderer/dom/DomRendererRowFactory.ts
 +++ b/src/browser/renderer/dom/DomRendererRowFactory.ts
 @@ -15,7 +15,7 @@ import { JoinedCellData } from '../../services/CharacterJoinerService';
@@ -2047,7 +2047,7 @@ index d45938515e7a9903de0da0d61716fd42e4deea0c..17d6577e388eb2e4397338093e353738
    private _ctx: OffscreenCanvasRenderingContext2D | CanvasRenderingContext2D;
  
 diff --git a/src/common/CircularList.ts b/src/common/CircularList.ts
-index b773391f9645e157801aa6d6b1c10a08972fc5f3..f6852e5bdde5b91f1470a1c2a58bcde307e1787f 100644
+index b773391f9645e157801aa6d6b1c10a08972fc5f3..bf9ac7280df5256946e0b62e36916e4cd9b9f836 100644
 --- a/src/common/CircularList.ts
 +++ b/src/common/CircularList.ts
 @@ -93,6 +93,11 @@ export class CircularList<T> extends Disposable implements ICircularList<T> {
@@ -2252,7 +2252,7 @@ index b37c1550887d467d8af0c46da96defa296ede197..9569755e6d6b112c4403f424b5d2f394
    }
  }
 diff --git a/src/common/buffer/Buffer.ts b/src/common/buffer/Buffer.ts
-index b3ad14ee041fac933a7f90bf66fe7985eef4beed..3e1b4e3f83231d810d633d3bd9991185da52568a 100644
+index b3ad14ee041fac933a7f90bf66fe7985eef4beed..c8d4b603ba7b64f2cae112413f35aca989d9f88a 100644
 --- a/src/common/buffer/Buffer.ts
 +++ b/src/common/buffer/Buffer.ts
 @@ -170,9 +170,9 @@ export class Buffer extends Disposable implements IBuffer {
@@ -3257,7 +3257,7 @@ index d21032f31175f9f6d738b5724e4365e85a2e2a54..c5d2b0963d6628ea040ca176127cfec3
      }
    }
 diff --git a/src/common/services/BufferService.ts b/src/common/services/BufferService.ts
-index 3bd1f7e42df645b1a98af7feeb316784f06d754d..72b21a840d909c69635986953a154990f770f555 100644
+index 3bd1f7e42df645b1a98af7feeb316784f06d754d..83a95f2ac18b9e3db0f6a2cbed9251b90d9910a9 100644
 --- a/src/common/services/BufferService.ts
 +++ b/src/common/services/BufferService.ts
 @@ -110,6 +110,11 @@ export class BufferService extends Disposable implements IBufferService {

@@ -1,5 +1,6 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { AutomationService } from '../../automations/automation-service'
 import { createRuntimeAutomationService } from '../../automations/runtime-automation-service'
 import type { TopodUsageClients } from './topod-usage-service'
 import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
@@ -13,7 +14,7 @@ export function startTopodAutomations(
   store: Store,
   usage: TopodUsageClients,
   registerCleanup: (cleanup: () => void) => void
-): void {
+): AutomationService {
   const service = createRuntimeAutomationService({
     store,
     runtime,
@@ -24,6 +25,7 @@ export function startTopodAutomations(
   // Stop before final profile flush so runs cannot persist afterward.
   registerCleanup(() => service.stop())
   service.start()
+  return service
 }
 
 export function stopTopodAutomationScheduler(): void {

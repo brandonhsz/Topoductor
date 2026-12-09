@@ -1,3 +1,4 @@
+import type { AutomationService } from '../../automations/automation-service'
 import type { Store } from '../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { startWorkspaceCleanupRunner } from '../../workspaces/cleanup/workspace-cleanup-runner-startup'
@@ -11,10 +12,11 @@ export function startTopodSchedulers(
   store: Store,
   usage: TopodUsageClients,
   registerCleanup: (cleanup: () => void) => void
-): void {
-  startTopodAutomations(runtime, store, usage, registerCleanup)
+): { automations: AutomationService } {
+  const automations = startTopodAutomations(runtime, store, usage, registerCleanup)
   const cleanupRunner = startWorkspaceCleanupRunner(runtime, store)
   registerCleanup(() => cleanupRunner?.stop())
+  return { automations }
 }
 
 /** A cleanup run mid-removal must finish before idle exit, like a pending automation run. */

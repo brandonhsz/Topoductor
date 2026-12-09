@@ -14,7 +14,6 @@ import {
   rmSync,
   writeFileSync
 } from 'node:fs'
-import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join, resolve } from 'node:path'
 import process from 'node:process'
@@ -45,11 +44,11 @@ import {
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-agent-browser-name.ts'
 import { computeTopodFullVersion } from './topod-artifact-version.mjs'
 import { assertSafeTopodBunOutDir } from './topod-bun-out-dir-guard.mjs'
-import { stageTopodLinearSdk } from './topod-linear-sdk-package.mjs'
 import { stageTopodMobileWebBundle } from './topod-mobile-web-bundle.mjs'
 import { stageTopodWindowsCliLauncher } from './topod-windows-cli-launcher.mjs'
 import { stageTopodWindowsProcessTree } from './topod-windows-process-tree.mjs'
 import { stageTopodWindowsSecurity } from './topod-windows-security.mjs'
+import { stageTopodWindowsRegistry } from './topod-windows-registry.mjs'
 import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
 import { verifyNativeBinaryFormat } from '../../native-build/native-binary-format.mjs'
 import { windowsConptyRuntimeDir } from '../prebuilds/topod-prebuild-slot-contents.mjs'
@@ -271,8 +270,7 @@ await Promise.all([
       logLevel: 'error'
     })
   ),
-  buildTopodCli(join(outDir, TOPOD_CLI_ENTRY_FILENAME)),
-  stageTopodLinearSdk(ROOT, outDir)
+  buildTopodCli(join(outDir, TOPOD_CLI_ENTRY_FILENAME))
 ])
 const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
 const cliPackagePath = join(outDir, TOPOD_CLI_PACKAGE_FILENAME)
@@ -287,6 +285,7 @@ writeFileSync(join(outDir, TOPOD_SERVER_TARGET_FILENAME), `${serverTarget}\n`)
 if (isWindowsTarget) {
   stageTopodWindowsProcessTree(ROOT, outDir, buildTargetKey)
   stageTopodWindowsSecurity(ROOT, outDir, buildTargetKey)
+  stageTopodWindowsRegistry(ROOT, outDir, buildTargetKey)
   stageTopodWindowsCliLauncher(ROOT, outDir, buildTargetKey)
   verifyNativeBinaryFormat(
     join(outDir, ...TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME.split('/')),
@@ -314,10 +313,7 @@ if (isWindowsTarget) {
 // 4. Stage static runtime assets (emoji shortcodes, ripgrep + licenses, computer-use runtimes, mobile-web, native-chat visuals).
 const emojiDest = join(outDir, TOPOD_EMOJI_SHORTCODE_DATASET)
 mkdirSync(dirname(emojiDest), { recursive: true })
-copyFileSync(
-  createRequire(import.meta.url).resolve('emojibase-data/en/shortcodes/emojibase.json'),
-  emojiDest
-)
+copyFileSync(join(ROOT, 'src/shared/text/emojibase-en-shortcodes.json'), emojiDest)
 const [, ripgrepPlatform, ripgrepName] = topodRipgrepArtifact(buildTargetKey).split('/')
 const ripgrepSrc = join(
   ROOT,

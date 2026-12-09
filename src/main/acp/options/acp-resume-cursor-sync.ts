@@ -93,7 +93,13 @@ export function buildAcpHandshakeLink(input: {
   kept: boolean
   launch: Pick<
     AcpStructuredLaunch,
-    'antigravityChatAuth' | 'mcpServers' | 'topoMcpServerNames' | 'botScopedMcp' | 'resume' | 'spec'
+    | 'antigravityChatAuth'
+    | 'mcpServers'
+    | 'topoMcpServerNames'
+    | 'botScopedMcp'
+    | 'hostMcpConfigAbsent'
+    | 'resume'
+    | 'spec'
   >
   started: AcpSessionStarted
   options: Pick<AcpStructuredOptions, 'concreteModelId'>

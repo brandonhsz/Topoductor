@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto'
 import { TOPO_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { TopodMachineHomeDecision } from './topod-machine-home'
+import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 
 const MACHINE_NAME_PREFIX = `${TOPO_MACHINE_NAME_ENV}=`
 const MACHINE_NAME = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/u
@@ -30,7 +31,7 @@ export function machineKeyOf(input: string): string {
 export function namedMachineHome(host: RemoteHostPlatform, name: string): TopodMachineHomeDecision {
   if (!MACHINE_NAME.test(name)) {
     throw new Error(
-      `${TOPO_MACHINE_NAME_ENV} is set to "${name.slice(0, 80)}", which Topo can't use. Use 1-64 ` +
+      `${TOPO_MACHINE_NAME_ENV} is set to "${sliceAtCodeUnitLimit(name, 80)}", which Topo can't use. Use 1-64 ` +
         "letters, digits, '.', '_' or '-', starting with a letter or digit, then reconnect."
     )
   }

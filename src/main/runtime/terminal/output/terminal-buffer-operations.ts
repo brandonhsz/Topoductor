@@ -180,6 +180,10 @@ export abstract class TopoRuntimeWithSerializeMainTerminalBuffer extends TopoRun
     )
   }
 
+  preferProviderSnapshot(ptyId: string): void {
+    this.providerSnapshotPreferredPtys.add(ptyId)
+  }
+
   // Adopted daemon sessions need retained-history hydration after relaunch or the empty headless model hides history from mobile.
   seedHeadlessTerminal(
     ptyId: string,

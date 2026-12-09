@@ -148,7 +148,7 @@ index 8fd39543118cd420e36c1614c1af370b6c7bbfbb..fcabb492ab1e21853f7c473f8c4d085e
    }
  
 diff --git a/src/ImageRenderer.ts b/src/ImageRenderer.ts
-index 5854efaec1fdf9dfcb886023542998a563b6d2f2..bccd7e44d2fdcce5ec5b72df44c17b898ebb8713 100644
+index 5854efaec1fdf9dfcb886023542998a563b6d2f2..279624773d4c5c892e3666174c2568bd28523e45 100644
 --- a/src/ImageRenderer.ts
 +++ b/src/ImageRenderer.ts
 @@ -140,6 +140,10 @@ export class ImageRenderer extends Disposable implements IDisposable {

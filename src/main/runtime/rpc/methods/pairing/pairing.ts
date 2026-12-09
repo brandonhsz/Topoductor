@@ -17,6 +17,13 @@ import {
   DelegatedPhoneServerOfferParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/delegated-phone-server-offer-contract'
 import {
+  PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
+  PAIRED_DESKTOP_LIST_MOBILE_METHOD,
+  PAIRED_DESKTOP_REVOKE_MOBILE_METHOD,
+  PairedDesktopCreateMobileOfferParamsSchema,
+  PairedDesktopRevokeMobileParamsSchema
+} from '../../../../../shared/remote-runtime/pairing/paired-desktop-mobile-offer-contract'
+import {
   TOPOD_DECLARE_CLIENT_METHOD,
   TOPOD_PEER_DESKTOPS_METHOD,
   TopodDeclareClientParamsSchema,
@@ -43,62 +50,10 @@ import {
   PAIRING_REVOKE_DEVICE_METHOD,
   PairingRevokeDeviceParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/pairing-device-admin-contract'
-import {
-  DEVICE_APPROVALS_APPROVE_METHOD,
-  DEVICE_APPROVALS_DENY_METHOD,
-  DEVICE_APPROVALS_GET_POLICY_METHOD,
-  DEVICE_APPROVALS_LIST_METHOD,
-  DEVICE_APPROVALS_SET_POLICY_METHOD,
-  DeviceApprovalCodeParamsSchema,
-  DeviceApprovalPolicyParamsSchema,
-  type DeviceApprovalsRpcContext
-} from '../../../../../shared/remote-runtime/pairing/device-approval-contract'
-import type { RpcContext } from '../../core'
-
-// Only this host's owner transport gets the context; paired clients never hold pairing-admin.
-function deviceApprovalsOf(ctx: RpcContext): DeviceApprovalsRpcContext {
-  if (!ctx.deviceApprovals) {
-    throw new Error('pairing_context_unavailable')
-  }
-  return ctx.deviceApprovals
-}
+import { DEVICE_APPROVAL_METHODS } from './device-approval-methods'
 
 export const PAIRING_METHODS = [
-  defineMethod({
-    name: DEVICE_APPROVALS_LIST_METHOD,
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: null,
-    handler: (_params, ctx) => ({ requests: deviceApprovalsOf(ctx).list() })
-  }),
-  defineMethod({
-    name: DEVICE_APPROVALS_APPROVE_METHOD,
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: DeviceApprovalCodeParamsSchema,
-    handler: (params, ctx) => deviceApprovalsOf(ctx).decide(params.code, 'approve')
-  }),
-  defineMethod({
-    name: DEVICE_APPROVALS_DENY_METHOD,
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: DeviceApprovalCodeParamsSchema,
-    handler: (params, ctx) => deviceApprovalsOf(ctx).decide(params.code, 'deny')
-  }),
-  defineMethod({
-    name: DEVICE_APPROVALS_GET_POLICY_METHOD,
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: null,
-    handler: (_params, ctx) => deviceApprovalsOf(ctx).getPolicy()
-  }),
-  defineMethod({
-    name: DEVICE_APPROVALS_SET_POLICY_METHOD,
-    permission: 'pairing-admin',
-    share: 'not-shared',
-    params: DeviceApprovalPolicyParamsSchema,
-    handler: (params, ctx) => deviceApprovalsOf(ctx).setPolicy(params)
-  }),
+  ...DEVICE_APPROVAL_METHODS,
   defineMethod({
     name: PAIRING_CREATE_OFFER_METHOD,
     // Only this host's owner CLI gets the context; paired clients and phones never hold pairing-admin.
@@ -261,6 +216,43 @@ export const PAIRING_METHODS = [
         throw new Error('delegated_phone_required')
       }
       return await ctx.delegatedPhoneServerOffers.create(params)
+    }
+  }),
+  defineMethod({
+    name: PAIRED_DESKTOP_CREATE_MOBILE_OFFER_METHOD,
+    // A paired desktop can already run terminals here; this grants no runtime links or pairing-admin.
+    permission: 'workspace',
+    share: 'not-shared',
+    params: PairedDesktopCreateMobileOfferParamsSchema,
+    handler: async (params, ctx) => {
+      if (!ctx.pairedDesktopMobileOffers) {
+        throw new Error('runtime_device_required')
+      }
+      return await ctx.pairedDesktopMobileOffers.create(params)
+    }
+  }),
+  defineMethod({
+    name: PAIRED_DESKTOP_LIST_MOBILE_METHOD,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: (_params, ctx) => {
+      if (!ctx.pairedDesktopMobileOffers) {
+        throw new Error('runtime_device_required')
+      }
+      return ctx.pairedDesktopMobileOffers.listMobile()
+    }
+  }),
+  defineMethod({
+    name: PAIRED_DESKTOP_REVOKE_MOBILE_METHOD,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: PairedDesktopRevokeMobileParamsSchema,
+    handler: ({ deviceId }, ctx) => {
+      if (!ctx.pairedDesktopMobileOffers) {
+        throw new Error('runtime_device_required')
+      }
+      return ctx.pairedDesktopMobileOffers.revokeMobile(deviceId)
     }
   })
 ]

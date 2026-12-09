@@ -1,4 +1,3 @@
-import { TOPO_ORCHESTRATION_WAIT_COMMAND } from '../../../shared/cli/topo-cli-invocations'
 import type {
   AgentChildWorkKind,
   AgentChildWorkOperation,
@@ -37,8 +36,8 @@ export type DecodedClaudeTask = {
   description?: string
   toolUseId?: string
   parentTaskId?: string
-  /** Runs `topo orchestration check --wait`: waiting on worker agents, so agent work. */
-  awaitsAgents?: true
+  /** Canonical `topo orchestration` wait or worker-start command, when known from its tool call. */
+  orchestrationCommand?: string
   /** A foreground command still live after the call that waited on it ended: maybe running, maybe
    *  its ending was lost. A later live frame from the provider clears it. */
   uncertain?: true
@@ -55,10 +54,10 @@ export function claudeChildWorkObservation(
 ): AgentChildWorkLiveObservation {
   const operation: AgentChildWorkOperation | undefined = facts.toolName
     ? { toolName: facts.toolName, basis: 'reported', observedAt }
-    : task.awaitsAgents
+    : task.orchestrationCommand
       ? {
           toolName: 'Bash',
-          input: TOPO_ORCHESTRATION_WAIT_COMMAND,
+          input: task.orchestrationCommand,
           basis: 'reported',
           observedAt
         }

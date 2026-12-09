@@ -134,7 +134,7 @@ export async function activateBackendRuntime(
   )
   // Subscribe before hooks start so early turns are counted.
   const { startTopodStats } = await import('../topod/host-runtime/topod-stats')
-  const stats = startTopodStats(runtimeUserDataPath, agentHookServer, registerCleanup)
+  const stats = startTopodStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
   await startTopodAgentHookServer(agentHookServer, {
     env: 'production',
     userDataPath: runtimeUserDataPath,
@@ -164,10 +164,8 @@ export async function activateBackendRuntime(
   let sessionSearch: { apply(settings: AiVaultSearchSettings): void; dispose(): void } | null = null
   const { topodCodexAccountHomes } =
     await import('../topod/account-launch/topod-codex-account-homes')
-  const codexAccountHomes = topodCodexAccountHomes(
-    () => profileStore.getSettings(),
-    registerCleanup
-  )
+  const getSettings = () => profileStore.getSettings()
+  const codexAccountHomes = topodCodexAccountHomes(getSettings, registerCleanup)
 
   // Gates open where each phase finishes today; RPC starts after all of them.
   const featureReadiness = installTopodFeatureReadiness()
@@ -185,30 +183,26 @@ export async function activateBackendRuntime(
   const { createTopodPairedEnvironmentOptions } =
     await import('../topod/host-runtime/topod-paired-environment-options')
   const pairedEnvironments = createTopodPairedEnvironmentOptions()
+  const getAdditionalCodexHomePaths = (): readonly string[] => [
+    ...codexAccountHomes.listSessionHomes(),
+    ...(accountLaunch?.listCodexSessionHomes() ?? [])
+  ]
   const { runtime } = createSharedTopoRuntime({
     store: profileStore,
     stats,
-    // Persistent signatures let restarted runtimes adopt PTYs owned before restart.
     agentSessionClaimSigner: loadAgentSessionClaimSigner(runtimeUserDataPath, runtimeUserDataPath),
     agentHookServer,
     observedPaneIdentities,
     legacyStructuredSessionTabIds: chatJournal.open.legacySessionTabIds,
     accounts: {
-      getAdditionalAiVaultCodexHomePaths: () => [
-        ...codexAccountHomes.listSessionHomes(),
-        ...(accountLaunch?.listCodexSessionHomes() ?? [])
-      ],
-      // WSL must retain desktop-pushed CODEX_HOME instead of host-selected resolvers.
+      getAdditionalAiVaultCodexHomePaths: getAdditionalCodexHomePaths,
       ...accountLaunch?.runtimeDeps
     },
     pairedEnvironments: pairedEnvironments.runtimeOptions,
     ptyHost: {
-      // Read current daemon ownership; failed/degraded launch cannot claim fresh PTY persistence.
       canRecoverPersistentLocalPtys: () => daemonOwnsFreshPersistentPtys(),
-      // No renderer reveals from this model; it keeps the daemon's live window, which deeper snapshot reads ask first.
       headlessTerminalScrollbackRows: resolveDaemonSessionScrollbackRows()
     },
-    // Unchanged settings would reconstruct a healthy search index; deduplicate before apply.
     applySessionSearchSettings: (before, after) => {
       const next = changedAiVaultSearchSettings(before, after)
       if (next) {
@@ -315,7 +309,7 @@ export async function activateBackendRuntime(
     .catch((error) => {
       console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
     })
-  startTopodSchedulers(runtime, profileStore, usageClients, registerCleanup)
+  const { automations } = startTopodSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)
   startTopodDesktopPushService(runtime, rpc)
@@ -344,6 +338,6 @@ export async function activateBackendRuntime(
       (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
     registerCleanup
   })
-  host.exposeRuntime?.(runtime, profileStore)
+  host.exposeRuntime?.(runtime, profileStore, { stats, automations, getAdditionalCodexHomePaths })
   return { readiness }
 }

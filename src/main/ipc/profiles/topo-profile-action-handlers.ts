@@ -47,6 +47,7 @@ import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
 export type RegisterTopoProfileHandlersOptions = {
   onBeforeRelaunch?: () => void | Promise<void>
+  onRelaunchCommitted?: () => void
 }
 
 function findProjectsByPathArgsFromUnknown(args: unknown): FindTopoProfileProjectsByPathArgs {
@@ -105,10 +106,12 @@ function createCloudLinkedProfileArgsFromUnknown(args: unknown): CreateCloudLink
 }
 
 async function runBeforeProfileRelaunch(
-  onBeforeRelaunch?: () => void | Promise<void>
+  options: RegisterTopoProfileHandlersOptions
 ): Promise<void> {
   try {
-    await onBeforeRelaunch?.()
+    // The active profile or its writer already changed before this hook.
+    options.onRelaunchCommitted?.()
+    await options.onBeforeRelaunch?.()
   } catch (error) {
     console.warn(
       '[topo-profiles] Pre-relaunch cleanup failed; continuing profile switch:',
@@ -171,7 +174,7 @@ export function registerTopoProfileActionHandlers(
       // Flush the source profile before switching the startup index; keep its writer alive through relaunch cleanup.
       await flushActiveProfileBeforeRelaunch(store)
       setActiveTopoProfile(profileId)
-      await runBeforeProfileRelaunch(options.onBeforeRelaunch)
+      await runBeforeProfileRelaunch(options)
 
       scheduleProfileRelaunch('profile-switch', event.sender)
 
@@ -197,12 +200,12 @@ export function registerTopoProfileActionHandlers(
           getProfileUserDataPath(),
           store,
           async () => {
-            await runBeforeProfileRelaunch(options.onBeforeRelaunch)
+            await runBeforeProfileRelaunch(options)
             scheduleProfileRelaunch('profile-transfer', event.sender)
           }
         )
         if (result.status === 'transferred') {
-          await runBeforeProfileRelaunch(options.onBeforeRelaunch)
+          await runBeforeProfileRelaunch(options)
           try {
             setActiveTopoProfile(args.targetProfileId)
           } finally {

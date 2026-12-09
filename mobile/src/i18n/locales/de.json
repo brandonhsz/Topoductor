@@ -1947,6 +1947,14 @@
       "viewedFile": "{{path}} angesehen"
     },
     "native-chat": {
+      "slashCommandDescriptions": {
+        "newChat": "Neuen Chat starten",
+        "compactContext": "Gesprächskontext komprimieren",
+        "mcpManage": "MCP-Server verwalten",
+        "model": "Modell auswählen",
+        "effort": "Denkaufwand auswählen",
+        "planSwitch": "In den Planmodus wechseln"
+      },
       "turnDiff": {
         "changed_one": "{{count}} geänderte Datei",
         "changed_other": "{{count}} geänderte Dateien",
@@ -1954,6 +1962,7 @@
         "showMoreFiles": "{{count}} weitere anzeigen"
       },
       "composer": {
+        "clearDescription": "Unterhaltungskontext leeren",
         "planMode": "Planen",
         "exitPlanMode": "Planungsmodus verlassen",
         "pastedTextLabel": "Eingefügter Text",
@@ -3457,6 +3466,8 @@
       "accountSwitchInProgress": "{{agent}}: Die Einrichtung auf diesem Host wird geändert. Nach Abschluss erneut versuchen.",
       "agentCommandNotRunnable": "Der Befehl für {{agent}} unter Einstellungen → Agenten muss ein Programmpfad oder -name sein, den Topo finden kann, ohne Argumente oder Variablen. Den Befehl ändern oder zurücksetzen.",
       "agentCommandFailed": "Der Befehl für {{agent}} unter Einstellungen → Agenten hat {{agent}} nicht gestartet: {{detail}}. Den Befehl ändern oder zurücksetzen.",
+      "antigravityAccountTypeUnsupported": "Antigravity unterstützt den ausgewählten Kontotyp nicht. Antigravity aktualisieren oder den Kontotyp in den Einstellungen ändern.",
+      "antigravityCloudProjectMissing": "Google Agent Platform benötigt ein Google Cloud-Projekt. `gcloud config set project <id>` ausführen oder ein Projekt in den Einstellungen eingeben.",
       "agentCommandNotSignedIn": "Auf dem Computer, auf dem dieser Chat läuft, mit `{{loginCommand}}` bei {{agent}} anmelden.",
       "agentNotSignedIn": "Bei {{agent}} anmelden.",
       "agentStarting": "Der Agent wird noch gestartet.",
@@ -6471,14 +6482,11 @@
       "heading": "Dienst verbinden",
       "connect": "{{service}} verbinden"
     },
-    "workspaces": {
-      "show": "Arbeitsbereiche von {{name}} anzeigen",
-      "hide": "Arbeitsbereiche von {{name}} ausblenden"
-    },
     "groups": {
       "manageMembers": "Mitglieder verwalten",
       "newGroup": "Neue Gruppe",
       "cancel": "Abbrechen",
+      "back": "Zurück",
       "group": "Gruppe",
       "groupActions": "Gruppenaktionen",
       "pendingRequests": "Ausstehende Anfragen",

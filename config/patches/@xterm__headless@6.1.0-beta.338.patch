@@ -8,7 +8,7 @@ index f217b24e45769f3925e505fcd875ecd03d3ddfa5..a7d83e6fc6e98707548a2309a15b3723
  //# sourceMappingURL=xterm-headless.js.map
 \ No newline at end of file
 diff --git a/lib-headless/xterm-headless.js.map b/lib-headless/xterm-headless.js.map
-index 424ccae501ab8d208458855cb4c1ae6ff4609aba..bdbe0f5304a05b580406cf3ecd7b765ae5284902 100644
+index 424ccae501ab8d208458855cb4c1ae6ff4609aba..999a4ac1df1fc6d4ecf5ebda09c357f5e0528cae 100644
 --- a/lib-headless/xterm-headless.js.map
 +++ b/lib-headless/xterm-headless.js.map
 @@ -1 +1 @@
@@ -32,7 +32,7 @@ index 2127dc53814513f953f7bcbd85ad3b58bc6ac8bf..459da0c959e544f3efb443a17e941613
 +`,e)}reset(){this._core.reset()}loadAddon(i){this._addonManager.loadAddon(this,i)}_verifyIntegers(...i){for(let e of i)if(e===1/0||isNaN(e)||e%1!==0)throw new Error("This API only accepts integers")}};export{$t as Terminal};
  //# sourceMappingURL=xterm-headless.mjs.map
 diff --git a/lib-headless/xterm-headless.mjs.map b/lib-headless/xterm-headless.mjs.map
-index c6ae54c2347828a3e4b7806b641b7586fe730408..e328866054dac1c6d663b93145a768c590681ff0 100644
+index c6ae54c2347828a3e4b7806b641b7586fe730408..0a238a3c885ba1cd48fe7ab176224e806accbbbc 100644
 --- a/lib-headless/xterm-headless.mjs.map
 +++ b/lib-headless/xterm-headless.mjs.map
 @@ -1,7 +1,7 @@
