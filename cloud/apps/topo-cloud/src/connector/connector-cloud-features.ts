@@ -1,4 +1,5 @@
 import { CONNECTOR_CLOUD_WEBHOOKS_FEATURE } from '@topo-cloud/connector-contract'
+import { linearCloudFeatures } from '../linear/linear-cloud-features'
 import { webhookSealingKey } from '../webhooks/webhook-sealing-key'
 
 // What a hello answer lists beyond the contract version (hello-messages.ts CONNECTOR_CLOUD_FEATURES).
@@ -10,7 +11,8 @@ const SERVED_FEATURES = [
 
 export function connectorCloudFeatures(env: NodeJS.ProcessEnv = process.env): string[] {
   // Only while webhooks are switched on and the sealing key is valid, as the contract asks.
-  return webhookSealingKey(env)
+  const served = webhookSealingKey(env)
     ? [...SERVED_FEATURES, CONNECTOR_CLOUD_WEBHOOKS_FEATURE]
     : SERVED_FEATURES
+  return [...new Set([...served, ...linearCloudFeatures(env)])]
 }
