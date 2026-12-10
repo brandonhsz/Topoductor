@@ -17,7 +17,7 @@ export const CONNECT_LOGIN_KEY_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 // Where the cloud's last redirect lands on the starting machine:
 // http://127.0.0.1:<loopbackPort>/connector/done?r=<result>&n=<loopbackNonce>. Without a loopback,
-// the browser ends on a page whose "Open Topo" opens orca://<linear|github>/link?t=<result>.
+// the browser ends on a page whose "Open Topo" opens topo://<linear|github>/link?t=<result>.
 export const CONNECTOR_CONNECT_LOOPBACK_PATH = '/connector/done'
 
 // POST `${linear|github|slack|discord}/connect`: starts a trip for the signed-in account; a new start voids the

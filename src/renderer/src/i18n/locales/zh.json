@@ -6392,7 +6392,7 @@
           "66270286ac": "· 可以安全重试",
           "157de228b4": "查看技能",
           "69236de8d6": "正在检查…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "topo://skills/share/…",
           "93eb0fe8c7": "Topo 技能链接",
           "releaseNotes": "发行说明：",
           "targetHeader": "安装目标",
@@ -29765,7 +29765,7 @@
         "origin": "来自 {{who}} 的链接",
         "originAnonymous": "来自分享链接",
         "back": "返回",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "topo://bots/share/…"
       },
       "review": {
         "reviewAgain": "重新检查",

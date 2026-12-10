@@ -35,7 +35,7 @@ export const ConnectorGitHubLinkStartRequestSchema = z.object({ v: z.literal(1) 
 export const ConnectorGitHubLinkStartSchema = z.object({ authorizeUrl: z.string().url() })
 
 // The single-use token the browser that finished a GitHub sign-in hands to Topo
-// (orca://github/link?t=<token>), as Linear's link token; it lives 10 minutes.
+// (topo://github/link?t=<token>), as Linear's link token; it lives 10 minutes.
 export const GITHUB_LINK_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 // POST `${github}/links/preview` (whom the token names; it stays usable) and `…/links/confirm`

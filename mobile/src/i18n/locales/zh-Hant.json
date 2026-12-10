@@ -4254,8 +4254,7 @@
       "socialProfile": "Topo 的 X 帳號",
       "sourceCode": "Topo 原始碼",
       "tagline": "助開發者發揮 100 倍效率的開源代理程式 IDE",
-      "title": "關於",
-      "website": "Topo 網站"
+      "title": "關於"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "無法檢查",
@@ -7894,7 +7893,7 @@
         "originAnonymous": "來自共用連結",
         "back": "返回",
         "continue": "繼續",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "topo://bots/share/…",
         "link": "連結",
         "paste": "貼上",
         "have": "你已擁有此機器人",

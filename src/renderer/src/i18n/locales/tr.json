@@ -7166,7 +7166,7 @@
           "66270286ac": "· Güvenle yeniden deneyebilirsiniz.",
           "157de228b4": "Beceriyi incele",
           "69236de8d6": "Kontrol ediliyor…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "topo://skills/share/…",
           "93eb0fe8c7": "Topo beceri bağlantısı",
           "releaseNotes": "Sürüm notları:",
           "targetHeader": "Yükleme Hedefi",
@@ -29935,7 +29935,7 @@
         "origin": "{{who}} tarafından paylaşılan bağlantıdan",
         "originAnonymous": "Paylaşılan bağlantıdan",
         "back": "Geri",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "topo://bots/share/…"
       },
       "signInToPublish": "Yayımlamak için oturum aç",
       "stopSharing": "Paylaşımı durdur",

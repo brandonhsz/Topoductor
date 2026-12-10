@@ -1,6 +1,5 @@
 import { useState, type ReactNode } from 'react'
 import { View, Text } from 'react-native'
-import { Globe } from 'lucide-react-native'
 import Svg, { Path } from 'react-native-svg'
 import { TopoLogo } from '../components/icons/TopoLogo'
 import { LIST_LEADING_INSET, ListRow } from '../components/list/ListGroup'
@@ -41,7 +40,6 @@ export default function AboutScreen({
   children?: ReactNode
 }) {
   const t = useMobileTranslation()
-  const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const [error, setError] = useState(false)
   const openLink = (url: string) => {
@@ -60,13 +58,6 @@ export default function AboutScreen({
       </View>
 
       <SettingsSection first separatorInset={LIST_LEADING_INSET}>
-        <ListRow
-          key="website"
-          title="orca.dev"
-          leading={<Globe size={18} color={colors.textSecondary} />}
-          accessibilityLabel={t('settings.aboutScreen.website', 'Topo website')}
-          onPress={() => openLink('https://orca.dev')}
-        />
         <ListRow
           key="source"
           title="brandonhsz/Topoductor"

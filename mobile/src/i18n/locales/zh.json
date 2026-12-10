@@ -4234,8 +4234,7 @@
       "socialProfile": "Topo 的 X 主页",
       "sourceCode": "Topo 源代码",
       "tagline": "助力开发者百倍提效的开源智能体 IDE",
-      "title": "关于",
-      "website": "Topo 网站"
+      "title": "关于"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "检查失败",
@@ -8138,7 +8137,7 @@
         "originAnonymous": "来自分享链接",
         "back": "返回",
         "continue": "继续",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "topo://bots/share/…",
         "link": "链接",
         "paste": "粘贴",
         "have": "你已拥有此 bot",

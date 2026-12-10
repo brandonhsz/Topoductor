@@ -6,6 +6,7 @@ import {
   googleChoices,
   type GoogleServiceChoice
 } from './google-scopes'
+import { TOPO_REPO_URL, topoDocsUrl } from '../topo-project-links'
 
 export const GOOGLE_CONSOLE_ORIGIN = 'https://console.cloud.google.com'
 
@@ -14,9 +15,9 @@ export type GoogleConsoleStep = 'project' | 'apis' | 'branding' | 'links' | 'pub
 
 /** What a personal app's Branding page gets so Publish unlocks; Google doesn't check them before verification. */
 export const GOOGLE_PERSONAL_APP_LINKS = {
-  homePage: 'https://www.onorca.dev',
-  privacyPolicy: 'https://www.onorca.dev/privacy',
-  authorizedDomain: 'onorca.dev'
+  homePage: TOPO_REPO_URL,
+  privacyPolicy: topoDocsUrl('telemetry'),
+  authorizedDomain: 'github.com'
 } as const
 
 /** The APIs to turn on for these choices; the People API (name lookup) always comes first. */

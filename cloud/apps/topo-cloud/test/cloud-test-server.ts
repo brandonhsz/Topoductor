@@ -78,6 +78,7 @@ import * as botLinearComments from '../app/v1/connector/bots/[botId]/linear/comm
 import * as linearCallback from '../app/linear/oauth/callback/route'
 import * as linearInstall from '../app/linear/install/route'
 import * as linearWebhook from '../app/v1/linear/webhook/route'
+import * as feedback from '../app/v1/feedback/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -163,7 +164,8 @@ const ROUTES: Record<string, unknown> = {
   '/v1/connector/bots/[botId]/linear/comments': botLinearComments,
   '/linear/oauth/callback': linearCallback,
   '/linear/install': linearInstall,
-  '/v1/linear/webhook': linearWebhook
+  '/v1/linear/webhook': linearWebhook,
+  '/v1/feedback': feedback
 }
 
 function matchRoute(

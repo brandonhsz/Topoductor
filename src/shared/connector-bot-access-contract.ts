@@ -3,7 +3,7 @@ import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { optionalConnectorAvatarUrl } from './connector-message-asker'
 
-/** The token from orca://bot/access-request?t=<token>, the owner's "Review in Topo": single use. */
+/** The token from topo://bot/access-request?t=<token>, the owner's "Review in Topo": single use. */
 export const ACCESS_REQUEST_TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/
 
 /** Someone asking the owner for access to a bot, as their connector vouched for them. */

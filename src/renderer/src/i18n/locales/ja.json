@@ -6389,7 +6389,7 @@
           "66270286ac": "・安全にリトライできる。",
           "157de228b4": "スキルを検査する",
           "69236de8d6": "確認中…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "topo://skills/share/…",
           "93eb0fe8c7": "Topo のスキルリンク",
           "releaseNotes": "リリースノート:",
           "targetHeader": "インストール対象",
@@ -30346,7 +30346,7 @@
         "origin": "{{who}} のリンクから",
         "originAnonymous": "共有リンクから",
         "back": "戻る",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "topo://bots/share/…"
       },
       "review": {
         "reviewAgain": "再確認",

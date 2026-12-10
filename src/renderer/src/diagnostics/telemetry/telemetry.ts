@@ -7,11 +7,12 @@ import type {
 } from '../../../../shared/telemetry/telemetry-event-classification'
 import type { TelemetryConsentState } from '../../../../shared/telemetry/telemetry-consent-types'
 import { utcDayIndex } from '../../../../shared/telemetry/telemetry-day'
+import { topoDocsUrl } from '../../../../shared/topo-project-links'
 
 import '../../../../shared/agent-status/identity/agent-kind'
 
 // Single source-of-truth for the privacy doc URL so FirstLaunchBanner and PrivacyPane can't drift.
-export const PRIVACY_URL = 'https://orca.dev/docs/telemetry'
+export const PRIVACY_URL = topoDocsUrl('telemetry')
 
 let lastTerminalUserInputAt: number | null = null
 

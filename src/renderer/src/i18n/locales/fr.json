@@ -6911,7 +6911,7 @@
           "66270286ac": "· Vous pouvez réessayer sans risque.",
           "157de228b4": "Inspecter le skill",
           "69236de8d6": "Vérification…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "topo://skills/share/…",
           "93eb0fe8c7": "Lien de skill Topo",
           "releaseNotes": "Notes de version :",
           "targetHeader": "Cible d'installation",
@@ -30642,7 +30642,7 @@
         "origin": "Depuis le lien de {{who}}",
         "originAnonymous": "Depuis un lien partagé",
         "back": "Retour",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "topo://bots/share/…"
       },
       "review": {
         "reviewAgain": "Vérifier à nouveau",

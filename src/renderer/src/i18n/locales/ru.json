@@ -7761,7 +7761,7 @@
           "66270286ac": "· Можно безопасно повторить попытку.",
           "157de228b4": "Просмотреть навык",
           "69236de8d6": "Проверка…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "topo://skills/share/…",
           "93eb0fe8c7": "Ссылка на навык Topo",
           "releaseNotes": "Примечания к выпуску:",
           "targetHeader": "Место установки",
@@ -31834,7 +31834,7 @@
         "origin": "По ссылке от {{who}}",
         "originAnonymous": "По общей ссылке",
         "back": "Назад",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "topo://bots/share/…"
       },
       "signInToPublish": "Войти для публикации",
       "lines": "Строк: {{count}}",

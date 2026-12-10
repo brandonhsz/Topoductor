@@ -8,7 +8,7 @@ cask "topo" do
   url "https://github.com/brandonhsz/Topoductor/releases/download/v#{version}/topo-macos-#{arch}.dmg"
   name "Topo"
   desc "IDE for orchestrating AI coding agents across terminals and worktrees"
-  homepage "https://orca.dev/"
+  homepage "https://github.com/brandonhsz/Topoductor"
 
   livecheck do
     url :url

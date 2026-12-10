@@ -91,7 +91,7 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
 )
 export const ConnectorConnectWait = lazyZodSchema(() => z.object({ tripId: z.uuid() }))
 export const ConnectorConnectCancel = lazyZodSchema(() => z.object({ source: Source }))
-/** The "Open Topo" fallback's result, from orca://<source>/link; the host checks its shape. */
+/** The "Open Topo" fallback's result, from topo://<source>/link; the host checks its shape. */
 export const ConnectorConnectRedeemParams = lazyZodSchema(() =>
   z.object({
     source: Source,

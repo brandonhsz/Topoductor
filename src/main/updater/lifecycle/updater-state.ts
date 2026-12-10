@@ -17,7 +17,8 @@ export const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
 export const TEAM_POLICY_CHECK_RETRY_MS = 15_000
 // #7576: back off persistent feed failures up to this cap; completed checks reset the cadence.
 export const MAX_AUTO_UPDATE_RETRY_INTERVAL_MS = 6 * 60 * 60 * 1000
-export const NUDGE_POLL_INTERVAL_MS = 30 * 60 * 1000
+// Topo Cloud serves the nudge from a CDN cache, so a published release reaches open apps within ~15 min.
+export const NUDGE_POLL_INTERVAL_MS = 15 * 60 * 1000
 export const NUDGE_ACTIVATION_COOLDOWN_MS = 5 * 60 * 1000
 export const QUIT_AND_INSTALL_DELAY_MS = 100
 export const PRE_QUIT_CLEANUP_TIMEOUT_MS = 2_500

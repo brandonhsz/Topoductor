@@ -11,6 +11,7 @@ import {
   Wrench
 } from 'lucide-react-native'
 import type { MobileSettingsMenuItem } from './mobile-settings-menu'
+import { topoDocsUrl } from '../../../src/shared/topo-project-links'
 import type { Translate } from '../i18n/mobile-i18n'
 
 /** Settings' rows in three groups: how the app looks and sounds, its surfaces, then help. */
@@ -88,7 +89,7 @@ export function mobileSettingsMenuGroups({
         label: t('settings.menuScreen.privacyPolicy', 'Privacy policy'),
         icon: Shield,
         external: true,
-        onPress: () => openExternal('https://orca.dev/privacy')
+        onPress: () => openExternal(topoDocsUrl('telemetry'))
       },
       {
         id: 'support',

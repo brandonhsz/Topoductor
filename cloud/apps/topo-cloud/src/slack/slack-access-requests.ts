@@ -100,7 +100,7 @@ export async function requestSlackAccess(
   await directMessage(
     app,
     app.ownerSlackUserId,
-    `${requester.name} asked to use ${bot.name}. Review in Topo: orca://bot/access-request?t=${token}`
+    `${requester.name} asked to use ${bot.name}. Review in Topo: topo://bot/access-request?t=${token}`
   ).catch(() => undefined)
   return `Asked ${bot.name}'s owner to add you.`
 }

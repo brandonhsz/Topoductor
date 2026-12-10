@@ -4,6 +4,7 @@ import { MIGRATION_0002_CONNECTOR_CORE_AND_WEBHOOKS } from './migrations/migrati
 import { MIGRATION_0003_GITHUB_CONNECTOR } from './migrations/migration-0003-github-connector'
 import { MIGRATION_0004_SLACK_CONNECTOR } from './migrations/migration-0004-slack-connector'
 import { MIGRATION_0005_LINEAR_CONNECTOR } from './migrations/migration-0005-linear-connector'
+import { MIGRATION_0006_FEEDBACK } from './migrations/migration-0006-feedback'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -13,7 +14,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0002_CONNECTOR_CORE_AND_WEBHOOKS,
   MIGRATION_0003_GITHUB_CONNECTOR,
   MIGRATION_0004_SLACK_CONNECTOR,
-  MIGRATION_0005_LINEAR_CONNECTOR
+  MIGRATION_0005_LINEAR_CONNECTOR,
+  MIGRATION_0006_FEEDBACK
 ]
 
 export async function applySchemaMigrations(

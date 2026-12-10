@@ -25,8 +25,9 @@ import {
 } from './ProjectSecretBindingDialog'
 import { ProjectSecretRow } from './ProjectSecretRow'
 import { useProjectSecretsState } from './use-project-secrets-state'
+import { topoDocsUrl } from '../../../../../../shared/topo-project-links'
 
-const SECRETS_DOCS_URL = 'https://orca.dev/docs/model/secrets-and-environment'
+const SECRETS_DOCS_URL = topoDocsUrl('model/secrets-and-environment')
 
 type ProjectSecretsSectionProps = {
   project: Project | null
