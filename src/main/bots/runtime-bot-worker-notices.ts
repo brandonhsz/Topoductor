@@ -13,6 +13,8 @@ import type { TopoRuntimeWithBots } from '../runtime/topo-runtime-bots'
 import { dispatchItemUid, dispatchStarterBotId } from './bot-item-dispatch-facts'
 import { botOwnerNoticeText } from './bot-owner-notice-copy'
 import { BotWorkerNotices } from './bot-worker-notices'
+import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 
 export function runtimeBotWorkerNotices(
   base: TopoRuntimeWithBots,
@@ -34,7 +36,20 @@ export function runtimeBotWorkerNotices(
     readWorkers: async (dispatchIds) => {
       const { readDispatchWorkers } =
         await import('../runtime/rpc/methods/orchestration/worker/session-workers-method')
-      return readDispatchWorkers(runtime, dispatchIds, { lostTerminalsEnded: true })
+      // A notice reads only what is open: it never opens the chat host, which may be closing.
+      const reads: SessionWorkersRuntime = {
+        getOrchestrationDb: () => runtime.getOrchestrationDb(),
+        getOrchestrationFleetAgentStatusSnapshot: (...args) =>
+          runtime.getOrchestrationFleetAgentStatusSnapshot(...args),
+        ensureStructuredAgentSessionHost: async () => undefined,
+        getAgentStatusSnapshotFn: runtime.getAgentStatusSnapshotFn,
+        resolveOrchestrationWorkerServer: (selector) =>
+          runtime.resolveOrchestrationWorkerServer(selector),
+        callOrchestrationWorkerServer: (...args) => runtime.callOrchestrationWorkerServer(...args)
+      }
+      return getStructuredAgentSessionHost()
+        ? readDispatchWorkers(reads, dispatchIds, { lostTerminalsEnded: true })
+        : []
     },
     emit: (notice) => {
       const surface = getRuntimeDesktopSurface()
