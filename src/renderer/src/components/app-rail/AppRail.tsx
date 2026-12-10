@@ -26,6 +26,7 @@ import {
 import { ActivityRailButton } from './ActivityRailButton'
 import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
+import { BrainRailButton } from './BrainRailButton'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import {
   APP_RAIL_ICON_SIZE,
@@ -129,8 +130,9 @@ export function AppRail({
   const revealCurrentShown = workspacesActive && listVisible
   // The board is a drawer off the Workspaces list, so its toggle shows under the same condition.
   const workspaceBoardShown = revealCurrentShown && workspaceBoardAvailable
+  // Activity and Second Brain never fold, so each keeps its slot.
   const fixedExtraSlots =
-    (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
+    1 + (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
   const partition = partitionAppRail(
     shownDestinations.length,
     Math.max(0, capacity - fixedExtraSlots)
@@ -143,6 +145,7 @@ export function AppRail({
     'workspaces',
     ...(activityInbox ? (['activity'] as const) : []),
     ...railDestinations,
+    'brain',
     partition.more ? 'more' : 'customize',
     ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
     ...(workspaceBoardShown ? (['workspaceBoard'] as const) : []),
@@ -394,6 +397,7 @@ export function AppRail({
               />
             </RailItem>
           ))}
+          <BrainRailButton tabStop={tabStopItem === 'brain'} />
           {partition.more ? (
             <AppRailMoreMenu
               tabStop={tabStopItem === 'more'}
