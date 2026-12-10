@@ -9,6 +9,7 @@ import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { emitPeerMailReturnedWindowEvent } from '@/lib/peer-mail-returned-window-event'
 import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-window-event'
 import { installBotHostListing } from '@/lib/bot-host-listing'
+import { showBotWorkerToast } from '@/components/bots/bot-worker-toasts'
 import { installSharedBotHostCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
 import { installSharedBotHomeCatalog } from '@/runtime/hosts/shared-bot-hosts/shared-bot-home-catalog'
 import { installSharedBotNewChatSwap } from '@/runtime/hosts/shared-bot-hosts/shared-bot-new-chat-swap'
@@ -114,6 +115,12 @@ export function installAppLifetimeIpcEvents(): () => void {
   )
   if (stopSessionWorkerNotices) {
     unsubs.push(stopSessionWorkerNotices)
+  }
+  const stopBotWorkerNotices = window.api.botChanges.onWorkerNotice?.((notice) =>
+    showBotWorkerToast(notice, { kind: 'local' })
+  )
+  if (stopBotWorkerNotices) {
+    unsubs.push(stopBotWorkerNotices)
   }
   const stopPeerMailReturns = window.api.runtime.onPeerMailReturned?.(() =>
     emitPeerMailReturnedWindowEvent(LOCAL_EXECUTION_HOST_ID)

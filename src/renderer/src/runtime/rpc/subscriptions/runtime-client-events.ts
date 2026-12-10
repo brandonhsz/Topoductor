@@ -146,6 +146,7 @@ function isRuntimeClientEvent(
     message.type === 'worktreeTerminalSleepState' ||
     message.type === 'workspaceViewChanged' ||
     message.type === 'botsChanged' ||
+    (message.type === 'botWorkerNotice' && isBotWorkerNotice(message.notice)) ||
     message.type === 'orchestrationSessionWorkersChanged' ||
     message.type === 'agentOrchestrationChanged' ||
     message.type === 'activityMarksChanged' ||
@@ -153,5 +154,22 @@ function isRuntimeClientEvent(
     message.type === 'mcpServersChanged' ||
     message.type === 'workspaceCleanupRunFinished' ||
     (message.type === 'agentCliUpdateFinished' && typeof message.agent === 'string')
+  )
+}
+
+function isBotWorkerNotice(value: unknown): boolean {
+  if (typeof value !== 'object' || value === null) {
+    return false
+  }
+  const kind = 'kind' in value ? value.kind : undefined
+  const botName = 'botName' in value ? value.botName : undefined
+  const worker = 'worker' in value ? value.worker : undefined
+  return (
+    (kind === 'started' || kind === 'finished') &&
+    typeof botName === 'string' &&
+    typeof worker === 'object' &&
+    worker !== null &&
+    'dispatchId' in worker &&
+    typeof worker.dispatchId === 'string'
   )
 }

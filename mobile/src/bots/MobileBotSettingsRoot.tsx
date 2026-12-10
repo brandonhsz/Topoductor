@@ -3,6 +3,7 @@
 import { Fragment, type ReactNode } from 'react'
 import { View } from 'react-native'
 import { BOT_ITEM_DEFAULT_STALE_DAYS } from '../../../src/shared/bots/bot-items'
+import { botNotificationOn } from '../../../src/shared/bots/bot-worker-notice'
 import {
   BOT_ITEMS_STALE_CHOICES,
   type BotItemsStale,
@@ -144,7 +145,7 @@ export function MobileBotSettingsRoot(props: {
     <SwitchRow
       label={label}
       detail={detail}
-      value={bot.notifications[key]}
+      value={botNotificationOn(bot.notifications, key)}
       disabled={props.locked}
       onChange={(on) => props.setNotification(key, on)}
     />

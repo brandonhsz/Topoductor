@@ -33,6 +33,7 @@ import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/wor
 import type { BotHome } from '../../settings/bots/bot-home-files'
 import { useBotMemoryTopicCount } from '../../settings/bots/use-bot-memory-topics'
 import { useBotNotificationToggles } from '../../settings/bots/use-bot-notification-toggles'
+import { botNotificationOn } from '../../../../../shared/bots/bot-worker-notice'
 import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bot-skill-projects'
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
@@ -249,13 +250,13 @@ function NotificationsGroup({ bot, update }: { bot: Bot; update: Update }): Reac
           title={toggle.label}
           end={
             <BotSettingsSwitch
-              checked={bot.notifications[toggle.key]}
+              checked={botNotificationOn(bot.notifications, toggle.key)}
               aria-label={toggle.label}
               onCheckedChange={() =>
                 void update({
                   notifications: {
                     ...bot.notifications,
-                    [toggle.key]: !bot.notifications[toggle.key]
+                    [toggle.key]: !botNotificationOn(bot.notifications, toggle.key)
                   }
                 })
               }

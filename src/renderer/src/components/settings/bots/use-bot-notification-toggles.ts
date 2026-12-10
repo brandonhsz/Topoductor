@@ -8,7 +8,7 @@ export type BotNotificationToggle = {
   description: string
 }
 
-/** The bot's three notification switches with their descriptions, in order. */
+/** The bot's notification switches with their descriptions, in order. */
 export function useBotNotificationToggles(bot: Bot): BotNotificationToggle[] {
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
@@ -41,6 +41,22 @@ export function useBotNotificationToggles(bot: Bot): BotNotificationToggle[] {
             { host }
           )
         : t('settings.bots.notifyCouldNotFinishDescription', 'An automation run or worker fails.')
+    },
+    {
+      key: 'workerStarted',
+      label: t('settings.bots.notifyWorkerStarted', 'Worker started'),
+      description: t(
+        'settings.bots.notifyWorkerStartedDescription',
+        'A toast in Topo when the bot starts a worker.'
+      )
+    },
+    {
+      key: 'workerFinished',
+      label: t('settings.bots.notifyWorkerFinished', 'Worker finished'),
+      description: t(
+        'settings.bots.notifyWorkerFinishedDescription',
+        'A toast in Topo when one of the bot’s workers finishes.'
+      )
     }
   ]
 }

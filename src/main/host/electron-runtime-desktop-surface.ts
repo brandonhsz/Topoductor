@@ -44,6 +44,7 @@ export const electronRuntimeDesktopSurface: RuntimeDesktopSurface = {
     }
     return true
   },
+  hasFocusedWindow: () => BrowserWindow.getFocusedWindow() !== null,
   sendToRenderers: (channel, payload) => {
     for (const window of BrowserWindow.getAllWindows()) {
       if (window.isDestroyed()) {

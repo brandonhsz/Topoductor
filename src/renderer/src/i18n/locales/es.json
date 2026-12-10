@@ -1253,7 +1253,11 @@
       "askNewHomeChat": "Preguntar antes de iniciar un nuevo chat principal",
       "askNewHomeChatDescription": "Pide confirmación antes de que «Nuevo chat principal» sustituya la conversación actual del bot.",
       "memoryAlreadySaved": "Ese dato ya está en la memoria.",
-      "memoryNoFact": "Escribe algunas palabras primero."
+      "memoryNoFact": "Escribe algunas palabras primero.",
+      "notifyWorkerStarted": "Worker iniciado",
+      "notifyWorkerStartedDescription": "Un aviso en Topo cuando el bot inicia un worker.",
+      "notifyWorkerFinished": "Worker terminado",
+      "notifyWorkerFinishedDescription": "Un aviso en Topo cuando termina uno de los workers del bot."
     },
     "windowMaterial": {
       "description": "Lo que se ve detrás de los terminales translúcidos. Requiere reiniciar.",
@@ -32164,7 +32168,9 @@
       "accessAsked": "{{person}} pidió usar {{bot}}",
       "webhookNeedsLook": "El webhook de {{bot}} necesita revisión",
       "webhookRefusals": "«{{automation}}» rechazó {{refused}} llamadas en los últimos 10 minutos. Si no las esperas, ponla en pausa.",
-      "webhookHourlyCap": "«{{automation}}» alcanzó su límite de {{limit}} ejecuciones por hora; las demás llamadas esperan. Para detenerlas, ponla en pausa."
+      "webhookHourlyCap": "«{{automation}}» alcanzó su límite de {{limit}} ejecuciones por hora; las demás llamadas esperan. Para detenerlas, ponla en pausa.",
+      "workerStarted": "{{bot}} inició un worker",
+      "workerFinished": "Terminó el worker de {{bot}}"
     },
     "tools": {
       "pasteInvalid": "Lo pegado no es válido.",
@@ -32219,6 +32225,12 @@
           "you": "Tú"
         }
       }
+    },
+    "workerToast": {
+      "started": "{{bot}} inició un worker",
+      "finished": "Terminó el worker de {{bot}}",
+      "failed": "Falló el worker de {{bot}}",
+      "open": "Abrir"
     }
   },
   "plugins": {

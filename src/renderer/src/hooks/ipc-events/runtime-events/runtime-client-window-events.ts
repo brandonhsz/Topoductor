@@ -1,3 +1,4 @@
+import { showBotWorkerToast } from '@/components/bots/bot-worker-toasts'
 import { emitAutomationsChangedWindowEvent } from '@/components/automations/events/automations-changed-window-event'
 import { emitWorkspaceCleanupRunFinishedWindowEvent } from '@/components/workspace-cleanup/events/workspace-cleanup-run-finished-window-event'
 import type { RuntimeClientEvent } from '../../../../../shared/remote-runtime/session-graph/runtime-client-events'
@@ -19,6 +20,10 @@ export function emitRuntimeClientWindowEvent(
       ...(event.selector ? { selector: event.selector } : {}),
       ...(event.reason ? { reason: event.reason } : {})
     })
+    return true
+  }
+  if (event.type === 'botWorkerNotice') {
+    showBotWorkerToast(event.notice, { kind: 'environment', environmentId })
     return true
   }
   if (event.type === 'peerMailReturned') {
