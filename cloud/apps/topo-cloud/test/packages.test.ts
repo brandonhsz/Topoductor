@@ -14,14 +14,14 @@ function tarEntry(path: string, body: Buffer): Buffer {
   header.write('0000644\0', 100)
   header.write('0000000\0', 108)
   header.write('0000000\0', 116)
-  header.write(body.length.toString(8).padStart(11, '0') + '\0', 124)
+  header.write(`${body.length.toString(8).padStart(11, '0')}\0`, 124)
   header.write('00000000000\0', 136)
   header.write('        ', 148)
   header.write('0', 156)
   header.write('ustar\0', 257)
   header.write('00', 263)
   const sum = header.reduce((total, byte) => total + byte, 0)
-  header.write(sum.toString(8).padStart(6, '0') + '\0 ', 148)
+  header.write(`${sum.toString(8).padStart(6, '0')}\0 `, 148)
   const padding = Buffer.alloc((512 - (body.length % 512)) % 512)
   return Buffer.concat([header, body, padding])
 }
@@ -94,7 +94,11 @@ async function call(token: string | null, path: string, method = 'GET', body?: u
     ...(body === undefined ? {} : { body: JSON.stringify(body) })
   })
   const text = await response.text()
-  return { status: response.status, json: text ? (JSON.parse(text) as Record<string, any>) : null }
+  return {
+    status: response.status,
+    // oxlint-disable-next-line typescript/no-explicit-any -- SAFETY: each test reads the fields of the route it calls.
+    json: text ? (JSON.parse(text) as Record<string, any>) : null
+  }
 }
 
 /** What skill-cloud-direct-upload and the finalize call do. */

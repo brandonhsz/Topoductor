@@ -1,4 +1,4 @@
-import { finalizeUpload } from '../../../../../../src/packages/package-store'
+import { finalizeUpload } from '../../../../../../src/packages/package-uploads'
 import { jsonEndpoint } from '../../../../../../src/http/json-endpoint'
 
 export const runtime = 'nodejs'

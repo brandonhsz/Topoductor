@@ -1,4 +1,4 @@
-import { resolveSkillShare, revokeShare } from '../../../../src/packages/package-store'
+import { resolveSkillShare, revokeShare } from '../../../../src/packages/package-shares'
 import { jsonEndpoint } from '../../../../src/http/json-endpoint'
 
 export const runtime = 'nodejs'

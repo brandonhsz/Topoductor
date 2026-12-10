@@ -1,4 +1,4 @@
-import { canonicalBotShare } from '../../../../../src/packages/package-store'
+import { canonicalBotShare } from '../../../../../src/packages/package-shares'
 import { jsonEndpoint } from '../../../../../src/http/json-endpoint'
 
 export const runtime = 'nodejs'

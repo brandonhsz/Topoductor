@@ -1,4 +1,4 @@
-import { shareLandingPage } from '../../../../src/packages/package-store'
+import { shareLandingPage } from '../../../../src/packages/package-shares'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'
