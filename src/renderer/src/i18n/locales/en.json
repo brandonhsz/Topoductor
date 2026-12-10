@@ -26513,6 +26513,7 @@
       },
       "stop": "Stop",
       "deleteRun": "Delete run",
+      "resumeRun": "Resume",
       "timeline": "Every step",
       "showAll": "Show all",
       "noSteps": "This node has not run yet.",

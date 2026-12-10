@@ -76,7 +76,9 @@ export const HARNESS_METHODS = [
       if (!worktreeId) {
         throw new Error('harness_no_workspace: run it inside a workspace chat or pass --worktree')
       }
-      if (await service.findChatRun({ sessionId: params.sessionId ?? null, worktreeId })) {
+      // A run Topo's quit interrupted never blocks a new one, and is not resumed by starting one.
+      const caller = { sessionId: params.sessionId ?? null, worktreeId }
+      if (await service.findChatRun(caller, { resumeInterrupted: false })) {
         throw new Error('harness_run_active: this workspace already drives a Harness flow')
       }
       const flow = await getHarnessFlow(params.flowId)

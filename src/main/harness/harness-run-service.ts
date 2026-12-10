@@ -11,6 +11,7 @@ import type {
   HarnessRunStartRequest,
   HarnessRunSummary
 } from '../../shared/harness/harness-run-types'
+import { isHarnessRunResumable } from '../../shared/harness/harness-run-resume'
 import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
 import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
 import type { HarnessAgentLauncher } from './harness-agent-launcher'
@@ -18,11 +19,11 @@ import { harnessChatInstructions } from '../../shared/harness/harness-chat-instr
 import { getHarnessFlow } from './harness-flow-store'
 import { harnessRunAllowsEdits } from './harness-edit-policy'
 import { HarnessRunEngine, type HarnessRunEngineDeps } from './harness-run-engine'
+import { interruptHarnessRun, ResumedHarnessRunEngine } from './harness-run-restart'
 
 const MAX_KEPT_RUNS = 50
 const MAX_BYTES = 32 * 1024 * 1024
 const PERSIST_DELAY_MS = 500
-const INTERRUPTED = 'Topo se cerró mientras esta ejecución corría.'
 
 export function summarizeHarnessRun(run: HarnessRun): HarnessRunSummary {
   return {
@@ -35,7 +36,8 @@ export function summarizeHarnessRun(run: HarnessRun): HarnessRunSummary {
     updatedAt: run.updatedAt,
     pendingCount: run.pending.length,
     mode: run.mode,
-    chatSessionId: run.chatSessionId
+    chatSessionId: run.chatSessionId,
+    resumable: isHarnessRunResumable(run)
   }
 }
 
@@ -55,7 +57,7 @@ function isHarnessRun(value: unknown): value is HarnessRun {
   )
 }
 
-/** Runs that were live when Topo quit cannot be resumed: their agents' replies were never observed. */
+/** Runs that were live when Topo quit stop; their agents' replies were never observed, so a resume runs those steps again. */
 async function readPersistedRuns(): Promise<HarnessRun[]> {
   const path = runsPath()
   try {
@@ -63,18 +65,15 @@ async function readPersistedRuns(): Promise<HarnessRun[]> {
       return []
     }
     const runs = asRecord(JSON.parse(await readFile(path, 'utf8')))?.runs
-    return (Array.isArray(runs) ? runs.filter(isHarnessRun) : []).map((stored) => {
-      // Runs saved before chat mode existed were all orchestrated.
-      const run: HarnessRun = {
+    return (Array.isArray(runs) ? runs.filter(isHarnessRun) : []).map((stored) =>
+      interruptHarnessRun({
         ...stored,
+        // Runs saved before chat mode existed were all orchestrated.
         mode: stored.mode === 'chat' ? 'chat' : 'orchestrated',
         chatSessionId: typeof stored.chatSessionId === 'string' ? stored.chatSessionId : null,
         chatTasks: []
-      }
-      return run.status === 'running' || run.status === 'waiting'
-        ? { ...run, status: 'stopped', pending: [], error: run.error ?? INTERRUPTED }
-        : run
-    })
+      })
+    )
   } catch {
     return []
   }
@@ -140,16 +139,42 @@ export class HarnessRunService {
     }
     this.runs.set(run.id, run)
     this.prune()
-    const engine = new HarnessRunEngine(run, {
+    this.createEngine(run).start()
+    this.changed(run)
+    return run
+  }
+
+  /** Continues a run Topo's quit interrupted from the nodes it had in flight; false when it cannot. */
+  async resume(runId: string): Promise<boolean> {
+    await this.loaded
+    const run = this.runs.get(runId)
+    if (!run || this.engines.has(runId) || !isHarnessRunResumable(run)) {
+      return false
+    }
+    const nodeIds = run.interruptedNodeIds ?? []
+    const resumeCount = run.resumeCount
+    run.resumeCount = (resumeCount ?? 0) + 1
+    if (!this.createEngine(run, ResumedHarnessRunEngine).resume(nodeIds)) {
+      this.engines.delete(runId)
+      run.resumeCount = resumeCount
+      return false
+    }
+    console.info('[harness] resumed a run Topo interrupted', { runId, nodeIds })
+    return true
+  }
+
+  private createEngine<Engine extends HarnessRunEngine = HarnessRunEngine>(
+    run: HarnessRun,
+    Kind: new (run: HarnessRun, deps: HarnessRunEngineDeps) => Engine = HarnessRunEngine as never
+  ): Engine {
+    const engine = new Kind(run, {
       launch: this.launch,
       onChange: (changed) => this.changed(changed),
       chatProvider: this.chatProvider,
       closeSession: this.closeSession
     })
     this.engines.set(run.id, engine)
-    engine.start()
-    this.changed(run)
-    return run
+    return engine
   }
 
   answer(runId: string, answer: HarnessDecisionAnswer): void {
@@ -188,18 +213,34 @@ export class HarnessRunService {
     }
   }
 
-  /** The live chat-mode run a caller belongs to: its own session first, then its workspace. */
-  async findChatRun(caller: {
-    sessionId: string | null
-    worktreeId: string | null
-  }): Promise<HarnessRun | null> {
+  /** The live chat-mode run a caller belongs to: its own session first, then its workspace.
+   *  Unless `resumeInterrupted` is false, a chat coming back after Topo quit resumes its run. */
+  async findChatRun(
+    caller: { sessionId: string | null; worktreeId: string | null },
+    options: { resumeInterrupted?: boolean } = {}
+  ): Promise<HarnessRun | null> {
     await this.loaded
-    const live = [...this.runs.values()]
-      .filter((run) => run.mode === 'chat' && this.engines.has(run.id))
+    const live = this.matchChatRun(caller, (run) => this.engines.has(run.id))
+    if (live || options.resumeInterrupted === false) {
+      return live
+    }
+    // Only the newest chat run of the caller's chat or workspace: a later run supersedes an older one.
+    const latest = this.matchChatRun(caller, () => true)
+    // A concurrent call may have resumed it first.
+    const resumed = latest && ((await this.resume(latest.id)) || this.engines.has(latest.id))
+    return resumed ? latest : null
+  }
+
+  private matchChatRun(
+    caller: { sessionId: string | null; worktreeId: string | null },
+    include: (run: HarnessRun) => boolean
+  ): HarnessRun | null {
+    const runs = [...this.runs.values()]
+      .filter((run) => run.mode === 'chat' && include(run))
       .sort((a, b) => b.createdAt - a.createdAt)
     return (
-      (caller.sessionId ? live.find((run) => run.chatSessionId === caller.sessionId) : null) ??
-      (caller.worktreeId ? live.find((run) => run.worktreeId === caller.worktreeId) : null) ??
+      (caller.sessionId ? runs.find((run) => run.chatSessionId === caller.sessionId) : null) ??
+      (caller.worktreeId ? runs.find((run) => run.worktreeId === caller.worktreeId) : null) ??
       null
     )
   }
@@ -272,9 +313,16 @@ export class HarnessRunService {
     if (this.persistTimer) {
       return
     }
-    this.persistTimer = setTimeout(() => {
-      this.persistTimer = null
-      writeSecureJsonFile(runsPath(), { version: 1, runs: [...this.runs.values()] })
-    }, PERSIST_DELAY_MS)
+    this.persistTimer = setTimeout(() => this.flush(), PERSIST_DELAY_MS)
+  }
+
+  /** Writes a pending save now, so quitting keeps the steps a resume starts from. */
+  flush(): void {
+    if (!this.persistTimer) {
+      return
+    }
+    clearTimeout(this.persistTimer)
+    this.persistTimer = null
+    writeSecureJsonFile(runsPath(), { version: 1, runs: [...this.runs.values()] })
   }
 }
