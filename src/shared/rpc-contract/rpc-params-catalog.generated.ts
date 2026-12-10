@@ -325,7 +325,10 @@ import {
   BrainPagesParams,
   BrainProposeParams,
   BrainReadParams,
-  BrainSearchParams
+  BrainSearchMissesParams,
+  BrainSearchParams,
+  BrainSyncPullParams,
+  BrainSyncPushParams
 } from './brain-params'
 import {
   AudioMuted,
@@ -1654,7 +1657,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'brain.pages': BrainPagesParams,
   'brain.propose': BrainProposeParams,
   'brain.read': BrainReadParams,
+  'brain.restore': BrainPageActionParams,
   'brain.search': BrainSearchParams,
+  'brain.searchMisses': BrainSearchMissesParams,
+  'brain.sync.pull': BrainSyncPullParams,
+  'brain.sync.push': BrainSyncPushParams,
   'brain.verify': BrainPageActionParams,
   'browser.addWordToDictionary': PageMenuWord,
   'browser.back': ExpectUrlBrowserTarget,

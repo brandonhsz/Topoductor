@@ -1,16 +1,28 @@
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { BrainPage, BrainProposal } from '../../../../../shared/brain/brain-types'
+import type {
+  BrainPage,
+  BrainProposal,
+  BrainSearchMiss
+} from '../../../../../shared/brain/brain-types'
 
-export type BrainOverview = { pages: BrainPage[]; inbox: BrainProposal[] }
+export type BrainOverview = {
+  pages: BrainPage[]
+  inbox: BrainProposal[]
+  misses: BrainSearchMiss[]
+}
 
 /** Settings shows the brain of the host it is scoped to; each host keeps its own copy. */
 export async function readBrainOverview(target: RuntimeClientTarget): Promise<BrainOverview> {
-  const [pages, inbox] = await Promise.all([
+  const [pages, inbox, misses] = await Promise.all([
     callRuntimeRpc<BrainPage[]>(target, 'brain.pages', {}),
-    callRuntimeRpc<BrainProposal[]>(target, 'brain.inbox.list', {})
+    callRuntimeRpc<BrainProposal[]>(target, 'brain.inbox.list', {}),
+    // A host on an older Topo has no miss log; the panel works without it.
+    callRuntimeRpc<BrainSearchMiss[]>(target, 'brain.searchMisses', { limit: 20 }).catch(
+      (): BrainSearchMiss[] => []
+    )
   ])
-  return { pages, inbox }
+  return { pages, inbox, misses }
 }
 
 export function decideBrainProposal(
@@ -27,6 +39,10 @@ export function verifyBrainPage(target: RuntimeClientTarget, pageId: string): Pr
 
 export async function forgetBrainPage(target: RuntimeClientTarget, pageId: string): Promise<void> {
   await callRuntimeRpc(target, 'brain.forget', { pageId })
+}
+
+export async function restoreBrainPage(target: RuntimeClientTarget, pageId: string): Promise<void> {
+  await callRuntimeRpc(target, 'brain.restore', { pageId })
 }
 
 /** What the owner types in Settings is theirs: proposed and approved in one go. */

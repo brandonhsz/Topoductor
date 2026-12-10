@@ -48,3 +48,68 @@ export const BrainInboxDecideParams = lazyZodSchema(() =>
 )
 
 export const BrainPageActionParams = lazyZodSchema(() => z.object({ pageId: Id }).strict())
+
+export const BrainSearchMissesParams = lazyZodSchema(() =>
+  z.object({ limit: z.number().int().min(1).max(500).optional() }).strict()
+)
+
+export const BRAIN_SYNC_BATCH_MAX = 1000
+
+const VersionVector = lazyZodSchema(() =>
+  z.record(z.string().min(1).max(256), z.number().int().min(0))
+)
+
+const PagePayload = lazyZodSchema(() =>
+  z
+    .object({
+      scope: z.string().min(1).max(1024),
+      slug: z.string().min(1).max(256),
+      title: z.string().max(BRAIN_TITLE_MAX),
+      body: z.string().max(BRAIN_BODY_MAX),
+      tags: z.array(z.string().max(64)).max(20),
+      sources: z.array(z.string().max(256)).max(50),
+      localOnly: z.boolean(),
+      verifiedAt: z.number().int().nullable(),
+      createdAt: z.number().int(),
+      updatedAt: z.number().int()
+    })
+    .strict()
+)
+
+const SyncOp = lazyZodSchema(() =>
+  z
+    .object({
+      hostId: z.string().min(1).max(256),
+      seq: z.number().int().min(1),
+      hlc: z.number().int().min(0),
+      pageId: Id,
+      kind: z.enum(['put', 'delete']),
+      baseRev: z.string().max(64).nullable(),
+      payload: PagePayload.nullable(),
+      author: z.enum(['person', 'agent'])
+    })
+    .strict()
+)
+
+export const BrainSyncPullParams = lazyZodSchema(() =>
+  z
+    .object({
+      vector: VersionVector,
+      limit: z.number().int().min(1).max(BRAIN_SYNC_BATCH_MAX).optional()
+    })
+    .strict()
+)
+
+export const BrainSyncPushParams = lazyZodSchema(() =>
+  z.object({ ops: z.array(SyncOp).max(BRAIN_SYNC_BATCH_MAX) }).strict()
+)
+
+/** What `brain.sync.pull` answers, checked by the host that asked. */
+export const BrainSyncBatchResult = lazyZodSchema(() =>
+  z.object({
+    hostId: z.string(),
+    vector: VersionVector,
+    ops: z.array(SyncOp).max(BRAIN_SYNC_BATCH_MAX),
+    more: z.boolean()
+  })
+)

@@ -201,6 +201,7 @@ export function configureRuntimeServices(
     })
   )
   configureSharedBotShareClient(runtime, { userDataPath, isPackaged })
+  void startDesktopBrainSync(runtime)
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
   installWslTopodAccountShim(store)
   runtime.setCommitMessageAgentEnvironmentResolvers({
@@ -217,4 +218,13 @@ export function configureRuntimeServices(
       return resolveHostAgentBaseEnvironment(store.getSettings())
     }
   })
+}
+
+// The desktop is the brain's sync hub; topod never runs this, so servers don't sync among themselves.
+async function startDesktopBrainSync(runtime: TopoRuntimeService): Promise<void> {
+  const [{ startBrainSyncLoop }, { onRemoteRuntimeConnectionReady }] = await Promise.all([
+    import('../../brain/brain-sync-loop'),
+    import('../../ipc/runtime-environments/connections/runtime-environment-connection-ready')
+  ])
+  startBrainSyncLoop(runtime, onRemoteRuntimeConnectionReady)
 }

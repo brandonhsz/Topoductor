@@ -17,7 +17,7 @@ import type {
 } from './bots-db-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
 import { BrainStore } from '../../brain/brain-store'
-import { callBrainOp, isBrainOp } from '../../brain/brain-ops'
+import { brainExportDir, callBrainOp, isBrainOp } from '../../brain/brain-ops'
 import { BrainError } from '../../../shared/brain/brain-types'
 
 installWorkerSendLedger('topo-bots-db')
@@ -75,7 +75,7 @@ function openWork(path: string): OpenStore {
 }
 
 function openBrain(path: string): OpenStore {
-  const store = BrainStore.open(path)
+  const store = BrainStore.open(path, { exportDir: brainExportDir(path) })
   return {
     call: (op, args) =>
       isBrainOp(op) ? { found: true, value: callBrainOp(store, op, args) } : { found: false },

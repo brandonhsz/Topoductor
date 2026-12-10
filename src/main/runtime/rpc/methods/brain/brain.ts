@@ -23,6 +23,7 @@ import {
 import { brainCallerScopes } from '../../../../brain/brain-caller-scope'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import { callerWorkspace } from '../harness/harness-caller-workspace'
+import { BRAIN_SYNC_METHODS } from './brain-sync'
 
 async function scopesOf(
   runtime: TopoRuntimeService,
@@ -150,5 +151,6 @@ export const BRAIN_METHODS = [
       await runtime.brain().forget(params.pageId, 'person')
       return { forgotten: params.pageId }
     }
-  })
+  }),
+  ...BRAIN_SYNC_METHODS
 ]

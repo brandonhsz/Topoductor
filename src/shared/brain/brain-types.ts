@@ -57,6 +57,34 @@ export type BrainCallerScopes = { scopes: BrainScope[]; writeScope: BrainScope }
 
 export type BrainIndex = { markdown: string; pages: number; truncated: boolean }
 
+/** Highest op seq this store holds from each host. */
+export type BrainVersionVector = Record<string, number>
+
+/** One op as it travels between hosts; `(hostId, seq)` makes applying it twice a no-op. */
+export type BrainSyncOp = {
+  hostId: string
+  seq: number
+  hlc: number
+  pageId: string
+  kind: 'put' | 'delete'
+  baseRev: string | null
+  payload: BrainPagePayload | null
+  author: BrainAuthor
+}
+
+export type BrainPagePayload = Omit<BrainPage, 'id' | 'rev'>
+
+export type BrainSyncBatch = {
+  hostId: string
+  vector: BrainVersionVector
+  ops: BrainSyncOp[]
+  more: boolean
+}
+
+export type BrainIngestResult = { applied: number; conflicts: number }
+
+export type BrainSearchMiss = { query: string; scopes: BrainScope[]; at: number }
+
 export const BRAIN_ERROR_CODES = [
   'brain_page_not_found',
   'brain_proposal_not_found',
