@@ -437,6 +437,9 @@ importers:
       '@libsql/client':
         specifier: ^0.18.0
         version: 0.18.0
+      '@topo-cloud/connector-contract':
+        specifier: workspace:*
+        version: link:../../packages/connector-contract
       next:
         specifier: ^16.5.0
         version: 16.5.0(@types/node@24.19.2)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)

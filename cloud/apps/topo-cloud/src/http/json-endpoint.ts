@@ -5,26 +5,40 @@ export class HttpError extends Error {
   constructor(
     readonly status: number,
     readonly code: string,
-    readonly extra: Record<string, unknown> = {}
+    readonly extra: Record<string, unknown> = {},
+    readonly headers: Record<string, string> = {}
   ) {
     super(code)
   }
 }
 
-export function jsonResponse(body: unknown, status = 200): Response {
-  return Response.json(body, { status, headers: { 'cache-control': 'no-store' } })
+export function jsonResponse(
+  body: unknown,
+  status = 200,
+  headers: Record<string, string> = {}
+): Response {
+  return Response.json(body, { status, headers: { 'cache-control': 'no-store', ...headers } })
 }
 
-/** Wraps a JSON route: errors become `{ error }` with their status, never a redirect or HTML. */
-export function jsonEndpoint(
-  handler: (request: Request) => Promise<unknown>
-): (request: Request) => Promise<Response> {
-  return async (request) => {
+/** The answer of a route that returns nothing, e.g. acks. */
+export function noContent(): Response {
+  return new Response(null, { status: 204, headers: { 'cache-control': 'no-store' } })
+}
+
+/**
+ * Wraps a JSON route: errors become `{ error }` with their status, never a redirect or HTML. A
+ * handler may return a Response (a 204) instead of a body.
+ */
+export function jsonEndpoint<Context = unknown>(
+  handler: (request: Request, context: Context) => Promise<unknown>
+): (request: Request, context: Context) => Promise<Response> {
+  return async (request, context) => {
     try {
-      return jsonResponse(await handler(request))
+      const result = await handler(request, context)
+      return result instanceof Response ? result : jsonResponse(result)
     } catch (error) {
       if (error instanceof HttpError) {
-        return jsonResponse({ ...error.extra, error: error.code }, error.status)
+        return jsonResponse({ ...error.extra, error: error.code }, error.status, error.headers)
       }
       console.error('[topo-cloud] request failed', error)
       return jsonResponse({ error: 'server_error' }, 500)
@@ -36,10 +50,11 @@ const MAX_BODY_BYTES = 64 * 1024
 
 export async function readJsonBody<T extends z.ZodType>(
   request: Request,
-  schema: T
+  schema: T,
+  maxBytes = MAX_BODY_BYTES
 ): Promise<z.infer<T>> {
   const text = await request.text()
-  if (text.length > MAX_BODY_BYTES) {
+  if (Buffer.byteLength(text) > maxBytes) {
     throw new HttpError(413, 'request_too_large')
   }
   let value: unknown
