@@ -38,6 +38,23 @@ import * as callEnvelope from '../app/v1/connector/webhook-calls/[callId]/envelo
 import * as callStart from '../app/v1/connector/webhook-calls/[callId]/start/route'
 import * as publicHook from '../app/hooks/[hookId]/route'
 import * as publicHookWithKey from '../app/hooks/[hookId]/[key]/route'
+import * as replies from '../app/v1/connector/replies/route'
+import * as actions from '../app/v1/connector/actions/route'
+import * as links from '../app/v1/connector/links/route'
+import * as link from '../app/v1/connector/links/[source]/[workspaceId]/[userId]/route'
+import * as accessRequests from '../app/v1/connector/access-requests/route'
+import * as accessRequestRedeem from '../app/v1/connector/access-requests/redeem/route'
+import * as accessRequestDecision from '../app/v1/connector/access-requests/[requestId]/decision/route'
+import * as linearConnect from '../app/v1/connector/linear/connect/route'
+import * as linearConnectRedeem from '../app/v1/connector/linear/connect/redeem/route'
+import * as linearState from '../app/v1/connector/linear/state/route'
+import * as linearWorkspace from '../app/v1/connector/linear/workspaces/[workspaceId]/route'
+import * as linearMembers from '../app/v1/connector/linear/workspaces/[workspaceId]/members/route'
+import * as linearDefaultBot from '../app/v1/connector/linear/workspaces/[workspaceId]/default-bot/route'
+import * as botLinearComments from '../app/v1/connector/bots/[botId]/linear/comments/route'
+import * as linearCallback from '../app/linear/oauth/callback/route'
+import * as linearInstall from '../app/linear/install/route'
+import * as linearWebhook from '../app/v1/linear/webhook/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -83,7 +100,24 @@ const ROUTES: Record<string, unknown> = {
   '/v1/connector/webhook-calls/[callId]/envelope': callEnvelope,
   '/v1/connector/webhook-calls/[callId]/start': callStart,
   '/hooks/[hookId]': publicHook,
-  '/hooks/[hookId]/[key]': publicHookWithKey
+  '/hooks/[hookId]/[key]': publicHookWithKey,
+  '/v1/connector/replies': replies,
+  '/v1/connector/actions': actions,
+  '/v1/connector/links': links,
+  '/v1/connector/links/[source]/[workspaceId]/[userId]': link,
+  '/v1/connector/access-requests': accessRequests,
+  '/v1/connector/access-requests/redeem': accessRequestRedeem,
+  '/v1/connector/access-requests/[requestId]/decision': accessRequestDecision,
+  '/v1/connector/linear/connect': linearConnect,
+  '/v1/connector/linear/connect/redeem': linearConnectRedeem,
+  '/v1/connector/linear/state': linearState,
+  '/v1/connector/linear/workspaces/[workspaceId]': linearWorkspace,
+  '/v1/connector/linear/workspaces/[workspaceId]/members': linearMembers,
+  '/v1/connector/linear/workspaces/[workspaceId]/default-bot': linearDefaultBot,
+  '/v1/connector/bots/[botId]/linear/comments': botLinearComments,
+  '/linear/oauth/callback': linearCallback,
+  '/linear/install': linearInstall,
+  '/v1/linear/webhook': linearWebhook
 }
 
 function matchRoute(
