@@ -67,12 +67,12 @@ function cortex(dir: Vec3, side: number, r: Random): Vec3 {
   let y = dy * 0.6 * radius
   const z = dz * 0.86 * radius
   if (x * side < 0) {
-    x *= 0.25
+    x *= 0.36
   }
   if (y < -0.25) {
     y = -0.25 + (y + 0.25) * 0.55
   }
-  return [x + side * 0.42, y + 0.08, z]
+  return [x + side * 0.2, y + 0.08, z]
 }
 
 const LOBES: readonly Vec3[] = [

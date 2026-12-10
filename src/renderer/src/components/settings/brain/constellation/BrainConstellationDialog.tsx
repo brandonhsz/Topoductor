@@ -70,18 +70,14 @@ export function BrainConstellationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        size="flush"
-        surface="media-canvas"
-        className="h-[min(88vh,960px)] w-[min(94vw,1480px)] overflow-hidden sm:max-w-none"
-      >
+      <DialogContent size="flush" surface="media-canvas">
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,#0d1030_0%,#070818_45%,#05060d_100%)] text-[#e9ebff]">
           <canvas
             ref={setCanvas}
             aria-hidden
             className="absolute inset-0 size-full cursor-grab touch-none active:cursor-grabbing"
           />
-          <div className="pointer-events-none absolute top-5 left-6">
+          <div className="pointer-events-none absolute top-14 left-8">
             <DialogTitle asChild>
               <h2 className="text-2xl font-semibold tracking-tight text-[#e9ebff]">
                 {t('settings.brain.title', 'Second Brain')}
@@ -106,7 +102,7 @@ export function BrainConstellationDialog({
           <div
             role="group"
             aria-label={t('settings.brain.constellation.figure', 'Figure')}
-            className="absolute top-4 right-14 flex gap-1 rounded-xl border border-white/10 bg-[#0e1020]/60 p-1 backdrop-blur-md"
+            className="absolute top-12 right-8 flex gap-1 rounded-xl border border-white/10 bg-[#0e1020]/60 p-1 backdrop-blur-md"
           >
             {CONSTELLATION_SHAPES.map((option) => (
               <button
@@ -121,7 +117,7 @@ export function BrainConstellationDialog({
             ))}
           </div>
           {legend.length > 0 ? (
-            <div className="absolute bottom-5 left-6 hidden max-w-72 flex-col gap-1.5 rounded-xl border border-white/10 bg-[#0e1020]/60 px-3.5 py-3 text-[13px] backdrop-blur-md sm:flex">
+            <div className="absolute bottom-8 left-8 hidden max-w-80 flex-col gap-1.5 rounded-xl border border-white/10 bg-[#0e1020]/60 px-3.5 py-3 text-[13px] backdrop-blur-md sm:flex">
               {legend.map((entry) => (
                 <div key={entry.scope} className="flex items-center gap-2 whitespace-nowrap">
                   <span
@@ -139,7 +135,7 @@ export function BrainConstellationDialog({
             </p>
           )}
           {still ? null : (
-            <label className="absolute right-6 bottom-5 flex items-center gap-2 text-[13px] text-[#8d92b8]">
+            <label className="absolute right-8 bottom-8 flex items-center gap-2 text-[13px] text-[#8d92b8]">
               <input
                 type="checkbox"
                 checked={spin}
