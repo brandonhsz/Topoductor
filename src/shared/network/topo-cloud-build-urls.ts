@@ -1,3 +1,6 @@
+// Topo's own cloud (cloud/apps/topo-cloud): sign-in, connector and the Topo Bots GitHub app.
+export const DEFAULT_TOPO_CLOUD_ORIGIN = 'https://topo-cloud.vercel.app'
+
 // Substituted by electron.vite.config.ts; undeclared in the CLI and mobile builds that also reach this module.
 declare const TOPO_CLOUD_API_URL: string | null | undefined
 declare const TOPO_CONNECTOR_URL: string | null | undefined

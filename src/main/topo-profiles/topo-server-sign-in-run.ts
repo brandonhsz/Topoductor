@@ -30,7 +30,7 @@ import {
   type ServerSignInApprovalDeps
 } from './topo-server-sign-in-approval'
 
-// The default cloud is Orca's (login.onorca.dev), which only registers its own client ids.
+// Topo Cloud registers this id too (cloud/apps/topo-cloud/src/auth/desktop-clients.ts).
 const DEFAULT_SERVER_CLIENT_ID = 'orca-server'
 const HOSTED_CODE_PAGE_PATH = '/v1/desktop/auth/server-sign-in/code'
 // The cloud's code lives 5 minutes; a flow nobody finishes stops holding the host after 10.

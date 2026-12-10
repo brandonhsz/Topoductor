@@ -32,7 +32,7 @@ describe('Topo cloud auth config read from the installed app environment', () =>
     )
     expect(getTopoCloudAuthConfig({})).toMatchObject({
       configured: true,
-      config: { apiBaseUrl: 'https://login.onorca.dev', clientId: 'topo-desktop' }
+      config: { apiBaseUrl: 'https://topo-cloud.vercel.app', clientId: 'topo-desktop' }
     })
   })
 
@@ -63,8 +63,8 @@ describe('Topo cloud auth config read from the installed app environment', () =>
     ).toMatchObject({
       configured: true,
       config: {
-        apiBaseUrl: 'https://login.onorca.dev',
-        authorizeEndpoint: 'https://login.onorca.dev/v1/desktop/auth/authorize',
+        apiBaseUrl: 'https://topo-cloud.vercel.app',
+        authorizeEndpoint: 'https://topo-cloud.vercel.app/v1/desktop/auth/authorize',
         clientId: 'topo-desktop'
       }
     })
@@ -102,7 +102,7 @@ describe('Topo cloud auth config read from the installed app environment', () =>
   it('keeps Topo Cloud when the baked URL is unset or not https', () => {
     for (const baked of [null, 'http://cloud.example.test']) {
       expect(getTopoCloudAuthConfig({}, true, false, baked)).toMatchObject({
-        config: { apiBaseUrl: 'https://login.onorca.dev' }
+        config: { apiBaseUrl: 'https://topo-cloud.vercel.app' }
       })
     }
   })
