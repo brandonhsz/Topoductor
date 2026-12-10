@@ -8,6 +8,7 @@ import { getDatabase } from '../database/topo-cloud-database'
 import { noContent, readJsonBody } from '../http/json-endpoint'
 import { applyAcks } from './connector-delivery-queue'
 import { requireCurrentHello } from './connector-hosts'
+import { dispatchConnectorEvents } from './connector-source-handlers'
 import { requireConnectorCaller } from './connector-tokens'
 
 // A host's event batches are kept this long; later phases read the newest (reply events, snapshots).
@@ -76,5 +77,6 @@ export async function postEvents(request: Request, now = Date.now()): Promise<Re
     ],
     'write'
   )
+  await dispatchConnectorEvents(caller, events)
   return noContent()
 }
