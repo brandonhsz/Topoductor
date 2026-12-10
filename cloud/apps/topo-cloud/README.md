@@ -3,8 +3,9 @@
 The sign-in service the Topo desktop talks to in place of `login.onorca.dev`: accounts with email
 and password, the desktop's OAuth-style sign-in (authorization code + PKCE), server sign-in for
 headless hosts, and connector tokens. Next.js (App Router, Node runtime) on Vercel, with Turso
-(libSQL) as the database. Later phases add the connector, webhooks, GitHub, Slack and Linear to
-this same app.
+(libSQL) as the database. It also runs the connector (each host's hello, poll, acks and events) and
+bot automation webhooks. Later phases add GitHub, Slack and Linear to this same app, as new
+producers on the same delivery queue.
 
 ## Environment
 
@@ -14,6 +15,11 @@ this same app.
 | `TURSO_AUTH_TOKEN` | production | Token from `turso db tokens create`. |
 | `TOPO_CLOUD_PUBLIC_URL` | production (recommended) | The public origin, e.g. `https://cloud.example.com`. It becomes the server sign-in links and the hosted code page's redirect URI. Without it the request's `Host` is used. |
 | `TOPO_CLOUD_AUTO_MIGRATE` | optional | `1` applies pending migrations on the first request in production too; `0` turns that off in development. |
+| `TOPO_CLOUD_SECRET_KEY` | required for webhooks | 32 bytes in base64 or hex (`openssl rand -base64 32`). Seals webhook keys and signing secrets (AES-256-GCM). Unset or malformed: hello answers don't list `webhooks` and the webhook routes answer `503 webhooks_unavailable`. Changing it makes existing keys unrevealable and secrets unreadable. |
+| `TOPO_CLOUD_WEBHOOKS` | optional | `0` switches webhooks off. |
+| `TOPO_CONNECTOR_POLL_HOLD_MS` | optional | How long an empty poll is held, checking for work. Default `8000`, at most `25000`. |
+| `TOPO_CONNECTOR_POLL_CHECK_MS` | optional | How often a held poll checks for work. Default `1000`. |
+| `TOPO_CONNECTOR_POLL_PAUSE_MS` | optional | The `pausedForMs` an empty poll answers with: how long the desktop waits before polling again. Default `5000`; `0` sends none. |
 
 ## Run locally
 
@@ -31,7 +37,10 @@ them explicitly, against whatever `TURSO_DATABASE_URL` points at.
 
 `test/desktop-client-contract.test.ts` drives the desktop's own client code
 (`src/main/topo-profiles/cloud-auth`, the server sign-in requests, the connector host key)
-against these routes. It runs when the repository root has its dependencies installed
+against these routes, and `test/desktop-connector-contract.test.ts` drives its connector and webhook
+client (`connector-transport`, `connector-hello`, `connector-triggers`, `webhook-cloud-routes`,
+`connector-poll-control`) through hello → mint → live rule → a caller's POST → poll → acks →
+envelope → start. It runs when the repository root has its dependencies installed
 (`pnpm install` at the root) and skips otherwise, as in cloud-only CI.
 
 ## Create the Turso database
@@ -54,6 +63,9 @@ Run `pnpm db:migrate` before deploying a version that adds a migration
 2. Add `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `TOPO_CLOUD_PUBLIC_URL` to the Production
    environment.
 3. Deploy, then check `GET https://<your-domain>/v1/desktop/auth/clients/topo-desktop` → `200`.
+
+`pnpm build` first builds `@topo-cloud/connector-contract` (and the `push-contract` it uses) into
+their `dist/`, which this app imports; `pnpm typecheck` and `pnpm test` build them only when missing.
 
 `next build` skips its own type check because it can't run TypeScript 7; `pnpm typecheck`
 (`tsc --noEmit`) is the check.
@@ -99,9 +111,105 @@ redirects, or this site's `/v1/desktop/auth/server-sign-in/code`), `/sign-in`, `
 `/authorize` (consent when already signed in), `/server-sign-in` (approve a host),
 `/account` (sign out here or on every device).
 
-Capability flags live in `src/auth/cloud-capability-flags.ts`. Tokens are random and opaque; the
+Connector routes (`Authorization: Bearer <connector token>`; a 401 makes the desktop mint once
+more; anything sent under an older hello revision gets `409 hello_required`):
+
+- `PUT /v1/connector/hello` → `{ helloRev, features: ['bots.pages', 'webhooks'], webhookTombstones? }`,
+  never a wake offer. Stores the host's description, features, sources, bots and trigger rules.
+- `PUT /v1/connector/bot-pages` → 204: stages a page of a host with more than 20 bots.
+- `POST /v1/connector/poll` → `{ v, serverNow, holdMs, unsettled?, deliveries, control? }`.
+- `POST /v1/connector/acks`, `POST /v1/connector/events` → 204.
+- Webhooks (shapes in `connector-contract/src/webhook-routes.ts`): `POST`/`GET /v1/connector/webhooks`,
+  `GET`/`DELETE …/:hookId`, `PUT …/state`, `POST …/reveal`, `POST …/rotate`, `PUT …/secret`,
+  `POST …/sample`, `GET …/calls`, `GET /v1/connector/webhook-calls/:callId/envelope`,
+  `POST …/:callId/start`.
+
+Public: `POST /hooks/:hookId` (key as `Authorization: Bearer topowh_…`) and
+`POST /hooks/:hookId/:key` → `{ callId, status: queued | ignored | duplicate | paused }`, or
+`401 invalid_key | invalid_signature`, `413`, `429 over_budget`, `404`.
+
+Capability flags live in `src/auth/cloud-capability-flags.ts`. Webhooks need no flag: the desktop
+turns them on from the hello answer's `webhooks` feature (`src/main/webhooks/webhook-host-service.ts`),
+and says "Topo Cloud doesn't support webhooks yet" only while an answer leaves it out. Tokens are random and opaque; the
 database keeps only their SHA-256 hashes. Passwords use scrypt with a per-user salt. Sign-in
 failures are limited to 10 per 15 minutes per email and IP.
 
 Phase 2 builds on `requireDesktopCaller` / `resolveAccessToken` (`src/auth/access-token-auth.ts`)
 and `resolveConnectorToken` (`src/connector/connector-tokens.ts`).
+
+## Polling and latency
+
+The desktop holds one poll at a time and waits out a `pausedForMs` before the next
+(`src/main/connector-cloud/connector-poll-control.ts`). A function can't hold a poll for the
+desktop's 50 s cheaply, so an empty poll is held `TOPO_CONNECTOR_POLL_HOLD_MS` (8 s), checking the
+queue every `TOPO_CONNECTOR_POLL_CHECK_MS` (1 s), and answered with `pausedForMs`
+(`TOPO_CONNECTOR_POLL_PAUSE_MS`, 5 s). A poll with work answers at once and has no pause, so the next
+one follows immediately. Work queued at any moment reaches a connected desktop within about
+max(check, pause) + two round trips: about 5–6 s with the defaults. Each host costs about 8 s of function time every ~13 s while connected; raise the
+pause to trade latency for cost. Both stay far under the desktop's 70 s poll timeout and the route's
+`maxDuration` (60 s).
+
+## The delivery queue (for later sources)
+
+Every source hands work to a host through one queue (`src/connector/connector-delivery-queue.ts`):
+
+```ts
+await enqueueDelivery({
+  userId, machineId,                 // the host: see hostsWithBot / readHostHello below
+  deliveryId,                        // stable per event: a repeat is ignored (dedupe for free)
+  kind: 'start' | 'send' | 'trigger' | 'pr_event' | …,
+  conversation: { source: 'github', externalId },
+  expiresAt,                         // how long it may wait for the host (≤ 24 h)
+  fields: { … },                     // the kind's own wire fields, as delivery-messages.ts has them
+  requiresFeatures: ['prEvents'],    // machine features its hello must list, or it waits
+  requiresSource: 'github',          // a source its hello must list, or null (webhooks: null)
+  origin: { kind: 'github_event', id }  // optional: told on received / settled / expired
+})
+```
+
+The draft is checked against the contract's `ConnectorDeliverySchema` before it is stored, so a
+source can't queue something a machine can't read. Polls lease deliveries in `seq` order (at most
+20 or 8 MiB per poll, each with at least 15 s left), resend an unreceived one under the same id
+after `leaseMs` (30 s), keep a received one until its `done` ack (first done wins) and list it as
+`unsettled` on the first poll after each hello, and expire one no host took by `expiresAt` (plus
+30 s once leased). To hear how a delivery ended, add a kind to `connector-delivery-origins.ts` with
+`received(id)` and `settled(id, settlement)`; `settlement` is the host's result
+(`accepted | refused | unknown | expired | unsupported`) or the queue's `expired`, `lapsed` (received,
+never settled, a day past its deadline) or `cancelled` (`cancelDelivery`, for work withdrawn before
+the host received it). Webhook calls (`src/webhooks/webhook-calls.ts`) are the first producer.
+
+To route, read what a host's current hello said (`src/connector/connector-hosts.ts`):
+
+- `hostsWithBot(userId, botId)` → the machines whose last hello listed that bot.
+- `readHostHello(userId, machineId)` → `{ helloRev, features, sources, promptKinds, triggers,
+  triggersTruncated, unreadHookIds, hostName, platform, runtime, topoVersion, … }`. `triggers` is the
+  hello's rules as the contract's `readHelloTriggers` read them (null when it sent none); match a
+  source's event against them with the contract's `matchesTrigger`.
+- `readHostBots(userId, machineId)` → the bots, as `ConnectorBot`s.
+
+Event batches (`POST /v1/connector/events`) are kept per host for a day in
+`connector_event_batches`, readable events only, for reply events and snapshots.
+
+## Webhooks
+
+A host mints a hook for one of its automations (`pending`), and the hook goes `live` once a hello
+lists its rule `wh-<hookId>`. A live hook whose rule a hello shows gone (`helloShowsHookRuleGone`) is
+`orphaned`, as is a pending one no hello listed within 10 minutes; an orphan a day old is deleted and
+listed in every hello answer's `webhookTombstones` for 30 days. Pausing, deleting and a stop-now
+rotation raise the hook's `epoch` and cancel its calls not yet started.
+
+Keys are `topowh_` + 43 base64url characters, kept as a SHA-256 hash (checked in constant time)
+and sealed under `TOPO_CLOUD_SECRET_KEY` so `reveal` can return it. A rotation keeps the previous key
+working for 24 h unless `stopNow`. Signing secrets are sealed too; `standard` (Standard Webhooks),
+`github`, `sentry`, `linear`, `pagerduty` and `stripe` signatures are checked over the raw body, with
+5 minutes' tolerance where the sender signs a timestamp.
+
+A caller's request is checked in this order: hook exists, key, body ≤ 1 MiB, adapter signature,
+parseable (depth ≤ 128, ≤ 100 000 nodes), duplicate (the sender's delivery id or `Idempotency-Key`),
+hook state, the rule's filters (the contract's `matchesWebhookCall`, on the scrubbed body), then
+200 admitted calls per hook and 300 per account per rolling hour (`429 over_budget`). The stored
+envelope drops credential, cookie, signature and proxy headers and replaces the hook's key anywhere
+it appears; bodies over 256 KiB are kept cut, as text. Envelopes are kept 7 days, call rows 30.
+The run start (`…/start`) is granted once per call under the same caps, or answered
+`{ started: false, retryAt }`. Refusal bursts and a reached cap send the host one `webhook_notice`
+an hour.
