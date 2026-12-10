@@ -38,6 +38,17 @@ import * as callEnvelope from '../app/v1/connector/webhook-calls/[callId]/envelo
 import * as callStart from '../app/v1/connector/webhook-calls/[callId]/start/route'
 import * as publicHook from '../app/hooks/[hookId]/route'
 import * as publicHookWithKey from '../app/hooks/[hookId]/[key]/route'
+import * as slackGrants from '../app/v1/connector/slack/grants/route'
+import * as slackGrant from '../app/v1/connector/slack/grants/[teamId]/route'
+import * as slackConnect from '../app/v1/connector/slack/connect/route'
+import * as slackConnectRedeem from '../app/v1/connector/slack/connect/redeem/route'
+import * as slackHandOffRedeem from '../app/v1/connector/slack/handoffs/redeem/route'
+import * as botSlack from '../app/v1/connector/bots/[botId]/slack/route'
+import * as botSlackApps from '../app/v1/connector/bots/[botId]/slack/apps/route'
+import * as botSlackMembers from '../app/v1/connector/bots/[botId]/slack/members/route'
+import * as botSlackHandOffs from '../app/v1/connector/bots/[botId]/slack/handoffs/route'
+import * as botPosts from '../app/v1/connector/bots/[botId]/posts/route'
+import * as botAvatar from '../app/v1/connector/bots/[botId]/avatar/route'
 import * as connectorReplies from '../app/v1/connector/replies/route'
 import * as connectorActions from '../app/v1/connector/actions/route'
 import * as connectorLinks from '../app/v1/connector/links/route'
@@ -50,6 +61,13 @@ import * as githubDefaultBot from '../app/v1/connector/github/default-bot/route'
 import * as githubUsers from '../app/v1/connector/github/users/route'
 import * as githubWebhook from '../app/v1/github/webhook/route'
 import * as githubCallback from '../app/v1/github/callback/route'
+import * as accessRequests from '../app/v1/connector/access-requests/route'
+import * as accessRequestRedeem from '../app/v1/connector/access-requests/redeem/route'
+import * as accessRequestDecision from '../app/v1/connector/access-requests/[requestId]/decision/route'
+import * as slackEvents from '../app/v1/slack/events/[appKey]/route'
+import * as slackInteractivity from '../app/v1/slack/interactivity/[appKey]/route'
+import * as slackOAuthCallback from '../app/v1/slack/oauth/callback/route'
+import * as slackConnectCallback from '../app/v1/slack/connect/callback/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -96,6 +114,17 @@ const ROUTES: Record<string, unknown> = {
   '/v1/connector/webhook-calls/[callId]/start': callStart,
   '/hooks/[hookId]': publicHook,
   '/hooks/[hookId]/[key]': publicHookWithKey,
+  '/v1/connector/slack/grants': slackGrants,
+  '/v1/connector/slack/grants/[teamId]': slackGrant,
+  '/v1/connector/slack/connect': slackConnect,
+  '/v1/connector/slack/connect/redeem': slackConnectRedeem,
+  '/v1/connector/slack/handoffs/redeem': slackHandOffRedeem,
+  '/v1/connector/bots/[botId]/slack': botSlack,
+  '/v1/connector/bots/[botId]/slack/apps': botSlackApps,
+  '/v1/connector/bots/[botId]/slack/members': botSlackMembers,
+  '/v1/connector/bots/[botId]/slack/handoffs': botSlackHandOffs,
+  '/v1/connector/bots/[botId]/posts': botPosts,
+  '/v1/connector/bots/[botId]/avatar': botAvatar,
   '/v1/connector/replies': connectorReplies,
   '/v1/connector/actions': connectorActions,
   '/v1/connector/links': connectorLinks,
@@ -107,7 +136,14 @@ const ROUTES: Record<string, unknown> = {
   '/v1/connector/github/default-bot': githubDefaultBot,
   '/v1/connector/github/users': githubUsers,
   '/v1/github/webhook': githubWebhook,
-  '/v1/github/callback': githubCallback
+  '/v1/github/callback': githubCallback,
+  '/v1/connector/access-requests': accessRequests,
+  '/v1/connector/access-requests/redeem': accessRequestRedeem,
+  '/v1/connector/access-requests/[requestId]/decision': accessRequestDecision,
+  '/v1/slack/events/[appKey]': slackEvents,
+  '/v1/slack/interactivity/[appKey]': slackInteractivity,
+  '/v1/slack/oauth/callback': slackOAuthCallback,
+  '/v1/slack/connect/callback': slackConnectCallback
 }
 
 function matchRoute(

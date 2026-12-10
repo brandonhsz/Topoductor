@@ -1,4 +1,4 @@
-import { cloudSecretKey } from '../webhooks/webhook-sealing-key'
+import { readCloudSecretKey } from '../webhooks/webhook-sealing-key'
 
 /** The Topo GitHub app the owner registered (docs/github-app-setup.md), and where GitHub lives. */
 export type GitHubAppConfig = {
@@ -38,7 +38,7 @@ export function githubAppConfig(env: NodeJS.ProcessEnv = process.env): GitHubApp
   const clientSecret = trimmed(env.GITHUB_APP_CLIENT_SECRET)
   const privateKey = trimmed(env.GITHUB_APP_PRIVATE_KEY)
   const webhookSecret = trimmed(env.GITHUB_APP_WEBHOOK_SECRET)
-  const sealingKey = cloudSecretKey(env)
+  const sealingKey = readCloudSecretKey(env)
   if (
     !appId ||
     !slug ||

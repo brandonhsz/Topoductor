@@ -17,6 +17,8 @@ producers on the same delivery queue.
 | `TOPO_CLOUD_AUTO_MIGRATE` | optional | `1` applies pending migrations on the first request in production too; `0` turns that off in development. |
 | `TOPO_CLOUD_SECRET_KEY` | required for webhooks | 32 bytes in base64 or hex (`openssl rand -base64 32`). Seals webhook keys and signing secrets (AES-256-GCM). Unset or malformed: hello answers don't list `webhooks` and the webhook routes answer `503 webhooks_unavailable`. Changing it makes existing keys unrevealable and secrets unreadable. |
 | `TOPO_CLOUD_WEBHOOKS` | optional | `0` switches webhooks off. |
+| `TOPO_CLOUD_SLACK` | optional | `0` switches Slack off. Slack also needs `TOPO_CLOUD_SECRET_KEY` and `TOPO_CLOUD_PUBLIC_URL`; see [docs/slack-setup.md](docs/slack-setup.md). |
+| `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` | optional | The Sign in with Slack app. Unset: Sign in with Slack is off. |
 | `TOPO_CONNECTOR_POLL_HOLD_MS` | optional | How long an empty poll is held, checking for work. Default `8000`, at most `25000`. |
 | `TOPO_CONNECTOR_POLL_CHECK_MS` | optional | How often a held poll checks for work. Default `1000`. |
 | `TOPO_CONNECTOR_POLL_PAUSE_MS` | optional | The `pausedForMs` an empty poll answers with: how long the desktop waits before polling again. Default `5000`; `0` sends none. |
@@ -43,8 +45,9 @@ them explicitly, against whatever `TURSO_DATABASE_URL` points at.
 against these routes, and `test/desktop-connector-contract.test.ts` drives its connector and webhook
 client (`connector-transport`, `connector-hello`, `connector-triggers`, `webhook-cloud-routes`,
 `connector-poll-control`) through hello → mint → live rule → a caller's POST → poll → acks →
-envelope → start. It runs when the repository root has its dependencies installed
-(`pnpm install` at the root) and skips otherwise, as in cloud-only CI.
+envelope → start; `test/desktop-slack-contract.test.ts` drives its Slack setup, reply, action and
+trigger code against a fake Slack (`test/fake-slack.ts`). They run when the repository root has its dependencies installed
+(`pnpm install` at the root) and skip otherwise, as in cloud-only CI.
 
 ## Create the Turso database
 
@@ -126,6 +129,18 @@ more; anything sent under an older hello revision gets `409 hello_required`):
   `GET`/`DELETE …/:hookId`, `PUT …/state`, `POST …/reveal`, `POST …/rotate`, `PUT …/secret`,
   `POST …/sample`, `GET …/calls`, `GET /v1/connector/webhook-calls/:callId/envelope`,
   `POST …/:callId/start`.
+- Slack ([docs/slack-setup.md](docs/slack-setup.md)): `POST /v1/connector/slack/grants`,
+  `DELETE …/grants/:teamId`, `POST /v1/connector/slack/connect`, `POST …/connect/redeem`,
+  `POST /v1/connector/slack/handoffs/redeem`, `GET`/`DELETE /v1/connector/bots/:botId/slack`,
+  `POST …/slack/apps`, `GET …/slack/members`, `POST …/slack/handoffs`,
+  `POST /v1/connector/bots/:botId/posts`, `PUT …/avatar`; and, dispatched by source
+  (`src/connector/connector-source-handlers.ts`): `POST /v1/connector/replies`,
+  `POST /v1/connector/actions`, `GET /v1/connector/links`, `DELETE …/links/:source/:workspaceId/:userId`,
+  `GET /v1/connector/access-requests`, `POST …/redeem`, `POST …/:requestId/decision`.
+
+Public Slack routes: `POST /v1/slack/events/:appKey`, `POST /v1/slack/interactivity/:appKey`,
+`GET /v1/slack/oauth/callback` (an app's install), `GET /v1/slack/connect/callback` (Sign in with
+Slack).
 
 Public: `POST /hooks/:hookId` (key as `Authorization: Bearer topowh_…`) and
 `POST /hooks/:hookId/:key` → `{ callId, status: queued | ignored | duplicate | paused }`, or

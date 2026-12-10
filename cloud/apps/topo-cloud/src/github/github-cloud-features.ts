@@ -1,8 +1,7 @@
-import { githubAppConfig } from './github-app-config'
-
-// What the hello answer lists while the GitHub app is configured: the shared verbs and refs its rules
-// resolve through, replies as reviews, and every GitHub trigger and rule field this cloud matches.
-const GITHUB_FEATURES = [
+// The hello features GitHub serves (connector-cloud-features.ts lists them while it is on): the
+// shared verbs, refs and places its rules resolve through, replies as reviews, and every GitHub
+// trigger and rule field this cloud matches.
+export const GITHUB_CLOUD_FEATURES = [
   'actions',
   'refs',
   'places',
@@ -14,8 +13,4 @@ const GITHUB_FEATURES = [
   'triggers.github2',
   'triggers.workflows',
   'triggers.ci_finished'
-]
-
-export function githubCloudFeatures(env: NodeJS.ProcessEnv = process.env): string[] {
-  return githubAppConfig(env) ? GITHUB_FEATURES : []
-}
+] as const

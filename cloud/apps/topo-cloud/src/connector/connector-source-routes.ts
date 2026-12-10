@@ -1,112 +1,207 @@
-// The routes every source shares, each request handed to its source's handler
-// (connector-source-handlers.ts): POST /v1/connector/replies, POST /v1/connector/actions, and
-// GET /v1/connector/links with DELETE …/<source>/<workspace id>/<user id>.
+// The routes every source shares, each request handed to the source its body or path names
+// (connector-source-handlers.ts).
 import {
   CONNECTOR_LIMITS,
+  ConnectorAccessRequestDecisionSchema,
+  ConnectorAccessRequestRedeemSchema,
   ConnectorActionRequestSchema,
   ConnectorReplyRequestSchema,
   parseConnectorRef,
+  type ConnectorAccessRequest,
+  type ConnectorActionRequest,
   type ConnectorActionResponse,
-  type ConnectorPlaceSource
+  type ConnectorLink,
+  type ConnectorSourceCapabilities,
+  type ConnectorWorkspaceView
 } from '@topo-cloud/connector-contract'
+import { z } from 'zod'
 import { HttpError, noContent, readJsonBody } from '../http/json-endpoint'
-import { readHostBots } from './connector-hosts'
-import { connectorSourceHandlers, type ConnectorSourceHandler } from './connector-source-handlers'
-import { requireConnectorCaller, type ConnectorCaller } from './connector-tokens'
+import { hostsWithBot } from './connector-hosts'
+import { connectorSourceHandler, enabledSourceHandlers } from './connector-source-handlers'
+import { requireConnectorCaller } from './connector-tokens'
 
-/** POST /v1/connector/replies: the run's words, posted where its conversation is. */
-export async function postConnectorReply(request: Request) {
+/** POST /v1/connector/replies → {status, messageId?}; 404 not_this_hosts_thread for no such source. */
+export async function postReply(request: Request) {
   const caller = await requireConnectorCaller(request)
-  const body = await readJsonBody(
+  const reply = await readJsonBody(
     request,
     ConnectorReplyRequestSchema,
     CONNECTOR_LIMITS.maxRequestBytes
   )
-  const handler = connectorSourceHandlers()[body.conversation.source as ConnectorPlaceSource]
+  const handler = connectorSourceHandler(reply.conversation.source)
   if (!handler?.reply) {
     throw new HttpError(404, 'not_this_hosts_thread')
   }
-  return handler.reply(caller, body)
+  return handler.reply(caller, reply)
 }
 
-function handlerFor(
-  handlers: Partial<Record<ConnectorPlaceSource, ConnectorSourceHandler>>,
-  ref: string | undefined,
-  conversationSource: string | undefined
-): ConnectorSourceHandler | null {
+// The source a ref names, the one that claims input that is no ref, else the conversation's.
+function actionSource(request: ConnectorActionRequest): string | null {
+  const ref = request.ref ? parseConnectorRef(request.ref) : null
   if (ref) {
-    const parsed = parseConnectorRef(ref)
-    if (parsed) {
-      return handlers[parsed.source] ?? null
-    }
-    const claimed = Object.values(handlers).find((handler) => handler.claimsInput?.(ref))
-    if (claimed) {
-      return claimed
+    return ref.source
+  }
+  if (request.ref) {
+    const owner = enabledSourceHandlers().find(([, handler]) =>
+      handler.ownsActionInput?.(request.ref ?? '')
+    )
+    if (owner) {
+      return owner[0]
     }
   }
-  return conversationSource ? (handlers[conversationSource as ConnectorPlaceSource] ?? null) : null
+  return request.conversation?.source ?? null
 }
 
-async function requireCallerBot(caller: ConnectorCaller, botId: string) {
-  const bots = await readHostBots(caller.userId, caller.machineId)
-  if (!bots.some((bot) => bot.id === botId)) {
-    throw new HttpError(404, 'unknown_bot')
+// One source failing leaves the others' answers standing.
+async function eachSource<T>(
+  verb: string,
+  ask: (handler: ReturnType<typeof enabledSourceHandlers>[number][1]) => Promise<T[]> | undefined
+): Promise<T[]> {
+  const answers: T[] = []
+  for (const [source, handler] of enabledSourceHandlers()) {
+    try {
+      answers.push(...((await ask(handler)) ?? []))
+    } catch (error) {
+      console.warn(`[connector] ${source} ${verb} failed`, error)
+    }
   }
+  return answers
 }
 
-/** POST /v1/connector/actions: one shared verb as a bot, or what it can take and where. */
-export async function postConnectorAction(request: Request): Promise<ConnectorActionResponse> {
+/** POST /v1/connector/actions → {ok, result} or {ok: false, refusal, message}. */
+export async function postAction(request: Request): Promise<ConnectorActionResponse> {
   const caller = await requireConnectorCaller(request)
-  const body = await readJsonBody(
+  const action = await readJsonBody(
     request,
     ConnectorActionRequestSchema,
     CONNECTOR_LIMITS.maxRequestBytes
   )
-  const handlers = connectorSourceHandlers()
-  if (body.verb === 'capabilities' || body.verb === 'places') {
-    await requireCallerBot(caller, body.botId)
-    const all = Object.values(handlers)
-    if (body.verb === 'capabilities') {
-      const sources = await Promise.all(
-        all.map((handler) => handler.capabilities?.(caller, body.botId) ?? null)
-      )
-      return { ok: true, result: { sources: sources.flatMap((entry) => (entry ? [entry] : [])) } }
-    }
-    const workspaces = await Promise.all(
-      all.map((handler) => handler.places?.(caller, body.botId) ?? [])
-    )
-    return { ok: true, result: { workspaces: workspaces.flat() } }
+  if (!(await hostsWithBot(caller.userId, action.botId)).includes(caller.machineId)) {
+    return { ok: false, refusal: 'unknown_bot', message: 'This computer does not host that bot.' }
   }
-  const handler = handlerFor(handlers, body.ref, body.conversation?.source)
+  if (action.verb === 'capabilities' && action.ref === undefined) {
+    const sources = await eachSource<ConnectorSourceCapabilities>('capabilities', (handler) =>
+      handler.capabilities?.(caller, action.botId)
+    )
+    return { ok: true, result: { sources } }
+  }
+  if (action.verb === 'places' && action.ref === undefined) {
+    const workspaces = await eachSource<ConnectorWorkspaceView>('places', (handler) =>
+      handler.places?.(caller, action.botId)
+    )
+    return { ok: true, result: { workspaces } }
+  }
+  const source = actionSource(action)
+  const handler = source ? connectorSourceHandler(source) : null
   if (!handler?.act) {
     return {
       ok: false,
       refusal: 'unsupported',
-      message: 'This Topo Cloud has no connected service that takes that.'
+      message: source
+        ? `This Topo Cloud does not act in ${source}.`
+        : 'Name a place by its ref or link.'
     }
   }
-  return handler.act(caller, body)
+  return handler.act(caller, action)
 }
 
-/** GET /v1/connector/links: the account's linked people in every source, oldest first in each. */
-export async function listConnectorLinks(request: Request) {
+/** GET /v1/connector/links: every source's linked people. */
+export async function listLinks(request: Request): Promise<{ links: ConnectorLink[] }> {
   const caller = await requireConnectorCaller(request)
-  const lists = await Promise.all(
-    Object.values(connectorSourceHandlers()).map((handler) => handler.links?.(caller.userId) ?? [])
-  )
-  return { links: lists.flat() }
+  const links: ConnectorLink[] = []
+  for (const [, handler] of enabledSourceHandlers()) {
+    links.push(...((await handler.links?.list(caller)) ?? []))
+  }
+  return { links }
 }
 
-/** DELETE /v1/connector/links/<source>/<workspace id>/<user id>: one of the account's own links. */
-export async function deleteConnectorLink(
-  request: Request,
-  key: { source: string; workspaceId: string; userId: string }
-): Promise<Response> {
+export type LinkParams = {
+  params: Promise<{ source: string; workspaceId: string; userId: string }>
+}
+
+/** DELETE /v1/connector/links/:source/:workspaceId/:userId → 204 or 404 not_linked. */
+export async function deleteLink(request: Request, context: LinkParams) {
   const caller = await requireConnectorCaller(request)
-  const handler = connectorSourceHandlers()[key.source as ConnectorPlaceSource]
-  const unlinked = await handler?.unlink?.(caller.userId, key.workspaceId, key.userId)
+  const { source, workspaceId, userId } = await context.params
+  const unlinked = await connectorSourceHandler(source)?.links?.unlink(caller, workspaceId, userId)
   if (!unlinked) {
     throw new HttpError(404, 'not_linked')
+  }
+  return noContent()
+}
+
+/** GET /v1/connector/access-requests: pending requests newest first, and recent grants. */
+export async function listAccessRequests(request: Request) {
+  const caller = await requireConnectorCaller(request)
+  const requests: ConnectorAccessRequest[] = []
+  const granted: ConnectorAccessRequest[] = []
+  for (const [, handler] of enabledSourceHandlers()) {
+    const listed = await handler.accessRequests?.list(caller)
+    requests.push(...(listed?.requests ?? []))
+    granted.push(...(listed?.granted ?? []))
+  }
+  requests.sort((a, b) => b.createdAt - a.createdAt)
+  return { requests, ...(granted.length > 0 ? { granted } : {}) }
+}
+
+/** POST /v1/connector/access-requests/redeem → the request its link names, or 409 expired. */
+export async function redeemAccessRequest(request: Request) {
+  const caller = await requireConnectorCaller(request)
+  const body = await readJsonBody(
+    request,
+    ConnectorAccessRequestRedeemSchema,
+    CONNECTOR_LIMITS.maxRequestBytes
+  )
+  for (const [, handler] of enabledSourceHandlers()) {
+    const found = await handler.accessRequests?.redeem(caller, body.token, body.botIds)
+    if (found) {
+      return found
+    }
+  }
+  throw new HttpError(409, 'expired')
+}
+
+export type AccessRequestParams = { params: Promise<{ requestId: string }> }
+
+/** POST /v1/connector/access-requests/:requestId/decision → 204. */
+export async function decideAccessRequest(request: Request, context: AccessRequestParams) {
+  const caller = await requireConnectorCaller(request)
+  const { requestId } = await context.params
+  const body = await readJsonBody(request, ConnectorAccessRequestDecisionSchema)
+  for (const [, handler] of enabledSourceHandlers()) {
+    if (await handler.accessRequests?.decide(caller, requestId, body.decision)) {
+      return noContent()
+    }
+  }
+  throw new HttpError(404, 'not_found')
+}
+
+export type BotRouteParams = { params: Promise<{ botId: string }> }
+
+const AnyBody = z.unknown()
+
+/** POST /v1/connector/bots/:botId/posts: the source whose post this body is. */
+export async function postBotMessage(request: Request, context: BotRouteParams) {
+  const caller = await requireConnectorCaller(request)
+  const { botId } = await context.params
+  const body = await readJsonBody(request, AnyBody, CONNECTOR_LIMITS.maxRequestBytes)
+  const handler = enabledSourceHandlers().find(([, entry]) => entry.botPost?.claims(body))?.[1]
+  if (!handler?.botPost) {
+    throw new HttpError(400, 'invalid_request')
+  }
+  return handler.botPost.post(caller, botId, body)
+}
+
+/** PUT /v1/connector/bots/:botId/avatar → 204: every source that shows the bot's picture follows it. */
+export async function putBotAvatar(request: Request, context: BotRouteParams) {
+  const caller = await requireConnectorCaller(request)
+  const { botId } = await context.params
+  const body = await readJsonBody(request, AnyBody, 4 * 1024 * 1024)
+  if (!(await hostsWithBot(caller.userId, botId)).includes(caller.machineId)) {
+    throw new HttpError(404, 'unknown_bot')
+  }
+  for (const [, handler] of enabledSourceHandlers()) {
+    await handler.botAvatar?.(caller, botId, body)
   }
   return noContent()
 }
