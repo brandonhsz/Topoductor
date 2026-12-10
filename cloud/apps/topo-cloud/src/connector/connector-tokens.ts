@@ -4,7 +4,7 @@ import { MACHINE_ID } from '../auth/desktop-auth-routes'
 import { bindSessionMachine } from '../auth/desktop-sessions'
 import { hashToken, newOpaqueToken } from '../auth/opaque-tokens'
 import { getDatabase } from '../database/topo-cloud-database'
-import { HttpError, readJsonBody } from '../http/json-endpoint'
+import { bearerToken, HttpError, readJsonBody } from '../http/json-endpoint'
 import { ConnectorHostProof, verifyConnectorHostProof } from './connector-host-key-proof'
 
 export const CONNECTOR_TOKEN_TTL_MS = 5 * 60_000
@@ -32,6 +32,16 @@ export async function resolveConnectorToken(
         hostKeyVerified: Number(row.host_key_verified) === 1
       }
     : null
+}
+
+/** The machine calling a /v1/connector route, or the 401 that makes it mint a new token once. */
+export async function requireConnectorCaller(request: Request): Promise<ConnectorCaller> {
+  const token = bearerToken(request)
+  const caller = token ? await resolveConnectorToken(token) : null
+  if (!caller) {
+    throw new HttpError(401, 'invalid_token')
+  }
+  return caller
 }
 
 const ConnectorTokenBody = z.object({
