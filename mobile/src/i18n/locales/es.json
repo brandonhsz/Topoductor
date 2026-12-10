@@ -4393,8 +4393,7 @@
       "socialProfile": "Topo en X",
       "sourceCode": "Código fuente de Topo",
       "tagline": "IDE de código abierto con agentes para creadores 100x",
-      "title": "Acerca de",
-      "website": "Sitio web de Topo"
+      "title": "Acerca de"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "No se pudo comprobar",
@@ -7937,7 +7936,7 @@
         "originAnonymous": "De un enlace compartido",
         "back": "Atrás",
         "continue": "Continuar",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "topo://bots/share/…",
         "link": "Enlace",
         "paste": "Pegar",
         "have": "Ya tienes este bot",

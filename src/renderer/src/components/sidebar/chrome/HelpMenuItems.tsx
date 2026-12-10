@@ -24,9 +24,10 @@ import {
 } from '@/app-shell/updates/update-check-click-options'
 import { openHelpLink } from './help-link-open'
 import type { HelpMenuDividers, SetupMilestones } from './help-menu-controller'
+import { TOPO_RELEASES_URL, topoDocsUrl } from '../../../../../shared/topo-project-links'
 
-const DOCS_URL = 'https://orca.dev/docs'
-const CHANGELOG_URL = 'https://orca.dev/changelog'
+const DOCS_URL = topoDocsUrl()
+const CHANGELOG_URL = TOPO_RELEASES_URL
 const GITHUB_URL = 'https://github.com/brandonhsz/Topoductor'
 const DISCORD_URL = 'https://discord.gg/fzjDKHxv8Q'
 const X_URL = 'https://x.com/topo_build'

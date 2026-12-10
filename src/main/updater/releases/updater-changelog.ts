@@ -1,6 +1,8 @@
-import { net } from 'electron'
+import { app, net } from 'electron'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
+import { resolveTopoCloudOrigin } from '../../../shared/network/topo-cloud-build-urls'
+import { TOPO_RELEASES_URL } from '../../../shared/topo-project-links'
 
 type ChangelogEntry = {
   version: string
@@ -10,7 +12,7 @@ type ChangelogEntry = {
   releaseNotesUrl: string
 }
 
-const CHANGELOG_URL = 'https://orca.dev/changelog'
+const CHANGELOG_URL = TOPO_RELEASES_URL
 
 function isValidEntry(entry: ChangelogEntry): boolean {
   return (
@@ -29,9 +31,12 @@ export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
 ): Promise<ChangelogData | null> {
-  const res = await net.fetch('https://orca.dev/whats-new/changelog.json', {
-    signal: AbortSignal.timeout(5000)
-  })
+  const res = await net.fetch(
+    `${resolveTopoCloudOrigin(process.env, app.isPackaged)}/whats-new/changelog.json`,
+    {
+      signal: AbortSignal.timeout(5000)
+    }
+  )
   if (!res.ok) {
     return null
   }

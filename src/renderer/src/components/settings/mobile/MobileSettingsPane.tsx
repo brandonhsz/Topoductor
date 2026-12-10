@@ -19,9 +19,10 @@ import { useAppStore } from '@/store/index'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { DeviceApprovalsSection } from '../runtime-environments/pairing/device-approvals-section'
+import { TOPO_RELEASES_URL } from '../../../../../shared/topo-project-links'
 
 const TOPO_IOS_APP_STORE_URL = 'https://apps.apple.com/app/topo-ide/id6766130217'
-const TOPO_ANDROID_APK_URL = 'https://orca.dev/download/android'
+const TOPO_ANDROID_APK_URL = TOPO_RELEASES_URL
 
 export function MobileSettingsPane({
   hostScope = LOCAL_SETTINGS_HOST_SCOPE

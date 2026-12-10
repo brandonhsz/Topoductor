@@ -1,10 +1,11 @@
 import type { Platform } from './MobileHero'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { TOPO_RELEASES_URL, topoDocsUrl } from '../../../../shared/topo-project-links'
 
 export type InstallCopy = { ctaLabel: string; url: string }
 
-export const ANDROID_INSTALL_GUIDE_URL = 'https://orca.dev/docs/android-apk'
+export const ANDROID_INSTALL_GUIDE_URL = topoDocsUrl('android-apk')
 
 export function getInstallCopy(platform: Platform, t: Translate = translate): InstallCopy {
   return platform === 'ios'
@@ -14,6 +15,6 @@ export function getInstallCopy(platform: Platform, t: Translate = translate): In
       }
     : {
         ctaLabel: t('auto.components.mobile.mobile.platform.copy.downloadApk', 'Download APK'),
-        url: 'https://orca.dev/download/android'
+        url: TOPO_RELEASES_URL
       }
 }

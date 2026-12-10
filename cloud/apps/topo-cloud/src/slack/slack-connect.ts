@@ -156,7 +156,7 @@ export async function slackConnectCallback(request: Request, now = Date.now()): 
     })
   }
   return slackResultPage('Signed in with Slack', 'Go back to Topo to finish.', 200, {
-    href: `orca://slack/link?t=${result}`,
+    href: `topo://slack/link?t=${result}`,
     label: 'Open Topo'
   })
 }

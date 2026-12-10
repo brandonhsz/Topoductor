@@ -6467,7 +6467,7 @@
           "66270286ac": "· 안전하게 다시 시도할 수 있습니다.",
           "157de228b4": "스킬 점검",
           "69236de8d6": "확인 중…",
-          "66cff7a804": "https://app.orca.dev/skills/share/…",
+          "66cff7a804": "topo://skills/share/…",
           "93eb0fe8c7": "Topo 스킬 링크",
           "releaseNotes": "릴리스 노트:",
           "targetHeader": "설치 대상",
@@ -31031,7 +31031,7 @@
         "origin": "{{who}}의 링크에서",
         "originAnonymous": "공유 링크에서",
         "back": "뒤로",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…"
+        "linkPlaceholder": "topo://bots/share/…"
       },
       "review": {
         "reviewAgain": "다시 검토",

@@ -38,7 +38,6 @@
     "aboutScreen": {
       "title": "About",
       "tagline": "Open-source agent IDE for 100x builders",
-      "website": "Topo website",
       "sourceCode": "Topo source code",
       "socialProfile": "Topo on X",
       "openLinkFailed": "Could not open the link. Try again."
@@ -7914,7 +7913,7 @@
         "originAnonymous": "From a shared link",
         "back": "Back",
         "continue": "Continue",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "topo://bots/share/…",
         "link": "Link",
         "paste": "Paste",
         "have": "You already have this bot",

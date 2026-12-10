@@ -1,12 +1,13 @@
 import { net } from 'electron'
 import { appendFeedbackImagesToFormData } from './feedback-image-attachments'
+import { DEFAULT_TOPO_CLOUD_ORIGIN } from '../../../shared/network/topo-cloud-build-urls'
 import type {
   FeedbackImageAttachment,
   FeedbackRequestFailure
 } from '../../../shared/feedback/feedback-submit-contract'
 
 // Main-process HTTP avoids CORS preflights rejected by feedback when packaged renderers use file origins.
-export const FEEDBACK_API_URL = 'https://orca.dev/v1/feedback'
+export const FEEDBACK_API_URL = `${DEFAULT_TOPO_CLOUD_ORIGIN}/v1/feedback`
 const FEEDBACK_REQUEST_TIMEOUT_MS = 10_000
 const DIAGNOSTIC_BUNDLE_CONTENT_TYPE = 'application/x-ndjson'
 

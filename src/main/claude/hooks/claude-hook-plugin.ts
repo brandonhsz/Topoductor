@@ -10,7 +10,7 @@ const PLUGIN_MANIFEST = {
   name: CLAUDE_HOOK_PLUGIN_NAME,
   version: '1.0.0',
   description: 'Topo agent status hooks for Claude config folders Topo does not manage',
-  author: { name: 'stablyai' },
+  author: { name: 'Topo' },
   license: 'MIT'
 }
 

@@ -120,8 +120,8 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Path and availability state changes are only supported for independent setup records.'
     ],
     examples: [
-      'topo project setup-update --setup github:stablyai/orca::gpu --display-name "GPU VM"',
-      'topo project setup-update --setup github:stablyai/orca::gpu --path /srv/topo --state ready --json'
+      'topo project setup-update --setup github:brandonhsz/Topoductor::gpu --display-name "GPU VM"',
+      'topo project setup-update --setup github:brandonhsz/Topoductor::gpu --path /srv/topo --state ready --json'
     ]
   },
   {
@@ -135,6 +135,6 @@ export const PROJECT_COMMAND_SPECS: CommandSpec[] = [
       'Repo-backed setups remove the registered repo compatibility record.',
       'Refuses while the project has open terminals or saved workspace details; --force removes it anyway.'
     ],
-    examples: ['topo project setup-delete --setup github:stablyai/orca::gpu --json']
+    examples: ['topo project setup-delete --setup github:brandonhsz/Topoductor::gpu --json']
   }
 ]

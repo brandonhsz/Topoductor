@@ -4256,8 +4256,7 @@
       "socialProfile": "Topo の X アカウント",
       "sourceCode": "Topo のソースコード",
       "tagline": "100 倍の生産性を目指す開発者向けのオープンソース Agent IDE",
-      "title": "Topo について",
-      "website": "Topo のウェブサイト"
+      "title": "Topo について"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "確認できませんでした",
@@ -7701,7 +7700,7 @@
         "originAnonymous": "共有リンクから",
         "back": "戻る",
         "continue": "続行",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "topo://bots/share/…",
         "link": "リンク",
         "paste": "貼り付け",
         "have": "このボットはすでにあります",

@@ -4269,8 +4269,7 @@
       "socialProfile": "Topo X 프로필",
       "sourceCode": "Topo 소스 코드",
       "tagline": "100배의 성과를 내는 개발자를 위한 오픈 소스 에이전트 IDE",
-      "title": "정보",
-      "website": "Topo 웹사이트"
+      "title": "정보"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "확인 실패",
@@ -8638,7 +8637,7 @@
         "originAnonymous": "공유 링크에서",
         "back": "뒤로",
         "continue": "계속",
-        "linkPlaceholder": "https://app.orca.dev/bots/share/…",
+        "linkPlaceholder": "topo://bots/share/…",
         "link": "링크",
         "paste": "붙여넣기",
         "have": "이미 이 봇이 있습니다",

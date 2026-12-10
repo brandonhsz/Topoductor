@@ -344,13 +344,6 @@
   },
   {
     "filePath": "mobile/src/settings/about-screen.tsx",
-    "kind": "jsx-attribute:title",
-    "text": "orca.dev",
-    "dynamic": false,
-    "count": 1
-  },
-  {
-    "filePath": "mobile/src/settings/about-screen.tsx",
     "kind": "jsx-text",
     "text": "Topo",
     "dynamic": false,

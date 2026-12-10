@@ -53,7 +53,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Save a remote Topo runtime environment from a pairing code',
     usage: 'topo environment add --name <name> --pairing-code <code> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'pairing-code', 'name'],
-    examples: ['topo environment add --name work-laptop --pairing-code orca://pair?code=...']
+    examples: ['topo environment add --name work-laptop --pairing-code topo://pair?code=...']
   },
   {
     path: ['environment', 'list'],

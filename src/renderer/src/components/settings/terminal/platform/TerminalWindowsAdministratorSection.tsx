@@ -19,6 +19,7 @@ import { useAppStore } from '../../../../store/index'
 import { useTranslate } from '@/i18n/use-translate'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
+import { topoDocsUrl } from '../../../../../../shared/topo-project-links'
 
 export function TerminalWindowsAdministratorSection(): React.JSX.Element {
   const t = useTranslate()
@@ -204,7 +205,7 @@ export function TerminalWindowsAdministratorSection(): React.JSX.Element {
                   variant="link-muted"
                   size="inline"
                   onClick={(event) =>
-                    openAppHttpLink('https://orca.dev/docs/terminal#windows-administrator-mode', {
+                    openAppHttpLink(topoDocsUrl('terminal#windows-administrator-mode'), {
                       event
                     })
                   }

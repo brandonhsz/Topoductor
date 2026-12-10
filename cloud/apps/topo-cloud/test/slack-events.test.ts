@@ -194,7 +194,7 @@ describe('events', () => {
       actions: [{ action_id: 'topo_request_access', value: 'bot-1' }]
     })
     expect(pressed.status).toBe(200)
-    const ownerDm = slack.posted.find((post) => post.text.includes('orca://bot/access-request?t='))!
+    const ownerDm = slack.posted.find((post) => post.text.includes('topo://bot/access-request?t='))!
     expect(ownerDm.channel).toBe(`D${OWNER.slice(1)}`)
     const token = /t=([A-Za-z0-9_-]{43})/.exec(ownerDm.text)![1]
     const listed = await host.call('GET', '/v1/connector/access-requests')

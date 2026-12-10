@@ -137,7 +137,7 @@ describe('updater off/team-disable cancellation and rollout-flags polling', () =
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
 
     // Polling timer stays armed so rollout flags and kill switches still refresh.
-    await vi.advanceTimersByTimeAsync(30 * 60 * 1000)
+    await vi.advanceTimersByTimeAsync(15 * 60 * 1000)
     expect(fetchNudge).toHaveBeenCalledTimes(2)
     expect(autoUpdater.checkForUpdates).not.toHaveBeenCalled()
   })
