@@ -19,6 +19,8 @@ producers on the same delivery queue.
 | `TOPO_CLOUD_WEBHOOKS` | optional | `0` switches webhooks off. |
 | `TOPO_CLOUD_SLACK` | optional | `0` switches Slack off. Slack also needs `TOPO_CLOUD_SECRET_KEY` and `TOPO_CLOUD_PUBLIC_URL`; see [docs/slack-setup.md](docs/slack-setup.md). |
 | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` | optional | The Sign in with Slack app. Unset: Sign in with Slack is off. |
+| `LINEAR_CLIENT_ID`, `LINEAR_CLIENT_SECRET`, `LINEAR_WEBHOOK_SECRET` | optional | The Linear OAuth app (actor=app). With all three and `TOPO_CLOUD_SECRET_KEY` set, Linear is on; otherwise every Linear route answers a bare `404`. See [docs/linear-setup.md](docs/linear-setup.md). |
+| `TOPO_CLOUD_LINEAR` | optional | `0` switches Linear off. |
 | `TOPO_CONNECTOR_POLL_HOLD_MS` | optional | How long an empty poll is held, checking for work. Default `8000`, at most `25000`. |
 | `TOPO_CONNECTOR_POLL_CHECK_MS` | optional | How often a held poll checks for work. Default `1000`. |
 | `TOPO_CONNECTOR_POLL_PAUSE_MS` | optional | The `pausedForMs` an empty poll answers with: how long the desktop waits before polling again. Default `5000`; `0` sends none. |
@@ -154,6 +156,14 @@ failures are limited to 10 per 15 minutes per email and IP.
 
 Phase 2 builds on `requireDesktopCaller` / `resolveAccessToken` (`src/auth/access-token-auth.ts`)
 and `resolveConnectorToken` (`src/connector/connector-tokens.ts`).
+
+Linear (when on; [docs/linear-setup.md](docs/linear-setup.md)): `POST /v1/connector/linear/connect`,
+`…/connect/redeem`, `GET …/state`, `DELETE …/workspaces/:id`, `GET …/workspaces/:id/members`,
+`PUT …/workspaces/:id/default-bot`, `POST /v1/connector/bots/:botId/linear/comments` → 204. The
+source-generic `/v1/connector/replies`, `/actions`, `/links`, `/access-requests` dispatch through
+`src/connector/connector-source-handlers.ts`. Browser: `GET /linear/oauth/callback`, `GET /linear/install`.
+Public: `POST /v1/linear/webhook` (`Linear-Signature`, 5-minute `webhookTimestamp`, deduped on
+`Linear-Delivery`).
 
 ## Polling and latency
 

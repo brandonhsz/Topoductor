@@ -68,6 +68,16 @@ import * as slackEvents from '../app/v1/slack/events/[appKey]/route'
 import * as slackInteractivity from '../app/v1/slack/interactivity/[appKey]/route'
 import * as slackOAuthCallback from '../app/v1/slack/oauth/callback/route'
 import * as slackConnectCallback from '../app/v1/slack/connect/callback/route'
+import * as linearConnect from '../app/v1/connector/linear/connect/route'
+import * as linearConnectRedeem from '../app/v1/connector/linear/connect/redeem/route'
+import * as linearState from '../app/v1/connector/linear/state/route'
+import * as linearWorkspace from '../app/v1/connector/linear/workspaces/[workspaceId]/route'
+import * as linearMembers from '../app/v1/connector/linear/workspaces/[workspaceId]/members/route'
+import * as linearDefaultBot from '../app/v1/connector/linear/workspaces/[workspaceId]/default-bot/route'
+import * as botLinearComments from '../app/v1/connector/bots/[botId]/linear/comments/route'
+import * as linearCallback from '../app/linear/oauth/callback/route'
+import * as linearInstall from '../app/linear/install/route'
+import * as linearWebhook from '../app/v1/linear/webhook/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -143,7 +153,17 @@ const ROUTES: Record<string, unknown> = {
   '/v1/slack/events/[appKey]': slackEvents,
   '/v1/slack/interactivity/[appKey]': slackInteractivity,
   '/v1/slack/oauth/callback': slackOAuthCallback,
-  '/v1/slack/connect/callback': slackConnectCallback
+  '/v1/slack/connect/callback': slackConnectCallback,
+  '/v1/connector/linear/connect': linearConnect,
+  '/v1/connector/linear/connect/redeem': linearConnectRedeem,
+  '/v1/connector/linear/state': linearState,
+  '/v1/connector/linear/workspaces/[workspaceId]': linearWorkspace,
+  '/v1/connector/linear/workspaces/[workspaceId]/members': linearMembers,
+  '/v1/connector/linear/workspaces/[workspaceId]/default-bot': linearDefaultBot,
+  '/v1/connector/bots/[botId]/linear/comments': botLinearComments,
+  '/linear/oauth/callback': linearCallback,
+  '/linear/install': linearInstall,
+  '/v1/linear/webhook': linearWebhook
 }
 
 function matchRoute(

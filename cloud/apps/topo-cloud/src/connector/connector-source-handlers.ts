@@ -14,6 +14,7 @@ import type {
   ConnectorWorkspaceView
 } from '@topo-cloud/connector-contract'
 import { githubSourceHandler } from '../github/github-source-handler'
+import { linearSourceHandler } from '../linear/linear-source-handler'
 import { slackSourceHandler } from '../slack/slack-source-handler'
 import type { ConnectorCaller } from './connector-tokens'
 
@@ -74,7 +75,8 @@ export const CONNECTOR_SOURCE_HANDLERS: Partial<
   Record<ConnectorPlaceSource, ConnectorSourceHandler>
 > = {
   github: githubSourceHandler,
-  slack: slackSourceHandler
+  slack: slackSourceHandler,
+  linear: linearSourceHandler
 }
 
 export function connectorSourceHandler(source: string): ConnectorSourceHandler | null {

@@ -17,8 +17,12 @@ import {
 import { z } from 'zod'
 import { HttpError, noContent, readJsonBody } from '../http/json-endpoint'
 import { hostsWithBot } from './connector-hosts'
-import { connectorSourceHandler, enabledSourceHandlers } from './connector-source-handlers'
-import { requireConnectorCaller } from './connector-tokens'
+import {
+  CONNECTOR_SOURCE_HANDLERS,
+  connectorSourceHandler,
+  enabledSourceHandlers
+} from './connector-source-handlers'
+import { requireConnectorCaller, type ConnectorCaller } from './connector-tokens'
 
 /** POST /v1/connector/replies → {status, messageId?}; 404 not_this_hosts_thread for no such source. */
 export async function postReply(request: Request) {
@@ -41,9 +45,10 @@ function actionSource(request: ConnectorActionRequest): string | null {
   if (ref) {
     return ref.source
   }
+  // Every source's, on or off: a switched-off source's link is refused as that source's, not looked up.
   if (request.ref) {
-    const owner = enabledSourceHandlers().find(([, handler]) =>
-      handler.ownsActionInput?.(request.ref ?? '')
+    const owner = Object.entries(CONNECTOR_SOURCE_HANDLERS).find(([, handler]) =>
+      handler?.ownsActionInput?.(request.ref ?? '')
     )
     if (owner) {
       return owner[0]
@@ -92,6 +97,9 @@ export async function postAction(request: Request): Promise<ConnectorActionRespo
     return { ok: true, result: { workspaces } }
   }
   const source = actionSource(action)
+  if (!source && action.verb === 'find') {
+    return findEverywhere(caller, action)
+  }
   const handler = source ? connectorSourceHandler(source) : null
   if (!handler?.act) {
     return {
@@ -103,6 +111,29 @@ export async function postAction(request: Request): Promise<ConnectorActionRespo
     }
   }
   return handler.act(caller, action)
+}
+
+// A bare name ("ENG", "general", "Checkout") names no source: every source looks, and the machine
+// keeps the matches of the source it asked about. Refused only when every source refused, as the
+// first one did.
+async function findEverywhere(
+  caller: ConnectorCaller,
+  action: ConnectorActionRequest
+): Promise<ConnectorActionResponse> {
+  const answers = await eachSource<ConnectorActionResponse>('find', async (handler) =>
+    handler.act ? [await handler.act(caller, action)] : []
+  )
+  const found = answers.flatMap((answer) => (answer.ok ? [answer.result.matches ?? []] : []))
+  if (found.length === 0) {
+    return (
+      answers.find((answer) => !answer.ok) ?? {
+        ok: false,
+        refusal: 'unsupported',
+        message: 'This Topo Cloud has no connected service that finds that.'
+      }
+    )
+  }
+  return { ok: true, result: { matches: found.flat() } }
 }
 
 /** GET /v1/connector/links: every source's linked people. */
