@@ -5,6 +5,7 @@ import type {
   TopoProfileListState,
   TopoProfileSummary
 } from '../../../shared/topo-profiles/topo-profiles'
+import { sanitizeProfileName } from '../profile-index-schema'
 import { loadOrCreateProfileIndex, writeProfileIndex } from '../profile-index-store'
 import { getTopoProfileDirectory, getTopoProfileIndexPath } from '../profile-storage-paths'
 import {
@@ -16,11 +17,6 @@ import {
 
 export type CreateCloudLinkedTopoProfileRecordResult = TopoProfileListState & {
   profile: TopoProfileSummary
-}
-
-function sanitizeProfileName(value: unknown, fallback: string): string {
-  const trimmed = typeof value === 'string' ? value.trim() : ''
-  return (trimmed || fallback).slice(0, 80)
 }
 
 function profileInitial(name: string): string {

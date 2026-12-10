@@ -3,6 +3,13 @@ import { buildWindowsRunnerScript } from './setup-runner-script-text'
 
 const HEADER =
   '@echo off\r\nsetlocal EnableExtensions DisableDelayedExpansion\r\n' +
+  'if not defined TOPO_MSYS_RESTORE goto :topo_msys_restored\r\n' +
+  'set "MSYS_NO_PATHCONV=%TOPO_ORIG_MSYS_NO_PATHCONV%"\r\n' +
+  'set "MSYS2_ARG_CONV_EXCL=%TOPO_ORIG_MSYS2_ARG_CONV_EXCL%"\r\n' +
+  'set "TOPO_MSYS_RESTORE="\r\n' +
+  'set "TOPO_ORIG_MSYS_NO_PATHCONV="\r\n' +
+  'set "TOPO_ORIG_MSYS2_ARG_CONV_EXCL="\r\n' +
+  ':topo_msys_restored\r\n' +
   'call :topo_setup_script\r\nexit /b %errorlevel%\r\n:topo_setup_script\r\n'
 const CHECK = 'if errorlevel 1 (exit /b) else if not errorlevel 0 exit /b'
 
@@ -364,6 +371,13 @@ describe('buildWindowsRunnerScript', () => {
   it('reads a non-ASCII script as UTF-8 and restores the caller code page', () => {
     expect(buildWindowsRunnerScript('cd "C:\\Users\\J\u00f6rg"')).toBe(
       '@echo off\r\nsetlocal EnableExtensions DisableDelayedExpansion\r\n' +
+        'if not defined TOPO_MSYS_RESTORE goto :topo_msys_restored\r\n' +
+        'set "MSYS_NO_PATHCONV=%TOPO_ORIG_MSYS_NO_PATHCONV%"\r\n' +
+        'set "MSYS2_ARG_CONV_EXCL=%TOPO_ORIG_MSYS2_ARG_CONV_EXCL%"\r\n' +
+        'set "TOPO_MSYS_RESTORE="\r\n' +
+        'set "TOPO_ORIG_MSYS_NO_PATHCONV="\r\n' +
+        'set "TOPO_ORIG_MSYS2_ARG_CONV_EXCL="\r\n' +
+        ':topo_msys_restored\r\n' +
         'for /f "tokens=2 delims=:." %%c in (\'chcp\') do set /a topo_code_page=%%c\r\n' +
         'if defined topo_code_page chcp 65001 >nul\r\n' +
         'call :topo_setup_script\r\nchcp %topo_code_page% >nul & exit /b %errorlevel%\r\n' +

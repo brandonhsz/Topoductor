@@ -1,10 +1,11 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { installFakeAppEnvironment } from '../../../config/scripts/test-runtime/environment/vitest-host-ports-setup'
 import {
   existsSync,
   linkSync,
   mkdtempSync,
   readFileSync,
+  unlinkSync,
   writeFileSync,
   mkdirSync,
   renameSync
@@ -224,5 +225,156 @@ describe('profile index store', () => {
     expect(readFileSync(unrelated, 'utf-8')).toBe('{"preserve":true}')
     expect(readJson(`${indexPath}.bak`)).toEqual(firstIndex)
     expect(readJson(indexPath)).toEqual(secondIndex)
+  })
+
+  it('serves reads from memory and writes through when owned, while unowned callers still read disk', async () => {
+    const store = await loadProfileIndexStore()
+    const indexPath = (await import('./profile-storage-paths')).getTopoProfileIndexPath()
+
+    // Owned process starting with a missing index creates it once and caches it.
+    const { acquireDesktopProfileInstanceLock } =
+      await import('../startup/profile-startup/desktop-profile-instance-lock')
+    const admission = acquireDesktopProfileInstanceLock(testState.dir)
+    expect(admission.state).toBe('acquired')
+    if (admission.state === 'acquired') {
+      onTestFinished(() => admission.lock.release())
+    }
+    const initial = store.ensureActiveTopoProfile(testState.dir)
+    expect(initial.profile.id).toBe(DEFAULT_LOCAL_TOPO_PROFILE_ID)
+    expect(existsSync(indexPath)).toBe(true)
+
+    // Deleting the file underneath does not break owned reads or recreate the file.
+    unlinkSync(indexPath)
+    expect(store.readProfileIndex(indexPath)?.activeProfileId).toBe(DEFAULT_LOCAL_TOPO_PROFILE_ID)
+    expect(store.getTopoProfileListState(testState.dir).activeProfileId).toBe(
+      DEFAULT_LOCAL_TOPO_PROFILE_ID
+    )
+    expect(existsSync(indexPath)).toBe(false)
+
+    // Owner writes update memory immediately after atomic rename.
+    const created = store.createLocalTopoProfile({ name: 'Work' }, testState.dir)
+    unlinkSync(indexPath)
+    expect(store.getTopoProfileListState(testState.dir).profiles.map((p) => p.id)).toContain(
+      created.profile.id
+    )
+
+    // Switching active profile updates memory and ensures the new profile directory once.
+    store.setActiveTopoProfile(created.profile.id, testState.dir)
+    unlinkSync(indexPath)
+    const switched = store.ensureActiveTopoProfile(testState.dir)
+    expect(switched.profile.id).toBe(created.profile.id)
+    expect(existsSync(switched.profileDirectory)).toBe(true)
+
+    // A fresh unowned module instance still reads external disk changes directly.
+    const unownedStore = await loadProfileIndexStore()
+    const externalProfile = createDefaultLocalTopoProfile(2)
+    const externalIndex: TopoProfileIndex = {
+      schemaVersion: TOPO_PROFILE_INDEX_SCHEMA_VERSION,
+      activeProfileId: externalProfile.id,
+      profiles: [{ ...externalProfile, name: 'External' }]
+    }
+    writeFileSync(indexPath, JSON.stringify(externalIndex), 'utf-8')
+    expect(unownedStore.getTopoProfileListState(testState.dir).profiles[0]?.name).toBe('External')
+
+    const updatedExternal: TopoProfileIndex = {
+      ...externalIndex,
+      profiles: [{ ...externalProfile, name: 'External Updated' }]
+    }
+    writeFileSync(indexPath, JSON.stringify(updatedExternal), 'utf-8')
+    expect(unownedStore.getTopoProfileListState(testState.dir).profiles[0]?.name).toBe(
+      'External Updated'
+    )
+  })
+
+  it('reads a later profile write from disk when the desktop profile lock was unavailable', async () => {
+    const desktopStore = await loadProfileIndexStore()
+    const { acquireDesktopProfileInstanceLock } =
+      await import('../startup/profile-startup/desktop-profile-instance-lock')
+    const { acquireTopodInstanceLock, TOPOD_LOCK_FILE_NAME } =
+      await import('../topod/instance-lock/topod-instance-lock')
+    const lockPath = join(testState.dir, TOPOD_LOCK_FILE_NAME)
+    mkdirSync(lockPath)
+    expect(acquireDesktopProfileInstanceLock(testState.dir).state).toBe('unavailable')
+    expect(desktopStore.getTopoProfileListState(testState.dir).profiles).toHaveLength(1)
+
+    removeTreeSync(lockPath)
+    const writerLock = acquireTopodInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
+    onTestFinished(() => writerLock.release())
+    const writerStore = await loadProfileIndexStore()
+    writerStore.createLocalTopoProfile({ name: 'From topod' }, testState.dir)
+
+    expect(
+      desktopStore.getTopoProfileListState(testState.dir).profiles.map(({ name }) => name)
+    ).toContain('From topod')
+  })
+
+  it('reads external profile writes from disk after the desktop lock is taken over', async () => {
+    const desktopStore = await loadProfileIndexStore()
+    const { acquireDesktopProfileInstanceLock } =
+      await import('../startup/profile-startup/desktop-profile-instance-lock')
+    const { acquireTopodInstanceLock } = await import('../topod/instance-lock/topod-instance-lock')
+    const { TOPOD_LOCK_HEARTBEAT_MS } =
+      await import('../topod/instance-lock/topod-lock-clone-machine')
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+    onTestFinished(() => {
+      vi.useRealTimers()
+    })
+
+    const admission = acquireDesktopProfileInstanceLock(testState.dir)
+    if (admission.state !== 'acquired') {
+      throw new Error('Could not acquire the desktop profile lock')
+    }
+    onTestFinished(() => admission.lock.release())
+    expect(desktopStore.getTopoProfileListState(testState.dir).profiles).toHaveLength(1)
+
+    unlinkSync(admission.lock.path)
+    const writerLock = acquireTopodInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
+    onTestFinished(() => writerLock.release())
+    const writerStore = await loadProfileIndexStore()
+    writerStore.createLocalTopoProfile({ name: 'From the new owner' }, testState.dir)
+
+    vi.advanceTimersByTime(TOPOD_LOCK_HEARTBEAT_MS)
+    await vi.waitFor(() =>
+      expect(
+        desktopStore.getTopoProfileListState(testState.dir).profiles.map(({ name }) => name)
+      ).toContain('From the new owner')
+    )
+  })
+
+  it('preserves backup when an owned process recovers from .bak after a corrupt primary', async () => {
+    const store = await loadProfileIndexStore()
+    const indexPath = (await import('./profile-storage-paths')).getTopoProfileIndexPath()
+    const profile = createDefaultLocalTopoProfile(1)
+    const validIndex: TopoProfileIndex = {
+      schemaVersion: TOPO_PROFILE_INDEX_SCHEMA_VERSION,
+      activeProfileId: profile.id,
+      profiles: [profile]
+    }
+    mkdirSync(testState.dir, { recursive: true })
+    writeFileSync(indexPath, '{corrupt', 'utf-8')
+    writeFileSync(`${indexPath}.bak`, JSON.stringify(validIndex), 'utf-8')
+
+    store.ownProfileIndexInThisProcess(testState.dir)
+    expect(store.readProfileIndex(indexPath)).toEqual(validIndex)
+
+    // Writing a new profile must not back up the corrupt primary over .bak.
+    const created = store.createLocalTopoProfile({ name: 'Recovered' }, testState.dir)
+    expect(readJson(`${indexPath}.bak`)).toEqual(validIndex)
+    expect(readJson(indexPath)).toMatchObject({
+      profiles: expect.arrayContaining([expect.objectContaining({ id: created.profile.id })])
+    })
+
+    // Once a valid primary has been written, the next write rolls it into .bak.
+    store.setActiveTopoProfile(created.profile.id, testState.dir)
+    const validBackupAfterSwitch = readJson(`${indexPath}.bak`)
+    expect(validBackupAfterSwitch).toMatchObject({
+      activeProfileId: profile.id,
+      profiles: expect.arrayContaining([expect.objectContaining({ id: created.profile.id })])
+    })
+
+    // If the primary becomes corrupt mid-session, a later write must not copy corrupt bytes into .bak.
+    writeFileSync(indexPath, '{corrupt-mid-session', 'utf-8')
+    store.createLocalTopoProfile({ name: 'After Corruption' }, testState.dir)
+    expect(readJson(`${indexPath}.bak`)).toEqual(validBackupAfterSwitch)
   })
 })

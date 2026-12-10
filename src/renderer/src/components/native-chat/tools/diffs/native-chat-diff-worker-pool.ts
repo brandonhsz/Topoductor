@@ -7,7 +7,7 @@ import {
   registerCustomTheme,
   type FileDiffMetadata
 } from '@pierre/diffs'
-import type { Theme } from '@pierre/highlights'
+import type { Theme } from '@pierre/highlights/core'
 
 const LIGHT_THEME = 'topo-chat-light-plus'
 const DARK_THEME = 'topo-chat-dark-plus'

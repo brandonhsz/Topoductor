@@ -15,7 +15,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     summary:
       'Create a bot on this Topo or a server; from a bot’s chat, --offer proposes one to your owner instead',
     usage:
-      'topo bot create --name <name> --purpose <one sentence> [--template <id>] [--agent <agent>] [--watches <text>] [--does <text>] [--reports <text>] [--project <id>] [--environment <server>] [--json]\ntopo bot create --offer --name <name> --purpose <one sentence> [--on <saved Topo server>] [--template <id>] [--agent <agent>] [--watches <text>] [--does <text>] [--reports <text>] [--worktree <selector>]... [--json]',
+      'topo bot create --name <name> --purpose <one sentence> [--template <id>] [--agent <agent>] [--watches <text>] [--does <text>] [--reports <text>] [--project <id>] [--environment <server>] [--json]\ntopo bot create --offer --name <name> --purpose <one sentence> [--on <saved Topo server>] [--template <id>] [--agent <agent>] [--model <id>] [--effort <level>] [--watches <text>] [--does <text>] [--reports <text>] [--worktree <selector>]... [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'name',
@@ -24,6 +24,8 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       'purpose',
       'template',
       'agent',
+      'model',
+      'effort',
       'watches',
       'does',
       'reports',
@@ -38,6 +40,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
       '--purpose becomes the first line of its SOUL.md, written before its first turn; it starts by reading and reporting only. --template takes a built-in template id (pr-review, release, support…; a wrong id lists them all) and fills --name, --purpose, --watches, --does and --reports when you leave them out.',
       "--worktree (with --offer) takes id:<id> or name:<workspace name>, as `topo worktree ps` shows them; the new bot's first turn takes each over. Repeat it for several.",
       '--agent: the agent the new bot runs on (claude, codex…; a wrong id lists them all). Default: the host’s default for a new bot; with --offer, the agent you run on, and your owner can change it on the card.',
+      '--model and --effort (with --offer) propose a model id and reasoning effort for that agent.',
       '--project binds the bot to a Project id on that Topo; without it the bot is a standalone folder bot.'
     ],
     examples: [
@@ -57,6 +60,16 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     ]
   },
   {
+    path: ['bot', 'set'],
+    summary: 'Set the model or reasoning effort an existing bot uses',
+    usage: 'topo bot set --bot <name> [--model <id>] [--effort <level>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'bot', 'model', 'effort'],
+    notes: [
+      'Pass --model, --effort or both. A choice you leave out keeps its current value.',
+      'On hosts that sync bot settings to open chats, chats using the bot’s defaults pick up the change on their next turn.'
+    ]
+  },
+  {
     path: ['bot', 'chats'],
     summary:
       "List a bot's chats: each one's id, title, last activity, and what it was last asked and said",
@@ -65,7 +78,7 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       ...BOT_NOTES,
       "Run from a bot's chat it lists that bot's own chats, this one marked; --bot lists another bot's. Each row starts with the chat's id, the only thing --chat takes; the title only helps match your owner's words.",
-      'Earlier Home Chats, closed when a new one started, take no mail and are hidden; --all shows them too.',
+      'Closed chats, such as earlier Home Chats and chats Topo closed once finished or quiet, take no mail and are hidden; --all shows them too.',
       '`topo orchestration send --to bot:<name> --chat <id> --type question|handoff` mails that chat instead of the Home Chat, and its answer comes back to you the same way. Your own other chats take mail too, --chat new starts a new one titled from --subject, and with no --chat it lands in the Home Chat; only the chat you send from is refused.'
     ]
   },
@@ -77,8 +90,8 @@ export const BOT_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['chat'],
     notes: [
       ...BOT_NOTES,
-      "Gives the chat its tab in the bot's home again, for a chat that is still running but not shown (a Topo restart can drop its tab). --focus also makes it the active tab in the host's Topo window.",
-      'The id may carry its chat: prefix. Closed chats (topo bot chats --all) are not reopened.'
+      "Gives a chat its tab in the bot's home again, with its history. That works for a running chat that is not shown (a Topo restart can drop its tab) and for most closed chats, such as a task chat Topo closed once its task finished. --focus also makes it the active tab in the host's Topo window.",
+      'The id may carry its chat: prefix. `topo bot chats --all` lists closed chats with their ids.'
     ],
     examples: ['topo bot chats open chat:topo_session_id:2f9e... --bot ranger --focus']
   },

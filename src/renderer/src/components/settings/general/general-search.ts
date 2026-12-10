@@ -13,6 +13,7 @@ import { getGeneralProjectRuntimeSearchEntries } from './project-runtime/general
 import { getGeneralSupportSearchEntries } from './general-support-search'
 import { getGeneralFanSearchEntries } from './general-fan-search'
 import { getUpdateDelayDescription, getUpdateDelayTitle } from '../updates/update-delay-copy'
+import { getDefaultWorktreeHostSearchEntry } from './default-worktree-host-search'
 
 export const getGeneralWorkspaceSearchDescriptors = createLocalizedCatalog(() => [
   generalSetting(GENERAL_SETTING_ANCHORS.folder, {
@@ -230,6 +231,7 @@ type GeneralPaneSearchOptions = {
   includeProjectRuntime?: boolean
   /** Fan control exists only in the macOS desktop app; elsewhere its row renders nothing. */
   includeFans?: boolean
+  includeDefaultWorktreeHost?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -237,6 +239,9 @@ export function getGeneralPaneSearchEntries(
 ): SettingsSearchEntry[] {
   return [
     ...getGeneralWorkspaceSearchEntries(),
+    ...(isWebClientLocation() || options.includeDefaultWorktreeHost === false
+      ? []
+      : [getDefaultWorktreeHostSearchEntry()]),
     ...getGeneralNavigationSearchEntries(),
     ...Object.values(getGeneralConfirmationSearchEntries()),
     ...getGeneralDestinationSearchEntries(),

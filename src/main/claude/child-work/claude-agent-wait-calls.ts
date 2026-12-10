@@ -2,9 +2,9 @@ import { BoundedMap } from '../../../shared/collections/bounded-map'
 import {
   TOPO_ORCHESTRATION_WAIT_COMMAND,
   TOPO_ORCHESTRATION_WORKER_START_COMMAND,
-  runsTopoOrchestrationWait
+  runsTopoOrchestrationWait,
+  runsTopoOrchestrationWorkerStart
 } from '../../../shared/cli/topo-cli-invocations'
-import { isTopoWorkerStartTool } from '../background-tasks/claude-background-task-row-writer'
 import {
   claudeRecord,
   claudeToolUses,
@@ -19,9 +19,10 @@ export class ClaudeAgentWaitCalls {
   observe(message: Record<string, unknown>): void {
     const envelope = readClaudeMessageEnvelope(message)
     for (const tool of envelope ? claudeToolUses(envelope) : []) {
-      if (runsTopoOrchestrationWait(claudeRecord(tool.input)?.command)) {
+      const cmd = claudeRecord(tool.input)?.command
+      if (runsTopoOrchestrationWait(cmd)) {
         this.pending.set(tool.id, TOPO_ORCHESTRATION_WAIT_COMMAND)
-      } else if (isTopoWorkerStartTool(tool.name, tool.input)) {
+      } else if (runsTopoOrchestrationWorkerStart(cmd)) {
         this.pending.set(tool.id, TOPO_ORCHESTRATION_WORKER_START_COMMAND)
       }
     }

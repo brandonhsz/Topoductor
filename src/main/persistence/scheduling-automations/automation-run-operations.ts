@@ -1,8 +1,10 @@
 import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
+import { onceRunAllowsRetryRow } from '../../../shared/automation-once'
 import {
   AUTOMATION_RUN_CANCELLED_ERROR,
   isFinalAutomationRunStatus,
+  runStartFailureFlags,
   type AutomationDispatchResult,
   type AutomationRun,
   type AutomationRunTrigger,
@@ -25,8 +27,6 @@ import {
   compareAutomationRunsNewestFirst,
   paginateAutomationRuns
 } from '../../../shared/automations/history/automation-run-cursor'
-import type { HostWorktreeTarget } from '../../../shared/worktree/host-qualified-identity'
-import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { foldOccurrence, touchAutomation } from './automation-run-occurrence-folding'
 import {
   normalizeAutomationPrecheckResult,
@@ -35,10 +35,8 @@ import {
   normalizeAutomationRunTerminalPtyId,
   normalizeAutomationRunWorkspaceDisplayName
 } from './automation-context-migration'
-
 import {
   computeCreatedAutomationRunDelta,
-  computeUpdatedRunsDelta,
   replaceAutomationRunById,
   type AutomationRunsDelta
 } from '../loading-store/automation-state/automation-runs-change-tracker'
@@ -105,16 +103,13 @@ export function createAutomationRun(
   // Chosen ahead when something must name the run before it exists.
   id: string = randomUUID()
 ): AutomationRun {
-  // An event run is keyed by its source event; others by their occurrence. A skipped run on a
-  // run-once wait never claimed its run, so retrying the same deadline creates a fresh pending row.
   const existing = (operations.state.automationRuns ?? []).find(
     (run) =>
       run.automationId === automation.id &&
+      !(automation.once && onceRunAllowsRetryRow(run)) &&
       (trigger === 'event'
         ? run.trigger === 'event' && event !== undefined && runHasEvent(run, event.key)
-        : run.trigger !== 'event' &&
-          run.scheduledFor === scheduledFor &&
-          !(automation.once && run.status === 'skipped_unavailable'))
+        : run.trigger !== 'event' && run.scheduledFor === scheduledFor)
   )
   if (existing) {
     return existing
@@ -256,6 +251,7 @@ export function updateAutomationRun(
     startedAt: current.startedAt ?? now,
     ...automationRunProgressFields(previous, result, now),
     ...(result.handledInTurn ? { handledInTurn: true as const } : {}),
+    ...runStartFailureFlags(result, current),
     // Launch evidence is durable: the first recorded dispatch-start time survives later rewrites.
     ...((current.launchedAt ?? result.launchedAt) !== undefined
       ? { launchedAt: current.launchedAt ?? result.launchedAt }
@@ -287,38 +283,4 @@ export function updateAutomationRun(
   const touchedAutomations = touchAutomation(operations.state, updated.automationId, now)
   operations.flush({ touchedAutomations })
   return updated
-}
-
-export function snapshotAutomationRunWorkspaceDisplayName(
-  operations: AutomationRunOperations,
-  target: HostWorktreeTarget,
-  displayName: string
-): number {
-  const normalizedDisplayName = normalizeAutomationRunWorkspaceDisplayName(displayName)
-  if (!normalizedDisplayName) {
-    return 0
-  }
-  // Folder UUIDs are globally unique even when the run's project host differs.
-  const hostScoped = parseWorkspaceKey(target.id)?.type !== 'folder'
-  const prev = operations.state.automationRuns
-  const updatedRuns: AutomationRun[] = []
-  const next = (prev ?? []).map((run) => {
-    if (
-      run.workspaceId !== target.id ||
-      // Match same-ID runs by host when their context provides proof.
-      (hostScoped && run.runContext && run.runContext.hostId !== target.hostId) ||
-      run.workspaceDisplayName === normalizedDisplayName
-    ) {
-      return run
-    }
-    const nextRun = { ...run, workspaceDisplayName: normalizedDisplayName }
-    updatedRuns.push(nextRun)
-    return nextRun
-  })
-  operations.state.automationRuns = next
-  operations.recordAutomationRunsDelta?.(computeUpdatedRunsDelta(updatedRuns), prev, next)
-  if (updatedRuns.length > 0) {
-    operations.flush({ touchedAutomations: false })
-  }
-  return updatedRuns.length
 }
