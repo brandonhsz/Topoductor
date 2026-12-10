@@ -2,6 +2,13 @@ import { SearchableSetting } from '../section-layout/SearchableSetting'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { MobilePane } from './MobilePane'
+import { RemoteMobilePairingPane } from './pairing/RemoteMobilePairingPane'
+import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
+import {
+  LOCAL_SETTINGS_HOST_SCOPE,
+  type SettingsHostScope
+} from '../host-scope/settings-host-scope'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import {
   getDeviceApprovalSearchEntry,
   getMobileOverviewSearchEntry,
@@ -16,10 +23,18 @@ import { DeviceApprovalsSection } from '../runtime-environments/pairing/device-a
 const TOPO_IOS_APP_STORE_URL = 'https://apps.apple.com/app/topo-ide/id6766130217'
 const TOPO_ANDROID_APK_URL = 'https://orca.dev/download/android'
 
-export function MobileSettingsPane(): React.JSX.Element {
+export function MobileSettingsPane({
+  hostScope = LOCAL_SETTINGS_HOST_SCOPE
+}: {
+  hostScope?: SettingsHostScope
+}): React.JSX.Element {
   const t = useTranslate()
   const showMobileButton = useAppStore((s) => s.settings?.showMobileButton === true)
   const updateSettings = useAppStore((s) => s.updateSettings)
+  const remoteEnvironmentId =
+    hostScope.target.kind === 'environment' && !isPairedWebClientWindow()
+      ? hostScope.target.environmentId
+      : null
 
   return (
     <div className="space-y-8">
@@ -89,7 +104,20 @@ export function MobileSettingsPane(): React.JSX.Element {
       </SettingsGroup>
 
       <SettingsGroup>
-        <MobilePane />
+        {remoteEnvironmentId !== null ? (
+          !hostScope.available ? (
+            <div className="py-4">
+              <SettingsHostScopeUnavailableNotice />
+            </div>
+          ) : (
+            <RemoteMobilePairingPane
+              key={remoteEnvironmentId}
+              environmentId={remoteEnvironmentId}
+            />
+          )
+        ) : (
+          <MobilePane />
+        )}
       </SettingsGroup>
 
       <SettingsGroup>

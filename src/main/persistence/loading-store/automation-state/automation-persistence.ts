@@ -48,10 +48,10 @@ import {
   listAutomationRunsByAutomation as listRunsByAutomationOperation,
   listAutomationRunsPage as listAutomationRunsOperationPage,
   recordRepeatedAutomationSkip as recordRepeatedAutomationSkipOperation,
-  snapshotAutomationRunWorkspaceDisplayName as snapshotAutomationRunWorkspaceDisplayNameOperation,
   updateAutomationRun as updateAutomationRunOperation,
   type AutomationRunOperations
 } from '../../scheduling-automations/automation-run-operations'
+import { snapshotAutomationRunWorkspaceDisplayName as snapshotAutomationRunWorkspaceDisplayNameOperation } from '../../scheduling-automations/automation-run-workspace-display-name'
 import {
   advanceAutomationNextRun as advanceAutomationNextRunOperation,
   advanceAutomationNextRuns as advanceAutomationNextRunsOperation,

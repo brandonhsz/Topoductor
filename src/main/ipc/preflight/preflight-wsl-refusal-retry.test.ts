@@ -53,12 +53,11 @@ vi.mock('../../wsl/discovery/wsl-distro-registration-check', () => ({
 
 const { broadcastWhenRefusedWslDistroRuns, PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL } =
   await import('./preflight-wsl-refusal-retry')
-const { RENDERER_REASK_POLL_LIFETIME_MS, resetRendererReasksForTests } =
-  await import('./wsl-renderer-reask-deferrals')
+const { resetRendererReasksForTests } = await import('./wsl-renderer-reask-deferrals')
 const { WslDistroStoppedError } = await import('../../wsl/filesystem/wsl-unc-access-gate')
 const { readConfirmedRunningWslDistros } =
   await import('../../wsl/discovery/wsl-background-distro-gate')
-const { awaitsWslDistroStart } = await import('../../wsl/host-lifecycle/wsl-stopped-distro-recheck')
+
 const {
   disposeWslDeferredRunningRecheck,
   WSL_DEFERRED_RECHECK_FIRST_MS,
@@ -84,29 +83,22 @@ afterEach(() => {
   vi.useRealTimers()
 })
 
-const refuse = (distro: string, stillWanted?: (distro: string) => boolean) =>
-  broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError(distro), {
-    key: 'fs-read',
-    stillWanted
-  })
+const refuse = (distro: string, inUse?: () => ReadonlySet<string>) =>
+  broadcastWhenRefusedWslDistroRuns(new WslDistroStoppedError(distro), { key: 'fs-read', inUse })
 
 it('tells renderers a refusing distro runs once it is started outside Topo, with no Topo act', async () => {
   await refuse('topo-qa-f4')
-  // App focus also re-reads the running list while a renderer waits.
-  expect(awaitsWslDistroStart()).toBe(true)
   // Started from another app: nothing in Topo touched it.
   running.distros = ['topo-qa-f4']
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
 
   expect(sent).toEqual([[PREFLIGHT_WSL_DISTRO_RUNNING_CHANNEL, 'topo-qa-f4']])
-  expect(awaitsWslDistroStart()).toBe(false)
 })
 
 it('waits for nothing when the refusing distro is no longer registered', async () => {
   registry.unregistered.add('topo-qa-gone')
   await refuse('topo-qa-gone')
-  expect(awaitsWslDistroStart()).toBe(false)
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS * 4)
   expect(running.probes).toBe(0)
 })
@@ -114,26 +106,18 @@ it('waits for nothing when the refusing distro is no longer registered', async (
 it('drops the wait once the distro is unregistered or its last project removed', async () => {
   const projects = { remaining: true }
   await refuse('topo-qa-f5')
-  await refuse('topo-qa-f6', () => projects.remaining)
+  await refuse('topo-qa-f6', () => new Set(projects.remaining ? ['topo-qa-f6'] : []))
   registry.unregistered.add('topo-qa-f5')
   projects.remaining = false
 
   await vi.advanceTimersByTimeAsync(WSL_DEFERRED_RECHECK_FIRST_MS)
+  // Dropped, not drained: a later start sends nothing.
+  running.distros = ['topo-qa-f5', 'topo-qa-f6']
+  await readConfirmedRunningWslDistros({ startedAfter: performance.now() })
+  await vi.advanceTimersByTimeAsync(0)
 
-  expect(awaitsWslDistroStart()).toBe(false)
-  expect(running.probes).toBe(0)
-})
-
-it('stops polling after the lifetime but keeps the wait for window focus', async () => {
-  await refuse('topo-qa-f7')
-  await vi.advanceTimersByTimeAsync(RENDERER_REASK_POLL_LIFETIME_MS)
-  const probesAtLifetime = running.probes
-  expect(probesAtLifetime).toBeGreaterThan(0)
-
-  await vi.advanceTimersByTimeAsync(RENDERER_REASK_POLL_LIFETIME_MS)
-
-  expect(running.probes).toBe(probesAtLifetime)
-  expect(awaitsWslDistroStart()).toBe(true)
+  expect(running.probes).toBe(1)
+  expect(sent).toEqual([])
 })
 
 it('does not list while no window is visible', async () => {

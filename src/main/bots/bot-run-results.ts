@@ -42,7 +42,12 @@ import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 import { automationHome } from './bot-conversation-acts-for'
 import { writeStructuredAgentSessionTopoNote } from '../native-chat/agent-session-wire/structured-agent-session-topo-note'
 import { resultPlaceValue } from '../automations/bot-automation-place-refs'
-import { watchBotTurnEnds, type BotRunUnavailable, type BotTurnEnd } from './bot-run-turn-watch'
+import {
+  botTurnStartFailureFlags,
+  watchBotTurnEnds,
+  type BotRunUnavailable,
+  type BotTurnEnd
+} from './bot-run-turn-watch'
 import { topoSignInServer } from './topo-sign-in-server'
 import {
   hostNotSignedIn,
@@ -170,7 +175,7 @@ export async function deliverBotRunResult(
     const why =
       ended.error ??
       structuredAgentSessionRefusalLine(ended.refusal, tuiAgentDisplayName(bot.agent) ?? undefined)
-    return { status: 'dispatch_failed', error: why ?? error }
+    return { status: 'dispatch_failed', error: why ?? error, ...botTurnStartFailureFlags(ended) }
   }
   const message = quietBotResultText(ended.message.trim())
   const completed: BotRunCompletion = {

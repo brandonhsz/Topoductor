@@ -53,6 +53,15 @@ export function getWslFishInitCommand(): string {
   return `${getFishCodexShellLaunchPreflight()}${getFishClaudeShellFunction()}\n${FISH_CWD_REPORT_BLOCK}`
 }
 
+// Mirrors the host scanner's OSC 777 ready marker; shared code cannot import the main-process constant.
+const WSL_SHELL_READY_MARKER_PRINTF = 'printf "\\033]777;topo-shell-ready\\007"'
+
+/**
+ * When the host asks for readiness (TOPO_SHELL_FEATURES has `ready`), the bash/zsh wrapper emits the
+ * marker at its first prompt. A guest shell with no such wrapper (fish, sh, unknown shells, or a root
+ * the guest cannot reach) gets the marker from this script instead, so a held startup command never
+ * waits for the host's timeout: fish after its config via -C, the others right before exec.
+ */
 export function buildWslInteractiveLoginShellCommand(): string {
   return [
     '_topo_wsl_shell=$(getent passwd "$(id -un)" 2>/dev/null | cut -d: -f7)',
@@ -69,6 +78,10 @@ export function buildWslInteractiveLoginShellCommand(): string {
     'elif [ -n "${TOPO_USER_DATA_PATH:-}" ]; then',
     '  _topo_shell_ready_root="${TOPO_USER_DATA_PATH%/}/shell-ready"',
     'fi',
+    '_topo_ready_pending=""',
+    'case ",${TOPO_SHELL_FEATURES:-}," in',
+    '  *,ready,*) _topo_ready_pending=1 ;;',
+    'esac',
     '_topo_wsl_shell_name=$(basename "$_topo_wsl_shell" | tr "[:upper:]" "[:lower:]")',
     'case "$_topo_wsl_shell_name" in',
     '  bash)',
@@ -83,12 +96,20 @@ export function buildWslInteractiveLoginShellCommand(): string {
     '    _topo_fish_version=$("$_topo_wsl_shell" --version 2>&1)',
     '    case "${_topo_fish_version##*version }" in',
     '      [01].*|2.[0-6]|2.[0-6].*) ;;',
-    `      *) exec "$_topo_wsl_shell" -l -C ${quotePosixShell(getWslFishInitCommand())} ;;`,
+    '      *)',
+    '        _topo_fish_ready=""',
+    '        if [ -n "$_topo_ready_pending" ]; then',
+    `          _topo_fish_ready=${quotePosixShell(`\n${WSL_SHELL_READY_MARKER_PRINTF}\n`)}`,
+    '          unset TOPO_SHELL_FEATURES',
+    '        fi',
+    `        exec "$_topo_wsl_shell" -l -C ${quotePosixShell(getWslFishInitCommand())}"$_topo_fish_ready"`,
+    '        ;;',
     '    esac',
     '    ;;',
     '  zsh)',
     '    if [ -n "${_topo_shell_ready_root:-}" ] && [ -d "${_topo_shell_ready_root}/zsh" ]; then',
     '      export ZDOTDIR="${_topo_shell_ready_root}/zsh"',
+    '      _topo_ready_pending=""',
     '    fi',
     '    ;;',
     // Why ENV: dash has no rcfile flag or prompt hook; an interactive sh reads $ENV after ~/.profile.
@@ -107,6 +128,10 @@ export function buildWslInteractiveLoginShellCommand(): string {
     '    fi',
     '    ;;',
     'esac',
+    'if [ -n "$_topo_ready_pending" ]; then',
+    '  unset TOPO_SHELL_FEATURES',
+    `  ${WSL_SHELL_READY_MARKER_PRINTF}`,
+    'fi',
     'exec "$_topo_wsl_shell" -l'
   ].join('\n')
 }

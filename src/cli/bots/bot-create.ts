@@ -10,8 +10,11 @@ import {
   BOTS_CLI_CREATE_RUNTIME_CAPABILITY,
   BOTS_CREATE_OFFER_AGENT_RUNTIME_CAPABILITY,
   BOTS_CREATE_OFFER_DESTINATION_RUNTIME_CAPABILITY,
+  BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY,
   BOTS_TEMPLATES_RUNTIME_CAPABILITY
 } from '../../shared/bot-runtime-capabilities'
+import type { BotLaunch } from '../../shared/bots/bot-launch'
+import { applyBotAgentSetupEdit } from './bot-agent-setup-edit'
 import { BOT_TEMPLATES, botTemplate, type BotTemplate } from '../../shared/bots/bot-templates'
 import { proposalCreateParams } from '../../shared/bots/bot-proposal'
 import type { HandedWorkspace } from '../../shared/bots/bot-made-for-workspaces'
@@ -22,6 +25,7 @@ import type {
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,
+  getPresentStringFlag,
   getRepeatedStringFlag,
   getRequiredStringFlag
 } from '../arguments/flags'
@@ -92,9 +96,9 @@ function agentFlag(value: string | undefined): BotAgent | undefined {
 
 function createOffer(
   client: RuntimeClient,
-  params: Record<string, unknown> & { agent?: BotAgent; on?: string }
+  params: Record<string, unknown> & { agent?: BotAgent; launch?: BotLaunch; on?: string }
 ) {
-  if (params.agent === undefined && params.on === undefined) {
+  if (params.agent === undefined && params.launch === undefined && params.on === undefined) {
     return callBots<{ offered: boolean; message: string }>(client, 'bots.createOffer', params)
   }
   return client.call<{ offered: boolean; message: string }>('bots.createOffer', params, {
@@ -114,6 +118,15 @@ function createOffer(
           throw new RuntimeClientError(
             'incompatible_runtime',
             'The Topo running this chat can’t put a server on a bot offer yet. Update Topo there before using --on.'
+          )
+        }
+        if (
+          params.launch !== undefined &&
+          !status.data.capabilities?.includes(BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY)
+        ) {
+          throw new RuntimeClientError(
+            'incompatible_runtime',
+            'This Topo can’t put a model or effort on a card yet. Update Topo, or leave out --model and --effort.'
           )
         }
         if (
@@ -169,6 +182,15 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
     throw new RuntimeClientError('invalid_argument', "Run this from a bot's chat.")
   }
   const agent = agentFlag(getOptionalStringFlag(flags, 'agent'))
+  const model = getPresentStringFlag(flags, 'model')
+  const effort = getPresentStringFlag(flags, 'effort')
+  if (model?.trim() === '' || effort?.trim() === '') {
+    throw new RuntimeClientError('invalid_argument', 'Invalid launch choice')
+  }
+  const launch =
+    model !== undefined || effort !== undefined
+      ? applyBotAgentSetupEdit({ agent }, { kind: 'set', model, effort })?.launch
+      : undefined
   const on = flags.has('on') ? getRequiredStringFlag(flags, 'on') : undefined
   const { template, name, purpose, watches, does, reports } = seedFlags(flags, '--offer')
   const worktreeSelectors = getRepeatedStringFlag(flags, 'worktree')
@@ -186,6 +208,7 @@ async function offer({ flags, client, json }: Parameters<CommandHandler>[0]): Pr
     ...(template ? { templateId: template.id } : {}),
     ...(worktrees.length ? { worktrees } : {}),
     ...(agent ? { agent } : {}),
+    ...(launch ? { launch } : {}),
     ...(on !== undefined ? { on } : {})
   })
   printResult(result, json, (value) => value.message)
@@ -199,10 +222,10 @@ async function create({ flags, client, json }: Parameters<CommandHandler>[0]): P
   if (botToken) {
     throw new RuntimeClientError('invalid_argument', BOT_CANT_CREATE)
   }
-  if (flags.has('on') || flags.has('worktree')) {
+  if (flags.has('on') || flags.has('worktree') || flags.has('model') || flags.has('effort')) {
     throw new RuntimeClientError(
       'invalid_argument',
-      '--on and --worktree go with --offer. Pick the server with --environment.'
+      '--on, --worktree, --model and --effort go with --offer. Pick the server with --environment.'
     )
   }
   const agent = agentFlag(getOptionalStringFlag(flags, 'agent'))

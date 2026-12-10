@@ -113,3 +113,6 @@ export type DeviceApprovalsRpcContext = {
   getPolicy(): DeviceApprovalPolicy
   setPolicy(policy: DeviceApprovalPolicy): DeviceApprovalPolicy
 }
+
+/** Topo's device-approval slot on the runtime RPC context. */
+export type DeviceApprovalsRpcContextSlot = { deviceApprovals?: DeviceApprovalsRpcContext }

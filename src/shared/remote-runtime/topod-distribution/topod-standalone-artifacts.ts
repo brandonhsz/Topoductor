@@ -106,6 +106,7 @@ export function topodStandaloneArtifactFilenames(
     ...commonFiles,
     '.server-target',
     '.build-hash',
+    '.aot',
     ...topodStandaloneTargetNativeArtifacts(target),
     ...(mobileWebAssets ?? [])
   ]
@@ -120,5 +121,5 @@ export function topodStandaloneTemplateCommonFilenames(
 
 /** Files stored under a standalone Bun template's `targets/<target>/`. */
 export function topodStandaloneTemplateTargetFilenames(target: string): string[] {
-  return ['.server-target', '.build-hash', ...topodStandaloneTargetNativeArtifacts(target)]
+  return ['.server-target', '.build-hash', '.aot', ...topodStandaloneTargetNativeArtifacts(target)]
 }
