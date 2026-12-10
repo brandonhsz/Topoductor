@@ -70,7 +70,7 @@ export function BrainConstellationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent size="flush" surface="media-canvas">
+      <DialogContent size="flush" surface="opaque-canvas">
         <div className="absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,#0d1030_0%,#070818_45%,#05060d_100%)] text-[#e9ebff]">
           <canvas
             ref={setCanvas}

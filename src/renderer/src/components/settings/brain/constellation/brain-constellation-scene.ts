@@ -265,6 +265,9 @@ export class BrainConstellationScene {
         best = star
       }
     }
+    if (best === this.hovered) {
+      return
+    }
     this.hovered = best
     this.onHover(best?.screen ? { id: best.id, x: best.screen.x, y: best.screen.y } : null)
   }

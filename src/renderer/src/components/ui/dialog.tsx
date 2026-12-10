@@ -93,6 +93,8 @@ const dialogContentVariants = cva('', {
       'opaque-panel': 'gap-0 bg-popover p-0',
       /** Full window over the frosted scrim, keeping controls stationary with no scale bounce. */
       'media-canvas': `${MEDIA_SURFACE_CLASS} text-media-canvas-foreground`,
+      /** `media-canvas` for an opaque full-window scene: nothing shows through, so the scrim skips the costly blur. */
+      'opaque-canvas': `${MEDIA_SURFACE_CLASS} text-media-canvas-foreground`,
       /** Trust, consent and provenance decisions: host-owned tokens a plugin theme cannot restyle. */
       security: SECURITY_SURFACE_CLASS,
       media: MEDIA_SURFACE_CLASS
@@ -183,7 +185,11 @@ function DialogContent({
       <DialogOverlay
         className={overlayClassName}
         scrim={
-          surface === 'media-canvas' ? 'media-frosted' : surface === 'media' ? 'dark' : 'default'
+          surface === 'media-canvas'
+            ? 'media-frosted'
+            : surface === 'media' || surface === 'opaque-canvas'
+              ? 'dark'
+              : 'default'
         }
       />
       <DialogPrimitive.Content
