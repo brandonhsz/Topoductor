@@ -7,7 +7,7 @@ import { readHostHello } from '../connector/connector-hosts'
 import { getDatabase } from '../database/topo-cloud-database'
 import { githubRequest, installationToken } from './github-api'
 import type { GitHubAppConfig } from './github-app-config'
-import type { GitHubPrSignal } from './github-event-mapping'
+import type { GitHubPrSignal } from './github-webhook-signals'
 import { linksOfGitHubUser } from './github-links'
 import { subjectRef } from './github-trigger-routing'
 

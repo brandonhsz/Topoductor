@@ -4,8 +4,8 @@ import {
   CONNECTOR_SOURCE_HANDLERS,
   type ConnectorSourceHandler
 } from '../src/connector/connector-source-handlers'
-import { useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, TEST_SECRET_KEY, useConnectorTestEnv } from './connector-host'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, TEST_SECRET_KEY, setConnectorTestEnv } from './connector-host'
 import { LINEAR_ENV } from './fake-linear'
 
 const BASE = { TOPO_CLOUD_SECRET_KEY: TEST_SECRET_KEY }
@@ -98,22 +98,17 @@ describe('the hello answer’s features, by the sources that are on', () => {
     it('drops a shared feature any enabled source lacks, and keeps its own', () => {
       expect(features({})).toEqual(expected(['actions', 'triggers.inThread', 'own.feature']))
       expect(features({ ...GITHUB, ...SLACK, ...LINEAR })).toEqual(
-        expected(
-          ['actions', 'triggers.inThread', 'own.feature'],
-          GITHUB_OWN,
-          SLACK_OWN,
-          LINEAR_OWN
-        )
+        expected(['actions', 'triggers.inThread', 'own.feature'], GITHUB_OWN, SLACK_OWN, LINEAR_OWN)
       )
     })
   })
 })
 
 describe('PUT /v1/connector/hello', () => {
-  useFreshCloudDatabase()
+  freshCloudDatabasePerTest()
   const saved = { ...process.env }
   beforeEach(() => {
-    useConnectorTestEnv()
+    setConnectorTestEnv()
     Object.assign(process.env, GITHUB, LINEAR)
   })
   afterEach(() => {

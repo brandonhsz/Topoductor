@@ -1,7 +1,7 @@
 import { randomBytes } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CLOUD_ORIGIN, cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, useConnectorTestEnv } from './connector-host'
+import { CLOUD_ORIGIN, cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, setConnectorTestEnv } from './connector-host'
 import {
   FakeGitHub,
   fakeGitHubForSignIn,
@@ -15,7 +15,7 @@ import {
   useGitHubAppEnv
 } from './github-test-app'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 const NONCE = randomBytes(32).toString('base64url')
 
@@ -40,7 +40,7 @@ async function signInThroughGitHub(
 
 describe('GitHub sign-in and the account routes', () => {
   beforeEach(() => {
-    useConnectorTestEnv()
+    setConnectorTestEnv()
     useGitHubAppEnv()
   })
   afterEach(() => {

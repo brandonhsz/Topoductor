@@ -1,8 +1,14 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { CLOUD_ORIGIN, cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
-import { desktopPkce, location, postJson, signUpThroughDesktop, TestBrowser } from './browser-session'
+import { CLOUD_ORIGIN, cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
+import {
+  desktopPkce,
+  location,
+  postJson,
+  signUpThroughDesktop,
+  TestBrowser
+} from './browser-session'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 afterEach(() => {
   vi.useRealTimers()
@@ -148,7 +154,10 @@ describe('server sign-in', () => {
       await postJson('/v1/server-sign-in/requests', requestBody(pkce, { clientId: 'nope' }))
     ).toEqual({ status: 400, json: { error: 'unauthorized_client' } })
     expect(
-      await postJson('/v1/server-sign-in/requests', requestBody(pkce, { codeChallengeMethod: 'plain' }))
+      await postJson(
+        '/v1/server-sign-in/requests',
+        requestBody(pkce, { codeChallengeMethod: 'plain' })
+      )
     ).toMatchObject({ status: 400 })
     const started = (await postJson('/v1/server-sign-in/requests', requestBody(pkce))).json
     expect(

@@ -10,8 +10,8 @@ import {
   signUpThroughDesktop,
   TestBrowser
 } from './browser-session'
-import { CLOUD_ORIGIN, cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
-import { testBot, useConnectorTestEnv } from './connector-host'
+import { CLOUD_ORIGIN, cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
+import { testBot, setConnectorTestEnv } from './connector-host'
 import { FakeLinear, useLinearEnv } from './fake-linear'
 import { walkConnectTrip } from './linear-test-setup'
 
@@ -21,10 +21,13 @@ import { walkConnectTrip } from './linear-test-setup'
 const REPO_ROOT = join(import.meta.dirname, '../../../..')
 const desktopInstalled = existsSync(join(REPO_ROOT, 'node_modules/zod/package.json'))
 
-const load = <T>(path: string) => import(/* @vite-ignore */ join(REPO_ROOT, 'src', path)) as Promise<T>
+const load = <T>(path: string) =>
+  import(/* @vite-ignore */ join(REPO_ROOT, 'src', path)) as Promise<T>
 
 // Local shapes of the desktop code called here, so its sources stay out of this app's typecheck.
-type Result<T> = { ok: true; value: T } | { ok: false; status?: number | null; error: string | null }
+type Result<T> =
+  | { ok: true; value: T }
+  | { ok: false; status?: number | null; error: string | null }
 type Schema = { safeParse(value: unknown): { success: boolean; data?: unknown } }
 type Transport = {
   call<T = unknown>(
@@ -46,9 +49,15 @@ type BotsClient = {
   startConnect: unknown
   redeemConnect: unknown
   linearState(): Promise<
-    Result<{ installUrl: string; workspaces: { workspaceId: string; defaultBotId: string | null }[] }>
+    Result<{
+      installUrl: string
+      workspaces: { workspaceId: string; defaultBotId: string | null }[]
+    }>
   >
-  linearMembers(workspaceId: string, query: string): Promise<Result<{ members: { id: string; name: string }[] }>>
+  linearMembers(
+    workspaceId: string,
+    query: string
+  ): Promise<Result<{ members: { id: string; name: string }[] }>>
   setLinearDefaultBot(workspaceId: string, botId: string | null): Promise<Result<undefined>>
   unlinkLinear(workspaceId: string): Promise<Result<undefined>>
 }
@@ -117,10 +126,10 @@ type HostKeyModule = {
   ): unknown
 }
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 let fake: FakeLinear
 beforeEach(() => {
-  useConnectorTestEnv()
+  setConnectorTestEnv()
   useLinearEnv()
   fake = new FakeLinear()
   fake.install()
@@ -153,13 +162,19 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
   /** Signs in and mints connector tokens with the desktop's own host-key proof. */
   async function desktopTransport(): Promise<Transport> {
     const pkce = desktopPkce()
-    const session = (await exchangeCode(await signUpThroughDesktop(new TestBrowser(), pkce), pkce)).json
+    const session = (await exchangeCode(await signUpThroughDesktop(new TestBrowser(), pkce), pkce))
+      .json
     const userId = (session.cloud as { userId: string }).userId
-    const key = await hostKey.loadOrCreateConnectorHostKey(await mkdtemp(join(tmpdir(), 'topo-host-key-')))
+    const key = await hostKey.loadOrCreateConnectorHostKey(
+      await mkdtemp(join(tmpdir(), 'topo-host-key-'))
+    )
     const mint = async () => {
       const response = await cloudFetch(`${CLOUD_ORIGIN}/v1/desktop/auth/connector-token`, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', authorization: `Bearer ${String(session.accessToken)}` },
+        headers: {
+          'content-type': 'application/json',
+          authorization: `Bearer ${String(session.accessToken)}`
+        },
         body: JSON.stringify({
           machineId: MACHINE_ID,
           hostKey: hostKey.signConnectorHostProof(key, {
@@ -171,7 +186,9 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
         })
       })
       const value = (await response.json()) as { connectorToken: string; expiresAt: number }
-      return response.ok ? { ok: true as const, value } : { ok: false as const, status: response.status, error: null }
+      return response.ok
+        ? { ok: true as const, value }
+        : { ok: false as const, status: response.status, error: null }
     }
     return new transportModule.ConnectorAccountTransport(CLOUD_ORIGIN, mint, cloudFetch)
   }
@@ -198,7 +215,11 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
     })
     expect(linked).toMatchObject({
       ok: true,
-      value: { install: 'installed', workspace: { id: fake.org.id }, identity: { userId: owner.id, handle: 'olive' } }
+      value: {
+        install: 'installed',
+        workspace: { id: fake.org.id },
+        identity: { userId: owner.id, handle: 'olive' }
+      }
     })
     expect(kept).toHaveLength(1)
 
@@ -208,7 +229,9 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
       value: { workspaces: [{ workspaceId: fake.org.id, installed: true, defaultBotId: null }] }
     })
     const members = await bots.linearMembers(fake.org.id, 'cole')
-    expect(members.ok && members.value.members.map((member) => member.name)).toEqual(['Cole Colleague'])
+    expect(members.ok && members.value.members.map((member) => member.name)).toEqual([
+      'Cole Colleague'
+    ])
 
     // The bot is on in the workspace and its automation listens for issues moving in ENG.
     const bot = testBot('bot-1', {
@@ -230,11 +253,18 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
       bots: () => [bot],
       triggers: () => triggers.connectorTriggers([automation])
     }
-    const said = await hello.sayConnectorHello(machine, hello.connectorHelloSaid(machine, null), transport, signal)
+    const said = await hello.sayConnectorHello(
+      machine,
+      hello.connectorHelloSaid(machine, null),
+      transport,
+      signal
+    )
     if (!said.ok) {
       throw new Error(`hello refused: ${String(said.error)}`)
     }
-    expect(said.value.answer.features).toEqual(expect.arrayContaining(['triggers.inThread', 'actions']))
+    expect(said.value.answer.features).toEqual(
+      expect.arrayContaining(['triggers.inThread', 'actions'])
+    )
     // A bot the hello listed is the one Linear requests naming none go to.
     expect((await bots.setLinearDefaultBot(fake.org.id, 'bot-1')).ok).toBe(true)
     const withDefault = await bots.linearState()
@@ -245,7 +275,10 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
       type: 'Issue',
       action: 'update',
       actor: { id: colleague.id, type: 'user', name: colleague.name },
-      data: fake.issueData(issue, { stateId: 'state-done', state: { id: 'state-done', name: 'Done', type: 'completed' } }),
+      data: fake.issueData(issue, {
+        stateId: 'state-done',
+        state: { id: 'state-done', name: 'Done', type: 'completed' }
+      }),
       updatedFrom: { stateId: 'state-started' }
     })
     expect(sent.status).toBe(200)
@@ -269,10 +302,18 @@ describe.skipIf(!desktopInstalled)('the desktop’s Linear code against this clo
 
     // The run comments on the issue as the bot, once for its postId.
     const comment = { postId: 'run-1', issue: issue.identifier, text: 'Shipped; closing the loop.' }
-    expect((await replies.postConnectorBotMessage(transport, 'bot-1', comment, signal)).ok).toBe(true)
-    expect((await replies.postConnectorBotMessage(transport, 'bot-1', comment, signal)).ok).toBe(true)
+    expect((await replies.postConnectorBotMessage(transport, 'bot-1', comment, signal)).ok).toBe(
+      true
+    )
+    expect((await replies.postConnectorBotMessage(transport, 'bot-1', comment, signal)).ok).toBe(
+      true
+    )
     expect(fake.comments).toEqual([
-      expect.objectContaining({ issueId: issue.id, body: 'Shipped; closing the loop.', createAsUser: 'Reviewer' })
+      expect.objectContaining({
+        issueId: issue.id,
+        body: 'Shipped; closing the loop.',
+        createAsUser: 'Reviewer'
+      })
     ])
 
     expect((await bots.unlinkLinear(fake.org.id)).ok).toBe(true)

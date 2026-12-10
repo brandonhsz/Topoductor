@@ -1,6 +1,7 @@
 // GitHub's entry in connector-source-handlers.ts: its replies, verbs and linked people.
 import type { ConnectorSourceHandler } from '../connector/connector-source-handlers'
-import { actOnGitHub, githubCapabilities, githubPlaces, isGitHubInput } from './github-actions'
+import { isGitHubInput } from './github-action-targets'
+import { actOnGitHub, githubCapabilities, githubPlaces } from './github-actions'
 import { githubAppConfig, type GitHubAppConfig } from './github-app-config'
 import { GITHUB_CLOUD_FEATURES } from './github-cloud-features'
 import { deleteGitHubLinks, readGitHubLinks } from './github-links'

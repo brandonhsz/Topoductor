@@ -8,7 +8,7 @@ import {
   PASSING_CONCLUSIONS,
   type GitHubStateSignal,
   type GitHubTriggerSignal
-} from './github-event-mapping'
+} from './github-webhook-signals'
 import { followedPullRequests, type GitHubRuleHost } from './github-trigger-routing'
 import type { GitHubRepoRef } from './github-threads'
 

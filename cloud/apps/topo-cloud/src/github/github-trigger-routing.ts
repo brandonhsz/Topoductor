@@ -15,7 +15,7 @@ import { enqueueDelivery } from '../connector/connector-delivery-queue'
 import { readHostBots, readHostHello, type HostHello } from '../connector/connector-hosts'
 import { getDatabase } from '../database/topo-cloud-database'
 import { MINUTE_MS, WEBHOOK_LIMITS } from '../webhooks/webhook-limits'
-import type { GitHubTriggerSignal } from './github-event-mapping'
+import type { GitHubTriggerSignal } from './github-webhook-signals'
 import { readGitHubLinks, type GitHubLink } from './github-links'
 import { ensureGitHubThread, githubEventConversationId, type GitHubRepoRef } from './github-threads'
 

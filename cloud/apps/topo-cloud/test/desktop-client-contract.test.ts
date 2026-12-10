@@ -1,16 +1,15 @@
 import { existsSync } from 'node:fs'
 import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { resolveConnectorToken } from '../src/connector/connector-tokens'
-import { cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
+import { cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
 import { location, TestBrowser } from './browser-session'
 
 // Drives the desktop's own cloud client (src/main/...) against these route handlers. Its imports
 // resolve from the repository root, which cloud-only CI doesn't install, so the suite skips there.
-const REPO_ROOT = join(dirname(fileURLToPath(import.meta.url)), '../../../..')
+const REPO_ROOT = join(import.meta.dirname, '../../../..')
 const desktopInstalled = existsSync(join(REPO_ROOT, 'node_modules/zod/package.json'))
 const ORIGIN = 'http://127.0.0.1:3999'
 
@@ -102,7 +101,7 @@ type DesktopHostKey = {
   ): unknown
 }
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 describe.skipIf(!desktopInstalled)('the desktop client against this cloud', () => {
   let client: DesktopClient
@@ -125,7 +124,9 @@ describe.skipIf(!desktopInstalled)('the desktop client against this cloud', () =
     serverSignIn = await load('topo-profiles/topo-cloud-server-sign-in-requests.ts')
     probe = await load('topo-profiles/topo-cloud-server-sign-in-probe.ts')
     hostKey = await load('connector-cloud/connector-host-key.ts')
-    const configModule = await load<DesktopConfig>('topo-profiles/cloud-auth/profile-cloud-auth-config.ts')
+    const configModule = await load<DesktopConfig>(
+      'topo-profiles/cloud-auth/profile-cloud-auth-config.ts'
+    )
     config = configModule.getTopoCloudAuthConfig(
       { TOPO_CLOUD_API_URL: ORIGIN, TOPO_CLOUD_CLIENT_ID: 'topo-desktop' },
       false,
@@ -284,7 +285,11 @@ describe.skipIf(!desktopInstalled)('the desktop client against this cloud', () =
       user_code: request.userCode,
       decision: 'approve'
     })
-    const result = await serverSignIn.pollServerSignInRequest(cfg, request, AbortSignal.timeout(5_000))
+    const result = await serverSignIn.pollServerSignInRequest(
+      cfg,
+      request,
+      AbortSignal.timeout(5_000)
+    )
     expect(result.status).toBe('approved')
     if (!('code' in result)) {
       return

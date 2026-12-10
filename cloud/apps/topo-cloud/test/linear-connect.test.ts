@@ -6,15 +6,15 @@ import {
   openConnectLogin
 } from '@topo-cloud/connector-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { CLOUD_ORIGIN, cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, useConnectorTestEnv } from './connector-host'
+import { CLOUD_ORIGIN, cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, setConnectorTestEnv } from './connector-host'
 import { FakeLinear, LINEAR_ENV, useLinearEnv } from './fake-linear'
 import { connectLinear, linearBot, LOOPBACK_PORT, walkConnectTrip } from './linear-test-setup'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 let fake: FakeLinear
 beforeEach(() => {
-  useConnectorTestEnv()
+  setConnectorTestEnv()
   useLinearEnv()
   fake = new FakeLinear()
   fake.install()
@@ -49,7 +49,7 @@ describe('Linear switched off', () => {
     expect(await stateStatus()).toBe(200)
     delete process.env.TOPO_CLOUD_SECRET_KEY
     expect(await stateStatus()).toBe(404)
-    useConnectorTestEnv()
+    setConnectorTestEnv()
     process.env.TOPO_CLOUD_LINEAR = '0'
     expect(await stateStatus()).toBe(404)
   })
@@ -84,7 +84,10 @@ describe('Connect Linear in one trip', () => {
     const stolen = await other.call('POST', '/v1/connector/linear/connect/redeem', { v: 1, result })
     expect(stolen).toMatchObject({ status: 409, json: { error: 'wrong_account' } })
 
-    const redeemed = await host.call('POST', '/v1/connector/linear/connect/redeem', { v: 1, result })
+    const redeemed = await host.call('POST', '/v1/connector/linear/connect/redeem', {
+      v: 1,
+      result
+    })
     expect(redeemed.status).toBe(200)
     expect(ConnectorConnectRedeemSchema.parse(redeemed.json)).toEqual({
       identity: { userId: person.id, name: 'Mia Member', handle: 'mia', email: person.email },
@@ -156,7 +159,10 @@ describe('Connect Linear in one trip', () => {
     const html = await page!.text()
     const result = /topo:\/\/linear\/link\?t=([A-Za-z0-9_-]{43})/.exec(html)?.[1]
     expect(result).toBeDefined()
-    const redeemed = await host.call('POST', '/v1/connector/linear/connect/redeem', { v: 1, result })
+    const redeemed = await host.call('POST', '/v1/connector/linear/connect/redeem', {
+      v: 1,
+      result
+    })
     expect(redeemed).toMatchObject({ status: 409, json: { error: 'not_a_member' } })
   })
 
@@ -172,7 +178,9 @@ describe('Connect Linear in one trip', () => {
     const response = await cloudFetch(`${CLOUD_ORIGIN}/linear/install`)
     const authorize = response.headers.get('location')!
     expect(new URL(authorize).searchParams.get('actor')).toBe('app')
-    expect(new URL(authorize).searchParams.get('scope')).toBe('read,write,app:mentionable,app:assignable')
+    expect(new URL(authorize).searchParams.get('scope')).toBe(
+      'read,write,app:mentionable,app:assignable'
+    )
     const page = await cloudFetch(fake.approve(authorize, 'app'))
     expect(await page.text()).toContain('Topo is installed in Globex')
   })
@@ -183,7 +191,11 @@ describe('a linked account’s Linear routes', () => {
     const host = await ConnectorHost.signIn()
     const admin = fake.person({ name: 'Ada Admin', admin: true })
     fake.person({ name: 'Grace Guest', displayName: 'grace', guest: true })
-    fake.person({ name: 'Gil', displayName: 'gil', avatarUrl: 'https://avatars.linear.app/gil.png' })
+    fake.person({
+      name: 'Gil',
+      displayName: 'gil',
+      avatarUrl: 'https://avatars.linear.app/gil.png'
+    })
     await connectLinear(host, fake, admin)
     const workspace = `/v1/connector/linear/workspaces/${fake.org.id}`
 
@@ -191,7 +203,10 @@ describe('a linked account’s Linear routes', () => {
       (await host.call('GET', `${workspace}/members?q=g`)).json
     )
     expect(members.complete).toBe(true)
-    expect(members.members.map((member) => member.name).sort()).toEqual(['Gil', 'Grace Guest (guest)'])
+    expect(members.members.map((member) => member.name).sort()).toEqual([
+      'Gil',
+      'Grace Guest (guest)'
+    ])
     expect(members.members.find((member) => member.name === 'Gil')).toMatchObject({
       handle: 'gil',
       avatarUrl: 'https://avatars.linear.app/gil.png'
@@ -200,19 +215,33 @@ describe('a linked account’s Linear routes', () => {
     const unknown = await host.call('PUT', `${workspace}/default-bot`, { v: 1, botId: 'bot-1' })
     expect(unknown).toMatchObject({ status: 404, json: { error: 'unknown_bot' } })
     await host.hello({ bots: [linearBot(fake)] })
-    expect((await host.call('PUT', `${workspace}/default-bot`, { v: 1, botId: 'bot-1' })).status).toBe(204)
+    expect(
+      (await host.call('PUT', `${workspace}/default-bot`, { v: 1, botId: 'bot-1' })).status
+    ).toBe(204)
     const state = ConnectorLinearStateSchema.parse(
       (await host.call('GET', '/v1/connector/linear/state')).json
     )
     expect(state.workspaces[0]?.defaultBotId).toBe('bot-1')
 
-    const links = ConnectorLinksResponseSchema.parse((await host.call('GET', '/v1/connector/links')).json)
+    const links = ConnectorLinksResponseSchema.parse(
+      (await host.call('GET', '/v1/connector/links')).json
+    )
     expect(links.links).toEqual([
-      expect.objectContaining({ source: 'linear', workspaceId: fake.org.id, userId: admin.id, name: 'Ada Admin' })
+      expect.objectContaining({
+        source: 'linear',
+        workspaceId: fake.org.id,
+        userId: admin.id,
+        name: 'Ada Admin'
+      })
     ])
-    const wrong = await host.call('DELETE', `/v1/connector/links/linear/${fake.org.id}/someone-else`)
+    const wrong = await host.call(
+      'DELETE',
+      `/v1/connector/links/linear/${fake.org.id}/someone-else`
+    )
     expect(wrong).toMatchObject({ status: 404, json: { error: 'not_linked' } })
-    expect((await host.call('DELETE', `/v1/connector/links/linear/${fake.org.id}/${admin.id}`)).status).toBe(204)
+    expect(
+      (await host.call('DELETE', `/v1/connector/links/linear/${fake.org.id}/${admin.id}`)).status
+    ).toBe(204)
     expect((await host.call('GET', `${workspace}/members?q=g`)).json.error).toBe('not_linked')
     expect((await host.call('DELETE', workspace)).json.error).toBe('not_linked')
   })

@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
+import { cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
 import {
   desktopPkce,
   exchangeCode,
@@ -11,7 +11,7 @@ import {
   signUpThroughDesktop,
   TestBrowser
 } from './browser-session'
-import { useConnectorTestEnv } from './connector-host'
+import { setConnectorTestEnv } from './connector-host'
 import { FakeSlack, OWNER, PUBLIC_URL, SLACK_API, SLACK_WEB, TEAM } from './fake-slack'
 
 // Drives the desktop's own Slack setup, hello, trigger, reply and action code (src/main/connector-cloud)
@@ -127,10 +127,10 @@ type HostKeyModule = {
   ): unknown
 }
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 let slack: FakeSlack
 beforeEach(() => {
-  useConnectorTestEnv()
+  setConnectorTestEnv()
   process.env.TOPO_CLOUD_PUBLIC_URL = PUBLIC_URL
   process.env.SLACK_API_URL = SLACK_API
   process.env.SLACK_WEB_URL = SLACK_WEB

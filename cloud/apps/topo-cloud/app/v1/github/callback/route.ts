@@ -1,5 +1,5 @@
 import { githubAppConfig, githubOffResponse } from '../../../../src/github/github-app-config'
-import { gitHubCallback } from '../../../../src/github/github-connect'
+import { gitHubCallback } from '../../../../src/github/github-connect-callback'
 
 export const runtime = 'nodejs'
 export const dynamic = 'force-dynamic'

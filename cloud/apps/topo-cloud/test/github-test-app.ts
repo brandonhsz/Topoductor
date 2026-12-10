@@ -40,7 +40,19 @@ export function clearGitHubAppEnv(): void {
   }
 }
 
-export type GitHubCall = { method: string; path: string; body: any; authorization: string | null }
+/** A JSON body the cloud sent GitHub; `{}` when the request had none. */
+export type GitHubRequestBody = {
+  body?: string
+  comments?: { line: number }[]
+  [field: string]: unknown
+}
+
+export type GitHubCall = {
+  method: string
+  path: string
+  body: GitHubRequestBody
+  authorization: string | null
+}
 type Route = (call: GitHubCall) => { status?: number; json: unknown } | undefined
 
 function jwtValid(authorization: string | null): boolean {
@@ -102,11 +114,11 @@ export class FakeGitHub {
       const call: GitHubCall = {
         method,
         path: `${path}${url.search}`,
-        body: typeof init?.body === 'string' ? JSON.parse(init.body) : null,
+        body: typeof init?.body === 'string' ? (JSON.parse(init.body) as GitHubRequestBody) : {},
         authorization: headers.get('authorization')
       }
       this.calls.push(call)
-      for (const [pattern, route] of [...this.routes.entries()].reverse()) {
+      for (const [pattern, route] of [...this.routes.entries()].toReversed()) {
         const [wantedMethod, wantedPath] = pattern.split(' ')
         if (wantedMethod !== method || !samePath(wantedPath!, path)) {
           continue

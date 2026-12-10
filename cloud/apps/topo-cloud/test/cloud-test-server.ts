@@ -204,7 +204,7 @@ export const cloudFetch: typeof globalThis.fetch = async (input, init) => {
 }
 
 /** A fresh SQLite database file per test, migrated on first use like a dev server. */
-export function useFreshCloudDatabase(): void {
+export function freshCloudDatabasePerTest(): void {
   const dir = mkdtempSync(join(tmpdir(), 'topo-cloud-test-'))
   let count = 0
   beforeEach(async () => {

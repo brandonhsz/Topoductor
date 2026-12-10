@@ -1,13 +1,14 @@
 import {
   BARE_MENTION_TEXT,
   CHAT_GONE_REFUSAL,
-  ConnectorPollResponseSchema
+  ConnectorPollResponseSchema,
+  type ConnectorDelivery
 } from '@topo-cloud/connector-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { saveInstallation } from '../src/github/github-installations'
 import { saveGitHubLink, setGitHubDefaultBot } from '../src/github/github-links'
-import { useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, useConnectorTestEnv } from './connector-host'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, setConnectorTestEnv } from './connector-host'
 import {
   FakeGitHub,
   githubBot,
@@ -18,13 +19,15 @@ import {
   useGitHubAppEnv
 } from './github-test-app'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 const OWNER = person(7001, 'dana')
 const TEAMMATE = person(7002, 'sam')
 const STRANGER = person(7003, 'lee')
 
-type Delivery = Record<string, any>
+// Starts and sends read through one view: a start's fields are absent on the rest.
+type Delivery = ConnectorDelivery &
+  Partial<Omit<Extract<ConnectorDelivery, { kind: 'start' }>, 'kind'>>
 
 function fakeGitHub(): FakeGitHub {
   let nextId = 1000
@@ -34,7 +37,7 @@ function fakeGitHub(): FakeGitHub {
       json: { id: nextId++, html_url: 'https://github.com/c' }
     }))
     .on('POST /repos/avena-health/api/pulls/:n/reviews', (call) =>
-      call.body.comments.some((comment: { line: number }) => comment.line > 100)
+      call.body.comments?.some((comment) => comment.line > 100)
         ? { status: 422, json: { message: 'Line could not be resolved' } }
         : { json: { id: 77, html_url: 'https://github.com/r/77' } }
     )
@@ -121,7 +124,7 @@ const comments = (github: FakeGitHub) =>
 describe('GitHub mentions', () => {
   let github: FakeGitHub
   beforeEach(() => {
-    useConnectorTestEnv()
+    setConnectorTestEnv()
     useGitHubAppEnv()
     github = fakeGitHub()
   })
@@ -153,8 +156,8 @@ describe('GitHub mentions', () => {
         messageRef: 'github:9001:555:7:ic99'
       }
     })
-    expect(start!.asker.note).toContain('Asked on GitHub in issue avena-health/api#7.')
-    expect(Buffer.from(start!.placeId, 'base64url').toString()).toBe('["bot","bot-1"]')
+    expect(start!.asker!.note).toContain('Asked on GitHub in issue avena-health/api#7.')
+    expect(Buffer.from(start!.placeId!, 'base64url').toString()).toBe('["bot","bot-1"]')
 
     await host.ack([{ deliveryId: start!.deliveryId, step: 'received' }])
     expect(github.posted('/repos/avena-health/api/issues/comments/99/reactions')[0]!.body).toEqual({
@@ -179,7 +182,7 @@ describe('GitHub mentions', () => {
     const host = await ownerHost(['answer', 'cancel'])
     await sendGitHubWebhook('issue_comment', commentOn(7, OWNER, '@topo-bots ranger look'))
     const [start] = await deliveries(host)
-    expect(start!.asker.note).toBeUndefined()
+    expect(start!.asker!.note).toBeUndefined()
     expect(start!.prompt).toMatch(/^look\n\nAsked on GitHub in issue avena-health\/api#7\./)
   })
 
@@ -276,7 +279,7 @@ describe('GitHub mentions', () => {
     }
     await sendGitHubWebhook('pull_request_review_comment', pr)
     const [start] = await deliveries(host)
-    expect(start!.asker.place).toEqual({ kind: 'pull_request', id: 'avena-health/api#12' })
+    expect(start!.asker!.place).toEqual({ kind: 'pull_request', id: 'avena-health/api#12' })
     const reply = (replyId: string, extra: Record<string, unknown> = {}) =>
       host.call('POST', '/v1/connector/replies', {
         v: 1,
@@ -403,7 +406,9 @@ describe('GitHub mentions', () => {
       ok: true,
       result: { target: { label: 'avena-health/api#7' } }
     })
-    expect((await post()).json.result).toMatchObject({ target: (first.json.result as any).target })
+    expect((await post()).json.result).toMatchObject({
+      target: (first.json.result as { target: unknown }).target
+    })
     expect(comments(github)).toEqual(['On it\n\n<sub>— Bot ranger · Topo</sub>'])
 
     expect((await act('react', 'github:9001:555:7:ic99', { emoji: ':tada:' })).json).toMatchObject({

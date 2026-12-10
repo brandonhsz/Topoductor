@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { randomBytes } from 'node:crypto'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
+import { cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
 import {
   desktopPkce,
   exchangeCode,
@@ -12,7 +12,7 @@ import {
   signUpThroughDesktop,
   TestBrowser
 } from './browser-session'
-import { useConnectorTestEnv } from './connector-host'
+import { setConnectorTestEnv } from './connector-host'
 import {
   fakeGitHubForSignIn,
   githubBot,
@@ -46,6 +46,17 @@ type Transport = {
     options?: Record<string, unknown>
   ): Promise<Result<T>>
 }
+type GitHubBotsClient = {
+  startConnect(
+    source: 'github',
+    options: { loopback: { port: number; nonce: string }; switchAccount: boolean }
+  ): Promise<Answer<{ authorizeUrl: string }>>
+  redeemConnect(source: 'github', result: string | null): Promise<Answer<unknown>>
+  githubState(): Promise<Answer<unknown>>
+  setGitHubDefaultBot(botId: string): Promise<Answer<undefined>>
+  githubUsers(query: string): Promise<Answer<unknown>>
+  unlinkGitHub(userId: string): Promise<Answer<undefined>>
+}
 type Automation = {
   id: string
   enabled: boolean
@@ -75,9 +86,7 @@ type Modules = {
     ): Promise<Result<{ answer: { helloRev: number; features?: string[] } }>>
   }
   client: {
-    botsCloudClient(cloud: {
-      call: Transport['call']
-    }): Record<string, (...args: any[]) => Promise<Answer<any>>>
+    botsCloudClient(cloud: { call: Transport['call'] }): GitHubBotsClient
   }
   triggers: {
     connectorTriggers(automations: Automation[]): unknown[]
@@ -102,9 +111,9 @@ type Modules = {
   }
 }
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 beforeEach(() => {
-  useConnectorTestEnv()
+  setConnectorTestEnv()
   useGitHubAppEnv()
 })
 afterEach(() => {
@@ -176,7 +185,7 @@ describe.skipIf(!desktopInstalled)("the desktop's GitHub code against this cloud
 
     // Sign in with GitHub through the loopback, then redeem the trip's result.
     const nonce = randomBytes(32).toString('base64url')
-    const started = await cloud.startConnect!('github', {
+    const started = await cloud.startConnect('github', {
       loopback: { port: 53999, nonce },
       switchAccount: false
     })
@@ -186,12 +195,12 @@ describe.skipIf(!desktopInstalled)("the desktop's GitHub code against this cloud
     const back = await gitHubRedirectsBack(new URL(started.value.authorizeUrl), challenges)
     const done = new URL(back.headers.get('location')!)
     expect(done.searchParams.get('n')).toBe(nonce)
-    const redeemed = await cloud.redeemConnect!('github', done.searchParams.get('r'))
+    const redeemed = await cloud.redeemConnect('github', done.searchParams.get('r'))
     expect(redeemed).toMatchObject({
       ok: true,
       value: { identity: { userId: '7001', handle: 'dana' }, install: 'installed' }
     })
-    const state = await cloud.githubState!()
+    const state = await cloud.githubState()
     expect(state).toMatchObject({
       ok: true,
       value: {
@@ -243,8 +252,8 @@ describe.skipIf(!desktopInstalled)("the desktop's GitHub code against this cloud
         'review'
       ])
     )
-    expect(await cloud.setGitHubDefaultBot!('bot-1')).toEqual({ ok: true, value: undefined })
-    expect(await cloud.githubUsers!('nobody')).toEqual({
+    expect(await cloud.setGitHubDefaultBot('bot-1')).toEqual({ ok: true, value: undefined })
+    expect(await cloud.githubUsers('nobody')).toEqual({
       ok: true,
       value: { members: [], complete: true }
     })
@@ -262,7 +271,7 @@ describe.skipIf(!desktopInstalled)("the desktop's GitHub code against this cloud
       return polled.value.deliveries.map((raw) => {
         const parsed = m.contract.ConnectorDelivery.safeParse(raw)
         expect(parsed.success).toBe(true)
-        return parsed.data as Record<string, any>
+        return parsed.data as Record<string, unknown>
       })
     }
 
@@ -329,7 +338,7 @@ describe.skipIf(!desktopInstalled)("the desktop's GitHub code against this cloud
       'The session cookie.\n\n<sub>— Bot ranger · Topo</sub>'
     )
 
-    expect(await cloud.unlinkGitHub!('7001')).toEqual({ ok: true, value: undefined })
-    expect(await cloud.githubState!()).toMatchObject({ ok: true, value: { account: null } })
+    expect(await cloud.unlinkGitHub('7001')).toEqual({ ok: true, value: undefined })
+    expect(await cloud.githubState()).toMatchObject({ ok: true, value: { account: null } })
   })
 })

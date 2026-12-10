@@ -12,7 +12,7 @@ import {
 export const TEST_SECRET_KEY = randomBytes(32).toString('base64')
 
 /** Webhooks on, and polls that answer at once, unless a test sets its own pacing. */
-export function useConnectorTestEnv(): void {
+export function setConnectorTestEnv(): void {
   process.env.TOPO_CLOUD_SECRET_KEY = TEST_SECRET_KEY
   process.env.TOPO_CONNECTOR_POLL_HOLD_MS = '0'
   process.env.TOPO_CONNECTOR_POLL_PAUSE_MS = '5000'

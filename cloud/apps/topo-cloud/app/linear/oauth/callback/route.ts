@@ -1,4 +1,4 @@
-import { linearCallback } from '../../../../src/linear/linear-connect-trips'
+import { linearCallback } from '../../../../src/linear/linear-connect-callback'
 import { linearPageEndpoint } from '../../../../src/linear/linear-endpoint'
 
 export const runtime = 'nodejs'

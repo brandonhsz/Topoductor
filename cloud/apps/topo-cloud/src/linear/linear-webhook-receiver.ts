@@ -8,7 +8,11 @@ import { WEBHOOK_LIMITS } from '../webhooks/webhook-limits'
 import { cancelLinearAsk, continueLinearAsk, startLinearAsk, type LinearAsk } from './linear-asks'
 import type { LinearConfig } from './linear-config'
 import { sessionConversation } from './linear-conversations'
-import { routeLinearHappening, type LinearHappening, type LinearTriggerIssue } from './linear-trigger-routing'
+import {
+  routeLinearHappening,
+  type LinearHappening,
+  type LinearTriggerIssue
+} from './linear-trigger-routing'
 import {
   LinearAgentSessionEventSchema,
   LinearCommentDataSchema,
@@ -56,7 +60,10 @@ async function firstDelivery(deliveryId: string, now: number): Promise<boolean> 
 
 async function forgetDelivery(deliveryId: string): Promise<void> {
   const db = await getDatabase()
-  await db.execute({ sql: 'DELETE FROM linear_webhook_deliveries WHERE delivery_id = ?', args: [deliveryId] })
+  await db.execute({
+    sql: 'DELETE FROM linear_webhook_deliveries WHERE delivery_id = ?',
+    args: [deliveryId]
+  })
 }
 
 export async function receiveLinearWebhook(
@@ -65,7 +72,13 @@ export async function receiveLinearWebhook(
   now = Date.now()
 ): Promise<Response> {
   const rawBody = await readRawBody(request)
-  if (!adapterSignatureValid('linear', config.webhookSecret, { headers: request.headers, rawBody, now })) {
+  if (
+    !adapterSignatureValid('linear', config.webhookSecret, {
+      headers: request.headers,
+      rawBody,
+      now
+    })
+  ) {
     throw new HttpError(401, 'invalid_signature')
   }
   let payload: { type?: unknown; webhookTimestamp?: unknown; webhookId?: unknown }
@@ -82,7 +95,8 @@ export async function receiveLinearWebhook(
     throw new HttpError(401, 'invalid_signature')
   }
   const deliveryId =
-    request.headers.get('linear-delivery') ?? `${String(payload.webhookId)}:${payload.webhookTimestamp}`
+    request.headers.get('linear-delivery') ??
+    `${String(payload.webhookId)}:${payload.webhookTimestamp}`
   if (!(await firstDelivery(deliveryId, now))) {
     return jsonResponse({ status: 'duplicate' })
   }
@@ -117,10 +131,10 @@ async function handleLinearEvent(
       if (action === 'revoked' && typeof organizationId === 'string') {
         await markLinearUninstalled(organizationId, now)
       }
-      return
+      break
     }
     default:
-      return
+      break
   }
 }
 
@@ -136,7 +150,9 @@ async function handleAgentSession(
     return
   }
   const prompter = activity?.user ?? (activity?.userId ? { id: activity.userId } : null)
-  const asker = (event.action === 'prompted' ? prompter : null) ?? session.creator ??
+  const asker =
+    (event.action === 'prompted' ? prompter : null) ??
+    session.creator ??
     (session.creatorId ? { id: session.creatorId } : null)
   if (!asker) {
     return
@@ -169,14 +185,17 @@ async function handleAgentSession(
   return continueLinearAsk(config, ask, conversation, now)
 }
 
-function triggerIssue(issue: {
-  id: string
-  identifier: string
-  title: string
-  url: string
-  teamId: string
-  team?: { key: string; name: string } | null
-}, projectId?: string | null): LinearTriggerIssue | null {
+function triggerIssue(
+  issue: {
+    id: string
+    identifier: string
+    title: string
+    url: string
+    teamId: string
+    team?: { key: string; name: string } | null
+  },
+  projectId?: string | null
+): LinearTriggerIssue | null {
   return issue.team
     ? {
         id: issue.id,
@@ -226,7 +245,13 @@ async function handleEntityEvent(
     const comment = LinearCommentDataSchema.safeParse(event.data).data
     const issue = comment?.issue && triggerIssue(comment.issue)
     if (event.action === 'create' && comment && issue && comment.botActor == null) {
-      happenings.push({ ...base, event: 'mentioned', issue, text: comment.body, mentionsIn: comment.body })
+      happenings.push({
+        ...base,
+        event: 'mentioned',
+        issue,
+        text: comment.body,
+        mentionsIn: comment.body
+      })
     }
   } else {
     const data = LinearIssueDataSchema.safeParse(event.data).data
@@ -247,7 +272,13 @@ async function handleEntityEvent(
       })
     }
     if (data.assigneeId && (event.action === 'create' || changed('assigneeId'))) {
-      happenings.push({ ...base, event: 'assigned', issue, text: issueText(data), forPerson: data.assigneeId })
+      happenings.push({
+        ...base,
+        event: 'assigned',
+        issue,
+        text: issueText(data),
+        forPerson: data.assigneeId
+      })
     }
     for (const handle of addedBotLabels(event, data)) {
       await startLinearAsk(

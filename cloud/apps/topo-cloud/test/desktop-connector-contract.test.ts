@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { cloudFetch, useFreshCloudDatabase } from './cloud-test-server'
+import { cloudFetch, freshCloudDatabasePerTest } from './cloud-test-server'
 import {
   desktopPkce,
   exchangeCode,
@@ -11,7 +11,7 @@ import {
   signUpThroughDesktop,
   TestBrowser
 } from './browser-session'
-import { useConnectorTestEnv } from './connector-host'
+import { setConnectorTestEnv } from './connector-host'
 
 // Drives the desktop's own connector and webhook client code (src/main/connector-cloud,
 // src/main/webhooks) against these route handlers. Like desktop-client-contract.test.ts, it needs the
@@ -116,9 +116,9 @@ type HostKeyModule = {
   ): unknown
 }
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 beforeEach(() => {
-  useConnectorTestEnv()
+  setConnectorTestEnv()
   process.env.TOPO_CONNECTOR_POLL_PAUSE_MS = '50'
 })
 

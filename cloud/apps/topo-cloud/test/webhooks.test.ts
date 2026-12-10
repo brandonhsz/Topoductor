@@ -8,17 +8,17 @@ import {
 } from '@topo-cloud/connector-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDatabase } from '../src/database/topo-cloud-database'
-import { useFreshCloudDatabase } from './cloud-test-server'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
 import {
   callHook,
   ConnectorHost,
   testBot,
-  useConnectorTestEnv,
+  setConnectorTestEnv,
   webhookRule
 } from './connector-host'
 
-useFreshCloudDatabase()
-beforeEach(useConnectorTestEnv)
+freshCloudDatabasePerTest()
+beforeEach(setConnectorTestEnv)
 afterEach(() => {
   vi.useRealTimers()
 })

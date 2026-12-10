@@ -2,7 +2,7 @@
 import type { DeliveryOrigin } from '../connector/connector-delivery-origins'
 import type { DeliverySettlement } from '../connector/connector-delivery-queue'
 import { readHostBots } from '../connector/connector-hosts'
-import { noteToAsker } from './linear-asks'
+import { noteToAsker } from './linear-asker-notes'
 import { linearConfig } from './linear-config'
 import { readLinearConversation } from './linear-conversations'
 

@@ -7,11 +7,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { enqueueDelivery } from '../src/connector/connector-delivery-queue'
 import { readPollPacing } from '../src/connector/connector-poll'
 import { getDatabase } from '../src/database/topo-cloud-database'
-import { useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, testBot, useConnectorTestEnv } from './connector-host'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, testBot, setConnectorTestEnv } from './connector-host'
 
-useFreshCloudDatabase()
-beforeEach(useConnectorTestEnv)
+freshCloudDatabasePerTest()
+beforeEach(setConnectorTestEnv)
 afterEach(() => {
   vi.useRealTimers()
 })
@@ -68,7 +68,7 @@ describe('hello', () => {
     const host = await ConnectorHost.signIn()
     process.env.TOPO_CLOUD_SECRET_KEY = 'too-short'
     expect((await host.hello()).json.features).toEqual(['bots.pages'])
-    useConnectorTestEnv()
+    setConnectorTestEnv()
     process.env.TOPO_CLOUD_WEBHOOKS = '0'
     expect((await host.hello()).json.features).toEqual(['bots.pages'])
   })

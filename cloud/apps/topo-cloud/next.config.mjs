@@ -1,8 +1,7 @@
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 
 // The cloud/ pnpm workspace, so tracing and Turbopack don't pick the repository root's lockfile.
-const workspaceRoot = join(dirname(fileURLToPath(import.meta.url)), '../..')
+const workspaceRoot = join(import.meta.dirname, '../..')
 
 /** @type {import('next').NextConfig} */
 const nextConfig = {

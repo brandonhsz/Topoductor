@@ -1,9 +1,9 @@
-import { ConnectorPollResponseSchema } from '@topo-cloud/connector-contract'
+import { ConnectorPollResponseSchema, type ConnectorDelivery } from '@topo-cloud/connector-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getDatabase } from '../src/database/topo-cloud-database'
 import { saveGitHubLink } from '../src/github/github-links'
-import { useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, useConnectorTestEnv } from './connector-host'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, setConnectorTestEnv } from './connector-host'
 import {
   FakeGitHub,
   githubBot,
@@ -15,14 +15,14 @@ import {
   useGitHubAppEnv
 } from './github-test-app'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 const OWNER = person(7001, 'dana')
 const TEAMMATE = person(7002, 'sam')
 const STRANGER = person(7003, 'lee')
 const SHA = 'a'.repeat(40)
 
-type Delivery = Record<string, any>
+type Delivery = Extract<ConnectorDelivery, { kind: 'trigger' }>
 
 async function hostWith(rules: unknown[], options: { features?: string[]; bots?: unknown[] } = {}) {
   const host = await ConnectorHost.signIn()
@@ -77,7 +77,7 @@ const pull = (number: number, extra: Record<string, unknown> = {}) => ({
 
 describe('GitHub webhooks', () => {
   beforeEach(() => {
-    useConnectorTestEnv()
+    setConnectorTestEnv()
     useGitHubAppEnv()
     new FakeGitHub().install()
   })

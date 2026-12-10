@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { CLOUD_CAPABILITY_FLAGS } from '../src/auth/cloud-capability-flags'
 import { resolveAccessToken } from '../src/auth/access-token-auth'
 import { REFRESH_ROTATION_GRACE_MS } from '../src/auth/desktop-sessions'
-import { CLOUD_ORIGIN, useFreshCloudDatabase } from './cloud-test-server'
+import { CLOUD_ORIGIN, freshCloudDatabasePerTest } from './cloud-test-server'
 import {
   authorizeUrl,
   desktopPkce,
@@ -16,7 +16,7 @@ import {
   TestBrowser
 } from './browser-session'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 afterEach(() => {
   vi.useRealTimers()
@@ -156,7 +156,9 @@ describe('desktop sign-in (authorization code + PKCE)', () => {
     expect(first.json.refreshToken).not.toBe(session.refreshToken)
     expect(first.json.cloud).toMatchObject({ email: 'ana@example.test' })
 
-    const replay = await postJson('/v1/desktop/auth/refresh', { refreshToken: session.refreshToken })
+    const replay = await postJson('/v1/desktop/auth/refresh', {
+      refreshToken: session.refreshToken
+    })
     expect(replay.status).toBe(200)
     expect(replay.json.refreshToken).toBe(first.json.refreshToken)
 
@@ -180,22 +182,26 @@ describe('desktop sign-in (authorization code + PKCE)', () => {
       expect(next.status).toBe(200)
       refreshToken = String(next.json.refreshToken)
     }
-    expect(
-      await postJson('/v1/desktop/auth/capabilities', {}, session.accessToken)
-    ).toMatchObject({ status: 200 })
+    expect(await postJson('/v1/desktop/auth/capabilities', {}, session.accessToken)).toMatchObject({
+      status: 200
+    })
   })
 
   it('logs out: the refresh token and access token stop working, and logout stays idempotent', async () => {
     const session = await signedInDesktop()
     expect(
-      await postJson('/v1/desktop/auth/logout', { refreshToken: session.refreshToken }, session.accessToken)
+      await postJson(
+        '/v1/desktop/auth/logout',
+        { refreshToken: session.refreshToken },
+        session.accessToken
+      )
     ).toEqual({ status: 200, json: { ok: true } })
     expect(
       await postJson('/v1/desktop/auth/refresh', { refreshToken: session.refreshToken })
     ).toEqual({ status: 401, json: { error: 'invalid_refresh_token' } })
-    expect(
-      await postJson('/v1/desktop/auth/capabilities', {}, session.accessToken)
-    ).toMatchObject({ status: 401 })
+    expect(await postJson('/v1/desktop/auth/capabilities', {}, session.accessToken)).toMatchObject({
+      status: 401
+    })
     expect(
       await postJson('/v1/desktop/auth/logout', { refreshToken: session.refreshToken })
     ).toEqual({ status: 200, json: { ok: true } })
@@ -249,7 +255,10 @@ describe('authorize page guards', () => {
   })
 
   it('accepts localhost and [::1] loopbacks', async () => {
-    for (const redirect of ['http://localhost:4000/auth/callback', 'http://[::1]:4000/auth/callback']) {
+    for (const redirect of [
+      'http://localhost:4000/auth/callback',
+      'http://[::1]:4000/auth/callback'
+    ]) {
       const target = location(
         await new TestBrowser().get(authorizeUrl(desktopPkce(), { redirect_uri: redirect }))
       )
@@ -272,7 +281,9 @@ describe('authorize page guards', () => {
     expect(approved.searchParams.get('code')).toMatch(/^tcc_/)
     expect((await exchangeCode(approved.searchParams.get('code') ?? '', pkce)).status).toBe(200)
 
-    const denied = location(await browser.postForm('/web/authorize', { authorize, decision: 'deny' }))
+    const denied = location(
+      await browser.postForm('/web/authorize', { authorize, decision: 'deny' })
+    )
     expect(denied.searchParams.get('error')).toBe('access_denied')
     expect(denied.searchParams.get('state')).toBe(pkce.state)
   })
@@ -330,7 +341,10 @@ describe('web accounts', () => {
     )
     expect(taken.searchParams.get('error')).toBe('email_taken')
     const weak = location(
-      await new TestBrowser().postForm('/web/sign-up', { email: 'c@example.test', password: 'short' })
+      await new TestBrowser().postForm('/web/sign-up', {
+        email: 'c@example.test',
+        password: 'short'
+      })
     )
     expect(weak.searchParams.get('error')).toBe('weak_password')
   })

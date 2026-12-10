@@ -3,6 +3,7 @@
 import { createHash, createHmac, randomBytes } from 'node:crypto'
 import { vi } from 'vitest'
 import { CLOUD_ORIGIN, cloudFetch } from './cloud-test-server'
+import { answerLinearOperation, type LinearViewerGrant } from './fake-linear-graphql'
 
 export const LINEAR_ENV = {
   LINEAR_CLIENT_ID: 'lin_client_test',
@@ -38,7 +39,7 @@ export type FakeLinearIssue = {
 }
 
 type Org = { id: string; name: string; urlKey: string }
-type Grant = { kind: 'user' | 'app'; viewerId: string; orgId: string; challenge?: string; redirectUri: string }
+type Grant = LinearViewerGrant & { orgId: string; challenge?: string; redirectUri: string }
 
 const uuid = () => crypto.randomUUID()
 
@@ -47,9 +48,18 @@ export class FakeLinear {
   readonly appUser: FakeLinearUser
   readonly users: FakeLinearUser[] = []
   readonly issues: FakeLinearIssue[] = []
-  readonly comments: { id: string; issueId: string; body: string; createAsUser?: string; url: string }[] = []
-  readonly activities: { id: string; agentSessionId: string; content: { type: string; body: string } }[] =
-    []
+  readonly comments: {
+    id: string
+    issueId: string
+    body: string
+    createAsUser?: string
+    url: string
+  }[] = []
+  readonly activities: {
+    id: string
+    agentSessionId: string
+    content: { type: string; body: string }
+  }[] = []
   readonly operations: { name: string; variables: Record<string, unknown> }[] = []
   readonly revoked: string[] = []
   private readonly codes = new Map<string, Grant>()
@@ -110,7 +120,10 @@ export class FakeLinear {
   approve(authorizeUrl: string, as: FakeLinearUser | 'app'): URL {
     const url = new URL(authorizeUrl)
     const params = url.searchParams
-    if (params.get('client_id') !== LINEAR_ENV.LINEAR_CLIENT_ID || params.get('response_type') !== 'code') {
+    if (
+      params.get('client_id') !== LINEAR_ENV.LINEAR_CLIENT_ID ||
+      params.get('response_type') !== 'code'
+    ) {
       throw new Error(`bad authorize URL ${authorizeUrl}`)
     }
     const actor = params.get('actor')
@@ -144,10 +157,6 @@ export class FakeLinear {
   /** Expires every access token, so the next use refreshes. */
   expireTokens(): void {
     this.tokens.clear()
-  }
-
-  private issueOf(id: string): FakeLinearIssue | undefined {
-    return this.issues.find((issue) => issue.id === id || issue.identifier === id)
   }
 
   private grantPair(grant: Grant) {
@@ -195,7 +204,11 @@ export class FakeLinear {
     const grant = this.tokens.get(request.headers.get('authorization')?.slice(7) ?? '')
     if (!grant) {
       return Response.json(
-        { errors: [{ message: 'Authentication required', extensions: { code: 'AUTHENTICATION_ERROR' } }] },
+        {
+          errors: [
+            { message: 'Authentication required', extensions: { code: 'AUTHENTICATION_ERROR' } }
+          ]
+        },
         { status: 401 }
       )
     }
@@ -205,115 +218,7 @@ export class FakeLinear {
     }
     const name = /(?:query|mutation) (\w+)/.exec(query)?.[1] ?? ''
     this.operations.push({ name, variables })
-    return Response.json({ data: this.answer(name, variables, grant) })
-  }
-
-  private answer(name: string, variables: Record<string, unknown>, grant: Grant): unknown {
-    switch (name) {
-      case 'TopoWhoAmI': {
-        const viewer = grant.kind === 'app' ? this.appUser : this.users.find((user) => user.id === grant.viewerId)!
-        return {
-          viewer: {
-            id: viewer.id,
-            name: viewer.name,
-            displayName: viewer.displayName,
-            email: viewer.email,
-            active: viewer.active ?? true,
-            admin: viewer.admin ?? false,
-            guest: viewer.guest ?? false,
-            app: viewer.app ?? false
-          },
-          organization: this.org
-        }
-      }
-      case 'TopoMembers': {
-        const filter = variables.filter as { or?: { name?: { containsIgnoreCase: string } }[] }
-        const q = filter.or?.[0]?.name?.containsIgnoreCase.toLowerCase() ?? ''
-        const nodes = this.users
-          .filter((user) => !user.app && (user.active ?? true))
-          .filter((user) => !q || user.name.toLowerCase().includes(q) || user.displayName.includes(q))
-          .map((user) => ({
-            id: user.id,
-            name: user.name,
-            displayName: user.displayName,
-            avatarUrl: user.avatarUrl ?? null,
-            guest: user.guest ?? false
-          }))
-        return { users: { nodes, pageInfo: { hasNextPage: false } } }
-      }
-      case 'TopoComment': {
-        const input = variables.input as { id: string; issueId: string; body: string; createAsUser?: string }
-        const comment = { ...input, url: `https://linear.app/${this.org.urlKey}/comment/${input.id}` }
-        this.comments.push(comment)
-        return { commentCreate: { success: true, comment: { id: comment.id, url: comment.url } } }
-      }
-      case 'TopoActivity': {
-        const input = variables.input as {
-          id: string
-          agentSessionId: string
-          content: { type: string; body: string }
-        }
-        this.activities.push(input)
-        return { agentActivityCreate: { success: true, agentActivity: { id: input.id } } }
-      }
-      case 'TopoIssueProject': {
-        const issue = this.issueOf(String(variables.id))
-        return { issue: issue ? { project: issue.projectId ? { id: issue.projectId } : null } : null }
-      }
-      case 'TopoReadIssue': {
-        const issue = this.issueOf(String(variables.id))
-        return {
-          issue: issue && {
-            id: issue.id,
-            identifier: issue.identifier,
-            title: issue.title,
-            description: issue.description ?? null,
-            url: issue.url,
-            createdAt: '2026-12-01T10:00:00.000Z',
-            priorityLabel: 'High',
-            estimate: null,
-            dueDate: null,
-            state: { name: 'In Progress', type: 'started' },
-            team: { key: issue.team.key, name: issue.team.name },
-            assignee: null,
-            delegate: null,
-            creator: { name: 'Dana' },
-            project: null,
-            cycle: null,
-            labels: { nodes: [{ name: 'bug' }], pageInfo: { hasNextPage: false } },
-            parent: null,
-            children: { nodes: [], pageInfo: { hasNextPage: false } },
-            comments: {
-              nodes: this.comments
-                .filter((comment) => comment.issueId === issue.id)
-                .map((comment) => ({
-                  id: comment.id,
-                  body: comment.body,
-                  createdAt: '2026-12-01T11:00:00.000Z',
-                  url: comment.url,
-                  user: null
-                }))
-            }
-          }
-        }
-      }
-      case 'TopoTeams':
-        return { teams: { nodes: [{ id: 'team-eng', key: 'ENG', name: 'Engineering' }] } }
-      case 'TopoProject':
-        return { project: variables.id === 'project-checkout' ? { id: 'project-checkout', name: 'Checkout' } : null }
-      case 'TopoProjects':
-        return { projects: { nodes: [{ id: 'project-checkout', name: 'Checkout' }] } }
-      case 'TopoSearch':
-        return {
-          searchIssues: {
-            nodes: this.issues
-              .filter((issue) => issue.title.toLowerCase().includes(String(variables.q).toLowerCase()))
-              .map(({ id, identifier, title }) => ({ id, identifier, title }))
-          }
-        }
-      default:
-        throw new Error(`the fake Linear doesn't answer ${name}`)
-    }
+    return Response.json({ data: answerLinearOperation(this, name, variables, grant) })
   }
 
   /** A webhook as Linear sends it: signed over the raw body, with a fresh delivery id. */

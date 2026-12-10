@@ -6,15 +6,15 @@ import {
   type ConnectorDelivery
 } from '@topo-cloud/connector-contract'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { useFreshCloudDatabase } from './cloud-test-server'
-import { ConnectorHost, useConnectorTestEnv } from './connector-host'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
+import { ConnectorHost, setConnectorTestEnv } from './connector-host'
 import { FakeLinear, useLinearEnv, type FakeLinearIssue, type FakeLinearUser } from './fake-linear'
 import { connectLinear, installedWorkspace, linearBot, linearRule } from './linear-test-setup'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 let fake: FakeLinear
 beforeEach(() => {
-  useConnectorTestEnv()
+  setConnectorTestEnv()
   useLinearEnv()
   fake = new FakeLinear()
   fake.install()
@@ -25,7 +25,9 @@ afterEach(() => {
 
 async function deliveries(host: ConnectorHost): Promise<ConnectorDelivery[]> {
   const polled = await host.poll()
-  return (polled.json.deliveries as unknown[]).map((delivery) => ConnectorDeliverySchema.parse(delivery))
+  return (polled.json.deliveries as unknown[]).map((delivery) =>
+    ConnectorDeliverySchema.parse(delivery)
+  )
 }
 
 function sessionEvent(
@@ -45,7 +47,12 @@ function sessionEvent(
       url: `https://linear.app/globex/issue/${issue.identifier}#agent-session-1`,
       status: 'pending',
       creatorId: creator.id,
-      creator: { id: creator.id, name: creator.name, email: creator.email, url: 'https://linear.app/x' },
+      creator: {
+        id: creator.id,
+        name: creator.name,
+        email: creator.email,
+        url: 'https://linear.app/x'
+      },
       issue: {
         id: issue.id,
         identifier: issue.identifier,
@@ -70,9 +77,15 @@ describe('the Linear webhook', () => {
       { timestamp: Date.now() - 10 * 60_000 }
     )
     expect(stale.status).toBe(401)
-    const first = await fake.sendWebhook({ type: 'Comment', action: 'remove' }, { deliveryId: 'd-1' })
+    const first = await fake.sendWebhook(
+      { type: 'Comment', action: 'remove' },
+      { deliveryId: 'd-1' }
+    )
     expect(await first.json()).toEqual({ status: 'ok' })
-    const again = await fake.sendWebhook({ type: 'Comment', action: 'remove' }, { deliveryId: 'd-1' })
+    const again = await fake.sendWebhook(
+      { type: 'Comment', action: 'remove' },
+      { deliveryId: 'd-1' }
+    )
     expect(await again.json()).toEqual({ status: 'duplicate' })
   })
 })
@@ -82,7 +95,9 @@ describe('asking a bot in Linear', () => {
     const { host, owner } = await installedWorkspace(fake)
     await host.hello({ bots: [linearBot(fake)] })
     const issue = fake.issue()
-    const answer = await fake.sendWebhook(sessionEvent(issue, owner, '@topo reviewer please look at this'))
+    const answer = await fake.sendWebhook(
+      sessionEvent(issue, owner, '@topo reviewer please look at this')
+    )
     expect(answer.status).toBe(200)
 
     const [start] = await deliveries(host)
@@ -120,7 +135,9 @@ describe('asking a bot in Linear', () => {
     const retried = await host.call('POST', '/v1/connector/replies', reply)
     expect(retried.json).toEqual(posted.json)
     expect(fake.activities.filter((activity) => activity.content.type === 'response')).toEqual([
-      expect.objectContaining({ content: { type: 'response', body: 'Found it: Safari drops the cookie.' } })
+      expect.objectContaining({
+        content: { type: 'response', body: 'Found it: Safari drops the cookie.' }
+      })
     ])
 
     // A follow-up in the session is the conversation's next message; Stop cancels its turn.
@@ -157,7 +174,9 @@ describe('asking a bot in Linear', () => {
       botId: 'bot-2'
     })
     await fake.sendWebhook(
-      sessionEvent(issue, owner, '', { agentSession: { ...sessionEvent(issue, owner, '').agentSession, id: 'session-2' } })
+      sessionEvent(issue, owner, '', {
+        agentSession: { ...sessionEvent(issue, owner, '').agentSession, id: 'session-2' }
+      })
     )
     const [start] = await deliveries(host)
     expect(start).toMatchObject({ kind: 'start', bareMention: true })
@@ -191,7 +210,12 @@ describe('asking a bot in Linear', () => {
         source: 'linear',
         workspaceId: fake.org.id,
         workspaceName: 'Globex',
-        requester: { id: stranger.id, name: 'Sam Stranger', handle: 'Sam Stranger', detail: 'sam@globex.test' }
+        requester: {
+          id: stranger.id,
+          name: 'Sam Stranger',
+          handle: 'Sam Stranger',
+          detail: 'sam@globex.test'
+        }
       })
     ])
     const requestId = listed.requests[0]!.requestId
@@ -236,7 +260,11 @@ describe('asking a bot in Linear', () => {
       text: 'Looking into it.'
     })
     expect(fake.comments).toEqual([
-      expect.objectContaining({ issueId: issue.id, body: 'Looking into it.', createAsUser: 'Reviewer' })
+      expect.objectContaining({
+        issueId: issue.id,
+        body: 'Looking into it.',
+        createAsUser: 'Reviewer'
+      })
     ])
   })
 
@@ -246,7 +274,11 @@ describe('asking a bot in Linear', () => {
     await fake.sendWebhook(sessionEvent(fake.issue(), owner, '@topo reviewer hi'))
     const [start] = await deliveries(host)
     await host.ack([
-      { deliveryId: start!.deliveryId, step: 'done', result: { outcome: 'refused', reason: 'bot_paused' } }
+      {
+        deliveryId: start!.deliveryId,
+        step: 'done',
+        result: { outcome: 'refused', reason: 'bot_paused' }
+      }
     ])
     expect(fake.activities.at(-1)?.content).toEqual({
       type: 'error',
@@ -274,7 +306,10 @@ describe('Linear automation triggers', () => {
       type: 'Issue',
       action: 'update',
       actor: { id: actor.id, type: 'user', name: actor.name },
-      data: fake.issueData(issue, { stateId: 'state-done', state: { id: 'state-done', name: state, type: 'completed' } }),
+      data: fake.issueData(issue, {
+        stateId: 'state-done',
+        state: { id: 'state-done', name: state, type: 'completed' }
+      }),
       updatedFrom: { stateId: 'state-started' }
     })
     await fake.sendWebhook(moved(owner, 'Done'))
@@ -352,7 +387,11 @@ describe('Linear automation triggers', () => {
     const colleague = fake.person()
     const other = fake.person()
     const { host } = await ruleHost([
-      { event: 'issue_created', project: [`linear:${fake.org.id}:project:project-checkout`], from: [colleague.id] }
+      {
+        event: 'issue_created',
+        project: [`linear:${fake.org.id}:project:project-checkout`],
+        from: [colleague.id]
+      }
     ])
     const inProject = fake.issue({ projectId: 'project-checkout' })
     const created = (issue: FakeLinearIssue, actor: FakeLinearUser) => ({
@@ -366,7 +405,9 @@ describe('Linear automation triggers', () => {
     await fake.sendWebhook(created(inProject, colleague))
     const queued = await deliveries(host)
     expect(queued).toHaveLength(1)
-    expect(queued[0]).toMatchObject({ event: { subject: inProject.identifier, actorId: colleague.id } })
+    expect(queued[0]).toMatchObject({
+      event: { subject: inProject.identifier, actorId: colleague.id }
+    })
   })
 
   it('ignores an integration’s change and a paused bot’s rules', async () => {
@@ -399,11 +440,24 @@ describe('a bot acting in Linear', () => {
     const { host } = await installedWorkspace(fake)
     await host.hello({ bots: [linearBot(fake)] })
     const issue = fake.issue()
-    const body = { v: 1, postId: 'post-1', issue: issue.identifier, text: 'Nightly run: all green.' }
-    expect((await host.call('POST', '/v1/connector/bots/bot-1/linear/comments', body)).status).toBe(204)
-    expect((await host.call('POST', '/v1/connector/bots/bot-1/linear/comments', body)).status).toBe(204)
+    const body = {
+      v: 1,
+      postId: 'post-1',
+      issue: issue.identifier,
+      text: 'Nightly run: all green.'
+    }
+    expect((await host.call('POST', '/v1/connector/bots/bot-1/linear/comments', body)).status).toBe(
+      204
+    )
+    expect((await host.call('POST', '/v1/connector/bots/bot-1/linear/comments', body)).status).toBe(
+      204
+    )
     expect(fake.comments).toEqual([
-      expect.objectContaining({ issueId: issue.id, body: 'Nightly run: all green.', createAsUser: 'Reviewer' })
+      expect.objectContaining({
+        issueId: issue.id,
+        body: 'Nightly run: all green.',
+        createAsUser: 'Reviewer'
+      })
     ])
     const missing = await host.call('POST', '/v1/connector/bots/bot-1/linear/comments', {
       ...body,
@@ -432,10 +486,17 @@ describe('a bot acting in Linear', () => {
       ref: `linear:${fake.org.id}:team:team-eng`,
       key: 'ENG'
     })
-    const posted = await act({ verb: 'post', ref: issue.url, args: { text: 'On it.', postId: 'p-1' } })
+    const posted = await act({
+      verb: 'post',
+      ref: issue.url,
+      args: { text: 'On it.', postId: 'p-1' }
+    })
     expect(posted.ok && posted.result.target?.ref).toBe(`linear:${fake.org.id}:${issue.id}`)
     const read = await act({ verb: 'read', ref: issue.identifier })
-    expect(read.ok && read.result.facts).toMatchObject({ state: { name: 'In Progress', type: 'started' }, labels: ['bug'] })
+    expect(read.ok && read.result.facts).toMatchObject({
+      state: { name: 'In Progress', type: 'started' },
+      labels: ['bug']
+    })
     expect(read.ok && read.result.messages?.map((message) => message.text)).toEqual([
       'Checkout fails on Safari',
       'On it.'
@@ -445,11 +506,18 @@ describe('a bot acting in Linear', () => {
     // The desktop resolves a rule's names (in: ENG, project: Checkout) with find on the bare name.
     const team = await act({ verb: 'find', ref: 'ENG', args: { of: 'place' } })
     expect(team.ok && team.result.matches).toEqual([
-      expect.objectContaining({ ref: `linear:${fake.org.id}:team:team-eng`, key: 'ENG', exact: true })
+      expect.objectContaining({
+        ref: `linear:${fake.org.id}:team:team-eng`,
+        key: 'ENG',
+        exact: true
+      })
     ])
     const project = await act({ verb: 'find', ref: 'Checkout', args: { of: 'project' } })
     const projectRef = `linear:${fake.org.id}:project:project-checkout`
-    expect(project.ok && project.result.matches?.[0]).toMatchObject({ ref: projectRef, exact: true })
+    expect(project.ok && project.result.matches?.[0]).toMatchObject({
+      ref: projectRef,
+      exact: true
+    })
     // ...and names a ref with its own find.
     const labelled = await act({ verb: 'find', ref: projectRef, args: {} })
     expect(labelled.ok && labelled.result.matches).toEqual([

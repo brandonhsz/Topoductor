@@ -1,7 +1,7 @@
 import { generateKeyPairSync, randomBytes, sign, type KeyObject } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resolveConnectorToken } from '../src/connector/connector-tokens'
-import { useFreshCloudDatabase } from './cloud-test-server'
+import { freshCloudDatabasePerTest } from './cloud-test-server'
 import {
   desktopPkce,
   exchangeCode,
@@ -11,7 +11,7 @@ import {
   TestBrowser
 } from './browser-session'
 
-useFreshCloudDatabase()
+freshCloudDatabasePerTest()
 
 afterEach(() => {
   vi.useRealTimers()
