@@ -1,14 +1,7 @@
 import { HttpError } from '../http/json-endpoint'
 
-/**
- * The master key that seals webhook keys and signing secrets (AES-256-GCM): TOPO_CLOUD_SECRET_KEY as
- * 32 bytes in base64, base64url or hex. Null when unset, malformed, or webhooks are switched off
- * (TOPO_CLOUD_WEBHOOKS=0): then hello answers don't list `webhooks` and the routes refuse.
- */
-export function webhookSealingKey(env: NodeJS.ProcessEnv = process.env): Buffer | null {
-  if (env.TOPO_CLOUD_WEBHOOKS === '0') {
-    return null
-  }
+/** TOPO_CLOUD_SECRET_KEY as 32 bytes in base64, base64url or hex; null when unset or malformed. */
+export function readCloudSecretKey(env: NodeJS.ProcessEnv = process.env): Buffer | null {
   const raw = env.TOPO_CLOUD_SECRET_KEY?.trim() ?? ''
   if (/^[0-9a-fA-F]{64}$/.test(raw)) {
     return Buffer.from(raw, 'hex')
@@ -18,6 +11,15 @@ export function webhookSealingKey(env: NodeJS.ProcessEnv = process.env): Buffer 
     return key.length === 32 ? key : null
   }
   return null
+}
+
+/**
+ * The master key that seals webhook keys and signing secrets (AES-256-GCM). Null when unset,
+ * malformed, or webhooks are switched off (TOPO_CLOUD_WEBHOOKS=0): then hello answers don't list
+ * `webhooks` and the routes refuse.
+ */
+export function webhookSealingKey(env: NodeJS.ProcessEnv = process.env): Buffer | null {
+  return env.TOPO_CLOUD_WEBHOOKS === '0' ? null : readCloudSecretKey(env)
 }
 
 export function requireWebhookSealingKey(): Buffer {
