@@ -21,13 +21,14 @@ vi.mock('./session-lifecycle/relay-session-broker', async () => {
   }
   return { RelaySessionBroker }
 })
-vi.mock('./authentication/relay-auth-context', () => ({
-  readRelayAuthContext: async () => ({
+vi.mock('./authentication/relay-auth-context', () => {
+  const readRelayAuthContext = async () => ({
     identity: { userId: 'user', profileId: 'profile', organizationId: 'org' },
     accessToken: 'token',
     relayEntitled: true
   })
-}))
+  return { readRelayAuthContext, relayAuthContextReader: () => readRelayAuthContext }
+})
 vi.mock('./relay-network-routes', () => ({ createRelayNetworkRoutes: () => ({}) }))
 vi.mock('./region-selection/relay-region-preference-reader', () => ({
   createRelayRegionPreferenceReader: () => ({})
