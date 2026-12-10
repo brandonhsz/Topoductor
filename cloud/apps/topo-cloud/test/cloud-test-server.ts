@@ -38,6 +38,18 @@ import * as callEnvelope from '../app/v1/connector/webhook-calls/[callId]/envelo
 import * as callStart from '../app/v1/connector/webhook-calls/[callId]/start/route'
 import * as publicHook from '../app/hooks/[hookId]/route'
 import * as publicHookWithKey from '../app/hooks/[hookId]/[key]/route'
+import * as connectorReplies from '../app/v1/connector/replies/route'
+import * as connectorActions from '../app/v1/connector/actions/route'
+import * as connectorLinks from '../app/v1/connector/links/route'
+import * as connectorLink from '../app/v1/connector/links/[source]/[workspaceId]/[userId]/route'
+import * as githubState from '../app/v1/connector/github/state/route'
+import * as githubConnect from '../app/v1/connector/github/connect/route'
+import * as githubConnectRedeem from '../app/v1/connector/github/connect/redeem/route'
+import * as githubLink from '../app/v1/connector/github/link/route'
+import * as githubDefaultBot from '../app/v1/connector/github/default-bot/route'
+import * as githubUsers from '../app/v1/connector/github/users/route'
+import * as githubWebhook from '../app/v1/github/webhook/route'
+import * as githubCallback from '../app/v1/github/callback/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -83,7 +95,19 @@ const ROUTES: Record<string, unknown> = {
   '/v1/connector/webhook-calls/[callId]/envelope': callEnvelope,
   '/v1/connector/webhook-calls/[callId]/start': callStart,
   '/hooks/[hookId]': publicHook,
-  '/hooks/[hookId]/[key]': publicHookWithKey
+  '/hooks/[hookId]/[key]': publicHookWithKey,
+  '/v1/connector/replies': connectorReplies,
+  '/v1/connector/actions': connectorActions,
+  '/v1/connector/links': connectorLinks,
+  '/v1/connector/links/[source]/[workspaceId]/[userId]': connectorLink,
+  '/v1/connector/github/state': githubState,
+  '/v1/connector/github/connect': githubConnect,
+  '/v1/connector/github/connect/redeem': githubConnectRedeem,
+  '/v1/connector/github/link': githubLink,
+  '/v1/connector/github/default-bot': githubDefaultBot,
+  '/v1/connector/github/users': githubUsers,
+  '/v1/github/webhook': githubWebhook,
+  '/v1/github/callback': githubCallback
 }
 
 function matchRoute(
