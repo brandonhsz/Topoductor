@@ -7,7 +7,7 @@ describe('relay selection', () => {
   it('uses Topo Cloud’s relay with the account session by default', () => {
     const result = getTopoCloudAuthConfig({}, true, false)
     expect(result.configured && result.config).toMatchObject({
-      relayDirectorUrl: 'https://topo-cloud.vercel.app',
+      relayDirectorUrl: 'https://cloud.topolabs.app',
       relayAuthMode: 'cloud-session'
     })
   })

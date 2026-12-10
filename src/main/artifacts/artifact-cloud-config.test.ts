@@ -3,7 +3,7 @@ import { resolveArtifactCloudApiUrl } from './artifact-cloud-config'
 
 describe('resolveArtifactCloudApiUrl', () => {
   it('shares through Topo Cloud by default', () => {
-    expect(resolveArtifactCloudApiUrl(undefined, {}, true)).toBe('https://topo-cloud.vercel.app')
+    expect(resolveArtifactCloudApiUrl(undefined, {}, true)).toBe('https://cloud.topolabs.app')
   })
 
   it('follows a self-hosted Topo Cloud and allows loopback only unpackaged', () => {

@@ -28,11 +28,11 @@ describe('Topo cloud auth config read from the installed app environment', () =>
       setupMessage: 'Topo Cloud sign-in is not configured for this build.'
     })
     expect(getTopoPushGatewayUrl({ TOPO_PUSH_GATEWAY_URL: 'http://127.0.0.1:9000' })).toBe(
-      'https://topo-cloud.vercel.app'
+      'https://cloud.topolabs.app'
     )
     expect(getTopoCloudAuthConfig({})).toMatchObject({
       configured: true,
-      config: { apiBaseUrl: 'https://topo-cloud.vercel.app', clientId: 'topo-desktop' }
+      config: { apiBaseUrl: 'https://cloud.topolabs.app', clientId: 'topo-desktop' }
     })
   })
 
@@ -63,8 +63,8 @@ describe('Topo cloud auth config read from the installed app environment', () =>
     ).toMatchObject({
       configured: true,
       config: {
-        apiBaseUrl: 'https://topo-cloud.vercel.app',
-        authorizeEndpoint: 'https://topo-cloud.vercel.app/v1/desktop/auth/authorize',
+        apiBaseUrl: 'https://cloud.topolabs.app',
+        authorizeEndpoint: 'https://cloud.topolabs.app/v1/desktop/auth/authorize',
         clientId: 'topo-desktop'
       }
     })
@@ -102,7 +102,7 @@ describe('Topo cloud auth config read from the installed app environment', () =>
   it('keeps Topo Cloud when the baked URL is unset or not https', () => {
     for (const baked of [null, 'http://cloud.example.test']) {
       expect(getTopoCloudAuthConfig({}, true, false, baked)).toMatchObject({
-        config: { apiBaseUrl: 'https://topo-cloud.vercel.app' }
+        config: { apiBaseUrl: 'https://cloud.topolabs.app' }
       })
     }
   })
