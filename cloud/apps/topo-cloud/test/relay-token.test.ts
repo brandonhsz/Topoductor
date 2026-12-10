@@ -39,7 +39,7 @@ function decode(segment: string): Record<string, unknown> {
 
 async function jwks() {
   return (await (await cloudFetch(`${CLOUD_ORIGIN}/v1/relay/jwks`)).json()) as {
-    keys: Array<Record<string, string>>
+    keys: Record<string, string>[]
   }
 }
 
