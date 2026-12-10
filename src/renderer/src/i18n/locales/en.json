@@ -26208,6 +26208,12 @@
         "serverDescription": "Terminal themes used by {{host}} for phones and headless terminals.",
         "serverLoadFailed": "Couldn't load terminal themes from {{host}}.",
         "retry": "Try again"
+      },
+      "cloudWebSessions": {
+        "title": "Web sessions from Topo Cloud",
+        "description": "Lets you turn on a temporary browser session for {{host}} from Topo Cloud. Each session opens a public Cloudflare tunnel until you stop it or it expires; everything stays end-to-end encrypted.",
+        "heading": "Topo Cloud",
+        "open": "Open sessions in Topo Cloud"
       }
     },
     "agentChildRow": {

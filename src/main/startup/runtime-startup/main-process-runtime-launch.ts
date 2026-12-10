@@ -25,6 +25,7 @@ import {
   installMainProcessConnectorCloud
 } from '../cloud-startup/main-process-connector-startup'
 import { mainProcessState as state } from '../main-process-state'
+import { startMainProcessCloudWebSessions } from '../cloud-startup/main-process-web-sessions-startup'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
@@ -194,6 +195,7 @@ async function launchDesktopMode(
   // Register before proxy await so concurrent token mints wait rather than fail provider_missing; installer requests are already guarded.
   startMainProcessRelayService(runtimeRpc)
   connectMainProcessConnectorCloud()
+  startMainProcessCloudWebSessions(runtimeRpc)
   // Create the window before awaiting proxy readiness; the request guard already fences fetches.
   await state.initialProxyApplicationReady
   // Apply persisted proxy before the push gateway's first request.

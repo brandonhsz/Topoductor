@@ -37,7 +37,7 @@ import {
 } from './web-sessions'
 
 /** Forms post only from this site; Lax cookies already stay home, this refuses the rest. */
-function isSameOriginPost(request: Request): boolean {
+export function isSameOriginPost(request: Request): boolean {
   const origin = request.headers.get('origin')
   // Browsers send `Origin: null` under privacy referrer policies; Sec-Fetch-Site still tells.
   if (origin && origin !== 'null') {

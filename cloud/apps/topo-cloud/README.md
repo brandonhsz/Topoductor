@@ -28,6 +28,8 @@ queue ([Sources](#sources-github-slack-and-linear)).
 | `TOPO_CONNECTOR_POLL_HOLD_MS` | optional | How long an empty poll is held, checking for work. Default `8000`, at most `25000`. |
 | `TOPO_CONNECTOR_POLL_CHECK_MS` | optional | How often a held poll checks for work. Default `1000`. |
 | `TOPO_CONNECTOR_POLL_PAUSE_MS` | optional | The `pausedForMs` an empty poll answers with: how long the desktop waits before polling again. Default `5000`; `0` sends none. |
+| `TOPO_WEB_SESSIONS_POLL_HOLD_MS` | optional | How long an empty web-session host poll is held. Default `8000`, at most `25000`. |
+| `TOPO_WEB_SESSIONS_POLL_PAUSE_MS` | optional | The `pausedForMs` an empty web-session poll answers with. Default `4000`; `0` sends none. |
 
 ## Run locally
 
@@ -202,6 +204,28 @@ To route, read what a host's current hello said (`src/connector/connector-hosts.
 
 Event batches (`POST /v1/connector/events`) are kept per host for a day in
 `connector_event_batches`, readable events only, for reply events and snapshots.
+
+## Web sessions
+
+`/sessions` lets a signed-in person turn on a temporary Topo session on one of their hosts and work
+in it from any browser. Hosts appear once they poll: a host polls only when its owner turned on
+**Settings → Remote Topo Servers → Sesiones web desde Topo Cloud** and it is signed in to Topo Cloud.
+Migration `0008_cloud_web_sessions` adds `web_session_hosts`, `remote_web_sessions` and
+`remote_web_session_commands`.
+
+1. The browser makes a P-256 key (private half never leaves the tab) and `POST /web/sessions`
+   `{ machineId, ttlMinutes, browserPublicKey }`; the cloud stores a session and an `open` command.
+2. The host's `POST /v1/web-sessions/host/poll` (desktop access token, held like the connector poll)
+   leases the command, opens a tunnel, mints a short-lived pairing offer and seals
+   `{ webClientUrl, expiresAt }` to the browser key (ECDH P-256 → HKDF-SHA256 with salt
+   `topo-cloud-web-session-v1` and the command id as info → AES-256-GCM). It posts the sealed offer
+   to `POST /v1/web-sessions/host/results`.
+3. The browser polls `GET /web/sessions/commands/<id>`, opens the seal and navigates to the host's
+   web client. The cloud only ever stores the sealed string, so it never sees a pairing token.
+4. `POST /web/sessions/<id>/open` mints a fresh offer for another tab; `POST /web/sessions/<id>/stop`
+   queues a `stop` (or ends the session at once when the host has been offline for 45 s). A session
+   past its `expires_at` counts as stopped everywhere, and a poll that lists a session the cloud ended
+   or never knew gets a synthetic `reconcile-<id>` stop. At most 5 live sessions per account.
 
 ## Webhooks
 

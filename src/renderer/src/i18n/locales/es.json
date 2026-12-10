@@ -24249,6 +24249,12 @@
           "useRelay": "Usar Relay"
         },
         "remoteHostDescription": "Controla terminales y agentes en {{host}} desde tu teléfono."
+      },
+      "cloudWebSessions": {
+        "title": "Sesiones web desde Topo Cloud",
+        "description": "Te deja encender desde Topo Cloud una sesión temporal en el navegador para {{host}}. Cada sesión abre un túnel público de Cloudflare hasta que la apagas o expira; todo sigue cifrado de punta a punta.",
+        "heading": "Topo Cloud",
+        "open": "Abrir sesiones en Topo Cloud"
       }
     },
     "onboarding": {

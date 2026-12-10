@@ -261,6 +261,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     createdByDeviceId?: string
     // Pre-allocated id for automatic Relay offers whose invite mints before persisting to topo-devices.json.
     deviceId?: string
+    // A separate offer that neither reuses nor rotates other pending links (Topo Cloud web sessions).
+    isolated?: boolean
   }):
     | PairingOfferUnavailable
     | {
@@ -292,9 +294,11 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           ...(args.deviceId ? { deviceId: args.deviceId } : {})
         }
       ] as const
-      device = args.rotate
-        ? deviceRegistry.rotatePendingDevice(...argsList)
-        : deviceRegistry.getOrCreatePendingDevice(...argsList)
+      device = args.isolated
+        ? deviceRegistry.addDevice(...argsList)
+        : args.rotate
+          ? deviceRegistry.rotatePendingDevice(...argsList)
+          : deviceRegistry.getOrCreatePendingDevice(...argsList)
     } catch (error) {
       console.error('[runtime] Failed to persist pairing credential:', error)
       return pairingUnavailable('device_registry_unavailable', DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE)
