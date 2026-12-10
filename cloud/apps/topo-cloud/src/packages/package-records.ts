@@ -1,15 +1,15 @@
-// Records shared by the package routes. Shared skills, skill bundles and Topos: /v1/skill-packages, /v1/skill-shares, /v1/bot-packages and
-// /v1/bot-shares, in the contract the desktop's skill-cloud-package-service and bot-share-client speak.
+// Records shared by the package routes (/v1/skill-packages, /v1/skill-shares, /v1/bot-packages,
+// /v1/bot-shares), in the contract the desktop's skill-cloud-package-service and bot-share-client speak.
 // An archive arrives through a signed form POST (upload policy), is read for its manifest at finalize,
 // and leaves through short-lived download grants served by /v1/package-downloads/<token>.
 import { randomBytes, timingSafeEqual } from 'node:crypto'
 import type { Row } from '@libsql/client'
-import { type DesktopCaller } from '../auth/access-token-auth'
+import type { DesktopCaller } from '../auth/access-token-auth'
 import { hashToken } from '../auth/opaque-tokens'
 import { getDatabase } from '../database/topo-cloud-database'
 import { HttpError } from '../http/json-endpoint'
 import { publicOrigin } from '../http/public-origin'
-import { type PackageKind } from './package-archive-manifest'
+import type { PackageKind } from './package-archive-manifest'
 
 // Why 4 MB: Vercel refuses request bodies over 4.5 MB, and the archive arrives as one form POST.
 export const PACKAGE_MAX_COMPRESSED_BYTES = 4 * 1024 * 1024
