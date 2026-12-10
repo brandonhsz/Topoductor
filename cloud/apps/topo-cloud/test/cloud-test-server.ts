@@ -21,17 +21,37 @@ import * as webSignIn from '../app/web/sign-in/route'
 import * as webSignOut from '../app/web/sign-out/route'
 import * as webSignOutEverywhere from '../app/web/sign-out-everywhere/route'
 import * as webSignUp from '../app/web/sign-up/route'
+import * as connectorHello from '../app/v1/connector/hello/route'
+import * as connectorBotPages from '../app/v1/connector/bot-pages/route'
+import * as connectorPoll from '../app/v1/connector/poll/route'
+import * as connectorAcks from '../app/v1/connector/acks/route'
+import * as connectorEvents from '../app/v1/connector/events/route'
+import * as webhooks from '../app/v1/connector/webhooks/route'
+import * as webhook from '../app/v1/connector/webhooks/[hookId]/route'
+import * as webhookState from '../app/v1/connector/webhooks/[hookId]/state/route'
+import * as webhookReveal from '../app/v1/connector/webhooks/[hookId]/reveal/route'
+import * as webhookRotate from '../app/v1/connector/webhooks/[hookId]/rotate/route'
+import * as webhookSecret from '../app/v1/connector/webhooks/[hookId]/secret/route'
+import * as webhookSample from '../app/v1/connector/webhooks/[hookId]/sample/route'
+import * as webhookCalls from '../app/v1/connector/webhooks/[hookId]/calls/route'
+import * as callEnvelope from '../app/v1/connector/webhook-calls/[callId]/envelope/route'
+import * as callStart from '../app/v1/connector/webhook-calls/[callId]/start/route'
+import * as publicHook from '../app/hooks/[hookId]/route'
+import * as publicHookWithKey from '../app/hooks/[hookId]/[key]/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
-type RouteModule = {
-  GET?: (request: Request, context: { params: Promise<Record<string, string>> }) => Promise<Response>
-  POST?: (request: Request) => Promise<Response>
-}
+type Handler = (
+  request: Request,
+  context: { params: Promise<Record<string, string>> }
+) => Promise<Response>
+type RouteModule = Partial<Record<'GET' | 'POST' | 'PUT' | 'DELETE', Handler>>
 
-const ROUTES: Record<string, RouteModule> = {
+// App Router paths, `[name]` for a dynamic segment, as the files under app/ name them.
+const ROUTES: Record<string, unknown> = {
   '/v1/desktop/auth/authorize': authorize,
   '/v1/desktop/auth/capabilities': capabilities,
+  '/v1/desktop/auth/clients/[clientId]': clients,
   '/v1/desktop/auth/connector-token': connectorToken,
   '/v1/desktop/auth/logout': logout,
   '/v1/desktop/auth/org': org,
@@ -46,25 +66,61 @@ const ROUTES: Record<string, RouteModule> = {
   '/web/sign-in': webSignIn,
   '/web/sign-out': webSignOut,
   '/web/sign-out-everywhere': webSignOutEverywhere,
-  '/web/sign-up': webSignUp
+  '/web/sign-up': webSignUp,
+  '/v1/connector/hello': connectorHello,
+  '/v1/connector/bot-pages': connectorBotPages,
+  '/v1/connector/poll': connectorPoll,
+  '/v1/connector/acks': connectorAcks,
+  '/v1/connector/events': connectorEvents,
+  '/v1/connector/webhooks': webhooks,
+  '/v1/connector/webhooks/[hookId]': webhook,
+  '/v1/connector/webhooks/[hookId]/state': webhookState,
+  '/v1/connector/webhooks/[hookId]/reveal': webhookReveal,
+  '/v1/connector/webhooks/[hookId]/rotate': webhookRotate,
+  '/v1/connector/webhooks/[hookId]/secret': webhookSecret,
+  '/v1/connector/webhooks/[hookId]/sample': webhookSample,
+  '/v1/connector/webhooks/[hookId]/calls': webhookCalls,
+  '/v1/connector/webhook-calls/[callId]/envelope': callEnvelope,
+  '/v1/connector/webhook-calls/[callId]/start': callStart,
+  '/hooks/[hookId]': publicHook,
+  '/hooks/[hookId]/[key]': publicHookWithKey
+}
+
+function matchRoute(
+  pathname: string
+): { route: RouteModule; params: Record<string, string> } | null {
+  const parts = pathname.split('/')
+  for (const [pattern, route] of Object.entries(ROUTES)) {
+    const wanted = pattern.split('/')
+    if (wanted.length !== parts.length) {
+      continue
+    }
+    const params: Record<string, string> = {}
+    const matches = wanted.every((segment, index) => {
+      const part = parts[index] ?? ''
+      const name = /^\[(\w+)\]$/.exec(segment)?.[1]
+      if (name) {
+        params[name] = decodeURIComponent(part)
+        return part.length > 0
+      }
+      return segment === part
+    })
+    if (matches) {
+      return { route: route as RouteModule, params }
+    }
+  }
+  return null
 }
 
 /** A fetch that runs this app's route handlers in process, the way Next would call them. */
 export const cloudFetch: typeof globalThis.fetch = async (input, init) => {
   const request = new Request(input instanceof URL ? input.toString() : input, init)
-  const { pathname } = new URL(request.url)
-  const client = /^\/v1\/desktop\/auth\/clients\/([^/]+)$/.exec(pathname)
-  if (client?.[1] && request.method === 'GET' && clients.GET) {
-    return clients.GET(request, {
-      params: Promise.resolve({ clientId: decodeURIComponent(client[1]) })
-    })
-  }
-  const route = ROUTES[pathname]
-  const handler = request.method === 'GET' ? route?.GET : route?.POST
-  if (!handler) {
+  const matched = matchRoute(new URL(request.url).pathname)
+  const handler = matched?.route[request.method as keyof RouteModule]
+  if (!matched || !handler) {
     return new Response('Not Found', { status: 404 })
   }
-  return handler(request, { params: Promise.resolve({}) })
+  return handler(request, { params: Promise.resolve(matched.params) })
 }
 
 /** A fresh SQLite database file per test, migrated on first use like a dev server. */
