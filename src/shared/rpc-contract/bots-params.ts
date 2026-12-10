@@ -1,4 +1,5 @@
 import { botTidyUp, patchTidyUp } from '../bots/bot-tidy-up'
+import { patchBotActionRules } from '../bots/bot-action-rules'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
@@ -23,6 +24,19 @@ export * from './bots-lifecycle-params'
 /** The bot's Activity rows, as its host builds them. */
 export const BotActivityRead = lazyZodSchema(() =>
   z.object({ botId: requiredString('Missing bot id') })
+)
+
+/** The bot's spend over its home and its workers' worktrees. */
+export const BotUsageRead = lazyZodSchema(() =>
+  z.object({ botId: requiredString('Missing bot id') })
+)
+
+/** Start a read-only test run of one of the bot's automations, in a chat of its own. */
+export const BotAutomationPreviewStart = lazyZodSchema(() =>
+  z.object({
+    botId: requiredString('Missing bot id'),
+    automationId: requiredString('Missing automation id')
+  })
 )
 
 /** The bot's chats with their workers; with `chatId`, that chat's next finished workers after `finishedAfter`. */
@@ -99,7 +113,7 @@ export const BotChats = lazyZodSchema(() =>
   z.object({
     botId: OptionalString,
     callerSessionId: OptionalString,
-    /** Closed chats (earlier Home Chats) too. */
+    /** Closed chats too. */
     all: OptionalBoolean
   })
 )
@@ -213,6 +227,8 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
     addMembers,
     lookAround,
     tidyUp,
+    actionRules,
+    maxWorkers,
     offerAnswer,
     cancelledWait,
     lookAtRevision,
@@ -246,6 +262,14 @@ export function applyBotUpdates(bot: Bot, updates: BotHostUpdates): Bot {
   }
   if (tidyUp) {
     next.tidyUp = patchTidyUp(botTidyUp(bot), tidyUp, Date.now())
+  }
+  if (actionRules) {
+    next.actionRules = patchBotActionRules(bot.actionRules, actionRules)
+  }
+  if (maxWorkers === null) {
+    delete next.maxWorkers
+  } else if (maxWorkers !== undefined) {
+    next.maxWorkers = maxWorkers
   }
   next.members = applyBotMemberUpdates(next.members, { removeMember, removeMembers, addMembers })
   // `slack` and `linear` mirror the first of their lists, for readers that know one workspace.

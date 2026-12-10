@@ -19,6 +19,7 @@ import type {
   PairingProvisionRelayParams
 } from '../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import type { RuntimeCapability } from '../../../shared/remote-runtime/protocol/protocol-version'
+import type { PairedServerCatalog } from '../../../shared/sidebar-list/catalog/sidebar-project-catalog'
 import type {
   MobileRelayHostsListResult,
   MobileRelayHostWorktreesResult
@@ -35,7 +36,7 @@ import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
 import type { RpcMethodShare } from '../../../shared/bots/bot-share-rpc-methods'
-import type { DeviceApprovalsRpcContext } from '../../../shared/remote-runtime/pairing/device-approval-contract'
+import type { DeviceApprovalsRpcContextSlot } from '../../../shared/remote-runtime/pairing/device-approval-contract'
 import type { TopodFeatureRequirement } from './startup/topod-readiness'
 import {
   runsOrchestrationAccessCheck,
@@ -144,7 +145,7 @@ export type LegacyCoordinatorAuthorityProof = Readonly<{
   consumerGeneration: number
 }>
 
-export type RpcContext = {
+export type RpcContext = DeviceApprovalsRpcContextSlot & {
   runtime: TopoRuntimeService
   // Release long-poll handlers immediately when the client disconnects.
   signal?: AbortSignal
@@ -213,7 +214,6 @@ export type RpcContext = {
   // Authenticated phones only: this host's current direct endpoints, so a moved address can be followed.
   pairingDirectEndpoints?: () => Promise<string[]>
   pairingAdmin?: PairingAdminRpcContext
-  deviceApprovals?: DeviceApprovalsRpcContext
   deviceSelf?: DeviceSelfRpcContext
   // Available only on a desktop relay for its configured servers.
   mobileRelayHosts?: {
@@ -225,6 +225,8 @@ export type RpcContext = {
       reader?: RelayPhoneReader,
       options?: { coarseActivity: true }
     ): Promise<MobileRelayHostWorktreesResult>
+    projectCatalogs(onCatalogsChanged?: () => void): Promise<PairedServerCatalog[]>
+    pauseProjectCatalogs?(): void
     releaseRowHolds?(connectionId: string): void
   }
   // Authenticated runtime devices see which other desktops share this server.

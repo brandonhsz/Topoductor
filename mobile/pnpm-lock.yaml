@@ -189,6 +189,9 @@ importers:
       '@hot-updater/react-native':
         specifier: ^1.1.18
         version: 1.1.25(@hot-updater/plugin-core@1.1.25)(react-native@0.88.1(patch_hash=592823140e65bea6c6dabe63a4c322e87659743219cfdc82f17b437e6e6004bf)(@babel/core@7.29.13(supports-color@8.1.1))(@react-native/metro-config@0.88.1(@babel/core@7.29.13(supports-color@8.1.1))(supports-color@8.1.1))(@types/react@19.2.18)(react@19.3.0)(supports-color@8.1.1))(react@19.3.0)
+      '@hugeicons/core-free-icons':
+        specifier: 4.4.0
+        version: 4.4.0
       '@noble/hashes':
         specifier: 1.8.0
         version: 1.8.0
@@ -1797,6 +1800,7 @@ packages:
 
   '@hot-updater/bare@1.1.25':
     resolution: {integrity: sha512-h4vhXbkXXOCyg35YK3O9itTm8roMdXywQVxdx1A+S/4So0nV4zQ8xXgL9sc2+ozV+B9FPgyXlo8zd7FQcpmj8Q==}
+    deprecated: Deprecated in 1.2.0. Use reactNativeCli() from @hot-updater/react-native/adapter, then uninstall @hot-updater/bare.
 
   '@hot-updater/bsdiff@1.1.25':
     resolution: {integrity: sha512-40Jq42TZfruvitFG3Pu3UiNdTITicnR3A7thneKel3qc2vGwE+Z3OrNq2n85VLFSOHhiLYjeloyXTQLA3KsdXA==}
@@ -1882,6 +1886,9 @@ packages:
 
   '@hot-updater/storage-s3@1.1.25':
     resolution: {integrity: sha512-9ykT+Fmvwew6QrsLxhu5NEeT6Ssvw0QrcvtVAUidGP2skPvVv4q3phUFJiv6g0A/A4dVRrHvxKVGliUvyvqM/A==}
+
+  '@hugeicons/core-free-icons@4.4.0':
+    resolution: {integrity: sha512-7Mz8bmGoY6tZ6l3C2TXwNMLVSr0I8HPwjjFIERAuJFj3rWwLxdF2ZLkDqdrVuEE1dx5b/VXyIsP4WoSU6Q40KQ==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -10891,6 +10898,8 @@ snapshots:
       '@aws-sdk/lib-storage': 3.1066.0(@aws-sdk/client-s3@3.1066.0)
       '@aws-sdk/s3-request-presigner': 3.1066.0
       '@hot-updater/plugin-core': 1.1.25
+
+  '@hugeicons/core-free-icons@4.4.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

@@ -76,7 +76,8 @@ try {
   )
 } finally {
   stopServersFrom(install)
-  rmSync(work, { recursive: true, force: true })
+  // SIGKILL lands asynchronously, so a dying server can still write into work.
+  rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
 }
 
 function verifyChecksum() {

@@ -12,10 +12,10 @@ import {
   PairingApprovalRefusedError,
   PairingCodeRejectedError,
   approvalRefusalOfReply,
-  racePairingCandidates,
   type PairingCandidate,
   type PairingCandidateWinner
 } from './pairing-candidate-race'
+import { racePairingWithLastResort } from './pairing-direct-candidate'
 import type { PairingRelayLogger } from '../diagnostics/connection/pairing-relay-log'
 
 export const PAIRING_APPROVAL_POLL_MS = 3_000
@@ -90,21 +90,24 @@ export function approvalWaitNotifier(args: {
 export function raceAwaitingApproval(
   candidates: readonly PairingCandidate[],
   args: {
+    lastResort?: (() => PairingCandidate) | null
     isDisposed: () => boolean
     onAwaitingApproval: (approval: DeviceApprovalRefusal) => void
     log: PairingRelayLogger
     pollMs?: number
   }
 ): Promise<PairingCandidateWinner> {
-  return racePairingCandidates(candidates).catch(async (error: unknown) => {
-    if (!(error instanceof PairingApprovalPendingError)) {
-      throw error
+  return racePairingWithLastResort(candidates, args.lastResort ?? null, args.isDisposed).catch(
+    async (error: unknown) => {
+      if (!(error instanceof PairingApprovalPendingError)) {
+        throw error
+      }
+      args.log('info', AWAITING_APPROVAL_LOG, error.approval.approvalCode)
+      const winner = await awaitPairingApproval({ pending: error, ...args })
+      args.log('info', APPROVED_LOG)
+      return winner
     }
-    args.log('info', AWAITING_APPROVAL_LOG, error.approval.approvalCode)
-    const winner = await awaitPairingApproval({ pending: error, ...args })
-    args.log('info', APPROVED_LOG)
-    return winner
-  })
+  )
 }
 
 /**

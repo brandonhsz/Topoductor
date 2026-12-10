@@ -149,7 +149,12 @@ export function buildCapabilitySettingsSections(
 }
 
 export function buildSetupSettingsSections(
-  { isMac, isLocalWindowsHost, isWebClient }: SettingsNavigationBuildOptions,
+  {
+    isMac,
+    isLocalWindowsHost,
+    isWebClient,
+    defaultWorktreeHostAvailable = false
+  }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
   const showDesktopOnlySettings = !isWebClient
@@ -203,7 +208,8 @@ export function buildSetupSettingsSections(
       icon: SlidersHorizontal,
       searchEntries: getGeneralPaneSearchEntries({
         includeProjectRuntime: isLocalWindowsHost,
-        includeFans: isMac && !isWebClient
+        includeFans: isMac && !isWebClient,
+        includeDefaultWorktreeHost: defaultWorktreeHostAvailable
       }),
       group: 'setup'
     },

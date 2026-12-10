@@ -10,7 +10,7 @@ import {
   parseAgentJournalItemKey
 } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import type { AgentJournalProducerLinkage } from '../../../shared/agent-session/journal/agent-session-journal-types'
-import { isTopoWorkerStartTool } from '../../claude/background-tasks/claude-background-task-row-writer'
+import { isTopoWorkerStartTool } from '../../../shared/cli/topo-cli-invocations'
 import { claudeToolIdentity } from '../../claude/structured/journal/claude-structured-item-translation'
 
 /** Selected scalars and name memberships only: the last alias per parent, the floored highest attempt, the roster. */

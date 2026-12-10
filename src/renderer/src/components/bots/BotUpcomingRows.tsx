@@ -7,6 +7,7 @@ import {
   ArrowUpRight,
   CalendarClock,
   CirclePlay,
+  FlaskConical,
   Hourglass,
   Moon,
   Settings,
@@ -37,6 +38,7 @@ import {
   type NormalAutomationCardRow
 } from './bot-automation-row-membership'
 import { openBotAutomation } from './bot-automation-open'
+import { startBotAutomationPreview } from './bot-automation-preview'
 import { botAutomationWhen } from './bot-automation-when'
 import { botErrorMessage } from './bot-presentation'
 import { openBotSettings } from './bot-settings-open'
@@ -252,6 +254,12 @@ function AutomationRow({
                   label: t('bots.automations.runNow', 'Run now'),
                   onSelect: runNow,
                   disabled: starting || pending
+                },
+                {
+                  icon: <FlaskConical />,
+                  label: t('bots.automations.preview', 'Test run (read-only)'),
+                  onSelect: () => void startBotAutomationPreview(bot, automation.id),
+                  disabled: pending
                 },
                 toggle
               ],

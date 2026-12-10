@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import type { MobilePairingConnectionMode } from './mobile-pairing-connection-mode'
 import { RUNTIME_ACCESS_MODES } from './runtime-access-mode'
+import type { MobileRelayMintFailure } from '../relay/mobile-relay-mint-failure'
 
 export const PAIRING_CREATE_OFFER_METHOD = 'pairing.createOffer'
 
@@ -45,4 +46,10 @@ export type PairingCreateOfferResult =
       /** Terminal QR text for mobile offers; runtime clients paste the URL. */
       qr: string | null
     }
-  | { available: false; reason: string; guidance: string }
+  | {
+      available: false
+      reason: string
+      guidance: string
+      /** Why Topo Relay could not mint the invite, e.g. `relay_control_closed_4409`. */
+      relayFailure?: MobileRelayMintFailure
+    }

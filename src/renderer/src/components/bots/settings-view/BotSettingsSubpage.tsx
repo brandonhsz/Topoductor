@@ -2,6 +2,7 @@
 import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
+import { BotActionRulesSection } from '../../settings/bots/BotActionRulesSection'
 import { BotConnectorsSection } from '../../settings/bots/BotConnectorsSection'
 import { BotAgentSettings, BotPermissionSettings } from '../../settings/bots/BotGeneralSettings'
 import type { BotHome } from '../../settings/bots/bot-home-files'
@@ -11,6 +12,9 @@ import { BotSkillsSection } from '../../settings/bots/BotSkillsSection'
 import { BotMemoryBody, BotSoulBody } from '../../settings/bots/BotSoulAndMemoryBodies'
 import { BotTidyUpSection } from '../../settings/bots/BotTidyUpSection'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
+import { BotWorkerLimitGroup } from './BotWorkerLimitGroup'
+import { BotUsageSection } from '../../settings/bots/BotUsageSection'
+import { BotVersionsSection } from '../../settings/bots/BotVersionsSection'
 import { botFolderDisplay } from '../bot-presentation'
 import { BotComputerPage } from './BotComputerPage'
 import { BotMemoryTopicFiles } from './BotMemoryTopicFiles'
@@ -54,8 +58,19 @@ export function BotSettingsSubpage({
       return <BotAgentSettings bot={bot} update={update} />
     case 'permissions':
       return <BotPermissionSettings bot={bot} update={update} />
+    case 'action-rules':
+      return <BotActionRulesSection bot={bot} update={update} />
     case 'computer':
-      return <BotComputerPage bot={bot} folderPath={home?.folderPath ?? null} />
+      return (
+        <div className="flex flex-col gap-3.5">
+          <BotComputerPage bot={bot} folderPath={home?.folderPath ?? null} />
+          <BotWorkerLimitGroup bot={bot} update={update} />
+        </div>
+      )
+    case 'usage':
+      return <BotUsageSection bot={bot} />
+    case 'versions':
+      return <BotVersionsSection bot={bot} />
     case 'look-around':
       return <BotLookAroundSection bot={bot} update={update} />
     case 'tidy-up':

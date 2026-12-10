@@ -72,7 +72,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
       [
         '  "%SystemRoot%\\System32\\curl.exe" -sS -X POST',
         `"http://127.0.0.1:%TOPO_AGENT_HOOK_PORT%${CLAUDE_STATUSLINE_PATHNAME}"`,
-        '--connect-timeout 0.5 --max-time 1.5',
+        '--connect-timeout 0.5 --max-time 1.5 --noproxy "127.0.0.1"',
         '-H "Content-Type: application/x-www-form-urlencoded"',
         '-K "%TOPO_HOOK_CURL_CFG%"',
         '--data-urlencode "paneKey=%TOPO_PANE_KEY%"',
@@ -86,7 +86,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
       [
         '  "%SystemRoot%\\System32\\curl.exe" -sS -X POST',
         `"http://127.0.0.1:%TOPO_AGENT_HOOK_PORT%${CLAUDE_STATUSLINE_PATHNAME}"`,
-        '--connect-timeout 0.5 --max-time 1.5',
+        '--connect-timeout 0.5 --max-time 1.5 --noproxy "127.0.0.1"',
         '-H "Content-Type: application/x-www-form-urlencoded"',
         '-H "X-Topo-Agent-Hook-Token: %TOPO_AGENT_HOOK_TOKEN%"',
         '--data-urlencode "paneKey=%TOPO_PANE_KEY%"',

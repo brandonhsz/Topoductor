@@ -25,7 +25,8 @@
     "opencode": {
       "updateRequired": "OpenCode cannot safely start with a chosen model on this version. Update OpenCode to a supported release, or omit the model choice.",
       "invalidConfig": "OpenCode could not apply this model choice to the launch configuration. Check the OpenCode launch configuration and try again, or omit the model choice.",
-      "unsupportedLaunch": "OpenCode cannot apply this model choice to this launch. Start a fresh local terminal with supported launch arguments, or omit the model choice."
+      "unsupportedLaunch": "OpenCode cannot apply this model choice to this launch. Start a fresh local terminal with supported launch arguments, or omit the model choice.",
+      "notFound": "OpenCode could not be found. Install OpenCode or set the OpenCode command in Settings to its full path, or omit the model choice."
     }
   },
   "csv": {
@@ -1785,7 +1786,18 @@
       "inlineBlameKeywordBlame": "blame",
       "inlineBlameKeywordGit": "git",
       "inlineBlameKeywordAuthor": "author",
-      "inlineBlameKeywordAnnotation": "annotation"
+      "inlineBlameKeywordAnnotation": "annotation",
+      "defaultWorktreeHost": {
+        "title": "Default host for new worktrees",
+        "description": "Pre-selected in Run on when creating a worktree, if the project is set up there.",
+        "automatic": "Automatic",
+        "automaticDetail": "Follow active workspace",
+        "keywordHost": "default host",
+        "keywordRemote": "remote host",
+        "keywordRunOn": "run on",
+        "keywordSsh": "ssh",
+        "keywordServer": "server"
+      }
     },
     "openInApp": {
       "preset": {
@@ -1828,7 +1840,7 @@
       "fileChangedOnDisk": "{{file}} changed on disk.",
       "pictureCurrent": "Current picture",
       "agent": "Agent",
-      "agentModelDescription": "Used for bot conversations and automations. A new model applies to new conversations; the Home Chat keeps its current one.",
+      "agentModelDescription": "Used for bot conversations and automations. Model and option changes apply to existing Home Chats on their next message.",
       "permissions": "Permissions",
       "permissionsDescription": "The starting permission for new sessions. Anything beyond it asks in the session.",
       "active": "Active",
@@ -2145,7 +2157,60 @@
         "linkDiscord": "Link Discord",
         "notInstalled": "Not installed"
       },
-      "noDiscordBots": "No bots on Discord yet"
+      "noDiscordBots": "No bots on Discord yet",
+      "usage": {
+        "title": "Usage",
+        "last7": "Last 7 days",
+        "last30": "Last 30 days",
+        "description": "What {{name}} and its workers spent, estimated at API prices. Your plan may bill differently.",
+        "loading": "Reading usage…",
+        "trackingOff": "Usage tracking is off on this computer. Turn it on in Usage to see what this bot spends.",
+        "detail": "{{tokens}} tokens. Its own chats and runs: {{home}}. Workers: {{workers}}."
+      },
+      "actionRules": {
+        "title": "Action rules",
+        "merge": "Merge pull requests",
+        "mergeDetail": "gh pr merge, and merges through gh api",
+        "review": "Approve or request changes",
+        "reviewDetail": "gh pr review --approve or --request-changes",
+        "close": "Close issues and pull requests",
+        "closeDetail": "gh issue close, gh pr close",
+        "forcePush": "Force-push",
+        "forcePushDetail": "git push --force, -f or +branch",
+        "post": "Post messages and comments",
+        "postDetail": "Replies in Slack and other connectors, and comments on GitHub issues and pull requests",
+        "allow": "On its own",
+        "ask": "Ask me first",
+        "never": "Never",
+        "noneHeld": "Not limited",
+        "held": "{{count}} limited",
+        "description": "Topo checks each command {{name}} runs and stops the ones it recognizes. Ask me first waits for your approval, whatever its permission mode. A command built while it runs can still get past this check.",
+        "claudeOnly": "Only bots on Claude Code follow these rules. Switch its agent to Claude Code to use them."
+      },
+      "versions": {
+        "title": "Versions",
+        "soul": "Soul",
+        "tools": "Tools",
+        "automations": "Automations",
+        "byChat": "In {{chat}}",
+        "byClosedChat": "In a chat",
+        "byOutside": "Outside its chats",
+        "byRestore": "Restored",
+        "toolCount_one": "{{count}} tool",
+        "toolCount_other": "{{count}} tools",
+        "automationCount_one": "{{count}} automation",
+        "automationCount_other": "{{count}} automations",
+        "earliest": "Earliest saved",
+        "lines": "{{added}} lines added, {{removed}} removed",
+        "current": "(current)",
+        "restore": "Restore this version",
+        "redacted": "Saved with something secret-looking hidden, so it can’t be restored.",
+        "restoredMissing_one": "Restored. 1 deleted automation couldn’t come back.",
+        "restoredMissing_other": "Restored. {{count}} deleted automations couldn’t come back.",
+        "restored": "Restored. The version it replaced is kept.",
+        "description": "Topo saves {{name}}’s soul, tools and automations before and after each of its turns. Restoring keeps the version it replaces. Tool sign-ins and deleted automations don’t come back.",
+        "loading": "Reading versions…"
+      }
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -22652,6 +22717,7 @@
         "sendAgainToTryOnceMore": "Send your message again to try once more.",
         "couldNotStart": "{{agent}} couldn't start.",
         "couldNotRestart": "{{agent}} couldn't restart.",
+        "mcpServerFailed": "The {{server}} MCP server failed to connect. Reconnect it or remove it.",
         "cliTooOld": "Your {{agent}} CLI on {{host}} is {{installedVersion}}. Chats need {{minimumVersion}} or newer.",
         "startTimedOut": "{{agent}} took too long to start (no response to {{method}} after {{seconds}}s).",
         "startTimedOutKeepsHappening": "If this keeps happening, the computer running this chat may be overloaded.",
@@ -24827,7 +24893,36 @@
         "closeTooLarge": "Too large to draw notes on.",
         "goneNotAdded": "Notes on {{name}} weren’t added.",
         "closeAdds": "Added to your message when you close",
-        "closeAndAdd": "Close and add notes to message"
+        "closeAndAdd": "Close and add notes to message",
+        "captureFailed": "Couldn’t capture this frame. Pin again to retry.",
+        "openInEditor": "Open in editor",
+        "videoUnavailable": "This video can’t be played here.",
+        "videoLoading": "Loading video…",
+        "pause": "Pause",
+        "play": "Play",
+        "seek": "Position",
+        "speed": "Playback speed {{speed}}×",
+        "noLength": "Notes need a video with a known length.",
+        "videoControls": "Video controls",
+        "videoNotLocal": "Notes on video frames work for videos in workspaces on this computer, not on SSH hosts or paired servers.",
+        "zoomWhileAnnotating": "Notes go on the whole frame",
+        "seekValue": "{{time}} of {{duration}}",
+        "movedToFrame": "Showing the frame at {{time}}.",
+        "captureUnreadable": "Can’t read the video at this time.",
+        "closeBusy": "Busy adding other notes. Close again in a moment.",
+        "addingNotes": "Adding notes to the message…",
+        "seekValueNoted": "{{position}}, noted frame",
+        "smallFrame": "Widen the window for a sharper frame.",
+        "captureFull": "No room for another frame. Close to add these notes, then open the video again for more.",
+        "captureCovered": "Something is covering the frame. Move it away, then pin again.",
+        "capturing": "Capturing this frame…",
+        "notSeekable": "Notes need a seekable video.",
+        "videoNeedsDesktop": "Notes on video frames work in the desktop app.",
+        "videoAttached": "Notes on frames aren’t available for attached videos.",
+        "openInEditorAddsNotes": "Open in editor and add notes to message",
+        "copyNotes": "Copy notes",
+        "notesCopied": "Notes copied. Discard closes without adding them to the message.",
+        "notesCopyFailed": "Couldn’t copy the notes."
       },
       "media": {
         "remoteImageCopied": "Copied URL",
@@ -25640,8 +25735,23 @@
         "localOnlyNotice": "Low-level compatibility settings for troubleshooting. These settings are saved on this computer, not on {{host}}."
       },
       "mobile": {
-        "localOnlyNotice": "Control terminals and agents from your phone. These settings apply to this computer, not {{host}}.",
-        "pairingLocalOnlyNotice": "This QR code is for this computer, not {{host}}."
+        "remoteHostDescription": "Control terminals and agents on {{host}} from your phone.",
+        "remote": {
+          "title": "Pair a phone to {{host}}",
+          "overview": "Your phone connects directly to {{host}}.",
+          "offline": "{{host}} is offline. Reconnect to {{host}} to pair a phone.",
+          "updateRequired": "Update Topo on {{host}} to pair a phone from here.",
+          "terminalFallback": "Until then, run this in a terminal on {{host}}:",
+          "pathGroup": "How the phone reaches {{host}}",
+          "relayDescription": "Phone can be on cellular or any Wi‑Fi. Uses {{host}}’s Topo account.",
+          "localDescription": "Phone must be on the same network or Tailscale as {{host}}.",
+          "relaySignedOutTitle": "{{host}} needs to sign in to Topo for Relay.",
+          "signInWaiting": "Approve the sign-in in your browser. Confirmation code: {{code}}",
+          "signInHost": "Sign {{host}} in to Topo",
+          "relayNotEntitled": "Topo Relay isn’t included with the Topo account {{host}} is signed in to.",
+          "useRelay": "Use Relay",
+          "relayOnlyNote": "Relay only: {{host}} only listens on itself, so your phone connects through Topo Relay."
+        }
       },
       "repositoryHooks": {
         "availableEnvVars": "Available environment variables"
@@ -28738,7 +28848,10 @@
   "wslMove": {
     "entry": {
       "hostRow": "Move projects from this distro…",
-      "projectMenu": "Move to {{distro}} host…"
+      "projectMenu": "Move to {{distro}} host…",
+      "hostRowOffer_one": "{{count}} project opens this distro's files from Windows.",
+      "hostRowOffer_other": "{{count}} projects open this distro's files from Windows.",
+      "hostRowOfferMove": "Move projects…"
     },
     "blockers": {
       "title": "Before these projects can move",
@@ -31129,7 +31242,9 @@
       "nextAt": "next {{time}}",
       "deleting": "Deleting…",
       "deleteFailed": "Couldn’t delete {{name}}",
-      "deleteDescription": "Delete <name/> and its run history."
+      "deleteDescription": "Delete <name/> and its run history.",
+      "preview": "Test run (read-only)",
+      "previewStarted": "Test run started. It can only read, and it reports what it would do."
     },
     "access": {
       "thisComputer": "this computer",
@@ -33197,7 +33312,10 @@
       "boundProject": "Bound project",
       "boundProjectDetail": "Optional. Leave unset to keep this bot as a standalone folder bot.",
       "standaloneBot": "None (standalone)",
-      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs."
+      "secretGrantDetail": "Allow this bot to use this project secret during owner-approved runs.",
+      "workersAtOnce": "Workers at once",
+      "workersAtOnceFoot": "Counted on each computer apart. At the limit, Topo refuses a new worker and tells the bot which paired computers have room for work not tied to an item.",
+      "noLimit": "No limit"
     },
     "items": {
       "activity": {
@@ -33357,7 +33475,32 @@
         "cancel": "Cancel",
         "done": "Done",
         "more": "More",
-        "select": "Select {{title}}"
+        "select": "Select {{title}}",
+        "waitingOn": {
+          "ciChecks": "CI checks",
+          "githubActionsBuild": "GitHub Actions build",
+          "deploy": "deploy",
+          "prMerge": "PR merge",
+          "prClose": "PR close",
+          "prReview": "PR review",
+          "githubReply": "GitHub reply",
+          "prUpdate": "PR update",
+          "githubIssue": "GitHub issue",
+          "securityAlert": "security alert",
+          "githubEvent": "GitHub event",
+          "slackReply": "Slack reply",
+          "slackReaction": "Slack reaction",
+          "linearIssue": "Linear issue",
+          "email": "email",
+          "calendarEvent": "calendar event",
+          "webhook": "webhook",
+          "event": "event",
+          "automation": "automation"
+        },
+        "waitingOnReminder": "Waiting on reminder",
+        "waitingOnUntil": "Waiting on {{what}} · until {{when}}",
+        "waitingOnReminderAt": "Waiting on reminder · {{when}}",
+        "waitingOnEvent": "Waiting on {{what}}"
       },
       "selected": "{{count}} selected",
       "stale": {
@@ -33730,7 +33873,7 @@
     "sharingPage": {
       "teammates": "Teammates",
       "add": "Add",
-      "copyLink": "Copy link",
+      "copyLink": "Share a copy",
       "createCopyLink": "Create copy link",
       "anyoneCanCopy": "Anyone with the link can make a copy",
       "linkActions": "Link actions",
@@ -33857,6 +34000,14 @@
         "one": "{{bots}} answers on Discord now. It stops until you sign in as @{{username}} again.",
         "many": "{{bots}} answer on Discord now. They stop until you sign in as @{{username}} again."
       }
+    },
+    "metrics": {
+      "title": "Last 7 days",
+      "runs": "Runs",
+      "failed": "{{count}} failed",
+      "chats": "Active chats",
+      "spend": "Spend",
+      "untracked": "Not tracked"
     }
   },
   "plugins": {
@@ -34384,6 +34535,9 @@
       "needAttention_other": "{{count}} need attention",
       "busy": "Busy",
       "busyOn": "Busy: {{names}}"
+    },
+    "plugins": {
+      "unavailableOnPage": "Not available on this page"
     }
   },
   "remoteDesktop": {

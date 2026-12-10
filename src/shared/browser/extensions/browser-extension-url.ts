@@ -1,4 +1,3 @@
-import '../../topo-profiles/constants'
 import { TOPO_BROWSER_BLANK_URL } from '../browser-blank-page'
 import { normalizeBrowserNavigationUrl } from '../navigation/browser-url'
 

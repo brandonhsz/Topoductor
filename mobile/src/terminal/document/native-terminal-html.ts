@@ -16,11 +16,16 @@ export function xtermWebViewSource(start: {
   textScale: number
   fontStyle: TerminalFontStyle
   shown: boolean
+  webgl?: boolean
 }) {
   const startValues =
     `window.__topoTerminalTextScale = ${JSON.stringify(start.textScale)};\n` +
     `window.__topoTerminalFontStyle = ${JSON.stringify(start.fontStyle)};\n` +
     `window.__topoTerminalShown = ${JSON.stringify(start.shown)};\n`
+  const webglInit =
+    typeof start.webgl === 'boolean'
+      ? `window.__topoTerminalWebgl = ${JSON.stringify(start.webgl)};\n`
+      : ''
   const fontCss = terminalBundledFontCss(start.fontStyle.font)
   const shell = fontCss
     ? TERMINAL_HTML_DOCUMENT_SHELL.replace(
@@ -28,7 +33,8 @@ export function xtermWebViewSource(start: {
         () => `<style data-topo-terminal-font="${start.fontStyle.font}">${fontCss}</style>\n</head>`
       )
     : TERMINAL_HTML_DOCUMENT_SHELL
+  const headValues = `${startValues}${webglInit}`
   return {
-    html: [shell, startValues, TERMINAL_DOCUMENT_SCRIPT, TERMINAL_HTML_DOCUMENT_CLOSE].join('')
+    html: [shell, headValues, TERMINAL_DOCUMENT_SCRIPT, TERMINAL_HTML_DOCUMENT_CLOSE].join('')
   }
 }
