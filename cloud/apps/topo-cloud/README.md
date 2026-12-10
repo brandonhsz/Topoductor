@@ -20,6 +20,9 @@ producers on the same delivery queue.
 | `TOPO_CONNECTOR_POLL_HOLD_MS` | optional | How long an empty poll is held, checking for work. Default `8000`, at most `25000`. |
 | `TOPO_CONNECTOR_POLL_CHECK_MS` | optional | How often a held poll checks for work. Default `1000`. |
 | `TOPO_CONNECTOR_POLL_PAUSE_MS` | optional | The `pausedForMs` an empty poll answers with: how long the desktop waits before polling again. Default `5000`; `0` sends none. |
+| `GITHUB_APP_ID`, `GITHUB_APP_SLUG`, `GITHUB_APP_CLIENT_ID`, `GITHUB_APP_CLIENT_SECRET`, `GITHUB_APP_PRIVATE_KEY`, `GITHUB_APP_WEBHOOK_SECRET` | for GitHub | The Topo GitHub app ([docs/github-app-setup.md](docs/github-app-setup.md)). GitHub is on only when all six and `TOPO_CLOUD_SECRET_KEY` are set; otherwise every GitHub route answers a bare `404`. |
+| `TOPO_CLOUD_GITHUB` | optional | `0` switches GitHub off. |
+| `TOPO_GITHUB_MENTION` | optional | Another `@name` that asks a bot, beside `@topo-bots` and `@<slug>`. |
 
 ## Run locally
 
@@ -213,3 +216,41 @@ it appears; bodies over 256 KiB are kept cut, as text. Envelopes are kept 7 days
 The run start (`…/start`) is granted once per call under the same caps, or answered
 `{ started: false, retryAt }`. Refusal bursts and a reached cap send the host one `webhook_notice`
 an hour.
+
+## GitHub
+
+One GitHub App per cloud ([docs/github-app-setup.md](docs/github-app-setup.md)). Installation tokens
+come from an RS256 app JWT (issuer: the client ID) and are cached until 5 minutes before they expire;
+people sign in with the app's OAuth web flow (PKCE), and their tokens are sealed under
+`TOPO_CLOUD_SECRET_KEY`.
+
+Connector routes (connector token): `GET /v1/connector/github/state`, `POST …/connect`,
+`POST …/connect/redeem`, `DELETE …/link[?userId=]`, `PUT …/default-bot`, `GET …/users?q=`, and the
+cross-source `POST /v1/connector/replies`, `POST /v1/connector/actions`, `GET /v1/connector/links`,
+`DELETE /v1/connector/links/:source/:workspaceId/:userId`, which dispatch by source
+(`src/connector/connector-source-handlers.ts`). Public: `GET /v1/github/callback` (OAuth and
+installation return) and `POST /v1/github/webhook` (`X-Hub-Signature-256`, each `X-GitHub-Delivery`
+taken once, kept 7 days).
+
+A webhook becomes, for each host that lists `trigger` and a matching GitHub rule (the contract's
+`matchesTrigger`), a `trigger` delivery; `@topo-bots <bot> …` from the bot's owner or someone on its
+Who can ask becomes a `start` (or `send` on the bot's thread for that issue or pull request), with 👀
+once its machine takes it; and a linked author's pull request event becomes a `pr_event` for a
+machine listing `prEvents`. The hello answer adds `actions`, `refs`, `places`, `review` and the
+`triggers.*` features GitHub serves.
+
+| GitHub event | Triggers |
+| --- | --- |
+| `issues` opened / closed / labeled / assigned | `issue_opened`, `issue_closed`, `labeled`, `assigned` (to the owner) |
+| `issue_comment` created | `comment`, `mentioned` (the owner's login) |
+| `pull_request` opened / synchronize / closed / ready_for_review / labeled / assigned / review_requested | `pr_opened`, `pr_pushed`, `pr_merged` or `pr_closed`, `pr_ready`, `labeled`, `assigned`, `review_requested` (the owner) |
+| `pull_request_review` submitted | `review`, `mentioned` |
+| `pull_request_review_comment` created | `review_comment`, `mentioned` |
+| `check_run`, `check_suite`, `status` | `ci_failed` (once per commit); for a followed pull request, its checks and mergeability read back: `ci_passed`, `ci_finished` (`result=passed\|failed`), `pr_conflicted` |
+| `workflow_run` completed | `workflow_finished` (`run=` one run) |
+| `deployment_status` final | `deploy_finished` |
+| `dependabot_alert`, `code_scanning_alert`, `secret_scanning_alert` created | `security_alert` |
+| `installation`, `installation_repositories` | kept as the app's installations |
+
+Events by the app itself, or posted through another GitHub App, start nothing.
+
