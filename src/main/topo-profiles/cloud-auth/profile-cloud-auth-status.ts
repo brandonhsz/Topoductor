@@ -18,7 +18,7 @@ export function getTopoProfileAuthStatusFromProfile(
 ): MobileRelayAuthStatus {
   const configState = getTopoCloudAuthConfig()
   const status = cloudAuthStatus(active, userDataPath, configState)
-  return configState.configured && configState.config.relayAuthMode === 'host-key'
+  return configState.configured && configState.config.relayAuthMode !== 'cloud-session'
     ? { ...status, relaySelfHosted: true }
     : status
 }

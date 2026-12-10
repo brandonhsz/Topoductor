@@ -15,12 +15,16 @@ export function createRelayArtifactStoreToken(
 ): () => Promise<string | null> {
   const { authConfig, userDataPath } = options
   const onDemand = new RelayTokenOnDemand({
+    // Why auto stays on the host key: the store keys artifacts by token identity, which the
+    // solo artifact store only verifies for the relay's own host-key tokens.
     activeToken: () => {
       const broker = relay.activeBroker()
-      return broker instanceof RelaySessionBroker ? broker.relayToken : null
+      return authConfig.relayAuthMode !== 'auto' && broker instanceof RelaySessionBroker
+        ? broker.relayToken
+        : null
     },
     mint: async () => {
-      if (authConfig.relayAuthMode === 'host-key') {
+      if (authConfig.relayAuthMode !== 'cloud-session') {
         return exchangeRelayHostKeyAuthorization({ relayUrl: authConfig.relayDirectorUrl, keypair })
       }
       const context = await readRelayAuthContext(authConfig, userDataPath)

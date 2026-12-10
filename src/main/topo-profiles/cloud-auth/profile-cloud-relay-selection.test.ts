@@ -12,11 +12,21 @@ describe('relay selection', () => {
     })
   })
 
-  it('uses a build’s self-hosted relay with host-key auth', () => {
+  it('uses a build’s self-hosted relay with the account session, else the host key', () => {
     expect(resolveRelay({}, false, `${SOLO}/`)).toEqual({
       relayDirectorUrl: SOLO,
-      relayAuthMode: 'host-key'
+      relayAuthMode: 'auto'
     })
+  })
+
+  it('lets TOPO_RELAY_AUTH pin one auth mode for the build relay', () => {
+    expect(resolveRelay({ TOPO_RELAY_AUTH: 'host-key' }, false, SOLO).relayAuthMode).toBe(
+      'host-key'
+    )
+    expect(resolveRelay({ TOPO_RELAY_AUTH: 'cloud-session' }, false, SOLO).relayAuthMode).toBe(
+      'cloud-session'
+    )
+    expect(resolveRelay({ TOPO_RELAY_AUTH: 'nonsense' }, false, SOLO).relayAuthMode).toBe('auto')
   })
 
   it('lets TOPO_RELAY_URL replace the build relay, with the auth it names', () => {
