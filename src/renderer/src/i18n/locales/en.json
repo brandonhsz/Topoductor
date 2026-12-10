@@ -3125,7 +3125,18 @@
       "missesTitle": "Searches that found nothing",
       "missesFoot": "What agents looked for and didn’t find. Add a page for it; if the page exists under other words, keyword search is falling short.",
       "forgotten": "Forgot “{{title}}”",
-      "promoteNeedsWorkspace": "Open a workspace with an agent first."
+      "promoteNeedsWorkspace": "Open a workspace with an agent first.",
+      "constellation": {
+        "open": "View as stars",
+        "brain": "Brain",
+        "galaxy": "Galaxy",
+        "planet": "Planet",
+        "count": "{{count}} pages",
+        "waiting": "{{count}} waiting",
+        "figure": "Figure",
+        "empty": "Every page you save becomes a star here.",
+        "spin": "Turn slowly"
+      }
     }
   },
   "menu": {
