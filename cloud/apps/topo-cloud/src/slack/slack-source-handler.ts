@@ -5,7 +5,7 @@ import {
   listSlackAccessRequests,
   redeemSlackAccessRequest
 } from './slack-access-requests'
-import { isSlackInput, slackAction, slackCapabilities } from './slack-actions'
+import { isSlackInput, slackAction, slackCapabilities, slackPlaces } from './slack-actions'
 import { setSlackBotAvatar } from './slack-bot-avatar'
 import { postSlackBotMessage, postSlackReply } from './slack-bot-posts'
 import { SLACK_CLOUD_FEATURES, slackSealingKey } from './slack-config'
@@ -19,6 +19,7 @@ export const slackSourceHandler: ConnectorSourceHandler = {
   act: slackAction,
   ownsActionInput: isSlackInput,
   capabilities: slackCapabilities,
+  places: slackPlaces,
   links: { list: listSlackLinks, unlink: unlinkSlack },
   accessRequests: {
     list: listSlackAccessRequests,

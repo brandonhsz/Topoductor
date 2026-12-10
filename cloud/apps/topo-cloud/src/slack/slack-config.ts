@@ -42,12 +42,13 @@ export function slackWebBase(env: NodeJS.ProcessEnv = process.env): string {
 }
 
 // The hello features Slack serves (connector-cloud-features.ts lists them while it is on): a bot's
-// own app in several workspaces, the shared verbs on the actions route, refs and people in rules, a
-// rule's thread binding, and mentions on sends.
+// own app in several workspaces, the shared verbs and its workspaces (places) on the actions route,
+// refs (whole workspaces too) and people in rules, a rule's thread binding, and mentions on sends.
 export const SLACK_CLOUD_FEATURES = [
   'slack.teams',
   'actions',
   'refs',
+  'places',
   'triggers.people',
   'triggers.except',
   'triggers.inThread',

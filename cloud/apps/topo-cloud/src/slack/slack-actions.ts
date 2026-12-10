@@ -1,5 +1,5 @@
 // The shared verbs (connector.act) in Slack, as the bot's own app: find, check, read, post, react,
-// edit, delete and capabilities, behind `topo slack …`.
+// edit, delete, capabilities and places, behind `topo slack …`.
 import {
   CONNECTOR_USER_CONTAINER,
   CONNECTOR_WORKSPACE_CONTAINER,
@@ -8,7 +8,8 @@ import {
   parseConnectorRef,
   type ConnectorActionRequest,
   type ConnectorActionResponse,
-  type ConnectorSourceCapabilities
+  type ConnectorSourceCapabilities,
+  type ConnectorWorkspaceView
 } from '@topo-cloud/connector-contract'
 import { randomBytes } from 'node:crypto'
 import type { ConnectorCaller } from '../connector/connector-tokens'
@@ -397,6 +398,11 @@ async function find(caller: ConnectorCaller, request: ConnectorActionRequest): P
     throw new Refusal('no_query', 'Find needs a name, link or @person.')
   }
   const parsed = parseConnectorRef(query)
+  if (parsed?.source === 'slack' && isWorkspaceRef(parsed)) {
+    // A whole workspace, as a rule's place: one the bot's app is installed in.
+    const app = await appFor(caller, request.botId, parsed.workspaceId)
+    return { matches: [{ ...workspaceView(app), exact: true }] }
+  }
   if (parsed || SLACK_LINK.test(query)) {
     const place = await resolvePlace(caller, request)
     return {
@@ -470,6 +476,37 @@ async function editOrDelete(place: Place, request: ConnectorActionRequest): Prom
   }
 }
 
+const workspaceView = (app: SlackBotApp) => ({
+  ref: formatConnectorRef({
+    source: 'slack',
+    workspaceId: app.teamId,
+    containerId: CONNECTOR_WORKSPACE_CONTAINER
+  }),
+  label: app.teamName ?? app.teamId
+})
+
+/** Each workspace the bot's app is installed in, with its channels as places. */
+export async function slackPlaces(
+  caller: ConnectorCaller,
+  botId: string
+): Promise<ConnectorWorkspaceView[]> {
+  const views: ConnectorWorkspaceView[] = []
+  for (const app of await installedApps(caller, botId)) {
+    const channels = await listChannels(app).catch(() => [])
+    views.push({
+      source: 'slack',
+      ...workspaceView(app),
+      places: channels.map((channel) => ({
+        ref: slackRef(app.teamId, channel.id),
+        label: `#${channel.name}`,
+        key: channel.id,
+        exact: true as const
+      }))
+    })
+  }
+  return views
+}
+
 const YES = { status: 'yes', actor: 'bot' } as const
 
 /** The bot's Slack capabilities, one entry per workspace its app is installed in. */
@@ -479,14 +516,7 @@ export async function slackCapabilities(
 ): Promise<ConnectorSourceCapabilities[]> {
   return (await installedApps(caller, botId)).map((app) => ({
     source: 'slack' as const,
-    workspace: {
-      ref: formatConnectorRef({
-        source: 'slack',
-        workspaceId: app.teamId,
-        containerId: CONNECTOR_WORKSPACE_CONTAINER
-      }),
-      label: app.teamName ?? app.teamId
-    },
+    workspace: workspaceView(app),
     verbs: {
       reply: YES,
       react: YES,
@@ -515,6 +545,8 @@ export async function slackAction(
     switch (request.verb) {
       case 'capabilities':
         return done({ sources: await slackCapabilities(caller, request.botId) })
+      case 'places':
+        return done({ workspaces: await slackPlaces(caller, request.botId) })
       case 'find':
         return done(await find(caller, request))
       case 'check':

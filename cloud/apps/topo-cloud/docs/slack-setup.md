@@ -15,8 +15,9 @@ host's replies and verbs as the bot.
 | `SLACK_CLIENT_ID`, `SLACK_CLIENT_SECRET` | no | The Sign in with Slack app (below). Without them, Sign in with Slack is off; bots still work. |
 
 Slack is on when the secret key is valid, the public URL is set and `TOPO_CLOUD_SLACK` isn't `0`.
-Off, hello answers leave out `slack.teams`, `actions`, `refs`, `triggers.people`,
-`triggers.except`, `triggers.inThread` and `sends.mentioned`, and the Slack routes answer
+Off, hello answers leave out `slack.teams` and `sends.mentioned` (and the shared `actions`, `refs`,
+`places` and `triggers.*` features, unless GitHub or Linear is on: see the README's Hello features),
+and the Slack routes answer
 `503 slack_unavailable` (Sign in with Slack: a bare `404`, which the desktop reads as off).
 
 ## What the owner registers

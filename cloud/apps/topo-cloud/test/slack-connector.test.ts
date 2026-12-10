@@ -553,6 +553,32 @@ describe('events', () => {
     expect(slack.posted.at(-1)!.text).toContain('chose *Allow*')
   })
 
+  it('matches a whole workspace as a rule’s place (places)', async () => {
+    const rule = (id: string, team: string) => ({
+      id,
+      automationId: `a-${id}`,
+      botId: 'bot-1',
+      source: 'slack',
+      event: 'message',
+      in: [`slack:${team}:workspace`],
+      graceMinutes: 5
+    })
+    const { host, app } = await installedBot({
+      features: ['answer', 'trigger'],
+      triggers: [rule('r-here', TEAM), rule('r-elsewhere', 'TOTHER')]
+    })
+    await slack.sendEvent(app, {
+      type: 'message',
+      channel_type: 'channel',
+      user: OWNER,
+      text: 'anything',
+      ts: slack.nextTs(),
+      channel: 'C0DEPLOYS'
+    })
+    const deliveries = await pollDeliveries(host)
+    expect(deliveries.map((delivery) => delivery.triggerId)).toEqual(['r-here'])
+  })
+
   it('matches each host’s rules: in=, contains=, except= and on=mine', async () => {
     const rules = [
       {
@@ -672,6 +698,34 @@ describe('the bot’s verbs', () => {
         ]
       }
     })
+    // A bare name no source claims is looked up in every source; refs (of=place) mark exact ones.
+    expect((await act('find', 'general', { of: 'place' })).json).toEqual(found.json)
+
+    const places = await act('places', undefined)
+    expect(places.json).toMatchObject({
+      ok: true,
+      result: {
+        workspaces: [
+          {
+            source: 'slack',
+            ref: `slack:${TEAM}:workspace`,
+            label: 'Acme',
+            places: expect.arrayContaining([
+              { ref: `slack:${TEAM}:C0GENERAL`, label: '#general', key: 'C0GENERAL', exact: true }
+            ])
+          }
+        ]
+      }
+    })
+    expect((await act('find', `slack:${TEAM}:workspace`, { of: 'place' })).json).toEqual({
+      ok: true,
+      result: { matches: [{ ref: `slack:${TEAM}:workspace`, label: 'Acme', exact: true }] }
+    })
+    expect((await act('find', 'slack:TOTHER:workspace')).json).toMatchObject({
+      ok: false,
+      refusal: 'not_installed'
+    })
+
     const person = await act('find', '@max member')
     expect(person.json).toMatchObject({
       ok: true,
