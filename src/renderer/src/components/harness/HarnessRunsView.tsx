@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { ExternalLink, Loader2, Square, Trash2 } from 'lucide-react'
+import { ExternalLink, Loader2, Play, Square, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Textarea } from '@/components/ui/textarea'
 import { cn } from '@/lib/class-names'
@@ -13,6 +13,7 @@ import type {
   HarnessRunStep,
   HarnessRunSummary
 } from '../../../../shared/harness/harness-run-types'
+import { isHarnessRunResumable } from '../../../../shared/harness/harness-run-resume'
 import {
   HarnessFlowCanvas,
   type HarnessCanvasSelection,
@@ -245,14 +246,26 @@ function RunDetail({ run }: { run: HarnessRun }): React.JSX.Element {
                 {t('components.harness.stop', 'Stop')}
               </Button>
             ) : (
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={() => void window.api.harness.deleteRun(run.id)}
-              >
-                <Trash2 />
-                {t('components.harness.deleteRun', 'Delete run')}
-              </Button>
+              <>
+                {isHarnessRunResumable(run) ? (
+                  <Button
+                    variant="outline"
+                    size="xs"
+                    onClick={() => void window.api.harness.resumeRun(run.id)}
+                  >
+                    <Play />
+                    {t('components.harness.resumeRun', 'Resume')}
+                  </Button>
+                ) : null}
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => void window.api.harness.deleteRun(run.id)}
+                >
+                  <Trash2 />
+                  {t('components.harness.deleteRun', 'Delete run')}
+                </Button>
+              </>
             )}
           </div>
         </div>

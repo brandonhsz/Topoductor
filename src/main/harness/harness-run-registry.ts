@@ -13,7 +13,10 @@ type HarnessCaller = { sessionId: string | null; worktreeId: string | null }
 export type HarnessChatRuns = {
   list: () => Promise<HarnessRunSummary[]>
   start: (request: HarnessRunStartRequest) => Promise<HarnessRun>
-  findChatRun: (caller: HarnessCaller) => Promise<HarnessRun | null>
+  findChatRun: (
+    caller: HarnessCaller,
+    options?: { resumeInterrupted?: boolean }
+  ) => Promise<HarnessRun | null>
   bindChatSession: (runId: string, sessionId: string) => void
   completeChat: (runId: string, completion: HarnessChatCompletion) => boolean
   completeSubagent: (runId: string, prompt: string, output: string) => HarnessSubagentResult

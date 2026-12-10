@@ -86,6 +86,8 @@ export type HarnessStepRuntime = {
   awaitChat: (step: HarnessRunStep, task: HarnessChatTaskRequest) => Promise<HarnessChatCompletion>
   /** Null means the person chose to skip the failed step. */
   runAgentStep: (request: AgentStepRequest) => Promise<AgentStepResult | null>
+  /** Steps the node finished before Topo quit in the visit a resume runs again. */
+  takeResumedSteps?: (nodeId: string) => HarnessRunStep[]
   /** Stops the run; always throws so the caller unwinds. */
   stopRun: () => never
   touch: () => void

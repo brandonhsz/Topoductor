@@ -24784,6 +24784,7 @@
       },
       "stop": "Detener",
       "deleteRun": "Eliminar ejecución",
+      "resumeRun": "Reanudar",
       "timeline": "Todos los pasos",
       "showAll": "Ver todos",
       "noSteps": "Este nodo todavía no ha corrido.",

@@ -1,4 +1,4 @@
-import { BrowserWindow, ipcMain } from 'electron'
+import { app, BrowserWindow, ipcMain } from 'electron'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../shared/harness/harness-flow-normalize'
 import type { HarnessDecisionAnswer } from '../../../shared/harness/harness-run-types'
@@ -96,6 +96,8 @@ export function registerHarnessHandlers(runtime: TopoRuntimeService): void {
     closeHarnessTablessSession
   )
   setHarnessRunService(runs)
+  // A save still debounced at quit would lose the steps a resume starts from.
+  app.on('will-quit', () => runs.flush())
   ipcMain.handle('harness:listFlows', (_event, repoId: unknown) =>
     listHarnessFlows(typeof repoId === 'string' && repoId ? repoId : null)
   )
@@ -142,5 +144,6 @@ export function registerHarnessHandlers(runtime: TopoRuntimeService): void {
     runs.answer(id(runId), decisionAnswer(answer))
   })
   ipcMain.handle('harness:stopRun', (_event, runId: unknown) => runs.stop(id(runId)))
+  ipcMain.handle('harness:resumeRun', (_event, runId: unknown) => runs.resume(id(runId)))
   ipcMain.handle('harness:deleteRun', (_event, runId: unknown) => runs.delete(id(runId)))
 }

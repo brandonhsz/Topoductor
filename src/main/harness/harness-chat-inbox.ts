@@ -51,12 +51,13 @@ export class HarnessChatInbox {
 
   constructor(
     private readonly run: HarnessRun,
-    private readonly touch: () => void
+    private readonly touch: () => void,
+    private readonly idPrefix = run.id
   ) {}
 
   open(step: HarnessRunStep, request: HarnessChatTaskRequest): Promise<HarnessChatCompletion> {
     const { delivery = 'self', ...fields } = request
-    const id = `${this.run.id}-c${++this.counter}`
+    const id = `${this.idPrefix}-c${++this.counter}`
     const task: HarnessChatTask = {
       ...fields,
       id,
