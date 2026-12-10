@@ -2210,7 +2210,11 @@
         "restored": "Restored. The version it replaced is kept.",
         "description": "Topo saves {{name}}’s soul, tools and automations before and after each of its turns. Restoring keeps the version it replaces. Tool sign-ins and deleted automations don’t come back.",
         "loading": "Reading versions…"
-      }
+      },
+      "notifyWorkerStarted": "Worker started",
+      "notifyWorkerStartedDescription": "A toast in Topo when the bot starts a worker.",
+      "notifyWorkerFinished": "Worker finished",
+      "notifyWorkerFinishedDescription": "A toast in Topo when one of the bot’s workers finishes."
     },
     "windowMaterial": {
       "description": "What shows behind translucent terminals. Requires restart.",
@@ -33824,7 +33828,9 @@
       "accessAsked": "{{person}} asked to use {{bot}}",
       "webhookNeedsLook": "{{bot}}'s webhook needs a look",
       "webhookRefusals": "\"{{automation}}\" refused {{refused}} calls in the last 10 minutes. If you don't expect them, pause it.",
-      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it."
+      "webhookHourlyCap": "\"{{automation}}\" reached its {{limit}} runs an hour; more calls wait. To stop them, pause it.",
+      "workerStarted": "{{bot}} started a worker",
+      "workerFinished": "{{bot}}'s worker finished"
     },
     "tools": {
       "pasteInvalid": "The paste is invalid.",
@@ -34042,6 +34048,12 @@
       "chats": "Active chats",
       "spend": "Spend",
       "untracked": "Not tracked"
+    },
+    "workerToast": {
+      "started": "{{bot}} started a worker",
+      "finished": "{{bot}}’s worker finished",
+      "failed": "{{bot}}’s worker failed",
+      "open": "Open"
     }
   },
   "plugins": {

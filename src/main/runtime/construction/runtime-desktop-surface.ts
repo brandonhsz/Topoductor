@@ -35,6 +35,8 @@ export type RuntimeDesktopSurface = {
     /** What a click opens; absent opens nothing beyond the app. */
     target?: { worktreeId: string; paneKey?: string; surface?: 'terminal' | 'agent-session' }
   }): boolean
+  /** Whether one of this app's windows has focus. Absent where there is no desktop. */
+  hasFocusedWindow?(): boolean
   /** Sends to every open renderer window. Absent where there is no desktop. */
   sendToRenderers?(channel: string, payload: unknown): void
   /** Whether this window is open; its renderer may already be gone during teardown. */

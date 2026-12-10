@@ -98,6 +98,8 @@ export const TEAMMATE_CLIENT_EVENT_DECISIONS: { [T in RuntimeClientEvent['type']
   mcpServersChanged: 'drop',
   browserProfilesChanged: 'drop',
   workspaceCleanupRunFinished: 'drop',
+  // The owner's own bots' workers.
+  botWorkerNotice: 'drop',
   peerMailReturned: 'drop',
   sidebarInputsChanged: 'drop',
   notificationAttentionAcknowledged: 'drop',

@@ -99,7 +99,11 @@ export const BotNotificationsSchema = lazyZodSchema(() =>
   z.object({
     needsPermission: z.boolean(),
     taskComplete: z.boolean(),
-    couldNotFinish: z.boolean()
+    couldNotFinish: z.boolean(),
+    /** A toast when it starts a worker; absent reads as on. */
+    workerStarted: z.boolean().optional(),
+    /** A toast when one of its workers finishes; absent reads as off. */
+    workerFinished: z.boolean().optional()
   })
 )
 

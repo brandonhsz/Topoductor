@@ -2,6 +2,7 @@ import { PluginUpdateReviewHost } from './components/plugins/dialogs/PluginUpdat
 import { useCallback, useEffect, useLayoutEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { Toaster } from '@/components/ui/sonner'
+import { BotWorkerToaster } from '@/components/bots/BotWorkerToaster'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { ConfirmationDialogProvider } from './components/dismiss/confirmation/confirmation-dialog'
 import { BrowserWebAuthnAccountDialog } from './components/browser-pane/page-prompts/browser-webauthn-account-dialog'
@@ -163,6 +164,7 @@ function App(): React.JSX.Element {
           <Toaster closeButton toastOptions={{ className: 'font-sans text-sm' }} />,
           document.body
         )}
+        {createPortal(<BotWorkerToaster />, document.body)}
       </TooltipProvider>
       {!managedAuthBlocked && (
         <>

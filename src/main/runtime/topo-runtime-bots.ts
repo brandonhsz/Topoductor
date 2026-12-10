@@ -38,6 +38,7 @@ import { BotChatTreeWorkerCache } from '../bots/bot-chat-tree-worker-cache'
 import { pairedBotRosterCache } from '../bots/paired-bot-rosters'
 import type { DispatchRowChange } from './orchestration/db/worker-status-notice'
 import { runtimeBotItems } from '../bots/runtime-bot-items'
+import { runtimeBotWorkerNotices } from '../bots/runtime-bot-worker-notices'
 import { botItemOfReport } from '../bots/bot-item-report-fact'
 import { botItemOwnerOfMail } from '../bots/bot-item-owner-admission'
 import { UnsettledBotSessions } from '../bots/bot-unsettled-sessions'
@@ -232,6 +233,11 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
 
   protected override structuredMailReportItem = botItemOfReport(this.botItems)
 
+  /** A toast in each window as a bot's chat starts (or finishes) a worker. */
+  private readonly botWorkerNotices = runtimeBotWorkerNotices(this, (notice) =>
+    this.emitClientEvent({ type: 'botWorkerNotice', notice })
+  )
+
   /** Called while fields initialize, so an override must not read its own class's fields. Its worker
    *  entry is build output; test runtimes run the same handler in process instead. */
   protected createBotsDbWorkerClient(): BotsDbWorkerClient {
@@ -369,6 +375,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
 
   protected botDispatchChanged(dispatchId: string | null, change: DispatchRowChange): void {
     this.botChatTreeWorkers.rowChanged(dispatchId, change)
+    this.botWorkerNotices.dispatchChanged(dispatchId, change)
     this.botItems.workersWritten(dispatchId === null ? [] : [dispatchId], change === 'deleted')
     if (change !== 'deleted') {
       this.botItems.dispatchChanged(dispatchId)
