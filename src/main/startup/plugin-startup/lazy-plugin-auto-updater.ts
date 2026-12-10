@@ -116,7 +116,7 @@ export class LazyPluginAutoUpdater {
                 return settings.pluginSystemEnabled === true && isPluginAutoUpdateOn(settings)
               },
               refreshCatalogs: () => marketplace.refreshAll(),
-              refreshKillList: () => core.pluginKillListService?.refresh() ?? Promise.resolve(),
+              refreshKillList: () => Promise.resolve(),
               approve: (pluginKey, reviewedFingerprint) =>
                 applyPluginConsent({
                   store,

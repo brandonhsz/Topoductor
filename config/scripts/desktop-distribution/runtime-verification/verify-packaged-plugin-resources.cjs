@@ -74,7 +74,6 @@ function verifyPackagedPluginResources(resourcesDir) {
     throw new Error(`[verify-packaged-plugin-resources] missing launch directory at ${launchRoot}`)
   }
   const index = readJsonFile(join(launchRoot, 'bundled-plugins.json'), 'bundled plugin index')
-  readJsonFile(join(launchRoot, 'orca-marketplace.json'), 'marketplace index')
   // An empty index is valid: a release may ship no bundled plugins.
   if (index?.version !== 1 || !Array.isArray(index.plugins)) {
     throw new Error('[verify-packaged-plugin-resources] bundled plugin index is invalid')

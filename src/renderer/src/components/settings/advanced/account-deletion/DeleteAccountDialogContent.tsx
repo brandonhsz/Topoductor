@@ -38,7 +38,7 @@ export function AccountDeletionBlockersBox({
           </p>
           <Button asChild variant="outline" size="xs" className="shrink-0">
             <a href={ACCOUNT_DELETION_SUPPORT_MAILTO}>
-              {t('settings.deleteAccount.blocker.emailSupport', 'Email help@stably.ai')}
+              {t('settings.deleteAccount.blocker.emailSupport', 'Email support@topo.dev')}
             </a>
           </Button>
         </div>

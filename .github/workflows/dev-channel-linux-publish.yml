@@ -102,7 +102,7 @@ jobs:
         with:
           app-id: ${{ secrets.HOURLY_RELEASE_APP_ID }}
           private-key: ${{ secrets.HOURLY_RELEASE_APP_PRIVATE_KEY }}
-          owner: stablyai
+          owner: brandonhsz
           repositories: topo-${{ inputs.channel }}
 
       - name: Confirm the target release is live

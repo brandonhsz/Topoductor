@@ -76,13 +76,12 @@ export function releaseJavascriptConfiguration(root, env = process.env) {
     assert.equal(env.TOPO_BUILD_IDENTITY, identity, 'Release build identity differs from version')
     assert(env.TOPO_POSTHOG_WRITE_KEY, 'Missing release telemetry key')
   }
-  assert(env.TOPO_DIAGNOSTICS_TOKEN_URL, 'Missing release diagnostics URL')
   return {
     sourceSha,
     version,
     packageManager,
     identity,
-    diagnosticsTokenUrl: env.TOPO_DIAGNOSTICS_TOKEN_URL,
+    diagnosticsTokenUrl: env.TOPO_DIAGNOSTICS_TOKEN_URL || null,
     telemetryKeySha256: identity === 'dev' ? null : sha256(env.TOPO_POSTHOG_WRITE_KEY)
   }
 }

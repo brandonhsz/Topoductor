@@ -1,7 +1,5 @@
 import {
-  OFFICIAL_MARKETPLACE_GIT_SOURCE,
   isMarketplaceListingSupported,
-  isOfficialMarketplaceGitSource,
   pluginMarketplaceGitSourceSchema,
   type PluginMarketplaceEntry,
   type PluginMarketplaceGitSource
@@ -24,10 +22,8 @@ import {
   readMarketplaceSnapshots,
   saveMarketplaceSnapshot
 } from './plugin-marketplace-provenance'
-import { CommunityMarketplaceSeed } from './plugin-community-marketplace-seed'
-import { COMMUNITY_MARKETPLACE_GIT_SOURCE } from '../../../shared/plugins/catalog/plugin-install-link'
 import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
-import { PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
+import { isLegacyOrcaCatalog, PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
 import { pluginMarketplaceErrorMessage } from './plugin-marketplace-error-message'
 import { sharedSourceRefresh } from './plugin-marketplace-shared-refresh'
 import {
@@ -56,9 +52,6 @@ export class PluginMarketplaceService {
   private readonly imageCache: PluginImageCache | null
   private readonly inFlightRefreshes = new Map<string, Promise<PluginMarketplaceSourceState>>()
   private readonly sourceErrors = new Map<string, string>()
-  private officialSeedPromise: Promise<PluginMarketplaceSourceState> | null = null
-  private officialSeedRequested = false
-  private readonly communitySeed: CommunityMarketplaceSeed
   private readonly teamPolicy: PluginMarketplaceTeamPolicy
 
   constructor(options: {
@@ -83,13 +76,9 @@ export class PluginMarketplaceService {
         }))
     this.getKillListEntry = options.getKillListEntry ?? (() => null)
     this.teamPolicy = new PluginMarketplaceTeamPolicy(options.getTeamCapabilities)
-    this.communitySeed = new CommunityMarketplaceSeed(this.store, (source) =>
-      this.addSource(source)
-    )
   }
 
   async listSources(): Promise<PluginMarketplaceSourceState[]> {
-    await this.waitForOfficialSeed()
     const sources = await this.teamPolicy.list(this.store)
     return Promise.all(
       sources.map(async (source) => {
@@ -145,46 +134,28 @@ export class PluginMarketplaceService {
     if (this.teamPolicy.isManaged(sourceId)) {
       throw new Error('This plugin catalog is managed by your team.')
     }
-    const source = (await this.store.listSources()).find((candidate) => candidate.id === sourceId)
-    if (source && isOfficialMarketplaceGitSource(source.source.url)) {
-      throw new Error('the official marketplace is managed by Topo and cannot be removed')
-    }
     const removed = await this.store.removeSource(sourceId)
     if (removed) {
       this.sourceErrors.delete(sourceId)
       this.refreshSourceShared.evict(sourceId)
       void pruneMarketplaceImageCache(this.store, this.imageCache).catch(() => undefined)
-      if (this.officialSeedRequested) {
-        // Recover the managed source when a full profile frees a slot, without restart.
-        await this.seedOfficialSource().catch(() => undefined)
-      }
     }
     return removed
   }
 
-  seedOfficialSource(): Promise<PluginMarketplaceSourceState> {
-    if (!this.teamPolicy.allows(OFFICIAL_MARKETPLACE_GIT_SOURCE)) {
-      return Promise.reject(new Error('The official plugin catalog is turned off by your team.'))
+  /** Drops catalogs inherited from Orca; their installed plugins stay installed. */
+  async purgeLegacyOrcaSources(): Promise<number> {
+    const legacy = (await this.store.listSources()).filter(({ source }) =>
+      isLegacyOrcaCatalog(source)
+    )
+    for (const { id } of legacy) {
+      await this.store.removeSource(id)
+      this.sourceErrors.delete(id)
     }
-    this.officialSeedRequested = true
-    if (!this.officialSeedPromise) {
-      const seed = this.performOfficialSeed()
-      this.officialSeedPromise = seed
-      void seed.catch(() => {
-        if (this.officialSeedPromise === seed) {
-          // Store/full-list failures must permit later seeding attempts.
-          this.officialSeedPromise = null
-        }
-      })
+    if (legacy.length > 0) {
+      void pruneMarketplaceImageCache(this.store, this.imageCache).catch(() => undefined)
     }
-    return this.officialSeedPromise
-  }
-
-  /** Adds the community catalog once by default; see CommunityMarketplaceSeed. */
-  seedCommunitySource(now?: number): Promise<void> {
-    return this.teamPolicy.allows(COMMUNITY_MARKETPLACE_GIT_SOURCE)
-      ? this.communitySeed.run(now)
-      : Promise.resolve()
+    return legacy.length
   }
 
   async refreshSource(sourceId: string): Promise<PluginMarketplaceSourceState> {
@@ -205,13 +176,11 @@ export class PluginMarketplaceService {
   readonly refreshSourceShared = sharedSourceRefresh((sourceId) => this.refreshSource(sourceId))
 
   async refreshAll(): Promise<PluginMarketplaceSourceState[]> {
-    await this.waitForOfficialSeed()
     const sources = await this.teamPolicy.list(this.store)
     return Promise.all(sources.map((source) => this.refreshSource(source.id)))
   }
 
   async listPlugins(): Promise<PluginMarketplaceListing[]> {
-    await this.waitForOfficialSeed()
     return (await this.listCachedPlugins()).sort((left, right) =>
       `${left.pluginKey}\0${left.marketplaceSourceId}`.localeCompare(
         `${right.pluginKey}\0${right.marketplaceSourceId}`
@@ -277,30 +246,6 @@ export class PluginMarketplaceService {
       }
       return pluginMarketplaceSourceState(source, cached, message, this.teamPolicy)
     }
-  }
-
-  private async performOfficialSeed(): Promise<PluginMarketplaceSourceState> {
-    const sources = await this.store.listSources()
-    const existing = sources.find(({ source }) => this.teamPolicy.isDefaultOfficialSource(source))
-    const source =
-      existing ?? (await this.store.addSource(OFFICIAL_MARKETPLACE_GIT_SOURCE, Date.now()))
-    const snapshot = await this.store.readSnapshot(source.id).catch(() => null)
-    if (snapshot) {
-      return pluginMarketplaceSourceState(source, snapshot, undefined, this.teamPolicy)
-    }
-    try {
-      return await this.performRefresh(source.id)
-    } catch (error) {
-      // Keep official source configuration offline so later refreshes need no user-supplied URL.
-      const message = pluginMarketplaceErrorMessage(error)
-      this.sourceErrors.set(source.id, message)
-      return pluginMarketplaceSourceState(source, null, message, this.teamPolicy)
-    }
-  }
-
-  private async waitForOfficialSeed(): Promise<void> {
-    await this.officialSeedPromise?.catch(() => undefined)
-    await this.communitySeed.settled()
   }
 
   private async fetchAndValidate(

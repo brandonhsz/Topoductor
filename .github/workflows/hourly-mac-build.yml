@@ -283,7 +283,6 @@ jobs:
           TOPO_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ needs.release-javascript.outputs.supported == 'true' && needs.release-javascript.outputs.source_sha || '' }}
           TOPO_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
           # Unset dev identity so official-only stable/rc telemetry stays silent.
-          TOPO_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
 
       # After the app build so nothing that cleans out/ can drop it; electron-builder ships it.
       - name: Download the topod deployment template
@@ -366,7 +365,7 @@ jobs:
         with:
           app-id: ${{ secrets.HOURLY_RELEASE_APP_ID }}
           private-key: ${{ secrets.HOURLY_RELEASE_APP_PRIVATE_KEY }}
-          owner: stablyai
+          owner: brandonhsz
           repositories: topo-hourly
 
       # Builder cannot write this field, so older macOS updaters would install a build that won't launch.

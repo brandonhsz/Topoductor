@@ -60,8 +60,6 @@ function stopPluginsAndSessions(
     getWorkspaceCleanupRunner(core.runtime)?.stop()
   }
   // Plugin hosts are forked children; dispose escalates to SIGKILL, and the teardown join keeps Electron from exiting first and orphaning them.
-  core.pluginKillListService?.dispose()
-  core.pluginKillListService = null
   core.pluginMarketplaceService = null
   core.pluginMarketplaceInstaller = null
   core.ensurePluginMarketplaceServices = null

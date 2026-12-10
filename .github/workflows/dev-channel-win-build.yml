@@ -248,7 +248,6 @@ jobs:
           TOPO_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ inputs.javascript_source_sha }}
           TOPO_RELEASE_JAVASCRIPT_BUILD_IDENTITY: dev
           # Unset dev build identity so official stable/rc telemetry stays silent.
-          TOPO_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
 
       # Inline so refs predating the wait can still use the trusted dispatch workflow.
       - name: Wait for the qualified topod template

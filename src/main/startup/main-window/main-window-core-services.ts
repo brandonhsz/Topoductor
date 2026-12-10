@@ -136,9 +136,6 @@ async function installMainWindowCoreServices(
             marketplace,
             installer,
             ...(state.core.pluginAutoUpdater ? { autoUpdater: state.core.pluginAutoUpdater } : {}),
-            ...(state.core.pluginInstallStatsService
-              ? { installStats: state.core.pluginInstallStatsService }
-              : {}),
             ...(state.core.pluginUpdateReviewNotices
               ? { reviewNotices: state.core.pluginUpdateReviewNotices }
               : {})

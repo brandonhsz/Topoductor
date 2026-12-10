@@ -14,8 +14,6 @@ import type { DesktopPushService } from '../runtime/push/desktop-push-service'
 import type { StarNagService } from '../star-nag/service'
 import type { AutomationService } from '../automations/automation-service'
 import type { PluginService } from '../plugins/plugin-service'
-import type { PluginKillListService } from '../plugins/catalog/plugin-kill-list-service'
-import type { PluginInstallStatsService } from '../plugins/catalog/plugin-install-stats-service'
 import type { PluginAutoUpdater } from '../plugins/catalog/plugin-auto-updater'
 import type { PluginUpdateReviewNotices } from '../plugins/catalog/plugin-update-review-notices'
 import type { PluginMarketplaceService } from '../plugins/catalog/plugin-marketplace-service'
@@ -61,8 +59,6 @@ export class DesktopCore {
   automations: AutomationService | null = null
   pluginService: PluginService | null = null
   stopTeamPluginPolicy: (() => void) | null = null
-  pluginKillListService: PluginKillListService | null = null
-  pluginInstallStatsService: PluginInstallStatsService | null = null
   pluginMarketplaceService: PluginMarketplaceService | null = null
   pluginMarketplaceInstaller: PluginMarketplaceInstaller | null = null
   ensurePluginMarketplaceServices:

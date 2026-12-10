@@ -33,7 +33,8 @@ export type RelayAuthMode = 'cloud-session' | 'host-key'
 const DEFAULT_SCOPE = 'openid profile email offline_access'
 const PRODUCTION_API_BASE_URL = DEFAULT_TOPO_CLOUD_ORIGIN
 const PRODUCTION_CLIENT_ID = 'topo-desktop'
-const PRODUCTION_RELAY_DIRECTOR_URL = 'https://relay.onorca.dev'
+// Why Topo Cloud: it refuses relay tokens until a relay is deployed (TOPO_RELAY_URL / TOPO_SOLO_RELAY_URL).
+const PRODUCTION_RELAY_DIRECTOR_URL = DEFAULT_TOPO_CLOUD_ORIGIN
 
 // Packaged main omits NODE_ENV; use packaged status to gate development auth overrides.
 // No installed environment (a bare Node import) reads as unpackaged, as Electron's absent `app` did.

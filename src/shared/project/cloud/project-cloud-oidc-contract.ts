@@ -1,4 +1,4 @@
-export const TOPO_CLOUD_OIDC_ISSUER = 'https://oidc.orca.dev'
+export const TOPO_CLOUD_OIDC_ISSUER = 'https://topo-cloud.vercel.app/oidc'
 export const TOPO_CLOUD_OIDC_AUDIENCE = 'sts.amazonaws.com'
 export const TOPO_CLOUD_OIDC_TTL_SECONDS = 300
 

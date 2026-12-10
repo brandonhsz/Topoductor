@@ -2775,7 +2775,7 @@
       "title": "Удалить аккаунт Topo",
       "triggerButton": "Удалить аккаунт…",
       "blocker": {
-        "emailSupport": "Написать на help@stably.ai",
+        "emailSupport": "Написать на support@topo.dev",
         "manualSupportDetail": "Мы поможем удалить аккаунт по электронной почте.",
         "memberDetail": "Попросите администратора {{name}} исключить вас из команды, затем удалите аккаунт.",
         "memberDetailGeneric": "Попросите администратора команды исключить вас из неё, затем удалите аккаунт.",
@@ -2797,21 +2797,21 @@
       "dialogDescriptionNoEmail": "Ваш аккаунт Topo и его облачные данные будут удалены без возможности восстановления.",
       "dialogTitle": "Удалить ваш аккаунт Topo?",
       "error": {
-        "afterFreezeDetail": "Мы получили уведомление. Если нужна помощь, напишите на <mail>help@stably.ai</mail>.",
+        "afterFreezeDetail": "Мы получили уведомление. Если нужна помощь, напишите на <mail>support@topo.dev</mail>.",
         "afterFreezeTitle": "Удаление началось, но возникла ошибка",
-        "afterFreezeToast": "Мы получили уведомление. Если нужна помощь, напишите на help@stably.ai.",
-        "alreadyFrozenDetail": "Чтобы получить помощь, напишите на <mail>help@stably.ai</mail>.",
+        "afterFreezeToast": "Мы получили уведомление. Если нужна помощь, напишите на support@topo.dev.",
+        "alreadyFrozenDetail": "Чтобы получить помощь, напишите на <mail>support@topo.dev</mail>.",
         "alreadyFrozenTitle": "Аккаунт уже заблокирован",
         "expiredDetail": "Войдите снова, чтобы проверить аккаунт.",
         "expiredTitle": "Срок действия сеанса истёк",
-        "previewDetail": "Повторите попытку или напишите на <mail>help@stably.ai</mail>.",
+        "previewDetail": "Повторите попытку или напишите на <mail>support@topo.dev</mail>.",
         "previewTitle": "Не удалось проверить аккаунт",
         "rateLimitedDetail": "Подождите минуту и повторите попытку.",
         "rateLimitedTitle": "Слишком много запросов",
-        "startDetail": "Данные остались без изменений. Повторите попытку или напишите на <mail>help@stably.ai</mail>.",
+        "startDetail": "Данные остались без изменений. Повторите попытку или напишите на <mail>support@topo.dev</mail>.",
         "startRateLimitedDetail": "Данные остались без изменений. Подождите минуту и повторите попытку.",
         "startTitle": "Не удалось начать удаление",
-        "unknownOutcomeDetail": "Перед повторной попыткой проверьте аккаунт ещё раз. Если есть вопросы, напишите на <mail>help@stably.ai</mail>.",
+        "unknownOutcomeDetail": "Перед повторной попыткой проверьте аккаунт ещё раз. Если есть вопросы, напишите на <mail>support@topo.dev</mail>.",
         "unknownOutcomeTitle": "Не удалось подтвердить удаление"
       },
       "localDataStays": "Проекты и файлы на этом компьютере сохранятся.",
@@ -8574,8 +8574,6 @@
           "5b120b9634": "Отправить анонимно",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "Что можно улучшить?",
-          "3460258a54": "Подписаться в X",
-          "26108d3699": "Присоединиться к Discord",
           "d245c4ef6c": "Задачи GitHub",
           "9b33530b3d": "Другие способы связи",
           "a828fa4aee": "Расскажите, что работает хорошо, что сломалось или что стоит добавить в Topo.",
@@ -8650,7 +8648,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Перезапустить Topo",
           "29c56f30ee": "Проверить наличие обновлений",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "История изменений",
           "cdc87f897e": "Документация",
@@ -8661,8 +8658,7 @@
           "4e8f5710d3": "Не удалось перезапустить Topo.",
           "5161eef55d": "Перезапуск Topo…",
           "f8a2c91d4e": "Вехи",
-          "b7e4d2a19c": "Начальная настройка",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Начальная настройка"
         },
         "SidebarToolbar": {
           "87d0064026": "Доска рабочих пространств перемещена на нижнюю панель",
@@ -22389,18 +22385,14 @@
         },
         "looks": {
           "activeNow": "сейчас",
-          "browsePlugins": "Обзор плагинов",
-          "browseThemePlugins": "Обзор плагинов тем",
           "colorMode": "Цветовой режим",
           "darkLook": "Тёмный стиль",
           "darkLooks": "Тёмные стили",
           "lightLook": "Светлый стиль",
           "lightLooks": "Светлые стили",
-          "moreThemes": "Ещё темы",
           "next": "Ещё стили",
           "topoDark": "Topo Тёмная",
           "topoLight": "Topo Светлая",
-          "pluginsHint": "Больше тем доступно в виде плагинов.",
           "previous": "Предыдущие стили",
           "showsWhenDark": "Показывается, когда система в тёмном режиме",
           "showsWhenLight": "Показывается, когда система в светлом режиме",
@@ -33211,9 +33203,7 @@
     "suggestionTitle": "Topo на языке <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Установить",
-    "suggestionUse": "Использовать",
-    "browseOnline": "Обзор",
-    "browseOnlineLabel": "Просмотреть переводы сообщества на orca.dev (откроется в браузере)"
+    "suggestionUse": "Использовать"
   },
   "agentCliUpdate": {
     "updating": "Обновление…",
