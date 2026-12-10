@@ -28,6 +28,8 @@ the validation required before rolling out the updated images and host pins.
 - `apps/push` and `packages/push-contract`: the mobile push gateway that holds
   the APNs key and sends to phones through APNs and FCM, and its wire contract.
   Deployment and operations are owned by the private `brandonhsz/topo-cloud` repository.
+- `apps/topo-cloud`: the self-hosted sign-in service (Next.js on Vercel, Turso) the desktop
+  uses in place of Topo Cloud when built with `TOPO_CLOUD_API_URL`. See its README.
 - `packages/connector-contract`: the wire contract between Topo and the
   connector service, which receives Slack, Linear and GitHub events for signed-in
   Topos. The hosted service is run by Topo and is not in this repository; Topo
