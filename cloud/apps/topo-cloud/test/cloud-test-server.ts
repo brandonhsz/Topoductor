@@ -79,6 +79,12 @@ import * as linearCallback from '../app/linear/oauth/callback/route'
 import * as linearInstall from '../app/linear/install/route'
 import * as linearWebhook from '../app/v1/linear/webhook/route'
 import * as feedback from '../app/v1/feedback/route'
+import * as artifacts from '../app/v1/artifacts/route'
+import * as artifact from '../app/v1/artifacts/[slug]/route'
+import * as sharedArtifact from '../app/a/[slug]/route'
+import * as oidcConfiguration from '../app/oidc/.well-known/openid-configuration/route'
+import * as oidcJwks from '../app/oidc/jwks/route'
+import * as oidcToken from '../app/v1/oidc/token/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -165,7 +171,13 @@ const ROUTES: Record<string, unknown> = {
   '/linear/oauth/callback': linearCallback,
   '/linear/install': linearInstall,
   '/v1/linear/webhook': linearWebhook,
-  '/v1/feedback': feedback
+  '/v1/feedback': feedback,
+  '/v1/artifacts': artifacts,
+  '/v1/artifacts/[slug]': artifact,
+  '/a/[slug]': sharedArtifact,
+  '/oidc/.well-known/openid-configuration': oidcConfiguration,
+  '/oidc/jwks': oidcJwks,
+  '/v1/oidc/token': oidcToken
 }
 
 function matchRoute(

@@ -28,7 +28,7 @@ describe('Topo cloud auth config read from the installed app environment', () =>
       setupMessage: 'Topo Cloud sign-in is not configured for this build.'
     })
     expect(getTopoPushGatewayUrl({ TOPO_PUSH_GATEWAY_URL: 'http://127.0.0.1:9000' })).toBe(
-      'https://push.onorca.dev'
+      'https://topo-cloud.vercel.app'
     )
     expect(getTopoCloudAuthConfig({})).toMatchObject({
       configured: true,

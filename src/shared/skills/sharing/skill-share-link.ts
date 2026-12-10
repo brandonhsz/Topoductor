@@ -1,5 +1,7 @@
+import { DEFAULT_TOPO_CLOUD_ORIGIN } from '../../network/topo-cloud-build-urls'
+
 const SHARE_ID_PATTERN = /^[A-Za-z0-9_-]{1,128}$/
-const PRODUCTION_HOSTS = new Set(['app.orca.dev', 'share.orca.dev', 'share.onorca.dev'])
+const PRODUCTION_HOSTS = new Set([new URL(DEFAULT_TOPO_CLOUD_ORIGIN).hostname])
 
 /** A link's share id: a bare id, `topo://<kind>/share/<id>` (or `orca://`), or a Topo share page's https URL. */
 function parseShareId(value: string, kind: 'skills' | 'bots'): string | null {

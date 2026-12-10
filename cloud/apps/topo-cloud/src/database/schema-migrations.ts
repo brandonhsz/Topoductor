@@ -5,6 +5,7 @@ import { MIGRATION_0003_GITHUB_CONNECTOR } from './migrations/migration-0003-git
 import { MIGRATION_0004_SLACK_CONNECTOR } from './migrations/migration-0004-slack-connector'
 import { MIGRATION_0005_LINEAR_CONNECTOR } from './migrations/migration-0005-linear-connector'
 import { MIGRATION_0006_FEEDBACK } from './migrations/migration-0006-feedback'
+import { MIGRATION_0007_ARTIFACTS } from './migrations/migration-0007-artifacts'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -15,7 +16,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0003_GITHUB_CONNECTOR,
   MIGRATION_0004_SLACK_CONNECTOR,
   MIGRATION_0005_LINEAR_CONNECTOR,
-  MIGRATION_0006_FEEDBACK
+  MIGRATION_0006_FEEDBACK,
+  MIGRATION_0007_ARTIFACTS
 ]
 
 export async function applySchemaMigrations(
