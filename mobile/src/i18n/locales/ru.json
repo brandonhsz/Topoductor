@@ -4508,7 +4508,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Не удалось открыть ссылку. Повторите попытку.",
-      "socialProfile": "Topo в X",
       "sourceCode": "Исходный код Topo",
       "tagline": "IDE с открытым кодом и агентами: разработка в 100 раз быстрее",
       "title": "О приложении"

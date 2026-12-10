@@ -4253,7 +4253,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "リンクを開けませんでした。再試行してください。",
-      "socialProfile": "Topo の X アカウント",
       "sourceCode": "Topo のソースコード",
       "tagline": "100 倍の生産性を目指す開発者向けのオープンソース Agent IDE",
       "title": "Topo について"

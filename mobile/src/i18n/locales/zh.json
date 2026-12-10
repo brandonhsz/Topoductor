@@ -4231,7 +4231,6 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "无法打开链接。请重试",
-      "socialProfile": "Topo 的 X 主页",
       "sourceCode": "Topo 源代码",
       "tagline": "助力开发者百倍提效的开源智能体 IDE",
       "title": "关于"
