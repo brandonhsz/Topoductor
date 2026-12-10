@@ -24,6 +24,10 @@ export type Env = {
   RELAY_JWKS_URL?: string
   RELAY_JWKS?: string
   RELAY_AUTH_ISSUER?: string
+  // Topo Cloud's relay tokens (topo-cloud /v1/relay/jwks): a public JWKS and its issuer, both
+  // required. Tokens whose kid is in this set verify only against it and only with this issuer.
+  RELAY_CLOUD_JWKS?: string
+  RELAY_CLOUD_ISSUER?: string
   RELAY_JWT_AUDIENCE: string
   PING_INTERVAL_MS: string
   SILENCE_TIMEOUT_MS: string

@@ -96,9 +96,17 @@ pnpm solo:e2e                                             # local workerd check
 ```
 
 Build the desktop with `TOPO_SOLO_RELAY_URL=https://<name>.<account>.workers.dev`
-to use it with host-key auth; at runtime `TOPO_RELAY_URL` and
-`TOPO_RELAY_AUTH=host-key|cloud-session` override the build. To add a desktop,
-append its id to `SOLO_ALLOWED_HOST_IDS` and upload the secrets again.
+to use it. Such a build runs `auto`: a desktop signed in to Topo Cloud with
+`relay.use` gets its relay token from Topo Cloud, any other desktop proves its
+host key. At runtime `TOPO_RELAY_URL` and `TOPO_RELAY_AUTH=auto|host-key|cloud-session`
+override the build. To add a host-key desktop without rewriting the secret, add its
+id to the plain var `SOLO_ADDED_HOST_IDS` (comma-separated) and deploy.
+
+Topo Cloud tokens: set `TOPO_RELAY_SIGNING_KEY` (P-256 PKCS#8 PEM) on Topo Cloud,
+then give the Worker its public set and issuer as plain vars:
+`RELAY_CLOUD_JWKS` (the JSON from `GET <topo-cloud>/v1/relay/jwks`) and
+`RELAY_CLOUD_ISSUER=topo-cloud-relay`. Those tokens skip the host allowlist; Topo
+Cloud binds each `relayHostId` to the first account that asks for it.
 
 ## Local development
 

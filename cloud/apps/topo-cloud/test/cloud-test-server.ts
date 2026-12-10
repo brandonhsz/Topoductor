@@ -11,6 +11,8 @@ import * as logout from '../app/v1/desktop/auth/logout/route'
 import * as org from '../app/v1/desktop/auth/org/route'
 import * as profile from '../app/v1/desktop/auth/profile/route'
 import * as refresh from '../app/v1/desktop/auth/refresh/route'
+import * as relayToken from '../app/v1/desktop/auth/relay-token/route'
+import * as relayJwks from '../app/v1/relay/jwks/route'
 import * as session from '../app/v1/desktop/auth/session/route'
 import * as serverSignInRequests from '../app/v1/server-sign-in/requests/route'
 import * as serverSignInPoll from '../app/v1/server-sign-in/requests/poll/route'
@@ -122,6 +124,8 @@ const ROUTES: Record<string, unknown> = {
   '/v1/desktop/auth/org': org,
   '/v1/desktop/auth/profile': profile,
   '/v1/desktop/auth/refresh': refresh,
+  '/v1/desktop/auth/relay-token': relayToken,
+  '/v1/relay/jwks': relayJwks,
   '/v1/desktop/auth/session': session,
   '/v1/server-sign-in/requests': serverSignInRequests,
   '/v1/server-sign-in/requests/poll': serverSignInPoll,

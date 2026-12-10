@@ -113,7 +113,8 @@ export async function exchangeRelayHostKeyAuthorization(input: {
   )
 }
 
-/** A relay token in either auth mode: the host-key proof for a self-hosted relay, else the Topo Cloud exchange. */
+/** A relay token in any auth mode: the host-key proof for a self-hosted relay (or an auto context
+ *  without a session, see relayAuthContextReader), else the Topo Cloud exchange. */
 export function authorizeRelay(input: {
   authConfig: Pick<TopoCloudAuthConfig, 'relayAuthMode' | 'relayDirectorUrl' | 'relayTokenEndpoint'>
   accessToken: string
@@ -121,7 +122,9 @@ export function authorizeRelay(input: {
   fetch?: typeof globalThis.fetch
 }): Promise<RelayAuthorization> {
   const { authConfig, accessToken, keypair, fetch } = input
-  return authConfig.relayAuthMode === 'host-key'
+  const hostKey =
+    authConfig.relayAuthMode === 'host-key' || (authConfig.relayAuthMode === 'auto' && !accessToken)
+  return hostKey
     ? exchangeRelayHostKeyAuthorization({ relayUrl: authConfig.relayDirectorUrl, keypair, fetch })
     : exchangeRelayAuthorization({
         endpoint: authConfig.relayTokenEndpoint,

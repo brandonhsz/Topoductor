@@ -3,7 +3,7 @@
 // unchanged, so an auth outage does not turn valid hosts away with 4401. A cold isolate also falls
 // back to the colo's last good set (jwks-persist.ts), and "could not get keys" is reported apart
 // from "token invalid" so callers never treat an outage as a bad credential.
-import { createLocalJWKSet, jwtVerify, type JSONWebKeySet, type JWTVerifyGetKey } from 'jose'
+import { createLocalJWKSet, decodeProtectedHeader, jwtVerify, type JSONWebKeySet, type JWTVerifyGetKey } from 'jose'
 import { z } from 'zod'
 import { createStaleIfErrorJWKSet } from '../../relay/src/authentication/stale-if-error-jwks'
 import { KeysUnavailableError, persistingFetch, withPersistedFallback } from './jwks-persist'
@@ -36,14 +36,36 @@ function keysFor(env: Env): JWTVerifyGetKey {
   return keys
 }
 
-export type RelayJwtResult = { ok: true; claims: EdgeClaims } | { ok: false; reason: 'invalid' | 'keys_unavailable' }
+type CloudKeys = { kids: Set<string>; keys: JWTVerifyGetKey; issuer: string }
+const cloudKeySets = new Map<string, CloudKeys | null>()
+
+// Topo Cloud's signing keys, or null when the pair (RELAY_CLOUD_JWKS, RELAY_CLOUD_ISSUER) is unset.
+function cloudKeysFor(env: Env): CloudKeys | null {
+  if (!env.RELAY_CLOUD_JWKS || !env.RELAY_CLOUD_ISSUER) { return null }
+  const source = `${env.RELAY_CLOUD_ISSUER}\0${env.RELAY_CLOUD_JWKS}`
+  if (!cloudKeySets.has(source)) {
+    const set = JSON.parse(env.RELAY_CLOUD_JWKS) as JSONWebKeySet
+    const kids = new Set(set.keys.map((key) => key.kid).filter((kid): kid is string => Boolean(kid)))
+    cloudKeySets.set(source, { kids, keys: createLocalJWKSet(set), issuer: env.RELAY_CLOUD_ISSUER })
+  }
+  return cloudKeySets.get(source) ?? null
+}
+
+// `cloud`: signed by Topo Cloud for a signed-in account, not by this relay's own issuer.
+export type RelayJwtResult =
+  | { ok: true; claims: EdgeClaims; cloud: boolean }
+  | { ok: false; reason: 'invalid' | 'keys_unavailable' }
 
 export async function verifyRelayJwt(env: Env, token: string): Promise<RelayJwtResult> {
   try {
-    const { payload } = await jwtVerify(token, keysFor(env), {
+    const cloudKeys = cloudKeysFor(env)
+    const kid = cloudKeys ? decodeProtectedHeader(token).kid : undefined
+    const cloud = Boolean(cloudKeys && kid && cloudKeys.kids.has(kid))
+    const issuer = cloud ? cloudKeys?.issuer : env.RELAY_AUTH_ISSUER
+    const { payload } = await jwtVerify(token, cloud && cloudKeys ? cloudKeys.keys : keysFor(env), {
       audience: env.RELAY_JWT_AUDIENCE,
       algorithms: ['ES256'],
-      ...(env.RELAY_AUTH_ISSUER ? { issuer: env.RELAY_AUTH_ISSUER } : {})
+      ...(issuer ? { issuer } : {})
     })
     const claims = ClaimsSchema.parse(payload)
     return {
@@ -54,7 +76,8 @@ export async function verifyRelayJwt(env: Env, token: string): Promise<RelayJwtR
         organizationId: claims.org ?? '',
         relayHostId: claims.relayHostId,
         exp: claims.exp * 1000
-      }
+      },
+      cloud
     }
   } catch (error) {
     return { ok: false, reason: error instanceof KeysUnavailableError ? 'keys_unavailable' : 'invalid' }

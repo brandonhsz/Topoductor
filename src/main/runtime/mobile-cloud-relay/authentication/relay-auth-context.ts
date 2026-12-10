@@ -42,13 +42,20 @@ export async function readRelayAuthContext(
   }
 }
 
-/** Solo relays authenticate as the host key; hosted relays read the signed-in Topo Cloud session. */
+/** Solo relays authenticate as the host key; hosted relays read the signed-in Topo Cloud session.
+ *  Auto takes the session when it grants relay.use and falls back to the host key otherwise. */
 export function relayAuthContextReader(
   options: { authConfig: TopoCloudAuthConfig; userDataPath: string },
   keypair: E2EEKeypair
 ): (authOrigin?: string) => Promise<RelayAuthContext | null> {
-  return (authOrigin) =>
-    options.authConfig.relayAuthMode === 'host-key'
-      ? Promise.resolve(soloRelayAuthContext(deriveRelayHostId(keypair.publicKey)))
-      : readRelayAuthContext(options.authConfig, options.userDataPath, authOrigin)
+  const hostKeyContext = (): RelayAuthContext =>
+    soloRelayAuthContext(deriveRelayHostId(keypair.publicKey))
+  return async (authOrigin) => {
+    const mode = options.authConfig.relayAuthMode
+    if (mode === 'host-key') {
+      return hostKeyContext()
+    }
+    const session = await readRelayAuthContext(options.authConfig, options.userDataPath, authOrigin)
+    return mode === 'auto' && !session?.relayEntitled ? hostKeyContext() : session
+  }
 }

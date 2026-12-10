@@ -23,12 +23,13 @@ export type TopoCloudAuthConfig = {
   connectorTokenEndpoint: string
   relayDirectorUrl: string
   // host-key: a self-hosted relay issues tokens against the host's E2EE key, no Topo Cloud session.
+  // auto: the Topo Cloud session when it grants relay.use, else the host key.
   relayAuthMode: RelayAuthMode
   clientId: string
   scope: string
 }
 
-export type RelayAuthMode = 'cloud-session' | 'host-key'
+export type RelayAuthMode = 'cloud-session' | 'host-key' | 'auto'
 
 const DEFAULT_SCOPE = 'openid profile email offline_access'
 const PRODUCTION_API_BASE_URL = DEFAULT_TOPO_CLOUD_ORIGIN
@@ -46,7 +47,13 @@ function buildSoloRelayUrl(): string | null {
   return typeof TOPO_SOLO_RELAY_URL === 'string' ? TOPO_SOLO_RELAY_URL : null
 }
 
-// TOPO_RELAY_URL (+ TOPO_RELAY_AUTH=host-key) overrides the relay a build was made with.
+const RELAY_AUTH_MODES: readonly RelayAuthMode[] = ['cloud-session', 'host-key', 'auto']
+
+function isRelayAuthMode(value: string): value is RelayAuthMode {
+  return RELAY_AUTH_MODES.some((mode) => mode === value)
+}
+
+// TOPO_RELAY_URL (+ TOPO_RELAY_AUTH=host-key|cloud-session|auto) overrides the relay a build was made with.
 export function resolveRelay(
   env: NodeJS.ProcessEnv,
   allowLoopbackHttp: boolean,
@@ -54,10 +61,12 @@ export function resolveRelay(
 ): { relayDirectorUrl: string; relayAuthMode: RelayAuthMode } {
   const envRelayUrl = cleanOrigin(env.TOPO_RELAY_URL, allowLoopbackHttp)
   const soloRelayUrl = envRelayUrl ? null : cleanOrigin(buildRelayUrl ?? undefined, false)
-  const requested = env.TOPO_RELAY_AUTH?.trim()
-  const relayAuthMode: RelayAuthMode =
-    requested === 'host-key' || (requested !== 'cloud-session' && soloRelayUrl)
-      ? 'host-key'
+  const requested = env.TOPO_RELAY_AUTH?.trim() ?? ''
+  // Why auto for a build relay: Topo Cloud signs tokens for its accounts; the host key covers the rest.
+  const relayAuthMode: RelayAuthMode = isRelayAuthMode(requested)
+    ? requested
+    : soloRelayUrl
+      ? 'auto'
       : 'cloud-session'
   return {
     relayDirectorUrl: envRelayUrl ?? soloRelayUrl ?? PRODUCTION_RELAY_DIRECTOR_URL,

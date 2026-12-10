@@ -1,10 +1,11 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   buildPushChallengeFixture,
   createPushHostKeypair
 } from '../push/push-host-challenge-fixtures'
 import { deriveRelayHostId, RelayHttpError } from './director/relay-http-client'
 import {
+  authorizeRelay,
   exchangeRelayHostKeyAuthorization,
   soloRelayAuthContext
 } from './relay-host-key-authorization'
@@ -97,5 +98,43 @@ describe('soloRelayAuthContext', () => {
       accessToken: '',
       relayEntitled: true
     })
+  })
+})
+
+describe('authorizeRelay in auto mode', () => {
+  const TOKEN_ENDPOINT = 'https://cloud.example/v1/desktop/auth/relay-token'
+  const authConfig = {
+    relayAuthMode: 'auto' as const,
+    relayDirectorUrl: RELAY_URL,
+    relayTokenEndpoint: TOKEN_ENDPOINT
+  }
+
+  it('exchanges the Topo Cloud session when the context carries one', async () => {
+    const { keypair } = relay()
+    const calls: string[] = []
+    const authorization = await authorizeRelay({
+      authConfig,
+      accessToken: 'tca_session',
+      keypair,
+      fetch: async (input) => {
+        calls.push(String(input))
+        return jsonResponse(200, { relayToken: 'cloud-jwt', expiresAt: NOW + 300_000 })
+      }
+    })
+    expect(authorization.relayToken).toBe('cloud-jwt')
+    expect(calls).toEqual([TOKEN_ENDPOINT])
+  })
+
+  it('falls back to the host key without a session', async () => {
+    const { keypair, calls, fetchImpl } = relay()
+    vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
+    const authorization = await authorizeRelay({
+      authConfig,
+      accessToken: '',
+      keypair,
+      fetch: fetchImpl
+    }).finally(() => vi.useRealTimers())
+    expect(authorization.relayToken).toBe('relay-jwt')
+    expect(calls[0]).toBe(`${RELAY_URL}/v1/host/challenge`)
   })
 })
