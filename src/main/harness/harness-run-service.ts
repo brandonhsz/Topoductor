@@ -139,7 +139,7 @@ export class HarnessRunService {
     }
     this.runs.set(run.id, run)
     this.prune()
-    this.createEngine(run).start()
+    this.track(new HarnessRunEngine(run, this.engineDeps())).start()
     this.changed(run)
     return run
   }
@@ -154,7 +154,7 @@ export class HarnessRunService {
     const nodeIds = run.interruptedNodeIds ?? []
     const resumeCount = run.resumeCount
     run.resumeCount = (resumeCount ?? 0) + 1
-    if (!this.createEngine(run, ResumedHarnessRunEngine).resume(nodeIds)) {
+    if (!this.track(new ResumedHarnessRunEngine(run, this.engineDeps())).resume(nodeIds)) {
       this.engines.delete(runId)
       run.resumeCount = resumeCount
       return false
@@ -163,17 +163,17 @@ export class HarnessRunService {
     return true
   }
 
-  private createEngine<Engine extends HarnessRunEngine = HarnessRunEngine>(
-    run: HarnessRun,
-    Kind: new (run: HarnessRun, deps: HarnessRunEngineDeps) => Engine = HarnessRunEngine as never
-  ): Engine {
-    const engine = new Kind(run, {
+  private engineDeps(): HarnessRunEngineDeps {
+    return {
       launch: this.launch,
       onChange: (changed) => this.changed(changed),
       chatProvider: this.chatProvider,
       closeSession: this.closeSession
-    })
-    this.engines.set(run.id, engine)
+    }
+  }
+
+  private track<Engine extends HarnessRunEngine>(engine: Engine): Engine {
+    this.engines.set(engine.run.id, engine)
     return engine
   }
 
