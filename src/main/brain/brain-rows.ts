@@ -3,6 +3,7 @@ import type { SqliteRow } from '../sqlite/sqlite-statement'
 import type {
   BrainIndex,
   BrainPage,
+  BrainPagePayload,
   BrainPageSummary,
   BrainProposal
 } from '../../shared/brain/brain-types'
@@ -12,7 +13,7 @@ export type PageContent = Pick<
   'scope' | 'slug' | 'title' | 'body' | 'tags' | 'sources' | 'localOnly' | 'verifiedAt'
 >
 
-export type PutPayload = PageContent & { createdAt: number; updatedAt: number }
+export type PutPayload = BrainPagePayload
 
 export function revOf(content: PageContent): string {
   const canonical = JSON.stringify([

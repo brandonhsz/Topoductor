@@ -1,11 +1,14 @@
 import { useState } from 'react'
-import { BadgeCheck, ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
+import { BadgeCheck, BookUp, ChevronDown, ChevronRight, Trash2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { SettingsInsetGroup } from '@/components/bots/settings-view/BotSettingsRows'
 import { getIntlLocale } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import type { BrainPage } from '../../../../../shared/brain/brain-types'
 import { brainScopeLabel } from './brain-scope-label'
+
+// A page nobody confirmed in this long may describe code or habits that changed since.
+const STALE_AFTER_MS = 90 * 24 * 60 * 60 * 1000
 
 function shortDate(at: number): string {
   return new Date(at).toLocaleDateString(getIntlLocale(), { month: 'short', day: 'numeric' })
@@ -16,18 +19,22 @@ export function BrainPageList({
   pages,
   busy,
   onVerify,
-  onForget
+  onForget,
+  onPromote
 }: {
   pages: readonly BrainPage[]
   busy: boolean
   onVerify: (page: BrainPage) => void
   onForget: (page: BrainPage) => void
+  onPromote: (page: BrainPage) => void
 }): React.JSX.Element {
   const t = useTranslate()
   const [open, setOpen] = useState<string | null>(null)
   const scopes = [...new Set(pages.map((page) => page.scope))]
   const verifyLabel = t('settings.brain.verify', 'Still true')
   const forgetLabel = t('settings.brain.forget', 'Forget')
+  const promoteLabel = t('settings.brain.promote', 'Save to MAGI')
+  const [now] = useState(() => Date.now())
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -70,6 +77,14 @@ export function BrainPageList({
                           })
                         : t('settings.brain.neverVerified', 'Never checked')}
                     </span>
+                    {(page.verifiedAt ?? page.createdAt) < now - STALE_AFTER_MS ? (
+                      <>
+                        <span aria-hidden>·</span>
+                        <span className="text-status-warning-text">
+                          {t('settings.brain.stale', 'Check it still holds')}
+                        </span>
+                      </>
+                    ) : null}
                   </div>
                   <div className="pointer-events-none absolute top-1.5 right-2 flex items-center gap-0.5 rounded-md bg-sidebar/90 pl-1.5 opacity-0 backdrop-blur-xs transition-opacity group-focus-within:pointer-events-auto group-focus-within:opacity-100 group-hover:pointer-events-auto group-hover:opacity-100">
                     <Button
@@ -82,6 +97,16 @@ export function BrainPageList({
                       onClick={() => onVerify(page)}
                     >
                       <BadgeCheck className="size-3" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="muted-field-icon"
+                      size="icon-xs"
+                      aria-label={promoteLabel}
+                      title={promoteLabel}
+                      onClick={() => onPromote(page)}
+                    >
+                      <BookUp className="size-3" />
                     </Button>
                     <Button
                       type="button"

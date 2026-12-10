@@ -3115,7 +3115,13 @@
       "title": "Second Brain",
       "description": "One memory shared by every agent you launch. Agents propose what they learn; you approve it here.",
       "navTitle": "Second Brain",
-      "navDescription": "One memory shared by every agent you launch; approve what they propose."
+      "navDescription": "One memory shared by every agent you launch; approve what they propose.",
+      "promote": "Save to MAGI",
+      "stale": "Check it still holds",
+      "missesTitle": "Searches that found nothing",
+      "missesFoot": "What agents looked for and didn’t find. Add a page for it; if the page exists under other words, keyword search is falling short.",
+      "forgotten": "Forgot “{{title}}”",
+      "promoteNeedsWorkspace": "Open a workspace with an agent first."
     }
   },
   "menu": {

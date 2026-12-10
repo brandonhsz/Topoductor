@@ -9,9 +9,12 @@ import type { SettingsHostScope } from '../host-scope/settings-host-scope'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { BrainInboxList } from './BrainInboxList'
 import { BrainPageList } from './BrainPageList'
+import { BrainSearchMissList } from './BrainSearchMissList'
+import { promoteBrainPageToMagi } from './brain-magi-promotion'
 import {
   decideBrainProposal,
   forgetBrainPage,
+  restoreBrainPage,
   readBrainOverview,
   rememberInBrain,
   verifyBrainPage,
@@ -103,6 +106,17 @@ export function BrainSettingsPane({
   const decide = (proposal: BrainProposal, decision: 'approve' | 'reject'): void => {
     void run(() => decideBrainProposal(target, proposal.id, decision))
   }
+  const forget = async (page: BrainPage): Promise<void> => {
+    if (!(await run(() => forgetBrainPage(target, page.id)))) {
+      return
+    }
+    toast.success(t('settings.brain.forgotten', 'Forgot “{{title}}”', { title: page.title }), {
+      action: {
+        label: t('common.undo', 'Undo'),
+        onClick: () => void run(() => restoreBrainPage(target, page.id))
+      }
+    })
+  }
   const shown = overview.pages.filter((page) => matches(page, filter))
 
   return (
@@ -164,11 +178,13 @@ export function BrainSettingsPane({
               pages={shown}
               busy={busy}
               onVerify={(page) => void run(() => verifyBrainPage(target, page.id))}
-              onForget={(page) => void run(() => forgetBrainPage(target, page.id))}
+              onForget={(page) => void forget(page)}
+              onPromote={(page) => void promoteBrainPageToMagi(page)}
             />
           )}
         </div>
       )}
+      <BrainSearchMissList misses={overview.misses} />
     </div>
   )
 }

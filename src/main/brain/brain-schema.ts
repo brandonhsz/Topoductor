@@ -61,4 +61,17 @@ CREATE TABLE IF NOT EXISTS inbox (
 CREATE INDEX IF NOT EXISTS inbox_status ON inbox(status, created_at);
 `
 
-export const BRAIN_MIGRATIONS: readonly SqliteMigration[] = [{ sql: V1, raisesWriteFloor: true }]
+// Searches that found nothing: the evidence phase 4 (semantic search) waits for. Local, never synced.
+const V2 = `
+CREATE TABLE IF NOT EXISTS search_misses (
+  query TEXT NOT NULL,
+  scopes TEXT NOT NULL,
+  at INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS search_misses_at ON search_misses(at);
+`
+
+export const BRAIN_MIGRATIONS: readonly SqliteMigration[] = [
+  { sql: V1, raisesWriteFloor: true },
+  { sql: V2, raisesWriteFloor: false }
+]

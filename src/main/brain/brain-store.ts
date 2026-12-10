@@ -6,10 +6,6 @@ import { dirname } from 'node:path'
 import SyncDatabase from '../sqlite/sync-database'
 import { hardenSqliteDatabaseFiles } from '../sqlite/harden-database-files'
 import { migrateSqliteSchema } from '../sqlite/sqlite-schema-write-floor'
-import {
-  orExpression,
-  planSessionSearchQuery
-} from '../ai-vault-search/query/session-search-query-planner'
 import { slugifyForWorkspaceName } from '../../shared/workspace/naming/workspace-name'
 import { BOT_MEMORY_INDEX_LINE_CAP } from '../../shared/bot-memory-lines'
 import {
@@ -19,21 +15,18 @@ import {
   type BrainPage,
   type BrainPageSummary,
   type BrainProposal,
+  type BrainIngestResult,
   type BrainScope,
-  type BrainSearchHit
+  type BrainSearchHit,
+  type BrainSearchMiss,
+  type BrainSyncBatch,
+  type BrainSyncOp
 } from '../../shared/brain/brain-types'
 import { BRAIN_MIGRATIONS } from './brain-schema'
-import { applyBrainOp } from './brain-op-apply'
-import {
-  indexOf,
-  num,
-  pageOf,
-  placeholders,
-  proposalOf,
-  summaryOf,
-  text,
-  type PutPayload
-} from './brain-rows'
+import { indexOf, list, proposalOf, text, type PutPayload } from './brain-rows'
+import { BrainOpLog } from './brain-op-log'
+import { BrainMarkdownExport } from './brain-markdown-export'
+import { allPages, listPages, livePage, readPage, searchPages } from './brain-page-queries'
 
 export type BrainProposalInput = {
   pageId?: string
@@ -46,15 +39,33 @@ export type BrainProposalInput = {
   proposedBy: BrainAuthor
 }
 
-export type BrainStoreOptions = { hostId?: string; now?: () => number }
+export type BrainStoreOptions = {
+  hostId?: string
+  now?: () => number
+  /** Keeps a read-only markdown copy of every page here. */
+  exportDir?: string
+}
 
 const DEFAULT_SEARCH_LIMIT = 10
+const SEARCH_MISS_KEEP = 500
+const LIBRARIAN_RUN_KEY = 'librarian_last_run'
+
 export class BrainStore {
+  private readonly log: BrainOpLog
+  private readonly exporter: BrainMarkdownExport | null
+
   private constructor(
     private readonly db: SyncDatabase,
     readonly hostId: string,
-    private readonly now: () => number
-  ) {}
+    private readonly now: () => number,
+    exportDir: string | undefined
+  ) {
+    this.exporter = exportDir ? new BrainMarkdownExport(exportDir) : null
+    this.log = new BrainOpLog(db, hostId, now, (before, pageId) =>
+      this.exporter?.update(before, livePage(db, pageId))
+    )
+    this.exporter?.rebuild(allPages(db))
+  }
 
   static open(path: string, options: BrainStoreOptions = {}): BrainStore {
     if (path !== ':memory:') {
@@ -73,7 +84,7 @@ export class BrainStore {
     if (!stored) {
       db.prepare("INSERT INTO meta (key, value) VALUES ('host_id', ?)").run(hostId)
     }
-    return new BrainStore(db, hostId, options.now ?? Date.now)
+    return new BrainStore(db, hostId, options.now ?? Date.now, options.exportDir)
   }
 
   dispose(): void {
@@ -94,48 +105,6 @@ export class BrainStore {
     }
   }
 
-  /** Hybrid logical clock: wall time, but never behind an op this host already holds. */
-  private nextHlc(): number {
-    const last = num(
-      this.db.prepare('SELECT COALESCE(MAX(hlc), 0) AS hlc FROM ops').get() ?? {},
-      'hlc'
-    )
-    return Math.max(this.now(), last + 1)
-  }
-
-  private append(
-    pageId: string,
-    kind: 'put' | 'delete',
-    payload: PutPayload | null,
-    baseRev: string | null,
-    author: BrainAuthor
-  ): void {
-    const seq =
-      num(
-        this.db
-          .prepare('SELECT COALESCE(MAX(seq), 0) AS seq FROM ops WHERE host_id = ?')
-          .get(this.hostId) ?? {},
-        'seq'
-      ) + 1
-    const hlc = this.nextHlc()
-    this.db
-      .prepare(
-        `INSERT INTO ops (host_id, seq, hlc, page_id, kind, base_rev, payload, author)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`
-      )
-      .run(
-        this.hostId,
-        seq,
-        hlc,
-        pageId,
-        kind,
-        baseRev,
-        payload ? JSON.stringify(payload) : null,
-        author
-      )
-    applyBrainOp(this.db, pageId, kind, payload, hlc, this.hostId)
-  }
-
   private uniqueSlug(scope: BrainScope, title: string, exceptId?: string): string {
     const base = slugifyForWorkspaceName(title) || 'page'
     const taken = new Set(
@@ -152,65 +121,53 @@ export class BrainStore {
   }
 
   getPage(pageId: string): BrainPage | null {
-    const row = this.db.prepare('SELECT * FROM pages WHERE id = ? AND deleted = 0').get(pageId)
-    return row ? pageOf(row) : null
+    return livePage(this.db, pageId)
   }
 
   /** Every page on this host, for the owner's own view: by scope, then title. */
   pages(): BrainPage[] {
-    return this.db
-      .prepare('SELECT * FROM pages WHERE deleted = 0 ORDER BY scope, title COLLATE NOCASE')
-      .all()
-      .map(pageOf)
+    return allPages(this.db)
   }
 
   /** By id, or by slug within `scopes`, the narrowest scope first. */
   read(ref: string, scopes: readonly BrainScope[]): BrainPage | null {
-    const byId = this.getPage(ref)
-    if (byId) {
-      return scopes.includes(byId.scope) ? byId : null
-    }
-    const rows = this.db
-      .prepare(
-        `SELECT * FROM pages WHERE slug = ? AND deleted = 0 AND scope IN (${placeholders(scopes.length)})`
-      )
-      .all(ref, ...scopes)
-      .map(pageOf)
-    return rows.sort((a, b) => scopes.indexOf(b.scope) - scopes.indexOf(a.scope))[0] ?? null
+    return readPage(this.db, ref, scopes)
   }
 
   list(scopes: readonly BrainScope[]): BrainPageSummary[] {
-    if (scopes.length === 0) {
-      return []
-    }
-    return this.db
-      .prepare(
-        `SELECT * FROM pages WHERE deleted = 0 AND scope IN (${placeholders(scopes.length)})
-         ORDER BY title COLLATE NOCASE`
-      )
-      .all(...scopes)
-      .map((row) => summaryOf(pageOf(row)))
-      .sort((a, b) => scopes.indexOf(a.scope) - scopes.indexOf(b.scope))
+    return listPages(this.db, scopes)
   }
 
+  /** A search that finds nothing is logged: phase 4 only starts if real searches miss. */
   search(
     query: string,
     scopes: readonly BrainScope[],
     limit = DEFAULT_SEARCH_LIMIT
   ): BrainSearchHit[] {
-    const terms = planSessionSearchQuery(query).terms
-    if (terms.length === 0 || scopes.length === 0) {
-      return []
+    const hits = searchPages(this.db, query, scopes, limit)
+    if (hits.length === 0 && query.trim()) {
+      this.db
+        .prepare('INSERT INTO search_misses (query, scopes, at) VALUES (?, ?, ?)')
+        .run(query.trim(), JSON.stringify(scopes), this.now())
+      this.db
+        .prepare(
+          `DELETE FROM search_misses WHERE rowid NOT IN
+             (SELECT rowid FROM search_misses ORDER BY at DESC LIMIT ${SEARCH_MISS_KEEP})`
+        )
+        .run()
     }
+    return hits
+  }
+
+  searchMisses(limit = 50): BrainSearchMiss[] {
     return this.db
-      .prepare(
-        `SELECT p.*, snippet(pages_fts, -1, '[', ']', '…', 16) AS snippet
-         FROM pages_fts JOIN pages p ON p.id = pages_fts.page_id
-         WHERE pages_fts MATCH ? AND p.deleted = 0 AND p.scope IN (${placeholders(scopes.length)})
-         ORDER BY bm25(pages_fts) LIMIT ?`
-      )
-      .all(orExpression(terms), ...scopes, limit)
-      .map((row) => ({ ...summaryOf(pageOf(row)), snippet: text(row, 'snippet') }))
+      .prepare('SELECT * FROM search_misses ORDER BY at DESC LIMIT ?')
+      .all(limit)
+      .map((row) => ({
+        query: text(row, 'query'),
+        scopes: list(row, 'scopes'),
+        at: Number(row.at)
+      }))
   }
 
   /** What an agent loads at start: one line per page, widest scope first, capped. */
@@ -288,7 +245,7 @@ export class BrainStore {
         createdAt: existing?.createdAt ?? now,
         updatedAt: now
       }
-      this.append(pageId, 'put', payload, existing?.rev ?? null, 'person')
+      this.log.append(pageId, 'put', payload, existing?.rev ?? null, 'person')
       return this.getPage(pageId)
     })
   }
@@ -301,7 +258,7 @@ export class BrainStore {
       }
       const now = this.now()
       const { id: _id, rev, ...rest } = page
-      this.append(pageId, 'put', { ...rest, verifiedAt: now, updatedAt: now }, rev, author)
+      this.log.append(pageId, 'put', { ...rest, verifiedAt: now, updatedAt: now }, rev, author)
       return this.getPage(pageId)!
     })
   }
@@ -312,7 +269,66 @@ export class BrainStore {
       if (!page) {
         throw new BrainError('brain_page_not_found', pageId)
       }
-      this.append(pageId, 'delete', null, page.rev, author)
+      this.log.append(pageId, 'delete', null, page.rev, author)
     })
+  }
+
+  /** Undoes a forget: the page comes back with its last content. */
+  restore(pageId: string, author: BrainAuthor): BrainPage {
+    return this.transaction(() => {
+      const live = this.getPage(pageId)
+      if (live) {
+        return live
+      }
+      const last = this.log.lastPut(pageId)
+      if (!last) {
+        throw new BrainError('brain_page_not_found', pageId)
+      }
+      const slug = this.uniqueSlug(last.scope, last.title, pageId)
+      this.log.append(pageId, 'put', { ...last, slug, updatedAt: this.now() }, null, author)
+      return this.getPage(pageId)!
+    })
+  }
+
+  syncVector(): Record<string, number> {
+    return this.log.vector()
+  }
+
+  /** Ops the holder of `vector` lacks, plus this host's own vector so the caller can answer back. */
+  syncPull(vector: Record<string, number>, limit?: number): BrainSyncBatch {
+    return { hostId: this.hostId, vector: this.log.vector(), ...this.log.since(vector, limit) }
+  }
+
+  /** Applies another host's ops; a concurrent edit keeps the losing version in the inbox. */
+  syncPush(ops: readonly BrainSyncOp[]): BrainIngestResult {
+    return this.transaction(() => {
+      const { applied, conflicts } = this.log.ingest(ops)
+      for (const conflict of conflicts) {
+        this.propose({
+          pageId: conflict.pageId,
+          scope: conflict.loser.scope,
+          title: conflict.loser.title,
+          body: conflict.loser.body,
+          tags: conflict.loser.tags,
+          sources: conflict.loser.sources,
+          reason: `sync conflict: another host (${conflict.winnerHostId}) edited this page at the same time; approve to keep this version`,
+          proposedBy: 'agent'
+        })
+      }
+      return { applied, conflicts: conflicts.length }
+    })
+  }
+
+  librarianLastRun(): number | null {
+    const row = this.db.prepare('SELECT value FROM meta WHERE key = ?').get(LIBRARIAN_RUN_KEY)
+    return row ? Number(text(row, 'value')) : null
+  }
+
+  markLibrarianRun(at: number): void {
+    this.db
+      .prepare(
+        'INSERT INTO meta (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value'
+      )
+      .run(LIBRARIAN_RUN_KEY, String(at))
   }
 }

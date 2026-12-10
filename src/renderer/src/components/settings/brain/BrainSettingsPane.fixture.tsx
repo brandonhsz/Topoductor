@@ -1,5 +1,9 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { BrainPage, BrainProposal } from '../../../../../shared/brain/brain-types'
+import type {
+  BrainPage,
+  BrainProposal,
+  BrainSearchMiss
+} from '../../../../../shared/brain/brain-types'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { BrainSettingsPane } from './BrainSettingsPane'
 
@@ -43,8 +47,13 @@ const PAGES: BrainPage[] = [
     'repo:github.com/example/panel',
     'Deploys run on merge',
     'Vercel deploys the panel when a PR merges to master; no manual step.',
-    null
+    120
   )
+]
+
+const MISSES: BrainSearchMiss[] = [
+  { query: 'despliegue staging', scopes: ['global'], at: now - 2 * 3_600_000 },
+  { query: 'feature flags panel', scopes: ['global'], at: now - 2 * DAY }
 ]
 
 const INBOX: BrainProposal[] = [
@@ -64,7 +73,11 @@ const INBOX: BrainProposal[] = [
   }
 ]
 
-function stubBrain(pages: BrainPage[], inbox: BrainProposal[]): () => void {
+function stubBrain(
+  pages: BrainPage[],
+  inbox: BrainProposal[],
+  misses: BrainSearchMiss[] = []
+): () => void {
   return () => {
     const runtime: unknown = window.api.runtime
     Reflect.set(window.api, 'runtime', {
@@ -74,14 +87,16 @@ function stubBrain(pages: BrainPage[], inbox: BrainProposal[]): () => void {
           ? { ok: true, result: pages }
           : method === 'brain.inbox.list'
             ? { ok: true, result: inbox }
-            : { ok: false, error: { code: 'runtime_error', message: method } }
+            : method === 'brain.searchMisses'
+              ? { ok: true, result: misses }
+              : { ok: false, error: { code: 'runtime_error', message: method } }
     })
   }
 }
 
 export const withInbox = defineFixture({
   width: 720,
-  setup: stubBrain(PAGES, INBOX),
+  setup: stubBrain(PAGES, INBOX, MISSES),
   render: () => <BrainSettingsPane hostScope={LOCAL_SETTINGS_HOST_SCOPE} />
 })
 
