@@ -14,6 +14,8 @@ import { BOT_ITEM_ERROR_CODES, type BotItemErrorCode } from '../../../shared/bot
 import { BotItemError } from '../bot-item-error'
 import { BOT_ITEMS_OPS, type BotItemsCallWrap, type BotItemsRemote } from '../bot-items-ops'
 import { BOT_WORK_OPS, type BotWorkRemote } from '../bot-work-ops'
+import { BRAIN_OPS, type BrainRemote } from '../../brain/brain-ops'
+import { BRAIN_ERROR_CODES, BrainError } from '../../../shared/brain/brain-types'
 import type {
   BotsDbStoreName,
   BotsDbWorkerRequest,
@@ -89,6 +91,10 @@ export class BotsDbWorkerClient {
     if (store === 'items' && isItemErrorCode(response.code)) {
       throw new BotItemError(response.code, response.error, response.data)
     }
+    const brainCode = BRAIN_ERROR_CODES.find((code) => code === response.code)
+    if (store === 'brain' && brainCode) {
+      throw new BrainError(brainCode, response.error.replace(new RegExp(`^${brainCode}:? ?`), ''))
+    }
     throw new Error(response.error)
   }
 
@@ -111,6 +117,15 @@ export class BotsDbWorkerClient {
     )
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each op forwards its own arguments to the store method of that name, whose return value the worker answers unchanged.
     return remote as unknown as BotWorkRemote
+  }
+
+  /** The owner's second brain in `path`, every call answered by the worker. */
+  brain(path: string): BrainRemote {
+    const remote = Object.fromEntries(
+      BRAIN_OPS.map((op) => [op, (...args: unknown[]) => this.call('brain', path, op, args)])
+    )
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: each op forwards its own arguments to the store method of that name, whose return value the worker answers unchanged.
+    return remote as unknown as BrainRemote
   }
 
   dispose(): void {

@@ -636,6 +636,16 @@
     "terminal.unsubscribe"
   ],
   "refused": [
+    "brain.forget",
+    "brain.inbox.decide",
+    "brain.inbox.list",
+    "brain.index",
+    "brain.list",
+    "brain.pages",
+    "brain.propose",
+    "brain.read",
+    "brain.search",
+    "brain.verify",
     "artifacts.claude.changes",
     "artifacts.claude.delete",
     "artifacts.claude.get",

@@ -72,6 +72,7 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     ])
     return [...HARNESS_METHODS, ...HARNESS_FLOW_METHODS]
   }),
+  prefixRpcMethodGroup(['brain.'], async () => (await import('./brain/brain')).BRAIN_METHODS),
   prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS

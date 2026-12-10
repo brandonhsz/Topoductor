@@ -25,6 +25,8 @@ import { withSpawnTerminalMcpServers } from '../../../mcp-servers/terminal/termi
 import { planClaudeRootLaunch } from '../../../../shared/agent-launch/permissions/claude-root-bypass-launch'
 import { injectTerminalProjectEnv } from './terminal-project-env'
 
+import type { BrainLaunchStore } from '../../../brain/brain-launch-instructions'
+
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
 export type PtySpawnLaunchOptionsInput = {
@@ -66,7 +68,7 @@ export type PtySpawnLaunchOptionsInput = {
   historyIsolationEnabled?: boolean
   headlessHost?: boolean
   getSettings?: () => GlobalSettings | undefined
-  store: TrustInput['store']
+  store: (NonNullable<TrustInput['store']> & BrainLaunchStore) | undefined
   claudeAuth: TrustInput['claudeAuth']
 }
 

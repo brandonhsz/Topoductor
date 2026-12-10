@@ -16,6 +16,9 @@ import type {
   BotsDbWorkerResponse
 } from './bots-db-worker-protocol'
 import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger'
+import { BrainStore } from '../../brain/brain-store'
+import { callBrainOp, isBrainOp } from '../../brain/brain-ops'
+import { BrainError } from '../../../shared/brain/brain-types'
 
 installWorkerSendLedger('topo-bots-db')
 
@@ -71,10 +74,21 @@ function openWork(path: string): OpenStore {
   }
 }
 
+function openBrain(path: string): OpenStore {
+  const store = BrainStore.open(path)
+  return {
+    call: (op, args) =>
+      isBrainOp(op) ? { found: true, value: callBrainOp(store, op, args) } : { found: false },
+    shrinkMemory: () => {},
+    dispose: () => store.dispose()
+  }
+}
+
 /** Each store this worker hosts, by the name requests carry. */
 const STORES: Record<BotsDbStoreName, (path: string) => OpenStore> = {
   items: openItems,
-  work: openWork
+  work: openWork,
+  brain: openBrain
 }
 
 const opened = new Map<string, OpenStore>()
@@ -114,6 +128,9 @@ export function handleBotsDbRequest(
   } catch (error) {
     if (error instanceof BotItemError) {
       return { id: request.id, ok: false, error: error.message, code: error.code, data: error.data }
+    }
+    if (error instanceof BrainError) {
+      return { id: request.id, ok: false, error: error.message, code: error.code }
     }
     return {
       id: request.id,

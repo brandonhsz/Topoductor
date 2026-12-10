@@ -1,3 +1,4 @@
+import { setBrainLaunchAccess } from '../brain/brain-launch-instructions'
 import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
@@ -216,6 +217,7 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     watchPairedServerAskListening(this, this.store?.onSettingsChanged?.bind(this.store))
     this.automation.botChat = botGroups.withGroupRoomChats(this, this.automation.botChat)
     syncPRAutoRefreshCadence(this.store)
+    setBrainLaunchAccess(() => this.brain())
   }
 
   private readonly structuredAgentAvailability = new LazyStructuredAgentAvailability(

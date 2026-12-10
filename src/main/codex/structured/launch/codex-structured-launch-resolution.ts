@@ -66,6 +66,8 @@ export type CodexStructuredLaunchPartDeps = {
   sharedServers?: () => boolean
   /** Extra developer instructions for this chat, e.g. the Harness flow it drives; null adds none. */
   resolveDeveloperInstructions?: (workspaceId: string, sessionId: string) => Promise<string | null>
+  /** The owner's second brain for this chat's workspace; null adds none. */
+  resolveBrainInstructions?: (workspaceId: string, sessionId: string) => Promise<string | null>
   /** Topo-managed MCP servers for the chat's workspace, as `-c` overrides plus the env they read. */
   resolveTopoMcp?: (
     workspaceId: string
@@ -186,7 +188,8 @@ export function codexStructuredLaunchPart(
     const developerInstructions =
       [
         await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
-        await deps.resolveDeveloperInstructions?.(record.location.workspaceId, record.sessionId)
+        await deps.resolveDeveloperInstructions?.(record.location.workspaceId, record.sessionId),
+        await deps.resolveBrainInstructions?.(record.location.workspaceId, record.sessionId)
       ]
         .filter(Boolean)
         .join('\n\n') || null

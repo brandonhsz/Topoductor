@@ -3083,6 +3083,39 @@
       "open": "See what's new",
       "keywordReleaseNotes": "release notes",
       "keywordChangelog": "changelog"
+    },
+    "brain": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "inboxTitle": "Waiting for you",
+      "editsPage": "Rewrites a page",
+      "verify": "Still true",
+      "forget": "Forget",
+      "verifiedOn": "Checked {{date}}",
+      "neverVerified": "Never checked",
+      "loadFailed": "Couldn’t read the second brain: {{error}}",
+      "retry": "Retry",
+      "addLabel": "Remember something",
+      "addPlaceholder": "Remember something for every agent…",
+      "save": "Save",
+      "empty": "Nothing saved yet. Agents propose what they learn and it waits here for you, or add something above.",
+      "filterLabel": "Filter pages",
+      "filterPlaceholder": "Filter {{count}} pages",
+      "noMatch": "No page matches.",
+      "scope": {
+        "global": "Everywhere",
+        "workspace": "One workspace on this host"
+      },
+      "searchTitle": "Second brain",
+      "searchDescription": "Approve what agents propose to remember, and review or forget saved pages.",
+      "keywordMemory": "memory",
+      "keywordBrain": "brain",
+      "keywordRemember": "remember",
+      "keywordInbox": "inbox",
+      "title": "Second Brain",
+      "description": "One memory shared by every agent you launch. Agents propose what they learn; you approve it here.",
+      "navTitle": "Second Brain",
+      "navDescription": "One memory shared by every agent you launch; approve what they propose."
     }
   },
   "menu": {

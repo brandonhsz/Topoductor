@@ -91,6 +91,9 @@ function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredA
           ...(deps.resolveCodexTopoMcp ? { resolveTopoMcp: deps.resolveCodexTopoMcp } : {}),
           ...(deps.resolveChatInstructions
             ? { resolveDeveloperInstructions: deps.resolveChatInstructions }
+            : {}),
+          ...(deps.resolveBrainInstructions
+            ? { resolveBrainInstructions: deps.resolveBrainInstructions }
             : {})
         })
       ),
@@ -161,6 +164,9 @@ function createClaudeAdapter(
         ...(deps.resolveClaudeTopoMcp ? { resolveTopoMcp: deps.resolveClaudeTopoMcp } : {}),
         ...(deps.resolveChatInstructions
           ? { resolveSystemAppend: deps.resolveChatInstructions }
+          : {}),
+        ...(deps.resolveBrainInstructions
+          ? { resolveBrainAppend: deps.resolveBrainInstructions }
           : {})
       })
     ),

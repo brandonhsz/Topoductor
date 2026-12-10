@@ -3,6 +3,7 @@ import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
 import { AVENAPM_HANDLER_GROUP } from '../avenapm/avenapm-handler-group'
 import { HARNESS_HANDLER_GROUP } from '../harness/harness-handler-group'
+import { BRAIN_HANDLER_GROUP } from '../brain/brain-handler-group'
 import { BOT_HANDLER_GROUPS } from '../bots/bot-handler-groups'
 import { BROWSER_HANDLER_GROUPS } from '../browser/browser-handler-groups'
 import { JIRA_HANDLER_GROUP } from '../jira/jira-handler-group'
@@ -276,6 +277,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../workspace-ports/ports.js')).PORTS_HANDLERS
   },
   HARNESS_HANDLER_GROUP,
+  BRAIN_HANDLER_GROUP,
   {
     name: 'github-sign-in',
     keys: ['github login'],
