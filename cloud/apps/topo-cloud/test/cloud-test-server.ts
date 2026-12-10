@@ -85,6 +85,24 @@ import * as sharedArtifact from '../app/a/[slug]/route'
 import * as oidcConfiguration from '../app/oidc/.well-known/openid-configuration/route'
 import * as oidcJwks from '../app/oidc/jwks/route'
 import * as oidcToken from '../app/v1/oidc/token/route'
+import * as pkgRoute0 from '../app/v1/skill-packages/uploads/route'
+import * as pkgRoute1 from '../app/v1/skill-packages/uploads/[uploadId]/finalize/route'
+import * as pkgRoute2 from '../app/v1/package-uploads/[uploadId]/route'
+import * as pkgRoute3 from '../app/v1/skill-packages/by-name/[name]/route'
+import * as pkgRoute4 from '../app/v1/skill-packages/[packageId]/route'
+import * as pkgRoute5 from '../app/v1/skill-packages/[packageId]/versions/[versionId]/download-grants/route'
+import * as pkgRoute6 from '../app/v1/skill-packages/[packageId]/shares/route'
+import * as pkgRoute7 from '../app/v1/skill-shares/route'
+import * as pkgRoute8 from '../app/v1/skill-shares/[shareId]/route'
+import * as pkgRoute9 from '../app/v1/skill-shares/[shareId]/download-grants/route'
+import * as pkgRoute10 from '../app/v1/bot-packages/by-name/[name]/route'
+import * as pkgRoute11 from '../app/v1/bot-packages/[packageId]/shares/route'
+import * as pkgRoute12 from '../app/v1/bot-shares/route'
+import * as pkgRoute13 from '../app/v1/bot-shares/[shareId]/route'
+import * as pkgRoute14 from '../app/v1/bot-shares/[shareId]/download-grants/route'
+import * as pkgRoute15 from '../app/v1/package-downloads/[token]/route'
+import * as pkgRoute16 from '../app/skills/share/[shareId]/route'
+import * as pkgRoute17 from '../app/bots/share/[shareId]/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -92,7 +110,7 @@ type Handler = (
   request: Request,
   context: { params: Promise<Record<string, string>> }
 ) => Promise<Response>
-type RouteModule = Partial<Record<'GET' | 'POST' | 'PUT' | 'DELETE', Handler>>
+type RouteModule = Partial<Record<'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE', Handler>>
 
 // App Router paths, `[name]` for a dynamic segment, as the files under app/ name them.
 const ROUTES: Record<string, unknown> = {
@@ -177,7 +195,25 @@ const ROUTES: Record<string, unknown> = {
   '/a/[slug]': sharedArtifact,
   '/oidc/.well-known/openid-configuration': oidcConfiguration,
   '/oidc/jwks': oidcJwks,
-  '/v1/oidc/token': oidcToken
+  '/v1/oidc/token': oidcToken,
+  '/v1/skill-packages/uploads': pkgRoute0,
+  '/v1/skill-packages/uploads/[uploadId]/finalize': pkgRoute1,
+  '/v1/package-uploads/[uploadId]': pkgRoute2,
+  '/v1/skill-packages/by-name/[name]': pkgRoute3,
+  '/v1/skill-packages/[packageId]': pkgRoute4,
+  '/v1/skill-packages/[packageId]/versions/[versionId]/download-grants': pkgRoute5,
+  '/v1/skill-packages/[packageId]/shares': pkgRoute6,
+  '/v1/skill-shares': pkgRoute7,
+  '/v1/skill-shares/[shareId]': pkgRoute8,
+  '/v1/skill-shares/[shareId]/download-grants': pkgRoute9,
+  '/v1/bot-packages/by-name/[name]': pkgRoute10,
+  '/v1/bot-packages/[packageId]/shares': pkgRoute11,
+  '/v1/bot-shares': pkgRoute12,
+  '/v1/bot-shares/[shareId]': pkgRoute13,
+  '/v1/bot-shares/[shareId]/download-grants': pkgRoute14,
+  '/v1/package-downloads/[token]': pkgRoute15,
+  '/skills/share/[shareId]': pkgRoute16,
+  '/bots/share/[shareId]': pkgRoute17
 }
 
 function matchRoute(

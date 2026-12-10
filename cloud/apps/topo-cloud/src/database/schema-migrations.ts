@@ -6,6 +6,7 @@ import { MIGRATION_0004_SLACK_CONNECTOR } from './migrations/migration-0004-slac
 import { MIGRATION_0005_LINEAR_CONNECTOR } from './migrations/migration-0005-linear-connector'
 import { MIGRATION_0006_FEEDBACK } from './migrations/migration-0006-feedback'
 import { MIGRATION_0007_ARTIFACTS } from './migrations/migration-0007-artifacts'
+import { MIGRATION_0008_PACKAGES } from './migrations/migration-0008-packages'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -17,7 +18,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0004_SLACK_CONNECTOR,
   MIGRATION_0005_LINEAR_CONNECTOR,
   MIGRATION_0006_FEEDBACK,
-  MIGRATION_0007_ARTIFACTS
+  MIGRATION_0007_ARTIFACTS,
+  MIGRATION_0008_PACKAGES
 ]
 
 export async function applySchemaMigrations(

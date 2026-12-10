@@ -9,24 +9,12 @@ import {
 } from '../../../shared/skills/sharing/skill-upload-session-contract'
 import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
+import { skillPackageDownloadOrigins } from '../package-download/skill-package-download-origins'
 import { startSkillPhaseOperation } from '../observability/skill-operation-observability'
 import { retrySkillTransferRpc, throwIfSkillTransferCancelled } from './skill-transfer-rpc-retry'
 
 const REMOTE_TRANSFER_TIMEOUT_MS = 5 * 60_000
 const REMOTE_TRANSFER_CLEANUP_TIMEOUT_MS = 15_000
-
-/** Where a skill or bot package may be downloaded from; a dev build adds the configured test origins. */
-export function skillPackageDownloadOrigins(allowConfiguredOrigins: boolean): string[] {
-  const origins = ['https://storage.googleapis.com']
-  if (allowConfiguredOrigins && process.env.TOPO_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
-    origins.push(
-      ...process.env.TOPO_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
-        .map((origin) => origin.trim())
-        .filter(Boolean)
-    )
-  }
-  return [...new Set(origins)]
-}
 
 function retryableRemoteTransferError(error: unknown): boolean {
   return !(error instanceof Error && error.message.startsWith('skill-transfer-remote-'))
