@@ -7,14 +7,18 @@ import { randomBytes } from 'node:crypto'
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { exportJWK, generateKeyPair } from 'jose'
+import { exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose'
 import { RelayPhoneHelloSchema } from '../../../../src/shared/remote-runtime/relay/mobile-relay-phone-protocol'
 import { exchangeRelayHostKeyAuthorization, soloRelayAuthContext } from '../../../../src/main/runtime/mobile-cloud-relay/relay-host-key-authorization'
-import { requestRelayAssignment } from '../../../../src/main/runtime/mobile-cloud-relay/relay-http-client'
+import { requestRelayAssignment } from '../../../../src/main/runtime/mobile-cloud-relay/director/relay-http-client'
 import { ORIGIN, PORT, b64url, control, newHost, phoneOutcome, record, results, sha, sleep, waitFor } from './harness-mvp-object'
 
 const root = new URL('..', import.meta.url).pathname
 const configDir = join(root, '.wrangler', 'solo-e2e')
+
+const CLOUD_ISSUER = 'topo-cloud-relay'
+const CLOUD_IDENTITY = { userId: 'user-e2e', profileId: 'cp_e2e', organizationId: 'org-e2e' }
+let cloudKey: CryptoKey
 
 async function writeConfig(allowed: string[]): Promise<void> {
   const example = readFileSync(join(root, 'wrangler.solo.example.jsonc'), 'utf8')
@@ -24,7 +28,16 @@ async function writeConfig(allowed: string[]): Promise<void> {
   config.alias = Object.fromEntries(
     Object.entries(config.alias as Record<string, string>).map(([name, path]) => [name, `../../${path}`])
   )
-  config.vars = { ...(config.vars as Record<string, string>), PING_INTERVAL_MS: '3000', SILENCE_TIMEOUT_MS: '9000' }
+  const cloud = await generateKeyPair('ES256', { extractable: true })
+  cloudKey = cloud.privateKey
+  config.vars = {
+    ...(config.vars as Record<string, string>),
+    PING_INTERVAL_MS: '3000',
+    SILENCE_TIMEOUT_MS: '9000',
+    // Topo Cloud's relay tokens (topo-cloud src/relay/relay-tokens.ts): plain vars, as deployed.
+    RELAY_CLOUD_JWKS: JSON.stringify({ keys: [{ ...(await exportJWK(cloud.publicKey)), kid: 'cloud-e2e', alg: 'ES256', use: 'sig' }] }),
+    RELAY_CLOUD_ISSUER: CLOUD_ISSUER
+  }
   mkdirSync(configDir, { recursive: true })
   writeFileSync(join(configDir, 'wrangler.jsonc'), JSON.stringify(config, null, 2))
   const pair = await generateKeyPair('ES256', { extractable: true })
@@ -84,6 +97,31 @@ async function flow(): Promise<void> {
   main.client.closeNow()
 }
 
+// A signed-in account's host outside the allowlist, with the token Topo Cloud mints for it.
+async function cloudFlow(): Promise<void> {
+  const cloudHost = newHost()
+  const id = cloudHost.relayHostId
+  const relayToken = await new SignJWT({ prof: CLOUD_IDENTITY.profileId, org: CLOUD_IDENTITY.organizationId, relayHostId: id, purpose: 'host-control' })
+    .setProtectedHeader({ alg: 'ES256', typ: 'JWT', kid: 'cloud-e2e' })
+    .setSubject(CLOUD_IDENTITY.userId)
+    .setIssuer(CLOUD_ISSUER)
+    .setAudience('topo-relay')
+    .setIssuedAt()
+    .setExpirationTime('5m')
+    .sign(cloudKey)
+  const assignment = await requestRelayAssignment({ directorUrl: ORIGIN, relayToken, relayHostId: id, reconnect: true })
+  record('C1 a Topo Cloud token places a host outside the allowlist', assignment.cellUrl === ORIGIN && assignment.assignmentEpoch === 1, JSON.stringify({ epoch: assignment.assignmentEpoch }))
+  const main = control(cloudHost, relayToken, assignment.assignmentEpoch, { identity: CLOUD_IDENTITY })
+  const ack = await main.client.connect()
+  main.attach(ack.generation)
+  record('C2 control completes the host proof with the account identity', ack.generation >= 1, `generation=${ack.generation}`)
+  const invite = await main.client.createInvite('device-cloud')
+  const phone = await phoneOutcome(id, invite.inviteToken)
+  record('C3 invite phone admitted through the cloud-token host', phone.state.hello?.credentialKind === 'invite', JSON.stringify(phone.state.hello))
+  phone.ws.close()
+  main.client.closeNow()
+}
+
 async function main(): Promise<void> {
   const stateDir = mkdtempSync(join(tmpdir(), 'relay-edge-solo-e2e-'))
   let dev: ChildProcess | null = null
@@ -101,6 +139,7 @@ async function main(): Promise<void> {
       await sleep(500)
     }
     await flow()
+    await cloudFlow()
   } catch (error) {
     console.error(error)
     console.error(devLog.split('\n').filter((l) => /error|exception/i.test(l)).slice(-20).join('\n'))
