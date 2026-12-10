@@ -30,6 +30,7 @@ import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cach
 import { MAIN_BUILD_ENTRY_POINTS } from './config/build-plugins/main-build-entry-points'
 import { createPlainNodeEntryGuardPlugin } from './config/build-plugins/plain-node-entry-guard'
 import { createDevServeConfig } from './config/build-plugins/dev-serve-config'
+import { bakedServiceUrlDefines } from './config/build-plugins/baked-service-url-defines'
 import {
   ignoreIneffectiveDynamicImport,
   RENDERER_CHUNK_SIZE_WARNING_LIMIT_KB
@@ -55,11 +56,6 @@ const TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL =
   typeof topoDiagnosticsTokenUrl === 'string' && topoDiagnosticsTokenUrl.length > 0
     ? JSON.stringify(topoDiagnosticsTokenUrl)
     : 'null'
-const TOPO_SOLO_RELAY_URL_LITERAL = JSON.stringify(process.env.TOPO_SOLO_RELAY_URL || null)
-const TOPO_CLAUDE_ARTIFACT_STORE_URL_LITERAL = JSON.stringify(
-  process.env.TOPO_CLAUDE_ARTIFACT_STORE_URL || null
-)
-
 const DARK_BUILD_DEFINES = darkBuildDefinesWithFold()
 const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
 
@@ -235,8 +231,7 @@ export const electronViteConfig: UserConfig = {
       TOPO_BUILD_IDENTITY: TOPO_BUILD_IDENTITY_LITERAL,
       TOPO_POSTHOG_WRITE_KEY: TOPO_POSTHOG_WRITE_KEY_LITERAL,
       TOPO_DIAGNOSTICS_TOKEN_URL: TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL,
-      TOPO_SOLO_RELAY_URL: TOPO_SOLO_RELAY_URL_LITERAL,
-      TOPO_CLAUDE_ARTIFACT_STORE_URL: TOPO_CLAUDE_ARTIFACT_STORE_URL_LITERAL,
+      ...bakedServiceUrlDefines(),
       TOPO_BUILD_COMMIT: TOPO_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },

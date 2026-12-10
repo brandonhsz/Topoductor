@@ -224,6 +224,9 @@ jobs:
           TOPO_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
           TOPO_POSTHOG_WRITE_KEY: ${{ secrets.TOPO_POSTHOG_WRITE_KEY }}
           TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
+          # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.
+          TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
+          TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
           TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
 
       # Overlap checkout/install/build with parent release-cut's preflight and topod-template; gate here before packaging.

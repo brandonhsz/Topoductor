@@ -1,0 +1,33 @@
+{
+  "name": "@topo-cloud/topo-cloud",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build:contract": "pnpm --filter \"@topo-cloud/connector-contract...\" build",
+    "ensure:contract": "node -e \"process.exit(require('fs').existsSync('../../packages/connector-contract/dist/index.js') ? 0 : 1)\" || pnpm build:contract",
+    "build": "pnpm build:contract && next build",
+    "start": "next start",
+    "db:migrate": "tsx scripts/migrate-database.ts",
+    "lint": "pnpm ensure:contract && tsc --noEmit",
+    "typecheck": "pnpm ensure:contract && tsc --noEmit",
+    "test": "pnpm ensure:contract && vitest run"
+  },
+  "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@topo-cloud/connector-contract": "workspace:*",
+    "next": "^16.5.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.0.5"
+  }
+}

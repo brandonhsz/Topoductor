@@ -78,4 +78,32 @@ describe('Topo cloud auth config read from the installed app environment', () =>
     expect(isTopoCloudDevAuthEnabled(DEV_OVERRIDES)).toBe(true)
     expect(getTopoCloudAuthConfig({})).toMatchObject({ configured: false })
   })
+
+  it('uses a builder-baked self-hosted cloud as the packaged default only', () => {
+    const baked = 'https://cloud.example.test'
+    expect(getTopoCloudAuthConfig({}, true, false, baked)).toMatchObject({
+      configured: true,
+      config: {
+        apiBaseUrl: baked,
+        authorizeEndpoint: `${baked}/v1/desktop/auth/authorize`,
+        connectorTokenEndpoint: `${baked}/v1/desktop/auth/connector-token`,
+        clientId: 'topo-desktop'
+      }
+    })
+    expect(
+      getTopoCloudAuthConfig({ TOPO_CLOUD_API_URL: 'https://env.example.test' }, true, false, baked)
+    ).toMatchObject({ config: { apiBaseUrl: 'https://env.example.test' } })
+    expect(getTopoCloudAuthConfig({}, true, true, baked)).toMatchObject({
+      config: { apiBaseUrl: baked }
+    })
+    expect(getTopoCloudAuthConfig({}, false, false, baked)).toMatchObject({ configured: false })
+  })
+
+  it('keeps Topo Cloud when the baked URL is unset or not https', () => {
+    for (const baked of [null, 'http://cloud.example.test']) {
+      expect(getTopoCloudAuthConfig({}, true, false, baked)).toMatchObject({
+        config: { apiBaseUrl: 'https://login.onorca.dev' }
+      })
+    }
+  })
 })

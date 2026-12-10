@@ -1,0 +1,47 @@
+import type { Client } from '@libsql/client'
+import { MIGRATION_0001_ACCOUNTS_AND_DESKTOP_AUTH } from './migrations/migration-0001-accounts-and-desktop-auth'
+import { MIGRATION_0002_CONNECTOR_CORE_AND_WEBHOOKS } from './migrations/migration-0002-connector-core-and-webhooks'
+import { MIGRATION_0003_GITHUB_CONNECTOR } from './migrations/migration-0003-github-connector'
+import { MIGRATION_0004_SLACK_CONNECTOR } from './migrations/migration-0004-slack-connector'
+import { MIGRATION_0005_LINEAR_CONNECTOR } from './migrations/migration-0005-linear-connector'
+
+export type SchemaMigration = { id: string; statements: string[] }
+
+// Append only: an applied migration never changes; a new change is a new entry.
+export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
+  MIGRATION_0001_ACCOUNTS_AND_DESKTOP_AUTH,
+  MIGRATION_0002_CONNECTOR_CORE_AND_WEBHOOKS,
+  MIGRATION_0003_GITHUB_CONNECTOR,
+  MIGRATION_0004_SLACK_CONNECTOR,
+  MIGRATION_0005_LINEAR_CONNECTOR
+]
+
+export async function applySchemaMigrations(
+  client: Client,
+  migrations: SchemaMigration[] = SCHEMA_MIGRATIONS
+): Promise<string[]> {
+  await client.execute(
+    'CREATE TABLE IF NOT EXISTS schema_migrations (id TEXT PRIMARY KEY, applied_at INTEGER NOT NULL)'
+  )
+  const applied = new Set(
+    (await client.execute('SELECT id FROM schema_migrations')).rows.map((row) => String(row.id))
+  )
+  const newlyApplied: string[] = []
+  for (const migration of migrations) {
+    if (applied.has(migration.id)) {
+      continue
+    }
+    await client.batch(
+      [
+        ...migration.statements,
+        {
+          sql: 'INSERT INTO schema_migrations (id, applied_at) VALUES (?, ?)',
+          args: [migration.id, Date.now()]
+        }
+      ],
+      'write'
+    )
+    newlyApplied.push(migration.id)
+  }
+  return newlyApplied
+}
