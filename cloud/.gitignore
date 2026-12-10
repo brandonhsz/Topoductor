@@ -28,3 +28,4 @@ apps/artifact-store/wrangler.solo.jsonc
 .dev.vars
 .dev.vars.*
 .wrangler/
+.vercel

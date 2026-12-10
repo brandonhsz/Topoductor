@@ -39,10 +39,12 @@ import {
 /** Forms post only from this site; Lax cookies already stay home, this refuses the rest. */
 function isSameOriginPost(request: Request): boolean {
   const origin = request.headers.get('origin')
-  if (origin) {
+  // Browsers send `Origin: null` under privacy referrer policies; Sec-Fetch-Site still tells.
+  if (origin && origin !== 'null') {
     return origin === publicOrigin(request)
   }
-  return request.headers.get('sec-fetch-site') !== 'cross-site'
+  const site = request.headers.get('sec-fetch-site')
+  return origin === 'null' ? site === 'same-origin' : site !== 'cross-site'
 }
 
 /** Only a path on this site, never `//elsewhere`. */
