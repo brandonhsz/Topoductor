@@ -1,7 +1,8 @@
 // Electron-free: shared by the bots DB worker and its client. Requests are namespaced by store, so
 // another bot store joins by adding its name and op table.
 
-export const BOTS_DB_STORES = ['items', 'work'] as const
+// `brain` is the owner's second brain (src/main/brain), not a bot store; it shares this SQL worker.
+export const BOTS_DB_STORES = ['items', 'work', 'brain'] as const
 
 export type BotsDbStoreName = (typeof BOTS_DB_STORES)[number]
 

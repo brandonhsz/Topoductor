@@ -1,6 +1,7 @@
 import {
   claudeHarnessLaunchOptions,
-  withHarnessSystemPrompt
+  withHarnessSystemPrompt,
+  type ClaudeInstructionResolvers
 } from './claude-harness-launch-options'
 import { claudeBotSessionOptions } from './claude-bot-session-options'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
@@ -86,8 +87,6 @@ export type ClaudeStructuredLaunchPartDeps = {
   resolveTopoMcp?: (
     workspaceId: string
   ) => Promise<{ pluginDir: string; env: Record<string, string> } | null>
-  /** Extra system instructions for this chat, e.g. the Harness flow it drives; null adds none. */
-  resolveSystemAppend?: (workspaceId: string, sessionId: string) => Promise<string | null>
   /** This host's setting for suggested next prompts, read at each spawn; absent means off. */
   promptSuggestions?: () => boolean
   /** Whether Claude wrote a transcript for this id; defaults to the transcript resolver. */
@@ -95,7 +94,7 @@ export type ClaudeStructuredLaunchPartDeps = {
     providerSessionId: string
     claudeConfigDir: string
   }) => Promise<boolean>
-}
+} & ClaudeInstructionResolvers
 
 /** Share binary/env resolution with catalog probes; inherited env drift heals on refresh. */
 export async function resolveClaudeStructuredInvocation(
@@ -177,7 +176,7 @@ export function claudeStructuredLaunchPart(
       probeLaunch
     )
     const topoMcp = (await deps.resolveTopoMcp?.(record.location.workspaceId)) ?? null
-    const harness = await claudeHarnessLaunchOptions(deps.resolveSystemAppend, record)
+    const harness = await claudeHarnessLaunchOptions(deps, record)
     const launchArgs = await deps.resolveLaunchArgs()
     const flags = await launchFlags
     const { thinkingDisplayArgs, visuals, promptSuggestions, refused } = flags

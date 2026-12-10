@@ -37,6 +37,7 @@ import type { TopoRuntimeService } from '../../topo-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/antigravity-chat-can-switch-account'
 import { acpAutoVersionFallbackAllowed } from '../../../acp/launch/acp-launch-registry'
+import { brainLaunchInstructions } from '../../../brain/brain-launch-instructions'
 import { getHarnessRunService } from '../../../harness/harness-run-registry'
 import { structuredAgentTopoMcpDeps } from './structured-agent-topo-mcp'
 import type { StructuredAgentSessionStatusSink } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-status-ownership'
@@ -193,6 +194,8 @@ export async function ensureRuntimeStructuredAgentSessionHost(
       ...structuredAgentTopoMcpDeps(() => context.requireStore()),
       resolveChatInstructions: async (workspaceId, sessionId) =>
         getHarnessRunService()?.chatInstructions(workspaceId, sessionId) ?? null,
+      resolveBrainInstructions: (workspaceId) =>
+        brainLaunchInstructions(workspaceId, context.requireStore()),
       launchAccountHome: (record, purpose) =>
         context.resolveStructuredAgentLaunchAccountHome(record, purpose),
       resolveSwitchAccountHome: (agent, record, permissionMode) =>

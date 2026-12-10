@@ -18,15 +18,29 @@ const HARNESS_GUARD_SETTINGS = JSON.stringify({
   }
 })
 
-/** What a chat that drives a Harness flow adds: its instructions plus the edit guard. */
+type InstructionsResolver = (workspaceId: string, sessionId: string) => Promise<string | null>
+
+export type ClaudeInstructionResolvers = {
+  /** Extra system instructions for this chat, e.g. the Harness flow it drives; null adds none. */
+  resolveSystemAppend?: InstructionsResolver
+  /** The owner's second brain for this chat's workspace; null adds none. */
+  resolveBrainAppend?: InstructionsResolver
+}
+
+/** What a chat adds to its system prompt: its Harness flow (plus the edit guard) and the owner's
+ *  second brain, which needs no guard. */
 export async function claudeHarnessLaunchOptions(
-  resolve: ((workspaceId: string, sessionId: string) => Promise<string | null>) | undefined,
+  resolvers: {
+    resolveSystemAppend?: InstructionsResolver
+    resolveBrainAppend?: InstructionsResolver
+  },
   record: { sessionId: string; location: { workspaceId: string } }
 ): Promise<{ append: string | null; extraArgs: Record<string, string> }> {
-  const append = (await resolve?.(record.location.workspaceId, record.sessionId)) ?? null
-  return append
-    ? { append, extraArgs: { settings: HARNESS_GUARD_SETTINGS } }
-    : { append: null, extraArgs: {} }
+  const { workspaceId } = record.location
+  const harness = (await resolvers.resolveSystemAppend?.(workspaceId, record.sessionId)) ?? null
+  const brain = (await resolvers.resolveBrainAppend?.(workspaceId, record.sessionId)) ?? null
+  const append = [harness, brain].filter(Boolean).join('\n\n') || null
+  return { append, extraArgs: harness ? { settings: HARNESS_GUARD_SETTINGS } : {} }
 }
 
 /** Appends the Harness instructions after the chat's own appended system prompt. */

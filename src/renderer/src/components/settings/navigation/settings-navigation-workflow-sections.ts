@@ -1,4 +1,5 @@
 import { getArtifactsSettingsSearchEntries } from '@/components/settings/artifacts/artifacts-settings-search'
+import { getBrainSettingsSearchEntries } from '@/components/settings/brain/brain-settings-search'
 import { getAutomationsSettingsSearchEntries } from '@/components/settings/automations/automations-settings-search'
 import { getBrowserPaneCombinedSearchEntries } from '@/components/settings/browser/browser-pane-search'
 import { getCommitMessageAiPaneSearchEntries } from '@/components/settings/source-control/commit-message-ai-search'
@@ -14,6 +15,7 @@ import type { Translate } from '@/i18n/use-translate'
 import type { SettingsNavSection } from '@/components/settings/navigation/settings-navigation-types'
 import {
   BookOpen,
+  Brain,
   CalendarClock,
   Files,
   History,
@@ -55,6 +57,18 @@ export function buildWorkflowSettingsSections(
       ),
       icon: Files,
       searchEntries: getArtifactsSettingsSearchEntries(),
+      group: 'workflows',
+      badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
+    },
+    {
+      id: 'brain',
+      title: t('settings.brain.navTitle', 'Second Brain'),
+      description: t(
+        'settings.brain.navDescription',
+        'One memory shared by every agent you launch; approve what they propose.'
+      ),
+      icon: Brain,
+      searchEntries: getBrainSettingsSearchEntries(),
       group: 'workflows',
       badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
     },

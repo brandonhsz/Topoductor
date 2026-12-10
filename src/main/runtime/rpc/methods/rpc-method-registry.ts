@@ -27,6 +27,7 @@ import { JIRA_METHODS } from './integrations/jira/jira'
 import { AVENAPM_METHODS } from './integrations/avenapm/avenapm'
 import { HARNESS_METHODS } from './harness/harness'
 import { HARNESS_FLOW_METHODS } from './harness/harness-flows'
+import { BRAIN_METHODS } from './brain/brain'
 import { COMPUTER_METHODS } from './computer/computer'
 import { AUTOMATION_METHODS } from './automations/automations'
 import { AUTOMATIC_WORK_METHODS } from './automations/automatic-work'
@@ -157,6 +158,7 @@ const SERVICE_RPC_METHODS = [
   ...AVENAPM_METHODS,
   ...HARNESS_METHODS,
   ...HARNESS_FLOW_METHODS,
+  ...BRAIN_METHODS,
   ...COMPUTER_METHODS,
   ...AUTOMATIC_WORK_METHODS,
   ...SKILL_METHODS,

@@ -27,6 +27,7 @@ import { runtimeBotWork, type BotWorkRuntime } from '../bots/bot-work-runtime'
 import type { WorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { WorkspaceLineage } from '../../shared/worktree/lineage-types'
 import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
+import { brainStoreFile, type BrainRemote } from '../brain/brain-ops'
 import { profileAccountUserId } from '../topo-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../topo-profiles/profile-storage-paths'
 import { TopoRuntimeWithBotTeamShare } from './topo-runtime-bot-team-share'
@@ -235,6 +236,16 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
    *  entry is build output; test runtimes run the same handler in process instead. */
   protected createBotsDbWorkerClient(): BotsDbWorkerClient {
     return new BotsDbWorkerClient()
+  }
+
+  private readonly brainStores = new Map<string, BrainRemote>()
+
+  /** The owner's second brain on this host, per profile; its SQL runs in the bots DB worker. */
+  brain(): BrainRemote {
+    const path = brainStoreFile(getProfileUserDataPath())
+    const store = this.brainStores.get(path) ?? this.botsDb.brain(path)
+    this.brainStores.set(path, store)
+    return store
   }
 
   protected override structuredMailItemOwner = botItemOwnerOfMail(() => this.bots.list())

@@ -13,6 +13,7 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
   'avenapm',
   'bitbucket',
   'bots',
+  'brain',
   'browser',
   'clipboard',
   'computer',

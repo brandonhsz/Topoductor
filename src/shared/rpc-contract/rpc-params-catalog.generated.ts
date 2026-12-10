@@ -317,6 +317,17 @@ import {
 } from './bots-tools-params'
 import { BotWorkForget, BotWorkList } from './bots-work-params'
 import {
+  BrainInboxDecideParams,
+  BrainInboxListParams,
+  BrainIndexParams,
+  BrainListParams,
+  BrainPageActionParams,
+  BrainPagesParams,
+  BrainProposeParams,
+  BrainReadParams,
+  BrainSearchParams
+} from './brain-params'
+import {
   AudioMuted,
   CertificateProceed,
   FindInPage,
@@ -1635,6 +1646,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.versions.restore': BotMemoryUndo,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,
+  'brain.forget': BrainPageActionParams,
+  'brain.inbox.decide': BrainInboxDecideParams,
+  'brain.inbox.list': BrainInboxListParams,
+  'brain.index': BrainIndexParams,
+  'brain.list': BrainListParams,
+  'brain.pages': BrainPagesParams,
+  'brain.propose': BrainProposeParams,
+  'brain.read': BrainReadParams,
+  'brain.search': BrainSearchParams,
+  'brain.verify': BrainPageActionParams,
   'browser.addWordToDictionary': PageMenuWord,
   'browser.back': ExpectUrlBrowserTarget,
   'browser.capture.start': BrowserTarget,
