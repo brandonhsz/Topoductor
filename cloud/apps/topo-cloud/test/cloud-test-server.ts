@@ -105,6 +105,12 @@ import * as pkgRoute14 from '../app/v1/bot-shares/[shareId]/download-grants/rout
 import * as pkgRoute15 from '../app/v1/package-downloads/[token]/route'
 import * as pkgRoute16 from '../app/skills/share/[shareId]/route'
 import * as pkgRoute17 from '../app/bots/share/[shareId]/route'
+import * as webSessionHostPoll from '../app/v1/web-sessions/host/poll/route'
+import * as webSessionHostResults from '../app/v1/web-sessions/host/results/route'
+import * as webSessions from '../app/web/sessions/route'
+import * as webSessionOpen from '../app/web/sessions/[sessionId]/open/route'
+import * as webSessionStop from '../app/web/sessions/[sessionId]/stop/route'
+import * as webSessionCommand from '../app/web/sessions/commands/[commandId]/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -217,7 +223,13 @@ const ROUTES: Record<string, unknown> = {
   '/v1/bot-shares/[shareId]/download-grants': pkgRoute14,
   '/v1/package-downloads/[token]': pkgRoute15,
   '/skills/share/[shareId]': pkgRoute16,
-  '/bots/share/[shareId]': pkgRoute17
+  '/bots/share/[shareId]': pkgRoute17,
+  '/v1/web-sessions/host/poll': webSessionHostPoll,
+  '/v1/web-sessions/host/results': webSessionHostResults,
+  '/web/sessions': webSessions,
+  '/web/sessions/commands/[commandId]': webSessionCommand,
+  '/web/sessions/[sessionId]/open': webSessionOpen,
+  '/web/sessions/[sessionId]/stop': webSessionStop
 }
 
 function matchRoute(

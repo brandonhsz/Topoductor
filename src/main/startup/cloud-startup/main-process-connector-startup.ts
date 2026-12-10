@@ -14,6 +14,7 @@ import { onSystemResume } from '../../power/system-power-lifecycle'
 import { mainProcessState as state } from '../main-process-state'
 import type { SharedBotHosts } from '../../bots/shared-with-me/shared-bot-hosts'
 import { stopQuitService } from '../quit/quit-service-stop'
+import { stopMainProcessCloudWebSessions } from './main-process-web-sessions-startup'
 
 let sharedBotHosts: SharedBotHosts | null = null
 let cloudExitCommitted = false
@@ -111,6 +112,7 @@ export function fenceMainProcessCloudOnQuit(): void {
   stopQuitService('shared agents', () => sharedBotHosts?.stop())
   stopQuitService('connector', () => mainProcessConnectorCloud()?.fence())
   stopQuitService('phone relay', () => state.core.relayHost?.stop())
+  stopQuitService('cloud web sessions', stopMainProcessCloudWebSessions)
 }
 
 // Registered with the relay; like it, the first request waits for the persisted proxy.

@@ -122,6 +122,24 @@ That means:
 - creating a workspace on a remote host does not pull other connected desktops to it;
 - projects you delete on the server disappear from every paired client's sidebar (no permanent ghost rows).
 
+## Temporary web sessions from Topo Cloud
+
+Use a temporary web session to work on a host from any browser, without Tailscale, and shut it down when you finish.
+
+1. On the host, open **Settings → Remote Topo servers** and turn on **Web sessions from Topo Cloud**. To turn it on for a paired server, pick that server in the Settings host picker first. Only a person at a Topo desktop app can change this switch; agents, the CLI, phones and browsers cannot.
+1. Keep the host signed in to Topo Cloud (`topo auth status`) with Topo running.
+1. In any browser, sign in to Topo Cloud and open **Sesiones web** (`/sessions`). Pick the host, choose how long the session lasts, and click **Encender**.
+1. When the session is ready, the browser opens the host's Topo web client. Everything runs on the host.
+1. Click **Apagar** when you're done. A session also ends when its time runs out, when you turn the switch off, or when Topo on the host quits.
+
+Each session starts a Cloudflare quick tunnel to the host's Topo listener over loopback. Topo uses the host's own `cloudflared` when it finds one, and otherwise downloads a pinned release and checks its SHA-256. Every browser that opens the session gets its own pairing link, sealed to a key that only that browser holds, so Topo Cloud relays the link without being able to read it. Runtime traffic stays end-to-end encrypted through the tunnel. Stopping the session closes the tunnel and revokes every link it handed out. Links left behind if Topo crashes are revoked the next time it starts.
+
+If **Require approval for new devices** is on, each browser waits for approval like any other new device.
+
+<Callout title="Needs the desktop app">
+  A server-only `topo serve` install has no web client, so Topo Cloud cannot start sessions on it.
+</Callout>
+
 ## Access and security
 
 Topo creates a separate, revocable token for each paired client. On the server, open **Settings → Remote Topo Servers → Share this computer** to see them under **Active links**.

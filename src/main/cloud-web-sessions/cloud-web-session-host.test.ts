@@ -1,0 +1,270 @@
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import type {
+  CloudWebSessionCloud,
+  CloudWebSessionCommand,
+  CloudWebSessionPollAnswer
+} from './cloud-web-session-cloud-client'
+import { CloudWebSessionHost, type CloudWebSessionHostDeps } from './cloud-web-session-host'
+import type { QuickTunnel } from './cloudflared-quick-tunnel'
+
+type Report = Parameters<CloudWebSessionCloud['report']>[0]
+
+function deferred<T>() {
+  let resolve!: (value: T) => void
+  const promise = new Promise<T>((r) => {
+    resolve = r
+  })
+  return { promise, resolve }
+}
+
+function fakeTunnel(url = 'https://quiet-fox.trycloudflare.com') {
+  const exit = deferred<void>()
+  const tunnel: QuickTunnel & { stops: number; die: () => void } = {
+    publicUrl: url,
+    exited: exit.promise,
+    stops: 0,
+    stop: async () => {
+      tunnel.stops += 1
+      exit.resolve()
+    },
+    die: () => exit.resolve()
+  }
+  return tunnel
+}
+
+/** A cloud that hands out queued commands one poll at a time and records every report. */
+function scriptedCloud() {
+  const queue: CloudWebSessionCommand[][] = []
+  const reports: Report[] = []
+  const polls: string[][] = []
+  let idlePolls = 0
+  let waiting: (() => void) | null = null
+  const cloud: CloudWebSessionCloud = {
+    poll: async (body, signal) => {
+      polls.push(body.active)
+      idlePolls += queue.length === 0 ? 1 : 0
+      while (queue.length === 0 && !signal.aborted) {
+        await new Promise<void>((resolve) => {
+          waiting = resolve
+          signal.addEventListener('abort', () => resolve(), { once: true })
+        })
+      }
+      const value: CloudWebSessionPollAnswer = { v: 1, serverNow: 0, commands: queue.shift() ?? [] }
+      return { status: 'ok', value }
+    },
+    report: async (body) => {
+      reports.push(body)
+      return { status: 'ok', value: null }
+    }
+  }
+  return {
+    cloud,
+    reports,
+    polls,
+    idlePolls: () => idlePolls,
+    push: (...commands: CloudWebSessionCommand[]) => {
+      queue.push(commands)
+      waiting?.()
+    }
+  }
+}
+
+const NOW = 1_800_000_000_000
+
+async function until(check: () => boolean): Promise<void> {
+  await vi.waitFor(() => expect(check()).toBe(true), { timeout: 2_000, interval: 5 })
+}
+
+const hosts: CloudWebSessionHost[] = []
+afterEach(async () => {
+  await Promise.all(hosts.splice(0).map((host) => host.stop()))
+})
+
+function setup(overrides: Partial<CloudWebSessionHostDeps> = {}) {
+  const scripted = scriptedCloud()
+  const revoked: string[] = []
+  const ledger: string[][] = []
+  const tunnels: ReturnType<typeof fakeTunnel>[] = []
+  let enabled = true
+  let enabledListener: (() => void) | null = null
+  let minted = 0
+  const deps: CloudWebSessionHostDeps = {
+    now: () => NOW,
+    enabled: () => enabled,
+    onEnabledChanged: (listener) => {
+      enabledListener = listener
+      return () => {
+        enabledListener = null
+      }
+    },
+    cloud: scripted.cloud,
+    machine: async () => ({
+      machineId: 'm-1',
+      label: 'Mac',
+      platform: 'darwin-arm64',
+      topoVersion: '1'
+    }),
+    hasWebClient: () => true,
+    listenerOrigin: () => 'http://127.0.0.1:6768',
+    startTunnel: async () => {
+      const tunnel = fakeTunnel()
+      tunnels.push(tunnel)
+      return tunnel
+    },
+    mintOffer: (url) => {
+      minted += 1
+      return {
+        ok: true,
+        webClientUrl: `${url.replace('wss:', 'https:')}/web-index.html`,
+        deviceId: `d-${minted}`
+      }
+    },
+    revokeDevice: (deviceId) => revoked.push(deviceId),
+    seal: async (key, commandId, offer) => JSON.stringify({ key, commandId, offer }),
+    deviceLedger: {
+      read: async () => ['leftover'],
+      write: async (ids) => {
+        ledger.push(ids)
+      }
+    },
+    log: { warn: () => {}, info: () => {} },
+    ...overrides
+  }
+  const host = new CloudWebSessionHost(deps)
+  hosts.push(host)
+  return {
+    host,
+    ...scripted,
+    revoked,
+    ledger,
+    tunnels,
+    setEnabled: (value: boolean) => {
+      enabled = value
+      enabledListener?.()
+    }
+  }
+}
+
+const open = (id: string, sessionId = 's-1'): CloudWebSessionCommand => ({
+  id,
+  sessionId,
+  kind: 'open',
+  browserPublicKey: 'browser-key',
+  expiresAt: NOW + 60 * 60_000
+})
+
+describe('CloudWebSessionHost', () => {
+  it('revokes devices a crashed run left behind before polling', async () => {
+    const { host, revoked, ledger, polls } = setup()
+    host.start()
+    await until(() => polls.length === 1)
+    expect(revoked).toEqual(['leftover'])
+    expect(ledger[0]).toEqual([])
+  })
+
+  it('opens a tunnel once per session and seals a fresh link per browser', async () => {
+    const { host, push, reports, tunnels, polls } = setup()
+    host.start()
+    push(open('c-1'))
+    await until(() => reports.length === 1)
+    const first = reports[0]!.results[0]
+    expect(first).toMatchObject({ commandId: 'c-1', ok: true })
+    const sealed: { key: string; commandId: string; offer: { webClientUrl: string } } = JSON.parse(
+      first && 'sealedOffer' in first ? first.sealedOffer : '{}'
+    )
+    expect(sealed.key).toBe('browser-key')
+    expect(sealed.offer.webClientUrl).toBe('https://quiet-fox.trycloudflare.com/web-index.html')
+    expect(sealed.commandId).toBe('c-1')
+    expect(reports[0]?.sessions).toEqual([{ sessionId: 's-1', state: 'ready' }])
+    push(open('c-2'))
+    await until(() => reports.length === 2)
+    expect(tunnels).toHaveLength(1)
+    expect(host.liveSessionIds()).toEqual(['s-1'])
+    await until(() => polls.some((active) => active.includes('s-1')))
+  })
+
+  it('stops the tunnel and revokes every link it handed out', async () => {
+    const { host, push, reports, tunnels, revoked } = setup()
+    host.start()
+    push(open('c-1'))
+    await until(() => reports.length === 1)
+    push(open('c-2'))
+    await until(() => reports.length === 2)
+    push({ id: 'c-3', sessionId: 's-1', kind: 'stop', expiresAt: 0 })
+    await until(() => reports.length === 3)
+    expect(reports[2]?.sessions).toEqual([{ sessionId: 's-1', state: 'stopped' }])
+    expect(revoked).toEqual(['leftover', 'd-1', 'd-2'])
+    expect(tunnels[0]?.stops).toBe(1)
+    expect(host.liveSessionIds()).toEqual([])
+  })
+
+  it('reports a tunnel that dies as a failed session', async () => {
+    const { host, push, reports, tunnels, revoked } = setup()
+    host.start()
+    push(open('c-1'))
+    await until(() => reports.length === 1)
+    tunnels[0]?.die()
+    await until(() => reports.length === 2)
+    expect(reports[1]?.sessions).toEqual([
+      { sessionId: 's-1', state: 'failed', error: 'tunnel_exited' }
+    ])
+    expect(revoked).toContain('d-1')
+  })
+
+  it('fails an open whose tunnel cannot start, without keeping the session', async () => {
+    const { host, push, reports } = setup({
+      startTunnel: async () => {
+        throw new Error('cloudflared_download_failed')
+      }
+    })
+    host.start()
+    push(open('c-1'))
+    await until(() => reports.length === 1)
+    expect(reports[0]).toMatchObject({
+      results: [{ commandId: 'c-1', ok: false, error: 'cloudflared_download_failed' }],
+      sessions: [{ sessionId: 's-1', state: 'failed', error: 'cloudflared_download_failed' }]
+    })
+    expect(host.liveSessionIds()).toEqual([])
+  })
+
+  it('refuses expired opens and hosts without the web client', async () => {
+    const noClient = setup({ hasWebClient: () => false })
+    noClient.host.start()
+    noClient.push(open('c-1'))
+    await until(() => noClient.reports.length === 1)
+    expect(noClient.reports[0]?.results[0]).toMatchObject({
+      ok: false,
+      error: 'host_without_web_client'
+    })
+
+    const expired = setup()
+    expired.host.start()
+    expired.push({ ...open('c-2'), expiresAt: NOW - 1 })
+    await until(() => expired.reports.length === 1)
+    expect(expired.reports[0]?.results[0]).toMatchObject({ ok: false, error: 'session_ended' })
+    expect(expired.tunnels).toHaveLength(0)
+  })
+
+  it('handles a re-leased command only once', async () => {
+    const { host, push, reports, tunnels, idlePolls } = setup()
+    host.start()
+    push(open('c-1'), open('c-1'))
+    await until(() => reports.length === 1)
+    const idleBefore = idlePolls()
+    push(open('c-1'))
+    await until(() => idlePolls() > idleBefore)
+    expect(reports).toHaveLength(1)
+    expect(tunnels).toHaveLength(1)
+  })
+
+  it('ends every session when the host owner turns the setting off', async () => {
+    const { host, push, reports, tunnels, setEnabled } = setup()
+    host.start()
+    push(open('c-1'))
+    await until(() => reports.length === 1)
+    setEnabled(false)
+    await until(() => reports.length === 2)
+    expect(reports[1]?.sessions).toEqual([{ sessionId: 's-1', state: 'stopped' }])
+    expect(tunnels[0]?.stops).toBe(1)
+  })
+})

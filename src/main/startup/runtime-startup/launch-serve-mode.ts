@@ -20,6 +20,7 @@ import { registerCliForHeadlessServe } from '../serve-launch/serve-cli-registrat
 import { scheduleAllPendingHistoryTreeRemovals } from '../../pty/history/terminal-history-deletion'
 import { startDesktopPushService } from '../cloud-startup/main-process-push-startup'
 import { connectMainProcessConnectorCloud } from '../cloud-startup/main-process-connector-startup'
+import { startMainProcessCloudWebSessions } from '../cloud-startup/main-process-web-sessions-startup'
 import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { setupHeadlessServeAutoUpdater } from '../../updater/lifecycle/main-window-updater'
@@ -45,6 +46,7 @@ export async function launchServeMode(
   setGiteaApiBaseUrlResolver(() => state.store?.getSettings().giteaApiBaseUrl)
   await state.initialProxyApplicationReady
   connectMainProcessConnectorCloud()
+  startMainProcessCloudWebSessions(runtimeRpc)
   // Give WSL registration brief migration time without letting slow repair hold all RPC readiness.
   logStartupMilestone('wsl-cli-barrier-start')
   await state.managedWslCliStartupBarrierReady

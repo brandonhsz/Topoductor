@@ -23,6 +23,8 @@ import { ServersViewToggle } from '../connections-map/ServersViewToggle'
 import { useServersViewMode } from '../connections-map/use-servers-view-mode'
 import { RuntimeServerListHeader } from '../server-rows/runtime-server-list-header'
 import { RuntimeShareComputerSection } from '../pairing/runtime-share-computer-section'
+import { CloudWebSessionsSection } from '../pairing/cloud-web-sessions-section'
+import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
 import { useRuntimeServersPage } from '../runtime-servers-page-context'
 import { openRemoteServerUpdateDialog } from '../updates/RemoteServerUpdateDialog'
 import { WslHostsSection } from '../../wsl/hosts/WslHostsSection'
@@ -38,6 +40,11 @@ type RuntimeEnvironmentsPaneProps = {
   canGeneratePairingUrl?: boolean
   allowLocalRuntime?: boolean
   addServerIntentSignal?: number
+  /** Present on the desktop: the host whose Topo Cloud web sessions the switch controls. */
+  cloudWebSessions?: {
+    hostScope: SettingsHostScope
+    updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
+  }
 }
 
 export function RuntimeEnvironmentsPane({
@@ -45,7 +52,8 @@ export function RuntimeEnvironmentsPane({
   setActiveRuntimeEnvironmentPreference,
   canGeneratePairingUrl = true,
   allowLocalRuntime = true,
-  addServerIntentSignal
+  addServerIntentSignal,
+  cloudWebSessions
 }: RuntimeEnvironmentsPaneProps): React.JSX.Element {
   const t = useTranslate()
   const { dialog, setDialog, restoreAddFocus, addButtonRef } = useRuntimeServersPage()
@@ -229,6 +237,13 @@ export function RuntimeEnvironmentsPane({
       className="max-w-none space-y-6"
     >
       {canGeneratePairingUrl ? <RuntimeShareComputerSection /> : null}
+      {cloudWebSessions ? (
+        <CloudWebSessionsSection
+          hostScope={cloudWebSessions.hostScope}
+          settings={settings}
+          updateSettings={cloudWebSessions.updateSettings}
+        />
+      ) : null}
 
       {/* Default-host deep links land on the list, where each row's menu changes the default. */}
       <div data-settings-section="default-runtime" className="scroll-mt-8 space-y-2">

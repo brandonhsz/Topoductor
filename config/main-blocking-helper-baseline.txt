@@ -229,6 +229,8 @@
 1 src/main/cli/wsl/wsl-cli-registration-reconciliation.ts
 6 src/main/cli/wsl/wsl-cli-registration-registry.ts
 1 src/main/cli/wsl/wsl-managed-cli.ts
+1 src/main/cloud-web-sessions/cloud-web-session-cloud-client.ts # connectorAccountCloudCall token mint, same profile-index existsSync as connector-cloud
+1 src/main/cloud-web-sessions/cloud-web-session-install.ts # writeSecureFileAsync renames synchronously only on Windows; ledger writes are rare
 2 src/main/codex-accounts/account-management/codex-account-registration.ts
 1 src/main/codex-accounts/credentials/codex-credential-absence-grace.ts
 5 src/main/codex-accounts/credentials/managed-codex-auth-readiness.ts
@@ -1322,6 +1324,7 @@
 1 src/main/startup/agent-accounts/codex-launch-preparation.ts
 1 src/main/startup/agent-accounts/codex-session-resume-launch.ts
 1 src/main/startup/cloud-startup/main-process-connector-startup.ts
+1 src/main/startup/cloud-startup/main-process-web-sessions-startup.ts # one-shot web bundle probe at startup
 7 src/main/startup/configure-process.ts
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
 2 src/main/startup/diagnostics/startup-diagnostics.ts
@@ -1353,8 +1356,8 @@
 2 src/main/startup/profile-startup/single-instance-lock.ts
 12 src/main/startup/pty-startup/main-process-pty-startup.ts
 1 src/main/startup/quit/main-process-quit.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
-5 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1)
-8 src/main/startup/runtime-startup/main-process-runtime-launch.ts
+6 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1); +1 one-shot cloud web sessions startup
+9 src/main/startup/runtime-startup/main-process-runtime-launch.ts # +1 one-shot cloud web sessions startup
 4 src/main/startup/runtime-startup/main-process-runtime-service.ts # Topo addition (fan control, Claude artifacts, solo relay) raised this one-shot startup/auth path (re-sync grandfather)
 1 src/main/startup/serve-launch/headless-serve-ssh-registration.ts
 3 src/main/startup/serve-launch/main-process-serve.ts

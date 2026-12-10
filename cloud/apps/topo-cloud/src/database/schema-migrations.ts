@@ -8,6 +8,7 @@ import { MIGRATION_0006_FEEDBACK } from './migrations/migration-0006-feedback'
 import { MIGRATION_0007_ARTIFACTS } from './migrations/migration-0007-artifacts'
 import { MIGRATION_0008_PACKAGES } from './migrations/migration-0008-packages'
 import { MIGRATION_0009_RELAY_HOSTS } from './migrations/migration-0009-relay-hosts'
+import { MIGRATION_0010_CLOUD_WEB_SESSIONS } from './migrations/migration-0010-cloud-web-sessions'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -21,7 +22,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0006_FEEDBACK,
   MIGRATION_0007_ARTIFACTS,
   MIGRATION_0008_PACKAGES,
-  MIGRATION_0009_RELAY_HOSTS
+  MIGRATION_0009_RELAY_HOSTS,
+  MIGRATION_0010_CLOUD_WEB_SESSIONS
 ]
 
 export async function applySchemaMigrations(
