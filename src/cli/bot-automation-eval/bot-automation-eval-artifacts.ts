@@ -18,7 +18,7 @@ import {
 } from '../arguments/args'
 import { ARTIFACT_COMMAND_SPECS } from '../specs/artifacts'
 
-export const EVAL_SHARE_URL = 'https://topo-cloud.vercel.app/a/eval-report'
+export const EVAL_SHARE_URL = 'https://cloud.topolabs.app/a/eval-report'
 export const EVAL_UPLOAD_PREFIX = 'data:application/x-topo-eval-upload,'
 
 export type EvalArtifactInvocation = { id: string; argv: string[] }
