@@ -22323,18 +22323,14 @@
         },
         "looks": {
           "activeNow": "agora",
-          "browsePlugins": "Explorar plugins",
-          "browseThemePlugins": "Explorar plugins de temas",
           "colorMode": "Modo de cor",
           "darkLook": "Visual escuro",
           "darkLooks": "Visuais escuros",
           "lightLook": "Visual claro",
           "lightLooks": "Visuais claros",
-          "moreThemes": "Mais temas",
           "next": "Mais visuais",
           "topoDark": "Topo escuro",
           "topoLight": "Topo claro",
-          "pluginsHint": "Há mais temas disponíveis como plugins.",
           "previous": "Visuais anteriores",
           "showsWhenDark": "Aparece quando o sistema está no modo escuro",
           "showsWhenLight": "Aparece quando o sistema está no modo claro",
@@ -32376,9 +32372,7 @@
     "suggestionTitle": "Topo em <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Instalar",
-    "suggestionUse": "Usar",
-    "browseOnline": "Explorar",
-    "browseOnlineLabel": "Explorar traduções da comunidade em orca.dev (abre no navegador)"
+    "suggestionUse": "Usar"
   },
   "agentCliUpdate": {
     "updating": "Atualizando…",

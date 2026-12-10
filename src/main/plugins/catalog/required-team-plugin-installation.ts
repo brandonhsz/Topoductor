@@ -62,14 +62,13 @@ export async function installRequiredTeamPlugins(
   let listings = await marketplace.listCachedPlugins(keys)
   const listedKeys = new Set(listings.map(({ pluginKey }) => pluginKey))
   if (needsInstall.some((key) => !listedKeys.has(key))) {
-    await Promise.allSettled([marketplace.seedOfficialSource(), marketplace.seedCommunitySource()])
     await refreshStaleCatalogs()
     listings = await marketplace.listCachedPlugins(keys)
   }
   const internalIds = new Set(policy.internalCatalogs?.map(marketplaceSourceId))
   const keepsCatalog = async (prior: PluginLockEntry, sourceId: string): Promise<boolean> => {
     const installed = marketplaceInstallOf(prior)
-    // Why the id first: listSources waits on the catalog seeds, which this cache-only pass avoids.
+    // Why the id first: listSources reads every snapshot, which this cache-only pass avoids.
     return (
       installed !== null &&
       (installed.sourceId === sourceId ||

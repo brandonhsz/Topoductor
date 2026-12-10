@@ -4,7 +4,7 @@ import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 
-export const ACCOUNT_DELETION_SUPPORT_EMAIL = 'help@stably.ai'
+export const ACCOUNT_DELETION_SUPPORT_EMAIL = 'support@topo.dev'
 export const ACCOUNT_DELETION_SUPPORT_MAILTO = `mailto:${ACCOUNT_DELETION_SUPPORT_EMAIL}`
 
 export type AccountDeletionPreviewErrorReason = 'rate-limited' | 'reconnect-required' | 'failed'
@@ -68,7 +68,7 @@ export function AccountDeletionPreviewErrorNotice({
       <Trans
         i18n={i18n}
         i18nKey="settings.deleteAccount.error.previewDetail"
-        defaults="Try again, or email <mail>help@stably.ai</mail>."
+        defaults="Try again, or email <mail>support@topo.dev</mail>."
         components={{ mail: <SupportEmailLink /> }}
       />
     )
@@ -100,7 +100,7 @@ export function AccountDeletionSubmitFailureNotice({
           <Trans
             i18n={i18n}
             i18nKey="settings.deleteAccount.error.alreadyFrozenDetail"
-            defaults="Email <mail>help@stably.ai</mail> for help."
+            defaults="Email <mail>support@topo.dev</mail> for help."
             components={{ mail: <SupportEmailLink /> }}
           />
         }
@@ -118,7 +118,7 @@ export function AccountDeletionSubmitFailureNotice({
           <Trans
             i18n={i18n}
             i18nKey="settings.deleteAccount.error.afterFreezeDetail"
-            defaults="We’ve been notified. Contact <mail>help@stably.ai</mail> if you need help."
+            defaults="We’ve been notified. Contact <mail>support@topo.dev</mail> if you need help."
             components={{ mail: <SupportEmailLink /> }}
           />
         }
@@ -133,7 +133,7 @@ export function AccountDeletionSubmitFailureNotice({
           <Trans
             i18n={i18n}
             i18nKey="settings.deleteAccount.error.unknownOutcomeDetail"
-            defaults="Check again before retrying. Questions: <mail>help@stably.ai</mail>."
+            defaults="Check again before retrying. Questions: <mail>support@topo.dev</mail>."
             components={{ mail: <SupportEmailLink /> }}
           />
         }
@@ -147,7 +147,7 @@ export function AccountDeletionSubmitFailureNotice({
         <Trans
           i18n={i18n}
           i18nKey="settings.deleteAccount.error.startDetail"
-          defaults="Nothing was changed. Try again, or email <mail>help@stably.ai</mail>."
+          defaults="Nothing was changed. Try again, or email <mail>support@topo.dev</mail>."
           components={{ mail: <SupportEmailLink /> }}
         />
       }

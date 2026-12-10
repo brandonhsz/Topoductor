@@ -92,7 +92,6 @@ jobs:
           TOPO_CLI_BUILD_COMPILER: ${{ inputs.dev_build && 'tsrs' || 'bun' }}
           TOPO_BUILD_IDENTITY: ${{ steps.identity.outputs.value }}
           TOPO_RELEASE_JAVASCRIPT_BUILD_IDENTITY: ${{ inputs.dev_build && 'dev' || '' }}
-          TOPO_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
           TOPO_POSTHOG_WRITE_KEY: ${{ !inputs.dev_build && secrets.TOPO_POSTHOG_WRITE_KEY || '' }}
         run: |
           pnpm run "$JAVASCRIPT_BUILD_SCRIPT"

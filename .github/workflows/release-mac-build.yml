@@ -221,7 +221,6 @@ jobs:
           TOPO_REUSE_MACOS_NATIVE_HELPERS: ${{ steps.macos-native-helpers.outputs.cache-hit == 'true' && '1' || '' }}
           TOPO_BUILD_IDENTITY: ${{ steps.tag-classify.outputs.identity }}
           TOPO_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ inputs.javascript_source_sha }}
-          TOPO_DIAGNOSTICS_TOKEN_URL: https://orca.dev/diagnostics/token
           TOPO_POSTHOG_WRITE_KEY: ${{ secrets.TOPO_POSTHOG_WRITE_KEY }}
           TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
           # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.

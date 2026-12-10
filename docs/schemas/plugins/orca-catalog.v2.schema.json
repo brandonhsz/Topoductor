@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
+  "$id": "https://raw.githubusercontent.com/brandonhsz/Topoductor/main/docs/schemas/plugins/orca-catalog.v2.schema.json",
   "title": "Topo plugin catalog",
   "description": "The orca-catalog.json file that lists installable plugins and their releases.",
   "type": "object",

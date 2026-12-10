@@ -21254,18 +21254,14 @@
         },
         "looks": {
           "activeNow": "şimdi",
-          "browsePlugins": "Eklentilere göz at",
-          "browseThemePlugins": "Tema eklentilerine göz at",
           "colorMode": "Renk modu",
           "darkLook": "Koyu görünüm",
           "darkLooks": "Koyu görünümler",
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
-          "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
           "topoDark": "Topo Koyu",
           "topoLight": "Topo Açık",
-          "pluginsHint": "Daha fazla tema eklenti olarak sunulur.",
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
           "showsWhenLight": "Sisteminiz açık olduğunda gösterilir",
@@ -31788,9 +31784,7 @@
     "suggestionTitle": "Topo: <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Yükle",
-    "suggestionUse": "Kullan",
-    "browseOnline": "Gözat",
-    "browseOnlineLabel": "orca.dev üzerinde topluluk çevirilerine göz atın (tarayıcınızda açılır)"
+    "suggestionUse": "Kullan"
   },
   "backgroundWorkerPaused": {
     "title": "Bazı arka plan işleri art arda çöktüğü için duraklatıldı",

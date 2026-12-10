@@ -35,6 +35,14 @@ export function isOfficialPluginChannel(source: CatalogSource): boolean {
   )
 }
 
+/** Orca's official and community catalogs; Topo never fetches them. */
+export function isLegacyOrcaCatalog(source: Pick<PluginMarketplaceGitSource, 'url'>): boolean {
+  return (
+    isOfficialMarketplaceGitSource(source.url) ||
+    isSameGitRepository(source.url, COMMUNITY_MARKETPLACE_GIT_SOURCE.url)
+  )
+}
+
 export function getCatalogManagingTeams(
   source: CatalogSource,
   capabilities: TopoCloudCapabilities | undefined
@@ -60,17 +68,11 @@ export function allowsTeamCatalogSource(
   source: CatalogSource,
   capabilities: TopoCloudCapabilities | undefined
 ): boolean {
-  if (capabilities?.flags[flags.plugins] === false) {
+  if (capabilities?.flags[flags.plugins] === false || isLegacyOrcaCatalog(source)) {
     return false
   }
   if (findInternalCatalog(source, capabilities)) {
     return true
-  }
-  if (isOfficialPluginChannel(source)) {
-    return capabilities?.flags[flags.officialPlugins] !== false
-  }
-  if (isCommunityPluginChannel(source)) {
-    return capabilities?.flags[flags.communityPlugins] !== false
   }
   return capabilities?.flags[flags.allowMemberSources] !== false
 }
@@ -84,12 +86,6 @@ export class PluginMarketplaceTeamPolicy {
 
   requiredPluginRules(): readonly RequiredPluginRule[] | undefined {
     return this.getCapabilities?.()?.teamPolicy?.requiredPluginRules
-  }
-
-  isDefaultOfficialSource(source: CatalogSource): boolean {
-    return this.getCapabilities?.()
-      ? isOfficialPluginChannel(source)
-      : isOfficialMarketplaceGitSource(source.url)
   }
 
   managedByTeams(source: CatalogSource): string[] | undefined {
@@ -106,9 +102,9 @@ export class PluginMarketplaceTeamPolicy {
 
   async list(store: PluginMarketplaceStore): Promise<PluginMarketplaceRegisteredSource[]> {
     const capabilities = this.getCapabilities?.()
-    const sources = await store.listSources()
+    const sources = (await store.listSources()).filter(({ source }) => !isLegacyOrcaCatalog(source))
     if (!capabilities) {
-      return [...sources]
+      return sources
     }
     const visible = sources.filter(({ source }) => this.allows(source, capabilities))
     const visibleIds = new Set(visible.map(({ id }) => id))

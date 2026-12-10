@@ -211,20 +211,20 @@ export async function readWindowsManagedPolicy(
     }
     if (!result.timedOut && !result.outputTruncated) {
       // Locale-independent absence check: verify HKLM\SOFTWARE\Policies is readable and neither
-      // StablyAI nor StablyAI\Topo exists as a subkey (restricted ACL on an existing key fails closed).
+      // Topoductor nor Topoductor\Topo exists as a subkey (restricted ACL on an existing key fails closed).
       const policiesRoot = await queryKey('HKLM\\SOFTWARE\\Policies')
       if (policiesRoot.code === 0 && !policiesRoot.timedOut && !policiesRoot.outputTruncated) {
-        if (!hasWindowsSubkey(policiesRoot.stdout, 'StablyAI', 'HKLM\\SOFTWARE\\Policies')) {
+        if (!hasWindowsSubkey(policiesRoot.stdout, 'Topoductor', 'HKLM\\SOFTWARE\\Policies')) {
           return { status: 'none' }
         }
-        const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\StablyAI')
+        const vendorKey = await queryKey('HKLM\\SOFTWARE\\Policies\\Topoductor')
         if (!vendorKey.outputTruncated) {
           if (vendorKey.code !== 0 || vendorKey.timedOut) {
             return invalidWindowsPolicy(
-              'Windows StablyAI managed policy key exists but could not be read.'
+              'Windows Topoductor managed policy key exists but could not be read.'
             )
           }
-          if (!hasWindowsSubkey(vendorKey.stdout, 'Topo', 'HKLM\\SOFTWARE\\Policies\\StablyAI')) {
+          if (!hasWindowsSubkey(vendorKey.stdout, 'Topo', 'HKLM\\SOFTWARE\\Policies\\Topoductor')) {
             return { status: 'none' }
           }
           return invalidWindowsPolicy(

@@ -51,9 +51,9 @@ it('protects managed catalogs from both governing teams and blocks excluded sour
     await expect(marketplace.addSource(member)).rejects.toThrow('turned off by your team')
     expect(marketplace.allowsSource({ ...community, ref: 'member-branch' })).toBe(false)
 
+    // Why still hidden: Orca's community catalog is retired regardless of team flags.
     capabilities.flags['plugins.community'] = true
     expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([
-      community.url,
       internal.url,
       secondInternal.url
     ])
@@ -66,11 +66,13 @@ it('protects managed catalogs from both governing teams and blocks excluded sour
     ])
 
     capabilities = undefined
-    expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([
-      'https://github.com/stablyai/orca-plugins.git',
-      community.url,
-      member.url
-    ])
+    expect((await marketplace.listSources()).map(({ source }) => source.url)).toEqual([member.url])
+    await expect(marketplace.addSource(OFFICIAL_MARKETPLACE_GIT_SOURCE)).rejects.toThrow(
+      'turned off'
+    )
+
+    expect(await marketplace.purgeLegacyOrcaSources()).toBe(2)
+    expect((await store.listSources()).map(({ source }) => source.url)).toEqual([member.url])
   } finally {
     await rm(pluginsDataDir, { recursive: true, force: true })
   }

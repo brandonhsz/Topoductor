@@ -20482,18 +20482,14 @@
         },
         "looks": {
           "activeNow": "현재",
-          "browsePlugins": "플러그인 둘러보기",
-          "browseThemePlugins": "테마 플러그인 둘러보기",
           "colorMode": "색상 모드",
           "darkLook": "다크 룩",
           "darkLooks": "다크 룩",
           "lightLook": "라이트 룩",
           "lightLooks": "라이트 룩",
-          "moreThemes": "더 많은 테마",
           "next": "더 많은 룩",
           "topoDark": "Topo 다크",
           "topoLight": "Topo 라이트",
-          "pluginsHint": "더 많은 테마를 플러그인으로 사용할 수 있습니다.",
           "previous": "이전 룩",
           "showsWhenDark": "시스템이 다크 모드일 때 표시",
           "showsWhenLight": "시스템이 라이트 모드일 때 표시",
@@ -31799,9 +31795,7 @@
     "suggestionTitle": "<lang>{{language}}</lang>(으)로 쓰는 Topo",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "설치",
-    "suggestionUse": "사용",
-    "browseOnline": "찾아보기",
-    "browseOnlineLabel": "topo.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)"
+    "suggestionUse": "사용"
   },
   "agentCliUpdate": {
     "updating": "업데이트 중…",

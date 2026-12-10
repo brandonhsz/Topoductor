@@ -4,7 +4,7 @@
 
 The orca-catalog.json file that lists installable plugins and their releases.
 
-Add `"$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json"` to `orca-catalog.json` for completion and inline errors in your editor.
+Add `"$schema": "https://raw.githubusercontent.com/brandonhsz/Topoductor/main/docs/schemas/plugins/orca-catalog.v2.schema.json"` to `orca-catalog.json` for completion and inline errors in your editor.
 `Since` is the first Topo release that reads the field. Older releases ignore fields they do not know.
 
 ## Fields
@@ -148,18 +148,12 @@ Run `pnpm validate:plugin plugins/gleam-syntax` in that repository to print the 
 An install link opens Topo at a plugin's page in Settings → Plugins. It never installs: the user reads the page and presses Install, and the usual review applies. If plugins are off, the page waits behind **Turn on plugins**.
 
 ```text
-topo://plugins/<publisher>.<id>?catalog=<official | community | catalog Git URL>
+topo://plugins/<publisher>.<id>?catalog=<catalog Git URL>
 ```
 
-- `catalog` defaults to `official`. `community` is Topo's community catalog. Any other value must be an HTTPS or SSH Git URL of at most 512 characters, read at its `main` branch, without a password or token. Topo asks **Add catalog …?** before fetching a catalog the user hasn't added, and that includes `community`.
-- Reserved publishers (above) are accepted only with the official catalog. A link longer than 2048 characters, with another query parameter, or with an id that isn't `<publisher>.<id>` shows a short error and does nothing else. Repeats of the same link within a few seconds are ignored.
-- Browsers and README viewers often block custom schemes, so link to the directory page instead. It opens the `topo://` link and shows install steps when Topo is missing: `https://onorca.dev/plugins/<publisher>.<id>?catalog=<same value>`.
-
-For a README:
-
-```md
-[Open in Topo](https://onorca.dev/plugins/acme.gleam-syntax?catalog=community)
-```
+- `catalog` is required: an HTTPS or SSH Git URL of at most 512 characters, read at its `main` branch, without a password or token. Topo asks **Add catalog …?** before fetching a catalog the user hasn't added.
+- Reserved publishers (above) are rejected. A link longer than 2048 characters, without `catalog`, with another query parameter, or with an id that isn't `<publisher>.<id>` shows a short error and does nothing else. Repeats of the same link within a few seconds are ignored.
+- Browsers and README viewers often block custom schemes, so share the catalog Git URL next to the link.
 
 ## Clients before format 2
 

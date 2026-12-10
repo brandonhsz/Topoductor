@@ -18,7 +18,6 @@ import {
   type PluginAutoUpdater
 } from '../../plugins/catalog/plugin-auto-updater'
 import { createStaleMarketplaceRefresh } from '../../plugins/catalog/plugin-marketplace-stale-refresh'
-import type { PluginInstallStatsService } from '../../plugins/catalog/plugin-install-stats-service'
 import type { PluginUpdateReviewNotices } from '../../plugins/catalog/plugin-update-review-notices'
 import type {
   PluginAutoUpdateState,
@@ -34,7 +33,6 @@ export type PluginMarketplaceHandlerServices = {
   installer: PluginMarketplaceInstaller
   autoUpdater?: Pick<PluginAutoUpdater, 'getState'>
   reviewNotices?: Pick<PluginUpdateReviewNotices, 'take'>
-  installStats?: Pick<PluginInstallStatsService, 'getInstallCounts'>
 }
 
 /** The consent write path (applyPluginConsent), bound to the store by the caller. */
@@ -97,13 +95,10 @@ export function registerPluginMarketplaceHandlers(
     })
   })
   const refreshStaleCatalogs = createStaleMarketplaceRefresh(services.marketplace)
-  // Startup defers the official seed; a marketplace view must not wait for that timer.
-  const ensureOfficialSeed = async (waitForRefresh: boolean): Promise<void> => {
+  const refreshCatalogsForView = async (waitForRefresh: boolean): Promise<void> => {
     if (getSettings().pluginSystemEnabled !== true) {
       return
     }
-    void services.marketplace.seedOfficialSource().catch(() => undefined)
-    void services.marketplace.seedCommunitySource().catch(() => undefined)
     // Why: browsing a catalog is what keeps it current when nothing is installed from one.
     const refresh = refreshStaleCatalogs(PLUGIN_AUTO_UPDATE_INTERVAL_MS).catch(() => undefined)
     // Why: theme and language reads must not wait on a refresh of some other stale source.
@@ -124,7 +119,7 @@ export function registerPluginMarketplaceHandlers(
     clearTimeout(timer)
   }
   ipc.handle('plugins:listMarketplaces', async (_event, args: unknown) => {
-    await ensureOfficialSeed(listMarketplaceSchema.parse(args).waitForRefresh === true)
+    await refreshCatalogsForView(listMarketplaceSchema.parse(args).waitForRefresh === true)
     return services.marketplace.listSources()
   })
   ipc.handle('plugins:addMarketplace', async (_event, args: unknown) => {
@@ -143,7 +138,7 @@ export function registerPluginMarketplaceHandlers(
       : services.marketplace.refreshAll()
   })
   ipc.handle('plugins:listMarketplacePlugins', async (_event, args: unknown) => {
-    await ensureOfficialSeed(listMarketplaceSchema.parse(args).waitForRefresh === true)
+    await refreshCatalogsForView(listMarketplaceSchema.parse(args).waitForRefresh === true)
     return services.marketplace.listPlugins()
   })
   ipc.handle('plugins:previewMarketplacePlugin', async (_event, args: unknown) => {
@@ -185,12 +180,8 @@ export function registerPluginMarketplaceHandlers(
     'plugins:takeUpdateReviewNotices',
     (): Promise<PluginUpdateReviewNotice[]> => services.reviewNotices?.take() ?? Promise.resolve([])
   )
-  // Why never rejects: counts are decoration; a failure just hides them.
-  ipc.handle(
-    'plugins:getInstallCounts',
-    (): Promise<Record<string, number>> =>
-      services.installStats?.getInstallCounts().catch(() => ({})) ?? Promise.resolve({})
-  )
+  // Why empty: Topo has no public install-count service.
+  ipc.handle('plugins:getInstallCounts', (): Promise<Record<string, number>> => Promise.resolve({}))
   ipc.handle('plugins:getRollbackVersion', (_event, args: unknown) => {
     const { pluginKey } = installedPluginSchema.parse(args)
     return services.installer.rollbackVersion(pluginKey)

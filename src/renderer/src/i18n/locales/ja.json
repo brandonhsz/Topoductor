@@ -20271,18 +20271,14 @@
         },
         "looks": {
           "activeNow": "現在",
-          "browsePlugins": "プラグインを見る",
-          "browseThemePlugins": "テーマプラグインを見る",
           "colorMode": "カラーモード",
           "darkLook": "ダークルック",
           "darkLooks": "ダークルック",
           "lightLook": "ライトルック",
           "lightLooks": "ライトルック",
-          "moreThemes": "その他のテーマ",
           "next": "その他のルック",
           "topoDark": "Topo ダーク",
           "topoLight": "Topo ライト",
-          "pluginsHint": "その他のテーマはプラグインとして入手できます。",
           "previous": "前のルック",
           "showsWhenDark": "システムがダークのときに表示",
           "showsWhenLight": "システムがライトのときに表示",
@@ -31027,9 +31023,7 @@
     "suggestionTitle": "<lang>{{language}}</lang> の Topo",
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "インストール",
-    "suggestionUse": "使用",
-    "browseOnline": "参照",
-    "browseOnlineLabel": "orca.dev でコミュニティ翻訳を参照（ブラウザで開きます）"
+    "suggestionUse": "使用"
   },
   "agentCliUpdate": {
     "updating": "更新中…",

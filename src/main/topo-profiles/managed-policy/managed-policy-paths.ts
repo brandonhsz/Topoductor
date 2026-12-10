@@ -9,7 +9,7 @@ import {
 
 export const MACOS_MANAGED_PREFERENCES_BUNDLE_ID = 'com.brandonhsz.topo'
 export const MACOS_MANAGED_PREFERENCES_DIR = '/Library/Managed Preferences'
-export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\StablyAI\\Topo'
+export const WINDOWS_MANAGED_POLICY_REG_KEY = 'HKLM\\SOFTWARE\\Policies\\Topoductor\\Topo'
 export const LINUX_MANAGED_POLICY_PATH = '/etc/topo/managed-policy.json'
 
 /** Machine-level Managed Preferences take precedence over user-level Managed Preferences. */

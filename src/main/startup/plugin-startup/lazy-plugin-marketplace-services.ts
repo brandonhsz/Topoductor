@@ -52,8 +52,7 @@ export function createLazyPluginMarketplaceServicesLoader(deps: {
               marketplace,
               userDataPath: deps.userDataPath,
               hostVersion: deps.hostVersion,
-              blockedPluginReason: (pluginKey) =>
-                deps.core.pluginKillListService?.reason(pluginKey) ?? null,
+              blockedPluginReason: (pluginKey) => deps.getPluginBlock(pluginKey)?.reason ?? null,
               imageCache: deps.imageCache,
               revokeConsent: (pluginKey) =>
                 revokePluginConsent({
