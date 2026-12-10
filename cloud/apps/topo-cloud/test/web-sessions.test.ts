@@ -93,7 +93,7 @@ async function web(browser: TestBrowser, path: string, init: { method?: string; 
     },
     ...(init.body ? { body: JSON.stringify(init.body) } : {})
   })
-  return { status: response.status, json: (await response.json()) as Record<string, any> }
+  return { status: response.status, json: (await response.json()) as Record<string, unknown> }
 }
 
 type Command = { id: string; sessionId: string; kind: string; browserPublicKey?: string; expiresAt: number }
@@ -151,7 +151,7 @@ describe('web sessions', () => {
 
     const done = await web(browser, `/web/sessions/commands/${commandId}`)
     expect(done.json).toMatchObject({ state: 'done', session: { state: 'ready' } })
-    expect((await openSealedOffer(done.json.sealedOffer, key.privateKey, commandId)).webClientUrl).toBe(url)
+    expect((await openSealedOffer(String(done.json.sealedOffer), key.privateKey, commandId)).webClientUrl).toBe(url)
 
     const again = await createBrowserKey()
     const reopened = await web(browser, `/web/sessions/${sessionId}/open`, { method: 'POST', body: { browserPublicKey: again.publicKey } })

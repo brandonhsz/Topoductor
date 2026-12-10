@@ -9,20 +9,17 @@ import { readCookie, resolveWebSession, WEB_SESSION_COOKIE } from '../web/web-se
 import {
   createSession,
   effectiveState,
-  findHost,
   findSession,
   isLive,
   leaseCommands,
-  listHosts,
   listSessions,
   openCommand,
   readCommand,
   recordResults,
   stopSession,
-  touchHost,
-  upsertHost,
   WEB_SESSION_LIVE_LIMIT
 } from './web-session-store'
+import { findHost, listHosts, touchHost, upsertHost } from './web-session-host-store'
 
 const SESSION_ID = z.string().min(1).max(128)
 const COMMAND_ID = z.string().min(1).max(160)
