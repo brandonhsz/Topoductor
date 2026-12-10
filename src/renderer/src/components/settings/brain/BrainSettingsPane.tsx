@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Plus, Search } from 'lucide-react'
+import { Plus, Search, Sparkles } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -10,6 +10,7 @@ import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostSc
 import { BrainInboxList } from './BrainInboxList'
 import { BrainPageList } from './BrainPageList'
 import { BrainSearchMissList } from './BrainSearchMissList'
+import { BrainConstellationDialog } from './constellation/BrainConstellationDialog'
 import { promoteBrainPageToMagi } from './brain-magi-promotion'
 import {
   decideBrainProposal,
@@ -48,6 +49,7 @@ export function BrainSettingsPane({
   const [busy, setBusy] = useState(false)
   const [filter, setFilter] = useState('')
   const [quickAdd, setQuickAdd] = useState('')
+  const [sky, setSky] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -156,18 +158,24 @@ export function BrainSettingsPane({
         </p>
       ) : (
         <div className="flex flex-col gap-3.5">
-          <div className="flex h-8 items-center gap-2 rounded-md border border-border px-2.5">
-            <Search className="size-3.5 shrink-0 text-muted-foreground" />
-            <input
-              type="search"
-              aria-label={t('settings.brain.filterLabel', 'Filter pages')}
-              placeholder={t('settings.brain.filterPlaceholder', 'Filter {{count}} pages', {
-                count: overview.pages.length
-              })}
-              value={filter}
-              onChange={(event) => setFilter(event.target.value)}
-              className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
-            />
+          <div className="flex items-center gap-2">
+            <div className="flex h-8 min-w-0 flex-1 items-center gap-2 rounded-md border border-border px-2.5">
+              <Search className="size-3.5 shrink-0 text-muted-foreground" />
+              <input
+                type="search"
+                aria-label={t('settings.brain.filterLabel', 'Filter pages')}
+                placeholder={t('settings.brain.filterPlaceholder', 'Filter {{count}} pages', {
+                  count: overview.pages.length
+                })}
+                value={filter}
+                onChange={(event) => setFilter(event.target.value)}
+                className="min-w-0 flex-1 bg-transparent text-[13px] outline-none placeholder:text-muted-foreground"
+              />
+            </div>
+            <Button type="button" size="sm" variant="outline" onClick={() => setSky(true)}>
+              <Sparkles className="size-3.5" />
+              {t('settings.brain.constellation.open', 'View as stars')}
+            </Button>
           </div>
           {shown.length === 0 ? (
             <p className="text-sm text-muted-foreground">
@@ -185,6 +193,14 @@ export function BrainSettingsPane({
         </div>
       )}
       <BrainSearchMissList misses={overview.misses} />
+      {sky ? (
+        <BrainConstellationDialog
+          open={sky}
+          onOpenChange={setSky}
+          pages={overview.pages}
+          waiting={overview.inbox.length}
+        />
+      ) : null}
     </div>
   )
 }
