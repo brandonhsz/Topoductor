@@ -1,9 +1,11 @@
 import { cleanCloudServiceOrigin } from '../../shared/network/cloud-service-url'
-import { buildTopoConnectorUrl } from '../../shared/network/topo-cloud-build-urls'
+import {
+  buildTopoConnectorUrl,
+  DEFAULT_TOPO_CLOUD_ORIGIN
+} from '../../shared/network/topo-cloud-build-urls'
 
-// The connector's canonical host. connector.onorca.dev still serves the same service, so released
-// desktops that default to it keep working.
-export const DEFAULT_CONNECTOR_ORIGIN = 'https://connector.orca.dev'
+// Not Orca's connector.orca.dev: its GitHub/Slack/Linear apps are Orca's (GitHub showed "Authorize orca-bots").
+export const DEFAULT_CONNECTOR_ORIGIN = DEFAULT_TOPO_CLOUD_ORIGIN
 
 export function resolveConnectorOrigin(
   env: NodeJS.ProcessEnv,

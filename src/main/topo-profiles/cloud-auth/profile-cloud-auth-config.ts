@@ -2,7 +2,10 @@ import {
   cleanCloudServiceUrl as cleanUrl,
   cleanCloudServiceOrigin as cleanOrigin
 } from '../../../shared/network/cloud-service-url'
-import { buildTopoCloudApiUrl } from '../../../shared/network/topo-cloud-build-urls'
+import {
+  buildTopoCloudApiUrl,
+  DEFAULT_TOPO_CLOUD_ORIGIN
+} from '../../../shared/network/topo-cloud-build-urls'
 import { resolvePushGatewayOrigin } from '../../runtime/push/push-gateway-origin'
 import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { isDeviceManaged } from '../managed-policy/managed-policy-state'
@@ -28,7 +31,7 @@ export type TopoCloudAuthConfig = {
 export type RelayAuthMode = 'cloud-session' | 'host-key'
 
 const DEFAULT_SCOPE = 'openid profile email offline_access'
-const PRODUCTION_API_BASE_URL = 'https://login.onorca.dev'
+const PRODUCTION_API_BASE_URL = DEFAULT_TOPO_CLOUD_ORIGIN
 const PRODUCTION_CLIENT_ID = 'topo-desktop'
 const PRODUCTION_RELAY_DIRECTOR_URL = 'https://relay.onorca.dev'
 

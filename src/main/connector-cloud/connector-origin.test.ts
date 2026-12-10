@@ -20,3 +20,9 @@ describe('resolveConnectorOrigin', () => {
     )
   })
 })
+
+describe('DEFAULT_CONNECTOR_ORIGIN', () => {
+  it("is Topo's cloud, not Orca's connector and its orca-bots GitHub app", () => {
+    expect(DEFAULT_CONNECTOR_ORIGIN).toBe('https://topo-cloud.vercel.app')
+  })
+})
