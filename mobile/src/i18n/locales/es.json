@@ -2786,6 +2786,13 @@
       "tasks": "Tareas",
       "knowledge": "Conocimiento",
       "app": "App"
+    },
+    "relayedServer": {
+      "online": "En línea",
+      "connecting": "Conectando…",
+      "updateNeeded": "Requiere actualización",
+      "offline": "Sin conexión",
+      "through": "A través de {{desktop}}"
     }
   },
   "hooks": {
@@ -9348,5 +9355,23 @@
     "stopping": "Espera a que el agente se detenga antes de enviar los mensajes en cola.",
     "unavailable": "Espera a que la conversación esté lista antes de enviar los mensajes en cola.",
     "working": "Espera a que el agente termine antes de enviar los mensajes en cola."
+  },
+  "pairing": {
+    "bringServers": {
+      "offerOne": "{{desktop}} también está conectada a {{server}}. ¿Agregarlo?",
+      "offerMany": "{{desktop}} también está conectada a {{server}} y {{count}} más. ¿Agregarlos?",
+      "added": "Agregado a este teléfono",
+      "throughDesktop": "Sigue disponible a través de {{desktop}}",
+      "adding": "Agregando {{server}}…",
+      "progress": "{{at}} de {{count}}",
+      "offerMessage": "Este teléfono los alcanzará directamente, incluso mientras {{desktop}} duerme.",
+      "offerMessageOne": "Este teléfono lo alcanzará directamente, incluso mientras {{desktop}} duerme.",
+      "addOne": "Agregarlo",
+      "addAll": "Agregarlos",
+      "notNow": "Ahora no",
+      "allAdded": "Agregados a este teléfono",
+      "someRelayed": "Algunos siguen disponibles a través de {{desktop}}",
+      "yourComputer": "Tu computadora"
+    }
   }
 }
