@@ -76,12 +76,14 @@ const NON_UNIT_TEST_RUNNERS = [
     sources: [`cloud/apps/${app}/vitest.config.ts`],
     mirrors: ["include: ['src/**/*.test.ts']"]
   })),
-  ...['relay-edge', 'artifact-store', 'connector-wake', 'topo-cloud'].map((app) => ({
-    name: `cloud ${app}`,
-    include: [`cloud/apps/${app}/test/**/*.test.ts`],
-    sources: [`cloud/apps/${app}/vitest.config.ts`],
-    mirrors: ["include: ['test/**/*.test.ts']"]
-  })),
+  ...['relay-edge', 'artifact-store', 'release-downloads', 'connector-wake', 'topo-cloud'].map(
+    (app) => ({
+      name: `cloud ${app}`,
+      include: [`cloud/apps/${app}/test/**/*.test.ts`],
+      sources: [`cloud/apps/${app}/vitest.config.ts`],
+      mirrors: ["include: ['test/**/*.test.ts']"]
+    })
+  ),
   ...[
     'cloud/apps/relay-ingress',
     'cloud/packages/cloud-database',
