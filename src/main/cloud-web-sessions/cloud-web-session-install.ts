@@ -18,7 +18,7 @@ import {
 import { CloudWebSessionHost } from './cloud-web-session-host'
 import { sealCloudWebSessionOffer } from './cloud-web-session-offer-seal'
 import { resolveCloudflaredBinary } from './cloudflared-binary'
-import { startQuickTunnel } from './cloudflared-quick-tunnel'
+import { startQuickTunnelWithRetry } from './cloudflared-quick-tunnel'
 
 const DEVICE_LEDGER_FILE = 'cloud-web-session-devices.json'
 // A browser must open its link within this long; the session itself lasts until it stops.
@@ -99,7 +99,7 @@ export function installCloudWebSessions(
     hasWebClient: () => options.hasWebClient,
     listenerOrigin: () => listenerOriginOf(rpcServer.getWebSocketEndpoint()),
     startTunnel: async (origin) =>
-      startQuickTunnel({
+      startQuickTunnelWithRetry({
         binary: await resolveCloudflaredBinary({ userDataPath: profileUserDataPath }),
         origin,
         workFolder: join(profileUserDataPath, 'cloudflared'),

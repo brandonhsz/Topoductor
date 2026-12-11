@@ -24413,6 +24413,7 @@
         "copyLink": "Copiar enlace",
         "copied": "Enlace copiado. Funciona una vez, en un solo navegador.",
         "copiedShare": "Link copiado. Quien lo abra entra a esta sesión hasta que termine.",
+        "rateLimited": "Cloudflare está limitando los túneles nuevos desde esta red. Inténtalo en unos minutos.",
         "stop": "Detener"
       }
     },

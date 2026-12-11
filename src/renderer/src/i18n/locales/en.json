@@ -26445,6 +26445,7 @@
         "copyLink": "Copy link",
         "copied": "Copied the link. It works once, in one browser.",
         "copiedShare": "Copied the link. Anyone who opens it enters this session until it ends.",
+        "rateLimited": "Cloudflare is limiting new tunnels from this network. Try again in a few minutes.",
         "stop": "Stop"
       },
       "wslHosts": {

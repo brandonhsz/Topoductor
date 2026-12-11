@@ -9,11 +9,12 @@ import type {
 import { hasRuntimeRpcErrorCode } from '../../../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import { useTranslate } from '@/i18n/use-translate'
 
 const POLL_MS = 10_000
 const LIST_TIMEOUT_MS = 15_000
-// Starting waits for a Cloudflare tunnel.
-const START_TIMEOUT_MS = 90_000
+// Starting waits for a Cloudflare tunnel, and for its rate limit a couple of times.
+const START_TIMEOUT_MS = 150_000
 
 export type CloudWebSession = WebSessionListing['sessions'][number]
 
@@ -53,6 +54,7 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
   const [starting, setStarting] = useState(false)
   const [busySessionId, setBusySessionId] = useState<string | null>(null)
   const mounted = useRef(true)
+  const t = useTranslate()
   // Start's own link still works once, so the first open or copy spends it.
   const unusedLinks = useRef(new Map<string, string>())
 
@@ -118,7 +120,15 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
       }
       setStarting(false)
       if (!result.ok) {
-        toast.error(errorMessage(result.error))
+        const message = errorMessage(result.error)
+        toast.error(
+          message.includes('tunnel_rate_limited')
+            ? t(
+                'components.settings.cloudWebSessions.rateLimited',
+                'Cloudflare is limiting new tunnels from this network. Try again in a few minutes.'
+              )
+            : message
+        )
         return
       }
       const link = result.value
@@ -131,7 +141,7 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
       // The listing carries the session's share link.
       void refresh()
     },
-    [target, refresh]
+    [target, refresh, t]
   )
 
   const freshLink = useCallback(

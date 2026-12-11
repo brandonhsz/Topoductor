@@ -6,6 +6,9 @@ import { join } from 'node:path'
 
 const TUNNEL_URL_PATTERN = /https:\/\/[a-z0-9-]+\.trycloudflare\.com/i
 const CONNECTED_PATTERN = /Registered tunnel connection/i
+// trycloudflare.com caps how many quick tunnels one network may request in a while.
+const RATE_LIMITED_PATTERN = /provisioning failed with status 429/i
+export const QUICK_TUNNEL_RATE_LIMITED = 'tunnel_rate_limited'
 const START_TIMEOUT_MS = 45_000
 // A lookup before Cloudflare publishes the name caches NXDOMAIN in the OS resolver, so wait first.
 const DNS_PUBLISH_WAIT_MS = 6_000
@@ -13,6 +16,7 @@ const REACHABLE_TIMEOUT_MS = 40_000
 const REACHABLE_RETRY_MS = 1_000
 const STOP_GRACE_MS = 3_000
 const LOG_TAIL_CHARS = 2_000
+const RATE_LIMIT_WAITS_MS = [10_000, 25_000]
 
 export type QuickTunnel = {
   publicUrl: string
@@ -58,6 +62,25 @@ async function waitUntilReachable(
     await new Promise((resolve) => setTimeout(resolve, REACHABLE_RETRY_MS))
   }
   throw new Error(exited() ? 'tunnel_exited' : 'tunnel_unreachable')
+}
+
+/** Waits out trycloudflare.com's rate limit a couple of times before giving up. */
+export async function startQuickTunnelWithRetry(
+  options: QuickTunnelOptions,
+  waitsMs: readonly number[] = RATE_LIMIT_WAITS_MS,
+  start: (options: QuickTunnelOptions) => Promise<QuickTunnel> = startQuickTunnel
+): Promise<QuickTunnel> {
+  for (const waitMs of waitsMs) {
+    try {
+      return await start(options)
+    } catch (error) {
+      if (!(error instanceof Error) || error.message !== QUICK_TUNNEL_RATE_LIMITED) {
+        throw error
+      }
+      await new Promise((resolve) => setTimeout(resolve, waitMs))
+    }
+  }
+  return start(options)
 }
 
 export async function startQuickTunnel(options: QuickTunnelOptions): Promise<QuickTunnel> {
@@ -117,6 +140,9 @@ export async function startQuickTunnel(options: QuickTunnelOptions): Promise<Qui
     )
   } catch (error) {
     await stopProcess(child, exited)
+    if (RATE_LIMITED_PATTERN.test(log)) {
+      throw new Error(QUICK_TUNNEL_RATE_LIMITED)
+    }
     const tail = log.trim().split('\n').slice(-3).join(' | ')
     throw new Error(
       `${error instanceof Error ? error.message : String(error)}${tail ? `: ${tail}` : ''}`
