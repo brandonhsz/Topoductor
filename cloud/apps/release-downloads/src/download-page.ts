@@ -1,3 +1,4 @@
+import { APP_ICON, FAVICON } from './brand-images'
 import { newestReleaseWith, type Catalog } from './release-catalog'
 
 type Platform = 'mac' | 'windows'
@@ -16,8 +17,7 @@ const ICONS: Record<Platform, string> = {
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5.1 10.4 4v7.1H3V5.1Zm0 13.8 7.4 1.1v-7.1H3v6Zm8.3 1.2L21 21.5v-8.6h-9.7v7.2Zm0-16.2v7.2H21V2.5l-9.7 1.4Z"/></svg>'
 }
 
-const LOGO =
-  '<svg class="logo" viewBox="0 0 100 64" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 60 A44 44 0 0 1 94 60 Z M31 40 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z M59 40 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z"/></svg>'
+const LOGO = `<img class="logo" src="${APP_ICON}" alt="" width="112" height="112">`
 
 type Offer = { name: string; platform: Platform; title: string; detail: string; href: string; version: string; size: string }
 
@@ -60,7 +60,7 @@ body { min-height: 100vh; display: grid; place-items: center; padding: 64px 20px
 body::before { content: ""; position: fixed; inset: -20vh -20vw auto; height: 90vh; background: radial-gradient(closest-side, rgb(242 169 59 / .18), transparent); pointer-events: none; }
 body::after { content: ""; position: fixed; inset: 0; background-image: radial-gradient(rgb(255 235 210 / .07) 1px, transparent 1px); background-size: 22px 22px; mask-image: linear-gradient(to bottom, black, transparent 70%); pointer-events: none; }
 main { position: relative; z-index: 1; width: 100%; max-width: 560px; text-align: center; }
-.logo { width: 76px; color: var(--amber); filter: drop-shadow(0 8px 32px rgb(242 169 59 / .45)); animation: peek 900ms cubic-bezier(.2,.8,.2,1) both; }
+.logo { width: 112px; height: 112px; display: block; margin: 0 auto; filter: drop-shadow(0 12px 40px rgb(242 169 59 / .35)); animation: peek 900ms cubic-bezier(.2,.8,.2,1) both; }
 @keyframes peek { from { transform: translateY(18px); opacity: 0; } }
 h1 { font-size: 44px; font-weight: 600; letter-spacing: -.03em; margin-top: 18px; }
 .tagline { color: var(--muted); font-size: 16px; margin-top: 6px; }
@@ -130,7 +130,7 @@ ${offers.map(offerCard).join('\n')}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="dark">
 <title>Descargar Topo</title>
-<link rel="icon" href="data:image/svg+xml,${encodeURIComponent(LOGO.replace('class="logo"', 'xmlns="http://www.w3.org/2000/svg"').replace('currentColor', '#f2a93b'))}">
+<link rel="icon" href="${FAVICON}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;600&family=Geist+Mono&display=swap">
