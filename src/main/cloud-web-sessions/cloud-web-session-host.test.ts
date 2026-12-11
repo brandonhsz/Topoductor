@@ -98,6 +98,8 @@ function setup(overrides: Partial<CloudWebSessionHostDeps> = {}) {
   let enabled = true
   let enabledListener: (() => void) | null = null
   let minted = 0
+  let scopeListener: (() => void) | null = null
+  const rescoped: { deviceId: string; askedRepoIds?: readonly string[] }[] = []
   const deps: CloudWebSessionHostDeps = {
     now: () => NOW,
     enabled: () => enabled,
@@ -107,6 +109,13 @@ function setup(overrides: Partial<CloudWebSessionHostDeps> = {}) {
         enabledListener = null
       }
     },
+    onRepoScopeChanged: (listener) => {
+      scopeListener = listener
+      return () => {
+        scopeListener = null
+      }
+    },
+    rescopeDevice: (deviceId, askedRepoIds) => rescoped.push({ deviceId, askedRepoIds }),
     cloud: scripted.cloud,
     machine: async () => ({
       machineId: 'm-1',
@@ -150,6 +159,8 @@ function setup(overrides: Partial<CloudWebSessionHostDeps> = {}) {
     revoked,
     ledger,
     tunnels,
+    rescoped,
+    changeRepoScope: () => scopeListener?.(),
     setEnabled: (value: boolean) => {
       enabled = value
       enabledListener?.()
@@ -246,6 +257,22 @@ describe('CloudWebSessionHost', () => {
     await until(() => reports.length === 2)
     expect(asked).toEqual([['repo-a'], undefined])
     expect(reposPolled[0]).toEqual([{ id: 'repo-a', name: 'A' }])
+  })
+
+  it('rescopes every live browser when the host changes its visible repos', async () => {
+    const { host, push, reports, rescoped, changeRepoScope } = setup()
+    host.start()
+    push({ ...open('c-1'), visibleRepoIds: ['repo-a'] })
+    await until(() => reports.length === 1)
+    await host.mintLink('s-1')
+    changeRepoScope()
+    expect(rescoped).toEqual([
+      { deviceId: 'd-1', askedRepoIds: ['repo-a'] },
+      { deviceId: 'd-2', askedRepoIds: ['repo-a'] }
+    ])
+    await host.stop()
+    changeRepoScope()
+    expect(rescoped).toHaveLength(2)
   })
 
   it('stops the tunnel and revokes every link it handed out', async () => {

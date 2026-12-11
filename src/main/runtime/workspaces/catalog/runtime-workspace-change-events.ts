@@ -62,6 +62,11 @@ export abstract class RuntimeWorkspaceChangeEvents extends NativeChatLaunchDraft
     this.notifyProjectBoundBotMcpScopesChanged()
   }
 
+  /** A paired browser's repo view changed: nothing moved on the host, but its lists must re-read. */
+  notifyRepoViewChanged(): void {
+    this.emitClientEvent({ type: 'reposChanged' })
+  }
+
   // Automation/IPC writes need a public stream entry; older clients drop this unknown event without negotiation.
   notifyAutomationsChanged(payload: AutomationsChangedPayload = {}): void {
     this.notifier?.automationsChanged?.(payload)

@@ -30,7 +30,7 @@ import type { MobilePushRegistration } from '../../../../../shared/notifications
 import { readDeviceApprovalPolicy } from './device-approval-policy-store'
 import { approvedRow, deniedRow, findPendingApprovalRow } from './device-approval'
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
-import { withRuntimeAccess } from './runtime-access-lineage'
+import { withRuntimeAccess, withVisibleRepoIds } from './runtime-access-lineage'
 import { DeviceRegistryOffers } from './device-registry-offers'
 
 export class DeviceRegistry extends DeviceRegistryOffers {
@@ -95,6 +95,16 @@ export class DeviceRegistry extends DeviceRegistryOffers {
     }
     this.devices = this.save(next, { durable: true })
     return this.getDevice(deviceId)
+  }
+
+  setVisibleRepoIds(deviceId: string, repoIds: readonly string[] | undefined): boolean {
+    this.adoptExternalEdits({ fresh: true })
+    const next = withVisibleRepoIds(this.devices, deviceId, repoIds)
+    if (!next) {
+      return false
+    }
+    this.devices = this.save(next, { durable: true })
+    return true
   }
 
   removeDevice(deviceId: string): boolean {

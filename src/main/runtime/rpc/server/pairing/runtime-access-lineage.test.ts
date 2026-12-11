@@ -103,6 +103,30 @@ describe('runtime access on pairing rows', () => {
     expect(registry.getOrCreatePendingDevice('cli', 'runtime').deviceId).not.toBe(link.deviceId)
   })
 
+  it('rescopes a live link and its installations, and widens it back to every repo', () => {
+    const registry = new DeviceRegistry(dir)
+    const link = registry.addDevice('Web session', 'runtime', 'this-computer', [], {
+      visibleRepoIds: ['repo-a']
+    })
+    registry.updateLastSeen(link.deviceId)
+    const fork = registry.forkDeviceKey(
+      link.deviceId,
+      Buffer.alloc(32, 3).toString('base64'),
+      'Browser'
+    )
+    expect(registry.setVisibleRepoIds(link.deviceId, ['repo-b'])).toBe(true)
+    for (const deviceId of [link.deviceId, fork.deviceId]) {
+      expect(scopeOf(registry, deviceId)).toMatchObject({ repoView: { repoIds: ['repo-b'] } })
+    }
+    expect(registry.setVisibleRepoIds(link.deviceId, undefined)).toBe(true)
+    const reloaded = new DeviceRegistry(dir)
+    for (const deviceId of [link.deviceId, fork.deviceId]) {
+      expect(scopeOf(reloaded, deviceId)).not.toHaveProperty('repoView')
+    }
+    const phone = registry.addDevice('Phone', 'mobile')
+    expect(registry.setVisibleRepoIds(phone.deviceId, ['repo-a'])).toBe(false)
+  })
+
   it('hides every repo from a row whose repo list is malformed on disk', () => {
     const registry = new DeviceRegistry(dir)
     const link = registry.addDevice('Web session', 'runtime')
