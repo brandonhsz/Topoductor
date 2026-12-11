@@ -13,6 +13,8 @@ import {
 } from './home-host-connection-projection'
 import { homeListStylesSheet } from './home-list-styles'
 import { MobileHomeDesktopRow } from './MobileHomeDesktopRow'
+import type { HomeRelayedServer } from './home-relayed-servers'
+import { MobileHomeRelayedServerRow } from './MobileHomeRelayedServerRow'
 import { MobileHomeSectionHeading } from './MobileHomeSectionHeading'
 import { useThemedStyles } from '../theme/themed-styles'
 
@@ -23,6 +25,8 @@ type MobileHomeHostListProps = {
   hostLastConnected: Record<string, number | null>
   hostConnections: HomeHostConnections
   hosts: HostCatalogEntry[]
+  /** Servers reached through a paired desktop, each listed as its own computer. */
+  relayedServers?: readonly HomeRelayedServer[]
   hostStates: Record<string, ConnectionState>
   /** Agents waiting on the user, per desktop. */
   needsYouByHost: Readonly<Record<string, number>>
@@ -32,7 +36,7 @@ type MobileHomeHostListProps = {
   onPairDesktop: () => void
 }
 
-/** Home's Computers section: one row per paired computer, then "Pair a computer". */
+/** Home's Computers section: one row per paired computer, then servers they relay, then "Pair a computer". */
 export function MobileHomeHostList(props: MobileHomeHostListProps) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -58,6 +62,12 @@ export function MobileHomeHostList(props: MobileHomeHostListProps) {
               onOpen={props.onOpen}
               onOpenActions={props.onOpenActions}
             />
+            <View style={homeListStyles.separator} />
+          </Fragment>
+        ))}
+        {props.relayedServers?.map((server) => (
+          <Fragment key={server.key}>
+            <MobileHomeRelayedServerRow server={server} />
             <View style={homeListStyles.separator} />
           </Fragment>
         ))}

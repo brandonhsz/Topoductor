@@ -176,6 +176,7 @@ export function MobileHomeFeedTab(props: {
               hostLastConnected={data.hostLastConnected}
               hostConnections={data.hostConnections}
               hosts={data.sortedHostCatalog}
+              relayedServers={data.relayedServers}
               hostStates={data.hostStates}
               needsYouByHost={data.needsYouByHost}
               worktreeInfo={data.worktreeInfo}

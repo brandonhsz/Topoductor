@@ -32,6 +32,8 @@ import { PAIRING_SUCCESS_HOLD_MS, waitForBeat } from '../src/pairing/pairing-vis
 import { triggerError, triggerSuccess } from '../src/platform/haptics/haptics'
 import { getPairingFailureMessage } from '../src/pairing/pairing-failure-message'
 import { PairingProgressOrApproval } from '../src/pairing/pairing-approval-waiting'
+import { usePairBringServers } from '../src/pairing/bring-servers/use-pair-bring-servers'
+import { PairBringServersPanel } from '../src/pairing/bring-servers/PairBringServersPanel'
 
 type Status = 'awaiting-confirm' | 'connecting' | 'error'
 
@@ -72,6 +74,11 @@ function PairConfirmContent({
   const logsRef = useRef<ConnectionLogEntry[]>([])
   const mountedRef = useRef(true)
   const activePairingAttemptRef = useRef<PreProfilePairingAttempt | null>(null)
+  const bringServers = usePairBringServers(t)
+  // Where pairing goes on once the desktop's other servers are offered.
+  const [nextRoute, setNextRoute] = useState<ReturnType<typeof mobileOnboardingDestination> | null>(
+    null
+  )
 
   const offer = routeState.offer
   const peerIdentity = offer ? resolvePairingPeerIdentity(offer) : null
@@ -86,8 +93,9 @@ function PairConfirmContent({
     mountedRef.current = false
     activePairingAttemptRef.current?.dispose()
     activePairingAttemptRef.current = null
-    router.replace('/')
-  }, [router])
+    // Once paired, leaving the servers' offer still goes where pairing would have.
+    router.replace(nextRoute ?? '/')
+  }, [router, nextRoute])
 
   useFocusEffect(
     useCallback(() => {
@@ -147,14 +155,20 @@ function PairConfirmContent({
       refreshHostClient(hostId)
       setPaired(true)
       triggerSuccess()
-      const [onboardingSteps] = await Promise.all([
+      const [onboardingSteps, offering] = await Promise.all([
         loadMobileOnboardingSteps(),
+        bringServers.offerFor(hostId).catch(() => false),
         waitForBeat(PAIRING_SUCCESS_HOLD_MS)
       ])
       if (!mountedRef.current) {
         return
       }
-      router.replace(mobileOnboardingDestination(onboardingSteps, hostId))
+      const destination = mobileOnboardingDestination(onboardingSteps, hostId)
+      if (offering) {
+        setNextRoute(destination)
+        return
+      }
+      router.replace(destination)
     } catch (err) {
       const timedOut = attempt.timedOut
       const attemptIsCurrent = activePairingAttemptRef.current === attempt
@@ -181,7 +195,15 @@ function PairConfirmContent({
   }
 
   let body
-  if (offer && resolvedStatus === 'awaiting-confirm') {
+  if (nextRoute && bringServers.state.phase !== 'idle') {
+    body = (
+      <PairBringServersPanel
+        state={bringServers.state}
+        onAccept={() => void bringServers.accept()}
+        onDone={cancel}
+      />
+    )
+  } else if (offer && resolvedStatus === 'awaiting-confirm') {
     body = (
       <>
         <MobileStateView

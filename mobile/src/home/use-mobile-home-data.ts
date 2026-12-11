@@ -45,6 +45,7 @@ import { useMobileHomeHostConnections } from './use-mobile-home-host-connections
 import { useHomeActiveAgents } from './use-home-active-agents'
 import { homeWslHostRowsQuery, homeWslHostsQuery } from './home-wsl-host-queries'
 import { useHomeWorktreeInfo } from './use-home-wsl-agents'
+import { homeRelayedServersQuery, useHomeRelayedServers } from './use-home-relayed-servers'
 import { useHomeProjectCatalogs } from './use-home-project-catalogs'
 
 export type MobileHomeData = ReturnType<typeof useMobileHomeData>
@@ -218,19 +219,15 @@ export function useMobileHomeData() {
         if (entry.client.getState() !== 'connected') {
           return
         }
-        // Pull-to-refresh also recovers missed active WSL relayHostRowsChanged notices or failed row reads.
+        // Pull-to-refresh also recovers missed relay notices (WSL rows, relayed servers) or failed reads.
+        const relayFamilies = [homeWslHostsQuery, homeWslHostRowsQuery, homeRelayedServersQuery]
         await Promise.all([
           refetchHostAgents(entry.hostId, false),
-          queryClient.refetchQueries(
-            { queryKey: [...hostScopeKey(entry.hostId), homeWslHostsQuery.family], type: 'active' },
-            { cancelRefetch: false, throwOnError: false }
-          ),
-          queryClient.refetchQueries(
-            {
-              queryKey: [...hostScopeKey(entry.hostId), homeWslHostRowsQuery.family],
-              type: 'active'
-            },
-            { cancelRefetch: false, throwOnError: false }
+          ...relayFamilies.map((query) =>
+            queryClient.refetchQueries(
+              { queryKey: [...hostScopeKey(entry.hostId), query.family], type: 'active' },
+              { cancelRefetch: false, throwOnError: false }
+            )
           )
         ])
       })
@@ -276,6 +273,13 @@ export function useMobileHomeData() {
     hostAttempts,
     unreachableHosts
   )
+  const relayedServers = useHomeRelayedServers({
+    homeHosts,
+    hosts,
+    hostStates,
+    isLive,
+    subscribed: homeFocused
+  })
   const bots = useHomeBots({
     homeHosts,
     hosts: sortedHosts,
@@ -309,6 +313,7 @@ export function useMobileHomeData() {
     needsYouByHost,
     projectCatalogs,
     refreshAgents,
+    relayedServers,
     router,
     setHostCatalog,
     sortedHostCatalog,

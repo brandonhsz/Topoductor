@@ -1066,6 +1066,13 @@
       "knowledge": "Knowledge",
       "app": "App"
     },
+    "relayedServer": {
+      "online": "Online",
+      "connecting": "Connecting…",
+      "updateNeeded": "Update needed",
+      "offline": "Offline",
+      "through": "Through {{desktop}}"
+    },
     "projects": {
       "other": "Other"
     }
@@ -9499,6 +9506,24 @@
       "up": "Up arrow",
       "down": "Down arrow",
       "right": "Right arrow"
+    }
+  },
+  "pairing": {
+    "bringServers": {
+      "offerOne": "{{desktop}} is also connected to {{server}}. Add it?",
+      "offerMany": "{{desktop}} is also connected to {{server}} and {{count}} more. Add them?",
+      "added": "Added to this phone",
+      "throughDesktop": "Stays reachable through {{desktop}}",
+      "adding": "Adding {{server}}…",
+      "progress": "{{at}} of {{count}}",
+      "offerMessage": "This phone will reach them directly, even while {{desktop}} sleeps.",
+      "addOne": "Add it",
+      "addAll": "Add them",
+      "notNow": "Not now",
+      "allAdded": "Added to this phone",
+      "someRelayed": "Some stay reachable through {{desktop}}",
+      "yourComputer": "Your computer",
+      "offerMessageOne": "This phone will reach it directly, even while {{desktop}} sleeps."
     }
   }
 }
