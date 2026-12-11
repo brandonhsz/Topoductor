@@ -77,6 +77,8 @@ type Props = {
   /** Swipe left pins or unpins it. */
   pinned?: boolean
   onTogglePin?: (item: Worktree) => void
+  /** How long ago it last moved, for a list that spans projects (Home's Activity). */
+  activityLabel?: string
 }
 
 function WorktreeListRowComponent({
@@ -98,7 +100,8 @@ function WorktreeListRowComponent({
   pairedHostId = null,
   onToggleRead,
   pinned = false,
-  onTogglePin
+  onTogglePin,
+  activityLabel
 }: Props) {
   const colors = useMobileColors()
   const styles = useThemedStyles(worktreeListRowStylesSheet)
@@ -350,6 +353,7 @@ function WorktreeListRowComponent({
                     {metaText}
                   </Text>
                 )}
+                {activityLabel ? <Text style={styles.activityAge}>{activityLabel}</Text> : null}
               </View>
             )}
             <WorktreeLineageAdoptedNote item={item} />
