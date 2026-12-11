@@ -20,12 +20,13 @@ import { MobileHomeEmptyState } from '../MobileHomeEmptyState'
 import { MobileHomeHostList } from '../MobileHomeHostList'
 import { MobileHomeAppMoveBanner } from '../MobileHomeAppMoveBanner'
 import { MobileHomeActiveAgents } from '../MobileHomeActiveAgents'
-import { MobileHomeBots } from '../MobileHomeBots'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeTasksSection } from '../MobileHomeTasksSection'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import type { HomeWorkflowRun } from '../../workflows/use-home-workflow-runs'
-import { MobileHomeWorkflowAsks } from '../MobileHomeWorkflowAsks'
+import { homeProjectGroups } from '../home-project-groups'
+import { MobileHomeProjectSection } from '../MobileHomeProjectSection'
+import { homeRepoNameOf } from '../use-home-project-catalogs'
 import { HOME_EASE_OUT } from './home-tabs'
 import {
   MobileHomeTabHeader,
@@ -34,13 +35,13 @@ import {
 } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
-/** Home's first tab, Activity: workflow turns, bots, agents that need you or are working, the computers, and Tasks. */
+/** Home's first tab, Activity: one section per project with what needs you or is working, then the computers and Tasks. */
 export function MobileHomeFeedTab(props: {
   data: MobileHomeData
   bottomInset: number
   agentHandlers: AgentListRowHandlers
-  /** Workflow runs at «Your turn», across computers. */
-  workflowAsks: readonly HomeWorkflowRun[]
+  /** Every computer's Workflows runs; the running and waiting ones list under their project. */
+  workflowRuns: readonly HomeWorkflowRun[]
   onOpenWorkflows: () => void
   onSeeAllAgents: () => void
   onOpenBot: (row: HomeBotRow) => void
@@ -106,9 +107,16 @@ export function MobileHomeFeedTab(props: {
     setRefreshing(true)
     void data.refreshAgents().finally(() => setRefreshing(false))
   }
-  const hasBots = data.bots.rows.length > 0
-  const hasActiveAgents = data.activeAgents.length > 0 || data.activeRowsExpected > 0
-  const hasWorkflowAsks = props.workflowAsks.length > 0
+  // The same project on several computers is one section, as in the desktop's sidebar.
+  const sections = homeProjectGroups({
+    agents: data.activeAgents,
+    workflowRuns: props.workflowRuns,
+    bots: data.bots.rows,
+    catalogs: data.projectCatalogs,
+    repoNameOf: homeRepoNameOf(data.worktreeInfo)
+  })
+  // Before a computer's first read, Active keeps room for the rows its stored counts expect.
+  const awaitingAgents = sections.length === 0 && data.activeRowsExpected > 0
   return (
     <>
       {header}
@@ -132,22 +140,22 @@ export function MobileHomeFeedTab(props: {
           <FeedSection>
             <MobileHomeAppMoveBanner />
           </FeedSection>
-          {hasWorkflowAsks ? (
-            <FeedSection>
-              <MobileHomeWorkflowAsks runs={props.workflowAsks} onOpen={props.onOpenWorkflows} />
-            </FeedSection>
-          ) : null}
-          {hasBots ? (
-            <FeedSection>
-              <MobileHomeBots
-                rows={data.bots.rows}
-                first={!hasWorkflowAsks}
-                onOpen={props.onOpenBot}
-                onSeeAll={props.onSeeAllBots}
+          {sections.map((section, index) => (
+            <FeedSection key={section.key}>
+              <MobileHomeProjectSection
+                section={section}
+                hosts={data.sortedHosts}
+                now={data.agentList.now}
+                handlers={props.agentHandlers}
+                first={index === 0}
+                onOpenWorkflows={props.onOpenWorkflows}
+                onOpenBot={props.onOpenBot}
+                onSeeAllAgents={props.onSeeAllAgents}
+                onSeeAllBots={props.onSeeAllBots}
               />
             </FeedSection>
-          ) : null}
-          {hasActiveAgents ? (
+          ))}
+          {awaitingAgents ? (
             <FeedSection>
               <MobileHomeActiveAgents
                 rows={data.activeAgents}
@@ -155,7 +163,7 @@ export function MobileHomeFeedTab(props: {
                 hosts={data.sortedHosts}
                 now={data.agentList.now}
                 handlers={props.agentHandlers}
-                first={!hasBots && !hasWorkflowAsks}
+                first
                 onSeeAll={props.onSeeAllAgents}
               />
             </FeedSection>
@@ -163,7 +171,7 @@ export function MobileHomeFeedTab(props: {
           <FeedSection>
             <MobileHomeHostList
               autoConnectHostIds={data.autoConnectHostIds}
-              first={!hasBots && !hasActiveAgents && !hasWorkflowAsks}
+              first={sections.length === 0 && !awaitingAgents}
               hostAttempts={data.hostAttempts}
               hostLastConnected={data.hostLastConnected}
               hostConnections={data.hostConnections}

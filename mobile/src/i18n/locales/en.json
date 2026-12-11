@@ -1065,6 +1065,9 @@
       "tasks": "Tasks",
       "knowledge": "Knowledge",
       "app": "App"
+    },
+    "projects": {
+      "other": "Other"
     }
   },
   "hooks": {

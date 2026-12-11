@@ -2786,6 +2786,9 @@
       "tasks": "Tareas",
       "knowledge": "Conocimiento",
       "app": "App"
+    },
+    "projects": {
+      "other": "Otros"
     }
   },
   "hooks": {
