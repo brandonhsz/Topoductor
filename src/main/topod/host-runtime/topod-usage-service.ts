@@ -64,7 +64,10 @@ export function installTopodUsageService(
     worktrees.dispose()
     await worktrees.flush()
   })
-  provideHostUsageAnalytics(async (call) => (await start()).invoke(call.method, call.params, false))
+  provideHostUsageAnalytics(
+    async (call) => (await start()).invoke(call.method, call.params, false),
+    () => userDataPath
+  )
   const automationClient = (provider: keyof TopodUsageClients): AutomationUsageClient => ({
     getAutomationRunUsage: async (input) => {
       const usage = await start()

@@ -7,7 +7,6 @@ import { MOBILE_RELAY_HOSTS_CHANGED_EVENT_RUNTIME_CAPABILITY } from '../../../..
 import { MANAGED_SERVER_MOBILE_RUNTIME_CAPABILITY } from '../../../../../src/shared/remote-runtime/protocol/host-runtime-capabilities'
 import { ListRow } from '../../../components/list/ListGroup'
 import { ConfirmModal } from '../../../components/sheets/ConfirmModal'
-import { MobileBotTextButton } from '../../../bots/MobileBotTextButton'
 import { useMobileTranslation } from '../../../i18n/use-mobile-translation'
 import type { Translate } from '../../../i18n/mobile-i18n'
 import { useMobileColors } from '../../../theme/use-mobile-color-scheme'
@@ -32,6 +31,7 @@ import {
   type HostTopoUpdate
 } from './host-topo-update'
 import { HostTopoUpdateSheet } from './HostTopoUpdateSheet'
+import { HostServerUpdateFailedRow } from './HostServerUpdateFailedRow'
 import { hostTopoUpdateKey } from './host-topo-update-transport'
 import { offeredTopoVersion } from './host-topo-update-snapshot'
 import { useDueHostTopoUpdateKeys, useHostTopoUpdate } from './use-host-topo-update'
@@ -204,20 +204,12 @@ function ManagedServerRow(props: {
           accessory={<Check size={17} color={colors.textSecondary} strokeWidth={2.2} />}
         />
       ) : run.phase === 'failed' ? (
-        <ListRow
+        <HostServerUpdateFailedRow
           title={props.host.label}
           leading={leading}
-          subtitle={run.reason || t('host.updates.updateFailed', 'Update failed')}
-          subtitleColor={colors.statusRed}
-          subtitleLines={3}
-          accessory={
-            <MobileBotTextButton
-              accent
-              label={t('host.updates.tryAgain', 'Try again')}
-              disabled={!props.online}
-              onPress={() => update()}
-            />
-          }
+          reason={run.reason}
+          online={props.online}
+          onTryAgain={() => update()}
         />
       ) : run.phase === 'idle' && managedServerBehindComputer(props.update, props.computerOffer) ? (
         // Nothing to deploy yet: the newer Topo comes to the server through the computer's update.

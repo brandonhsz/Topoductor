@@ -10,11 +10,8 @@ import {
 import { isTopoSessionId } from '../../shared/agent-session/identity/topo-session-address'
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
+import { workspaceConversationKeys } from '../runtime/agent-session/records/agent-session-conversation-key-index'
 import { createCanonicalTopoSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
-
-const BOT_WORKSPACE_KEYS: Parameters<
-  StructuredAgentSessionHost['deps']['store']['conversationsKeyedBy']
->[0] = (record) => [record.location.workspaceId]
 
 /** A chat Topo named Home: the bot's Chat, or one replaced before replaced Homes were renamed. */
 export function bearsBotHomeName(conversation: {
@@ -96,7 +93,7 @@ export async function releaseReplacedHomes(host: BotHomeHost, bot: Bot): Promise
   const current = new Set(botHomes(bot).map((entry) => rootOf(entry.sessionId)))
   const conversations =
     typeof host.deps.store.conversationsKeyedBy === 'function'
-      ? host.deps.store.conversationsKeyedBy(BOT_WORKSPACE_KEYS, home)
+      ? host.deps.store.conversationsKeyedBy(workspaceConversationKeys, home)
       : host.deps.store.listConversations()
   for (const conversation of conversations) {
     if (

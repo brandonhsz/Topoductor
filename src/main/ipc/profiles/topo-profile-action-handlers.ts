@@ -1,7 +1,5 @@
-import { ipcMain, type WebContents } from 'electron'
+import { ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import { relaunchApp, type AppRelaunchReason } from '../../startup/quit/app-relaunch'
-import { quitProcess } from '../../startup/quit/process-quit-request'
 import type {
   CreateLocalTopoProfileArgs,
   CreateLocalTopoProfileResult,
@@ -9,6 +7,7 @@ import type {
   CreateCloudLinkedTopoProfileResult,
   FindTopoProfileProjectsByPathArgs,
   FindTopoProfileProjectsByPathResult,
+  TopoProfileAppExit,
   RefreshCurrentTopoProfileAuthResult,
   SwitchTopoProfileArgs,
   SwitchTopoProfileResult,
@@ -42,6 +41,7 @@ import {
 import { cancelTopoCloudSignIn } from '../../topo-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../topo-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './topo-profile-id-arg'
+import { scheduleProfileRelaunch } from './topo-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './topo-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
@@ -120,19 +120,6 @@ async function runBeforeProfileRelaunch(
   }
 }
 
-type ProfileRelaunchReason = Extract<AppRelaunchReason, `profile-${string}`>
-
-function scheduleProfileRelaunch(reason: ProfileRelaunchReason, sender: WebContents): void {
-  if (!sender.isDestroyed()) {
-    sender.send('app:restart-committed')
-  }
-  setTimeout(() => {
-    relaunchApp(reason)
-    // Normal quit preserves renderer scrollback, PTY teardown, stats flush and final daemon checkpoints.
-    quitProcess()
-  }, 150)
-}
-
 export function registerTopoProfileActionHandlers(
   store: Store,
   topoAccount: TopoAccountService,
@@ -176,9 +163,9 @@ export function registerTopoProfileActionHandlers(
       setActiveTopoProfile(profileId)
       await runBeforeProfileRelaunch(options)
 
-      scheduleProfileRelaunch('profile-switch', event.sender)
-
-      return { status: 'relaunching' }
+      return {
+        status: scheduleProfileRelaunch('profile-switch', event.sender, 'profile-switched')
+      }
     }
   )
 
@@ -206,13 +193,14 @@ export function registerTopoProfileActionHandlers(
         )
         if (result.status === 'transferred') {
           await runBeforeProfileRelaunch(options)
+          let appExit: TopoProfileAppExit
           try {
             setActiveTopoProfile(args.targetProfileId)
           } finally {
             // The source has already changed and its writer cannot resume.
-            scheduleProfileRelaunch('profile-transfer', event.sender)
+            appExit = scheduleProfileRelaunch('profile-transfer', event.sender, 'project-moved')
           }
-          return { ...result, willRelaunch: true }
+          return { ...result, appExit }
         }
         return result
       }

@@ -1,5 +1,6 @@
 import {
   WorkspaceCleanupCodexHistoryDiskUsageParams,
+  WorkspaceCleanupDeleteOldTopoChatsParams,
   WorkspaceCleanupPreviewParams,
   WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
   WorkspaceCleanupReportUnsavedEditorsParams,
@@ -93,6 +94,22 @@ export const WORKSPACE_CLEANUP_RUNNER_METHODS = [
     share: 'not-shared',
     params: null,
     handler: () => readTopoChatHistoryDiskUsage(getProfileUserDataPath())
+  }),
+  defineMethod({
+    name: 'workspaceCleanup.oldTopoChats',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: async (_params, { runtime }) =>
+      (await ensureWorkspaceCleanupRunner(runtime)).oldTopoChats.preview()
+  }),
+  defineMethod({
+    name: 'workspaceCleanup.deleteOldTopoChats',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: WorkspaceCleanupDeleteOldTopoChatsParams,
+    handler: async ({ previewId, replyBy }, { runtime }) =>
+      (await ensureWorkspaceCleanupRunner(runtime)).oldTopoChats.delete(previewId, replyBy)
   }),
   defineMethod({
     name: 'workspaceCleanup.releaseCodexHistoryDiskUsage',

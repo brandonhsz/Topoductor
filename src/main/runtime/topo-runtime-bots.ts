@@ -4,6 +4,9 @@ import { join } from 'node:path'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
 import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
 import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
+import type { TelegramHostService } from '../telegram/telegram-host-service'
+import { botItemDispatchHoldsReader } from '../bots/bot-item-dispatch-holds'
+import type { LarkHostService } from '../lark/lark-host-service'
 import { BotChangeNotices } from '../bots/bot-change-notices'
 import { deleteAutomationsOfBot } from '../bots/bot-automations-removal'
 import { syncBotAutomationAgents } from '../bots/bot-automation-agent-sync'
@@ -61,6 +64,12 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
     null
   /** The host's GitHub orgs as its connector says them; null on a host without a connector. */
   connectorGitHubInstallations: Pick<ConnectorGitHubInstallations, 'track'> | null = null
+  /** Local Telegram host lifecycle manager; lazily initialized once configured or setup starts. */
+  telegramHost: TelegramHostService | null = null
+  /** Lazily boots telegramHost on demand when setup or a bot action runs. */
+  ensureTelegramHost: (() => Promise<TelegramHostService | null>) | null = null
+  /** Local Feishu/Lark host lifecycle manager; dark until the cloud allowlist flag is on. */
+  larkHost: LarkHostService | null = null
 
   private readonly botWriteListeners = new Set<() => void>()
   private lastProjectBoundBotMcpScopes: ProjectBoundBotMcpScopesSnapshot | null = null
@@ -124,6 +133,12 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
         .forget(botId)
         .catch(() => undefined)
       await this.forgetSharedBot(botId)
+      void (
+        this.telegramHost
+          ? this.telegramHost.forgetBot(botId)
+          : this.ensureTelegramHost?.().then((host) => host?.forgetBot(botId))
+      )?.catch(() => undefined)
+      void this.larkHost?.forgetBot(botId).catch(() => undefined)
       void this.bots.slackIcons.forget(botId).catch(() => undefined)
     }
   })
@@ -256,25 +271,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
 
   protected override structuredMailItemOwner = botItemOwnerOfMail(() => this.bots.list())
 
-  protected readonly botItemDispatchHolds = {
-    writeRevision: () => this.botItems.itemWrites.value,
-    readHeldDispatches: async (dispatchIds: readonly string[]) => {
-      try {
-        const store = await this.botItems.existingStore(false)
-        if (!store) {
-          return new Set<string>()
-        }
-        const holds = await store.activeCleanupHolds({
-          dispatches: dispatchIds,
-          prs: [],
-          automations: []
-        })
-        return holds.verified ? new Set(holds.dispatches) : ('unverified' as const)
-      } catch {
-        return 'unverified' as const
-      }
-    }
-  }
+  protected readonly botItemDispatchHolds = botItemDispatchHoldsReader(() => this.botItems)
 
   abstract deleteAutomation(id: string): Promise<{ removed: boolean; id: string }>
   abstract updateAutomation(id: string, updates: RuntimeAutomationUpdateInput): Promise<unknown>

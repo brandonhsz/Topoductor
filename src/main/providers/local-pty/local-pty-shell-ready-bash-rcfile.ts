@@ -13,6 +13,7 @@ import {
   SHELL_STARTUP_IDENTITY_MARKER_BLOCK
 } from '../../pty/shell-startup/shell-templates'
 import { SHELL_READY_MARKER_ESCAPED } from './local-pty-shell-ready-marker'
+import { POSIX_WSL_SHELL_EXIT_FUNCTION } from '../../../shared/shell/wsl/wsl-shell-exit-marker'
 
 export function getBashShellReadyRcfileContent(): string {
   return `# Topo bash shell-ready wrapper
@@ -96,17 +97,35 @@ __topo_exec_ready_guard() {
   esac
   return 0
 }
-__topo_exec_guard_spec=""
+# The guard costs a trap call per startup command, so arm it only when a startup file bash reads
+# mentions exec (a builtin read, no fork). An exec only in a deeper file, such as one ~/.bashrc sources, is missed, and the host then
+# releases the held command at its bounded timeout.
+__topo_startup_file_mentions_exec() {
+  local __topo_text=""
+  [[ -r "$1" ]] || return 1
+  IFS= read -r -d '' __topo_text <"$1"
+  [[ "$__topo_text" == *exec[[:space:]]* ]]
+}
+__topo_exec_guard_armed=""
 if [[ -n "$__topo_ready_marker" && -n "\${WSL_DISTRO_NAME:-}" ]]; then
-  __topo_exec_guard_functrace=""
-  [[ -o functrace ]] && __topo_exec_guard_functrace=1
-  # Commands in sourced startup files reach a DEBUG trap only under functrace.
-  set -T
-  # Pass $_ through: bash sets $_ to the trap command's last word, so profiles using . "$_" or cd "$_"
-  # keep their value.
-  trap '__topo_exec_ready_guard "$_"' DEBUG
-  __topo_exec_guard_spec="$(trap -p DEBUG)"
+  # /etc/profile sources /etc/profile.d/*.sh on most distros, and a login file often sources another
+  # (.bash_profile sourcing .profile), so read all three. An unmatched glob stays literal and is skipped.
+  for __topo_login_file in /etc/profile "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" \\
+    "$HOME/.bashrc" /etc/profile.d/*.sh; do
+    __topo_startup_file_mentions_exec "$__topo_login_file" && __topo_exec_guard_armed=1 && break
+  done
+  if [[ -n "$__topo_exec_guard_armed" ]]; then
+    __topo_exec_guard_functrace=""
+    [[ -o functrace ]] && __topo_exec_guard_functrace=1
+    # Commands in sourced startup files reach a DEBUG trap only under functrace.
+    set -T
+    # Pass $_ through: bash sets $_ to the trap command's last word, so profiles using . "$_" or cd "$_"
+    # keep their value.
+    trap '__topo_exec_ready_guard "$_"' DEBUG
+  fi
+  unset __topo_login_file
 fi
+unset -f __topo_startup_file_mentions_exec
 [[ -f /etc/profile ]] && source /etc/profile
 if [[ -f "$HOME/.bash_profile" ]]; then
   source "$HOME/.bash_profile"
@@ -116,12 +135,13 @@ elif [[ -f "$HOME/.profile" ]]; then
   source "$HOME/.profile"
 fi
 # Drop the exec guard before the user's own DEBUG trap is adopted below; a trap the user set replaced it.
-if [[ -n "$__topo_exec_guard_spec" ]]; then
-  [[ "$(trap -p DEBUG)" == "$__topo_exec_guard_spec" ]] && trap - DEBUG
+if [[ -n "$__topo_exec_guard_armed" ]]; then
+  # The literal is what trap -p prints for the guard, so arming it costs no command substitution.
+  [[ "$(trap -p DEBUG)" == 'trap -- '\\''__topo_exec_ready_guard "$_"'\\'' DEBUG' ]] && trap - DEBUG
   [[ -n "$__topo_exec_guard_functrace" ]] || set +T
 fi
 # The guard stays defined: a profile tool may have chained the trap, and it is inert once marked.
-unset __topo_exec_guard_spec __topo_exec_guard_functrace
+unset __topo_exec_guard_armed __topo_exec_guard_functrace
 # Older readline needs explicit bracketed paste so multiline prompts do not submit each newline.
 [[ $- == *i* ]] && bind 'set enable-bracketed-paste on' 2>/dev/null
 # Login profiles may already source .bashrc; sourcing it again would duplicate PATH, hooks and prompt setup.
@@ -221,6 +241,12 @@ fi
 __topo_append_prompt_command '__topo_in_debug_capture=1; __topo_prompt_had_functrace=""; if [[ -o functrace ]]; then __topo_prompt_had_functrace=1; set +T; fi; __topo_outer_debug_trap_spec="$(trap -p DEBUG)"; [[ -z "$__topo_prompt_had_functrace" ]] || set -T; unset __topo_prompt_had_functrace __topo_in_debug_capture'
 __topo_append_prompt_command "__topo_osc133_prompt_done"
 ${getBashStartupCommandPromptBlock()}
+# WSL: \`exit\` reports its status so the host can tell the shell's own exit from the distro
+# stopping. Ctrl-D, signals and a terminate never run it. A user's own \`exit\` function or alias stays.
+if [[ -n "\${WSL_DISTRO_NAME:-}" ]] && ! declare -F exit >/dev/null && ! alias exit >/dev/null 2>&1; then
+${POSIX_WSL_SHELL_EXIT_FUNCTION}
+  function exit { __topo_wsl_exit "$@"; }
+fi
 __topo_had_functrace=""
 [[ -o functrace ]] && __topo_had_functrace=1
 set +T

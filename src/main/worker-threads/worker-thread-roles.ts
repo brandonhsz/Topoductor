@@ -26,6 +26,7 @@ export type WorkerThreadRole =
   | 'topo-profile-state-backup'
   | 'topo-profile-state-writer'
   | 'topo-row-cache-checkpoint'
+  | 'topo-screenshot-stitch'
   | 'topo-session-search'
   | 'topo-usage-scan'
   | 'topo-warp-theme-parser'

@@ -19,6 +19,7 @@ import { ClaudeArtifactChangesPoller } from '../components/claude-artifact-panel
 import { ClaudeArtifactOverlayHost } from '../components/claude-artifact-panel/ClaudeArtifactOverlayHost'
 import { ClaudeArtifactTerminalNotices } from '../components/claude-artifact-panel/ClaudeArtifactTerminalNotices'
 import { useBotSlackIcons } from '../components/bots/use-bot-slack-icons'
+import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
 
 const DashboardPopoutBridge = lazy(
   () => import('../components/dashboard/popout-bridge/DashboardPopoutBridge')
@@ -33,7 +34,9 @@ export function AppBackgroundServices(): React.JSX.Element {
   const dashboardPopoutEnabled = useAppStore(
     (s) => s.settings?.experimentalAgentDashboardPopout === true
   )
-  const canPublishAgentList = Boolean(window.api.agentStatus?.publishListVerdicts)
+  // A browser client lists its phones too, but the server it is paired to publishes for them.
+  const canPublishAgentList =
+    !isPairedWebClientWindow() && Boolean(window.api.agentStatus?.publishListVerdicts)
   // The list builds on every agent update, so only a desktop with a paired phone pays for it.
   const { hasPairedDevice } = usePairedMobileDevices({ enabled: canPublishAgentList })
   // A Slack-linked bot's colored or dressed mascot is drawn here, from the bots list once anything loads it.

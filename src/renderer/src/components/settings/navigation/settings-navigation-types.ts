@@ -67,6 +67,7 @@ const SETTINGS_NAV_INTENTS = [
   'add-quick-command',
   'add-remote-topo-server',
   'add-ssh-host',
+  'enter-mcp-key',
   'native-accounts',
   // Closes Settings when the target pane is already showing.
   'toggle'

@@ -32,6 +32,9 @@ export type RuntimeDesktopSurface = {
     title: string
     body: string
     sound?: DesktopNotificationSound
+    /** The chat a click opens, as on phones; other targets only bring Topo forward. */
+    worktreeId?: string
+    paneKey?: string
     /** What a click opens; absent opens nothing beyond the app. */
     target?: { worktreeId: string; paneKey?: string; surface?: 'terminal' | 'agent-session' }
   }): boolean

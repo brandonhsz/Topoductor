@@ -1,9 +1,12 @@
-import { buildPosixFormHookPostCommand } from '../agent-hooks/installation/scripts/hook-post-command'
+import {
+  buildPosixFormHookPostCommand,
+  buildPosixHookMetadataCacheLines
+} from '../agent-hooks/installation/scripts/hook-post-command'
 import { buildHookProcessCapture } from '../agent-hooks/installation/scripts/hook-process-capture'
 import {
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   buildPosixHookPayloadCapture,
-  POSIX_HOOK_JSON_STDIN,
+  POSIX_HOOK_BOUNDED_STDIN,
   buildPosixHookSpoolLines,
   buildWindowsHookEnvironmentGuardLines
 } from '../agent-hooks/installation/scripts/hook-stdin-contract'
@@ -63,8 +66,11 @@ export function getManagedScript(
     '    ;;',
     'esac',
     // Events without stdin still need a status post.
-    ...buildPosixHookPayloadCapture('empty-object', POSIX_HOOK_JSON_STDIN),
-    ...buildHookProcessCapture(),
+    ...buildPosixHookPayloadCapture('empty-object', POSIX_HOOK_BOUNDED_STDIN),
+    'topo_hook_tool_event=',
+    'case "${TOPO_ANTIGRAVITY_EVENT:-}" in PreToolUse|PostToolUse|PostToolUseFailure|PostToolBatch) topo_hook_tool_event=1 ;; esac',
+    ...buildPosixHookMetadataCacheLines(),
+    ...buildHookProcessCapture({ reuseOnToolEvents: true, createCacheFile: true }),
     ...buildPosixHookSpoolLines('antigravity', 'TOPO_ANTIGRAVITY_EVENT'),
     'if [ -n "$TOPO_AGENT_HOOK_ENDPOINT" ] && [ -r "$TOPO_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$TOPO_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',

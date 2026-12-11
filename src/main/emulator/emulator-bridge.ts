@@ -283,7 +283,9 @@ export class EmulatorBridge {
         await backend
           ?.stopHelperForDevice(session.deviceUdid, { helperPid: session.pid })
           .catch(() => {})
-        await backend?.shutdownDevice(session.deviceUdid).catch(() => {})
+        await backend
+          ?.shutdownDevice(session.deviceUdid, { onlyIfBootedByTopo: true })
+          .catch(() => {})
       })
     )
     this.sessionRegistry.clear()

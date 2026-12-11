@@ -12,7 +12,6 @@ import {
   describeAutomationEventTrigger,
   formatAutomationEventTrigger
 } from './automation-event-trigger-spec'
-import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { printResult } from '../output/command-result-output'
@@ -20,12 +19,22 @@ import {
   formatAutomationRunSteps,
   formatAutomationRunWait,
   formatAutomationRunWorkflowLines,
-  formatAutomationSteps,
-  workflowRunAcknowledgement
+  formatAutomationSteps
 } from './automation-workflow-format'
 import { formatLocalTime } from '../output/local-time'
+import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
 import { terminalSafeLine } from '../../shared/terminal/output/terminal-safe-text'
 import { formatAutomationResultsTo } from './automation-results-to'
+import {
+  formatAutomationRunAcknowledgement,
+  formatAutomationRunFollowUp,
+  formatAutomationRunPrecheck,
+  type AutomationRunFollowUpTarget
+} from './automation-run-lines'
+import {
+  formatAutomationRunWaiting,
+  formatAutomationRunWaitingDetail
+} from './automation-run-waiting-format'
 
 /** A column field on one line: a line break leaves the indent after it, which would shift the next column. */
 const columnField = (value: string): string =>
@@ -233,53 +242,6 @@ export function formatAutomationRemoved(result: { removed: boolean; id: string }
     : `Automation ${result.id} not removed.`
 }
 
-function formatAutomationRunAcknowledgement(run: { id: string; status: string }): string {
-  switch (run.status) {
-    case 'pending':
-      return `Queued run ${run.id} (pending).`
-    case 'dispatching':
-      return `Accepted run ${run.id}; launch is still in progress (dispatching).`
-    case 'dispatched':
-      return `Started run ${run.id} (dispatched).`
-    case 'completed':
-      return `Completed run ${run.id}.`
-    case 'dispatch_failed':
-      return `Run ${run.id} failed (dispatch_failed).`
-    case 'skipped_precheck':
-    case 'skipped_missed':
-    case 'skipped_unavailable':
-    case 'skipped_needs_interactive_auth':
-      return `Skipped run ${run.id} (${run.status}).`
-    default:
-      return workflowRunAcknowledgement(run) ?? `Run ${run.id}: ${run.status}.`
-  }
-}
-
-type AutomationRunFollowUpTarget = {
-  environment?: string
-  preserveConnectionSettings?: boolean
-}
-
-function formatAutomationRunFollowUp(
-  automationId: string,
-  target: AutomationRunFollowUpTarget
-): string {
-  const command = ['topo', 'automations', 'runs', '--id', quoteCliCommandArgument(automationId)]
-  // Windows shells can expand a label even inside double quotes.
-  const safeEnvironment =
-    target.environment &&
-    !target.environment.startsWith('--') &&
-    (process.platform !== 'win32' || /^[a-zA-Z0-9._:/@ -]+$/.test(target.environment))
-  if (target.environment && safeEnvironment) {
-    command.push('--environment', quoteCliCommandArgument(target.environment))
-  }
-  const prefix =
-    target.preserveConnectionSettings || (target.environment && !safeEnvironment)
-      ? 'Follow up on the same host and profile (preserve your connection/profile settings)'
-      : 'Follow up'
-  return `${prefix}: ${command.join(' ')}`
-}
-
 export function formatAutomationRun(
   result: { run: AutomationRun },
   target: AutomationRunFollowUpTarget = {}
@@ -290,6 +252,9 @@ export function formatAutomationRun(
     `automationId: ${result.run.automationId}`,
     `title: ${result.run.title}`,
     `status: ${result.run.status}`,
+    ...(result.run.waiting
+      ? [`waiting: ${formatAutomationRunWaitingDetail(result.run.waiting)}`]
+      : []),
     `trigger: ${result.run.trigger}`,
     `scheduledFor: ${new Date(result.run.scheduledFor).toISOString()}`,
     ...(result.run.workspaceId ? [`workspaceId: ${result.run.workspaceId}`] : []),
@@ -301,20 +266,6 @@ export function formatAutomationRun(
     ...(result.run.error ? [`error: ${result.run.error}`] : []),
     formatAutomationRunFollowUp(result.run.automationId, target)
   ].join('\n')
-}
-
-function formatAutomationRunPrecheck(run: AutomationRun): string {
-  const result = run.precheckResult
-  if (!result) {
-    return 'none'
-  }
-  const outcome = result.timedOut
-    ? 'timed out'
-    : result.error
-      ? 'error'
-      : `exit ${result.exitCode ?? 'unknown'}`
-  const output = result.stderr.trim() || result.stdout.trim()
-  return output ? `${outcome}; ${output}` : outcome
 }
 
 export function formatAutomationRunsPage(result: {
@@ -332,7 +283,7 @@ export function formatAutomationRuns(result: { runs: AutomationRun[] }): string 
   return result.runs
     .map(
       (run) =>
-        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${columnField(run.title)}${formatAutomationRunWait(run)}${formatAutomationRunSteps(run)}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
+        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${columnField(run.title)}${formatAutomationRunWait(run) || (run.waiting ? `\n${formatAutomationRunWaiting(run.status, run.waiting)}` : '')}${formatAutomationRunSteps(run)}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
     )
     .join('\n\n')
 }

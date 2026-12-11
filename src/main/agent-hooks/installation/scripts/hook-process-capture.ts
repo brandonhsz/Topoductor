@@ -19,10 +19,15 @@ const DARWIN_PS_CAPTURE = [
 ]
 
 /** Linux reads /proc; macOS needs ps. With `reuseOnToolEvents`, a tool event (`topo_hook_tool_event`, set by
- *  `buildPosixClaudeDecisionModeLines`) takes the pane's last ps answer for the same PID and launch; every other
- *  event asks ps again, and each Claude process sends SessionStart first, so a reused PID never inherits an old
- *  answer. Needs `buildPosixHookMetadataCacheLines` first. */
-export function buildHookProcessCapture(options: { reuseOnToolEvents?: boolean } = {}): string[] {
+ *  the hook script) takes the pane's last ps answer for the same PID and launch; every other event asks ps
+ *  again (Claude sends SessionStart first and Antigravity sends PreInvocation first), so a reused PID never
+ *  inherits an old answer. Needs `buildPosixHookMetadataCacheLines` first. */
+export function buildHookProcessCapture(
+  options: { reuseOnToolEvents?: boolean; createCacheFile?: boolean } = {}
+): string[] {
+  const writeGuard = options.createCacheFile
+    ? '[ -z "$topo_agent_cache" ] || { [ ! -f "$topo_agent_cache" ] && [ -z "$topo_agent_record" ]; }'
+    : '[ ! -f "$topo_agent_cache" ]'
   const darwin = options.reuseOnToolEvents
     ? [
         '    topo_agent_cache= topo_agent_cached= topo_agent_header= topo_agent_key="$topo_agent_pid ${#TOPO_AGENT_LAUNCH_TOKEN}:${TOPO_AGENT_LAUNCH_TOKEN:-}"',
@@ -35,13 +40,13 @@ export function buildHookProcessCapture(options: { reuseOnToolEvents?: boolean }
         `    case "\${topo_hook_tool_event:-}:$topo_agent_cached" in "1:$topo_agent_key {\\"pid\\":$topo_agent_pid,\\"platform\\":\\"darwin\\",\\"startTime\\":\\""?*'"}') topo_agent_process=\${topo_agent_cached#"$topo_agent_key "} ;; esac`,
         '    if [ -z "$topo_agent_process" ]; then',
         ...DARWIN_PS_CAPTURE.map((line) => `  ${line}`),
-        // Only the hook's own caller (an unwrapped shell's PID is new on every run), only into a file the header
-        // cache made, and never over another live agent sharing the pane, which would evict it on every switch.
+        // Only the hook's own caller (an unwrapped shell's PID is new on every run), and never over another
+        // live agent sharing the pane, which would evict it on every switch.
         '      topo_agent_owner=${topo_agent_cached%% *}',
         '      case "$topo_agent_owner" in ""|*[!0-9]*|"$topo_agent_pid") ;; *) ! kill -0 "$topo_agent_owner" 2>/dev/null || topo_agent_cache= ;; esac',
         // A failed ps empties the record, so a later tool event can't reuse another process's answer.
         '      topo_agent_record=${topo_agent_process:+"$topo_agent_key $topo_agent_process"}',
-        '      [ ! -f "$topo_agent_cache" ] || [ "$topo_agent_pid" != "${TOPO_HOOK_AGENT_PID:-}" ] || [ "$topo_agent_cached" = "$topo_agent_record" ] || topo_hook_cache_write "$topo_agent_cache" "$topo_agent_header" "$topo_agent_record"',
+        `      ${writeGuard} || [ "$topo_agent_pid" != "\${TOPO_HOOK_AGENT_PID:-}" ] || [ "$topo_agent_cached" = "$topo_agent_record" ] || topo_hook_cache_write "$topo_agent_cache" "$topo_agent_header" "$topo_agent_record"`,
         '    fi'
       ]
     : DARWIN_PS_CAPTURE

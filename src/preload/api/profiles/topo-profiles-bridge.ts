@@ -35,7 +35,7 @@ export const topoProfilesApi = {
       window,
       (): Promise<SwitchTopoProfileResult> => ipcRenderer.invoke('topoProfiles:switch', args),
       awaitBeforeUnloadCheckpoint,
-      (result) => result.status === 'relaunching'
+      (result) => result.status !== 'already-active'
     ),
   transferProject: async (args) => {
     const invoke = (): Promise<TransferTopoProfileProjectResult> =>
@@ -51,7 +51,7 @@ export const topoProfilesApi = {
       window,
       invoke,
       awaitBeforeUnloadCheckpoint,
-      (result) => result.status === 'transferred' && result.willRelaunch === true
+      (result) => result.status === 'transferred' && result.appExit !== undefined
     )
   },
   findProjectProfiles: (args) => ipcRenderer.invoke('topoProfiles:findProjectProfiles', args),
