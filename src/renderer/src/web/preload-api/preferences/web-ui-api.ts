@@ -1,4 +1,5 @@
 import { subscribeWebWorkspaceSleep } from '../workspaces/web-workspace-sleep-notices'
+import { readDesktopMirror, writeDesktopMirrorUi } from './web-desktop-mirror'
 import { savePastedTextAsWebAgentSessionAttachment } from '../agents/web-pasted-text-upload'
 import { createWebExplorerRootSync } from '../workspaces/web-explorer-root-sync'
 import { createWebJiraFilterStateApi } from '../jira/web-jira-filter-state-api'
@@ -96,7 +97,10 @@ export function createWebUiApi(): WebUiApi {
     get: async () => {
       try {
         const environmentId = requireActiveEnvironmentOrNull()?.id
-        const result = await callRuntimeResult<{ ui: PairedUiState }>('ui.get', undefined, 15_000)
+        const [result, mirror] = await Promise.all([
+          callRuntimeResult<{ ui: PairedUiState }>('ui.get', undefined, 15_000),
+          readDesktopMirror()
+        ])
         if (environmentId !== requireActiveEnvironmentOrNull()?.id) {
           return readLocalWebUIState()
         }
@@ -104,7 +108,12 @@ export function createWebUiApi(): WebUiApi {
         if (environmentId !== requireActiveEnvironmentOrNull()?.id) {
           return readLocalWebUIState()
         }
-        return persistHostState(result.ui)
+        const next = persistHostState(result.ui)
+        if (!mirror) {
+          return next
+        }
+        persistLocalUpdates(mirror.ui)
+        return { ...next, ...mirror.ui }
       } catch {
         return readLocalWebUIState()
       }
@@ -112,6 +121,7 @@ export function createWebUiApi(): WebUiApi {
     /** Persists locally first and attempts the host write without propagating offline failures to fire-and-forget callers. */
     set: async (updates) => {
       persistLocalUpdates(updates)
+      void writeDesktopMirrorUi(updates)
       // Older hosts lack stripping; sending browser runtime:web-* keys would overwrite desktop order.
       const { environmentId, hostUpdates } = prepareHostUpdates(updates)
       try {
@@ -124,6 +134,7 @@ export function createWebUiApi(): WebUiApi {
     /** Rejects failed or stripped host updates so the diff writer cannot acknowledge preferences the host never received. */
     setWithAck: async (updates) => {
       persistLocalUpdates(updates)
+      void writeDesktopMirrorUi(updates)
       await sendHostUpdatesWithAck(updates)
     },
     setPersistedUIWithAck: (updates, marks, baseline) => {

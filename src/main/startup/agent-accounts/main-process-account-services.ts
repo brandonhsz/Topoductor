@@ -3,6 +3,7 @@ import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-d
 import { installProviderAccountCatalogWarmup } from '../../providers/accounts/provider-account-catalog-warmup'
 import { createDesktopCodexSessionMigration } from '../../codex/history/backfill/desktop-codex-session-migration'
 import { KeybindingService } from '../../keybindings/keybinding-service'
+import { setDesktopMirrorKeybindings } from '../../keybindings/desktop-mirror-keybindings'
 import { getUnavailableKeybindingActionIds } from '../../../shared/keybindings/keybinding-feature-gates'
 import { createProviderAccountServices } from '../../providers/accounts/provider-account-services'
 import {
@@ -95,6 +96,7 @@ export async function initializeMainProcessAccountServices(
       areFloatingWorkspaceShortcutsActive(store.getSettings()),
     getUnavailableActionIds: () => getUnavailableKeybindingActionIds(store.getSettings())
   })
+  setDesktopMirrorKeybindings(core.keybindings)
   // Map first, then the predicate committed with it, so guests never pair a stale map with it.
   browserManager.setSettingsResolver(() => ({
     keybindings: core.keybindings?.getOverrides(),

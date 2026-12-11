@@ -455,6 +455,7 @@ import {
 import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notification-mute-params'
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
+import { DesktopMirrorKeybindingSet, DesktopMirrorPatch } from './client-ui/desktop-mirror-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
 import {
   AbortImageUpload,
@@ -2486,10 +2487,14 @@ export const RPC_PARAMS_BY_METHOD = {
   'session.tabs.updatePaneLayout': UpdatePaneLayout,
   'settings.get': null,
   'settings.getAgentLaunch': null,
+  'settings.getDesktopMirror': null,
   'settings.getTerminalQuickCommands': null,
   'settings.mutateAgentLaunch': AgentLaunchSettingsMutation,
   'settings.mutateNativeChatSessionOptions': NativeChatSessionOptionsMutation,
+  'settings.setDesktopMirrorKeybinding': DesktopMirrorKeybindingSet,
   'settings.update': SettingsUpdate,
+  'settings.updateDesktopMirror': DesktopMirrorPatch,
+  'settings.updateDesktopMirrorUi': DesktopMirrorPatch,
   'settings.updatePRBotAuthorOverride': PRBotAuthorOverrideUpdate,
   'settings.updateTerminalQuickCommands': TerminalQuickCommandsUpdate,
   'sharedBots.phone.accept': SharedBotsPhoneAnswerParams,
