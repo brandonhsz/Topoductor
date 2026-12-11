@@ -45,6 +45,7 @@ import { useMobileHomeHostConnections } from './use-mobile-home-host-connections
 import { useHomeActiveAgents } from './use-home-active-agents'
 import { homeWslHostRowsQuery, homeWslHostsQuery } from './home-wsl-host-queries'
 import { useHomeWorktreeInfo } from './use-home-wsl-agents'
+import { useHomeProjectCatalogs } from './use-home-project-catalogs'
 
 export type MobileHomeData = ReturnType<typeof useMobileHomeData>
 
@@ -93,6 +94,7 @@ export function useMobileHomeData() {
 
   // A hidden Home reads nothing; coming back reads what went stale meanwhile.
   const worktreeInfo = useHomeWorktreeInfo(homeHosts, isLive, homeFocused)
+  const projectCatalogs = useHomeProjectCatalogs(homeHosts, homeFocused)
   const statsQueries = useMemo(
     () => homeHosts.map((host) => homeQueryOptions(homeStatsQuery, host)),
     [homeHosts]
@@ -305,6 +307,7 @@ export function useMobileHomeData() {
     hostConnections,
     hostsConnecting,
     needsYouByHost,
+    projectCatalogs,
     refreshAgents,
     router,
     setHostCatalog,
