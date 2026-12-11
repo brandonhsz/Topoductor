@@ -29,6 +29,7 @@ declare module '@novnc/novnc' {
     disconnect(): void
     sendCredentials(credentials: RfbCredentials): void
     sendCtrlAltDel(): void
+    sendKey(keysym: number, code: string | null, down?: boolean): void
     focus(): void
     blur(): void
     clipboardPasteFrom(text: string): void
