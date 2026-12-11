@@ -15,6 +15,8 @@ export const MobileHomeBots = memo(function MobileHomeBots(props: {
   rows: readonly HomeBotRow[]
   onOpen: (row: HomeBotRow) => void
   onSeeAll: () => void
+  /** False when Activity shows workflow turns above it. */
+  first?: boolean
 }) {
   const t = useMobileTranslation()
   const homeListStyles = useThemedStyles(homeListStylesSheet)
@@ -42,7 +44,7 @@ export const MobileHomeBots = memo(function MobileHomeBots(props: {
         count={props.rows.length}
         aside={more ? t('home.bots.seeAll', 'See all bots') : undefined}
         onAsidePress={more ? props.onSeeAll : undefined}
-        first
+        first={props.first ?? true}
       />
       <View style={homeListStyles.group}>
         <MobileHomeBotRows rows={shown} grouped nameComputer={named} onOpen={props.onOpen} />

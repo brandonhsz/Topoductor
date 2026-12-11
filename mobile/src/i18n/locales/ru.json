@@ -2696,10 +2696,8 @@
     },
     "tabs": {
       "automations": "Автоматизации",
-      "feed": "Лента",
       "usage": "Использование",
       "agents": "Агенты",
-      "bots": "Боты",
       "chooseComputer": "{{desktop}}, выбрать другой компьютер"
     },
     "usage": {

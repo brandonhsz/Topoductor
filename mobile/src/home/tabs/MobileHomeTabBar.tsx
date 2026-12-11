@@ -22,24 +22,27 @@ export function MobileHomeTabBar(props: {
   tabs: readonly HomeTabId[]
   active: HomeTabId
   bottomInset: number
-  /** Agents that need you; shown on Agents. */
-  agentsBadge: number
-  /** Bots' Needs you items; shown on Bots. */
+  /** Everything waiting on you; shown on Activity. */
+  activityBadge: number
+  /** Bots' Needs you items; shown on Topos. */
   botsBadge: number
+  /** Workflow runs at «Your turn»; shown on Workflows. */
+  workflowsBadge: number
   onSelect: (tab: HomeTabId) => void
 }) {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
   const labels: Record<HomeTabId, string> = {
-    feed: t('home.tabs.feed', 'Feed'),
-    bots: t('home.tabs.bots', 'Bots'),
-    agents: t('home.tabs.agents', 'Agents'),
-    usage: t('home.tabs.usage', 'Usage'),
-    automations: t('home.tabs.automations', 'Automations')
+    activity: t('home.tabs.activity', 'Activity'),
+    workspaces: t('home.tabs.workspaces', 'Workspaces'),
+    bots: t('home.tabs.topos', 'Topos'),
+    workflows: t('home.tabs.workflows', 'Workflows'),
+    more: t('home.tabs.more', 'More')
   }
   const badges: Partial<Record<HomeTabId, number>> = {
-    agents: props.agentsBadge,
-    bots: props.botsBadge
+    activity: props.activityBadge,
+    bots: props.botsBadge,
+    workflows: props.workflowsBadge
   }
   return (
     <View

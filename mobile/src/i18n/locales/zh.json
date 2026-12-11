@@ -2557,10 +2557,8 @@
     },
     "tabs": {
       "automations": "自动化",
-      "feed": "动态",
       "usage": "使用情况",
       "agents": "智能体",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}，选择其他电脑"
     },
     "usage": {

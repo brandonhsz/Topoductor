@@ -24,6 +24,8 @@ import { MobileHomeBots } from '../MobileHomeBots'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeTasksSection } from '../MobileHomeTasksSection'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import type { HomeWorkflowRun } from '../../workflows/use-home-workflow-runs'
+import { MobileHomeWorkflowAsks } from '../MobileHomeWorkflowAsks'
 import { HOME_EASE_OUT } from './home-tabs'
 import {
   MobileHomeTabHeader,
@@ -32,11 +34,14 @@ import {
 } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
-/** Home's first tab: bots, agents that need you or are working, the computers, and Tasks. */
+/** Home's first tab, Activity: workflow turns, bots, agents that need you or are working, the computers, and Tasks. */
 export function MobileHomeFeedTab(props: {
   data: MobileHomeData
   bottomInset: number
   agentHandlers: AgentListRowHandlers
+  /** Workflow runs at «Your turn», across computers. */
+  workflowAsks: readonly HomeWorkflowRun[]
+  onOpenWorkflows: () => void
   onSeeAllAgents: () => void
   onOpenBot: (row: HomeBotRow) => void
   onSeeAllBots: () => void
@@ -57,7 +62,7 @@ export function MobileHomeFeedTab(props: {
   const animate = useFeedMotion(props.active)
   // Pull to refresh needs the fold settled after the scroll, not snapped.
   const tabTitle = useMobileHomeTabTitle({ refreshable: true })
-  const title = t('home.tabs.feed', 'Feed')
+  const title = t('home.tabs.activity', 'Activity')
   // Settings lives here only, so it shows on every Feed state, pairing and loading included.
   const header = (
     <MobileHomeTabHeader
@@ -103,6 +108,7 @@ export function MobileHomeFeedTab(props: {
   }
   const hasBots = data.bots.rows.length > 0
   const hasActiveAgents = data.activeAgents.length > 0 || data.activeRowsExpected > 0
+  const hasWorkflowAsks = props.workflowAsks.length > 0
   return (
     <>
       {header}
@@ -126,10 +132,16 @@ export function MobileHomeFeedTab(props: {
           <FeedSection>
             <MobileHomeAppMoveBanner />
           </FeedSection>
+          {hasWorkflowAsks ? (
+            <FeedSection>
+              <MobileHomeWorkflowAsks runs={props.workflowAsks} onOpen={props.onOpenWorkflows} />
+            </FeedSection>
+          ) : null}
           {hasBots ? (
             <FeedSection>
               <MobileHomeBots
                 rows={data.bots.rows}
+                first={!hasWorkflowAsks}
                 onOpen={props.onOpenBot}
                 onSeeAll={props.onSeeAllBots}
               />
@@ -143,7 +155,7 @@ export function MobileHomeFeedTab(props: {
                 hosts={data.sortedHosts}
                 now={data.agentList.now}
                 handlers={props.agentHandlers}
-                first={!hasBots}
+                first={!hasBots && !hasWorkflowAsks}
                 onSeeAll={props.onSeeAllAgents}
               />
             </FeedSection>
@@ -151,7 +163,7 @@ export function MobileHomeFeedTab(props: {
           <FeedSection>
             <MobileHomeHostList
               autoConnectHostIds={data.autoConnectHostIds}
-              first={!hasBots && !hasActiveAgents}
+              first={!hasBots && !hasActiveAgents && !hasWorkflowAsks}
               hostAttempts={data.hostAttempts}
               hostLastConnected={data.hostLastConnected}
               hostConnections={data.hostConnections}

@@ -2570,10 +2570,8 @@
     },
     "tabs": {
       "automations": "Otomasyonlar",
-      "feed": "Akış",
       "usage": "Kullanım",
       "agents": "Ajanlar",
-      "bots": "Botlar",
       "chooseComputer": "{{desktop}}, başka bir masaüstü seçin"
     },
     "usage": {

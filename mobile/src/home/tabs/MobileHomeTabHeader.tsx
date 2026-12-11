@@ -1,6 +1,17 @@
-import { useCallback, useRef, useState, useSyncExternalStore, type ReactNode } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode
+} from 'react'
+import { ChevronLeft } from 'lucide-react-native'
 import { StyleSheet, View, type LayoutChangeEvent } from 'react-native'
 import { NavBar, NavBarTitleButton } from '../../components/nav-bar/NavBar'
+import { NavBarButton } from '../../components/nav-bar/NavBarButton'
+import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { PageTitle, useCollapsingTitle } from '../../components/nav-bar/PageTitle'
 import { MobileHomeTabComputerLine, type HomeTabComputer } from './MobileHomeTabComputer'
 
@@ -88,7 +99,10 @@ export function useMobileHomeTabTitle(options: { refreshable?: boolean } = {}) {
   }
 }
 
-/** A Home tab's bar: no back, its buttons trailing, and its title once the page title has scrolled under. */
+/** Set by More around a section it opened, so that section's bar leads with a back to More's list. */
+export const HomeTabBackContext = createContext<(() => void) | null>(null)
+
+/** A Home tab's bar: a back only inside More, its buttons trailing, and its title once the page title has scrolled under. */
 export function MobileHomeTabHeader(props: {
   title: string
   tabTitle: MobileHomeTabTitleState
@@ -97,11 +111,22 @@ export function MobileHomeTabHeader(props: {
   computer?: HomeTabComputer | null
 }) {
   const { tabTitle, computer } = props
+  const t = useMobileTranslation()
+  const onBack = useContext(HomeTabBackContext)
   // Only a folded bar takes touches on its title: unfolded, the page title's own line is the picker.
   const folded = useSyncExternalStore(tabTitle.fold.subscribe, tabTitle.fold.get)
   return (
     <NavBar
       grouped
+      leading={
+        onBack ? (
+          <NavBarButton
+            icon={ChevronLeft}
+            accessibilityLabel={t('common.back', 'Back')}
+            onPress={onBack}
+          />
+        ) : undefined
+      }
       title={props.title}
       subtitle={computer ? computer.label : undefined}
       center={

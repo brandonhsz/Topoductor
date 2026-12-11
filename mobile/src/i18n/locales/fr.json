@@ -2639,10 +2639,8 @@
     },
     "tabs": {
       "automations": "Automatisations",
-      "feed": "Activité",
       "usage": "Utilisation",
       "agents": "Agents",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}, choisir un autre ordinateur"
     },
     "usage": {

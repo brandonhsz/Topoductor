@@ -249,7 +249,7 @@ export function MobileHomeAgentsTab(props: {
 
   // Pull to refresh needs the fold settled after the scroll, not snapped.
   const tabTitle = useMobileHomeTabTitle({ refreshable: true })
-  const title = t('home.tabs.agents', 'Agents')
+  const title = t('home.tabs.workspaces', 'Workspaces')
   const allComputers = t('agents.filterSheet.allComputers', 'All computers')
   const filteredTitle = useHostDisplay(hosts.find((host) => host.id === hostFilter) ?? null).title
   const label = hostFilter === null ? allComputers : filteredTitle
