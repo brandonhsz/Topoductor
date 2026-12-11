@@ -1072,6 +1072,9 @@
       "updateNeeded": "Update needed",
       "offline": "Offline",
       "through": "Through {{desktop}}"
+    },
+    "projects": {
+      "other": "Other"
     }
   },
   "hooks": {

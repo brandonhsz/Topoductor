@@ -4,6 +4,7 @@ import type { RuntimeWorktreeAgentRow } from '../../../src/shared/worktree/catal
 import type { HomeAgentEntry } from '../worktree/catalog/home-worktree-info'
 import { buildAgentList, DEFAULT_AGENT_LIST_VIEW } from './agent-list-model'
 import { selectActiveAgents, selectAgentsNeedingYou } from './agent-list-rows'
+import { computerProjectCatalog } from '../worktree/project-sections/computer-project-place'
 
 const NOW = 1_000_000
 
@@ -137,5 +138,57 @@ describe('buildAgentList workspace grouping', () => {
       expect.arrayContaining([['desk-pane'], ['server-pane']])
     )
     expect(workspaces).toHaveLength(2)
+  })
+})
+
+describe('buildAgentList Project grouping', () => {
+  it('lists one remote project once across computers, naming each row its computer', () => {
+    const on = (repoId: string, paneKey: string): HomeAgentEntry => ({
+      ...entry(paneKey, 'working'),
+      worktreeId: `${repoId}::/w`,
+      repoId
+    })
+    const info = (hostId: string, agents: HomeAgentEntry[]) => ({
+      hostId,
+      totalWorktrees: 1,
+      activeCount: 1,
+      agents
+    })
+    const catalogOf = (repoId: string, projectId: string) =>
+      computerProjectCatalog({
+        repos: [{ id: repoId, displayName: 'web', path: '/w' }],
+        projects: [{ id: projectId, displayName: 'Web' }],
+        setups: [
+          {
+            id: `s-${repoId}`,
+            projectId,
+            hostId: 'local',
+            repoId,
+            path: '/w',
+            displayName: 'web',
+            setupMethod: 'legacy-repo'
+          }
+        ],
+        projectOrderBy: 'manual'
+      })
+    const input = {
+      hosts: [{ id: 'mac' }, { id: 'pc' }],
+      hostStates: { mac: 'connected' as const, pc: 'connected' as const },
+      worktreeInfo: { mac: info('mac', [on('r1', 'a')]), pc: info('pc', [on('r9', 'b')]) },
+      now: NOW
+    }
+    const { sections } = buildAgentList(input, {
+      view: { ...DEFAULT_AGENT_LIST_VIEW, groupBy: 'project' },
+      hostFilter: null,
+      query: '',
+      projectCatalogs: {
+        mac: catalogOf('r1', 'github:acme/web'),
+        pc: catalogOf('r9', 'github:acme/web')
+      }
+    })
+    expect(sections).toHaveLength(1)
+    expect(sections[0]).toMatchObject({ title: 'Web', nameDesktop: true })
+    expect(sections[0]?.hostId).toBeUndefined()
+    expect(sections[0]?.rows).toHaveLength(2)
   })
 })

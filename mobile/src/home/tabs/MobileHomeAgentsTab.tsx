@@ -117,9 +117,11 @@ export function MobileHomeAgentsTab(props: {
   const hostFilter = hosts.some((host) => host.id === pickedHost) ? pickedHost : null
   const activeAgentList = useWhileActive(data.agentList, props.active)
   const { now } = activeAgentList
+  const { projectCatalogs } = data
   const list = useMemo(
-    () => buildAgentList(activeAgentList, { view, hostFilter, query: deferredQuery }),
-    [activeAgentList, view, hostFilter, deferredQuery]
+    () =>
+      buildAgentList(activeAgentList, { view, hostFilter, query: deferredQuery, projectCatalogs }),
+    [activeAgentList, view, hostFilter, deferredQuery, projectCatalogs]
   )
   const hostById = useMemo(() => new Map(hosts.map((host) => [host.id, host])), [hosts])
   const nameDesktops = hosts.length > 1 && hostFilter === null

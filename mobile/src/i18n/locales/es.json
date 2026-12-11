@@ -2793,6 +2793,9 @@
       "updateNeeded": "Requiere actualización",
       "offline": "Sin conexión",
       "through": "A través de {{desktop}}"
+    },
+    "projects": {
+      "other": "Otros"
     }
   },
   "hooks": {

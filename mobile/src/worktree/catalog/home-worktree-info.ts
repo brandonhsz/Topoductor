@@ -7,6 +7,7 @@ import type { WorktreeCatalogSnapshot } from './worktree-catalog-snapshot-client
 
 export type HomeWorktreeSummary = {
   worktreeId: string
+  repoId?: string
   repo: string
   branch: string
   displayName: string
@@ -26,6 +27,8 @@ export type HomeWorktreeSummary = {
 export type HomeAgentEntry = Readonly<{
   worktreeId: string
   workspaceName: string
+  /** Its workspace's repo, which places it in a project; older hosts' rows omit it. */
+  repoId?: string
   repo: string
   branch: string
   agent: RuntimeWorktreeAgentRow
@@ -63,7 +66,7 @@ export function homeAgentEntries(
   // A WSL host's rows carry these too, so its agents list as the desktop's own do.
   worktrees: readonly Pick<
     HomeWorktreeSummary,
-    'worktreeId' | 'displayName' | 'repo' | 'branch' | 'agents'
+    'worktreeId' | 'repoId' | 'displayName' | 'repo' | 'branch' | 'agents'
   >[],
   botByHomeId: ReadonlyMap<string, HomeAgentBot> = new Map()
 ): HomeAgentEntry[] {
@@ -75,6 +78,7 @@ export function homeAgentEntries(
     return worktree.agents.map((agent) => ({
       worktreeId: worktree.worktreeId,
       workspaceName: bot?.name || worktree.displayName || worktree.repo,
+      ...(worktree.repoId ? { repoId: worktree.repoId } : {}),
       repo: worktree.repo,
       branch: worktree.branch,
       agent,
