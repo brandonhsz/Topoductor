@@ -4,6 +4,7 @@ import type { MobileRelayHost } from '../../../src/shared/remote-runtime/relay/m
 import {
   homeAgentEntries,
   type HomeAgentEntry,
+  type HomeRelayedHostRows,
   type HostWorktreeInfo
 } from '../worktree/catalog/home-worktree-info'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
@@ -99,6 +100,7 @@ function wslHostAgentEntries(
 
 type Added = {
   agents: HomeAgentEntry[]
+  relayedRows: HomeRelayedHostRows[]
   totalWorktrees: number
   activeCount: number
   tooLargeHosts?: { hostId: string; label: string }[]
@@ -120,6 +122,7 @@ export function withWslHostAgents(
     }
     const sum = added.get(desktopHostId) ?? {
       agents: [...info.agents],
+      relayedRows: [],
       totalWorktrees: info.totalWorktrees,
       activeCount: info.activeCount
     }
@@ -129,6 +132,7 @@ export function withWslHostAgents(
       continue
     }
     sum.agents.push(...wslHostAgentEntries(hostRows, host))
+    sum.relayedRows.push({ host: { id: host.hostId, label: host.label }, rows: hostRows })
     // A paired server is another computer; only a WSL host holds the desktop's own projects.
     if (host.wsl === undefined) {
       continue

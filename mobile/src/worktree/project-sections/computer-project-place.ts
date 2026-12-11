@@ -14,6 +14,8 @@ import type { SectionRepo } from '../workspace-list/workspace-list-types'
 export type ComputerProjectCatalog = {
   repoMap: ReadonlyMap<string, SectionRepo>
   index: ProjectGroupingIndex | null
+  /** Each repo's place in the sidebar's header order, when the user orders projects by hand. */
+  repoRank: ReadonlyMap<string, number> | null
 }
 
 const catalogBySections = new WeakMap<ServedProjectSections, ComputerProjectCatalog>()
@@ -29,7 +31,12 @@ export function computerProjectCatalog(sections: ServedProjectSections): Compute
     index: buildProjectGroupingIndex({
       projects: sections.projects,
       projectHostSetups: sections.setups
-    })
+    }),
+    // Served repos come in the sidebar's header order; a Recent order is the rows' own activity.
+    repoRank:
+      sections.projectOrderBy === 'manual'
+        ? new Map(sections.repos.map((repo, rank) => [repo.id, rank]))
+        : null
   }
   catalogBySections.set(sections, catalog)
   return catalog

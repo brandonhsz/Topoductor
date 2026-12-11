@@ -1,19 +1,24 @@
 import { describe, expect, it } from 'vitest'
 import type { ServedProjectSections } from '../../../src/shared/sidebar-list/catalog/project-section-catalog-schema'
-import type { AgentListRow } from '../agents/agent-list-rows'
-import type { HomeWorkflowRun } from '../workflows/use-home-workflow-runs'
-import type { HomeBotRow } from './bots/home-bot-rows'
-import { BOTS_SECTION_KEY, homeProjectGroups, OTHER_SECTION_KEY } from './home-project-groups'
+import type { HostWorktreeInfo } from '../worktree/catalog/home-worktree-info'
+import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
+import { homeProjectGroups, type HomeProjectGroupsInput } from './home-project-groups'
 import {
   computerProjectCatalog,
   type ComputerProjectCatalog
 } from '../worktree/project-sections/computer-project-place'
 
 function catalog(
-  repos: { id: string; name: string; projectId?: string }[]
+  repos: { id: string; name: string; projectId?: string; hiddenAt?: number }[],
+  projectOrderBy: ServedProjectSections['projectOrderBy'] = 'manual'
 ): ComputerProjectCatalog {
   const sections: ServedProjectSections = {
-    repos: repos.map((repo) => ({ id: repo.id, displayName: repo.name, path: `/src/${repo.id}` })),
+    repos: repos.map((repo) => ({
+      id: repo.id,
+      displayName: repo.name,
+      path: `/src/${repo.id}`,
+      ...(repo.hiddenAt ? { hiddenAt: repo.hiddenAt } : {})
+    })),
     projects: [...new Set(repos.flatMap((repo) => (repo.projectId ? [repo.projectId] : [])))].map(
       (id) => ({ id, displayName: `Project ${id}` })
     ),
@@ -32,139 +37,204 @@ function catalog(
           ]
         : []
     ),
-    projectOrderBy: 'manual'
+    projectOrderBy
   }
   return computerProjectCatalog(sections)
 }
 
-function agent(
-  hostId: string,
+function row(
   repoId: string,
-  options: { needsYou?: boolean; timeAt?: number; bot?: boolean } = {}
-): AgentListRow {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: grouping reads only these fields.
+  name: string,
+  options: Partial<Pick<Worktree, 'sidebarStatus' | 'lastActivityAt' | 'isArchived' | 'botHome'>> &
+    Pick<Partial<Worktree>, 'workspaceKind'> = {}
+): Worktree {
   return {
-    key: `${hostId}:${repoId}:${options.timeAt ?? 0}`,
-    hostId,
-    entry: {
-      worktreeId: `${repoId}::/w/${repoId}`,
-      workspaceName: `ws-${repoId}`,
-      repoId,
-      repo: `repo-${repoId}`,
-      branch: 'main',
-      agent: { paneKey: 'p' },
-      ...(options.bot ? { bot: { id: 'b', name: 'Bot', avatar: null } } : {})
-    },
-    dotState: options.needsYou ? 'permission' : 'working',
-    stale: false,
-    timeAt: options.timeAt ?? 0
-  } as unknown as AgentListRow
+    worktreeId: `${repoId}::/w/${name}`,
+    repoId,
+    repo: `repo-${repoId}`,
+    branch: `refs/heads/${name}`,
+    displayName: name,
+    path: `/w/${name}`,
+    liveTerminalCount: 0,
+    hasAttachedPty: false,
+    unread: false,
+    isPinned: false,
+    linkedPR: null,
+    lastActivityAt: 0,
+    ...options
+  }
 }
 
-function bot(pairedHostId: string, activityAt: number): HomeBotRow {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: grouping reads only these fields.
-  return { key: `bot-${pairedHostId}`, pairedHostId, needsYou: 0, activityAt } as HomeBotRow
+function info(hostId: string, rows: Worktree[], extra: Partial<HostWorktreeInfo> = {}) {
+  return { hostId, totalWorktrees: rows.length, activeCount: 0, rows, ...extra }
 }
 
-function run(hostId: string, worktreeId: string, status: HomeWorkflowRun['status']) {
-  const at = 50
-  return {
-    id: `${hostId}-${worktreeId}-${status}`,
-    flowId: 'f',
-    flowName: 'Flow',
-    worktreeId,
-    status,
-    pendingCount: 0,
-    createdAt: at,
-    updatedAt: at,
-    hostId
-  } satisfies HomeWorkflowRun
+function groups(input: Partial<HomeProjectGroupsInput>) {
+  return homeProjectGroups({
+    hosts: [{ id: 'mac', name: 'MacBook' }],
+    worktreeInfo: {},
+    catalogs: {},
+    ...input
+  })
 }
+
+const sectionKeys = (result: ReturnType<typeof homeProjectGroups>) =>
+  result.sections.map((section) => section.key)
 
 describe('homeProjectGroups', () => {
-  it('merges one remote project across computers', () => {
-    const sections = homeProjectGroups({
-      agents: [agent('mac', 'r1', { timeAt: 10 }), agent('linux', 'r9', { timeAt: 20 })],
-      workflowRuns: [],
-      bots: [],
+  it('lists every project with a workspace, nothing running included', () => {
+    const result = groups({
+      worktreeInfo: { mac: info('mac', [row('r1', 'a'), row('r2', 'b')]) },
+      catalogs: {
+        mac: catalog([
+          { id: 'r1', name: 'web' },
+          { id: 'r2', name: 'api' }
+        ])
+      }
+    })
+    expect(result.sections.map((section) => [section.label, section.rows.length])).toEqual([
+      ['web', 1],
+      ['api', 1]
+    ])
+    expect(result.computerCount).toBe(1)
+  })
+
+  it('merges one remote project across computers, relayed servers included', () => {
+    const result = groups({
+      hosts: [
+        { id: 'mac', name: 'MacBook' },
+        { id: 'linux', name: 'Linux box' }
+      ],
+      worktreeInfo: {
+        mac: info('mac', [row('r1', 'mac-ws', { lastActivityAt: 10 })], {
+          relayedRows: [
+            { host: { id: 'runtime:srv', label: 'Topoductor' }, rows: [row('s1', 'srv-ws')] }
+          ]
+        }),
+        linux: info('linux', [row('r9', 'linux-ws', { lastActivityAt: 20 })])
+      },
       catalogs: {
         mac: catalog([{ id: 'r1', name: 'web', projectId: 'github:acme/web' }]),
         linux: catalog([{ id: 'r9', name: 'web-clone', projectId: 'github:acme/web' }])
       }
     })
-    expect(sections).toHaveLength(1)
-    expect(sections[0]).toMatchObject({
-      key: 'project:github:acme/web',
-      label: 'Project github:acme/web',
-      activityAt: 20
+    expect(sectionKeys(result)).toEqual(['project:github:acme/web', 'mac:runtime:srv|repo:s1'])
+    expect(result.sections[0]?.rows.map((entry) => entry.computer)).toEqual([
+      'Linux box',
+      'MacBook'
+    ])
+    expect(result.sections[1]?.rows[0]).toMatchObject({
+      hostId: 'mac',
+      computer: 'Topoductor',
+      executionHost: { id: 'runtime:srv', label: 'Topoductor' }
     })
-    expect(sections[0]?.agents.map((row) => row.hostId)).toEqual(['mac', 'linux'])
+    expect(result.computerCount).toBe(3)
   })
 
-  it('keeps host-local projects and loose repos apart per computer', () => {
-    const sections = homeProjectGroups({
-      agents: [agent('mac', 'r1'), agent('linux', 'r1'), agent('mac', 'r2')],
-      workflowRuns: [],
-      bots: [],
-      catalogs: {
-        mac: catalog([
-          { id: 'r1', name: 'notes', projectId: 'repo:r1' },
-          { id: 'r2', name: 'loose' }
+  it('keeps host-local projects and repos apart per computer', () => {
+    const result = groups({
+      hosts: [
+        { id: 'mac', name: 'MacBook' },
+        { id: 'linux', name: 'Linux box' }
+      ],
+      worktreeInfo: {
+        mac: info('mac', [row('r1', 'a')]),
+        linux: info('linux', [row('r1', 'b')])
+      },
+      catalogs: { mac: catalog([{ id: 'r1', name: 'notes', projectId: 'repo:r1' }]) }
+    })
+    expect(sectionKeys(result)).toEqual(['mac|project:repo:r1', 'linux|repo:r1'])
+  })
+
+  it('orders rows needing you, then working, then the most recent', () => {
+    const result = groups({
+      worktreeInfo: {
+        mac: info('mac', [
+          row('r1', 'old', { lastActivityAt: 5 }),
+          row('r1', 'new', { lastActivityAt: 50 }),
+          row('r1', 'busy', { sidebarStatus: 'working', lastActivityAt: 1 }),
+          row('r1', 'asks', { sidebarStatus: 'permission', lastActivityAt: 2 })
         ])
       }
     })
-    expect(sections.map((section) => [section.key, section.label]).sort()).toEqual([
-      ['linux|repo:r1', 'repo-r1'],
-      ['mac|project:repo:r1', 'Project repo:r1'],
-      ['mac|repo:r2', 'loose']
+    const [section] = result.sections
+    expect(section?.rows.map((entry) => entry.row.displayName)).toEqual([
+      'asks',
+      'busy',
+      'new',
+      'old'
+    ])
+    expect(section?.needsYouCount).toBe(1)
+  })
+
+  it("puts projects needing you first, then the desktop's own order", () => {
+    const result = groups({
+      worktreeInfo: {
+        mac: info('mac', [
+          row('r3', 'c', { lastActivityAt: 90 }),
+          row('r2', 'b', { sidebarStatus: 'permission' }),
+          row('r1', 'a')
+        ])
+      },
+      catalogs: {
+        mac: catalog([
+          { id: 'r1', name: 'first' },
+          { id: 'r2', name: 'second' },
+          { id: 'r3', name: 'third' }
+        ])
+      }
+    })
+    expect(result.sections.map((section) => section.label)).toEqual(['second', 'first', 'third'])
+  })
+
+  it('orders by recency where the desktop does, or has no catalog yet', () => {
+    const rows = [row('r1', 'a', { lastActivityAt: 1 }), row('r2', 'b', { lastActivityAt: 9 })]
+    const recent = groups({
+      worktreeInfo: { mac: info('mac', rows) },
+      catalogs: {
+        mac: catalog(
+          [
+            { id: 'r1', name: 'first' },
+            { id: 'r2', name: 'second' }
+          ],
+          'recent'
+        )
+      }
+    })
+    expect(recent.sections.map((section) => section.label)).toEqual(['second', 'first'])
+    const uncataloged = groups({ worktreeInfo: { mac: info('mac', rows) } })
+    expect(uncataloged.sections.map((section) => section.label)).toEqual(['repo-r2', 'repo-r1'])
+  })
+
+  it('leaves out archived workspaces, bot homes and hidden projects; keeps folder workspaces', () => {
+    const result = groups({
+      worktreeInfo: {
+        mac: info('mac', [
+          row('r1', 'gone', { isArchived: true }),
+          row('r1', 'bot', { botHome: true }),
+          row('r2', 'hidden'),
+          row('r3', 'notes', { workspaceKind: 'folder-workspace' }),
+          row('', 'loose')
+        ])
+      },
+      catalogs: {
+        mac: catalog([
+          { id: 'r1', name: 'web' },
+          { id: 'r2', name: 'secret', hiddenAt: 1 },
+          { id: 'r3', name: 'docs' }
+        ])
+      }
+    })
+    expect(result.sections.map((section) => [section.label, section.rows.length])).toEqual([
+      ['docs', 1],
+      ['loose', 1]
     ])
   })
 
-  it('files workflow runs by their workspace, asking ones as your turn', () => {
-    const sections = homeProjectGroups({
-      agents: [],
-      workflowRuns: [
-        run('mac', 'r1::/w/a', 'waiting'),
-        run('mac', 'r1::/w/b', 'running'),
-        run('mac', 'r1::/w/c', 'completed'),
-        run('mac', '', 'running')
-      ],
-      bots: [],
-      catalogs: {},
-      repoNameOf: (_hostId, repoId) => (repoId === 'r1' ? 'web' : undefined)
+  it('lists nothing for a computer whose rows have not been read', () => {
+    const result = groups({
+      worktreeInfo: { mac: { hostId: 'mac', totalWorktrees: 4, activeCount: 1 } }
     })
-    expect(sections.map((section) => section.key)).toEqual(['mac|repo:r1', OTHER_SECTION_KEY])
-    expect(sections[0]).toMatchObject({ label: 'web', needsYou: true })
-    expect(sections[0]?.asks).toHaveLength(1)
-    expect(sections[0]?.runs).toHaveLength(1)
-  })
-
-  it('puts sections needing the user first, then the most recent', () => {
-    const sections = homeProjectGroups({
-      agents: [
-        agent('mac', 'new', { timeAt: 30 }),
-        agent('mac', 'old', { timeAt: 5, needsYou: true })
-      ],
-      workflowRuns: [],
-      bots: [bot('mac', 40)],
-      catalogs: {}
-    })
-    expect(sections.map((section) => section.key)).toEqual([
-      'mac|repo:old',
-      BOTS_SECTION_KEY,
-      'mac|repo:new'
-    ])
-  })
-
-  it("lists a bot's own chat only where its computer lists no bots", () => {
-    const listed = homeProjectGroups({
-      agents: [agent('mac', 'home', { bot: true }), agent('linux', 'home', { bot: true })],
-      workflowRuns: [],
-      bots: [bot('mac', 0)],
-      catalogs: {}
-    })
-    expect(listed).toHaveLength(1)
-    expect(listed[0]?.agents.map((row) => row.hostId)).toEqual(['linux'])
-    expect(listed[0]?.bots).toHaveLength(1)
+    expect(result).toEqual({ sections: [], computerCount: 0 })
   })
 })

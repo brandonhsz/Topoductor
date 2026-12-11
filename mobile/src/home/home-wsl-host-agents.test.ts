@@ -214,6 +214,10 @@ describe('Home WSL host agents', () => {
       ['desk:runtime:mac:pane-1', 'Build Mac']
     ])
     expect(rows[0]).toMatchObject({ clearable: false, unread: undefined })
+    // Activity's Projects list the server's workspaces under it, from the rows already read.
+    expect(info.desk?.relayedRows?.map((relayed) => [relayed.host, relayed.rows.length])).toEqual([
+      [{ id: 'runtime:mac', label: 'Build Mac' }, 2]
+    ])
   })
 
   it('names a server too large for one reply on its desktop’s card, with no agents or counts', () => {
@@ -228,5 +232,6 @@ describe('Home WSL host agents', () => {
     expect(info.desk?.tooLargeHosts).toEqual([{ hostId: 'runtime:mac', label: 'Build Mac' }])
     expect(info.desk?.agents?.map((entry) => entry.executionHost?.id)).toEqual(['runtime:wsl'])
     expect(info.desk?.totalWorktrees).toBe(2)
+    expect(info.desk?.relayedRows?.map((relayed) => relayed.host.id)).toEqual(['runtime:wsl'])
   })
 })

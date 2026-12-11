@@ -115,6 +115,12 @@ export const worktreeListRowStylesSheet = themedStyleSheet((colors) => ({
     // Why: path takes only leftover space so badges truncate last.
     flex: 1
   },
+  activityAge: {
+    fontSize: 11,
+    color: colors.textMuted,
+    flexShrink: 0,
+    fontVariant: ['tabular-nums']
+  },
   childBadge: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -945,7 +945,6 @@
       "openComputerAccountsHint": "Opens this computer’s accounts"
     },
     "activeAgents": {
-      "heading": "Active",
       "seeAll": "See all agents"
     },
     "bots": {
@@ -1074,7 +1073,9 @@
       "through": "Through {{desktop}}"
     },
     "projects": {
-      "other": "Other"
+      "showFewer": "Show fewer",
+      "showMore": "Show {{count}} more",
+      "heading": "Projects"
     }
   },
   "hooks": {
