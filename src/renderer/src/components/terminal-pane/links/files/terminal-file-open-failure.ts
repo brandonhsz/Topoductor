@@ -5,4 +5,4 @@ export type FileOpenFailure = {
 }
 
 /** An explicit open button's destination, chosen by the caller instead of link routing. */
-export type ExplicitFileOpenDestination = 'topo-browser' | 'markdown-preview' | 'editor'
+export type ExplicitFileOpenDestination = 'topo-browser' | 'editor'

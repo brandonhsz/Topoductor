@@ -3,6 +3,7 @@ import {
   pluginDeclarativeValueControl
 } from '../plugin-declarative-message-names'
 import { Fragment, isOrcaElement, type OrcaComponent } from './declarative-elements'
+import { sliceAtCodeUnitLimit } from '../../../text/surrogate-safe-text-slice'
 
 export type TopoWireNode = {
   type: string
@@ -92,7 +93,9 @@ function assertUniqueKeys(children: (TopoWireNode | string)[], parent: string): 
   for (const child of children) {
     if (typeof child !== 'string') {
       if (seen.has(child.key)) {
-        throw new Error(`duplicate key "${child.key.slice(0, 64)}" among the children of ${parent}`)
+        throw new Error(
+          `duplicate key "${sliceAtCodeUnitLimit(child.key, 64)}" among the children of ${parent}`
+        )
       }
       seen.add(child.key)
     }
@@ -140,7 +143,9 @@ export function evaluateOrcaTree(
     depth: number
   ): TopoWireNode {
     if (!/^[A-Z]/.test(type)) {
-      throw new TypeError(`<${type.slice(0, 64)}> is not a Topo component; panels never render DOM`)
+      throw new TypeError(
+        `<${sliceAtCodeUnitLimit(type, 64)}> is not a Topo component; panels never render DOM`
+      )
     }
     const path = `${parentPath}/${key}`
     const wireProps: Record<string, unknown> = {}

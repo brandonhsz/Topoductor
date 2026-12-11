@@ -4,6 +4,7 @@ import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import type { GitWorktreeInfo, WorktreeOwnership } from '../../../../shared/worktree/types'
 import { hasStrongTopoMetadata } from '../../../../shared/worktree/visibility/ownership'
 import { isLineageAdoptedWorktreeMeta } from '../../../../shared/worktree/lineage/lineage-adoption'
+import { folderUpgradeBridgeOffline } from '../folder-upgrade-worktree-path'
 import type { WorktreeVisibilitySourceMatch } from '../../../../shared/worktree/visibility/visibility-sources'
 
 export const META_FLAG_EXISTS = 1
@@ -26,7 +27,9 @@ export function toDetectedListingRepoSnapshot(r: Repo) {
     externalWorktreeVisibilityLegacy: r.externalWorktreeVisibilityLegacy,
     agentWorktreeVisibility: r.agentWorktreeVisibility,
     customWorktreeVisibilitySources: r.customWorktreeVisibilitySources,
-    worktreeVisibilitySourcePreferences: r.worktreeVisibilitySourcePreferences
+    worktreeVisibilitySourcePreferences: r.worktreeVisibilitySourcePreferences,
+    // Decided in main: the worker has no offline state of its own (slice 10).
+    wslBridgeOffline: folderUpgradeBridgeOffline(r)
   }
 }
 

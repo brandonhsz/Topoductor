@@ -33,4 +33,29 @@ describe('resolveProviderChildEnv', () => {
       HOME: '/home/u'
     })
   })
+
+  it('replaces differently-cased inherited Windows aliases', () => {
+    vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
+    const env = resolveProviderChildEnv(
+      {
+        env: {
+          Path: 'C:\\Users\\u\\AppData\\Roaming\\Topo\\cli;C:\\Windows\\System32',
+          AGY_CLI_DISABLE_AUTO_UPDATE: 'true'
+        },
+        envToDelete: ['TOPO_PANE_KEY', 'agy_cli_disable_auto_update']
+      },
+      {
+        PATH: 'C:\\minimal\\bin',
+        SYSTEMROOT: 'C:\\Windows',
+        topo_pane_key: 'stale',
+        agy_cli_disable_auto_update: 'false'
+      }
+    )
+
+    expect(env).toEqual({
+      Path: 'C:\\Users\\u\\AppData\\Roaming\\Topo\\cli;C:\\Windows\\System32',
+      SYSTEMROOT: 'C:\\Windows',
+      AGY_CLI_DISABLE_AUTO_UPDATE: 'true'
+    })
+  })
 })

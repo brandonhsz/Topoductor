@@ -159,4 +159,21 @@ describe('packaged runtime node_modules prune', () => {
       prunePackagedRuntimeNodeModules(resourcesDir, process.platform, process.arch)
     ).not.toThrow()
   })
+
+  it('prunes stray MSVC .obj build intermediates alongside .pdb/.lib/.exp while keeping .node binaries', () => {
+    resourcesDir = realpathSync(mkdtempSync(join(tmpdir(), 'topo-runtime-prune-')))
+    const addonDir = join(resourcesDir, 'node_modules', '@topo', 'windows-security')
+    const objDir = join(addonDir, 'build', 'Release', 'obj', 'windows_security')
+    mkdirSync(objDir, { recursive: true })
+    writeFileSync(join(addonDir, 'package.json'), '{"name":"@topo/windows-security"}')
+    writeFileSync(join(addonDir, 'build', 'Release', 'topo_windows_security.node'), 'addon-binary')
+    writeFileSync(join(addonDir, 'build', 'Release', 'topo_windows_security.pdb'), 'pdb')
+    writeFileSync(join(objDir, 'security.obj'), 'msvc-object-file')
+
+    prunePackagedRuntimeNodeModules(resourcesDir, 'win32', 'x64')
+
+    expect(existsSync(join(addonDir, 'build', 'Release', 'topo_windows_security.node'))).toBe(true)
+    expect(existsSync(join(addonDir, 'build', 'Release', 'topo_windows_security.pdb'))).toBe(false)
+    expect(existsSync(join(objDir, 'security.obj'))).toBe(false)
+  })
 })

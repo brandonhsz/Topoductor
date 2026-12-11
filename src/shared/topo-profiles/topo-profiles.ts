@@ -99,8 +99,11 @@ export type SwitchTopoProfileArgs = {
   profileId: string
 }
 
+/** A committed switch or move always quits; relaunch-failed means the user must reopen Topo. */
+export type TopoProfileAppExit = 'relaunching' | 'relaunch-failed'
+
 export type SwitchTopoProfileResult = {
-  status: 'already-active' | 'relaunching'
+  status: 'already-active' | TopoProfileAppExit
 }
 
 export type TransferTopoProfileProjectMode = 'move' | 'copy'
@@ -140,7 +143,7 @@ export type TransferTopoProfileProjectResult =
       sourceRepoId: string
       targetRepoId: string
       targetProjectId: string | null
-      willRelaunch?: boolean
+      appExit?: TopoProfileAppExit
     }
   | {
       status: 'duplicate-target'

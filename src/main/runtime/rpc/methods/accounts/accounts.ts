@@ -6,7 +6,6 @@ import type { TopodFeature } from '../../startup/topod-readiness'
 import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
 import type { TopoRuntimeService } from '../../../topo-runtime'
-import type { RateLimitService } from '../../../../rate-limits/service/rate-limit-service'
 import {
   AddDataAccountParams,
   SelectDataAccountParams,
@@ -17,7 +16,6 @@ import {
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
   ConsumeCodexResetCreditParams,
-  type ExplicitUsageRefreshProvider,
   ListAccountsParams,
   RemoveAccountParams,
   SelectAccountParams,
@@ -30,6 +28,7 @@ import {
 } from '../../../../../shared/rpc-contract/accounts/accounts-params'
 import { HostAccountLaunchEnvParams } from '../../../../../shared/agent-launch/startup/host-account-launch-env'
 import { withTimeout } from '../../../../../shared/concurrency/promise-timeout-fallback'
+import { refreshExplicitProviderUsage } from './explicit-provider-usage-refresh'
 
 // Why 10s: well under the CLI's 60s request timeout even when several Codex homes probe slowly.
 const STALE_USAGE_WAIT_MS = 10_000
@@ -54,44 +53,6 @@ function signInOwner({ caller }: Pick<RpcContext, 'caller'>): string {
     throw new Error('This client cannot add accounts on this host.')
   }
   return rpcCallerOperationKey(caller)
-}
-
-async function refreshExplicitProviderUsage(
-  rateLimits: RateLimitService | null,
-  provider: ExplicitUsageRefreshProvider
-): Promise<void> {
-  if (!rateLimits) {
-    return
-  }
-  if (provider === 'claude' || provider === 'codex') {
-    const state = await rateLimits.getState()
-    await Promise.all(
-      provider === 'claude'
-        ? [
-            rateLimits.refreshClaudeForTarget(state.claudeTarget, true),
-            rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true)
-          ]
-        : [
-            rateLimits.refreshCodexForTarget(state.codexTarget, true),
-            rateLimits.fetchInactiveCodexAccountsOnOpen()
-          ]
-    )
-    return
-  }
-  const byProvider: Record<
-    Exclude<ExplicitUsageRefreshProvider, 'claude' | 'codex'>,
-    () => Promise<unknown>
-  > = {
-    antigravity: () => rateLimits.refreshAntigravity({ allowDisabled: false }),
-    kimi: () => rateLimits.refreshKimi(),
-    grok: () => rateLimits.refreshGrok(),
-    cursor: () => rateLimits.refreshCursor(),
-    copilot: () => rateLimits.refreshCopilot(),
-    'opencode-go': () => rateLimits.refreshOpenCodeGo(),
-    zcode: () => rateLimits.refreshZcode(),
-    deepseek: () => rateLimits.refreshDeepSeek()
-  }
-  await byProvider[provider]()
 }
 
 const ACCOUNT_METHOD_DEFINITIONS = [

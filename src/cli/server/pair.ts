@@ -126,6 +126,27 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
       process.exitCode = 1
     }
   },
+  'pair mobile': async ({ client, flags, json }) => {
+    if (client.isRemote) {
+      throw new RuntimeClientError(
+        'invalid_argument',
+        'Run `topo pair mobile [target-host]` against your local Topo desktop (without --environment or --host) so the QR opens on screen.'
+      )
+    }
+    const targetHost = getOptionalStringFlag(flags, 'target-host')?.trim() || undefined
+    const response = await client.call<{ opened: boolean; host: string }>(
+      'desktop.openMobilePairing',
+      targetHost ? { environmentId: targetHost } : {}
+    )
+    printResult(response, json, ({ opened, host: openedHost }) =>
+      opened
+        ? `Opened Settings → Mobile in Topo desktop for ${escapeTerminalControlCharacters(openedHost, true)}. Scan the QR code shown on screen.`
+        : 'Topo desktop window is not open. Open Topo desktop and go to Settings → Mobile.'
+    )
+    if (!response.result.opened) {
+      process.exitCode = 1
+    }
+  },
   'pair devices': async ({ client, json }) => {
     requirePairingOwner(client)
     const response = await client.call<PairingListDevicesResult>(PAIRING_LIST_DEVICES_METHOD)

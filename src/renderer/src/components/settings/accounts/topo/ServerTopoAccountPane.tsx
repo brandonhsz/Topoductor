@@ -2,9 +2,11 @@
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostTopoAccount, useBotHostTopoAccountSettled } from '@/lib/bot-host-topo-account'
 import { useHostBots } from '@/lib/bot-catalog'
+import { useAppStore } from '@/store'
 import { BotHostSignInControl } from '../../../bots/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../../../bots/use-bot-host-label'
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { TopoAccountServerStatus } from '../../../../../../shared/topo-account-server-sign-in'
 import { accountStatusCopy, TopoAccountHeader } from './TopoAccountSettingsPane'
 import { LinkedAccountsSettings } from './LinkedAccountsSettings'
@@ -26,39 +28,60 @@ export function ServerTopoAccountPane({
   const host =
     useBotHostLabel(hostId) ??
     t('components.settings.notifications.server.fallbackHost', 'this server')
-  const account = useBotHostTopoAccount(hostId)
+  const isWslHost = useAppStore((s) =>
+    s.runtimeEnvironments.some(
+      (env) => env.id === environmentId && isWslHostRuntimeEnvironment(env)
+    )
+  )
+  const wslState = useAppStore((s) => s.wslHostStatuses[environmentId]?.state)
+  const wslReady = wslState === 'ready'
+  const wslConnecting = wslState === 'connecting' || wslState === 'reconnecting'
+  // E9: never wake a stopped WSL distro just to inspect its account status or bots.
+  const canRead = !isWslHost || wslReady
+  const account = useBotHostTopoAccount(hostId, canRead)
   const settled = useBotHostTopoAccountSettled(hostId)
-  // The sign-in page opens in one of the server's bot workspaces, so a server with none signs in there.
-  const hasBots = useHostBots(hostId).length > 0
+  // Remote servers open sign-in in a bot workspace; managed WSL hosts use this computer's browser.
+  const hasBots = useHostBots(hostId, canRead && !isWslHost).length > 0
   const cantSave =
     account && account.state !== 'signed-in' && account.storage.kind === 'refused'
       ? account.storage.reason
       : null
-  const line = !account
-    ? settled
-      ? t(
-          'components.settings.topoAccount.server.unread',
-          'Can’t read {{host}}’s Topo account. Update or reconnect {{host}}.',
+  const line = !canRead
+    ? wslConnecting
+      ? t('components.settings.topoAccount.server.wslConnecting', 'Connecting to {{host}}…', {
+          host
+        })
+      : t(
+          'components.settings.topoAccount.server.wslNotConnected',
+          'Connect {{host}} in Settings → Remote Topo servers to view or sign in its Topo account.',
           { host }
         )
-      : accountStatusCopy(undefined, undefined, t)
-    : cantSave !== null
-      ? t('bots.host.notice.cantSave', '{{host}} can’t save a Topo sign-in: {{reason}}', {
-          host,
-          reason: cantSave
-        })
-      : accountStatusCopy(PROFILE_STATE[account.state], account.email, t)
+    : !account
+      ? settled
+        ? t(
+            'components.settings.topoAccount.server.unread',
+            'Can’t read {{host}}’s Topo account. Update or reconnect {{host}}.',
+            { host }
+          )
+        : accountStatusCopy(undefined, undefined, t)
+      : cantSave !== null
+        ? t('bots.host.notice.cantSave', '{{host}} can’t save a Topo sign-in: {{reason}}', {
+            host,
+            reason: cantSave
+          })
+        : accountStatusCopy(PROFILE_STATE[account.state], account.email, t)
   const canSignIn =
+    canRead &&
     cantSave === null &&
     (account?.state === 'signed-out' || account?.state === 'reconnect-required')
   return (
     <div className="space-y-6">
       <TopoAccountHeader
-        name={account?.displayName}
-        connected={account?.state === 'signed-in'}
+        name={canRead ? account?.displayName : undefined}
+        connected={canRead && account?.state === 'signed-in'}
         line={line}
       >
-        {canSignIn && hasBots ? (
+        {canSignIn && (hasBots || isWslHost) ? (
           <BotHostSignInControl
             hostId={hostId}
             host={host}
@@ -80,7 +103,7 @@ export function ServerTopoAccountPane({
           </p>
         ) : null}
       </TopoAccountHeader>
-      {account?.state === 'signed-in' ? (
+      {canRead && account?.state === 'signed-in' ? (
         <LinkedAccountsSettings hostId={hostId} hostName={host} />
       ) : null}
     </div>

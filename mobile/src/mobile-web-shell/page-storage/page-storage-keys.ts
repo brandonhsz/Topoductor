@@ -34,7 +34,12 @@ export const TERMINAL_SETTINGS_STORAGE_KEYS = [
   /** Used or remaining on usage bars, so an open Accounts page follows Settings. */
   'topo:usagePercentageDisplay',
   /** Dictation and chat sends from other pages, so an open terminal's History shows them. */
-  'topo:terminal-input-history'
+  'topo:terminal-input-history',
+  /** Predictive local echo mode and style, so an open terminal follows Settings. */
+  'topo:terminalPredictiveEchoMode',
+  'topo:terminalPredictiveEchoStyle',
+  /** Per-page browser view mode choices from other pages, so mounted pages merge current choices. */
+  'topo:browserViewModes'
 ] as const
 
 export const PAGE_STORAGE_EXACT_KEYS = [
@@ -63,7 +68,12 @@ export const PAGE_STORAGE_EXACT_KEYS = [
   /** Dictation and sent chat messages, for the terminal toolbar's History. */
   'topo:terminal-input-history',
   /** Where the terminal toolbar's D-pad floats, and whether it's locked there. */
-  'topo:terminal-direction-pad'
+  'topo:terminal-direction-pad',
+  /** Predictive local echo mode and predicted text style. */
+  'topo:terminalPredictiveEchoMode',
+  'topo:terminalPredictiveEchoStyle',
+  /** Explicit per-page Desktop site / Mobile view choices in the browser pane. */
+  'topo:browserViewModes'
 ] as const
 
 /**
@@ -79,6 +89,9 @@ export const NEGOTIATED_PAGE_STORAGE_KEYS = [
   'topo:usagePercentageDisplay',
   'topo:terminal-input-history',
   'topo:terminal-direction-pad',
+  'topo:terminalPredictiveEchoMode',
+  'topo:terminalPredictiveEchoStyle',
+  'topo:browserViewModes',
   CLOSED_BOT_GROUP_THREADS_PREFIX
 ] as const
 

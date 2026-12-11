@@ -1,18 +1,15 @@
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
-import {
-  AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY,
-  AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY
-} from '../../../../../shared/automations/automation-runtime-capabilities'
-import type {
-  AutomationRun,
-  AutomationRunsPage
-} from '../../../../../shared/automations/history/automation-run'
-import { projectAutomationRunForLegacyClient } from '../../../../../shared/automations/workflow/automation-run-legacy-projection'
+import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shared/automations/automation-runtime-capabilities'
+import { clientRun, clientRunsPage } from './automation-run-client-projection'
 import { AutomationRunApprove } from '../../../../../shared/rpc-contract/automations/automation-run-control-params'
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { defineMethod, type RpcContext, InvalidArgumentError } from '../../core'
 import { previewAutomationRunsPage } from './automation-runs-preview-page'
+import {
+  attachAutomationRunsWaiting,
+  attachAutomationRunWaiting
+} from '../../../../automations/observation/automation-run-waiting'
 import {
   AutomationCreate,
   AutomationId,
@@ -43,26 +40,6 @@ function mutationOwner(
   }
   // Legacy clients cannot echo owner metadata, so snapshot it at the RPC boundary.
   return context.runtime.automationOwnerPrecondition(id) ?? undefined
-}
-
-function legacyClient(context: RpcContext): boolean {
-  return (
-    context.clientCapabilities !== undefined &&
-    !context.clientCapabilities.includes(AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY)
-  )
-}
-
-function clientRun(run: AutomationRun, context: RpcContext): AutomationRun {
-  return legacyClient(context) ? projectAutomationRunForLegacyClient(run) : run
-}
-
-function clientRunsPage<T extends Pick<AutomationRunsPage, 'runs'>>(
-  page: T,
-  context: RpcContext
-): T {
-  return legacyClient(context)
-    ? { ...page, runs: page.runs.map(projectAutomationRunForLegacyClient) }
-    : page
 }
 
 /** A session id names a chat only on its own host, so a paired client's claim names none. */
@@ -264,46 +241,57 @@ export const AUTOMATION_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: AutomationRuns,
-    handler: (params, context) => {
+    handler: async (params, context) => {
       const { runtime, requestId } = context
+      const waitingDeps = { terminals: runtime }
       if (params.runId !== undefined) {
         if (!params.automationId) {
           throw new Error('A run id requires an automation id.')
         }
         return {
           run: clientRun(
-            runtime.showAutomationRun(params.automationId, params.runId, params.expectedOwner),
+            await attachAutomationRunWaiting(
+              runtime.showAutomationRun(params.automationId, params.runId, params.expectedOwner),
+              waitingDeps
+            ),
             context
           )
         }
       }
       if (params.preview) {
+        const page = runtime.listAutomationRunsPage(
+          params.automationId,
+          params.expectedOwner,
+          params.limit,
+          params.cursor
+        )
         return previewAutomationRunsPage(
           clientRunsPage(
-            runtime.listAutomationRunsPage(
-              params.automationId,
-              params.expectedOwner,
-              params.limit,
-              params.cursor
-            ),
+            { ...page, runs: await attachAutomationRunsWaiting(page.runs, waitingDeps) },
             context
           ),
           remoteRpcContentBudget(requestId ?? '')
         )
       }
       if (params.limit !== undefined || params.cursor !== undefined) {
+        const page = runtime.listAutomationRunsPage(
+          params.automationId,
+          params.expectedOwner,
+          params.limit,
+          params.cursor
+        )
         return clientRunsPage(
-          runtime.listAutomationRunsPage(
-            params.automationId,
-            params.expectedOwner,
-            params.limit,
-            params.cursor
-          ),
+          { ...page, runs: await attachAutomationRunsWaiting(page.runs, waitingDeps) },
           context
         )
       }
       return clientRunsPage(
-        { runs: runtime.listAutomationRuns(params.automationId, params.expectedOwner) },
+        {
+          runs: await attachAutomationRunsWaiting(
+            runtime.listAutomationRuns(params.automationId, params.expectedOwner),
+            waitingDeps
+          )
+        },
         context
       )
     }

@@ -12,7 +12,6 @@ import {
 } from '../terminal-authority/structured-sessions/structured-worker-authority'
 import type { StructuredWorkerIdentity } from '../terminal-authority/structured-sessions/structured-worker-identity'
 import { canonicalTopoSessionId } from './session-lineage/canonical-topo-session-id'
-import type { AgentSessionRecordReader } from './session-lineage/structured-session-lineage'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import type { SessionPartyReader } from './session-party-reader'
 import { mailboxAddressOf } from './orchestration-caller-identity'
@@ -43,7 +42,7 @@ export const ORCHESTRATION_TARGET_PARAM: Readonly<
 export function resolveTopoSessionParty(
   topoSessionId: TopoSessionId,
   db: SessionPartyReader | null | undefined,
-  store?: Pick<AgentSessionRecordReader, 'listRecords'> | null
+  store?: Parameters<typeof canonicalTopoSessionId>[1]
 ): OrchestrationSessionParty {
   const id = canonicalTopoSessionId(topoSessionId, store)
   const worker = resolveStructuredWorkerIdentityForRoot(id, db)

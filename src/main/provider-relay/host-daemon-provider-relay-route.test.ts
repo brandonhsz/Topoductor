@@ -209,9 +209,9 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       pidPath,
       launchNonce,
       startedAtMs,
-      protocolVersion: PROTOCOL_VERSION,
-      // A macOS relay probes the chat's folder through the provider host, as the shipped one does.
-      providerSpawn: process.platform === 'darwin'
+      // macOS relays only through a provider-host daemon that answers the folder probe.
+      providerSpawn: true,
+      protocolVersion: PROTOCOL_VERSION
     })
     servers.push(server)
     await server.start()
@@ -399,8 +399,9 @@ describeUnix('installHostDaemonProviderRelayRoute', () => {
       pidPath,
       launchNonce: randomUUID(),
       startedAtMs: 1_700_000_000_000,
-      protocolVersion: PROTOCOL_VERSION,
-      providerSpawn: process.platform === 'darwin'
+      // macOS relays only through a provider-host daemon that answers the folder probe.
+      providerSpawn: true,
+      protocolVersion: PROTOCOL_VERSION
     })
     servers.push(server)
     await server.start()

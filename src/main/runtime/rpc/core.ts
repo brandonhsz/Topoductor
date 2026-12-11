@@ -9,7 +9,6 @@ import type { ZodType } from 'zod'
 import type { AgentLaunchResult } from '../../../shared/agent-launch/contracts/agent-launch-intent'
 import type { TerminalStreamFrame } from '../../../shared/terminal/stream/terminal-stream-protocol'
 import type { TopoRuntimeService } from '../topo-runtime'
-import type { RelayPhoneReader } from '../mobile-desktop-relay/mobile-relay-host-rows-announcer'
 import type { OrchestrationCompatibilityCallerAuthority } from '../orchestration/terminal-authority/orchestration-compatibility-authority'
 import type { StructuredAgentCliSourceEvidence } from '../../native-chat/conversation-adoption/structured-agent-cli-source'
 import type {
@@ -19,11 +18,7 @@ import type {
   PairingProvisionRelayParams
 } from '../../../shared/remote-runtime/relay/mobile-relay-credential-contract'
 import type { RuntimeCapability } from '../../../shared/remote-runtime/protocol/protocol-version'
-import type { PairedServerCatalog } from '../../../shared/sidebar-list/catalog/sidebar-project-catalog'
-import type {
-  MobileRelayHostsListResult,
-  MobileRelayHostWorktreesResult
-} from '../../../shared/remote-runtime/relay/mobile-relay-hosts-contract'
+import type { RpcContextSlots } from './rpc-context-slots'
 import type {
   DelegatedPhone,
   DelegatedMobileDeviceSyncResult
@@ -36,7 +31,6 @@ import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
 import type { RpcMethodShare } from '../../../shared/bots/bot-share-rpc-methods'
-import type { DeviceApprovalsRpcContextSlot } from '../../../shared/remote-runtime/pairing/device-approval-contract'
 import type { TopodFeatureRequirement } from './startup/topod-readiness'
 import {
   runsOrchestrationAccessCheck,
@@ -145,7 +139,7 @@ export type LegacyCoordinatorAuthorityProof = Readonly<{
   consumerGeneration: number
 }>
 
-export type RpcContext = DeviceApprovalsRpcContextSlot & {
+export type RpcContext = RpcContextSlots & {
   runtime: TopoRuntimeService
   // Release long-poll handlers immediately when the client disconnects.
   signal?: AbortSignal
@@ -215,20 +209,6 @@ export type RpcContext = DeviceApprovalsRpcContextSlot & {
   pairingDirectEndpoints?: () => Promise<string[]>
   pairingAdmin?: PairingAdminRpcContext
   deviceSelf?: DeviceSelfRpcContext
-  // Available only on a desktop relay for its configured servers.
-  mobileRelayHosts?: {
-    list(
-      reader?: RelayPhoneReader
-    ): MobileRelayHostsListResult | Promise<MobileRelayHostsListResult>
-    worktrees(
-      hostId: string,
-      reader?: RelayPhoneReader,
-      options?: { coarseActivity: true }
-    ): Promise<MobileRelayHostWorktreesResult>
-    projectCatalogs(onCatalogsChanged?: () => void): Promise<PairedServerCatalog[]>
-    pauseProjectCatalogs?(): void
-    releaseRowHolds?(connectionId: string): void
-  }
   // Authenticated runtime devices see which other desktops share this server.
   peerDesktops?: {
     list(callerClientInstanceId?: string): TopodPeerDesktopsResult
