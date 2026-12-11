@@ -40,6 +40,7 @@ import {
   admitTeammateCall,
   teammateAgentRefusal
 } from '../../../bots/team-share/teammate-call-admission'
+import { withTeammateLists } from '../../../bots/team-share/teammate-workspace-lists'
 import { rpcCallContext } from '../rpc-call-context'
 import { teammateHomeFirst } from '../../../bots/team-share/teammate-home-first'
 
@@ -115,7 +116,16 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
         )
       )
     }
-    const admitted = { method, request, caller, params: parsedParams.value }
+    const admitted = {
+      // A paired browser's repo view keeps its lists to those repos, as a teammate's to its agent.
+      method:
+        callerScope.kind === 'runtime-paired' && callerScope.repoView
+          ? withTeammateLists(method)
+          : method,
+      request,
+      caller,
+      params: parsedParams.value
+    }
     if (callerScope.kind !== 'bot-share') {
       const limited = callerScope.kind === 'owner' ? undefined : callerScope.limited
       // Ownership is rechecked on every call, so a revoked or narrowed link stops at once.

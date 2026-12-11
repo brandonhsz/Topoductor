@@ -84,4 +84,33 @@ describe('runtime access on pairing rows', () => {
     expect(registry.getDevice(full.deviceId)?.access).toBeUndefined()
     expect(registry.getOrCreatePendingDevice('cli', 'runtime').token).toBe(full.token)
   })
+
+  it('shows a repo-limited link only its repos, across restart, through its installations', () => {
+    const registry = new DeviceRegistry(dir)
+    const link = registry.addDevice('Web session', 'runtime', 'this-computer', [], {
+      visibleRepoIds: ['repo-a']
+    })
+    registry.updateLastSeen(link.deviceId)
+    const fork = registry.forkDeviceKey(
+      link.deviceId,
+      Buffer.alloc(32, 2).toString('base64'),
+      'Browser'
+    )
+    const reloaded = new DeviceRegistry(dir)
+    for (const deviceId of [link.deviceId, fork.deviceId]) {
+      expect(scopeOf(reloaded, deviceId)).toMatchObject({ repoView: { repoIds: ['repo-a'] } })
+    }
+    expect(registry.getOrCreatePendingDevice('cli', 'runtime').deviceId).not.toBe(link.deviceId)
+  })
+
+  it('hides every repo from a row whose repo list is malformed on disk', () => {
+    const registry = new DeviceRegistry(dir)
+    const link = registry.addDevice('Web session', 'runtime')
+    const path = join(dir, DEVICE_REGISTRY_FILENAME)
+    const rows: Record<string, unknown>[] = JSON.parse(readFileSync(path, 'utf8'))
+    writeFileSync(path, JSON.stringify(rows.map((row) => ({ ...row, visibleRepoIds: 'repo-a' }))))
+    expect(scopeOf(new DeviceRegistry(dir), link.deviceId)).toMatchObject({
+      repoView: { repoIds: [] }
+    })
+  })
 })

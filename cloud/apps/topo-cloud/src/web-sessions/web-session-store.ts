@@ -24,11 +24,21 @@ export type HostCommand = {
   sessionId: string
   kind: 'open' | 'stop'
   browserPublicKey?: string
+  visibleRepoIds?: string[]
   expiresAt: number
 }
 
 function text(value: unknown): string | null {
   return typeof value === 'string' ? value : null
+}
+
+function repoIds(value: unknown): string[] | null {
+  try {
+    const parsed: unknown = typeof value === 'string' ? JSON.parse(value) : null
+    return Array.isArray(parsed) ? parsed.map(String) : null
+  } catch {
+    return null
+  }
 }
 
 function toSession(row: Row): WebSessionRecord {
@@ -93,6 +103,7 @@ export async function createSession(
   machineId: string,
   ttlMs: number,
   browserPublicKey: string,
+  visibleRepoIds: readonly string[] | null = null,
   now = Date.now()
 ): Promise<{ sessionId: string; commandId: string }> {
   const db = await getDatabase()
@@ -107,8 +118,17 @@ export async function createSession(
   }
   await db.execute({
     sql: `INSERT INTO remote_web_sessions (id, user_id, machine_id, state, ttl_ms, created_at,
-            expires_at, updated_at) VALUES (?, ?, ?, 'starting', ?, ?, ?, ?)`,
-    args: [session.id, userId, machineId, ttlMs, now, session.expiresAt, now]
+            expires_at, updated_at, visible_repo_ids_json) VALUES (?, ?, ?, 'starting', ?, ?, ?, ?, ?)`,
+    args: [
+      session.id,
+      userId,
+      machineId,
+      ttlMs,
+      now,
+      session.expiresAt,
+      now,
+      visibleRepoIds && visibleRepoIds.length > 0 ? JSON.stringify(visibleRepoIds) : null
+    ]
   })
   return { sessionId: session.id, commandId: await insertCommand(session, 'open', browserPublicKey, now) }
 }
@@ -149,7 +169,8 @@ export async function leaseCommands(
   const db = await getDatabase()
   const rows = (
     await db.execute({
-      sql: `SELECT c.*, s.expires_at AS session_expires_at FROM remote_web_session_commands c
+      sql: `SELECT c.*, s.expires_at AS session_expires_at,
+              s.visible_repo_ids_json AS session_visible_repo_ids FROM remote_web_session_commands c
             JOIN remote_web_sessions s ON s.id = c.session_id
             WHERE c.user_id = ? AND c.machine_id = ? AND c.completed_at IS NULL
               AND (c.leased_at IS NULL OR c.leased_at <= ?)
@@ -157,13 +178,18 @@ export async function leaseCommands(
       args: [userId, machineId, now - WEB_SESSION_COMMAND_LEASE_MS]
     })
   ).rows
-  const commands: HostCommand[] = rows.map((row) => ({
-    id: String(row.id),
-    sessionId: String(row.session_id),
-    kind: String(row.kind) === 'stop' ? 'stop' : 'open',
-    ...(text(row.browser_public_key) ? { browserPublicKey: String(row.browser_public_key) } : {}),
-    expiresAt: Number(row.session_expires_at)
-  }))
+  const commands: HostCommand[] = rows.map((row) => {
+    const kind = String(row.kind) === 'stop' ? 'stop' : 'open'
+    const visibleRepoIds = kind === 'open' ? repoIds(row.session_visible_repo_ids) : null
+    return {
+      id: String(row.id),
+      sessionId: String(row.session_id),
+      kind,
+      ...(text(row.browser_public_key) ? { browserPublicKey: String(row.browser_public_key) } : {}),
+      ...(visibleRepoIds ? { visibleRepoIds } : {}),
+      expiresAt: Number(row.session_expires_at)
+    }
+  })
   if (commands.length > 0) {
     await db.batch(
       commands.map((command) => ({

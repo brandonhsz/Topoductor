@@ -263,6 +263,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     deviceId?: string
     // A separate offer that neither reuses nor rotates other pending links (Topo Cloud web sessions).
     isolated?: boolean
+    // Repos the paired client is shown; only with `isolated`, so no other offer reuses the row.
+    visibleRepoIds?: readonly string[]
   }):
     | PairingOfferUnavailable
     | {
@@ -291,7 +293,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           offerTtlMs: args.offerTtlMs,
           createdByDeviceId: args.createdByDeviceId,
           access: args.access ?? 'full',
-          ...(args.deviceId ? { deviceId: args.deviceId } : {})
+          ...(args.deviceId ? { deviceId: args.deviceId } : {}),
+          ...(args.isolated && args.visibleRepoIds ? { visibleRepoIds: args.visibleRepoIds } : {})
         }
       ] as const
       device = args.isolated

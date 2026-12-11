@@ -49,6 +49,8 @@ export type DeviceEntry = {
   grants?: RuntimeDeviceGrant[]
   // Limited links may touch only workspaces they created; absent (older rows) is full access.
   access?: 'limited'
+  // Repos this client is shown (Topo Cloud web sessions); absent shows every repo.
+  visibleRepoIds?: string[]
   // Credential changes invalidate bound sockets; absent revision is 0.
   credentialRevision?: number
   // Preserve orchestration ownership across credential change; absent defaults to sha256(token).
@@ -93,6 +95,7 @@ export type PendingOfferOptions = {
   // Caller-chosen id so Relay invites can mint before any pending row touches topo-devices.json.
   deviceId?: string
   access?: RuntimeAccessMode
+  visibleRepoIds?: readonly string[]
 }
 
 export type TokenDeviceEntry = DeviceEntry & { token: string }

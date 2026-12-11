@@ -9,6 +9,7 @@ import { MIGRATION_0007_ARTIFACTS } from './migrations/migration-0007-artifacts'
 import { MIGRATION_0008_PACKAGES } from './migrations/migration-0008-packages'
 import { MIGRATION_0009_RELAY_HOSTS } from './migrations/migration-0009-relay-hosts'
 import { MIGRATION_0010_CLOUD_WEB_SESSIONS } from './migrations/migration-0010-cloud-web-sessions'
+import { MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST } from './migrations/migration-0011-web-session-repo-allowlist'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -23,7 +24,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0007_ARTIFACTS,
   MIGRATION_0008_PACKAGES,
   MIGRATION_0009_RELAY_HOSTS,
-  MIGRATION_0010_CLOUD_WEB_SESSIONS
+  MIGRATION_0010_CLOUD_WEB_SESSIONS,
+  MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST
 ]
 
 export async function applySchemaMigrations(

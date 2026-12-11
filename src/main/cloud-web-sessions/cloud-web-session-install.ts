@@ -7,6 +7,7 @@ import { getTopoCloudAuthConfig } from '../topo-profiles/cloud-auth/profile-clou
 import { loadOrCreateHostInstallationId } from '../runtime/hosts/platform-probe/host-descriptor'
 import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+import type { Repo } from '../../shared/repository/repo-types'
 import { createCloudWebSessionCloud } from './cloud-web-session-cloud-client'
 import { CloudWebSessionHost } from './cloud-web-session-host'
 import { sealCloudWebSessionOffer } from './cloud-web-session-offer-seal'
@@ -16,6 +17,9 @@ import { startQuickTunnel } from './cloudflared-quick-tunnel'
 const DEVICE_LEDGER_FILE = 'cloud-web-session-devices.json'
 // A browser must open its link within this long; the session itself lasts until it stops.
 const OFFER_TTL_MS = 10 * 60_000
+// Topo Cloud's own caps on a host's repo report.
+const MAX_REPORTED_REPOS = 200
+const MAX_REPO_ID_LENGTH = 300
 const WILDCARD_HOSTS = new Set(['0.0.0.0', '[::]', '::'])
 
 export type CloudWebSessionInstallOptions = {
@@ -33,6 +37,7 @@ export type CloudWebSessionInstallOptions = {
   /** The folder holding the pairing registry, where the device ledger sits beside it. */
   pairingUserDataPath: string
   hasWebClient: boolean
+  repos: () => readonly Pick<Repo, 'id' | 'displayName'>[]
 }
 
 /** The http origin cloudflared forwards to: the listener's own address, loopback for a wildcard bind. */
@@ -77,7 +82,12 @@ export function installCloudWebSessions(
       machineId: await loadOrCreateHostInstallationId(profileUserDataPath),
       label: options.machineName(),
       platform: `${process.platform}-${process.arch}`,
-      topoVersion: getAppEnvironment().getVersion()
+      topoVersion: getAppEnvironment().getVersion(),
+      repos: options
+        .repos()
+        .filter((repo) => repo.id.length <= MAX_REPO_ID_LENGTH)
+        .slice(0, MAX_REPORTED_REPOS)
+        .map((repo) => ({ id: repo.id, name: repo.displayName.slice(0, 200) }))
     }),
     hasWebClient: () => options.hasWebClient,
     listenerOrigin: () => listenerOriginOf(rpcServer.getWebSocketEndpoint()),
@@ -88,7 +98,7 @@ export function installCloudWebSessions(
         workFolder: join(profileUserDataPath, 'cloudflared'),
         probePath: '/web-index.html'
       }),
-    mintOffer: (publicWebSocketUrl, expiresAt) => {
+    mintOffer: (publicWebSocketUrl, expiresAt, visibleRepoIds) => {
       const offer = rpcServer.createPairingOffer({
         address: publicWebSocketUrl,
         name: `Topo Cloud web · ${new Date().toLocaleString()}`,
@@ -97,7 +107,8 @@ export function installCloudWebSessions(
         reach: 'this-computer',
         access: 'full',
         offerTtlMs: Math.min(OFFER_TTL_MS, Math.max(1_000, expiresAt - Date.now())),
-        isolated: true
+        isolated: true,
+        ...(visibleRepoIds?.length ? { visibleRepoIds } : {})
       })
       if (!offer.available) {
         return { ok: false, error: offer.reason }
