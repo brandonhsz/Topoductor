@@ -121,13 +121,13 @@ describe('verify-windows-installer-archive', () => {
     expect(paths).toEqual([
       'resources/agent-browser-win32-x64.exe',
       'resources/app.asar.unpacked/out/cli/index.js',
-      'resources/topod-template/topod-template.json',
-      'resources/topod-template/topod.js',
+      'resources/ripgrep/win32-arm64/rg.exe',
+      'resources/ripgrep/win32-x64/rg.exe',
       'resources/topod-template/targets/win32-arm64/agent-browser-win32-arm64.exe',
       'resources/topod-template/targets/win32-arm64/bin/topo.exe',
       'resources/topod-template/targets/win32-x64/bin/topo.exe',
-      'resources/ripgrep/win32-arm64/rg.exe',
-      'resources/ripgrep/win32-x64/rg.exe'
+      'resources/topod-template/topod-template.json',
+      'resources/topod-template/topod.js'
     ])
   })
 })
