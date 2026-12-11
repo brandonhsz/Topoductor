@@ -5644,10 +5644,10 @@
             "agentsLoading": "Chargement des agents",
             "terminalListNeedsServerUpdate": "Mettez à jour Topo sur ce serveur pour lister les agents de terminal",
             "terminalListFailed": "Impossible de lister les agents de terminal de cet espace de travail",
-            "terminalListWslStopped": "Cette distribution WSL est arrêtée. Ouvrez un terminal pour la démarrer et lister ses agents.",
-            "agentListWslStopped": "Cette distribution WSL est arrêtée. Ses agents seront listés dès qu’elle sera démarrée.",
             "chatNotOnWindows": "Pas encore de chat sous Windows",
-            "chatUpdateRequired": "Chat : mettre à jour le CLI"
+            "chatUpdateRequired": "Chat : mettre à jour le CLI",
+            "terminalListWslStopped": "Cette distribution WSL est arrêtée. Ouvrez un terminal pour la démarrer et lister ses agents.",
+            "agentListWslStopped": "Cette distribution WSL est arrêtée. Ses agents seront listés dès qu’elle sera démarrée."
           },
           "RecentTabSwitcher": {
             "329638ff6f": "Changer d'onglet",
@@ -13426,9 +13426,9 @@
           "updaterNotStartedHelp": "Les mises à jour à distance sont désactivées : Topo n’a pas démarré son programme de mise à jour sur ce serveur. Redémarrez Topo sur le serveur et vérifiez à nouveau, ou mettez-le à jour sur place.",
           "headlessServeHelp": "Les mises à jour à distance sont désactivées : ce serveur exécute topo serve sans superviseur de mise à jour, il ne peut donc pas redémarrer sur une nouvelle version. Mettez à jour Topo sur le serveur, puis redémarrez son service.",
           "systemPackageHelp": "Les mises à jour à distance sont désactivées : Topo a été installé sur ce serveur par un paquet système ou un autre installateur qui doit le mettre à jour. Mettez-le à jour de la même façon, par exemple avec apt ou dnf pour un .deb ou un .rpm.",
-          "disabledByHostPolicyHelp": "Les mises à jour à distance sont désactivées. L’administrateur de ce serveur a désactivé les mises à jour d’Topo.",
           "devBuildHelp": "Les mises à jour à distance sont désactivées : ce serveur exécute une version de développement. Mettez-la à jour depuis son dépôt source.",
-          "legacyHelp": "Les mises à jour à distance ne sont pas disponibles pour ce serveur. Mettez Topo à jour sur le serveur."
+          "legacyHelp": "Les mises à jour à distance ne sont pas disponibles pour ce serveur. Mettez Topo à jour sur le serveur.",
+          "disabledByHostPolicyHelp": "Les mises à jour à distance sont désactivées. L’administrateur de ce serveur a désactivé les mises à jour d’Topo."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Ouvre les liens http(s) de tout Topo dans son navigateur intégré. Les pages de connexion et {{shortcut}} utilisent toujours votre navigateur système.",
@@ -14209,7 +14209,6 @@
             "update": "Mettre à jour",
             "rollback": "Revenir en arrière",
             "recover": "Récupérer",
-            "updating": "Mise à jour…",
             "cancelStop": "Annuler l'arrêt",
             "confirmStop": "Arrêter et supprimer le serveur",
             "keep": "Laisser en marche",
@@ -14229,7 +14228,8 @@
             "updateAnyway": "Mettre à jour quand même",
             "notNow": "Pas maintenant",
             "forceUpdate": "Des terminaux sont en cours d’exécution sur cet hôte. Ils continuent de tourner pendant la mise à jour, et leurs panneaux se reconnectent au redémarrage du serveur Topo.",
-            "forceUpdateUncounted": "Topo n'a pas pu compter les terminaux de cet hôte. La mise à jour n'a lieu que si aucun démon de terminal n'y est en cours d'exécution, et tous les terminaux exécutés par le serveur d'Topo lui-même seront fermés."
+            "forceUpdateUncounted": "Topo n'a pas pu compter les terminaux de cet hôte. La mise à jour n'a lieu que si aucun démon de terminal n'y est en cours d'exécution, et tous les terminaux exécutés par le serveur d'Topo lui-même seront fermés.",
+            "updating": "Mise à jour…"
           },
           "description": "Topo s’installe sur un hôte SSH vide et se maintient à jour.",
           "deploy": {
@@ -24708,13 +24708,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Garder ouvert",
-        "badge": "Worker",
         "bannerRunning": "Se ferme {{minutes}} min après la fin",
         "bannerFinished": "Terminé · fermeture dans {{countdown}}",
         "bannerFinishedStatus": "Worker terminé · fermeture prochaine",
         "boundRunning": "Se ferme avec {{worker}}",
         "boundFinished": "{{worker}} terminé · Fermeture dans {{countdown}}",
-        "boundFallbackName": "son worker"
+        "boundFallbackName": "son worker",
+        "badge": "Worker"
       }
     },
     "bots": {
@@ -27611,11 +27611,11 @@
     "global": {
       "title": "Exécuter sous Windows les nouveaux projets sur un lecteur Windows",
       "why": "Les nouveaux projets que vous ajoutez sur un lecteur Windows (comme C:\\) s’exécutent dans WSL par défaut. Topo met fin à cette prise en charge : Utiliser Windows fait donc s’exécuter sous Windows les nouveaux projets sur un lecteur Windows, où les agents devront peut-être vous reconnecter.",
-      "unaffected": "Les projets existants conservent leur environnement d’exécution actuel. Les projets dans WSL (\\\\wsl.localhost) ne sont pas concernés.",
       "useWindows": "Utiliser Windows",
-      "dontAskAgain": "Ne plus demander",
       "movedWorkspace": "Les agents de l’espace de travail de {{name}} dans {{from}} démarreront avec la configuration de {{to}} ; ses terminaux continueront de démarrer dans {{from}}.",
-      "movedWorkspaceFix": "Si ce n’est pas ce que vous voulez, réglez d’abord le projet sur Windows ou sur sa propre distribution dans les paramètres."
+      "movedWorkspaceFix": "Si ce n’est pas ce que vous voulez, réglez d’abord le projet sur Windows ou sur sa propre distribution dans les paramètres.",
+      "unaffected": "Les projets existants conservent leur environnement d’exécution actuel. Les projets dans WSL (\\\\wsl.localhost) ne sont pas concernés.",
+      "dontAskAgain": "Ne plus demander"
     },
     "project": {
       "title": "Exécuter {{name}} sous Windows",
@@ -27632,11 +27632,6 @@
       "wslFolder": "Une partie de {{name}} se trouve dans {{distro}} ; le projet ne peut donc pas passer entièrement à Windows. Clonez son dépôt du lecteur Windows dans {{distro}}, ou retirez d’abord le dossier WSL du projet.",
       "repairOneWay": "La réparation est irréversible : ces espaces de travail ne fonctionnent ensuite qu’avec Git pour Windows."
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "Garder sur {{drive}}, exécuter les agents dans {{distro}}",
-    "updateHost": "Mettez à jour Topo dans {{distro}} pour y exécuter des agents dans un dossier d’un lecteur Windows.",
-    "warning": "Pour les agents et les terminaux uniquement. Le contrôle de code source, les worktrees et les branches restent dans l’entrée Windows. Les modifications faites depuis Windows apparaissent à l’actualisation. La recherche et l’ouverture rapide peuvent être lentes ou expirer sur les grands dossiers. Le Git que les agents exécutent eux-mêmes à cet endroit peut signaler de faux changements de fin de ligne et être lent."
   },
   "wslDriveUnc": {
     "label": "Emplacement",
@@ -28004,23 +27999,6 @@
       "skipOne": "Ignorer {{name}}",
       "skipMany": "Ignorer {{n}} projets"
     },
-    "repair": {
-      "action": "Réparer",
-      "running": "Réparation en cours…",
-      "startFirst": "Démarrez l’hôte WSL, puis choisissez de nouveau « Réparer ».",
-      "confirm": "La réparation fait pointer les liens de ces worktrees vers des chemins Linux avant le déplacement. Tant que le projet n’a pas été déplacé vers l’hôte {{distro}}, Git pour Windows et Topo sur cet ordinateur ne pourront pas les utiliser. Git pour Windows risque de purger leurs entrées plus tard. Rien n’est supprimé pour l’instant.",
-      "confirmAction": "Réparer pour le déplacement",
-      "gitTooOld": "Mettez à jour Git dans {{distro}} vers la version 2.31 ou ultérieure (version installée : {{version}}), puis choisissez de nouveau « Réparer ».",
-      "windowsGitTooOld": "Mettez à jour Git pour Windows vers la version 2.31 ou ultérieure (version installée : {{version}}), puis choisissez de nouveau « Réparer ».",
-      "blockedTitle": "La réparation n’a rien modifié",
-      "blockedMissing": "{{path}} (son dossier n’existe plus)",
-      "blockedOutOfReach": "{{path}} (cette installation de Git ne peut pas accéder à ce chemin)",
-      "blockedOtherRepo": "{{path}} (son dossier contient désormais un worktree d’un autre dépôt)",
-      "blockedWindowsGit": "Tous les worktrees doivent pouvoir être réparés. Ce n’est pas le cas des suivants : {{list}}. Si le dossier d’un worktree a disparu, exécutez dans le projet avec Git pour Windows git worktree remove --force suivi de son chemin. Dans les autres cas, consultez au même endroit la sortie de git worktree list. Choisissez ensuite de nouveau « Réparer ».",
-      "blockedWslGit": "Tous les worktrees doivent pouvoir être réparés. Ce n’est pas le cas des suivants : {{list}}. Si le dossier d’un worktree a disparu, exécutez dans le projet depuis WSL git worktree remove --force suivi de son chemin. Dans les autres cas, consultez au même endroit la sortie de git worktree list. Choisissez ensuite de nouveau « Réparer ».",
-      "done": "Les liens des worktrees ont été réparés.",
-      "failed": "Topo n’a pas pu réparer ces worktrees. Rien n’a été supprimé. Vérifiez-les avec git worktree list, puis réessayez."
-    },
     "title": "Déplacer des projets vers l'hôte {{distro}}",
     "loading": "Vérification des projets dans {{distro}}…",
     "runningTitle": "Déplacement vers l'hôte {{distro}}",
@@ -28221,6 +28199,9 @@
       "wsl1": "{{distro}} utilise WSL 1, qui ne peut pas exécuter d’hôte Topo. Convertissez-la avec {{command}}, puis déplacez les projets vers son hôte, ou retirez-les d’Topo.",
       "checkAgain": "Vérifier à nouveau"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (Topo ne peut pas accéder à son dossier)"
+    },
     "offline": {
       "title": "Hors ligne : ouvert depuis Windows dans {{distro}}",
       "why": "Topo n’ouvre plus les projets WSL depuis Windows. Déplacez ce projet vers l’hôte {{distro}} pour continuer à l’utiliser, ou retirez-le d’Topo. Vos fichiers restent où ils sont.",
@@ -28230,9 +28211,6 @@
       "move": "Déplacer vers l’hôte {{distro}}…",
       "remove": "Retirer d’Topo…",
       "refusal": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo."
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (Topo ne peut pas accéder à son dossier)"
     }
   },
   "automations": {
@@ -28263,7 +28241,6 @@
       "agentInterrupted": "L'agent a été interrompu avant de terminer cette exécution.",
       "watchTimedOut": "Topo a cessé de surveiller cette exécution après 6 h sans signal de fin.",
       "wslDistroStopped": "La distribution WSL {{distro}} est arrêtée, donc cette exécution planifiée ne l’a pas démarrée. Démarrez la distribution ou utilisez Exécuter maintenant ; les exécutions suivantes ont lieu tant qu’elle tourne.",
-      "wslBridgeOffline": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo.",
       "projectSetupState": {
         "notSetUp": "Le projet n’est pas configuré sur l’hôte sélectionné pour l’automatisation.",
         "settingUp": "Le projet est encore en cours de configuration sur l’hôte sélectionné pour l’automatisation.",
@@ -28291,7 +28268,8 @@
       "newWorkspaceDidNotStart": "Le nouvel espace de travail et son agent n'ont pas démarré en {{seconds}} s.",
       "chatDidNotTakeRun": "Le chat de l'agent n'a pas pris cette exécution en {{seconds}} s.",
       "terminalDidNotStart": "Le terminal de l'agent n'a pas démarré en {{seconds}} s.",
-      "runCancelled": "Annulée avant qu’Topo ne la voie se terminer."
+      "runCancelled": "Annulée avant qu’Topo ne la voie se terminer.",
+      "wslBridgeOffline": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo."
     },
     "extraAgentArgs": {
       "errors": {
@@ -32157,6 +32135,34 @@
       "twiceDaily": "Deux fois par jour, à 8 h et à 13 h",
       "mornings": "Chaque matin à 8 h"
     },
+    "teamShare": {
+      "shareWithTeammates": "Partager avec des coéquipiers…"
+    },
+    "sharingPage": {
+      "teammates": "Coéquipiers",
+      "add": "Ajouter",
+      "copyLink": "Partager une copie",
+      "createCopyLink": "Créer un lien de copie",
+      "anyoneCanCopy": "Toute personne disposant du lien peut en faire une copie",
+      "linkActions": "Actions du lien",
+      "changeIncluded": "Modifier le contenu inclus…",
+      "stopSharing": "Arrêter le partage…",
+      "allYourLinks": "Tous vos liens",
+      "alreadyUpToDate": "Le lien est déjà à jour"
+    },
+    "discord": {
+      "errors": {
+        "capacityReached": "La bêta Discord est actuellement complète. Nous vous préviendrons dès que de nouvelles places ouvriront."
+      },
+      "setup": {
+        "preview": {
+          "ask": "résume le déploiement d’aujourd’hui",
+          "label": "Mentionnez {{command}} dans un salon Discord pour solliciter {{name}}. Par exemple, « {{example}} ».",
+          "now": "maintenant",
+          "you": "Vous"
+        }
+      }
+    },
     "templateSkills": {
       "nameWithFolder": "{{name}} ({{folder}})",
       "prReviewChecklist": "Liste de contrôle des pull requests",
@@ -32186,34 +32192,6 @@
         "spec-format": "Une spécification d’une page : problème, décision, périmètre et questions ouvertes.",
         "incident-timeline": "Tenez une chronologie horodatée, puis rédigez un compte rendu sans chercher de coupable.",
         "workspace-hygiene": "Comment reconnaître un espace de travail terminé ou abandonné et quoi vérifier avant de le supprimer."
-      }
-    },
-    "teamShare": {
-      "shareWithTeammates": "Partager avec des coéquipiers…"
-    },
-    "sharingPage": {
-      "teammates": "Coéquipiers",
-      "add": "Ajouter",
-      "copyLink": "Partager une copie",
-      "createCopyLink": "Créer un lien de copie",
-      "anyoneCanCopy": "Toute personne disposant du lien peut en faire une copie",
-      "linkActions": "Actions du lien",
-      "changeIncluded": "Modifier le contenu inclus…",
-      "stopSharing": "Arrêter le partage…",
-      "allYourLinks": "Tous vos liens",
-      "alreadyUpToDate": "Le lien est déjà à jour"
-    },
-    "discord": {
-      "errors": {
-        "capacityReached": "La bêta Discord est actuellement complète. Nous vous préviendrons dès que de nouvelles places ouvriront."
-      },
-      "setup": {
-        "preview": {
-          "ask": "résume le déploiement d’aujourd’hui",
-          "label": "Mentionnez {{command}} dans un salon Discord pour solliciter {{name}}. Par exemple, « {{example}} ».",
-          "now": "maintenant",
-          "you": "Vous"
-        }
       }
     }
   },
@@ -32593,5 +32571,10 @@
     "plugins": {
       "unavailableOnPage": "Non disponible sur cette page"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "Garder sur {{drive}}, exécuter les agents dans {{distro}}",
+    "updateHost": "Mettez à jour Topo dans {{distro}} pour y exécuter des agents dans un dossier d’un lecteur Windows.",
+    "warning": "Pour les agents et les terminaux uniquement. Le contrôle de code source, les worktrees et les branches restent dans l’entrée Windows. Les modifications faites depuis Windows apparaissent à l’actualisation. La recherche et l’ouverture rapide peuvent être lentes ou expirer sur les grands dossiers. Le Git que les agents exécutent eux-mêmes à cet endroit peut signaler de faux changements de fin de ligne et être lent."
   }
 }

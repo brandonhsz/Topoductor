@@ -9606,9 +9606,9 @@
           "updaterNotStartedHelp": "As atualizações remotas estão desativadas: o Topo neste servidor não iniciou o atualizador. Reinicie o Topo no servidor e verifique novamente, ou atualize-o lá.",
           "headlessServeHelp": "As atualizações remotas estão desativadas: este servidor executa topo serve sem um supervisor de atualização, então não consegue reiniciar em uma nova versão. Atualize o Topo no servidor e reinicie o serviço.",
           "systemPackageHelp": "As atualizações remotas estão desativadas: o Topo neste servidor foi instalado por um pacote do sistema ou outro instalador que precisa atualizá-lo. Atualize-o da mesma forma que foi instalado, por exemplo com apt ou dnf para um .deb ou .rpm.",
-          "disabledByHostPolicyHelp": "As atualizações remotas estão desativadas. O administrador deste servidor desativou as atualizações do Topo.",
           "devBuildHelp": "As atualizações remotas estão desativadas: este servidor executa uma versão de desenvolvimento. Atualize-a a partir do checkout do código-fonte.",
-          "legacyHelp": "Atualize este servidor manualmente uma vez para habilitar atualizações remotas."
+          "legacyHelp": "Atualize este servidor manualmente uma vez para habilitar atualizações remotas.",
+          "disabledByHostPolicyHelp": "As atualizações remotas estão desativadas. O administrador deste servidor desativou as atualizações do Topo."
         },
         "BrowserProfileRow": {
           "8e636cae25": "Perfil \"{{value0}}\" removido.",
@@ -10653,7 +10653,6 @@
             "update": "Atualizar",
             "rollback": "Reverter",
             "recover": "Recuperar",
-            "updating": "Atualizando…",
             "cancelStop": "Cancelar parada",
             "confirmStop": "Parar e remover servidor",
             "keep": "Manter em execução",
@@ -10673,7 +10672,8 @@
             "updateAnyway": "Atualizar mesmo assim",
             "notNow": "Agora não",
             "forceUpdate": "Há terminais em execução neste host. Eles continuam em execução durante a atualização, e seus painéis se reconectam quando o servidor do Topo reiniciar.",
-            "forceUpdateUncounted": "O Topo não conseguiu contar os terminais neste host. A atualização só prossegue se nenhum daemon de terminal estiver em execução lá, e todos os terminais que o próprio servidor do Topo executa serão encerrados."
+            "forceUpdateUncounted": "O Topo não conseguiu contar os terminais neste host. A atualização só prossegue se nenhum daemon de terminal estiver em execução lá, e todos os terminais que o próprio servidor do Topo executa serão encerrados.",
+            "updating": "Atualizando…"
           },
           "description": "O Topo se instala em um host SSH vazio e se mantém atualizado.",
           "deploy": {
@@ -19369,10 +19369,10 @@
             "agentsLoading": "Carregando agentes",
             "terminalListNeedsServerUpdate": "Atualize o Topo neste servidor para listar os agentes de terminal",
             "terminalListFailed": "Não foi possível listar os agentes de terminal deste espaço de trabalho",
-            "terminalListWslStopped": "Esta distribuição WSL está parada. Abra um terminal para iniciá-la e listar seus agentes.",
-            "agentListWslStopped": "Esta distribuição WSL está parada. Seus agentes serão listados quando ela estiver em execução.",
             "chatNotOnWindows": "Ainda sem chat no Windows",
-            "chatUpdateRequired": "Chat: atualize a CLI"
+            "chatUpdateRequired": "Chat: atualize a CLI",
+            "terminalListWslStopped": "Esta distribuição WSL está parada. Abra um terminal para iniciá-la e listar seus agentes.",
+            "agentListWslStopped": "Esta distribuição WSL está parada. Seus agentes serão listados quando ela estiver em execução."
           },
           "TabWorkspaceLayoutMenuSection": {
             "right": "Direita",
@@ -25829,13 +25829,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Manter aberto",
-        "badge": "Worker",
         "bannerRunning": "Fecha {{minutes}} min após terminar",
         "bannerFinished": "Concluído · fecha em {{countdown}}",
         "bannerFinishedStatus": "Worker concluído · fecha em breve",
         "boundRunning": "Fecha com {{worker}}",
         "boundFinished": "{{worker}} concluído · Fecha em {{countdown}}",
-        "boundFallbackName": "seu worker"
+        "boundFallbackName": "seu worker",
+        "badge": "Worker"
       }
     },
     "wslHostMark": {
@@ -27938,23 +27938,6 @@
       "skipOne": "Pular {{name}}",
       "skipMany": "Pular {{n}} projetos"
     },
-    "repair": {
-      "action": "Reparar",
-      "running": "Reparando…",
-      "startFirst": "Inicie o host WSL e selecione “Reparar” novamente.",
-      "confirm": "O reparo faz os links destas worktrees apontarem para caminhos Linux antes da movimentação. Até o projeto ser movido para o host {{distro}}, o Git para Windows e o Topo neste computador não poderão usá-las. Mais tarde, o Git para Windows poderá limpar os registros delas. Nada é excluído agora.",
-      "confirmAction": "Reparar para mover",
-      "gitTooOld": "Atualize o Git em {{distro}} para a versão 2.31 ou mais recente (versão instalada: {{version}}) e selecione “Reparar” novamente.",
-      "windowsGitTooOld": "Atualize o Git para Windows para a versão 2.31 ou mais recente (versão instalada: {{version}}) e selecione “Reparar” novamente.",
-      "blockedTitle": "O reparo não alterou nada",
-      "blockedMissing": "{{path}} (a pasta não existe mais)",
-      "blockedOutOfReach": "{{path}} (esta instalação do Git não consegue acessar o caminho)",
-      "blockedOtherRepo": "{{path}} (a pasta agora contém uma worktree de outro repositório)",
-      "blockedWindowsGit": "Todas as worktrees precisam poder ser reparadas. Estas não podem: {{list}}. Se a pasta de uma delas não existir mais, execute git worktree remove --force seguido do caminho dela no projeto, usando o Git para Windows. Para as demais, confira ali a saída de git worktree list. Depois, selecione “Reparar” novamente.",
-      "blockedWslGit": "Todas as worktrees precisam poder ser reparadas. Estas não podem: {{list}}. Se a pasta de uma delas não existir mais, execute git worktree remove --force seguido do caminho dela no projeto, a partir do WSL. Para as demais, confira ali a saída de git worktree list. Depois, selecione “Reparar” novamente.",
-      "done": "Links das worktrees reparados.",
-      "failed": "O Topo não conseguiu reparar estas worktrees. Nada foi excluído. Confira-as com git worktree list e tente novamente."
-    },
     "title": "Mover projetos para o host {{distro}}",
     "loading": "Verificando os projetos em {{distro}}…",
     "runningTitle": "Movendo para o host {{distro}}",
@@ -28155,6 +28138,9 @@
       "wsl1": "{{distro}} usa o WSL 1, que não consegue executar um host do Topo. Converta-o com {{command}} e depois mova os projetos para o host dele, ou remova-os do Topo.",
       "checkAgain": "Verificar novamente"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (o Topo não consegue acessar a pasta)"
+    },
     "offline": {
       "title": "Offline: aberto pelo Windows em {{distro}}",
       "why": "O Topo não abre mais projetos do WSL pelo Windows. Mova este projeto para o host {{distro}} para continuar usando, ou remova-o do Topo. Seus arquivos continuam onde estão.",
@@ -28164,9 +28150,6 @@
       "move": "Mover para o host {{distro}}…",
       "remove": "Remover do Topo…",
       "refusal": "Os projetos de {{distro}} abertos pelo Windows estão offline. Mova-os para o host {{distro}} ou remova-os do Topo."
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (o Topo não consegue acessar a pasta)"
     }
   },
   "automations": {
@@ -28196,7 +28179,6 @@
       "agentNoCompletion": "O agente da automação não informou a conclusão.",
       "watchTimedOut": "O Topo parou de monitorar esta execução após 6 horas sem um sinal de conclusão.",
       "wslDistroStopped": "A distribuição WSL {{distro}} está parada, então esta execução agendada não a iniciou. Inicie a distribuição ou use Executar agora; as próximas execuções acontecem enquanto ela estiver em execução.",
-      "wslBridgeOffline": "Os projetos de {{distro}} abertos pelo Windows estão offline. Mova-os para o host {{distro}} ou remova-os do Topo.",
       "projectSetupState": {
         "notSetUp": "O projeto não está configurado no host selecionado para a automação.",
         "settingUp": "O projeto ainda está sendo configurado no host selecionado para a automação.",
@@ -28225,7 +28207,8 @@
       "newWorkspaceDidNotStart": "O novo espaço de trabalho e seu agente não iniciaram em {{seconds}} s.",
       "chatDidNotTakeRun": "O chat do agente não recebeu esta execução em {{seconds}} s.",
       "terminalDidNotStart": "O terminal do agente não iniciou em {{seconds}} s.",
-      "runCancelled": "Cancelada antes de o Topo ver a conclusão."
+      "runCancelled": "Cancelada antes de o Topo ver a conclusão.",
+      "wslBridgeOffline": "Os projetos de {{distro}} abertos pelo Windows estão offline. Mova-os para o host {{distro}} ou remova-os do Topo."
     },
     "extraAgentArgs": {
       "errors": {
@@ -32204,11 +32187,11 @@
     "global": {
       "title": "Executar no Windows os novos projetos em unidades do Windows",
       "why": "Novos projetos que você adiciona em uma unidade do Windows (como C:\\) são executados no WSL por padrão. O Topo vai encerrar esse suporte, então Usar Windows faz com que novos projetos em unidades do Windows sejam executados no Windows, onde os agentes podem precisar que você entre novamente.",
-      "unaffected": "Projetos existentes mantêm o ambiente de execução atual. Projetos dentro do WSL (\\\\wsl.localhost) não são afetados.",
       "useWindows": "Usar Windows",
-      "dontAskAgain": "Não perguntar novamente",
       "movedWorkspace": "Os agentes do espaço de trabalho de {{name}} em {{from}} passarão a iniciar com a configuração de {{to}}; os terminais continuam iniciando em {{from}}.",
-      "movedWorkspaceFix": "Se não for isso que você quer, defina antes o projeto como Windows ou como a própria distribuição nas Configurações."
+      "movedWorkspaceFix": "Se não for isso que você quer, defina antes o projeto como Windows ou como a própria distribuição nas Configurações.",
+      "unaffected": "Projetos existentes mantêm o ambiente de execução atual. Projetos dentro do WSL (\\\\wsl.localhost) não são afetados.",
+      "dontAskAgain": "Não perguntar novamente"
     },
     "project": {
       "title": "Executar {{name}} no Windows",
@@ -32225,11 +32208,6 @@
       "wslFolder": "Parte de {{name}} está dentro de {{distro}}, então o projeto não pode mudar para o Windows por inteiro. Clone o repositório da unidade do Windows em {{distro}} ou remova primeiro a pasta do WSL do projeto.",
       "repairOneWay": "O reparo não pode ser desfeito: depois, esses espaços de trabalho funcionam apenas com o Git para Windows."
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "Manter em {{drive}} e executar agentes no {{distro}}",
-    "updateHost": "Atualize o Topo no {{distro}} para executar agentes lá em uma pasta de uma unidade do Windows.",
-    "warning": "Somente para agentes e terminais. Controle de código-fonte, worktrees e branches ficam na entrada do Windows. Edições feitas pelo Windows aparecem ao atualizar. A busca e a abertura rápida podem ficar lentas ou expirar em pastas grandes. O Git que os agentes executam lá por conta própria pode relatar falsas alterações de fim de linha e ficar lento."
   },
   "wslDriveUnc": {
     "label": "Localização",
@@ -32602,5 +32580,10 @@
     "plugins": {
       "unavailableOnPage": "Não disponível nesta página"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "Manter em {{drive}} e executar agentes no {{distro}}",
+    "updateHost": "Atualize o Topo no {{distro}} para executar agentes lá em uma pasta de uma unidade do Windows.",
+    "warning": "Somente para agentes e terminais. Controle de código-fonte, worktrees e branches ficam na entrada do Windows. Edições feitas pelo Windows aparecem ao atualizar. A busca e a abertura rápida podem ficar lentas ou expirar em pastas grandes. O Git que os agentes executam lá por conta própria pode relatar falsas alterações de fim de linha e ficar lento."
   }
 }

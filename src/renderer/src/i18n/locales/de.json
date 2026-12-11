@@ -5910,8 +5910,6 @@
             "8dea9b5cdf": "Keine aktivierten Agenten",
             "terminalListNeedsServerUpdate": "Topo auf diesem Server aktualisieren, um Terminal-Agenten aufzulisten",
             "terminalListFailed": "Terminal-Agenten für diesen Arbeitsbereich konnten nicht aufgelistet werden",
-            "terminalListWslStopped": "Diese WSL-Distribution ist gestoppt. Öffne ein Terminal, um sie zu starten und ihre Agenten aufzulisten.",
-            "agentListWslStopped": "Diese WSL-Distribution ist gestoppt. Ihre Agenten werden aufgelistet, sobald sie läuft.",
             "chatNotInstalled": "Nicht installiert",
             "chatInstallRequired": "Installation erforderlich",
             "chatNotOverSsh": "Kein Chat über SSH",
@@ -5924,7 +5922,9 @@
             "cliTag": "(CLI)",
             "agentsLoading": "Agenten werden geladen",
             "chatNotOnWindows": "Unter Windows noch kein Chat",
-            "chatUpdateRequired": "Chat: CLI aktualisieren"
+            "chatUpdateRequired": "Chat: CLI aktualisieren",
+            "terminalListWslStopped": "Diese WSL-Distribution ist gestoppt. Öffne ein Terminal, um sie zu starten und ihre Agenten aufzulisten.",
+            "agentListWslStopped": "Diese WSL-Distribution ist gestoppt. Ihre Agenten werden aufgelistet, sobald sie läuft."
           },
           "RecentTabSwitcher": {
             "329638ff6f": "Tab wechseln",
@@ -13608,9 +13608,9 @@
           "updaterNotStartedHelp": "Remote-Updates sind aus: Topo auf diesem Server hat seinen Updater nicht gestartet. Starte Topo dort neu und prüfe erneut, oder aktualisiere es auf dem Server.",
           "headlessServeHelp": "Remote-Updates sind aus: Dieser Server führt topo serve ohne Update-Supervisor aus und kann sich daher nicht selbst in einer neuen Version neu starten. Aktualisiere Topo auf dem Server und starte dann den Dienst neu.",
           "systemPackageHelp": "Remote-Updates sind aus: Topo wurde auf diesem Server über ein Systempaket oder einen anderen Installer installiert, der es auch aktualisieren muss. Aktualisiere es auf demselben Weg, zum Beispiel mit apt oder dnf bei einem .deb- oder .rpm-Paket.",
-          "disabledByHostPolicyHelp": "Remote-Updates sind deaktiviert. Der Administrator dieses Servers hat Topo-Updates ausgeschaltet.",
           "devBuildHelp": "Remote-Updates sind aus: Dieser Server führt einen Entwicklungs-Build aus. Aktualisiere ihn über seinen Quellcode-Checkout.",
-          "legacyHelp": "Remote-Updates sind für diesen Server nicht verfügbar. Topo auf dem Server-Host aktualisieren."
+          "legacyHelp": "Remote-Updates sind für diesen Server nicht verfügbar. Topo auf dem Server-Host aktualisieren.",
+          "disabledByHostPolicyHelp": "Remote-Updates sind deaktiviert. Der Administrator dieses Servers hat Topo-Updates ausgeschaltet."
         },
         "BrowserLinkRoutingSetting": {
           "description": "http(s)-Links aus ganz Topo im integrierten Browser von Topo öffnen. Anmeldeseiten und {{shortcut}} verwenden immer den Systembrowser.",
@@ -14283,7 +14283,6 @@
             "update": "Aktualisieren",
             "rollback": "Zurücksetzen",
             "recover": "Wiederherstellen",
-            "updating": "Wird aktualisiert…",
             "cancelStop": "Stoppen abbrechen",
             "confirmStop": "Server stoppen und entfernen",
             "keep": "Weiterlaufen lassen",
@@ -14303,7 +14302,8 @@
             "updateAnyway": "Trotzdem aktualisieren",
             "notNow": "Jetzt nicht",
             "forceUpdate": "Auf diesem Host laufen Terminals. Sie laufen während des Updates weiter, und ihre Bereiche verbinden sich erneut, wenn der Topo-Server neu startet.",
-            "forceUpdateUncounted": "Topo konnte die Terminals auf diesem Host nicht zählen. Das Update wird nur ausgeführt, wenn dort kein Terminal-Daemon läuft, und alle Terminals, die Topos Server selbst ausführt, werden beendet."
+            "forceUpdateUncounted": "Topo konnte die Terminals auf diesem Host nicht zählen. Das Update wird nur ausgeführt, wenn dort kein Terminal-Daemon läuft, und alle Terminals, die Topos Server selbst ausführt, werden beendet.",
+            "updating": "Wird aktualisiert…"
           },
           "description": "Topo installiert sich auf einem leeren SSH-Host und hält sich selbst aktuell.",
           "deploy": {
@@ -24661,13 +24661,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Offen halten",
-        "badge": "Worker",
         "bannerRunning": "Schließt {{minutes}} Min. nach Abschluss",
         "bannerFinished": "Abgeschlossen · schließt in {{countdown}}",
         "bannerFinishedStatus": "Worker abgeschlossen · schließt bald",
         "boundRunning": "Schließt mit {{worker}}",
         "boundFinished": "{{worker}} abgeschlossen · Schließt in {{countdown}}",
-        "boundFallbackName": "Worker"
+        "boundFallbackName": "Worker",
+        "badge": "Worker"
       }
     },
     "bots": {
@@ -26808,23 +26808,6 @@
       "skipOne": "{{name}} überspringen",
       "skipMany": "{{n}} Projekte überspringen"
     },
-    "repair": {
-      "action": "Reparieren",
-      "running": "Wird repariert …",
-      "startFirst": "Starte den WSL-Host und wähle dann erneut „Reparieren“.",
-      "confirm": "Die Reparatur stellt die Links dieser Worktrees schon vor dem Verschieben auf Linux-Pfade um. Bis das Projekt auf den {{distro}}-Host verschoben ist, können Git for Windows und Topo auf diesem Computer die Worktrees nicht verwenden. Git for Windows kann ihre Einträge später bereinigen. Jetzt wird nichts gelöscht.",
-      "confirmAction": "Für das Verschieben reparieren",
-      "gitTooOld": "Aktualisiere Git in {{distro}} auf Version 2.31 oder neuer (installiert ist {{version}}) und wähle dann erneut „Reparieren“.",
-      "windowsGitTooOld": "Aktualisiere Git for Windows auf Version 2.31 oder neuer (installiert ist {{version}}) und wähle dann erneut „Reparieren“.",
-      "blockedTitle": "Bei der Reparatur wurde nichts geändert",
-      "blockedMissing": "{{path}} (der Ordner fehlt)",
-      "blockedOutOfReach": "{{path}} (diese Git-Installation kann den Pfad nicht erreichen)",
-      "blockedOtherRepo": "{{path}} (im Ordner liegt jetzt ein Worktree eines anderen Repositorys)",
-      "blockedWindowsGit": "Alle Worktrees müssen reparierbar sein. Bei diesen ist das nicht möglich: {{list}}. Fehlt der Ordner eines Worktrees, führe im Projekt mit Git for Windows git worktree remove --force gefolgt vom Pfad des Worktrees aus. Prüfe in allen anderen Fällen dort die Ausgabe von git worktree list. Wähle dann erneut „Reparieren“.",
-      "blockedWslGit": "Alle Worktrees müssen reparierbar sein. Bei diesen ist das nicht möglich: {{list}}. Fehlt der Ordner eines Worktrees, führe im Projekt aus WSL heraus git worktree remove --force gefolgt vom Pfad des Worktrees aus. Prüfe in allen anderen Fällen dort die Ausgabe von git worktree list. Wähle dann erneut „Reparieren“.",
-      "done": "Worktree-Links repariert.",
-      "failed": "Topo konnte diese Worktrees nicht reparieren. Es wurde nichts gelöscht. Prüfe sie mit git worktree list und versuche es erneut."
-    },
     "title": "Projekte auf den {{distro}}-Host verschieben",
     "loading": "Projekte in {{distro}} werden geprüft…",
     "runningTitle": "Verschieben auf den {{distro}}-Host",
@@ -27025,6 +27008,9 @@
       "wsl1": "{{distro}} verwendet WSL 1 und kann keinen Topo-Host ausführen. Konvertiere die Distribution mit {{command}} und verschiebe die Projekte dann auf ihren Host oder entferne sie aus Topo.",
       "checkAgain": "Erneut prüfen"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (Topo kann nicht auf den Ordner zugreifen)"
+    },
     "offline": {
       "title": "Offline: von Windows aus geöffnet in {{distro}}",
       "why": "Topo öffnet WSL-Projekte nicht mehr von Windows aus. Verschiebe dieses Projekt auf den Host {{distro}}, um es weiter zu nutzen, oder entferne es aus Topo. Deine Dateien bleiben, wo sie sind.",
@@ -27034,9 +27020,6 @@
       "move": "Auf Host {{distro}} verschieben…",
       "remove": "Aus Topo entfernen…",
       "refusal": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Topo."
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (Topo kann nicht auf den Ordner zugreifen)"
     }
   },
   "onboarding": {
@@ -27480,11 +27463,11 @@
     "global": {
       "title": "Neue Projekte auf Windows-Laufwerken unter Windows ausführen",
       "why": "Neue Projekte, die du auf einem Windows-Laufwerk (wie C:\\) hinzufügst, laufen standardmäßig in WSL. Topo beendet die Unterstützung dafür, daher sorgt „Windows verwenden“ dafür, dass neue Projekte auf Windows-Laufwerken unter Windows laufen, wo sich Agenten eventuell neu anmelden müssen.",
-      "unaffected": "Bestehende Projekte behalten ihre jetzige Laufzeit. Projekte in WSL (\\\\wsl.localhost) sind nicht betroffen.",
       "useWindows": "Windows verwenden",
-      "dontAskAgain": "Nicht mehr fragen",
       "movedWorkspace": "Agents im Arbeitsbereich von {{name}} in {{from}} starten dann mit der Einrichtung von {{to}}; seine Terminals starten weiter in {{from}}.",
-      "movedWorkspaceFix": "Wenn du das nicht möchtest, stelle das Projekt vorher in den Einstellungen auf Windows oder auf seine eigene Distribution um."
+      "movedWorkspaceFix": "Wenn du das nicht möchtest, stelle das Projekt vorher in den Einstellungen auf Windows oder auf seine eigene Distribution um.",
+      "unaffected": "Bestehende Projekte behalten ihre jetzige Laufzeit. Projekte in WSL (\\\\wsl.localhost) sind nicht betroffen.",
+      "dontAskAgain": "Nicht mehr fragen"
     },
     "project": {
       "title": "{{name}} unter Windows ausführen",
@@ -27501,11 +27484,6 @@
       "wslFolder": "Ein Teil von {{name}} liegt in {{distro}}, daher kann das Projekt nicht als Ganzes zu Windows wechseln. Klone sein Repository vom Windows-Laufwerk nach {{distro}} oder entferne zuerst den WSL-Ordner aus dem Projekt.",
       "repairOneWay": "Reparieren lässt sich nicht rückgängig machen: Diese Arbeitsbereiche funktionieren danach nur noch mit Git für Windows."
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "Auf {{drive}} lassen, Agenten in {{distro}} ausführen",
-    "updateHost": "Topo in {{distro}} aktualisieren, um dort Agenten in einem Ordner auf einem Windows-Laufwerk auszuführen.",
-    "warning": "Nur für Agenten und Terminals. Quellcodeverwaltung, Worktrees und Branches bleiben im Windows-Eintrag. Änderungen aus Windows erscheinen beim Aktualisieren. Suche und Schnellöffnen können bei großen Ordnern langsam sein oder abbrechen. Git, das Agenten dort selbst ausführen, kann falsche Zeilenende-Änderungen melden und langsam sein."
   },
   "wslDriveUnc": {
     "label": "Speicherort",
@@ -27763,7 +27741,6 @@
       "agentNoCompletion": "Der Agent der Automatisierung hat keinen Abschluss gemeldet.",
       "watchTimedOut": "Topo hat die Überwachung dieser Ausführung nach 6 Stunden ohne Abschlusssignal beendet.",
       "wslDistroStopped": "Die WSL-Distribution {{distro}} ist gestoppt, daher hat dieser geplante Lauf sie nicht gestartet. Starte die Distribution oder nutze „Jetzt ausführen“; spätere Läufe finden statt, solange sie läuft.",
-      "wslBridgeOffline": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Topo.",
       "projectSetupState": {
         "notSetUp": "Das Projekt ist auf dem ausgewählten Automatisierungs-Host nicht eingerichtet.",
         "settingUp": "Das Projekt wird auf dem ausgewählten Automatisierungs-Host noch eingerichtet.",
@@ -27792,7 +27769,8 @@
       "newWorkspaceDidNotStart": "Der neue Arbeitsbereich und sein Agent sind nicht innerhalb von {{seconds}} s gestartet.",
       "chatDidNotTakeRun": "Der Chat des Agenten hat diesen Lauf nicht innerhalb von {{seconds}} s angenommen.",
       "terminalDidNotStart": "Das Terminal des Agenten ist nicht innerhalb von {{seconds}} s gestartet.",
-      "runCancelled": "Abgebrochen, bevor Topo das Ende dieses Laufs gesehen hat."
+      "runCancelled": "Abgebrochen, bevor Topo das Ende dieses Laufs gesehen hat.",
+      "wslBridgeOffline": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Topo."
     },
     "extraAgentArgs": {
       "errors": {
@@ -31299,37 +31277,6 @@
       "twiceDaily": "Zweimal täglich, um 8 und 13 Uhr",
       "mornings": "Jeden Morgen um 8 Uhr"
     },
-    "templateSkills": {
-      "nameWithFolder": "{{name}} ({{folder}})",
-      "prReviewChecklist": "PR-Checkliste",
-      "bugReproduction": "Fehler nachstellen",
-      "ciFailureTriage": "CI-Fehler einordnen",
-      "releaseReadiness": "Release-Vorbereitung",
-      "releaseNotesStyle": "Stil der Versionshinweise",
-      "dependencyUpgrade": "Abhängigkeiten aktualisieren",
-      "securityChecklist": "Sicherheitscheckliste",
-      "issueTriage": "Issues sichten",
-      "feedbackThemes": "Feedback-Themen",
-      "statusBrief": "Kurzer Statusbericht",
-      "specFormat": "Aufbau einer Spezifikation",
-      "incidentTimeline": "Vorfallsablauf",
-      "workspaceHygiene": "Arbeitsbereiche pflegen",
-      "lines": {
-        "pr-review-checklist": "Prüfe den Diff auf Verhaltensänderungen, fehlende Tests und riskante Änderungen. Gib zu jedem Befund die Fundstelle an.",
-        "bug-reproduction": "Halte die genauen Schritte zum Nachstellen des Fehlers fest, bevor du nach der Ursache suchst.",
-        "ci-failure-triage": "Unterscheide instabile Checks von echten Fehlern und Infrastrukturproblemen und finde den Commit, mit dem das Problem begonnen hat.",
-        "release-readiness": "Ermittle, was den Release blockiert, und liste Checks, Reviews und offene Blockaden auf.",
-        "release-notes-style": "Hinweise für Nutzer in den Kategorien neu, behoben, geändert. Lass Refactorings und Codenamen weg.",
-        "dependency-upgrade": "Aktualisiere jeweils eine Gruppe, lies das Änderungsprotokoll und führe die Tests aus. Öffne pro Gruppe einen Pull Request.",
-        "security-checklist": "Achte in Änderungen auf Geheimnisse, Injection-Schwachstellen, Authentifizierungsprüfungen und unsichere Standardeinstellungen.",
-        "issue-triage": "Vergib Labels, finde Duplikate und frage in einem Kommentar nach fehlenden Angaben zum Nachstellen.",
-        "feedback-themes": "Bündele Feedback nach Themen, ergänze Zahlen und kurze Zitate und verlinke vorhandene Issues.",
-        "status-brief": "Was sich geändert hat, was blockiert ist und was entschieden werden muss. In weniger als zehn Zeilen.",
-        "spec-format": "Eine einseitige Spezifikation mit Problem, Entscheidung, Umfang und offenen Fragen.",
-        "incident-timeline": "Halte Ereignisse mit Uhrzeit fest und entwirf danach einen Bericht ohne Schuldzuweisungen.",
-        "workspace-hygiene": "Woran du abgeschlossene oder aufgegebene Arbeitsbereiche erkennst und was du vor dem Entfernen prüfst."
-      }
-    },
     "google": {
       "turnOn": {
         "title": "Google für {{name}} aktivieren?",
@@ -31585,6 +31532,37 @@
           "now": "jetzt",
           "you": "Du"
         }
+      }
+    },
+    "templateSkills": {
+      "nameWithFolder": "{{name}} ({{folder}})",
+      "prReviewChecklist": "PR-Checkliste",
+      "bugReproduction": "Fehler nachstellen",
+      "ciFailureTriage": "CI-Fehler einordnen",
+      "releaseReadiness": "Release-Vorbereitung",
+      "releaseNotesStyle": "Stil der Versionshinweise",
+      "dependencyUpgrade": "Abhängigkeiten aktualisieren",
+      "securityChecklist": "Sicherheitscheckliste",
+      "issueTriage": "Issues sichten",
+      "feedbackThemes": "Feedback-Themen",
+      "statusBrief": "Kurzer Statusbericht",
+      "specFormat": "Aufbau einer Spezifikation",
+      "incidentTimeline": "Vorfallsablauf",
+      "workspaceHygiene": "Arbeitsbereiche pflegen",
+      "lines": {
+        "pr-review-checklist": "Prüfe den Diff auf Verhaltensänderungen, fehlende Tests und riskante Änderungen. Gib zu jedem Befund die Fundstelle an.",
+        "bug-reproduction": "Halte die genauen Schritte zum Nachstellen des Fehlers fest, bevor du nach der Ursache suchst.",
+        "ci-failure-triage": "Unterscheide instabile Checks von echten Fehlern und Infrastrukturproblemen und finde den Commit, mit dem das Problem begonnen hat.",
+        "release-readiness": "Ermittle, was den Release blockiert, und liste Checks, Reviews und offene Blockaden auf.",
+        "release-notes-style": "Hinweise für Nutzer in den Kategorien neu, behoben, geändert. Lass Refactorings und Codenamen weg.",
+        "dependency-upgrade": "Aktualisiere jeweils eine Gruppe, lies das Änderungsprotokoll und führe die Tests aus. Öffne pro Gruppe einen Pull Request.",
+        "security-checklist": "Achte in Änderungen auf Geheimnisse, Injection-Schwachstellen, Authentifizierungsprüfungen und unsichere Standardeinstellungen.",
+        "issue-triage": "Vergib Labels, finde Duplikate und frage in einem Kommentar nach fehlenden Angaben zum Nachstellen.",
+        "feedback-themes": "Bündele Feedback nach Themen, ergänze Zahlen und kurze Zitate und verlinke vorhandene Issues.",
+        "status-brief": "Was sich geändert hat, was blockiert ist und was entschieden werden muss. In weniger als zehn Zeilen.",
+        "spec-format": "Eine einseitige Spezifikation mit Problem, Entscheidung, Umfang und offenen Fragen.",
+        "incident-timeline": "Halte Ereignisse mit Uhrzeit fest und entwirf danach einen Bericht ohne Schuldzuweisungen.",
+        "workspace-hygiene": "Woran du abgeschlossene oder aufgegebene Arbeitsbereiche erkennst und was du vor dem Entfernen prüfst."
       }
     }
   },
@@ -32085,5 +32063,10 @@
     "plugins": {
       "unavailableOnPage": "Auf dieser Seite nicht verfügbar"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "Auf {{drive}} lassen, Agenten in {{distro}} ausführen",
+    "updateHost": "Topo in {{distro}} aktualisieren, um dort Agenten in einem Ordner auf einem Windows-Laufwerk auszuführen.",
+    "warning": "Nur für Agenten und Terminals. Quellcodeverwaltung, Worktrees und Branches bleiben im Windows-Eintrag. Änderungen aus Windows erscheinen beim Aktualisieren. Suche und Schnellöffnen können bei großen Ordnern langsam sein oder abbrechen. Git, das Agenten dort selbst ausführen, kann falsche Zeilenende-Änderungen melden und langsam sein."
   }
 }

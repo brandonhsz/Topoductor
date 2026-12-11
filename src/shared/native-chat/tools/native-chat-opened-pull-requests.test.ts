@@ -6,7 +6,7 @@ const OPENED_PR = [
   {
     provider: 'github',
     url: PR_URL,
-    slug: { owner: 'stablyai', repo: 'topo', host: 'github.com' },
+    slug: { owner: 'brandonhsz', repo: 'Topoductor', host: 'github.com' },
     number: 42
   }
 ]

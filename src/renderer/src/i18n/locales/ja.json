@@ -5118,10 +5118,10 @@
             "cliTag": "(CLI)",
             "terminalListNeedsServerUpdate": "ターミナル Agent を一覧表示するには、このサーバーの Topo を更新してください",
             "terminalListFailed": "このワークスペースのターミナル Agent を一覧表示できませんでした",
-            "terminalListWslStopped": "この WSL ディストリビューションは停止しています。ターミナルを開いて起動すると、Agent を一覧表示できます。",
-            "agentListWslStopped": "この WSL ディストリビューションは停止しています。起動すると Agent が一覧表示されます。",
             "chatNotOnWindows": "Windows ではまだチャットを利用できません",
-            "chatUpdateRequired": "チャットには CLI の更新が必要"
+            "chatUpdateRequired": "チャットには CLI の更新が必要",
+            "terminalListWslStopped": "この WSL ディストリビューションは停止しています。ターミナルを開いて起動すると、Agent を一覧表示できます。",
+            "agentListWslStopped": "この WSL ディストリビューションは停止しています。起動すると Agent が一覧表示されます。"
           },
           "RecentTabSwitcher": {
             "329638ff6f": "タブの切り替え",
@@ -12734,9 +12734,9 @@
           "updaterNotStartedHelp": "リモート更新はオフです：このサーバーの Topo はアップデーターを起動していません。サーバーで Topo を再起動してもう一度確認するか、サーバー上で更新してください。",
           "headlessServeHelp": "リモート更新はオフです：このサーバーは更新スーパーバイザーなしで topo serve を実行しているため、新しいバージョンで自動的に再起動できません。サーバーで Topo を更新してから、サービスを再起動してください。",
           "systemPackageHelp": "リモート更新はオフです：このサーバーの Topo はシステムパッケージまたは別のインストーラーでインストールされており、そちらで更新する必要があります。インストールしたときと同じ方法で更新してください（.deb や .rpm なら apt や dnf など）。",
-          "disabledByHostPolicyHelp": "リモート更新は無効です。このサーバーの管理者が Topo の更新を無効にしました。",
           "devBuildHelp": "リモート更新はオフです：このサーバーは開発ビルドを実行しています。ソースチェックアウトから更新してください。",
-          "legacyHelp": "このサーバーではリモート更新を利用できません。サーバー上で Topo を更新してください。"
+          "legacyHelp": "このサーバーではリモート更新を利用できません。サーバー上で Topo を更新してください。",
+          "disabledByHostPolicyHelp": "リモート更新は無効です。このサーバーの管理者が Topo の更新を無効にしました。"
         },
         "BrowserLinkRoutingSetting": {
           "description": "Topo 内のあらゆる場所の http(s) リンクを組み込みブラウザで開きます。サインインページと {{shortcut}} は常にシステムブラウザを使用します。",
@@ -13495,7 +13495,6 @@
             "update": "更新",
             "rollback": "ロールバック",
             "recover": "回復",
-            "updating": "更新中…",
             "cancelStop": "停止をキャンセル",
             "confirmStop": "サーバーを停止して削除",
             "keep": "実行を継続",
@@ -13515,7 +13514,8 @@
             "updateAnyway": "それでも更新",
             "notNow": "後で",
             "forceUpdate": "このホストでターミナルが実行中です。更新中も実行は続き、Topo のサーバーが再起動するとペインが再接続されます。",
-            "forceUpdateUncounted": "Topo はこのホスト上のターミナルを数えられませんでした。更新は、そこでターミナルデーモンが動作していない場合にのみ実行され、Topo のサーバー自体が実行しているターミナルは終了します。"
+            "forceUpdateUncounted": "Topo はこのホスト上のターミナルを数えられませんでした。更新は、そこでターミナルデーモンが動作していない場合にのみ実行され、Topo のサーバー自体が実行しているターミナルは終了します。",
+            "updating": "更新中…"
           },
           "description": "Topo は空の SSH ホストに自身をインストールし、常に最新の状態を保ちます。",
           "deploy": {
@@ -23599,13 +23599,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "開いたままにする",
-        "badge": "ワーカー",
         "bannerRunning": "完了の{{minutes}}分後に閉じます",
         "bannerFinished": "完了 · {{countdown}}後に閉じます",
         "bannerFinishedStatus": "ワーカーが完了 · まもなく閉じます",
         "boundRunning": "{{worker}} と一緒に閉じます",
         "boundFinished": "{{worker}} が完了しました · {{countdown}} 後に閉じます",
-        "boundFallbackName": "そのワーカー"
+        "boundFallbackName": "そのワーカー",
+        "badge": "ワーカー"
       }
     },
     "bots": {
@@ -26782,11 +26782,11 @@
     "global": {
       "title": "Windows ドライブ上の新規プロジェクトを Windows で実行する",
       "why": "Windows ドライブ（C:\\ など）に追加する新規プロジェクトは、既定で WSL で実行されます。Topo はこのサポートを終了するため、「Windows を使う」を選ぶと Windows ドライブ上の新規プロジェクトは Windows で実行されます。Windows では Agent の再サインインが必要になる場合があります。",
-      "unaffected": "既存のプロジェクトは現在のランタイムのままです。WSL 内（\\\\wsl.localhost）のプロジェクトには影響しません。",
       "useWindows": "Windows を使う",
-      "dontAskAgain": "今後表示しない",
       "movedWorkspace": "{{from}} にある {{name}} のワークスペースの Agent は {{to}} の設定で起動します。ターミナルは引き続き {{from}} で起動します。",
-      "movedWorkspaceFix": "そうしたくない場合は、先に設定でそのプロジェクトを Windows か独自のディストリビューションに設定してください。"
+      "movedWorkspaceFix": "そうしたくない場合は、先に設定でそのプロジェクトを Windows か独自のディストリビューションに設定してください。",
+      "unaffected": "既存のプロジェクトは現在のランタイムのままです。WSL 内（\\\\wsl.localhost）のプロジェクトには影響しません。",
+      "dontAskAgain": "今後表示しない"
     },
     "project": {
       "title": "{{name}} を Windows で実行",
@@ -26803,11 +26803,6 @@
       "wslFolder": "{{name}} の一部が {{distro}} 内にあるため、プロジェクト全体を Windows に切り替えられません。Windows ドライブのリポジトリを {{distro}} にクローンするか、先に WSL フォルダーをプロジェクトから削除してください。",
       "repairOneWay": "修復は元に戻せません。修復後、これらのワークスペースは Git for Windows でのみ動作します。"
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "{{drive}} に置いたまま、{{distro}} で Agent を実行",
-    "updateHost": "Windows ドライブ上のフォルダーで Agent を実行するには、{{distro}} の Topo を更新してください。",
-    "warning": "Agent とターミナル専用です。ソース管理、ワークツリー、ブランチは Windows 側の項目に残ります。Windows 側での編集は更新時に反映されます。大きなフォルダーでは検索とクイックオープンが遅くなったり、タイムアウトしたりすることがあります。 Agent がそこで自ら実行する Git は、誤った改行コードの変更を報告したり、遅くなったりすることがあります。"
   },
   "wslDriveUnc": {
     "label": "場所",
@@ -27162,23 +27157,6 @@
       "skipOne": "{{name}}をスキップ",
       "skipMany": "{{n}}件のプロジェクトをスキップ"
     },
-    "repair": {
-      "action": "修復",
-      "running": "修復中…",
-      "startFirst": "WSL ホストを起動してから、もう一度「修復」を選択してください。",
-      "confirm": "修復すると、移動に先立ってこれらのワークツリーのリンク先が Linux パスに変わります。このプロジェクトが {{distro}} ホストに移動するまでは、このコンピューターの Git for Windows と Topo からこれらのワークツリーを使用できません。後で Git for Windows がワークツリーの記録を整理して削除する可能性があります。今は何も削除されません。",
-      "confirmAction": "移動に備えて修復",
-      "gitTooOld": "{{distro}} 内の Git を 2.31 以降に更新し（現在のバージョンは {{version}}）、もう一度「修復」を選択してください。",
-      "windowsGitTooOld": "Git for Windows を 2.31 以降に更新し（現在のバージョンは {{version}}）、もう一度「修復」を選択してください。",
-      "blockedTitle": "修復による変更はありません",
-      "blockedMissing": "{{path}}（フォルダーがなくなっています）",
-      "blockedOutOfReach": "{{path}}（この Git からパスにアクセスできません）",
-      "blockedOtherRepo": "{{path}}（現在、このフォルダーには別のリポジトリのワークツリーがあります）",
-      "blockedWindowsGit": "すべてのワークツリーが修復可能である必要があります。次のワークツリーは修復できません。{{list}}。フォルダーがなくなったものは、プロジェクト内で Git for Windows を使い、git worktree remove --force の後にそのパスを指定して実行してください。それ以外は、同じ場所で git worktree list の出力を確認してください。その後、もう一度「修復」を選択してください。",
-      "blockedWslGit": "すべてのワークツリーが修復可能である必要があります。次のワークツリーは修復できません。{{list}}。フォルダーがなくなったものは、WSL からプロジェクト内で git worktree remove --force の後にそのパスを指定して実行してください。それ以外は、同じ場所で git worktree list の出力を確認してください。その後、もう一度「修復」を選択してください。",
-      "done": "ワークツリーのリンクを修復しました。",
-      "failed": "Topo はこれらのワークツリーを修復できませんでした。何も削除されていません。git worktree list で確認してから、もう一度お試しください。"
-    },
     "title": "プロジェクトを {{distro}} ホストへ移動",
     "loading": "{{distro}} 内のプロジェクトを確認しています…",
     "runningTitle": "{{distro}} ホストへ移動しています",
@@ -27379,6 +27357,9 @@
       "wsl1": "{{distro}} は WSL 1 を使用しているため、Topo ホストを実行できません。{{command}} で変換してからプロジェクトをホストに移動するか、Topo から削除してください。",
       "checkAgain": "再確認"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (Topo がフォルダーにアクセスできません)"
+    },
     "offline": {
       "title": "オフライン: {{distro}} で Windows から開いています",
       "why": "Topo は WSL プロジェクトを Windows から開かなくなりました。引き続き使うには、このプロジェクトを {{distro}} ホストに移動するか、Topo から削除してください。ファイルはそのまま残ります。",
@@ -27388,9 +27369,6 @@
       "move": "{{distro}} ホストに移動…",
       "remove": "Topo から削除…",
       "refusal": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Topo から削除してください。"
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (Topo がフォルダーにアクセスできません)"
     }
   },
   "automations": {
@@ -27421,7 +27399,6 @@
       "agentInterrupted": "この実行が完了する前に Agent が中断されました。",
       "watchTimedOut": "完了シグナルがないまま 6 時間が経過したため、Topo はこの実行の監視を終了しました。",
       "wslDistroStopped": "WSL ディストリビューション {{distro}} が停止しているため、このスケジュール実行では起動しませんでした。ディストリビューションを起動するか、「今すぐ実行」を使ってください。起動中は以降の実行が行われます。",
-      "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Topo から削除してください。",
       "projectSetupState": {
         "notSetUp": "選択したオートメーションのホストでは、プロジェクトがセットアップされていません。",
         "settingUp": "選択したオートメーションのホストで、プロジェクトをまだセットアップ中です。",
@@ -27449,7 +27426,8 @@
       "newWorkspaceDidNotStart": "新しいワークスペースとその Agent が {{seconds}} 秒以内に開始しませんでした。",
       "chatDidNotTakeRun": "Agent のチャットが {{seconds}} 秒以内にこの実行を受け取りませんでした。",
       "terminalDidNotStart": "Agent のターミナルが {{seconds}} 秒以内に開始しませんでした。",
-      "runCancelled": "Topo が完了を確認する前にキャンセルされました。"
+      "runCancelled": "Topo が完了を確認する前にキャンセルされました。",
+      "wslBridgeOffline": "Windows から開いている {{distro}} のプロジェクトはオフラインです。{{distro}} ホストに移動するか、Topo から削除してください。"
     },
     "extraAgentArgs": {
       "errors": {
@@ -31062,37 +31040,6 @@
       "twiceDaily": "1 日 2 回、8:00 と 13:00",
       "mornings": "毎朝 8:00"
     },
-    "templateSkills": {
-      "nameWithFolder": "{{name}}（{{folder}}）",
-      "prReviewChecklist": "PR のレビューチェックリスト",
-      "bugReproduction": "バグの再現",
-      "ciFailureTriage": "CI の失敗の切り分け",
-      "releaseReadiness": "リリース準備",
-      "releaseNotesStyle": "リリースノートの書き方",
-      "dependencyUpgrade": "依存関係のアップグレード",
-      "securityChecklist": "セキュリティチェックリスト",
-      "issueTriage": "Issue の振り分け",
-      "feedbackThemes": "フィードバックのテーマ整理",
-      "statusBrief": "進捗の要約",
-      "specFormat": "仕様書の形式",
-      "incidentTimeline": "インシデントのタイムライン",
-      "workspaceHygiene": "ワークスペースの整理基準",
-      "lines": {
-        "pr-review-checklist": "差分を読み、挙動の変化、不足しているテスト、リスクのある変更を確認し、指摘ごとに該当箇所を示します。",
-        "bug-reproduction": "原因を調べる前に、バグを再現できる正確な手順を記録します。",
-        "ci-failure-triage": "結果が不安定なチェックと実際の障害、インフラの不具合を切り分け、発端となったコミットを特定します。",
-        "release-readiness": "リリースを妨げるチェック、レビュー、未解決のブロッカーを特定し、一覧にします。",
-        "release-notes-style": "ユーザー向けに新機能、修正、変更を記載し、リファクタリングとコードネームは省きます。",
-        "dependency-upgrade": "グループごとにアップグレードし、変更履歴を読んでテストを実行します。PR はグループごとに 1 件です。",
-        "security-checklist": "変更に含まれるシークレット、インジェクション、認証チェック、安全でないデフォルト設定を確認します。",
-        "issue-triage": "ラベルを付け、重複を探し、不足している再現情報は 1 件のコメントにまとめて尋ねます。",
-        "feedback-themes": "フィードバックをテーマ別にまとめ、件数、短い引用、既存の Issue へのリンクを添えます。",
-        "status-brief": "変更点、進行を妨げている問題、判断が必要な事項を 10 行未満でまとめます。",
-        "spec-format": "課題、決定事項、対象範囲、未解決の疑問点を 1 ページにまとめます。",
-        "incident-timeline": "時刻付きで経過を記録し、個人の責任を追及しない報告書を下書きします。",
-        "workspace-hygiene": "作業の完了や放置を見分ける基準と、ワークスペースを削除する前の確認事項です。"
-      }
-    },
     "google": {
       "turnOn": {
         "title": "{{name}} の Google をオンにしますか？",
@@ -31348,6 +31295,37 @@
           "now": "たった今",
           "you": "あなた"
         }
+      }
+    },
+    "templateSkills": {
+      "nameWithFolder": "{{name}}（{{folder}}）",
+      "prReviewChecklist": "PR のレビューチェックリスト",
+      "bugReproduction": "バグの再現",
+      "ciFailureTriage": "CI の失敗の切り分け",
+      "releaseReadiness": "リリース準備",
+      "releaseNotesStyle": "リリースノートの書き方",
+      "dependencyUpgrade": "依存関係のアップグレード",
+      "securityChecklist": "セキュリティチェックリスト",
+      "issueTriage": "Issue の振り分け",
+      "feedbackThemes": "フィードバックのテーマ整理",
+      "statusBrief": "進捗の要約",
+      "specFormat": "仕様書の形式",
+      "incidentTimeline": "インシデントのタイムライン",
+      "workspaceHygiene": "ワークスペースの整理基準",
+      "lines": {
+        "pr-review-checklist": "差分を読み、挙動の変化、不足しているテスト、リスクのある変更を確認し、指摘ごとに該当箇所を示します。",
+        "bug-reproduction": "原因を調べる前に、バグを再現できる正確な手順を記録します。",
+        "ci-failure-triage": "結果が不安定なチェックと実際の障害、インフラの不具合を切り分け、発端となったコミットを特定します。",
+        "release-readiness": "リリースを妨げるチェック、レビュー、未解決のブロッカーを特定し、一覧にします。",
+        "release-notes-style": "ユーザー向けに新機能、修正、変更を記載し、リファクタリングとコードネームは省きます。",
+        "dependency-upgrade": "グループごとにアップグレードし、変更履歴を読んでテストを実行します。PR はグループごとに 1 件です。",
+        "security-checklist": "変更に含まれるシークレット、インジェクション、認証チェック、安全でないデフォルト設定を確認します。",
+        "issue-triage": "ラベルを付け、重複を探し、不足している再現情報は 1 件のコメントにまとめて尋ねます。",
+        "feedback-themes": "フィードバックをテーマ別にまとめ、件数、短い引用、既存の Issue へのリンクを添えます。",
+        "status-brief": "変更点、進行を妨げている問題、判断が必要な事項を 10 行未満でまとめます。",
+        "spec-format": "課題、決定事項、対象範囲、未解決の疑問点を 1 ページにまとめます。",
+        "incident-timeline": "時刻付きで経過を記録し、個人の責任を追及しない報告書を下書きします。",
+        "workspace-hygiene": "作業の完了や放置を見分ける基準と、ワークスペースを削除する前の確認事項です。"
       }
     }
   },
@@ -31661,5 +31639,10 @@
     "plugins": {
       "unavailableOnPage": "このページでは使用できません"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "{{drive}} に置いたまま、{{distro}} で Agent を実行",
+    "updateHost": "Windows ドライブ上のフォルダーで Agent を実行するには、{{distro}} の Topo を更新してください。",
+    "warning": "Agent とターミナル専用です。ソース管理、ワークツリー、ブランチは Windows 側の項目に残ります。Windows 側での編集は更新時に反映されます。大きなフォルダーでは検索とクイックオープンが遅くなったり、タイムアウトしたりすることがあります。 Agent がそこで自ら実行する Git は、誤った改行コードの変更を報告したり、遅くなったりすることがあります。"
   }
 }

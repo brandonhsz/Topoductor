@@ -5154,8 +5154,6 @@
             "8dea9b5cdf": "没有启用代理",
             "terminalListNeedsServerUpdate": "更新此服务器上的 Topo 以列出终端智能体",
             "terminalListFailed": "无法列出此工作区的终端智能体",
-            "terminalListWslStopped": "此 WSL 发行版已停止。打开终端以启动它并列出其智能体。",
-            "agentListWslStopped": "此 WSL 发行版已停止。它运行后将列出其智能体。",
             "chatNotInstalled": "未安装",
             "chatInstallRequired": "需要安装",
             "startChat": "与 {{value0}} 开始聊天",
@@ -5168,7 +5166,9 @@
             "cliTag": "（CLI）",
             "chatNotOverSsh": "SSH 下不支持聊天",
             "chatNotOnWindows": "Windows 暂不支持聊天",
-            "chatUpdateRequired": "更新 CLI 以使用聊天"
+            "chatUpdateRequired": "更新 CLI 以使用聊天",
+            "terminalListWslStopped": "此 WSL 发行版已停止。打开终端以启动它并列出其智能体。",
+            "agentListWslStopped": "此 WSL 发行版已停止。它运行后将列出其智能体。"
           },
           "RecentTabSwitcher": {
             "329638ff6f": "切换选项卡",
@@ -12804,9 +12804,9 @@
           "updaterNotStartedHelp": "远程更新已关闭：此服务器上的 Topo 尚未启动更新程序。请在服务器上重启 Topo 后再检查一次，或直接在服务器上更新。",
           "headlessServeHelp": "远程更新已关闭：此服务器运行 topo serve 时没有更新监督程序，因此无法自行以新版本重启。请在服务器上更新 Topo，然后重启其服务。",
           "systemPackageHelp": "远程更新已关闭：此服务器上的 Topo 是通过系统软件包或其他安装程序安装的，必须由它来更新。请按安装时的方式更新，例如 .deb 或 .rpm 使用 apt 或 dnf。",
-          "disabledByHostPolicyHelp": "远程更新已关闭。此服务器的管理员关闭了 Topo 更新。",
           "devBuildHelp": "远程更新已关闭：此服务器运行的是开发版本。请从其源码目录更新。",
-          "legacyHelp": "此服务器无法远程更新，请在服务器主机上更新 Topo"
+          "legacyHelp": "此服务器无法远程更新，请在服务器主机上更新 Topo",
+          "disabledByHostPolicyHelp": "远程更新已关闭。此服务器的管理员关闭了 Topo 更新。"
         },
         "BrowserLinkRoutingSetting": {
           "description": "在 Topo 内置浏览器中打开 Topo 各处的 http(s) 链接。登录页面和 {{shortcut}} 始终使用系统浏览器",
@@ -13560,7 +13560,6 @@
             "update": "更新",
             "rollback": "回滚",
             "recover": "恢复",
-            "updating": "正在更新…",
             "cancelStop": "取消停止",
             "confirmStop": "停止并移除服务器",
             "keep": "保持运行",
@@ -13580,7 +13579,8 @@
             "updateAnyway": "仍然更新",
             "notNow": "暂不",
             "forceUpdate": "此主机上有终端正在运行。更新期间它们会继续运行，Topo 服务器重启后其窗格会重新连接",
-            "forceUpdateUncounted": "Topo 无法统计此主机上的终端数量。只有在该主机上没有终端守护进程运行时才会继续更新，且由 Topo 服务器自身运行的终端都会结束"
+            "forceUpdateUncounted": "Topo 无法统计此主机上的终端数量。只有在该主机上没有终端守护进程运行时才会继续更新，且由 Topo 服务器自身运行的终端都会结束",
+            "updating": "正在更新…"
           },
           "description": "Topo 会将自身安装到空的 SSH 主机上，并自动保持最新",
           "deploy": {
@@ -23689,13 +23689,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "保持打开",
-        "badge": "工作代理",
         "bannerRunning": "完成后 {{minutes}} 分钟关闭",
         "bannerFinished": "已完成 · {{countdown}}后关闭",
         "bannerFinishedStatus": "工作代理已完成 · 即将关闭",
         "boundRunning": "随 {{worker}} 一同关闭",
         "boundFinished": "{{worker}} 已完成 · {{countdown}}后关闭",
-        "boundFallbackName": "其工作者"
+        "boundFallbackName": "其工作者",
+        "badge": "工作代理"
       }
     },
     "wslHostMark": {
@@ -27217,23 +27217,6 @@
       "skipOne": "跳过 {{name}}",
       "skipMany": "跳过 {{n}} 个项目"
     },
-    "repair": {
-      "action": "修复",
-      "running": "正在修复…",
-      "startFirst": "请先启动 WSL 主机，再选择“修复”。",
-      "confirm": "修复会在移动前将这些工作树的链接改为指向 Linux 路径。在此项目移到 {{distro}} 主机前，Git for Windows 和此电脑上的 Topo 都无法使用这些工作树。Git for Windows 之后可能会清理其记录。此次修复不会删除任何内容。",
-      "confirmAction": "为移动修复",
-      "gitTooOld": "请将 {{distro}} 内的 Git 更新到 2.31 或更高版本（当前版本为 {{version}}），再选择“修复”。",
-      "windowsGitTooOld": "请将 Git for Windows 更新到 2.31 或更高版本（当前版本为 {{version}}），再选择“修复”。",
-      "blockedTitle": "修复未做任何更改",
-      "blockedMissing": "{{path}}（文件夹已不存在）",
-      "blockedOutOfReach": "{{path}}（此 Git 无法访问该路径）",
-      "blockedOtherRepo": "{{path}}（文件夹中现在是另一仓库的工作树）",
-      "blockedWindowsGit": "只有所有工作树都可修复时才能继续。以下工作树无法修复：{{list}}。若工作树的文件夹已不存在，请在项目目录中用 Git for Windows 执行 git worktree remove --force，命令后加上该工作树路径。其他情况请在同一目录查看 git worktree list 的输出。然后再次选择“修复”。",
-      "blockedWslGit": "只有所有工作树都可修复时才能继续。以下工作树无法修复：{{list}}。若工作树的文件夹已不存在，请在 WSL 的项目目录中执行 git worktree remove --force，命令后加上该工作树路径。其他情况请在同一目录查看 git worktree list 的输出。然后再次选择“修复”。",
-      "done": "工作树链接已修复。",
-      "failed": "Topo 无法修复这些工作树。未删除任何内容。请用 git worktree list 检查后重试。"
-    },
     "title": "将项目移到 {{distro}} 主机",
     "loading": "正在检查 {{distro}} 中的项目…",
     "runningTitle": "正在移到 {{distro}} 主机",
@@ -27434,6 +27417,9 @@
       "wsl1": "{{distro}} 使用 WSL 1，无法运行 Topo 主机。请用 {{command}} 转换，然后把项目移到它的主机，或从 Topo 中移除。",
       "checkAgain": "再次检查"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}}（Topo 无法访问其文件夹）"
+    },
     "offline": {
       "title": "离线：在 {{distro}} 中从 Windows 打开",
       "why": "Topo 不再从 Windows 打开 WSL 项目。要继续使用，请将此项目移到 {{distro}} 主机，或将其从 Topo 中移除。你的文件会保留在原处。",
@@ -27443,9 +27429,6 @@
       "move": "移到 {{distro}} 主机…",
       "remove": "从 Topo 中移除…",
       "refusal": "从 Windows 打开的 {{distro}} 项目已离线。请将它们移到 {{distro}} 主机，或从 Topo 中移除。"
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}}（Topo 无法访问其文件夹）"
     }
   },
   "automations": {
@@ -27476,7 +27459,6 @@
       "agentNoCompletion": "自动化智能体未报告完成",
       "watchTimedOut": "6 小时内未收到完成信号，Topo 已停止监视此次运行",
       "wslDistroStopped": "WSL 发行版 {{distro}} 已停止，因此本次计划运行没有启动它。请启动该发行版或使用“立即运行”；它运行期间，后续运行会照常进行",
-      "wslBridgeOffline": "从 Windows 打开的 {{distro}} 项目已离线。请将它们移到 {{distro}} 主机，或从 Topo 中移除。",
       "projectSetupState": {
         "notSetUp": "项目尚未在所选自动化主机上完成设置",
         "settingUp": "项目仍在所选自动化主机上进行设置",
@@ -27504,7 +27486,8 @@
       "newWorkspaceDidNotStart": "新工作区及其代理未在 {{seconds}} 秒内启动。",
       "chatDidNotTakeRun": "代理的聊天未在 {{seconds}} 秒内接收此运行。",
       "terminalDidNotStart": "代理的终端未在 {{seconds}} 秒内启动。",
-      "runCancelled": "在 Topo 确认其完成之前已取消。"
+      "runCancelled": "在 Topo 确认其完成之前已取消。",
+      "wslBridgeOffline": "从 Windows 打开的 {{distro}} 项目已离线。请将它们移到 {{distro}} 主机，或从 Topo 中移除。"
     },
     "extraAgentArgs": {
       "errors": {
@@ -31448,11 +31431,11 @@
     "global": {
       "title": "在 Windows 上运行 Windows 驱动器上的新项目",
       "why": "你在 Windows 驱动器（如 C:\\）上添加的新项目默认在 WSL 中运行。Topo 将停止支持这种方式，因此选择“使用 Windows”后，Windows 驱动器上的新项目将在 Windows 上运行，Agent 可能需要你重新登录。",
-      "unaffected": "现有项目保持当前的运行时。WSL 内（\\\\wsl.localhost）的项目不受影响。",
       "useWindows": "使用 Windows",
-      "dontAskAgain": "不再询问",
       "movedWorkspace": "{{name}} 在 {{from}} 中的工作区里的智能体将使用 {{to}} 的配置启动；其终端仍在 {{from}} 中启动。",
-      "movedWorkspaceFix": "如果不希望这样，请先在设置中将该项目设为 Windows 或它自己的发行版。"
+      "movedWorkspaceFix": "如果不希望这样，请先在设置中将该项目设为 Windows 或它自己的发行版。",
+      "unaffected": "现有项目保持当前的运行时。WSL 内（\\\\wsl.localhost）的项目不受影响。",
+      "dontAskAgain": "不再询问"
     },
     "project": {
       "title": "在 Windows 上运行 {{name}}",
@@ -31469,11 +31452,6 @@
       "wslFolder": "{{name}} 的一部分位于 {{distro}} 中，因此无法整体切换到 Windows。请将其 Windows 驱动器上的仓库克隆到 {{distro}}，或先从项目中移除该 WSL 文件夹。",
       "repairOneWay": "修复无法撤销：之后这些工作区只能与 Git for Windows 配合使用。"
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "保留在 {{drive}}，在 {{distro}} 中运行智能体",
-    "updateHost": "请更新 {{distro}} 中的 Topo，以便在 Windows 驱动器上的文件夹中运行智能体。",
-    "warning": "仅用于智能体和终端。源代码管理、工作树和分支保留在 Windows 条目中。在 Windows 中所做的编辑会在刷新时显示。在大型文件夹中，搜索和快速打开可能较慢或超时。 智能体在那里自行运行的 Git 可能会报告错误的换行符更改，并且速度较慢。"
   },
   "wslDriveUnc": {
     "label": "位置",
@@ -31809,5 +31787,10 @@
     "plugins": {
       "unavailableOnPage": "在此页面不可用"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "保留在 {{drive}}，在 {{distro}} 中运行智能体",
+    "updateHost": "请更新 {{distro}} 中的 Topo，以便在 Windows 驱动器上的文件夹中运行智能体。",
+    "warning": "仅用于智能体和终端。源代码管理、工作树和分支保留在 Windows 条目中。在 Windows 中所做的编辑会在刷新时显示。在大型文件夹中，搜索和快速打开可能较慢或超时。 智能体在那里自行运行的 Git 可能会报告错误的换行符更改，并且速度较慢。"
   }
 }

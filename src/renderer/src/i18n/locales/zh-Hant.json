@@ -5898,8 +5898,6 @@
             "8dea9b5cdf": "沒有啟用代理程式",
             "terminalListNeedsServerUpdate": "更新此伺服器上的 Topo，以列出終端機代理程式",
             "terminalListFailed": "無法列出此工作區的終端機代理程式",
-            "terminalListWslStopped": "此 WSL 發行版已停止。開啟終端機以啟動它並列出其代理程式。",
-            "agentListWslStopped": "此 WSL 發行版已停止。它執行後將列出其代理程式。",
             "chatNotInstalled": "未安裝",
             "chatInstallRequired": "需要安裝",
             "chatNotOverSsh": "SSH 連線不支援聊天",
@@ -5912,7 +5910,9 @@
             "cliTag": "(CLI)",
             "agentsLoading": "正在載入代理程式",
             "chatNotOnWindows": "Windows 尚不支援聊天",
-            "chatUpdateRequired": "更新 CLI 以使用聊天"
+            "chatUpdateRequired": "更新 CLI 以使用聊天",
+            "terminalListWslStopped": "此 WSL 發行版已停止。開啟終端機以啟動它並列出其代理程式。",
+            "agentListWslStopped": "此 WSL 發行版已停止。它執行後將列出其代理程式。"
           },
           "RecentTabSwitcher": {
             "329638ff6f": "切換分頁",
@@ -13497,9 +13497,9 @@
           "updaterNotStartedHelp": "遠端更新已關閉：此伺服器上的 Topo 尚未啟動更新程式。請在伺服器上重新啟動 Topo 後再檢查一次，或直接在伺服器上更新。",
           "headlessServeHelp": "遠端更新已關閉：此伺服器執行 topo serve 時沒有更新監督程式，因此無法自行以新版本重新啟動。請在伺服器上更新 Topo，然後重新啟動其服務。",
           "systemPackageHelp": "遠端更新已關閉：此伺服器上的 Topo 是透過系統套件或其他安裝程式安裝的，必須由它來更新。請用安裝時的方式更新，例如 .deb 或 .rpm 使用 apt 或 dnf。",
-          "disabledByHostPolicyHelp": "遠端更新已關閉。此伺服器的管理員已關閉 Topo 更新。",
           "devBuildHelp": "遠端更新已關閉：此伺服器執行的是開發版本。請從其原始碼目錄更新。",
-          "legacyHelp": "此伺服器無法遠端更新。請在伺服器主機上更新 Topo。"
+          "legacyHelp": "此伺服器無法遠端更新。請在伺服器主機上更新 Topo。",
+          "disabledByHostPolicyHelp": "遠端更新已關閉。此伺服器的管理員已關閉 Topo 更新。"
         },
         "BrowserLinkRoutingSetting": {
           "description": "在 Topo 內建瀏覽器中開啟 Topo 各處的 http(s) 連結。登入頁面和 {{shortcut}} 始終使用系統瀏覽器。",
@@ -14163,7 +14163,6 @@
             "update": "更新",
             "rollback": "回復舊版",
             "recover": "恢復",
-            "updating": "正在更新…",
             "cancelStop": "取消停止",
             "confirmStop": "停止並移除伺服器",
             "keep": "保持執行",
@@ -14183,7 +14182,8 @@
             "updateAnyway": "仍要更新",
             "notNow": "暫時不要",
             "forceUpdate": "此主機上有終端機正在執行。更新期間會持續執行，Topo 伺服器重新啟動後，終端機窗格會重新連線。",
-            "forceUpdateUncounted": "Topo 無法計算此主機上的終端機數量。只有在該處沒有執行終端機常駐程式時才會進行更新，且由 Topo 伺服器自行執行的終端機都會結束。"
+            "forceUpdateUncounted": "Topo 無法計算此主機上的終端機數量。只有在該處沒有執行終端機常駐程式時才會進行更新，且由 Topo 伺服器自行執行的終端機都會結束。",
+            "updating": "正在更新…"
           },
           "description": "Topo 會在空白的 SSH 主機上自行安裝，並自動保持最新版本。",
           "deploy": {
@@ -24357,13 +24357,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "保持開啟",
-        "badge": "工作者",
         "bannerRunning": "完成後 {{minutes}} 分鐘關閉",
         "bannerFinished": "已完成 · {{countdown}}後關閉",
         "bannerFinishedStatus": "工作者已完成 · 即將關閉",
         "boundRunning": "會隨 {{worker}} 一併關閉",
         "boundFinished": "{{worker}} 已完成 · {{countdown}}後關閉",
-        "boundFallbackName": "其工作者"
+        "boundFallbackName": "其工作者",
+        "badge": "工作者"
       }
     },
     "bots": {
@@ -26922,11 +26922,11 @@
     "global": {
       "title": "在 Windows 上執行 Windows 磁碟機上的新專案",
       "why": "你在 Windows 磁碟機（如 C:\\）上新增的新專案預設在 WSL 中執行。Topo 將停止支援這種方式，因此選擇「使用 Windows」後，Windows 磁碟機上的新專案將在 Windows 上執行，Agent 可能需要你重新登入。",
-      "unaffected": "現有專案保持目前的執行環境。WSL 內（\\\\wsl.localhost）的專案不受影響。",
       "useWindows": "使用 Windows",
-      "dontAskAgain": "不再詢問",
       "movedWorkspace": "{{name}} 在 {{from}} 中的工作區裡的代理程式將使用 {{to}} 的設定啟動；其終端機仍在 {{from}} 中啟動。",
-      "movedWorkspaceFix": "如果不希望這樣，請先在設定中將該專案設為 Windows 或它自己的發行版。"
+      "movedWorkspaceFix": "如果不希望這樣，請先在設定中將該專案設為 Windows 或它自己的發行版。",
+      "unaffected": "現有專案保持目前的執行環境。WSL 內（\\\\wsl.localhost）的專案不受影響。",
+      "dontAskAgain": "不再詢問"
     },
     "project": {
       "title": "在 Windows 上執行 {{name}}",
@@ -26943,11 +26943,6 @@
       "wslFolder": "{{name}} 的一部分位於 {{distro}} 中，因此無法整體切換到 Windows。請將其 Windows 磁碟機上的存放庫複製到 {{distro}}，或先從專案中移除該 WSL 資料夾。",
       "repairOneWay": "修復無法復原：之後這些工作區只能搭配 Git for Windows 使用。"
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "保留在 {{drive}}，在 {{distro}} 中執行代理程式",
-    "updateHost": "請更新 {{distro}} 中的 Topo，以便在 Windows 磁碟機上的資料夾中執行代理程式。",
-    "warning": "僅用於代理程式和終端機。原始碼控制、工作樹和分支保留在 Windows 項目中。在 Windows 中所做的編輯會在重新整理時顯示。在大型資料夾中，搜尋和快速開啟可能較慢或逾時。 代理程式在那裡自行執行的 Git 可能會回報錯誤的換行字元變更，而且速度較慢。"
   },
   "wslDriveUnc": {
     "label": "位置",
@@ -27191,23 +27186,6 @@
       "skipOne": "略過 {{name}}",
       "skipMany": "略過 {{n}} 個專案"
     },
-    "repair": {
-      "action": "修復",
-      "running": "修復中…",
-      "startFirst": "請先啟動 WSL 主機，再選取「修復」。",
-      "confirm": "修復會在移動前將這些工作樹的連結改為指向 Linux 路徑。此專案移至 {{distro}} 主機之前，Git for Windows 和這台電腦上的 Topo 都無法使用這些工作樹。Git for Windows 之後可能會清除其記錄。此次修復不會刪除任何內容。",
-      "confirmAction": "為移動修復",
-      "gitTooOld": "請將 {{distro}} 內的 Git 更新至 2.31 或以上版本（目前版本為 {{version}}），再選取「修復」。",
-      "windowsGitTooOld": "請將 Git for Windows 更新至 2.31 或以上版本（目前版本為 {{version}}），再選取「修復」。",
-      "blockedTitle": "修復未變更任何內容",
-      "blockedMissing": "{{path}}（資料夾已不存在）",
-      "blockedOutOfReach": "{{path}}（此 Git 無法存取該路徑）",
-      "blockedOtherRepo": "{{path}}（資料夾內現在是另一個儲存庫的工作樹）",
-      "blockedWindowsGit": "所有工作樹都必須能修復。以下工作樹無法修復：{{list}}。若工作樹的資料夾已不存在，請在專案目錄中使用 Git for Windows 執行 git worktree remove --force，並在指令後加上該工作樹的路徑。其他情況請在同一目錄查看 git worktree list 的輸出。接著再次選取「修復」。",
-      "blockedWslGit": "所有工作樹都必須能修復。以下工作樹無法修復：{{list}}。若工作樹的資料夾已不存在，請在 WSL 的專案目錄中執行 git worktree remove --force，並在指令後加上該工作樹的路徑。其他情況請在同一目錄查看 git worktree list 的輸出。接著再次選取「修復」。",
-      "done": "已修復工作樹連結。",
-      "failed": "Topo 無法修復這些工作樹。未刪除任何內容。請使用 git worktree list 檢查後再試一次。"
-    },
     "title": "將專案移至 {{distro}} 主機",
     "loading": "正在檢查 {{distro}} 中的專案…",
     "runningTitle": "正在移至 {{distro}} 主機",
@@ -27408,6 +27386,9 @@
       "wsl1": "{{distro}} 使用 WSL 1，無法執行 Topo 主機。請用 {{command}} 轉換，然後把專案移到它的主機，或從 Topo 中移除。",
       "checkAgain": "再次檢查"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}}（Topo 無法存取其資料夾）"
+    },
     "offline": {
       "title": "離線：在 {{distro}} 中從 Windows 開啟",
       "why": "Topo 不再從 Windows 開啟 WSL 專案。若要繼續使用，請將此專案移到 {{distro}} 主機，或將其從 Topo 中移除。你的檔案會保留在原處。",
@@ -27417,9 +27398,6 @@
       "move": "移到 {{distro}} 主機…",
       "remove": "從 Topo 中移除…",
       "refusal": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Topo 中移除。"
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}}（Topo 無法存取其資料夾）"
     }
   },
   "automations": {
@@ -27450,7 +27428,6 @@
       "agentInterrupted": "代理程式在完成此次執行前被中斷。",
       "watchTimedOut": "6 小時內未收到完成訊號，Topo 已停止監看此次執行。",
       "wslDistroStopped": "WSL 發行版 {{distro}} 已停止，因此這次排程執行沒有啟動它。請啟動該發行版或使用「立即執行」；它執行期間，之後的排程會照常進行。",
-      "wslBridgeOffline": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Topo 中移除。",
       "projectSetupState": {
         "notSetUp": "專案尚未在所選自動化主機上完成設定。",
         "settingUp": "專案仍在所選自動化主機上進行設定。",
@@ -27478,7 +27455,8 @@
       "newWorkspaceDidNotStart": "新工作區及其代理未在 {{seconds}} 秒內啟動。",
       "chatDidNotTakeRun": "代理的聊天未在 {{seconds}} 秒內接收此執行。",
       "terminalDidNotStart": "代理的終端機未在 {{seconds}} 秒內啟動。",
-      "runCancelled": "在 Topo 確認其完成之前已取消。"
+      "runCancelled": "在 Topo 確認其完成之前已取消。",
+      "wslBridgeOffline": "從 Windows 開啟的 {{distro}} 專案已離線。請將它們移到 {{distro}} 主機，或從 Topo 中移除。"
     },
     "extraAgentArgs": {
       "errors": {
@@ -30953,37 +30931,6 @@
       "twiceDaily": "每天兩次，上午 8 點和下午 1 點",
       "mornings": "每天早上 8 點"
     },
-    "templateSkills": {
-      "nameWithFolder": "{{name}}（{{folder}}）",
-      "prReviewChecklist": "PR 審查清單",
-      "bugReproduction": "重現錯誤",
-      "ciFailureTriage": "CI 失敗分流",
-      "releaseReadiness": "發布準備",
-      "releaseNotesStyle": "版本說明格式",
-      "dependencyUpgrade": "相依套件升級",
-      "securityChecklist": "安全檢查清單",
-      "issueTriage": "議題分流",
-      "feedbackThemes": "意見回饋主題",
-      "statusBrief": "進度摘要",
-      "specFormat": "規格格式",
-      "incidentTimeline": "事件時間軸",
-      "workspaceHygiene": "工作區維護",
-      "lines": {
-        "pr-review-checklist": "查看差異，找出行為變更、缺少的測試和有風險的修改，並註明每個發現的出處。",
-        "bug-reproduction": "先記下能重現錯誤的確切步驟，再找出原因。",
-        "ci-failure-triage": "分辨不穩定的檢查、實際故障和基礎設施故障，並找出問題始於哪次提交。",
-        "release-readiness": "什麼會阻礙發布，以及如何列出：檢查、審查和未解決的阻礙。",
-        "release-notes-style": "為使用者撰寫說明，分為新增、修正、變更。不列重構和內部代號。",
-        "dependency-upgrade": "每次升級一組，閱讀變更記錄並執行測試。每組各開一個 PR。",
-        "security-checklist": "檢查變更中的機密資訊、注入問題、身分驗證檢查和不安全的預設值。",
-        "issue-triage": "加上標籤、找出重複議題，並在一則留言中詢問缺少的重現細節。",
-        "feedback-themes": "依主題整理意見，附上數量、簡短引文和現有議題的連結。",
-        "status-brief": "用不到十行簡述有哪些變更、哪些事項受阻、哪些需要做決定。",
-        "spec-format": "一頁規格：問題、決定、範圍、待釐清事項。",
-        "incident-timeline": "按時間記錄進展，再草擬不究責的報告。",
-        "workspace-hygiene": "如何判斷工作區已完成或已擱置，以及移除前要確認什麼。"
-      }
-    },
     "google": {
       "turnOn": {
         "title": "要為 {{name}} 開啟 Google 嗎？",
@@ -31239,6 +31186,37 @@
           "now": "剛剛",
           "you": "你"
         }
+      }
+    },
+    "templateSkills": {
+      "nameWithFolder": "{{name}}（{{folder}}）",
+      "prReviewChecklist": "PR 審查清單",
+      "bugReproduction": "重現錯誤",
+      "ciFailureTriage": "CI 失敗分流",
+      "releaseReadiness": "發布準備",
+      "releaseNotesStyle": "版本說明格式",
+      "dependencyUpgrade": "相依套件升級",
+      "securityChecklist": "安全檢查清單",
+      "issueTriage": "議題分流",
+      "feedbackThemes": "意見回饋主題",
+      "statusBrief": "進度摘要",
+      "specFormat": "規格格式",
+      "incidentTimeline": "事件時間軸",
+      "workspaceHygiene": "工作區維護",
+      "lines": {
+        "pr-review-checklist": "查看差異，找出行為變更、缺少的測試和有風險的修改，並註明每個發現的出處。",
+        "bug-reproduction": "先記下能重現錯誤的確切步驟，再找出原因。",
+        "ci-failure-triage": "分辨不穩定的檢查、實際故障和基礎設施故障，並找出問題始於哪次提交。",
+        "release-readiness": "什麼會阻礙發布，以及如何列出：檢查、審查和未解決的阻礙。",
+        "release-notes-style": "為使用者撰寫說明，分為新增、修正、變更。不列重構和內部代號。",
+        "dependency-upgrade": "每次升級一組，閱讀變更記錄並執行測試。每組各開一個 PR。",
+        "security-checklist": "檢查變更中的機密資訊、注入問題、身分驗證檢查和不安全的預設值。",
+        "issue-triage": "加上標籤、找出重複議題，並在一則留言中詢問缺少的重現細節。",
+        "feedback-themes": "依主題整理意見，附上數量、簡短引文和現有議題的連結。",
+        "status-brief": "用不到十行簡述有哪些變更、哪些事項受阻、哪些需要做決定。",
+        "spec-format": "一頁規格：問題、決定、範圍、待釐清事項。",
+        "incident-timeline": "按時間記錄進展，再草擬不究責的報告。",
+        "workspace-hygiene": "如何判斷工作區已完成或已擱置，以及移除前要確認什麼。"
       }
     }
   },
@@ -31731,5 +31709,10 @@
     "plugins": {
       "unavailableOnPage": "在此頁面無法使用"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "保留在 {{drive}}，在 {{distro}} 中執行代理程式",
+    "updateHost": "請更新 {{distro}} 中的 Topo，以便在 Windows 磁碟機上的資料夾中執行代理程式。",
+    "warning": "僅用於代理程式和終端機。原始碼控制、工作樹和分支保留在 Windows 項目中。在 Windows 中所做的編輯會在重新整理時顯示。在大型資料夾中，搜尋和快速開啟可能較慢或逾時。 代理程式在那裡自行執行的 Git 可能會回報錯誤的換行字元變更，而且速度較慢。"
   }
 }

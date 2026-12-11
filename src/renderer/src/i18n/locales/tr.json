@@ -5919,8 +5919,6 @@
             "8dea9b5cdf": "Etkinleştirilmiş ajan yok",
             "terminalListNeedsServerUpdate": "Terminal ajanlarını listelemek için bu sunucudaki Topo'yı güncelleyin",
             "terminalListFailed": "Bu çalışma alanındaki terminal ajanları listelenemedi",
-            "terminalListWslStopped": "Bu WSL dağıtımı durduruldu. Başlatmak ve ajanlarını listelemek için bir terminal açın.",
-            "agentListWslStopped": "Bu WSL dağıtımı durduruldu. Ajanları, çalıştığında listelenir.",
             "chatNotInstalled": "Yüklü değil",
             "chatInstallRequired": "Yükleme gerekli",
             "chatNotOverSsh": "SSH üzerinden sohbet kullanılamıyor",
@@ -5933,7 +5931,9 @@
             "cliTag": "(CLI)",
             "agentsLoading": "Ajanlar yükleniyor",
             "chatNotOnWindows": "Windows'ta henüz sohbet yok",
-            "chatUpdateRequired": "Sohbet: CLI'yi güncelle"
+            "chatUpdateRequired": "Sohbet: CLI'yi güncelle",
+            "terminalListWslStopped": "Bu WSL dağıtımı durduruldu. Başlatmak ve ajanlarını listelemek için bir terminal açın.",
+            "agentListWslStopped": "Bu WSL dağıtımı durduruldu. Ajanları, çalıştığında listelenir."
           },
           "RecentTabSwitcher": {
             "329638ff6f": "Sekme Değiştir",
@@ -13620,9 +13620,9 @@
           "updaterNotStartedHelp": "Uzaktan güncellemeler kapalı: Bu sunucudaki Topo güncelleyicisini başlatmadı. Topo'yı orada yeniden başlatıp tekrar kontrol edin ya da sunucuda güncelleyin.",
           "headlessServeHelp": "Uzaktan güncellemeler kapalı: Bu sunucu topo serve komutunu bir güncelleme denetleyicisi olmadan çalıştırıyor, bu yüzden kendini yeni bir sürümle yeniden başlatamıyor. Topo'yı sunucuda güncelleyin, ardından hizmetini yeniden başlatın.",
           "systemPackageHelp": "Uzaktan güncellemeler kapalı: Bu sunucudaki Topo, onu güncellemesi gereken bir sistem paketi veya başka bir yükleyiciyle kuruldu. Kurulduğu şekilde güncelleyin, örneğin .deb veya .rpm için apt ya da dnf ile.",
-          "disabledByHostPolicyHelp": "Uzaktan güncellemeler kapalı. Bu sunucunun yöneticisi Topo güncellemelerini kapattı.",
           "devBuildHelp": "Uzaktan güncellemeler kapalı: Bu sunucu bir geliştirme derlemesi çalıştırıyor. Kaynak kodu kopyasından güncelleyin.",
-          "legacyHelp": "Bu sunucu uzaktan güncellenemiyor. Sunucunun ana makinesinde Topo'yı güncelleyin."
+          "legacyHelp": "Bu sunucu uzaktan güncellenemiyor. Sunucunun ana makinesinde Topo'yı güncelleyin.",
+          "disabledByHostPolicyHelp": "Uzaktan güncellemeler kapalı. Bu sunucunun yöneticisi Topo güncellemelerini kapattı."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Topo'nın her yerindeki http(s) bağlantılarını yerleşik tarayıcıda açın. Oturum açma sayfaları ve {{shortcut}} her zaman sistem tarayıcınızı kullanır.",
@@ -14295,7 +14295,6 @@
             "update": "Güncelle",
             "rollback": "Önceki sürüme dön",
             "recover": "Kurtar",
-            "updating": "Güncelleniyor…",
             "cancelStop": "Durdurmayı iptal et",
             "confirmStop": "Sunucuyu durdur ve kaldır",
             "keep": "Çalışır durumda tut",
@@ -14315,7 +14314,8 @@
             "updateAnyway": "Yine de güncelle",
             "notNow": "Şimdi değil",
             "forceUpdate": "Bu sunucuda terminaller çalışıyor. Güncelleme boyunca çalışmaya devam ederler ve Topo sunucusu yeniden başladığında bölmeleri yeniden bağlanır.",
-            "forceUpdateUncounted": "Topo bu cihazdaki terminalleri sayamadı. Güncelleme yalnızca cihazda terminal arka plan hizmeti çalışmıyorsa sürer. Topo sunucusunun doğrudan çalıştırdığı terminaller kapanır."
+            "forceUpdateUncounted": "Topo bu cihazdaki terminalleri sayamadı. Güncelleme yalnızca cihazda terminal arka plan hizmeti çalışmıyorsa sürer. Topo sunucusunun doğrudan çalıştırdığı terminaller kapanır.",
+            "updating": "Güncelleniyor…"
           },
           "description": "Topo, boş bir SSH sunucusuna kendini kurar ve güncel tutar.",
           "deploy": {
@@ -24653,13 +24653,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Açık tut",
-        "badge": "Çalışan",
         "bannerRunning": "Tamamlandıktan {{minutes}} dk sonra kapanır",
         "bannerFinished": "Tamamlandı · {{countdown}} içinde kapanır",
         "bannerFinishedStatus": "Çalışan tamamlandı · yakında kapanır",
         "boundRunning": "{{worker}} ile birlikte kapanır",
         "boundFinished": "{{worker}} tamamlandı · {{countdown}} içinde kapanır",
-        "boundFallbackName": "ilgili çalışan"
+        "boundFallbackName": "ilgili çalışan",
+        "badge": "Çalışan"
       }
     },
     "wslHostMark": {
@@ -27439,23 +27439,6 @@
       "skipOne": "{{name}} projesini atla",
       "skipMany": "{{n}} projeyi atla"
     },
-    "repair": {
-      "action": "Onar",
-      "running": "Onarılıyor…",
-      "startFirst": "WSL ana makinesini başlatın, ardından yeniden “Onar”ı seçin.",
-      "confirm": "Onarım, taşıma öncesinde bu worktree'lerin bağlantılarını Linux yollarına yönlendirir. Proje {{distro}} ana makinesine taşınana kadar Git for Windows ve bu bilgisayardaki Topo bu worktree'leri kullanamaz. Git for Windows daha sonra bunların kayıtlarını temizleyebilir. Şu anda hiçbir şey silinmez.",
-      "confirmAction": "Taşıma için onar",
-      "gitTooOld": "{{distro}} içindeki Git’i 2.31 veya daha yeni bir sürüme güncelleyin (yüklü sürüm: {{version}}), ardından yeniden “Onar”ı seçin.",
-      "windowsGitTooOld": "Git for Windows’i 2.31 veya daha yeni bir sürüme güncelleyin (yüklü sürüm: {{version}}), ardından yeniden “Onar”ı seçin.",
-      "blockedTitle": "Onarım hiçbir şeyi değiştirmedi",
-      "blockedMissing": "{{path}} (klasörü artık yok)",
-      "blockedOutOfReach": "{{path}} (bu Git kurulumu bu yola erişemiyor)",
-      "blockedOtherRepo": "{{path}} (klasöründe artık başka bir deponun worktree'si var)",
-      "blockedWindowsGit": "Tüm worktree'lerin onarılabilir olması gerekir. Şunlar onarılamıyor: {{list}}. Klasörü artık bulunmayan bir worktree için proje dizininde Git for Windows ile git worktree remove --force komutunu sonuna worktree'nin yolunu ekleyerek çalıştırın. Diğerleri için aynı yerde git worktree list çıktısını inceleyin. Ardından yeniden “Onar”ı seçin.",
-      "blockedWslGit": "Tüm worktree'lerin onarılabilir olması gerekir. Şunlar onarılamıyor: {{list}}. Klasörü artık bulunmayan bir worktree için WSL içinden proje dizininde git worktree remove --force komutunu sonuna worktree'nin yolunu ekleyerek çalıştırın. Diğerleri için aynı yerde git worktree list çıktısını inceleyin. Ardından yeniden “Onar”ı seçin.",
-      "done": "Worktree bağlantıları onarıldı.",
-      "failed": "Topo bu worktree'leri onaramadı. Hiçbir şey silinmedi. Bunları git worktree list ile kontrol edip tekrar deneyin."
-    },
     "title": "Projeleri {{distro}} ana makinesine taşı",
     "loading": "{{distro}} içindeki projeler kontrol ediliyor…",
     "runningTitle": "{{distro}} ana makinesine taşınıyor",
@@ -27656,6 +27639,9 @@
       "wsl1": "{{distro}} WSL 1 kullanıyor ve bir Topo ana bilgisayarı çalıştıramaz. {{command}} ile dönüştürün, ardından projeleri ana bilgisayarına taşıyın veya Topo'dan kaldırın.",
       "checkAgain": "Yeniden denetle"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (Topo klasörüne erişemiyor)"
+    },
     "offline": {
       "title": "Çevrimdışı: {{distro}} içinde Windows'tan açıldı",
       "why": "Topo artık WSL projelerini Windows'tan açmıyor. Kullanmaya devam etmek için bu projeyi {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın. Dosyalarınız olduğu yerde kalır.",
@@ -27665,9 +27651,6 @@
       "move": "{{distro}} ana bilgisayarına taşı…",
       "remove": "Topo'dan kaldır…",
       "refusal": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın."
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (Topo klasörüne erişemiyor)"
     }
   },
   "automations": {
@@ -27697,7 +27680,6 @@
       "agentNoCompletion": "Otomasyon ajanı tamamlanma bildirimi göndermedi.",
       "watchTimedOut": "Topo, 6 saat boyunca tamamlanma sinyali gelmeyince bu çalıştırmayı izlemeyi durdurdu.",
       "wslDistroStopped": "WSL dağıtımı {{distro}} durdurulmuş, bu yüzden bu zamanlanmış çalıştırma onu başlatmadı. Dağıtımı başlatın veya Şimdi çalıştır'ı kullanın; dağıtım çalıştığı sürece sonraki çalıştırmalar devam eder.",
-      "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın.",
       "projectSetupState": {
         "notSetUp": "Proje seçili otomasyon sunucusunda kurulu değil.",
         "settingUp": "Proje seçili otomasyon sunucusunda hâlâ kuruluyor.",
@@ -27726,7 +27708,8 @@
       "precheckDidNotExit": "Ön kontrol {{seconds}} sn içinde bitmedi.",
       "newWorkspaceDidNotStart": "Yeni çalışma alanı ve ajanı {{seconds}} sn içinde başlamadı.",
       "chatDidNotTakeRun": "Ajanın sohbeti bu çalıştırmayı {{seconds}} sn içinde almadı.",
-      "terminalDidNotStart": "Ajanın terminali {{seconds}} sn içinde başlamadı."
+      "terminalDidNotStart": "Ajanın terminali {{seconds}} sn içinde başlamadı.",
+      "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın."
     },
     "extraAgentArgs": {
       "errors": {
@@ -32010,11 +31993,11 @@
     "global": {
       "title": "Windows sürücülerindeki yeni projeleri Windows'ta çalıştır",
       "why": "Bir Windows sürücüsüne (C:\\ gibi) eklediğiniz yeni projeler varsayılan olarak WSL'de çalışır. Topo bu desteği sonlandırıyor; bu yüzden Windows'u kullan, Windows sürücülerindeki yeni projelerin Windows'ta çalışmasını sağlar. Windows'ta ajanlar için yeniden oturum açmanız gerekebilir.",
-      "unaffected": "Mevcut projeler şu anki çalışma ortamlarını korur. WSL içindeki (\\\\wsl.localhost) projeler etkilenmez.",
       "useWindows": "Windows kullan",
-      "dontAskAgain": "Bir daha sorma",
       "movedWorkspace": "{{name}} projesinin {{from}} içindeki çalışma alanındaki ajanlar {{to}} kurulumuyla başlatılacak; terminalleri {{from}} içinde başlamaya devam eder.",
-      "movedWorkspaceFix": "Bunu istemiyorsanız önce Ayarlar’da projeyi Windows’a veya kendi dağıtımına ayarlayın."
+      "movedWorkspaceFix": "Bunu istemiyorsanız önce Ayarlar’da projeyi Windows’a veya kendi dağıtımına ayarlayın.",
+      "unaffected": "Mevcut projeler şu anki çalışma ortamlarını korur. WSL içindeki (\\\\wsl.localhost) projeler etkilenmez.",
+      "dontAskAgain": "Bir daha sorma"
     },
     "project": {
       "title": "{{name}} projesini Windows'da çalıştır",
@@ -32031,11 +32014,6 @@
       "wslFolder": "{{name}} projesinin bir kısmı {{distro}} içinde, bu yüzden proje bütün olarak Windows'a geçemez. Windows sürücüsündeki deposunu {{distro}} içine klonlayın veya önce WSL klasörünü projeden kaldırın.",
       "repairOneWay": "Onarım geri alınamaz: bu çalışma alanları sonrasında yalnızca Windows için Git ile çalışır."
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "{{drive}} üzerinde tut, ajanları {{distro}} içinde çalıştır",
-    "updateHost": "Bir Windows sürücüsündeki klasörde ajan çalıştırmak için {{distro}} içindeki Topo'yı güncelleyin.",
-    "warning": "Yalnızca ajanlar ve terminaller için. Kaynak denetimi, worktree'ler ve branch'ler Windows girişinde kalır. Windows'ta yapılan düzenlemeler yenilemede görünür. Büyük klasörlerde arama ve hızlı açma yavaş olabilir veya zaman aşımına uğrayabilir. Ajanların orada kendilerinin çalıştırdığı Git, yanlış satır sonu değişiklikleri bildirebilir ve yavaş olabilir."
   },
   "wslDriveUnc": {
     "label": "Konum",
@@ -32096,5 +32074,10 @@
     "plugins": {
       "unavailableOnPage": "Bu sayfada kullanılamaz"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "{{drive}} üzerinde tut, ajanları {{distro}} içinde çalıştır",
+    "updateHost": "Bir Windows sürücüsündeki klasörde ajan çalıştırmak için {{distro}} içindeki Topo'yı güncelleyin.",
+    "warning": "Yalnızca ajanlar ve terminaller için. Kaynak denetimi, worktree'ler ve branch'ler Windows girişinde kalır. Windows'ta yapılan düzenlemeler yenilemede görünür. Büyük klasörlerde arama ve hızlı açma yavaş olabilir veya zaman aşımına uğrayabilir. Ajanların orada kendilerinin çalıştırdığı Git, yanlış satır sonu değişiklikleri bildirebilir ve yavaş olabilir."
   }
 }

@@ -22,7 +22,7 @@ export function testPluginManifest(manifestFields: TestManifestFields): PluginMa
     publisher: 'samples',
     name: manifestFields.id,
     version: '1.0.0',
-    engines: { topo: '>=1.0.0' },
+    engines: { orca: '>=1.0.0' },
     pluginApi: 1,
     capabilities: [],
     ...manifestFields

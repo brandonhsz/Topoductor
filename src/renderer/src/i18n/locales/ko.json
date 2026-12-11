@@ -5149,10 +5149,10 @@
             "chatCheckFailed": "채팅 가능 여부를 확인할 수 없습니다.",
             "terminalListNeedsServerUpdate": "터미널 에이전트를 나열하려면 이 서버의 Topo를 업데이트하세요",
             "terminalListFailed": "이 워크스페이스의 터미널 에이전트를 나열할 수 없습니다",
-            "terminalListWslStopped": "이 WSL 배포판이 중지되었습니다. 터미널을 열어 시작하면 에이전트를 나열할 수 있습니다.",
-            "agentListWslStopped": "이 WSL 배포판이 중지되었습니다. 실행되면 에이전트가 표시됩니다.",
             "chatNotOnWindows": "Windows에서는 아직 채팅 불가",
-            "chatUpdateRequired": "채팅하려면 CLI 업데이트"
+            "chatUpdateRequired": "채팅하려면 CLI 업데이트",
+            "terminalListWslStopped": "이 WSL 배포판이 중지되었습니다. 터미널을 열어 시작하면 에이전트를 나열할 수 있습니다.",
+            "agentListWslStopped": "이 WSL 배포판이 중지되었습니다. 실행되면 에이전트가 표시됩니다."
           },
           "RecentTabSwitcher": {
             "329638ff6f": "탭 전환",
@@ -12852,9 +12852,9 @@
           "updaterNotStartedHelp": "원격 업데이트가 꺼져 있습니다: 이 서버의 Topo가 업데이터를 시작하지 않았습니다. 서버에서 Topo를 다시 시작한 후 다시 확인하거나 서버에서 업데이트하세요.",
           "headlessServeHelp": "원격 업데이트가 꺼져 있습니다: 이 서버는 업데이트 감독 프로세스 없이 topo serve를 실행하므로 새 버전으로 스스로 다시 시작할 수 없습니다. 서버에서 Topo를 업데이트한 다음 서비스를 다시 시작하세요.",
           "systemPackageHelp": "원격 업데이트가 꺼져 있습니다: 이 서버의 Topo는 시스템 패키지나 다른 설치 프로그램으로 설치되어 그 방법으로 업데이트해야 합니다. 설치한 방법대로 업데이트하세요(예: .deb 또는 .rpm이면 apt나 dnf).",
-          "disabledByHostPolicyHelp": "원격 업데이트가 꺼져 있습니다. 이 서버의 관리자가 Topo 업데이트를 비활성화했습니다.",
           "devBuildHelp": "원격 업데이트가 꺼져 있습니다: 이 서버는 개발 빌드를 실행합니다. 소스 체크아웃에서 업데이트하세요.",
-          "legacyHelp": "이 서버에서는 원격 업데이트를 사용할 수 없습니다. 서버에서 Topo를 업데이트하세요."
+          "legacyHelp": "이 서버에서는 원격 업데이트를 사용할 수 없습니다. 서버에서 Topo를 업데이트하세요.",
+          "disabledByHostPolicyHelp": "원격 업데이트가 꺼져 있습니다. 이 서버의 관리자가 Topo 업데이트를 비활성화했습니다."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Topo 어디에서든 http(s) 링크를 내장 브라우저에서 엽니다. 로그인 페이지와 {{shortcut}}은(는) 항상 시스템 브라우저를 사용합니다.",
@@ -13613,7 +13613,6 @@
             "update": "업데이트",
             "rollback": "롤백",
             "recover": "복구",
-            "updating": "업데이트 중…",
             "cancelStop": "중지 취소",
             "confirmStop": "서버 중지 및 제거",
             "keep": "계속 실행",
@@ -13633,7 +13632,8 @@
             "updateAnyway": "그래도 업데이트",
             "notNow": "나중에",
             "forceUpdate": "이 호스트에서 터미널이 실행 중입니다. 업데이트 중에도 계속 실행되며, Topo 서버가 다시 시작되면 창이 다시 연결됩니다.",
-            "forceUpdateUncounted": "Topo가 이 호스트의 터미널 수를 확인하지 못했습니다. 업데이트는 그곳에서 터미널 데몬이 실행 중이지 않을 때만 진행되며, Topo 서버가 직접 실행하는 터미널은 모두 종료됩니다."
+            "forceUpdateUncounted": "Topo가 이 호스트의 터미널 수를 확인하지 못했습니다. 업데이트는 그곳에서 터미널 데몬이 실행 중이지 않을 때만 진행되며, Topo 서버가 직접 실행하는 터미널은 모두 종료됩니다.",
+            "updating": "업데이트 중…"
           },
           "description": "Topo는 빈 SSH 호스트에 자신을 설치하고 스스로 최신 상태를 유지합니다.",
           "deploy": {
@@ -23893,13 +23893,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "열어 두기",
-        "badge": "워커",
         "bannerRunning": "완료 {{minutes}}분 후 닫힘",
         "bannerFinished": "완료 · {{countdown}} 후 닫힘",
         "bannerFinishedStatus": "워커 완료 · 곧 닫힘",
         "boundRunning": "{{worker}}와(과) 함께 닫힘",
         "boundFinished": "{{worker}} 완료 · {{countdown}} 후 닫힘",
-        "boundFallbackName": "해당 워커"
+        "boundFallbackName": "해당 워커",
+        "badge": "워커"
       }
     },
     "bots": {
@@ -27124,11 +27124,11 @@
     "global": {
       "title": "Windows 드라이브의 새 프로젝트를 Windows에서 실행",
       "why": "Windows 드라이브(예: C:\\)에 추가하는 새 프로젝트는 기본적으로 WSL에서 실행됩니다. Topo가 이 지원을 종료하므로, Windows 사용을 선택하면 Windows 드라이브의 새 프로젝트가 Windows에서 실행되며 에이전트에 다시 로그인해야 할 수 있습니다.",
-      "unaffected": "기존 프로젝트는 지금 사용하는 런타임을 유지합니다. WSL 내부(\\\\wsl.localhost)의 프로젝트는 영향을 받지 않습니다.",
       "useWindows": "Windows 사용",
-      "dontAskAgain": "다시 묻지 않기",
       "movedWorkspace": "{{from}}에 있는 {{name}} 작업 공간의 에이전트는 {{to}} 설정으로 시작됩니다. 터미널은 계속 {{from}}에서 시작됩니다.",
-      "movedWorkspaceFix": "원하지 않으면 먼저 설정에서 해당 프로젝트를 Windows 또는 자체 배포판으로 설정하세요."
+      "movedWorkspaceFix": "원하지 않으면 먼저 설정에서 해당 프로젝트를 Windows 또는 자체 배포판으로 설정하세요.",
+      "unaffected": "기존 프로젝트는 지금 사용하는 런타임을 유지합니다. WSL 내부(\\\\wsl.localhost)의 프로젝트는 영향을 받지 않습니다.",
+      "dontAskAgain": "다시 묻지 않기"
     },
     "project": {
       "title": "{{name}}을(를) Windows에서 실행",
@@ -27145,11 +27145,6 @@
       "wslFolder": "{{name}}의 일부가 {{distro}} 안에 있어 프로젝트 전체를 Windows로 전환할 수 없습니다. Windows 드라이브의 저장소를 {{distro}}에 클론하거나, 먼저 프로젝트에서 WSL 폴더를 제거하세요.",
       "repairOneWay": "복구는 되돌릴 수 없습니다. 이후 해당 작업 공간은 Git for Windows에서만 작동합니다."
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "{{drive}}에 두고 {{distro}}에서 에이전트 실행",
-    "updateHost": "Windows 드라이브의 폴더에서 에이전트를 실행하려면 {{distro}}의 Topo를 업데이트하세요.",
-    "warning": "에이전트와 터미널 전용입니다. 소스 제어, 워크트리, 브랜치는 Windows 항목에 남습니다. Windows에서 한 편집은 새로 고칠 때 나타납니다. 큰 폴더에서는 검색과 빠른 열기가 느리거나 시간 초과될 수 있습니다. 에이전트가 그곳에서 직접 실행하는 Git은 잘못된 줄 끝 변경을 보고하거나 느릴 수 있습니다."
   },
   "wslDriveUnc": {
     "label": "위치",
@@ -27505,23 +27500,6 @@
       "skipOne": "{{name}} 건너뛰기",
       "skipMany": "프로젝트 {{n}}개 건너뛰기"
     },
-    "repair": {
-      "action": "복구",
-      "running": "복구 중…",
-      "startFirst": "WSL 호스트를 시작한 후 ‘복구’를 다시 선택하세요.",
-      "confirm": "복구하면 이동 전에 이 워크트리들의 링크가 Linux 경로를 가리키도록 바뀝니다. 프로젝트를 {{distro}} 호스트로 옮기기 전까지 Git for Windows과 이 컴퓨터의 Topo에서는 이 워크트리를 사용할 수 없습니다. 나중에 Git for Windows이 해당 기록을 정리하면서 삭제할 수 있습니다. 지금 삭제되는 것은 없습니다.",
-      "confirmAction": "이동을 위해 복구",
-      "gitTooOld": "{{distro}}의 Git을 2.31 이상으로 업데이트한 후(현재 버전: {{version}}) ‘복구’를 다시 선택하세요.",
-      "windowsGitTooOld": "Git for Windows을 2.31 이상으로 업데이트한 후(현재 버전: {{version}}) ‘복구’를 다시 선택하세요.",
-      "blockedTitle": "복구로 변경된 항목 없음",
-      "blockedMissing": "{{path}} (폴더가 없어짐)",
-      "blockedOutOfReach": "{{path}} (이 Git에서 접근할 수 없는 경로)",
-      "blockedOtherRepo": "{{path}} (이 폴더에 이제 다른 저장소의 워크트리가 있음)",
-      "blockedWindowsGit": "모든 워크트리를 복구할 수 있어야 합니다. 다음 워크트리는 복구할 수 없습니다. {{list}}. 폴더가 없어진 워크트리는 프로젝트에서 Git for Windows을 사용해 git worktree remove --force 뒤에 해당 경로를 붙여 실행하세요. 그 외에는 같은 위치에서 git worktree list의 출력을 확인하세요. 그런 다음 ‘복구’를 다시 선택하세요.",
-      "blockedWslGit": "모든 워크트리를 복구할 수 있어야 합니다. 다음 워크트리는 복구할 수 없습니다. {{list}}. 폴더가 없어진 워크트리는 WSL에서 프로젝트 디렉터리로 이동해 git worktree remove --force 뒤에 해당 경로를 붙여 실행하세요. 그 외에는 같은 위치에서 git worktree list의 출력을 확인하세요. 그런 다음 ‘복구’를 다시 선택하세요.",
-      "done": "워크트리 링크를 복구했습니다.",
-      "failed": "Topo가 이 워크트리를 복구하지 못했습니다. 삭제된 항목은 없습니다. git worktree list로 확인한 후 다시 시도하세요."
-    },
     "title": "프로젝트를 {{distro}} 호스트로 이동",
     "loading": "{{distro}}의 프로젝트를 확인하는 중…",
     "runningTitle": "{{distro}} 호스트로 이동하는 중",
@@ -27722,6 +27700,9 @@
       "wsl1": "{{distro}}은(는) WSL 1을 사용하므로 Topo 호스트를 실행할 수 없습니다. {{command}}로 변환한 다음 프로젝트를 호스트로 옮기거나 Topo에서 제거하세요.",
       "checkAgain": "다시 확인"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (Topo가 폴더에 접근할 수 없음)"
+    },
     "offline": {
       "title": "오프라인: {{distro}}에서 Windows로 연 프로젝트",
       "why": "Topo는 더 이상 Windows에서 WSL 프로젝트를 열지 않습니다. 계속 사용하려면 이 프로젝트를 {{distro}} 호스트로 옮기거나 Topo에서 제거하세요. 파일은 그대로 남아 있습니다.",
@@ -27731,9 +27712,6 @@
       "move": "{{distro}} 호스트로 이동…",
       "remove": "Topo에서 제거…",
       "refusal": "Windows에서 연 {{distro}}의 프로젝트는 오프라인입니다. {{distro}} 호스트로 옮기거나 Topo에서 제거하세요."
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (Topo가 폴더에 접근할 수 없음)"
     }
   },
   "automations": {
@@ -27764,7 +27742,6 @@
       "agentInterrupted": "에이전트가 이번 실행을 마치기 전에 중단되었습니다.",
       "watchTimedOut": "완료 신호 없이 6시간이 지나 Topo가 이 실행의 모니터링을 중단했습니다.",
       "wslDistroStopped": "WSL 배포판 {{distro}}이(가) 중지되어 있어 이 예약 실행에서 시작하지 않았습니다. 배포판을 시작하거나 지금 실행을 사용하세요. 실행 중인 동안에는 이후 실행이 진행됩니다.",
-      "wslBridgeOffline": "Windows에서 연 {{distro}}의 프로젝트는 오프라인입니다. {{distro}} 호스트로 옮기거나 Topo에서 제거하세요.",
       "projectSetupState": {
         "notSetUp": "선택한 자동화 호스트에 프로젝트가 설정되어 있지 않습니다.",
         "settingUp": "선택한 자동화 호스트에서 아직 프로젝트를 설정 중입니다.",
@@ -27792,7 +27769,8 @@
       "newWorkspaceDidNotStart": "새 워크스페이스와 에이전트가 {{seconds}}초 안에 시작되지 않았습니다.",
       "chatDidNotTakeRun": "에이전트의 채팅이 {{seconds}}초 안에 이 실행을 받지 않았습니다.",
       "terminalDidNotStart": "에이전트의 터미널이 {{seconds}}초 안에 시작되지 않았습니다.",
-      "runCancelled": "Topo가 완료를 확인하기 전에 취소되었습니다."
+      "runCancelled": "Topo가 완료를 확인하기 전에 취소되었습니다.",
+      "wslBridgeOffline": "Windows에서 연 {{distro}}의 프로젝트는 오프라인입니다. {{distro}} 호스트로 옮기거나 Topo에서 제거하세요."
     },
     "extraAgentArgs": {
       "errors": {
@@ -32018,5 +31996,10 @@
     "plugins": {
       "unavailableOnPage": "이 페이지에서는 사용할 수 없습니다"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "{{drive}}에 두고 {{distro}}에서 에이전트 실행",
+    "updateHost": "Windows 드라이브의 폴더에서 에이전트를 실행하려면 {{distro}}의 Topo를 업데이트하세요.",
+    "warning": "에이전트와 터미널 전용입니다. 소스 제어, 워크트리, 브랜치는 Windows 항목에 남습니다. Windows에서 한 편집은 새로 고칠 때 나타납니다. 큰 폴더에서는 검색과 빠른 열기가 느리거나 시간 초과될 수 있습니다. 에이전트가 그곳에서 직접 실행하는 Git은 잘못된 줄 끝 변경을 보고하거나 느릴 수 있습니다."
   }
 }

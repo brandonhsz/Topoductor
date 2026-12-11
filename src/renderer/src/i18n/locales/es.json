@@ -5285,10 +5285,10 @@
             "agentsLoading": "Cargando agentes",
             "terminalListNeedsServerUpdate": "Actualiza Topo en este servidor para ver los agentes de terminal",
             "terminalListFailed": "No se pudieron listar los agentes de terminal de este espacio de trabajo",
-            "terminalListWslStopped": "Esta distribución de WSL está detenida. Abre una terminal para iniciarla y listar sus agentes.",
-            "agentListWslStopped": "Esta distribución de WSL está detenida. Sus agentes se listarán cuando esté en ejecución.",
             "chatNotOnWindows": "Chat aún no disponible en Windows",
-            "chatUpdateRequired": "Chat: actualiza la CLI"
+            "chatUpdateRequired": "Chat: actualiza la CLI",
+            "terminalListWslStopped": "Esta distribución de WSL está detenida. Abre una terminal para iniciarla y listar sus agentes.",
+            "agentListWslStopped": "Esta distribución de WSL está detenida. Sus agentes se listarán cuando esté en ejecución."
           },
           "RecentTabSwitcher": {
             "329638ff6f": "Cambiar pestaña",
@@ -13165,9 +13165,9 @@
           "updaterNotStartedHelp": "Las actualizaciones remotas están desactivadas: Topo en este servidor no ha iniciado su actualizador. Reinicia Topo allí y vuelve a comprobarlo, o actualízalo en el servidor.",
           "headlessServeHelp": "Las actualizaciones remotas están desactivadas: este servidor ejecuta topo serve sin un supervisor de actualizaciones, así que no puede reiniciarse en una versión nueva. Actualiza Topo en el servidor y luego reinicia su servicio.",
           "systemPackageHelp": "Las actualizaciones remotas están desactivadas: Topo se instaló en este servidor con un paquete del sistema u otro instalador que debe actualizarlo. Actualízalo de la misma forma en que se instaló, por ejemplo con apt o dnf para un .deb o .rpm.",
-          "disabledByHostPolicyHelp": "Las actualizaciones remotas están desactivadas. El administrador de este servidor ha desactivado las actualizaciones de Topo.",
           "devBuildHelp": "Las actualizaciones remotas están desactivadas: este servidor ejecuta una compilación de desarrollo. Actualízala desde su copia del código fuente.",
-          "legacyHelp": "Las actualizaciones remotas no están disponibles para este servidor. Actualiza Topo en el servidor."
+          "legacyHelp": "Las actualizaciones remotas no están disponibles para este servidor. Actualiza Topo en el servidor.",
+          "disabledByHostPolicyHelp": "Las actualizaciones remotas están desactivadas. El administrador de este servidor ha desactivado las actualizaciones de Topo."
         },
         "BrowserLinkRoutingSetting": {
           "description": "Abre los enlaces http(s) de cualquier parte de Topo en su navegador integrado. Las páginas de inicio de sesión y {{shortcut}} siempre usan el navegador del sistema.",
@@ -13926,7 +13926,6 @@
             "update": "Actualizar",
             "rollback": "Revertir",
             "recover": "Recuperar",
-            "updating": "Actualizando…",
             "cancelStop": "Cancelar detención",
             "confirmStop": "Detener y eliminar el servidor",
             "keep": "Mantener en ejecución",
@@ -13946,7 +13945,8 @@
             "updateAnyway": "Actualizar de todos modos",
             "notNow": "Ahora no",
             "forceUpdate": "Hay terminales en ejecución en este host. Seguirán ejecutándose durante la actualización y sus paneles se reconectarán cuando se reinicie el servidor de Topo.",
-            "forceUpdateUncounted": "Topo no pudo contar los terminales de este host. La actualización solo continúa si no hay ningún daemon de terminal ejecutándose allí, y los terminales que ejecute el propio servidor de Topo se cerrarán."
+            "forceUpdateUncounted": "Topo no pudo contar los terminales de este host. La actualización solo continúa si no hay ningún daemon de terminal ejecutándose allí, y los terminales que ejecute el propio servidor de Topo se cerrarán.",
+            "updating": "Actualizando…"
           },
           "description": "Topo se instala en un host SSH vacío y se mantiene actualizado.",
           "deploy": {
@@ -24568,13 +24568,13 @@
     "orchestration": {
       "workerAutoClose": {
         "keepOpen": "Mantener abierto",
-        "badge": "Trabajador",
         "bannerRunning": "Se cierra {{minutes}} min después de terminar",
         "bannerFinished": "Finalizado · se cierra en {{countdown}}",
         "bannerFinishedStatus": "Trabajador finalizado · se cerrará pronto",
         "boundRunning": "Se cierra con {{worker}}",
         "boundFinished": "{{worker}} finalizó · Se cierra en {{countdown}}",
-        "boundFallbackName": "su trabajador"
+        "boundFallbackName": "su trabajador",
+        "badge": "Trabajador"
       }
     },
     "bots": {
@@ -28069,11 +28069,11 @@
     "global": {
       "title": "Ejecutar en Windows los proyectos nuevos de unidades de Windows",
       "why": "Los proyectos nuevos que añades en una unidad de Windows (como C:\\) se ejecutan en WSL de forma predeterminada. Topo dejará de admitirlo, así que Usar Windows hace que los proyectos nuevos de unidades de Windows se ejecuten en Windows, donde es posible que los agentes necesiten que vuelvas a iniciar sesión.",
-      "unaffected": "Los proyectos existentes conservan el entorno que usan ahora. Los proyectos dentro de WSL (\\\\wsl.localhost) no se ven afectados.",
       "useWindows": "Usar Windows",
-      "dontAskAgain": "No volver a preguntar",
       "movedWorkspace": "Los agentes del espacio de trabajo de {{name}} en {{from}} se iniciarán con la configuración de {{to}}; sus terminales seguirán iniciándose en {{from}}.",
-      "movedWorkspaceFix": "Si no es lo que quieres, configura antes el proyecto en Windows o en su propia distribución desde Configuración."
+      "movedWorkspaceFix": "Si no es lo que quieres, configura antes el proyecto en Windows o en su propia distribución desde Configuración.",
+      "unaffected": "Los proyectos existentes conservan el entorno que usan ahora. Los proyectos dentro de WSL (\\\\wsl.localhost) no se ven afectados.",
+      "dontAskAgain": "No volver a preguntar"
     },
     "project": {
       "title": "Ejecutar {{name}} en Windows",
@@ -28090,11 +28090,6 @@
       "wslFolder": "Parte de {{name}} está dentro de {{distro}}, así que no puede pasar a Windows por completo. Clona su repositorio de la unidad de Windows en {{distro}} o quita primero la carpeta de WSL del proyecto.",
       "repairOneWay": "Reparar no se puede deshacer: después, esos espacios de trabajo solo funcionan con Git para Windows."
     }
-  },
-  "wslHostWindowsDriveFolder": {
-    "choice": "Mantener en {{drive}} y ejecutar agentes en {{distro}}",
-    "updateHost": "Actualiza Topo en {{distro}} para ejecutar agentes allí en una carpeta de una unidad de Windows.",
-    "warning": "Solo para agentes y terminales. El control de código fuente, los worktrees y las ramas permanecen en la entrada de Windows. Los cambios hechos desde Windows aparecen al actualizar. La búsqueda y la apertura rápida pueden ser lentas o agotar el tiempo en carpetas grandes. El Git que los agentes ejecutan allí por su cuenta puede informar cambios de fin de línea falsos y ser lento."
   },
   "wslDriveUnc": {
     "label": "Ubicación",
@@ -28462,23 +28457,6 @@
       "skipOne": "Omitir {{name}}",
       "skipMany": "Omitir {{n}} proyectos"
     },
-    "repair": {
-      "action": "Reparar",
-      "running": "Reparando…",
-      "startFirst": "Inicia el host WSL y vuelve a elegir «Reparar».",
-      "confirm": "La reparación hace que los enlaces de estos worktrees apunten a rutas de Linux antes del traslado. Hasta que el proyecto se mueva al host {{distro}}, Git para Windows y Topo en este equipo no podrán usarlos. Git para Windows podría depurar sus registros más adelante. Ahora no se elimina nada.",
-      "confirmAction": "Reparar para el traslado",
-      "gitTooOld": "Actualiza Git en {{distro}} a la versión 2.31 o posterior (la instalada es {{version}}) y vuelve a elegir «Reparar».",
-      "windowsGitTooOld": "Actualiza Git para Windows a la versión 2.31 o posterior (la instalada es {{version}}) y vuelve a elegir «Reparar».",
-      "blockedTitle": "La reparación no hizo ningún cambio",
-      "blockedMissing": "{{path}} (su carpeta ya no existe)",
-      "blockedOutOfReach": "{{path}} (esta instalación de Git no puede acceder a la ruta)",
-      "blockedOtherRepo": "{{path}} (su carpeta contiene ahora un worktree de otro repositorio)",
-      "blockedWindowsGit": "Todos los worktrees deben poder repararse. Estos no se pueden reparar: {{list}}. Si falta la carpeta de uno de ellos, ejecuta git worktree remove --force seguido de su ruta en el proyecto con Git para Windows. Para los demás, consulta allí la salida de git worktree list. Luego vuelve a elegir «Reparar».",
-      "blockedWslGit": "Todos los worktrees deben poder repararse. Estos no se pueden reparar: {{list}}. Si falta la carpeta de uno de ellos, ejecuta git worktree remove --force seguido de su ruta en el proyecto desde WSL. Para los demás, consulta allí la salida de git worktree list. Luego vuelve a elegir «Reparar».",
-      "done": "Se repararon los enlaces de los worktrees.",
-      "failed": "Topo no pudo reparar estos worktrees. No se eliminó nada. Revísalos con git worktree list e inténtalo de nuevo."
-    },
     "title": "Mover proyectos al host {{distro}}",
     "loading": "Comprobando los proyectos de {{distro}}…",
     "runningTitle": "Moviendo al host {{distro}}",
@@ -28679,6 +28657,9 @@
       "wsl1": "{{distro}} usa WSL 1, que no puede ejecutar un host de Topo. Conviértelo con {{command}} y luego mueve los proyectos a su host, o quítalos de Topo.",
       "checkAgain": "Volver a comprobar"
     },
+    "repair": {
+      "blockedUnreadable": "{{path}} (Topo no puede acceder a su carpeta)"
+    },
     "offline": {
       "title": "Sin conexión: abierto desde Windows en {{distro}}",
       "why": "Topo ya no abre proyectos de WSL desde Windows. Mueve este proyecto al host {{distro}} para seguir usándolo, o quítalo de Topo. Tus archivos se quedan donde están.",
@@ -28688,9 +28669,6 @@
       "move": "Mover al host {{distro}}…",
       "remove": "Quitar de Topo…",
       "refusal": "Los proyectos de {{distro}} abiertos desde Windows están sin conexión. Muévelos al host {{distro}} o quítalos de Topo."
-    },
-    "repair": {
-      "blockedUnreadable": "{{path}} (Topo no puede acceder a su carpeta)"
     }
   },
   "automations": {
@@ -28720,7 +28698,6 @@
       "agentNoCompletion": "El agente de la automatización no informó de la finalización.",
       "watchTimedOut": "Topo dejó de supervisar esta ejecución tras 6 horas sin una señal de finalización.",
       "wslDistroStopped": "La distribución WSL {{distro}} está detenida, así que esta ejecución programada no la inició. Inicia la distribución o usa Ejecutar ahora; las ejecuciones posteriores continúan mientras esté en marcha.",
-      "wslBridgeOffline": "Los proyectos de {{distro}} abiertos desde Windows están sin conexión. Muévelos al host {{distro}} o quítalos de Topo.",
       "projectSetupState": {
         "notSetUp": "El proyecto no está configurado en el host seleccionado para la automatización.",
         "settingUp": "El proyecto aún se está configurando en el host seleccionado para la automatización.",
@@ -28749,7 +28726,8 @@
       "newWorkspaceDidNotStart": "El nuevo espacio de trabajo y su agente no se iniciaron en {{seconds}} s.",
       "chatDidNotTakeRun": "El chat del agente no aceptó esta ejecución en {{seconds}} s.",
       "terminalDidNotStart": "La terminal del agente no se inició en {{seconds}} s.",
-      "runCancelled": "Cancelada antes de que Topo viera que terminaba."
+      "runCancelled": "Cancelada antes de que Topo viera que terminaba.",
+      "wslBridgeOffline": "Los proyectos de {{distro}} abiertos desde Windows están sin conexión. Muévelos al host {{distro}} o quítalos de Topo."
     },
     "extraAgentArgs": {
       "errors": {
@@ -32416,37 +32394,6 @@
       "twiceDaily": "Dos veces al día, a las 8:00 y a las 13:00",
       "mornings": "Cada mañana a las 8:00"
     },
-    "templateSkills": {
-      "nameWithFolder": "{{name}} ({{folder}})",
-      "prReviewChecklist": "Lista de revisión de pull requests",
-      "bugReproduction": "Reproducción de errores",
-      "ciFailureTriage": "Clasificación de fallos de CI",
-      "releaseReadiness": "Preparación del lanzamiento",
-      "releaseNotesStyle": "Estilo de las notas de versión",
-      "dependencyUpgrade": "Actualización de dependencias",
-      "securityChecklist": "Lista de comprobación de seguridad",
-      "issueTriage": "Clasificación de issues",
-      "feedbackThemes": "Temas de los comentarios",
-      "statusBrief": "Resumen de estado",
-      "specFormat": "Formato de especificación",
-      "incidentTimeline": "Cronología de incidentes",
-      "workspaceHygiene": "Mantenimiento de espacios de trabajo",
-      "lines": {
-        "pr-review-checklist": "Revisa el diff en busca de cambios de comportamiento, pruebas que falten y cambios arriesgados. Cita cada hallazgo.",
-        "bug-reproduction": "Documenta los pasos exactos para reproducir el error antes de buscar su causa.",
-        "ci-failure-triage": "Distingue una comprobación intermitente de un fallo real o de infraestructura y localiza el commit que originó el problema.",
-        "release-readiness": "Identifica y enumera lo que bloquea el lanzamiento: comprobaciones, revisiones y bloqueos abiertos.",
-        "release-notes-style": "Notas para usuarios: novedades, correcciones y cambios. Omite las refactorizaciones y los nombres en clave.",
-        "dependency-upgrade": "Actualiza un grupo a la vez, lee el historial de cambios y ejecuta las pruebas. Abre un pull request por grupo.",
-        "security-checklist": "Busca secretos, inyecciones, controles de autenticación y valores predeterminados inseguros en un cambio.",
-        "issue-triage": "Etiqueta, detecta duplicados y pide en un solo comentario los datos que faltan para reproducir el error.",
-        "feedback-themes": "Agrupa los comentarios por temas, incluye recuentos y citas breves y enlaza los issues existentes.",
-        "status-brief": "Qué cambió, qué está bloqueado y qué requiere una decisión, en menos de diez líneas.",
-        "spec-format": "Una especificación de una página con el problema, la decisión, el alcance y las preguntas abiertas.",
-        "incident-timeline": "Registra la hora de cada evento y redacta un informe sin buscar culpables.",
-        "workspace-hygiene": "Cómo saber si un espacio de trabajo está terminado o abandonado y qué comprobar antes de eliminarlo."
-      }
-    },
     "google": {
       "turnOn": {
         "title": "¿Activar Google para {{name}}?",
@@ -32711,6 +32658,37 @@
       "finished": "Terminó el worker de {{bot}}",
       "failed": "Falló el worker de {{bot}}",
       "open": "Abrir"
+    },
+    "templateSkills": {
+      "nameWithFolder": "{{name}} ({{folder}})",
+      "prReviewChecklist": "Lista de revisión de pull requests",
+      "bugReproduction": "Reproducción de errores",
+      "ciFailureTriage": "Clasificación de fallos de CI",
+      "releaseReadiness": "Preparación del lanzamiento",
+      "releaseNotesStyle": "Estilo de las notas de versión",
+      "dependencyUpgrade": "Actualización de dependencias",
+      "securityChecklist": "Lista de comprobación de seguridad",
+      "issueTriage": "Clasificación de issues",
+      "feedbackThemes": "Temas de los comentarios",
+      "statusBrief": "Resumen de estado",
+      "specFormat": "Formato de especificación",
+      "incidentTimeline": "Cronología de incidentes",
+      "workspaceHygiene": "Mantenimiento de espacios de trabajo",
+      "lines": {
+        "pr-review-checklist": "Revisa el diff en busca de cambios de comportamiento, pruebas que falten y cambios arriesgados. Cita cada hallazgo.",
+        "bug-reproduction": "Documenta los pasos exactos para reproducir el error antes de buscar su causa.",
+        "ci-failure-triage": "Distingue una comprobación intermitente de un fallo real o de infraestructura y localiza el commit que originó el problema.",
+        "release-readiness": "Identifica y enumera lo que bloquea el lanzamiento: comprobaciones, revisiones y bloqueos abiertos.",
+        "release-notes-style": "Notas para usuarios: novedades, correcciones y cambios. Omite las refactorizaciones y los nombres en clave.",
+        "dependency-upgrade": "Actualiza un grupo a la vez, lee el historial de cambios y ejecuta las pruebas. Abre un pull request por grupo.",
+        "security-checklist": "Busca secretos, inyecciones, controles de autenticación y valores predeterminados inseguros en un cambio.",
+        "issue-triage": "Etiqueta, detecta duplicados y pide en un solo comentario los datos que faltan para reproducir el error.",
+        "feedback-themes": "Agrupa los comentarios por temas, incluye recuentos y citas breves y enlaza los issues existentes.",
+        "status-brief": "Qué cambió, qué está bloqueado y qué requiere una decisión, en menos de diez líneas.",
+        "spec-format": "Una especificación de una página con el problema, la decisión, el alcance y las preguntas abiertas.",
+        "incident-timeline": "Registra la hora de cada evento y redacta un informe sin buscar culpables.",
+        "workspace-hygiene": "Cómo saber si un espacio de trabajo está terminado o abandonado y qué comprobar antes de eliminarlo."
+      }
     }
   },
   "plugins": {
@@ -33117,5 +33095,10 @@
     "plugins": {
       "unavailableOnPage": "No disponible en esta página"
     }
+  },
+  "wslHostWindowsDriveFolder": {
+    "choice": "Mantener en {{drive}} y ejecutar agentes en {{distro}}",
+    "updateHost": "Actualiza Topo en {{distro}} para ejecutar agentes allí en una carpeta de una unidad de Windows.",
+    "warning": "Solo para agentes y terminales. El control de código fuente, los worktrees y las ramas permanecen en la entrada de Windows. Los cambios hechos desde Windows aparecen al actualizar. La búsqueda y la apertura rápida pueden ser lentas o agotar el tiempo en carpetas grandes. El Git que los agentes ejecutan allí por su cuenta puede informar cambios de fin de línea falsos y ser lento."
   }
 }
