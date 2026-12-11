@@ -1,6 +1,6 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  // Release installers for topoductor.topolabs.app/downloads (Vercel rewrites to this Worker).
+  // Release installers for get.topolabs.app (Vercel rewrites to this Worker).
   // Deploy: wrangler r2 bucket create topo-release-downloads
   //         wrangler secret put UPLOAD_TOKEN   (same value as the TOPO_DOWNLOADS_UPLOAD_TOKEN repo secret)
   //         wrangler deploy

@@ -2,7 +2,7 @@ name: Release on main
 
 # Every merge to main ships the next patch: bump package.json, build unsigned macOS (arm64 + x64),
 # tag, and publish the GitHub release that Check for Updates reads. release-windows.yml then adds
-# the Windows installer; both mirror to topoductor.topolabs.app/downloads. Unsigned builds self-update
+# the Windows installer; both mirror to get.topolabs.app. Unsigned builds self-update
 # (src/main/updater/mac-install/unsigned-mac-self-update.ts), so no Apple signing secrets are needed.
 
 on:
@@ -204,7 +204,7 @@ jobs:
           - **Intel:** \`topo-macos-x64.dmg\`
           - **Windows (x64):** \`topo-windows-setup.exe\` (added by a separate job, about an hour after this release)
 
-          Also at https://topoductor.topolabs.app/downloads/
+          Also at https://get.topolabs.app/
 
           Already on Topo 1.4.258 or newer? Use **Check for Updates**: it downloads, verifies and installs this release by itself.
 
@@ -223,7 +223,7 @@ jobs:
             --title "Topo $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
 
       # The release already reached GitHub; a mirror failure must not fail it.
-      - name: Mirror to topoductor.topolabs.app/downloads
+      - name: Mirror to get.topolabs.app
         continue-on-error: true
         env:
           VERSION: ${{ steps.version.outputs.version }}

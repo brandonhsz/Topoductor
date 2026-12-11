@@ -1,6 +1,6 @@
 # release-downloads
 
-Cloudflare Worker (R2 only) behind `https://topoductor.topolabs.app/downloads/`. Release jobs upload
+Cloudflare Worker (R2 only) behind `https://get.topolabs.app/`. Release jobs upload
 every release file here; publishing keeps only the newest `KEEP_RELEASES` (3) versions and deletes the rest.
 
 - `GET /downloads/` page with the installers; `GET /downloads/index.json` the release list.
@@ -14,8 +14,8 @@ Client: `config/scripts/release/publication/upload-release-downloads.mjs` (relea
 ## Domain
 
 `topolabs.app` DNS is on Vercel, so the Vercel project `topoductor-downloads` (`site/`, owns
-`topoductor.topolabs.app`) proxies the page and redirects file downloads to the Worker, keeping the
-installers' bandwidth off Vercel. Deploy it with `cd site && vercel deploy --prod --yes`.
+`get.topolabs.app`) proxies the page and redirects file downloads to the Worker, keeping the
+installers' bandwidth off Vercel. `topoductor.topolabs.app` 308-redirects to `get.topolabs.app`. Deploy it with `cd site && vercel deploy --prod --yes`.
 
 ```sh
 pnpm test && pnpm typecheck

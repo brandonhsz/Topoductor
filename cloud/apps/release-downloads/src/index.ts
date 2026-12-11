@@ -1,4 +1,4 @@
-// Release installers served at topoductor.topolabs.app/downloads; only the newest releases are kept.
+// Release installers served at get.topolabs.app; only the newest releases are kept.
 import { redirectToLatest, serveCatalog, serveFile, servePage } from './download-routes'
 import type { Env } from './env'
 import { failure, json } from './http-responses'

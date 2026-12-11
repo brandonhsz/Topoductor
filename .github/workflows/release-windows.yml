@@ -2,7 +2,7 @@ name: Release Windows
 
 # Builds the unsigned Windows x64 installer for a published release, attaches it (with latest.yml,
 # which Windows Check for Updates reads) to the GitHub release, and mirrors it to
-# topoductor.topolabs.app/downloads. Runs after release-local (release event) and after
+# get.topolabs.app. Runs after release-local (release event) and after
 # release-on-main (workflow_call; releases created with GITHUB_TOKEN fire no release event).
 
 on:
@@ -159,7 +159,7 @@ jobs:
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
             dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml
 
-      - name: Mirror to topoductor.topolabs.app/downloads
+      - name: Mirror to get.topolabs.app
         if: env.DRY_RUN != '1'
         shell: bash
         env:
