@@ -95,6 +95,34 @@ const STATE_LABELS: Record<Session['state'], string> = {
 }
 
 /** Asks the host for an offer sealed to a fresh key, waits for it and opens it. */
+type MirrorChoice = { settings: boolean; layout: boolean }
+const DEFAULT_MIRROR: MirrorChoice = { settings: true, layout: true }
+const MIRROR_BY_SESSION_KEY = 'topo-cloud.sessions.mirror.v1'
+
+// The web client reads `mirror=` from the link to follow the host's desktop app; see web-desktop-mirror.ts.
+function withMirror(url: string, mirror: MirrorChoice): string {
+  const parts = [mirror.settings ? 'settings' : '', mirror.layout ? 'layout' : ''].filter(Boolean)
+  return parts.length > 0 ? `${url}&mirror=${parts.join(',')}` : url
+}
+
+function rememberedMirror(sessionId: string): MirrorChoice {
+  try {
+    const stored: Record<string, MirrorChoice> = JSON.parse(localStorage.getItem(MIRROR_BY_SESSION_KEY) ?? '{}')
+    return stored[sessionId] ?? DEFAULT_MIRROR
+  } catch {
+    return DEFAULT_MIRROR
+  }
+}
+
+function rememberMirror(sessionId: string, mirror: MirrorChoice): void {
+  try {
+    const stored: Record<string, MirrorChoice> = JSON.parse(localStorage.getItem(MIRROR_BY_SESSION_KEY) ?? '{}')
+    localStorage.setItem(MIRROR_BY_SESSION_KEY, JSON.stringify({ ...stored, [sessionId]: mirror }))
+  } catch {
+    // A browser without storage mirrors with the defaults when the session is reopened.
+  }
+}
+
 async function waitForOffer(
   commandId: string,
   privateKey: CryptoKey,
@@ -124,6 +152,7 @@ export function WebSessionsPanel() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [ttl, setTtl] = useState<Record<string, number>>({})
+  const [mirrors, setMirrors] = useState<Record<string, MirrorChoice>>({})
   const [progress, setProgress] = useState<Progress>({ kind: 'idle' })
   const [now, setNow] = useState(() => Date.now())
   const unmounted = useRef(false)
@@ -150,13 +179,20 @@ export function WebSessionsPanel() {
     }
   }, [refresh])
 
-  const openWith = async (label: string, ask: (publicKey: string) => Promise<{ commandId: string }>) => {
+  const openWith = async (
+    label: string,
+    mirror: MirrorChoice,
+    ask: (publicKey: string) => Promise<{ commandId: string; sessionId?: string }>
+  ) => {
     setProgress({ kind: 'working', label })
     try {
       const key = await createBrowserKey()
-      const { commandId } = await ask(key.publicKey)
+      const { commandId, sessionId } = await ask(key.publicKey)
+      if (sessionId) {
+        rememberMirror(sessionId, mirror)
+      }
       void refresh()
-      const url = await waitForOffer(commandId, key.privateKey, () => unmounted.current)
+      const url = withMirror(await waitForOffer(commandId, key.privateKey, () => unmounted.current), mirror)
       setProgress({ kind: 'ready', url })
       window.location.assign(url)
     } catch (error) {
@@ -166,8 +202,8 @@ export function WebSessionsPanel() {
   }
 
   const start = (host: Host) =>
-    openWith(`Encendiendo túnel en ${host.label}…`, (browserPublicKey) =>
-      api<{ commandId: string }>('/web/sessions', {
+    openWith(`Encendiendo túnel en ${host.label}…`, mirrors[host.machineId] ?? DEFAULT_MIRROR, (browserPublicKey) =>
+      api<{ commandId: string; sessionId: string }>('/web/sessions', {
         method: 'POST',
         body: JSON.stringify({
           machineId: host.machineId,
@@ -178,7 +214,7 @@ export function WebSessionsPanel() {
     )
 
   const reopen = (session: Session) =>
-    openWith(`Abriendo sesión en ${session.hostLabel}…`, (browserPublicKey) =>
+    openWith(`Abriendo sesión en ${session.hostLabel}…`, rememberedMirror(session.id), (browserPublicKey) =>
       api<{ commandId: string }>(`/web/sessions/${encodeURIComponent(session.id)}/open`, {
         method: 'POST',
         body: JSON.stringify({ browserPublicKey })
@@ -263,6 +299,24 @@ export function WebSessionsPanel() {
                       </option>
                     ))}
                   </select>
+                  {(['settings', 'layout'] as const).map((part) => (
+                    <label key={part} className="check">
+                      <input
+                        type="checkbox"
+                        checked={(mirrors[host.machineId] ?? DEFAULT_MIRROR)[part]}
+                        onChange={(event) =>
+                          setMirrors((current) => ({
+                            ...current,
+                            [host.machineId]: {
+                              ...(current[host.machineId] ?? DEFAULT_MIRROR),
+                              [part]: event.target.checked
+                            }
+                          }))
+                        }
+                      />
+                      {part === 'settings' ? 'Mis ajustes y atajos' : 'Mi layout'}
+                    </label>
+                  ))}
                   <button type="button" disabled={busy} onClick={() => void start(host)}>
                     Encender
                   </button>

@@ -1,4 +1,5 @@
 import { inactiveFloatingWorkspaceActionIds } from '../../../../../shared/settings/floating-workspace-cohort'
+import { readDesktopMirror, writeDesktopMirrorKeybinding } from '../preferences/web-desktop-mirror'
 import type { PreloadApi } from '../../../../../preload/api-types'
 import {
   findKeybindingConflicts,
@@ -228,9 +229,27 @@ export function createWebKeybindingsApi(): WebKeybindingsApi {
     console.error('Failed to seed legacy search keybindings:', error)
   }
   return {
-    get: () => Promise.resolve(getWebKeybindingSnapshot()),
+    get: async () => {
+      const mirrored = (await readDesktopMirror())?.keybindings
+      if (!mirrored) {
+        return getWebKeybindingSnapshot()
+      }
+      // The desktop's effective map replaces this browser's, platform layers included.
+      writeJson(KEYBINDINGS_STORAGE_KEY, {
+        version: 1,
+        keybindings: mirrored,
+        platforms: { darwin: {}, linux: {}, win32: {} }
+      } satisfies WebKeybindingDocument)
+      const snapshot = getWebKeybindingSnapshot()
+      notifyWebKeybindingListeners(snapshot)
+      return snapshot
+    },
     ensureFile: () => Promise.resolve(getWebKeybindingSnapshot()),
-    setAction: async ({ actionId, bindings }) => writeWebKeybindingAction(actionId, bindings),
+    setAction: async ({ actionId, bindings }) => {
+      const snapshot = writeWebKeybindingAction(actionId, bindings)
+      void writeDesktopMirrorKeybinding(actionId, bindings)
+      return snapshot
+    },
     reload: () => {
       const snapshot = getWebKeybindingSnapshot()
       notifyWebKeybindingListeners(snapshot)

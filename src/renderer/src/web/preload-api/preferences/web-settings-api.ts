@@ -28,6 +28,7 @@ import {
   webRuntimeState
 } from '../../runtime/client/web-runtime-session'
 import { noopUnsubscribe, readJson, SETTINGS_STORAGE_KEY, writeJson } from '../web-storage'
+import { withDesktopMirrorSettings, writeDesktopMirrorSettings } from './web-desktop-mirror'
 
 export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> & {
   settings: Partial<WebSettingsApi>
@@ -35,7 +36,7 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
   const settingsListeners = new Set<(updates: Partial<GlobalSettings>) => void>()
   return {
     settings: {
-      get: async () => getRuntimeBackedStoredSettings(),
+      get: async () => withDesktopMirrorSettings(await getRuntimeBackedStoredSettings()),
       // Why: localStorage-backed settings are synchronous, so the pre-hydration kill-switch read works the same as desktop.
       getSync: () => settingsForActiveVisibilityOwner(getStoredSettings()),
       setPerfNoticeOff: async ({ id, off }) => {
@@ -118,6 +119,7 @@ export function createWebSettingsApi(): Pick<Partial<PreloadApi>, 'agentAwake'> 
           preserveAutoRenameBranchFromWorkUpdate: 'autoRenameBranchFromWork' in sanitizedUpdates
         })
         writeStoredSettings(next)
+        void writeDesktopMirrorSettings(sanitizedUpdates)
         return settingsForActiveVisibilityOwner(await syncRuntimeBackedSettings(sanitizedUpdates))
       },
       setActiveRuntimeEnvironmentPreference: async ({ environmentId }) => {

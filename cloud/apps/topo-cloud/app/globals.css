@@ -277,3 +277,15 @@ button:disabled {
 .dot.online {
   background: var(--accent);
 }
+
+.check {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+
+.row-actions {
+  flex-wrap: wrap;
+}
