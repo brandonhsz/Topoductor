@@ -30,6 +30,9 @@ export type { CloudWebSessionMintedOffer, CloudWebSessionSummary }
 export type CloudWebSessionHostDeps = {
   enabled: () => boolean
   onEnabledChanged: (listener: () => void) => () => void
+  /** Fires when the host's choice of visible repos changes, so live browsers follow it at once. */
+  onRepoScopeChanged: (listener: () => void) => () => void
+  rescopeDevice: (deviceId: string, askedRepoIds?: readonly string[]) => void
   cloud: CloudWebSessionCloud
   machine: () => Promise<{
     machineId: string
@@ -74,6 +77,7 @@ export class CloudWebSessionHost {
   private loop: AbortController | null = null
   private wake: AbortController = new AbortController()
   private unsubscribe: (() => void) | null = null
+  private unsubscribeScope: (() => void) | null = null
   private readonly now: () => number
   private readonly log: Pick<Console, 'warn' | 'info'>
 
@@ -94,6 +98,7 @@ export class CloudWebSessionHost {
     void this.tunnels.revokeLeftoverDevices()
     this.loop = new AbortController()
     this.unsubscribe = this.deps.onEnabledChanged(() => this.wake.abort())
+    this.unsubscribeScope = this.deps.onRepoScopeChanged(() => this.rescope())
     void this.run(this.loop.signal)
   }
 
@@ -102,6 +107,8 @@ export class CloudWebSessionHost {
     this.loop = null
     this.unsubscribe?.()
     this.unsubscribe = null
+    this.unsubscribeScope?.()
+    this.unsubscribeScope = null
     this.wake.abort()
     await this.tunnels.endAll(null)
   }
@@ -150,6 +157,12 @@ export class CloudWebSessionHost {
 
   stopSession(sessionId: string): Promise<void> {
     return this.tunnels.end(sessionId, { state: 'stopped' })
+  }
+
+  private rescope(): void {
+    for (const { deviceId, askedRepoIds } of this.tunnels.devices()) {
+      this.deps.rescopeDevice(deviceId, askedRepoIds)
+    }
   }
 
   /** The loop's signal, also aborted when the setting flips, so a held poll or pause ends at once. */

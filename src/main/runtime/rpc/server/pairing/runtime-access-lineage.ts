@@ -45,6 +45,25 @@ export function withRuntimeAccess(
   })
 }
 
+/** Rescopes a pairing and everything forked from it; undefined shows every repo again. */
+export function withVisibleRepoIds(
+  devices: readonly DeviceEntry[],
+  deviceId: string,
+  repoIds: readonly string[] | undefined
+): DeviceEntry[] | null {
+  if (devices.find((device) => device.deviceId === deviceId)?.scope !== 'runtime') {
+    return null
+  }
+  const affected = new Set(descendantDeviceIds(devices, deviceId))
+  return devices.map((device) => {
+    if (!affected.has(device.deviceId)) {
+      return device
+    }
+    const { visibleRepoIds: _previous, ...rest } = device
+    return repoIds?.length ? { ...rest, visibleRepoIds: [...repoIds] } : rest
+  })
+}
+
 // Any limited ancestor limits the row: forks and relayed phones never outrank their pairing.
 export function effectiveRuntimeAccess(
   device: DeviceEntry,

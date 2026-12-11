@@ -28,7 +28,8 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
         profileUserDataPath: getProfileUserDataPath(),
         pairingUserDataPath: getCanonicalUserDataPath(),
         hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined,
-        repos: () => runtime.listVisibleRepos()
+        repos: () => runtime.listVisibleRepos(),
+        onRepoViewChanged: () => runtime.notifyRepoViewChanged()
       })
       setCloudWebSessionHost(webSessions)
     })

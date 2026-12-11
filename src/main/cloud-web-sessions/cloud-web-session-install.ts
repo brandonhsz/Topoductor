@@ -31,7 +31,10 @@ const WILDCARD_HOSTS = new Set(['0.0.0.0', '[::]', '::'])
 export type CloudWebSessionInstallOptions = {
   rpcServer: Pick<
     TopoRuntimeRpcServer,
-    'getWebSocketEndpoint' | 'createPairingOffer' | 'revokeRuntimeAccess'
+    | 'getWebSocketEndpoint'
+    | 'createPairingOffer'
+    | 'revokeRuntimeAccess'
+    | 'setPairedVisibleRepoIds'
   >
   settings: {
     getSettings: () => Pick<GlobalSettings, 'cloudWebSessionsEnabled'> &
@@ -45,6 +48,8 @@ export type CloudWebSessionInstallOptions = {
   pairingUserDataPath: string
   hasWebClient: boolean
   repos: () => readonly Pick<Repo, 'id' | 'displayName'>[]
+  /** Tells connected browsers to re-read their lists after a rescope. */
+  onRepoViewChanged: () => void
 }
 
 /** The http origin cloudflared forwards to: the listener's own address, loopback for a wildcard bind. */
@@ -84,6 +89,17 @@ export function installCloudWebSessions(
           listener()
         }
       }),
+    onRepoScopeChanged: (listener) =>
+      options.settings.onSettingsChanged((updates) => {
+        if ('cloudWebSessionRepoIds' in updates) {
+          listener()
+          options.onRepoViewChanged()
+        }
+      }),
+    rescopeDevice: (deviceId, askedRepoIds) => {
+      const repoIds = cloudWebSessionRepoIdsOf(options.settings.getSettings(), askedRepoIds)
+      rpcServer.setPairedVisibleRepoIds(deviceId, repoIds)
+    },
     cloud: createCloudWebSessionCloud(auth.config, profileUserDataPath),
     machine: async () => ({
       machineId: await loadOrCreateHostInstallationId(profileUserDataPath),

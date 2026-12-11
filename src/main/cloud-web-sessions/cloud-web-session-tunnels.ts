@@ -32,6 +32,8 @@ type LiveSession = {
   expiresAt: number
   tunnel: Promise<QuickTunnel>
   deviceIds: Set<string>
+  /** The repos the cloud asked this session to show; the host's own list still wins. */
+  askedRepoIds?: readonly string[]
   expiryTimer: ReturnType<typeof setTimeout> | null
   ended: boolean
 }
@@ -56,6 +58,13 @@ export class CloudWebSessionTunnels {
     return [...this.sessions.values()].map(({ sessionId, expiresAt }) => ({ sessionId, expiresAt }))
   }
 
+  /** Every browser let into a live session, to rescope when the host's repo choice changes. */
+  devices(): { deviceId: string; askedRepoIds?: readonly string[] }[] {
+    return [...this.sessions.values()].flatMap((session) =>
+      [...session.deviceIds].map((deviceId) => ({ deviceId, askedRepoIds: session.askedRepoIds }))
+    )
+  }
+
   revokeLeftoverDevices(): Promise<void> {
     this.ledgerWrites = (async () => {
       const leftovers = await this.deps.deviceLedger.read().catch(() => [])
@@ -76,6 +85,7 @@ export class CloudWebSessionTunnels {
     repoIds?: readonly string[]
   ): Promise<CloudWebSessionMintedOffer & { expiresAt?: number }> {
     const session = this.ensure(sessionId, expiresAt)
+    session.askedRepoIds ??= repoIds
     const tunnel = await session.tunnel
     if (session.ended) {
       return { ok: false, error: 'session_ended' }

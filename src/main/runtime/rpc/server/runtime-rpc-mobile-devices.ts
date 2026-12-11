@@ -99,6 +99,11 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     }
   }
 
+  /** Narrows or widens what a paired browser lists; its next call already sees the change. */
+  setPairedVisibleRepoIds(deviceId: string, repoIds: readonly string[] | undefined): boolean {
+    return this.deviceRegistry?.setVisibleRepoIds(deviceId, repoIds) ?? false
+  }
+
   revokeRuntimeAccess(deviceId: string): boolean {
     const device = this.deviceRegistry?.getDevice(deviceId)
     return device?.scope === 'runtime' && this.revokeDevicesNow([device])
