@@ -24,7 +24,7 @@ function operation<Method extends RpcMethodName, Variant extends string, Value>(
   )
 }
 
-export type PhoneSkill = z.output<typeof skillDiscoveryReplySchema>['skills'][number]
+export type { DiscoveredSkill as PhoneSkill } from '../../../../src/shared/skills/discovery/skills'
 
 export const homeSkillsRead = operation(
   'skills.discover',

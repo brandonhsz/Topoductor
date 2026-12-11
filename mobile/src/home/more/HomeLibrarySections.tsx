@@ -61,7 +61,9 @@ function SkillsBody(props: { hostId: string; client: RpcClient }) {
     return <MobileStateView loading title={t('home.more.skillsLoading', 'Looking for skills…')} />
   }
   const needle = query.trim().toLowerCase()
-  const matching = skills.data.skills.filter(
+  // The phone sends no snapshot id, so the host always lists; «unchanged» reads as nothing new to show.
+  const listed = skills.data.kind === 'unchanged' ? [] : skills.data.skills
+  const matching = listed.filter(
     (skill) =>
       needle === '' ||
       skill.name.toLowerCase().includes(needle) ||
