@@ -278,32 +278,6 @@ button:disabled {
   background: var(--accent);
 }
 
-.check {
-  display: inline-flex;
-  gap: 4px;
-  align-items: center;
-  font-size: 0.85em;
-  white-space: nowrap;
-}
-
 .row-actions {
   flex-wrap: wrap;
-}
-
-.repo-picker {
-  flex-basis: 100%;
-  font-size: 0.85em;
-}
-
-.repo-picker summary {
-  cursor: pointer;
-}
-
-.repo-picker-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 12px;
-  margin-top: 6px;
-  max-height: 160px;
-  overflow-y: auto;
 }

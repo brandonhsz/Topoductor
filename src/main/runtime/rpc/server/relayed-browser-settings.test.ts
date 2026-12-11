@@ -48,7 +48,8 @@ const written = {
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true,
-  cloudWebSessionsEnabled: true
+  cloudWebSessionsEnabled: true,
+  cloudWebSessionRepoIds: ['repo-a']
 }
 
 /** The Windows desktop's sync list for one laptop, seen from a browser tab and from its app. */

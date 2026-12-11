@@ -57,6 +57,9 @@ const HostOwnedSettingsSchema = z.object({
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: z.boolean(),
   cloudWebSessionsEnabled: z.boolean(),
+  cloudWebSessionMirrorSettings: z.boolean(),
+  cloudWebSessionMirrorLayout: z.boolean(),
+  cloudWebSessionRepoIds: z.array(z.string().min(1).max(300)).max(200).nullable(),
   giteaApiBaseUrl: z.string().nullable()
 } satisfies { [K in keyof GlobalSettings]?: z.ZodType<Exclude<GlobalSettings[K], undefined>> })
 
@@ -95,6 +98,9 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
   cloudWebSessionsEnabled: false,
+  cloudWebSessionMirrorSettings: true,
+  cloudWebSessionMirrorLayout: true,
+  cloudWebSessionRepoIds: null,
   giteaApiBaseUrl: null
 }
 
@@ -123,7 +129,9 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'orchestrationWorkerAutoReleaseEnabled',
   // Lets an agent allow a worker's permission prompt, so no agent, CLI, phone or browser may turn it on.
   'orchestrationCoordinatorApprovalsEnabled',
-  'cloudWebSessionsEnabled'
+  'cloudWebSessionsEnabled',
+  // A web session's browser must not widen the repos it is shown.
+  'cloudWebSessionRepoIds'
 ]
 
 // COMPAT(host-setting-writes): hosts older than `hostSettingWrites` accept exactly the keys they report from this set.

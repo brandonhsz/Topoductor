@@ -26306,7 +26306,13 @@
         "title": "Web sessions from Topo Cloud",
         "description": "Lets you turn on a temporary browser session for {{host}} from Topo Cloud. Each session opens a public Cloudflare tunnel until you stop it or it expires; everything stays end-to-end encrypted.",
         "heading": "Topo Cloud",
-        "open": "Open sessions in Topo Cloud"
+        "open": "Open sessions in Topo Cloud",
+        "mirrorSettings": "Mirror my settings and shortcuts",
+        "mirrorSettingsDescription": "Web sessions use the appearance, settings and keyboard shortcuts of the Topo app on this host.",
+        "mirrorLayout": "Mirror my layout",
+        "mirrorLayoutDescription": "Web sessions open with the same layout and sidebar as the Topo app on this host.",
+        "visibleRepos": "Visible repos",
+        "visibleReposDescription": "Repos a web session lists. Repos added later show up only while all are selected."
       },
       "wslHosts": {
         "account": {
