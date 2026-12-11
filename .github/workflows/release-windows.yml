@@ -1,0 +1,169 @@
+name: Release Windows
+
+# Builds the unsigned Windows x64 installer for a published release, attaches it (with latest.yml,
+# which Windows Check for Updates reads) to the GitHub release, and mirrors it to
+# topoductor.topolabs.app/downloads. Runs after release-local (release event) and after
+# release-on-main (workflow_call; releases created with GITHUB_TOKEN fire no release event).
+
+on:
+  release:
+    types: [published]
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z) to build and publish into
+        required: true
+        type: string
+      mode:
+        description: dry-run builds the dispatched branch and keeps the installer as a run artifact
+        type: choice
+        default: publish
+        options:
+          - publish
+          - dry-run
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-${{ inputs.tag || github.event.release.tag_name || github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build-win:
+    if: github.repository == 'brandonhsz/Topoductor'
+    runs-on: windows-2022
+    timeout-minutes: 120
+    env:
+      TOPO_BACKGROUND_LAUNCH: '1'
+      NODE_OPTIONS: --max-old-space-size=4096
+      TAG: ${{ inputs.tag || github.event.release.tag_name }}
+      DRY_RUN: ${{ (inputs.mode == 'dry-run' || github.event_name == 'push') && '1' || '' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ (inputs.mode == 'dry-run' || github.event_name == 'push') && github.sha || inputs.tag || github.event.release.tag_name }}
+          persist-credentials: false
+
+      - name: Resolve the version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ -z "$DRY_RUN" && "$TAG" != "v$version" ]]; then
+            echo "::error::$TAG does not match package.json $version"
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Resolve electron-builder download versions
+        id: eb-versions
+        shell: bash
+        run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
+
+      - name: Cache electron-builder downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~\AppData\Local\electron\Cache
+            ~\AppData\Local\electron-builder\Cache
+          key: electron-builder-win-${{ steps.eb-versions.outputs.versions }}
+          restore-keys: |
+            electron-builder-win-
+
+      - name: Install dependencies
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: pnpm install --frozen-lockfile
+
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      - name: Build app
+        shell: bash
+        env:
+          TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
+          TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
+          TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
+          TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
+        run: pnpm build:release
+
+      - name: Package unsigned Windows x64
+        shell: pwsh
+        env:
+          TOPO_WIN_UNSIGNED_RELEASE: '1'
+          TOPO_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+        run: |
+          $env:TOPO_BUILD_COMMIT = (git rev-parse --short=12 HEAD)
+          node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Check release artifacts
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          for f in dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml; do
+            test -s "$f" || { echo "::error::Missing $f"; exit 1; }
+          done
+          grep -q "^version: $VERSION$" dist/latest.yml
+
+      - name: Keep the dry-run installer
+        if: env.DRY_RUN == '1'
+        uses: actions/upload-artifact@v7
+        with:
+          name: topo-windows-dry-run
+          path: |
+            dist/topo-windows-setup.exe
+            dist/topo-windows-setup.exe.blockmap
+            dist/latest.yml
+          retention-days: 3
+          compression-level: 0
+
+      - name: Attach to the GitHub release
+        if: env.DRY_RUN != '1'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
+            dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml
+
+      - name: Mirror to topoductor.topolabs.app/downloads
+        if: env.DRY_RUN != '1'
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TOPO_DOWNLOADS_URL: ${{ vars.TOPO_DOWNLOADS_URL }}
+          TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
+        run: |
+          node config/scripts/release/publication/upload-release-downloads.mjs --version "$VERSION" \
+            dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml
