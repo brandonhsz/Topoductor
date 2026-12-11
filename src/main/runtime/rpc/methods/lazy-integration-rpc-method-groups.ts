@@ -66,11 +66,13 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
     async () => (await import('./integrations/avenapm/avenapm')).AVENAPM_METHODS
   ),
   prefixRpcMethodGroup(['harness.'], async () => {
-    const [{ HARNESS_METHODS }, { HARNESS_FLOW_METHODS }] = await Promise.all([
-      import('./harness/harness'),
-      import('./harness/harness-flows')
-    ])
-    return [...HARNESS_METHODS, ...HARNESS_FLOW_METHODS]
+    const [{ HARNESS_METHODS }, { HARNESS_FLOW_METHODS }, { HARNESS_RUN_METHODS }] =
+      await Promise.all([
+        import('./harness/harness'),
+        import('./harness/harness-flows'),
+        import('./harness/harness-runs')
+      ])
+    return [...HARNESS_METHODS, ...HARNESS_FLOW_METHODS, ...HARNESS_RUN_METHODS]
   }),
   prefixRpcMethodGroup(['brain.'], async () => (await import('./brain/brain')).BRAIN_METHODS),
   prefixRpcMethodGroup(

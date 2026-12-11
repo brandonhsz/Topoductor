@@ -58,7 +58,7 @@ export function MobileHomeBotsTab(props: {
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
   const { data } = props
   const tabTitle = useMobileHomeTabTitle()
-  const title = t('home.tabs.bots', 'Bots')
+  const title = t('home.tabs.topos', 'Topos')
   const [query, setQuery] = useState('')
   const [filter, setFilter] = useState(DEFAULT_HOME_BOTS_FILTER)
   const [barHeight, setBarHeight] = useState(0)

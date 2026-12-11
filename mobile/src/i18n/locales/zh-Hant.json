@@ -2569,10 +2569,8 @@
     },
     "tabs": {
       "automations": "自動化",
-      "feed": "動態",
       "usage": "用量",
       "agents": "代理程式",
-      "bots": "機器人",
       "chooseComputer": "{{desktop}}，選擇其他電腦"
     },
     "usage": {

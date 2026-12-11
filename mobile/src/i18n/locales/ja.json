@@ -2571,10 +2571,8 @@
     },
     "tabs": {
       "automations": "自動化",
-      "feed": "フィード",
       "usage": "使用状況",
       "agents": "Agent",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}、別のデスクトップを選択"
     },
     "usage": {

@@ -58,3 +58,23 @@ export const HarnessSubagentResultParams = lazyZodSchema(() =>
     output: z.string().max(MAX_OUTPUT)
   }).strict()
 )
+
+/** A run the person looks at or steers from another device, by id. */
+export const HarnessRunParams = lazyZodSchema(() =>
+  z.object({ runId: z.string().min(1).max(256) }).strict()
+)
+
+export const HarnessRunsListParams = lazyZodSchema(() => z.object({}).strict())
+
+/** The person's «Tu turno» answer to a run's pending decision. */
+export const HarnessRunAnswerParams = lazyZodSchema(() =>
+  z
+    .object({
+      runId: z.string().min(1).max(256),
+      decisionId: z.string().min(1).max(256),
+      choice: z.string().max(256).optional(),
+      text: z.string().max(MAX_OUTPUT).optional(),
+      fields: z.record(z.string().min(1).max(64), z.string().max(MAX_OUTPUT)).optional()
+    })
+    .strict()
+)

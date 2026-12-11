@@ -2597,9 +2597,7 @@
       "prsCreated": "생성된 PR"
     },
     "tabs": {
-      "bots": "Bots",
       "automations": "자동화",
-      "feed": "피드",
       "usage": "사용량",
       "agents": "에이전트",
       "chooseComputer": "{{desktop}}, 다른 데스크톱 선택"
