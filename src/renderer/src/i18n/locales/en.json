@@ -26312,7 +26312,17 @@
         "mirrorLayout": "Mirror my layout",
         "mirrorLayoutDescription": "Web sessions open with the same layout and sidebar as the Topo app on this host.",
         "visibleRepos": "Visible repos",
-        "visibleReposDescription": "Repos a web session lists. Repos added later show up only while all are selected."
+        "visibleReposDescription": "Repos a web session lists. Repos added later show up only while all are selected.",
+        "startTitle": "Start a web session",
+        "starting": "Starting tunnel…",
+        "startDescription": "Opens a temporary Cloudflare tunnel to this host for the time you pick.",
+        "duration": "Duration",
+        "start": "Start",
+        "timeLeft": "Web session · {{time}} left",
+        "openInBrowser": "Open in browser",
+        "copyLink": "Copy link",
+        "copied": "Copied the link. It works once, in one browser.",
+        "stop": "Stop"
       },
       "wslHosts": {
         "account": {

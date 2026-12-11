@@ -457,6 +457,7 @@ import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-param
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
 import { DesktopMirrorKeybindingSet, DesktopMirrorPatch } from './client-ui/desktop-mirror-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
+import { WebSessionStart, WebSessionTarget } from './client-ui/web-session-params'
 import {
   AbortImageUpload,
   AppendImageUploadChunk,
@@ -2497,6 +2498,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'settings.updateDesktopMirrorUi': DesktopMirrorPatch,
   'settings.updatePRBotAuthorOverride': PRBotAuthorOverrideUpdate,
   'settings.updateTerminalQuickCommands': TerminalQuickCommandsUpdate,
+  'settings.webSessionLink': WebSessionTarget,
+  'settings.webSessionList': null,
+  'settings.webSessionStart': WebSessionStart,
+  'settings.webSessionStop': WebSessionTarget,
   'sharedBots.phone.accept': SharedBotsPhoneAnswerParams,
   'sharedBots.phone.decline': SharedBotsPhoneAnswerParams,
   'sharedBots.phone.list': null,

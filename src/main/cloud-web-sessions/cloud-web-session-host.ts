@@ -1,7 +1,14 @@
 // Runs Topo Cloud's temporary web sessions on this host: one quick tunnel per session, a pairing
 // link per browser that opens it, and everything revoked when the session stops or expires.
+import { randomBytes } from 'node:crypto'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
 import type { QuickTunnel } from './cloudflared-quick-tunnel'
+import {
+  CloudWebSessionTunnels,
+  type CloudWebSessionEndReport,
+  type CloudWebSessionMintedOffer,
+  type CloudWebSessionSummary
+} from './cloud-web-session-tunnels'
 import type {
   CloudWebSessionCloud,
   CloudWebSessionCommand,
@@ -17,9 +24,7 @@ const MAX_FAILURE_RETRY_MS = 60_000
 const MAX_TIMER_MS = 2 ** 31 - 1
 const ERROR_TEXT_MAX = 400
 
-export type CloudWebSessionMintedOffer =
-  | { ok: true; webClientUrl: string; deviceId: string }
-  | { ok: false; error: string }
+export type { CloudWebSessionMintedOffer, CloudWebSessionSummary }
 
 export type CloudWebSessionHostDeps = {
   enabled: () => boolean
@@ -53,22 +58,14 @@ export type CloudWebSessionHostDeps = {
   log?: Pick<Console, 'warn' | 'info'>
 }
 
-type LiveSession = {
-  sessionId: string
-  expiresAt: number
-  tunnel: Promise<QuickTunnel>
-  deviceIds: Set<string>
-  expiryTimer: ReturnType<typeof setTimeout> | null
-  ended: boolean
-}
-
 function errorText(error: unknown): string {
   return (error instanceof Error ? error.message : String(error)).slice(0, ERROR_TEXT_MAX)
 }
 
 export class CloudWebSessionHost {
-  private readonly sessions = new Map<string, LiveSession>()
-  private ledgerWrites: Promise<void> = Promise.resolve()
+  private readonly tunnels: CloudWebSessionTunnels
+  // Sessions started from Topo, by expiry, announced on each poll so the cloud lists them.
+  private readonly startedHere = new Map<string, number>()
   private readonly handledCommands = new Set<string>()
   private loop: AbortController | null = null
   private wake: AbortController = new AbortController()
@@ -79,13 +76,17 @@ export class CloudWebSessionHost {
   constructor(private readonly deps: CloudWebSessionHostDeps) {
     this.now = deps.now ?? Date.now
     this.log = deps.log ?? console
+    this.tunnels = new CloudWebSessionTunnels(
+      { ...deps, now: this.now, log: this.log },
+      (id, report) => this.reportEnded(id, report)
+    )
   }
 
   start(): void {
     if (this.loop) {
       return
     }
-    this.ledgerWrites = this.revokeLeftoverDevices()
+    void this.tunnels.revokeLeftoverDevices()
     this.loop = new AbortController()
     this.unsubscribe = this.deps.onEnabledChanged(() => this.wake.abort())
     void this.run(this.loop.signal)
@@ -97,29 +98,51 @@ export class CloudWebSessionHost {
     this.unsubscribe?.()
     this.unsubscribe = null
     this.wake.abort()
-    await Promise.all([...this.sessions.keys()].map((id) => this.endSession(id, null)))
+    await this.tunnels.endAll(null)
   }
 
   liveSessionIds(): string[] {
-    return [...this.sessions.keys()]
+    return this.tunnels.ids()
   }
 
-  private async revokeLeftoverDevices(): Promise<void> {
-    const leftovers = await this.deps.deviceLedger.read().catch(() => [])
-    for (const deviceId of leftovers) {
-      this.deps.revokeDevice(deviceId)
-    }
-    if (leftovers.length > 0) {
-      await this.deps.deviceLedger.write([]).catch(() => undefined)
-    }
+  liveSessions(): CloudWebSessionSummary[] {
+    return this.tunnels.list()
   }
 
-  /** Writes queue behind each other so an older snapshot never lands last. */
-  private saveLedger(): void {
-    const deviceIds = [...this.sessions.values()].flatMap((s) => [...s.deviceIds])
-    this.ledgerWrites = this.ledgerWrites
-      .then(() => this.deps.deviceLedger.write(deviceIds))
-      .catch((error: unknown) => this.log.warn('[cloud-web-sessions] ledger write failed', error))
+  /** A session started from Topo's own Settings; the cloud learns of it on the next poll. */
+  startSession(
+    ttlMs: number
+  ): Promise<CloudWebSessionMintedOffer & { sessionId: string; expiresAt?: number }> {
+    const sessionId = `wss_${randomBytes(16).toString('base64url')}`
+    this.startedHere.set(sessionId, this.now() + ttlMs)
+    return this.mintLink(sessionId).then(async (minted) => {
+      if (!minted.ok) {
+        await this.stopSession(sessionId)
+      }
+      return { ...minted, sessionId }
+    })
+  }
+
+  /** Another browser's link into a live session. */
+  async mintLink(sessionId: string): Promise<CloudWebSessionMintedOffer & { expiresAt?: number }> {
+    const expiresAt =
+      this.startedHere.get(sessionId) ??
+      this.tunnels.list().find((session) => session.sessionId === sessionId)?.expiresAt
+    if (!this.deps.enabled() || expiresAt === undefined) {
+      this.startedHere.delete(sessionId)
+      return { ok: false, error: this.deps.enabled() ? 'session_ended' : 'web_sessions_disabled' }
+    }
+    if (!this.deps.hasWebClient()) {
+      this.startedHere.delete(sessionId)
+      return { ok: false, error: 'host_without_web_client' }
+    }
+    const minted = await this.tunnels.mintLink(sessionId, expiresAt)
+    this.wake.abort()
+    return minted
+  }
+
+  stopSession(sessionId: string): Promise<void> {
+    return this.tunnels.end(sessionId, { state: 'stopped' })
   }
 
   /** The loop's signal, also aborted when the setting flips, so a held poll or pause ends at once. */
@@ -135,13 +158,11 @@ export class CloudWebSessionHost {
   }
 
   private async run(signal: AbortSignal): Promise<void> {
-    await this.ledgerWrites
+    await this.tunnels.ledgerWrites
     let failures = 0
     while (!signal.aborted) {
       if (!this.deps.enabled()) {
-        await Promise.all(
-          [...this.sessions.keys()].map((id) => this.endSession(id, { state: 'stopped' }))
-        )
+        await this.tunnels.endAll({ state: 'stopped' })
         await this.pause(MAX_TIMER_MS, signal)
         continue
       }
@@ -155,7 +176,11 @@ export class CloudWebSessionHost {
         {
           ...machine,
           webClient: this.deps.hasWebClient(),
-          active: this.liveSessionIds()
+          active: this.liveSessionIds(),
+          startedHere: [...this.startedHere].map(([sessionId, expiresAt]) => ({
+            sessionId,
+            expiresAt
+          }))
         },
         pollSignal
       )
@@ -198,7 +223,7 @@ export class CloudWebSessionHost {
 
   private async handle(command: CloudWebSessionCommand, machineId: string): Promise<void> {
     if (command.kind === 'stop') {
-      await this.endSession(command.sessionId, { state: 'stopped' }, machineId)
+      await this.tunnels.end(command.sessionId, { state: 'stopped' })
       return
     }
     const result = await this.open(command).catch(
@@ -208,10 +233,9 @@ export class CloudWebSessionHost {
         error: errorText(error)
       })
     )
-    const session = this.sessions.get(command.sessionId)
     const sessionReports: CloudWebSessionStateReport[] = result.ok
       ? [{ sessionId: command.sessionId, state: 'ready' }]
-      : session
+      : this.tunnels.has(command.sessionId)
         ? []
         : [{ sessionId: command.sessionId, state: 'failed', error: result.error }]
     await this.report(machineId, [result], sessionReports)
@@ -227,90 +251,26 @@ export class CloudWebSessionHost {
     if (!this.deps.hasWebClient()) {
       return { commandId: command.id, ok: false, error: 'host_without_web_client' }
     }
-    const session = this.ensureSession(command.sessionId, command.expiresAt)
-    const tunnel = await session.tunnel
-    if (session.ended) {
-      return { commandId: command.id, ok: false, error: 'session_ended' }
-    }
-    const minted = this.deps.mintOffer(
-      tunnel.publicUrl.replace(/^https:/, 'wss:'),
-      session.expiresAt,
+    const minted = await this.tunnels.mintLink(
+      command.sessionId,
+      command.expiresAt,
       command.visibleRepoIds
     )
     if (!minted.ok) {
       return { commandId: command.id, ok: false, error: minted.error }
     }
-    session.deviceIds.add(minted.deviceId)
-    this.saveLedger()
     const sealedOffer = await this.deps.seal(command.browserPublicKey, command.id, {
       webClientUrl: minted.webClientUrl,
-      expiresAt: session.expiresAt
+      expiresAt: minted.expiresAt ?? command.expiresAt
     })
     return { commandId: command.id, ok: true, sealedOffer }
   }
 
-  private ensureSession(sessionId: string, expiresAt: number): LiveSession {
-    const existing = this.sessions.get(sessionId)
-    if (existing) {
-      return existing
-    }
-    const origin = this.deps.listenerOrigin()
-    const session: LiveSession = {
-      sessionId,
-      expiresAt,
-      tunnel: origin
-        ? this.deps.startTunnel(origin)
-        : Promise.reject(new Error('runtime_listener_unavailable')),
-      deviceIds: new Set(),
-      expiryTimer: null,
-      ended: false
-    }
-    this.sessions.set(sessionId, session)
-    session.expiryTimer = setTimeout(
-      () => void this.endSession(sessionId, { state: 'stopped' }),
-      Math.min(MAX_TIMER_MS, Math.max(0, expiresAt - this.now()))
-    )
-    session.expiryTimer.unref?.()
-    session.tunnel.then(
-      (tunnel) => {
-        void tunnel.exited.then(() => {
-          if (!session.ended) {
-            void this.endSession(sessionId, { state: 'failed', error: 'tunnel_exited' })
-          }
-        })
-      },
-      // A tunnel that never came up ends the session; the open that waited on it reports why.
-      () => void this.endSession(sessionId, null)
-    )
-    return session
-  }
-
-  private async endSession(
-    sessionId: string,
-    report: Omit<CloudWebSessionStateReport, 'sessionId'> | null,
-    knownMachineId?: string
-  ): Promise<void> {
-    const session = this.sessions.get(sessionId)
-    if (session && !session.ended) {
-      session.ended = true
-      this.sessions.delete(sessionId)
-      if (session.expiryTimer) {
-        clearTimeout(session.expiryTimer)
-      }
-      for (const deviceId of session.deviceIds) {
-        this.deps.revokeDevice(deviceId)
-      }
-      this.saveLedger()
-      await session.tunnel.then(
-        (tunnel) => tunnel.stop(),
-        () => undefined
-      )
-    }
-    if (report) {
-      const machineId = knownMachineId ?? (await this.deps.machine().catch(() => null))?.machineId
-      if (machineId) {
-        await this.report(machineId, [], [{ sessionId, ...report }])
-      }
+  private async reportEnded(sessionId: string, report: CloudWebSessionEndReport): Promise<void> {
+    this.startedHere.delete(sessionId)
+    const machineId = report ? (await this.deps.machine().catch(() => null))?.machineId : undefined
+    if (report && machineId) {
+      await this.report(machineId, [], [{ sessionId, ...report }])
     }
   }
 

@@ -1,6 +1,7 @@
 import { app } from 'electron'
 import { findBundledWebClientRoot } from '../../../shared/web-client/bundled-web-client-root'
 import type { CloudWebSessionHost } from '../../cloud-web-sessions/cloud-web-session-host'
+import { setCloudWebSessionHost } from '../../cloud-web-sessions/cloud-web-session-registry'
 import { getCanonicalUserDataPath } from '../../persistence/loading-store/user-data-path'
 import type { TopoRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
@@ -29,6 +30,7 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
         hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined,
         repos: () => runtime.listVisibleRepos()
       })
+      setCloudWebSessionHost(webSessions)
     })
     .catch((error: unknown) => {
       console.warn('[cloud-web-sessions] startup unavailable:', error)
@@ -39,4 +41,5 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
 export function stopMainProcessCloudWebSessions(): void {
   void webSessions?.stop()
   webSessions = null
+  setCloudWebSessionHost(null)
 }

@@ -279,7 +279,7 @@ export function WebSessionsPanel() {
                     Encender
                   </button>
                   <span className="row-meta muted">
-                    Espejo y repos visibles: en Topo → Ajustes → Entornos remotos → Topo Cloud.
+                    También puedes encenderla, y escoger espejo y repos visibles, en Topo → Ajustes → Entornos remotos → Topo Cloud.
                   </span>
                 </div>
               ) : null}

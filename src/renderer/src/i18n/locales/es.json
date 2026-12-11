@@ -24274,7 +24274,17 @@
         "mirrorLayout": "Reflejar mi diseño",
         "mirrorLayoutDescription": "Las sesiones web abren con el mismo diseño y barra lateral que la app de Topo en este host.",
         "visibleRepos": "Repos visibles",
-        "visibleReposDescription": "Repos que lista una sesión web. Los repos que añadas después solo aparecen mientras estén todos seleccionados."
+        "visibleReposDescription": "Repos que lista una sesión web. Los repos que añadas después solo aparecen mientras estén todos seleccionados.",
+        "startTitle": "Iniciar una sesión web",
+        "starting": "Iniciando túnel…",
+        "startDescription": "Abre un túnel temporal de Cloudflare a este host durante el tiempo que elijas.",
+        "duration": "Duración",
+        "start": "Iniciar",
+        "timeLeft": "Sesión web · quedan {{time}}",
+        "openInBrowser": "Abrir en el navegador",
+        "copyLink": "Copiar enlace",
+        "copied": "Enlace copiado. Funciona una vez, en un solo navegador.",
+        "stop": "Detener"
       }
     },
     "onboarding": {

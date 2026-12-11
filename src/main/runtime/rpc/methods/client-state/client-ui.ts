@@ -13,6 +13,7 @@ import type { PersistedUIState } from '../../../../../shared/topo-profiles/persi
 import { isWorkspaceHostScope } from '../../../../../shared/topod-migration/topod-migration-client-state-value-validation'
 import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { DESKTOP_MIRROR_METHODS } from './desktop-mirror-methods'
+import { WEB_SESSION_METHODS } from './web-session-methods'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
@@ -52,6 +53,7 @@ function uiForCaller(
 
 export const CLIENT_UI_METHODS = [
   ...DESKTOP_MIRROR_METHODS,
+  ...WEB_SESSION_METHODS,
   defineMethod({
     name: 'ui.getJiraQuickFilters',
     permission: 'workspace',

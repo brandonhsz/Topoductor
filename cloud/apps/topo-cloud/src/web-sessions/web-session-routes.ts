@@ -19,7 +19,7 @@ import {
   stopSession,
   WEB_SESSION_LIVE_LIMIT
 } from './web-session-store'
-import { findHost, listHosts, touchHost, upsertHost } from './web-session-host-store'
+import { adoptHostSessions, findHost, listHosts, touchHost, upsertHost } from './web-session-host-store'
 
 const SESSION_ID = z.string().min(1).max(128)
 const COMMAND_ID = z.string().min(1).max(160)
@@ -55,7 +55,8 @@ const HostPollBody = z.object({
   topoVersion: z.string().max(64),
   webClient: z.boolean(),
   active: z.array(SESSION_ID).max(32),
-  repos: HOST_REPOS.optional()
+  repos: HOST_REPOS.optional(),
+  startedHere: z.array(z.object({ sessionId: SESSION_ID, expiresAt: z.number() })).max(32).optional()
 })
 
 /** POST /v1/web-sessions/host/poll: held briefly, like the connector's poll. */
@@ -63,6 +64,14 @@ export async function pollHost(request: Request) {
   const body = await readJsonBody(request, HostPollBody, 256 * 1024)
   const caller = await requireHostCaller(request, body.machineId)
   await upsertHost(caller.userId, body)
+  if (body.startedHere) {
+    await adoptHostSessions(
+      caller.userId,
+      body.machineId,
+      body.startedHere,
+      Math.max(...WEB_SESSION_TTL_MINUTES) * 60_000
+    )
+  }
   const holdMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS, 8_000, 25_000)
   const pauseMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS, 4_000, 60_000)
   const checkMs = Math.max(50, Math.min(1_000, holdMs || 1_000))

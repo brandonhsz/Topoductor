@@ -208,6 +208,19 @@ describe('web sessions', () => {
     ])
   })
 
+  it('lists a session the host started from Topo, keeps it running and stops it from this page', async () => {
+    const { browser, accessToken } = await signedIn()
+    const started = { sessionId: 'wss_from_topo', expiresAt: Date.now() + 60 * 60_000 }
+    const commands = (await hostPoll(accessToken, { active: [started.sessionId], startedHere: [started] })).json
+      .commands as Command[]
+    expect(commands).toEqual([])
+    expect((await web(browser, '/web/sessions')).json.sessions).toMatchObject([{ id: started.sessionId, state: 'ready' }])
+    expect((await web(browser, `/web/sessions/${started.sessionId}/stop`, { method: 'POST' })).status).toBe(200)
+    expect((await hostPoll(accessToken, { active: [started.sessionId], startedHere: [started] })).json.commands).toEqual([
+      expect.objectContaining({ kind: 'stop', sessionId: started.sessionId })
+    ])
+  })
+
   it('refuses a mismatched machine, offline hosts, foreign origins and other accounts', async () => {
     const ana = await signedIn()
     const ben = await signedIn('ben@example.test')
