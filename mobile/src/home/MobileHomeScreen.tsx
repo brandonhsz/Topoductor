@@ -257,7 +257,7 @@ export function MobileHomeScreen() {
                     data={data}
                     bottomInset={feedBottomInset}
                     agentHandlers={agentActions.handlers}
-                    workflowAsks={workflowRuns.waiting}
+                    workflowRuns={workflowRuns.runs}
                     onOpenWorkflows={seeWorkflows}
                     onSeeAllAgents={seeAllAgents}
                     onOpenBot={openBot}
