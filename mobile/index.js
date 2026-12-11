@@ -1,3 +1,5 @@
+// First: module bodies below may call built-ins Hermes lacks, such as Array.prototype.toSorted.
+import './src/platform/hermes-missing-builtins'
 // Before any module that builds i18next plural rules; kept out of mobile-i18n so desktop tests need no mobile deps.
 import './src/i18n/plural-rules-polyfill'
 // Headless notification launches do not mount the router layout.
