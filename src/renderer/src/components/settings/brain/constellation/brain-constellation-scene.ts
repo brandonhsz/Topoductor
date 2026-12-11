@@ -105,15 +105,24 @@ export class BrainConstellationScene {
     const first = !this.placed
     this.placed = true
     const before = new Map(this.stars.map((star) => [star.id, star]))
+    // Kept stars keep their body (and screen spot), so a hover survives a re-render.
     this.stars = stars.map((star) => {
+      const kept = before.get(star.id)
+      if (kept) {
+        return Object.assign(kept, star)
+      }
       const to = starPosition(this.shape, star.band, star.id)
       return {
         ...star,
-        p: before.get(star.id)?.p ?? (first ? [...to] : scatter(seedOf(star.id))),
+        p: first ? [...to] : scatter(seedOf(star.id)),
         to,
         tw: (seedOf(star.id) % 628) / 100
       }
     })
+    if (this.hovered && !this.stars.includes(this.hovered)) {
+      this.hovered = null
+      this.onHover(null)
+    }
     this.retargetStars()
   }
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from '@/components/ui/dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePrefersReducedMotion } from '@/hooks/theme/usePrefersReducedMotion'
@@ -32,7 +32,7 @@ export function BrainConstellationDialog({
   const [hover, setHover] = useState<ConstellationHover>(null)
   const [now] = useState(() => Date.now())
   const scene = useRef<BrainConstellationScene | null>(null)
-  const { stars, legend } = constellationOf(pages, now)
+  const { stars, legend } = useMemo(() => constellationOf(pages, now), [pages, now])
 
   useEffect(() => {
     if (!canvas) {
