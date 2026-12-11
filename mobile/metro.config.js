@@ -16,6 +16,9 @@ const emptyModuleStub = path.join(projectRoot, 'scripts', 'metro-empty-module-st
 const {
   ensureCompressedLocaleCatalogsSync
 } = require('./scripts/sync-compressed-locale-catalogs.cjs')
+const { assertReleaseBundleHasOtaConfig } = require('./scripts/release-bundle-ota-guard.cjs')
+
+assertReleaseBundleHasOtaConfig()
 
 ensureCompressedLocaleCatalogsSync()
 

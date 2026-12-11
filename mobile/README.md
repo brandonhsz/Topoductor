@@ -229,6 +229,25 @@ The app checks who installed it at runtime (`modules/topo-play-store-presence`).
 Play Store, it shows no GitHub update card and no "Check for updates" row. Otherwise it checks
 GitHub for `android-v` releases. The retired `com.brandonhsz.topo.mobile` app checks `mobile-android-v`.
 
+## OTA Updates
+
+JS-only changes reach installed apps over the air (hot-updater on Cloudflare). Every push to `main`
+that touches `mobile/**` or `src/shared/**` runs `.github/workflows/mobile-ota.yml`, which deploys to
+binaries from `otaMinNativeVersion` (package.json) up to `expo.version` (app.json).
+
+- A release bundle fails to build without `EXPO_PUBLIC_HOT_UPDATER_BASE_URL` and
+  `EXPO_PUBLIC_HOT_UPDATER_API_KEY` (`scripts/release-bundle-ota-guard.cjs`): a binary built without
+  them never receives an OTA. Put them in `mobile/.env.local` for local builds, or set
+  `TOPO_ALLOW_RELEASE_WITHOUT_OTA=1` to build one on purpose.
+- `ota-native-baseline.json` holds the native fingerprint of `otaMinNativeVersion`. The workflow only
+  deploys to platforms whose native code still matches it, and warns for the others. After shipping a
+  native build with native changes, run `pnpm ota:baseline` (it also raises `otaMinNativeVersion`)
+  and merge the result.
+- The workflow needs the `HOT_UPDATER_API_KEY` and `HOT_UPDATER_CLOUDFLARE_API_TOKEN` secrets (a
+  Cloudflare API token with D1 Edit and R2 Edit), and the `HOT_UPDATER_BASE_URL`,
+  `HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID`, `HOT_UPDATER_CLOUDFLARE_D1_DATABASE_ID` and
+  `HOT_UPDATER_CLOUDFLARE_R2_BUCKET_NAME` variables. `pnpm ota` deploys by hand with the same values.
+
 ## Protocol Version Compatibility
 
 Mobile and desktop talk over a versioned protocol. Because mobile updates lag desktop by 24-48h via the App Store, both sides exchange version numbers on `status.get` so a genuinely incompatible combo can hard-block instead of silently misbehaving.

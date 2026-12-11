@@ -23,7 +23,8 @@
     "start:emulator": "node scripts/start-emulator.mjs",
     "ota": "node scripts/ota-deploy.mjs all",
     "ota:ios": "node scripts/ota-deploy.mjs ios",
-    "ota:android": "node scripts/ota-deploy.mjs android"
+    "ota:android": "node scripts/ota-deploy.mjs android",
+    "ota:baseline": "node scripts/ota-native-baseline.mjs write"
   },
   "dependencies": {
     "@formatjs/intl-pluralrules": "6.3.16",
