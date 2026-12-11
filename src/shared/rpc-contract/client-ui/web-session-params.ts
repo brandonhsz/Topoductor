@@ -17,4 +17,7 @@ export const WebSessionTarget = lazyZodSchema(() =>
 )
 
 export type WebSessionLink = { sessionId: string; url: string; expiresAt: number }
-export type WebSessionListing = { sessions: { sessionId: string; expiresAt: number }[] }
+export type WebSessionListing = {
+  /** shareUrl opens the session for anyone holding it; hosts before 1.4.338 omit it. */
+  sessions: { sessionId: string; expiresAt: number; shareUrl?: string }[]
+}

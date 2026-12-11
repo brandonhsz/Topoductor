@@ -1,7 +1,8 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createBrowserKey, openSealedOffer } from './web-session-seal'
+import { createBrowserKey } from './web-session-seal'
+import { api, errorText, waitForOffer, withDefaultMirror } from './web-session-offer-wait'
 
 type Host = {
   machineId: string
@@ -38,48 +39,6 @@ const TTL_OPTIONS = [
   { minutes: 720, label: '12 h' }
 ]
 const REFRESH_MS = 5_000
-const COMMAND_POLL_MS = 1_000
-const COMMAND_WAIT_MS = 90_000
-
-const ERRORS: Record<string, string> = {
-  host_offline: 'El host no está en línea. Abre Topo en ese equipo e inténtalo de nuevo.',
-  host_unknown: 'Ese host ya no está registrado.',
-  host_without_web_client: 'Ese host no tiene cliente web (instalación solo servidor).',
-  too_many_sessions: 'Ya tienes 5 sesiones encendidas. Apaga alguna primero.',
-  session_ended: 'La sesión ya terminó.',
-  session_not_found: 'La sesión ya no existe.',
-  signed_out: 'Tu sesión de Topo Cloud expiró. Vuelve a iniciar sesión.',
-  timeout: 'El host no respondió a tiempo. Revisa que Topo siga abierto en ese equipo.',
-  cloudflared_unavailable: 'El host no pudo levantar el túnel (cloudflared no disponible).',
-  cloudflared_download_failed: 'El host no pudo descargar cloudflared. Instálalo (brew install cloudflared) o revisa su red.',
-  cloudflared_checksum_mismatch: 'La descarga de cloudflared no pasó la verificación de integridad.',
-  cloudflared_unsupported_platform: 'No hay cloudflared para la plataforma de ese host; instálalo a mano.',
-  tunnel_start_timeout: 'El túnel de Cloudflare tardó demasiado en arrancar.',
-  tunnel_unreachable: 'El túnel arrancó pero no respondió. Inténtalo de nuevo.',
-  tunnel_exited: 'El túnel de Cloudflare se cerró.',
-  runtime_listener_unavailable: 'El servidor de Topo en ese host no está escuchando.',
-  sealed_offer_invalid: 'No se pudo abrir la respuesta del host.'
-}
-
-function errorText(code: string): string {
-  // Host errors may carry a log tail after the code ("tunnel_unreachable: …").
-  const key = code.split(':')[0]?.trim() ?? code
-  return ERRORS[key] ?? `No se pudo completar (${code}).`
-}
-
-async function api<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch(path, {
-    ...init,
-    headers: { ...(init?.body ? { 'content-type': 'application/json' } : {}), ...init?.headers },
-    credentials: 'same-origin',
-    cache: 'no-store'
-  })
-  const body = (await response.json().catch(() => ({}))) as T & { error?: string }
-  if (!response.ok) {
-    throw new Error(body.error ?? `http_${response.status}`)
-  }
-  return body
-}
 
 function timeLeft(expiresAt: number, now: number): string {
   const minutes = Math.max(0, Math.round((expiresAt - now) / 60_000))
@@ -92,36 +51,6 @@ const STATE_LABELS: Record<Session['state'], string> = {
   stopping: 'Apagando',
   stopped: 'Apagada',
   failed: 'Falló'
-}
-
-// Hosts from 1.4.335 write `mirror=` as their Settings choose; older ones get the full mirror.
-function withDefaultMirror(url: string): string {
-  return /[#&]mirror=/.test(url) ? url : `${url}&mirror=settings,layout`
-}
-
-/** Asks the host for an offer sealed to a fresh key, waits for it and opens it. */
-async function waitForOffer(
-  commandId: string,
-  privateKey: CryptoKey,
-  cancelled: () => boolean
-): Promise<string> {
-  const started = Date.now()
-  while (Date.now() - started < COMMAND_WAIT_MS) {
-    if (cancelled()) {
-      throw new Error('cancelled')
-    }
-    const command = await api<{ state: string; sealedOffer?: string; error?: string }>(
-      `/web/sessions/commands/${encodeURIComponent(commandId)}`
-    )
-    if (command.state === 'done' && command.sealedOffer) {
-      return (await openSealedOffer(command.sealedOffer, privateKey, commandId)).webClientUrl
-    }
-    if (command.state === 'failed') {
-      throw new Error(command.error ?? 'failed')
-    }
-    await new Promise((resolve) => setTimeout(resolve, COMMAND_POLL_MS))
-  }
-  throw new Error('timeout')
 }
 
 export function WebSessionsPanel() {
@@ -164,7 +93,12 @@ export function WebSessionsPanel() {
       const key = await createBrowserKey()
       const { commandId } = await ask(key.publicKey)
       void refresh()
-      const url = withDefaultMirror(await waitForOffer(commandId, key.privateKey, () => unmounted.current))
+      const url = withDefaultMirror(await waitForOffer(
+          commandId,
+          key.privateKey,
+          () => api(`/web/sessions/commands/${encodeURIComponent(commandId)}`),
+          () => unmounted.current
+        ))
       setProgress({ kind: 'ready', url })
       window.location.assign(url)
     } catch (error) {
@@ -279,7 +213,7 @@ export function WebSessionsPanel() {
                     Encender
                   </button>
                   <span className="row-meta muted">
-                    También puedes encenderla, y escoger espejo y repos visibles, en Topo → Ajustes → Entornos remotos → Topo Cloud.
+                    Para compartirla con otras personas, enciéndela en Topo → Ajustes → Entornos remotos → Topo Cloud y usa «Copiar link»: entra directo a Topo, sin cuenta. Ahí también escoges espejo y repos visibles.
                   </span>
                 </div>
               ) : null}

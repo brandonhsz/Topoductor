@@ -135,6 +135,8 @@ export function installCloudWebSessions(
       rpcServer.revokeRuntimeAccess(deviceId)
     },
     seal: sealCloudWebSessionOffer,
+    // The fragment keeps the token out of every server log on the way.
+    shareUrl: (token) => `${new URL('/s', `${auth.config.apiBaseUrl}/`).toString()}#${token}`,
     deviceLedger: {
       read: () => readLedger(ledgerPath),
       write: async (deviceIds) => {

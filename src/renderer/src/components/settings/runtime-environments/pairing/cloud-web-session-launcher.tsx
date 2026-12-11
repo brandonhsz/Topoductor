@@ -51,17 +51,23 @@ export function CloudWebSessionLauncher({
   }
 
   const copySession = async (session: CloudWebSession) => {
-    const url = await web.freshLink(session.sessionId)
+    // Older hosts have no share link, only one-browser links.
+    const url = session.shareUrl ?? (await web.freshLink(session.sessionId))
     if (!url) {
       return
     }
     try {
       await window.api.ui.writeClipboardText(url)
       toast.success(
-        t(
-          'components.settings.cloudWebSessions.copied',
-          'Copied the link. It works once, in one browser.'
-        )
+        session.shareUrl
+          ? t(
+              'components.settings.cloudWebSessions.copiedShare',
+              'Copied the link. Anyone who opens it enters this session until it ends.'
+            )
+          : t(
+              'components.settings.cloudWebSessions.copied',
+              'Copied the link. It works once, in one browser.'
+            )
       )
     } catch (error) {
       toast.error(errorMessage(error))

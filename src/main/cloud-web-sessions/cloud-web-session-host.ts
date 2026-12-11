@@ -17,6 +17,7 @@ import type {
   CloudWebSessionStateReport
 } from './cloud-web-session-cloud-client'
 import type { CloudWebSessionOffer } from './cloud-web-session-offer-seal'
+import { CloudWebSessionShareLinks } from './cloud-web-session-share-links'
 
 const SIGNED_OUT_RETRY_MS = 60_000
 const MIN_FAILURE_RETRY_MS = 5_000
@@ -54,6 +55,8 @@ export type CloudWebSessionHostDeps = {
   ) => Promise<string>
   /** Remembers which devices belong to live sessions, so a crash's leftovers are revoked at start. */
   deviceLedger: { read: () => Promise<string[]>; write: (deviceIds: string[]) => Promise<void> }
+  /** The cloud page that opens a session for whoever holds its share token. */
+  shareUrl: (token: string) => string
   now?: () => number
   log?: Pick<Console, 'warn' | 'info'>
 }
@@ -67,6 +70,7 @@ export class CloudWebSessionHost {
   // Sessions started from Topo, by expiry, announced on each poll so the cloud lists them.
   private readonly startedHere = new Map<string, number>()
   private readonly handledCommands = new Set<string>()
+  private readonly shares: CloudWebSessionShareLinks
   private loop: AbortController | null = null
   private wake: AbortController = new AbortController()
   private unsubscribe: (() => void) | null = null
@@ -76,6 +80,7 @@ export class CloudWebSessionHost {
   constructor(private readonly deps: CloudWebSessionHostDeps) {
     this.now = deps.now ?? Date.now
     this.log = deps.log ?? console
+    this.shares = new CloudWebSessionShareLinks(deps.shareUrl)
     this.tunnels = new CloudWebSessionTunnels(
       { ...deps, now: this.now, log: this.log },
       (id, report) => this.reportEnded(id, report)
@@ -105,8 +110,10 @@ export class CloudWebSessionHost {
     return this.tunnels.ids()
   }
 
-  liveSessions(): CloudWebSessionSummary[] {
-    return this.tunnels.list()
+  liveSessions(): (CloudWebSessionSummary & { shareUrl: string })[] {
+    return this.tunnels
+      .list()
+      .map((session) => ({ ...session, shareUrl: this.shares.url(session.sessionId) }))
   }
 
   /** A session started from Topo's own Settings; the cloud learns of it on the next poll. */
@@ -180,7 +187,8 @@ export class CloudWebSessionHost {
           startedHere: [...this.startedHere].map(([sessionId, expiresAt]) => ({
             sessionId,
             expiresAt
-          }))
+          })),
+          shares: this.shares.hashes(this.liveSessionIds())
         },
         pollSignal
       )
@@ -268,6 +276,7 @@ export class CloudWebSessionHost {
 
   private async reportEnded(sessionId: string, report: CloudWebSessionEndReport): Promise<void> {
     this.startedHere.delete(sessionId)
+    this.shares.forget(sessionId)
     const machineId = report ? (await this.deps.machine().catch(() => null))?.machineId : undefined
     if (report && machineId) {
       await this.report(machineId, [], [{ sessionId, ...report }])

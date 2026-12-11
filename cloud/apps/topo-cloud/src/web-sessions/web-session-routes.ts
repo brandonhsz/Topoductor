@@ -20,6 +20,7 @@ import {
   WEB_SESSION_LIVE_LIMIT
 } from './web-session-store'
 import { adoptHostSessions, findHost, listHosts, touchHost, upsertHost } from './web-session-host-store'
+import { HOST_SHARES, recordShareHashes } from './web-session-share'
 
 const SESSION_ID = z.string().min(1).max(128)
 const COMMAND_ID = z.string().min(1).max(160)
@@ -56,7 +57,8 @@ const HostPollBody = z.object({
   webClient: z.boolean(),
   active: z.array(SESSION_ID).max(32),
   repos: HOST_REPOS.optional(),
-  startedHere: z.array(z.object({ sessionId: SESSION_ID, expiresAt: z.number() })).max(32).optional()
+  startedHere: z.array(z.object({ sessionId: SESSION_ID, expiresAt: z.number() })).max(32).optional(),
+  shares: HOST_SHARES.optional()
 })
 
 /** POST /v1/web-sessions/host/poll: held briefly, like the connector's poll. */
@@ -72,6 +74,7 @@ export async function pollHost(request: Request) {
       Math.max(...WEB_SESSION_TTL_MINUTES) * 60_000
     )
   }
+  await recordShareHashes(caller.userId, body.machineId, body.shares ?? [])
   const holdMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS, 8_000, 25_000)
   const pauseMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS, 4_000, 60_000)
   const checkMs = Math.max(50, Math.min(1_000, holdMs || 1_000))

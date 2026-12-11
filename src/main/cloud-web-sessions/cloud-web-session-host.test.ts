@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   CloudWebSessionCloud,
@@ -39,6 +40,7 @@ function scriptedCloud() {
   const polls: string[][] = []
   const reposPolled: unknown[] = []
   const startedPolled: string[][] = []
+  const sharesPolled: { sessionId: string; tokenHash: string }[][] = []
   let idlePolls = 0
   let waiting: (() => void) | null = null
   const cloud: CloudWebSessionCloud = {
@@ -46,6 +48,7 @@ function scriptedCloud() {
       polls.push(body.active)
       reposPolled.push(body.repos)
       startedPolled.push(body.startedHere.map((session) => session.sessionId))
+      sharesPolled.push(body.shares)
       idlePolls += queue.length === 0 ? 1 : 0
       while (queue.length === 0 && !signal.aborted) {
         await new Promise<void>((resolve) => {
@@ -67,6 +70,7 @@ function scriptedCloud() {
     polls,
     reposPolled,
     startedPolled,
+    sharesPolled,
     idlePolls: () => idlePolls,
     push: (...commands: CloudWebSessionCommand[]) => {
       queue.push(commands)
@@ -128,6 +132,7 @@ function setup(overrides: Partial<CloudWebSessionHostDeps> = {}) {
     },
     revokeDevice: (deviceId) => revoked.push(deviceId),
     seal: async (key, commandId, offer) => JSON.stringify({ key, commandId, offer }),
+    shareUrl: (token) => `https://cloud.test/s#${token}`,
     deviceLedger: {
       read: async () => ['leftover'],
       write: async (ids) => {
@@ -191,7 +196,7 @@ describe('CloudWebSessionHost', () => {
   })
 
   it('starts a session from Topo, announces it, links more browsers and stops it', async () => {
-    const { host, startedPolled, tunnels, revoked } = setup()
+    const { host, startedPolled, sharesPolled, tunnels, revoked } = setup()
     host.start()
     const started = await host.startSession(60 * 60_000)
     expect(started).toMatchObject({ ok: true, expiresAt: NOW + 60 * 60_000 })
@@ -199,9 +204,21 @@ describe('CloudWebSessionHost', () => {
     const second = await host.mintLink(started.sessionId)
     expect(second).toMatchObject({ ok: true })
     expect(tunnels).toHaveLength(1)
-    expect(host.liveSessions()).toEqual([
-      { sessionId: started.sessionId, expiresAt: NOW + 60 * 60_000 }
-    ])
+    const [live] = host.liveSessions()
+    expect(live).toMatchObject({ sessionId: started.sessionId, expiresAt: NOW + 60 * 60_000 })
+    // One reusable link per session; the cloud only ever sees its token's hash.
+    const token = live?.shareUrl.split('#')[1] ?? ''
+    expect(token).toMatch(/^[A-Za-z0-9_-]{43}$/)
+    expect(host.liveSessions()[0]?.shareUrl).toBe(live?.shareUrl)
+    const tokenHash = createHash('sha256').update(token).digest('hex')
+    await until(() =>
+      sharesPolled.some((shares) =>
+        shares.some(
+          (share) => share.sessionId === started.sessionId && share.tokenHash === tokenHash
+        )
+      )
+    )
+    expect(JSON.stringify(sharesPolled)).not.toContain(token)
     await host.stopSession(started.sessionId)
     expect(revoked).toEqual(expect.arrayContaining(['d-1', 'd-2']))
     expect(await host.mintLink(started.sessionId)).toEqual({ ok: false, error: 'session_ended' })
