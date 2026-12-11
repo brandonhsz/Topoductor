@@ -1,10 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ConnectionState } from '../../transport/connection/connection-state'
-import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { holdConnectedHostClient } from './connected-host-client-hold'
 
 function fakeSource() {
-  const client = {} as RpcClient
+  const client = { name: 'mac-client' }
   let state: ConnectionState = 'connecting'
   let listed = false
   const listeners = new Set<(state: ConnectionState) => void>()
