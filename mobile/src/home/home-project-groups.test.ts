@@ -61,6 +61,11 @@ function agent(
   } as unknown as AgentListRow
 }
 
+function bot(pairedHostId: string, activityAt: number): HomeBotRow {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: grouping reads only these fields.
+  return { key: `bot-${pairedHostId}`, pairedHostId, needsYou: 0, activityAt } as HomeBotRow
+}
+
 function run(hostId: string, worktreeId: string, status: HomeWorkflowRun['status']) {
   const at = 50
   return {
@@ -141,7 +146,7 @@ describe('homeProjectGroups', () => {
         agent('mac', 'old', { timeAt: 5, needsYou: true })
       ],
       workflowRuns: [],
-      bots: [{ key: 'bot', pairedHostId: 'mac', needsYou: 0, activityAt: 40 } as HomeBotRow],
+      bots: [bot('mac', 40)],
       catalogs: {}
     })
     expect(sections.map((section) => section.key)).toEqual([
@@ -155,7 +160,7 @@ describe('homeProjectGroups', () => {
     const listed = homeProjectGroups({
       agents: [agent('mac', 'home', { bot: true }), agent('linux', 'home', { bot: true })],
       workflowRuns: [],
-      bots: [{ key: 'bot', pairedHostId: 'mac', needsYou: 0, activityAt: 0 } as HomeBotRow],
+      bots: [bot('mac', 0)],
       catalogs: {}
     })
     expect(listed).toHaveLength(1)
