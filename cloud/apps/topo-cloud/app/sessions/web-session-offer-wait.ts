@@ -22,6 +22,7 @@ const ERRORS: Record<string, string> = {
   tunnel_start_timeout: 'El túnel de Cloudflare tardó demasiado en arrancar.',
   tunnel_unreachable: 'El túnel arrancó pero no respondió. Inténtalo de nuevo.',
   tunnel_exited: 'El túnel de Cloudflare se cerró.',
+  tunnel_rate_limited: 'Cloudflare está limitando los túneles nuevos desde la red del host. Inténtalo en unos minutos.',
   runtime_listener_unavailable: 'El servidor de Topo en ese host no está escuchando.',
   sealed_offer_invalid: 'No se pudo abrir la respuesta del host.',
   share_not_found: 'Este link ya no sirve. Pide uno nuevo a quien te lo compartió.',
