@@ -1,4 +1,5 @@
 import {
+  Cloud,
   FolderGit2,
   GitBranch,
   GitFork,
@@ -13,6 +14,7 @@ import type { Project } from '../../../../../../shared/project/project-types'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { TopoHooks } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
 import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
+import { isCloudAccountRepo } from '../../../../../../shared/cloud-accounts/cloud-account-repo-scope'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { SettingsNavigationRow } from '../../form-controls/SettingsNavigationRow'
@@ -27,6 +29,7 @@ export type ProjectSettingsSubpage =
   | 'agents'
   | 'mcp'
   | 'source-control'
+  | 'cloud-accounts'
 
 export function resolveProjectSubPage(
   sectionId: string | null | undefined
@@ -36,6 +39,9 @@ export function resolveProjectSubPage(
   }
   if (sectionId === 'project-secrets') {
     return 'secrets'
+  }
+  if (sectionId === 'project-cloud-accounts') {
+    return 'cloud-accounts'
   }
   if (sectionId.endsWith('-local-commands') || sectionId.includes('hook')) {
     return 'hooks'
@@ -72,6 +78,8 @@ export function getProjectSubPageTitle(subpage: ProjectSettingsSubpage, t: Trans
       return t('settings.project.hub.mcp', 'MCP servers')
     case 'source-control':
       return t('settings.project.hub.sourceControl', 'Source Control & GitHub')
+    case 'cloud-accounts':
+      return t('settings.cloudAccounts.title', 'Cloud accounts')
   }
 }
 
@@ -229,6 +237,17 @@ export function ProjectSettingsHub({
           )}
           onClick={() => onOpenSubpage('agents')}
         />
+        {isCloudAccountRepo(repo) ? (
+          <SettingsNavigationRow
+            icon={<Cloud className="size-4" />}
+            title={t('settings.cloudAccounts.title', 'Cloud accounts')}
+            description={t(
+              'settings.project.hub.cloudAccountsDesc',
+              'Vercel and Cloudflare accounts this project’s terminals and agents use'
+            )}
+            onClick={() => onOpenSubpage('cloud-accounts')}
+          />
+        ) : null}
         {!isFolder ? (
           <SettingsNavigationRow
             icon={<GitBranch className="size-4" />}

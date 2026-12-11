@@ -1,5 +1,6 @@
 import { getArtifactsSettingsSearchEntries } from '@/components/settings/artifacts/artifacts-settings-search'
 import { getBrainSettingsSearchEntries } from '@/components/settings/brain/brain-settings-search'
+import { getCloudAccountsSettingsSearchEntries } from '@/components/settings/cloud-accounts/cloud-accounts-settings-search'
 import { getAutomationsSettingsSearchEntries } from '@/components/settings/automations/automations-settings-search'
 import { getBrowserPaneCombinedSearchEntries } from '@/components/settings/browser/browser-pane-search'
 import { getCommitMessageAiPaneSearchEntries } from '@/components/settings/source-control/commit-message-ai-search'
@@ -16,6 +17,7 @@ import type { SettingsNavSection } from '@/components/settings/navigation/settin
 import {
   BookOpen,
   Brain,
+  Cloud,
   CalendarClock,
   Files,
   History,
@@ -69,6 +71,18 @@ export function buildWorkflowSettingsSections(
       ),
       icon: Brain,
       searchEntries: getBrainSettingsSearchEntries(),
+      group: 'workflows',
+      badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
+    },
+    {
+      id: 'cloud-accounts',
+      title: t('settings.cloudAccounts.navTitle', 'Cloud accounts'),
+      description: t(
+        'settings.cloudAccounts.navDescription',
+        'Vercel and Cloudflare accounts per project, without logging in and out.'
+      ),
+      icon: Cloud,
+      searchEntries: getCloudAccountsSettingsSearchEntries(),
       group: 'workflows',
       badge: t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')
     },

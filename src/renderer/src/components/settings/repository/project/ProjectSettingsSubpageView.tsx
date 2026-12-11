@@ -38,6 +38,7 @@ import {
   type SecretProviderDialogKind
 } from './ProjectSecretConnectorsSection'
 import { ProjectSecretsSection } from './ProjectSecretsSection'
+import { ProjectCloudAccountsSection } from '../../cloud-accounts/ProjectCloudAccountsSection'
 import type { ProjectSettingsSubpage } from './ProjectSettingsHub'
 
 type ProjectSettingsSubpageViewProps = {
@@ -233,6 +234,9 @@ export function ProjectSettingsSubpageView(
       break
     case 'mcp':
       content = <RepositoryMcpSection repo={repo} />
+      break
+    case 'cloud-accounts':
+      content = <ProjectCloudAccountsSection key={repo.id} repo={repo} />
       break
     case 'source-control':
       content = !isFolder ? (
