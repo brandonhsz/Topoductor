@@ -42,7 +42,7 @@ import { projectHomeHostConnections } from './home-host-connection-projection'
 import { useHomeStoredCountsRestore } from './use-home-stored-counts-restore'
 import { useHomeUnreachableHosts } from './use-home-unreachable-hosts'
 import { useMobileHomeHostConnections } from './use-mobile-home-host-connections'
-import { useHomeActiveAgents } from './use-home-active-agents'
+import { useHomeAwaitedRows } from './use-home-awaited-rows'
 import { homeWslHostRowsQuery, homeWslHostsQuery } from './home-wsl-host-queries'
 import { useHomeWorktreeInfo } from './use-home-wsl-agents'
 import { homeRelayedServersQuery, useHomeRelayedServers } from './use-home-relayed-servers'
@@ -267,7 +267,7 @@ export function useMobileHomeData() {
   const hostsConnecting = hosts.some(
     (host) => hostStates[host.id] !== 'connected' && !unreachableHosts.has(host.id)
   )
-  const { activeAgents, activeRowsExpected } = useHomeActiveAgents(
+  const awaitedRows = useHomeAwaitedRows(
     agentList,
     autoConnectHostIds,
     hostAttempts,
@@ -294,8 +294,7 @@ export function useMobileHomeData() {
     ...connections,
     accountsByHost,
     applyAgentActivity: agentActivity.apply,
-    activeAgents,
-    activeRowsExpected,
+    awaitedRows,
     bots,
     agentList,
     agentsNeedingYou,

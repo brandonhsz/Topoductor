@@ -19,14 +19,14 @@ import { MobileHomeAppUpdateCard } from '../MobileHomeAppUpdateCard'
 import { MobileHomeEmptyState } from '../MobileHomeEmptyState'
 import { MobileHomeHostList } from '../MobileHomeHostList'
 import { MobileHomeAppMoveBanner } from '../MobileHomeAppMoveBanner'
-import { MobileHomeActiveAgents } from '../MobileHomeActiveAgents'
+import { MobileHomeBots } from '../MobileHomeBots'
 import type { HomeBotRow } from '../bots/home-bot-rows'
 import { MobileHomeTasksSection } from '../MobileHomeTasksSection'
 import type { MobileHomeData } from '../use-mobile-home-data'
 import type { HomeWorkflowRun } from '../../workflows/use-home-workflow-runs'
 import { homeProjectGroups } from '../home-project-groups'
-import { MobileHomeProjectSection } from '../MobileHomeProjectSection'
-import { homeRepoNameOf } from '../use-home-project-catalogs'
+import { MobileHomeProjects } from '../MobileHomeProjects'
+import { isWorkflowRunAsking, MobileHomeYourTurn } from '../MobileHomeYourTurn'
 import { HOME_EASE_OUT } from './home-tabs'
 import {
   MobileHomeTabHeader,
@@ -35,12 +35,12 @@ import {
 } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
-/** Home's first tab, Activity: one section per project with what needs you or is working, then the computers and Tasks. */
+/** Home's first tab, Activity: «Your turn», every project with its workspaces, bots, then the computers and Tasks. */
 export function MobileHomeFeedTab(props: {
   data: MobileHomeData
   bottomInset: number
   agentHandlers: AgentListRowHandlers
-  /** Every computer's Workflows runs; the running and waiting ones list under their project. */
+  /** Every computer's Workflows runs; the waiting ones list in «Your turn». */
   workflowRuns: readonly HomeWorkflowRun[]
   onOpenWorkflows: () => void
   onSeeAllAgents: () => void
@@ -107,16 +107,20 @@ export function MobileHomeFeedTab(props: {
     setRefreshing(true)
     void data.refreshAgents().finally(() => setRefreshing(false))
   }
+  const asks = props.workflowRuns
+    .filter(isWorkflowRunAsking)
+    .sort((a, b) => b.updatedAt - a.updatedAt)
+  const hasYourTurn = asks.length > 0 || data.agentsNeedingYou.length > 0
   // The same project on several computers is one section, as in the desktop's sidebar.
-  const sections = homeProjectGroups({
-    agents: data.activeAgents,
-    workflowRuns: props.workflowRuns,
-    bots: data.bots.rows,
-    catalogs: data.projectCatalogs,
-    repoNameOf: homeRepoNameOf(data.worktreeInfo)
+  const projects = homeProjectGroups({
+    hosts: data.sortedHosts,
+    worktreeInfo: data.worktreeInfo,
+    catalogs: data.projectCatalogs
   })
-  // Before a computer's first read, Active keeps room for the rows its stored counts expect.
-  const awaitingAgents = sections.length === 0 && data.activeRowsExpected > 0
+  // Before a computer's first read, Projects keeps room for the rows its stored counts expect.
+  const awaitingRows = projects.sections.length === 0 ? data.awaitedRows : 0
+  const hasProjects = projects.sections.length > 0 || awaitingRows > 0
+  const hasBots = data.bots.rows.length > 0
   return (
     <>
       {header}
@@ -140,38 +144,43 @@ export function MobileHomeFeedTab(props: {
           <FeedSection>
             <MobileHomeAppMoveBanner />
           </FeedSection>
-          {sections.map((section, index) => (
-            <FeedSection key={section.key}>
-              <MobileHomeProjectSection
-                section={section}
+          {hasYourTurn ? (
+            <FeedSection>
+              <MobileHomeYourTurn
+                asks={asks}
+                agents={data.agentsNeedingYou}
                 hosts={data.sortedHosts}
                 now={data.agentList.now}
                 handlers={props.agentHandlers}
-                first={index === 0}
                 onOpenWorkflows={props.onOpenWorkflows}
-                onOpenBot={props.onOpenBot}
                 onSeeAllAgents={props.onSeeAllAgents}
-                onSeeAllBots={props.onSeeAllBots}
               />
             </FeedSection>
-          ))}
-          {awaitingAgents ? (
+          ) : null}
+          {hasProjects ? (
             <FeedSection>
-              <MobileHomeActiveAgents
-                rows={data.activeAgents}
-                expected={data.activeRowsExpected}
-                hosts={data.sortedHosts}
+              <MobileHomeProjects
+                projects={projects}
+                awaitingRows={awaitingRows}
                 now={data.agentList.now}
-                handlers={props.agentHandlers}
-                first
-                onSeeAll={props.onSeeAllAgents}
+                first={!hasYourTurn}
+              />
+            </FeedSection>
+          ) : null}
+          {hasBots ? (
+            <FeedSection>
+              <MobileHomeBots
+                rows={data.bots.rows}
+                onOpen={props.onOpenBot}
+                onSeeAll={props.onSeeAllBots}
+                first={!hasYourTurn && !hasProjects}
               />
             </FeedSection>
           ) : null}
           <FeedSection>
             <MobileHomeHostList
               autoConnectHostIds={data.autoConnectHostIds}
-              first={sections.length === 0 && !awaitingAgents}
+              first={!hasYourTurn && !hasProjects && !hasBots}
               hostAttempts={data.hostAttempts}
               hostLastConnected={data.hostLastConnected}
               hostConnections={data.hostConnections}

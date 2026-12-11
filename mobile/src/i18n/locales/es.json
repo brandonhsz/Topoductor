@@ -2662,7 +2662,6 @@
       "openComputerAccountsHint": "Abre las cuentas de este escritorio"
     },
     "activeAgents": {
-      "heading": "Activos",
       "seeAll": "Ver todos los agentes"
     },
     "bots": {
@@ -2795,7 +2794,9 @@
       "through": "A través de {{desktop}}"
     },
     "projects": {
-      "other": "Otros"
+      "showFewer": "Ver menos",
+      "showMore": "Ver {{count}} más",
+      "heading": "Proyectos"
     }
   },
   "hooks": {

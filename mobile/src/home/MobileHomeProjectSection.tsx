@@ -1,152 +1,130 @@
-import { Fragment, memo, type ReactNode } from 'react'
-import { View } from 'react-native'
-import { MobileAgentListRows, type AgentListRowHandlers } from '../agents/MobileAgentListRows'
-import { ListRow } from '../components/list/ListGroup'
-import type { HostProfile } from '../host-catalog/host-profile'
-import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { useThemedStyles } from '../theme/themed-styles'
-import { useMobileColors } from '../theme/use-mobile-color-scheme'
-import type { HomeWorkflowRun } from '../workflows/use-home-workflow-runs'
+import { memo, useState } from 'react'
+import { Pressable, Text, View } from 'react-native'
+import { DEFAULT_REPO_BADGE_COLOR } from '../../../src/shared/repository/appearance/repo-badge-color'
 import {
-  workflowStatusColor,
-  workflowStatusLabel,
-  workspaceName
-} from '../workflows/workflow-run-presentation'
+  DEFAULT_WORKTREE_CARD_PROPERTIES,
+  getWorktreeCardDetails
+} from '../../../src/shared/worktree/row-display/card-properties'
+import { SectionHeader } from '../components/list/ListGroup'
+import { useMobileTranslation } from '../i18n/use-mobile-translation'
+import { pressedStyle, spacing, type } from '../theme/mobile-theme'
+import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
+import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
 import { areStructurallyEqual } from '../worktree/catalog/structural-equality'
-import type { HomeBotRow } from './bots/home-bot-rows'
-import { MobileHomeBotRows } from './bots/MobileHomeBotRow'
-import type { HomeProjectSection } from './home-project-groups'
+import { WorktreeListRow } from '../worktree/row-presentation/WorktreeListRow'
+import type { Worktree, WorktreeRowView } from '../worktree/workspace-list/workspace-list-types'
+import type { HomeProjectSection, HomeWorkspaceRow } from './home-project-groups'
 import { homeListStylesSheet } from './home-list-styles'
-import { homeSectionStylesSheet } from './more/home-section-styles'
-import { MobileHomeSectionHeading } from './MobileHomeSectionHeading'
 
-// Enough to act on in each project; the Agents, Workflows and Bots tabs list the rest.
-const AGENTS_SHOWN = 3
-const RUNS_SHOWN = 3
-const BOTS_SHOWN = 3
+// Enough to see a project's state at a glance; "Show more" opens the rest in place.
+export const PROJECT_ROWS_SHOWN = 5
+// The desktop's default card: branch, PR, host and inline agents.
+const CARD_DETAILS = getWorktreeCardDetails(DEFAULT_WORKTREE_CARD_PROPERTIES, {
+  compactWorktreeCards: false,
+  newCardStyle: false
+})
+const NO_VIEW: WorktreeRowView = {}
+// (44 - 18) / 2: the toggle's touch target reaches 44 pt.
+const MORE_HIT_SLOP = { top: 13, bottom: 13, left: 12, right: 12 } as const
 
-/** One Activity project: its «Your turn» runs, its agents (needing you first), running runs and bots. */
+function rowView(entry: HomeWorkspaceRow, nameComputer: boolean): WorktreeRowView {
+  return nameComputer
+    ? {
+        hostContextLabel: entry.computer,
+        ...(entry.executionHost ? { hostContextHostId: entry.executionHost.id } : {})
+      }
+    : NO_VIEW
+}
+
+/** One Activity project, as the desktop's sidebar draws it: its workspaces under a foldable header. */
 export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(props: {
   section: HomeProjectSection
-  /** Paired computers in Home's order; with more than one, each row names its own. */
-  hosts: readonly HostProfile[]
+  /** More than one computer lists workspaces, so each row names its own. */
+  nameComputer: boolean
   now: number
-  handlers: AgentListRowHandlers
+  collapsed: boolean
   /** No section sits above it. */
   first: boolean
-  onOpenWorkflows: () => void
-  onOpenBot: (row: HomeBotRow) => void
-  onSeeAllAgents: () => void
-  onSeeAllBots: () => void
+  onToggle: (key: string) => void
+  onOpen: (item: Worktree, paneKey?: string) => void
 }) {
   const t = useMobileTranslation()
-  const colors = useMobileColors()
+  const styles = useThemedStyles(stylesSheet)
   const listStyles = useThemedStyles(homeListStylesSheet)
-  const dotStyles = useThemedStyles(homeSectionStylesSheet)
+  const [showAll, setShowAll] = useState(false)
   const { section } = props
-  const several = props.hosts.length > 1
-  const hostName = new Map(props.hosts.map((host) => [host.id, host.name]))
-  const runs = [...section.asks, ...section.runs]
-  const shownRuns = runs.slice(0, RUNS_SHOWN)
-  const shownAgents = section.agents.slice(0, AGENTS_SHOWN)
-  const shownBots = section.bots.slice(0, BOTS_SHOWN)
-  const more =
-    runs.length > shownRuns.length
-      ? { label: t('home.workflows.open', 'Open Workflows'), onPress: props.onOpenWorkflows }
-      : section.agents.length > shownAgents.length
-        ? { label: t('home.activeAgents.seeAll', 'See all agents'), onPress: props.onSeeAllAgents }
-        : section.bots.length > shownBots.length
-          ? { label: t('home.bots.seeAll', 'See all bots'), onPress: props.onSeeAllBots }
-          : undefined
-  const title =
-    section.kind === 'bots'
-      ? t('bots.section.title', 'Bots')
-      : section.kind === 'other'
-        ? t('home.projects.other', 'Other')
-        : section.label
-  const runRow = (run: HomeWorkflowRun) => (
-    <ListRow
-      key={`${run.hostId}:${run.id}`}
-      title={run.flowName || t('home.workflows.untitled', 'Workflow')}
-      subtitle={[
-        run.worktreeId ? workspaceName(run.worktreeId) : null,
-        workflowStatusLabel(run.status, run.pendingCount, t),
-        several ? hostName.get(run.hostId) : null
-      ]
-        .filter(Boolean)
-        .join(' · ')}
-      leading={
-        <View
-          style={[
-            dotStyles.dot,
-            { backgroundColor: workflowStatusColor(run.status, run.pendingCount, colors) }
-          ]}
-        />
-      }
-      emphasis="content"
-      navigates
-      onPress={props.onOpenWorkflows}
-    />
-  )
-  // Bot rows name their computer only when the section spans more than one.
-  const botComputers = new Set(section.bots.map((row) => row.placeKey))
-  const blocks: { key: string; node: ReactNode }[] = [
-    ...shownRuns.map((run) => ({ key: `run:${run.hostId}:${run.id}`, node: runRow(run) })),
-    ...(shownAgents.length > 0
-      ? [
-          {
-            key: 'agents',
-            node: (
-              <MobileAgentListRows
-                rows={shownAgents}
-                footer="workspace"
-                nameDesktop={several}
-                hosts={props.hosts}
-                now={props.now}
-                handlers={props.handlers}
-                staleStateEmpty
-              />
-            )
-          }
-        ]
-      : []),
-    ...(shownBots.length > 0
-      ? [
-          {
-            key: 'bots',
-            node: (
-              <MobileHomeBotRows
-                rows={shownBots}
-                grouped
-                nameComputer={
-                  botComputers.size > 1 ? new Set(section.bots.map((row) => row.key)) : undefined
-                }
-                onOpen={props.onOpenBot}
-              />
-            )
-          }
-        ]
-      : [])
-  ]
+  const hidden = section.rows.length - PROJECT_ROWS_SHOWN
+  const shown = showAll || hidden <= 0 ? section.rows : section.rows.slice(0, PROJECT_ROWS_SHOWN)
+  const count = section.needsYouCount
+  const needsYou =
+    count === 0
+      ? undefined
+      : count === 1
+        ? t('components.hostCard.needsYou_one', '{{count}} needs you', { count })
+        : t('components.hostCard.needsYou_other', '{{count}} need you', { count })
   return (
     <>
-      <MobileHomeSectionHeading
-        title={title}
-        count={
-          section.asks.length + section.agents.length + section.runs.length + section.bots.length
+      <SectionHeader
+        title={section.label}
+        count={section.rows.length}
+        accessibilityLabel={[section.label, section.rows.length, needsYou]
+          .filter((part) => part !== undefined)
+          .join(', ')}
+        trailing={
+          needsYou ? (
+            <View style={listStyles.countBadge} accessibilityElementsHidden>
+              <Text style={listStyles.countBadgeText}>{section.needsYouCount}</Text>
+            </View>
+          ) : undefined
         }
-        aside={more?.label}
-        onAsidePress={more?.onPress}
+        expanded={!props.collapsed}
+        onToggle={() => props.onToggle(section.key)}
         first={props.first}
       />
-      <View style={listStyles.group}>
-        {blocks.map((block, index) => (
-          <Fragment key={block.key}>
-            {index > 0 ? <View style={listStyles.separator} /> : null}
-            {block.node}
-          </Fragment>
-        ))}
-      </View>
+      {props.collapsed ? null : (
+        <View style={styles.rows}>
+          {shown.map((entry) => (
+            <WorktreeListRow
+              key={entry.key}
+              item={entry.row}
+              view={rowView(entry, props.nameComputer)}
+              isReadOnly={false}
+              status={entry.status}
+              repoColor={DEFAULT_REPO_BADGE_COLOR}
+              hideRepo
+              cardDetails={CARD_DETAILS}
+              agentActivityDisplayMode="compact"
+              onPress={props.onOpen}
+              onAgentPress={props.onOpen}
+              statusLive
+              activityLabel={
+                entry.activityAt > 0 ? formatTimeAgo(entry.activityAt, props.now, t) : undefined
+              }
+            />
+          ))}
+          {hidden > 0 ? (
+            <Pressable
+              accessibilityRole="button"
+              hitSlop={MORE_HIT_SLOP}
+              onPress={() => setShowAll((all) => !all)}
+              style={({ pressed }) => [styles.more, pressed && pressedStyle]}
+            >
+              <Text style={styles.moreText}>
+                {showAll
+                  ? t('home.projects.showFewer', 'Show fewer')
+                  : t('home.projects.showMore', 'Show {{count}} more', { count: hidden })}
+              </Text>
+            </Pressable>
+          ) : null}
+        </View>
+      )}
     </>
   )
 }, areStructurallyEqual)
+
+const stylesSheet = themedStyleSheet((colors) => ({
+  // Edge to edge, as the computer's own list draws these rows.
+  rows: { marginHorizontal: -spacing.lg },
+  more: { paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
+  moreText: { ...type.footnote, color: colors.accent }
+}))
