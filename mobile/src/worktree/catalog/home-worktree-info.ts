@@ -38,6 +38,12 @@ export type HomeAgentEntry = Readonly<{
   executionHost?: Readonly<{ id: ExecutionHostId; label: string }>
 }>
 
+/** One relayed host's rows, with the host they run on. */
+export type HomeRelayedHostRows = Readonly<{
+  host: Readonly<{ id: ExecutionHostId; label: string }>
+  rows: readonly Worktree[]
+}>
+
 export type HomeAgentBot = Readonly<{ id: string; name: string; avatar: string | null }>
 
 export type HostWorktreeInfo = {
@@ -48,6 +54,8 @@ export type HostWorktreeInfo = {
   agents?: readonly HomeAgentEntry[]
   /** This connection's rows and folder records from its latest list read, for its bots' workers. */
   rows?: readonly Worktree[]
+  /** Rows of the hosts it relays to (its WSL hosts, its paired servers), read on this connection. */
+  relayedRows?: readonly HomeRelayedHostRows[]
   workspaceLineage?: Readonly<Record<string, WorkspaceLineage>>
   /** This connection's unread rows, by worktree id. */
   unreadWorktreeIds?: readonly string[]
