@@ -151,6 +151,8 @@ const isMacAdhoc = process.env.TOPO_MAC_ADHOC === '1'
 const isWinHourly = process.env.TOPO_WIN_HOURLY === '1'
 const isWinAdhoc = process.env.TOPO_WIN_ADHOC === '1'
 const isWinDevChannel = isWinHourly || isWinAdhoc
+// Stable Windows ships unsigned until SignPath is set up; the updater must not demand a publisher signature.
+const isWinUnsigned = isWinDevChannel || process.env.TOPO_WIN_UNSIGNED_RELEASE === '1'
 const isLinuxHourly = process.env.TOPO_LINUX_HOURLY === '1'
 const isLinuxAdhoc = process.env.TOPO_LINUX_ADHOC === '1'
 const isLinuxDevChannel = isLinuxHourly || isLinuxAdhoc
@@ -866,9 +868,9 @@ module.exports = {
     // Sign hook signs nothing: it relays transient NSIS uninstaller files to CI SignPath; unset relay env leaves local/dev builds inert.
     signtoolOptions: {
       sign: signWindowsUninstallerViaSignPath,
-      ...(isWinDevChannel ? {} : { publisherName: 'SignPath Foundation' })
+      ...(isWinUnsigned ? {} : { publisherName: 'SignPath Foundation' })
     },
-    ...(isWinDevChannel ? { verifyUpdateCodeSignature: false } : {}),
+    ...(isWinUnsigned ? { verifyUpdateCodeSignature: false } : {}),
     extraResources: [
       ...commonExtraResources,
       ...createPlatformRustHelperResources('win32'),

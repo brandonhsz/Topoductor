@@ -1,0 +1,28 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/downloads/:version/:file",
+      "destination": "https://topo-release-downloads.topoductor.workers.dev/downloads/:version/:file",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/",
+      "destination": "https://topo-release-downloads.topoductor.workers.dev/downloads/"
+    },
+    {
+      "source": "/downloads",
+      "destination": "https://topo-release-downloads.topoductor.workers.dev/downloads/"
+    },
+    {
+      "source": "/downloads/",
+      "destination": "https://topo-release-downloads.topoductor.workers.dev/downloads/"
+    },
+    {
+      "source": "/downloads/index.json",
+      "destination": "https://topo-release-downloads.topoductor.workers.dev/downloads/index.json"
+    }
+  ]
+}

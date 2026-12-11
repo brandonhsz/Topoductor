@@ -1,7 +1,8 @@
 name: Release on main
 
 # Every merge to main ships the next patch: bump package.json, build unsigned macOS (arm64 + x64),
-# tag, and publish the GitHub release that Check for Updates reads. Unsigned builds self-update
+# tag, and publish the GitHub release that Check for Updates reads. release-windows.yml then adds
+# the Windows installer; both mirror to get.topolabs.app. Unsigned builds self-update
 # (src/main/updater/mac-install/unsigned-mac-self-update.ts), so no Apple signing secrets are needed.
 
 on:
@@ -44,6 +45,8 @@ jobs:
     if: needs.guard.outputs.should_release == 'true'
     runs-on: macos-15
     timeout-minutes: 150
+    outputs:
+      tag: v${{ steps.version.outputs.version }}
     env:
       TOPO_BACKGROUND_LAUNCH: '1'
     steps:
@@ -199,6 +202,9 @@ jobs:
 
           - **Apple Silicon (M1–M4):** \`topo-macos-arm64.dmg\`
           - **Intel:** \`topo-macos-x64.dmg\`
+          - **Windows (x64):** \`topo-windows-setup.exe\` (added by a separate job, about an hour after this release)
+
+          Also at https://get.topolabs.app/
 
           Already on Topo 1.4.258 or newer? Use **Check for Updates**: it downloads, verifies and installs this release by itself.
 
@@ -215,3 +221,22 @@ jobs:
           while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
           gh release create "v$VERSION" --verify-tag --latest \
             --title "Topo $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
+
+      # The release already reached GitHub; a mirror failure must not fail it.
+      - name: Mirror to get.topolabs.app
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TOPO_DOWNLOADS_URL: ${{ vars.TOPO_DOWNLOADS_URL }}
+          TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
+        run: |
+          files=()
+          while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
+          node config/scripts/release/publication/upload-release-downloads.mjs --version "$VERSION" "${files[@]}"
+
+  windows:
+    needs: release
+    uses: ./.github/workflows/release-windows.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
