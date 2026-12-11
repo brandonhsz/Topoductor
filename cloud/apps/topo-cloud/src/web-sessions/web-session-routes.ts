@@ -24,6 +24,9 @@ import { findHost, listHosts, touchHost, upsertHost } from './web-session-host-s
 const SESSION_ID = z.string().min(1).max(128)
 const COMMAND_ID = z.string().min(1).max(160)
 // Raw uncompressed P-256 point (65 bytes) in unpadded base64url is 87 characters.
+const REPO_ID = z.string().min(1).max(300)
+const HOST_REPOS = z.array(z.object({ id: REPO_ID, name: z.string().max(200) })).max(200)
+const VISIBLE_REPO_IDS = z.array(REPO_ID).max(200)
 const BROWSER_PUBLIC_KEY = z.string().regex(/^[A-Za-z0-9_-]{87}$/)
 export const WEB_SESSION_TTL_MINUTES = [30, 60, 120, 240, 480, 720] as const
 
@@ -51,12 +54,13 @@ const HostPollBody = z.object({
   platform: z.string().max(40),
   topoVersion: z.string().max(64),
   webClient: z.boolean(),
-  active: z.array(SESSION_ID).max(32)
+  active: z.array(SESSION_ID).max(32),
+  repos: HOST_REPOS.optional()
 })
 
 /** POST /v1/web-sessions/host/poll: held briefly, like the connector's poll. */
 export async function pollHost(request: Request) {
-  const body = await readJsonBody(request, HostPollBody)
+  const body = await readJsonBody(request, HostPollBody, 256 * 1024)
   const caller = await requireHostCaller(request, body.machineId)
   await upsertHost(caller.userId, body)
   const holdMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS, 8_000, 25_000)
@@ -154,13 +158,14 @@ export async function listWebSessions(request: Request) {
 const StartBody = z.object({
   machineId: MACHINE_ID,
   ttlMinutes: z.number().refine((value) => (WEB_SESSION_TTL_MINUTES as readonly number[]).includes(value)),
-  browserPublicKey: BROWSER_PUBLIC_KEY
+  browserPublicKey: BROWSER_PUBLIC_KEY,
+  visibleRepoIds: VISIBLE_REPO_IDS.optional()
 })
 
 /** POST /web/sessions. */
 export async function startWebSession(request: Request) {
   const user = await requireWebUser(request, true)
-  const body = await readJsonBody(request, StartBody)
+  const body = await readJsonBody(request, StartBody, 128 * 1024)
   const host = await findHost(user.id, body.machineId)
   if (!host) {
     throw new HttpError(404, 'host_unknown')
@@ -175,7 +180,13 @@ export async function startWebSession(request: Request) {
   if (live.length >= WEB_SESSION_LIVE_LIMIT) {
     throw new HttpError(409, 'too_many_sessions')
   }
-  return createSession(user.id, body.machineId, body.ttlMinutes * 60_000, body.browserPublicKey)
+  return createSession(
+    user.id,
+    body.machineId,
+    body.ttlMinutes * 60_000,
+    body.browserPublicKey,
+    body.visibleRepoIds ?? null
+  )
 }
 
 const OpenBody = z.object({ browserPublicKey: BROWSER_PUBLIC_KEY })

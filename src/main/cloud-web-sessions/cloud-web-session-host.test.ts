@@ -37,11 +37,13 @@ function scriptedCloud() {
   const queue: CloudWebSessionCommand[][] = []
   const reports: Report[] = []
   const polls: string[][] = []
+  const reposPolled: unknown[] = []
   let idlePolls = 0
   let waiting: (() => void) | null = null
   const cloud: CloudWebSessionCloud = {
     poll: async (body, signal) => {
       polls.push(body.active)
+      reposPolled.push(body.repos)
       idlePolls += queue.length === 0 ? 1 : 0
       while (queue.length === 0 && !signal.aborted) {
         await new Promise<void>((resolve) => {
@@ -61,6 +63,7 @@ function scriptedCloud() {
     cloud,
     reports,
     polls,
+    reposPolled,
     idlePolls: () => idlePolls,
     push: (...commands: CloudWebSessionCommand[]) => {
       queue.push(commands)
@@ -102,7 +105,8 @@ function setup(overrides: Partial<CloudWebSessionHostDeps> = {}) {
       machineId: 'm-1',
       label: 'Mac',
       platform: 'darwin-arm64',
-      topoVersion: '1'
+      topoVersion: '1',
+      repos: [{ id: 'repo-a', name: 'A' }]
     }),
     hasWebClient: () => true,
     listenerOrigin: () => 'http://127.0.0.1:6768',
@@ -181,6 +185,22 @@ describe('CloudWebSessionHost', () => {
     expect(tunnels).toHaveLength(1)
     expect(host.liveSessionIds()).toEqual(['s-1'])
     await until(() => polls.some((active) => active.includes('s-1')))
+  })
+
+  it('reports its repos and mints the session’s link for only the repos it names', async () => {
+    const asked: (readonly string[] | undefined)[] = []
+    const { host, push, reports, reposPolled } = setup({
+      mintOffer: (url, _expiresAt, visibleRepoIds) => {
+        asked.push(visibleRepoIds)
+        return { ok: true, webClientUrl: `${url}/web-index.html`, deviceId: 'd-x' }
+      }
+    })
+    host.start()
+    push({ ...open('c-1'), visibleRepoIds: ['repo-a'] })
+    push(open('c-2'))
+    await until(() => reports.length === 2)
+    expect(asked).toEqual([['repo-a'], undefined])
+    expect(reposPolled[0]).toEqual([{ id: 'repo-a', name: 'A' }])
   })
 
   it('stops the tunnel and revokes every link it handed out', async () => {

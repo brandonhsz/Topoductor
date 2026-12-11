@@ -68,6 +68,14 @@ function validTopoAccount(value: unknown): DeviceTopoAccount | undefined {
     : undefined
 }
 
+// Present but malformed hides every repo rather than showing them all.
+function validVisibleRepoIds(value: unknown): string[] | undefined {
+  if (value === undefined) {
+    return undefined
+  }
+  return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
+}
+
 export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
   if (
     !isRecord(device) ||
@@ -93,6 +101,7 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     grants: validGrants(device.grants, device.scope === 'runtime' ? 'runtime' : 'mobile'),
     // Unknown values must not widen: anything but an exact older-row absence stays limited.
     access: device.access === undefined ? undefined : 'limited',
+    visibleRepoIds: validVisibleRepoIds(device.visibleRepoIds),
     relayBinding: validRelayBinding(device.relayBinding, device.deviceId),
     mobilePairingConnectionMode:
       device.mobilePairingConnectionMode === 'local-only' ? 'local-only' : 'automatic',

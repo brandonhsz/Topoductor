@@ -12,6 +12,9 @@ import {
 /** A limited link acts only inside workspaces created by these pairing rows (see limited-access/). */
 export type LimitedPairedAccess = { ownerDeviceIds: readonly string[] }
 
+/** A paired browser shown only these repos' workspaces (Topo Cloud web sessions); it hides, never blocks. */
+export type PairedRepoView = { repoIds: readonly string[] }
+
 /** readOnly narrows any scope to LINKED_THREAD_READ_ONLY_METHODS; nothing can widen it again. */
 export type RpcCallerScope = (
   | { kind: 'owner' }
@@ -24,6 +27,7 @@ export type RpcCallerScope = (
       /** Test-only: a desktop paired over Relay keeps its own Relay credential, as a phone does. */
       relayCredentialSelf?: true
       limited?: LimitedPairedAccess
+      repoView?: PairedRepoView
     }
   /** A teammate the owner shared one bot with, by the share row their device key signed in as. */
   | BotShareCallerScope

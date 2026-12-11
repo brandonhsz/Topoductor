@@ -6,6 +6,7 @@ import type {
   CloudWebSessionCloud,
   CloudWebSessionCommand,
   CloudWebSessionCommandResult,
+  CloudWebSessionRepo,
   CloudWebSessionStateReport
 } from './cloud-web-session-cloud-client'
 import type { CloudWebSessionOffer } from './cloud-web-session-offer-seal'
@@ -29,12 +30,17 @@ export type CloudWebSessionHostDeps = {
     label: string
     platform: string
     topoVersion: string
+    repos: CloudWebSessionRepo[]
   }>
   hasWebClient: () => boolean
   /** The loopback http origin of the runtime listener, or null while it is down. */
   listenerOrigin: () => string | null
   startTunnel: (origin: string) => Promise<QuickTunnel>
-  mintOffer: (publicWebSocketUrl: string, expiresAt: number) => CloudWebSessionMintedOffer
+  mintOffer: (
+    url: string,
+    expiresAt: number,
+    repoIds?: readonly string[]
+  ) => CloudWebSessionMintedOffer
   revokeDevice: (deviceId: string) => void
   seal: (
     browserPublicKey: string,
@@ -228,7 +234,8 @@ export class CloudWebSessionHost {
     }
     const minted = this.deps.mintOffer(
       tunnel.publicUrl.replace(/^https:/, 'wss:'),
-      session.expiresAt
+      session.expiresAt,
+      command.visibleRepoIds
     )
     if (!minted.ok) {
       return { commandId: command.id, ok: false, error: minted.error }

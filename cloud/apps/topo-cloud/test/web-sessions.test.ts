@@ -96,7 +96,14 @@ async function web(browser: TestBrowser, path: string, init: { method?: string; 
   return { status: response.status, json: (await response.json()) as Record<string, unknown> }
 }
 
-type Command = { id: string; sessionId: string; kind: string; browserPublicKey?: string; expiresAt: number }
+type Command = {
+  id: string
+  sessionId: string
+  kind: string
+  browserPublicKey?: string
+  visibleRepoIds?: string[]
+  expiresAt: number
+}
 
 describe('web sessions', () => {
   it('seals on the host and opens in the browser', async () => {
@@ -239,5 +246,55 @@ describe('web sessions', () => {
       expect((await web(browser, '/web/sessions', { method: 'POST', body: start })).status).toBe(200)
     }
     expect((await web(browser, '/web/sessions', { method: 'POST', body: start })).json.error).toBe('too_many_sessions')
+  })
+
+  it('reports host repos and carries a session allowlist on its open commands only', async () => {
+    const { browser, accessToken } = await signedIn()
+    await hostPoll(accessToken)
+    expect((await web(browser, '/web/sessions')).json.hosts).toMatchObject([{ repos: null }])
+    const repos = [
+      { id: 'repo-a', name: 'alpha' },
+      { id: 'repo-b', name: 'beta' }
+    ]
+    expect((await hostPoll(accessToken, { repos })).status).toBe(200)
+    expect((await web(browser, '/web/sessions')).json.hosts).toMatchObject([{ repos }])
+
+    const key = await createBrowserKey()
+    const start = { machineId: MACHINE_ID, ttlMinutes: 60, browserPublicKey: key.publicKey }
+    const limited = (await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: ['repo-b'] } })).json
+    const open = (await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: [] } })).json
+    const commands = (await hostPoll(accessToken, { repos })).json.commands as Command[]
+    expect(commands.find((c) => c.sessionId === limited.sessionId)).toMatchObject({ kind: 'open', visibleRepoIds: ['repo-b'] })
+    expect(commands.find((c) => c.sessionId === open.sessionId)).not.toHaveProperty('visibleRepoIds')
+
+    // A reopen inherits the allowlist; the stop never carries it.
+    const reopened = await web(browser, `/web/sessions/${limited.sessionId}/open`, { method: 'POST', body: { browserPublicKey: key.publicKey } })
+    expect((await hostPoll(accessToken)).json.commands).toMatchObject([{ id: reopened.json.commandId, visibleRepoIds: ['repo-b'] }])
+    await web(browser, `/web/sessions/${limited.sessionId}/stop`, { method: 'POST' })
+    const stops = (await hostPoll(accessToken, { active: [limited.sessionId] })).json.commands as Command[]
+    expect(stops).toMatchObject([{ kind: 'stop', sessionId: limited.sessionId }])
+    expect(stops[0]).not.toHaveProperty('visibleRepoIds')
+
+    // An older host omits repos: unknown again.
+    await hostPoll(accessToken)
+    expect((await web(browser, '/web/sessions')).json.hosts).toMatchObject([{ repos: null }])
+  })
+
+  it('validates repo report and allowlist limits', async () => {
+    const { browser, accessToken } = await signedIn()
+    const many = Array.from({ length: 201 }, (_, index) => ({ id: `r${index}`, name: `n${index}` }))
+    expect((await hostPoll(accessToken, { repos: many })).status).toBe(400)
+    expect((await hostPoll(accessToken, { repos: [{ id: 'x'.repeat(301), name: 'n' }] })).status).toBe(400)
+    expect((await hostPoll(accessToken, { repos: [{ id: 'a', name: 'n'.repeat(201) }] })).status).toBe(400)
+    const widest = Array.from({ length: 200 }, (_, index) => ({ id: `${index}`.padEnd(300, 'x'), name: 'n'.repeat(200) }))
+    expect((await hostPoll(accessToken, { repos: widest })).status).toBe(200)
+
+    const key = await createBrowserKey()
+    const start = { machineId: MACHINE_ID, ttlMinutes: 60, browserPublicKey: key.publicKey }
+    const ids = (count: number, length = 10) => Array.from({ length: count }, (_, index) => `${index}`.padEnd(length, 'x'))
+    expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: ids(201) } })).status).toBe(400)
+    expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: ids(1, 301) } })).status).toBe(400)
+    expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: [''] } })).status).toBe(400)
+    expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: ids(200, 300) } })).status).toBe(200)
   })
 })

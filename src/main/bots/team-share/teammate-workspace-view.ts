@@ -8,6 +8,7 @@ import {
 import type { BotShareCallerScope } from '../../runtime/rpc/callers/rpc-caller-scope'
 import type { RpcContext } from '../../runtime/rpc/core'
 import { chatWorkspaceOf } from './teammate-client-events'
+import { pairedRepoViewOf, repoViewWorkspaceSet } from '../../runtime/rpc/callers/paired-repo-view'
 import {
   openTracker,
   readTeammateWorkspaceSet,
@@ -26,22 +27,30 @@ export function folderConfinedTeammateOf(
   return scope?.kind === 'bot-share' && scope.workspaceTier !== true ? scope : null
 }
 
-/** One request's lists, each kept to the agent's workspaces; null for anyone but a workspace teammate. */
+/** One request's lists, each kept to the agent's workspaces (or a paired browser's repos); null for
+ *  anyone else. */
 export async function teammateWorkspaceLists(
   context: Pick<RpcContext, 'callerScope' | 'runtime'>
 ): Promise<TeammateWorkspaceLists | null> {
   const scope = workspaceTeammateOf(context)
-  if (!scope) {
+  if (scope) {
+    const set = await readTeammateWorkspaceSet(context.runtime, scope)
+    return teammateWorkspaceListsOf(set, (id) => agentHasWorkspace(set, id))
+  }
+  const view = pairedRepoViewOf(context)
+  if (!view) {
     return null
   }
-  const set = await readTeammateWorkspaceSet(context.runtime, scope)
-  return teammateWorkspaceListsOf(set)
+  const { set, has } = repoViewWorkspaceSet(context.runtime, view)
+  return teammateWorkspaceListsOf(set, has)
 }
 
 export type TeammateWorkspaceLists = ReturnType<typeof teammateWorkspaceListsOf>
 
-function teammateWorkspaceListsOf(set: AgentWorkspaceSet) {
-  const has = (id: string | null | undefined) => agentHasWorkspace(set, id)
+function teammateWorkspaceListsOf(
+  set: AgentWorkspaceSet,
+  has: (id: string | null | undefined) => boolean
+) {
   return {
     set,
     has,

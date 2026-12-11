@@ -14,7 +14,8 @@ const CommandSchema = lazyZodSchema(() =>
     sessionId: z.string().min(1).max(128),
     kind: z.enum(['open', 'stop']),
     browserPublicKey: z.string().max(128).optional(),
-    expiresAt: z.number()
+    expiresAt: z.number(),
+    visibleRepoIds: z.array(z.string().min(1).max(300)).max(200).optional()
   })
 )
 
@@ -37,7 +38,11 @@ export type CloudWebSessionPollBody = {
   topoVersion: string
   webClient: boolean
   active: string[]
+  /** What the session picker lists to limit a session's repos. */
+  repos: CloudWebSessionRepo[]
 }
+
+export type CloudWebSessionRepo = { id: string; name: string }
 
 export type CloudWebSessionCommandResult =
   | { commandId: string; ok: true; sealedOffer: string }

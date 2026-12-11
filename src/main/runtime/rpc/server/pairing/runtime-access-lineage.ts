@@ -1,7 +1,11 @@
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 import { runtimeAccessOf, type DeviceEntry } from './device-entry'
 import { callerScopeOf, devicePrincipalOf } from './device-principal'
-import type { LimitedPairedAccess, RpcCallerScope } from '../../callers/rpc-caller-scope'
+import type {
+  LimitedPairedAccess,
+  PairedRepoView,
+  RpcCallerScope
+} from '../../callers/rpc-caller-scope'
 
 function ancestorsOf(device: DeviceEntry, devices: readonly DeviceEntry[]): DeviceEntry[] {
   const chain: DeviceEntry[] = []
@@ -85,5 +89,19 @@ export function pairedCallerScopeOf(
   devices: readonly DeviceEntry[] = [device],
   hasUpgradeOrigin = false
 ): RpcCallerScope {
-  return callerScopeOf(device, hasUpgradeOrigin, limitedPairedAccessOf(device, devices))
+  return callerScopeOf(
+    device,
+    hasUpgradeOrigin,
+    limitedPairedAccessOf(device, devices),
+    pairedRepoViewOf(device, devices)
+  )
+}
+
+/** The nearest pairing in the row's lineage that names its repos; forks and phones never widen it. */
+export function pairedRepoViewOf(
+  device: DeviceEntry,
+  devices: readonly DeviceEntry[]
+): PairedRepoView | undefined {
+  const named = ancestorsOf(device, devices).find((row) => row.visibleRepoIds !== undefined)
+  return named?.visibleRepoIds ? { repoIds: named.visibleRepoIds } : undefined
 }

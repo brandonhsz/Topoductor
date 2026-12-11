@@ -26,7 +26,8 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
         machineName: () => runtime.readMachineName(),
         profileUserDataPath: getProfileUserDataPath(),
         pairingUserDataPath: getCanonicalUserDataPath(),
-        hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined
+        hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined,
+        repos: () => runtime.listVisibleRepos()
       })
     })
     .catch((error: unknown) => {

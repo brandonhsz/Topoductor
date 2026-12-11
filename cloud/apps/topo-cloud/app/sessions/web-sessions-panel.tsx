@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createBrowserKey, openSealedOffer } from './web-session-seal'
+import { type HostRepo, VisibleReposPicker } from './visible-repos-picker'
 
 type Host = {
   machineId: string
@@ -11,6 +12,7 @@ type Host = {
   webClient: boolean
   online: boolean
   lastSeenAt: number
+  repos: HostRepo[] | null
 }
 
 type Session = {
@@ -153,6 +155,7 @@ export function WebSessionsPanel() {
   const [loadError, setLoadError] = useState<string | null>(null)
   const [ttl, setTtl] = useState<Record<string, number>>({})
   const [mirrors, setMirrors] = useState<Record<string, MirrorChoice>>({})
+  const [visibleRepos, setVisibleRepos] = useState<Record<string, string[] | null>>({})
   const [progress, setProgress] = useState<Progress>({ kind: 'idle' })
   const [now, setNow] = useState(() => Date.now())
   const unmounted = useRef(false)
@@ -208,7 +211,8 @@ export function WebSessionsPanel() {
         body: JSON.stringify({
           machineId: host.machineId,
           ttlMinutes: ttl[host.machineId] ?? 120,
-          browserPublicKey
+          browserPublicKey,
+          ...(host.repos && visibleRepos[host.machineId] ? { visibleRepoIds: visibleRepos[host.machineId] } : {})
         })
       })
     )
@@ -317,9 +321,21 @@ export function WebSessionsPanel() {
                       {part === 'settings' ? 'Mis ajustes y atajos' : 'Mi layout'}
                     </label>
                   ))}
-                  <button type="button" disabled={busy} onClick={() => void start(host)}>
+                  <button
+                    type="button"
+                    disabled={busy || visibleRepos[host.machineId]?.length === 0}
+                    onClick={() => void start(host)}
+                  >
                     Encender
                   </button>
+                  {host.repos && host.repos.length > 0 ? (
+                    <VisibleReposPicker
+                      hostLabel={host.label}
+                      repos={host.repos}
+                      selected={visibleRepos[host.machineId] ?? null}
+                      onChange={(next) => setVisibleRepos((current) => ({ ...current, [host.machineId]: next }))}
+                    />
+                  ) : null}
                 </div>
               ) : null}
             </li>

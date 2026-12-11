@@ -3,6 +3,7 @@ import type { DeviceEntry } from './device-entry'
 import type {
   BotShareCallerScope,
   LimitedPairedAccess,
+  PairedRepoView,
   RpcCallerScope
 } from '../../callers/rpc-caller-scope'
 import type { BotShareDevice, BotShareGrant } from './bot-share-device-store'
@@ -40,7 +41,8 @@ const PAIRED_DEVICE_AS_TEAMMATE_TEST_SWITCH = 'TOPO_TEST_PAIRED_DEVICE_AS_TEAMMA
 export function callerScopeOf(
   device: DeviceEntry,
   hasUpgradeOrigin = false,
-  limited?: LimitedPairedAccess
+  limited?: LimitedPairedAccess,
+  repoView?: PairedRepoView
 ): RpcCallerScope {
   if (device.scope === 'runtime' && unshippedTestSwitchOn(PAIRED_DEVICE_AS_TEAMMATE_TEST_SWITCH)) {
     return {
@@ -61,7 +63,8 @@ export function callerScopeOf(
           ? { browser: true }
           : {}),
         ...(isTestRelayRuntimeDevice(device) ? { relayCredentialSelf: true as const } : {}),
-        ...restriction
+        ...restriction,
+        ...(repoView ? { repoView } : {})
       }
 }
 
