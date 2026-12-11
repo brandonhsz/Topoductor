@@ -6,6 +6,8 @@ name: Release Windows
 # release-on-main (workflow_call; releases created with GITHUB_TOKEN fire no release event).
 
 on:
+  push:
+    branches: [brandonhsz/release-binaries-cloudflare-downloads]
   release:
     types: [published]
   workflow_call:
