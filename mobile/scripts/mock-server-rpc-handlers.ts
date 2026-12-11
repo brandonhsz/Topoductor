@@ -12,6 +12,7 @@ import { handleMockFilePreviewRequest } from './mock-server-file-preview-data'
 import { handleMockForkedChatsRequest } from './mock-server-forked-chats-scenario'
 import { handleMockGitRequest, resetMockGitState } from './mock-server-git-state'
 import { handleMockHostMetadataRequest } from './mock-server-host-metadata-rpc'
+import { handleMockDesktopParityRequest } from './mock-server-desktop-parity'
 import { handleMockAccountRequest, resetMockAccountSubscriptions } from './mock-server-account-rpc'
 import { resetMockAccountState } from './mock-server-account-state'
 import {
@@ -154,6 +155,7 @@ export function handleRequest(
     handleMockGitRequest(request, respond, success) ||
     handleMockFilePreviewRequest(request, respond, success, error) ||
     handleMockAccountRequest(request, respond, success, error) ||
+    handleMockDesktopParityRequest(request, respond, success, error) ||
     handleMockTasksRequest(request, respond, success) ||
     handleMockHostMetadataRequest(request, respond, success) ||
     handleMockNativeChatRequest(request, respond, success, error, ws, options?.nativeChat) ||
