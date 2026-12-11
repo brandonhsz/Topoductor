@@ -23,7 +23,7 @@ export function workflowStatusColor(
       return colors.agentDone
     case 'failed':
       return colors.statusRed
-    default:
+    case 'stopped':
       return colors.textMuted
   }
 }
@@ -43,7 +43,7 @@ export function workflowStatusLabel(
       return t('home.workflows.status.completed', 'Done')
     case 'failed':
       return t('home.workflows.status.failed', 'Failed')
-    default:
+    case 'stopped':
       return t('home.workflows.status.stopped', 'Stopped')
   }
 }
