@@ -68,6 +68,12 @@ type DesktopWindowSettings = {
   showMenuBarIcon?: boolean
   /** Linux: disables titlebar dragging and keeps only the close button. */
   linuxTilingWindowMode?: boolean
+  /** A web session follows this host's desktop appearance, settings and shortcuts. */
+  cloudWebSessionMirrorSettings?: boolean
+  /** A web session follows this host's desktop layout and sidebar. */
+  cloudWebSessionMirrorLayout?: boolean
+  /** Repos a web session lists; null shows every repo. */
+  cloudWebSessionRepoIds?: string[] | null
 }
 
 /** Settings groups owned by their feature modules and composed into GlobalSettings. */

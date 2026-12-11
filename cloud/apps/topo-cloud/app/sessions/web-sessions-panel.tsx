@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createBrowserKey, openSealedOffer } from './web-session-seal'
-import { type HostRepo, VisibleReposPicker } from './visible-repos-picker'
 
 type Host = {
   machineId: string
@@ -12,7 +11,6 @@ type Host = {
   webClient: boolean
   online: boolean
   lastSeenAt: number
-  repos: HostRepo[] | null
 }
 
 type Session = {
@@ -96,35 +94,12 @@ const STATE_LABELS: Record<Session['state'], string> = {
   failed: 'Falló'
 }
 
+// Hosts from 1.4.335 write `mirror=` as their Settings choose; older ones get the full mirror.
+function withDefaultMirror(url: string): string {
+  return /[#&]mirror=/.test(url) ? url : `${url}&mirror=settings,layout`
+}
+
 /** Asks the host for an offer sealed to a fresh key, waits for it and opens it. */
-type MirrorChoice = { settings: boolean; layout: boolean }
-const DEFAULT_MIRROR: MirrorChoice = { settings: true, layout: true }
-const MIRROR_BY_SESSION_KEY = 'topo-cloud.sessions.mirror.v1'
-
-// The web client reads `mirror=` from the link to follow the host's desktop app; see web-desktop-mirror.ts.
-function withMirror(url: string, mirror: MirrorChoice): string {
-  const parts = [mirror.settings ? 'settings' : '', mirror.layout ? 'layout' : ''].filter(Boolean)
-  return parts.length > 0 ? `${url}&mirror=${parts.join(',')}` : url
-}
-
-function rememberedMirror(sessionId: string): MirrorChoice {
-  try {
-    const stored: Record<string, MirrorChoice> = JSON.parse(localStorage.getItem(MIRROR_BY_SESSION_KEY) ?? '{}')
-    return stored[sessionId] ?? DEFAULT_MIRROR
-  } catch {
-    return DEFAULT_MIRROR
-  }
-}
-
-function rememberMirror(sessionId: string, mirror: MirrorChoice): void {
-  try {
-    const stored: Record<string, MirrorChoice> = JSON.parse(localStorage.getItem(MIRROR_BY_SESSION_KEY) ?? '{}')
-    localStorage.setItem(MIRROR_BY_SESSION_KEY, JSON.stringify({ ...stored, [sessionId]: mirror }))
-  } catch {
-    // A browser without storage mirrors with the defaults when the session is reopened.
-  }
-}
-
 async function waitForOffer(
   commandId: string,
   privateKey: CryptoKey,
@@ -154,8 +129,6 @@ export function WebSessionsPanel() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [ttl, setTtl] = useState<Record<string, number>>({})
-  const [mirrors, setMirrors] = useState<Record<string, MirrorChoice>>({})
-  const [visibleRepos, setVisibleRepos] = useState<Record<string, string[] | null>>({})
   const [progress, setProgress] = useState<Progress>({ kind: 'idle' })
   const [now, setNow] = useState(() => Date.now())
   const unmounted = useRef(false)
@@ -184,18 +157,14 @@ export function WebSessionsPanel() {
 
   const openWith = async (
     label: string,
-    mirror: MirrorChoice,
     ask: (publicKey: string) => Promise<{ commandId: string; sessionId?: string }>
   ) => {
     setProgress({ kind: 'working', label })
     try {
       const key = await createBrowserKey()
-      const { commandId, sessionId } = await ask(key.publicKey)
-      if (sessionId) {
-        rememberMirror(sessionId, mirror)
-      }
+      const { commandId } = await ask(key.publicKey)
       void refresh()
-      const url = withMirror(await waitForOffer(commandId, key.privateKey, () => unmounted.current), mirror)
+      const url = withDefaultMirror(await waitForOffer(commandId, key.privateKey, () => unmounted.current))
       setProgress({ kind: 'ready', url })
       window.location.assign(url)
     } catch (error) {
@@ -205,20 +174,19 @@ export function WebSessionsPanel() {
   }
 
   const start = (host: Host) =>
-    openWith(`Encendiendo túnel en ${host.label}…`, mirrors[host.machineId] ?? DEFAULT_MIRROR, (browserPublicKey) =>
+    openWith(`Encendiendo túnel en ${host.label}…`, (browserPublicKey) =>
       api<{ commandId: string; sessionId: string }>('/web/sessions', {
         method: 'POST',
         body: JSON.stringify({
           machineId: host.machineId,
           ttlMinutes: ttl[host.machineId] ?? 120,
-          browserPublicKey,
-          ...(host.repos && visibleRepos[host.machineId] ? { visibleRepoIds: visibleRepos[host.machineId] } : {})
+          browserPublicKey
         })
       })
     )
 
   const reopen = (session: Session) =>
-    openWith(`Abriendo sesión en ${session.hostLabel}…`, rememberedMirror(session.id), (browserPublicKey) =>
+    openWith(`Abriendo sesión en ${session.hostLabel}…`, (browserPublicKey) =>
       api<{ commandId: string }>(`/web/sessions/${encodeURIComponent(session.id)}/open`, {
         method: 'POST',
         body: JSON.stringify({ browserPublicKey })
@@ -303,39 +271,16 @@ export function WebSessionsPanel() {
                       </option>
                     ))}
                   </select>
-                  {(['settings', 'layout'] as const).map((part) => (
-                    <label key={part} className="check">
-                      <input
-                        type="checkbox"
-                        checked={(mirrors[host.machineId] ?? DEFAULT_MIRROR)[part]}
-                        onChange={(event) =>
-                          setMirrors((current) => ({
-                            ...current,
-                            [host.machineId]: {
-                              ...(current[host.machineId] ?? DEFAULT_MIRROR),
-                              [part]: event.target.checked
-                            }
-                          }))
-                        }
-                      />
-                      {part === 'settings' ? 'Mis ajustes y atajos' : 'Mi layout'}
-                    </label>
-                  ))}
                   <button
                     type="button"
-                    disabled={busy || visibleRepos[host.machineId]?.length === 0}
+                    disabled={busy}
                     onClick={() => void start(host)}
                   >
                     Encender
                   </button>
-                  {host.repos && host.repos.length > 0 ? (
-                    <VisibleReposPicker
-                      hostLabel={host.label}
-                      repos={host.repos}
-                      selected={visibleRepos[host.machineId] ?? null}
-                      onChange={(next) => setVisibleRepos((current) => ({ ...current, [host.machineId]: next }))}
-                    />
-                  ) : null}
+                  <span className="row-meta muted">
+                    Espejo y repos visibles: en Topo → Ajustes → Entornos remotos → Topo Cloud.
+                  </span>
                 </div>
               ) : null}
             </li>

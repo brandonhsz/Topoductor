@@ -24268,7 +24268,13 @@
         "title": "Sesiones web desde Topo Cloud",
         "description": "Te deja encender desde Topo Cloud una sesión temporal en el navegador para {{host}}. Cada sesión abre un túnel público de Cloudflare hasta que la apagas o expira; todo sigue cifrado de punta a punta.",
         "heading": "Topo Cloud",
-        "open": "Abrir sesiones en Topo Cloud"
+        "open": "Abrir sesiones en Topo Cloud",
+        "mirrorSettings": "Reflejar mis ajustes y atajos",
+        "mirrorSettingsDescription": "Las sesiones web usan la apariencia, los ajustes y los atajos de teclado de la app de Topo en este host.",
+        "mirrorLayout": "Reflejar mi diseño",
+        "mirrorLayoutDescription": "Las sesiones web abren con el mismo diseño y barra lateral que la app de Topo en este host.",
+        "visibleRepos": "Repos visibles",
+        "visibleReposDescription": "Repos que lista una sesión web. Los repos que añadas después solo aparecen mientras estén todos seleccionados."
       }
     },
     "onboarding": {

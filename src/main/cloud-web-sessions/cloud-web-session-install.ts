@@ -9,6 +9,12 @@ import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import type { Repo } from '../../shared/repository/repo-types'
 import { createCloudWebSessionCloud } from './cloud-web-session-cloud-client'
+import {
+  cloudWebSessionMirrorOf,
+  cloudWebSessionRepoIdsOf,
+  withCloudWebSessionMirror,
+  type CloudWebSessionScopeSettings
+} from './cloud-web-session-scope'
 import { CloudWebSessionHost } from './cloud-web-session-host'
 import { sealCloudWebSessionOffer } from './cloud-web-session-offer-seal'
 import { resolveCloudflaredBinary } from './cloudflared-binary'
@@ -28,7 +34,8 @@ export type CloudWebSessionInstallOptions = {
     'getWebSocketEndpoint' | 'createPairingOffer' | 'revokeRuntimeAccess'
   >
   settings: {
-    getSettings: () => Pick<GlobalSettings, 'cloudWebSessionsEnabled'>
+    getSettings: () => Pick<GlobalSettings, 'cloudWebSessionsEnabled'> &
+      CloudWebSessionScopeSettings
     onSettingsChanged: (listener: (updates: Partial<GlobalSettings>) => void) => () => void
   }
   machineName: () => string
@@ -98,7 +105,9 @@ export function installCloudWebSessions(
         workFolder: join(profileUserDataPath, 'cloudflared'),
         probePath: '/web-index.html'
       }),
-    mintOffer: (publicWebSocketUrl, expiresAt, visibleRepoIds) => {
+    mintOffer: (publicWebSocketUrl, expiresAt, askedRepoIds) => {
+      const scope = options.settings.getSettings()
+      const visibleRepoIds = cloudWebSessionRepoIdsOf(scope, askedRepoIds)
       const offer = rpcServer.createPairingOffer({
         address: publicWebSocketUrl,
         name: `Topo Cloud web · ${new Date().toLocaleString()}`,
@@ -108,7 +117,7 @@ export function installCloudWebSessions(
         access: 'full',
         offerTtlMs: Math.min(OFFER_TTL_MS, Math.max(1_000, expiresAt - Date.now())),
         isolated: true,
-        ...(visibleRepoIds?.length ? { visibleRepoIds } : {})
+        ...(visibleRepoIds ? { visibleRepoIds } : {})
       })
       if (!offer.available) {
         return { ok: false, error: offer.reason }
@@ -116,7 +125,11 @@ export function installCloudWebSessions(
       if (!offer.webClientUrl) {
         return { ok: false, error: 'host_without_web_client' }
       }
-      return { ok: true, webClientUrl: offer.webClientUrl, deviceId: offer.deviceId }
+      return {
+        ok: true,
+        webClientUrl: withCloudWebSessionMirror(offer.webClientUrl, cloudWebSessionMirrorOf(scope)),
+        deviceId: offer.deviceId
+      }
     },
     revokeDevice: (deviceId) => {
       rpcServer.revokeRuntimeAccess(deviceId)

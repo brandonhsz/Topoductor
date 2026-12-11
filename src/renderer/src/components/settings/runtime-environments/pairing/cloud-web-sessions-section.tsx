@@ -16,6 +16,7 @@ import {
   useHostSetting
 } from '../../host-scope/use-host-setting'
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
+import { CloudWebSessionScopeControls } from './cloud-web-session-scope-controls'
 
 type CloudWebSessionsSectionProps = {
   hostScope: SettingsHostScope
@@ -35,12 +36,13 @@ export function CloudWebSessionsSection({
 }: CloudWebSessionsSectionProps): React.JSX.Element {
   const t = useTranslate()
   const hostLabel = usePickedSettingsHostName() ?? getLocalExecutionHostLabel()
+  const updateFailedMessage = getHostSettingUpdateFailedMessage(hostLabel, t)
   const enabled = useHostSetting({
     owner: hostScope.target,
     available: hostScope.available,
     localSettings: settings,
     updateLocalSettings: updateSettings,
-    updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t),
+    updateFailedMessage,
     settingKey: 'cloudWebSessionsEnabled'
   })
   const state = enabled.readOnly ? 'read-only' : enabled.setting.state
@@ -73,6 +75,14 @@ export function CloudWebSessionsSection({
             }
           }}
         />
+        {'value' in enabled.setting && enabled.setting.value && hostScope.available ? (
+          <CloudWebSessionScopeControls
+            hostScope={hostScope}
+            settings={settings}
+            updateSettings={updateSettings}
+            updateFailedMessage={updateFailedMessage}
+          />
+        ) : null}
         <div className="flex justify-end pb-1">
           <Button
             type="button"

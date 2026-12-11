@@ -44,7 +44,9 @@ const before = {
   nestedWorkerMaxDepth: 4,
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
-  cloudWebSessionsEnabled: false
+  cloudWebSessionsEnabled: false,
+  // Absent until set: every repo.
+  cloudWebSessionRepoIds: undefined
 }
 const after = {
   artifactSharingEnabled: true,
@@ -52,7 +54,8 @@ const after = {
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true,
-  cloudWebSessionsEnabled: true
+  cloudWebSessionsEnabled: true,
+  cloudWebSessionRepoIds: ['repo-a']
 }
 const paired = { kind: 'runtime-paired', grants: [] } as const
 const person = [ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY]

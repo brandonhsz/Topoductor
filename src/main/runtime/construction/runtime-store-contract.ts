@@ -164,6 +164,9 @@ export type RuntimeStore = {
     orchestrationWorkerAutoReleaseEnabled?: GlobalSettings['orchestrationWorkerAutoReleaseEnabled']
     orchestrationCoordinatorApprovalsEnabled?: GlobalSettings['orchestrationCoordinatorApprovalsEnabled']
     cloudWebSessionsEnabled?: GlobalSettings['cloudWebSessionsEnabled']
+    cloudWebSessionMirrorSettings?: GlobalSettings['cloudWebSessionMirrorSettings']
+    cloudWebSessionMirrorLayout?: GlobalSettings['cloudWebSessionMirrorLayout']
+    cloudWebSessionRepoIds?: GlobalSettings['cloudWebSessionRepoIds']
     workspaceDir: string
     nestWorkspaces: boolean
     workspaceDirHistory?: GlobalSettings['workspaceDirHistory']
