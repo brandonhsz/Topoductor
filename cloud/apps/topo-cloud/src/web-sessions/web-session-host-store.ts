@@ -91,3 +91,30 @@ export async function listHosts(userId: string, now = Date.now()): Promise<WebSe
 export async function findHost(userId: string, machineId: string, now = Date.now()) {
   return (await listHosts(userId, now)).find((host) => host.machineId === machineId) ?? null
 }
+
+/** Sessions the host started from Topo itself: listed here once, so a stop from this page reaches
+ *  them and the poll's reconcile does not end them. A row already here (even stopped) is kept. */
+export async function adoptHostSessions(
+  userId: string,
+  machineId: string,
+  started: readonly { sessionId: string; expiresAt: number }[],
+  maxTtlMs: number,
+  now = Date.now()
+): Promise<void> {
+  const live = started.filter((session) => session.expiresAt > now)
+  if (live.length === 0) {
+    return
+  }
+  const db = await getDatabase()
+  await db.batch(
+    live.map(({ sessionId, expiresAt }) => {
+      const capped = Math.min(expiresAt, now + maxTtlMs)
+      return {
+        sql: `INSERT OR IGNORE INTO remote_web_sessions (id, user_id, machine_id, state, ttl_ms,
+                created_at, expires_at, updated_at) VALUES (?, ?, ?, 'ready', ?, ?, ?, ?)`,
+        args: [sessionId, userId, machineId, capped - now, now, capped, now]
+      }
+    }),
+    'write'
+  )
+}

@@ -17,6 +17,7 @@ import {
 } from '../../host-scope/use-host-setting'
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
 import { CloudWebSessionScopeControls } from './cloud-web-session-scope-controls'
+import { CloudWebSessionLauncher } from './cloud-web-session-launcher'
 
 type CloudWebSessionsSectionProps = {
   hostScope: SettingsHostScope
@@ -76,12 +77,20 @@ export function CloudWebSessionsSection({
           }}
         />
         {'value' in enabled.setting && enabled.setting.value && hostScope.available ? (
-          <CloudWebSessionScopeControls
-            hostScope={hostScope}
-            settings={settings}
-            updateSettings={updateSettings}
-            updateFailedMessage={updateFailedMessage}
-          />
+          <>
+            <CloudWebSessionLauncher
+              key={
+                hostScope.target.kind === 'environment' ? hostScope.target.environmentId : 'local'
+              }
+              target={hostScope.target}
+            />
+            <CloudWebSessionScopeControls
+              hostScope={hostScope}
+              settings={settings}
+              updateSettings={updateSettings}
+              updateFailedMessage={updateFailedMessage}
+            />
+          </>
         ) : null}
         <div className="flex justify-end pb-1">
           <Button

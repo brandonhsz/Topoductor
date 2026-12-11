@@ -40,6 +40,8 @@ export type CloudWebSessionPollBody = {
   active: string[]
   /** What the session picker lists to limit a session's repos. */
   repos: CloudWebSessionRepo[]
+  /** Sessions started from Topo itself, which the cloud adds to its list. */
+  startedHere: { sessionId: string; expiresAt: number }[]
 }
 
 export type CloudWebSessionRepo = { id: string; name: string }

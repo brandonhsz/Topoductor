@@ -38,12 +38,14 @@ function scriptedCloud() {
   const reports: Report[] = []
   const polls: string[][] = []
   const reposPolled: unknown[] = []
+  const startedPolled: string[][] = []
   let idlePolls = 0
   let waiting: (() => void) | null = null
   const cloud: CloudWebSessionCloud = {
     poll: async (body, signal) => {
       polls.push(body.active)
       reposPolled.push(body.repos)
+      startedPolled.push(body.startedHere.map((session) => session.sessionId))
       idlePolls += queue.length === 0 ? 1 : 0
       while (queue.length === 0 && !signal.aborted) {
         await new Promise<void>((resolve) => {
@@ -64,6 +66,7 @@ function scriptedCloud() {
     reports,
     polls,
     reposPolled,
+    startedPolled,
     idlePolls: () => idlePolls,
     push: (...commands: CloudWebSessionCommand[]) => {
       queue.push(commands)
@@ -185,6 +188,31 @@ describe('CloudWebSessionHost', () => {
     expect(tunnels).toHaveLength(1)
     expect(host.liveSessionIds()).toEqual(['s-1'])
     await until(() => polls.some((active) => active.includes('s-1')))
+  })
+
+  it('starts a session from Topo, announces it, links more browsers and stops it', async () => {
+    const { host, startedPolled, tunnels, revoked } = setup()
+    host.start()
+    const started = await host.startSession(60 * 60_000)
+    expect(started).toMatchObject({ ok: true, expiresAt: NOW + 60 * 60_000 })
+    await until(() => startedPolled.some((ids) => ids.includes(started.sessionId)))
+    const second = await host.mintLink(started.sessionId)
+    expect(second).toMatchObject({ ok: true })
+    expect(tunnels).toHaveLength(1)
+    expect(host.liveSessions()).toEqual([
+      { sessionId: started.sessionId, expiresAt: NOW + 60 * 60_000 }
+    ])
+    await host.stopSession(started.sessionId)
+    expect(revoked).toEqual(expect.arrayContaining(['d-1', 'd-2']))
+    expect(await host.mintLink(started.sessionId)).toEqual({ ok: false, error: 'session_ended' })
+  })
+
+  it('refuses to start a session while web sessions are off', async () => {
+    const { host, setEnabled } = setup()
+    setEnabled(false)
+    const started = await host.startSession(60_000)
+    expect(started).toMatchObject({ ok: false, error: 'web_sessions_disabled' })
+    expect(host.liveSessions()).toEqual([])
   })
 
   it('reports its repos and mints the session’s link for only the repos it names', async () => {
