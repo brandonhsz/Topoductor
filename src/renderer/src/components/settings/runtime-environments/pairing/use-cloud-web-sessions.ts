@@ -15,7 +15,7 @@ const LIST_TIMEOUT_MS = 15_000
 // Starting waits for a Cloudflare tunnel.
 const START_TIMEOUT_MS = 90_000
 
-export type CloudWebSession = { sessionId: string; expiresAt: number }
+export type CloudWebSession = WebSessionListing['sessions'][number]
 
 type Settled<T> = { ok: true; value: T } | { ok: false; error: unknown }
 
@@ -128,8 +128,10 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
         { sessionId: link.sessionId, expiresAt: link.expiresAt }
       ])
       setNow(Date.now())
+      // The listing carries the session's share link.
+      void refresh()
     },
-    [target]
+    [target, refresh]
   )
 
   const freshLink = useCallback(

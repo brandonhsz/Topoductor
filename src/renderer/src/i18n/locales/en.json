@@ -26444,6 +26444,7 @@
         "openInBrowser": "Open in browser",
         "copyLink": "Copy link",
         "copied": "Copied the link. It works once, in one browser.",
+        "copiedShare": "Copied the link. Anyone who opens it enters this session until it ends.",
         "stop": "Stop"
       },
       "wslHosts": {

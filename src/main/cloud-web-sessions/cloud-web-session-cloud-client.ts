@@ -4,6 +4,7 @@ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { TopoCloudRequestError } from '../topo-profiles/cloud-auth/profile-cloud-client'
 import type { TopoCloudAuthConfig } from '../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import { connectorAccountCloudCall } from '../connector-cloud/connector-token-mint'
+import type { CloudWebSessionShare } from './cloud-web-session-share-links'
 
 const POLL_TIMEOUT_MS = 40_000
 const REPORT_TIMEOUT_MS = 15_000
@@ -42,6 +43,8 @@ export type CloudWebSessionPollBody = {
   repos: CloudWebSessionRepo[]
   /** Sessions started from Topo itself, which the cloud adds to its list. */
   startedHere: { sessionId: string; expiresAt: number }[]
+  /** Hashes of each live session's share token; the token itself never leaves this host. */
+  shares: CloudWebSessionShare[]
 }
 
 export type CloudWebSessionRepo = { id: string; name: string }
