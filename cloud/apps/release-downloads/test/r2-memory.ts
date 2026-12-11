@@ -94,7 +94,7 @@ export function memoryBucket(pageSize = 2): MemoryBucket {
     async list(options?: R2ListOptions) {
       const prefix = options?.prefix ?? ''
       const start = Number(options?.cursor ?? 0)
-      const entries: Array<{ prefix: string } | { key: string }> = []
+      const entries: ({ prefix: string } | { key: string })[] = []
       const seen = new Set<string>()
       for (const key of [...store.keys()].filter((candidate) => candidate.startsWith(prefix)).sort()) {
         const rest = key.slice(prefix.length)
