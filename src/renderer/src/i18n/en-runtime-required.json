@@ -3923,6 +3923,16 @@
         "neverHeading_other": "Never saved for {{count}} sites"
       }
     },
+    "cloudAccounts": {
+      "rules": {
+        "projectCount_one": "{{count}} project",
+        "projectCount_other": "{{count}} projects"
+      },
+      "status": {
+        "expiring_one": "Expires in {{count}} day",
+        "expiring_other": "Expires in {{count}} days"
+      }
+    },
     "deleteAccount": {
       "confirmEmailLabel": "Type <email>{{email}}</email> to confirm",
       "dialogDescription": "This permanently deletes your Topo account (<email>{{email}}</email>) and its cloud data. You can’t undo it.",

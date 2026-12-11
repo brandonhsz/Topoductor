@@ -7,6 +7,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useTranslate } from '@/i18n/use-translate'
 import { shouldOpenStatusBarContextMenu } from './composition/status-bar-context-menu-policy'
 import { CaffeinateStatusSegment } from './CaffeinateStatusSegment'
+import { CloudAccountStatusSegment } from './CloudAccountStatusSegment'
 import { FanControlStatusSegment } from './FanControlStatusSegment'
 import { AppVersionStatusSegment } from './AppVersionStatusSegment'
 import { PluginStatusBarItems } from './plugins/PluginStatusBarItems'
@@ -99,6 +100,7 @@ export function StatusBarSurface({
           {!isPairedWebClientWindow() ? (
             <>
               <PluginStatusBarItems alignment="right" />
+              <CloudAccountStatusSegment />
               <CaffeinateStatusSegment />
               <FanControlStatusSegment />
             </>

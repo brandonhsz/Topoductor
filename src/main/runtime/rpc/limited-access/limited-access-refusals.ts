@@ -16,6 +16,7 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
   'brain',
   'browser',
   'clipboard',
+  'cloudAccounts',
   'computer',
   'connector',
   'desktopBrowserBridge',

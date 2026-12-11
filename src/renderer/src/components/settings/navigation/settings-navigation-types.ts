@@ -48,6 +48,7 @@ const SETTINGS_NAV_TARGETS = [
   'orchestration',
   'artifacts',
   'brain',
+  'cloud-accounts',
   'session-history',
   'share-skills',
   'shared-links',

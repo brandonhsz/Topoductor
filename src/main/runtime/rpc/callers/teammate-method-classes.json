@@ -637,6 +637,18 @@
     "terminal.unsubscribe"
   ],
   "refused": [
+    "cloudAccounts.account.add",
+    "cloudAccounts.account.remove",
+    "cloudAccounts.account.test",
+    "cloudAccounts.overview",
+    "cloudAccounts.profile.remove",
+    "cloudAccounts.profile.save",
+    "cloudAccounts.project.get",
+    "cloudAccounts.project.pin",
+    "cloudAccounts.project.provider",
+    "cloudAccounts.rule.remove",
+    "cloudAccounts.rule.save",
+    "cloudAccounts.token.inspect",
     "brain.forget",
     "brain.inbox.decide",
     "brain.inbox.list",

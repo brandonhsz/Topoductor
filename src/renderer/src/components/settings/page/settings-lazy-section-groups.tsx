@@ -40,6 +40,7 @@ const SETUP_WORKFLOW_SECTIONS = new Set([
   'automations',
   'artifacts',
   'brain',
+  'cloud-accounts',
   'share-skills',
   'shared-links',
   'session-history',
@@ -98,6 +99,7 @@ const LazySetupWorkflowGroup = lazyWithPreload(() =>
           {m.renderAutomationsSettingsSection(context, t)}
           {m.renderArtifactsSettingsSection(context, t)}
           {m.renderBrainSettingsSection(context, t)}
+          {m.renderCloudAccountsSettingsSection(context, t)}
           {m.renderShareSkillsSettingsSection(context, t)}
           {m.renderSharedLinksSettingsSection(context, t)}
           {m.renderSessionHistorySettingsSection(context, t)}

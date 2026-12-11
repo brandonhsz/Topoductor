@@ -3065,7 +3065,8 @@
         "worktreesDesc": "Shared paths, sparse checkout presets, and formatter",
         "hostsDesc": "Host setups and local runtime preferences",
         "agentsDesc": "Folder trust policy and shared browser profile",
-        "sourceControlDesc": "Fork sync, GitHub account, and AI commit settings"
+        "sourceControlDesc": "Fork sync, GitHub account, and AI commit settings",
+        "cloudAccountsDesc": "Vercel and Cloudflare accounts this project’s terminals and agents use"
       },
       "general": {
         "identityDesc": "Name, icon, and project-wide defaults."
@@ -3175,6 +3176,127 @@
           "startup": "startup"
         }
       }
+    },
+    "cloudAccounts": {
+      "add": {
+        "title": "Add cloud account",
+        "description": "Paste an API token. Topo checks it with the provider and keeps it in the macOS Keychain; it is never shown again.",
+        "provider": "Provider",
+        "profile": "Profile",
+        "replaces": "Replaces {{name}}: a profile keeps one account per provider.",
+        "token": "API token",
+        "createToken": "Create a token in {{provider}}",
+        "cloudflareHint": "Use a token limited to the permissions you deploy with, such as Workers and Pages edit.",
+        "team": "Team",
+        "account": "Account",
+        "personalScope": "{{name}} (personal)",
+        "detected": "Token of {{identity}}",
+        "save": "Save to Keychain",
+        "check": "Check token"
+      },
+      "loadFailed": "Couldn’t read cloud accounts: {{error}}",
+      "retry": "Retry",
+      "account": {
+        "testFailed": "This token no longer works.",
+        "testOk": "{{name}} answers.",
+        "testing": "Checking…",
+        "test": "Test access",
+        "more": "More for {{name}}",
+        "replace": "Replace token",
+        "remove": "Remove account",
+        "none": "No account",
+        "add": "Add"
+      },
+      "profile": {
+        "removeTitle": "Delete {{name}}?",
+        "removeDescription": "Its tokens leave the Keychain and its rules go with it. Projects that used it fall back to the rules or the default profile.",
+        "removeConfirm": "Delete profile",
+        "default": "Default",
+        "more": "More for {{name}}",
+        "makeDefault": "Make default",
+        "remove": "Delete profile and its tokens"
+      },
+      "vaultKeychain": "Tokens live in the macOS Keychain. New terminals, agents and workers get the project’s account as environment variables.",
+      "vaultSealed": "Tokens are sealed with this computer’s secure storage. New terminals, agents and workers get the project’s account as environment variables.",
+      "vaultUnavailable": "This computer has no secure storage, so Topo can’t keep tokens here.",
+      "addAccount": "Add account",
+      "empty": "Start with a profile per account set, such as Personal and your company.",
+      "newProfilePlaceholder": "New profile name",
+      "newProfile": "New profile",
+      "rules": {
+        "projectCount_one": "{{count}} project",
+        "projectCount_other": "{{count}} projects",
+        "title": "Automatic rules",
+        "description": "The most specific rule wins. A project can pin its own profile and skip these rules.",
+        "when": "When",
+        "match": "Matches",
+        "profile": "Profile",
+        "projects": "Projects",
+        "remove": "Remove rule {{pattern}}",
+        "anyOther": "Anything else",
+        "noDefault": "None",
+        "add": "Add rule",
+        "kindFolder": "Folder",
+        "kindRemote": "Git remote",
+        "kindWrangler": "wrangler account"
+      },
+      "project": {
+        "loadFailed": "Couldn’t read this project’s cloud accounts: {{error}}",
+        "mismatch": "{{file}} points at {{found}}, but this project uses {{account}} ({{expected}}) for {{provider}}. Deploys from here would go to the account in {{file}}.",
+        "title": "Cloud accounts",
+        "empty": "No cloud profiles yet. Add your Vercel and Cloudflare accounts once and every project picks the right one.",
+        "manage": "Manage accounts",
+        "description": "Terminals, agents and workers you open in this project use these accounts.",
+        "activeProfile": "Active profile",
+        "noProfile": "None",
+        "noAccount": "No account",
+        "chosenHere": "Chosen for this project",
+        "pickFor": "Account for {{provider}}",
+        "follow": "Follow profile ({{name}})",
+        "profileWithout": "{{name}} (no {{provider}} account)",
+        "noneHere": "None in this project",
+        "pin": "Pin the profile to this project",
+        "pinOn": "This project uses {{name}} even if the rules change or you move its folder.",
+        "pinOff": "The profile comes from the rules now. Pin it so it stays put.",
+        "envTitle": "What terminals and agents get",
+        "envDescription": "Read from the Keychain when each terminal opens; nothing is written to disk or the repo. Terminals already open keep their variables.",
+        "envEmpty": "No variables: no account applies.",
+        "fromKeychain": "Keychain"
+      },
+      "status": {
+        "valid": "Valid",
+        "invalid": "Invalid",
+        "unchecked": "Not checked",
+        "expiring_one": "Expires in {{count}} day",
+        "expiring_other": "Expires in {{count}} days",
+        "noProfile": "No profile",
+        "tooltipMismatch": "Cloud profile {{name}}: a config file in this project points at another account",
+        "tooltip": "Cloud profile: {{name}}",
+        "menuTitle": "Profile for this project",
+        "byRules": "Let the rules decide",
+        "byRulesHint": "Unpins {{name}}",
+        "byRulesNow": "Now: {{name}}",
+        "noAccounts": "No accounts",
+        "openProject": "Project accounts…",
+        "manage": "Manage accounts…"
+      },
+      "source": {
+        "pinned": "Pinned to this project",
+        "rule": "By rule · {{kind}} {{pattern}}",
+        "default": "Default profile",
+        "none": "No profile yet"
+      },
+      "searchTitle": "Cloud accounts",
+      "searchDescription": "Vercel and Cloudflare accounts per project, with tokens in the keychain.",
+      "keywordVercel": "vercel",
+      "keywordCloudflare": "cloudflare",
+      "keywordWrangler": "wrangler",
+      "keywordToken": "token",
+      "keywordProfile": "profile",
+      "title": "Cloud accounts",
+      "description": "Keep a Vercel and Cloudflare account per profile, and Topo loads the right one in each project’s terminals and agents. No logging in and out of the CLIs.",
+      "navTitle": "Cloud accounts",
+      "navDescription": "Vercel and Cloudflare accounts per project, without logging in and out."
     }
   },
   "menu": {

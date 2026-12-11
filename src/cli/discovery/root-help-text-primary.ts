@@ -165,6 +165,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  chat rename               Rename a chat tab',
   '  harness status            Show your current Harness flow step',
   '  brain search              Search the owner’s second brain; brain propose adds to it',
+  '  cloud-account [<profile>] Show or switch this project’s Vercel/Cloudflare profile',
   '',
   'Files:',
   '  file open                 Open a file as a tab, view stays put (--focus brings you to it)',

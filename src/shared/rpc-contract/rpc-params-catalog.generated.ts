@@ -465,6 +465,17 @@ import {
   StartImageUpload
 } from './clipboard/clipboard-params'
 import {
+  CloudAccountAddParams,
+  CloudAccountsOverviewParams,
+  CloudIdParams,
+  CloudProfileSaveParams,
+  CloudProjectParams,
+  CloudProjectPinParams,
+  CloudProjectProviderParams,
+  CloudRuleSaveParams,
+  CloudTokenInspectParams
+} from './cloud-accounts-params'
+import {
   ComputerCapabilitiesParams,
   ComputerPermissionsStatusParams
 } from './computer/computer-params'
@@ -1836,6 +1847,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'clipboard.commitImageUpload': CommitImageUpload,
   'clipboard.saveImageAsTempFile': SaveImageAsTempFile,
   'clipboard.startImageUpload': StartImageUpload,
+  'cloudAccounts.account.add': CloudAccountAddParams,
+  'cloudAccounts.account.remove': CloudIdParams,
+  'cloudAccounts.account.test': CloudIdParams,
+  'cloudAccounts.overview': CloudAccountsOverviewParams,
+  'cloudAccounts.profile.remove': CloudIdParams,
+  'cloudAccounts.profile.save': CloudProfileSaveParams,
+  'cloudAccounts.project.get': CloudProjectParams,
+  'cloudAccounts.project.pin': CloudProjectPinParams,
+  'cloudAccounts.project.provider': CloudProjectProviderParams,
+  'cloudAccounts.rule.remove': CloudIdParams,
+  'cloudAccounts.rule.save': CloudRuleSaveParams,
+  'cloudAccounts.token.inspect': CloudTokenInspectParams,
   'computer.capabilities': ComputerCapabilitiesParams,
   'computer.click': Click,
   'computer.drag': DragOfComputerSchemasParams,

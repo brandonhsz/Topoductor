@@ -74,6 +74,10 @@ export const LAZY_INTEGRATION_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] =
   }),
   prefixRpcMethodGroup(['brain.'], async () => (await import('./brain/brain')).BRAIN_METHODS),
   prefixRpcMethodGroup(
+    ['cloudAccounts.'],
+    async () => (await import('./cloud-accounts/cloud-accounts')).CLOUD_ACCOUNT_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['computer.'],
     async () => (await import('./computer/computer')).COMPUTER_METHODS
   ),
