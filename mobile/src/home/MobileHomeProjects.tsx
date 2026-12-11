@@ -5,6 +5,7 @@ import { useOpenMobileSession } from '../session/use-open-mobile-session'
 import { useSerializedStoredState } from '../storage/use-serialized-stored-state'
 import { spacing, type } from '../theme/mobile-theme'
 import { useThemedStyles } from '../theme/themed-styles'
+import { getWorktreeRowIdentity } from '../worktree/row-presentation/worktree-host-row-identity'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
 import type { HomeProjectGroups, HomeWorkspaceRow } from './home-project-groups'
 import {
@@ -45,17 +46,23 @@ export function MobileHomeProjects(props: {
     [folded, setValue, persist]
   )
   const { sections, computerCount } = props.projects
-  // Rows keep one open callback, so a read that leaves a row alone doesn't re-render it.
-  const entries = useRef(new Map<Worktree, HomeWorkspaceRow>())
+  // Rows keep one open callback, so a read that leaves a row alone doesn't re-render it; a skipped
+  // row still holds its older copy of the workspace, so entries go by identity, not by object.
+  const entries = useRef(new Map<string, HomeWorkspaceRow>())
   useEffect(() => {
-    entries.current = new Map(
-      sections.flatMap((section) => section.rows.map((entry) => [entry.row, entry] as const))
-    )
+    const next = new Map<string, HomeWorkspaceRow>()
+    for (const entry of sections.flatMap((section) => section.rows)) {
+      const identity = getWorktreeRowIdentity(entry.row)
+      if (!next.has(identity)) {
+        next.set(identity, entry)
+      }
+    }
+    entries.current = next
   }, [sections])
   // As the Workspaces tab opens an agent: on its computer, Back returning to Home.
   const open = useCallback(
     (item: Worktree, paneKey?: string) => {
-      const entry = entries.current.get(item)
+      const entry = entries.current.get(getWorktreeRowIdentity(item))
       if (!entry) {
         return
       }
