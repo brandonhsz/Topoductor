@@ -240,7 +240,7 @@ async function autoContinueChat() {
       opener?: ReturnType<typeof structuredAgentSessionCompactBody>
       failure?: AgentSessionFailureFact
     } = {}) => {
-      await journal.appendItem({ provider: 'orca', clientMessageId: 'compact' }, opener, {
+      await journal.appendItem({ provider: 'topo', clientMessageId: 'compact' }, opener, {
         fence: fence(),
         turnScope: AGENT_JOURNAL_THREAD_SCOPE
       })

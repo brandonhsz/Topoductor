@@ -40,7 +40,7 @@ vi.mock('node:fs', async () => {
   }
 })
 
-vi.mock('@orca/process-host', () => ({ spawnProcess: spawnProcessMock }))
+vi.mock('@topo/process-host', () => ({ spawnProcess: spawnProcessMock }))
 
 vi.mock('electron', () => ({
   app: { getPath: () => '/tmp', getVersion: () => '1.2.3-test' },

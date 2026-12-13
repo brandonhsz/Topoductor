@@ -5,11 +5,11 @@ import type * as MainI18n from '../i18n/main-i18n'
 import { translateMain } from '../i18n/main-i18n'
 import type { ServeServiceRun } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import type {
-  OrcaUninstallPlan,
-  OrcaUninstallSimpleEntry
-} from '../../shared/uninstall/orca-uninstall-types'
-import { runBackgroundService, serviceEntry } from './orca-uninstall-background-processes'
-import type { OrcaUninstallHost } from './orca-uninstall-cleanup'
+  TopoUninstallPlan,
+  TopoUninstallSimpleEntry
+} from '../../shared/uninstall/topo-uninstall-types'
+import { runBackgroundService, serviceEntry } from './topo-uninstall-background-processes'
+import type { TopoUninstallHost } from './topo-uninstall-cleanup'
 
 vi.mock('../i18n/main-i18n', async (importOriginal) => {
   const actual = await importOriginal<typeof MainI18n>()
@@ -18,27 +18,27 @@ vi.mock('../i18n/main-i18n', async (importOriginal) => {
 
 describe.skipIf(process.platform !== 'linux')('app uninstall background service', () => {
   const backgroundService = {
-    location: 'orca-serve.service',
+    location: 'topo-serve.service',
     state: 'present',
     detail: null
   } as const
-  function planFor(entry: OrcaUninstallSimpleEntry | null): OrcaUninstallPlan {
+  function planFor(entry: TopoUninstallSimpleEntry | null): TopoUninstallPlan {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runBackgroundService reads only backgroundService.
-    return { backgroundService: entry } as OrcaUninstallPlan
+    return { backgroundService: entry } as TopoUninstallPlan
   }
   const plan = planFor(backgroundService)
 
   function setup() {
-    const root = mkdtempSync(join('/var/tmp', 'orca-uninstall-bg-'))
+    const root = mkdtempSync(join('/var/tmp', 'topo-uninstall-bg-'))
     const home = join(root, 'home')
     const managerDir = join(root, 'manager', 'systemd', 'user')
     mkdirSync(managerDir, { recursive: true })
-    const unit = join(managerDir, 'orca-serve.service')
+    const unit = join(managerDir, 'topo-serve.service')
     writeFileSync(unit, '[Unit]\n')
     const reply = JSON.stringify({ type: 'as', data: [`${managerDir}.control`, managerDir] })
     const host = (run: ServeServiceRun) =>
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: runBackgroundService reads only these fields.
-      ({ platform: 'linux', homeDir: home, uid: 1000, runServiceManager: run }) as OrcaUninstallHost
+      ({ platform: 'linux', homeDir: home, uid: 1000, runServiceManager: run }) as TopoUninstallHost
     return { root, unit, reply, host }
   }
 
@@ -102,7 +102,7 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
     try {
       const fallback = join(root, 'home', '.config', 'systemd', 'user')
       mkdirSync(fallback, { recursive: true })
-      const stale = join(fallback, 'orca-serve.service')
+      const stale = join(fallback, 'topo-serve.service')
       writeFileSync(stale, '[Unit]\n')
       let busctlCalls = 0
       const run: ServeServiceRun = async (program) => {
@@ -137,7 +137,7 @@ describe.skipIf(process.platform !== 'linux')('app uninstall background service'
     try {
       const fallback = join(root, 'home', '.config', 'systemd', 'user')
       mkdirSync(fallback, { recursive: true })
-      const unit = join(fallback, 'orca-serve.service')
+      const unit = join(fallback, 'topo-serve.service')
       writeFileSync(unit, '[Unit]\n')
       const run: ServeServiceRun = async (program) => ({
         code: program === 'busctl' ? 1 : 0,

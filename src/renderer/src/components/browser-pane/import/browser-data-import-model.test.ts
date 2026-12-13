@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   buildBrowserImportSourceOptions,
   defaultBrowserImportSourceOption,
-  resolveActiveOrcaProfileAccountEmail,
+  resolveActiveTopoProfileAccountEmail,
   type DetectedImportBrowser
 } from './browser-data-import-model'
 
@@ -17,23 +17,23 @@ const CHROME_MULTI_PROFILE: DetectedImportBrowser = {
   selectedProfile: 'Default'
 }
 
-describe('resolveActiveOrcaProfileAccountEmail', () => {
-  it('returns the cloud email from orcaProfileAuthStatus when loaded', () => {
+describe('resolveActiveTopoProfileAccountEmail', () => {
+  it('returns the cloud email from topoProfileAuthStatus when loaded', () => {
     expect(
-      resolveActiveOrcaProfileAccountEmail({
-        orcaProfileAuthStatus: { cloud: { email: 'alex@example.com' } },
-        activeOrcaProfileId: 'profile-1',
-        orcaProfiles: [{ id: 'profile-1', cloud: { email: 'stale@example.org' } }]
+      resolveActiveTopoProfileAccountEmail({
+        topoProfileAuthStatus: { cloud: { email: 'alex@example.com' } },
+        activeTopoProfileId: 'profile-1',
+        topoProfiles: [{ id: 'profile-1', cloud: { email: 'stale@example.org' } }]
       })
     ).toBe('alex@example.com')
   })
 
-  it('falls back to the active profile in orcaProfiles while auth status is null', () => {
+  it('falls back to the active profile in topoProfiles while auth status is null', () => {
     expect(
-      resolveActiveOrcaProfileAccountEmail({
-        orcaProfileAuthStatus: null,
-        activeOrcaProfileId: 'profile-2',
-        orcaProfiles: [
+      resolveActiveTopoProfileAccountEmail({
+        topoProfileAuthStatus: null,
+        activeTopoProfileId: 'profile-2',
+        topoProfiles: [
           { id: 'profile-1', cloud: { email: 'sam@example.org' } },
           { id: 'profile-2', cloud: { email: 'alex@example.com' } }
         ]
@@ -41,19 +41,19 @@ describe('resolveActiveOrcaProfileAccountEmail', () => {
     ).toBe('alex@example.com')
   })
 
-  it('ignores stale orcaProfiles cloud metadata after sign-out clears authStatus.cloud', () => {
+  it('ignores stale topoProfiles cloud metadata after sign-out clears authStatus.cloud', () => {
     expect(
-      resolveActiveOrcaProfileAccountEmail({
-        orcaProfileAuthStatus: {},
-        activeOrcaProfileId: 'profile-1',
-        orcaProfiles: [{ id: 'profile-1', cloud: { email: 'alex@example.com' } }]
+      resolveActiveTopoProfileAccountEmail({
+        topoProfileAuthStatus: {},
+        activeTopoProfileId: 'profile-1',
+        topoProfiles: [{ id: 'profile-1', cloud: { email: 'alex@example.com' } }]
       })
     ).toBeNull()
   })
 })
 
 describe('defaultBrowserImportSourceOption', () => {
-  it('selects the browser profile matching the active Orca profile account (case-insensitive and trimmed)', () => {
+  it('selects the browser profile matching the active Topo profile account (case-insensitive and trimmed)', () => {
     const browsers = [CHROME_MULTI_PROFILE]
     const options = buildBrowserImportSourceOptions(browsers)
 

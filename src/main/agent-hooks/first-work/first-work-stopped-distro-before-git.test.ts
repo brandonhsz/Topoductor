@@ -72,7 +72,7 @@ const deps: FirstWorkRetryDeps = {
   getAgentEnvResolvers: () => undefined,
   getGenerationRuntime: () => ({ kind: 'wsl', distro: 'Ubuntu' }),
   getCurrentDisplayName: () => undefined,
-  canRenameOrcaCreatedBranch: () => true,
+  canRenameTopoCreatedBranch: () => true,
   setDisplayName: () => {},
   setRenameError: () => {},
   isPendingFirstAgentMessageRename: (id) => id === FOLDER_ID,

@@ -152,7 +152,7 @@ it('durably saves the new rules before deleting only the confirmed workspace', a
         return {}
       },
       notifyWorkspaceCleanupRunFinished: () => {}
-    } as unknown as OrcaRuntimeService,
+    } as unknown as TopoRuntimeService,
     store,
     historyDirectory: root
   })

@@ -9,8 +9,8 @@ import {
 } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import {
   openWindowsBrowserInstallPark,
-  watchOrcadBrowserInstallPark
-} from './orcad-browser-install-park'
+  watchTopodBrowserInstallPark
+} from './topod-browser-install-park'
 
 /** Fixed wall-clock timestamp so the lock-staleness test never depends on Date.now(). */
 const LOCK_TIME_MS = 1_700_000_000_000
@@ -26,7 +26,7 @@ function deferred<T = void>(): { promise: Promise<T>; resolve: (value: T) => voi
   return { promise, resolve }
 }
 
-describe('Windows orcad browser install lock', () => {
+describe('Windows topod browser install lock', () => {
   const dirs: string[] = []
 
   afterEach(() => {
@@ -36,9 +36,9 @@ describe('Windows orcad browser install lock', () => {
   })
 
   function makeLocalAppData(): { root: string; lockPath: string } {
-    const root = mkdtempSync(join(tmpdir(), 'orca-win-install-lock-'))
+    const root = mkdtempSync(join(tmpdir(), 'topo-win-install-lock-'))
     dirs.push(root)
-    mkdirSync(join(root, 'Orca'), { recursive: true })
+    mkdirSync(join(root, 'Topo'), { recursive: true })
     return { root, lockPath: windowsInstallLockPath(root) }
   }
 
@@ -124,7 +124,7 @@ describe('Windows orcad browser install lock', () => {
     const secondRestartDone = deferred()
     const pollStopped = deferred()
 
-    const watcher = watchOrcadBrowserInstallPark(
+    const watcher = watchTopodBrowserInstallPark(
       {
         pid: () => runningPid,
         stop: async () => {

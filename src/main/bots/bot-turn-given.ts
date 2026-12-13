@@ -92,7 +92,7 @@ export function launchedBotTurnGiven(launch: {
  *  copy turns unknown and the next turn sends both; the row still names only a file that changed
  *  since the chat last had it. */
 export function rewoundBotTurnFiles(entry: BotTurnGiven, held: Held): Partial<BotTurnGiven> {
-  if (held !== null || entry.orcaRules.recorded === null) {
+  if (held !== null || entry.topoRules.recorded === null) {
     return {}
   }
   return {

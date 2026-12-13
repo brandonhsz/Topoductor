@@ -281,7 +281,7 @@ describe('empty selector flags', () => {
   ] as const)('%s rejects a blank --%s', async (_name, flag, path, base, value: string = '') => {
     // Slack verbs and bot reply refuse outside a bot session before they read any flag.
     if (path[0] === 'slack' || (path[0] === 'bot' && path[1] === 'reply')) {
-      vi.stubEnv(ORCA_AGENT_SESSION_ID_ENV, 'session-1')
+      vi.stubEnv(TOPO_AGENT_SESSION_ID_ENV, 'session-1')
     }
     const { client, call } = clientWithSpy()
     const flags = new Map<string, string | boolean>([...base, [flag, value]])

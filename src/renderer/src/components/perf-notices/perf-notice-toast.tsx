@@ -87,6 +87,7 @@ function copyFor(notice: PerfNotice): Copy {
           onClick: () => useAppStore.getState().openModal('workspace-cleanup-setup')
         }
       }
+    }
     case 'topo-chat-history':
       return {
         title: translate('perfNotices.topoChatHistory.title', 'Free up space from old chats'),

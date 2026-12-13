@@ -129,8 +129,8 @@ it('reports the chats as not checked when the sweep throws before deleting them'
     new Error('Previous sweep is still stopping')
   )
   expect(
-    await schedule.deleteOrcaChats(selected, replyBy, async () => {
-      settings.deleteOrcaChatsWithWorkspace = true
+    await schedule.deleteTopoChats(selected, replyBy, async () => {
+      settings.deleteTopoChatsWithWorkspace = true
     })
   ).toEqual({ status: 'not-checked', left: 1 })
 })

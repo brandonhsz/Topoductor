@@ -184,7 +184,7 @@ export function formatBundleIdentity(stat: { size: number; mtimeMs: number } | n
   return stat ? `${stat.size}:${Math.trunc(stat.mtimeMs)}` : 'missing'
 }
 
-/** Match NSIS's current-user `$LOCALAPPDATA\Orca\install.lock` (config/nsis/orca-process-check.nsh). */
+/** Match NSIS's current-user `$LOCALAPPDATA\Topo\install.lock` (config/nsis/topo-process-check.nsh). */
 export function windowsLocalAppDataRoot(
   homeDir: string,
   env: NodeJS.ProcessEnv = process.env
@@ -194,7 +194,7 @@ export function windowsLocalAppDataRoot(
 }
 
 export function windowsInstallLockPath(localAppDataRoot: string): string {
-  return join(localAppDataRoot, 'Orca', 'install.lock')
+  return join(localAppDataRoot, 'Topo', 'install.lock')
 }
 
 /** Pure ASCII PID written by NSIS; reject empty or malformed contents so stale bytes never hold. */

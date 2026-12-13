@@ -1,4 +1,4 @@
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@topo/process-host'
 
 export async function isLinuxTrayHostRegistered(): Promise<boolean> {
   if (process.platform !== 'linux') {

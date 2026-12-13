@@ -16,7 +16,7 @@ import { readJournalSqlPoint } from './journal-sql-point-read'
 import { applyJournalDomainPromptDelivered } from './journal-domain-prompt-delivered'
 
 const target = { sessionId: 'chat', epoch: 'epoch' }
-const key = (clientMessageId: string) => agentJournalItemKey({ provider: 'orca', clientMessageId })
+const key = (clientMessageId: string) => agentJournalItemKey({ provider: 'topo', clientMessageId })
 
 const pending: AgentJournalResolution = {
   state: 'pending',

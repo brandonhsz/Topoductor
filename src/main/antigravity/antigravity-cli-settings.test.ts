@@ -282,7 +282,7 @@ describe('Antigravity CLI settings and ACP user launch args', () => {
     expect(hostVisuals.args).toEqual(['acp', '--add-dir', scratchDir, '--add-dir', '/extra'])
     expect(hostVisuals.additionalDirectories).toEqual([scratchDir])
 
-    const orcaVisuals = await resolveLaunch(antigravityAgyOrcaAccountHome(stateDir), [], {
+    const orcaVisuals = await resolveLaunch(antigravityAgyTopoAccountHome(stateDir), [], {
       permissionMode: 'ask',
       commandSettings: () => ({ antigravityChatAuth: { method: 'gemini-api-key' } }),
       visuals: async () => visuals

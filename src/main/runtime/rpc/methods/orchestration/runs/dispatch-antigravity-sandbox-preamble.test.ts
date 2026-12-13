@@ -12,7 +12,7 @@ import { buildDispatchPreamble } from '../../../../orchestration/workers/launch/
 import { deliverWorkerDispatchPreamble } from '../worker/start/readiness/deliver-worker-dispatch-preamble'
 import type { TerminalAgent } from '../../../../../../shared/agent-status/identity/terminal-agent'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
-import { getOrcaDispatchBriefPointerDispatchId } from '../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { getTopoDispatchBriefPointerDispatchId } from '../../../../../../shared/orchestration/workers/dispatch-brief-pointer'
 import { parseDispatchBriefContext } from '../../../../orchestration/db/dispatch-context/dispatch-brief'
 
 const originalPlatform = Object.getOwnPropertyDescriptor(process, 'platform')!
@@ -237,11 +237,11 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(agyReceipt.injected).toBe(true)
     expect(agy.delivered).toHaveLength(1)
     expect(agy.delivered[0]).toBe(
-      'You are a worker started by Orca, the multi-agent IDE you are running in. Get your task ' +
-        `from Orca by running \`orca-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
+      'You are a worker started by Topo, the multi-agent IDE you are running in. Get your task ' +
+        `from Topo by running \`topo orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
-    expect(getOrcaDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
+    expect(getTopoDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)
     // The coordinator still gets the full preamble, bypass wording included.
     expect(agyReceipt.preamble).toContain('=== CLI COMMANDS ===')
     expect(agyReceipt.preamble).toContain('BypassSandbox: true')
@@ -265,7 +265,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     )
 
     expect(codex.delivered).toHaveLength(1)
-    expect(getOrcaDispatchBriefPointerDispatchId(codex.delivered[0])).toBe(codexReceipt.dispatchId)
+    expect(getTopoDispatchBriefPointerDispatchId(codex.delivered[0])).toBe(codexReceipt.dispatchId)
     expect(codexReceipt.preamble).not.toContain('BypassSandbox')
     expect(
       parseDispatchBriefContext(
@@ -322,7 +322,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(receiptB.preamble).toContain('BypassSandbox: true')
   })
 
-  it('does not let the shared process basename `orca` override cached antigravity', async () => {
+  it('does not let the shared process basename `topo` override cached antigravity', async () => {
     const { db, ctx, activeRunId } = setupReusedTerminal({
       foregroundProcess: 'topo',
       cachedLaunchAgent: 'antigravity'

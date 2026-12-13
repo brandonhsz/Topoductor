@@ -71,7 +71,7 @@ const deps: FirstWorkRetryDeps = {
   getAgentEnvResolvers: () => undefined,
   getGenerationRuntime: () => ({ kind: 'host' }),
   getCurrentDisplayName: () => undefined,
-  canRenameOrcaCreatedBranch: () => true,
+  canRenameTopoCreatedBranch: () => true,
   setDisplayName: () => {},
   setRenameError: (_id, error) => {
     renameErrors.push(error)

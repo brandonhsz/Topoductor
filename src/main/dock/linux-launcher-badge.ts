@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@topo/process-host'
 import { app } from 'electron'
 import { access } from 'node:fs/promises'
 import { join } from 'node:path'

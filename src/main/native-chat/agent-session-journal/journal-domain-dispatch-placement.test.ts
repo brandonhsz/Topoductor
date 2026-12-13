@@ -41,7 +41,6 @@ const facts = {
 
 function journal() {
   const directory = mkdtempSync(join(tmpdir(), 'topo-steer-placement-'))
-  directories.push(directory)
   const db = new Database(join(directory, 'journal.sqlite'))
   opened.push({ directory, db })
   migrateJournalDomainSchema(db)

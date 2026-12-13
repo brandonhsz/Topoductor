@@ -19,7 +19,7 @@ import {
   type GoogleSetupChange
 } from '../../../google/google-setup-runs'
 import { rewriteGoogleSetupWaitingCard } from '../../../google/google-setup-chat-cards'
-import type { OrcaRuntimeService } from '../../orca-runtime'
+import type { TopoRuntimeService } from '../../topo-runtime'
 import { InvalidArgumentError } from '../core'
 import { setupChatOf } from './bots-setup-home'
 
@@ -29,7 +29,7 @@ export class OwnerCardRefusedError extends InvalidArgumentError {}
 /** A bot's change refused for want of the owner (`isOwnerRefusal`): their card goes back to the
  *  bottom of the chat. */
 export async function ownerCardOnRefusal<T>(
-  runtime: OrcaRuntimeService,
+  runtime: TopoRuntimeService,
   botId: string,
   act: () => T | Promise<T>,
   isOwnerRefusal: (error: unknown) => boolean = () => true

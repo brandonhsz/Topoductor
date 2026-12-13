@@ -175,7 +175,7 @@ export class CodexJournalItems {
     const body = translated.body
     // Live non-message rows are keyed by item id alone: each write claims the row from an earlier
     // turn's call whose app is still being captured.
-    if (source === 'live' && identity.provider === 'orca') {
+    if (source === 'live' && identity.provider === 'topo') {
       this.deps.mcpApps?.observe(event.threadId, turnId, item, (mcpApp) => {
         if (body?.kind === 'tool-call') {
           const options = this.deps.attributionFor(event.threadId, turnId)
