@@ -125,11 +125,7 @@ export function formatGmailSearch(view: GmailSearchView, query: string): string 
   )
   const zone = Intl.DateTimeFormat().resolvedOptions().timeZone
   return [
-<<<<<<< HEAD
-    `${view.threads.length} thread${view.threads.length === 1 ? '' : 's'} for ${view.account}${about}, times in ${zone}; \`topo gmail read <ref>\` opens one.`,
-=======
     `${view.threads.length} thread${view.threads.length === 1 ? '' : 's'} for ${view.account}${about}, times in ${zone}; \`${resolveInvokedCliCommand()} gmail read <ref>\` opens one.`,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     cappedUntrusted(
       'senders, subjects and snippets as the mail has them',
       lines.join('\n'),
@@ -137,11 +133,7 @@ export function formatGmailSearch(view: GmailSearchView, query: string): string 
     ),
     ...(view.nextPageToken
       ? [
-<<<<<<< HEAD
-          `Next page: topo gmail search ${quoteCliCommandArgument(query)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
-=======
           `Next page: ${resolveInvokedCliCommand()} gmail search ${quoteCliCommandArgument(query)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         ]
       : [])
   ].join('\n')
@@ -176,11 +168,7 @@ export function formatGmailRead(view: GmailReadView, ref: string): string {
     ...messages,
     ...(view.nextOffset !== undefined
       ? [
-<<<<<<< HEAD
-          `More: topo gmail read ${quoteCliCommandArgument(ref)} --offset ${view.nextOffset}${accountFlag(view.account)}`
-=======
           `More: ${resolveInvokedCliCommand()} gmail read ${quoteCliCommandArgument(ref)} --offset ${view.nextOffset}${accountFlag(view.account)}`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         ]
       : [])
   ].join('\n')
@@ -203,17 +191,10 @@ export function formatCalendarList(view: CalendarListView): string {
       view.events.map((event) => eventLine(event, view.timeZone)).join('\n'),
       'Pick a shorter window with --from/--to.'
     ),
-<<<<<<< HEAD
-    '`topo calendar get <ref>` shows one in full.',
-    ...(view.nextPageToken
-      ? [
-          `Next page: topo calendar list --calendar ${quoteCliCommandArgument(view.calendar.id)} --from ${quoteCliCommandArgument(view.from)} --to ${quoteCliCommandArgument(view.to)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
-=======
     `\`${resolveInvokedCliCommand()} calendar get <ref>\` shows one in full.`,
     ...(view.nextPageToken
       ? [
           `Next page: ${resolveInvokedCliCommand()} calendar list --calendar ${quoteCliCommandArgument(view.calendar.id)} --from ${quoteCliCommandArgument(view.from)} --to ${quoteCliCommandArgument(view.to)} --page ${quoteCliCommandArgument(view.nextPageToken)}${accountFlag(view.account)}`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         ]
       : [])
   ].join('\n')

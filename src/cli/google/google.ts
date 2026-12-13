@@ -88,11 +88,7 @@ export function readAccounts(value: string | undefined): string[] | undefined {
   if (invalid.length > 0) {
     throw new RuntimeClientError(
       'invalid_argument',
-<<<<<<< HEAD
-      `--accounts takes Google account emails, comma-separated, not ${invalid.join(', ') || 'an empty one'}. \`topo google status\` lists the accounts here.`
-=======
       `--accounts takes Google account emails, comma-separated, not ${invalid.join(', ') || 'an empty one'}. \`${resolveInvokedCliCommand()} google status\` lists the accounts here.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     )
   }
   return emails
@@ -166,15 +162,8 @@ export async function runGoogleConnect(
       return relayPastes(ctx, flowId, input)
     },
     interrupted: {
-<<<<<<< HEAD
-      finished:
-        'Interrupted, but Google had already connected. See it with `topo google status`; `topo google disconnect` undoes it.',
-      unconfirmed:
-        "Interrupted, and this computer didn't confirm the sign-in stopped. Run `topo google status` to check."
-=======
       finished: `Interrupted, but Google had already connected. See it with \`${cli} google status\`; \`${cli} google disconnect\` undoes it.`,
       unconfirmed: `Interrupted, and this computer didn't confirm the sign-in stopped. Run \`${cli} google status\` to check.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     }
   })
   if (done.phase !== 'signedIn' || !done.account) {
@@ -218,14 +207,10 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
       file: decodeInputText(bytes, path)
     })
     printResult(result, ctx.json, ({ client }) =>
-<<<<<<< HEAD
-      [`Saved. ${clientLine(client)}`, 'Next: `topo google connect`.'].join('\n')
-=======
       [
         `Saved. ${clientLine(client)}`,
         `Next: \`${resolveInvokedCliCommand()} google connect\`.`
       ].join('\n')
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     )
   },
   'google client export': async (ctx) => {
@@ -237,11 +222,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
       { ...result, result: { path } },
       ctx.json,
       ({ path: saved }) =>
-<<<<<<< HEAD
-        `Saved to ${saved}. A teammate adds it with \`topo google client import ${saved}\`.`
-=======
         `Saved to ${saved}. A teammate adds it with \`${resolveInvokedCliCommand()} google client import ${saved}\`.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     )
   },
   'google connect': (ctx) => runGoogleConnect(ctx),
@@ -299,11 +280,7 @@ export const GOOGLE_HANDLERS: Record<string, CommandHandler> = {
     if (accounts && result.result.bot.google && !result.result.bot.accounts) {
       throw new RuntimeClientError(
         'incompatible_runtime',
-<<<<<<< HEAD
-        `This Topo didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`topo google bot --bot ${bot.id} --off\`, update Topo, then try again.`
-=======
-        `This Orca didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`${resolveInvokedCliCommand()} google bot --bot ${bot.id} --off\`, update Orca, then try again.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+        `This Topo didn't keep the account list: ${result.result.bot.name} now has every Google account. Run \`${resolveInvokedCliCommand()} google bot --bot ${bot.id} --off\`, update Topo, then try again.`
       )
     }
     printResult(result, ctx.json, ({ bot: saved, warning }) =>

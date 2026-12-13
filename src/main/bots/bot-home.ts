@@ -84,43 +84,13 @@ export const localBotHomeFilesystem: BotHomeFilesystem = {
   removeTree: (path) => rm(path, { recursive: true, force: true })
 }
 
-<<<<<<< HEAD
-export type BotsRootPaths = {
-  userData: string
-  appData: string
-  home: string
-  xdgDataHome?: string
-}
-
-// A shared-home SSH server's per-machine data root, `~/.topo-<machine key prefix>`.
-const MACHINE_DATA_ROOT = /^\.topo-[a-f0-9]{8}$/u
-=======
 export type BotsRootPaths = ProfileStatePaths
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 /** The hidden Bots project group's folder: `~/.topo/bots` for every profile a real setup runs on
  *  (desktop, shared dev, topod's defaults, shared-home servers), `<userData>/bots` for any other
  *  data folder, so isolated runs never write into the real setup. */
 export function botsRootFolder(paths: BotsRootPaths = currentBotsRootPaths()): string {
-<<<<<<< HEAD
-  // Case-folded: app.setName can recase a default profile's path on case-insensitive disks.
-  const comparable = (path: string) => normalizeRuntimePathForComparison(path).toLowerCase()
-  const userData = comparable(paths.userData)
-  const standardProfiles = [
-    join(paths.appData, 'topo'),
-    join(paths.appData, 'topo-dev'),
-    join(paths.home, '.topo'),
-    ...(paths.xdgDataHome ? [join(paths.xdgDataHome, 'Topo')] : [])
-  ].map(comparable)
-  const machineDataRoot =
-    comparable(dirname(paths.userData)) === comparable(paths.home) &&
-    MACHINE_DATA_ROOT.test(basename(userData))
-  return standardProfiles.includes(userData) || machineDataRoot
-    ? join(paths.home, '.topo', 'bots')
-    : join(paths.userData, 'bots')
-=======
   return join(profileStateRoot(paths), 'bots')
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 function currentBotsRootPaths(): BotsRootPaths {

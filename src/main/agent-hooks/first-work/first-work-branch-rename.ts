@@ -59,35 +59,8 @@ export {
   resetFirstWorkBranchRenameState
 } from './first-work-rename-attempts'
 
-<<<<<<< HEAD
-export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
-  getSettings: () => Parameters<typeof resolveTextGenerationParams>[0] &
-    Parameters<typeof getConfiguredBranchPrefix>[0] &
-    Partial<Pick<GlobalSettings, 'autoRenameBranchFromWork'>>
-  getRepo: (repoId: string) => Repo | undefined
-  getAgentEnvResolvers: () => CommitMessageAgentEnvironmentResolvers | undefined
-  getCurrentDisplayName: (worktreeId: string) => string | undefined
-  getFolderWorkspacePath?: (worktreeId: string) => string | undefined
-  isFolderWorkspaceWslMoveBlocked?: (worktreeId: string) => boolean
-  isPendingFirstAgentMessageRename?: (worktreeId: string) => boolean
-  /** Require Topo creation provenance before renaming a branch. */
-  canRenameTopoCreatedBranch: (worktreeId: string) => boolean
-  setDisplayName: (worktreeId: string, displayName: string) => void
-  /** Best-effort local folder alignment after the branch rename. */
-  renameWorktreeFolder?: (worktreeId: string, newLeaf: string) => Promise<boolean>
-  /** Null clears the badge; failureOutput supplies bounded local diagnostics. */
-  setRenameError: (
-    worktreeId: string,
-    error: string | null,
-    failureOutput?: AgentGenerationFailureOutput | null
-  ) => void
-  resolveWorktreeIdForTab: (tabId: string) => string | undefined
-  onRenamed: (repoId: string) => void
-}
-=======
 import type { FirstWorkBranchRenameDeps } from './first-work-branch-rename-deps'
 export type { FirstWorkBranchRenameDeps }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export async function maybeAutoRenameBranchOnFirstWork(
   event: FirstWorkBranchRenameEvent,

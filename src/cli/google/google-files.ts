@@ -97,13 +97,9 @@ async function pairs(flags: Flags, cwd: string) {
   }
   const replacement = flags.get('new')
   if (typeof replacement !== 'string') {
-<<<<<<< HEAD
-    invalid('Give the exact old text and the new text: topo docs replace <doc> "<old>" "<new>".')
-=======
     invalid(
       `Give the exact old text and the new text: ${resolveInvokedCliCommand()} docs replace <doc> "<old>" "<new>".`
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   return [{ old: getRequiredStringFlag(flags, 'old'), new: replacement }]
 }
@@ -131,11 +127,7 @@ export const GOOGLE_FILES_HANDLERS: Record<string, CommandHandler> = {
     })
     const inFolder = getOptionalStringFlag(flags, 'in')
     const again = [
-<<<<<<< HEAD
-      'topo drive search',
-=======
       `${resolveInvokedCliCommand()} drive search`,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       ...(query ? [quoteCliCommandArgument(query)] : []),
       ...(inFolder ? [`--in ${quoteCliCommandArgument(inFolder)}`] : [])
     ]
@@ -152,14 +144,10 @@ export const GOOGLE_FILES_HANDLERS: Record<string, CommandHandler> = {
       ...(limit !== undefined ? { limit } : {})
     })
     printResult(result, json, (view) =>
-<<<<<<< HEAD
-      formatDriveList(view, `topo drive list ${quoteCliCommandArgument(folder)}`)
-=======
       formatDriveList(
         view,
         `${resolveInvokedCliCommand()} drive list ${quoteCliCommandArgument(folder)}`
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     )
   },
   'drive read': async ({ flags, client, json, cwd }) => {

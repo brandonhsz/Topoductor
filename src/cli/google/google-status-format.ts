@@ -36,11 +36,7 @@ export function formatGoogleAccount(
   const name = isDefault ? `${account.email} (default)` : account.email
   if (account.status === 'reconnect') {
     return [
-<<<<<<< HEAD
-      `  ${name}: Reconnect. ${account.reason ?? 'Google access ended.'}${account.googleError ? ` Google said: ${account.googleError}.` : ''} Run \`topo google connect --account ${account.email}\`.`
-=======
       `  ${name}: Reconnect. ${account.reason ?? 'Google access ended.'}${account.googleError ? ` Google said: ${account.googleError}.` : ''} Run \`${resolveInvokedCliCommand()} google connect --account ${account.email}\`.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     ]
   }
   return [`  ${name}: connected`, ...serviceLines(account)]
@@ -48,11 +44,7 @@ export function formatGoogleAccount(
 
 export function clientLine(client: GoogleClientView | null): string {
   if (!client) {
-<<<<<<< HEAD
-    return 'Google client: none yet. Add your team’s Desktop app client with `topo google client import <file>`.'
-=======
     return `Google client: none yet. Add your team’s Desktop app client with \`${resolveInvokedCliCommand()} google client import <file>\`.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   const project = client.projectId ? ` in project ${client.projectId}` : ''
   return `Google client: ${client.clientId}${project}${client.source === 'team' ? ' (your team’s)' : ''}`
@@ -71,10 +63,6 @@ export function formatGoogleStatus(view: GoogleStatusView): string {
     ...view.accounts.flatMap((account) => formatGoogleAccount(account, view.defaultAccount)),
     bots.length > 0
       ? `Bots that may use Google: ${bots.join(', ')}`
-<<<<<<< HEAD
-      : 'No bot may use Google yet. Turn one on with `topo google bot <bot> --on`.'
-=======
       : `No bot may use Google yet. Turn one on with \`${resolveInvokedCliCommand()} google bot <bot> --on\`.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   ].join('\n')
 }
