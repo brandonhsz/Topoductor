@@ -73,17 +73,11 @@ allowBuilds:
   msw: false
   node-pty: true
   ssh2: false
-<<<<<<< HEAD
   '@topo/windows-notifications': false
   '@topo/windows-registry': false
   '@topo/windows-security': false
   # Pure-JS protobuf runtime; its postinstall only checks optional CLI tooling.
   protobufjs: false
-=======
-  '@orca/windows-notifications': false
-  '@orca/windows-registry': false
-  '@orca/windows-security': false
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 # Link @types/<peer> beside peer dependents (e.g. React/lucide) for global-virtual-store resolution.
 addMissingPeerTypes: true

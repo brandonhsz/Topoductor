@@ -46,14 +46,9 @@ export async function initializeBrowserSessionsForApp(
     configureBrowserExtensionProfileDataDirectory(activeProfile.profileDirectory)
     configureBrowserPasswordVaults(activeProfile.profileDirectory)
     configureBrowserSessionCookieSnapshots(activeProfile.profileDirectory)
-<<<<<<< HEAD
+    configureBrowserSignInImportMemory(activeProfile.profileDirectory)
     configureBrowserRoutePartitionBindingsForTopoProfile({
       topoProfileId: activeProfile.topoProfileId,
-=======
-    configureBrowserSignInImportMemory(activeProfile.profileDirectory)
-    configureBrowserRoutePartitionBindingsForOrcaProfile({
-      orcaProfileId: activeProfile.orcaProfileId,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       profileDirectory: activeProfile.profileDirectory
     })
     configurePairedRuntimeBrowserClientHostsForTopoProfile({

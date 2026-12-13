@@ -26,11 +26,7 @@ export async function reportAfterClosedConnection(
     if (status.recovery) {
       throw new RuntimeClientError(
         'managed_server_interrupted',
-<<<<<<< HEAD
-        `The ${status.recovery.operation} of ${status.recovery.version} was interrupted. Run \`topo environment recover\`.`,
-=======
         `The ${status.recovery.operation} of ${status.recovery.version} was interrupted. Run \`${resolveInvokedCliCommand()} environment recover\`.`,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         status
       )
     }
@@ -47,10 +43,6 @@ export async function reportAfterClosedConnection(
   }
   throw new RuntimeClientError(
     'managed_server_in_progress',
-<<<<<<< HEAD
-    'The connection closed while the server restarted, and it has not answered since. Check `topo environment status`.'
-=======
     `The connection closed while the server restarted, and it has not answered since. Check \`${resolveInvokedCliCommand()} environment status\`.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   )
 }

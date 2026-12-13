@@ -42,11 +42,7 @@ export function formatGmailDraft(view: GmailDraftView): string {
     `${what} ${view.ref} ${view.updated ? 'updated' : 'saved'} for ${view.account} in ${view.threadRef}, not sent.`,
     mailContent(view),
     `Open: ${view.link}`,
-<<<<<<< HEAD
-    `Send: topo gmail send ${view.ref}   Revise: topo gmail draft --draft ${view.ref} …`
-=======
     `Send: ${cli} gmail send ${view.ref}   Revise: ${cli} gmail draft --draft ${view.ref} …`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   ].join('\n')
 }
 
@@ -121,10 +117,6 @@ export function formatCalendarSuggest(view: CalendarSuggestView): string {
       return `${index + 1}. ${formatWhen(Date.parse(slot.start), view.timeZone)}–${end}`
     }),
     ...unknown,
-<<<<<<< HEAD
-    'Book one: topo calendar create --title … --start <time> --duration … --with …'
-=======
     `Book one: ${resolveInvokedCliCommand()} calendar create --title … --start <time> --duration … --with …`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   ].join('\n')
 }

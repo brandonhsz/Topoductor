@@ -26,15 +26,10 @@ import { DOCS_CHAT, RANGER_THREAD, withChat } from '../messaging/bot-recipient.t
 
 const PullParams = lazyZodSchema(() => z.record(z.string(), z.unknown()))
 // The asker is a chat on the server; Docs is a bot on this computer.
-<<<<<<< HEAD
 export const ASKER = `topo_session_id:${RANGER_THREAD}`
 export const DOCS_HOME = `topo_session_id:${DOCS_CHAT}`
 export const BLOCKED =
   "Alice's Mac doesn't let agents on Build Box message its bots. The owner can turn it on in Settings → Bots → Messages from other computers."
-=======
-export const ASKER = `orca_session_id:${RANGER_THREAD}`
-export const DOCS_HOME = `orca_session_id:${DOCS_CHAT}`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 type Side = { db: OrchestrationDb; runtime: TopoRuntimeService; dispatcher: RpcDispatcher }
 

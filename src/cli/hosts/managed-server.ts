@@ -58,11 +58,7 @@ async function callManagedServer<TResult>(
     if (!readOnly && error instanceof RuntimeClientError && error.code === 'runtime_timeout') {
       throw new RuntimeClientError(
         'managed_server_in_progress',
-<<<<<<< HEAD
-        'Stopped waiting, but the desktop may still be running this action. Check `topo environment status` before retrying.'
-=======
         `Stopped waiting, but the desktop may still be running this action. Check \`${resolveInvokedCliCommand()} environment status\` before retrying.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       )
     }
     throw error
@@ -259,11 +255,7 @@ export const MANAGED_SERVER_HANDLERS: Record<string, CommandHandler> = {
         case 'canceled':
           return `Stop withdrawn; the server keeps serving ${result.activeVersion}.`
         case 'already-stopped':
-<<<<<<< HEAD
-          return 'topod had already exited. Run `topo environment stop --yes` to unlink it.'
-=======
-          return `orcad had already exited. Run \`${resolveInvokedCliCommand()} environment stop --yes\` to unlink it.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+          return `topod had already exited. Run \`${resolveInvokedCliCommand()} environment stop --yes\` to unlink it.`
         case 'none':
           return 'No stop is pending.'
       }

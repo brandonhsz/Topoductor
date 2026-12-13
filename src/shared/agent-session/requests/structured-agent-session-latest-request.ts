@@ -30,14 +30,8 @@ import type { NativeChatBlock } from '../../native-chat/native-chat-types'
 import { isQuietAssistantRow, rootAssistantProse } from './structured-agent-session-assistant-prose'
 import { tookOverPrompt } from '../../native-chat/took-over-notice'
 import { BOT_CREATED_STATUS_LABEL } from '../../bot-created-kickoff'
-<<<<<<< HEAD
-import { isQuietBotResult, stripQuietBotMarker } from '../../bot-quiet-result'
-import { antigravityMailEchoDisplayText } from '../view/messages/antigravity-mail-echo-display-text'
-import { antigravityUserDisplayText } from '../view/messages/antigravity-topo-context-prefix'
-=======
 import { stripQuietBotMarker } from '../../bot-quiet-result'
-import { antigravityUserDisplayText } from '../view/messages/antigravity-orca-context-prefix'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import { antigravityUserDisplayText } from '../view/messages/antigravity-topo-context-prefix'
 
 export { rootAssistantProse }
 

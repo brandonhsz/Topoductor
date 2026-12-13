@@ -119,14 +119,9 @@ const INLINED_WASM_TARGETS: readonly InlinedWasmTarget[] = [
   {
     id: 'pierre-highlights',
     moduleSuffix: '/@pierre/highlights/dist/highlights.wasm.mjs',
-<<<<<<< HEAD
-    assetName: 'pierre-highlights.wasm',
-    devUrlPath: '/@topo-pierre-highlights.wasm',
-=======
     // Match Vite's ?url asset name for @pierre/highlights/highlights.wasm so renderer and worker builds share one emitted binary.
     assetName: 'highlights.wasm',
-    devUrlPath: '/@orca-pierre-highlights.wasm',
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    devUrlPath: '/@topo-pierre-highlights.wasm',
     resolvePath: () => resolvePierreHighlightsDistFile('highlights.wasm.mjs'),
     extract: (source) => extractBase64WasmExportBytes(source, 'pierre-highlights-wasm-asset'),
     buildLoader: (wasmUrlExpression) =>

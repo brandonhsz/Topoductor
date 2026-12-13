@@ -181,11 +181,7 @@ export async function readServeServiceStatus(
   deps: ServeServiceDeps = defaultDeps()
 ): Promise<ServeServiceStatus> {
   requireManager(deps.platform)
-<<<<<<< HEAD
-  const spec = serviceSpec(deps, { command: 'topo' })
-=======
-  const spec = await serviceSpec(deps, { command: 'orca' })
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  const spec = await serviceSpec(deps, { command: 'topo' })
   const base = {
     installed: existsSync(spec.unitPath),
     manager: spec.manager,
@@ -244,11 +240,7 @@ export async function uninstallServeService(
   deps: ServeServiceDeps = defaultDeps()
 ): Promise<Record<string, unknown>> {
   requireManager(deps.platform)
-<<<<<<< HEAD
-  const spec = serviceSpec(deps, { command: 'topo' })
-=======
-  const spec = await serviceSpec(deps, { command: 'orca' })
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  const spec = await serviceSpec(deps, { command: 'topo' })
   const existed = await removeServeServiceUnit(spec, deps.run, deps.uid)
   return { removed: existed, manager: spec.manager, name: spec.name, unitPath: spec.unitPath }
 }

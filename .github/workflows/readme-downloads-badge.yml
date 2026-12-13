@@ -20,14 +20,9 @@ concurrency:
 jobs:
   update:
     # Badge updates belong to the upstream repository.
-<<<<<<< HEAD
     if: github.repository == 'brandonhsz/Topoductor'
-    runs-on: ubuntu-latest
-=======
-    if: github.repository == 'stablyai/orca'
     runs-on: ubuntu-slim
     timeout-minutes: 10
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     steps:
       - name: Generate badge update token
         id: app-token

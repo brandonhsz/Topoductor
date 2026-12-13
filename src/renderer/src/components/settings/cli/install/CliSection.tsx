@@ -46,14 +46,10 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
     )
   }
   if (platform === 'linux') {
-<<<<<<< HEAD
-    return 'Register `topo-ide` in ~/.local/bin.'
-=======
     return t(
       'auto.components.settings.CliSection.installDescription.linux',
-      'Register `orca-ide` in ~/.local/bin.'
+      'Register `topo-ide` in ~/.local/bin.'
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   if (platform === 'win32') {
     return t(
