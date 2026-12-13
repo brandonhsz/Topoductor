@@ -33,11 +33,7 @@ import {
   claudeLaunchEnvOverlay,
   claudeListingDeps
 } from '../model-catalog/structured-agent-model-catalog-discovery'
-import {
-  composeStructuredLaunch,
-  composeStructuredLaunchRead,
-  structuredAgentLaunchSources
-} from '../launch/structured-agent-launch-composition'
+import * as launch from '../launch/structured-agent-launch-composition'
 import {
   STRUCTURED_AGENT_RUNTIME_CATALOG,
   type StructuredAgentRuntimeCatalogEntry
@@ -78,9 +74,9 @@ function createCodexAdapter(context: StructuredAgentAdapterContext): StructuredA
       skillRoots: codexAtRestSkillRoots(deps)
     }),
     resolveLaunch: withSupportedCodexCli(
-      composeStructuredLaunch(
+      launch.composeStructuredLaunch(
         CODEX_STRUCTURED_AGENT,
-        structuredAgentLaunchSources(context),
+        launch.structuredAgentLaunchSources(context),
         codexStructuredLaunchPart({
           resolveLaunchArgs: () => deps.resolveLaunchArgs('codex'),
           savedSession: savedProviderTurns(context),
@@ -144,15 +140,15 @@ function createClaudeAdapter(
     store,
     ...(deps.bindClaudeRateLimits ? { bindAccountRateLimits: deps.bindClaudeRateLimits } : {}),
     namingInputs: claudeNamingInvocation(
-      structuredAgentLaunchSources(context),
+      launch.structuredAgentLaunchSources(context),
       () => deps.resolveLaunchArgs('claude'),
       deps.resolveClaudeCommand
     ),
     resolveWorkspacePath: deps.resolveWorkspacePath,
     ...(resolveAccountHome ? { resolveAccountHome: () => resolveAccountHome('claude') } : {}),
-    resolveLaunch: composeStructuredLaunch(
+    resolveLaunch: launch.composeStructuredLaunch(
       CLAUDE_STRUCTURED_AGENT,
-      structuredAgentLaunchSources(context),
+      launch.structuredAgentLaunchSources(context),
       withClaudeWorkspaceTrust(
         claudeStructuredLaunchPart({
           resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
@@ -202,7 +198,7 @@ function createAcpAdapter(
     const { deps, followUps } = context
     const savedSession = savedProviderTurns(context)
     const definition = acpStructuredAgentDefinition(spec)
-    const sources = structuredAgentLaunchSources(context)
+    const sources = launch.structuredAgentLaunchSources(context)
     const part = acpStructuredLaunchPart(spec, {
       savedSession,
       ...deps.acpLaunchCommand,
@@ -239,8 +235,8 @@ function createAcpAdapter(
             })
           }
         : {}),
-      resolveLaunch: composeStructuredLaunch(definition, sources, part),
-      readLaunch: composeStructuredLaunchRead(definition, sources, part),
+      resolveLaunch: launch.composeStructuredLaunch(definition, sources, part),
+      readLaunch: launch.composeStructuredLaunchRead(definition, sources, part),
       dataDirectory: deps.stateDirectory,
       resolveLaunchArgs: () => deps.resolveLaunchArgs(spec.agent),
       connect:

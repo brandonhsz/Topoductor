@@ -68,10 +68,7 @@ import {
   NativeChatWorkerChipHost,
   NativeChatWorkerChipSlot
 } from './tools/tasks/dock/worker-chip-slot'
-import {
-  NativeChatWorkerApprovalTimeline,
-  nativeChatWorkerApprovalParty
-} from './worker-approvals/NativeChatWorkerApprovals'
+import * as workerApprovals from './worker-approvals/NativeChatWorkerApprovals'
 import { HarnessFlowDock } from './harness/HarnessFlowDock'
 
 export function NativeChatStructuredSession(props: Omit<NativeChatStructuredViewProps, 'mode'>) {
@@ -290,8 +287,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                     >
                       <NativeChatTopoStopContext.Provider value={continuation.view}>
                         <NativeChatHostSetupContext.Provider value={setup}>
-                          <NativeChatWorkerApprovalTimeline
-                            party={nativeChatWorkerApprovalParty(activeProps)}
+                          <workerApprovals.NativeChatWorkerApprovalTimeline
+                            party={workerApprovals.nativeChatWorkerApprovalParty(activeProps)}
                             target={props.target}
                           >
                             {(timedRows) => (
@@ -323,7 +320,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 workerChip={<NativeChatWorkerChipSlot />}
                               />
                             )}
-                          </NativeChatWorkerApprovalTimeline>
+                          </workerApprovals.NativeChatWorkerApprovalTimeline>
                         </NativeChatHostSetupContext.Provider>
                       </NativeChatTopoStopContext.Provider>
                     </NativeChatRowActionsProvider>

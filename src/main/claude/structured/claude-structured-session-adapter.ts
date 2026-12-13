@@ -1,11 +1,7 @@
 import { withClaudeFrameObservers } from './claude-structured-working-paths'
 import { dispatchClaudeCommand } from './turns/claude-structured-command-dispatch'
 import { isKillDeliveredExitReceipt } from './lifecycle/claude-kill-delivered-exit-receipt'
-import {
-  claudeSessionCommands,
-  manageClaudeMcpWithSkills,
-  refreshClaudeMcpSkills
-} from './mcp-skills/claude-mcp-skill-session'
+import * as claudeMcpSkills from './mcp-skills/claude-mcp-skill-session'
 import { claudeAcquireFailure } from '../sdk-transport/claude-startup-failure'
 import { createClaudeMcpApps } from './mcp-apps/claude-mcp-apps'
 import { claudeStartPublication, openClaudeStart } from './startup/claude-structured-start-ending'
@@ -210,10 +206,10 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     })
   backgroundTaskStops = controlActions.claudeBackgroundTaskStops(this.sessions)
   relayOpenWork = controlActions.claudeRelayOpenWorkOf(this.sessions)
-  readCommands = (id: string) => claudeSessionCommands(this.sessions.get(id))
-  refreshCommands = (id: string) => refreshClaudeMcpSkills(this.sessions.get(id))
+  readCommands = (id: string) => claudeMcpSkills.claudeSessionCommands(this.sessions.get(id))
+  refreshCommands = (id: string) => claudeMcpSkills.refreshClaudeMcpSkills(this.sessions.get(id))
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
-    manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
+    claudeMcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
   readonly mcpApps = createClaudeMcpApps(this.sessions)
   readonly atRestCommands: ClaudeStructuredSessionAdapterDeps['atRestCommands']
   holdsDispatch = (sessionId: string): boolean => claudeHoldsDispatch(this.sessions.get(sessionId))
