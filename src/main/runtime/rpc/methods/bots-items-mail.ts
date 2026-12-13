@@ -29,13 +29,9 @@ import {
   botItemMailWithoutExpiredImages
 } from '../../../bots/bot-items-mail-text'
 import type { BotItemMail } from '../../../bots/bot-items-schema'
-<<<<<<< HEAD
 import type { TopoRuntimeService } from '../../topo-runtime'
-=======
 import { isBotItemChatQuestion, type BotItemChatQuestion } from '../../../bots/bot-items-input'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import type { OrcaRuntimeService } from '../../orca-runtime'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 /** A message id from the first item event it carries. */
 export function botItemMailId(eventId: number): string {

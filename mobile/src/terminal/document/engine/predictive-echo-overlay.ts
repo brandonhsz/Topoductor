@@ -58,13 +58,8 @@ export function createDocumentPredictiveEchoOverlay(
       const mask = doc.createElement('span')
       mask.className = 'topo-mobile-predictive-echo-cursor-mask'
       mask.style.display = 'none'
-<<<<<<< HEAD
-      const cursor = doc.createElement('div')
-      cursor.className = 'topo-mobile-predictive-echo-cursor'
-=======
       const cursor = doc.createElement('span')
-      cursor.className = 'orca-mobile-predictive-echo-cursor'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+      cursor.className = 'topo-mobile-predictive-echo-cursor'
       cursor.style.cssText =
         'position:absolute;pointer-events:none;top:0;left:0;white-space:pre;overflow:hidden;box-sizing:border-box;z-index:1;text-decoration:none;display:none'
       root.appendChild(mask)

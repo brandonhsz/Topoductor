@@ -332,13 +332,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               </NativeChatWorkerChipHost>
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
-<<<<<<< HEAD
               <HarnessFlowDock sessionId={props.sessionId}>{subagents.dock}</HarnessFlowDock>
-              <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
-=======
-              {subagents.dock}
               <NativeChatPairedServerAskStack {...pairedAsks} />
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
               {prompt ? null : (
                 <NativeChatStructuredComposerTabStrips
                   runtimeContext={imageRuntimeContext}

@@ -131,13 +131,8 @@ export function getLinearIssueGroup(
   if (groupBy === 'priority') {
     return {
       key: `priority:${issue.priority}`,
-<<<<<<< HEAD
-      label: getLinearPriorityLabel(issue.priority),
-      color: issue.priority === 1 ? colors.statusRed : colors.accent
-=======
       label: getLinearPriorityLabel(t, issue.priority),
-      color: issue.priority === 1 ? colors.statusRed : colors.accentBlue
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+      color: issue.priority === 1 ? colors.statusRed : colors.accent
     }
   }
   if (groupBy === 'team') {

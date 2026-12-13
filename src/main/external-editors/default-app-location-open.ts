@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 import { runProcess } from '@topo/process-host'
-import { app, shell } from 'electron'
-=======
-import { runProcess } from '@orca/process-host'
 import { app } from 'electron'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { openPathWithSystemDefault } from '../system-default-open-path'

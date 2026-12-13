@@ -1,12 +1,7 @@
 /** AppImage swaps leave running copies stale; re-exec at the same PID to preserve service tracking. */
 import { readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-<<<<<<< HEAD
-import { dirname, isAbsolute, join, resolve } from 'node:path'
-import { runProcess } from '@topo/process-host'
-=======
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
-import { runProcess } from '@orca/process-host'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import { runProcess } from '@topo/process-host'
 import {
   readAppImageSourceOfNamespace,
   resolveAppImageCacheKey,

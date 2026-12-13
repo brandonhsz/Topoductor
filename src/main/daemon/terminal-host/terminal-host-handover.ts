@@ -241,7 +241,7 @@ export async function importTerminalHostHandover(
       importedCount += 1
     }
     access.onAdoptedSessionsAdded?.(adoptedForGate.filter((e) => access.sessions.has(e.sessionId)))
-    // Drain every byte and exit event buffered by orca-terminal-host during the handover window.
+    // Drain every byte and exit event buffered by topo-terminal-host during the handover window.
     await rustClient.resumeStream()
     await commitDetachedRustPtyHostOwnership()
   } catch (error) {
@@ -257,13 +257,6 @@ export async function importTerminalHostHandover(
     lines.close()
     input.destroy()
   }
-<<<<<<< HEAD
-
-  access.onAdoptedSessionsAdded?.(adoptedForGate.filter((e) => access.sessions.has(e.sessionId)))
-  // Drain every byte and exit event buffered by topo-terminal-host during the handover window.
-  await rustClient.resumeStream()
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   await rm(bundlePath, { force: true }).catch(() => {})
   return { importedCount }
 }

@@ -81,13 +81,8 @@ A workspace under your home is yours, however it got there; moving it out only m
 
 ### Bots on a computer paired to this one
 
-<<<<<<< HEAD:skill-guides/topo-cli/references/bots.md
 - On a paired server, `TOPO bot list` also lists connected paired computers and the bots each lets you ask; ask one with `TOPO orchestration send --on-client <computer> --to bot:<id> ...`.
 - No bots listed means either that computer has no active bots, or its owner hasn't let this server's agents message its bots yet; the owner checks both in Settings → Bots → Messages from other computers on that computer. An @-mention only names a bot; it grants nothing.
-=======
-- On a paired server, `ORCA bot list` also lists connected paired computers and the bots each lets you ask; ask one with `ORCA orchestration send --on-client <computer> --to bot:<id> ...`.
-- No bots listed means either that computer has no active bots, or always-allow is off in Settings → Bots → Messages from other computers; sending still goes through and asks the owner. An @-mention only names a bot; it grants nothing.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:skill-guides/orca-cli/references/bots.md
 
 What to ask is yours to decide. A suggested starting point, to adapt or skip:
 

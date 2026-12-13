@@ -8,13 +8,8 @@ import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 const session = (token: string) =>
   JSON.stringify({ 'cursor::session': { key: token, user_id: 'user-a', refresh_token: token } })
 
-<<<<<<< HEAD
-it('re-stamps the Grok catalog when signing in rewrites auth.json for the same account', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'topo-grok-catalog-stamp-'))
-=======
 it('re-stamps the Grok catalog when sign-in or the default model changes', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'orca-grok-catalog-stamp-'))
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  const root = await mkdtemp(join(tmpdir(), 'topo-grok-catalog-stamp-'))
   try {
     const grokHome = join(root, 'home', '.grok')
     const executable = join(root, process.platform === 'win32' ? 'grok.cmd' : 'grok')

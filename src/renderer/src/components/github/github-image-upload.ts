@@ -28,13 +28,9 @@ export function captureGitHubImageUpload(
       ? readStoredWebRuntimeEnvironment()
       : null
   if (isWebClientLocation() && address.runtime.kind === 'local' && !webEnvironment) {
-<<<<<<< HEAD
-    throw new Error('Pair this web client with a Topo server first.')
-=======
     throw new Error(
-      translate('web.runtime.pairServerFirst', 'Pair this web client with an Orca server first.')
+      translate('web.runtime.pairServerFirst', 'Pair this web client with a Topo server first.')
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   const runtime = webEnvironment
     ? { kind: 'environment' as const, environmentId: webEnvironment.id }
