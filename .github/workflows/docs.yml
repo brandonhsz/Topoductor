@@ -77,15 +77,13 @@ jobs:
 
       - name: Build site
         run: pnpm build
-<<<<<<< HEAD
-=======
 
       - wait: [check-media, check-seo, lint-site, tc-site]
 
   release_gate:
     name: Authorize release
     if: >-
-      github.repository == 'stablyai/orca' &&
+      github.repository == 'brandonhsz/Topoductor' &&
       (github.event_name == 'release' || github.event_name == 'workflow_dispatch')
     runs-on: ubuntu-slim
     timeout-minutes: 5
@@ -301,4 +299,3 @@ jobs:
             exit 1
           fi
           echo "Purged Cloudflare cache for orca.dev."
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab

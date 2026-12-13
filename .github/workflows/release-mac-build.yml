@@ -47,19 +47,13 @@ jobs:
 
   build-mac-arch:
     needs: qualification-template
-<<<<<<< HEAD
     if: ${{ !cancelled() && (!inputs.qualification_only || needs.qualification-template.result == 'success') && github.repository == 'brandonhsz/Topoductor' }}
-    # Keep Blacksmith mac notarization outside SignPath’s GitHub-hosted Windows provenance.
-    runs-on: blacksmith-6vcpu-macos-15
-=======
-    if: ${{ !cancelled() && (!inputs.qualification_only || needs.qualification-template.result == 'success') && github.repository == 'stablyai/orca' }}
     strategy:
       fail-fast: false
       matrix:
         arch: [x64, arm64]
     # Match each slice to its native GitHub-hosted macOS runner so afterPack boots both terminal hosts natively.
     runs-on: ${{ matrix.arch == 'x64' && 'macos-15-intel' || 'macos-15' }}
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     # Two 45m pack/notarize attempts fit; stay under the parent's 110m dispatch deadline in run-release-mac-build-workflow.mjs.
     timeout-minutes: 95
     # actions: read fetches the release-cut run's artifacts.
@@ -111,13 +105,8 @@ jobs:
       - name: Cache the pinned Node runtime
         uses: actions/cache@v5
         with:
-<<<<<<< HEAD
           path: ~/Library/Caches/topo-node-runtime
-          key: topo-node-runtime-mac-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
-=======
-          path: ~/Library/Caches/orca-node-runtime
-          key: orca-node-runtime-mac-${{ matrix.arch }}-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+          key: topo-node-runtime-mac-${{ matrix.arch }}-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
 
       - name: Resolve electron-builder download versions
         id: eb-versions
@@ -235,10 +224,6 @@ jobs:
           TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
           TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
 
-<<<<<<< HEAD
-      # Overlap checkout/install/build with parent release-cut's preflight and topod-template; gate here before packaging.
-      - name: Wait for parent release preflight and topod template
-=======
       # Run Bun AOT build and file-watcher fault gate before waiting on parent release-cut so they overlap the ~5m wait.
       - name: Build Bun AOT runtime asset (macOS arm64)
         if: ${{ !inputs.qualification_only && matrix.arch == 'arm64' }}
@@ -257,9 +242,8 @@ jobs:
           node "$HARNESS"
           ELECTRON_RUN_AS_NODE=1 pnpm exec electron "$HARNESS"
 
-      # Overlap checkout/install/build with parent release-cut's preflight and orcad-template; gate here before packaging.
-      - name: Wait for parent release preflight and orcad template
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+      # Overlap checkout/install/build with parent release-cut's preflight and topod-template; gate here before packaging.
+      - name: Wait for parent release preflight and topod template
         if: ${{ !inputs.qualification_only }}
         uses: actions/github-script@v8
         env:
@@ -344,19 +328,12 @@ jobs:
           timeout_minutes: 45
           max_attempts: 3
           retry_wait_seconds: 30
-<<<<<<< HEAD
-          command: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$(if [ -f config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs ]; then printf %s config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs; else printf %s config/scripts/pinned-node-downloads.mjs; fi)" darwin-arm64 darwin-x64 && node "$(if [ -f config/scripts/native-build/node-addons/ensure-native-runtime.mjs ]; then printf %s config/scripts/native-build/node-addons/ensure-native-runtime.mjs; else printf %s config/scripts/ensure-native-runtime.mjs; fi)" --runtime=electron && if { [ -f config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs ] || [ -f config/scripts/build-mac-notarization-overlap.mjs ]; }; then TOPO_MAC_RELEASE=1 node "$(if [ -f config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs ]; then printf %s config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs; else printf %s config/scripts/build-mac-notarization-overlap.mjs; fi)" --publish "$TOPO_MAC_PUBLISH" --draft; else TOPO_MAC_RELEASE=1 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish "$TOPO_MAC_PUBLISH" -c.publish.releaseType=draft; fi
+          command: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$(if [ -f config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs ]; then printf %s config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs; else printf %s config/scripts/pinned-node-downloads.mjs; fi)" darwin-${{ matrix.arch }} && node "$(if [ -f config/scripts/native-build/node-addons/ensure-native-runtime.mjs ]; then printf %s config/scripts/native-build/node-addons/ensure-native-runtime.mjs; else printf %s config/scripts/ensure-native-runtime.mjs; fi)" --runtime=electron && if { [ -f config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs ] || [ -f config/scripts/build-mac-notarization-overlap.mjs ]; }; then TOPO_MAC_RELEASE=1 node "$(if [ -f config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs ]; then printf %s config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs; else printf %s config/scripts/build-mac-notarization-overlap.mjs; fi)" --publish "$TOPO_MAC_PUBLISH" --draft; else TOPO_MAC_RELEASE=1 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish "$TOPO_MAC_PUBLISH" -c.publish.releaseType=draft; fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TOPO_REUSE_PREPARED_NATIVE_RUNTIME: '1'
           TOPO_REQUIRE_TOPOD_TEMPLATE: '1'
           TOPO_MAC_PUBLISH: ${{ inputs.qualification_only && 'never' || 'always' }}
-=======
-          command: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$(if [ -f config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs ]; then printf %s config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs; else printf %s config/scripts/pinned-node-downloads.mjs; fi)" darwin-${{ matrix.arch }} && node "$(if [ -f config/scripts/native-build/node-addons/ensure-native-runtime.mjs ]; then printf %s config/scripts/native-build/node-addons/ensure-native-runtime.mjs; else printf %s config/scripts/ensure-native-runtime.mjs; fi)" --runtime=electron && ORCA_MAC_RELEASE=1 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --${{ matrix.arch }} --publish never
-        env:
-          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-          ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
           CSC_LINK: ${{ secrets.MAC_CERTS }}
           CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
           APPLE_ID: ${{ secrets.APPLE_ID }}

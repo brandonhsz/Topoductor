@@ -81,19 +81,14 @@ jobs:
             echo "main moved to $head_sha (last hourly built $last_sha); building."
           fi
 
-<<<<<<< HEAD
   # As release-cut does: every SSH host runs topod, deployed from the template this build ships.
   topod-template:
-=======
-  # Reuse a qualified template when main's commit was already qualified (e.g. force dispatch or prior release/adhoc).
-  orcad-template:
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     needs: preflight
     if: needs.preflight.outputs.should_build == 'true'
     permissions:
       contents: read
       actions: read
-    uses: ./.github/workflows/qualified-orcad-template.yml
+    uses: ./.github/workflows/qualified-topod-template.yml
     with:
       ref: ${{ needs.preflight.outputs.head_sha }}
       reuse_windows_prebuild_cache: true
@@ -107,16 +102,8 @@ jobs:
       ref: ${{ needs.preflight.outputs.head_sha }}
       dev_build: true
 
-<<<<<<< HEAD
-  build-hourly-mac:
-    needs:
-      - preflight
-      - topod-template
-      - release-javascript
-=======
   prepare-hourly-mac-release:
     needs: preflight
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     if: needs.preflight.outputs.should_build == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
@@ -149,69 +136,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version-file: package.json
-<<<<<<< HEAD
-          check-latest: true
-          cache: pnpm
-          cache-dependency-path: |
-            pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
-      # Cache bundled host Node by exact pin without restore keys.
-      - name: Locate the pinned Node runtime cache
-        shell: bash
-        run: echo "TOPO_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/topo-node-runtime" >>"$GITHUB_ENV"
-
-      - name: Cache the pinned Node runtime
-        uses: actions/cache@v5
-        with:
-          path: ~/Library/Caches/topo-node-runtime
-          key: topo-node-runtime-mac-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
-
-      - name: Resolve electron-builder download versions
-        id: eb-versions
-        shell: bash
-        run: node -p "const d = require('./package.json').devDependencies; 'versions=electron' + d.electron + '-builder' + d['electron-builder']" >> "$GITHUB_OUTPUT"
-
-      - name: Cache electron-builder downloads
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/Library/Caches/electron
-            ~/Library/Caches/electron-builder
-          key: electron-builder-mac-${{ steps.eb-versions.outputs.versions }}
-          restore-keys: |
-            electron-builder-mac-
-
-      # Restore-keys bring back every older Electron zip; drop them so the next save keeps only this version.
-      - name: Prune stale Electron downloads
-        shell: bash
-        run: if [ -f config/scripts/electron-installation/prune-electron-download-cache.mjs ]; then node config/scripts/electron-installation/prune-electron-download-cache.mjs; fi
-
-      # Install both x64/arm64 optional natives for both macOS packages.
-      - name: Install dependencies
-        uses: nick-fields/retry@v4
-        with:
-          timeout_minutes: 10
-          max_attempts: 3
-          retry_wait_seconds: 30
-          command: pnpm install --frozen-lockfile --cpu=current,x64,arm64
-
-      # Build required out/mobile-web only when shared dev JavaScript is not restored.
-      - uses: ./.github/actions/install-mobile-dependencies
-        if: needs.release-javascript.outputs.supported != 'true'
-
-      # Require cert before expensive build; signing enables installation over existing Topo.
-      - name: Verify macOS signing environment
-        run: node config/scripts/desktop-distribution/macos/verify-macos-release-env.mjs
-        env:
-          CSC_LINK: ${{ secrets.MAC_CERTS }}
-          CSC_KEY_PASSWORD: ${{ secrets.MAC_CERTS_PASSWORD }}
-          APPLE_ID: ${{ secrets.APPLE_ID }}
-          APPLE_APP_SPECIFIC_PASSWORD: ${{ secrets.APPLE_APP_SPECIFIC_PASSWORD }}
-          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
-=======
           package-manager-cache: false
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
       - name: Compute hourly version
         id: hourly
@@ -267,15 +192,15 @@ jobs:
             --draft \
             --notes "Automated hourly macOS, Windows, and Linux dev build from commit \`$short_sha\`.
 
-          Built from [\`stablyai/orca@$short_sha\`](https://github.com/stablyai/orca/commit/$SHA).
+          Built from [\`brandonhsz/Topoductor@$short_sha\`](https://github.com/brandonhsz/Topoductor/commit/$SHA).
 
           **Unvetted.** No tests ran. The macOS build is signed and notarized like a
-          release, so it installs through Orca's in-app updater and opens from a manual
+          release, so it installs through Topo's in-app updater and opens from a manual
           download without a Gatekeeper prompt — but nothing here has been reviewed.
 
           **Windows builds are unsigned.** They install and update normally once you
           are on one, but a signed Stable or RC build cannot install one through the
-          in-app updater — download \`orca-windows-setup.exe\` below and run it once
+          in-app updater — download \`topo-windows-setup.exe\` below and run it once
           (SmartScreen will warn about an unknown publisher). Every later switch,
           including back to Stable, works in-app from there."
           echo "tag=$TAG" >>"$GITHUB_OUTPUT"
@@ -283,7 +208,7 @@ jobs:
   build-hourly-mac-arch:
     needs:
       - preflight
-      - orcad-template
+      - topod-template
       - release-javascript
       - prepare-hourly-mac-release
     if: needs.preflight.outputs.should_build == 'true'
@@ -307,7 +232,7 @@ jobs:
           ref: ${{ needs.preflight.outputs.head_sha }}
           # Version helpers only read HEAD; published versions come from git tags.
           fetch-depth: 1
-          # Read this repo without persisted credentials; write orca-hourly via env App token (zizmor: artipacked).
+          # Read this repo without persisted credentials; write topo-hourly via env App token (zizmor: artipacked).
           persist-credentials: false
 
       - name: Setup pnpm
@@ -322,13 +247,13 @@ jobs:
       # Cache bundled host Node by exact pin without restore keys.
       - name: Locate the pinned Node runtime cache
         shell: bash
-        run: echo "ORCA_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/orca-node-runtime" >>"$GITHUB_ENV"
+        run: echo "TOPO_NODE_RUNTIME_CACHE_DIR=$HOME/Library/Caches/topo-node-runtime" >>"$GITHUB_ENV"
 
       - name: Cache the pinned Node runtime
         uses: actions/cache@v5
         with:
-          path: ~/Library/Caches/orca-node-runtime
-          key: orca-node-runtime-mac-${{ matrix.arch }}-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
+          path: ~/Library/Caches/topo-node-runtime
+          key: topo-node-runtime-mac-${{ matrix.arch }}-${{ hashFiles('src/shared/node-runtime/node-runtime-pin.ts') }}
 
       - name: Resolve electron-builder download versions
         id: eb-versions
@@ -363,7 +288,7 @@ jobs:
       - uses: ./.github/actions/install-mobile-dependencies
         if: needs.release-javascript.outputs.supported != 'true'
 
-      # Require cert before expensive build; signing enables installation over existing Orca.
+      # Require cert before expensive build; signing enables installation over existing Topo.
       - name: Verify macOS signing environment
         run: node config/scripts/desktop-distribution/macos/verify-macos-release-env.mjs
         env:
@@ -424,75 +349,18 @@ jobs:
         if: matrix.arch == 'arm64'
         uses: ./.github/actions/build-bun-aot-runtime-asset
 
-<<<<<<< HEAD
-      # Refresh write token after build to give long notary/upload work a full hour.
-      - name: Re-mint hourly repo token for publish
-        id: app_token_publish
-        uses: actions/create-github-app-token@v2
-        with:
-          app-id: ${{ secrets.HOURLY_RELEASE_APP_ID }}
-          private-key: ${{ secrets.HOURLY_RELEASE_APP_PRIVATE_KEY }}
-          owner: brandonhsz
-          repositories: topo-hourly
-
-      - name: Create hourly release
-        id: release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ steps.app_token_publish.outputs.token }}
-          TAG: v${{ steps.hourly.outputs.version }}
-          NAME: ${{ steps.hourly.outputs.name }}
-          SHA: ${{ needs.preflight.outputs.head_sha }}
-        run: |
-          set -euo pipefail
-          # Freshness parses the 12-character source SHA from the body even though titles show seven.
-          short_sha="${SHA:0:12}"
-          # Precreate a known tag as draft so builder cannot infer it from package.json.
-          # Keep incomplete assets invisible until manifest verification, even if timeout kills the job without cleanup.
-          gh release create "$TAG" \
-            --repo "$HOURLY_REPO" \
-            --title "$NAME" \
-            --draft \
-            --notes "Automated hourly macOS, Windows, and Linux dev build from commit \`$short_sha\`.
-
-          Built from [\`brandonhsz/Topoductor@$short_sha\`](https://github.com/brandonhsz/Topoductor/commit/$SHA).
-
-          **Unvetted.** No tests ran. The macOS build is signed and notarized like a
-          release, so it installs through Topo's in-app updater and opens from a manual
-          download without a Gatekeeper prompt — but nothing here has been reviewed.
-
-          **Windows builds are unsigned.** They install and update normally once you
-          are on one, but a signed Stable or RC build cannot install one through the
-          in-app updater — download \`topo-windows-setup.exe\` below and run it once
-          (SmartScreen will warn about an unknown publisher). Every later switch,
-          including back to Stable, works in-app from there."
-          echo "tag=$TAG" >>"$GITHUB_OUTPUT"
-
-      - name: Publish hourly macOS artifacts
-=======
       - name: Package and notarize this Mac architecture
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         uses: nick-fields/retry@v4
         with:
           # Allow two 45min pack/notarize attempts; next hourly picks the same commit rather than paying for a third.
           timeout_minutes: 45
           max_attempts: 2
           retry_wait_seconds: 30
-<<<<<<< HEAD
-          command: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$(if [ -f config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs ]; then printf %s config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs; else printf %s config/scripts/pinned-node-downloads.mjs; fi)" darwin-arm64 darwin-x64 && node "$(if [ -f config/scripts/native-build/node-addons/ensure-native-runtime.mjs ]; then printf %s config/scripts/native-build/node-addons/ensure-native-runtime.mjs; else printf %s config/scripts/ensure-native-runtime.mjs; fi)" --runtime=electron && if { [ -f config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs ] || [ -f config/scripts/build-mac-notarization-overlap.mjs ]; }; then TOPO_MAC_HOURLY=1 node "$(if [ -f config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs ]; then printf %s config/scripts/desktop-distribution/macos/build-mac-notarization-overlap.mjs; else printf %s config/scripts/build-mac-notarization-overlap.mjs; fi)" --publish always; else TOPO_MAC_HOURLY=1 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish always; fi
+          command: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$(if [ -f config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs ]; then printf %s config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs; else printf %s config/scripts/pinned-node-downloads.mjs; fi)" darwin-${{ matrix.arch }} && node "$(if [ -f config/scripts/native-build/node-addons/ensure-native-runtime.mjs ]; then printf %s config/scripts/native-build/node-addons/ensure-native-runtime.mjs; else printf %s config/scripts/ensure-native-runtime.mjs; fi)" --runtime=electron && TOPO_MAC_HOURLY=1 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --${{ matrix.arch }} --publish never
         env:
-          # Give publisher token write access to configured topo-hourly repo.
-          GH_TOKEN: ${{ steps.app_token_publish.outputs.token }}
-          TOPO_HOURLY_BUILD_VERSION: ${{ steps.hourly.outputs.version }}
-          TOPO_BUILD_COMMIT: ${{ steps.hourly.outputs.commit }}
+          TOPO_HOURLY_BUILD_VERSION: ${{ needs.prepare-hourly-mac-release.outputs.version }}
+          TOPO_BUILD_COMMIT: ${{ needs.prepare-hourly-mac-release.outputs.commit }}
           TOPO_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-=======
-          command: node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON "$(if [ -f config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs ]; then printf %s config/scripts/orcad-distribution/prebuilds/pinned-node-downloads.mjs; else printf %s config/scripts/pinned-node-downloads.mjs; fi)" darwin-${{ matrix.arch }} && node "$(if [ -f config/scripts/native-build/node-addons/ensure-native-runtime.mjs ]; then printf %s config/scripts/native-build/node-addons/ensure-native-runtime.mjs; else printf %s config/scripts/ensure-native-runtime.mjs; fi)" --runtime=electron && ORCA_MAC_HOURLY=1 pnpm exec electron-builder --config config/electron-builder.config.cjs --mac dmg zip --${{ matrix.arch }} --publish never
-        env:
-          ORCA_HOURLY_BUILD_VERSION: ${{ needs.prepare-hourly-mac-release.outputs.version }}
-          ORCA_BUILD_COMMIT: ${{ needs.prepare-hourly-mac-release.outputs.commit }}
-          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
           # beforePack and afterPack fail the package when the template is absent.
           TOPO_REQUIRE_TOPOD_TEMPLATE: '1'
           CSC_LINK: ${{ secrets.MAC_CERTS }}
@@ -510,8 +378,8 @@ jobs:
           set -euo pipefail
           app_dir=dist/mac
           if [[ "$MAC_ARCH" == arm64 ]]; then app_dir=dist/mac-arm64; fi
-          codesign --verify --deep --strict "$app_dir/Orca.app"
-          xcrun stapler validate "$app_dir/Orca.app"
+          codesign --verify --deep --strict "$app_dir/Topo.app"
+          xcrun stapler validate "$app_dir/Topo.app"
 
       - name: Verify this architecture's updater files
         env:
@@ -591,8 +459,8 @@ jobs:
         with:
           app-id: ${{ secrets.HOURLY_RELEASE_APP_ID }}
           private-key: ${{ secrets.HOURLY_RELEASE_APP_PRIVATE_KEY }}
-          owner: stablyai
-          repositories: orca-hourly
+          owner: brandonhsz
+          repositories: topo-hourly
 
       - name: Require both architecture jobs
         env:
@@ -719,13 +587,13 @@ jobs:
     needs:
       - preflight
       - prepare-hourly-mac-release
-      - orcad-template
+      - topod-template
       - release-javascript
     if: >-
       !cancelled() &&
       needs.preflight.outputs.should_build == 'true' &&
       needs.prepare-hourly-mac-release.result == 'success' &&
-      needs.orcad-template.result == 'success' &&
+      needs.topod-template.result == 'success' &&
       needs.release-javascript.result == 'success'
     permissions:
       contents: read
@@ -734,18 +602,11 @@ jobs:
     secrets: inherit
     with:
       channel: hourly
-<<<<<<< HEAD
-      tag: ${{ needs.build-hourly-mac.outputs.tag }}
-      ref: ${{ needs.build-hourly-mac.outputs.head_sha }}
-      version: ${{ needs.build-hourly-mac.outputs.version }}
-      topod_template: true
-=======
       tag: ${{ needs.prepare-hourly-mac-release.outputs.tag }}
       ref: ${{ needs.preflight.outputs.head_sha }}
       version: ${{ needs.prepare-hourly-mac-release.outputs.version }}
-      orcad_template: true
+      topod_template: true
       stage_only: true
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       javascript_source_sha: ${{ needs.release-javascript.outputs.supported == 'true' && needs.release-javascript.outputs.source_sha || '' }}
 
   publish-hourly-win:
@@ -770,13 +631,13 @@ jobs:
     needs:
       - preflight
       - prepare-hourly-mac-release
-      - orcad-template
+      - topod-template
       - release-javascript
     if: >-
       !cancelled() &&
       needs.preflight.outputs.should_build == 'true' &&
       needs.prepare-hourly-mac-release.result == 'success' &&
-      needs.orcad-template.result == 'success' &&
+      needs.topod-template.result == 'success' &&
       needs.release-javascript.result == 'success'
     permissions:
       contents: read
@@ -785,18 +646,11 @@ jobs:
     secrets: inherit
     with:
       channel: hourly
-<<<<<<< HEAD
-      tag: ${{ needs.build-hourly-mac.outputs.tag }}
-      ref: ${{ needs.build-hourly-mac.outputs.head_sha }}
-      version: ${{ needs.build-hourly-mac.outputs.version }}
-      topod_template: true
-=======
       tag: ${{ needs.prepare-hourly-mac-release.outputs.tag }}
       ref: ${{ needs.preflight.outputs.head_sha }}
       version: ${{ needs.prepare-hourly-mac-release.outputs.version }}
-      orcad_template: true
+      topod_template: true
       stage_only: true
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       javascript_source_sha: ${{ needs.release-javascript.outputs.supported == 'true' && needs.release-javascript.outputs.source_sha || '' }}
 
   publish-hourly-linux:
