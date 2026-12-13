@@ -53,17 +53,10 @@ export function buildAgentContext(specs: CommandSpec[]): AgentContextSchema {
 }
 
 export function formatAgentContextSummary(schema: AgentContextSchema): string {
-<<<<<<< HEAD
-  return [
-    `${schema.commandCount} commands (schema v${schema.schemaVersion}).`,
-    'Run `topo agent-context --json` for the full machine-readable command schema.'
-  ].join('\n')
-=======
   return withInvokedCliCommand(
     [
       `${schema.commandCount} commands (schema v${schema.schemaVersion}).`,
-      'Run `orca agent-context --json` for the full machine-readable command schema.'
+      'Run `topo agent-context --json` for the full machine-readable command schema.'
     ].join('\n')
   )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }

@@ -1,12 +1,7 @@
 import { execFile, type ChildProcess } from 'node:child_process'
-<<<<<<< HEAD
 import { windowsSystem32Binary } from '@topo/process-host/windows-system-binary'
 import { childProcessHasExited } from '@topo/process-host/process-tree-termination'
-=======
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
-import { childProcessHasExited } from '@orca/process-host/process-tree-termination'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export const LOGIN_PROCESS_POSIX_GRACE_MS = 5_000
 export const LOGIN_PROCESS_CLOSE_FALLBACK_MS = 1_000
@@ -145,11 +140,7 @@ export async function withInteractiveLoginCleanup<T>(
     }
     if (session.registering) {
       console.warn(
-<<<<<<< HEAD
-        '[account] Interrupted after sign-in completed; the account may still have been registered. Run `topo account list` to check.'
-=======
         `[account] Interrupted after sign-in completed; the account may still have been registered. Run \`${resolveInvokedCliCommand()} account list\` to check.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       )
     }
     void cleanupOnce()

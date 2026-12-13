@@ -13,11 +13,6 @@ import { ROOT_HELP_TEXT_PRIMARY } from './root-help-text-primary'
 import { ROOT_HELP_TEXT_SECONDARY } from './root-help-text-secondary'
 
 const ROOT_HELP_TEXT = [ROOT_HELP_TEXT_PRIMARY, ROOT_HELP_TEXT_SECONDARY].join('\n')
-<<<<<<< HEAD
-// Command lines only: leaves `name:topo`, paths, `orca://`, `topo-ide` and quoted `orca` names intact.
-const CLI_COMMAND_WORD = /(^|[\s`(])topo(?=\s|$)/gm
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export function printHelp(specs: CommandSpec[], commandPath: string[] = []): void {
   console.log(formatHelp(specs, commandPath))
@@ -42,16 +37,6 @@ function formatHelp(specs: CommandSpec[], commandPath: string[]): string {
   return withInvokedCliCommand(ROOT_HELP_TEXT)
 }
 
-<<<<<<< HEAD
-function withInvokedCliCommand(text: string): string {
-  const command = resolveInvokedCliCommand()
-  return command === 'topo'
-    ? text
-    : text.replace(CLI_COMMAND_WORD, (_match, prefix: string) => `${prefix}${command}`)
-}
-
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 export function formatCommandHelp(spec: CommandSpec): string {
   const lines = [`topo ${spec.path.join(' ')}`, '', `Usage: ${spec.usage}`, '', spec.summary]
   const displayedFlags =
