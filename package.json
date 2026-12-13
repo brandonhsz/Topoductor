@@ -88,14 +88,14 @@
     "check:node-runtime-pin": "node config/scripts/node-runtime/pin-policy/check-node-runtime-pin.mjs",
     "check:test-file-runners": "node config/scripts/ci/unit-selection/check-test-file-runners.mjs",
     "check:mobile-shared-dependency-versions": "node config/scripts/package-manager/lockfile-contracts/check-mobile-shared-dependency-versions.mjs",
-    "build:topod": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/prebuilds/build-topod-node.mjs",
-    "build:topod:bun": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs",
-    "build:topod:bun-aot": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs --aot",
+    "build:orcad": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/prebuilds/build-topod-node.mjs",
+    "build:orcad:bun": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs",
+    "build:orcad:bun-aot": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs --aot",
     "build:cli:bun-aot": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/cli-distribution/build-cli-bun-aot.mjs",
     "build:desktop:bun-aot": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/desktop-build/build-desktop-bun-aot-runtime.mjs",
-    "build:topod-template": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/template/build-topod-template.mjs",
-    "build:topod-prebuilds": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/prebuilds/build-topod-prebuilds.mjs",
-    "smoke:topod-terminal": "node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && pnpm run build:topod && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs --target topod",
+    "build:orcad-template": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/template/build-topod-template.mjs",
+    "build:orcad-prebuilds": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/prebuilds/build-topod-prebuilds.mjs",
+    "smoke:orcad-terminal": "node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && pnpm run build:topod && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs --target topod",
     "smoke:serve-terminal": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs",
     "check:feature-wall-assets": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/assets/feature-wall/check-feature-wall-assets.mjs",
     "generate:plugin-declarative-runtime": "node config/scripts/plugin-build/declarative-runtime/build-plugin-declarative-runtime.mjs",
@@ -143,7 +143,6 @@
     "build:computer-macos": "node config/scripts/native-build/macos/build-computer-macos.mjs",
     "build:keyboard-layout-macos": "node config/scripts/native-build/macos/build-keyboard-layout-macos.mjs",
     "build:process-footprint-macos": "node config/scripts/native-build/macos/build-process-footprint-macos.mjs",
-    "build:fan-control-macos": "node config/scripts/native-build/macos/build-fan-control-macos.mjs",
     "build:socket-owner-macos": "node config/scripts/native-build/macos/build-socket-owner-macos.mjs",
     "build:notification-status-macos": "node config/scripts/native-build/macos/build-notification-status-macos.mjs",
     "build:menu-bar-macos": "node config/scripts/native-build/macos/build-menu-bar-macos.mjs",
@@ -241,17 +240,18 @@
     "check:main-blocking-helper-ratchet": "node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs",
     "check:recurring-timer-ratchet": "node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-recurring-timer-ratchet.mjs",
     "check:compat-boundary-imports": "node config/scripts/static-analysis/process-boundaries/check-compat-boundary-imports.mjs",
-    "check:import-boundaries": "bun config/scripts/static-analysis/process-boundaries/check-import-boundaries.mjs"
+    "check:import-boundaries": "bun config/scripts/static-analysis/process-boundaries/check-import-boundaries.mjs",
+    "build:topod": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/prebuilds/build-topod-node.mjs",
+    "build:topod:bun": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs",
+    "build:topod:bun-aot": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs --aot",
+    "build:topod-template": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/template/build-topod-template.mjs",
+    "build:topod-prebuilds": "pnpm run build:packages && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/topod-distribution/prebuilds/build-topod-prebuilds.mjs",
+    "smoke:topod-terminal": "node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=node && pnpm run build:topod && node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs --target topod",
+    "build:fan-control-macos": "node config/scripts/native-build/macos/build-fan-control-macos.mjs"
   },
   "dependencies": {
     "@anthropic-ai/claude-agent-sdk": "0.3.330",
-<<<<<<< HEAD
-    "@larksuiteoapi/node-sdk": "^1.77.0",
-=======
-    "@orca/process-host": "workspace:*",
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     "@parcel/watcher": "^2.5.6",
-    "@topo/process-host": "workspace:*",
     "i18next": "^26.7.2",
     "jsonc-parser": "^3.3.1",
     "node-pty": "^1.1.0",
@@ -261,7 +261,9 @@
     "tweetnacl": "^1.0.3",
     "ws": "^8.23.1",
     "yaml": "^2.9.1",
-    "zod": "~4.6.7"
+    "zod": "~4.6.7",
+    "@larksuiteoapi/node-sdk": "^1.77.0",
+    "@topo/process-host": "workspace:*"
   },
   "devDependencies": {
     "@actions/expressions": "0.3.62",
@@ -276,14 +278,8 @@
     "@modelcontextprotocol/sdk": "1.32.2",
     "@monaco-editor/react": "^4.7.0",
     "@noble/hashes": "1.8.0",
-<<<<<<< HEAD
-    "@novnc/novnc": "1.7.0",
-    "@pierre/diffs": "1.7.2",
-    "@pierre/highlights": "0.6.0",
-=======
     "@pierre/diffs": "1.7.3",
     "@pierre/highlights": "0.7.0",
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     "@playwright/test": "^1.64.1",
     "@shadcn/lint": "~0.2.5",
     "@stablyai/playwright-test": "^2.1.16",
@@ -327,7 +323,6 @@
     "@xterm/addon-webgl": "0.20.0-beta.333",
     "@xterm/headless": "6.1.0-beta.338",
     "@xterm/xterm": "6.1.0-beta.340",
-    "@xyflow/react": "12.12.1",
     "agent-browser": "0.43.0",
     "bun": "1.4.4",
     "chardet": "2.2.0",
@@ -408,19 +403,22 @@
     "vite": "^8.4.2",
     "vitest": "5.1.0",
     "vscode-oniguruma": "^2.0.1",
-    "zustand": "^5.1.0"
+    "zustand": "^5.1.0",
+    "@novnc/novnc": "1.7.0",
+    "@sanity/diff-match-patch": "^3.2.1",
+    "@xyflow/react": "12.12.1"
   },
   "optionalDependencies": {
-    "@topo/windows-notifications": "workspace:*",
-    "@topo/windows-registry": "workspace:*",
-    "@topo/windows-security": "workspace:*",
     "@transcribe-cpp/darwin-arm64-metal": "0.4.1",
     "@transcribe-cpp/darwin-x64-cpu": "0.4.1",
     "@transcribe-cpp/linux-arm64-cpu-vulkan": "0.4.1",
     "@transcribe-cpp/linux-x64-cpu-vulkan": "0.4.1",
     "@transcribe-cpp/win32-x64-cpu-vulkan": "0.4.1",
     "@vscode/windows-process-tree": "0.8.0",
-    "transcribe-cpp": "0.4.1"
+    "transcribe-cpp": "0.4.1",
+    "@topo/windows-notifications": "workspace:*",
+    "@topo/windows-registry": "workspace:*",
+    "@topo/windows-security": "workspace:*"
   },
   "lint-staged": {
     "{*.{ts,tsx,js,jsx,mjs,mts,cts},!(cloud)/**/*.{ts,tsx,js,jsx,mjs,mts,cts}}": [
@@ -438,7 +436,7 @@
     "node": "24"
   },
   "packageManager": "pnpm@12.18.0+sha512.9d7882d5dc82147ecfc4e062aa34834e0ad0296710a1837a1115ae012127d36b7109e321ac1598a1dd0a65597681b1e99917e12ed0d749eae91187943363beb3",
-  "desktopName": "orca-ide.desktop",
+  "desktopName": "topo-ide.desktop",
   "reactDoctor": {
     "ignore": {
       "overrides": [
