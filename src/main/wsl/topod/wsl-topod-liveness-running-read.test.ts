@@ -6,7 +6,7 @@ import { noteWslDistroMayHaveStopped } from '../discovery/wsl-background-distro-
 import { trackWslDistroSeenRunning } from '../discovery/wsl-distro-seen-running'
 import { resolveRunningWslDistros } from '../discovery/wsl-running-distro-cache'
 import { WSL_UNC_RUNNING_LEASE_MS } from '../filesystem/wsl-path-blocked-distro'
-import { readWslOrcadLivenessRunning } from './wsl-orcad-liveness-running-read'
+import { readWslTopodLivenessRunning } from './wsl-topod-liveness-running-read'
 
 const wsl = vi.hoisted((): { listed: string[]; lists: number } => ({ listed: [], lists: 0 }))
 // Only wsl.exe is faked: the running-list cache, its anchors and the stop windows are real.
@@ -32,15 +32,15 @@ async function listNow(listed: string[]): Promise<void> {
 
 /** Runs a read to completion; one that must wait out a stop's settle window gets the time to. */
 async function read(
-  target: Parameters<typeof readWslOrcadLivenessRunning>[0]
-): ReturnType<typeof readWslOrcadLivenessRunning> {
-  const pending = readWslOrcadLivenessRunning(target)
+  target: Parameters<typeof readWslTopodLivenessRunning>[0]
+): ReturnType<typeof readWslTopodLivenessRunning> {
+  const pending = readWslTopodLivenessRunning(target)
   await vi.advanceTimersByTimeAsync(1_000)
   return pending
 }
 
 // One fake clock for the whole block: the running-list cache outlives a test and answers by probe start.
-describe('readWslOrcadLivenessRunning', () => {
+describe('readWslTopodLivenessRunning', () => {
   const platform = process.platform
 
   beforeAll(() => {
@@ -58,7 +58,7 @@ describe('readWslOrcadLivenessRunning', () => {
     await vi.advanceTimersByTimeAsync(WSL_UNC_RUNNING_LEASE_MS + 1_000)
   })
 
-  it('answers a heartbeat from a list another read took within the lease while a watch proves orcad', async () => {
+  it('answers a heartbeat from a list another read took within the lease while a watch proves topod', async () => {
     await listNow(['Ubuntu'])
     await vi.advanceTimersByTimeAsync(5_000)
     wsl.lists = 0

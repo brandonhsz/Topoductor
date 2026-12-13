@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { parseRawManagedPolicy } from '../../../../shared/orca-profiles/orca-managed-policy'
+import { parseRawManagedPolicy } from '../../../../shared/topo-profiles/topo-managed-policy'
 import {
   resetManagedPolicyStateForTests,
   setManagedPolicyStateForTests
-} from '../../../orca-profiles/managed-policy/managed-policy-state'
+} from '../../../topo-profiles/managed-policy/managed-policy-state'
 import {
   checkRemoteServerUpdater,
   configureRemoteServerUpdater,

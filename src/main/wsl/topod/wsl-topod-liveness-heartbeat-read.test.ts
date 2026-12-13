@@ -1,14 +1,14 @@
 // Only a routine heartbeat may take recent proof the distro runs; an exit or re-verify must list afresh.
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
-import { UNVERIFIABLE_ORCAD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/orcad-lifecycle/orcad-terminal-census'
+import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type * as DistroCatalog from '../discovery/distro-catalog'
 import { resolveRunningWslDistros } from '../discovery/wsl-running-distro-cache'
 import { WSL_UNC_RUNNING_LEASE_MS } from '../filesystem/wsl-path-blocked-distro'
-import type { WslOrcadConnection } from './wsl-orcad-connection-types'
-import type { WslOrcadConnectionStatus } from './wsl-orcad-connection-status'
-import type { WslOrcadLivenessDependencies } from './wsl-orcad-liveness-state'
-import { readWslOrcadLivenessRunning } from './wsl-orcad-liveness-running-read'
-import { WslOrcadLivenessSupervisor } from './wsl-orcad-liveness-supervisor'
+import type { WslTopodConnection } from './wsl-topod-connection-types'
+import type { WslTopodConnectionStatus } from './wsl-topod-connection-status'
+import type { WslTopodLivenessDependencies } from './wsl-topod-liveness-state'
+import { readWslTopodLivenessRunning } from './wsl-topod-liveness-running-read'
+import { WslTopodLivenessSupervisor } from './wsl-topod-liveness-supervisor'
 
 const wsl = vi.hoisted((): { listed: string[]; lists: number } => ({ listed: [], lists: 0 }))
 // Only wsl.exe is faked: the running-list cache, its anchors and the stop windows are real.
@@ -25,7 +25,7 @@ vi.mock('../discovery/distro-catalog', async (importOriginal) => ({
 
 const DISTRO = 'Ubuntu'
 
-const connection: WslOrcadConnection = {
+const connection: WslTopodConnection = {
   distro: DISTRO,
   environmentId: 'wsl:ubuntu',
   localPort: 4000,
@@ -39,18 +39,18 @@ const connection: WslOrcadConnection = {
   close: async () => {}
 }
 
-type RunningTarget = Parameters<WslOrcadLivenessDependencies['readRunning']>[0]
+type RunningTarget = Parameters<WslTopodLivenessDependencies['readRunning']>[0]
 type Timer = { delayMs: number; task: () => void; cancelled: boolean }
 
 function supervise(options: {
   proving: boolean
-  readRunning: WslOrcadLivenessDependencies['readRunning']
+  readRunning: WslTopodLivenessDependencies['readRunning']
 }) {
   const timers: Timer[] = []
   const identityReads: number[] = []
-  const published: WslOrcadConnectionStatus['state'][] = []
+  const published: WslTopodConnectionStatus['state'][] = []
   let exitWatch: (code: number | null) => void = () => {}
-  const supervisor = new WslOrcadLivenessSupervisor({
+  const supervisor = new WslTopodLivenessSupervisor({
     manager: {
       ensure: async () => connection,
       get: () => connection,
@@ -62,7 +62,7 @@ function supervise(options: {
     readIdentity: async () => {
       // Production execs `wsl.exe -d`: into a stopped distro, that boots it.
       identityReads.push(1)
-      return { distroInstance: 'boot-1', orcad: 'orcad-1' }
+      return { distroInstance: 'boot-1', topod: 'topod-1' }
     },
     openWatch: async () => ({
       signal: 'ready',
@@ -72,7 +72,7 @@ function supervise(options: {
       close: () => {},
       proving: () => options.proving
     }),
-    collectCensus: async () => UNVERIFIABLE_ORCAD_TERMINAL_CENSUS,
+    collectCensus: async () => UNVERIFIABLE_TOPOD_TERMINAL_CENSUS,
     hasUserVisibleWork: () => true,
     deferUntilRunning: () => {},
     monotonicNow: () => performance.now(),
@@ -98,7 +98,7 @@ function supervise(options: {
 }
 
 describe('WSL liveness running reads', () => {
-  it('tells the running read which reads are heartbeats and whether a watch proves orcad', async () => {
+  it('tells the running read which reads are heartbeats and whether a watch proves topod', async () => {
     const reads: RunningTarget[] = []
     const harness = supervise({
       proving: true,
@@ -141,7 +141,7 @@ describe('a heartbeat with no proving watch after an unsignalled terminate', () 
   })
 
   it('lists afresh and sees the stop instead of exec-ing into the distro', async () => {
-    const harness = supervise({ proving: false, readRunning: readWslOrcadLivenessRunning })
+    const harness = supervise({ proving: false, readRunning: readWslTopodLivenessRunning })
     wsl.listed = [DISTRO]
     await harness.supervisor.connect(DISTRO)
     // The Git status poll lists while the distro runs.
@@ -149,7 +149,7 @@ describe('a heartbeat with no proving watch after an unsignalled terminate', () 
     harness.identityReads.length = 0
     harness.published.length = 0
 
-    // `wsl --terminate`, unseen by Orca; the next heartbeat lands inside the lease.
+    // `wsl --terminate`, unseen by Topo; the next heartbeat lands inside the lease.
     wsl.listed = []
     wsl.lists = 0
     await vi.advanceTimersByTimeAsync(5_000)

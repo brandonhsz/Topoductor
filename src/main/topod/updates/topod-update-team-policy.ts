@@ -10,7 +10,7 @@ import {
 import {
   getActiveTeamCapabilities,
   onTeamCapabilitiesInvalidated
-} from '../../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import { getMainHttpClient } from '../../network/http-client'
 import {
   getEmergencyUpdateFloor,
@@ -30,26 +30,26 @@ import {
   type TeamUpdatePolicy
 } from '../../updater/releases/updater-release-policy'
 import {
-  fetchOrcadReleasePublishedAtMs,
-  fetchQualifyingOrcadReleases,
+  fetchTopodReleasePublishedAtMs,
+  fetchQualifyingTopodReleases,
   isLowestMinimumReleaseExemption,
-  type OrcadUpdatePolicyFetch
-} from './orcad-release-age-policy'
+  type TopodUpdatePolicyFetch
+} from './topod-release-age-policy'
 
-export type { OrcadUpdatePolicyFetch } from './orcad-release-age-policy'
+export type { TopodUpdatePolicyFetch } from './topod-release-age-policy'
 
 export const REMOTE_UPDATE_SERVER_POLICY_BLOCKED_CODE = 'remote_update_server_policy_blocked'
 
 const POLICY_BLOCKED_STATUS_MESSAGE =
   "This server's administrator policy does not allow this update."
 
-export type OrcadPinnedVersionVerdict =
+export type TopodPinnedVersionVerdict =
   | 'allow'
   | 'blocked'
   | 'age-unknown'
   | { delayed: DelayedUpdate }
 
-export function orcadTeamUpdatePolicy(appVersion: string): TeamUpdatePolicy | undefined {
+export function topodTeamUpdatePolicy(appVersion: string): TeamUpdatePolicy | undefined {
   return applyEmergencyUpdateFloor(
     getActiveTeamCapabilities()?.teamPolicy,
     getEmergencyUpdateFloor(),
@@ -57,7 +57,7 @@ export function orcadTeamUpdatePolicy(appVersion: string): TeamUpdatePolicy | un
   )
 }
 
-export function watchOrcadEmergencyFloor(): () => void {
+export function watchTopodEmergencyFloor(): () => void {
   let syncEmergencyFloor: ((governed: boolean) => void) | null = null
   const sync = (): void => {
     const governed = getActiveTeamCapabilities() !== undefined
@@ -74,7 +74,7 @@ export function watchOrcadEmergencyFloor(): () => void {
   }
 }
 
-export function orcadPolicyErrorStatus(message: string): {
+export function topodPolicyErrorStatus(message: string): {
   message: string
   messageCode?: string
   retryable: boolean
@@ -88,11 +88,11 @@ export function orcadPolicyErrorStatus(message: string): {
   return { message, retryable: true }
 }
 
-export function orcadRemoteUpdateSupport(
+export function topodRemoteUpdateSupport(
   appVersion: string,
   availableSupport: RemoteServerUpdateSupport
 ): RemoteServerUpdateSupport {
-  return isTeamUpdatesDisabled(orcadTeamUpdatePolicy(appVersion), appVersion)
+  return isTeamUpdatesDisabled(topodTeamUpdatePolicy(appVersion), appVersion)
     ? {
         installMode: availableSupport.installMode,
         automatic: false,
@@ -103,7 +103,7 @@ export function orcadRemoteUpdateSupport(
 
 function isNotNewerWhenEnabled(appVersion: string, normalized: string | undefined): boolean {
   return (
-    !isTeamUpdatesDisabled(orcadTeamUpdatePolicy(appVersion), appVersion) &&
+    !isTeamUpdatesDisabled(topodTeamUpdatePolicy(appVersion), appVersion) &&
     normalized !== undefined &&
     isValidVersion(normalized) &&
     isValidVersion(appVersion) &&
@@ -111,16 +111,16 @@ function isNotNewerWhenEnabled(appVersion: string, normalized: string | undefine
   )
 }
 
-export async function resolveOrcadPolicyCheckStatus(
+export async function resolveTopodPolicyCheckStatus(
   appVersion: string,
   targetTag: string,
-  fetchFn: OrcadUpdatePolicyFetch | undefined,
+  fetchFn: TopodUpdatePolicyFetch | undefined,
   signal: AbortSignal
 ): Promise<UpdateStatus | null> {
   if (isNotNewerWhenEnabled(appVersion, normalizeTagToVersion(targetTag.trim()))) {
     return { state: 'not-available', userInitiated: true }
   }
-  const verdict = await checkOrcadPinnedVersion(appVersion, targetTag, { fetch: fetchFn, signal })
+  const verdict = await checkTopodPinnedVersion(appVersion, targetTag, { fetch: fetchFn, signal })
   signal.throwIfAborted()
   if (verdict === 'allow') {
     return null
@@ -139,7 +139,7 @@ export async function resolveOrcadPolicyCheckStatus(
   return { state: 'not-available', userInitiated: true, delayedUpdate: verdict.delayed }
 }
 
-export function assertOrcadPinnedVersionAllowed(
+export function assertTopodPinnedVersionAllowed(
   appVersion: string,
   version: string | undefined
 ): void {
@@ -157,13 +157,13 @@ export function assertOrcadPinnedVersionAllowed(
   }
 }
 
-export async function assertOrcadInstallAllowed(
+export async function assertTopodInstallAllowed(
   appVersion: string,
   version: string,
-  fetchFn: OrcadUpdatePolicyFetch | undefined,
+  fetchFn: TopodUpdatePolicyFetch | undefined,
   signal: AbortSignal
 ): Promise<void> {
-  const verdict = await checkOrcadPinnedVersion(appVersion, version, { fetch: fetchFn, signal })
+  const verdict = await checkTopodPinnedVersion(appVersion, version, { fetch: fetchFn, signal })
   signal.throwIfAborted()
   if (verdict === 'age-unknown') {
     throw new Error(updaterFailureText('updateServerUnreachable'))
@@ -173,11 +173,11 @@ export async function assertOrcadInstallAllowed(
   }
 }
 
-export async function checkOrcadPinnedVersion(
+export async function checkTopodPinnedVersion(
   appVersion: string,
   version: string | undefined,
-  options?: { fetch?: OrcadUpdatePolicyFetch; now?: () => number; signal?: AbortSignal }
-): Promise<OrcadPinnedVersionVerdict> {
+  options?: { fetch?: TopodUpdatePolicyFetch; now?: () => number; signal?: AbortSignal }
+): Promise<TopodPinnedVersionVerdict> {
   const teamPolicy = getActiveTeamCapabilities()?.teamPolicy
   const emergencyFloor = getEmergencyUpdateFloor()
   const effectiveTeam = applyEmergencyUpdateFloor(teamPolicy, emergencyFloor, appVersion)
@@ -204,20 +204,20 @@ export async function checkOrcadPinnedVersion(
   if (selection.delayDays <= 0) {
     return 'allow'
   }
-  const fetchFn: OrcadUpdatePolicyFetch =
+  const fetchFn: TopodUpdatePolicyFetch =
     options?.fetch ?? ((url, init) => getMainHttpClient().fetch(url, init))
   const delayMs = updateDelayDaysToMs(selection.delayDays)
   const cutoffMs = (options?.now ?? Date.now)() - delayMs
   const releases =
     selection.minimumVersion !== undefined
-      ? await fetchQualifyingOrcadReleases(selection.includePrerelease, fetchFn, options?.signal)
+      ? await fetchQualifyingTopodReleases(selection.includePrerelease, fetchFn, options?.signal)
       : undefined
   if (releases === null) {
     return 'age-unknown'
   }
   const publishedAtMs =
     releases?.find((entry) => compareVersions(entry.version, normalized) === 0)?.publishedAtMs ??
-    (await fetchOrcadReleasePublishedAtMs(`v${normalized}`, fetchFn, options?.signal))
+    (await fetchTopodReleasePublishedAtMs(`v${normalized}`, fetchFn, options?.signal))
   if (publishedAtMs === null) {
     return 'age-unknown'
   }
