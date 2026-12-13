@@ -1094,7 +1094,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "チャット履歴の容量が大きくなると、ワークスペースとともに Topo のチャットを削除する設定を提案します。",
           "label": "容量の大きいチャット履歴"
         },
@@ -24545,8 +24545,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "チャット履歴: {{size}}",
-          "orcaChatHistoryTooltip": "{{host}} で Topo のチャット履歴が使用している容量です。現在もあるワークスペースのチャットも含まれます。",
+          "topoChatHistoryBadge": "チャット履歴: {{size}}",
+          "topoChatHistoryTooltip": "{{host}} で Topo のチャット履歴が使用している容量です。現在もあるワークスペースのチャットも含まれます。",
           "updateFailed": "{{host}} の設定を更新できませんでした。",
           "recommended": "推奨",
           "unsupported": "この設定を使用するには、{{host}} の Topo を更新してください。",
@@ -33986,7 +33986,7 @@
     "retry": "再試行"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "設定を確認"
     },
     "hiddenTabs": {

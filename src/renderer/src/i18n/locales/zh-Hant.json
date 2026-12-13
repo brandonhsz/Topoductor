@@ -2295,7 +2295,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "聊天記錄佔用較多空間時，建議隨工作區一併刪除 Topo 聊天。",
           "label": "聊天記錄佔用較多空間"
         },
@@ -6770,16 +6770,16 @@
             "handleMacActions": "點選以檢視動作，或按住 ⌘ 並點選以切換終端機",
             "handleOther": "按住 Ctrl 並點選以切換終端機",
             "handleOtherActions": "點選以檢視動作，或按住 Ctrl 並點選以切換終端機",
-            "orcaFileMac": "按住 ⌘ 並點選以在 Topo 中開啟",
-            "orcaFileMacActions": "點選以檢視動作，或按住 ⌘ 並點選以在 Topo 中開啟",
-            "orcaFileOther": "按住 Ctrl 並點選以在 Topo 中開啟",
-            "orcaFileOtherActions": "點選以檢視動作，或按住 Ctrl 並點選以在 Topo 中開啟",
-            "urlInvertOrcaMac": "按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Topo 中開啟",
-            "urlInvertOrcaMacActions": "點選以檢視動作，按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Topo 中開啟",
-            "urlInvertOrcaOther": "按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Topo 中開啟",
-            "urlInvertOrcaOtherActions": "點選以檢視動作，按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Topo 中開啟",
-            "urlOrcaOnlyMac": "按住 ⇧⌘ 並點選以在 Topo 中開啟",
-            "urlOrcaOnlyOther": "按住 Shift+Ctrl 並點選以在 Topo 中開啟",
+            "topoFileMac": "按住 ⌘ 並點選以在 Topo 中開啟",
+            "topoFileMacActions": "點選以檢視動作，或按住 ⌘ 並點選以在 Topo 中開啟",
+            "topoFileOther": "按住 Ctrl 並點選以在 Topo 中開啟",
+            "topoFileOtherActions": "點選以檢視動作，或按住 Ctrl 並點選以在 Topo 中開啟",
+            "urlInvertTopoMac": "按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Topo 中開啟",
+            "urlInvertTopoMacActions": "點選以檢視動作，按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在 Topo 中開啟",
+            "urlInvertTopoOther": "按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Topo 中開啟",
+            "urlInvertTopoOtherActions": "點選以檢視動作，按住 Ctrl 並點選以開啟，或按住 Shift+Ctrl 並點選以在 Topo 中開啟",
+            "urlTopoOnlyMac": "按住 ⇧⌘ 並點選以在 Topo 中開啟",
+            "urlTopoOnlyOther": "按住 Shift+Ctrl 並點選以在 Topo 中開啟",
             "urlSystemMac": "按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在系統瀏覽器中開啟",
             "urlSystemMacActions": "點選以檢視動作，按住 ⌘ 並點選以開啟，或按住 ⇧⌘ 並點選以在系統瀏覽器中開啟",
             "urlSystemOnlyMac": "按住 ⇧⌘ 並點選以在系統瀏覽器中開啟",
@@ -26088,8 +26088,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "聊天記錄：{{size}}",
-          "orcaChatHistoryTooltip": "Topo 的聊天記錄在 {{host}} 上佔用的空間，包括仍保有的工作區中的聊天。",
+          "topoChatHistoryBadge": "聊天記錄：{{size}}",
+          "topoChatHistoryTooltip": "Topo 的聊天記錄在 {{host}} 上佔用的空間，包括仍保有的工作區中的聊天。",
           "updateFailed": "無法更新 {{host}} 上的設定。",
           "recommended": "推薦",
           "unsupported": "請更新 {{host}} 上的 Topo，才能在該主機使用此設定。",
@@ -34450,7 +34450,7 @@
     }
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "查看設定"
     },
     "hiddenTabs": {

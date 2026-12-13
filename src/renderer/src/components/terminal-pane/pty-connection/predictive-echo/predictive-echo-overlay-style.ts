@@ -91,7 +91,7 @@ export function createOverlayLayerDom(): {
   mask: HTMLSpanElement
 } {
   const root = document.createElement('div')
-  root.className = 'orca-predictive-echo-layer'
+  root.className = 'topo-predictive-echo-layer'
   root.setAttribute('aria-hidden', 'true')
   // Sit above WebGL/DOM terminal rows but below xterm's `.xterm-helpers` (z-index: 5) for IME preedit.
   Object.assign(root.style, {
@@ -103,10 +103,11 @@ export function createOverlayLayerDom(): {
     contain: 'layout style',
     display: 'none'
   })
-  const cursor = createOverlayCellElement('orca-predictive-echo-cursor')
+  const cursor = createOverlayCellElement('topo-predictive-echo-cursor')
   cursor.style.pointerEvents = 'none'
+  cursor.style.opacity = '0.85'
   cursor.style.zIndex = '1'
-  const mask = createOverlayCellElement('orca-predictive-echo-cursor-mask')
+  const mask = createOverlayCellElement('topo-predictive-echo-cursor-mask')
   mask.style.display = 'none'
   root.appendChild(mask)
   root.appendChild(cursor)

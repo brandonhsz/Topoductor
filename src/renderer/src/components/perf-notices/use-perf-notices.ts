@@ -21,7 +21,7 @@ import {
 } from '../../../../shared/workspace-cleanup/topo-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-orca-chats'
+import type { OldTopoChatsPreview } from '../../../../shared/workspace-cleanup/old-topo-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 
 const MINUTE = 60_000
@@ -91,68 +91,68 @@ async function nextNotice(
     }
   }
   if (
-    !isTopoChatHistoryNoticeEligible(useAppStore.getState().settings) ||
-    now - tracking.chatHistoryCheckedAt < CHAT_HISTORY_RECHECK_MS ||
-    !mayShow('topo-chat-history', now)
+    now - tracking.chatHistoryMeasuredAt >= OLD_CHATS_MEASURE_INTERVAL_MS &&
+    mayShow('old-topo-chats', now)
   ) {
-    return null
-  }
-  tracking.chatHistoryCheckedAt = now
-<<<<<<< HEAD
-  let timeoutId: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<null>((resolve) => {
-    timeoutId = setTimeout(() => resolve(null), CHAT_HISTORY_TIMEOUT_MS)
-  })
-  const usage = await Promise.race([
-    callRuntimeRpc<TopoChatHistoryDiskUsage>(
-      runtimeTargetForOwnerEnvironment(null),
-      'workspaceCleanup.topoChatHistoryDiskUsage',
-      undefined,
-      { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
-    ),
-    timeout
-  ]).finally(() => {
-    if (timeoutId !== undefined) {
-      clearTimeout(timeoutId)
+    const target = runtimeTargetForOwnerEnvironment(null)
+    const usage = await withTimeout(
+      callRuntimeRpc<TopoChatHistoryDiskUsage>(
+        target,
+        'workspaceCleanup.topoChatHistoryDiskUsage',
+        undefined,
+        { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
+      ),
+      CHAT_HISTORY_TIMEOUT_MS,
+      null
+    )
+    if (blocked() || !usage || usage.bytes < TOPO_CHAT_HISTORY_NOTICE_BYTES) {
+      return null
     }
-  })
-  return blocked() || !usage || usage.bytes < TOPO_CHAT_HISTORY_NOTICE_BYTES
-    ? null
-    : { id: 'topo-chat-history', bytes: usage.bytes }
-=======
-  const target = runtimeTargetForOwnerEnvironment(null)
-  const usage = await withTimeout(
-    callRuntimeRpc<OrcaChatHistoryDiskUsage>(
-      target,
-      'workspaceCleanup.orcaChatHistoryDiskUsage',
-      undefined,
-      { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
-    ),
-    CHAT_HISTORY_TIMEOUT_MS,
-    null
-  )
-  if (
-    blocked() ||
-    !usage ||
-    usage.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES ||
-    now - tracking.chatHistoryMeasuredAt < OLD_CHATS_MEASURE_INTERVAL_MS ||
-    !mayShow('orca-chat-history', Date.now()) ||
-    !isOrcaChatHistoryNoticeEligible(useAppStore.getState().settings)
-  ) {
-    return null
+    tracking.chatHistoryMeasuredAt = Date.now()
+    const preview = await withTimeout(
+      callRuntimeRpc<OldTopoChatsPreview | null>(target, 'workspaceCleanup.oldTopoChats', undefined, {
+        timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
+      }),
+      OLD_CHATS_MEASURE_TIMEOUT_MS,
+      null
+    )
+    return !preview || preview.bytes < TOPO_CHAT_HISTORY_NOTICE_BYTES
+      ? null
+      : { id: 'old-topo-chats', ...preview }
   }
-  tracking.chatHistoryMeasuredAt = Date.now()
-  const preview = await withTimeout(
-    callRuntimeRpc<OldOrcaChatsPreview | null>(target, 'workspaceCleanup.oldOrcaChats', undefined, {
-      timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
-    }),
-    OLD_CHATS_MEASURE_TIMEOUT_MS,
-    null
-  )
-  return !preview || preview.bytes < ORCA_CHAT_HISTORY_NOTICE_BYTES
-    ? null
-    : { id: 'orca-chat-history', ...preview }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+
+  if (
+    isTopoChatHistoryNoticeEligible(useAppStore.getState().settings) &&
+    now - tracking.chatHistoryCheckedAt >= CHAT_HISTORY_RECHECK_MS &&
+    mayShow('topo-chat-history', now)
+  ) {
+    tracking.chatHistoryCheckedAt = now
+    let timeoutId: ReturnType<typeof setTimeout> | undefined
+    const timeout = new Promise<null>((resolve) => {
+      timeoutId = setTimeout(() => resolve(null), CHAT_HISTORY_TIMEOUT_MS)
+    })
+    const usage = await Promise.race([
+      callRuntimeRpc<TopoChatHistoryDiskUsage>(
+        runtimeTargetForOwnerEnvironment(null),
+        'workspaceCleanup.topoChatHistoryDiskUsage',
+        undefined,
+        { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
+      ),
+      timeout
+    ]).finally(() => {
+      if (timeoutId !== undefined) {
+        clearTimeout(timeoutId)
+      }
+    })
+    if (blocked()) {
+      return null
+    }
+    if (usage && usage.bytes >= TOPO_CHAT_HISTORY_NOTICE_BYTES) {
+      return { id: 'topo-chat-history', bytes: usage.bytes }
+    }
+  }
+
+  return null
 }
 
 /** One read at a time, only while this window is focused and the user is present (shared presence
@@ -167,7 +167,7 @@ function startPerfNoticeLoop(): () => void {
   let reading = false
   let disposed = false
   let lastKeyAt = 0
-  let retainedNotice: Extract<PerfNotice, { id: 'orca-chat-history' }> | null = null
+  let retainedNotice: Extract<PerfNotice, { id: 'old-topo-chats' }> | null = null
   const isQuietTime = (): boolean =>
     Date.now() - lastKeyAt < TYPING_QUIET_MS ||
     useAppStore.getState().activeModal !== 'none' ||
@@ -210,13 +210,13 @@ function startPerfNoticeLoop(): () => void {
       if (
         !disposed &&
         notice &&
-        (notice.id !== 'orca-chat-history' || notice.expiresAt > shownAt) &&
+        (notice.id !== 'old-topo-chats' || notice.expiresAt > shownAt) &&
         mayShow(notice.id, shownAt) &&
         stillApplies(notice)
       ) {
         if (!blocked()) {
           showPerfNotice(notice, shownAt)
-        } else if (notice.id === 'orca-chat-history') {
+        } else if (notice.id === 'old-topo-chats') {
           retainedNotice = notice
         }
       }

@@ -32,35 +32,27 @@ export function getTerminalFileOpenHint(showActions = true): string {
       )
 }
 
-<<<<<<< HEAD
 export function getTerminalTopoFileOpenHint(showActions = true): string {
-  const prefix = showActions ? 'Click for actions or ' : ''
-  return isMacPlatform()
-    ? `${prefix}⌘+click to open in Topo`
-    : `${prefix}Ctrl+click to open in Topo`
-=======
-export function getTerminalOrcaFileOpenHint(showActions = true): string {
   if (isMacPlatform()) {
     return showActions
       ? translate(
-          'auto.components.terminal.pane.linkOpenHints.orcaFileMacActions',
-          'Click for actions or ⌘+click to open in Orca'
+          'auto.components.terminal.pane.linkOpenHints.topoFileMacActions',
+          'Click for actions or ⌘+click to open in Topo'
         )
       : translate(
-          'auto.components.terminal.pane.linkOpenHints.orcaFileMac',
-          '⌘+click to open in Orca'
+          'auto.components.terminal.pane.linkOpenHints.topoFileMac',
+          '⌘+click to open in Topo'
         )
   }
   return showActions
     ? translate(
-        'auto.components.terminal.pane.linkOpenHints.orcaFileOtherActions',
-        'Click for actions or Ctrl+click to open in Orca'
+        'auto.components.terminal.pane.linkOpenHints.topoFileOtherActions',
+        'Click for actions or Ctrl+click to open in Topo'
       )
     : translate(
-        'auto.components.terminal.pane.linkOpenHints.orcaFileOther',
-        'Ctrl+click to open in Orca'
+        'auto.components.terminal.pane.linkOpenHints.topoFileOther',
+        'Ctrl+click to open in Topo'
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 // Why: Shift+modifier on a local HTML file always takes the other link-routing destination.
@@ -105,38 +97,29 @@ export function terminalUrlOpenHintOptionsFor(
 
 // With inversion, Shift means the other destination; name the resolved one instead of always promising the system browser.
 export function getTerminalUrlOpenHint(options: TerminalUrlOpenHintOptions = {}): string {
-<<<<<<< HEAD
   const invertsToTopo = options.modifierInverts === true && options.openLinksInApp !== true
-  const prefix = terminalLinkActionHintPrefix(options.showActions !== false)
-  if (invertsToTopo) {
-    return isMacPlatform()
-      ? `${prefix}⌘+click to open, or ⇧⌘+click to open in Topo`
-      : `${prefix}Ctrl+click to open, or Shift+Ctrl+click to open in Topo`
-=======
-  const invertsToOrca = options.modifierInverts === true && options.openLinksInApp !== true
   const showActions = options.showActions !== false
-  if (invertsToOrca) {
+  if (invertsToTopo) {
     if (isMacPlatform()) {
       return showActions
         ? translate(
-            'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMacActions',
-            'Click for actions, ⌘+click to open, or ⇧⌘+click to open in Orca'
+            'auto.components.terminal.pane.linkOpenHints.urlInvertTopoMacActions',
+            'Click for actions, ⌘+click to open, or ⇧⌘+click to open in Topo'
           )
         : translate(
-            'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaMac',
-            '⌘+click to open, or ⇧⌘+click to open in Orca'
+            'auto.components.terminal.pane.linkOpenHints.urlInvertTopoMac',
+            '⌘+click to open, or ⇧⌘+click to open in Topo'
           )
     }
     return showActions
       ? translate(
-          'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOtherActions',
-          'Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Orca'
+          'auto.components.terminal.pane.linkOpenHints.urlInvertTopoOtherActions',
+          'Click for actions, Ctrl+click to open, or Shift+Ctrl+click to open in Topo'
         )
       : translate(
-          'auto.components.terminal.pane.linkOpenHints.urlInvertOrcaOther',
-          'Ctrl+click to open, or Shift+Ctrl+click to open in Orca'
+          'auto.components.terminal.pane.linkOpenHints.urlInvertTopoOther',
+          'Ctrl+click to open, or Shift+Ctrl+click to open in Topo'
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   if (isMacPlatform()) {
     return showActions
@@ -173,21 +156,16 @@ export function getTerminalUrlSystemBrowserHint(): string {
 }
 
 // Invert the hint too when plain click already opens the system browser.
-<<<<<<< HEAD
 export function getTerminalUrlTopoBrowserHint(): string {
-  return isMacPlatform() ? '⇧⌘+click to open in Topo' : 'Shift+Ctrl+click to open in Topo'
-=======
-export function getTerminalUrlOrcaBrowserHint(): string {
   return isMacPlatform()
     ? translate(
-        'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyMac',
-        '⇧⌘+click to open in Orca'
+        'auto.components.terminal.pane.linkOpenHints.urlTopoOnlyMac',
+        '⇧⌘+click to open in Topo'
       )
     : translate(
-        'auto.components.terminal.pane.linkOpenHints.urlOrcaOnlyOther',
-        'Shift+Ctrl+click to open in Orca'
+        'auto.components.terminal.pane.linkOpenHints.urlTopoOnlyOther',
+        'Shift+Ctrl+click to open in Topo'
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 export function getTerminalWorktreePathOpenHint(

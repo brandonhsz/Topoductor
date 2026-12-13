@@ -1529,7 +1529,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "Suggère de supprimer les chats Topo avec leur espace de travail lorsque l’historique des chats prend beaucoup de place.",
           "label": "Historique de chat volumineux"
         },
@@ -25808,8 +25808,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "Historique des chats : {{size}}",
-          "orcaChatHistoryTooltip": "Espace utilisé par Topo sur {{host}} pour son historique des chats, y compris ceux des espaces de travail que vous avez encore.",
+          "topoChatHistoryBadge": "Historique des chats : {{size}}",
+          "topoChatHistoryTooltip": "Espace utilisé par Topo sur {{host}} pour son historique des chats, y compris ceux des espaces de travail que vous avez encore.",
           "updateFailed": "Impossible de mettre à jour le paramètre sur {{host}}.",
           "recommended": "Recommandé",
           "unsupported": "Mettez à jour Topo sur {{host}} pour y utiliser ce paramètre.",
@@ -34585,7 +34585,7 @@
     "retry": "Réessayer"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "Voir le réglage"
     },
     "hiddenTabs": {

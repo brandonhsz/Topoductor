@@ -65,44 +65,10 @@ export function createTerminalPredictiveEchoOverlay(
       return null
     }
     if (!layer) {
-<<<<<<< HEAD
-      const root = document.createElement('div')
-      root.className = 'topo-predictive-echo-layer'
-      root.setAttribute('aria-hidden', 'true')
-      // Sit above WebGL/DOM terminal rows but below xterm's `.xterm-helpers` (z-index: 5) for IME preedit.
-      Object.assign(root.style, {
-        position: 'absolute',
-        inset: '0',
-        pointerEvents: 'none',
-        overflow: 'hidden',
-        zIndex: '4',
-        contain: 'layout style',
-        display: 'none'
-      })
-      const cursor = document.createElement('div')
-      cursor.className = 'topo-predictive-echo-cursor'
-      Object.assign(cursor.style, {
-        position: 'absolute',
-        pointerEvents: 'none',
-        top: '0',
-        left: '0',
-        width: '2px',
-        opacity: '0.85',
-        zIndex: '1'
-      })
-      const mask = createOverlayCellElement('topo-predictive-echo-cursor-mask')
-      mask.style.display = 'none'
-      root.appendChild(mask)
-      root.appendChild(cursor)
-      layer = root
-      cursorEl = cursor
-      cursorMaskEl = mask
-=======
       const dom = createOverlayLayerDom()
       layer = dom.root
       cursorEl = dom.cursor
       cursorMaskEl = dom.mask
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     }
     screen.appendChild(layer)
     metrics = null

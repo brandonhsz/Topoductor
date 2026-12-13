@@ -915,7 +915,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "聊天记录占用较多空间时，建议随工作区一并删除 Topo 聊天。",
           "label": "聊天记录占用较多空间"
         },
@@ -24808,8 +24808,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "聊天记录：{{size}}",
-          "orcaChatHistoryTooltip": "Topo 的聊天记录在 {{host}} 上占用的空间，包括仍存在的工作区中的聊天。",
+          "topoChatHistoryBadge": "聊天记录：{{size}}",
+          "topoChatHistoryTooltip": "Topo 的聊天记录在 {{host}} 上占用的空间，包括仍存在的工作区中的聊天。",
           "updateFailed": "无法更新 {{host}} 上的设置",
           "recommended": "推荐",
           "unsupported": "请更新 {{host}} 上的 Topo 以在那里使用此设置",
@@ -34016,7 +34016,7 @@
     "retry": "重试"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "查看设置"
     },
     "hiddenTabs": {

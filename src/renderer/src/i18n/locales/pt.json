@@ -3010,7 +3010,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "Sugere excluir os chats do Topo junto com o espaço de trabalho quando o histórico de chats ocupa muito espaço.",
           "label": "Histórico de chats volumoso"
         },
@@ -27005,8 +27005,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "Histórico de chats: {{size}}",
-          "orcaChatHistoryTooltip": "Espaço que o Topo usa em {{host}} para o histórico de chats, incluindo os chats dos espaços de trabalho que você ainda tem.",
+          "topoChatHistoryBadge": "Histórico de chats: {{size}}",
+          "topoChatHistoryTooltip": "Espaço que o Topo usa em {{host}} para o histórico de chats, incluindo os chats dos espaços de trabalho que você ainda tem.",
           "updateFailed": "Não foi possível atualizar a configuração em {{host}}.",
           "recommended": "Recomendado",
           "unsupported": "Atualize o Topo em {{host}} para usar esta configuração lá.",
@@ -34585,7 +34585,7 @@
     "retry": "Tentar novamente"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "Revisar configuração"
     },
     "hiddenTabs": {

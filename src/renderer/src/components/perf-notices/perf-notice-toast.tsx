@@ -1,31 +1,25 @@
 import { toast } from 'sonner'
-import { Lightbulb } from 'lucide-react'
+import { ArrowRight, Lightbulb } from 'lucide-react'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { TRAILING_ACTIONS_CLASS_NAMES } from '@/components/ui/sonner'
 import { getEffectiveBrowserMemorySaverHours } from '../../../../shared/browser/guest-lifecycle/browser-memory-saver'
 import { formatBytes } from '../../../../shared/text/format-bytes'
-<<<<<<< HEAD
 import { getDeleteTopoChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
 import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
-=======
-import type { OldOrcaChatsPreview } from '../../../../shared/workspace-cleanup/old-orca-chats'
+import type { OldTopoChatsPreview } from '../../../../shared/workspace-cleanup/old-topo-chats'
 import {
   hasEnabledGeneralWorkspaceCleanupRule,
   normalizeWorkspaceCleanupRules
 } from '../../../../shared/workspace-cleanup/workspace-cleanup-policy'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { recordPerfNoticeShown, snoozePerfNotice } from './perf-notice-ledger'
 import { setPerfNoticeOff } from './perf-notice-opt-out'
 
 export type PerfNotice =
   | { id: 'hidden-browser-tabs'; count: number; hours: number }
   | { id: 'disk-almost-full'; freeBytes: number }
-<<<<<<< HEAD
   | { id: 'topo-chat-history'; bytes: number }
-=======
-  | ({ id: 'orca-chat-history' } & OldOrcaChatsPreview)
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  | ({ id: 'old-topo-chats' } & OldTopoChatsPreview)
 
 type Copy = {
   title: string
@@ -93,29 +87,15 @@ function copyFor(notice: PerfNotice): Copy {
           onClick: () => useAppStore.getState().openModal('workspace-cleanup-setup')
         }
       }
-<<<<<<< HEAD
     case 'topo-chat-history':
       return {
         title: translate('perfNotices.topoChatHistory.title', 'Free up space from old chats'),
         description: translate(
           'perfNotices.topoChatHistory.description',
           'Your saved chats use {{size}}. Delete chats from deleted workspaces to free space.',
-=======
-    }
-    case 'orca-chat-history':
-      return {
-        title: translate(
-          'perfNotices.orcaChatHistory.deletedWorkspacesTitle',
-          'You have about {{size}} of chats from deleted workspaces',
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
           { size: formatBytes(notice.bytes) }
         ),
-        description: translate(
-          'perfNotices.orcaChatHistory.deletedWorkspacesDescription',
-          'Free up space by removing them.'
-        ),
         action: {
-<<<<<<< HEAD
           label: (
             <span className="inline-flex items-center gap-1.5">
               {translate('perfNotices.topoChatHistory.review', 'Review setting')}
@@ -130,15 +110,30 @@ function copyFor(notice: PerfNotice): Copy {
               hostScope: { kind: 'local' },
               sectionId: getSettingsTitleTargetId(getDeleteTopoChatsSearchEntry().title),
               focusFirstControl: true
-=======
-          label: translate('perfNotices.orcaChatHistory.freeUpSpace', 'Free up space'),
+            })
+            openSettingsPage()
+          }
+        }
+      }
+    case 'old-topo-chats':
+      return {
+        title: translate(
+          'perfNotices.oldTopoChats.deletedWorkspacesTitle',
+          'You have about {{size}} of chats from deleted workspaces',
+          { size: formatBytes(notice.bytes) }
+        ),
+        description: translate(
+          'perfNotices.oldTopoChats.deletedWorkspacesDescription',
+          'Free up space by removing them.'
+        ),
+        action: {
+          label: translate('perfNotices.oldTopoChats.freeUpSpace', 'Free up space'),
           onClick: (event) => {
             event.preventDefault()
-            useAppStore.getState().openModal('delete-old-orca-chats', {
+            useAppStore.getState().openModal('delete-old-topo-chats', {
               previewId: notice.previewId,
               chats: notice.chats,
               bytes: notice.bytes
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
             })
           }
         }
@@ -163,7 +158,7 @@ export function showPerfNotice(notice: PerfNotice, now: number): void {
     classNames: TRAILING_ACTIONS_CLASS_NAMES,
     action: copy.action,
     cancel:
-      id === 'orca-chat-history' || id === 'disk-almost-full'
+      id === 'old-topo-chats' || id === 'disk-almost-full'
         ? undefined
         : {
             label: translate('perfNotices.dontShowAgain', "Don't show again"),

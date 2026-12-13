@@ -19,10 +19,10 @@ import {
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import { formatBytes } from '../../../../shared/text/format-bytes'
 import {
-  DELETE_OLD_ORCA_CHATS_REPLY_MS,
-  type OldOrcaChatsDeletion
-} from '../../../../shared/workspace-cleanup/old-orca-chats'
-import { getDeleteOrcaChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
+  DELETE_OLD_TOPO_CHATS_REPLY_MS,
+  type OldTopoChatsDeletion
+} from '../../../../shared/workspace-cleanup/old-topo-chats'
+import { getDeleteTopoChatsSearchEntry } from '../settings/agents/behavior/delete-agent-history-search'
 import { getSettingsTitleTargetId } from '../settings/section-layout/settings-target-highlight'
 import { perfNoticeToastId } from './perf-notice-toast'
 
@@ -32,18 +32,18 @@ function openCleanupSetting(): void {
     pane: 'agents',
     repoId: null,
     hostScope: { kind: 'local' },
-    sectionId: getSettingsTitleTargetId(getDeleteOrcaChatsSearchEntry().title),
+    sectionId: getSettingsTitleTargetId(getDeleteTopoChatsSearchEntry().title),
     focusFirstControl: true
   })
   openSettingsPage()
 }
 
-export async function requestOldOrcaChatDeletion(previewId: string): Promise<OldOrcaChatsDeletion> {
-  const timeoutMs = DELETE_OLD_ORCA_CHATS_REPLY_MS
+export async function requestOldTopoChatDeletion(previewId: string): Promise<OldTopoChatsDeletion> {
+  const timeoutMs = DELETE_OLD_TOPO_CHATS_REPLY_MS
   return withTimeout(
-    callRuntimeRpc<OldOrcaChatsDeletion>(
+    callRuntimeRpc<OldTopoChatsDeletion>(
       runtimeTargetForOwnerEnvironment(null),
-      'workspaceCleanup.deleteOldOrcaChats',
+      'workspaceCleanup.deleteOldTopoChats',
       { previewId, replyBy: Date.now() + timeoutMs },
       { timeoutMs }
     ),
@@ -54,13 +54,13 @@ export async function requestOldOrcaChatDeletion(previewId: string): Promise<Old
 
 async function deleteOldChats(previewId: string): Promise<void> {
   const options = {
-    id: perfNoticeToastId('orca-chat-history'),
+    id: perfNoticeToastId('old-topo-chats'),
     duration: Infinity,
     closeButton: true,
     dismissible: true,
     classNames: TRAILING_ACTIONS_CLASS_NAMES
   }
-  toast.loading(translate('perfNotices.orcaChatHistory.deleting', 'Deleting old chats…'), {
+  toast.loading(translate('perfNotices.oldTopoChats.deleting', 'Deleting old chats…'), {
     ...options,
     description: undefined,
     action: undefined,
@@ -68,7 +68,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     closeButton: false,
     dismissible: false
   })
-  const result = await requestOldOrcaChatDeletion(previewId)
+  const result = await requestOldTopoChatDeletion(previewId)
   const changeSetting = {
     ...options,
     classNames: {
@@ -76,7 +76,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
       actionButton: '!bg-secondary !text-secondary-foreground hover:!bg-secondary/80'
     },
     action: {
-      label: translate('perfNotices.orcaChatHistory.changeSetting', 'Change setting'),
+      label: translate('perfNotices.oldTopoChats.changeSetting', 'Change setting'),
       onClick: openCleanupSetting
     }
   }
@@ -90,24 +90,24 @@ async function deleteOldChats(previewId: string): Promise<void> {
     toast.error(
       unconfirmed
         ? translate(
-            'perfNotices.orcaChatHistory.replyUnknown',
+            'perfNotices.oldTopoChats.replyUnknown',
             "Couldn't confirm whether old chats were deleted"
           )
-        : translate('perfNotices.orcaChatHistory.deleteFailed', "Couldn't delete old chats"),
+        : translate('perfNotices.oldTopoChats.deleteFailed', "Couldn't delete old chats"),
       {
         ...options,
         description: unconfirmed
           ? undefined
           : result.status === 'setting-unknown'
-            ? translate('perfNotices.orcaChatHistory.settingUnknown', 'Nothing was deleted.')
+            ? translate('perfNotices.oldTopoChats.settingUnknown', 'Nothing was deleted.')
             : translate(
-                'perfNotices.orcaChatHistory.nothingChanged',
+                'perfNotices.oldTopoChats.nothingChanged',
                 "Nothing was deleted and the setting wasn't changed."
               ),
         action: {
           label: (
             <span className="inline-flex items-center gap-1.5">
-              {translate('perfNotices.orcaChatHistory.review', 'Review setting')}
+              {translate('perfNotices.oldTopoChats.review', 'Review setting')}
               <ArrowRight className="size-3.5" aria-hidden />
             </span>
           ),
@@ -118,25 +118,25 @@ async function deleteOldChats(previewId: string): Promise<void> {
     return
   }
   const automatic = translate(
-    'perfNotices.orcaChatHistory.automatic',
+    'perfNotices.oldTopoChats.automatic',
     'Chats from deleted workspaces will now be cleaned up automatically.'
   )
   if (result.status === 'still-deleting') {
-    toast.info(translate('perfNotices.orcaChatHistory.stillDeleting', 'Still deleting old chats'), {
+    toast.info(translate('perfNotices.oldTopoChats.stillDeleting', 'Still deleting old chats'), {
       ...changeSetting,
       icon: <Clock className="size-4" />,
-      description: `${translate('perfNotices.orcaChatHistory.takingLonger', 'This is taking longer than expected and continues in the background.')} ${automatic}`
+      description: `${translate('perfNotices.oldTopoChats.takingLonger', 'This is taking longer than expected and continues in the background.')} ${automatic}`
     })
     return
   }
   const noneDeleted = translate(
-    'perfNotices.orcaChatHistory.noneDeleted',
+    'perfNotices.oldTopoChats.noneDeleted',
     'No old chats were deleted'
   )
   if (result.status === 'not-checked') {
     toast.info(noneDeleted, {
       ...changeSetting,
-      description: `${translate('perfNotices.orcaChatHistory.notChecked', "Some of your workspace folders couldn't be checked right now, so nothing was deleted yet.")} ${automatic}`
+      description: `${translate('perfNotices.oldTopoChats.notChecked', "Some of your workspace folders couldn't be checked right now, so nothing was deleted yet.")} ${automatic}`
     })
     return
   }
@@ -144,7 +144,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     const left =
       result.left > 0 &&
       translate(
-        'perfNotices.orcaChatHistory.left',
+        'perfNotices.oldTopoChats.left',
         "{{count, number}} chats weren't deleted this time.",
         {
           count: result.left,
@@ -154,7 +154,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     const reclaimed =
       result.bytes > 0 &&
       translate(
-        'perfNotices.orcaChatHistory.reclaimed',
+        'perfNotices.oldTopoChats.reclaimed',
         'About {{size}} will be freed in the background.',
         {
           size: formatBytes(result.bytes)
@@ -165,7 +165,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
       toast.info(noneDeleted, { ...changeSetting, description })
     } else {
       toast.success(
-        translate('perfNotices.orcaChatHistory.deleted', 'Deleted {{count, number}} old chats', {
+        translate('perfNotices.oldTopoChats.deleted', 'Deleted {{count, number}} old chats', {
           count: result.deleted,
           defaultValue_one: 'Deleted {{count, number}} old chat'
         }),
@@ -175,7 +175,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
   }
 }
 
-export default function DeleteOldOrcaChatsDialog(): React.JSX.Element | null {
+export default function DeleteOldTopoChatsDialog(): React.JSX.Element | null {
   const t = useTranslate()
   const { previewId, chats, bytes } = useAppStore((state) => state.modalData)
   const closeModal = useAppStore((state) => state.closeModal)
@@ -187,7 +187,7 @@ export default function DeleteOldOrcaChatsDialog(): React.JSX.Element | null {
       <DialogContent surface="security" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle>
-            {t('perfNotices.orcaChatHistory.confirmTitle', 'Free up {{size}}?', {
+            {t('perfNotices.oldTopoChats.confirmTitle', 'Free up {{size}}?', {
               size: formatBytes(bytes)
             })}
           </DialogTitle>
@@ -195,12 +195,12 @@ export default function DeleteOldOrcaChatsDialog(): React.JSX.Element | null {
             <Trans
               i18n={i18n}
               defaults={t(
-                'perfNotices.orcaChatHistory.confirmDescription',
-                "Deletes {{count, number}} chats from workspaces you've already deleted. Orca will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay.",
+                'perfNotices.oldTopoChats.confirmDescription',
+                "Deletes {{count, number}} chats from workspaces you've already deleted. Topo will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay.",
                 {
                   count: chats,
                   defaultValue_one:
-                    "Deletes {{count, number}} chat from workspaces you've already deleted. Orca will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay."
+                    "Deletes {{count, number}} chat from workspaces you've already deleted. Topo will also delete them automatically from now on (you can turn it off in <settingsLink>Settings > Agents</settingsLink>). Chats in your current workspaces stay."
                 }
               )}
               components={{
@@ -229,7 +229,7 @@ export default function DeleteOldOrcaChatsDialog(): React.JSX.Element | null {
               void deleteOldChats(previewId)
             }}
           >
-            {t('perfNotices.orcaChatHistory.freeUpSpace', 'Free up space')}
+            {t('perfNotices.oldTopoChats.freeUpSpace', 'Free up space')}
           </Button>
         </DialogFooter>
       </DialogContent>

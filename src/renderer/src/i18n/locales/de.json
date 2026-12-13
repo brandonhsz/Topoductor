@@ -2013,7 +2013,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "Schlägt vor, Topo-Chats zusammen mit ihrem Arbeitsbereich zu löschen, wenn der Chatverlauf viel Speicherplatz belegt.",
           "label": "Umfangreicher Chatverlauf"
         },
@@ -25730,8 +25730,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "Chatverlauf: {{size}}",
-          "orcaChatHistoryTooltip": "Speicherplatz, den Topo auf {{host}} für seinen Chatverlauf belegt. Dazu gehören auch Chats aus Arbeitsbereichen, die du noch hast.",
+          "topoChatHistoryBadge": "Chatverlauf: {{size}}",
+          "topoChatHistoryTooltip": "Speicherplatz, den Topo auf {{host}} für seinen Chatverlauf belegt. Dazu gehören auch Chats aus Arbeitsbereichen, die du noch hast.",
           "updateFailed": "Die Einstellung konnte auf {{host}} nicht aktualisiert werden.",
           "recommended": "Empfohlen",
           "unsupported": "Aktualisiere Topo auf {{host}}, um diese Einstellung dort zu verwenden.",
@@ -34025,7 +34025,7 @@
     "hide": "Leiste ausblenden"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "Einstellung ansehen"
     },
     "hiddenTabs": {

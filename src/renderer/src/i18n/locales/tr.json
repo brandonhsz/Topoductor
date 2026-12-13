@@ -1835,7 +1835,7 @@
     },
     "notifications": {
       "perfNotices": {
-        "orcaChatHistory": {
+        "topoChatHistory": {
           "description": "Sohbet geçmişi çok yer kapladığında Topo sohbetlerini çalışma alanlarıyla birlikte silmeyi önerir.",
           "label": "Çok yer kaplayan sohbet geçmişi"
         },
@@ -25738,8 +25738,8 @@
       },
       "agents": {
         "deleteHistoryWithWorkspace": {
-          "orcaChatHistoryBadge": "Sohbet geçmişi: {{size}}",
-          "orcaChatHistoryTooltip": "Topo'nın {{host}} üzerinde sohbet geçmişi için kullandığı alan. Hâlâ var olan çalışma alanlarının sohbetleri de buna dâhil.",
+          "topoChatHistoryBadge": "Sohbet geçmişi: {{size}}",
+          "topoChatHistoryTooltip": "Topo'nın {{host}} üzerinde sohbet geçmişi için kullandığı alan. Hâlâ var olan çalışma alanlarının sohbetleri de buna dâhil.",
           "updateFailed": "{{host}} üzerindeki ayar güncellenemedi.",
           "recommended": "Önerilen",
           "unsupported": "Bu ayarı {{host}} üzerinde kullanmak için o bilgisayarda Topo’yı güncelleyin.",
@@ -33828,7 +33828,7 @@
     "retry": "Yeniden dene"
   },
   "perfNotices": {
-    "orcaChatHistory": {
+    "oldTopoChats": {
       "review": "Ayarı incele"
     },
     "hiddenTabs": {
