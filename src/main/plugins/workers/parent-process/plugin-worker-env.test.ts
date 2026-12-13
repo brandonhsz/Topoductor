@@ -88,11 +88,7 @@ describe('buildPluginWorkerEnv', () => {
     })
   })
 
-<<<<<<< HEAD
-  it('passes Windows profile folders so a worker can run the topo CLI', () => {
-=======
   it('passes Windows profile and ProgramData folders whatever the key casing', () => {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     const env = buildPluginWorkerEnv(
       {
         AppData: 'C:\\Users\\ada\\AppData\\Roaming',

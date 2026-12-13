@@ -98,12 +98,8 @@ export async function startMacOSNativeProviderSocket({
   isCurrent: (socketPath: string) => boolean
   providerProcess: MacOSProviderProcessOwner
 }): Promise<StartedMacOSProviderSocket> {
-<<<<<<< HEAD
-  const socketDirectory = mkdtempSync(join(tmpdir(), 'topo-computer-use-'))
-=======
   // Why: macOS caps socket paths at 104 bytes and TMPDIR can already exceed it (#63955).
-  const socketDirectory = mkdtempSync(join('/tmp', 'orca-computer-use-'))
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  const socketDirectory = mkdtempSync(join('/tmp', 'topo-computer-use-'))
   chmodSync(socketDirectory, 0o700)
   const socketPath = join(socketDirectory, 'provider.sock')
   const socketToken = randomUUID()

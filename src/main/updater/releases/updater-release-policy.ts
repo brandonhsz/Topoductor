@@ -1,10 +1,6 @@
 import { isDeepStrictEqual } from 'node:util'
-<<<<<<< HEAD
 import type { TopoCloudTeamPolicy } from '../../../shared/topo-profiles/topo-cloud-team-policy'
-=======
 import { isPerfPrereleaseAppVersion } from '../../../shared/app-lifecycle/identity/app-version'
-import type { OrcaCloudTeamPolicy } from '../../../shared/orca-profiles/orca-cloud-team-policy'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import type { UpdateCheckVariant } from '../lifecycle/updater-types'
 import { compareVersions, isPrereleaseVersion, isValidVersion } from './updater-fallback'
 import {

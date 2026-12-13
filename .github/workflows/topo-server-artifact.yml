@@ -136,12 +136,8 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
       - name: Start and pair on the runner
         if: steps.supported.outputs.supported == 'true'
-<<<<<<< HEAD:.github/workflows/topo-server-artifact.yml
         run: node config/scripts/topod-distribution/server-artifact/smoke-topod-server-artifact.mjs --archive "out/topo-server/topo-server-linux-${{ matrix.arch }}.tar.gz"
-=======
-        run: node config/scripts/orcad-distribution/server-artifact/smoke-orcad-server-artifact.mjs --archive "out/orca-server/orca-server-linux-${{ matrix.arch }}.tar.gz"
       - wait: pull-smoke-images
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:.github/workflows/orca-server-artifact.yml
       # Bare images with no Node, display, GTK or X11: the tarball's own runtime runs the smoke.
       - name: Start and pair on minimal images
         id: smoke

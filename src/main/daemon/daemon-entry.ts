@@ -70,11 +70,6 @@ async function main(): Promise<void> {
     logFilePath
   } = parseArgs(process.argv.slice(2))
   const startedAtMs = Date.now() - process.uptime() * 1000
-<<<<<<< HEAD
-  // Detached topo-terminal-host lives alongside daemon endpoints so PTYs survive JS daemon upgrades.
-  configureDetachedRustPtyHost(dirname(tokenPath))
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   // Keep the extracted AppImage generation alive after its launcher exits.
   void leaseAppImageGenerationForCurrentProcess()
   // The boot id lets a later boot read this record as gone even when another process reuses its pid.
@@ -95,7 +90,7 @@ async function main(): Promise<void> {
   const runtimeDir = dirname(tokenPath)
   const ownerFilePath = process.platform === 'linux' ? terminalHostOwnerFilePath(runtimeDir) : null
   startDaemonScopeDeathWatch({ daemonScope, ownerFilePath, log })
-  // Detached orca-terminal-host lives alongside daemon endpoints in its own scope so PTYs survive upgrades.
+  // Detached topo-terminal-host lives alongside daemon endpoints in its own scope so PTYs survive upgrades.
   const hostScopeController = createTerminalHostScopeController({
     daemonScope,
     ownerFilePath,

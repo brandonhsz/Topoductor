@@ -22,12 +22,8 @@ import { withCliRuntimeOnPath } from '../../../../shared/shell/command-resolutio
 import { withCliRuntimeOnPathAsync } from '../../../../shared/shell/command-resolution/node-cli-command-async-resolution'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 import { isValidEnvironmentVariableName } from '../../../../shared/shell/launch/environment-overlay'
-<<<<<<< HEAD
 import { prependTopoCliDirToChildPath } from '../../../cli/launchers/topo-cli-child-path'
-=======
 import { withSelectedCodexHomeForOtherAgent } from './structured-chat-codex-home-env'
-import { prependOrcaCliDirToChildPath } from '../../../cli/launchers/orca-cli-child-path'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { AGENT_HOOK_RUNTIME_ENV_KEYS } from '../../../ipc/pty/host-env/spawn-env-keys'
 import { REMOTE_RUNTIME_SELECTOR_ENV_KEYS } from '../../../ipc/pty/host-env/inherited-topo-identity-env'
 import { resolveStructuredWorkerIdentityForSession } from '../../orchestration/terminal-authority/structured-sessions/structured-worker-authority'

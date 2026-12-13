@@ -13,12 +13,7 @@ import { createAgentCliCachedLookup } from './agent-cli-cached-lookup'
 
 // Every released app reads this path, so the file must stay where it is.
 const LIST_URL =
-<<<<<<< HEAD
   'https://raw.githubusercontent.com/brandonhsz/Topoductor/main/src/main/agent-cli-update/agent-cli-model-requirements.json'
-const REFRESH_MS = 60 * 60_000
-=======
-  'https://raw.githubusercontent.com/stablyai/orca/main/src/main/agent-cli-update/agent-cli-model-requirements.json'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 const LIST_TIMEOUT_MS = 10_000
 
 // Agents an older app doesn't know are kept here and skipped on lookup, so the file can grow.

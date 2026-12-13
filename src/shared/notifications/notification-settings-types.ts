@@ -163,12 +163,9 @@ export type NotificationDispatchResult = {
     | 'blocked-by-system'
     | 'invalid-request'
     | 'already-read'
-<<<<<<< HEAD
+    | 'quiet-bot-reply'
   /** True only when macOS confirmed authorization, so the banner (and its 'system' sound) is trusted. */
   nativeBannerTrusted?: boolean
-=======
-    | 'quiet-bot-reply'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 export type NotificationDismissResult = {

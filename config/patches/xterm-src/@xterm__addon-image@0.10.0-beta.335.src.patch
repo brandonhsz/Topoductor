@@ -148,11 +148,7 @@ index 8fd39543118cd420e36c1614c1af370b6c7bbfbb..fcabb492ab1e21853f7c473f8c4d085e
    }
  
 diff --git a/src/ImageRenderer.ts b/src/ImageRenderer.ts
-<<<<<<< HEAD
-index 5854efaec1fdf9dfcb886023542998a563b6d2f2..279624773d4c5c892e3666174c2568bd28523e45 100644
-=======
 index 5854efaec1fdf9dfcb886023542998a563b6d2f2..ec6a87b434c538aa45a678d028cc31dcf8c4a25f 100644
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 --- a/src/ImageRenderer.ts
 +++ b/src/ImageRenderer.ts
 @@ -140,13 +140,19 @@ export class ImageRenderer extends Disposable implements IDisposable {
@@ -342,7 +338,7 @@ index 5854efaec1fdf9dfcb886023542998a563b6d2f2..ec6a87b434c538aa45a678d028cc31dc
      this._layers.set(layer, ctx);
      this.clearAll(layer);
 +    if (layer === 'bottom') {
-+      // Repaint the main renderer transparently over the newly inserted bottom layer (Topo #23871).
++      // Repaint the main renderer transparently over the newly inserted bottom layer (Orca #23871).
 +      this.refreshAll();
 +    }
    }

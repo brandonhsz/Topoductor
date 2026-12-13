@@ -51,9 +51,5 @@ export function googleDefaultAccountLine(
   if (accounts.length === 0) {
     return 'No Google account is connected on this computer.'
   }
-<<<<<<< HEAD
-  return `Couldn't read this computer's default Google account, so commands and automation rules without --account don't run. Pick one with \`topo google default --account <email>\`: ${accounts.join(', ')}.`
-=======
   return `Couldn't read this computer's default Google account, so commands and automation rules without --account don't run. Pick one with \`${resolveInvokedCliCommand()} google default --account <email>\`: ${accounts.join(', ')}.`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }

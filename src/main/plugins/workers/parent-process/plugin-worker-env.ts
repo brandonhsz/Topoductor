@@ -40,18 +40,13 @@ const WORKER_ENV_ALLOWLIST = [
   'PATHEXT',
   'PROCESSOR_ARCHITECTURE',
   'NUMBER_OF_PROCESSORS',
-  // Windows profile folders (paths, not credentials): the `orca` CLI finds the running app under %APPDATA%.
+  // Windows profile folders (paths, not credentials): the `topo` CLI finds the running app under %APPDATA%.
   'APPDATA',
   'LOCALAPPDATA',
-<<<<<<< HEAD
-  // The profile Topo runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
-  'TOPO_USER_DATA_PATH',
-=======
   // Windows OpenSSH exits at startup without %ProgramData%.
   'PROGRAMDATA',
-  // The profile Orca runs from (a path, not a credential), so a worker's `orca` CLI reaches this app.
-  'ORCA_USER_DATA_PATH',
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  // The profile Topo runs from (a path, not a credential), so a worker's `topo` CLI reaches this app.
+  'TOPO_USER_DATA_PATH',
   // The user's TLS trust settings (paths and a flag, not credentials), so corporate CAs verify
   // for Node and for the git, curl and Python requests children a worker runs.
   'NODE_EXTRA_CA_CERTS',

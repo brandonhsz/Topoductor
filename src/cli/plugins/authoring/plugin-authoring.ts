@@ -116,11 +116,7 @@ export const PLUGIN_AUTHORING_HANDLERS: Record<string, CommandHandler> = {
           ? [`  ${created.typeFiles.join(', ')} (generated typings, ignored by Git)`]
           : []),
         ...formatGrants(report),
-<<<<<<< HEAD
-        'Next: topo plugin dev load <dir>'
-=======
         `Next: ${resolveInvokedCliCommand()} plugin dev load <dir>`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       ].join('\n')
     )
   },

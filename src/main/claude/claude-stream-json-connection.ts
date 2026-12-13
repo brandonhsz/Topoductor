@@ -1,9 +1,5 @@
-<<<<<<< HEAD
 import { withTopoClaudeChatEntrypoint } from '../../shared/agent-launch/startup/claude-chat-entrypoint'
-=======
-import { withOrcaClaudeChatEntrypoint } from '../../shared/agent-launch/startup/claude-chat-entrypoint'
 import { loadClaudeAgentSdk } from './claude-agent-sdk-loader'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { claudeStartupAnswerObservation } from './child-process/claude-startup-answer-observation'
 import type { ProviderProcessSpawner } from '../provider-process/provider-process-spawn'
 import type * as ClaudeAgentSdk from '@anthropic-ai/claude-agent-sdk'
