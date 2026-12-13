@@ -153,25 +153,6 @@ function createClaudeAdapter(
     resolveLaunch: composeStructuredLaunch(
       CLAUDE_STRUCTURED_AGENT,
       structuredAgentLaunchSources(context),
-<<<<<<< HEAD
-      claudeStructuredLaunchPart({
-        resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
-        ...(deps.resolveClaudeCommand ? { resolveCommand: deps.resolveClaudeCommand } : {}),
-        resolveAuthPolicy: deps.resolveClaudeAuthPolicy,
-        attachmentDirectory: agentSessionAttachmentStoreRoot(deps.stateDirectory),
-        ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
-        ...(deps.nativeChatPromptSuggestions
-          ? { promptSuggestions: deps.nativeChatPromptSuggestions }
-          : {}),
-        ...(deps.resolveClaudeTopoMcp ? { resolveTopoMcp: deps.resolveClaudeTopoMcp } : {}),
-        ...(deps.resolveChatInstructions
-          ? { resolveSystemAppend: deps.resolveChatInstructions }
-          : {}),
-        ...(deps.resolveBrainInstructions
-          ? { resolveBrainAppend: deps.resolveBrainInstructions }
-          : {})
-      })
-=======
       withClaudeWorkspaceTrust(
         claudeStructuredLaunchPart({
           resolveLaunchArgs: () => deps.resolveLaunchArgs('claude'),
@@ -181,11 +162,17 @@ function createClaudeAdapter(
           ...(deps.claudeCliFlags ? { cliFlags: deps.claudeCliFlags } : {}),
           ...(deps.nativeChatPromptSuggestions
             ? { promptSuggestions: deps.nativeChatPromptSuggestions }
+            : {}),
+          ...(deps.resolveClaudeTopoMcp ? { resolveTopoMcp: deps.resolveClaudeTopoMcp } : {}),
+          ...(deps.resolveChatInstructions
+            ? { resolveSystemAppend: deps.resolveChatInstructions }
+            : {}),
+          ...(deps.resolveBrainInstructions
+            ? { resolveBrainAppend: deps.resolveBrainInstructions }
             : {})
         }),
         deps.workspaceTrust
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     ),
     ...(deps.resolveClaudeCommand ? { resolveClaudeCommand: deps.resolveClaudeCommand } : {}),
     ...(deps.claudeCliFlags ? { claudeCliFlags: deps.claudeCliFlags } : {}),

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../shared/agent-session/identity/orca-session-address'
+import { createTopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address'
 import { OrchestrationDb } from '../db/orchestration-db'
 import { acknowledgeWorkerDock, readWorkerDock } from './worker-dock-read'
 import { refreshWorkerDockActivity } from './worker-dock-activity'
@@ -8,13 +8,8 @@ import { subscribeWorkerDock } from './worker-dock-stream'
 // The strip's current-work rule: live work always; failures only while recent, unacknowledged,
 // not stopped by the owner, not replaced by a retry or follow-up and not on a completed task; unresolved or
 // unverified rows age out.
-<<<<<<< HEAD
-const session = '22222222-2222-4222-8222-222222222222'
+const session = createTopoSessionId(() => '22222222-2222-4222-8222-222222222222')
 const party = `topo_session_id:${session}`
-=======
-const session = createOrcaSessionId(() => '22222222-2222-4222-8222-222222222222')
-const party = `orca_session_id:${session}`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 const NOW = Date.parse('2026-11-23T12:00:00Z')
 const HOUR = 60 * 60_000
 let db: OrchestrationDb
@@ -32,18 +27,12 @@ function task() {
 }
 function dispatch(taskId = task(), followUpOf?: string) {
   const { dispatch: created } = db.createStartingWorkerDispatch({
-    creator: { kind: 'session', orcaSessionId: session },
+    creator: { kind: 'session', topoSessionId: session },
     maxDepth: 10,
     taskId,
     followUpOf,
     startOptions: { agent: 'codex' }
   })
-<<<<<<< HEAD
-  db.db
-    .prepare('UPDATE dispatch_contexts SET creator_topo_session_id = ? WHERE id = ?')
-    .run(session, created.id)
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   return created.id
 }
 /** Moves a dispatch to a lifecycle state last changed `ago` ms before now. */

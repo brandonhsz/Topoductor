@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-// Per-bot encrypted credential store for local Telegram bots (~/.topo/telegram/bots.enc).
-=======
 // Per-bot encrypted credential store for local Telegram bots.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { chmod, mkdir, readFile, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
@@ -70,13 +66,8 @@ export type TelegramBotCredentialInput = Omit<TelegramBotCredential, 'updatedAt'
 
 export type TelegramBotCredentialPatch = Partial<Omit<TelegramBotCredential, 'telegramBotId'>>
 
-<<<<<<< HEAD
-export function defaultTelegramCredentialStorePath(): string {
-  return join(homedir(), '.topo', 'telegram', 'bots.enc')
-=======
 export function defaultTelegramCredentialStorePath(userDataPath?: string): string {
   return join(connectorStateFolder('telegram', userDataPath), 'bots.enc')
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 function isEnoentError(error: unknown): boolean {

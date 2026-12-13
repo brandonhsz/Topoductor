@@ -196,19 +196,16 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         isEnabled: () => context.requireStore().getSettings().nativeChatInlineVisuals !== false
       },
       ...structuredAgentSettingGates(() => context.requireStore().getSettings()),
-<<<<<<< HEAD
       ...structuredAgentTopoMcpDeps(() => context.requireStore()),
       resolveChatInstructions: async (workspaceId, sessionId) =>
         getHarnessRunService()?.chatInstructions(workspaceId, sessionId) ?? null,
       resolveBrainInstructions: (workspaceId) =>
         brainLaunchInstructions(workspaceId, context.requireStore()),
-=======
       workspaceTrust: {
         workspaceTrustSettings: () => context.requireStore().getSettings(),
         workspaceTrustRepoDecision: (location) =>
           structuredChatWorkspaceTrustDecision(location, context.requireStore())
       },
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       launchAccountHome: (record, purpose) =>
         context.resolveStructuredAgentLaunchAccountHome(record, purpose),
       resolveSwitchAccountHome: (agent, record, permissionMode) =>

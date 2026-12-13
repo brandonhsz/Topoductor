@@ -8,13 +8,8 @@ import { windowsFsPath } from '../../wsl/filesystem/wsl-unc-drive-fs-path'
 import { readFile } from 'node:fs/promises'
 import type { WorkspaceHookOwner } from '../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import type { Repo } from '../../../shared/repository/repo-types'
-<<<<<<< HEAD
 import type { TopoHooks } from '../../../shared/workspace-setup/topo-yaml-hook-types'
-import { getEffectiveHooks, hasHooksFile, loadHooks } from '../../workspace-hooks/hooks'
-=======
-import type { OrcaHooks } from '../../../shared/workspace-setup/orca-yaml-hook-types'
 import { readHooksFileAsync } from '../../workspace-hooks/hooks'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { inspectWorkspaceHooks } from '../../workspace-hooks/workspace-hook-inspection'
 import {
   getEffectiveHooksFromConfig,
@@ -88,15 +83,9 @@ export class RuntimeRepositoryHooksCommands<TRepo extends WorkspaceHookOwner = R
         source: null
       }
     }
-<<<<<<< HEAD
-    const hasFile = hasHooksFile(repo.path)
-    const hooks = getEffectiveHooks(repo)
-    // A create's setup prompt shows the topo.yaml of the ref it checks out; unreadable falls back to the checkout.
-=======
     const { exists: hasFile, hooks: rawYamlHooks } = await readHooksFileAsync(repo.path)
     const hooks = getEffectiveHooksFromConfig(repo, rawYamlHooks)
-    // A create's setup prompt shows the orca.yaml of the ref it checks out; unreadable falls back to the checkout.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    // A create's setup prompt shows the topo.yaml of the ref it checks out; unreadable falls back to the checkout.
     const created =
       readCreateSourceHooks && options.createSource
         ? await readCreateSourceHooks(options.createSource)

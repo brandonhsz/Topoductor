@@ -55,50 +55,6 @@ function signInOwner({ caller }: Pick<RpcContext, 'caller'>): string {
   return rpcCallerOperationKey(caller)
 }
 
-<<<<<<< HEAD
-=======
-async function refreshExplicitProviderUsage(
-  rateLimits: RateLimitService | null,
-  provider: ExplicitUsageRefreshProvider
-): Promise<void> {
-  if (!rateLimits) {
-    return
-  }
-  if (provider === 'claude' || provider === 'codex') {
-    const state = await rateLimits.getState()
-    await Promise.all(
-      provider === 'claude'
-        ? [
-            rateLimits.refreshClaudeForTarget(state.claudeTarget, true),
-            rateLimits.fetchInactiveClaudeAccountsOnOpen(false, true)
-          ]
-        : [
-            rateLimits.refreshCodexForUser(state.codexTarget),
-            rateLimits.fetchInactiveCodexAccountsOnOpen()
-          ]
-    )
-    return
-  }
-  const byProvider: Record<
-    Exclude<ExplicitUsageRefreshProvider, 'claude' | 'codex'>,
-    () => Promise<unknown>
-  > = {
-    antigravity: async () => {
-      await rateLimits.refreshAntigravity({ allowDisabled: false })
-      void rateLimits.fetchInactiveAntigravityAccountsOnOpen(true).catch(() => {})
-    },
-    kimi: () => rateLimits.refreshKimi(),
-    grok: () => rateLimits.refreshGrok(),
-    cursor: () => rateLimits.refreshCursor(),
-    copilot: () => rateLimits.refreshCopilot(),
-    'opencode-go': () => rateLimits.refreshOpenCodeGo(),
-    zcode: () => rateLimits.refreshZcode(),
-    deepseek: () => rateLimits.refreshDeepSeek()
-  }
-  await byProvider[provider]()
-}
-
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 const ACCOUNT_METHOD_DEFINITIONS = [
   // Only the owning desktop pushes this host's account launch environment, including WSL.
   defineMethod({

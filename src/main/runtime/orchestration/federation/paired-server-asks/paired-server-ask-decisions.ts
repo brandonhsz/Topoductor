@@ -1,16 +1,8 @@
-<<<<<<< HEAD
-// A person's choice about a paired server: let its agents message agents here, or not. Allowing
-// admits every ask waiting behind the server's prompt; Not now (or turning it off) declines them and
-// every later one without asking again. An older phone's "Allow once" delivers that one message and
-// leaves the switch as it was; its always counts as allow, deny as Not now.
-import type { TopoRuntimeService } from '../../../topo-runtime'
-=======
 // A person's choice about a paired server: Allow once delivers that one ask and leaves the switch
 // unchanged; Always allow (or turning the switch on) admits every waiting ask and all future ones;
 // Not now (or an older client's deny) declines that one ask and leaves the switch unchanged so
 // later asks prompt again. Turning the switch off in Settings switches back to asking each time.
-import type { OrcaRuntimeService } from '../../../orca-runtime'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import type { TopoRuntimeService } from '../../../topo-runtime'
 import { runLifecycleWriteTransaction } from '../../db/lifecycle-write-transaction-runner'
 import {
   admitPairedServerCard,
@@ -20,9 +12,11 @@ import {
   reholdPairedServerAsk,
   setPairedServerAccess
 } from '../../db/federation/paired-server-asks-store'
+import { toSafeDisplayLine } from '../../../../../shared/text/display-text-safety'
 import { declineHeldPairedServerAsk } from './paired-server-ask-import'
 import { admitPairedServerAsksNow } from './paired-server-asks-loop'
 import { notifyPairedServerCardsChanged } from './paired-server-card-notices'
+import { pairedServerLabel } from './paired-server-display-name'
 
 // Asks explicitly approved via Allow once stay admitted even if the switch flips On -> Off before delivery commits.
 const onceApproved = new Set<string>()
@@ -30,10 +24,6 @@ const onceApproved = new Set<string>()
 export type PairedServerDecision = 'allow' | 'not_now' | 'once' | 'always' | 'deny'
 
 export type PairedServerRoute = { serverKey: string; environmentId: string }
-
-<<<<<<< HEAD
-const allows = (decision: Exclude<PairedServerDecision, 'once'>): boolean =>
-  decision === 'allow' || decision === 'always'
 
 /** The server's name as this computer's own catalog has it, for the decline its askers read. */
 export async function pairedServerName(
@@ -45,10 +35,10 @@ export async function pairedServerName(
     .then((server) => toSafeDisplayLine(pairedServerLabel(server).name))
     .catch(() => '')
   return name || 'this server'
-=======
-function writeDecision<T>(runtime: OrcaRuntimeService, fn: () => T): T {
+}
+
+function writeDecision<T>(runtime: TopoRuntimeService, fn: () => T): T {
   return runLifecycleWriteTransaction(runtime.getOrchestrationDb().db, 'paired_server_decision', fn)
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 /** Writes the switch choice and updates waiting asks in one write; `stillWaiting` refuses it when

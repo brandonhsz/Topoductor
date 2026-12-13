@@ -51,21 +51,8 @@ export async function appendFailedTurn(
     { fence, turnScope: AGENT_JOURNAL_THREAD_SCOPE }
   )
   await journal.appendItem(
-<<<<<<< HEAD
     { provider: 'topo', clientMessageId: `${name}-limit` },
-    {
-      kind: 'status',
-      ...agentSessionFailureWords(
-        agentSessionFailureFact('usageLimitReached', {
-          usageLimit: resetsAt === null ? {} : { resetsAt }
-        }),
-        { surface: 'row' }
-      )
-    },
-=======
-    { provider: 'orca', clientMessageId: `${name}-limit` },
     { kind: 'status', ...agentSessionFailureWords(failure, { surface: 'row' }) },
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     { fence, turnScope: { kind: 'turn', turnItemId: agentJournalItemKey(turn) } }
   )
 }
