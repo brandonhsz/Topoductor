@@ -1,15 +1,11 @@
 import type { Store } from '../../persistence/loading-store/store'
 import { loadHooksAsync } from '../../workspace-hooks/hooks'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
-import type { OrcaHooks, OrcaVmRecipe } from '../../../shared/workspace-setup/orca-yaml-hook-types'
+import type { TopoHooks, TopoVmRecipe } from '../../../shared/workspace-setup/topo-yaml-hook-types'
 import type { EphemeralVmRecipeDoctorResult } from '../../../shared/remote-runtime/ephemeral-vm-recipes/ephemeral-vm-recipes'
 import { listEphemeralVmRuntimes } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtime-store'
 import type { EphemeralVmRuntimeRecord } from '../../../shared/remote-runtime/ephemeral-vm-store/ephemeral-vm-runtimes'
 import { isFolderRepo, isGitRepoKind } from '../../../shared/repository/repo-kind'
-<<<<<<< HEAD
-import type { TopoVmRecipe } from '../../../shared/workspace-setup/topo-yaml-hook-types'
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import {
   EphemeralVmFailureError,
   ephemeralVmFailure,
@@ -19,13 +15,8 @@ import {
 export type EphemeralVmRecipeListResult = {
   status: 'ok' | 'error'
   repoPath: string | null
-<<<<<<< HEAD
   recipes: TopoVmRecipe[]
-  diagnostics: NonNullable<ReturnType<typeof loadHooks>>['environmentRecipeDiagnostics']
-=======
-  recipes: OrcaVmRecipe[]
-  diagnostics: OrcaHooks['environmentRecipeDiagnostics']
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  diagnostics: TopoHooks['environmentRecipeDiagnostics']
   message?: string
   messageCode?: string
   messageParams?: Record<string, string | number>
@@ -35,13 +26,8 @@ export type EphemeralVmRecipeCatalogEntry = {
   repoId: string
   repoName: string
   repoPath: string
-<<<<<<< HEAD
   recipes: TopoVmRecipe[]
-  diagnostics: NonNullable<ReturnType<typeof loadHooks>>['environmentRecipeDiagnostics']
-=======
-  recipes: OrcaVmRecipe[]
-  diagnostics: OrcaHooks['environmentRecipeDiagnostics']
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  diagnostics: TopoHooks['environmentRecipeDiagnostics']
 }
 
 export type RecipeRepoResult =
@@ -58,13 +44,8 @@ const RECIPE_CATALOG_READ_CONCURRENCY = 8
 export async function listRecipes(
   store: Store,
   repoId: string,
-<<<<<<< HEAD
   pluginRecipes: readonly TopoVmRecipe[] = []
-): EphemeralVmRecipeListResult {
-=======
-  pluginRecipes: readonly OrcaVmRecipe[] = []
 ): Promise<EphemeralVmRecipeListResult> {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   const repo = store.getRepo(repoId)
   if (!repo || isFolderRepo(repo)) {
     return failedRecipeList(null, ephemeralVmFailure('repoNotFound', { repoId }))
@@ -83,15 +64,9 @@ export async function listRecipes(
 
 export async function listRecipeCatalog(
   store: Store,
-<<<<<<< HEAD
   pluginRecipes: readonly TopoVmRecipe[] = []
-): EphemeralVmRecipeCatalogEntry[] {
-  return store
-=======
-  pluginRecipes: readonly OrcaVmRecipe[] = []
 ): Promise<EphemeralVmRecipeCatalogEntry[]> {
   const localGitRepos = store
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     .getRepos()
     .filter((repo) => isGitRepoKind(repo) && !isFolderRepo(repo) && !repo.connectionId)
   const entries = await mapWithConcurrency(
@@ -129,13 +104,8 @@ export async function getRuntimeRecipeContext(
 ): Promise<{
   runtime: EphemeralVmRuntimeRecord
   repoPath: string
-<<<<<<< HEAD
   recipe: TopoVmRecipe
-} {
-=======
-  recipe: OrcaVmRecipe
 }> {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   const runtime = listEphemeralVmRuntimes(userDataPath).find((entry) => entry.id === runtimeId)
   if (!runtime) {
     throw new EphemeralVmFailureError(ephemeralVmFailure('runtimeNotFound', { runtimeId }))
@@ -186,13 +156,8 @@ export async function getRuntimeRecipeContext(
 export async function resolveRecipeForRepo(
   repoPath: string,
   recipeId: string,
-<<<<<<< HEAD
   pluginRecipes: readonly TopoVmRecipe[] = []
-): TopoVmRecipe | null {
-=======
-  pluginRecipes: readonly OrcaVmRecipe[] = []
-): Promise<OrcaVmRecipe | null> {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+): Promise<TopoVmRecipe | null> {
   return (
     combineEphemeralVmRecipes(
       (await loadHooksAsync(repoPath))?.environmentRecipes ?? [],

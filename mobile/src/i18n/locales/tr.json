@@ -91,7 +91,6 @@
       "showDetails": "Ayrıntıları göster",
       "loading": "Ajan oturumları yükleniyor…",
       "showAllAgents": "Tüm ajanları göster",
-      "needsNewerOrca": "Ajan oturum geçmişi için daha yeni bir sürüm gerekiyor.",
       "needsNewerTopo": "Ajan oturum geçmişi için daha yeni bir sürüm gerekiyor."
     },
     "resumeTarget": {
@@ -590,16 +589,6 @@
       "greenLead": "CI başarılı:",
       "at": "commit"
     },
-    "orcaStop": {
-      "canContinue": "Bu konuşmada devam edebilirsiniz.",
-      "crash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo beklenmedik biçimde durdu.",
-      "quit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo kapatıldı.",
-      "reboot": "Bu yanıt sürerken {{machine}} yeniden başlatıldı.",
-      "rebootUnnamed": "Bu yanıt sürerken uzak sunucu yeniden başlatıldı.",
-      "remote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo durdu.",
-      "unnamedServer": "uzak sunucu",
-      "update": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo bir güncelleme için yeniden başlatıldı."
-    },
     "interruptedContinue": {
       "failed": "Bu sohbete devam edilemedi. Yeniden deneyin veya bir mesaj gönderin.",
       "explanation": "Devam ettiğinizde ajan önce son adımının tamamlanıp tamamlanmadığını kontrol eder."
@@ -734,7 +723,6 @@
       "notReportedMarker": "Bildirilmedi",
       "moreModels": "Daha fazla model",
       "fewerModels": "Daha az model",
-      "permissionModesNeedNewerOrca": "Buradaki tüm sohbetler aynı izinleri kullanır. Her sohbet için mod seçmek daha yeni bir sürüm gerektirir.",
       "legacyTag": "Eski",
       "permissionModesNeedNewerTopo": "Buradaki tüm sohbetler aynı izinleri kullanır. Her sohbet için mod seçmek daha yeni bir sürüm gerektirir."
     },
@@ -1030,8 +1018,6 @@
         "tools_one": "{{count}} araç",
         "tools_other": "{{count}} araç",
         "waitingForSignIn": "Oturum açılması bekleniyor…",
-        "orcaRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
-        "orcaChanged": "Değiştirildi: sonraki mesajda yeniden başlar",
         "topoRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
         "topoChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
       },
@@ -1071,7 +1057,6 @@
       "pasteHint": "Tarayıcı yüklenmeyen bir sayfaya yönlendiğinde adresi kopyalayıp buraya yapıştırın.",
       "manage": "MCP sunucularını yönet",
       "stillFailing": "Yeniden bağlandıktan sonra hâlâ başarısız.",
-      "needsNewerOrca": "MCP sunucularını burada yönetmek için {{host}} üzerindeki Topo'yı güncelleyin.",
       "pasteHintCopyLink": "Tarayıcı otomatik olarak açılamadı. “Bağlantıyı kopyala” düğmesine dokunun, bağlantıyı tarayıcınızda açın, ardından son adresi buraya yapıştırın.",
       "needsNewerTopo": "MCP sunucularını burada yönetmek için {{host}} üzerindeki Topo'yı güncelleyin."
     },
@@ -1791,7 +1776,6 @@
       "connectTitle": "Jira hesabını bağla",
       "connectMessage": "Sana atanan Jira kayıtlarına göz at ve doğrudan Görevler’den çalışmaya başla.",
       "connect": "Jira’yı bağla",
-      "needsNewerOrca": "Jira için daha yeni bir sürüm gerekiyor.",
       "needsNewerTopo": "Jira için daha yeni bir sürüm gerekiyor."
     },
     "markdownBlocks": {
@@ -1845,7 +1829,6 @@
       "loadingProjects": "Projeler yükleniyor…",
       "newWorkspace": "Yeni çalışma alanı",
       "create": "Oluştur",
-      "branchChoiceNeedsNewerOrca": "Dal seçmek daha yeni bir sürüm gerektirir.",
       "noProjectsYet": "Henüz proje yok",
       "branchChoiceNeedsNewerTopo": "Dal seçmek daha yeni bir sürüm gerektirir."
     },
@@ -2571,7 +2554,6 @@
       "downloading": "İndiriliyor: {{bytes}} / {{total}}",
       "loadFailed": "Medya yüklenemedi",
       "loading": "Medya yükleniyor…",
-      "needsNewerOrca": "Medya önizlemesi daha yeni bir sürüm gerektirir.",
       "updateRequired": "Bu çalışma alanındaki medyaları oynatmak için Topo Mobile'ı güncelleyin",
       "unsupportedCodec": "Bu medya dosyası oynatılamıyor. Codec'i bu cihazda desteklenmiyor olabilir.",
       "needsNewerTopo": "Medya önizlemesi daha yeni bir sürüm gerektirir."
@@ -2643,7 +2625,6 @@
       "openFailed": "Bu PDF açılamadı",
       "opening": "PDF açılıyor…",
       "updateRequired": "PDF'leri açmak için Topo Mobile'ı güncelleyin",
-      "needsNewerOrca": "PDF açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda PDF açabilen bir uygulama yok",
       "needsNewerTopo": "PDF açmak daha yeni bir sürüm gerektirir."
     },
@@ -2652,7 +2633,6 @@
       "updateRequired": "Office belgelerini açmak için Topo Mobile'ı güncelleyin",
       "opening": "Belge açılıyor…",
       "open": "Belgeyi aç",
-      "needsNewerOrca": "Office belgelerini açmak daha yeni bir sürüm gerektirir.",
       "noViewer": "Bu telefonda bu belgeyi açabilen bir uygulama yok",
       "tooLarge": "256 MB’tan büyük dosyalar telefonda açılamaz",
       "attachmentNeedsUpdate": "Sohbet eklerini başka bir uygulamada açmak için Topo Mobile'ı güncelleyin.",
@@ -2696,7 +2676,6 @@
       "showFor": "Otomasyonları gösterilecek masaüstü",
       "toggleFailed": "{{name}} güncellenemedi",
       "pairComputer": "Otomasyonları görüntülemek ve çalıştırmak için bir masaüstü bilgisayarla eşleştirin.",
-      "needsNewerOrca": "Otomasyonlar için daha yeni bir sürüm gerekiyor.",
       "loading": "Otomasyonlar yükleniyor…",
       "needsNewerTopo": "Otomasyonlar için daha yeni bir sürüm gerekiyor."
     },
@@ -2771,7 +2750,6 @@
         "items_other": "{{count}} öğe"
       },
       "pairComputer": "Botları burada görmek için bir bilgisayarı eşleştirin.",
-      "needsNewerOrca": "Botlar için daha yeni bir sürüm gerekiyor.",
       "search": "Botlarda ara",
       "filterNeedsYou": "Yalnızca sizi bekleyenler",
       "filterPaused": "Duraklatılanlar",
@@ -2809,7 +2787,6 @@
       "updateStepsServiceManager": "Paket yöneticisi veya hizmet yöneticisiyle güncelleyin.",
       "updateStepsSourceCheckout": "Kaynak kodun bulunduğu Git çalışma kopyasından güncelleyin.",
       "updateStepsServer": "Sunucuda Topo’yı güncelleyip yeniden başlatın.",
-      "orcaVersion": "Topo sürümü",
       "computerNotFound": "Bu bilgisayar bu telefonda bulunmuyor.",
       "editComputer": "Sunucuyu düzenle",
       "removeComputer": "Sunucuyu kaldır",
@@ -2843,13 +2820,11 @@
       "updatingTo": "{{version}} sürümüne güncelleniyor…",
       "hide": "Gizle",
       "version": "Sürüm",
-      "updateOrca": "Topo'yı güncelle",
       "restarting": "{{host}} üzerinde Topo yeniden başlatılıyor…",
       "notBack": "{{host}} henüz yeniden bağlanmadı",
       "mayStillInstall": "Kurulum hâlâ sürüyor olabilir.",
       "checkAgain": "Yeniden kontrol et",
       "couldntUpdate": "Güncellenemedi",
-      "restartOrca": "Topo'yı yeniden başlat",
       "downloading": "İndiriliyor",
       "percent": "%{{percent}}",
       "download": "İndir",
@@ -3634,7 +3609,6 @@
     },
     "contentRow": {
       "dismissCreationWarning": "Çalışma alanı oluşturma uyarısını kapat",
-      "setupNeedsNewerOrca": "Kurulum onaylandı. Burada çalıştırmak daha yeni bir sürüm gerektirir.",
       "dismissSetupUpdateNotice": "Güncelleme bildirimini kapat",
       "setupNeedsNewerTopo": "Kurulum onaylandı. Burada çalıştırmak daha yeni bir sürüm gerektirir."
     },
@@ -3654,7 +3628,6 @@
       "reviewNotesLoadFailed": "İnceleme notları yüklenemedi",
       "commitLoadFailed": "Bu commit yüklenemedi",
       "commitDiffUnavailable": "Commit diff’i kullanılamıyor",
-      "needsNewerOrca": "İnceleme için daha yeni bir sürüm gerekiyor.",
       "needsNewerTopo": "İnceleme için daha yeni bir sürüm gerekiyor."
     },
     "diffReviewQueue": {
@@ -3972,7 +3945,6 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "Kaydetmek için çok uzun.",
       "terminalCommand": "Terminal Komutu",
-      "longerPromptsNeedNewerOrca": "Bu bilgisayar için çok uzun. Daha uzun istemler daha yeni bir sürüm gerektirir.",
       "longerPromptsNeedNewerTopo": "Bu bilgisayar için çok uzun. Daha uzun istemler daha yeni bir sürüm gerektirir."
     },
     "quickCommandLaunch": {
@@ -4259,7 +4231,6 @@
       "cannotRunHere": "Topo bu ajanı burada bir sohbette çalıştıramıyor.",
       "capacity": "Bu sohbeti çalıştıran bilgisayardaki Topo istek sınırına ulaştı. O bilgisayarda Topo'yı güncelleyip yeniden deneyin.",
       "chatNotFound": "Topo'da bu sohbet bulunamadı.",
-      "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Topo sürümüyle kaydedilmiş.",
       "clearAfterAnswer": "Ajanın sorusuna veya onay isteğine yanıt verin, ardından /clear komutunu çalıştırın.",
       "clearAfterRetry": "Önceki mesajınızı yeniden göndermeyi deneyin, ardından /clear komutunu çalıştırın.",
       "clearAfterSending": "Önceki mesajınız hâlâ gönderiliyor. Gönderildikten sonra /clear komutunu çalıştırın.",
@@ -4310,7 +4281,6 @@
       "restartFailed": "Ajan yeniden başlatılamadı.",
       "runClearWhenDone": "Tamamlandığında /clear komutunu çalıştırın.",
       "runCompactWhenDone": "Tamamlandığında /compact komutunu çalıştırın.",
-      "savedByNewerOrca": "Sohbetler daha yeni bir Topo sürümüyle kaydedildi.",
       "sendOutcomeLost": "Topo mesajınızın ajana ulaştığını doğrulayamadı. Sohbeti kontrol edip gerekirse yeniden gönderin.",
       "settleEarlierMessage": "Önceki mesajınızın iletilmesini bekleyin veya yeniden deneyin.",
       "shortenMessage": "Kısaltın veya bölün, ardından yeniden gönderin.",
@@ -4323,8 +4293,6 @@
       "turnActive": "Ajan hâlâ yanıt veriyor.",
       "unreachable": "Topo ajana ulaşamadı.",
       "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir Topo sürümü gerektiriyor. Oradaki Topo'yı güncelleyip tekrar deneyin.",
-      "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Topo'yı güncelleyin.",
-      "updateOrcaToOpenChat": "Açmak için Topo'yı güncelleyin.",
       "waitForBackgroundTasks": "Arka plan görevlerinin tamamlanmasını bekleyin.",
       "waitForCommand": "/compact veya /clear işleminin tamamlanmasını bekleyin.",
       "waitForStart": "Ajanın başlatılmasının tamamlanmasını bekleyin.",
@@ -4426,9 +4394,6 @@
       "asks": "Sorular",
       "allowTool": "{{tool}} aracına izin verilsin mi?"
     },
-    "orcaCommands": {
-      "desktopOnly": "Masaüstü uygulamasında kullanılabilir"
-    },
     "browserProfile": {
       "default": "Varsayılan",
       "title": "Profil",
@@ -4459,7 +4424,6 @@
       "outsideWorkspace": "Bu dosya çalışma alanının dışında. Görüntülemek için masaüstü uygulamasında açın."
     },
     "linkActionSheet": {
-      "openInOrca": "Topo tarayıcısında aç",
       "openInBrowser": "Sistem tarayıcısında aç",
       "copyLink": "Bağlantıyı kopyala",
       "openInTopo": "Topo tarayıcısında aç"
@@ -4632,7 +4596,6 @@
       "loadFailed": "İletim ayarları yüklenemedi. Yeniden denemek için bu ekranı tekrar açın.",
       "saveFailed": "İletim ayarları kaydedilemedi. Yeniden deneyin.",
       "updateDesktopHint": "Bu telefonda bildirim almak için güncel bir sunucuyla eşleştirin.",
-      "needsNewerOrca": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir.",
       "needsNewerTopo": "Bu telefondaki bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationDisplayTest": {
@@ -4659,7 +4622,6 @@
       "noToken": "Bu telefonda kullanılabilir anlık bildirim belirteci yok.",
       "registrationPending": "Bu masaüstünde anlık bildirim kaydı henüz hazır değil. Kısa süre sonra tekrar deneyin.",
       "liveFallbackScheduled": "{{reason}} Yerel test planlandı. Bildirimi kontrol edin. Topo çalışır ve bağlı durumdayken canlı uyarılar alınabilir.",
-      "needsNewerOrca": "Anlık bildirimler daha yeni bir sürüm gerektirir.",
       "needsNewerTopo": "Anlık bildirimler daha yeni bir sürüm gerektirir."
     },
     "notificationSettingsScreen": {
@@ -4883,7 +4845,6 @@
       "regenerateHint": "Yeniden oluşturmak için mesajı temizleyin.",
       "reconnectingToComputer": "Yeniden bağlanılıyor…",
       "noChanges": "Değişiklik yok",
-      "stageAllNeedsNewerOrca": "Tüm değişiklikleri hazırlamak için daha yeni bir sürüm gerekiyor. Hiçbir şey hazırlanmadı.",
       "stageAllNeedsNewerTopo": "Tüm değişiklikleri hazırlamak için daha yeni bir sürüm gerekiyor. Hiçbir şey hazırlanmadı."
     },
     "createPrAction": {
@@ -5023,7 +4984,6 @@
     },
     "loaders": {
       "loadFailed": "Kaynak kontrolü yüklenemedi",
-      "needsNewerOrca": "Kaynak kontrolü için daha yeni bir sürüm gerekiyor.",
       "needsNewerTopo": "Kaynak kontrolü için daha yeni bir sürüm gerekiyor."
     },
     "modals": {
@@ -5503,7 +5463,6 @@
     },
     "listSurface": {
       "connectLinearButton": "Linear'ı bağla",
-      "needsNewerOrca": "Görevler için daha yeni bir sürüm gerekiyor.",
       "connectLinearMessage": "Doğrudan Görevler bölümünden size atanan Linear sorunlarına göz atın ve üzerlerinde çalışmaya başlayın.",
       "connectLinearTitle": "Linear hesabınızı bağlayın",
       "jiraStatusFailed": "Jira durumu okunamadı",
@@ -5623,11 +5582,9 @@
       "projectSubtitle": "GitHub Projesi · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull request",
       "reopenItem": "Öğeyi yeniden aç",
-      "repositoryNotInOrca": "Repository Topo'da değil",
       "status": "Durum",
       "type": "Tür",
       "workspaceCreationRequirement": "Çalışma alanları yalnızca GitHub sorunlarından ve pull request'lerinden oluşturulabilir.",
-      "notInOrca": "Topo'da değil",
       "cloneTo": "{{host}} üzerine klonla",
       "chooseItsFolder": "Klasörünü seç…",
       "repositoryNotInTopo": "Repository Topo'da değil",
@@ -5891,7 +5848,6 @@
       "serverNeedsUpdate": "Bu sunucunun önce Topo güncellemesi alması gerekiyor. Bunun yerine Jira’yı Topo masaüstünden bağla."
     },
     "github": {
-      "needsNewerOrca": "GitHub öğelerini düzenlemek için daha yeni bir sürüm gerekiyor.",
       "repositoryServer": "bu depoyu çalıştıran sunucu",
       "needsNewerTopo": "GitHub öğelerini düzenlemek için daha yeni bir sürüm gerekiyor."
     },
@@ -6212,8 +6168,6 @@
       "reset": "Sıfırla",
       "done": "Tamam",
       "noMatchingRuns": "Eşleşen çalıştırma yok",
-      "needsNewerOrca": "Otomasyonları burada çalıştırmak için gerekli",
-      "agentVerificationNeedsNewerOrca": "Bu projenin ajanlarını denetlemek daha yeni bir sürüm gerektirir.",
       "once": "Bir kez",
       "needsNewerTopo": "Otomasyonları burada çalıştırmak için gerekli",
       "agentVerificationNeedsNewerTopo": "Bu projenin ajanlarını denetlemek daha yeni bir sürüm gerektirir."
@@ -6562,7 +6516,6 @@
       "reorder": "Yeniden sırala…"
     },
     "list": {
-      "updateOrcaOn": "{{host}} üzerindeki Topo'yı güncelle",
       "cantReach": "{{host}} yanıt vermiyor. Yeniden bağlandığında botları görünür.",
       "noBotsYet": "Henüz bot yok.",
       "offline": "Çevrimdışı",
@@ -6780,8 +6733,6 @@
       "postAs": {
         "title": "Şu adla yayımla",
         "changeOn": "{{host}} üzerinde değiştir",
-        "orcaUser": "Topo kullanıcısı",
-        "viaOrca": "{{name}} (Topo aracılığıyla)",
         "sample": "Ardından yayına alın",
         "linePlain": "Topo’dan bir Slack ileti dizisini yanıtladığınızda {{name}} olarak paylaşılır.",
         "approve": "Slack’te onayla",
@@ -7098,7 +7049,6 @@
         "self": "Kendi sunucunuzda",
         "selfNote": "Kendi Google uygulamanız.",
         "topo": "Topo’da barındırılıyor",
-        "orcaNote": "Google ile oturum açın.",
         "soon": "Yakında",
         "topoNote": "Google ile oturum açın."
       },
@@ -7189,11 +7139,9 @@
       "unreachableSingle": "{{name}} ile bağlantı kurulamadı. Orada Topo’nın çalıştığından emin olun ve yeniden deneyin.",
       "workspaceUnavailable": "Bu sohbetin çalışma alanı artık {{name}} üzerinde kullanılamıyor.",
       "workspaceUnavailableUnnamed": "Bu sohbetin çalışma alanı artık bilgisayarınızda kullanılamıyor.",
-      "updateOrca": "Topo’yı güncelle",
       "openRequestFailed": "İstek açılamadı",
       "botNotFound": "Bot bulunamadı",
       "openOn": "{{name}} öğesini şurada aç",
-      "needsNewerOrca": "Bu bağlantıyı açmak daha yeni bir sürüm gerektirir.",
       "itemNotOpened": "Bu açılamıyor",
       "itemNotOwner": "Bu iş, sahibinin Topo’sında izleniyor. Yalnızca ajanın sahibi açabilir.",
       "itemMissing": "O öğe bu bilgisayarda yok.",
@@ -7225,7 +7173,6 @@
       "deleteBot": "Botu sil…",
       "accountChecking": "Kontrol ediliyor…",
       "signedOut": "Topo oturumu kapatıldı",
-      "orcaAccount": "Topo hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "pathCopied": "Yol kopyalandı",
@@ -7399,7 +7346,6 @@
       "remoteShortened": "Kısaltıldı. Yanıtın tamamı {{computer}} üzerinde.",
       "needsLocalBot": "Bu grubun bu bilgisayarda en az bir botu olmalı.",
       "remoteOnComputer": "Başka bilgisayarlardaki botları eklemek veya kaldırmak için {{host}} üzerinde Topo’yı açın.",
-      "peerNeedsNewerOrca": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor.",
       "stoppedBeforeReply": "Yanıt vermeden önce durduruldu",
       "noReply": "Yanıt vermeden sona erdi",
       "peerNeedsNewerTopo": "Botlarını bir gruba eklemek için daha yeni bir sürüm gerekiyor."
@@ -7427,7 +7373,6 @@
       },
       "blank": "Boş bot",
       "blankLine": "İlk sohbette bota görevini anlatın.",
-      "byOrca": "{{category}} · Topo tarafından hazırlandı",
       "originTemplateNamed": "{{template}} şablonundan",
       "noMatch": "“{{query}}” ile eşleşen şablon yok",
       "pr-review": {
@@ -8295,7 +8240,6 @@
       },
       "copiedKey": "Anahtar kopyalandı",
       "back": "Webhook'lara dön",
-      "needsNewerOrca": "Webhook'lar daha yeni bir sürüm gerektirir.",
       "startsAutomation": "“{{automation}}” · {{results}}",
       "needsNewerTopo": "Webhook'lar daha yeni bir sürüm gerektirir."
     },
@@ -8499,7 +8443,6 @@
       "valueNew": "Yeni değer",
       "valueSaved": "Kaydedildi",
       "hostMcpServers": "MCP sunucularınız",
-      "signInNeedsNewerOrca": "Uygulamalarda oturum açmak daha yeni bir sürüm gerektirir.",
       "lostLogin": "Kayıtlı oturum açma bilgisi veya anahtar eksik",
       "signInNeedsNewerTopo": "Uygulamalarda oturum açmak daha yeni bir sürüm gerektirir."
     },
@@ -8556,7 +8499,6 @@
       "makeNew": "Bunun yerine yeni bir bot oluştur",
       "update": "{{bot}} botunu güncelle",
       "updateDraft": "{{app}} içindeki {{name}} kaynağına eklenen yenilikleri aktarın.",
-      "needsNewerOrca": "Bot içe aktarmak daha yeni bir sürüm gerektirir.",
       "needsNewerTopo": "Bot içe aktarmak daha yeni bir sürüm gerektirir."
     },
     "saveFailed": "Kaydedilemedi",
@@ -9089,7 +9031,6 @@
       "botsOffOn": "{{host}} üzerinde botlar kapalı",
       "updateDesktopFirst": "Önce {{host}} üzerinde Topo’yı güncelleyin",
       "checking": "Kontrol ediliyor…",
-      "longerPurposeNeedsNewerOrca": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin.",
       "agentAsked": "{{bot}}, {{agent}} ajanını istedi.",
       "agentAskedUnavailableOn": "{{bot}}, {{agent}} ajanını istedi ancak {{computer}} bu ajanı çalıştıramıyor.",
       "longerPurposeNeedsNewerTopo": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin."
@@ -9286,8 +9227,6 @@
     "signIn": "Oturum aç",
     "projectsOnly": "Yalnızca {{projects}}",
     "moreFor": "{{name}} için diğer işlemler",
-    "moveToOrca": "Topo'ya taşı",
-    "copyToOrca": "Topo'ya kopyala",
     "signInAgain": "Yeniden oturum aç",
     "signOut": "Oturumu kapat",
     "workspaces": "Çalışma alanları",

@@ -215,14 +215,13 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
             now: () => Date.now(),
             wasRead: announced.wasRead,
             repliesInSlack: (sessionId) => sessionRepliesInSlack(store, sessionId),
-<<<<<<< HEAD
             requestDockAttention: () => {
               requestDockAttention({
                 platform: process.platform,
                 window: findActiveWindow(),
                 dock: app.dock
               })
-=======
+            },
             isBotSession: (request) => {
               if (request.surface !== 'agent-session') {
                 return false
@@ -239,7 +238,6 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
               return [request.structuredOrigin?.scope.workspaceId, request.worktreeId].some(
                 (id) => id !== undefined && botLookup.byHome(physicalWorkspaceOf(id)) !== null
               )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
             },
             reserveNative: (request) => {
               if (!request.notificationId || (!request.paneKey && !request.worktreeId)) {

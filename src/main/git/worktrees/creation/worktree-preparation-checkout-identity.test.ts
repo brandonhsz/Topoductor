@@ -31,13 +31,8 @@ describe('prepared checkout identity guard when .git is missing', () => {
     }
   })
 
-<<<<<<< HEAD
-  async function setupPreparedWorktree() {
-    const root = await mkdtemp(join(tmpdir(), 'topo-prep-identity-'))
-=======
   async function setupRepo() {
-    const root = await realpath(await mkdtemp(join(tmpdir(), 'orca-prep-identity-')))
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    const root = await realpath(await mkdtemp(join(tmpdir(), 'topo-prep-identity-')))
     tempDirs.push(root)
     const repo = join(root, 'repo')
     await mkdir(join(repo, 'src'), { recursive: true })
@@ -48,7 +43,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     await writeFile(join(repo, 'src', 'app.ts'), 'export const value = 1\n')
     execFileSync('git', ['add', 'README.md', 'src/app.ts'], { cwd: repo })
     execFileSync('git', ['commit', '-m', 'init'], { cwd: repo })
-    await mkdir(join(root, '.orca-preparing'), { recursive: true })
+    await mkdir(join(root, '.topo-preparing'), { recursive: true })
     return { root, repo }
   }
 
@@ -59,10 +54,6 @@ describe('prepared checkout identity guard when .git is missing', () => {
       '.topo-preparing',
       `${process.pid}-11111111-1111-4111-8111-111111111111`
     )
-<<<<<<< HEAD
-    await mkdir(join(root, '.topo-preparing'), { recursive: true })
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     execFileSync('git', ['worktree', 'add', '--detach', prepared], { cwd: repo })
     const reason = createWorktreePreparationLockReason('session-1')
     await lockWorktreePreparation(prepared, reason, {})

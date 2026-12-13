@@ -80,10 +80,6 @@ export async function resumeEphemeralVmWorkspace(
       lifecycleLastError: ephemeralVmFailureFromError(error)
     })
   }
-<<<<<<< HEAD
-  const recipeContext = getRuntimeRecipeContext(store, userDataPath, runtime.id)
-  if (lostContact && runtime.connectionMode === 'topo-server' && !recipeContext.recipe.resume) {
-=======
   const recipeContext = await getRuntimeRecipeContext(store, userDataPath, runtime.id)
   const latest = readRuntime()
   if (
@@ -94,8 +90,7 @@ export async function resumeEphemeralVmWorkspace(
   ) {
     return latest?.id === runtime.id ? latest : null
   }
-  if (lostContact && runtime.connectionMode === 'orca-server' && !recipeContext.recipe.resume) {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  if (lostContact && runtime.connectionMode === 'topo-server' && !recipeContext.recipe.resume) {
     // Nothing can restart this VM, and only the user can tell whether it is gone. Retry the
     // server now, and say what is left; the record and the workspace stay as they are.
     if (runtime.runtimeEnvironmentId) {

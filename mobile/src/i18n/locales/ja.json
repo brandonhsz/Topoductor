@@ -77,7 +77,6 @@
       "showDetails": "詳細を表示",
       "loading": "Agent セッションを読み込み中…",
       "showAllAgents": "すべての Agent を表示",
-      "needsNewerOrca": "Agent セッション履歴を使用するには Topo の更新が必要です。",
       "missingResumeId": "このセッションには再開用の ID がありません。",
       "noSearchResults": "検索に一致するセッションはありません。",
       "noSessions": "Agent セッションはありません",
@@ -590,16 +589,6 @@
       "greenLead": "CI 成功:",
       "at": "コミット"
     },
-    "orcaStop": {
-      "canContinue": "この会話で続行できます。",
-      "crash": "この応答の途中で、{{machine}} の Topo が予期せず停止しました。",
-      "quit": "この応答の途中で、{{machine}} の Topo が終了しました。",
-      "reboot": "この応答の処理中に {{machine}} が再起動しました。",
-      "rebootUnnamed": "この応答の処理中にリモートサーバーが再起動しました。",
-      "remote": "この応答の途中で、{{machine}} の Topo が停止しました。",
-      "unnamedServer": "リモートサーバー",
-      "update": "この応答の途中で、{{machine}} の Topo がアップデートのため再起動しました。"
-    },
     "interruptedContinue": {
       "failed": "このチャットを続行できませんでした。もう一度試すか、メッセージを送信してください。",
       "explanation": "続行すると、Agent はまず最後の手順が完了したかどうかを確認します。"
@@ -740,7 +729,6 @@
       "notReportedMarker": "未報告",
       "moreModels": "その他のモデル",
       "fewerModels": "表示を減らす",
-      "permissionModesNeedNewerOrca": "ここではすべてのチャットが同じ権限を使います。チャットごとにモードを選ぶには新しいバージョンが必要です。",
       "legacyTag": "レガシー",
       "permissionModesNeedNewerTopo": "ここではすべてのチャットが同じ権限を使います。チャットごとにモードを選ぶには新しいバージョンが必要です。"
     },
@@ -1447,8 +1435,6 @@
         "tools_other": "{{count}} 個のツール",
         "waitingForSignIn": "サインイン待ち…",
         "tools_one": "{{count}} 個のツール",
-        "orcaRemoved": "削除済み: 次のメッセージで再起動します",
-        "orcaChanged": "変更済み: 次のメッセージで再起動します",
         "topoRemoved": "削除済み: 次のメッセージで再起動します",
         "topoChanged": "変更済み: 次のメッセージで再起動します"
       },
@@ -1488,7 +1474,6 @@
       "pasteHint": "ブラウザーが読み込めないページに移動したら、そのアドレスをコピーしてここに貼り付けてください。",
       "manage": "MCP サーバーを管理",
       "stillFailing": "再接続後も失敗しています。",
-      "needsNewerOrca": "ここで MCP サーバーを管理するには、{{host}} の Topo を更新してください。",
       "pasteHintCopyLink": "ブラウザを自動で開けませんでした。「リンクをコピー」をタップしてブラウザで開き、最終的なアドレスをここに貼り付けてください。",
       "needsNewerTopo": "ここで MCP サーバーを管理するには、{{host}} の Topo を更新してください。"
     },
@@ -1787,7 +1772,6 @@
       "connectTitle": "Jira アカウントを接続",
       "connectMessage": "割り当てられた Jira 課題をタスクから直接閲覧して作業を始められます。",
       "connect": "Jira を接続",
-      "needsNewerOrca": "Jira を使用するには Topo の更新が必要です。",
       "needsNewerTopo": "Jira を使用するには Topo の更新が必要です。"
     },
     "markdownBlocks": {
@@ -1841,7 +1825,6 @@
       "note": "注記",
       "notePlaceholder": "メモを書く",
       "workspaceName": "ワークスペース名",
-      "branchChoiceNeedsNewerOrca": "ブランチを選ぶには新しいバージョンが必要です。",
       "noProjectsYet": "まだプロジェクトがありません",
       "branchChoiceNeedsNewerTopo": "ブランチを選ぶには新しいバージョンが必要です。"
     },
@@ -2567,7 +2550,6 @@
       "downloading": "ダウンロード中（{{bytes}} / {{total}}）",
       "loadFailed": "メディアを読み込めませんでした。",
       "loading": "メディアを読み込んでいます…",
-      "needsNewerOrca": "メディアのプレビューには新しいバージョンが必要です。",
       "updateRequired": "このワークスペースでメディアを再生するには Topo Mobile を更新してください",
       "unsupportedCodec": "このメディアファイルを再生できません。コーデックがこのデバイスに対応していない可能性があります。",
       "needsNewerTopo": "メディアのプレビューには新しいバージョンが必要です。"
@@ -2639,7 +2621,6 @@
       "openFailed": "この PDF を開けませんでした",
       "opening": "PDF を開いています…",
       "updateRequired": "PDF を開くには Topo Mobile を更新してください。",
-      "needsNewerOrca": "PDF を開くには新しいバージョンが必要です。",
       "noViewer": "この端末には PDF を開けるアプリがありません",
       "needsNewerTopo": "PDF を開くには新しいバージョンが必要です。"
     },
@@ -2648,7 +2629,6 @@
       "updateRequired": "Office ドキュメントを開くには Topo Mobile を更新してください。",
       "opening": "ドキュメントを開いています…",
       "open": "ドキュメントを開く",
-      "needsNewerOrca": "Office ドキュメントを開くには新しいバージョンが必要です。",
       "noViewer": "この端末にはこのドキュメントを開けるアプリがありません",
       "tooLarge": "256 MB を超えるファイルはスマートフォンで開けません",
       "attachmentNeedsUpdate": "チャットの添付ファイルを別のアプリで開くには Topo Mobile を更新してください。",
@@ -2692,7 +2672,6 @@
       "showFor": "自動化を表示するデスクトップ",
       "toggleFailed": "{{name}} を更新できませんでした",
       "pairComputer": "自動化を表示・実行するには、デスクトップとペアリングしてください。",
-      "needsNewerOrca": "自動化を使うには、バージョンの更新が必要です。",
       "loading": "自動化を読み込み中…",
       "needsNewerTopo": "自動化を使うには、バージョンの更新が必要です。"
     },
@@ -2767,7 +2746,6 @@
         "items_one": "{{count}} 件の項目"
       },
       "pairComputer": "コンピュータとペアリングすると、そのコンピュータのボットがここに表示されます。",
-      "needsNewerOrca": "ボットを使うには、バージョンの更新が必要です。",
       "search": "ボットを検索",
       "filterNeedsYou": "対応が必要な項目のみ",
       "filterPaused": "一時停止中",
@@ -2803,7 +2781,6 @@
       "updateStepsServiceManager": "パッケージマネージャーまたはサービスマネージャーで更新してください。",
       "updateStepsSourceCheckout": "ソースチェックアウトから更新してください。",
       "updateStepsServer": "サーバーで Topo を更新してから、再起動してください。",
-      "orcaVersion": "Topo のバージョン",
       "computerNotFound": "このホストはこのスマートフォンに登録されていません。",
       "goBack": "戻る",
       "name": "名前",
@@ -2839,13 +2816,11 @@
       "updatingTo": "{{version}} に更新中…",
       "hide": "非表示",
       "version": "バージョン",
-      "updateOrca": "Topo を更新",
       "restarting": "{{host}} の Topo を再起動中…",
       "notBack": "{{host}} がまだオンラインに戻っていません",
       "mayStillInstall": "まだインストール中の可能性があります。",
       "checkAgain": "再確認",
       "couldntUpdate": "更新できませんでした",
-      "restartOrca": "Topo を再起動",
       "downloading": "ダウンロード中",
       "percent": "{{percent}}%",
       "download": "ダウンロード",
@@ -3636,7 +3611,6 @@
     },
     "contentRow": {
       "dismissCreationWarning": "ワークスペース作成の警告を閉じる",
-      "setupNeedsNewerOrca": "セットアップは承認されました。ここで実行するには新しいバージョンが必要です。",
       "dismissSetupUpdateNotice": "更新のお知らせを閉じる",
       "setupNeedsNewerTopo": "セットアップは承認されました。ここで実行するには新しいバージョンが必要です。"
     },
@@ -3654,7 +3628,6 @@
       "committedDiffUnavailable": "コミット済みの差分は利用できません。",
       "commitLoadFailed": "このコミットを読み込めません。",
       "commitDiffUnavailable": "コミットの差分は利用できません。",
-      "needsNewerOrca": "レビューを使用するには Topo の更新が必要です。",
       "diffLoadFailed": "差分を読み込めません。",
       "reviewNotesLoadFailed": "レビューノートを読み込めません。",
       "needsNewerTopo": "レビューを使用するには Topo の更新が必要です。"
@@ -3974,7 +3947,6 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "長すぎるため保存できません。",
       "terminalCommand": "ターミナルコマンド",
-      "longerPromptsNeedNewerOrca": "このコンピューターには長すぎます。長いプロンプトには新しいバージョンが必要です。",
       "longerPromptsNeedNewerTopo": "このコンピューターには長すぎます。長いプロンプトには新しいバージョンが必要です。"
     },
     "quickCommandLaunch": {
@@ -4255,7 +4227,6 @@
       "cannotRunHere": "Topo はここでこの Agent をチャットで実行できません。",
       "capacity": "このチャットを実行しているコンピューターの Topo がリクエストの上限に達しました。そのコンピューターで Topo を更新してから、もう一度お試しください。",
       "chatNotFound": "Topo はこのチャットを見つけられません。",
-      "chatSavedByNewerOrca": "このチャットは新しいバージョンの Topo で保存されました。",
       "clearAfterAnswer": "Agent の質問または承認依頼に回答してから、/clear を実行してください。",
       "clearAfterRetry": "以前のメッセージを再試行してから、/clear を実行してください。",
       "clearAfterSending": "以前のメッセージはまだ送信中です。送信が終わったら /clear を実行してください。",
@@ -4307,7 +4278,6 @@
       "restartFailed": "Agent を再起動できませんでした。",
       "runClearWhenDone": "終わったら /clear を実行してください。",
       "runCompactWhenDone": "終わったら /compact を実行してください。",
-      "savedByNewerOrca": "チャットは新しいバージョンの Topo で保存されました。",
       "sendOutcomeLost": "Topo はメッセージが Agent に届いたことを確認できませんでした。チャットを確認し、必要であればもう一度送信してください。",
       "settleEarlierMessage": "以前のメッセージが届くまで待つか、再試行してください。",
       "shortenMessage": "短くするか分割してから、もう一度送信してください。",
@@ -4320,8 +4290,6 @@
       "turnActive": "Agent はまだ応答中です。",
       "unreachable": "Topo は Agent に接続できませんでした。",
       "unsupported": "このチャットを実行しているコンピューターに新しいバージョンの Topo が必要です。そのコンピューターで Topo を更新してから、もう一度お試しください。",
-      "updateOrcaToKeepUsing": "引き続き使用するには、Topo を更新してください。",
-      "updateOrcaToOpenChat": "開くには Topo を更新してください。",
       "waitForBackgroundTasks": "バックグラウンドタスクが終わるまでお待ちください。",
       "waitForCommand": "/compact または /clear が終わるまでお待ちください。",
       "waitForStart": "Agent の起動が終わるまでお待ちください。",
@@ -4415,7 +4383,6 @@
       "outsideWorkspace": "このファイルはワークスペースの外にあります。表示するにはデスクトップで開いてください。"
     },
     "linkActionSheet": {
-      "openInOrca": "Topo ブラウザで開く",
       "openInBrowser": "システムブラウザで開く",
       "copyLink": "リンクをコピー",
       "openInTopo": "Topo ブラウザで開く"
@@ -4470,9 +4437,6 @@
       "title": "プロファイル",
       "default": "デフォルト",
       "workspaceDefault": "ワークスペースのデフォルト"
-    },
-    "orcaCommands": {
-      "desktopOnly": "デスクトップアプリで利用できます"
     },
     "terminalInputActions": {
       "attach": "写真またはファイルを添付"
@@ -4650,7 +4614,6 @@
       "loadFailed": "通知の配信設定を読み込めませんでした。再試行するには、この画面を開き直してください。",
       "saveFailed": "通知の配信設定を保存できませんでした。再試行してください。",
       "updateDesktopHint": "このスマートフォンで通知を受け取るには、更新済みのホストとペアリングしてください。",
-      "needsNewerOrca": "このスマートフォンで通知を受け取るには新しいバージョンが必要です。",
       "needsNewerTopo": "このスマートフォンで通知を受け取るには新しいバージョンが必要です。"
     },
     "notificationDisplayTest": {
@@ -4677,7 +4640,6 @@
       "noToken": "この端末ではプッシュトークンを利用できません。",
       "registrationPending": "このデスクトップではプッシュ登録がまだ完了していません。しばらくしてからもう一度お試しください。",
       "liveFallbackScheduled": "{{reason}} ローカルテストを予約しました。通知を確認してください。Topo が実行中で接続されている間は、リアルタイムのアラートを受信できます。",
-      "needsNewerOrca": "プッシュ通知には新しいバージョンが必要です。",
       "needsNewerTopo": "プッシュ通知には新しいバージョンが必要です。"
     },
     "notificationSettingsScreen": {
@@ -4879,7 +4841,6 @@
       "reconnectingToComputer": "再接続中…",
       "noChanges": "変更はありません",
       "regenerateHint": "再生成するには、メッセージをクリアしてください。",
-      "stageAllNeedsNewerOrca": "すべての変更をステージするには新しいバージョンが必要です。何もステージされていません。",
       "stageAllNeedsNewerTopo": "すべての変更をステージするには新しいバージョンが必要です。何もステージされていません。"
     },
     "createPrAction": {
@@ -5019,7 +4980,6 @@
     },
     "loaders": {
       "loadFailed": "ソース管理を読み込めませんでした。",
-      "needsNewerOrca": "ソース管理を使うには、バージョンの更新が必要です。",
       "needsNewerTopo": "ソース管理を使うには、バージョンの更新が必要です。"
     },
     "modals": {
@@ -5495,7 +5455,6 @@
     },
     "listSurface": {
       "connectLinearButton": "Linear に接続",
-      "needsNewerOrca": "タスクを使うには、バージョンの更新が必要です。",
       "connectLinearMessage": "「タスク」から、担当する Linear の Issue を確認して作業を開始できます。",
       "connectLinearTitle": "Linear アカウントを接続する",
       "jiraStatusFailed": "Jira の状態の読み取りに失敗しました。",
@@ -5683,11 +5642,9 @@
       "projectSubtitle": "GitHub プロジェクト · {{repository}}{{itemNumber}}",
       "pullRequest": "PR",
       "reopenItem": "項目を再オープン",
-      "repositoryNotInOrca": "このリポジトリは Topo に登録されていません",
       "status": "状態",
       "type": "種類",
       "workspaceCreationRequirement": "ワークスペースは GitHub の Issue と PR からのみ作成できます。",
-      "notInOrca": "Topo にありません",
       "cloneTo": "{{host}} にクローン",
       "chooseItsFolder": "フォルダーを選択…",
       "repositoryNotInTopo": "このリポジトリは Topo に登録されていません",
@@ -5887,7 +5844,6 @@
       "serverNeedsUpdate": "このサーバーは先に Topo の更新が必要です。代わりに Topo デスクトップで Jira を接続してください。"
     },
     "github": {
-      "needsNewerOrca": "GitHub の項目を編集するには新しいバージョンが必要です。",
       "repositoryServer": "このリポジトリを実行しているサーバー",
       "needsNewerTopo": "GitHub の項目を編集するには新しいバージョンが必要です。"
     },
@@ -6206,8 +6162,6 @@
       "reset": "リセット",
       "done": "完了",
       "noMatchingRuns": "一致する実行はありません",
-      "needsNewerOrca": "ここで自動化を実行するために必要です",
-      "agentVerificationNeedsNewerOrca": "このプロジェクトの Agent を確認するには新しいバージョンが必要です。",
       "once": "1 回のみ",
       "catchUpHours_one": "{{count}} 時間以内",
       "catchUpMinutes_one": "{{count}} 分以内",
@@ -6631,7 +6585,6 @@
   },
   "bots": {
     "link": {
-      "updateOrca": "Topo を更新",
       "openRequestFailed": "リクエストを開けませんでした",
       "botNotFound": "ボットが見つかりません",
       "openOn": "{{name}} を開くコンピュータ",
@@ -6655,7 +6608,6 @@
       "unreachableSingle": "{{name}}に接続できませんでした。そのコンピュータでTopoが起動していることを確認し、もう一度お試しください。",
       "workspaceUnavailable": "このチャットのワークスペースは{{name}}で利用できなくなりました。",
       "workspaceUnavailableUnnamed": "このチャットのワークスペースはお使いのコンピュータで利用できなくなりました。",
-      "needsNewerOrca": "このリンクを開くには新しいバージョンが必要です。",
       "itemNotOpened": "開けません",
       "itemMissing": "その項目はこのコンピューターにありません。",
       "itemNotOwner": "この作業はオーナーの Topo で管理されています。Agent のオーナーのみが開けます。",
@@ -6701,7 +6653,6 @@
       "deleteBot": "ボットを削除…",
       "accountChecking": "確認中…",
       "signedOut": "Topo からサインアウトしました",
-      "orcaAccount": "Topo アカウント",
       "folder": "フォルダー",
       "copyPath": "パスをコピー",
       "pathCopied": "パスをコピーしました",
@@ -6878,7 +6829,6 @@
       "starting": "開始中…",
       "peerReadReplyFrom": "{{reader}} が {{peer}} からの返信を読みました",
       "stopValue": "{{value0}} を停止",
-      "peerNeedsNewerOrca": "そのボットをグループに追加するには新しいバージョンが必要です。",
       "workingCount_one": "{{count}} 件実行中",
       "memberCount_one": "{{count}} 個のボット",
       "memberAgents_one": "{{count}} 個の Agent",
@@ -6892,7 +6842,6 @@
       "title": "ボットテンプレート",
       "blank": "空のボット",
       "blankLine": "最初のチャットで用途を伝えましょう。",
-      "byOrca": "{{category}} · Topo 提供",
       "useTemplate": "テンプレートを使う…",
       "firstChat": "最初にすること",
       "needsSetup": "設定が必要",
@@ -7864,7 +7813,6 @@
       },
       "copiedKey": "キーをコピーしました",
       "back": "Webhooks に戻る",
-      "needsNewerOrca": "Webhook には新しいバージョンが必要です。",
       "startsAutomation": "「{{automation}}」· {{results}}",
       "needsNewerTopo": "Webhook には新しいバージョンが必要です。"
     },
@@ -8068,7 +8016,6 @@
       "valueNew": "新しい値",
       "valueSaved": "保存済み",
       "hostMcpServers": "自分の MCP サーバー",
-      "signInNeedsNewerOrca": "アプリにサインインするには新しいバージョンが必要です。",
       "lostLogin": "保存されたサインイン情報またはキーがありません",
       "signInNeedsNewerTopo": "アプリにサインインするには新しいバージョンが必要です。"
     },
@@ -8125,7 +8072,6 @@
       "nudgeMany": "{{app}} に {{count}} 件のボットが見つかりました。",
       "more": "その他の操作",
       "makeNew": "代わりに新規ボットを作成",
-      "needsNewerOrca": "ボットをインポートするには新しいバージョンが必要です。",
       "needsNewerTopo": "ボットをインポートするには新しいバージョンが必要です。"
     },
     "saveFailed": "保存できませんでした",
@@ -8660,7 +8606,6 @@
       "botsOffOn": "{{host}} のボットはオフです",
       "updateDesktopFirst": "先に {{host}} の Topo を更新",
       "checking": "確認中…",
-      "longerPurposeNeedsNewerOrca": "用途が 200 文字を超えています。短くするか、更新して長い用途を使えるようにしてください。",
       "agentAsked": "{{bot}} が {{agent}} を要求しました。",
       "agentAskedUnavailableOn": "{{bot}} が {{agent}} を要求しましたが、{{computer}} では実行できません。",
       "longerPurposeNeedsNewerTopo": "用途が 200 文字を超えています。短くするか、更新して長い用途を使えるようにしてください。"
@@ -8779,8 +8724,6 @@
       "postAs": {
         "title": "投稿者",
         "changeOn": "{{host}} で変更してください",
-        "orcaUser": "Topo ユーザー",
-        "viaOrca": "{{name}}（Topo 経由）",
         "sample": "そのあとでリリースしましょう",
         "linePlain": "Topo から Slack スレッドに返信すると、{{name}} として投稿されます。",
         "approve": "Slack で承認",
@@ -9078,7 +9021,6 @@
         "self": "セルフホスト",
         "selfNote": "自分の Google アプリ。",
         "topo": "Topo ホスト",
-        "orcaNote": "Google でサインイン。",
         "soon": "近日公開",
         "topoNote": "Google でサインイン。"
       },
@@ -9155,7 +9097,6 @@
       "tidyUp": "整理"
     },
     "list": {
-      "updateOrcaOn": "{{host}} の Topo を更新",
       "cantReach": "{{host}} に接続できません。オンラインに戻るとボットが表示されます。",
       "noBotsYet": "ボットはまだありません。",
       "offline": "オフライン",
@@ -9277,8 +9218,6 @@
     "signIn": "サインイン",
     "projectsOnly": "{{projects}} のみ",
     "moreFor": "{{name}} のその他の操作",
-    "moveToOrca": "Topo に移動",
-    "copyToOrca": "Topo にコピー",
     "signInAgain": "もう一度サインイン",
     "signOut": "サインアウト",
     "workspaces": "ワークスペース",

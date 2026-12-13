@@ -61,19 +61,14 @@ export function relayedWslHostRefusal(
   return {
     code: 'remote_runtime_unavailable',
     message: verified
-<<<<<<< HEAD
-      ? 'The computer this WSL host runs on needs a Topo update to open it from here.'
-      : 'The computer this WSL host runs on isn’t connected. Reconnect to it, then try again.'
-=======
       ? translate(
           'relayedWsl.errors.computerNeedsUpdate',
-          'The computer this WSL host runs on needs an Orca update to open it from here.'
+          'The computer this WSL host runs on needs a Topo update to open it from here.'
         )
       : translate(
           'relayedWsl.errors.computerNotConnected',
           'The computer this WSL host runs on isn’t connected. Reconnect to it, then try again.'
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
 }
 
@@ -112,14 +107,10 @@ export async function callRelayedWslHost<TResult = unknown>(
       ok: false,
       error: {
         code: 'forbidden',
-<<<<<<< HEAD
-        message: 'Update this WSL host from Topo on the computer it runs on.'
-=======
         message: translate(
           'relayedWsl.errors.updateFromHostComputer',
-          'Update this WSL host from Orca on the computer it runs on.'
+          'Update this WSL host from Topo on the computer it runs on.'
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       }
     }
   }
@@ -170,16 +161,12 @@ function machineRefusalForThisClient<TResult>(
   if (response.ok || response.error.code !== 'remote_runtime_unavailable' || !fromMachine) {
     return response
   }
-<<<<<<< HEAD
-  const message = `${machine.name} can’t reach this WSL host right now. If it’s stopped, start it in Topo on ${machine.name}, then try again.`
-=======
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   const message = translate(
     'relayedWsl.errors.machineCantReach',
-    '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Orca on {{machine}}, then try again.',
+    '{{machine}} can’t reach this WSL host right now. If it’s stopped, start it in Topo on {{machine}}, then try again.',
     { machine: machine.name }
   )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   return { ...response, error: { ...response.error, message } }
 }
 

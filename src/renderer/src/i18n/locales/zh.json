@@ -118,11 +118,8 @@
         "standardStatus": "标准用户",
         "unknownAdministrator": "无法确定",
         "10aafff216": "打开管理会话",
-        "confirmOrcaAdministratorRestart": "以管理员身份重新启动 Topo？",
         "administratorRestartSummary": "本地终端和智能体将会关闭。Windows 会请求你批准",
-        "orcaCouldNotRestart": "Topo 无法重新启动",
         "manualAdministratorSteps": "手动步骤",
-        "restartOrca": "重新启动",
         "confirmTopoAdministratorRestart": "以管理员身份重新启动 Topo？",
         "topoCouldNotRestart": "Topo 无法重新启动",
         "restartTopo": "重新启动"
@@ -2140,7 +2137,6 @@
   "menu": {
     "checkForUpdates": "检查更新...",
     "settings": "设置",
-    "exploreOrca": "探索 Topo",
     "gettingStarted": "Topo 入门",
     "reportCrash": "报告崩溃...",
     "file": "文件",
@@ -2184,7 +2180,6 @@
     "exploreTopo": "探索 Topo"
   },
   "tray": {
-    "openOrca": "打开 Topo",
     "quit": "退出",
     "minimizeNotice": {
       "body": "Topo 仍在系统托盘中运行"
@@ -3148,8 +3143,6 @@
           "differentLauncher": "{{path}} 指向其他启动器",
           "launcherMissing": "此 Topo 构建缺少捆绑的 CLI 启动器",
           "noWslDistro": "没有可用的 WSL 发行版",
-          "notOrcaLauncherScript": "{{path}} 已存在，但不是 Topo 启动器脚本",
-          "notOrcaSymlink": "{{path}} 已存在，但不是 Topo 符号链接",
           "olderLauncher": "{{path}} 包含旧版 Topo 启动器",
           "platformUnsupported": "此平台尚未实现 CLI 注册",
           "readlinkPermissionDenied": "Topo 没有权限检查 {{path}}，请检查该路径及其父目录的权限，然后重试",
@@ -3998,8 +3991,6 @@
         "addHost": "添加主机",
         "addSshHost": "添加 SSH 主机",
         "addSshHostHint": "通过 SSH 连接",
-        "addRemoteOrcaServer": "添加远程 Topo 服务器",
-        "addRemoteOrcaServerHint": "另一台电脑上的 Topo",
         "hostConnectionFailed": "连接失败",
         "defaultBranchUpdateFailed": "无法更新项目的默认分支，请重试",
         "setLocation": "设置项目位置",
@@ -5584,7 +5575,6 @@
             "switchTerminal": "切换终端",
             "openTaskTerminal": "打开任务终端",
             "systemBrowser": "系统浏览器",
-            "orcaBrowser": "Topo 浏览器",
             "terminalLinkSettings": "终端链接设置",
             "copyLink": "复制链接",
             "copied": "已复制",
@@ -7040,7 +7030,6 @@
           "connectHost": "请连接 SSH 主机"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "替换为 Topo 的副本（保留备份）",
           "replaceWithTopo": "替换为 Topo 的副本（保留备份）"
         },
         "host": {
@@ -7331,7 +7320,6 @@
           "installAvailable": "可安装",
           "otherBuild": "由其他版本的 Topo 安装",
           "otherBuildKept": "已保留：由其他版本的 Topo 写入",
-          "differsFromOrca": "此副本与 Topo 的版本不同",
           "replaceMovesFolder": "替换会将整个文件夹（包括所有额外文件）移动到 {{folder}}",
           "replaceMovesFolderOnHost": "替换会将整个文件夹（包括所有额外文件）移动到 {{host}} 上的 {{folder}}",
           "replaceMovesLink": "替换会将此链接移动到 {{folder}}",
@@ -7531,7 +7519,6 @@
           "removeWithChildrenFolder_other": "从 Topo 中移除此工作区和 {{count}} 个子工作区，保留磁盘文件夹。",
           "removeWithChildrenMixed_other": "从 Topo 中移除此工作区和 {{count}} 个子工作区。Git 工作树和已合并的分支将从磁盘删除；文件夹工作区保留在磁盘上。",
           "removeWithChildrenGit_other": "从磁盘删除此工作区和 {{count}} 个子工作区。已合并的分支也会一并删除。",
-          "removeSingleFolderFromOrca": "将其从 Topo 中移除。磁盘上的文件夹会保留",
           "deleteSingleWorktreeAndBranch": "从磁盘删除此工作区。已合并的分支也会一并删除。",
           "removeWithChildrenGit_one": "从磁盘删除此工作区和 {{count}} 个子工作区。已合并的分支也会一并删除。",
           "removeWithChildrenFolder_one": "从 Topo 中移除此工作区和 {{count}} 个子工作区，保留磁盘文件夹。",
@@ -7581,55 +7568,6 @@
           "79fd02cf5f": "已在 {{hostName}} 上检查此路径",
           "8851b77327": "已在本机检查此路径",
           "sshConnectionUnavailable": "未找到 SSH 连接“{{connection}}”或该连接未连接"
-        },
-        "OrcaYamlTrustDialog": {
-          "f3e2b868fb": "运行钩子",
-          "43b7bec4cd": "别跑",
-          "setupChangedTitle": "{{repo}} 的设置脚本已更改 — 运行新版本？",
-          "archiveChangedTitle": "{{repo}} 的归档脚本已更改 — 运行新版本？",
-          "issueCommandChangedTitle": "{{repo}} 的议题命令已更改 — 运行新版本？",
-          "vmRecipeChangedTitle": "{{repo}} 的 VM 配方已更改 — 运行新版本？",
-          "setupRunTitle": "运行 {{repo}} 的设置脚本？",
-          "archiveRunTitle": "运行 {{repo}} 的归档脚本？",
-          "issueCommandRunTitle": "运行 {{repo}} 的议题命令？",
-          "vmRecipeRunTitle": "运行 {{repo}} 的 VM 配方？",
-          "setupChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。它会在创建此工作区时运行，请在运行前重新审查",
-          "archiveChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。它会在移除此工作区时运行，请在运行前重新审查",
-          "issueCommandChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。它会在启动带有关联议题的此工作区时运行，请在运行前重新审查",
-          "vmRecipeChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。它会在预配 VM 前运行，请在运行前重新审查",
-          "setupRunBody": "此仓库的 <code>topo.yaml</code> 会在创建此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "archiveRunBody": "此仓库的 <code>topo.yaml</code> 会在移除此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "archiveSharedFolderRunBody": "此项目的所有工作区共享文件夹 <folder/>。此项目 <code>topo.yaml</code> 中的归档脚本会在删除此工作区时在该文件夹中运行。仅在信任 <repo/> 时运行。",
-          "archiveSharedFolderChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。此项目的所有工作区共享文件夹 <folder/>，归档脚本会在删除此工作区时在该文件夹中运行。",
-          "issueCommandRunBody": "此仓库的 <code>topo.yaml</code> 会在启动带有关联议题的此工作区时在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "vmRecipeRunBody": "此仓库的 <code>topo.yaml</code> 会在预配 VM 前在你的计算机上运行。仅在信任 <repo/> 时运行",
-          "newSetupScript": "新的设置脚本",
-          "setupScript": "设置脚本",
-          "newArchiveScript": "新的归档脚本",
-          "archiveScript": "归档脚本",
-          "newIssueCommand": "新的议题命令",
-          "issueCommand": "议题命令",
-          "newVmRecipe": "新的 VM 配方",
-          "vmRecipe": "VM 配方",
-          "thisRepository": "此仓库",
-          "initializeChangedTitle": "{{repo}} 的初始化脚本已更改——是否运行新版本？",
-          "refreshChangedTitle": "{{repo}} 的刷新脚本已更改——是否运行新版本？",
-          "commandsChangedTitle": "{{repo}} 的项目命令已更改——是否运行新版本？",
-          "initializeRunTitle": "是否运行来自 {{repo}} 的初始化脚本？",
-          "refreshRunTitle": "是否运行来自 {{repo}} 的刷新脚本？",
-          "commandsRunTitle": "是否运行来自 {{repo}} 的项目命令？",
-          "initializeChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。在用它初始化新检出目录前，请重新检查。",
-          "refreshChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。在用它刷新此检出目录前，请重新检查。",
-          "commandsChangedBody": "<code>topo.yaml</code> 自你上次批准后已更改。在运行项目命令前，请重新检查。",
-          "initializeRunBody": "此仓库的 <code>topo.yaml</code> 会在你的电脑上初始化新检出目录。仅在你信任 <repo/> 时运行。",
-          "refreshRunBody": "此仓库的 <code>topo.yaml</code> 会在你的电脑上刷新已更新的检出目录。仅在你信任 <repo/> 时运行。",
-          "commandsRunBody": "此仓库的 <code>topo.yaml</code> 定义了会在你的电脑上运行的命令。仅在你信任 <repo/> 时运行。",
-          "newInitializeScript": "新初始化脚本",
-          "initializeScript": "初始化脚本",
-          "newRefreshScript": "新刷新脚本",
-          "refreshScript": "刷新脚本",
-          "newCommands": "新项目命令",
-          "commands": "项目命令"
         },
         "PendingWorktreeRow": {
           "af21e953d1": "取消工作树创建",
@@ -8013,7 +7951,6 @@
           "cliStartupAgent": "以 {{value0}} 启动",
           "cliCreated": "由 Topo CLI 创建",
           "linkedJira": "已关联 Jira {{value0}}",
-          "openInOrcaBrowser": "在 Topo 浏览器中打开",
           "openInTopoBrowser": "在 Topo 浏览器中打开"
         },
         "WorktreeCardMetadataStatusBadges": {
@@ -8613,7 +8550,6 @@
           "port": "端口",
           "identityFile": "身份文件",
           "identityFilePlaceholder": "~/.ssh/id_ed25519(可选)",
-          "nameInOrca": "在 Topo 中的名称",
           "serverNamePlaceholder": "开发机",
           "accessLink": "访问链接",
           "pairingCodePlaceholder": "topo://pair?code=...",
@@ -8639,7 +8575,6 @@
           "sshConfigPickerEmptyHint": "在那里添加 Host 条目，或返回手动填写",
           "sshConfigPickerNoMatchHint": "试试其他筛选，或返回手动输入",
           "sshConfigPickerMoreResults": "仅显示前 {{value0}} 个匹配项，缩小筛选范围以查看更多",
-          "sshConfigPickerInOrca": "已在 Topo 中",
           "sshConfigPickerPreviouslyRemoved": "已从 Topo 移除",
           "sshConfigPickerBack": "返回",
           "fillFromSshConfig": "从 ~/.ssh/config 填充…",
@@ -8833,7 +8768,6 @@
           "showError": "无法显示检测到的工作树。请重试"
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "隐藏非 Topo 工作树",
           "showHiddenWorktrees": "显示隐藏的工作树",
           "hideNonTopoWorktrees": "隐藏非 Topo 工作树"
         },
@@ -9208,7 +9142,6 @@
           "retrySetup": "重试",
           "installing": "正在安装...",
           "hostUnavailable": "Topo 暂时无法在此工作区所在的机器上安装技能",
-          "replaceWithOrcaCopy": "替换为 Topo 版本",
           "copyCommandAria": "复制命令",
           "ed197f59a2": "复制命令",
           "failedToCopyCommand": "复制命令失败",
@@ -10674,7 +10607,6 @@
           "removing": "正在移除…",
           "testing": "正在测试…",
           "select": "选择 {{label}}",
-          "orcaServer": "Topo 服务器",
           "moreActions": "{{label}} 的更多操作",
           "testConnection": "测试连接",
           "edit": "编辑…",
@@ -13359,13 +13291,6 @@
           "notificationPlayground": "通知测试面板",
           "notificationPlaygroundDescription": "用于检查提示布局、恢复操作和长文案换行的开发触发器",
           "devOnly": "仅开发",
-          "orcaCloud": "Topo Cloud",
-          "orcaCloudDescription": "开发环境云登录预览(生产隐藏)，配置 ORCA_CLOUD_API_URL 与 ORCA_CLOUD_CLIENT_ID 后可出现在账户切换器",
-          "orcaCloudStatus": "状态",
-          "orcaCloudSignOut": "退出登录",
-          "orcaCloudConnect": "连接配置文件",
-          "orcaCloudRefresh": "刷新状态",
-          "orcaCloudNotConfigured": "设置 ORCA_CLOUD_API_URL 和 ORCA_CLOUD_CLIENT_ID 以在此开发版本中预览 Topo Cloud 登录",
           "deleteAnywayClicked": "已点击“仍然删除”",
           "topoCloud": "Topo Cloud",
           "topoCloudDescription": "开发环境云登录预览(生产隐藏)，配置 TOPO_CLOUD_API_URL 与 TOPO_CLOUD_CLIENT_ID 后可出现在账户切换器",
@@ -13482,7 +13407,6 @@
                 "tickets": "工单",
                 "issues": "议题",
                 "skill": "技能",
-                "orcaLinear": "Topo-线性",
                 "topoLinear": "Topo-线性"
               }
             }
@@ -13636,9 +13560,7 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "按住 Shift 在系统浏览器中打开",
-          "titleOrca": "按住 Shift 在 Topo 中打开",
           "descriptionSystem": "链接在 Topo 中打开，因此 {{chord}}+点击会将其发送到系统浏览器",
-          "descriptionOrca": "链接在系统浏览器中打开，启用后，{{chord}}+点击会改在 Topo 内置浏览器中打开",
           "titleTopo": "按住 Shift 在 Topo 中打开",
           "descriptionTopo": "链接在系统浏览器中打开，启用后，{{chord}}+点击会改在 Topo 内置浏览器中打开"
         },
@@ -14108,40 +14030,6 @@
           "09f41ce46c": "显示工件按钮",
           "7b2b114099": "打开工件"
         },
-        "orcaAccount": {
-          "connected": "已连接",
-          "reconnectRequired": "会话已过期，请重新登录以使用云功能",
-          "unavailable": "此构建不支持 Topo 登录",
-          "signedOut": "登录以启用 Topo 云功能，包括产物和 Topo Relay",
-          "checking": "正在检查账户状态…",
-          "account": "Topo 账户",
-          "signOut": "退出登录",
-          "signInAgain": "重新登录",
-          "signIn": "登录 Topo",
-          "title": "Topo 账户",
-          "description": "即时分享工作，并随时通过 Topo Mobile 访问桌面",
-          "searchDescription": "登录或退出产物和 Topo Relay 使用的账户",
-          "managed": "你的团队管理着部分 Topo 设置",
-          "deviceReportNamedViewers": "{{teams}} 的所有者和管理员可以查看此设备的报告",
-          "deviceReportViewers": "团队所有者和管理员可以查看此设备的报告",
-          "reportingDetails": "设备报告详情",
-          "reportingDisclosure": "“设备”视图会显示你的 Topo 版本、发布渠道、设备名称、平台、更新状态、Topo 无法安装的必需插件，以及设备上次报告的时间",
-          "benefitsTitle": "账户已包含",
-          "artifactsTitle": "产物分享",
-          "artifactsDescription": "发布 HTML 和 Markdown 文件，然后在 Topo 中管理所有分享链接",
-          "relayTitle": "Topo Relay",
-          "relayDescription": "通过蜂窝网络或任意 Wi-Fi 将 Topo Mobile 连接到此桌面",
-          "skillsTitle": "技能分享",
-          "skillsDescription": "通过非公开链接分享单个技能或整套技能，并在你使用的任何设备上安装",
-          "keywordAccount": "账户",
-          "keywordLogin": "登录",
-          "keywordLogout": "退出登录",
-          "keywordSignIn": "登录",
-          "keywordSignOut": "退出登录",
-          "keywordRelay": "中继",
-          "keywordCloud": "云",
-          "mdmManaged": "你的组织要求在此设备上登录。"
-        },
         "automations": {
           "showButtonDescription": "在侧边栏显示自动化快捷入口",
           "howItWorksTitle": "自动化如何工作",
@@ -14399,9 +14287,6 @@
             "confirmForget": "在此桌面上忘记",
             "keepLinked": "保持关联",
             "forgetDescription": "在此处取消关联此服务器，而不联系其主机，如果主机恢复，服务器可能仍在那里运行",
-            "orcaVersion": "此主机上的 Topo：{{version}}",
-            "stopOrcaDescription": "停止 SSH 主机上的 Topo，并将其从此列表中移除",
-            "updateOrcaOnHost": "更新此主机上的 Topo",
             "updateAnyway": "仍然更新",
             "notNow": "暂不",
             "forceUpdate": "此主机上有终端正在运行。更新期间它们会继续运行，Topo 服务器重启后其窗格会重新连接",
@@ -14698,7 +14583,6 @@
           "confirm": "恢复"
         },
         "SshTargetList": {
-          "addedInOrca": "在 Topo 中添加",
           "fromConfig": "来自 ~/.ssh/config",
           "filteredCount": "{{count}} / {{total}}",
           "selectManualGroup": "选择所有在 Topo 中添加的主机",
@@ -14834,7 +14718,6 @@
           "attentionSharedNotCurrent": "需要处理 · 此文件夹使用的共享副本不是 Topo 的副本",
           "resultUpdateSkippedPlaces": "{{result}} · 已跳过 {{places}} 个位置的更新：{{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · 已跳过 {{agent}} 中的更新：{{reason}}",
-          "attentionDiffersFromOrca": "需要处理 · 此副本与 Topo 的版本不同",
           "replaceMovesCopyToBackup": "替换会将当前副本（包括所有额外文件）移动到备份",
           "replaceMovesCopyToFolder": "替换会将当前副本（包括所有额外文件）移动到 {{folder}}",
           "replaceMovesCopyToFolderOnHost": "替换会将当前副本（包括所有额外文件）移动到 {{host}} 上的 {{folder}}",
@@ -14939,8 +14822,6 @@
           "stoppedTitle": "因错误而停止",
           "stoppedBody": "它一直崩溃。重新启动以重试",
           "invalidTitle": "Topo 无法加载此插件",
-          "needsOrcaTitle": "需要 Topo {{value0}} 或更高版本",
-          "needsOrcaBody": "你的 Topo 版本为 {{value0}}",
           "back": "插件",
           "info": "信息",
           "version": "版本",
@@ -14995,7 +14876,6 @@
           "viewError": "查看错误",
           "copyId": "复制插件 ID",
           "checkUpdate": "检查更新",
-          "bundledWithOrca": "随 Topo 附带",
           "installName": "安装 {{value0}}",
           "copied": "已复制插件 ID",
           "copyFailed": "无法复制插件 ID",
@@ -15005,7 +14885,6 @@
           "updateAvailable": "有可用更新 {{value0}}",
           "updateLabel": "将 {{value0}} 更新到 {{value1}}",
           "update": "更新到 {{value0}}",
-          "needsOrca": "需要 Topo {{value0}}",
           "rollbackTo": "回滚到 {{value0}}…",
           "copyContentHash": "复制内容哈希",
           "reviewUpdate": "审核更新",
@@ -15045,7 +14924,6 @@
           "close": "关闭",
           "retry": "重试",
           "updated": "已更新",
-          "needsOrca": "需要 Topo {{value0}} 或更高版本",
           "current": "已安装",
           "allAccess": "查看全部访问权限",
           "newCommands": "命令",
@@ -17852,7 +17730,6 @@
                   "6d2b0a84e1": "此版本不可用",
                   "needsMacAccess": "需要 macOS 访问权限",
                   "notInstalled": "未安装",
-                  "requiresOrcaDesktop": "需要 Topo 桌面应用",
                   "requiresTopoDesktop": "需要 Topo 桌面应用"
                 }
               }
@@ -19515,7 +19392,6 @@
             "zoomIn": "放大",
             "resetZoom": "重置缩放",
             "appearance": "外观",
-            "appearanceMatchOrca": "与 Topo 一致",
             "appearanceLight": "浅色",
             "appearanceDark": "深色",
             "fitWidth": "适应宽度",
@@ -21015,14 +20891,6 @@
         "c77189bc0c": "更新筛选器",
         "19af906d12": "保存筛选器"
       },
-      "OrcaSignInProgress": {
-        "waiting": "正在等待在浏览器中登录",
-        "copyLink": "复制登录链接",
-        "copied": "已复制登录链接",
-        "copyFailed": "无法复制链接",
-        "signingIn": "正在登录…",
-        "cancel": "取消"
-      },
       "plainSshTerminal": {
         "open": "纯 SSH 终端",
         "unmanaged": "普通 SSH — 非托管。这不是 Topo 工作区：此处的智能体和标签页不会被跟踪，且此终端不会恢复。关闭它会结束 SSH 会话",
@@ -21457,10 +21325,6 @@
       },
       "reasoning": "推理",
       "contextMenu": {
-        "copyOrcaSessionId": "复制 Topo 会话 ID",
-        "orcaSessionIdCopied": "已复制 Topo 会话 ID",
-        "orcaSessionIdCopyFailed": "无法复制 Topo 会话 ID",
-        "orcaSessionIdTooltip": "Topo 为此聊天分配的 ID，独立于智能体 CLI 自身的会话 ID，智能体通过 Topo 用它来相互指代",
         "noSessionContext": "没有可用的聊天上下文",
         "copyTopoSessionId": "复制 Topo 会话 ID",
         "topoSessionIdCopied": "已复制 Topo 会话 ID",
@@ -21641,10 +21505,6 @@
         "diskFull": "运行此聊天的电脑磁盘已满",
         "freeDiskSpace": "请释放该磁盘空间后重试",
         "savedInOtherFolder": "此对话保存在另一个文件夹中",
-        "savedByNewerOrca": "这些聊天由更新版本的 Topo 保存",
-        "updateOrcaToKeepUsing": "请更新 Topo 以继续使用这些聊天",
-        "chatSavedByNewerOrca": "此聊天由更新版本的 Topo 保存",
-        "updateOrcaToOpenChat": "请更新 Topo 以打开它",
         "unsupported": "运行此聊天的计算机需要更新版本的 Topo，请在该计算机上更新 Topo 后重试",
         "notAvailable": "此聊天中无法使用此功能",
         "cannotRunHere": "Topo 无法在此处以聊天方式运行此智能体",
@@ -22090,7 +21950,6 @@
         "attachFolded": "请展开问题以在回答中添加附件。"
       },
       "approval": {
-        "needsNewerOrca": "此请求需要更新版本的 Topo",
         "title": "允许 {{value0}}？",
         "allow": "允许",
         "deny": "拒绝",
@@ -22225,12 +22084,6 @@
         "stoppedBeforeStart": "已手动停止",
         "dismiss": "关闭",
         "copyError": "复制错误",
-        "orcaStopUpdate": "此回复进行期间，{{machine}} 上的 Topo 为更新而重新启动",
-        "orcaStopQuit": "此回复进行期间，{{machine}} 上的 Topo 已关闭",
-        "orcaStopCrash": "此回复进行期间，{{machine}} 上的 Topo 意外停止",
-        "orcaStopRemote": "此回复进行期间，{{machine}} 上的 Topo 已停止",
-        "orcaStopCanContinue": "你可以在此对话中继续",
-        "orcaStopUnnamedServer": "远程服务器",
         "restartContinued": "重启后 Topo 已让此智能体继续，你自己的提示词没有重新发送",
         "restartContinueRefused": "重启后 Topo 无法继续此聊天，请发送一条消息来继续",
         "restartContinueUnconfirmed": "重启后 Topo 已让此智能体继续，但无法确认它是否已继续，请先查看它的最新回复，再发送下一条消息",
@@ -22254,8 +22107,6 @@
         "modelFallback": "Claude 已切换模型：{{from}} → {{to}}",
         "antigravityOutdated": "您的 Antigravity CLI 版本低于 1.5.15。当此对话进入空闲状态时，后台子智能体可能会被停止；已完成的后台命令可能要在您发送下一条消息后才会显示。请运行 \"agy update\"，然后开始新的对话。",
         "antigravityUpdated": "Antigravity CLI 已更新。开始新对话即可使用新版本。",
-        "orcaStopReboot": "{{machine}} 在此回复进行期间重新启动了。",
-        "orcaStopRebootUnnamed": "远程服务器在此回复进行期间重新启动了。",
         "compactionTokens": "{{before}} → {{after}} 个 token",
         "compactionTokensBefore": "原 {{before}} 个 token",
         "compactionTokensAfter": "现 {{after}} 个 token",
@@ -22860,7 +22711,6 @@
         "saveFile": "保存文件",
         "tooLargeToCopy": "文件过大，无法复制",
         "moreActions": "更多操作",
-        "openInOrcaBrowser": "在 Topo 浏览器中打开",
         "openInSystemBrowser": "在系统浏览器中打开",
         "openInEditor": "在编辑器中打开",
         "copyTooLarge": "此文件过大，无法复制。请改为保存文件",
@@ -23191,8 +23041,6 @@
           "disabled": "已禁用",
           "needsAuthAfterSend": "需要登录，发送一条消息即可在这里登录",
           "notStarted": "尚未启动",
-          "orcaRemoved": "已移除：下一条消息时重新启动",
-          "orcaChanged": "已更改：下一条消息时重新启动",
           "tools_one": "{{count}} 个工具",
           "topoRemoved": "已移除：下一条消息时重新启动",
           "topoChanged": "已更改：下一条消息时重新启动"
@@ -24181,10 +24029,6 @@
         "copySessionIdSuccess": "已复制会话 ID",
         "copySessionIdError": "复制会话 ID 失败",
         "copySessionIdUnavailable": "没有可复制的会话 ID",
-        "copyOrcaSessionId": "复制 Topo 会话 ID",
-        "orcaSessionIdTooltip": "Topo 为此智能体分配的 ID，与智能体 CLI 自身的会话 ID 不同，智能体之间通过 Topo 用它来指代彼此",
-        "orcaSessionIdCopied": "已复制 Topo 会话 ID",
-        "orcaSessionIdCopyFailed": "复制 Topo 会话 ID 失败",
         "copyTopoSessionId": "复制 Topo 会话 ID",
         "topoSessionIdTooltip": "Topo 为此智能体分配的 ID，与智能体 CLI 自身的会话 ID 不同，智能体之间通过 Topo 用它来指代彼此",
         "topoSessionIdCopied": "已复制 Topo 会话 ID",
@@ -24244,8 +24088,6 @@
           "lightLooks": "浅色外观",
           "moreThemes": "更多主题",
           "next": "更多外观",
-          "orcaDark": "Topo 深色",
-          "orcaLight": "Topo 浅色",
           "pluginsHint": "更多主题以插件形式提供",
           "previous": "上一组外观",
           "showsWhenDark": "系统为深色时显示",
@@ -24982,14 +24824,10 @@
           "diskSpace": "磁盘空间",
           "cleanup": "清理",
           "chatHistory": "删除聊天记录",
-          "orcaConfirmTitle": "要删除已删除工作区的 Topo 聊天吗？",
-          "orcaConfirmDescription": "Topo 将删除已不存在的工作区中的 Topo 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复。",
           "cliConfirmTitle": "要删除已删除工作区的 Claude Code 和 Codex 历史记录吗？",
           "cliConfirmDescription": "Topo 将删除已不存在的工作区中的 Claude Code 和 Codex 聊天，包括今天之前删除的工作区。你现有工作区中的聊天会保留。删除的聊天无法恢复。",
           "cliTitle": "删除工作区时一并删除 Claude Code 和 Codex 历史记录",
           "cliDescription": "已删除工作区中的 Claude Code 和 Codex 对话记录会被自动移除，以释放磁盘空间。移除后无法恢复。",
-          "orcaTitle": "删除工作区时一并删除 Topo 聊天",
-          "orcaDescription": "已删除工作区中的 Topo 聊天会被自动移除，以释放磁盘空间。移除后无法恢复。",
           "legacyTitle": "删除工作区时一并删除智能体历史记录",
           "legacyDescription": "已删除工作区中的 Topo、Claude Code 和 Codex 聊天会被自动移除，以释放磁盘空间。移除后无法恢复",
           "legacyConfirmTitle": "要删除已删除工作区的智能体历史记录吗？",
@@ -25009,15 +24847,6 @@
           "sectionDescription": "{{host}} 为其智能体和终端发出的通知",
           "loadFailed": "无法从 {{host}} 加载通知",
           "retry": "重试"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} 运行时所用的 Topo 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
-          "unread": "无法读取 {{host}} 的 Topo 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `topo auth login` 以登录",
-          "wslConnecting": "正在连接到 {{host}}…",
-          "wslNotConnected": "请在「设置 → 远程 Topo 服务器」中连接 {{host}}，以查看或登录其 Topo 账户。"
         }
       },
       "hostScope": {
@@ -25205,7 +25034,6 @@
       "failed": "安装失败，请重试",
       "cancelFailed": "无法取消安装，请重试",
       "install": "安装 {{agent}}",
-      "installedByOrca": "由 Topo 安装 · {{version}}",
       "notInstalled": "未安装",
       "progress": "{{agent}} 下载",
       "readFailed": "无法检查此主机上的 {{agent}}，正在重试",
@@ -25389,8 +25217,6 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "继续在 Topo 中打开终端链接？",
-            "openInOrcaTitle": "在 Topo 中打开终端链接？",
             "shortcutSummary": "{{shortcut}}-点击可改用系统浏览器打开一次。可在设置中更改",
             "keepInTopoTitle": "继续在 Topo 中打开终端链接？",
             "openInTopoTitle": "在 Topo 中打开终端链接？"
@@ -25434,7 +25260,6 @@
     },
     "sidebar": {
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "要从 Topo 中移除 {{name}}？",
         "ghostHostLine": "{{host}} 已不再是已保存的主机。文件会保留在该主机上",
         "disconnectedHostLine": "{{host}} 未连接。文件会保留在主机上",
         "filesStayLine": "文件会保留在 {{host}} 上",
@@ -26301,7 +26126,6 @@
       "statusDetails": {
         "runningListUnavailable": "Windows 未报告该发行版是否正在运行",
         "guestUnanswered": "发行版正在运行，但未响应 Topo 的检查",
-        "orcadUnanswered": "发行版中的 Topo 服务器未响应",
         "restartGaveUp_other": "尝试 {{count}} 次后仍无法重启 {{distro}} 中的 Topo 服务器",
         "serviceUnconfirmed": "WSL 服务未确认该发行版是否正在运行",
         "peerCheckFailed": "Topo 无法向 WSL 主机询问此电脑上的另一个 Topo 是否仍在使用该主机：{{detail}}",
@@ -26567,11 +26391,6 @@
     },
     "eyebrowNew": "新功能",
     "eyebrowTip": "提示",
-    "orcaCli": {
-      "title": "让智能体通过 Topo CLI 操控 Topo",
-      "description": "让智能体协调子工作树，并在工作树之间通信",
-      "cta": "安装 CLI 与技能"
-    },
     "cmdJPalette": {
       "title": "使用 <shortcut> 跳转到工作树",
       "description": "搜索工作树、切换标签页、调整设置或创建工作树，全程无需离开键盘"
@@ -27186,8 +27005,6 @@
       "transcriptTooLarge": "有一个 {{label}} 会话过大，无法在会话历史中加载。请尝试直接在 {{label}} 中恢复该会话",
       "openCodeScannerUnavailable": "由于无法启动后台扫描器，已跳过 OpenCode 历史记录；应用仍可正常响应",
       "openCodeScanIncomplete": "OpenCode 历史记录扫描未完成：{{detail}}",
-      "orcaJournalScannerUnavailable": "由于无法启动扫描器，已跳过 Topo 聊天记录",
-      "orcaJournalScanIncomplete": "Topo 聊天记录扫描未完成：{{detail}}",
       "openCodeWslReaderPreparing": "正在准备 WSL SQLite 读取器。设置完成后请刷新 Vault",
       "openCodeWslReaderNotPrepared": "WSL SQLite 读取器尚未准备就绪。请刷新 Vault 以重试",
       "openCodeDatabaseBusy": "{{label}} 正在写入 {{name}}，因此已跳过其历史记录。下次刷新时会重新读取",
@@ -28478,7 +28295,6 @@
       "observedTime": "上次观察于 {{time}}",
       "retry": "重试",
       "loading": "正在加载终端…",
-      "noLocalOrcaPtys": "没有本地 Topo PTY",
       "openNamed": "打开 {{terminal}}",
       "endNamed": "结束 {{terminal}}",
       "endShort": "结束",
@@ -28993,7 +28809,6 @@
       "alreadyPairedAddAgain": "此服务器已作为“{{name}}”配对。要更新其连接，请在设置 > 远程 Topo 服务器下重新添加",
       "alreadyPairedUnreadable": "此服务器已作为“{{name}}”配对，但此版本的 Topo 无法读取其已保存的设置",
       "nameTaken": "名为“{{name}}”的服务器已存在",
-      "idNeedsNewerOrca": "具有此 ID 的服务器已存在，其格式需要更新版本的 Topo",
       "hostSaveFailed": "Topo 已验证主机，但无法保存。请检查本地设置存储并重试",
       "repairSaveFailed": "Topo 已验证服务器，但无法保存新的配对。请检查本地设置存储并重试",
       "repairCloudWorkspace": "此服务器属于一个云工作区，该工作区恢复运行时会再次与其配对",
@@ -30067,10 +29882,6 @@
       "openIn": "打开方式…",
       "regularBrowser": "此电脑的默认浏览器",
       "regularSignIn": "使用默认浏览器中的 {{service}} 登录状态。",
-      "localOrcaBrowser": "此电脑上的 Topo 浏览器",
-      "localOrcaSignIn": "使用此电脑的 Topo 浏览器中的 {{service}} 登录状态。",
-      "pairedOrcaBrowser": "{{host}} 上的 Topo 浏览器",
-      "pairedOrcaSignIn": "使用 {{host}} 的 Topo 浏览器中的 {{service}} 登录状态。",
       "copyLink": "复制链接",
       "copyLinkDetail": "在其他浏览器或另一台设备上打开。",
       "localTopoBrowser": "此电脑上的 Topo 浏览器",
@@ -30678,7 +30489,6 @@
         "noAgents": "无智能体",
         "noAgentsAvailable": "没有可用的智能体",
         "pictureLoading": "正在加载图片…",
-        "updateOrca": "更新 Topo",
         "updateTopo": "更新 Topo"
       },
       "parts": {
@@ -31729,7 +31539,6 @@
         "description": "选择 {{bot}} 登录你的 Gmail、日历和云端硬盘的方式",
         "topo": "Topo 托管",
         "soon": "即将推出",
-        "orcaNote": "使用 Google 登录",
         "self": "自行托管",
         "selfNote": "使用你自己的 Google 应用",
         "continue": "继续",
@@ -31835,7 +31644,6 @@
       "wontStart": "无法启动",
       "finishInBrowser": "在浏览器中完成",
       "cantReach": "无法连接",
-      "signInOrca": "适用于 Claude 和 Codex",
       "finishing": "正在完成登录…",
       "updateHost": "请更新 {{host}} 上的 Topo 以登录应用",
       "updateServer": "请更新服务器上的 Topo 以登录应用",
@@ -32288,7 +32096,6 @@
       "computerFoot": "它的连接器、工具和文件位于此电脑上",
       "pairedServer": "已配对的服务器 · 运行此 bot 的聊天、工具和自动化",
       "thisComputerDetail": "此电脑",
-      "orcaAccount": "Topo 账户",
       "folder": "文件夹",
       "copyPath": "复制路径",
       "topicFiles": "主题文件",
@@ -33291,12 +33098,10 @@
         "anotherWay": "用其他方式设置"
       },
       "postAs": {
-        "orcaUser": "Topo 用户",
         "thisComputer": "此电脑",
         "caption": "在此 bot 的 Slack 话题中",
         "approve": "在 Slack 中批准",
         "cancel": "取消",
-        "viaOrca": "{{name}}（通过 Topo）",
         "app": "应用",
         "sample": "那之后就发布吧",
         "line": "你从 Topo 回复 Slack 话题时，会以 <picker>{{name}}</picker> 的身份发布",

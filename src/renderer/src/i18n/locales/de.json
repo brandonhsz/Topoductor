@@ -178,7 +178,6 @@
       "statusDetails": {
         "runningListUnavailable": "Windows hat nicht gemeldet, ob die Distribution läuft.",
         "guestUnanswered": "Die Distribution läuft, hat aber nicht auf Topos Prüfanfrage geantwortet.",
-        "orcadUnanswered": "Der Topo-Server in der Distribution hat nicht geantwortet.",
         "restartGaveUp_one": "Der Topo-Server in {{distro}} konnte nach {{count}} Versuch nicht neu gestartet werden",
         "restartGaveUp_other": "Der Topo-Server in {{distro}} konnte nach {{count}} Versuchen nicht neu gestartet werden",
         "serviceUnconfirmed": "Der WSL-Dienst hat nicht bestätigt, ob die Distribution läuft.",
@@ -1055,11 +1054,8 @@
         "restartingAdministrator": "Wird neu gestartet…",
         "administratorSearchDescription": "Windows-Berechtigungen von Topo anzeigen oder mit Administratorbestätigung neu starten.",
         "10aafff216": "„Sitzungen verwalten“ öffnen",
-        "confirmOrcaAdministratorRestart": "Topo als Administrator neu starten?",
         "administratorRestartSummary": "Lokale Terminals und Agenten werden geschlossen. Windows fragt nach deiner Bestätigung.",
-        "orcaCouldNotRestart": "Topo konnte nicht neu starten.",
         "manualAdministratorSteps": "Manuelle Schritte",
-        "restartOrca": "Neu starten",
         "confirmTopoAdministratorRestart": "Topo als Administrator neu starten?",
         "topoCouldNotRestart": "Topo konnte nicht neu starten.",
         "restartTopo": "Neu starten"
@@ -3077,7 +3073,6 @@
   "menu": {
     "checkForUpdates": "Nach Updates suchen…",
     "settings": "Einstellungen",
-    "exploreOrca": "Topo erkunden",
     "gettingStarted": "Erste Schritte mit Topo",
     "reportCrash": "Absturz melden…",
     "file": "Datei",
@@ -3121,7 +3116,6 @@
     "exploreTopo": "Topo erkunden"
   },
   "tray": {
-    "openOrca": "Topo öffnen",
     "quit": "Beenden",
     "minimizeNotice": {
       "body": "Topo läuft weiterhin im Infobereich"
@@ -4101,8 +4095,6 @@
           "differentLauncher": "{{path}} verweist auf einen anderen Launcher.",
           "launcherMissing": "Der gebündelte CLI-Launcher fehlt in diesem Topo-Build.",
           "noWslDistro": "Es ist keine WSL-Distribution verfügbar.",
-          "notOrcaLauncherScript": "{{path}} existiert, ist aber kein Topo-Launcher-Skript.",
-          "notOrcaSymlink": "{{path}} existiert, ist aber kein Topo-Symlink.",
           "olderLauncher": "{{path}} enthält einen älteren Topo-Launcher.",
           "platformUnsupported": "Die CLI-Registrierung ist auf dieser Plattform nicht implementiert.",
           "readlinkPermissionDenied": "Topo hat keine Berechtigung, {{path}} zu prüfen. Prüfe die Berechtigungen des Pfads und seines übergeordneten Verzeichnisses und versuche es dann erneut.",
@@ -4939,8 +4931,6 @@
         "addHost": "Host hinzufügen",
         "addSshHost": "SSH-Host hinzufügen",
         "addSshHostHint": "Per SSH verbinden",
-        "addRemoteOrcaServer": "Entfernten Topo-Server hinzufügen",
-        "addRemoteOrcaServerHint": "Topo auf anderem Computer",
         "hostConnectionFailed": "Verbindung fehlgeschlagen",
         "connect": "Verbinden",
         "reconnect": "Erneut verbinden",
@@ -6373,7 +6363,6 @@
             "switchTerminal": "Terminal wechseln",
             "openTaskTerminal": "Aufgaben-Terminal öffnen",
             "systemBrowser": "System-Browser",
-            "orcaBrowser": "Topo-Browser",
             "terminalLinkSettings": "Einstellungen für Terminal-Links",
             "copyLink": "Link kopieren",
             "copyFilePath": "Dateipfad kopieren",
@@ -7899,7 +7888,6 @@
           "updateAction_other": "{{count}} Skills aktualisieren"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Durch die Kopie von Topo ersetzen (Sicherungskopie wird beibehalten)",
           "replaceWithTopo": "Durch die Kopie von Topo ersetzen (Sicherungskopie wird beibehalten)"
         },
         "SkillFreshnessStatusPill": {
@@ -8280,7 +8268,6 @@
           "installAvailable": "Installation verfügbar",
           "otherBuild": "Von einer anderen Topo-Version installiert",
           "otherBuildKept": "Beibehalten: von einer anderen Topo-Version geschrieben",
-          "differsFromOrca": "Diese Kopie weicht von Orcas Kopie ab",
           "replaceMovesFolder": "Beim Ersetzen wird der gesamte Ordner einschließlich zusätzlicher Dateien nach {{folder}} verschoben.",
           "replaceMovesFolderOnHost": "Beim Ersetzen wird der gesamte Ordner einschließlich zusätzlicher Dateien nach {{folder}} auf {{host}} verschoben.",
           "replaceMovesLink": "Beim Ersetzen wird dieser Link nach {{folder}} verschoben.",
@@ -8521,7 +8508,6 @@
           "removeWithChildrenMixed_other": "Entfernt diesen Arbeitsbereich und {{count}} untergeordnete Arbeitsbereiche aus Topo. Git-Worktrees und zusammengeführte Branches werden von der Festplatte gelöscht; Ordner-Arbeitsbereiche bleiben auf der Festplatte.",
           "removeWithChildrenGit_one": "Löscht diesen Arbeitsbereich und {{count}} untergeordneten Arbeitsbereich von der Festplatte. Zusammengeführte Branches werden ebenfalls gelöscht.",
           "removeWithChildrenGit_other": "Löscht diesen Arbeitsbereich und {{count}} untergeordnete Arbeitsbereiche von der Festplatte. Zusammengeführte Branches werden ebenfalls gelöscht.",
-          "removeSingleFolderFromOrca": "Entfernt ihn aus Topo. Der Ordner auf der Festplatte bleibt erhalten.",
           "deleteSingleWorktreeAndBranch": "Löscht diesen Arbeitsbereich von der Festplatte. Zusammengeführte Branches werden ebenfalls gelöscht.",
           "removeSingleFolderFromTopo": "Entfernt ihn aus Topo. Der Ordner auf der Festplatte bleibt erhalten."
         },
@@ -8565,55 +8551,6 @@
           "79fd02cf5f": "Dieser Pfad wurde auf {{hostName}} geprüft.",
           "8851b77327": "Dieser Pfad wurde lokal geprüft.",
           "sshConnectionUnavailable": "SSH-Verbindung „{{connection}}“ wurde nicht gefunden oder ist nicht verbunden"
-        },
-        "OrcaYamlTrustDialog": {
-          "f3e2b868fb": "Hooks ausführen",
-          "43b7bec4cd": "Nicht ausführen",
-          "setupChangedTitle": "{{repo}}: Einrichtungsskript geändert — neue Version ausführen?",
-          "archiveChangedTitle": "{{repo}}: Archivierungsskript geändert — neue Version ausführen?",
-          "issueCommandChangedTitle": "{{repo}}: Issue-Befehl geändert — neue Version ausführen?",
-          "vmRecipeChangedTitle": "{{repo}}: VM-Rezept geändert — neue Version ausführen?",
-          "setupRunTitle": "Einrichtungsskript aus {{repo}} ausführen?",
-          "archiveRunTitle": "Archivierungsskript aus {{repo}} ausführen?",
-          "issueCommandRunTitle": "Issue-Befehl aus {{repo}} ausführen?",
-          "vmRecipeRunTitle": "VM-Rezept aus {{repo}} ausführen?",
-          "setupChangedBody": "<code>topo.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Erstellen dieses Arbeitsbereichs erneut prüfen.",
-          "archiveChangedBody": "<code>topo.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Entfernen dieses Arbeitsbereichs erneut prüfen.",
-          "issueCommandChangedBody": "<code>topo.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung beim Start dieses Arbeitsbereichs mit einem verknüpften Issue erneut prüfen.",
-          "vmRecipeChangedBody": "<code>topo.yaml</code> wurde seit der letzten Genehmigung geändert. Vor der Ausführung vor der VM-Bereitstellung erneut prüfen.",
-          "setupRunBody": "Die <code>topo.yaml</code> dieses Repositorys wird beim Erstellen dieses Arbeitsbereichs auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "archiveRunBody": "Die <code>topo.yaml</code> dieses Repositorys wird beim Entfernen dieses Arbeitsbereichs auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "archiveSharedFolderRunBody": "Alle Arbeitsbereiche dieses Projekts teilen sich den Ordner <folder/>. Das Archiv-Skript aus der <code>topo.yaml</code> dieses Projekts wird dort ausgeführt, wenn dieser Arbeitsbereich entfernt wird. Nur ausführen, wenn du <repo/> vertraust.",
-          "archiveSharedFolderChangedBody": "<code>topo.yaml</code> wurde seit der letzten Genehmigung geändert. Alle Arbeitsbereiche dieses Projekts teilen sich den Ordner <folder/>, und das Archiv-Skript wird dort ausgeführt, wenn dieser Arbeitsbereich entfernt wird.",
-          "issueCommandRunBody": "Die <code>topo.yaml</code> dieses Repositorys wird beim Start dieses Arbeitsbereichs mit einem verknüpften Issue auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "vmRecipeRunBody": "Die <code>topo.yaml</code> dieses Repositorys wird vor der VM-Bereitstellung auf deinem Rechner ausgeführt. Nur ausführen, wenn du <repo/> vertraust.",
-          "newSetupScript": "Neues Einrichtungsskript",
-          "setupScript": "Einrichtungsskript",
-          "newArchiveScript": "Neues Archivierungsskript",
-          "archiveScript": "Archivierungsskript",
-          "newIssueCommand": "Neuer Issue-Befehl",
-          "issueCommand": "Issue-Befehl",
-          "newVmRecipe": "Neues VM-Rezept",
-          "vmRecipe": "VM-Rezept",
-          "thisRepository": "dieses Repository",
-          "initializeChangedTitle": "Initialisierungsskript von {{repo}} wurde geändert – neue Version ausführen?",
-          "refreshChangedTitle": "Aktualisierungsskript von {{repo}} wurde geändert – neue Version ausführen?",
-          "commandsChangedTitle": "Projektbefehle von {{repo}} wurden geändert – neue Version ausführen?",
-          "initializeRunTitle": "Initialisierungsskript von {{repo}} ausführen?",
-          "refreshRunTitle": "Aktualisierungsskript von {{repo}} ausführen?",
-          "commandsRunTitle": "Projektbefehl von {{repo}} ausführen?",
-          "initializeChangedBody": "<code>topo.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor sie einen neuen Checkout initialisiert.",
-          "refreshChangedBody": "<code>topo.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor sie diesen Checkout aktualisiert.",
-          "commandsChangedBody": "<code>topo.yaml</code> wurde seit deiner letzten Genehmigung geändert. Prüfe die Datei erneut, bevor Projektbefehle ausgeführt werden.",
-          "initializeRunBody": "Die Datei <code>topo.yaml</code> dieses Repositorys initialisiert neue Checkouts auf deinem Gerät. Nur ausführen, wenn du <repo/> vertraust.",
-          "refreshRunBody": "Die Datei <code>topo.yaml</code> dieses Repositorys aktualisiert Checkouts auf deinem Gerät. Nur ausführen, wenn du <repo/> vertraust.",
-          "commandsRunBody": "Die Datei <code>topo.yaml</code> dieses Repositorys definiert Befehle, die auf deinem Gerät ausgeführt werden. Nur ausführen, wenn du <repo/> vertraust.",
-          "newInitializeScript": "Neues Initialisierungsskript",
-          "initializeScript": "Initialisierungsskript",
-          "newRefreshScript": "Neues Aktualisierungsskript",
-          "refreshScript": "Aktualisierungsskript",
-          "newCommands": "Neue Projektbefehle",
-          "commands": "Projektbefehle"
         },
         "PendingWorktreeRow": {
           "af21e953d1": "Worktree-Erstellung abbrechen",
@@ -8983,7 +8920,6 @@
           "c7fa72ead0": "Notizen bearbeiten",
           "93cbea12c2": "Notizen",
           "dbe2d18972": "Weitere Aktionen für {{value0}}",
-          "openInOrcaBrowser": "Im Topo-Browser öffnen",
           "2c67730e07": "In Topo öffnen",
           "807b13b9ec": "Issue bearbeiten",
           "moreIssueActions": "Weitere Issue-Aktionen",
@@ -9544,7 +9480,6 @@
           "port": "Port",
           "identityFile": "Identitätsdatei",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (optional)",
-          "nameInOrca": "Name in Topo",
           "serverNamePlaceholder": "Entwicklungsrechner",
           "accessLink": "Zugriffslink",
           "pairingCodePlaceholder": "topo://pair?code=...",
@@ -9570,7 +9505,6 @@
           "sshConfigPickerEmptyHint": "Dort einen Host-Eintrag hinzufügen oder zurückgehen und die Details manuell eingeben.",
           "sshConfigPickerNoMatchHint": "Einen anderen Filter versuchen oder zurückgehen und manuell eingeben.",
           "sshConfigPickerMoreResults": "Die ersten {{value0}} Treffer werden angezeigt. Den Filter eingrenzen, um weitere zu finden.",
-          "sshConfigPickerInOrca": "In Topo",
           "sshConfigPickerPreviouslyRemoved": "Aus Topo entfernt",
           "sshConfigPickerBack": "Zurück",
           "fillFromSshConfig": "Aus ~/.ssh/config ausfüllen…",
@@ -9787,7 +9721,6 @@
           "showError": "Entdeckte Worktrees konnten nicht angezeigt werden. Erneut versuchen."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Nicht von Topo erstellte Worktrees ausblenden",
           "showHiddenWorktrees": "Ausgeblendete Worktrees anzeigen",
           "hideNonTopoWorktrees": "Nicht von Topo erstellte Worktrees ausblenden"
         },
@@ -10172,7 +10105,6 @@
           "retrySetup": "Erneut versuchen",
           "installing": "Wird installiert…",
           "hostUnavailable": "Topo kann auf dem Rechner dieses Arbeitsbereichs noch keine Skills installieren.",
-          "replaceWithOrcaCopy": "Durch Topo-Version ersetzen",
           "copyCommandAria": "Befehl kopieren",
           "ed197f59a2": "Befehl kopieren",
           "failedToCopyCommand": "Der Befehl konnte nicht kopiert werden.",
@@ -11683,7 +11615,6 @@
           "removing": "Wird entfernt…",
           "testing": "Wird getestet…",
           "select": "{{label}} auswählen",
-          "orcaServer": "Topo-Server",
           "moreActions": "Weitere Aktionen für {{label}}",
           "testConnection": "Verbindung testen",
           "edit": "Bearbeiten…",
@@ -14291,13 +14222,6 @@
           "notificationPlayground": "Testbereich für Benachrichtigungen",
           "notificationPlaygroundDescription": "Auslöser nur für die Entwicklung, um das Meldungslayout, Aktionen zur Fehlerbehebung und den Zeilenumbruch langer Texte zu prüfen.",
           "devOnly": "Nur für die Entwicklung",
-          "orcaCloud": "Topo Cloud",
-          "orcaCloudDescription": "Vorschau der Anmeldung beim eigenen Cloud-Dienst nur für die Entwicklung. In der Produktionsversion ausgeblendet; in der Entwicklung erscheint sie auch in der Kontoauswahl der Seitenleiste, sobald ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID gesetzt sind.",
-          "orcaCloudStatus": "Status",
-          "orcaCloudSignOut": "Abmelden",
-          "orcaCloudConnect": "Profil verbinden",
-          "orcaCloudRefresh": "Status aktualisieren",
-          "orcaCloudNotConfigured": "ORCA_CLOUD_API_URL und ORCA_CLOUD_CLIENT_ID setzen, um die Anmeldung bei Topo Cloud in dieser Entwicklungsversion als Vorschau zu testen.",
           "deleteAnywayClicked": "„Trotzdem löschen“ angeklickt",
           "topoCloud": "Topo Cloud",
           "topoCloudDescription": "Vorschau der Anmeldung beim eigenen Cloud-Dienst nur für die Entwicklung. In der Produktionsversion ausgeblendet; in der Entwicklung erscheint sie auch in der Kontoauswahl der Seitenleiste, sobald TOPO_CLOUD_API_URL und TOPO_CLOUD_CLIENT_ID gesetzt sind.",
@@ -14414,7 +14338,6 @@
                 "tickets": "Tickets",
                 "issues": "Issues",
                 "skill": "Skill",
-                "orcaLinear": "topo-linear",
                 "topoLinear": "topo-linear"
               }
             }
@@ -14568,9 +14491,7 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Shift gedrückt halten, um im Webbrowser zu öffnen",
-          "titleOrca": "Shift gedrückt halten, um in Topo zu öffnen",
           "descriptionSystem": "Links werden in Topo geöffnet. Mit {{chord}}+Klick wird ein Link stattdessen im Systembrowser geöffnet.",
-          "descriptionOrca": "Links werden im Systembrowser geöffnet. Wenn aktiviert, öffnet {{chord}}+Klick einen Link stattdessen im integrierten Browser von Topo.",
           "titleTopo": "Shift gedrückt halten, um in Topo zu öffnen",
           "descriptionTopo": "Links werden im Systembrowser geöffnet. Wenn aktiviert, öffnet {{chord}}+Klick einen Link stattdessen im integrierten Browser von Topo."
         },
@@ -14972,40 +14893,6 @@
           "09f41ce46c": "Artefakte-Schaltfläche anzeigen",
           "7b2b114099": "Artefakte öffnen"
         },
-        "orcaAccount": {
-          "connected": "Verbunden",
-          "reconnectRequired": "Die Sitzung ist abgelaufen. Erneut anmelden, um Cloud-Funktionen zu nutzen.",
-          "unavailable": "Die Topo-Anmeldung ist in diesem Build nicht verfügbar.",
-          "signedOut": "Anmelden, um Topo um Cloud-Funktionen wie Artefakte und Topo Relay zu erweitern.",
-          "checking": "Kontostatus wird geprüft…",
-          "account": "Topo-Konto",
-          "signOut": "Abmelden",
-          "signInAgain": "Erneut anmelden",
-          "signIn": "Bei Topo anmelden",
-          "title": "Topo-Konto",
-          "description": "Arbeit sofort teilen und von überall über Topo Mobile auf den Desktop zugreifen.",
-          "searchDescription": "Beim Konto für Artefakte und Topo Relay anmelden oder abmelden.",
-          "managed": "Das Team verwaltet einige Topo-Einstellungen.",
-          "deviceReportNamedViewers": "Inhaber und Administratoren von {{teams}} können Berichte dieses Geräts einsehen.",
-          "deviceReportViewers": "Team-Inhaber und -Administratoren können Berichte dieses Geräts einsehen.",
-          "reportingDetails": "Details zur Gerätemeldung",
-          "reportingDisclosure": "Die Geräteansicht zeigt Topo-Version, Update-Kanal, Gerätename, Plattform, Update-Status, erforderliche Plugins, die Topo nicht installieren konnte, und den Zeitpunkt der letzten Meldung des Geräts.",
-          "benefitsTitle": "Im Konto enthalten",
-          "artifactsTitle": "Teilen von Artefakten",
-          "artifactsDescription": "HTML- und Markdown-Dateien veröffentlichen und alle geteilten Links in Topo verwalten.",
-          "relayTitle": "Topo Relay",
-          "relayDescription": "Topo Mobile über Mobilfunk oder ein beliebiges WLAN mit diesem Desktop verbinden.",
-          "skillsTitle": "Teilen von Skills",
-          "skillsDescription": "Einen Skill oder eine ganze Sammlung über einen nicht gelisteten Link teilen und auf allen verwendeten Computern installieren.",
-          "keywordAccount": "Konto",
-          "keywordLogin": "Anmeldung",
-          "keywordLogout": "Abmeldung",
-          "keywordSignIn": "anmelden",
-          "keywordSignOut": "abmelden",
-          "keywordRelay": "Relay",
-          "keywordCloud": "Cloud",
-          "mdmManaged": "Deine Organisation verlangt auf diesem Gerät eine Anmeldung."
-        },
         "automations": {
           "showButtonDescription": "Die Verknüpfung zu Automatisierungen in der Seitenleiste anzeigen.",
           "howItWorksTitle": "So funktionieren Automatisierungen",
@@ -15256,9 +15143,6 @@
             "confirmForget": "Auf diesem Desktop vergessen",
             "keepLinked": "Verknüpfung beibehalten",
             "forgetDescription": "Hebt die Verknüpfung zu diesem Server hier auf, ohne seinen Host zu kontaktieren. Falls der Host wieder erreichbar wird, läuft der Server dort möglicherweise noch.",
-            "orcaVersion": "Topo auf diesem Host: {{version}}",
-            "stopOrcaDescription": "Stoppt Topo auf dem SSH-Host und entfernt es aus dieser Liste.",
-            "updateOrcaOnHost": "Topo auf diesem Host aktualisieren",
             "updateAnyway": "Trotzdem aktualisieren",
             "notNow": "Jetzt nicht",
             "forceUpdate": "Auf diesem Host laufen Terminals. Sie laufen während des Updates weiter, und ihre Bereiche verbinden sich erneut, wenn der Topo-Server neu startet.",
@@ -15619,7 +15503,6 @@
           "confirm": "Wiederherstellen"
         },
         "SshTargetList": {
-          "addedInOrca": "In Topo hinzugefügt",
           "fromConfig": "Aus ~/.ssh/config",
           "filteredCount": "{{count}} von {{total}}",
           "selectManualGroup": "Alle in Topo hinzugefügten Hosts auswählen",
@@ -15755,7 +15638,6 @@
           "attentionSharedNotCurrent": "Handlungsbedarf · Die von diesem Ordner verwendete gemeinsame Kopie stammt nicht von Topo",
           "resultUpdateSkippedPlaces": "{{result}} · Aktualisierung an {{places}} Stellen übersprungen: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · Aktualisierung bei {{agent}} übersprungen: {{reason}}",
-          "attentionDiffersFromOrca": "Handlungsbedarf · Diese Kopie weicht von Orcas Kopie ab",
           "replaceMovesCopyToBackup": "Beim Ersetzen wird die aktuelle Kopie einschließlich zusätzlicher Dateien in eine Sicherungskopie verschoben.",
           "replaceMovesCopyToFolder": "Beim Ersetzen wird die aktuelle Kopie einschließlich zusätzlicher Dateien nach {{folder}} verschoben.",
           "replaceMovesCopyToFolderOnHost": "Beim Ersetzen wird die aktuelle Kopie einschließlich zusätzlicher Dateien nach {{folder}} auf {{host}} verschoben.",
@@ -15809,7 +15691,6 @@
           "close": "Schließen",
           "retry": "Erneut versuchen",
           "updated": "Aktualisiert",
-          "needsOrca": "Benötigt Topo {{value0}} oder neuer",
           "current": "Bereits installiert",
           "newShortcuts": "Tastenkürzel",
           "newCommands": "Befehle",
@@ -15900,8 +15781,6 @@
           "stoppedTitle": "Nach einem Fehler gestoppt",
           "stoppedBody": "Es ist wiederholt abgestürzt. Starte es neu, um es erneut zu versuchen.",
           "invalidTitle": "Topo kann dieses Plugin nicht laden",
-          "needsOrcaTitle": "Benötigt Topo {{value0}} oder neuer",
-          "needsOrcaBody": "Du hast Topo {{value0}}.",
           "newerTitle": "Neuere Version verfügbar",
           "newerBody": "Der Katalog hat sich geändert, während du hier warst.",
           "showNewer": "Neuere anzeigen",
@@ -16028,12 +15907,10 @@
           "viewError": "Fehler anzeigen",
           "copyId": "Plugin-ID kopieren",
           "checkUpdate": "Nach Update suchen",
-          "bundledWithOrca": "Mit Topo mitgeliefert",
           "installName": "{{value0}} installieren",
           "crashedOnce": "Einmal abgestürzt",
           "updateLabel": "{{value0}} auf {{value1}} aktualisieren",
           "update": "Auf {{value0}} aktualisieren",
-          "needsOrca": "Benötigt Topo {{value0}}",
           "rollbackTo": "Auf {{value0}} zurücksetzen…",
           "copyContentHash": "Inhalts-Hash kopieren",
           "reviewUpdate": "Update prüfen",
@@ -18801,7 +18678,6 @@
                   "6d2b0a84e1": "In dieser Version nicht verfügbar",
                   "notInstalled": "Nicht installiert",
                   "needsMacAccess": "macOS-Zugriff erforderlich",
-                  "requiresOrcaDesktop": "Topo Desktop erforderlich",
                   "requiresTopoDesktop": "Topo Desktop erforderlich"
                 }
               }
@@ -20464,7 +20340,6 @@
             "zoomIn": "Vergrößern",
             "resetZoom": "Zoom zurücksetzen",
             "appearance": "Darstellung",
-            "appearanceMatchOrca": "An Topo anpassen",
             "appearanceLight": "Hell",
             "appearanceDark": "Dunkel",
             "fitWidth": "An Breite anpassen",
@@ -21949,14 +21824,6 @@
         "c77189bc0c": "Filter aktualisieren",
         "19af906d12": "Filter speichern"
       },
-      "OrcaSignInProgress": {
-        "waiting": "Warten auf die Anmeldung im Browser",
-        "copyLink": "Anmeldelink kopieren",
-        "copied": "Anmeldelink kopiert",
-        "copyFailed": "Der Link konnte nicht kopiert werden.",
-        "signingIn": "Anmeldung läuft…",
-        "cancel": "Abbrechen"
-      },
       "plainSshTerminal": {
         "open": "Einfaches SSH-Terminal",
         "unmanaged": "Einfaches SSH — nicht verwaltet. Kein Topo-Arbeitsbereich: Agenten und Tabs werden hier nicht erfasst, und dieses Terminal wird nicht wiederhergestellt. Beim Schließen endet die SSH-Sitzung.",
@@ -22428,8 +22295,6 @@
           "lightLooks": "Helle Looks",
           "moreThemes": "Weitere Designs",
           "next": "Weitere Looks",
-          "orcaDark": "Topo Dunkel",
-          "orcaLight": "Topo Hell",
           "pluginsHint": "Weitere Designs gibt es als Plugins.",
           "previous": "Vorherige Looks",
           "showsWhenDark": "Wird angezeigt, wenn dein System dunkel ist",
@@ -22700,10 +22565,6 @@
         "diskFull": "Der Datenträger auf dem Computer, auf dem dieser Chat läuft, ist voll.",
         "freeDiskSpace": "Gib auf diesem Datenträger Speicherplatz frei und versuche es dann erneut.",
         "savedInOtherFolder": "Diese Unterhaltung wurde in einem anderen Ordner gespeichert.",
-        "savedByNewerOrca": "Die Chats wurden mit einer neueren Topo-Version gespeichert.",
-        "updateOrcaToKeepUsing": "Topo aktualisieren, um sie weiter zu verwenden.",
-        "chatSavedByNewerOrca": "Dieser Chat wurde mit einer neueren Topo-Version gespeichert.",
-        "updateOrcaToOpenChat": "Topo aktualisieren, um ihn zu öffnen.",
         "unsupported": "Hierfür ist eine neuere Topo-Version auf dem Computer erforderlich, auf dem dieser Chat läuft. Topo dort aktualisieren und anschließend erneut versuchen.",
         "notAvailable": "Dies ist in diesem Chat nicht verfügbar.",
         "cannotRunHere": "Topo kann diesen Agenten hier nicht in einem Chat ausführen.",
@@ -22818,12 +22679,6 @@
         "stoppedBeforeStart": "Manuell gestoppt",
         "dismiss": "Ausblenden",
         "copyError": "Fehler kopieren",
-        "orcaStopUpdate": "Topo auf {{machine}} wurde während dieser Antwort für ein Update neu gestartet.",
-        "orcaStopQuit": "Topo auf {{machine}} wurde während dieser Antwort geschlossen.",
-        "orcaStopCrash": "Topo auf {{machine}} wurde während dieser Antwort unerwartet beendet.",
-        "orcaStopRemote": "Topo auf {{machine}} wurde während dieser Antwort gestoppt.",
-        "orcaStopCanContinue": "Die Unterhaltung kann fortgesetzt werden.",
-        "orcaStopUnnamedServer": "dem entfernten Server",
         "restartContinued": "Topo hat diesen Agenten nach einem Neustart zum Fortfahren aufgefordert. Dein eigener Prompt wurde nicht erneut gesendet.",
         "restartContinueRefused": "Topo konnte diesen Chat nach dem Neustart nicht fortsetzen. Eine Nachricht senden, um ihn fortzusetzen.",
         "restartContinueUnconfirmed": "Topo hat diesen Agenten nach dem Neustart zum Fortfahren aufgefordert, konnte aber nicht bestätigen, dass er es getan hat. Vor einer weiteren Nachricht seine letzte Antwort prüfen.",
@@ -22847,8 +22702,6 @@
         "forkedFromUnknown": "Abgezweigt von einem anderen Chat",
         "antigravityOutdated": "Deine Antigravity CLI ist älter als 1.5.15. Ein Hintergrund-Subagent kann beendet werden, wenn dieser Chat inaktiv wird, und ein beendeter Hintergrundbefehl wird möglicherweise erst nach deiner nächsten Nachricht angezeigt. Führe \"agy update\" aus und starte dann einen neuen Chat.",
         "antigravityUpdated": "Antigravity CLI wurde aktualisiert. Starte einen neuen Chat, um die neue Version zu verwenden.",
-        "orcaStopReboot": "{{machine}} wurde während dieser Antwort neu gestartet.",
-        "orcaStopRebootUnnamed": "Der entfernte Server wurde während dieser Antwort neu gestartet.",
         "compactionTokens": "{{before}} → {{after}} Tokens",
         "compactionTokensBefore": "von {{before}} Tokens",
         "compactionTokensAfter": "jetzt {{after}} Tokens",
@@ -23345,7 +23198,6 @@
         "reason": "Grund",
         "reasonSentAsMessage": "Grund, als Nachricht gesendet",
         "needsAccess": "Benötigt Zugriff auf",
-        "needsNewerOrca": "Diese Anfrage erfordert eine neuere Version von Topo.",
         "folderTrust": {
           "title": "Diesem Ordner vertrauen?",
           "hint": "Der Agent fragt nach, bevor er Dateien in diesem Ordner lesen, bearbeiten und ausführen darf.",
@@ -23585,10 +23437,6 @@
         "deferredNote": "Bei Bedarf geladen. Nicht in der Nutzung enthalten."
       },
       "contextMenu": {
-        "copyOrcaSessionId": "Topo-Sitzungs-ID kopieren",
-        "orcaSessionIdCopied": "Topo-Sitzungs-ID kopiert",
-        "orcaSessionIdCopyFailed": "Topo-Sitzungs-ID konnte nicht kopiert werden",
-        "orcaSessionIdTooltip": "Die ID von Topo für diesen Chat, unabhängig von der Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um über Topo aufeinander Bezug zu nehmen.",
         "noSessionContext": "Kein Chat-Kontext verfügbar.",
         "copyTopoSessionId": "Topo-Sitzungs-ID kopieren",
         "topoSessionIdCopied": "Topo-Sitzungs-ID kopiert",
@@ -23910,7 +23758,6 @@
         "saveFile": "Datei speichern",
         "tooLargeToCopy": "Zu groß zum Kopieren",
         "moreActions": "Weitere Aktionen",
-        "openInOrcaBrowser": "Im Topo-Browser öffnen",
         "openInSystemBrowser": "Im System-Browser öffnen",
         "openInEditor": "Im Editor öffnen",
         "copyTooLarge": "Diese Datei ist zu groß zum Kopieren. Speichere sie stattdessen.",
@@ -24567,8 +24414,6 @@
           "pending": "Verbindung wird hergestellt…",
           "tools_one": "{{count}} Werkzeug",
           "tools_other": "{{count}} Werkzeuge",
-          "orcaRemoved": "Entfernt: Neustart bei der nächsten Nachricht",
-          "orcaChanged": "Geändert: Neustart bei der nächsten Nachricht",
           "topoRemoved": "Entfernt: Neustart bei der nächsten Nachricht",
           "topoChanged": "Geändert: Neustart bei der nächsten Nachricht"
         },
@@ -25250,10 +25095,6 @@
         "copySessionIdSuccess": "Sitzungs-ID kopiert",
         "copySessionIdError": "Sitzungs-ID konnte nicht kopiert werden",
         "copySessionIdUnavailable": "Keine Sitzungs-ID zum Kopieren",
-        "copyOrcaSessionId": "Topo-Sitzungs-ID kopieren",
-        "orcaSessionIdTooltip": "Orcas ID für diesen Agenten, getrennt von der eigenen Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um sich über Topo gegenseitig anzusprechen.",
-        "orcaSessionIdCopied": "Topo-Sitzungs-ID kopiert",
-        "orcaSessionIdCopyFailed": "Topo-Sitzungs-ID konnte nicht kopiert werden",
         "copyTopoSessionId": "Topo-Sitzungs-ID kopieren",
         "topoSessionIdTooltip": "Topos ID für diesen Agenten, getrennt von der eigenen Sitzungs-ID der Agenten-CLI. Agenten verwenden sie, um sich über Topo gegenseitig anzusprechen.",
         "topoSessionIdCopied": "Topo-Sitzungs-ID kopiert",
@@ -25905,14 +25746,10 @@
           "diskSpace": "Speicherplatz",
           "cleanup": "Bereinigung",
           "chatHistory": "Chatverlauf löschen",
-          "orcaConfirmTitle": "Topo-Chats aus gelöschten Arbeitsbereichen löschen?",
-          "orcaConfirmDescription": "Topo löscht seine Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen.",
           "cliConfirmTitle": "Claude-Code- und Codex-Verlauf aus gelöschten Arbeitsbereichen löschen?",
           "cliConfirmDescription": "Topo löscht Claude-Code- und Codex-Chats aus Arbeitsbereichen, die nicht mehr existieren, auch aus solchen, die vor heute gelöscht wurden. Chats aus Arbeitsbereichen, die du noch hast, bleiben erhalten. Gelöschte Chats lassen sich nicht wiederherstellen.",
           "cliTitle": "Claude-Code- und Codex-Verlauf beim Löschen eines Arbeitsbereichs löschen",
           "cliDescription": "Claude-Code- und Codex-Transkripte aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
-          "orcaTitle": "Topo-Chats beim Löschen eines Arbeitsbereichs löschen",
-          "orcaDescription": "Topo-Chats aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
           "legacyTitle": "Agentenverlauf beim Löschen eines Arbeitsbereichs löschen",
           "legacyDescription": "Topo-, Claude-Code- und Codex-Chats aus gelöschten Arbeitsbereichen werden automatisch entfernt, um Speicherplatz freizugeben. Sie lassen sich nicht wiederherstellen.",
           "legacyConfirmTitle": "Agentenverlauf aus gelöschten Arbeitsbereichen löschen?",
@@ -25932,15 +25769,6 @@
           "sectionDescription": "Hinweise, die {{host}} für seine Agenten und Terminals sendet.",
           "loadFailed": "Die Benachrichtigungen von {{host}} konnten nicht geladen werden.",
           "retry": "Erneut versuchen"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "Das Topo-Konto, unter dem {{host}} läuft, für Slack, GitHub, Linear und Webhooks seiner Bots.",
-          "unread": "Das Topo-Konto von {{host}} kann nicht gelesen werden. Aktualisiere {{host}} oder verbinde dich erneut.",
-          "signInThere": "Führe `topo auth login` auf {{host}} aus, um es anzumelden.",
-          "wslConnecting": "Verbindung zu {{host}} wird hergestellt…",
-          "wslNotConnected": "Verbinde {{host}} unter Einstellungen → Entfernte Topo-Server, um dessen Topo-Konto anzuzeigen oder anzumelden."
         }
       },
       "hostScope": {
@@ -26162,7 +25990,6 @@
       "stepDownload": "Herunterladen",
       "stepUnpack": "Entpacken",
       "stepCheck": "Überprüfen",
-      "installedByOrca": "Von Topo installiert · {{version}}",
       "updateTo": "Auf {{version}} aktualisieren",
       "installedByTopo": "Von Topo installiert · {{version}}"
     },
@@ -26323,8 +26150,6 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "Terminal-Links weiter in Topo öffnen?",
-            "openInOrcaTitle": "Terminal-Links in Topo öffnen?",
             "shortcutSummary": "{{shortcut}}-Klick öffnet einmalig deinen Systembrowser. Du kannst das in den Einstellungen ändern.",
             "keepInTopoTitle": "Terminal-Links weiter in Topo öffnen?",
             "openInTopoTitle": "Terminal-Links in Topo öffnen?"
@@ -26341,7 +26166,6 @@
     },
     "sidebar": {
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "{{name}} aus Topo entfernen?",
         "ghostHostLine": "{{host}} ist kein gespeicherter Host mehr. Die Dateien bleiben dort.",
         "disconnectedHostLine": "{{host}} ist nicht verbunden. Die Dateien bleiben auf dem Host.",
         "filesStayLine": "Die Dateien bleiben auf {{host}}.",
@@ -26575,11 +26399,6 @@
     },
     "eyebrowNew": "Neu",
     "eyebrowTip": "Tipp",
-    "orcaCli": {
-      "title": "Agenten Topo mit der Topo CLI steuern lassen",
-      "description": "Agenten ermöglichen, untergeordnete Worktrees zu koordinieren und zwischen Worktrees zu kommunizieren.",
-      "cta": "CLI & Skills installieren"
-    },
     "cmdJPalette": {
       "title": "Mit <shortcut> zu einem Worktree wechseln",
       "description": "Worktrees suchen, Tabs wechseln, Einstellungen anpassen oder einen neuen Worktree erstellen – alles per Tastatur."
@@ -27235,8 +27054,6 @@
       "transcriptTooLarge": "Eine Unterhaltung mit {{label}} ist zu groß, um im Sitzungsverlauf geladen zu werden. Stattdessen direkt in {{label}} fortsetzen, falls möglich.",
       "openCodeScannerUnavailable": "Der OpenCode-Verlauf wurde übersprungen, weil der Hintergrundscanner nicht starten konnte; die App reagiert weiterhin.",
       "openCodeScanIncomplete": "Der Scan des OpenCode-Verlaufs wurde nicht abgeschlossen: {{detail}}",
-      "orcaJournalScannerUnavailable": "Der Topo-Chatverlauf wurde übersprungen, weil sein Scanner nicht starten konnte.",
-      "orcaJournalScanIncomplete": "Der Scan des Topo-Chatverlaufs wurde nicht abgeschlossen: {{detail}}",
       "openCodeWslReaderPreparing": "Das SQLite-Leseprogramm für WSL wird vorbereitet. Nach Abschluss der Einrichtung Vault aktualisieren.",
       "openCodeWslReaderNotPrepared": "Das SQLite-Leseprogramm für WSL ist nicht vorbereitet. Zum Wiederholen Vault aktualisieren.",
       "openCodeDatabaseBusy": "{{label}} schreibt gerade in {{name}}, daher wurde der Verlauf übersprungen. Er wird bei der nächsten Aktualisierung erneut gelesen.",
@@ -28772,7 +28589,6 @@
       "observedTime": "Zuletzt beobachtet: {{time}}",
       "retry": "Erneut versuchen",
       "loading": "Terminals werden geladen…",
-      "noLocalOrcaPtys": "Keine lokalen Topo-PTYs",
       "openNamed": "{{terminal}} öffnen",
       "endNamed": "{{terminal}} beenden",
       "endShort": "Beenden",
@@ -29337,7 +29153,6 @@
       "alreadyPairedAddAgain": "Dieser Server ist bereits als „{{name}}“ gekoppelt. Zum Aktualisieren seiner Verbindung unter Einstellungen > Entfernte Topo-Server erneut hinzufügen.",
       "alreadyPairedUnreadable": "Dieser Server ist bereits als „{{name}}“ gekoppelt, dessen gespeicherte Einstellungen diese Topo-Version nicht lesen kann.",
       "nameTaken": "Ein Server namens „{{name}}“ ist bereits vorhanden.",
-      "idNeedsNewerOrca": "Ein Server mit dieser ID ist bereits in einem Format vorhanden, das eine neuere Topo-Version erfordert.",
       "hostSaveFailed": "Topo hat den Host überprüft, konnte ihn aber nicht speichern. Den lokalen Einstellungsspeicher prüfen und erneut versuchen.",
       "repairSaveFailed": "Topo hat den Server überprüft, konnte die neue Kopplung aber nicht speichern. Den lokalen Einstellungsspeicher prüfen und erneut versuchen.",
       "repairCloudWorkspace": "Dieser Server gehört zu einem Cloud-Arbeitsbereich, der ihn beim Fortsetzen erneut koppelt.",
@@ -30385,7 +30200,6 @@
       "wontStart": "Startet nicht",
       "finishInBrowser": "Im Browser abschließen",
       "cantReach": "Nicht erreichbar",
-      "signInOrca": "Funktioniert mit Claude und Codex",
       "finishing": "Anmeldung wird abgeschlossen…",
       "updateHost": "Aktualisiere Topo auf {{host}}, um dich bei Apps anzumelden",
       "updateServer": "Aktualisiere Topo auf dem Server, um dich bei Apps anzumelden",
@@ -30985,7 +30799,6 @@
         "noAgents": "Keine Agents",
         "noAgentsAvailable": "Keine Agents verfügbar",
         "pictureLoading": "Bild wird geladen…",
-        "updateOrca": "Topo aktualisieren",
         "updateTopo": "Topo aktualisieren"
       },
       "parts": {
@@ -31835,12 +31648,10 @@
         "anotherWay": "Anders einrichten"
       },
       "postAs": {
-        "orcaUser": "Topo-Nutzer",
         "thisComputer": "Dieser Computer",
         "caption": "In den Slack-Threads dieses Bots",
         "approve": "In Slack genehmigen",
         "cancel": "Abbrechen",
-        "viaOrca": "{{name}} (über Topo)",
         "app": "APP",
         "sample": "Danach ausliefern",
         "line": "Wenn du in Topo auf einen Slack-Thread antwortest, wird als <picker>{{name}}</picker> gepostet",
@@ -32983,7 +32794,6 @@
       "computerFoot": "Seine Konnektoren, Werkzeuge und Dateien liegen auf diesem Computer.",
       "pairedServer": "Gekoppelter Server · betreibt die Chats, Werkzeuge und Automatisierungen dieses Bots",
       "thisComputerDetail": "Dieser Computer",
-      "orcaAccount": "Topo-Konto",
       "folder": "Ordner",
       "copyPath": "Pfad kopieren",
       "topicFiles": "Themendateien",
@@ -33273,7 +33083,6 @@
         "description": "Wähle, wie sich {{bot}} bei deinem Gmail, Kalender und Drive anmeldet.",
         "topo": "Von Topo gehostet",
         "soon": "Bald",
-        "orcaNote": "Mit Google anmelden.",
         "self": "Selbst gehostet",
         "selfNote": "Deine eigene Google-App.",
         "continue": "Weiter",

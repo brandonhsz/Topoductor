@@ -77,7 +77,6 @@
       "showDetails": "显示详情",
       "loading": "正在加载智能体会话…",
       "showAllAgents": "显示所有智能体",
-      "needsNewerOrca": "智能体历史记录需要较新的版本",
       "missingResumeId": "此会话缺少恢复 ID",
       "noSearchResults": "没有符合搜索条件的会话",
       "noSessions": "暂无智能体会话",
@@ -590,16 +589,6 @@
       "greenLead": "CI 通过:",
       "at": "提交"
     },
-    "orcaStop": {
-      "canContinue": "你可以在此对话中继续",
-      "crash": "此回复进行期间，{{machine}} 上的 Topo 意外停止",
-      "quit": "此回复进行期间，{{machine}} 上的 Topo 已关闭",
-      "reboot": "{{machine}} 在此回复进行期间重新启动了。",
-      "rebootUnnamed": "远程服务器在此回复进行期间重新启动了。",
-      "remote": "此回复进行期间，{{machine}} 上的 Topo 已停止",
-      "unnamedServer": "远程服务器",
-      "update": "此回复进行期间，{{machine}} 上的 Topo 为更新而重新启动"
-    },
     "interruptedContinue": {
       "failed": "无法继续此聊天。请重试，或发送一条消息",
       "explanation": "继续后，智能体会先检查其上一步是否已完成"
@@ -740,7 +729,6 @@
       "notReportedMarker": "未上报",
       "moreModels": "更多模型",
       "fewerModels": "较少模型",
-      "permissionModesNeedNewerOrca": "这里的所有聊天使用相同的权限。按聊天选择模式需要更新的版本。",
       "legacyTag": "旧版",
       "permissionModesNeedNewerTopo": "这里的所有聊天使用相同的权限。按聊天选择模式需要更新的版本。"
     },
@@ -1064,8 +1052,6 @@
         "notStarted": "尚未启动",
         "commandNotFound": "找不到命令",
         "unreachable": "无法连接 {{host}}",
-        "orcaRemoved": "已移除：下一条消息时重新启动",
-        "orcaChanged": "已更改：下一条消息时重新启动",
         "topoRemoved": "已移除：下一条消息时重新启动",
         "topoChanged": "已更改：下一条消息时重新启动"
       },
@@ -1098,7 +1084,6 @@
       "pasteHint": "当浏览器跳转到一个无法加载的页面时，复制它的地址并粘贴到这里",
       "manage": "管理 MCP 服务器",
       "stillFailing": "重新连接后仍然失败。",
-      "needsNewerOrca": "请更新 {{host}} 上的 Topo，以便在这里管理 MCP 服务器",
       "pasteHintCopyLink": "浏览器无法自动打开。请轻按「复制链接」，在浏览器中打开它，然后将最终地址粘贴回这里。",
       "needsNewerTopo": "请更新 {{host}} 上的 Topo，以便在这里管理 MCP 服务器"
     },
@@ -1787,7 +1772,6 @@
       "connectTitle": "连接你的 Jira 账户",
       "connectMessage": "直接在“任务”中浏览分配给你的 Jira 问题并开始工作。",
       "connect": "连接 Jira",
-      "needsNewerOrca": "Jira 需要较新的版本",
       "needsNewerTopo": "Jira 需要较新的版本"
     },
     "markdownBlocks": {
@@ -1841,7 +1825,6 @@
       "workspaceName": "工作区名称",
       "newWorkspace": "新建工作区",
       "create": "创建",
-      "branchChoiceNeedsNewerOrca": "选择分支需要更新的版本。",
       "noProjectsYet": "还没有项目",
       "branchChoiceNeedsNewerTopo": "选择分支需要更新的版本。"
     },
@@ -2567,7 +2550,6 @@
       "downloading": "正在下载：{{bytes}} / {{total}}",
       "loadFailed": "无法加载媒体",
       "loading": "正在加载媒体…",
-      "needsNewerOrca": "预览媒体需要更新的版本。",
       "updateRequired": "更新 Topo Mobile 以在此工作区中播放媒体",
       "unsupportedCodec": "无法播放此媒体文件。此设备可能不支持其编解码器。",
       "needsNewerTopo": "预览媒体需要更新的版本。"
@@ -2639,7 +2621,6 @@
       "openFailed": "无法打开此 PDF",
       "opening": "正在打开 PDF…",
       "updateRequired": "更新 Topo Mobile 才能打开 PDF",
-      "needsNewerOrca": "打开 PDF 需要更新的版本。",
       "noViewer": "此手机上没有能打开 PDF 的应用",
       "needsNewerTopo": "打开 PDF 需要更新的版本。"
     },
@@ -2648,7 +2629,6 @@
       "updateRequired": "更新 Topo Mobile 才能打开 Office 文档",
       "opening": "正在打开文档…",
       "open": "打开文档",
-      "needsNewerOrca": "打开 Office 文档需要更新的版本。",
       "noViewer": "此手机上没有能打开此文档的应用",
       "tooLarge": "大于 256 MB 的文件无法在手机上打开",
       "attachmentNeedsUpdate": "更新 Topo Mobile 以在其他应用中打开聊天附件。",
@@ -2692,7 +2672,6 @@
       "showFor": "选择要显示自动化的桌面",
       "toggleFailed": "无法更新 {{name}}",
       "pairComputer": "请先配对一台电脑，才能查看和运行自动化",
-      "needsNewerOrca": "自动化需要较新的版本",
       "loading": "正在加载自动化…",
       "needsNewerTopo": "自动化需要较新的版本"
     },
@@ -2767,7 +2746,6 @@
         "items_one": "{{count}} 个事项"
       },
       "pairComputer": "配对一台电脑，即可在这里查看它的 bots",
-      "needsNewerOrca": "Bots 需要较新的版本",
       "search": "搜索机器人",
       "filterNeedsYou": "仅看需要你处理",
       "filterPaused": "已暂停",
@@ -2803,7 +2781,6 @@
       "updateStepsServiceManager": "请使用其包管理器或服务管理器进行更新",
       "updateStepsSourceCheckout": "请在其源码目录中更新",
       "updateStepsServer": "请更新服务器上的 Topo，然后重新启动",
-      "orcaVersion": "Topo 版本",
       "computerNotFound": "此手机上没有这台电脑",
       "goBack": "返回",
       "name": "名称",
@@ -2839,13 +2816,11 @@
       "updatingTo": "正在更新到 {{version}}…",
       "hide": "隐藏",
       "version": "版本",
-      "updateOrca": "更新 Topo",
       "restarting": "正在重启 {{host}} 上的 Topo…",
       "notBack": "{{host}} 尚未恢复连接",
       "mayStillInstall": "可能仍在安装中",
       "checkAgain": "再次检查",
       "couldntUpdate": "无法更新",
-      "restartOrca": "重启 Topo",
       "downloading": "正在下载",
       "percent": "{{percent}}%",
       "download": "下载",
@@ -3636,7 +3611,6 @@
     },
     "contentRow": {
       "dismissCreationWarning": "关闭工作区创建警告",
-      "setupNeedsNewerOrca": "已批准设置。在此运行它需要更新的版本。",
       "dismissSetupUpdateNotice": "关闭更新提示",
       "setupNeedsNewerTopo": "已批准设置。在此运行它需要更新的版本。"
     },
@@ -3654,7 +3628,6 @@
       "committedDiffUnavailable": "已提交的差异不可用",
       "commitLoadFailed": "无法加载此提交",
       "commitDiffUnavailable": "提交差异不可用",
-      "needsNewerOrca": "评审需要较新的版本",
       "diffLoadFailed": "无法加载差异",
       "reviewNotesLoadFailed": "无法加载评审笔记",
       "needsNewerTopo": "评审需要较新的版本"
@@ -3974,7 +3947,6 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "内容过长，无法保存",
       "terminalCommand": "终端命令",
-      "longerPromptsNeedNewerOrca": "对这台电脑来说太长。更长的提示词需要更新的版本。",
       "longerPromptsNeedNewerTopo": "对这台电脑来说太长。更长的提示词需要更新的版本。"
     },
     "quickCommandLaunch": {
@@ -4255,7 +4227,6 @@
       "cannotRunHere": "Topo 无法在此处以聊天方式运行此智能体",
       "capacity": "运行此聊天的计算机上的 Topo 已达到请求上限。请在那台计算机上更新 Topo，然后重试",
       "chatNotFound": "Topo 找不到此聊天",
-      "chatSavedByNewerOrca": "此聊天由更新版本的 Topo 保存",
       "clearAfterAnswer": "请先回答智能体的问题或审批，然后再运行 /clear",
       "clearAfterRetry": "请先重试你之前的消息，然后再运行 /clear",
       "clearAfterSending": "你之前的消息仍在发送中。发送完成后再运行 /clear",
@@ -4307,7 +4278,6 @@
       "restartFailed": "智能体无法重新启动",
       "runClearWhenDone": "完成后再运行 /clear",
       "runCompactWhenDone": "完成后再运行 /compact",
-      "savedByNewerOrca": "这些聊天由更新版本的 Topo 保存",
       "sendOutcomeLost": "Topo 无法确认你的消息已送达智能体。请查看聊天，如有需要请重新发送",
       "settleEarlierMessage": "请等待之前的消息送达，或重试该消息",
       "shortenMessage": "请缩短或拆分后再发送",
@@ -4319,8 +4289,6 @@
       "turnActive": "智能体仍在回复",
       "unreachable": "Topo 无法连接到智能体",
       "unsupported": "运行此聊天的计算机需要更新版本的 Topo。请在该计算机上更新 Topo 后重试",
-      "updateOrcaToKeepUsing": "请更新 Topo 以继续使用这些聊天",
-      "updateOrcaToOpenChat": "请更新 Topo 以打开它",
       "waitForBackgroundTasks": "请等待后台任务完成",
       "waitForCommand": "请等待 /compact 或 /clear 完成",
       "waitForStart": "请等待智能体完成启动",
@@ -4415,7 +4383,6 @@
       "outsideWorkspace": "此文件位于工作区之外，请在桌面上打开查看"
     },
     "linkActionSheet": {
-      "openInOrca": "在 Topo 浏览器中打开",
       "openInBrowser": "在系统浏览器中打开",
       "copyLink": "复制链接",
       "openInTopo": "在 Topo 浏览器中打开"
@@ -4478,9 +4445,6 @@
       "title": "配置文件",
       "default": "默认",
       "workspaceDefault": "工作区默认"
-    },
-    "orcaCommands": {
-      "desktopOnly": "可在桌面端使用"
     },
     "terminalInputActions": {
       "attach": "附加照片或文件"
@@ -4650,7 +4614,6 @@
       "loadFailed": "无法加载通知投递设置。请重新打开此页面重试",
       "saveFailed": "无法保存通知投递设置。请重试",
       "updateDesktopHint": "配对已更新的主机，即可在此手机上接收通知",
-      "needsNewerOrca": "在此手机上接收通知需要更新的版本。",
       "needsNewerTopo": "在此手机上接收通知需要更新的版本。"
     },
     "notificationDisplayTest": {
@@ -4677,7 +4640,6 @@
       "noToken": "此手机上没有可用的推送令牌。",
       "registrationPending": "此桌面端的推送注册尚未就绪。请稍后重试。",
       "liveFallbackScheduled": "{{reason}} 已安排本地测试。请检查通知。Topo 运行且保持连接时，可接收实时提醒",
-      "needsNewerOrca": "推送通知需要更新的版本。",
       "needsNewerTopo": "推送通知需要更新的版本。"
     },
     "notificationSettingsScreen": {
@@ -4879,7 +4841,6 @@
       "reconnectingToComputer": "正在重新连接…",
       "noChanges": "没有更改",
       "regenerateHint": "清除消息以重新生成",
-      "stageAllNeedsNewerOrca": "暂存全部更改需要更新的版本。未暂存任何内容。",
       "stageAllNeedsNewerTopo": "暂存全部更改需要更新的版本。未暂存任何内容。"
     },
     "createPrAction": {
@@ -5019,7 +4980,6 @@
     },
     "loaders": {
       "loadFailed": "无法加载源代码控制",
-      "needsNewerOrca": "源代码管理需要较新的版本",
       "needsNewerTopo": "源代码管理需要较新的版本"
     },
     "modals": {
@@ -5495,7 +5455,6 @@
     },
     "listSurface": {
       "connectLinearButton": "连接 Linear",
-      "needsNewerOrca": "任务需要较新的版本",
       "connectLinearMessage": "直接在“任务”中浏览并开始处理分配给你的 Linear 议题",
       "connectLinearTitle": "连接你的 Linear 账户",
       "jiraStatusFailed": "读取 Jira 状态失败",
@@ -5683,11 +5642,9 @@
       "projectSubtitle": "GitHub 项目 · {{repository}}{{itemNumber}}",
       "pullRequest": "PR",
       "reopenItem": "重新打开事项",
-      "repositoryNotInOrca": "仓库不在 Topo 中",
       "status": "状态",
       "type": "类型",
       "workspaceCreationRequirement": "只能从 GitHub 议题和 PR 创建工作区",
-      "notInOrca": "不在 Topo 中",
       "cloneTo": "克隆到 {{host}}",
       "chooseItsFolder": "选择其文件夹…",
       "repositoryNotInTopo": "仓库不在 Topo 中",
@@ -5887,7 +5844,6 @@
       "serverNeedsUpdate": "此服务器需要先更新 Topo。请改为在 Topo 桌面版中连接 Jira。"
     },
     "github": {
-      "needsNewerOrca": "编辑 GitHub 项目需要更新的版本。",
       "repositoryServer": "运行此仓库的服务器",
       "needsNewerTopo": "编辑 GitHub 项目需要更新的版本。"
     },
@@ -6207,8 +6163,6 @@
       "reset": "重置",
       "done": "完成",
       "noMatchingRuns": "没有匹配的运行记录",
-      "needsNewerOrca": "在这里运行自动化需要此更新",
-      "agentVerificationNeedsNewerOrca": "检查此项目的智能体需要更新的版本。",
       "outputTruncated": "输出已被主机截断",
       "once": "一次",
       "needsNewerTopo": "在这里运行自动化需要此更新",
@@ -6551,7 +6505,6 @@
   },
   "bots": {
     "link": {
-      "updateOrca": "更新 Topo",
       "openRequestFailed": "无法打开请求",
       "botNotFound": "找不到 bot",
       "openOn": "在以下电脑上打开 {{name}}",
@@ -6575,7 +6528,6 @@
       "unreachableSingle": "无法连接到 {{name}}。请确认该电脑正在运行 Topo，然后重试",
       "workspaceUnavailable": "此聊天的工作区在 {{name}} 上已不可用",
       "workspaceUnavailableUnnamed": "此聊天的工作区在你的电脑上已不可用",
-      "needsNewerOrca": "打开此链接需要更新的版本。",
       "itemNotOpened": "无法打开",
       "itemNotOwner": "此工作记录在其所有者的 Topo 中。只有该智能体的所有者才能打开。",
       "itemMissing": "该事项不在此电脑上。",
@@ -6633,7 +6585,6 @@
       "deleteBot": "删除 bot…",
       "accountChecking": "检查中…",
       "signedOut": "已从 Topo 退出登录",
-      "orcaAccount": "Topo 账户",
       "folder": "文件夹",
       "copyPath": "复制路径",
       "pathCopied": "路径已复制",
@@ -6739,7 +6690,6 @@
       "botsOffOn": "{{host}} 上的 Bots 已关闭",
       "updateDesktopFirst": "请先更新 {{host}} 上的 Topo",
       "checking": "检查中…",
-      "longerPurposeNeedsNewerOrca": "用途超过 200 个字符。请缩短，或更新以支持更长的内容。",
       "agentAsked": "{{bot}} 要求使用 {{agent}}。",
       "agentAskedUnavailableOn": "{{bot}} 要求使用 {{agent}}，但 {{computer}} 无法运行它。",
       "longerPurposeNeedsNewerTopo": "用途超过 200 个字符。请缩短，或更新以支持更长的内容。"
@@ -6849,7 +6799,6 @@
       "membersHere": "{{names}} 都在这里",
       "starting": "正在启动…",
       "peerReadReplyFrom": "{{reader}} 已读取 {{peer}} 的回复",
-      "peerNeedsNewerOrca": "将其机器人加入群组需要更新的版本。",
       "memberAgents_one": "{{count}} 个智能体",
       "stoppedBeforeReply": "回复前已停止",
       "noReply": "已结束，没有回复",
@@ -6859,7 +6808,6 @@
       "title": "Bot 模板",
       "blank": "空白 bot",
       "blankLine": "在第一次聊天中告诉它要做什么",
-      "byOrca": "{{category}} · 由 Topo 提供",
       "useTemplate": "使用模板…",
       "firstChat": "它首先会做什么",
       "needsSetup": "需要设置",
@@ -7316,7 +7264,6 @@
       "showPausedAction": "显示已暂停的"
     },
     "list": {
-      "updateOrcaOn": "更新 {{host}} 上的 Topo",
       "cantReach": "无法连接到 {{host}}。它恢复连接后会显示其 bots",
       "noBotsYet": "还没有 bots",
       "offline": "离线",
@@ -7897,7 +7844,6 @@
       },
       "copiedKey": "已复制密钥",
       "back": "返回 Webhook",
-      "needsNewerOrca": "Webhook 需要更新的版本。",
       "startsAutomation": "“{{automation}}” · {{results}}",
       "needsNewerTopo": "Webhook 需要更新的版本。"
     },
@@ -8101,7 +8047,6 @@
       "valueNew": "新值",
       "valueSaved": "已保存",
       "hostMcpServers": "你的 MCP 服务器",
-      "signInNeedsNewerOrca": "登录应用需要更新的版本。",
       "lostLogin": "已保存的登录信息或密钥缺失",
       "signInNeedsNewerTopo": "登录应用需要更新的版本。"
     },
@@ -8158,7 +8103,6 @@
       "chooseFolderRow": "选择文件夹…",
       "more": "更多操作",
       "makeNew": "改为新建 bot",
-      "needsNewerOrca": "导入机器人需要更新的版本。",
       "needsNewerTopo": "导入机器人需要更新的版本。"
     },
     "host": {
@@ -8229,8 +8173,6 @@
       "postAs": {
         "title": "发布身份",
         "changeOn": "在 {{host}} 上更改",
-        "orcaUser": "Topo 用户",
-        "viaOrca": "{{name}}（通过 Topo）",
         "sample": "那之后就发布吧",
         "linePlain": "你从 Topo 回复 Slack 话题时，会以 {{name}} 的身份发布",
         "approve": "在 Slack 中批准",
@@ -8902,7 +8844,6 @@
         "self": "自行托管",
         "selfNote": "使用你自己的 Google 应用",
         "topo": "Topo 托管",
-        "orcaNote": "使用 Google 登录",
         "soon": "即将推出",
         "topoNote": "使用 Google 登录"
       },
@@ -9253,8 +9194,6 @@
     "signIn": "登录",
     "projectsOnly": "仅限 {{projects}}",
     "moreFor": "{{name}} 的更多操作",
-    "moveToOrca": "移至 Topo",
-    "copyToOrca": "复制到 Topo",
     "signInAgain": "重新登录",
     "signOut": "退出登录",
     "workspaces": "工作区",

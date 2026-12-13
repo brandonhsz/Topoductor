@@ -171,7 +171,6 @@
       "statusDetails": {
         "runningListUnavailable": "Windows, dağıtımın çalışıp çalışmadığını bildirmedi.",
         "guestUnanswered": "Dağıtım çalışıyor ancak Topo'nın kontrolüne yanıt vermedi.",
-        "orcadUnanswered": "Dağıtım içindeki Topo sunucusu yanıt vermedi.",
         "restartGaveUp_one": "{{count}} denemeden sonra {{distro}} içindeki Topo sunucusu yeniden başlatılamadı",
         "restartGaveUp_other": "{{count}} denemeden sonra {{distro}} içindeki Topo sunucusu yeniden başlatılamadı",
         "serviceUnconfirmed": "WSL hizmeti dağıtımın çalışıp çalışmadığını doğrulamadı.",
@@ -1055,11 +1054,8 @@
         "restartingAdministrator": "Yeniden başlatılıyor…",
         "administratorSearchDescription": "Topo'nın Windows izinlerini görüntüleyin veya yönetici onayıyla yeniden başlatın.",
         "10aafff216": "Oturumları Yönet'i aç",
-        "confirmOrcaAdministratorRestart": "Topo yönetici olarak yeniden başlatılsın mı?",
         "administratorRestartSummary": "Yerel terminaller ve ajanlar kapanır. Windows onayınızı ister.",
-        "orcaCouldNotRestart": "Topo yeniden başlatılamadı.",
         "manualAdministratorSteps": "Elle yapılacak adımlar",
-        "restartOrca": "Yeniden başlat",
         "confirmTopoAdministratorRestart": "Topo yönetici olarak yeniden başlatılsın mı?",
         "topoCouldNotRestart": "Topo yeniden başlatılamadı.",
         "restartTopo": "Yeniden başlat"
@@ -3077,7 +3073,6 @@
   "menu": {
     "checkForUpdates": "Güncellemeleri Kontrol Et...",
     "settings": "Ayarlar",
-    "exploreOrca": "Topo'yı Keşfet",
     "gettingStarted": "Topo ile Başlarken",
     "reportCrash": "Çökme Bildir...",
     "file": "Dosya",
@@ -3121,7 +3116,6 @@
     "exploreTopo": "Topo'yı Keşfet"
   },
   "tray": {
-    "openOrca": "Topo'yı Aç",
     "quit": "Çıkış",
     "minimizeNotice": {
       "body": "Topo sistem tepsisinde çalışmaya devam ediyor"
@@ -4092,8 +4086,6 @@
           "differentLauncher": "{{path}} farklı bir başlatıcıyı gösteriyor.",
           "launcherMissing": "Bu Topo derlemesinde paketlenmiş CLI başlatıcısı eksik.",
           "noWslDistro": "Kullanılabilir WSL dağıtımı yok.",
-          "notOrcaLauncherScript": "{{path}} mevcut ancak bir Topo başlatıcı betiği değil.",
-          "notOrcaSymlink": "{{path}} mevcut ancak bir Topo sembolik bağlantısı değil.",
           "olderLauncher": "{{path}} eski bir Topo başlatıcısı içeriyor.",
           "platformUnsupported": "CLI kaydı bu platformda uygulanmamış.",
           "readlinkPermissionDenied": "Topo’nın {{path}} öğesini denetleme izni yok. Yolun ve üst dizininin izinlerini kontrol edip yeniden deneyin.",
@@ -4939,8 +4931,6 @@
         "addHost": "Sunucu ekle",
         "addSshHost": "SSH sunucusu ekle",
         "addSshHostHint": "SSH ile bağlan",
-        "addRemoteOrcaServer": "Uzak Topo Sunucusu Ekle",
-        "addRemoteOrcaServerHint": "Başka bilgisayardaki Topo",
         "hostConnectionFailed": "Bağlantı başarısız oldu",
         "connect": "Bağlan",
         "reconnect": "Yeniden bağlan",
@@ -6373,7 +6363,6 @@
             "switchTerminal": "Terminali değiştir",
             "openTaskTerminal": "Görev terminalini aç",
             "systemBrowser": "Sistem Tarayıcısı",
-            "orcaBrowser": "Topo Tarayıcı",
             "terminalLinkSettings": "Terminal bağlantı ayarları",
             "copyLink": "Bağlantıyı kopyala",
             "copied": "Kopyalandı",
@@ -7902,7 +7891,6 @@
           "updateAction_one": "{{count}} beceriyi güncelle"
         },
         "SkillUpdateRow": {
-          "replaceWithOrca": "Topo'nın kopyasıyla değiştir (yedek saklanır)",
           "replaceWithTopo": "Topo'nın kopyasıyla değiştir (yedek saklanır)"
         },
         "SkillFreshnessStatusPill": {
@@ -8283,7 +8271,6 @@
           "installAvailable": "Yüklenebilir",
           "otherBuild": "Topo'nın başka bir sürümü tarafından yüklendi",
           "otherBuildKept": "Korundu: Topo'nın başka bir sürümü tarafından yazıldı",
-          "differsFromOrca": "Bu kopya Topo'nın kopyasından farklı",
           "replaceMovesFolder": "Değiştirme işlemi, ek dosyalar dahil tüm klasörü {{folder}} konumuna taşır.",
           "replaceMovesFolderOnHost": "Değiştirme işlemi, ek dosyalar dahil tüm klasörü {{host}} üzerindeki {{folder}} konumuna taşır.",
           "replaceMovesLink": "Değiştirme işlemi bu bağlantıyı {{folder}} konumuna taşır.",
@@ -8524,7 +8511,6 @@
           "removeWithChildrenMixed_other": "Bu çalışma alanını ve {{count}} alt öğeyi Topo'dan kaldırır. Git worktree'leri ve birleştirilmiş dallar diskten silinir; klasör çalışma alanları diskte kalır.",
           "removeWithChildrenGit_one": "Bu çalışma alanını ve {{count}} alt öğeyi diskten siler. Birleştirilmiş dallar da silinir.",
           "removeWithChildrenGit_other": "Bu çalışma alanını ve {{count}} alt öğeyi diskten siler. Birleştirilmiş dallar da silinir.",
-          "removeSingleFolderFromOrca": "Topo'dan kaldırır. Diskteki klasör korunur.",
           "deleteSingleWorktreeAndBranch": "Bu çalışma alanını diskten siler. Birleştirilmiş dallar da silinir.",
           "removeSingleFolderFromTopo": "Topo'dan kaldırır. Diskteki klasör korunur."
         },
@@ -8568,55 +8554,6 @@
           "79fd02cf5f": "Bu yol {{hostName}} üzerinde kontrol edildi.",
           "8851b77327": "Bu yol yerel olarak kontrol edildi.",
           "sshConnectionUnavailable": "\"{{connection}}\" SSH bağlantısı bulunamadı veya bağlı değil"
-        },
-        "OrcaYamlTrustDialog": {
-          "f3e2b868fb": "Hook'ları çalıştır",
-          "43b7bec4cd": "Çalıştırma",
-          "setupChangedTitle": "{{repo}} için kurulum betiği değişti — yeni sürüm çalıştırılsın mı?",
-          "archiveChangedTitle": "{{repo}} için arşiv betiği değişti — yeni sürüm çalıştırılsın mı?",
-          "issueCommandChangedTitle": "{{repo}} için sorun komutu değişti — yeni sürüm çalıştırılsın mı?",
-          "vmRecipeChangedTitle": "{{repo}} için VM tarifi değişti — yeni sürüm çalıştırılsın mı?",
-          "setupRunTitle": "{{repo}} kaynaklı kurulum betiği çalıştırılsın mı?",
-          "archiveRunTitle": "{{repo}} kaynaklı arşiv betiği çalıştırılsın mı?",
-          "issueCommandRunTitle": "{{repo}} kaynaklı sorun komutu çalıştırılsın mı?",
-          "vmRecipeRunTitle": "{{repo}} kaynaklı VM tarifi çalıştırılsın mı?",
-          "setupChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı oluşturulurken çalıştırılmadan önce yeniden inceleyin.",
-          "archiveChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı kaldırılırken çalıştırılmadan önce yeniden inceleyin.",
-          "issueCommandChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Bu çalışma alanı bağlantılı bir sorunla başlatılırken çalıştırılmadan önce yeniden inceleyin.",
-          "vmRecipeChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. VM sağlanmasından önce çalıştırılacağı için çalıştırılmadan önce yeniden inceleyin.",
-          "setupRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası, bu çalışma alanı oluşturulurken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "archiveRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası, bu çalışma alanı kaldırılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "archiveSharedFolderRunBody": "Bu projedeki tüm çalışma alanları <folder/> klasörünü paylaşır. Bu projenin <code>topo.yaml</code> arşiv betiği, bu çalışma alanı kaldırılırken orada çalışır. Yalnızca <repo/> projesine güveniyorsanız çalıştırın.",
-          "archiveSharedFolderChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Bu projedeki tüm çalışma alanları <folder/> klasörünü paylaşır ve arşiv betiği bu çalışma alanı kaldırılırken orada çalışır.",
-          "issueCommandRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası, bu çalışma alanı bağlantılı bir sorunla başlatılırken makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "vmRecipeRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası, VM sağlanmadan önce makinenizde çalışır. Yalnızca bu repository'ye (<repo/>) güveniyorsanız çalıştırın.",
-          "newSetupScript": "Yeni kurulum betiği",
-          "setupScript": "Kurulum betiği",
-          "newArchiveScript": "Yeni arşiv betiği",
-          "archiveScript": "Arşiv betiği",
-          "newIssueCommand": "Yeni sorun komutu",
-          "issueCommand": "Sorun komutu",
-          "newVmRecipe": "Yeni VM tarifi",
-          "vmRecipe": "VM tarifi",
-          "thisRepository": "bu repository",
-          "initializeChangedTitle": "{{repo}} reposunun başlatma betiği değişti — yeni sürüm çalıştırılsın mı?",
-          "refreshChangedTitle": "{{repo}} reposunun yenileme betiği değişti — yeni sürüm çalıştırılsın mı?",
-          "commandsChangedTitle": "{{repo}} projesinin komutları değişti — yeni sürüm çalıştırılsın mı?",
-          "initializeRunTitle": "{{repo}} reposunun başlatma betiği çalıştırılsın mı?",
-          "refreshRunTitle": "{{repo}} reposunun yenileme betiği çalıştırılsın mı?",
-          "commandsRunTitle": "{{repo}} projesinin komutu çalıştırılsın mı?",
-          "initializeChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Yeni bir checkout'u başlatmadan önce yeniden inceleyin.",
-          "refreshChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Bu checkout'u yenilemeden önce yeniden inceleyin.",
-          "commandsChangedBody": "<code>topo.yaml</code> son onayınızdan bu yana değişti. Proje komutlarını çalıştırmadan önce yeniden inceleyin.",
-          "initializeRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası makinenizde yeni checkout'ları başlatır. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
-          "refreshRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası makinenizde güncellenmiş checkout'ları yeniler. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
-          "commandsRunBody": "Bu repository'nin <code>topo.yaml</code> dosyası makinenizde çalıştırılacak komutları tanımlar. Yalnızca <repo/> reposuna güveniyorsanız çalıştırın.",
-          "newInitializeScript": "Yeni başlatma betiği",
-          "initializeScript": "Başlatma betiği",
-          "newRefreshScript": "Yeni yenileme betiği",
-          "refreshScript": "Yenileme betiği",
-          "newCommands": "Yeni proje komutları",
-          "commands": "Proje komutları"
         },
         "PendingWorktreeRow": {
           "af21e953d1": "Worktree oluşturmayı iptal et",
@@ -8981,7 +8918,6 @@
           "c7fa72ead0": "Notları düzenle",
           "93cbea12c2": "Notlar",
           "dbe2d18972": "Daha fazla {{value0}} işlemi",
-          "openInOrcaBrowser": "Topo tarayıcısında aç",
           "2c67730e07": "Topo'da aç",
           "807b13b9ec": "Sorunu düzenle",
           "moreIssueActions": "Daha fazla sorun işlemi",
@@ -9542,7 +9478,6 @@
           "port": "Port",
           "identityFile": "Kimlik dosyası",
           "identityFilePlaceholder": "~/.ssh/id_ed25519 (isteğe bağlı)",
-          "nameInOrca": "Topo'daki adı",
           "serverNamePlaceholder": "Geliştirme sunucusu",
           "accessLink": "Erişim bağlantısı",
           "pairingCodePlaceholder": "topo://pair?code=...",
@@ -9568,7 +9503,6 @@
           "sshConfigPickerEmptyHint": "Oraya bir Host girişi ekleyin veya geri dönüp ayrıntıları manuel olarak girin.",
           "sshConfigPickerNoMatchHint": "Başka bir filtre deneyin veya geri dönüp manuel olarak girin.",
           "sshConfigPickerMoreResults": "İlk {{value0}} eşleşme gösteriliyor. Daha fazlasını bulmak için filtrenizi daraltın.",
-          "sshConfigPickerInOrca": "Topo'da",
           "sshConfigPickerPreviouslyRemoved": "Topo'dan kaldırıldı",
           "sshConfigPickerBack": "Geri",
           "fillFromSshConfig": "~/.ssh/config'den doldur…",
@@ -9785,7 +9719,6 @@
           "showError": "Bulunan worktree'ler gösterilemedi. Tekrar deneyin."
         },
         "repoHeaderProjectActions": {
-          "hideNonOrcaWorktrees": "Topo dışında oluşturulan worktree'leri gizle",
           "showHiddenWorktrees": "Gizli worktree'leri göster",
           "hideNonTopoWorktrees": "Topo dışında oluşturulan worktree'leri gizle"
         },
@@ -10178,7 +10111,6 @@
           "retrySetup": "Yeniden dene",
           "installing": "Yükleniyor…",
           "hostUnavailable": "Topo bu çalışma alanının makinesine henüz beceri yükleyemiyor.",
-          "replaceWithOrcaCopy": "Topo sürümüyle değiştir",
           "copyCommandAria": "Komutu kopyala",
           "ed197f59a2": "Komutu kopyala",
           "failedToCopyCommand": "Komut kopyalanamadı.",
@@ -11689,7 +11621,6 @@
           "removing": "Kaldırılıyor…",
           "testing": "Test ediliyor…",
           "select": "{{label}} öğesini seç",
-          "orcaServer": "Topo sunucusu",
           "moreActions": "{{label}} için diğer işlemler",
           "testConnection": "Bağlantıyı test et",
           "edit": "Düzenle…",
@@ -14297,13 +14228,6 @@
           "notificationPlayground": "Bildirim oyun alanı",
           "notificationPlaygroundDescription": "Toast düzenini, kurtarma eylemlerini ve uzun metin sarmalamasını kontrol etmek için yalnızca geliştirmede kullanılan tetikleyiciler.",
           "devOnly": "Yalnızca geliştirme",
-          "orcaCloud": "Topo Cloud",
-          "orcaCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
-          "orcaCloudStatus": "Durum",
-          "orcaCloudSignOut": "Çıkış yap",
-          "orcaCloudConnect": "Profili bağla",
-          "orcaCloudRefresh": "Durumu yenile",
-          "orcaCloudNotConfigured": "Bu geliştirme sürümünde Topo Cloud girişini önizlemek için ORCA_CLOUD_API_URL ve ORCA_CLOUD_CLIENT_ID ayarlayın.",
           "deleteAnywayClicked": "Yine de Sil'e tıklandı",
           "topoCloud": "Topo Cloud",
           "topoCloudDescription": "Birinci taraf bulut girişinin yalnızca geliştirme için önizlemesi. Üretimde gizlidir; geliştirmede TOPO_CLOUD_API_URL ve TOPO_CLOUD_CLIENT_ID ayarlandığında kenar çubuğu hesap değiştiricisinde de görünür.",
@@ -14420,7 +14344,6 @@
                 "tickets": "biletler",
                 "issues": "issue'lar",
                 "skill": "beceri",
-                "orcaLinear": "topo-linear",
                 "topoLinear": "topo-linear"
               }
             }
@@ -14574,9 +14497,7 @@
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Web tarayıcınızda açmak için Shift tuşunu basılı tutun",
-          "titleOrca": "Topo'da açmak için Shift tuşunu basılı tutun",
           "descriptionSystem": "Bağlantılar Topo'da açılır, bu yüzden {{chord}}+tıklama bunun yerine bir tanesini sistem tarayıcınıza gönderir.",
-          "descriptionOrca": "Bağlantılar sistem tarayıcınızda açılır. Etkinleştirildiğinde {{chord}}+tıklama bunun yerine bir tanesini Topo'nın yerleşik tarayıcısında açar.",
           "titleTopo": "Topo'da açmak için Shift tuşunu basılı tutun",
           "descriptionTopo": "Bağlantılar sistem tarayıcınızda açılır. Etkinleştirildiğinde {{chord}}+tıklama bunun yerine bir tanesini Topo'nın yerleşik tarayıcısında açar."
         },
@@ -14978,40 +14899,6 @@
           "09f41ce46c": "Artifact'ler düğmesini göster",
           "7b2b114099": "Artifact'leri aç"
         },
-        "orcaAccount": {
-          "connected": "Bağlı",
-          "reconnectRequired": "Oturumunuzun süresi doldu. Bulut özelliklerini kullanmak için tekrar oturum açın.",
-          "unavailable": "Topo oturum açma bu sürümde kullanılamıyor.",
-          "signedOut": "Artifact'ler ve Topo Relay dahil bulut özellikleriyle Topo'yı genişletmek için oturum açın.",
-          "checking": "Hesap durumu kontrol ediliyor…",
-          "account": "Topo hesabı",
-          "signOut": "Oturumu kapat",
-          "signInAgain": "Tekrar oturum aç",
-          "signIn": "Topo'da oturum aç",
-          "title": "Topo Hesabı",
-          "description": "Çalışmanızı anında paylaşın ve nerede olursanız olun Topo Mobile'dan masaüstünüze ulaşın.",
-          "searchDescription": "Artifact'ler ve Topo Relay tarafından kullanılan hesapta oturum açın veya kapatın.",
-          "managed": "Topo ayarlarının bir kısmı ekibiniz tarafından yönetiliyor.",
-          "deviceReportNamedViewers": "{{teams}} içindeki sahipler ve yöneticiler bu cihazdan gelen raporları görüntüleyebilir.",
-          "deviceReportViewers": "Ekip sahipleri ve yöneticileri bu cihazdan gelen raporları görüntüleyebilir.",
-          "reportingDetails": "Cihaz raporlama ayrıntıları",
-          "reportingDisclosure": "Cihazlar görünümü; Topo sürümünüzü, yayın kanalını, cihaz adını, platformu, güncelleme durumunu, Topo'nın yükleyemediği gerekli eklentileri ve cihazın en son ne zaman rapor verdiğini gösterir.",
-          "benefitsTitle": "Hesabınıza dahil",
-          "artifactsTitle": "Artifact paylaşımı",
-          "artifactsDescription": "HTML ve Markdown dosyalarını yayınlayın, ardından paylaşılan her bağlantıyı Topo'dan yönetin.",
-          "relayTitle": "Topo Relay",
-          "relayDescription": "Topo Mobile'ı mobil veri veya herhangi bir Wi-Fi üzerinden bu masaüstüne bağlayın.",
-          "skillsTitle": "Beceri paylaşımı",
-          "skillsDescription": "Tek bir beceriyi veya bir beceri setinin tamamını listelenmeyen bir bağlantı üzerinden paylaşın ve kullandığınız her makineye yükleyin.",
-          "keywordAccount": "hesap",
-          "keywordLogin": "giriş",
-          "keywordLogout": "çıkış",
-          "keywordSignIn": "oturum aç",
-          "keywordSignOut": "oturumu kapat",
-          "keywordRelay": "relay",
-          "keywordCloud": "bulut",
-          "mdmManaged": "Kuruluşunuz bu cihazda oturum açmanızı zorunlu kılıyor."
-        },
         "automations": {
           "showButtonDescription": "Otomasyonlar kısayolunu kenar çubuğunda gösterin.",
           "howItWorksTitle": "Otomasyonlar nasıl çalışır",
@@ -15262,9 +15149,6 @@
             "confirmForget": "Bu masaüstünde unut",
             "keepLinked": "Bağlı tut",
             "forgetDescription": "Ana makinesine erişmeden bu sunucunun buradaki bağlantısını kaldırır. Ana makine geri gelirse sunucu orada hâlâ çalışıyor olabilir.",
-            "orcaVersion": "Bu ana makinedeki Topo: {{version}}",
-            "stopOrcaDescription": "SSH sunucusundaki Topo'yı durdurur ve bu listeden kaldırır.",
-            "updateOrcaOnHost": "Bu ana makinedeki Topo'yı güncelle",
             "updateAnyway": "Yine de güncelle",
             "notNow": "Şimdi değil",
             "forceUpdate": "Bu sunucuda terminaller çalışıyor. Güncelleme boyunca çalışmaya devam ederler ve Topo sunucusu yeniden başladığında bölmeleri yeniden bağlanır.",
@@ -15625,7 +15509,6 @@
           "confirm": "Geri getir"
         },
         "SshTargetList": {
-          "addedInOrca": "Topo'da eklendi",
           "fromConfig": "~/.ssh/config kaynaklı",
           "filteredCount": "{{total}} öğeden {{count}}",
           "selectManualGroup": "Topo'da eklenen tüm SSH sunucularını seç",
@@ -15761,7 +15644,6 @@
           "attentionSharedNotCurrent": "Dikkat gerekiyor · Bu klasörün kullandığı paylaşılan kopya Topo'ya ait değil",
           "resultUpdateSkippedPlaces": "{{result}} · {{places}} konumda güncelleme atlandı: {{reason}}",
           "resultUpdateSkippedAgent": "{{result}} · {{agent}} için güncelleme atlandı: {{reason}}",
-          "attentionDiffersFromOrca": "Dikkat gerekiyor · Bu kopya Topo'nın kopyasından farklı",
           "replaceMovesCopyToBackup": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı bir yedeğe taşır.",
           "replaceMovesCopyToFolder": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı {{folder}} konumuna taşır.",
           "replaceMovesCopyToFolderOnHost": "Değiştirme işlemi, ek dosyalar dahil mevcut kopyayı {{host}} üzerindeki {{folder}} konumuna taşır.",
@@ -15815,7 +15697,6 @@
           "close": "Kapat",
           "retry": "Tekrar dene",
           "updated": "Güncellendi",
-          "needsOrca": "Topo {{value0}} veya üzeri gerekir",
           "current": "Zaten yüklü",
           "newShortcuts": "Klavye kısayolları",
           "newCommands": "Komutlar",
@@ -15906,8 +15787,6 @@
           "stoppedTitle": "Bir hatadan sonra durduruldu",
           "stoppedBody": "Sürekli çöktü. Yeniden denemek için yeniden başlatın.",
           "invalidTitle": "Topo bu eklentiyi yükleyemiyor",
-          "needsOrcaTitle": "Topo {{value0}} veya üzeri gerekir",
-          "needsOrcaBody": "Sizdeki sürüm: Topo {{value0}}.",
           "newerTitle": "Daha yeni bir sürüm var",
           "newerBody": "Siz buradayken katalog değişti.",
           "showNewer": "Yenisini göster",
@@ -16034,12 +15913,10 @@
           "viewError": "Hatayı görüntüle",
           "copyId": "Eklenti kimliğini kopyala",
           "checkUpdate": "Güncellemeyi denetle",
-          "bundledWithOrca": "Topo ile birlikte gelir",
           "installName": "{{value0}} eklentisini yükle",
           "crashedOnce": "Bir kez çöktü",
           "updateLabel": "{{value0}} eklentisini {{value1}} sürümüne güncelle",
           "update": "{{value0}} sürümüne güncelle",
-          "needsOrca": "Topo {{value0}} gerekli",
           "rollbackTo": "{{value0}} sürümüne geri al…",
           "copyContentHash": "İçerik karmasını kopyala",
           "reviewUpdate": "Güncellemeyi incele",
@@ -18804,7 +18681,6 @@
                   "6d2b0a84e1": "Bu derlemede kullanılamıyor",
                   "notInstalled": "Yüklü değil",
                   "needsMacAccess": "macOS erişimi gerekiyor",
-                  "requiresOrcaDesktop": "Topo Desktop gerekiyor",
                   "requiresTopoDesktop": "Topo Desktop gerekiyor"
                 }
               }
@@ -20467,7 +20343,6 @@
             "zoomIn": "Yakınlaştır",
             "resetZoom": "Yakınlaştırmayı sıfırla",
             "appearance": "Görünüm",
-            "appearanceMatchOrca": "Topo ile eşleştir",
             "appearanceLight": "Açık",
             "appearanceDark": "Koyu",
             "fitWidth": "Genişliğe sığdır",
@@ -21952,14 +21827,6 @@
         "c77189bc0c": "Filtreyi güncelle",
         "19af906d12": "Filtreyi kaydet"
       },
-      "OrcaSignInProgress": {
-        "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
-        "copyLink": "Oturum açma bağlantısını kopyala",
-        "copied": "Oturum açma bağlantısı kopyalandı",
-        "copyFailed": "Bağlantı kopyalanamadı.",
-        "signingIn": "Oturum açılıyor…",
-        "cancel": "İptal"
-      },
       "plainSshTerminal": {
         "open": "Düz SSH terminali",
         "unmanaged": "Yalın SSH — yönetilmiyor. Burası bir Topo çalışma alanı değil: buradaki ajanlar ve sekmeler izlenmez ve bu terminal geri yüklenmez. Terminali kapatmak SSH oturumunu sonlandırır.",
@@ -22431,8 +22298,6 @@
           "lightLooks": "Açık görünümler",
           "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
-          "orcaDark": "Topo Koyu",
-          "orcaLight": "Topo Açık",
           "pluginsHint": "Daha fazla tema eklenti olarak sunulur.",
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
@@ -22703,10 +22568,6 @@
         "diskFull": "Bu sohbeti çalıştıran bilgisayarın diski dolu.",
         "freeDiskSpace": "Bu diskte yer açın, ardından tekrar deneyin.",
         "savedInOtherFolder": "Bu konuşma başka bir klasöre kaydedildi.",
-        "savedByNewerOrca": "Sohbetler daha yeni bir Topo sürümüyle kaydedildi.",
-        "updateOrcaToKeepUsing": "Kullanmaya devam etmek için Topo'yı güncelleyin.",
-        "chatSavedByNewerOrca": "Bu sohbet daha yeni bir Topo sürümüyle kaydedilmiş.",
-        "updateOrcaToOpenChat": "Açmak için Topo'yı güncelleyin.",
         "unsupported": "Bu işlem, sohbetin çalıştığı bilgisayarda daha yeni bir Topo sürümü gerektiriyor. Oradaki Topo'yı güncelleyip tekrar deneyin.",
         "notAvailable": "Bu özellik bu sohbette kullanılamıyor.",
         "cannotRunHere": "Topo bu ajanı burada bir sohbette çalıştıramıyor.",
@@ -22821,12 +22682,6 @@
         "stoppedBeforeStart": "Elle durduruldu",
         "dismiss": "Kapat",
         "copyError": "Hatayı kopyala",
-        "orcaStopUpdate": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo bir güncelleme için yeniden başlatıldı.",
-        "orcaStopQuit": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo kapatıldı.",
-        "orcaStopCrash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo beklenmedik biçimde durdu.",
-        "orcaStopRemote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo durdu.",
-        "orcaStopCanContinue": "Bu konuşmada devam edebilirsiniz.",
-        "orcaStopUnnamedServer": "uzak sunucu",
         "permissionDenied": "{{agent}} izin vermedi. Ayrıntıları görüntüleyin.",
         "safetyReviewApproved": "{{agent}} bu işleme onay verdi. Ayrıntıları görüntüleyin.",
         "safetyReview": "{{agent}} bir güvenlik incelemesi uyarısı bildirdi. Ayrıntıları görüntüleyin.",
@@ -22850,8 +22705,6 @@
         "modelFallback": "Claude model değiştirdi: {{from}} → {{to}}.",
         "antigravityOutdated": "Antigravity CLI sürümünüz 1.5.15'ten eski. Bu sohbet boşta kaldığında arka plandaki bir alt aracı durdurulabilir ve biten bir arka plan komutu bir sonraki mesajınıza kadar görünmeyebilir. \"agy update\" komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
         "antigravityUpdated": "Antigravity CLI güncellendi. Yeni sürümü kullanmak için yeni bir sohbet başlatın.",
-        "orcaStopReboot": "Bu yanıt sürerken {{machine}} yeniden başlatıldı.",
-        "orcaStopRebootUnnamed": "Bu yanıt sürerken uzak sunucu yeniden başlatıldı.",
         "compactionTokens": "{{before}} → {{after}} token",
         "compactionTokensBefore": "{{before}} tokendan",
         "compactionTokensAfter": "şimdi {{after}} token",
@@ -23345,7 +23198,6 @@
         "cancel": "İptal",
         "reason": "Neden",
         "needsAccess": "Erişim gerekiyor:",
-        "needsNewerOrca": "Bu istek için Topo'nın daha yeni bir sürümü gerekiyor.",
         "plan": {
           "file": "Plan dosyası",
           "reviewTitle": "Önerilen planı incele",
@@ -23585,10 +23437,6 @@
         "deferredNote": "İhtiyaç olduğunda yüklenir. Kullanılan toplama dahil değildir."
       },
       "contextMenu": {
-        "copyOrcaSessionId": "Topo Oturum Kimliğini Kopyala",
-        "orcaSessionIdCopied": "Topo oturum kimliği kopyalandı",
-        "orcaSessionIdCopyFailed": "Topo oturum kimliği kopyalanamıyor",
-        "orcaSessionIdTooltip": "Topo'nın bu sohbet için kullandığı kimliktir; ajan CLI'sinin kendi oturum kimliğinden ayrıdır. Ajanlar Topo üzerinden birbirlerine başvurmak için bunu kullanır.",
         "noSessionContext": "Sohbet bağlamı yok.",
         "copyTopoSessionId": "Topo Oturum Kimliğini Kopyala",
         "topoSessionIdCopied": "Topo oturum kimliği kopyalandı",
@@ -23941,7 +23789,6 @@
         "saveFile": "Dosyayı kaydet",
         "tooLargeToCopy": "Kopyalamak için çok büyük",
         "moreActions": "Diğer işlemler",
-        "openInOrcaBrowser": "Topo Tarayıcıda aç",
         "openInSystemBrowser": "Sistem tarayıcısında aç",
         "openInEditor": "Düzenleyicide aç",
         "copyTooLarge": "Bu dosya kopyalanamayacak kadar büyük. Bunun yerine kaydedin.",
@@ -24560,8 +24407,6 @@
           "pending": "Bağlanıyor…",
           "tools_one": "{{count}} araç",
           "tools_other": "{{count}} araç",
-          "orcaRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
-          "orcaChanged": "Değiştirildi: sonraki mesajda yeniden başlar",
           "topoRemoved": "Kaldırıldı: sonraki mesajda yeniden başlar",
           "topoChanged": "Değiştirildi: sonraki mesajda yeniden başlar"
         },
@@ -25258,10 +25103,6 @@
         "copySessionIdSuccess": "Oturum Kimliği kopyalandı",
         "copySessionIdError": "Oturum kimliği kopyalanamadı",
         "copySessionIdUnavailable": "Kopyalanacak oturum kimliği yok",
-        "copyOrcaSessionId": "Topo Oturum Kimliğini Kopyala",
-        "orcaSessionIdTooltip": "Topo’nın bu ajana verdiği kimliktir. Ajanın CLI'sindeki oturum kimliğinden ayrıdır. Ajanlar Topo üzerinden birbirlerine başvururken bu kimliği kullanır.",
-        "orcaSessionIdCopied": "Topo oturum kimliği kopyalandı",
-        "orcaSessionIdCopyFailed": "Topo oturum kimliği kopyalanamıyor",
         "copyTopoSessionId": "Topo Oturum Kimliğini Kopyala",
         "topoSessionIdTooltip": "Topo’nın bu ajana verdiği kimliktir. Ajanın CLI'sindeki oturum kimliğinden ayrıdır. Ajanlar Topo üzerinden birbirlerine başvururken bu kimliği kullanır.",
         "topoSessionIdCopied": "Topo oturum kimliği kopyalandı",
@@ -25913,14 +25754,10 @@
           "diskSpace": "disk alanı",
           "cleanup": "temizlik",
           "chatHistory": "sohbet geçmişini sil",
-          "orcaConfirmTitle": "Silinmiş çalışma alanlarına ait Topo sohbetleri silinsin mi?",
-          "orcaConfirmDescription": "Topo, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait kendi sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
           "cliConfirmTitle": "Silinmiş çalışma alanlarına ait Claude Code ve Codex geçmişi silinsin mi?",
           "cliConfirmDescription": "Topo, bugün ve daha önce silinenler dâhil, artık var olmayan çalışma alanlarına ait Claude Code ve Codex sohbetlerini silecek. Mevcut çalışma alanlarınızdaki sohbetler korunacak. Silinen sohbetler kurtarılamaz.",
           "cliTitle": "Çalışma alanı silindiğinde Claude Code ve Codex geçmişini de sil",
           "cliDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Claude Code ve Codex dökümleri otomatik olarak silinir. Bunlar kurtarılamaz.",
-          "orcaTitle": "Çalışma alanı silindiğinde Topo sohbetlerini de sil",
-          "orcaDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Topo sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
           "legacyTitle": "Çalışma alanı silindiğinde ajan geçmişini de sil",
           "legacyDescription": "Diskte yer açmak için silinen çalışma alanlarına ait Topo, Claude Code ve Codex sohbetleri otomatik olarak silinir. Bu sohbetler kurtarılamaz.",
           "legacyConfirmTitle": "Silinmiş çalışma alanlarına ait ajan geçmişi silinsin mi?",
@@ -25940,15 +25777,6 @@
           "sectionDescription": "{{host}} üzerindeki ajan ve terminaller için gönderilen uyarılar.",
           "loadFailed": "{{host}} üzerindeki bildirim ayarları yüklenemedi.",
           "retry": "Yeniden dene"
-        }
-      },
-      "orcaAccount": {
-        "server": {
-          "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanılan Topo hesabı.",
-          "unread": "{{host}} üzerindeki Topo hesabı okunamadı. {{host}} üzerindeki Topo’yı güncelleyin veya bağlantıyı yeniden kurun.",
-          "signInThere": "Oturum açmak için {{host}} üzerinde `topo auth login` komutunu çalıştırın.",
-          "wslConnecting": "{{host}} ana makinesine bağlanıyor…",
-          "wslNotConnected": "Topo hesabını görmek veya oturum açmak için Ayarlar → Uzak Topo sunucuları bölümünden {{host}} ana makinesini bağlayın."
         }
       },
       "hostScope": {
@@ -26158,7 +25986,6 @@
       "stepDownload": "İndir",
       "stepUnpack": "Arşivden çıkar",
       "stepCheck": "Kontrol et",
-      "installedByOrca": "Topo tarafından kuruldu · {{version}}",
       "updateTo": "{{version}} sürümüne güncelle",
       "installedByTopo": "Topo tarafından kuruldu · {{version}}"
     },
@@ -26267,8 +26094,6 @@
       "routing": {
         "preference": {
           "dialog": {
-            "keepInOrcaTitle": "Terminal bağlantıları Topo'da açılmaya devam etsin mi?",
-            "openInOrcaTitle": "Terminal bağlantıları Topo'da açılsın mı?",
             "shortcutSummary": "{{shortcut}}-tıklama sistem tarayıcınızı bir kez açar. Bunu Ayarlar'dan değiştirebilirsiniz.",
             "keepInTopoTitle": "Terminal bağlantıları Topo'da açılmaya devam etsin mi?",
             "openInTopoTitle": "Terminal bağlantıları Topo'da açılsın mı?"
@@ -26285,7 +26110,6 @@
     },
     "sidebar": {
       "ForgetSshWorkspaceDialog": {
-        "removeFromOrcaTitle": "{{name}} Topo'dan kaldırılsın mı?",
         "ghostHostLine": "{{host}} artık kayıtlı bir ana makine değil. Dosyalar orada kalır.",
         "disconnectedHostLine": "{{host}} bağlı değil. Dosyalar ana makinede kalır.",
         "filesStayLine": "Dosyalar {{host}} üzerinde kalır.",
@@ -26583,11 +26407,6 @@
     },
     "eyebrowNew": "Yeni",
     "eyebrowTip": "İpucu",
-    "orcaCli": {
-      "title": "Ajanların Topo CLI ile Topo'yı yönetmesini sağlayın",
-      "description": "Ajanların alt worktree'leri koordine etmesini ve worktree'ler arasında iletişim kurmasını sağlayın.",
-      "cta": "CLI ve Becerileri Yükle"
-    },
     "cmdJPalette": {
       "title": "<shortcut> ile bir worktree'ye geçin",
       "description": "Klavyeden ayrılmadan worktree arayın, sekme değiştirin, ayarları düzenleyin veya yeni bir worktree oluşturun."
@@ -27243,8 +27062,6 @@
       "transcriptTooLarge": "Bir {{label}} konuşması Oturum Geçmişi'nde yüklenemeyecek kadar büyük. Doğrudan {{label}} içinde sürdürmeyi deneyin.",
       "openCodeScannerUnavailable": "Arka plan tarayıcısı başlatılamadığı için OpenCode geçmişi atlandı; uygulama yanıt vermeye devam ediyor.",
       "openCodeScanIncomplete": "OpenCode geçmiş taraması tamamlanamadı: {{detail}}",
-      "orcaJournalScannerUnavailable": "Tarayıcısı başlatılamadığı için Topo sohbet geçmişi atlandı.",
-      "orcaJournalScanIncomplete": "Topo sohbet geçmişi taraması tamamlanamadı: {{detail}}",
       "openCodeWslReaderPreparing": "WSL SQLite okuyucusu hazırlanıyor. Kurulum tamamlandıktan sonra Vault bölümünü yenileyin.",
       "openCodeWslReaderNotPrepared": "WSL SQLite okuyucusu hazır değil. Yeniden denemek için Vault bölümünü yenileyin.",
       "openCodeDatabaseBusy": "{{label}} şu anda {{name}} dosyasına yazdığı için geçmişi atlandı. Sonraki yenilemede yeniden okunacak.",
@@ -28537,7 +28354,6 @@
       "observedTime": "Son gözlem: {{time}}",
       "retry": "Yeniden dene",
       "loading": "Terminaller yükleniyor…",
-      "noLocalOrcaPtys": "Yerel Topo PTY'si yok",
       "openNamed": "{{terminal}} terminalini aç",
       "endNamed": "{{terminal}} terminalini sonlandır",
       "endShort": "Sonlandır",
@@ -29023,7 +28839,6 @@
       "alreadyPairedAddAgain": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş. Bağlantısını güncellemek için Ayarlar > Uzak Topo Sunucuları bölümünden yeniden ekleyin.",
       "alreadyPairedUnreadable": "Bu sunucu zaten \"{{name}}\" olarak eşleştirilmiş, ancak sunucunun kayıtlı ayarları Topo'nın bu sürümünde okunamıyor.",
       "nameTaken": "\"{{name}}\" adlı bir sunucu zaten var.",
-      "idNeedsNewerOrca": "Bu kimliğe sahip bir sunucu, Topo'nın daha yeni bir sürümünü gerektiren bir biçimde zaten var.",
       "hostSaveFailed": "Topo sunucuyu doğruladı ancak sunucu kaydedilemedi. Yerel ayar depolamasını kontrol edip yeniden deneyin.",
       "repairSaveFailed": "Topo sunucuyu doğruladı ancak yeni eşleştirme kaydedilemedi. Yerel ayar depolamasını kontrol edip yeniden deneyin.",
       "repairCloudWorkspace": "Bu sunucu, devam ettirildiğinde onu yeniden eşleştiren bir bulut çalışma alanına ait.",
@@ -30481,7 +30296,6 @@
         "noAgents": "Ajan yok",
         "noAgentsAvailable": "Kullanılabilir ajan yok",
         "pictureLoading": "Görsel yükleniyor…",
-        "updateOrca": "Topo’yı güncelleyin",
         "updateTopo": "Topo’yı güncelleyin"
       },
       "agentClaude": "Claude Code",
@@ -31707,7 +31521,6 @@
       "computerFoot": "Bağlayıcıları, araçları ve dosyaları bu bilgisayarda bulunur.",
       "pairedServer": "Eşleştirilmiş sunucu · Bu botun sohbetlerini, araçlarını ve otomasyonlarını çalıştırır",
       "thisComputerDetail": "Bu bilgisayar",
-      "orcaAccount": "Topo hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
       "topicFiles": "Konu dosyaları",
@@ -32315,7 +32128,6 @@
         "description": "{{bot}} botunun Gmail, Takvim ve Drive hesaplarınıza nasıl giriş yapacağını seçin.",
         "topo": "Topo’da barındırılıyor",
         "soon": "Yakında",
-        "orcaNote": "Google ile oturum açın.",
         "self": "Kendi sunucunuzda",
         "selfNote": "Kendi Google uygulamanız.",
         "continue": "Devam et",
@@ -32533,12 +32345,10 @@
         "anotherWay": "Başka bir yolla kur"
       },
       "postAs": {
-        "orcaUser": "Topo kullanıcısı",
         "thisComputer": "Bu bilgisayar",
         "caption": "Bu botun Slack yazışmalarında",
         "approve": "Slack’te onayla",
         "cancel": "İptal",
-        "viaOrca": "{{name}} (Topo aracılığıyla)",
         "app": "UYGULAMA",
         "sample": "Ondan sonra yayımla",
         "line": "Topo’dan bir Slack yazışmasına verdiğiniz yanıt <picker>{{name}}</picker> adına gönderilir",
@@ -33196,7 +33006,6 @@
       "wontStart": "Başlamaz",
       "finishInBrowser": "Tarayıcıda tamamla",
       "cantReach": "Ulaşılamıyor",
-      "signInOrca": "Claude ve Codex ile çalışır",
       "finishing": "Oturum açma tamamlanıyor…",
       "updateHost": "Uygulamalarda oturum açmak için {{host}} üzerindeki Topo'yı güncelleyin",
       "updateServer": "Uygulamalarda oturum açmak için sunucudaki Topo'yı güncelleyin",

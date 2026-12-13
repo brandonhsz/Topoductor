@@ -92,7 +92,6 @@
       "showDetails": "Mostrar detalhes",
       "loading": "Carregando sessões do agente…",
       "showAllAgents": "Mostrar todos os agentes",
-      "needsNewerOrca": "O histórico de sessões de agente requer uma versão mais recente.",
       "needsNewerTopo": "O histórico de sessões de agente requer uma versão mais recente."
     },
     "resumeTarget": {
@@ -598,16 +597,6 @@
       "greenLead": "CI verde em",
       "at": "em"
     },
-    "orcaStop": {
-      "canContinue": "Você pode continuar nesta conversa.",
-      "crash": "O Topo ({{machine}}) parou inesperadamente enquanto esta resposta estava em andamento.",
-      "quit": "O Topo ({{machine}}) foi fechado enquanto esta resposta estava em andamento.",
-      "reboot": "{{machine}} reiniciou enquanto esta resposta estava em andamento.",
-      "rebootUnnamed": "O servidor remoto reiniciou enquanto esta resposta estava em andamento.",
-      "remote": "O Topo ({{machine}}) parou enquanto esta resposta estava em andamento.",
-      "unnamedServer": "o servidor remoto",
-      "update": "O Topo ({{machine}}) reiniciou para uma atualização enquanto esta resposta estava em andamento."
-    },
     "interruptedContinue": {
       "failed": "Não foi possível continuar este chat. Tente novamente ou envie uma mensagem.",
       "explanation": "Ao continuar, o agente verifica primeiro se a última etapa foi concluída."
@@ -750,7 +739,6 @@
       "notReportedMarker": "Não informado",
       "moreModels": "Mais modelos",
       "fewerModels": "Menos modelos",
-      "permissionModesNeedNewerOrca": "Todos os chats aqui usam as mesmas permissões. Escolher um modo por chat requer uma versão mais recente.",
       "legacyTag": "Legado",
       "permissionModesNeedNewerTopo": "Todos os chats aqui usam as mesmas permissões. Escolher um modo por chat requer uma versão mais recente."
     },
@@ -1495,8 +1483,6 @@
         "tools_one": "{{count}} ferramenta",
         "tools_other": "{{count}} ferramentas",
         "waitingForSignIn": "Aguardando login…",
-        "orcaRemoved": "Removido: reinicia na próxima mensagem",
-        "orcaChanged": "Alterado: reinicia na próxima mensagem",
         "topoRemoved": "Removido: reinicia na próxima mensagem",
         "topoChanged": "Alterado: reinicia na próxima mensagem"
       },
@@ -1537,7 +1523,6 @@
       "pasteHint": "Quando o navegador chegar a uma página que não carrega, copie o endereço e cole aqui.",
       "manage": "Gerenciar servidores MCP",
       "stillFailing": "Continua falhando após reconectar.",
-      "needsNewerOrca": "Atualize o Topo em {{host}} para gerenciar os servidores MCP aqui.",
       "pasteHintCopyLink": "Não foi possível abrir o navegador automaticamente. Toque em “Copiar link”, abra-o no navegador e cole o endereço final aqui.",
       "needsNewerTopo": "Atualize o Topo em {{host}} para gerenciar os servidores MCP aqui."
     },
@@ -1844,7 +1829,6 @@
       "connectTitle": "Conecte sua conta do Jira",
       "connectMessage": "Navegue e comece a trabalhar nas suas issues atribuídas do Jira direto em Tarefas.",
       "connect": "Conectar Jira",
-      "needsNewerOrca": "O Jira requer uma versão mais recente.",
       "needsNewerTopo": "O Jira requer uma versão mais recente."
     },
     "markdownBlocks": {
@@ -1898,7 +1882,6 @@
       "loadingProjects": "Carregando projetos…",
       "newWorkspace": "Novo espaço de trabalho",
       "create": "Criar",
-      "branchChoiceNeedsNewerOrca": "Escolher um branch requer uma versão mais recente.",
       "noProjectsYet": "Ainda não há projetos",
       "branchChoiceNeedsNewerTopo": "Escolher um branch requer uma versão mais recente."
     },
@@ -2637,7 +2620,6 @@
       "downloading": "Baixando {{bytes}} de {{total}}",
       "loadFailed": "Não foi possível carregar a mídia",
       "loading": "Carregando mídia…",
-      "needsNewerOrca": "A pré-visualização de mídia requer uma versão mais recente.",
       "updateRequired": "Atualize o Topo Mobile para reproduzir mídia neste espaço de trabalho",
       "unsupportedCodec": "Não foi possível reproduzir este arquivo de mídia. O codec pode não ser compatível com este dispositivo.",
       "needsNewerTopo": "A pré-visualização de mídia requer uma versão mais recente."
@@ -2709,7 +2691,6 @@
       "openFailed": "Não foi possível abrir este PDF",
       "opening": "Abrindo PDF…",
       "updateRequired": "Atualize o Topo Mobile para abrir PDFs",
-      "needsNewerOrca": "Abrir PDFs requer uma versão mais recente.",
       "noViewer": "Nenhum app neste celular consegue abrir PDFs",
       "needsNewerTopo": "Abrir PDFs requer uma versão mais recente."
     },
@@ -2718,7 +2699,6 @@
       "updateRequired": "Atualize o Topo Mobile para abrir documentos do Office",
       "opening": "Abrindo documento…",
       "open": "Abrir documento",
-      "needsNewerOrca": "Abrir documentos do Office requer uma versão mais recente.",
       "noViewer": "Nenhum app neste celular consegue abrir este documento",
       "tooLarge": "Arquivos maiores que 256 MB não podem ser abertos no celular",
       "attachmentNeedsUpdate": "Atualize o Topo Mobile para abrir anexos de chat em outro aplicativo.",
@@ -2762,7 +2742,6 @@
       "showFor": "Mostrar automações de",
       "toggleFailed": "Não foi possível atualizar {{name}}",
       "pairComputer": "Pareie um desktop para ver e executar automações.",
-      "needsNewerOrca": "As automações precisam de uma versão mais recente.",
       "loading": "Carregando automações…",
       "needsNewerTopo": "As automações precisam de uma versão mais recente."
     },
@@ -2835,7 +2814,6 @@
         "items_other": "{{count}} itens"
       },
       "pairComputer": "Pareie um computador para ver os bots dele aqui.",
-      "needsNewerOrca": "Os bots precisam de uma versão mais recente.",
       "search": "Buscar bots",
       "filterNeedsYou": "Só o que precisa de você",
       "filterPaused": "Pausados",
@@ -2877,7 +2855,6 @@
       "updateStepsServiceManager": "Atualize-o pelo gerenciador de pacotes ou pelo gerenciador de serviços.",
       "updateStepsSourceCheckout": "Atualize-o a partir do seu checkout de origem.",
       "updateStepsServer": "Atualize o Topo no servidor e depois reinicie-o.",
-      "orcaVersion": "Versão do Topo",
       "computerNotFound": "Este computador não está na lista deste celular.",
       "goBack": "Voltar",
       "name": "Nome",
@@ -2913,13 +2890,11 @@
       "updatingTo": "Atualizando para {{version}}…",
       "hide": "Ocultar",
       "version": "Versão",
-      "updateOrca": "Atualizar o Topo",
       "restarting": "Reiniciando o Topo em {{host}}…",
       "notBack": "{{host}} ainda não voltou",
       "mayStillInstall": "A instalação ainda pode estar em andamento.",
       "checkAgain": "Verificar novamente",
       "couldntUpdate": "Não foi possível atualizar",
-      "restartOrca": "Reiniciar o Topo",
       "downloading": "Baixando",
       "percent": "{{percent}}%",
       "download": "Baixar",
@@ -3755,7 +3730,6 @@
     },
     "contentRow": {
       "dismissCreationWarning": "Dispensar aviso de criação do espaço de trabalho",
-      "setupNeedsNewerOrca": "A configuração foi aprovada. Executá-la aqui requer uma versão mais recente.",
       "dismissSetupUpdateNotice": "Dispensar aviso de atualização",
       "setupNeedsNewerTopo": "A configuração foi aprovada. Executá-la aqui requer uma versão mais recente."
     },
@@ -3775,7 +3749,6 @@
       "reviewNotesLoadFailed": "Não foi possível carregar as notas de revisão",
       "commitLoadFailed": "Não foi possível carregar este commit",
       "commitDiffUnavailable": "O diff do commit não está disponível.",
-      "needsNewerOrca": "A revisão requer uma versão mais recente.",
       "needsNewerTopo": "A revisão requer uma versão mais recente."
     },
     "diffReviewQueue": {
@@ -4097,7 +4070,6 @@
       "promptSizeKilobytes": "{{used}} KB / {{max}} KB",
       "promptTooLong": "Longo demais para salvar.",
       "terminalCommand": "Comando de Terminal",
-      "longerPromptsNeedNewerOrca": "Longo demais para este computador. Prompts mais longos requerem uma versão mais recente.",
       "longerPromptsNeedNewerTopo": "Longo demais para este computador. Prompts mais longos requerem uma versão mais recente."
     },
     "quickCommandLaunch": {
@@ -4378,7 +4350,6 @@
       "cannotRunHere": "O Topo não pode executar este agente em um chat aqui.",
       "capacity": "O Topo no computador que executa este chat atingiu um limite de requisições. Atualize o Topo lá e tente novamente.",
       "chatNotFound": "O Topo não consegue encontrar este chat.",
-      "chatSavedByNewerOrca": "Este chat foi salvo por uma versão mais recente do Topo.",
       "clearAfterAnswer": "Responda à pergunta ou ao pedido de aprovação do agente e execute /clear.",
       "clearAfterRetry": "Tente enviar sua mensagem anterior novamente e execute /clear.",
       "clearAfterSending": "Sua mensagem anterior ainda está sendo enviada. Execute /clear após o envio.",
@@ -4429,7 +4400,6 @@
       "restartFailed": "Não foi possível reiniciar o agente.",
       "runClearWhenDone": "Execute /clear quando terminar.",
       "runCompactWhenDone": "Execute /compact quando terminar.",
-      "savedByNewerOrca": "Os chats foram salvos por uma versão mais recente do Topo.",
       "sendOutcomeLost": "O Topo não conseguiu confirmar que sua mensagem chegou ao agente. Verifique o chat e envie-a novamente, se necessário.",
       "settleEarlierMessage": "Aguarde o envio da sua mensagem anterior ou tente enviá-la novamente.",
       "shortenMessage": "Encurte ou divida a mensagem e envie novamente.",
@@ -4442,8 +4412,6 @@
       "turnActive": "O agente ainda está respondendo.",
       "unreachable": "O Topo não conseguiu se conectar ao agente.",
       "unsupported": "Isto exige uma versão mais recente do Topo no computador que executa este chat. Atualize o Topo lá e tente novamente.",
-      "updateOrcaToKeepUsing": "Atualize o Topo para continuar usando-os.",
-      "updateOrcaToOpenChat": "Atualize o Topo para abri-lo.",
       "waitForBackgroundTasks": "Aguarde a conclusão das tarefas em segundo plano.",
       "waitForCommand": "Aguarde a conclusão do /compact ou /clear.",
       "waitForStart": "Aguarde o agente terminar de iniciar.",
@@ -4538,7 +4506,6 @@
       "outsideWorkspace": "Este arquivo está fora do espaço de trabalho. Abra-o no computador para visualizá-lo."
     },
     "linkActionSheet": {
-      "openInOrca": "Abrir no navegador do Topo",
       "openInBrowser": "Abrir no navegador do sistema",
       "copyLink": "Copiar link",
       "openInTopo": "Abrir no navegador do Topo"
@@ -4596,9 +4563,6 @@
       "title": "Perfil",
       "default": "Padrão",
       "workspaceDefault": "Padrão do espaço de trabalho"
-    },
-    "orcaCommands": {
-      "desktopOnly": "Disponível no app desktop"
     },
     "terminalInputActions": {
       "attach": "Anexar uma foto ou um arquivo"
@@ -4780,7 +4744,6 @@
       "loadFailed": "Não foi possível carregar as configurações de entrega. Reabra esta tela para tentar novamente.",
       "saveFailed": "Não foi possível salvar as configurações de entrega. Tente novamente.",
       "updateDesktopHint": "Pareie um host atualizado para receber notificações neste celular.",
-      "needsNewerOrca": "As notificações neste celular requerem uma versão mais recente.",
       "needsNewerTopo": "As notificações neste celular requerem uma versão mais recente."
     },
     "notificationDisplayTest": {
@@ -4807,7 +4770,6 @@
       "noToken": "Nenhum token push está disponível neste telefone.",
       "registrationPending": "O registro push ainda não está pronto neste computador. Tente novamente em instantes.",
       "liveFallbackScheduled": "{{reason}} Teste local agendado. Verifique a notificação. Os alertas ao vivo estão disponíveis enquanto o Topo estiver em execução e conectado.",
-      "needsNewerOrca": "As notificações push requerem uma versão mais recente.",
       "needsNewerTopo": "As notificações push requerem uma versão mais recente."
     },
     "notificationSettingsScreen": {
@@ -5012,7 +4974,6 @@
       "reconnectingToComputer": "Reconectando…",
       "noChanges": "Nenhuma alteração",
       "regenerateHint": "Limpe a mensagem para gerar novamente.",
-      "stageAllNeedsNewerOrca": "Preparar todas as alterações requer uma versão mais recente. Nada foi preparado.",
       "stageAllNeedsNewerTopo": "Preparar todas as alterações requer uma versão mais recente. Nada foi preparado."
     },
     "createPrAction": {
@@ -5164,7 +5125,6 @@
     },
     "loaders": {
       "loadFailed": "Não foi possível carregar o controle de versão",
-      "needsNewerOrca": "O controle de versão precisa de uma versão mais recente.",
       "needsNewerTopo": "O controle de versão precisa de uma versão mais recente."
     },
     "modals": {
@@ -5643,7 +5603,6 @@
     },
     "listSurface": {
       "connectLinearButton": "Conectar Linear",
-      "needsNewerOrca": "As tarefas precisam de uma versão mais recente.",
       "connectLinearMessage": "Veja as issues do Linear atribuídas a você e comece a trabalhar nelas diretamente em Tarefas.",
       "connectLinearTitle": "Conecte sua conta do Linear",
       "jiraStatusFailed": "Falha ao ler o status do Jira",
@@ -5766,11 +5725,9 @@
       "projectSubtitle": "Projeto do GitHub · {{repository}}{{itemNumber}}",
       "pullRequest": "Pull request",
       "reopenItem": "Reabrir item",
-      "repositoryNotInOrca": "Repositório não está no Topo",
       "status": "Status",
       "type": "Tipo",
       "workspaceCreationRequirement": "Espaços de trabalho só podem ser criados a partir de issues e pull requests do GitHub.",
-      "notInOrca": "Não está no Topo",
       "cloneTo": "Clonar em {{host}}",
       "chooseItsFolder": "Escolher a pasta…",
       "repositoryNotInTopo": "Repositório não está no Topo",
@@ -6048,7 +6005,6 @@
       "serverNeedsUpdate": "Este servidor precisa de uma atualização do Topo primeiro. Conecte o Jira pelo Topo para desktop."
     },
     "github": {
-      "needsNewerOrca": "Editar itens do GitHub requer uma versão mais recente.",
       "repositoryServer": "o servidor que executa este repositório",
       "needsNewerTopo": "Editar itens do GitHub requer uma versão mais recente."
     },
@@ -6373,9 +6329,7 @@
       "reset": "Redefinir",
       "done": "Concluído",
       "noMatchingRuns": "Nenhuma execução correspondente",
-      "needsNewerOrca": "Necessário para executar automações aqui",
       "chooseHost": "Automações em {{host}}, escolha outro host",
-      "agentVerificationNeedsNewerOrca": "Verificar os agentes deste projeto requer uma versão mais recente.",
       "once": "Uma vez",
       "needsNewerTopo": "Necessário para executar automações aqui",
       "agentVerificationNeedsNewerTopo": "Verificar os agentes deste projeto requer uma versão mais recente."
@@ -6798,7 +6752,6 @@
   },
   "bots": {
     "link": {
-      "updateOrca": "Atualize o Topo",
       "openRequestFailed": "Não foi possível abrir o pedido",
       "botNotFound": "Bot não encontrado",
       "openOn": "Abrir {{name}} em",
@@ -6822,7 +6775,6 @@
       "unreachableSingle": "Não foi possível conectar a {{name}}. Verifique se o Topo está aberto nele e tente novamente.",
       "workspaceUnavailable": "O espaço de trabalho desta conversa não está mais disponível em {{name}}.",
       "workspaceUnavailableUnnamed": "O espaço de trabalho desta conversa não está mais disponível no seu computador.",
-      "needsNewerOrca": "Abrir este link requer uma versão mais recente.",
       "itemNotOpened": "Não é possível abrir isto",
       "itemNotOwner": "Este trabalho é acompanhado no Topo do proprietário. Só o proprietário do agente pode abri-lo.",
       "itemMissing": "Esse item não está neste computador.",
@@ -6868,7 +6820,6 @@
       "deleteBot": "Excluir bot…",
       "accountChecking": "Verificando…",
       "signedOut": "Sessão do Topo encerrada",
-      "orcaAccount": "Conta do Topo",
       "folder": "Pasta",
       "copyPath": "Copiar caminho",
       "pathCopied": "Caminho copiado",
@@ -7059,7 +7010,6 @@
       "starting": "Iniciando…",
       "peerReadReplyFrom": "{{reader}} leu a resposta de {{peer}}",
       "stopValue": "Parar {{value0}}",
-      "peerNeedsNewerOrca": "Adicionar os bots dele a um grupo requer uma versão mais recente.",
       "stoppedBeforeReply": "Interrompido antes de responder",
       "noReply": "Encerrado sem resposta",
       "peerNeedsNewerTopo": "Adicionar os bots dele a um grupo requer uma versão mais recente."
@@ -7068,7 +7018,6 @@
       "title": "Modelos de bots",
       "blank": "Bot em branco",
       "blankLine": "Diga no primeiro chat para que ele serve.",
-      "byOrca": "{{category}} · pelo Topo",
       "useTemplate": "Usar modelo…",
       "firstChat": "O que ele faz primeiro",
       "needsSetup": "Precisa de configuração",
@@ -8050,7 +7999,6 @@
       "copiedKey": "Chave copiada",
       "back": "Voltar para Webhooks",
       "hookCount_many": "{{count}} hooks",
-      "needsNewerOrca": "Os webhooks requerem uma versão mais recente.",
       "startsAutomation": "“{{automation}}” · {{results}}",
       "needsNewerTopo": "Os webhooks requerem uma versão mais recente."
     },
@@ -8254,7 +8202,6 @@
       "valueNew": "Novo valor",
       "valueSaved": "Salvo",
       "hostMcpServers": "Seus servidores MCP",
-      "signInNeedsNewerOrca": "Entrar em apps requer uma versão mais recente.",
       "lostLogin": "O login ou a chave salvos estão ausentes",
       "signInNeedsNewerTopo": "Entrar em apps requer uma versão mais recente."
     },
@@ -8312,7 +8259,6 @@
       "more": "Mais ações",
       "makeNew": "Criar um novo bot em vez disso",
       "folderItems_many": "{{count}} itens",
-      "needsNewerOrca": "Importar bots requer uma versão mais recente.",
       "needsNewerTopo": "Importar bots requer uma versão mais recente."
     },
     "saveFailed": "Não foi possível salvar",
@@ -8850,7 +8796,6 @@
       "botsOffOn": "Os bots estão desativados em {{host}}",
       "updateDesktopFirst": "Primeiro, atualize o Topo em {{host}}",
       "checking": "Verificando…",
-      "longerPurposeNeedsNewerOrca": "Para que serve passa de 200 caracteres. Encurte ou atualize para textos mais longos.",
       "agentAsked": "{{bot}} pediu {{agent}}.",
       "agentAskedUnavailableOn": "{{bot}} pediu {{agent}}, que {{computer}} não consegue executar.",
       "longerPurposeNeedsNewerTopo": "Para que serve passa de 200 caracteres. Encurte ou atualize para textos mais longos."
@@ -8969,8 +8914,6 @@
       "postAs": {
         "title": "Publicar como",
         "changeOn": "Altere em {{host}}",
-        "orcaUser": "Usuário do Topo",
-        "viaOrca": "{{name}} (via Topo)",
         "sample": "Pode publicar depois disso",
         "linePlain": "Quando você responde a uma thread do Slack pelo Topo, a resposta é publicada como {{name}}.",
         "approve": "Aprovar no Slack",
@@ -9270,7 +9213,6 @@
         "self": "Auto-hospedado",
         "selfNote": "Seu próprio app do Google.",
         "topo": "Hospedado pelo Topo",
-        "orcaNote": "Entre com o Google.",
         "soon": "Em breve",
         "topoNote": "Entre com o Google."
       },
@@ -9347,7 +9289,6 @@
       "tidyUp": "Arrumação"
     },
     "list": {
-      "updateOrcaOn": "Atualize o Topo em {{host}}",
       "cantReach": "Não foi possível acessar {{host}}. Os bots dele aparecem quando ele voltar.",
       "noBotsYet": "Nenhum bot ainda.",
       "offline": "Offline",
@@ -9481,8 +9422,6 @@
     "signIn": "Entrar",
     "projectsOnly": "Somente {{projects}}",
     "moreFor": "Mais para {{name}}",
-    "moveToOrca": "Mover para o Topo",
-    "copyToOrca": "Copiar para o Topo",
     "signInAgain": "Entrar novamente",
     "signOut": "Sair",
     "workspaces": "Espaços de trabalho",
