@@ -9,7 +9,6 @@ import {
   PAIRING_INPUT_MAX_CHARACTERS
 } from './mobile-pairing-protocol-limits'
 
-<<<<<<< HEAD
 // Why: hosts still running Orca emit orca:// links; accept them alongside topo://.
 const PAIRING_URL_PROTOCOLS = new Set(['topo:', 'orca:'])
 
@@ -17,7 +16,7 @@ function hasPairingUrlScheme(input: string): boolean {
   const lower = input.toLowerCase()
   return lower.startsWith('topo://') || lower.startsWith('orca://')
 }
-=======
+
 export type PairingCodeParseFailureReason =
   | 'empty'
   | 'extra-text-or-quotes'
@@ -32,7 +31,6 @@ export type PairingCodeParseFailureReason =
 export type ParsePairingCodeDetailedResult =
   | { ok: true; offer: PairingOffer }
   | { ok: false; reason: PairingCodeParseFailureReason }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export function encodePairingOffer(offer: PairingOffer): string {
   const json = JSON.stringify(PairingOfferSchema.parse(offer))

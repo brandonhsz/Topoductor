@@ -56,17 +56,12 @@ export async function listInstalledServeServiceUnits(
     )
   }
   if (platform === 'linux') {
-<<<<<<< HEAD
-    const dir = systemdDir(homeDir)
-    return (await listNames(dir, (file) => /^topo-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
-=======
     const dir = await resolveSystemdServeUnitDirectory(
       homeDir,
       options.runtimeDir ?? process.env.XDG_RUNTIME_DIR,
       options.run ?? runServeServiceManager
     )
-    return (await listNames(dir, (file) => /^orca-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    return (await listNames(dir, (file) => /^topo-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
       (file): InstalledServeServiceUnit => ({
         manager: 'systemd',
         name: file,

@@ -22,41 +22,24 @@ export function wslShellExitMarkerPrintf(statusExpression: string): string {
  * command the trap interrupted, not the wrapper's first line, which is how a trap is told apart.
  * The script carries no comments: its bytes ship in a chunk shared with size-budgeted workers.
  */
-<<<<<<< HEAD
 export const POSIX_WSL_SHELL_EXIT_FUNCTION = `  __topo_wsl_exit() {
-    __topo_wsl_exit_status=$?
-    if [ "$#" -gt 1 ]; then
-=======
-export const POSIX_WSL_SHELL_EXIT_FUNCTION = `  __orca_wsl_exit() {
-    __orca_wsl_exit_status=$? __orca_wsl_exit_line=$BASH_COMMAND
+    __topo_wsl_exit_status=$? __topo_wsl_exit_line=$BASH_COMMAND
     if [ "$#" -le 1 ] && [ "\${BASHPID:-}" = "$$" ] && [ -n "$(jobs -p)" ]; then
       unset -f exit 2>/dev/null
-      case $(alias exit 2>/dev/null) in *__orca_wsl_exit*) unalias exit ;; esac
-      (exit "$__orca_wsl_exit_status")
+      case $(alias exit 2>/dev/null) in *__topo_wsl_exit*) unalias exit ;; esac
+      (exit "$__topo_wsl_exit_status")
       exit "$@"
     elif [ "$#" -gt 1 ]; then
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       builtin exit "$@"
     else
-      [ "$#" -eq 0 ] || __orca_wsl_exit_status=$1
+      [ "$#" -eq 0 ] || __topo_wsl_exit_status=$1
       if [ "\${BASHPID:-}" = "$$" ] &&
-        [ "$__orca_wsl_exit_line" = '__orca_wsl_exit_status=$? __orca_wsl_exit_line=$BASH_COMMAND' ]; then
-        case $__orca_wsl_exit_status in
+        [ "$__topo_wsl_exit_line" = '__topo_wsl_exit_status=$? __topo_wsl_exit_line=$BASH_COMMAND' ]; then
+        case $__topo_wsl_exit_status in
           ''|*[!0-9]*) ;;
-          *) ${wslShellExitMarkerPrintf('"$__orca_wsl_exit_status"')} ;;
+          *) ${wslShellExitMarkerPrintf('"$__topo_wsl_exit_status"')} ;;
         esac
       fi
-      builtin exit "$__orca_wsl_exit_status"
+      builtin exit "$__topo_wsl_exit_status"
     fi
-<<<<<<< HEAD
-    [ "$#" -eq 0 ] || __topo_wsl_exit_status=$1
-    if [ "\${BASHPID:-}" = "$$" ] && [ -z "$(jobs -p)" ]; then
-      case $__topo_wsl_exit_status in
-        ''|*[!0-9]*) ;;
-        *) ${wslShellExitMarkerPrintf('"$__topo_wsl_exit_status"')} ;;
-      esac
-    fi
-    builtin exit "$__topo_wsl_exit_status"
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }`

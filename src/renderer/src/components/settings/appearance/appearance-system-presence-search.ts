@@ -13,11 +13,7 @@ const getSystemTrayEntryCatalog = createLocalizedCatalog((): SettingsSearchEntry
     ),
     description: translate(
       'auto.components.settings.appearance.search.4d5b9427b5',
-<<<<<<< HEAD
-      'When enabled, closing the window keeps Topo running in the system tray instead of quitting.'
-=======
-      'When enabled, closing the window keeps Orca running in the system tray instead of quitting. On Linux, if a system tray host cannot be confirmed, the window is minimized instead.'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+      'When enabled, closing the window keeps Topo running in the system tray instead of quitting. On Linux, if a system tray host cannot be confirmed, the window is minimized instead.'
     ),
     keywords: [
       ...translateSearchKeyword('auto.components.settings.appearance.search.tray.tray', 'tray'),
@@ -54,15 +50,10 @@ const getMenuBarIconEntryCatalog = createLocalizedCatalog((): SettingsSearchEntr
       ...translateSearchKeyword('settings.appearance.menuBarIcon.keyword.menuBar', 'menu bar', {
         englishOnly: true
       }),
-<<<<<<< HEAD
       ...translateSearchKeyword('auto.components.settings.appearance.search.tray.tray', 'tray', {
         englishOnly: true
       }),
       ...translateSearchKeyword('auto.components.settings.appearance.search.1f2880a9d5', 'topo'),
-=======
-      ...translateSearchKeyword('auto.components.settings.appearance.search.tray.tray', 'tray'),
-      ...translateSearchKeyword('auto.components.settings.appearance.search.1f2880a9d5', 'orca'),
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       ...translateSearchKeyword(
         'settings.appearance.menuBarIcon.keyword.statusItem',
         'status item',
