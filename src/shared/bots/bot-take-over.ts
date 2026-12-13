@@ -57,11 +57,7 @@ export function botTakeOverKickoff(takeOver: BotTakeOver): string {
       ? 'It has no agents open.'
       : `Its agents keep running and now work for you: ${agents.join(', ')}. \`topo worktree ps --json\` gives each one's handle.`
   const lines = [
-<<<<<<< HEAD
-    `${TOOK_OVER_TURN_PREFIX}${workspace.name} (${where}). Topo already moved it under your home, so don't move it. ${team}]`
-=======
-    `${TOOK_OVER_TURN_PREFIX}${workspace.name} (${where}). Orca already moved it under your home, so don't move it. ${filePaths} ${team}]`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    `${TOOK_OVER_TURN_PREFIX}${workspace.name} (${where}). Topo already moved it under your home, so don't move it. ${filePaths} ${team}]`
   ]
   if (!goal) {
     lines.push(

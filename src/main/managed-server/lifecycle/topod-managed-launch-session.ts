@@ -15,7 +15,6 @@ import {
 } from './topod-managed-runtime-context'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
 
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-launch-session.ts
 import { rebuildTopodManagedTunnel } from './topod-managed-tunnel'
 import { wakeStoppedManagedTopod } from './topod-managed-wake'
 import { topodSlotDir } from '../activation/topod-recovery-slot'
@@ -23,17 +22,8 @@ import { execTopodRemote } from '../install/topod-remote-runtime-control'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
 import { updateTerminalCounts } from '../activation/topod-fenced-stop'
 import { stopIdleTopodForRestart } from './topod-idle-restart-stop'
-=======
-import { rebuildOrcadManagedTunnel } from './orcad-managed-tunnel'
-import { wakeStoppedManagedOrcad } from './orcad-managed-wake'
-import { orcadSlotDir } from '../activation/orcad-recovery-slot'
-import { execOrcadRemote } from '../install/orcad-remote-runtime-control'
-import { collectManagedTerminalCensus } from './orcad-terminal-census-client'
-import { updateTerminalCounts } from '../activation/orcad-fenced-stop'
-import { stopIdleOrcadForRestart } from './orcad-idle-restart-stop'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-launch-session.ts
 
 export async function readManagedTopodLaunchSshSession(
   userDataPath: string,
@@ -81,18 +71,14 @@ export async function restartManagedTopodEnvironment(
     async ({ environment, deployment }) => {
       const context = await resolveLinkedTopodContext(environment, deployment)
       if (!context.activationRecord.active) {
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-launch-session.ts
-        return { outcome: 'not-restarted', reason: 'This host has no activated Topo server.' }
-=======
         const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
         return {
           outcome: 'not-restarted',
           reason: translate(
             'settings.recoverServer.errors.noActivatedServer',
-            'This host has no activated Orca server.'
+            'This host has no activated Topo server.'
           )
         }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-launch-session.ts
       }
       const counts = updateTerminalCounts((options) =>
         collectManagedTerminalCensus(
@@ -133,15 +119,11 @@ export async function restartManagedTopodEnvironment(
           reason:
             wake.outcome === 'recovery-refused'
               ? wake.reason
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-launch-session.ts
-              : `This host’s Topo server stopped but did not start again (${wake.outcome}); reconnect to start it.`
-=======
               : translate(
                   'settings.recoverServer.errors.stoppedButDidNotStart',
-                  'This host’s Orca server stopped but did not start again ({{outcome}}); reconnect to start it.',
+                  'This host’s Topo server stopped but did not start again ({{outcome}}); reconnect to start it.',
                   { outcome: wake.outcome }
                 )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-launch-session.ts
         }
       }
       // Restart may bind a different port than the existing forward.
@@ -161,18 +143,10 @@ export async function restartManagedTopodEnvironment(
         const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
         return {
           outcome: 'not-restarted',
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-launch-session.ts
-          reason:
-            'This host’s Topo server restarted, but its terminals still belong to an SSH session ' +
-            'that has ended: its terminal daemon was still running, or this connection opens a ' +
-            'new SSH session for each command. Turn on SSH connection reuse for this host if ' +
-            'it is off, then restart again.'
-=======
           reason: translate(
             'settings.recoverServer.errors.restartedEndedSshSession',
-            'This host’s Orca server restarted, but its terminals still belong to an SSH session that has ended: its terminal daemon was still running, or this connection opens a new SSH session for each command. Turn on SSH connection reuse for this host if it is off, then restart again.'
+            'This host’s Topo server restarted, but its terminals still belong to an SSH session that has ended: its terminal daemon was still running, or this connection opens a new SSH session for each command. Turn on SSH connection reuse for this host if it is off, then restart again.'
           )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-launch-session.ts
         }
       }
       return { outcome: 'restarted', environmentId: environment.id }

@@ -47,16 +47,12 @@ export function useMobileTasksProjectWorkspaceCommentActions(model: WorkspaceCre
       const kind = projectRowType(row)
       const repo = findProjectRowRepo(row, githubHost)
       if (!kind || !row.content.number || !row.content.url) {
-<<<<<<< HEAD
-        setError('Add the project item repository to Topo before creating a workspace.')
-=======
         setError(
           translate(
             'tasks.projectBoard.addRepoBeforeCreateWorkspace',
-            'Add the project item repository to Orca before creating a workspace.'
+            'Add the project item repository to Topo before creating a workspace.'
           )
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         return
       }
       if (!repo) {

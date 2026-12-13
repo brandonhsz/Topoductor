@@ -262,23 +262,8 @@ export abstract class BrowserManagerGuestPolicy extends BrowserManagerGuestClean
     publishProtection()
     const disposeInput = attachWorkspaceDocGuestInput({
       guest,
-<<<<<<< HEAD
-      resolveTarget: () => {
-        const browserPageId = readDocPreviewGuestBoundPageId(guest)
-        return browserPageId ? { browserPageId, renderer: host } : null
-      },
-      hasActiveGrabOp: (browserPageId) => this.hasActiveGrabOp(browserPageId)
-    })
-    // Why: a focused preview swallows keys, so Topo's window shortcuts (Ctrl+Tab, close tab) are
-    // forwarded to its own host as for plugin frames; browser-page chords except zoom stay with the document.
-    const disposeShortcutForwarding = setupGuestShortcutForwarding({
-      browserTabId: `workspace-doc:${guest.id}`,
-      guest,
-      resolveRenderer: resolveHost,
-=======
       host,
       hasActiveGrabOp: (browserPageId) => this.hasActiveGrabOp(browserPageId),
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       getKeybindings: () => this.settingsResolver?.().keybindings,
       getFloatingWorkspaceShortcutsActive: () => this.getFloatingWorkspaceShortcutsActive()
     })

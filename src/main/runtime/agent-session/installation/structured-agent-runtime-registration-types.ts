@@ -64,16 +64,7 @@ export type StructuredAgentAccountHomeServices = {
   /** Codex's home for a launch, prepared for it; and the same answer with no side effects. */
   prepareCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
   readCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
-<<<<<<< HEAD
-  workspaceTrustSettings: () => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['settings']
-  /** The launching repo's pre-trust decision; undefined outside a repo or before one is made. */
-  workspaceTrustRepoDecision: (
-    location: AgentSessionExecutionLocation | null
-  ) => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['repoDecision']
   /** Topo's data folder on this host, where an agent's chats may keep an account of their own. */
-=======
-  /** Orca's data folder on this host, where an agent's chats may keep an account of their own. */
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   stateDirectory: string
   /** The environment a chat start of `agent` on this host would launch from. */
   hostLaunchEnvironment: (agent: string) => Promise<Record<string, string>>

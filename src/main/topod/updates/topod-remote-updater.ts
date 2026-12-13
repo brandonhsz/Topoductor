@@ -20,11 +20,12 @@ import {
   type TopodReleaseTarget
 } from './topod-release-source'
 import {
-<<<<<<< HEAD:src/main/topod/updates/topod-remote-updater.ts
   defaultTopodAppVersion,
   probeTopodRemoteStoreWritable,
   readInitialTopodUpdateStatus,
+  requireTopodUpdatePin,
   writePendingTopodActivationIntent,
+  type TopodRemoteUpdaterController,
   type TopodRemoteUpdaterSetupOptions
 } from './topod-remote-updater-eligibility'
 import {
@@ -34,33 +35,16 @@ import {
 } from './topod-remote-updater-staging'
 import { createOwnedSlotCollector, probeTopodSlotComplete } from './topod-staged-slots'
 import { closeTopodTerminalAdmissionForRestart } from './topod-terminal-restart-safety'
-=======
-  defaultOrcadAppVersion,
-  probeOrcadRemoteStoreWritable,
-  readInitialOrcadUpdateStatus,
-  requireOrcadUpdatePin,
-  writePendingOrcadActivationIntent,
-  type OrcadRemoteUpdaterController,
-  type OrcadRemoteUpdaterSetupOptions
-} from './orcad-remote-updater-eligibility'
 import {
-  gcStandaloneOrcadSlots,
-  stageAndPreflightOrcadRelease,
-  type StagedOrcadCandidate
-} from './orcad-remote-updater-staging'
-import { createOwnedSlotCollector, probeOrcadSlotComplete } from './orcad-staged-slots'
-import { closeOrcadTerminalAdmissionForRestart } from './orcad-terminal-restart-safety'
-import {
-  assertOrcadInstallAllowed,
-  assertOrcadPinnedVersionAllowed,
-  orcadPolicyErrorStatus,
-  orcadRemoteUpdateSupport,
-  resolveOrcadPolicyCheckStatus,
-  watchOrcadEmergencyFloor
-} from './orcad-update-team-policy'
+  assertTopodInstallAllowed,
+  assertTopodPinnedVersionAllowed,
+  topodPolicyErrorStatus,
+  topodRemoteUpdateSupport,
+  resolveTopodPolicyCheckStatus,
+  watchTopodEmergencyFloor
+} from './topod-update-team-policy'
 
-export type { OrcadRemoteUpdaterController } from './orcad-remote-updater-eligibility'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/updates/orcad-remote-updater.ts
+export type { TopodRemoteUpdaterController } from './topod-remote-updater-eligibility'
 
 // P12 turns this on together with the supervisor's cutover; until then no client is told to call here.
 const ADVERTISES_CAPABILITY = false
@@ -71,40 +55,11 @@ const SUPPORT: RemoteServerUpdateSupport = {
   reason: 'available'
 }
 
-<<<<<<< HEAD:src/main/topod/updates/topod-remote-updater.ts
-/** Check and download answer in the caller's tick; their work continues under the controller. */
-export type TopodRemoteUpdaterController = {
-  getSnapshot: (runtimeId: string) => RemoteServerUpdaterSnapshot
-  check: (runtimeId: string, options?: UpdateCheckOptions) => RemoteServerUpdaterSnapshot
-  download: (runtimeId: string) => RemoteServerUpdaterSnapshot
-  install: (
-    runtimeId: string,
-    options?: RemoteServerUpdateInstallOptions
-  ) => Promise<RemoteServerUpdateInstallResult>
-  close: () => Promise<void>
-}
 type Operation = { kind: 'checking' | 'downloading' | 'installing'; settled: Promise<void> }
-
-function requireUpdatePin(version: string | undefined): string {
-  const pin = version?.trim()
-  if (!pin) {
-    throw new Error(
-      'This server update must come from a desktop that holds the team update policy.'
-    )
-  }
-  return pin
-}
 
 export async function createTopodRemoteUpdaterController(
   options: TopodRemoteUpdaterSetupOptions
 ): Promise<TopodRemoteUpdaterController> {
-=======
-type Operation = { kind: 'checking' | 'downloading' | 'installing'; settled: Promise<void> }
-
-export async function createOrcadRemoteUpdaterController(
-  options: OrcadRemoteUpdaterSetupOptions
-): Promise<OrcadRemoteUpdaterController> {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/updates/orcad-remote-updater.ts
   const { arch, userDataPath, installRoot } = options
   const getAppVersion = options.getAppVersion ?? defaultTopodAppVersion
   const resolveRelease = options.resolveRelease ?? resolveTopodReleaseTarget
@@ -130,7 +85,7 @@ export async function createOrcadRemoteUpdaterController(
     return {
       appVersion,
       runtimeId,
-      support: orcadRemoteUpdateSupport(appVersion, SUPPORT),
+      support: topodRemoteUpdateSupport(appVersion, SUPPORT),
       status,
       ...(ADVERTISES_CAPABILITY ? { pinnedVersionSupported: true as const } : {})
     }
@@ -169,7 +124,7 @@ export async function createOrcadRemoteUpdaterController(
     try {
       await rm(topodUpdateNoticePath(userDataPath), { force: true }).catch(() => undefined)
       await assertStoreWritable()
-      const policyStatus = await resolveOrcadPolicyCheckStatus(
+      const policyStatus = await resolveTopodPolicyCheckStatus(
         getAppVersion(),
         targetTag,
         options.fetch,
@@ -207,7 +162,7 @@ export async function createOrcadRemoteUpdaterController(
     } catch (error) {
       status = {
         state: 'error',
-        ...orcadPolicyErrorStatus(errorMessage(error)),
+        ...topodPolicyErrorStatus(errorMessage(error)),
         userInitiated: true
       }
     }
@@ -256,7 +211,7 @@ export async function createOrcadRemoteUpdaterController(
   ): Promise<void> => {
     let admission: { release: () => void } | null = null
     try {
-      await assertOrcadInstallAllowed(fromVersion, candidate.appVersion, options.fetch, signal)
+      await assertTopodInstallAllowed(fromVersion, candidate.appVersion, options.fetch, signal)
       await assertStoreWritable()
       if (!(await isSlotComplete(candidate.remoteDir))) {
         stagedCandidate = null
@@ -292,20 +247,20 @@ export async function createOrcadRemoteUpdaterController(
         state: 'error',
         failurePhase: 'install',
         version: candidate.appVersion,
-        ...orcadPolicyErrorStatus(errorMessage(error))
+        ...topodPolicyErrorStatus(errorMessage(error))
       }
       throw error
     }
   }
 
-  const stopEmergencyFloorWatcher = watchOrcadEmergencyFloor()
+  const stopEmergencyFloorWatcher = watchTopodEmergencyFloor()
 
   return {
     getSnapshot,
     check: (runtimeId, checkOptions) => {
-      const targetTag = requireOrcadUpdatePin(checkOptions?.targetTag)
+      const targetTag = requireTopodUpdatePin(checkOptions?.targetTag)
       assertIdle()
-      assertOrcadPinnedVersionAllowed(getAppVersion(), targetTag)
+      assertTopodPinnedVersionAllowed(getAppVersion(), targetTag)
       status = { state: 'checking', userInitiated: true }
       own('checking', runCheck(targetTag))
       return { ...getSnapshot(runtimeId), pinnedVersion: normalizeTagToVersion(targetTag) }
@@ -324,7 +279,7 @@ export async function createOrcadRemoteUpdaterController(
       return getSnapshot(runtimeId)
     },
     install: async (runtimeId, installOptions) => {
-      const expectedVersion = requireOrcadUpdatePin(installOptions?.expectedVersion)
+      const expectedVersion = requireTopodUpdatePin(installOptions?.expectedVersion)
       assertIdle()
       const candidate = stagedCandidate
       if (

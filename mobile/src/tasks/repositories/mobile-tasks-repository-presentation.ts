@@ -62,18 +62,12 @@ export function getRepoBadgeColor(repo: RepoSummary | undefined): string {
   return resolveRepoBadgeColor(repo?.badgeColor)
 }
 
-<<<<<<< HEAD
-export function setupSourceLabel(source: string | null | undefined): string {
-  if (source === 'topo.yaml') {
-    return 'topo.yaml'
-=======
 export function setupSourceLabel(
   source: string | null | undefined,
   t: Translate = translate
 ): string {
-  if (source === 'orca.yaml') {
-    return 'orca.yaml'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+  if (source === 'topo.yaml') {
+    return 'topo.yaml'
   }
   if (source === 'legacy') {
     return t('tasks.repositories.localHooks', 'local hooks')

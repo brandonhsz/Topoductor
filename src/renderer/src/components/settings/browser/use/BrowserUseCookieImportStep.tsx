@@ -56,24 +56,24 @@ export function BrowserUseCookieImportStep({
     reason === 'repo'
       ? t(
           'settings.browserUse.importIntoRepo',
-          "Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}, the profile this repo's new tabs use.",
+          "Bring your existing logins into Topo so agents can reach authenticated pages. Imports into {{profile}}, the profile this repo's new tabs use.",
           { profile: profileLabel }
         )
       : reason === 'workspace'
         ? t(
             'settings.browserUse.importIntoWorkspace',
-            "Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}, the profile this workspace's new tabs use.",
+            "Bring your existing logins into Topo so agents can reach authenticated pages. Imports into {{profile}}, the profile this workspace's new tabs use.",
             { profile: profileLabel }
           )
         : reason === 'new-tabs'
           ? t(
               'settings.browserUse.importIntoNewTabs',
-              'Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}, the profile new tabs use.',
+              'Bring your existing logins into Topo so agents can reach authenticated pages. Imports into {{profile}}, the profile new tabs use.',
               { profile: profileLabel }
             )
           : t(
               'settings.browserUse.importIntoProfile',
-              'Bring your existing logins into Orca so agents can reach authenticated pages. Imports into {{profile}}.',
+              'Bring your existing logins into Topo so agents can reach authenticated pages. Imports into {{profile}}.',
               { profile: profileLabel }
             )
 
@@ -93,16 +93,7 @@ export function BrowserUseCookieImportStep({
           <p className="text-sm font-medium">
             {t('auto.components.settings.BrowserUsePane.b3e79d1c51', 'Import browser cookies')}
           </p>
-<<<<<<< HEAD
-          <p className="text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.BrowserUsePane.72d4815523',
-              'Bring your existing logins into Topo so agents can reach authenticated pages. Imports into the default profile.'
-            )}
-          </p>
-=======
           <p className="text-xs text-muted-foreground">{description}</p>
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
           {sourceLabel ? (
             <p className="text-2xs text-muted-foreground">
               {t(

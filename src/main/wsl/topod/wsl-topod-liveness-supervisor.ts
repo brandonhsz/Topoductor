@@ -11,12 +11,8 @@ import {
   cancellableWait,
   defaultSchedule,
   ensureHolderQuietly,
-<<<<<<< HEAD:src/main/wsl/topod/wsl-topod-liveness-supervisor.ts
-  probeTopodPort,
-=======
   livenessRunningTarget,
-  probeOrcadPort,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/wsl/orcad/wsl-orcad-liveness-supervisor.ts
+  probeTopodPort,
   scheduleSupervisedHeartbeat,
   scheduleSupervisedVerify,
   subscribeWake

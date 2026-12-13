@@ -57,11 +57,7 @@ function rejectLifecycleGroupRecipient(type: string | undefined, to: string): vo
 export const ORCHESTRATION_SEND_HANDLER: Record<string, CommandHandler> = {
   'orchestration send': async (ctx) => {
     const { flags, client, cwd, json } = ctx
-<<<<<<< HEAD
-    // An empty --type/--to/--chat/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Topo.
-=======
-    // An empty --type/--to/--chat/--item/--run/--thread-id/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Orca.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    // An empty --type/--to/--chat/--item/--run/--thread-id/--on/--on-client must fail, not fall back to the host default: status, the caller's own Run, the Home Chat, this Topo.
     const type = getPresentStringFlag(flags, 'type')
     const toFlag = getPresentStringFlag(flags, 'to')
     const chat = getPresentStringFlag(flags, 'chat')

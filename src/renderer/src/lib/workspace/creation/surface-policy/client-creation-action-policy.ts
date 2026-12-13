@@ -19,20 +19,6 @@ import {
 import type { GlobalSettings } from '../../../../../../shared/settings/global-settings-types'
 import { translate } from '@/i18n/i18n'
 
-<<<<<<< HEAD
-export const MANAGED_BROWSER_UNAVAILABLE_MESSAGE =
-  "Managed browser tabs are unavailable because this web client's paired runtime does not support browser streaming."
-export const RUNTIME_BROWSER_UNAVAILABLE_MESSAGE =
-  'Managed browser tabs are unavailable because the paired runtime does not support browser streaming.'
-export const FLOATING_BROWSER_UNAVAILABLE_MESSAGE =
-  'Managed browser tabs are unavailable in the web client floating workspace.'
-export const LOCAL_BROWSER_UNAVAILABLE_MESSAGE =
-  'Managed browser tabs in the web client must be created by a capable paired runtime.'
-export const MOBILE_EMULATOR_UNAVAILABLE_MESSAGE =
-  'Mobile Emulator is unavailable in the web client.'
-export const SHARED_HOST_EMULATOR_UNAVAILABLE_MESSAGE =
-  "Mobile Emulator needs a newer Topo on this shared workspace's computer."
-=======
 function getManagedBrowserUnavailableMessage(): string {
   return translate(
     'auto.lib.clientCreationActionPolicy.managedBrowserUnavailable',
@@ -71,10 +57,9 @@ function getMobileEmulatorUnavailableMessage(): string {
 function getSharedHostEmulatorUnavailableMessage(): string {
   return translate(
     'auto.lib.clientCreationActionPolicy.sharedHostEmulatorUnavailable',
-    "Mobile Emulator needs a newer Orca on this shared workspace's computer."
+    "Mobile Emulator needs a newer Topo on this shared workspace's computer."
   )
 }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export type ClientCreationAction = 'managed-browser' | 'mobile-emulator'
 export type ClientCreationActionProvider = 'local-client' | 'paired-runtime'

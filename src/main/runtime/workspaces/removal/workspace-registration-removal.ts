@@ -170,7 +170,7 @@ export async function removeOrphanOrFolderWorktree({
       ? {
           archiveHookSkipped: { reason: 'skipped' as const },
           warning:
-            'orca.yaml archive hook skipped for this folder workspace; pass --run-hooks to run it.'
+            'topo.yaml archive hook skipped for this folder workspace; pass --run-hooks to run it.'
         }
       : {})
   }
@@ -200,20 +200,7 @@ export async function removeOrphanOrFolderWorktree({
     runtime.preservedBranchCleanup.delete(removalTarget.id, cleanupHostId)
     runtime.invalidateResolvedWorktreeCache()
     runtime.notifyWorktreesChanged(repo.id)
-<<<<<<< HEAD
-    return {
-      ...(archiveHookOverride ? { archiveHookOverride } : {}),
-      ...(archiveSkipped
-        ? {
-            archiveHookSkipped: { reason: 'skipped' as const },
-            warning:
-              'topo.yaml archive hook skipped for this folder workspace; pass --run-hooks to run it.'
-          }
-        : {})
-    }
-=======
     return accepted
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   } finally {
     await gate.finish(false)
   }

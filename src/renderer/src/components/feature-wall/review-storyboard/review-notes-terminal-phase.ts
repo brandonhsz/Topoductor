@@ -74,19 +74,15 @@ export async function runTerminalPhase(ctx: TerminalPhaseContext): Promise<void>
   }
   const loadedEl = term.querySelector<HTMLDivElement>('[data-term-line-loaded]')
   if (loadedEl) {
-<<<<<<< HEAD
-    loadedEl.innerHTML = `<span class="ravs-term-check">✓</span><span class="ravs-term-muted">Loaded ${NOTE_TARGETS.length} review notes from Topo</span>`
-=======
     const loadedText = translate(
       'auto.components.feature.wall.reviewStoryboard.loadedNotes',
-      'Loaded {{count}} review notes from Orca',
+      'Loaded {{count}} review notes from Topo',
       { count: NOTE_TARGETS.length }
     )
     loadedEl.replaceChildren(
       createSpan('ravs-term-check', '✓'),
       createSpan('ravs-term-muted', loadedText)
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   await wait(520)
   if (isCancelled()) {

@@ -75,16 +75,12 @@ export async function runManagedTopodStaleLockReclaim(
     async ({ environment, deployment }) => {
       const context = await resolveLinkedTopodContext(environment, deployment)
       if (context.host.os !== 'linux') {
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-        return unsupported('This host’s Topo server has no stale-lock recovery.')
-=======
         return unsupported(
           translateMain(
             'settings.recoverServer.errors.noStaleLockRecovery',
-            'This host’s Orca server has no stale-lock recovery.'
+            'This host’s Topo server has no stale-lock recovery.'
           )
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
       }
       const slot = managedTopodSlot(context, deployment.remotePort)
       // Serialize reclamation with launch so wake cannot race lock removal.
@@ -137,29 +133,21 @@ async function restartAfterReclaim(
     if (wake.outcome !== 'started' && wake.outcome !== 'serving') {
       return wake.outcome === 'recovery-refused'
         ? wake.reason
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-        : `The lock was cleared, but this host’s Topo server did not start (${wake.outcome}); reconnect to start it.`
-=======
         : translateMain(
             'settings.recoverServer.errors.clearedButDidNotStartOutcome',
-            'The lock was cleared, but this host’s Orca server did not start ({{outcome}}); reconnect to start it.',
+            'The lock was cleared, but this host’s Topo server did not start ({{outcome}}); reconnect to start it.',
             { outcome: wake.outcome }
           )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
     }
     await followLaunchedServerPort(userDataPath, environmentId)
     return null
   } catch (error) {
     // Still return a result so callers can reconnect and clear stale notes.
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-    return `The lock was cleared, but this host’s Topo server did not start: ${errorMessage(error)}`
-=======
     return translateMain(
       'settings.recoverServer.errors.clearedButDidNotStartDetail',
-      'The lock was cleared, but this host’s Orca server did not start: {{detail}}',
+      'The lock was cleared, but this host’s Topo server did not start: {{detail}}',
       { detail: errorMessage(error) }
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
   }
 }
 
@@ -170,17 +158,13 @@ async function runOnActiveSlot(
   // Another client may change the active slot while this one waits for the lock.
   const active = (await readTopodActivationRecord(slot)).active
   if (!active) {
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-    return { status: 'unsupported', message: 'This host has no activated Topo server.' }
-=======
     return {
       status: 'unsupported',
       message: translateMain(
         'settings.recoverServer.errors.noActivatedServer',
-        'This host has no activated Orca server.'
+        'This host has no activated Topo server.'
       )
     }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
   }
   const slotDir = topodSlotDir(slot, active)
   const standalone = joinRemotePath(slot.host, slotDir, 'topod')
@@ -213,28 +197,20 @@ async function runOnActiveSlot(
   }
   const lines = output.split('\n').map((line) => line.trim())
   if (lines.includes(RECLAIM_UNSUPPORTED_SENTINEL)) {
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-    return unsupported('This host’s Topo server predates the stale-lock recovery.')
-=======
     return unsupported(
       translateMain(
         'settings.recoverServer.errors.predatesRecovery',
-        'This host’s Orca server predates the stale-lock recovery.'
+        'This host’s Topo server predates the stale-lock recovery.'
       )
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
   }
   if (lines.includes(RECLAIM_UNPINNED_SENTINEL)) {
     return {
       status: 'unpinned',
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-      message: 'This host’s Topo server is too old for Topo to clear the lock from here.'
-=======
       message: translateMain(
         'settings.recoverServer.errors.serverTooOld',
-        'This host’s Orca server is too old for Orca to clear the lock from here.'
+        'This host’s Topo server is too old for Topo to clear the lock from here.'
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
     }
   }
   const answer = parseReclaimAnswer(output)
@@ -242,14 +218,10 @@ async function runOnActiveSlot(
     ? { status: 'answered', answer }
     : {
         status: 'no-answer',
-<<<<<<< HEAD:src/main/managed-server/lifecycle/topod-managed-stale-lock-reclaim.ts
-        message: 'This host’s Topo server gave no answer Topo understands to the stale-lock check.'
-=======
         message: translateMain(
           'settings.recoverServer.errors.unreadableAnswer',
-          'This host’s Orca server gave no answer Orca understands to the stale-lock check.'
+          'This host’s Topo server gave no answer Topo understands to the stale-lock check.'
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/managed-server/lifecycle/orcad-managed-stale-lock-reclaim.ts
       }
 }
 

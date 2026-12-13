@@ -5,14 +5,9 @@ import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/cont
 export const USER_INPUT_HOLD_CAP_MS = 10 * 60_000
 // A dialog is painted at the bottom of the screen; older rows are scrollback.
 const DIALOG_REGION_LINES = 14
-<<<<<<< HEAD
-const DIALOG_FOOTER_RE = /Enter to select|Esc to cancel/
-// Why String.raw: the topod bundle must stay ASCII, and the formatter unescapes regex literals.
-=======
 const AGENT_DIALOG_FOOTER_RE = /[Ee]nter to select|Esc to cancel/
 const CLAUDE_DIALOG_FOOTER_RE = /[Ee]nter to select|[Ee]sc to cancel/
-// Why String.raw: the orcad bundle must stay ASCII, and the formatter unescapes regex literals.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+// Why String.raw: the topod bundle must stay ASCII, and the formatter unescapes regex literals.
 const CURSORED_OPTION_RE = new RegExp(String.raw`^\s*\u276F \d+\. `)
 const OPTION_RE = /^\s+\d+\. /
 

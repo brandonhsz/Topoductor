@@ -15,27 +15,16 @@ import {
   deferUntilWslDistroRunning,
   readSettledConfirmedRunningWslDistros
 } from '../discovery/wsl-background-distro-gate'
-import { readWslOrcadLivenessRunning } from './wsl-orcad-liveness-running-read'
+import { readWslTopodLivenessRunning } from './wsl-topod-liveness-running-read'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { readWslGuestIdentity } from '../execution/wsl-guest-process-identity'
-<<<<<<< HEAD:src/main/wsl/topod/wsl-topod-liveness-wiring.ts
 import type { WslTopodConnection } from './wsl-topod-connection-types'
 import type { WslTopodConnectionManager } from './wsl-topod-connection'
 import { defaultWslTopodEnvironmentId } from './wsl-topod-deploy'
-import { EXIT_SETTLE_MS } from './wsl-topod-liveness-evidence'
 import { requireConfirmedRunning } from './wsl-topod-connection-errors'
 import { WslTopodLivenessSupervisor } from './wsl-topod-liveness-supervisor'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
 import { openWslTopodWatch } from './wsl-topod-watch'
-=======
-import type { WslOrcadConnection } from './wsl-orcad-connection-types'
-import type { WslOrcadConnectionManager } from './wsl-orcad-connection'
-import { defaultWslOrcadEnvironmentId } from './wsl-orcad-deploy'
-import { requireConfirmedRunning } from './wsl-orcad-connection-errors'
-import { WslOrcadLivenessSupervisor } from './wsl-orcad-liveness-supervisor'
-import { createWslOrcadHostTransport } from './wsl-orcad-host-transport'
-import { openWslOrcadWatch } from './wsl-orcad-watch'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/wsl/orcad/wsl-orcad-liveness-wiring.ts
 import { isWslHostIdleStopped } from '../host-lifecycle/wsl-host-idle-stop'
 
 function transportFor(distro: string, environmentId = defaultWslTopodEnvironmentId(distro)) {
@@ -60,20 +49,8 @@ export function createWslTopodLivenessSupervisor(options: {
 }): WslTopodLivenessSupervisor {
   return new WslTopodLivenessSupervisor({
     manager: options.manager,
-<<<<<<< HEAD:src/main/wsl/topod/wsl-topod-liveness-wiring.ts
-    readRunning: ({ distro, exitedAt, probedAfter }) => {
-      const settled =
-        exitedAt === null || exitedAt === undefined ? undefined : exitedAt + EXIT_SETTLE_MS
-      return readSettledConfirmedRunningWslDistros(
-        distro,
-        probedAfter === undefined ? settled : Math.max(settled ?? -Infinity, probedAfter)
-      )
-    },
+    readRunning: readWslTopodLivenessRunning,
     readIdentity: (distro, topodPid) => readWslGuestIdentity(transportFor(distro), topodPid),
-=======
-    readRunning: readWslOrcadLivenessRunning,
-    readIdentity: (distro, orcadPid) => readWslGuestIdentity(transportFor(distro), orcadPid),
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/wsl/orcad/wsl-orcad-liveness-wiring.ts
     openWatch: (connection) =>
       probeThenWatchWslTopodBridges(
         () =>

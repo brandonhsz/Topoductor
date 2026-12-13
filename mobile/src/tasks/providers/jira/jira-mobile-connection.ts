@@ -26,14 +26,10 @@ export function extractJiraConnection(result: unknown): MobileJiraConnection {
   if (!decoded.success) {
     return {
       ...DISCONNECTED,
-<<<<<<< HEAD
-      unavailableReason: 'Update Topo on this host to browse Jira on mobile.'
-=======
       unavailableReason: translate(
         'tasks.jiraConnect.updateHost',
-        'Update Orca on this host to browse Jira on mobile.'
+        'Update Topo on this host to browse Jira on mobile.'
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     }
   }
   const status = decoded.data

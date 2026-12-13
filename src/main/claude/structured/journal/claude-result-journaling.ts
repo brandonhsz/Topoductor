@@ -94,14 +94,9 @@ export function journalClaudeResult(
   if (command && !commandResult) {
     return
   }
-<<<<<<< HEAD
   // Topo interrupted the retries of a rejected credential, so the cut-short result is that failure.
-  const authRetry = settlesTurn && !command ? assistantFailures.takeAuthFailure(turnId) : null
-=======
-  // Orca interrupted the retries of a rejected credential, so the cut-short result is that failure.
   const authRetry =
     settlesTurn && !command ? assistantFailures.takeAuthFailure(turnId, message) : null
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   if (
     settlesTurn &&
     !command &&

@@ -12,17 +12,12 @@ import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-
 import { translate } from '@/i18n/i18n'
 
 const REMOTE_DOWNLOAD_CHUNK_BYTES = 384 * 1024
-<<<<<<< HEAD
-const REMOTE_DOWNLOAD_UPDATE_REQUIRED_MESSAGE =
-  'Remote file download requires a newer Topo server. Update the headless server and try again.'
-=======
 function remoteDownloadUpdateRequiredMessage(): string {
   return translate(
     'auto.runtime.errors.remoteDownloadUpdateRequired',
-    'Remote file download requires a newer Orca server. Update the headless server and try again.'
+    'Remote file download requires a newer Topo server. Update the headless server and try again.'
   )
 }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export type RemoteFileDownloadArgs = NonNullable<ReturnType<typeof getRemoteFileArgs>>
 

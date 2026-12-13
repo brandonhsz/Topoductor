@@ -229,9 +229,6 @@ function questionOptions(
   return mapped
 }
 
-<<<<<<< HEAD
-/** Use Topo keys for nonpersisted prompts; one tool item can issue several distinct asks. */
-=======
 /** The journal items one reply answers: each question of a request, else the answered row. */
 export function codexRepliedItemIds(
   prompt: Pick<
@@ -253,8 +250,7 @@ export function codexRepliedItemIds(
     : [itemId]
 }
 
-/** Use Orca keys for nonpersisted prompts; one tool item can issue several distinct asks. */
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+/** Use Topo keys for nonpersisted prompts; one tool item can issue several distinct asks. */
 export function codexPromptIdentity(input: {
   threadId: string
   promptKey: string

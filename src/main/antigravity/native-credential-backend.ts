@@ -93,17 +93,7 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
   }
   const keyring = hostKeyring()
   const marker = antigravityKeyringFallbackMarker(home)
-<<<<<<< HEAD
-  async function refuseMarker() {
-    if (await markerPresent(marker)) {
-      throw new Error(
-        'Antigravity has a keyring fallback marker; Topo cannot verify which credential store agy will use.'
-      )
-    }
-  }
-=======
   const fileStoreOnly = async () => (await readAntigravityKeyringFallback(home)) === 'active'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   async function read() {
     return ((await fileStoreOnly()) ? null : await keyring.read()) ?? (await file.read())
   }
@@ -126,7 +116,7 @@ export function createAntigravityHostCredentialBackend(home: string): Antigravit
       // agy returns to the keyring once the marker expires, so a switch saved now may not hold.
       if (await markerPresent(marker)) {
         throw new Error(
-          'Antigravity has a keyring fallback marker; Orca cannot verify which credential store agy will use.'
+          'Antigravity has a keyring fallback marker; Topo cannot verify which credential store agy will use.'
         )
       }
       if ((await read())?.contents !== (expected ?? undefined)) {

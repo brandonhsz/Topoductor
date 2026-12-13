@@ -330,11 +330,7 @@ export function AppearanceInterfaceSection({
                 // Explain the non-obvious platform restriction and keep-running consequence.
                 description={t(
                   'auto.components.settings.AppearancePane.b707773a0d',
-<<<<<<< HEAD
-                  'When enabled, closing the window keeps Topo running in the system tray instead of quitting.'
-=======
-                  'When enabled, closing the window keeps Orca running in the system tray instead of quitting. On Linux, if a system tray host cannot be confirmed, the window is minimized instead.'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+                  'When enabled, closing the window keeps Topo running in the system tray instead of quitting. On Linux, if a system tray host cannot be confirmed, the window is minimized instead.'
                 )}
                 checked={settings.minimizeToTrayOnClose === true}
                 onChange={() =>

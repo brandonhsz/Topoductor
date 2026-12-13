@@ -70,21 +70,16 @@ export async function probeTopodPort(
   return entry.watch?.proving() ? 'ready' : attach(connection)
 }
 
-<<<<<<< HEAD:src/main/wsl/topod/wsl-topod-liveness-monitor.ts
-/** While no watch proves topod (no desktop socket open), a full verify runs this often instead. */
-export const WSL_TOPOD_IDLE_VERIFY_MS = 30_000
-=======
-/** What a liveness tick's running read needs to know about why it runs and what still proves orcad. */
+/** What a liveness tick's running read needs to know about why it runs and what still proves topod. */
 export function livenessRunningTarget(
   entry: Supervised,
   trigger: Trigger
-): Parameters<WslOrcadLivenessDependencies['readRunning']>[0] {
+): Parameters<WslTopodLivenessDependencies['readRunning']>[0] {
   return { distro: entry.distro, trigger, watchProving: entry.watch?.proving() === true }
 }
 
-/** While no watch proves orcad (no desktop socket open), a full verify runs this often instead. */
-export const WSL_ORCAD_IDLE_VERIFY_MS = 30_000
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/wsl/orcad/wsl-orcad-liveness-monitor.ts
+/** While no watch proves topod (no desktop socket open), a full verify runs this often instead. */
+export const WSL_TOPOD_IDLE_VERIFY_MS = 30_000
 
 /** The next liveness tick: the heartbeat while a watch proves topod, a sooner full verify while none does. */
 export function scheduleSupervisedHeartbeat(

@@ -5,15 +5,15 @@ import {
   isPrereleaseVersion,
   isValidVersion
 } from '../../updater/releases/updater-fallback'
-import { resolveOrcadReleaseBaseUrl } from './orcad-release-source'
+import { resolveTopodReleaseBaseUrl } from './topod-release-source'
 
 const RELEASE_AGE_FETCH_TIMEOUT_MS = 8_000
 const RELEASE_LIST_PAGE_SIZE = 50
-const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'Orca' }
+const GITHUB_API_HEADERS = { Accept: 'application/vnd.github+json', 'User-Agent': 'Topo' }
 
-export type OrcadUpdatePolicyFetch = (input: string, init?: RequestInit) => Promise<Response>
+export type TopodUpdatePolicyFetch = (input: string, init?: RequestInit) => Promise<Response>
 
-export type DatedOrcadRelease = { version: string; publishedAtMs: number }
+export type DatedTopodRelease = { version: string; publishedAtMs: number }
 
 function parsePublishedAtMs(body: unknown): number | null {
   if (
@@ -31,11 +31,11 @@ function parsePublishedAtMs(body: unknown): number | null {
 
 async function fetchGithubJson(
   path: string,
-  fetchFn: OrcadUpdatePolicyFetch,
+  fetchFn: TopodUpdatePolicyFetch,
   signal?: AbortSignal
 ): Promise<unknown> {
   try {
-    const base = resolveOrcadReleaseBaseUrl().fixtureOrigin ?? 'https://api.github.com'
+    const base = resolveTopodReleaseBaseUrl().fixtureOrigin ?? 'https://api.github.com'
     const timeout = AbortSignal.timeout(RELEASE_AGE_FETCH_TIMEOUT_MS)
     const response = await fetchFn(`${base}${path}`, {
       headers: GITHUB_API_HEADERS,
@@ -51,9 +51,9 @@ async function fetchGithubJson(
   }
 }
 
-export async function fetchOrcadReleasePublishedAtMs(
+export async function fetchTopodReleasePublishedAtMs(
   tag: string,
-  fetchFn: OrcadUpdatePolicyFetch,
+  fetchFn: TopodUpdatePolicyFetch,
   signal?: AbortSignal
 ): Promise<number | null> {
   return parsePublishedAtMs(
@@ -65,11 +65,11 @@ export async function fetchOrcadReleasePublishedAtMs(
   )
 }
 
-export async function fetchQualifyingOrcadReleases(
+export async function fetchQualifyingTopodReleases(
   includePrerelease: boolean,
-  fetchFn: OrcadUpdatePolicyFetch,
+  fetchFn: TopodUpdatePolicyFetch,
   signal?: AbortSignal
-): Promise<DatedOrcadRelease[] | null> {
+): Promise<DatedTopodRelease[] | null> {
   const body = await fetchGithubJson(
     `/repos/${MAIN_RELEASE_REPO}/releases?per_page=${RELEASE_LIST_PAGE_SIZE}`,
     fetchFn,
@@ -78,7 +78,7 @@ export async function fetchQualifyingOrcadReleases(
   if (!Array.isArray(body)) {
     return null
   }
-  const releases: DatedOrcadRelease[] = []
+  const releases: DatedTopodRelease[] = []
   for (const item of body) {
     const publishedAtMs = parsePublishedAtMs(item)
     if (publishedAtMs === null || typeof item.tag_name !== 'string') {
@@ -99,7 +99,7 @@ export async function fetchQualifyingOrcadReleases(
 
 /** Matches desktop's minimumVersion delay bypass: allow the lowest release >= minimum when none has aged out. */
 export function isLowestMinimumReleaseExemption(
-  releases: readonly DatedOrcadRelease[],
+  releases: readonly DatedTopodRelease[],
   appVersion: string,
   minimumVersion: string,
   normalized: string,

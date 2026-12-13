@@ -20,7 +20,7 @@ export function nativeAgentLookupOptions(
   if (process.platform === 'win32') {
     return { pathEnv: env.PATH ?? env.Path ?? null }
   }
-  // Match native chats' install discovery from the agent's cwd, not Orca's.
+  // Match native chats' install discovery from the agent's cwd, not Topo's.
   const cwd = (input.useCwdForNative ? input.cwd : undefined) ?? process.cwd()
   return { pathEnv: pathEnvRelativeTo(env.PATH, cwd), homePath: env.HOME }
 }
@@ -33,10 +33,6 @@ export function spawnSupervisedAgent(
   // On a WSL-host topod, a missing CLI must fail rather than run a Windows shim found via PATH.
   const env = guestNativeSpawnEnv(spawnEnv)
   const cwd = input.useCwdForNative ? input.cwd : undefined
-<<<<<<< HEAD
-  // Match native chats' install discovery from the agent's cwd, not Topo's.
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   const binary = input.binary.includes('/')
     ? input.binary
     : resolveGuestNativeAgentCommand(input.binary, nativeAgentLookupOptions(input, env))

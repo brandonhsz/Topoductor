@@ -22,17 +22,13 @@ type TopodBrowserHelper = {
   stop: () => Promise<void>
 }
 
-<<<<<<< HEAD:src/main/topod/browser-providers/topod-browser-install-park.ts
-type TopodBrowserInstallPark = { close: () => Promise<void> }
-=======
-export type OrcadBrowserInstallParkHandle = Omit<ServeBundlePark, 'holds'> & {
+export type TopodBrowserInstallParkHandle = Omit<ServeBundlePark, 'holds'> & {
   holds: () => boolean | Promise<boolean>
   /** When set, steady idle watches directory changes instead of polling; polling runs only while parked. */
   watch?: (onChange: () => void, onError: () => void) => Promise<(() => void) | null>
 }
 
-type OrcadBrowserInstallPark = { close: () => Promise<void> }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/browser-providers/orcad-browser-install-park.ts
+type TopodBrowserInstallPark = { close: () => Promise<void> }
 
 async function readWindowsInstallLock(
   lockPath: string
@@ -77,12 +73,12 @@ async function watchWindowsInstallLock(
   }
 }
 
-/** Open the async Windows NSIS install lock for orcad's browser sidecar; null off Windows. */
+/** Open the async Windows NSIS install lock for topod's browser sidecar; null off Windows. */
 export function openWindowsBrowserInstallPark(input: {
   env?: NodeJS.ProcessEnv
   platform?: NodeJS.Platform
   now?: () => number
-}): OrcadBrowserInstallParkHandle | null {
+}): TopodBrowserInstallParkHandle | null {
   if ((input.platform ?? process.platform) !== 'win32') {
     return null
   }
@@ -111,7 +107,7 @@ export function openWindowsBrowserInstallPark(input: {
 export function watchTopodBrowserInstallPark(
   helper: TopodBrowserHelper,
   deps: {
-    park: OrcadBrowserInstallParkHandle
+    park: TopodBrowserInstallParkHandle
     /** The helper was never started because an install held the bundle. */
     parked?: boolean
     setRepeating?: (callback: () => void, ms: number) => () => void
@@ -263,7 +259,7 @@ export function watchTopodBrowserInstallPark(
       return
     }
     activeTick = step()
-      .catch((error: unknown) => log('[orcad] Browser install park check failed:', error))
+      .catch((error: unknown) => log('[topod] Browser install park check failed:', error))
       .finally(() => {
         activeTick = null
         if (pendingRecheck && !closed) {

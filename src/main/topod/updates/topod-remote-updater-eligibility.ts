@@ -3,28 +3,18 @@ import { access, constants, mkdir, readFile, realpath, rm, stat } from 'node:fs/
 import { dirname, join, resolve } from 'node:path'
 import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
-<<<<<<< HEAD:src/main/topod/updates/topod-remote-updater-eligibility.ts
   TOPOD_REMOTE_DIRNAME,
   topodPendingActivationPath,
   topodUpdateNoticePath,
   parseTopodServerTarballManifest,
   type TopodPendingActivationIntent
 } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import type { UpdateStatus } from '../../../shared/updater/update-status-types'
-=======
-  ORCAD_REMOTE_DIRNAME,
-  orcadPendingActivationPath,
-  orcadUpdateNoticePath,
-  parseOrcadServerTarballManifest,
-  type OrcadPendingActivationIntent
-} from '../../../shared/remote-runtime/serve-supervisor/orcad-supervised-update-handoff'
 import type {
   RemoteServerUpdateInstallOptions,
   RemoteServerUpdateInstallResult,
   RemoteServerUpdaterSnapshot
 } from '../../../shared/remote-runtime/host-catalog/remote-server-update'
 import type { UpdateCheckOptions, UpdateStatus } from '../../../shared/updater/update-status-types'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/updates/orcad-remote-updater-eligibility.ts
 import type { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
 import {
   durableWriteTempPath,
@@ -122,10 +112,7 @@ export async function classifyStandaloneTopodInstall(
   return 'none'
 }
 
-<<<<<<< HEAD:src/main/topod/updates/topod-remote-updater-eligibility.ts
-export type TopodRemoteUpdaterSetupOptions = {
-=======
-export type OrcadRemoteUpdaterController = {
+export type TopodRemoteUpdaterController = {
   getSnapshot: (runtimeId: string) => RemoteServerUpdaterSnapshot
   check: (runtimeId: string, options?: UpdateCheckOptions) => RemoteServerUpdaterSnapshot
   download: (runtimeId: string) => RemoteServerUpdaterSnapshot
@@ -136,7 +123,7 @@ export type OrcadRemoteUpdaterController = {
   close: () => Promise<void>
 }
 
-export function requireOrcadUpdatePin(version: string | undefined): string {
+export function requireTopodUpdatePin(version: string | undefined): string {
   const pin = version?.trim()
   if (!pin) {
     throw new Error(
@@ -146,8 +133,7 @@ export function requireOrcadUpdatePin(version: string | undefined): string {
   return pin
 }
 
-export type OrcadRemoteUpdaterSetupOptions = {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/updates/orcad-remote-updater-eligibility.ts
+export type TopodRemoteUpdaterSetupOptions = {
   userDataPath: string
   installRoot: string
   arch: LinuxServerArch
@@ -160,12 +146,8 @@ export type OrcadRemoteUpdaterSetupOptions = {
   isSlotComplete?: (remoteDir: string) => Promise<boolean>
   collectTerminalCensus?: () => Promise<TopodTerminalCensus>
   listDaemonGenerations?: typeof listLiveDaemonGenerations
-<<<<<<< HEAD:src/main/topod/updates/topod-remote-updater-eligibility.ts
   writeIntent?: typeof writePendingTopodActivationIntent
-=======
-  writeIntent?: typeof writePendingOrcadActivationIntent
   fetch?: (input: string, init?: RequestInit) => Promise<Response>
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/updates/orcad-remote-updater-eligibility.ts
   /** Lets the install reply leave before the stop begins. */
   shutdownDelayMs?: number
 }

@@ -23,14 +23,8 @@ export function isTopodExecutableArtifact(filename: string): boolean {
   )
 }
 
-<<<<<<< HEAD:src/shared/remote-runtime/topod-distribution/topod-artifacts.ts
-export function topodBunRuntimeFilename(target: string): string {
-  return isWindowsTarget(target) ? TOPOD_WINDOWS_BUN_RUNTIME_FILENAME : TOPOD_BUN_RUNTIME_FILENAME
-}
-=======
-export const orcadBunRuntimeFilename = (target: string): string =>
-  isWindowsTarget(target) ? ORCAD_WINDOWS_BUN_RUNTIME_FILENAME : ORCAD_BUN_RUNTIME_FILENAME
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts
+export const topodBunRuntimeFilename = (target: string): string =>
+  isWindowsTarget(target) ? TOPOD_WINDOWS_BUN_RUNTIME_FILENAME : TOPOD_BUN_RUNTIME_FILENAME
 
 const isWindowsTarget = (target: string): boolean =>
   target === 'win32' || target.startsWith('win32-')
@@ -381,30 +375,17 @@ export function topodArtifactFilenames(
 }
 
 /** Files shared by every template target; the rest live under `targets/<target>/`. */
-<<<<<<< HEAD:src/shared/remote-runtime/topod-distribution/topod-artifacts.ts
 export function topodTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
-  const filenames = TOPOD_ARTIFACTS.filter(
-    (artifact) =>
-      !artifact.optional &&
-      artifact.filename !== TOPOD_SERVER_TARGET_FILENAME &&
-      artifact.filename !== TOPOD_NODE_RUNTIME_MARKER_FILENAME &&
-      artifact.filename !== TOPOD_PARCEL_WATCHER_NATIVE
-  ).map((artifact) => artifact.filename)
-  filenames.push(...mobileWebAssets)
-  return filenames
-=======
-export function orcadTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
   return [
-    ...ORCAD_ARTIFACTS.filter(
+    ...TOPOD_ARTIFACTS.filter(
       (artifact) =>
         !artifact.optional &&
-        artifact.filename !== ORCAD_SERVER_TARGET_FILENAME &&
-        artifact.filename !== ORCAD_NODE_RUNTIME_MARKER_FILENAME &&
-        artifact.filename !== ORCAD_PARCEL_WATCHER_NATIVE
+        artifact.filename !== TOPOD_SERVER_TARGET_FILENAME &&
+        artifact.filename !== TOPOD_NODE_RUNTIME_MARKER_FILENAME &&
+        artifact.filename !== TOPOD_PARCEL_WATCHER_NATIVE
     ).map((artifact) => artifact.filename),
     ...mobileWebAssets
   ]
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/shared/remote-runtime/orcad-distribution/orcad-artifacts.ts
 }
 
 /** Files stored under the template's `targets/<target>/`, at their slot-relative paths. */

@@ -201,14 +201,10 @@ export async function runGoogleSignIn(
             const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
             return {
               kind: 'stray',
-<<<<<<< HEAD
-              message: 'This sign-in isn’t for this Topo. Return to Topo and try again.'
-=======
               message: translate(
                 'bots.google.callback.notForThisOrca',
-                'This sign-in isn’t for this Orca. Return to Orca and try again.'
+                'This sign-in isn’t for this Topo. Return to Topo and try again.'
               )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
             }
           }
           try {

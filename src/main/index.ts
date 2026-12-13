@@ -43,12 +43,8 @@ import {
   readProfileStateCopySavedTimes
 } from './persistence/profile-state/startup/profile-state-startup-recovery-dialog'
 import { profileStateDesktopRecoveryArgs } from './startup/profile-startup/profile-state-recovery-preflight'
-<<<<<<< HEAD
-import { profileStateRepairSectionApproval } from '../shared/topo-profiles/profile-state-recovery-command'
-=======
 import { appImageAwareRelaunch } from './startup/quit/appimage-aware-relaunch'
-import { profileStateRepairSectionApproval } from '../shared/orca-profiles/profile-state-recovery-command'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import { profileStateRepairSectionApproval } from '../shared/topo-profiles/profile-state-recovery-command'
 import { prepareEarlyMainUiLanguage, translateMain } from './i18n/main-i18n'
 import { ProfileStateRecoveryRequiredError } from './persistence/profile-state/recovery/profile-state-recovery-required'
 import { getProfileUserDataPath } from './topo-profiles/profile-storage-paths'

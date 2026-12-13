@@ -206,16 +206,12 @@ export function useMobileTasksProjectLoadingActions(model: TaskPaginationActions
             ? views.find((view) => view.number === options.viewNumber)
             : undefined
         if (explicitView && explicitView.layout !== 'TABLE_LAYOUT') {
-<<<<<<< HEAD
-          throw new Error("Topo doesn't support this GitHub Project layout yet.")
-=======
           throw new Error(
             translate(
               'tasks.githubProjectPickers.unsupportedLayout',
-              "Orca doesn't support this GitHub Project layout yet."
+              "Topo doesn't support this GitHub Project layout yet."
             )
           )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         }
         // A remembered Board or Roadmap view (desktop renders those) cannot open here.
         const rememberedViewId =

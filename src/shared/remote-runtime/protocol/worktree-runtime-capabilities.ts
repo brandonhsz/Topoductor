@@ -48,15 +48,11 @@ export const WORKTREE_CREATE_HOST_OWNED_SETTINGS_RUNTIME_CAPABILITY =
   'worktree.create.host-owned-settings.v1' as const
 export const WORKTREE_REMOVE_BRANCH_POLICY_RUNTIME_CAPABILITY =
   'worktree.remove-branch-policy.v1' as const
-<<<<<<< HEAD
-// A failed running archive hook blocks deletion. This does not prove a hook was found: unreadable SSH topo.yaml is indistinguishable from absence (#20196).
-=======
 // Hosts that honor `replyBeforeCallerStop` on worktree.rm and folderWorkspace.delete; older hosts
 // strip it and stop the caller's own terminal before replying (#47665).
 export const WORKTREE_REMOVE_REPLY_BEFORE_CALLER_STOP_RUNTIME_CAPABILITY =
   'worktree.remove-reply-before-caller-stop.v1' as const
-// A failed running archive hook blocks deletion. This does not prove a hook was found: unreadable SSH orca.yaml is indistinguishable from absence (#20196).
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+// A failed running archive hook blocks deletion. This does not prove a hook was found: unreadable SSH topo.yaml is indistinguishable from absence (#20196).
 // Advertise the gate so callers need not risk their checkout by probing a failure (#19334).
 export const WORKTREE_ARCHIVE_FAILURE_BLOCKING_RUNTIME_CAPABILITY =
   'worktree.archive-failure-blocking.v1' as const

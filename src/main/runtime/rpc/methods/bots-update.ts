@@ -54,13 +54,8 @@ export async function updateBot(params: BotUpdateParams, context: RpcContext) {
   ) {
     const refusal = 'Only your owner changes your Who can ask or permissions, in Topo.'
     ownerOnly(context, refusal)
-<<<<<<< HEAD
     // A teammate's Topo may rename the shared agent, not change who reaches it or its permission.
-    if (botShareScopeOf(context)) {
-=======
-    // A teammate's Orca may rename the shared agent, not change who reaches it or its permission.
     if (isTeammate) {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       throw new InvalidArgumentError(refusal)
     }
   }

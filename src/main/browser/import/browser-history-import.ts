@@ -72,15 +72,11 @@ export async function readBrowserHistory(
     case 'permission-denied':
       return {
         ok: false,
-<<<<<<< HEAD
-        error: `macOS denied access to ${browser.label} history. Grant Full Disk Access to Topo in System Settings.`
-=======
         error: translateMain(
           'browser.import.historyPermissionDenied',
-          'macOS denied access to {{browser}} history. Grant Full Disk Access to Orca in System Settings.',
+          'macOS denied access to {{browser}} history. Grant Full Disk Access to Topo in System Settings.',
           { browser: browser.label }
         )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       }
     case 'error':
       return {

@@ -153,14 +153,9 @@ async function resolveForkSource(input: StructuredAgentSessionForkInput) {
         `${name} could not find this response in the current chat. Open the chat again and try again.`
       )
     let selected = boundary(capability)
-<<<<<<< HEAD
-    // The agent's own copy reaches only its latest reply and needs its saved conversation and an
-    // agent build that copies; Topo copies the rest.
-=======
     const inherited = isInheritedAgentSessionItem(snapshot.items, anchor, input.throughItemId)
-    // Orca copies a reply the agent's own copy cannot reach (an inherited one goes to the original
+    // Topo copies a reply the agent's own copy cannot reach (an inherited one goes to the original
     // unless this chat has no conversation yet) or past its available tip.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     if (
       (capability === 'checkpoint' &&
         (!head ||

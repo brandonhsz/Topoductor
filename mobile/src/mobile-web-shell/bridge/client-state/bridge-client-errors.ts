@@ -53,16 +53,12 @@ export class BridgeRequestOversizedError extends Error {
   readonly code = 'bridge_request_oversized'
 
   constructor() {
-<<<<<<< HEAD
-    super('This action sends too much at once to reach Topo. Try it on fewer files.')
-=======
     super(
       translate(
         'mobileWebShell.bridge.requestOversized',
-        'This action sends too much at once to reach Orca. Try it on fewer files.'
+        'This action sends too much at once to reach Topo. Try it on fewer files.'
       )
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     this.name = 'BridgeRequestOversizedError'
   }
 }
@@ -82,16 +78,12 @@ export class BridgeRpcEnvelopeUngrantedError extends Error {
   readonly code = 'bridge_rpc_envelope_ungranted'
 
   constructor() {
-<<<<<<< HEAD
-    super('this app version cannot send extra request fields; update the Topo app')
-=======
     super(
       translate(
         'mobileWebShell.bridge.envelopeUngranted',
-        'this app version cannot send extra request fields; update the Orca app'
+        'this app version cannot send extra request fields; update the Topo app'
       )
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     this.name = 'BridgeRpcEnvelopeUngrantedError'
   }
 }

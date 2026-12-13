@@ -13,33 +13,29 @@ export const GITHUB_CONNECTION_CHANGED = 'The Topo server connection changed. Tr
 export const GITHUB_TARGET_CHECK_TIMED_OUT = 'Timed out confirming the executing Topo server.'
 // The paired desktop relays to the executing server; when only it lacks the check, it is the one to update.
 export const GITHUB_DESKTOP_UPDATE_REQUIRED =
-<<<<<<< HEAD
   'Update Topo desktop to edit this item or load its repository options.'
-=======
-  'Update Orca desktop to edit this item or load its repository options.'
 
 export function localizeGitHubTargetError(message: string, t: Translate): string | null {
   switch (message) {
     case GITHUB_CONNECTION_CHANGED:
       return t(
         'sourceControl.reviewErrors.connectionChanged',
-        'The Orca server connection changed. Try again.'
+        'The Topo server connection changed. Try again.'
       )
     case GITHUB_TARGET_CHECK_TIMED_OUT:
       return t(
         'sourceControl.reviewErrors.targetCheckTimedOut',
-        'Timed out confirming the executing Orca server.'
+        'Timed out confirming the executing Topo server.'
       )
     case GITHUB_DESKTOP_UPDATE_REQUIRED:
       return t(
         'sourceControl.reviewErrors.desktopUpdateRequired',
-        'Update Orca desktop to edit this item or load its repository options.'
+        'Update Topo desktop to edit this item or load its repository options.'
       )
     default:
       return null
   }
 }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 const authorityStatusSchema = z.looseObject({
   runtimeId: z.string().optional(),
   hostDescriptor: z.looseObject({ installationId: z.string() }).optional(),

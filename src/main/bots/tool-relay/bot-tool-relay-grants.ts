@@ -47,13 +47,8 @@ export type RelayToolPath =
       process?: undefined
       normalizeForAntigravity: boolean
     }
-<<<<<<< HEAD
   /** A command server in the host's list that Topo runs once, by its id. */
-  | { scope: 'host'; process: string; credentialId?: undefined; normalizeArrayItems: boolean }
-=======
-  /** A command server in the host's list that Orca runs once, by its id. */
   | { scope: 'host'; process: string; credentialId?: undefined; normalizeForAntigravity: boolean }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export function relayToolPath(path: string): RelayToolPath | null {
   const match = PATH.exec(path)

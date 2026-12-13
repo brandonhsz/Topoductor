@@ -66,15 +66,7 @@ export class LarkHostService {
       listConnectedAppIds: () => [...this.clients.keys()],
       getBotNameForApp: (appId) => {
         const app = this.appsCache.get(appId)
-<<<<<<< HEAD
-        return (
-          (app && this.deps.getBots().find((b) => b.id === app.botId)?.name) ??
-          app?.botName ??
-          'Topo'
-        )
-=======
-        return this.deps.getBots().find((b) => b.id === app?.botId)?.name ?? app?.botName ?? 'Orca'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+        return this.deps.getBots().find((b) => b.id === app?.botId)?.name ?? app?.botName ?? 'Topo'
       },
       getRouter: () => this.router,
       replyJournal:

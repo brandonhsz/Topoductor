@@ -174,22 +174,11 @@ jobs:
             echo "Older ref: let each consumer build and install its CLI."
           fi
 
-<<<<<<< HEAD
-      - name: Project shared E2E web client
-        run: pnpm run build:web-from-renderer
-
-      - wait: e2e-cli
-
-      # After the Electron build: it clears out/, and the CLI shares out/main. Specs serve no phone page, so a placeholder fills it.
+      # After the Electron build: it clears out/, and topod writes only out/topod, out/runtimes, and out/mobile-web.
       - name: Build topod
+        id: e2e-topod
         if: inputs.build_topod
-=======
-      # After the Electron build: it clears out/, and orcad writes only out/orcad, out/runtimes, and out/mobile-web.
-      - name: Build orcad
-        id: e2e-orcad
-        if: inputs.build_orcad
         background: true
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         env:
           TOPO_E2E_BUILD: '1'
           LAYOUT_OWNER: ${{ inputs.layout_owner }}
@@ -206,7 +195,7 @@ jobs:
       - name: Project shared E2E web client
         run: pnpm run build:web-from-renderer
 
-      - wait: [e2e-cli, e2e-orcad]
+      - wait: [e2e-cli, e2e-topod]
 
       # A build without the flag would turn every switch-on spec into a silent switch-off run.
       - name: Check layout-owner build marker
@@ -338,17 +327,11 @@ jobs:
           name: e2e-build-out${{ inputs.artifact_suffix }}
           path: out/
 
-<<<<<<< HEAD
+      - wait: changed-e2e-tools
+
       - name: Restore topod executable modes
         if: inputs.build_topod
         run: xargs -r chmod +x < out/topod-executables.txt
-=======
-      - wait: changed-e2e-tools
-
-      - name: Restore orcad executable modes
-        if: inputs.build_orcad
-        run: xargs -r chmod +x < out/orcad-executables.txt
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
       - name: Download old release
         if: inputs.old_release != ''

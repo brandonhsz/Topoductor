@@ -26,13 +26,8 @@ export function getBrowserLinkRoutingDescription(
   }
   return t(
     'auto.components.settings.BrowserLinkRoutingSetting.description',
-<<<<<<< HEAD
     'Open http(s) links from anywhere in Topo in its built-in browser. Sign-in pages and {{shortcut}} always use your system browser.',
-    { shortcut: getBrowserLinkRoutingShortcutLabel(platform) }
-=======
-    'Open http(s) links from anywhere in Orca in its built-in browser. Sign-in pages and {{shortcut}} always use your system browser.',
     { shortcut: getBrowserLinkRoutingShortcutLabel(platform, t) }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   )
 }
 

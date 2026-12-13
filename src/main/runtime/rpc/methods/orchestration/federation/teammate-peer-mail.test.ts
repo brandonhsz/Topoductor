@@ -470,14 +470,7 @@ describe("a teammate's bots and the agent shared with them", () => {
     )
   }
   const rangerHears = () => owner.db.getUnreadMessages(RANGER_ASKS).map((mail) => mail.body)
-<<<<<<< HEAD
-  const BLOCKED_HERE =
-    "Dana's Mac doesn't let agents on Jinwoo’s computer message its bots. The owner can turn it on in Settings → Bots → Messages from other computers."
-
   it("lists the shared agent's host under Messages from other computers, named as Dana's Topo names it, off", async () => {
-=======
-  it("lists the shared agent's host under Messages from other computers, named as Dana's Orca names it, off", async () => {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     await vi.waitFor(async () =>
       expect(await serverRows()).toEqual([
         {
