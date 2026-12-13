@@ -1,12 +1,8 @@
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
 import type { ConnectCurrentTopoProfileResult } from '../../../shared/topo-profiles/topo-profiles'
-=======
-import type { ConnectCurrentOrcaProfileResult } from '../../../shared/orca-profiles/orca-profiles'
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 const callbackTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
 
 export const TOPO_CLOUD_CALLBACK_RESPONSE_HEADERS = {
   'cache-control': 'no-store',
@@ -123,40 +119,27 @@ const PAGE_END = `  </body>
 </html>`
 
 /** A whole page with one heading; `heading` is escaped, though it should be a fixed string of ours. */
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
-export function topoCallbackSuccessPage(
-  heading: string,
-  line = 'You can close this tab and return to the app.'
-): string {
-  return `${pageStart(heading)}${pageMain(heading, line, 'success')}${PAGE_END}`
-=======
-export function orcaCallbackSuccessPage(heading: string, line?: string): string {
+export function topoCallbackSuccessPage(heading: string, line?: string): string {
   const translate = callbackTranslate()
   const resolvedLine =
     line ??
     translate('auth.callback.closeTabReturnApp', 'You can close this tab and return to the app.')
   return `${pageStart(heading)}${pageMain(heading, resolvedLine, 'success')}${PAGE_END}`
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
 }
 
 /**
  * A page sent in two parts: the neutral first part as soon as the browser is back, and the outcome
  * once the work it waits on is done, which hides the first part (no script runs on these pages).
  */
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
-export const topoCallbackReceivedPage = (): string =>
-  `${pageStart('Topo')}${pageMain('Finishing sign-in…', null, 'waiting', 'received')}`
-=======
-export const orcaCallbackReceivedPage = (): string => {
+export const topoCallbackReceivedPage = (): string => {
   const translate = callbackTranslate()
-  return `${pageStart('Orca')}${pageMain(
+  return `${pageStart('Topo')}${pageMain(
     translate('bots.toolApp.finishing', 'Finishing sign-in…'),
     null,
     'waiting',
     'received'
   )}`
 }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
 
 /** `ok: null` is no outcome yet, e.g. the tab stopped waiting while Topo still finishes. */
 export function topoCallbackOutcome(outcome: {
@@ -184,56 +167,36 @@ export function topoCloudCallbackOutcomeOf(
   return { status: result.auth.state === 'connected' ? 'connected' : 'cancelled' }
 }
 
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
 /** How a Topo sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
 export function topoCloudCallbackOutcome(outcome: TopoCloudCallbackOutcome): string {
-=======
-/** How an Orca sign-in tab ends once the app has exchanged (or failed to exchange) its code. */
-export function orcaCloudCallbackOutcome(outcome: OrcaCloudCallbackOutcome): string {
   const translate = callbackTranslate()
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
   if (outcome.status === 'connected') {
     return topoCallbackOutcome({
       ok: true,
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
-      heading: 'Signed in to Topo',
-      line: 'You can close this tab and return to the app.'
-=======
-      heading: translate('bots.cloudSignIn.signedIn', 'Signed in to Orca'),
+      heading: translate('bots.cloudSignIn.signedIn', 'Signed in to Topo'),
       line: translate(
         'auth.callback.closeTabReturnApp',
         'You can close this tab and return to the app.'
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
     })
   }
   if (outcome.status === 'cancelled') {
     return topoCallbackOutcome({
       ok: null,
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
-      heading: 'Topo sign-in was cancelled',
-      line: 'Topo stopped waiting for this sign-in. Return to Topo to sign in again.'
-=======
-      heading: translate('auth.callback.orcaCancelled', 'Orca sign-in was cancelled'),
+      heading: translate('auth.callback.orcaCancelled', 'Topo sign-in was cancelled'),
       line: translate(
         'auth.callback.stoppedWaiting',
-        'Orca stopped waiting for this sign-in. Return to Orca to sign in again.'
+        'Topo stopped waiting for this sign-in. Return to Topo to sign in again.'
       )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
     })
   }
   return topoCallbackOutcome({
     ok: false,
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-callback-page.ts
-    heading: 'Topo could not finish signing in',
-    line: `Return to Topo and try again. (${outcome.error})`
-=======
-    heading: translate('auth.callback.orcaFailed', 'Orca could not finish signing in'),
+    heading: translate('auth.callback.orcaFailed', 'Topo could not finish signing in'),
     line: translate(
       'auth.callback.tryAgainWithError',
-      'Return to Orca and try again. ({{error}})',
+      'Return to Topo and try again. ({{error}})',
       { error: outcome.error }
     )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-callback-page.ts
   })
 }

@@ -2,10 +2,7 @@ import { chmod, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-<<<<<<< HEAD:src/main/topo-profiles/managed-policy/managed-policy-reader.test.ts
 import { parseRawManagedPolicy } from '../../../shared/topo-profiles/topo-managed-policy'
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/managed-policy/managed-policy-reader.test.ts
 import {
   getMacOsManagedPreferencesPaths,
   hasWindowsSubkey,
@@ -330,7 +327,6 @@ describe('loadManagedPolicy dev override security boundary', () => {
     })
   })
 })
-<<<<<<< HEAD:src/main/topo-profiles/managed-policy/managed-policy-reader.test.ts
 
 describe('managed policy update keys', () => {
   it.each<
@@ -429,5 +425,3 @@ describe('managed policy update keys', () => {
     })
   })
 })
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/managed-policy/managed-policy-reader.test.ts

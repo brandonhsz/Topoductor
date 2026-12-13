@@ -9,13 +9,9 @@ import { getDefaultWorkspaceCleanupRules } from '../../../shared/workspace-clean
 import type { Worktree } from '../../../shared/worktree/types'
 import { createWorkspaceCleanupRepoRefs } from '../../ipc/workspace-cleanup/workspace-cleanup-merge-evidence'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
-<<<<<<< HEAD
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
-=======
 import { fixture } from '../../persistence/loading-store/profile-writing/profile-state-delayed-authority-fixture'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
 import { WorkspaceLifecycleQueue } from '../../runtime/workspaces/lifecycle/workspace-lifecycle-queue'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { WorkspaceCleanupProgress } from './workspace-cleanup-progress'
 import { deferStartupRun } from './workspace-cleanup-run-schedule'
 import { filterScopedCleanupDecided } from './workspace-cleanup-run-gate'
@@ -33,15 +29,9 @@ let root: string
 let progressFile: string
 
 beforeEach(() => {
-<<<<<<< HEAD
-  vi.useFakeTimers({ toFake: ['Date'], now: T0 })
+  vi.useFakeTimers({ toFake: ['Date', 'performance'], now: T0 })
   root = realpathSync(mkdtempSync(join(tmpdir(), 'topo-cleanup-progress-')))
   progressFile = join(root, 'topo-workspace-cleanup-progress.json')
-=======
-  vi.useFakeTimers({ toFake: ['Date', 'performance'], now: T0 })
-  root = realpathSync(mkdtempSync(join(tmpdir(), 'orca-cleanup-progress-')))
-  progressFile = join(root, 'orca-workspace-cleanup-progress.json')
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 })
 
 afterEach(() => {

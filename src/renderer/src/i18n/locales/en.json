@@ -35844,6 +35844,21 @@
       "detail": "Reopen Topo to finish.",
       "switchedTitle": "Profile switched",
       "movedTitle": "Project moved"
+    },
+    "auth": {
+      "errors": {
+        "differentAccount": "The saved sign-in belongs to a different Topo account. Sign in again."
+      }
+    },
+    "session": {
+      "errors": {
+        "savedByHeadlessServer": "This Topo account sign-in was saved by Topo's headless server. Sign in again here.",
+        "savedByDesktopApp": "This Topo account sign-in was saved by the Topo app. Sign in again on this server.",
+        "invalidSavedSession": "Invalid saved session.",
+        "unsupportedFormat": "Unsupported session format.",
+        "osEncryptionUnavailable": "OS-backed encryption is unavailable.",
+        "unsafeFormat": "Unsafe session format."
+      }
     }
   }
 }

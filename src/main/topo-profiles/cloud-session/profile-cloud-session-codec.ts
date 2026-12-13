@@ -1,15 +1,9 @@
 import { getSecretStore, type SecretStore } from '../../../shared/secure-storage/secret-store'
-<<<<<<< HEAD:src/main/topo-profiles/cloud-session/profile-cloud-session-codec.ts
+import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { allowsPlaintextTopoCloudSession } from '../cloud-auth/profile-cloud-auth-config'
 import type { TopoCloudSession, TopoCloudSessionReadResult } from './profile-cloud-session-store'
 import type { TopoCloudOrgSummary } from '../../../shared/topo-profiles/topo-profiles'
-=======
-import { englishTranslate } from '../../../shared/i18n/english-translate'
-import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import { allowsPlaintextOrcaCloudSession } from '../cloud-auth/profile-cloud-auth-config'
-import type { OrcaCloudSession, OrcaCloudSessionReadResult } from './profile-cloud-session-store'
-import type { OrcaCloudOrgSummary } from '../../../shared/orca-profiles/orca-profiles'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-session/profile-cloud-session-codec.ts
 
 // topod's host-key seal gets its own tag so a data folder shared with a desktop fails clearly, not as a decrypt error.
 type SealedSessionFormat = 'electron-safe-storage-v1' | 'topod-host-key-v1'
@@ -85,19 +79,15 @@ function isTopoCloudOrganizations(value: unknown): value is TopoCloudOrgSummary[
   })
 }
 
-<<<<<<< HEAD:src/main/topo-profiles/cloud-session/profile-cloud-session-codec.ts
 export function decodeStoredTopoCloudSession(contents: string): TopoCloudSessionReadResult {
-=======
-export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSessionReadResult {
   const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-session/profile-cloud-session-codec.ts
   const parsed: unknown = JSON.parse(contents)
   if (!isObject(parsed) || parsed.version !== 1) {
     return {
       status: 'decrypt-failed',
       persistence: 'none',
       error: translate(
-        'orcaProfiles.session.errors.unsupportedFormat',
+        'topoProfiles.session.errors.unsupportedFormat',
         'Unsupported session format.'
       )
     }
@@ -109,21 +99,15 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error:
-<<<<<<< HEAD:src/main/topo-profiles/cloud-session/profile-cloud-session-codec.ts
           parsed.format === 'topod-host-key-v1'
-            ? "This Topo account sign-in was saved by Topo's headless server. Sign in again here."
-            : 'This Topo account sign-in was saved by the Topo app. Sign in again on this server.'
-=======
-          parsed.format === 'orcad-host-key-v1'
             ? translate(
-                'orcaProfiles.session.errors.savedByHeadlessServer',
-                "This Orca account sign-in was saved by Orca's headless server. Sign in again here."
+                'topoProfiles.session.errors.savedByHeadlessServer',
+                "This Topo account sign-in was saved by Topo's headless server. Sign in again here."
               )
             : translate(
-                'orcaProfiles.session.errors.savedByDesktopApp',
-                'This Orca account sign-in was saved by the Orca app. Sign in again on this server.'
+                'topoProfiles.session.errors.savedByDesktopApp',
+                'This Topo account sign-in was saved by the Topo app. Sign in again on this server.'
               )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-session/profile-cloud-session-codec.ts
       }
     }
     if (!secrets.isEncryptionAvailable()) {
@@ -131,7 +115,7 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.osEncryptionUnavailable',
+          'topoProfiles.session.errors.osEncryptionUnavailable',
           'OS-backed encryption is unavailable.'
         )
       }
@@ -141,52 +125,41 @@ export function decodeStoredOrcaCloudSession(contents: string): OrcaCloudSession
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'topoProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
     }
     const decrypted = secrets.decryptString(Buffer.from(parsed.ciphertext, 'base64'))
     const session: unknown = JSON.parse(decrypted)
-<<<<<<< HEAD:src/main/topo-profiles/cloud-session/profile-cloud-session-codec.ts
     if (!isTopoCloudSession(session)) {
-      return { status: 'decrypt-failed', persistence: 'none', error: 'Invalid saved session.' }
+      return {
+        status: 'decrypt-failed',
+        persistence: 'none',
+        error: translate(
+          'topoProfiles.session.errors.invalidSavedSession',
+          'Invalid saved session.'
+        )
+      }
     }
     return { status: 'found', session, persistence: 'encrypted' }
   }
   if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextTopoCloudSession()) {
     if (!isTopoCloudSession(parsed.session)) {
-      return { status: 'decrypt-failed', persistence: 'none', error: 'Invalid saved session.' }
-=======
-    if (!isOrcaCloudSession(session)) {
       return {
         status: 'decrypt-failed',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
+          'topoProfiles.session.errors.invalidSavedSession',
           'Invalid saved session.'
         )
       }
-    }
-    return { status: 'found', session, persistence: 'encrypted' }
-  }
-  if (parsed.format === 'dev-plaintext-v1' && allowsPlaintextOrcaCloudSession()) {
-    if (!isOrcaCloudSession(parsed.session)) {
-      return {
-        status: 'decrypt-failed',
-        persistence: 'none',
-        error: translate(
-          'orcaProfiles.session.errors.invalidSavedSession',
-          'Invalid saved session.'
-        )
-      }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-session/profile-cloud-session-codec.ts
     }
     return { status: 'found', session: parsed.session, persistence: 'dev-plaintext' }
   }
   return {
     status: 'decrypt-failed',
     persistence: 'none',
-    error: translate('orcaProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
+    error: translate('topoProfiles.session.errors.unsafeFormat', 'Unsafe session format.')
   }
 }

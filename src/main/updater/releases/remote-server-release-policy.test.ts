@@ -507,7 +507,7 @@ describe('resolveRemoteServerReleaseTarget', () => {
               {
                 tag_name: 'v2.0.1',
                 published_at: new Date(NOW - 10 * DAY_MS).toISOString(),
-                assets: [{ name: 'orca-server-sha256sums.txt' }]
+                assets: [{ name: 'topo-server-sha256sums.txt' }]
               }
             ]),
             { status: 200, headers: { 'content-type': 'application/json' } }

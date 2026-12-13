@@ -33,11 +33,7 @@ import {
   runTerminalDaemon,
   serviceEntry,
   terminalDaemonEntry
-<<<<<<< HEAD:src/main/uninstall/topo-uninstall-cleanup.ts
 } from './topo-uninstall-background-processes'
-import { topoUninstallErrorText as errorText } from './topo-uninstall-error-text'
-=======
-} from './orca-uninstall-background-processes'
 import {
   commandStillRegisteredDetail,
   disableHooksFailedDetail,
@@ -46,9 +42,8 @@ import {
   otherBuildUsesHooksDetail,
   otherBuildUsesScriptsDetail,
   stillUsedByAgentsDetail
-} from './orca-uninstall-detail-copy'
-import { orcaUninstallErrorText as errorText } from './orca-uninstall-error-text'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/uninstall/orca-uninstall-cleanup.ts
+} from './topo-uninstall-detail-copy'
+import { topoUninstallErrorText as errorText } from './topo-uninstall-error-text'
 
 /** What the desktop app supplies to the cleanup. */
 export type TopoUninstallHost = {
@@ -61,7 +56,7 @@ export type TopoUninstallHost = {
   disableAgentStatusHooks: () => Promise<void>
   /** Where agents' launch settings run them, so hooks installed there are removed too. */
   launchSettings?: AgentLaunchProfileSettings
-  /** Null when this host cannot read the `orca` command registration. */
+  /** Null when this host cannot read the `topo` command registration. */
   getCliStatus: () => Promise<CliInstallStatus | null>
   removeCli: () => Promise<CliInstallStatus>
   listHosts: () => Promise<TopoUninstallHostEntry[]>
@@ -139,11 +134,7 @@ function registryOutcome(
     return { state: 'removed', detail: null }
   }
   if (status.state === 'error' || status.managedHooksPresent) {
-<<<<<<< HEAD:src/main/uninstall/topo-uninstall-cleanup.ts
-    return { state: 'error', detail: status.detail ?? 'Topo hooks are still in this file.' }
-=======
     return { state: 'error', detail: status.detail ?? hooksStillPresentDetail() }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/uninstall/orca-uninstall-cleanup.ts
   }
   return { state: 'removed', detail: null }
 }
@@ -217,13 +208,8 @@ async function runCliCommand(
   }
   try {
     const status = await host.removeCli()
-<<<<<<< HEAD:src/main/uninstall/topo-uninstall-cleanup.ts
     return isTopoOwnedCli(status)
-      ? { ...entry, state: 'error', detail: status.detail ?? 'The command is still registered.' }
-=======
-    return isOrcaOwnedCli(status)
       ? { ...entry, state: 'error', detail: status.detail ?? commandStillRegisteredDetail() }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/uninstall/orca-uninstall-cleanup.ts
       : { ...entry, state: 'removed', detail: null }
   } catch (error) {
     return { ...entry, state: 'error', detail: errorText(error) }
@@ -238,17 +224,12 @@ async function runHookScripts(
   if (!entry || entry.state === 'removed') {
     return entry
   }
-<<<<<<< HEAD:src/main/uninstall/topo-uninstall-cleanup.ts
   if (plan.otherTopoBuildName) {
-    return { ...entry, state: 'kept-shared', detail: `${plan.otherTopoBuildName} still uses them.` }
-=======
-  if (plan.otherOrcaBuildName) {
     return {
       ...entry,
       state: 'kept-shared',
-      detail: otherBuildUsesScriptsDetail(plan.otherOrcaBuildName)
+      detail: otherBuildUsesScriptsDetail(plan.otherTopoBuildName)
     }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/uninstall/orca-uninstall-cleanup.ts
   }
   // Hook entries left in an agent's config still call these scripts on every event.
   const stillHooked = plan.agents.filter(

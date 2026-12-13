@@ -1,11 +1,7 @@
 import { createHash, randomBytes } from 'node:crypto'
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-pkce.ts
-import type { TopoCloudAuthConfig } from './profile-cloud-auth-config'
-=======
 import { englishTranslate } from '../../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-pkce.ts
+import type { TopoCloudAuthConfig } from './profile-cloud-auth-config'
 import { getActiveManagedPolicy } from '../managed-policy/managed-policy-state'
 import { serveHeldLoopbackCallback } from './loopback-callback'
 import {
@@ -90,15 +86,11 @@ export function beginTopoCloudPkceFlow(
       failed: 'topo_cloud_auth_callback_failed'
     },
     read: (url) => {
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-pkce.ts
-      const invalid = { kind: 'stray', message: 'Invalid Topo sign-in response.' } as const
-=======
       const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
       const invalid = {
         kind: 'stray',
-        message: translate('auth.callback.invalidOrcaResponse', 'Invalid Orca sign-in response.')
+        message: translate('auth.callback.invalidOrcaResponse', 'Invalid Topo sign-in response.')
       } as const
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-pkce.ts
       // Stray loopback probes must not cancel the user’s login.
       if (url.searchParams.get('state') !== state) {
         return invalid
@@ -108,18 +100,12 @@ export function beginTopoCloudPkceFlow(
         return {
           kind: 'reject',
           message: cancelled
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-pkce.ts
-            ? 'Topo sign-in was cancelled.'
-            : 'Topo sign-in failed. Return to Topo and try again.',
-          error: new Error(cancelled ? 'topo_cloud_auth_denied' : 'topo_cloud_auth_callback_failed')
-=======
-            ? translate('auth.callback.orcaCancelledMessage', 'Orca sign-in was cancelled.')
+            ? translate('auth.callback.orcaCancelledMessage', 'Topo sign-in was cancelled.')
             : translate(
                 'auth.callback.orcaFailedTryAgain',
-                'Orca sign-in failed. Return to Orca and try again.'
+                'Topo sign-in failed. Return to Topo and try again.'
               ),
-          error: new Error(cancelled ? 'orca_cloud_auth_denied' : 'orca_cloud_auth_callback_failed')
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-pkce.ts
+          error: new Error(cancelled ? 'topo_cloud_auth_denied' : 'topo_cloud_auth_callback_failed')
         }
       }
       const code = url.searchParams.get('code')
