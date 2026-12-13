@@ -1,4 +1,4 @@
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@topo/process-host'
 import { randomBytes } from 'node:crypto'
 import { readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
@@ -9,7 +9,7 @@ import {
   scopeUnitFromCgroupPath
 } from './daemon-cgroup-scope'
 
-export const TERMINAL_HOST_SCOPE_UNIT_PREFIX = 'orca-terminal-host-'
+export const TERMINAL_HOST_SCOPE_UNIT_PREFIX = 'topo-terminal-host-'
 export const TERMINAL_HOST_OWNER_FILE_NAME = 'pty-host-v1.owner'
 
 export const terminalHostScopeUnitName = (id: string): string =>

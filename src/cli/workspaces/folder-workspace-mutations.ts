@@ -152,17 +152,10 @@ export async function removeIfFolderWorkspace(
   }
   const result = await removeFolderWorkspace(client, flags, folderId)
   printHookWarning(result.result, json)
-<<<<<<< HEAD
-  printResult(
-    result,
-    json,
-    () => 'removed: true\nTopo no longer lists this folder workspace; the folder stays on disk.'
-=======
   printResult(result, json, (value) =>
     value.stopsCaller
       ? formatCallerStopAccepted('then stops listing it; the folder stays on disk.')
-      : 'removed: true\nOrca no longer lists this folder workspace; the folder stays on disk.'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+      : 'removed: true\nTopo no longer lists this folder workspace; the folder stays on disk.'
   )
   return true
 }

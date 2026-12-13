@@ -78,9 +78,6 @@ export function initializeTerminalScopes(
   return resolved.ceiling
 }
 
-<<<<<<< HEAD
-/** Match Topo’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
-=======
 /** Point new terminals at a slice bound to the controlled host scope, or leave them unscoped on failure. */
 export async function setTerminalScopeHost(
   hostScope: string | null,
@@ -133,8 +130,7 @@ export async function setTerminalScopeHost(
   })
 }
 
-/** Match Orca’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+/** Match Topo’s exact wrapper paths so an unrelated user systemd-run is not hidden. */
 export function isTerminalScopeWrapper(processName: string): boolean {
   return (
     active !== null &&
@@ -192,12 +188,7 @@ function launchInTerminalSlice(
       '--collect',
       ...(scopes.noExpandEnvironment ? ['--expand-environment=no'] : []),
       `--slice=${scopes.slice}`,
-<<<<<<< HEAD
-      `--unit=topo_pty_${scopes.launchId}_${scopeCounter}.scope`,
-      ...scopes.properties.map((property) => `--property=${property}`),
-=======
       ...scopeArgs,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       '--',
       ...(needsEnv ? [scopes.envBinary, ...unsets, ...sets] : []),
       ...commandArgs
@@ -254,7 +245,7 @@ export function wrapPtySpawnInTerminalScope(
       managerRuntimeDir: scopes.managerEnv.XDG_RUNTIME_DIR ?? null
     },
     [
-      `--unit=orca_pty_${scopes.launchId}_${scopeCounter}.scope`,
+      `--unit=topo_pty_${scopes.launchId}_${scopeCounter}.scope`,
       ...scopes.properties.map((property) => `--property=${property}`)
     ],
     file,
@@ -271,8 +262,8 @@ export async function initializeAppProviderOwnerScope(pidPath: string | null): P
 }
 
 /**
- * Moves a native provider owner (and its agent) out of the Orca app's or daemon's cgroup on Linux,
- * so a heavy agent cannot starve Orca. The daemon reuses its terminal slice (its relayed agents end
+ * Moves a native provider owner (and its agent) out of the Topo app's or daemon's cgroup on Linux,
+ * so a heavy agent cannot starve Topo. The daemon reuses its terminal slice (its relayed agents end
  * with it anyway); the app uses an unbound slice, only once the daemon's terminal slice proves this
  * user manager accepts scopes. Terminal limits (TasksMax, memory) are not applied.
  */
@@ -311,7 +302,7 @@ export function wrapProviderOwnerInTerminalScope(
   scopeCounter += 1
   return launchInTerminalSlice(
     scopes,
-    [`--unit=orca_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`],
+    [`--unit=topo_provider_${scopes.launchId}_${process.pid}_${scopeCounter}.scope`],
     file,
     args,
     env

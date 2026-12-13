@@ -25,7 +25,7 @@ if [ -n "$3" ] && [ -r "$3" ]; then
   IFS=' ' read -r owner host_scope < "$3" 2>/dev/null || true
   if [ "$owner" = "$2" ]; then
     case "$host_scope" in
-      orca-terminal-host-*.scope) systemctl --user --no-block stop "$host_scope" ;;
+      topo-terminal-host-*.scope) systemctl --user --no-block stop "$host_scope" ;;
     esac
   fi
 fi
@@ -50,18 +50,14 @@ export function startDaemonScopeDeathWatch(options: ScopeDeathWatchOptions): Chi
   try {
     const child = (options.spawn ?? spawnProcess)({
       program: '/bin/sh',
-<<<<<<< HEAD
-      args: ['-c', SCOPE_DEATH_WATCH_SCRIPT, 'topo-daemon-scope-watch', String(process.pid), unit],
-=======
       args: [
         '-c',
         SCOPE_DEATH_WATCH_SCRIPT,
-        'orca-daemon-scope-watch',
+        'topo-daemon-scope-watch',
         String(process.pid),
         unit,
         ownerFilePath ?? ''
       ],
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       env,
       detached: true,
       stdio: ['pipe', 'ignore', 'ignore']
