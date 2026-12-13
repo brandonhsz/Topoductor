@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-// Per-app encrypted credential store for local Feishu/Lark Custom Apps (~/.topo/lark/apps.enc).
-=======
 // Per-app encrypted credential store for local Feishu/Lark Custom Apps.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { chmod, mkdir, readFile, unlink } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import * as z from 'zod'
@@ -65,13 +61,8 @@ export type LarkAppCredentialInput = Omit<LarkAppCredential, 'updatedAt'> & {
 
 export type LarkAppCredentialPatch = Partial<Omit<LarkAppCredential, 'appId'>>
 
-<<<<<<< HEAD
-export function defaultLarkCredentialStorePath(): string {
-  return join(homedir(), '.topo', 'lark', 'apps.enc')
-=======
 export function defaultLarkCredentialStorePath(userDataPath?: string): string {
   return join(connectorStateFolder('lark', userDataPath), 'apps.enc')
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 function isEnoentError(error: unknown): boolean {

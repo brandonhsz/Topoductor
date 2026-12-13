@@ -52,13 +52,6 @@ type ProfilePreferencesRuntime = Pick<
 >
 
 const profilePreferencesContext = Symbol('ProfilePreferences')
-<<<<<<< HEAD
-const chatHistorySwitches = [
-  'deleteTopoChatsWithWorkspace',
-  'deleteAgentTranscriptsWithWorkspace'
-] as const
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 type ProfilePreferencesContext = {
   runtime: ProfilePreferencesRuntime
   scheduling: WriteSchedulingOperations
@@ -149,50 +142,6 @@ export class ProfilePreferences {
           ([key, value]) => updateKeys.has(key) && !Object.is(previousEntries.get(key), value)
         )
       )
-<<<<<<< HEAD
-      return {
-        value: undefined,
-        rollback: () => {
-          const rollbackKeys = new Set([...updateKeys, ...chatHistoryKeys])
-          for (const key of chatHistorySwitches) {
-            if (chatHistoryWrites[key] !== written[key]) {
-              rollbackKeys.delete(key)
-            }
-          }
-          const currentEntries = new Map(Object.entries(runtime.state.settings))
-          const nextEntries = new Map(Object.entries(next))
-          const restoredUpdates: Record<string, unknown> = Object.fromEntries(
-            Object.entries(previous).filter(
-              ([key]) =>
-                rollbackKeys.has(key) && Object.is(currentEntries.get(key), nextEntries.get(key))
-            )
-          )
-          const restoredSettings = { ...runtime.state.settings, ...restoredUpdates }
-          for (const key of rollbackKeys) {
-            if (
-              !previousEntries.has(key) &&
-              Object.is(currentEntries.get(key), nextEntries.get(key))
-            ) {
-              Reflect.deleteProperty(restoredSettings, key)
-              restoredUpdates[key] = undefined
-            }
-          }
-          if (chatHistoryKeys.length > 0) {
-            // A concurrent settings write can change either part during the disk wait.
-            restoredSettings.deleteChatHistoryWithWorkspace = chatHistoryDeletionUpdates(
-              restoredSettings,
-              { deleteTopoChatsWithWorkspace: restoredSettings.deleteTopoChatsWithWorkspace }
-            ).deleteChatHistoryWithWorkspace
-          }
-          createAgentModelCatalogSettingsExpiry(agentModelCatalogStore, runtime.state.settings)(
-            restoredUpdates,
-            restoredSettings
-          )
-          runtime.state.settings = restoredSettings
-          retireAtRestCommandSettings(updateKeys)
-        }
-      }
-=======
       const rollback = createSettingsFlushRollback(
         runtime,
         chatHistoryWrites,
@@ -201,7 +150,6 @@ export class ProfilePreferences {
         updates
       )
       return { value: undefined, rollback }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     })
     if (options.notifyListeners && Object.keys(changedUpdates).length > 0) {
       const currentEntries = new Map(Object.entries(runtime.state.settings))

@@ -13,18 +13,12 @@ export const ZSH_WSL_SHELL_EXIT_MARKER_BLOCK = `__topo_wsl_exit() {
     builtin exit "$@"
     return
   fi
-<<<<<<< HEAD
   (( $# )) && __topo_status=$1
-  if (( ! ZSH_SUBSHELL && ! \${#jobstates} )) && [[ $__topo_status == <-> ]]; then
-    builtin ${wslShellExitMarkerPrintf('"$__topo_status"')}
-=======
-  (( $# )) && __orca_status=$1
   # A trap: \`trap '...' SIG\` shows in zsh_eval_context, a TRAPSIG function only in funcstack.
   if (( ! ZSH_SUBSHELL && ! \${#jobstates} && ! \${zsh_eval_context[(I)trap]} &&
     ! \${funcstack[(I)TRAP[A-Z]*]} )) &&
-    [[ $__orca_status == <-> ]]; then
-    builtin ${wslShellExitMarkerPrintf('"$__orca_status"')}
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+    [[ $__topo_status == <-> ]]; then
+    builtin ${wslShellExitMarkerPrintf('"$__topo_status"')}
   fi
   builtin exit "$__topo_status"
 }`

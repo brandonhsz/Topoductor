@@ -1,11 +1,5 @@
 import type * as pty from 'node-pty'
 import { isBunStandaloneRuntime } from '../../../shared/runtime/bun-compiled-executable'
-<<<<<<< HEAD
-import { usesNodePtySpawnHelper } from '../../topod/native-runtime/node-pty-spawn-helper'
-import { getNodePtySpawnHelperCandidates } from '../../providers/local-pty/local-pty-executable-spawn'
-import { spawnWithSystemConptyFallback } from '../../windows/bundled-conpty-fallback'
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { registerWslConsolePtyBackend } from '../../wsl/discovery/wsl-console-running-distros'
 import { raceWithAbortSignal, spawnNodePtyFallback } from './node-pty-fallback'
 import { isRustPtyHostEnabled, resolveRustPtyHostBinaryCandidates } from './rust-pty-binary-path'
@@ -293,12 +287,6 @@ export async function shutdownSharedRustPtyHostClient(options?: {
   })
 }
 
-<<<<<<< HEAD
-/**
- * Spawns a PTY through the thin Rust `topo-terminal-host` bridge when available,
- * falling back to `node-pty` only when disabled via `TOPO_USE_RUST_PTY_HOST=0` or absent outside standalone Bun.
- */
-=======
 export async function prepareUnifiedPtyHost(
   signal?: AbortSignal
 ): Promise<RustPtyHostClient | null> {
@@ -306,7 +294,10 @@ export async function prepareUnifiedPtyHost(
   return raceWithAbortSignal(getSharedRustPtyHostClient(), signal)
 }
 
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+/**
+ * Spawns a PTY through the thin Rust `topo-terminal-host` bridge when available,
+ * falling back to `node-pty` only when disabled via `TOPO_USE_RUST_PTY_HOST=0` or absent outside standalone Bun.
+ */
 export async function spawnUnifiedPty(
   file: string,
   args: string[],

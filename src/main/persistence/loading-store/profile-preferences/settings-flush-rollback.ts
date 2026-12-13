@@ -5,7 +5,7 @@ import { createAgentModelCatalogSettingsExpiry } from '../../../native-chat/agen
 import { agentModelCatalogStore } from '../../../native-chat/agent-model-catalog/agent-model-catalog-store'
 
 export const chatHistorySwitches = [
-  'deleteOrcaChatsWithWorkspace',
+  'deleteTopoChatsWithWorkspace',
   'deleteAgentTranscriptsWithWorkspace'
 ] as const
 export type ChatHistoryWrites = Record<(typeof chatHistorySwitches)[number], number>
@@ -47,7 +47,7 @@ export function createSettingsFlushRollback(
       // A concurrent settings write can change either part during the disk wait.
       restoredSettings.deleteChatHistoryWithWorkspace = chatHistoryDeletionUpdates(
         restoredSettings,
-        { deleteOrcaChatsWithWorkspace: restoredSettings.deleteOrcaChatsWithWorkspace }
+        { deleteTopoChatsWithWorkspace: restoredSettings.deleteTopoChatsWithWorkspace }
       ).deleteChatHistoryWithWorkspace
     }
     createAgentModelCatalogSettingsExpiry(agentModelCatalogStore, runtime.state.settings)(
