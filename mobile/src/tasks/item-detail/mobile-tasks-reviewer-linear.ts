@@ -131,8 +131,13 @@ export function getLinearIssueGroup(
   if (groupBy === 'priority') {
     return {
       key: `priority:${issue.priority}`,
+<<<<<<< HEAD
       label: getLinearPriorityLabel(issue.priority),
       color: issue.priority === 1 ? colors.statusRed : colors.accent
+=======
+      label: getLinearPriorityLabel(t, issue.priority),
+      color: issue.priority === 1 ? colors.statusRed : colors.accentBlue
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     }
   }
   if (groupBy === 'team') {
@@ -200,12 +205,13 @@ function groupOrderedLinearIssues(
 }
 
 export function linearIssueSecondaryParts(
+  t: Translate,
   issue: LinearIssue,
   displayProperties: ReadonlySet<LinearDisplayProperty>
 ): string[] {
   const parts = [issue.identifier]
   if (displayProperties.has('priority')) {
-    parts.push(getLinearPriorityLabel(issue.priority))
+    parts.push(getLinearPriorityLabel(t, issue.priority))
   }
   if (displayProperties.has('assignee') && issue.assignee?.displayName) {
     parts.push(issue.assignee.displayName)

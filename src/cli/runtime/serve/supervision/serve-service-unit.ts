@@ -16,7 +16,12 @@ export type ServeServiceSpec = {
 export type ServeServiceInput = {
   platform: NodeJS.Platform
   homeDir: string
+<<<<<<< HEAD
   /** Absolute path of the stable `topo` launcher, never a version-specific executable. */
+=======
+  systemdUnitDir: string
+  /** Absolute path of the stable `orca` launcher, never a version-specific executable. */
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   command: string
   userDataPath: string
   /** The profile's userData when no override is set; that profile gets the plain name. */
@@ -82,7 +87,7 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
   return {
     manager,
     name,
-    unitPath: join(input.homeDir, '.config', 'systemd', 'user', name),
+    unitPath: join(input.systemdUnitDir, name),
     logPath: null,
     content: renderSystemdUnit(argv, env)
   }

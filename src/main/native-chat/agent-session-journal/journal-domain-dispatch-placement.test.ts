@@ -19,9 +19,11 @@ import type { AgentJournalMessageItem } from '../../../shared/agent-session/jour
 import { AgentJournalSubmissionSchema } from '../../../shared/agent-session/journal/agent-session-journal-submission-schema'
 import { savedRewindKeys } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
 
-const directories: string[] = []
+const opened: { directory: string; db: Database }[] = []
 afterEach(() => {
-  for (const directory of directories.splice(0)) {
+  for (const { directory, db } of opened.splice(0)) {
+    // An open file cannot be removed on Windows.
+    db.close()
     rmSync(directory, { recursive: true, force: true })
   }
 })
@@ -38,9 +40,14 @@ const facts = {
 }
 
 function journal() {
+<<<<<<< HEAD
   const directory = mkdtempSync(join(tmpdir(), 'topo-steer-placement-'))
   directories.push(directory)
+=======
+  const directory = mkdtempSync(join(tmpdir(), 'orca-steer-placement-'))
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   const db = new Database(join(directory, 'journal.sqlite'))
+  opened.push({ directory, db })
   migrateJournalDomainSchema(db)
   ensureAgentSessionAttachmentClaimTables(db)
   db.prepare(`INSERT INTO journal_chat_state(session_id,workspace_id,epoch,last_sequence,highest_fence)

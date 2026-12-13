@@ -110,6 +110,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
     controller.submissions.some(
       (submission) => submission.dispatchState === 'rejected' && !dispatchWasWithdrawn(submission)
     )
+  const pairedAsks = { bot: chatBot, sessionId: props.sessionId, session: controller }
   const startFailures = useStructuredAgentSessionStartFailureFacts(
     controller.journalItems,
     needsFailureFacts || activeAgent === 'claude' || activeAgent === 'antigravity',
@@ -318,7 +319,7 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
                                 structuredAttachments
                                 runtimeContext={imageRuntimeContext}
                                 deliveryNotices={deliveryNotices}
-                                {...{ turnBot, botHome: bot.kickoff, timedRows }}
+                                {...{ turnBot, botHome: bot.kickoff, timedRows, transport }}
                                 workerChip={<NativeChatWorkerChipSlot />}
                               />
                             )}
@@ -331,8 +332,13 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               </NativeChatWorkerChipHost>
             </NativeChatDockTranscript>
             <NativeChatUsageLimitActionsProvider {...usageProviderProps}>
+<<<<<<< HEAD
               <HarnessFlowDock sessionId={props.sessionId}>{subagents.dock}</HarnessFlowDock>
               <NativeChatPairedServerAskStack bot={chatBot} sessionId={props.sessionId} />
+=======
+              {subagents.dock}
+              <NativeChatPairedServerAskStack {...pairedAsks} />
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
               {prompt ? null : (
                 <NativeChatStructuredComposerTabStrips
                   runtimeContext={imageRuntimeContext}
@@ -350,8 +356,8 @@ export function NativeChatStructuredSession(props: Omit<NativeChatStructuredView
               {subagents.promptSlot(
                 <NativeChatStructuredPromptCard
                   key={prompt ? `${prompt.itemId}:${prompt.revision}` : undefined}
-                  prompt={prompt}
-                  promptResponse={promptResponse}
+                  {...{ prompt, promptResponse }}
+                  awaitingAuthority={controller.awaitingPromptAuthority}
                   declineReply={{ send: transport.send, sessionId: props.sessionId, agentLabel }}
                   onCancel={() => cancelStructuredPrompt(controller, prompt)}
                   shouldFocus={!promptsUnanswerable && props.isVisible && props.isFocusedGroup}

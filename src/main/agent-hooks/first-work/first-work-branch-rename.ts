@@ -1,7 +1,5 @@
 import { getGitCurrentBranchName } from '../../../shared/git/refs/git-current-branch'
 import type { FirstWorkBranchRenameEvent } from './first-work-branch-rename-event'
-import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import type { Repo } from '../../../shared/repository/repo-types'
 import { isFolderRepo } from '../../../shared/repository/repo-kind'
 import { getRepoIdFromWorktreeId, splitWorktreeIdForFilesystem } from '../../../shared/worktree/id'
 import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
@@ -30,10 +28,7 @@ import {
   resolveUniqueBranchName,
   type GitExec
 } from '../../git/worktrees/checkout/branch-rename'
-import type { resolveCommitMessageSettings as resolveTextGenerationParams } from '../../text-generation/commit-message-text-generation'
-import type { CommitMessageAgentEnvironmentResolvers } from '../../text-generation/execution/commit-message-agent-environment'
-import type { AgentGenerationFailureOutput } from '../../text-generation/failures/agent-failure-output'
-import { resolveGenerationTarget } from './first-work-generation-target'
+import { prepareGenerationTarget, stoppedGenerationDistro } from './first-work-generation-target'
 import { runFolderWorkspaceTitleAutoRename } from './first-work-workspace-title-rename'
 import { isWslMoveRepoBlocked } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-background-backoff'
 import { isFirstWorkGenerationBackingOff } from './first-work-generation-backoff'
@@ -42,11 +37,11 @@ import {
   runningFirstWorkAttempt,
   startFirstWorkAttempt,
   type FirstWorkAttempt,
-  type FirstWorkAttemptDeps,
   type FirstWorkRenameVerdict
 } from './first-work-rename-attempts'
 import {
   failedGenerationVerdict,
+  unpreparedTargetVerdict,
   resolveFirstWorkContext,
   verdictBuilders,
   type FirstWorkContextSource
@@ -64,6 +59,7 @@ export {
   resetFirstWorkBranchRenameState
 } from './first-work-rename-attempts'
 
+<<<<<<< HEAD
 export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   getSettings: () => Parameters<typeof resolveTextGenerationParams>[0] &
     Parameters<typeof getConfiguredBranchPrefix>[0] &
@@ -88,6 +84,10 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps & {
   resolveWorktreeIdForTab: (tabId: string) => string | undefined
   onRenamed: (repoId: string) => void
 }
+=======
+import type { FirstWorkBranchRenameDeps } from './first-work-branch-rename-deps'
+export type { FirstWorkBranchRenameDeps }
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export async function maybeAutoRenameBranchOnFirstWork(
   event: FirstWorkBranchRenameEvent,
@@ -177,6 +177,10 @@ async function runAutoRename(
   if (route.kind === 'ssh') {
     return defer('interrupted', 'ssh provider unavailable')
   }
+  const stoppedDistro = await stoppedGenerationDistro({ worktreeId, cwd: worktreePath }, deps)
+  if (stoppedDistro) {
+    return defer('interrupted', `WSL distro ${stoppedDistro} is not running`)
+  }
   const exec: GitExec = (args) => gitExecFileAsync(args, { cwd: worktreePath })
 
   const currentBranch = await getGitCurrentBranchName(exec)
@@ -221,11 +225,21 @@ async function runAutoRename(
     return { outcome: resolved.outcome, settles: false }
   }
 
-  const target = await resolveGenerationTarget(worktreePath, params.agentId, deps)
-  if (!target) {
-    deps.setRenameError(worktreeId, BRANCH_NAME_ENVIRONMENT_FAILED_HEADLINE)
-    return failed('could not prepare generation environment', false)
+  const prepared = await prepareGenerationTarget(
+    { worktreeId, cwd: worktreePath },
+    params.agentId,
+    deps
+  )
+  if (prepared.kind !== 'ready') {
+    return unpreparedTargetVerdict(
+      prepared,
+      worktreeId,
+      BRANCH_NAME_ENVIRONMENT_FAILED_HEADLINE,
+      deps,
+      verdicts
+    )
   }
+  const { target } = prepared
 
   // Target preparation awaits; a replaced workspace must not launch generation.
   attempt.assertIncarnation()

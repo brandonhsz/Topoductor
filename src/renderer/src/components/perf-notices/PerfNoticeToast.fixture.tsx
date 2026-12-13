@@ -6,7 +6,20 @@ import { showPerfNotice } from './perf-notice-toast'
 
 function TopoChatHistoryTip(): React.JSX.Element {
   useEffect(() => {
+<<<<<<< HEAD
     showPerfNotice({ id: 'topo-chat-history', bytes: 24_910_810_317 }, Date.now())
+=======
+    showPerfNotice(
+      {
+        id: 'orca-chat-history',
+        previewId: 'preview',
+        chats: 1284,
+        bytes: 19_327_352_832,
+        expiresAt: Number.POSITIVE_INFINITY
+      },
+      Date.now()
+    )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     return () => {
       toast.dismiss('perf-notice-topo-chat-history')
     }

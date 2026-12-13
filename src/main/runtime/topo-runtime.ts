@@ -351,8 +351,13 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     peekOpenedAgentSessionRecordStore()
 }
 // Linear installs these methods on the final runtime prototype below.
+<<<<<<< HEAD:src/main/runtime/topo-runtime.ts
 // oxlint-disable-next-line typescript/consistent-type-definitions -- SAFETY: This merge models the installed Linear API.
 interface TopoRuntimeService extends RuntimeLinearCommandSurface {}
+=======
+// oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-unsafe-declaration-merging -- SAFETY: This merge models the installed Linear API.
+interface OrcaRuntimeService extends RuntimeLinearCommandSurface {}
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/runtime/orca-runtime.ts
 
 type TopoRuntimeServiceExport = RuntimeCommandSurfaceHost<TopoRuntimeService>
 const TopoRuntimeServiceExport: {

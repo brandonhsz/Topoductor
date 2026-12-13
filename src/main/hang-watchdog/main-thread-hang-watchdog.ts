@@ -76,8 +76,18 @@ export function installMainThreadHangWatchdog(options: {
   let worker: Worker
   try {
     worker = spawnWorkerThread(workerPath, {
+<<<<<<< HEAD
       name: 'topo-main-thread-hang-watchdog',
       workerData
+=======
+      name: 'orca-main-thread-hang-watchdog',
+      workerData,
+      resourceLimits: {
+        maxYoungGenerationSizeMb: 2,
+        maxOldGenerationSizeMb: 32,
+        codeRangeSizeMb: 16
+      }
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     })
   } catch (error) {
     console.error('[hang-watchdog] failed to start watchdog worker:', error)

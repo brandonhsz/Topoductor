@@ -197,7 +197,13 @@ export function requireActiveEnvironment(): StoredWebRuntimeEnvironment {
   webRuntimeState.activeEnvironment =
     webRuntimeState.activeEnvironment ?? readStoredWebRuntimeEnvironment()
   if (!webRuntimeState.activeEnvironment) {
+<<<<<<< HEAD
     throw new Error('Pair this web client with a Topo server first.')
+=======
+    throw new Error(
+      translate('web.runtime.pairServerFirst', 'Pair this web client with an Orca server first.')
+    )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
   return webRuntimeState.activeEnvironment
 }

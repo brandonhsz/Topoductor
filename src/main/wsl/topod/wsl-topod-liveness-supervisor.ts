@@ -11,7 +11,12 @@ import {
   cancellableWait,
   defaultSchedule,
   ensureHolderQuietly,
+<<<<<<< HEAD:src/main/wsl/topod/wsl-topod-liveness-supervisor.ts
   probeTopodPort,
+=======
+  livenessRunningTarget,
+  probeOrcadPort,
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/wsl/orcad/wsl-orcad-liveness-supervisor.ts
   scheduleSupervisedHeartbeat,
   scheduleSupervisedVerify,
   subscribeWake
@@ -214,7 +219,7 @@ export class WslTopodLivenessSupervisor {
 
   private async run(entry: Supervised, trigger: Trigger): Promise<void> {
     const generation = entry.generation
-    let running = await this.deps.readRunning({ distro: entry.distro })
+    let running = await this.deps.readRunning(livenessRunningTarget(entry, trigger))
     if (entry.generation !== generation) {
       return
     }

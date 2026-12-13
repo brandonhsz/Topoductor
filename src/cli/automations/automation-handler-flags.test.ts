@@ -98,12 +98,17 @@ describe('automations --prompt', () => {
     )
   })
 
+<<<<<<< HEAD
   it('rejects a whitespace-only --prompt on edit', async () => {
     const client = new RuntimeClient('/unused', undefined, null, null, 'topo')
+=======
+  it.each(['', ' \t\n'])('rejects a blank --prompt %j on edit', async (prompt) => {
+    const client = new RuntimeClient('/unused', undefined, null, null, 'orca')
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     vi.spyOn(client, 'call').mockRejectedValue(new Error('Unexpected runtime call'))
     const flags = new Map([
       ['id', 'automation'],
-      ['prompt', ' \t\n']
+      ['prompt', prompt]
     ])
 
     await expect(

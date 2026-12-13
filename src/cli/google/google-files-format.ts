@@ -17,6 +17,7 @@ import { isSafeDisplayText } from '../../shared/text/display-text-safety'
 import { formatFileSize } from '../../shared/text/format-bytes'
 import { capToolOutput } from '../../shared/tool-output-limits'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import { accountFlag, formatWhenWithYear } from './google-read-format'
 
 const KINDS: Record<string, string> = {
@@ -60,7 +61,11 @@ export function formatDriveList(view: DriveListView, more: string): string {
   return [
     capToolOutput(
       [
+<<<<<<< HEAD
         `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`topo drive read <id>\` opens one.`,
+=======
+        `${view.files.length} file${view.files.length === 1 ? '' : 's'}${view.folder ? ` in folder ${view.folder.id}` : ''} for ${view.account}; \`${resolveInvokedCliCommand()} drive read <id>\` opens one.`,
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         untrustedContent('files as Drive lists them', view.files.map(fileLine).join('\n'))
       ].join('\n'),
       'Pass --limit for fewer.'
@@ -96,7 +101,11 @@ export function formatDriveRead(view: DriveReadView): string {
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
       ? [
+<<<<<<< HEAD
           `More: topo drive read ${quoteCliCommandArgument(view.ref || view.file.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+=======
+          `More: ${resolveInvokedCliCommand()} drive read ${quoteCliCommandArgument(view.ref || view.file.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         ]
       : [])
   ].join('\n')
@@ -155,7 +164,11 @@ export function formatDocsRead(view: DocsReadView): string {
     ...partLine(view.part),
     ...(view.nextOffset !== undefined
       ? [
+<<<<<<< HEAD
           `More: topo docs read ${quoteCliCommandArgument(view.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+=======
+          `More: ${resolveInvokedCliCommand()} docs read ${quoteCliCommandArgument(view.id)} --offset ${view.nextOffset}${accountFlag(view.account)}`
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         ]
       : [])
   ].join('\n')
@@ -206,7 +219,11 @@ function moreRowsLines(view: SheetsReadView): string[] {
     ]
   }
   return [
+<<<<<<< HEAD
     `More rows: topo sheets read ${quoteCliCommandArgument(view.id)}${tab ? ` --tab ${quoteCliCommandArgument(tab)}` : ''} --range ${quoteCliCommandArgument(view.nextRange)}${accountFlag(view.account)}`
+=======
+    `More rows: ${resolveInvokedCliCommand()} sheets read ${quoteCliCommandArgument(view.id)}${tab ? ` --tab ${quoteCliCommandArgument(tab)}` : ''} --range ${quoteCliCommandArgument(view.nextRange)}${accountFlag(view.account)}`
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   ]
 }
 

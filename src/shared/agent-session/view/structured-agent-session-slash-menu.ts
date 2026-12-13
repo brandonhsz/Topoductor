@@ -66,9 +66,18 @@ export function structuredSessionSlashCommands(
   agent: AgentType,
   conversationCommands: readonly AgentSessionConversationCommand[] | undefined,
   reported: readonly AgentSessionSlashCommand[] | undefined,
-  compactInstructions?: boolean,
-  interactionModeSupported = false,
-  mcpPanel = false
+  {
+    compactInstructions,
+    interactionModeSupported = false,
+    mcpPanel = false,
+    menuAgent = agent
+  }: {
+    compactInstructions?: boolean
+    interactionModeSupported?: boolean
+    mcpPanel?: boolean
+    /** The agent the next send runs on; differs from `agent` while a switch is pending. */
+    menuAgent?: AgentType
+  } = {}
 ): readonly SlashCommandSuggestion[] {
   const modeCommands: SlashCommandSuggestion[] = interactionModeSupported
     ? [
@@ -88,9 +97,15 @@ export function structuredSessionSlashCommands(
     ...newCommands
   ]
   const hostOwned = [
+<<<<<<< HEAD
     ...topoOwned,
     ...structuredSlashCommands(conversationCommands, agent, compactInstructions).filter(
       ({ name }) => !topoOwned.some((entry) => entry.name === name)
+=======
+    ...orcaOwned,
+    ...structuredSlashCommands(conversationCommands, menuAgent, compactInstructions).filter(
+      ({ name }) => !orcaOwned.some((entry) => entry.name === name)
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     )
   ]
   if (reported === undefined) {
@@ -99,6 +114,6 @@ export function structuredSessionSlashCommands(
   const offered = new Set(hostOwned.map(({ name }) => name))
   return [
     ...hostOwned,
-    ...sessionSlashCommandSuggestions(agent, reported).filter(({ name }) => !offered.has(name))
+    ...sessionSlashCommandSuggestions(menuAgent, reported).filter(({ name }) => !offered.has(name))
   ]
 }

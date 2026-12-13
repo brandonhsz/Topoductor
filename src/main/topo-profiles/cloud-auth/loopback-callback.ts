@@ -1,6 +1,12 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import type { Socket } from 'node:net'
+<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/loopback-callback.ts
 import { TOPO_CLOUD_CALLBACK_RESPONSE_HEADERS } from './profile-cloud-callback-page'
+=======
+import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
+import { ORCA_CLOUD_CALLBACK_RESPONSE_HEADERS } from './profile-cloud-callback-page'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/loopback-callback.ts
 
 /** What one request to the callback path means for the flow waiting on it. */
 export type LoopbackCallbackHit<T> =
@@ -238,7 +244,19 @@ export function serveLoopbackCallback<T>(
           return
         }
         if (settled || accepted) {
+<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/loopback-callback.ts
           answer(response, 410, 'This sign-in already came back. Return to Topo.')
+=======
+          const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
+          answer(
+            response,
+            410,
+            translate(
+              'auth.callback.alreadyReturned',
+              'This sign-in already came back. Return to Orca.'
+            )
+          )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/loopback-callback.ts
           return
         }
         const hit = options.read(url)

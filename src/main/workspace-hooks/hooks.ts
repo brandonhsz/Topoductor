@@ -2,7 +2,12 @@ import { readFileSync, existsSync } from 'node:fs'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+<<<<<<< HEAD
 import { parseTopoYaml } from '../../shared/workspace-setup/topo-yaml'
+=======
+import { isENOENT } from '../filesystem/local-file-io/filesystem-path-containment'
+import { parseOrcaYaml } from '../../shared/workspace-setup/orca-yaml'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { resolveHookCommandSourcePolicy } from '../../shared/workspace-setup/hooks/hook-command-source-policy'
 import { getEffectiveHooksFromConfig } from './effective-hook-config'
 import { getHookRuntimeTarget, getHookWslContext } from './hook-runtime-target'
@@ -127,16 +132,37 @@ export function loadHooks(repoPath: string): TopoHooks | null {
   }
 }
 
+<<<<<<< HEAD
 /** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
 export async function loadHooksAsync(repoPath: string): Promise<TopoHooks | null> {
+=======
+/** Single async read returning both presence and parsed hooks; only ENOENT means no file. */
+export async function readHooksFileAsync(
+  repoPath: string
+): Promise<{ exists: boolean; hooks: OrcaHooks | null }> {
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
-    return null
+    return { exists: false, hooks: null }
   }
   try {
+<<<<<<< HEAD
     return parseTopoYaml(await readFile(topoYamlPath(repoPath), 'utf-8'))
   } catch {
     return null
+=======
+    return {
+      exists: true,
+      hooks: parseOrcaYaml(await readFile(orcaYamlPath(repoPath), 'utf-8'))
+    }
+  } catch (error) {
+    return { exists: !isENOENT(error), hooks: null }
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   }
+}
+
+/** `loadHooks` off the main thread's sync fs: a missing or unreadable file is no hooks either way. */
+export async function loadHooksAsync(repoPath: string): Promise<OrcaHooks | null> {
+  return (await readHooksFileAsync(repoPath)).hooks
 }
 
 export function hasHooksFile(repoPath: string): boolean {
@@ -146,9 +172,14 @@ export function hasHooksFile(repoPath: string): boolean {
 export function getEffectiveHooks(
   repo: WorkspaceHookOwner,
   worktreePath?: string
+<<<<<<< HEAD
 ): TopoHooks | null {
   const hooksRoot = worktreePath ?? repo.path
   return getEffectiveHooksFromConfig(repo, loadHooks(hooksRoot))
+=======
+): OrcaHooks | null {
+  return getEffectiveHooksFromConfig(repo, loadHooks(worktreePath ?? repo.path))
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 export async function getEffectiveHooksAsync(
@@ -158,35 +189,39 @@ export async function getEffectiveHooksAsync(
   return getEffectiveHooksFromConfig(repo, await loadHooksAsync(worktreePath ?? repo.path))
 }
 
+function resolveSetupCommandSource(
+  repo: WorkspaceHookOwner,
+  yamlHooks: OrcaHooks | null
+): { source: 'yaml' | 'local' | 'both'; command: string } | null {
+  const yamlSetup = yamlHooks?.scripts.setup?.trim()
+  const localSetup = repo.hookSettings?.scripts.setup?.trim()
+  const policy = resolveHookCommandSourcePolicy(repo.hookSettings?.commandSourcePolicy, {
+    hasLocalScript: Boolean(localSetup)
+  })
+  if (policy === 'local-only') {
+    return localSetup ? { source: 'local', command: localSetup } : null
+  }
+  if (policy === 'run-both' && yamlSetup && localSetup) {
+    return { source: 'both', command: `${yamlSetup}\n${localSetup}` }
+  }
+  return yamlSetup ? { source: 'yaml', command: yamlSetup } : null
+}
+
 export function getSetupCommandSource(
   repo: WorkspaceHookOwner,
   worktreePath?: string
 ): { source: 'yaml' | 'local' | 'both'; command: string } | null {
-  const hooksRoot = worktreePath ?? repo.path
-  const yamlHooks = loadHooks(hooksRoot)
-  const yamlSetup = yamlHooks?.scripts.setup?.trim()
-  const localSetup = repo.hookSettings?.scripts.setup?.trim()
-  const rawPolicy = repo.hookSettings?.commandSourcePolicy
-  const policy = resolveHookCommandSourcePolicy(rawPolicy, {
-    hasLocalScript: Boolean(localSetup)
-  })
-
-  if (policy === 'local-only') {
-    return localSetup ? { source: 'local', command: localSetup } : null
-  }
-
-  if (policy === 'run-both' && yamlSetup && localSetup) {
-    return { source: 'both', command: `${yamlSetup}\n${localSetup}` }
-  }
-
-  if (yamlSetup) {
-    return { source: 'yaml', command: yamlSetup }
-  }
-
-  return null
+  return resolveSetupCommandSource(repo, loadHooks(worktreePath ?? repo.path))
 }
 
-export function runHook(
+export async function getSetupCommandSourceAsync(
+  repo: WorkspaceHookOwner,
+  worktreePath?: string
+): Promise<{ source: 'yaml' | 'local' | 'both'; command: string } | null> {
+  return resolveSetupCommandSource(repo, await loadHooksAsync(worktreePath ?? repo.path))
+}
+
+export async function runHook(
   hookName: 'setup' | 'archive',
   cwd: string,
   repo: WorkspaceHookOwner,
@@ -201,12 +236,17 @@ export function runHook(
   // Failed hooks without an observed exit are unverifiable to the removal gate (#19334).
 ): Promise<{ success: boolean; output: string; exitCode?: number }> {
   const timeoutMs = options.timeoutMs ?? HOOK_TIMEOUT
+<<<<<<< HEAD
   // A caller that already resolved the hooks passes them, so topo.yaml is read once.
   const hooks = options.hooks ?? getEffectiveHooks(repo, hooksPath)
+=======
+  // A caller that already resolved the hooks passes them, so orca.yaml is read once.
+  const hooks = options.hooks ?? (await getEffectiveHooksAsync(repo, hooksPath))
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   const script = hooks?.scripts[hookName]
 
   if (!script) {
-    return Promise.resolve({ success: true, output: '' })
+    return { success: true, output: '' }
   }
 
   const runtimeTarget = getHookRuntimeTarget(projectRuntime)

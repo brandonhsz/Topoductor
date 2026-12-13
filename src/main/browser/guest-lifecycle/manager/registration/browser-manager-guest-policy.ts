@@ -10,10 +10,8 @@ import {
   readDocPreviewGuestBoundPageId,
   getWorkspaceDocPageGuest
 } from '../../../document-preview/doc-preview-guest-policy'
+import { attachWorkspaceDocGuestInput } from '../../../document-preview/doc-preview-guest-input'
 import { setupGuestEscapeForwarding } from '../../input/shortcuts/browser-guest-escape-forwarding'
-import { setupGuestShortcutForwarding } from '../../input/shortcuts/browser-guest-shortcut-forwarding'
-import { forwardGuestMousePress } from '../../input/browser-guest-mouse-press'
-import { forwardGuestWheelZoom } from '../../input/browser-guest-wheel-zoom'
 import { installGuestDevToolsCloseShortcut } from '../../devtools/browser-guest-devtools-close-shortcut'
 import {
   installBrowserGuestDiscardProtection,
@@ -262,9 +260,9 @@ export abstract class BrowserManagerGuestPolicy extends BrowserManagerGuestClean
     }
     const disposeDiscardProtection = installBrowserGuestDiscardProtection(guest, publishProtection)
     publishProtection()
-    const resolveHost = (): Electron.WebContents | null => (host.isDestroyed() ? null : host)
-    const disposeEscapeForwarding = setupGuestEscapeForwarding({
+    const disposeInput = attachWorkspaceDocGuestInput({
       guest,
+<<<<<<< HEAD
       resolveTarget: () => {
         const browserPageId = readDocPreviewGuestBoundPageId(guest)
         return browserPageId ? { browserPageId, renderer: host } : null
@@ -277,30 +275,13 @@ export abstract class BrowserManagerGuestPolicy extends BrowserManagerGuestClean
       browserTabId: `workspace-doc:${guest.id}`,
       guest,
       resolveRenderer: resolveHost,
+=======
+      host,
+      hasActiveGrabOp: (browserPageId) => this.hasActiveGrabOp(browserPageId),
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       getKeybindings: () => this.settingsResolver?.().keybindings,
-      getFloatingWorkspaceShortcutsActive: () => this.getFloatingWorkspaceShortcutsActive(),
-      browserPage: false,
-      pageZoomId: () => readDocPreviewGuestBoundPageId(guest)
+      getFloatingWorkspaceShortcutsActive: () => this.getFloatingWorkspaceShortcutsActive()
     })
-    // Why: a press in the preview never reaches the host DOM, so its split stays inactive and
-    // forwarded shortcuts like Close would act on another split (#22144). Presses only: previews
-    // have no history listener for the side buttons a release would send.
-    const reportPress = (event: Electron.Event, mouse: Electron.MouseInputEvent): void => {
-      if (mouse.type !== 'mouseWheel' && mouse.type !== 'mouseDown') {
-        return
-      }
-      const browserPageId = readDocPreviewGuestBoundPageId(guest)
-      if (!browserPageId) {
-        return
-      }
-      if (forwardGuestWheelZoom(event, guest, mouse, browserPageId, resolveHost)) {
-        return
-      }
-      if (mouse.type === 'mouseDown') {
-        forwardGuestMousePress(guest, browserPageId, resolveHost, mouse)
-      }
-    }
-    guest.on('before-mouse-event', reportPress)
     const handleDestroyed = (): void => {
       this.cleanupGuestPolicyAttachment(guest.id)
     }
@@ -309,12 +290,10 @@ export abstract class BrowserManagerGuestPolicy extends BrowserManagerGuestClean
     this.policyCleanupByGuestId.set(guest.id, () => {
       disposeDocPolicy()
       disposeDiscardProtection()
-      disposeEscapeForwarding()
-      disposeShortcutForwarding()
+      disposeInput()
       try {
         guest.off('destroyed', handleDestroyed)
         guest.off('will-prevent-unload', allowPageUnload)
-        guest.off('before-mouse-event', reportPress)
       } catch {
         // guest may already be destroyed
       }

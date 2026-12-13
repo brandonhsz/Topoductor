@@ -1,7 +1,7 @@
 import { spawn, type ChildProcess } from 'node:child_process'
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import type net from 'node:net'
-import { release, tmpdir } from 'node:os'
+import { release } from 'node:os'
 import { join } from 'node:path'
 import { randomUUID } from 'node:crypto'
 import { connectMacOSProviderSocket } from './macos-native-provider-socket'
@@ -98,7 +98,12 @@ export async function startMacOSNativeProviderSocket({
   isCurrent: (socketPath: string) => boolean
   providerProcess: MacOSProviderProcessOwner
 }): Promise<StartedMacOSProviderSocket> {
+<<<<<<< HEAD
   const socketDirectory = mkdtempSync(join(tmpdir(), 'topo-computer-use-'))
+=======
+  // Why: macOS caps socket paths at 104 bytes and TMPDIR can already exceed it (#63955).
+  const socketDirectory = mkdtempSync(join('/tmp', 'orca-computer-use-'))
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   chmodSync(socketDirectory, 0o700)
   const socketPath = join(socketDirectory, 'provider.sock')
   const socketToken = randomUUID()

@@ -126,18 +126,23 @@ export async function pickCalendar(
   wanted: string | undefined
 ): Promise<CalendarEntry> {
   const id = wanted?.trim() || 'primary'
-  if (id === 'primary' || id.includes('@')) {
+  const looksLikeId = id === 'primary' || id.includes('@')
+  if (looksLikeId) {
     const entry = await api.find(
       'calendar',
       `${CALENDAR}/users/me/calendarList/${encodeURIComponent(id)}`,
       parseGoogleJson(CalendarEntrySchema)
     )
+<<<<<<< HEAD
     if (!entry) {
       throw new GoogleToolError(
         `${api.email} has no calendar ${id}. \`topo calendar list --calendars\` lists them.`
       )
+=======
+    if (entry) {
+      return entry
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     }
-    return entry
   }
   const all = await listCalendarEntries(api)
   const key = id.toLowerCase()
@@ -146,9 +151,17 @@ export async function pickCalendar(
     return matches[0]
   }
   throw new GoogleToolError(
+<<<<<<< HEAD
     matches.length === 0
       ? `No calendar is named "${id}". \`topo calendar list --calendars\` lists them.`
       : `Several calendars are named "${id}"; pass one's id: ${matches.map((entry) => entry.id).join(', ')}.`
+=======
+    matches.length > 1
+      ? `Several calendars are named "${id}"; pass one's id: ${matches.map((entry) => entry.id).join(', ')}.`
+      : looksLikeId
+        ? `${api.email} has no calendar ${id}. \`orca calendar list --calendars\` lists them.`
+        : `No calendar is named "${id}". \`orca calendar list --calendars\` lists them.`
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   )
 }
 

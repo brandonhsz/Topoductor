@@ -13,7 +13,14 @@ import type { ExternalChromiumLaunch } from './chromium/external-chromium-browse
 import { resolveTopodAgentBrowserBinary } from './topod-agent-browser-binary'
 import { ElectronServeBrowserProcess } from './electron/electron-serve-browser-process'
 import { electronSidecarIdentity } from './electron/electron-sidecar-identity'
+<<<<<<< HEAD:src/main/topod/browser-providers/topod-browser-provider.ts
 import { watchTopodBrowserInstallPark } from './topod-browser-install-park'
+=======
+import {
+  openWindowsBrowserInstallPark,
+  watchOrcadBrowserInstallPark
+} from './orcad-browser-install-park'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/browser-providers/orcad-browser-provider.ts
 import { openServeBundlePark } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import { TOPOD_BROWSER_PARK_LABEL } from '../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
 import { errorMessage } from '../../../shared/errors/error-message'
@@ -156,6 +163,7 @@ async function startProvider(
 async function startElectronServeProvider(
   executablePath: string,
   userDataPath: string,
+<<<<<<< HEAD:src/main/topod/browser-providers/topod-browser-provider.ts
   signal?: AbortSignal
 ): Promise<TopodBrowserProvider> {
   const processHandle = new ElectronServeBrowserProcess(executablePath, userDataPath)
@@ -163,6 +171,23 @@ async function startElectronServeProvider(
   const park = openServeBundlePark({ executable: executablePath, label: TOPOD_BROWSER_PARK_LABEL })
   // Launching the bundle ShipIt is replacing aborts the install; the watcher starts it once the hold ends.
   const parked = park?.holds() ?? false
+=======
+  signal?: AbortSignal,
+  environment?: NodeJS.ProcessEnv
+): Promise<OrcadBrowserProvider> {
+  const processHandle = new ElectronServeBrowserProcess(executablePath, userDataPath)
+  // Register for macOS bundle replacement and Windows installer locks.
+  const park =
+    openWindowsBrowserInstallPark({ env: environment }) ??
+    openServeBundlePark({
+      executable: executablePath,
+      label: ORCAD_BROWSER_PARK_LABEL,
+      env: environment
+    })
+  // Launching the app while an installer replaces it fails or aborts the install; the watcher starts it once the hold ends.
+  const parked = park ? await park.holds() : false
+  signal?.throwIfAborted()
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orcad/browser-providers/orcad-browser-provider.ts
   if (!parked) {
     try {
       await processHandle.start(signal)
@@ -224,7 +249,8 @@ export async function resolveTopodBrowserProvider(
       return await startElectronServeProvider(
         installedElectronExecutable,
         options.userDataPath,
-        options.signal
+        options.signal,
+        environment
       )
     } catch (error) {
       if (error instanceof TopodBrowserCleanupError) {

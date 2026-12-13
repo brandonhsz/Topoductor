@@ -1,7 +1,13 @@
+<<<<<<< HEAD
 import { runProcess } from '@topo/process-host'
 import { app, shell } from 'electron'
+=======
+import { runProcess } from '@orca/process-host'
+import { app } from 'electron'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { posix } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { openPathWithSystemDefault } from '../system-default-open-path'
 import { formatFileLinkLocation } from '../../shared/file-links/file-link-location'
 import { isPositiveSafeInteger } from '../../shared/validation/positive-safe-integer'
 import type { RuntimeFileOpenPosition } from '../../shared/file-access/runtime-editor-file-open'
@@ -67,5 +73,5 @@ export async function openPathInDefaultApp(
   ) {
     return ''
   }
-  return shell.openPath(filePath)
+  return openPathWithSystemDefault(filePath)
 }

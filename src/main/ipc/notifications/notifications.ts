@@ -180,16 +180,25 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
         import('./notification-authorization-status'),
         import('./notification-permission-probe'),
         import('./native-notification-delivery'),
-        import('../../external-conversations/external-conversation-links')
+        import('../../external-conversations/external-conversation-links'),
+        import('../../../shared/bots/bot-lookup-index'),
+        import('../../../shared/bots/bot-group'),
+        import('../../../shared/agent-session/view/chat-pane-address'),
+        import('../../../shared/workspace/identity/person-workspace-key')
       ]).then(
         ([
           { createNotificationDeliveryService: createService },
           { readNotificationAuthorizationStatus },
           { recordNotificationDeliveryOutcome, getLastObservedDeliveryOutcome },
           { deliverNativeNotification },
-          { sessionRepliesInSlack }
-        ]) =>
-          createService({
+          { sessionRepliesInSlack },
+          { createBotLookupIndex },
+          { isBotGroupMemberSession },
+          { chatPaneKeySessionId },
+          { physicalWorkspaceOf }
+        ]) => {
+          const botLookup = createBotLookupIndex(() => store.getBots())
+          return createService({
             readNotificationSettings: () => store.getSettings().notifications,
             findActiveWindow,
             isWindowVisible: isMainWindowVisible,
@@ -206,12 +215,31 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
             now: () => Date.now(),
             wasRead: announced.wasRead,
             repliesInSlack: (sessionId) => sessionRepliesInSlack(store, sessionId),
+<<<<<<< HEAD
             requestDockAttention: () => {
               requestDockAttention({
                 platform: process.platform,
                 window: findActiveWindow(),
                 dock: app.dock
               })
+=======
+            isBotSession: (request) => {
+              if (request.surface !== 'agent-session') {
+                return false
+              }
+              const sessionId =
+                request.structuredOrigin?.sessionId ??
+                (request.paneKey ? chatPaneKeySessionId(request.paneKey) : null)
+              if (isBotGroupMemberSession(sessionId)) {
+                return true
+              }
+              if (request.executionHost) {
+                return false
+              }
+              return [request.structuredOrigin?.scope.workspaceId, request.worktreeId].some(
+                (id) => id !== undefined && botLookup.byHome(physicalWorkspaceOf(id)) !== null
+              )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
             },
             reserveNative: (request) => {
               if (!request.notificationId || (!request.paneKey && !request.worktreeId)) {
@@ -249,6 +277,7 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
               }
             }
           })
+        }
       )
     }
     return deliveryServicePromise

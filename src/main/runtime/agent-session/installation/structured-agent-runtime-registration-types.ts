@@ -1,6 +1,6 @@
 import type { AgentSessionExecutionLocation } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
-import type { applyStructuredCodexWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
+import type { StructuredChatWorkspaceTrust } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
 import type { AgentCliMinimumVersionPolicy } from '../../../agent-launch/preflight/agent-cli-minimum-version'
 import type { StructuredAgentCliConversations } from '../../../native-chat/conversation-adoption/structured-agent-cli-conversations'
 import type {
@@ -64,12 +64,16 @@ export type StructuredAgentAccountHomeServices = {
   /** Codex's home for a launch, prepared for it; and the same answer with no side effects. */
   prepareCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
   readCodexLaunchHome: StructuredCodexAccountHomeDeps['resolveLaunchHome']
+<<<<<<< HEAD
   workspaceTrustSettings: () => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['settings']
   /** The launching repo's pre-trust decision; undefined outside a repo or before one is made. */
   workspaceTrustRepoDecision: (
     location: AgentSessionExecutionLocation | null
   ) => Parameters<typeof applyStructuredCodexWorkspaceTrust>[0]['repoDecision']
   /** Topo's data folder on this host, where an agent's chats may keep an account of their own. */
+=======
+  /** Orca's data folder on this host, where an agent's chats may keep an account of their own. */
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   stateDirectory: string
   /** The environment a chat start of `agent` on this host would launch from. */
   hostLaunchEnvironment: (agent: string) => Promise<Record<string, string>>
@@ -77,7 +81,7 @@ export type StructuredAgentAccountHomeServices = {
   launchArgs: (agent: string) => readonly string[]
   /** This host's saved settings, read per launch. */
   hostSettings: () => AcpHostBackendSettings
-}
+} & StructuredChatWorkspaceTrust
 
 /** What a catalog probe is built from: the same runtime resolvers its sessions launch through. */
 export type StructuredAgentModelCatalogDeps = Pick<

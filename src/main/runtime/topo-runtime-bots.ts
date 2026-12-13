@@ -21,6 +21,7 @@ import type { RuntimeAutomationUpdateInput } from './integrations/automations/ru
 import { createBotVersions } from '../bots/bot-versions'
 import { createBotVersionsStore } from '../bots/bot-versions-store'
 import { journaledItemsNotice } from '../bots/bot-memory-journal-runtime'
+import { botMemoryEditorSave } from '../bots/bot-memory-editor-save'
 import { hostSalvageStore } from '../bots/bot-memory-salvage-store'
 import type { BotSharePicksStore } from '../bots/sharing/bot-share-picks-store'
 import type { BotShareDownloadPolicy } from '../bots/sharing/bot-share-receive'
@@ -74,6 +75,15 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
   private readonly botWriteListeners = new Set<() => void>()
   private lastProjectBoundBotMcpScopes: ProjectBoundBotMcpScopesSnapshot | null = null
   readonly unsettledBotSessions = new UnsettledBotSessions()
+
+  override beforeEditorSave(path: string): Promise<((saved: string) => void) | null> {
+    return botMemoryEditorSave(path, {
+      bots: () => this.bots.list(),
+      botsRoot: botsRootFolder,
+      fs: localBotHomeFilesystem,
+      record: this.bots.memory
+    })
+  }
 
   /** Every bot record save or removal on this host, for its own readers (webhooks, avatars, the
    *  connector's hello); clients hear `botsChanged`. */

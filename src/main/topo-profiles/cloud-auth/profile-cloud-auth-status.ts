@@ -1,7 +1,15 @@
+<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-auth-status.ts
 import type { MobileRelayAuthStatus } from '../../../shared/mobile-relay-availability'
 import type { TopoProfileAuthStatus } from '../../../shared/topo-profiles/topo-profiles'
 import { evaluateManagedAuthGate } from '../../../shared/topo-profiles/topo-managed-auth-gate'
 import type { ActiveTopoProfileState } from '../profile-index-store'
+=======
+import type { OrcaProfileAuthStatus } from '../../../shared/orca-profiles/orca-profiles'
+import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
+import { evaluateManagedAuthGate } from '../../../shared/orca-profiles/orca-managed-auth-gate'
+import type { ActiveOrcaProfileState } from '../profile-index-store'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-auth-status.ts
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
 import { getTopoCloudAuthConfig, isTopoCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import { readCloudSession } from '../cloud-session/profile-cloud-session-owner'
@@ -57,13 +65,21 @@ function cloudAuthStatus(
     })
   }
   if (session.status === 'found' && !sessionBelongsToProfile(session.session, cloud)) {
+    const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
     return withManagedGate({
       activeProfileId: active.profile.id,
       configured,
       state: 'reconnect-required',
       persistence: 'none',
       cloud,
+<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-auth-status.ts
       credentialError: 'The saved sign-in belongs to a different Topo account. Sign in again.'
+=======
+      credentialError: translate(
+        'orcaProfiles.auth.errors.differentAccount',
+        'The saved sign-in belongs to a different Orca account. Sign in again.'
+      )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/main/orca-profiles/cloud-auth/profile-cloud-auth-status.ts
     })
   }
   if (session.status === 'found') {

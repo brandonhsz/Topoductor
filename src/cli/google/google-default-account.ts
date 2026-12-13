@@ -2,6 +2,7 @@
 import type { GoogleStatusView } from '../../shared/google/google-connect-types'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { getPresentStringFlag } from '../arguments/flags'
+import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { caller, prepare } from './google'
@@ -50,5 +51,9 @@ export function googleDefaultAccountLine(
   if (accounts.length === 0) {
     return 'No Google account is connected on this computer.'
   }
+<<<<<<< HEAD
   return `Couldn't read this computer's default Google account, so commands and automation rules without --account don't run. Pick one with \`topo google default --account <email>\`: ${accounts.join(', ')}.`
+=======
+  return `Couldn't read this computer's default Google account, so commands and automation rules without --account don't run. Pick one with \`${resolveInvokedCliCommand()} google default --account <email>\`: ${accounts.join(', ')}.`
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }

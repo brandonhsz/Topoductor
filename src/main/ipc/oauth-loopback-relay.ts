@@ -14,11 +14,21 @@ import {
   serveHeldLoopbackCallback,
   type HeldLoopbackReturn,
   type LoopbackBindHost
+<<<<<<< HEAD
 } from '../topo-profiles/cloud-auth/loopback-callback'
 import {
   topoCallbackOutcome,
   topoCallbackReceivedPage
 } from '../topo-profiles/cloud-auth/profile-cloud-callback-page'
+=======
+} from '../orca-profiles/cloud-auth/loopback-callback'
+import { orcaCallbackReceivedPage } from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
+import {
+  oauthLoopbackHoldPendingHtml,
+  oauthLoopbackOutcomeHtml,
+  oauthLoopbackStrayMessage
+} from './oauth-loopback-relay-pages'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import type { IpcHandleRegistrar } from './lazy-ipc-handle-group'
 import { abortWhenRendererGone } from './renderer-requests/renderer-lifetime-abort'
 
@@ -104,6 +114,7 @@ function isValidCallbackQuery(
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
+<<<<<<< HEAD
 const outcomeHtml = ({ ok, heading, line }: OauthLoopbackOutcome): string =>
   topoCallbackOutcome({
     ok,
@@ -118,6 +129,8 @@ const HOLD_PENDING_HTML = topoCallbackOutcome({
   line: 'Return to Topo to check whether sign-in completed.'
 })
 
+=======
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
   const entries = new Map<string, ListenerEntry>()
 
@@ -202,11 +215,23 @@ export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
       timeoutMs,
       signal: controller.signal,
       errors: RELAY_ERRORS,
+<<<<<<< HEAD
       hold: { received: topoCallbackReceivedPage(), pending: HOLD_PENDING_HTML, ms: holdMs },
       read: (url) =>
         isValidCallbackQuery(url.searchParams, entry.armed, entry.expectedState)
           ? { kind: 'accept', value: { query: url.search.slice(1), rawSearch: url.search } }
           : { kind: 'stray', message: 'Nothing to finish here. Return to Topo.' },
+=======
+      hold: {
+        received: orcaCallbackReceivedPage(),
+        pending: oauthLoopbackHoldPendingHtml(),
+        ms: holdMs
+      },
+      read: (url) =>
+        isValidCallbackQuery(url.searchParams, entry.armed, entry.expectedState)
+          ? { kind: 'accept', value: { query: url.search.slice(1), rawSearch: url.search } }
+          : { kind: 'stray', message: oauthLoopbackStrayMessage() },
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       onListening: (port) => {
         boundPort = port
         opened.resolve(port)
@@ -251,7 +276,7 @@ export function createOauthLoopbackRelay(holdMs = HOLD_MS) {
       return
     }
     if (outcome && entry.held) {
-      entry.held.answer(outcomeHtml(outcome))
+      entry.held.answer(oauthLoopbackOutcomeHtml(outcome))
     } else {
       entry.controller.abort()
     }

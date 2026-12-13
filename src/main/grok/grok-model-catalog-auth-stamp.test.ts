@@ -8,8 +8,13 @@ import { acpLaunchSpecFor } from '../acp/launch/acp-launch-registry'
 const session = (token: string) =>
   JSON.stringify({ 'cursor::session': { key: token, user_id: 'user-a', refresh_token: token } })
 
+<<<<<<< HEAD
 it('re-stamps the Grok catalog when signing in rewrites auth.json for the same account', async () => {
   const root = await mkdtemp(join(tmpdir(), 'topo-grok-catalog-stamp-'))
+=======
+it('re-stamps the Grok catalog when sign-in or the default model changes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'orca-grok-catalog-stamp-'))
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   try {
     const grokHome = join(root, 'home', '.grok')
     const executable = join(root, process.platform === 'win32' ? 'grok.cmd' : 'grok')
@@ -36,7 +41,12 @@ it('re-stamps the Grok catalog when signing in rewrites auth.json for the same a
     expect(await stamp()).toBe(stale)
 
     await writeFile(authPath, session('fresh-token'))
-    expect(await stamp()).not.toBe(stale)
+    const fresh = await stamp()
+    expect(fresh).not.toBe(stale)
+
+    // Picking a default model in grok rewrites config.toml, which the listing's default follows.
+    await writeFile(join(grokHome, 'config.toml'), '[models]\ndefault = "grok-b"\n')
+    expect(await stamp()).not.toBe(fresh)
   } finally {
     await rm(root, { recursive: true, force: true })
   }

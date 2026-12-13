@@ -20,6 +20,8 @@ import {
   keyOf,
   type BotToolOAuthKey
 } from './bot-tool-oauth'
+import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 import { beginBotToolSignIn, type BotToolSignInAttempt } from './bot-tool-oauth-sign-in'
 import { getBotToolSignInBrowser, setBotToolSignInBrowser } from './bot-tool-sign-in-browser-slot'
 
@@ -76,9 +78,27 @@ export const failureOf = (error: unknown): BotToolSignInFailure => {
   return Object.values(FLOW_ERRORS).find((code) => code === message) ?? 'unavailable'
 }
 
+<<<<<<< HEAD
 const FAILED_LINES: Partial<Record<BotToolSignInFailure, string>> = {
   denied: 'Access wasn’t allowed. You can close this tab.',
   expired: 'This sign-in expired. Start again in Topo.'
+=======
+function failedLine(failure: BotToolSignInFailure): string {
+  const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
+  if (failure === 'denied') {
+    return translate(
+      'bots.toolOauth.callback.denied',
+      'Access wasn’t allowed. You can close this tab.'
+    )
+  }
+  if (failure === 'expired') {
+    return translate(
+      'bots.toolOauth.callback.expired',
+      'This sign-in expired. Start again in Orca.'
+    )
+  }
+  return translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 /**
@@ -107,16 +127,30 @@ export async function completeFlowSignIn(
 
 /** The page's second part, after the exchange: "Signed in" only once the tokens are stored. */
 function outcomePage(failure: BotToolSignInFailure | null): string {
+  const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
   return failure
     ? topoCallbackOutcome({
         ok: false,
+<<<<<<< HEAD
         heading: 'Couldn’t sign in',
         line: FAILED_LINES[failure] ?? 'Return to Topo and try again.'
+=======
+        heading: translate('auth.callback.couldNotSignIn', 'Couldn’t sign in'),
+        line: failedLine(failure)
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       })
     : topoCallbackOutcome({
         ok: true,
+<<<<<<< HEAD
         heading: 'Signed in',
         line: 'You can close this tab and return to Topo.'
+=======
+        heading: translate('bots.toolApp.signedIn', 'Signed in'),
+        line: translate(
+          'auth.callback.closeTabReturnOrca',
+          'You can close this tab and return to Orca.'
+        )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       })
 }
 
@@ -220,10 +254,22 @@ export async function serveFlowSignIn(
     errors: FLOW_ERRORS,
     signal,
     // Only this attempt's `state` is its return; any other hit ends nothing.
-    read: (url) =>
-      attempt?.owns(url.searchParams)
+    read: (url) => {
+      const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
+      return attempt?.owns(url.searchParams)
         ? { kind: 'accept', value: url.searchParams }
+<<<<<<< HEAD
         : { kind: 'stray', message: 'Nothing to finish here. Return to Topo.' },
+=======
+        : {
+            kind: 'stray',
+            message: translate(
+              'auth.callback.nothingToFinish',
+              'Nothing to finish here. Return to Orca.'
+            )
+          }
+    },
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     successPage: {
       received: topoCallbackReceivedPage(),
       finish: async (query) => outcomePage(await finish(attempt!, query))

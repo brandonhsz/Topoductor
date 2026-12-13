@@ -8,11 +8,15 @@ type EnsureTopoCliAvailableOptions = {
   registrationPromptDelayMs?: number
 }
 
+<<<<<<< HEAD
 export const CLI_PREREQUISITE_REGISTRATION_TOAST = 'Topo needs to register its CLI on PATH.'
 export const CLI_PREREQUISITE_REGISTRATION_TOAST_DESCRIPTION =
   'Approve the system prompt so skill setup can use the Topo CLI command.'
 
 export function isTopoCliAvailableOnPath(status: CliInstallStatus | null | undefined): boolean {
+=======
+export function isOrcaCliAvailableOnPath(status: CliInstallStatus | null | undefined): boolean {
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   return status?.state === 'installed' && status.pathConfigured === true
 }
 
@@ -57,10 +61,26 @@ export async function ensureTopoCliAvailableForAgentSkillTerminal({
   }
 }
 
+<<<<<<< HEAD
 async function showTopoCliRegistrationPromptToast(delayMs = 700): Promise<void> {
   toast.message(CLI_PREREQUISITE_REGISTRATION_TOAST, {
     description: CLI_PREREQUISITE_REGISTRATION_TOAST_DESCRIPTION
   })
+=======
+async function showOrcaCliRegistrationPromptToast(delayMs = 700): Promise<void> {
+  toast.message(
+    translate(
+      'auto.lib.agentSkillCliPrerequisite.registrationToastTitle',
+      'Orca needs to register its CLI on PATH.'
+    ),
+    {
+      description: translate(
+        'auto.lib.agentSkillCliPrerequisite.registrationToastDescription',
+        'Approve the system prompt so skill setup can use the Orca CLI command.'
+      )
+    }
+  )
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   await delay(delayMs)
 }
 

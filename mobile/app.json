@@ -1,8 +1,14 @@
 {
   "expo": {
+<<<<<<< HEAD
     "name": "Topo",
     "slug": "topo-mobile",
     "version": "1.0.3",
+=======
+    "name": "Orca",
+    "slug": "orca-mobile",
+    "version": "0.0.77",
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     "orientation": "default",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -90,8 +96,13 @@
         "android.permission.USE_BIOMETRIC",
         "android.permission.USE_FINGERPRINT"
       ],
+<<<<<<< HEAD
       "package": "com.brandonhsz.topo.mobile",
       "versionCode": 30,
+=======
+      "package": "dev.orca.app",
+      "versionCode": 41,
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       "googleServicesFile": "./google-services.json"
     },
     "plugins": [

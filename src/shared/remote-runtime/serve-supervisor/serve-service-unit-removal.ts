@@ -2,6 +2,7 @@ import { access, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runProcess } from '@topo/process-host'
 import { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'
+import { resolveSystemdServeUnitDirectory } from './systemd-serve-unit-directory'
 
 /** One `topo serve service install` unit; profiles other than the default carry a hash suffix. */
 export type InstalledServeServiceUnit = {
@@ -28,10 +29,6 @@ function launchdDir(homeDir: string): string {
   return join(homeDir, 'Library', 'LaunchAgents')
 }
 
-function systemdDir(homeDir: string): string {
-  return join(homeDir, '.config', 'systemd', 'user')
-}
-
 async function listNames(dir: string, matches: (file: string) => boolean): Promise<string[]> {
   try {
     return (await readdir(dir)).filter(matches)
@@ -42,7 +39,8 @@ async function listNames(dir: string, matches: (file: string) => boolean): Promi
 
 export async function listInstalledServeServiceUnits(
   platform: NodeJS.Platform,
-  homeDir: string
+  homeDir: string,
+  options: { runtimeDir?: string; run?: ServeServiceRun } = {}
 ): Promise<InstalledServeServiceUnit[]> {
   if (platform === 'darwin') {
     const dir = launchdDir(homeDir)
@@ -58,8 +56,17 @@ export async function listInstalledServeServiceUnits(
     )
   }
   if (platform === 'linux') {
+<<<<<<< HEAD
     const dir = systemdDir(homeDir)
     return (await listNames(dir, (file) => /^topo-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
+=======
+    const dir = await resolveSystemdServeUnitDirectory(
+      homeDir,
+      options.runtimeDir ?? process.env.XDG_RUNTIME_DIR,
+      options.run ?? runServeServiceManager
+    )
+    return (await listNames(dir, (file) => /^orca-serve(-[0-9a-f]{8})?\.service$/.test(file))).map(
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       (file): InstalledServeServiceUnit => ({
         manager: 'systemd',
         name: file,

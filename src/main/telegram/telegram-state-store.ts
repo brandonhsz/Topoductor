@@ -1,8 +1,12 @@
+<<<<<<< HEAD
 // Atomic async JSON state store for local Telegram bots (~/.topo/telegram/state.json).
+=======
+// Atomic async JSON state store for local Telegram bots.
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 import { chmod, mkdir, open, readFile, rename, rm } from 'node:fs/promises'
 import { randomBytes } from 'node:crypto'
-import { homedir } from 'node:os'
 import { dirname, join } from 'node:path'
+import { connectorStateFolder } from '../bots/profile-state-root'
 import {
   emptyTelegramBotState,
   parsePersistedTelegramState,
@@ -22,8 +26,13 @@ const MAX_SEEN_PEOPLE_PER_BOT = 2_000
 const MAX_GROUPS_PER_BOT = 256
 const DEFAULT_PERSIST_DEBOUNCE_MS = 50
 
+<<<<<<< HEAD
 export function defaultTelegramStatePath(): string {
   return join(homedir(), '.topo', 'telegram', 'state.json')
+=======
+export function defaultTelegramStatePath(userDataPath?: string): string {
+  return join(connectorStateFolder('telegram', userDataPath), 'state.json')
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 export class TelegramStateStore {

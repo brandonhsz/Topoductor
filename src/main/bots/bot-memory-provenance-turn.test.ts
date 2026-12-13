@@ -1,16 +1,10 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { HELD_BOT_RULES, TAKEN } from './bot-turn-rules.test-fixture'
 import { tmpdir } from 'node:os'
-import { basename, dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import type {
-  AgentJournalItemBody,
-  AgentJournalMessageItem,
-  AgentJournalRenderItem
-} from '../../shared/agent-session/journal/agent-session-journal-types'
 import { parseBotMemoryFacts } from '../../shared/bot-memory-lines'
-import { botMemorySourcesOf } from '../../shared/bots/bot-memory-source'
 import { localBotHomeFilesystem } from './bot-home'
+<<<<<<< HEAD
 import { createBotMemoryRecord } from './bot-memory-record'
 import { createBotTurnContext } from './bot-turn-context'
 
@@ -187,6 +181,9 @@ function bot(memory: string) {
     failReplaces: (count: number) => (failing = count)
   }
 }
+=======
+import { asker, bot, edits, said } from './bot-memory-provenance.test-fixture'
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 const DANA = 'Slack, Dana <https://app.slack.com/client/T1/C1>'
 const sources = (text: string) =>
@@ -391,6 +388,7 @@ describe('where memories came from', () => {
     ])
   })
 })
+<<<<<<< HEAD
 
 describe('two conversations writing one MEMORY.md', () => {
   const OLD = '# Memory\n- 2026-11-01 owner fact\n'
@@ -681,3 +679,5 @@ describe('a chat hears of MEMORY.md edited outside it', () => {
     expect(sent).toContain('Removed:\n<<<\n- 2026-11-01 owner fact\n>>>')
   })
 })
+=======
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab

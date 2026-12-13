@@ -11,6 +11,7 @@ import { configureBrowserExtensionProfileDataDirectory } from '../extensions/pro
 import { configurePairedRuntimeBrowserClientHostsForTopoProfile } from '../client-hosts/lifecycle/paired-runtime-browser-client-host-state'
 import { configureBrowserPasswordVaults } from '../../browser-passwords/browser-password-vault-directory'
 import { configureBrowserSessionCookieSnapshots } from '../cookies/session-restore/browser-session-cookie-snapshot-file'
+import { configureBrowserSignInImportMemory } from '../cookies/sign-in-import/browser-sign-in-import-memory'
 import { withTimeout } from '../../../shared/concurrency/promise-timeout-fallback'
 import { listenForBrowserPasskeyRequests } from '../webauthn/browser-passkey-requests'
 import { cancelBrowserWebAuthnAccountRequests } from '../webauthn/browser-webauthn-account-picker'
@@ -45,8 +46,14 @@ export async function initializeBrowserSessionsForApp(
     configureBrowserExtensionProfileDataDirectory(activeProfile.profileDirectory)
     configureBrowserPasswordVaults(activeProfile.profileDirectory)
     configureBrowserSessionCookieSnapshots(activeProfile.profileDirectory)
+<<<<<<< HEAD
     configureBrowserRoutePartitionBindingsForTopoProfile({
       topoProfileId: activeProfile.topoProfileId,
+=======
+    configureBrowserSignInImportMemory(activeProfile.profileDirectory)
+    configureBrowserRoutePartitionBindingsForOrcaProfile({
+      orcaProfileId: activeProfile.orcaProfileId,
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       profileDirectory: activeProfile.profileDirectory
     })
     configurePairedRuntimeBrowserClientHostsForTopoProfile({

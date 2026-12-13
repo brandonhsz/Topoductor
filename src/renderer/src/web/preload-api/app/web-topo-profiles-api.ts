@@ -65,11 +65,6 @@ export function createWebTopoProfilesApi(): Partial<PreloadApi> {
         status: 'unconfigured',
         auth: await webTopoProfileAuthStatus()
       }),
-      orgMembersList: async () => ({ status: 'unconfigured' }),
-      orgMemberInvite: async () => ({ status: 'unconfigured' }),
-      orgInviteRevoke: async () => ({ status: 'unconfigured' }),
-      orgMemberChangeRole: async () => ({ status: 'unconfigured' }),
-      orgMemberRemove: async () => ({ status: 'unconfigured' }),
       openCloudConsole: async () => ({ status: 'unconfigured' }),
       accountDeletionPreview: async () => ({ status: 'unconfigured' }),
       accountDeletionStart: async () => ({

@@ -91,7 +91,11 @@ Pair a Remote Topo Server, work on any SSH host, or give a worktree its own clou
 
 Pair Topo with the mobile app to get pinged when an agent needs you, reply in chat, and keep work moving on any of your machines when you are away from your desk.
 
+<<<<<<< HEAD
 [iOS App Store](https://apps.apple.com/us/app/topo-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.topo.app) · [Android APK 0.0.75](https://github.com/brandonhsz/Topoductor/releases/download/android-v0.0.75/app-release.apk) · [Docs →](https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/mobile.mdx)
+=======
+[iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK 0.0.76](https://github.com/stablyai/orca/releases/download/android-v0.0.76/app-release.apk) · [Docs →](https://orca.dev/docs/mobile)
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 </td>
 <td width="50%">
@@ -296,8 +300,13 @@ yay -S topo-bin
 
 Pair with your desktop app to monitor and steer your agents from your phone.
 
+<<<<<<< HEAD
 - **iOS:** [Download on the App Store](https://apps.apple.com/us/app/topo-ide/id6766130217)
 - **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.topo.app) · [Download APK 0.0.75](https://github.com/brandonhsz/Topoductor/releases/download/android-v0.0.75/app-release.apk) · [Install guide](https://github.com/brandonhsz/Topoductor/blob/main/docs/site/content/docs/android-apk.mdx)
+=======
+- **iOS:** [Download on the App Store](https://apps.apple.com/us/app/orca-ide/id6766130217)
+- **Android:** [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Download APK 0.0.76](https://github.com/stablyai/orca/releases/download/android-v0.0.76/app-release.apk) · [Install guide](https://orca.dev/docs/android-apk)
+>>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 ---
 
