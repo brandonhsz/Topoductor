@@ -56,13 +56,8 @@ function tellUnansweredAskers(runtime: TopoRuntimeService, environmentId: string
   }
 }
 
-<<<<<<< HEAD
-/** Cards are declined and askers of admitted asks are told. */
-function settleHeldAsks(runtime: TopoRuntimeService, environmentId: string): void {
-=======
 /** Held asks get an unpair notice and askers of admitted asks are told. */
-function settleHeldAsks(runtime: OrcaRuntimeService, environmentId: string): void {
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+function settleHeldAsks(runtime: TopoRuntimeService, environmentId: string): void {
   const db = runtime.getOrchestrationDb()
   for (const state of ['card', 'admit'] as const) {
     for (const row of listPairedServerAsks(db, { state, environmentId })) {

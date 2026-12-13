@@ -71,13 +71,6 @@ export function isRemoteServerUpdaterConfigured(): boolean {
   return configured
 }
 
-<<<<<<< HEAD
-function currentHostAppVersion(): string {
-  return process.env.TOPO_APP_VERSION ?? '0.0.0-dev'
-}
-
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 // Why: status.get and updater.getStatus await this; an updater that fails to load (#53031) must degrade to unavailable, not fail them.
 export async function getRemoteServerUpdaterSnapshot(
   runtimeId: string

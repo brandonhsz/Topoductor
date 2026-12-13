@@ -90,14 +90,10 @@ export function createBotTurnContext(
     return withBotRulesUpdate(known, held, plan, (topoRules) => update(sessionId, { topoRules }))
   }
   return {
-<<<<<<< HEAD
-    launched: (sessionId, botId, folder, files, delivered, topoRules) => {
-=======
-    launched: (sessionId, botId, folder, files, delivered, orcaRules, resumed) => {
+    launched: (sessionId, botId, folder, files, delivered, topoRules, resumed) => {
       if (!resumed) {
         turnEnd.clear(sessionId)
       }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       record.started(botId, files.memory)
       given.set(
         sessionId,
@@ -111,14 +107,9 @@ export function createBotTurnContext(
             linkedSkills.launchScanned(sessionId),
             linkedSkills.launchDisabledSkills?.(sessionId)
           ),
-<<<<<<< HEAD
           topoRules,
-          prior: given.get(sessionId)
-=======
-          orcaRules,
           prior: given.get(sessionId),
           resumed
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
         })
       )
       // A resumed conversation keeps the memory/ it saw, so its first turn tells what changed since.
@@ -217,15 +208,6 @@ export function createBotTurnContext(
     },
     handedOver: (sessionId) =>
       update(sessionId, { memoryAtStart: null, topicsAtStart: null, receiptAtStart: null }),
-<<<<<<< HEAD
-    // The bot's own SOUL.md or MEMORY.md edit is what its next turn already knows; any other change
-    // stays unrecorded so the next turn sends it. A MEMORY.md change made during the turn is the
-    // bot's own, however it wrote it, unless Topo saw another writer: a record change (another
-    // chat's turn end, Settings, Forget, Undo, tidy-up) or a turn of another chat running beside it.
-    // One made before the turn started is never its own. SOUL.md, which has no record, counts only
-    // the turn's edit rows.
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     turnEnded: (sessionId, turnId, readItems, writeNote) => {
       const memory = { fs, firstRun, chats, record, given, update, readTopics }
       const done = endBotTurnMemory(memory, sessionId, turnId, readItems, writeNote)

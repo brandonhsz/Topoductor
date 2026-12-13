@@ -56,13 +56,8 @@ export function createRecentlyClosedEditorTabs(
         targetGroupId: restoredPosition?.groupId,
         placementWorkspaceId: worktreeId,
         reopenId,
-<<<<<<< HEAD
-        ...(TOPO_LAYOUT_OWNER_IS_MAIN && position?.groupIndex !== undefined
-          ? { groupIndex: position.groupIndex }
-=======
-        ...(ORCA_LAYOUT_OWNER_IS_MAIN && restoredPosition?.groupIndex !== undefined
+        ...(TOPO_LAYOUT_OWNER_IS_MAIN && restoredPosition?.groupIndex !== undefined
           ? { groupIndex: restoredPosition.groupIndex }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
           : {})
       })
       restoreRecentlyClosedTabPosition(get, worktreeId, restoredFileId, restoredPosition)

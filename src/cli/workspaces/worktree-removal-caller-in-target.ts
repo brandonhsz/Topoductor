@@ -81,13 +81,8 @@ export async function findCallerInRemovalTarget(
   client: CallerTerminalLookupClient,
   target: RemovalTarget,
   env: NodeJS.ProcessEnv = process.env
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.ts
-): Promise<void> {
-  // Another environment or another Topo profile never owns this terminal or session.
-=======
 ): Promise<CallerInRemovalTarget | undefined> {
-  // Another environment or another Orca profile never owns this terminal or session.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.ts
+  // Another environment or another Topo profile never owns this terminal or session.
   if (
     client.isRemote ||
     (client.userDataPath && isLaunchedByAnotherRuntime(env, client.userDataPath))
@@ -96,28 +91,6 @@ export async function findCallerInRemovalTarget(
   }
   const terminal = await resolveCallerTerminal(client, env)
   if (terminal) {
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.ts
-    if (!isSameWorkspace(terminal, target)) {
-      return
-    }
-    throw new RuntimeClientError(
-      'caller_terminal_in_target_workspace',
-      `topo worktree rm would stop the terminal running it (${terminal.handle}): that terminal belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
-      {
-        callerTerminal: terminal.handle,
-        worktreeId: target.id,
-        nextSteps: ['Run the same command from a terminal in another workspace.']
-      }
-    )
-  }
-  const session = await resolveCallerChatSession(client, env)
-  if (!session || !isSameWorkspace(session, target)) {
-    return
-  }
-  throw new RuntimeClientError(
-    'caller_session_in_target_workspace',
-    `topo worktree rm would stop the agent session running it (${session.address}): that session belongs to the workspace being removed, ${target.path ?? target.id}. Nothing was removed.`,
-=======
     return isSameWorkspace(terminal, target)
       ? { kind: 'terminal', handle: terminal.handle }
       : undefined
@@ -139,13 +112,12 @@ export function callerStopUnsupportedError(
       : `the agent session running it (${caller.address})`
   return new RuntimeClientError(
     'caller_in_target_workspace_unsupported',
-    `orca worktree rm would stop ${what} before it could report anything: it belongs to ${target}, and the Orca that owns that workspace is too old to answer first. Nothing was removed.`,
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.ts
+    `topo worktree rm would stop ${what} before it could report anything: it belongs to ${target}, and the Topo that owns that workspace is too old to answer first. Nothing was removed.`,
     {
       ...(caller.kind === 'terminal'
         ? { callerTerminal: caller.handle }
         : { callerSession: caller.address }),
-      nextSteps: ['Update Orca, or run the same command from another workspace.']
+      nextSteps: ['Update Topo, or run the same command from another workspace.']
     }
   )
 }

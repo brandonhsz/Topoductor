@@ -112,17 +112,6 @@ jobs:
           fi
           node "$RELEASE_JAVASCRIPT_ARTIFACT" pack
 
-<<<<<<< HEAD
-      - wait: webkit-install
-
-      # Every release package waits for this job; older release refs lack the check.
-      - uses: ./.github/actions/check-mobile-web-session
-        if: steps.source.outputs.supported == 'true' && !inputs.dev_build && hashFiles('.github/actions/check-mobile-web-session/action.yml') != ''
-        env:
-          TOPO_SKIP_WEBKIT_INSTALL: '1'
-
-=======
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       - uses: actions/upload-artifact@v7
         if: steps.source.outputs.supported == 'true'
         with:
@@ -138,4 +127,4 @@ jobs:
       - uses: ./.github/actions/check-mobile-web-session
         if: steps.source.outputs.supported == 'true' && !inputs.dev_build && hashFiles('.github/actions/check-mobile-web-session/action.yml') != ''
         env:
-          ORCA_SKIP_WEBKIT_INSTALL: '1'
+          TOPO_SKIP_WEBKIT_INSTALL: '1'

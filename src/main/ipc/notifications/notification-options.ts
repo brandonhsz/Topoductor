@@ -256,40 +256,11 @@ function agentFailureSentence(
   args: NotificationDispatchRequest,
   translate: NotificationTranslator = englishNotificationCopy
 ): string | null {
-<<<<<<< HEAD
-  // Whole, or not at all: a newer host's fact whose detail this build can't read keeps the old body.
-  const fact = readWholeAgentSessionFailureFact(args.agentFailure)
-  if (!fact || args.agentState !== 'done' || args.agentTurnOutcome !== 'failure') {
-    return null
-  }
-  const agentName =
-    args.agentType && args.agentType !== 'unknown'
-      ? formatAgentTypeLabel(args.agentType)
-      : undefined
-  const hostName =
-    (fact.kind === 'startFailed' || fact.kind === 'restartFailed') && fact.refusal
-      ? args.executionHost
-        ? translate('components.native-chat.notices.topoStopUnnamedServer', 'the remote server')
-        : translate('components.native-chat.receipt.thisComputer', 'this computer')
-      : undefined
-  const text = agentSessionFailureSentence(
-    fact,
-    'row',
-    {
-      ...(agentName ? { agentName } : {}),
-      ...(hostName ? { hostName } : {}),
-      usageLimitReset: (resetsAt) => formatUsageLimitResetClock(resetsAt)
-    },
-    translate === englishNotificationCopy
-      ? sayAgentSessionFailureEnglish
-      : agentFailureSay(translate)
-=======
   const text = buildAgentFailureNotificationText(
     args,
     translate,
     translate === englishNotificationCopy,
     fillNotificationPlaceholders
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   )
   return text ? normalizeNotificationText(text, NOTIFICATION_BODY_PREVIEW_MAX_LENGTH) || null : null
 }

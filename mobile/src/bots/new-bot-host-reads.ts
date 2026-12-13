@@ -114,9 +114,6 @@ export async function readBotAgentChoices(client: RpcClient): Promise<BotAgent[]
   return (await readNewBotAgentChoices(client)).agents
 }
 
-<<<<<<< HEAD
-const topoAccountStatusRead = bindDeferredRpcOperation(
-=======
 /** The agents the host's + menu offers a side chat with a bot on `ownAgent`; null when the host
  *  can't say. A host older than that list gives those New bot can start there as they are, leaving
  *  out one turned off or one that would install first, but not the bot's own unless it is turned
@@ -141,8 +138,7 @@ export async function readHostNewChatAgents(
     : [{ agent: ownAgent }, ...startable]
 }
 
-const orcaAccountStatusRead = bindDeferredRpcOperation(
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+const topoAccountStatusRead = bindDeferredRpcOperation(
   defineRpcOperation({
     name: 'topo-account.status',
     method: 'topoAccount.status',

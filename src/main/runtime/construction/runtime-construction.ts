@@ -315,13 +315,8 @@ export abstract class TopoRuntimeWithStateFields extends TopoRuntimeWithBotSessi
   }
 }
 
-<<<<<<< HEAD
-// oxlint-disable-next-line typescript/consistent-type-definitions -- SAFETY: This merge models the constructor-installed canonical methods.
-export interface TopoRuntimeWithStateFields
-=======
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-unsafe-declaration-merging -- SAFETY: This merge models the constructor-installed canonical methods.
-export interface OrcaRuntimeWithStateFields
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+export interface TopoRuntimeWithStateFields
   extends
     RuntimeFileCommandSurface,
     RuntimeGitCommandSurface,

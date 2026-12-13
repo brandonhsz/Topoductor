@@ -77,13 +77,8 @@ jobs:
       actions: read
     timeout-minutes: 90
     env:
-<<<<<<< HEAD
       TOPO_BACKGROUND_LAUNCH: '1'
-      JOBS: ${{ inputs.stage_only && 'max' || '' }}
-=======
-      ORCA_BACKGROUND_LAUNCH: '1'
       JOBS: max
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       NODE_OPTIONS: --max-old-space-size=4096
       CHANNEL: ${{ inputs.channel }}
       TAG: ${{ inputs.tag }}

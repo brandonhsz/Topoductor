@@ -12,25 +12,12 @@ native `macos-15` (`arm64`) and `macos-15-intel` (`x64`) runners so `afterPack`
 boots each packaged terminal host natively and notarization runs in parallel; an
 `ubuntu-24.04` job merges both slices into `latest-mac.yml`.
 
-<<<<<<< HEAD
-PR checks, Linux and Windows builds (including adhoc and hourly Windows),
-template qualification, node-server lanes, and benchmarks run entirely on
-GitHub-hosted `ubuntu-*`, `macos-15`, and `windows-2022` runners. Unit tests
-run as 12 shards on `ubuntu-24.04-arm`, which match the old five 8-vCPU
-Blacksmith shards; `TOPO_UNIT_FULL_SHARD_COUNT` tunes the count. Preflight (lint
-and typecheck) also runs on hosted ARM: shards, packaging and the layout oracle
-do not wait for it, so its slower runner stays off the gate's critical path.
-The layout oracle and advisory e2e lanes run on `ubuntu-24.04`. Git
-compatibility runs one Git version per hosted job: three lanes sharing one
-4-vCPU runner pushed real-Git tests past their timeouts.
-=======
-Unit tests run as 12 shards on `ubuntu-24.04-arm`; `ORCA_UNIT_FULL_SHARD_COUNT`
+Unit tests run as 12 shards on `ubuntu-24.04-arm`; `TOPO_UNIT_FULL_SHARD_COUNT`
 tunes the count. Preflight (lint and typecheck) also runs on hosted ARM: shards,
 packaging and the layout oracle do not wait for it, so its slower runner stays
 off the gate's critical path. The layout oracle and advisory e2e lanes run on
 `ubuntu-24.04`. Git compatibility runs one Git version per hosted job: three
 lanes sharing one 4-vCPU runner pushed real-Git tests past their timeouts.
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 Keep matrix platform keys separate from runner labels: platform keys select
 native slots, architectures, cache identities, and upload conditions.

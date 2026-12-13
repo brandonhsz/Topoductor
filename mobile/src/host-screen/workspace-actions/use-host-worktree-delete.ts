@@ -1,26 +1,21 @@
 import { useCallback, useRef, useState } from 'react'
 import type { PersistedTrustedTopoHooks } from '../../../../src/shared/workspace-setup/topo-yaml-hook-types'
 import { ARCHIVE_HOOK_FAILED_REMOVAL_CODE } from '../../../../src/shared/worktree/removal/archive-hook-removal-gate'
-<<<<<<< HEAD
-import type { TopoHookTrustPrompt } from '../../components/hook-trust/TopoHookTrustDrawer'
-import { persistTopoHookTrustApproval } from '../../new-workspace/creation/setup-hook-trust'
-=======
 import { translate } from '../../i18n/mobile-i18n'
 
 export function removeHostErrorMessage(unavailable: boolean): string {
   return unavailable
     ? translate(
         'host.removalRefusal.useAppHostList',
-        'Remove this host from the host list in the Orca app.'
+        'Remove this host from the host list in the Topo app.'
       )
     : translate(
         'hostScreen.worktreeActions.removeHostFailed',
         'Could not remove host. Please try again.'
       )
 }
-import type { OrcaHookTrustPrompt } from '../../components/hook-trust/OrcaHookTrustDrawer'
-import { persistOrcaHookTrustApproval } from '../../new-workspace/creation/setup-hook-trust'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import type { TopoHookTrustPrompt } from '../../components/hook-trust/TopoHookTrustDrawer'
+import { persistTopoHookTrustApproval } from '../../new-workspace/creation/setup-hook-trust'
 import { triggerError, triggerMediumImpact } from '../../platform/haptics/haptics'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { requestWorktreeRemove } from './worktree-remove-request'

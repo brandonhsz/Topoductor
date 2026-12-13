@@ -97,15 +97,9 @@ export function structuredSessionSlashCommands(
     ...newCommands
   ]
   const hostOwned = [
-<<<<<<< HEAD
     ...topoOwned,
-    ...structuredSlashCommands(conversationCommands, agent, compactInstructions).filter(
-      ({ name }) => !topoOwned.some((entry) => entry.name === name)
-=======
-    ...orcaOwned,
     ...structuredSlashCommands(conversationCommands, menuAgent, compactInstructions).filter(
-      ({ name }) => !orcaOwned.some((entry) => entry.name === name)
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+      ({ name }) => !topoOwned.some((entry) => entry.name === name)
     )
   ]
   if (reported === undefined) {

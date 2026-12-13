@@ -6,19 +6,13 @@ import type { GoogleSignInPrompt } from '../../shared/google/google-connect-type
 import type { LoopbackCallbackHold } from '../topo-profiles/cloud-auth/loopback-callback'
 import type { SignInFlowStop } from '../runtime/caller-owned-sign-in-contract'
 import {
-<<<<<<< HEAD
   topoCallbackOutcome,
   topoCallbackReceivedPage
 } from '../topo-profiles/cloud-auth/profile-cloud-callback-page'
-=======
-  orcaCallbackOutcome,
-  orcaCallbackReceivedPage
-} from '../orca-profiles/cloud-auth/profile-cloud-callback-page'
 import { englishTranslate } from '../../shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 
 const returnTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 export const GOOGLE_CALLBACK_PATH = '/google/callback'
 
@@ -28,37 +22,21 @@ export function googleRedirectUri(port: number): string {
 
 /** How the tab Google returned to ends, once the host has the account saved (or failed). */
 export const GOOGLE_RETURN_PAGES = {
-<<<<<<< HEAD
-  signedIn: topoCallbackOutcome({
-    ok: true,
-    heading: 'Signed in to Google',
-    line: 'You can close this tab and return to Topo.'
-  }),
-  /** Says why, in the same words Topo and the CLI show. */
-  notSignedIn: (reason: string) =>
-    topoCallbackOutcome({ ok: false, heading: 'Couldn’t sign in to Google', line: reason }),
-  // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
-  cancelled: topoCallbackOutcome({
-    ok: false,
-    heading: 'Google sign-in was cancelled',
-    line: 'Topo stopped waiting for this sign-in. Return to Topo to sign in again.'
-  })
-=======
   get signedIn(): string {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return topoCallbackOutcome({
       ok: true,
       heading: translate('bots.google.callback.signedIn', 'Signed in to Google'),
       line: translate(
         'auth.callback.closeTabReturnOrca',
-        'You can close this tab and return to Orca.'
+        'You can close this tab and return to Topo.'
       )
     })
   },
-  /** Says why, in the same words Orca and the CLI show. */
+  /** Says why, in the same words Topo and the CLI show. */
   notSignedIn: (reason: string): string => {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return topoCallbackOutcome({
       ok: false,
       heading: translate('bots.google.callback.failed', 'Couldn’t sign in to Google'),
       line: reason
@@ -67,16 +45,15 @@ export const GOOGLE_RETURN_PAGES = {
   // An ended sign-in, so the cross the other ends show; `ok: null` is a page still waiting and has no icon.
   get cancelled(): string {
     const translate = returnTranslate()
-    return orcaCallbackOutcome({
+    return topoCallbackOutcome({
       ok: false,
       heading: translate('bots.google.callback.cancelled', 'Google sign-in was cancelled'),
       line: translate(
         'auth.callback.stoppedWaiting',
-        'Orca stopped waiting for this sign-in. Return to Orca to sign in again.'
+        'Topo stopped waiting for this sign-in. Return to Topo to sign in again.'
       )
     })
   }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 } as const
 /** A tab whose sign-in ended without an account says what Topo and the CLI say: a silent stop wins over the step that failed. */
 export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: unknown): string {
@@ -89,36 +66,21 @@ export function googleFailedReturnPage(stopped: SignInFlowStop | null, error: un
       ? HOST_ACCOUNT_SIGN_IN_FAILURE_COPY[stopped === 'silent' ? 'ownerSilent' : 'noPrompt']
       : error instanceof Error
         ? error.message
-<<<<<<< HEAD
-        : 'Return to Topo and try again.'
-  )
-}
-
-export const GOOGLE_RETURN_HOLD: LoopbackCallbackHold = {
-  received: topoCallbackReceivedPage(),
-  pending: topoCallbackOutcome({
-    ok: null,
-    heading: 'Finishing sign-in…',
-    line: 'Return to Topo to finish.'
-  }),
-  ms: 15_000
-=======
-        : translate('auth.callback.returnAndTryAgain', 'Return to Orca and try again.')
+        : translate('auth.callback.returnAndTryAgain', 'Return to Topo and try again.')
   )
 }
 
 export function googleReturnHold(): LoopbackCallbackHold {
   const translate = returnTranslate()
   return {
-    received: orcaCallbackReceivedPage(),
-    pending: orcaCallbackOutcome({
+    received: topoCallbackReceivedPage(),
+    pending: topoCallbackOutcome({
       ok: null,
       heading: translate('bots.toolApp.finishing', 'Finishing sign-in…'),
-      line: translate('bots.google.callback.returnToFinish', 'Return to Orca to finish.')
+      line: translate('bots.google.callback.returnToFinish', 'Return to Topo to finish.')
     }),
     ms: 15_000
   }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 }
 
 /** What a returned address must match; checked before a pasted one is taken. */
@@ -133,18 +95,13 @@ export function googlePromptExpectation(prompt: GoogleSignInPrompt): GoogleSignI
   }
 }
 
-<<<<<<< HEAD
-const NOT_THIS_SIGN_IN =
-  "That address isn't from the Google sign-in Topo just started on this computer. Start again in Topo."
-=======
 function notThisSignInMessage(): string {
   const translate = returnTranslate()
   return translate(
     'bots.google.callback.notThisSignIn',
-    "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca."
+    "That address isn't from the Google sign-in Topo just started on this computer. Start again in Topo."
   )
 }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
 
 function googleRefusalMessage(refused: string): string {
   const translate = returnTranslate()
@@ -191,7 +148,7 @@ export function googleCallbackQuery(
     throw new Error(
       translate(
         'bots.google.callback.pasteWholeAddress',
-        "That address isn't from the Google sign-in Orca just started on this computer. Start again in Orca. Paste the whole address from the browser."
+        "That address isn't from the Google sign-in Topo just started on this computer. Start again in Topo. Paste the whole address from the browser."
       )
     )
   }

@@ -31,12 +31,8 @@ export async function preflightWorkerLaunchMode(
     params: WorkerStartInput
     resolvedWorktree?: { id: string; repoId: string }
     creationTarget?: { repoSelector: string }
-<<<<<<< HEAD
     chat: TopoSessionId | null
-=======
-    chat: OrcaSessionId | null
     reopensTerminal?: true
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
     resolvedLaunch: {
       launch: {
         preferences: AgentLaunchPreferences | undefined

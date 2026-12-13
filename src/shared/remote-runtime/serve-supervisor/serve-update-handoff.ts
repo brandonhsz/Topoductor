@@ -1,12 +1,8 @@
 import { join } from 'node:path'
 
-<<<<<<< HEAD
 export const SERVE_UPDATE_HANDOFF_PATH_ENV = 'TOPO_SERVE_UPDATE_HANDOFF_PATH'
-=======
-export const SERVE_UPDATE_HANDOFF_PATH_ENV = 'ORCA_SERVE_UPDATE_HANDOFF_PATH'
 // The AppImage a Linux supervisor restarts from once replaced; empty when it watches none.
-export const SERVE_APPIMAGE_RELAUNCH_ENV = 'ORCA_SERVE_APPIMAGE_RELAUNCH'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+export const SERVE_APPIMAGE_RELAUNCH_ENV = 'TOPO_SERVE_APPIMAGE_RELAUNCH'
 export const SERVE_UPDATE_HANDOFF_FILE = 'serve-update-handoff.json'
 
 export type ServeUpdateHandoffState =

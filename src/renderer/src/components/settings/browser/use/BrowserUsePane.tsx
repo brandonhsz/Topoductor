@@ -1,11 +1,6 @@
-<<<<<<< HEAD
-import { useEffect } from 'react'
-import { TOPO_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
-=======
 import { useCallback, useEffect } from 'react'
 import { useShallow } from 'zustand/react/shallow'
-import { ORCA_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import { TOPO_CLI_SKILL_NAME } from '@/lib/skills/installation/agent-feature-skill-names'
 import { BROWSER_USE_ENABLED_STORAGE_KEY } from '@/lib/browser/browser-use-setup-state'
 import {
   GLOBAL_AGENT_SKILL_SOURCE_KINDS,

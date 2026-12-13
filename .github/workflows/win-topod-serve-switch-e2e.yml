@@ -69,12 +69,8 @@ jobs:
       - name: Build Windows installer (unsigned)
         shell: bash
         env:
-<<<<<<< HEAD:.github/workflows/win-topod-serve-switch-e2e.yml
           TOPO_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-=======
-          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-          ORCA_CI_MAIN_SOURCEMAPS: '0'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:.github/workflows/win-orcad-serve-switch-e2e.yml
+          TOPO_CI_MAIN_SOURCEMAPS: '0'
         run: |
           node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
           pnpm run build:cli
@@ -92,12 +88,7 @@ jobs:
       - uses: ./.github/actions/prepare-windows-cli-launcher
         with:
           arches: x64
-<<<<<<< HEAD:.github/workflows/win-topod-serve-switch-e2e.yml
-      - uses: ./.github/actions/build-mobile-web-bundle
       - name: Build the win32-x64 topod template
-=======
-      - name: Build the win32-x64 orcad template
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:.github/workflows/win-orcad-serve-switch-e2e.yml
         shell: bash
         env:
           TOPO_REUSE_PREPARED_WINDOWS_SECURITY: 'true'

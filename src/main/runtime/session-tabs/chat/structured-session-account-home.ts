@@ -3,13 +3,8 @@ import { structuredAgentRuntimeMetadata } from '../../agent-session/installation
 import { getProfileUserDataPath } from '../../../topo-profiles/profile-storage-paths'
 import { resolveHostStructuredAgentLaunchEnvironment } from '../../agent-session/launch/structured-agent-launch-support'
 import { structuredAgentConfiguredArgs } from '../../../native-chat/agent-launch/structured-agent-configured-args'
-<<<<<<< HEAD
-import { agentWorkspaceTrustDecisionForWorkspace } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
-import { TopoRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
-=======
 import { structuredChatWorkspaceTrustDecision } from '../../../agent-launch/trust/agent-workspace-trust-spawn'
-import { OrcaRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
+import { TopoRuntimeWithStructuredSessionCliWriterHost } from './structured-session-cli-writer-host'
 import type { AgentSessionAccountHome } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
@@ -17,10 +12,7 @@ import { normalizeCodexRuntimeSelection } from '../../../codex-accounts/account-
 import { getCompatibleSelectedCodexHomePath } from '../../../ipc/pty/host-env/codex-home'
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 
-<<<<<<< HEAD
 export abstract class TopoRuntimeWithStructuredSessionAccountHome extends TopoRuntimeWithStructuredSessionCliWriterHost {
-=======
-export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRuntimeWithStructuredSessionCliWriterHost {
   // Single-flight and memoized per host Codex selection so concurrent/repeated non-Codex spawns prepare once.
   private preparedNonCodexChatCodexHome: {
     key: string
@@ -36,7 +28,6 @@ export abstract class OrcaRuntimeWithStructuredSessionAccountHome extends OrcaRu
   private codexSelectionGenerationWatched = false
   private lastObservedCodexSelectionKey: string | null = null
 
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
   /** Resolve account home through this host's agent registration; null means unregistered and create refuses. */
   protected structuredAgentAccountHomeResolver(
     agent: StructuredAgentId,

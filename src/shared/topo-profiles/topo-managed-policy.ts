@@ -13,12 +13,7 @@ export type TopoManagedPolicy = {
   ssoDomainHint?: string
   offlineGraceHours: number
   disableTelemetry?: boolean
-<<<<<<< HEAD:src/shared/topo-profiles/topo-managed-policy.ts
-  updates?: ManagedUpdatePolicy
   source: TopoManagedPolicySource
-=======
-  source: OrcaManagedPolicySource
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/shared/orca-profiles/orca-managed-policy.ts
 }
 
 export type TopoManagedPolicyLoadState =
@@ -110,33 +105,8 @@ function parseOfflineGraceHours(value: unknown): number | null {
       : typeof value === 'string' && value.trim().length > 0
         ? Number(value.trim())
         : Number.NaN
-<<<<<<< HEAD:src/shared/topo-profiles/topo-managed-policy.ts
-  return Number.isInteger(numeric) && numeric >= min && numeric <= max ? numeric : null
-}
-
-function parseManagedUpdatePolicy(
-  entries: readonly [string, unknown][],
-  source: TopoManagedPolicySource
-): { ok: true; updates?: ManagedUpdatePolicy } | { ok: false; state: TopoManagedPolicyLoadState } {
-  const fail = (error: string): { ok: false; state: TopoManagedPolicyLoadState } => ({
-    ok: false,
-    state: { status: 'invalid', source, error }
-  })
-  const updates: ManagedUpdatePolicy = {}
-
-  const disableEntry = readCaseInsensitiveKey(entries, 'disableUpdates')
-  if (disableEntry.found && disableEntry.value !== undefined) {
-    const parsed = parseBooleanValue(disableEntry.value)
-    if (parsed === null) {
-      return fail('Invalid disableUpdates value in managed policy.')
-    }
-    if (parsed) {
-      updates.disableUpdates = true
-    }
-=======
   if (!Number.isInteger(numeric) || numeric < 1 || numeric > MAX_MANAGED_OFFLINE_GRACE_HOURS) {
     return null
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/shared/orca-profiles/orca-managed-policy.ts
   }
   return numeric
 }

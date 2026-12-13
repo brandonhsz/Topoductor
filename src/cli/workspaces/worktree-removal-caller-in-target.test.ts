@@ -38,8 +38,8 @@ const panes: Record<
 }
 
 const chats: Record<string, string> = {
-  'topo_session_id:sess-self': 'repo-1::/work/probe',
-  'topo_session_id:sess-folder': 'folder:f1'
+  'orca_session_id:sess-self': 'repo-1::/work/probe',
+  'orca_session_id:sess-folder': 'folder:f1'
 }
 
 const lookupFailures: Record<string, string> = {
@@ -96,7 +96,7 @@ function makeHost(
       return { result: { terminal } }
     }
     const address = params.address ?? ''
-    if (address === 'topo_session_id:sess-unreachable') {
+    if (address === 'orca_session_id:sess-unreachable') {
       throw new RuntimeClientError('runtime_unavailable', 'runtime_unavailable')
     }
     const worktreeId = chats[address]
@@ -117,20 +117,10 @@ describe('findCallerInRemovalTarget', () => {
   const host = makeHost()
   const find = findCallerInRemovalTarget
 
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-  it('refuses when the calling terminal belongs to the target worktree or folder workspace', async () => {
-    await expect(
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_TERMINAL_HANDLE: 'term_self' })
-    ).rejects.toMatchObject({
-      code: 'caller_terminal_in_target_workspace',
-      message: expect.stringContaining('term_self'),
-      data: { callerTerminal: 'term_self', worktreeId: target.id }
-=======
   it('names the calling terminal when it belongs to the target worktree or folder workspace', async () => {
-    await expect(find(host, target, { ORCA_TERMINAL_HANDLE: 'term_self' })).resolves.toEqual({
+    await expect(find(host, target, { TOPO_TERMINAL_HANDLE: 'term_self' })).resolves.toEqual({
       kind: 'terminal',
       handle: 'term_self'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
     })
     await expect(
       find(
@@ -140,73 +130,33 @@ describe('findCallerInRemovalTarget', () => {
       )
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_win' })
     await expect(
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-      refuseRemovalFromOwnTerminal(
-        host,
-        { id: 'folder:f1' },
-        { TOPO_TERMINAL_HANDLE: 'term_folder' }
-      )
-    ).rejects.toMatchObject({ code: 'caller_terminal_in_target_workspace' })
-=======
-      find(host, { id: 'folder:f1' }, { ORCA_TERMINAL_HANDLE: 'term_folder' })
+      find(host, { id: 'folder:f1' }, { TOPO_TERMINAL_HANDLE: 'term_folder' })
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_folder' })
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
   })
 
   it('recovers via TOPO_PANE_KEY when TOPO_TERMINAL_HANDLE is stale after a restart', async () => {
     await expect(
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-      refuseRemovalFromOwnTerminal(host, target, {
+      find(host, target, {
         TOPO_TERMINAL_HANDLE: 'term_stale_after_restart',
         TOPO_PANE_KEY: 'tab-1:leaf-1'
-=======
-      find(host, target, {
-        ORCA_TERMINAL_HANDLE: 'term_stale_after_restart',
-        ORCA_PANE_KEY: 'tab-1:leaf-1'
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
       })
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_reminted' })
     await expect(
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_PANE_KEY: 'tab-dead:leaf-dead' })
-=======
-      find(host, target, { ORCA_PANE_KEY: 'tab-dead:leaf-dead' })
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
+      find(host, target, { TOPO_PANE_KEY: 'tab-dead:leaf-dead' })
     ).resolves.toBeUndefined()
   })
 
   it('names a structured chat session that belongs to the target workspace on the same host', async () => {
     const self = { kind: 'session', address: 'orca_session_id:sess-self' }
     await expect(
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-      refuseRemovalFromOwnTerminal(host, target, {
+      find(host, target, {
         TOPO_TERMINAL_HANDLE: 'structworker_1',
         TOPO_AGENT_SESSION_ID: 'sess-self'
       })
-    ).rejects.toMatchObject({
-      code: 'caller_session_in_target_workspace',
-      message: expect.stringContaining('topo_session_id:sess-self'),
-      data: { callerSession: 'topo_session_id:sess-self', worktreeId: target.id }
-    })
-
-    await expect(
-      refuseRemovalFromOwnTerminal(
-        host,
-        { id: 'folder:f1' },
-        { TOPO_AGENT_SESSION_ID: 'sess-folder' }
-      )
-    ).rejects.toMatchObject({ code: 'caller_session_in_target_workspace' })
-
-=======
-      find(host, target, {
-        ORCA_TERMINAL_HANDLE: 'structworker_1',
-        ORCA_AGENT_SESSION_ID: 'sess-self'
-      })
     ).resolves.toEqual(self)
     await expect(
-      find(host, { id: 'folder:f1' }, { ORCA_AGENT_SESSION_ID: 'sess-folder' })
+      find(host, { id: 'folder:f1' }, { TOPO_AGENT_SESSION_ID: 'sess-folder' })
     ).resolves.toEqual({ kind: 'session', address: 'orca_session_id:sess-folder' })
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
     await expect(
       find(
         host,
@@ -216,33 +166,16 @@ describe('findCallerInRemovalTarget', () => {
     ).resolves.toBeUndefined()
   })
 
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-  it('lets removal proceed for another host, another Topo profile, remote targets, or no caller env', async () => {
-    await expect(
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_TERMINAL_HANDLE: 'term_twin' })
-    ).resolves.toBeUndefined()
-    await expect(refuseRemovalFromOwnTerminal(host, target, {})).resolves.toBeUndefined()
-    await expect(
-      refuseRemovalFromOwnTerminal(makeHost({ isRemote: true }), target, {
-        TOPO_TERMINAL_HANDLE: 'term_self'
-      })
-    ).resolves.toBeUndefined()
-    await expect(
-      refuseRemovalFromOwnTerminal(host, target, {
-        TOPO_PANE_KEY: 'tab-1:leaf-1',
-        TOPO_AGENT_SESSION_ID: 'sess-self',
-=======
-  it('finds no caller for another host, another Orca profile, remote targets, or no caller env', async () => {
-    await expect(find(host, target, { ORCA_TERMINAL_HANDLE: 'term_twin' })).resolves.toBeUndefined()
+  it('finds no caller for another host, another Topo profile, remote targets, or no caller env', async () => {
+    await expect(find(host, target, { TOPO_TERMINAL_HANDLE: 'term_twin' })).resolves.toBeUndefined()
     await expect(find(host, target, {})).resolves.toBeUndefined()
     await expect(
-      find(makeHost({ isRemote: true }), target, { ORCA_TERMINAL_HANDLE: 'term_self' })
+      find(makeHost({ isRemote: true }), target, { TOPO_TERMINAL_HANDLE: 'term_self' })
     ).resolves.toBeUndefined()
     await expect(
       find(host, target, {
-        ORCA_PANE_KEY: 'tab-1:leaf-1',
-        ORCA_AGENT_SESSION_ID: 'sess-self',
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
+        TOPO_PANE_KEY: 'tab-1:leaf-1',
+        TOPO_AGENT_SESSION_ID: 'sess-self',
         [RUNTIME_SOURCE_ID_ENV]: 'other-install',
         [RUNTIME_SOURCE_INCARNATION_ENV]: 'inc-1',
         [RUNTIME_SOURCE_PROFILE_PATH_ENV]: '/profile/other'
@@ -252,28 +185,14 @@ describe('findCallerInRemovalTarget', () => {
 
   it('skips only missing-terminal/session errors and surfaces runtime_unavailable', async () => {
     await expect(
-<<<<<<< HEAD:src/cli/workspaces/worktree-removal-caller-terminal-refusal.test.ts
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_TERMINAL_HANDLE: 'structworker_1' })
-    ).resolves.toBeUndefined()
-    await expect(
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_TERMINAL_HANDLE: 'term_unreachable' })
-    ).rejects.toMatchObject({ code: 'runtime_unavailable' })
-    await expect(
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_PANE_KEY: 'pane-unreachable' })
-    ).rejects.toMatchObject({ code: 'runtime_unavailable' })
-    await expect(
-      refuseRemovalFromOwnTerminal(host, target, { TOPO_AGENT_SESSION_ID: 'sess-unreachable' })
-    ).rejects.toMatchObject({ code: 'runtime_unavailable' })
-=======
-      find(host, target, { ORCA_TERMINAL_HANDLE: 'structworker_1' })
+      find(host, target, { TOPO_TERMINAL_HANDLE: 'structworker_1' })
     ).resolves.toBeUndefined()
     for (const env of [
-      { ORCA_TERMINAL_HANDLE: 'term_unreachable' },
-      { ORCA_PANE_KEY: 'pane-unreachable' },
-      { ORCA_AGENT_SESSION_ID: 'sess-unreachable' }
+      { TOPO_TERMINAL_HANDLE: 'term_unreachable' },
+      { TOPO_PANE_KEY: 'pane-unreachable' },
+      { TOPO_AGENT_SESSION_ID: 'sess-unreachable' }
     ]) {
       await expect(find(host, target, env)).rejects.toMatchObject({ code: 'runtime_unavailable' })
     }
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab:src/cli/workspaces/worktree-removal-caller-in-target.test.ts
   })
 })

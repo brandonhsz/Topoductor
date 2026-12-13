@@ -197,15 +197,11 @@ export async function connectConnector(
       path: CONNECTOR_CONNECT_LOOPBACK_PATH,
       timeoutMs: CONNECT_TIMEOUT_MS,
       signal: controller.signal,
-<<<<<<< HEAD
-      successPage: topoCallbackSuccessPage(`Signed in to ${SOURCE_LABELS[source]}`),
-=======
-      successPage: orcaCallbackSuccessPage(
+      successPage: topoCallbackSuccessPage(
         translate('connectors.callback.signedInToSource', 'Signed in to {{source}}', {
           source: SOURCE_LABELS[source]
         })
       ),
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
       errors: FLOW_ERRORS,
       read: (url) => {
         const translate = getRuntimeDesktopSurface().translateNotification ?? englishTranslate
@@ -217,14 +213,10 @@ export async function connectConnector(
           ? { kind: 'accept', value: code }
           : {
               kind: 'stray',
-<<<<<<< HEAD
-              message: 'This sign-in is not for this Topo. Return to Topo and try again.'
-=======
               message: translate(
                 'auth.callback.notForThisOrca',
-                'This sign-in is not for this Orca. Return to Orca and try again.'
+                'This sign-in is not for this Topo. Return to Topo and try again.'
               )
->>>>>>> 6ae0ad328c5891000f723f4fa002d8fa369b1fab
             }
       },
       onListening: (port) => {
