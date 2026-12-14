@@ -219,13 +219,8 @@ export function LocalWorkspacePortsPanel({
         runtimeTarget,
         createBrowserTab,
         setRemoteBrowserPageHandle,
-<<<<<<< HEAD
         openInTopoBrowser: resolvePortOpenInTopoBrowser({
-          settings,
-=======
-        openInOrcaBrowser: resolvePortOpenInOrcaBrowser({
           settings: useAppStore.getState().settings,
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           event,
           isMac: navigator.userAgent.includes('Mac')
         }),

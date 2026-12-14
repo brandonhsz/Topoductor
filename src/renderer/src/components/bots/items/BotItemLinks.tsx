@@ -1,11 +1,6 @@
 // An item's links, one row layout for all: workers as the Chats tab draws them, then PRs and issues with
-<<<<<<< HEAD
-// live state, other links, files. Every link opens on click or Enter: web links as the workspace card's
-// linked PR does (the link setting's popover or browser), files in Topo's editor, only from the bot's folder.
-=======
 // live state, other links, files. Every link opens on click or Enter: web links and files both use the
 // link setting's popover or direct open, with files confined to the bot's folder.
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import {
   Check,
   CircleCheck,

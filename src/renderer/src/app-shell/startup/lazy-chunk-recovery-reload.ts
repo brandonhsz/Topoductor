@@ -140,7 +140,7 @@ export async function requestLazyChunkRecoveryReload(
     // Re-check before reload() in case an installer swapped app.asar while awaitCheckpoint() waited.
     if (await isInstalledBundleReplaced(win)) {
       shouldUnwindReloadPreparation = false
-      win.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
+      win.dispatchEvent(new Event(TOPO_APP_RESTART_ABORTED_EVENT))
       return await requestInstalledBundleRestart(win, canRecover, hooks)
     }
     if (canRecover?.() === false) {
@@ -155,14 +155,9 @@ export async function requestLazyChunkRecoveryReload(
     return 'request-failed'
   } finally {
     cancelRefusalWait()
-<<<<<<< HEAD
-    // A surviving document must not retain the restart latch.
-    win.dispatchEvent(new Event(TOPO_APP_RESTART_ABORTED_EVENT))
-=======
     if (shouldUnwindReloadPreparation) {
       // A surviving document must not retain the restart latch.
-      win.dispatchEvent(new Event(ORCA_APP_RESTART_ABORTED_EVENT))
+      win.dispatchEvent(new Event(TOPO_APP_RESTART_ABORTED_EVENT))
     }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   }
 }

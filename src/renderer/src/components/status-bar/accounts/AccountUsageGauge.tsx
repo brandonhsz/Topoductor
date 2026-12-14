@@ -33,9 +33,6 @@ export function useNotCheckedDescription(): string {
   return t('auto.components.status.bar.tooltip.claude.waiting.label', 'Updates when Claude runs')
 }
 
-<<<<<<< HEAD
-/** Muted placeholder for an account Topo has not read yet; the reason is a tooltip, not visible text. */
-=======
 /** Muted state for an account whose usage read is in flight. */
 export function AccountUsageReading(): React.JSX.Element {
   const t = useTranslate()
@@ -52,7 +49,7 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
   return (
     <span
       data-usage-unavailable
-      title={reason ?? t('accounts.usageRead.failed', "Orca couldn't read this account's usage")}
+      title={reason ?? t('accounts.usageRead.failed', "Topo couldn't read this account's usage")}
       className="flex justify-end text-[11px] text-muted-foreground"
     >
       {t('auto.components.status.bar.tooltip.f8b8dbed85', 'Usage unavailable')}
@@ -61,7 +58,6 @@ export function AccountUsageUnavailable({ reason }: { reason?: string }): React.
 }
 
 /** Muted placeholder for a reading that says nothing about ordinary requests (Fable only). */
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export function AccountUsageNotChecked(): React.JSX.Element {
   const t = useTranslate()
   const description = useNotCheckedDescription()

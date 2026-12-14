@@ -114,13 +114,10 @@ export function usePluginPageNavigation(
   return { openKey, previousKey: history.at(-2) ?? null, open, back, toCatalog, leave }
 }
 
-<<<<<<< HEAD
-/** The version plugins are gated against, for "Needs Topo X" checks; null until known. Why not
-=======
 // Share the running app's version across a held-update toast and its Details dialog.
 let versionRequest: Promise<string> | undefined
 
-export function readOrcaVersion(): Promise<string> {
+export function readTopoVersion(): Promise<string> {
   versionRequest ??= window.api.updater
     .getVersion()
     .then(pluginHostVersion)
@@ -131,15 +128,14 @@ export function readOrcaVersion(): Promise<string> {
   return versionRequest
 }
 
-/** The version plugins are gated against, for "Needs Orca X" checks; null until known. Why not
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+/** The version plugins are gated against, for "Needs Topo X" checks; null until known. Why not
  *  the raw app version: main gates on pluginHostVersion, and a development build's package version
  *  lags the fields it already reads, so the two must agree. */
 export function useTopoVersion(): string | null {
   const [version, setVersion] = useState<string | null>(null)
   useEffect(() => {
     let stale = false
-    void readOrcaVersion()
+    void readTopoVersion()
       .then((value) => {
         if (!stale) {
           setVersion(value)

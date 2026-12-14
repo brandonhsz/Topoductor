@@ -1279,7 +1279,7 @@
       "tilingWindowMode": {
         "title": "Tiling window manager mode",
         "description": "Hide the minimize and maximize buttons and bring workspace tabs to the top edge. Move and resize the window with your window manager.",
-        "restartDescription": "Restart Orca to apply the window frame change."
+        "restartDescription": "Restart Topo to apply the window frame change."
       },
       "reduceVisualEffects": {
         "description": "Turn off blur behind dialogs and menus, and window translucency after a restart. Helps remote desktops and machines without a GPU.",
@@ -3255,7 +3255,7 @@
       "upgradeBannerTitle": "Upgrade to Multi-Repo Project",
       "upgradeBannerDescription": "Convert this folder group into a single Multi-Repo Project with coordinated worktrees and unified Source Control. Your custom hooks and workspaces are preserved.",
       "upgradeButton": "Upgrade to Multi-Repo Project",
-      "upgradedToMultiRepoSessionRekeyWarning": "Upgraded \"{{name}}\" to a Multi-Repo Project, but existing chats could not be re-linked yet. Restart Orca to finish linking them."
+      "upgradedToMultiRepoSessionRekeyWarning": "Upgraded \"{{name}}\" to a Multi-Repo Project, but existing chats could not be re-linked yet. Restart Topo to finish linking them."
     },
     "experimental": {
       "bunAotRuntime": {
@@ -4450,8 +4450,8 @@
       },
       "ephemeralVmWorktreeCreation": {
         "sparseCheckoutUnsupported": "Provisioned-root recipes do not support sparse checkout.",
-        "hostLocalProjectUnsupported": "Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after Orca re-checks it, which can take a few minutes.",
-        "remoteIdentityPending": "Orca is still checking this repository's Git remote. Try again shortly."
+        "hostLocalProjectUnsupported": "Ephemeral VMs need a project with a network Git remote, such as GitHub. Add one to this repository, then try again after Topo re-checks it, which can take a few minutes.",
+        "remoteIdentityPending": "Topo is still checking this repository's Git remote. Try again shortly."
       },
       "worktreeJumpNavigation": {
         "filteredNotice": "This worktree is hidden by sidebar filters. The workspace was opened, but it is not shown in Spaces."
@@ -29014,7 +29014,7 @@
     },
     "usageRead": {
       "reading": "Reading usage…",
-      "failed": "Orca couldn't read this account's usage",
+      "failed": "Topo couldn't read this account's usage",
       "signInHold": "Sign in to this account again to read its usage",
       "unsupportedSignIn": "Usage shows only for Google sign-ins",
       "oldAgy": "Update agy to read this account's usage",
@@ -35322,12 +35322,12 @@
     }
   },
   "installedBundleReplaced": {
-    "detailWithVersions": "Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Orca restarts, some panels and files may fail to open.",
-    "detail": "The installed files no longer match the build this window is running. Until Orca restarts, some panels and files may fail to open.",
-    "restart": "Restart Orca",
+    "detailWithVersions": "Version {{installedVersion}} is now installed, but this window is still running {{runningVersion}}. Until Topo restarts, some panels and files may fail to open.",
+    "detail": "The installed files no longer match the build this window is running. Until Topo restarts, some panels and files may fail to open.",
+    "restart": "Restart Topo",
     "later": "Later",
-    "title": "Orca was updated on disk",
-    "message": "Orca was updated on this computer while it was running."
+    "title": "Topo was updated on disk",
+    "message": "Topo was updated on this computer while it was running."
   },
   "crashReport": {
     "freeze": {

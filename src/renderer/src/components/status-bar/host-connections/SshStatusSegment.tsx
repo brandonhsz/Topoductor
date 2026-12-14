@@ -62,15 +62,12 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
   const recordFeatureInteraction = useAppStore((s) => s.recordFeatureInteraction)
   const [menuOpen, setMenuOpen] = useState(false)
   const [findOpen, setFindOpen] = useState(false)
-<<<<<<< HEAD
   const openDesktop = useCallback((hostId: RemoteDesktopHostId, label: string) => {
     setMenuOpen(false)
     openRemoteDesktop(hostId, label)
   }, [])
-=======
   const hasOpenedMenu = useLatchedOpen(menuOpen)
   const hasOpenedFind = useLatchedOpen(findOpen)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [repairTarget, setRepairTarget] = useState<{ id: string; label: string } | null>(null)
 
@@ -274,81 +271,6 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
           <span className="text-2xs tabular-nums">{connectedHostCount}</span>
         </button>
       </DropdownMenuTrigger>
-<<<<<<< HEAD
-      <DropdownMenuContent
-        side="top"
-        align="start"
-        sideOffset={8}
-        className="w-[min(20rem,calc(100vw-1rem))]"
-        onCloseAutoFocus={(event) => {
-          // Why: the host search takes focus as the menu closes; the trigger must not take it back.
-          if (findOpen) {
-            event.preventDefault()
-          }
-        }}
-      >
-        <div className="px-2 pt-1.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
-          {t('auto.components.status.bar.SshStatusSegment.6e8a9a4242', 'Remote Hosts')}
-        </div>
-        {connectedRuntimeHosts.map((host) => (
-          <RuntimeHostStatusRow
-            key={host.id}
-            label={host.label}
-            state={host.state}
-            detail={runtimeHostConnectionDetail(host.remoteControl, t)}
-            diagnostics={host.remoteControl}
-            blocked={host.blocked}
-            onConnect={() => connectRuntimeHost(host.id)}
-            onDisconnect={() => disconnectRuntimeHost(host.id)}
-            onRecover={() => openRecovery(host)}
-            onOpenRemoteDesktop={() => openDesktop(toRuntimeExecutionHostId(host.id), host.label)}
-          />
-        ))}
-        {connectedTargets.map((target) => (
-          <SshTargetStatusRow
-            key={target.id}
-            targetId={target.id}
-            label={target.label}
-            status={target.status}
-            onOpenRemoteDesktop={() => openDesktop(toSshExecutionHostId(target.id), target.label)}
-          />
-        ))}
-        {inactiveRuntimeHosts.map((host) => (
-          <RuntimeHostStatusRow
-            key={host.id}
-            label={host.label}
-            state={host.state}
-            detail={runtimeHostConnectionDetail(host.remoteControl, t)}
-            diagnostics={host.remoteControl}
-            blocked={host.blocked}
-            onConnect={() => connectRuntimeHost(host.id)}
-            onDisconnect={() => disconnectRuntimeHost(host.id)}
-            onRecover={() => openRecovery(host)}
-            onOpenRemoteDesktop={() => openDesktop(toRuntimeExecutionHostId(host.id), host.label)}
-          />
-        ))}
-        {disconnectedTargets.map((target) => (
-          <SshTargetStatusRow
-            key={target.id}
-            targetId={target.id}
-            label={target.label}
-            status={target.status}
-            onOpenRemoteDesktop={() => openDesktop(toSshExecutionHostId(target.id), target.label)}
-          />
-        ))}
-        {hiddenIdleCount > 0 ? (
-          // Why a search and not a Settings link: web clients connect hosts here but have no SSH pane.
-          <DropdownMenuItem onSelect={() => setFindOpen(true)}>
-            {moreSshHostsLabel(hiddenIdleCount, t)}
-          </DropdownMenuItem>
-        ) : null}
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onSelect={() => {
-            recordFeatureInteraction('ssh')
-            openSettingsTarget({ pane: 'servers', repoId: null })
-            setActiveView('settings')
-=======
       {menuRows ? (
         <DropdownMenuContent
           side="top"
@@ -360,7 +282,6 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
             if (findOpen) {
               event.preventDefault()
             }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           }}
         >
           <div className="px-2 pt-1.5 pb-1 text-[10px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
@@ -377,6 +298,7 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
               onConnect={() => connectRuntimeHost(host.id)}
               onDisconnect={() => disconnectRuntimeHost(host.id)}
               onRecover={() => openRecovery(host)}
+              onOpenRemoteDesktop={() => openDesktop(toRuntimeExecutionHostId(host.id), host.label)}
             />
           ))}
           {menuRows.connectedTargets.map((target) => (
@@ -385,6 +307,7 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
               targetId={target.id}
               label={target.label}
               status={target.status}
+              onOpenRemoteDesktop={() => openDesktop(toSshExecutionHostId(target.id), target.label)}
             />
           ))}
           {menuRows.inactiveRuntimeHosts.map((host) => (
@@ -398,6 +321,7 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
               onConnect={() => connectRuntimeHost(host.id)}
               onDisconnect={() => disconnectRuntimeHost(host.id)}
               onRecover={() => openRecovery(host)}
+              onOpenRemoteDesktop={() => openDesktop(toRuntimeExecutionHostId(host.id), host.label)}
             />
           ))}
           {menuRows.disconnectedTargets.map((target) => (
@@ -406,6 +330,7 @@ export const SshStatusSegment = React.memo(function SshStatusSegment(): React.JS
               targetId={target.id}
               label={target.label}
               status={target.status}
+              onOpenRemoteDesktop={() => openDesktop(toSshExecutionHostId(target.id), target.label)}
             />
           ))}
           {menuRows.hiddenIdleCount > 0 ? (

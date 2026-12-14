@@ -78,9 +78,6 @@ export function HostedReviewHeaderLink({
         aria-label={accessibleLabel}
         onClick={(e) => {
           e.stopPropagation()
-<<<<<<< HEAD
-          // Keep review details in Topo’s Checks tab.
-=======
           if (e.altKey || e.metaKey || e.ctrlKey) {
             const targetWorktreeId = scope?.worktreeId ?? useAppStore.getState().activeWorktreeId
             if (
@@ -92,8 +89,7 @@ export function HostedReviewHeaderLink({
               return
             }
           }
-          // Keep review details in Orca’s Checks tab.
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+          // Keep review details in Topo’s Checks tab.
           onOpenHostedReviewInChecks()
         }}
       >

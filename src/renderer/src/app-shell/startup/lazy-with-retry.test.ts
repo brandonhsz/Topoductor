@@ -1,15 +1,10 @@
 import { afterEach, expect, it, vi, type Mock } from 'vitest'
-<<<<<<< HEAD
 import { TOPO_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
 import { TOPO_APP_RESTART_ABORTED_EVENT } from '../../../../shared/updater/updater-renderer-events'
-=======
-import { ORCA_RENDERER_UNLOAD_PREVENTED_EVENT } from '../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
-import { ORCA_APP_RESTART_ABORTED_EVENT } from '../../../../shared/updater/updater-renderer-events'
 import {
   isIntentionalAppRestartInProgress,
   registerUpdaterBeforeUnloadBypass
 } from '../updates/updater-beforeunload'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { RELOAD_SETTLE_GRACE_MS } from './lazy-chunk-recovery-reload'
 import { LazyChunkLoadError, loadLazyWithRetry } from './lazy-with-retry'
 import type { ChunkRequest, createSharedChunkLoad } from './shared-chunk-load'
@@ -48,7 +43,7 @@ it('contains Vite CSS preload failures from replaced app.asar bundles as LazyChu
   const cssPreloadFailure = (): Promise<never> =>
     Promise.reject(
       new Error(
-        'Unable to preload CSS for file:///Applications/Orca.app/Contents/Resources/app.asar/out/renderer/assets/foo.css'
+        'Unable to preload CSS for file:///Applications/Topo.app/Contents/Resources/app.asar/out/renderer/assets/foo.css'
       )
     )
 
@@ -215,7 +210,7 @@ it('restarts instead of reloading when the bundle is replaced while the checkpoi
   const isInstalledBundleReplaced = vi.fn(async () => replaced)
   const restart = vi.fn(async () => {
     restartLatchDuringRestartCall = isIntentionalAppRestartInProgress()
-    setTimeout(() => window.dispatchEvent(new Event(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT)))
+    setTimeout(() => window.dispatchEvent(new Event(TOPO_RENDERER_UNLOAD_PREVENTED_EVENT)))
   })
   const recoveryWindow = createRecoveryWindow({
     isInstalledBundleReplaced,
@@ -244,7 +239,7 @@ it('restarts when the bundle is replaced after an earlier reload already landed 
   const { load, ChunkError } = await freshLoader()
   const isInstalledBundleReplaced = vi.fn(async () => true)
   const restart = vi.fn(async () => {
-    setTimeout(() => window.dispatchEvent(new Event(ORCA_RENDERER_UNLOAD_PREVENTED_EVENT)))
+    setTimeout(() => window.dispatchEvent(new Event(TOPO_RENDERER_UNLOAD_PREVENTED_EVENT)))
   })
   const recoveryWindow = createRecoveryWindow({
     isInstalledBundleReplaced,

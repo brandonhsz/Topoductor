@@ -838,8 +838,8 @@
       "notice": {
         "titleWithHost": "{{host}} wartet auf einen Passkey",
         "title": "Diese Seite wartet auf einen Passkey",
-        "macosDetail": "Touch ID und iCloud-Schlüsselbund sind in Orcas Browser nicht verfügbar.",
-        "systemDetail": "System-Passkeys sind in Orcas Browser nicht verfügbar.",
+        "macosDetail": "Touch ID und iCloud-Schlüsselbund sind in Topos Browser nicht verfügbar.",
+        "systemDetail": "System-Passkeys sind in Topos Browser nicht verfügbar.",
         "cancel": "Passkey abbrechen",
         "openInBrowser": "Im Browser öffnen"
       }

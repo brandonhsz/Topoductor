@@ -211,15 +211,11 @@ export function requireActiveEnvironmentOrNull(): StoredWebRuntimeEnvironment | 
   return webRuntimeState.activeEnvironment
 }
 
-<<<<<<< HEAD
-const PAIRING_CHANGED_MESSAGE = 'The paired Topo server changed while the request was in progress.'
-=======
 registerActiveWebEnvironmentReader((mode) =>
   mode === 'loaded' ? webRuntimeState.activeEnvironment : requireActiveEnvironmentOrNull()
 )
 
-const PAIRING_CHANGED_MESSAGE = 'The paired Orca server changed while the request was in progress.'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+const PAIRING_CHANGED_MESSAGE = 'The paired Topo server changed while the request was in progress.'
 
 export function assertActiveEnvironment(environmentId: string): void {
   if (requireActiveEnvironment().id !== environmentId) {

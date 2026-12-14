@@ -104,13 +104,8 @@ export function PortRow({
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation()
       recordFeatureInteraction('ports')
-<<<<<<< HEAD
       const openInTopoBrowser = resolvePortOpenInTopoBrowser({
-        settings,
-=======
-      const openInOrcaBrowser = resolvePortOpenInOrcaBrowser({
         settings: useAppStore.getState().settings,
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         // Keyboard activation has no pointer modifier intent for the system-browser escape hatch.
         event: event.detail > 0 ? event : null,
         isMac: navigator.userAgent.includes('Mac')

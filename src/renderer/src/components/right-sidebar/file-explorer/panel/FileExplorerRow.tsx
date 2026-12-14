@@ -266,31 +266,6 @@ export function FileExplorerRow({
           ) : null}
         </button>
       </ContextMenuTrigger>
-<<<<<<< HEAD
-      <FileExplorerRowContextMenu
-        node={node}
-        isExpanded={isExpanded}
-        deleteShortcutLabel={deleteShortcutLabel}
-        connectionId={connectionId}
-        runtimeDownloadContext={runtimeDownloadContext}
-        canOpenInTopoBrowser={canOpenInTopoBrowser}
-        canCollapseFolderSubtree={canCollapseFolderSubtree}
-        targetDir={targetDir}
-        targetDepth={targetDepth}
-        selectionSize={selectionSize}
-        onViewFile={onViewFile}
-        onCopyPaths={onCopyPaths}
-        onStartNew={onStartNew}
-        onStartRename={onStartRename}
-        onDuplicate={onDuplicate}
-        onAddFolderAsProject={onAddFolderAsProject}
-        canAddAsProject={canAddAsProject}
-        onOpenInTerminal={onOpenInTerminal}
-        onRequestDelete={onRequestDelete}
-        onCollapseFolderSubtree={onCollapseFolderSubtree}
-        onFindInFolder={onFindInFolder}
-      />
-=======
       {hasOpenedMenu ? (
         <FileExplorerRowContextMenu
           node={node}
@@ -298,7 +273,7 @@ export function FileExplorerRow({
           deleteShortcutLabel={deleteShortcutLabel}
           connectionId={connectionId}
           runtimeDownloadContext={runtimeDownloadContext}
-          canOpenInOrcaBrowser={canOpenInOrcaBrowser}
+          canOpenInTopoBrowser={canOpenInTopoBrowser}
           canCollapseFolderSubtree={canCollapseFolderSubtree}
           targetDir={targetDir}
           targetDepth={targetDepth}
@@ -316,7 +291,6 @@ export function FileExplorerRow({
           onFindInFolder={onFindInFolder}
         />
       ) : null}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     </ContextMenu>
   )
 }

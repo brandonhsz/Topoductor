@@ -127,13 +127,8 @@ function WorktreePortRow({ port }: { port: WorkspacePort }): React.JSX.Element {
     (event: React.MouseEvent<HTMLButtonElement>) => {
       event.stopPropagation()
       recordFeatureInteraction('ports')
-<<<<<<< HEAD
       const openInTopoBrowser = resolvePortOpenInTopoBrowser({
-        settings,
-=======
-      const openInOrcaBrowser = resolvePortOpenInOrcaBrowser({
         settings: useAppStore.getState().settings,
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         // Only pointer clicks carry system-browser modifier intent; keyboard activation has detail zero.
         event: event.detail > 0 ? event : null,
         isMac: navigator.userAgent.includes('Mac')

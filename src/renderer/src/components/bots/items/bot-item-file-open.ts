@@ -1,11 +1,7 @@
-<<<<<<< HEAD
-// An item's file link opens in Topo's editor, only inside its bot's folder: a bot wrote the path, so
-// unlike a chat link a click is no grant to read elsewhere. Never a browser or another app, even for HTML.
-=======
-// An item's file link uses Orca's standard file-link action popover, confined to its bot's folder:
+// An item's file link uses Topo's standard file-link action popover, confined to its bot's folder:
 // a bot wrote the path, so unlike a chat link a click is no grant to read elsewhere or open a folder.
+// Never a browser or another app, even for HTML.
 import type { MouseEvent as ReactMouseEvent } from 'react'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { selectFocusedTab } from '@/lib/focused-chat-workers'

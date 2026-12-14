@@ -141,11 +141,7 @@ export function useHoldDictationGesture({
     })
   )
   const notifyTerminalCapture = useEffectEvent(() => {
-<<<<<<< HEAD
-    if (normalizeTerminalShortcutPolicy(settings?.terminalShortcutPolicy) === 'topo-first') {
-=======
-    if (normalizeTerminalShortcutPolicy(terminalShortcutPolicy) === 'orca-first') {
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    if (normalizeTerminalShortcutPolicy(terminalShortcutPolicy) === 'topo-first') {
       showTerminalShortcutCaptureNotification({
         actionId: 'voice.dictation',
         platform: getShortcutPlatform(),
