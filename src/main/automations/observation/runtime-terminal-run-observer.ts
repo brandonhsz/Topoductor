@@ -1,4 +1,3 @@
-import { setTimeout as delay } from 'node:timers/promises'
 import { createAutomationOutputSnapshotBuffer } from '../launch/automation-launch'
 import type {
   AutomationRunCompletionObservation,
@@ -134,59 +133,6 @@ async function settleIdlePane(
   return null
 }
 
-<<<<<<< HEAD
-=======
-const isTerminalWaitTimeout = (error: unknown): boolean =>
-  error instanceof Error && error.message === 'timeout'
-
-const isGraphUnavailable = (error: unknown): boolean =>
-  error instanceof Error && error.message === 'runtime_unavailable'
-
-async function sleep(ms: number, signal: AbortSignal): Promise<void> {
-  try {
-    await delay(ms, undefined, { signal })
-  } catch {
-    throw new Error('request_aborted')
-  }
-}
-
-/** Reuse runtime idle detection across sticky status, pane titles and ready shell prompts. */
-async function isTuiIdleSatisfiedNow(
-  runtime: AutomationRunTerminalHost,
-  handle: string,
-  signal: AbortSignal
-): Promise<boolean> {
-  try {
-    const wait = await runtime.waitForTerminal(handle, {
-      condition: 'tui-idle',
-      timeoutMs: AGENT_START_PROBE_TIMEOUT_MS,
-      signal
-    })
-    return wait.satisfied
-  } catch (error) {
-    if (isTerminalWaitTimeout(error)) {
-      return false
-    }
-    throw error
-  }
-}
-
-async function waitForAgentStart(
-  runtime: AutomationRunTerminalHost,
-  handle: string,
-  signal: AbortSignal,
-  deadlineAt: number
-): Promise<boolean> {
-  while (Date.now() < deadlineAt) {
-    await sleep(AGENT_START_POLL_INTERVAL_MS, signal)
-    if (!(await isTuiIdleSatisfiedNow(runtime, handle, signal))) {
-      return true
-    }
-  }
-  return false
-}
-
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export const AGENT_HOOKS_REVIEW_BLOCKED_ERROR = AUTOMATION_RUN_FAILURE_COPY.hooksReviewBlocked
 
 function describeBlockedAgent(blockedReason: string): AutomationRunFailure {
@@ -250,12 +196,9 @@ export function createRuntimeAutomationRunTerminalObserver(
           judged,
           startedAt,
           runStartedAt,
-<<<<<<< HEAD
-          inputWait
-=======
+          inputWait,
           run,
           onBlocked
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         )
       } finally {
         judged?.stop()
@@ -271,12 +214,9 @@ async function observeTerminalRun(
   judged: JudgedRun | null,
   startedAt: number,
   runStartedAt: number,
-<<<<<<< HEAD
-  inputWait: InputWait
-=======
+  inputWait: InputWait,
   run?: AutomationRun,
   onBlocked?: (run: AutomationRun, blockedReason: string, error: string) => void
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 ): Promise<AutomationRunCompletionObservation> {
   // Without agent evidence, require a busy edge to exclude a previous run's idle state.
   if (!judged && (await isTuiIdleSatisfiedNow(runtime, handle, signal))) {

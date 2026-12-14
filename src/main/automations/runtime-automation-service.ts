@@ -133,18 +133,6 @@ export function createRuntimeAutomationService(input: {
       }
     }
   )
-<<<<<<< HEAD
-  const observer = createRuntimeAutomationRunTerminalObserver(runtime, {
-    getAgentStatusRowsForPane: (paneKey) => runtime.getAgentStatusRowsForPane(paneKey),
-    getAcceptedReply: (paneKey, leadTurnKey) => runtime.getAcceptedAgentReply(paneKey, leadTurnKey),
-    subscribeStatusChanges: (listener) => runtime.subscribeAgentStatusRowChanges(listener),
-    agentCommandsForRun: (run) =>
-      automationAgentCommands(
-        store.listAutomations().find((entry) => entry.id === run.automationId)?.agentId
-      )
-  })
-  const service = new WorkflowAutomationService(store, {
-=======
   const observer = createRuntimeAutomationRunTerminalObserver(
     runtime,
     {
@@ -159,8 +147,7 @@ export function createRuntimeAutomationService(input: {
     },
     createRuntimeTerminalBlockedNotifier(runtime, () => store.listAutomations())
   )
-  const service = new AutomationService(store, {
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  const service = new WorkflowAutomationService(store, {
     claudeUsage,
     codexUsage,
     terminalObserver: {
@@ -267,12 +254,9 @@ export function createRuntimeAutomationService(input: {
                 await recovery.sendRunPromptKeptAtRestart(runtime, run, options.signal)
               }
               return await observeAutomationChatRun(runtime, run, options.signal, sentByRun, {
-<<<<<<< HEAD
                 onWaitingForInput: options.onWaitingForInput,
-                inputWaitTimeoutMs: options.inputWaitTimeoutMs
-=======
+                inputWaitTimeoutMs: options.inputWaitTimeoutMs,
                 automation
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
               })
             } catch (error) {
               if (options.signal.aborted) {

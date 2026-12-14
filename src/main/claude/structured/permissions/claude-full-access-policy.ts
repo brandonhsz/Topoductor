@@ -36,8 +36,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 export function createClaudeFullAccessPolicy(
   providerSessionId: string,
   live = false,
-  /** Orca learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
-   *  refusal Orca never reads (settings changed mid-Plan) shows only once Plan ends. */
+  /** Topo learned Claude refuses bypass. Claude reports no change while it stays in Plan, so a
+   *  refusal Topo never reads (settings changed mid-Plan) shows only once Plan ends. */
   bypassRefused: () => boolean = () => false
 ): ClaudeFullAccessPolicy {
   const decoder = new StringDecoder('utf8')
@@ -97,7 +97,7 @@ export function createClaudeFullAccessPolicy(
     if (frame.type === 'control_response') {
       // Initialize's reply resends requests still waiting for an answer.
       const response = isRecord(frame.response) ? frame.response : null
-      // Initialize's reply also names the mode Claude opened in, ahead of any Plan Orca restores.
+      // Initialize's reply also names the mode Claude opened in, ahead of any Plan Topo restores.
       const opened = readClaudeOpenedPermissionMode(response?.response)
       if (mode === undefined && opened !== null && opened !== 'plan') {
         beforePlan = readClaudePermissionMode(opened)
@@ -144,13 +144,8 @@ export function createClaudeFullAccessPolicy(
     allows: (requestId) => {
       const atRequest = modeAtRequest.get(requestId)
       modeAtRequest.delete(requestId)
-<<<<<<< HEAD
       // A request Topo never saw on the wire has no position, so it never inherits a later mode.
-      return picked && (atRequest ?? false)
-=======
-      // A request Orca never saw on the wire has no position, so it never inherits a later mode.
       return picked && (atRequest === 'plan' ? !bypassRefused() : (atRequest ?? false))
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     },
     mode: () => mode,
     reattached: () => {

@@ -17,19 +17,25 @@ import { readAutomationRunReceipt } from '../launch/automation-run-receipt'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
 import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
-<<<<<<< HEAD
 import { ChatRunWatchClock, type ChatRunInputWait } from './chat-run-watch-clock'
-
-const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
-=======
 import { createAutomationChatRunNoticeWatcher } from './automation-chat-run-notice-watcher'
 import { runtimeNoticeDeps } from './automation-run-owner-notice'
 
-export type ObserveAutomationChatRunOptions = {
+const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
+
+export type ObserveAutomationChatRunOptions = Omit<ChatRunInputWait, 'waitingSince'> & {
   automation?: Automation
   quietMs?: number
 }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+
+/** `observeChatPromptReply`'s notice-enabled watch: only built for an automation run. */
+type ChatPromptReplyWatch = ChatRunInputWait & {
+  notice?: {
+    run: Pick<AutomationRun, 'id' | 'automationId' | 'title' | 'chatSessionId' | 'startedBy'>
+    automation: Pick<Automation, 'name' | 'bot'> | undefined
+    quietMs?: number
+  }
+}
 
 /** `sentByRun`: the run sent its prompt into an existing or new chat itself, under its run-derived
  *  message id, rather than through a launch that leaves a receipt. */
@@ -38,11 +44,7 @@ export async function observeAutomationChatRun(
   run: AutomationRun,
   signal: AbortSignal,
   sentByRun = false,
-<<<<<<< HEAD
-  inputWait: Omit<ChatRunInputWait, 'waitingSince'> = {}
-=======
-  options?: ObserveAutomationChatRunOptions
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  options: ObserveAutomationChatRunOptions = {}
 ): Promise<AutomationRunCompletionObservation> {
   if (!run.chatSessionId) {
     throw new Error('Chat session unavailable')
@@ -62,7 +64,14 @@ export async function observeAutomationChatRun(
       error: `${agent} could not confirm this run's prompt. Open the chat before running again.`
     }
   }
-<<<<<<< HEAD
+  const automation =
+    options.automation ??
+    (typeof runtime.requireStore === 'function'
+      ? runtime
+          .requireStore()
+          .listAutomations?.()
+          .find((entry) => entry.id === run.automationId)
+      : undefined)
   return observeChatPromptReply(
     runtime,
     {
@@ -76,10 +85,12 @@ export async function observeAutomationChatRun(
     },
     signal,
     {
-      ...inputWait,
+      onWaitingForInput: options.onWaitingForInput,
+      inputWaitTimeoutMs: options.inputWaitTimeoutMs,
       ...(run.status === 'waiting_for_input' && run.waitingForInput
         ? { waitingSince: run.waitingForInput.since }
-        : {})
+        : {}),
+      notice: { run, automation, quietMs: options.quietMs }
     }
   )
 }
@@ -96,7 +107,7 @@ export async function observeChatPromptReply(
     sentByRunId?: string
   },
   signal: AbortSignal,
-  inputWait: ChatRunInputWait = {}
+  inputWait: ChatPromptReplyWatch = {}
 ): Promise<AutomationRunCompletionObservation> {
   await runtime.ensureStructuredAgentSessionHost()
   const host = getStructuredAgentSessionHost()
@@ -105,17 +116,6 @@ export async function observeChatPromptReply(
   }
   const { sessionId, messageId, agent, sentByRunId } = target
   const sentByRun = sentByRunId !== undefined
-=======
-  const sessionId = run.chatSessionId
-  const automation =
-    options?.automation ??
-    (typeof runtime.requireStore === 'function'
-      ? runtime
-          .requireStore()
-          .listAutomations?.()
-          .find((entry) => entry.id === run.automationId)
-      : undefined)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   return new Promise((resolve, reject) => {
     let release: (() => void) | undefined
     let stopTurnEnds: (() => void) | undefined
@@ -131,20 +131,19 @@ export async function observeChatPromptReply(
     let submissionId = messageId
     let providerItemId: string | null = null
     let turnItemId: string | null = null
-<<<<<<< HEAD
     let clock: ChatRunWatchClock | undefined
-=======
-    const noticeWatcher = createAutomationChatRunNoticeWatcher({
-      run,
-      sessionId,
-      automation,
-      bots: runtime.bots?.list() ?? [],
-      host,
-      deps: runtimeNoticeDeps(runtime),
-      getTurnItemId: () => turnItemId,
-      quietMs: options?.quietMs
-    })
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    const noticeWatcher = inputWait.notice
+      ? createAutomationChatRunNoticeWatcher({
+          run: inputWait.notice.run,
+          sessionId,
+          automation: inputWait.notice.automation,
+          bots: runtime.bots?.list() ?? [],
+          host,
+          deps: runtimeNoticeDeps(runtime),
+          getTurnItemId: () => turnItemId,
+          quietMs: inputWait.notice.quietMs
+        })
+      : undefined
     const finish = (result?: AutomationRunCompletionObservation, error?: unknown): void => {
       if (settled) {
         return
@@ -153,12 +152,8 @@ export async function observeChatPromptReply(
       source = null
       currentJournal = null
       cursor = undefined
-<<<<<<< HEAD
       clock?.stop()
-=======
       noticeWatcher?.dispose()
-      clearTimeout(deadline)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
       signal.removeEventListener('abort', abort)
       release?.()
       stopTurnEnds?.()

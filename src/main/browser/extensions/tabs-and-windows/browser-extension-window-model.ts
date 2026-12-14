@@ -84,13 +84,8 @@ function watchWindowEvents(
 }
 
 /**
-<<<<<<< HEAD
  * Called when Topo creates its main window; tabs.* and windows.* answer relative to it. Tracked
  * even with extensions off, since turning them on later does not recreate the window.
-=======
- * Called when Orca creates its main window; tabs.* and windows.* answer relative to it. Tracked
- * on late enable too, since switching extensions on does not recreate the window.
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
  */
 export function trackBrowserExtensionMainWindow(window: BrowserWindow): void {
   mainWindow = window

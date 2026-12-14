@@ -48,11 +48,7 @@ import type { AutomationServiceOptions } from './automation-service-options'
 const DEFAULT_TICK_MS = 60 * 1000
 
 export class AutomationService {
-<<<<<<< HEAD
-=======
   private readonly opts: AutomationServiceOptions
-  private readonly store: Store
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   private readonly tickMs: number
   private timer: ReturnType<typeof setInterval> | null = null
   private readonly duePasses = createCoalescingKeyedRunner<void>()
@@ -68,27 +64,17 @@ export class AutomationService {
   once: AutomationOnceEffects | null = null
   /** Other schedules on this tick, such as bots' Look around; called while the scheduler runs. */
   onTick: (() => void) | null = null
-<<<<<<< HEAD
-  private readonly publish: PublishAutomationsChanged | null
   protected readonly runs: AutomationRunWriter
-=======
-  private readonly runs: AutomationRunWriter
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   private readonly completionWatcher: AutomationRunCompletionWatcher | null
   /** Desktop automation traffic holds this lease to defer queued external probes. */
   externalProbePriority: (<T>(run: () => T) => T) | null = null
   readonly wakeGate = new AutomationWakeGate()
 
-<<<<<<< HEAD
   constructor(
     protected readonly store: Store,
     opts: AutomationServiceOptions = {}
   ) {
-=======
-  constructor(store: Store, opts: AutomationServiceOptions = {}) {
     this.opts = opts
-    this.store = store
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     this.tickMs = opts.tickMs ?? DEFAULT_TICK_MS
     this.allowRemoteHostScheduling = opts.allowRemoteHostScheduling ?? false
     this.runs = createAutomationRunWriter(store, opts.onAutomationsChanged ?? null)

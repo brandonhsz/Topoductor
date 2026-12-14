@@ -268,11 +268,7 @@ export async function dispatchClaudeMessage(
         // The turn can end during the wait; then this is a plain send with its own choices.
         steers = session.translator?.openTurnHasInputWork === true
       }
-<<<<<<< HEAD
       // Input joining a running turn, and Topo mail notices, run on the choices Claude already has;
-=======
-      // Input joining a running turn runs on the choices Claude already has;
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
       // new choices apply at the next new turn.
       const messageOptions =
         session.translator?.openTurnHasInputWork ||

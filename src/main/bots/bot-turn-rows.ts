@@ -10,12 +10,8 @@ import {
   botMemorySourceLabel,
   botMemorySourcesOf
 } from '../../shared/bots/bot-memory-source'
-<<<<<<< HEAD
-import { typedOnAnotherDevice } from './bot-typed-in-topo'
-=======
 import type { Bot } from '../../shared/bot-types'
-import { typedByKnownOther } from './bot-typed-in-orca'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+import { typedByKnownOther } from './bot-typed-in-topo'
 
 /** The ended turn was opened by the owner's words or card click: not Topo's kickoff, a connector's
  *  message, an automation run's prompt, another agent's mail or a teammate's words. A turn id can repeat; the last is it. */

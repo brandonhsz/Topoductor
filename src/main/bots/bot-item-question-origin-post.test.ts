@@ -114,7 +114,7 @@ describe('postBotItemQuestionToOrigin', () => {
         turnFor: 'none',
         args: {
           postId: 'item-ask:u1:6',
-          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
           choices: ['Merge now', 'Wait for CI']
         }
       }
@@ -139,7 +139,7 @@ describe('postBotItemQuestionToOrigin', () => {
           }
         },
         expectText:
-          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI? (+1 more)\n[Open in Orca](item:41)',
+          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI? (+1 more)\n[Open in Topo](item:41)',
         features: ['actions', CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE]
       },
       {
@@ -152,7 +152,7 @@ describe('postBotItemQuestionToOrigin', () => {
           }
         },
         expectText:
-          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
         features: ['actions', CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE]
       },
       {
@@ -165,7 +165,7 @@ describe('postBotItemQuestionToOrigin', () => {
           }
         },
         expectText:
-          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
         features: ['actions', CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE]
       },
       {
@@ -183,7 +183,7 @@ describe('postBotItemQuestionToOrigin', () => {
           }
         },
         expectText:
-          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
         features: ['actions', CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE]
       },
       {
@@ -204,14 +204,14 @@ describe('postBotItemQuestionToOrigin', () => {
           }
         },
         expectText:
-          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
         features: ['actions', CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE]
       },
       {
         label: 'older cloud without reply.choices',
         item: singleChoiceItem,
         expectText:
-          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
         features: ['actions']
       }
     ]
@@ -255,12 +255,12 @@ describe('postBotItemQuestionToOrigin', () => {
       title: 'Look here',
       question: { eventId: 'e1', text: 'secret context', gist: 'secret context', decisions: [] }
     })
-    expect(noDecisions).toBe('❓ #7 Look here\n[Open in Orca](item:7)')
+    expect(noDecisions).toBe('❓ #7 Look here\n[Open in Topo](item:7)')
     expect(botItemQuestionChoices({ question: null })).toBeUndefined()
     expect(botItemQuestionPostId('u1', 6)).toBe('item-ask:u1:6')
   })
 
-  it('edits the posted card in place when settled in Orca, sending clearChoices only to clouds with reply.choices.ref', async () => {
+  it('edits the posted card in place when settled in Topo, sending clearChoices only to clouds with reply.choices.ref', async () => {
     const modern = harness(threadLink, [
       'actions',
       CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE,
@@ -277,7 +277,7 @@ describe('postBotItemQuestionToOrigin', () => {
       verb: 'edit',
       ref: 'slack:T1:C9:1792.9:post-item-ask%3Au1%3A6',
       args: {
-        text: '❓ #41 Fix flaky upload test · ✓ Answered in Orca',
+        text: '❓ #41 Fix flaky upload test · ✓ Answered in Topo',
         clearChoices: true
       }
     })
@@ -322,7 +322,7 @@ describe('postBotItemQuestionToOrigin', () => {
         turnFor: 'none',
         args: {
           postId: 'item-ask:u1:6',
-          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
           choices: ['Merge now', 'Wait for CI']
         }
       },
@@ -331,7 +331,7 @@ describe('postBotItemQuestionToOrigin', () => {
         verb: 'edit',
         ref: 'slack:T1:D7::post-item-ask%3Au1%3A6',
         args: {
-          text: '❓ #41 Fix flaky upload test · ✓ Answered in Orca',
+          text: '❓ #41 Fix flaky upload test · ✓ Answered in Topo',
           clearChoices: true
         }
       }
@@ -348,7 +348,7 @@ describe('postBotItemQuestionToOrigin', () => {
         turnFor: 'none',
         args: {
           postId: 'item-ask:u1:6',
-          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)'
+          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)'
         }
       }
     ])
@@ -369,7 +369,7 @@ describe('postBotItemQuestionToOrigin', () => {
         turnFor: 'none',
         args: {
           postId: 'item-ask:u1:6',
-          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Orca](item:41)',
+          text: '❓ #41 Fix flaky upload test\nMerge the fix now or wait for CI?\n[Open in Topo](item:41)',
           choices: ['Merge now', 'Wait for CI']
         }
       },

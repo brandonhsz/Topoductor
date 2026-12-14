@@ -66,15 +66,10 @@ class BrowserSessionRegistry {
     this.resetDefaultProfile(null)
   }
 
-<<<<<<< HEAD
-  configureForTopoProfile(options: BrowserSessionRegistryProfileOptions): void {
-    this.activeTopoProfileId = options.topoProfileId
-=======
-  configureForOrcaProfile(
+  configureForTopoProfile(
     options: BrowserSessionRegistryProfileOptions
   ): BrowserSessionMeta | undefined {
-    this.activeOrcaProfileId = options.orcaProfileId
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    this.activeTopoProfileId = options.topoProfileId
     this.metadataPathOverride = join(options.profileDirectory, BROWSER_SESSION_META_FILE_NAME)
     this.defaultPartition = getTopoProfileBrowserDefaultPartition(options.topoProfileId)
     this.profiles.clear()

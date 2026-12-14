@@ -1,10 +1,10 @@
 // Runtime wiring for posting and settling an item's Needs-you Slack origin card.
 import type { BotItemStatus } from '../../shared/bots/bot-items'
-import { orcaCloudNeedsSignIn } from '../../shared/bots/host-orca-sign-in'
+import { topoCloudNeedsSignIn } from '../../shared/bots/host-topo-sign-in'
 import { postConnectorAction } from '../connector-cloud/connector-actions'
 import { findLink, findLinkForSession } from '../external-conversations/external-conversation-links'
-import { writeStructuredAgentSessionOrcaNote } from '../native-chat/agent-session-wire/structured-agent-session-orca-note'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { writeStructuredAgentSessionTopoNote } from '../native-chat/agent-session-wire/structured-agent-session-topo-note'
+import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { botChatTakingMail } from '../runtime/rpc/methods/bots-chats'
 import { requireStructuredHost } from './bot-chat-session'
 import { botMailSession } from './bot-mail-chat'
@@ -15,16 +15,16 @@ import {
   type BotItemQuestionOriginDeps,
   type PostedOriginAsk
 } from './bot-item-question-origin-post'
-import { orcaSignInServer } from './orca-sign-in-server'
+import { topoSignInServer } from './topo-sign-in-server'
 
 const ORIGIN_ACT_TIMEOUT_MS = 30_000
 const SETTLE_BATCH_CONCURRENCY = 4
 const MAX_PRESSED_TOMBSTONES = 500
 
-const postedByRuntime = new WeakMap<OrcaRuntimeService, Map<string, PostedOriginAsk>>()
-const pressedByRuntime = new WeakMap<OrcaRuntimeService, Set<string>>()
+const postedByRuntime = new WeakMap<TopoRuntimeService, Map<string, PostedOriginAsk>>()
+const pressedByRuntime = new WeakMap<TopoRuntimeService, Set<string>>()
 
-function runtimePostedMap(runtime: OrcaRuntimeService): Map<string, PostedOriginAsk> {
+function runtimePostedMap(runtime: TopoRuntimeService): Map<string, PostedOriginAsk> {
   let map = postedByRuntime.get(runtime)
   if (!map) {
     map = new Map()
@@ -33,7 +33,7 @@ function runtimePostedMap(runtime: OrcaRuntimeService): Map<string, PostedOrigin
   return map
 }
 
-function runtimePressedSet(runtime: OrcaRuntimeService): Set<string> {
+function runtimePressedSet(runtime: TopoRuntimeService): Set<string> {
   let set = pressedByRuntime.get(runtime)
   if (!set) {
     set = new Set()
@@ -47,7 +47,7 @@ const pressedKey = (uid: string, askEventId: number): string => `${uid}:${askEve
 /** Records that `(uid, askEventId)` was settled by a Slack button press so an in-flight post or later
  *  status change does not overwrite the card in place. */
 export function markBotItemOriginAskPressed(
-  runtime: OrcaRuntimeService,
+  runtime: TopoRuntimeService,
   uid: string,
   askEventId: number
 ): void {
@@ -68,7 +68,7 @@ export function markBotItemOriginAskPressed(
 }
 
 export function runtimeBotItemQuestionOrigin(
-  runtime: OrcaRuntimeService
+  runtime: TopoRuntimeService
 ): BotItemQuestionOriginDeps {
   return {
     linkOfChat: async (botId, chatId) => {
@@ -103,12 +103,12 @@ export function runtimeBotItemQuestionOrigin(
         : null
     },
     reply: (body, proceed) => runtime.getConnectorCloud()?.reply(body, proceed) ?? null,
-    signedOut: () => orcaCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
-    signInServer: () => orcaSignInServer(runtime),
+    signedOut: () => topoCloudNeedsSignIn(runtime.getConnectorCloud()?.status()),
+    signInServer: () => topoSignInServer(runtime),
     note: async (botId, chatId, noteId, text) => {
       const bot = runtime.bots.list().find((entry) => entry.id === botId)
       if (bot) {
-        await writeStructuredAgentSessionOrcaNote(
+        await writeStructuredAgentSessionTopoNote(
           await requireStructuredHost(runtime),
           await botMailSession(runtime, bot, chatId),
           noteId,
@@ -123,7 +123,7 @@ export function runtimeBotItemQuestionOrigin(
 
 /** Best-effort settle for each Needs-you item moved to another status by the owner, bounded in concurrency. */
 export function settleOriginAsksForStatusMove(
-  runtime: OrcaRuntimeService,
+  runtime: TopoRuntimeService,
   items: readonly Pick<BotItemRecord, 'uid' | 'status' | 'questionEvent' | 'title'>[],
   outcomes: readonly { eventId: number | null }[],
   to: BotItemStatus

@@ -8,13 +8,7 @@ import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-ag
 import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
-<<<<<<< HEAD
-import { findReusableAutomationRun } from '../../../shared/automations/history/automation-session-reuse'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
-import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
-=======
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { AutomationRunLaunchError, type AutomationLaunch } from './automation-launch'
 import { requireWorkspaceId, resolveLocalExistingWorkspace } from './automation-existing-workspace'
 import { sendToReusableSession } from './automation-terminal-reuse'
@@ -225,78 +219,6 @@ function runTargetOf(
   }
 }
 
-<<<<<<< HEAD
-async function sendToReusableSession(
-  runtime: TopoRuntimeService,
-  request: {
-    automation: Automation
-    run: Pick<AutomationRun, 'id'>
-    runs: readonly AutomationRun[]
-    text: string
-    target: AutomationRepoRunTarget
-    gate: AutomationLaunchGate
-  },
-  workspaceDisplayName: string | null,
-  physicalHostId: string
-): Promise<AutomationTerminalAgentLaunch | null> {
-  const { automation, text } = request
-  request.gate.check()
-  const worktreeId = requireWorkspaceId(automation)
-  const session = findReusableAutomationRun({
-    automationId: automation.id,
-    agentId: automation.agentId,
-    worktreeId,
-    target: {
-      hostId: getRepoExecutionHostId(request.target.repo),
-      repoId: request.target.repo.id,
-      path: request.target.repo.path
-    },
-    currentRunId: request.run.id,
-    runs: request.runs,
-    agentStatusForPane: (paneKey) =>
-      runtime
-        .getAgentStatusRowsForPane(paneKey)
-        .filter((row) => !row.providerSessionOnly)
-        .toSorted((left, right) => right.receivedAt - left.receivedAt)[0],
-    liveSession: (previous) => {
-      const handle = runOwnHandle(runtime, previous)
-      const liveWorktreeId = handle ? runtime.getTerminalWorktreeIdForHandle(handle) : null
-      const liveHostId = handle
-        ? runtime.getPtyExecutionHostMetadata(runtime.getTerminalPtyIdForHandle(handle))
-            .executionHostId
-        : undefined
-      return handle && liveWorktreeId === worktreeId && liveHostId === physicalHostId
-        ? { handle, previous }
-        : null
-    }
-  })
-  if (
-    !session ||
-    !(await deliverTerminalAgentLaunchPrompt({
-      signal: request.gate.signal,
-      runtime,
-      handle: session.handle,
-      agent: automation.agentId,
-      freshLaunch: false,
-      text,
-      // Windows cannot prove which agent is foreground; refuse only a proven shell.
-      unprovableHost: 'write-unless-shell'
-    }))
-  ) {
-    return null
-  }
-  return {
-    workspaceId: worktreeId,
-    workspaceDisplayName,
-    terminalHandle: session.handle,
-    terminalSessionId: session.previous.terminalSessionId,
-    terminalPaneKey: session.previous.terminalPaneKey,
-    terminalPtyId: session.previous.terminalPtyId
-  }
-}
-
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export type RunOwnHandleRuntime = Pick<
   TopoRuntimeService,
   'getTerminalHandleForPaneKey' | 'getTerminalPtyIdForHandle' | 'getPtyLivenessVerdict'

@@ -40,13 +40,9 @@ export async function initializeBrowserSessionsForApp(
   ensureLocalBrowserWebRtcGuard()
 
   const configuredMeta = activeProfile
-    ? browserSessionRegistry.configureForOrcaProfile(activeProfile)
+    ? browserSessionRegistry.configureForTopoProfile(activeProfile)
     : undefined
   if (activeProfile) {
-<<<<<<< HEAD
-    browserSessionRegistry.configureForTopoProfile(activeProfile)
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     configureBrowserSitePermissionStore(activeProfile.profileDirectory)
     configureBrowserSiteDisplayStore(activeProfile.profileDirectory)
     configureBrowserExtensionProfileDataDirectory(activeProfile.profileDirectory)

@@ -8,7 +8,7 @@ import {
   findReusableAutomationRun,
   type ReusableAutomationRun
 } from '../../../shared/automations/history/automation-session-reuse'
-import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
 import { AutomationDispatchRefusedError } from '../dispatch/automation-launch-runner'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
@@ -20,7 +20,7 @@ import type { AutomationTerminalAgentLaunch } from './automation-terminal-launch
 const UNREPORTED_IDLE_PROBE_TIMEOUT_MS = 250
 
 async function probeUnreportedPaneIdle(
-  runtime: OrcaRuntimeService,
+  runtime: TopoRuntimeService,
   session: { handle: string; previous: ReusableAutomationRun },
   signal: AbortSignal
 ): Promise<'idle' | 'busy' | 'fallback'> {
@@ -48,7 +48,7 @@ async function probeUnreportedPaneIdle(
 }
 
 export async function sendToReusableSession(
-  runtime: OrcaRuntimeService,
+  runtime: TopoRuntimeService,
   request: {
     automation: Automation
     run: Pick<AutomationRun, 'id'>
