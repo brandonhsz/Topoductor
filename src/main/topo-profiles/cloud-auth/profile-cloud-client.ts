@@ -2,31 +2,16 @@ import { mainSessionFetch } from '../../network/main-session-fetch'
 import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
 import { collectAuthorizedDesktopReport } from './desktop-client-report'
 import type {
-<<<<<<< HEAD:src/main/topo-profiles/cloud-auth/profile-cloud-client.ts
   TopoCloudCapabilities,
   TopoCloudOrgSummary,
   TopoProfileCloudSummary
 } from '../../../shared/topo-profiles/topo-profiles'
-import {
-  TOPO_CLOUD_TEAM_SETTINGS,
-  topoCloudTeamPolicySchema
-} from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_SETTINGS } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import { topoCloudTeamPolicySchema } from '../../../shared/topo-profiles/topo-cloud-team-policy-schema'
 import type { TopoCloudAuthConfig } from './profile-cloud-auth-config'
 import type { TopoCloudAuthorizationCode } from './profile-cloud-pkce'
 import type { TopoCloudSession } from '../cloud-session/profile-cloud-session-store'
 import type { TopoCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
-=======
-  OrcaCloudCapabilities,
-  OrcaCloudOrgSummary,
-  OrcaProfileCloudSummary
-} from '../../../shared/orca-profiles/orca-profiles'
-import { ORCA_CLOUD_TEAM_SETTINGS } from '../../../shared/orca-profiles/orca-cloud-team-policy'
-import { orcaCloudTeamPolicySchema } from '../../../shared/orca-profiles/orca-cloud-team-policy-schema'
-import type { OrcaCloudAuthConfig } from './profile-cloud-auth-config'
-import type { OrcaCloudAuthorizationCode } from './profile-cloud-pkce'
-import type { OrcaCloudSession } from '../cloud-session/profile-cloud-session-store'
-import type { OrcaCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orca-profiles/cloud-auth/profile-cloud-client.ts
 import { readWakeToken, wakeTokenRequest } from './profile-cloud-refresh-wake-token'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 

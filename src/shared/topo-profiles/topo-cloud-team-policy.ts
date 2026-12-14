@@ -1,18 +1,12 @@
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
 import type { TopoCloudCapabilities } from './topo-cloud-capabilities'
 import type { TopoProfileAuthStatus } from './topo-profiles'
+import type { TopoCloudTeamPolicy } from './topo-cloud-team-policy-schema'
 
-<<<<<<< HEAD:src/shared/topo-profiles/topo-cloud-team-policy.ts
+export type { RequiredPluginRule, TopoCloudTeamPolicy } from './topo-cloud-team-policy-schema'
+
 export const TOPO_CLOUD_TEAM_SETTINGS = 'team_settings'
 export const TOPO_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
-=======
-import type { OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
-
-export type { RequiredPluginRule, OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
-
-export const ORCA_CLOUD_TEAM_SETTINGS = 'team_settings'
-export const ORCA_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/shared/orca-profiles/orca-cloud-team-policy.ts
 
 export const TOPO_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: 'relay.use',
@@ -94,33 +88,3 @@ export function teamDisablesUpdatesFor(
   }
   return !teamRequiresMinimumUpdateFor(policy, currentVersion)
 }
-<<<<<<< HEAD:src/shared/topo-profiles/topo-cloud-team-policy.ts
-
-export const topoCloudTeamPolicySchema = lazyZodSchema(() =>
-  z.object({
-    orgIds: z.array(z.string().min(1)).min(1),
-    reportingOrgIds: z.array(z.string().min(1)).optional(),
-    internalCatalogs: z.array(pluginMarketplaceGitSourceSchema).optional(),
-    internalCatalogAttribution: z
-      .array(
-        z.object({ catalog: pluginMarketplaceGitSourceSchema, teamNames: z.array(z.string()) })
-      )
-      .optional(),
-    requiredPlugins: z.array(z.string().refine(isQualifiedPluginKey)).optional(),
-    requiredPluginRules: z.array(requiredPluginRuleSchema).optional(),
-    blockedPlugins: z.array(z.string().refine(isQualifiedPluginKey)).optional(),
-    updateChannel: z.enum(['stable', 'rc']).optional(),
-    updateDelayDays: z.number().int().min(0).max(90).optional(),
-    minimumVersion: z.string().max(64).refine(isValidAppVersion).optional(),
-    disableUpdates: z.boolean().optional(),
-    forceUpdates: z.boolean().optional(),
-    forceUpdateDelayDays: z.number().int().min(0).max(30).optional(),
-    forceUsesMemberDelay: z.boolean().optional(),
-    restartDeadlineHours: z.number().int().min(1).max(168).optional(),
-    disableTelemetry: z.boolean().optional()
-  })
-)
-
-export type TopoCloudTeamPolicy = z.infer<typeof topoCloudTeamPolicySchema>
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/shared/orca-profiles/orca-cloud-team-policy.ts

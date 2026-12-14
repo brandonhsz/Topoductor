@@ -3,16 +3,11 @@ import {
   type WorkspaceKey,
   worktreeWorkspaceKey
 } from '../../../shared/workspace/identity/workspace-scope'
-<<<<<<< HEAD
 import type { PersistedState } from '../../../shared/topo-profiles/persisted-state-types'
-import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
-=======
-import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { withCrossStoreChildKey } from '../../../shared/worktree/lineage/cross-store-lineage-records'
 import {
   workspaceSessionPartitionHostId,

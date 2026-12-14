@@ -16,7 +16,7 @@ const requiredPluginRuleSchema = lazyZodSchema(() =>
   })
 )
 
-export const orcaCloudTeamPolicySchema = lazyZodSchema(() =>
+export const topoCloudTeamPolicySchema = lazyZodSchema(() =>
   z.object({
     orgIds: z.array(z.string().min(1)).min(1),
     reportingOrgIds: z.array(z.string().min(1)).optional(),
@@ -42,4 +42,4 @@ export const orcaCloudTeamPolicySchema = lazyZodSchema(() =>
 )
 
 export type RequiredPluginRule = z.infer<typeof requiredPluginRuleSchema>
-export type OrcaCloudTeamPolicy = z.infer<typeof orcaCloudTeamPolicySchema>
+export type TopoCloudTeamPolicy = z.infer<typeof topoCloudTeamPolicySchema>

@@ -7,9 +7,10 @@ import type { TopoManagedAuthGateState } from './topo-managed-policy'
 export const TOPO_PROFILE_INDEX_SCHEMA_VERSION = 1
 export const DEFAULT_LOCAL_TOPO_PROFILE_ID = 'local-default'
 export const DEFAULT_LOCAL_TOPO_PROFILE_NAME = 'Personal'
-/** Main -> renderer push when the stored auth status changed without the renderer asking. */
-export const TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL = 'topoProfiles:authStatusChanged'
-export const TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL = 'topoProfiles:signInProgressChanged'
+export {
+  TOPO_PROFILE_AUTH_STATUS_CHANGED_CHANNEL,
+  TOPO_PROFILE_SIGN_IN_PROGRESS_CHANGED_CHANNEL
+} from './topo-profile-channels'
 const LEGACY_TOPO_BROWSER_SESSION_PARTITION_PREFIX = 'persist:topo-browser-session-'
 
 export type TopoProfileAvatar = {
