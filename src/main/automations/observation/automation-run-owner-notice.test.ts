@@ -267,8 +267,8 @@ describe('automation run owner notices', () => {
         'run-42',
         RUN_CHAT_SESSION,
         'Run rm -rf build',
-        'orca automations runs --id auto-1',
-        'orca automations cancel-run --id auto-1 --run run-42'
+        'topo automations runs --id auto-1',
+        'topo automations cancel-run --id auto-1 --run run-42'
       ]) {
         expect(sent?.body).toContain(expected)
       }
@@ -311,8 +311,8 @@ describe('automation run owner notices', () => {
         priority: 'high'
       })
       expect(quiet?.body).toContain('10 min')
-      expect(quiet?.body).toContain('orca automations runs --id auto-1')
-      expect(quiet?.body).toContain('orca automations cancel-run --id auto-1 --run run-42')
+      expect(quiet?.body).toContain('topo automations runs --id auto-1')
+      expect(quiet?.body).toContain('topo automations cancel-run --id auto-1 --run run-42')
       expect(harness.notified).toHaveLength(2)
       afterRestart.abort()
     })
@@ -446,10 +446,13 @@ describe('automation run owner notices', () => {
           }
         }
       )
-      const observation = await observer.observeCompletion('term-1', {
+      const observationPromise = observer.observeCompletion('term-1', {
         signal: new AbortController().signal,
-        run: terminalRun
+        run: terminalRun,
+        inputWaitTimeoutMs: 2_000
       })
+      await vi.advanceTimersByTimeAsync(2_000)
+      const observation = await observationPromise
       expect(observation.status).toBe('dispatch_failed')
       const mail = db.getMessageById(
         automationRunBlockedNoticeId('run-term-1', 'agent-interactive-prompt')
@@ -460,7 +463,7 @@ describe('automation run owner notices', () => {
         priority: 'high'
       })
       expect(mail?.body).toContain('agent-interactive-prompt')
-      expect(mail?.body).toContain('orca automations cancel-run --id auto-1 --run run-term-1')
+      expect(mail?.body).toContain('topo automations cancel-run --id auto-1 --run run-term-1')
       expect(notified).toEqual([{ handle: BOT_HOME_ADDRESS, type: 'escalation' }])
     })
   })

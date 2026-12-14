@@ -244,14 +244,12 @@ async function observeTerminalRun(
         ...(timeoutMs ? { timeoutMs } : {})
       })
       if (!wait.satisfied && wait.blockedReason) {
-        const waited = await waitWhileBlocked(
-          runtime,
-          handle,
-          signal,
-          wait.blockedReason,
-          inputWait
-        )
+        const blockedReason = wait.blockedReason
+        const waited = await waitWhileBlocked(runtime, handle, signal, blockedReason, inputWait)
         if ('failure' in waited) {
+          if (run && onBlocked) {
+            onBlocked(run, blockedReason, waited.failure.error)
+          }
           return {
             status: 'dispatch_failed',
             outputSnapshot: await readTerminalSnapshot(runtime, handle),
@@ -263,11 +261,7 @@ async function observeTerminalRun(
       }
       endRestoredWait(inputWait)
       if (!judged || !wait.satisfied) {
-        const observation = await buildObservation(runtime, handle, wait)
-        if (!wait.satisfied && wait.blockedReason && run && onBlocked) {
-          onBlocked(run, wait.blockedReason, observation.error ?? '')
-        }
-        return observation
+        return await buildObservation(runtime, handle, wait)
       }
       const observation = await settleIdlePane(
         runtime,
