@@ -45,7 +45,7 @@ const REMOTE_PLACEMENT_COLUMNS = everyColumnOf<RemotePlacementRow>()([
   'created_at',
   'never_sent_at',
   'send_attempt',
-  'creator_orca_session_id',
+  'creator_topo_session_id',
   'creator_pane_key',
   'creator_handle',
   'creator_turn_source',

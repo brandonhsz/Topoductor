@@ -110,7 +110,7 @@ it('resolves a cross-machine bot sender from the paired host catalog without sub
   })
 
   const crossHostSender: AgentMessageSender = {
-    party: { address: 'bot:moved on Studio Mac', terminalHandle: null, orcaSessionId: null },
+    party: { address: 'bot:moved on Studio Mac', terminalHandle: null, topoSessionId: null },
     name: 'Bot',
     bot: true,
     botId: movedBot.id,
@@ -180,7 +180,7 @@ it('resolves a cross-machine bot sender from the paired host catalog without sub
   // Non-bot rows must not subscribe to the bot catalog at all.
   const subscribeSpy = vi.spyOn(botCatalogSnapshot, 'subscribeToBotChanges')
   const plainSender: AgentMessageSender = {
-    party: { address: 'term_1 on Studio Mac', terminalHandle: null, orcaSessionId: null },
+    party: { address: 'term_1 on Studio Mac', terminalHandle: null, topoSessionId: null },
     name: 'Worker',
     host: 'Studio Mac'
   }

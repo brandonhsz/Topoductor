@@ -252,7 +252,11 @@ async function observeTerminalRun(
           inputWait
         )
         if ('failure' in waited) {
-          return await buildUnobservedObservation(runtime, handle, waited.failure)
+          return {
+            status: 'dispatch_failed',
+            outputSnapshot: await readTerminalSnapshot(runtime, handle),
+            ...waited.failure
+          }
         }
         deadlineAt += waited.waitedMs
         continue

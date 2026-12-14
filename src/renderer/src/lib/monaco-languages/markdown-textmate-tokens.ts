@@ -3,7 +3,7 @@ import type { IToken } from 'shiki/textmate'
 import type { BundledLanguageInfo } from 'shiki/types'
 import {
   MARKDOWN_THEMABLE_SCOPES,
-  MARKDOWN_TOKEN_PREFIX
+  PIERRE_TOKEN_PREFIX
 } from '../editor/appearance/plugin-monaco-token-rules'
 import { COLD_GRAMMAR_LINE_ATTEMPTS } from '../syntax-highlighting/textmate-core'
 import { loadBuiltInMarkdownRules, matchesPrefix } from './markdown-monaco-theme-rules'
@@ -26,10 +26,10 @@ function createScopeMapper(selectors: ReadonlySet<string>): (scopes: readonly st
   return (scopes) => {
     for (let index = scopes.length - 1; index >= 0; index -= 1) {
       if (matchesPrefix(selectors, scopes[index])) {
-        return `${MARKDOWN_TOKEN_PREFIX}${scopes[index]}`
+        return `${PIERRE_TOKEN_PREFIX}${scopes[index]}`
       }
     }
-    return MARKDOWN_TOKEN_PREFIX + MARKDOWN_SCOPE_NAME
+    return PIERRE_TOKEN_PREFIX + MARKDOWN_SCOPE_NAME
   }
 }
 
@@ -82,7 +82,7 @@ export async function createMarkdownTokensProvider(
   const mapScopes = createScopeMapper(
     new Set([
       ...[...darkRules, ...lightRules].map((rule) =>
-        rule.token.slice(MARKDOWN_TOKEN_PREFIX.length)
+        rule.token.slice(PIERRE_TOKEN_PREFIX.length)
       ),
       ...MARKDOWN_THEMABLE_SCOPES
     ])
