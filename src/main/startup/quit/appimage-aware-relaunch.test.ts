@@ -36,7 +36,7 @@ vi.mock('@topo/process-host', async (importActual) => {
   return { spawnProcess }
 })
 
-const MOUNT = '/tmp/.mount_orcaAbc'
+const MOUNT = '/tmp/.mount_topoAbc'
 const original = {
   platform: process.platform,
   execPath: process.execPath,
@@ -54,7 +54,7 @@ function simulate(platform: NodeJS.Platform, execPath: string, env: NodeJS.Proce
 beforeEach(() => {
   relaunch.mockReset()
   spawnProcess.mockClear()
-  scratch = mkdtempSync(join(tmpdir(), 'orca-appimage-relaunch-'))
+  scratch = mkdtempSync(join(tmpdir(), 'topo-appimage-relaunch-'))
 })
 
 afterEach(() => {
@@ -79,17 +79,17 @@ const keepsElectronRelaunch: [
   NodeJS.ProcessEnv,
   Electron.RelaunchOptions?
 ][] = [
-  ['an extract-and-run copy', 'linux', '/tmp/appimage_extracted_abc/orca-ide', {}],
-  ['a deb install', 'linux', '/opt/Orca/orca-ide', {}],
-  ['a mount without APPIMAGE', 'linux', `${MOUNT}/orca-ide`, { APPIMAGE: '' }],
-  ['a caller execPath', 'linux', `${MOUNT}/orca-ide`, {}, { execPath: '/opt/Orca/orca-ide' }],
-  ['macOS', 'darwin', `${MOUNT}/orca-ide`, {}]
+  ['an extract-and-run copy', 'linux', '/tmp/appimage_extracted_abc/topo-ide', {}],
+  ['a deb install', 'linux', '/opt/Topo/topo-ide', {}],
+  ['a mount without APPIMAGE', 'linux', `${MOUNT}/topo-ide`, { APPIMAGE: '' }],
+  ['a caller execPath', 'linux', `${MOUNT}/topo-ide`, {}, { execPath: '/opt/Topo/topo-ide' }],
+  ['macOS', 'darwin', `${MOUNT}/topo-ide`, {}]
 ]
 
 it.each(keepsElectronRelaunch)(
   'keeps app.relaunch for %s',
   (_, platform, execPath, env, options) => {
-    simulate(platform, execPath, { APPIMAGE: '/home/u/orca.AppImage', ...env })
+    simulate(platform, execPath, { APPIMAGE: '/home/u/topo.AppImage', ...env })
     relaunch.mockReturnValue(false)
 
     expect(appImageAwareRelaunch(options)).toBe(false)
@@ -105,11 +105,11 @@ describe.skipIf(process.platform === 'win32')('FUSE-mounted AppImage', () => {
   let fdClosingExec = ''
 
   beforeEach(() => {
-    appImage = join(scratch, 'orca.AppImage')
+    appImage = join(scratch, 'topo.AppImage')
     output = join(scratch, 'relaunched')
-    // Stands in for orca-provider-exec, which execs its command in place without inherited fds.
+    // Stands in for topo-provider-exec, which execs its command in place without inherited fds.
     mkdirSync(join(scratch, 'bin'))
-    fdClosingExec = join(scratch, 'bin', 'orca-provider-exec')
+    fdClosingExec = join(scratch, 'bin', 'topo-provider-exec')
     Object.defineProperty(process, 'resourcesPath', { value: scratch, configurable: true })
     writeFileSync(
       appImage,
@@ -121,7 +121,7 @@ describe.skipIf(process.platform === 'win32')('FUSE-mounted AppImage', () => {
     )
     chmodSync(appImage, 0o755)
     chmodSync(fdClosingExec, 0o755)
-    simulate('linux', `${MOUNT}/orca-ide`, {
+    simulate('linux', `${MOUNT}/topo-ide`, {
       APPIMAGE: appImage,
       APPDIR: MOUNT,
       PATH: `${MOUNT}/usr/bin:/usr/bin:/bin`
