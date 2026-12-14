@@ -550,14 +550,10 @@ importers:
         version: 3.0.2
       monaco-editor:
         specifier: ^0.55.1
-<<<<<<< HEAD
         version: 0.55.1(patch_hash=0d6e07474b92e097be60b0ebb97e594847d2a9494d47621f4e69397cc93e11bd)
-=======
-        version: 0.55.1(patch_hash=53b71f7d8a7c00b76ffdb73ce83d18e31692f193f5fafa6a390e48f5b3fdd636)
       monaco-vim:
         specifier: ^0.4.4
-        version: 0.4.4(monaco-editor@0.55.1(patch_hash=53b71f7d8a7c00b76ffdb73ce83d18e31692f193f5fafa6a390e48f5b3fdd636))
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+        version: 0.4.4(monaco-editor@0.55.1(patch_hash=0d6e07474b92e097be60b0ebb97e594847d2a9494d47621f4e69397cc93e11bd))
       node-gyp:
         specifier: 12.4.0
         version: 12.4.0
@@ -13549,9 +13545,9 @@ snapshots:
       dompurify: 3.5.1
       marked: 14.0.0
 
-  monaco-vim@0.4.4(monaco-editor@0.55.1(patch_hash=53b71f7d8a7c00b76ffdb73ce83d18e31692f193f5fafa6a390e48f5b3fdd636)):
+  monaco-vim@0.4.4(monaco-editor@0.55.1(patch_hash=0d6e07474b92e097be60b0ebb97e594847d2a9494d47621f4e69397cc93e11bd)):
     dependencies:
-      monaco-editor: 0.55.1(patch_hash=53b71f7d8a7c00b76ffdb73ce83d18e31692f193f5fafa6a390e48f5b3fdd636)
+      monaco-editor: 0.55.1(patch_hash=0d6e07474b92e097be60b0ebb97e594847d2a9494d47621f4e69397cc93e11bd)
 
   ms@2.1.3: {}
 
