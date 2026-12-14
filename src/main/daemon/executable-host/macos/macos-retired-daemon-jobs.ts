@@ -1,10 +1,6 @@
-<<<<<<< HEAD
-import { runProcess } from '@topo/process-host'
-=======
 import { join } from 'node:path'
-import { runProcess } from '@orca/process-host'
+import { runProcess } from '@topo/process-host'
 import { resolveDaemonUnixSocketPath } from '../../endpoint/publication/daemon-socket-endpoint-path'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import {
   getDaemonPidPath,
   getDaemonSocketPath,

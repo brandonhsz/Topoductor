@@ -2,12 +2,8 @@ import { win32 } from 'node:path'
 import {
   isBareWindowsExecutable,
   resolveWindowsPathExecutableIfPresent
-<<<<<<< HEAD
 } from '@topo/process-host/windows-path-executable'
-=======
-} from '@orca/process-host/windows-path-executable'
-import { windowsSystemRoot } from '@orca/process-host/windows-system-binary'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+import { windowsSystemRoot } from '@topo/process-host/windows-system-binary'
 
 /** Absolute path because service-launched Electron can omit System32 from PATH.
  * Blank or relative roots would resolve System32 binaries against the cwd. */

@@ -84,16 +84,10 @@ export function getTopoUserDataPath(): string {
     return join(homedir(), 'Library', 'Application Support', 'topo')
   }
   if (process.platform === 'win32') {
-<<<<<<< HEAD
-    return join(process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'), 'topo')
-  }
-  return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'topo')
-=======
-    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orca')
+    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'topo')
   }
   const xdgConfigHome = process.env.XDG_CONFIG_HOME
-  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orca')
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'topo')
 }
 
 export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {
@@ -214,7 +208,7 @@ function linkSystemCodexResource(
   }
 }
 
-// `codex login` installs its regenerable skills/.system into a new home before Orca links the user's skills.
+// `codex login` installs its regenerable skills/.system into a new home before Topo links the user's skills.
 function holdsOnlyCodexSystemSkills(skillsPath: string): boolean {
   const listing = observe(() => readdirSync(skillsPath, { withFileTypes: true }))
   if (listing.kind !== 'present' || listing.value.length !== 1) {

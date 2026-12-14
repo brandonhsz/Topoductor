@@ -1,13 +1,7 @@
 /** Outside callers require linger: logout can stop the user manager while their own cgroup survives (#24201). */
-<<<<<<< HEAD
-import { readFileSync } from 'node:fs'
-import { runProcessSync } from '@topo/process-host'
-import type { ProcessResult } from '@topo/process-host/process-spec'
-=======
 import { readFile } from 'node:fs/promises'
-import { runProcess } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+import { runProcess } from '@topo/process-host'
+import type { ProcessResult } from '@topo/process-host/process-spec'
 
 const LINGER_PROBE_TIMEOUT_MS = 2_000
 

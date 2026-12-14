@@ -6,7 +6,7 @@ import { promisify } from 'node:util'
 import {
   windowsPowerShellPath,
   windowsSystem32Binary
-} from '@orca/process-host/windows-system-binary'
+} from '@topo/process-host/windows-system-binary'
 
 const runtimeHostIdentity = `runtime:${randomUUID()}`
 const runtimeProcessIdentity = `runtime:${randomUUID()}`

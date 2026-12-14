@@ -26,16 +26,10 @@ import { readOpenCodeDatabase } from '../opencode/sqlite/session-scanner-opencod
 import type { DecodedSessionMessage } from '../../transcripts/session-decoded-message'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
-<<<<<<< HEAD:src/main/ai-vault/scanners/topo-journal/session-scanner-topo-journal-sqlite-read.ts
   resolveTopoJournalRecordCwd,
   type TopoJournalCaptureValue
 } from './topo-journal-sqlite-protocol'
-=======
-  resolveOrcaJournalRecordCwd,
-  type OrcaJournalCaptureValue
-} from './orca-journal-sqlite-protocol'
-import { decodeStoredJournalMessage } from './session-scanner-orca-journal-message-decode'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-read.ts
+import { decodeStoredJournalMessage } from './session-scanner-topo-journal-message-decode'
 
 const PREVIEW_TURNS = 12
 const VISIBLE_MESSAGE_WHERE =
@@ -61,66 +55,6 @@ function latestContextClearSequence(
   return typeof seq === 'number' ? seq : null
 }
 
-<<<<<<< HEAD:src/main/ai-vault/scanners/topo-journal/session-scanner-topo-journal-sqlite-read.ts
-function decodeStoredJournalMessage(
-  db: SyncDatabase,
-  hasTailTable: boolean,
-  topoSessionId: string,
-  epoch: string,
-  raw: unknown
-): DecodedSessionMessage | null {
-  if (typeof raw !== 'string') {
-    return null
-  }
-  let parsed: unknown
-  try {
-    parsed = JSON.parse(raw)
-  } catch {
-    return null
-  }
-  const record = asRecord(parsed)
-  const body = record ? asRecord(record.body) : null
-  if (
-    !record ||
-    !body ||
-    typeof record.itemId !== 'string' ||
-    typeof record.revision !== 'number' ||
-    typeof record.observedAt !== 'number' ||
-    body.kind !== 'message' ||
-    (body.role !== 'user' && body.role !== 'assistant') ||
-    !Array.isArray(body.blocks)
-  ) {
-    return null
-  }
-  const texts: string[] = []
-  for (const entry of body.blocks) {
-    const block = asRecord(entry)
-    if (block?.type === 'text' && typeof block.text === 'string') {
-      texts.push(block.text)
-    }
-  }
-  if (hasTailTable && body.role === 'assistant' && texts.length === 1) {
-    const tailRows = db
-      .prepare(
-        `SELECT text FROM journal_text_tail
-         WHERE session_id = ? AND epoch = ? AND item_id = ? AND seq > ? ORDER BY seq ASC`
-      )
-      .all(topoSessionId, epoch, record.itemId, record.revision)
-    const suffix = tailRows.map((row) => String(asRecord(row)?.text ?? '')).join('')
-    if (suffix) {
-      texts[0] = `${texts[0]}${suffix}`
-    }
-  }
-  const blocks: DecodedSessionBlock[] = texts
-    .filter((text) => text.length > 0)
-    .map((text) => ({ kind: 'text', text }))
-  return blocks.length > 0
-    ? { role: body.role, blocks, timestamp: timestampIso(record.observedAt) }
-    : null
-}
-
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-read.ts
 function decodedTextParts(message: DecodedSessionMessage): string[] {
   return message.blocks.flatMap((block) => (block.kind === 'text' ? [block.text] : []))
 }
@@ -226,10 +160,6 @@ function readTopoJournalSessionSync(
       accumulator.messageCount = includeAll ? 0 : messageCount
 
       const hasTailTable = tableExists(db, 'journal_text_tail')
-<<<<<<< HEAD:src/main/ai-vault/scanners/topo-journal/session-scanner-topo-journal-sqlite-read.ts
-      const decodeRow = (payloadJson: unknown): DecodedSessionMessage | null =>
-        decodeStoredJournalMessage(db, hasTailTable, args.topoSessionId, epoch, payloadJson)
-=======
       // Skip empty tail reads only for the exact item in the message snapshot.
       const projection = hasTailTable
         ? `payload_json, CASE WHEN message_role = 'assistant' AND NOT EXISTS (
@@ -238,8 +168,7 @@ function readTopoJournalSessionSync(
            ) THEN item_id END AS no_tail_id`
         : 'payload_json'
       const decodeRow = (row: unknown): DecodedSessionMessage | null =>
-        decodeStoredJournalMessage(db, hasTailTable, args.orcaSessionId, epoch, asRecord(row))
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-read.ts
+        decodeStoredJournalMessage(db, hasTailTable, args.topoSessionId, epoch, asRecord(row))
 
       if (includeAll) {
         const rows = timedSqliteStatement(args.onSnapshot, () =>

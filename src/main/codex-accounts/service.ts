@@ -1,12 +1,6 @@
-<<<<<<< HEAD
-import { execFileSync, spawn } from 'node:child_process'
+import { spawn } from 'node:child_process'
 import { windowsSystem32Binary } from '@topo/process-host/windows-system-binary'
 import { assertWslDistroAllowed } from '@topo/process-host/wsl-distro-allowlist'
-=======
-import { spawn } from 'node:child_process'
-import { windowsSystem32Binary } from '@orca/process-host/windows-system-binary'
-import { assertWslDistroAllowed } from '@orca/process-host/wsl-distro-allowlist'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import type { WindowsHostInteractiveLoginSpawn } from '../providers/shell-launch/windows/windows-interactive-login-spawn'
 import type { CodexRateLimitAccountsState } from '../../shared/agent-accounts/managed-account-types'
 import type { CodexRateLimitResetResult } from '../../shared/agent-usage/rate-limits/rate-limit-types'

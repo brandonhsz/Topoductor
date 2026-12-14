@@ -40,7 +40,7 @@ function windowsUserPathWriteScript(value: string, expandable: boolean): string 
   return [
     "$ErrorActionPreference = 'Stop'",
     `[Microsoft.Win32.Registry]::SetValue('HKEY_CURRENT_USER\\Environment', 'Path', ${quoted}, [Microsoft.Win32.RegistryValueKind]::ExpandString)`,
-    "[Environment]::SetEnvironmentVariable('OrcaUserPathBroadcast', $null, 'User')"
+    "[Environment]::SetEnvironmentVariable('TopoUserPathBroadcast', $null, 'User')"
   ].join('; ')
 }
 

@@ -1,7 +1,7 @@
 import os from 'node:os'
 import type * as pty from 'node-pty'
 import { createRequire } from 'node:module'
-import { windowsComSpec } from '@orca/process-host/windows-system-binary'
+import { windowsComSpec } from '@topo/process-host/windows-system-binary'
 import { assignHostProcessToKillOnCloseJob } from '../../windows/windows-pty-job'
 import { spawnWithSystemConptyFallback } from '../../windows/bundled-conpty-fallback'
 import {

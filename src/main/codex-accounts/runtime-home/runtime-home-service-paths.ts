@@ -45,19 +45,8 @@ export abstract class CodexRuntimeHomePaths extends CodexRuntimeHomeState {
       }
       return {
         kind: 'ready',
-        homePath: join(getOrcaUserDataPath(), 'codex-runtime-home', 'home')
+        homePath: join(getTopoUserDataPath(), 'codex-runtime-home', 'home')
       }
-<<<<<<< HEAD
-      return { kind: 'ready', homePath: resolved.kind === 'owned' ? resolved.homePath : null }
-    }
-    if (this.isHostSystemDefaultRealHomeSelected()) {
-      return { kind: 'ready', homePath: null }
-    }
-    return {
-      kind: 'ready',
-      homePath: join(getTopoUserDataPath(), 'codex-runtime-home', 'home')
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     }
     return { kind: 'unavailable' }
   }

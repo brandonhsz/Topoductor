@@ -240,13 +240,6 @@ export async function importTerminalHostHandover(
         }
       })
     }
-<<<<<<< HEAD
-    access.onAdoptedSessionsAdded?.(adoptedForGate.filter((e) => access.sessions.has(e.sessionId)))
-    // Drain every byte and exit event buffered by topo-terminal-host during the handover window.
-    await rustClient.resumeStream()
-    await commitDetachedRustPtyHostOwnership()
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   } catch (error) {
     console.warn('[daemon] Failed reading handover bundle after claim:', error)
   } finally {
@@ -257,7 +250,7 @@ export async function importTerminalHostHandover(
   } catch (error) {
     console.warn('[daemon] Failed to notify adopted handover sessions:', error)
   }
-  // Drain every byte and exit event buffered by orca-terminal-host during the handover window.
+  // Drain every byte and exit event buffered by topo-terminal-host during the handover window.
   try {
     await rustClient.resumeStream()
   } catch (firstError) {

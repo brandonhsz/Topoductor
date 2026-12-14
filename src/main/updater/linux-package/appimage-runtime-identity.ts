@@ -7,12 +7,7 @@ import {
   type AppImageDescriptor
 } from './appimage-descriptor'
 
-<<<<<<< HEAD
-const APPIMAGE_HEADER_LENGTH = 11
 const TOPO_PACKAGE_MARKER_MAX_BYTES = 1_024
-=======
-const ORCA_PACKAGE_MARKER_MAX_BYTES = 1_024
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 const PACKAGE_TYPE_MARKER_MAX_BYTES = 32
 
 export type AppImageRuntimeIdentity = {

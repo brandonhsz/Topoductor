@@ -15,13 +15,8 @@ describe('Windows CLI PATH registration with quoted entries', () => {
       mkdirSync(binDir, { recursive: true })
       writeFileSync(join(binDir, 'topo.exe'), 'stub')
 
-<<<<<<< HEAD
       let registryPath = `"%LOCALAPPDATA%\\Programs\\topo\\resources\\bin\\";C:\\Tools`
-      const written: string[] = []
-=======
-      let registryPath = `"%LOCALAPPDATA%\\Programs\\orca\\resources\\bin\\";C:\\Tools`
       const written: [string, boolean][] = []
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
       const installer = new CliInstaller({
         platform: 'win32',
         isPackaged: true,

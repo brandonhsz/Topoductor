@@ -109,13 +109,8 @@ describe('daemon command arguments', () => {
     ).toThrow(/together/)
   })
 
-<<<<<<< HEAD
-  it('derives the Linux cross-protocol handover gate from host and daemon cgroups and declines same-protocol', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'topo-handover-gate-'))
-=======
   it('derives the Linux handover gate from host and daemon cgroups for both cross-protocol and same-protocol', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'orca-handover-gate-'))
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    const dir = mkdtempSync(join(tmpdir(), 'topo-handover-gate-'))
     try {
       const runtimeDir = join(dir, 'runtime')
       const procRoot = join(dir, 'proc')
@@ -167,11 +162,7 @@ describe('daemon command arguments', () => {
         })
       ).toMatch(/daemon scope/)
 
-<<<<<<< HEAD
-      // Host in its own topo-terminal-host-* scope -> allowed.
-=======
-      // Host in its own orca-terminal-host-* scope -> allowed for both same-protocol and cross-protocol.
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+      // Host in its own topo-terminal-host-* scope -> allowed for both same-protocol and cross-protocol.
       writeFileSync(
         join(procRoot, '4242', 'cgroup'),
         '0::/user.slice/user-1000.slice/user@1000.service/topo-terminal-host-abc.scope\n'

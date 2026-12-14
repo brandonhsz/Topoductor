@@ -1,5 +1,5 @@
 import { execFile } from 'node:child_process'
-import { windowsPowerShellPath, windowsSystemRoot } from '@orca/process-host/windows-system-binary'
+import { windowsPowerShellPath, windowsSystemRoot } from '@topo/process-host/windows-system-binary'
 import type {
   WindowsMobileFirewallRepairResult,
   WindowsMobileFirewallStatus,

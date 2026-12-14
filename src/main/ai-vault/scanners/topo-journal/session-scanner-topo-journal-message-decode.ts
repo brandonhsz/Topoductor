@@ -9,7 +9,7 @@ import type {
 export function decodeStoredJournalMessage(
   db: SyncDatabase,
   hasTailTable: boolean,
-  orcaSessionId: string,
+  topoSessionId: string,
   epoch: string,
   row: Record<string, unknown> | null
 ): DecodedSessionMessage | null {
@@ -55,7 +55,7 @@ export function decodeStoredJournalMessage(
         `SELECT text FROM journal_text_tail
          WHERE session_id = ? AND epoch = ? AND item_id = ? AND seq > ? ORDER BY seq ASC`
       )
-      .all(orcaSessionId, epoch, record.itemId, record.revision)
+      .all(topoSessionId, epoch, record.itemId, record.revision)
     const suffix = tailRows.map((row) => String(asRecord(row)?.text ?? '')).join('')
     if (suffix) {
       texts[0] = `${texts[0]}${suffix}`

@@ -2,13 +2,8 @@
 import { existsSync, readFileSync, statSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-<<<<<<< HEAD
-import { runProcessSync } from '@topo/process-host'
+import { runProcess } from '@topo/process-host'
 import type { ProcessResult } from '@topo/process-host/process-spec'
-=======
-import { runProcess } from '@orca/process-host'
-import type { ProcessResult } from '@orca/process-host/process-spec'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { removeChromiumDisabledSessionBus } from '../../pty/shell-startup/chromium-session-bus-env'
 import { cgroupPathFromProcLine, userManagerOutlivesCaller } from './daemon-user-manager-lifetime'
 

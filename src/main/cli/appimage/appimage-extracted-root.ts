@@ -2,10 +2,6 @@ import { lstatSync, readlinkSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, rmdir, writeFile } from 'node:fs/promises'
 import { homedir } from 'node:os'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
-<<<<<<< HEAD
-import { runProcess } from '@topo/process-host'
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { resolveCachedAppImagePayloadRoot } from './appimage-cache-layout'
 import { removeExtractedAppImagePayload } from './appimage-payload-removal'
 import { LINUX_CLI_COMMAND_NAME } from '../packaged-assets/bundled-cli-launcher-path'

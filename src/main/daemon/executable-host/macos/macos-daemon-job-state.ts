@@ -1,10 +1,6 @@
 import { setTimeout as delay } from 'node:timers/promises'
-<<<<<<< HEAD
 import { runProcess } from '@topo/process-host'
-=======
-import { runProcess } from '@orca/process-host'
 import { macDaemonJobLabel } from './macos-daemon-job-label'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 const JOB_REMOVAL_TIMEOUT_MS = 3_000
 const JOB_REMOVAL_POLL_MS = 50

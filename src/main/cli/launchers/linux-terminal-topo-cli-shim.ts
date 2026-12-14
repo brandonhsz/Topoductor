@@ -13,16 +13,11 @@ import {
   removeAppImageLegacyLiveEndpoint
 } from '../appimage/appimage-stable-launcher'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
-<<<<<<< HEAD:src/main/cli/launchers/linux-terminal-topo-cli-shim.ts
-import { getBundledLauncherPath } from '../packaged-assets/bundled-cli-launcher-path'
-import { buildBareTopoCliScript } from './linux-bare-topo-dispatcher'
-=======
 import {
   getBundledLauncherPath,
   LINUX_CLI_COMMAND_NAME
 } from '../packaged-assets/bundled-cli-launcher-path'
-import { buildBareOrcaCliScript } from './linux-bare-orca-dispatcher'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/cli/launchers/linux-terminal-orca-cli-shim.ts
+import { buildBareTopoCliScript } from './linux-bare-topo-dispatcher'
 import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
 
 const SHIM_DIR_NAME = 'linux-topo-cli-shim'
@@ -176,23 +171,19 @@ function ensureShimForLauncher(userDataPath: string, launcherPath: string): stri
   return ensureShimForScript(userDataPath, script)
 }
 
-// Delegating keeps the alias current even after a downgrade to a build that only rewrites `orca`.
-const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/orca" "$@"\n'
+// Delegating keeps the alias current even after a downgrade to a build that only rewrites `topo`.
+const ALIAS_SCRIPT = '#!/usr/bin/env bash\nexec "${0%/*}/topo" "$@"\n'
 // Per-process memo keeps steady-state spawns at one read and one chmod.
 let verifiedAliasPath: string | null = null
 
 function ensureShimForScript(userDataPath: string, script: string): string | null {
   const shimDir = join(userDataPath, SHIM_DIR_NAME)
-<<<<<<< HEAD:src/main/cli/launchers/linux-terminal-topo-cli-shim.ts
-  const shimPath = join(shimDir, 'topo')
-=======
-  // Desktop launches advertise `orca-ide`; inside an AppImage that name is also the Electron binary.
+  // Desktop launches advertise `topo-ide`; inside an AppImage that name is also the Electron binary.
   const aliasPath = join(shimDir, LINUX_CLI_COMMAND_NAME)
   const shims: [string, string][] = [
-    [join(shimDir, 'orca'), script],
+    [join(shimDir, 'topo'), script],
     [aliasPath, ALIAS_SCRIPT]
   ]
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/cli/launchers/linux-terminal-orca-cli-shim.ts
   try {
     for (const [shimPath, content] of shims) {
       if (shimPath === verifiedAliasPath) {
@@ -202,7 +193,7 @@ function ensureShimForScript(userDataPath: string, script: string): string | nul
         mkdirSync(shimDir, { recursive: true })
         // Bash reads scripts incrementally; an in-place rewrite can run a half-old, half-new shim.
         writeFileAtomically(shimPath, content, { mode: 0o755 })
-        // A rewritten `orca` can mean the dir was recreated, so the alias needs a fresh check too.
+        // A rewritten `topo` can mean the dir was recreated, so the alias needs a fresh check too.
         verifiedAliasPath = null
       }
       chmodSync(shimPath, 0o755)
