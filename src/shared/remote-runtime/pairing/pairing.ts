@@ -109,9 +109,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return { ok: false, reason: 'extra-text-or-quotes' }
   }
 
-  const isOrcaUrl = trimmed.toLowerCase().startsWith('orca://')
+  const isPairingUrl = hasPairingUrlScheme(trimmed)
   let code: string
-  if (isOrcaUrl) {
+  if (isPairingUrl) {
     const extracted = extractPairingCodeFromUrl(trimmed)
     if (!extracted) {
       return { ok: false, reason: 'invalid-input' }
@@ -128,7 +128,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return {
       ok: false,
       reason:
-        isOrcaUrl || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(code) ? 'whitespace-in-code' : 'invalid-input'
+        isPairingUrl || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(code)
+          ? 'whitespace-in-code'
+          : 'invalid-input'
     }
   }
 
@@ -139,7 +141,9 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
     return {
       ok: false,
       reason:
-        isOrcaUrl || /^eyJ[A-Za-z0-9+/_-]+={0,2}$/.test(code) ? 'incomplete-code' : 'invalid-input'
+        isPairingUrl || /^eyJ[A-Za-z0-9+/_-]+={0,2}$/.test(code)
+          ? 'incomplete-code'
+          : 'invalid-input'
     }
   }
 
@@ -151,7 +155,7 @@ export function parsePairingCodeDetailed(input: string): ParsePairingCodeDetaile
   } catch {
     return {
       ok: false,
-      reason: isOrcaUrl || json.trimStart().startsWith('{') ? 'incomplete-code' : 'invalid-input'
+      reason: isPairingUrl || json.trimStart().startsWith('{') ? 'incomplete-code' : 'invalid-input'
     }
   }
 
@@ -176,7 +180,10 @@ function stripOuterWrappers(value: string): string {
 
 function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const lower = trimmed.toLowerCase()
-  const pairIndex = lower.indexOf('orca://pair')
+  const schemeIndices = ['topo://pair', 'orca://pair']
+    .map((scheme) => lower.indexOf(scheme))
+    .filter((index) => index >= 0)
+  const pairIndex = schemeIndices.length ? Math.min(...schemeIndices) : -1
   if (pairIndex > 0) {
     return true
   }
@@ -186,7 +193,7 @@ function hasSurroundingQuotesOrExtraText(trimmed: string): boolean {
   const unwrapped = stripOuterWrappers(trimmed).trim()
   if (
     unwrapped !== trimmed &&
-    (unwrapped.toLowerCase().startsWith('orca://') || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
+    (hasPairingUrlScheme(unwrapped) || /^eyJ[A-Za-z0-9+/_-]{8,}/.test(unwrapped))
   ) {
     return true
   }
