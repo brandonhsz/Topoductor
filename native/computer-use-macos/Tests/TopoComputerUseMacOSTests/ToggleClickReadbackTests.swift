@@ -1,4 +1,4 @@
-@testable import OrcaComputerUseMacOSCore
+@testable import TopoComputerUseMacOSCore
 import XCTest
 
 private struct FakeToggles: ToggleClickAccessibility {
