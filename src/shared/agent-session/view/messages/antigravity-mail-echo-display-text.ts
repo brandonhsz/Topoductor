@@ -5,15 +5,9 @@ import { isQuietBotResult, stripQuietBotMarker } from '../../../bot-quiet-result
 import { collapseRepeatedReplyPrefixes } from '../../../orchestration/mailbox/reply-subject'
 import type { AgentJournalRenderItem } from '../../journal/agent-session-journal-types'
 import {
-<<<<<<< HEAD
-  legacyAntigravityStepText,
+  antigravityAssistantMessageText,
   stripAntigravityTopoContextPrefix
 } from './antigravity-topo-context-prefix'
-=======
-  antigravityAssistantMessageText,
-  stripAntigravityOrcaContextPrefix
-} from './antigravity-orca-context-prefix'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 const REQUEST_OPEN = '<USER_REQUEST>'
 const REQUEST_CLOSE = '</USER_REQUEST>'

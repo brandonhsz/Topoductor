@@ -48,12 +48,8 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   botFolderMissing: "The bot's folder is no longer available.",
   botPaused: '{{bot}} is paused, so Topo skipped this run.',
   earlierRunQueued:
-<<<<<<< HEAD
     'An earlier scheduled run was still waiting to start, so Topo skipped this one.',
-=======
-    'An earlier scheduled run was still waiting to start, so Orca skipped this one.',
   sessionBusy: 'Session busy',
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   precheckDidNotExit: 'Precheck did not exit within {{seconds}} s.',
   newWorkspaceDidNotStart: 'The new workspace and its agent did not start within {{seconds}} s.',
   chatDidNotTakeRun: "The agent's chat did not take this run within {{seconds}} s.",

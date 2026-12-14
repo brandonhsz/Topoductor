@@ -6,18 +6,6 @@ type OriginalManagedDataAccountEnv = {
   inlineAuthReference?: string
 }
 
-<<<<<<< HEAD
-const originalEnvironment = lazyZodSchema(() =>
-  z.object({
-    XDG_DATA_HOME: z.string().nullable(),
-    XDG_STATE_HOME: z.string().nullable(),
-    OPENCODE_AUTH_CONTENT: z.string().nullable(),
-    OPENCODE_DB: z.string().nullable(),
-    inlineAuthReference: z.uuid().optional()
-  })
-)
-const ORIGINAL_ENV = 'TOPO_DATA_ACCOUNT_ORIGINAL_ENV'
-=======
 // Preserve z.uuid() semantics for previously captured auth references.
 const UUID_RE =
   /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/
@@ -55,8 +43,7 @@ function parseOriginalEnvironment(value: unknown): OriginalManagedDataAccountEnv
     ...(ref !== undefined ? { inlineAuthReference: ref } : {})
   }
 }
-const ORIGINAL_ENV = 'ORCA_DATA_ACCOUNT_ORIGINAL_ENV'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+const ORIGINAL_ENV = 'TOPO_DATA_ACCOUNT_ORIGINAL_ENV'
 export const MANAGED_DATA_ACCOUNT_BASELINE_ENV_KEYS = [
   'XDG_DATA_HOME',
   'XDG_STATE_HOME',

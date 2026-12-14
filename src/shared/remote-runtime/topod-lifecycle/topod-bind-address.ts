@@ -1,17 +1,11 @@
 // SSH forwarding needs only loopback; network exposure must be an explicit operator choice.
 import { BlockList, isIP } from 'node:net'
 
-<<<<<<< HEAD:src/shared/remote-runtime/topod-lifecycle/topod-bind-address.ts
 export const TOPOD_LOOPBACK_BIND_HOST = '127.0.0.1'
-const ALL_INTERFACES_V4 = '0.0.0.0'
-const ALL_INTERFACES_V6 = '::'
-=======
-export const ORCAD_LOOPBACK_BIND_HOST = '127.0.0.1'
 
 const LOOPBACK_ADDRESSES = new BlockList()
 LOOPBACK_ADDRESSES.addSubnet('127.0.0.0', 8, 'ipv4')
 LOOPBACK_ADDRESSES.addAddress('::1', 'ipv6')
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/shared/remote-runtime/orcad-lifecycle/orcad-bind-address.ts
 
 export class TopodBindAddressError extends Error {
   readonly code = 'topod_invalid_bind_address'
@@ -46,7 +40,7 @@ export function resolveTopodBindHost(raw?: string): string {
 
 /** BlockList canonicalizes literals, so expanded IPv6 and IPv4-mapped spellings of loopback match too. */
 export function isLoopbackBindHost(host: string): boolean {
-  // orcad validates the raw flag before resolveOrcadBindHost maps 'localhost' to 127.0.0.1.
+  // topod validates the raw flag before resolveTopodBindHost maps 'localhost' to 127.0.0.1.
   const value = host.trim()
   if (value.toLowerCase() === 'localhost') {
     return true

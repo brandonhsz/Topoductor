@@ -125,17 +125,12 @@ export function selectBotRowLine<R>(
       // First, so Home Chat wins a tie.
       candidates.unshift({ row, place: null, paneKey })
     } else if (link) {
-<<<<<<< HEAD
       // A turn begun in Topo (typed, another chat's mail, an automation) is not the thread's, as Slack agrees.
-      candidates.push({ row, place: link.lastTurn === 'conversation' ? threadPlace(link) : null })
-=======
-      // A turn begun in Orca (typed, another chat's mail, an automation) is not the thread's, as Slack agrees.
       candidates.push({
         row,
         place: link.lastTurn === 'conversation' ? threadPlace(link) : null,
         paneKey
       })
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     } else if (sideChat) {
       candidates.push({ row, place: { source: null, label: sideChat.title }, paneKey })
     } else {

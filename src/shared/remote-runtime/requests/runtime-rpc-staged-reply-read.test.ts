@@ -88,5 +88,5 @@ it('refuses a staged reply that exceeds the staged reply token budget', async ()
         _meta: { runtimeId: 'rt' }
       })
     )
-  ).rejects.toThrow('Remote Orca runtime returned an invalid staged reply.')
+  ).rejects.toThrow('Remote Topo runtime returned an invalid staged reply.')
 })

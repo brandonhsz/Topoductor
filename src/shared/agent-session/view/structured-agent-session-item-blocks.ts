@@ -6,13 +6,8 @@ import {
 import type { NativeChatBlock, NativeChatMessage } from '../../native-chat/native-chat-types'
 import { agentJournalToolCallLifecycle } from '../journal/agent-journal-tool-call-lifecycle'
 import { connectorMessageShown } from '../../connector-asker-prompt'
-<<<<<<< HEAD
-import { antigravityMailEchoDisplayText } from './messages/antigravity-mail-echo-display-text'
-import { antigravityUserDisplayText } from './messages/antigravity-topo-context-prefix'
-=======
 import { antigravityAssistantEchoDisplayText } from './messages/antigravity-task-notice-echo-display-text'
-import { antigravityUserDisplayText } from './messages/antigravity-orca-context-prefix'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+import { antigravityUserDisplayText } from './messages/antigravity-topo-context-prefix'
 import { codexHeartbeatDisplayText } from './messages/codex-heartbeat-display-text'
 import { structuredAgentSessionStatusBlock } from './structured-agent-session-status-block'
 import {
