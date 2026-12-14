@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { PushDispatcher } from './push-dispatcher.js'
 import type { PushDeviceRegistration } from '../devices/device-registry-store.js'
 import type { PushDelivery } from './push-delivery-message.js'
+import type { WebPushDevice } from '../providers/webpush/web-push-client.js'
 
 const DELIVERY: PushDelivery = {
   expiresAt: Date.now() + 60_000,
@@ -45,7 +46,7 @@ describe('PushDispatcher web push routing', () => {
     const dispatcher = new PushDispatcher({
       devices: devices as never,
       webPush: {
-        send: async (_delivery, subscription) => {
+        send: async (_delivery: PushDelivery, subscription: WebPushDevice) => {
           sentWith = subscription
           return { status: 'sent' }
         }

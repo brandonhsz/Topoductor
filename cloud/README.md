@@ -27,8 +27,8 @@ the validation required before rolling out the updated images and host pins.
   and invoke rights only, never those mutation permissions.
 - `apps/push` and `packages/push-contract`: the mobile push gateway that holds
   the APNs key and sends to phones and browsers through APNs, FCM and Web Push,
-  and its wire contract. Deployment is self-hosted on Cloudflare Containers,
-  configured entirely from this directory — see "Single-owner push gateway" below.
+  and its wire contract. Deployment is self-hosted on Fly.io, configured entirely from
+  this directory — see "Single-owner push gateway" below.
 - `apps/topo-cloud`: the self-hosted sign-in service (Next.js on Vercel, Turso) the desktop
   uses in place of Topo Cloud when built with `TOPO_CLOUD_API_URL`. See its README.
 - `packages/connector-contract`: the wire contract between Topo and the
@@ -72,37 +72,28 @@ omit the project id entirely to run iOS+Web only, which is the default today). S
 Logging is aggregate counters only. Tokens, notification titles, notification
 bodies, and full host fingerprints never reach a log line.
 
-## Single-owner push gateway (Cloudflare Containers)
+## Single-owner push gateway (Fly.io)
 
-`apps/push` deploys as one Cloudflare Container: `src/container-worker.ts` is a thin edge
-Worker that forwards every request into a container instance running the same Docker image
-`Dockerfile` already builds, unmodified. All deploy configuration lives in this directory,
+`apps/push` deploys as one always-on Fly.io Machine, built straight from the existing
+`Dockerfile`, unmodified. It needs to stay running continuously (not only in response to
+HTTP, like a scale-to-zero platform would give you) because its retry queue processes
+pending deliveries on its own schedule. All deploy configuration lives in this directory,
 not in a separate ops repository.
 
 ```sh
 cd cloud/apps/push
-cp wrangler.solo.example.jsonc wrangler.solo.jsonc   # gitignored; set "name" and "image"
-docker build -f Dockerfile -t <registry>/topo-push:<tag> ..
-docker push <registry>/topo-push:<tag>
-wrangler secret put TOPO_PUSH_TURSO_URL --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_TURSO_AUTH_TOKEN --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_APNS_KEY --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_APNS_KEY_ID --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_APPLE_TEAM_ID --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_VAPID_PUBLIC_KEY --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_VAPID_PRIVATE_KEY --config wrangler.solo.jsonc
-wrangler secret put TOPO_PUSH_VAPID_SUBJECT --config wrangler.solo.jsonc
+fly apps create topo-push   # once, if it doesn't exist yet; pick any free-tier org
+fly secrets set TOPO_PUSH_TURSO_URL=... TOPO_PUSH_TURSO_AUTH_TOKEN=... -a topo-push
+fly secrets set TOPO_PUSH_APNS_KEY=... TOPO_PUSH_APNS_KEY_ID=... TOPO_PUSH_APPLE_TEAM_ID=... -a topo-push
+fly secrets set TOPO_PUSH_VAPID_PUBLIC_KEY=... TOPO_PUSH_VAPID_PRIVATE_KEY=... TOPO_PUSH_VAPID_SUBJECT=... -a topo-push
+fly secrets set TOPO_PUSH_PUBLIC_URL=https://topo-push.fly.dev -a topo-push
 pnpm solo:deploy
 ```
 
-Build the desktop with `TOPO_PUSH_GATEWAY_URL=https://<name>.<account>.workers.dev` (or a
-custom route such as `push.topolabs.app` attached to the Worker from the Cloudflare
-dashboard) to use it.
-
-The Containers product and the `@cloudflare/containers` SDK usage in
-`src/container-worker.ts` have not been exercised against a live account from this
-repository's CI — validate with `pnpm solo:dev` / `wrangler dev` against a real Cloudflare
-account before the first production deploy.
+Build the desktop with `TOPO_PUSH_GATEWAY_URL=https://topo-push.fly.dev` (or a custom
+domain attached to the app from the Fly.io dashboard) to use it. `fly deploy` provisions
+two machines by default for zero-downtime rollouts; for a single-owner gateway, scale back
+down to one with `fly scale count 1 --yes -a topo-push` to minimize free-tier usage.
 
 ## Deployment configuration
 
