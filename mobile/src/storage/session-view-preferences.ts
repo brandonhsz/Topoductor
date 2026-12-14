@@ -5,13 +5,8 @@ import { isNativeChatSupportedAgent } from '../../../src/shared/native-chat/nati
 
 export type MobileSessionView = 'terminal' | 'chat'
 
-<<<<<<< HEAD
-const DEFAULT_SESSION_VIEW_KEY = 'topo:defaultSessionView'
+export const DEFAULT_SESSION_VIEW_KEY = 'topo:defaultSessionView'
 const NATIVE_CHAT_TABS_PREFIX = 'topo:nativeChatTabs:'
-=======
-export const DEFAULT_SESSION_VIEW_KEY = 'orca:defaultSessionView'
-const NATIVE_CHAT_TABS_PREFIX = 'orca:nativeChatTabs:'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 // Default to terminal; native chat is opt-in.
 export const DEFAULT_SESSION_VIEW: MobileSessionView = 'terminal'
@@ -67,11 +62,7 @@ export function saveDefaultSessionView(view: MobileSessionView): Promise<void> {
   return enqueueDefaultViewWrite(() => persistMirrored(DEFAULT_SESSION_VIEW_KEY, view))
 }
 
-<<<<<<< HEAD
-const NEW_AGENT_SURFACE_KEY = 'topo:newAgentSurface'
-=======
-export const NEW_AGENT_SURFACE_KEY = 'orca:newAgentSurface'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+export const NEW_AGENT_SURFACE_KEY = 'topo:newAgentSurface'
 
 /** An unset launch pick inherits the host's defaults. */
 export async function loadNewAgentSurface(): Promise<AgentLaunchSurface | null> {

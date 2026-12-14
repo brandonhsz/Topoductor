@@ -1,12 +1,9 @@
 import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
-<<<<<<< HEAD
 import {
   agentProjectPlace,
   type ComputerProjectCatalog
 } from '../worktree/project-sections/computer-project-place'
-=======
 import { toComposedSearchQuery } from '../../../src/shared/quick-open/quick-open-path-search'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { agentListEntryMatches } from './agent-list-row-text'
 import {
   agentStatusGroup,

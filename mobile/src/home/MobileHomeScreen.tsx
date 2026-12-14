@@ -292,17 +292,7 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     runs={workflowRuns}
                     hosts={data.sortedHosts}
-<<<<<<< HEAD
                     connectedCount={data.connectedHosts.length}
-=======
-                    connectedHosts={data.connectedHosts}
-                    hostCatalog={data.hostCatalog}
-                    hostCatalogLoaded={data.hostCatalogLoaded}
-                    hostCatalogAuthoritative={data.hostCatalogAuthoritative}
-                    hostStates={data.hostStates}
-                    accountsByHost={data.accountsByHost}
-                    stats={data.stats}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
                     bottomInset={spacing.xl}
                     clientOf={clientOf}
                   />
@@ -311,20 +301,10 @@ export function MobileHomeScreen() {
                     data={data}
                     section={moreSection}
                     active={id === tab}
-<<<<<<< HEAD
                     automationsBottomInset={automationsBottomInset}
                     onOpenSection={setMoreSection}
                     onCloseSection={closeMoreSection}
                     onOpenAccounts={openMobileAccounts}
-=======
-                    hosts={data.sortedHosts}
-                    connectedHosts={data.connectedHosts}
-                    hostCatalog={data.hostCatalog}
-                    hostCatalogLoaded={data.hostCatalogLoaded}
-                    hostCatalogAuthoritative={data.hostCatalogAuthoritative}
-                    hostStates={data.hostStates}
-                    bottomInset={automationsBottomInset}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
                     onOpenAutomations={openAutomations}
                     onAutomationsHostChange={setAutomationsHostId}
                     onOpenTasks={openTasks}

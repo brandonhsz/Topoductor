@@ -6,11 +6,7 @@ import { main } from '../index'
 
 it('serves the bundled Slack cards reference with a valid card example', async () => {
   const source = readFileSync(
-<<<<<<< HEAD
-    resolve(__dirname, '../../../skill-guides/topo-cli/references/slack-cards.md'),
-=======
-    resolve(__dirname, 'guides/orca-cli/references/slack-cards.md'),
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    resolve(__dirname, 'guides/topo-cli/references/slack-cards.md'),
     'utf8'
   ).replace(/\r\n/g, '\n')
   const stdout = vi.spyOn(process.stdout, 'write').mockReturnValue(true)

@@ -212,14 +212,6 @@ export function annotateWorkspaces(
   })
 }
 
-<<<<<<< HEAD
-const UNAVAILABLE_TEXT: Record<AddressUnavailableReason, string> = {
-  'one-off-connection':
-    'unavailable (one-off pairing-code connection; save it with `topo environment add --name <name> --pairing-code <code>`)',
-  'unverifiable-row': "unavailable (this row's host or identity can't be verified)",
-  'duplicate-folder-id':
-    'unavailable (several folder workspaces share this id; remove one in the Topo app and add its folder again)'
-=======
 function unavailableAddressText(reason: AddressUnavailableReason): string {
   switch (reason) {
     case 'one-off-connection':
@@ -227,9 +219,8 @@ function unavailableAddressText(reason: AddressUnavailableReason): string {
     case 'unverifiable-row':
       return "unavailable (this row's host or identity can't be verified)"
     case 'duplicate-folder-id':
-      return 'unavailable (several folder workspaces share this id; remove one in the Orca app and add its folder again)'
+      return 'unavailable (several folder workspaces share this id; remove one in the Topo app and add its folder again)'
   }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 }
 
 /** `environment:` and `address:` lines, each on its own line. */

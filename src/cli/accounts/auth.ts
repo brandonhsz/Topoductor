@@ -124,15 +124,8 @@ export async function runAuthLogin(
       )
     },
     interrupted: {
-<<<<<<< HEAD
-      finished:
-        'Interrupted, but the sign-in had already finished: this host is signed in. Run `topo auth logout` to undo it.',
-      unconfirmed:
-        "Interrupted, and the host didn't confirm the sign-in stopped. Run `topo auth status` to check."
-=======
       finished: `Interrupted, but the sign-in had already finished: this host is signed in. Run \`${resolveInvokedCliCommand()} auth logout\` to undo it.`,
       unconfirmed: `Interrupted, and the host didn't confirm the sign-in stopped. Run \`${resolveInvokedCliCommand()} auth status\` to check.`
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     }
   })
   if (done.phase === 'waiting' || done.phase === 'starting') {
@@ -156,11 +149,7 @@ export async function runAuthLogin(
     const lines = [formatStatus(status)]
     if (typeof orgFlag !== 'string' && (status.organizations?.length ?? 0) > 1) {
       lines.push(
-<<<<<<< HEAD
-        `This account belongs to ${status.organizations?.length} organizations. Pick one with \`topo auth login --switch --org <name>\`.`
-=======
         `This account belongs to ${status.organizations?.length} organizations. Pick one with \`${resolveInvokedCliCommand()} auth login --switch --org <name>\`.`
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
       )
     }
     return lines.join('\n')

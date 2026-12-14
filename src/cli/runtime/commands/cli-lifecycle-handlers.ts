@@ -62,11 +62,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
     if (!paneKey) {
       throw new RuntimeClientError(
         'invalid_environment',
-<<<<<<< HEAD
-        'topo claude-teams must be run inside a Topo terminal.'
-=======
-        `${resolveInvokedCliCommand()} claude-teams must be run inside an Orca terminal.`
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+        `${resolveInvokedCliCommand()} claude-teams must be run inside a Topo terminal.`
       )
     }
     const inheritedEnv = envRecord()
@@ -99,11 +95,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       if (flags.has('data-root') && (typeof dataRoot !== 'string' || !dataRoot.trim())) {
         throw new RuntimeClientError(
           'invalid_argument',
-<<<<<<< HEAD
-          '--data-root expects a directory. Usage: topo serve --reclaim-stale-lock [--data-root <dir>] [--yes] [--json]'
-=======
           `--data-root expects a directory. Usage: ${resolveInvokedCliCommand()} serve --reclaim-stale-lock [--data-root <dir>] [--yes] [--json]`
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         )
       }
       // Why lazy: only this mode needs topod's lock code, and every other command skips loading it.

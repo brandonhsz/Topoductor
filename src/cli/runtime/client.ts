@@ -12,10 +12,6 @@ import {
   orchestrationMigrationData
 } from '../../shared/orchestration/orchestration-rpc-contract'
 import type { PairedRuntimeConnection } from '../../shared/remote-runtime/pairing/paired-runtime-connection'
-<<<<<<< HEAD
-import { openLocalTopo } from './app-launch/open-local-topo'
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { getDefaultUserDataPath } from './profile/metadata'
 import { getCliStatus, getOfflineRuntimeAdmission } from './status/status'
 import type { OfflineRuntimeAdmission } from './status/status'
@@ -46,7 +42,7 @@ import {
   resolveOrchestrationCliExecutable
 } from '../orchestration/recovery/orchestration-recovery-command'
 import {
-  loadOpenLocalOrca,
+  loadOpenLocalTopo,
   loadRecordRuntimeEnvironmentUsage,
   loadRemoteRuntimeCompatGate,
   loadResolveRemoteConnection,
@@ -292,11 +288,7 @@ export class RuntimeClient {
       return this.getCliStatus()
     }
     reenterPackagedElectron()
-<<<<<<< HEAD
-    return openLocalTopo(
-=======
-    return (await loadOpenLocalOrca())(
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    return (await loadOpenLocalTopo())(
       () => this.getCliStatus(),
       (options) => this.call<{ requested: boolean }>('desktop.openWindowInBackground', {}, options),
       timeoutMs

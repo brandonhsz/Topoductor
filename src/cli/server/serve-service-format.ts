@@ -22,22 +22,14 @@ export function formatServeServiceInstall(result: Record<string, unknown>): stri
   }
   const cli = resolveInvokedCliCommand()
   lines.push(
-<<<<<<< HEAD
-    'The service prints no pairing link. While it runs, pair a client with `topo pair`, or a phone with `topo pair --mobile`.'
-=======
     `The service prints no pairing link. While it runs, pair a client with \`${cli} pair\`, or a phone with \`${cli} pair --mobile\`.`
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   )
   return lines.join('\n')
 }
 
 export function formatServeServiceStatus(status: ServeServiceStatus): string {
   if (!status.installed && status.verdict !== 'live') {
-<<<<<<< HEAD
-    return `${status.name} is not installed. Run \`topo serve service install\`.`
-=======
     return `${status.name} is not installed. Run \`${resolveInvokedCliCommand()} serve service install\`.`
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   }
   const lines = [
     `${status.name} (${status.manager}): ${status.verdict}${status.pid ? `, pid ${status.pid}` : ''} — ${status.detail}`,

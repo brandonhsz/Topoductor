@@ -25,19 +25,12 @@ export const TERMINAL_SHORTCUT_STORAGE_KEYS = [
 
 export const TERMINAL_SETTINGS_STORAGE_KEYS = [
   ...TERMINAL_SHORTCUT_STORAGE_KEYS,
-<<<<<<< HEAD
+  'topo:defaultSessionView',
+  'topo:newAgentSurface',
   'topo:terminalTextScale',
   'topo:terminalFontStyle',
   'topo:terminalAutocompleteEnabled',
   'topo:terminalLinkOpenMode',
-=======
-  'orca:defaultSessionView',
-  'orca:newAgentSurface',
-  'orca:terminalTextScale',
-  'orca:terminalFontStyle',
-  'orca:terminalAutocompleteEnabled',
-  'orca:terminalLinkOpenMode',
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   /** Chat text size, font and spacing, so an open chat follows Settings too. */
   'topo:nativeChatText',
   /** Used or remaining on usage bars, so an open Accounts page follows Settings. */

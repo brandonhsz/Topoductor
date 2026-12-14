@@ -42,12 +42,8 @@ import { projectHomeHostConnections } from './home-host-connection-projection'
 import { useHomeStoredCountsRestore } from './use-home-stored-counts-restore'
 import { useHomeUnreachableHosts } from './use-home-unreachable-hosts'
 import { useMobileHomeHostConnections } from './use-mobile-home-host-connections'
-<<<<<<< HEAD
 import { useHomeAwaitedRows } from './use-home-awaited-rows'
-=======
-import { useHomeActiveAgents } from './use-home-active-agents'
 import { hydrateHomeTabHosts } from './tabs/home-tab-host'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { homeWslHostRowsQuery, homeWslHostsQuery } from './home-wsl-host-queries'
 import { useHomeWorktreeInfo } from './use-home-wsl-agents'
 import { homeRelayedServersQuery, useHomeRelayedServers } from './use-home-relayed-servers'
