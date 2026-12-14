@@ -1,14 +1,18 @@
-import { z } from 'zod'
-import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { validRange } from 'semver'
-import { pluginMarketplaceGitSourceSchema } from '../plugins/catalog/plugin-marketplace'
-import { isQualifiedPluginKey } from '../plugins/manifest/plugin-manifest'
 import { compareAppVersions, isValidAppVersion } from '../app-lifecycle/identity/app-version'
 import type { TopoCloudCapabilities } from './topo-cloud-capabilities'
 import type { TopoProfileAuthStatus } from './topo-profiles'
 
+<<<<<<< HEAD:src/shared/topo-profiles/topo-cloud-team-policy.ts
 export const TOPO_CLOUD_TEAM_SETTINGS = 'team_settings'
 export const TOPO_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
+=======
+import type { OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
+
+export type { RequiredPluginRule, OrcaCloudTeamPolicy } from './orca-cloud-team-policy-schema'
+
+export const ORCA_CLOUD_TEAM_SETTINGS = 'team_settings'
+export const ORCA_CLOUD_DESKTOP_REPORTING = 'desktop.deviceReporting'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/shared/orca-profiles/orca-cloud-team-policy.ts
 
 export const TOPO_CLOUD_TEAM_POLICY_FLAGS = {
   mobileRelay: 'relay.use',
@@ -60,18 +64,6 @@ export function getTopoCloudTeamCapabilities(
     : undefined
 }
 
-const requiredPluginRuleSchema = lazyZodSchema(() =>
-  z.object({
-    pluginKey: z.string().refine(isQualifiedPluginKey),
-    catalog: z.union([z.enum(['official', 'community']), pluginMarketplaceGitSourceSchema]),
-    version: z
-      .string()
-      .max(128)
-      .refine((range) => range.trim().length > 0 && validRange(range) !== null)
-  })
-)
-export type RequiredPluginRule = z.infer<typeof requiredPluginRuleSchema>
-
 /**
  * Whether the client is below the team policy's minimumVersion and must take the
  * required update even when local automatic updates are Off or disableUpdates is set.
@@ -102,6 +94,7 @@ export function teamDisablesUpdatesFor(
   }
   return !teamRequiresMinimumUpdateFor(policy, currentVersion)
 }
+<<<<<<< HEAD:src/shared/topo-profiles/topo-cloud-team-policy.ts
 
 export const topoCloudTeamPolicySchema = lazyZodSchema(() =>
   z.object({
@@ -129,3 +122,5 @@ export const topoCloudTeamPolicySchema = lazyZodSchema(() =>
 )
 
 export type TopoCloudTeamPolicy = z.infer<typeof topoCloudTeamPolicySchema>
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/shared/orca-profiles/orca-cloud-team-policy.ts

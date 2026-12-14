@@ -1,6 +1,12 @@
-import { z } from 'zod'
-import { lazyZodSchema } from '../../schema/lazy-zod-schema'
+type OriginalManagedDataAccountEnv = {
+  XDG_DATA_HOME: string | null
+  XDG_STATE_HOME: string | null
+  OPENCODE_AUTH_CONTENT: string | null
+  OPENCODE_DB: string | null
+  inlineAuthReference?: string
+}
 
+<<<<<<< HEAD
 const originalEnvironment = lazyZodSchema(() =>
   z.object({
     XDG_DATA_HOME: z.string().nullable(),
@@ -11,6 +17,46 @@ const originalEnvironment = lazyZodSchema(() =>
   })
 )
 const ORIGINAL_ENV = 'TOPO_DATA_ACCOUNT_ORIGINAL_ENV'
+=======
+// Preserve z.uuid() semantics for previously captured auth references.
+const UUID_RE =
+  /^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$/
+
+function isNullableString(value: unknown): value is string | null {
+  return value === null || typeof value === 'string'
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+function parseOriginalEnvironment(value: unknown): OriginalManagedDataAccountEnv | undefined {
+  if (!isRecord(value)) {
+    return undefined
+  }
+  const record = value
+  if (
+    !isNullableString(record.XDG_DATA_HOME) ||
+    !isNullableString(record.XDG_STATE_HOME) ||
+    !isNullableString(record.OPENCODE_AUTH_CONTENT) ||
+    !isNullableString(record.OPENCODE_DB)
+  ) {
+    return undefined
+  }
+  const ref = record.inlineAuthReference
+  if (ref !== undefined && (typeof ref !== 'string' || !UUID_RE.test(ref))) {
+    return undefined
+  }
+  return {
+    XDG_DATA_HOME: record.XDG_DATA_HOME,
+    XDG_STATE_HOME: record.XDG_STATE_HOME,
+    OPENCODE_AUTH_CONTENT: record.OPENCODE_AUTH_CONTENT,
+    OPENCODE_DB: record.OPENCODE_DB,
+    ...(ref !== undefined ? { inlineAuthReference: ref } : {})
+  }
+}
+const ORIGINAL_ENV = 'ORCA_DATA_ACCOUNT_ORIGINAL_ENV'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export const MANAGED_DATA_ACCOUNT_BASELINE_ENV_KEYS = [
   'XDG_DATA_HOME',
   'XDG_STATE_HOME',
@@ -48,11 +94,10 @@ export function restoreManagedDataAccountEnvironment(
   if (provider !== undefined && provider !== 'opencode' && provider !== 'devin') {
     return
   }
-  let original: z.infer<typeof originalEnvironment> | undefined
+  let original: OriginalManagedDataAccountEnv | undefined
   try {
-    const parsed = originalEnvironment.safeParse(JSON.parse(environment[ORIGINAL_ENV] ?? 'null'))
-    if (restoreOriginal && parsed.success) {
-      original = parsed.data
+    if (restoreOriginal) {
+      original = parseOriginalEnvironment(JSON.parse(environment[ORIGINAL_ENV] ?? 'null'))
     }
   } catch {
     // Older panes have no baseline snapshot; strip only their owned overrides.

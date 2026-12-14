@@ -5,9 +5,15 @@ import { isQuietBotResult, stripQuietBotMarker } from '../../../bot-quiet-result
 import { collapseRepeatedReplyPrefixes } from '../../../orchestration/mailbox/reply-subject'
 import type { AgentJournalRenderItem } from '../../journal/agent-session-journal-types'
 import {
+<<<<<<< HEAD
   legacyAntigravityStepText,
   stripAntigravityTopoContextPrefix
 } from './antigravity-topo-context-prefix'
+=======
+  antigravityAssistantMessageText,
+  stripAntigravityOrcaContextPrefix
+} from './antigravity-orca-context-prefix'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 const REQUEST_OPEN = '<USER_REQUEST>'
 const REQUEST_CLOSE = '</USER_REQUEST>'
@@ -238,12 +244,13 @@ function summarizeMailRequest(
 }
 
 export function antigravityMailEchoDisplayText(
-  item: AgentJournalRenderItem
+  item: AgentJournalRenderItem,
+  cleanTail?: (tail: string) => string | null | undefined
 ): string | null | undefined {
   if (!item.itemId.startsWith('legacy:antigravity:')) {
     return undefined
   }
-  const text = legacyAntigravityStepText(item, 'assistant')
+  const text = antigravityAssistantMessageText(item)
   if (
     text === null ||
     !text.includes(REQUEST_OPEN) ||
@@ -312,7 +319,10 @@ export function antigravityMailEchoDisplayText(
     }
   }
   const trailing = afterMetadata.split('\n')
-  return trailing.some((line) => line.trim() && !isQuietBotResult(line))
-    ? stripQuietBotMarker(trimBlankLines(trailing))
-    : summary || null
+  if (trailing.some((line) => line.trim() && !isQuietBotResult(line))) {
+    const rawTail = trimBlankLines(trailing)
+    const cleaned = cleanTail?.(rawTail)
+    return cleaned === undefined ? stripQuietBotMarker(rawTail) : cleaned
+  }
+  return summary || null
 }

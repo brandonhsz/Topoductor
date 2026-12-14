@@ -1,5 +1,6 @@
 // Consume slot stop files; retain validated instance-bound requests as evidence until exit is proven.
 import { unlinkSync, watch, type FSWatcher } from 'node:fs'
+import { access, constants } from 'node:fs/promises'
 import { basename, dirname, join } from 'node:path'
 import {
   TOPOD_STOP_REQUEST_FILENAME,
@@ -108,12 +109,19 @@ export function installTopodStopRequestListeners(
     options.prepareDeadlineMs ?? TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS
   )
   // Initial checks can close listeners synchronously before setup returns.
+<<<<<<< HEAD:src/main/topod/host-lifecycle/managed-stop/topod-stop-request-listener.ts
   const listeners: TopodStopRequestListener[] = []
+=======
+  let closed = false
+  const listeners: OrcadStopRequestListener[] = []
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts
   const close = (): void => {
+    closed = true
     for (const listener of listeners) {
       listener.close()
     }
   }
+<<<<<<< HEAD:src/main/topod/host-lifecycle/managed-stop/topod-stop-request-listener.ts
   listeners.push(
     listenForRequest(
       join(options.installRoot, TOPOD_STOP_REQUEST_FILENAME),
@@ -124,6 +132,38 @@ export function installTopodStopRequestListeners(
       () => onRequest(),
       pollIntervalMs
     )
+=======
+  void access(options.installRoot, constants.W_OK).then(
+    () => {
+      if (closed) {
+        return
+      }
+      listeners.push(
+        listenForRequest(
+          join(options.installRoot, ORCAD_STOP_REQUEST_FILENAME),
+          (path) => {
+            try {
+              unlinkSync(path)
+              return true
+            } catch (error) {
+              if (hasErrorCode(error, 'EACCES') || hasErrorCode(error, 'EROFS')) {
+                return null
+              }
+              throw error
+            }
+          },
+          () => {
+            close()
+            onRequest()
+          },
+          pollIntervalMs
+        )
+      )
+    },
+    () => {
+      // Read-only or inaccessible install root cannot receive slot stop files.
+    }
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts
   )
   const managedStop = options.managedStop
   if (managedStop) {

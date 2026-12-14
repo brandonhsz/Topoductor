@@ -1,4 +1,5 @@
 import { ipcRenderer } from 'electron'
+<<<<<<< HEAD
 import {
   NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL,
   type NotificationAttentionAcknowledgement,
@@ -12,6 +13,20 @@ import {
   type NotificationSoundRequest,
   type NotificationSoundResult,
   type StructuredNotificationRead
+=======
+import { NOTIFICATION_PLAY_SOUND_REQUESTED_CHANNEL } from '../../../shared/notifications/notification-channels'
+import type {
+  NotificationAttentionAcknowledgement,
+  NotificationDispatchRequest,
+  NotificationDeliveryProbeResult,
+  NotificationDismissResult,
+  NotificationDispatchResult,
+  NotificationPermissionStatusResult,
+  NotificationSoundDataResult,
+  NotificationSoundPathResult,
+  NotificationSoundResult,
+  StructuredNotificationRead
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 } from '../../../shared/notifications/notification-settings-types'
 import type { AgentSessionExecutionLocation } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import type { PreloadApi } from '../../api-types'

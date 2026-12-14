@@ -62,24 +62,34 @@ class BrowserSessionRegistry {
   onProfileDeleted: ((profileId: string) => Promise<void>) | null = null
 
   constructor() {
-    this.resetDefaultProfile()
+    // At module load the active profile directory is not known yet.
+    this.resetDefaultProfile(null)
   }
 
+<<<<<<< HEAD
   configureForTopoProfile(options: BrowserSessionRegistryProfileOptions): void {
     this.activeTopoProfileId = options.topoProfileId
+=======
+  configureForOrcaProfile(
+    options: BrowserSessionRegistryProfileOptions
+  ): BrowserSessionMeta | undefined {
+    this.activeOrcaProfileId = options.orcaProfileId
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     this.metadataPathOverride = join(options.profileDirectory, BROWSER_SESSION_META_FILE_NAME)
     this.defaultPartition = getTopoProfileBrowserDefaultPartition(options.topoProfileId)
     this.profiles.clear()
-    this.resetDefaultProfile()
+    const meta = this.loadPersistedMeta()
+    this.resetDefaultProfile(meta.defaultSource)
+    return didReadBrowserSessionMeta(this.metadataPath) ? meta : undefined
   }
 
-  private resetDefaultProfile(): void {
+  private resetDefaultProfile(source: BrowserSessionProfile['source']): void {
     this.profiles.set('default', {
       id: 'default',
       scope: 'default',
       partition: this.defaultPartition,
       label: 'Default',
-      source: this.loadPersistedMeta().defaultSource
+      source
     })
   }
 
@@ -158,9 +168,9 @@ class BrowserSessionRegistry {
     this.persistMeta({ [key]: update(this.loadPersistedMeta()[key]) })
   }
 
-  async applyPendingCookieImport(): Promise<void> {
+  async applyPendingCookieImport(meta?: BrowserSessionMeta): Promise<void> {
     try {
-      if (Object.keys(this.loadPersistedMeta().pendingCookieImports).length === 0) {
+      if (Object.keys((meta ?? this.loadPersistedMeta()).pendingCookieImports).length === 0) {
         return
       }
     } catch {
@@ -197,9 +207,7 @@ class BrowserSessionRegistry {
 
   /** Called after startup has materialized the known profile sessions. */
   profileIdForSession(candidate: Electron.Session): string | null {
-    return (
-      this.listProfiles().find((p) => session.fromPartition(p.partition) === candidate)?.id ?? null
-    )
+    return this.profiles.idForSession(candidate, (partition) => session.fromPartition(partition))
   }
 
   /** The local browser profile a partition belongs to; tabs attach only in these. */

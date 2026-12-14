@@ -12,7 +12,10 @@ import {
   usePluginUpdateReviewNoticesStore
 } from '@/store/plugins/updates/plugin-update-review-toast'
 import type { PluginListEntry } from '../list/plugin-list-entries'
+<<<<<<< HEAD
 import { useTopoVersion } from '../state/use-plugin-page-navigation'
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import type { PluginUpdateReviewToast } from '../review/PluginUpdateReviewToast'
 
 // Why load before issuing: the toaster sizes a toast from its first render, and a Suspense fallback
@@ -30,15 +33,23 @@ const PluginUpdateAllDialog = lazy(() =>
   }))
 )
 
-async function loadPluginUpdateEntries(pluginKeys: readonly string[]): Promise<PluginListEntry[]> {
-  const [{ pluginListEntryFromInstalled }, plugins] = await Promise.all([
+async function loadPluginUpdateReviewData(
+  pluginKeys: readonly string[]
+): Promise<{ entries: PluginListEntry[]; orcaVersion: string | null }> {
+  const [{ pluginListEntryFromInstalled }, plugins, orcaVersion] = await Promise.all([
     import('../list/plugin-list-entries'),
-    window.api.plugins.list()
+    window.api.plugins.list(),
+    import('../state/use-plugin-page-navigation')
+      .then(({ readOrcaVersion }) => readOrcaVersion())
+      .catch(() => null)
   ])
   const wanted = new Set(pluginKeys)
-  return plugins
-    .filter((plugin) => wanted.has(plugin.pluginKey))
-    .map((plugin) => pluginListEntryFromInstalled(plugin))
+  return {
+    entries: plugins
+      .filter((plugin) => wanted.has(plugin.pluginKey))
+      .map((plugin) => pluginListEntryFromInstalled(plugin)),
+    orcaVersion
+  }
 }
 
 const TOAST_ID = 'plugin-update-review'
@@ -107,15 +118,23 @@ function useHeldUpdateToast(): void {
 export function PluginUpdateReviewHost(): React.JSX.Element | null {
   useHeldUpdateToast()
   const request = usePluginUpdateReviewDialogStore((state) => state.request)
+<<<<<<< HEAD
   const topoVersion = useTopoVersion()
   const [loaded, setLoaded] = useState<{ id: number; entries: PluginListEntry[] } | null>(null)
+=======
+  const [loaded, setLoaded] = useState<{
+    id: number
+    entries: PluginListEntry[]
+    orcaVersion: string | null
+  } | null>(null)
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   useEffect(() => {
     if (!request) {
       return
     }
     let stale = false
-    void loadPluginUpdateEntries(request.pluginKeys)
-      .then((entries) => {
+    void loadPluginUpdateReviewData(request.pluginKeys)
+      .then(({ entries, orcaVersion }) => {
         if (stale) {
           return
         }
@@ -124,7 +143,7 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
           closePluginUpdateReviewDialog()
           return
         }
-        setLoaded({ id: request.id, entries })
+        setLoaded({ id: request.id, entries, orcaVersion })
       })
       .catch((cause: unknown) => {
         console.warn('[plugins] update review list failed:', cause)
@@ -145,7 +164,11 @@ export function PluginUpdateReviewHost(): React.JSX.Element | null {
         key={request.id}
         open
         entries={loaded.entries}
+<<<<<<< HEAD
         topoVersion={topoVersion}
+=======
+        orcaVersion={loaded.orcaVersion}
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         onClose={closePluginUpdateReviewDialog}
         // Why nothing to reload: main's install events refresh what the rest of Topo shows.
         onUpdated={async () => undefined}

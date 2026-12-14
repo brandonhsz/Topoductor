@@ -8,11 +8,16 @@ import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-ag
 import type { RuntimeTerminalCreate } from '../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
+<<<<<<< HEAD
 import { findReusableAutomationRun } from '../../../shared/automations/history/automation-session-reuse'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { deliverTerminalAgentLaunchPrompt } from '../../runtime/rpc/methods/agent-launch/agent-launch-terminal-prompt'
+=======
+import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { AutomationRunLaunchError, type AutomationLaunch } from './automation-launch'
 import { requireWorkspaceId, resolveLocalExistingWorkspace } from './automation-existing-workspace'
+import { sendToReusableSession } from './automation-terminal-reuse'
 import { buildAutomationWorktreeCreateArgs } from './automation-workspace-create'
 import type { AutomationLaunchGate } from './automation-launch-gate'
 import type { AutomationRepoRunTarget } from '../ownership/run-target-resolution'
@@ -220,6 +225,7 @@ function runTargetOf(
   }
 }
 
+<<<<<<< HEAD
 async function sendToReusableSession(
   runtime: TopoRuntimeService,
   request: {
@@ -289,6 +295,8 @@ async function sendToReusableSession(
   }
 }
 
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export type RunOwnHandleRuntime = Pick<
   TopoRuntimeService,
   'getTerminalHandleForPaneKey' | 'getTerminalPtyIdForHandle' | 'getPtyLivenessVerdict'

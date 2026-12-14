@@ -17,9 +17,15 @@ import { ensureSideTables } from './session-resume-points-table'
 import { parsePersistedSessionParseCacheRow } from './session-parse-cache-row'
 import { activeParseCacheTrace, traceUnscopedParseCacheError } from './session-parse-cache-trace'
 
-// Bump for row-layout or cached-semantic changes; each version keeps its own database file.
-export const SESSION_PARSE_CACHE_SCHEMA_VERSION = 10
+import {
+  SESSION_PARSE_CACHE_REPAIR_SQL,
+  SESSION_PARSE_CACHE_SCHEMA_SQL,
+  SESSION_PARSE_CACHE_SCHEMA_VERSION
+} from './session-parse-cache-schema'
 
+export { SESSION_PARSE_CACHE_SCHEMA_VERSION }
+
+<<<<<<< HEAD
 const SCHEMA_SQL = `
 CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS rows(
@@ -86,6 +92,8 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
 const ROWS_REPAIR_SQL = ROWS_REPAIR_ENTRIES.map(([key, filter]) => rowsRepairSql(key, filter)).join(
   ''
 )
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 // Rows hold transcript-derived preview text; keep the directory user-only.
 const PRIVATE_DIRECTORY_MODE = 0o700
 // A ~2.3 KB row fills most of a 4 KB page; 8 KB pages fit three.
@@ -233,14 +241,29 @@ export class SessionParseCacheDatabase {
     )
   }
 
-  markSeen(path: string, seenAt: number): void {
+  // Recheck age in each statement so a concurrent refresh wins over old stat results.
+  applyTranscriptChecks(missing: string[], present: string[], cutoff: number): void {
+    const seenAt = Date.now()
     this.run(
       (db) => {
-        db.prepare('UPDATE rows SET seen_at = ? WHERE path = ?').run(seenAt, path)
-        db.prepare('UPDATE scope_cwds SET seen_at = ? WHERE path = ?').run(seenAt, path)
+        for (const table of ['rows', 'scope_cwds']) {
+          if (missing.length) {
+            const keys = missing.map(() => '?').join(',')
+            db.prepare(`DELETE FROM ${table} WHERE path IN (${keys}) AND seen_at < ?`).run(
+              ...missing,
+              cutoff
+            )
+          }
+          if (present.length) {
+            const keys = present.map(() => '?').join(',')
+            db.prepare(
+              `UPDATE ${table} SET seen_at = ? WHERE path IN (${keys}) AND seen_at < ?`
+            ).run(seenAt, ...present, cutoff)
+          }
+        }
       },
       undefined,
-      1
+      missing.length + present.length
     )
   }
 
@@ -317,7 +340,7 @@ export class SessionParseCacheDatabase {
 function openDatabase(path: string): SyncDatabase {
   const db = openVersionedCacheDatabase(path, {
     version: SESSION_PARSE_CACHE_SCHEMA_VERSION,
-    sql: `${SCHEMA_SQL}${ROWS_REPAIR_SQL}`,
+    sql: `${SESSION_PARSE_CACHE_SCHEMA_SQL}${SESSION_PARSE_CACHE_REPAIR_SQL}`,
     directoryMode: PRIVATE_DIRECTORY_MODE,
     pageSize: PAGE_SIZE,
     afterSchema: ensureSideTables

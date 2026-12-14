@@ -1,7 +1,12 @@
 // Who took an agent question: the party whose read commit took it, recorded once on the question's own
 // row. A later read never moves it, so it names the actual taker even after mailboxes change hands.
 import type { OrchestrationDb } from '../orchestration-db'
+<<<<<<< HEAD
 import { createChatTopoSessionIdResolver } from '../../addressing/session-lineage/canonical-topo-session-id'
+=======
+import { createChatOrcaSessionIdResolver } from '../../addressing/session-lineage/canonical-orca-session-id'
+import { messageIdBindings } from './message-read-mailboxes'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { noteQuestionEdge } from './question-edges'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 
@@ -77,17 +82,20 @@ export function stampQuestionTakes(
   ids: readonly string[],
   taker: MailTaker
 ): void {
+  if (ids.length === 0) {
+    return
+  }
   const key = mailTakerKey(taker)
-  const placeholders = ids.map(() => '?').join(',')
+  const { idSet, params } = messageIdBindings(ids)
   let taken = false
   for (const [table, scope, awaiting] of QUESTION_TAKE_TABLES) {
     const changes = db.db
       .prepare(
         `UPDATE ${table} SET taken_by = ?, awaiting = ${awaiting}
          WHERE ${scope}taken_by IS NULL AND message_id IN (
-           SELECT id FROM messages WHERE id IN (${placeholders}) AND read = 0)`
+           SELECT id FROM messages WHERE id IN (${idSet}) AND read = 0)`
       )
-      .run(key, ...ids).changes
+      .run(key, ...params).changes
     taken ||= changes > 0
   }
   if (taken) {

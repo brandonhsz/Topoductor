@@ -8,15 +8,19 @@ import { runProfileStateRecoveryPreflight } from './profile-startup/profile-stat
 import { argvRequestsServeMode, normalizeServeModeArgv } from './serve-launch/serve-mode-argv'
 import {
   configureDevUserDataPath,
+  configureDisabledChromiumFeatures,
   configureElectronNetworkCompatibility,
+<<<<<<< HEAD
   configureTopoUserDataPathEnv,
   disableUnsupportedChromiumFeatures,
+=======
+  configureOrcaUserDataPathEnv,
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   enableMainProcessGpuFeatures,
   installDevParentDisconnectQuit,
   installDevParentSignalQuit,
   installDevParentWatchdog,
-  patchPackagedProcessPath,
-  optOutOfHiddenPageWakeUpThrottling
+  patchPackagedProcessPath
 } from './configure-process'
 import * as serveUpdateHandoff from '../updater/serve-update-handoff'
 import {
@@ -316,9 +320,8 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
     platform: process.platform,
     ...getMainProcessLifecycleIdentity()
   })
-  disableUnsupportedChromiumFeatures()
-  // Keep unconditional because GPU-fallback launches skip feature setup.
-  optOutOfHiddenPageWakeUpThrottling()
+  // GPU fallback launches need the same disabled features.
+  configureDisabledChromiumFeatures()
   configureElectronNetworkCompatibility()
   configureLinuxDevShmUsage()
   maybeApplyGpuFallbackForThisLaunch()

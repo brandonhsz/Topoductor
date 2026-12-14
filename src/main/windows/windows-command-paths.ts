@@ -2,15 +2,17 @@ import { win32 } from 'node:path'
 import {
   isBareWindowsExecutable,
   resolveWindowsPathExecutableIfPresent
+<<<<<<< HEAD
 } from '@topo/process-host/windows-path-executable'
+=======
+} from '@orca/process-host/windows-path-executable'
+import { windowsSystemRoot } from '@orca/process-host/windows-system-binary'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 /** Absolute path because service-launched Electron can omit System32 from PATH.
  * Blank or relative roots would resolve System32 binaries against the cwd. */
 export function getSystem32Dir(env: NodeJS.ProcessEnv = process.env): string {
-  const root = [env.SystemRoot, env.windir]
-    .map((value) => value?.trim())
-    .find((value) => value && /^[a-z]:[\\/]/i.test(value))
-  return win32.join(root ?? 'C:\\Windows', 'System32')
+  return win32.join(windowsSystemRoot(env), 'System32')
 }
 
 export function getSystem32ExePath(exe: string, env: NodeJS.ProcessEnv = process.env): string {

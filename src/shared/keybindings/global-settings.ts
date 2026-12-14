@@ -1,7 +1,12 @@
 import type { KeybindingOverrides, TerminalShortcutPolicy } from './types'
 
 export type KeybindingGlobalSettings = {
+<<<<<<< HEAD
   /** Topo-first keeps app shortcuts from TUIs; terminal-first is opt-in to let shell/TUI bindings win. */
+=======
+  editorKeybindings?: 'default' | 'vim'
+  /** Orca-first keeps app shortcuts from TUIs; terminal-first is opt-in to let shell/TUI bindings win. */
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   terminalShortcutPolicy?: TerminalShortcutPolicy
   /** Legacy shortcut overrides; new writes go to ~/.topo/keybindings.json. */
   keybindings?: KeybindingOverrides

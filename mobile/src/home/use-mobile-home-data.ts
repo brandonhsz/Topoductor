@@ -42,7 +42,12 @@ import { projectHomeHostConnections } from './home-host-connection-projection'
 import { useHomeStoredCountsRestore } from './use-home-stored-counts-restore'
 import { useHomeUnreachableHosts } from './use-home-unreachable-hosts'
 import { useMobileHomeHostConnections } from './use-mobile-home-host-connections'
+<<<<<<< HEAD
 import { useHomeAwaitedRows } from './use-home-awaited-rows'
+=======
+import { useHomeActiveAgents } from './use-home-active-agents'
+import { hydrateHomeTabHosts } from './tabs/home-tab-host'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { homeWslHostRowsQuery, homeWslHostsQuery } from './home-wsl-host-queries'
 import { useHomeWorktreeInfo } from './use-home-wsl-agents'
 import { homeRelayedServersQuery, useHomeRelayedServers } from './use-home-relayed-servers'
@@ -60,10 +65,15 @@ const homeQueryOptions = <TData>(
   host: HomeHost
 ) => hostObserverOptions(query, host.client, host.hostId, HOST_LIST_TARGET, NO_HOST_LIST_INPUT)
 
+const EMPTY_HOST_CATALOG: HostCatalogEntry[] = []
+
 export function useMobileHomeData() {
   const router = useRouter()
   const queryClient = useQueryClient()
-  const [hostCatalog, setHostCatalog] = useState<HostCatalogEntry[]>([])
+  // Null until a catalog read succeeds so callers can tell an unauthoritative empty list from zero paired desktops.
+  const [loadedHostCatalog, setLoadedHostCatalog] = useState<HostCatalogEntry[] | null>(null)
+  const hostCatalog = loadedHostCatalog ?? EMPTY_HOST_CATALOG
+  const hostCatalogAuthoritative = loadedHostCatalog !== null
   // Until the catalog read lands, an empty list says nothing; a paired user must not see first-run.
   const [hostCatalogLoaded, setHostCatalogLoaded] = useState(false)
   const onboardingCheckedRef = useRef(false)
@@ -149,6 +159,10 @@ export function useMobileHomeData() {
     allClientsRef.current = allClients
   }, [allClients])
 
+  useEffect(() => {
+    void hydrateHomeTabHosts()
+  }, [])
+
   useFocusEffect(
     useCallback(() => {
       let stale = false
@@ -165,7 +179,9 @@ export function useMobileHomeData() {
             return
           }
           // An unchanged list keeps its identity, so focusing Home again redraws nothing.
-          setHostCatalog((previous) => replaceEqualDeep(previous, catalog))
+          setLoadedHostCatalog((previous) =>
+            previous === null ? catalog : replaceEqualDeep(previous, catalog)
+          )
           if (catalog.length === 0 || onboardingCheckedRef.current) {
             return
           }
@@ -300,6 +316,7 @@ export function useMobileHomeData() {
     agentsNeedingYou,
     connectedHosts,
     hostCatalog,
+    hostCatalogAuthoritative,
     hostCatalogLoaded,
     // Feed's lists draw once every computer's counts are known (stored or live) or the store settles.
     homeListsReady:
@@ -314,7 +331,7 @@ export function useMobileHomeData() {
     refreshAgents,
     relayedServers,
     router,
-    setHostCatalog,
+    setHostCatalog: setLoadedHostCatalog,
     sortedHostCatalog,
     sortedHosts,
     stats,

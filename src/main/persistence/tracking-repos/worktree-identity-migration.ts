@@ -3,8 +3,16 @@ import {
   type WorkspaceKey,
   worktreeWorkspaceKey
 } from '../../../shared/workspace/identity/workspace-scope'
+<<<<<<< HEAD
 import type { PersistedState } from '../../../shared/topo-profiles/persisted-state-types'
 import type { ExecutionHostId } from '../../../shared/execution-host/execution-host'
+=======
+import type { PersistedState } from '../../../shared/orca-profiles/persisted-state-types'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../shared/execution-host/execution-host'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { withCrossStoreChildKey } from '../../../shared/worktree/lineage/cross-store-lineage-records'
 import {
   workspaceSessionPartitionHostId,
@@ -114,7 +122,9 @@ export function migrateWorktreeIdentity(
   oldWorktreeId: string,
   newWorktreeId: string,
   /** Two spellings of one checkout: fold the destination's session rows in rather than overwrite. */
-  mergeDestination = false
+  mergeDestination = false,
+  /** Restrict session partition migration to this host so same-id host twins stay isolated. */
+  hostId?: ExecutionHostId
 ): boolean {
   if (oldWorktreeId === newWorktreeId) {
     return false
@@ -204,22 +214,38 @@ export function migrateWorktreeIdentity(
 
   // Publish replacements: rollback of an in-flight session write keeps the previous objects.
   const migrateSession = (session: WorkspaceSessionState): WorkspaceSessionState | null => {
+    const preserveFocus = Boolean(
+      hostId &&
+      session.activeWorkspaceExecutionHostId &&
+      workspaceSessionPartitionHostId(session.activeWorkspaceExecutionHostId) !== hostId
+    )
     const folded = mergeDestination
       ? foldWorktreeSessionDestination(session, oldWorktreeId, newWorktreeId)
       : null
     return (
-      migrateWorkspaceSessionWorktreeIdentity(folded ?? session, oldWorktreeId, newWorktreeId) ??
-      folded
+      migrateWorkspaceSessionWorktreeIdentity(folded ?? session, oldWorktreeId, newWorktreeId, {
+        preserveFocus
+      }) ?? folded
     )
   }
-  const localSession = state.workspaceSession && migrateSession(state.workspaceSession)
+  const ownedPartitionHosts = hostId
+    ? new Set<ExecutionHostId>(workspaceSessionPartitionIdsForHost(hostId))
+    : null
+  const localSession =
+    (!ownedPartitionHosts || ownedPartitionHosts.has(LOCAL_EXECUTION_HOST_ID)) &&
+    state.workspaceSession &&
+    migrateSession(state.workspaceSession)
   if (localSession) {
     state.workspaceSession = localSession
     changed = true
   }
   const partitions = replaceWorkspaceSessionPartitions(
     state.workspaceSessionsByHostId,
-    migrateSession
+    (session, partitionHostId) =>
+      ownedPartitionHosts &&
+      !ownedPartitionHosts.has(workspaceSessionPartitionHostId(partitionHostId))
+        ? null
+        : migrateSession(session)
   )
   if (partitions !== state.workspaceSessionsByHostId) {
     state.workspaceSessionsByHostId = partitions

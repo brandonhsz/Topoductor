@@ -1,5 +1,10 @@
 import { spawn, type ChildProcess } from 'node:child_process'
+<<<<<<< HEAD
 import { spawnProcess } from '@topo/process-host'
+=======
+import { spawnProcess } from '@orca/process-host'
+import { windowsComSpec } from '@orca/process-host/windows-system-binary'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { Duplex } from 'node:stream'
 import { StringDecoder } from 'node:string_decoder'
 import type { Socket as NetSocket } from 'node:net'
@@ -53,7 +58,7 @@ type ShellSpawnConfig = { file: string; args: string[]; windowsVerbatimArguments
 // ssh2 lacks ProxyCommand; bridge the user snippet's stdin/stdout through config.sock.
 function getShellSpawnConfig(command: string): ShellSpawnConfig {
   if (process.platform === 'win32') {
-    const comspec = process.env.ComSpec || 'cmd.exe'
+    const comspec = windowsComSpec()
     // Match Node shell invocation with /s and verbatim args; cmd does not understand Node's backslash quote escaping.
     return {
       file: comspec,

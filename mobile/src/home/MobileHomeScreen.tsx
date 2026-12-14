@@ -190,7 +190,7 @@ export function MobileHomeScreen() {
   )
   const openSettings = useCallback(() => router.push('/settings'), [router])
   const openBot = useCallback(
-    (row: HomeBotRow) =>
+    (row: HomeBotRow, paneKey?: string) =>
       // A shared agent opens while its owner's computer is away: its page says so.
       row.kind === 'shared'
         ? router.push(
@@ -203,7 +203,7 @@ export function MobileHomeScreen() {
               })
             )
           : row.kind === 'bot'
-            ? openBotHome(row, row.bot)
+            ? openBotHome(row, row.bot, paneKey ? { paneKey } : undefined)
             : router.push(botGroupRouteHref(row.pairedHostId, row.group.id, row.executionHost)),
     [openBotHome, router, t]
   )
@@ -292,7 +292,17 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     runs={workflowRuns}
                     hosts={data.sortedHosts}
+<<<<<<< HEAD
                     connectedCount={data.connectedHosts.length}
+=======
+                    connectedHosts={data.connectedHosts}
+                    hostCatalog={data.hostCatalog}
+                    hostCatalogLoaded={data.hostCatalogLoaded}
+                    hostCatalogAuthoritative={data.hostCatalogAuthoritative}
+                    hostStates={data.hostStates}
+                    accountsByHost={data.accountsByHost}
+                    stats={data.stats}
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
                     bottomInset={spacing.xl}
                     clientOf={clientOf}
                   />
@@ -301,10 +311,20 @@ export function MobileHomeScreen() {
                     data={data}
                     section={moreSection}
                     active={id === tab}
+<<<<<<< HEAD
                     automationsBottomInset={automationsBottomInset}
                     onOpenSection={setMoreSection}
                     onCloseSection={closeMoreSection}
                     onOpenAccounts={openMobileAccounts}
+=======
+                    hosts={data.sortedHosts}
+                    connectedHosts={data.connectedHosts}
+                    hostCatalog={data.hostCatalog}
+                    hostCatalogLoaded={data.hostCatalogLoaded}
+                    hostCatalogAuthoritative={data.hostCatalogAuthoritative}
+                    hostStates={data.hostStates}
+                    bottomInset={automationsBottomInset}
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
                     onOpenAutomations={openAutomations}
                     onAutomationsHostChange={setAutomationsHostId}
                     onOpenTasks={openTasks}

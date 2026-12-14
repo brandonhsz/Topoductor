@@ -400,8 +400,13 @@ export type AcpDialect = {
   modelCommand?: AcpModelCommand
   /** The agent reads a mentioned file only from a resource link, not from `@path` text. */
   linksFileMentions?: true
+<<<<<<< HEAD
   /** The agent runs slash commands named mid-prompt; this escapes them in context Topo prepends to
    *  a message (not the person's own words) and in the whole naming turn. */
+=======
+  /** The agent runs slash commands named mid-prompt; this escapes them in context Orca prepends to
+   *  a message or quotes in it (not the person's own words) and in the whole naming turn. */
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   escapeContextCommands?(text: string): string
   /** The agent joins a prompt's text blocks with nothing between them, so Topo ends each one that
    *  another follows with a break. */

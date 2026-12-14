@@ -1,6 +1,4 @@
 import { readFile } from 'node:fs/promises'
-import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { WorktreeMeta } from '../../../shared/worktree/meta-types'
 import { UsageCacheSnapshotWriter } from '../cache/usage-cache-snapshot-writer'
@@ -19,6 +17,7 @@ type HistoryStore = Pick<
 
 const PERSIST_DEBOUNCE_MS = 250
 
+<<<<<<< HEAD
 const historyFileSchema = lazyZodSchema(() =>
   z.object({
     schemaVersion: z.literal(1),
@@ -27,6 +26,9 @@ const historyFileSchema = lazyZodSchema(() =>
 )
 
 /** Remembers every worktree Topo has had, so removing one keeps its sessions in the Topo usage scope. */
+=======
+/** Remembers every worktree Orca has had, so removing one keeps its sessions in the Orca usage scope. */
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export class UsageWorktreeHistory implements UsageWorktreeSource {
   private readonly displayNames = new Map<string, string>()
   private readonly writer: UsageCacheSnapshotWriter
@@ -187,6 +189,28 @@ async function readHistoryFile(file: string): Promise<Map<string, string> | null
     // Unparseable: start over so the history can heal.
     return new Map()
   }
-  const parsed = historyFileSchema.safeParse(json)
-  return parsed.success ? new Map(parsed.data.worktrees) : null
+  if (
+    !json ||
+    typeof json !== 'object' ||
+    !('schemaVersion' in json) ||
+    json.schemaVersion !== 1 ||
+    !('worktrees' in json) ||
+    !Array.isArray(json.worktrees)
+  ) {
+    return null
+  }
+  // Validate while indexing so startup never clones the entire history.
+  const names = new Map<string, string>()
+  for (const entry of json.worktrees) {
+    if (
+      !Array.isArray(entry) ||
+      entry.length !== 2 ||
+      typeof entry[0] !== 'string' ||
+      typeof entry[1] !== 'string'
+    ) {
+      return null
+    }
+    names.set(entry[0], entry[1])
+  }
+  return names
 }

@@ -16,7 +16,12 @@ import { botOfSession } from '../../../../bots/bot-session-tabs'
 import type { BotRequestAsker } from '../../../../../shared/bots/bot-acts-for'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
+<<<<<<< HEAD
 import type { TopoRuntimeService } from '../../../topo-runtime'
+=======
+import type { OrcaRuntimeService } from '../../../orca-runtime'
+import { getPublishedHostDescriptor } from '../../../hosts/platform-probe/host-descriptor'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { PeerMailConversationRow } from '../../db/federation/peer-mail-store'
 import { generateId } from '../../db/generated-id'
@@ -24,7 +29,12 @@ import { OrchestrationError } from '../../orchestration-error'
 import type { OrchestrationWorkerServer } from '../environment-transport'
 
 export type PeerMailRuntime = Pick<
+<<<<<<< HEAD
   TopoRuntimeService,
+=======
+  OrcaRuntimeService,
+  | 'getRuntimeId'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   | 'getOrchestrationDb'
   | 'resolveOrchestrationWorkerServer'
   | 'callOrchestrationWorkerServer'
@@ -62,10 +72,13 @@ export function peerMailSender(runtime: PeerMailRuntime, address: string): PeerM
   const named = runtime.orchestrationSenderNames.sender(address)
   const sessionId = named.party.topoSessionId ?? parseTopoSessionAddress(address)
   const bot = sessionId ? botOfSession(runtime.bots, sessionId) : null
+  const runtimeId = typeof runtime.getRuntimeId === 'function' ? runtime.getRuntimeId() : undefined
+  const hostId = runtimeId ? getPublishedHostDescriptor(runtimeId)?.installationId : undefined
   return {
     name: named.name,
     ...(named.agent ? { agent: named.agent } : {}),
     computer: runtime.readMachineName(),
+    ...(hostId ? { hostId } : {}),
     ...(bot ? { bot: { id: bot.id, name: bot.name, avatar: bot.avatar } } : {})
   }
 }

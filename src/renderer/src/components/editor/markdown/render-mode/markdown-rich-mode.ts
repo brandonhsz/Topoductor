@@ -1,9 +1,11 @@
 import { defaultSchema } from 'rehype-sanitize'
-import { normalizeDetailsOpeningTag } from '../../rich-markdown/details/details-markdown-html'
+import { BoundedMap } from '../../../../../../shared/collections/bounded-map'
+import { ownRetainedString } from '../../../../../../shared/text/own-retained-string'
 import {
   getRichMarkdownPassthroughOutput,
   getRichMarkdownRoundTripOutput,
-  hasRichMarkdownReferenceDefinition
+  hasRichMarkdownReferenceDefinition,
+  preservesEmbeddedHtml
 } from './markdown-round-trip'
 import { createMarkdownFenceTracker } from '../../../../../../shared/markdown/markdown-fence-scanner'
 import { extractFrontMatter } from '../source-scanning/markdown-frontmatter'
@@ -17,6 +19,7 @@ import { createRichMarkdownEditorCodec } from '../../rich-markdown/document/rich
 
 // Why: eligibility re-runs on every edit, so this caps full-document parser cost.
 const FULL_ROUND_TRIP_MAX_CODE_UNITS = 50_000
+const roundTripCache = new BoundedMap<string, boolean>({ maxEntries: 20 })
 
 export type MarkdownRichModeUnsupportedReason =
   | 'html-or-jsx'
@@ -122,18 +125,22 @@ export function getMarkdownRichModeUnsupportedReason(
     return matcher.reason
   }
 
-  if (hasHtml) {
-    const roundTripOutput =
-      body.length > FULL_ROUND_TRIP_MAX_CODE_UNITS
-        ? getLargeMarkdownRoundTripOutput(body, htmlMatcher!.pattern)
-        : getRichMarkdownRoundTripOutput(body)
-    if (roundTripOutput && preservesEmbeddedHtml(contentWithoutCode, roundTripOutput)) {
-      return null
-    }
-    return htmlMatcher!.reason
+  if (!hasHtml) {
+    return null
+  }
+  if (body.length > FULL_ROUND_TRIP_MAX_CODE_UNITS) {
+    const output = getLargeMarkdownRoundTripOutput(body, htmlMatcher!.pattern)
+    return output && preservesEmbeddedHtml(contentWithoutCode, output) ? null : htmlMatcher!.reason
   }
 
-  return null
+  // The proof is all we need on a revisit. Keep the serialized document temporary.
+  let preserved = roundTripCache.peek(body)
+  if (preserved === undefined) {
+    const output = getRichMarkdownRoundTripOutput(body)
+    preserved = !!output && preservesEmbeddedHtml(contentWithoutCode, output)
+    roundTripCache.set(fm ? ownRetainedString(body) : body, preserved)
+  }
+  return preserved ? null : htmlMatcher!.reason
 }
 
 function getLargeMarkdownRoundTripOutput(body: string, htmlPattern: RegExp): string | null {
@@ -236,6 +243,7 @@ function stripMarkdownCode(content: string): string {
 
   return sanitized
 }
+<<<<<<< HEAD
 
 function preservesEmbeddedHtml(contentWithoutCode: string, roundTripOutput: string): boolean {
   let searchIndex = 0
@@ -347,3 +355,5 @@ function isHtmlTagNamePart(code: number): boolean {
 function isHtmlWhitespace(code: number): boolean {
   return code === 9 || code === 10 || code === 11 || code === 12 || code === 13 || code === 32
 }
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab

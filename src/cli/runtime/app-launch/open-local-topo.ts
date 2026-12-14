@@ -81,7 +81,11 @@ async function askToOpenWindow(openWindowInBackground: OpenWindowInBackground): 
 function throwDesktopActivationBlocked(): never {
   throw new RuntimeClientError(
     'desktop_activation_blocked',
+<<<<<<< HEAD:src/cli/runtime/app-launch/open-local-topo.ts
     'Topo is running headlessly, but it cannot open a desktop window safely because the persistent terminal provider is unavailable. Quit Topo normally and start the app again; do not use open -n.'
+=======
+    'Orca is running headlessly and cannot open a desktop window on this runtime (for example, because it runs on its own virtual display or the persistent terminal provider is unavailable). Quit Orca normally and start the app again; do not use open -n.'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/cli/runtime/app-launch/open-local-orca.ts
   )
 }
 

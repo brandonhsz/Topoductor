@@ -1,52 +1,20 @@
-// Shared helpers for the Cloudflare de-risk tools. Synthetic hosts run the SHIPPED desktop control
-// client and data transport; phones speak the phone wire protocol directly. Test keys only.
+// Shared test key helpers for the Cloudflare de-risk tools. Test keys only.
 import { createHash, randomBytes } from 'node:crypto'
-import { appendFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { SignJWT, exportJWK, generateKeyPair, importJWK, type JWK } from 'jose'
-import nacl from 'tweetnacl'
-import WebSocket from 'ws'
-import { RelayControlClient } from '../../../../src/main/runtime/mobile-cloud-relay/control-channel/relay-control-client'
-import { CloudRelayTransport } from '../../../../src/main/runtime/rpc/transports/relay-transport'
+import { existsSync, readFileSync, writeFileSync } from 'node:fs'
+import { exportJWK, generateKeyPair, type JWK } from 'jose'
 
-export const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
-
-// ---------------- args / output ----------------
-
-export function parseArgs(defaults: Record<string, string>): Record<string, string> {
-  const out = { ...defaults }
-  const argv = process.argv.slice(2)
-  for (let i = 0; i < argv.length; i++) {
-    const m = argv[i].match(/^--([^=]+)(?:=(.*))?$/)
-    if (!m) { continue }
-    out[m[1]] = m[2] ?? (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : 'true')
-  }
-  return out
+export type SpikeKeys = {
+  privateJwk: JWK
+  publicJwk: JWK
+  phoneToken: string
+  phoneTokenHash: string
 }
-
-let eventFile: string | null = null
-export function setEventFile(path: string | null): void {
-  eventFile = path
-}
-// One JSON line per event, to stdout (unless quiet) and the --out file.
-export function emit(event: Record<string, unknown>, quiet = false): void {
-  const line = JSON.stringify({ t: new Date().toISOString(), ...event })
-  if (!quiet) { console.log(line) }
-  if (eventFile) { appendFileSync(eventFile, `${line}\n`) }
-}
-
-export function pct(values: number[], p: number): number {
-  if (values.length === 0) { return Number.NaN }
-  const s = [...values].sort((a, b) => a - b)
-  return s[Math.min(s.length - 1, Math.floor(p * s.length))]
-}
-
-// ---------------- keys ----------------
-
-export type SpikeKeys = { privateJwk: JWK; publicJwk: JWK; phoneToken: string; phoneTokenHash: string }
 const KEYS_PATH = new URL('./.keys.json', import.meta.url) // gitignored
 
 export async function loadOrCreateKeys(): Promise<SpikeKeys> {
-  if (existsSync(KEYS_PATH)) { return JSON.parse(readFileSync(KEYS_PATH, 'utf8')) as SpikeKeys }
+  if (existsSync(KEYS_PATH)) {
+    return JSON.parse(readFileSync(KEYS_PATH, 'utf8')) as SpikeKeys
+  }
   const { publicKey, privateKey } = await generateKeyPair('ES256', { extractable: true })
   const phoneToken = randomBytes(32).toString('base64url')
   const keys: SpikeKeys = {
@@ -60,6 +28,7 @@ export async function loadOrCreateKeys(): Promise<SpikeKeys> {
 }
 
 export const jwksOf = (keys: SpikeKeys) => JSON.stringify({ keys: [keys.publicJwk] })
+<<<<<<< HEAD
 export const resumeHashesOf = (keys: SpikeKeys) => `resume:spike-phone:${keys.phoneTokenHash}`
 
 async function mintJwt(keys: SpikeKeys, relayHostId: string, userId: string): Promise<string> {
@@ -278,3 +247,5 @@ export async function hostInfo(url: string, relayHostId: string): Promise<Record
     return null
   }
 }
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab

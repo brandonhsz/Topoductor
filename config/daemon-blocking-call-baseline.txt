@@ -4,9 +4,12 @@
 # Prune after removing calls: pnpm check:daemon-blocking-call-ratchet --prune
 2 src/main/daemon/process-scopes/daemon-cgroup-scope.ts
 1 src/main/daemon/endpoint/identity/daemon-process-identity-query.ts
+<<<<<<< HEAD
 1 src/main/daemon/endpoint/identity/daemon-process-start-time.ts
 2 src/main/daemon/transport/stream/daemon-stream-backlog-probe.ts
 1 src/main/daemon/process-scopes/daemon-user-manager-lifetime.ts
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 1 src/main/daemon/process-scopes/terminal-scopes.ts
 2 src/main/topod/native-runtime/node-pty-precondition.ts
 1 src/main/pty/process-retirement/posix-pty-process-table.ts

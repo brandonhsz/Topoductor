@@ -21,16 +21,29 @@ import {
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { findTopodCachePath } from '../../node-runtime/topod-cache-path'
 import type { PinnedRuntimeMaterializeOptions } from '../../node-runtime/pinned-runtime-materializer'
+<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
 import { readTopodArtifactVerificationRecord } from './topod-artifact-verification-record'
 import { topodArtifactSlotName } from './topod-artifact-slot-name'
+=======
 import {
-  isCompleteArtifact,
+  readOrcadArtifactVerificationRecord,
+  type OrcadArtifactVerificationRecord
+} from './orcad-artifact-verification-record'
+import { orcadArtifactSlotName } from './orcad-artifact-slot-name'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
+import {
+  recordedSlotFromSignatures,
   rememberVerification,
   sameHashes,
-  signSlot,
   slotMatchesRecord,
+<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
   verifiedArtifactIdentity
 } from './topod-artifact-source-verification'
+=======
+  verifiedArtifactIdentity,
+  verifyCompleteArtifact
+} from './orcad-artifact-source-verification'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
 import {
   resolveExpectedTemplateSha256,
   resolveTemplateArtifactSources
@@ -53,6 +66,8 @@ type MaterializeOptions = PinnedRuntimeMaterializeOptions & {
 const materializations = new Map<string, Promise<string>>()
 // Retain handed-out slots: concurrent deployments may still be reading them.
 const materializedVersions = new Set<string>()
+// Callers that trust no record on disk (SSH, local serve) remember what this process hashed.
+const processVerificationRecords = new Map<string, OrcadArtifactVerificationRecord>()
 
 export function materializedTopodArtifactVersions(): ReadonlySet<string> {
   return materializedVersions
@@ -91,7 +106,7 @@ export async function assembleTopodArtifact(args: {
   target: NodeRuntimeTarget
   manifest?: TopodTemplateManifest
   now?: () => number
-  /** Disabled for SSH/local serve: hash every launch without reading/writing records. */
+  /** Disabled for SSH/local serve: no record on disk, only what this process already hashed. */
   trustVerificationRecord?: boolean
 }): Promise<string> {
   const trust = args.trustVerificationRecord === true
@@ -106,20 +121,53 @@ export async function assembleTopodArtifact(args: {
   const expected = resolveExpectedTemplateSha256(args.target, manifest, mobileWebAssets)
   const targetRoot = join(args.cacheRoot, args.target)
   const nowMs = (args.now ?? Date.now)()
+<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
   const record = trust ? await readTopodArtifactVerificationRecord(targetRoot) : null
   const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs, trust)
+=======
+  const record = trust
+    ? await readOrcadArtifactVerificationRecord(targetRoot)
+    : (processVerificationRecords.get(targetRoot) ?? null)
+  const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs)
+  const remember = (slot: Parameters<typeof rememberVerification>[3]): Promise<void> =>
+    trust
+      ? rememberVerification(targetRoot, record, identity, slot)
+      : rememberVerification(targetRoot, record, identity, slot, async (root, next) => {
+          processVerificationRecords.set(root, next)
+        })
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
   await verifyTemplateMarkers(args.templateDir, args.target, manifest)
   const { fullVersion, sourceHashes } = identity
   const recordedSlot =
     record && record.contentDigest === identity.contentDigest && sameHashes(record, sourceHashes)
       ? record.slot
       : null
+<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
   let slotFromRecord = false
   const cached = await findTopodCachePath(
     (attempt) => join(targetRoot, topodArtifactSlotName(fullVersion, attempt)),
+=======
+  let verifiedSlot: OrcadArtifactVerificationRecord['slot'] = null
+  const cached = await findOrcadCachePath(
+    (attempt) => join(targetRoot, orcadArtifactSlotName(fullVersion, attempt)),
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
     async (path) => {
-      slotFromRecord = await slotMatchesRecord(path, fullVersion, sources, recordedSlot, nowMs)
-      return slotFromRecord || isCompleteArtifact(path, fullVersion, sources, sourceHashes)
+      if (await slotMatchesRecord(path, fullVersion, sources, recordedSlot, nowMs)) {
+        verifiedSlot = recordedSlot
+        return true
+      }
+      const signatures = await verifyCompleteArtifact(
+        path,
+        fullVersion,
+        sources,
+        sourceHashes,
+        nowMs
+      )
+      if (!signatures) {
+        return false
+      }
+      verifiedSlot = recordedSlotFromSignatures(path, sources, signatures)
+      return true
     }
   )
   const targetDir = cached.path
@@ -127,10 +175,7 @@ export async function assembleTopodArtifact(args: {
   if (cached.verified) {
     const now = new Date()
     await utimes(targetDir, now, now).catch(() => undefined)
-    if (trust) {
-      const slot = slotFromRecord ? recordedSlot : await signSlot(targetDir, sources, nowMs)
-      await rememberVerification(targetRoot, record, identity, slot)
-    }
+    await remember(verifiedSlot)
     return targetDir
   }
   await mkdir(targetRoot, { recursive: true })
@@ -144,23 +189,32 @@ export async function assembleTopodArtifact(args: {
         await chmod(destination, 0o755)
       }
     }
+<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
     await writeFile(join(stagingDir, TOPOD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
     if (!(await isCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes))) {
       throw new Error('Topod artifact sources changed while copying')
+=======
+    await writeFile(join(stagingDir, ORCAD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
+    if (!(await verifyCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes, nowMs))) {
+      throw new Error('Orcad artifact sources changed while copying')
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
     }
     try {
       await rename(stagingDir, targetDir)
     } catch (error) {
+<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
       if (!(await isCompleteArtifact(targetDir, fullVersion, sources, sourceHashes))) {
         throw new Error(`Topod artifact cache entry is unavailable or corrupted: ${targetDir}`, {
+=======
+      if (!(await verifyCompleteArtifact(targetDir, fullVersion, sources, sourceHashes, nowMs))) {
+        throw new Error(`Orcad artifact cache entry is unavailable or corrupted: ${targetDir}`, {
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
           cause: error
         })
       }
     }
-    if (trust) {
-      // Fresh copies are unsettled, so the next launch must hash again.
-      await rememberVerification(targetRoot, record, identity, null)
-    }
+    // Fresh copies are unsettled, so the next launch must hash again.
+    await remember(null)
     return targetDir
   } finally {
     await rm(stagingDir, { recursive: true, force: true })
@@ -245,4 +299,5 @@ function resolveTopodTemplateDir(): string {
 
 export function resetTopodArtifactMaterializationsForTests(): void {
   materializations.clear()
+  processVerificationRecords.clear()
 }

@@ -84,9 +84,16 @@ export function getTopoUserDataPath(): string {
     return join(homedir(), 'Library', 'Application Support', 'topo')
   }
   if (process.platform === 'win32') {
+<<<<<<< HEAD
     return join(process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'), 'topo')
   }
   return join(process.env.XDG_CONFIG_HOME || join(homedir(), '.config'), 'topo')
+=======
+    return join(process.env.APPDATA?.trim() || join(homedir(), 'AppData', 'Roaming'), 'orca')
+  }
+  const xdgConfigHome = process.env.XDG_CONFIG_HOME
+  return join(xdgConfigHome?.trim() ? xdgConfigHome : join(homedir(), '.config'), 'orca')
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 }
 
 export function syncSystemCodexResourcesIntoManagedHome(managedHomePath?: string): void {

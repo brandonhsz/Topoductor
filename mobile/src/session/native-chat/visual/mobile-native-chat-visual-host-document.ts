@@ -1,17 +1,8 @@
-import {
-  NATIVE_CHAT_VISUAL_HOST_CSP,
-  NATIVE_CHAT_VISUAL_OPEN_LINK_TYPE,
-  NATIVE_CHAT_VISUAL_PING_TYPE,
-  NATIVE_CHAT_VISUAL_PONG_TIMEOUT_MS,
-  NATIVE_CHAT_VISUAL_PONG_TYPE,
-  NATIVE_CHAT_VISUAL_SIZE_TYPE
-} from '../../../../../src/shared/native-chat/visuals/native-chat-visual-shell'
-import { inlineScriptLiteral } from '../../../platform/web-document/inline-script-json'
-
 /** `inline` sizes the frame to the height the app applies; `fullscreen` fills the screen and scrolls. */
 export type MobileNativeChatVisualHostMode = 'inline' | 'fullscreen'
 
 export const MOBILE_NATIVE_CHAT_VISUAL_INITIAL_HEIGHT = 160
+<<<<<<< HEAD
 
 export const MOBILE_NATIVE_CHAT_VISUAL_APPLY_HEIGHT = '__topoVisualApplyHeight'
 
@@ -131,3 +122,5 @@ document.body.appendChild(frame)
 </body>
 </html>`
 }
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab

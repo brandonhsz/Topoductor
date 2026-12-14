@@ -4,7 +4,6 @@ import { SharedBotHostStore } from '../../bots/shared-with-me/shared-bot-host-st
 import { keptSharedHostRegistry } from '../../bots/shared-with-me/shared-bot-host-key'
 import { setSharedHosts } from '../../../shared/remote-runtime/pairing/shared-host-keys'
 import { join } from 'node:path'
-import type { ConnectorCloud } from '../../connector-cloud/connector-cloud'
 import { installConnectorHost } from '../../connector-cloud/connector-host-install'
 import { registerSharedBotHostsHandlers } from '../../ipc/shared-bot-hosts'
 import { browserManager } from '../../browser/guest-lifecycle/manager/browser-manager'
@@ -12,6 +11,7 @@ import { installGoogleSetupHostWatch } from '../../google/google-setup-host-watc
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import { onSystemResume } from '../../power/system-power-lifecycle'
 import { mainProcessState as state } from '../main-process-state'
+<<<<<<< HEAD
 import type { SharedBotHosts } from '../../bots/shared-with-me/shared-bot-hosts'
 import { stopQuitService } from '../quit/quit-service-stop'
 import { stopMainProcessCloudWebSessions } from './main-process-web-sessions-startup'
@@ -20,6 +20,14 @@ let sharedBotHosts: SharedBotHosts | null = null
 let cloudExitCommitted = false
 
 export const isMainProcessCloudFenced = (): boolean => cloudExitCommitted
+=======
+import {
+  isMainProcessCloudFenced,
+  mainProcessConnectorCloud,
+  refreshSharedBotHosts,
+  setMainProcessSharedBotHosts
+} from './cloud-lifecycle'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 /**
  * The desktop's or Electron `topo serve`'s connector, as this process's own Topo account.
@@ -59,7 +67,7 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
     return
   }
   const store = state.store
-  sharedBotHosts = registerSharedBotHostsHandlers({
+  const sharedBotHosts = registerSharedBotHostsHandlers({
     userDataPath,
     cloud: () => runtime.getConnectorCloud(),
     isFenced: isMainProcessCloudFenced,
@@ -71,6 +79,7 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
     },
     phoneSharesChanged: () => runtime.notifySharedBotsChanged()
   })
+  setMainProcessSharedBotHosts(sharedBotHosts)
   onSystemResume(() => {
     host.refreshLinearLogins()
     refreshSharedBotHosts()
@@ -92,6 +101,7 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
 // At most one focus read a minute: switching windows must not poll the cloud.
 const SHARED_BOT_HOSTS_FOCUS_READ_GAP_MS = 60_000
 
+<<<<<<< HEAD
 /** Re-reads the agents shared with this account, as after a sign-in or a wake. */
 export function refreshSharedBotHosts(): void {
   void sharedBotHosts?.refresh()
@@ -115,6 +125,8 @@ export function fenceMainProcessCloudOnQuit(): void {
   stopQuitService('cloud web sessions', stopMainProcessCloudWebSessions)
 }
 
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 // Registered with the relay; like it, the first request waits for the persisted proxy.
 export function connectMainProcessConnectorCloud(): void {
   void state.initialProxyApplicationReady.then(() => mainProcessConnectorCloud()?.connect())

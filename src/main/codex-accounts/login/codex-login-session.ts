@@ -16,6 +16,14 @@ import {
   buildWslCodexLoginArgs,
   WSL_CODEX_AVAILABILITY_TIMEOUT_MS
 } from '../../codex-cli/wsl-codex-command'
+import type {
+  CodexLoginChild,
+  CodexLoginSessionDependencies,
+  CodexLoginSpawnRequest,
+  LoginCancellation
+} from './codex-login-types'
+
+export type { CodexLoginChild, CodexLoginSpawnRequest }
 
 // Allow copied-link sign-ins to finish across browsers and password managers.
 const LOGIN_TIMEOUT_MS = 180_000
@@ -23,6 +31,7 @@ const MAX_LOGIN_OUTPUT_CHARS = 4_000
 const WINDOWS_LOGIN_AUTH_POLL_INTERVAL_MS = 500
 const WINDOWS_LOGIN_POST_AUTH_EXIT_GRACE_MS = 5_000
 
+<<<<<<< HEAD
 type LoginOutputStream = {
   on(event: 'data', listener: (chunk: Buffer) => void): unknown
   off(event: 'data', listener: (chunk: Buffer) => void): unknown
@@ -70,6 +79,8 @@ type LoginCancellation = {
   setSpawnedCancel: (cancel: () => boolean) => void
 }
 
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export async function runCodexLoginSession(
   managedHomePath: string,
   dependencies: CodexLoginSessionDependencies
@@ -177,9 +188,10 @@ async function runCodexLoginProcess(
     let timeout: ReturnType<typeof setTimeout> | null = null
     let authWatchInterval: ReturnType<typeof setInterval> | null = null
     let postAuthExitTimeout: ReturnType<typeof setTimeout> | null = null
-    let loginTreeKilledAfterAuth = false
+    let postAuthKillStarted = false
+    let pendingPostAuthKill: Promise<void> | null = null
     const authJsonPath = join(managedHomePath, 'auth.json')
-    const cleanupListeners = (): void => {
+    const detachTimersAndListeners = (): void => {
       if (timeout) {
         clearTimeout(timeout)
         timeout = null
@@ -194,18 +206,36 @@ async function runCodexLoginProcess(
       }
       child.stdout?.off('data', readStdout)
       child.stderr?.off('data', readStderr)
-      child.off('error', onError)
       child.off('close', onClose)
-      void spawnConfig.interactiveLogin?.cleanup()
     }
 
-    const settle = (callback: () => void): void => {
+    const invokeKillProcessTree = (): Promise<void> => {
+      try {
+        return Promise.resolve(
+          dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
+        ).catch(() => {})
+      } catch {
+        return Promise.resolve()
+      }
+    }
+
+    const settle = (callback: () => void, kill = false): void => {
       if (settled) {
         return
       }
       settled = true
-      cleanupListeners()
-      callback()
+      detachTimersAndListeners()
+      const pendingKill = pendingPostAuthKill ?? (kill ? invokeKillProcessTree() : null)
+      const finish = (): void => {
+        child.off('error', onError)
+        void spawnConfig.interactiveLogin?.cleanup()
+        callback()
+      }
+      if (pendingKill) {
+        void pendingKill.then(finish)
+      } else {
+        finish()
+      }
     }
 
     cancellation.setSpawnedCancel(() => {
@@ -217,15 +247,13 @@ async function runCodexLoginProcess(
       if (settled || alreadyAuthenticated) {
         return false
       }
-      dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
-      settle(() => rejectPromise(new Error(CODEX_LOGIN_CANCELLED_MESSAGE)))
+      settle(() => rejectPromise(new Error(CODEX_LOGIN_CANCELLED_MESSAGE)), true)
       return true
     })
 
     const timeoutError = new Error('Codex sign-in took too long to finish. Please try again.')
     timeout = setTimeout(() => {
-      dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
-      settle(() => rejectPromise(timeoutError))
+      settle(() => rejectPromise(timeoutError), true)
     }, loginTimeoutMs)
 
     // After credentials change, stop lingering Windows login processes that hold home files open.
@@ -239,8 +267,10 @@ async function runCodexLoginProcess(
           authWatchInterval = null
         }
         postAuthExitTimeout = setTimeout(() => {
-          loginTreeKilledAfterAuth = true
-          dependencies.killProcessTree(child, spawnConfig.interactiveLogin)
+          postAuthKillStarted = true
+          pendingPostAuthKill = invokeKillProcessTree().finally(() => {
+            pendingPostAuthKill = null
+          })
         }, WINDOWS_LOGIN_POST_AUTH_EXIT_GRACE_MS)
       }, WINDOWS_LOGIN_AUTH_POLL_INTERVAL_MS)
     }
@@ -261,10 +291,7 @@ async function runCodexLoginProcess(
       settle(() => {
         // A forced post-auth exit remains successful unless credentials are definitively absent.
         // An unreadable snapshot cannot revoke success and trigger destructive rollback.
-        if (
-          code === 0 ||
-          (loginTreeKilledAfterAuth && readLoginAuthSnapshot(authJsonPath) !== null)
-        ) {
+        if (code === 0 || (postAuthKillStarted && readLoginAuthSnapshot(authJsonPath) !== null)) {
           resolvePromise()
           return
         }

@@ -4,6 +4,7 @@ import {
 } from './automation-chat-run-observation'
 
 import type { JournalPublication } from '../../native-chat/agent-session-wire/host/structured-agent-session-conversations'
+import type { Automation } from '../../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
@@ -16,9 +17,19 @@ import { readAutomationRunReceipt } from '../launch/automation-run-receipt'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
 import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
+<<<<<<< HEAD
 import { ChatRunWatchClock, type ChatRunInputWait } from './chat-run-watch-clock'
 
 const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
+=======
+import { createAutomationChatRunNoticeWatcher } from './automation-chat-run-notice-watcher'
+import { runtimeNoticeDeps } from './automation-run-owner-notice'
+
+export type ObserveAutomationChatRunOptions = {
+  automation?: Automation
+  quietMs?: number
+}
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 /** `sentByRun`: the run sent its prompt into an existing or new chat itself, under its run-derived
  *  message id, rather than through a launch that leaves a receipt. */
@@ -27,7 +38,11 @@ export async function observeAutomationChatRun(
   run: AutomationRun,
   signal: AbortSignal,
   sentByRun = false,
+<<<<<<< HEAD
   inputWait: Omit<ChatRunInputWait, 'waitingSince'> = {}
+=======
+  options?: ObserveAutomationChatRunOptions
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 ): Promise<AutomationRunCompletionObservation> {
   if (!run.chatSessionId) {
     throw new Error('Chat session unavailable')
@@ -47,6 +62,7 @@ export async function observeAutomationChatRun(
       error: `${agent} could not confirm this run's prompt. Open the chat before running again.`
     }
   }
+<<<<<<< HEAD
   return observeChatPromptReply(
     runtime,
     {
@@ -89,6 +105,17 @@ export async function observeChatPromptReply(
   }
   const { sessionId, messageId, agent, sentByRunId } = target
   const sentByRun = sentByRunId !== undefined
+=======
+  const sessionId = run.chatSessionId
+  const automation =
+    options?.automation ??
+    (typeof runtime.requireStore === 'function'
+      ? runtime
+          .requireStore()
+          .listAutomations?.()
+          .find((entry) => entry.id === run.automationId)
+      : undefined)
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   return new Promise((resolve, reject) => {
     let release: (() => void) | undefined
     let stopTurnEnds: (() => void) | undefined
@@ -104,7 +131,20 @@ export async function observeChatPromptReply(
     let submissionId = messageId
     let providerItemId: string | null = null
     let turnItemId: string | null = null
+<<<<<<< HEAD
     let clock: ChatRunWatchClock | undefined
+=======
+    const noticeWatcher = createAutomationChatRunNoticeWatcher({
+      run,
+      sessionId,
+      automation,
+      bots: runtime.bots?.list() ?? [],
+      host,
+      deps: runtimeNoticeDeps(runtime),
+      getTurnItemId: () => turnItemId,
+      quietMs: options?.quietMs
+    })
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     const finish = (result?: AutomationRunCompletionObservation, error?: unknown): void => {
       if (settled) {
         return
@@ -113,7 +153,12 @@ export async function observeChatPromptReply(
       source = null
       currentJournal = null
       cursor = undefined
+<<<<<<< HEAD
       clock?.stop()
+=======
+      noticeWatcher?.dispose()
+      clearTimeout(deadline)
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
       signal.removeEventListener('abort', abort)
       release?.()
       stopTurnEnds?.()
@@ -194,9 +239,13 @@ export async function observeChatPromptReply(
             continue
           }
           if (submission) {
+            const prevTurnItemId = turnItemId
             submissionId = submission.clientMessageId
             providerItemId = submission.providerItemId
             turnItemId = turnItem?.itemId ?? null
+            if (!observation && turnItemId && turnItemId !== prevTurnItemId) {
+              noticeWatcher?.onTurnChanged()
+            }
           }
           const semantic = interest()
           const recorded = observed
@@ -289,6 +338,7 @@ export async function observeChatPromptReply(
         if (structural) {
           reread()
         }
+        noticeWatcher?.onPublication(hint.kind, publication)
         // Chained so each hint compares against the fingerprint recorded before it.
         const semantic = interest()
         observed = observed

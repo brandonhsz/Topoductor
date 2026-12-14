@@ -23,15 +23,19 @@ import {
   OPENCODE_CAPTURE_RECORD_LIMIT
 } from '../opencode/sqlite/opencode-transcript-capture-limits'
 import { readOpenCodeDatabase } from '../opencode/sqlite/session-scanner-opencode-sqlite-open'
-import type {
-  DecodedSessionBlock,
-  DecodedSessionMessage
-} from '../../transcripts/session-decoded-message'
+import type { DecodedSessionMessage } from '../../transcripts/session-decoded-message'
 import type { TranscriptMessageSink } from '../../transcripts/session-transcript-consumers'
 import {
+<<<<<<< HEAD:src/main/ai-vault/scanners/topo-journal/session-scanner-topo-journal-sqlite-read.ts
   resolveTopoJournalRecordCwd,
   type TopoJournalCaptureValue
 } from './topo-journal-sqlite-protocol'
+=======
+  resolveOrcaJournalRecordCwd,
+  type OrcaJournalCaptureValue
+} from './orca-journal-sqlite-protocol'
+import { decodeStoredJournalMessage } from './session-scanner-orca-journal-message-decode'
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-read.ts
 
 const PREVIEW_TURNS = 12
 const VISIBLE_MESSAGE_WHERE =
@@ -57,6 +61,7 @@ function latestContextClearSequence(
   return typeof seq === 'number' ? seq : null
 }
 
+<<<<<<< HEAD:src/main/ai-vault/scanners/topo-journal/session-scanner-topo-journal-sqlite-read.ts
 function decodeStoredJournalMessage(
   db: SyncDatabase,
   hasTailTable: boolean,
@@ -114,6 +119,8 @@ function decodeStoredJournalMessage(
     : null
 }
 
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-read.ts
 function decodedTextParts(message: DecodedSessionMessage): string[] {
   return message.blocks.flatMap((block) => (block.kind === 'text' ? [block.text] : []))
 }
@@ -219,14 +226,26 @@ function readTopoJournalSessionSync(
       accumulator.messageCount = includeAll ? 0 : messageCount
 
       const hasTailTable = tableExists(db, 'journal_text_tail')
+<<<<<<< HEAD:src/main/ai-vault/scanners/topo-journal/session-scanner-topo-journal-sqlite-read.ts
       const decodeRow = (payloadJson: unknown): DecodedSessionMessage | null =>
         decodeStoredJournalMessage(db, hasTailTable, args.topoSessionId, epoch, payloadJson)
+=======
+      // Skip empty tail reads only for the exact item in the message snapshot.
+      const projection = hasTailTable
+        ? `payload_json, CASE WHEN message_role = 'assistant' AND NOT EXISTS (
+             SELECT 1 FROM journal_text_tail t WHERE t.session_id = journal_items.session_id
+               AND t.epoch = journal_items.epoch AND t.item_id = journal_items.item_id
+           ) THEN item_id END AS no_tail_id`
+        : 'payload_json'
+      const decodeRow = (row: unknown): DecodedSessionMessage | null =>
+        decodeStoredJournalMessage(db, hasTailTable, args.orcaSessionId, epoch, asRecord(row))
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/ai-vault/scanners/orca-journal/session-scanner-orca-journal-sqlite-read.ts
 
       if (includeAll) {
         const rows = timedSqliteStatement(args.onSnapshot, () =>
           db
             .prepare(
-              `SELECT payload_json FROM journal_items WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause}
+              `SELECT ${projection} FROM journal_items WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause}
                ORDER BY sequence ASC, sequence_index ASC, ordinal ASC LIMIT ?`
             )
             .all(args.topoSessionId, epoch, ...floorParams, OPENCODE_CAPTURE_RECORD_LIMIT + 1)
@@ -237,7 +256,7 @@ function readTopoJournalSessionSync(
           )
         }
         for (const row of rows) {
-          const decoded = decodeRow(asRecord(row)?.payload_json)
+          const decoded = decodeRow(row)
           if (!decoded) {
             continue
           }
@@ -261,7 +280,7 @@ function readTopoJournalSessionSync(
               .all(args.topoSessionId, epoch, ...floorParams)
           )
           for (const row of userRows) {
-            const decoded = decodeRow(asRecord(row)?.payload_json)
+            const decoded = decodeRow(row)
             const parts = decoded ? decodedTextParts(decoded) : []
             if (parts.some((part) => part.trim())) {
               const joined = parts.join('\n')
@@ -276,7 +295,7 @@ function readTopoJournalSessionSync(
         const tailRows = timedSqliteStatement(args.onSnapshot, () =>
           db
             .prepare(
-              `SELECT payload_json FROM journal_items WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause}
+              `SELECT ${projection} FROM journal_items WHERE ${VISIBLE_MESSAGE_WHERE}${floorClause}
                ORDER BY sequence DESC, sequence_index DESC, ordinal DESC LIMIT ?`
             )
             .all(args.topoSessionId, epoch, ...floorParams, PREVIEW_TURNS)
@@ -285,7 +304,7 @@ function readTopoJournalSessionSync(
           accumulator.previewMessagesTruncated = true
         }
         for (const row of tailRows.toReversed()) {
-          const decoded = decodeRow(asRecord(row)?.payload_json)
+          const decoded = decodeRow(row)
           if (decoded) {
             addDecodedSessionMessage(accumulator, decoded, { seedFirstUserPrompt: false })
           }

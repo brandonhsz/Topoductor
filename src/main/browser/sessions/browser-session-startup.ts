@@ -39,8 +39,14 @@ export async function initializeBrowserSessionsForApp(
   listenForBrowserGuestPageVisibility()
   ensureLocalBrowserWebRtcGuard()
 
+  const configuredMeta = activeProfile
+    ? browserSessionRegistry.configureForOrcaProfile(activeProfile)
+    : undefined
   if (activeProfile) {
+<<<<<<< HEAD
     browserSessionRegistry.configureForTopoProfile(activeProfile)
+=======
+>>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     configureBrowserSitePermissionStore(activeProfile.profileDirectory)
     configureBrowserSiteDisplayStore(activeProfile.profileDirectory)
     configureBrowserExtensionProfileDataDirectory(activeProfile.profileDirectory)
@@ -64,7 +70,7 @@ export async function initializeBrowserSessionsForApp(
   }
 
   // Replay cookies before Chromium opens the live DB via session.fromPartition.
-  await browserSessionRegistry.applyPendingCookieImport()
+  await browserSessionRegistry.applyPendingCookieImport(configuredMeta)
   profilesRead = browserSessionRegistry.initializeBrowserSessionsFromPersistedState()
   setBrowserSessionClassifier(
     (candidate) =>
