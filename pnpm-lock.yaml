@@ -199,6 +199,8 @@ overrides:
 
 packageExtensionsChecksum: sha256-hD4K546rvu3DGnZW5PX8Tqqr4QjRASqsJM/FInqDNGY=
 
+pnpmfileChecksum: sha256-W3eNt7wfJyDVz4XlEQ9c44v7DQIpcrWFOYbdNHF8HI8=
+
 patchedDependencies:
   '@radix-ui/react-collapsible@1.1.20': 0a7d7ed8025eb36c149a62238cb71a4eff052e8f159b60414d5946776e134f62
   '@radix-ui/react-menu@2.1.24': 6630c95a9c461d14d10a553e27c27b37db0d404478e4a11e979852941093d297
