@@ -13,20 +13,12 @@ import {
 } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
-import { readAutomationRunReceipt } from '../launch/automation-run-receipt'
-import { automationRunOperationId } from '../launch/automation-run-operation'
 import type { AutomationRunCompletionObservation } from './run-completion-watcher'
-import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
 import { ChatRunWatchClock, type ChatRunInputWait } from './chat-run-watch-clock'
 import { createAutomationChatRunNoticeWatcher } from './automation-chat-run-notice-watcher'
 import { runtimeNoticeDeps } from './automation-run-owner-notice'
 
-const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
-
-export type ObserveAutomationChatRunOptions = Omit<ChatRunInputWait, 'waitingSince'> & {
-  automation?: Automation
-  quietMs?: number
-}
+export const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
 
 /** `observeChatPromptReply`'s notice-enabled watch: only built for an automation run. */
 type ChatPromptReplyWatch = ChatRunInputWait & {
@@ -35,64 +27,6 @@ type ChatPromptReplyWatch = ChatRunInputWait & {
     automation: Pick<Automation, 'name' | 'bot'> | undefined
     quietMs?: number
   }
-}
-
-/** `sentByRun`: the run sent its prompt into an existing or new chat itself, under its run-derived
- *  message id, rather than through a launch that leaves a receipt. */
-export async function observeAutomationChatRun(
-  runtime: TopoRuntimeService,
-  run: AutomationRun,
-  signal: AbortSignal,
-  sentByRun = false,
-  options: ObserveAutomationChatRunOptions = {}
-): Promise<AutomationRunCompletionObservation> {
-  if (!run.chatSessionId) {
-    throw new Error('Chat session unavailable')
-  }
-  const store = await runtime.openAgentSessionRecordStore()
-  const receipt = readAutomationRunReceipt(store, run)
-  const agent =
-    tuiAgentDisplayName(store.getConversation(run.chatSessionId)?.provider ?? 'Agent') ?? 'Agent'
-  const messageId = sentByRun
-    ? automationRunOperationId(run, 'run-message')
-    : receipt?.kind === 'chat' && receipt.sessionId === run.chatSessionId && receipt.accepted
-      ? receipt.messageId
-      : null
-  if (!messageId) {
-    return {
-      status: 'dispatch_failed',
-      error: `${agent} could not confirm this run's prompt. Open the chat before running again.`
-    }
-  }
-  const automation =
-    options.automation ??
-    (typeof runtime.requireStore === 'function'
-      ? runtime
-          .requireStore()
-          .listAutomations?.()
-          .find((entry) => entry.id === run.automationId)
-      : undefined)
-  return observeChatPromptReply(
-    runtime,
-    {
-      sessionId: run.chatSessionId,
-      messageId,
-      agent,
-      // Time spent waiting on the user does not count against the watch.
-      deadlineAt:
-        (run.dispatchedAt ?? run.createdAt) + OBSERVE_DEADLINE_MS + (run.inputWaitMs ?? 0),
-      ...(sentByRun ? { sentByRunId: run.id } : {})
-    },
-    signal,
-    {
-      onWaitingForInput: options.onWaitingForInput,
-      inputWaitTimeoutMs: options.inputWaitTimeoutMs,
-      ...(run.status === 'waiting_for_input' && run.waitingForInput
-        ? { waitingSince: run.waitingForInput.since }
-        : {}),
-      notice: { run, automation, quietMs: options.quietMs }
-    }
-  )
 }
 
 /** Resolves when the turn answering `messageId` settles. `sentByRunId`: the run that sent the

@@ -81,9 +81,7 @@ export async function createMarkdownTokensProvider(
   monaco.editor.defineTheme('vs', { base: 'vs', inherit: true, rules: lightRules, colors: {} })
   const mapScopes = createScopeMapper(
     new Set([
-      ...[...darkRules, ...lightRules].map((rule) =>
-        rule.token.slice(PIERRE_TOKEN_PREFIX.length)
-      ),
+      ...[...darkRules, ...lightRules].map((rule) => rule.token.slice(PIERRE_TOKEN_PREFIX.length)),
       ...MARKDOWN_THEMABLE_SCOPES
     ])
   )

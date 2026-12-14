@@ -47,14 +47,20 @@ export function readWebPushBridgeSubscription(
     ) {
       return null
     }
-    return { endpoint: parsed.endpoint, keys: { p256dh: parsed.keys.p256dh, auth: parsed.keys.auth } }
+    return {
+      endpoint: parsed.endpoint,
+      keys: { p256dh: parsed.keys.p256dh, auth: parsed.keys.auth }
+    }
   } catch {
     return null
   }
 }
 
 function postResultToOpener(ok: boolean, error?: string): void {
-  window.opener?.postMessage({ type: 'topo-webpush-registered', ok, ...(error ? { error } : {}) }, '*')
+  window.opener?.postMessage(
+    { type: 'topo-webpush-registered', ok, ...(error ? { error } : {}) },
+    '*'
+  )
 }
 
 export function WebPushBridge({

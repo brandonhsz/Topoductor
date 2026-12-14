@@ -22,7 +22,7 @@ import {
   notifyAutomationRunTerminalBlocked,
   resolveAutomationRunNoticeRecipient
 } from './automation-run-owner-notice'
-import { observeAutomationChatRun } from './runtime-chat-run-observer'
+import { observeAutomationChatRun } from './observe-automation-chat-run'
 import { createRuntimeAutomationRunTerminalObserver } from './runtime-terminal-run-observer'
 
 const NOW = Date.parse('2026-12-10T10:00:00Z')
