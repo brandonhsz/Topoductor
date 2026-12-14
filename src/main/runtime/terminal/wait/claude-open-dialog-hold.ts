@@ -7,12 +7,8 @@ export const USER_INPUT_HOLD_CAP_MS = 10 * 60_000
 const DIALOG_REGION_LINES = 14
 const AGENT_DIALOG_FOOTER_RE = /[Ee]nter to select|Esc to cancel/
 const CLAUDE_DIALOG_FOOTER_RE = /[Ee]nter to select|[Ee]sc to cancel/
-<<<<<<< HEAD
-// Why String.raw: the topod bundle must stay ASCII, and the formatter unescapes regex literals.
-=======
 const CLAUDE_QUESTION_FOOTER_RE = /[Ee]nter to select.*[Ee]sc to cancel/
-// Why String.raw: the orcad bundle must stay ASCII, and the formatter unescapes regex literals.
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+// Why String.raw: the topod bundle must stay ASCII, and the formatter unescapes regex literals.
 const CURSORED_OPTION_RE = new RegExp(String.raw`^\s*\u276F \d+\. `)
 const OPTION_RE = /^\s+\d+\. /
 

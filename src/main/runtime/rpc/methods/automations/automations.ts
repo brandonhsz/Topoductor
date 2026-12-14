@@ -177,17 +177,20 @@ export const AUTOMATION_METHODS = [
     name: 'automation.runNow',
     permission: 'workspace',
     share: 'not-shared',
-<<<<<<< HEAD
-    params: AutomationId,
-    handler: async (params, context) => ({
-      run: clientRun(
-        await context.runtime.runAutomationNow(
-          params.id,
-          mutationOwner(params.id, params.expectedOwner, context)
-        ),
-        context
-      )
-    })
+    params: AutomationRunNow,
+    handler: async (params, context) => {
+      const caller = chatOfCaller(params.callerSessionId, context)
+      return {
+        run: clientRun(
+          await context.runtime.runAutomationNow(
+            params.id,
+            mutationOwner(params.id, params.expectedOwner, context),
+            caller ? { sessionId: caller } : undefined
+          ),
+          context
+        )
+      }
+    }
   }),
   defineMethod({
     name: 'automation.runResume',
@@ -224,19 +227,6 @@ export const AUTOMATION_METHODS = [
         params.expectedOwner
       )
     })
-=======
-    params: AutomationRunNow,
-    handler: async (params, context) => {
-      const caller = chatOfCaller(params.callerSessionId, context)
-      return {
-        run: await context.runtime.runAutomationNow(
-          params.id,
-          mutationOwner(params.id, params.expectedOwner, context),
-          caller ? { sessionId: caller } : undefined
-        )
-      }
-    }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   }),
   defineMethod({
     name: 'automation.cancelRun',

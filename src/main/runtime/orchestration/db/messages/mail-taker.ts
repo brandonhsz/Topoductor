@@ -1,12 +1,8 @@
 // Who took an agent question: the party whose read commit took it, recorded once on the question's own
 // row. A later read never moves it, so it names the actual taker even after mailboxes change hands.
 import type { OrchestrationDb } from '../orchestration-db'
-<<<<<<< HEAD
 import { createChatTopoSessionIdResolver } from '../../addressing/session-lineage/canonical-topo-session-id'
-=======
-import { createChatOrcaSessionIdResolver } from '../../addressing/session-lineage/canonical-orca-session-id'
 import { messageIdBindings } from './message-read-mailboxes'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import { noteQuestionEdge } from './question-edges'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 

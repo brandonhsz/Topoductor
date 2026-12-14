@@ -147,13 +147,8 @@ export class PeerMailRelay {
         asksLoop.afterPairedServerPull(this.runtime, loop.asks)
         retryRemoteAskNotices(environmentId)
         if (failures > 0) {
-<<<<<<< HEAD
           // The server answers again: what this Topo owes it goes out now, not after its backoff.
-          dueRemoteResendsNow(loop.db, environmentId)
-=======
-          // The server answers again: what this Orca owes it goes out now, not after its backoff.
           remoteRunLinks.dueRemoteResendsNow(loop.db, environmentId)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           this.resendOwed(environmentId, loop)
           loop.asksStale = true
         }

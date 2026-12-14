@@ -4,7 +4,7 @@ import {
   AGENT_PROMPT_BRACKETED_PASTE_START,
   isHeldAgentPromptDraft
 } from '../../../../shared/agent-launch/startup/agent-prompt-injection'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { TopoRuntimeService } from '../../topo-runtime'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
 import { evaluateTuiIdle } from './tui-idle-evidence'
 import { ptyTuiIdleEvidence, type TuiIdleEvidenceSource } from './tui-idle-evidence-source'
@@ -35,7 +35,7 @@ const HEADER_CURSOR_UP_REDRAW =
 
 describe('Antigravity early OSC 7501 idle and dropped-paste recovery (#63212)', () => {
   it('holds tui-idle when OSC 7501 state=idle arrives during alt-screen Signing in... after spinner CR redraws, across caught-up, lagging, and tail-only paths', async () => {
-    const runtime = new OrcaRuntimeService()
+    const runtime = new TopoRuntimeService()
     runtime.setPtyController({
       write: () => true,
       kill: () => true,
@@ -139,7 +139,7 @@ describe('Antigravity early OSC 7501 idle and dropped-paste recovery (#63212)', 
     expect(isHeldAgentPromptDraft('[Pasted text #1 1500 chars]', 'x'.repeat(1500), 0)).toBe(true)
     expect(isHeldAgentPromptDraft('[Pasted text #1 900 chars]', 'x'.repeat(1500), 0)).toBe(false)
 
-    const runtime = new OrcaRuntimeService()
+    const runtime = new TopoRuntimeService()
     const writes: string[] = []
     let pasteWrites = 0
     let seq = 1

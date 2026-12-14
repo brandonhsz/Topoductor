@@ -44,13 +44,13 @@ export function requireChoicesCapability(
   if (args.choices && !features?.has(CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_reply_choices',
-      "Orca Cloud can't put buttons on a reply yet; nothing was posted. List the options in --text and ask them to answer in words."
+      "Topo Cloud can't put buttons on a reply yet; nothing was posted. List the options in --text and ask them to answer in words."
     )
   }
   if (args.clearChoices && !features?.has(CONNECTOR_CLOUD_REPLY_CHOICES_REF_FEATURE)) {
     throw new ConnectorActError(
       'cloud_lacks_reply_choices',
-      "Orca Cloud can't clear reply buttons on edit yet."
+      "Topo Cloud can't clear reply buttons on edit yet."
     )
   }
 }

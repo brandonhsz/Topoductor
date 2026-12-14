@@ -8,21 +8,12 @@ import {
 
 /** Mail a paired Topo sent here, by the queue item kind it arrived as. */
 export type ImportedPeerItem =
-<<<<<<< HEAD
   /** A reply in a peer-mail conversation this Topo opened. */
-  | ({ kind: 'peer_mail' } & Pick<
-      z.infer<typeof PeerMailRelayPayload>,
-      'senderLabel' | 'body' | 'sender' | 'botAnswer'
-    >)
-  /** A message filed in the mailbox of a Run this Topo coordinates on that server. */
-=======
-  /** A reply in a peer-mail conversation this Orca opened. */
   | ({ kind: 'peer_mail' } & Omit<
       Pick<z.infer<typeof PeerMailRelayPayload>, 'senderLabel' | 'body' | 'sender' | 'botAnswer'>,
       'sender'
     > & { sender?: PeerMailSenderSnapshotInput })
-  /** A message filed in the mailbox of a Run this Orca coordinates on that server. */
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  /** A message filed in the mailbox of a Run this Topo coordinates on that server. */
   | { kind: 'worker_mail'; from: string; body: string }
 
 /** The one place that decides how an imported peer item is stored: its sender and body. */

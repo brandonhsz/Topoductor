@@ -40,16 +40,12 @@ export abstract class AgentSessionRecordForgets extends AgentSessionRecordTabs {
     this.loadedLocalFolderWorkspaceIds = new Set(loadedLocalFolderWorkspaceIds)
   }
 
-<<<<<<< HEAD
-  /** The chats that hold a message by this id: a send Topo lost track of, found again by its id. */
-=======
   hasLoadedLocalFolderWorkspaces = (): boolean => this.loadedLocalFolderWorkspaceIds.size > 0
 
   hasLoadedLocalFolderWorkspace = (workspaceId: string): boolean =>
     this.loadedLocalFolderWorkspaceIds.has(workspaceId)
 
-  /** The chats that hold a message by this id: a send Orca lost track of, found again by its id. */
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  /** The chats that hold a message by this id: a send Topo lost track of, found again by its id. */
   chatsHoldingMessage = async (messageId: string): Promise<string[]> => {
     const read = await this.journalDatabase.readers.database({ kind: 'message-chats', messageId })
     if (read.kind !== 'message-chats') {

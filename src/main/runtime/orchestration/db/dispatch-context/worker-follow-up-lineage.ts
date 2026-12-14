@@ -18,16 +18,11 @@ import { isLocalHookConnectionId } from '../../../../../shared/agent-hook-listen
 import type { DispatchContextRow } from '../orchestration-records'
 import type { WorkerTerminalResourceRow } from '../../terminal-authority/release/worker-terminal-ownership'
 import type { OrchestrationDb } from '../orchestration-db'
-<<<<<<< HEAD
-import { DISPATCH_CONTEXT_COLUMN_LIST } from '../row-column-lists'
-import { parseTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
-=======
 import {
   DISPATCH_CONTEXT_COLUMN_LIST,
   WORKER_TERMINAL_RESOURCE_COLUMN_LIST
 } from '../row-column-lists'
-import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+import { parseTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { OrchestrationError } from '../../orchestration-error'
 

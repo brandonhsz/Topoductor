@@ -196,15 +196,10 @@ export async function callerBotChat(
   if (!isTopoSessionId(caller)) {
     return null
   }
-<<<<<<< HEAD
-  await runtime.ensureStructuredAgentSessionHost().catch(() => undefined)
-  const root = createCanonicalTopoSessionResolver(readAgentSessionRecordStore())
-=======
   await ensurePersistedStructuredAgentSessionHostUnlessRefused(() =>
     runtime.ensureStructuredAgentSessionHost()
   ).catch(() => undefined)
-  const root = createCanonicalOrcaSessionResolver(readAgentSessionRecordStore())
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  const root = createCanonicalTopoSessionResolver(readAgentSessionRecordStore())
   const id = root(caller)
   // Every Home, the owner's or a teammate's, is not a side chat to bind to.
   if (

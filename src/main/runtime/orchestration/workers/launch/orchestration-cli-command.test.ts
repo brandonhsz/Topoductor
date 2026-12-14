@@ -10,7 +10,7 @@ import {
   resolveTerminalOrchestrationCliCommand
 } from './orchestration-cli-command'
 
-const APP_ENV_SLOT = Symbol.for('orca.host.appEnvironment')
+const APP_ENV_SLOT = Symbol.for('topo.host.appEnvironment')
 let originalAppEnv: AppEnvironment | null = null
 
 beforeEach(() => {
@@ -26,7 +26,7 @@ afterEach(() => {
 })
 
 describe('orchestration CLI command resolution', () => {
-  it('uses orca-ide on native Linux desktops and keeps orca on headless Linux, SSH, macOS, and native Windows', () => {
+  it('uses topo-ide on native Linux desktops and keeps topo on headless Linux, SSH, macOS, and native Windows', () => {
     expect(
       resolveTerminalOrchestrationCliCommand({
         connectionId: null,
@@ -35,7 +35,7 @@ describe('orchestration CLI command resolution', () => {
         hostPlatform: 'linux',
         skipLinuxRename: false
       })
-    ).toBe('orca-ide')
+    ).toBe('topo-ide')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -45,7 +45,7 @@ describe('orchestration CLI command resolution', () => {
         hostPlatform: 'linux',
         skipLinuxRename: true
       })
-    ).toBe('orca')
+    ).toBe('topo')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -55,18 +55,18 @@ describe('orchestration CLI command resolution', () => {
         hostPlatform: 'linux',
         skipLinuxRename: false
       })
-    ).toBe('orca')
+    ).toBe('topo')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
         connectionId: null,
         isWsl: false,
         worktreeId: 'repo::/home/alice/repo',
-        runtimeCliCommand: 'orca-dev',
+        runtimeCliCommand: 'topo-dev',
         hostPlatform: 'linux',
         skipLinuxRename: false
       })
-    ).toBe('orca-dev')
+    ).toBe('topo-dev')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -75,7 +75,7 @@ describe('orchestration CLI command resolution', () => {
         worktreeId: 'repo::/Users/alice/repo',
         hostPlatform: 'darwin'
       })
-    ).toBe('orca')
+    ).toBe('topo')
 
     expect(
       resolveTerminalOrchestrationCliCommand({
@@ -84,7 +84,7 @@ describe('orchestration CLI command resolution', () => {
         worktreeId: 'repo::\\\\wsl.localhost\\Ubuntu\\home\\alice\\repo',
         hostPlatform: 'win32'
       })
-    ).toBe('orca-ide')
+    ).toBe('topo-ide')
 
     const baseAppEnv: AppEnvironment = originalAppEnv ?? {
       getPath: () => '/tmp',
@@ -101,13 +101,13 @@ describe('orchestration CLI command resolution', () => {
       isPackaged: () => true,
       getCliLauncherPath: () => null
     })
-    expect(localOrchestrationCliCommand('linux')).toBe('orca-ide')
+    expect(localOrchestrationCliCommand('linux')).toBe('topo-ide')
 
     setAppEnvironment({
       ...baseAppEnv,
       isPackaged: () => true,
-      getCliLauncherPath: () => '/usr/local/bin/orca'
+      getCliLauncherPath: () => '/usr/local/bin/topo'
     })
-    expect(localOrchestrationCliCommand('linux')).toBe('orca')
+    expect(localOrchestrationCliCommand('linux')).toBe('topo')
   })
 })

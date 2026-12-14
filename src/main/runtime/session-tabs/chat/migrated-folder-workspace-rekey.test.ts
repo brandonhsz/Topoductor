@@ -16,7 +16,7 @@ import {
   seedTestAgentSessionStoreFromNewerBuild
 } from '../../agent-session/records/agent-session-record-store-test-harness'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
-import { OrcaRuntimeService } from '../../orca-runtime'
+import { TopoRuntimeService } from '../../topo-runtime'
 import {
   assertPersistedAgentSessionStoreWritable,
   collectMigratedFolderWorktreePairs
@@ -137,7 +137,7 @@ describe('migrated folder workspace startup reconciliation', () => {
     // A remote folder twin with the same id must not hide the retired local folder pair.
     expect(collectMigratedFolderWorktreePairs(store)).toEqual([[OLD_ID, NEW_ID]])
 
-    const runtime = new OrcaRuntimeService(store)
+    const runtime = new TopoRuntimeService(store)
     // With no opened store in the process slot, reconciliation stays idle.
     await runtime.reconcileMigratedFolderWorkspaceSessions()
     expect(flushed).toBe(false)

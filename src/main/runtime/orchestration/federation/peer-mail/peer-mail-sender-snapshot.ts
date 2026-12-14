@@ -2,10 +2,6 @@ import { agentMessageSenderName } from '../../../../../shared/agent-session/jour
 import { parseBotAvatar } from '../../../../../shared/bot-avatar'
 import type { PeerMailSender } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 
-<<<<<<< HEAD
-/** The card's sender for mail from a paired Topo, kept on the message: its label is the party, named by
- *  what that Topo sent. Display only; the sender's fields grant nothing here. */
-=======
 export type PeerMailSenderSnapshotInput = Omit<PeerMailSender, 'bot'> & {
   bot?: Omit<NonNullable<PeerMailSender['bot']>, 'id'> & { id?: string }
 }
@@ -40,9 +36,8 @@ function boundedId(value: string | null | undefined): string | undefined {
   return trimmed && trimmed.length <= MAX_STRUCTURED_ID_LENGTH ? trimmed : undefined
 }
 
-/** The card's sender for mail from a paired Orca, kept on the message: its label is the party, named by
- *  what that Orca sent. Display only; the sender's fields grant nothing here. */
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+/** The card's sender for mail from a paired Topo, kept on the message: its label is the party, named by
+ *  what that Topo sent. Display only; the sender's fields grant nothing here. */
 export function peerMailSenderSnapshot(
   label: string,
   sender: PeerMailSenderSnapshotInput | undefined,

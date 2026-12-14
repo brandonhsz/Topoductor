@@ -27,17 +27,12 @@ import {
   observeSlackAction,
   slackActionAcknowledgement
 } from '../../../external-conversations/connector-acknowledgement'
-<<<<<<< HEAD
 import { topoSignInServer } from '../../../bots/topo-sign-in-server'
-import { ConnectorActError, requireCardCapability } from './connector-act-error'
-=======
-import { orcaSignInServer } from '../../../bots/orca-sign-in-server'
 import {
   ConnectorActError,
   requireCardCapability,
   requireChoicesCapability
 } from './connector-act-error'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import {
   hostNotSignedIn,
   topoCloudNeedsSignIn,
@@ -221,16 +216,7 @@ export async function actAsBot(
     )
   }
   // An older cloud refuses the field outright; this says what to do instead.
-<<<<<<< HEAD
-  if (args.choices && !features.has(CONNECTOR_CLOUD_REPLY_CHOICES_FEATURE)) {
-    throw new ConnectorActError(
-      'cloud_lacks_reply_choices',
-      "Topo Cloud can't put buttons on a reply yet; nothing was posted. List the options in --text and ask them to answer in words."
-    )
-  }
-=======
   requireChoicesCapability(args, features)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   if (args.card) {
     requireCardCapability(proactiveCard, features)
   }
