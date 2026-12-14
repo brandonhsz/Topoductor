@@ -1425,6 +1425,10 @@
         "symlink": "Symbolic links cannot be attached.",
         "unsupported": "Unsupported file type."
       },
+      "emulator": {
+        "androidSdkNotFound": "Android SDK not found. Install Android Studio and set ANDROID_HOME.",
+        "xcodeSimulatorToolsUnavailable": "Xcode Simulator tools are unavailable. Install full Xcode, open it once, then select it with `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`."
+      },
       "feedback": {
         "image": {
           "attachments": {
@@ -2502,8 +2506,8 @@
       "rowSiteCount_one": "{{count}} site",
       "rowSiteCount_other": "{{count}} sites",
       "toast": {
-        "keptChanged_one": "Kept {{count}} site that changed in Orca: {{sites}}",
-        "keptChanged_other": "Kept {{count}} sites that changed in Orca: {{sites}}",
+        "keptChanged_one": "Kept {{count}} site that changed in Topo: {{sites}}",
+        "keptChanged_other": "Kept {{count}} sites that changed in Topo: {{sites}}",
         "refreshed_one": "Refreshed {{count}} site from {{source}}",
         "refreshed_other": "Refreshed {{count}} sites from {{source}}"
       }

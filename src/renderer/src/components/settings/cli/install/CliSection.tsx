@@ -42,7 +42,7 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
   if (platform === 'darwin') {
     return t(
       'auto.components.settings.CliSection.installDescription.darwin',
-      'Register `orca` in /usr/local/bin.'
+      'Register `topo` in /usr/local/bin.'
     )
   }
   if (platform === 'linux') {
@@ -54,7 +54,7 @@ function getInstallDescription(platform: string, t: Translate = translate): stri
   if (platform === 'win32') {
     return t(
       'auto.components.settings.CliSection.installDescription.win32',
-      'Register `orca` in your user PATH.'
+      'Register `topo` in your user PATH.'
     )
   }
   return t(

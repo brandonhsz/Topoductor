@@ -129,10 +129,7 @@ async function deleteOldChats(previewId: string): Promise<void> {
     })
     return
   }
-  const noneDeleted = translate(
-    'perfNotices.oldTopoChats.noneDeleted',
-    'No old chats were deleted'
-  )
+  const noneDeleted = translate('perfNotices.oldTopoChats.noneDeleted', 'No old chats were deleted')
   if (result.status === 'not-checked') {
     toast.info(noneDeleted, {
       ...changeSetting,

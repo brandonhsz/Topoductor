@@ -3866,9 +3866,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "macOS, Topo bildirimlerini engelliyor"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -6129,8 +6127,7 @@
             "skippedAncestor": "İç içe bir çalışma alanı kaldırılamadığı için atlandı.",
             "timedOut": "{{value0}} kaldırma işlemi beklenenden uzun sürüyor. Arka planda çalışmaya devam edecek.",
             "stillRemoving": "Hala kaldırılan çalışma alanları: {{value0}}",
-            "skippedPendingAncestor": "İç içe bir çalışma alanının kaldırılması tamamlanmadığı için atlandı.",
-            "failed": "Kaldırılamayan çalışma alanları: {{value0}}"
+            "skippedPendingAncestor": "İç içe bir çalışma alanının kaldırılması tamamlanmadığı için atlandı."
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -8662,8 +8659,6 @@
           "5b120b9634": "Anonim olarak gönder",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "Neyi geliştirebiliriz?",
-          "3460258a54": "X'te takip edin",
-          "26108d3699": "Discord'a katılın",
           "d245c4ef6c": "GitHub issue'ları",
           "9b33530b3d": "Bize ulaşmanın diğer yolları",
           "a828fa4aee": "Neyin işe yaradığını, neyin bozuk olduğunu veya Topo'nın bundan sonra ne yapması gerektiğini paylaşın.",
@@ -8742,7 +8737,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Topo'yı Yeniden Başlat",
           "29c56f30ee": "Güncellemeleri Kontrol Et",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Değişiklik Günlüğü",
           "cdc87f897e": "Belgeler",
@@ -8753,8 +8747,7 @@
           "4e8f5710d3": "Topo yeniden başlatılamadı.",
           "5161eef55d": "Topo yeniden başlatılıyor…",
           "f8a2c91d4e": "Dönüm noktaları",
-          "b7e4d2a19c": "Başlangıç",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Başlangıç"
         },
         "SidebarToolbar": {
           "87d0064026": "Çalışma alanı panosu alt çubuğa taşındı",
@@ -10302,8 +10295,7 @@
           "finishSteps": "Kodlama ajanlarının oturum açtığınız hesaplarla bu tarayıcıyı kullanmasına izin verin. Aşağıdaki adımları tamamlayın.",
           "b3e79d1c51": "Tarayıcı Çerezlerini İçe Aktar",
           "507fdae102": "Ajan Tarayıcı Kullanımı",
-          "4451b3c0a6": "Browser Use Becerisini Yükle",
-          "72d4815523": "Ajanların kimlik doğrulaması gereken sayfalara erişebilmesi için mevcut girişlerinizi Topo'ya taşıyın. Varsayılan profile aktarır."
+          "4451b3c0a6": "Browser Use Becerisini Yükle"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "Ajanların Topo'nın tarayıcısında sayfalarda gezinmesini ve doğrulama yapmasını sağlar.",
@@ -22289,16 +22281,12 @@
         },
         "looks": {
           "activeNow": "şimdi",
-          "browsePlugins": "Eklentilere göz at",
-          "browseThemePlugins": "Tema eklentilerine göz at",
           "colorMode": "Renk modu",
           "darkLook": "Koyu görünüm",
           "darkLooks": "Koyu görünümler",
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
-          "moreThemes": "Daha fazla tema",
           "next": "Daha fazla görünüm",
-          "pluginsHint": "Daha fazla tema eklenti olarak sunulur.",
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
           "showsWhenLight": "Sisteminiz açık olduğunda gösterilir",
@@ -23427,7 +23415,7 @@
         "unverifiable": "{{value0}} kontrol edilemedi: {{value1}}",
         "unresolved": "{{value0}} bu çalışma alanında çözümlenemedi",
         "folderUnavailable": "Bu bilgisayar {{value0}} klasörünü açamıyor",
-        "orcaBrowserFailed": "{{value0}} Topo Tarayıcısında açılamadı"
+        "topoBrowserFailed": "{{value0}} Topo Tarayıcısında açılamadı"
       },
       "contextUsage": {
         "label": "Bağlam: {{used}} / {{window}} token kullanıldı (%{{percent}})",
@@ -24211,8 +24199,7 @@
         "title": "{{from}}, bu bilgisayarda {{to}} ile iletişim kurmak istiyor",
         "notNow": "Şimdi değil",
         "serverTitle": "{{server}} üzerindeki ajanların buradaki botlara mesaj göndermesine izin verilsin mi?",
-        "serverTitlePills": "<server>{{server}}</server> üzerindeki ajanların buradaki botlara mesaj göndermesine izin verilsin mi?",
-        "allow": "İzin ver"
+        "serverTitlePills": "<server>{{server}}</server> üzerindeki ajanların buradaki botlara mesaj göndermesine izin verilsin mi?"
       },
       "clientAsk": {
         "declined": "Reddedildi",
@@ -25469,18 +25456,18 @@
         "clearing": "Kaldırılıyor…"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "Onayla",
-        "approveOrcaYamlAria": "topo.yaml betiklerini onayla",
+        "approveTopoYaml": "Onayla",
+        "approveTopoYamlAria": "topo.yaml betiklerini onayla",
         "keywordApproval": "onay",
         "keywordApprove": "onayla",
         "keywordRevoke": "geri al",
         "keywordTrust": "güven",
-        "orcaYamlApprovalDescription": "Paylaşılan repository betiklerinin onay istemeden çalışabilmesi için onaylayın.",
-        "orcaYamlApprovalTitle": "topo.yaml betikleri",
-        "orcaYamlApproved": "Onaylandı",
-        "orcaYamlNeedsApproval": "Onay gerekli",
-        "revokeOrcaYamlApproval": "Onayı geri al",
-        "revokeOrcaYamlApprovalAria": "topo.yaml betikleri için onayı geri al",
+        "topoYamlApprovalDescription": "Paylaşılan repository betiklerinin onay istemeden çalışabilmesi için onaylayın.",
+        "topoYamlApprovalTitle": "topo.yaml betikleri",
+        "topoYamlApproved": "Onaylandı",
+        "topoYamlNeedsApproval": "Onay gerekli",
+        "revokeTopoYamlApproval": "Onayı geri al",
+        "revokeTopoYamlApprovalAria": "topo.yaml betikleri için onayı geri al",
         "folderRunPolicyDescription": "Yeni bir çalışma alanı oluşturulduğunda uygulanacak varsayılan davranış.",
         "folderTitle": "Çalışma alanı kancaları",
         "folderDescription": "Çalışma alanı oluşturulurken veya kaldırılırken bu klasörde çalışan betikler. Tüm çalışma alanları aynı klasörü kullanır. Yerel betikler bu bilgisayarda saklanır; `topo.yaml` içindeki betikler ekibinizle paylaşılır.",
@@ -31485,7 +31472,9 @@
       "importing": "İçe aktarılıyor…",
       "fromExport": "Dışa aktarımdan"
     },
-    "section": "Topos'u daralt",
+    "section": {
+      "collapse": "Topos'u daralt"
+    },
     "settingsView": {
       "project": "Proje",
       "boundProject": "Bağlı proje",
@@ -33155,7 +33144,7 @@
         "body": "{{firstName}} artık {{agent}} ajanına erişemeyecek ve cihazlarının bağlantısı kesilecek. Bilgisayarınızdaki çalışma alanı terminalleriyle birlikte kapanacak ve bu kişi için oluşturulan otomasyonlar duraklatılacak. Sohbetleri kalacak.",
         "confirm": "Erişimi kaldır"
       },
-      "addPlaceholderOrca": "E-posta veya Topo hesabı",
+      "addPlaceholderTopo": "E-posta veya Topo hesabı",
       "namesAnd": " ve ",
       "namesAndOneOther": "{{first}}, {{second}} ve 1 kişi daha",
       "namesAndOthers": "{{first}}, {{second}} ve {{count}} kişi daha",
@@ -33293,10 +33282,10 @@
       "openIn": "Şurada aç…",
       "regularBrowser": "Bu bilgisayardaki normal tarayıcı",
       "regularSignIn": "Normal tarayıcınızda {{service}} oturumu açma.",
-      "localOrcaBrowser": "Bu bilgisayardaki Topo tarayıcısı",
-      "localOrcaSignIn": "Bu bilgisayardaki Topo'da {{service}} oturumu açma.",
-      "pairedOrcaBrowser": "{{host}} üzerindeki Topo tarayıcısı",
-      "pairedOrcaSignIn": "{{host}} için Topo'da {{service}} oturumu açma.",
+      "localTopoBrowser": "Bu bilgisayardaki Topo tarayıcısı",
+      "localTopoSignIn": "Bu bilgisayardaki Topo'da {{service}} oturumu açma.",
+      "pairedTopoBrowser": "{{host}} üzerindeki Topo tarayıcısı",
+      "pairedTopoSignIn": "{{host}} için Topo'da {{service}} oturumu açma.",
       "copyLink": "Bağlantıyı kopyala",
       "copyLinkDetail": "Başka bir tarayıcıda veya cihazda açın."
     },
@@ -33818,9 +33807,7 @@
     "suggestionTitle": "Topo: <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Yükle",
-    "suggestionUse": "Kullan",
-    "browseOnline": "Gözat",
-    "browseOnlineLabel": "topo.dev üzerinde topluluk çevirilerine göz atın (tarayıcınızda açılır)"
+    "suggestionUse": "Kullan"
   },
   "backgroundWorkerPaused": {
     "title": "Bazı arka plan işleri art arda çöktüğü için duraklatıldı",
@@ -34141,7 +34128,7 @@
       "resumeAll": "Tümünü sürdür",
       "retry": "Yeniden dene",
       "open": "Aç",
-      "orca": "Topo",
+      "topo": "Topo",
       "servers": "Sunucular",
       "skills": "Beceriler",
       "resumingProgress": "Sürdürülüyor {{done}}/{{total}}",
@@ -34171,8 +34158,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "Git ile doğrulama yapılamadığı için temizleme tamamlanamadı",
-      "replacementCheckoutKept": "Yeni bir checkout artık bu klasörü kullandığı için klasör korundu"
+      "gitUnconfirmed": "Git ile doğrulama yapılamadığı için temizleme tamamlanamadı"
     },
     "setup": {
       "matchesChanged": "Eşleşen çalışma alanları değişti. Güncellenen listeyi inceleyin ve yeniden uygulayın.",
@@ -34183,7 +34169,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Topo Tarayıcısında Yanda Aç",
+      "openInTopoBrowserToSide": "Topo Tarayıcısında Yanda Aç",
       "openMarkdownPreviewToSide": "Markdown Önizlemesini Yanda Aç"
     }
   },
@@ -34216,7 +34202,7 @@
       "cancel": "İptal"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "Tamam",
       "detail": "Tamamlamak için Topo'yı yeniden açın.",

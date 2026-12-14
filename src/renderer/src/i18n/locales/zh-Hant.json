@@ -4002,9 +4002,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "macOS 正在阻止 Topo 通知"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -6301,8 +6299,7 @@
             "skippedAncestor": "由於無法刪除巢狀工作區，已跳過。",
             "timedOut": "刪除 {{value0}} 的時間比預期長。它將在背景繼續執行。",
             "stillRemoving": "仍在移除工作區：{{value0}}",
-            "skippedPendingAncestor": "已跳過，因為巢狀的工作區尚未完成移除。",
-            "failed": "未刪除工作區：{{value0}}"
+            "skippedPendingAncestor": "已跳過，因為巢狀的工作區尚未完成移除。"
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -8889,8 +8886,6 @@
           "5b120b9634": "匿名送出",
           "c9e5ea0791": "GitHub：",
           "d46ddd66fc": "我們可以改進什麼？",
-          "3460258a54": "追蹤 X",
-          "26108d3699": "加入 Discord",
           "d245c4ef6c": "GitHub 議題",
           "9b33530b3d": "其他聯絡我們的方式",
           "a828fa4aee": "分享什麼是有效的、什麼是有問題的，或者 Topo 接下來應該做什麼。",
@@ -8969,7 +8964,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "重新啟動 Topo",
           "29c56f30ee": "檢查更新",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "變更日誌",
           "cdc87f897e": "文件",
@@ -8980,8 +8974,7 @@
           "4e8f5710d3": "無法重新啟動 Topo。",
           "5161eef55d": "正在重新啟動 Topo…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入門引導",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "入門引導"
         },
         "SidebarToolbar": {
           "87d0064026": "工作區看板已移到底部列",
@@ -10522,8 +10515,7 @@
           "finishSteps": "讓程式設計代理程式使用你的登入狀態操作此瀏覽器。請完成以下步驟。",
           "b3e79d1c51": "匯入瀏覽器 Cookie",
           "507fdae102": "代理程式使用瀏覽器",
-          "4451b3c0a6": "安裝瀏覽器使用技能",
-          "72d4815523": "將你現有的登入資訊帶入 Topo，以便代理程式可以存取經過身分驗證的頁面。匯入到預設設定檔中。"
+          "4451b3c0a6": "安裝瀏覽器使用技能"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "使代理程式能夠在 Topo 瀏覽器中導覽和驗證頁面。",
@@ -22643,16 +22635,12 @@
         },
         "looks": {
           "activeNow": "目前",
-          "browsePlugins": "瀏覽外掛程式",
-          "browseThemePlugins": "瀏覽主題外掛程式",
           "colorMode": "色彩模式",
           "darkLook": "深色外觀",
           "darkLooks": "深色外觀",
           "lightLook": "淺色外觀",
           "lightLooks": "淺色外觀",
-          "moreThemes": "更多主題",
           "next": "更多外觀",
-          "pluginsHint": "更多主題以外掛程式形式提供。",
           "previous": "上一組外觀",
           "showsWhenDark": "系統為深色時顯示",
           "showsWhenLight": "系統為淺色時顯示",
@@ -23784,7 +23772,7 @@
         "unverifiable": "無法檢查 {{value0}}：{{value1}}",
         "unresolved": "無法在此工作區中解析 {{value0}}",
         "folderUnavailable": "這台電腦無法開啟資料夾 {{value0}}",
-        "orcaBrowserFailed": "無法在 Topo 瀏覽器中開啟 {{value0}}"
+        "topoBrowserFailed": "無法在 Topo 瀏覽器中開啟 {{value0}}"
       },
       "contextUsage": {
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
@@ -24539,8 +24527,7 @@
         "title": "{{from}} 想傳訊息給這台電腦上的 {{to}}",
         "notNow": "暫不",
         "serverTitle": "允許 {{server}} 上的代理程式傳訊息給這裡的機器人？",
-        "serverTitlePills": "允許 <server>{{server}}</server> 上的代理程式傳訊息給這裡的機器人？",
-        "allow": "允許"
+        "serverTitlePills": "允許 <server>{{server}}</server> 上的代理程式傳訊息給這裡的機器人？"
       },
       "clientAsk": {
         "declined": "已拒絕",
@@ -26043,18 +26030,18 @@
         }
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "核准",
-        "approveOrcaYamlAria": "核准 topo.yaml 指令碼",
+        "approveTopoYaml": "核准",
+        "approveTopoYamlAria": "核准 topo.yaml 指令碼",
         "keywordApproval": "核准",
         "keywordApprove": "允許",
         "keywordRevoke": "撤銷",
         "keywordTrust": "信任",
-        "orcaYamlApprovalDescription": "核准共用的儲存庫指令碼，讓它們無需再次確認即可執行。",
-        "orcaYamlApprovalTitle": "topo.yaml 指令碼",
-        "orcaYamlApproved": "已核准",
-        "orcaYamlNeedsApproval": "需要核准",
-        "revokeOrcaYamlApproval": "撤銷核准",
-        "revokeOrcaYamlApprovalAria": "撤銷核准：topo.yaml 指令碼",
+        "topoYamlApprovalDescription": "核准共用的儲存庫指令碼，讓它們無需再次確認即可執行。",
+        "topoYamlApprovalTitle": "topo.yaml 指令碼",
+        "topoYamlApproved": "已核准",
+        "topoYamlNeedsApproval": "需要核准",
+        "revokeTopoYamlApproval": "撤銷核准",
+        "revokeTopoYamlApprovalAria": "撤銷核准：topo.yaml 指令碼",
         "folderRunPolicyDescription": "建立新工作區時的預設行為。",
         "folderTitle": "工作區掛鉤",
         "folderDescription": "建立或移除工作區時在此資料夾中執行的指令碼。所有工作區共用此資料夾。本機指令碼儲存在這台電腦上；`topo.yaml` 指令碼會與你的團隊共用。",
@@ -33646,7 +33633,7 @@
         "body": "{{firstName}} 將失去對 {{agent}} 的存取權限，對方的裝置也會與其中斷連線。對方在你電腦上的工作區（包含其中的終端機）將會關閉，為對方建立的自動化也會暫停。對方的聊天會保留。",
         "confirm": "移除存取權限"
       },
-      "addPlaceholderOrca": "電子郵件或 Topo 帳戶",
+      "addPlaceholderTopo": "電子郵件或 Topo 帳戶",
       "namesAnd": " 和 ",
       "namesAndOneOther": "{{first}}、{{second}} 和另外 1 人",
       "namesAndOthers": "{{first}}、{{second}} 和另外 {{count}} 人",
@@ -33784,10 +33771,10 @@
       "openIn": "開啟方式…",
       "regularBrowser": "這台電腦的一般瀏覽器",
       "regularSignIn": "使用你一般瀏覽器中的 {{service}} 登入狀態。",
-      "localOrcaBrowser": "這台電腦上的 Topo 瀏覽器",
-      "localOrcaSignIn": "使用這台電腦上 Topo 中的 {{service}} 登入狀態。",
-      "pairedOrcaBrowser": "{{host}} 上的 Topo 瀏覽器",
-      "pairedOrcaSignIn": "使用 {{host}} 上 Topo 中的 {{service}} 登入狀態。",
+      "localTopoBrowser": "這台電腦上的 Topo 瀏覽器",
+      "localTopoSignIn": "使用這台電腦上 Topo 中的 {{service}} 登入狀態。",
+      "pairedTopoBrowser": "{{host}} 上的 Topo 瀏覽器",
+      "pairedTopoSignIn": "使用 {{host}} 上 Topo 中的 {{service}} 登入狀態。",
       "copyLink": "複製連結",
       "copyLinkDetail": "在其他瀏覽器或另一台裝置上開啟。"
     },
@@ -34335,8 +34322,6 @@
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "安裝",
     "suggestionUse": "使用",
-    "browseOnline": "瀏覽",
-    "browseOnlineLabel": "在 topo.dev 瀏覽社群翻譯（在瀏覽器中開啟）",
     "pluginsDisabledCount_one": "{{count}} 個社群翻譯需要開啟外掛。"
   },
   "agentCliUpdate": {
@@ -34549,8 +34534,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "無法透過 Git 確認，因此未能完成清理",
-      "replacementCheckoutKept": "新的檢出副本正在使用此資料夾，因此保留了該資料夾"
+      "gitUnconfirmed": "無法透過 Git 確認，因此未能完成清理"
     },
     "setup": {
       "matchesChanged": "符合條件的工作區已變更。請檢視更新後的清單再重新套用。",
@@ -34570,7 +34554,7 @@
       "resumeAll": "全部恢復",
       "retry": "重試",
       "open": "開啟",
-      "orca": "Topo",
+      "topo": "Topo",
       "servers": "伺服器",
       "skills": "技能",
       "wslHosts": "WSL 主機",
@@ -34604,7 +34588,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "在側邊以 Topo 瀏覽器開啟",
+      "openInTopoBrowserToSide": "在側邊以 Topo 瀏覽器開啟",
       "openMarkdownPreviewToSide": "在側邊開啟 Markdown 預覽"
     },
     "fileMutationOwnership": {
@@ -34640,7 +34624,7 @@
       "cancel": "取消"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "確定",
       "detail": "請重新開啟 Topo 以完成。",

@@ -4050,9 +4050,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "macOS блокирует уведомления Topo"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -6359,8 +6357,7 @@
             "skippedAncestor": "Пропущено: не удалось удалить вложенное рабочее пространство.",
             "timedOut": "Удаление {{value0}} занимает больше времени, чем ожидалось. Оно продолжится в фоновом режиме.",
             "stillRemoving": "Рабочие пространства ещё удаляются: {{value0}}",
-            "skippedPendingAncestor": "Пропущено: удаление вложенного рабочего пространства ещё не завершено.",
-            "failed": "Не удалено рабочих пространств: {{value0}}"
+            "skippedPendingAncestor": "Пропущено: удаление вложенного рабочего пространства ещё не завершено."
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -9075,8 +9072,6 @@
           "5b120b9634": "Отправить анонимно",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "Что можно улучшить?",
-          "3460258a54": "Подписаться в X",
-          "26108d3699": "Присоединиться к Discord",
           "d245c4ef6c": "Задачи GitHub",
           "9b33530b3d": "Другие способы связи",
           "a828fa4aee": "Расскажите, что работает хорошо, что сломалось или что стоит добавить в Topo.",
@@ -9157,7 +9152,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Перезапустить Topo",
           "29c56f30ee": "Проверить наличие обновлений",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "История изменений",
           "cdc87f897e": "Документация",
@@ -9168,8 +9162,7 @@
           "4e8f5710d3": "Не удалось перезапустить Topo.",
           "5161eef55d": "Перезапуск Topo…",
           "f8a2c91d4e": "Вехи",
-          "b7e4d2a19c": "Начальная настройка",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Начальная настройка"
         },
         "SidebarToolbar": {
           "87d0064026": "Доска рабочих пространств перемещена на нижнюю панель",
@@ -10759,8 +10752,7 @@
           "finishSteps": "Разрешите агентам разработки управлять этим браузером с вашими авторизациями. Выполните действия ниже.",
           "b3e79d1c51": "Импортировать файлы cookie браузера",
           "507fdae102": "Управление браузером агентами",
-          "4451b3c0a6": "Установить навык Browser Use",
-          "72d4815523": "Перенесите данные существующих сессий входа в Topo, чтобы агенты могли открывать страницы, доступные только после входа в учётную запись. Импорт выполняется в профиль по умолчанию."
+          "4451b3c0a6": "Установить навык Browser Use"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "Позволяет агентам переходить по страницам браузера Topo и проверять их.",
@@ -23020,16 +23012,12 @@
         },
         "looks": {
           "activeNow": "сейчас",
-          "browsePlugins": "Обзор плагинов",
-          "browseThemePlugins": "Обзор плагинов тем",
           "colorMode": "Цветовой режим",
           "darkLook": "Тёмный стиль",
           "darkLooks": "Тёмные стили",
           "lightLook": "Светлый стиль",
           "lightLooks": "Светлые стили",
-          "moreThemes": "Ещё темы",
           "next": "Ещё стили",
-          "pluginsHint": "Больше тем доступно в виде плагинов.",
           "previous": "Предыдущие стили",
           "showsWhenDark": "Показывается, когда система в тёмном режиме",
           "showsWhenLight": "Показывается, когда система в светлом режиме",
@@ -25012,8 +25000,7 @@
         "title": "Запрос на отправку сообщения на этом компьютере: {{from}} → {{to}}",
         "notNow": "Не сейчас",
         "serverTitle": "Разрешить агентам на {{server}} писать ботам здесь?",
-        "serverTitlePills": "Разрешить агентам на <server>{{server}}</server> писать ботам здесь?",
-        "allow": "Разрешить"
+        "serverTitlePills": "Разрешить агентам на <server>{{server}}</server> писать ботам здесь?"
       },
       "clientAsk": {
         "declined": "Отклонено",
@@ -26357,14 +26344,14 @@
         "folderArchiveDescription": "Локальные и общие скрипты, которые запускаются перед удалением рабочего пространства.",
         "folderSetupFieldDescription": "Запускается после создания нового рабочего пространства: создание дочерних рабочих деревьев, установка зависимостей, копирование файлов env.",
         "folderArchiveFieldDescription": "Запускается перед удалением рабочего пространства.",
-        "orcaYamlApprovalTitle": "Скрипты topo.yaml",
-        "orcaYamlApprovalDescription": "Разрешить запуск общих скриптов репозитория без запроса подтверждения.",
-        "orcaYamlApproved": "Одобрено",
-        "orcaYamlNeedsApproval": "Требуется одобрение",
-        "approveOrcaYaml": "Одобрить",
-        "approveOrcaYamlAria": "Одобрить скрипты topo.yaml",
-        "revokeOrcaYamlApproval": "Отозвать",
-        "revokeOrcaYamlApprovalAria": "Отозвать одобрение скриптов topo.yaml",
+        "topoYamlApprovalTitle": "Скрипты topo.yaml",
+        "topoYamlApprovalDescription": "Разрешить запуск общих скриптов репозитория без запроса подтверждения.",
+        "topoYamlApproved": "Одобрено",
+        "topoYamlNeedsApproval": "Требуется одобрение",
+        "approveTopoYaml": "Одобрить",
+        "approveTopoYamlAria": "Одобрить скрипты topo.yaml",
+        "revokeTopoYamlApproval": "Отозвать",
+        "revokeTopoYamlApprovalAria": "Отозвать одобрение скриптов topo.yaml",
         "keywordApprove": "одобрить",
         "keywordApproval": "одобрение",
         "keywordTrust": "доверие",
@@ -32680,7 +32667,9 @@
       "importing": "Импорт…",
       "fromExport": "Из копии бота"
     },
-    "section": "Свернуть «Topos»",
+    "section": {
+      "collapse": "Свернуть «Topos»"
+    },
     "slack": {
       "setup": {
         "checking": "Проверка Slack…",
@@ -34529,10 +34518,10 @@
       "openIn": "Открыть в…",
       "regularBrowser": "Обычный браузер на этом компьютере",
       "regularSignIn": "Вход в {{service}} в вашем обычном браузере.",
-      "localOrcaBrowser": "Браузер Topo на этом компьютере",
-      "localOrcaSignIn": "Вход в {{service}} в Topo на этом компьютере.",
-      "pairedOrcaBrowser": "Браузер Topo на сервере {{host}}",
-      "pairedOrcaSignIn": "Вход в {{service}} через Topo для сервера {{host}}.",
+      "localTopoBrowser": "Браузер Topo на этом компьютере",
+      "localTopoSignIn": "Вход в {{service}} в Topo на этом компьютере.",
+      "pairedTopoBrowser": "Браузер Topo на сервере {{host}}",
+      "pairedTopoSignIn": "Вход в {{service}} через Topo для сервера {{host}}.",
       "copyLink": "Скопировать ссылку",
       "copyLinkDetail": "Откройте ссылку в другом браузере или на другом устройстве."
     },
@@ -35061,9 +35050,7 @@
     "suggestionTitle": "Topo на языке <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Установить",
-    "suggestionUse": "Использовать",
-    "browseOnline": "Обзор",
-    "browseOnlineLabel": "Просмотреть переводы сообщества на topo.dev (откроется в браузере)"
+    "suggestionUse": "Использовать"
   },
   "agentCliUpdate": {
     "updating": "Обновление…",
@@ -35290,7 +35277,7 @@
   "statusBar": {
     "attention": {
       "actionFor": "{{action}}, {{name}}",
-      "orca": "Topo",
+      "topo": "Topo",
       "updatesWithAttention": "{{updates}}. {{attention}}",
       "agents": "Агенты",
       "showAgents": "Показать агентов",
@@ -35349,8 +35336,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "Не удалось выполнить проверку через Git, поэтому очистка не завершилась",
-      "replacementCheckoutKept": "Папка сохранена, поскольку её уже использует новое рабочее дерево"
+      "gitUnconfirmed": "Не удалось выполнить проверку через Git, поэтому очистка не завершилась"
     },
     "setup": {
       "matchesChanged": "Список подходящих рабочих пространств изменился. Проверьте обновлённый список и примените снова.",
@@ -35388,7 +35374,7 @@
       "cancel": "Отмена"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "ОК",
       "detail": "Откройте Topo снова, чтобы завершить.",

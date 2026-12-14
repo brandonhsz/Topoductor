@@ -213,7 +213,7 @@ export function readTopoCloudSession(
         status: 'unreadable',
         persistence: 'none',
         error: translate(
-          'orcaProfiles.session.errors.readFailed',
+          'topoProfiles.session.errors.readFailed',
           'Cannot read the saved Topo account session: the read failed.'
         )
       }
@@ -222,7 +222,7 @@ export function readTopoCloudSession(
       status: 'decrypt-failed',
       persistence: 'none',
       error: translate(
-        'orcaProfiles.session.errors.decryptFailed',
+        'topoProfiles.session.errors.decryptFailed',
         'Could not decrypt saved Topo account session.'
       )
     }

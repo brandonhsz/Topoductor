@@ -248,7 +248,7 @@ export function BotLarkCard({
         <p className="text-xs leading-relaxed text-muted-foreground">
           {t(
             'bots.lark.manual.pairingPrompt',
-            'Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.',
+            'Send this message in a direct message to {{name}} in {{service}} so Topo knows you own the app.',
             { name: appName, service }
           )}
         </p>

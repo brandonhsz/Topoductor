@@ -2930,9 +2930,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "macOS가 Topo 알림을 차단하고 있습니다"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -5178,8 +5176,7 @@
             "skippedAncestor": "중첩된 워크스페이스를 제거할 수 없어 건너뛰었습니다.",
             "timedOut": "{{value0}} 제거가 예상보다 오래 걸리고 있습니다. 백그라운드에서 계속 실행됩니다.",
             "stillRemoving": "아직 워크스페이스를 제거하는 중입니다: {{value0}}",
-            "skippedPendingAncestor": "중첩된 워크스페이스의 제거가 끝나지 않아 건너뛰었습니다.",
-            "failed": "삭제되지 않은 워크스페이스: {{value0}}"
+            "skippedPendingAncestor": "중첩된 워크스페이스의 제거가 끝나지 않아 건너뛰었습니다."
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -7681,8 +7678,6 @@
           "5b120b9634": "익명으로 제출",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "무엇을 개선할 수 있나요?",
-          "3460258a54": "X에서 팔로우",
-          "26108d3699": "Discord 참여",
           "d245c4ef6c": "GitHub 이슈",
           "9b33530b3d": "우리에게 연락하는 다른 방법",
           "a828fa4aee": "작동하는 부분, 손상된 부분 또는 Topo가 다음에 수행해야 할 작업을 공유하세요.",
@@ -7761,7 +7756,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Topo 다시 시작",
           "29c56f30ee": "업데이트 확인",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "변경 내역",
           "cdc87f897e": "문서",
@@ -7772,8 +7766,7 @@
           "4e8f5710d3": "Topo를 다시 시작할 수 없습니다.",
           "5161eef55d": "Topo를 다시 시작하는 중…",
           "f8a2c91d4e": "마일스톤",
-          "b7e4d2a19c": "온보딩",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "온보딩"
         },
         "SidebarToolbar": {
           "87d0064026": "워크스페이스 보드가 하단 바로 옮겨졌습니다",
@@ -9333,8 +9326,7 @@
           "finishSteps": "코딩 에이전트가 로그인된 상태로 이 브라우저를 조작하게 합니다. 아래 단계를 완료하세요.",
           "b3e79d1c51": "브라우저 쿠키 가져오기",
           "507fdae102": "에이전트 브라우저 사용",
-          "4451b3c0a6": "브라우저 사용 스킬 설치",
-          "72d4815523": "에이전트가 인증된 페이지에 접근할 수 있도록 기존 로그인을 Topo로 가져오세요. 기본 프로필로 가져옵니다."
+          "4451b3c0a6": "브라우저 사용 스킬 설치"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "에이전트가 Topo 브라우저에서 페이지를 탐색하고 확인할 수 있습니다.",
@@ -21353,16 +21345,12 @@
         },
         "looks": {
           "activeNow": "현재",
-          "browsePlugins": "플러그인 둘러보기",
-          "browseThemePlugins": "테마 플러그인 둘러보기",
           "colorMode": "색상 모드",
           "darkLook": "다크 룩",
           "darkLooks": "다크 룩",
           "lightLook": "라이트 룩",
           "lightLooks": "라이트 룩",
-          "moreThemes": "더 많은 테마",
           "next": "더 많은 룩",
-          "pluginsHint": "더 많은 테마를 플러그인으로 사용할 수 있습니다.",
           "previous": "이전 룩",
           "showsWhenDark": "시스템이 다크 모드일 때 표시",
           "showsWhenLight": "시스템이 라이트 모드일 때 표시",
@@ -22453,7 +22441,7 @@
         "unverifiable": "{{value0}}을(를) 확인하지 못했습니다: {{value1}}",
         "unresolved": "이 워크스페이스에서 {{value0}}을(를) 찾을 수 없습니다",
         "folderUnavailable": "이 컴퓨터에서 {{value0}} 폴더를 열 수 없습니다",
-        "orcaBrowserFailed": "Topo 브라우저에서 {{value0}}을(를) 열지 못했습니다"
+        "topoBrowserFailed": "Topo 브라우저에서 {{value0}}을(를) 열지 못했습니다"
       },
       "contextUsage": {
         "label": "컨텍스트 {{used}}/{{window}} 토큰, {{percent}}% 사용",
@@ -23300,8 +23288,7 @@
         "title": "{{from}}이(가) 이 컴퓨터의 {{to}}에게 메시지를 보내려고 합니다",
         "notNow": "나중에",
         "serverTitle": "{{server}}의 에이전트가 여기 있는 봇에게 메시지를 보내도록 허용할까요?",
-        "serverTitlePills": "<server>{{server}}</server>의 에이전트가 여기 있는 봇에게 메시지를 보내도록 허용할까요?",
-        "allow": "허용"
+        "serverTitlePills": "<server>{{server}}</server>의 에이전트가 여기 있는 봇에게 메시지를 보내도록 허용할까요?"
       },
       "clientAsk": {
         "declined": "거절됨",
@@ -24500,18 +24487,18 @@
         "availableEnvVars": "사용 가능한 환경 변수"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "승인",
-        "approveOrcaYamlAria": "topo.yaml 스크립트 승인",
+        "approveTopoYaml": "승인",
+        "approveTopoYamlAria": "topo.yaml 스크립트 승인",
         "keywordApproval": "승인",
         "keywordApprove": "허용",
         "keywordRevoke": "철회",
         "keywordTrust": "신뢰",
-        "orcaYamlApprovalDescription": "저장소의 공유 스크립트가 확인 메시지 없이 실행될 수 있도록 승인합니다.",
-        "orcaYamlApprovalTitle": "topo.yaml 스크립트",
-        "orcaYamlApproved": "승인됨",
-        "orcaYamlNeedsApproval": "승인 필요",
-        "revokeOrcaYamlApproval": "승인 철회",
-        "revokeOrcaYamlApprovalAria": "topo.yaml 스크립트 승인 철회",
+        "topoYamlApprovalDescription": "저장소의 공유 스크립트가 확인 메시지 없이 실행될 수 있도록 승인합니다.",
+        "topoYamlApprovalTitle": "topo.yaml 스크립트",
+        "topoYamlApproved": "승인됨",
+        "topoYamlNeedsApproval": "승인 필요",
+        "revokeTopoYamlApproval": "승인 철회",
+        "revokeTopoYamlApprovalAria": "topo.yaml 스크립트 승인 철회",
         "folderRunPolicyDescription": "새 워크스페이스를 만들 때의 기본 동작입니다.",
         "folderTitle": "워크스페이스 훅",
         "folderDescription": "워크스페이스를 만들거나 제거할 때 이 폴더에서 실행되는 스크립트입니다. 모든 워크스페이스가 폴더를 공유합니다. 로컬 스크립트는 이 컴퓨터에 저장되고, `topo.yaml` 스크립트는 팀과 공유됩니다.",
@@ -31758,7 +31745,9 @@
       "stoppedCount": "{{count}}개 중지됨",
       "hitTip": "{{agent}} 사용 한도 도달 · {{time}}에 초기화"
     },
-    "section": "Topos 축소",
+    "section": {
+      "collapse": "Topos 축소"
+    },
     "errors": {
       "nameTaken": "다른 봇이 이미 그 이름을 사용하고 있습니다.",
       "avatarHomeUnreadable": "저장된 사진을 읽지 못했습니다. 다시 선택하세요.",
@@ -33360,7 +33349,7 @@
         "body": "{{firstName}}은(는) {{agent}}에 대한 액세스 권한을 잃게 되며 해당 기기의 연결이 해제됩니다. 이 컴퓨터에 있는 해당 사용자의 워크스페이스와 터미널이 닫히고, 그 사용자를 위해 만든 자동화는 일시 중지됩니다. 채팅은 유지됩니다.",
         "confirm": "액세스 제거"
       },
-      "addPlaceholderOrca": "이메일 또는 Topo 계정",
+      "addPlaceholderTopo": "이메일 또는 Topo 계정",
       "namesAnd": " 및 ",
       "namesAndOneOther": "{{first}}, {{second}} 외 1명",
       "namesAndOthers": "{{first}}, {{second}} 외 {{count}}명",
@@ -33498,10 +33487,10 @@
       "openIn": "열기…",
       "regularBrowser": "이 컴퓨터의 일반 브라우저",
       "regularSignIn": "일반 브라우저에서 {{service}} 로그인.",
-      "localOrcaBrowser": "이 컴퓨터의 Topo 브라우저",
-      "localOrcaSignIn": "이 컴퓨터의 Topo에서 {{service}} 로그인.",
-      "pairedOrcaBrowser": "{{host}}의 Topo 브라우저",
-      "pairedOrcaSignIn": "{{host}}용 Topo에서 {{service}} 로그인.",
+      "localTopoBrowser": "이 컴퓨터의 Topo 브라우저",
+      "localTopoSignIn": "이 컴퓨터의 Topo에서 {{service}} 로그인.",
+      "pairedTopoBrowser": "{{host}}의 Topo 브라우저",
+      "pairedTopoSignIn": "{{host}}용 Topo에서 {{service}} 로그인.",
       "copyLink": "링크 복사",
       "copyLinkDetail": "다른 브라우저나 다른 기기에서 엽니다."
     },
@@ -33905,9 +33894,7 @@
     "suggestionTitle": "<lang>{{language}}</lang>(으)로 쓰는 Topo",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "설치",
-    "suggestionUse": "사용",
-    "browseOnline": "찾아보기",
-    "browseOnlineLabel": "topo.dev에서 커뮤니티 번역 둘러보기 (브라우저에서 열림)"
+    "suggestionUse": "사용"
   },
   "agentCliUpdate": {
     "updating": "업데이트 중…",
@@ -34128,7 +34115,7 @@
       "resumeAll": "모두 재개",
       "retry": "다시 시도",
       "open": "열기",
-      "orca": "Topo",
+      "topo": "Topo",
       "servers": "서버",
       "skills": "스킬",
       "wslUpdatesDeferred_one": "업데이트 {{count}}개 보류됨",
@@ -34159,8 +34146,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "Git에서 확인할 수 없어 정리를 완료하지 못했습니다",
-      "replacementCheckoutKept": "새 체크아웃이 이 폴더를 사용 중이므로 폴더를 그대로 두었습니다"
+      "gitUnconfirmed": "Git에서 확인할 수 없어 정리를 완료하지 못했습니다"
     },
     "setup": {
       "matchesChanged": "일치하는 워크스페이스가 변경되었습니다. 업데이트된 목록을 검토한 후 다시 적용하세요.",
@@ -34171,7 +34157,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "측면으로 Topo 브라우저에서 열기",
+      "openInTopoBrowserToSide": "측면으로 Topo 브라우저에서 열기",
       "openMarkdownPreviewToSide": "측면으로 Markdown 미리보기 열기"
     }
   },
@@ -34204,7 +34190,7 @@
       "cancel": "취소"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "확인",
       "detail": "완료하려면 Topo를 다시 여세요.",

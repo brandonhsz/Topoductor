@@ -110,9 +110,14 @@ async function nextNotice(
     }
     tracking.chatHistoryMeasuredAt = Date.now()
     const preview = await withTimeout(
-      callRuntimeRpc<OldTopoChatsPreview | null>(target, 'workspaceCleanup.oldTopoChats', undefined, {
-        timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
-      }),
+      callRuntimeRpc<OldTopoChatsPreview | null>(
+        target,
+        'workspaceCleanup.oldTopoChats',
+        undefined,
+        {
+          timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
+        }
+      ),
       OLD_CHATS_MEASURE_TIMEOUT_MS,
       null
     )

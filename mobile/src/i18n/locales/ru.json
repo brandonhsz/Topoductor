@@ -1551,8 +1551,7 @@
       "alwaysAllow": "Всегда разрешать",
       "always": "Всегда разрешать {{server}}",
       "serverAccess": "Разрешить агентам на {{server}} отправлять сообщения ботам здесь?",
-      "notNow": "Не сейчас",
-      "allow": "Разрешить"
+      "notNow": "Не сейчас"
     },
     "tidyUpOff": {
       "turnedOff_one": "Уборка отключена после {{count}} неудачной уборки подряд. {{error}}",
@@ -2836,10 +2835,8 @@
     },
     "tabs": {
       "automations": "Автоматизации",
-      "feed": "Лента",
       "usage": "Расход",
       "agents": "Агенты",
-      "bots": "Боты",
       "chooseComputer": "{{desktop}}, выбрать другой компьютер"
     },
     "usage": {
@@ -2861,7 +2858,6 @@
       "tasks": "Задачи"
     },
     "activeAgents": {
-      "heading": "Активные",
       "seeAll": "Показать всех агентов"
     },
     "bots": {
@@ -4761,11 +4757,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Не удалось открыть ссылку. Повторите попытку.",
-      "socialProfile": "Topo в X",
       "sourceCode": "Исходный код Topo",
       "tagline": "IDE с открытым кодом и агентами: разработка в 100 раз быстрее",
-      "title": "О приложении",
-      "website": "Сайт Topo"
+      "title": "О приложении"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Не удалось проверить",

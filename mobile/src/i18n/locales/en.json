@@ -38,9 +38,7 @@
     "aboutScreen": {
       "title": "About",
       "tagline": "Open-source agent IDE for 100x builders",
-      "website": "Topo website",
       "sourceCode": "Topo source code",
-      "socialProfile": "Topo on X",
       "openLinkFailed": "Could not open the link. Try again."
     },
     "appUpdateSettingsRows": {
@@ -933,10 +931,8 @@
     },
     "tabs": {
       "automations": "Automations",
-      "feed": "Feed",
       "usage": "Usage",
       "agents": "Agents",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}, choose another computer",
       "workspaces": "Workspaces",
       "topos": "Topos",
@@ -957,7 +953,6 @@
       "openComputerAccountsHint": "Opens this computer’s accounts"
     },
     "activeAgents": {
-      "heading": "Active",
       "seeAll": "See all agents"
     },
     "bots": {
@@ -4995,8 +4990,7 @@
       "thisServer": "this server",
       "onThisServer": "this server",
       "serverAccess": "Let agents on {{server}} message bots here?",
-      "notNow": "Not now",
-      "allow": "Allow"
+      "notNow": "Not now"
     },
     "sharedHeld": {
       "waiting": "Waiting for {{owner}}’s computer",

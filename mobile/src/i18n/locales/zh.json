@@ -1470,8 +1470,7 @@
       "thisServer": "此服务器",
       "onThisServer": "此服务器",
       "serverAccess": "允许 {{server}} 上的智能体向这里的机器人发送消息吗？",
-      "notNow": "暂不",
-      "allow": "允许"
+      "notNow": "暂不"
     },
     "tidyUpOff": {
       "turnedOff_one": "整理已关闭：最近 {{count}} 次整理失败。{{error}}",
@@ -2706,10 +2705,8 @@
     },
     "tabs": {
       "automations": "自动化",
-      "feed": "动态",
       "usage": "使用情况",
       "agents": "智能体",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}，选择其他电脑"
     },
     "usage": {
@@ -2725,7 +2722,6 @@
       "openComputerAccountsHint": "打开此电脑的账户"
     },
     "activeAgents": {
-      "heading": "活跃",
       "seeAll": "查看所有智能体"
     },
     "bots": {
@@ -4511,11 +4507,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "无法打开链接。请重试",
-      "socialProfile": "Topo 的 X 主页",
       "sourceCode": "Topo 源代码",
       "tagline": "助力开发者百倍提效的开源智能体 IDE",
-      "title": "关于",
-      "website": "Topo 网站"
+      "title": "关于"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "检查失败",

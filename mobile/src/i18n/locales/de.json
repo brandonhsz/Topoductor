@@ -1416,8 +1416,7 @@
       "thisServer": "diesen Server",
       "onThisServer": "diesem Server",
       "serverAccess": "Agenten auf {{server}} erlauben, Bots hier Nachrichten zu senden?",
-      "notNow": "Nicht jetzt",
-      "allow": "Erlauben"
+      "notNow": "Nicht jetzt"
     },
     "tidyUpOff": {
       "turnedOff_one": "Aufräumen ausgeschaltet: {{count}} Aufräumvorgang ist fehlgeschlagen. {{error}}",
@@ -2710,10 +2709,8 @@
     },
     "tabs": {
       "automations": "Automatisierungen",
-      "feed": "Feed",
       "usage": "Nutzung",
       "agents": "Agenten",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}, anderen Desktop auswählen"
     },
     "usage": {
@@ -2729,7 +2726,6 @@
       "openComputerAccountsHint": "Öffnet die Konten dieses Desktops"
     },
     "activeAgents": {
-      "heading": "Aktiv",
       "seeAll": "Alle Agenten anzeigen"
     },
     "bots": {
@@ -4515,11 +4511,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Der Link konnte nicht geöffnet werden. Erneut versuchen.",
-      "socialProfile": "Topo auf X",
       "sourceCode": "Topo-Quellcode",
       "tagline": "Open-Source-Agenten-IDE für 100-mal produktivere Entwickler",
-      "title": "Über Topo",
-      "website": "Topo-Website"
+      "title": "Über Topo"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Prüfung fehlgeschlagen",

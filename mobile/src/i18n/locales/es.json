@@ -1518,8 +1518,7 @@
       "thisServer": "este servidor",
       "onThisServer": "este servidor",
       "serverAccess": "¿Permitir que los agentes de {{server}} envíen mensajes a los bots de aquí?",
-      "notNow": "Ahora no",
-      "allow": "Permitir"
+      "notNow": "Ahora no"
     },
     "tidyUpOff": {
       "turnedOff_one": "Limpieza desactivada: falló {{count}} limpieza. {{error}}",
@@ -2777,10 +2776,8 @@
     },
     "tabs": {
       "automations": "Automatizaciones",
-      "feed": "Actividad",
       "usage": "Uso",
       "agents": "Agentes",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}, elegir otro escritorio",
       "workspaces": "Workspaces",
       "topos": "Topos",
@@ -2801,7 +2798,6 @@
       "openComputerAccountsHint": "Abre las cuentas de este escritorio"
     },
     "activeAgents": {
-      "heading": "Activos",
       "seeAll": "Ver todos los agentes"
     },
     "bots": {
@@ -4746,11 +4742,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "No se pudo abrir el enlace. Vuelve a intentarlo.",
-      "socialProfile": "Topo en X",
       "sourceCode": "Código fuente de Topo",
       "tagline": "IDE de código abierto con agentes para creadores 100x",
-      "title": "Acerca de",
-      "website": "Sitio web de Topo"
+      "title": "Acerca de"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "No se pudo comprobar",

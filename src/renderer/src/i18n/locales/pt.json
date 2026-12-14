@@ -5067,9 +5067,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "O macOS está bloqueando as notificações do Topo"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -9710,8 +9708,7 @@
           "finishSteps": "Permita que agentes de programação controlem este navegador com suas contas conectadas. Conclua as etapas abaixo.",
           "b3e79d1c51": "Importar Cookies do Navegador",
           "507fdae102": "Uso do Navegador por Agente",
-          "4451b3c0a6": "Instalar Skill Browser Use",
-          "72d4815523": "Traga seus logins existentes para o Topo para que os agentes possam acessar páginas autenticadas. Importa para o perfil padrão."
+          "4451b3c0a6": "Instalar Skill Browser Use"
         },
         "MobilePane": {
           "dd3cd78d04": "Escanear com o Topo Mobile",
@@ -14781,8 +14778,6 @@
           "5b120b9634": "Enviar anonimamente",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "O que poderíamos melhorar?",
-          "3460258a54": "Siga no X",
-          "26108d3699": "Entre no Discord",
           "d245c4ef6c": "Issues do GitHub",
           "9b33530b3d": "Outras formas de nos contatar",
           "a828fa4aee": "Compartilhe o que está funcionando, o que está quebrado, ou o que o Topo deveria fazer a seguir.",
@@ -14988,7 +14983,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Reiniciar o Topo",
           "29c56f30ee": "Verificar Atualizações",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Changelog",
           "cdc87f897e": "Documentação",
@@ -14999,8 +14993,7 @@
           "4e8f5710d3": "Não foi possível reiniciar o Topo.",
           "5161eef55d": "Reiniciando o Topo…",
           "f8a2c91d4e": "Marcos",
-          "b7e4d2a19c": "Integração",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Integração"
         },
         "AddRepoRemoteStep": {
           "6680289908": "/home/user/project",
@@ -20797,8 +20790,7 @@
             "skippedAncestor": "Ignorado porque um espaço de trabalho aninhado não pôde ser removido.",
             "timedOut": "Remover {{value0}} está demorando mais do que o esperado. Vai continuar em execução em segundo plano.",
             "stillRemoving": "Ainda removendo espaços de trabalho: {{value0}}",
-            "skippedPendingAncestor": "Ignorado porque um espaço de trabalho aninhado ainda não terminou de ser removido.",
-            "failed": "Espaços de trabalho não removidos: {{value0}}"
+            "skippedPendingAncestor": "Ignorado porque um espaço de trabalho aninhado ainda não terminou de ser removido."
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -23462,16 +23454,12 @@
         },
         "looks": {
           "activeNow": "agora",
-          "browsePlugins": "Explorar plugins",
-          "browseThemePlugins": "Explorar plugins de temas",
           "colorMode": "Modo de cor",
           "darkLook": "Visual escuro",
           "darkLooks": "Visuais escuros",
           "lightLook": "Visual claro",
           "lightLooks": "Visuais claros",
-          "moreThemes": "Mais temas",
           "next": "Mais visuais",
-          "pluginsHint": "Há mais temas disponíveis como plugins.",
           "previous": "Visuais anteriores",
           "showsWhenDark": "Aparece quando o sistema está no modo escuro",
           "showsWhenLight": "Aparece quando o sistema está no modo claro",
@@ -24649,7 +24637,7 @@
         "unverifiable": "Não foi possível verificar {{value0}}: {{value1}}",
         "unresolved": "Não foi possível localizar {{value0}} neste espaço de trabalho",
         "folderUnavailable": "Este computador não consegue abrir a pasta {{value0}}",
-        "orcaBrowserFailed": "Não foi possível abrir {{value0}} no navegador do Topo"
+        "topoBrowserFailed": "Não foi possível abrir {{value0}} no navegador do Topo"
       },
       "contextUsage": {
         "label": "Contexto: {{used}} de {{window}} tokens, {{percent}}% usado",
@@ -25343,8 +25331,7 @@
         "title": "{{from}} quer enviar uma mensagem para {{to}} neste computador",
         "notNow": "Agora não",
         "serverTitle": "Permitir que agentes em {{server}} enviem mensagens aos bots daqui?",
-        "serverTitlePills": "Permitir que agentes em <server>{{server}}</server> enviem mensagens aos bots daqui?",
-        "allow": "Permitir"
+        "serverTitlePills": "Permitir que agentes em <server>{{server}}</server> enviem mensagens aos bots daqui?"
       },
       "clientAsk": {
         "declined": "Recusado",
@@ -26698,18 +26685,18 @@
         "availableEnvVars": "Variáveis de ambiente disponíveis"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "Aprovar",
-        "approveOrcaYamlAria": "Aprovar scripts do topo.yaml",
+        "approveTopoYaml": "Aprovar",
+        "approveTopoYamlAria": "Aprovar scripts do topo.yaml",
         "keywordApproval": "aprovação",
         "keywordApprove": "aprovar",
         "keywordRevoke": "revogar",
         "keywordTrust": "confiança",
-        "orcaYamlApprovalDescription": "Aprove os scripts compartilhados do repositório para que possam ser executados sem pedir confirmação.",
-        "orcaYamlApprovalTitle": "Scripts do topo.yaml",
-        "orcaYamlApproved": "Aprovado",
-        "orcaYamlNeedsApproval": "Requer aprovação",
-        "revokeOrcaYamlApproval": "Revogar",
-        "revokeOrcaYamlApprovalAria": "Revogar a aprovação dos scripts do topo.yaml",
+        "topoYamlApprovalDescription": "Aprove os scripts compartilhados do repositório para que possam ser executados sem pedir confirmação.",
+        "topoYamlApprovalTitle": "Scripts do topo.yaml",
+        "topoYamlApproved": "Aprovado",
+        "topoYamlNeedsApproval": "Requer aprovação",
+        "revokeTopoYamlApproval": "Revogar",
+        "revokeTopoYamlApprovalAria": "Revogar a aprovação dos scripts do topo.yaml",
         "folderRunPolicyDescription": "Comportamento padrão quando um novo espaço de trabalho é criado.",
         "folderTitle": "Hooks do espaço de trabalho",
         "folderDescription": "Scripts executados nesta pasta quando um espaço de trabalho é criado ou removido. Todos os espaços de trabalho compartilham a pasta. Os scripts locais ficam armazenados nesta máquina; os scripts do `topo.yaml` são compartilhados com sua equipe.",
@@ -33875,7 +33862,7 @@
         "body": "{{firstName}} perde o acesso a {{agent}} e seus dispositivos são desconectados dele. O espaço de trabalho dessa pessoa no seu computador é fechado, incluindo seus terminais, e as automações criadas para ela são pausadas. Os chats dela permanecem.",
         "confirm": "Remover acesso"
       },
-      "addPlaceholderOrca": "E-mail ou conta do Topo",
+      "addPlaceholderTopo": "E-mail ou conta do Topo",
       "namesAnd": " e ",
       "namesAndOneOther": "{{first}}, {{second}} e mais 1 pessoa",
       "namesAndOthers": "{{first}}, {{second}} e mais {{count}} pessoas",
@@ -34013,10 +34000,10 @@
       "openIn": "Abrir em…",
       "regularBrowser": "Navegador padrão neste computador",
       "regularSignIn": "Login do {{service}} no seu navegador padrão.",
-      "localOrcaBrowser": "Navegador do Topo neste computador",
-      "localOrcaSignIn": "Login do {{service}} no Topo neste computador.",
-      "pairedOrcaBrowser": "Navegador do Topo em {{host}}",
-      "pairedOrcaSignIn": "Login do {{service}} no Topo para {{host}}.",
+      "localTopoBrowser": "Navegador do Topo neste computador",
+      "localTopoSignIn": "Login do {{service}} no Topo neste computador.",
+      "pairedTopoBrowser": "Navegador do Topo em {{host}}",
+      "pairedTopoSignIn": "Login do {{service}} no Topo para {{host}}.",
       "copyLink": "Copiar link",
       "copyLinkDetail": "Abra em outro navegador ou em outro dispositivo."
     },
@@ -34500,9 +34487,7 @@
     "suggestionTitle": "Topo em <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Instalar",
-    "suggestionUse": "Usar",
-    "browseOnline": "Explorar",
-    "browseOnlineLabel": "Explorar traduções da comunidade em topo.dev (abre no navegador)"
+    "suggestionUse": "Usar"
   },
   "agentCliUpdate": {
     "updating": "Atualizando…",
@@ -34732,7 +34717,7 @@
       "resumeAll": "Retomar todos",
       "retry": "Tentar novamente",
       "open": "Abrir",
-      "orca": "Topo",
+      "topo": "Topo",
       "servers": "Servidores",
       "skills": "Skills",
       "resumingProgress": "Retomando {{done}}/{{total}}",
@@ -34768,8 +34753,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "Não foi possível verificar com o Git, por isso a limpeza não foi concluída",
-      "replacementCheckoutKept": "Esta pasta foi mantida porque um novo checkout passou a usá-la"
+      "gitUnconfirmed": "Não foi possível verificar com o Git, por isso a limpeza não foi concluída"
     },
     "setup": {
       "matchesChanged": "Os espaços de trabalho correspondentes mudaram. Revise a lista atualizada e aplique novamente.",
@@ -34780,7 +34764,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Abrir no navegador do Topo ao lado",
+      "openInTopoBrowserToSide": "Abrir no navegador do Topo ao lado",
       "openMarkdownPreviewToSide": "Abrir pré-visualização do Markdown ao lado"
     }
   },
@@ -34813,7 +34797,7 @@
       "cancel": "Cancelar"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "OK",
       "detail": "Reabra o Topo para concluir.",

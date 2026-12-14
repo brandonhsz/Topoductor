@@ -1431,8 +1431,7 @@
       "thisServer": "此伺服器",
       "onThisServer": "此伺服器",
       "serverAccess": "允許 {{server}} 上的代理程式傳送訊息給這裡的機器人嗎？",
-      "notNow": "稍後再說",
-      "allow": "允許"
+      "notNow": "稍後再說"
     },
     "tidyUpOff": {
       "turnedOff_one": "整理已關閉：最近 {{count}} 次整理失敗。{{error}}",
@@ -2753,10 +2752,8 @@
     },
     "tabs": {
       "automations": "自動化",
-      "feed": "動態",
       "usage": "用量",
       "agents": "代理程式",
-      "bots": "機器人",
       "chooseComputer": "{{desktop}}，選擇其他電腦"
     },
     "usage": {
@@ -2772,7 +2769,6 @@
       "openComputerAccountsHint": "開啟這台電腦的帳戶"
     },
     "activeAgents": {
-      "heading": "進行中",
       "seeAll": "查看所有代理程式"
     },
     "bots": {
@@ -4609,11 +4605,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "無法開啟連結，請再試一次。",
-      "socialProfile": "Topo 的 X 帳號",
       "sourceCode": "Topo 原始碼",
       "tagline": "助開發者發揮 100 倍效率的開源代理程式 IDE",
-      "title": "關於",
-      "website": "Topo 網站"
+      "title": "關於"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "無法檢查",

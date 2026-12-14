@@ -35,7 +35,7 @@ export async function listBrowserCookieImportSourceSites(args: {
       reason: hasRuntimeRpcErrorCode(error, 'method_not_found')
         ? translate(
             'browser.cookieImport.errors.serverCantImportSites',
-            'Update Orca on this server to import chosen sites.'
+            'Update Topo on this server to import chosen sites.'
           )
         : error instanceof Error
           ? error.message

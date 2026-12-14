@@ -233,7 +233,7 @@ export function useProjectSecretsState(project: Project | null, yamlHooks: TopoH
         throw new Error(
           t(
             'settings.project.secrets.hostUnsupported',
-            'Update Orca on {{host}} to manage secrets there.',
+            'Update Topo on {{host}} to manage secrets there.',
             { host: activeHostLabel }
           )
         )

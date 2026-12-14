@@ -79,7 +79,7 @@ export function PairedServerAgentAccessSection({
   }
   const tooltip = t(
     'settings.pairedServerAccess.tooltip',
-    'Always allow agents on a computer to message bots here without asking. When off, Orca asks each time.'
+    'Always allow agents on a computer to message bots here without asking. When off, Topo asks each time.'
   )
   return (
     <SettingsInsetGroup

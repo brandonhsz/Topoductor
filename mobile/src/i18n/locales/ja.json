@@ -1412,8 +1412,7 @@
       "thisServer": "このサーバー",
       "onThisServer": "このサーバー",
       "serverAccess": "{{server}} の Agent がここのボットにメッセージを送ることを許可しますか？",
-      "notNow": "今はしない",
-      "allow": "許可"
+      "notNow": "今はしない"
     },
     "tidyUpOff": {
       "turnedOff_one": "整理をオフにしました: 直近 {{count}} 回の整理が失敗しました。{{error}}",
@@ -2706,10 +2705,8 @@
     },
     "tabs": {
       "automations": "自動化",
-      "feed": "フィード",
       "usage": "使用状況",
       "agents": "Agent",
-      "bots": "Bots",
       "chooseComputer": "{{desktop}}、別のデスクトップを選択"
     },
     "usage": {
@@ -2725,7 +2722,6 @@
       "openComputerAccountsHint": "このデスクトップのアカウントを開きます"
     },
     "activeAgents": {
-      "heading": "アクティブ",
       "seeAll": "すべての Agent を表示"
     },
     "bots": {
@@ -4511,11 +4507,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "リンクを開けませんでした。再試行してください。",
-      "socialProfile": "Topo の X アカウント",
       "sourceCode": "Topo のソースコード",
       "tagline": "100 倍の生産性を目指す開発者向けのオープンソース Agent IDE",
-      "title": "Topo について",
-      "website": "Topo のウェブサイト"
+      "title": "Topo について"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "確認できませんでした",

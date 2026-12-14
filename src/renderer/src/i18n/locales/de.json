@@ -3866,9 +3866,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "macOS blockiert Topo-Benachrichtigungen"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -6129,8 +6127,7 @@
             "skippedAncestor": "Übersprungen, weil ein verschachtelter Arbeitsbereich nicht entfernt werden konnte.",
             "timedOut": "Das Entfernen von {{value0}} dauert länger als erwartet. Der Vorgang wird im Hintergrund fortgesetzt.",
             "stillRemoving": "Arbeitsbereiche werden weiterhin entfernt: {{value0}}",
-            "skippedPendingAncestor": "Übersprungen, weil das Entfernen eines verschachtelten Arbeitsbereichs noch nicht abgeschlossen ist.",
-            "failed": "Nicht entfernte Arbeitsbereiche: {{value0}}"
+            "skippedPendingAncestor": "Übersprungen, weil das Entfernen eines verschachtelten Arbeitsbereichs noch nicht abgeschlossen ist."
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -8664,8 +8661,6 @@
           "5b120b9634": "Anonym senden",
           "c9e5ea0791": "GitHub:",
           "d46ddd66fc": "Was könnten wir verbessern?",
-          "3460258a54": "Auf X folgen",
-          "26108d3699": "Discord beitreten",
           "d245c4ef6c": "GitHub-Issues",
           "9b33530b3d": "Weitere Kontaktmöglichkeiten",
           "a828fa4aee": "Mitteilen, was funktioniert, was nicht funktioniert oder was Topo als Nächstes können sollte.",
@@ -8744,7 +8739,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "Topo neu starten",
           "29c56f30ee": "Nach Updates suchen",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "Änderungsprotokoll",
           "cdc87f897e": "Dokumentation",
@@ -8755,8 +8749,7 @@
           "4e8f5710d3": "Topo konnte nicht neu gestartet werden.",
           "5161eef55d": "Topo wird neu gestartet…",
           "f8a2c91d4e": "Meilensteine",
-          "b7e4d2a19c": "Einstieg",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "Einstieg"
         },
         "SidebarToolbar": {
           "87d0064026": "Arbeitsbereichsübersicht in die untere Leiste verschoben",
@@ -10296,8 +10289,7 @@
           "finishSteps": "Coding-Agenten diesen Browser mit bestehenden Anmeldungen steuern lassen. Dazu die folgenden Schritte abschließen.",
           "b3e79d1c51": "Browser-Cookies importieren",
           "507fdae102": "Browsersteuerung durch Agenten",
-          "4451b3c0a6": "Browser Use-Skill installieren",
-          "72d4815523": "Bestehende Anmeldungen in Topo übernehmen, damit Agenten auf Seiten mit erforderlicher Anmeldung zugreifen können. Der Import erfolgt in das Standardprofil."
+          "4451b3c0a6": "Browser Use-Skill installieren"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "Ermöglicht Agenten, im Browser von Topo zu navigieren und Seiten zu prüfen.",
@@ -22286,16 +22278,12 @@
         },
         "looks": {
           "activeNow": "jetzt",
-          "browsePlugins": "Plugins durchsuchen",
-          "browseThemePlugins": "Design-Plugins durchsuchen",
           "colorMode": "Farbmodus",
           "darkLook": "Dunkler Look",
           "darkLooks": "Dunkle Looks",
           "lightLook": "Heller Look",
           "lightLooks": "Helle Looks",
-          "moreThemes": "Weitere Designs",
           "next": "Weitere Looks",
-          "pluginsHint": "Weitere Designs gibt es als Plugins.",
           "previous": "Vorherige Looks",
           "showsWhenDark": "Wird angezeigt, wenn dein System dunkel ist",
           "showsWhenLight": "Wird angezeigt, wenn dein System hell ist",
@@ -23427,7 +23415,7 @@
         "unverifiable": "{{value0}} konnte nicht geprüft werden: {{value1}}",
         "unresolved": "{{value0}} konnte in diesem Arbeitsbereich nicht aufgelöst werden",
         "folderUnavailable": "Dieser Computer kann den Ordner {{value0}} nicht öffnen",
-        "orcaBrowserFailed": "{{value0}} konnte nicht im Topo-Browser geöffnet werden"
+        "topoBrowserFailed": "{{value0}} konnte nicht im Topo-Browser geöffnet werden"
       },
       "contextUsage": {
         "label": "Kontext: {{used}} von {{window}} Token, {{percent}} % genutzt",
@@ -24181,8 +24169,7 @@
         "title": "{{from}} möchte {{to}} auf diesem Computer eine Nachricht senden",
         "notNow": "Nicht jetzt",
         "serverTitle": "Agenten auf {{server}} erlauben, Bots hier Nachrichten zu senden?",
-        "serverTitlePills": "Agenten auf <server>{{server}}</server> erlauben, Bots hier Nachrichten zu senden?",
-        "allow": "Erlauben"
+        "serverTitlePills": "Agenten auf <server>{{server}}</server> erlauben, Bots hier Nachrichten zu senden?"
       },
       "clientAsk": {
         "declined": "Abgelehnt",
@@ -25438,18 +25425,18 @@
         "availableEnvVars": "Verfügbare Umgebungsvariablen"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "Genehmigen",
-        "approveOrcaYamlAria": "Skripte aus topo.yaml genehmigen",
+        "approveTopoYaml": "Genehmigen",
+        "approveTopoYamlAria": "Skripte aus topo.yaml genehmigen",
         "keywordApproval": "Genehmigung",
         "keywordApprove": "genehmigen",
         "keywordRevoke": "widerrufen",
         "keywordTrust": "Vertrauen",
-        "orcaYamlApprovalDescription": "Genehmige gemeinsam genutzte Repository-Skripte, damit sie ohne Rückfrage ausgeführt werden können.",
-        "orcaYamlApprovalTitle": "Skripte aus topo.yaml",
-        "orcaYamlApproved": "Genehmigt",
-        "orcaYamlNeedsApproval": "Genehmigung erforderlich",
-        "revokeOrcaYamlApproval": "Widerrufen",
-        "revokeOrcaYamlApprovalAria": "Genehmigung für Skripte aus topo.yaml widerrufen",
+        "topoYamlApprovalDescription": "Genehmige gemeinsam genutzte Repository-Skripte, damit sie ohne Rückfrage ausgeführt werden können.",
+        "topoYamlApprovalTitle": "Skripte aus topo.yaml",
+        "topoYamlApproved": "Genehmigt",
+        "topoYamlNeedsApproval": "Genehmigung erforderlich",
+        "revokeTopoYamlApproval": "Widerrufen",
+        "revokeTopoYamlApprovalAria": "Genehmigung für Skripte aus topo.yaml widerrufen",
         "folderRunPolicyDescription": "Standardverhalten beim Erstellen eines neuen Arbeitsbereichs.",
         "folderTitle": "Arbeitsbereich-Hooks",
         "folderDescription": "Skripte, die in diesem Ordner ausgeführt werden, wenn ein Arbeitsbereich erstellt oder entfernt wird. Alle Arbeitsbereiche teilen sich den Ordner. Lokale Skripte werden auf diesem Computer gespeichert; `topo.yaml`-Skripte werden mit deinem Team geteilt.",
@@ -33240,7 +33227,7 @@
         "body": "{{firstName}} verliert den Zugriff auf {{agent}} und die verbundenen Geräte werden getrennt. Der zugehörige Arbeitsbereich auf deinem Computer wird einschließlich der Terminals geschlossen, und für diese Person erstellte Automatisierungen werden pausiert. Die Chats bleiben erhalten.",
         "confirm": "Zugriff entfernen"
       },
-      "addPlaceholderOrca": "E-Mail oder Topo-Konto",
+      "addPlaceholderTopo": "E-Mail oder Topo-Konto",
       "namesAnd": " und ",
       "namesAndOneOther": "{{first}}, {{second}} und 1 weitere Person",
       "namesAndOthers": "{{first}}, {{second}} und {{count}} weitere",
@@ -33378,10 +33365,10 @@
       "openIn": "Öffnen in…",
       "regularBrowser": "Regulärer Browser auf diesem Computer",
       "regularSignIn": "{{service}}-Anmeldung in deinem regulären Browser.",
-      "localOrcaBrowser": "Topo-Browser auf diesem Computer",
-      "localOrcaSignIn": "{{service}}-Anmeldung in Topo auf diesem Computer.",
-      "pairedOrcaBrowser": "Topo-Browser auf {{host}}",
-      "pairedOrcaSignIn": "{{service}}-Anmeldung in Topo für {{host}}.",
+      "localTopoBrowser": "Topo-Browser auf diesem Computer",
+      "localTopoSignIn": "{{service}}-Anmeldung in Topo auf diesem Computer.",
+      "pairedTopoBrowser": "Topo-Browser auf {{host}}",
+      "pairedTopoSignIn": "{{service}}-Anmeldung in Topo für {{host}}.",
       "copyLink": "Link kopieren",
       "copyLinkDetail": "In einem anderen Browser oder auf einem anderen Gerät öffnen."
     },
@@ -33923,9 +33910,7 @@
     "suggestionTitle": "Topo auf <lang>{{language}}</lang>",
     "systemResolved": "{{system}} ({{language}})",
     "suggestionInstall": "Installieren",
-    "suggestionUse": "Verwenden",
-    "browseOnline": "Durchsuchen",
-    "browseOnlineLabel": "Community-Übersetzungen auf topo.dev durchsuchen (öffnet sich im Browser)"
+    "suggestionUse": "Verwenden"
   },
   "agentCliUpdate": {
     "updating": "Wird aktualisiert…",
@@ -34147,7 +34132,7 @@
       "resumeAll": "Alle fortsetzen",
       "retry": "Erneut versuchen",
       "open": "Öffnen",
-      "orca": "Topo",
+      "topo": "Topo",
       "servers": "Server",
       "skills": "Skills",
       "resumingProgress": "Wird fortgesetzt {{done}}/{{total}}",
@@ -34177,8 +34162,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "Die Prüfung mit Git war nicht möglich, daher konnte die Bereinigung nicht abgeschlossen werden",
-      "replacementCheckoutKept": "Der Ordner blieb erhalten, da ihn jetzt ein neuer Checkout nutzt"
+      "gitUnconfirmed": "Die Prüfung mit Git war nicht möglich, daher konnte die Bereinigung nicht abgeschlossen werden"
     },
     "setup": {
       "matchesChanged": "Passende Arbeitsbereiche haben sich geändert. Prüfe die aktualisierte Liste und wende sie erneut an.",
@@ -34189,7 +34173,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "Im Topo-Browser seitlich öffnen",
+      "openInTopoBrowserToSide": "Im Topo-Browser seitlich öffnen",
       "openMarkdownPreviewToSide": "Markdown-Vorschau seitlich öffnen"
     }
   },
@@ -34222,7 +34206,7 @@
       "cancel": "Abbrechen"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "OK",
       "detail": "Öffne Topo erneut, um den Vorgang abzuschließen.",

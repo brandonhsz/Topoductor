@@ -1474,8 +1474,7 @@
       "thisServer": "bu sunucu",
       "onThisServer": "bu sunucu",
       "serverAccess": "{{server}} üzerindeki ajanların buradaki botlara mesaj göndermesine izin verilsin mi?",
-      "notNow": "Şimdi değil",
-      "allow": "İzin ver"
+      "notNow": "Şimdi değil"
     },
     "tidyUpOff": {
       "turnedOff_one": "Hafıza toparlama kapatıldı: son {{count}} toparlama başarısız oldu. {{error}}",
@@ -2704,10 +2703,8 @@
     },
     "tabs": {
       "automations": "Otomasyonlar",
-      "feed": "Akış",
       "usage": "Kullanım",
       "agents": "Ajanlar",
-      "bots": "Botlar",
       "chooseComputer": "{{desktop}}, başka bir masaüstü seçin"
     },
     "usage": {
@@ -2729,7 +2726,6 @@
       "tasks": "Görevler"
     },
     "activeAgents": {
-      "heading": "Etkin",
       "seeAll": "Tüm ajanları gör"
     },
     "bots": {
@@ -4515,11 +4511,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "Bağlantı açılamadı. Yeniden deneyin.",
-      "socialProfile": "X'te Topo",
       "sourceCode": "Topo kaynak kodu",
       "tagline": "100 kat daha üretken geliştiriciler için açık kaynaklı ajan IDE'si",
-      "title": "Hakkında",
-      "website": "Topo web sitesi"
+      "title": "Hakkında"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "Kontrol edilemedi",

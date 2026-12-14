@@ -734,8 +734,7 @@
       "thisServer": "이 서버",
       "onThisServer": "이 서버",
       "serverAccess": "{{server}}의 에이전트가 여기 있는 봇에게 메시지를 보내도록 허용할까요?",
-      "notNow": "나중에",
-      "allow": "허용"
+      "notNow": "나중에"
     },
     "tidyUpOff": {
       "turnedOff_one": "정리가 꺼졌습니다: 최근 정리 {{count}}회가 실패했습니다. {{error}}",
@@ -2735,9 +2734,7 @@
       "prsCreated": "생성된 PR"
     },
     "tabs": {
-      "bots": "Bots",
       "automations": "자동화",
-      "feed": "피드",
       "usage": "사용량",
       "agents": "에이전트",
       "chooseComputer": "{{desktop}}, 다른 데스크톱 선택"
@@ -2755,7 +2752,6 @@
       "openComputerAccountsHint": "이 데스크톱의 계정을 엽니다"
     },
     "activeAgents": {
-      "heading": "활성",
       "seeAll": "모든 에이전트 보기"
     }
   },
@@ -4517,11 +4513,9 @@
   "settings": {
     "aboutScreen": {
       "openLinkFailed": "링크를 열지 못했습니다. 다시 시도하세요.",
-      "socialProfile": "Topo X 프로필",
       "sourceCode": "Topo 소스 코드",
       "tagline": "100배의 성과를 내는 개발자를 위한 오픈 소스 에이전트 IDE",
-      "title": "정보",
-      "website": "Topo 웹사이트"
+      "title": "정보"
     },
     "appUpdateSettingsRows": {
       "checkFailed": "확인 실패",

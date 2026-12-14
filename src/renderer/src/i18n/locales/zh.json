@@ -2923,9 +2923,7 @@
       },
       "blocked": {
         "notification": {
-          "fallback": {
-            "de50bef680": "macOS 正在阻止 Topo 通知"
-          }
+          "fallback": {}
         }
       },
       "linear": {
@@ -5178,8 +5176,7 @@
             "skippedAncestor": "由于无法删除嵌套工作区，已跳过",
             "timedOut": "删除 {{value0}} 的时间比预期长，它将在后台继续运行",
             "stillRemoving": "仍在移除工作区：{{value0}}",
-            "skippedPendingAncestor": "已跳过，因为嵌套的工作区尚未完成移除",
-            "failed": "未删除工作区：{{value0}}"
+            "skippedPendingAncestor": "已跳过，因为嵌套的工作区尚未完成移除"
           },
           "candidateRow": {
             "gitLabel": "Git",
@@ -7676,8 +7673,6 @@
           "5b120b9634": "匿名提交",
           "c9e5ea0791": "GitHub：",
           "d46ddd66fc": "我们可以改进什么？",
-          "3460258a54": "关注 X",
-          "26108d3699": "加入 Discord",
           "d245c4ef6c": "GitHub 议题",
           "9b33530b3d": "其他联系我们的方式",
           "a828fa4aee": "分享什么是有效的、什么是有问题的，或者 Topo 接下来应该做什么",
@@ -7756,7 +7751,6 @@
         "SidebarSettingsHelpMenu": {
           "ad3d3ed7f1": "重启 Topo",
           "29c56f30ee": "检查更新",
-          "eb9884e55b": "Discord",
           "5687ab246a": "GitHub",
           "5f83d86d92": "变更日志",
           "cdc87f897e": "文档",
@@ -7767,8 +7761,7 @@
           "4e8f5710d3": "无法重新启动 Topo",
           "5161eef55d": "正在重启 Topo…",
           "f8a2c91d4e": "里程碑",
-          "b7e4d2a19c": "入门引导",
-          "c4f8e1b72a": "X"
+          "b7e4d2a19c": "入门引导"
         },
         "SidebarToolbar": {
           "87d0064026": "工作区板已移到底部栏",
@@ -9333,8 +9326,7 @@
           "finishSteps": "让编程智能体使用你的登录状态操作此浏览器，请完成以下步骤",
           "b3e79d1c51": "导入浏览器 Cookie",
           "507fdae102": "智能体浏览器使用",
-          "4451b3c0a6": "安装浏览器使用技能",
-          "72d4815523": "将你现有的登录信息带入 Topo，以便代理可以访问经过身份验证的页面，导入到默认配置文件中"
+          "4451b3c0a6": "安装浏览器使用技能"
         },
         "BrowserUseSkillStep": {
           "0871b6998d": "使智能体能够在 Topo 浏览器中导航和验证页面",
@@ -22339,7 +22331,7 @@
         "unverifiable": "无法检查 {{value0}}：{{value1}}",
         "unresolved": "无法在此工作区中解析 {{value0}}",
         "folderUnavailable": "这台计算机无法打开文件夹 {{value0}}",
-        "orcaBrowserFailed": "无法在 Topo 浏览器中打开 {{value0}}"
+        "topoBrowserFailed": "无法在 Topo 浏览器中打开 {{value0}}"
       },
       "contextUsage": {
         "label": "上下文 {{used}}/{{window}} token，已用 {{percent}}%",
@@ -23349,8 +23341,7 @@
         "title": "{{from}} 想给此计算机上的 {{to}} 发消息",
         "notNow": "暂不",
         "serverTitle": "允许 {{server}} 上的智能体向这里的机器人发送消息？",
-        "serverTitlePills": "允许 <server>{{server}}</server> 上的智能体向这里的机器人发送消息？",
-        "allow": "允许"
+        "serverTitlePills": "允许 <server>{{server}}</server> 上的智能体向这里的机器人发送消息？"
       },
       "clientAsk": {
         "declined": "已拒绝",
@@ -24079,16 +24070,12 @@
         },
         "looks": {
           "activeNow": "当前",
-          "browsePlugins": "浏览插件",
-          "browseThemePlugins": "浏览主题插件",
           "colorMode": "颜色模式",
           "darkLook": "深色外观",
           "darkLooks": "深色外观",
           "lightLook": "浅色外观",
           "lightLooks": "浅色外观",
-          "moreThemes": "更多主题",
           "next": "更多外观",
-          "pluginsHint": "更多主题以插件形式提供",
           "previous": "上一组外观",
           "showsWhenDark": "系统为深色时显示",
           "showsWhenLight": "系统为浅色时显示",
@@ -24516,18 +24503,18 @@
         "availableEnvVars": "可用的环境变量"
       },
       "RepositoryHooksSection": {
-        "approveOrcaYaml": "批准",
-        "approveOrcaYamlAria": "批准 topo.yaml 脚本",
+        "approveTopoYaml": "批准",
+        "approveTopoYamlAria": "批准 topo.yaml 脚本",
         "keywordApproval": "批准",
         "keywordApprove": "授权",
         "keywordRevoke": "撤销",
         "keywordTrust": "信任",
-        "orcaYamlApprovalDescription": "批准共享的仓库脚本，使其无需再次确认即可运行。",
-        "orcaYamlApprovalTitle": "topo.yaml 脚本",
-        "orcaYamlApproved": "已批准",
-        "orcaYamlNeedsApproval": "需要批准",
-        "revokeOrcaYamlApproval": "撤销批准",
-        "revokeOrcaYamlApprovalAria": "撤销批准：topo.yaml 脚本",
+        "topoYamlApprovalDescription": "批准共享的仓库脚本，使其无需再次确认即可运行。",
+        "topoYamlApprovalTitle": "topo.yaml 脚本",
+        "topoYamlApproved": "已批准",
+        "topoYamlNeedsApproval": "需要批准",
+        "revokeTopoYamlApproval": "撤销批准",
+        "revokeTopoYamlApprovalAria": "撤销批准：topo.yaml 脚本",
         "folderRunPolicyDescription": "创建新工作区时的默认行为",
         "folderTitle": "工作区钩子",
         "folderDescription": "创建或移除工作区时在此文件夹中运行的脚本，所有工作区共用此文件夹；本地脚本保存在本机上，`topo.yaml` 脚本与你的团队共享",
@@ -33322,7 +33309,7 @@
         "body": "{{firstName}} 将失去对 {{agent}} 的访问权限，其设备也会与该智能体断开连接。对方在你电脑上的工作区及其中的终端将关闭，为对方创建的自动化将暂停。对方的聊天会保留。",
         "confirm": "移除访问权限"
       },
-      "addPlaceholderOrca": "邮箱或 Topo 账户",
+      "addPlaceholderTopo": "邮箱或 Topo 账户",
       "namesAnd": " 和 ",
       "namesAndOneOther": "{{first}}、{{second}} 和另外 1 人",
       "namesAndOthers": "{{first}}、{{second}} 和另外 {{count}} 人",
@@ -33935,8 +33922,6 @@
     "systemResolved": "{{system}}（{{language}}）",
     "suggestionInstall": "安装",
     "suggestionUse": "使用",
-    "browseOnline": "浏览",
-    "browseOnlineLabel": "在 topo.dev 上浏览社区翻译（在浏览器中打开）",
     "pluginsDisabledCount_one": "{{count}} 个社区翻译需要启用插件。"
   },
   "agentCliUpdate": {
@@ -34144,7 +34129,7 @@
       "resumeAll": "全部恢复",
       "retry": "重试",
       "open": "打开",
-      "orca": "Topo",
+      "topo": "Topo",
       "servers": "服务器",
       "skills": "技能",
       "wslUpdatesDeferred_one": "{{count}} 个更新已推迟",
@@ -34175,8 +34160,7 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "无法通过 Git 确认，因此未能完成清理",
-      "replacementCheckoutKept": "新的仓库副本正在使用此文件夹，因此保留了该文件夹"
+      "gitUnconfirmed": "无法通过 Git 确认，因此未能完成清理"
     },
     "setup": {
       "matchesChanged": "匹配的工作区已发生变化。请检查更新后的列表并重新应用。",
@@ -34187,7 +34171,7 @@
   },
   "files": {
     "changedFile": {
-      "openInOrcaBrowserToSide": "在侧边用 Topo 浏览器打开",
+      "openInTopoBrowserToSide": "在侧边用 Topo 浏览器打开",
       "openMarkdownPreviewToSide": "在侧边打开 Markdown 预览"
     }
   },
@@ -34234,7 +34218,7 @@
       "cancel": "取消"
     }
   },
-  "orcaProfiles": {
+  "topoProfiles": {
     "reopenNotice": {
       "okButton": "好",
       "detail": "重新打开 Topo 以完成。",
