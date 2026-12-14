@@ -238,7 +238,7 @@ describe('orchestration.dispatch Antigravity sandbox bypass preamble', () => {
     expect(agy.delivered).toHaveLength(1)
     expect(agy.delivered[0]).toBe(
       'You are a worker started by Topo, the multi-agent IDE you are running in. Get your task ' +
-        `from Topo by running \`topo orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
+        `from Topo by running \`topo-dev orchestration brief --dispatch ${agyReceipt.dispatchId}\`, ` +
         'then follow it.'
     )
     expect(getTopoDispatchBriefPointerDispatchId(agy.delivered[0])).toBe(agyReceipt.dispatchId)

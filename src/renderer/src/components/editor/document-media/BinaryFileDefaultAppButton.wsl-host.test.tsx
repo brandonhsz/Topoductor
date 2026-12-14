@@ -22,7 +22,7 @@ const originalApi = window.api
 const originalAgent = navigator.userAgent
 const WSL_HOST = {
   id: 'wsl-ubuntu',
-  orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
+  topodDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
 }
 const source = {
   target: { kind: 'environment' as const, environmentId: 'wsl-ubuntu' },
@@ -69,7 +69,7 @@ it('refuses before the share is touched when the stopped host cannot answer (E9)
   render(<BinaryFileDefaultAppButton source={source} />)
   fireEvent.click(screen.getByRole('button', { name: 'Open with default app' }))
   await waitFor(() =>
-    expect(toastError).toHaveBeenCalledWith("Orca couldn't check whether Ubuntu is running")
+    expect(toastError).toHaveBeenCalledWith("Topo couldn't check whether Ubuntu is running")
   )
   expect(openFilePath).not.toHaveBeenCalled()
 })

@@ -132,13 +132,13 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
   it.skipIf(process.platform !== 'linux')(
     'death watch stops the host scope only when the owner file names its own daemon scope',
     async () => {
-      shim = mkdtempSync(join(tmpdir(), 'orca-death-watch-owner-'))
+      shim = mkdtempSync(join(tmpdir(), 'topo-death-watch-owner-'))
       const callsFile = join(shim, 'systemctl-calls.txt')
       const cgroupFile = join(shim, 'self-cgroup')
       const ownerFile = join(shim, 'pty-host-v1.owner')
-      const ownScope = 'orca-daemon-old.scope'
-      const otherScope = 'orca-daemon-new.scope'
-      const hostScope = 'orca-terminal-host-h1.scope'
+      const ownScope = 'topo-daemon-old.scope'
+      const otherScope = 'topo-daemon-new.scope'
+      const hostScope = 'topo-terminal-host-h1.scope'
 
       writeFileSync(cgroupFile, `0::/user.slice/${ownScope}\n`)
       writeFileSync(
@@ -151,7 +151,7 @@ describe.skipIf(process.platform === 'win32')('resolveTerminalScopes', () => {
         writeFileSync(callsFile, '')
         execFileSync(
           '/bin/sh',
-          ['-c', script, 'orca-daemon-scope-watch', '999999999', ownScope, ownerFile],
+          ['-c', script, 'topo-daemon-scope-watch', '999999999', ownScope, ownerFile],
           { input: '', env: { PATH: `${shim}:/usr/bin:/bin` } }
         )
         return readFileSync(callsFile, 'utf8').trim().split('\n').filter(Boolean)

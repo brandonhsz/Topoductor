@@ -22,9 +22,9 @@ const OWNER_ARGS = [
   'claude',
   '${HOME}'
 ]
-const UNIT = 'orca-daemon-1234-abcd.scope'
+const UNIT = 'topo-daemon-1234-abcd.scope'
 const TERMINAL_SLICE_PATH =
-  '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/orca_ptys_orca_daemon_1234_abcd.slice'
+  '/sys/fs/cgroup/user.slice/user-1000.slice/user@1000.service/topo_ptys_topo_daemon_1234_abcd.slice'
 const env = { PATH: '/usr/bin', XDG_RUNTIME_DIR: '/run/user/1000', HOME: '/home/u' }
 const direct = { file: OWNER, args: OWNER_ARGS, env }
 
@@ -62,7 +62,7 @@ describe('wrapProviderOwnerInTerminalScope (app side)', () => {
       `--slice=${APP_PROVIDER_SLICE}`
     ])
     expect(launch.args[6]).toMatch(
-      new RegExp(`^--unit=orca_provider_orca_daemon_1234_abcd_${process.pid}_\\d+\\.scope$`)
+      new RegExp(`^--unit=topo_provider_topo_daemon_1234_abcd_${process.pid}_\\d+\\.scope$`)
     )
     // systemd-run execs in place (same pid); the owner argv follows unchanged, with no terminal limits.
     expect(launch.args.slice(launch.args.indexOf('--') + 1)).toEqual([OWNER, ...OWNER_ARGS])
@@ -94,7 +94,7 @@ describe('wrapProviderOwnerInTerminalScope (app side)', () => {
 
   it('ignores legacy or missing daemon scopes and a missing systemd-run', async () => {
     expect(await wrap({ readDaemonScopeUnit: async () => null })).toEqual(direct)
-    expect(await wrap({ readDaemonScopeUnit: async () => 'app-orca-42.scope' })).toEqual(direct)
+    expect(await wrap({ readDaemonScopeUnit: async () => 'app-topo-42.scope' })).toEqual(direct)
     expect(await wrap({ findExecutable: async () => null })).toEqual(direct)
   })
 
@@ -104,13 +104,13 @@ describe('wrapProviderOwnerInTerminalScope (app side)', () => {
 
   it('falls back to direct launch when a bound terminal slice no longer exists', () => {
     const boundScope = {
-      slice: 'orca_ptys_orca_daemon_1234_abcd.slice',
+      slice: 'topo_ptys_topo_daemon_1234_abcd.slice',
       sliceCgroupPath: TERMINAL_SLICE_PATH,
       systemdRun: '/usr/bin/systemd-run',
       envBinary: '/usr/bin/env',
       noExpandEnvironment: true,
       managerRuntimeDir: null,
-      launchId: 'orca_daemon_1234_abcd'
+      launchId: 'topo_daemon_1234_abcd'
     }
     expect(
       wrapProviderOwnerInTerminalScope(OWNER, OWNER_ARGS, env, boundScope, () => false)

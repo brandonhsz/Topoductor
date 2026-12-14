@@ -57,7 +57,7 @@ vi.mock('../observability', () => ({
 }))
 
 vi.mock('../observability/diagnostic-upload-endpoint', () => ({
-  resolveDiagnosticOrcaChannel: () => 'dev',
+  resolveDiagnosticTopoChannel: () => 'dev',
   resolveDiagnosticTokenEndpoint: () => 'https://example.invalid/token'
 }))
 

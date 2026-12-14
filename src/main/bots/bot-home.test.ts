@@ -166,22 +166,22 @@ describe('bot folder names', () => {
   })
 
   it.each([
-    ['Orca desktop', join('home', 'me', 'Library', 'Application Support', 'Orca')],
-    ['orca-dev', join('home', 'me', 'Library', 'Application Support', 'orca-dev')],
-    ['default ~/.orca', join('home', 'me', '.orca')],
-    ['orcad under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Orca')],
-    ['a shared-home server', join('home', 'me', '.orca-0a1b2c3d')]
-  ])('keeps connector folders for %s under ~/.orca', (_label, userData) => {
+    ['Topo desktop', join('home', 'me', 'Library', 'Application Support', 'Topo')],
+    ['topo-dev', join('home', 'me', 'Library', 'Application Support', 'topo-dev')],
+    ['default ~/.topo', join('home', 'me', '.topo')],
+    ['topod under XDG_DATA_HOME', join('home', 'me', '.local', 'share', 'Topo')],
+    ['a shared-home server', join('home', 'me', '.topo-0a1b2c3d')]
+  ])('keeps connector folders for %s under ~/.topo', (_label, userData) => {
     const envPaths = {
       appData: join('home', 'me', 'Library', 'Application Support'),
       home: join('home', 'me'),
       xdgDataHome: join('home', 'me', '.local', 'share')
     }
     expect(connectorStateFolder('telegram', userData, envPaths)).toBe(
-      join('home', 'me', '.orca', 'telegram')
+      join('home', 'me', '.topo', 'telegram')
     )
     expect(connectorStateFolder('lark', userData, envPaths)).toBe(
-      join('home', 'me', '.orca', 'lark')
+      join('home', 'me', '.topo', 'lark')
     )
   })
 

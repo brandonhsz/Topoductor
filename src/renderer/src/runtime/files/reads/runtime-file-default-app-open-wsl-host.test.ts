@@ -27,7 +27,7 @@ const downloadFile = vi.fn()
 
 const WSL_HOST = {
   id: 'wsl-ubuntu',
-  orcadDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
+  topodDeployment: { kind: 'wsl' as const, distro: 'Ubuntu', localPort: 7000, remotePort: 7001 }
 }
 const SERVER = { id: 'paired-server', orcadDeployment: undefined }
 
@@ -77,7 +77,7 @@ describe('default-app open of a WSL host file (#63251)', () => {
   it('asks the host first and refuses, untouched, when a stopped host cannot answer (E9)', async () => {
     statRemoteRuntimeFile.mockRejectedValue(new Error('Runtime environment is not connected'))
     await expect(openRuntimeFileWithDefaultApp(hostFile('wsl-ubuntu'))).rejects.toThrow(
-      "Orca couldn't check whether Ubuntu is running"
+      "Topo couldn't check whether Ubuntu is running"
     )
     expect(openFilePath).not.toHaveBeenCalled()
   })
@@ -101,7 +101,7 @@ describe('default-app open of a WSL host file (#63251)', () => {
 
   it('keeps the download path in a web client, which has no Windows shell', async () => {
     vi.stubGlobal('window', {
-      __ORCA_WEB_CLIENT__: true,
+      __TOPO_WEB_CLIENT__: true,
       api: { shell: { openFilePath }, fs: { downloadFile } }
     })
     await openRuntimeFileWithDefaultApp(hostFile('wsl-ubuntu')).catch(() => undefined)

@@ -39,6 +39,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     execFileSync('git', ['init'], { cwd: repo })
     execFileSync('git', ['config', 'user.email', 'test@example.com'], { cwd: repo })
     execFileSync('git', ['config', 'user.name', 'Test'], { cwd: repo })
+    execFileSync('git', ['config', 'core.autocrlf', 'false'], { cwd: repo })
     await writeFile(join(repo, 'README.md'), 'init\n')
     await writeFile(join(repo, 'src', 'app.ts'), 'export const value = 1\n')
     execFileSync('git', ['add', 'README.md', 'src/app.ts'], { cwd: repo })
@@ -90,13 +91,13 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const { root, repo } = await setupRepo()
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.topo-preparing',
       `${process.pid}-22222222-2222-4222-8222-222222222222`
     )
     const reason = createWorktreePreparationLockReason('session-modern')
     const lockPath = await addLockedWorktreePreparation(repo, prepared, 'HEAD', reason, {})
 
-    const recorded = await readFile(join(dirname(lockPath), 'orca-checkout-identity'), 'utf8')
+    const recorded = await readFile(join(dirname(lockPath), 'topo-checkout-identity'), 'utf8')
     expect(recorded).toMatch(/^\d+:\d+:\d+\n$/)
 
     await mkdir(join(prepared, 'src'), { recursive: true })
@@ -173,7 +174,7 @@ describe('prepared checkout identity guard when .git is missing', () => {
     const deadPid = 999_999
     const prepared = join(
       root,
-      '.orca-preparing',
+      '.topo-preparing',
       `${deadPid}-55555555-5555-4555-8555-555555555555`
     )
     const machine = profileStateAccessMachineIdentity()

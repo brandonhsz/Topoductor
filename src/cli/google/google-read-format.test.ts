@@ -13,7 +13,7 @@ const IN_2020 = Date.parse('2020-06-15T12:00:00Z')
 // Continuation commands are quoted for the caller's shell; pin POSIX and the default CLI name.
 beforeEach(() => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-  vi.stubEnv('ORCA_CLI_COMMAND', 'orca')
+  vi.stubEnv('TOPO_CLI_COMMAND', 'topo')
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -215,7 +215,7 @@ describe('Google read output', () => {
   })
 
   it('names the Linux desktop CLI in the next-page command', () => {
-    vi.stubEnv('ORCA_CLI_COMMAND', '/opt/stably-orca/orca-ide')
+    vi.stubEnv('TOPO_CLI_COMMAND', '/opt/stably-orca/orca-ide')
     const page = formatGmailSearch(
       {
         account: 'ada@acme.dev',

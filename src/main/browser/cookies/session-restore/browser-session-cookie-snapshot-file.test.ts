@@ -68,7 +68,7 @@ describe('session cookie snapshot across keychains', () => {
       const file = join(dir, 'default.json')
       const theirs = Buffer.from('theirs:[]').toString('base64')
       const original = JSON.stringify({
-        format: 'orca-browser-session-cookies-v1',
+        format: 'topo-browser-session-cookies-v1',
         cookies: theirs
       })
       writeFileSync(file, original)
