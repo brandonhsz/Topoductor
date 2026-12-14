@@ -67,31 +67,35 @@ describe('harness.start', () => {
     const result = await start({
       sessionId: 'chat-1',
       flowId: flow.id,
-      fields: { ticket: 'OP-142', correo: 'dev@example.com' }
+      fields: { intent: 'Que el flujo arranque', tipo: 'feature' }
     })
 
     expect(mocks.start).toHaveBeenCalledWith({
       flowId: flow.id,
       worktreeId: 'repo::/work/ticket',
-      fields: { ticket: 'OP-142', correo: 'dev@example.com' },
+      fields: { intent: 'Que el flujo arranque', tipo: 'feature' },
       mode: 'chat',
       chatSessionId: 'chat-1'
     })
-    expect(result.instructions).toContain('Ticket automático (Avena PM)')
+    expect(result.instructions).toContain(flow.name)
     expect(result.status.flowName).toBe(flow.name)
   })
 
   it('refuses missing required start fields', async () => {
     await expect(
-      start({ sessionId: 'chat-1', flowId: flow.id, fields: { ticket: 'OP-142' } })
-    ).rejects.toThrow(/harness_invalid_start: Falta «correo»/)
+      start({ sessionId: 'chat-1', flowId: flow.id, fields: { intent: 'Que el flujo arranque' } })
+    ).rejects.toThrow(/harness_invalid_start: Falta «tipo»/)
     expect(mocks.start).not.toHaveBeenCalled()
   })
 
   it('refuses a second flow in a workspace that already drives one', async () => {
     mocks.findChatRun.mockResolvedValue(runOf())
     await expect(
-      start({ sessionId: 'chat-1', flowId: flow.id, fields: { ticket: 'OP-1', correo: 'a@b.c' } })
+      start({
+        sessionId: 'chat-1',
+        flowId: flow.id,
+        fields: { intent: 'Que el flujo arranque', tipo: 'feature' }
+      })
     ).rejects.toThrow(/harness_run_active/)
   })
 })

@@ -8,25 +8,29 @@ import { EMPTY_HARNESS_PROJECT } from '../../shared/harness/harness-flow-normali
 import type { HarnessFlow } from '../../shared/harness/harness-flow-types'
 import { withCurrentBuiltins, type HarnessSeedFile } from './harness-builtin-flow-seeding'
 
-const SECOND_FLOW_ID = 'second-builtin'
-const SECOND_FLOW_VERSION = 2
+const { SECOND_FLOW_ID, SECOND_FLOW_VERSION, createSecondBuiltinFlow } = vi.hoisted(() => {
+  const SECOND_FLOW_ID = 'second-builtin'
+  const SECOND_FLOW_VERSION = 2
 
-function createSecondBuiltinFlow(now: number): HarnessFlow {
-  return {
-    schemaVersion: 1,
-    id: SECOND_FLOW_ID,
-    name: 'Segundo flujo',
-    description: '',
-    scope: { kind: 'global' },
-    basedOnFlowId: null,
-    defaultAgent: null,
-    sharedInstructions: '',
-    project: EMPTY_HARNESS_PROJECT,
-    nodes: [],
-    edges: [],
-    updatedAt: now
+  function createSecondBuiltinFlow(now: number): HarnessFlow {
+    return {
+      schemaVersion: 1,
+      id: SECOND_FLOW_ID,
+      name: 'Segundo flujo',
+      description: '',
+      scope: { kind: 'global' },
+      basedOnFlowId: null,
+      defaultAgent: 'claude',
+      sharedInstructions: '',
+      project: EMPTY_HARNESS_PROJECT,
+      nodes: [],
+      edges: [],
+      updatedAt: now
+    }
   }
-}
+
+  return { SECOND_FLOW_ID, SECOND_FLOW_VERSION, createSecondBuiltinFlow }
+})
 
 // Exercises withCurrentBuiltins' multi-builtin seeding/ordering logic against a second synthetic
 // built-in flow, independent of whichever real flows HARNESS_BUILTIN_FLOWS currently ships.
