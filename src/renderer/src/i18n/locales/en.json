@@ -35747,6 +35747,13 @@
   "web": {
     "runtime": {
       "pairServerFirst": "Pair this web client with a Topo server first."
+    },
+    "pairing": {
+      "WebPushBridge": {
+        "registerFailed": "Couldn't turn on notifications ({{value0}}). You can close this tab.",
+        "registered": "Notifications are on. You can close this tab.",
+        "connecting": "Connecting to your Topo…"
+      }
     }
   },
   "remoteDesktop": {

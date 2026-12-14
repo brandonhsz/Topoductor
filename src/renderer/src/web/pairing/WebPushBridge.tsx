@@ -10,6 +10,7 @@ import {
   saveStoredWebRuntimeEnvironment
 } from './web-runtime-environment'
 import { callRuntimeEnvelope } from '../runtime/client/web-runtime-calls'
+import { useTranslate } from '@/i18n/use-translate'
 
 export type WebPushBridgeSubscription = {
   endpoint: string
@@ -131,6 +132,7 @@ export function WebPushBridge({
 }: {
   subscription: WebPushBridgeSubscription
 }): React.JSX.Element {
+  const t = useTranslate()
   const [status, setStatus] = useState<BridgeStatus>('connecting')
   const [error, setError] = useState<string | null>(null)
   // Captured once per popup load: the ref's first value stands even if the prop identity changes later.
@@ -157,11 +159,24 @@ export function WebPushBridge({
       }}
     >
       {status === 'error' ? (
-        <p>No se pudo activar las notificaciones ({error}). Puedes cerrar esta pestaña.</p>
+        <p>
+          {t(
+            'web.pairing.WebPushBridge.registerFailed',
+            "Couldn't turn on notifications ({{value0}}). You can close this tab.",
+            {
+              value0: error
+            }
+          )}
+        </p>
       ) : status === 'done' ? (
-        <p>Notificaciones activadas. Puedes cerrar esta pestaña.</p>
+        <p>
+          {t(
+            'web.pairing.WebPushBridge.registered',
+            'Notifications are on. You can close this tab.'
+          )}
+        </p>
       ) : (
-        <p>Conectando con tu Topo…</p>
+        <p>{t('web.pairing.WebPushBridge.connecting', 'Connecting to your Topo…')}</p>
       )}
     </div>
   )
