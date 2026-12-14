@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import { getDefaultNotificationSettings } from '../../../../../shared/notification-settings-defaults'
+import { getDefaultNotificationSettings } from '../../../../../shared/notifications/notification-settings-defaults'
 import { NotificationDockAttentionToggle } from './NotificationDockAttentionToggle'
 
 export const on = defineFixture({

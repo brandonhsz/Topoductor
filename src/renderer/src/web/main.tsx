@@ -1,29 +1,30 @@
 import '../assets/main.css'
 
 import { Suspense, useMemo, useState } from 'react'
-import { lazyWithRetry as lazy } from '@/lib/lazy-with-retry'
+import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import ReactDOM from 'react-dom/client'
 import { useTranslation } from 'react-i18next'
-import WebConnect from './WebConnect'
+import WebConnect from './pairing/WebConnect'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
+import { WebPushBridge, readWebPushBridgeSubscription } from './pairing/WebPushBridge'
 import {
   clearPairingInputFromAddressBar,
   decideWebPairingStartup,
   readPairingInputFromLocation
-} from './web-pairing'
+} from './pairing/web-pairing'
 import {
   createStoredWebRuntimeEnvironment,
   readStoredWebRuntimeEnvironment,
   saveStoredWebRuntimeEnvironment
-} from './web-runtime-environment'
+} from './pairing/web-runtime-environment'
 import { installWebPreloadApi } from './web-preload-api'
-import { initWebDeviceKeySupport } from './web-device-key-support'
-import { WebPairingSecurityNotice } from './WebPairingSecurityNotice'
+import { initWebDeviceKeySupport } from './runtime/security/web-device-key-support'
+import { WebPairingSecurityNotice } from './pairing/WebPairingSecurityNotice'
 import { I18nProvider } from '../i18n/I18nProvider'
 import { useTranslate } from '@/i18n/use-translate'
-import { installOsFileDropCancellationGuard } from '../lib/os-file-drop-cancellation-guard'
-import { installBodyOverlayAttributes } from '../lib/body-overlay-attributes'
-import { installAppKeyboardRouter } from '../lib/app-keyboard-router'
+import { installOsFileDropCancellationGuard } from '../lib/files/drop/os-file-drop-cancellation-guard'
+import { installBodyOverlayAttributes } from '../lib/overlay-interaction/body-overlay-attributes'
+import { installAppKeyboardRouter } from '../lib/keyboard/app-keyboard-router'
 
 const disposeOsFileDropGuard = installOsFileDropCancellationGuard()
 import.meta.hot?.dispose(disposeOsFileDropGuard)
@@ -108,18 +109,27 @@ function WebRootBoundary(): React.JSX.Element {
   )
 }
 
+// cloud/apps/topo-cloud's push-subscribe page opens this bundle in a popup with `&webpush=<json>`
+// appended to its pairing URL hash — a one-shot bridge, entirely bypassing WebRoot/App so a push
+// subscription never depends on the full app shell finishing its normal startup.
+const webPushSubscription = readWebPushBridgeSubscription(window.location)
+
 // Why await: where a new pairing may be stored depends on what this browser can keep secret.
 void initWebDeviceKeySupport()
   .catch((error: unknown) => console.warn('[web] Device key probe failed', error))
   .finally(() => {
     ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
       <I18nProvider>
-        <WebRootBoundary />
+        {webPushSubscription ? (
+          <WebPushBridge subscription={webPushSubscription} />
+        ) : (
+          <WebRootBoundary />
+        )}
       </I18nProvider>
     )
   })
 
 // Prime WebGL here because web hosts terminals too; dynamic import keeps the App/pane-manager graph out of startup.
-void import('../lib/pane-manager/pane-webgl-renderer').then((module) =>
-  module.primeTerminalWebglAddon()
-)
+void import('../lib/pane-manager/terminal-rendering/pane-webgl-renderer')
+  .then(() => import('../lib/pane-manager/terminal-rendering/terminal-webgl-addon-loader'))
+  .then(({ primeTerminalWebglAddon }) => primeTerminalWebglAddon())

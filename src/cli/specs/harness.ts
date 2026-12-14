@@ -1,5 +1,5 @@
-import type { CommandSpec } from '../args'
-import { GLOBAL_FLAGS } from '../args'
+import type { CommandSpec } from '../discovery/command-spec'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 
 const CALLER_NOTE =
   'Run inside a workspace chat or terminal, it finds that workspace’s Harness flow on its own; --worktree overrides it.'
@@ -19,7 +19,7 @@ export const HARNESS_COMMAND_SPECS: CommandSpec[] = [
       'Fails with harness_run_active when this workspace already drives a flow.'
     ],
     examples: [
-      'topo harness start --flow avenapm-ticket --field ticket=OP-142 --field correo=dev@example.com'
+      'topo harness start --flow intent-to-delivery --field intent="Dark mode in settings" --field tipo=feature'
     ]
   },
   {

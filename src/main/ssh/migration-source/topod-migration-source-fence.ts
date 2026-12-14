@@ -1,19 +1,19 @@
 /** Persist journal, fence, then profile flush before remote calls. Crashes may leave a non-authoritative stale journal; a fence without a journal requires destination evidence before release. */
 import { randomUUID } from 'node:crypto'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/managed-topod-ssh-owner'
+import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import type { TopodMigrationBlocker } from '../../../shared/topod-migration/topod-migration-preflight'
 import {
   TOPOD_MIGRATION_SOURCE_CUTOVER_VERSION,
   type TopodMigrationSourceCutover
 } from '../../../shared/topod-migration/topod-migration-source-cutover'
-import type { SshTarget } from '../../../shared/ssh-types'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { assertTopodMigrationRequestFits } from '../../managed-server/migration/catalog/topod-migration-request-budget'
-import { createTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+import { createTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import {
   findTopodMigrationSourceCutoverForTarget,
   removeTopodMigrationSourceCutover,
   writeTopodMigrationSourceCutover
-} from '../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+} from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import {
   confirmTopodMigrationTerminalsUnderFence,
   type TopodMigrationTerminalVerdict
@@ -213,14 +213,14 @@ export async function releaseUndeployedMigrationFence(args: {
   userDataPath: string
   claims: SshTargetTopodClaims
   targetId: string
-  isDestinationRegistered: (environmentId: string) => boolean
+  isDestinationRegistered: (environmentId: string) => boolean | Promise<boolean>
   signal?: AbortSignal
 }): Promise<'released' | 'none'> {
   const cutover = findTopodMigrationSourceCutoverForTarget(args.userDataPath, args.targetId)
   if (!cutover) {
     return 'none'
   }
-  if (args.isDestinationRegistered(cutover.destinationEnvironmentId)) {
+  if (await args.isDestinationRegistered(cutover.destinationEnvironmentId)) {
     throw new Error('topod_migration_destination_registered')
   }
   await releaseUnstagedFence(args, cutover)

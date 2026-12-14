@@ -3,7 +3,8 @@ import type { TopodLaunchEnvEntry } from './topod-host-transport'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
-} from '../../../shared/topod-artifacts'
+} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
@@ -13,7 +14,7 @@ import {
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
-import { TOPOD_WSL_HOST_ENV } from '../../ipc/wsl-guest-windows-drive-path'
+import { TOPOD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import {
   assertPosixTopodHost as assertPosixHost,
   TOPOD_LOG_FILENAME,
@@ -25,9 +26,13 @@ import {
   posixProcessAliveShellFunction,
   posixProcessArgsShellFunction
 } from './topod-remote-host-support'
+import {
+  posixSlotProcessScanShellFunction,
+  writeTopodPidAtomicallyCommand
+} from './topod-remote-pid-marker'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { selectTopodSlotRuntimeCommand } from './topod-remote-runtime'
-import { TOPOD_STOP_REQUEST_FILENAME } from '../../../shared/topod-stop-request'
+import { TOPOD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
 import {
   captureTopodLaunchSshSessionCommand,
@@ -37,8 +42,8 @@ import {
 import {
   TOPOD_E2E_IDLE_TIMEOUT_ENV,
   readTopodE2EIdleTimeoutMs
-} from '../../../shared/topod-idle-exit'
-import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/topod-managed-launch-env'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 
 export type TopodLaunchSpec = {
   remoteInstallDir: string
@@ -88,11 +93,14 @@ export function topodLaunchCommand(
   const log = quotePosixShell(TOPOD_LOG_FILENAME)
   // PID writes run outside nohup’s backgrounded cd; reuse one absolute path to stay within command budgets.
   const pidFile = '"$topod_pid"'
-  // Liveness matches runtime argv against the absolute entry path.
+  // Liveness matches runtime argv against the absolute entry or standalone binary path.
   const entry = quotePosixShell(
     joinRemotePath(host, spec.remoteInstallDir, TOPOD_LAUNCHER_FILENAME)
   )
-  const baseDir = remoteDirname(spec.remoteInstallDir.replace(/\/+$/u, ''), host)
+  const standalone = quotePosixShell(
+    joinRemotePath(host, spec.remoteInstallDir, TOPOD_STANDALONE_POSIX_EXECUTABLE)
+  )
+  const baseDir = remoteDirname(spec.remoteInstallDir, host)
   // Tighten only the managed root, never an unrelated custom-slot parent.
   const privateDirs = [
     ...(remoteBasename(baseDir, host) === RELAY_REMOTE_DIR ? [baseDir] : []),
@@ -114,28 +122,31 @@ export function topodLaunchCommand(
     'topod_login_umask=$(umask);',
     // Pairing-token artifacts need umask 077 from creation; semicolon also covers the external PID write.
     'umask 077;',
+    // A failed write must not leave the previous run's PID to be judged instead (#51014). Not in the
+    // && chain: nohup backgrounds that whole chain, where this would race the PID write below.
+    `rm -f ${pidFile};`,
     // Tighten existing artifacts best-effort; umask cannot repair their modes.
     `{ chmod 700 ${privateDirs.map(quotePosixShell).join(' ')} 2>/dev/null || :; } &&`,
     `cd ${dir} &&`,
     `${selectTopodSlotRuntimeCommand(host, spec.remoteInstallDir, spec.nodePath)} &&`,
+    `if [ -x ${standalone} ]; then topod_launch_entry=; topod_launch_v8_flags=; else topod_launch_entry=${entry}; topod_launch_v8_flags=${quotePosixShell(TOPOD_RUNTIME_V8_FLAGS)}; fi &&`,
     // Truncate so relaunch cannot activate on the previous process’s readiness.
     `: > ${readiness} &&`,
     // Required: truncating redirects retain old file modes.
     `chmod 600 ${readiness} &&`,
     `{ chmod 600 ${pidFile} ${log} 2>/dev/null || :; } &&`,
     `rm -f ${quotePosixShell(TOPOD_STOP_REQUEST_FILENAME)} &&`,
-    ...(detach === 'setsid' ? [`rm -f ${pidFile} &&`] : []),
     ...(detach === 'setsid'
-      ? setsidLaunchTail(entry, spec, readiness, log, pidFile, launchEnv, hostEnv)
+      ? setsidLaunchTail(spec, readiness, log, pidFile, launchEnv, hostEnv)
       : [
           // Open redirects under 077 before restoring daemon login umask.
-          '{ umask "$topod_login_umask" &&',
+          '{ umask "$topod_login_umask" && unset BUN_BE_BUN BUN_OPTIONS &&',
           ...launchEnv,
           // exec keeps $! equal to runtime PID; in-place launcher loading also preserves older clients’ argv checks.
-          `exec nohup "$topod_runtime" $topod_runtime_flags ${TOPOD_RUNTIME_V8_FLAGS} ${entry}`,
+          'exec nohup "$topod_runtime" $topod_runtime_flags $topod_launch_v8_flags ${topod_launch_entry:+"$topod_launch_entry"}',
           `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)};`,
           `} > ${readiness} 2>> ${log} < /dev/null &`,
-          `echo $! > ${pidFile} &&`,
+          `${writeTopodPidAtomicallyCommand('$!', '$topod_pid')} &&`,
           ...(recordSession
             ? [`${writeTopodLaunchSshSessionCommand(host, spec.userDataDir)} &&`]
             : []),
@@ -146,7 +157,6 @@ export function topodLaunchCommand(
 
 /** setsid -f exits its parent, so the exec child records $$; BusyBox uses background setsid without -f. */
 function setsidLaunchTail(
-  entry: string,
   spec: TopodLaunchSpec,
   readiness: string,
   log: string,
@@ -161,9 +171,9 @@ function setsidLaunchTail(
     ...hostEnv.map(launchEnvAssignment),
     'sh -c \'topod_detach() { if setsid -f true >/dev/null 2>&1; then setsid -f "$@"; ' +
       'else setsid "$@" & fi; }; topod_detach "$@"\' topod-detach',
-    `sh -c 'echo $$ > "$1" && umask "$2" && shift 2 && exec "$@"' topod-launch ${pidFile}`,
+    `sh -c '${writeTopodPidAtomicallyCommand('$$', '$1')} && umask "$2" && shift 2 && unset BUN_BE_BUN BUN_OPTIONS && exec "$@"' topod-launch ${pidFile}`,
     '"$topod_login_umask"',
-    `"$topod_runtime" $topod_runtime_flags ${TOPOD_RUNTIME_V8_FLAGS} ${entry}`,
+    '"$topod_runtime" $topod_runtime_flags $topod_launch_v8_flags ${topod_launch_entry:+"$topod_launch_entry"}',
     `--json --bind ${quotePosixShell(spec.bindHost)} --port ${String(spec.port)}`,
     `> ${readiness} 2>> ${log} < /dev/null &&`,
     `topod_wait=0; while [ ! -s ${pidFile} ] && [ "$topod_wait" -lt ${TOPOD_SETSID_PID_WAIT_TRIES} ];`,
@@ -218,20 +228,25 @@ export function topodLivenessProbeCommand(
   const server = quotePosixShell(
     joinRemotePath(host, remoteInstallDir, TOPOD_SERVER_ENTRY_FILENAME)
   )
+  const standalone = quotePosixShell(
+    joinRemotePath(host, remoteInstallDir, TOPOD_STANDALONE_POSIX_EXECUTABLE)
+  )
   return [
     posixProcessAliveShellFunction({ refuseUnverifiable: true }),
     posixProcessArgsShellFunction(),
     // PID reuse needs argv identity; absent ps leaves conservative liveness checks to decide.
-    `topod_launcher=${launcher}; topod_server=${server};`,
+    `topod_launcher=${launcher}; topod_server=${server}; topod_standalone=${standalone};`,
     // The probe's own shell, or the shell wrapping it, carries the slot paths in its argv; after a
     // restart either can hold the old PID. A shell elsewhere may be an older launcher's live parent.
+    // Match standalone server flag `--json` so BUN_BE_BUN child workers (detached daemon/CLI) never mimic server liveness.
     'topod_reused() { { [ "$1" = "$$" ] || [ "$1" = "$PPID" ]; } && return 0; ' +
       'args=$(topod_args "$1") && [ -n "$args" ] && ' +
-      'case "$args" in *"$topod_launcher"* | *"$topod_server"*) return 1;; *) return 0;; esac; };',
+      'case "$args" in *"$topod_launcher"* | *"$topod_server"* | *"$topod_standalone --json"*) return 1;; *) return 0;; esac; };',
+    posixSlotProcessScanShellFunction(),
     `pid=$(cat ${pidFile} 2>/dev/null);`,
     'case "$pid" in',
-    `"" ) if [ -e ${pidFile} ] || [ -e ${readiness} ]; then echo UNKNOWN; else echo ${TOPOD_NEVER_LAUNCHED}; fi;;`,
-    '*[!0-9]* ) echo UNKNOWN;;',
+    `"" ) if [ -e ${pidFile} ] || [ -e ${readiness} ]; then topod_unnamed; else echo ${TOPOD_NEVER_LAUNCHED}; fi;;`,
+    '*[!0-9]* ) topod_unnamed;;',
     '* ) if topod_reused "$pid"; then echo DEAD; elif topod_alive "$pid"; then echo LIVE; else echo DEAD; fi;;',
     'esac'
   ].join(' ')

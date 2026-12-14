@@ -2,10 +2,10 @@
 import type {
   TopodManagedConversionResult,
   TopodManagedDeployResult
-} from '../../../shared/topod-managed-runtime'
-import type { SshTarget } from '../../../shared/ssh-types'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { HostServerOnConnectResult } from './ssh-host-server-on-connect'
-import { classifyTopodHostUnavailable } from '../../topod/topod-host-unavailable'
+import { classifyTopodHostUnavailable } from '../../topod/diagnostics/topod-host-unavailable'
 
 export type HostServerConnectEvent =
   | {

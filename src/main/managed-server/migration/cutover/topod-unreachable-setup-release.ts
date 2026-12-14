@@ -1,7 +1,7 @@
 /** Release conversion setups stranded before staging by refused SSH forwarding. Stop any activated slot, unregister, then use undeployed-fence release; source rows remain intact for retry. */
 import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { removeManagedTopodEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { findTopodMigrationSourceCutoverForTarget } from '../../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+import { findTopodMigrationSourceCutoverForTarget } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { releaseUndeployedMigrationFence } from '../../../ssh/migration-source/topod-migration-source-fence'
 import { closeTopodManagedTunnel } from '../../lifecycle/topod-managed-tunnel'
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
@@ -20,7 +20,7 @@ import {
   getSshConnectionManager,
   getSshTargetRegistryStore
 } from '../../../ssh/targets/ssh-target-registry'
-import { errorMessage } from '../../../../shared/error-message'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 export async function releaseUnreachableTopodSetup(args: {
   userDataPath: string
@@ -38,11 +38,11 @@ export async function releaseUnreachableTopodSetup(args: {
   await stopStrandedTopod(args.targetId, args.signal).catch((error: unknown) => {
     console.warn(`[topod] Could not stop the unreachable setup's server: ${errorMessage(error)}`)
   })
-  const isRegistered = (id: string): boolean =>
-    listEnvironments(args.userDataPath).some((entry) => entry.id === id)
+  const isRegistered = async (id: string): Promise<boolean> =>
+    (await listEnvironments(args.userDataPath)).some((entry) => entry.id === id)
   // Unregister first so an interrupted release leaves a recoverable undeployed fence.
-  if (isRegistered(environmentId)) {
-    removeManagedTopodEnvironment(args.userDataPath, environmentId)
+  if (await isRegistered(environmentId)) {
+    await removeManagedTopodEnvironment(args.userDataPath, environmentId)
   }
   await releaseUndeployedMigrationFence({
     userDataPath: args.userDataPath,

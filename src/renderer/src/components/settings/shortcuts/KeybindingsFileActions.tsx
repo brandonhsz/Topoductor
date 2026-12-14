@@ -1,10 +1,10 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host'
+import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 import React from 'react'
 import { ChevronDown, Code2, ExternalLink, FileText, FolderOpen, RefreshCw } from 'lucide-react'
 import { toast } from 'sonner'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/constants'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/workspace/identity/floating-workspace-id'
 import { useAppStore } from '../../../store/index'
-import { revealFloatingWorkspacePanel } from '../../../lib/floating-workspace-panel-reveal'
+import { revealFloatingWorkspacePanel } from '../../floating-terminal/workspace/floating-workspace-panel-reveal'
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { Button } from '../../ui/button'
 import {
@@ -14,18 +14,31 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger
 } from '../../ui/dropdown-menu'
-import { useTranslate } from '@/i18n/use-translate'
+import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { floatingWorkspaceUnavailableReason } from '@/components/floating-terminal/workspace/floating-workspace-availability'
 
-function openFailureMessage(reason: string): string {
+function openFailureMessage(reason: string, t: Translate): string {
   switch (reason) {
     case 'not-absolute':
-      return 'Keybindings path is not absolute.'
+      return t(
+        'auto.components.settings.ShortcutsPane.errors.notAbsolute',
+        'Keybindings path is not absolute.'
+      )
     case 'not-found':
-      return 'Keybindings file was not found.'
+      return t(
+        'auto.components.settings.ShortcutsPane.errors.notFound',
+        'Keybindings file was not found.'
+      )
     case 'launch-failed':
-      return 'Could not launch that editor.'
+      return t(
+        'auto.components.settings.ShortcutsPane.errors.launchFailed',
+        'Could not launch that editor.'
+      )
     default:
-      return 'Could not open keybindings file.'
+      return t(
+        'auto.components.settings.ShortcutsPane.errors.openFailed',
+        'Could not open keybindings file.'
+      )
   }
 }
 
@@ -69,6 +82,12 @@ export function KeybindingsFileActions(): React.JSX.Element {
   }
 
   const editKeybindingsInTopo = async (): Promise<void> => {
+    // The editor opens in the floating workspace, which a browser tab cannot host.
+    const unavailable = floatingWorkspaceUnavailableReason()
+    if (unavailable) {
+      toast.info(unavailable)
+      return
+    }
     try {
       const filePath = await prepareKeybindingsPath()
       if (!filePath) {
@@ -136,7 +155,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
         ownerHostId: LOCAL_EXECUTION_HOST_ID
       })
       if (!result.ok) {
-        toast.error(openFailureMessage(result.reason))
+        toast.error(openFailureMessage(result.reason, t))
       }
     } catch (error) {
       toast.error(
@@ -163,7 +182,7 @@ export function KeybindingsFileActions(): React.JSX.Element {
         onClick={() => void editKeybindingsInTopo()}
       >
         <FileText className="size-3" />
-        {t('auto.components.settings.KeybindingsFileActions.1c2be2b2c6', 'Edit File in Topo')}
+        {t('auto.components.settings.KeybindingsFileActions.ad58206841', 'Edit file in Topo')}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger asChild>
@@ -184,8 +203,8 @@ export function KeybindingsFileActions(): React.JSX.Element {
           <DropdownMenuItem onSelect={() => void openKeybindingsFile()}>
             <ExternalLink className="size-3.5" />
             {t(
-              'auto.components.settings.KeybindingsFileActions.98f1a23e1c',
-              'Open with Default App'
+              'auto.components.settings.KeybindingsFileActions.4bfe7a2e43',
+              'Open with default app'
             )}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void openKeybindingsInExternalEditor('vscode')}>
@@ -200,13 +219,13 @@ export function KeybindingsFileActions(): React.JSX.Element {
           <DropdownMenuItem onSelect={() => void revealKeybindingsFile()}>
             <FolderOpen className="size-3.5" />
             {t(
-              'auto.components.settings.KeybindingsFileActions.a8a8d6b9d3',
-              'Reveal in File Manager'
+              'auto.components.settings.KeybindingsFileActions.c322555264',
+              'Reveal in file manager'
             )}
           </DropdownMenuItem>
           <DropdownMenuItem onSelect={() => void reloadKeybindings()}>
             <RefreshCw className="size-3.5" />
-            {t('auto.components.settings.KeybindingsFileActions.abc49853fb', 'Reload from Disk')}
+            {t('auto.components.settings.KeybindingsFileActions.5b639aea5c', 'Reload from disk')}
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

@@ -1,15 +1,15 @@
-import { getAppEnvironment } from '../../../shared/app-environment'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import {
   getManagedTopodFenceEnvironmentId,
   managedTopodServerName
-} from '../../../shared/managed-topod-ssh-owner'
+} from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { findTopodMigrationSourceCutoverForTarget } from '../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+import { findTopodMigrationSourceCutoverForTarget } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { abandonTopodConversion } from '../../managed-server/migration/cutover/topod-conversion-abandon'
-import { retainTopodMigrationSource } from '../../persistence/migrating-topod-catalog/topod-migration-source-retention'
-import { enableMovedTopodAutomationsForTarget } from '../../persistence/migrating-topod-catalog/topod-migration-moved-automations'
-import { hasTopodTemplate } from '../../topod/topod-artifact-materializer'
-import { isTopodHostUnavailableFixableOnHost } from '../../topod/topod-host-unavailable'
+import { retainTopodMigrationSource } from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-source-retention'
+import { enableMovedTopodAutomationsForTarget } from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-moved-automations'
+import { hasTopodTemplate } from '../../topod/artifact-slots/topod-artifact-materializer'
+import { isTopodHostUnavailableFixableOnHost } from '../../topod/diagnostics/topod-host-unavailable'
 import { managedServerUpdateDeps } from '../../ssh/host-server/managed-server-update-deps'
 import { ensureTopodManagedTunnel } from '../../managed-server/lifecycle/topod-managed-tunnel'
 import { verifyTopodManagedServing } from '../../managed-server/lifecycle/topod-managed-serving-verify'
@@ -34,7 +34,6 @@ import { knownSshHostPlatform } from '../../ssh/remote-host/ssh-host-platform-me
 import { knownTopodTunnelTransport } from '../../managed-server/lifecycle/topod-tunnel-transport-memo'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import { releaseUnreachableTopodSetup } from '../../managed-server/migration/cutover/topod-unreachable-setup-release'
-import { getCurrentMainWindow } from './ssh-ipc-context'
 import { broadcastSshState } from './ssh-renderer-broadcast'
 import { connectInFlight } from './ssh-connect-attempt-registry'
 import { startLegacyRelayBridge } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-registry'
@@ -45,13 +44,13 @@ export function hostServerOnConnectDeps(userDataPath: string): HostServerOnConne
   const claims = registry.getTopodRuntimeClaims()
   const store = registry.getTopodMigrationSource()
   const appVersion = getAppEnvironment().getVersion()
-  const isRegistered = (environmentId: string): boolean =>
-    listEnvironments(userDataPath).some((entry) => entry.id === environmentId)
+  const isRegistered = async (environmentId: string): Promise<boolean> =>
+    (await listEnvironments(userDataPath)).some((entry) => entry.id === environmentId)
   return {
     // A fence alone may be unfinished setup; only registered servers count.
-    managedEnvironmentId: (target) => {
+    managedEnvironmentId: async (target) => {
       const environmentId = getManagedTopodFenceEnvironmentId(target)
-      return environmentId && isRegistered(environmentId) ? environmentId : null
+      return environmentId && (await isRegistered(environmentId)) ? environmentId : null
     },
     ensureTunnel: async (environmentId) => {
       await ensureTopodManagedTunnel(userDataPath, environmentId)
@@ -64,7 +63,7 @@ export function hostServerOnConnectDeps(userDataPath: string): HostServerOnConne
       }
       await retainTopodMigrationSource(userDataPath, head.migrationId, store)
       // Retry what earlier connects could not reach the server to re-enable.
-      const environment = listEnvironments(userDataPath).find(
+      const environment = (await listEnvironments(userDataPath)).find(
         (entry) => entry.id === head.destinationEnvironmentId
       )
       return environment
@@ -141,7 +140,7 @@ export function hostServerOnConnectDeps(userDataPath: string): HostServerOnConne
       const environmentId =
         getManagedTopodFenceEnvironmentId(target) ??
         getManagedTopodFenceEnvironmentId(registry.getTarget(target.id))
-      if (environmentId && !isRegistered(environmentId)) {
+      if (environmentId && !(await isRegistered(environmentId))) {
         claims.release(target.id, environmentId)
         await claims.flush()
       }
@@ -181,7 +180,7 @@ export function hostServerOnConnectDeps(userDataPath: string): HostServerOnConne
         return
       }
       setSshHostServerStatus(target.id, { kind: 'setting-up', phase })
-      broadcastSshState(getCurrentMainWindow, target.id, {
+      broadcastSshState(target.id, {
         targetId: target.id,
         status: 'connecting',
         error: null,

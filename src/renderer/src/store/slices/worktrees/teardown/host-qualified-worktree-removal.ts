@@ -3,8 +3,8 @@ import type { WorktreeSliceGet, WorktreeSliceSet } from '../listing/worktree-sli
 import type { RemoveWorktreeResult } from '../../../../../../shared/worktree/create-types'
 import type { WorktreeSlice } from '../worktree-slice-contract'
 import type { Worktree } from '../../../../../../shared/worktree/types'
-import type { RuntimeClientTarget } from '../../../../../../shared/runtime-client-target'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host'
+import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import {
   getWorktreeOperationOwnerHostIds,
   resolveWorktreeOperationRoute,
@@ -14,9 +14,9 @@ import {
 import { captureWorktreeOperationGenerationGuard } from '@/lib/workspace/ownership/worktree-operation-generation'
 import { getRepoIdFromWorktreeId } from '../../../../../../shared/worktree/id'
 import { appliedWorktreeCatalogVersionPatch } from '../listing/worktree-catalog-version-state'
-import { WORKTREE_REMOVAL_HOST_CHANGED_ERROR } from '../listing/worktree-slice-constants'
+import { getWorktreeRemovalHostChangedError } from '../listing/worktree-slice-constants'
 import { translate } from '@/i18n/i18n'
-import { cleanupEphemeralVmRuntimesForDeleted } from '@/lib/ephemeral-vm-runtime-cleanup'
+import { cleanupEphemeralVmRuntimesForDeleted } from '@/runtime/ephemeral-vm/ephemeral-vm-runtime-cleanup'
 import { purgeOrphanedRuntimeSshProjects } from './orphaned-runtime-ssh-project-purge'
 import { completePreservedBranchCleanup } from './complete-preserved-branch-cleanup'
 
@@ -25,13 +25,9 @@ import { preservedBranchRuntimeTargetByCleanupKey } from './preserved-branch-cle
 import { worktreeHostMatchOptions, worktreeMatchesHost } from '../listing/worktree-host-ownership'
 import {
   dropConfirmedHostRow,
-  prepareHostScopedRemovalCompletion,
-  preservesSameIdRendererState,
   resolveSameIdSurvivingHostId
 } from './host-qualified-worktree-row-removal'
-import { ambiguousWorkspaceOwnerMessage } from '@/lib/duplicate-paired-servers'
-
-export { prepareHostScopedRemovalCompletion, preservesSameIdRendererState }
+import { ambiguousWorkspaceOwnerMessage } from '@/lib/workspace/ownership/duplicate-paired-servers'
 
 type PreservedBranchWorktree = Pick<Worktree, 'displayName' | 'isMainWorktree'> | undefined
 type RemoveWorktreeSliceResult = Awaited<ReturnType<WorktreeSlice['removeWorktree']>>
@@ -84,7 +80,7 @@ export function beginHostQualifiedRemoval(
     removalRoute.executionHostId !== requiredExecutionHostId
   ) {
     get().clearWorktreeDeleteState(worktreeId)
-    return { ok: false, error: WORKTREE_REMOVAL_HOST_CHANGED_ERROR }
+    return { ok: false, error: getWorktreeRemovalHostChangedError() }
   }
   const sameIdSurvivingHostId = resolveSameIdSurvivingHostId(
     get(),
@@ -104,7 +100,7 @@ export function beginHostQualifiedRemoval(
           () =>
             new Error(
               requiredExecutionHostId
-                ? WORKTREE_REMOVAL_HOST_CHANGED_ERROR
+                ? getWorktreeRemovalHostChangedError()
                 : ambiguousWorkspaceOwnerMessage(get(), worktreeId)
             ),
           // Recheck with the same confirmed/focus-free resolver or stable ownership can falsely appear changed.

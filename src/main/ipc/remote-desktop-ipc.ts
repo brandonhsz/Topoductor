@@ -1,6 +1,6 @@
 import { ipcMain, type WebContents } from 'electron'
-import { getAppEnvironment } from '../../shared/app-environment'
-import { getSecretStore } from '../../shared/secret-store'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getSecretStore } from '../../shared/secure-storage/secret-store'
 import { resolveEnvironment } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
   isRemoteDesktopHostId,
@@ -13,6 +13,9 @@ import {
 } from '../../shared/remote-desktop/remote-desktop-contract'
 import { getSshConnectionManager } from '../ssh/targets/ssh-target-registry'
 import { SshPortForwardManager } from '../ssh/port-forwarding/ssh-port-forward'
+import { Ssh2PortForwardProvider } from '../ssh/port-forwarding/ssh2-port-forward-provider'
+import { SystemSshPortForwardProvider } from '../ssh/port-forwarding/system-ssh-port-forward-provider'
+import { parseExecutionHostId } from '../../shared/execution-host/execution-host'
 import {
   RemoteDesktopCredentialStore,
   RemoteDesktopSecretStoreUnavailableError
@@ -24,7 +27,7 @@ import {
   createOrFocusRemoteDesktopWindow,
   remoteDesktopHostOfRenderer
 } from '../window/remote-desktop-window'
-import { abortWhenRendererGone } from './renderer-lifetime-abort'
+import { abortWhenRendererGone } from './renderer-requests/renderer-lifetime-abort'
 import { isTrustedUIRenderer } from './ui'
 import { onSshShutdown, onSshTargetTeardown } from './ssh/ssh-target-teardown-listeners'
 
@@ -33,19 +36,23 @@ const MAX_TITLE_LENGTH = 200
 const credentials = new RemoteDesktopCredentialStore(getSecretStore)
 
 const sessions = new RemoteDesktopSessionService({
-  resolveRoute: (hostId) =>
-    resolveRemoteDesktopRoute(hostId, {
-      resolveRuntimeEnvironment: (environmentId) => {
-        try {
-          return resolveEnvironment(getAppEnvironment().getPath('userData'), environmentId)
-        } catch {
-          return null
-        }
-      }
-    }),
+  resolveRoute: async (hostId) => {
+    const parsed = parseExecutionHostId(hostId)
+    const environment =
+      parsed?.kind === 'runtime'
+        ? await resolveEnvironment(
+            getAppEnvironment().getPath('userData'),
+            parsed.environmentId
+          ).catch(() => null)
+        : null
+    return resolveRemoteDesktopRoute(hostId, { resolveRuntimeEnvironment: () => environment })
+  },
   getSshConnection: (targetId) => getSshConnectionManager()?.getConnection(targetId),
   loadCredential: (hostId) => credentials.load(hostId),
-  forwards: new SshPortForwardManager()
+  forwards: new SshPortForwardManager({}, [
+    new Ssh2PortForwardProvider(),
+    new SystemSshPortForwardProvider()
+  ])
 })
 
 const sessionOwners = new Map<string, WebContents>()

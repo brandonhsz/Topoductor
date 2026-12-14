@@ -1,5 +1,5 @@
 import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { TopodManagedRecoveryResult } from '../../../shared/topod-managed-runtime'
+import type { TopodManagedRecoveryResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { recoverInterruptedTopodActivation } from '../activation/topod-activation-recovery'
 import { managedTopodSlot, resolveLinkedTopodContext } from './topod-managed-runtime-context'
 
@@ -7,11 +7,11 @@ import { refreshMaintainedTopodPairing } from './topod-maintenance-pairing-refre
 import type { LifecycleArgs } from './topod-managed-lifecycle'
 import { withManagedTopodLifecycle, followLaunchedServerPort } from './topod-managed-lifecycle'
 
-export function recoverManagedTopodEnvironment(
+export async function recoverManagedTopodEnvironment(
   userDataPath: string,
   args: LifecycleArgs & { acceptChangedState?: boolean }
 ): Promise<TopodManagedRecoveryResult> {
-  return withManagedTopodLifecycle(
+  return await withManagedTopodLifecycle(
     userDataPath,
     args.selector,
     async ({ environment, deployment }) => {
@@ -24,7 +24,7 @@ export function recoverManagedTopodEnvironment(
         return result
       }
       const updated = result.readiness
-        ? refreshMaintainedTopodPairing(userDataPath, environment.id, result.readiness)
+        ? await refreshMaintainedTopodPairing(userDataPath, environment.id, result.readiness)
         : environment
       if (result.activeVersion) {
         await followLaunchedServerPort(userDataPath, environment.id)

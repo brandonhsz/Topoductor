@@ -1,6 +1,6 @@
 import type { BrowserWindow } from 'electron'
 
-// Window-wide menu and renderer routing must distinguish web popups from Topo renderers.
+// Window-wide menu and renderer routing must distinguish web popups and extension windows from Topo renderers.
 const nativeBrowserPopupWindows = new WeakSet<BrowserWindow>()
 
 export function markNativeBrowserPopupWindow(window: BrowserWindow): void {

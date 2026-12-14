@@ -35,7 +35,9 @@ export type RemoteDesktopForwards<Conn> = {
 }
 
 export type RemoteDesktopSessionServiceDependencies<Conn extends RemoteDesktopConnection> = {
-  resolveRoute: (hostId: RemoteDesktopHostId) => RemoteDesktopRouteResult
+  resolveRoute: (
+    hostId: RemoteDesktopHostId
+  ) => RemoteDesktopRouteResult | Promise<RemoteDesktopRouteResult>
   getSshConnection: (targetId: string) => Conn | undefined
   loadCredential: (hostId: RemoteDesktopHostId) => Promise<RemoteDesktopCredentialInput | null>
   /** Kept apart from user forwards so remote desktop tunnels are never persisted or listed in Ports. */
@@ -67,7 +69,7 @@ export class RemoteDesktopSessionService<Conn extends RemoteDesktopConnection> {
     hostId: RemoteDesktopHostId,
     sink: RemoteDesktopSessionSink
   ): Promise<RemoteDesktopOpenResult> {
-    const resolved = this.dependencies.resolveRoute(hostId)
+    const resolved = await this.dependencies.resolveRoute(hostId)
     if (!resolved.ok) {
       return resolved
     }
@@ -112,7 +114,7 @@ export class RemoteDesktopSessionService<Conn extends RemoteDesktopConnection> {
       }
       return failure(
         'vnc_unreachable',
-        `Could not reach the screen sharing service (${describe(error)}). On a Mac, turn on Screen Sharing in System Settings > General > Sharing.`
+        `Could not reach the screen sharing service (${describe(error)}). On a Mac, turn on Screen Sharing in System Settings > General > Sharing. On Windows or Linux, make sure a VNC server is installed and running.`
       )
     }
 

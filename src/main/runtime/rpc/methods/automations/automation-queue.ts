@@ -11,6 +11,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.list',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueTarget,
     handler: async (params, { runtime }) => ({
       items: await runtime.automationQueue(params.id).list(params.id)
@@ -19,6 +20,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.add',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueAdd,
     handler: async ({ id, index, ...item }, { runtime }) => {
       const queue = runtime.automationQueue(id)
@@ -30,6 +32,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.remove',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueItemTarget,
     handler: async (params, { runtime }) => {
       const removed = await runtime.automationQueue(params.id).remove(params.id, params.itemId)
@@ -40,6 +43,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.move',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueMove,
     handler: async (params, { runtime }) => {
       const items = await runtime
@@ -52,6 +56,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.next',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueTarget,
     handler: async (params, { runtime }) => {
       const item = await runtime.automationQueue(params.id).next(params.id)
@@ -64,6 +69,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueTarget,
     handler: async (params, { runtime }) => ({
       status: await runtime.describeAutomationQueue(params.id)
@@ -72,6 +78,7 @@ export const AUTOMATION_QUEUE_METHODS = [
   defineMethod({
     name: 'automation.queue.stopFlow',
     permission: 'workspace',
+    share: 'not-shared',
     params: AutomationQueueStopFlow,
     handler: (params, { runtime }) => runtime.stopAutomationQueueFlow(params.id, params.flowId)
   })

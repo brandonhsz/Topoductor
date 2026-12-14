@@ -33,6 +33,7 @@ import { appendHistory, runHarnessAgentStep } from './harness-agent-step'
 import { HarnessChatInbox } from './harness-chat-inbox'
 import { escalateDecision, followRedirect, harnessEscalationTarget } from './harness-escalation'
 import { HarnessInputFreshness } from './harness-input-freshness'
+import { harnessRunIdPrefix } from '../../shared/harness/harness-run-resume'
 
 const FINISHED: ReadonlySet<HarnessRun['status']> = new Set(['completed', 'failed', 'stopped'])
 
@@ -50,7 +51,7 @@ export class HarnessRunEngine implements HarnessStepRuntime {
   private readonly controller = new AbortController()
   private readonly active = new Map<string, number>()
   private readonly joinWaiting = new Set<string>()
-  private readonly visits = new Map<string, number>()
+  protected readonly visits = new Map<string, number>()
   private readonly sessions = new Map<string, HarnessAgentSessionRef>()
   private readonly freshness = new HarnessInputFreshness()
   private readonly waiters = new Map<
@@ -58,14 +59,14 @@ export class HarnessRunEngine implements HarnessStepRuntime {
     { resolve: (answer: HarnessDecisionAnswer) => void; reject: (error: Error) => void }
   >()
   private readonly chatInbox: HarnessChatInbox
-  private stepCounter = 0
+  protected stepCounter = 0
   private decisionCounter = 0
 
   constructor(
     readonly run: HarnessRun,
     private readonly deps: HarnessRunEngineDeps
   ) {
-    this.chatInbox = new HarnessChatInbox(run, () => this.touch())
+    this.chatInbox = new HarnessChatInbox(run, () => this.touch(), harnessRunIdPrefix(this.run))
   }
 
   start(): void {
@@ -167,7 +168,7 @@ export class HarnessRunEngine implements HarnessStepRuntime {
     }
     const pending: HarnessPendingDecision = {
       ...decision,
-      id: `${this.run.id}-d${++this.decisionCounter}`,
+      id: `${harnessRunIdPrefix(this.run)}-d${++this.decisionCounter}`,
       stepId: step.id,
       nodeId: step.nodeId,
       createdAt: Date.now()
@@ -249,7 +250,7 @@ export class HarnessRunEngine implements HarnessStepRuntime {
     this.settleIfIdle()
   }
 
-  private launchNode(node: HarnessNode): void {
+  protected launchNode(node: HarnessNode): void {
     this.active.set(node.id, (this.active.get(node.id) ?? 0) + 1)
     void this.execute(node)
       .catch(followRedirect)

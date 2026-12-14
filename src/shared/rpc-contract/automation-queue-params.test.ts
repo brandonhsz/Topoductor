@@ -4,7 +4,7 @@ import {
   AutomationQueueMove,
   AutomationQueueTarget
 } from './automation-queue-params'
-import { AutomationUpdateFields } from './automation-params'
+import { AutomationUpdateFields } from './automations/automation-params'
 
 describe('automation queue params', () => {
   it('trims an added item and keeps its optional fields', () => {

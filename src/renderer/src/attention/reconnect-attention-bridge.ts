@@ -1,7 +1,7 @@
 /** Feed each paired host's connection to the reconnect tracker before delivery reads it. */
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
-import { toRuntimeExecutionHostId } from '../../../shared/execution-host'
+import { toRuntimeExecutionHostId } from '../../../shared/execution-host/execution-host'
 import { reconnectAttention } from './reconnect-attention-chime'
 
 type StoreSnapshot = ReturnType<typeof useAppStore.getState>

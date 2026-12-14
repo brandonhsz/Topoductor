@@ -1,7 +1,7 @@
 import React from 'react'
-import { useAppStore } from '@/store'
-import { cn } from '@/lib/utils'
-import { canShowRightSidebarForView } from '@/lib/right-sidebar-visibility'
+import { useAppStore } from '@/store/index'
+import { cn } from '@/lib/class-names'
+import { canShowRightSidebarForView } from '@/components/right-sidebar/visibility/right-sidebar-visibility'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   usePluginPanels,

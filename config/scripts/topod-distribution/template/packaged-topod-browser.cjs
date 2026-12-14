@@ -1,10 +1,12 @@
 const { createHash } = require('node:crypto')
 const { existsSync, readFileSync, writeFileSync } = require('node:fs')
 const { join } = require('node:path')
-const { TOPOD_TEMPLATE_MANIFEST_FILENAME } = require('../../../../src/shared/topod-artifacts.ts')
+const {
+  TOPOD_TEMPLATE_MANIFEST_FILENAME
+} = require('../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts')
 const {
   topodAgentBrowserNativeName
-} = require('../../../../src/shared/topod-agent-browser-name.ts')
+} = require('../../../../src/shared/remote-runtime/topod-distribution/topod-agent-browser-name.ts')
 const { verifyPackagedTopodTemplate } = require('./verify-packaged-topod-template.cjs')
 
 function sha256(path) {

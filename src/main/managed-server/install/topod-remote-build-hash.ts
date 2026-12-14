@@ -1,4 +1,5 @@
-import { TOPOD_LAUNCHER_FILENAME } from '../../../shared/topod-artifacts'
+import { TOPOD_LAUNCHER_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-build-identity'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execTopodRemote, type TopodRemoteExecTarget } from './topod-remote-runtime-control'
 import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
@@ -33,12 +34,21 @@ export function remoteTopodBuildHashCommand(
       joinRemotePath(host, remoteInstallDir, TOPOD_LAUNCHER_FILENAME)
     ])
   }
+  const buildHashPath = quotePosixShell(
+    joinRemotePath(host, remoteInstallDir, TOPOD_BUILD_HASH_FILENAME)
+  )
+  const standalonePath = quotePosixShell(joinRemotePath(host, remoteInstallDir, 'topod'))
   const path = quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_LAUNCHER_FILENAME))
-  // GNU/BusyBox provide sha256sum, macOS shasum; both print the digest first.
+  // Prefer precomputed `.build-hash` for standalone Bun slots (avoids hashing a ~95 MB binary over SSH);
+  // fall back to sha256sum/shasum on the launcher or standalone executable.
   return [
-    `[ -f ${path} ] && [ -r ${path} ] || exit 1;`,
-    `topo_hash=$(if command -v sha256sum >/dev/null 2>&1; then sha256sum ${path} | awk '{print $1}';`,
-    `elif command -v shasum >/dev/null 2>&1; then shasum -a 256 ${path} | awk '{print $1}'; fi);`,
+    `if [ -f ${standalonePath} ] && [ -r ${buildHashPath} ]; then`,
+    `topo_hash=$(tr -d '\\r\\n' < ${buildHashPath});`,
+    `case "$topo_hash" in [0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F][0-9a-fA-F]) printf '%s %s\\n' ${quotePosixShell(BUILD_HASH_MARKER)} "$topo_hash"; exit 0;; esac; fi;`,
+    `if [ -f ${standalonePath} ] && [ -r ${standalonePath} ]; then topo_target=${standalonePath};`,
+    `elif [ -f ${path} ] && [ -r ${path} ]; then topo_target=${path}; else exit 1; fi;`,
+    `topo_hash=$(if command -v sha256sum >/dev/null 2>&1; then sha256sum "$topo_target" | awk '{print $1}';`,
+    `elif command -v shasum >/dev/null 2>&1; then shasum -a 256 "$topo_target" | awk '{print $1}'; fi);`,
     `case "$topo_hash" in [0-9a-fA-F][0-9a-fA-F]*) printf '%s %.16s\\n' ${quotePosixShell(BUILD_HASH_MARKER)} "$topo_hash";; esac`
   ].join(' ')
 }

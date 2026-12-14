@@ -1,7 +1,7 @@
 import type React from 'react'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '@/store'
-import { getUpdateCheckClickOptions } from '@/lib/update-check-click-options'
+import { getUpdateCheckClickOptions } from '@/app-shell/updates/update-check-click-options'
 import { requestUpdateInstall } from '@/lib/update-install-request'
 import type { SidebarUpdateButtonModel } from './sidebar-update-button-model'
 

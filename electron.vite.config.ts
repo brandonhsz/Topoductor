@@ -1,45 +1,46 @@
 import { markdownParserAliases } from './config/build-plugins/markdown-parser-exports'
-import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { defineConfig, type UserConfig } from 'electron-vite'
-import type { Plugin, Rollup } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
-import { createBootstrapFatalExitBanner } from './config/build-plugins/bootstrap-fatal-exit-banner'
+import { createInheritedTopoIdentityFirstGuardPlugin } from './config/build-plugins/inherited-topo-identity-banner'
+import { createMainCjsEntryShimPlugin } from './config/build-plugins/main-cjs-entry-shim'
+import { createMainChunkBudgetGuardPlugin } from './config/build-plugins/main-chunk-budget-guard'
+import { createMainChunkGrouping } from './config/build-plugins/main-chunk-groups'
+import { createMainEntryPostBanner } from './config/build-plugins/main-entry-post-banner'
+import { createLayoutOwnerBannerGuardPlugin } from './config/build-plugins/layout-owner-banner'
+import {
+  createDarkBuildMarkerPlugin,
+  darkBuildDefinesWithFold,
+  layoutOwnerSwitchFoldPlugins
+} from './config/build-plugins/layout-owner-switch-fold'
 import {
   createSandboxedScriptBundlesPlugin,
   ONE_BYTE_UNMINIFIED_OUTPUT
 } from './config/build-plugins/sandboxed-script-bundles'
 import { createMainLocaleSubsetPlugin } from './config/build-plugins/main-locale-subset'
+import { createMainEnglishSourceGuardPlugin } from './config/build-plugins/main-english-source-guard'
 import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/sucrase-unused-transformers'
+import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
+import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
 import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
+import { createInlinedWasmAssetsPlugin } from './config/build-plugins/inlined-wasm-assets'
+import { createPierreHighlightsCoreAliasPlugin } from './config/build-plugins/pierre-highlights-core-alias'
+import { createPierreDiffsShikiStubPlugin } from './config/build-plugins/pierre-diffs-shiki-stub'
 import { createProcessHostDevRebuildPlugin } from './config/build-plugins/process-host-dev-rebuild'
 import { createViteCacheRetentionPlugin } from './config/build-plugins/vite-cache-retention'
 import { MAIN_BUILD_ENTRY_POINTS } from './config/build-plugins/main-build-entry-points'
 import { createPlainNodeEntryGuardPlugin } from './config/build-plugins/plain-node-entry-guard'
 import { createDevServeConfig } from './config/build-plugins/dev-serve-config'
+import { bakedServiceUrlDefines } from './config/build-plugins/baked-service-url-defines'
+import {
+  ignoreIneffectiveDynamicImport,
+  RENDERER_CHUNK_SIZE_WARNING_LIMIT_KB
+} from './config/build-plugins/rollup-warning-filter'
 import { reactPluginOptions } from './config/build-plugins/react-compiler'
+import { BUNDLED_MAIN_DEPENDENCIES } from './config/build-plugins/bundled-main-dependencies'
 import { resolveBuildSourceCommit } from './config/scripts/build-identity/build-source-commit.mjs'
 
-const BUNDLED_MAIN_DEPENDENCIES = new Set([
-  'stream-json',
-  'stream-chain',
-  '@xterm/headless',
-  '@xterm/addon-serialize',
-  'tldts',
-  'smol-toml',
-  'yaml',
-  'fflate',
-  'mime-types',
-  'mime-db',
-  // Linear save confirmation; bundled like topod so packaging needs no extra node_modules.
-  'unified',
-  'remark-parse',
-  'remark-gfm',
-  'hast-util-from-html-isomorphic',
-  // Windows NSIS copies app.asar before external resources; bootstrap must not race resources/node_modules.
-  'zod'
-])
 // Official CI alone injects TOPO_BUILD_IDENTITY (stable|rc) and TOPO_POSTHOG_WRITE_KEY secrets; other builds substitute literal null.
 // Compile-time substitution gates telemetry at module load without runtime env fallback; declarations live in src/types/build-constants.d.ts.
 const topoBuildIdentity = process.env.TOPO_BUILD_IDENTITY
@@ -57,29 +58,8 @@ const TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL =
   typeof topoDiagnosticsTokenUrl === 'string' && topoDiagnosticsTokenUrl.length > 0
     ? JSON.stringify(topoDiagnosticsTokenUrl)
     : 'null'
-const topoSoloRelayUrl = process.env.TOPO_SOLO_RELAY_URL
-const TOPO_SOLO_RELAY_URL_LITERAL =
-  typeof topoSoloRelayUrl === 'string' && topoSoloRelayUrl.length > 0
-    ? JSON.stringify(topoSoloRelayUrl)
-    : 'null'
-
-const darkBuildSwitches: {
-  darkBuildDefines: () => Record<string, string>
-  darkBuildMarkers: () => { fileName: string; text: string }[]
-} = createRequire(import.meta.url)('./config/dark-build-switches.cjs')
-const DARK_BUILD_DEFINES = darkBuildSwitches.darkBuildDefines()
-
-/** Marks a dark switched-on main build so packaging refuses it. */
-function createDarkBuildMarkerPlugin(): Plugin {
-  return {
-    name: 'topo-dark-build-marker',
-    generateBundle() {
-      for (const marker of darkBuildSwitches.darkBuildMarkers()) {
-        this.emitFile({ type: 'asset', fileName: marker.fileName, source: marker.text })
-      }
-    }
-  }
-}
+const DARK_BUILD_DEFINES = darkBuildDefinesWithFold()
+const LAYOUT_OWNER_FOLD_PLUGINS = layoutOwnerSwitchFoldPlugins()
 
 // Pin official skill installs to the bundled commit on every channel; main installs, renderer prints the command.
 const TOPO_BUILD_COMMIT_LITERAL = JSON.stringify(resolveBuildSourceCommit())
@@ -196,25 +176,14 @@ function createStartupDiagnosticsBanner(chunkName: string): string {
 `
 }
 
-// postBanner lands after minification and Rolldown shifts index.js.map past it, keeping crash traces on the right line.
-function createMainBootstrapPostBanner(chunk: Rollup.RenderedChunk): string {
-  if (chunk.fileName !== 'index.js') {
-    return ''
-  }
-  if (!chunk.moduleIds.some((id) => resolve(id) === MAIN_BUILD_ENTRY_POINTS.index)) {
-    throw new Error('Main startup must stay in index.js so __dirname resolves app assets')
-  }
-  // Source guards run after Rollup’s require prelude, too late to handle missing bootstrap dependencies.
-  return createBootstrapFatalExitBanner() + createStartupDiagnosticsBanner(chunk.fileName)
-}
-
 // Dev-only unminified main bundle exposes function names in V8 profiles; releases and pnpm build never read this flag.
 const MAIN_MINIFY: 'oxc' | false = process.env.TOPO_UNMINIFIED_MAIN === '1' ? false : 'oxc'
+const mainChunkGrouping = createMainChunkGrouping()
 
 export const electronViteConfig: UserConfig = {
   main: {
     // A Vite `pre` plugin: Rollup-level plugins only see ids Vite's resolver leaves unresolved.
-    plugins: [createSucraseUnusedTransformersPlugin()],
+    plugins: [...LAYOUT_OWNER_FOLD_PLUGINS, createSucraseUnusedTransformersPlugin()],
     build: {
       // Use Rolldown’s in-process oxc minifier; esbuild mode depends on an undeclared hoisted package.
       minify: MAIN_MINIFY,
@@ -232,6 +201,7 @@ export const electronViteConfig: UserConfig = {
       },
       rollupOptions: {
         input: MAIN_BUILD_ENTRY_POINTS,
+        onwarn: ignoreIneffectiveDynamicImport,
         // CLI builds replace exported entries; keep their internals separate without moving startup paths.
         preserveEntrySignatures: 'exports-only',
         // Electron and sidecar launchers require stable CommonJS paths despite Rolldown’s SSR ESM default.
@@ -240,15 +210,22 @@ export const electronViteConfig: UserConfig = {
           charset: 'ascii',
           format: 'cjs',
           entryFileNames: '[name].js',
-          chunkFileNames: 'chunks/[name]-[hash].js',
-          postBanner: createMainBootstrapPostBanner
+          chunkFileNames: mainChunkGrouping.chunkFileNames,
+          codeSplitting: mainChunkGrouping.codeSplitting,
+          postBanner: (chunk) => createMainEntryPostBanner(chunk, createStartupDiagnosticsBanner)
         },
         plugins: [
+          mainChunkGrouping.plugin,
+          createMainChunkBudgetGuardPlugin(),
           createPlainNodeEntryGuardPlugin(),
+          createInheritedTopoIdentityFirstGuardPlugin(),
+          createLayoutOwnerBannerGuardPlugin(),
+          createMainCjsEntryShimPlugin(),
           createProcessHostDevRebuildPlugin(),
           createDarkBuildMarkerPlugin(),
           createSandboxedScriptBundlesPlugin(),
-          createMainLocaleSubsetPlugin()
+          createMainLocaleSubsetPlugin(),
+          createMainEnglishSourceGuardPlugin()
         ]
       }
     },
@@ -256,7 +233,7 @@ export const electronViteConfig: UserConfig = {
       TOPO_BUILD_IDENTITY: TOPO_BUILD_IDENTITY_LITERAL,
       TOPO_POSTHOG_WRITE_KEY: TOPO_POSTHOG_WRITE_KEY_LITERAL,
       TOPO_DIAGNOSTICS_TOKEN_URL: TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL,
-      TOPO_SOLO_RELAY_URL: TOPO_SOLO_RELAY_URL_LITERAL,
+      ...bakedServiceUrlDefines(),
       TOPO_BUILD_COMMIT: TOPO_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
     },
@@ -271,7 +248,10 @@ export const electronViteConfig: UserConfig = {
     }
   },
   preload: {
+    plugins: LAYOUT_OWNER_FOLD_PLUGINS,
+    define: DARK_BUILD_DEFINES,
     build: {
+      minify: MAIN_MINIFY,
       externalizeDeps: false,
       rollupOptions: { output: ONE_BYTE_UNMINIFIED_OUTPUT }
     }
@@ -286,18 +266,30 @@ export const electronViteConfig: UserConfig = {
     resolve: {
       alias: {
         ...markdownParserAliases,
+        // Pin the browser-safe UMD entry so an unpatched package.json cannot bundle lib/addon-ligatures.mjs (which imports node:diagnostics_channel).
+        '@xterm/addon-ligatures': resolve(
+          'node_modules/@xterm/addon-ligatures/lib/addon-ligatures.js'
+        ),
         '@renderer': resolve('src/renderer/src'),
         '@': resolve('src/renderer/src')
       }
     },
     plugins: [
+      ...LAYOUT_OWNER_FOLD_PLUGINS,
       react(reactPluginOptions()),
       tailwindcss(),
+      createKatexWoff2OnlyPlugin(),
+      createMinifyLocaleJsonPlugin(),
       createPdfjsViewerAssetsPlugin(),
+      // The 6.5 KB emitter stays inlined: a .wasm loader needs a top-level await, which splits every renderer chunk.
+      createInlinedWasmAssetsPlugin({ keepInlined: ['pierre-highlights-emitter'] }),
+      createPierreHighlightsCoreAliasPlugin(),
+      createPierreDiffsShikiStubPlugin(),
       createViteCacheRetentionPlugin()
     ],
     worker: {
       format: 'es',
+      plugins: () => [createInlinedWasmAssetsPlugin(), createPierreDiffsShikiStubPlugin()],
       rollupOptions: {
         output: { charset: 'ascii' }
       }
@@ -305,13 +297,15 @@ export const electronViteConfig: UserConfig = {
     build: {
       manifest: true,
       reportCompressedSize: false,
+      chunkSizeWarningLimit: RENDERER_CHUNK_SIZE_WARNING_LIMIT_KB,
       modulePreload: { polyfill: true },
       minify: 'oxc',
-      target: 'es2020',
+      target: 'es2022',
       // Give pop-out dashboard its own HTML/React root with shared preload API; retain index or overriding input drops electron-vite’s default entry.
       rollupOptions: {
         // Shared chunks must not import HTML entries that mount another React root.
         preserveEntrySignatures: 'strict',
+        onwarn: ignoreIneffectiveDynamicImport,
         output: { charset: 'ascii' },
         input: {
           index: resolve('src/renderer/index.html'),

@@ -1,12 +1,6 @@
-export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira' | 'avenapm'
+export type TaskProvider = 'github' | 'gitlab' | 'linear' | 'jira'
 
-export const TASK_PROVIDERS: readonly TaskProvider[] = [
-  'github',
-  'gitlab',
-  'linear',
-  'jira',
-  'avenapm'
-]
+export const TASK_PROVIDERS: readonly TaskProvider[] = ['github', 'gitlab', 'linear', 'jira']
 
 const TASK_PROVIDER_SET = new Set<TaskProvider>(TASK_PROVIDERS)
 
@@ -102,8 +96,8 @@ function isTaskProviderAvailable(
   if (provider === 'gitlab') {
     return availability.gitlabInstalled
   }
-  // Disconnected Jira/AvenaPM must remain visible as their own first-time setup entry points.
-  if (provider === 'jira' || provider === 'avenapm') {
+  // Disconnected Jira must remain visible as its own first-time setup entry point.
+  if (provider === 'jira') {
     return true
   }
   return availability.linearConnected
@@ -133,7 +127,27 @@ export function addOnceDefaultedTaskProviders(
   return migrated
 }
 
-/** AvenaPM signs in through a desktop browser loopback, so phone clients never list it. */
-export function isMobileTaskProvider(provider: TaskProvider): boolean {
-  return provider !== 'avenapm'
+/** A loaded profile's task providers, with providers added since it saved its list shown once. */
+export function migrateLoadedTaskProviderSettings(saved: {
+  visibleTaskProviders?: unknown
+  defaultTaskSource?: unknown
+  visibleTaskProvidersDefaultedForJira?: boolean
+}): {
+  settings: { visibleTaskProviders: TaskProvider[]; defaultTaskSource: TaskProvider }
+  needsSave: boolean
+} {
+  const raw = normalizeTaskProviderSettings({
+    visibleTaskProviders: saved.visibleTaskProviders,
+    defaultTaskSource: saved.defaultTaskSource
+  })
+  const defaulted = {
+    jira: saved.visibleTaskProvidersDefaultedForJira === true
+  }
+  return {
+    settings: normalizeTaskProviderSettings({
+      visibleTaskProviders: addOnceDefaultedTaskProviders(raw.visibleTaskProviders, defaulted),
+      defaultTaskSource: raw.defaultTaskSource
+    }),
+    needsSave: !defaulted.jira
+  }
 }

@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { uiNumberFormat } from '@/i18n/ui-intl-formatters'
 import { useTranslate } from '@/i18n/use-translate'

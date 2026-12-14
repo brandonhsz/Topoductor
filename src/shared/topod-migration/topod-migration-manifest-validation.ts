@@ -9,8 +9,8 @@ import {
   assertLocalWslScopeMatchesPayload,
   parseLocalWslSource
 } from './topod-migration-wsl-source-validation'
-import type { ProjectGroup } from '../project-group-types'
-import type { Repo } from '../repo-types'
+import type { ProjectGroup } from '../project/groups/project-group-types'
+import type { Repo } from '../repository/repo-types'
 import {
   MAX_TOPOD_MIGRATION_FOLDER_WORKSPACES,
   MAX_TOPOD_MIGRATION_REPOSITORIES,
@@ -25,7 +25,7 @@ import {
 import {
   assertTopodMigrationDormantStateReferences,
   parseTopodMigrationDormantState
-} from '../topod-migration-dormant-state-validation'
+} from './topod-migration-dormant-state-validation'
 
 export { MAX_TOPOD_MIGRATION_FOLDER_WORKSPACES, MAX_TOPOD_MIGRATION_REPOSITORIES }
 export const TOPOD_MIGRATION_MANIFEST_VERSION = 1 as const

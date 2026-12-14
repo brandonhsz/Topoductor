@@ -9,23 +9,33 @@ import { sameTopodActivationRecord } from '../activation/topod-activation-transa
 import { writeTopodActivationTransaction } from '../activation/topod-activation-transaction-store'
 import { withTopodActivationLock } from '../activation/topod-activation-lock'
 import { topodActivationFenceRefusal } from '../activation/topod-activation-fence-hold'
+import { runFencedStop } from '../activation/topod-fenced-stop'
 import {
   committedTopodDecommissionRecord,
   createTopodDecommissionTransaction,
   withTopodDecommissionProcessExited,
   withTopodDecommissionStopDispatched
 } from '../lifecycle/topod-decommission-transaction'
-import { readRemoteTopodManagedStopTarget } from '../lifecycle/topod-managed-remote-stop'
+import {
+  createTopodManagedStopRequest,
+  readRemoteTopodManagedStopTarget
+} from '../lifecycle/topod-managed-remote-stop'
 import { settleTopodDecommissionStop } from '../lifecycle/topod-decommission-stop'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
-import type { TopodDecommissionResult } from '../../../shared/topod-decommission'
-import type { TopodTerminalCensus } from '../../../shared/topod-terminal-census'
+import type { TopodDecommissionResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-decommission'
+import {
+  describeTopodLiveWork,
+  TOPOD_UPDATE_ADMISSION_FENCE_MS,
+  type TopodTerminalCensus
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensusRequestOptions } from '../lifecycle/topod-terminal-census-client'
 
 type TopodDecommissionOptions = TopodSlotOptions & {
   /** Refuse if the host record changed since caller review. */
   record: TopodActivationRecord
   /** Fresh census must prove no live or uncounted terminals. */
   census: TopodTerminalCensus
+  fencedCensus?: (options: TopodTerminalCensusRequestOptions) => Promise<TopodTerminalCensus>
   now?: () => Date
 }
 
@@ -48,8 +58,8 @@ function censusRefusal(census: TopodTerminalCensus): Refusal | null {
     return refuse(
       'live',
       'topod_decommission_terminals_running',
-      `${census.liveSessions} terminal${census.liveSessions === 1 ? ' is' : 's are'} still ` +
-        'running on this host. Close them before decommissioning the server.'
+      `This host still has ${describeTopodLiveWork(census.liveSessions, census.liveRelays)}. ` +
+        'Close them before decommissioning the server.'
     )
   }
   return null
@@ -92,20 +102,58 @@ export async function decommissionRemoteTopod(
         recordBefore: { ...record, active: activeVersion },
         now: now()
       })
-      await writeTopodActivationTransaction(options, transaction)
-      lock.retainOnError()
-      const request = {
-        schemaVersion: 1 as const,
-        transactionId: transaction.transactionId,
-        ...target.context,
-        // Idle daemon retirement is best-effort; busy daemons retain their terminals.
-        retireIdleDaemon: true as const
+      const prepared = transaction
+      const prepare = () => writeTopodActivationTransaction(options, prepared)
+      const stale = (): Refusal =>
+        refuse(
+          'unverifiable',
+          'topod_decommission_census_stale',
+          'The terminal count may have gone stale before stopping the server. Retry when ready.'
+        )
+      const dispatch = async (admissionDeadline?: number, stillFenced?: () => boolean) => {
+        lock.retainOnError()
+        const stopRequest = createTopodManagedStopRequest(
+          target.context,
+          transaction.transactionId,
+          admissionDeadline
+        )
+        // Persist the exact request before the command may deliver it.
+        transaction = withTopodDecommissionStopDispatched(prepared, stopRequest, now())
+        await writeTopodActivationTransaction(options, transaction)
+        if (stillFenced && !stillFenced()) {
+          await prepare()
+          return { state: 'stale' as const }
+        }
+        return settleTopodDecommissionStop(options, stopRequest, stillFenced)
       }
-      // Journal exact stop intent before dispatch so recovery can settle the same request.
-      transaction = withTopodDecommissionStopDispatched(transaction, request, now())
-      await writeTopodActivationTransaction(options, transaction)
-
-      const settlement = await settleTopodDecommissionStop(options, request)
+      let settlement: Awaited<ReturnType<typeof dispatch>>
+      const count = options.fencedCensus
+      if (target.fencedManagedStop && count) {
+        const fenced = await runFencedStop({
+          admissionFenceId: transaction.transactionId,
+          recountCensus: (admissionFenceId) =>
+            count({ admissionFenceId, closeAdmissionForMs: TOPOD_UPDATE_ADMISSION_FENCE_MS }),
+          releaseIncumbentAdmission: async (admissionFenceId) => {
+            await count({ admissionFenceId, closeAdmissionForMs: 0 })
+          },
+          now: () => now().getTime(),
+          refuse: (recount) => censusRefusal(recount) ?? fencedCensusRefusal(recount),
+          prepare,
+          stale,
+          stop: (stillFenced, deadline) => dispatch(deadline, stillFenced),
+          stopMayHaveBeenSent: (result) => result.state === 'unsettled' || result.state === 'exited'
+        })
+        if ('refused' in fenced) {
+          return fenced.refused
+        }
+        settlement = fenced.stopped
+      } else {
+        await prepare()
+        settlement = await dispatch()
+      }
+      if (settlement.state === 'stale') {
+        return stale()
+      }
       if (settlement.state === 'withdrawn') {
         return refuse(settlement.verdict, 'topod_decommission_stop_withdrawn', settlement.reason)
       }
@@ -127,4 +175,22 @@ export async function decommissionRemoteTopod(
       return refuse('unverifiable', refusal.code, refusal.reason)
     }
   )
+}
+
+function fencedCensusRefusal(census: TopodTerminalCensus): Refusal | null {
+  if (!census.admissionClosedUntil || census.chatSessions == null) {
+    return refuse(
+      'unverifiable',
+      'topod_decommission_census_unavailable',
+      'The server could not fence new launches and count live work. Retry when the host answers.'
+    )
+  }
+  if (census.chatSessions > 0) {
+    return refuse(
+      'live',
+      'topod_decommission_chats_running',
+      'Chats are still running on this host. Close them before decommissioning the server.'
+    )
+  }
+  return null
 }

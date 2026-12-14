@@ -2,6 +2,7 @@
 import { z } from 'zod'
 import type { MultiplexerTransport } from '../../protocol/ssh-multiplexer-transport-writer'
 import { SshChannelMultiplexer } from '../../protocol/ssh-channel-multiplexer'
+import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
 
 const PROTOCOL_VERSION = 1
 const OPEN_CLIENT_TIMEOUT_MS = 10_000
@@ -22,7 +23,7 @@ export const REMOTE_CLI_UNAVAILABLE =
 
 export type LegacyRelayOwnerClaim = { ownerGeneration: number; ownerLease: string }
 
-/** Serves the `topo` commands run inside the old relay's terminals; params are the host's. */
+/** Serves the `orca` commands run inside the old relay's terminals; params are the host's. */
 export type LegacyRelayCliServer = {
   /** `signal` aborts when this client's connection closes, so a waiting check stops with it. */
   cli: (params: Record<string, unknown>, signal: AbortSignal) => Promise<unknown>
@@ -37,7 +38,7 @@ type LegacyRelayClientOptions = {
   openTransport: () => Promise<MultiplexerTransport>
   /** Test seam for the owner-claim retry wait. */
   sleep?: (ms: number) => Promise<void>
-  /** Absent: every relay-era `topo` command is refused with REMOTE_CLI_UNAVAILABLE. */
+  /** Absent: every relay-era `orca` command is refused with REMOTE_CLI_UNAVAILABLE. */
   cliServer?: LegacyRelayCliServer
 }
 
@@ -67,23 +68,29 @@ function errorCode(error: unknown): unknown {
 }
 
 // Any build's grant is accepted: the bridge talks to whichever relay is already there.
-const OwnerGrantSchema = z.object({
-  protocolVersion: z.literal(PROTOCOL_VERSION),
-  role: z.literal('session-owner'),
-  ownerGeneration: z.number().int().positive(),
-  ownerLease: z.string().min(1).max(512)
-})
+const OwnerGrantSchema = lazyZodSchema(() =>
+  z.object({
+    protocolVersion: z.literal(PROTOCOL_VERSION),
+    role: z.literal('session-owner'),
+    ownerGeneration: z.number().int().positive(),
+    ownerLease: z.string().min(1).max(512)
+  })
+)
 
-const PtyRowSchema = z.object({
-  id: z.string().min(1),
-  cwd: z.string().optional().catch(undefined),
-  title: z.string().optional().catch(undefined),
-  worktreeId: z.string().optional().catch(undefined),
-  incarnationId: z.string().min(1).max(512).optional().catch(undefined),
-  terminalHandle: z.string().min(1).max(512).optional().catch(undefined)
-})
+const PtyRowSchema = lazyZodSchema(() =>
+  z.object({
+    id: z.string().min(1),
+    cwd: z.string().optional().catch(undefined),
+    title: z.string().optional().catch(undefined),
+    worktreeId: z.string().optional().catch(undefined),
+    incarnationId: z.string().min(1).max(512).optional().catch(undefined),
+    terminalHandle: z.string().min(1).max(512).optional().catch(undefined)
+  })
+)
 
-const AttachResultSchema = z.object({ replay: z.string().optional().catch(undefined) }).nullable()
+const AttachResultSchema = lazyZodSchema(() =>
+  z.object({ replay: z.string().optional().catch(undefined) }).nullable()
+)
 
 function replayOf(result: unknown): string {
   const parsed = AttachResultSchema.safeParse(result)
@@ -133,7 +140,7 @@ export class LegacyRelayClient {
     cliServer: LegacyRelayCliServer | undefined
   ) {
     mux.onNotification((method, params) => this.route(method, params))
-    // The old relay forwards `topo` commands run inside its terminals to its attached client;
+    // The old relay forwards `orca` commands run inside its terminals to its attached client;
     // without a server this says why instead of "Method not found".
     const closed = new AbortController()
     mux.onRequest('topo.cli', (params) =>

@@ -1,8 +1,8 @@
 import { useCallback, useMemo } from 'react'
-import { applyDocumentTheme } from '@/lib/document-theme'
-import { resolvePaintedTheme } from '@/lib/terminal-app-theme'
-import { useSettingsNavigationMetadata } from '@/hooks/useSettingsNavigationMetadata'
-import type { SettingsNavInstallStatus } from '@/lib/settings-navigation-types'
+import { applyDocumentTheme } from '@/app-shell/appearance/document-theme'
+import { resolvePaintedTheme } from '@/app-shell/appearance/terminal-app-theme'
+import { useSettingsNavigationMetadata } from '@/components/settings/navigation/useSettingsNavigationMetadata'
+import type { SettingsNavInstallStatus } from '@/components/settings/navigation/settings-navigation-types'
 import {
   COMPUTER_USE_SKILL_NAME,
   ORCHESTRATION_SKILL_NAME
@@ -18,6 +18,15 @@ import { DESKTOP_TERMINAL_SCROLLBACK_ROW_PRESETS as SCROLLBACK_PRESETS_ROWS } fr
 import type { SettingsStoreModel } from '../page/use-settings-store-model'
 import type { SettingsInteractionController } from '../page/use-settings-interaction-controller'
 import { hasReadyVoiceModel } from './settings-navigation-foundations'
+import { buildSettingsSearchResults } from './settings-search-results'
+import { getGeneralWorkspaceSearchDescriptors } from '../general/general-search'
+import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
+import { GENERAL_SUB_PAGE_ENTRY_ANCHORS } from '../general/general-setting-anchors'
+import { getGeneralSubPageTitle } from '../general/general-sub-pages'
+import { translate } from '@/i18n/i18n'
+import { createSettingsProjectHeaderRepoLookup } from './settings-project-tree'
+import { useSettingsProjectTree } from './use-settings-project-tree'
+import type { SettingsProjectNavSection } from './SettingsProjectNavRow'
 
 export function useSettingsNavigationModel(
   model: SettingsStoreModel,
@@ -45,7 +54,11 @@ export function useSettingsNavigationModel(
   )
 
   const displayedGitUsername = model.repos[0]?.gitUsername ?? ''
-  const baseNavSections = useSettingsNavigationMetadata()
+  const baseNavSections = useSettingsNavigationMetadata(
+    model.settingsHostScope.target,
+    true,
+    model.optInOnlyExperimentRows
+  )
   const { installed: orchestrationSkillInstalled, loading: orchestrationSkillLoading } =
     model.orchestrationSkill
   const {
@@ -129,6 +142,20 @@ export function useSettingsNavigationModel(
     () => new Map(navSections.map((section) => [section.id, section] as const)),
     [navSections]
   )
+  const searchCandidates = useMemo(() => {
+    // General sub-page rows carry anchors in descriptors, not in their search entries.
+    const generalAnchorByTitle = new Map<string, string>([
+      ...[...getGeneralWorkspaceSearchDescriptors(), ...getGeneralEditorSearchDescriptors()].map(
+        (descriptor) => [descriptor.entry.title, descriptor.sectionId] as const
+      ),
+      ...GENERAL_SUB_PAGE_ENTRY_ANCHORS.map(
+        ([page, anchor]) => [getGeneralSubPageTitle(page, translate), anchor] as const
+      )
+    ])
+    return buildSettingsSearchResults(navSections, (section, entry) =>
+      section.id === 'general' ? generalAnchorByTitle.get(entry.title) : undefined
+    )
+  }, [navSections])
   const getSectionSearchEntries = (sectionId: string) => {
     const section = navSectionById.get(sectionId)
     return section ? getSettingsSectionSearchEntries(section) : []
@@ -199,11 +226,45 @@ export function useSettingsNavigationModel(
     ]
   )
 
+  const projectNavSections = useMemo<SettingsProjectNavSection[]>(() => {
+    const projectBySection = new Map(
+      model.settingsProjectList.map((project) => [`repo-${project.representativeRepoId}`, project])
+    )
+    const getHeaderRepo = createSettingsProjectHeaderRepoLookup(model.repos)
+    return navSections.flatMap((section) => {
+      if (section.group !== 'repositories') {
+        return []
+      }
+      const project = projectBySection.get(section.id)
+      if (!project) {
+        return []
+      }
+      const repo = getHeaderRepo(project)
+      return [
+        {
+          ...section,
+          badgeColor: repo?.badgeColor,
+          repoIcon: repo?.repoIcon,
+          upstream: repo?.upstream,
+          project
+        }
+      ]
+    })
+  }, [model.repos, model.settingsProjectList, navSections])
+  const projectTree = useSettingsProjectTree({
+    repoSections: projectNavSections,
+    repos: model.repos,
+    hookSettingsGroups: model.hookSettingsGroups
+  })
+
   return {
     applyTheme,
     displayedGitUsername,
     navSections,
+    projectNavSections,
+    projectTree,
     getSectionSearchEntries,
+    searchCandidates,
     visibleNavSections,
     visibleSectionIds,
     projectByRepoId,

@@ -1,5 +1,6 @@
 import '../../../../shared/git/admission/git-admission-state'
-import '../../../crash-reporting/main-process-lifecycle-identity'
+import { skillPackageDownloadOrigins } from '../../../skills/package-download/skill-package-download-origins'
+import '../../../crash-reporting/process-exits/main-process-lifecycle-identity'
 import { join } from 'node:path'
 import { detectInstalledAgentsWithShellPathHydration } from '../../../preflight/installed-agent-detection'
 import { executeSkillInstallRequest } from '../../../skills/install/skill-install-request'
@@ -10,11 +11,11 @@ import type {
   SkillBundleInstallProgress,
   SkillBundleInstallRequest,
   SkillBundleInstallResult
-} from '../../../../shared/skill-bundle-install-contract'
+} from '../../../../shared/skills/installation/skill-bundle-install-contract'
 import type {
   SkillInstallRequest,
   SkillInstallResult
-} from '../../../../shared/skill-install-contract'
+} from '../../../../shared/skills/installation/skill-install-contract'
 import type { RuntimeSkillCommandHost } from './runtime-skill-command-contract'
 import type {
   BundledSkillAutoUpdateRequest,
@@ -22,7 +23,7 @@ import type {
   BundledSkillInstallResult,
   BundledSkillPlan,
   LocalBundledSkillPlanRequest
-} from '../../../../shared/bundled-skill-plan'
+} from '../../../../shared/skills/bundled/bundled-skill-plan'
 import {
   autoUpdateLocalBundledSkills,
   executeLocalBundledSkills,
@@ -86,18 +87,11 @@ export class RuntimeSkillInstallCommands {
   ): Promise<SkillInstallResult> {
     await this.refuseSshDestination(request.destination)
     await this.host.skillTransactionRecovery
-    const origins = ['https://storage.googleapis.com']
-    if (!this.host.isPackaged() && process.env.TOPO_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
-      origins.push(
-        ...process.env.TOPO_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
-          .map((value) => value.trim())
-          .filter(Boolean)
-      )
-    }
+    const origins = skillPackageDownloadOrigins(!this.host.isPackaged())
     return executeSkillInstallRequest(request, {
       authority: this.authority(),
       stateDirectory: this.userDataPath(),
-      allowedDownloadOrigins: [...new Set(origins)],
+      allowedDownloadOrigins: origins,
       requireHttps: this.host.isPackaged(),
       resolveStagedUpload: (uploadId, identity) => this.requireUploads().take(uploadId, identity),
       detectProviders: detectInstalledAgentsWithShellPathHydration,
@@ -154,18 +148,11 @@ export class RuntimeSkillInstallCommands {
     try {
       await this.refuseSshDestination(request.destination)
       await this.host.skillTransactionRecovery
-      const origins = ['https://storage.googleapis.com']
-      if (!this.host.isPackaged() && process.env.TOPO_SKILL_PACKAGE_DOWNLOAD_ORIGINS) {
-        origins.push(
-          ...process.env.TOPO_SKILL_PACKAGE_DOWNLOAD_ORIGINS.split(',')
-            .map((value) => value.trim())
-            .filter(Boolean)
-        )
-      }
+      const origins = skillPackageDownloadOrigins(!this.host.isPackaged())
       return await executeSkillBundleInstallRequest(request, {
         authority: this.authority(),
         stateDirectory: this.userDataPath(),
-        allowedDownloadOrigins: [...new Set(origins)],
+        allowedDownloadOrigins: origins,
         requireHttps: this.host.isPackaged(),
         resolveStagedUpload: (uploadId, identity) => this.requireUploads().take(uploadId, identity),
         detectProviders: detectInstalledAgentsWithShellPathHydration,

@@ -1,190 +1,92 @@
+import { awaitSshStartupReady } from './ssh-startup-ready'
 import { ipcMain, type BrowserWindow } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
-import { SshConnectionStore } from '../../ssh/targets/ssh-connection-store'
-import { awaitSignInForCredentialHosts } from './ssh-sign-in-requirement'
-import {
-  holdLaunchReconnectOptOuts,
-  resetLaunchReconnectOptOutsForTests
-} from './ssh-host-user-disconnect'
-import { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
-import { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
-import { quitTeardownStartGate } from '../../startup/quit/quit-teardown-start-gate'
-import {
-  getSshTargetRegistryStore,
-  setSshConnectionManagerResolver,
-  setSshTargetMutations,
-  setSshTargetRegistryHandlers,
-  setSshTargetRegistryStore
-} from '../../ssh/targets/ssh-target-registry'
-
+import type { SshConnectionStore } from '../../ssh/targets/ssh-connection-store'
+import type { SshConnectionManager } from '../../ssh/connection/ssh-connection-manager'
+import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import { registerSshBrowseHandler } from './ssh-browse'
-import { registerCredentialHandler } from './ssh-passphrase'
+import { submitCredential } from './ssh-passphrase'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
-import {
-  initializeSshConnectionGenerationSession,
-  resetSshConnectionGenerations
-} from '../../ssh/connection/authority/ssh-connection-generation'
-import { resetSshProviderAuthorities } from '../../ssh/connection/authority/ssh-provider-authority'
-import { installManagedTopodStartStatus } from '../runtime-environments/runtime-environment-managed-tunnel'
-import {
-  connectInFlight,
-  credentialRequestedForTarget,
-  testConnectionProbes,
-  testingTargets
-} from './ssh-connect-attempt-registry'
-import { createSshConnectionCallbacks } from './ssh-connection-state-callbacks'
-import { resetSshCredentialDeclinesForTests } from '../../ssh/authentication/ssh-credential-decline'
-import { resetSshUserDisconnectsForTests } from '../../ssh/connection/ssh-user-disconnect'
-import { registerSshConnectionHandlers } from './ssh-connection-handlers'
+import { connectInFlight } from './ssh-connect-attempt-registry'
 import { registerPlainSshTerminalHandlers } from './plain-ssh-terminal-handlers'
-import {
-  registerPowerMonitorReconnect,
-  unregisterPowerMonitorReconnect
-} from './ssh-host-sleep-reconnect'
-import {
-  connectionManager,
-  getCurrentMainWindow,
-  portForwardManager,
-  setConnectionManager,
-  setCurrentGetMainWindow,
-  setCurrentRuntime,
-  setPersistedStore,
-  setPortForwardManager
-} from './ssh-ipc-context'
-import { registerSshPortForwardHandlers } from './ssh-port-forward-handlers'
-import { persistPortForwards } from './ssh-port-forward-persistence'
-import { recordForwardFailure } from './ssh-port-forward-unrestored'
-import { restoreManagedHostPortForwards } from './ssh-managed-port-forward-restore'
-import {
-  getSshHostServerStatus,
-  isSshHostKeptForBridgedTerminals,
-  setSshHostServedListener
-} from '../../ssh/host-server/ssh-host-server-status'
-import { broadcastPortForwards } from './ssh-renderer-broadcast'
-import { resetSshShutdownDrain } from './ssh-shutdown-drain'
-import { registerSshTargetCrudHandlers } from './ssh-target-crud-handlers'
-import { targetLifecycleInFlight } from './ssh-target-lifecycle-queue'
-import { disposeTopodManagedTunnels } from '../../managed-server/lifecycle/topod-managed-tunnel'
-import { retainUnretainedTopodMigrationSources } from '../../persistence/migrating-topod-catalog/topod-migration-source-retention'
-import { reconcileManagedTopodSshTargets } from '../../persistence/migrating-topod-catalog/topod-retained-source'
-import { installTopodMigrationScrollbackRetention } from '../../persistence/migrating-topod-catalog/topod-migration-scrollback-retention-wiring'
-import { getAppEnvironment } from '../../../shared/app-environment'
+import { connectionManager } from './ssh-ipc-context'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { registerLegacyRelayBridgeIpc } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-ipc'
+import { installLegacyRelayBridgeApplication } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-application'
 import {
   onLastBridgedTerminalExit,
   retryMoveAfterLastBridgedExit
 } from '../../ssh/legacy-relay/bridge/legacy-relay-move-retry'
-import { connectTarget } from './ssh-connect-flow'
 import {
-  disposeDesktopBrowserBridge,
-  installDesktopBrowserBridge
-} from '../browser/desktop-browser-bridge-wiring'
+  getSshHostServerStatus,
+  isSshHostKeptForBridgedTerminals
+} from '../../ssh/host-server/ssh-host-server-status'
+import { connectTarget } from './ssh-connect-flow'
+import { SSH_APPLICATION_REQUESTS } from '../../ssh/application/ssh-application-requests'
+import { startSshApplication } from '../../ssh/application/ssh-application'
+import { setSshDesktopHost } from '../../ssh/application/ssh-desktop-host'
+import { createElectronSshDesktopHost } from './ssh-electron-desktop-host'
 
-const SSH_IPC_CHANNELS = [
-  'ssh:listTargets',
-  'ssh:listRemovedTargetLabels',
-  'ssh:addTarget',
-  'ssh:updateTarget',
-  'ssh:removeTarget',
-  'ssh:importConfig',
-  'ssh:listConfigHosts',
-  'ssh:resolveConfigHost',
-  'ssh:connect',
-  'ssh:disconnect',
-  'ssh:getState',
-  'ssh:needsPassphrasePrompt',
-  'ssh:testConnection',
-  'ssh:addPortForward',
-  'ssh:updatePortForward',
-  'ssh:removePortForward',
-  'ssh:listPortForwards',
-  'ssh:listUnrestoredPortForwards',
-  'ssh:removeSavedPortForward',
-  'ssh:listDetectedPorts'
-] as const
+let currentGetMainWindow: () => BrowserWindow | null = () => null
 
-export function registerSshHandlers(
+/** The desktop adapter: Electron IPC and native effects around the SSH application owner. */
+export async function registerSshHandlers(
   store: Store,
   getMainWindow: () => BrowserWindow | null,
-  runtime?: TopoRuntimeService
-): { connectionManager: SshConnectionManager; sshStore: SshConnectionStore } {
-  initializeSshConnectionGenerationSession()
+  runtime?: TopoRuntimeService,
+  hostInitialization?: Promise<void>
+): Promise<{ connectionManager: SshConnectionManager; sshStore: SshConnectionStore }> {
   // macOS window recreation re-registers handlers; remove old channels to avoid duplicate registration.
-  for (const ch of SSH_IPC_CHANNELS) {
+  for (const ch of SSH_APPLICATION_REQUESTS) {
     ipcMain.removeHandler(ch)
   }
-
-  setCurrentGetMainWindow(getMainWindow)
-  setCurrentRuntime(runtime)
-  setSshTargetRegistryStore(new SshConnectionStore(store))
-  setPersistedStore(store)
-  reconcileManagedTopodSshTargets(getAppEnvironment().getPath('userData'), store)
-  void retainUnretainedTopodMigrationSources(getAppEnvironment().getPath('userData'), store)
-  installTopodMigrationScrollbackRetention(getAppEnvironment().getPath('userData'), store)
-  installManagedTopodStartStatus()
-
-  registerCredentialHandler()
-
-  const callbacks = createSshConnectionCallbacks()
-  if (connectionManager) {
-    connectionManager.setCallbacks(callbacks)
-  } else {
-    setConnectionManager(new SshConnectionManager(callbacks))
-    // Window re-registration must not re-gate hosts already signed in during this process.
-    awaitSignInForCredentialHosts(getSshTargetRegistryStore()!)
-    holdLaunchReconnectOptOuts(getSshTargetRegistryStore()!.listTargets())
-  }
-  setPortForwardManager(portForwardManager ?? new SshPortForwardManager())
-  portForwardManager!.setCallbacks({
-    onForwardClosed: (entry, reason) => {
-      if (reason.kind === 'unexpected-exit') {
-        console.warn(
-          `[ssh] Port forward ${entry.localPort} → ${entry.remoteHost}:${entry.remotePort} closed unexpectedly${
-            reason.detail ? `: ${reason.detail}` : ''
-          }`
-        )
-        // An ssh that starts and later dies backs off like one that never started.
-        recordForwardFailure(
-          entry.connectionId,
-          entry,
-          reason.detail ?? 'exited unexpectedly',
-          'exit'
-        )
-      }
-      persistPortForwards(entry.connectionId)
-      broadcastPortForwards(getCurrentMainWindow, entry.connectionId)
+  currentGetMainWindow = getMainWindow
+  const getCurrentMainWindow = (): BrowserWindow | null => currentGetMainWindow()
+  setSshDesktopHost(createElectronSshDesktopHost(getCurrentMainWindow))
+  ipcMain.removeHandler('ssh:submitCredential')
+  ipcMain.handle(
+    'ssh:submitCredential',
+    (_event, args: { requestId: string; value: string | null }) => submitCredential(args)
+  )
+  const started = startSshApplication({
+    store,
+    runtime,
+    hostInitialization,
+    register: (channel, operation) =>
+      ipcMain.handle(channel, (_event, args: unknown) => operation(args)),
+    beforeReady: () => {
+      // COMPAT(legacy-relay-bridge): terminals an older Topo's relay still runs.
+      installLegacyRelayBridgeApplication({
+        store,
+        connection: (targetId) => connectionManager?.getConnection(targetId) ?? null,
+        runtime: () => runtime ?? null
+      })
+      // COMPAT(legacy-relay-bridge): the move waited only on those terminals; finish it (#29626).
+      onLastBridgedTerminalExit(
+        (targetId) =>
+          void retryMoveAfterLastBridgedExit(targetId, {
+            waitingOnBridgedTerminals: (id) =>
+              connectionManager?.getState(id)?.status === 'connected' &&
+              isSshHostKeptForBridgedTerminals(getSshHostServerStatus(id)),
+            connectInFlight: (id) => connectInFlight.get(id)?.promise,
+            connect: (id) => connectTarget(id, { quiet: true })
+          })
+      )
     }
   })
-  // Every served status restores saved forwards, whichever path brought the host up.
-  setSshHostServedListener((targetId) => void restoreManagedHostPortForwards(targetId))
-  registerPowerMonitorReconnect(() => getAppEnvironment().getPath('userData'))
   registerSshBrowseHandler(() => connectionManager)
-  setSshConnectionManagerResolver(() => connectionManager)
-
-  registerSshTargetCrudHandlers()
-  registerSshConnectionHandlers()
-  registerSshPortForwardHandlers()
-  registerPlainSshTerminalHandlers()
-  // COMPAT(legacy-relay-bridge): terminals an older Topo's relay still runs.
-  registerLegacyRelayBridgeIpc({
-    store,
-    getMainWindow: getCurrentMainWindow,
-    connection: (targetId) => connectionManager?.getConnection(targetId) ?? null,
-    runtime: () => runtime ?? null
-  })
-  // COMPAT(legacy-relay-bridge): the move waited only on those terminals; finish it (#29626).
-  onLastBridgedTerminalExit(
-    (targetId) =>
-      void retryMoveAfterLastBridgedExit(targetId, {
-        waitingOnBridgedTerminals: (id) =>
-          connectionManager?.getState(id)?.status === 'connected' &&
-          isSshHostKeptForBridgedTerminals(getSshHostServerStatus(id)),
-        connectInFlight: (id) => connectInFlight.get(id)?.promise,
-        connect: (id) => connectTarget(id, { quiet: true })
-      })
+  registerPlainSshTerminalHandlers((channel, listener) =>
+    ipcMain.handle(channel, async (...args) => {
+      await awaitSshStartupReady()
+      return listener(...args)
+    })
   )
+  // COMPAT(legacy-relay-bridge): terminals an older Topo's relay still runs.
+  registerLegacyRelayBridgeIpc({ runtime: () => runtime ?? null })
 
+  const result = await started
   if (runtime) {
+    const { installDesktopBrowserBridge } = await import('../browser/desktop-browser-bridge-wiring')
     installDesktopBrowserBridge({
       userDataPath: getAppEnvironment().getPath('userData'),
       runtime,
@@ -192,46 +94,7 @@ export function registerSshHandlers(
       getConnectionManager: () => connectionManager
     })
   }
-
-  return {
-    connectionManager: connectionManager!,
-    sshStore: getSshTargetRegistryStore() as SshConnectionStore
-  }
-}
-
-export async function resetSshHandlerStateForTests(): Promise<void> {
-  unregisterPowerMonitorReconnect()
-  for (const ch of SSH_IPC_CHANNELS) {
-    ipcMain.removeHandler(ch)
-  }
-  ipcMain.removeHandler('ssh:submitCredential')
-
-  connectInFlight.clear()
-  targetLifecycleInFlight.clear()
-  resetSshConnectionGenerations()
-  resetSshProviderAuthorities()
-  testingTargets.clear()
-  testConnectionProbes.clear()
-  credentialRequestedForTarget.clear()
-  resetSshCredentialDeclinesForTests()
-  resetSshUserDisconnectsForTests()
-  resetLaunchReconnectOptOutsForTests()
-  quitTeardownStartGate.resetForTests()
-  resetSshShutdownDrain()
-
-  disposeDesktopBrowserBridge()
-  await connectionManager?.disconnectAll()
-  disposeTopodManagedTunnels()
-  portForwardManager?.dispose()
-  setConnectionManager(null)
-  setSshConnectionManagerResolver(null)
-  setPortForwardManager(null)
-  setSshTargetRegistryStore(null)
-  setPersistedStore(null)
-  setSshTargetRegistryHandlers({ connect: null, getState: null })
-  setSshTargetMutations(null)
-  setCurrentGetMainWindow(() => null)
-  setCurrentRuntime(undefined)
+  return result
 }
 
 export function getSshConnectionStore(): SshConnectionStore | null {

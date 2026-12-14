@@ -1,15 +1,15 @@
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
 import { withCodexArgs } from '../../shared/agent-launch/startup/tui-agent-launch-command'
 import type { AgentStartupShell } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
-import { withClaudePluginDir } from '../../shared/claude-plugin-dir-launch'
-import type { GlobalSettings } from '../../shared/global-settings-types'
+import { withClaudePluginDir } from '../../shared/agent-launch/startup/claude-plugin-dir-launch'
+import type { GlobalSettings } from '../../shared/settings/global-settings-types'
 import { codexTopoMcpLaunch } from '../../shared/mcp/codex-topo-mcp-config'
 import {
   buildTopoMcpLaunch,
   resolveTopoMcpServers,
   type TopoMcpLaunch
 } from '../../shared/mcp/topo-mcp-resolution'
-import type { Repo } from '../../shared/repo-types'
+import type { Repo } from '../../shared/repository/repo-types'
 import { ensureClaudeTopoMcpPlugin } from './claude-topo-mcp-plugin'
 import { syncCursorTopoMcpFile } from './cursor-topo-mcp-file'
 import { loadTopoMcpSecretReader } from './topo-mcp-secret-vault'

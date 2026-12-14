@@ -1,9 +1,13 @@
+import { useLayoutEffect, useRef, useState } from 'react'
 import { Loader2 } from 'lucide-react'
-import type { RuntimeAccessGrant } from '../../../../../../shared/runtime-access-grants'
+import type { RuntimeAccessGrant } from '../../../../../../shared/remote-runtime/host-catalog/runtime-access-grants'
 import { Button } from '../../../ui/button'
+import { cn } from '@/lib/class-names'
 import { getIntlLocale, translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
 import { LegacyEncryptionNotice } from '../../legacy-encryption-notice'
+import type { RuntimeAccessMode } from '../../../../../../shared/remote-runtime/pairing/runtime-access-mode'
+import { RuntimeAccessModeToggle } from './RuntimeAccessModeToggle'
 
 function formatAccessTimestamp(timestamp: number, intlLocale: string = getIntlLocale()): string {
   return new Intl.DateTimeFormat(intlLocale, {
@@ -29,6 +33,72 @@ function grantDisplayName(
     : grant.name
 }
 
+type ScrollEdges = { above: boolean; below: boolean }
+
+function readScrollEdges(el: HTMLElement, current: ScrollEdges): ScrollEdges {
+  const next = {
+    above: el.scrollTop > 1,
+    below: el.scrollTop + el.clientHeight < el.scrollHeight - 1
+  }
+  return next.above === current.above && next.below === current.below ? current : next
+}
+
+/**
+ * Caps the rows at ~3.5 (56px row + 8px gap) and fades only the edges that hide rows.
+ * Why a separate component: edge state lives here, so a fade change re-renders only this
+ * wrapper; the row elements arrive as the same `children` and React skips them.
+ */
+function ActiveLinksScroller({
+  capped,
+  children
+}: {
+  capped: boolean
+  children: React.ReactNode
+}): React.JSX.Element {
+  const listRef = useRef<HTMLDivElement>(null)
+  const [edges, setEdges] = useState<ScrollEdges>({ above: false, below: false })
+
+  // Why: measure before paint so a capped list never flashes a hard cut. Rows change on revoke
+  // and refresh (new children); the box changes when the window narrows.
+  useLayoutEffect(() => {
+    const el = listRef.current
+    if (!el) {
+      return
+    }
+    const update = (): void => setEdges((current) => readScrollEdges(el, current))
+    update()
+    const observer = new ResizeObserver(update)
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [children])
+
+  return (
+    // Why: scroll-py-4 keeps a focused Revoke clear of the 1rem fades when Tab scrolls to it.
+    <div
+      ref={listRef}
+      onScroll={(event) => {
+        const el = event.currentTarget
+        setEdges((current) => readScrollEdges(el, current))
+      }}
+      className={cn(
+        'space-y-2',
+        capped && 'scrollbar-sleek max-h-[13.75rem] scroll-py-4 overflow-y-auto',
+        edges.above &&
+          edges.below &&
+          '[mask-image:linear-gradient(to_bottom,transparent,black_1rem,black_calc(100%-1rem),transparent)]',
+        edges.above &&
+          !edges.below &&
+          '[mask-image:linear-gradient(to_bottom,transparent,black_1rem)]',
+        !edges.above &&
+          edges.below &&
+          '[mask-image:linear-gradient(to_bottom,black_calc(100%-1rem),transparent)]'
+      )}
+    >
+      {children}
+    </div>
+  )
+}
+
 type RuntimeAccessGrantListProps = {
   className?: string
   grants: RuntimeAccessGrant[]
@@ -36,6 +106,8 @@ type RuntimeAccessGrantListProps = {
   isLoading: boolean
   revokingGrantId: string | null
   onRevoke: (grant: RuntimeAccessGrant) => void
+  changingAccessGrantId?: string | null
+  onAccessChange?: (grant: RuntimeAccessGrant, access: RuntimeAccessMode) => void
 }
 
 export function RuntimeAccessGrantList({
@@ -44,7 +116,9 @@ export function RuntimeAccessGrantList({
   currentGrantId,
   isLoading,
   revokingGrantId,
-  onRevoke
+  onRevoke,
+  changingAccessGrantId = null,
+  onAccessChange
 }: RuntimeAccessGrantListProps): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
@@ -61,7 +135,9 @@ export function RuntimeAccessGrantList({
           {t('auto.components.settings.RuntimeAccessGrantList.noActiveLinks', 'No active links.')}
         </p>
       ) : (
-        <div className="space-y-2">
+        // Why: links pile up over time; past 3 the list scrolls under a fixed heading. Up to 3
+        // always show in full, even when notices make their rows taller than the cap.
+        <ActiveLinksScroller capped={grants.length > 3}>
           {grants.map((grant) => {
             const isCurrent = currentGrantId === grant.deviceId
             const isRevoking = revokingGrantId === grant.deviceId
@@ -118,31 +194,45 @@ export function RuntimeAccessGrantList({
                     </div>
                   ) : null}
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="xs"
-                  onClick={() => onRevoke(grant)}
-                  disabled={isRevoking}
-                  aria-label={t(
-                    'auto.components.settings.RuntimeAccessGrantList.6f6d5188ed',
-                    'Revoke {{value0}}',
-                    { value0: grantDisplayName(grant, t, intlLocale) }
-                  )}
-                >
-                  {isRevoking ? <Loader2 className="animate-spin" /> : null}
-                  {t('auto.components.settings.RuntimeAccessGrantList.revoke', 'Revoke')}
-                </Button>
+                <div className="flex shrink-0 items-center gap-2">
+                  {onAccessChange ? (
+                    <RuntimeAccessModeToggle
+                      value={grant.access ?? 'full'}
+                      disabled={changingAccessGrantId === grant.deviceId}
+                      ariaLabel={t(
+                        'auto.components.settings.RuntimeAccessGrantList.accessFor',
+                        'Access for {{value0}}',
+                        { value0: grantDisplayName(grant, t, intlLocale) }
+                      )}
+                      onValueChange={(access) => onAccessChange(grant, access)}
+                    />
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="xs"
+                    onClick={() => onRevoke(grant)}
+                    disabled={isRevoking}
+                    aria-label={t(
+                      'auto.components.settings.RuntimeAccessGrantList.6f6d5188ed',
+                      'Revoke {{value0}}',
+                      { value0: grantDisplayName(grant, t, intlLocale) }
+                    )}
+                  >
+                    {isRevoking ? <Loader2 className="animate-spin" /> : null}
+                    {t('auto.components.settings.RuntimeAccessGrantList.revoke', 'Revoke')}
+                  </Button>
+                </div>
               </div>
             )
           })}
-        </div>
+        </ActiveLinksScroller>
       )}
       {grants.length > 0 ? (
         <p className="text-muted-foreground mt-3 text-xs">
           {t(
             'auto.components.settings.RuntimeAccessGrantList.sshAccessCaveat',
-            "Revoking here doesn't stop someone with SSH access to this computer from pairing again. To cut them off, remove their SSH access."
+            'Revoking a link also revokes links made in terminals it opened. Anyone with a terminal on this computer, over SSH or through a link, can still pair again.'
           )}
         </p>
       ) : null}

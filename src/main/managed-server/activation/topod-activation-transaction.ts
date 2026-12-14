@@ -16,10 +16,12 @@ import {
   type TopodDecommissionRecoveryPlan,
   type TopodDecommissionTransaction
 } from '../lifecycle/topod-decommission-transaction'
-import { errorMessage } from '../../../shared/error-message'
-import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/relay-install-lock-name'
+import { errorMessage } from '../../../shared/errors/error-message'
+import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
+import { RELAY_INSTALL_LOCK_NAME } from '../../../shared/remote-runtime/relay/relay-install-lock-name'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 export const TOPOD_ACTIVATION_TRANSACTION_FILENAME = 'transaction.json'
 export const TOPOD_ACTIVATION_TRANSACTION_DIRNAME = '.topod-activation-transaction'
@@ -68,6 +70,8 @@ export type TopodActivateTransaction = {
   recordBefore: TopodActivationRecord
   recordAfter: TopodActivationRecord | null
   snapshot: TopodSnapshotVerdict
+  /** A foreground candidate has no slot PID file; journaled before it may take the profile. */
+  candidateProcess?: TopodCandidateProcess
 }
 
 export type TopodRollbackTransaction = {
@@ -87,6 +91,7 @@ export type TopodRollbackTransaction = {
   recordBefore: TopodActivationRecord
   recordAfter: TopodActivationRecord
   rescue: TopodSnapshotVerdict
+  stopRequest?: TopodManagedStopRequest
 }
 
 export type TopodActivationTransaction =

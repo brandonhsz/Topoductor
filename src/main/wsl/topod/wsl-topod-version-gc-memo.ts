@@ -27,7 +27,3 @@ export async function pruneWslTopodVersionsUntilClean(
     cleanHosts.add(key)
   }
 }
-
-export function resetWslTopodVersionGcMemoForTests(): void {
-  cleanHosts.clear()
-}

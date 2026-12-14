@@ -111,6 +111,10 @@ export type HarnessRun = {
   steps: HarnessRunStep[]
   pending: HarnessPendingDecision[]
   error: string | null
+  /** Nodes in flight when Topo quit; a stopped run with any resumes from them. */
+  interruptedNodeIds?: string[]
+  /** Times the run resumed after Topo quit; keeps later task and decision ids apart from earlier ones. */
+  resumeCount?: number
   createdAt: number
   updatedAt: number
 }
@@ -118,7 +122,12 @@ export type HarnessRun = {
 export type HarnessRunSummary = Pick<
   HarnessRun,
   'id' | 'flowId' | 'flowName' | 'worktreeId' | 'status' | 'createdAt' | 'updatedAt'
-> & { pendingCount: number; mode: HarnessRunMode; chatSessionId?: string | null }
+> & {
+  pendingCount: number
+  mode: HarnessRunMode
+  chatSessionId?: string | null
+  resumable?: boolean
+}
 
 export type HarnessRunStartRequest = {
   flowId: string
@@ -142,6 +151,8 @@ export type HarnessApi = {
   startRun: (request: HarnessRunStartRequest) => Promise<HarnessRun>
   answerDecision: (runId: string, answer: HarnessDecisionAnswer) => Promise<void>
   stopRun: (runId: string) => Promise<void>
+  /** Continues a run Topo's quit interrupted, from the steps that were in flight. */
+  resumeRun: (runId: string) => Promise<boolean>
   deleteRun: (runId: string) => Promise<void>
   onFlowsChanged: (callback: (change: HarnessFlowChange | null) => void) => () => void
   onRunChanged: (callback: (run: HarnessRunSummary) => void) => () => void

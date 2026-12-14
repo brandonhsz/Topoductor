@@ -1,5 +1,5 @@
 import type { HarnessRunSummary } from '../../../shared/harness/harness-run-types'
-import type { NotificationDispatchRequest } from '../../../shared/notification-settings-types'
+import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 
 export type HarnessDecisionAttention = { attentionKey: string }
 

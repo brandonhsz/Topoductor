@@ -27,6 +27,7 @@ export function createWebHarnessApi(): PreloadApi['harness'] {
     startRun: desktopOnly,
     answerDecision: desktopOnly,
     stopRun: desktopOnly,
+    resumeRun: desktopOnly,
     deleteRun: desktopOnly,
     onFlowsChanged: () => () => {},
     onRunChanged: () => () => {}

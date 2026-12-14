@@ -1,5 +1,5 @@
-import type { EnvironmentDoctorCheck } from '../../shared/environment-doctor-types'
-import { parseTopoYaml } from '../../shared/topo-yaml'
+import type { EnvironmentDoctorCheck } from '../../shared/workspace-setup/environment-doctor/environment-doctor-types'
+import { parseTopoYaml } from '../../shared/workspace-setup/topo-yaml'
 import {
   check,
   PROBE_TIMEOUT_MS,

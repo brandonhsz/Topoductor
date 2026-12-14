@@ -1,8 +1,12 @@
 import { createDispatchCreatorEvaluation } from './dispatch-creator-evaluation'
 import { requireOrchestrationAdmission } from '../addressing/orchestration-admission'
+import { canonicalTopoSessionId } from '../addressing/session-lineage/canonical-topo-session-id'
 
 import type { OrchestrationDb } from './orchestration-db'
-import type { TopoSessionId } from '../../../../shared/topo-session-address'
+import {
+  isTopoSessionId,
+  type TopoSessionId
+} from '../../../../shared/agent-session/identity/topo-session-address'
 import type { DispatchContextRow, RemoteDispatchAttachmentRow } from './orchestration-records'
 import { potentiallyLiveRemoteAttachmentSql } from './federation/remote-attachment-liveness'
 import {
@@ -10,8 +14,10 @@ import {
   REMOTE_DISPATCH_ATTACHMENT_COLUMN_LIST
 } from './row-column-lists'
 
+export type DispatchCreatorTurnSource = NonNullable<DispatchContextRow['creator_turn_source']>
+
 /** The system root is internal host-local coordinator code; never let callers select it to bypass depth. */
-export type DispatchCreator =
+export type DispatchCreator = (
   | { kind: 'system' }
   | {
       kind: 'terminal'
@@ -21,31 +27,88 @@ export type DispatchCreator =
       processIncarnation?: string
       /** A structured worker's bare Topo session id, recorded beside its handle. */
       topoSessionId?: TopoSessionId | null
+      turnSource?: DispatchCreatorTurnSource
     }
   /** A structured session with no terminal handle, identified by its Topo session id alone. */
-  | { kind: 'session'; topoSessionId: TopoSessionId }
+  | { kind: 'session'; topoSessionId: TopoSessionId; turnSource?: DispatchCreatorTurnSource }
+) & {
+  /** Whose work a Dispatch it creates is (`DispatchStarter`), stamped on the row once. */
+  starter?: string
+}
 
 /** Creator identity to persist on a new row, so depth can later tell delegation from bookkeeping. */
 export function recordedCreatorIdentity(creator: DispatchCreator): {
   creatorHandle: string | null
   creatorPaneKey: string | null
   creatorTopoSessionId: TopoSessionId | null
+  creatorTurnSource: DispatchCreatorTurnSource | null
+  creatorStarter: string | null
 } {
+  const creatorStarter = creator.starter ?? null
   if (creator.kind === 'system') {
-    return { creatorHandle: null, creatorPaneKey: null, creatorTopoSessionId: null }
+    return {
+      creatorHandle: null,
+      creatorPaneKey: null,
+      creatorTopoSessionId: null,
+      creatorTurnSource: null,
+      creatorStarter
+    }
   }
+  const creatorTurnSource = creator.turnSource ?? null
   if (creator.kind === 'session') {
     return {
       creatorHandle: null,
       creatorPaneKey: null,
-      creatorTopoSessionId: creator.topoSessionId
+      creatorTopoSessionId: creator.topoSessionId,
+      creatorTurnSource,
+      creatorStarter
     }
   }
   return {
     creatorHandle: creator.handle,
     creatorPaneKey: creator.paneKey ?? null,
-    creatorTopoSessionId: creator.topoSessionId ?? null
+    creatorTopoSessionId: creator.topoSessionId ?? null,
+    creatorTurnSource,
+    creatorStarter
   }
+}
+
+export type RecordedCreatorIdentity = ReturnType<typeof recordedCreatorIdentity>
+
+export type CreatorTurnSourcePredecessor = {
+  creator_handle: string | null
+  creator_topo_session_id: string | null
+  creator_turn_source: DispatchCreatorTurnSource | null
+}
+
+function sameCreatorParty(
+  creator: Pick<RecordedCreatorIdentity, 'creatorHandle' | 'creatorTopoSessionId'>,
+  predecessor: Pick<CreatorTurnSourcePredecessor, 'creator_handle' | 'creator_topo_session_id'>
+): boolean {
+  if (creator.creatorTopoSessionId && predecessor.creator_topo_session_id) {
+    if (!isTopoSessionId(predecessor.creator_topo_session_id)) {
+      return false
+    }
+    return (
+      canonicalTopoSessionId(creator.creatorTopoSessionId) ===
+      canonicalTopoSessionId(predecessor.creator_topo_session_id)
+    )
+  }
+  return Boolean(creator.creatorHandle && creator.creatorHandle === predecessor.creator_handle)
+}
+
+/** A same-creator retry or follow-up keeps `'connector'` when the current turn has no source of its own. */
+export function inheritConnectorTurnSource(
+  creator: RecordedCreatorIdentity,
+  predecessors: readonly (CreatorTurnSourcePredecessor | undefined)[]
+): RecordedCreatorIdentity {
+  if (creator.creatorTurnSource !== null) {
+    return creator
+  }
+  const inherited = predecessors.some(
+    (earlier) => earlier?.creator_turn_source === 'connector' && sameCreatorParty(creator, earlier)
+  )
+  return inherited ? { ...creator, creatorTurnSource: 'connector' } : creator
 }
 
 /** The live Dispatch this creator is itself working on, found the way its identity is recorded. */
@@ -88,6 +151,14 @@ function findPotentiallyLiveAttachmentsForCreator(
   return rows
 }
 
+/** Whether the creator's own live Dispatch starts its workers as chats: the row depth reads, one indexed lookup. */
+export function creatorStartsChatWorkers(this: OrchestrationDb, creator: DispatchCreator): boolean {
+  return (
+    creator.kind !== 'system' &&
+    findActiveDispatchForCreator.call(this, creator)?.chat_lineage === 1
+  )
+}
+
 export function resolveCreatorDepth(this: OrchestrationDb, creator: DispatchCreator): number {
   return (
     requireOrchestrationAdmission(
@@ -120,6 +191,7 @@ export function liveDispatchCreatorEvaluation(db: OrchestrationDb, creator: Disp
 }
 
 export type DispatchDepthMethods = {
+  creatorStartsChatWorkers: typeof creatorStartsChatWorkers
   resolveCreatorDepth: typeof resolveCreatorDepth
   resolveCreatorDispatchId: typeof resolveCreatorDispatchId
   resolveChildDispatchDepth: typeof resolveChildDispatchDepth
@@ -127,6 +199,7 @@ export type DispatchDepthMethods = {
 
 export function attachDispatchDepth(ctor: { prototype: object }): void {
   Object.assign(ctor.prototype, {
+    creatorStartsChatWorkers,
     resolveCreatorDepth,
     resolveCreatorDispatchId,
     resolveChildDispatchDepth

@@ -4,7 +4,7 @@
 
 The orca-catalog.json file that lists installable plugins and their releases.
 
-Add `"$schema": "https://raw.githubusercontent.com/stablyai/orca/main/docs/schemas/plugins/orca-catalog.v2.schema.json"` to `orca-catalog.json` for completion and inline errors in your editor.
+Add `"$schema": "https://raw.githubusercontent.com/brandonhsz/Topoductor/main/docs/schemas/plugins/orca-catalog.v2.schema.json"` to `orca-catalog.json` for completion and inline errors in your editor.
 `Since` is the first Topo release that reads the field. Older releases ignore fields they do not know.
 
 ## Fields
@@ -63,7 +63,7 @@ The exact release the catalog vouches for. Topo refuses bytes that differ.
 | `images` | [CatalogImages](#catalogimages) | no | 1.4.245 | Images extracted from the release by catalog CI, which re-encodes them and strips metadata. Same rules as the manifest: icon PNG, WEBP, static, at least 128×128, square, at most 256 KB. Cover PNG, JPEG, WEBP, static, at least 800×500, at most 1024 KB. Screenshots PNG, JPEG, WEBP, static, at least 1280×800, at most 1536 KB. Images must not imitate Topo's trust badges. |
 | `themePreview` | [CatalogThemePreview](#catalogthemepreview)[] | no | 1.4.245 | Up to 4 theme palettes for listing art. Display only; the installed theme files decide the real colors. |
 | `contributes` | [CatalogContribution](#catalogcontribution)[] | no | 1.4.245 | What the release adds, as the listing shows it. Generate it with the catalog tooling; Topo refuses an install whose manifest says otherwise. |
-| `capabilities` | (`"workspace:read"` \| `"workspace:write"` \| `"agent:read"` \| `"agent:launch"` \| `"terminal:send"` \| `"terminal:read"` \| `"notifications:show"` \| `"storage:own"` \| `"secrets:own"` \| `"settings:own"` \| `"appearance:write"`)[] | no | 1.4.245 | Every capability the release asks for. Topo refuses an install whose manifest asks for different ones. Example: `["notifications:show"]` |
+| `capabilities` | (`"workspace:read"` \| `"workspace:write"` \| `"agent:read"` \| `"agent:launch"` \| `"terminal:send"` \| `"terminal:read"` \| `"notifications:show"` \| `"storage:own"` \| `"secrets:own"` \| `"settings:own"` \| `"appearance:write"` \| `"workspace:create"` \| `"automation:read"` \| `"automation:write"` \| `"history:read"`)[] | no | 1.4.245 | Every capability the release asks for. Topo refuses an install whose manifest asks for different ones. Example: `["notifications:show"]` |
 | `fileTypes` | string[] | no | 1.4.245 | Extensions, without the dot, that this release opens. Topo suggests the plugin when such a file has no viewer. |
 | `editorFileTypes` | string[] | no | 1.4.245 | The `fileTypes` this release opens in a custom editor. Topo suggests the plugin for such a file even when it already opens it as text. |
 
@@ -108,7 +108,7 @@ One thing the release adds to Topo.
 
 | Field | Type | Required | Since | Description |
 | --- | --- | --- | --- | --- |
-| `kind` | `"panels"` \| `"commands"` \| `"events"` \| `"hooks"` \| `"languagePacks"` \| `"keybindings"` \| `"vmRecipes"` \| `"themes"` \| `"terminalThemes"` \| `"iconThemes"` \| `"fonts"` \| `"syntaxes"` \| `"customEditors"` \| `"newFiles"` \| `"settings"` \| `"statusBarItems"` | yes | 1.4.245 | Contribution point. Example: `"themes"` |
+| `kind` | `"panels"` \| `"commands"` \| `"events"` \| `"hooks"` \| `"languagePacks"` \| `"keybindings"` \| `"vmRecipes"` \| `"themes"` \| `"terminalThemes"` \| `"iconThemes"` \| `"fonts"` \| `"syntaxes"` \| `"customEditors"` \| `"newFiles"` \| `"settings"` \| `"statusBarItems"` \| `"mcpServers"` | yes | 1.4.245 | Contribution point. Example: `"themes"` |
 | `name` | string | yes | 1.4.245 | What the item is called in Topo. Example: `"Dusk"` |
 | `detail` | string | no | 1.4.245 | Extra context, such as file extensions. |
 
@@ -126,6 +126,13 @@ One thing the release adds to Topo.
 - **Trust comes from the catalog's address.** Topo labels a plugin with where it came from: the Official mark for Topo's catalog, otherwise the catalog's name and the owner in its Git URL (`github.com/acme`, `gitlab.com/acme/tools`), never the manifest's text. Development folders show `Dev · unverified`, Git URL installs `Unverified`.
 - **An install stays with its catalog.** Topo records the catalog each plugin was installed from and updates it only from there. When another catalog lists the same id, the plugin page says so, and switching means removing the plugin and installing it again.
 
+## Categories
+
+Topo's plugin browser folds related `categories` slugs into one filter and shows an unknown slug as its own. Pick the slug for what the plugin adds:
+
+- **Languages:** `languages`, `syntaxes`, `syntax`. Syntax highlighting and grammars for programming languages.
+- **Translations:** `language-packs`, `localization`, `i18n`, `translations`. Language packs that show Topo's interface in another language.
+
 ## One repository can hold many plugins
 
 Give each plugin its own directory and set `source.path` to it. Topo downloads the pinned commit but installs only that directory, and `contentHash` covers only its files, so a commit that changes a sibling plugin leaves this plugin's hash, and its users, untouched. Moving a plugin to another directory counts as moving repositories: users review the update before it installs.
@@ -141,18 +148,12 @@ Run `pnpm validate:plugin plugins/gleam-syntax` in that repository to print the 
 An install link opens Topo at a plugin's page in Settings → Plugins. It never installs: the user reads the page and presses Install, and the usual review applies. If plugins are off, the page waits behind **Turn on plugins**.
 
 ```text
-topo://plugins/<publisher>.<id>?catalog=<official | community | catalog Git URL>
+topo://plugins/<publisher>.<id>?catalog=<catalog Git URL>
 ```
 
-- `catalog` defaults to `official`. `community` is Topo's community catalog. Any other value must be an HTTPS or SSH Git URL of at most 512 characters, read at its `main` branch, without a password or token. Topo asks **Add catalog …?** before fetching a catalog the user hasn't added, and that includes `community`.
-- Reserved publishers (above) are accepted only with the official catalog. A link longer than 2048 characters, with another query parameter, or with an id that isn't `<publisher>.<id>` shows a short error and does nothing else. Repeats of the same link within a few seconds are ignored.
-- Browsers and README viewers often block custom schemes, so link to the directory page instead. It opens the `topo://` link and shows install steps when Topo is missing: `https://onorca.dev/plugins/<publisher>.<id>?catalog=<same value>`.
-
-For a README:
-
-```md
-[Open in Topo](https://onorca.dev/plugins/acme.gleam-syntax?catalog=community)
-```
+- `catalog` is required: an HTTPS or SSH Git URL of at most 512 characters, read at its `main` branch, without a password or token. Topo asks **Add catalog …?** before fetching a catalog the user hasn't added.
+- Reserved publishers (above) are rejected. A link longer than 2048 characters, without `catalog`, with another query parameter, or with an id that isn't `<publisher>.<id>` shows a short error and does nothing else. Repeats of the same link within a few seconds are ignored.
+- Browsers and README viewers often block custom schemes, so share the catalog Git URL next to the link.
 
 ## Clients before format 2
 

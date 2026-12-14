@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-environment'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
 import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
 import {

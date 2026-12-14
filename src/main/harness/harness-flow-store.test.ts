@@ -15,7 +15,7 @@ import {
 import { listHarnessFlowVersions, recordHarnessFlowVersion } from './harness-flow-version-store'
 
 const env = vi.hoisted(() => ({ userData: '' }))
-vi.mock('../../shared/app-environment', () => ({
+vi.mock('../../shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getPath: () => env.userData })
 }))
 

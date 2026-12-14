@@ -4,11 +4,11 @@ import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import type { Automation } from '../../shared/automations/automation-definition'
 import type { HarnessRun } from '../../shared/harness/harness-run-types'
-import { removeTreeSync } from '../../shared/windows-transient-lock-removal'
+import { removeTreeSync } from '../../shared/file-write/windows-transient-lock-removal'
 import type { Store } from '../persistence/loading-store/store'
 import { closeTestStores, createStore, testState } from '../persistence/persistence-test-harness'
 import { TICK_MS, tickAt } from './automation-service-tick.test-fixture'
-import { AutomationService } from './service'
+import { AutomationService } from './automation-service'
 
 vi.mock('electron', () => ({
   app: {
@@ -81,6 +81,8 @@ async function seedBusyAutomation(maxParallelRuns: number | null): Promise<{
     dtstart: new Date('2026-05-12T00:00:00').getTime()
   })
   const automation = store.updateAutomation(created.id, { maxParallelRuns })
+  // Why: main spreads scheduled occurrences, so a test that ticks at an exact time needs no jitter.
+  vi.spyOn(store, 'getAutomationScheduleSpreadMs').mockReturnValue(0)
   const earlier = store.createAutomationRun(automation, Date.now() - 60_000, 'manual')
   store.updateAutomationRun({ runId: earlier.id, status: 'completed', workspaceId: RUN_WORKSPACE })
   return { store, automation }
@@ -100,8 +102,10 @@ function serviceFor(
 }
 
 describe('automation parallel-run limit', () => {
-  beforeEach(() => {
+  beforeEach(async () => {
     testState.dir = mkdtempSync(join(tmpdir(), 'topo-capacity-skip-test-'))
+    // Why: dispatch imports this lazily, and a cold import never resolves once timers are faked.
+    await import('./dispatch/automation-dispatch-request')
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-05-13T08:00:00'))
   })

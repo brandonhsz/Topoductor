@@ -1,10 +1,10 @@
 /** Adopt serving unrecorded topod under the activation fence only when lock, readiness and installed build identify the same process. Never kill it without census; launching another loses the instance lock. Normal update admission handles version changes. */
-import { TOPOD_LOCK_FILE_NAME } from '../../topod/topod-instance-lock'
+import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
 import {
   parseTopodInstanceLockRecord,
   type TopodLockRecord
-} from '../../topod/topod-instance-lock-record'
-import { compareTopodProcessIdentity } from '../../topod/topod-process-start-time'
+} from '../../topod/instance-lock/topod-instance-lock-record'
+import { compareTopodProcessIdentity } from '../../topod/instance-lock/topod-process-start-time'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
 import {
   readTopodActivationRecord,

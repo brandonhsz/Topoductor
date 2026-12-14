@@ -1,4 +1,4 @@
-import { parseExecutionHostId, type ExecutionHostId } from '../execution-host'
+import { parseExecutionHostId, type ExecutionHostId } from '../execution-host/execution-host'
 
 export const REMOTE_DESKTOP_DEFAULT_VNC_PORT = 5900
 

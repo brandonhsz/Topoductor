@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Claude artifact copies for a single-owner Topo (pairs with relay-edge's solo relay).
+  // Copy to wrangler.solo.jsonc (gitignored), set "name" and "bucket_name", then:
+  //   wrangler r2 bucket create <bucket_name>
+  //   wrangler secret put RELAY_JWKS --config wrangler.solo.jsonc        (the solo relay's public JWKS)
+  //   wrangler secret put VIEW_SIGNING_KEY --config wrangler.solo.jsonc  (>= 32 random chars)
+  //   wrangler deploy --config wrangler.solo.jsonc
+  // Build the desktop with TOPO_CLAUDE_ARTIFACT_STORE_URL=https://<name>.<account>.workers.dev.
+  // Secrets, never in this file: RELAY_JWKS (or RELAY_JWKS_URL as a var), VIEW_SIGNING_KEY.
+  "name": "topo-artifact-store-solo",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "ARTIFACTS", "bucket_name": "topo-artifacts-solo" }],
+  "vars": {
+    // Must match the solo relay's RELAY_JWT_AUDIENCE and RELAY_AUTH_ISSUER.
+    "RELAY_JWT_AUDIENCE": "topo-relay",
+    "RELAY_AUTH_ISSUER": "topo-relay-solo"
+  }
+}

@@ -5,7 +5,7 @@ import type {
   TopodMigrationManifestSource,
   TopodMigrationSshManifestSource
 } from './topod-migration-manifest'
-import { TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../topod-runtime-capabilities'
+import { TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../remote-runtime/protocol/topod-runtime-capabilities'
 
 export const TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND = 'ssh-relay' as const
 

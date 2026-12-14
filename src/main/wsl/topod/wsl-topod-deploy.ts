@@ -1,48 +1,47 @@
-import type { WslHostDeferredUpdate } from '../../../shared/wsl-host-types'
+import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslTopodLaunch, WslTopodDeployOptions } from './wsl-topod-launch-contract'
 /** D1/D2b/D8 reuse SSH installation, activation journals/fences and admission over wsl.exe. C5 pairs through the reported loopback port. */
-import { getAppEnvironment } from '../../../shared/app-environment'
-
-import { TOPOD_MANAGED_REMOTE_PORT } from '../../../shared/topod-managed-runtime'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { TOPOD_MANAGED_REMOTE_PORT } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { ServeReadiness } from '../../server/serve-readiness'
-
 import { recoverInterruptedTopodActivation } from '../../managed-server/activation/topod-activation-recovery'
 import { readTopodActivationRecord } from '../../managed-server/activation/topod-activation-record-store'
-import { materializeTopodArtifact } from '../../topod/topod-artifact-materializer'
+import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
-import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../../managed-server/activation/topod-installed-activation'
 import { topodBoundPort } from '../../managed-server/lifecycle/topod-managed-bound-port'
-import {
-  isForceableTopodDeferral,
-  managedTopodDeployPolicy,
-  managedTopodSlot
-} from '../../managed-server/lifecycle/topod-managed-runtime-context'
+import { managedTopodSlot } from '../../managed-server/lifecycle/topod-managed-runtime-context'
 import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/topod-managed-auto-update'
 import { clearTopodUpdateFailedThisLaunch } from '../../managed-server/lifecycle/topod-managed-update-failure-memory'
 import type { TopodUpdateIntent } from '../../managed-server/lifecycle/topod-managed-update-decision'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
-import { errorMessage } from '../../../shared/error-message'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { pruneWslTopodVersionsUntilClean } from './wsl-topod-version-gc-memo'
 import { pruneSupersededTopodCandidates } from '../../managed-server/lifecycle/topod-managed-version-gc'
 import { wakeAlreadyActiveTopod } from '../../managed-server/lifecycle/topod-already-active-wake'
 import { TopodActiveReadinessError } from '../../managed-server/activation/topod-active-readiness'
 import { WslDistroNotRunningError } from './wsl-topod-connection-errors'
+import { refuseUninstalled } from './wsl-topod-install-refusal'
 import {
   deployTopod,
   type TopodDeployOptions
 } from '../../managed-server/install/topod-remote-deploy'
-import { isWslMoveUnderwayOnHost } from '../../persistence/moving-wsl-projects/wsl-move-running-moves'
+import { isWslMoveUnderwayOnHost } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-running-moves'
 import { readLocalFullVersion } from '../../managed-server/install/remote-versioned-install'
 import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
 
-import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
+import { defaultWslTopodEnvironmentId, wslTopodHostTarget } from './wsl-topod-environment-id'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
-import { createWslTopodHostTransport, type WslTopodHostTransport } from './wsl-topod-host-transport'
+import { createWslTopodHostTransport } from './wsl-topod-host-transport'
 import { holdWslDistroWithContext } from './wsl-topod-held-context'
 import { deployWslTopodWithOneFence } from './wsl-topod-one-fence-deploy'
 import { removeFailedFreshWslTopodInstall } from './wsl-topod-failed-install-removal'
-import { probeWslActiveTopod, readWslTopodPid } from './wsl-topod-active-probe'
+import {
+  probeWslActiveTopod,
+  readWslTopodPid,
+  type WslTopodLaunchMode
+} from './wsl-topod-active-probe'
+import { relaunchAsWslHost } from './wsl-topod-host-relaunch'
 import { wslTopodConnectStateHints } from './wsl-topod-connect-state-snapshot'
 import { readWslTopodIncumbent, type WslTopodIncumbent } from './wsl-topod-incumbent'
 import { adoptUnrecordedWslTopod } from './wsl-topod-instance-adoption'
@@ -50,16 +49,16 @@ import {
   admitWslTopodLaunch,
   readRestoredWslTopodRecord,
   recordWslTopodUpdateFailure,
-  wslTopodDeferralCode,
-  wslTopodDeferralFailure
+  wslTopodDeferredUpdate,
+  wslTopodDeferralFailure,
+  wslTopodDeployPolicy
 } from './wsl-topod-update-admission'
 import { withOwnBuildLaunchEnv } from './wsl-topod-own-build-launch-env'
 import { WSL_NODE_RUNTIME_DOWNLOAD_BUDGET } from '../execution/wsl-node-runtime-download-budget'
 
 /** Until the persisted deployment record (C7) assigns one, the environment is keyed per distro. */
-export function defaultWslTopodEnvironmentId(distro: string): string {
-  return `wsl:${wslDistroHolderKey(distro)}`
-}
+export { defaultWslTopodEnvironmentId }
+const userDataPath = (): string => getAppEnvironment().getPath('userData')
 
 export async function deployAndLaunchWslTopod(
   distro: string,
@@ -69,13 +68,8 @@ export async function deployAndLaunchWslTopod(
   if (!name) {
     throw new Error('A WSL distro name is required')
   }
-  const target: WslTopodHostTarget = {
-    kind: 'wsl',
-    id: options.environmentId ?? defaultWslTopodEnvironmentId(name),
-    distro: name,
-    label: options.label ?? name
-  }
-  const conn = (options.createTransport ?? defaultTransport)(target)
+  const target = wslTopodHostTarget(name, options)
+  const conn = options.createTransport?.(target) ?? createWslTopodHostTransport({ target })
   try {
     return await launchOverTransport(name, target, conn, options)
   } finally {
@@ -98,8 +92,9 @@ async function launchOverTransport(
   const holder = options.holder ?? createWslDistroHolder({ userDataPath: userDataPath() })
   // Read GUID alongside deploy; failure leaves the record without one.
   const distroId = (options.readRegistryId ?? readWslDistroRegistryIdShared)(name).catch(() => null)
-  const first = await holdWslDistroWithContext(name, target, conn, holder, signal)
-  const { held, connectState } = first
+  // No starting-distro stage: the Add boots a cold distro and says so before this; holding one never boots it.
+  const first = await holdWslDistroWithContext(name, target, conn, holder, options)
+  const { connectState, launchIdentity } = first
   let context = first.context
   const hints = wslTopodConnectStateHints(connectState, context.activationRecord)
   const slot = managedTopodSlot(context, TOPOD_MANAGED_REMOTE_PORT, signal)
@@ -120,6 +115,8 @@ async function launchOverTransport(
   if (adoption.outcome === 'adopted') {
     context = { ...context, activationRecord: adoption.record }
   }
+  await refuseUninstalled(name, options, holder, launchIdentity, context)
+  options.onStage?.('installing-server')
   const localTopodDir = await materializeTopodArtifact(context.serverTarget, {
     signal,
     trustVerificationRecord: true,
@@ -156,7 +153,8 @@ async function launchOverTransport(
       ? await (options.readIncumbent ?? readWslTopodIncumbent)({
           context,
           slot,
-          paired: options.pairedOffer ?? null
+          paired: options.pairedOffer ?? null,
+          candidateVersion
         })
       : null
   const deployOnce = (extra: Partial<TopodDeployOptions>) =>
@@ -165,7 +163,7 @@ async function launchOverTransport(
       conn,
       localTopodDir,
       target: context.serverTarget,
-      ...managedTopodDeployPolicy(context, appVersion, intent),
+      ...wslTopodDeployPolicy(context, appVersion, intent, options.pastLiveTerminals),
       ...(incumbent
         ? {
             census: incumbent.census,
@@ -173,10 +171,11 @@ async function launchOverTransport(
             releaseIncumbentAdmission: incumbent.releaseAdmission
           }
         : {}),
-      force: intent === 'force',
       appVersion,
       recordedNodeRuntimeProbe: true,
+      localWslHost: true,
       nodeRuntimeDownload: WSL_NODE_RUNTIME_DOWNLOAD_BUDGET,
+      onInstallLockWait: options.onInstallLockWait,
       ...extra
     }).catch((error: unknown) => {
       if (!signal?.aborted) {
@@ -205,14 +204,10 @@ async function launchOverTransport(
         return retried
       }
     }
-    const deferredUpdate: WslHostDeferredUpdate = {
-      candidateVersion: deployed.fullVersion,
-      code: await wslTopodDeferralCode(slot, deployed, appVersion),
-      reason: deployed.reason,
-      forceable:
-        isForceableTopodDeferral(deployed.code) ||
-        deployed.code === TOPOD_ACTIVATION_POLICY_REFUSED_CODE
-    }
+    const deferredUpdate = await wslTopodDeferredUpdate(slot, deployed, appVersion, {
+      version: incumbentVersion,
+      census: incumbent?.census
+    })
     // Live-terminal deferrals keep the incumbent serving until Update/Force.
     if (
       incumbentVersion &&
@@ -231,11 +226,16 @@ async function launchOverTransport(
     return { outcome: 'deferred', distro: name, ...deferredUpdate }
   }
   clearTopodUpdateFailedThisLaunch(failureHost)
+  options.onStage?.('connecting')
+  // A holder, not a let: control flow would not see the probe closure set it.
+  const launch: { mode: WslTopodLaunchMode } = { mode: 'unknown' }
   const probe = async () => {
     const answer = await probeWslActiveTopod(context, localTopodDir, deployed.fullVersion, signal)
     probed = { fullVersion: deployed.fullVersion, pid: answer.pid }
+    launch.mode = answer.launch
     return answer.readiness
   }
+  let notWslHost: WslHostDeferredUpdate | null = null
   let readiness: ServeReadiness
   if (deployed.outcome === 'already-active') {
     // A stopped distro ended the active slot with it; the one-fence deploy already woke it.
@@ -253,6 +253,24 @@ async function launchOverTransport(
       await wakeAlreadyActiveTopod(slot)
       return probe()
     })
+    // Started without the WSL host marker (#43632): restart it as one when no terminal or chat runs.
+    if (launch.mode === 'other') {
+      const relaunch = await relaunchAsWslHost({
+        environmentId: target.id,
+        context,
+        slot,
+        fullVersion: deployed.fullVersion,
+        paired: options.pairedOffer ?? null,
+        moveRunning: isWslMoveUnderwayOnHost(userDataPath(), name),
+        readIncumbent: options.readIncumbent,
+        reprobe: async () => ({ readiness: await probe(), launch: launch.mode })
+      })
+      if (!relaunch.ready) {
+        return { outcome: 'deferred', distro: name, ...relaunch.deferredUpdate }
+      }
+      readiness = relaunch.readiness ?? readiness
+      notWslHost = relaunch.deferredUpdate
+    }
   } else {
     readiness = await probe()
   }
@@ -262,7 +280,8 @@ async function launchOverTransport(
     activeVersion: deployed.fullVersion,
     readiness
   })
-  return readyLaunch({ fullVersion: deployed.fullVersion, readiness })
+  const ready = await readyLaunch({ fullVersion: deployed.fullVersion, readiness })
+  return notWslHost ? { ...ready, deferredUpdate: notWslHost } : ready
 
   async function readyLaunch(serving: {
     fullVersion: string
@@ -281,18 +300,10 @@ async function launchOverTransport(
       fullVersion: serving.fullVersion,
       pid,
       readiness: serving.readiness,
-      holder: held.outcome,
+      ...launchIdentity,
       ...(adoption.outcome === 'adopted'
         ? { adoptedInstance: { version: adoption.version, pid: adoption.pid } }
         : {})
     }
   }
-}
-
-function defaultTransport(target: WslTopodHostTarget): WslTopodHostTransport {
-  return createWslTopodHostTransport({ target })
-}
-
-function userDataPath(): string {
-  return getAppEnvironment().getPath('userData')
 }

@@ -7,7 +7,8 @@ import {
   TOPOD_NODE_RUNTIME_POSIX_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME,
   topodBunRuntimeFilename
-} from '../../../shared/topod-artifacts'
+} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import { assertPosixTopodHost } from './topod-remote-host-support'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -17,12 +18,17 @@ function assignTopodSlot(directory: string): string {
   return `topod_slot=${quotePosixShell(directory.replace(/\/+$/, ''))}; `
 }
 
-// Rollback must still accept legacy single-entry slots.
+// Rollback must still accept legacy single-entry slots; standalone binaries need no script entry.
 export function selectTopodSlotEntryCommand(host: RemoteHostPlatform, directory: string): string {
   assertPosixTopodHost(host)
+  const standalone = `"$topod_slot"/${quotePosixShell(TOPOD_STANDALONE_POSIX_EXECUTABLE)}`
   const server = `"$topod_slot"/${quotePosixShell(TOPOD_SERVER_ENTRY_FILENAME)}`
   const launcher = `"$topod_slot"/${quotePosixShell(TOPOD_LAUNCHER_FILENAME)}`
-  return `${assignTopodSlot(directory)}if [ -f ${server} ]; then topod_entry=${server}; else topod_entry=${launcher}; fi`
+  return (
+    `${assignTopodSlot(directory)}` +
+    `if [ -x ${standalone} ]; then topod_entry=; ` +
+    `elif [ -f ${server} ]; then topod_entry=${server}; else topod_entry=${launcher}; fi`
+  )
 }
 
 /** Set $topod_runtime or exit 78; callers decide what an absent marker means. */
@@ -55,6 +61,9 @@ export function selectTopodSlotRuntimeCommand(
   legacyNodePath: string
 ): string {
   assertPosixTopodHost(host)
+  const standalone = quotePosixShell(
+    joinRemotePath(host, directory, TOPOD_STANDALONE_POSIX_EXECUTABLE)
+  )
   const nodeMarker = quotePosixShell(
     joinRemotePath(host, directory, TOPOD_NODE_RUNTIME_MARKER_FILENAME)
   )
@@ -62,7 +71,8 @@ export function selectTopodSlotRuntimeCommand(
   const target = quotePosixShell(joinRemotePath(host, directory, TOPOD_BUILD_TARGET_FILENAME))
   return (
     // One compound command: launch chains it with && after cd.
-    `if [ -e ${nodeMarker} ]; then ${topodNodeSlotRuntimeCommand(host, directory)}` +
+    `if [ -x ${standalone} ]; then topod_runtime=${standalone}; topod_runtime_flags=; ` +
+    `elif [ -e ${nodeMarker} ]; then ${topodNodeSlotRuntimeCommand(host, directory)}` +
     `topod_runtime_flags=${quotePosixShell(TOPOD_PINNED_NODE_FLAGS)}; ` +
     `elif [ -e ${target} ] || [ -e ${runtime} ]; then ` +
     `[ -x ${runtime} ] || exit 78; topod_runtime=${runtime}; topod_runtime_flags=; ` +

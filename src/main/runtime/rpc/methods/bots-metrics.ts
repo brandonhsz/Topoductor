@@ -1,0 +1,28 @@
+// A bot's last week, for the strip at the top of its Home.
+import { botMetrics } from '../../../../shared/bots/bot-metrics'
+import { BotUsageRead } from '../../../../shared/rpc-contract/bots-params'
+import { readBotChats } from './bots-chats'
+import { defineMethod, InvalidArgumentError } from '../core'
+
+export const BOT_METRICS_METHODS = [
+  defineMethod({
+    name: 'bots.metrics.get',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: BotUsageRead,
+    handler: async (params, { runtime }) => {
+      runtime.bots.assertEnabled()
+      const bot = runtime.bots.list().find((entry) => entry.id === params.botId)
+      if (!bot) {
+        throw new InvalidArgumentError('bot_not_found')
+      }
+      const ids = runtime
+        .listAutomationsForScope()
+        .automations.filter((automation) => automation.bot?.botId === bot.id)
+        .map((automation) => automation.id)
+      const runs = [...runtime.listAutomationRunsByAutomation(ids).values()].flat()
+      const chats = await readBotChats(runtime, bot, null, true)
+      return { metrics: botMetrics(runs, chats, Date.now()) }
+    }
+  })
+]

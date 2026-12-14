@@ -3,18 +3,19 @@ import {
   TopodMigrationCatalogParams,
   TopodMigrationCatalogReferenceParams,
   TopodMigrationCommitCatalogParams
-} from '../../../../../shared/rpc-contract/topod-migration-params'
+} from '../../../../../shared/rpc-contract/host-management/topod-migration-params'
 import { parseTopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
 import { TopodMigrationSnapshotChunkRequestSchema } from '../../../../../shared/topod-migration/topod-migration-scrollback'
 import { TopodMigrationBlobChunkRequestSchema } from '../../../../../shared/topod-migration/topod-migration-blob-transfer'
-import { assertTopodMigrationManifestDigest } from '../../../../topod/topod-migration-manifest-digest'
-import { assertTopodMigrationSourceServedHere } from '../../../../topod/topod-migration-wsl-destination'
+import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
+import { assertTopodMigrationSourceServedHere } from '../../../../topod/migration/topod-migration-wsl-destination'
 import { defineMethod, type RpcContext } from '../../core'
 
 export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.stageCatalog',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -26,6 +27,7 @@ export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.commitCatalog',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationCommitCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -38,6 +40,7 @@ export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.stageSnapshotChunk',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationSnapshotChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -49,6 +52,7 @@ export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.stageBlobChunk',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationBlobChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -58,6 +62,7 @@ export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.abortCatalog',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -70,6 +75,7 @@ export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.abortCatalogByReference',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationCatalogReferenceParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -81,6 +87,7 @@ export const TOPOD_MIGRATION_METHODS = [
   defineMethod({
     name: 'topod.migration.catalogState',
     permission: 'host-admin',
+    share: 'not-shared',
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)

@@ -129,7 +129,8 @@ An update from the same repository that asks for no new access keeps its approva
 capabilities, a higher execution level, commands, shortcuts or panels, or that comes from another
 repository (even a theme or language pack), fails with `approval_required` listing exactly what
 changes; the running version keeps working until it is approved. `--all` updates everything it can and exits 3 with one
-`--approve` command per plugin still waiting.
+`--approve` command per plugin still waiting (even if others failed), else 1 listing each update that failed, with each
+plugin's own code in `error.data.failed`; updates that installed stay installed.
 
 `plugin uninstall` and `plugin catalog rm` never need approval. `plugin catalog add` always
 does: a catalog decides which repositories Topo installs and auto-updates from, so the first run
@@ -186,8 +187,8 @@ There is no publish command. Use Git and `gh` with the user's own credentials:
    repository that will own it (its owner becomes the publisher).
 2. Set `version` in `orca-plugin.json`, commit, then tag that commit `v<version>` and push the
    tag: `git tag -a v1.2.0 -m v1.2.0 && git push origin v1.2.0`.
-3. Add the `orca-plugin` topic to the repository: `gh repo edit <owner>/<repo> --add-topic orca-plugin`.
-4. Check the listing status at `https://www.onorca.dev/plugins/<owner>/<repo>`.
+3. Share the repository URL. Topo has no public plugin directory, so others add your catalog by
+   its Git URL or install the plugin from a local clone.
 
 For a catalog (`orca-catalog.json`), commit the plugin and run `plugin release-entry <dir>`: it
 prints the `releases` entry for `HEAD` (and the `source.path` for a plugin in a subdirectory) to

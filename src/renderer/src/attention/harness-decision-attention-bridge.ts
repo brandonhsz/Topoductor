@@ -2,10 +2,10 @@
 import { useEffect } from 'react'
 import { useAppStore } from '@/store'
 import type { HarnessRunSummary } from '../../../shared/harness/harness-run-types'
-import type { NotificationDispatchRequest } from '../../../shared/notification-settings-types'
+import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 import { isStructuredTab } from '../../../shared/agent-session/view/structured-agent-session-tab'
-import { structuredChatTabBySessionId } from '@/lib/structured-chat-tab-index'
-import { structuredAgentSessionPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
+import { structuredChatTabBySessionId } from '@/lib/agent-session/tab-identity/structured-chat-tab-index'
+import { chatPaneKey } from '../../../shared/agent-session/view/chat-pane-address'
 import {
   buildHarnessDecisionDispatchRequest,
   detectHarnessDecisionAttention
@@ -35,7 +35,7 @@ function chatSurfaceFor(
     run.chatSessionId
   )
   return tab && isStructuredTab(tab)
-    ? { surface: 'agent-session', paneKey: structuredAgentSessionPaneKey(tab.id, tab.entityId) }
+    ? { surface: 'agent-session', paneKey: chatPaneKey(tab.entityId) }
     : {}
 }
 

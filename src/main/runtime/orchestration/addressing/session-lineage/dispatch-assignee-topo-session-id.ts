@@ -1,7 +1,7 @@
 import {
   parseTopoSessionAddress,
   type TopoSessionId
-} from '../../../../../shared/topo-session-address'
+} from '../../../../../shared/agent-session/identity/topo-session-address'
 import { structuredWorkerTopoSessionIdForIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-identity'
 import { canonicalTopoSessionId } from './canonical-topo-session-id'
 

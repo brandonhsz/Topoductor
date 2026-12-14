@@ -3,6 +3,7 @@ import { isQualifiedPluginKey } from '../frames/plugin-tab-key'
 import {
   isOfficialMarketplaceGitSource,
   isReservedPluginIdentity,
+  isSameGitRepository,
   type PluginMarketplaceGitSource
 } from './plugin-marketplace'
 
@@ -38,21 +39,19 @@ export function pluginInstallLinkFromArguments(argv: readonly string[]): string 
   return value ? value.trim().slice(0, PLUGIN_INSTALL_LINK_MAX_LENGTH + 1) : null
 }
 
+// Why only explicit URLs: Topo has no hosted catalog, and Orca's official/community ones are retired.
 function parseCatalog(value: string | null): PluginInstallLinkCatalog | null {
-  if (value === null || value === 'official') {
-    return { kind: 'official' }
-  }
-  if (value === 'community') {
-    return { kind: 'community', source: COMMUNITY_MARKETPLACE_GIT_SOURCE }
-  }
-  if (value.length > CATALOG_URL_MAX_LENGTH || !isAllowedPluginGitUrl(value)) {
+  if (value === null || value.length > CATALOG_URL_MAX_LENGTH || !isAllowedPluginGitUrl(value)) {
     return null
   }
   const source: PluginMarketplaceGitSource = { kind: 'git', url: value.trim(), ref: 'main' }
-  return isOfficialMarketplaceGitSource(source.url) ? { kind: 'official' } : { kind: 'url', source }
+  return isOfficialMarketplaceGitSource(source.url) ||
+    isSameGitRepository(source.url, COMMUNITY_MARKETPLACE_GIT_SOURCE.url)
+    ? null
+    : { kind: 'url', source }
 }
 
-/** `topo://plugins/<publisher.id>?catalog=<official|community|https or ssh URL>`; null when malformed. */
+/** `topo://plugins/<publisher.id>?catalog=<https or ssh URL>`; null when malformed. */
 export function parsePluginInstallLink(value: string): PluginInstallLink | null {
   if (value.length > PLUGIN_INSTALL_LINK_MAX_LENGTH || !isPluginInstallLinkArgument(value)) {
     return null

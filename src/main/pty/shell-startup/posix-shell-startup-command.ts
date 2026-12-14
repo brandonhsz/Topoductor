@@ -25,16 +25,21 @@ export function getBashStartupCommandPromptBlock(): string {
     fi
   }
   __topo_run_startup_command() {
+    __topo_in_startup_command=1
     local __topo_command="$${POSIX_SHELL_STARTUP_COMMAND_ENV}" __topo_status
     unset ${POSIX_SHELL_STARTUP_COMMAND_ENV}
     __topo_remove_startup_command_prompt_hook
     unset -f __topo_remove_startup_command_prompt_hook
     builtin history -s "$__topo_command" 2>/dev/null || true
     builtin printf '%s\n' "$__topo_command"
+    __topo_in_command=1
+    builtin printf "\\033]133;C\\007"
     eval "$__topo_command"
     __topo_status=$?
+    builtin printf "\\033]133;D;%s\\007" "$__topo_status"
     unset -f __topo_run_startup_command
-    return "$__topo_status"
+    # Why last: functrace runs DEBUG before every statement here, and only the flag keeps it from emitting C.
+    unset __topo_in_command __topo_in_startup_command
   }
   __topo_append_prompt_command "__topo_run_startup_command"
 fi`

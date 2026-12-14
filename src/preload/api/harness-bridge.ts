@@ -19,6 +19,7 @@ export const harnessApi = {
   startRun: (request) => ipcRenderer.invoke('harness:startRun', request),
   answerDecision: (runId, answer) => ipcRenderer.invoke('harness:answerDecision', runId, answer),
   stopRun: (runId) => ipcRenderer.invoke('harness:stopRun', runId),
+  resumeRun: (runId) => ipcRenderer.invoke('harness:resumeRun', runId),
   deleteRun: (runId) => ipcRenderer.invoke('harness:deleteRun', runId),
   onFlowsChanged: (callback) => {
     const listener = (_event: Electron.IpcRendererEvent, change?: HarnessFlowChange): void =>

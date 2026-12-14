@@ -1,11 +1,14 @@
-import type { AutomationsChangedPayload } from '../../../../shared/runtime-client-events'
+import type { AutomationsChangedPayload } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type {
   AutomationOwnerPrecondition,
   AutomationDestination,
   AutomationUpdatePreconditions
 } from '../../../../shared/automations/ownership/automation-owner-precondition'
 import type { Automation } from '../../../../shared/automations/automation-definition'
-import type { AutomationRun } from '../../../../shared/automations/history/automation-run'
+import type {
+  AutomationRun,
+  ReadonlyAutomationRun
+} from '../../../../shared/automations/history/automation-run'
 import type {
   RuntimeAutomationCreateInput,
   RuntimeAutomationUpdateInput
@@ -15,7 +18,10 @@ import {
   type AutomationChangeSelector,
   type AutomationListResult
 } from '../../../../shared/automations/ownership/automation-list-scope'
-import type { AutomationService } from '../../../automations/service'
+import type { AutomationService } from '../../../automations/automation-service'
+import type { RuntimeAutomationBatchUpdate } from '../../integrations/automations/runtime-automation-batch-update'
+import { controlAutomationWorkflowRun } from '../../integrations/automations/runtime-automation-workflow-control'
+import type { AutomationBatchUpdateResult } from '../../../persistence/scheduling-automations/automation-definition-update'
 import {
   getAutomationQueueStore,
   type AutomationQueueStore
@@ -53,9 +59,18 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
   listAutomationRuns(
     automationId?: string,
     expectedOwner?: AutomationOwnerPrecondition
-  ): AutomationRun[] {
+  ): readonly ReadonlyAutomationRun[] {
     return this.readAutomationRuns(automationId, expectedOwner, () =>
       this.automation.listRuns(automationId)
+    )
+  }
+
+  /** Bare reads, like the unscoped listAutomationRuns: no owner precondition to fence. */
+  listAutomationRunsByAutomation(
+    automationIds: readonly string[]
+  ): Map<string, readonly ReadonlyAutomationRun[]> {
+    return this.automation.withExternalProbePriority(() =>
+      this.automation.listRunsByAutomation(automationIds)
     )
   }
 
@@ -106,14 +121,18 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
 
   createAutomation(
     input: RuntimeAutomationCreateInput,
-    destination?: AutomationDestination
+    destination?: AutomationDestination,
+    beforeWrite?: () => void,
+    pendingOfferBotId?: string
   ): Promise<Automation> {
     return this.automation.withExternalProbePriority(() =>
-      this.automation.create(input, destination).then((automation) => {
-        const selector = this.automationChangeSelector(automation.id)
-        this.publishAutomationDefinitionChange(selector, selector)
-        return automation
-      })
+      this.automation
+        .create(input, destination, beforeWrite, pendingOfferBotId)
+        .then((automation) => {
+          const selector = this.automationChangeSelector(automation.id)
+          this.publishAutomationDefinitionChange(selector, selector)
+          return automation
+        })
     )
   }
 
@@ -127,6 +146,36 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
       return this.automation.update(id, updates, options).then((automation) => {
         this.publishAutomationDefinitionChange(source, this.automationChangeSelector(automation.id))
         return automation
+      })
+    })
+  }
+
+  /** Many updates with one write, and one change event per affected host instead of per row. */
+  updateAutomations(
+    entries: readonly RuntimeAutomationBatchUpdate[]
+  ): Promise<AutomationBatchUpdateResult[]> {
+    return this.automation.withExternalProbePriority(() => {
+      const sources = new Map(entries.map(({ id }) => [id, this.automationChangeSelector(id)]))
+      return this.automation.updateMany(entries).then((results) => {
+        const published = new Set<string>()
+        for (const result of results) {
+          if (!('automation' in result)) {
+            continue
+          }
+          const before = sources.get(result.id) ?? null
+          const after = this.automationChangeSelector(result.automation.id)
+          for (const selector of automationChangePublications(before, after)) {
+            const key = JSON.stringify(selector ?? null)
+            if (!published.has(key)) {
+              published.add(key)
+              this.notifyAutomationsChanged({
+                reason: 'definition',
+                ...(selector ? { selector } : {})
+              })
+            }
+          }
+        }
+        return results
       })
     })
   }
@@ -152,6 +201,59 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
     return this.automation.withExternalProbePriority(() =>
       this.automation.runNow(id, expectedOwner)
     )
+  }
+
+  resumeAutomationRun(
+    automationId: string,
+    runId: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    this.showAutomationRun(automationId, runId, expectedOwner)
+    return controlAutomationWorkflowRun(this.automation, automationId, expectedOwner, (service) =>
+      service.workflow.resume(runId)
+    )
+  }
+
+  stopAutomationRun(
+    automationId: string,
+    runId: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    this.showAutomationRun(automationId, runId, expectedOwner)
+    return controlAutomationWorkflowRun(this.automation, automationId, expectedOwner, (service) =>
+      service.workflow.cancel(runId)
+    )
+  }
+
+  approveAutomationRun(
+    automationId: string,
+    runId: string,
+    choice: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    this.showAutomationRun(automationId, runId, expectedOwner)
+    return controlAutomationWorkflowRun(this.automation, automationId, expectedOwner, (service) =>
+      service.workflow.approve(runId, choice)
+    )
+  }
+
+  cancelAutomationRun(
+    id: string,
+    runId: string,
+    expectedOwner?: AutomationOwnerPrecondition
+  ): Promise<AutomationRun> {
+    return this.automation.withExternalProbePriority(async () => {
+      // Loaded first, so nothing awaits between the owner check and the write.
+      const { cancelAutomationRun } =
+        await import('../../../automations/run-history/automation-run-cancel')
+      const service = this.automation.service
+      if (!service) {
+        throw new Error('runtime_unavailable')
+      }
+      // A cancel starts nothing, so a run whose host was removed can still be cancelled.
+      this.automation.assertOwner(id, expectedOwner, 'mutate')
+      return cancelAutomationRun(service, id, runId)
+    })
   }
 
   listAutomationsForScope(params = {}): AutomationListResult {

@@ -2,39 +2,29 @@
 import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 import { randomUUID } from 'node:crypto'
 import type { TopodDeployOptions, TopodDeployResult } from '../install/topod-remote-deploy'
-import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
-import {
-  withActivatedVersion,
-  type TopodActivationRecord,
-  type TopodStateSnapshot
-} from './topod-activation-record'
+import { withActivatedVersion } from './topod-activation-record'
 import {
   readTopodActivationRecord,
   writeTopodActivationRecord
 } from './topod-activation-record-store'
 import { launchAndJudgeTopodSlot } from './topod-candidate-launch-verdict'
-import { planTopodUpdate } from './topod-update-plan'
+import { recountLostInProcessCount } from './topod-update-plan'
 import {
-  type TopodTerminalCensus,
-  UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/topod-terminal-census'
+  asksCandidateForLiveDaemons,
+  awaitsCandidateDaemonProbe,
+  censusForLockedRecord,
+  countedLockedRecord,
+  topodUpdatePlanner,
+  type TopodUpdatePlan
+} from './topod-activation-census'
 import { runFencedStop } from './topod-fenced-stop'
-import {
-  censusNeedsHostDaemonProtocols,
-  CURRENT_TOPOD_DAEMON_PROTOCOL
-} from './topod-daemon-protocol-crossing'
 import { TOPOD_LOG_FILENAME } from '../install/topod-remote-host-support'
-import { topodSnapshotFailureReason } from '../host-state/topod-state-snapshot-space'
 import {
   TOPOD_SNAPSHOT_SPACE_INSUFFICIENT_CODE,
-  topodSnapshotRoomRefusal,
-  topodSnapshotsRoot
+  topodSnapshotRoomRefusal
 } from '../host-state/topod-snapshot-room'
-import {
-  captureTopodStateSnapshotCommand,
-  topodSnapshotDirName,
-  parseTopodSnapshotCapture
-} from '../host-state/topod-state-snapshot'
+import { topodSnapshotDirName } from '../host-state/topod-state-snapshot'
+import { captureTopodActivationSnapshot } from './topod-activation-snapshot-capture'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { computeLocalTopodBuildHash } from '../install/topod-local-build-hash'
 import { preflightTopodCandidate } from './topod-candidate-preflight'
@@ -48,44 +38,24 @@ import {
 } from './topod-activation-transaction-transitions'
 import { writeTopodActivationTransaction } from './topod-activation-transaction-store'
 import { execTopodRemoteOr, withoutAbortSignal } from '../install/topod-remote-runtime-control'
-import { execTopodStateMutationOr } from '../host-state/topod-state-mutation-exec'
 import {
   initialTopodActivationAdmissionCommand,
   parseInitialTopodActivationAdmission
 } from './topod-initial-activation-admission'
+import { topodSlotDir, type TopodSlotIdentity } from './topod-recovery-slot'
 import {
-  topodSlotDir,
-  resolveTopodSlotIdentity,
-  type TopodSlotIdentity
-} from './topod-recovery-slot'
-import { topodSnapshotPath } from './topod-incumbent-recovery'
-import {
+  resolveTransactionIncumbent,
   restartAfterSnapshotFailure,
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './topod-transaction-incumbent'
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
-import { topodCandidateLaunchFailureCode } from '../../topod/topod-host-unavailable'
-import { errorMessage } from '../../../shared/error-message'
+import { topodCandidateLaunchFailureCode } from '../../topod/diagnostics/topod-host-unavailable'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 type Outcome = Extract<TopodDeployResult, { outcome: 'installed-not-activated' }>
 
 export const TOPOD_ACTIVATION_POLICY_REFUSED_CODE = 'topod_activation_policy_refused'
-
-function countedLockedRecord(options: TopodDeployOptions, record: TopodActivationRecord): boolean {
-  const counted = options.censusRecord
-  return (
-    !counted || (counted.active === record.active && counted.activatedAt === record.activatedAt)
-  )
-}
-
-/** A census of another incumbent cannot authorize stopping this one. */
-function censusForLockedRecord(
-  options: TopodDeployOptions,
-  record: TopodActivationRecord
-): TopodTerminalCensus {
-  return countedLockedRecord(options, record) ? options.census : UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-}
 
 export async function activateInstalledTopod(
   options: TopodDeployOptions & { localTopodDir: string },
@@ -94,26 +64,15 @@ export async function activateInstalledTopod(
   lock: TopodActivationLockControl
 ): Promise<TopodDeployResult> {
   const now = options.now ?? ((): Date => new Date())
-  const notActivated = (code: string, reason: string, startCheckFailed?: true): Outcome => ({
-    outcome: 'installed-not-activated',
-    fullVersion,
-    code,
-    reason,
-    ...(startCheckFailed ? { startCheckFailed } : {})
-  })
+  const notActivated = (
+    code: string,
+    reason: string,
+    extra: { startCheckFailed?: true; forceable?: true } = {}
+  ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
+  const deferred = (defer: Extract<TopodUpdatePlan, { action: 'defer' }>): Outcome =>
+    notActivated(defer.code, defer.reason, defer.forceable ? { forceable: true } : {})
   const record = await readTopodActivationRecord(options)
-  const planFor = (
-    census: TopodTerminalCensus,
-    hostDaemonProtocols?: readonly number[]
-  ): ReturnType<typeof planTopodUpdate> =>
-    planTopodUpdate({
-      record,
-      candidateVersion: fullVersion,
-      census,
-      candidateDaemonProtocol: CURRENT_TOPOD_DAEMON_PROTOCOL,
-      ...(hostDaemonProtocols ? { hostDaemonProtocols } : {}),
-      ...(options.force !== undefined ? { force: options.force } : {})
-    })
+  const planFor = topodUpdatePlanner(record, fullVersion, options.force)
   const census = censusForLockedRecord(options, record)
   let plan = planFor(census)
   if (plan.action === 'noop') {
@@ -123,41 +82,49 @@ export async function activateInstalledTopod(
   if (refusal) {
     return notActivated(TOPOD_ACTIVATION_POLICY_REFUSED_CODE, refusal)
   }
-  // Hosts predating the census protocol set cannot name mixed generations; the candidate can.
-  const asksCandidate = censusNeedsHostDaemonProtocols(census)
-  if (
-    plan.action === 'defer' &&
-    !(asksCandidate && plan.code === 'topod_update_daemon_protocol_unverifiable')
-  ) {
-    return notActivated(plan.code, plan.reason)
+  // Read the candidate's identity before any stop: a bundle without the Node launcher
+  // (e.g. a standalone Bun build) must refuse here, while the incumbent still serves.
+  let candidateBuildHash: string
+  try {
+    candidateBuildHash = computeLocalTopodBuildHash(options.localTopodDir)
+  } catch (error) {
+    return notActivated(
+      'topod_candidate_identity_unreadable',
+      `The ${fullVersion} bundle at ${options.localTopodDir} has no readable launcher to prove ` +
+        `which build a launch serves: ${errorMessage(error)} Nothing was stopped.`,
+      { startCheckFailed: true }
+    )
+  }
+  const asksCandidate = asksCandidateForLiveDaemons(census, options.force)
+  if (plan.action === 'defer' && !awaitsCandidateDaemonProbe(census, plan, asksCandidate)) {
+    return deferred(plan)
   }
   const preflight = await preflightTopodCandidate(
     { ...options, remoteInstallDir: remoteDir, fullVersion },
     asksCandidate
   )
   if ('failure' in preflight) {
-    return notActivated('topod_candidate_preflight_failed', preflight.failure, true)
+    return notActivated(preflight.code, preflight.failure, { startCheckFailed: true })
   }
   const { hostDaemonProtocols } = preflight
   plan = planFor(census, hostDaemonProtocols)
   if (plan.action === 'defer') {
-    return notActivated(plan.code, plan.reason)
+    return deferred(plan)
   }
 
+  // Proven not running and unstartable (#52171): it is never relaunched here, so its hash is not needed.
+  let leaveStopped = census.incumbentStopped === true
   let incumbent: TopodSlotIdentity | null = null
   if (record.active) {
-    try {
-      incumbent = await resolveTopodSlotIdentity(options, record.active)
-    } catch (error) {
-      if (isUnconfirmedSshCommandTermination(error)) {
-        throw error
-      }
+    const resolved = await resolveTransactionIncumbent(options, record.active, leaveStopped)
+    if ('unverified' in resolved) {
       return notActivated(
         'topod_incumbent_identity_unverifiable',
         `The active topod ${record.active} build identity could not be verified before ` +
-          `stopping it: ${errorMessage(error)} Nothing was stopped.`
+          `stopping it: ${resolved.unverified} Nothing was stopped.`
       )
     }
+    incumbent = resolved
   } else {
     const admission = parseInitialTopodActivationAdmission(
       await execTopodRemoteOr(
@@ -205,8 +172,9 @@ export async function activateInstalledTopod(
       releaseIncumbentAdmission: options.releaseIncumbentAdmission,
       now: () => now().getTime(),
       refuse: (recounted) => {
-        const plan = planFor(recounted, hostDaemonProtocols)
-        return plan.action === 'defer' ? notActivated(plan.code, plan.reason) : null
+        const plan =
+          recountLostInProcessCount(census, recounted) ?? planFor(recounted, hostDaemonProtocols)
+        return plan.action === 'defer' ? deferred(plan) : null
       },
       prepare: () => writeTopodActivationTransaction(options, transaction),
       stale: () =>
@@ -217,7 +185,16 @@ export async function activateInstalledTopod(
         ),
       stop: () => {
         beginMutating()
-        return stopTransactionIncumbent(options, incumbent, lock)
+        // A stop that signalled a live process proves the incumbent was serving after all.
+        return stopTransactionIncumbent(
+          options,
+          incumbent,
+          lock,
+          () => {
+            leaveStopped = false
+          },
+          remoteDir
+        )
       },
       stopMayHaveBeenSent: (unstopped) => unstopped === null || unstopped.stopMayBeUnderway
     })
@@ -239,27 +216,11 @@ export async function activateInstalledTopod(
   transaction = withTopodActivationIncumbentStopped(transaction, now())
   await writeTopodActivationTransaction(options, transaction)
 
-  // Wait for confirmed exit before snapshotting; a live SQLite WAL is not a backup boundary.
-  const snapshotDir = topodSnapshotPath(options, transaction.snapshot.dirName)
-  const captureOutput = await execTopodStateMutationOr(
-    options,
-    captureTopodStateSnapshotCommand(
-      options.host,
-      options.userDataDir,
-      snapshotDir,
-      topodRemoteBaseDir(options.host, options.remoteHome),
-      {
-        snapshotsRoot: topodSnapshotsRoot(options),
-        keep: [transaction.snapshot.dirName, ...(record.snapshot ? [record.snapshot.dirName] : [])]
-      }
-    ),
-    'FAILED'
-  )
-  const capture = parseTopodSnapshotCapture(captureOutput)
-  if (capture === 'failed') {
-    const reason = topodSnapshotFailureReason(captureOutput)
+  const captured = await captureTopodActivationSnapshot(options, transaction, record)
+  if (captured.state === 'failed') {
+    const { reason } = captured
     const restarted = incumbent
-      ? ` The incumbent was stopped before snapshotting; ${await restartAfterSnapshotFailure(options, incumbent, lock)}`
+      ? ` The incumbent was stopped before snapshotting; ${await restartAfterSnapshotFailure(options, incumbent, lock, leaveStopped)}`
       : ''
     throw new Error(
       `Could not snapshot ${options.userDataDir} before activating ${fullVersion}` +
@@ -269,22 +230,14 @@ export async function activateInstalledTopod(
         `then reconnect.${restarted}`
     )
   }
-  const snapshot: TopodStateSnapshot | null =
-    capture === 'captured'
-      ? {
-          dirName: transaction.snapshot.dirName,
-          takenBeforeVersion: fullVersion,
-          readableByVersion: record.active,
-          takenAt: startedAt.toISOString()
-        }
-      : null
-  transaction = withTopodActivationSnapshot(transaction, capture, now())
+  const { snapshot } = captured
+  transaction = withTopodActivationSnapshot(transaction, captured.state, now())
   await writeTopodActivationTransaction(options, transaction)
 
   const { verdict, launchError } = await launchAndJudgeTopodSlot(options, {
     remoteInstallDir: remoteDir,
     fullVersion,
-    buildHash: computeLocalTopodBuildHash(options.localTopodDir)
+    buildHash: candidateBuildHash
   })
   if (verdict.decision === 'reject') {
     const [code, reason] =
@@ -299,12 +252,15 @@ export async function activateInstalledTopod(
       launchedVersion: transaction.candidateVersion,
       transactionStartedAt: transaction.startedAt,
       incumbent,
-      restoreState: transaction.snapshot
+      restoreState: transaction.snapshot,
+      leaveIncumbentStopped: leaveStopped
     })
     const located =
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, TOPOD_LOG_FILENAME)}. ${restored}`
-    return notActivated(code, await withTopodLogTail(options, remoteDir, located), true)
+    return notActivated(code, await withTopodLogTail(options, remoteDir, located), {
+      startCheckFailed: true
+    })
   }
 
   const recordAfter = withActivatedVersion(record, fullVersion, snapshot, now(), options.appVersion)

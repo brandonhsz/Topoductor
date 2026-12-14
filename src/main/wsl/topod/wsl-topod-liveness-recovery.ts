@@ -1,6 +1,11 @@
 /** C4 recovery uses bounded relaunch backoff, then census before publishing terminal verdicts. Recovery is never a user action, so it needs a confirmed-running distro and never boots one (E9). */
-import type { TopodTerminalCensus } from '../../../shared/topod-terminal-census'
-import { wslHostStatusDetailText } from '../../../shared/wsl-host-failure-copy'
+import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
+import {
+  TopodManagedIdentityError,
+  TopodManagedPairingRejectedError
+} from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
+import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { wslHostStatusDetailText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslTopodConnection } from './wsl-topod-connection-types'
@@ -86,6 +91,16 @@ export async function recoverWslTopod(
         error instanceof Error ? error.message : error
       )
       if (!context.current()) {
+        return null
+      }
+      // Provably final (unsupported distro, changed account, sealed refusals); an unclassified `foreign` answer may be a restart, so it backs off.
+      if (
+        error instanceof TopodHostUnsupportedError ||
+        error instanceof TopodManagedPairingRejectedError ||
+        (error instanceof TopodManagedIdentityError &&
+          (error.sealed || error.kind === 'replaced-server'))
+      ) {
+        context.publish({ state: 'failed', reason: error.message, terminals })
         return null
       }
     }

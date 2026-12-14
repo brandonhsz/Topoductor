@@ -1,5 +1,5 @@
 import { CircleHelp, Settings } from 'lucide-react'
-import type { UpdateStatus } from '../../../../shared/update-status-types'
+import type { UpdateStatus } from '../../../../shared/updater/update-status-types'
 import { defineFixture } from '../../component-fixtures/component-fixture'
 import { Button } from '@/components/ui/button'
 import { SidebarUpdateButton } from './SidebarUpdateButton'

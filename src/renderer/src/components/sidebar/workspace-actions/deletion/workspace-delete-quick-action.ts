@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react'
-import { addAppKeyListener, removeAppKeyListener } from '@/lib/app-keyboard-router'
+import { addAppKeyListener, removeAppKeyListener } from '@/lib/keyboard/app-keyboard-router'
 
 let deleteModifierPressed = false
 let listenersInstalled = false
@@ -94,6 +94,13 @@ export function canShowWorkspaceDeleteQuickAction(args: {
   deleteModifierPressed: boolean
   isDeleting: boolean
   isMainWorktree: boolean
+  isRuntimeUnreachable: boolean
 }): boolean {
-  return args.deleteModifierPressed && !args.isDeleting && !args.isMainWorktree
+  // Why: an unreachable paired host cannot delete, and its placeholder rows never report a main worktree.
+  return (
+    args.deleteModifierPressed &&
+    !args.isDeleting &&
+    !args.isMainWorktree &&
+    !args.isRuntimeUnreachable
+  )
 }

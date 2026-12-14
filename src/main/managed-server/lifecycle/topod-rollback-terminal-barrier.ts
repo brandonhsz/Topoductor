@@ -5,7 +5,7 @@ import {
 } from './topod-managed-remote-stop'
 import { settleTopodDecommissionStop } from './topod-decommission-stop'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
-import type { TopodManagedStopContext } from '../../../shared/topod-stop-request'
+import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 type TopodRollbackBarrier =
   | { state: 'retired' }
@@ -33,15 +33,10 @@ export async function readTopodRollbackBarrierTarget(
 
 export async function stopIncumbentBehindTerminalBarrier(
   options: TopodSlotOptions,
-  transactionId: string,
-  context: TopodManagedStopContext
+  request: TopodManagedStopRequest,
+  stillFenced: () => boolean
 ): Promise<TopodRollbackBarrier> {
-  const settlement = await settleTopodDecommissionStop(options, {
-    schemaVersion: 1,
-    transactionId,
-    ...context,
-    retireIdleDaemon: true
-  })
+  const settlement = await settleTopodDecommissionStop(options, request, stillFenced)
   if (settlement.state === 'withdrawn' || settlement.state === 'unsettled') {
     return { state: settlement.state, reason: settlement.reason }
   }
@@ -51,7 +46,7 @@ export async function stopIncumbentBehindTerminalBarrier(
   return {
     state: 'unproven',
     reason:
-      `topod ${context.version} stopped, but its terminal daemon reported ` +
+      `topod ${request.version} stopped, but its terminal daemon reported ` +
       `${settlement.retirement} work at the stop, so the older snapshot was not restored.`
   }
 }

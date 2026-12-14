@@ -1,13 +1,16 @@
+import type { z } from 'zod'
 import { createNotificationStreamFilter } from './notification-stream-policy'
 import { defineStreamingMethod, defineMethod, type RpcContext } from '../../core'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import {
   NotificationGetMissedSinceParams,
+  NotificationPushCoverageParams,
   NotificationRegisterPushParams,
+  NotificationRegisterWebPushParams,
   NotificationReportDesktopPresenceParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
-} from '../../../../../shared/rpc-contract/notifications-params'
+} from '../../../../../shared/rpc-contract/notifications/notifications-params'
 
 // Use a per-process counter so same-millisecond subscriptions cannot collide.
 let notificationsSubscriptionSeq = 0
@@ -31,11 +34,27 @@ export function reportDesktopPresence(
   return { recorded: true }
 }
 
+type PushCoverageContext = Pick<RpcContext, 'clientKind'> & {
+  runtime: Pick<TopoRuntimeService, 'coveredMobilePushTokenDigests'>
+}
+
+/** A mirroring desktop skips the phones this host already pushed; a phone of its own still gets the alert. */
+export async function pushCoverage(
+  params: z.infer<typeof NotificationPushCoverageParams>,
+  { runtime, clientKind }: PushCoverageContext
+): Promise<{ coveredTokenDigests: string[] }> {
+  return {
+    coveredTokenDigests:
+      clientKind === 'runtime' ? await runtime.coveredMobilePushTokenDigests(params) : []
+  }
+}
+
 // Legacy callers retain filtered socket alerts; push clients opt into the full event stream.
 export const NOTIFICATION_METHODS = [
   defineStreamingMethod({
     name: 'notifications.subscribe',
     permission: 'workspace',
+    share: 'not-shared',
     params: NotificationsSubscribeParams,
     handler: async (params, { runtime, connectionId }, emit) => {
       const shouldEmit = createNotificationStreamFilter(params?.includeDesktopSuppressed)
@@ -67,6 +86,7 @@ export const NOTIFICATION_METHODS = [
   defineMethod({
     name: 'notifications.unsubscribe',
     permission: 'workspace',
+    share: 'not-shared',
     params: NotificationUnsubscribeParams,
     handler: async (params, { runtime }) => {
       runtime.cleanupSubscription(params.subscriptionId)
@@ -76,6 +96,7 @@ export const NOTIFICATION_METHODS = [
   defineMethod({
     name: 'notifications.getMissedSince',
     permission: 'workspace',
+    share: 'not-shared',
     params: NotificationGetMissedSinceParams,
     // Runtime sequence/epoch is authoritative for notifications missed while the socket was reaped.
     handler: async (params, { runtime }) => {
@@ -94,12 +115,21 @@ export const NOTIFICATION_METHODS = [
   defineMethod({
     name: 'notifications.reportDesktopPresence',
     permission: 'workspace',
+    share: 'not-shared',
     params: NotificationReportDesktopPresenceParams,
     handler: async (params, context) => reportDesktopPresence(params, context)
   }),
   defineMethod({
+    name: 'notifications.pushCoverage',
+    permission: 'workspace',
+    share: 'not-shared',
+    params: NotificationPushCoverageParams,
+    handler: async (params, context) => pushCoverage(params, context)
+  }),
+  defineMethod({
     name: 'notifications.registerPush',
     permission: 'pairing-admin',
+    share: 'not-shared',
     params: NotificationRegisterPushParams,
     // Register only the transport-proven revocable mobile device; CLI/in-process callers have no device identity.
     handler: async (params, { runtime, clientKind, pairedDeviceId }) => {
@@ -111,8 +141,32 @@ export const NOTIFICATION_METHODS = [
     }
   }),
   defineMethod({
+    name: 'notifications.registerWebPush',
+    permission: 'device-self',
+    share: 'not-shared',
+    params: NotificationRegisterWebPushParams,
+    // Register only the transport-proven browser tab itself; only its own paired tunnel connection
+    // may key a web push subscription on it, mirroring registerPush's mobile-only admission.
+    handler: async (params, { runtime, callerScope, pairedDeviceId }) => {
+      if (callerScope?.kind !== 'runtime-paired' || !callerScope.browser || !pairedDeviceId) {
+        return { registered: false, reason: 'not_browser' }
+      }
+      // The gateway's platform:'web' row holds the subscription JSON-encoded in the same `token`
+      // string column every other platform uses (cloud/packages/push-contract's WebPushSubscriptionSchema).
+      const token = JSON.stringify({ endpoint: params.endpoint, keys: params.keys })
+      // The paired identity is spread last so no parameter can ever override it.
+      return await runtime.registerMobilePushDevice({
+        deviceId: pairedDeviceId,
+        platform: 'web',
+        token,
+        filter: params.filter
+      })
+    }
+  }),
+  defineMethod({
     name: 'notifications.testPush',
     permission: 'pairing-admin',
+    share: 'not-shared',
     params: null,
     handler: async (_params, { runtime, clientKind, pairedDeviceId }) => {
       if (clientKind !== 'mobile' || !pairedDeviceId) {
@@ -124,6 +178,7 @@ export const NOTIFICATION_METHODS = [
   defineMethod({
     name: 'notifications.unregisterPush',
     permission: 'pairing-admin',
+    share: 'not-shared',
     params: null,
     // Durable gateway deletion lets unregister succeed even while the gateway is offline.
     handler: async (_params, { runtime, clientKind, pairedDeviceId }) => {

@@ -26,7 +26,7 @@ import type { Slider } from '@/components/ui/slider'
 import { FanControlStatusSegment } from './FanControlStatusSegment'
 
 const chrome = vi.hoisted(() => ({ pairedWeb: false }))
-vi.mock('@/lib/desktop-window-chrome', async (importOriginal) => ({
+vi.mock('@/app-shell/chrome/desktop-window-chrome', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
   isPairedWebClientWindow: () => chrome.pairedWeb
 }))
@@ -190,7 +190,7 @@ function stubApi(initial: FanControlStatus, setResult?: FanControlSetResult): Ap
 async function mount(): Promise<ReturnType<typeof render>> {
   let view!: ReturnType<typeof render>
   await act(async () => {
-    view = render(<FanControlStatusSegment iconOnly={false} />)
+    view = render(<FanControlStatusSegment />)
   })
   return view
 }

@@ -1,4 +1,4 @@
-import type { TopodManagedDeferral } from '../../../shared/topod-managed-runtime'
+import type { TopodManagedDeferral } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
 
 type RecordedDeferral = TopodManagedDeferral & { deferredAt: string }

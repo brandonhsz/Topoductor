@@ -68,6 +68,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.start',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessStartParams,
     handler: async (params, { runtime }): Promise<HarnessStartResult> => {
       const service = requireService()
@@ -75,7 +76,9 @@ export const HARNESS_METHODS = [
       if (!worktreeId) {
         throw new Error('harness_no_workspace: run it inside a workspace chat or pass --worktree')
       }
-      if (await service.findChatRun({ sessionId: params.sessionId ?? null, worktreeId })) {
+      // A run Topo's quit interrupted never blocks a new one, and is not resumed by starting one.
+      const caller = { sessionId: params.sessionId ?? null, worktreeId }
+      if (await service.findChatRun(caller, { resumeInterrupted: false })) {
         throw new Error('harness_run_active: this workspace already drives a Harness flow')
       }
       const flow = await getHarnessFlow(params.flowId)
@@ -100,6 +103,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.guard',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessGuardParams,
     handler: async (params, { runtime }): Promise<{ reason: string | null }> => {
       const worktreeId = await callerWorkspace(runtime, params)
@@ -111,6 +115,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.status',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessStatusParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> =>
       harnessChatStatus((await callerRun(runtime, params)).run)
@@ -118,6 +123,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.complete',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessCompleteParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> => {
       const { service, run } = await callerRun(runtime, params)
@@ -141,6 +147,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.wait',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessWaitParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> => {
       const { service, run } = await callerRun(runtime, params)
@@ -155,6 +162,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.answer',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessAnswerParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> => {
       const { service, run } = await callerRun(runtime, params)
@@ -173,6 +181,7 @@ export const HARNESS_METHODS = [
   defineMethod({
     name: 'harness.subagentResult',
     permission: 'workspace',
+    share: 'not-shared',
     params: HarnessSubagentResultParams,
     handler: async (params, { runtime }): Promise<HarnessSubagentResult> => {
       const { service, run } = await callerRun(runtime, params)

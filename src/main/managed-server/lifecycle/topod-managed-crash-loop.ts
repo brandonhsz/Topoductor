@@ -1,7 +1,7 @@
 // Stop waking a managed topod that keeps dying; an explicit Connect re-arms automatic starts.
-import { TopodUnexpectedExitSchema } from '../../../shared/topod-unexpected-exit'
+import { TopodUnexpectedExitSchema } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import type { TopodHealth } from '../../topod/topod-health'
+import type { TopodHealth } from '../../topod/diagnostics/topod-health'
 import {
   isTopodLaunchFailure,
   topodLaunchFailureRanProcess
@@ -13,8 +13,8 @@ import { readTopodActivationRecord } from '../activation/topod-activation-record
 import { TOPOD_LOG_FILENAME } from '../install/topod-remote-host-support'
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
 import { readBoundedTopodRemoteRecord } from '../install/topod-remote-record-file'
-import { TOPOD_LOCK_FILE_NAME } from '../../topod/topod-instance-lock'
-import { MAX_TOPOD_LOCK_BYTES } from '../../topod/topod-instance-lock-reclaim'
+import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
+import { MAX_TOPOD_LOCK_BYTES } from '../../topod/instance-lock/topod-instance-lock-reclaim'
 import { ManagedTopodEventWindow } from './topod-managed-event-window'
 import { wakeStoppedManagedTopod } from './topod-managed-wake'
 

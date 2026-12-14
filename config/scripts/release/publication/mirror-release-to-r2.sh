@@ -1,36 +1,37 @@
 #!/usr/bin/env bash
 # Needs bash 4+ (mapfile); on macOS use Homebrew bash.
-# Mirror Topo release assets from GitHub Releases to the public R2 bucket
-# served at https://downloads.onorca.dev. onorca.dev's "Download started" page
+# Mirror Orca release assets from GitHub Releases to the public R2 bucket
+# served at https://downloads.orca.dev. orca.dev's "Download started" page
 # offers these as an opt-in "mirror link" for when GitHub returns 5xx.
 # Run by .github/workflows/release-mirror-r2.yml after each published release.
 #
 # Usage:
 #   mirror-release-to-r2.sh                 # latest desktop release, website assets
 #   mirror-release-to-r2.sh v1.4.254        # a specific desktop tag
-#   mirror-release-to-r2.sh mobile-android-v0.0.64 app-release.apk
+#   mirror-release-to-r2.sh android-v0.0.65 app-release.apk
 #   ALL_ASSETS=1 mirror-release-to-r2.sh    # every asset except sourcemaps
 #
 # Layout written to the bucket:
 #   releases/<tag>/<asset>       immutable, versioned copy
 #   latest/<asset>               stable desktop tags (vX.Y.Z) only — what the mirror link points at
-#   android/latest/<asset>       mobile-android-v* tags only
+#   android/latest/<asset>       android-v* tags (dev.orca.app) only
 #   latest/release.json          {tag, mirroredAt, assets[]} for the desktop alias
 #
 # Requires: gh (authenticated), curl, jq, and an uploader:
 #   - aws CLI + R2 S3 keys (R2_ACCESS_KEY_ID / R2_SECRET_ACCESS_KEY): preferred,
 #     multipart uploads, no size limit. Create keys in Cloudflare dashboard →
-#     R2 → Manage API tokens (Object Read & Write on topo-downloads).
+#     R2 → Manage API tokens (Object Read & Write on orca-downloads).
 #   - otherwise wrangler (authenticated), which caps each file at 300 MiB.
 # Downloads are retried aggressively and resumed, and every file is checked
 # against the size and sha256 digest GitHub reports before upload.
 
 set -euo pipefail
 
-REPO="${REPO:-brandonhsz/Topoductor}"
-BUCKET="${BUCKET:-topo-downloads}"
-PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.onorca.dev}"
-WEBSITE_ASSETS=(topo-macos-arm64.dmg topo-macos-x64.dmg topo-windows-setup.exe topo-linux.AppImage)
+SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="${REPO:-stablyai/orca}"
+BUCKET="${BUCKET:-orca-downloads}"
+PUBLIC_BASE="${PUBLIC_BASE:-https://downloads.orca.dev}"
+WEBSITE_ASSETS=(orca-macos-arm64.dmg orca-macos-x64.dmg orca-windows-setup.exe orca-windows-setup-arm64.exe orca-linux.AppImage)
 CLOUDFLARE_ACCOUNT_ID="${CLOUDFLARE_ACCOUNT_ID:-57e6ddd3bb755dbf8e8dc7ff557e9014}"
 R2_ENDPOINT="https://$CLOUDFLARE_ACCOUNT_ID.r2.cloudflarestorage.com"
 # wrangler r2 object put caps single uploads at 300 MiB; the S3 path has no such cap.
@@ -71,7 +72,7 @@ RELEASE_JSON="$(retry 10 gh api "repos/$REPO/releases/tags/$TAG")"
 
 if (( ${#REQUESTED_ASSETS[@]} == 0 )); then
   if [[ "${ALL_ASSETS:-0}" == "1" ]]; then
-    mapfile -t REQUESTED_ASSETS < <(jq -r '.assets[].name | select(startswith("topo-sourcemaps") | not)' <<<"$RELEASE_JSON")
+    mapfile -t REQUESTED_ASSETS < <(jq -r '.assets[].name | select(startswith("orca-sourcemaps") | not)' <<<"$RELEASE_JSON")
   elif [[ "$TAG" == v* ]]; then
     REQUESTED_ASSETS=("${WEBSITE_ASSETS[@]}")
   else
@@ -82,13 +83,13 @@ fi
 # Why: GitHub's /releases/latest skips RCs, so an RC must never move latest/.
 if [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
   ALIAS_PREFIX="latest"
-elif [[ "$TAG" == mobile-android-v* ]]; then
+elif [[ "$TAG" == android-v* ]]; then
   ALIAS_PREFIX="android/latest"
 else
   ALIAS_PREFIX=""
 fi
 
-WORK_DIR="${WORK_DIR:-${TMPDIR:-/tmp}/topo-release-mirror/$TAG}"
+WORK_DIR="${WORK_DIR:-${TMPDIR:-/tmp}/orca-release-mirror/$TAG}"
 mkdir -p "$WORK_DIR"
 log "working dir: $WORK_DIR"
 
@@ -147,8 +148,24 @@ upload() {
   log "uploaded $PUBLIC_BASE/$key"
 }
 
-MIRRORED=()
-for name in "${REQUESTED_ASSETS[@]}"; do
+copy_alias() {
+  local file="$1" src_key="$2" dst_key="$3" cache="$4" type="$5"
+  local disposition
+  disposition="attachment; filename=\"$(basename "$file")\""
+  if [[ "$UPLOADER" == "s3" ]]; then
+    # Server-side copy in R2 avoids uploading every multi-hundred-MB installer twice.
+    retry 5 aws s3 cp "s3://$BUCKET/$src_key" "s3://$BUCKET/$dst_key" --endpoint-url "$R2_ENDPOINT" \
+      --metadata-directive REPLACE --content-type "$type" --cache-control "$cache" \
+      --content-disposition "$disposition" --only-show-errors
+    log "copied $PUBLIC_BASE/$dst_key"
+  else
+    upload "$file" "$dst_key" "$cache" "$type"
+  fi
+}
+
+ensure_downloaded_asset() {
+  local name="$1"
+  local asset size digest url out
   asset="$(jq -c --arg n "$name" '.assets[] | select(.name == $n)' <<<"$RELEASE_JSON")"
   if [[ -z "$asset" ]]; then log "asset not in $TAG: $name"; exit 1; fi
   size="$(jq -r .size <<<"$asset")"
@@ -167,12 +184,35 @@ for name in "${REQUESTED_ASSETS[@]}"; do
     log "downloading $name ($size bytes)"
     retry 10 download "$url" "$out" "$size" "$digest"
   fi
+}
+
+ARM64_TRIPLE_VERIFIED=0
+verify_windows_arm64_triple() {
+  if [[ "$ARM64_TRIPLE_VERIFIED" == "1" || "$TAG" != v* ]]; then
+    return 0
+  fi
+  ensure_downloaded_asset "latest-arm64.yml"
+  ensure_downloaded_asset "orca-windows-setup-arm64.exe.blockmap"
+  # Accept carried-forward Windows ARM64 sets whose manifest version is older than $TAG,
+  # while proving latest-arm64.yml, installer exe, and blockmap belong together.
+  node "$SCRIPT_DIR/windows-arm64-carry-forward.mjs" verify-local "$TAG" "$WORK_DIR" >&2
+  ARM64_TRIPLE_VERIFIED=1
+}
+
+MIRRORED=()
+for name in "${REQUESTED_ASSETS[@]}"; do
+  ensure_downloaded_asset "$name"
+  out="$WORK_DIR/$name"
+
+  if [[ "$name" == "orca-windows-setup-arm64.exe" ]]; then
+    verify_windows_arm64_triple
+  fi
 
   type="$(content_type_for "$name")"
   upload "$out" "releases/$TAG/$name" "public, max-age=31536000, immutable" "$type"
   if [[ -n "$ALIAS_PREFIX" ]]; then
     # Short TTL so the alias moves to the next release quickly.
-    upload "$out" "$ALIAS_PREFIX/$name" "public, max-age=300" "$type"
+    copy_alias "$out" "releases/$TAG/$name" "$ALIAS_PREFIX/$name" "public, max-age=300" "$type"
   fi
   MIRRORED+=("$name")
 done

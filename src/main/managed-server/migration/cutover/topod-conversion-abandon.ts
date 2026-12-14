@@ -9,7 +9,7 @@ import {
   type TopodMigrationCutoverContext,
   type TopodMigrationDestinationCatalog
 } from './topod-migration-cutover-coordinator'
-import { findTopodMigrationSourceCutoverForTarget } from '../../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+import { findTopodMigrationSourceCutoverForTarget } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import {
   releaseTopodMigrationFence,
   releaseUndeployedMigrationFence
@@ -27,9 +27,9 @@ export async function abandonTopodConversion(args: {
   if (!cutover || cutover.supersedesMigrationId) {
     return 'none'
   }
-  const isRegistered = (id: string): boolean =>
-    listEnvironments(args.userDataPath).some((entry) => entry.id === id)
-  const environment = listEnvironments(args.userDataPath).find(
+  const isRegistered = async (id: string): Promise<boolean> =>
+    (await listEnvironments(args.userDataPath)).some((entry) => entry.id === id)
+  const environment = (await listEnvironments(args.userDataPath)).find(
     (entry) => entry.id === cutover.destinationEnvironmentId
   )
   if (!environment) {
@@ -39,7 +39,7 @@ export async function abandonTopodConversion(args: {
   const context = { ...args, destination: args.destinationFor(environment) }
   return abortTopodMigrationCutover(context, cutover.migrationId, async (aborted) => {
     await closeTopodManagedTunnel(environment.id).catch(() => undefined)
-    removeManagedTopodEnvironment(args.userDataPath, environment.id)
+    await removeManagedTopodEnvironment(args.userDataPath, environment.id)
     await releaseTopodMigrationFence(context, aborted)
   })
 }

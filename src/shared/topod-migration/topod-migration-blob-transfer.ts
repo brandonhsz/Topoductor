@@ -1,6 +1,7 @@
 /** Opaque migration blobs travel beside the signed catalog. Gate each kind by its destination capability:
  * older destinations drop unknown kinds, so clients must refuse before staging. */
 import { z } from 'zod'
+import { lazyZodSchema } from '../schema/lazy-zod-schema'
 import {
   TOPOD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
   TopodMigrationChunkBase64Schema,
@@ -10,7 +11,7 @@ import {
 } from './topod-migration-scrollback'
 import { requiredRecord } from './topod-migration-dormant-value-validation'
 import { assertUniqueKeys } from './topod-migration-manifest-fields'
-import { TOPOD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY } from '../topod-runtime-capabilities'
+import { TOPOD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY } from '../remote-runtime/protocol/topod-runtime-capabilities'
 
 export const TOPOD_MIGRATION_BLOB_KINDS = [
   'terminal-restore-hints',
@@ -90,34 +91,38 @@ export const TOPOD_MIGRATION_DESTINATION_BLOB_KIND_UNSUPPORTED =
 // Windows refuses these as file names whatever the extension, so a key must never be one.
 const WINDOWS_RESERVED_FILE_NAME = /^(?:con|prn|aux|nul|com[0-9]|lpt[0-9])(?:\..*)?$/i
 
-export const TopodMigrationBlobDescriptorSchema = z
-  .object({
-    blobKind: z.enum(TOPOD_MIGRATION_BLOB_KINDS),
-    key: z.string().max(256),
-    sha256: TopodMigrationDigestSchema,
-    byteLength: z.number().int().min(1)
-  })
-  .superRefine((value, context) => {
-    const contract = TOPOD_MIGRATION_BLOB_KIND_CONTRACTS[value.blobKind]
-    if (!contract.key.test(value.key) || WINDOWS_RESERVED_FILE_NAME.test(value.key)) {
-      context.addIssue({
-        code: 'custom',
-        message: 'topod_migration_blob_key_invalid'
-      })
-    }
-    if (value.byteLength > contract.maxBytes) {
-      context.addIssue({ code: 'custom', message: 'topod_migration_blob_too_large' })
-    }
-  })
+export const TopodMigrationBlobDescriptorSchema = lazyZodSchema(() =>
+  z
+    .object({
+      blobKind: z.enum(TOPOD_MIGRATION_BLOB_KINDS),
+      key: z.string().max(256),
+      sha256: TopodMigrationDigestSchema,
+      byteLength: z.number().int().min(1)
+    })
+    .superRefine((value, context) => {
+      const contract = TOPOD_MIGRATION_BLOB_KIND_CONTRACTS[value.blobKind]
+      if (!contract.key.test(value.key) || WINDOWS_RESERVED_FILE_NAME.test(value.key)) {
+        context.addIssue({
+          code: 'custom',
+          message: 'topod_migration_blob_key_invalid'
+        })
+      }
+      if (value.byteLength > contract.maxBytes) {
+        context.addIssue({ code: 'custom', message: 'topod_migration_blob_too_large' })
+      }
+    })
+)
 
 // Not strict: an older host must ignore optional fields a newer client adds.
-export const TopodMigrationBlobChunkRequestSchema = z.object({
-  migrationId: TopodMigrationIdentitySchema,
-  manifestSha256: TopodMigrationDigestSchema,
-  blob: TopodMigrationBlobDescriptorSchema,
-  offset: z.number().int().nonnegative().max(MAX_TOPOD_MIGRATION_BLOB_TOTAL_BYTES),
-  bytesBase64: TopodMigrationChunkBase64Schema
-})
+export const TopodMigrationBlobChunkRequestSchema = lazyZodSchema(() =>
+  z.object({
+    migrationId: TopodMigrationIdentitySchema,
+    manifestSha256: TopodMigrationDigestSchema,
+    blob: TopodMigrationBlobDescriptorSchema,
+    offset: z.number().int().nonnegative().max(MAX_TOPOD_MIGRATION_BLOB_TOTAL_BYTES),
+    bytesBase64: TopodMigrationChunkBase64Schema
+  })
+)
 
 export type TopodMigrationBlobChunkRequest = z.infer<typeof TopodMigrationBlobChunkRequestSchema>
 

@@ -21,7 +21,7 @@ import {
   getTopodMigrationCatalogState,
   stageTopodMigrationCatalogDurably
 } from './topod-migration-catalog-import'
-import { TopoRuntimeWithResolveExitWaiters } from '../../terminal/wait/terminal-wait-settlements'
+import { TopoRuntimeWithTerminalTurnStops } from '../../terminal/stop/terminal-turn-stop-request'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 type MigrationStoreKey =
@@ -34,7 +34,7 @@ type MigrationStoreKey =
   | 'getTopodMigrationCatalogState'
   | 'flushPendingOrThrowAsync'
 
-export abstract class TopoRuntimeWithMigrationCatalog extends TopoRuntimeWithResolveExitWaiters {
+export abstract class TopoRuntimeWithMigrationCatalog extends TopoRuntimeWithTerminalTurnStops {
   async stageTopodMigrationCatalog(
     manifest: TopodMigrationManifest,
     options: { signal?: AbortSignal } = {}
@@ -148,8 +148,8 @@ export abstract class TopoRuntimeWithMigrationCatalog extends TopoRuntimeWithRes
   }
 
   override onPtyExit(
-    ...args: Parameters<TopoRuntimeWithResolveExitWaiters['onPtyExit']>
-  ): ReturnType<TopoRuntimeWithResolveExitWaiters['onPtyExit']> {
+    ...args: Parameters<TopoRuntimeWithTerminalTurnStops['onPtyExit']>
+  ): ReturnType<TopoRuntimeWithTerminalTurnStops['onPtyExit']> {
     const worktreeId = this.ptysById.get(args[0])?.worktreeId
     const result = super.onPtyExit(...args)
     if (worktreeId) {
@@ -166,7 +166,8 @@ export abstract class TopoRuntimeWithMigrationCatalog extends TopoRuntimeWithRes
 
   // Migrated history belongs here; same-id SSH twins never write it.
   private readonly migrationWorktreeHasLiveShells = (worktreeId: string): boolean =>
-    this.getLivePtyIdsForWorktree(worktreeId, undefined, { resolvedConnectionId: null }).size > 0
+    this.getLivePtyIdsForWorktree(worktreeId, 'every', undefined, { resolvedConnectionId: null })
+      .size > 0
 
   // Check the captured Store, not a potentially different virtual return.
   private requireMigrationStore(...methods: MigrationStoreKey[]): RuntimeStore {

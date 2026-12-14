@@ -1,15 +1,10 @@
 import { copyFileSync, lstatSync } from 'node:fs'
-import { createRequire } from 'node:module'
 import { join } from 'node:path'
-import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../src/shared/topod-artifacts.ts'
+import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import {
-  inspectWindowsProcessTreeAddon,
+  windowsProcessTreeAddonDefect,
   windowsProcessTreeAddonPath
 } from '../../native-build/windows/windows-process-tree-gyp-rebuild.mjs'
-
-const { PE_MACHINE, describePeMachine, readPeMachine } = createRequire(import.meta.url)(
-  '../../native-build/windows/windows-pe-machine.cjs'
-)
 
 export function stageTopodWindowsProcessTree(
   root,
@@ -34,15 +29,13 @@ export function stageTopodWindowsProcessTree(
       join(root, 'node_modules', '@vscode', 'windows-process-tree')
     )
   }
-  if (inspectWindowsProcessTreeAddon(source) !== 'clean') {
+  // Either source may predate a patch (an earlier .build output or package build); stage only a current one.
+  const defect = windowsProcessTreeAddonDefect(source, arch)
+  if (defect !== null) {
     throw new Error(
-      `Topod ${target} requires a patched process reader. On Windows, run: ` +
+      `Topod ${target} cannot stage the process reader at ${source}: ${defect}. On Windows, run: ` +
         `node config/scripts/native-build/windows/build-windows-process-tree-addon.mjs --arch=${arch}`
     )
-  }
-  const machine = readPeMachine(source)
-  if (machine !== PE_MACHINE[arch]) {
-    throw new Error(`Topod ${target} process reader has ${describePeMachine(machine)}`)
   }
   copyFileSync(source, join(outputDir, TOPOD_WINDOWS_PROCESS_TREE_FILENAME))
 }

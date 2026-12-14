@@ -2,7 +2,6 @@ import React from 'react'
 import { Github, Gitlab, LayoutGrid, List } from 'lucide-react'
 
 import { JiraIcon } from '@/components/icons/JiraIcon'
-import { AvenaPMIcon } from '@/components/icons/AvenaPMIcon'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
 import {
@@ -16,10 +15,10 @@ import {
   type LinearViewMode
 } from '../../../../shared/linear/issue-view-resume-state'
 import { getTaskPresetQuery } from '../../../../shared/work-items/task-preset-query'
-import type { GitLabMRInvolvement } from '../../../../shared/gitlab-types'
-import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/task-page-pr-chips'
+import type { GitLabMRInvolvement } from '../../../../shared/gitlab/gitlab-types'
+import type { GitHubPRStateChip, GitHubPRWhoChip } from './github/listing/task-page-pr-chips'
 import type { TaskProvider } from '../../../../shared/work-items/task-providers'
-import type { TaskViewPresetId } from '../../../../shared/ui-chrome-types'
+import type { TaskViewPresetId } from '../../../../shared/ui-chrome/ui-chrome-types'
 
 export type GitLabTaskFilter = 'opened' | 'merged' | 'closed' | 'all'
 export type GitLabIssueFilter = 'opened' | 'assigned-to-me'
@@ -145,11 +144,6 @@ export const getSourceOptions = createLocalizedCatalog((): SourceOption[] => [
     id: 'jira',
     label: translate('auto.components.TaskPage.9cd11ba218', 'Jira'),
     Icon: ({ className }) => <JiraIcon className={className} />
-  },
-  {
-    id: 'avenapm',
-    label: translate('auto.components.TaskPage.avenapmSource', 'AvenaPM'),
-    Icon: ({ className }) => <AvenaPMIcon className={className} />
   }
 ])
 
@@ -161,8 +155,8 @@ export const getJiraPresets = createLocalizedCatalog((): JiraPreset[] => [
 ])
 
 export const getGitHubModeButtons = createLocalizedCatalog((): GitHubModeButton[] => [
-  { id: 'issues', label: translate('auto.components.TaskPage.dfc0c79bd8', 'Issues') },
   { id: 'prs', label: translate('auto.components.TaskPage.137e2a8a01', 'PRs') },
+  { id: 'issues', label: translate('auto.components.TaskPage.dfc0c79bd8', 'Issues') },
   { id: 'project', label: translate('auto.components.TaskPage.727069bee5', 'Projects') }
 ])
 

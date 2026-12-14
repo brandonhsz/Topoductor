@@ -23,7 +23,8 @@ type TopodStdioBridgeChannelFactory = () => Promise<{
 
 export async function listenTopodStdioBridge(
   options: PortForwardStartOptions,
-  openChannel: TopodStdioBridgeChannelFactory
+  openChannel: TopodStdioBridgeChannelFactory,
+  maxChannels = TOPOD_STDIO_BRIDGE_MAX_CHANNELS
 ): Promise<StartedPortForward> {
   const sockets = new Set<Socket>()
   const channels = new Set<RemoteCommandChannel>()
@@ -32,7 +33,7 @@ export async function listenTopodStdioBridge(
   let closed = false
 
   const admitNext = (): void => {
-    while (open < TOPOD_STDIO_BRIDGE_MAX_CHANNELS) {
+    while (open < maxChannels) {
       const next = waiting.shift()
       if (!next) {
         return

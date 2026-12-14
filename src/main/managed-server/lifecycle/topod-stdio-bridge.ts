@@ -1,7 +1,8 @@
+import { StringDecoder } from 'node:string_decoder'
 import {
   TopodHostUnsupportedError,
   TopodStdioBridgeUnavailableError
-} from '../../topod/topod-host-unavailable'
+} from '../../topod/diagnostics/topod-host-unavailable'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
 import { topodWindowsHomeOpCommand } from '../install/topod-remote-windows-node'
 import {
@@ -78,6 +79,7 @@ export async function checkTopodStdioBridge(
   }
   const decoder = new TopodStdioBridgeDecoder(bridge.mode)
   let stderr = ''
+  const stderrDecoder = new StringDecoder('utf8')
   let exitCode: number | null = null
   return new Promise((resolve, reject) => {
     let settled = false
@@ -107,12 +109,13 @@ export async function checkTopodStdioBridge(
     decoder.resume()
     channel.pipe(decoder)
     channel.stderr.on('data', (chunk: Buffer) => {
-      stderr = (stderr + chunk.toString('utf8')).slice(-MAX_STDERR_TAIL_CHARS)
+      stderr = (stderr + stderrDecoder.write(chunk)).slice(-MAX_STDERR_TAIL_CHARS)
     })
     channel.on('exit', (code: unknown) => {
       exitCode = typeof code === 'number' ? code : null
     })
     channel.on('close', () => {
+      stderr += stderrDecoder.end()
       // Only command-not-found is permanent; lost channels or interrupted script/runtime execution prove nothing.
       settle(
         COMMAND_NOT_FOUND_EXITS.has(exitCode)

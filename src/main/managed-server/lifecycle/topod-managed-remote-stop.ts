@@ -1,7 +1,11 @@
 // Readiness and instance-lock records must agree before the slot's own build requests a stop.
 import { randomUUID } from 'node:crypto'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { selectTopodSlotRuntimeCommand } from '../install/topod-remote-runtime'
+import {
+  selectTopodSlotEntryCommand,
+  selectTopodSlotRuntimeCommand
+} from '../install/topod-remote-runtime'
+import { readWindowsTopodSlotEntry } from '../install/topod-remote-launch-windows'
 import {
   parseTopodReadinessWaitOutput,
   readTopodReadinessNowCommand
@@ -17,7 +21,8 @@ import {
   readTopodWindowsEncodedAnswer
 } from '../install/topod-remote-windows-node'
 import { TOPOD_WINDOWS_RUNTIME_MARKER } from '../host-state/topod-windows-host-script'
-import { TOPOD_LOCK_FILE_NAME, parseTopodInstanceLockRecord } from '../../topod/topod-instance-lock'
+import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
+import { parseTopodInstanceLockRecord } from '../../topod/instance-lock/topod-instance-lock-record'
 import {
   TOPOD_CANCEL_MANAGED_STOP_FLAG,
   TOPOD_COMPLETE_MANAGED_STOP_FLAG,
@@ -29,12 +34,29 @@ import {
   type TopodManagedStopCompletion,
   type TopodManagedStopContext,
   type TopodManagedStopRequest
-} from '../../../shared/topod-stop-request'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 const LOCK_RECORD_MAX_BYTES = 64 * 1024
 
+export class TopodManagedStopDispatchExpiredError extends Error {
+  constructor() {
+    super('The admission fence went stale before the stop could be sent. Topod keeps serving.')
+  }
+}
+
+export function createTopodManagedStopRequest(
+  context: TopodManagedStopContext,
+  transactionId: string,
+  admissionDeadline?: number
+): TopodManagedStopRequest {
+  const request = { ...context, transactionId, retireIdleDaemon: true as const }
+  return admissionDeadline === undefined
+    ? { ...request, schemaVersion: 1 }
+    : { ...request, schemaVersion: 2, admissionDeadline }
+}
+
 export type TopodManagedStopTarget =
-  | { state: 'ready'; context: TopodManagedStopContext }
+  | { state: 'ready'; context: TopodManagedStopContext; fencedManagedStop: boolean }
   | { state: 'refused'; verdict: 'unverifiable'; code: string; reason: string }
 
 function refused(code: string, reason: string): TopodManagedStopTarget {
@@ -74,6 +96,7 @@ export async function readRemoteTopodManagedStopTarget(
   }
   return {
     state: 'ready',
+    fencedManagedStop: health.fencedManagedStop === true,
     context: {
       version,
       runtimeId,
@@ -93,10 +116,18 @@ export async function readRemoteTopodManagedStopTarget(
 
 export async function completeRemoteTopodManagedStop(
   options: TopodSlotOptions,
-  request: TopodManagedStopRequest
+  request: TopodManagedStopRequest,
+  stillFenced?: () => boolean
 ): Promise<TopodManagedStopCompletion> {
+  const beforeDispatch =
+    stillFenced &&
+    (() => {
+      if (!stillFenced()) {
+        throw new TopodManagedStopDispatchExpiredError()
+      }
+    })
   return TopodManagedStopCompletionSchema.parse(
-    await runSlotCommand(options, request, TOPOD_COMPLETE_MANAGED_STOP_FLAG)
+    await runSlotCommand(options, request, TOPOD_COMPLETE_MANAGED_STOP_FLAG, beforeDispatch)
   )
 }
 
@@ -113,16 +144,20 @@ export async function cancelRemoteTopodManagedStop(
 async function runSlotCommand(
   options: TopodSlotOptions,
   request: TopodManagedStopRequest,
-  flag: string
+  flag: string,
+  beforeDispatch?: () => void
 ): Promise<unknown> {
   const slotDir = topodSlotDir(options, request.version)
-  const entry = joinRemotePath(options.host, slotDir, 'topod.js')
   const output = isWindowsRemoteHost(options.host)
-    ? await runWindowsSlotCommand(options, slotDir, entry, request, flag)
+    ? await runWindowsSlotCommand(options, slotDir, request, flag, beforeDispatch)
     : await execTopodRemote(
         options,
         `${selectTopodSlotRuntimeCommand(options.host, slotDir, options.nodePath)} && ` +
-          `"$topod_runtime" ${quotePosixShell(entry)} ${flag} ${quotePosixShell(JSON.stringify(request))}`
+          `${selectTopodSlotEntryCommand(options.host, slotDir)}; ` +
+          `unset BUN_BE_BUN BUN_OPTIONS; ` +
+          `"$topod_runtime" \${topod_entry:+"$topod_entry"} ${flag} ${quotePosixShell(JSON.stringify(request))}`,
+        options.signal,
+        beforeDispatch
       )
   const line = output
     .trim()
@@ -138,6 +173,22 @@ async function runSlotCommand(
   if (!('transactionId' in parsed) || parsed.transactionId !== request.transactionId) {
     throw new Error('topod managed stop command answered another transaction')
   }
+  if (
+    request.schemaVersion === 2 &&
+    (!('schemaVersion' in parsed) ||
+      parsed.schemaVersion !== 2 ||
+      !('admissionDeadline' in parsed) ||
+      parsed.admissionDeadline !== request.admissionDeadline)
+  ) {
+    throw new Error('topod managed stop command did not confirm the admission deadline')
+  }
+  if (
+    request.schemaVersion === 2 &&
+    flag === TOPOD_CANCEL_MANAGED_STOP_FLAG &&
+    (!('outcome' in parsed) || (parsed.outcome !== 'canceled' && parsed.outcome !== 'dispatched'))
+  ) {
+    throw new Error('topod managed stop command did not confirm the stop decision')
+  }
   return parsed
 }
 
@@ -145,20 +196,19 @@ async function runSlotCommand(
 async function runWindowsSlotCommand(
   options: TopodSlotOptions,
   slotDir: string,
-  entry: string,
   request: TopodManagedStopRequest,
-  flag: string
+  flag: string,
+  beforeDispatch?: () => void
 ): Promise<string> {
-  const runtime = readTopodWindowsEncodedAnswer(
-    await execTopodRemote(
-      options,
-      topodWindowsSlotOpCommand(options.host, slotDir, 'slot-runtime', [slotDir])
-    ),
-    TOPOD_WINDOWS_RUNTIME_MARKER
+  const slotAnswer = await execTopodRemote(
+    options,
+    topodWindowsSlotOpCommand(options.host, slotDir, 'slot-runtime', [slotDir])
   )
+  const runtime = readTopodWindowsEncodedAnswer(slotAnswer, TOPOD_WINDOWS_RUNTIME_MARKER)
   if (!runtime) {
     throw new Error('The Windows host did not name the runtime this topod slot needs.')
   }
+  const entry = readWindowsTopodSlotEntry(slotAnswer, options.host, slotDir)
   const staged = joinRemotePath(options.host, slotDir, `.topod-stop-command-${randomUUID()}.json`)
   let removeStaged = true
   try {
@@ -169,11 +219,13 @@ async function runWindowsSlotCommand(
     return await execTopodRemote(
       options,
       topodWindowsNodeCommandLine(runtime, [
-        entry,
+        ...(entry ? [entry] : []),
         flag,
         TOPOD_MANAGED_STOP_REQUEST_FILE_FLAG,
         staged
-      ])
+      ]),
+      options.signal,
+      beforeDispatch
     )
   } catch (error) {
     // Unconfirmed commands may still be reading the staged request.

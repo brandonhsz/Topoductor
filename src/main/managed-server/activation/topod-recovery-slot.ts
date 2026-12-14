@@ -1,12 +1,14 @@
 /** Only positive host evidence proves slot exit. Unanswered probes stay unverifiable and never authorize starting a second slot. */
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodActivationExpectation } from './topod-activation-gate'
+import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
 import { computeRemoteInstallDir } from '../install/remote-versioned-install'
 import { readRemoteTopodBuildHash } from '../install/topod-remote-build-hash'
 import {
   launchTopodSlotAndAwaitReadiness,
   TopodActiveReadinessError,
+  TopodLaunchReadinessError,
   probeActiveTopodReadiness
 } from './topod-active-readiness'
 import {
@@ -25,9 +27,11 @@ import {
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
 import { topodActivationTransactionRoot } from './topod-activation-transaction'
+import { heldDataRootOwnerFromTopodLog } from '../../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import {
   initialTopodActivationAdmissionCommand,
-  parseInitialTopodActivationAdmission
+  parseInitialTopodActivationAdmission,
+  type TopodInitialActivationAdmission
 } from './topod-initial-activation-admission'
 
 export const TOPOD_SLOT_STOP_WAIT_SECONDS = 20
@@ -62,24 +66,28 @@ export async function resolveTopodSlotIdentity(
   return { version, remoteDir, buildHash: await readRemoteTopodBuildHash(options, remoteDir) }
 }
 
-export function launchTopodSlot(
+export async function launchTopodSlot(
   options: TopodSlotOptions,
   identity: TopodSlotIdentity
 ): Promise<ServeReadiness> {
-  return launchTopodSlotAndAwaitReadiness(
-    options,
-    {
-      remoteInstallDir: identity.remoteDir,
-      nodePath: options.nodePath,
-      fullVersion: identity.version,
-      userDataDir: options.userDataDir,
-      bindHost: options.bindHost,
-      port: options.port,
-      // Every SSH launch is client-managed, so every one may idle out and be woken on connect.
-      activationRoot: topodActivationTransactionRoot(options.host, options.remoteHome)
-    },
-    expectation(identity)
-  )
+  try {
+    return await launchTopodSlotAndAwaitReadiness(
+      options,
+      {
+        remoteInstallDir: identity.remoteDir,
+        nodePath: options.nodePath,
+        fullVersion: identity.version,
+        userDataDir: options.userDataDir,
+        bindHost: options.bindHost,
+        port: options.port,
+        // Every SSH launch is client-managed, so every one may idle out and be woken on connect.
+        activationRoot: topodActivationTransactionRoot(options.host, options.remoteHome)
+      },
+      expectation(identity)
+    )
+  } catch (error) {
+    throw await withHeldDataRootCode(options, identity, error)
+  }
 }
 
 /** Proves the slot serves, starting it only on proven exit. */
@@ -102,7 +110,36 @@ export async function ensureTopodSlotServing(
       `topod ${identity.version} process state is unverifiable.`
     )
   }
-  return launchTopodSlot(options, identity)
+  return await launchTopodSlot(options, identity)
+}
+
+/** topod refused the data root to a live owner that still holds it, so retrying cannot succeed. Usually one this app didn't start; an orphan of ours is stopped the same way. */
+async function withHeldDataRootCode(
+  options: TopodSlotOptions,
+  identity: TopodSlotIdentity,
+  error: unknown
+): Promise<unknown> {
+  if (!(error instanceof TopodLaunchReadinessError)) {
+    return error
+  }
+  const owner = heldDataRootOwnerFromTopodLog(error.message)
+  if (!owner) {
+    return error
+  }
+  try {
+    // topod.log is append-only, so the refusal may predate this launch; the owner it named must still be live
+    // with the same start timestamp so a recycled decimal PID cannot be misattributed.
+    const admission = await dataRootOwnerAdmission(options, identity.remoteDir)
+    if (admission.decision !== 'defer' || admission.livePid !== owner.pid) {
+      return error
+    }
+    if (owner.startedAt !== null && admission.liveStartedAt !== owner.startedAt) {
+      return error
+    }
+    return new TopodLaunchReadinessError(error.verdict, error.message, admission.code)
+  } catch {
+    return error
+  }
 }
 
 /** `justLaunched` only for a slot this run started; otherwise the readiness PID must agree. */
@@ -161,18 +198,7 @@ export async function quiesceInterruptedTopodSlot(
     }
   }
   if (!exited && stopped === 'no-pid' && remoteDir !== null) {
-    const admission = parseInitialTopodActivationAdmission(
-      await execTopodRemote(
-        options,
-        initialTopodActivationAdmissionCommand(
-          options.host,
-          options.userDataDir,
-          remoteDir,
-          options.nodePath
-        )
-      )
-    )
-    exited = admission.decision === 'proceed'
+    exited = (await dataRootOwnerAdmission(options, remoteDir)).decision === 'proceed'
   }
   if (!exited) {
     throw new TopodActiveReadinessError(
@@ -181,6 +207,57 @@ export async function quiesceInterruptedTopodSlot(
     )
   }
   return 'exited'
+}
+
+export async function dataRootOwnerAdmission(
+  options: TopodSlotOptions,
+  remoteDir: string
+): Promise<TopodInitialActivationAdmission> {
+  return parseInitialTopodActivationAdmission(
+    await execTopodRemote(
+      options,
+      initialTopodActivationAdmissionCommand(
+        options.host,
+        options.userDataDir,
+        remoteDir,
+        options.nodePath
+      )
+    )
+  )
+}
+
+/** A dead `.topod-pid` can name an older launcher's shell; the data-root owner records must be clear too. */
+export async function slotProvenStopped(
+  options: TopodSlotOptions,
+  remoteDir: string,
+  /** Slots whose runtime may read the owner records when this slot's own runtime is what broke. */
+  fallbackRuntimeDirs: readonly string[] = []
+): Promise<boolean> {
+  if (!topodLivenessProvenExited(await slotLiveness(options, remoteDir))) {
+    return false
+  }
+  for (const dir of [remoteDir, ...fallbackRuntimeDirs]) {
+    const output = await execTopodRemote(
+      options,
+      initialTopodActivationAdmissionCommand(
+        options.host,
+        options.userDataDir,
+        dir,
+        options.nodePath
+      )
+    ).catch((error: unknown) => {
+      // A runtime that exits non-zero answered nothing; a dropped SSH command proves nothing either way.
+      if (isUnconfirmedSshCommandTermination(error)) {
+        throw error
+      }
+      return ''
+    })
+    // Any runtime reads the same owner records; only a silent one (it could not start) tries the next.
+    if (/^(CLEAR|LIVE |UNVERIFIABLE )/mu.test(output)) {
+      return parseInitialTopodActivationAdmission(output).decision === 'proceed'
+    }
+  }
+  return false
 }
 
 export async function slotLiveness(

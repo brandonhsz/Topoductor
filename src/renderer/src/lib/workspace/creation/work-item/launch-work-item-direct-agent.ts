@@ -1,18 +1,18 @@
-import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/non-secure-context-uuid'
+import { createNonSecureContextUuid as createBrowserUuid } from '../../../../../../shared/identifiers/non-secure-context-uuid'
 import type {
   AgentStartedTelemetry,
   FreshWorkspaceAgentLaunch
 } from '@/lib/workspace/creation/worktree-startup-payload'
 import { toast } from 'sonner'
-import { track } from '@/lib/telemetry'
-import { tuiAgentToAgentKind } from '../../../../../../shared/agent-kind'
+import { track } from '@/diagnostics/telemetry/telemetry'
+import { tuiAgentToAgentKind } from '../../../../../../shared/agent-status/identity/agent-kind'
 import {
   buildAgentDraftLaunchPlan,
   buildAgentStartupPlan,
   type AgentStartupPlan
 } from '../../../../../../shared/agent-launch/startup/tui-agent-startup'
 import type { SleepingAgentLaunchConfig } from '../../../../../../shared/agent-session/lifecycle/agent-session-resume'
-import type { LaunchSource } from '../../../../../../shared/telemetry-property-schemas'
+import type { LaunchSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { StartupCommandDelivery } from '../../../../../../shared/agent-launch/startup/codex-startup-delivery'
 import type { TuiAgent } from '../../../../../../shared/agent-launch/catalog/tui-agent'
 import type { AgentStartupShell } from '../../../../../../shared/agent-launch/startup/tui-agent-startup-shell'
@@ -34,7 +34,7 @@ export function buildDirectWorkItemAgentStartupPlan(args: {
   launchPlatform: NodeJS.Platform
   /** Unset keeps the platform default: PowerShell on win32, POSIX elsewhere. */
   shell?: AgentStartupShell
-  /** Why: SSH remotes deploy the CLI shim as plain `topo`, so the Linux-only
+  /** Why: SSH remotes deploy the CLI shim as plain `orca`, so the Linux-only
    * `topo-ide` rename must not be applied for remote launches. */
   isRemote?: boolean
 }): {

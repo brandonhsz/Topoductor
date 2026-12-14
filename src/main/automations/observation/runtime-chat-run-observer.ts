@@ -1,0 +1,311 @@
+import {
+  automationRunResultNotRecorded,
+  resolveChatAutomationRun
+} from './automation-chat-run-observation'
+
+import type { JournalPublication } from '../../native-chat/agent-session-wire/host/structured-agent-session-conversations'
+import type { AutomationRun } from '../../../shared/automations/history/automation-run'
+import { agentJournalSubmissionKey } from '../../../shared/agent-session/journal/agent-session-journal-item-key'
+import {
+  readAgentJournalTurn,
+  readAgentJournalTurnOutcome
+} from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
+import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { readAutomationRunReceipt } from '../launch/automation-run-receipt'
+import { automationRunOperationId } from '../launch/automation-run-operation'
+import type { AutomationRunCompletionObservation } from './run-completion-watcher'
+import { tuiAgentDisplayName } from '../../../shared/agent-launch/catalog/tui-agent-display-names'
+import { ChatRunWatchClock, type ChatRunInputWait } from './chat-run-watch-clock'
+
+const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
+
+/** `sentByRun`: the run sent its prompt into an existing or new chat itself, under its run-derived
+ *  message id, rather than through a launch that leaves a receipt. */
+export async function observeAutomationChatRun(
+  runtime: TopoRuntimeService,
+  run: AutomationRun,
+  signal: AbortSignal,
+  sentByRun = false,
+  inputWait: Omit<ChatRunInputWait, 'waitingSince'> = {}
+): Promise<AutomationRunCompletionObservation> {
+  if (!run.chatSessionId) {
+    throw new Error('Chat session unavailable')
+  }
+  const store = await runtime.openAgentSessionRecordStore()
+  const receipt = readAutomationRunReceipt(store, run)
+  const agent =
+    tuiAgentDisplayName(store.getConversation(run.chatSessionId)?.provider ?? 'Agent') ?? 'Agent'
+  const messageId = sentByRun
+    ? automationRunOperationId(run, 'run-message')
+    : receipt?.kind === 'chat' && receipt.sessionId === run.chatSessionId && receipt.accepted
+      ? receipt.messageId
+      : null
+  if (!messageId) {
+    return {
+      status: 'dispatch_failed',
+      error: `${agent} could not confirm this run's prompt. Open the chat before running again.`
+    }
+  }
+  return observeChatPromptReply(
+    runtime,
+    {
+      sessionId: run.chatSessionId,
+      messageId,
+      agent,
+      // Time spent waiting on the user does not count against the watch.
+      deadlineAt:
+        (run.dispatchedAt ?? run.createdAt) + OBSERVE_DEADLINE_MS + (run.inputWaitMs ?? 0),
+      ...(sentByRun ? { sentByRunId: run.id } : {})
+    },
+    signal,
+    {
+      ...inputWait,
+      ...(run.status === 'waiting_for_input' && run.waitingForInput
+        ? { waitingSince: run.waitingForInput.since }
+        : {})
+    }
+  )
+}
+
+/** Resolves when the turn answering `messageId` settles. `sentByRunId`: the run that sent the
+ *  prompt itself under its run-derived id, so its chat's idle turn end can settle it. */
+export async function observeChatPromptReply(
+  runtime: TopoRuntimeService,
+  target: {
+    sessionId: string
+    messageId: string
+    agent: string
+    deadlineAt: number
+    sentByRunId?: string
+  },
+  signal: AbortSignal,
+  inputWait: ChatRunInputWait = {}
+): Promise<AutomationRunCompletionObservation> {
+  await runtime.ensureStructuredAgentSessionHost()
+  const host = getStructuredAgentSessionHost()
+  if (!host) {
+    throw new Error('Chat session unavailable')
+  }
+  const { sessionId, messageId, agent, sentByRunId } = target
+  const sentByRun = sentByRunId !== undefined
+  return new Promise((resolve, reject) => {
+    let release: (() => void) | undefined
+    let stopTurnEnds: (() => void) | undefined
+    let settled = false
+    let reading = false
+    let dirty = false
+    let fingerprint = ''
+    let observed = Promise.resolve()
+    let source: JournalPublication['source'] = null
+    let currentJournal: JournalPublication['journal'] = null
+    let cursor: JournalPublication['cursor']
+    let revision = 0
+    let submissionId = messageId
+    let providerItemId: string | null = null
+    let turnItemId: string | null = null
+    let clock: ChatRunWatchClock | undefined
+    const finish = (result?: AutomationRunCompletionObservation, error?: unknown): void => {
+      if (settled) {
+        return
+      }
+      settled = true
+      source = null
+      currentJournal = null
+      cursor = undefined
+      clock?.stop()
+      signal.removeEventListener('abort', abort)
+      release?.()
+      stopTurnEnds?.()
+      if (error) {
+        reject(error)
+      } else {
+        resolve(result!)
+      }
+    }
+    const abort = (): void => finish(undefined, new Error('request_aborted'))
+    clock = new ChatRunWatchClock(target.deadlineAt, inputWait, finish, () => ({
+      status: 'dispatch_failed',
+      error: `${agent} did not report a result within 6 hours. Open the chat before running again.`
+    }))
+    // Keys and reads start when called, so a later turn id cannot change an earlier hint's answer.
+    const interest = async (): Promise<string> => {
+      const journal = currentJournal
+      const card = await journal?.queuedMessages.get(messageId)
+      const turnId = turnItemId
+      const [entry, root] = await Promise.all([
+        journal?.reads.submission(card?.consumedAs ?? submissionId),
+        journal && turnId
+          ? journal.reads.canonicalItemId(turnId).then((id) => journal.reads.item(id))
+          : null
+      ])
+      const turn = root ? readAgentJournalTurn(root.body) : null
+      return JSON.stringify([
+        card?.state,
+        card?.consumedAs,
+        entry?.clientMessageId,
+        entry?.dispatchState,
+        entry?.providerItemId,
+        entry?.answeredInTurn,
+        root && turn
+          ? [root.itemId, turn.userItemId, turn.state, readAgentJournalTurnOutcome(turn)]
+          : null
+      ])
+    }
+    const read = async (): Promise<void> => {
+      if (settled) {
+        return
+      }
+      if (reading) {
+        return
+      }
+      reading = true
+      try {
+        do {
+          dirty = false
+          const version = revision
+          const readingSource = source
+          const current = () => !settled && version === revision && readingSource === source
+          const snapshot = await host.automationRun(sessionId, messageId, [submissionId])
+          if (!current()) {
+            continue
+          }
+          const queued = await host.queuedSendAnswer(sessionId, messageId)
+          if (!current()) {
+            continue
+          }
+          const { submission, turnItem, observation, inputRequest } = resolveChatAutomationRun(
+            snapshot,
+            messageId,
+            agent,
+            queued
+          )
+          // A dispatched run's prompt was already taken, so a chat without it holds a run sent before
+          // prompts had derived ids. Decide only once the chat is idle, so a running turn can finish.
+          if (sentByRun && !submission && !queued) {
+            const work = await host.currentWork(sessionId)
+            if (!current()) {
+              continue
+            }
+            if (!work || (!work.working() && !work.hasActionablePrompt())) {
+              finish({ status: 'dispatch_failed', error: automationRunResultNotRecorded(agent) })
+              return
+            }
+            continue
+          }
+          if (submission) {
+            submissionId = submission.clientMessageId
+            providerItemId = submission.providerItemId
+            turnItemId = turnItem?.itemId ?? null
+          }
+          const semantic = interest()
+          const recorded = observed
+            .then(() => semantic)
+            .then((value) => {
+              fingerprint = value
+            })
+          observed = recorded.catch(() => {})
+          await recorded
+          if (observation) {
+            finish(observation)
+            return
+          }
+          clock?.report(inputRequest)
+        } while (dirty && !settled)
+      } catch (error) {
+        if (!dirty) {
+          finish(undefined, error)
+        }
+      } finally {
+        reading = false
+        if (dirty && !settled) {
+          queueMicrotask(() => void read())
+        }
+      }
+    }
+    const reread = (): void => {
+      revision++
+      dirty = true
+      queueMicrotask(() => void read())
+    }
+    signal.addEventListener('abort', abort, { once: true })
+    if (signal.aborted) {
+      abort()
+      return
+    }
+    // A chat's turn end is when an unmatched run's chat goes idle.
+    stopTurnEnds = sentByRun
+      ? host.subscribeTurnCompletions({
+          id: `automation-run:${sentByRunId}`,
+          emit: (event) => {
+            if (event.type === 'completion' && event.completion.sessionId === sessionId) {
+              reread()
+            }
+          }
+        })
+      : undefined
+    release = host.observeConversationPublications(sessionId, {
+      next: (hint) => {
+        if (settled) {
+          return
+        }
+        if (hint.kind === 'end') {
+          finish(undefined, new Error('Chat session host stopped'))
+          return
+        }
+        currentJournal = hint.journal
+        const commit = hint.commit
+        const publication = commit?.publication
+        const currentCursor = cursor
+        const contiguous =
+          currentCursor &&
+          commit &&
+          hint.cursor?.epoch === currentCursor.epoch &&
+          hint.cursor.sequence >= currentCursor.sequence
+        const linked =
+          publication?.cards.some(
+            (card) =>
+              card.messageId === messageId &&
+              card.consumedAs !== undefined &&
+              card.consumedAs !== submissionId
+          ) ||
+          publication?.items.some((item) => {
+            const turn = readAgentJournalTurn(item.body)
+            return (
+              (item.body.kind === 'message' && item.body.role === 'user') ||
+              item.body.kind === 'question' ||
+              item.body.kind === 'approval' ||
+              (turn &&
+                !turnItemId &&
+                !item.agentId &&
+                (providerItemId === null ||
+                  turn.userItemId === providerItemId ||
+                  turn.userItemId === agentJournalSubmissionKey(submissionId)))
+            )
+          })
+        const structural = source !== hint.source || hint.kind !== 'commit' || !contiguous || linked
+        source = hint.source
+        cursor = hint.cursor
+        if (structural) {
+          reread()
+        }
+        // Chained so each hint compares against the fingerprint recorded before it.
+        const semantic = interest()
+        observed = observed
+          .then(() => semantic)
+          .then((value) => {
+            const changed = value !== fingerprint
+            fingerprint = value
+            if (changed && !structural && !settled) {
+              reread()
+            }
+          })
+          .catch((error: unknown) => finish(undefined, error))
+      },
+      error: (error) => finish(undefined, error)
+    })
+    if (settled) {
+      release()
+    }
+  })
+}

@@ -8,11 +8,13 @@ import {
   TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME,
   TOPOD_WINDOWS_PROCESS_TREE_FILENAME
-} from '../../../shared/topod-artifacts'
+} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-build-identity'
+import { TOPOD_STANDALONE_WINDOWS_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import {
   TOPOD_STOP_REQUEST_FILENAME,
   TOPOD_STOP_REQUESTS_CAPABILITY
-} from '../../../shared/topod-stop-request'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { TOPOD_STDIO_BRIDGE_FUNCTION } from '../lifecycle/topod-stdio-bridge-script'
 import {
   TOPOD_WINDOWS_FENCE_PRELUDE,
@@ -188,8 +190,27 @@ const ops = {
   },
 
   'build-hash'(file) {
-    const digest = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
-    answer(${text(`${TOPOD_BUILD_HASH_MARKER} `)} + digest.slice(0, 16) + '\\n')
+    let targetFile = file
+    if (path.basename(file) === ${text(TOPOD_LAUNCHER_FILENAME)}) {
+      const standalone = path.join(path.dirname(file), ${text(TOPOD_STANDALONE_WINDOWS_EXECUTABLE)})
+      if (fs.existsSync(standalone)) {
+        try {
+          const pre = fs.readFileSync(path.join(path.dirname(file), ${text(TOPOD_BUILD_HASH_FILENAME)}), 'utf8').trim().toLowerCase()
+          if (/^[0-9a-f]{16}$/.test(pre)) return answer(${text(`${TOPOD_BUILD_HASH_MARKER} `)} + pre + '\\n')
+        } catch {}
+        targetFile = standalone
+      }
+    }
+    const hash = crypto.createHash('sha256')
+    const buf = Buffer.allocUnsafe(65536)
+    const fd = fs.openSync(targetFile, 'r')
+    try {
+      let n
+      while ((n = fs.readSync(fd, buf, 0, buf.length, null)) > 0) {
+        hash.update(n === buf.length ? buf : buf.subarray(0, n))
+      }
+    } finally { fs.closeSync(fd) }
+    answer(${text(`${TOPOD_BUILD_HASH_MARKER} `)} + hash.digest('hex').slice(0, 16) + '\\n')
   },
 
   'record-read'(file, maxArg) {
@@ -249,19 +270,29 @@ const ops = {
     answer('')
   },
 
-  // The node.exe a slot's marker names; with clear-stop-request, also drops a stale request.
+  // The standalone topod.exe or node.exe a slot's marker names; with clear-stop-request, also drops a stale request.
   'slot-runtime'(slotDir, mode) {
-    let sha
-    try { sha = fs.readFileSync(path.join(slotDir, ${text(TOPOD_NODE_RUNTIME_MARKER_FILENAME)}), 'utf8').trim() } catch { process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT}) }
-    // The digest becomes a path segment, so only a bare sha256 may reach it.
-    if (!/^[0-9a-f]{64}$/.test(sha)) process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT})
-    const runtime = path.join(path.dirname(slotDir), ${text(TOPOD_RUNTIMES_DIRNAME)}, ${text(TOPOD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
-    try { if (!fs.statSync(runtime).isFile()) process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT}) } catch { process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT}) }
+    const standalone = path.join(slotDir, ${text(TOPOD_STANDALONE_WINDOWS_EXECUTABLE)})
+    let runtime
+    let entry
+    let isStandalone = false
+    try { isStandalone = fs.statSync(standalone).isFile() } catch {}
+    if (isStandalone) {
+      runtime = standalone
+      entry = ''
+    } else {
+      let sha
+      try { sha = fs.readFileSync(path.join(slotDir, ${text(TOPOD_NODE_RUNTIME_MARKER_FILENAME)}), 'utf8').trim() } catch { process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT}) }
+      // The digest becomes a path segment, so only a bare sha256 may reach it.
+      if (!/^[0-9a-f]{64}$/.test(sha)) process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT})
+      runtime = path.join(path.dirname(slotDir), ${text(TOPOD_RUNTIMES_DIRNAME)}, ${text(TOPOD_NODE_RUNTIME_DIR_PREFIX)} + sha, ${text(TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE)})
+      try { if (!fs.statSync(runtime).isFile()) process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT}) } catch { process.exit(${TOPOD_WINDOWS_RUNTIME_MISSING_EXIT}) }
+      const server = path.join(slotDir, ${text(TOPOD_SERVER_ENTRY_FILENAME)})
+      entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(TOPOD_LAUNCHER_FILENAME)})
+    }
     if (mode === 'clear-stop-request') {
       try { fs.unlinkSync(path.join(slotDir, ${text(TOPOD_STOP_REQUEST_FILENAME)})) } catch (error) { if (error.code !== 'ENOENT') process.exit(1) }
     }
-    const server = path.join(slotDir, ${text(TOPOD_SERVER_ENTRY_FILENAME)})
-    const entry = fs.existsSync(server) ? server : path.join(slotDir, ${text(TOPOD_LAUNCHER_FILENAME)})
     answer([
       [${text(TOPOD_WINDOWS_RUNTIME_MARKER)}, Buffer.from(runtime, 'utf8').toString('base64')].join(' '),
       [${text(TOPOD_WINDOWS_ENTRY_MARKER)}, Buffer.from(entry, 'utf8').toString('base64')].join(' '),

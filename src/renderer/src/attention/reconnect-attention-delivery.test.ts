@@ -2,11 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type {
   NotificationDispatchRequest,
   NotificationDispatchResult
-} from '../../../shared/notification-settings-types'
+} from '../../../shared/notifications/notification-settings-types'
 import { deliverAgentAttentionNotification } from './agent-attention-notification-delivery'
 import { reconnectAttention } from './reconnect-attention-chime'
 
-vi.mock('@/lib/blocked-notification-fallback', () => ({
+vi.mock('@/lib/notifications/blocked-notification-fallback', () => ({
   showBlockedNotificationFallbackToast: vi.fn()
 }))
 

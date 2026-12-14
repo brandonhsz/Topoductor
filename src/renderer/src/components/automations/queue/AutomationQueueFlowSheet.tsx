@@ -9,7 +9,7 @@ import {
   SheetTitle
 } from '@/components/ui/sheet'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import { tuiAgentDisplayName } from '../../../../../shared/agent-launch/catalog/tui-agent-display-names'
 import type {
   AutomationQueueFlow,

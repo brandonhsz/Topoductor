@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  // Release installers for get.topolabs.app (Vercel rewrites to this Worker).
+  // Deploy: wrangler r2 bucket create topo-release-downloads
+  //         wrangler secret put UPLOAD_TOKEN   (same value as the TOPO_DOWNLOADS_UPLOAD_TOKEN repo secret)
+  //         wrangler deploy
+  "name": "topo-release-downloads",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "r2_buckets": [{ "binding": "DOWNLOADS", "bucket_name": "topo-release-downloads" }],
+  "vars": {
+    "KEEP_RELEASES": "3"
+  }
+}

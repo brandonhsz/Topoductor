@@ -2,8 +2,8 @@
 import type { PropsWithChildren } from 'react'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SshConnectionState } from '../../../../shared/ssh-types'
-import { SshStatusSegment } from './SshStatusSegment'
+import type { SshConnectionState } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { SshStatusSegment } from './host-connections/SshStatusSegment'
 
 const state = {
   sshTargetLabels: new Map([['box', 'Build box']]),
@@ -25,9 +25,10 @@ const state = {
 vi.mock('../../store', () => {
   const useAppStore = (selector: (value: typeof state) => unknown) => selector(state)
   useAppStore.getState = () => state
+  useAppStore.subscribe = () => () => undefined
   return { useAppStore }
 })
-vi.mock('../../lib/ssh-config-passive-sync', () => ({
+vi.mock('@/runtime/hosts/ssh/ssh-config-passive-sync', () => ({
   syncSshConfigTargetsPassively: vi.fn(async () => undefined)
 }))
 vi.mock('@/components/ui/dropdown-menu', () => {
@@ -67,7 +68,7 @@ afterEach(() => {
 
 describe('the host status menu', () => {
   it('opens a host desktop inside Topo and gets out of its way', () => {
-    render(<SshStatusSegment compact={false} iconOnly={false} />)
+    render(<SshStatusSegment />)
     fireEvent.click(screen.getByRole('button', { name: 'open host menu' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Desktop' }))

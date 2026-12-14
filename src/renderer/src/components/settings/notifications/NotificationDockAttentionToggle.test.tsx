@@ -1,9 +1,9 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../../shared/constants'
-import type { GlobalSettings } from '../../../../../shared/global-settings-types'
-import type { NotificationSettings } from '../../../../../shared/notification-settings-types'
+import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
+import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+import type { NotificationSettings } from '../../../../../shared/notifications/notification-settings-types'
 import { matchesSettingsSearch } from '../search/settings-search'
 import { NotificationDockAttentionToggle } from './NotificationDockAttentionToggle'
 import { getNotificationsPaneSearchEntries } from './notifications-search'

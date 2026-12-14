@@ -1,4 +1,8 @@
 import { formatAgentTypeLabel } from '../../../src/shared/agent-status/presentation/agent-type-label'
+import {
+  agentProjectPlace,
+  type ComputerProjectCatalog
+} from '../worktree/project-sections/computer-project-place'
 import { agentListEntryMatches } from './agent-list-row-text'
 import {
   agentStatusGroup,
@@ -83,13 +87,20 @@ function byUrgencyThenRecent(a: GroupDraft, b: GroupDraft): number {
 
 const STATUS_SECTIONS: readonly Exclude<AgentStatusGroup, 'idle'>[] = [
   'needs-you',
+  'failed',
   'working',
   'done'
 ]
 
 export function buildAgentList(
   input: AgentListInput,
-  options: Readonly<{ view: AgentListView; hostFilter: string | null; query: string }>
+  options: Readonly<{
+    view: AgentListView
+    hostFilter: string | null
+    query: string
+    /** Each computer's project catalog: by project, one project on several computers is one section. */
+    projectCatalogs?: Readonly<Record<string, ComputerProjectCatalog | undefined>>
+  }>
 ): { sections: AgentListSection[]; anyLive: boolean } {
   const { view } = options
   const hosts = input.hosts
@@ -107,7 +118,8 @@ export function buildAgentList(
     row.unread === true ||
     (row.unread === undefined && !listedAgentVerdict(row.entry.agent)) ||
     row.workers.some((worker) => worker.unread)
-  const topLevel = (host: HostAgents): AgentListRow[] => {
+  // `flat`: each agent under its own status, as desktop's Status grouping lists them.
+  const topLevel = (host: HostAgents, flat = false): AgentListRow[] => {
     if (query) {
       // A match is shown on its own; its coordinator may not match.
       return everyRow(host.roots)
@@ -125,6 +137,9 @@ export function buildAgentList(
         })
         .map(asTopLevel)
         .filter(shown)
+    }
+    if (flat) {
+      return everyRow(host.roots).map(asTopLevel).filter(shown)
     }
     // A worker that needs the user can't hide inside a folded coordinator.
     const surfaced = host.roots.flatMap((root) => root.workers.filter(rowNeedsYou).map(asTopLevel))
@@ -168,7 +183,7 @@ export function buildAgentList(
   }
 
   if (view.groupBy === 'status') {
-    const live = hosts.filter((host) => host.live).flatMap(topLevel)
+    const live = hosts.filter((host) => host.live).flatMap((host) => topLevel(host, true))
     const sections: AgentListSection[] = STATUS_SECTIONS.map((kind) =>
       section(
         { key: kind, rows: live.filter((row) => agentStatusGroup(row.dotState) === kind) },
@@ -209,32 +224,46 @@ export function buildAgentList(
     return { sections, anyLive }
   }
 
-  const rows = hosts.flatMap(topLevel)
+  const rows = hosts.flatMap((host) => topLevel(host))
   const drafts =
     view.groupBy === 'workspace'
       ? groupRows(rows, (row) => ({
-          key: `${row.hostId}:${row.entry.worktreeId}`,
+          // A relayed host's workspace can share the desktop's worktree id; the host keeps them apart.
+          key: row.entry.executionHost
+            ? `${row.hostId}:${row.entry.executionHost.id}:${row.entry.worktreeId}`
+            : `${row.hostId}:${row.entry.worktreeId}`,
           title: row.entry.workspaceName,
           hostId: row.hostId
         }))
       : view.groupBy === 'project'
-        ? groupRows(rows, (row) => ({
-            key: `${row.hostId}:${row.entry.repo}`,
-            title: row.entry.repo,
-            hostId: row.hostId
-          }))
+        ? groupRows(rows, (row) => {
+            const place = agentProjectPlace(
+              row.hostId,
+              row.entry,
+              options.projectCatalogs?.[row.hostId]
+            )
+            return {
+              key: place.key,
+              title: place.label,
+              ...(place.shared ? {} : { hostId: row.hostId })
+            }
+          })
         : groupRows(rows, (row) => {
             const label = formatAgentTypeLabel(row.entry.agent.agentType)
             return { key: label, title: label }
           })
   const kind = view.groupBy
-  const sections = drafts
-    .sort(byUrgencyThenRecent)
-    .map((draft) =>
-      kind === 'agent'
-        ? section(draft, kind, 'workspace', nameDesktop)
-        : section(draft, kind, kind === 'workspace' ? 'agent' : 'workspace', false)
-    )
+  const sections = drafts.sort(byUrgencyThenRecent).map((draft) =>
+    kind === 'agent'
+      ? section(draft, kind, 'workspace', nameDesktop)
+      : section(
+          draft,
+          kind,
+          kind === 'workspace' ? 'agent' : 'workspace',
+          // A project section without a computer of its own may hold several computers' rows.
+          kind === 'project' && !draft.hostId && nameDesktop
+        )
+  )
   return { sections, anyLive }
 }
 

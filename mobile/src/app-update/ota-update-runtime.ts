@@ -11,6 +11,9 @@ export type OtaUpdateState = {
 
 type HotUpdaterClient = NonNullable<typeof hotUpdater>
 
+/** False in builds without OTA config, where there is no server to ask. */
+export const canCheckForOtaUpdates = hotUpdater !== null
+
 let state: OtaUpdateState = { phase: 'idle', message: null }
 let inFlight: Promise<OtaUpdatePhase> | null = null
 const listeners = new Set<() => void>()

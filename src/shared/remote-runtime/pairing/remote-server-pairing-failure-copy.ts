@@ -1,11 +1,13 @@
 // One English table for Remote Topo Server pairing save failures: main builds the wire `message`, the renderer translates by code.
 export const REMOTE_SERVER_PAIRING_FAILURE_COPY = {
   invalidPairingCode:
-    'Invalid pairing code. Expected an topo://pair?... URL or bare pairing payload.',
+    'Invalid pairing code. Expected a topo://pair?... URL or bare pairing payload.',
   selfPairingCode:
     'This pairing code is for this Topo itself. Generate the code on the other computer instead.',
   managedDeployment:
     'Topo runs this server on an SSH host for you; its pairing cannot be replaced or removed here. To decommission it, run `topo environment stop --environment <name> --yes` or use Settings > Topo on your SSH hosts; for a host that is gone, run `topo environment forget --environment <name> --yes`.',
+  wslHostDeployment:
+    'Topo runs this server in a WSL distro for you; its pairing cannot be replaced or removed here. Remove the WSL host in Topo, or run `topo environment forget --environment <name> --yes` to remove it without contacting its distro.',
   sshAccessChangePending:
     "This server's SSH access change didn't finish. Retry or cancel it under Settings > Remote Topo Servers > SSH access for paired servers before replacing its pairing or removing it.",
   sshAccessLinked:

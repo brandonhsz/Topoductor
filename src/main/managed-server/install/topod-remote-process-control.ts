@@ -13,7 +13,7 @@ import {
 import {
   TOPOD_STOP_REQUEST_FILENAME,
   TOPOD_STOP_REQUESTS_CAPABILITY
-} from '../../../shared/topod-stop-request'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { selectTopodSlotRuntimeCommand } from './topod-remote-runtime'
 import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
 
@@ -57,8 +57,10 @@ export function stopTopodCommand(
     ...(options.justLaunched
       ? []
       : [
-          `runtime_answer=$(${selectTopodSlotRuntimeCommand(host, remoteInstallDir, options.nodePath)}; ` +
-            `"$topod_runtime" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null) || { echo UNKNOWN; exit 0; };`,
+          `runtime_answer=$(cd ${quotePosixShell(remoteInstallDir)} >/dev/null 2>&1 || exit 1; unset BUN_OPTIONS BUN_BE_BUN; ` +
+            `${selectTopodSlotRuntimeCommand(host, remoteInstallDir, options.nodePath)}; ` +
+            `if [ -f "$(dirname "$topod_runtime")/.aot" ] && [ "$(cat "$(dirname "$topod_runtime")/.aot" 2>/dev/null)" = "1" ]; then "$topod_runtime" --orca-internal-child read-readiness-pid ${readiness} 2>/dev/null; ` +
+            `else BUN_BE_BUN=1 "$topod_runtime" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null; fi) || { echo UNKNOWN; exit 0; };`,
           '[ "$pid" = "${runtime_answer%%:*}" ] || { echo UNKNOWN; exit 0; };',
           'stop_mode=${runtime_answer#*:};'
         ]),

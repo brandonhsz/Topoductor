@@ -32,6 +32,7 @@ export function createPaneManagerOptionsTestContext(
         current: new Map<number, PanePtyBinding>(binding ? [[1, binding]] : [])
       },
       dispatchNotification: vi.fn(),
+      consumeTabIssueCommandSplit: vi.fn(),
       setTabPaneExpanded: vi.fn(),
       setTabCanExpandPane: vi.fn(),
       setExpandedPane: vi.fn(),
@@ -42,7 +43,8 @@ export function createPaneManagerOptionsTestContext(
       paneTitlesRef: { current: {} },
       setRenamingPaneId: vi.fn(),
       setPaneCount: vi.fn(),
-      setPaneLayoutRevision: vi.fn()
+      setPaneLayoutRevision: vi.fn(),
+      restructureWhileUnzoomed: vi.fn((restructure: () => void) => restructure())
     },
     // Option construction captures these lifecycle-only values without reading them.
     get refs(): TerminalPaneManagerOptionsContext['refs'] {

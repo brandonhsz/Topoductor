@@ -1,6 +1,6 @@
 import { useLocalSearchParams } from 'expo-router'
 import { MobileRemoteDesktopScreen } from '../../../src/remote-desktop/MobileRemoteDesktopScreen'
-import { PageRouteUnavailableScreen } from '../../../src/mobile-web-shell/PageRouteUnavailableScreen'
+import { PageRouteUnavailableScreen } from '../../../src/mobile-web-shell/presentation/PageRouteUnavailableScreen'
 import { firstParam } from '../../../src/navigation/route-param-reader'
 
 export default function MobileRemoteDesktopRoute() {

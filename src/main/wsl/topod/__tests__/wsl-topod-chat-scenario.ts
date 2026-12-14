@@ -1,4 +1,4 @@
-import { packagedClaudeChatScenario } from '../../../topod/topod-structured-chat-scenario'
+import { packagedClaudeChatScenario } from '../../../topod/testing/structured-chat/topod-structured-chat-scenario'
 
 /** The normal streamed reply stays open for an approval and the user's Stop. */
 export function wslClaudeChatScenario(providerSessionId: string, partialReplyAckPath: string) {

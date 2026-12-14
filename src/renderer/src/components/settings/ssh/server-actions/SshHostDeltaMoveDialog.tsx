@@ -1,8 +1,8 @@
 import { Loader2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
-import type { TopodDeltaMovePreview } from '../../../../../../shared/topod-managed-runtime'
-import type { SshTarget } from '../../../../../../shared/ssh-types'
-import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/managed-topod-api'
+import type { TopodDeltaMovePreview } from '../../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../../ui/button'
@@ -155,7 +155,7 @@ export function SshHostDeltaMoveDialog({
             disabled={running || !preview || preview.added.length === 0 || blocked}
           >
             {running ? <Loader2 className="animate-spin" /> : null}
-            {t('auto.components.settings.deltaMove.confirm', 'Move the new projects')}
+            {t('auto.components.settings.deltaMove.confirm', 'Move new projects')}
           </Button>
         </DialogFooter>
       </DialogContent>

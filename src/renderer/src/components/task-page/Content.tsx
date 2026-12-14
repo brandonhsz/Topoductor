@@ -1,13 +1,13 @@
 import type { TaskPageComposerActionsModel } from './use-task-page-composer-actions'
-import PullRequestPage from '@/components/PullRequestPage'
-import GitHubItemDialog from '@/components/GitHubItemDialog'
+import '../github-item-dialog/load-item-details/work-item-details-cache'
+import PullRequestPage from '@/components/pull-request-page/page/surface'
+import GitHubItemDialog from '@/components/github-item-dialog/open-dialog/github-item-dialog'
 import { useTranslate } from '@/i18n/use-translate'
 import ProjectViewWrapper from '@/components/github-project/ProjectViewWrapper'
-import { TaskPageGitHubList } from './github/List'
+import { TaskPageGitHubList } from './github/listing/List'
 import { TaskPageGitLabTodoList } from './gitlab/TodoList'
 import { TaskPageGitLabItemList } from './gitlab/ItemList'
 import { TaskPageJiraContent } from './jira/Content'
-import { TaskPageAvenaPMContent } from './avenapm/Content'
 export function TaskPageContent({
   model
 }: {
@@ -75,8 +75,6 @@ export function TaskPageContent({
     <TaskPageGitLabTodoList model={model} />
   ) : taskSource === 'gitlab' ? (
     <TaskPageGitLabItemList model={model} />
-  ) : taskSource === 'avenapm' ? (
-    <TaskPageAvenaPMContent model={model} />
   ) : (
     <TaskPageJiraContent model={model} />
   )

@@ -1,4 +1,4 @@
-import type { TransferTopoProfileProjectArgs } from '../../../shared/topo-profiles'
+import type { TransferTopoProfileProjectArgs } from '../../../shared/topo-profiles/topo-profiles'
 
 export function transferProjectArgsFromUnknown(args: unknown): TransferTopoProfileProjectArgs {
   if (

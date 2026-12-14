@@ -1,7 +1,7 @@
 import { app } from 'electron'
-import { checkTopoStarred } from '../github/client'
+import { checkTopoStarred } from '../github/client/fetch/topo-star'
 import type { Store } from '../persistence/loading-store/store'
-import type { StarNagPromptMode } from '../../shared/star-nag-telemetry'
+import type { StarNagPromptMode } from '../../shared/telemetry/star-nag-telemetry'
 
 export type AgentValueMomentPreparation =
   | { status: 'ready'; mode: StarNagPromptMode }

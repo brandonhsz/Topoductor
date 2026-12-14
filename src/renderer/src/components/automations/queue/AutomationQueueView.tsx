@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { LoadingSpinner } from '@/components/LoadingSpinner'
+import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { Button } from '@/components/ui/button'
 import {
   Select,

@@ -1,11 +1,15 @@
 import type {
   NativeChatApi,
   NativeChatAppendedMessages
-} from '../../../../../../../preload/api/native-chat-api'
-import { isWebClientLocation } from '@/lib/web-client-location'
+} from '../../../../../../../preload/api/native-chat/native-chat-api'
+import {
+  linkedThreadRequest,
+  type LinkedThreadRoute
+} from '../../../../../../../shared/linked-threads/linked-thread-worker'
+import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '@/runtime/rpc/calls/runtime-rpc-result'
-import type { RuntimeClientTarget } from '../../../../../../../shared/runtime-client-target'
+import type { RuntimeClientTarget } from '../../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { isRuntimeCompatBlockError } from '@/runtime/rpc/compatibility/runtime-protocol-compat'
 import {
   parseRuntimeNativeChatReadSessionResult,
@@ -15,7 +19,10 @@ import {
 import { translate } from '@/i18n/i18n'
 
 /** Match local IPC so session consumers can read local or runtime-owned transcripts. */
-export type NativeChatSessionTransport = Pick<NativeChatApi, 'readSession' | 'subscribe'>
+export type NativeChatSessionTransport = Pick<NativeChatApi, 'readSession' | 'subscribe'> & {
+  /** Older pages read by row cursor; other routes keep the full reread and its existing depth limits. */
+  pagesByCursor?: true
+}
 
 function runtimeTooOldMessage(): string {
   return translate(
@@ -44,18 +51,40 @@ const localNativeChatTransport: NativeChatSessionTransport = {
   subscribe: (args, onFrame) => window.api.nativeChat.subscribe(args, onFrame)
 }
 
-function createRuntimeNativeChatTransport(environmentId: string): NativeChatSessionTransport {
+const desktopNativeChatTransport: NativeChatSessionTransport = {
+  ...localNativeChatTransport,
+  pagesByCursor: true
+}
+
+// A linked thread rides its relay's read-only hop; everything else talks to the host directly.
+function routed(
+  linkedThread: LinkedThreadRoute | null,
+  kind: 'subscribe' | 'read',
+  method: string,
+  params: unknown
+): { method: string; params: unknown } {
+  return linkedThread ? linkedThreadRequest(linkedThread, kind, method, params) : { method, params }
+}
+
+function createRuntimeNativeChatTransport(
+  environmentId: string,
+  linkedThread: LinkedThreadRoute | null = null
+): NativeChatSessionTransport {
   const target: RuntimeClientTarget = { kind: 'environment', environmentId }
 
   return {
     readSession: async (agent, sessionId, limit, transcriptPath) => {
       try {
-        const result = await callRuntimeRpc<unknown>(
-          target,
-          'nativeChat.readSession',
-          { agent, sessionId, limit, transcriptPath, capabilities: { transcriptSourceOrder: 1 } },
-          { timeoutMs: 15_000 }
-        )
+        const request = routed(linkedThread, 'read', 'nativeChat.readSession', {
+          agent,
+          sessionId,
+          limit,
+          transcriptPath,
+          capabilities: { transcriptSourceOrder: 1 }
+        })
+        const result = await callRuntimeRpc<unknown>(target, request.method, request.params, {
+          timeoutMs: 15_000
+        })
         return parseRuntimeNativeChatReadSessionResult(result)
       } catch (err) {
         return { error: toRuntimeNativeChatErrorMessage(err) }
@@ -95,15 +124,14 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
           .subscribe(
             {
               selector: environmentId,
-              method: 'nativeChat.subscribe',
-              params: {
+              ...routed(linkedThread, 'subscribe', 'nativeChat.subscribe', {
                 subscriptionId,
                 agent,
                 sessionId,
                 transcriptPath,
                 limit,
                 capabilities: { transcriptPending: 1, transcriptSourceOrder: 1 }
-              },
+              }),
               timeoutMs: 15_000
             },
             {
@@ -243,10 +271,15 @@ function createRuntimeNativeChatTransport(environmentId: string): NativeChatSess
 
 /** Only desktop runtime-owned panes need this adapter; web and local/SSH panes keep the IPC bridge. */
 export function getNativeChatSessionTransport(
-  runtimeEnvironmentId: string | null
+  runtimeEnvironmentId: string | null,
+  linkedThread: LinkedThreadRoute | null = null
 ): NativeChatSessionTransport {
+  if (linkedThread) {
+    return createRuntimeNativeChatTransport(linkedThread.relayEnvironmentId, linkedThread)
+  }
   if (runtimeEnvironmentId && !isWebClientLocation()) {
     return createRuntimeNativeChatTransport(runtimeEnvironmentId)
   }
-  return localNativeChatTransport
+  // The web client's IPC is its paired runtime's RPC, which keeps that route's reread depth.
+  return isWebClientLocation() ? localNativeChatTransport : desktopNativeChatTransport
 }

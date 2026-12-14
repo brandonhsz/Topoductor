@@ -49,32 +49,30 @@ try {
       timeout: 30_000
     })
 
-  await run(['--help'])
-  const list = JSON.parse((await run(['skills', 'list', '--json'])).stdout)
+  const [
+    ,
+    listResult,
+    topoCliResult,
+    topoComputerUseResult,
+    computerUseResult,
+    installResult,
+    updateResult
+  ] = await Promise.all([
+    run(['--help']),
+    run(['skills', 'list', '--json']),
+    run(['skills', 'get', 'topo-cli']),
+    run(['skills', 'get', 'topo-computer-use']),
+    run(['skills', 'get', 'computer-use']),
+    run(['skills', 'install', '--skill', 'topo-cli', '--agent', 'codex', '--dry-run', '--json']),
+    run(['skills', 'update', '--skill', 'topo-cli', '--dry-run', '--json'])
+  ])
+  const list = JSON.parse(listResult.stdout)
   assert(list.topics.some((topic) => topic.name === 'topo-cli'))
-  assert.match((await run(['skills', 'get', 'topo-cli'])).stdout, /name: topo-cli/)
-  assert.match(
-    (await run(['skills', 'get', 'topo-computer-use'])).stdout,
-    /name: topo-computer-use/
-  )
-  assert.match((await run(['skills', 'get', 'computer-use'])).stdout, /name: topo-computer-use/)
-  const install = JSON.parse(
-    (
-      await run([
-        'skills',
-        'install',
-        '--skill',
-        'topo-cli',
-        '--agent',
-        'codex',
-        '--dry-run',
-        '--json'
-      ])
-    ).stdout
-  )
-  const update = JSON.parse(
-    (await run(['skills', 'update', '--skill', 'topo-cli', '--dry-run', '--json'])).stdout
-  )
+  assert.match(topoCliResult.stdout, /name: topo-cli/)
+  assert.match(topoComputerUseResult.stdout, /name: topo-computer-use/)
+  assert.match(computerUseResult.stdout, /name: topo-computer-use/)
+  const install = JSON.parse(installResult.stdout)
+  const update = JSON.parse(updateResult.stdout)
   assert.equal(install.executed, false)
   assert.equal(update.executed, false)
   console.log(`[packaged-cli-smoke] help and skills commands passed via ${cliPath}`)

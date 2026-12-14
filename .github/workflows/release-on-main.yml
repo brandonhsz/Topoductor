@@ -1,7 +1,8 @@
 name: Release on main
 
 # Every merge to main ships the next patch: bump package.json, build unsigned macOS (arm64 + x64),
-# tag, and publish the GitHub release that Check for Updates reads. Unsigned builds self-update
+# tag, and publish the GitHub release that Check for Updates reads. release-windows.yml then adds
+# the Windows installer; both mirror to get.topolabs.app. Unsigned builds self-update
 # (src/main/updater/mac-install/unsigned-mac-self-update.ts), so no Apple signing secrets are needed.
 
 on:
@@ -44,6 +45,8 @@ jobs:
     if: needs.guard.outputs.should_release == 'true'
     runs-on: macos-15
     timeout-minutes: 150
+    outputs:
+      tag: v${{ steps.version.outputs.version }}
     env:
       TOPO_BACKGROUND_LAUNCH: '1'
     steps:
@@ -118,18 +121,22 @@ jobs:
 
       - uses: ./.github/actions/install-mobile-dependencies
 
+      # The arm64 runner's Rust has only its own target; packaging both arches needs the x64 Rust terminal host.
+      - name: Add the x64 Rust target
+        run: rustup target add x86_64-apple-darwin
+
       - name: Build app
         env:
           NODE_OPTIONS: --max-old-space-size=4096
           # Self-hosted relay origin (repo variable); unset builds use Topo Cloud's relay.
           TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
+          # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.
+          TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
+          TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
+          TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
         run: |
           pnpm run build:desktop
-          pnpm run build:computer-macos
-          pnpm run build:keyboard-layout-macos
-          pnpm run build:process-footprint-macos
-          pnpm run build:fan-control-macos
-          pnpm run build:notification-status-macos
+          pnpm run build:native
 
       - name: Package unsigned macOS (arm64 + x64)
         env:
@@ -186,17 +193,26 @@ jobs:
           set -euo pipefail
           changes="$(gh api "repos/$GITHUB_REPOSITORY/releases/generate-notes" \
             -f tag_name="v$VERSION" ${PREVIOUS_TAG:+-f previous_tag_name="$PREVIOUS_TAG"} --jq .body)"
+          # In-app "Topo se actualizó" notes; a generator failure must never block the release.
+          novedades="$(node config/scripts/release/notes/build-release-notes.mjs \
+            ${PREVIOUS_TAG:+--previous-tag "$PREVIOUS_TAG"} --head "v$VERSION" 2>"$RUNNER_TEMP/novedades.log")" \
+            || { cat "$RUNNER_TEMP/novedades.log"; echo "::warning::Release notes block skipped"; novedades=""; }
           cat >"$RUNNER_TEMP/notes.md" <<EOF
           ## Download
 
           - **Apple Silicon (M1–M4):** \`topo-macos-arm64.dmg\`
           - **Intel:** \`topo-macos-x64.dmg\`
+          - **Windows (x64):** \`topo-windows-setup.exe\` (added by a separate job, shortly after this release)
+
+          Also at https://get.topolabs.app/
 
           Already on Topo 1.4.258 or newer? Use **Check for Updates**: it downloads, verifies and installs this release by itself.
 
           ## Opening the app (not signed yet)
 
           This build is not signed or notarized by Apple, so macOS blocks a fresh install the first time. After dragging Topo to Applications, either right-click Topo.app → **Open** → **Open**, or run \`xattr -dr com.apple.quarantine /Applications/Topo.app\`.
+
+          $novedades
 
           $changes
           EOF
@@ -205,3 +221,22 @@ jobs:
           while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
           gh release create "v$VERSION" --verify-tag --latest \
             --title "Topo $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
+
+      # The release already reached GitHub; a mirror failure must not fail it.
+      - name: Mirror to get.topolabs.app
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TOPO_DOWNLOADS_URL: ${{ vars.TOPO_DOWNLOADS_URL }}
+          TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
+        run: |
+          files=()
+          while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
+          node config/scripts/release/publication/upload-release-downloads.mjs --version "$VERSION" "${files[@]}"
+
+  windows:
+    needs: release
+    uses: ./.github/workflows/release-windows.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit

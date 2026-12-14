@@ -1,6 +1,9 @@
-import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { TopodManagedRollbackResult } from '../../../shared/topod-managed-runtime'
+import {
+  redactRuntimeEnvironment,
+  type KnownRuntimeEnvironment
+} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+
+import type { TopodManagedRollbackResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { probeActiveTopodReadiness } from '../activation/topod-active-readiness'
 import { CURRENT_TOPOD_DAEMON_PROTOCOL } from '../activation/topod-daemon-protocol-crossing'
 import {
@@ -13,17 +16,22 @@ import { readRemoteTopodBuildHash } from '../install/topod-remote-build-hash'
 import { rollbackTopod } from '../install/topod-remote-rollback'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
 import { updateTerminalCounts } from '../activation/topod-fenced-stop'
+import { rollbackLiveChatRefusal } from './topod-rollback-admission'
 import { findIncompleteManagedTopodMigration } from './topod-managed-migration-status'
-import { latestTopodMigrationInto } from '../../persistence/migrating-topod-catalog/topod-migration-rollback-mark'
+import { latestTopodMigrationInto } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-rollback-mark'
 import { refreshMaintainedTopodPairing } from './topod-maintenance-pairing-refresh'
-import type { LifecycleArgs } from './topod-managed-lifecycle'
-import { withManagedTopodLifecycle, followLaunchedServerPort } from './topod-managed-lifecycle'
 
-export function rollbackManagedTopodEnvironment(
+import {
+  type LifecycleArgs,
+  withManagedTopodLifecycle,
+  followLaunchedServerPort
+} from './topod-managed-lifecycle'
+
+export async function rollbackManagedTopodEnvironment(
   userDataPath: string,
   args: LifecycleArgs
 ): Promise<TopodManagedRollbackResult> {
-  return withManagedTopodLifecycle(
+  return await withManagedTopodLifecycle(
     userDataPath,
     args.selector,
     async ({ environment, deployment }) => {
@@ -43,12 +51,15 @@ export function rollbackManagedTopodEnvironment(
       }
       const slot = managedTopodSlot(context, deployment.remotePort, args.signal)
       const targetDir = managedTopodInstallDir(context, target)
-      const targetBuildHash = await readRemoteTopodBuildHash(slot, targetDir)
       const { countFirst, ...recount } = updateTerminalCounts((options) =>
         collectManagedTerminalCensus(userDataPath, environment, record, undefined, options)
       )
       // Recount under lock before rollback stop; this initial census closes no admission.
       const census = await countFirst()
+      const chats = rollbackLiveChatRefusal(census)
+      if (chats) {
+        return chats
+      }
       // Require idle because this client cannot prove the older build's daemon protocol attaches to live terminals.
       if (census.liveSessions !== 0) {
         return {
@@ -59,10 +70,11 @@ export function rollbackManagedTopodEnvironment(
               : 'topod_rollback_terminals_running',
           reason:
             census.liveSessions === null
-              ? 'The server did not answer how many terminals it runs. Retry when it answers.'
-              : 'Close the terminals running on this server before rolling it back.'
+              ? 'The server could not count its terminals and kept chats. Retry when it answers.'
+              : 'Close any terminals or kept chats on this server before rolling it back.'
         }
       }
+      const targetBuildHash = await readRemoteTopodBuildHash(slot, targetDir)
       const result = await rollbackTopod({
         ...slot,
         record,
@@ -78,7 +90,7 @@ export function rollbackManagedTopodEnvironment(
         { ...slot, remoteInstallDir: targetDir },
         { buildHash: targetBuildHash, fullVersion: result.target }
       )
-      const updated = refreshMaintainedTopodPairing(userDataPath, environment.id, readiness)
+      const updated = await refreshMaintainedTopodPairing(userDataPath, environment.id, readiness)
       await followLaunchedServerPort(userDataPath, environment.id)
       return {
         outcome: 'rolled-back',

@@ -9,8 +9,8 @@ import {
   ReleaseMismatchError
 } from './runtime-archive-download'
 import { findTopodCachePath } from './topod-cache-path'
-import { topodNodeRuntimeExecutable } from '../../shared/topod-artifacts'
-import { nodeDistMirrorUrl } from '../../shared/node-dist-mirror'
+import { topodNodeRuntimeExecutable } from '../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { nodeDistMirrorUrl } from '../../shared/node-runtime/node-dist-mirror'
 import { configuredNodeDistMirror } from './node-dist-mirror-setting'
 import {
   NODE_RUNTIME_PIN,
@@ -18,8 +18,8 @@ import {
   nodeRuntimeExecutablePath,
   nodeRuntimeReleaseUrl,
   type NodeRuntimeTarget
-} from '../../shared/node-runtime-pin'
-import { errorMessage } from '../../shared/error-message'
+} from '../../shared/node-runtime/node-runtime-pin'
+import { errorMessage } from '../../shared/errors/error-message'
 
 export type PinnedRuntimeMaterializeOptions = {
   fetcher?: MainHttpClient['fetch']

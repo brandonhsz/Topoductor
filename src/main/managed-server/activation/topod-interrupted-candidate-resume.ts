@@ -10,7 +10,7 @@ import { topodLivenessProvenExited } from '../install/topod-remote-launch'
 import {
   TOPOD_RECOVERY_CHANGED_STATE_CODE,
   type TopodManagedRefusal
-} from '../../../shared/topod-managed-runtime'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   ensureTopodSlotServing,
   topodSlotDir,

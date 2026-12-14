@@ -6,7 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { runProcessSync } from '@topo/process-host'
 import { scanAstGrep } from '../../static-analysis/structural-scan/ast-grep-scan.mjs'
 import { resolvePullRequestDiffBase } from '../../git/pr-diff-base/git-pull-request-diff-base.mjs'
-import { resolveOxlintInvocation } from '../../tool-invocation/oxlint-cli-invocation.mjs'
+import { runOxlintScan } from './oxlint-json-scan.mjs'
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
 import {
   JS_PLUGINS_CONFIG,
@@ -28,8 +28,6 @@ const CASTING_DISABLE_PATTERN =
 // Interpolated so this line is not itself a casting directive the gate would scan.
 const CASTING_SUPPRESSION_FORM = `// oxlint-disable-next-line ${CASTING_RULE} -- SAFETY: <why this cast is sound>`
 const CASTING_HINT = `Use a type annotation, \`satisfies\`, or a type guard instead (\`as const\` is allowed). If a cast is unavoidable, put \`${CASTING_SUPPRESSION_FORM}\` on the line above it.`
-const ANTI_SLOP_DISABLE_PATTERN =
-  /\/[/*]\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?\s[^\n]*\banti-slop\//
 const REACT_DOCTOR_DISABLE_PATTERN =
   /^\s*\/[/*]\s*(?:oxlint|eslint)-disable(?:-next-line|-line)?\s+react-doctor\/[\w-]+(?:\s*,\s*react-doctor\/[\w-]+)*\s*(?:--(?:(?!\*\/).)*)?(?:\*\/)?\s*$/
 const EXPLICIT_DISABLE_RULE_PATTERN = /(?:-disable(?:-next-line|-line)?\s+|^)[\w-]+(?:\/[\w-]+)?/
@@ -82,8 +80,8 @@ const SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS = new Map([
   [
     'react-doctor(no-adjust-state-on-prop-change)',
     new Set([
-      'src/renderer/src/components/task-page/github/use-task-page-github-issue-draft.ts',
-      'src/renderer/src/components/task-page/jira/use-task-page-jira-creation-state.ts'
+      'src/renderer/src/components/task-page/github/issue-creation/use-task-page-github-issue-draft.ts',
+      'src/renderer/src/components/task-page/jira/creation/use-task-page-jira-creation-state.ts'
     ])
   ],
   [
@@ -223,15 +221,6 @@ export function collectAddedLineRanges(
     rangesByFile.set(file, [{ start: 1, end: lineCount }])
   }
   return { comparisonBase, rangesByFile }
-}
-
-function parseOxlintOutput(stdout, label) {
-  const start = stdout.indexOf('{')
-  const end = stdout.lastIndexOf('}')
-  if (start === -1 || end === -1) {
-    throw new Error(`${label} did not return Oxlint JSON output.`)
-  }
-  return JSON.parse(stdout.slice(start, end + 1))
 }
 
 function normalizedDiagnosticPath(root, filename) {
@@ -505,7 +494,6 @@ export function isUnloadedPluginDirectiveUnusedWarning(diagnostic, root, scanLab
   return (diagnostic.labels ?? []).some((label) =>
     diagnosticHighlightedLines(root, diagnostic.filename, label.span).some(
       (line) =>
-        ANTI_SLOP_DISABLE_PATTERN.test(line) ||
         REACT_DOCTOR_DISABLE_PATTERN.test(line) ||
         JS_PLUGIN_DISABLE_PATTERN.test(line) ||
         (scanLabel === 'code quality' && SECONDARY_SCAN_DISABLE_PATTERN.test(line))
@@ -546,24 +534,6 @@ export function findCastingDirectivesMissingSafety(root, rangesByFile) {
 function isSuppressedDiagnostic(diagnostic, root) {
   const files = SUPPRESSED_REACT_DOCTOR_DIAGNOSTICS.get(diagnostic.code)
   return files?.has(normalizedDiagnosticPath(root, diagnostic.filename)) ?? false
-}
-
-function runOxlintScan(root, scan, files) {
-  const { command, prefixArgs } = resolveOxlintInvocation(root)
-  const result = spawnSync(command, [...prefixArgs, ...scan.args, '--format', 'json', ...files], {
-    cwd: root,
-    encoding: 'utf8',
-    maxBuffer: 128 * 1024 * 1024,
-    windowsHide: true
-  })
-  if (result.error) {
-    throw result.error
-  }
-  if (!result.stdout.trim()) {
-    process.stderr.write(result.stderr)
-    throw new Error(`${scan.label} failed before producing diagnostics.`)
-  }
-  return parseOxlintOutput(result.stdout, scan.label).diagnostics ?? []
 }
 
 /** ast-grep matches as Oxlint-shaped diagnostics; `info` flaky-test rules are owned by their ratchet. */

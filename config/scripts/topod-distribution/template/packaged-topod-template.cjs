@@ -10,16 +10,18 @@ const {
   readdirSync,
   writeFileSync
 } = require('node:fs')
-const { join, relative, resolve, sep } = require('node:path')
+const { basename, join, relative, resolve, sep } = require('node:path')
 const {
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR
-} = require('../../../../src/shared/topod-artifacts.ts')
+} = require('../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts')
 const { verifyPackagedTopodTemplate } = require('./verify-packaged-topod-template.cjs')
 const {
   compactPackagedTopodRipgrep,
+  resealSignedDarwinPackagedRipgrep,
   resealSignedPackagedRipgrep
 } = require('./compact-packaged-topod-ripgrep.cjs')
+const { compactPackagedTopodTemplate } = require('./compact-packaged-topod-template.cjs')
 const {
   referencePackagedTopodBrowser,
   resealSignedPackagedBrowser
@@ -34,6 +36,11 @@ const topodTemplateNodeModulesExtraResource = {
 }
 // Exclude whole tree from automatic codesign (ELF/PE); afterPack signs darwin files and reseals their hashes before app signing.
 const topodTemplateMacSignIgnore = ['/topod-template/']
+
+/** Only the topod server binary gets the app entitlements; template helpers sign with defaults. */
+function topodTemplateMacEntitlements(binaryPath, appEntitlementsPath) {
+  return basename(binaryPath) === 'topod' ? appEntitlementsPath : undefined
+}
 
 // Mach-O thin (both byte orders, 32/64-bit) and fat headers.
 const MACH_O_MAGICS = new Set(['feedface', 'feedfacf', 'cefaedfe', 'cffaedfe', 'cafebabe'])
@@ -101,7 +108,22 @@ function resealTopodTemplateManifest(templateDir, signedPaths) {
     const filename = segments.slice(2).join('/')
     const digest = () => sha256(join(templateDir, ...segments))
     if (target?.files && Object.hasOwn(target.files, filename)) {
-      target.files[filename] = digest()
+      const newDigest = digest()
+      target.files[filename] = newDigest
+      // Signing mutates `topod` / `topod.exe` bytes, so refresh `.build-hash` to match the signed binary.
+      if (
+        (filename === 'topod' || filename === 'topod.exe') &&
+        Object.hasOwn(target.files, '.build-hash')
+      ) {
+        const buildHashPath = join(
+          templateDir,
+          TOPOD_TEMPLATE_TARGETS_DIR,
+          segments[1],
+          '.build-hash'
+        )
+        writeFileSync(buildHashPath, `${newDigest.slice(0, 16)}\n`)
+        target.files['.build-hash'] = sha256(buildHashPath)
+      }
     } else if (target && target.browserName === filename) {
       target.browserSha256 = digest()
     } else if (!target && Object.hasOwn(manifest.commonSha256 ?? {}, path)) {
@@ -122,17 +144,29 @@ async function finalizePackagedTopodTemplate(resourcesDir, options) {
       throw new Error(`Packaged app is missing the topod deployment template: ${templateDir}`)
     }
     console.log('[packaged-topod-template] skipped: this build ships no topod template')
-    return
+    return { signedDarwinRipgrep: false }
   }
+  // Deduplicate byte-identical ripgrep (including darwin-*) before macOS signing rewrites Mach-O bytes.
+  compactPackagedTopodRipgrep(resourcesDir)
+  let signedDarwinRipgrep = false
   if (platform === 'darwin') {
+    for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
+      const rgPath = join(resourcesDir, 'ripgrep', rgArch, 'rg')
+      if (existsSync(rgPath)) {
+        await signMacBinary(rgPath)
+        signedDarwinRipgrep = true
+      }
+    }
+    resealSignedDarwinPackagedRipgrep(resourcesDir)
     const machO = findTopodTemplateMachOFiles(templateDir)
     for (const path of machO) {
       await signMacBinary(join(templateDir, ...path.split('/')))
     }
     resealTopodTemplateManifest(templateDir, machO)
   }
-  compactPackagedTopodRipgrep(resourcesDir)
   referencePackagedTopodBrowser(resourcesDir)
+  compactPackagedTopodTemplate(resourcesDir)
+  return { signedDarwinRipgrep }
 }
 
 /** `inner-signing-list.txt` lines are app-relative Windows paths; keep the template's. */
@@ -170,6 +204,7 @@ module.exports = {
   isTopodTemplateRequired,
   topodTemplateExtraResource,
   topodTemplateNodeModulesExtraResource,
+  topodTemplateMacEntitlements,
   topodTemplateMacSignIgnore,
   resealTopodTemplateManifest,
   resealSignedWindowsApp

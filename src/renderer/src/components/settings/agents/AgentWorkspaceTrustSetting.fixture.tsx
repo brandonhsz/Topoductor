@@ -1,4 +1,4 @@
-import { getDefaultSettings } from '../../../../../shared/constants'
+import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import { AgentWorkspaceTrustSetting } from './behavior/AgentWorkspaceTrustSetting'
 

@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { runProcessSync } from '@topo/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
-import { TOPOD_FOREIGN_SQLITE_READER_ENTRY } from '../../../../src/shared/topod-artifacts.ts'
+import { TOPOD_FOREIGN_SQLITE_READER_ENTRY } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 
 // Run reads in child under the runtime topod ships, which may differ from build Node; trust exit status, not output.
 const PROBE = `

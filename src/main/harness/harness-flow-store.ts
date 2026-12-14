@@ -1,6 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { getAppEnvironment } from '../../shared/app-environment'
+import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { normalizeHarnessFlow } from '../../shared/harness/harness-flow-normalize'
 import type { HarnessFlow } from '../../shared/harness/harness-flow-types'
 import type {

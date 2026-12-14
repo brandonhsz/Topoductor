@@ -7,7 +7,7 @@ import type { TopodMigrationSourceCutover } from '../../../shared/topod-migratio
 import {
   exportTopodMigrationManifest,
   type TopodMigrationExportedBlob
-} from '../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+} from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import { resolveTopodMigrationFence } from './topod-migration-source-fence'
 import { confirmTopodMigrationTerminalsUnderFence } from './topod-migration-terminal-gate'
 import { collectUntransferredDependentBlockers } from '../targets/ssh-target-topod-dependents'

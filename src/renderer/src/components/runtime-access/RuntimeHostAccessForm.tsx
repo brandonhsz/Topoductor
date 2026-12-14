@@ -10,7 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   translateHostAccessLinkError,
   translateRemotePairingEndpointKind
-} from '@/lib/remote-pairing-copy'
+} from '@/lib/remote-pairing/remote-pairing-copy'
 import { defaultServerNameForAccessLink } from '../../../../shared/remote-runtime/host-catalog/runtime-host-default-name'
 import {
   RuntimeHostAccessFailureAlert,
@@ -215,7 +215,14 @@ export function RuntimeHostAccessForm({
       </p>
 
       <div className="flex justify-end gap-2">
-        <Button type="button" variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          onClick={onCancel}
+          // Waiting on the other host's approval can be abandoned.
+          disabled={busy && failure?.kind !== 'device-approval-pending'}
+        >
           {t('auto.components.settings.RuntimeHostAccessForm.cancel', 'Cancel')}
         </Button>
         <Button type="submit" size="sm" disabled={!canSubmit}>
@@ -223,7 +230,7 @@ export function RuntimeHostAccessForm({
           {tunnelOverrideEnabled
             ? t(
                 'auto.components.settings.RuntimeHostAccessForm.addServerWithTunnel',
-                'Add server using tunnel'
+                'Add via tunnel'
               )
             : t('auto.components.settings.RuntimeHostAccessForm.addServer', 'Add server')}
         </Button>

@@ -8,6 +8,7 @@ import { TOPOD_INSTALL_MODEL } from './remote-install-model'
 import { gcOldRemoteInstallVersions } from './remote-install-gc'
 import {
   topodGcPinnedDirNames,
+  topodInstallDirNames,
   type TopodActivationRecord
 } from '../activation/topod-activation-record'
 import {
@@ -25,7 +26,7 @@ import {
 import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { topodWindowsHomeOpCommand } from './topod-remote-windows-node'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import { TOPOD_INSTALL_COMPLETE_FILENAME } from '../../../shared/topod-artifacts'
+import { TOPOD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { TOPOD_WINDOWS_LIVENESS_MANY_MARKER } from '../host-state/topod-windows-host-script'
 
 type TopodGcOptions = {
@@ -36,6 +37,10 @@ type TopodGcOptions = {
   record: TopodActivationRecord
   /** A live daemon can still execute an outgoing bundle no longer active or previous; keep its bytes. */
   liveDaemonVersion?: string | null
+  /** Further versions something still executes from, such as older daemon generations. */
+  extraPinnedVersions?: readonly string[]
+  /** Also collect unpinned, idle partial slots whose install lock is open. */
+  removeIncomplete?: boolean
   /** Current executable hashes both pin runtimes and authorize runtime-store GC. */
   nodeRuntimePins?: readonly string[]
   /** Keep complete builds staged this recently; another desktop's deferred update may still want its own. */
@@ -65,6 +70,7 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
     {
       pinnedDirNames: [
         ...topodGcPinnedDirNames(options.record, options.liveDaemonVersion),
+        ...topodInstallDirNames(options.extraPinnedVersions ?? []),
         ...transaction.dirNames
       ],
       // Screen Windows candidates together, then recheck dead candidates individually under the GC claim.
@@ -79,7 +85,9 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
               }
             }
           : {}),
-      isDirLive: (dir) => isTopodInstallDirLive(options, dir)
+      isDirLive: (dir) => isTopodInstallDirLive(options, dir),
+      ...(options.removeIncomplete ? { removeIncomplete: true } : {}),
+      signal: options.signal
     }
   )
   // Remove slots before runtimes so their references are released first.

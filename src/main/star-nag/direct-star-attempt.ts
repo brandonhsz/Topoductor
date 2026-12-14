@@ -1,4 +1,4 @@
-import { starTopo } from '../github/client'
+import { starTopo } from '../github/client/fetch/topo-star'
 import { track } from '../telemetry/client'
 import { getCohortAtEmit } from '../telemetry/cohort-classifier'
 import { type StarNagPromptSession, trackStarNagSessionOutcome } from './prompt-session-telemetry'

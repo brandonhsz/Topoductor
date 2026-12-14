@@ -1,11 +1,16 @@
 ---
 title: What is Topo?
-description: 'A 60-second pitch: who Topo is for and when to reach for it.'
+description: 'Topo is the open-source desktop IDE for running Claude Code, Codex, Gemini CLI, and other coding agents side by side in isolated git worktrees.'
 ---
 
-import { Callout } from '@/components/docs/prose'
+import { Callout, ImagePlaceholder } from '@/components/docs/prose'
 
 Topo is a desktop IDE for running multiple AI coding agents side by side. Every task gets its own git worktree, its own agent terminal, and its own browser tab — so you can fan out work across Claude Code, Codex, Cursor CLI, and friends without stashing, branch-juggling, or losing flow.
+
+<ImagePlaceholder
+  src="/docs/videos/topo-split-screen.mp4"
+  caption="Topo main window: sidebar of worktrees, split panes with agent terminals and a diff view"
+/>
 
 ## When to use Topo
 
@@ -13,6 +18,7 @@ Topo is a desktop IDE for running multiple AI coding agents side by side. Every 
 - You want to review AI-generated diffs seriously before you ship them.
 - You already pay for Claude Code, Codex, or Cursor CLI and want one place to orchestrate them.
 - You want agents to run remotely — over SSH, on a self-hosted Topo server, or in an on-demand VM — without giving up your IDE.
+- You want an AI teammate with its own name, memory, and automations that people can reach from Slack, GitHub, or Linear. See [Bots](/docs/bots).
 
 ## Who it's for
 

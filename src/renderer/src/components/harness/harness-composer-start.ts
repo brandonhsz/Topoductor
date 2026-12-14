@@ -1,4 +1,4 @@
-import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/linked-work-item-context'
+import { resolveQuickCreateLinkedWorkItemPrompt } from '@/lib/work-items/linked-work-item-context'
 import { harnessChatInstructions } from '../../../../shared/harness/harness-chat-instructions'
 import type { HarnessFlow, HarnessStartField } from '../../../../shared/harness/harness-flow-types'
 
@@ -111,7 +111,7 @@ export function resolveQuickCreationPrompt(args: {
 
 export function prepareHarnessCreation(
   choice: HarnessComposerChoice | null,
-  linkedItem: { title: string; url: string } | null | undefined,
+  linkedItem: { title?: string; url: string } | null | undefined,
   workspaceName: string
 ): HarnessCreation | null {
   if (!choice) {

@@ -1,10 +1,11 @@
-import { evaluateRuntimeCompat } from '../../protocol-compat'
+import { evaluateRuntimeCompat } from '../protocol/protocol-compat'
 import {
   MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
   RUNTIME_PROTOCOL_VERSION
-} from '../../protocol-version'
+} from '../protocol/protocol-version'
 import type { PublicKnownRuntimeEnvironment } from '../host-catalog/runtime-environments'
-import type { RuntimeStatus } from '../../runtime-session-contracts'
+import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
+import type { DeviceApprovalRefusal } from './device-approval-contract'
 
 export type RemotePairingFailureKind =
   | 'host-unreachable'
@@ -15,6 +16,10 @@ export type RemotePairingFailureKind =
   | 'environment-save-failed'
   /** A re-pair link that reaches a server other than the saved one. */
   | 'different-server'
+  /** The host requires approval for new devices; retry until someone approves this one. */
+  | 'device-approval-pending'
+  | 'device-approval-denied'
+  | 'device-approval-expired'
 
 export type RemotePairingFailure = {
   ok: false
@@ -24,6 +29,8 @@ export type RemotePairingFailure = {
   /** Absent from older hosts; clients then show `message`. */
   errorCode?: string
   errorParams?: Record<string, string | number>
+  /** Set on the device-approval kinds; the code is what the approver must see on the host. */
+  approval?: DeviceApprovalRefusal
 }
 
 export type VerifyAndAddRuntimeEnvironmentResult =

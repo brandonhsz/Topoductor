@@ -1,7 +1,7 @@
 import { vi } from 'vitest'
 import type { Store } from '../persistence/loading-store/store'
-import type { AutomationLauncher } from './automation-launch'
-import { AutomationService } from './service'
+import type { AutomationLauncher } from './launch/automation-launch'
+import { AutomationService } from './automation-service'
 
 export const TICK_MS = 60_000
 

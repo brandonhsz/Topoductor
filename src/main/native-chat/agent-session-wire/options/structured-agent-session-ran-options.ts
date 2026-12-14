@@ -1,14 +1,15 @@
-// Fill unsaved choices from execution evidence, never startup/config reports or host defaults.
+// Fill unsaved choices from execution evidence, never startup/config reports or host defaults; and
+// receipt the host instructions a taken turn carried.
 
-import type { AgentSessionOptionsResult } from '../../../../shared/agent-session/options/agent-session-options-result'
-import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/agent-session-execution-options'
+import type { AgentSessionOptionsResult } from '../../../../shared/agent-session/options/protocol/agent-session-options-result'
+import type { AgentSessionExecutionOptions } from '../../../../shared/agent-session/options/protocol/agent-session-execution-options'
 import type {
   StructuredAgentSessionHostDeps,
   StructuredAgentSessionHostSession,
   StructuredAgentSessionProviderChild
 } from '../host/structured-agent-session-host-types'
 import { structuredAgentSessionOptionOverridesRefusal } from './structured-agent-session-option-intent'
-import { recordAgentSessionRanOptions } from '../../../runtime/agent-session/records/agent-session-record-options'
+import { suppressRanOptionsAfterLaunchClear } from './structured-agent-session-launch-reset'
 
 type RanOptionsContext = {
   deps: Pick<StructuredAgentSessionHostDeps, 'store' | 'logger' | 'agents' | 'modelCatalog'>
@@ -19,6 +20,8 @@ type RanOptionsContext = {
 type RanOptions = Partial<Record<'model' | 'effort', string>>
 
 export type StructuredAgentSessionHandedOptions = {
+  clientMessageId?: string
+  queuedMessageId?: string
   message?: AgentSessionExecutionOptions
   executed?: Readonly<Record<string, string>>
 }
@@ -28,9 +31,9 @@ const childRuns = new WeakMap<
   StructuredAgentSessionProviderChild,
   {
     reported?: RanOptions
-    reportedModel?: string
     owed?: StructuredAgentSessionHandedOptions
     permission?: string | null
+    fallbackModel?: string
   }
 >()
 
@@ -39,10 +42,11 @@ function currentChild(context: RanOptionsContext, sessionId: string, fence: numb
   return child?.fence === fence ? child : null
 }
 
-export function structuredAgentSessionRuntimeModel(
+/** Moves the option stamp; the options read decides whether the fallback still outranks the selection. */
+export function structuredAgentSessionRuntimeFallbackModel(
   child: StructuredAgentSessionProviderChild
 ): string | undefined {
-  return child.phase === 'ready' ? childRuns.get(child)?.reportedModel : undefined
+  return child.phase === 'ready' ? childRuns.get(child)?.fallbackModel : undefined
 }
 
 /** The current child's startup report or applied evidence; never saved intent or send authority. */
@@ -59,8 +63,8 @@ export function noteStructuredAgentSessionRuntimeOptions(
   initial = false
 ): void {
   const previous = childRuns.get(child)
-  if (!initial || previous?.reportedModel === undefined) {
-    childRuns.set(child, { ...previous, reportedModel: reported.reportedModel ?? reported.model })
+  if ('fallbackModel' in reported) {
+    childRuns.set(child, { ...previous, fallbackModel: reported.fallbackModel })
   }
   if (
     reported.reportedPermissionMode !== undefined &&
@@ -104,22 +108,38 @@ export async function noteStructuredAgentSessionReportedOptions(
 
 export type StructuredAgentSessionRanRecorder = (
   sessionId: string,
-  fence: number
+  fence: number,
+  submission?: { clientMessageId?: string; queuedMessageId?: string }
 ) => ((handed: StructuredAgentSessionHandedOptions) => Promise<void>) & {
   prepareInput?: () => void
   checkpoint?: () => void
+  /** The host instructions the taken turn vouched for, by this owner; resolves whether written. */
+  instructions?: (key: string, context: string) => Promise<boolean>
 }
 
 /** Capture report identity at input to preserve early reports and avoid stale fallbacks. */
 export function createStructuredAgentSessionRanRecorder(
   context: RanOptionsContext,
   sessionId: string,
-  fence: number
+  fence: number,
+  submission?: { clientMessageId?: string; queuedMessageId?: string }
 ): ReturnType<StructuredAgentSessionRanRecorder> {
   let checkpoint: { reported?: RanOptions } | undefined
   return Object.assign(
     (handed: StructuredAgentSessionHandedOptions) =>
-      recordStructuredAgentSessionRanOptions(context, sessionId, fence, handed, checkpoint),
+      recordStructuredAgentSessionRanOptions(
+        context,
+        sessionId,
+        fence,
+        submission
+          ? {
+              clientMessageId: submission.clientMessageId,
+              queuedMessageId: submission.queuedMessageId,
+              ...handed
+            }
+          : handed,
+        checkpoint
+      ),
     {
       prepareInput: () => {
         const child = currentChild(context, sessionId, fence)
@@ -130,7 +150,22 @@ export function createStructuredAgentSessionRanRecorder(
       checkpoint: () => {
         const child = currentChild(context, sessionId, fence)
         checkpoint = { reported: child ? childRuns.get(child)?.reported : undefined }
-      }
+      },
+      instructions: (key: string, instructionsContext: string) =>
+        context.deps.store
+          .updateRecord(sessionId, {
+            kind: 'instructions-key',
+            receipt: { sessionId, fence, key, context: instructionsContext }
+          })
+          .then((record) => record.instructionsKey === key)
+          .catch((error: unknown) => {
+            context.deps.logger.warn('recording the instructions a turn carried failed', {
+              scope: 'ran-options',
+              sessionId,
+              error
+            })
+            return false
+          })
     }
   )
 }
@@ -150,6 +185,16 @@ export async function recordStructuredAgentSessionRanOptions(
     return
   }
   const { message, executed } = handed
+  if (
+    suppressRanOptionsAfterLaunchClear(
+      context.sessions.get(sessionId),
+      child,
+      record.options,
+      handed
+    )
+  ) {
+    return
+  }
   const reported = childRuns.get(child)?.reported
   // A report only completes an agent's own evidence of the dispatch, never stands in for it.
   const newerModel = checkpoint && reported !== checkpoint.reported ? reported?.model : undefined
@@ -176,13 +221,16 @@ export async function recordStructuredAgentSessionRanOptions(
     return
   }
   await store
-    .reviseSessionOptions(recordAgentSessionRanOptions, {
-      sessionId,
-      fence: child.fence,
-      model,
-      options: ran,
-      models: undefined,
-      now: context.now()
+    .updateRecord(sessionId, {
+      kind: 'ran-options',
+      args: {
+        sessionId,
+        fence: child.fence,
+        model,
+        options: ran,
+        models: undefined,
+        now: context.now()
+      }
     })
     .catch((error: unknown) =>
       logger.warn('recording the options a turn ran failed', {

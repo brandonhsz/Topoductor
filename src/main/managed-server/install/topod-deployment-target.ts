@@ -4,8 +4,8 @@ import {
   isNodeRuntimeTarget,
   type NodeRuntimeTarget,
   type ServerTarget
-} from '../../../shared/node-runtime-pin'
-import { TOPOD_SERVER_TARGET_FILENAME } from '../../../shared/topod-artifacts'
+} from '../../../shared/node-runtime/node-runtime-pin'
+import { TOPOD_SERVER_TARGET_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import type { RemoteInstallTransport } from './remote-install-transport'
 import { probeLinuxLibc, type GlibcVersion } from '../../node-runtime/linux-libc-probe'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'

@@ -12,7 +12,7 @@ import {
 } from './harness-flow-version-store'
 
 const fixture = vi.hoisted(() => ({ userData: '' }))
-vi.mock('../../shared/app-environment', () => ({
+vi.mock('../../shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({
     getPath: (name: string) => {
       if (name !== 'userData') {

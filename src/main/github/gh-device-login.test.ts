@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events'
 import { describe, expect, it, vi } from 'vitest'
-import type { HostAccountSignInChannel } from '../../shared/host-account-sign-in-types'
+import type { HostAccountSignInChannel } from '../../shared/agent-accounts/host-account-sign-in-types'
 import {
   parseGhDeviceLoginPrompt,
   runGhDeviceLogin,

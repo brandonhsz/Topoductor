@@ -6,7 +6,7 @@ import {
   getTopodSshDeployment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { listTopodMigrationSourceCutovers } from '../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+import { listTopodMigrationSourceCutovers } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 
 type TopodManagedPendingMigration = {
   migrationId: string

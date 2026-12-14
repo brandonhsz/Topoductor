@@ -1,5 +1,6 @@
 import type { TopodActivationRecord } from './topod-activation-record'
 import { TOPOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './topod-activation-transaction-schema'
+import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
 import type {
   TopodActivateTransaction,
   TopodRollbackTransaction
@@ -53,6 +54,14 @@ export function withTopodActivationSnapshot(
   }
 }
 
+export function withTopodActivationCandidateProcess(
+  transaction: TopodActivateTransaction,
+  candidateProcess: TopodCandidateProcess,
+  now: Date
+): TopodActivateTransaction {
+  return { ...transaction, updatedAt: now.toISOString(), candidateProcess }
+}
+
 export function withTopodActivationCandidateReady(
   transaction: TopodActivateTransaction,
   recordAfter: TopodActivationRecord,
@@ -92,7 +101,7 @@ export function createTopodRollbackTransaction(options: {
 }
 
 export function withTopodRollbackPhase(
-  transaction: TopodRollbackTransaction,
+  { stopRequest: _stopRequest, ...transaction }: TopodRollbackTransaction,
   phase: 'incumbent-stopped' | 'rollback-state-restored' | 'target-ready',
   now: Date
 ): TopodRollbackTransaction {

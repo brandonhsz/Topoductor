@@ -2,7 +2,7 @@ import type {
   NotificationDispatchResult,
   NotificationSoundId,
   NotificationSoundRequest
-} from './notification-settings-types'
+} from './notifications/notification-settings-types'
 
 export type AttentionAlertPlan = {
   playSound: boolean

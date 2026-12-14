@@ -1,9 +1,8 @@
 import React from 'react'
-import type { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import type { AutomationRun } from '../../../../shared/automations/history/automation-run'
-import type { PendingAutomationSetupReview } from './automation-setup-review'
+import type { PendingAutomationSetupReview } from './authoring/automation-setup-review'
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { formatUiNarrowRelativeTime } from '@/i18n/relative-time-format'
@@ -46,13 +45,32 @@ export function formatAutomationRelativeTime(
   if (absMs < minuteMs) {
     return t('auto.components.automations.automationPageParts.now', 'now')
   }
-  if (absMs < hourMs) {
-    return formatUiNarrowRelativeTime(sign * Math.round(absMs / minuteMs), 'minute', intlLocale)
+  const minutes = Math.round(absMs / minuteMs)
+  if (minutes < 60) {
+    return formatUiNarrowRelativeTime(sign * minutes, 'minute', intlLocale)
   }
-  if (absMs < dayMs) {
-    return formatUiNarrowRelativeTime(sign * Math.round(absMs / hourMs), 'hour', intlLocale)
+  const hours = Math.round(absMs / hourMs)
+  if (hours < 24) {
+    return formatUiNarrowRelativeTime(sign * hours, 'hour', intlLocale)
   }
   return formatUiNarrowRelativeTime(sign * Math.round(absMs / dayMs), 'day', intlLocale)
+}
+
+/** Compact list form: relative when known, else the date; the full date belongs in a tooltip. */
+export function formatAutomationNextRun(
+  value: number | null | undefined,
+  now = Date.now(),
+  t: Translate = translate,
+  intlLocale?: string
+): string {
+  // Why: a passed next run waits on its scheduler; "20h ago" would read as history.
+  if (value && now - value >= 60 * 1000) {
+    return t('auto.components.automations.automationPageParts.nextRunDue', 'Due')
+  }
+  return (
+    formatAutomationRelativeTime(value, now, t, intlLocale) ??
+    formatAutomationDateTime(value, t, intlLocale)
+  )
 }
 
 export function formatAutomationDateTimeWithRelative(
@@ -66,21 +84,6 @@ export function formatAutomationDateTimeWithRelative(
   return relative ? `${absolute} (${relative})` : absolute
 }
 
-export function getAutomationRunStatusVariant(
-  status: AutomationRun['status']
-): React.ComponentProps<typeof Badge>['variant'] {
-  if (status === 'dispatched' || status === 'completed') {
-    return 'secondary'
-  }
-  if (status.startsWith('skipped')) {
-    return 'outline'
-  }
-  if (status === 'dispatch_failed') {
-    return 'destructive'
-  }
-  return 'dot'
-}
-
 export function getAutomationRunStatusLabel(
   status: AutomationRun['status'],
   t: Translate = translate
@@ -92,6 +95,11 @@ export function getAutomationRunStatusLabel(
       return t('auto.components.automations.automationPageParts.runStatusDispatching', 'Starting')
     case 'dispatched':
       return t('auto.components.automations.automationPageParts.runStatusDispatched', 'Launched')
+    case 'waiting_for_input':
+      return t(
+        'auto.components.automations.automationPageParts.runStatusWaitingForInput',
+        'Needs input'
+      )
     case 'completed':
       return t('auto.components.automations.automationPageParts.runStatusCompleted', 'Done')
     case 'skipped_precheck':
@@ -113,6 +121,10 @@ export function getAutomationRunStatusLabel(
       )
     case 'dispatch_failed':
       return t('auto.components.automations.automationPageParts.runStatusDispatchFailed', 'Failed')
+    case 'paused':
+      return t('auto.components.automations.automationPageParts.runStatusPaused', 'Paused')
+    case 'cancelled':
+      return t('auto.components.automations.automationPageParts.runStatusCancelled', 'Cancelled')
   }
 }
 
@@ -141,21 +153,97 @@ export function Field({
 export function AutomationRunErrorNotice({
   label,
   error,
+  action,
   className
 }: {
   label: string
   error: string
+  /** The one step that fixes this failure, when there is one. */
+  action?: React.ReactNode
   className?: string
 }): React.JSX.Element {
   return (
     <div
       role="alert"
       className={cn(
-        'rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive',
+        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive',
         className
       )}
     >
-      <span className="font-medium">{label}</span> {error}
+      <span className="min-w-0 flex-1">
+        <span className="font-medium">{label}</span> {error}
+      </span>
+      {action}
+    </div>
+  )
+}
+
+function describeAutomationRunWait(run: AutomationRun, t: Translate): string {
+  switch (run.waitingForInput?.kind) {
+    case 'question':
+      return t(
+        'auto.components.automations.automationPageParts.waitingQuestion',
+        'The agent asked a question and is waiting for your answer.'
+      )
+    case 'approval':
+      return t(
+        'auto.components.automations.automationPageParts.waitingApproval',
+        'The agent is waiting for you to approve an action.'
+      )
+    case 'workflow_approval':
+      return t(
+        'auto.components.automations.automationPageParts.waitingWorkflowApproval',
+        'The workflow is waiting for you to choose how to continue.'
+      )
+    case 'hooks_review':
+      return t(
+        'auto.components.automations.automationPageParts.waitingHooksReview',
+        'The agent is waiting for you to review new or changed hooks.'
+      )
+    case 'prompt':
+    case undefined:
+      break
+  }
+  // Also covers a kind a newer host sends.
+  return t(
+    'auto.components.automations.automationPageParts.waitingPrompt',
+    'The agent is waiting for your input.'
+  )
+}
+
+/** A run blocked on the user; Topo keeps watching it once they answer in its session. */
+export function AutomationRunWaitingNotice({
+  run,
+  onOpen,
+  className
+}: {
+  run: AutomationRun
+  /** Absent when the run's session can no longer be opened from here. */
+  onOpen?: () => void
+  className?: string
+}): React.JSX.Element {
+  const t = useTranslate()
+  const detail = run.waitingForInput?.detail
+  return (
+    <div
+      role="status"
+      className={cn(
+        'flex flex-wrap items-center gap-x-3 gap-y-2 rounded-md border border-status-warning-border bg-status-warning-background px-3 py-2 text-sm text-status-warning-text',
+        className
+      )}
+    >
+      <span className="min-w-0 flex-1">
+        {describeAutomationRunWait(run, t)}
+        {detail ? <span className="block truncate font-medium">{detail}</span> : null}
+      </span>
+      {onOpen ? (
+        <Button type="button" variant="outline" size="xs" onClick={onOpen}>
+          {t(
+            'auto.components.automations.runViewState.openSessionToAnswer',
+            'Open session to answer'
+          )}
+        </Button>
+      ) : null}
     </div>
   )
 }
@@ -199,7 +287,7 @@ export function AutomationRunSetupSkippedNotice({
       </span>
       {canReview ? (
         <Button type="button" variant="outline" size="xs" onClick={onReview}>
-          {t('automations.setupTrust.reviewAction', 'Review and approve setup')}
+          {t('automations.setupTrust.reviewAction', 'Review setup')}
         </Button>
       ) : null}
     </div>

@@ -1,3 +1,5 @@
+import { getTerminalNoticeLifetime } from '../../provider-notices/terminal-notice-lifetime'
+import { captureTerminalNoticeExitHandler } from './pty-notice-exit'
 import { TERMINAL_SCROLLBACK_SESSION_BUFFER_BYTE_LIMIT } from '../../../../../../shared/terminal/replay/terminal-scrollback-limits'
 import {
   clearProcessedPtyCharTotal,
@@ -184,9 +186,7 @@ function attachPtySecondaryPushListeners(unsubscribes: (() => void)[]): void {
       clearProcessedPtyCharTotal(payload.id)
       clearReceivedPtyCharTotal(payload.id)
       const sidecars = ptyExitSidecars.get(payload.id)
-      if (sidecars) {
-        ptyExitSidecars.delete(payload.id)
-      }
+      ptyExitSidecars.delete(payload.id)
       const primary = ptyExitHandlers.get(payload.id)
       if (primary) {
         // Why: one-shot owner — remove before invoking so a throwing callback can't stay registered for a duplicate exit.
@@ -198,6 +198,7 @@ function attachPtySecondaryPushListeners(unsubscribes: (() => void)[]): void {
         // Buffered exits carry their PTY lifetime because reused IDs can name a new shell (#16970).
         ...(payload.incarnationId ? { incarnationId: payload.incarnationId } : {}),
         ...(payload.replacedByRestart === true ? { replacedByRestart: true } : {}),
+        ...(payload.hostLost === true ? { hostLost: true } : {}),
         ...(primary ? { primary } : {}),
         sidecars: sidecars ? Array.from(sidecars) : []
       })
@@ -247,6 +248,14 @@ const eagerPtyHandles = new Map<string, EagerPtyHandle>()
 
 export function getEagerPtyBufferHandle(ptyId: string): EagerPtyHandle | undefined {
   return eagerPtyHandles.get(ptyId)
+}
+
+export function getEagerPtyBufferIds(): Iterable<string> {
+  return eagerPtyHandles.keys()
+}
+
+export function hasEagerPtyBuffers(): boolean {
+  return eagerPtyHandles.size > 0
 }
 
 // Why: cap matches TerminalPane's scrollback serialization limit so a restored shell (e.g. tail -f) can't grow unbounded.
@@ -321,10 +330,14 @@ export function registerEagerPtyBuffer(
 
   eagerPtyHandles.set(ptyId, handle)
   drainPreHandlerPtyData(ptyId, dataHandler)
+  const deliverBufferedExit = captureTerminalNoticeExitHandler(
+    getTerminalNoticeLifetime(ptyId),
+    exitHandler
+  )
   // Why: defer the pre-handler exit one microtask so the caller receives the returned handle before onExit fires.
   queueMicrotask(() => {
     if (ptyExitHandlers.get(ptyId) === exitHandler) {
-      drainPreHandlerPtyExit(ptyId, exitHandler, incarnationId)
+      drainPreHandlerPtyExit(ptyId, deliverBufferedExit, incarnationId)
     } else {
       clearPreHandlerPtyState(ptyId)
     }

@@ -1,7 +1,7 @@
 // Resume journaled migrations after lost contact; source rows stay authoritative until proven commit.
 // Retain source rows afterwards for downgrade compatibility.
 import { randomUUID } from 'node:crypto'
-import type { TopodManagedConversionResult } from '../../../shared/topod-managed-runtime'
+import type { TopodManagedConversionResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { TopodMigrationSourceCutover } from '../../../shared/topod-migration/topod-migration-source-cutover'
 import { recordManagedTopodMigration } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
@@ -21,8 +21,8 @@ import {
 import {
   findTopodMigrationSourceCutoverForTarget,
   removeTopodMigrationJournalsForDestination
-} from '../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
-import type { SshTarget } from '../../../shared/ssh-types'
+} from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { CensusHostRelayTerminals } from '../../ssh/migration-source/topod-migration-terminal-gate'
 import { createManagedTopodEnvironment } from './topod-runtime-deployment'
 import { createSshRelayMigrationSource } from '../../ssh/migration-source/topod-migration-ssh-relay-source'
@@ -32,11 +32,11 @@ import {
 } from '../../ssh/targets/ssh-target-topod-preflight'
 import { TOPOD_MIGRATION_LEAVE_BEHIND_TERMINALS_REASON } from '../../ssh/migration-source/topod-migration-source-fence'
 import type { TopodMigrationPaneLeasePredicate } from '../../ssh/migration-source/topod-migration-bridged-panes'
-import { retainTopodMigrationSource } from '../../persistence/migrating-topod-catalog/topod-migration-source-retention'
+import { retainTopodMigrationSource } from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-source-retention'
 import {
   enableMovedTopodAutomations,
   type EnableServerAutomation
-} from '../../persistence/migrating-topod-catalog/topod-migration-moved-automations'
+} from '../../persistence/migrating-topod-catalog/retained-source/topod-migration-moved-automations'
 import {
   linkedTopodMigrationCutoverPort,
   linkedTopodMigrationProjects,
@@ -81,14 +81,14 @@ export async function convertSshTargetToManagedTopod(
   if (deployed.outcome === 'deferred') {
     return deployed // Retain fence and journal for a later resume.
   }
-  const environment = listEnvironments(userDataPath).find(
+  const environment = (await listEnvironments(userDataPath)).find(
     (entry) => entry.id === fenced.destinationEnvironmentId
   )
   if (!environment || !environmentMatchesManagedTopodCutover(environment, fenced)) {
     throw new Error('topod_migration_destination_environment_mismatch')
   }
   // Record before commit so crashes cannot allow rollback across migrated state.
-  recordManagedTopodMigration(
+  await recordManagedTopodMigration(
     userDataPath,
     environment.id,
     (args.now ?? (() => new Date()))().toISOString()
@@ -186,14 +186,14 @@ async function fenceOrResume(
     return existing.cutover
   }
   const stale = existing.state === 'stale-journal' ? existing.cutover : null
-  if (stale && !isRegistered(userDataPath, stale.destinationEnvironmentId)) {
+  if (stale && !(await isRegistered(userDataPath, stale.destinationEnvironmentId))) {
     removeTopodMigrationJournalsForDestination(
       userDataPath,
       target.id,
       stale.destinationEnvironmentId
     )
   }
-  const converted = listEnvironments(userDataPath).some(
+  const converted = (await listEnvironments(userDataPath)).some(
     (environment) => getTopodSshDeployment(environment)?.sshTargetId === target.id
   )
   if (converted) {
@@ -269,8 +269,10 @@ function requireJournaledCutover(
   return journaled
 }
 
-function isRegistered(userDataPath: string, environmentId: string): boolean {
-  return listEnvironments(userDataPath).some((environment) => environment.id === environmentId)
+async function isRegistered(userDataPath: string, environmentId: string): Promise<boolean> {
+  return (await listEnvironments(userDataPath)).some(
+    (environment) => environment.id === environmentId
+  )
 }
 
 function refuse(

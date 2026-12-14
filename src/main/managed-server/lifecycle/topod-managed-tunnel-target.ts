@@ -19,7 +19,7 @@ import { managedTopodSlot } from './topod-managed-runtime-context'
 import { TopodCrashLoopError, wakeManagedTopodUnlessCrashLooping } from './topod-managed-crash-loop'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
 import type { SshConnection } from '../../ssh/connection/ssh-connection'
-import type { PortForwardEntry } from '../../../shared/ssh-types'
+import type { PortForwardEntry } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
 
 export type TopodManagedTunnelTargeting = {
@@ -87,7 +87,7 @@ type VerifiedTopodForwardArgs = {
   rereadRemotePort?: () => Promise<number>
   /** Omit when the caller validates identity itself. */
   verify?: (localPort: number) => Promise<TopodForwardIdentity>
-  stillCurrent: () => boolean
+  stillCurrent: () => boolean | Promise<() => boolean>
 }
 
 export type TopodTunnelStartChecks = Pick<
@@ -136,7 +136,7 @@ export async function forwardToVerifiedTopod(
     const identity = args.verify
       ? await args.verify(forward.localPort)
       : ({ verdict: 'verified' } as const)
-    if (!args.stillCurrent()) {
+    if (!(await prepareCurrentTunnelCheck(args.stillCurrent))()) {
       await args.forwards.removeForwardAndWait(forward.id)
       return null
     }
@@ -160,7 +160,7 @@ export async function forwardToVerifiedTopod(
     }
     const reread =
       attempt === 0 && args.rereadRemotePort ? await args.rereadRemotePort() : remotePort
-    if (reread === remotePort || !args.stillCurrent()) {
+    if (reread === remotePort || !(await prepareCurrentTunnelCheck(args.stillCurrent))()) {
       throw topodIdentityRefusal(remotePort, identity)
     }
     remotePort = reread
@@ -183,9 +183,16 @@ async function addCurrentForward(
     await args.forwards.removeForwardAndWait(forward.id)
     throw new Error('Managed Topo tunnel bound an unexpected local port.')
   }
-  if (!args.stillCurrent()) {
+  if (!(await prepareCurrentTunnelCheck(args.stillCurrent))()) {
     await args.forwards.removeForwardAndWait(forward.id)
     return null
   }
   return forward
+}
+
+async function prepareCurrentTunnelCheck(
+  check: VerifiedTopodForwardArgs['stillCurrent']
+): Promise<() => boolean> {
+  const current = await check()
+  return typeof current === 'function' ? current : () => current
 }

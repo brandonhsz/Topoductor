@@ -1,33 +1,20 @@
 import { describe, expect, it } from 'vitest'
-import {
-  allowsArtifactCloudAuthOverride,
-  resolveArtifactCloudApiUrl
-} from './artifact-cloud-config'
+import { resolveArtifactCloudApiUrl } from './artifact-cloud-config'
 
 describe('resolveArtifactCloudApiUrl', () => {
-  it('allows loopback HTTP only in development', () => {
-    expect(
-      resolveArtifactCloudApiUrl(
-        undefined,
-        { TOPO_ARTIFACTS_API_URL: 'http://127.0.0.1:45961' },
-        false
-      )
-    ).toBe('http://127.0.0.1:45961')
-    expect(() => resolveArtifactCloudApiUrl('http://127.0.0.1:45961', {}, true)).toThrow(/HTTPS/)
+  it('shares through Topo Cloud by default', () => {
+    expect(resolveArtifactCloudApiUrl(undefined, {}, true)).toBe('https://cloud.topolabs.app')
   })
 
-  it('rejects origins that could receive a Topo access token', () => {
-    expect(() => resolveArtifactCloudApiUrl('https://example.com', {}, false)).toThrow(
-      /onorca\.dev/
-    )
-    expect(() => resolveArtifactCloudApiUrl('https://share.onorca.dev/path', {}, false)).toThrow(
-      /origin/
-    )
+  it('follows a self-hosted Topo Cloud and allows loopback only unpackaged', () => {
+    const env = { TOPO_CLOUD_API_URL: 'http://127.0.0.1:3000' }
+    expect(resolveArtifactCloudApiUrl(undefined, env, false)).toBe('http://127.0.0.1:3000')
+    expect(() => resolveArtifactCloudApiUrl('http://localhost:4000', {}, true)).toThrow('HTTPS')
   })
 
-  it('allows auth token overrides only in non-production development builds', () => {
-    expect(allowsArtifactCloudAuthOverride({}, false)).toBe(true)
-    expect(allowsArtifactCloudAuthOverride({ NODE_ENV: 'production' }, false)).toBe(false)
-    expect(allowsArtifactCloudAuthOverride({}, true)).toBe(false)
+  it('refuses Orca and other hosts', () => {
+    expect(() => resolveArtifactCloudApiUrl('https://share.onorca.dev', {}, true)).toThrow(
+      'Topo Cloud'
+    )
   })
 })

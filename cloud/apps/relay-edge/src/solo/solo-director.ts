@@ -59,7 +59,8 @@ async function assign(env: SoloEnv, request: Request, origin: string): Promise<R
   if (!body.success) { return error(400, 'invalid_request') }
   const { claims } = verified
   if (body.data.relayHostId !== claims.relayHostId) { return error(403, 'host_identity_mismatch') }
-  if (!soloAllowedHostIds(env).has(claims.relayHostId)) { return error(403, 'host_not_allowed') }
+  // Topo Cloud already checked the account and bound the host to it; the allowlist is for host-key tokens.
+  if (!verified.cloud && !soloAllowedHostIds(env).has(claims.relayHostId)) { return error(403, 'host_not_allowed') }
   const assignmentEpoch = await hostObject(env, claims.relayHostId).soloAssign(claims.userId, claims.relayHostId)
   if (assignmentEpoch === null) { return error(503, 'assignment_unavailable', 5) }
   return Response.json({

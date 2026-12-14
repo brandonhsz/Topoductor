@@ -9,7 +9,8 @@ import {
   TOPOD_INSTALL_COMPLETE_FILENAME,
   TOPOD_RUNTIMES_DIRNAME,
   TOPOD_VERSION_FILENAME
-} from '../../../shared/topod-artifacts'
+} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { topodStandaloneArtifactFilenames } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform
@@ -46,6 +47,11 @@ export const TOPOD_INSTALL_MODEL: RemoteInstallModel = {
   installCompleteFilename: TOPOD_INSTALL_COMPLETE_FILENAME,
   // libc does not change slot filenames; require the manifest for hashed page assets.
   requiredArtifacts: (host) => topodArtifactFilenames(`${host.os}-${host.arch}`, [])
+}
+
+export const TOPOD_STANDALONE_INSTALL_MODEL: RemoteInstallModel = {
+  ...TOPOD_INSTALL_MODEL,
+  requiredArtifacts: (host) => topodStandaloneArtifactFilenames(`${host.os}-${host.arch}`, [])
 }
 
 export const REMOTE_INSTALL_MODELS: readonly RemoteInstallModel[] = [

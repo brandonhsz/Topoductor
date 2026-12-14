@@ -1,20 +1,20 @@
 import { mkdir, unlink } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import type { CliInstallStatus } from '../../shared/cli-install-types'
+import type { CliInstallStatus } from '../../shared/cli/cli-install-types'
 import {
   pruneAppImageExtractedRoots,
   removeAppImageInstalledPayloads
-} from './appimage-extraction-pruning'
-import { withAppImageRegistrationLock } from './appimage-registration-lock'
+} from './appimage/appimage-extraction-pruning'
+import { withAppImageRegistrationLock } from './appimage/appimage-registration-lock'
 import {
   isAppImageInstalledLauncherCurrent,
   isAppImageInstalledLauncherOwnedBySibling,
   resolveAppImageNamespacePath,
   resolveLegacyAppImageNamespacePath
-} from './appimage-extracted-root'
-import { isAppImageStableLauncherReady } from './appimage-stable-launcher'
-import { CliPathRegistration } from './cli-path-registration'
-import { removeLinuxBareTopoDispatcher } from './linux-bare-topo-dispatcher'
+} from './appimage/appimage-extracted-root'
+import { isAppImageStableLauncherReady } from './appimage/appimage-stable-launcher'
+import { CliPathRegistration } from './command-paths/cli-path-registration'
+import { removeLinuxBareTopoDispatcher } from './launchers/linux-bare-topo-dispatcher'
 
 export class CliInstaller extends CliPathRegistration {
   isAppImageRegistrationOwnedBySibling(status: CliInstallStatus): boolean {
@@ -206,7 +206,7 @@ export class CliInstaller extends CliPathRegistration {
     return this.getStatus()
   }
 
-  // Removing the `topo` command also retires the bare-name dispatcher headless serve installed.
+  // Removing the `orca` command also retires the bare-name dispatcher headless serve installed.
   private async removeLinuxBareTopoDispatcher(): Promise<void> {
     if (this.platform !== 'linux' || this.commandPathOverride) {
       return

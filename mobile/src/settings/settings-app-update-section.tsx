@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
-import { appReleaseVersion } from '../app-update/app-release-version'
 import {
   appUpdateChecker,
+  canCheckForAppUpdates,
   openAppUpdate,
   useAppUpdateState
 } from '../app-update/app-update-runtime'
 import {
   applyOtaUpdate,
+  canCheckForOtaUpdates,
   checkForOtaUpdate,
   useOtaUpdateState
 } from '../app-update/ota-update-runtime'
@@ -57,13 +58,12 @@ export function SettingsAppUpdateSection() {
         : (result ?? 'idle')
   return (
     <AppUpdateSettingsRows
-      installedVersion={appReleaseVersion}
       available={state.available}
       lastCheckedAt={state.lastCheckedAt}
       now={now}
       checkStatus={checkStatus}
       onUpdate={openAppUpdate}
-      onCheck={runCheck}
+      onCheck={canCheckForAppUpdates || canCheckForOtaUpdates ? runCheck : undefined}
       otaReady={ota.phase === 'ready'}
       onApplyOta={applyOtaUpdate}
     />

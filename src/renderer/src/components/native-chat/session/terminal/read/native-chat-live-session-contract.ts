@@ -1,3 +1,4 @@
+import type { LinkedThreadRoute } from '../../../../../../../shared/linked-threads/linked-thread-worker'
 import type { AgentType } from '../../../../../../../shared/agent-status/contracts/agent-status-types'
 import type {
   NativeChatMessage,
@@ -30,6 +31,12 @@ export type NativeChatLiveSession = NativeChatSession & {
   loadingEarlier: boolean
   /** Reset paging failures when source/snapshot replacement starts a new generation. */
   olderHistoryGeneration: number
+  /** Set while an older page shows in place of the live tail: goes back to the tail. */
+  returnToLive?: () => void
+  /** Changes when the owning terminal transcript is rebound or replaced. */
+  transcriptIdentity?: string
+  /** Names the conversation a rewind or /clear replaced, so its kept view state never carries over. */
+  conversationKey?: string
   /** Resolve after page publication; concurrent calls share the in-flight read. */
   loadEarlier: () => Promise<NativeChatOlderPageResult>
   /** A parked view keeps shared history until it returns or unmounts. */
@@ -54,6 +61,8 @@ export type UseNativeChatLiveSessionArgs = {
   transcriptPath?: string | null
   /** Non-null routes reads/subscriptions to the owning remote host; null uses local IPC. */
   runtimeEnvironmentId?: string | null
+  /** A thread on a server this client is not paired with, read through a relay; it wins over runtimeEnvironmentId. */
+  linkedThread?: LinkedThreadRoute | null
   /** False suspends transcript IO while retaining the last committed session. */
   enabled?: boolean
 }

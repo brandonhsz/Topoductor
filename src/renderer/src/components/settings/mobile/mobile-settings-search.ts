@@ -48,8 +48,8 @@ export const getMobileOverviewSearchEntry = createLocalizedCatalog((): SettingsS
 export const getMobileSidebarShortcutSearchEntry = createLocalizedCatalog(
   (): SettingsSearchEntry => ({
     title: translate(
-      'auto.components.settings.mobile.settings.search.1de96ec8a6',
-      'Show Topo Mobile Button'
+      'auto.components.settings.mobile.settings.search.b305668a18',
+      'Show Topo Mobile button'
     ),
     description: translate(
       'auto.components.settings.mobile.settings.search.682293cadf',
@@ -84,10 +84,40 @@ export const getMobileSidebarShortcutSearchEntry = createLocalizedCatalog(
   })
 )
 
+export const getDeviceApprovalSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  title: translate(
+    'auto.components.settings.mobile.settings.search.requireApproval',
+    'Require approval for new devices'
+  ),
+  description: translate(
+    'auto.components.settings.mobile.settings.search.requireApprovalHelp',
+    'Approve each newly paired phone or Topo client before it gets access.'
+  ),
+  keywords: [
+    ...translateSearchKeyword(
+      'auto.components.settings.mobile.settings.search.approvalKeyword',
+      'approval'
+    ),
+    ...translateSearchKeyword(
+      'auto.components.settings.mobile.settings.search.approveKeyword',
+      'approve'
+    ),
+    ...translateSearchKeyword(
+      'auto.components.settings.mobile.settings.search.deviceKeyword',
+      'device'
+    ),
+    ...translateSearchKeyword(
+      'auto.components.settings.mobile.settings.search.securityKeyword',
+      'security'
+    )
+  ]
+}))
+
 export const getMobileSettingsPaneSearchEntries = createLocalizedCatalog(
   (): SettingsSearchEntry[] => [
     getMobileOverviewSearchEntry(),
     getMobileSidebarShortcutSearchEntry(),
+    getDeviceApprovalSearchEntry(),
     ...getMobilePaneSearchEntries()
   ]
 )

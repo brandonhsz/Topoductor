@@ -5,7 +5,7 @@ import type { Server } from 'node:net'
 
 import { PassThrough } from 'node:stream'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import '../../topod/topod-host-unavailable'
+import '../../topod/diagnostics/topod-host-unavailable'
 import './topod-stdio-bridge'
 import {
   topodPosixStdioBridgeCommand,

@@ -2,12 +2,13 @@ import React, { useMemo, useState } from 'react'
 import { toast } from 'sonner'
 import { activateAndRevealWorktreeWithOutcome } from '@/lib/workspace/activation/worktree-activation'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host'
+import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { ownerKey } from '../../../../../shared/automations/ownership/automation-owner-key'
-import { getAutomationHostTargetKey } from '../automation-host-client'
-import { formatUiAutomationSchedule } from '../automation-schedule-label'
+import { getAutomationHostTargetKey } from '../hosts/automation-host-client'
+import { formatUiAutomationSchedule } from '../details/automation-schedule-label'
 import type { AutomationsPageController } from '../use-automations-page-controller'
 import type { AutomationQueueHost } from './automation-queue-client'
+import { useAutomationsListChrome } from '../use-automations-list-chrome'
 import { AutomationQueueView } from './AutomationQueueView'
 import { useAutomationQueue } from './use-automation-queue'
 
@@ -20,6 +21,7 @@ export function AutomationQueueSurface({
   const t = useTranslate()
   const intlLocale = useIntlLocale()
   const { list, destination, local, managementActions, editorActions } = controller
+  const { tabs, header } = useAutomationsListChrome(controller)
   const rows = list.visibleRows
   const [chosenKey, setChosenKey] = useState<string | null>(null)
   const row =
@@ -64,41 +66,45 @@ export function AutomationQueueSurface({
   }
 
   return (
-    <AutomationQueueView
-      choices={rows.map((entry) => ({ key: entry.key, name: entry.automation.name }))}
-      selectedKey={row?.key ?? null}
-      onSelect={setChosenKey}
-      automation={
-        row
-          ? {
-              name: row.automation.name,
-              hostLabel: row.hostLabel || null,
-              scheduleLabel: formatUiAutomationSchedule(row.automation.rrule, t, intlLocale)
-            }
-          : null
-      }
-      status={queue.status}
-      loading={queue.loading}
-      error={queue.error}
-      now={local.relativeNow}
-      parallelPending={parallelPending}
-      onParallelChange={(next) => {
-        if (!row) {
-          return
+    <>
+      {header()}
+      {tabs('queue')}
+      <AutomationQueueView
+        choices={rows.map((entry) => ({ key: entry.key, name: entry.automation.name }))}
+        selectedKey={row?.key ?? null}
+        onSelect={setChosenKey}
+        automation={
+          row
+            ? {
+                name: row.automation.name,
+                hostLabel: row.hostLabel || null,
+                scheduleLabel: formatUiAutomationSchedule(row.automation.rrule, t, intlLocale)
+              }
+            : null
         }
-        setParallelPending(true)
-        void managementActions.updateAutomationRow(row, { maxParallelRuns: next }).finally(() => {
-          setParallelPending(false)
-          queue.refresh()
-        })
-      }}
-      onEditAutomation={() => {
-        if (row) {
-          editorActions.openEditDialog(row)
-        }
-      }}
-      onOpenWorkspace={openWorkspace}
-      actions={queue}
-    />
+        status={queue.status}
+        loading={queue.loading}
+        error={queue.error}
+        now={local.relativeNow}
+        parallelPending={parallelPending}
+        onParallelChange={(next) => {
+          if (!row) {
+            return
+          }
+          setParallelPending(true)
+          void managementActions.updateAutomationRow(row, { maxParallelRuns: next }).finally(() => {
+            setParallelPending(false)
+            queue.refresh()
+          })
+        }}
+        onEditAutomation={() => {
+          if (row) {
+            editorActions.openEditDialog(row)
+          }
+        }}
+        onOpenWorkspace={openWorkspace}
+        actions={queue}
+      />
+    </>
   )
 }

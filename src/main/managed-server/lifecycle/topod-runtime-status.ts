@@ -1,4 +1,4 @@
-import type { TopodManagedRuntimeStatus } from '../../../shared/topod-managed-runtime'
+import type { TopodManagedRuntimeStatus } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
 import type { TopodActivationTransaction } from '../activation/topod-activation-transaction'
 import { readTopodActivationTransaction } from '../activation/topod-activation-transaction-store'
@@ -9,7 +9,8 @@ import {
 import { currentManagedTopodUpdateDeferral } from './topod-managed-update-deferrals'
 import { findIncompleteManagedTopodMigration } from './topod-managed-migration-status'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
-import { getAppEnvironment } from '../../../shared/app-environment'
+import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { bundledManagedTopodVersion } from './topod-managed-auto-update'
 import { availableManagedTopodUpdate } from './topod-managed-update-decision'
 
@@ -17,9 +18,10 @@ import { availableManagedTopodUpdate } from './topod-managed-update-decision'
 export async function getManagedTopodRuntimeStatus(
   userDataPath: string,
   selector: string,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  options: { terminalCensus?: boolean } = {}
 ): Promise<TopodManagedRuntimeStatus> {
-  const { environment, deployment } = requireManagedTopodEnvironment(userDataPath, selector)
+  const { environment, deployment } = await requireManagedTopodEnvironment(userDataPath, selector)
   const { status, record, serverTarget } = await runTargetLifecycle(
     deployment.sshTargetId,
     async () => {
@@ -40,7 +42,10 @@ export async function getManagedTopodRuntimeStatus(
         activatedAt: record.activatedAt,
         rollbackAvailable: Boolean(record.previous && record.snapshot),
         recovery: transaction ? managedRecoveryStatus(transaction) : null,
-        terminals: await collectManagedTerminalCensus(userDataPath, environment, record),
+        terminals:
+          options.terminalCensus === false
+            ? UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
+            : await collectManagedTerminalCensus(userDataPath, environment, record),
         migration: migrationStatus(userDataPath, environment.id),
         deferredUpdate: currentManagedTopodUpdateDeferral(environment.id, record)
       }

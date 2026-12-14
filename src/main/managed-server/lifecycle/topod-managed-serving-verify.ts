@@ -8,6 +8,6 @@ export function verifyTopodManagedServing(
   selector: string
 ): Promise<TopodManagedServing> {
   return Promise.resolve()
-    .then(() => verifyManagedTunnelServing(resolveEnvironment(userDataPath, selector)))
+    .then(async () => verifyManagedTunnelServing(await resolveEnvironment(userDataPath, selector)))
     .catch((error: unknown) => ({ state: 'unverifiable', detail: String(error) }))
 }

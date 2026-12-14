@@ -1,5 +1,5 @@
 /** How a managed-server setup that did not finish ends: with SSH's own reason, or as an unserved status. */
-import type { SshTarget } from '../../../shared/ssh-types'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type {
   HostServerOnConnectDeps,
   HostServerOnConnectResult
@@ -7,7 +7,7 @@ import type {
 import { topodMigrationConflictGuidance } from '../../managed-server/migration/cutover/topod-migration-conflict-guidance'
 import { boundedDetail, setupFailure, type SetupFailure } from './ssh-host-server-setup-failure'
 import { isSshSessionStartFailure } from '../connection/ssh-session-start-failure'
-import { classifyTopodHostUnavailable } from '../../topod/topod-host-unavailable'
+import { classifyTopodHostUnavailable } from '../../topod/diagnostics/topod-host-unavailable'
 import {
   reportHostServerSetupError,
   type HostServerDecisionTrace

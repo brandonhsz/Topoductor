@@ -3,7 +3,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useAppStore } from '../../store'
 import { TooltipProvider } from '../ui/tooltip'
-import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
+import { SidebarSettingsHelpMenu } from './chrome/SidebarSettingsHelpMenu'
 
 vi.mock('./SidebarUpdateButton', () => ({
   SidebarUpdateButton: () => <button type="button" aria-label="Sidebar update button" />

@@ -2,7 +2,7 @@ import React from 'react'
 import { Clock, Minus, Pencil, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
-import { cn } from '@/lib/utils'
+import { cn } from '@/lib/class-names'
 import {
   AUTOMATION_QUEUE_STEPPER_MAX,
   MIN_AUTOMATION_PARALLEL_RUNS

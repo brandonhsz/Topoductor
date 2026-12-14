@@ -1,24 +1,33 @@
 import { getAutomationRunRepoId } from '../../../../shared/automations/history/automation-run-identity'
 import type { Automation } from '../../../../shared/automations/automation-definition'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
-import { normalizeRuntimePathForComparison } from '../../../../shared/cross-platform-path'
-import { isRepoOnCatalogHost } from '../../../../shared/execution-host'
+import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
 import type { TopodMigrationSourceCutover } from '../../../../shared/topod-migration/topod-migration-source-cutover'
-import type { SshManagedServerLinkedProject } from '../../../../shared/ssh-types'
-import { parseWorkspaceKey } from '../../../../shared/workspace-scope'
+import type { SshManagedServerLinkedProject } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
 import type { Store } from '../../../persistence/loading-store/store'
-import { abortTopodMigrationCutover } from '../cutover/topod-migration-cutover-coordinator'
-import type { TopodMigrationDestinationCatalog } from '../cutover/topod-migration-cutover-coordinator'
-import { writeTopodMigrationSourceCutover } from '../../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
-import { topodSourceStoreWithout } from '../cutover/topod-migration-delta-plan'
-import type { TopodDeltaSourceStore } from '../cutover/topod-migration-delta-plan'
-import { createTopodMigrationManifest } from '../../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+import {
+  abortTopodMigrationCutover,
+  type TopodMigrationDestinationCatalog
+} from '../cutover/topod-migration-cutover-coordinator'
+
+import { writeTopodMigrationSourceCutover } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
+import {
+  topodSourceStoreWithout,
+  type TopodDeltaSourceStore
+} from '../cutover/topod-migration-delta-plan'
+
+import { createTopodMigrationManifest } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import type { TopodMigrationSourceCutoverPort } from '../cutover/topod-migration-source'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/topod-migration-ssh-relay-source'
-import { topodCatalogFingerprint } from '../../../persistence/migrating-topod-catalog/topod-retained-source'
-import { folderWorkspacesHeldByServer } from './topod-server-folder-workspaces'
-import type { TopodServerFolderCatalog } from './topod-server-folder-workspaces'
+import { topodCatalogFingerprint } from '../../../persistence/migrating-topod-catalog/retained-source/topod-retained-source'
+import {
+  folderWorkspacesHeldByServer,
+  type TopodServerFolderCatalog
+} from './topod-server-folder-workspaces'
+
 import { projectGroupsHeldByServer, serverHeldProjectGroups } from './topod-server-project-groups'
 
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'

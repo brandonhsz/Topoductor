@@ -1,6 +1,6 @@
 // Restart only proven-stopped slots; unverifiable serving state never proves terminal exit.
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../shared/ssh-types'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { topodBoundPort } from './topod-managed-bound-port'
 import { managedTopodSlot } from './topod-managed-runtime-context'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
@@ -104,10 +104,6 @@ export function ensureManagedTopodServing(
 /** An explicit Connect must not reuse a cached verdict from before it. */
 export function forgetManagedTopodServingVerdict(environmentId: string): void {
   checks.delete(environmentId)
-}
-
-export function resetManagedTopodServingForTests(): void {
-  checks.clear()
 }
 
 async function checkAndStart(input: TopodManagedServingInput): Promise<TopodManagedServing> {

@@ -12,7 +12,7 @@ import type { HarnessRun } from '../../shared/harness/harness-run-types'
 import type { Store } from '../persistence/loading-store/store'
 import { countAutomationActiveWork } from './automation-active-work'
 import { buildAutomationQueueStatus } from './automation-queue-status'
-import type { AutomationRunWriter } from './automation-run-writer'
+import type { AutomationRunWriter } from './run-history/run-writer'
 
 type WorkStore = Pick<
   Store,

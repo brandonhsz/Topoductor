@@ -1,4 +1,4 @@
-import type { TopoSessionId } from '../../../../shared/topo-session-address'
+import type { TopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address'
 import type { OrchestrationCoordinatorKey } from '../addressing/orchestration-caller-identity'
 import {
   structuredWorkerIdentities,

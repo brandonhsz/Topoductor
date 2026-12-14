@@ -1,15 +1,14 @@
-import { Server } from 'lucide-react'
 import type { ComponentProps } from 'react'
 import {
   getTopodSshDeployment,
   type PublicKnownRuntimeEnvironment
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/managed-topod-api'
-import type { RemoteServerUpdateEntry } from '@/runtime/hosts/updates/remote-server-update-coordinator'
-import type { UpdateCheckOptions } from '../../../../../../shared/update-status-types'
+import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
+import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-runtime/host-updates/remote-server-update-coordinator'
+import type { UpdateCheckOptions } from '../../../../../../shared/updater/update-status-types'
 import { useTranslate } from '@/i18n/use-translate'
-import { duplicatePairedServerNames } from '@/lib/duplicate-paired-servers'
-import { LoadingSpinner } from '../../../LoadingSpinner'
+import { duplicatePairedServerNames } from '@/lib/workspace/ownership/duplicate-paired-servers'
+import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import { Button } from '../../../ui/button'
 import { migrationPhaseLabel } from '../managed-servers/managed-server-copy'
 import type { RuntimeHostDetails } from '../catalog/runtime-environment-host-details'
@@ -32,7 +31,7 @@ function ManagedRuntimeServerRow({
   return <RuntimeServerRow {...props} managed={lifecycle} onChanged={onChanged} />
 }
 
-type RuntimeServerListProps = {
+export type RuntimeServerListProps = {
   environments: PublicKnownRuntimeEnvironment[]
   detailsByEnvironmentId: Record<string, RuntimeHostDetails>
   activeRuntimeEnvironmentId: string | null | undefined
@@ -44,60 +43,75 @@ type RuntimeServerListProps = {
   removingId: string | null
   isBusy: boolean
   managedCatalog: ManagedServerCatalog
-  onOpenUpdate: () => void
   onConnect: (environment: PublicKnownRuntimeEnvironment) => void
   onDisconnect: (environment: PublicKnownRuntimeEnvironment) => void
   onRemove: (environment: PublicKnownRuntimeEnvironment) => void
-  onMakeDefault: (environment: PublicKnownRuntimeEnvironment) => void
-  onCheckForUpdates: (options: UpdateCheckOptions) => void
+  onMakeDefault: (
+    environment: PublicKnownRuntimeEnvironment,
+    trigger: HTMLButtonElement | null
+  ) => void
+  onMakeLocalDefault?: (trigger: HTMLButtonElement | null) => void
+  onCheckForUpdates: (options: UpdateCheckOptions, trigger: HTMLButtonElement | null) => void
   onRecheck: () => void
   rechecking: boolean
   onChanged: () => void
 }
 
-export function RuntimeServerList({
+export type RuntimeServerListRowProps = Omit<RuntimeServerListProps, 'environments'> & {
+  environment: PublicKnownRuntimeEnvironment
+  /** Every saved server, to flag the same machine paired twice. */
+  environments: PublicKnownRuntimeEnvironment[]
+}
+
+/** One saved server with its status and actions; the list and the connections map share it. */
+export function RuntimeServerListRow({
+  environment,
   environments,
   detailsByEnvironmentId,
   activeRuntimeEnvironmentId,
   remoteServerUpdates,
-  remoteServerUpdatesRunning,
   connectingId,
   switchingValue,
   disconnectingId,
   removingId,
-  isBusy,
   managedCatalog,
-  onOpenUpdate,
-  onConnect,
-  onDisconnect,
-  onRemove,
-  onMakeDefault,
-  onCheckForUpdates,
-  onRecheck,
-  rechecking,
-  onChanged
-}: RuntimeServerListProps): React.JSX.Element {
+  onChanged,
+  ...shared
+}: RuntimeServerListRowProps): React.JSX.Element {
+  const { api, targets, reload } = managedCatalog
+  const rowProps = {
+    ...shared,
+    environment,
+    duplicateOfNames: duplicatePairedServerNames(environments, environment.id),
+    details: detailsByEnvironmentId[environment.id],
+    isActive: activeRuntimeEnvironmentId === environment.id,
+    remoteUpdate: remoteServerUpdates.get(environment.id),
+    connecting: connectingId === environment.id,
+    switching: switchingValue === environment.id,
+    disconnecting: disconnectingId === environment.id,
+    removing: removingId === environment.id,
+    sshAccessApi: api ?? null,
+    sshTargets: targets,
+    onRefreshSshTargets: () => void reload().catch(() => {})
+  }
+  return api && getTopodSshDeployment(environment) ? (
+    <ManagedRuntimeServerRow {...rowProps} api={api} onChanged={onChanged} />
+  ) : (
+    <RuntimeServerRow {...rowProps} onChanged={onChanged} />
+  )
+}
+
+export function RuntimeServerList(props: RuntimeServerListProps): React.JSX.Element {
   const t = useTranslate()
-  const { api, pending, targets, resumingId, resume, reload } = managedCatalog
+  const { environments, managedCatalog } = props
+  const { pending, targets, resumingId, resume } = managedCatalog
 
   if (environments.length === 0 && pending.length === 0) {
+    // The Servers caption above already holds Add server, so the empty list is one quiet line.
     return (
-      <div className="flex flex-col items-center gap-3 rounded-lg border border-dashed border-border px-6 py-10 text-center">
-        <span className="flex size-10 items-center justify-center rounded-lg bg-accent text-muted-foreground">
-          <Server className="size-5" />
-        </span>
-        <div className="space-y-1">
-          <div className="text-sm font-medium">
-            {t('auto.components.settings.serverList.noSavedServers', 'No saved servers')}
-          </div>
-          <p className="max-w-sm text-xs text-muted-foreground">
-            {t(
-              'auto.components.settings.serverList.emptyDescription',
-              'Pair a dev box, a cloud machine, or a desktop at home. Its sessions keep running there when this computer sleeps.'
-            )}
-          </p>
-        </div>
-      </div>
+      <p className="border-x border-transparent px-4 text-xs text-muted-foreground">
+        {t('auto.components.settings.serverList.noServers', 'No servers')}
+      </p>
     )
   }
 
@@ -108,36 +122,7 @@ export function RuntimeServerList({
       className="divide-y divide-border rounded-lg border border-border bg-card"
     >
       {environments.map((environment) => {
-        const rowProps = {
-          environment,
-          duplicateOfNames: duplicatePairedServerNames(environments, environment.id),
-          details: detailsByEnvironmentId[environment.id],
-          isActive: activeRuntimeEnvironmentId === environment.id,
-          remoteUpdate: remoteServerUpdates.get(environment.id),
-          remoteServerUpdatesRunning,
-          connecting: connectingId === environment.id,
-          switching: switchingValue === environment.id,
-          disconnecting: disconnectingId === environment.id,
-          removing: removingId === environment.id,
-          isBusy,
-          sshAccessApi: api ?? null,
-          sshTargets: targets,
-          onOpenUpdate,
-          onConnect,
-          onDisconnect,
-          onRemove,
-          onMakeDefault,
-          onCheckForUpdates,
-          onRefreshSshTargets: () => void reload().catch(() => {}),
-          onRecheck,
-          rechecking
-        }
-        const row =
-          api && getTopodSshDeployment(environment) ? (
-            <ManagedRuntimeServerRow {...rowProps} api={api} onChanged={onChanged} />
-          ) : (
-            <RuntimeServerRow {...rowProps} onChanged={onChanged} />
-          )
+        const row = <RuntimeServerListRow {...props} environment={environment} />
         // Preserve the managed-servers deep link on the first managed row.
         return environment.id === firstManagedId ? (
           <div key={environment.id} data-settings-section="managed-servers" className="scroll-mt-8">
@@ -150,6 +135,7 @@ export function RuntimeServerList({
       {pending.map((row) => (
         <ServerListRow
           key={row.migrationId}
+          layout="inline-status"
           name={targets.find((target) => target.id === row.sshTargetId)?.label ?? row.name}
           meta={<span className="truncate">{migrationPhaseLabel(row.phase, t)}</span>}
           status={{
@@ -160,7 +146,7 @@ export function RuntimeServerList({
             <Button
               type="button"
               size="xs"
-              variant="outline"
+              variant="ghost"
               disabled={resumingId !== null}
               onClick={() => void resume(row)}
             >

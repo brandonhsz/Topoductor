@@ -73,7 +73,7 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version: 24
-          check-latest: true
+          package-manager-cache: false
 
       - name: Setup pnpm
         uses: pnpm/setup@v2
@@ -116,7 +116,7 @@ jobs:
           TOPO_ANDROID_KEYSTORE_PASSWORD: ${{ steps.signing.outputs.mode == 'release' && secrets.TOPO_ANDROID_KEYSTORE_PASSWORD || '' }}
           TOPO_ANDROID_KEY_ALIAS: ${{ steps.signing.outputs.mode == 'release' && secrets.TOPO_ANDROID_KEY_ALIAS || '' }}
           TOPO_ANDROID_KEY_PASSWORD: ${{ steps.signing.outputs.mode == 'release' && secrets.TOPO_ANDROID_KEY_PASSWORD || '' }}
-          # Metro inlines these into the bundle; unset skips OTA checks instead of failing the build.
+          # Metro inlines these into the bundle; release bundles fail without them (scripts/release-bundle-ota-guard.cjs).
           EXPO_PUBLIC_HOT_UPDATER_BASE_URL: ${{ vars.HOT_UPDATER_BASE_URL }}
           EXPO_PUBLIC_HOT_UPDATER_API_KEY: ${{ secrets.HOT_UPDATER_API_KEY }}
         run: cd android && ./gradlew assembleRelease
@@ -287,21 +287,9 @@ jobs:
               "${{ steps.apk.outputs.checksum }}"
           fi
 
-  # Advisory like the site bump: a failed mirror only leaves onorca.dev's "mirror link" on the prior APK.
-  release-mirror-r2:
-    needs: android-build
-    if: needs.android-build.outputs.publish_release == 'true'
-    uses: ./.github/workflows/release-mirror-r2.yml
-    with:
-      tag: mobile-android-v${{ needs.android-build.outputs.version }}
-      assets: app-release.apk
-    secrets: inherit
-
   # Keep site bump advisory after publication; failure only leaves its download link on the prior APK.
-  # Why after the mirror: the site's mirror link uses the bumped version, so upload the APK first
-  # (success not required, so a mirror outage never blocks the bump).
   bump-apk-download:
-    needs: [android-build, release-mirror-r2]
+    needs: [android-build]
     if: ${{ !cancelled() && needs.android-build.outputs.publish_release == 'true' }}
     runs-on: ubuntu-latest
     continue-on-error: true

@@ -1,4 +1,4 @@
-import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/topod-profile-preflight'
+import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import {
   topodLaunchCommand,
   parseTopodReadinessOutput,
@@ -20,7 +20,7 @@ import {
   parseTopodReadinessWaitOutput
 } from './topod-remote-readiness-wait'
 import type { TopodHostTransport } from './topod-host-transport'
-import { errorMessage } from '../../../shared/error-message'
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   execCommand,
   isSshCommandExitError,
@@ -54,7 +54,8 @@ export type TopodRemoteExecTarget = {
 export async function execTopodRemote(
   target: TopodRemoteExecTarget,
   command: string,
-  signal = target.signal
+  signal = target.signal,
+  beforeDispatch?: () => void
 ): Promise<string> {
   const fence = currentTopodFence()
   const run = (line: string): Promise<string> =>
@@ -64,15 +65,18 @@ export async function execTopodRemote(
     })
   try {
     if (!fence) {
+      beforeDispatch?.()
       return await run(command)
     }
     if (!isWindowsRemoteHost(target.host)) {
+      beforeDispatch?.()
       return await run(`${posixTopodFenceGuard(fence)} ${command}`)
     }
     // Host ops check ownership internally; other commands need a preceding check.
     if (!command.includes(TOPOD_WINDOWS_FENCE_ARG) && target.remoteHome) {
       await run(topodWindowsHomeOpCommand(target.host, target.remoteHome, 'fence-check', []))
     }
+    beforeDispatch?.()
     return await run(command)
   } catch (error) {
     if (isUnconfirmedSshCommandTermination(error)) {

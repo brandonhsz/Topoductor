@@ -1,5 +1,5 @@
 /**
- * Who a relay-era terminal's `topo` command speaks as, and what it may reach.
+ * Who a relay-era terminal's `orca` command speaks as, and what it may reach.
  * COMPAT(legacy-relay-bridge): revisit 2027-01-15.
  *
  * Everything the host sends is a claim. The caller is accepted only as a pane this desktop leased

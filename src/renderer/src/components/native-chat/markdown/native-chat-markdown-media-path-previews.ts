@@ -1,4 +1,4 @@
-import { createNativeChatFileHref } from '../../../../../shared/native-chat/native-chat-href-routing'
+import { createNativeChatFileHref } from '../../../../../shared/native-chat/file-access/native-chat-href-routing'
 import { filePreviewForPath } from '../../../../../shared/file-preview/file-preview-kind'
 
 type MarkdownNode = {

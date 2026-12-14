@@ -9,9 +9,9 @@ import type {
   ArtifactPublishedLink,
   ArtifactWriteRequest
 } from '../../../shared/artifacts/artifacts'
-import { LegacyWorkerTerminalSurface } from '../orchestration/terminal-authority/legacy-worker-terminal-surface'
+import { RuntimeClaudeArtifactOperations } from './runtime-claude-artifact-operations'
 
-export abstract class RuntimeArtifactOperations extends LegacyWorkerTerminalSurface {
+export abstract class RuntimeArtifactOperations extends RuntimeClaudeArtifactOperations {
   setArtifactService(service: ArtifactCloudService): void {
     this.artifacts.setService(service)
   }

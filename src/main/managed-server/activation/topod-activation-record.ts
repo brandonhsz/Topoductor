@@ -1,5 +1,9 @@
 // Keep activation identity, rollback target and state snapshot outside version directories so GC cannot erase recovery metadata.
-import { remoteInstallDirName, TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
+import {
+  remoteInstallDirName,
+  remoteInstallVersionDirRegex,
+  TOPOD_INSTALL_MODEL
+} from '../install/remote-install-model'
 
 export const TOPOD_ACTIVATION_FILENAME = 'topod-active.json'
 export const TOPOD_ACTIVATION_SCHEMA_VERSION = 1
@@ -28,7 +32,11 @@ export type TopodActivationRecord = {
   previousAppVersion?: string
   /** Explicit rollback suppresses reconnect auto-reactivation of this build. */
   rolledBackFrom?: string
+  /** The base tarball a first standalone cutover replaced; `previous` is null for it. */
+  previousBase?: TopodBaseIdentity
 }
+
+export type TopodBaseIdentity = { topodVersion: string; buildHash: string }
 
 export function emptyTopodActivationRecord(): TopodActivationRecord {
   return {
@@ -87,9 +95,40 @@ export function parseTopodActivationRecord(raw: string | null): TopodActivationR
         : {}),
       ...(typeof record.rolledBackFrom === 'string'
         ? { rolledBackFrom: record.rolledBackFrom }
-        : {})
+        : {}),
+      ...parsePreviousBase(record.previousBase)
     }
   }
+}
+
+function parsePreviousBase(value: unknown): Pick<TopodActivationRecord, 'previousBase'> {
+  if (typeof value !== 'object' || value === null) {
+    return {}
+  }
+  const { topodVersion, buildHash }: Partial<Record<keyof TopodBaseIdentity, unknown>> = value
+  return typeof topodVersion === 'string' && typeof buildHash === 'string'
+    ? { previousBase: { topodVersion, buildHash } }
+    : {}
+}
+
+/** Boot reads the record strictly: a blank file or an `active` that is neither a version nor null is damage, never "nothing active". */
+export function parseTopodActivationRecordStrict(raw: string): TopodActivationReadResult {
+  if (raw.trim() === '') {
+    return { state: 'unreadable', reason: 'activation record is empty' }
+  }
+  const parsed = parseTopodActivationRecord(raw)
+  if (parsed.state !== 'ok') {
+    return parsed
+  }
+  const written: { active?: unknown } = JSON.parse(raw)
+  const { active } = written
+  return active === null ||
+    (typeof active === 'string' &&
+      remoteInstallVersionDirRegex(TOPOD_INSTALL_MODEL).test(
+        remoteInstallDirName(TOPOD_INSTALL_MODEL, active)
+      ))
+    ? parsed
+    : { state: 'unreadable', reason: 'activation record `active` is neither a version nor null' }
 }
 
 function parseSnapshot(value: unknown): TopodStateSnapshot | null {
@@ -115,6 +154,7 @@ export function coreTopodActivationRecord(record: TopodActivationRecord): TopodA
     activeAppVersion: _app,
     previousAppVersion: _prev,
     rolledBackFrom: _held,
+    previousBase: _base,
     ...core
   } = record
   return core
@@ -129,9 +169,12 @@ export function withActivatedVersion(
   version: string,
   snapshot: TopodStateSnapshot | null,
   now: Date,
-  appVersion?: string
+  appVersion?: string,
+  /** Standalone first cutover only: the base tarball this activation replaces. */
+  replacedBase?: TopodBaseIdentity
 ): TopodActivationRecord {
   const same = record.active === version
+  const previousBase = same ? record.previousBase : replacedBase
   // A decommissioned record can retain app provenance without naming an active predecessor.
   const previousAppVersion = same
     ? record.previousAppVersion
@@ -146,7 +189,8 @@ export function withActivatedVersion(
     activatedAt: now.toISOString(),
     snapshot: same ? record.snapshot : snapshot,
     ...(appVersion ? { activeAppVersion: appVersion } : {}),
-    ...(previousAppVersion ? { previousAppVersion } : {})
+    ...(previousAppVersion ? { previousAppVersion } : {}),
+    ...(previousBase ? { previousBase } : {})
   }
 }
 

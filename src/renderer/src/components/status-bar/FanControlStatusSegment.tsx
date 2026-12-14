@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Fan } from 'lucide-react'
 import { Popover, PopoverAnchor, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { isPairedWebClientWindow } from '@/lib/desktop-window-chrome'
-import { installWindowVisibilityInterval } from '@/lib/window-visibility-interval'
-import { cn } from '@/lib/utils'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
+import { installWindowVisibilityInterval } from '@/lib/window-activity/window-visibility-interval'
+import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'
 import type { PreloadApi } from '../../../../preload/api-types'
 import type {
@@ -20,7 +20,7 @@ import type {
 } from '../../../../shared/fan-control-contract'
 import { FanControlPanel, fanModeLabel, type FanControlPanelHandlers } from './FanControlPanel'
 import { FanFeedbackPrompt } from './FanFeedbackPrompt'
-import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './status-bar-context-menu-policy'
+import { STATUS_BAR_CONTEXT_MENU_EXEMPT_PROPS } from './composition/status-bar-context-menu-policy'
 
 export type { SupportedFanControlStatus }
 
@@ -201,11 +201,7 @@ export function FanControlPanelView({
   )
 }
 
-export function FanControlStatusSegment({
-  iconOnly
-}: {
-  iconOnly: boolean
-}): React.JSX.Element | null {
+export function FanControlStatusSegment(): React.JSX.Element | null {
   const [status, setStatus] = useState<FanControlStatus | null>(null)
   const [notice, setNotice] = useState<FanControlError | null>(null)
   const [panelOpen, setPanelOpen] = useState(false)
@@ -388,7 +384,7 @@ export function FanControlStatusSegment({
     <FanControlPanelView
       status={draftCurve ? { ...status, curve: draftCurve } : status}
       history={history}
-      iconOnly={iconOnly}
+      iconOnly={false}
       notice={notice}
       answering={answering}
       open={panelOpen}

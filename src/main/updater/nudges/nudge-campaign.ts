@@ -1,5 +1,7 @@
-import { net } from 'electron'
+import { app, net } from 'electron'
 import { compareVersions, isValidVersion } from '../releases/updater-fallback'
+import { recordRolloutPayload } from '../rollout/rollout-flags'
+import { resolveTopoCloudOrigin } from '../../../shared/network/topo-cloud-build-urls'
 
 export type NudgeConfig = {
   id: string
@@ -9,9 +11,13 @@ export type NudgeConfig = {
 
 export async function fetchNudge(): Promise<NudgeConfig | null> {
   try {
-    const res = await net.fetch('https://onorca.dev/whats-new/nudge.json', {
-      signal: AbortSignal.timeout(5000)
-    })
+    // Topo Cloud derives it from the latest GitHub release, so a published release nudges open apps.
+    const res = await net.fetch(
+      `${resolveTopoCloudOrigin(process.env, app.isPackaged)}/whats-new/nudge.json`,
+      {
+        signal: AbortSignal.timeout(5000)
+      }
+    )
     if (!res.ok) {
       return null
     }
@@ -20,6 +26,8 @@ export async function fetchNudge(): Promise<NudgeConfig | null> {
     if (!json || typeof json !== 'object' || Array.isArray(json)) {
       return null
     }
+    // Rides the campaign poll, independent of whether a nudge is active.
+    void recordRolloutPayload(json)
 
     const { id, minVersion, maxVersion } = json as Record<string, unknown>
     if (typeof id !== 'string' || !id.trim()) {

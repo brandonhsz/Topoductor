@@ -7,8 +7,8 @@ import {
   createPushHostKeypair,
   hostPublicKeyB64,
   type PushHostKeypair
-} from '../../push/src/host-challenge-answering.test-fixture'
-import { deriveHostFingerprint } from '../../push/src/host-fingerprint'
+} from '../../push/src/host-auth/host-challenge-answering.test-fixture'
+import { deriveHostFingerprint } from '../../push/src/host-auth/host-fingerprint'
 import { verifyRelayJwt } from '../src/jwt'
 import { handleSoloRoute } from '../src/solo/solo-director'
 import type { SoloEnv } from '../src/solo/solo-env'

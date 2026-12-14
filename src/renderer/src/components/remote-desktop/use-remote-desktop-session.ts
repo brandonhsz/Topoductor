@@ -7,6 +7,7 @@ import type {
 } from '../../../../shared/remote-desktop/remote-desktop-contract'
 import { translate } from '@/i18n/i18n'
 import { IpcRfbChannel } from './ipc-rfb-channel'
+import { attachRemoteDesktopClipboard } from './remote-desktop-clipboard'
 
 export type RemoteDesktopCredentialPrompt = {
   needsUsername: boolean
@@ -117,6 +118,7 @@ export function useRemoteDesktopSession(
     live.current = session
 
     const { signal } = listeners
+    attachRemoteDesktopClipboard(rfb, target, signal)
     // oxlint-disable-next-line react-doctor/effect-needs-cleanup -- session.dispose() aborts signal; teardown() runs it on unmount.
     rfb.addEventListener(
       'credentialsrequired',

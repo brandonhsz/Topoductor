@@ -1,12 +1,12 @@
-import type { Repo } from '../../repo-types'
+import type { Repo } from '../../repository/repo-types'
 import {
   getRepoExecutionHostId,
   parseExecutionHostId,
   type ParsedExecutionHost
-} from '../../execution-host'
-import { isWslUncPath } from '../../wsl-paths'
+} from '../../execution-host/execution-host'
+import { isWslUncPath } from '../../file-access/wsl-paths'
 
-/** SSH relays and Topo servers put plain `topo` on PATH; the Linux `topo-ide` rename is for local desktops and WSL. */
+/** SSH relays and Topo servers put plain `orca` on PATH; the Linux `topo-ide` rename is for local desktops and WSL. */
 export function launchHostIsRemote(
   hostKind: ParsedExecutionHost['kind'],
   workspacePath: string | null | undefined

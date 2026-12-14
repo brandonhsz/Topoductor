@@ -7,8 +7,10 @@ export type SoloEnv = Env & {
   RELAY_SIGNING_JWK?: string
   // HS256 key (>= 32 chars) for stateless challenge ids and assignment leases.
   SOLO_CHALLENGE_KEY?: string
-  // Comma-separated relayHostIds allowed to get a relay token.
+  // Comma-separated relayHostIds allowed to get a relay token: the secret, plus a plain var that
+  // adds hosts without rewriting the secret (host ids are key hashes, not credentials).
   SOLO_ALLOWED_HOST_IDS?: string
+  SOLO_ADDED_HOST_IDS?: string
 }
 
 export const SOLO_PROFILE_ID = 'solo'
@@ -21,7 +23,7 @@ export function soloUserId(relayHostId: string): string {
 
 export function soloAllowedHostIds(env: SoloEnv): Set<string> {
   return new Set(
-    (env.SOLO_ALLOWED_HOST_IDS ?? '')
+    `${env.SOLO_ALLOWED_HOST_IDS ?? ''},${env.SOLO_ADDED_HOST_IDS ?? ''}`
       .split(',')
       .map((id) => id.trim())
       .filter((id) => HOST_ID.test(id))

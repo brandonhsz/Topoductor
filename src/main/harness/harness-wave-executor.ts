@@ -1,4 +1,5 @@
 import { extractSection, extractSummary } from '../../shared/harness/harness-agent-prompt'
+import type { HarnessRunStep } from '../../shared/harness/harness-run-types'
 import type { HarnessWavesNode } from '../../shared/harness/harness-flow-types'
 import {
   formatWaveTask,
@@ -167,6 +168,31 @@ async function confirmPlanProblems(
   }
 }
 
+function waveReport(wave: number, diff: string, summaries: string[]): string {
+  return [
+    `## Oleada ${wave}`,
+    `### Diff real (auditado)\n${diff || '(sin cierre)'}`,
+    `### Lo que reportaron los agentes\n${summaries.join('\n\n')}`
+  ].join('\n\n')
+}
+
+/** A wave whose verified close finished before Topo quit is not run again on resume. */
+function closedWaveReport(
+  resumed: HarnessRunStep[],
+  wave: number,
+  tasks: HarnessWaveTask[]
+): string | null {
+  const closing = resumed.findLast((step) => step.taskId === `oleada-${wave}`)
+  if (!closing || closing.outcome === 'falla') {
+    return null
+  }
+  const summaries = tasks.map((task) => {
+    const step = resumed.findLast((entry) => entry.taskId === task.id)
+    return `${formatWaveTask(task)}\n${step ? extractSummary(step.output) : '(tarea omitida)'}`
+  })
+  return waveReport(wave, extractSection(closing.output, 'Diff real') ?? closing.output, summaries)
+}
+
 /** Waves run in order; the tasks of one wave run in parallel in the same workspace. */
 export async function executeWavesNode(
   rt: HarnessStepRuntime,
@@ -178,10 +204,18 @@ export async function executeWavesNode(
       `«${node.title}» no encontró un plan con bloque \`\`\`json en la variable «${node.planKey}».`
     )
   }
-  await confirmPlanProblems(rt, node, plan)
+  const resumed = rt.takeResumedSteps?.(node.id) ?? []
+  if (resumed.length === 0) {
+    await confirmPlanProblems(rt, node, plan)
+  }
   const context = rt.inputContext(node)
   const report: string[] = []
   for (const { wave, tasks } of plan.waves) {
+    const closed = closedWaveReport(resumed, wave, tasks)
+    if (closed) {
+      report.push(closed)
+      continue
+    }
     let pendingTasks = tasks
     let feedback = ''
     const summaries = new Map<string, string>()
@@ -219,13 +253,7 @@ export async function executeWavesNode(
       pendingTasks = owners.length > 0 ? owners : tasks
       feedback = closing.output
     }
-    report.push(
-      [
-        `## Oleada ${wave}`,
-        `### Diff real (auditado)\n${diff || '(sin cierre)'}`,
-        `### Lo que reportaron los agentes\n${[...summaries.values()].join('\n\n')}`
-      ].join('\n\n')
-    )
+    report.push(waveReport(wave, diff, [...summaries.values()]))
   }
   rt.writeVar(node.outputKey, report.join('\n\n---\n\n'))
   return null

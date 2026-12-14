@@ -8,23 +8,24 @@ import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing
 import {
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/topod-terminal-census'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { requestTopodTerminalCensus } from '../../managed-server/lifecycle/topod-terminal-census-client'
 import { subscribeSystemPowerLifecycle } from '../../power/system-power-lifecycle'
 import {
   deferUntilWslDistroRunning,
   readSettledConfirmedRunningWslDistros
 } from '../discovery/wsl-background-distro-gate'
+import { readWslTopodLivenessRunning } from './wsl-topod-liveness-running-read'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { readWslGuestIdentity } from '../execution/wsl-guest-process-identity'
 import type { WslTopodConnection } from './wsl-topod-connection-types'
 import type { WslTopodConnectionManager } from './wsl-topod-connection'
 import { defaultWslTopodEnvironmentId } from './wsl-topod-deploy'
-import { EXIT_SETTLE_MS } from './wsl-topod-liveness-evidence'
 import { requireConfirmedRunning } from './wsl-topod-connection-errors'
 import { WslTopodLivenessSupervisor } from './wsl-topod-liveness-supervisor'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
 import { openWslTopodWatch } from './wsl-topod-watch'
+import { isWslHostIdleStopped } from '../host-lifecycle/wsl-host-idle-stop'
 
 function transportFor(distro: string, environmentId = defaultWslTopodEnvironmentId(distro)) {
   return createWslTopodHostTransport({
@@ -44,18 +45,11 @@ export function createWslTopodLivenessSupervisor(options: {
   manager: WslTopodConnectionManager
   bridgeActivity: WslTopodBridgeActivity
   holder: WslDistroHolder
-  hasUserVisibleWork: (distro: string) => boolean
+  hasUserVisibleWork: (distro: string) => boolean | Promise<boolean>
 }): WslTopodLivenessSupervisor {
   return new WslTopodLivenessSupervisor({
     manager: options.manager,
-    readRunning: ({ distro, exitedAt, probedAfter }) => {
-      const settled =
-        exitedAt === null || exitedAt === undefined ? undefined : exitedAt + EXIT_SETTLE_MS
-      return readSettledConfirmedRunningWslDistros(
-        distro,
-        probedAfter === undefined ? settled : Math.max(settled ?? -Infinity, probedAfter)
-      )
-    },
+    readRunning: readWslTopodLivenessRunning,
     readIdentity: (distro, topodPid) => readWslGuestIdentity(transportFor(distro), topodPid),
     openWatch: (connection) =>
       probeThenWatchWslTopodBridges(
@@ -69,6 +63,8 @@ export function createWslTopodLivenessSupervisor(options: {
       ),
     collectCensus: collectWslTopodCensus,
     hasUserVisibleWork: options.hasUserVisibleWork,
+    // Registered hosts use the default id; the idle-stop close lands before the exit's settle ends.
+    wasIdleStopped: (distro) => isWslHostIdleStopped(defaultWslTopodEnvironmentId(distro)),
     deferUntilRunning: deferUntilWslDistroRunning,
     requireRunning: async (distro) =>
       requireConfirmedRunning(await readSettledConfirmedRunningWslDistros(distro), distro),

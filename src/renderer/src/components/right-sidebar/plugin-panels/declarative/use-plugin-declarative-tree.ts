@@ -7,6 +7,7 @@ import {
   pluginDeclarativeRenderIdentity,
   type PluginDeclarativeAckPayload
 } from '../../../../../../shared/plugins/declarative/plugin-declarative-messages'
+import { sliceAtCodeUnitLimit } from '../../../../../../shared/text/surrogate-safe-text-slice'
 import { translate } from '@/i18n/i18n'
 import type { PluginFrameDeclarativeChannel } from '../../../plugins/frames/plugin-frame-host'
 import {
@@ -30,7 +31,7 @@ type RenderedTree = { document: string; revision: number; tree: PluginDeclarativ
  * `plugin`: text the plugin reported. `orca`: Topo refused what the plugin sent. `load`: the guest
  * failed before its first render (a broken dev save); any tree on screen is the last good one.
  */
-export type PluginDeclarativeIssue = { source: 'plugin' | 'orca' | 'load'; message: string }
+export type PluginDeclarativeIssue = { source: 'plugin' | 'topo' | 'load'; message: string }
 
 function invalidTreeMessage(): string {
   return translate(
@@ -42,7 +43,7 @@ function invalidTreeMessage(): string {
 function clamp(message: string): string {
   const flat = message.replace(/\s+/g, ' ').trim()
   return flat.length > PLUGIN_DECLARATIVE_ERROR_MAX_CHARS
-    ? `${flat.slice(0, PLUGIN_DECLARATIVE_ERROR_MAX_CHARS - 1)}…`
+    ? `${sliceAtCodeUnitLimit(flat, PLUGIN_DECLARATIVE_ERROR_MAX_CHARS - 1)}…`
     : flat
 }
 
@@ -116,7 +117,7 @@ export function usePluginDeclarativeTree(
           ack({ document: parsed.document, revision: parsed.revision, accepted: false })
         }
         console.warn(`[plugin] declarative render refused: ${parsed.error}`)
-        report({ source: 'orca', message: invalidTreeMessage() })
+        report({ source: 'topo', message: invalidTreeMessage() })
         return
       }
       // Why: never step back to an older tree of the same document.
@@ -169,7 +170,7 @@ export function usePluginDeclarativeTree(
           )
         }
         if (retryAfterMs === null) {
-          report({ source: 'orca', message: invalidTreeMessage() })
+          report({ source: 'topo', message: invalidTreeMessage() })
         }
       },
       onGuestEvent: (event, payload) => guestEventRef.current?.(event, payload),
@@ -181,7 +182,7 @@ export function usePluginDeclarativeTree(
                 source: loadingRef.current ? 'load' : 'plugin',
                 message: clamp(parsed.data.message)
               }
-            : { source: 'orca', message: invalidTreeMessage() }
+            : { source: 'topo', message: invalidTreeMessage() }
         )
       }
     }

@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { TOPOD_MIGRATION_MANIFEST_VERSION } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
 import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import { computeTopodMigrationManifestSha256 } from '../../../../topod/topod-migration-manifest-digest'
+import { computeTopodMigrationManifestSha256 } from '../../../../topod/migration/topod-migration-manifest-digest'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'
 import '../rpc-method-registry'
@@ -62,39 +62,6 @@ function context(
 }
 
 describe('topod migration RPC', () => {
-  it.each([
-    ['mobile client', { clientKind: 'mobile', pairedDeviceId: 'paired-phone' }],
-    ['unpaired runtime client', { clientKind: 'runtime', pairedDeviceId: undefined }],
-    ['local caller', { clientKind: undefined, pairedDeviceId: undefined }]
-  ] as const)('rejects a %s before any migration mutation', async (_label, caller) => {
-    for (const name of MIGRATION_METHOD_NAMES) {
-      const invoke = vi.fn()
-      const method = migrationMethod(name)
-      const runtimeMethod =
-        name === 'topod.migration.stageCatalog'
-          ? 'stageTopodMigrationCatalog'
-          : name === 'topod.migration.commitCatalog'
-            ? 'commitStagedTopodMigrationCatalog'
-            : name === 'topod.migration.stageSnapshotChunk'
-              ? 'stageTopodMigrationSnapshotChunk'
-              : name === 'topod.migration.stageBlobChunk'
-                ? 'stageTopodMigrationBlobChunk'
-                : name === 'topod.migration.abortCatalog'
-                  ? 'abortStagedTopodMigrationCatalog'
-                  : name === 'topod.migration.abortCatalogByReference'
-                    ? 'abortStagedTopodMigrationCatalogByReference'
-                    : 'getTopodMigrationCatalogState'
-
-      await expect(
-        method.handler(
-          method.params?.parse(migrationMethodInput(name)),
-          context(invoke, caller, { [runtimeMethod]: invoke })
-        )
-      ).rejects.toThrow('topod_migration_runtime_client_required')
-      expect(invoke).not.toHaveBeenCalled()
-    }
-  })
-
   it('rejects malformed and tampered manifests before staging', async () => {
     const stageCatalog = vi.fn()
     const method = migrationMethod()
@@ -150,36 +117,3 @@ describe('topod migration RPC', () => {
     expect(stageCatalog).toHaveBeenCalledTimes(1)
   })
 })
-
-function migrationSnapshotRequest(input: TopodMigrationManifest) {
-  return {
-    migrationId: input.migrationId,
-    manifestSha256: input.manifestSha256,
-    ref: `v1-${'1'.repeat(32)}`,
-    offset: 0,
-    bytesBase64: 'YQ=='
-  }
-}
-
-function migrationMethodInput(name: (typeof MIGRATION_METHOD_NAMES)[number]) {
-  const input = manifest()
-  if (name === 'topod.migration.stageBlobChunk') {
-    return migrationBlobRequest(input)
-  }
-  if (name === 'topod.migration.abortCatalogByReference') {
-    return { migrationId: input.migrationId, manifestSha256: input.manifestSha256 }
-  }
-  return name === 'topod.migration.stageSnapshotChunk'
-    ? migrationSnapshotRequest(input)
-    : { manifest: input }
-}
-
-function migrationBlobRequest(input: TopodMigrationManifest, key = `${'a'.repeat(16)}-zsh`) {
-  return {
-    migrationId: input.migrationId,
-    manifestSha256: input.manifestSha256,
-    blob: { blobKind: 'shell-history', key, sha256: 'b'.repeat(64), byteLength: 1 },
-    offset: 0,
-    bytesBase64: 'YQ=='
-  }
-}

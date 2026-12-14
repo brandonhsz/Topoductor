@@ -1,8 +1,8 @@
 import { TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/topod-migration/topod-migration-source-kind'
-import type { SshTarget } from '../../../shared/ssh-types'
-import { collectTopodMigrationSourceCatalog } from '../../persistence/migrating-topod-catalog/topod-source-catalog'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { collectTopodMigrationSourceCatalog } from '../../persistence/migrating-topod-catalog/source/catalog/topod-source-catalog'
 import type { Store } from '../../persistence/loading-store/store'
-import { createTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+import { createTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import { IDENTITY_TOPOD_MIGRATION_PATH_REWRITER } from '../../persistence/migrating-topod-catalog/path-rewrite/topod-migration-path-rewrite'
 import type {
   TopodMigrationSource,

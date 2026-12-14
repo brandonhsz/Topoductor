@@ -1,5 +1,5 @@
 import { defineFixture } from '../../component-fixtures/component-fixture'
-import { getDefaultSettings } from '../../../../shared/constants'
+import { getDefaultSettings } from '../../../../shared/topo-profiles/constants'
 import { YoloPermissionsControl } from './YoloPermissionsControl'
 
 const store = {

@@ -9,8 +9,8 @@ import type {
   AutomationQueueItemInput,
   AutomationQueueStatus
 } from '../../../../../shared/automations/queue/automation-queue-types'
-import { assertAuthorityCapability, REQUEST_TIMEOUT_MS } from '../automation-capability-probe'
-import type { AutomationHostTarget } from '../automation-host-client'
+import { assertAuthorityCapability, REQUEST_TIMEOUT_MS } from '../hosts/automation-capability-probe'
+import type { AutomationHostTarget } from '../hosts/automation-host-client'
 
 /** The host that owns one automation, as the queue calls address it. */
 export type AutomationQueueHost = {

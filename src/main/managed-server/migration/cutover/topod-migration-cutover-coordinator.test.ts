@@ -1,10 +1,14 @@
+import { createHash } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { getManagedTopodFenceEnvironmentId } from '../../../../shared/managed-topod-ssh-owner'
-import type { SshTarget } from '../../../../shared/ssh-types'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import { getManagedTopodFenceEnvironmentId } from '../../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import {
+  serializeTopodMigrationValue,
+  type TopodMigrationManifest
+} from '../../../../shared/topod-migration/topod-migration-manifest'
 import {
   closeTestStores,
   createSqliteTestStore
@@ -20,10 +24,14 @@ import { TOPOD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/topod-migrat
 import {
   listTopodMigrationSourceCutovers,
   writeTopodMigrationSourceCutover
-} from '../../../persistence/migrating-topod-catalog/topod-migration-cutover-journal'
+} from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { assertTopodMigrationRequestFits } from '../catalog/topod-migration-request-budget'
-import { createTopodMigrationManifest } from '../../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
-import { MAX_TOPOD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
+import { createTopodMigrationManifest } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
+import {
+  MAX_TOPOD_MIGRATION_MANIFEST_BYTES,
+  parseTopodMigrationManifest
+} from '../../../../shared/topod-migration/topod-migration-manifest-validation'
+import { assertTopodMigrationManifestDigest } from '../../../topod/migration/topod-migration-manifest-digest'
 import { fenceTopodMigrationSource } from '../../../ssh/migration-source/topod-migration-source-fence'
 import { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
 import { fakeTopodMigrationDestination as fakeDestination } from './testing/topod-migration-destination-fake'
@@ -131,33 +139,27 @@ describe('migration cutover coordinator', () => {
     expect(h.destination.commit).not.toHaveBeenCalled()
   })
 
-  it('aborts a stage and releases the fence only once the destination proves it absent', async () => {
+  it('keeps the fence after an abort loses its reply until the destination proves absence', async () => {
     const h = await setup()
     await stageTopodMigrationDestination(h.context, h.migrationId)
+    const abortError = new Error('abort reply lost')
+    h.destination.abort.mockRejectedValueOnce(abortError)
+    h.destination.readState.mockResolvedValueOnce({
+      state: 'absent',
+      migrationId: h.migrationId,
+      manifestSha256: h.journal()!.manifestSha256
+    })
+    h.destination.readState.mockRejectedValueOnce(new Error('status reply lost'))
+    await expect(abortTopodMigrationCutover(h.context, h.migrationId)).rejects.toBe(abortError)
+    expect(h.owner()).toBe('env-1')
+    expect(h.journal()?.phase).toBe('destination-staged')
+
     await expect(abortTopodMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
       outcome: 'released',
       evidence: 'catalog-absent'
     })
     expect(h.owner()).toBeNull()
     expect(h.journal()).toBeUndefined()
-  })
-
-  it('keeps the fence when the abort answer is lost and the destination cannot be read', async () => {
-    const h = await setup()
-    await stageTopodMigrationDestination(h.context, h.migrationId)
-    h.destination.abort.mockRejectedValueOnce(new Error('socket closed'))
-    h.destination.readState.mockResolvedValueOnce({
-      state: 'absent',
-      migrationId: h.migrationId,
-      manifestSha256: h.journal()!.manifestSha256
-    })
-    h.destination.readState.mockRejectedValueOnce(new Error('socket closed'))
-    h.destination.abort.mockRejectedValueOnce(new Error('socket closed'))
-    await expect(abortTopodMigrationCutover(h.context, h.migrationId)).rejects.toThrow(
-      'socket closed'
-    )
-    expect(h.owner()).toBe('env-1')
-    expect(h.journal()?.phase).toBe('destination-staged')
   })
 
   it('never releases a committed destination, even when the journal lags behind it', async () => {
@@ -301,5 +303,53 @@ describe('migration cutover coordinator', () => {
       })
       expect(h.owner()).toBe('env-1')
     })
+  })
+
+  it('aborts by reference when a rolled-back parser stripped unknown fields from a newer manifest', async () => {
+    const h = await setup()
+    const cutover = h.journal()!
+    const { manifestSha256: _oldDigest, ...unsigned } = cutover.manifest
+    // Simulate a newer build signing an extra field that this build's parser drops on read.
+    const newerManifest = {
+      ...unsigned,
+      payload: { ...unsigned.payload, futureField: { version: 2 } }
+    }
+    const newerSha256 = createHash('sha256')
+      .update(serializeTopodMigrationValue(newerManifest))
+      .digest('hex')
+    const strippedManifest = parseTopodMigrationManifest({
+      ...newerManifest,
+      manifestSha256: newerSha256
+    })
+    await h.destination.stage(strippedManifest)
+    writeTopodMigrationSourceCutover(h.context.userDataPath, {
+      ...cutover,
+      phase: 'destination-staged',
+      manifestSha256: newerSha256,
+      manifest: strippedManifest
+    })
+    const rejectBadDigest =
+      <T>(real: (sent: TopodMigrationManifest) => Promise<T>) =>
+      async (sent: TopodMigrationManifest): Promise<T> => {
+        assertTopodMigrationManifestDigest(sent)
+        return real(sent)
+      }
+    h.destination.readState.mockImplementation(
+      rejectBadDigest(h.destination.readState.getMockImplementation()!)
+    )
+    h.destination.abort.mockImplementation(
+      rejectBadDigest(h.destination.abort.getMockImplementation()!)
+    )
+
+    await expect(abortTopodMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
+      outcome: 'released',
+      evidence: 'catalog-absent'
+    })
+    expect(h.destination.abortByReference).toHaveBeenCalledWith(
+      expect.objectContaining({ migrationId: h.migrationId, manifestSha256: newerSha256 })
+    )
+    expect(h.destination.readState).not.toHaveBeenCalled()
+    expect(h.owner()).toBeNull()
+    expect(h.journal()).toBeUndefined()
   })
 })

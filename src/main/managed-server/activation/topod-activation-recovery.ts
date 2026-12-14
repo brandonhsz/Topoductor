@@ -14,15 +14,21 @@ import {
   withStaleTopodActivationRecoveryLock
 } from './topod-activation-lock'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
-import { ensureTopodSlotServing, resolveTopodSlotIdentity } from './topod-recovery-slot'
+import {
+  dataRootOwnerAdmission,
+  ensureTopodSlotServing,
+  topodSlotDir,
+  resolveTopodSlotIdentity
+} from './topod-recovery-slot'
 import { reconcileTopodDecommission } from '../lifecycle/topod-decommission-recovery'
+import { recoverFencedTopodStop } from '../lifecycle/topod-decommission-stop'
 import {
   recoverTopodIncumbent,
   type TopodIncumbentRecoveryOptions
 } from './topod-incumbent-recovery'
-import type { TopodManagedRefusal } from '../../../shared/topod-managed-runtime'
+import type { TopodManagedRefusal } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { resumeInterruptedTopodCandidate } from './topod-interrupted-candidate-resume'
-import { errorMessage } from '../../../shared/error-message'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { isTopodLaunchFailure } from './topod-launch-failure'
 
 export type TopodActivationRecoveryResult =
@@ -97,9 +103,38 @@ async function reconcileTopodTransaction(
   options: TopodActivationRecoveryOptions,
   transaction: TopodActivationTransaction
 ): Promise<TopodActivationRecoveryResult> {
+  // Whatever the journal decides next, the child of the lost supervisor must not keep the profile.
+  const candidateStop =
+    transaction.operation === 'activate' && transaction.candidateProcess
+      ? await options.stopForegroundCandidate?.(transaction.candidateProcess)
+      : undefined
   const plan = planTopodTransactionRecovery(transaction, await readTopodActivationRecord(options))
   if (plan.action === 'refuse') {
     return { outcome: 'refused', verdict: 'unverifiable', code: plan.code, reason: plan.reason }
+  }
+  if (plan.action === 'undo' && transaction.operation === 'rollback' && transaction.stopRequest) {
+    const stop = await recoverFencedTopodStop(options, transaction.stopRequest)
+    if (stop.state === 'unsettled') {
+      return {
+        outcome: 'refused',
+        verdict: stop.verdict,
+        code: 'topod_recovery_rollback_stop_unsettled',
+        reason: stop.reason
+      }
+    }
+    // Recovery resumes the incumbent without applying the older snapshot.
+    if (options.skipIncumbentLaunch) {
+      return {
+        outcome: 'recovered',
+        resolution: 'restored-incumbent',
+        activeVersion: transaction.incumbentVersion,
+        readiness: null
+      }
+    }
+    return reconcileTopodDecommission(options, {
+      action: 'keep-serving',
+      version: transaction.incumbentVersion
+    })
   }
   if (
     plan.action === 'confirm-decommissioned' ||
@@ -108,24 +143,46 @@ async function reconcileTopodTransaction(
   ) {
     return reconcileTopodDecommission(options, plan)
   }
-  if (plan.action === 'finish-commit') {
-    await writeTopodActivationRecord(options, plan.record)
-  }
   if (plan.action === 'stabilize-committed' || plan.action === 'finish-commit') {
     const activeVersion = plan.action === 'finish-commit' ? plan.record.active : plan.activeVersion
     if (!activeVersion) {
       throw new Error('The committed activation record has no active version.')
     }
-    const identity = await resolveTopodSlotIdentity(options, activeVersion)
+    if (candidateStop && candidateStop !== 'exited') {
+      // The undo path proves ownership when it quiesces; a committed slot must not be started on less.
+      const owner = await dataRootOwnerAdmission(options, topodSlotDir(options, activeVersion))
+      if (owner.decision !== 'proceed') {
+        return {
+          outcome: 'refused',
+          verdict: 'unverifiable',
+          code: owner.code,
+          reason:
+            `The committed server ${activeVersion} was not started: its journaled process could ` +
+            `not be confirmed stopped (${candidateStop}) and the profile still has an owner. ${owner.reason}`
+        }
+      }
+    }
+    if (plan.action === 'finish-commit') {
+      await writeTopodActivationRecord(options, plan.record)
+    }
     return {
       outcome: 'recovered',
       resolution: 'committed',
       activeVersion,
-      readiness: await ensureTopodSlotServing(options, identity)
+      readiness: options.skipIncumbentLaunch
+        ? null
+        : await ensureTopodSlotServing(
+            options,
+            await resolveTopodSlotIdentity(options, activeVersion)
+          )
     }
   }
   let launchFailure: Error | undefined
-  if (transaction.operation === 'activate' && plan.launchedVersion) {
+  if (
+    !options.skipIncumbentLaunch &&
+    transaction.operation === 'activate' &&
+    plan.launchedVersion
+  ) {
     const readiness = await resumeInterruptedTopodCandidate(options, transaction)
     if (readiness && 'outcome' in readiness) {
       return readiness
@@ -146,9 +203,11 @@ async function reconcileTopodTransaction(
     launchedVersion: plan.launchedVersion,
     incumbent: plan.activeVersion
       ? await resolveTopodSlotIdentity(options, plan.activeVersion)
-      : null,
+      : ((await options.fallbackIncumbent?.()) ?? null),
     restoreState: plan.restoreState,
-    launchedFromState: plan.launchedFromState
+    launchedFromState: plan.launchedFromState,
+    candidateProcess:
+      transaction.operation === 'activate' ? transaction.candidateProcess : undefined
   })
   return recovery.outcome === 'refused'
     ? { ...recovery, ...(launchFailure ? { launchFailure } : {}) }

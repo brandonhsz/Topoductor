@@ -9,7 +9,7 @@ import {
   type AutomationQueueTakenItem
 } from '../../shared/automations/queue/automation-queue-types'
 import type { HarnessRun } from '../../shared/harness/harness-run-types'
-import type { Repo } from '../../shared/repo-types'
+import type { Repo } from '../../shared/repository/repo-types'
 import {
   getRepoIdFromWorktreeId,
   splitWorktreeId,

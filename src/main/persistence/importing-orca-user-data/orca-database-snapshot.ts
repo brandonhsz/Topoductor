@@ -3,8 +3,8 @@ import { access, copyFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import Database from '../../sqlite/sync-database'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
-import { PROFILE_STATE_DATABASE_SCHEMA_VERSION } from '../profile-state/profile-state-database-schema'
-import { writeProfileStateDatabaseSnapshotAsync } from '../profile-state/profile-state-database-snapshot'
+import { PROFILE_STATE_DATABASE_SCHEMA_VERSION } from '../profile-state/database/profile-state-database-schema'
+import { writeProfileStateDatabaseSnapshotAsync } from '../profile-state/database/profile-state-database-snapshot'
 
 const BUSY_TIMEOUT_MS = 5_000
 

@@ -1,25 +1,69 @@
 import type { TopodActivationLockControl } from './topod-activation-lock'
 import type { TopodSnapshotVerdict } from './topod-activation-transaction'
+import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
 import { topodStopFreedTheHost } from '../install/topod-remote-process-control'
 import { withoutAbortSignal } from '../install/topod-remote-runtime-control'
 import {
   launchTopodSlot,
+  topodSlotDir,
+  resolveTopodSlotIdentity,
+  slotProvenStopped,
   stopTopodSlot,
   TOPOD_SLOT_STOP_WAIT_SECONDS,
   type TopodSlotIdentity,
   type TopodSlotOptions
 } from './topod-recovery-slot'
-import { recoverTopodIncumbent } from './topod-incumbent-recovery'
-import { errorMessage } from '../../../shared/error-message'
+import {
+  recoverTopodIncumbent,
+  type TopodIncumbentRecoveryOptions
+} from './topod-incumbent-recovery'
+import { errorMessage } from '../../../shared/errors/error-message'
+import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
+
+/** A stopped incumbent this update never relaunches needs no build hash; an unreadable one must not block it (#52171). */
+export async function resolveTransactionIncumbent(
+  options: TopodSlotOptions,
+  version: string,
+  leaveStopped: boolean
+): Promise<TopodSlotIdentity | { unverified: string }> {
+  try {
+    return await resolveTopodSlotIdentity(options, version)
+  } catch (error) {
+    if (isUnconfirmedSshCommandTermination(error)) {
+      throw error
+    }
+    return leaveStopped
+      ? { version, remoteDir: topodSlotDir(options, version), buildHash: '' }
+      : { unverified: errorMessage(error) }
+  }
+}
+
+const LEFT_STOPPED = (version: string): string =>
+  `topod ${version} was not running before this update and could not start, so it was left ` +
+  'stopped. Topo will try the update again.'
 
 /** Return null on proven exit; otherwise retain the fence when a delivered stop may still change the host. */
 export async function stopTransactionIncumbent(
   options: TopodSlotOptions,
   incumbent: TopodSlotIdentity,
-  lock: TopodActivationLockControl
+  lock: TopodActivationLockControl,
+  /** Called when the stop signalled a live process: that incumbent was serving and must be relaunched on rollback. */
+  onSignalled?: () => void,
+  /** The candidate slot, whose runtime can read owner records if the incumbent's broke. */
+  candidateDir?: string
 ): Promise<{ reason: string; stopMayBeUnderway: boolean } | null> {
   const stopped = await stopTopodSlot(options, incumbent.remoteDir, false)
+  if (stopped === 'stopped') {
+    onSignalled?.()
+  }
   if (topodStopFreedTheHost(stopped)) {
+    return null
+  }
+  // No stop was sent: a slot that died before readiness (or exec) has no PID to agree with (#52171).
+  if (
+    (stopped === 'unknown' || stopped === 'no-pid') &&
+    (await slotProvenStopped(options, incumbent.remoteDir, candidateDir ? [candidateDir] : []))
+  ) {
     return null
   }
   // Only a stop that may have been delivered can still change the host; otherwise nothing happened.
@@ -38,8 +82,15 @@ export async function stopTransactionIncumbent(
 export async function restartAfterSnapshotFailure(
   options: TopodSlotOptions,
   incumbent: TopodSlotIdentity,
-  lock: TopodActivationLockControl
+  lock: TopodActivationLockControl,
+  /** The incumbent was proven not running and could not start before this update (#52171). */
+  leaveStopped = false
 ): Promise<string> {
+  if (leaveStopped) {
+    // Nothing changed the state and nothing ran before; relaunching a known-failing slot would only retain the fence.
+    lock.recovered()
+    return LEFT_STOPPED(incumbent.version)
+  }
   try {
     await launchTopodSlot(withoutAbortSignal(options), incumbent)
     lock.recovered()
@@ -52,7 +103,7 @@ export async function restartAfterSnapshotFailure(
 
 /** Restore changed state and incumbent only after both slots prove exit; refusal retains the fence. */
 export async function putTransactionIncumbentBack(
-  options: TopodSlotOptions,
+  options: TopodIncumbentRecoveryOptions,
   lock: TopodActivationLockControl,
   input: {
     transactionStartedAt: string
@@ -60,12 +111,15 @@ export async function putTransactionIncumbentBack(
     incumbent: TopodSlotIdentity | null
     restoreState: TopodSnapshotVerdict | null
     launchedFromState?: TopodSnapshotVerdict | null
-  }
+    candidateProcess?: TopodCandidateProcess
+  },
+  /** False when the caller saw only its own child exit: the slots are then probed again. */
+  slotsProvenExited = true
 ): Promise<string | null> {
   try {
     const recovery = await recoverTopodIncumbent(withoutAbortSignal(options), {
       ...input,
-      slotsProvenExited: true
+      slotsProvenExited
     })
     if (recovery.outcome === 'refused') {
       lock.retain()
@@ -90,9 +144,11 @@ export async function restoreAfterRejectedCandidate(
     incumbent: TopodSlotIdentity | null
     restoreState: TopodSnapshotVerdict | null
     launchedFromState?: TopodSnapshotVerdict | null
+    /** See restartAfterSnapshotFailure: restore state, but do not relaunch an unstartable incumbent. */
+    leaveIncumbentStopped?: boolean
   }
 ): Promise<string> {
-  const { launchedDir, ...restore } = input
+  const { launchedDir, leaveIncumbentStopped, ...restore } = input
   const stopped = await stopTopodSlot(withoutAbortSignal(options), launchedDir, true).catch(
     (error: unknown) => `unverifiable: ${errorMessage(error)}`
   )
@@ -103,11 +159,17 @@ export async function restoreAfterRejectedCandidate(
       'was restored over state it may still own. This host requires recovery.'
     )
   }
-  const failure = await putTransactionIncumbentBack(options, lock, restore)
+  const failure = await putTransactionIncumbentBack(
+    leaveIncumbentStopped ? { ...options, skipIncumbentLaunch: true } : options,
+    lock,
+    restore
+  )
   return (
     failure ??
-    (input.incumbent
-      ? `topod ${input.incumbent.version} was restarted and is serving again.`
-      : 'No previous version was active, so this host is now serving nothing.')
+    (input.incumbent && leaveIncumbentStopped
+      ? LEFT_STOPPED(input.incumbent.version)
+      : input.incumbent
+        ? `topod ${input.incumbent.version} was restarted and is serving again.`
+        : 'No previous version was active, so this host is now serving nothing.')
   )
 }

@@ -1,5 +1,5 @@
 // Target claims preserve environment identity so interrupted deploys resume the same registration.
-import { getAppEnvironment } from '../../../shared/app-environment'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { randomUUID } from 'node:crypto'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
@@ -12,10 +12,10 @@ import {
   TOPOD_MANAGED_REMOTE_PORT,
   type TopodManagedDeferral,
   type TopodManagedDeployResult
-} from '../../../shared/topod-managed-runtime'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/managed-topod-ssh-owner'
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
-import { materializeTopodArtifact } from '../../topod/topod-artifact-materializer'
+import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import {
   closeTopodManagedTunnel,
   ensureTopodManagedTunnel,
@@ -26,6 +26,7 @@ import { wakeAlreadyActiveTopod } from './topod-already-active-wake'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { resolveTopodRemoteContext, type TopodRemoteContext } from '../install/topod-remote-context'
 import { deployTopod } from '../install/topod-remote-deploy'
+import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
   adoptRunningTopodVersion,
   type TopodRunningAdoption
@@ -36,7 +37,7 @@ import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/topod-instal
 import { pruneManagedTopodVersions } from './topod-managed-version-gc'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
 import { resolveTopodMigrationFence } from '../../ssh/migration-source/topod-migration-source-fence'
-import type { SshTarget } from '../../../shared/ssh-types'
+import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { findCollidingEnvironmentName } from '../../../shared/remote-runtime/host-catalog/runtime-environment-name-collision'
 import { deployedTopodTunnelChecks } from './topod-managed-tunnel-identity'
 import {
@@ -62,7 +63,7 @@ export async function createManagedTopodEnvironment(
     const environmentId =
       getManagedTopodFenceEnvironmentId(targetStore.getTarget(args.sshTargetId)) ?? randomUUID()
     // Duplicate/name checks before an add: a crash-zeroed list (#18766) must read as empty here.
-    const environments = listEnvironments(userDataPath, { recoverBlankStore: true })
+    const environments = await listEnvironments(userDataPath, { recoverBlankStore: true })
     const registered = environments.find((entry) => entry.id === environmentId)
     if (registered) {
       assertRuntimeEnvironmentNotReconciling(registered)
@@ -147,7 +148,7 @@ export async function createManagedTopodEnvironment(
         tunnel.remotePort,
         { ...tunnel, preferredPort: TOPOD_MANAGED_REMOTE_PORT }
       )
-      const environment = addManagedTopodEnvironment(userDataPath, {
+      const environment = await addManagedTopodEnvironment(userDataPath, {
         id: environmentId,
         name: args.name,
         pairingCode: tunneledTopodPairingCode(tunnel.readiness(), localPort),
@@ -180,6 +181,21 @@ async function deployOwnTopod(
   localTopodDir: string,
   args: { force?: boolean; signal?: AbortSignal }
 ): Promise<DeployedTopod | TopodManagedDeferral> {
+  // Windows can idle out a loopback WSL distro mid-upload; keep it running for this deploy.
+  const hold = await holdWslForSshUpgrade(context, args.signal)
+  try {
+    return await deployHeldTopod(context, slot, localTopodDir, args)
+  } finally {
+    hold?.release()
+  }
+}
+
+async function deployHeldTopod(
+  context: TopodRemoteContext<SshTarget>,
+  slot: ReturnType<typeof managedTopodSlot>,
+  localTopodDir: string,
+  args: { force?: boolean; signal?: AbortSignal }
+): Promise<DeployedTopod | TopodManagedDeferral> {
   const appVersion = getAppEnvironment().getVersion()
   const deployResult = await deployTopod({
     ...slot,
@@ -196,7 +212,7 @@ async function deployOwnTopod(
       code: deployResult.code,
       reason: deployResult.reason,
       forceable:
-        isForceableTopodDeferral(deployResult.code) ||
+        isForceableTopodDeferral(deployResult) ||
         deployResult.code === TOPOD_ACTIVATION_POLICY_REFUSED_CODE
     }
   }

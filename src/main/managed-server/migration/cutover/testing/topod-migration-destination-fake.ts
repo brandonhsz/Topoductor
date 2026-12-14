@@ -4,8 +4,8 @@ import type {
   TopodMigrationManifest
 } from '../../../../../shared/topod-migration/topod-migration-manifest'
 import { parseTopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
-import { advertisedTopodMigrationDestinationCapabilities } from '../../../../topod/topod-migration-destination-capabilities'
-import { assertTopodMigrationManifestDigest } from '../../../../topod/topod-migration-manifest-digest'
+import { advertisedTopodMigrationDestinationCapabilities } from '../../../../topod/migration/topod-migration-destination-capabilities'
+import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
 import type { Store } from '../../../../persistence/loading-store/store'
 import type { TopodMigrationDestinationCatalog } from '../topod-migration-cutover-coordinator'
 

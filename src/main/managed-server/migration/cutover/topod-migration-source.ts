@@ -8,7 +8,7 @@ import type { TopodMigrationSourceCutover } from '../../../../shared/topod-migra
 import type {
   TopodMigrationExportedBlob,
   TopodMigrationManifestExportOptions
-} from '../../../persistence/migrating-topod-catalog/topod-migration-manifest-export'
+} from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import type {
   TopodMigrationFenceResult,
   TopodMigrationFenceState

@@ -8,6 +8,8 @@
   //   wrangler deploy --config wrangler.solo.jsonc
   // Secrets, never in this file: RELAY_SIGNING_JWK, RELAY_JWKS, SOLO_CHALLENGE_KEY,
   // ADMIN_SIGNING_KEY, SOLO_ALLOWED_HOST_IDS.
+  // Optional plain vars: SOLO_ADDED_HOST_IDS (more allowed hosts) and, for Topo Cloud's relay
+  // tokens, RELAY_CLOUD_JWKS (<topo-cloud>/v1/relay/jwks) with RELAY_CLOUD_ISSUER ("topo-cloud-relay").
   "name": "topo-relay-solo",
   "main": "src/solo/solo-worker.ts",
   "compatibility_date": "2026-11-01",
