@@ -135,6 +135,7 @@
 4 src/main/browser/cookies/sources/browser-cookie-firefox-import.ts
 5 src/main/browser/cookies/sources/browser-cookie-key.ts
 5 src/main/browser/cookies/sources/browser-cookie-safari-import.ts
+1 src/main/browser/cookies/sources/resolve-cookie-import-browser.ts # one-shot per browser-import attempt: detectInstalledBrowserByFamily reads the profile dir once to confirm the browser is installed
 6 src/main/browser/cookies/staging/browser-cookie-staged-import.ts
 16 src/main/browser/cookies/staging/browser-session-cookie-staging.ts
 3 src/main/browser/extensions/api-runtime/browser-extension-worker-shim-source.ts
@@ -260,7 +261,7 @@
 1 src/main/codex/codex-conversation-copy.ts
 2 src/main/codex/configuration/agent-state-file-reader.ts
 1 src/main/codex/configuration/codex-path-observation.ts
-22 src/main/codex/configuration/homes/codex-home-paths.ts
+23 src/main/codex/configuration/homes/codex-home-paths.ts # +1: observeResolvedPathEntry now also statSyncs this path once during the same one-shot home-prep pass
 1 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts
 3 src/main/codex/configuration/homes/codex-managed-home-rules.ts
 12 src/main/codex/configuration/homes/codex-pane-account-registry.ts
@@ -952,6 +953,7 @@
 2 src/main/qoder/workspace-trust.ts
 3 src/main/qwen-code/workspace-trust.ts # Qwen fresh-launch trust (#43989): sync read-modify-write like qoder/workspace-trust.ts so concurrent launches and the sync Qwen hook install cannot lose entries
 1 src/main/rate-limits/providers/antigravity/antigravity-usage-fetcher.ts # Restored opt-in WSL usage probe calls runWslProcess (which resolves wsl.exe via wsl-executable-path.ts)
+3 src/main/rate-limits/providers/codex/codex-app-server-spawn.ts # one-shot per Codex app-server spawn: resolveHiddenProbeCwd (mkdir), resolveWslInteropSpawnCwd (stat) and withCliRuntimeOnPath (stat) each run once while preparing the launch
 4 src/main/rate-limits/providers/codex/codex-fetcher.ts # app-server-first consume and System default share existing Codex app-server probe helpers
 3 src/main/rate-limits/providers/codex/codex-rpc-rate-limit-probe.ts
 1 src/main/rate-limits/providers/copilot/copilot-wsl-usage.ts # WSL host Copilot usage read calls runWslProcess; its only sync call is the once-cached wsl.exe path probe
