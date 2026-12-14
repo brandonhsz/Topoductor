@@ -117,20 +117,20 @@ describe('closed bot group thread preferences', () => {
 
 it('refreshes both agent preferences in a mounted session page', async () => {
   const page = await import('../bridge/page-storage/page-async-storage')
-  const keys = ['orca:newAgentSurface', 'orca:defaultSessionView']
+  const keys = ['topo:newAgentSurface', 'topo:defaultSessionView']
   page.publishPageStorage(
-    { 'orca:newAgentSurface': 'terminal' },
+    { 'topo:newAgentSurface': 'terminal' },
     () => true,
     'host-1',
     SESSION_ROUTE
   )
   page.refreshPageTerminalSettings(
-    { 'orca:newAgentSurface': 'chat', 'orca:defaultSessionView': 'chat' },
+    { 'topo:newAgentSurface': 'chat', 'topo:defaultSessionView': 'chat' },
     []
   )
   expect(await page.default.multiGet(keys)).toEqual([
-    ['orca:newAgentSurface', 'chat'],
-    ['orca:defaultSessionView', 'chat']
+    ['topo:newAgentSurface', 'chat'],
+    ['topo:defaultSessionView', 'chat']
   ])
 })
 
