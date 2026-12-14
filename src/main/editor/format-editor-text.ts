@@ -1,12 +1,6 @@
-<<<<<<< HEAD
 import { runProcess } from '@topo/process-host'
-import { basename, dirname, join, matchesGlob, relative } from 'node:path'
-import { lstat, realpath } from 'node:fs/promises'
-=======
-import { runProcess } from '@orca/process-host'
 import { basename, dirname, isAbsolute, join, matchesGlob, relative, resolve } from 'node:path'
 import { lstat, realpath, stat } from 'node:fs/promises'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 import {
   editorFormatterArgv,
   editorFormatterSchema,

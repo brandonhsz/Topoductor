@@ -109,30 +109,14 @@ export function installTopodStopRequestListeners(
     options.prepareDeadlineMs ?? TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS
   )
   // Initial checks can close listeners synchronously before setup returns.
-<<<<<<< HEAD:src/main/topod/host-lifecycle/managed-stop/topod-stop-request-listener.ts
-  const listeners: TopodStopRequestListener[] = []
-=======
   let closed = false
-  const listeners: OrcadStopRequestListener[] = []
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts
+  const listeners: TopodStopRequestListener[] = []
   const close = (): void => {
     closed = true
     for (const listener of listeners) {
       listener.close()
     }
   }
-<<<<<<< HEAD:src/main/topod/host-lifecycle/managed-stop/topod-stop-request-listener.ts
-  listeners.push(
-    listenForRequest(
-      join(options.installRoot, TOPOD_STOP_REQUEST_FILENAME),
-      (path) => {
-        unlinkSync(path)
-        return true
-      },
-      () => onRequest(),
-      pollIntervalMs
-    )
-=======
   void access(options.installRoot, constants.W_OK).then(
     () => {
       if (closed) {
@@ -140,7 +124,7 @@ export function installTopodStopRequestListeners(
       }
       listeners.push(
         listenForRequest(
-          join(options.installRoot, ORCAD_STOP_REQUEST_FILENAME),
+          join(options.installRoot, TOPOD_STOP_REQUEST_FILENAME),
           (path) => {
             try {
               unlinkSync(path)
@@ -163,7 +147,6 @@ export function installTopodStopRequestListeners(
     () => {
       // Read-only or inaccessible install root cannot receive slot stop files.
     }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/host-lifecycle/managed-stop/orcad-stop-request-listener.ts
   )
   const managedStop = options.managedStop
   if (managedStop) {

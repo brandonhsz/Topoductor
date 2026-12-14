@@ -74,10 +74,7 @@ export async function dispatchSafely(
   }
 }
 
-<<<<<<< HEAD
-/** Where Topo's context ends in `sent`: every prepend keeps the person's own blocks after it, or
-=======
-/** `sent`, and where Orca's context ends in it. Its `quoted` spans place the quotes in `own`'s
+/** `sent`, and where Topo's context ends in it. Its `quoted` spans place the quotes in `own`'s
  *  words, so they go only where those words can be found in `sent`. */
 export function dispatchedBody(
   own: AgentJournalMessageItem,
@@ -94,8 +91,7 @@ export function dispatchedBody(
   return { body: unplaced }
 }
 
-/** Where Orca's context ends in `sent`: every prepend keeps the person's own blocks after it, or
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+/** Where Topo's context ends in `sent`: every prepend keeps the person's own blocks after it, or
  *  merges a words-only message into one text block ending with its words. */
 export function prependedContextOf(
   own: AgentJournalMessageItem,

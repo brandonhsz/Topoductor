@@ -29,23 +29,8 @@ import {
   paginateAutomationRuns
 } from '../../../shared/automations/history/automation-run-cursor'
 import { foldOccurrence, touchAutomation } from './automation-run-occurrence-folding'
-<<<<<<< HEAD
-import {
-  normalizeAutomationPrecheckResult,
-  normalizeAutomationRunOutputSnapshot,
-  normalizeAutomationRunTerminalPaneKey,
-  normalizeAutomationRunTerminalPtyId,
-  normalizeAutomationRunWorkspaceDisplayName
-} from './automation-context-migration'
-import {
-  computeCreatedAutomationRunDelta,
-  replaceAutomationRunById,
-  type AutomationRunsDelta
-} from '../loading-store/automation-state/automation-runs-change-tracker'
-=======
 import * as cm from './automation-context-migration'
 import * as runTracker from '../loading-store/automation-state/automation-runs-change-tracker'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 export type AutomationRunOperations = {
   state: PersistedState
@@ -218,12 +203,9 @@ export function updateAutomationRun(
   if ('ignored' in guarded) {
     return guarded.ignored
   }
-  const { errorCode: _code, errorParams: _params, ...current } = guarded.previous
+  const { previous } = guarded
   const now = Date.now()
-<<<<<<< HEAD
   const { errorCode: _code, errorParams: _params, ...current } = withoutInputWait(previous)
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   const workspaceId = result.workspaceId ?? current.workspaceId
   const workspaceDisplayName = Object.hasOwn(result, 'workspaceDisplayName')
     ? cm.normalizeAutomationRunWorkspaceDisplayName(result.workspaceDisplayName ?? null)
@@ -301,43 +283,3 @@ export function updateAutomationRun(
   operations.flush({ touchedAutomations })
   return updated
 }
-<<<<<<< HEAD
-=======
-
-export function snapshotAutomationRunWorkspaceDisplayName(
-  operations: AutomationRunOperations,
-  target: HostWorktreeTarget,
-  displayName: string
-): number {
-  const normalizedDisplayName = cm.normalizeAutomationRunWorkspaceDisplayName(displayName)
-  if (!normalizedDisplayName) {
-    return 0
-  }
-  // Folder UUIDs are globally unique even when the run's project host differs.
-  const hostScoped = parseWorkspaceKey(target.id)?.type !== 'folder'
-  const prev = operations.state.automationRuns
-  const updatedRuns: AutomationRun[] = []
-  const next = (prev ?? []).map((run) => {
-    const same =
-      run.workspaceId !== target.id ||
-      (hostScoped && run.runContext && run.runContext.hostId !== target.hostId) ||
-      run.workspaceDisplayName === normalizedDisplayName
-    if (same) {
-      return run
-    }
-    const nextRun = { ...run, workspaceDisplayName: normalizedDisplayName }
-    updatedRuns.push(nextRun)
-    return nextRun
-  })
-  operations.state.automationRuns = next
-  operations.recordAutomationRunsDelta?.(
-    runTracker.computeUpdatedRunsDelta(updatedRuns),
-    prev,
-    next
-  )
-  if (updatedRuns.length > 0) {
-    operations.flush({ touchedAutomations: false })
-  }
-  return updatedRuns.length
-}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab

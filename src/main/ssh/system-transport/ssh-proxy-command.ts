@@ -1,10 +1,6 @@
 import { spawn, type ChildProcess } from 'node:child_process'
-<<<<<<< HEAD
 import { spawnProcess } from '@topo/process-host'
-=======
-import { spawnProcess } from '@orca/process-host'
-import { windowsComSpec } from '@orca/process-host/windows-system-binary'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+import { windowsComSpec } from '@topo/process-host/windows-system-binary'
 import { Duplex } from 'node:stream'
 import { StringDecoder } from 'node:string_decoder'
 import type { Socket as NetSocket } from 'node:net'

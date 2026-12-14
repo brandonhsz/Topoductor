@@ -10,12 +10,7 @@ import {
   configureDevUserDataPath,
   configureDisabledChromiumFeatures,
   configureElectronNetworkCompatibility,
-<<<<<<< HEAD
   configureTopoUserDataPathEnv,
-  disableUnsupportedChromiumFeatures,
-=======
-  configureOrcaUserDataPathEnv,
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   enableMainProcessGpuFeatures,
   installDevParentDisconnectQuit,
   installDevParentSignalQuit,

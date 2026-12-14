@@ -93,13 +93,8 @@ export function upgradeFolderScanGroupToMultiRepoProject(
     return { upgraded: false }
   }
 
-<<<<<<< HEAD
   const trustedTopoHooks = state.ui?.trustedTopoHooks
-  const subtreeIds = getProjectGroupSubtreeIds(groups, group.id)
-=======
-  const trustedOrcaHooks = state.ui?.trustedOrcaHooks
   const subtreeIds = getProjectGroupSubtreeIds(localGroups, group.id)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   const hasNonLocalSubtreeRepo = state.repos.some(
     (repo) =>
       Boolean(repo.projectGroupId) &&
@@ -115,13 +110,8 @@ export function upgradeFolderScanGroupToMultiRepoProject(
     return { upgraded: false }
   }
   if (!options.allowCustomHooks) {
-<<<<<<< HEAD
-    const subtreeGroups = groups.filter((entry) => subtreeIds.has(entry.id))
-    if (subtreeGroups.some((entry) => folderScanGroupHasCustomHooks(entry, trustedTopoHooks))) {
-=======
     const subtreeGroups = localGroups.filter((entry) => subtreeIds.has(entry.id))
-    if (subtreeGroups.some((entry) => folderScanGroupHasCustomHooks(entry, trustedOrcaHooks))) {
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    if (subtreeGroups.some((entry) => folderScanGroupHasCustomHooks(entry, trustedTopoHooks))) {
       return { upgraded: false }
     }
   }

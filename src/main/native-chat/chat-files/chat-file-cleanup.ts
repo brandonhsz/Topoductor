@@ -97,20 +97,14 @@ async function buildHeldFolderSet(
 }
 
 export function createChatFileCleanup(deps: ChatFileCleanupDeps): ChatFileCleanup {
-<<<<<<< HEAD
-  const entries =
-    deps.entries ??
-    createTopoDataChatFileEntries({
+  const entries = deps.entries ?? [
+    ...createTopoDataChatFileEntries({
       stateDirectory: deps.stateDirectory,
       deleteSessionCheckpoints: deps.deleteSessionCheckpoints,
       remove: deps.remove
-    })
-=======
-  const entries = deps.entries ?? [
-    ...createOrcaDataChatFileEntries(deps),
+    }),
     ...(deps.extraEntries ?? [])
   ]
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   const remove = deps.remove ?? defaultRemove
   const now = deps.now ?? Date.now
   // Rotate starting offset per strip entry and starting stripper across sweeps for fairness.

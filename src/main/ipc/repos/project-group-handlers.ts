@@ -56,11 +56,8 @@ function loadNestedRepoScanModule(): Promise<NestedRepoScanIpcModule> {
 export function registerProjectGroupHandlers(
   mainWindow: BrowserWindow,
   store: Store,
-<<<<<<< HEAD
-  runtime: Pick<TopoRuntimeService, 'checkProjectGroupHooks' | 'assertNoLiveChildWorker'>
-=======
   runtime: Pick<
-    OrcaRuntimeService,
+    TopoRuntimeService,
     | 'checkProjectGroupHooks'
     | 'assertNoLiveChildWorker'
     | 'assertAgentSessionStoreWritable'
@@ -69,7 +66,6 @@ export function registerProjectGroupHandlers(
     | 'invalidateResolvedWorktreeCache'
     | 'invalidateWorktreeScanCacheForRepo'
   >
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 ): void {
   ipcMain.handle('projectGroups:checkHooks', (_event, rawArgs: unknown) => {
     const args = parseProjectGroupIpcArgs(

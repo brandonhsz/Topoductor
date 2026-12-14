@@ -22,28 +22,16 @@ import {
   type NodeRuntimeTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
 import {
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.test.ts
   TOPOD_MOBILE_WEB_MANIFEST,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR,
+  TOPOD_VERSION_FILENAME,
   topodRipgrepArtifact,
   topodTemplateCommonFilenames,
   topodTemplateTargetFilenames
 } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-=======
-  ORCAD_MOBILE_WEB_MANIFEST,
-  ORCAD_NODE_RUNTIME_MARKER_FILENAME,
-  ORCAD_SERVER_TARGET_FILENAME,
-  ORCAD_TEMPLATE_MANIFEST_FILENAME,
-  ORCAD_TEMPLATE_TARGETS_DIR,
-  ORCAD_VERSION_FILENAME,
-  orcadRipgrepArtifact,
-  orcadTemplateCommonFilenames,
-  orcadTemplateTargetFilenames
-} from '../../../shared/remote-runtime/orcad-distribution/orcad-artifacts'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.test.ts
 import {
   getAppEnvironment,
   hasAppEnvironment,
@@ -51,28 +39,20 @@ import {
   type AppEnvironment
 } from '../../../shared/app-lifecycle/app-environment'
 import {
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.test.ts
   assembleTopodArtifact,
   getTopodTemplateCandidates,
   materializeTopodArtifact,
   resetTopodArtifactMaterializationsForTests
 } from './topod-artifact-materializer'
-=======
-  assembleOrcadArtifact,
-  getOrcadTemplateCandidates,
-  materializeOrcadArtifact,
-  resetOrcadArtifactMaterializationsForTests
-} from './orcad-artifact-materializer'
 import {
   recordedSlotFromSignatures,
   slotMatchesRecord,
   verifyCompleteArtifact
-} from './orcad-artifact-source-verification'
+} from './topod-artifact-source-verification'
 import {
   fileSignature,
-  ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME
-} from './orcad-artifact-verification-record'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.test.ts
+  TOPOD_ARTIFACT_VERIFICATION_RECORD_FILENAME
+} from './topod-artifact-verification-record'
 
 const TARGET = 'linux-x64-glibc' as const
 const PAGE_ASSETS = ['out/mobile-web/index.html']
@@ -374,8 +354,8 @@ describe('assembleTopodArtifact verification record', () => {
     'returns no fileSignature for a symlink so a symlink swap cannot spoof a cached slot',
     async () => {
       const fixture = createTemplate()
-      const regularFile = join(fixture.templateDir, 'orcad.js')
-      const linkPath = join(dirname(fixture.templateDir), 'orcad-link.js')
+      const regularFile = join(fixture.templateDir, 'topod.js')
+      const linkPath = join(dirname(fixture.templateDir), 'topod-link.js')
       symlinkSync(regularFile, linkPath)
 
       expect((await fileSignature(regularFile, later()))?.settled).toBe(true)
@@ -387,28 +367,28 @@ describe('assembleTopodArtifact verification record', () => {
     're-verifies and repairs an in-process cached slot on modification or symlink swap without writing a disk record',
     async () => {
       const fixture = createTemplate()
-      const first = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
-      expect(await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })).toBe(first)
+      const first = await assembleTopodArtifact({ ...fixture, target: TARGET, now: later })
+      expect(await assembleTopodArtifact({ ...fixture, target: TARGET, now: later })).toBe(first)
       expect(
-        existsSync(join(fixture.cacheRoot, TARGET, ORCAD_ARTIFACT_VERIFICATION_RECORD_FILENAME))
+        existsSync(join(fixture.cacheRoot, TARGET, TOPOD_ARTIFACT_VERIFICATION_RECORD_FILENAME))
       ).toBe(false)
 
       const decoy = join(dirname(fixture.templateDir), 'decoy.js')
-      writeFileSync(decoy, 'orcad-DECOY')
-      unlinkSync(join(first, 'orcad.js'))
-      symlinkSync(decoy, join(first, 'orcad.js'))
+      writeFileSync(decoy, 'topod-DECOY')
+      unlinkSync(join(first, 'topod.js'))
+      symlinkSync(decoy, join(first, 'topod.js'))
 
-      const repaired = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
+      const repaired = await assembleTopodArtifact({ ...fixture, target: TARGET, now: later })
       expect(repaired).toBe(`${first}.repair-1`)
-      expect(readFileSync(join(repaired, 'orcad.js'), 'utf8')).toBe('orcad-entry')
+      expect(readFileSync(join(repaired, 'topod.js'), 'utf8')).toBe('topod-entry')
 
       // Settle the repaired slot in process memory, then rewrite in place at the same size.
-      expect(await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })).toBe(repaired)
-      writeFileSync(join(repaired, 'orcad.js'), 'orcad-ENTRY')
+      expect(await assembleTopodArtifact({ ...fixture, target: TARGET, now: later })).toBe(repaired)
+      writeFileSync(join(repaired, 'topod.js'), 'topod-ENTRY')
 
-      const repairedAgain = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
+      const repairedAgain = await assembleTopodArtifact({ ...fixture, target: TARGET, now: later })
       expect(repairedAgain).toBe(`${first}.repair-2`)
-      expect(readFileSync(join(repairedAgain, 'orcad.js'), 'utf8')).toBe('orcad-entry')
+      expect(readFileSync(join(repairedAgain, 'topod.js'), 'utf8')).toBe('topod-entry')
     }
   )
 
@@ -416,8 +396,8 @@ describe('assembleTopodArtifact verification record', () => {
     'binds slot signatures to O_NOFOLLOW hash handles and rejects symlinks or post-hash directory swaps',
     async () => {
       const fixture = createTemplate()
-      const slot = await assembleOrcadArtifact({ ...fixture, target: TARGET, now: later })
-      const fullVersion = readFileSync(join(slot, ORCAD_VERSION_FILENAME), 'utf8').trim()
+      const slot = await assembleTopodArtifact({ ...fixture, target: TARGET, now: later })
+      const fullVersion = readFileSync(join(slot, TOPOD_VERSION_FILENAME), 'utf8').trim()
       const sources = [{ filename: 'out/mobile-web/index.html', path: '' }]
       const sourceHashes = new Map([
         ['out/mobile-web/index.html', sha256(join(slot, 'out/mobile-web/index.html'))]

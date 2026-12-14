@@ -54,10 +54,7 @@ async function launchedWithOtherPermissionMode(
   )
 }
 
-<<<<<<< HEAD
 /** Topo mail notices are not the user's turn: they keep the running process and its choices. */
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 function picksNewLaunchModel(
   body: AgentJournalMessageItem | null,
   next: AgentJournalSubmission | undefined,

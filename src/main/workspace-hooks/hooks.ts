@@ -1,5 +1,5 @@
 import { readFileSync, existsSync } from 'node:fs'
-import { windowsComSpec } from '@orca/process-host/windows-system-binary'
+import { windowsComSpec } from '@topo/process-host/windows-system-binary'
 import { wslBridgeOfflineDistroOfPath } from '../wsl/host-lifecycle/wsl-bridge-offline'
 import { access, readFile } from 'node:fs/promises'
 import { join } from 'node:path'

@@ -13,11 +13,7 @@ function getUserDataDir(): string {
     return join(home, 'Library', 'Application Support', 'Topo')
   }
   if (platform() === 'win32') {
-<<<<<<< HEAD
-    return join(process.env.APPDATA ?? home, 'Topo')
-=======
-    return join(process.env.APPDATA?.trim() || home, 'Orca')
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    return join(process.env.APPDATA?.trim() || home, 'Topo')
   }
   return join(home, '.config', 'Topo')
 }

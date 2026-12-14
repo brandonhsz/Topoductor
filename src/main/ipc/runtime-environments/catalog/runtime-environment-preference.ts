@@ -85,22 +85,12 @@ export function watchRuntimeEnvironmentRegistry(
   owner: string,
   options?: { deferInitialBind?: boolean }
 ): () => void {
-<<<<<<< HEAD
-  // Watch the file: macOS directory watches recursively stream Topo's own userData writes.
-  const registryWatch = watchFileAcrossReplacement(
-    getEnvironmentStorePath(userDataPath),
-    onChanged,
-    (error) => console.warn(`[runtime-environments] ${owner} watch failed:`, error),
-    options
-  )
-  const sweep = setInterval(() => void registryWatch.refresh(), REGISTRY_REBIND_SWEEP_MS)
-  sweep.unref?.()
-=======
   const storePath = getEnvironmentStorePath(userDataPath)
   const key = `${options?.deferInitialBind ? 'deferred' : 'immediate'}:${storePath}`
   let shared = sharedRegistryWatches.get(key)
   if (!shared) {
     const listeners = new Set<() => void>()
+    // Watch the file: macOS directory watches recursively stream Topo's own userData writes.
     const watch = watchFileAcrossReplacement(
       storePath,
       () => {
@@ -125,7 +115,6 @@ export function watchRuntimeEnvironmentRegistry(
   }
   shared.listeners.add(listener)
   let closed = false
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   return () => {
     if (closed) {
       return

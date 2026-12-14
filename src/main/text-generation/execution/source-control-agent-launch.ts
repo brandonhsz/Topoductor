@@ -112,12 +112,8 @@ export const spawnSourceControlAgent: SpawnSourceControlAgent = (input) => {
         // Profiles may restore pane identity; clear it in the guest before invoking the agent.
         wslShellCommand: [
           `command unset ${AGENT_PANE_HOOK_ENV_KEYS.join(' ')}`,
-<<<<<<< HEAD
           `command export ${TOPO_AGENT_HOOKS_DISABLED_ENV}=1`,
-=======
-          `command export ${ORCA_AGENT_HOOKS_DISABLED_ENV}=1`,
           ...exportStatements,
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           quotePosixShell(assignments.length ? '/usr/bin/env' : input.binary)
         ].join(' && '),
         ...(input.preparation ? { preparation: input.preparation } : {})

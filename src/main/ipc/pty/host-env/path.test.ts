@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { readInheritedPath } from './path'
 
-const APPDIR = '/tmp/.mount_OrcaAb12'
+const APPDIR = '/tmp/.mount_TopoAb12'
 
 describe('readInheritedPath', () => {
   afterEach(() => {

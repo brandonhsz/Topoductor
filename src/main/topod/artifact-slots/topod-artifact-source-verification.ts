@@ -8,21 +8,14 @@ import {
 } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   fileSignature,
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-source-verification.ts
+  fileSignatureFromStat,
   writeTopodArtifactVerificationRecord,
+  type FileSignature,
   type TopodArtifactVerificationRecord
 } from './topod-artifact-verification-record'
-import { fileSha256 } from '../../node-runtime/pinned-runtime-materializer'
-=======
-  fileSignatureFromStat,
-  writeOrcadArtifactVerificationRecord,
-  type FileSignature,
-  type OrcadArtifactVerificationRecord
-} from './orcad-artifact-verification-record'
 
 const HASH_BUFFER_BYTES = 256 * 1024
 const OPEN_READ_NOFOLLOW = constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-source-verification.ts
 
 export type ArtifactSource = { filename: string; path: string; executable?: boolean }
 export type ExpectedSha256 = { sha256: string; label: string }
@@ -40,15 +33,8 @@ type ArtifactIdentity = {
 export async function verifiedArtifactIdentity(
   sources: ArtifactSource[],
   expected: Map<string, ExpectedSha256>,
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-source-verification.ts
   record: TopodArtifactVerificationRecord | null,
-  nowMs: number,
-  /** Avoid stat calls when records are disabled. */
-  sign = true
-=======
-  record: OrcadArtifactVerificationRecord | null,
   nowMs: number
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-source-verification.ts
 ): Promise<ArtifactIdentity> {
   const signatures = await Promise.all(sources.map((source) => fileSignature(source.path, nowMs)))
   const reusable =
@@ -218,7 +204,7 @@ export async function rememberVerification(
   previous: TopodArtifactVerificationRecord | null,
   identity: ArtifactIdentity,
   slot: RecordedSlot | null,
-  write: typeof writeOrcadArtifactVerificationRecord = writeOrcadArtifactVerificationRecord
+  write: typeof writeTopodArtifactVerificationRecord = writeTopodArtifactVerificationRecord
 ): Promise<void> {
   if (!identity.signed) {
     return
@@ -232,11 +218,7 @@ export async function rememberVerification(
   if (previous && JSON.stringify(previous) === JSON.stringify(next)) {
     return
   }
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-source-verification.ts
-  await writeTopodArtifactVerificationRecord(targetRoot, next)
-=======
   await write(targetRoot, next)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-source-verification.ts
 }
 
 /** Verify slot hashes via O_NOFOLLOW handles and return their hash-bound signatures. */
@@ -248,13 +230,8 @@ export async function verifyCompleteArtifact(
   nowMs: number
 ): Promise<Record<string, FileSignature> | null> {
   try {
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-source-verification.ts
     if ((await readFile(join(dir, TOPOD_VERSION_FILENAME), 'utf8')).trim() !== fullVersion) {
-      return false
-=======
-    if ((await readFile(join(dir, ORCAD_VERSION_FILENAME), 'utf8')).trim() !== fullVersion) {
       return null
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-source-verification.ts
     }
     const buffer = Buffer.allocUnsafe(HASH_BUFFER_BYTES)
     const signatures: Record<string, FileSignature> = Object.create(null)

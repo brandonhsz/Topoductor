@@ -17,18 +17,7 @@ type HistoryStore = Pick<
 
 const PERSIST_DEBOUNCE_MS = 250
 
-<<<<<<< HEAD
-const historyFileSchema = lazyZodSchema(() =>
-  z.object({
-    schemaVersion: z.literal(1),
-    worktrees: z.array(z.tuple([z.string(), z.string()]))
-  })
-)
-
 /** Remembers every worktree Topo has had, so removing one keeps its sessions in the Topo usage scope. */
-=======
-/** Remembers every worktree Orca has had, so removing one keeps its sessions in the Orca usage scope. */
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 export class UsageWorktreeHistory implements UsageWorktreeSource {
   private readonly displayNames = new Map<string, string>()
   private readonly writer: UsageCacheSnapshotWriter

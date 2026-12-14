@@ -12,14 +12,6 @@ export async function registerCliForHeadlessServe(): Promise<void> {
   }
   const runtimeIdentity = process.platform === 'linux' ? openAppImageRuntimeIdentity() : null
   let appImageDeadlineAt: number | undefined
-<<<<<<< HEAD
-  if (appImagePath) {
-    // Share one bounded AppImage extraction across CLI install/dispatcher and report progress.
-    const preparation = await prepareAppImageCopyForServe({ appImagePath })
-    if (preparation.status === 'unavailable') {
-      console.warn(`[serve] topo CLI install skipped: ${preparation.reason}`)
-      return
-=======
   if (runtimeIdentity) {
     try {
       // Share one bounded AppImage extraction across CLI install/dispatcher and report progress.
@@ -28,13 +20,12 @@ export async function registerCliForHeadlessServe(): Promise<void> {
         appImageDescriptor: runtimeIdentity.descriptor
       })
       if (preparation.status === 'unavailable') {
-        console.warn(`[serve] orca CLI install skipped: ${preparation.reason}`)
+        console.warn(`[serve] topo CLI install skipped: ${preparation.reason}`)
         return
       }
       appImageDeadlineAt = preparation.deadlineAt
     } finally {
       runtimeIdentity.descriptor.close()
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     }
   }
   try {

@@ -6,7 +6,7 @@ import { readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
 import { readdir, readFile, readlink, realpath, stat } from 'node:fs/promises'
 // posix: /proc paths are Linux-only, and tests run this matcher on every host.
 import { posix } from 'node:path'
-import { spawnProcess } from '@orca/process-host'
+import { spawnProcess } from '@topo/process-host'
 import { resolveAppImageRuntimeIdentity } from '../../updater/linux-package/appimage-runtime-identity'
 
 // Chromium children and Node helpers exit within ms of main; 10s bounds a wedged one's mount hold.
@@ -213,7 +213,7 @@ export function installAppImageMountExit(): Promise<void> {
         sessionId !== null &&
         pid !== process.pid &&
         executable?.startsWith(`${runtimeRoot}/`) &&
-        // Detached processes Orca keeps past quit (daemon, provider supervisors) run in their own session.
+        // Detached processes Topo keeps past quit (daemon, provider supervisors) run in their own session.
         readSessionIdSync(pid) === sessionId
       ) {
         helpers.push(`${pid}=${executable}`)

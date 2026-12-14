@@ -11,23 +11,12 @@ import { installGoogleSetupHostWatch } from '../../google/google-setup-host-watc
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import { onSystemResume } from '../../power/system-power-lifecycle'
 import { mainProcessState as state } from '../main-process-state'
-<<<<<<< HEAD
-import type { SharedBotHosts } from '../../bots/shared-with-me/shared-bot-hosts'
-import { stopQuitService } from '../quit/quit-service-stop'
-import { stopMainProcessCloudWebSessions } from './main-process-web-sessions-startup'
-
-let sharedBotHosts: SharedBotHosts | null = null
-let cloudExitCommitted = false
-
-export const isMainProcessCloudFenced = (): boolean => cloudExitCommitted
-=======
 import {
   isMainProcessCloudFenced,
   mainProcessConnectorCloud,
   refreshSharedBotHosts,
   setMainProcessSharedBotHosts
 } from './cloud-lifecycle'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
 /**
  * The desktop's or Electron `topo serve`'s connector, as this process's own Topo account.
@@ -101,32 +90,6 @@ export function installMainProcessConnectorCloud(serve: boolean): void {
 // At most one focus read a minute: switching windows must not poll the cloud.
 const SHARED_BOT_HOSTS_FOCUS_READ_GAP_MS = 60_000
 
-<<<<<<< HEAD
-/** Re-reads the agents shared with this account, as after a sign-in or a wake. */
-export function refreshSharedBotHosts(): void {
-  void sharedBotHosts?.refresh()
-}
-
-/** This process's connector, for the startup, auth and quit hooks. */
-export function mainProcessConnectorCloud(): ConnectorCloud | null {
-  return state.core.runtime?.getConnectorCloud() ?? null
-}
-
-/** Quit and relaunch: the relay host and the connector stop taking cloud work before teardown. */
-export function fenceMainProcessCloudOnQuit(): void {
-  if (cloudExitCommitted) {
-    return
-  }
-  cloudExitCommitted = true
-  // Stop share reads before they can apply the fenced connector's sign-out refusal.
-  stopQuitService('shared agents', () => sharedBotHosts?.stop())
-  stopQuitService('connector', () => mainProcessConnectorCloud()?.fence())
-  stopQuitService('phone relay', () => state.core.relayHost?.stop())
-  stopQuitService('cloud web sessions', stopMainProcessCloudWebSessions)
-}
-
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 // Registered with the relay; like it, the first request waits for the persisted proxy.
 export function connectMainProcessConnectorCloud(): void {
   void state.initialProxyApplicationReady.then(() => mainProcessConnectorCloud()?.connect())

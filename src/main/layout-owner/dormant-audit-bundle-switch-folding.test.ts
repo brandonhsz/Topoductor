@@ -27,13 +27,8 @@ describe.runIf(!TOPO_LAYOUT_OWNER_IS_MAIN)(
       expect(code).not.toContain('TOPO_LAYOUT_OWNER_RESOLVED')
     })
 
-<<<<<<< HEAD
-    it('shipped vite.web.config.ts drops startup layout-owner reader and folds TOPO_LAYOUT_OWNER_IS_MAIN', async () => {
+    it('shipped config/vite.web.config.ts drops startup layout-owner reader and folds TOPO_LAYOUT_OWNER_IS_MAIN', async () => {
       expect(TOPO_LAYOUT_OWNER_IS_MAIN).toBe(false)
-=======
-    it('shipped config/vite.web.config.ts drops startup layout-owner reader and folds ORCA_LAYOUT_OWNER_IS_MAIN', async () => {
-      expect(ORCA_LAYOUT_OWNER_IS_MAIN).toBe(false)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
       const loaded: unknown = await import(pathToFileURL(WEB_CONFIG_PATH).href)
       const webConfig =
         typeof loaded === 'object' && loaded !== null && 'default' in loaded

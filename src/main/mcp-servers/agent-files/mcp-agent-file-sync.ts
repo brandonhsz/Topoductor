@@ -102,14 +102,9 @@ async function syncAgentFile(
     format: location.format,
     markers: mcpAgentFileMarkers(deps.userDataPath)
   }
-<<<<<<< HEAD
   // A file Topo wrote where GROK_HOME (or the others) used to point loses its entries too.
-  const retired = Object.entries((await deps.ledger.read()).files)
-=======
-  // A file Orca wrote where GROK_HOME (or the others) used to point loses its entries too.
   const { files } = await deps.ledger.read()
   const retired = Object.entries(files)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     .filter(([path, record]) => record.agent === agent && path !== location.path)
     .map(([path]) => path)
   for (const path of retired) {

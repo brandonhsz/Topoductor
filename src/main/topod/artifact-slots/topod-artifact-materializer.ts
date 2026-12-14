@@ -21,29 +21,19 @@ import {
 } from '../../../shared/node-runtime/node-runtime-pin'
 import { findTopodCachePath } from '../../node-runtime/topod-cache-path'
 import type { PinnedRuntimeMaterializeOptions } from '../../node-runtime/pinned-runtime-materializer'
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
-import { readTopodArtifactVerificationRecord } from './topod-artifact-verification-record'
-import { topodArtifactSlotName } from './topod-artifact-slot-name'
-=======
 import {
-  readOrcadArtifactVerificationRecord,
-  type OrcadArtifactVerificationRecord
-} from './orcad-artifact-verification-record'
-import { orcadArtifactSlotName } from './orcad-artifact-slot-name'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
+  readTopodArtifactVerificationRecord,
+  type TopodArtifactVerificationRecord
+} from './topod-artifact-verification-record'
+import { topodArtifactSlotName } from './topod-artifact-slot-name'
 import {
   recordedSlotFromSignatures,
   rememberVerification,
   sameHashes,
   slotMatchesRecord,
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
-  verifiedArtifactIdentity
-} from './topod-artifact-source-verification'
-=======
   verifiedArtifactIdentity,
   verifyCompleteArtifact
-} from './orcad-artifact-source-verification'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
+} from './topod-artifact-source-verification'
 import {
   resolveExpectedTemplateSha256,
   resolveTemplateArtifactSources
@@ -67,7 +57,7 @@ const materializations = new Map<string, Promise<string>>()
 // Retain handed-out slots: concurrent deployments may still be reading them.
 const materializedVersions = new Set<string>()
 // Callers that trust no record on disk (SSH, local serve) remember what this process hashed.
-const processVerificationRecords = new Map<string, OrcadArtifactVerificationRecord>()
+const processVerificationRecords = new Map<string, TopodArtifactVerificationRecord>()
 
 export function materializedTopodArtifactVersions(): ReadonlySet<string> {
   return materializedVersions
@@ -121,12 +111,8 @@ export async function assembleTopodArtifact(args: {
   const expected = resolveExpectedTemplateSha256(args.target, manifest, mobileWebAssets)
   const targetRoot = join(args.cacheRoot, args.target)
   const nowMs = (args.now ?? Date.now)()
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
-  const record = trust ? await readTopodArtifactVerificationRecord(targetRoot) : null
-  const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs, trust)
-=======
   const record = trust
-    ? await readOrcadArtifactVerificationRecord(targetRoot)
+    ? await readTopodArtifactVerificationRecord(targetRoot)
     : (processVerificationRecords.get(targetRoot) ?? null)
   const identity = await verifiedArtifactIdentity(sources, expected, record, nowMs)
   const remember = (slot: Parameters<typeof rememberVerification>[3]): Promise<void> =>
@@ -135,22 +121,15 @@ export async function assembleTopodArtifact(args: {
       : rememberVerification(targetRoot, record, identity, slot, async (root, next) => {
           processVerificationRecords.set(root, next)
         })
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
   await verifyTemplateMarkers(args.templateDir, args.target, manifest)
   const { fullVersion, sourceHashes } = identity
   const recordedSlot =
     record && record.contentDigest === identity.contentDigest && sameHashes(record, sourceHashes)
       ? record.slot
       : null
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
-  let slotFromRecord = false
+  let verifiedSlot: TopodArtifactVerificationRecord['slot'] = null
   const cached = await findTopodCachePath(
     (attempt) => join(targetRoot, topodArtifactSlotName(fullVersion, attempt)),
-=======
-  let verifiedSlot: OrcadArtifactVerificationRecord['slot'] = null
-  const cached = await findOrcadCachePath(
-    (attempt) => join(targetRoot, orcadArtifactSlotName(fullVersion, attempt)),
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
     async (path) => {
       if (await slotMatchesRecord(path, fullVersion, sources, recordedSlot, nowMs)) {
         verifiedSlot = recordedSlot
@@ -189,26 +168,15 @@ export async function assembleTopodArtifact(args: {
         await chmod(destination, 0o755)
       }
     }
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
     await writeFile(join(stagingDir, TOPOD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
-    if (!(await isCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes))) {
-      throw new Error('Topod artifact sources changed while copying')
-=======
-    await writeFile(join(stagingDir, ORCAD_VERSION_FILENAME), `${fullVersion}\n`, { mode: 0o600 })
     if (!(await verifyCompleteArtifact(stagingDir, fullVersion, sources, sourceHashes, nowMs))) {
-      throw new Error('Orcad artifact sources changed while copying')
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
+      throw new Error('Topod artifact sources changed while copying')
     }
     try {
       await rename(stagingDir, targetDir)
     } catch (error) {
-<<<<<<< HEAD:src/main/topod/artifact-slots/topod-artifact-materializer.ts
-      if (!(await isCompleteArtifact(targetDir, fullVersion, sources, sourceHashes))) {
-        throw new Error(`Topod artifact cache entry is unavailable or corrupted: ${targetDir}`, {
-=======
       if (!(await verifyCompleteArtifact(targetDir, fullVersion, sources, sourceHashes, nowMs))) {
-        throw new Error(`Orcad artifact cache entry is unavailable or corrupted: ${targetDir}`, {
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:src/main/orcad/artifact-slots/orcad-artifact-materializer.ts
+        throw new Error(`Topod artifact cache entry is unavailable or corrupted: ${targetDir}`, {
           cause: error
         })
       }

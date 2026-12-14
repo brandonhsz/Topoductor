@@ -34,16 +34,6 @@ export function recordAdmittedTurn(
 ): boolean {
   const workspace = { worktreeId: workspaceId, sshHostId: null }
   const link = readLinks(deps.store, workspace).find((entry) => entry.sessionId === sessionId)
-<<<<<<< HEAD
-  const owned =
-    link &&
-    conversationOwnsTurn(link, {
-      delivered: () => body.origin === 'connector',
-      reported: () => opensConversationReport(body, link)
-    })
-  if (link && (owned || !joinsRunningTurn)) {
-    recordLastTurn(deps, link, owned ? 'conversation' : 'topo', workspace)
-=======
   if (!link) {
     return false
   }
@@ -52,8 +42,7 @@ export function recordAdmittedTurn(
     reported: () => opensConversationReport(body, link)
   })
   if (owned || !joinsRunningTurn) {
-    recordLastTurn(deps, link, owned ? 'conversation' : 'orca', workspace)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+    recordLastTurn(deps, link, owned ? 'conversation' : 'topo', workspace)
   }
   return true
 }
