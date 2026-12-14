@@ -205,51 +205,34 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
   # Ship the same qualified template as release-cut so the reseal over SignPath-rewritten binaries is rehearsed too.
-<<<<<<< HEAD
-  topod-template:
-=======
   # Disable cache restore and save so credentialed signing builds never reuse or pollute template caches.
-  orcad-template:
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  topod-template:
     needs: quota-gate
     permissions:
       contents: read
       actions: read
     uses: ./.github/workflows/qualified-topod-template.yml
     with:
-<<<<<<< HEAD
-      ref: ${{ github.sha }}
-      standalone_bun: ${{ vars.TOPO_TOPOD_STANDALONE_BUN == 'true' }}
-=======
       ref: ${{ needs.quota-gate.outputs.resolved_sha }}
       reuse_windows_prebuild_cache: false
-      standalone_bun: ${{ vars.ORCA_ORCAD_STANDALONE_BUN == 'true' }}
+      standalone_bun: ${{ vars.TOPO_TOPOD_STANDALONE_BUN == 'true' }}
       disable_cache: true
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
   # Secretless build job: builds from resolved_sha without SignPath or Slack credentials and uploads
   # SHA-256-bound artifacts consumed by sign-and-verify on a fresh runner pinned to trusted main.
   build-unsigned:
     needs:
       - quota-gate
-<<<<<<< HEAD
       - topod-template
     # Why: SignPath origin verification requires GitHub-hosted runners, and
     # windows-2022 matches the real release job's build environment.
-=======
-      - orcad-template
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     runs-on: windows-2022
     timeout-minutes: 90
     permissions:
       actions: read
       contents: read
     env:
-<<<<<<< HEAD
       TOPO_REQUIRE_TOPOD_TEMPLATE: '1'
-
-=======
-      ORCA_REQUIRE_ORCAD_TEMPLATE: '1'
     outputs:
       inner_artifact_id: ${{ steps.upload-unsigned-inner.outputs.artifact-id }}
       unpacked_artifact_id: ${{ steps.upload-unpacked.outputs.artifact-id }}
@@ -257,7 +240,6 @@ jobs:
       built_version: ${{ steps.stage-and-hash.outputs.built_version }}
       daemon_protocol_version: ${{ steps.stage-and-hash.outputs.daemon_protocol_version }}
       checked_out_sha: ${{ steps.verify-checkout.outputs.checked_out_sha }}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     steps:
       - name: Refuse rerun
         shell: pwsh
@@ -313,12 +295,8 @@ jobs:
         env:
           NODE_OPTIONS: --max-old-space-size=4096
 
-<<<<<<< HEAD
       # After the app build so nothing that cleans out/ can drop it; electron-builder ships it.
       - name: Download the topod deployment template
-=======
-      - name: Download the orcad deployment template
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         uses: actions/download-artifact@v8
         with:
           name: topod-template
@@ -327,15 +305,10 @@ jobs:
       - name: Package unsigned Windows app and export NSIS uninstaller
         shell: pwsh
         env:
-<<<<<<< HEAD
           TOPO_REUSE_PREPARED_NATIVE_RUNTIME: '1'
           # Keep capture under runner.temp; all-negation files would include checkout leftovers in app.asar.
           TOPO_WIN_UNINSTALLER_EXPORT_PATH: ${{ runner.temp }}\uninstaller-signing\unsigned\topo-uninstaller.exe
-=======
-          ORCA_REUSE_PREPARED_NATIVE_RUNTIME: '1'
-          ORCA_WIN_UNINSTALLER_EXPORT_PATH: ${{ runner.temp }}\uninstaller-signing\unsigned\orca-uninstaller.exe
-          ORCA_LOCAL_BUILD_VERSION: ${{ inputs.version-override }}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+          TOPO_LOCAL_BUILD_VERSION: ${{ inputs.version-override }}
         run: |
           $ErrorActionPreference = 'Stop'
           node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
@@ -345,18 +318,18 @@ jobs:
           # requires resolved_sha itself to configure dual bridge publisherName (e.g. PR #63803) so
           # the audit proves the target commit's real config rather than faking it in the wrapper.
           $ebConfig = 'config/electron-builder.config.cjs'
-          if (-not [string]::IsNullOrWhiteSpace($env:ORCA_LOCAL_BUILD_VERSION)) {
-            $env:ORCA_BASE_EB_CONFIG = (Resolve-Path 'config/electron-builder.config.cjs').Path
+          if (-not [string]::IsNullOrWhiteSpace($env:TOPO_LOCAL_BUILD_VERSION)) {
+            $env:TOPO_BASE_EB_CONFIG = (Resolve-Path 'config/electron-builder.config.cjs').Path
             $wrapperConfig = Join-Path $env:RUNNER_TEMP 'rehearsal-e2etest-builder.config.cjs'
             $wrapperJs = @'
-          const base = require(process.env.ORCA_BASE_EB_CONFIG);
-          const ver = process.env.ORCA_LOCAL_BUILD_VERSION;
+          const base = require(process.env.TOPO_BASE_EB_CONFIG);
+          const ver = process.env.TOPO_LOCAL_BUILD_VERSION;
           module.exports = {
             ...base,
             extraMetadata: {
               ...(base.extraMetadata || {}),
-              orcaE2eTestBuild: true,
-              description: `Orca Windows Signing E2E Test Build (${ver})`,
+              topoE2eTestBuild: true,
+              description: `Topo Windows Signing E2E Test Build (${ver})`,
             },
             win: {
               ...(base.win || {}),
@@ -364,7 +337,7 @@ jobs:
             },
             nsis: {
               ...(base.nsis || {}),
-              uninstallDisplayName: `Orca E2E Test ${ver}`,
+              uninstallDisplayName: `Topo E2E Test ${ver}`,
             },
           };
           '@
@@ -404,14 +377,9 @@ jobs:
             Where-Object { $_.Extension -in '.exe', '.dll', '.node' } |
             ForEach-Object {
               $relative = [System.IO.Path]::GetRelativePath($root, $_.FullName)
-<<<<<<< HEAD
               # The topod template's Linux/macOS addons are data for SSH hosts, not PE files.
               if ($relative -match '^resources[\\/]topod-template[\\/]targets[\\/](?!win32-)') {
                 $skipped.Add("$relative  <non-Windows topod template payload>")
-=======
-              if ($relative -match '^resources[\\/]orcad-template[\\/]targets[\\/](?!win32-)') {
-                $skipped.Add("$relative  <non-Windows orcad template payload>")
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
                 return
               }
               $signature = Get-AuthenticodeSignature -FilePath $_.FullName
@@ -435,25 +403,18 @@ jobs:
             throw 'resources\bin\topo-terminal-host.exe was not staged for signing; unpacked layout changed?'
           }
 
-<<<<<<< HEAD
-          Set-Content -Path 'inner-signing-list.txt' -Value ($list -join "`n")
           Write-Host "Staged $($list.Count) unsigned PE files for signing:"
           $list | ForEach-Object { Write-Host "  $_" }
           Write-Host "Skipped $($skipped.Count) already-signed files:"
           $skipped | ForEach-Object { Write-Host "  $_" }
 
-          # The uninstaller is re-injected by the sign hook, outside win-unpacked’s copy-back list.
+          # The uninstaller is re-injected by the sign hook, outside win-unpacked's copy-back list.
           # Fail staging loudly: rehearsal proves the flow and needs no release-job recovery catch.
           $exportedUninstaller = Join-Path $env:RUNNER_TEMP 'uninstaller-signing\unsigned\topo-uninstaller.exe'
-          $uninstallerStagePath = Join-Path $stage.FullName 'uninstaller\topo-uninstaller.exe'
+          $uninstallerStagePath = Join-Path $innerStage 'uninstaller\topo-uninstaller.exe'
           New-Item -ItemType Directory -Force -Path (Split-Path $uninstallerStagePath) | Out-Null
           Copy-Item -LiteralPath $exportedUninstaller -Destination $uninstallerStagePath -Force
           Write-Host 'Staged the NSIS uninstaller for signing: uninstaller\topo-uninstaller.exe'
-=======
-          $exportedUninstaller = Join-Path $env:RUNNER_TEMP 'uninstaller-signing\unsigned\orca-uninstaller.exe'
-          $uninstallerStagePath = Join-Path $innerStage 'uninstaller\orca-uninstaller.exe'
-          New-Item -ItemType Directory -Force -Path (Split-Path $uninstallerStagePath) | Out-Null
-          Copy-Item -LiteralPath $exportedUninstaller -Destination $uninstallerStagePath -Force
 
           # Copy unpacked app + list + unsigned latest.yml into runner.temp staging dir.
           Copy-Item -Path 'dist\win-unpacked' -Destination (Join-Path $unpackedStage 'win-unpacked') -Recurse -Force
@@ -536,15 +497,15 @@ jobs:
 
           const asarPath = path.join(winUnpacked, 'resources', 'app.asar');
           const { header, dataOffset } = readAsarHeader(asarPath);
-          const leaked = collectAsarPaths(header).filter((p) => /orca-windows-setup.*\.exe$/i.test(p));
+          const leaked = collectAsarPaths(header).filter((p) => /topo-windows-setup.*\.exe$/i.test(p));
           if (leaked.length > 0) throw new Error(`Leaked installer in app.asar: ${leaked.join(', ')}`);
           const asarPkg = JSON.parse(readAsarFile(asarPath, header, dataOffset, 'package.json').toString('utf8'));
           if (versionOverride) {
             if (asarPkg.version !== versionOverride) {
               throw new Error(`app.asar version '${asarPkg.version}' !== '${versionOverride}'`);
             }
-            if (asarPkg.orcaE2eTestBuild !== true) {
-              throw new Error('app.asar missing orcaE2eTestBuild=true test branding');
+            if (asarPkg.topoE2eTestBuild !== true) {
+              throw new Error('app.asar missing topoE2eTestBuild=true test branding');
             }
           }
 
@@ -594,21 +555,15 @@ jobs:
 
           node $hashScript $innerStage $unpackedStage
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
       - name: Upload unsigned inner binaries for SignPath
         id: upload-unsigned-inner
         uses: actions/upload-artifact@v7
         with:
-<<<<<<< HEAD
           name: topo-windows-inner-unsigned-${{ github.run_id }}
-          path: signing-stage/**
-=======
-          name: orca-windows-inner-unsigned-${{ github.run_id }}
           path: ${{ runner.temp }}/rehearsal-inner-stage/**
           include-hidden-files: true
           retention-days: 3
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           if-no-files-found: error
           overwrite: false
 
@@ -616,7 +571,7 @@ jobs:
         id: upload-unpacked
         uses: actions/upload-artifact@v7
         with:
-          name: orca-windows-unpacked-unsigned-${{ github.run_id }}
+          name: topo-windows-unpacked-unsigned-${{ github.run_id }}
           path: ${{ runner.temp }}/rehearsal-unpacked-stage/**
           include-hidden-files: true
           compression-level: 1
@@ -771,7 +726,7 @@ jobs:
             Where-Object { $_.Extension -in '.exe', '.dll', '.node' } |
             ForEach-Object {
               $relative = [System.IO.Path]::GetRelativePath($winUnpackedRoot, $_.FullName)
-              if ($relative -match '^resources[\\/]orcad-template[\\/]targets[\\/](?!win32-)') {
+              if ($relative -match '^resources[\\/]topod-template[\\/]targets[\\/](?!win32-)') {
                 return
               }
               $signature = Get-AuthenticodeSignature -LiteralPath $_.FullName
@@ -914,7 +869,7 @@ jobs:
             throw new Error(`Downloaded app.asar size ${asarSize} exceeds 512 MiB contamination guard`);
           }
           const { header, dataOffset } = readAsarHeader(asarPath);
-          const leaked = collectAsarPaths(header).filter((p) => /orca-windows-setup.*\.exe$/i.test(p));
+          const leaked = collectAsarPaths(header).filter((p) => /topo-windows-setup.*.exe$/i.test(p));
           if (leaked.length > 0) {
             throw new Error(`Leaked installer binary in downloaded app.asar: ${leaked.join(', ')}`);
           }
@@ -926,8 +881,8 @@ jobs:
             if (asarPkg.version !== versionOverride) {
               throw new Error(`Downloaded app.asar version '${asarPkg.version}' !== versionOverride '${versionOverride}'`);
             }
-            if (asarPkg.orcaE2eTestBuild !== true) {
-              throw new Error('Downloaded app.asar missing orcaE2eTestBuild=true test branding');
+            if (asarPkg.topoE2eTestBuild !== true) {
+              throw new Error('Downloaded app.asar missing topoE2eTestBuild=true test branding');
             }
           }
           const unpackedPkg = JSON.parse(
@@ -936,9 +891,9 @@ jobs:
           if (unpackedPkg.version !== builtVersion) {
             throw new Error(`Downloaded unpacked package.json version '${unpackedPkg.version}' !== '${builtVersion}'`);
           }
-          const orcaPeMachine = readPeMachine(path.join(winUnpacked, 'Orca.exe'));
-          if (orcaPeMachine !== 0x8664) {
-            throw new Error(`Downloaded Orca.exe PE machine 0x${orcaPeMachine.toString(16)} !== 0x8664 (x64)`);
+          const topoPeMachine = readPeMachine(path.join(winUnpacked, 'Topo.exe'));
+          if (topoPeMachine !== 0x8664) {
+            throw new Error(`Downloaded Topo.exe PE machine 0x${topoPeMachine.toString(16)} !== 0x8664 (x64)`);
           }
 
           const appUpdate = parseYaml(fs.readFileSync(path.join(winUnpacked, 'resources', 'app-update.yml'), 'utf8'));
@@ -956,7 +911,7 @@ jobs:
           if (!Array.isArray(builtLatest.files) || builtLatest.files.length !== 1) {
             throw new Error(`Trusted re-check failed: latest.yml must contain exactly 1 files entry`);
           }
-          if (builtLatest.path !== 'orca-windows-setup.exe' || builtLatest.files[0]?.url !== 'orca-windows-setup.exe') {
+          if (builtLatest.path !== 'topo-windows-setup.exe' || builtLatest.files[0]?.url !== 'topo-windows-setup.exe') {
             throw new Error(`Trusted re-check failed: unexpected latest.yml path/url`);
           }
           const builtProtocol = Number(builtLatest?.vendor?.daemonProtocolVersion || 0);
@@ -966,7 +921,7 @@ jobs:
 
           // 4. Verify main checkout compatibility contract matches built daemonProtocolVersion BEFORE spending.
           const mainContract = JSON.parse(
-            fs.readFileSync(path.join(process.cwd(), 'src/shared/remote-runtime/orcad-distribution/local-build-compatibility-contract.json'), 'utf8')
+            fs.readFileSync(path.join(process.cwd(), 'src/shared/remote-runtime/topod-distribution/local-build-compatibility-contract.json'), 'utf8')
           );
           if (mainContract.daemonProtocolVersion !== expectedProtocol) {
             throw new Error(`Pre-spend protocol mismatch: main contract=${mainContract.daemonProtocolVersion} vs built=${expectedProtocol}`);
@@ -997,7 +952,7 @@ jobs:
             );
           }
 
-          const expectedInnerSet = new Set(['uninstaller/orca-uninstaller.exe']);
+          const expectedInnerSet = new Set(['uninstaller/topo-uninstaller.exe']);
           for (const norm of sortedBuilder) {
             if (norm.startsWith('/') || /^[A-Za-z]:/.test(norm) || norm.split('/').includes('..')) {
               throw new Error(`Unsafe relative path in inner-signing-list.txt: ${norm}`);
@@ -1015,14 +970,14 @@ jobs:
           if (innerHashes.size !== expectedInnerSet.size) {
             throw new Error(`Unexpected extra files in inner artifact (inner=${innerHashes.size}, expected=${expectedInnerSet.size})`);
           }
-          for (const req of ['Orca.exe', 'resources/bin/orca.exe', 'resources/bin/orca-agent-hook.exe', 'resources/bin/orca-terminal-host.exe']) {
+          for (const req of ['Topo.exe', 'resources/bin/topo.exe', 'resources/bin/topo-agent-hook.exe', 'resources/bin/topo-terminal-host.exe']) {
             if (!expectedInnerSet.has(req)) throw new Error(`Canonical PE missing from inner inventory: ${req}`);
           }
           if (![...expectedInnerSet].some((p) => p.endsWith('conpty_console_list.node'))) {
             throw new Error('Canonical node-pty conpty_console_list.node missing from inner inventory');
           }
-          if (!innerHashes.has('uninstaller/orca-uninstaller.exe')) {
-            throw new Error('Missing uninstaller/orca-uninstaller.exe in inner artifact');
+          if (!innerHashes.has('uninstaller/topo-uninstaller.exe')) {
+            throw new Error('Missing uninstaller/topo-uninstaller.exe in inner artifact');
           }
 
           // 6. Verify hidden dotfiles round-tripped cleanly (e.g. .claude-plugin).
@@ -1056,7 +1011,7 @@ jobs:
         id: upload-verified-inner
         uses: actions/upload-artifact@v7
         with:
-          name: orca-windows-inner-verified-${{ github.run_id }}
+          name: topo-windows-inner-verified-${{ github.run_id }}
           path: ${{ runner.temp }}/rehearsal-download/inner/**
           include-hidden-files: true
           retention-days: 3
@@ -1214,7 +1169,7 @@ jobs:
           } else {
             'unknown'
           }
-          $message = "Orca Windows (x64 rehearsal) ``$($env:TAG)`` inner-binaries signing request (1 of 2) is ready for SignPath approval.`nSource: $commitLink$prText · cut by $cutBy`n<$requestUrl|Open SignPath signing request>`n<$($env:GITHUB_RUN_URL)|Open GitHub Actions run>"
+          $message = "Topo Windows (x64 rehearsal) ``$($env:TAG)`` inner-binaries signing request (1 of 2) is ready for SignPath approval.`nSource: $commitLink$prText · cut by $cutBy`n<$requestUrl|Open SignPath signing request>`n<$($env:GITHUB_RUN_URL)|Open GitHub Actions run>"
           $payload = @{
             text = $message
             blocks = @(
@@ -1285,14 +1240,9 @@ jobs:
             throw "Signed inner artifact did not round-trip cleanly ($($failures.Count) failures)."
           }
 
-<<<<<<< HEAD
       # Recompute template checksums over the signed bytes, then verify the template as release-cut does.
       - name: Reseal the topod template over its signed binaries
         run: node config/scripts/topod-distribution/template/packaged-topod-template.cjs --reseal-signed dist/win-unpacked inner-signing-list.txt
-=======
-      - name: Reseal the orcad template over its signed binaries
-        run: node config/scripts/orcad-distribution/template/packaged-orcad-template.cjs --reseal-signed dist/win-unpacked inner-signing-list.txt
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
 
       - name: Restore signed uninstaller for the installer rebuild
         shell: pwsh
@@ -1301,13 +1251,8 @@ jobs:
         run: |
           $requireValid = $env:SIGNING_POLICY -ne 'test-signing'
           $candidates = @(
-<<<<<<< HEAD
             (Join-Path 'signed-inner' 'uninstaller\topo-uninstaller.exe'),
-            (Join-Path 'signed-inner/signing-stage' 'uninstaller\topo-uninstaller.exe')
-=======
-            (Join-Path 'signed-inner' 'uninstaller\orca-uninstaller.exe'),
-            (Join-Path 'signed-inner/rehearsal-inner-stage' 'uninstaller\orca-uninstaller.exe')
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+            (Join-Path 'signed-inner/rehearsal-inner-stage' 'uninstaller\topo-uninstaller.exe')
           ) | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf }
           if (@($candidates).Count -ne 1) {
             throw 'Missing or ambiguous uninstaller/topo-uninstaller.exe in the signed artifact; check the windows-inner-binaries-zip configuration.'
@@ -1328,30 +1273,26 @@ jobs:
       - name: Build NSIS installer from signed unpacked app
         shell: pwsh
         env:
-<<<<<<< HEAD
           TOPO_WIN_UNINSTALLER_SIGNED_PATH: ${{ runner.temp }}\uninstaller-signing\signed\topo-uninstaller.exe
-=======
-          ORCA_WIN_UNINSTALLER_SIGNED_PATH: ${{ runner.temp }}\uninstaller-signing\signed\orca-uninstaller.exe
           # Always pass built_version so prepackaged rebuild matches the built ref even when version-override is blank;
           # keep explicit e2etest branding conditional on version-override.
-          ORCA_LOCAL_BUILD_VERSION: ${{ needs.build-unsigned.outputs.built_version }}
+          TOPO_LOCAL_BUILD_VERSION: ${{ needs.build-unsigned.outputs.built_version }}
           VERSION_OVERRIDE: ${{ inputs.version-override }}
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
         run: |
           $ErrorActionPreference = 'Stop'
           $ebConfig = 'config/electron-builder.config.cjs'
           if (-not [string]::IsNullOrWhiteSpace($env:VERSION_OVERRIDE)) {
-            $env:ORCA_BASE_EB_CONFIG = (Resolve-Path 'config/electron-builder.config.cjs').Path
+            $env:TOPO_BASE_EB_CONFIG = (Resolve-Path 'config/electron-builder.config.cjs').Path
             $wrapperConfig = Join-Path $env:RUNNER_TEMP 'rehearsal-e2etest-builder.config.cjs'
             $wrapperJs = @'
-          const base = require(process.env.ORCA_BASE_EB_CONFIG);
-          const ver = process.env.ORCA_LOCAL_BUILD_VERSION;
+          const base = require(process.env.TOPO_BASE_EB_CONFIG);
+          const ver = process.env.TOPO_LOCAL_BUILD_VERSION;
           module.exports = {
             ...base,
             extraMetadata: {
               ...(base.extraMetadata || {}),
-              orcaE2eTestBuild: true,
-              description: `Orca Windows Signing E2E Test Build (${ver})`,
+              topoE2eTestBuild: true,
+              description: `Topo Windows Signing E2E Test Build (${ver})`,
             },
             win: {
               ...(base.win || {}),
@@ -1359,7 +1300,7 @@ jobs:
             },
             nsis: {
               ...(base.nsis || {}),
-              uninstallDisplayName: `Orca E2E Test ${ver}`,
+              uninstallDisplayName: `Topo E2E Test ${ver}`,
             },
           };
           '@
@@ -1380,10 +1321,10 @@ jobs:
           VERSION_OVERRIDE: ${{ inputs.version-override }}
           BUILT_VERSION: ${{ needs.build-unsigned.outputs.built_version }}
           EXPECTED_PROTOCOL: ${{ needs.build-unsigned.outputs.daemon_protocol_version }}
-          SIGNED_UNINSTALLER_PATH: ${{ runner.temp }}\uninstaller-signing\signed\orca-uninstaller.exe
+          SIGNED_UNINSTALLER_PATH: ${{ runner.temp }}\uninstaller-signing\signed\topo-uninstaller.exe
         run: |
           $ErrorActionPreference = 'Stop'
-          $installer = Get-Item -LiteralPath 'dist/orca-windows-setup.exe'
+          $installer = Get-Item -LiteralPath 'dist/topo-windows-setup.exe'
           $outerSig = Get-AuthenticodeSignature -LiteralPath $installer.FullName
           if ($outerSig.Status -ne 'NotSigned') {
             throw "Expected rebuilt installer to be NotSigned before second submission, got $($outerSig.Status)"
@@ -1412,7 +1353,7 @@ jobs:
           $extractDir = Join-Path $env:RUNNER_TEMP 'pre-submit-extracted'
           if (Test-Path -LiteralPath $extractDir) { Remove-Item -LiteralPath $extractDir -Recurse -Force }
           New-Item -ItemType Directory -Force -Path $extractDir | Out-Null
-          & $7za x 'dist/orca-windows-setup.exe' "-o$extractDir" -y | Out-Null
+          & $7za x 'dist/topo-windows-setup.exe' "-o$extractDir" -y | Out-Null
           if ($LASTEXITCODE -ne 0) { throw "7za failed extracting rebuilt installer (exit $LASTEXITCODE)" }
 
           $env:PRE_SUBMIT_EXTRACT_DIR = $extractDir
@@ -1430,7 +1371,7 @@ jobs:
             const builtVersion = process.env.BUILT_VERSION;
             const expectedProtocol = Number(process.env.EXPECTED_PROTOCOL);
 
-            // Verify PE machine on rebuilt installer (NSIS stub) and extracted Orca.exe (x64 0x8664).
+            // Verify PE machine on rebuilt installer (NSIS stub) and extracted Topo.exe (x64 0x8664).
             const readPeMachine = (p) => {
               const fd = fs.openSync(p, "r");
               try {
@@ -1450,9 +1391,9 @@ jobs:
             if (installerMachine !== 0x8664 && installerMachine !== 0x014c) {
               throw new Error(`Unexpected NSIS installer PE machine 0x${installerMachine.toString(16)}`);
             }
-            const orcaMachine = readPeMachine(path.join(extractDir, "Orca.exe"));
-            if (orcaMachine !== 0x8664) {
-              throw new Error(`Pre-submit extracted Orca.exe PE machine 0x${orcaMachine.toString(16)} !== 0x8664 (x64)`);
+            const topoMachine = readPeMachine(path.join(extractDir, "Topo.exe"));
+            if (topoMachine !== 0x8664) {
+              throw new Error(`Pre-submit extracted Topo.exe PE machine 0x${topoMachine.toString(16)} !== 0x8664 (x64)`);
             }
 
             // Verify rebuilt dist/latest.yml matches rebuilt installer bytes and protocol.
@@ -1461,11 +1402,11 @@ jobs:
             const mf = parseYaml(fs.readFileSync("dist/latest.yml", "utf8"));
             if (mf.version !== builtVersion) throw new Error(`Pre-submit latest.yml version ${mf.version} !== ${builtVersion}`);
             if (!Array.isArray(mf.files) || mf.files.length !== 1) throw new Error("Pre-submit latest.yml must have 1 files entry");
-            if (mf.path !== "orca-windows-setup.exe" || mf.files[0].url !== "orca-windows-setup.exe") throw new Error("Pre-submit latest.yml unexpected path/url");
+            if (mf.path !== "topo-windows-setup.exe" || mf.files[0].url !== "topo-windows-setup.exe") throw new Error("Pre-submit latest.yml unexpected path/url");
             if (mf.sha512 !== actualSha512 || mf.files[0].sha512 !== actualSha512) throw new Error("Pre-submit latest.yml sha512 mismatch");
             if (mf.files[0].size !== installerBytes.length) throw new Error(`Pre-submit latest.yml size ${mf.files[0].size} !== ${installerBytes.length}`);
-            const bmPath = "dist/orca-windows-setup.exe.blockmap";
-            if (!fs.existsSync(bmPath)) throw new Error("Pre-submit missing dist/orca-windows-setup.exe.blockmap");
+            const bmPath = "dist/topo-windows-setup.exe.blockmap";
+            if (!fs.existsSync(bmPath)) throw new Error("Pre-submit missing dist/topo-windows-setup.exe.blockmap");
             const bmSize = fs.statSync(bmPath).size;
             if (mf.files[0].blockMapSize !== undefined && mf.files[0].blockMapSize !== bmSize) {
               throw new Error(`Pre-submit latest.yml blockMapSize ${mf.files[0].blockMapSize} !== ${bmSize}`);
@@ -1504,8 +1445,8 @@ jobs:
               fs.readSync(afd, pkgBuf, 0, pkgNode.size, dataOffset + Number(pkgNode.offset));
               const asarPkg = JSON.parse(pkgBuf.toString("utf8"));
               if (asarPkg.version !== builtVersion) throw new Error(`Pre-submit app.asar version ${asarPkg.version} !== ${builtVersion}`);
-              if (versionOverride && asarPkg.orcaE2eTestBuild !== true) {
-                throw new Error("Pre-submit app.asar missing orcaE2eTestBuild=true");
+              if (versionOverride && asarPkg.topoE2eTestBuild !== true) {
+                throw new Error("Pre-submit app.asar missing topoE2eTestBuild=true");
               }
             } finally {
               fs.closeSync(afd);
@@ -1524,7 +1465,7 @@ jobs:
           }
           $requireValid = $env:SIGNING_POLICY -eq 'release-signing'
           $targets = @(Get-Content 'inner-signing-list.txt')
-          foreach ($req in @('Orca.exe', 'resources\bin\orca.exe', 'resources\bin\orca-agent-hook.exe')) {
+          foreach ($req in @('Topo.exe', 'resources\bin\topo.exe', 'resources\bin\topo-agent-hook.exe')) {
             if ($targets -notcontains $req) { $targets += $req }
           }
           foreach ($rel in $targets) {
@@ -1602,7 +1543,7 @@ jobs:
           } else {
             'unknown'
           }
-          $message = "Orca Windows rehearsal ``$($env:TAG)`` installer signing request (x64, 2 of 2) is ready for SignPath approval.`nSource: $commitLink$prText · cut by $cutBy`n<$requestUrl|Open x64 installer SignPath request>`n<$($env:GITHUB_RUN_URL)|Open GitHub Actions run>"
+          $message = "Topo Windows rehearsal ``$($env:TAG)`` installer signing request (x64, 2 of 2) is ready for SignPath approval.`nSource: $commitLink$prText · cut by $cutBy`n<$requestUrl|Open x64 installer SignPath request>`n<$($env:GITHUB_RUN_URL)|Open GitHub Actions run>"
           $payload = @{
             text = $message
             blocks = @(
@@ -1642,12 +1583,8 @@ jobs:
           EXPECTED_PROTOCOL: ${{ needs.build-unsigned.outputs.daemon_protocol_version }}
           BUILT_VERSION: ${{ needs.build-unsigned.outputs.built_version }}
         run: |
-<<<<<<< HEAD
-          $signedInstaller = Get-ChildItem -Path signed-windows -Recurse -File -Filter 'topo-windows-setup.exe' | Select-Object -First 1
-=======
           $ErrorActionPreference = 'Stop'
-          $signedInstaller = Get-ChildItem -Path signed-windows -Recurse -File -Filter 'orca-windows-setup.exe' | Select-Object -First 1
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+          $signedInstaller = Get-ChildItem -Path signed-windows -Recurse -File -Filter 'topo-windows-setup.exe' | Select-Object -First 1
           if ($null -eq $signedInstaller) {
             throw 'Signed Windows installer was not returned by SignPath.'
           }
@@ -1718,7 +1655,7 @@ jobs:
             const mf = parseYaml(fs.readFileSync("dist/latest.yml", "utf8"));
             if (mf.version !== process.env.BUILT_VERSION) throw new Error(`Manifest version mismatch: ${mf.version} !== ${process.env.BUILT_VERSION}`);
             if (!Array.isArray(mf.files) || mf.files.length !== 1) throw new Error("Expected 1 files entry");
-            if (mf.files[0].url !== "orca-windows-setup.exe" || mf.path !== "orca-windows-setup.exe") throw new Error("Unexpected url/path");
+            if (mf.files[0].url !== "topo-windows-setup.exe" || mf.path !== "topo-windows-setup.exe") throw new Error("Unexpected url/path");
             if (mf.files[0].sha512 !== process.env.EXPECTED_SHA512 || mf.sha512 !== process.env.EXPECTED_SHA512) throw new Error("SHA-512 postcondition failed");
             if (mf.files[0].size !== Number(process.env.EXPECTED_SIZE)) throw new Error("Size postcondition failed");
             if (mf.files[0].blockMapSize !== Number(process.env.EXPECTED_BLOCKMAP_SIZE)) throw new Error("blockMapSize postcondition failed");
@@ -1791,11 +1728,6 @@ jobs:
           & $7za x 'dist/topo-windows-setup.exe' '-oextracted-app' -y | Out-Null
 
           $root = Resolve-Path 'extracted-app'
-<<<<<<< HEAD
-          # The receipt proves import, not NSIS embedding: the uninstaller lies outside the app 7z payload.
-          # Unlike publishing release jobs, rehearsal can install silently and inspect the actual MDE-flagged file.
-          $signedUninstaller = Join-Path $env:RUNNER_TEMP 'uninstaller-signing\signed\topo-uninstaller.exe'
-=======
 
           # Verify app-update.yml inside the rebuilt signed installer kept bridge publisherName.
           if ($requireValid) {
@@ -1816,18 +1748,15 @@ jobs:
             if ($LASTEXITCODE -ne 0) { $failures.Add('final signed installer app-update.yml or version verification failed') }
           }
 
-          $signedUninstaller = Join-Path $env:RUNNER_TEMP 'uninstaller-signing\signed\orca-uninstaller.exe'
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+          # The receipt proves import, not NSIS embedding: the uninstaller lies outside the app 7z payload.
+          # Unlike publishing release jobs, rehearsal can install silently and inspect the actual MDE-flagged file.
+          $signedUninstaller = Join-Path $env:RUNNER_TEMP 'uninstaller-signing\signed\topo-uninstaller.exe'
           $receipt = "$signedUninstaller.embedded-sha256"
           if (-not (Test-Path -LiteralPath $receipt)) {
             $failures.Add('the sign hook did not embed the signed uninstaller into the rebuilt installer')
           } else {
-<<<<<<< HEAD
             Test-Signature 'relayed: topo-uninstaller.exe' $signedUninstaller
-=======
-            Test-Signature 'relayed: orca-uninstaller.exe' $signedUninstaller
             Copy-Item -LiteralPath $receipt -Destination 'uninstaller.embedded-sha256' -Force
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           }
 
           # Static NSIS extraction only inside credentialed job; silent-install verification runs in a separate secretless job.
@@ -1838,7 +1767,6 @@ jobs:
             & $full7z x -tnsis 'dist/topo-windows-setup.exe' '-onsis-extract' -y 2>&1 | Out-Null
             $installedUninstaller = Get-ChildItem -Path nsis-extract -Recurse -File -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue |
               Select-Object -First 1
-<<<<<<< HEAD
             # NSIS extraction can be partial/garbled: trust 7z only when its digest matches embedded bytes,
             # otherwise use ground-truth installation. Missing/misnamed entries also fall through.
             if ($null -ne $installedUninstaller -and $null -ne $expectedDigest -and
@@ -1884,20 +1812,14 @@ jobs:
             # Hash NSIS-written bytes to prove the installer embedded SignPath-signed input; the release hook’s
             # input-to-input comparison cannot prove this. The 7z route already requires digest equality.
             if ($null -ne $expectedDigest) {
-=======
-            if ($null -ne $installedUninstaller -and $null -ne $expectedDigest) {
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
               $shippedDigest = (Get-FileHash -LiteralPath $installedUninstaller.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
               if ($shippedDigest -eq $expectedDigest) {
-                Test-Signature "shipped: Uninstall Orca.exe (via 7-Zip NSIS)" $installedUninstaller.FullName
+                Test-Signature "shipped: Uninstall Topo.exe (via 7-Zip NSIS)" $installedUninstaller.FullName
               } else {
                 Write-Host "7-Zip NSIS output digest differed ($shippedDigest vs $expectedDigest); deferring ground-truth install check to secretless verify-installed-uninstaller job."
               }
             }
-<<<<<<< HEAD
             Test-Signature "shipped: Uninstall Topo.exe (via $installedVia)" $installedUninstaller.FullName
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           }
 
           $targets = @(Get-Content 'inner-signing-list.txt')
@@ -1910,14 +1832,11 @@ jobs:
               $failures.Add("missing from installer payload: $relative")
               continue
             }
-<<<<<<< HEAD
             # Only elevate.exe is advisory: NSIS pack recopies pristine cache bytes over signed win-unpacked output.
             # With no certificate, CopyElevateHelper.signIf signs nothing; this predates the uninstaller relay.
             # release-cut pre-seeds only Valid, SignPath-signed cache bytes; test certificates deliberately fail that guard.
             # DO NOT relax it: rehearsal shares electron-builder-win-<Electron+builder versions> with real releases and would poison
             # their cache with “Test certificate for Topo agent ide [OSS]”. Fix the UAC helper separately with proper scrutiny.
-=======
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
             if ($relative -eq 'resources\elevate.exe') {
               Test-Signature "installed: $relative" $path -Advisory
             } else {
@@ -1963,8 +1882,8 @@ jobs:
           )
           if ($env:SIGNED_VERIFIED -eq 'true') {
             foreach ($signedFile in @(
-              'dist/orca-windows-setup.exe',
-              'dist/orca-windows-setup.exe.blockmap',
+              'dist/topo-windows-setup.exe',
+              'dist/topo-windows-setup.exe.blockmap',
               'dist/latest.yml',
               'dist/stable.yml'
             )) {
@@ -1977,7 +1896,7 @@ jobs:
             }
           }
 
-          $exeOut = Join-Path $outDir 'orca-windows-setup.exe'
+          $exeOut = Join-Path $outDir 'topo-windows-setup.exe'
           $exeSha256 = $null
           $exeSha512 = $null
           $exeSize = $null
@@ -2016,16 +1935,7 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: windows-signing-rehearsal-${{ inputs.signing-policy-slug || 'test-signing' }}-${{ github.run_id }}
-<<<<<<< HEAD
-          path: |
-            signing-evidence.txt
-            inner-signing-list.txt
-            dist/topo-windows-setup.exe
-            dist/topo-windows-setup.exe.blockmap
-            dist/latest.yml
-=======
           path: ${{ runner.temp }}/rehearsal-output/**
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
           retention-days: 7
           overwrite: false
 
@@ -2039,7 +1949,7 @@ jobs:
           overwrite: false
 
   # Secretless post-signing verification: silently installs the signed installer on a clean runner
-  # with zero credentials to verify the installed Uninstall Orca.exe digest and signature.
+  # with zero credentials to verify the installed Uninstall Topo.exe digest and signature.
   verify-installed-uninstaller:
     needs:
       - quota-gate
@@ -2060,11 +1970,11 @@ jobs:
         shell: pwsh
         env:
           SIGNING_POLICY: ${{ inputs.signing-policy-slug || 'test-signing' }}
-          ORCA_BACKGROUND_LAUNCH: '1'
+          TOPO_BACKGROUND_LAUNCH: '1'
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = Join-Path $env:RUNNER_TEMP 'verify-rehearsal'
-          $installer = Join-Path $dir 'orca-windows-setup.exe'
+          $installer = Join-Path $dir 'topo-windows-setup.exe'
           $receipt = Join-Path $dir 'uninstaller.embedded-sha256'
           if (-not (Test-Path -LiteralPath $installer -PathType Leaf)) {
             throw "Missing signed installer $installer"
@@ -2077,20 +1987,20 @@ jobs:
             throw 'Silent install timed out after 5 minutes.'
           }
           for ($i = 0; $i -lt 20; $i++) {
-            $running = @(Get-Process -Name 'Orca' -ErrorAction SilentlyContinue)
+            $running = @(Get-Process -Name 'Topo' -ErrorAction SilentlyContinue)
             if ($running.Count -gt 0) {
               $running | Stop-Process -Force -ErrorAction SilentlyContinue
               break
             }
             Start-Sleep -Milliseconds 500
           }
-          Get-Process -Name 'orca-terminal-daemon' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+          Get-Process -Name 'topo-terminal-host' -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
 
           $installedUninstaller = Get-ChildItem -Path "$env:LOCALAPPDATA\Programs" -Recurse -File -Filter 'Uninstall*.exe' -ErrorAction SilentlyContinue |
-            Where-Object { $_.FullName -like '*Orca*' } |
+            Where-Object { $_.FullName -like '*Topo*' } |
             Select-Object -First 1
           if ($null -eq $installedUninstaller) {
-            throw 'Installed Uninstall Orca.exe not found after silent install.'
+            throw 'Installed Uninstall Topo.exe not found after silent install.'
           }
           if ($null -ne $expectedDigest) {
             $actualDigest = (Get-FileHash -LiteralPath $installedUninstaller.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -2144,7 +2054,7 @@ jobs:
           fi
           PAYLOAD="$(node -e '
             const lines = [
-              `Orca Windows signing rehearsal \`${process.env.TAG}\` failed (sign-and-verify=${process.env.SIGN_RESULT}, verify-installed-uninstaller=${process.env.VERIFY_RESULT}).`,
+              `Topo Windows signing rehearsal \`${process.env.TAG}\` failed (sign-and-verify=${process.env.SIGN_RESULT}, verify-installed-uninstaller=${process.env.VERIFY_RESULT}).`,
               `<${process.env.GITHUB_RUN_URL}|Open failed GitHub Actions run>`,
             ];
             if (process.env.INNER_REQUEST_ID) {

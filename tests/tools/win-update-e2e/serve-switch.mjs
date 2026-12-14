@@ -168,21 +168,16 @@ async function run(ctx) {
   const serve = await startTopoServe(installed.exePath, userDataDir)
   ctx.serve = serve
   const daemon = serve.readiness.health?.terminalDaemon
-<<<<<<< HEAD
-  const adoptedOk = daemon?.state === 'live' && daemon.pid === before.pid
-  check('topod adopted the relocated daemon', adoptedOk, `${daemon?.state} pid ${daemon?.pid}`)
-=======
-  const orcadDaemonPid =
+  const topodDaemonPid =
     daemon?.state === 'live' && typeof daemon.pid === 'number' ? daemon.pid : null
-  ctx.orcadDaemonPid = orcadDaemonPid
-  // With same-protocol live handover enabled, orcad may either adopt desktop's relocated daemon or hand it over seamlessly.
-  const adoptedOk = orcadDaemonPid !== null && orcadDaemonPid > 0
+  ctx.topodDaemonPid = topodDaemonPid
+  // With same-protocol live handover enabled, topod may either adopt desktop's relocated daemon or hand it over seamlessly.
+  const adoptedOk = topodDaemonPid !== null && topodDaemonPid > 0
   check(
-    'orcad adopted or handed over the relocated daemon',
+    'topod adopted or handed over the relocated daemon',
     adoptedOk,
     `${daemon?.state} pid ${daemon?.pid} (before ${before.pid})`
   )
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
   if (!adoptedOk) {
     log('topod-stderr', serve.stderr().slice(-1500))
     try {
@@ -196,12 +191,8 @@ async function run(ctx) {
   log('acl', execFileSync('icacls', [userDataDir], { encoding: 'utf8' }).trim())
   stopTopoServe(serve, userDataDir)
   ctx.serve = null
-<<<<<<< HEAD
-  check('daemon outlives topod', isPidAlive(before.pid))
-=======
-  const activeAfterOrcadPid = orcadDaemonPid ?? before.pid
-  check('daemon outlives orcad', isPidAlive(activeAfterOrcadPid), `pid ${activeAfterOrcadPid}`)
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  const activeAfterTopodPid = topodDaemonPid ?? before.pid
+  check('daemon outlives topod', isPidAlive(activeAfterTopodPid), `pid ${activeAfterTopodPid}`)
 
   ctx.session = await launchInstalledApp({ exePath: installed.exePath, userDataDir })
   await ensureTerminal(ctx.session.page, { allowCreate: false })
@@ -238,7 +229,7 @@ async function main() {
     installDir: null,
     userDataDir: null,
     daemonPid: null,
-    orcadDaemonPid: null
+    topodDaemonPid: null
   }
   let failed = false
   try {
@@ -256,8 +247,8 @@ async function main() {
     }
     // The daemon's tree holds the marker loop the terminal ran.
     killPid(ctx.daemonPid, { tree: true })
-    if (ctx.orcadDaemonPid && ctx.orcadDaemonPid !== ctx.daemonPid) {
-      killPid(ctx.orcadDaemonPid, { tree: true })
+    if (ctx.topodDaemonPid && ctx.topodDaemonPid !== ctx.daemonPid) {
+      killPid(ctx.topodDaemonPid, { tree: true })
     }
     if (ctx.userDataDir) {
       const currentDaemonPid = scopedDaemon(ctx.userDataDir).pid

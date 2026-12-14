@@ -31,27 +31,16 @@ A plugin adds highlighting for a language through `contributes.syntaxes` in `orc
 ## How Topo uses it
 
 - While a plugin is enabled, its syntax colors every file whose name or extension it declares,
-<<<<<<< HEAD
   replacing Topo's own guess for that file. For example, a MATLAB plugin that claims `.m` wins
   over Topo's Objective-C, an OCaml plugin that claims `.ml` wins over F#, a Julia plugin wins
   over Topo's basic Julia colors, and a Haskell or Erlang plugin colors `.hs` or `.erl` files that
   Topo maps but has no grammar for.
 - The exception is a file Topo opens as TypeScript, JavaScript, JSON, CSS, SCSS, Less, HTML or
   Markdown: those keep Topo's language, because it also drives completions, diagnostics, or
-  Markdown features that a plugin grammar would turn off. JSP (`.jsp`, `.jspf`) is not covered by
-  this exception; Topo shows it as HTML only until a real grammar is available.
-=======
-  replacing Orca's own guess for that file. For example, a MATLAB plugin that claims `.m` wins
-  over Orca's Objective-C, an OCaml plugin that claims `.ml` wins over F#, a Julia plugin wins
-  over Orca's basic Julia colors, and a Haskell or Erlang plugin colors `.hs` or `.erl` files that
-  Orca maps but has no grammar for.
-- The exception is a file Orca opens as TypeScript, JavaScript, JSON, CSS, SCSS, Less, HTML or
-  Markdown: those keep Orca's language, because it also drives completions, diagnostics, or
   Markdown features. A plugin can supply colors for a more specific compound extension such
-  as `.component.ts` or `.component.html` while Orca keeps the underlying language and its editing
+  as `.component.ts` or `.component.html` while Topo keeps the underlying language and its editing
   rules. Broad extensions and exact names cannot override these languages. JSP (`.jsp`, `.jspf`)
-  still allows full replacement because Orca shows it as HTML only until a grammar is available.
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
+  still allows full replacement because Topo shows it as HTML only until a grammar is available.
 - When several enabled syntaxes claim a file, an exact file name wins over an extension, a longer
   extension wins over a shorter one, and an exact tie goes to the lower syntax id
   (`plugin:...`), so the winner does not depend on load order. There is no per-file language

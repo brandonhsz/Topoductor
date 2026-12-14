@@ -34,13 +34,8 @@ env:
 jobs:
   # Resolve once before source execution so concurrent pushes cannot mix slot/template/desktop commits.
   resolve-ref:
-<<<<<<< HEAD
     if: github.repository == 'brandonhsz/Topoductor'
-    runs-on: ubuntu-24.04
-=======
-    if: github.repository == 'stablyai/orca'
     runs-on: ubuntu-slim
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab
     timeout-minutes: 5
     permissions:
       contents: read

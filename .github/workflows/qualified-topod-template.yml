@@ -15,7 +15,7 @@ on:
         type: boolean
         default: false
       disable_cache:
-        description: Skip restoring or saving the cached orcad template (for credentialed signing workflows)
+        description: Skip restoring or saving the cached topod template (for credentialed signing workflows)
         type: boolean
         default: false
 
@@ -41,8 +41,8 @@ jobs:
           sparse-checkout: |
             /package.json
             /config/dark-build-switches.cjs
-            /config/scripts/orcad-distribution/template/
-            /config/scripts/verify-packaged-orcad-template.cjs
+            /config/scripts/topod-distribution/template/
+            /config/scripts/verify-packaged-topod-template.cjs
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Checkout the workflow policy
@@ -61,16 +61,10 @@ jobs:
         shell: bash
         env:
           RUNNER_PROFILE: github-hosted
-<<<<<<< HEAD:.github/workflows/qualified-topod-template.yml
           TOPOD_RUNTIME_MODE: ${{ inputs.standalone_bun && 'bun' || 'node' }}
         run: echo "key=topod-qualified-template-v2-$TOPOD_RUNTIME_MODE-$RUNNER_PROFILE-$(git -C .build/workflow-policy rev-parse HEAD:.github)-$(git rev-parse HEAD)-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
-      - uses: actions/cache/restore@v5
-=======
-          ORCAD_RUNTIME_MODE: ${{ inputs.standalone_bun && 'bun' || 'node' }}
-        run: echo "key=orcad-qualified-template-v2-$ORCAD_RUNTIME_MODE-$RUNNER_PROFILE-$(git -C .build/workflow-policy rev-parse HEAD:.github)-$(git rev-parse HEAD)-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
       - if: ${{ !inputs.disable_cache }}
         uses: actions/cache/restore@v5
->>>>>>> 99854207b1638e62e4d801b626913122df92a1ab:.github/workflows/qualified-orcad-template.yml
         id: restore
         continue-on-error: true
         with:
