@@ -7069,7 +7069,6 @@
           "UsageOptionsMenu": {
             "title": "Opciones de uso",
             "machine": "Máquina",
-            "currentWorkspace": "Espacio de trabajo actual",
             "unreachable": "No se puede conectar",
             "show": "Mostrar",
             "view": "Vista"

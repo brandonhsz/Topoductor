@@ -55,14 +55,6 @@ export function readCachedSymbols(model: Monaco.editor.ITextModel) {
   return docSymbolCache.get(documentSymbolKey(model))
 }
 
-function documentSymbolKey(model: Monaco.editor.ITextModel): string {
-  return `${getNavigationModelInstanceId(model)}:${model.getVersionId()}:${model.getLanguageId()}`
-}
-
-export function readCachedSymbols(model: Monaco.editor.ITextModel) {
-  return docSymbolCache.get(documentSymbolKey(model))
-}
-
 export const STANDALONE_FILE_HOST: DefinitionSearchHost = {
   searchFiles: async () => ({ files: [], totalMatches: 0, truncated: false }),
   readFile: async () => null,

@@ -7680,7 +7680,6 @@
           "UsageOptionsMenu": {
             "title": "Nutzungsoptionen",
             "machine": "Rechner",
-            "currentWorkspace": "Aktueller Arbeitsbereich",
             "unreachable": "Nicht erreichbar",
             "show": "Anzeigen",
             "view": "Ansicht"

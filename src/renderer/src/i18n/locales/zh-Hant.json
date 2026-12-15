@@ -7896,7 +7896,6 @@
           "UsageOptionsMenu": {
             "title": "用量選項",
             "machine": "機器",
-            "currentWorkspace": "目前工作區",
             "unreachable": "無法連線",
             "show": "顯示",
             "view": "檢視"

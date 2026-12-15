@@ -2573,7 +2573,6 @@
       "cloudModelNeedsKey": "Nécessite une clé OpenAI",
       "openAiCompatibleLabel": "Compatible OpenAI",
       "inUseNeedsUpdate": "La dictée est déjà utilisée sur un autre appareil. Pour dicter depuis les deux, mettez à jour Topo ({{update}}).",
-      "openAiCompatibleLabel": "Compatible OpenAI",
       "deleteFailed": "Impossible de supprimer le modèle",
       "desktopUpdateRequired": "Mettez à jour l'application Topo sur l'ordinateur appairé pour utiliser les paramètres vocaux du mobile.",
       "downloadFailed": "Impossible de démarrer le téléchargement",

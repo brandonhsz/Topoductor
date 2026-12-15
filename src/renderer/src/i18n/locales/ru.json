@@ -8013,7 +8013,6 @@
           "UsageOptionsMenu": {
             "title": "Параметры использования",
             "machine": "Компьютер",
-            "currentWorkspace": "Текущее рабочее пространство",
             "unreachable": "Не удаётся связаться",
             "show": "Показать",
             "view": "Вид"

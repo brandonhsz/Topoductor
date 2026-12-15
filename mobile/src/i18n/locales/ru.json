@@ -2638,7 +2638,6 @@
       "cloudModelNeedsKey": "Нужен ключ OpenAI",
       "openAiCompatibleLabel": "Совместимо с OpenAI",
       "inUseNeedsUpdate": "Диктовка уже используется на другом устройстве. Чтобы диктовать с обоих, обновите Topo ({{update}}).",
-      "openAiCompatibleLabel": "Совместимо с OpenAI",
       "deleteFailed": "Не удалось удалить модель",
       "desktopUpdateRequired": "Чтобы использовать настройки диктовки на телефоне, обновите Topo на сопряжённом компьютере.",
       "downloadFailed": "Не удалось начать загрузку",

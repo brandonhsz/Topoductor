@@ -6681,7 +6681,6 @@
           "UsageOptionsMenu": {
             "title": "使用量オプション",
             "machine": "マシン",
-            "currentWorkspace": "現在のワークスペース",
             "unreachable": "接続できません",
             "show": "表示",
             "view": "表示形式"

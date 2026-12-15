@@ -6591,7 +6591,6 @@
           "UsageOptionsMenu": {
             "title": "Opções de uso",
             "machine": "Máquina",
-            "currentWorkspace": "Espaço de trabalho atual",
             "unreachable": "Inacessível",
             "show": "Mostrar",
             "view": "Exibição"

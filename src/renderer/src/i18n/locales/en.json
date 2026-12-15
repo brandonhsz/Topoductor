@@ -8295,7 +8295,6 @@
           "UsageOptionsMenu": {
             "title": "Usage options",
             "machine": "Machine",
-            "currentWorkspace": "Current workspace",
             "unreachable": "Can’t reach",
             "show": "Show",
             "view": "View"

@@ -6681,7 +6681,6 @@
           "UsageOptionsMenu": {
             "title": "使用量选项",
             "machine": "计算机",
-            "currentWorkspace": "当前工作区",
             "unreachable": "无法连接",
             "show": "显示",
             "view": "视图"
