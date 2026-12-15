@@ -285,6 +285,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
         hideSleepingWorkers: false
       },
       nextValue: {
+        layout: 'list',
         sortBy: 'smart',
         hidePausedBots: true,
         hideSleepingBots: true,

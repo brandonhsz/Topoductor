@@ -18,8 +18,9 @@ permissions:
   contents: read
 
 env:
-  TOPO_COMPAT_OLD_RELEASE: '1.4.304'
-  TOPO_COMPAT_OLD_RELEASE_SHA512: 'GNKISpvfZtbN1Wu8F5V5NeJxEbJAypSKS/nDnoIk+0pybkJBxKDYPYJ3lVMvlZupdbzZJlciAAxTTtUmwH5J4g=='
+  # Topo's newest shipped release, for the layout wire-sample check. Topo ships no Linux build, so
+  # E2E never downloads an old release.
+  TOPO_COMPAT_OLD_RELEASE: '1.4.344'
 
 jobs:
   # Keep required verify present for docs-only PRs while routing expensive jobs by inputs; empty diffs fail closed to full checks.
@@ -162,14 +163,8 @@ jobs:
           echo "test_files=$TEST_FILES_JSON" >> "$GITHUB_OUTPUT"
           BUILD_TOPOD="$(printf '%s\n' "$CHANGED" | node config/scripts/workflow/source-routing/pr-e2e-source-routing.mjs --needs-topod "${E2E_SCOPE_ARGS[@]}")"
           echo "build_topod=$BUILD_TOPOD" >> "$GITHUB_OUTPUT"
-          NEEDS_OLD_RELEASE="$(printf '%s\n' "$CHANGED" | node config/scripts/workflow/source-routing/pr-e2e-source-routing.mjs --needs-old-release "${E2E_SCOPE_ARGS[@]}")"
-          if [ "$NEEDS_OLD_RELEASE" = true ]; then
-            echo "old_release=$TOPO_COMPAT_OLD_RELEASE" >> "$GITHUB_OUTPUT"
-            echo "old_release_sha512=$TOPO_COMPAT_OLD_RELEASE_SHA512" >> "$GITHUB_OUTPUT"
-          else
-            echo "old_release=" >> "$GITHUB_OUTPUT"
-            echo "old_release_sha512=" >> "$GITHUB_OUTPUT"
-          fi
+          echo "old_release=" >> "$GITHUB_OUTPUT"
+          echo "old_release_sha512=" >> "$GITHUB_OUTPUT"
           LAYOUT_CACHE_ORACLE="$(printf '%s\n' "$CHANGED" | node config/scripts/workflow/source-routing/pr-e2e-source-routing.mjs --layout-cache-oracle "${E2E_SCOPE_ARGS[@]}")"
           echo "layout_cache_oracle=$LAYOUT_CACHE_ORACLE" >> "$GITHUB_OUTPUT"
           WSL_CHANGED="$(git diff --name-only --no-renames --diff-filter=ACDMR "$DIFF_BASE" HEAD)"

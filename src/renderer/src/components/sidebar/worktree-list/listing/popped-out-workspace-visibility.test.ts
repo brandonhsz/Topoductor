@@ -146,6 +146,8 @@ function projectSidebar(args: {
     worktreesByRepo,
     showSleepingWorkspaces: args.showSleepingWorkspaces,
     alwaysShowDefaultBranchWorkspace: args.alwaysShowDefaultBranchWorkspace ?? true,
+    // Topo hides the default-branch workspace by default; these cases are about popped-out rows.
+    hideDefaultBranchWorkspace: false,
     filterRepoIds: args.filterRepoIds ?? [],
     worktreeLineageById: args.lineageById ?? {},
     tabsByWorktree: args.tabsByWorktree ?? {},

@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 vi.mock('../profile-index-store', () => ({
-  ensureActiveOrcaProfile: () => ({ profile: { cloud: { userId: 'usr_1' } } })
+  ensureActiveTopoProfile: () => ({ profile: { cloud: { userId: 'usr_1' } } })
 }))
 vi.mock('../cloud-session/profile-cloud-session-refresh', () => ({
-  runWithFreshOrcaCloudSession: async (
+  runWithFreshTopoCloudSession: async (
     _config: unknown,
     _active: unknown,
     _path: string,

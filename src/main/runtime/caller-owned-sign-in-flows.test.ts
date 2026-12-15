@@ -114,7 +114,7 @@ describe('CallerOwnedSignInFlows host copy failures', () => {
 
   it('drops the code when the policy cuts or rewords the message, or codes it itself', async () => {
     const cut = await failedWith(coded(), (error) => ({ error: error.slice(0, 6) }))
-    expect(cut.error).toBe('Repo o')
+    expect(cut.error).toBe('Repo t')
     expect(cut).not.toHaveProperty('errorCode')
     expect(cut).not.toHaveProperty('errorParams')
     const own = await failedWith(coded(), () => ({ error: 'Stopped', errorCode: 'superseded' }))

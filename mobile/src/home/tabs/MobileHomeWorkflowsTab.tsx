@@ -25,7 +25,6 @@ import { HomeWorkflowRunDetail } from '../more/HomeWorkflowRunDetail'
 import {
   HomeTabBackContext,
   MobileHomeTabHeader,
-  MobileHomeTabTitle,
   useMobileHomeTabTitle
 } from './MobileHomeTabHeader'
 
@@ -163,7 +162,6 @@ function WorkflowRunList(props: {
           />
         }
       >
-        <MobileHomeTabTitle title={title} tabTitle={tabTitle} />
         <View style={styles.content}>
           {empty ?? (
             <>

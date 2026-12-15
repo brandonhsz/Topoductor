@@ -142,7 +142,7 @@ describe('remote host Topo Cloud approval browser routing', () => {
   it('opens Topo Cloud approval links in the desktop browser for SSH and headless hosts and blocks hostile origins', async () => {
     const openUrl = vi.fn().mockResolvedValue(undefined)
     vi.stubGlobal('api', { shell: { openUrl } })
-    const approvalUrl = 'https://login.ontopo.dev/device?code=ABCD-1234'
+    const approvalUrl = 'https://cloud.topolabs.app/device?code=ABCD-1234'
 
     for (const hostId of ['runtime:ubuntu-ssh', 'runtime:headless-linux'] as const) {
       openUrl.mockClear()
@@ -178,7 +178,7 @@ describe('remote host Topo Cloud approval browser routing', () => {
   it('fails the prompt instead of marking it opened when shell.openUrl rejects', async () => {
     const openUrl = vi.fn().mockRejectedValue(new Error('No browser'))
     vi.stubGlobal('api', { shell: { openUrl } })
-    const approvalUrl = 'https://login.ontopo.dev/device?code=ABCD-1234'
+    const approvalUrl = 'https://cloud.topolabs.app/device?code=ABCD-1234'
 
     const openResult = await openBotHostApprovalPage(approvalUrl)
     expect(openResult.ok).toBe(false)
@@ -212,14 +212,14 @@ describe('remote host Topo Cloud approval browser routing', () => {
     const authStatus = vi.fn().mockResolvedValue({
       activeProfileId: 'local-default',
       configured: true,
-      signInOrigin: 'https://auth-staging.ontopo.dev',
+      signInOrigin: 'https://auth-staging.topolabs.app',
       state: 'local',
       persistence: 'none'
     })
     vi.stubGlobal('api', { shell: { openUrl }, topoProfiles: { authStatus } })
     useAppStore.setState({ topoProfileAuthStatus: null })
 
-    const stagingUrl = 'https://auth-staging.ontopo.dev/v1/server-sign-in/verify?request=req-boot'
+    const stagingUrl = 'https://auth-staging.topolabs.app/v1/server-sign-in/verify?request=req-boot'
     const action = await resolveWaitingSignInPrompt(
       'runtime:headless-linux',
       {
@@ -242,7 +242,7 @@ describe('remote host Topo Cloud approval browser routing', () => {
     expect(action.kind).toBe('show')
     expect(openUrl).toHaveBeenCalledWith(stagingUrl)
     expect(useAppStore.getState().topoProfileAuthStatus?.signInOrigin).toBe(
-      'https://auth-staging.ontopo.dev'
+      'https://auth-staging.topolabs.app'
     )
 
     openUrl.mockClear()
@@ -253,7 +253,7 @@ describe('remote host Topo Cloud approval browser routing', () => {
 
   it('ignores a stale browser-open rejection when a newer start reused the same flowId', async () => {
     const hostId = 'runtime:shared-flow-host' as const
-    const approvalUrl = 'https://login.ontopo.dev/device?code=ABCD-1234'
+    const approvalUrl = 'https://cloud.topolabs.app/device?code=ABCD-1234'
     const waitingFlow = {
       flowId: 'shared-flow-1',
       provider: 'sign-in' as const,
@@ -309,7 +309,7 @@ describe('remote host Topo Cloud approval browser routing', () => {
       topoProfileAuthStatus: {
         activeProfileId: 'local-default',
         configured: true,
-        signInOrigin: 'https://login.ontopo.dev',
+        signInOrigin: 'https://cloud.topolabs.app',
         state: 'local',
         persistence: 'none'
       }

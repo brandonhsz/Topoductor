@@ -4,6 +4,7 @@ const passthrough = ({ children }) => children
 export {
   empty as default,
   empty as Toaster,
+  empty as BotWorkerToaster,
   empty as BrowserWebAuthnAccountDialog,
   empty as BrowserExtensionInstallDialog,
   empty as BrowserPagePrompts,

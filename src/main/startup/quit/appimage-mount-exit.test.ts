@@ -227,7 +227,7 @@ describe('installAppImageMountExit', () => {
     expect(spec.program).toBe('/opt/topo/bin/topo-provider-exec')
     expect(spec.args?.slice(0, 3)).toEqual([...FD_CLOSING_EXEC_ARGS, '/bin/sh'])
     expect(spec.args?.[4]).toBe(`exec 3<&0 </dev/null\n${MOUNT_KEEPALIVE_SCRIPT}`)
-    expect(spec.args?.slice(7)).toEqual([`42=${MOUNT}/topo-ide`])
+    expect(spec.args?.slice(7)).toEqual([`42=${MOUNT}/orca-ide`])
     expect(spec.stdio).toEqual([6, 'ignore', 'ignore'])
   })
 

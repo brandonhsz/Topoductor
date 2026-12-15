@@ -1,5 +1,5 @@
 diff --git a/src/CellColorResolver.ts b/src/CellColorResolver.ts
-index 49fdf5b1bb4d6c1f602e36470248a10a690a3479..384f4db6f22d0691f66938d42333d1b0424ee513 100644
+index 49fdf5b1bb4d6c1f602e36470248a10a690a3479..1c1780b220fa94a0fa7842416e5bfb68a0dc4cec 100644
 --- a/src/CellColorResolver.ts
 +++ b/src/CellColorResolver.ts
 @@ -18,6 +18,15 @@ let $isSelected = false;
@@ -410,7 +410,7 @@ index 1e8e5247eacaf55b42d1c93d28dc136a6ca09422..594d5e58b8b3725c4cde66e599fdc37d
  
    public setDimensions(dimensions: IRenderDimensions): void {
 diff --git a/src/RectangleRenderer.ts b/src/RectangleRenderer.ts
-index eebfda3b3df9b4c8cefcc6a64692053ed5eaeefa..5d0e86b0b0fc42ab5ac8a58aad4a51870389fdf7 100644
+index eebfda3b3df9b4c8cefcc6a64692053ed5eaeefa..030b49384303c72f75b2d4f6e7e9419701005378 100644
 --- a/src/RectangleRenderer.ts
 +++ b/src/RectangleRenderer.ts
 @@ -147,7 +147,14 @@ export class RectangleRenderer extends Disposable {
@@ -484,7 +484,7 @@ index eebfda3b3df9b4c8cefcc6a64692053ed5eaeefa..5d0e86b0b0fc42ab5ac8a58aad4a5187
          this._updateRectangle(vertices, offset, currentFg, currentBg, currentStartX, terminal.cols, y);
        }
 diff --git a/src/TextureAtlas.ts b/src/TextureAtlas.ts
-index bad0be5dade246bc3b0003265e18e8991eb58e9e..0cde4f4d8f037eedaf3d7a58c6c8790efa5e5e73 100644
+index bad0be5dade246bc3b0003265e18e8991eb58e9e..cafa867a44e2d40a0ab4fd61e32a5c0230c2cf3b 100644
 --- a/src/TextureAtlas.ts
 +++ b/src/TextureAtlas.ts
 @@ -3,6 +3,7 @@
@@ -1061,7 +1061,7 @@ index bfd6fd76cebe8f55dce7bfad5406d4f7cd184320..dc31998bae93ad3efa7bb134bb8a506e
    /**
     * Incremented whenever cached glyph texture page mappings may be stale, such as after atlas page
 diff --git a/src/WebglRenderer.ts b/src/WebglRenderer.ts
-index 3c2091466fddc207a1656ff9ecf8e58fc3124c0b..625baaf8bab6c77fd4dcdbb4bdeb182f52ad59db 100644
+index 3c2091466fddc207a1656ff9ecf8e58fc3124c0b..d2459a46feaae5e6c94f1c1beb1a0b10669bd442 100644
 --- a/src/WebglRenderer.ts
 +++ b/src/WebglRenderer.ts
 @@ -130,6 +130,9 @@ export class WebglRenderer extends Disposable implements IRenderer {

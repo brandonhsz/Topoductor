@@ -17,15 +17,15 @@ describe('parseGitHubOwnerRepo', () => {
   it('parses SCP-style GitHub SSH remotes with leading or trailing slashes', () => {
     expect(parseGitHubOwnerRepo('git@github.com:/stablyai/orca.git')).toEqual({
       owner: 'stablyai',
-      repo: 'topo'
+      repo: 'orca'
     })
     expect(parseGitHubOwnerRepo('git@github.com:stablyai/orca/')).toEqual({
       owner: 'stablyai',
-      repo: 'topo'
+      repo: 'orca'
     })
     expect(parseGitHubOwnerRepo('git@github.com:/stablyai/orca.git/')).toEqual({
       owner: 'stablyai',
-      repo: 'topo'
+      repo: 'orca'
     })
   })
 
@@ -34,12 +34,12 @@ describe('parseGitHubOwnerRepo', () => {
     expect(parseGitHubRemoteIdentity(remote)).toEqual({
       host: 'github-work',
       owner: 'stablyai',
-      repo: 'topo'
+      repo: 'orca'
     })
     expect(gitHubSshConfigHostAlias(remote)).toBe('github-work')
     expect(parseGitHubOwnerRepoWithResolvedSshHostname(remote, 'github.com')).toEqual({
       owner: 'stablyai',
-      repo: 'topo'
+      repo: 'orca'
     })
   })
 

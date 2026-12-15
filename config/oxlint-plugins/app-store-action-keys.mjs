@@ -254,7 +254,11 @@ const ACTION_KEY_LIST = [
   'updateSettingsOrThrow updateTabPtyId updateTabTitle updateTabTitles',
   'updateWorktreeBaseStatus updateWorktreeGitIdentity',
   'updateWorktreeLineage updateWorktreeMeta updateWorktreeRemoteBranchConflict',
-  'updateWorktreesMeta upsertTerminalQuickCommand'
+  'updateWorktreesMeta upsertTerminalQuickCommand',
+  // Topo's own actions.
+  'openHarnessPage closeHarnessPage openRemoteDesktopPage closeRemoteDesktopPage',
+  'setUpdateInstallOnDownload openClaudeArtifactPanel',
+  'closeClaudeArtifactPanel selectClaudeArtifactVersion applyClaudeArtifactChanges'
 ]
   .join(' ')
   .split(' ')
