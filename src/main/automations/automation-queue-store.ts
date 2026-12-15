@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
+import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
 import {
   AUTOMATION_QUEUE_FINISHED_WINDOW_MS,
@@ -70,6 +70,7 @@ function defaultQueuesPath(): string {
 export class AutomationQueueStore {
   private readonly queues = new Map<string, AutomationQueueRecord>()
   private loaded: Promise<void> | null = null
+  private writing: Promise<void> = Promise.resolve()
 
   constructor(
     private readonly path: () => string = defaultQueuesPath,
@@ -110,7 +111,7 @@ export class AutomationQueueStore {
     }
     const at = Math.min(index ?? queue.items.length, queue.items.length)
     queue.items = [...queue.items.slice(0, at), item, ...queue.items.slice(at)]
-    this.persist()
+    await this.persist()
     return item
   }
 
@@ -122,7 +123,7 @@ export class AutomationQueueStore {
       return false
     }
     queue.items = next
-    this.persist()
+    await this.persist()
     return true
   }
 
@@ -136,7 +137,7 @@ export class AutomationQueueStore {
     const rest = queue.items.filter((entry) => entry.id !== itemId)
     const at = Math.max(0, Math.min(index, rest.length))
     queue.items = [...rest.slice(0, at), item, ...rest.slice(at)]
-    this.persist()
+    await this.persist()
     return [...queue.items]
   }
 
@@ -150,14 +151,14 @@ export class AutomationQueueStore {
     }
     queue.items = rest
     queue.taken = [{ ...item, takenAt: this.now() }, ...queue.taken].slice(0, MAX_TAKEN_ITEMS)
-    this.persist()
+    await this.persist()
     return item
   }
 
   async forget(automationId: string): Promise<void> {
     await this.load()
     if (this.queues.delete(automationId)) {
-      this.persist()
+      await this.persist()
     }
   }
 
@@ -184,14 +185,25 @@ export class AutomationQueueStore {
     return this.loaded
   }
 
-  /** Synchronous so a returned mutation is already on disk. */
-  private persist(): void {
-    writeSecureJsonFile(this.path(), {
-      version: 1,
-      queues: Object.fromEntries(
-        [...this.queues].filter(([, queue]) => queue.items.length > 0 || queue.taken.length > 0)
-      )
-    })
+  /** Awaited by every mutation so a returned change is already on disk; writes are chained
+   *  because two in-flight renames could otherwise publish out of order. */
+  private persist(): Promise<void> {
+    const snapshot = JSON.stringify(
+      {
+        version: 1,
+        queues: Object.fromEntries(
+          [...this.queues].filter(([, queue]) => queue.items.length > 0 || queue.taken.length > 0)
+        )
+      },
+      null,
+      2
+    )
+    this.writing = this.writing
+      .catch(() => undefined)
+      .then(async () => {
+        await writeSecureFileAsync(this.path(), snapshot)
+      })
+    return this.writing
   }
 }
 

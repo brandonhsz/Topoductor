@@ -107,14 +107,16 @@ export const AutomationLaunchSetupPatch = lazyZodSchema(() =>
     })
 )
 
-export const AutomationMaxParallelRuns = z
-  .number({ message: 'Parallel runs must be a number.' })
-  .int('Parallel runs must be a whole number.')
-  .min(MIN_AUTOMATION_PARALLEL_RUNS, 'Parallel runs must be at least 1.')
-  .max(
-    MAX_AUTOMATION_PARALLEL_RUNS,
-    `Parallel runs must be at most ${MAX_AUTOMATION_PARALLEL_RUNS}.`
-  )
+export const AutomationMaxParallelRuns = lazyZodSchema(() =>
+  z
+    .number({ message: 'Parallel runs must be a number.' })
+    .int('Parallel runs must be a whole number.')
+    .min(MIN_AUTOMATION_PARALLEL_RUNS, 'Parallel runs must be at least 1.')
+    .max(
+      MAX_AUTOMATION_PARALLEL_RUNS,
+      `Parallel runs must be at most ${MAX_AUTOMATION_PARALLEL_RUNS}.`
+    )
+)
 
 export const AutomationCreate = lazyZodSchema(() =>
   z
