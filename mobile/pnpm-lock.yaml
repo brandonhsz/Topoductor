@@ -168,6 +168,8 @@ overrides:
   glob@>=13.0.5 <=14.0.5: ^14.0.6
   minimatch@>=7.4.0 <=11.0.9: ^11.0.10
 
+pnpmfileChecksum: sha256-W3eNt7wfJyDVz4XlEQ9c44v7DQIpcrWFOYbdNHF8HI8=
+
 patchedDependencies:
   '@xterm/addon-webgl@0.20.0-beta.333': 5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938
   braces@3.0.3: c07bb14cec04bc891e1fe529720444cc9729a25117f9aaf24253cfe3132a34fd
