@@ -21,17 +21,16 @@ export const topodTargetShipsTerminalHost = (target: string): boolean =>
   target.startsWith('linux-') && target.endsWith('-glibc')
 
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
-export function isTopodExecutableArtifact(filename: string): boolean {
-  return /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|journal-file-lock|topo-terminal-host|topo-sidecar)$/.test(
+export const isTopodExecutableArtifact = (filename: string): boolean =>
+  /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|journal-file-lock|topo-terminal-host|topo-sidecar)$/.test(
     filename
   )
-}
-
-export const topodBunRuntimeFilename = (target: string): string =>
-  isWindowsTarget(target) ? TOPOD_WINDOWS_BUN_RUNTIME_FILENAME : TOPOD_BUN_RUNTIME_FILENAME
 
 const isWindowsTarget = (target: string): boolean =>
   target === 'win32' || target.startsWith('win32-')
+
+export const topodBunRuntimeFilename = (target: string): string =>
+  isWindowsTarget(target) ? TOPOD_WINDOWS_BUN_RUNTIME_FILENAME : TOPOD_BUN_RUNTIME_FILENAME
 
 /** A Node slot's server target (e.g. linux-x64-musl); `.build-target` would mark it as Bun. */
 export const TOPOD_SERVER_TARGET_FILENAME = '.server-target'
@@ -46,21 +45,21 @@ export const TOPOD_NODE_RUNTIME_POSIX_EXECUTABLE = 'bin/node'
 // Upstream's own name and layout: renaming node.exe is the masquerading pattern EDR scores.
 export const TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE = 'node.exe'
 
-export function topodNodeRuntimeExecutable(target: string): string {
-  return isWindowsTarget(target)
+export const topodNodeRuntimeExecutable = (target: string): string =>
+  isWindowsTarget(target)
     ? TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE
     : TOPOD_NODE_RUNTIME_POSIX_EXECUTABLE
-}
 
 /** Slot-relative path segments of the runtime a slot's marker names. */
-export function topodNodeRuntimeRelativePath(target: string, executableSha256: string): string[] {
-  return [
-    '..',
-    TOPOD_RUNTIMES_DIRNAME,
-    `${TOPOD_NODE_RUNTIME_DIR_PREFIX}${executableSha256}`,
-    ...topodNodeRuntimeExecutable(target).split('/')
-  ]
-}
+export const topodNodeRuntimeRelativePath = (
+  target: string,
+  executableSha256: string
+): string[] => [
+  '..',
+  TOPOD_RUNTIMES_DIRNAME,
+  `${TOPOD_NODE_RUNTIME_DIR_PREFIX}${executableSha256}`,
+  ...topodNodeRuntimeExecutable(target).split('/')
+]
 
 /** N-API level the slot addons are built for; equals SLOT_NAPI_VERSION in the prebuild script. */
 export const TOPOD_ADDON_NAPI_VERSION = 8
@@ -106,9 +105,8 @@ export function topodNodePtySlotFiles(target: string): string[] {
     : ['journal-file-lock', 'pty.node']
 }
 
-export function topodNodePtyNativeArtifacts(target: string): string[] {
-  return topodNodePtySlotFiles(target).map((file) => `${TOPOD_NODE_PTY_DIR}/build/Release/${file}`)
-}
+export const topodNodePtyNativeArtifacts = (target: string): string[] =>
+  topodNodePtySlotFiles(target).map((file) => `${TOPOD_NODE_PTY_DIR}/build/Release/${file}`)
 
 export const TOPOD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js'
 export const TOPOD_PARCEL_WATCHER_NATIVE = 'node_modules/@parcel/watcher/watcher.node'
@@ -327,13 +325,7 @@ const PACKAGED_COMMON_ALLOWED_PREFIXES = [
 
 /** Validates a Resources/-relative path used by schemaVersion 5 `packagedCommonPaths`. */
 export function isSafeTopodPackagedCommonPath(value: unknown): value is string {
-  if (
-    typeof value !== 'string' ||
-    value.length === 0 ||
-    value.includes('\\') ||
-    value.includes('\0') ||
-    value.includes(':')
-  ) {
+  if (typeof value !== 'string' || !value || /[\\\0:]/.test(value)) {
     return false
   }
   return (
@@ -350,43 +342,42 @@ export function topodArtifactFilenames(
   target: string,
   mobileWebAssets: readonly string[]
 ): string[] {
-  const filenames = TOPOD_ARTIFACTS.filter((artifact) => !artifact.optional).map(
-    (artifact) => artifact.filename
-  )
-  filenames.push(...topodNodePtyNativeArtifacts(target), topodRipgrepArtifact(target))
-  if (isWindowsTarget(target)) {
-    filenames.push(
-      TOPOD_WINDOWS_PROCESS_TREE_FILENAME,
-      TOPOD_WINDOWS_SECURITY_FILENAME,
-      TOPOD_WINDOWS_REGISTRY_FILENAME,
-      TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME
-    )
-  } else {
-    filenames.push(TOPOD_PROVIDER_EXEC_FILENAME)
-    if (topodTargetShipsTerminalHost(target)) {
-      filenames.push(TOPOD_TERMINAL_HOST_FILENAME)
-    }
-  }
-  filenames.push(...mobileWebAssets)
-  return filenames
-}
-
-/** Files shared by every template target; the rest live under `targets/<target>/`. */
-export function topodTemplateCommonFilenames(mobileWebAssets: readonly string[]): string[] {
+  const platformFiles = isWindowsTarget(target)
+    ? [
+        TOPOD_WINDOWS_PROCESS_TREE_FILENAME,
+        TOPOD_WINDOWS_SECURITY_FILENAME,
+        TOPOD_WINDOWS_REGISTRY_FILENAME,
+        TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME
+      ]
+    : [
+        TOPOD_PROVIDER_EXEC_FILENAME,
+        ...(topodTargetShipsTerminalHost(target) ? [TOPOD_TERMINAL_HOST_FILENAME] : [])
+      ]
   return [
-    ...TOPOD_ARTIFACTS.filter(
-      (artifact) =>
-        !artifact.optional &&
-        artifact.filename !== TOPOD_SERVER_TARGET_FILENAME &&
-        artifact.filename !== TOPOD_NODE_RUNTIME_MARKER_FILENAME &&
-        artifact.filename !== TOPOD_PARCEL_WATCHER_NATIVE
-    ).map((artifact) => artifact.filename),
+    ...TOPOD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),
+    ...topodNodePtyNativeArtifacts(target),
+    topodRipgrepArtifact(target),
+    ...platformFiles,
     ...mobileWebAssets
   ]
 }
 
+const TARGET_ONLY_ARTIFACTS = new Set([
+  TOPOD_SERVER_TARGET_FILENAME,
+  TOPOD_NODE_RUNTIME_MARKER_FILENAME,
+  TOPOD_PARCEL_WATCHER_NATIVE
+])
+
+/** Files shared by every template target; the rest live under `targets/<target>/`. */
+export const topodTemplateCommonFilenames = (mobileWebAssets: readonly string[]): string[] => [
+  ...TOPOD_ARTIFACTS.filter((a) => !a.optional && !TARGET_ONLY_ARTIFACTS.has(a.filename)).map(
+    (a) => a.filename
+  ),
+  ...mobileWebAssets
+]
+
 /** Files stored under the template's `targets/<target>/`, at their slot-relative paths. */
-export function topodTemplateTargetFilenames(target: string): string[] {
+export const topodTemplateTargetFilenames = (target: string): string[] => {
   const common = new Set(topodTemplateCommonFilenames([]))
   return topodArtifactFilenames(target, []).filter((filename) => !common.has(filename))
 }

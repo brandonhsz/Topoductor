@@ -264,12 +264,7 @@ export function BotItemActivityList({
           <BotItemWaitCard
             bot={bot}
             item={item}
-            // Topo's own move has no face: the card keeps its Waiting glyph.
-            event={
-              waitEntry?.kind === 'event' && showsBotItemSenderHeader(waitEntry.event.actor)
-                ? waitEntry.event
-                : undefined
-            }
+            event={waitEntry?.kind === 'event' ? waitEntry.event : undefined}
             text={wait.text}
             at={wait.at}
           />

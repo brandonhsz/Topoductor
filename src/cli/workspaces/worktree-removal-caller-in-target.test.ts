@@ -146,12 +146,12 @@ describe('findCallerInRemovalTarget', () => {
     ).resolves.toBeUndefined()
   })
 
-  it("recovers via the ORCA_AGENT_PANE alias over a Hermes gateway's stale ORCA_PANE_KEY", async () => {
+  it("recovers via the TOPO_AGENT_PANE alias over a Hermes gateway's stale TOPO_PANE_KEY", async () => {
     await expect(
       find(host, target, {
-        ORCA_TERMINAL_HANDLE: 'term_stale_after_restart',
-        ORCA_PANE_KEY: 'tab-gateway:leaf-gateway',
-        ORCA_AGENT_PANE: 'tab-1:leaf-1'
+        TOPO_TERMINAL_HANDLE: 'term_stale_after_restart',
+        TOPO_PANE_KEY: 'tab-gateway:leaf-gateway',
+        TOPO_AGENT_PANE: 'tab-1:leaf-1'
       })
     ).resolves.toEqual({ kind: 'terminal', handle: 'term_reminted' })
   })

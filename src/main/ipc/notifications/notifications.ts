@@ -13,6 +13,10 @@ import {
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { setTrayAttention } from '../../tray/system-tray'
 import { requestDockAttention } from '../../dock/dock-attention'
+import {
+  findNotificationTargetWindow,
+  scopeNotificationRequestToOwner
+} from './notification-owner-routing'
 import { isMainWindowVisible } from '../../window/visibility/main-window-visibility'
 import { activeNotificationsById } from './native-notification-lifecycle'
 import { removeReadMacosNotifications } from './macos-notification-center'
@@ -201,7 +205,7 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
           const botLookup = createBotLookupIndex(() => store.getBots())
           return createService({
             readNotificationSettings: () => store.getSettings().notifications,
-            findActiveWindow,
+            findActiveWindow: (request) => findNotificationTargetWindow(request, runtime),
             isWindowVisible: isMainWindowVisible,
             setTrayAttention,
             isNotificationSupported: () => Notification.isSupported(),
@@ -211,7 +215,8 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
             readAuthorizationStatus: readNotificationAuthorizationStatus,
             recordDeliveryOutcome: recordNotificationDeliveryOutcome,
             readLastDeliveryOutcome: getLastObservedDeliveryOutcome,
-            deliverNative: deliverNativeNotification,
+            deliverNative: (args, notificationOptions, settings) =>
+              deliverNativeNotification(args, notificationOptions, settings, runtime),
             platform: process.platform,
             now: () => Date.now(),
             wasRead: announced.wasRead,
@@ -274,9 +279,9 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
   ipcMain.removeHandler('notifications:dispatch')
   ipcMain.handle(
     'notifications:dispatch',
-    async (_event, args: NotificationDispatchRequest): Promise<NotificationDispatchResult> => {
+    async (event, args: NotificationDispatchRequest): Promise<NotificationDispatchResult> => {
       const deliveryService = await getDeliveryService()
-      return deliveryService.dispatch(args)
+      return deliveryService.dispatch(scopeNotificationRequestToOwner(event.sender, args, runtime))
     }
   )
 

@@ -174,7 +174,7 @@ describe('RelayedPhoneReplies', () => {
     expect(relay.binary(screencast)).toBe(screencast)
   })
 
-  // An orcad WSL host has no window or offscreen pages, so its status never offers page controls;
+  // An topod WSL host has no window or offscreen pages, so its status never offers page controls;
   // the desktop that renders its pages serves them (mute, zoom, find, site display), so it says so.
   it("offers the page controls this desktop serves on a WSL host's status, only while it renders its pages", () => {
     const hostStatus = (id: string) =>

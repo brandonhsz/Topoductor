@@ -13,7 +13,7 @@ describe.skipIf(process.platform === 'win32')('native CLI admission', () => {
   beforeEach(async () => {
     root = await realpath(await mkdtemp(join(tmpdir(), 'native-cli-')))
     vi.stubEnv('HOME', root)
-    vi.stubEnv('ORCA_DESKTOP_CORE_OWNER', 'main')
+    vi.stubEnv('TOPO_DESKTOP_CORE_OWNER', 'main')
     const { cli } = candidate()
     await mkdir(dirname(cli.program), { recursive: true })
     await mkdir(dirname(cli.realPath), { recursive: true })
@@ -38,7 +38,7 @@ describe.skipIf(process.platform === 'win32')('native CLI admission', () => {
         env: { HOME: root, DISABLE_AUTOUPDATER: '1' }
       },
       userEnv: {},
-      settings: {}
+      settings: { agentCliUpdateMode: 'auto', checkAgentCliUpdates: true }
     } as const
   }
   it('distinguishes startup suppression from a user opt-out or policy lock', async () => {
@@ -96,7 +96,7 @@ describe.skipIf(process.platform === 'win32')('native CLI admission', () => {
     expect(
       await isAgentCliAutoUpdateEligible({ ...input, settings: { checkAgentCliUpdates: false } })
     ).toBe(false)
-    vi.stubEnv('ORCA_DESKTOP_CORE_OWNER', 'backend')
+    vi.stubEnv('TOPO_DESKTOP_CORE_OWNER', 'backend')
     expect(await isAgentCliAutoUpdateEligible(input)).toBe(false)
   })
   it('requires a native file under the versioned target of the standard launcher', async () => {

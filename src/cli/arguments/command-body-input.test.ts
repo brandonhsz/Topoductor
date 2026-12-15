@@ -124,7 +124,7 @@ describe('readTextOrFileFlag with a blank file or stdin', () => {
     ['BOM-only', '\uFEFF'],
     ['UTF-16LE BOM-only', Buffer.from('fffe', 'hex')]
   ])('refuses a blank file (%s)', async (_name, contents) => {
-    const dir = await mkdtemp(join(tmpdir(), 'orca-body-blank-'))
+    const dir = await mkdtemp(join(tmpdir(), 'topo-body-blank-'))
     try {
       await writeFile(join(dir, 'spec.md'), contents)
 

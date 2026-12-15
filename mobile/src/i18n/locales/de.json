@@ -471,7 +471,6 @@
       "moreActions": "Weitere Aktionen"
     },
     "messageActionsSheet": {
-      "editAndResend": "Ändern & erneut senden",
       "copyAndStartNewChat": "Kopieren & neuer Chat",
       "clipboardRejected": "Die Zwischenablage hat den Text abgewiesen.",
       "copyFailed": "Kopieren fehlgeschlagen",
@@ -609,9 +608,19 @@
       "reason": "Grund: ",
       "denyAndSend": "Ablehnen und senden",
       "sendAndKeepPlanning": "Senden und weiterplanen",
-      "declineWords": "Oder sag {{agent}}, was stattdessen zu tun ist…",
+      "declineWords": "Stattdessen {{agent}} schreiben…",
       "declineWordsPlan": "Oder sag {{agent}}, was geändert werden soll…",
-      "declineWordsHint": "Deine Notiz wird mit „{{option}}“ gesendet"
+      "declineWordsHint": "Deine Notiz wird mit „{{option}}“ gesendet",
+      "runCommandTitle": "Diesen Befehl ausführen?",
+      "allowForSession": "Für Sitzung erlauben",
+      "denyAndStop": "Ablehnen und stoppen",
+      "showAll": "Alle anzeigen",
+      "showMore": "Mehr",
+      "showLess": "Weniger",
+      "showMoreReason": "Vollständigen Grund anzeigen",
+      "showLessReason": "Weniger vom Grund anzeigen",
+      "declineWordsLabel": "Ablehnen und {{agent}} sagen, was stattdessen zu tun ist",
+      "declineWordsPlanLabel": "Weiter planen und {{agent}} sagen, was geändert werden soll"
     },
     "promptCard": {
       "answerInTerminal": "Im Terminal antworten",
@@ -707,7 +716,8 @@
       "toggleOption": "{{value0}} umschalten",
       "ultra": "Ultra",
       "xhigh": "Sehr hoch",
-      "xhighShort": "Sehr hoch"
+      "xhighShort": "Sehr hoch",
+      "persistent": "Ausdauernd"
     },
     "sessionOptionPickers": {
       "dispatchUnconfirmed": "An den Agenten gesendet — nicht bestätigt",
@@ -1507,6 +1517,35 @@
       "remote": "Topo auf {{machine}} wurde während dieser Antwort gestoppt.",
       "unnamedServer": "dem entfernten Server",
       "update": "Topo auf {{machine}} wurde während dieser Antwort für ein Update neu gestartet."
+    },
+    "fileAttachment": {
+      "attachFailed": "Diese Datei konnte nicht angehängt werden",
+      "uploadFailed": "{{name}} konnte nicht hochgeladen werden",
+      "overLimit": "{{fileName}} ist größer als {{max}} MB",
+      "thatFile": "Diese Datei"
+    },
+    "listHeader": {
+      "earlierUnavailable": "Ältere Nachrichten können nicht geladen werden.",
+      "loadEarlierFailed": "Ältere Nachrichten konnten nicht geladen werden",
+      "loadingEarlier": "Ältere Nachrichten werden geladen",
+      "tryAgain": "Erneut versuchen"
+    },
+    "approval": {
+      "title": "{{value0}} zulassen?",
+      "allow": "Zulassen",
+      "deny": "Ablehnen",
+      "allowForSession": "Für diese Sitzung zulassen",
+      "stop": "Stoppen",
+      "yes": "Ja",
+      "no": "Nein",
+      "approvePlan": "Plan genehmigen",
+      "keepPlanning": "Weiter planen",
+      "planReviewTitle": "Vorgeschlagenen Plan prüfen",
+      "applyFileChangesTitle": "Dateiänderungen anwenden?",
+      "writeAccess": "Schreibzugriff: {{value0}}",
+      "runCommandTitle": "Befehl ausführen?",
+      "approveActionTitle": "Diese Aktion genehmigen?",
+      "allowToolCallTitle": "Diesen Tool-Aufruf zulassen?"
     }
   },
   "common": {
@@ -2091,7 +2130,13 @@
         "permissionFromAgentSettings": "{{mode}}, aus den {{agent}}-Einstellungen",
         "mcpSkillConnecting": "Verbindung wird hergestellt… Skills erscheinen, sobald der Server bereit ist.",
         "mcpSkillNeedsSignIn": "Anmeldung erforderlich. Melde dich über /mcp an, um diese Skills zu nutzen.",
-        "mcpSkillSignInNotShared": "Der Chat kann diesen Server nicht nach Skills durchsuchen: Die Anmeldung liegt bei Claude Code."
+        "mcpSkillSignInNotShared": "Der Chat kann diesen Server nicht nach Skills durchsuchen: Die Anmeldung liegt bei Claude Code.",
+        "commands": "Befehle",
+        "skills": "Skills",
+        "agents": "Agenten",
+        "recent": "Zuletzt verwendet",
+        "bots": "Bots",
+        "files": "Dateien"
       },
       "goal": {
         "sentAsGoal": "Als Ziel gesendet"
@@ -2159,7 +2204,29 @@
       "steer": {
         "notAnswered": "Nicht beantwortet",
         "notAnsweredStop": "Vor dem Stoppen nicht beantwortet",
-        "unread": "Steuern · noch ungelesen"
+        "unread": "Noch ungelesen"
+      },
+      "duration": {
+        "hoursMinutesSeconds": "{{hours}} Std. {{minutes}} Min. {{seconds}} Sek.",
+        "minutesSeconds": "{{minutes}} Min. {{seconds}} Sek.",
+        "seconds": "{{seconds}} Sek."
+      },
+      "memoryUpdated": {
+        "summaryAdded_one": "{{count}} hinzugefügt",
+        "summaryAdded_other": "{{count}} hinzugefügt",
+        "summaryChanges_one": "{{count}} Änderung",
+        "summaryChanges_other": "{{count}} Änderungen",
+        "summaryNotesChanged_one": "{{count}} Notiz geändert",
+        "summaryNotesChanged_other": "{{count}} Notizen geändert",
+        "summaryRemoved_one": "{{count}} entfernt",
+        "summaryRemoved_other": "{{count}} entfernt",
+        "summarySeparator": ", ",
+        "title": "Speicher aktualisiert"
+      },
+      "subagents": {
+        "role": {
+          "generalPurpose": "Allgemeiner Zweck"
+        }
       }
     },
     "hostOfflineBanner": {
@@ -2385,6 +2452,54 @@
         "pageRouteGrantMissing": "diese Ansicht erfordert eine neuere App-Version",
         "pageRouteUnlisted": "der Arbeitsbereich des Hosts enthält diese Ansicht nicht"
       }
+    },
+    "analysis": {
+      "authRejected": "Der Desktop hat dieses Gerät bei der Authentifizierung abgelehnt.",
+      "authRejectedNextStep": "Prüfe, ob das Gerät noch gekoppelt ist; kopple es erneut, falls die Ablehnung wiederholt auftritt.",
+      "beforeBoundary": "Vor {{boundary}}: {{likelyCause}}",
+      "boundaryAppResumed": "der letzten Wiederaufnahme der App",
+      "boundaryNetworkChanged": "dem letzten Netzwerkwechsel",
+      "checkNetworkAndDesktop": "Prüfe das lokale/VPN-Netzwerk und stelle sicher, dass der Desktop aktiv ist.",
+      "connectedHost": "Der verbundene Host",
+      "directTimeout": "Der gespeicherte direkte Endpunkt hat vor dem Verbindungs-Timeout nicht geantwortet.",
+      "handshakeTimeout": "Der Endpunkt wurde geöffnet, aber der verschlüsselte Topo-Handshake wurde nicht abgeschlossen.",
+      "handshakeTimeoutNextStep": "Prüfe, ob auf dem Desktop eine kompatible Topo-Version läuft, und versuche es erneut.",
+      "healthy": "Die Verbindung ist intakt.",
+      "healthyViaPath": "Die Verbindung ist über {{path}} intakt.",
+      "keepOpenRetryAuto": "Lass Topo geöffnet; die Wiederherstellung sollte automatisch erneut versuchen.",
+      "livenessTimeout": "{{path}} antwortet nicht mehr auf authentifizierte Integritätsprüfungen.",
+      "livenessTimeoutNextStep": "Topo hat die veraltete Sitzung geschlossen und die Wiederherstellung gestartet.",
+      "noActionNeeded": "Keine Aktion erforderlich.",
+      "pathLanDirect": "LAN/direkt",
+      "pathTailscaleDirect": "Tailscale/direkt",
+      "relayCredentialRefused": "Relay hat die Relay-Anmeldedaten dieses Geräts abgelehnt (Schließcode {{code}}).",
+      "relayCredentialRefusedNextStep": "Verbinde dich einmal im Netzwerk des Desktops, um den Relay-Zugriff zu aktualisieren, oder kopple erneut.",
+      "relayDialBeforeCell": "Die Relay-Verbindung schlug fehl, bevor die Zelle geantwortet hat.",
+      "relayDialClosedNextStep": "Lass Topo geöffnet, während die Relay-Wiederherstellung es erneut versucht.",
+      "relayDialClosedRetry": "Relay hat die Verbindung mit Code {{code}} geschlossen; die Wiederherstellung versucht es erneut.",
+      "relayHostOffline": "Relay hat geantwortet, aber der Desktop ist nicht damit verbunden (Schließcode {{code}}, Host offline).",
+      "relayHostOfflineNextStep": "Prüfe, ob der Desktop aktiv ist, Topo läuft und bei Topo Cloud angemeldet ist.",
+      "relayPending": "Relay-Wiederherstellung ist ausgewählt, aber es wurde noch keine genauere Fehlerursache aufgezeichnet.",
+      "relayPendingNextStep": "Lass diese Seite geöffnet, während das nächste Wiederherstellungsereignis aufgezeichnet wird.",
+      "relayRecoveryInProgress": "Relay-Wiederherstellung läuft; lass Topo während der Wiederholungsversuche geöffnet.",
+      "relayResumeRejected": "Relay hat die gespeicherten Anmeldedaten zum Fortsetzen abgelehnt.",
+      "relaySessionFailed": "Die aktive Relay-Sitzung wurde unerwartet geschlossen.",
+      "relaySessionFailedNextStep": "Topo hat die Relay-Wiederherstellung gestartet; der Ereignisverlauf enthält den Schließgrund der Zelle.",
+      "relayUnavailable": "Der Relay-Dienst war vorübergehend nicht verfügbar.",
+      "relayUnavailableRetry": "Der Relay-Dienst war vorübergehend nicht verfügbar und hat Topo gebeten, es in {{delay}} erneut zu versuchen.",
+      "relayUnreachable": "Das Telefon konnte die Relay-Zelle nicht erreichen (Transportschließung {{code}}).",
+      "relayUnreachableNextStep": "Prüfe die Netzwerkverbindung dieses Telefons; die Relay-Wiederherstellung versucht es automatisch erneut.",
+      "repairPhone": "Kopple dieses Telefon erneut.",
+      "suspendedDial": "Die Zustellung der Verbindungsfrist wurde verzögert; die App war möglicherweise angehalten.",
+      "suspendedDialNextStep": "Topo wählt erneut, um die Verbindung zu prüfen. Lass die App während des Versuchs geöffnet.",
+      "tailscaleTimeout": "Der gespeicherte Tailscale-Endpunkt hat vor dem Verbindungs-Timeout nicht geantwortet.",
+      "unknown": "Aus den aufgezeichneten Ereignissen lässt sich keine einzelne Fehlerursache ermitteln.",
+      "unknownNextStep": "Führe nach dem nächsten Verbindungsversuch die Diagnose erneut aus und kopiere den Bericht."
+    },
+    "hostReachability": {
+      "cannotReach": "{{host}} nicht erreichbar",
+      "cannotReachTailscale": "{{host}} nicht erreichbar — Tailscale prüfen",
+      "invalidEndpoint": "ungültiger Endpunkt"
     }
   },
   "dictation": {
@@ -2792,7 +2907,8 @@
       "save": "Speichern",
       "removeComputer": "Host entfernen",
       "updateStepsDesktop": "Auf dem Computer Topo öffnen und nach Updates suchen.",
-      "topoVersion": "Topo-Version"
+      "topoVersion": "Topo-Version",
+      "updateStepsServerOld": "Auf diesem Server läuft eine ältere Version, die keine geräteübergreifenden Updates unterstützt. Aktualisiere ihn einmal direkt auf dem Server, danach kannst du ihn von hier aus aktualisieren."
     },
     "updates": {
       "cliFailedTitle": "{{product}}: Update fehlgeschlagen",
@@ -2852,7 +2968,16 @@
       "updateComputerFirst": "Zuerst {{computer}} aktualisieren",
       "updateInstructions": "Update-Anleitung:",
       "updateTopo": "Topo aktualisieren",
-      "restartTopo": "Topo neu starten"
+      "restartTopo": "Topo neu starten",
+      "failedRuntimeChanged": "Topo wurde seit der letzten Prüfung neu gestartet. Prüfe erneut, bevor du es noch einmal versuchst.",
+      "failure": {
+        "restartToInstallFailedMac": "Neustart zur Installation des Updates fehlgeschlagen. Beende Topo, öffne es erneut und versuche es noch einmal.",
+        "installerStartFailed": "Das Update-Installationsprogramm konnte nicht gestartet werden. Topo bleibt geöffnet.",
+        "runningInstancesCheckFailed": "Es konnte nicht geprüft werden, ob weitere Topo-Instanzen laufen. Topo bleibt geöffnet. Versuche es erneut. Wenn die Prüfung weiterhin fehlschlägt, schließe alle anderen Topo-Instanzen und im Hintergrund laufende topo serve-Server und beende Topo anschließend, damit das Update beim Beenden installiert wird. Öffne Topo danach wieder.",
+        "serveRestartPrepareFailed": "Der überwachte Server-Neustart konnte nicht vorbereitet werden. Topo läuft weiter.",
+        "serveNotSupervised": "Dieser topo serve-Prozess wurde nicht von einem updatefähigen Supervisor gestartet. Lass ihn weiterlaufen und aktualisiere Topo über dessen Dienstverwaltung.",
+        "serveUpdateIncomplete": "Das Server-Update wurde nicht abgeschlossen: {{reason}}"
+      }
     },
     "updateNotice": {
       "toast": "Erfordert eine neuere Topo-Version auf {{host}}",
@@ -3803,7 +3928,9 @@
       "mcpServerFailed": "Der MCP-Server {{server}} konnte nicht verbunden werden. Verbinde ihn erneut oder entferne ihn.",
       "codexSystemHomeMissing": "Der System-Standardordner von Codex fehlte, als dieser Chat gestartet werden sollte. Öffne auf dem Computer, auf dem dieser Chat läuft, ein Terminal mit demselben HOME wie dieser Chat und führe `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` mit derselben unterstützten Codex-Installation aus. Sobald Codex ~/.codex erstellt hat, beende diesen Befehl und versuche den Chat erneut.",
       "conversationOpenElsewhere": "Ein anderes Codex-Fenster, ein Terminal oder ein Chat hält diese Unterhaltung geöffnet. Schließe sie dort und versuche es erneut.",
-      "permissionCheckUnavailable": "{{agent}} konnte die Tool-Berechtigungen nicht prüfen. Einige Aktionen wurden nicht ausgeführt. Du kannst in diesem Chat fortfahren."
+      "permissionCheckUnavailable": "{{agent}} konnte die Tool-Berechtigungen nicht prüfen. Einige Aktionen wurden nicht ausgeführt. Du kannst in diesem Chat fortfahren.",
+      "sessionReplacedForMcpServers": "Die MCP-Serverkonfiguration der gespeicherten Unterhaltung ist möglicherweise veraltet, daher wird dieser Chat mit den bisherigen Nachrichten in einer neuen Unterhaltung fortgesetzt.",
+      "antigravityAuthUnreachable": "Antigravity konnte Google nicht erreichen, um deine Anmeldung zu überprüfen."
     },
     "fileReader": {
       "copyReviewNotes": "Review-Notizen kopieren",
@@ -4302,12 +4429,16 @@
       "chatSavedByNewerTopo": "Dieser Chat wurde mit einer neueren Topo-Version gespeichert.",
       "savedByNewerTopo": "Die Chats wurden mit einer neueren Topo-Version gespeichert.",
       "updateTopoToKeepUsing": "Topo aktualisieren, um sie weiter zu verwenden.",
-      "updateTopoToOpenChat": "Topo aktualisieren, um ihn zu öffnen."
+      "updateTopoToOpenChat": "Topo aktualisieren, um ihn zu öffnen.",
+      "workerTaskOpen": "Dieser Chat hat noch eine offene Worker-Aufgabe.",
+      "waitForWorkerTask": "Versuche es erneut, nachdem diese Aufgabe abgeschlossen ist."
     },
     "workerAutoClose": {
       "keepOpen": "Offen halten",
-      "running": "Schließt 2 Min. nach Abschluss",
-      "finished": "Schließt in {{countdown}}"
+      "running": "Schließt 2 Min. nach Ende",
+      "finished": "Schließt in {{countdown}}",
+      "badge": "Worker",
+      "badgeTooltip": "Orchestrierungs-Worker"
     },
     "terminalLayoutSheet": {
       "title": "Terminal-Layout",
@@ -4508,6 +4639,12 @@
     },
     "topoCommands": {
       "desktopOnly": "In der Desktop-App verfügbar"
+    },
+    "terminal": {
+      "inputLabel": "Terminal-Eingabe"
+    },
+    "terminalSelection": {
+      "selectAll": "Alles auswählen"
     }
   },
   "settings": {
@@ -4579,9 +4716,6 @@
       "terminal": "Terminal",
       "troubleshooting": "Fehlerbehebung",
       "voice": "Spracheingabe"
-    },
-    "nativeChatSettingsScreen": {
-      "openInChat": "Agentensitzungen im Chat öffnen"
     },
     "menuScreen": {
       "privacyPolicy": "Datenschutzerklärung",
@@ -4730,6 +4864,13 @@
       "title": "Geteilte Links",
       "bots": "Bots",
       "description": "Links, die du veröffentlicht hast."
+    },
+    "defaultAgentView": {
+      "title": "Standardansicht für Agenten",
+      "chat": "Chat-UI",
+      "tui": "TUI",
+      "chatDescription": "Nachrichten und Code formatiert lesen.",
+      "tuiDescription": "Agenten im Terminal steuern."
     }
   },
   "sourceControl": {
@@ -5193,7 +5334,10 @@
       "sourceControlCustomCommandEmpty": "Der benutzerdefinierte Befehl ist leer. Unter Einstellungen -> Git -> KI für die Quellcodeverwaltung einen hinzufügen.",
       "stagedChangesReadFailed": "Vorgemerkte Änderungen konnten nicht gelesen werden.",
       "timedOut": "Zeitüberschreitung bei der Generierung nach {{seconds}} s.",
-      "windowsBatchUnsafeArguments": "{{label}} wird über ein Windows-Batchskript ausgeführt, das den mehrzeiligen Prompt nicht als Argument annehmen kann. In den Einstellungen die ausführbare Datei des Agenten angeben oder einen benutzerdefinierten Befehl ohne {prompt} verwenden, damit Topo den Prompt über stdin sendet."
+      "windowsBatchUnsafeArguments": "{{label}} wird über ein Windows-Batchskript ausgeführt, das den mehrzeiligen Prompt nicht als Argument annehmen kann. In den Einstellungen die ausführbare Datei des Agenten angeben oder einen benutzerdefinierten Befehl ohne {prompt} verwenden, damit Topo den Prompt über stdin sendet.",
+      "agentAccountPrepareFailed": "Das ausgewählte Agent-Konto konnte nicht für die Generierung von Commit-Nachrichten vorbereitet werden.",
+      "branchNameEmptyAfterSanitization": "Der generierte Branch-Name war nach der Bereinigung leer.",
+      "dictationReturnedNoText": "{{agent}} hat keinen Text zurückgegeben."
     },
     "useMobileCommitFailureRecovery": {
       "launchFailed": "Agent konnte nicht gestartet werden."
@@ -5291,6 +5435,10 @@
       "unstageAll": "Alle Vormerkungen aufheben",
       "onThisBranch": "Auf diesem Branch {{count}}",
       "versusBase": "vs. {{base}}"
+    },
+    "createReviewFailure": {
+      "baseAndTitleRequired": "Basis-Branch und Titel sind erforderlich.",
+      "withDetail": "Erstellen von {{shortLabel}} fehlgeschlagen: {{detail}}"
     }
   },
   "tasks": {
@@ -5325,12 +5473,32 @@
       "backToFilter": "Zurück zum Filter",
       "which": "Welche",
       "show": "Anzeigen",
-      "whichAfterSearch": "Welche (zum Ändern Suche leeren)"
+      "whichAfterSearch": "Welche (zum Ändern Suche leeren)",
+      "gitlabInbox": "Posteingangsquelle",
+      "gitlabInboxDefault": "Standard-Checkout",
+      "gitlabInboxScope": "Alle To-dos für das ausgewählte Konto",
+      "gitlabInboxUnavailable": "Nicht verfügbar"
     },
     "itemComments": {
       "noComments": "Noch keine Kommentare",
       "oneComment": "1 Kommentar",
-      "commentCount": "{{commentCount}} Kommentare"
+      "commentCount": "{{commentCount}} Kommentare",
+      "closeIssue": "Issue schließen",
+      "closeMergeRequest": "Merge Request schließen",
+      "closePullRequest": "Pull Request schließen",
+      "gitlabTodoKind": "{{target}}-Aufgabe",
+      "linearTicket": "Linear-Ticket",
+      "openInGitLab": "In GitLab öffnen",
+      "openInJira": "In Jira öffnen",
+      "openInLinear": "In Linear öffnen",
+      "reopenIssue": "Issue wieder öffnen",
+      "reopenMergeRequest": "Merge Request wieder öffnen",
+      "reopenPullRequest": "Pull Request wieder öffnen",
+      "resolvedReview": "Abgeschlossenes Review",
+      "resolvedReviewThread": "Abgeschlossener Review-Thread",
+      "review": "Review",
+      "reviewThread": "Review-Thread",
+      "topLevelComment": "Hauptkommentar"
     },
     "listState": {
       "loading": "Aufgaben werden geladen…"
@@ -5846,6 +6014,43 @@
     "trackerAccount": {
       "destinationChanged": "Der Computer, der dieses Konto speichert, hat sich geändert. Öffne die Einrichtung erneut, um das neue Ziel zu bestätigen.",
       "destinationUnconfirmed": "Es konnte nicht bestätigt werden, welcher Computer dieses Konto speichert. Verbinde dich neu und versuche es dann erneut."
+    },
+    "listErrors": {
+      "connectJiraFailed": "Verbindung zu Jira fehlgeschlagen",
+      "connectLinearFailed": "Verbindung zu Linear fehlgeschlagen",
+      "createLinearIssueFailed": "Linear-Issue konnte nicht erstellt werden",
+      "createProviderIssueFailed": "{{provider}}-Issue konnte nicht erstellt werden",
+      "createTaskFailed": "Aufgabe konnte nicht erstellt werden",
+      "loadGitLabTasksFailed": "GitLab-Aufgaben konnten nicht geladen werden",
+      "loadGitHubTasksFailed": "GitHub-Aufgaben konnten nicht geladen werden",
+      "loadLinearContextFailed": "Linear-Kontext konnte nicht geladen werden",
+      "loadMoreGitHubTasksFailed": "Weitere GitHub-Aufgaben konnten nicht geladen werden",
+      "loadTasksFailed": "Aufgaben konnten nicht geladen werden",
+      "updateIssueSourceFailed": "Issue-Quelle konnte nicht aktualisiert werden",
+      "gitlabInboxSourceUnavailable": "Die ausgewählte Posteingangsquelle ist nicht verfügbar."
+    },
+    "itemMapping": {
+      "gitlabTodoAction": {
+        "approvalRequired": "Genehmigung erforderlich",
+        "assigned": "zugewiesen",
+        "buildFailed": "Build fehlgeschlagen",
+        "directlyAddressed": "direkt angesprochen",
+        "marked": "markiert",
+        "memberAccessRequested": "Mitgliedszugriff angefordert",
+        "mentioned": "erwähnt",
+        "mergeTrainRemoved": "aus Merge-Train entfernt",
+        "okToMerge": "bereit zum Mergen",
+        "reviewRequested": "Review angefordert",
+        "reviewSubmitted": "Review eingereicht",
+        "unmergeable": "nicht mergebar"
+      },
+      "status": {
+        "locked": "Gesperrt",
+        "restricted": "Eingeschränkt"
+      },
+      "target": {
+        "gitlabTodo": "GitLab-Aufgabe"
+      }
     }
   },
   "terminal": {
@@ -6162,7 +6367,8 @@
       "noMatchingRuns": "Keine passenden Ausführungen",
       "once": "Einmalig",
       "needsNewerTopo": "Erforderlich, um hier Automatisierungen auszuführen",
-      "agentVerificationNeedsNewerTopo": "Das Prüfen der Agenten dieses Projekts erfordert eine neuere Version."
+      "agentVerificationNeedsNewerTopo": "Das Prüfen der Agenten dieses Projekts erfordert eine neuere Version.",
+      "searchAutomations": "Automatisierungen durchsuchen"
     },
     "orphanIssues": {
       "hostReselection": "Bearbeite diese Automatisierung und wähle ihren Host erneut aus, bevor du sie ausführst.",
@@ -6219,7 +6425,19 @@
       "newWorkspaceDidNotStart": "Der neue Arbeitsbereich und sein Agent sind nicht innerhalb von {{seconds}} s gestartet.",
       "chatDidNotTakeRun": "Der Chat des Agenten hat diesen Lauf nicht innerhalb von {{seconds}} s angenommen.",
       "terminalDidNotStart": "Das Terminal des Agenten ist nicht innerhalb von {{seconds}} s gestartet.",
-      "runCancelled": "Abgebrochen, bevor Topo das Ende dieses Laufs gesehen hat."
+      "runCancelled": "Abgebrochen, bevor Topo das Ende dieses Laufs gesehen hat.",
+      "agentDidNotReceiveQueuedPrompt": "{{agent}} hat diesen eingereihten Prompt nicht erhalten. Öffne den Chat, bevor du die Ausführung erneut startest.",
+      "agentCouldNotConfirmPromptOpenChatRunningItAgain": "{{agent}} konnte den Prompt dieser Ausführung nicht bestätigen. Öffne den Chat, bevor du sie erneut startest.",
+      "agentCouldNotConfirmPromptOpenChat": "{{agent}} konnte den Prompt dieser Ausführung nicht bestätigen. Öffne den Chat, bevor du die Ausführung erneut startest.",
+      "agentCouldNotConfirmPromptOpenRun": "{{agent}} konnte den Prompt dieser Ausführung nicht bestätigen. Öffne die Ausführung, bevor du es erneut versuchst.",
+      "agentInterruptedOpenChat": "{{agent}} wurde unterbrochen. Öffne den Chat oder führe die Automatisierung erneut aus.",
+      "agentDidNotComplete": "{{agent}} hat diese Ausführung nicht abgeschlossen. Öffne den Chat und versuche es erneut.",
+      "agentDidNotStartSlept": "{{agent}} wurde nicht gestartet (möglicherweise war der Computer im Ruhezustand oder das Zeitlimit beim Start wurde überschritten) und hat den Prompt dieser Ausführung nie erhalten. Führe die Automatisierung erneut aus.",
+      "agentResultNotRecorded": "Topo wurde neu gestartet, bevor das Ergebnis dieser Ausführung aufgezeichnet wurde. Öffne den Chat von {{agent}}, um zu sehen, wie sie geendet hat.",
+      "agentCommandMissing": "Der Automatisierungs-Agent wurde nicht gestartet; dieser Host konnte seinen Befehl nicht ausführen ({{missingCommandLine}}).",
+      "agentNoResultWithin6h": "{{agent}} hat innerhalb von 6 Stunden kein Ergebnis gemeldet. Öffne den Chat, bevor du die Ausführung erneut startest.",
+      "agentUnconfirmedAfterRestart": "{{agent}} konnte diese Ausführung nach dem Neustart von Topo nicht bestätigen. Öffne den zugehörigen Arbeitsbereich, bevor du sie erneut startest.",
+      "agentStoppedReporting": "{{agent}} hat aufgehört, das Ergebnis dieser Ausführung zu melden. Öffne den Chat, bevor du die Ausführung erneut startest."
     },
     "botTarget": {
       "fieldLabel": "Bot oder Projekt",
@@ -6342,7 +6560,7 @@
         "bar": {
           "tooltip": {
             "claudeNoUsageFromHost": "Keine Nutzungsdaten von {{server}}",
-            "remoteOwnerNotConfigured": "Nicht konfiguriert auf {{server}}",
+            "remoteOwnerNotConfigured": "Nicht konfiguriert",
             "claudeUnknownOnHost": "Die Claude-Nutzung ist von {{server}} nicht verfügbar. Claude ist dort möglicherweise nicht angemeldet oder verwendet die Abrechnung per API-Schlüssel.",
             "remoteOwnerSignInSavedHere": "Die Anmeldung ist nur auf diesem Computer gespeichert.",
             "f8b8dbed85": "Nutzung nicht verfügbar",
@@ -6488,7 +6706,45 @@
           "tokenRefreshFailed": "Token-Aktualisierung fehlgeschlagen",
           "quotaFetchFailed": "Kontingent konnte nicht abgerufen werden ({{status}})",
           "geminiProjectIdLoadFailed": "Gemini-Projekt-ID konnte nicht geladen werden (HTTP {{status}})",
-          "geminiProjectIdMissingInResponse": "Gemini-Projekt-ID in der API-Antwort nicht gefunden"
+          "geminiProjectIdMissingInResponse": "Gemini-Projekt-ID in der API-Antwort nicht gefunden",
+          "codexTemporarilyRateLimited": "Die Codex-Nutzung ist vorübergehend durch ein Rate-Limit eingeschränkt.",
+          "copilotNoLocalSignIn": "Auf diesem Computer wurde keine Anmeldung für die GitHub Copilot CLI gefunden — führe `copilot login` in einem Terminal aus.",
+          "copilotNoWslSignIn": "In WSL ({{distro}}) wurde keine Anmeldung für die GitHub Copilot CLI gefunden — führe dort `copilot login` aus.",
+          "copilotUnexpectedUsageResponse": "Unerwartete Antwort von der GitHub Copilot-Nutzungs-API.",
+          "copilotCreditsNotReadYet": "Copilot CLI-Anmeldung gefunden, aber AI-Credits konnten noch nicht gelesen werden. Führe einen Copilot CLI-Befehl aus oder melde dich mit `gh auth login` beim selben Konto an.",
+          "grokRefreshCancelled": "Aktualisierung der Grok-Nutzung wurde abgebrochen.",
+          "grokCapabilityCheckFailed": "Fähigkeitsprüfung der Grok CLI fehlgeschlagen",
+          "grokUsageTimedOut": "Zeitüberschreitung bei der Grok-Nutzungsanfrage",
+          "grokUsageUnparseable": "Antwort zur Grok-Nutzung konnte nicht geparst werden",
+          "museApiKeySignIn": "Muse-Nutzung ist nicht verfügbar. Muse ist mit einem API-Schlüssel und nicht mit einem Abonnement angemeldet.",
+          "museNoAllowance": "Muse-Nutzung ist nicht verfügbar. Dieses Konto verfügt über kein Muse-Abonnementkontingent.",
+          "museAllowanceNotReported": "Muse-Nutzung ist nicht verfügbar. Muse hat kein Abonnementkontingent gemeldet.",
+          "opencodeGoFailedStatus": "OpenCode Go-Nutzungsanfrage fehlgeschlagen ({{status}})",
+          "opencodeGoFailedNetwork": "OpenCode Go-Nutzungsanfrage fehlgeschlagen (Netzwerkfehler)",
+          "opencodeGoFailedErrorName": "OpenCode Go-Nutzungsanfrage fehlgeschlagen ({{errorName}})",
+          "opencodeGoUnparseable": "Antwort zur OpenCode Go-Nutzung konnte nicht geparst werden",
+          "opencodeGoNoSubscription": "Dieses OpenCode-Konto hat kein OpenCode Go-Abonnement. Abonniere unter opencode.ai, um die Go-Nutzung zu sehen.",
+          "opencodeConsoleSignInRejected": "OpenCode Console hat die gespeicherte Anmeldung abgelehnt. Öffne OpenCode und führe /connect aus oder hinterlege einen OpenCode Go-Schlüssel in den Einstellungen.",
+          "opencodeGoApiKeyRejected": "Der OpenCode Go-API-Schlüssel wurde abgelehnt. Führe /connect in OpenCode aus oder ersetze den Schlüssel in den Einstellungen.",
+          "opencodeGoCancelled": "OpenCode Go-Nutzungsanfrage abgebrochen",
+          "opencodeGoNoCredentials": "Kein OpenCode Go-API-Schlüssel oder Sitzungs-Cookie konfiguriert",
+          "opencodeCredentialDatabaseUnreadable": "Die Zugangsdatenbank von OpenCode konnte nicht gelesen werden, daher wurde OPENCODE_API_KEY nicht verwendet; es könnte sich um einen Zen-Schlüssel handeln. Füge deinen OpenCode Go-Schlüssel in den Einstellungen hinzu oder versuche es erneut.",
+          "antigravityRateLimited": "Antigravity-Nutzung ist derzeit nicht verfügbar. Die Antigravity-API begrenzt dieses Konto gerade (Rate-Limit).",
+          "antigravityNotEntitled": "Antigravity-Nutzung ist nicht verfügbar. Dieses Konto ist angemeldet, hat aber keinen Anspruch auf ein Antigravity-Kontingent.",
+          "antigravityServerError": "Antigravity-Nutzung ist derzeit nicht verfügbar. Die Antigravity-API hat einen Serverfehler zurückgegeben.",
+          "antigravityUsageCommandUnsupported": "Antigravity-Nutzung ist nicht verfügbar. Diese Version der Antigravity CLI behandelt `/usage` als Prompt statt als Befehl, daher hat Topo die Abfrage gestoppt, um kein Kontingent zu verbrauchen. Aktualisiere `agy` und starte Topo neu.",
+          "antigravityCliStartFailed": "Antigravity-Nutzung ist nicht verfügbar. Die Antigravity CLI konnte nicht gestartet werden: {{error}}.",
+          "antigravityUnsupportedSystemProxy": "Antigravity-Nutzung ist nicht verfügbar. Der Systemproxy des Betriebssystems verwendet ein Protokoll (SOCKS4/QUIC), das `agy` nicht unterstützt. Konfiguriere einen HTTP-, HTTPS- oder SOCKS5-Proxy unter Einstellungen → Erweitert → Netzwerk.",
+          "antigravityConflictingSystemProxy": "Antigravity-Nutzung ist nicht verfügbar. Der PAC-Proxy des Betriebssystems leitet die Kontingent- und OAuth-Endpunkte von Antigravity über unterschiedliche Proxys, was `agy` nicht gleichzeitig abbilden kann. Konfiguriere einen einzelnen Proxy unter Einstellungen → Erweitert → Netzwerk.",
+          "antigravityProxyAuthRequired": "Antigravity-Nutzung ist nicht verfügbar. Der Netzwerkproxy erfordert eine Authentifizierung (HTTP 407). Konfiguriere Proxy-Zugangsdaten unter Einstellungen → Erweitert → Netzwerk.",
+          "antigravityQuotaUnreadable": "Antigravity-Nutzung ist nicht verfügbar. Die CLI konnte das Kontingent dieses Kontos nicht lesen.",
+          "antigravityAgyReported": "Antigravity-Nutzung ist nicht verfügbar. agy meldete: {{detail}}",
+          "antigravityAgyReportedExit": "Antigravity-Nutzung ist nicht verfügbar. agy meldete (Exit {{code}}): {{detail}}",
+          "antigravityNoQuotaReported": "Antigravity-Nutzung ist nicht verfügbar. Die Antigravity CLI hat kein Kontingent gemeldet.",
+          "antigravityNoQuotaReportedExit": "Antigravity-Nutzung ist nicht verfügbar. Die Antigravity CLI hat kein Kontingent gemeldet (Exit {{code}}).",
+          "antigravitySignedOut": "Antigravity-Nutzung ist nicht verfügbar. Melde dich mit `agy` an, um das Kontingent dieses Kontos anzuzeigen.",
+          "antigravityRefreshCancelled": "Aktualisierung der Antigravity-Nutzung wurde abgebrochen.",
+          "zcodeAccountChanged": "Das ZCode Coding Plan-Konto wurde während der Aktualisierung gewechselt"
         }
       },
       "codex": {
@@ -6502,7 +6758,6 @@
   },
   "agents": {
     "list": {
-      "idleCount": "{{count}} inaktiv",
       "offlineTitle": "{{desktop}} ist offline",
       "offlineMessage": "Erneut verbinden, um diesen Agenten zu öffnen.",
       "actions": "Aktionen für {{title}}",
@@ -6517,7 +6772,17 @@
       "pairComputer": "Einen Computer koppeln, um seine Agenten hier zu sehen.",
       "noComputerTitle": "Kein Computer verbunden",
       "noComputerBody": "Agenten erscheinen hier, sobald ein Computer verbunden ist.",
-      "loading": "Agenten werden geladen…"
+      "loading": "Agenten werden geladen…",
+      "showMore": "{{shown}} weitere anzeigen",
+      "remaining": "{{left}} verbleibend",
+      "showMoreWorkspaces_one": "{{count}} weiteren Arbeitsbereich anzeigen",
+      "showMoreWorkspaces_other": "{{count}} weitere Arbeitsbereiche anzeigen",
+      "showMoreProjects_one": "{{count}} weiteres Projekt anzeigen",
+      "showMoreProjects_other": "{{count}} weitere Projekte anzeigen",
+      "showMoreAgents_one": "{{count}} weiteren Agenten anzeigen",
+      "showMoreAgents_other": "{{count}} weitere Agenten anzeigen",
+      "showMoreComputers_one": "{{count}} weiteren Computer anzeigen",
+      "showMoreComputers_other": "{{count}} weitere Computer anzeigen"
     },
     "actions": {
       "offlineHint": "Der zugehörige Desktop ist offline.",
@@ -6558,7 +6823,11 @@
       "offlineSeenJustNow": "Offline · gerade eben gesehen",
       "seenAgo": "Zuletzt vor {{ago}} gesehen",
       "seenJustNow": "Gerade eben gesehen",
-      "clear": "Leeren"
+      "clear": "Leeren",
+      "idle": "Inaktiv",
+      "results": "Ergebnisse",
+      "needYouCount_one": "{{count}} benötigt dich",
+      "needYouCount_other": "{{count}} benötigen dich"
     },
     "swipe": {
       "read": "Gelesen",
@@ -6653,8 +6922,6 @@
       "folder": "Ordner",
       "copyPath": "Pfad kopieren",
       "pathCopied": "Pfad kopiert",
-      "tidyNightLine": "Jede Nacht nach 3 Uhr",
-      "tidyWeekLine": "Einmal pro Woche, nach 3 Uhr",
       "withAccess": "{{service}}: {{people}} mit Zugriff",
       "requests_one": "{{count}} Anfrage",
       "requests_other": "{{count}} Anfragen",
@@ -6688,7 +6955,9 @@
       "deleteDetailNoPath": "Sein Ordner bleibt auf {{host}}, mit Seele und Gedächtnis.",
       "backToAgent": "Zurück zu „Agent und Modell“",
       "useChatDefaults": "Chat-Standardeinstellungen verwenden",
-      "topoAccount": "Topo-Konto"
+      "topoAccount": "Topo-Konto",
+      "tidyEveryDayLine": "Jeden Tag nach {{time}}",
+      "tidyEveryWeekLine": "Alle 7 Tage nach {{time}}"
     },
     "newHomeChat": {
       "action": "Neuer Home-Chat",
@@ -7264,12 +7533,8 @@
       "nowFailed": "Das Aufräumen konnte nicht gestartet werden. Versuche es erneut.",
       "undoSuperseded": "Das Gedächtnis hat sich seit diesem Aufräumen geändert und blieb deshalb unverändert.",
       "undoFailed": "Das Aufräumen konnte nicht rückgängig gemacht werden.",
-      "everyNight": "Jede Nacht",
-      "everyWeek": "Einmal pro Woche",
       "title": "Gedächtnispflege",
-      "on": "Gedächtnis nachts aufräumen",
       "turnedOff": "Ausgeschaltet, nachdem 10 Aufräumvorgänge in Folge fehlgeschlagen sind.",
-      "every": "Wie oft",
       "lastTidied": "Zuletzt aufgeräumt",
       "never": "Noch nicht",
       "tidying": "Wird aufgeräumt…",
@@ -7291,8 +7556,16 @@
       "summaryTitle": "Letztes Aufräumen",
       "undoStale": "Seitdem wurde erneut aufgeräumt. Prüfe den neueren Vorgang, bevor du das Aufräumen rückgängig machst.",
       "backToTidyUp": "Zurück zur Gedächtnispflege",
-      "footerShort": "Ändert nur Gedächtnisdateien. Nutzt den Tarif deines Agenten.",
-      "undoNoteShort": "Setzt MEMORY.md auf den Stand vor diesem Aufräumen zurück."
+      "undoNoteShort": "Setzt MEMORY.md auf den Stand vor diesem Aufräumen zurück.",
+      "everyDay": "Jeden Tag",
+      "everySevenDays": "Alle 7 Tage",
+      "everyDayAfter": "Jeden Tag nach {{time}}",
+      "everySevenDaysAfter": "Alle 7 Tage nach {{time}}",
+      "usesComputerClock": "Verwendet die Uhr des Computers.",
+      "onLabel": "Gedächtnis aufräumen",
+      "schedule": "Zeitplan",
+      "repeat": "Wiederholen",
+      "runAfter": "Ausführen nach"
     },
     "items": {
       "chat": {
@@ -7899,11 +8172,9 @@
     },
     "agentSwitch": {
       "title": "{{name}} zu {{agent}} wechseln?",
-      "kept": "Bleibt erhalten: Seele, Gedächtnis, Automatisierungen, Konnektoren",
-      "notKept": "Bleibt nicht erhalten: die aktuelle Unterhaltung",
-      "threads": "Bereits laufende Slack-Threads bleiben bis zu ihrem Ende bei {{agent}}",
       "action": "Zu {{agent}} wechseln",
-      "description": "Der Home-Chat von {{name}} beginnt neu mit {{agent}}. Die aktuelle Unterhaltung bleibt im Verlauf."
+      "continueDescription": "Der Home-Chat von {{name}} wird mit {{agent}} fortgesetzt. {{agent}} wird außerdem zum Standard für Automatisierungen, neue Slack-Threads, Umsehen, Gedächtnispflege und neue Nebenchats.",
+      "staysSame": "Bleibt unverändert: diese Unterhaltung, Gedächtnis, Skills, Tools und Elemente. Andere Chats und Slack-Threads behalten ihren Agenten."
     },
     "tools": {
       "add": "Werkzeug hinzufügen",
@@ -8480,7 +8751,9 @@
         "off": "Aus",
         "suggested": "Vorgeschlagen · {{when}}",
         "memoryIndex": "Sein Gedächtnisindex, mit den geteilten Notizen",
-        "flagIn": "{{flag}} in {{where}}"
+        "flagIn": "{{flag}} in {{where}}",
+        "files_one": "{{count}} Datei",
+        "files_other": "{{count}} Dateien"
       },
       "lines": "{{count}} Zeilen",
       "backToSharing": "Zurück zu „Teilen“",
@@ -9280,7 +9553,8 @@
     "credentials": "Zugangsdaten",
     "unreadableCommand": "Gespeicherte Werte der Umgebungsvariablen lassen sich nicht lesen. Gib sie unten erneut ein.",
     "moveToTopo": "Nach Topo verschieben",
-    "copyToTopo": "Nach Topo kopieren"
+    "copyToTopo": "Nach Topo kopieren",
+    "workspacesBotsHint": "Aktiviere für Bots außerdem „{{setting}}“ in den Werkzeug-Einstellungen des jeweiligen Bots."
   },
   "hostFolders": {
     "chooseFolderTitle": "Ordner auswählen",
@@ -9356,5 +9630,55 @@
       "copied": "URL kopiert",
       "copyUrl": "Bild-URL kopieren"
     }
+  },
+  "agentOptions": {
+    "modelDescription": {
+      "claudeFable": "Am leistungsfähigsten für die schwierigsten und längsten Aufgaben",
+      "claudeHaiku": "Am schnellsten für kurze Antworten",
+      "claudeOpus": "Am besten für komplexe Alltagsaufgaben",
+      "claudeSonnet": "Effizient für Routineaufgaben",
+      "grok45": "Ein älteres Frontier-Modell von xAI",
+      "grok46": "Das vorherige Frontier-Modell von xAI",
+      "grok47": "Das neueste Frontier-Modell von xAI"
+    }
+  },
+  "hostCopy": {
+    "transcriptUnavailable": "Transkript nicht verfügbar",
+    "mcpServerRemoved": "Topo hat diesen Server entfernt. Deine nächste Nachricht startet den Chat ohne ihn neu.",
+    "antigravitySigningInSelectLater": "Antigravity meldet sich gerade an. Wähle ein Konto aus, sobald die Anmeldung abgeschlossen ist.",
+    "antigravityIdentifyUnreachable": "Google konnte nicht erreicht werden, um das Antigravity-Konto zu identifizieren; es wurde nichts gespeichert.",
+    "antigravityKeychainUnanswered": "Der Schlüsselbund hat nicht geantwortet. Entsperre ihn und versuche es erneut.",
+    "antigravityKeychainDenied": "Topo wurde der Zugriff auf die Anmeldung von agy im Schlüsselbund verweigert. Erlaube den Zugriff bei Aufforderung, um Konten anzuzeigen oder zu wechseln.",
+    "antigravityMultipleSignInRequests": "Antigravity hat mehr als eine Google-Anmeldeanforderung gestartet.",
+    "topoAccountOrgPolicyInvalid": "Dieses Gerät hat eine ungültige Organisationsrichtlinie ({{error}}). Wende dich an deinen IT-Administrator.",
+    "topoAccountOrgNotApproved": "Dieses Gerät wird von deiner Organisation verwaltet. Melde dich mit einem Konto an, das zu einer genehmigten Organisation gehört.",
+    "gitAmInProgress": "Schließe das laufende git am ab oder brich es ab, bevor du committest.",
+    "noMergeInProgress": "Derzeit läuft kein Merge.",
+    "googleSignInNetwork": "Topo konnte Google von diesem Computer aus nicht erreichen. Prüfe dein VPN, deinen Proxy oder die HTTPS-Inspektion und versuche es erneut.",
+    "googleSignInInvalidClient": "Google hat das Client-Geheimnis dieser App abgelehnt. Lade die Client-Datei erneut herunter und importiere sie in Topo.",
+    "googleSignInInvalidGrant": "Laut Google wurde diese Anmeldung bereits verwendet oder ist abgelaufen. Starte sie in Topo erneut.",
+    "googleSignInRefused": "Google hat die Anmeldung nicht abgeschlossen. Starte sie in Topo erneut.",
+    "googleSignInNoAccount": "Google hat nicht angegeben, welches Konto angemeldet wurde. Versuche es erneut.",
+    "googleSignInNoRefreshToken": "Google hat keine dauerhafte Anmeldung zurückgegeben. Versuche es erneut.",
+    "googleSignInSaveFailed": "Topo konnte das Google-Konto auf diesem Computer nicht speichern. Versuche es erneut.",
+    "googleSignInExpired": "Die Google-Anmeldung ist abgelaufen. Starte sie in Topo erneut.",
+    "googleSignInCancelled": "Die Google-Anmeldung wurde abgebrochen.",
+    "googleSignInPortUnavailable": "Topo konnte keinen lokalen Port für die Rückkehr von Google öffnen.",
+    "googleSignInFailed": "Die Google-Anmeldung ist fehlgeschlagen. Starte sie in Topo erneut.",
+    "googleSignInNotStarted": "Die Google-Anmeldung wurde nicht gestartet.",
+    "desktopClientSteps": "Öffne in der Google Cloud Console „Anmeldedaten“ ({{page}}), wähle „Anmeldedaten erstellen“ › „OAuth-Client-ID“ › „Desktop-App“ und klicke im Dialog „OAuth-Client erstellt“ auf „JSON herunterladen“.",
+    "googleClientFileTooLarge": "Diese Datei ist zu groß für eine Google-Client-Datei. {{steps}}",
+    "googleClientFileNotJson": "Dies ist keine Google-Client-Datei (kein JSON). {{steps}}",
+    "googleClientFileNotClient": "Dies ist keine Google-Client-Datei. {{steps}}",
+    "googleClientFileServiceAccount": "Dies ist ein Dienstkonto-Schlüssel, mit dem sich keine Person anmelden kann. Wähle stattdessen einen Desktop-App-Client. {{steps}}",
+    "googleClientFileSavedSignIn": "Dies ist eine gespeicherte Google-Anmeldung, keine Client-Datei. Teile sie nicht; Topo meldet dich selbst an. {{steps}}",
+    "googleClientFileWebClient": "Dies ist ein Webanwendungs-Client. Wähle einen Desktop-App-Client. {{steps}}",
+    "googleClientFileNotOAuth": "Dies ist keine Google-OAuth-Client-Datei. {{steps}}",
+    "googleClientFileNoSecret": "Diese Desktop-App-Client-Datei enthält kein Client-Geheimnis. Google fügt es nur in der Datei hinzu, die du direkt nach dem Erstellen eines Clients herunterlädst. {{steps}}",
+    "googleClientFileDamaged": "Diese Desktop-App-Client-Datei ist beschädigt. {{steps}}",
+    "googleReadinessUnreachable": "Google konnte nicht erreicht werden.",
+    "claudeUnrenderableContent": "Claude hat Inhalte gesendet, die Topo noch nicht anzeigen kann",
+    "commandNotStarted": "Der Befehl wurde noch nicht gestartet.",
+    "piDialogTooLarge": "Pi hat einen Dialog angefordert, der zu groß war oder das Limit für offene Dialoge überschritten hat, daher hat Topo ihn abgebrochen."
   }
 }

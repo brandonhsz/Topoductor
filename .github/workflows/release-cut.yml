@@ -1334,7 +1334,10 @@ jobs:
           PLATFORM: ${{ matrix.platform }}
         run: |
           set -euo pipefail
-          required=(.github/actions/install-mobile-dependencies/action.yml)
+          required=(
+            .github/actions/install-mobile-dependencies/action.yml
+            .github/actions/build-bun-aot-runtime-asset/action.yml
+          )
           always_restore=()
           if [[ "$PLATFORM" == win* ]]; then
             required+=(.github/actions/prepare-native-runtime/action.yml)
@@ -1547,6 +1550,11 @@ jobs:
           TOPO_RELEASE_JAVASCRIPT_SOURCE_SHA: ${{ needs.release-javascript.outputs.source_sha }}
           TOPO_POSTHOG_WRITE_KEY: ${{ secrets.TOPO_POSTHOG_WRITE_KEY }}
 
+      # Run Bun AOT build before waiting on release-preflight/topod-template so it overlaps the wait.
+      - name: Build Bun AOT runtime asset
+        if: "!startsWith(matrix.platform, 'win') || github.run_attempt == 1"
+        uses: ./.github/actions/build-bun-aot-runtime-asset
+
       # Overlap checkout/install/build with release-preflight and topod-template; gate here before packaging/signing.
       - name: Wait for release preflight and topod template
         uses: actions/github-script@v8
@@ -1685,6 +1693,8 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           # The release command prepares and verifies this host's Electron native modules first.
           TOPO_REUSE_PREPARED_NATIVE_RUNTIME: '1'
+          # Stamp build-time signing provider marker for first-launch telemetry (app_opened.signing_provider).
+          TOPO_WINDOWS_SIGNING_PROVIDER: signpath
           # Capture NSIS uninstaller in sign hook before builder embeds/deletes it, including it in inner-binary signing. Keep capture under runner.temp: all-negation files includes checkout leftovers, and retry would pack unsigned uninstaller into app.asar.
           TOPO_WIN_UNINSTALLER_EXPORT_PATH: ${{ runner.temp }}\uninstaller-signing\unsigned\topo-uninstaller.exe
 
@@ -1791,6 +1801,21 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 1
+
+      - name: Upload optional Bun AOT runtime asset
+        if: "!startsWith(matrix.platform, 'win') || github.run_attempt == 1"
+        continue-on-error: true
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ needs.cut.outputs.tag }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          assets=(.build/bun-aot-runtime/topo-runtime-*)
+          if (( ${#assets[@]} > 0 )); then
+            gh release upload "$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --clobber
+          fi
 
       - name: Verify release remains draft after artifact upload
         # Re-draft immediately if publish:always exposed a partial release, then fail so latest cannot keep missing Windows assets. Use bash for $TAG expansion.

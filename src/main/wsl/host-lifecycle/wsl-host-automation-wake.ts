@@ -232,7 +232,7 @@ function hasEligibleMissedRun(entry: WslHostAutomationDue, now: number): boolean
   if (entry.nextRunAt > entry.lastSeenReadyAt && now <= entry.wakeUntil) {
     return true
   }
-  // The saved first run may be stale; orcad catches up only the latest slot of each schedule.
+  // The saved first run may be stale; topod catches up only the latest slot of each schedule.
   return entry.schedules.some((schedule) => {
     try {
       const latest = latestAutomationOccurrenceAtOrBefore(

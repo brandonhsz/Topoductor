@@ -105,7 +105,7 @@ describe('one-click addRepo and WSL hosts', () => {
     addLocal.mockResolvedValue({ error: 'stop after the local add request' })
     vi.spyOn(console, 'error').mockImplementation(() => undefined)
     Object.defineProperty(navigator, 'userAgent', {
-      value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Orca',
+      value: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Topo',
       configurable: true
     })
     vi.stubGlobal('api', { shell: { pickDirectory }, repos: { pickFolder, add: addLocal } })
@@ -251,12 +251,31 @@ describe('one-click addRepo and WSL hosts', () => {
   })
 
   it('tells a failure while picking instead of returning null silently', async () => {
-    pickDirectory.mockRejectedValue(new Error('dialog failed'))
+    pickDirectory.mockRejectedValue(
+      new Error("Error invoking remote method 'shell:pickDirectory': Error: dialog failed")
+    )
 
     await expect(useAppStore.getState().addRepo()).resolves.toBeNull()
 
     expect(toastError).toHaveBeenCalledWith('Failed to add project', {
       description: 'dialog failed',
+      duration: expect.any(Number)
+    })
+  })
+
+  it('drops the IPC wrapper from a rejected local add', async () => {
+    addLocal.mockRejectedValue(
+      new Error(
+        "Error invoking remote method 'repos:add': Error: EACCES: permission denied, scandir '/root'"
+      )
+    )
+
+    await expect(
+      useAppStore.getState().addRepoPath('/root/project', 'folder', { runtimeEnvironmentId: null })
+    ).resolves.toBeNull()
+
+    expect(toastError).toHaveBeenCalledWith('Failed to add project', {
+      description: "EACCES: permission denied, scandir '/root'",
       duration: expect.any(Number)
     })
   })

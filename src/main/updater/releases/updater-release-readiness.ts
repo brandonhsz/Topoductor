@@ -191,11 +191,9 @@ export async function probeRemoteServerTagReadiness(
 ): Promise<PlatformManifestStatus> {
   const assetNames = isLinuxHeadlessServerTarget(target)
     ? [TOPO_SERVER_SHA256SUMS_ASSET]
-    : target.hostPlatform === 'win32'
-      ? ['latest.yml', `${WINDOWS_ARM64_UPDATE_CHANNEL}.yml`]
-      : target.hostPlatform
-        ? getUpdateManifestNamesForPlatform(target.hostPlatform)
-        : []
+    : target.hostPlatform
+      ? getUpdateManifestNamesForPlatform(target.hostPlatform)
+      : []
   if (assetNames.length === 0) {
     return { readiness: 'ready', daemonProtocolVersion: null }
   }

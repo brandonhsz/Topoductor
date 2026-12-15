@@ -16,9 +16,8 @@ import { publishBotViewChanges } from '../bots/bot-view-change-publication'
 import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
 import { followBotPermissionDefault } from '../bots/bot-home-permission-sync'
 import { sidebarFactsRuntime } from './sidebar-inputs/topo-runtime-sidebar-temporal'
-import { TopoRuntimeWithClosedTabReopen } from './session-tabs/reopen/closed-tab-reopen-runtime'
+import { TopoRuntimeWithWindowOwnership } from './window-ownership/topo-runtime-window-ownership'
 import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '../../shared/sidebar-list/feed/sidebar-inputs-switch'
-import { TOPO_LAYOUT_OWNER_IS_MAIN } from '../../shared/workspace-layout/layout-owner-switch'
 import type { RuntimeCommandSurfaceHost } from './construction/runtime-installed-command-surfaces'
 import type {
   AgentLaunchTabPublished,
@@ -61,15 +60,16 @@ import {
   notifyAgentQuestionLazy,
   startRestoredWorkerMailLazy
 } from './orchestration/restored-worker-mail-startup'
-import type { scrubBotToolSecrets } from './rpc/methods/bots-tools'
+import type { Bot, BotAgent } from '../../shared/bot-types'
 import type { PeerServerAnswerStatus } from './orchestration/federation/peer-mail/peer-mail-relay'
 import { LazyPeerMailRelay } from './orchestration/federation/peer-mail/lazy-peer-mail-relay'
 import { runtimeBotChatTreeIndex } from '../bots/bot-chat-tree-host'
 import { watchPairedServerAskListening } from './orchestration/federation/paired-server-asks/paired-server-ask-listening'
 import { publishEveryonesActivityMarkChanges } from './client/activity-marks/teammate-activity-marks'
+import { createBotHomeTabGuard } from './window-ownership/window-bot-home-tab-lock'
 
 // oxlint-disable-next-line typescript/no-unsafe-declaration-merging -- SAFETY: The existing Linear installer supplies the canonical prototype surface.
-class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
+class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
   protected override assertStructuredQueuedMessageAllowed(sessionId: string, messageId: string) {
     botGroups.assertBotGroupQueuedMessageAllowed(this, sessionId, messageId)
   }
@@ -89,7 +89,6 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     botGroupRemote.remoteRoomMailArrived(botGroups.runtimeBotGroups(this), groupId)
   }
 
-  // Runs only when a bot is deleted, before its workspace goes.
   protected override async leaveBotGroups(botId: string): Promise<void> {
     const { forgetPairedServerAsksOf } =
       await import('./orchestration/federation/paired-server-asks/paired-server-ask-removal')
@@ -98,9 +97,9 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
   }
 
   /** Moves a bot's saved tool values out of its folder and Claude's config before its CLI runs. */
-  protected override async scrubBotToolSecrets(bot: Parameters<typeof scrubBotToolSecrets>[1]) {
+  protected override async scrubBotToolSecrets(bot: Bot, agent?: BotAgent) {
     const { scrubBotToolSecrets: scrub } = await import('./rpc/methods/bots-tools')
-    return scrub(this, bot)
+    return scrub(this, bot, agent)
   }
 
   // Lazy: the database can open, and arm relays, while the runtime is still constructing.
@@ -175,7 +174,8 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
             workspaceRows: requireSwitchedOn(this.workspaceRows),
             repoIcons: this.repoIconDataUrls,
             store: () => this.store,
-            onClientEvent: (listener, options) => this.onClientEvent(listener, options)
+            onClientEvent: (listener, options) => this.onClientEvent(listener, options),
+            onInstallationIdLoaded: (id) => this.setOwnStoreInstallationId(id)
           }),
         (event) => this.emitClientEvent(event)
       )
@@ -200,7 +200,7 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     return this.references.find(params)
   }
 
-  constructor(...args: ConstructorParameters<typeof TopoRuntimeWithClosedTabReopen>) {
+  constructor(...args: ConstructorParameters<typeof TopoRuntimeWithWindowOwnership>) {
     super(...args)
     // Headless hosts must register both invalidators themselves; they never load desktop IPC.
     registerDetectedWorktreeScanInvalidation()
@@ -220,32 +220,35 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     syncPRAutoRefreshCadence(this.store)
     setBrainLaunchAccess(() => this.brain())
     followBotPermissionDefault(this, this.store?.onSettingsChanged?.bind(this.store))
+    this.wireWindowOwnership(() => botGroups.listLocalBotGroupsForOwnership(this))
+    this.windowOwnership.setBotHomeTabGuard(createBotHomeTabGuard(() => this.bots))
+
+    this.terminalIdentity.handleTouches.listenPty((ptyId) =>
+      this.workspaceLayoutStream.markRemoteHandlesDirty(ptyId ?? undefined)
+    )
   }
 
-  private readonly structuredAgentAvailability = new LazyStructuredAgentAvailability(
-    () => this.store,
-    this
-  )
+  protected override getOwnershipLayoutStream = () => this.workspaceLayoutStream
+  protected override getOwnershipWorkspaceRows = () => this.workspaceRows
+  protected override getOwnershipPairedServerRows = () => this.pairedServerRows
+
+  private readonly agentAvailability = new LazyStructuredAgentAvailability(() => this.store, this)
 
   /** Subscribe from first use; returns the release function. */
-  subscribeStructuredAgentAvailability(read: AvailabilityReader): () => void {
-    return this.structuredAgentAvailability.subscribe(read)
-  }
+  subscribeStructuredAgentAvailability = (read: AvailabilityReader): (() => void) =>
+    this.agentAvailability.subscribe(read)
 
   /** Whether a layout-owning window can show a tab before process creation. */
-  canPublishAgentLaunchTab(): boolean {
-    return Boolean(this.notifier?.publishAgentLaunchTab && this.hasAuthoritativeWindow())
-  }
+  canPublishAgentLaunchTab = (): boolean =>
+    Boolean(this.notifier?.publishAgentLaunchTab && this.hasAuthoritativeWindow())
 
   /** Publish before spawn when a window owns the layout; otherwise return null. */
-  publishAgentLaunchTab(
+  publishAgentLaunchTab = (
     request: Omit<AgentLaunchTabPublishRequest, 'requestId'>
-  ): Promise<AgentLaunchTabPublished> | null {
-    const notifier = this.windowNotifierFor(request.worktreeId)
-    return this.hasAuthoritativeWindow()
-      ? (notifier?.publishAgentLaunchTab?.(request) ?? null)
+  ): Promise<AgentLaunchTabPublished> | null =>
+    this.hasAuthoritativeWindow()
+      ? (this.windowNotifierFor(request.worktreeId)?.publishAgentLaunchTab?.(request) ?? null)
       : null
-  }
 
   /** Retain final verdicts, clear settled ones, and remove withdrawn panes without removing split siblings. */
   reportAgentLaunchPaneVerdict(
@@ -286,11 +289,15 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     store: () => this.store,
     homeHostId: (key) => this.tryGetWorkspaceSessionHostIdForWorktree(key),
     liveTitle: (ptyId) => this.getTrackedDisplayTitleForPty(ptyId) || null,
-    routeListingToken: () => this.resolvedWorktrees.peek(),
+    routeListingToken: () => this.getTwinRepoRouteListingToken(),
+    isExcludedPartition: (hostId) => this.isPureClientPartitionExcluded(hostId),
+    remoteTerminalHandle: (ptyId) => this.resolveRemotePaneTerminalHandle(ptyId),
+    isQuitting: () => this.isFrozenForQuit(),
     ...this.paneFactSources()
   })
 
   protected markPaneLiveTitlesDirty(ref: string): void {
+    this.terminalIdentity.handleTouches.touchInstallPty(ref)
     this.workspaceLayoutStream.markLiveTitlesDirty(ref)
   }
 
@@ -303,19 +310,10 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
     )
   }
 
-  /** Read-only layout stream; layout.subscribe is not advertised yet. */
-  subscribeWorkspaceLayouts: WorkspaceLayouts.WorkspaceLayoutStream['subscribe'] = (listener) =>
-    this.workspaceLayoutStream.subscribe(listener)
-
-  /** Current main-owned layout projection, independent of window availability. */
-  get workspaceLayoutReads(): WorkspaceLayouts.WorkspaceLayoutReads {
-    return this.workspaceLayoutStream
-  }
-
   /** Apply a window command to the partitions that hold its tab. */
-  async applyLayoutCommand(
+  protected async applyRoutedLayoutCommand(
     command: Layout.WindowLayoutCommand,
-    run?: Pick<Layout.LayoutCommandRunOptions, 'admit' | 'visibility'>
+    run?: Layout.RuntimeLayoutApplyRun
   ): Promise<LayoutApplyReply> {
     // Wait for live terminal placement before creating the first workspace surface.
     const placing = this.livePlacementSettledFor(command)
@@ -331,16 +329,14 @@ class TopoRuntimeService extends TopoRuntimeWithClosedTabReopen {
         { ...this.layoutCommandRun(command), ...run }
       )
     // Order sleep/wake after previously accepted hook statuses.
-    return this.answerLayoutWrite(() =>
-      TOPO_LAYOUT_OWNER_IS_MAIN && ['sleep', 'wake'].includes(command.type)
-        ? this.inResumeRecordOrder(apply)
-        : this.recordingLayoutClose(command, () => placing?.then(apply) ?? apply())
+    return this.answerLayoutWrite(
+      () =>
+        ['sleep', 'wake'].includes(command.type)
+          ? this.inResumeRecordOrder(apply)
+          : this.recordingLayoutClose(command, () => placing?.then(apply) ?? apply()),
+      'workspace' in command ? this.ownerWindowKeyForWorkspaceKey(command.workspace) : undefined
     )
   }
-
-  /** Answers a layout-changing request once the writes it queued commit, naming the frame that shows them. */
-  answerLayoutWrite = <T extends object>(request: () => Promise<T>) =>
-    this.workspaceLayoutStream.replyAfterCommit(request)
 
   /** Display-only copies of paired-server layouts. */
   getRemoteLayoutSnapshots = (

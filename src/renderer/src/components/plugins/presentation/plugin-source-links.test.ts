@@ -87,7 +87,7 @@ describe('pluginSourceReadmeUrl', () => {
 
   it('keeps the fetched repository and path when there is no author repository', () => {
     const entry = catalogEntry(
-      'orca.midnight-theme',
+      'topo.midnight-theme',
       { url: 'https://github.com/stablyai/orca-plugins.git', path: 'plugins/midnight-theme' },
       {}
     )

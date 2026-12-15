@@ -149,6 +149,7 @@ function TopoCloudDevSubsection(): React.JSX.Element {
 
   return (
     <SettingsGroup
+      wrapAction
       title={t('auto.components.settings.DevToolsPane.topoCloud', 'Topo Cloud')}
       description={t(
         'auto.components.settings.DevToolsPane.topoCloudDescription',
@@ -282,8 +283,9 @@ export function DevToolsPane(): React.JSX.Element {
   ]
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <SettingsGroup
+        wrapAction
         title={t(
           'auto.components.settings.DevToolsPane.notificationPlayground',
           'Notification playground'

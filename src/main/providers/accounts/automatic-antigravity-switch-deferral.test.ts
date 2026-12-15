@@ -48,7 +48,7 @@ let root: string
 
 beforeEach(async () => {
   vi.stubEnv('SSH_CONNECTION', '192.0.2.10 54000 192.0.2.20 22')
-  root = await mkdtemp(join(tmpdir(), 'orca-agy-deferral-'))
+  root = await mkdtemp(join(tmpdir(), 'topo-agy-deferral-'))
   setAppEnvironment({
     getPath: () => root,
     getAppPath: () => root,
@@ -281,12 +281,9 @@ it.skipIf(process.platform === 'win32')(
       NOW,
       true
     )
-    expect(await h.runSwitch([cut], NOW + 10_000)).toEqual({
-      reasons: [{ cut, reason: 'could-not-check' }]
-    })
+    expect(await h.runSwitch([cut], NOW + 10_000)).toMatchObject({ movedTo: 'b@example.invalid' })
     expect(fetchInactiveAntigravityAccountUsage).not.toHaveBeenCalled()
-    expect(h.vault().selectedAccountId).toBe('a')
-    expect(h.settings().automaticAccountSwitchHandledCuts).toBeUndefined()
+    expect(h.vault().selectedAccountId).toBe('b')
   }
 )
 
@@ -347,7 +344,7 @@ it.skipIf(process.platform === 'win32')(
       cut: { chain: 0, turnItemId: String(NOW - 1), turnEndedAt: NOW - 1, resetsAt: NOW + 60_000 }
     }
     expect(await h.runSwitch([pane], NOW + 5_000)).toMatchObject({ movedTo: 'b@example.invalid' })
-    expect(fetchInactiveAntigravityAccountUsage).toHaveBeenCalledTimes(1)
+    expect(fetchInactiveAntigravityAccountUsage).not.toHaveBeenCalled()
   }
 )
 
@@ -377,7 +374,8 @@ it('reports a refused keychain read before publishing for every cut it left, the
   let refuse = false
   let reads = 0
   const h = await createAgyHarness(root, {
-    readError: () => (refuse ? new AntigravityKeychainAccessError('refused') : undefined),
+    readError: () =>
+      refuse ? new AntigravityKeychainAccessError('antigravityKeychainDenied') : undefined,
     onVaultRead: () => {
       reads += 1
     }

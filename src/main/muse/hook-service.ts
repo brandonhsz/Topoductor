@@ -297,10 +297,9 @@ export class MuseHookService {
     // Builds before the env-var cleanup dropped only the pointer; finish those too.
     const pointer = source.config.managed_hooks_path
     if (pointer === managedHooksPath || (pointer === undefined && hasTopoEnvVars(source.config))) {
-      const nextText = serializeMuseSettings(source.text, undefined)
-      if (source.text !== nextText) {
-        writeHooksJson(configPath, source.config, { serialized: nextText })
-      }
+      writeHooksJson(configPath, source.config, {
+        serialized: serializeMuseSettings(source.text, undefined)
+      })
     }
     try {
       if (existsSync(managedHooksPath)) {

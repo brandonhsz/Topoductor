@@ -40,14 +40,14 @@ function viewedPromptDelivery(suppressWhenFocused: boolean) {
   const dispatchMobileNotification = vi.fn()
   const service = createNotificationDeliveryService({
     readNotificationSettings: () => ({ ...getDefaultNotificationSettings(), suppressWhenFocused }),
+    readLastDeliveryOutcome: () => null,
+    requestDockAttention: () => {},
     findActiveWindow: () => null,
     isWindowVisible: () => true,
     setTrayAttention: () => {},
     isNotificationSupported: () => true,
     dispatchMobileNotification,
     readAuthorizationStatus: async () => 'authorized',
-    readLastDeliveryOutcome: () => null,
-    requestDockAttention: () => {},
     recordDeliveryOutcome: () => {},
     deliverNative,
     platform: 'linux',

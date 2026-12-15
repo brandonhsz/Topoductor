@@ -62,7 +62,7 @@ it("shows Topo's own status move as a plain row, not an avatar card", () => {
   expect(container.querySelector('[data-item-activity-card]')).toBeNull()
 })
 
-it('hides the sender header on Orca-authored comments while keeping person and agent headers', () => {
+it('hides the sender header on Topo-authored comments while keeping person and agent headers', () => {
   const at = new Date(2026, 11, 10, 4, 39).getTime()
   const events: BotItemEvent[] = [
     {
@@ -112,12 +112,12 @@ it('hides the sender header on Orca-authored comments while keeping person and a
   expect(ownerCard?.querySelector('b')?.textContent).toBe('You')
   expect(ownerCard?.querySelector('[aria-hidden]')).not.toBeNull()
 
-  for (const orcaCard of [checkBackCard, statusNoteCard]) {
-    expect(orcaCard?.querySelector('b')).toBeNull()
-    expect(orcaCard?.querySelector('[aria-hidden]')).toBeNull()
-    expect(orcaCard?.textContent).not.toContain('Orca')
-    expect(orcaCard?.getAttribute('aria-label')).not.toContain('Orca')
-    expect(orcaCard?.querySelector('time')).not.toBeNull()
+  for (const topoCard of [checkBackCard, statusNoteCard]) {
+    expect(topoCard?.querySelector('b')).toBeNull()
+    expect(topoCard?.querySelector('[aria-hidden]')).toBeNull()
+    expect(topoCard?.textContent).not.toContain('Topo')
+    expect(topoCard?.getAttribute('aria-label')).not.toContain('Topo')
+    expect(topoCard?.querySelector('time')).not.toBeNull()
   }
   expect(checkBackCard?.textContent).toContain(
     'Waited 3 days on "credentials" with nothing set to wake you.'

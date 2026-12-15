@@ -41,7 +41,7 @@ function writeProfileSettings(settings: Record<string, unknown>): void {
 
 describe('loading a corrupt workspace directory history (#14016)', () => {
   beforeEach(() => {
-    testState.dir = mkdtempSync(join(tmpdir(), 'orca-workspace-history-'))
+    testState.dir = mkdtempSync(join(tmpdir(), 'topo-workspace-history-'))
   })
 
   afterEach(async () => {
@@ -51,7 +51,7 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('drops malformed entries so worktree list/ps layouts build', async () => {
     writeProfileSettings({
-      workspaceDir: 'D:/orca/workspaces',
+      workspaceDir: 'D:/topo/workspaces',
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
@@ -67,16 +67,16 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
 
   it('keeps the repaired workspace directory spelling in the cleaned history', async () => {
     writeProfileSettings({
-      workspaceDir: '  /srv/orca-workspaces',
+      workspaceDir: '  /srv/topo-workspaces',
       nestWorkspaces: false,
       workspaceDirHistory: corruptHistory
     })
     const settings = (await createStore()).getSettings()
 
-    expect(settings.workspaceDir).toBe('/srv/orca-workspaces')
+    expect(settings.workspaceDir).toBe('/srv/topo-workspaces')
     expect(settings.workspaceDirHistory).toEqual([
       validLayout,
-      { path: '  /srv/orca-workspaces', nestWorkspaces: false }
+      { path: '  /srv/topo-workspaces', nestWorkspaces: false }
     ])
   })
 })

@@ -9,10 +9,10 @@ import { classifiedDriveShare, moveToWslHostAction } from './wsl-mapped-drive-ad
 
 const G16_HOST = {
   id: 'env-g16',
-  name: 'orca-qa-g16',
+  name: 'topo-qa-g16',
   topodDeployment: {
     kind: 'wsl' as const,
-    distro: 'orca-qa-g16',
+    distro: 'topo-qa-g16',
     localPort: 7000,
     remotePort: 7001
   }
@@ -39,18 +39,18 @@ afterEach(() => {
 
 describe('the move the mapped-drive advisory offers', () => {
   it('opens the existing move dialog with only this project checked, and only on click', () => {
-    const action = moveToWslHostAction({ id: 'r1' }, 'ORCA-QA-G16')
-    expect(action?.distro).toBe('orca-qa-g16')
+    const action = moveToWslHostAction({ id: 'r1' }, 'TOPO-QA-G16')
+    expect(action?.distro).toBe('topo-qa-g16')
     expect(openWslMoveDialogFor).not.toHaveBeenCalled()
     action?.open()
-    expect(openWslMoveDialogFor).toHaveBeenCalledWith('orca-qa-g16', { kind: 'repo', id: 'r1' })
+    expect(openWslMoveDialogFor).toHaveBeenCalledWith('topo-qa-g16', { kind: 'repo', id: 'r1' })
   })
 
   it('offers no move without server files, with hosts not taking new work, or with no host for the distro', () => {
     useAppStore.setState({ wslHostServerFiles: 'missing' })
-    expect(moveToWslHostAction({ id: 'r1' }, 'orca-qa-g16')).toBeNull()
+    expect(moveToWslHostAction({ id: 'r1' }, 'topo-qa-g16')).toBeNull()
     useAppStore.setState({ wslHostServerFiles: 'present', wslHostsAcceptNewWork: false })
-    expect(moveToWslHostAction({ id: 'r1' }, 'orca-qa-g16')).toBeNull()
+    expect(moveToWslHostAction({ id: 'r1' }, 'topo-qa-g16')).toBeNull()
     useAppStore.setState({ wslHostsAcceptNewWork: true })
     expect(moveToWslHostAction({ id: 'r1' }, 'Ubuntu')).toBeNull()
   })
@@ -60,9 +60,9 @@ describe('the drive share the advisory reads', () => {
   it('is main’s answer for the letter', async () => {
     mappedDrives.mockResolvedValue([
       { letter: 'D', share: null },
-      { letter: 'W', share: '\\\\wsl.localhost\\orca-qa-g16' }
+      { letter: 'W', share: '\\\\wsl.localhost\\topo-qa-g16' }
     ])
-    await expect(classifiedDriveShare('W')).resolves.toBe('\\\\wsl.localhost\\orca-qa-g16')
+    await expect(classifiedDriveShare('W')).resolves.toBe('\\\\wsl.localhost\\topo-qa-g16')
     // Settled answers only: a cold letter is not classified for the advisory.
     expect(mappedDrives).toHaveBeenCalledWith(['W'], { knownOnly: true })
   })

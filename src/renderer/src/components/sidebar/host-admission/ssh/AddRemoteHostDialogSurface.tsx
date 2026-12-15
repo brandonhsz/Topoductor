@@ -20,6 +20,7 @@ import {
   prefillFormFromSshConfigHost,
   saveNewSshHostFromForm
 } from './add-remote-host-ssh-actions'
+import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 import { runWithFinally } from '@/lib/run-with-finally'
 import { useDeviceApprovalWait } from '../../../runtime-access/use-device-approval-wait'
 import { DeviceApprovalWaitingNotice } from '../../../runtime-access/DeviceApprovalWaitingNotice'
@@ -186,12 +187,11 @@ export function AddRemoteHostDialog({
       }
       setResolvingConfigAlias(null)
       toast.error(
-        error instanceof Error
-          ? error.message
-          : t(
-              'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerResolveFailed',
-              'Failed to resolve that SSH config host.'
-            )
+        readIpcErrorDetail(error) ??
+          t(
+            'auto.components.sidebar.AddRemoteHostDialog.sshConfigPickerResolveFailed',
+            'Failed to resolve that SSH config host.'
+          )
       )
       return
     }
@@ -314,12 +314,11 @@ export function AddRemoteHostDialog({
           onOpenChange(null)
         } catch (error) {
           toast.error(
-            error instanceof Error
-              ? error.message
-              : t(
-                  'auto.components.sidebar.AddRemoteHostDialog.serverSaveFailed',
-                  'Failed to add remote server.'
-                )
+            readIpcErrorDetail(error) ??
+              t(
+                'auto.components.sidebar.AddRemoteHostDialog.serverSaveFailed',
+                'Failed to add remote server.'
+              )
           )
         }
       },

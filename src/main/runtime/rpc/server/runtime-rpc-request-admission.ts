@@ -73,7 +73,7 @@ export class RuntimeRpcRequestAdmission extends RuntimeRpcBinaryRouting {
     }
   }
 
-  /** Streaming Unix-socket dispatch for local sidecar proxies (e.g. orcad browser.screencast). */
+  /** Streaming Unix-socket dispatch for local sidecar proxies (e.g. topod browser.screencast). */
   protected async handleStreamingMessage(
     rawMessage: string,
     reply: (response: string) => void,

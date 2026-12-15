@@ -234,9 +234,8 @@ export function botRequestView(
   return {
     ...base,
     answer: reply('<your answer>'),
-    answerAppears: questionLinked
-      ? "the asking agent's conversation, waking it to finish the job"
-      : record.purpose === 'question'
+    answerAppears:
+      questionLinked || record.purpose === 'question'
         ? `${sender}'s conversation, waking it to finish the job`
         : answerStaysOnCard(record)
           ? `${sender}'s conversation, where your owner reads it`

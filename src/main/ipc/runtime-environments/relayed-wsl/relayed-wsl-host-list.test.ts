@@ -44,6 +44,14 @@ beforeEach(() => {
   mocks.readsOpen.clear()
 })
 
+it('opens a list read only on the machine that announced a change', async () => {
+  mocks.environments = ['B', 'A', 'C'].map((id) => ({ id, name: id }))
+  mocks.request.mockResolvedValue({ ok: true, result: { hosts: [] } })
+  expect(await listRelayedWslHosts('/tmp', 'A')).toEqual([{ pairedEnvironmentId: 'A', hosts: [] }])
+  expect([...mocks.readsOpen.keys()]).toEqual(['A'])
+  expect(mocks.request).toHaveBeenCalledTimes(1)
+})
+
 it('answers null for a paired machine that is offline, and omits one its user disconnected', async () => {
   mocks.environments = [
     { id: 'away', name: 'Away PC' },

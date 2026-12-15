@@ -207,12 +207,13 @@ async function reconcileTopodTransaction(
       }
     }
   }
+  const fallbackIncumbent = await options.fallbackIncumbent?.(transaction.recordBefore)
   const recovery = await recoverTopodIncumbent(options, {
     transactionStartedAt: transaction.startedAt,
     launchedVersion: plan.launchedVersion,
-    incumbent: plan.activeVersion
-      ? await resolveTopodSlotIdentity(options, plan.activeVersion)
-      : ((await options.fallbackIncumbent?.()) ?? null),
+    incumbent:
+      fallbackIncumbent ??
+      (plan.activeVersion ? await resolveTopodSlotIdentity(options, plan.activeVersion) : null),
     restoreState: plan.restoreState,
     launchedFromState: plan.launchedFromState,
     candidateProcess:
@@ -223,7 +224,7 @@ async function reconcileTopodTransaction(
     : {
         outcome: 'recovered',
         resolution: 'restored-incumbent',
-        activeVersion: plan.activeVersion,
+        activeVersion: fallbackIncumbent ? null : plan.activeVersion,
         readiness: recovery.readiness
       }
 }

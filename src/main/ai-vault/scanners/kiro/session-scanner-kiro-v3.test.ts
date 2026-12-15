@@ -174,14 +174,14 @@ async function writeV2Session(cliDir: string, title = 'Kiro V2 title'): Promise<
 
 describe('Kiro CLI V2 untitled sessions', () => {
   it('falls back to the first user Prompt text when metadata has no title', async () => {
-    const metadataPath = await writeV2Session(await makeTempDir('orca-kiro-v2-untitled-'), '   ')
+    const metadataPath = await writeV2Session(await makeTempDir('topo-kiro-v2-untitled-'), '   ')
     const session = await parseKiroSessionFile(fileAt(metadataPath), 'darwin')
 
     expect(session?.title).toBe('V2 prompt')
   })
 
   it('reparses Kiro rows cached with the generated title once', async () => {
-    const root = await makeTempDir('orca-kiro-v2-title-repair-')
+    const root = await makeTempDir('topo-kiro-v2-title-repair-')
     const session = await parseKiroSessionFile(fileAt(await writeV2Session(root, '')), 'darwin')
     if (!session) {
       throw new Error('expected a parsed Kiro session')
@@ -221,7 +221,7 @@ describe('Kiro CLI V2 untitled sessions', () => {
   })
 
   it('rereads Kiro search rows titled with the generated title once', async () => {
-    const path = join(await makeTempDir('orca-kiro-search-title-repair-'), 'search.sqlite')
+    const path = join(await makeTempDir('topo-kiro-search-title-repair-'), 'search.sqlite')
     let db = openSessionSearchDatabase(path)
     try {
       const session = db.prepare(

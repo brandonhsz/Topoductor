@@ -85,7 +85,7 @@ export const BROWSER_PAGE_PROMPTS_RUNTIME_CAPABILITY = 'browser.page-prompts.v1'
 export const BROWSER_COOKIE_AGENT_APPROVAL_RUNTIME_CAPABILITY =
   'browser.cookie-agent-approval.v1' as const
 
-// Older sidecars reject streaming on the local Unix socket; orcad checks this before proxying browser.screencast.
+// Older sidecars reject streaming on the local Unix socket; topod checks this before proxying browser.screencast.
 export const BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY =
   'browser.screencast.local-stream.v1' as const
 

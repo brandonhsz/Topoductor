@@ -1,4 +1,5 @@
-import { app, net } from 'electron'
+import { app } from 'electron'
+import { mainSessionFetch } from '../../network/main-session-fetch'
 import type { ChangelogData } from '../../../shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
 import { resolveTopoCloudOrigin } from '../../../shared/network/topo-cloud-build-urls'
@@ -30,7 +31,7 @@ export async function fetchChangelog(
   incomingVersion: string,
   localVersion: string
 ): Promise<ChangelogData | null> {
-  const res = await net.fetch(
+  const res = await mainSessionFetch(
     `${resolveTopoCloudOrigin(process.env, app.isPackaged)}/whats-new/changelog.json`,
     {
       signal: AbortSignal.timeout(5000)

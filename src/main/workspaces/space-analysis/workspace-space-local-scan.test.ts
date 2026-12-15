@@ -55,7 +55,7 @@ async function topLevelSizes(root: string): Promise<Map<string, number>> {
 }
 
 async function createRoot(): Promise<string> {
-  const root = await mkdtemp(join(tmpdir(), 'orca-local-scan-'))
+  const root = await mkdtemp(join(tmpdir(), 'topo-local-scan-'))
   fixtures.push(root)
   return root
 }

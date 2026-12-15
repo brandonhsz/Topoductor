@@ -77,9 +77,9 @@ it('counts a preserved branch that shares a tag name as existing', async () => {
 })
 
 it('skips upstream when the PR branch has no tracking ref and sets it when it does', async () => {
-  const { repoPath, git, execGit } = createRealGitRepo('orca-pr-head-')
+  const { repoPath, git, execGit } = createRealGitRepo('topo-pr-head-')
   git('-c', 'user.name=t', '-c', 'user.email=t@t', 'commit', '--allow-empty', '-qm', 'init')
-  git('remote', 'add', 'origin', 'https://github.com/alice/orca.git')
+  git('remote', 'add', 'origin', 'https://github.com/alice/topo.git')
   git('branch', 'topic-2')
   const target = { remoteName: 'origin', branchName: 'topic' }
   const configure = () =>

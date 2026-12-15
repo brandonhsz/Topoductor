@@ -10,8 +10,7 @@ import {
 import { ORCHESTRATION_LEGACY_RUN_ID } from '../../../../../shared/orchestration/orchestration-rpc-contract'
 import type { OrchestrationCliCommand } from '../../workers/launch/orchestration-cli-command'
 import type { OrchestrationMailContent } from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
-import { isBackgroundWakeSender } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
+import { offersReplyHint } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
 import {
   formatReportFollowUpLine,
   type ReportFollowUpAction
@@ -28,18 +27,12 @@ const RecordedBotRequest = lazyZodSchema(() =>
     fromBotName: z.string().nullish(),
     fromPairedComputer: z.string().optional(),
     fromPairedServer: z.string().optional(),
-    fromComputer: z.string().nullish(),
-    purpose: z.string().optional(),
-    /** The request from another chat this one answers, when it is itself a handoff passing one on. */
-    answersRequest: z.string().optional()
+    fromComputer: z.string().nullish()
   })
 )
 
-function readBotRequestRecordById(
-  id: string,
-  peerMail: MessageFormattingOptions['peerMail']
-): ReturnType<typeof RecordedBotRequest.safeParse>['data'] | null {
-  const row = peerMail?.getBotRequest(id)
+function readBotRequestRecord(msg: MessageRow, peerMail: MessageFormattingOptions['peerMail']) {
+  const row = peerMail?.getBotRequest(msg.id)
   if (!row) {
     return null
   }
@@ -49,24 +42,6 @@ function readBotRequestRecordById(
   } catch {
     return null
   }
-}
-
-function readBotRequestRecord(msg: MessageRow, peerMail: MessageFormattingOptions['peerMail']) {
-  return readBotRequestRecordById(msg.id, peerMail)
-}
-
-/** The id a reply to this bot-request mail should target: the still-open question it answers, when
- *  this is a handoff passing one on; otherwise its own id. */
-function replyTargetId(
-  msg: MessageRow,
-  peerMail: MessageFormattingOptions['peerMail'],
-  record: ReturnType<typeof readBotRequestRecord>
-): string {
-  if (msg.type !== 'handoff' || !record?.answersRequest) {
-    return msg.id
-  }
-  const original = readBotRequestRecordById(record.answersRequest, peerMail)
-  return original?.purpose === 'question' ? record.answersRequest : msg.id
 }
 
 function pairedSenderOf(
@@ -197,17 +172,13 @@ export function formatMessageBannerWithContent(
 
   if (authority === 'current' && options.followUp) {
     lines.push(`[${formatReportFollowUpLine(options.followUp, options.cliCommand ?? 'topo')}]`)
-  } else if (
-    authority === 'current' &&
-    msg.from_handle !== BOT_ITEM_MAIL_SENDER &&
-    !isBackgroundWakeSender(msg.from_handle)
-  ) {
+  } else if (authority === 'current' && offersReplyHint(msg.from_handle)) {
     const explicitFrom =
       msg.to_handle.startsWith('run:') || msg.to_handle.startsWith('dispatch:')
         ? ''
         : ` --from ${msg.to_handle}`
     lines.push(
-      `[Reply: ${options.cliCommand ?? 'topo'} orchestration reply --id ${replyTargetId(msg, options.peerMail, botRequest)}${explicitFrom} --body '...']`
+      `[Reply: ${options.cliCommand ?? 'topo'} orchestration reply --id ${msg.id}${explicitFrom} --body '...']`
     )
   }
   if (authority === 'current' && options.reportItem) {

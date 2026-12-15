@@ -49,7 +49,6 @@ const SCRUBBED_ENV_KEYS = new Set([
   'XDG_STATE_HOME'
 ])
 
-// Skip darwin while Electron ships Node 24 without readOnly:true (0o555 dirs inside user-owned Topo.app break updates/uninstall).
 function resolveGenerationCommandPrefix(
   platform,
   arch,

@@ -220,7 +220,7 @@ describe('verify-release-required-assets', () => {
 
   it('skips a bridge carry-forward candidate with mismatched stable-arm64.yml in favor of an earlier valid release', async () => {
     const triple = makeArm64Triple('1.4.304')
-    const outDir = mkdtempSync(join(tmpdir(), 'orca-arm64-download-bridge-'))
+    const outDir = mkdtempSync(join(tmpdir(), 'topo-arm64-download-bridge-'))
     try {
       const mismatchedBytes = Buffer.concat([triple.manifestBytes, Buffer.from('\n')])
       const baseAssets = [

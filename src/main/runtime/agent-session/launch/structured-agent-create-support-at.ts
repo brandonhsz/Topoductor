@@ -7,8 +7,7 @@ import type { resolveHostStructuredAgentCreateSupport } from './structured-agent
 import { structuredAgentRuntimeMetadata } from '../installation/structured-agent-runtime-metadata'
 
 /** Whether a new chat of `agent` can start at `location`, in the folder `workspacePath` names.
- *  `requireInstalledChatProgram` is for launches with no chat tab to offer Topo's install;
- *  `requireChatToolIdentity`, for a chat that must run Topo commands as itself. */
+ *  `requireChatToolIdentity` is for a chat that must run Topo commands as itself. */
 export async function structuredAgentCreateSupportAt(
   input: Parameters<typeof resolveHostStructuredAgentCreateSupport>[0] & {
     location: AgentSessionExecutionLocation

@@ -107,22 +107,15 @@ it.each(process.platform === 'win32' ? ['Windows'] : ['POSIX', 'Windows'])(
     }
     const run = (op: string): string =>
       execFileSync(process.execPath, [script, op, dataDir, snapshotDir], { encoding: 'utf8' })
-    // awk must not rely on interval expressions (unsupported on some awks) or run at all (#65477).
-    const awkWithoutIntervals = `awk() {
-      case "$id_pattern" in *'{'*|*'}'*) return 2;; esac
-      command awk "$@"
-    };`
+    // Every POSIX answer must be the same on a distro without awk (#65477).
     const compare = (): boolean => {
       if (windows) {
         return topodSnapshotIsUnchanged(run('snapshot-compare'))
       }
       const command = compareTopodStateSnapshotCommand(host, dataDir, snapshotDir, baseDir())
-      const [withAwk, withoutIntervals, withoutAwk] = [
-        '',
-        awkWithoutIntervals,
-        WITHOUT_AWK_OR_PS
-      ].map((shadow) => topodSnapshotIsUnchanged(sh(`${shadow} ${command}`)))
-      expect(withoutIntervals).toBe(withAwk)
+      const [withAwk, withoutAwk] = ['', WITHOUT_AWK_OR_PS].map((shadow) =>
+        topodSnapshotIsUnchanged(sh(`${shadow} ${command}`))
+      )
       expect(withoutAwk).toBe(withAwk)
       return withAwk === true
     }

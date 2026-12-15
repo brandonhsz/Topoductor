@@ -13,11 +13,11 @@ function loadBuilderConfigWithEnv(overrides) {
   const configPath = require.resolve('../electron-builder.config.cjs')
   const saved = new Map()
   for (const key of [
-    'ORCA_WIN_HOURLY',
-    'ORCA_WIN_ADHOC',
-    'ORCA_HOURLY_BUILD_VERSION',
-    'ORCA_ADHOC_BUILD_VERSION',
-    'ORCA_WINDOWS_ARM64_BUILD'
+    'TOPO_WIN_HOURLY',
+    'TOPO_WIN_ADHOC',
+    'TOPO_HOURLY_BUILD_VERSION',
+    'TOPO_ADHOC_BUILD_VERSION',
+    'TOPO_WINDOWS_ARM64_BUILD'
   ]) {
     saved.set(key, process.env[key])
     delete process.env[key]
@@ -90,8 +90,8 @@ describe('Windows package architecture', () => {
     expect(publishers.includes(azureSubject.get('CN'))).toBe(true)
 
     for (const devEnv of [
-      { ORCA_WIN_HOURLY: '1', ORCA_HOURLY_BUILD_VERSION: '1.4.306-hourly.202612110100' },
-      { ORCA_WIN_ADHOC: '1', ORCA_ADHOC_BUILD_VERSION: '1.4.306-adhoc.20261211010000' }
+      { TOPO_WIN_HOURLY: '1', TOPO_HOURLY_BUILD_VERSION: '1.4.306-hourly.202612110100' },
+      { TOPO_WIN_ADHOC: '1', TOPO_ADHOC_BUILD_VERSION: '1.4.306-adhoc.20261211010000' }
     ]) {
       const devConfig = loadBuilderConfigWithEnv(devEnv)
       expect(devConfig.win.signtoolOptions.publisherName).toBeUndefined()

@@ -43,7 +43,7 @@ diff --git a/esm/vs/editor/contrib/gotoSymbol/browser/link/goToDefinitionAtPosit
 -        this.startFindDefinition(position);
 -    }
 -    async startFindDefinition(position) {
-+        // Orca: let providers avoid workspace searches on modifier keydown and mouse movement.
++        // Topo: let providers avoid workspace searches on modifier keydown and mouse movement.
 +        this.startFindDefinition(position, { isPreview: true });
 +    }
 +    async startFindDefinition(position, context) {
@@ -104,8 +104,8 @@ diff --git a/esm/vs/editor/common/model/textModelTokens.js b/esm/vs/editor/commo
 +            spliced ||= c.range.startLineNumber + eolCount !== c.range.endLineNumber;
              this.acceptChange(new LineRange(c.range.startLineNumber, c.range.endLineNumber + 1), eolCount + 1);
          }
-+        // Orca: let document-backed tokenizers mirror the event's line splices in one pass.
++        // Topo: let document-backed tokenizers mirror the event's line splices in one pass.
 +        if (spliced) {
-+            this.initialState?.orcaSpliceLines?.(changes);
++            this.initialState?.topoSpliceLines?.(changes);
 +        }
      }

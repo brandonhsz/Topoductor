@@ -407,7 +407,7 @@ async function main() {
   const outDir = getArg('--out-dir')
   const fromDir = getArg('--from-dir')
   const verifySourceDir = getArg('--verify-source-dir')
-  // Never default to GITHUB_REPOSITORY: forks or orca-private runs must not bake non-canonical URLs.
+  // Never default to GITHUB_REPOSITORY: forks or topo-private runs must not bake non-canonical URLs.
   const repo = getArg('--repo') || CANONICAL_RELEASE_REPO
   if (!bridgeTag || !outDir) {
     throw new Error(

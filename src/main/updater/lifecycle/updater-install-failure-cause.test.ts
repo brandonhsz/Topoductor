@@ -21,12 +21,12 @@ afterEach(() => {
 
 it('keeps an emoji that straddles the install failure cause cap whole', () => {
   // Pin the redacted identity so the host username or home cannot rewrite the fixture.
-  const homedir = '/home/orca-test-user'
+  const homedir = '/home/topo-test-user'
   vi.spyOn(os, 'homedir').mockReturnValue(homedir)
   vi.spyOn(os, 'userInfo').mockReturnValue({
     uid: 1000,
     gid: 1000,
-    username: 'orca-test-user',
+    username: 'topo-test-user',
     homedir,
     shell: null
   })
