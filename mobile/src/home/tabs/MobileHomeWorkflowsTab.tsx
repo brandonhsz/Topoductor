@@ -83,7 +83,7 @@ function WorkflowRunList(props: {
   const styles = useThemedStyles(homeSectionStylesSheet)
   const colors = useMobileColors()
   const { isWideLayout, contentMaxWidth } = useResponsiveLayout()
-  const tabTitle = useMobileHomeTabTitle({ refreshable: true })
+  const tabTitle = useMobileHomeTabTitle()
   const title = t('home.tabs.workflows', 'Workflows')
   const now = useNow(60_000, props.active)
   const [refreshing, setRefreshing] = useState(false)

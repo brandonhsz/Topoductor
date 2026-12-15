@@ -118,19 +118,30 @@ export function startPreProfilePairing(args: {
   deadline.arm(args.timeoutMs)
 
   let savedJournalId: string | null = null
+  // A host reply re-arms the connect deadline; once the desktop holds the phone, the approval one rules.
+  let awaitingApproval = false
+  const notifyAwaitingApproval = wait.approvalWaitNotifier({
+    deadline,
+    isDisposed: () => disposed
+  })
   const result = runPairing(
     args.offer,
     args.connectOptions,
     dependencies,
     clients,
     () => disposed,
+    () => {
+      if (!awaitingApproval) {
+        deadline.arm(args.timeoutMs)
+      }
+    },
     (journalId) => {
       savedJournalId = journalId
     },
-    wait.approvalWaitNotifier({
-      deadline,
-      isDisposed: () => disposed
-    })
+    (approval) => {
+      awaitingApproval = true
+      notifyAwaitingApproval(approval)
+    }
   )
     .catch((error: unknown) => {
       if (timedOut) {
@@ -160,6 +171,7 @@ async function runPairing(
   dependencies: Dependencies,
   clients: Set<PairingCandidateClient>,
   isDisposed: () => boolean,
+  onProgress: () => void,
   onJournalSaved: (journalId: string) => void,
   onAwaitingApproval: wait.AwaitingApprovalListener
 ): Promise<{ hostId: string }> {
@@ -239,6 +251,7 @@ async function runPairing(
     log
   })
   log('success', 'Pairing path selected', `winner: ${winner.path}`)
+  onProgress()
   assertPairingActive(isDisposed)
 
   if (!journal) {
@@ -268,6 +281,7 @@ async function runPairing(
     reqId: journal.metadata.installReqId,
     newResumeTokenHash: journal.metadata.pendingResumeTokenHash
   })
+  onProgress()
   if (isPairingRelayRpcUnavailable(provision)) {
     if (winner.path !== 'direct') {
       throw new Error('relay pairing RPC unavailable after relay path authentication')
@@ -291,6 +305,7 @@ async function runPairing(
   const endpointsReply = await relayPairingEndpointsRead.request(winner.client, {
     installReqId: journal.metadata.installReqId
   })
+  onProgress()
   const endpoints = relayPairingEndpointsRead.interpret(endpointsReply)
   assertCommittedInstall(endpoints.installStatus, installed)
   if (!endpoints.relay) {
