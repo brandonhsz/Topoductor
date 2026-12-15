@@ -27,7 +27,10 @@ import {
   type MobilePushDeliveryMode
 } from './mobile-push-delivery-policy'
 import type { PushUnregisterOutbox } from './push-unregister-outbox'
-import { PushUnregisterOutboxFlusher } from './push-unregister-outbox-flusher'
+import { deleteQueuedPushRegistration, drainPushUnregisterOutbox } from './push-outbox-drain'
+
+const OUTBOX_RETRY_BASE_MS = 30_000
+const OUTBOX_RETRY_MAX_MS = 10 * 60_000
 
 // A phone registers on its own paired 'mobile' row; a browser tab registers on the 'runtime' row
 // its own tunnel connection paired (the forked device key proving that tab), never the other's.
@@ -63,8 +66,11 @@ export class DesktopPushService {
   private readonly deliveryMode: MobilePushDeliveryMode
   private readonly registerThrottle: PushRegisterThrottle
   private readonly scheduleRetry: (run: () => void, delayMs: number) => void
-  private readonly outboxFlusher: PushUnregisterOutboxFlusher
   private unsubscribe: (() => void) | null = null
+  private flushLoop: Promise<void> | null = null
+  private flushRequested = false
+  private retryArmed = false
+  private retryDelayMs = OUTBOX_RETRY_BASE_MS
   private stopped = false
   private readonly deviceOperations = new Map<string, Promise<void>>()
 
@@ -94,15 +100,6 @@ export class DesktopPushService {
         // Why: a queued gateway delete must never hold the app open at quit.
         setTimeout(run, delayMs).unref?.()
       })
-    this.outboxFlusher = new PushUnregisterOutboxFlusher({
-      outbox: this.outbox,
-      client,
-      registry,
-      deviceOperations: this.deviceOperations,
-      isStopped: () => this.stopped,
-      scheduleRetry: this.scheduleRetry,
-      onDrainStart: () => this.badgeSync.request()
-    })
   }
 
   /** Returns null when the mobile runtime never came up, so there is nothing to push for. */
@@ -191,8 +188,10 @@ export class DesktopPushService {
     }
     // A stable gateway ID must not inherit a delete from an earlier registration.
     for (const item of this.outbox.pending().filter((entry) => entry.deviceId === input.deviceId)) {
-      if (!(await this.outboxFlusher.deleteQueued(item.reqId, item.registrationId))) {
-        this.outboxFlusher.scheduleRetry()
+      if (
+        !(await deleteQueuedPushRegistration(this.drainContext(), item.reqId, item.registrationId))
+      ) {
+        this.scheduleFlushRetry()
         return { registered: false, reason: 'gateway_unreachable' }
       }
     }
@@ -265,7 +264,54 @@ export class DesktopPushService {
   }
 
   /** Joining an in-flight drain still waits for the item this call queued. */
-  flushUnregisterOutbox(): Promise<void> {
-    return this.outboxFlusher.flush()
+  async flushUnregisterOutbox(): Promise<void> {
+    if (this.stopped) {
+      return
+    }
+    // Badges reach only a phone's newest row, so a removed row hands them to another one.
+    this.badgeSync.request()
+    this.flushRequested = true
+    this.flushLoop ??= this.runFlushLoop()
+    await this.flushLoop
+  }
+
+  private async runFlushLoop(): Promise<void> {
+    try {
+      while (this.flushRequested && !this.stopped) {
+        // Cleared before the pass, so a delete queued mid-drain earns another one.
+        this.flushRequested = false
+        if (await drainPushUnregisterOutbox(this.drainContext())) {
+          this.scheduleFlushRetry()
+        } else {
+          this.retryDelayMs = OUTBOX_RETRY_BASE_MS
+        }
+      }
+    } finally {
+      // Clear ownership before the runner settles, so a late request starts a new drain.
+      this.flushLoop = null
+    }
+  }
+
+  /** Returns true when the pass left behind an item the gateway may still accept. */
+  private drainContext() {
+    return {
+      registry: this.registry,
+      outbox: this.outbox,
+      client: this.client,
+      deviceOperations: this.deviceOperations
+    }
+  }
+
+  private scheduleFlushRetry(): void {
+    if (this.retryArmed || this.stopped) {
+      return
+    }
+    this.retryArmed = true
+    const delayMs = this.retryDelayMs
+    this.retryDelayMs = Math.min(delayMs * 2, OUTBOX_RETRY_MAX_MS)
+    this.scheduleRetry(() => {
+      this.retryArmed = false
+      void this.flushUnregisterOutbox()
+    }, delayMs)
   }
 }

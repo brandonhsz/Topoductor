@@ -168,6 +168,13 @@ import {
   WriteRequest
 } from './artifacts/artifacts-params'
 import {
+  AutomationQueueAdd,
+  AutomationQueueItemTarget,
+  AutomationQueueMove,
+  AutomationQueueStopFlow,
+  AutomationQueueTarget
+} from './automation-queue-params'
+import {
   AutomationCreate,
   AutomationId,
   AutomationList,
@@ -1512,6 +1519,13 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
+  'automation.queue.add': AutomationQueueAdd,
+  'automation.queue.list': AutomationQueueTarget,
+  'automation.queue.move': AutomationQueueMove,
+  'automation.queue.next': AutomationQueueTarget,
+  'automation.queue.remove': AutomationQueueItemTarget,
+  'automation.queue.status': AutomationQueueTarget,
+  'automation.queue.stopFlow': AutomationQueueStopFlow,
   'automation.runApprove': AutomationRunApprove,
   'automation.runCancel': AutomationRunCancel,
   'automation.runNow': AutomationRunNow,

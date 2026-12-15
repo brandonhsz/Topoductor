@@ -1,6 +1,7 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { TRIGGER_REPEATS_NOTE } from './automation-trigger-hints'
+import { AUTOMATION_QUEUE_COMMAND_SPECS } from './automation-queue'
 
 const THREAD_RESULTS_NOTE =
   '--results-to thread requires --runs-in new. Only Slack, GitHub or Linear events can start these automations. They cannot have a schedule.'
@@ -157,7 +158,8 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       ...AUTOMATION_PRECHECK_FLAGS,
       ...AUTOMATION_TARGET_FLAGS,
       ...AUTOMATION_SCHEDULE_FLAGS,
-      ...AUTOMATION_STATE_FLAGS
+      ...AUTOMATION_STATE_FLAGS,
+      'max-parallel-runs'
     ],
     booleanFlags: ['once', ...AUTOMATION_STATE_SWITCHES],
     positionalArgs: ['id'],
@@ -170,7 +172,8 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       "--agent, --model and --effort change a bot automation's own agent: --model or --effort alone keeps its agent and other choices; another --agent starts that agent on its defaults; --agent bot goes back to the bot's agent.",
       'Use --setup run|skip only for new-per-run automations. Omit it to preserve the saved setup choice.',
       'Omit --precheck to keep the saved precheck and its timeout; pass --precheck-timeout alone to retime the saved command, or --precheck "" to remove the precheck.',
-      'Omit --base-branch to keep the saved base branch; pass --base-branch= or --base-branch "" to go back to the repository default base (--base-branch= is safer on Windows PowerShell 5.1).'
+      'Omit --base-branch to keep the saved base branch; pass --base-branch= or --base-branch "" to go back to the repository default base (--base-branch= is safer on Windows PowerShell 5.1).',
+      'Use --max-parallel-runs <1-8> to skip scheduled checks (recorded as at capacity) while that many of its Harness flows or runs are active, including flows in workspaces created from its run workspaces; --max-parallel-runs none removes the limit, which is the default.'
     ],
     examples: [
       'topo automations edit 2f9e... --disabled',
@@ -179,7 +182,8 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'topo automations edit 2f9e... --on "slack.mentioned in=C0123ABCD" --on "slack.reaction in=C0123ABCD contains=:rocket:"',
       'topo automations edit 2f9e... --runs-in chat --results-to channel:C0123ABCD',
       'topo automations edit 2f9e... --runs-in chat:9b12... --results-to chat',
-      'topo automations edit 2f9e... --agent bot'
+      'topo automations edit 2f9e... --agent bot',
+      'topo automations edit 2f9e... --max-parallel-runs 2'
     ]
   },
   {
@@ -283,5 +287,6 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
       'Choices are matched without regard to case. Approval steps default to Approve / Reject, where Reject stops the run.'
     ],
     examples: ['topo automations approve 7c1d... --choice approve']
-  }
+  },
+  ...AUTOMATION_QUEUE_COMMAND_SPECS
 ]
