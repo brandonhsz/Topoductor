@@ -9,7 +9,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { usePluginPreviewRequestStore } from '@/store/plugins/navigation/plugin-preview-request'
 import { PluginPreviewCache } from './plugin-preview-cache'
 import { requestPluginInstallCounts } from '@/store/plugins/installation/plugin-install-counts'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   getTopoCloudTeamCapabilities,
   TOPO_CLOUD_TEAM_POLICY_FLAGS as flags
@@ -62,8 +62,13 @@ export function usePluginCatalog({
   const mountedRef = useRef(false)
   const requestRef = useRef(0)
   const [previewCache] = useState(createPluginPagePreviewCache)
+<<<<<<< HEAD
   const teamCapabilities = useAppStore((state) =>
     getTopoCloudTeamCapabilities(state.topoProfileAuthStatus)
+=======
+  const teamCapabilities = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+    getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)
+>>>>>>> upstream/main
   )
   const catalogPolicy = useMemo(() => {
     const policy = teamCapabilities?.teamPolicy

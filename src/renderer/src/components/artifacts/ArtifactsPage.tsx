@@ -1,8 +1,14 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
+<<<<<<< HEAD
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
+=======
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+>>>>>>> upstream/main
 import { ArtifactCollection } from './ArtifactCollection'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
@@ -41,16 +47,21 @@ function focusIfDropped(
 export default function ArtifactsPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = appStoreActions.closeArtifactsPage
+<<<<<<< HEAD
   const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
   const refreshAuth = appStoreActions.refreshCurrentTopoProfileAuth
+=======
+  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const refreshAuth = appStoreActions.refreshCurrentOrcaProfileAuth
+>>>>>>> upstream/main
   const openSettingsPage = appStoreActions.openSettingsPage
   const openSettingsTarget = appStoreActions.openSettingsTarget
   // Claim publishing is blocked only after settings load; sharing requires explicit capability opt-in.
   const publishingBlockedByTeam = useTopoTeamFeatureBlocked(
     TOPO_CLOUD_TEAM_POLICY_FLAGS.artifactSharing
   )
-  const publishingBlocked = useAppStore((state) =>
-    state.settings ? state.settings.artifactSharingEnabled !== true : false
+  const publishingBlocked = useAppStoreKey('settings', (settings) =>
+    settings ? settings.artifactSharingEnabled !== true : false
   )
   const [selectedSlug, setSelectedSlug] = useState<string | null>(null)
   const signedIn = authStatus?.state === 'connected'
@@ -99,7 +110,7 @@ export default function ArtifactsPage(): React.JSX.Element {
 
   useEffect(() => {
     function onKeyDown(event: KeyboardEvent): void {
-      if (event.key !== 'Escape' || event.defaultPrevented) {
+      if (event.key !== 'Escape' || event.defaultPrevented || isImeOwnedKeyboardEvent(event)) {
         return
       }
       const target = event.target

@@ -25,9 +25,13 @@ const PLAIN_CSS = ['src/renderer/*.css', 'src/shared/*.css']
 const VENDOR_CSS = [
   '@xterm/xterm/css/xterm.css',
   'katex/dist/katex.min.css',
+<<<<<<< HEAD
   'monaco-editor/min/vs/editor/editor.main.css',
   'pdfjs-dist/web/pdf_viewer.css',
   '@xyflow/react/dist/style.css'
+=======
+  'pdfjs-dist/web/pdf_viewer.css'
+>>>>>>> upstream/main
 ]
 // Accepted baseline findings. pdf.js's sheet stays loaded once the lazy ImageViewer first opens,
 // and these anchor on viewer-only widgets (#34312). Existing `[attr] *` rules in main.css

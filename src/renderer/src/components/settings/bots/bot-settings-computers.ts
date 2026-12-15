@@ -7,6 +7,7 @@ import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execut
 import { useTranslate } from '@/i18n/use-translate'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   readBotHostIds,
   readUpdateNeededBotHosts,
@@ -119,8 +120,16 @@ export function useBotSettingsAccounts(
   computers: readonly BotSettingsComputer[]
 ): BotSettingsAccount[] {
   const servers = computers.filter((computer) => !computer.local && computer.state === 'live')
+<<<<<<< HEAD
   const statuses = useBotHostTopoAccounts(servers.map((computer) => computer.hostId))
   const ownEmail = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.email ?? null)
+=======
+  const statuses = useBotHostOrcaAccounts(servers.map((computer) => computer.hostId))
+  const ownEmail = useAppStoreKey(
+    'orcaProfileAuthStatus',
+    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
+  )
+>>>>>>> upstream/main
   const own = computers.find((computer) => computer.local)
   const accounts = new Map<string | null, BotSettingsAccount>()
   if (own) {

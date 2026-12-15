@@ -10,7 +10,7 @@ import {
   DropdownMenuTrigger
 } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
@@ -66,11 +66,16 @@ function tooltipLabel(mode: ComputerAwakeMode, active: boolean, t: Translate = t
 
 export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
+<<<<<<< HEAD
   const blocked = useTopoTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const configuredMode = useAppStore((state) =>
+=======
+  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
+  const configuredMode = useAppStoreKey('settings', (settings) =>
+>>>>>>> upstream/main
     normalizeComputerAwakeMode(
-      state.settings?.computerAwakeMode,
-      state.settings?.keepComputerAwakeWhileAgentsRun
+      settings?.computerAwakeMode,
+      settings?.keepComputerAwakeWhileAgentsRun
     )
   )
   const updateSettings = appStoreActions.updateSettings

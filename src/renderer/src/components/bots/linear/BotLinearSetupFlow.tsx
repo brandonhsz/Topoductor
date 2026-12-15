@@ -46,7 +46,12 @@ import {
 } from './bot-linear-copy'
 import { LinkedPeople } from './LinearSetupParts'
 import { botLinearSetupStep, withLinearWorkspace } from './linear-setup-step'
+<<<<<<< HEAD
 import { TopoCloudSignInDialogBody, topoCloudSignInReason } from '../topo-cloud-sign-in'
+=======
+import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../orca-cloud-sign-in'
+import { copyLinkText } from '@/lib/clipboard/copy-link-text'
+>>>>>>> upstream/main
 
 export const LINEAR = { id: 'linear', Icon: LinearIcon } as const
 
@@ -334,11 +339,15 @@ export function BotLinearSetupFlow({
               {closeButton}
               <Button
                 variant="outline"
-                onClick={() => {
-                  void window.api.ui.writeClipboardText(step.installUrl).then(() => {
+                onClick={async () => {
+                  if (
+                    await copyLinkText(
+                      step.installUrl,
+                      t('bots.linear.setup.copied', 'Link copied.')
+                    )
+                  ) {
                     void awaitLinearChange(bot.hostId)
-                    toast.success(t('bots.linear.setup.copied', 'Link copied.'))
-                  })
+                  }
                 }}
               >
                 <Copy />

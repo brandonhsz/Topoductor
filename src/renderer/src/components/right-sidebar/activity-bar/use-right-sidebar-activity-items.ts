@@ -1,6 +1,7 @@
 import { useOriginalFolderProject } from '../folder-workspaces/use-original-folder-project'
 import { useMemo } from 'react'
 import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRepoById } from '@/store/repos/use-repository-catalog'
 import { isFolderRepo } from '../../../../../shared/repository/repo-kind'
 import { parseWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
@@ -104,8 +105,15 @@ export function useRightSidebarActivityItems({
       portsPanelHostForOwnerKey(getPortsPanelOwnerKey(s, activeWorktreeId))
     )
   )
+<<<<<<< HEAD
   const hasPairedServer = useAppStore((s) => (s.runtimeEnvironments?.length ?? 0) > 0)
   const pluginSystemEnabled = useAppStore((s) => s.settings?.pluginSystemEnabled === true)
+=======
+  const pluginSystemEnabled = useAppStoreKey(
+    'settings',
+    (settings) => settings?.pluginSystemEnabled === true
+  )
+>>>>>>> upstream/main
   const pluginPanels = usePluginPanels()
   const visiblePluginPanels = useMemo(
     () => (pluginSystemEnabled ? pluginPanels : []),

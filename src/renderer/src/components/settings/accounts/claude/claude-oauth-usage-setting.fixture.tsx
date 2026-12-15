@@ -1,12 +1,17 @@
 import { defineFixture } from '../../../../component-fixtures/component-fixture'
+<<<<<<< HEAD
 import { getDefaultSettings } from '../../../../../../shared/topo-profiles/constants'
 import { useAppStore } from '../../../../store'
+=======
+import { getDefaultSettings } from '../../../../../../shared/orca-profiles/constants'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+>>>>>>> upstream/main
 import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { ClaudeOAuthUsageSetting } from './claude-oauth-usage-setting'
 import { appStoreActions } from '@/store/actions'
 
 function UsageSettingFixture(): React.JSX.Element | null {
-  const settings = useAppStore((state) => state.settings)
+  const settings = useAppStoreKey('settings')
   const updateSettings = appStoreActions.updateSettings
   if (!settings) {
     return null

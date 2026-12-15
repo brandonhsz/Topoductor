@@ -165,6 +165,9 @@ export async function prepareRuntimePtySpawn(
     expectedWslDistro: ctx.expectedWslDistro,
     codexSelectionTarget: ctx.codexSelectionTarget,
     preAdopted: Boolean(ctx.preAdoptedStablePane),
+    reattachCandidate: Boolean(
+      ctx.callerRequestedSessionId !== undefined && args.isNewSession !== true
+    ),
     isDaemonHostSpawn: ctx.isDaemonHostSpawn,
     sessionId: ctx.sessionId,
     callerNamedSession: ctx.callerRequestedSessionId !== undefined,
@@ -198,7 +201,12 @@ export async function prepareRuntimePtySpawn(
   ctx.selectedCodexHomePath = hostEnv.selectedCodexHomePath
   ctx.codexResumeHomeSelected = hostEnv.codexResumeHomeSelected
   ctx.skipCodexHomeEnv = hostEnv.skipCodexHomeEnv
+<<<<<<< HEAD
   ctx.stripInheritedTopoCodexHome = hostEnv.stripInheritedTopoCodexHome
+=======
+  ctx.stripInheritedOrcaCodexHome = hostEnv.stripInheritedOrcaCodexHome
+  ctx.validateCodexResumeDispatch = hostEnv.validateCodexResumeDispatch
+>>>>>>> upstream/main
 
   return null
 }

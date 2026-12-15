@@ -8,6 +8,7 @@ import {
   showTopoYamlReviewInspectionError
 } from '@/runtime/repo-hooks/hook-script-confirmation'
 import { useAppStore } from '@/store/index'
+import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { searchKeywords } from '../../search/settings-search-keywords'
@@ -73,9 +74,15 @@ export function TopoYamlApprovalRow({
     },
     []
   )
+<<<<<<< HEAD:src/renderer/src/components/settings/repository/hooks/TopoYamlApprovalRow.tsx
   const repos = useAppStore((state) => state.repos)
   const projectGroups = useAppStore((state) => state.projectGroups)
   const repoTrust = useAppStore((state) => state.trustedTopoHooks[repoId])
+=======
+  const repos = useAppStoreKey('repos')
+  const projectGroups = useAppStoreKey('projectGroups')
+  const repoTrust = useAppStoreEntry('trustedOrcaHooks', repoId)
+>>>>>>> upstream/main:src/renderer/src/components/settings/repository/hooks/OrcaYamlApprovalRow.tsx
   // Why 'archive': folders require repo-wide trust for archive scripts, matching delete checks.
   const isApproved = useMemo(
     () =>

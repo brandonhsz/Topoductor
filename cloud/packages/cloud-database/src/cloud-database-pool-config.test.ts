@@ -12,14 +12,34 @@ describe('postgresPoolConfig', () => {
     })
 
     expect(config).toMatchObject({
+<<<<<<< HEAD
       connectionString: DATABASE_URL,
       application_name: 'topo-connector',
+=======
+      host: '127.0.0.1',
+      port: 5432,
+      database: 'orca_test',
+      user: 'user',
+      application_name: 'orca-connector',
+>>>>>>> upstream/main
       max: 10,
       connectionTimeoutMillis: 10_000,
       statement_timeout: 5_000,
       lock_timeout: 1_000,
       idle_in_transaction_session_timeout: 5_000
     })
+    expect(config.connectionString).toBeUndefined()
+    expect(config.options).toContain('idle_session_timeout=60000')
+  })
+
+  it('preserves URL options while appending idle_session_timeout on writable pools', () => {
+    const config = postgresPoolConfig({
+      service: 'push',
+      databaseUrl: `${DATABASE_URL}?options=-c%20search_path%3Dpublic`
+    })
+    expect(config.connectionString).toBeUndefined()
+    expect(config.options).toContain('-c search_path=public')
+    expect(config.options).toContain('-c idle_session_timeout=60000')
   })
 
   it('keeps an explicit connector poolMax (such as hooks) while applying the 10 s wait', () => {

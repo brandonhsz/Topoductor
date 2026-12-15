@@ -41,8 +41,15 @@ type TopodAccountServices = {
   listCodexSessionHomes: () => string[]
   attachToRuntime: (
     runtime: Pick<
+<<<<<<< HEAD:src/main/topod/account-launch/topod-account-services.ts
       TopoRuntimeService,
       'setAccountServices' | 'setCommitMessageAgentEnvironmentResolvers'
+=======
+      OrcaRuntimeService,
+      | 'setAccountServices'
+      | 'setCommitMessageAgentEnvironmentResolvers'
+      | 'getAutomaticSwitchRuntime'
+>>>>>>> upstream/main:src/main/orcad/account-launch/orcad-account-services.ts
     >
   ) => void
 }
@@ -79,9 +86,16 @@ export function createTopodAccountServices(args: {
   })
   const prepareClaudeAuth: PrepareClaudeAuth = (target) =>
     services.claudeRuntimeAuth.prepareForClaudeLaunch(target)
+  let attachedRuntime: Pick<OrcaRuntimeService, 'getAutomaticSwitchRuntime'> | null = null
   const resumeLaunch = createCodexSessionResumeLaunchPreparation({
     getRuntimeHome: () => codexRuntimeHome,
-    getSettings: () => store.getSettings()
+    getSettings: () => store.getSettings(),
+    getRateLimits: () => services.rateLimits,
+    advanceBlockedSelection: async (input) =>
+      (await attachedRuntime
+        ?.getAutomaticSwitchRuntime()
+        .adapters.get('codex')
+        ?.advanceBlockedSelectionForResume?.(input)) ?? false
   })
   return {
     prepareCodexHome,
@@ -116,6 +130,7 @@ export function createTopodAccountServices(args: {
     },
     listCodexSessionHomes: () => codexRuntimeHome.getHostCodexHomePathsForSessionDiscovery(),
     attachToRuntime: (runtime) => {
+      attachedRuntime = runtime
       runtime.setAccountServices({
         claudeAccounts: services.claudeAccounts,
         codexAccounts: services.codexAccounts,

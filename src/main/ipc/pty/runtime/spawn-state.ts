@@ -96,7 +96,12 @@ export type RuntimePtySpawnState = {
   /** The dropped resume owes the user a notice: the pane runs a fresh session. */
   codexResumeUnavailable: boolean
   skipCodexHomeEnv: boolean
+<<<<<<< HEAD
   stripInheritedTopoCodexHome: boolean
+=======
+  stripInheritedOrcaCodexHome: boolean
+  validateCodexResumeDispatch?: () => void
+>>>>>>> upstream/main
   spawnOptions: PtySpawnOptions
   provisionalPtySize: PtySpawnSizeSeed | undefined
   materializedPaneKey: string | null

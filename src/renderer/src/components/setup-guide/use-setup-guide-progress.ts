@@ -1,7 +1,13 @@
 import { useEffect, useMemo, useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store/index'
+<<<<<<< HEAD
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+>>>>>>> upstream/main
 import { isGitRepoKind } from '../../../../shared/repository/repo-kind'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import { getLocalPreflightContext } from '@/runtime/hosts/preflight/local-preflight-context'
@@ -52,25 +58,25 @@ export function useSetupGuideProgress(
   orchestrationSkillInstalled: boolean,
   browserUseSkillInstalled: boolean
 ): FeatureWallSetupProgress {
-  const settings = useAppStore((s) => s.settings)
-  const featureInteractions = useAppStore((s) => s.featureInteractions)
+  const settings = useAppStoreKey('settings')
+  const featureInteractions = useAppStoreKey('featureInteractions')
   const worktreesByRepo = useAppStore((s) => selectWorktreesByRepo(s))
-  const preflightStatus = useAppStore((s) => s.preflightStatus)
-  const preflightStatusChecked = useAppStore((s) => s.preflightStatusChecked)
-  const preflightStatusContextKey = useAppStore((s) => s.preflightStatusContextKey)
-  const preflightStatusError = useAppStore((s) => s.preflightStatusError)
-  const preflightStatusLoading = useAppStore((s) => s.preflightStatusLoading)
+  const preflightStatus = useAppStoreKey('preflightStatus')
+  const preflightStatusChecked = useAppStoreKey('preflightStatusChecked')
+  const preflightStatusContextKey = useAppStoreKey('preflightStatusContextKey')
+  const preflightStatusError = useAppStoreKey('preflightStatusError')
+  const preflightStatusLoading = useAppStoreKey('preflightStatusLoading')
   const refreshPreflightStatus = appStoreActions.refreshPreflightStatus
   const activeSkillRuntime = useOnboardingSkillRuntime()
-  const linearStatus = useAppStore((s) => s.linearStatus)
-  const linearStatusChecked = useAppStore((s) => s.linearStatusChecked)
-  const linearStatusContextKey = useAppStore((s) => s.linearStatusContextKey)
+  const linearStatus = useAppStoreKey('linearStatus')
+  const linearStatusChecked = useAppStoreKey('linearStatusChecked')
+  const linearStatusContextKey = useAppStoreKey('linearStatusContextKey')
   const checkLinearConnection = appStoreActions.checkLinearConnection
-  const jiraStatus = useAppStore((s) => s.jiraStatus)
-  const jiraStatusChecked = useAppStore((s) => s.jiraStatusChecked)
-  const jiraStatusContextKey = useAppStore((s) => s.jiraStatusContextKey)
+  const jiraStatus = useAppStoreKey('jiraStatus')
+  const jiraStatusChecked = useAppStoreKey('jiraStatusChecked')
+  const jiraStatusContextKey = useAppStoreKey('jiraStatusContextKey')
   const checkJiraConnection = appStoreActions.checkJiraConnection
-  const repos = useAppStore((s) => s.repos)
+  const repos = useAppStoreKey('repos')
   const expectedPreflightContextKey = useAppStore((s) =>
     localPreflightContextKey(getLocalPreflightContext(s))
   )

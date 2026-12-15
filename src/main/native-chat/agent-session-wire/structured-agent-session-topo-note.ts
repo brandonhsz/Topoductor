@@ -9,6 +9,7 @@ import {
   automaticSwitchMovedToSentence,
   automaticSwitchNoteClientMessageId
 } from '../../../shared/agent-session/journal/automatic-switch-note'
+import { usageLimitModelFamily } from '../../../shared/agent-session/failures/agent-session-usage-limit'
 import { automaticSwitchCutIdentity } from '../../providers/accounts/automatic-account-switch'
 import type {
   AutomaticAccountSwitchCut,
@@ -17,7 +18,9 @@ import type {
 import {
   automaticAccountSwitchOnwardMovedText,
   automaticAccountSwitchOnwardStoppedText,
-  automaticAccountSwitchReasonText
+  automaticAccountSwitchReasonText,
+  translateAutomaticSwitchText,
+  type AutomaticAccountSwitchSkipReason
 } from '../../providers/accounts/automatic-switch-reason'
 import type { StructuredAgentSessionHost } from './host/structured-agent-session-host'
 import { structuredAgentSessionConversationFence } from './host/structured-agent-session-provider-child'
@@ -37,7 +40,35 @@ export async function writeStructuredAgentSessionTopoNote(
   })
 }
 
+<<<<<<< HEAD:src/main/native-chat/agent-session-wire/structured-agent-session-topo-note.ts
 /** Writes one Topo switch notice per cut identity, revising in place only when text changes. */
+=======
+/** The reason a cut stays put, naming the model when it hit that model's own limit. */
+function reasonText(
+  reason: AutomaticAccountSwitchSkipReason,
+  label: string,
+  profiles: { from: string; to: string } | undefined,
+  cut: AutomaticAccountSwitchCut
+): string {
+  if (reason !== 'all-cooling-down' || cut.cut.window !== 'weeklyModel') {
+    return automaticAccountSwitchReasonText(reason, label, profiles)
+  }
+  const model = usageLimitModelFamily(cut.record?.options?.model)
+  return model
+    ? translateAutomaticSwitchText(
+        'accounts.automaticSwitchReason.allCoolingDownModel',
+        'All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.',
+        { agent: label, model }
+      )
+    : translateAutomaticSwitchText(
+        'accounts.automaticSwitchReason.allCoolingDownUnnamedModel',
+        "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
+        { agent: label }
+      )
+}
+
+/** Writes one Orca switch notice per cut identity, revising in place only when text changes. */
+>>>>>>> upstream/main:src/main/native-chat/agent-session-wire/structured-agent-session-orca-note.ts
 export function createAutomaticSwitchNoteWriter(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   isOpen: (id: string) => boolean,
@@ -124,7 +155,7 @@ export function createAutomaticSwitchNoteWriter(
           if (canWriteReason(cut)) {
             const text = onwardFrom
               ? automaticAccountSwitchOnwardStoppedText(onwardFrom, label)
-              : automaticAccountSwitchReasonText(reason, label, profiles)
+              : reasonText(reason, label, profiles, cut)
             const wrote = await write(cut.id, cut.cut, text, hop)
             if (onwardFrom || reason === 'stays-on-profile') {
               const key = noteKey(cut.id, cut.cut, hop)
@@ -149,7 +180,7 @@ export function createAutomaticSwitchNoteWriter(
         if (canWriteReason(cut)) {
           const text = onwardFrom
             ? automaticAccountSwitchOnwardStoppedText(onwardFrom, label)
-            : automaticAccountSwitchReasonText(reason, label, profiles)
+            : reasonText(reason, label, profiles, cut)
           const wrote = await write(cut.id, cut.cut, text, hop)
           if (onwardFrom || reason === 'stays-on-profile') {
             const key = noteKey(cut.id, cut.cut, hop)

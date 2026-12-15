@@ -1,8 +1,13 @@
 import { useId, useState } from 'react'
 import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
+<<<<<<< HEAD
 import { useAppStore } from '@/store/index'
 import { getTopoCloudTeamCapabilities } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { getOrcaCloudTeamCapabilities } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+>>>>>>> upstream/main
 import {
   AUTOMATIC_UPDATE_MODES,
   automaticUpdateSettingsForMode,
@@ -26,11 +31,18 @@ export function AutomaticUpdatesSetting({
   forceVisible = false
 }: { appVersion?: string | null; forceVisible?: boolean } = {}): React.JSX.Element {
   const t = useTranslate()
+<<<<<<< HEAD
   const mode = useAppStore((state) => resolveAutomaticUpdateMode(state.settings))
   const teamPolicy = useAppStore(
     (state) => getTopoCloudTeamCapabilities(state.topoProfileAuthStatus)?.teamPolicy
+=======
+  const mode = useAppStoreKey('settings', (settings) => resolveAutomaticUpdateMode(settings))
+  const teamPolicy = useAppStoreKey(
+    'orcaProfileAuthStatus',
+    (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
+>>>>>>> upstream/main
   )
-  const settingsLoaded = useAppStore((state) => state.settings !== null)
+  const settingsLoaded = useAppStoreKey('settings', (settings) => settings !== null)
   const updateSettings = appStoreActions.updateSettingsOrThrow
   const labelId = useId()
   const descriptionId = useId()

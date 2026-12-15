@@ -122,9 +122,16 @@ export async function activateBackendRuntime(
     createTopodProfileStateStartup(runtimeUserDataPath)
   )
   profileShutdown.store = profileStore
+<<<<<<< HEAD
   installTopodDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installTopodUsageService } = await import('../topod/host-runtime/topod-usage-service')
   const usageClients = installTopodUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+=======
+  await host.prepareFirstRunEducation?.(profileStore)
+  installOrcadDaemonProviderRelayRoute(daemonStartup, profileStore)
+  const { installOrcadUsageService } = await import('../orcad/host-runtime/orcad-usage-service')
+  const usageClients = installOrcadUsageService(profileStore, runtimeUserDataPath, registerCleanup)
+>>>>>>> upstream/main
   registerCleanup(() => worktreeRemovalLifetime.close())
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()

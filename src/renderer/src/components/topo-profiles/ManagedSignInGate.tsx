@@ -4,10 +4,17 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { SecuritySurface } from '@/components/ui/security-surface'
 import { useTranslate } from '@/i18n/use-translate'
+<<<<<<< HEAD:src/renderer/src/components/topo-profiles/ManagedSignInGate.tsx
 import { useAppStore } from '@/store/index'
 import type { TopoManagedAuthGateState } from '../../../../shared/topo-profiles/topo-managed-policy'
 import { isManagedAuthBlocked } from '../../../../shared/topo-profiles/topo-managed-auth-gate'
 import { TopoSignInButton, TopoSignInWaitNotice } from './TopoSignInProgress'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import type { OrcaManagedAuthGateState } from '../../../../shared/orca-profiles/orca-managed-policy'
+import { isManagedAuthBlocked } from '../../../../shared/orca-profiles/orca-managed-auth-gate'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from './OrcaSignInProgress'
+>>>>>>> upstream/main:src/renderer/src/components/orca-profiles/ManagedSignInGate.tsx
 import { ManagedSignInGateStatusError } from './ManagedSignInGateStatusError'
 import { appStoreActions } from '@/store/actions'
 import { managedPolicyErrorText } from './managed-policy-error-copy'
@@ -82,12 +89,21 @@ export function ManagedSignInGate({
   contained?: boolean
 } = {}): React.JSX.Element | null {
   const t = useTranslate()
+<<<<<<< HEAD:src/renderer/src/components/topo-profiles/ManagedSignInGate.tsx
   const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
   const authStatusError = useAppStore((state) => state.topoProfileAuthStatusError)
   const fetchAuthStatus = appStoreActions.fetchTopoProfileAuthStatus
   const refreshAuth = appStoreActions.refreshCurrentTopoProfileAuth
   const selectOrg = appStoreActions.selectTopoProfileOrg
   const signOut = appStoreActions.signOutCurrentTopoProfile
+=======
+  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
+  const authStatusError = useAppStoreKey('orcaProfileAuthStatusError')
+  const fetchAuthStatus = appStoreActions.fetchOrcaProfileAuthStatus
+  const refreshAuth = appStoreActions.refreshCurrentOrcaProfileAuth
+  const selectOrg = appStoreActions.selectOrcaProfileOrg
+  const signOut = appStoreActions.signOutCurrentOrcaProfile
+>>>>>>> upstream/main:src/renderer/src/components/orca-profiles/ManagedSignInGate.tsx
   const [retryingStatus, setRetryingStatus] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [switchingOrg, setSwitchingOrg] = useState(false)

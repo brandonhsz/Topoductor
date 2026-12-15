@@ -15,8 +15,13 @@ import {
   getWorkspaceSpaceWorktreeIdentity
 } from './workspace-space-delete-selection'
 import type { WorkspaceSpaceWorktree } from '../../../../../../shared/workspace-disk-space/workspace-space-types'
+<<<<<<< HEAD
 import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { useAppStore } from '@/store/index'
+=======
+import { ORCA_SIDEBAR_INPUTS_IS_MAIN } from '../../../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+>>>>>>> upstream/main
 import { getWorkspaceSpaceProgressLabel } from '../workspace-space-format'
 import type { useWorkspaceSpaceManagerBindings } from './use-workspace-space-manager-bindings'
 import type { useWorkspaceSpaceDecisionProjection } from '../decisions/use-workspace-space-decision-projection'
@@ -73,8 +78,15 @@ export function useWorkspaceSpaceManagerProjection(args: {
   )
 
   // Switch point: a visit counts as activity once terminals stop stamping Recent.
+<<<<<<< HEAD
   const lastVisitedAtByWorktreeId = useAppStore((s) =>
     TOPO_SIDEBAR_INPUTS_IS_MAIN ? s.lastVisitedAtByWorktreeId : undefined
+=======
+  const lastVisitedAtByWorktreeId = useAppStoreKey(
+    'lastVisitedAtByWorktreeId',
+    (lastVisitedAtByWorktreeId) =>
+      ORCA_SIDEBAR_INPUTS_IS_MAIN ? lastVisitedAtByWorktreeId : undefined
+>>>>>>> upstream/main
   )
   const rows = useMemo(
     () =>

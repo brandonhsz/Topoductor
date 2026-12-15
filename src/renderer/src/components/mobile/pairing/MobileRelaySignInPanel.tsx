@@ -1,6 +1,11 @@
 import { useTranslate } from '../../../i18n/use-translate'
+<<<<<<< HEAD
 import { useAppStore } from '../../../store/index'
 import { TopoSignInButton, TopoSignInWaitNotice } from '../../topo-profiles/TopoSignInProgress'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../orca-profiles/OrcaSignInProgress'
+>>>>>>> upstream/main
 
 export function MobileRelaySignInPanel({
   reconnectRequired
@@ -8,7 +13,13 @@ export function MobileRelaySignInPanel({
   reconnectRequired: boolean
 }): React.JSX.Element {
   const t = useTranslate()
+<<<<<<< HEAD
   const browserWaiting = useAppStore((state) => Boolean(state.topoProfileSignInProgress?.link))
+=======
+  const browserWaiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+    Boolean(orcaProfileSignInProgress?.link)
+  )
+>>>>>>> upstream/main
 
   return (
     <div

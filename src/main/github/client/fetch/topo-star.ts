@@ -45,8 +45,13 @@ async function runTopoStarredCheck(): Promise<boolean | null> {
   await acquire()
   try {
     const { stdout, stderr } = await ghExecFileAsync(
+<<<<<<< HEAD:src/main/github/client/fetch/topo-star.ts
       ['api', '--include', `user/starred/${TOPO_REPO}`],
       { encoding: 'utf-8', timeout: STAR_GH_TIMEOUT_MS }
+=======
+      ['api', '--include', `user/starred/${ORCA_REPO}`],
+      { encoding: 'utf-8', host: 'github.com', timeout: STAR_GH_TIMEOUT_MS }
+>>>>>>> upstream/main:src/main/github/client/fetch/orca-star.ts
     )
     noteRateLimitSpend('core', 1)
     const response = `${stdout ?? ''}\n${stderr ?? ''}`
@@ -74,6 +79,7 @@ export async function starTopo(): Promise<boolean> {
     await runAsDefaultWslCliUserAct(() =>
       ghExecFileAsync(['api', '-X', 'PUT', `user/starred/${TOPO_REPO}`], {
         encoding: 'utf-8',
+        host: 'github.com',
         timeout: STAR_GH_TIMEOUT_MS
       })
     )

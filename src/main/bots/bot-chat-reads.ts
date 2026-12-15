@@ -1,10 +1,19 @@
 // What bot background work reads from a bot's chats: bounded journal windows, never a whole chat.
+import type { AgentJournalSnapshot } from '../../shared/agent-session/journal/agent-session-journal-types'
+import { indexBotGroupTurnStretches } from '../../shared/bots/bot-group-journal'
 import type {
+<<<<<<< HEAD
   AgentJournalRenderItem,
   AgentJournalSnapshot
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { indexBotGroupJournal } from '../../shared/bots/bot-group'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
+=======
+  BotGroupTakesOver,
+  BotGroupTurnStretch
+} from '../../shared/bots/bot-group-turn-takeovers'
+import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+>>>>>>> upstream/main
 import { requireStructuredHost } from './bot-chat-session'
 import type { JournalOperationWindowAnchors } from '../native-chat/agent-session-journal/journal-domain-operation-window'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
@@ -22,8 +31,9 @@ export type BotChatReads = {
   turnItems: (
     sessionId: string,
     turns: readonly { operationId: string; workerDispatchIds?: readonly string[] }[],
-    signal?: AbortSignal
-  ) => Promise<Map<string, AgentJournalRenderItem[]>>
+    signal?: AbortSignal,
+    takesOver?: BotGroupTakesOver
+  ) => Promise<Map<string, BotGroupTurnStretch>>
 }
 
 /** A bot's chats as its turn ends read them, from the installed host; nothing before one is. */
@@ -57,11 +67,11 @@ export function botChatReads(runtime: TopoRuntimeService): BotChatReads {
   }
   return {
     messagesSince: (sessionId, since) => window(sessionId, { observedSince: since }),
-    turnItems: async (sessionId, turns, signal) => {
+    turnItems: async (sessionId, turns, signal, takesOver) => {
       if (turns.length === 0) {
         return new Map()
       }
-      const read = indexBotGroupJournal(
+      const read = indexBotGroupTurnStretches(
         await window(
           sessionId,
           {
@@ -70,7 +80,8 @@ export function botChatReads(runtime: TopoRuntimeService): BotChatReads {
             anchorsOnly: true
           },
           signal
-        )
+        ),
+        takesOver
       )
       return new Map(
         turns.map((turn) => [turn.operationId, read(turn.operationId, turn.workerDispatchIds)])

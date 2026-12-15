@@ -9,8 +9,13 @@ import {
   type PublicKnownRuntimeEnvironment
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { useTranslate } from '@/i18n/use-translate'
+<<<<<<< HEAD
 import { useBotHostTopoAccount, useBotHostTopoAccounts } from '@/lib/bot-host-topo-account'
 import { useAppStore } from '@/store'
+=======
+import { useBotHostOrcaAccount, useBotHostOrcaAccounts } from '@/lib/bot-host-orca-account'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+>>>>>>> upstream/main
 import {
   useWslHostServerFilesMissing,
   useWslHostsEnabled,
@@ -109,7 +114,8 @@ function ActiveMobileNotice(): React.JSX.Element | null {
   const enabled = useWslHostsEnabled()
   const serverFilesMissing = useWslHostServerFilesMissing()
   const active = enabled && !serverFilesMissing
-  const readyDistros = useAppStore(
+  const readyDistros = useAppStoreFields(
+    ['runtimeEnvironments', 'wslHostStatuses'],
     useShallow((s) =>
       active
         ? s.runtimeEnvironments.filter(

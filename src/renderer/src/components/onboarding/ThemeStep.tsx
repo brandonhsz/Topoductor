@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react'
+<<<<<<< HEAD
 import { Settings2 } from 'lucide-react'
 import { Trans } from 'react-i18next'
+=======
+import { ExternalLink } from 'lucide-react'
+>>>>>>> upstream/main
 import { toast } from 'sonner'
 import { track } from '@/diagnostics/telemetry/telemetry'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { GhosttyDiscoveryRow } from './GhosttyDiscoveryRow'
-import { i18n, translate } from '@/i18n/i18n'
+import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { ThemeSlotControl, useThemeLooks } from './ThemeLookGallery'
 import { ThemeLookCarousel } from './ThemeLookCarousel'
@@ -205,40 +209,44 @@ export function ThemeStep({
   }
 
   return (
-    <div className="space-y-5">
-      <section className="space-y-2.5">
-        <ThemeSectionHeading
-          title={t('components.onboarding.theme.looks.colorMode', 'Color mode')}
+    <div className="space-y-6">
+      <div className="space-y-3">
+        <ThemeLookCarousel
+          looks={looks[base]}
+          selectedId={selected[base]}
+          onPick={pickLook}
+          ariaLabel={
+            base === 'dark'
+              ? t('components.onboarding.theme.looks.darkLooks', 'Dark looks')
+              : t('components.onboarding.theme.looks.lightLooks', 'Light looks')
+          }
+          header={
+            <ThemeModeControl
+              value={theme}
+              onChange={(id) => {
+                setSystemSlot(null)
+                applyOnboardingThemeSelection(id, onThemeChange, updateSettings)
+              }}
+            />
+          }
+          trailingHeader={
+            theme === 'system' ? (
+              <ThemeSlotControl value={base} osBase={osBase} onChange={setSystemSlot} />
+            ) : undefined
+          }
         />
-        <ThemeModeControl
-          value={theme}
-          onChange={(id) => {
-            setSystemSlot(null)
-            applyOnboardingThemeSelection(id, onThemeChange, updateSettings)
-          }}
-        />
-      </section>
 
-      <ThemeLookCarousel
-        looks={looks[base]}
-        selectedId={selected[base]}
-        onPick={pickLook}
-        ariaLabel={
-          base === 'dark'
-            ? t('components.onboarding.theme.looks.darkLooks', 'Dark looks')
-            : t('components.onboarding.theme.looks.lightLooks', 'Light looks')
-        }
-        header={
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <ThemeSectionHeading title={t('components.onboarding.theme.looks.themes', 'Theme')} />
-            {theme === 'system' && (
-              <div className="w-60 shrink-0">
-                <ThemeSlotControl value={base} osBase={osBase} onChange={setSystemSlot} />
-              </div>
-            )}
-          </div>
-        }
-      />
+        <div className="px-0.5">
+          <button
+            type="button"
+            className="inline-flex items-center gap-1 rounded-sm text-xs text-muted-foreground outline-none transition-colors hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none"
+            onClick={openThemePluginDirectory}
+          >
+            {t('components.onboarding.theme.looks.browseThemePlugins', 'Browse theme plugins')}
+            <ExternalLink className="size-3" />
+          </button>
+        </div>
+      </div>
 
       <GhosttyDiscoveryRow
         discovery={discovery}
@@ -246,6 +254,7 @@ export function ThemeStep({
         disabled={!settings}
         onImport={importGhostty}
       />
+<<<<<<< HEAD
 
       <div className="space-y-1.5 px-1 text-[12px] text-muted-foreground">
         <div className="flex items-center gap-2">
@@ -262,6 +271,8 @@ export function ThemeStep({
           </span>
         </div>
       </div>
+=======
+>>>>>>> upstream/main
     </div>
   )
 }
@@ -307,8 +318,4 @@ function humanFields(diff: Partial<GlobalSettings>): string[] {
     }
   ]
   return groups.filter(({ keys }) => keys.some((k) => k in diff)).map(({ label }) => label)
-}
-
-function ThemeSectionHeading({ title }: { title: string }): React.JSX.Element {
-  return <h3 className="text-sm font-medium text-foreground">{title}</h3>
 }

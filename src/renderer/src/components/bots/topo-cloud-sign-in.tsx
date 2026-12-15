@@ -8,7 +8,7 @@ import { DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/co
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { useTopoCloudSignedOut } from './topo-cloud-signed-out'
 import { appStoreActions } from '@/store/actions'
@@ -28,8 +28,15 @@ function useSignInThen(
   onSignedIn?: () => unknown,
   onSignInStart?: (attempt: Promise<void>) => void
 ): { start: () => void; busy: boolean } {
+<<<<<<< HEAD:src/renderer/src/components/bots/topo-cloud-sign-in.tsx
   const connect = appStoreActions.connectCurrentTopoProfile
   const signingIn = useAppStore((state) => Boolean(state.topoProfileSignInProgress))
+=======
+  const connect = appStoreActions.connectCurrentOrcaProfile
+  const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+    Boolean(orcaProfileSignInProgress)
+  )
+>>>>>>> upstream/main:src/renderer/src/components/bots/orca-cloud-sign-in.tsx
   const [pending, setPending] = useState(false)
   const start = (): void => {
     const attempt = whileBusy(setPending, async () => {
@@ -212,7 +219,13 @@ export function TopoCloudSignInLine({
   className?: string
 }): React.JSX.Element {
   const { start, busy } = useSignInThen(onSignedIn)
+<<<<<<< HEAD:src/renderer/src/components/bots/topo-cloud-sign-in.tsx
   const waiting = useAppStore((state) => Boolean(state.topoProfileSignInProgress?.link))
+=======
+  const waiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+    Boolean(orcaProfileSignInProgress?.link)
+  )
+>>>>>>> upstream/main:src/renderer/src/components/bots/orca-cloud-sign-in.tsx
   if (waiting) {
     return <TopoSignInWaitNotice className={className} />
   }

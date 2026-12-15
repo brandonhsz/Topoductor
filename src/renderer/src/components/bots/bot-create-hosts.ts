@@ -6,7 +6,7 @@ import { translateHostDisplayLabel } from '@/runtime/hosts/display/execution-hos
 import { runtimeHostConnectionStateForEntry } from '@/runtime/hosts/connections/runtime-host-connection-state'
 import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useAppStore } from '@/store'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type { AppState } from '@/store/types'
 import type { RuntimeStatuses } from '@/store/slices/runtime-status/views/runtime-status-owner'
 import { BOTS_CREATE_RUNTIME_CAPABILITY } from '../../../../shared/bot-runtime-capabilities'
@@ -185,8 +185,9 @@ export function useBotCreateHost(
   initialHostId?: ExecutionHostId,
   offerHost?: BotCreateHost
 ): BotCreateHostChoice {
-  const runtimeEnvironments = useAppStore((s) => s.runtimeEnvironments)
+  const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
+<<<<<<< HEAD
   const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
   const wslHostStatuses = useAppStore((s) => s.wslHostStatuses)
   const settings = useAppStore((s) => s.settings?.hostSettingOverrides)
@@ -194,6 +195,13 @@ export function useBotCreateHost(
     s.topoProfileAuthStatus?.state === 'connected'
       ? s.topoProfileAuthStatus.cloud?.email
       : undefined
+=======
+  const sshTargetLabels = useAppStoreKey('sshTargetLabels')
+  const wslHostStatuses = useAppStoreKey('wslHostStatuses')
+  const settings = useAppStoreKey('settings', (settings) => settings?.hostSettingOverrides)
+  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+    orcaProfileAuthStatus?.state === 'connected' ? orcaProfileAuthStatus.cloud?.email : undefined
+>>>>>>> upstream/main
   )
   const onlyKey = only?.join('\n')
   const t = useTranslate()

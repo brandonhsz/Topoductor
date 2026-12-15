@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
+<<<<<<< HEAD
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
+=======
+import { botQueueFollowUps } from '../../../../../shared/bots/bot-follow-up-behavior'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
+>>>>>>> upstream/main
 import { useTranslate } from '@/i18n/use-translate'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'
@@ -69,6 +74,19 @@ export function BotsSettingsPane({
             checked={!settings.skipBotAgentSwitchConfirm}
             onChange={() =>
               updateSettings({ skipBotAgentSwitchConfirm: !settings.skipBotAgentSwitchConfirm })
+            }
+          />
+        ) : null}
+        {enabled ? (
+          <SettingsSwitchRow
+            label={t('settings.bots.queueFollowUps', 'Queue follow-ups while a bot works')}
+            description={t(
+              'settings.bots.queueFollowUpsDescription',
+              'On, a message you send while a bot is working waits until it finishes. Off, the bot picks it up at its next step. Slack messages aren’t affected.'
+            )}
+            checked={botQueueFollowUps(settings)}
+            onChange={() =>
+              updateSettings({ botFollowUps: botQueueFollowUps(settings) ? 'steer' : 'queue' })
             }
           />
         ) : null}

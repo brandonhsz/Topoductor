@@ -47,8 +47,13 @@ export async function DocsHeader() {
             href={SITE_ORIGIN}
             className="flex items-center gap-2.5 text-white transition-opacity hover:opacity-80"
           >
+<<<<<<< HEAD
             <Image src="/docs/logo.svg" alt="" width={32} height={20} priority />
             <span className="text-[15px] font-semibold tracking-[-0.02em]">Topo</span>
+=======
+            <Image src="/docs/logo.svg" alt="" width={32} height={20} preload />
+            <span className="text-[15px] font-semibold tracking-[-0.02em]">Orca</span>
+>>>>>>> upstream/main
           </a>
 
           <nav className="hidden items-center gap-1 sm:flex" aria-label="Primary">

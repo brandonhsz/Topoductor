@@ -5,7 +5,7 @@ import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { cn } from '@/lib/class-names'
-import { useAppStore } from '../../store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 
 async function copySignInLink(link: string): Promise<void> {
@@ -29,8 +29,15 @@ export function TopoSignInButton({
   onConnected?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+<<<<<<< HEAD:src/renderer/src/components/topo-profiles/TopoSignInProgress.tsx
   const connect = appStoreActions.connectCurrentTopoProfile
   const signingIn = useAppStore((state) => Boolean(state.topoProfileSignInProgress))
+=======
+  const connect = appStoreActions.connectCurrentOrcaProfile
+  const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
+    Boolean(orcaProfileSignInProgress)
+  )
+>>>>>>> upstream/main:src/renderer/src/components/orca-profiles/OrcaSignInProgress.tsx
   const mountedRef = useMountedRef()
   return (
     <Button
@@ -65,7 +72,14 @@ export function TopoSignInWaitNotice({
   cancelLabel?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
+<<<<<<< HEAD:src/renderer/src/components/topo-profiles/TopoSignInProgress.tsx
   const link = useAppStore((state) => state.topoProfileSignInProgress?.link)
+=======
+  const link = useAppStoreKey(
+    'orcaProfileSignInProgress',
+    (orcaProfileSignInProgress) => orcaProfileSignInProgress?.link
+  )
+>>>>>>> upstream/main:src/renderer/src/components/orca-profiles/OrcaSignInProgress.tsx
   if (!link) {
     return null
   }

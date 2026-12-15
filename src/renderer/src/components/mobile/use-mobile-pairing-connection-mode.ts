@@ -1,8 +1,14 @@
 import { useState } from 'react'
+<<<<<<< HEAD
 import { useAppStore } from '@/store'
 import { canUseMobileRelay } from '../../../../shared/mobile-relay-availability'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
+>>>>>>> upstream/main
 import {
   nextMobilePairingConnectionMode,
   resolveMobilePairingConnectionMode,
@@ -14,9 +20,21 @@ export function useMobilePairingConnectionMode(): [
   MobilePairingConnectionMode,
   React.Dispatch<React.SetStateAction<MobilePairingConnectionMode>>
 ] {
+<<<<<<< HEAD
   const savedConnectionMode = useAppStore((s) => s.settings?.mobilePairingConnectionMode)
   const signedIn = useAppStore((s) => canUseMobileRelay(s.topoProfileAuthStatus))
   const relayBlocked = useTopoTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+=======
+  const savedConnectionMode = useAppStoreKey(
+    'settings',
+    (settings) => settings?.mobilePairingConnectionMode
+  )
+  const signedIn = useAppStoreKey(
+    'orcaProfileAuthStatus',
+    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
+  )
+  const relayBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.mobileRelay)
+>>>>>>> upstream/main
   const [connectionMode, setConnectionMode] = useState<MobilePairingConnectionMode>(() =>
     resolveMobilePairingConnectionMode(savedConnectionMode, { signedIn })
   )

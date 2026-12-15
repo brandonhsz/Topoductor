@@ -1,13 +1,18 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
+<<<<<<< HEAD
 import { useAppStore } from '@/store/index'
 import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
+>>>>>>> upstream/main
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { ChatNamingSetting } from './ChatNamingSetting'
 import { appStoreActions } from '@/store/actions'
 
 function ChatNamingPreview(): React.JSX.Element | null {
-  const settings = useAppStore((state) => state.settings)
+  const settings = useAppStoreKey('settings')
   const updateSettings = appStoreActions.updateSettings
   return settings ? (
     <ChatNamingSetting

@@ -9,9 +9,16 @@ import {
 import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActiveProjectSkillRuntime'
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
+<<<<<<< HEAD
 import '../../../../../../shared/topo-profiles/constants'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/topo-profiles/topo-cloud-team-policy'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
+=======
+import { useAppStoreKey } from '@/store/use-app-store-keys'
+import '../../../../../../shared/orca-profiles/constants'
+import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/orca-profiles/orca-cloud-team-policy'
+import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
+>>>>>>> upstream/main
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { BROWSER_FAMILY_LABELS } from '../../../../../../shared/browser/browser-family-labels'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
@@ -65,12 +72,18 @@ function BrowserUseSetupContent({
   onOpenComputerUse
 }: BrowserUseSetupProps): React.JSX.Element {
   const t = useTranslate()
+<<<<<<< HEAD
   const computerUseBlocked = useTopoTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.computerUse)
   const searchQuery = useAppStore((s) => s.settingsSearchQuery)
   const browserSessionProfiles = useAppStore((s) => s.browserSessionProfiles)
+=======
+  const computerUseBlocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.computerUse)
+  const searchQuery = useAppStoreKey('settingsSearchQuery')
+  const browserSessionProfiles = useAppStoreKey('browserSessionProfiles')
+>>>>>>> upstream/main
   const fetchBrowserSessionProfiles = appStoreActions.fetchBrowserSessionProfiles
-  const browserSessionImportState = useAppStore((s) => s.browserSessionImportState)
-  const settings = useAppStore((s) => s.settings)
+  const browserSessionImportState = useAppStoreKey('browserSessionImportState')
+  const settings = useAppStoreKey('settings')
   const updateSettings = appStoreActions.updateSettings
 
   const hostLabel = useAppStore((s) => selectExecutionHostDisplayLabel(s, hostId))

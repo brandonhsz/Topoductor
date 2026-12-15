@@ -1,15 +1,9 @@
 import '../../pty-subprocess/testing/mock-descendant-sweep'
-import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { mkdtempSync, rmSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
-import { DaemonPtyAdapter } from './daemon-pty-adapter'
-import { DaemonServer } from '../../server/daemon-server'
-import { getDaemonSocketPath } from '../../launch/daemon-spawner'
+import { expect, it, vi } from 'vitest'
 import { providerSnapshotLead } from '../../../runtime/terminal/output/provider-sequence-reconciliation'
-import type { DaemonFileLog } from '../../observability/daemon-file-log'
-import type { SubprocessHandle } from '../../sessions/session-subprocess-handle'
+import { registerDaemonPtyAdapterHarness } from '../testing/daemon-pty-adapter-harness.test-fixture'
 
+<<<<<<< HEAD
 function createMockSubprocess(): SubprocessHandle & { emitData: (data: string) => void } {
   let onData: ((data: string) => void) | undefined
   let onExit: ((code: number) => void) | undefined
@@ -65,12 +59,16 @@ afterEach(async () => {
   await server?.shutdown()
   rmSync(dir, { recursive: true, force: true })
 })
+=======
+const harness = registerDaemonPtyAdapterHarness('orca-reattach-overlay-cut-')
+>>>>>>> upstream/main
 
 it('cuts the live stream where the painted reattach snapshot ends, so no byte shows twice', async () => {
+  const { adapter } = harness
   const before = 'BEFORE_ATTACH\r\n'
   const during = 'LINE_DURING_OVERLAY\r\n'
   const { id } = await adapter.spawn({ cols: 80, rows: 24, sessionId: 'overlay-cut', cwd: '/tmp' })
-  lastSubprocess.emitData(before)
+  harness.subprocess.emitData(before)
   await vi.waitFor(async () => {
     expect((await adapter.getBufferSnapshot(id, { scrollbackRows: 24 }))?.seq).toBe(before.length)
   })
@@ -97,7 +95,7 @@ it('cuts the live stream where the painted reattach snapshot ends, so no byte sh
       Reflect.get(params, 'includeSnapshot') === true
     ) {
       injected = true
-      lastSubprocess.emitData(during)
+      harness.subprocess.emitData(during)
     }
     return request(method, params)
   })

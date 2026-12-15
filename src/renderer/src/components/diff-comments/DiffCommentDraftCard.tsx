@@ -93,27 +93,16 @@ export function DiffCommentDraftCard({
 
   const { attachDrop } = images
   const hasImageUpload = !!imageUploadAddress
-  const focusTextareaRef = useCallback(
+  const setTextareaRef = useCallback(
     (textarea: HTMLTextAreaElement | null): void => {
       if (hasImageUpload) {
         attachDrop(textarea)
       } else {
         textareaRef.current = textarea
       }
-      textarea?.focus()
     },
     [attachDrop, hasImageUpload]
   )
-
-  useEffect(() => {
-    const focusTextarea = (): void => textareaRef.current?.focus()
-    focusTextarea()
-    if (typeof requestAnimationFrame !== 'function') {
-      return
-    }
-    const frame = requestAnimationFrame(focusTextarea)
-    return () => cancelAnimationFrame(frame)
-  }, [])
 
   useLayoutEffect(() => {
     const card = cardRef.current
@@ -237,8 +226,13 @@ export function DiffCommentDraftCard({
 
         {/* Textarea */}
         <ImeTextarea
+<<<<<<< HEAD
           ref={focusTextareaRef}
           className="topo-diff-comment-popover-textarea"
+=======
+          ref={setTextareaRef}
+          className="orca-diff-comment-popover-textarea"
+>>>>>>> upstream/main
           placeholder={
             placeholder ??
             t('auto.components.diff.comments.DiffCommentPopover.f6c449191e', 'Add note for the AI')
