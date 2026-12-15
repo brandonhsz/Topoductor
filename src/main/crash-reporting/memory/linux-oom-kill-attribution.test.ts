@@ -15,7 +15,7 @@ import {
 } from './pre-gone-host-memory'
 
 const SCOPE = '/user.slice/user-1000.slice/user@1000.service/app.slice/orca.scope'
-const DAEMON_SCOPE = '/user.slice/user-1000.slice/user@1000.service/app.slice/orca-daemon-n1.scope'
+const DAEMON_SCOPE = '/user.slice/user-1000.slice/user@1000.service/app.slice/topo-daemon-n1.scope'
 const DAEMON_PID = 4242
 
 function fakeHost(state: {

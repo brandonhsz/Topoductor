@@ -401,7 +401,7 @@ describe('BOT_LARK_METHODS', () => {
   })
 
   it('auto-mints a live pairing code when unpaired and re-mints if the router code clears', async () => {
-    process.env.ORCA_TEST_LARK_CONNECTOR = '1'
+    process.env.TOPO_TEST_LARK_CONNECTOR = '1'
     await host.start()
 
     vi.spyOn(LarkRestClient.prototype, 'probeAccess').mockResolvedValue({
