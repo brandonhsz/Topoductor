@@ -1,3 +1,4 @@
+import { withTopoMcpPlugin, type ResolveTopoMcp } from './claude-topo-mcp-plugin'
 import {
   claudeHarnessLaunchOptions,
   withHarnessSystemPrompt,
@@ -88,10 +89,8 @@ export type ClaudeStructuredLaunchPartDeps = {
   attachmentDirectory?: string
   /** Omit version-gated flags when support cannot be checked. */
   cliFlags?: Pick<ClaudeCliFlagSupport, 'check'>
-  /** Topo-managed MCP servers for the chat's workspace, as a Claude plugin plus its secret env. */
-  resolveTopoMcp?: (
-    workspaceId: string
-  ) => Promise<{ pluginDir: string; env: Record<string, string> } | null>
+  /** Topo-managed MCP servers for the chat's workspace. */
+  resolveTopoMcp?: ResolveTopoMcp
   /** This host's setting for suggested next prompts, read at each spawn; absent means off. */
   promptSuggestions?: () => boolean
   /** Whether Claude wrote a transcript for this id; defaults to the transcript resolver. */
@@ -282,14 +281,7 @@ export function claudeStructuredLaunchPart(
           ...CLAUDE_STRUCTURED_BASE_OPTIONS,
           ...permission,
           ...discovery,
-          ...(topoMcp
-            ? {
-                plugins: [
-                  ...(discovery.plugins ?? []),
-                  { type: 'local' as const, path: topoMcp.pluginDir }
-                ]
-              }
-            : {}),
+          ...withTopoMcpPlugin(discovery.plugins, topoMcp),
           ...withHarnessSystemPrompt(
             await claudeBotSessionOptions(basis, linked.projects, delivered, flags),
             harness.append

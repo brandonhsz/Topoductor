@@ -25,7 +25,7 @@ import type { Worktree } from '../../../../../shared/worktree/types'
 import type { RuntimeEnvironmentSshBucket } from '../../../store/slices/ssh/runtime-environment-ssh'
 
 import type { AutomationTargetAvailability } from './automation-target-availability-types'
-import { projectHostSetupStateCopy } from '../runs/automation-run-error-copy'
+import { projectHostSetupStateCopy } from '../runs/project-host-setup-state-copy'
 
 type AutomationTargetAvailabilityArgs = {
   automation: Automation

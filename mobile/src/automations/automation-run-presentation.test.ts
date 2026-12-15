@@ -4,12 +4,11 @@ import { runsPageSchema } from './automation-reply-schema'
 import {
   automationRunErrorText,
   automationRunStatusLabel,
-  automationRunWaitText,
   runMatchesOutcome
 } from './automation-run-presentation'
+import { automationRunWaitText } from './automation-run-wait-text'
 import { savedRun } from './automation-run-fixture'
 import { automationRunFailure } from '../../../src/shared/automations/history/automation-run-failure-copy'
-import { automationRunErrorText } from './automation-run-presentation'
 import type { Translate } from '../i18n/mobile-i18n'
 
 const t: Translate = (_key, fallback) => fallback

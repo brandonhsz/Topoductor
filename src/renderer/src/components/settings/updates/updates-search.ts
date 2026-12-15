@@ -5,6 +5,7 @@ import { resolveAutomaticUpdateMode } from '../../../../../shared/updater/automa
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { getAutomaticUpdatesSettingCopy } from './automatic-updates-copy'
+import { getReleaseNotesSettingCopy } from './release-notes-setting-copy'
 import { getUpdateDelayDescription, getUpdateDelayTitle } from './update-delay-copy'
 
 export function isUpdateDelaySettingVisible(
@@ -101,3 +102,11 @@ export const getRemoteServerUpdatesSearchEntry = createLocalizedCatalog(
     ]
   })
 )
+
+export const getReleaseNotesSearchEntry = createLocalizedCatalog((): SettingsSearchEntry => ({
+  ...getReleaseNotesSettingCopy(),
+  keywords: [
+    ...translateSearchKeyword('settings.releaseNotes.keywordReleaseNotes', 'release notes'),
+    ...translateSearchKeyword('settings.releaseNotes.keywordChangelog', 'changelog')
+  ]
+}))

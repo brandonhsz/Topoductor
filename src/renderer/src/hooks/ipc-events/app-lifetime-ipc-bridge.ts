@@ -105,9 +105,6 @@ export function installAppLifetimeIpcEvents(): () => void {
   }
   const backgroundWakeDispatcher = createBackgroundSleepingAgentWakeDispatcher()
   unsubs.push(backgroundWakeDispatcher.dispose)
-  unsubs.push(
-    window.api.automations.onChanged((payload) => emitAutomationsChangedWindowEvent(payload))
-  )
   // This app's own runtime's bots; a paired server's arrive on its client-event stream.
   unsubs.push(
     window.api.botChanges.onChanged((scope) =>
@@ -123,6 +120,10 @@ export function installAppLifetimeIpcEvents(): () => void {
   }
   unsubs.push(installBotHostListing(useAppStore, isPairedWebClientWindow()))
   for (const stop of [
+    window.api.automations.onChanged((payload) => emitAutomationsChangedWindowEvent(payload)),
+    window.api.workspaceCleanup.onRunFinished((run) =>
+      emitWorkspaceCleanupRunFinishedWindowEvent({ environmentId: null, run })
+    ),
     window.api.runtime.onOrchestrationSessionWorkersChanged?.(({ sessionId }) =>
       noteOrchestrationSessionWorkersChanged(null, sessionId)
     ),
@@ -140,11 +141,6 @@ export function installAppLifetimeIpcEvents(): () => void {
       unsubs.push(stop)
     }
   }
-  unsubs.push(
-    window.api.workspaceCleanup.onRunFinished((run) =>
-      emitWorkspaceCleanupRunFinishedWindowEvent({ environmentId: null, run })
-    )
-  )
 
   const worktreeRuntime = createWorktreeEventRuntime(unsubs, isRuntimeEnvironmentActive)
   const statusApi = window.api.runtimeEnvironments

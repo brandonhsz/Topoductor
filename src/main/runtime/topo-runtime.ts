@@ -232,14 +232,11 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
   protected override getOwnershipWorkspaceRows = () => this.workspaceRows
   protected override getOwnershipPairedServerRows = () => this.pairedServerRows
 
-  private readonly structuredAgentAvailability = new LazyStructuredAgentAvailability(
-    () => this.store,
-    this
-  )
+  private readonly agentAvailability = new LazyStructuredAgentAvailability(() => this.store, this)
 
   /** Subscribe from first use; returns the release function. */
   subscribeStructuredAgentAvailability = (read: AvailabilityReader): (() => void) =>
-    this.structuredAgentAvailability.subscribe(read)
+    this.agentAvailability.subscribe(read)
 
   /** Whether a layout-owning window can show a tab before process creation. */
   canPublishAgentLaunchTab = (): boolean =>

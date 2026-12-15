@@ -10,10 +10,7 @@ import { cn } from '@/lib/class-names'
 import { BOTS_GROUP_KEY } from '../../../../shared/sidebar-list/sections/group-keys'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
 import type { BotWindowClaim } from '../../../../shared/window-ownership/window-claims'
-import {
-  folderWorkspaceKey,
-  getActiveSidebarWorkspaceId
-} from '../../../../shared/workspace/identity/workspace-scope'
+import { getActiveSidebarWorkspaceId } from '../../../../shared/workspace/identity/workspace-scope'
 import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
 import {
   botSidebarEntryKey,
@@ -36,10 +33,7 @@ import {
   LazyNewBotDialog
 } from './lazy-bot-dialogs'
 import { useBotPreviewFacts } from './BotCollapsedPreview'
-import {
-  botPreviewSignal,
-  summarizeBotPreview
-} from '../../../../shared/bots/bot-collapsed-preview'
+import { summarizeBotPreview } from '../../../../shared/bots/bot-collapsed-preview'
 import { BotSidebarSearchHost } from './BotSidebarSearch'
 import { useBotCollapseAll } from './use-bot-collapse-all'
 import { useBotSidebarSearch } from './use-bot-sidebar-search'
@@ -48,6 +42,7 @@ import { BotsRevealProvider } from './bots-sidebar-reveal-context'
 import { SidebarBotsEmptyState } from './SidebarBotsEmptyState'
 import { BotSidebarVirtualRows } from './BotSidebarVirtualRows'
 import { BotSidebarGrid } from './BotSidebarGrid'
+import { useBotSidebarAsleepIds } from './use-bot-sidebar-asleep-ids'
 import { botSidebarVirtualScrollers } from './bot-sidebar-virtual-scroll'
 import { useBotSidebarReorder } from './use-bot-sidebar-reorder'
 import { useBotSidebarSelection } from './use-bot-sidebar-selection'
@@ -151,29 +146,12 @@ export function SidebarBotsSection({
     () => new Map(savedFacts.map((fact) => [botSidebarEntryKey(fact.bot), fact.sortSignal])),
     [savedFacts]
   )
-  // Hide sleeping bots keeps the open bot and any popped-out bot (it is open in another window, §4.1).
-  const asleepIds = useMemo(
-    () =>
-      new Set(
-        savedFacts
-          .filter(
-            (fact) =>
-              botPreviewSignal(fact) === null &&
-              !poppedOutEntryKeys.has(botSidebarEntryKey(fact.bot)) &&
-              activeBotMatchWorkspaceId !== folderWorkspaceKey(fact.home.id) &&
-              !homeWorkersByHostIdentity
-                .get(getFolderWorkspaceHostIdentity(fact.home))
-                ?.workers.some((worker) => worker.id === activeWorkspaceId)
-          )
-          .map((fact) => botSidebarEntryKey(fact.bot))
-      ),
-    [
-      savedFacts,
-      poppedOutEntryKeys,
-      activeWorkspaceId,
-      activeBotMatchWorkspaceId,
-      homeWorkersByHostIdentity
-    ]
+  const asleepIds = useBotSidebarAsleepIds(
+    savedFacts,
+    homeWorkersByHostIdentity,
+    poppedOutEntryKeys,
+    activeWorkspaceId,
+    activeBotMatchWorkspaceId
   )
   const entries = useBotSidebarArrangement(
     savedEntries,
@@ -199,7 +177,6 @@ export function SidebarBotsSection({
   const windowDrag = !searchOpen && Boolean(window.api?.ownership?.dropTarget)
   // Only the saved order can be dragged, as for workspaces.
   const gridLayout = useAppStore((s) => s.botSidebarView.layout === 'grid')
-  const setBotSidebarView = useAppStore((s) => s.setBotSidebarView)
   const draggable =
     useAppStore((s) => s.botSidebarView.sortBy === 'manual') && !searchOpen && !gridLayout
   // The first-bot card (whose Skip turns bots off) waits until every host has answered this session
@@ -342,7 +319,7 @@ export function SidebarBotsSection({
                 onOpenBot={onOpenBot}
                 // Rename edits inline on the row, so it goes back to the list for it.
                 onRenameBot={(entryKey) => {
-                  setBotSidebarView({ layout: 'list' })
+                  appStoreActions.setBotSidebarView({ layout: 'list' })
                   setPendingRenameKey(entryKey)
                 }}
                 onManageMembers={setEditingGroup}

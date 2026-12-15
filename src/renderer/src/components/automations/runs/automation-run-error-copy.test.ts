@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { setRendererUiLanguage } from '@/i18n/i18n'
-import { projectHostSetupStateCopy } from './automation-run-error-copy'
+import { projectHostSetupStateCopy } from './project-host-setup-state-copy'
 
 describe('projectHostSetupStateCopy', () => {
   afterEach(async () => {

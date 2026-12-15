@@ -291,8 +291,8 @@ describe('useMobileStructuredHarnessSwitch', () => {
     )
     const wrap = (pickedAgent?: { agent: string; permissionMode?: string }) =>
       createElement(QueryClientProvider, { client: qc }, createElement(Cmd, { pickedAgent }))
-    let r: ReactTestRenderer | null = null
-    await act(async () => void (r = create(wrap())))
+    const rendered: ReactTestRenderer[] = []
+    await act(async () => void rendered.push(create(wrap())))
     await act(async () => setOpen(true))
     expect(sendRequest.mock.calls[0]?.slice(0, 2)).toEqual([
       'agentSession.commands',
@@ -300,12 +300,12 @@ describe('useMobileStructuredHarnessSwitch', () => {
     ])
     sendRequest.mockClear()
     const picked = { agent: 'codex', permissionMode: 'accept-edits' }
-    await act(async () => void r?.update(wrap(picked)))
+    await act(async () => void rendered[0]?.update(wrap(picked)))
     expect(sendRequest.mock.calls[0]?.slice(0, 2)).toEqual([
       'agentSession.commands',
       { sessionId: 's1', pickedAgent: picked }
     ])
-    act(() => r?.unmount())
+    act(() => rendered[0]?.unmount())
   })
 
   it('reports unavailable reasons and keeps storedTabChatTranscriptIdentity agent-invariant', () => {

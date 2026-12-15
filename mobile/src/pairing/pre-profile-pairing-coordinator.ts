@@ -118,30 +118,18 @@ export function startPreProfilePairing(args: {
   deadline.arm(args.timeoutMs)
 
   let savedJournalId: string | null = null
-  // A host reply re-arms the connect deadline; once the desktop holds the phone, the approval one rules.
-  let awaitingApproval = false
-  const notifyAwaitingApproval = wait.approvalWaitNotifier({
-    deadline,
-    isDisposed: () => disposed
-  })
+  const hooks = wait.pairingDeadlineHooks(deadline, args.timeoutMs, () => disposed)
   const result = runPairing(
     args.offer,
     args.connectOptions,
     dependencies,
     clients,
     () => disposed,
-    () => {
-      if (!awaitingApproval) {
-        deadline.arm(args.timeoutMs)
-      }
-    },
+    hooks.onProgress,
     (journalId) => {
       savedJournalId = journalId
     },
-    (approval) => {
-      awaitingApproval = true
-      notifyAwaitingApproval(approval)
-    }
+    hooks.onAwaitingApproval
   )
     .catch((error: unknown) => {
       if (timedOut) {

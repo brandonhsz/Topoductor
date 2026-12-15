@@ -20,12 +20,9 @@ import { nativeChatMarkdownImageSources } from '../../markdown/native-chat-markd
 import { NATIVE_CHAT_SUBAGENT_HEAD_PX } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
 import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
-import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
-import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
 import { isImageOperation } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image'
-import type { NativeChatTurnClaudeArtifact } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
 import {
   nativeChatRowRendersProse,
   nativeChatRowSpeaksOrActs
@@ -51,6 +48,7 @@ import { markNativeChatTurnBarJoins } from './native-chat-turn-bar-joins'
 import { nativeChatBotIntroTurn, nativeChatShownRows } from './native-chat-quiet-turn-rows'
 import { nativeChatUndrawnAnswerSlots } from './native-chat-undrawn-quiet-answers'
 import type { Translate } from '../../../../i18n/use-translate'
+import type { NativeChatTurnEndCards } from './native-chat-turn-end-cards'
 
 export type NativeChatTranscriptSlot = NativeChatMessageSlot | NativeChatSubagentHeadSlot
 
@@ -103,11 +101,6 @@ export type NativeChatMessageSlot = {
   endsResponse?: boolean
   /** This response is the newest one in the conversation. */
   latestResponse?: boolean
-  turnDiff: NativeChatTurnDiff | undefined
-  /** Pull requests this row's turn opened, drawn after it. */
-  openedPullRequests?: readonly NativeChatOpenedPullRequest[]
-  /** Claude artifacts this row's turn published, drawn after it. */
-  claudeArtifacts?: readonly NativeChatTurnClaudeArtifact[]
   estimatedHeight: number
   /** Members of an unbroken work run, with message as its head. */
   workRun?: readonly NativeChatMessage[]
@@ -115,7 +108,8 @@ export type NativeChatMessageSlot = {
   itemNotes?: readonly NativeChatMessage[]
   /** Opens on an activity row right below the slot before's: drawn 4 px below it, not a row gap below. */
   followsActivity?: boolean
-} & BotChatSlotFields
+} & BotChatSlotFields &
+  NativeChatTurnEndCards
 
 const NO_SUBAGENT_HEADS: readonly NativeChatSubagentHead[] = []
 

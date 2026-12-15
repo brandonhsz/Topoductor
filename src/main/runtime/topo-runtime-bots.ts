@@ -43,7 +43,7 @@ import { runtimeBotWorkerNotices } from '../bots/runtime-bot-worker-notices'
 import { botItemOfReport } from '../bots/bot-item-report-fact'
 import { botItemOwnerOfMail } from '../bots/bot-item-owner-admission'
 import { UnsettledBotSessions } from '../bots/bot-unsettled-sessions'
-import * as botProjectSessionContext from '../bots/bot-project-session-context'
+import * as botMcpScopes from '../bots/bot-project-session-context'
 
 export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
   /** Set at construction (topod: as its account installs); a profile switch publishes another
@@ -67,9 +67,12 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
   imessageHost: IMessageHost | null = null
 
   private readonly botWriteListeners = new Set<() => void>()
-  private lastProjectBoundBotMcpScopes: botProjectSessionContext.ProjectBoundBotMcpScopesSnapshot | null =
-    null
+  private lastProjectBoundBotMcpScopes: botMcpScopes.ProjectBoundBotMcpScopesSnapshot | null = null
   readonly unsettledBotSessions = new UnsettledBotSessions()
+
+  private snapshotBotMcpScopes() {
+    return botMcpScopes.snapshotProjectBoundBotMcpScopes(this.bots.list(), this.store ?? undefined)
+  }
 
   override beforeEditorSave(path: string): Promise<((saved: string) => void) | null> {
     return botMemoryEditorSave(path, {
@@ -314,10 +317,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
       this.lastProjectBoundBotMcpScopes = null
       return
     }
-    this.lastProjectBoundBotMcpScopes = botProjectSessionContext.snapshotProjectBoundBotMcpScopes(
-      this.bots.list(),
-      this.store ?? undefined
-    )
+    this.lastProjectBoundBotMcpScopes = this.snapshotBotMcpScopes()
   }
 
   /** Project/repo catalog changes can shift a project-bound bot's MCP workspace key and checklist exclusions. */
@@ -326,12 +326,11 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
       this.lastProjectBoundBotMcpScopes = null
       return
     }
-    const next = botProjectSessionContext.snapshotProjectBoundBotMcpScopes(
-      this.bots.list(),
-      this.store ?? undefined
+    const next = this.snapshotBotMcpScopes()
+    const { changedBotIds, homeKeysChanged } = botMcpScopes.diffProjectBoundBotMcpScopes(
+      this.lastProjectBoundBotMcpScopes,
+      next
     )
-    const { changedBotIds, homeKeysChanged } =
-      botProjectSessionContext.diffProjectBoundBotMcpScopes(this.lastProjectBoundBotMcpScopes, next)
     this.lastProjectBoundBotMcpScopes = next
     if (homeKeysChanged) {
       this.notifyMcpServersChanged()

@@ -242,7 +242,7 @@ describe('freeze-windows-legacy-manifests', () => {
         bridgeTag: 'v1.4.310',
         installerName: 'topo-windows-setup.exe'
       })
-    ).toThrow(/stablyai\/topo/)
+    ).toThrow(/stablyai\/orca/)
 
     expect(() => assertBridgeClientRef(process.cwd())).not.toThrow()
 

@@ -1,4 +1,3 @@
-import { getReleaseNotesSettingCopy } from '../updates/release-notes-setting-copy'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
 import { getGeneralSubPageTitle } from './general-sub-pages'
@@ -14,6 +13,7 @@ import { getGeneralFanSearchEntries } from './general-fan-search'
 import {
   getAutomaticUpdatesSearchEntry,
   getCheckForUpdatesSearchEntry,
+  getReleaseNotesSearchEntry,
   getRemoteServerUpdatesSearchEntry,
   getUpdateDelaySearchEntry
 } from '../updates/updates-search'
@@ -216,20 +216,7 @@ export function getGeneralUpdateSearchEntries(
   const includeRemoteServerUpdates = options.includeRemoteServerUpdates === true
   return [
     ...(includeAutomaticUpdates ? [getAutomaticUpdatesSearchEntry()] : []),
-    ...(isWebClientLocation()
-      ? []
-      : [
-          {
-            ...getReleaseNotesSettingCopy(),
-            keywords: [
-              ...translateSearchKeyword(
-                'settings.releaseNotes.keywordReleaseNotes',
-                'release notes'
-              ),
-              ...translateSearchKeyword('settings.releaseNotes.keywordChangelog', 'changelog')
-            ]
-          }
-        ]),
+    ...(isWebClientLocation() ? [] : [getReleaseNotesSearchEntry()]),
     getCheckForUpdatesSearchEntry(),
     ...(includeUpdateDelay ? [getUpdateDelaySearchEntry()] : []),
     ...(includeRemoteServerUpdates ? [getRemoteServerUpdatesSearchEntry()] : [])
