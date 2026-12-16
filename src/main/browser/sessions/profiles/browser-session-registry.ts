@@ -3,16 +3,9 @@ import { join } from 'node:path'
 import '../../../../shared/topo-profiles/constants'
 import { TOPO_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
 import {
-<<<<<<< HEAD
   DEFAULT_LOCAL_TOPO_PROFILE_ID,
-  getTopoProfileBrowserDefaultPartition,
-  getTopoProfileBrowserSessionPartition
+  getTopoProfileBrowserDefaultPartition
 } from '../../../../shared/topo-profiles/topo-profiles'
-=======
-  DEFAULT_LOCAL_ORCA_PROFILE_ID,
-  getOrcaProfileBrowserDefaultPartition
-} from '../../../../shared/orca-profiles/orca-profiles'
->>>>>>> upstream/main
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope
@@ -63,12 +56,8 @@ export type BrowserSessionRegistryProfileOptions = {
 
 class BrowserSessionRegistry {
   private readonly profiles = new BrowserSessionProfileMap()
-<<<<<<< HEAD
-  private activeTopoProfileId = DEFAULT_LOCAL_TOPO_PROFILE_ID
-=======
   private readonly lazyInit = new BrowserSessionLazyInitializer(this.profiles)
-  private activeOrcaProfileId = DEFAULT_LOCAL_ORCA_PROFILE_ID
->>>>>>> upstream/main
+  private activeTopoProfileId = DEFAULT_LOCAL_TOPO_PROFILE_ID
   private metadataPathOverride: string | null = null
   private defaultPartition = TOPO_BROWSER_PARTITION
   // Why: profiles change from IPC, the CLI and managed-profile owners; open windows and paired clients only learn of it here.
@@ -217,7 +206,7 @@ class BrowserSessionRegistry {
       persistProfiles: () => this.persistProfiles(),
       onProfilesChanged: () => this.onProfilesChanged?.(),
       defaultPartition: this.defaultPartition,
-      activeOrcaProfileId: this.activeOrcaProfileId
+      activeTopoProfileId: this.activeTopoProfileId
     }
   }
 
@@ -312,34 +301,7 @@ class BrowserSessionRegistry {
     label: string,
     owner?: BrowserSessionProfile['owner']
   ): Promise<BrowserSessionProfile | null> {
-<<<<<<< HEAD
-    // IPC callers can pass values outside the TypeScript scope union.
-    if (scope !== 'isolated' && scope !== 'imported') {
-      return null
-    }
-    const id = randomUUID()
-    const partition = getTopoProfileBrowserSessionPartition(this.activeTopoProfileId, id)
-    const profile: BrowserSessionProfile = { id, scope, partition, label, source: null, owner }
-    try {
-      await installBrowserSessionPartitionPolicies(profile)
-    } catch (error) {
-      const retirement = await import('./browser-session-profile-retirement')
-      await retirement.retireFailedBrowserSessionProfile(
-        partition,
-        session.fromPartition(partition)
-      )
-      throw error
-    }
-    this.profiles.set(id, profile)
-    this.persistProfiles()
-    void import('../../cookies/session-restore/browser-session-cookie-restore')
-      .then(({ trackBrowserSessionCookies }) => trackBrowserSessionCookies(profile))
-      .catch(() => {})
-    this.onProfilesChanged?.()
-    return profile
-=======
     return createBrowserSessionProfile(this.lifecycleContext(), scope, label, owner)
->>>>>>> upstream/main
   }
 
   updateProfileSource(

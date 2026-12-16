@@ -282,20 +282,6 @@
       "agentModel": "Agent model",
       "projectName": "Project name"
     },
-    "cardDisplay": {
-      "workspace": "Workspace",
-      "links": "Links",
-      "agents": "Agents",
-      "more": "More",
-      "trackers": "Trackers",
-      "details": "Details",
-      "issues": "Issues",
-      "projectIcon": "Project icon",
-      "branch": "Branch",
-      "status": "Status",
-      "model": "Model",
-      "pr": "PR/MR"
-    },
     "wslHostOffer": {
       "title": "Run {{distro}} as a host (recommended)",
       "why": "Git, files and terminals then run natively in Linux instead of across the Windows file share.",
@@ -406,6 +392,20 @@
       "botRemoved": "Bot deleted",
       "botUnavailable": "Unable to load bot",
       "workspaceRemoved": "Source workspace removed"
+    },
+    "cardDisplay": {
+      "workspace": "Workspace",
+      "links": "Links",
+      "agents": "Agents",
+      "more": "More",
+      "trackers": "Trackers",
+      "details": "Details",
+      "issues": "Issues",
+      "projectIcon": "Project icon",
+      "branch": "Branch",
+      "status": "Status",
+      "model": "Model",
+      "pr": "PR/MR"
     }
   },
   "app": {
@@ -15922,22 +15922,12 @@
               "authModeToken": "Access token",
               "authModeBasic": "Email & API token",
               "disconnect": "Disconnect Bitbucket",
-<<<<<<< HEAD
-              "envManaged": "Configured via environment variables. Unset the TOPO_BITBUCKET_* variables to manage this credential in Topo.",
               "storedAuthFailed": "The saved Bitbucket credential could not authenticate. Edit it, or check that the token still has pull request access.",
               "storedCredential": "Saved in Topo on this machine. TOPO_BITBUCKET_* environment variables take precedence when set.",
-              "notConfigured": "Connect a Bitbucket Cloud account with an Atlassian API token or an access token. TOPO_BITBUCKET_* environment variables work too and take precedence.",
-=======
-              "storedAuthFailed": "The saved Bitbucket credential could not authenticate. Edit it, or check that the token still has pull request access.",
->>>>>>> upstream/main
               "disconnectFailed": "Could not remove the saved Bitbucket credential.",
               "statusLoadFailed": "Could not check for a saved Bitbucket credential.",
               "replaceCredentials": "Manage credentials",
               "credentialName": "Your Bitbucket credential",
-<<<<<<< HEAD
-              "storedCredentialRemote": "Saved in Topo on the selected server. TOPO_BITBUCKET_* environment variables there take precedence when set.",
-=======
->>>>>>> upstream/main
               "account_scope_prefix": "Account scope",
               "scopeFollowsWorkspace": "Checked on the host that runs the open workspace. Credentials saved here are stored on that host."
             }
@@ -16334,12 +16324,8 @@
           "submit": "Re-pair",
           "success": "Re-paired with {{name}}",
           "failed": "Re-pair failed",
-<<<<<<< HEAD
-          "descriptionShareComputer": "{{name}} no longer accepts this computer. On {{name}}, open Settings → Remote Topo Servers → Share this computer, create a link for another Topo, then paste it here."
-=======
-          "descriptionShareComputer": "{{name}} no longer accepts this computer. On {{name}}, open Settings → Remote Orca Servers → Share this computer, create a link for another Orca, then paste it here.",
+          "descriptionShareComputer": "{{name}} no longer accepts this computer. On {{name}}, open Settings → Remote Topo Servers → Share this computer, create a link for another Topo, then paste it here.",
           "accessLinkHelp": "On a server with no screen, run `orca pair` there to get a link."
->>>>>>> upstream/main
         },
         "usageCredentialHost": {
           "outdated": "Update Topo on {{host}} to save this key there.",
@@ -19092,7 +19078,8 @@
           "16a9f0446a": "No Ghostty settings found to import",
           "ad19e5c916": "Importing…",
           "906c4373fe": "settings",
-          "8ca01945f2": "Dividers"
+          "8ca01945f2": "Dividers",
+          "moreTerminalOptions": "More terminal options, including font, cursor, and palette, in <settings>Settings → Terminal</settings>"
         },
         "use": {
           "onboarding": {
@@ -21162,11 +21149,7 @@
                     "creation": {
                       "project": {
                         "title": "Pick a project",
-<<<<<<< HEAD
-                        "body": "Topo isolates each task in its own worktree, branched off your base."
-=======
                         "body": "Each task gets its own worktree and branch."
->>>>>>> upstream/main
                       },
                       "name": {
                         "title": "Name your workspace",
@@ -22522,25 +22505,22 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Double-tap {{value0}}"
       },
-<<<<<<< HEAD
       "star": {
         "nag": {
           "StarNagToastHost": {
-            "starredThanks": "Starred — thank you!",
-            "githubOpened": "GitHub opened",
-            "opening": "Opening…",
-            "starring": "Starring…",
-            "openGithub": "Open GitHub",
-            "starOnGithub": "Star on GitHub",
-            "onboardingCompleted": "Onboarding completed!",
             "body": "If you’re enjoying Topo so far, a GitHub star helps other developers discover it.",
             "dismiss": "Dismiss",
-            "later": "Later"
+            "githubOpened": "GitHub opened",
+            "later": "Later",
+            "onboardingCompleted": "Onboarding completed!",
+            "openGithub": "Open GitHub",
+            "opening": "Opening…",
+            "starOnGithub": "Star on GitHub",
+            "starredThanks": "Starred — thank you!",
+            "starring": "Starring…"
           }
         }
       },
-=======
->>>>>>> upstream/main
       "nativeChat": {
         "contextMenu": {
           "copy": "Copy"
@@ -23165,19 +23145,10 @@
         "resuming_other": "Resuming {{count}} agents…",
         "stoppedOn_one": "{{count}} agent stopped on {{machine}}.",
         "stoppedOn_other": "{{count}} agents stopped on {{machine}}.",
-<<<<<<< HEAD
         "stoppedUpdate_one": "{{count}} agent stopped when Topo updated.",
         "stoppedUpdate_other": "{{count}} agents stopped when Topo updated.",
         "stoppedRestart_one": "{{count}} agent stopped when Topo closed.",
         "stoppedRestart_other": "{{count}} agents stopped when Topo closed.",
-=======
-        "didntResumeOn_one": "{{count}} agent didn’t resume on {{machine}}.",
-        "didntResumeOn_other": "{{count}} agents didn’t resume on {{machine}}.",
-        "stoppedUpdate_one": "{{count}} agent stopped when Orca updated.",
-        "stoppedUpdate_other": "{{count}} agents stopped when Orca updated.",
-        "stoppedRestart_one": "{{count}} agent stopped when Orca closed.",
-        "stoppedRestart_other": "{{count}} agents stopped when Orca closed.",
->>>>>>> upstream/main
         "promptsNotResent": "Resuming won’t send your prompts again.",
         "resume": "Resume",
         "details": "Details",
@@ -23210,7 +23181,9 @@
         "groupResuming_one": "Resuming · {{count}}",
         "groupResuming_other": "Resuming · {{count}}",
         "groupStopped_one": "Stopped · {{count}}",
-        "groupStopped_other": "Stopped · {{count}}"
+        "groupStopped_other": "Stopped · {{count}}",
+        "didntResumeOn_one": "{{count}} agent didn’t resume on {{machine}}.",
+        "didntResumeOn_other": "{{count}} agents didn’t resume on {{machine}}."
       },
       "RunTargetCombobox": {
         "noWslDistros": "No WSL distros found",
@@ -23241,7 +23214,6 @@
         "statusErrorDescription": "Topo could not check your organization sign-in status. Try again to continue.",
         "retryStatusCheck": "Retry"
       },
-<<<<<<< HEAD
       "BrowserCookieImportDisclosure": {
         "title": "Google logins aren't imported",
         "description": "Sign in to Google directly in Topo."
@@ -23264,6 +23236,10 @@
           "description": "The other host requires approval for new devices. Someone there must approve this device in Settings → Remote Topo Servers, or with topo pair approve. Check that it shows this code:",
           "continues": "Pairing continues on its own once approved. The request expires after 10 minutes.",
           "stop": "Stop waiting"
+        },
+        "rejectedHost": {
+          "message": "{{name}} no longer accepts this computer. Re-pair to continue.",
+          "repaired": "Re-paired with {{name}}."
         }
       },
       "claudeArtifacts": {
@@ -23320,12 +23296,6 @@
         "terminalNotice": {
           "published": "Claude published “{{title}}”",
           "view": "View"
-=======
-      "runtimeAccess": {
-        "rejectedHost": {
-          "message": "{{name}} no longer accepts this computer. Re-pair to continue.",
-          "repaired": "Re-paired with {{name}}."
->>>>>>> upstream/main
         }
       }
     },
@@ -23508,11 +23478,11 @@
           "title": "How do you want to work with agents?",
           "pickWhereAgentsOpen": "Pick where new agents open."
         },
-        "agentChat": {
-          "subtitleShort": "New agents start with this one. Change it any time in Settings."
-        },
         "agentTerminal": {
           "subtitle": "Topo works with every CLI agent. Choose the one you'll reach for most."
+        },
+        "agentChat": {
+          "subtitleShort": "New agents start with this one. Change it any time in Settings."
         }
       },
       "skipConfirmation": {
@@ -23527,34 +23497,21 @@
         },
         "looks": {
           "activeNow": "now",
-<<<<<<< HEAD
-=======
-          "browseThemePlugins": "Browse theme plugins",
->>>>>>> upstream/main
           "colorMode": "Color mode",
           "darkLook": "Dark look",
           "darkLooks": "Dark looks",
           "lightLook": "Light look",
           "lightLooks": "Light looks",
           "next": "More looks",
-<<<<<<< HEAD
-=======
-          "orcaDark": "Orca Dark",
-          "orcaLight": "Orca Light",
->>>>>>> upstream/main
           "previous": "Previous looks",
           "showsWhenDark": "Shows when your system is dark",
           "showsWhenLight": "Shows when your system is light",
           "slotLabel": "Look to edit",
           "sourceBuiltIn": "Built in",
-<<<<<<< HEAD
           "sourceCommunity": "Terminal palette",
-          "themes": "Theme",
           "topoDark": "Topo Dark",
-          "topoLight": "Topo Light"
-=======
-          "sourceCommunity": "Terminal palette"
->>>>>>> upstream/main
+          "topoLight": "Topo Light",
+          "browseThemePlugins": "Browse theme plugins"
         },
         "changeAnyTime": "Change any time in Settings."
       },
@@ -23572,8 +23529,8 @@
         "useAgentOwnSettings": "Use {{agent}}’s own settings",
         "useOwnSettings": "Use own settings",
         "saveError": "Could not change permissions. Try again.",
-        "overridePrecedence": "Individual agent permissions can override this switch.",
-        "ownSettingsDescription": "Off uses each agent’s own settings. Individual agent permissions can override this switch."
+        "ownSettingsDescription": "Off uses each agent’s own settings. Individual agent permissions can override this switch.",
+        "overridePrecedence": "Individual agent permissions can override this switch."
       },
       "agentStep": {
         "worksInChat": "Works in Chat UI",
@@ -25102,8 +25059,6 @@
         "titleCanContinueNow": "{{agent}} can continue now",
         "turnOnAutoContinue": "Auto-continue on reset",
         "titleLimitHit": "{{agent}} limit hit",
-        "titleModelLimitHit": "{{model}} limit hit",
-        "titleUnnamedModelLimitHit": "Model limit hit",
         "titleIsBack": "{{agent}} is back",
         "backAt": "Back at {{time}}",
         "backOn": "Back {{time}}",
@@ -25123,7 +25078,9 @@
         "continuesAt": "Continues at {{time}}",
         "switchAccountsAutomatically": "Switch accounts automatically",
         "resumeOnReset": "Resume when usage resets",
-        "resumeOnResetAt": "Resume when usage resets ({{time}})"
+        "resumeOnResetAt": "Resume when usage resets ({{time}})",
+        "titleModelLimitHit": "{{model}} limit hit",
+        "titleUnnamedModelLimitHit": "Model limit hit"
       },
       "usageLimitAutoContinue": {
         "cancelFailed": "Couldn't cancel automatic continuation. Try again.",
@@ -25156,13 +25113,10 @@
         "hostUnavailable": "The attachment host is unavailable. Reconnect and retry.",
         "connectionChanged": "Connection changed. Close this attachment and reopen it.",
         "readFailed": "Unable to read this attachment on its host. Reconnect and try again. The file may have been removed or changed.",
-<<<<<<< HEAD
-        "openInTopoBrowser": "Open in Topo browser"
-=======
+        "openInTopoBrowser": "Open in Topo browser",
         "stagedExpired": "This file is no longer available here. Attach it again.",
         "stagedChanged": "This file changed while it was loading. Open it again.",
         "stagedReadFailed": "Orca can't read this file. It may have been moved or changed. Attach it again."
->>>>>>> upstream/main
       },
       "settings": "Chat settings",
       "composerWorkspace": {
@@ -26374,8 +26328,6 @@
         "composerDetailsSearchRow": "bottom row",
         "composerDetailsSearchBranch": "branch",
         "composerDetailsSearchFolder": "folder",
-        "continueInTerminalButtonTitle": "Show Continue in terminal button",
-        "continueInTerminalButtonSearchCli": "CLI",
         "composerMarkdownTitle": "Format Markdown as you type",
         "composerMarkdownCopy": "Shows bold, lists, headings and code blocks styled in the message box. The agent still gets exactly the Markdown you typed.",
         "composerMarkdownSearchMarkdown": "markdown",
@@ -26384,7 +26336,9 @@
         "claudeArtifactToolCopy": "Lets Claude publish pages to claude.ai from a chat. The tool adds context to every request, which counts toward your Claude usage. Applies the next time a chat's agent starts.",
         "claudeArtifactToolSearchArtifacts": "artifacts",
         "claudeArtifactToolSearchPublish": "publish",
-        "claudeArtifactToolSearchTokens": "tokens"
+        "claudeArtifactToolSearchTokens": "tokens",
+        "continueInTerminalButtonTitle": "Show Continue in terminal button",
+        "continueInTerminalButtonSearchCli": "CLI"
       },
       "voice": {
         "dictationLanguage": {
@@ -26997,7 +26951,6 @@
         "styleDim": "Dim",
         "styleNone": "None"
       },
-<<<<<<< HEAD
       "mcp": {
         "repoTitle": "MCP servers for this project",
         "repoDescription": "Saved only in Topo on this computer. They replace global servers with the same name.",
@@ -27082,7 +27035,7 @@
         "copiedShare": "Copied the link. Anyone who opens it enters this session until it ends.",
         "rateLimited": "Cloudflare is limiting new tunnels from this network. Try again in a few minutes.",
         "stop": "Stop"
-=======
+      },
       "accounts": {
         "hostBadgeShowing": "Showing accounts from {{value0}}.",
         "hostBadgeLocalUnchanged": "Accounts on this computer are unchanged."
@@ -27090,7 +27043,6 @@
       "integrations": {
         "hostBadgeShowing": "Showing integrations from {{value0}}.",
         "hostBadgeLocalUnchanged": "Sign-ins on this computer are unchanged."
->>>>>>> upstream/main
       }
     },
     "agentChildRow": {
@@ -27480,11 +27432,11 @@
         "updateHostToChange": "Update Topo on {{host}} to change its Jira access from here.",
         "hostUnreachable": "Couldn't read Jira access from {{host}}. Nothing from this computer is shown in its place."
       },
+      "statusUnavailable": "Unavailable",
       "bitbucket": {
         "updateHostToChange": "Update Orca on {{host}} to change its Bitbucket credentials from here.",
         "envSource": "Environment variables"
       },
-      "statusUnavailable": "Unavailable",
       "hostUnreachable": "Couldn't reach {{host}}."
     },
     "paneResize": {
@@ -28324,12 +28276,9 @@
         "pull": "Pull blocked — move, remove, or add untracked files first."
       },
       "authenticationFailed": "Authentication failed. Check your remote credentials.",
-<<<<<<< HEAD
-      "syncRequiresReview": "Sync stopped. Review the diverged branches before pushing."
-=======
+      "syncRequiresReview": "Sync stopped. Review the diverged branches before pushing.",
       "divergedTwinsPull": "{{upstream}} has another version of your commit. Pull to merge both, or Force Push to keep yours.",
       "divergedTwinsForcePush": "Force Push to update {{upstream}} after rebasing."
->>>>>>> upstream/main
     },
     "submodule": {
       "worktreeOnlyLabel": "Stage inside submodule",
@@ -28903,15 +28852,15 @@
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} is out of usage. You only have one {{agent}} account saved, so there's nothing to switch to.",
       "allCoolingDown": "All saved {{agent}} accounts are out of usage. This chat will continue once one resets.",
-      "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
-      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
       "allPaused": "{{agent}} is out of usage and your other accounts are paused. Resume one in Settings to switch.",
       "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Topo can switch.",
       "couldNotCheck": "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
       "historyCannotMove": "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
       "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}.",
       "onwardStopped": "{{from}} isn't signed in, and no other {{agent}} account is ready. Sign in to {{from}} to continue.",
-      "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}."
+      "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}.",
+      "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
+      "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets."
     },
     "wslAccountNotApplied": {
       "title": "Account selection not applied in {{distro}}",
@@ -29201,18 +29150,14 @@
     "rename": {
       "action": "Rename",
       "inputLabel": "Account name",
-<<<<<<< HEAD
       "unsupportedHost": "Update Topo on {{host}} to change this setting there.",
       "title": "Rename account",
       "description": "Only the name Topo shows changes. Leave it blank to show {{email}}.",
       "label": "Display name",
       "reset": "Reset to default",
       "cancel": "Cancel",
-      "save": "Save"
-=======
-      "unsupportedHost": "Update Orca on {{host}} to change this setting there.",
+      "save": "Save",
       "unsupportedHostNoName": "Update Orca on the remote server to change this setting there."
->>>>>>> upstream/main
     },
     "lastSignedInTooltip": "Last signed in: {{value0}}",
     "order": {
@@ -33007,14 +32952,10 @@
       "deliveryUnconfirmed": "Delivery unconfirmed",
       "starting": "Starting…",
       "notStarted": "Not started",
-<<<<<<< HEAD
       "renameThreadNeedsHostUpdate": "Update Topo on {{host}} to rename threads.",
       "attachmentsHostUnreachable": "Can't reach {{host}}. Check that it's online and connected, then try again.",
-=======
-      "continuedInNextMessage": "Continued with your next message",
-      "renameThreadNeedsHostUpdate": "Update Orca on {{host}} to rename threads.",
->>>>>>> upstream/main
-      "claimWindowFailed": "Could not add this group to this window."
+      "claimWindowFailed": "Could not add this group to this window.",
+      "continuedInNextMessage": "Continued with your next message"
     },
     "google": {
       "turnOn": {
@@ -34792,7 +34733,6 @@
       "homeChat": "Home Chat",
       "link": {
         "fileIsFolder": "{{path}} is a folder",
-        "fileOpenFailed": "Couldn't open {{file}}",
         "fileOutside": "{{path}} isn't in this bot's folder",
         "issue": "Issue #{{number}}",
         "notRead": "Not read yet",
@@ -34800,7 +34740,8 @@
         "serverPr": "PR not shown for server work yet",
         "automation": "Automation",
         "automationOn": "Will wake the agent for this item",
-        "watchingPr": "Watching PR #{{number}}"
+        "watchingPr": "Watching PR #{{number}}",
+        "fileOpenFailed": "Couldn't open {{file}}"
       },
       "menu": {
         "waiting": "Waiting…"

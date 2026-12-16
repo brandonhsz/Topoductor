@@ -100,13 +100,8 @@ export function enableOsTrustForTopoRequests(): void {
   }
   initialized = true
   if (!('bun' in process.versions)) {
-<<<<<<< HEAD
     // Skip process-wide if any global fetch dispatcher is already installed before Topo starts.
-    if (Reflect.get(globalThis, UNDICI_GLOBAL_DISPATCHER_SYMBOL) !== undefined) {
-=======
-    // Skip process-wide if any global fetch dispatcher is already installed before Orca starts.
     if (readGlobalDispatchers().some((value) => value !== undefined)) {
->>>>>>> upstream/main
       return
     }
     // Trigger Node's built-in lazy global dispatcher so later setGlobalDispatcher() calls are detectable by identity.

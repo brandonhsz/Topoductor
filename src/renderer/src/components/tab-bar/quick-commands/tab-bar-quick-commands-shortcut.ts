@@ -39,16 +39,10 @@ export function useTabBarQuickCommandsShortcut({
   onOpenChange,
   canOpen
 }: UseTabBarQuickCommandsShortcutParams): void {
-<<<<<<< HEAD
-  const keybindings = useAppStore((s) => s.keybindings)
-  const terminalShortcutPolicy = useAppStore(
-    (s) => s.settings?.terminalShortcutPolicy ?? 'topo-first'
-=======
   const keybindings = useAppStoreKey('keybindings')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
->>>>>>> upstream/main
+    (settings) => settings?.terminalShortcutPolicy ?? 'topo-first'
   )
   const activeView = useAppStoreKey('activeView')
 

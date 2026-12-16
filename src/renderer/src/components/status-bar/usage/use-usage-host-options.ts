@@ -151,9 +151,6 @@ export function useUsageMachine(withLabels = true): UsageMachineView {
   )
 }
 
-<<<<<<< HEAD
-/** Local machine first, then each Topo server; unreachable remotes stay listed if pinned or active. */
-=======
 export function useLocalMachineLabel(enabled: boolean): string {
   const needsHostname = useAppStoreKeyWhen(
     enabled,
@@ -172,8 +169,7 @@ export function useLocalMachineLabel(enabled: boolean): string {
   )
 }
 
-/** Local machine first, then each Orca server; unreachable remotes stay listed if pinned or active. */
->>>>>>> upstream/main
+/** Local machine first, then each Topo server; unreachable remotes stay listed if pinned or active. */
 export function useUsageMachineOptions(
   pickedHostId: ExecutionHostId | null,
   followHostId: ExecutionHostId | null = null

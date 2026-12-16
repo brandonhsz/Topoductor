@@ -4,7 +4,7 @@ import type { PluginService } from '../../plugins/plugin-service'
 import {
   getActiveTeamCapabilities,
   onTeamCapabilitiesInvalidated
-} from '../../orca-profiles/cloud-auth/active-team-capabilities'
+} from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import {
   setPluginInstallServicesForRpc,
   setPluginRuntimeLoaderForRpc,

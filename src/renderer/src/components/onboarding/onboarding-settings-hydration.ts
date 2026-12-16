@@ -61,11 +61,7 @@ function matchesRendererProfile(profileId: string | null): boolean {
 }
 
 export function useOnboardingSettingsGate(settings: GlobalSettings | null) {
-<<<<<<< HEAD
-  const profileId = useAppStore((state) => state.activeTopoProfileId)
-=======
-  const profileId = useAppStoreKey('activeOrcaProfileId')
->>>>>>> upstream/main
+  const profileId = useAppStoreKey('activeTopoProfileId')
   const settingsAvailable = settings !== null
   const telemetry = settings?.telemetry
   const hydratedTreatment =

@@ -121,12 +121,7 @@ export const runtimeEnvironmentsApi = {
       _event: Electron.IpcRendererEvent,
       data: WslTopodAccountNotAppliedEvent
     ): void => callback(data)
-<<<<<<< HEAD
-    ipcRenderer.on(WSL_TOPOD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
-    return () => ipcRenderer.removeListener(WSL_TOPOD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
-=======
-    return subscribeToIpc(WSL_ORCAD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
->>>>>>> upstream/main
+    return subscribeToIpc(WSL_TOPOD_ACCOUNT_NOT_APPLIED_CHANNEL, listener)
   },
   prepareBrowserClientHostPlacement: (args) =>
     ipcRenderer.invoke('runtimeEnvironments:prepareBrowserClientHostPlacement', args),

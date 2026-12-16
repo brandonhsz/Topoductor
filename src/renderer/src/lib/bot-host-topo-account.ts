@@ -179,16 +179,11 @@ export function useBotHostTopoAccountSettled(hostId: ExecutionHostId): boolean {
 
 /** Whether the host runs as this window's own Topo account; this app's own bots always do. */
 export function useBotHostOnOwnAccount(hostId: ExecutionHostId): boolean {
-<<<<<<< HEAD:src/renderer/src/lib/bot-host-topo-account.ts
   const account = useBotHostTopoAccount(hostId)
-  const ownEmail = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.email ?? null)
-=======
-  const account = useBotHostOrcaAccount(hostId)
   const ownEmail = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
+    'topoProfileAuthStatus',
+    (authStatus) => authStatus?.cloud?.email ?? null
   )
->>>>>>> upstream/main:src/renderer/src/lib/bot-host-orca-account.ts
   return hostId === LOCAL_EXECUTION_HOST_ID || isSameAccount(account, ownEmail)
 }
 

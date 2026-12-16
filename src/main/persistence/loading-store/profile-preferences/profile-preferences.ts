@@ -1,4 +1,4 @@
-import type { OnboardingProgress } from '../../../../shared/orca-profiles/persisted-ui-state-types'
+import type { OnboardingProgress } from '../../../../shared/topo-profiles/persisted-ui-state-types'
 import { normalizeFeatureTipIds } from '../../../../shared/feature-education/feature-tips'
 import { DEFAULT_STATUS_BAR_ITEMS } from '../../../../shared/status-bar/status-bar-defaults'
 import type { StatusBarItem } from '../../../../shared/ui-chrome/ui-chrome-types'

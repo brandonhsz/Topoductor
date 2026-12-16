@@ -135,11 +135,7 @@ function BotSlackSetupFlow({
       comeBack()
     }
   }, [away, settled, comeBack])
-<<<<<<< HEAD
-  const ownEmail = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.email ?? null)
-=======
-  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (auth) => auth?.cloud?.email) ?? null
->>>>>>> upstream/main
+  const ownEmail = useAppStoreKey('topoProfileAuthStatus', (auth) => auth?.cloud?.email) ?? null
   const [checkedSlack, setCheckedSlack] = useState(false)
   // The token form instead of this computer's offered sign-in: chosen, or already in use when the
   // offer arrives, so a late offer never takes away a token being typed (it shows above the form).

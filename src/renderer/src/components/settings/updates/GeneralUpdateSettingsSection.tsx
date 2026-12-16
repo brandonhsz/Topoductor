@@ -50,22 +50,14 @@ export function GeneralUpdateSettingsSection({
   }
 
   const [appVersion, setAppVersion] = useState<string | null>(null)
-<<<<<<< HEAD
-  const installTarget = useAppStore((s) => s.retainedUpdateTarget)
-  const appIcon = useAppStore((s) => s.settings?.appIcon)
-  const automaticUpdateMode = useAppStore((s) => resolveAutomaticUpdateMode(s.settings))
-  const teamPolicy = useAppStore(
-    (s) => getTopoCloudTeamCapabilities(s.topoProfileAuthStatus)?.teamPolicy
-=======
   const installTarget = useAppStoreKey('retainedUpdateTarget')
   const appIcon = useAppStoreKey('settings', (settings) => settings?.appIcon)
   const automaticUpdateMode = useAppStoreKey('settings', (settings) =>
     resolveAutomaticUpdateMode(settings)
   )
   const teamPolicy = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
->>>>>>> upstream/main
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) => getTopoCloudTeamCapabilities(topoProfileAuthStatus)?.teamPolicy
   )
   const teamDelayDays = teamPolicy?.updateDelayDays
   const updatesDisabledByTeam = teamDisablesUpdatesFor(teamPolicy, appVersion)

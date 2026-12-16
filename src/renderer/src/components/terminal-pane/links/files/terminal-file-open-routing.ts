@@ -180,28 +180,12 @@ export function openDetectedFilePath(
         : downloadRemoteTerminalFile(fileContext, mappedFilePath, hostGrant))
       return
     }
-<<<<<<< HEAD
     // Remote hints promise Topo before resolution; explicit group requests must reach HTML branch to be refused.
-    const pageDestination =
-      canOpenWithSystemDefault &&
-      !clientLocal &&
-      hostGrant === null &&
-      !explicitGroupRequest &&
-      !explicitEditor &&
-      isHtmlFilePath(mappedFilePath)
-        ? explicitBrowser
-          ? 'topo'
-          : (deps.browserDestination ??
-            httpLinkDirectClickDestination(localHtmlFileDestinations(), openWithSystemDefault))
-        : null
-=======
-    // Remote hints promise Orca before resolution; explicit group requests must reach HTML branch to be refused.
     const pageDestination = htmlPageDestination(mappedFilePath, deps, {
       systemDefault: canOpenWithSystemDefault && !clientLocal && hostGrant === null,
       explicitGroupRequest,
       openWithSystemDefault
     })
->>>>>>> upstream/main
     const opensWithSystemDefault = pageDestination
       ? pageDestination === 'system'
       : openWithSystemDefault
@@ -243,17 +227,13 @@ export function openDetectedFilePath(
       }
     }
 
-<<<<<<< HEAD
-    // Route local HTML to Topo browser, including system-browser opens OS could not launch.
-=======
     // A bot's file opens in the window that shows its workspace; that window re-resolves it.
     const ownerOpen = { worktreeId, filePath, line, column, pageDestination, isCurrentRequest }
     if (routeFileOpenToOwnerWindow(deps, ownerOpen)) {
       return
     }
 
-    // Route local HTML to Orca browser, including system-browser opens OS could not launch.
->>>>>>> upstream/main
+    // Route local HTML to Topo browser, including system-browser opens OS could not launch.
     // Why: a read-only grant comes from a host that re-grants only to the printing terminal, so preview reads would fail.
     // An explicit editor open skips the page route, so an HTML file really opens as source.
     if (!explicitEditor && isHtmlFilePath(mappedFilePath) && !hostGrant?.readOnly) {

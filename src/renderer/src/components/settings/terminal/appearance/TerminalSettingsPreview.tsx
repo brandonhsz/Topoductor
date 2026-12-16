@@ -6,7 +6,7 @@ import {
   getTerminalLigaturesAddonConstructor,
   primeTerminalLigaturesAddon
 } from '@/lib/pane-manager/terminal-rendering/terminal-ligatures-addon-loader'
-import { activateOrcaTerminalUnicodeProvider } from '../../../../../../shared/terminal/appearance/terminal-unicode-provider'
+import { activateTopoTerminalUnicodeProvider } from '../../../../../../shared/terminal/appearance/terminal-unicode-provider'
 import { Moon, Sun } from 'lucide-react'
 import '@xterm/xterm/css/xterm.css'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -177,7 +177,7 @@ export function TerminalSettingsPreview({
     try {
       terminal.open(container)
       terminal.loadAddon(unicode11Addon)
-      activateOrcaTerminalUnicodeProvider(terminal)
+      activateTopoTerminalUnicodeProvider(terminal)
       terminal.write(PREVIEW_BUFFER)
     } catch (err) {
       unicode11Addon.dispose()

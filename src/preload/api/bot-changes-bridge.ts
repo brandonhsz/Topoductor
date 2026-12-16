@@ -10,16 +10,10 @@ export const botChangesApi = {
   onChanged: (callback) => {
     const listener = (_event: unknown, scope?: unknown): void =>
       callback(readBotChangeScopeWithItems(scope))
-<<<<<<< HEAD
-    ipcRenderer.on('bots:changed', listener)
-    return () => ipcRenderer.removeListener('bots:changed', listener)
+    return subscribeToIpc('bots:changed', listener)
   },
   onWorkerNotice: (callback) => {
     const listener = (_event: unknown, notice: BotWorkerNotice): void => callback(notice)
-    ipcRenderer.on(BOT_WORKER_NOTICE_CHANNEL, listener)
-    return () => ipcRenderer.removeListener(BOT_WORKER_NOTICE_CHANNEL, listener)
-=======
-    return subscribeToIpc('bots:changed', listener)
->>>>>>> upstream/main
+    return subscribeToIpc(BOT_WORKER_NOTICE_CHANNEL, listener)
   }
 } satisfies PreloadApi['botChanges']

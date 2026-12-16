@@ -1,10 +1,5 @@
-<<<<<<< HEAD
 // @topo-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
-=======
-// @orca-isolated-worker -- Suite hooks own the temporary SQL worker bundle.
 import { existsSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
->>>>>>> upstream/main
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'

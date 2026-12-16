@@ -1516,10 +1516,10 @@
       "noDiscordBots": "Discord にボットはまだありません",
       "noTelegramBots": "Telegram にボットはまだありません",
       "noLarkBots": "Feishu / Lark にボットはまだありません",
-      "queueFollowUps": "ボットの作業中は追加メッセージをキューに入れる",
-      "queueFollowUpsDescription": "オンにすると、ボットは作業を終えてから新しいメッセージを処理します。オフにすると、次のステップで処理します。Slack のメッセージには影響しません。",
       "askAgentSwitch": "ボットの Agent を切り替える前に確認する",
-      "askAgentSwitchDescription": "ボットのホームチャットで Agent を切り替える前に確認します。この操作ではボットのデフォルト Agent も変更されます。"
+      "askAgentSwitchDescription": "ボットのホームチャットで Agent を切り替える前に確認します。この操作ではボットのデフォルト Agent も変更されます。",
+      "queueFollowUps": "ボットの作業中は追加メッセージをキューに入れる",
+      "queueFollowUpsDescription": "オンにすると、ボットは作業を終えてから新しいメッセージを処理します。オフにすると、次のステップで処理します。Slack のメッセージには影響しません。"
     },
     "sharedLinks": {
       "bots": "Bots",
@@ -3083,17 +3083,10 @@
               "undecryptableUnrecognizedReason": "{{value0}} Cookie は復号化できず、このバージョンの Topo が認識しない理由でスキップされました。 Topo を更新して詳細を確認し、インポートを再試行してください。",
               "cookiesSkipped": "{{value0}} 件の Cookie をスキップしました。",
               "partitionSkippedCounts": "サイト パーティションを読み取れない Cookie: {{value0}}。同時にスキップされた関連 Cookie: {{value1}}。再度ログインする前に、このプロファイルでこれらのサイトを確認してください。",
-<<<<<<< HEAD
               "partitionSkipped": "{{value0}} Cookie は、サイトパーティションを読み取れなかったため、インポートされませんでした。 Topo でこれらのサイトに再度サインインします。",
-              "locationClientHosted": "このデバイスから読み取り、{{value0}} ワークスペース用にここに保存されます。",
-              "locationRemoteHost": "{{value0}} 上のブラウザから読み取り、そこに保存されます。",
-              "googleCookiesSkippedLocal": "Google Cookie はインポートされませんでした。このプロファイルを使用して Topo でブラウザを開き、Google にサインインします。",
-=======
-              "partitionSkipped": "{{value0}} Cookie は、サイトパーティションを読み取れなかったため、インポートされませんでした。 Orca でこれらのサイトに再度サインインします。",
               "locationClientHosted": "{{value0}} 用にこのデバイスに保存しました。",
               "locationRemoteHost": "{{value0}} で読み取り、保存しました。",
-              "googleCookiesSkippedLocal": "Google Cookie はインポートされませんでした。このプロファイルを使用して Orca でブラウザを開き、Google にサインインします。",
->>>>>>> upstream/main
+              "googleCookiesSkippedLocal": "Google Cookie はインポートされませんでした。このプロファイルを使用して Topo でブラウザを開き、Google にサインインします。",
               "googleCookiesSkippedClientHosted": "Google Cookie はインポートされませんでした。このプロファイルを使用して {{value0}} ワークスペースのブラウザタブを開き、このデバイスで開きます。次に、Google にサインインします。",
               "googleCookiesSkippedRemoteWorkspace": "Google Cookie はインポートされませんでした。このプロファイルを使用して {{value0}} ワークスペースのブラウザタブを開き、Google にサインインします。",
               "secretToolMissing": "secret-tool がインストールされていないため、Topo は {{browser}} の暗号化された Cookie のうち {{count}} 件を読み取れませんでした。libsecret-tools (またはお使いのディストリビューションの同等パッケージ) をインストールして、もう一度インポートしてください。",
@@ -14270,22 +14263,12 @@
               "authModeToken": "アクセストークン",
               "authModeBasic": "メールとAPIトークン",
               "disconnect": "Bitbucket の切断",
-<<<<<<< HEAD
-              "envManaged": "環境変数を介して設定されます。 Topo でこの認証情報を管理するには、TOPO_BITBUCKET_* 変数の設定を解除します。",
               "storedAuthFailed": "保存された Bitbucket 認証情報は認証できませんでした。編集するか、トークンにまだ PR へのアクセス権があることを確認してください。",
               "storedCredential": "このマシンの Topo に保存されます。 TOPO_BITBUCKET_* 環境変数が設定されると優先されます。",
-              "notConfigured": "Bitbucket Cloud アカウントを Atlassian API トークンまたはアクセストークンに接続します。 TOPO_BITBUCKET_* 環境変数も機能し、優先されます。",
-=======
-              "storedAuthFailed": "保存された Bitbucket 認証情報は認証できませんでした。編集するか、トークンにまだ PR へのアクセス権があることを確認してください。",
->>>>>>> upstream/main
               "disconnectFailed": "保存された Bitbucket 認証情報を削除できませんでした。",
               "statusLoadFailed": "保存された Bitbucket 認証情報を確認できませんでした。",
               "replaceCredentials": "認証情報を管理",
               "credentialName": "Bitbucket 認証情報",
-<<<<<<< HEAD
-              "storedCredentialRemote": "選択したサーバーの Topo に保存されています。そのサーバーで TOPO_BITBUCKET_* 環境変数が設定されている場合は、そちらが優先されます。",
-=======
->>>>>>> upstream/main
               "account_scope_prefix": "アカウントスコープ",
               "scopeFollowsWorkspace": "開いているワークスペースを実行しているホストで確認されます。ここで保存した認証情報は、そのホストに保存されます。"
             }
@@ -14687,12 +14670,8 @@
           "submit": "再ペアリング",
           "success": "{{name}} と再ペアリングしました",
           "failed": "再ペアリングに失敗しました",
-<<<<<<< HEAD
-          "descriptionShareComputer": "{{name}} はこのコンピューターを受け付けなくなりました。{{name}} で「設定 → リモート Topo サーバー → このコンピューターを共有」を開き、別の Topo 用のリンクを作成してここに貼り付けてください。"
-=======
-          "descriptionShareComputer": "{{name}} はこのコンピューターを受け付けなくなりました。{{name}} で「設定 → リモート Orca サーバー → このコンピューターを共有」を開き、別の Orca 用のリンクを作成してここに貼り付けてください。",
+          "descriptionShareComputer": "{{name}} はこのコンピューターを受け付けなくなりました。{{name}} で「設定 → リモート Topo サーバー → このコンピューターを共有」を開き、別の Topo 用のリンクを作成してここに貼り付けてください。",
           "accessLinkHelp": "画面のないサーバーでは、そのサーバーで `orca pair` を実行してリンクを取得してください。"
->>>>>>> upstream/main
         },
         "usageCredentialHost": {
           "outdated": "このキーを {{host}} に保存するには、そのホストの Topo を更新してください。",
@@ -19310,11 +19289,7 @@
                     "creation": {
                       "project": {
                         "title": "プロジェクトを選ぶ",
-<<<<<<< HEAD
-                        "body": "Topo は各タスクをベースブランチから分岐した専用のワークツリーに分離します。"
-=======
                         "body": "各タスクに専用のワークツリーとブランチが作られます。"
->>>>>>> upstream/main
                       },
                       "name": {
                         "title": "ワークスペースに名前を付ける",
@@ -20660,25 +20635,13 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} を 2 回押す"
       },
-<<<<<<< HEAD
       "star": {
         "nag": {
           "StarNagToastHost": {
-            "starredThanks": "スターを付けました。ありがとうございます！",
-            "githubOpened": "GitHub を開きました",
-            "opening": "開いています…",
-            "starring": "スターを付けています…",
-            "openGithub": "GitHub を開く",
-            "starOnGithub": "GitHub でスターを付ける",
-            "onboardingCompleted": "初期設定が完了しました！",
-            "body": "ここまでの Topo を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。",
-            "dismiss": "閉じる",
-            "later": "後で"
+            "body": "ここまでの Topo を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。"
           }
         }
       },
-=======
->>>>>>> upstream/main
       "nativeChat": {
         "contextMenu": {
           "copy": "コピー"
@@ -21369,7 +21332,6 @@
         "statusErrorDescription": "組織のサインイン状態を確認できませんでした。続行するには再試行してください。",
         "retryStatusCheck": "再試行"
       },
-<<<<<<< HEAD
       "BrowserCookieImportDisclosure": {
         "title": "Google ログインはインポートされません",
         "description": "Topo で直接 Google にサインインします。"
@@ -21385,13 +21347,12 @@
         "copyFailed": "リンクをコピーできませんでした。",
         "signingIn": "サインイン中…",
         "cancel": "キャンセル"
-=======
+      },
       "runtimeAccess": {
         "rejectedHost": {
           "message": "{{name}} はこのコンピューターを受け入れなくなりました。続行するには再ペアリングしてください。",
           "repaired": "{{name}} と再ペアリングしました。"
         }
->>>>>>> upstream/main
       }
     },
     "i18n": {
@@ -21564,14 +21525,10 @@
           "pickWhereAgentsOpen": "新しい Agent を開く場所を選択してください。"
         },
         "agentTerminal": {
-<<<<<<< HEAD
           "subtitle": "Topo はすべての CLI Agent で使えます。最もよく使うものを選択してください。"
-=======
-          "subtitle": "Orca はすべての CLI Agent で使えます。最もよく使うものを選択してください。"
         },
         "agentChat": {
           "subtitleShort": "新規 Agent はこれで起動します。設定からいつでも変更できます。"
->>>>>>> upstream/main
         }
       },
       "skipConfirmation": {
@@ -21586,34 +21543,20 @@
         },
         "looks": {
           "activeNow": "現在",
-<<<<<<< HEAD
-=======
-          "browseThemePlugins": "テーマプラグインを見る",
->>>>>>> upstream/main
           "colorMode": "カラーモード",
           "darkLook": "ダークルック",
           "darkLooks": "ダークルック",
           "lightLook": "ライトルック",
           "lightLooks": "ライトルック",
           "next": "その他のルック",
-<<<<<<< HEAD
-=======
-          "orcaDark": "Orca ダーク",
-          "orcaLight": "Orca ライト",
->>>>>>> upstream/main
           "previous": "前のルック",
           "showsWhenDark": "システムがダークのときに表示",
           "showsWhenLight": "システムがライトのときに表示",
           "slotLabel": "編集するルック",
           "sourceBuiltIn": "組み込み",
-<<<<<<< HEAD
           "sourceCommunity": "ターミナルパレット",
-          "themes": "テーマ",
           "topoDark": "Topo ダーク",
           "topoLight": "Topo ライト"
-=======
-          "sourceCommunity": "ターミナルパレット"
->>>>>>> upstream/main
         },
         "changeAnyTime": "設定でいつでも変更できます。"
       },
@@ -21631,8 +21574,8 @@
         "useAgentOwnSettings": "{{agent}} 独自の設定を使用",
         "useOwnSettings": "独自の設定を使用",
         "saveError": "権限を変更できませんでした。もう一度お試しください。",
-        "overridePrecedence": "個々の Agent の権限は、このスイッチより優先される場合があります。",
-        "ownSettingsDescription": "オフにすると各 Agent 独自の設定を使用します。個々の Agent の権限は、このスイッチより優先される場合があります。"
+        "ownSettingsDescription": "オフにすると各 Agent 独自の設定を使用します。個々の Agent の権限は、このスイッチより優先される場合があります。",
+        "overridePrecedence": "個々の Agent の権限は、このスイッチより優先される場合があります。"
       },
       "agentStep": {
         "worksInChat": "チャット UI で使用可能",
@@ -23158,13 +23101,10 @@
         "hostUnavailable": "添付ファイルのホストを利用できません。再接続して再試行してください。",
         "connectionChanged": "接続が変更されました。添付ファイルを閉じてから開き直してください。",
         "readFailed": "ホスト上の添付ファイルを読み取れません。再接続してもう一度お試しください。ファイルが削除または変更された可能性があります。",
-<<<<<<< HEAD
-        "openInTopoBrowser": "Topo ブラウザで開く"
-=======
+        "openInTopoBrowser": "Topo ブラウザで開く",
         "stagedExpired": "このファイルはここでは利用できなくなりました。もう一度添付してください。",
         "stagedChanged": "読み込み中にこのファイルが変更されました。もう一度開いてください。",
         "stagedReadFailed": "Orca はこのファイルを読み取れません。移動または変更された可能性があります。もう一度添付してください。"
->>>>>>> upstream/main
       },
       "composerWorkspace": {
         "copyFailed": "コピーできませんでした",
@@ -25021,14 +24961,13 @@
         "styleDim": "薄く表示",
         "styleNone": "なし"
       },
-<<<<<<< HEAD
       "topoAccount": {
         "server": {
           "sectionDescription": "{{host}} が Bot の Slack、GitHub、Linear、Webhook に使用する Topo アカウントです。",
           "unread": "{{host}} の Topo アカウントを読み取れません。{{host}} を更新するか、再接続してください。",
           "signInThere": "サインインするには、{{host}} で `topo auth login` を実行してください。"
         }
-=======
+      },
       "accounts": {
         "hostBadgeShowing": "{{value0}} のアカウントを表示しています。",
         "hostBadgeLocalUnchanged": "このコンピューター上のアカウントは変更されません。"
@@ -25036,7 +24975,6 @@
       "integrations": {
         "hostBadgeShowing": "{{value0}} の連携を表示しています。",
         "hostBadgeLocalUnchanged": "このコンピューター上のサインインは変更されません。"
->>>>>>> upstream/main
       }
     },
     "agentChildRow": {
@@ -26350,20 +26288,6 @@
       "agentModel": "Agent のモデル",
       "projectName": "プロジェクト名"
     },
-    "cardDisplay": {
-      "workspace": "ワークスペース",
-      "links": "リンク",
-      "agents": "Agent",
-      "more": "その他",
-      "trackers": "トラッカー",
-      "details": "詳細",
-      "issues": "Issue",
-      "projectIcon": "プロジェクトアイコン",
-      "branch": "ブランチ",
-      "status": "ステータス",
-      "model": "モデル",
-      "pr": "PR/MR"
-    },
     "wslHostOffer": {
       "title": "{{distro}} をホストとして実行（推奨）",
       "why": "Git、ファイル、ターミナルが Windows のファイル共有を経由せず、Linux 上でネイティブに動作します。",
@@ -26464,6 +26388,20 @@
       "botRemoved": "ボットは削除されました",
       "botUnavailable": "ボットを読み込めません",
       "workspaceRemoved": "元のワークスペースは削除されました"
+    },
+    "cardDisplay": {
+      "workspace": "ワークスペース",
+      "links": "リンク",
+      "agents": "Agent",
+      "more": "その他",
+      "trackers": "トラッカー",
+      "details": "詳細",
+      "issues": "Issue",
+      "projectIcon": "プロジェクトアイコン",
+      "branch": "ブランチ",
+      "status": "ステータス",
+      "model": "モデル",
+      "pr": "PR/MR"
     }
   },
   "editor": {
@@ -27065,12 +27003,9 @@
         "pull": "プルがブロックされました — 先に未追跡ファイルを移動、削除、または追加してください。"
       },
       "authenticationFailed": "認証に失敗しました。リモートの認証情報を確認してください。",
-<<<<<<< HEAD
-      "syncRequiresReview": "同期を停止しました。プッシュする前に、分岐したブランチの内容を確認してください。"
-=======
+      "syncRequiresReview": "同期を停止しました。プッシュする前に、分岐したブランチの内容を確認してください。",
       "divergedTwinsPull": "{{upstream}} にはこのコミットの別バージョンがあります。プルして両方をマージするか、フォースプッシュして自分の版を残してください。",
       "divergedTwinsForcePush": "リベース後に {{upstream}} を更新するには、フォースプッシュしてください。"
->>>>>>> upstream/main
     },
     "submodule": {
       "worktreeOnlyLabel": "サブモジュール内でステージ",
@@ -32970,14 +32905,10 @@
       "deliveryUnconfirmed": "配信未確認",
       "starting": "開始中…",
       "notStarted": "未開始",
-<<<<<<< HEAD
       "renameThreadNeedsHostUpdate": "スレッド名を変更するには、{{host}} の Topo を更新してください。",
-=======
-      "continuedInNextMessage": "次のメッセージで続行しました",
-      "renameThreadNeedsHostUpdate": "スレッド名を変更するには、{{host}} の Orca を更新してください。",
->>>>>>> upstream/main
       "claimWindowFailed": "このグループをこのウィンドウに追加できませんでした。",
-      "attachmentsHostUnreachable": "{{host}} に接続できません。オンラインで接続されていることを確認してから、もう一度お試しください。"
+      "attachmentsHostUnreachable": "{{host}} に接続できません。オンラインで接続されていることを確認してから、もう一度お試しください。",
+      "continuedInNextMessage": "次のメッセージで続行しました"
     },
     "import": {
       "nudgeOne": "{{app}} にボットが見つかりました。",
@@ -34326,6 +34257,10 @@
       "title": "{{name}} を {{agent}} に切り替えますか？",
       "action": "{{agent}} に切り替える"
     },
+    "chatAgentSwitch": {
+      "thisChatOnly": "このチャットのみ",
+      "defaultStays": "{{name}} のデフォルトは {{agent}} のままです。変更するにはホームチャットで切り替えてください。"
+    },
     "followUpsChangeNotice": {
       "title": "ボットが追加メッセージにすばやく対応できるようになりました",
       "howItWorks": "仕組みを見る"
@@ -34342,10 +34277,6 @@
       "footnote": "Slack のメッセージには影響しません。「設定 › ボット」でいつでも変更できます。",
       "usePrevious": "従来の動作に戻す",
       "keepNew": "新しい既定の動作を使う"
-    },
-    "chatAgentSwitch": {
-      "thisChatOnly": "このチャットのみ",
-      "defaultStays": "{{name}} のデフォルトは {{agent}} のままです。変更するにはホームチャットで切り替えてください。"
     }
   },
   "speechModelUpdate": {

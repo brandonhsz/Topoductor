@@ -3,65 +3,7 @@ import { expect, it, vi } from 'vitest'
 import { providerSnapshotLead } from '../../../runtime/terminal/output/provider-sequence-reconciliation'
 import { registerDaemonPtyAdapterHarness } from '../testing/daemon-pty-adapter-harness.test-fixture'
 
-<<<<<<< HEAD
-function createMockSubprocess(): SubprocessHandle & { emitData: (data: string) => void } {
-  let onData: ((data: string) => void) | undefined
-  let onExit: ((code: number) => void) | undefined
-  return {
-    pid: 4242,
-    getForegroundProcess: vi.fn(() => null),
-    write: vi.fn(),
-    resize: vi.fn(),
-    kill: vi.fn(() => setTimeout(() => onExit?.(0), 1)),
-    terminateOwnedTree: () => 'unavailable' as const,
-    forceKill: vi.fn(() => onExit?.(137)),
-    signal: vi.fn(),
-    onData(callback) {
-      onData = callback
-    },
-    onExit(callback) {
-      onExit = callback
-    },
-    dispose: vi.fn(),
-    emitData(data) {
-      onData?.(data)
-    }
-  }
-}
-
-let dir: string
-let server: DaemonServer
-let adapter: DaemonPtyAdapter
-let lastSubprocess: ReturnType<typeof createMockSubprocess>
-
-beforeEach(async () => {
-  dir = mkdtempSync(join(tmpdir(), 'topo-reattach-overlay-cut-'))
-  const log: DaemonFileLog = { log: () => {}, close: () => {} }
-  server = new DaemonServer({
-    socketPath: getDaemonSocketPath(dir),
-    tokenPath: join(dir, 'test.token'),
-    log,
-    spawnSubprocess: () => {
-      lastSubprocess = createMockSubprocess()
-      return lastSubprocess
-    }
-  })
-  await server.start()
-  adapter = new DaemonPtyAdapter({
-    socketPath: getDaemonSocketPath(dir),
-    tokenPath: join(dir, 'test.token'),
-    historyPath: join(dir, 'history')
-  })
-})
-
-afterEach(async () => {
-  adapter?.dispose()
-  await server?.shutdown()
-  rmSync(dir, { recursive: true, force: true })
-})
-=======
-const harness = registerDaemonPtyAdapterHarness('orca-reattach-overlay-cut-')
->>>>>>> upstream/main
+const harness = registerDaemonPtyAdapterHarness('topo-reattach-overlay-cut-')
 
 it('cuts the live stream where the painted reattach snapshot ends, so no byte shows twice', async () => {
   const { adapter } = harness

@@ -1,10 +1,5 @@
-<<<<<<< HEAD
-import { app, clipboard, dialog, ipcMain, type BrowserWindow } from 'electron'
-import { isRoutedTopoDeepLink } from './startup/open-routing/topo-deep-link-url'
-=======
 import { app, clipboard, dialog, ipcMain } from 'electron'
-import { isRoutedOrcaDeepLink } from './startup/open-routing/orca-deep-link-url'
->>>>>>> upstream/main
+import { isRoutedTopoDeepLink } from './startup/open-routing/topo-deep-link-url'
 import { createMacAppActivationHandler } from './window/activation/macos-app-activation'
 import {
   isBackgroundLaunch,

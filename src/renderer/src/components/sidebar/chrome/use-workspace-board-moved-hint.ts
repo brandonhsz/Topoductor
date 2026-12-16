@@ -1,11 +1,6 @@
 import React from 'react'
-import { useAppStore } from '@/store'
-<<<<<<< HEAD
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTopoWindowForegroundFocused } from '@/attention/use-topo-window-foreground-focused'
-=======
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useOrcaWindowForegroundFocused } from '@/attention/use-orca-window-foreground-focused'
->>>>>>> upstream/main
 import { selectRailPageHidesWorkspaceList } from '@/components/app-rail/app-rail-layout'
 
 export const WORKSPACE_BOARD_MOVED_HINT_STORAGE_KEY = 'topo.workspaceBoardMovedHintSeen.v1'
@@ -53,16 +48,13 @@ export type WorkspaceBoardMovedHint = {
 export function useWorkspaceBoardMovedHint(): WorkspaceBoardMovedHint {
   const [phase, setPhase] = React.useState<MovedHintPhase>('pending')
   const phaseRef = React.useRef(phase)
-<<<<<<< HEAD
-  const persistedUIReady = useAppStore((state) => state.persistedUIReady)
-  const boardUsedBeforeLaunch = useAppStore((state) => state.workspaceBoardUsedBeforeLaunch)
-  const windowFocused = useTopoWindowForegroundFocused(phase === 'idle')
-=======
   const persistedUIReady = useAppStoreKey('persistedUIReady')
   const boardUsedBeforeLaunch = useAppStoreKey('workspaceBoardUsedBeforeLaunch')
-  const windowFocused = useOrcaWindowForegroundFocused(phase === 'idle')
->>>>>>> upstream/main
-  const listVisible = !useAppStore(selectRailPageHidesWorkspaceList)
+  const windowFocused = useTopoWindowForegroundFocused(phase === 'idle')
+  const listVisible = !useAppStoreFields(
+    ['settings', 'activeView'],
+    selectRailPageHidesWorkspaceList
+  )
 
   React.useEffect(() => {
     phaseRef.current = phase

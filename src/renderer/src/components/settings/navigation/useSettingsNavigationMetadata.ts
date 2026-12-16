@@ -85,15 +85,10 @@ export function useSettingsNavigationMetadata(
   const isWindows = isWindowsUserAgent()
   const isWebClient = isWebClientLocation()
   const isLinearConnected = useLinearProviderConnected()
-<<<<<<< HEAD
-  const accountSelfDeleteAvailable = useAppStore(
-    (state) => !isWebClient && isTopoAccountSelfDeleteAvailable(state.topoProfileAuthStatus)
-=======
   const accountSelfDeleteAvailable = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      !isWebClient && isOrcaAccountSelfDeleteAvailable(orcaProfileAuthStatus)
->>>>>>> upstream/main
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) =>
+      !isWebClient && isTopoAccountSelfDeleteAvailable(topoProfileAuthStatus)
   )
   const defaultWorktreeHostAvailable = useAppStoreFields(
     ['runtimeEnvironments', 'sshTargetLabels', 'settings'],
@@ -115,7 +110,7 @@ export function useSettingsNavigationMetadata(
       runtimeEnvironments: fieldValue
     })
   )
-  const showUpdateDelay = useAppStoreFields(['settings', 'orcaProfileAuthStatus'], (state) =>
+  const showUpdateDelay = useAppStoreFields(['settings', 'topoProfileAuthStatus'], (state) =>
     isUpdateDelaySettingVisible(
       state.settings,
       getTopoCloudTeamCapabilities(state.topoProfileAuthStatus)?.teamPolicy

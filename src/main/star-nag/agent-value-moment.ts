@@ -74,14 +74,9 @@ export class StarNagAgentValueMoment {
     }
     this.deps.setEvaluating(true)
     try {
-<<<<<<< HEAD
       const starred = await checkTopoStarred()
-      if (this.deps.store.getUI().starNagCompleted) {
-=======
-      const starred = await checkOrcaStarred()
       if (this.deps.store.getOnboardingProgress().starNagCompleted) {
         this.consumeMoment()
->>>>>>> upstream/main
         return { status: 'skipped' }
       }
       if (starred === null) {

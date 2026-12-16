@@ -295,12 +295,6 @@ export function resolveCommand(
     {
       ...base,
       args: buildWslExecArgs(wsl.distro, ['bash', '-c', shellCmd]),
-<<<<<<< HEAD
-      // Use a stable Win32 spawn cwd; inheriting Topo's deletable UNC cwd can break CreateProcessW.
-      cwd: resolveWslInteropSpawnCwd(),
-      wsl,
-=======
->>>>>>> upstream/main
       wslMode: 'non-login-shell'
     },
     options.terminationBarrier

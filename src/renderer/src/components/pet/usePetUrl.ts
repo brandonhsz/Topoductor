@@ -1,13 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { CustomPet } from '../../../../shared/pets/pet-types'
 import { applyCodexSpriteTimingDefaults } from '../../../../shared/pets/codex-pet-sprite-defaults'
-<<<<<<< HEAD
-import { useAppStore } from '../../store'
-import { BUNDLED_PET, findBundledPet, isBundledPetId, type BundledPet } from './pet-models'
-=======
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { BUNDLED_PET, findBundledPet, isBundledPetId } from './pet-models'
->>>>>>> upstream/main
+import { BUNDLED_PET, findBundledPet, isBundledPetId, type BundledPet } from './pet-models'
 import {
   detectedSpriteCache,
   loadCustomBlobUrl,

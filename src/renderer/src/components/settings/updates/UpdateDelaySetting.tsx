@@ -48,19 +48,13 @@ export function UpdateDelaySetting({
 }: { forceVisible?: boolean } = {}): React.JSX.Element {
   const t = useTranslate()
   const intlLocale = useIntlLocale()
-<<<<<<< HEAD
-  const delayDays = useAppStore((s) => normalizeUpdateDelayDays(s.settings?.updateDelayDays))
-  const teamDelayDays = useAppStore(
-    (s) => getTopoCloudTeamCapabilities(s.topoProfileAuthStatus)?.teamPolicy?.updateDelayDays
-=======
   const delayDays = useAppStoreKey('settings', (settings) =>
     normalizeUpdateDelayDays(settings?.updateDelayDays)
   )
   const teamDelayDays = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) =>
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy?.updateDelayDays
->>>>>>> upstream/main
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) =>
+      getTopoCloudTeamCapabilities(topoProfileAuthStatus)?.teamPolicy?.updateDelayDays
   )
   const updateSettings = appStoreActions.updateSettings
   const updateStatus = useAppStoreKey('updateStatus')

@@ -1,18 +1,14 @@
 import { useEffect, useState } from 'react'
-<<<<<<< HEAD
-import { Settings2 } from 'lucide-react'
+import { ExternalLink, Settings2 } from 'lucide-react'
 import { Trans } from 'react-i18next'
-=======
-import { ExternalLink } from 'lucide-react'
->>>>>>> upstream/main
 import { toast } from 'sonner'
 import { track } from '@/diagnostics/telemetry/telemetry'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { GhosttyDiscoveryRow } from './GhosttyDiscoveryRow'
-import { translate } from '@/i18n/i18n'
+import { i18n, translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
 import { ThemeSlotControl, useThemeLooks } from './ThemeLookGallery'
-import { ThemeLookCarousel } from './ThemeLookCarousel'
+import { ThemeLookCarousel, openThemePluginDirectory } from './ThemeLookCarousel'
 import { ThemeModeControl } from './ThemeModeControl'
 import { themeLookSettingsUpdate } from './onboarding-theme-look-settings'
 import { terminalConfigImportSettingsUpdate } from '../../../../shared/terminal/appearance/terminal-config-import-preview'
@@ -254,7 +250,6 @@ export function ThemeStep({
         disabled={!settings}
         onImport={importGhostty}
       />
-<<<<<<< HEAD
 
       <div className="space-y-1.5 px-1 text-[12px] text-muted-foreground">
         <div className="flex items-center gap-2">
@@ -271,8 +266,6 @@ export function ThemeStep({
           </span>
         </div>
       </div>
-=======
->>>>>>> upstream/main
     </div>
   )
 }

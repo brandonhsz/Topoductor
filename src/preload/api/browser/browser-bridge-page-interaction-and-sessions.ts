@@ -151,12 +151,7 @@ export const browserPageInteractionAndSessionsApi = {
       _event: Electron.IpcRendererEvent,
       data: { browserPageId: string; url: string; activate?: boolean }
     ) => callback(data)
-<<<<<<< HEAD
-    ipcRenderer.on('browser:open-link-in-topo-tab', listener)
-    return () => ipcRenderer.removeListener('browser:open-link-in-topo-tab', listener)
-=======
-    return subscribeToIpc('browser:open-link-in-orca-tab', listener)
->>>>>>> upstream/main
+    return subscribeToIpc('browser:open-link-in-topo-tab', listener)
   },
   cancelDownload: (args: { downloadId: string }): Promise<boolean> =>
     ipcRenderer.invoke('browser:cancelDownload', args),

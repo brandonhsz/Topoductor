@@ -6,11 +6,7 @@ import { applyMobileColorScheme } from './mobile-theme'
 // Same choices as desktop's theme setting; System follows the phone.
 export type MobileAppearancePreference = 'system' | 'light' | 'dark'
 
-<<<<<<< HEAD
-const APPEARANCE_KEY = 'topo:appearance'
-=======
-export const APPEARANCE_STORAGE_KEY = 'orca:appearance'
->>>>>>> upstream/main
+export const APPEARANCE_STORAGE_KEY = 'topo:appearance'
 
 let preference: MobileAppearancePreference = 'system'
 // A choice made while the saved one is still loading wins over the stale read.

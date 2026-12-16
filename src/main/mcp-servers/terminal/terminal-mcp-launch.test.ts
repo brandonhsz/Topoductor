@@ -136,15 +136,9 @@ describe('the host list in an agent terminal', () => {
 
     const parsed = tokenizeStartupCommand(command!, 'posix')
     const tokens = parsed.ok ? parsed.tokens : []
-<<<<<<< HEAD
     expect(tokens.slice(0, 2)).toEqual(['topo', 'claude-teams'])
     expect(tokens[2]).toMatch(/^--mcp-config=/)
     expect(tokens.slice(3)).toEqual(['--foo'])
-=======
-    expect(tokens.slice(0, 2)).toEqual(['orca', 'claude-teams'])
-    expect(tokens[2]).toBe('--foo')
-    expect(tokens[3]).toMatch(/^--mcp-config=/)
->>>>>>> upstream/main
     expect(command).not.toContain(TOKEN)
     expect(pane?.agent).toBe('claude')
     // Teammates start with the team's env, so the relay env they need is taken from the lead's.
@@ -381,9 +375,6 @@ describe('the host list in an agent terminal', () => {
     expect(pane?.launchFile).toMatch(/^claude-[0-9a-f]+\.json$/)
   })
 
-<<<<<<< HEAD
-  it('clears stale Claude needs-auth cache only for Topo-delivered servers, keeping shadowed and unrelated ones', async () => {
-=======
   it('keeps the MCP config for a cmd draft with ! and for args the shell expands before --', async () => {
     const hostFolder = await hostList()
     const cases: [AgentStartupShell, string, RegExp][] = [
@@ -414,8 +405,7 @@ describe('the host list in an agent terminal', () => {
     }
   })
 
-  it('clears stale Claude needs-auth cache only for Orca-delivered servers, keeping shadowed and unrelated ones', async () => {
->>>>>>> upstream/main
+  it('clears stale Claude needs-auth cache only for Topo-delivered servers, keeping shadowed and unrelated ones', async () => {
     const hostFolder = await hostList()
     const claudeDir = tempDir('claude-cache-')
     writeFileSync(

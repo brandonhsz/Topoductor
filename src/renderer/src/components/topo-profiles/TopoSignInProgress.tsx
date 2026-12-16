@@ -29,15 +29,10 @@ export function TopoSignInButton({
   onConnected?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD:src/renderer/src/components/topo-profiles/TopoSignInProgress.tsx
   const connect = appStoreActions.connectCurrentTopoProfile
-  const signingIn = useAppStore((state) => Boolean(state.topoProfileSignInProgress))
-=======
-  const connect = appStoreActions.connectCurrentOrcaProfile
-  const signingIn = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
-    Boolean(orcaProfileSignInProgress)
+  const signingIn = useAppStoreKey('topoProfileSignInProgress', (topoProfileSignInProgress) =>
+    Boolean(topoProfileSignInProgress)
   )
->>>>>>> upstream/main:src/renderer/src/components/orca-profiles/OrcaSignInProgress.tsx
   const mountedRef = useMountedRef()
   return (
     <Button
@@ -72,14 +67,10 @@ export function TopoSignInWaitNotice({
   cancelLabel?: string
 }): React.JSX.Element | null {
   const t = useTranslate()
-<<<<<<< HEAD:src/renderer/src/components/topo-profiles/TopoSignInProgress.tsx
-  const link = useAppStore((state) => state.topoProfileSignInProgress?.link)
-=======
   const link = useAppStoreKey(
-    'orcaProfileSignInProgress',
-    (orcaProfileSignInProgress) => orcaProfileSignInProgress?.link
+    'topoProfileSignInProgress',
+    (topoProfileSignInProgress) => topoProfileSignInProgress?.link
   )
->>>>>>> upstream/main:src/renderer/src/components/orca-profiles/OrcaSignInProgress.tsx
   if (!link) {
     return null
   }

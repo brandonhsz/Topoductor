@@ -6,11 +6,7 @@ import {
   type MobileRelayHostOverlay
 } from './mobile-relay-host-overlay'
 
-<<<<<<< HEAD
-const OVERLAY_STORAGE_KEY = 'topo:mobile-relay:host-overlays:v2'
-=======
-export const MOBILE_RELAY_HOST_OVERLAY_STORAGE_KEY = 'orca:mobile-relay:host-overlays:v2'
->>>>>>> upstream/main
+export const MOBILE_RELAY_HOST_OVERLAY_STORAGE_KEY = 'topo:mobile-relay:host-overlays:v2'
 let overlayMutation: Promise<void> = Promise.resolve()
 
 export function parseMobileRelayHostOverlays(raw: string | null): MobileRelayHostOverlay[] | null {

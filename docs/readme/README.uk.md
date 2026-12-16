@@ -308,17 +308,10 @@ yay -S topo-bin
 ## Спільнота й підтримка
 
 - **Discord:** Приєднуйтеся до спільноти в **[Discord](https://discord.gg/fzjDKHxv8Q)**.
-<<<<<<< HEAD
 - **Twitter / X:** Підпишіться на **[@topo_build](https://x.com/topo_build)**, щоб отримувати новини й оголошення.
 - **WeChat:** Відскануйте QR-код, щоб приєднатися до групи 29 спільноти Topo у WeChat.
 
   <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи 29 спільноти Topo" width="160" />
-=======
-- **Twitter / X:** Підпишіться на **[@orca_build](https://x.com/orca_build)**, щоб отримувати новини й оголошення.
-- **WeChat:** Відскануйте QR-код, щоб приєднатися до групи спільноти Orca у WeChat.
-
-  <img src="../assets/wechat-qr.png" alt="QR-код WeChat для групи спільноти Orca" width="160" />
->>>>>>> upstream/main
 
 - **Відгуки й ідеї:** Ми швидко випускаємо оновлення. Чогось бракує? [Запропонуйте нову можливість](https://github.com/brandonhsz/Topoductor/issues).
 - **Конфіденційність:** У [документації про конфіденційність і телеметрію](https://orca.dev/docs/telemetry) описано, які анонімні дані про використання збирає Topo та як вимкнути їх збирання.

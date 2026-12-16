@@ -91,14 +91,10 @@ type GeneralPaneProps = {
 
 export function GeneralPane(props: GeneralPaneProps): React.JSX.Element {
   const query = useAppStoreKey('settingsSearchQuery')
-  const includeUpdateDelay = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
+  const includeUpdateDelay = useAppStoreKey('topoProfileAuthStatus', (topoProfileAuthStatus) =>
     isUpdateDelaySettingVisible(
       props.settings,
-<<<<<<< HEAD
-      getTopoCloudTeamCapabilities(state.topoProfileAuthStatus)?.teamPolicy
-=======
-      getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)?.teamPolicy
->>>>>>> upstream/main
+      getTopoCloudTeamCapabilities(topoProfileAuthStatus)?.teamPolicy
     )
   )
   const includeRemoteServerUpdates = useAppStoreKey(

@@ -1,11 +1,7 @@
 import {
   getPreferredPairedRuntimeConnection,
-<<<<<<< HEAD
-  getTopodSshDeployment
-=======
-  getOrcadSshDeployment,
+  getTopodSshDeployment,
   runtimePairingRepairRoute
->>>>>>> upstream/main
 } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import { runtimeEnvironmentConnectionPairingKey } from '../connections/runtime-environment-capability-evidence'
 import { errorMessage } from '../../../../shared/errors/error-message'
@@ -38,14 +34,9 @@ export async function recoverRefusedManagedPairing(
 export async function handleManagedSharedControlRefusal(
   userDataPath: string,
   environmentId: string,
-<<<<<<< HEAD
+  refusedPairingKey: string | null = null,
   recover: typeof recoverRefusedManagedTopodPairing = recoverRefusedManagedTopodPairing,
   failureStands: typeof managedTopodPairingFailureStands = managedTopodPairingFailureStands
-=======
-  refusedPairingKey: string | null = null,
-  recover: typeof recoverRefusedManagedOrcadPairing = recoverRefusedManagedOrcadPairing,
-  failureStands: typeof managedOrcadPairingFailureStands = managedOrcadPairingFailureStands
->>>>>>> upstream/main
 ): Promise<'retry' | 'stop' | null> {
   const expected = await resolveEnvironment(userDataPath, environmentId).catch(() => null)
   if (

@@ -10079,7 +10079,6 @@
     "googleReadinessUnreachable": "Couldn't reach Google.",
     "claudeUnrenderableContent": "Claude sent content Topo cannot display yet",
     "commandNotStarted": "The command has not started yet.",
-<<<<<<< HEAD
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Topo cancelled it."
   },
   "remoteDesktop": {
@@ -10120,8 +10119,6 @@
       "yourComputer": "Your computer",
       "offerMessageOne": "This phone will reach it directly, even while {{desktop}} sleeps."
     }
-=======
-    "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Orca cancelled it."
   },
   "workspaceRepos": {
     "load": "Could not load repos. Creating uses project defaults.",
@@ -10143,6 +10140,5 @@
     "summary": "Repos {{repos}} · Changes {{files}}",
     "unavailable": "No checkouts available",
     "clean": "Clean"
->>>>>>> upstream/main
   }
 }

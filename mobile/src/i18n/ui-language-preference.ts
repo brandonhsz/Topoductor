@@ -8,11 +8,7 @@ import { readDeviceUiLocaleTags, resolveUiLocaleFromTags } from './system-ui-loc
 // Same values as desktop's built-in uiLanguage; System follows the phone's (or per-app) language.
 export type MobileUiLanguagePreference = typeof UI_LANGUAGE_SYSTEM | SupportedUiLocale
 
-<<<<<<< HEAD
-const UI_LANGUAGE_KEY = 'topo:uiLanguage'
-=======
-export const UI_LANGUAGE_STORAGE_KEY = 'orca:uiLanguage'
->>>>>>> upstream/main
+export const UI_LANGUAGE_STORAGE_KEY = 'topo:uiLanguage'
 
 let preference: MobileUiLanguagePreference = UI_LANGUAGE_SYSTEM
 // A choice made while the saved one is still loading wins over the stale read.

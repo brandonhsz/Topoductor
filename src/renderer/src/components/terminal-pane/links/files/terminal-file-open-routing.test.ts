@@ -184,8 +184,8 @@ describe('file opens in the owning window', () => {
   it.each([
     ['notes.md', {}, false, undefined],
     ['report.html', { explicitDestination: 'editor' }, true, 'editor'],
-    ['report.html', { browserDestination: 'orca' }, false, 'orca-browser'],
-    ['report.html', {}, true, 'orca-browser']
+    ['report.html', { browserDestination: 'topo' }, false, 'topo-browser'],
+    ['report.html', {}, true, 'topo-browser']
   ] as const)('hands off %s with %j', async (name, options, openLinksInApp, destination) => {
     useAppStore.setState({ settings: createGlobalSettingsFixture({ openLinksInApp }) })
     const filePath = `/bots/cos/${name}`

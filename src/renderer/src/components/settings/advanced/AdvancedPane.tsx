@@ -15,13 +15,8 @@ import { getAdvancedSearchEntry } from './advanced-search'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { matchesSettingsSearch } from '../search/settings-search'
-<<<<<<< HEAD
-import { useAppStore } from '../../../store/index'
-import { TopoUninstallSection } from './uninstall/TopoUninstallSection'
-=======
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { OrcaUninstallSection } from './uninstall/OrcaUninstallSection'
->>>>>>> upstream/main
+import { TopoUninstallSection } from './uninstall/TopoUninstallSection'
 import { DeleteAccountSection } from './account-deletion/DeleteAccountSection'
 
 type AdvancedPaneProps = {
@@ -31,17 +26,10 @@ type AdvancedPaneProps = {
 
 export function AdvancedPane({ settings, updateSettings }: AdvancedPaneProps): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  const searchQuery = useAppStore((s) => s.settingsSearchQuery)
-  const authStatus = useAppStore((s) => s.topoProfileAuthStatus)
+  const searchQuery = useAppStoreKey('settingsSearchQuery')
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
   const showAccountDeletion = !isWebClientLocation() && isTopoAccountSelfDeleteAvailable(authStatus)
   useTopoProfileAuthStatusRefresh()
-=======
-  const searchQuery = useAppStoreKey('settingsSearchQuery')
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const showAccountDeletion = !isWebClientLocation() && isOrcaAccountSelfDeleteAvailable(authStatus)
-  useOrcaProfileAuthStatusRefresh()
->>>>>>> upstream/main
   const mountedRef = useMountedRef()
   const http1CompatibilityInitialRef = useRef(Boolean(settings.electronHttp1CompatibilityMode))
   const [http1CompatibilityRelaunching, setHttp1CompatibilityRelaunching] = useState(false)

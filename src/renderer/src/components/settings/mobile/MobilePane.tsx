@@ -57,16 +57,11 @@ export function MobilePane(): React.JSX.Element {
   const [refreshingNetworkInterfaces, setRefreshingNetworkInterfaces] = useState(false)
   const [codeCopied, setCodeCopied] = useState(false)
   const [deviceCountAtQr, setDeviceCountAtQr] = useState<number | null>(null)
-<<<<<<< HEAD
-  const signedIn = useAppStore((state) => state.topoProfileAuthStatus?.state === 'connected')
-  const settingsSearchQuery = useAppStore((state) => state.settingsSearchQuery)
-=======
   const signedIn = useAppStoreFields(
-    ['orcaProfileAuthStatus'],
-    (state) => state.orcaProfileAuthStatus?.state === 'connected'
+    ['topoProfileAuthStatus'],
+    (state) => state.topoProfileAuthStatus?.state === 'connected'
   )
   const settingsSearchQuery = useAppStoreKey('settingsSearchQuery')
->>>>>>> upstream/main
   const [connectionMode, setConnectionMode] = useMobilePairingConnectionMode()
   const relayLocalPath = useMobilePairingRelayLocalPath()
   const [rotateNextQr, setRotateNextQr] = useState(false)

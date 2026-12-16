@@ -162,7 +162,7 @@ export async function setupClaudeAtRestHarness(
   }
   if (options.withRunningTurn) {
     await journal.appendItem(
-      { provider: 'orca', clientMessageId: 'turn-running' },
+      { provider: 'topo', clientMessageId: 'turn-running' },
       { kind: 'turn', turnId: 't-running', state: 'running', startedAt: TEST_NOW + 5_000 },
       opts
     )

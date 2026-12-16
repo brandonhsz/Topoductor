@@ -1641,15 +1641,10 @@ export async function openRelayDatabase(input: RelayDatabaseOpenInput): Promise<
     )
   } else {
     mkdirSync(input.dataDir, { recursive: true })
-<<<<<<< HEAD
-    const sqlite = new DatabaseSync(join(input.dataDir, 'topo-relay.sqlite'))
-    sqlite.exec('PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;')
-=======
-    const sqlite = new DatabaseSync(join(input.dataDir, 'orca-relay.sqlite'), {
+    const sqlite = new DatabaseSync(join(input.dataDir, 'topo-relay.sqlite'), {
       timeout: SQLITE_BUSY_TIMEOUT_MS
     })
     sqlite.exec(SQLITE_PRAGMAS)
->>>>>>> upstream/main
     database = new SqliteDatabase(sqlite)
   }
   try {

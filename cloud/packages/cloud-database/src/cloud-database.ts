@@ -701,14 +701,9 @@ export async function openCloudDatabase(input: OpenCloudDatabaseInput): Promise<
     database = new PostgresDatabase(pool, input.service)
   } else {
     mkdirSync(input.dataDir, { recursive: true })
-<<<<<<< HEAD
     const sqlite = new DatabaseSync(join(input.dataDir, `topo-${input.service}.sqlite`), {
-      readOnly: input.readOnly ?? false
-=======
-    const sqlite = new DatabaseSync(join(input.dataDir, `orca-${input.service}.sqlite`), {
       readOnly: input.readOnly ?? false,
       timeout: SQLITE_BUSY_TIMEOUT_MS
->>>>>>> upstream/main
     })
     if (!input.readOnly) {
       sqlite.exec(SQLITE_PRAGMAS)

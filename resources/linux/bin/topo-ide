@@ -41,9 +41,9 @@ for candidate in topo-ide topo Topo; do
 	fi
 done
 
-if [ -z "$ELECTRON" ] && [[ ${ORCA_APP_EXECUTABLE:-} == /* ]] &&
-	[ -f "$ORCA_APP_EXECUTABLE" ] && [ -x "$ORCA_APP_EXECUTABLE" ]; then
-	ELECTRON="$ORCA_APP_EXECUTABLE"
+if [ -z "$ELECTRON" ] && [[ ${TOPO_APP_EXECUTABLE:-} == /* ]] &&
+	[ -f "$TOPO_APP_EXECUTABLE" ] && [ -x "$TOPO_APP_EXECUTABLE" ]; then
+	ELECTRON="$TOPO_APP_EXECUTABLE"
 fi
 
 if [ -z "$ELECTRON" ] && [ -n "${PATH:-}" ]; then
@@ -107,16 +107,16 @@ case "${1-}" in
 		;;
 esac
 
-if [ "$USE_ELECTRON_ONLY" -eq 0 ] && [ "${ORCA_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ] &&
+if [ "$USE_ELECTRON_ONLY" -eq 0 ] && [ "${TOPO_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ] &&
 	read_packaged_version "$RESOURCES_DIR/app.asar.unpacked/out/package.json"; then
 	APP_VERSION="$REPLY"
-	for AOT_USER_DATA in "${ORCA_USER_DATA_PATH:-}" "${XDG_CONFIG_HOME:-$HOME/.config}/orca" "${XDG_CONFIG_HOME:-$HOME/.config}/Orca"; do
+	for AOT_USER_DATA in "${TOPO_USER_DATA_PATH:-}" "${XDG_CONFIG_HOME:-$HOME/.config}/topo" "${XDG_CONFIG_HOME:-$HOME/.config}/Topo"; do
 		[ -n "$AOT_USER_DATA" ] || continue
 		AOT_DIR="$AOT_USER_DATA/runtime/bun-aot/$APP_VERSION"
-		if [ -f "$AOT_DIR/.cli-enabled" ] && [ -x "$AOT_DIR/orca-runtime" ]; then
-			export ORCA_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
+		if [ -f "$AOT_DIR/.cli-enabled" ] && [ -x "$AOT_DIR/topo-runtime" ]; then
+			export TOPO_CLI_ELECTRON_EXECUTABLE="$ELECTRON"
 			unset ELECTRON_RUN_AS_NODE BUN_BE_BUN BUN_OPTIONS
-			exec "$AOT_DIR/orca-runtime" --orca-internal-child cli "$@"
+			exec "$AOT_DIR/topo-runtime" --orca-internal-child cli "$@"
 		fi
 	done
 fi

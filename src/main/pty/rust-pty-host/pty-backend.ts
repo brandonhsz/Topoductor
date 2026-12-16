@@ -307,18 +307,14 @@ export async function spawnUnifiedPty(
     return rustHost.spawnPty(file, args, options)
   }
   if (isBunStandaloneRuntime()) {
-<<<<<<< HEAD
-    throw new Error('topo-terminal-host binary is missing or failed to start under standalone Bun')
-=======
     const status = getLastRustPtyHostLaunchStatus()
     const detail = status
       ? `reason=${status.reason}${status.detail ? `, detail=${status.detail}` : ''}`
       : 'reason=unknown'
     const candidates = rustPtyHostCandidates().slice(0, 6).join(', ')
-    const message = `orca-terminal-host binary is missing or failed to start under standalone Bun (${detail}; candidates=[${candidates}])`
+    const message = `topo-terminal-host binary is missing or failed to start under standalone Bun (${detail}; candidates=[${candidates}])`
     console.error(`[pty-backend] ${message}`)
     throw new Error(message)
->>>>>>> upstream/main
   }
   return spawnNodePtyFallback(file, args, options)
 }

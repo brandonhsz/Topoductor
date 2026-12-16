@@ -1,6 +1,6 @@
 import { app, type Event } from 'electron'
 import type { browserManager as BrowserManagerInstance } from '../../browser/guest-lifecycle/manager/browser-manager'
-import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
+import { TOPO_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../../shared/backend/desktop-core-owner-switch'
 import { markHostShuttingDown } from './host-shutdown-state'
 import {
   finishQuitTeardown,
@@ -138,7 +138,7 @@ function installWillQuitHandler(): void {
     stopQuitService('keep-awake', () => state.agentAwakeService?.dispose())
     state.agentAwakeService = null
     const updateQuitInProgress = isQuittingForUpdate()
-    const isBackendOwned = ORCA_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode
+    const isBackendOwned = TOPO_DESKTOP_CORE_OWNER_IS_BACKEND && !state.isServeMode
     const hasDesktopCore = !isBackendOwned && Boolean(state.core.runtime || state.store)
     // Not awaited: signals catalog git to stop without delaying quit; the startup sweep catches leftovers.
     if (hasDesktopCore && (state.core.pluginService || state.core.pendingPluginInitialization)) {

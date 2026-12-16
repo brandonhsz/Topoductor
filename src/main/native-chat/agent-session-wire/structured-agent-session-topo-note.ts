@@ -40,9 +40,6 @@ export async function writeStructuredAgentSessionTopoNote(
   })
 }
 
-<<<<<<< HEAD:src/main/native-chat/agent-session-wire/structured-agent-session-topo-note.ts
-/** Writes one Topo switch notice per cut identity, revising in place only when text changes. */
-=======
 /** The reason a cut stays put, naming the model when it hit that model's own limit. */
 function reasonText(
   reason: AutomaticAccountSwitchSkipReason,
@@ -67,8 +64,7 @@ function reasonText(
       )
 }
 
-/** Writes one Orca switch notice per cut identity, revising in place only when text changes. */
->>>>>>> upstream/main:src/main/native-chat/agent-session-wire/structured-agent-session-orca-note.ts
+/** Writes one Topo switch notice per cut identity, revising in place only when text changes. */
 export function createAutomaticSwitchNoteWriter(
   host: Pick<StructuredAgentSessionHost, 'deps' | 'conversation'>,
   isOpen: (id: string) => boolean,

@@ -27,15 +27,10 @@ export function MobileRelayMintFailureNotice({
   busy?: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
-  const browserWaiting = useAppStore((state) => Boolean(state.topoProfileSignInProgress?.link))
-=======
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const browserWaiting = useAppStoreKey('orcaProfileSignInProgress', (orcaProfileSignInProgress) =>
-    Boolean(orcaProfileSignInProgress?.link)
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
+  const browserWaiting = useAppStoreKey('topoProfileSignInProgress', (topoProfileSignInProgress) =>
+    Boolean(topoProfileSignInProgress?.link)
   )
->>>>>>> upstream/main
   const providerMissing = failure.stage === 'provider_missing'
   // Why: a signed-out Relay fails every mint; "retry or use LAN" hides the one action that works.
   const signInPrompt = relaySignInPrompt(authStatus?.state, failure.code)

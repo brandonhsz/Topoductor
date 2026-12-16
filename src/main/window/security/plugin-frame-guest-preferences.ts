@@ -1,6 +1,6 @@
 import {
   DNS_PREFETCH_DISABLED_ARGUMENT,
-  ORCA_BROWSER_GUEST_WEB_PREFERENCES
+  TOPO_BROWSER_GUEST_WEB_PREFERENCES
 } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 
 // Derived by Electron from the embedder (zoom follows the host window); everything else is pinned.
@@ -20,7 +20,7 @@ export function hardenPluginFrameGuestPreferences(
   }
   // Why not a typed field: Electron derives it from `allowpopups` before this event.
   Object.assign(webPreferences, { disablePopups: true })
-  Object.assign(webPreferences, ORCA_BROWSER_GUEST_WEB_PREFERENCES, {
+  Object.assign(webPreferences, TOPO_BROWSER_GUEST_WEB_PREFERENCES, {
     partition,
     preload,
     additionalArguments: [DNS_PREFETCH_DISABLED_ARGUMENT],

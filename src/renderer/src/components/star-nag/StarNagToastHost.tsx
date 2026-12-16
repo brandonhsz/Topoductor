@@ -29,9 +29,6 @@ export function StarNagToastHost(): null {
       toast.dismiss(activeToastIdRef.current)
     }
     const unsubscribeShow = window.api.starNag.onShow((payload) => {
-      if (payload?.surface !== 'toast') {
-        return
-      }
       dismissActiveToast()
       const request = requestStarNagToast()
       pendingRequest = request
@@ -54,7 +51,7 @@ export function StarNagToastHost(): null {
             (toastId) => (
               <StarNagToast
                 id={toastId}
-                mode={payload.mode === 'web' ? 'web' : 'gh'}
+                mode={payload?.mode === 'web' ? 'web' : 'gh'}
                 openRepoUrl={() => window.api.shell.openUrl(TOPO_REPO_URL)}
                 markResolved={markResolved}
                 setDismissSuppressed={setDismissSuppressed}

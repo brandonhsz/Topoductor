@@ -220,7 +220,7 @@
 1 src/renderer/src/components/rail-page/RailPageHeader.tsx:wildcard
 1 src/renderer/src/components/repo/toolchain/LocalGitToolchainScanBanner.tsx:wildcard
 2 src/renderer/src/components/right-sidebar/RightSidebar.tsx:wildcard
-5 src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-activity-items.ts:wildcard
+2 src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-activity-items.ts:wildcard
 1 src/renderer/src/components/right-sidebar/activity-bar/use-right-sidebar-tab-routing.ts:wildcard
 1 src/renderer/src/components/right-sidebar/ai-vault/accounts/ai-vault-account-directory.ts:wildcard
 2 src/renderer/src/components/right-sidebar/ai-vault/accounts/ai-vault-account-work-test-fixture.ts:wildcard
@@ -282,9 +282,7 @@
 2 src/renderer/src/components/settings/agents/launch/AgentLaunchSettingsCatalog.tsx:wildcard
 1 src/renderer/src/components/settings/agents/launch/AgentLaunchSettingsSection.tsx:wildcard
 1 src/renderer/src/components/settings/appearance/AppearancePane.tsx:wildcard
-2 src/renderer/src/components/settings/bots/BotSettingsGroups.tsx:wildcard
 1 src/renderer/src/components/settings/bots/BotsSettingsPane.tsx:wildcard
-1 src/renderer/src/components/settings/bots/bot-settings-computers.ts:wildcard
 1 src/renderer/src/components/settings/bots/bot-settings-server-detail.ts:wildcard
 1 src/renderer/src/components/settings/bots/use-bot-home-file.ts:wildcard
 1 src/renderer/src/components/settings/browser/BrowserPane.tsx:wildcard
@@ -332,7 +330,6 @@
 1 src/renderer/src/components/sidebar/chrome/TabWindowSidebarHost.tsx:wildcard
 1 src/renderer/src/components/sidebar/chrome/WorkspaceBoardMovedHint.fixture.tsx:wildcard
 1 src/renderer/src/components/sidebar/chrome/WorkspaceBoardMovedHint.tsx:wildcard
-1 src/renderer/src/components/sidebar/chrome/use-workspace-board-moved-hint.ts:wildcard
 1 src/renderer/src/components/sidebar/hidden-projects/HiddenProjectsSectionSurface.tsx:wildcard
 2 src/renderer/src/components/sidebar/host-lifecycle/HostRemoveDialogSurface.tsx:wildcard
 4 src/renderer/src/components/sidebar/index.tsx:wildcard
@@ -530,7 +527,6 @@
 1 src/renderer/src/hooks/skills/installation/use-bundled-skill-install-action.ts:wildcard
 3 src/renderer/src/hooks/skills/runtime/useActiveProjectSkillRuntime.ts:wildcard
 2 src/renderer/src/hooks/useEditorExternalWatch.ts:wildcard
-1 src/renderer/src/lib/agent-session/chat-deletion/orca-chat-delete.ts:wildcard
 1 src/renderer/src/lib/agent-session/history/session-names/TerminalSessionNameSyncGate.tsx:wildcard
 3 src/renderer/src/lib/agent-session/launch/inventory/host-chat-program-acquisition.ts:wildcard
 1 src/renderer/src/lib/agent-session/launch/inventory/useAgentDetectionTarget.ts:wildcard

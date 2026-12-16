@@ -35,7 +35,7 @@ export type ChecksPanelEmptyContentModel = Pick<
     | 'isPublishingBranch'
     | 'isRemoteOperationActive'
     | 'isSyncingBranch'
-    | 'orcaRebase'
+    | 'topoRebase'
     | 'panelContextKey'
     | 'setEmptyRefreshing'
   > &

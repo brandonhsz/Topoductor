@@ -254,15 +254,10 @@ export function botGroupLatestOperation(
   const turns = [...anchors.keys()]
   for (let at = turns.lastIndexOf(turnItemId); at >= 0; at--) {
     const submission = turnSubmission(snapshot, turns[at], anchors)
-<<<<<<< HEAD
     if (submission && !botGroupTopoContinue(submission)) {
-      return botGroupSendOperation(submission)
-=======
-    if (submission && !botGroupOrcaContinue(submission)) {
       return takesOver
         ? botGroupTurnOperation(snapshot, turns[at], anchors, takesOver)
         : botGroupSendOperation(submission)
->>>>>>> upstream/main
     }
   }
   return null

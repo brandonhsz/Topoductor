@@ -11,7 +11,6 @@ import {
 import { BotHostSignInNotice } from '@/components/bots/BotConnectorsHostNotice'
 import { ComposioKeyControl } from '@/components/bots/composio/ComposioKeyControl'
 import { useComposioEventsHolder } from '@/components/bots/composio/composio-key-client'
-import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/execution-host-display-label'
 import { DiscordAccountSettings } from '@/components/bots/discord/DiscordAccountSettings'
 import { GitHubAccountSettings } from '@/components/bots/github/GitHubAccountSettings'
 import { GoogleAccountSettings } from '@/components/bots/google/GoogleAccountSettings'
@@ -30,10 +29,11 @@ import { useBotHostTopoAccount } from '@/lib/bot-host-topo-account'
 import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/components/bots/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'
-import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useBotHostLabel, useBotHostLabels } from '@/components/bots/use-bot-host-label'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
+  LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
   type ExecutionHostId
 } from '../../../../../shared/execution-host/execution-host'
@@ -337,9 +337,7 @@ function ComposioKeySection({
 }): React.JSX.Element {
   const t = useTranslate()
   const holder = useComposioEventsHolder(computer.hostId)
-  const holderName = useAppStore((state) =>
-    holder ? selectExecutionHostDisplayLabel(state, holder) : null
-  )
+  const holderName = useBotHostLabel(holder || LOCAL_EXECUTION_HOST_ID)
   return (
     <section className="space-y-3">
       <SettingsSubsectionHeader
@@ -374,12 +372,10 @@ function LocalPairedServers(): React.JSX.Element | null {
     ...sharedIds
   ])
   // A shared agent's host reads as the sidebar names it: a rename, else its owner's computer.
-  const sharedLabels = useAppStore((state) =>
-    sharedIds
-      .map((id) => selectExecutionHostDisplayLabel(state, toRuntimeExecutionHostId(id)))
-      .join('\n')
-  ).split('\n')
-  const labelOf = new Map(sharedIds.map((id, index) => [id, sharedLabels[index]]))
+  const sharedHostLabels = useBotHostLabels(sharedIds.map(toRuntimeExecutionHostId))
+  const labelOf = new Map(
+    sharedIds.map((id) => [id, sharedHostLabels.get(toRuntimeExecutionHostId(id)) ?? ''])
+  )
   return (
     <PairedServerAgentAccessSection
       servers={[...servers.values()].map((server) =>
@@ -395,11 +391,10 @@ function LocalPairedServers(): React.JSX.Element | null {
 /** This computer's group: its connectors, Google and Composio key; its switch is at the top. */
 function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  const email = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.email ?? null)
-=======
-  const email = useAppStoreKey('orcaProfileAuthStatus', (s) => s?.cloud?.email ?? null)
->>>>>>> upstream/main
+  const email = useAppStoreKey(
+    'topoProfileAuthStatus',
+    (authStatus) => authStatus?.cloud?.email ?? null
+  )
   return (
     <SettingsGroup icon={Laptop} title={computer.name} detail={email}>
       <ComputerBots computer={computer} />

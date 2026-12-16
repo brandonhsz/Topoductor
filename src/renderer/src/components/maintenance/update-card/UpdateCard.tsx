@@ -25,7 +25,7 @@ export function UpdateCard(): React.JSX.Element | null {
   const setCollapsed = appStoreActions.setUpdateCardCollapsed
   const reassuranceSeen = useAppStoreKey('updateReassuranceSeen')
   const markReassuranceSeen = appStoreActions.markUpdateReassuranceSeen
-  const installOnDownload = useAppStore((state) => state.updateInstallOnDownload)
+  const installOnDownload = useAppStoreKey('updateInstallOnDownload')
   const setInstallOnDownload = appStoreActions.setUpdateInstallOnDownload
   const dismissAnimationTimerRef = useRef<number | null>(null)
   const collapseAnimationTimerRef = useRef<number | null>(null)

@@ -214,49 +214,6 @@ const LOCALIZED_STEP_COPY: Partial<Record<string, StepCopyThunk>> = {
       'Agents here run in any folder you choose. Point one at the directory above your services to work across all your repos at once.'
     )
   }),
-<<<<<<< HEAD
-  'floating-workspace-scratchpad': () => ({
-    title: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.floating.workspace.scratchpad.title',
-      'Or use it as a scratchpad'
-    ),
-    body: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.floating.workspace.scratchpad.body',
-      'Open agents, scratch terminals, notes, and browser tabs without cluttering the worktree you’re focused on.'
-    )
-  }),
-  'workspace-creation-project': () => ({
-    title: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.workspace.creation.project.title',
-      'Pick a project'
-    ),
-    body: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.workspace.creation.project.body',
-      'Topo isolates each task in its own worktree, branched off your base.'
-    )
-  }),
-  'workspace-creation-name': () => ({
-    title: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.workspace.creation.name.title',
-      'Name it, or start from existing work'
-    ),
-    body: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.workspace.creation.name.body',
-      'Start from a linked task for a short issue or PR name. Or leave it blank to auto-name it from your first agent message.'
-    )
-  }),
-  'workspace-creation-agent': () => ({
-    title: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.workspace.creation.agent.title',
-      'Choose what agent starts the work'
-    ),
-    body: translate(
-      'auto.components.contextual.tours.contextual.tour.step.copy.workspace.creation.agent.body',
-      'Pick the agent that should be opened when this worktree is created.'
-    )
-  }),
-=======
->>>>>>> upstream/main
   'projects-collapse-all-intro': () => ({
     title: translate(
       'components.contextualTours.projectsCollapseAll.intro.title',

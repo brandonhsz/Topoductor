@@ -62,13 +62,8 @@ export function usePluginCatalog({
   const mountedRef = useRef(false)
   const requestRef = useRef(0)
   const [previewCache] = useState(createPluginPagePreviewCache)
-<<<<<<< HEAD
-  const teamCapabilities = useAppStore((state) =>
-    getTopoCloudTeamCapabilities(state.topoProfileAuthStatus)
-=======
-  const teamCapabilities = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    getOrcaCloudTeamCapabilities(orcaProfileAuthStatus)
->>>>>>> upstream/main
+  const teamCapabilities = useAppStoreKey('topoProfileAuthStatus', (topoProfileAuthStatus) =>
+    getTopoCloudTeamCapabilities(topoProfileAuthStatus)
   )
   const catalogPolicy = useMemo(() => {
     const policy = teamCapabilities?.teamPolicy

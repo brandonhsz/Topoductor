@@ -68,23 +68,16 @@ export function AppRailAccountMenu({
   tabStop: boolean
 }): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  const signedIn = useAppStore((s) => s.topoProfileAuthStatus?.state === 'connected')
-  // A stable store reference, so the rail re-renders only when the auth status changes.
-  const cloud = useAppStore((s) => s.topoProfileAuthStatus?.cloud)
-  const fallbackName = t('auto.components.settings.topoAccount.account', 'Topo account')
-=======
   const signedIn = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.state === 'connected'
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) => topoProfileAuthStatus?.state === 'connected'
   )
   // A stable store reference, so the rail re-renders only when the auth status changes.
   const cloud = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) => topoProfileAuthStatus?.cloud
   )
-  const fallbackName = t('auto.components.settings.orcaAccount.account', 'Orca account')
->>>>>>> upstream/main
+  const fallbackName = t('auto.components.settings.topoAccount.account', 'Topo account')
   const account = useMemo(
     () => (signedIn ? appRailAccount(cloud, fallbackName) : null),
     [signedIn, cloud, fallbackName]

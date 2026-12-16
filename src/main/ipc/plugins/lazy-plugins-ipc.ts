@@ -4,7 +4,7 @@ import { app, ipcMain } from 'electron'
 import type { Store } from '../../persistence/loading-store/store'
 import type { PluginService } from '../../plugins/plugin-service'
 import { isQualifiedPluginKey } from '../../../shared/plugins/frames/plugin-tab-key'
-import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
+import { getActiveTeamCapabilities } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import type { IpcHandleListener } from '../lazy-ipc-handle-group'
 import {
   PLUGIN_MARKETPLACE_IPC_CHANNELS,

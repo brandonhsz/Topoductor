@@ -1,10 +1,5 @@
 import React from 'react'
-<<<<<<< HEAD
 import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone, Workflow } from 'lucide-react'
-import { useTranslation } from 'react-i18next'
-=======
-import { BookOpen, CalendarClock, EyeOff, Files, Search, Smartphone } from 'lucide-react'
->>>>>>> upstream/main
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'

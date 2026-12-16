@@ -2,11 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import { StoredHostProfileSchema, type HostProfile, type StoredHostProfile } from './host-profile'
 import { classifyLegacyHostName } from './host-name-identity'
 
-<<<<<<< HEAD
-const STORAGE_KEY = 'topo:hosts'
-=======
-export const STORED_HOST_PROFILES_STORAGE_KEY = 'orca:hosts'
->>>>>>> upstream/main
+export const STORED_HOST_PROFILES_STORAGE_KEY = 'topo:hosts'
 
 export async function loadStoredHostProfiles(): Promise<StoredHostProfile[] | null> {
   return parseStoredHostProfiles(await AsyncStorage.getItem(STORED_HOST_PROFILES_STORAGE_KEY))

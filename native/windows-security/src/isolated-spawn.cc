@@ -168,13 +168,9 @@ Napi::Value SpawnDetachedIsolated(const Napi::CallbackInfo& info) {
   auto* watch = new ExitWatch();
   watch->process = created.hProcess;
   watch->onExit = Napi::ThreadSafeFunction::New(env, info[4].As<Napi::Function>(),
-<<<<<<< HEAD
-                                                "topoIsolatedSpawnExit", 0, 1);
-=======
-                                                "orcaIsolatedSpawnExit", 0, 1,
+                                                "topoIsolatedSpawnExit", 0, 1,
                                                 static_cast<void*>(nullptr), FinalizeExitWatch,
                                                 watch);
->>>>>>> upstream/main
   watch->onExit.Unref(env);
   HANDLE waitHandle = nullptr;
   if (!RegisterWaitForSingleObject(&waitHandle, created.hProcess, OnProcessExited, watch, INFINITE,

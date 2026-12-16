@@ -24,15 +24,9 @@ export type WebhookKeyControls = {
 
 /** Everything a shown key belongs to; the key fields remount, dropping it, when this changes. */
 export function useWebhookKeyScope(target: RuntimeClientTarget, summary: WebhookSummary): string {
-<<<<<<< HEAD
-  const account = useAppStore((s) =>
-    s.topoProfileAuthStatus
-      ? `${s.topoProfileAuthStatus.activeProfileId}:${s.topoProfileAuthStatus.state}`
-=======
-  const account = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    orcaProfileAuthStatus
-      ? `${orcaProfileAuthStatus.activeProfileId}:${orcaProfileAuthStatus.state}`
->>>>>>> upstream/main
+  const account = useAppStoreKey('topoProfileAuthStatus', (topoProfileAuthStatus) =>
+    topoProfileAuthStatus
+      ? `${topoProfileAuthStatus.activeProfileId}:${topoProfileAuthStatus.state}`
       : 'signed-out'
   )
   const host = target.kind === 'local' ? 'local' : `env:${target.environmentId}`

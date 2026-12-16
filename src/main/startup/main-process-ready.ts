@@ -1,9 +1,4 @@
-<<<<<<< HEAD
 import { TOPO_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
-import { initializeMainProcessI18nAndMenu } from './main-window/main-process-i18n-menu'
-=======
-import { ORCA_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
->>>>>>> upstream/main
 import { mainProcessState as state } from './main-process-state'
 import { markHostShuttingDown } from './quit/host-shutdown-state'
 import { releaseDesktopActivationAfter } from './serve-launch/serve-desktop-activation'

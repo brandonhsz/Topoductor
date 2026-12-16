@@ -1314,10 +1314,10 @@
       "noDiscordBots": "Discord에 아직 봇이 없습니다",
       "noTelegramBots": "Telegram에 아직 봇이 없습니다",
       "noLarkBots": "Feishu / Lark에 아직 봇이 없습니다",
-      "queueFollowUps": "봇이 작업하는 동안 후속 메시지를 대기열에 추가",
-      "queueFollowUpsDescription": "켜면 봇이 현재 작업을 마친 후 새 메시지를 처리합니다. 끄면 다음 단계에서 처리합니다. Slack 메시지에는 영향을 주지 않습니다.",
       "askAgentSwitch": "봇의 에이전트를 전환하기 전에 확인",
-      "askAgentSwitchDescription": "봇의 홈 채팅에서 에이전트를 전환하기 전에 확인합니다. 이 작업은 봇의 기본 에이전트도 변경합니다."
+      "askAgentSwitchDescription": "봇의 홈 채팅에서 에이전트를 전환하기 전에 확인합니다. 이 작업은 봇의 기본 에이전트도 변경합니다.",
+      "queueFollowUps": "봇이 작업하는 동안 후속 메시지를 대기열에 추가",
+      "queueFollowUpsDescription": "켜면 봇이 현재 작업을 마친 후 새 메시지를 처리합니다. 끄면 다음 단계에서 처리합니다. Slack 메시지에는 영향을 주지 않습니다."
     },
     "windowMaterial": {
       "description": "반투명 터미널 뒤에 보이는 것을 정합니다. 다시 시작해야 합니다.",
@@ -3091,17 +3091,10 @@
               "undecryptableUnrecognizedReason": "{{value0}} 쿠키는 이 버전의 Topo가 인식하지 못하는 이유로 해독할 수 없으며 건너뛰었습니다. Topo를 업데이트하여 세부 정보를 확인한 후 가져오기를 다시 시도하세요.",
               "cookiesSkipped": "쿠키 {{value0}}개를 건너뛰었습니다.",
               "partitionSkippedCounts": "사이트 파티션을 읽을 수 없는 쿠키: {{value0}}. 함께 건너뛴 관련 쿠키: {{value1}}. 다시 로그인하기 전에 이 프로필에서 해당 사이트를 확인하세요.",
-<<<<<<< HEAD
               "partitionSkipped": "{{value0}} 쿠키는 사이트 파티션을 읽을 수 없기 때문에 가져오지 못했습니다. Topo에서 해당 사이트에 다시 로그인합니다.",
-              "locationClientHosted": "이 기기에서 읽고 {{value0}} 워크스페이스를 위해 여기에 저장됩니다.",
-              "locationRemoteHost": "{{value0}}의 브라우저에서 읽고 거기에 저장됩니다.",
-              "googleCookiesSkippedLocal": "Google 쿠키를 가져오지 못했습니다. 이 프로필을 사용하여 Topo에서 브라우저를 열고 Google에 로그인하세요.",
-=======
-              "partitionSkipped": "{{value0}} 쿠키는 사이트 파티션을 읽을 수 없기 때문에 가져오지 못했습니다. Orca에서 해당 사이트에 다시 로그인합니다.",
               "locationClientHosted": "{{value0}}용으로 이 기기에 저장했습니다.",
               "locationRemoteHost": "{{value0}}에서 읽고 저장했습니다.",
-              "googleCookiesSkippedLocal": "Google 쿠키를 가져오지 못했습니다. 이 프로필을 사용하여 Orca에서 브라우저를 열고 Google에 로그인하세요.",
->>>>>>> upstream/main
+              "googleCookiesSkippedLocal": "Google 쿠키를 가져오지 못했습니다. 이 프로필을 사용하여 Topo에서 브라우저를 열고 Google에 로그인하세요.",
               "googleCookiesSkippedClientHosted": "Google 쿠키를 가져오지 못했습니다. 이 프로필을 사용하여 {{value0}} 워크스페이스에서 브라우저 탭을 열고(이 기기에서 열림) Google에 로그인하세요.",
               "googleCookiesSkippedRemoteWorkspace": "Google 쿠키를 가져오지 못했습니다. 이 프로필을 사용하여 {{value0}} 워크스페이스에서 브라우저 탭을 열고 Google에 로그인하세요.",
               "secretToolMissing": "secret-tool이 설치되어 있지 않아 Topo가 {{browser}}의 암호화된 쿠키 {{count}}개를 읽을 수 없습니다. libsecret-tools(또는 사용 중인 배포판의 동등한 패키지)를 설치한 후 다시 가져오세요.",
@@ -14286,22 +14279,12 @@
               "authModeToken": "액세스 토큰",
               "authModeBasic": "이메일 및 API 토큰",
               "disconnect": "Bitbucket 연결 끊기",
-<<<<<<< HEAD
-              "envManaged": "환경 변수를 통해 구성됩니다. Topo에서 이 자격 증명을 관리하려면 TOPO_BITBUCKET_* 변수를 설정 해제하세요.",
               "storedAuthFailed": "저장된 Bitbucket 자격 증명을 인증할 수 없습니다. 이를 편집하거나 토큰에 여전히 PR 액세스 권한이 있는지 확인하세요.",
               "storedCredential": "이 컴퓨터의 Topo에 저장되었습니다. TOPO_BITBUCKET_* 환경 변수는 설정 시 우선순위를 갖습니다.",
-              "notConfigured": "Atlassian API 토큰 또는 액세스 토큰을 사용하여 Bitbucket Cloud 계정을 연결하세요. TOPO_BITBUCKET_* 환경 변수도 작동하며 우선 적용됩니다.",
-=======
-              "storedAuthFailed": "저장된 Bitbucket 자격 증명을 인증할 수 없습니다. 이를 편집하거나 토큰에 여전히 PR 액세스 권한이 있는지 확인하세요.",
->>>>>>> upstream/main
               "disconnectFailed": "저장된 Bitbucket 사용자 인증 정보를 삭제할 수 없습니다.",
               "statusLoadFailed": "저장된 Bitbucket 자격 증명을 확인할 수 없습니다.",
               "replaceCredentials": "자격 증명 관리",
               "credentialName": "Bitbucket 자격 증명",
-<<<<<<< HEAD
-              "storedCredentialRemote": "선택한 서버의 Topo에 저장되었습니다. 그 서버에 TOPO_BITBUCKET_* 환경 변수가 설정되어 있으면 우선 적용됩니다.",
-=======
->>>>>>> upstream/main
               "account_scope_prefix": "계정 범위",
               "scopeFollowsWorkspace": "열려 있는 워크스페이스를 실행하는 호스트에서 확인합니다. 여기에 저장한 자격 증명은 그 호스트에 저장됩니다."
             }
@@ -14703,12 +14686,8 @@
           "submit": "다시 페어링",
           "success": "{{name}}와(과) 다시 페어링했습니다",
           "failed": "다시 페어링하지 못했습니다",
-<<<<<<< HEAD
-          "descriptionShareComputer": "{{name}}이(가) 더 이상 이 컴퓨터를 허용하지 않습니다. {{name}}에서 설정 → 원격 Topo 서버 → 이 컴퓨터 공유를 열고 다른 Topo용 링크를 만든 다음 여기에 붙여 넣으세요."
-=======
-          "descriptionShareComputer": "{{name}}이(가) 더 이상 이 컴퓨터를 허용하지 않습니다. {{name}}에서 설정 → 원격 Orca 서버 → 이 컴퓨터 공유를 열고 다른 Orca용 링크를 만든 다음 여기에 붙여 넣으세요.",
+          "descriptionShareComputer": "{{name}}이(가) 더 이상 이 컴퓨터를 허용하지 않습니다. {{name}}에서 설정 → 원격 Topo 서버 → 이 컴퓨터 공유를 열고 다른 Topo용 링크를 만든 다음 여기에 붙여 넣으세요.",
           "accessLinkHelp": "화면이 없는 서버에서는 해당 서버에서 `orca pair`를 실행해 링크를 받으세요."
->>>>>>> upstream/main
         },
         "usageCredentialHost": {
           "outdated": "이 키를 {{host}}에 저장하려면 해당 호스트의 Topo를 업데이트하세요.",
@@ -19326,11 +19305,7 @@
                     "creation": {
                       "project": {
                         "title": "프로젝트 선택",
-<<<<<<< HEAD
-                        "body": "Topo는 각 작업을 기준 브랜치에서 만든 자체 워크트리로 분리합니다."
-=======
                         "body": "각 작업은 자체 워크트리와 브랜치를 갖습니다."
->>>>>>> upstream/main
                       },
                       "name": {
                         "title": "워크스페이스 이름 지정",
@@ -20676,25 +20651,13 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} 두 번 누르기"
       },
-<<<<<<< HEAD
       "star": {
         "nag": {
           "StarNagToastHost": {
-            "starredThanks": "별표를 눌러주셔서 감사합니다!",
-            "githubOpened": "GitHub 열림",
-            "opening": "여는 중…",
-            "starring": "별표 누르는 중…",
-            "openGithub": "GitHub 열기",
-            "starOnGithub": "GitHub에서 별표 누르기",
-            "onboardingCompleted": "온보딩 완료!",
-            "body": "Topo가 마음에 드신다면 GitHub 별표가 다른 개발자가 Topo를 발견하는 데 도움이 됩니다.",
-            "dismiss": "닫기",
-            "later": "나중에"
+            "body": "Topo가 마음에 드신다면 GitHub 별표가 다른 개발자가 Topo를 발견하는 데 도움이 됩니다."
           }
         }
       },
-=======
->>>>>>> upstream/main
       "nativeChat": {
         "contextMenu": {
           "copy": "복사"
@@ -21385,7 +21348,6 @@
         "statusErrorDescription": "Topo가 조직 로그인 상태를 확인하지 못했습니다. 계속하려면 다시 시도하세요.",
         "retryStatusCheck": "다시 시도"
       },
-<<<<<<< HEAD
       "BrowserCookieImportDisclosure": {
         "title": "Google 로그인을 가져올 수 없습니다.",
         "description": "Topo에서 직접 Google에 로그인하세요."
@@ -21401,13 +21363,12 @@
         "copyFailed": "링크를 복사할 수 없습니다.",
         "signingIn": "로그인 중…",
         "cancel": "취소"
-=======
+      },
       "runtimeAccess": {
         "rejectedHost": {
           "message": "{{name}}에서 이 컴퓨터를 더 이상 허용하지 않습니다. 계속하려면 다시 페어링하세요.",
           "repaired": "{{name}}와(과) 다시 페어링했습니다."
         }
->>>>>>> upstream/main
       }
     },
     "i18n": {
@@ -21580,14 +21541,10 @@
           "pickWhereAgentsOpen": "새 에이전트가 열릴 위치를 선택하세요."
         },
         "agentTerminal": {
-<<<<<<< HEAD
           "subtitle": "Topo는 모든 CLI 에이전트와 함께 작동합니다. 가장 자주 사용할 에이전트를 선택하세요."
-=======
-          "subtitle": "Orca는 모든 CLI 에이전트와 함께 작동합니다. 가장 자주 사용할 에이전트를 선택하세요."
         },
         "agentChat": {
           "subtitleShort": "새 에이전트는 이 에이전트로 시작합니다. 설정에서 언제든지 변경할 수 있습니다."
->>>>>>> upstream/main
         }
       },
       "skipConfirmation": {
@@ -21602,34 +21559,20 @@
         },
         "looks": {
           "activeNow": "현재",
-<<<<<<< HEAD
-=======
-          "browseThemePlugins": "테마 플러그인 둘러보기",
->>>>>>> upstream/main
           "colorMode": "색상 모드",
           "darkLook": "다크 룩",
           "darkLooks": "다크 룩",
           "lightLook": "라이트 룩",
           "lightLooks": "라이트 룩",
           "next": "더 많은 룩",
-<<<<<<< HEAD
-=======
-          "orcaDark": "Orca 다크",
-          "orcaLight": "Orca 라이트",
->>>>>>> upstream/main
           "previous": "이전 룩",
           "showsWhenDark": "시스템이 다크 모드일 때 표시",
           "showsWhenLight": "시스템이 라이트 모드일 때 표시",
           "slotLabel": "편집할 룩",
           "sourceBuiltIn": "기본 제공",
-<<<<<<< HEAD
           "sourceCommunity": "터미널 팔레트",
-          "themes": "테마",
           "topoDark": "Topo 다크",
           "topoLight": "Topo 라이트"
-=======
-          "sourceCommunity": "터미널 팔레트"
->>>>>>> upstream/main
         },
         "changeAnyTime": "설정에서 언제든지 변경할 수 있습니다."
       },
@@ -21647,8 +21590,8 @@
         "useAgentOwnSettings": "{{agent}}의 자체 설정 사용",
         "useOwnSettings": "자체 설정 사용",
         "saveError": "권한을 변경할 수 없습니다. 다시 시도하세요.",
-        "overridePrecedence": "개별 에이전트 권한이 이 스위치보다 우선할 수 있습니다.",
-        "ownSettingsDescription": "끄면 각 에이전트의 자체 설정을 사용합니다. 개별 에이전트 권한이 이 스위치보다 우선할 수 있습니다."
+        "ownSettingsDescription": "끄면 각 에이전트의 자체 설정을 사용합니다. 개별 에이전트 권한이 이 스위치보다 우선할 수 있습니다.",
+        "overridePrecedence": "개별 에이전트 권한이 이 스위치보다 우선할 수 있습니다."
       },
       "agentStep": {
         "worksInChat": "채팅 UI에서 작동",
@@ -23174,13 +23117,10 @@
         "hostUnavailable": "첨부 파일 호스트를 사용할 수 없습니다. 다시 연결한 후 시도하세요.",
         "connectionChanged": "연결이 변경되었습니다. 이 첨부 파일을 닫고 다시 여세요.",
         "readFailed": "호스트에서 이 첨부 파일을 읽을 수 없습니다. 다시 연결하고 시도하세요. 파일이 삭제되었거나 변경되었을 수 있습니다.",
-<<<<<<< HEAD
-        "openInTopoBrowser": "Topo 브라우저에서 열기"
-=======
+        "openInTopoBrowser": "Topo 브라우저에서 열기",
         "stagedExpired": "이 파일은 여기에서 더 이상 사용할 수 없습니다. 다시 첨부하세요.",
         "stagedChanged": "파일을 불러오는 동안 내용이 변경되었습니다. 다시 열어 주세요.",
         "stagedReadFailed": "Orca가 이 파일을 읽을 수 없습니다. 이동되었거나 변경되었을 수 있습니다. 다시 첨부하세요."
->>>>>>> upstream/main
       },
       "composerWorkspace": {
         "copyFailed": "복사하지 못했습니다",
@@ -25037,14 +24977,13 @@
         "styleDim": "흐리게",
         "styleNone": "없음"
       },
-<<<<<<< HEAD
       "topoAccount": {
         "server": {
           "sectionDescription": "{{host}}이(가) 봇의 Slack, GitHub, Linear, 웹훅에 사용하는 Topo 계정입니다.",
           "unread": "{{host}}의 Topo 계정을 읽을 수 없습니다. {{host}}을(를) 업데이트하거나 다시 연결하세요.",
           "signInThere": "{{host}}에서 `topo auth login`을 실행해 로그인하세요."
         }
-=======
+      },
       "accounts": {
         "hostBadgeShowing": "{{value0}}의 계정을 표시하는 중입니다.",
         "hostBadgeLocalUnchanged": "이 컴퓨터의 계정은 변경되지 않습니다."
@@ -25052,7 +24991,6 @@
       "integrations": {
         "hostBadgeShowing": "{{value0}}의 연동을 표시하는 중입니다.",
         "hostBadgeLocalUnchanged": "이 컴퓨터의 로그인 상태는 변경되지 않습니다."
->>>>>>> upstream/main
       }
     },
     "agentChildRow": {
@@ -26366,20 +26304,6 @@
       "agentModel": "에이전트 모델",
       "projectName": "프로젝트 이름"
     },
-    "cardDisplay": {
-      "workspace": "워크스페이스",
-      "links": "링크",
-      "agents": "에이전트",
-      "more": "더 보기",
-      "trackers": "트래커",
-      "details": "세부 정보",
-      "issues": "이슈",
-      "projectIcon": "프로젝트 아이콘",
-      "branch": "브랜치",
-      "status": "상태",
-      "model": "모델",
-      "pr": "PR/MR"
-    },
     "wslHostOffer": {
       "title": "{{distro}}을(를) 호스트로 실행(권장)",
       "why": "Git, 파일, 터미널이 Windows 파일 공유를 거치지 않고 Linux에서 기본으로 실행됩니다.",
@@ -26480,6 +26404,20 @@
       "botRemoved": "봇 삭제됨",
       "botUnavailable": "봇을 불러올 수 없음",
       "workspaceRemoved": "원본 워크스페이스 제거됨"
+    },
+    "cardDisplay": {
+      "workspace": "워크스페이스",
+      "links": "링크",
+      "agents": "에이전트",
+      "more": "더 보기",
+      "trackers": "트래커",
+      "details": "세부 정보",
+      "issues": "이슈",
+      "projectIcon": "프로젝트 아이콘",
+      "branch": "브랜치",
+      "status": "상태",
+      "model": "모델",
+      "pr": "PR/MR"
     }
   },
   "editor": {
@@ -27085,12 +27023,9 @@
         "pull": "풀 차단됨 — 먼저 추적되지 않은 파일을 이동, 제거 또는 추가하세요."
       },
       "authenticationFailed": "인증에 실패했습니다. 원격 인증 정보를 확인하세요.",
-<<<<<<< HEAD
-      "syncRequiresReview": "동기화가 중단되었습니다. 푸시하기 전에 갈라진 브랜치를 확인하세요."
-=======
+      "syncRequiresReview": "동기화가 중단되었습니다. 푸시하기 전에 갈라진 브랜치를 확인하세요.",
       "divergedTwinsPull": "{{upstream}}에 이 커밋의 다른 버전이 있습니다. 풀해서 둘 다 병합하거나, 강제 푸시로 내 버전을 유지하세요.",
       "divergedTwinsForcePush": "리베이스 후 {{upstream}}을(를) 업데이트하려면 강제 푸시하세요."
->>>>>>> upstream/main
     },
     "submodule": {
       "worktreeOnlyLabel": "하위 모듈 내에서 스테이징",
@@ -32933,14 +32868,10 @@
       "deliveryUnconfirmed": "전달 미확인",
       "starting": "시작 중…",
       "notStarted": "시작하지 않음",
-<<<<<<< HEAD
       "renameThreadNeedsHostUpdate": "스레드 이름을 바꾸려면 {{host}}의 Topo를 업데이트하세요.",
-=======
-      "continuedInNextMessage": "다음 메시지에서 이어서 답변함",
-      "renameThreadNeedsHostUpdate": "스레드 이름을 바꾸려면 {{host}}의 Orca를 업데이트하세요.",
->>>>>>> upstream/main
       "claimWindowFailed": "이 그룹을 이 창에 추가할 수 없습니다.",
-      "attachmentsHostUnreachable": "{{host}}에 연결할 수 없습니다. 온라인 상태이고 연결되어 있는지 확인한 후 다시 시도하세요."
+      "attachmentsHostUnreachable": "{{host}}에 연결할 수 없습니다. 온라인 상태이고 연결되어 있는지 확인한 후 다시 시도하세요.",
+      "continuedInNextMessage": "다음 메시지에서 이어서 답변함"
     },
     "import": {
       "nudgeOne": "{{app}}에서 봇을 찾았습니다.",
@@ -34289,6 +34220,10 @@
       "title": "{{name}}을(를) {{agent}}(으)로 전환할까요?",
       "action": "{{agent}}(으)로 전환"
     },
+    "chatAgentSwitch": {
+      "thisChatOnly": "이 채팅만",
+      "defaultStays": "{{name}}의 기본 에이전트는 {{agent}}(으)로 유지됩니다. 변경하려면 홈 채팅에서 전환하세요."
+    },
     "followUpsChangeNotice": {
       "title": "이제 봇이 후속 메시지를 더 빠르게 처리합니다",
       "howItWorks": "작동 방식"
@@ -34305,10 +34240,6 @@
       "footnote": "Slack 메시지에는 영향을 주지 않습니다. 설정 › 봇에서 언제든지 변경할 수 있습니다.",
       "usePrevious": "이전 방식 사용",
       "keepNew": "새 기본값 유지"
-    },
-    "chatAgentSwitch": {
-      "thisChatOnly": "이 채팅만",
-      "defaultStays": "{{name}}의 기본 에이전트는 {{agent}}(으)로 유지됩니다. 변경하려면 홈 채팅에서 전환하세요."
     }
   },
   "plugins": {

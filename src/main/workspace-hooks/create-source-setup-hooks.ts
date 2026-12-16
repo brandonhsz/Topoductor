@@ -146,17 +146,9 @@ async function readTopoYamlAtRef(
   repo: Repo,
   ref: string,
   gitOptions: LocalGitExecOptions
-<<<<<<< HEAD
 ): Promise<{ hooks: TopoHooks | null } | undefined> {
-  const { stdout: entry } = await gitExecFileAsync(['ls-tree', ref, '--', 'topo.yaml'], {
-    cwd: repo.path,
-    ...gitOptions
-  })
-  if (!entry.trim()) {
-=======
-): Promise<{ hooks: OrcaHooks | null } | undefined> {
   const { stdout: entry } = await gitExecFileAsync(
-    ['ls-tree', '--end-of-options', ref, '--', 'orca.yaml'],
+    ['ls-tree', '--end-of-options', ref, '--', 'topo.yaml'],
     {
       cwd: repo.path,
       ...gitOptions
@@ -164,22 +156,17 @@ async function readTopoYamlAtRef(
   )
   const trimmed = entry.trim()
   if (!trimmed) {
->>>>>>> upstream/main
     return { hooks: null }
   }
   // A symlink's blob is its target path; the checkout follows it, so read the checkout instead.
   if (!trimmed.startsWith('100')) {
     return undefined
   }
-<<<<<<< HEAD
-  const { stdout } = await gitExecFileAsync(['show', `${ref}:topo.yaml`], {
-=======
   const match = /^100\d{3}\s+blob\s+([0-9a-f]{40,64})\t/.exec(trimmed)
   if (!match) {
     return undefined
   }
   const { stdout } = await gitExecFileAsync(['cat-file', 'blob', '--', match[1]], {
->>>>>>> upstream/main
     cwd: repo.path,
     ...gitOptions
   })

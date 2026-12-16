@@ -2,18 +2,10 @@
 import type { AgentJournalSnapshot } from '../../shared/agent-session/journal/agent-session-journal-types'
 import { indexBotGroupTurnStretches } from '../../shared/bots/bot-group-journal'
 import type {
-<<<<<<< HEAD
-  AgentJournalRenderItem,
-  AgentJournalSnapshot
-} from '../../shared/agent-session/journal/agent-session-journal-types'
-import { indexBotGroupJournal } from '../../shared/bots/bot-group'
-import type { TopoRuntimeService } from '../runtime/topo-runtime'
-=======
   BotGroupTakesOver,
   BotGroupTurnStretch
 } from '../../shared/bots/bot-group-turn-takeovers'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
->>>>>>> upstream/main
+import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { requireStructuredHost } from './bot-chat-session'
 import type { JournalOperationWindowAnchors } from '../native-chat/agent-session-journal/journal-domain-operation-window'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'

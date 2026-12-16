@@ -1,11 +1,7 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-<<<<<<< HEAD
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
-=======
 import { botQueueFollowUps } from '../../../../../shared/bots/bot-follow-up-behavior'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/orca-profiles/orca-cloud-team-policy'
->>>>>>> upstream/main
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { useTeamSharingOffered } from '@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog'

@@ -29,14 +29,10 @@ export function BotItemWaitCard({
   at: number
 }): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  const viewerAccountId = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.userId)
-=======
   const viewerAccountId = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) => topoProfileAuthStatus?.cloud?.userId
   )
->>>>>>> upstream/main
   const title = t('bots.items.activity.waitingOn', 'Waiting on')
   const attributed = event && showsBotItemSenderHeader(event.actor) ? event : undefined
   const name = attributed ? botItemActorName(attributed, item, t, bot, viewerAccountId) : title

@@ -84,10 +84,6 @@ export async function createGitHubPullRequest(
         }
       }
 
-<<<<<<< HEAD
-      const tempDir = await mkdtemp(join(tmpdir(), 'topo-pr-body-'))
-=======
->>>>>>> upstream/main
       await acquire()
       try {
         const body =

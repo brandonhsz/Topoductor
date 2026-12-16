@@ -1,14 +1,9 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
-<<<<<<< HEAD
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
-=======
-import { useOrcaTeamFeatureBlocked } from '@/lib/orca-team-policy'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/orca-profiles/orca-cloud-team-policy'
->>>>>>> upstream/main
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../shared/topo-profiles/topo-cloud-team-policy'
 import { ArtifactCollection } from './ArtifactCollection'
 import { RailPage } from '@/components/rail-page/RailPage'
 import { RailPageHeader, RailPageRefreshButton } from '@/components/rail-page/RailPageHeader'
@@ -47,13 +42,8 @@ function focusIfDropped(
 export default function ArtifactsPage(): React.JSX.Element {
   const t = useTranslate()
   const closePage = appStoreActions.closeArtifactsPage
-<<<<<<< HEAD
-  const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
   const refreshAuth = appStoreActions.refreshCurrentTopoProfileAuth
-=======
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const refreshAuth = appStoreActions.refreshCurrentOrcaProfileAuth
->>>>>>> upstream/main
   const openSettingsPage = appStoreActions.openSettingsPage
   const openSettingsTarget = appStoreActions.openSettingsTarget
   // Claim publishing is blocked only after settings load; sharing requires explicit capability opt-in.

@@ -188,18 +188,12 @@ export function spawnDaemonChildProcess(
     ...(isBunCompiledExecutable() && !internalChild ? { BUN_BE_BUN: '1' } : {}),
     ...hostMallocTunablesDaemonEnv(),
     // The detached daemon lacks AppEnvironment; rcfiles must stay outside swept temporary directories.
-<<<<<<< HEAD
     TOPO_USER_DATA_PATH: userDataPath,
     ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.TOPO_TERMINAL_HOST_BIN
       ? { TOPO_TERMINAL_HOST_BIN: options.rustPtyHostBin }
-=======
-    ORCA_USER_DATA_PATH: userDataPath,
-    ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.ORCA_TERMINAL_HOST_BIN
-      ? { ORCA_TERMINAL_HOST_BIN: options.rustPtyHostBin }
       : {}),
     ...(appResourcesPath && !process.env[ORCA_APP_RESOURCES_PATH_ENV]
       ? { [ORCA_APP_RESOURCES_PATH_ENV]: appResourcesPath }
->>>>>>> upstream/main
       : {})
   }
   deleteEnvKeys(daemonEnv, [TOPO_DESKTOP_BUN_AOT_RUNTIME_ENV])

@@ -6,8 +6,8 @@ import { selectExecutionHostDisplayLabel } from '@/runtime/hosts/display/executi
 import { translateLocalExecutionHostLabel } from '@/runtime/hosts/display/execution-host-label'
 import { useTranslate } from '@/i18n/use-translate'
 import { useRuntimeStatusByEnvironmentId } from '@/store/slices/runtime-status/views/use-runtime-status-view'
-import { useAppStore } from '@/store'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
+import type { AppState } from '@/store/types'
 import {
   readBotHostIds,
   readUpdateNeededBotHosts,
@@ -70,12 +70,27 @@ export function useBotSettingsComputers(): BotSettingsComputer[] {
     relayedWslHostsSnapshot
   )
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
-  const names = useAppStore((state) =>
-    recomputeOn([relayedWslHosts], () =>
-      [...listed, ...tooOld]
-        .map((hostId) => selectExecutionHostDisplayLabel(state, hostId))
-        .join('\n')
-    )
+  const names = useAppStoreFields(
+    [
+      'settings',
+      'runtimeEnvironments',
+      'runtimeStatusByEnvironmentId',
+      'sshTargetLabels',
+      'removedSshTargetLabels',
+      'sshStateByEnvironment'
+    ],
+    (fields) =>
+      recomputeOn([relayedWslHosts], () =>
+        [...listed, ...tooOld]
+          .map((hostId) =>
+            selectExecutionHostDisplayLabel(
+              // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: selectExecutionHostDisplayLabel only reads the fields listed above, all of which are subscribed.
+              fields as AppState,
+              hostId
+            )
+          )
+          .join('\n')
+      )
   ).split('\n')
   const servers = [...listed, ...tooOld].flatMap((hostId, index): BotSettingsComputer[] =>
     !isBotSettingsServer(hostId)
@@ -120,16 +135,11 @@ export function useBotSettingsAccounts(
   computers: readonly BotSettingsComputer[]
 ): BotSettingsAccount[] {
   const servers = computers.filter((computer) => !computer.local && computer.state === 'live')
-<<<<<<< HEAD
   const statuses = useBotHostTopoAccounts(servers.map((computer) => computer.hostId))
-  const ownEmail = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.email ?? null)
-=======
-  const statuses = useBotHostOrcaAccounts(servers.map((computer) => computer.hostId))
   const ownEmail = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.email ?? null
+    'topoProfileAuthStatus',
+    (authStatus) => authStatus?.cloud?.email ?? null
   )
->>>>>>> upstream/main
   const own = computers.find((computer) => computer.local)
   const accounts = new Map<string | null, BotSettingsAccount>()
   if (own) {

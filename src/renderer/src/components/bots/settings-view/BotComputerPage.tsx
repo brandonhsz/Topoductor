@@ -31,15 +31,9 @@ export function BotComputerPage({
   const t = useTranslate()
   const host = useBotHostLabel(bot.hostId)
   const name = useBotComputerName(bot)
-<<<<<<< HEAD
   const serverAccount = useBotHostTopoAccount(bot.hostId)
   const serverAccountSettled = useBotHostTopoAccountSettled(bot.hostId)
-  const ownAccount = useAppStore((state) => state.topoProfileAuthStatus)
-=======
-  const serverAccount = useBotHostOrcaAccount(bot.hostId)
-  const serverAccountSettled = useBotHostOrcaAccountSettled(bot.hostId)
-  const ownAccount = useAppStoreKey('orcaProfileAuthStatus')
->>>>>>> upstream/main
+  const ownAccount = useAppStoreKey('topoProfileAuthStatus')
   const offline = useBotHostOffline(bot.hostId)
   // Checking… until the sign-in is read; nothing when it can't be (offline, an older server).
   const accountLine = (): string | undefined => {

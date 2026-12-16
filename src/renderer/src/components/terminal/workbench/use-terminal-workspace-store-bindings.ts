@@ -27,27 +27,11 @@ export function useTerminalWorkspaceStoreBindings(controller: TerminalWorkspaceF
   const keybindings = useAppStoreKey('keybindings')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
+    (settings) => settings?.terminalShortcutPolicy ?? 'topo-first'
   )
-<<<<<<< HEAD
-  const startupWorktreeRefreshCompleted = useAppStore(
-    (state) => state.startupWorktreeRefreshCompleted
-  )
-  const openFiles = useAppStore((state) => state.openFiles)
-  const activeFileId = useAppStore((state) => state.activeFileId)
-  const activeBrowserTabId = useAppStore((state) => state.activeBrowserTabId)
-  const activeTabType = useAppStore((state) => state.activeTabType)
-  const keybindings = useAppStore((state) => state.keybindings)
-  const terminalShortcutPolicy = useAppStore(
-    (state) => state.settings?.terminalShortcutPolicy ?? 'topo-first'
-  )
-  const mobileEmulatorEnabled = useAppStore(
-    (state) => state.settings?.mobileEmulatorEnabled !== false
-=======
   const mobileEmulatorEnabled = useAppStoreKey(
     'settings',
     (settings) => settings?.mobileEmulatorEnabled !== false
->>>>>>> upstream/main
   )
   const setActiveTabType = appStoreActions.setActiveTabType
   const setActiveFile = appStoreActions.setActiveFile

@@ -71,12 +71,8 @@ export type PtySpawnHostEnv = {
   selectedCodexHomePath: string | null
   codexResumeHomeSelected: boolean
   skipCodexHomeEnv: boolean
-<<<<<<< HEAD
   stripInheritedTopoCodexHome: boolean
-=======
-  stripInheritedOrcaCodexHome: boolean
   validateCodexResumeDispatch?: () => void
->>>>>>> upstream/main
 }
 
 type PtySpawnHostEnvArgs = {

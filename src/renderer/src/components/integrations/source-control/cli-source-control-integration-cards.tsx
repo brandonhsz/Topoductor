@@ -11,15 +11,11 @@ import {
   useIntegrationSubordinateRowClass
 } from '../presentation/integration-card-presentation'
 import { ProviderHostScopeControl } from '../../provider-accounts/ProviderHostScopeControl'
-<<<<<<< HEAD
-import { usePreflightCardStatuses } from './source-control-preflight-card-status'
-import { GitHubHostSignInAction } from './GitHubHostSignInAction'
-=======
 import {
   usePreflightCardStatuses,
   type ReviewProviderCardProps
 } from './source-control-preflight-card-status'
->>>>>>> upstream/main
+import { GitHubHostSignInAction } from './GitHubHostSignInAction'
 import { usePreflightHostScope } from './preflight-host-scope'
 import type { PreflightStatusHost } from '@/store/slices/preflight/preflight'
 import { translate } from '@/i18n/i18n'

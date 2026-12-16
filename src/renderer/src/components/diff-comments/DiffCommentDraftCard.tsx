@@ -226,13 +226,8 @@ export function DiffCommentDraftCard({
 
         {/* Textarea */}
         <ImeTextarea
-<<<<<<< HEAD
-          ref={focusTextareaRef}
-          className="topo-diff-comment-popover-textarea"
-=======
           ref={setTextareaRef}
-          className="orca-diff-comment-popover-textarea"
->>>>>>> upstream/main
+          className="topo-diff-comment-popover-textarea"
           placeholder={
             placeholder ??
             t('auto.components.diff.comments.DiffCommentPopover.f6c449191e', 'Add note for the AI')

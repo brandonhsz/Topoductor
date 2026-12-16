@@ -2,12 +2,8 @@ import type { MarkdownDocument } from '../../../shared/file-listing/file-documen
 import type { BotDeepLinkOutcome } from '../../../shared/bot-deep-link'
 import type { BrowserTabCreateRequest } from '../../../shared/browser/workspaces/browser-tab-create-request'
 import { ipcRenderer } from 'electron'
-<<<<<<< HEAD
-import type { PersistedUIState } from '../../../shared/topo-profiles/persisted-ui-state-types'
-=======
 import { subscribeToIpc } from '../subscribe-to-ipc'
-import type { PersistedUIState } from '../../../shared/orca-profiles/persisted-ui-state-types'
->>>>>>> upstream/main
+import type { PersistedUIState } from '../../../shared/topo-profiles/persisted-ui-state-types'
 import type { KeybindingActionId } from '../../../shared/keybindings/types'
 import type { PreloadApi } from '../../api-types'
 import type {

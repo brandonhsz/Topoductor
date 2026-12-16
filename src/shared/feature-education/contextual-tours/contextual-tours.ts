@@ -256,11 +256,7 @@ export const CONTEXTUAL_TOURS = [
       {
         id: 'workspace-creation-project',
         title: 'Pick a project',
-<<<<<<< HEAD
-        body: 'Topo isolates each task in its own worktree, branched off your base.',
-=======
         body: 'Each task gets its own worktree and branch.',
->>>>>>> upstream/main
         targetSelector: '[data-contextual-tour-target="workspace-creation-project"]',
         requiredForStart: true
       },

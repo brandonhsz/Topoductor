@@ -3,7 +3,7 @@ import { BrowserWindow } from 'electron'
 import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
 import { redactBrowserMetadata } from '../../../shared/browser/browser-metadata-redaction'
 import { redactKagiSessionToken } from '../../../shared/browser/navigation/browser-url'
-import { ORCA_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
+import { TOPO_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import { BrowserError } from '../browser-error'
 import type { BrowserSessionProfile } from '../../../shared/browser/workspaces/browser-workspace-types'
 import { browserSessionRegistry } from '../sessions/profiles/browser-session-registry'
@@ -181,7 +181,7 @@ export function createOffscreenPageWindow(partition: string): BrowserWindow {
     width: DEFAULT_VIEWPORT_WIDTH,
     height: DEFAULT_VIEWPORT_HEIGHT,
     webPreferences: {
-      ...ORCA_BROWSER_GUEST_WEB_PREFERENCES,
+      ...TOPO_BROWSER_GUEST_WEB_PREFERENCES,
       partition,
       // Reports typed form input, so Memory Saver keeps these pages as it keeps desktop ones.
       preload: join(resolveMainBundleDir(__dirname), 'browser-offscreen-page-preload.js'),

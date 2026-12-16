@@ -268,20 +268,6 @@
       "agentModel": "代理程式模型",
       "projectName": "專案名稱"
     },
-    "cardDisplay": {
-      "workspace": "工作區",
-      "links": "連結",
-      "agents": "代理程式",
-      "more": "更多",
-      "trackers": "追蹤器",
-      "details": "詳細資訊",
-      "issues": "議題",
-      "projectIcon": "專案圖示",
-      "branch": "分支",
-      "status": "狀態",
-      "model": "模型",
-      "pr": "PR/MR"
-    },
     "wslHostOffer": {
       "title": "將 {{distro}} 作為主機執行（建議）",
       "why": "Git、檔案和終端機將在 Linux 中原生執行，而不是透過 Windows 檔案共用。",
@@ -382,6 +368,20 @@
       "botRemoved": "機器人已刪除",
       "botUnavailable": "無法載入機器人",
       "workspaceRemoved": "來源工作區已移除"
+    },
+    "cardDisplay": {
+      "workspace": "工作區",
+      "links": "連結",
+      "agents": "代理程式",
+      "more": "更多",
+      "trackers": "追蹤器",
+      "details": "詳細資訊",
+      "issues": "議題",
+      "projectIcon": "專案圖示",
+      "branch": "分支",
+      "status": "狀態",
+      "model": "模型",
+      "pr": "PR/MR"
     }
   },
   "app": {
@@ -2270,10 +2270,10 @@
       "noDiscordBots": "Discord 上還沒有機器人",
       "noTelegramBots": "Telegram 上還沒有機器人",
       "noLarkBots": "Feishu / Lark 上還沒有機器人",
-      "queueFollowUps": "機器人工作時將後續訊息排入佇列",
-      "queueFollowUpsDescription": "開啟後，機器人會等目前的工作完成再處理新訊息。關閉後，機器人會在下一步處理新訊息。Slack 訊息不受影響。",
       "askAgentSwitch": "切換機器人的代理程式前先詢問",
-      "askAgentSwitchDescription": "在機器人的 Home Chat 中切換代理程式前先確認，這也會變更該機器人的預設代理程式。"
+      "askAgentSwitchDescription": "在機器人的 Home Chat 中切換代理程式前先確認，這也會變更該機器人的預設代理程式。",
+      "queueFollowUps": "機器人工作時將後續訊息排入佇列",
+      "queueFollowUpsDescription": "開啟後，機器人會等目前的工作完成再處理新訊息。關閉後，機器人會在下一步處理新訊息。Slack 訊息不受影響。"
     },
     "windowMaterial": {
       "description": "半透明終端機後方顯示的內容。需要重新啟動。",
@@ -4221,17 +4221,10 @@
               "undecryptableUnrecognizedReason": "有 {{value0}} 個 Cookie 因目前版本的 Topo 無法辨識的原因而略過，且無法解密。請更新 Topo 以查看詳細資訊，再重新匯入。",
               "cookiesSkipped": "已略過 {{value0}} 個 Cookie。",
               "partitionSkippedCounts": "網站分割區無法讀取的 Cookie：{{value0}} 個。連帶略過的 Cookie：{{value1}} 個。重新登入前，請先在此設定檔中檢查這些網站。",
-<<<<<<< HEAD
               "partitionSkipped": "有 {{value0}} 個 Cookie 因無法讀取其網站分割區而未匯入。請在 Topo 中重新登入這些網站。",
-              "locationClientHosted": "從此裝置讀取並儲存在此處以供 {{value0}} 工作區使用。",
-              "locationRemoteHost": "從 {{value0}} 上的瀏覽器讀取並儲存在那裡。",
-              "googleCookiesSkippedLocal": "未匯入 Google Cookie。使用此設定檔在 Topo 中開啟瀏覽器，然後登入 Google。",
-=======
-              "partitionSkipped": "有 {{value0}} 個 Cookie 因無法讀取其網站分割區而未匯入。請在 Orca 中重新登入這些網站。",
               "locationClientHosted": "已在此裝置上為 {{value0}} 儲存。",
               "locationRemoteHost": "已在 {{value0}} 上讀取並儲存。",
-              "googleCookiesSkippedLocal": "未匯入 Google Cookie。使用此設定檔在 Orca 中開啟瀏覽器，然後登入 Google。",
->>>>>>> upstream/main
+              "googleCookiesSkippedLocal": "未匯入 Google Cookie。使用此設定檔在 Topo 中開啟瀏覽器，然後登入 Google。",
               "googleCookiesSkippedClientHosted": "未匯入 Google Cookie。使用此設定檔在 {{value0}} 工作區中開啟瀏覽器分頁 — 它在此裝置上開啟 — 然後登入 Google。",
               "googleCookiesSkippedRemoteWorkspace": "未匯入 Google Cookie。使用此設定檔在 {{value0}} 工作區中開啟瀏覽器分頁，然後登入 Google。"
             }
@@ -15465,22 +15458,12 @@
               "authModeToken": "存取權杖",
               "authModeBasic": "電子郵件和 API 權杖",
               "disconnect": "斷開 Bitbucket 連線",
-<<<<<<< HEAD
-              "envManaged": "透過環境變數設定。取消設定 TOPO_BITBUCKET_* 變數以在 Topo 中管理此憑證。",
               "storedAuthFailed": "無法使用已儲存的 Bitbucket 憑證驗證身分。請編輯憑證，或確認權杖仍具備 PR 存取權限。",
               "storedCredential": "儲存在本機上的 Topo 中。TOPO_BITBUCKET_* 環境變數在設定時優先。",
-              "notConfigured": "連結 Bitbucket Cloud 帳戶時，請使用 Atlassian API 權杖或存取權杖。也可以使用 TOPO_BITBUCKET_* 環境變數，且其優先順序較高。",
-=======
-              "storedAuthFailed": "無法使用已儲存的 Bitbucket 憑證驗證身分。請編輯憑證，或確認權杖仍具備 PR 存取權限。",
->>>>>>> upstream/main
               "disconnectFailed": "無法刪除已儲存的 Bitbucket 憑證。",
               "statusLoadFailed": "無法確認是否有已儲存的 Bitbucket 憑證。",
               "replaceCredentials": "管理認證資料",
               "credentialName": "你的 Bitbucket 憑證",
-<<<<<<< HEAD
-              "storedCredentialRemote": "儲存在所選伺服器上的 Topo 中。該伺服器上的 TOPO_BITBUCKET_* 環境變數在設定時優先。",
-=======
->>>>>>> upstream/main
               "account_scope_prefix": "帳戶範圍",
               "scopeFollowsWorkspace": "在執行目前開啟工作區的主機上檢查。在此儲存的憑證會儲存在該主機上。"
             }
@@ -15904,12 +15887,8 @@
           "submit": "重新配對",
           "success": "已與 {{name}} 重新配對",
           "failed": "重新配對失敗",
-<<<<<<< HEAD
-          "descriptionShareComputer": "{{name}} 已不再接受這臺電腦連線。請在 {{name}} 上開啟「設定 → 遠端 Topo 伺服器 → 共用這臺電腦」，建立供另一個 Topo 使用的連結，再貼到這裡。"
-=======
-          "descriptionShareComputer": "{{name}} 已不再接受這臺電腦連線。請在 {{name}} 上開啟「設定 → 遠端 Orca 伺服器 → 共用這臺電腦」，建立供另一個 Orca 使用的連結，再貼到這裡。",
+          "descriptionShareComputer": "{{name}} 已不再接受這臺電腦連線。請在 {{name}} 上開啟「設定 → 遠端 Topo 伺服器 → 共用這臺電腦」，建立供另一個 Topo 使用的連結，再貼到這裡。",
           "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `orca pair` 以取得連結。"
->>>>>>> upstream/main
         },
         "usageCredentialHost": {
           "outdated": "請更新 {{host}} 上的 Topo，才能將此金鑰儲存在該主機上。",
@@ -20653,11 +20632,7 @@
                     "creation": {
                       "project": {
                         "title": "選擇專案",
-<<<<<<< HEAD
-                        "body": "Topo 會從基底分支建立獨立的工作樹，將各項任務隔離。"
-=======
                         "body": "每個任務都有各自的工作樹與分支。"
->>>>>>> upstream/main
                       },
                       "name": {
                         "title": "為工作區命名",
@@ -22004,25 +21979,13 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "連按兩下 {{value0}}"
       },
-<<<<<<< HEAD
       "star": {
         "nag": {
           "StarNagToastHost": {
-            "starredThanks": "已加星，謝謝！",
-            "githubOpened": "已開啟 GitHub",
-            "opening": "正在開啟…",
-            "starring": "正在加星…",
-            "openGithub": "開啟 GitHub",
-            "starOnGithub": "在 GitHub 上加星",
-            "onboardingCompleted": "入門流程已完成！",
-            "body": "如果你目前喜歡 Topo，在 GitHub 上加星可以幫助其他開發者發現它。",
-            "dismiss": "關閉",
-            "later": "稍後"
+            "body": "如果你目前喜歡 Topo，在 GitHub 上加星可以幫助其他開發者發現它。"
           }
         }
       },
-=======
->>>>>>> upstream/main
       "nativeChat": {
         "contextMenu": {
           "copy": "複製"
@@ -22698,7 +22661,6 @@
         "statusErrorDescription": "Topo 無法檢查你的組織登入狀態。請再試一次以繼續。",
         "retryStatusCheck": "重試"
       },
-<<<<<<< HEAD
       "BrowserCookieImportDisclosure": {
         "title": "Google 登入資訊未匯入",
         "description": "直接在 Topo 登入 Google。"
@@ -22714,13 +22676,12 @@
         "copyFailed": "無法複製連結。",
         "signingIn": "正在登入…",
         "cancel": "取消"
-=======
+      },
       "runtimeAccess": {
         "rejectedHost": {
           "message": "{{name}} 不再接受這台電腦。請重新配對以繼續。",
           "repaired": "已與 {{name}} 重新配對。"
         }
->>>>>>> upstream/main
       }
     },
     "i18n": {
@@ -22903,14 +22864,10 @@
           "pickWhereAgentsOpen": "選擇新代理程式要在哪裡開啟。"
         },
         "agentTerminal": {
-<<<<<<< HEAD
           "subtitle": "Topo 支援所有 CLI 代理程式。選擇你最常用的那一個。"
-=======
-          "subtitle": "Orca 支援所有 CLI 代理程式。選擇你最常用的那一個。"
         },
         "agentChat": {
           "subtitleShort": "新代理程式將預設使用此項目，隨時可在設定中變更。"
->>>>>>> upstream/main
         }
       },
       "skipConfirmation": {
@@ -22925,34 +22882,20 @@
         },
         "looks": {
           "activeNow": "目前",
-<<<<<<< HEAD
-=======
-          "browseThemePlugins": "瀏覽主題外掛程式",
->>>>>>> upstream/main
           "colorMode": "色彩模式",
           "darkLook": "深色外觀",
           "darkLooks": "深色外觀",
           "lightLook": "淺色外觀",
           "lightLooks": "淺色外觀",
           "next": "更多外觀",
-<<<<<<< HEAD
-=======
-          "orcaDark": "Orca 深色",
-          "orcaLight": "Orca 淺色",
->>>>>>> upstream/main
           "previous": "上一組外觀",
           "showsWhenDark": "系統為深色時顯示",
           "showsWhenLight": "系統為淺色時顯示",
           "slotLabel": "要編輯的外觀",
           "sourceBuiltIn": "內建",
-<<<<<<< HEAD
           "sourceCommunity": "終端機調色盤",
-          "themes": "主題",
           "topoDark": "Topo 深色",
           "topoLight": "Topo 淺色"
-=======
-          "sourceCommunity": "終端機調色盤"
->>>>>>> upstream/main
         },
         "changeAnyTime": "隨時可在「設定」中變更。"
       },
@@ -22970,8 +22913,8 @@
         "useAgentOwnSettings": "使用 {{agent}} 自己的設定",
         "useOwnSettings": "使用此代理程式自己的設定",
         "saveError": "無法變更權限。請再試一次。",
-        "overridePrecedence": "個別代理程式的權限可以覆寫此開關。",
-        "ownSettingsDescription": "關閉時會使用各代理程式自己的設定。個別代理程式的權限可以覆寫此開關。"
+        "ownSettingsDescription": "關閉時會使用各代理程式自己的設定。個別代理程式的權限可以覆寫此開關。",
+        "overridePrecedence": "個別代理程式的權限可以覆寫此開關。"
       },
       "agentStep": {
         "worksInChat": "可在聊天介面中使用",
@@ -24446,13 +24389,10 @@
         "hostUnavailable": "附件所在的主機無法使用。請重新連線後重試。",
         "connectionChanged": "連線已變更。請關閉並重新開啟此附件。",
         "readFailed": "無法在主機上讀取此附件。請重新連線後再試一次。檔案可能已被移除或變更。",
-<<<<<<< HEAD
-        "openInTopoBrowser": "在 Topo 瀏覽器中開啟"
-=======
+        "openInTopoBrowser": "在 Topo 瀏覽器中開啟",
         "stagedExpired": "此檔案在此處已無法使用。請重新附加。",
         "stagedChanged": "此檔案在載入時已變更。請重新開啟。",
         "stagedReadFailed": "Orca 無法讀取此檔案。它可能已被移動或變更。請重新附加。"
->>>>>>> upstream/main
       },
       "composerWorkspace": {
         "copyFailed": "複製失敗",
@@ -26366,14 +26306,13 @@
         "styleDim": "淡化",
         "styleNone": "無"
       },
-<<<<<<< HEAD
       "topoAccount": {
         "server": {
           "sectionDescription": "{{host}} 執行時使用的 Topo 帳戶，供其機器人的 Slack、GitHub、Linear 和 webhook 使用。",
           "unread": "無法讀取 {{host}} 的 Topo 帳戶。請更新或重新連線 {{host}}。",
           "signInThere": "在 {{host}} 上執行 `topo auth login` 來登入。"
         }
-=======
+      },
       "accounts": {
         "hostBadgeShowing": "正在顯示來自 {{value0}} 的帳戶。",
         "hostBadgeLocalUnchanged": "這台電腦上的帳戶保持不變。"
@@ -26381,7 +26320,6 @@
       "integrations": {
         "hostBadgeShowing": "正在顯示來自 {{value0}} 的整合。",
         "hostBadgeLocalUnchanged": "這台電腦上的登入狀態保持不變。"
->>>>>>> upstream/main
       }
     },
     "agentChildRow": {
@@ -27426,12 +27364,9 @@
         "pull": "拉取遭阻擋 — 請先移動、移除或新增未追蹤的檔案。"
       },
       "authenticationFailed": "身分驗證失敗。請檢查遠端憑證。",
-<<<<<<< HEAD
-      "syncRequiresReview": "同步已停止。推送前請檢查已分歧的分支。"
-=======
+      "syncRequiresReview": "同步已停止。推送前請檢查已分歧的分支。",
       "divergedTwinsPull": "{{upstream}} 上有你這次提交的另一個版本。拉取以合併兩者，或強制推送以保留你的版本。",
       "divergedTwinsForcePush": "變基後請強制推送以更新 {{upstream}}。"
->>>>>>> upstream/main
     },
     "submodule": {
       "worktreeOnlyLabel": "在子模組內暫存",
@@ -33054,14 +32989,10 @@
       "deliveryUnconfirmed": "傳送未確認",
       "starting": "正在啟動…",
       "notStarted": "尚未啟動",
-<<<<<<< HEAD
       "renameThreadNeedsHostUpdate": "請更新 {{host}} 上的 Topo，才能重新命名討論串。",
-=======
-      "continuedInNextMessage": "已在你的下一則訊息中繼續",
-      "renameThreadNeedsHostUpdate": "請更新 {{host}} 上的 Orca，才能重新命名討論串。",
->>>>>>> upstream/main
       "claimWindowFailed": "無法將此群組加入此視窗。",
-      "attachmentsHostUnreachable": "無法連線至 {{host}}。請確認其處於線上且已連線，然後再試一次。"
+      "attachmentsHostUnreachable": "無法連線至 {{host}}。請確認其處於線上且已連線，然後再試一次。",
+      "continuedInNextMessage": "已在你的下一則訊息中繼續"
     },
     "googleSetup": {
       "receipt": {
@@ -34540,6 +34471,10 @@
       "title": "要將 {{name}} 切換到 {{agent}} 嗎？",
       "action": "切換到 {{agent}}"
     },
+    "chatAgentSwitch": {
+      "thisChatOnly": "僅限此聊天",
+      "defaultStays": "{{name}} 的預設代理程式仍為 {{agent}}。若要變更，請在 Home Chat 中切換。"
+    },
     "followUpsChangeNotice": {
       "title": "機器人現在能更快處理後續訊息",
       "howItWorks": "運作方式"
@@ -34556,10 +34491,6 @@
       "footnote": "Slack 訊息不受影響。你可以隨時在「設定 › 機器人」中變更此選項。",
       "usePrevious": "恢復原本的方式",
       "keepNew": "保留新預設方式"
-    },
-    "chatAgentSwitch": {
-      "thisChatOnly": "僅限此聊天",
-      "defaultStays": "{{name}} 的預設代理程式仍為 {{agent}}。若要變更，請在 Home Chat 中切換。"
     }
   },
   "plugins": {

@@ -126,61 +126,9 @@ describe('StarNagService hide broadcasts', () => {
     const otherWin = makeWindow(2)
     mocks.mainWin = mainWin
     mocks.windows = [mainWin, otherWin]
-<<<<<<< HEAD
-    mocks.checkTopoStarred.mockResolvedValue(null)
-    const { invoke } = createHarness()
-
-    await invoke('star-nag:onboardingCompleted', 1)
-    expect(mainWin.webContents.send).toHaveBeenCalledWith('star-nag:show', {
-      mode: 'web',
-      surface: 'toast'
-    })
-    mainWin.webContents.send.mockClear()
-    otherWin.webContents.send.mockClear()
-
-    await invoke('star-nag:openWeb', 1)
-
-    expect(mainWin.webContents.send).not.toHaveBeenCalledWith('star-nag:hide')
-    expect(otherWin.webContents.send).toHaveBeenCalledWith('star-nag:hide')
-  })
-
-  it('excludes the initiating window on onboarding toast direct star success while hiding other windows', async () => {
-    const mainWin = makeWindow(1)
-    const otherWin = makeWindow(2)
-    mocks.mainWin = mainWin
-    mocks.windows = [mainWin, otherWin]
-    mocks.checkTopoStarred.mockResolvedValue(false)
-    mocks.runStarNagDirectStarAttempt.mockResolvedValue(true)
-    const { invoke } = createHarness()
-
-    await invoke('star-nag:onboardingCompleted', 1)
-    expect(mainWin.webContents.send).toHaveBeenCalledWith('star-nag:show', {
-      mode: 'gh',
-      surface: 'toast'
-    })
-    mainWin.webContents.send.mockClear()
-    otherWin.webContents.send.mockClear()
-
-    await expect(invoke('star-nag:starTopo', 1)).resolves.toBe(true)
-
-    expect(mainWin.webContents.send).not.toHaveBeenCalledWith('star-nag:hide')
-    expect(otherWin.webContents.send).toHaveBeenCalledWith('star-nag:hide')
-  })
-
-  it('still broadcasts hide to every window for Later, Close, and ordinary card actions', async () => {
-    const mainWin = makeWindow(1)
-    const otherWin = makeWindow(2)
-    mocks.mainWin = mainWin
-    mocks.windows = [mainWin, otherWin]
-    mocks.checkTopoStarred.mockResolvedValue(false)
-    const { invoke } = createHarness()
-
-    await invoke('star-nag:onboardingCompleted', 1)
-=======
     const { invoke } = createHarness()
 
     await invoke('star-nag:forceShow', 1)
->>>>>>> upstream/main
     mainWin.webContents.send.mockClear()
     otherWin.webContents.send.mockClear()
     await invoke('star-nag:later', 1)
@@ -205,8 +153,8 @@ describe('StarNagService hide broadcasts', () => {
 
 describe('StarNagService agent value moment', () => {
   beforeEach(() => {
-    mocks.checkOrcaStarred.mockReset()
-    mocks.checkOrcaStarred.mockResolvedValue(false)
+    mocks.checkTopoStarred.mockReset()
+    mocks.checkTopoStarred.mockResolvedValue(false)
     mocks.mainWin = makeWindow(1)
     mocks.windows = [mocks.mainWin]
   })
@@ -282,7 +230,7 @@ describe('StarNagService agent value moment', () => {
 
   it('returns busy rather than skipped when another star-nag evaluation is already running', async () => {
     const firstCheck = Promise.withResolvers<boolean | null>()
-    mocks.checkOrcaStarred.mockReturnValueOnce(firstCheck.promise)
+    mocks.checkTopoStarred.mockReturnValueOnce(firstCheck.promise)
     const { invoke, getUI } = createHarness({ onboardingSettled: true, starNagCleanAgentRuns: 2 })
 
     const first = invoke('star-nag:agentValueMoment', 1)

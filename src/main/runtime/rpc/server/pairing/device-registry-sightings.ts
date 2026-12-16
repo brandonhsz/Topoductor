@@ -20,14 +20,11 @@ export class DeviceRegistrySightings extends DeviceRegistryStore {
   /** First sightings this session, kept even when their persist failed. */
   protected readonly seenDeviceIds = new Set<string>()
   private readonly pendingFirstPairingNotifications = new Set<string>()
-<<<<<<< HEAD
   /** Read at each first sighting, so the switch applies to offers minted before it changed. */
   protected requiresDeviceApproval: () => boolean = () => false
-=======
   /** Dirty generation of the newest urgent change queued during a flush; stale once persisted. */
   private queuedUrgentGeneration = 0
   private readonly queuedTimestampOnlyDeviceIds = new Set<string>()
->>>>>>> upstream/main
 
   /** A paired client's offers only when `createdByDeviceId` is given; the owner's call sees every one. */
   listPendingDevices(scope: DeviceScope, createdByDeviceId?: string): DeviceEntry[] {

@@ -72,11 +72,7 @@ function showClaudeThemeSyncOffer(): void {
   })
 }
 
-<<<<<<< HEAD
-/** Offers theme sync once, when Claude Code first runs in a Topo terminal. */
-=======
-/** Offers theme sync once, when Claude Code runs in an Orca terminal after onboarding settles. */
->>>>>>> upstream/main
+/** Offers theme sync once, when Claude Code runs in a Topo terminal after onboarding settles. */
 export function useClaudeThemeSyncOffer(): void {
   const due = useAppStoreFields(['settings', 'persistedUIReady', 'onboardingSettled'], isOfferDue)
   const [deferred, setDeferred] = useState(false)

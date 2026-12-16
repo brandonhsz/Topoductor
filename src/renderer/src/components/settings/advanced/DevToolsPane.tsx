@@ -140,15 +140,9 @@ function showDeleteFailureToast(): void {
 // Preview Cloud auth under dev environment flags while packaged account switchers remain hidden.
 function TopoCloudDevSubsection(): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  const authStatus = useAppStore((s) => s.topoProfileAuthStatus)
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
   const signOut = appStoreActions.signOutCurrentTopoProfile
   const refresh = appStoreActions.fetchTopoProfileAuthStatus
-=======
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const signOut = appStoreActions.signOutCurrentOrcaProfile
-  const refresh = appStoreActions.fetchOrcaProfileAuthStatus
->>>>>>> upstream/main
   const configured = authStatus?.configured === true
   const connected = authStatus?.state === 'connected'
   useTopoProfileAuthStatusRefresh()

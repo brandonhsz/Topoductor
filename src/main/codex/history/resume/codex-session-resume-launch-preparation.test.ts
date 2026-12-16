@@ -2,7 +2,7 @@ import { link, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/pro
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { getDefaultSettings } from '../../../../shared/orca-profiles/constants'
+import { getDefaultSettings } from '../../../../shared/topo-profiles/constants'
 import { HOST_SYSTEM_DEFAULT_USAGE_IDS } from '../../../../shared/agent-accounts/host-system-default-usage'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import { resolveCodexPaneLaunchAccount } from '../../configuration/homes/codex-pane-launch-account'
@@ -15,7 +15,7 @@ import {
   isCodexHostAccountBlocked,
   resolveCodexHostHomeOwner
 } from './codex-resume-account-eligibility'
-import { getOrcaManagedCodexHomePath } from '../../configuration/homes/codex-home-paths'
+import { getTopoManagedCodexHomePath } from '../../configuration/homes/codex-home-paths'
 
 const THREAD_ID = '00000000-0000-4000-8000-000000001490'
 const DAY_REL = join('2026', '12', '14', `rollout-2026-12-14T00-00-00-${THREAD_ID}.jsonl`)
@@ -294,7 +294,7 @@ describe('R1490 real-start Codex resume routing', () => {
 
     // Legacy shared runtime home resolves owner from selected host account, not unknown.
     expect(
-      resolveCodexHostHomeOwner(getOrcaManagedCodexHomePath(), env.systemHome, env.getSettings())
+      resolveCodexHostHomeOwner(getTopoManagedCodexHomePath(), env.systemHome, env.getSettings())
     ).toBe('acc-b')
   })
 

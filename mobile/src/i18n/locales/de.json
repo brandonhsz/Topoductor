@@ -7122,11 +7122,8 @@
       "stopValue": "{{value0}} stoppen",
       "stoppedBeforeReply": "Vor der Antwort gestoppt",
       "noReply": "Ohne Antwort beendet",
-<<<<<<< HEAD
-      "peerNeedsNewerTopo": "Um seine Bots einer Gruppe hinzuzufügen, ist eine neuere Version nötig."
-=======
+      "peerNeedsNewerTopo": "Um seine Bots einer Gruppe hinzuzufügen, ist eine neuere Version nötig.",
       "continuedInNextMessage": "Mit deiner nächsten Nachricht fortgesetzt"
->>>>>>> upstream/main
     },
     "templates": {
       "title": "Bot-Vorlagen",

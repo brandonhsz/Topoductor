@@ -27,7 +27,7 @@ export function isLocalBotSender(
     !sender.botHostId &&
     !sender.botId &&
     !sender.teammate &&
-    sender.party.orcaSessionId?.trim()
+    sender.party.topoSessionId?.trim()
   )
 }
 
@@ -91,10 +91,10 @@ export function resolveSameHostSenderBot<T extends SameHostBotRecord>(
       return located
     }
   }
-  if (!sender.bot || !sender.party.orcaSessionId) {
+  if (!sender.bot || !sender.party.topoSessionId) {
     return null
   }
-  const bySession = index.byChatSessionId.get(sender.party.orcaSessionId)
+  const bySession = index.byChatSessionId.get(sender.party.topoSessionId)
   if (bySession) {
     return bySession
   }

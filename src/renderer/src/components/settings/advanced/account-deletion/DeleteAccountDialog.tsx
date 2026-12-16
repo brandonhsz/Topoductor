@@ -72,13 +72,8 @@ function DeleteAccountDialogSession({ onClose }: { onClose: () => void }): React
   const t = useTranslate()
   const mountedRef = useMountedRef()
   const emailInputId = useId()
-<<<<<<< HEAD
-  const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
   const signOutCurrentTopoProfile = appStoreActions.signOutCurrentTopoProfile
-=======
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const signOutCurrentOrcaProfile = appStoreActions.signOutCurrentOrcaProfile
->>>>>>> upstream/main
   const fallbackEmail = authStatus?.cloud?.email ?? ''
   const consoleOrigin = authStatus?.capabilities?.consoleOrigin
 

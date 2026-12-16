@@ -27,15 +27,11 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { sshConnectVerb } from '@/ssh/ssh-connect-verb'
 import { formatSshUserFacingError } from '@/components/settings/ssh/targets/ssh-user-facing-error'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-<<<<<<< HEAD
 import { isRemoteDesktopHostId } from '../../../../../../shared/remote-desktop/remote-desktop-contract'
-import { runtimePairingRepairRoute } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
-=======
 import {
   isDirectUserPairedRuntimeEnvironment,
   runtimePairingRepairRoute
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
->>>>>>> upstream/main
 import { describeRuntimeCompatBlock } from '@/runtime/hosts/display/runtime-host-copy'
 import { startWslHostAndReloadProjects } from '@/runtime/hosts/wsl/wsl-host-user-start'
 import { clearRuntimeCompatibilityCache } from '@/runtime/rpc/compatibility/runtime-compatibility-cache'

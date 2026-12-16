@@ -5,13 +5,11 @@ import {
 } from '../../../shared/plugins/approval/plugin-consent-state'
 import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
-import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
-import { PluginKillListStore } from '../catalog/plugin-kill-list-store'
+import { getActiveTeamCapabilities } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import { getCatalogManagingTeams } from '../catalog/plugin-marketplace-team-policy'
 import { findTeamPluginBlock } from '../installation/plugin-team-install-policy'
 import {
   discoverPlugins,
-  getPluginsDataDir,
   getUserPluginsDir,
   isInvalidDiscoveredPlugin,
   type DiscoveredPlugin
@@ -71,22 +69,17 @@ export async function listInstalledPluginsWhileDisabled(input: {
   settings: GlobalSettings
 }): Promise<PluginHostListEntry[]> {
   const pluginsDir = getUserPluginsDir(input.userDataPath)
-  const killListStore = new PluginKillListStore(getPluginsDataDir(input.userDataPath))
-  const [lock, discovered, cachedKillList] = await Promise.all([
+  const [lock, discovered] = await Promise.all([
     readPluginLockfile(pluginsDir),
     discoverPlugins({
       pluginsDir,
       devPluginPaths: normalizePluginIdList(input.settings.devPluginPaths),
       hostVersion: pluginHostVersion(input.appVersion)
-    }),
-    killListStore.read().catch(() => null)
+    })
   ])
   if (discovered.length === 0) {
     return []
   }
-  const killListByKey = new Map(
-    cachedKillList?.plugins.map((entry) => [entry.pluginKey, entry] as const) ?? []
-  )
   const disabledContext: PluginListProjectionContext = {
     getDiscovered: () => [],
     activationState: () => 'disabled',
@@ -96,8 +89,7 @@ export async function listInstalledPluginsWhileDisabled(input: {
     options: {
       getPluginConsents: () => normalizePluginConsents(input.settings.pluginConsents),
       getDisabledPlugins: () => normalizePluginIdList(input.settings.disabledPlugins),
-      getPluginKillListEntry: (pluginKey) =>
-        killListByKey.get(pluginKey) ?? findTeamPluginBlock(pluginKey),
+      getPluginKillListEntry: (pluginKey) => findTeamPluginBlock(pluginKey),
       getCatalogManagingTeams: (source) =>
         getCatalogManagingTeams(source, getActiveTeamCapabilities())
     },

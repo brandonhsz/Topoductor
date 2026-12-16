@@ -1,11 +1,6 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-<<<<<<< HEAD
-import { useAppStore } from '@/store/index'
-import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
-=======
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { getDefaultSettings } from '../../../../../shared/orca-profiles/constants'
->>>>>>> upstream/main
+import { getDefaultSettings } from '../../../../../shared/topo-profiles/constants'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
 import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
 import { ChatNamingSetting } from './ChatNamingSetting'

@@ -2,13 +2,8 @@ import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts
 import { translate } from '@/i18n/i18n'
 import { formatClipboardFilePath } from '@/lib/clipboard/clipboard-file-path'
 import { useLatestHandler } from '@/lib/use-latest-handler'
-<<<<<<< HEAD
-import { copyAiVaultClipboardText } from './ai-vault-session-clipboard'
-import { openAiVaultSessionLogInTopo } from './ai-vault-session-log-open'
-=======
 import { copyClipboardText } from '@/lib/clipboard/copy-clipboard-text'
-import { openAiVaultSessionLogInOrca } from './ai-vault-session-log-open'
->>>>>>> upstream/main
+import { openAiVaultSessionLogInTopo } from './ai-vault-session-log-open'
 import { revealAiVaultSessionPath } from './ai-vault-session-path-actions'
 
 function copyText(text: string, label: string): Promise<boolean> {

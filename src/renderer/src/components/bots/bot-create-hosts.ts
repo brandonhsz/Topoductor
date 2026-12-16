@@ -187,21 +187,11 @@ export function useBotCreateHost(
 ): BotCreateHostChoice {
   const runtimeEnvironments = useAppStoreKey('runtimeEnvironments')
   const runtimeStatusByEnvironmentId = useRuntimeStatusByEnvironmentId()
-<<<<<<< HEAD
-  const sshTargetLabels = useAppStore((s) => s.sshTargetLabels)
-  const wslHostStatuses = useAppStore((s) => s.wslHostStatuses)
-  const settings = useAppStore((s) => s.settings?.hostSettingOverrides)
-  const ownEmail = useAppStore((s) =>
-    s.topoProfileAuthStatus?.state === 'connected'
-      ? s.topoProfileAuthStatus.cloud?.email
-      : undefined
-=======
   const sshTargetLabels = useAppStoreKey('sshTargetLabels')
   const wslHostStatuses = useAppStoreKey('wslHostStatuses')
   const settings = useAppStoreKey('settings', (settings) => settings?.hostSettingOverrides)
-  const ownEmail = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    orcaProfileAuthStatus?.state === 'connected' ? orcaProfileAuthStatus.cloud?.email : undefined
->>>>>>> upstream/main
+  const ownEmail = useAppStoreKey('topoProfileAuthStatus', (topoProfileAuthStatus) =>
+    topoProfileAuthStatus?.state === 'connected' ? topoProfileAuthStatus.cloud?.email : undefined
   )
   const onlyKey = only?.join('\n')
   const t = useTranslate()

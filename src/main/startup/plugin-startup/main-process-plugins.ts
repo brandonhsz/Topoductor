@@ -2,11 +2,7 @@ import { join } from 'node:path'
 import { PluginImageCache } from '../../plugins/media/plugin-image-cache'
 import { getPluginDesktopFrameServices } from '../../plugins/panels/desktop-actions/plugin-frame-desktop-services'
 import { pluginHostVersion } from '../../../shared/plugins/installation/plugin-host-version'
-<<<<<<< HEAD
-import { app, protocol } from 'electron'
-=======
-import { app, BrowserWindow, net } from 'electron'
->>>>>>> upstream/main
+import { app } from 'electron'
 import { performance } from 'node:perf_hooks'
 import { PluginService } from '../../plugins/plugin-service'
 import { getCatalogManagingTeams } from '../../plugins/catalog/plugin-marketplace-team-policy'
@@ -31,19 +27,9 @@ import type { Store } from '../../persistence/loading-store/store'
 import { isWorkspaceBoardAvailable } from '../../../shared/settings/workspace-board-availability'
 import { PluginStatusBarState } from '../../plugins/status-bar/plugin-status-bar-state'
 import { createDesktopPluginAppearance } from '../../plugins/appearance/desktop-plugin-appearance'
-<<<<<<< HEAD
 import { bindPluginEditorTypography } from '../../plugins/appearance/plugin-editor-typography'
-import { bindDesktopPluginNotices } from './desktop-plugin-notices'
 import { getActiveTeamCapabilities } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/topo-profiles/topo-cloud-team-policy'
-=======
-import {
-  createPluginEditorTypographySource,
-  watchPluginEditorTypography
-} from '../../plugins/appearance/plugin-editor-typography'
-import { getActiveTeamCapabilities } from '../../orca-profiles/cloud-auth/active-team-capabilities'
-import { ORCA_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/orca-profiles/orca-cloud-team-policy'
->>>>>>> upstream/main
 import { watchTeamPluginPolicy } from './team-plugin-policy-reconciliation'
 import {
   findTeamPluginBlock,
@@ -65,7 +51,6 @@ export async function initializeMainProcessPlugins(
   }
   const pluginSystemStartupStartedAt = performance.now()
   const pluginsDataDir = getPluginsDataDir(app.getPath('userData'))
-<<<<<<< HEAD
   const getPluginBlock = findTeamPluginBlock
   const pluginImageCache = new PluginImageCache(join(pluginsDataDir, 'image-cache'))
   const ensureMarketplaceServices = createLazyPluginMarketplaceServicesLoader({
@@ -140,241 +125,10 @@ export async function initializeMainProcessPlugins(
       store.getSettings().pluginSystemEnabled === true && isPluginAutoUpdateOn(store.getSettings())
     pluginAutoUpdater.sync(enabled, runNow)
   }
-  let pluginImageHandler: ((request: Request) => Promise<Response>) | null = null
-  let catalogImages: CatalogImageLoader | null = null
-  protocol.handle(PLUGIN_IMAGE_SCHEME, async (request) => {
-    if (!pluginImageHandler) {
-      const { createPluginImageRequestHandler } =
-        await import('../../plugins/media/plugin-image-protocol')
-      pluginImageHandler = createPluginImageRequestHandler({
-        cache: pluginImageCache,
-        loadCatalogImage: async (sha256) => {
-          // Why only a loaded service: catalog images are shown by the marketplace, which loads it.
-          const marketplace = core.pluginMarketplaceService
-          if (!marketplace) {
-            return null
-=======
-  const killListService = new PluginKillListService({ pluginsDataDir })
-  core.pluginKillListService = killListService
-  await killListService.initialize()
   if (options?.isDisposed?.()) {
     return
   }
-  const rollbacks: (() => void)[] = []
-  const runRollbacks = (): void => {
-    for (const undo of rollbacks.toReversed()) {
-      try {
-        undo()
-      } catch {
-        // Best-effort rollback so a later initialization retry starts cleanly.
-      }
-    }
-  }
-  try {
-    const getPluginBlock = (key: string) => killListService.find(key) ?? findTeamPluginBlock(key)
-    const installStatsService = new PluginInstallStatsService({
-      pluginsDataDir,
-      // Why packaged only (like the safety list): dev and e2e runs must not reach the network unasked.
-      isFetchAllowed: () =>
-        store.getSettings().pluginSystemEnabled === true &&
-        (app.isPackaged || process.env.ORCA_PLUGIN_INSTALL_STATS === '1')
-    })
-    core.pluginInstallStatsService = installStatsService
-    const unsubscribeInstallStats = installStatsService.onChanged(() => {
-      for (const window of BrowserWindow.getAllWindows()) {
-        if (!window.isDestroyed()) {
-          window.webContents.send('plugins:installCountsChanged')
-        }
-      }
-    })
-    rollbacks.push(() => {
-      unsubscribeInstallStats()
-      if (core.pluginInstallStatsService === installStatsService) {
-        core.pluginInstallStatsService = null
-      }
-    })
-    const pluginImageCache = new PluginImageCache(join(pluginsDataDir, 'image-cache'))
-    const ensureMarketplaceServices = createLazyPluginMarketplaceServicesLoader({
-      core,
-      store,
-      pluginsDataDir,
-      userDataPath: app.getPath('userData'),
-      hostVersion: pluginHostVersion(app.getVersion()),
-      imageCache: pluginImageCache,
-      getPluginBlock
-    })
-    core.ensurePluginMarketplaceServices = ensureMarketplaceServices
-    const requestOfficialMarketplaceSeed = (): void => {
-      if (
-        store.getSettings().pluginSystemEnabled !== true ||
-        core.ensurePluginMarketplaceServices !== ensureMarketplaceServices
-      ) {
-        return
-      }
-      void ensureMarketplaceServices()
-        .then(({ marketplace }) => {
-          if (core.ensurePluginMarketplaceServices !== ensureMarketplaceServices) {
-            return
-          }
-          void marketplace
-            .seedOfficialSource()
-            .catch((error) =>
-              console.warn('[plugins] failed to configure the official marketplace:', error)
-            )
-          void marketplace
-            .seedCommunitySource()
-            .catch((error) =>
-              console.warn('[plugins] failed to add the community marketplace:', error)
-            )
-        })
-        .catch((error) =>
-          console.warn('[plugins] failed to load plugin marketplace services:', error)
-        )
-    }
-    const bundledPluginRoot = bundledPluginRootForApp(app)
-    const appearance = createDesktopPluginAppearance(
-      store,
-      () => core.pluginService,
-      (cleanup) => rollbacks.push(cleanup)
-    )
-    rollbacks.push(watchPluginEditorTypography({ store, events: () => core.pluginService }))
-    core.pluginService = new PluginService({
-      userDataPath: app.getPath('userData'),
-      hostVersion: pluginHostVersion(app.getVersion()),
-      // Feature flag: with the setting off, discovery returns nothing and no
-      // plugin code path runs at all.
-      isPluginSystemEnabled: () =>
-        store.getSettings().pluginSystemEnabled === true &&
-        getActiveTeamCapabilities()?.flags[ORCA_CLOUD_TEAM_POLICY_FLAGS.plugins] !== false,
-      getDisabledPlugins: () => normalizePluginIdList(store.getSettings().disabledPlugins),
-      getRequiredPlugins: getRequiredTeamPlugins,
-      getCatalogManagingTeams: (source) =>
-        getCatalogManagingTeams(source, getActiveTeamCapabilities()),
-      getPluginConsents: () => normalizePluginConsents(store.getSettings().pluginConsents),
-      getDevPluginPaths: () => normalizePluginIdList(store.getSettings().devPluginPaths),
-      getKeybindings: () => core.keybindings?.getOverrides() ?? {},
-      getFloatingWorkspaceShortcutsActive: () =>
-        core.keybindings?.committedFloatingWorkspaceShortcutsActive() === true,
-      getWorkspaceBoardAvailable: () => isWorkspaceBoardAvailable(store.getSettings()),
-      getPluginKillListEntry: getPluginBlock,
-      hostEntryPath: resolvePluginHostEntryPath(app.getAppPath(), app.isPackaged),
-      getDesktopFrameServices: getPluginDesktopFrameServices,
-      statusBar: new PluginStatusBarState(),
-      appearance,
-      editorTypography: createPluginEditorTypographySource(store),
-      bundledPluginRoot
-    })
-    const pluginService = core.pluginService
-    core.stopTeamPluginPolicy?.()
-    core.stopTeamPluginPolicy = watchTeamPluginPolicy(
-      pluginService,
-      ensureMarketplaceServices,
-      PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS,
-      store
-    )
-    const pluginAutoUpdater = new LazyPluginAutoUpdater({
-      core,
-      store,
-      pluginService,
-      pluginsDataDir,
-      getPluginBlock
-    })
-    core.pluginAutoUpdater = pluginAutoUpdater
-    core.pluginUpdateReviewNotices = { take: () => pluginAutoUpdater.takeReviewNotices() }
-    // Why packaged only (like the safety list): dev and e2e runs must not update fixtures unasked.
-    const autoUpdateScheduled = app.isPackaged || process.env.ORCA_PLUGIN_AUTO_UPDATE === '1'
-    const syncPluginAutoUpdate = (runNow: boolean): void => {
-      if (!autoUpdateScheduled) {
-        return
-      }
-      const enabled =
-        store.getSettings().pluginSystemEnabled === true &&
-        isPluginAutoUpdateOn(store.getSettings())
-      pluginAutoUpdater.sync(enabled, runNow)
-    }
-    rollbacks.push(registerPluginImageProtocol(core, pluginImageCache))
-    const requestBundledPluginBootstrap = createLazyBundledPluginBootstrapRequester(
-      core,
-      store,
-      pluginService,
-      bundledPluginRoot
-    )
-    rollbacks.push(
-      killListService.onChanged(() => {
-        void core.pluginService
-          ?.reconcileActivationState()
-          .catch((error) =>
-            console.warn('[plugins] failed to apply plugin safety-list refresh:', error)
-          )
-      })
-    )
-    rollbacks.push(
-      store.onSettingsChanged((updates) => {
-        if (updates.pluginSystemEnabled === true) {
-          requestBundledPluginBootstrap()
-          requestOfficialMarketplaceSeed()
-        }
-        if (app.isPackaged && updates.pluginSystemEnabled === true) {
-          void killListService
-            .refresh()
-            .catch((error) =>
-              console.warn(
-                '[plugins] failed to refresh plugin safety list; using cached state:',
-                error
-              )
-            )
-        }
-        if (app.isPackaged && updates.pluginSystemEnabled !== undefined) {
-          killListService.syncPeriodicRefresh(updates.pluginSystemEnabled === true)
-        }
-        if (updates.pluginSystemEnabled !== undefined || updates.pluginUpdatePolicy !== undefined) {
-          syncPluginAutoUpdate(true)
-        }
-        if ('pluginSystemEnabled' in updates || 'devPluginPaths' in updates) {
-          // Main owns lifecycle refresh even when a caller crashes before its follow-up refresh.
-          void pluginService.refresh().catch((error) => {
-            console.warn('[plugins] failed to apply plugin settings change:', error)
-          })
-        }
-      })
-    )
-    bindMainProcessPluginRuntimeAndEvents({
-      pluginService,
-      runtime,
-      store,
-      ensureMarketplaceServices,
-      registerRollback: (undo) => rollbacks.push(undo)
-    })
-    if (options?.isDisposed?.()) {
-      runRollbacks()
-      return
-    }
-    // Initialization discovers manifests only; workers/panel reads wait for explicit triggers.
-    void core.pluginService
-      .initialize()
-      .then(() => {
-        logStartupMilestone('plugin-system-initialized', {
-          durationMs: Number((performance.now() - pluginSystemStartupStartedAt).toFixed(2)),
-          installedPlugins: core.pluginService?.getDiscovered().length ?? 0
-        })
-        if (options?.activatedAtRuntime) {
-          if (core.pluginService === pluginService) {
-            syncPluginAutoUpdate(true)
-          }
-          return
-        }
-        // Why delayed: catalog fetches and git checkouts must not compete with startup.
-        setTimeout(() => {
-          if (core.pluginService === pluginService) {
-            syncPluginAutoUpdate(true)
->>>>>>> upstream/main
-          }
-        }, PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
-      })
-<<<<<<< HEAD
-    }
-    return pluginImageHandler(request)
-  })
+  registerPluginImageProtocol(core, pluginImageCache)
   const requestBundledPluginBootstrap = createLazyBundledPluginBootstrapRequester(
     core,
     store,
@@ -397,9 +151,13 @@ export async function initializeMainProcessPlugins(
     }
   })
   // Bound here, not in the IPC handlers: a headless serve never opens a window to register them.
-  const pluginDelegate = bindPluginRuntime(pluginService, runtime, agentHookServer)
-  bindPluginRpcServices(store, pluginService, ensureMarketplaceServices)
-  bindPluginDesktopViews(state.isServeMode, pluginService, () => mainWindow())
+  bindMainProcessPluginRuntimeAndEvents({
+    pluginService,
+    runtime,
+    store,
+    ensureMarketplaceServices,
+    registerRollback: () => {}
+  })
   // Initialization discovers manifests only; workers/panel reads wait for explicit triggers.
   void core.pluginService
     .initialize()
@@ -412,47 +170,6 @@ export async function initializeMainProcessPlugins(
       setTimeout(() => syncPluginAutoUpdate(true), PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS).unref?.()
     })
     .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-  bindDesktopPluginNotices(pluginService, store)
   requestBundledPluginBootstrap()
   setTimeout(purgeLegacyOrcaCatalogs, PLUGIN_MARKETPLACE_STARTUP_DELAY_MS).unref?.()
-  // Filter hook/worktree events server-side by each plugin subscription.
-  const forwardAgentStatus = createPluginAgentStatusForwarder(pluginDelegate, pluginService)
-  agentHookServer.subscribeEnrichedStatus((enriched) => {
-    forwardAgentStatus(
-      () => projectPluginAgentStatusChangedPayload(enriched, store),
-      enriched.terminalHandle
-    )
-  })
-  watchPluginWorkspaceContext({
-    delegate: pluginDelegate,
-    events: pluginService,
-    onSessionWritten: (listener) => store.onWorkspaceSessionWritten(listener),
-    onStateWritten: (listener) => store.onStateWritten(listener)
-  })
-  runtime.onWorktreeLifecycle(emitPluginWorktreeLifecycle)
-=======
-      .catch((error) => console.warn('[plugins] failed to initialize plugin service:', error))
-    if (app.isPackaged && store.getSettings().pluginSystemEnabled === true) {
-      void killListService
-        .refresh()
-        .catch((error) =>
-          console.warn('[plugins] failed to refresh plugin safety list; using cached state:', error)
-        )
-      killListService.syncPeriodicRefresh(true)
-    }
-    requestBundledPluginBootstrap()
-    if (options?.activatedAtRuntime) {
-      requestOfficialMarketplaceSeed()
-    } else {
-      setTimeout(() => {
-        if (net.isOnline()) {
-          requestOfficialMarketplaceSeed()
-        }
-      }, PLUGIN_MARKETPLACE_SEED_STARTUP_DELAY_MS).unref?.()
-    }
-  } catch (error) {
-    runRollbacks()
-    throw error
-  }
->>>>>>> upstream/main
 }

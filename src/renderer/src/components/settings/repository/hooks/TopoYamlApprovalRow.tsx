@@ -74,15 +74,9 @@ export function TopoYamlApprovalRow({
     },
     []
   )
-<<<<<<< HEAD:src/renderer/src/components/settings/repository/hooks/TopoYamlApprovalRow.tsx
-  const repos = useAppStore((state) => state.repos)
-  const projectGroups = useAppStore((state) => state.projectGroups)
-  const repoTrust = useAppStore((state) => state.trustedTopoHooks[repoId])
-=======
   const repos = useAppStoreKey('repos')
   const projectGroups = useAppStoreKey('projectGroups')
-  const repoTrust = useAppStoreEntry('trustedOrcaHooks', repoId)
->>>>>>> upstream/main:src/renderer/src/components/settings/repository/hooks/OrcaYamlApprovalRow.tsx
+  const repoTrust = useAppStoreEntry('trustedTopoHooks', repoId)
   // Why 'archive': folders require repo-wide trust for archive scripts, matching delete checks.
   const isApproved = useMemo(
     () =>

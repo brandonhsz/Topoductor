@@ -222,14 +222,10 @@ export function useServerNoticeState(
   const connector = useBotHostConnectorStatus(hostId)
   const hasSetup = useBotHostHas(hostId, BOTS_CONNECTORS_RUNTIME_CAPABILITY)
   const hasConnectorSetup = useBotHostVerified(hostId) ? hasSetup : null
-<<<<<<< HEAD
-  const ownCloud = useAppStore((state) => state.topoProfileAuthStatus?.cloud ?? null)
-=======
   const ownCloud = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud ?? null
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) => topoProfileAuthStatus?.cloud ?? null
   )
->>>>>>> upstream/main
   const own = ownCloud ? { userId: ownCloud.userId, email: ownCloud.email } : null
   const state = botHostNoticeState({
     account,

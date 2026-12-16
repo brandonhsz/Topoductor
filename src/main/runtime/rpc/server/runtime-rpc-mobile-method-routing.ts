@@ -3,6 +3,7 @@ import { PAIRED_DESKTOP_METHODS } from './runtime-rpc-mobile-paired-desktop-meth
 import { MOBILE_BOT_RPC_METHODS } from './runtime-rpc-mobile-bot-methods'
 import { MOBILE_HOST_UPDATE_RPC_METHODS } from './runtime-rpc-mobile-host-update-methods'
 import { MOBILE_MCP_SERVER_RPC_METHODS } from './runtime-rpc-mobile-mcp-server-methods'
+import { MOBILE_AUTOMATION_RPC_METHODS } from './runtime-rpc-mobile-automation-methods'
 import { MOBILE_DESKTOP_PARITY_RPC_METHODS } from './runtime-rpc-mobile-desktop-parity-methods'
 import { MOBILE_TOPO_ACCOUNT_RPC_METHODS } from './runtime-rpc-mobile-topo-account-methods'
 import { MOBILE_PROJECT_RPC_METHODS } from './runtime-rpc-mobile-project-methods'
@@ -80,16 +81,7 @@ export const EXECUTION_HOST_METHODS = [
   'aiVault.resolveSessionTitles',
   'aiVault.searchSessions',
   'aiVault.searchStatus',
-  'automation.list',
-  'automation.show',
-  'automation.create',
-  'automation.update',
-  'automation.delete',
-  'automation.runNow',
-  'automation.runs',
-  'automation.runResume',
-  'automation.runCancel',
-  'automation.runApprove',
+  ...MOBILE_AUTOMATION_RPC_METHODS,
   'browser.back',
   // Gated on browser.certificate-trust.v1; older hosts refuse it here, which the phone treats as unavailable.
   'browser.certificate.proceed',

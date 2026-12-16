@@ -279,16 +279,12 @@ export function resolveDropdownItems(
     !isPullRequestOperationActive &&
     !item.disabled &&
     item.kind !== hiddenPrimaryKind &&
-<<<<<<< HEAD
-    !(inputs.suppressPullAfterRebase && HIDDEN_AFTER_TOPO_REBASE.has(item.kind)) &&
-=======
     !(
       inputs.suppressPullAfterRebase &&
-      HIDDEN_AFTER_ORCA_REBASE.has(item.kind) &&
-      // After Orca's rebase over twins, Pull stays as the alternative to Force Push.
+      HIDDEN_AFTER_TOPO_REBASE.has(item.kind) &&
+      // After Topo's rebase over twins, Pull stays as the alternative to Force Push.
       !(item.kind === 'pull' && inputs.divergedTwinsNextStep === 'force_push')
     ) &&
->>>>>>> upstream/main
     // Idle rows (nothing to push, pull or rebase) would run nothing, so they are not listed.
     (!item.idle || ALWAYS_LISTED_WHEN_ENABLED.has(item.kind))
   // Counts and warnings stay; plain notes like "Up to date" only explained a row's state.

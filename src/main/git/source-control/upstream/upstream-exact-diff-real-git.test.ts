@@ -23,12 +23,8 @@ beforeEach(async () => {
   // A developer's global remote.pushDefault would change where plain Push lands.
   vi.stubEnv('GIT_CONFIG_NOSYSTEM', '1')
   invalidateGitUpstreamStatusReads()
-<<<<<<< HEAD
   root = await realpath(await mkdtemp(join(tmpdir(), 'topo-upstream-exact-diff-')))
-=======
-  root = await realpath(await mkdtemp(join(tmpdir(), 'orca-upstream-exact-diff-')))
   vi.stubEnv('GIT_CONFIG_GLOBAL', join(root, 'no-global-gitconfig'))
->>>>>>> upstream/main
   remote = join(root, 'remote.git')
   work = join(root, 'work')
   git(root, ['init', '-q', '--bare', 'remote.git'])

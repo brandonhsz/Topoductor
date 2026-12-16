@@ -1,10 +1,5 @@
 import {
-<<<<<<< HEAD
-  botGroupLatestOperation,
   botGroupTopoContinue,
-=======
-  botGroupOrcaContinue,
->>>>>>> upstream/main
   botGroupSendOperation,
   isBotGroupMemberSession,
   type BotGroup,
@@ -56,19 +51,13 @@ export async function groupPeerScope(
   const sent = sending.turnItemId
     ? await turnGroupOperation(groups, sessionId, reads, sending.turnItemId)
     : null
-<<<<<<< HEAD
-  // A turn Topo's own continue opened serves the room request its sending turn continues.
-  const operationId =
-    submission && (botGroupTopoContinue(submission) ? sent : botGroupSendOperation(submission))
-=======
   const rootOperation = submission && botGroupSendOperation(submission)
   const person = botGroupRoomTakesOver(groups, { groupId: group.id, threadId })
   // Mail keeps its request root. A person steering another person post supplies the new instruction.
   const joined =
     rootOperation && sent && sent !== rootOperation && person(rootOperation) && person(sent)
   const operationId =
-    (submission && botGroupOrcaContinue(submission)) || joined ? sent : rootOperation
->>>>>>> upstream/main
+    (submission && botGroupTopoContinue(submission)) || joined ? sent : rootOperation
   const message = operationId ? groups.store.operationMessage(operationId) : null
   const turn = message?.turns.find(
     (turn) => turn.operationId === operationId && turn.sessionId === sessionId

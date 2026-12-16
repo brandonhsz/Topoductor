@@ -66,13 +66,8 @@ function tooltipLabel(mode: ComputerAwakeMode, active: boolean, t: Translate = t
 
 export function CaffeinateStatusSegment(): React.JSX.Element | null {
   const t = useTranslate()
-<<<<<<< HEAD
   const blocked = useTopoTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
-  const configuredMode = useAppStore((state) =>
-=======
-  const blocked = useOrcaTeamFeatureBlocked(ORCA_CLOUD_TEAM_POLICY_FLAGS.keepAwake)
   const configuredMode = useAppStoreKey('settings', (settings) =>
->>>>>>> upstream/main
     normalizeComputerAwakeMode(
       settings?.computerAwakeMode,
       settings?.keepComputerAwakeWhileAgentsRun

@@ -8,14 +8,9 @@ import {
   DialogTitle
 } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
-<<<<<<< HEAD:src/renderer/src/components/sidebar/workspace-creation/hook-trust/TopoYamlTrustDialog.tsx
-import { useAppStore } from '@/store'
 import { appStoreActions } from '@/store/actions'
-import type { TopoHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
-=======
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import type { OrcaHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/orca-hook-trust-entries'
->>>>>>> upstream/main:src/renderer/src/components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialog.tsx
+import type { TopoHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -35,16 +30,8 @@ type ScriptKind = TopoHookTrustKind
 const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
   const t = useTranslate()
   useUiLanguageRevision()
-<<<<<<< HEAD:src/renderer/src/components/sidebar/workspace-creation/hook-trust/TopoYamlTrustDialog.tsx
-  const activeModal = useAppStore((s) => s.activeModal)
-  const modalData = useAppStore((s) => s.modalData)
-=======
   const activeModal = useAppStoreKey('activeModal')
   const modalData = useAppStoreKey('modalData')
-  const closeModal = appStoreActions.closeModal
-  const markOrcaHookScriptConfirmed = appStoreActions.markOrcaHookScriptConfirmed
-  const markOrcaHookRepoAlwaysTrusted = appStoreActions.markOrcaHookRepoAlwaysTrusted
->>>>>>> upstream/main:src/renderer/src/components/sidebar/workspace-creation/hook-trust/OrcaYamlTrustDialog.tsx
 
   const isOpen = activeModal === 'confirm-topo-yaml-hooks'
   const repoId = typeof modalData.repoId === 'string' ? modalData.repoId : ''

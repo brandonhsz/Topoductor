@@ -385,7 +385,7 @@
     "auto.components.settings.PluginInstallTrustDialog.translations",
     "auto.components.settings.PluginManager.installed",
     "auto.components.settings.PluginManagerRows.installName",
-    "auto.components.settings.PluginManagerRows.needsOrca",
+    "auto.components.settings.PluginManagerRows.needsTopo",
     "auto.components.settings.PluginManagerRows.unverified",
     "auto.components.settings.PluginManagerRows.updateAvailable",
     "auto.components.settings.PluginManagerRows.updateNeedsReview",

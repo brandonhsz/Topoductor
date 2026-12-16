@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { PersistedUIState } from '../../../shared/orca-profiles/persisted-ui-state-types'
-import { getDefaultPersistedState } from '../../../shared/orca-profiles/constants'
+import type { PersistedUIState } from '../../../shared/topo-profiles/persisted-ui-state-types'
+import { getDefaultPersistedState } from '../../../shared/topo-profiles/constants'
 import { getDefaultOnboardingState } from '../../../shared/onboarding/onboarding-defaults'
 import { advanceOnboardingSettlement, ONBOARDING_SETTLE_MS } from './onboarding-settlement'
 

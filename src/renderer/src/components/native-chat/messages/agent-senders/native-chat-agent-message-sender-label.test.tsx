@@ -218,14 +218,14 @@ it('maps internal topo:* system sender addresses to plain labels locally and acr
 })
 
 it('resolves a same-host bot from closed side chats via shared fallback and fails closed on duplicates', () => {
-  const closedSession = createOrcaSessionId(() => '22222222-2222-4222-8222-222222222222')
+  const closedSession = createTopoSessionId(() => '22222222-2222-4222-8222-222222222222')
   const twin = { ...movedBot, id: 'moved-2', folderWorkspaceId: 'home-2' }
   listTwinBots([movedBot])
   const closedSender: AgentMessageSender = {
     party: {
-      address: formatOrcaSessionAddress(closedSession),
+      address: formatTopoSessionAddress(closedSession),
       terminalHandle: null,
-      orcaSessionId: closedSession
+      topoSessionId: closedSession
     },
     name: movedBot.name,
     bot: true
@@ -272,7 +272,7 @@ it('requires local session evidence before taking a live bot name or avatar', ()
       bot: useAgentMessageSenderBot(value, HOME, TARGET, dispatchId),
       name: useAgentMessageSenderName(value, HOME, TARGET, dispatchId)
     })).result.current
-  const peer = { ...sender, party: { ...sender.party, orcaSessionId: null } }
+  const peer = { ...sender, party: { ...sender.party, topoSessionId: null } }
   for (const value of [
     peer,
     { ...peer, teammate: true } as const,
@@ -282,9 +282,9 @@ it('requires local session evidence before taking a live bot name or avatar', ()
   }
   expect(resolve({ ...sender, bot: undefined }).bot).toBe(movedBot)
   expect(resolve({ ...peer, bot: undefined }, 'missing').bot).toBeNull()
-  const start = (id: string, orcaSessionId: typeof WORKER | null) =>
+  const start = (id: string, topoSessionId: typeof WORKER | null) =>
     resolve(
-      { name: 'Worker', party: { address: `dispatch:${id}`, terminalHandle: null, orcaSessionId } },
+      { name: 'Worker', party: { address: `dispatch:${id}`, terminalHandle: null, topoSessionId } },
       id
     )
   expect(start('terminal', null).bot).toBeNull()
@@ -320,7 +320,7 @@ it('excludes the receiving host even when a peer label names an attached chat', 
   )
   const peer = {
     ...sender,
-    party: { ...sender.party, orcaSessionId: null },
+    party: { ...sender.party, topoSessionId: null },
     botId: localBackupBot.id
   }
   const { result } = renderHook(() => useAgentMessageSenderBot(peer, HOME, { kind: 'local' }))

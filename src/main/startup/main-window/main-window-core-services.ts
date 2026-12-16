@@ -122,11 +122,7 @@ async function installMainWindowCoreServices(
         ])
       },
       onQuit: quitFromUserCommand,
-<<<<<<< HEAD
       topoAccount,
-      rendererCheckpoint: state.core.rendererCheckpoint ?? undefined
-=======
-      orcaAccount,
       rendererCheckpoint: state.core.rendererCheckpoint ?? undefined,
       getPluginService: () => state.core.pluginService,
       isPluginInitializationInFlight: () => Boolean(state.core.pendingPluginInitialization),
@@ -134,7 +130,6 @@ async function installMainWindowCoreServices(
       onPluginsInitialized: (listener) => {
         state.core.onPluginsInitialized = listener
       }
->>>>>>> upstream/main
     },
     state.core.pluginService ?? undefined,
     state.core.ensurePluginMarketplaceServices || state.core.ensurePluginsInitialized

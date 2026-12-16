@@ -50,12 +50,8 @@ import { createBackendTerminalIpcHost } from './backend-terminal-ipc-host'
 import { prepareDesktopBackendSecrets } from './desktop-backend-secret-store'
 import type { BackendServiceCleanup } from './service-composition'
 import { configureBackendWslHostsGate, createBackendWslStartup } from './backend-wsl-startup'
-<<<<<<< HEAD
 import { setDesktopCoreWslStartup } from '../topod/profile-state/topod-profile-state-startup'
-=======
-import { setDesktopCoreWslStartup } from '../orcad/profile-state/orcad-profile-state-startup'
 import { prepareBackendFirstRunEducation } from '../startup/profile-startup/onboarding-settlement'
->>>>>>> upstream/main
 
 export type DesktopBackendRuntimeHost = {
   invokeControl(method: string, params: unknown, signal: AbortSignal): Promise<unknown>

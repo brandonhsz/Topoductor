@@ -62,15 +62,6 @@ function stopPluginsAndSessions(
     getWorkspaceCleanupRunner(core.runtime)?.stop()
   }
   // Plugin hosts are forked children; dispose escalates to SIGKILL, and the teardown join keeps Electron from exiting first and orphaning them.
-<<<<<<< HEAD
-  core.pluginMarketplaceService = null
-  core.pluginMarketplaceInstaller = null
-  core.ensurePluginMarketplaceServices = null
-  core.pluginAutoUpdater?.dispose()
-  core.pluginAutoUpdater = null
-  core.pluginUpdateReviewNotices = null
-  const pluginHostShutdown = core.pluginService?.dispose() ?? Promise.resolve()
-=======
   core.stopLazyPluginWatchers?.()
   core.stopLazyPluginWatchers = null
   core.ensurePluginsInitialized = null
@@ -84,6 +75,7 @@ function stopPluginsAndSessions(
   } else {
     core.pluginKillListService?.dispose()
     core.pluginKillListService = null
+    core.pluginInstallStatsService = null
     core.pluginMarketplaceService = null
     core.pluginMarketplaceInstaller = null
     core.ensurePluginMarketplaceServices = null
@@ -94,7 +86,6 @@ function stopPluginsAndSessions(
     core.pluginService = null
     pluginHostShutdown = existingPluginService?.dispose() ?? Promise.resolve()
   }
->>>>>>> upstream/main
   const codexBackfillRecoveryShutdown = Promise.all([
     import('../codex/history/rollouts/codex-session-ledger-cache').then(
       ({ auditCoverageCache, healCache }) => {

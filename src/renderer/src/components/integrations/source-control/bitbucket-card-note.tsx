@@ -18,19 +18,6 @@ export function BitbucketCardNote(props: {
       </p>
     )
   }
-<<<<<<< HEAD
-  if (props.envManaged) {
-    return (
-      <p className="text-xs text-muted-foreground">
-        {t(
-          'auto.components.settings.bitbucket.integration.card.envManaged',
-          'Configured via environment variables. Unset the TOPO_BITBUCKET_* variables to manage this credential in Topo.'
-        )}
-      </p>
-    )
-  }
-=======
->>>>>>> upstream/main
   if (props.status === 'not-authenticated') {
     return (
       <p className="text-xs text-muted-foreground">
@@ -46,39 +33,25 @@ export function BitbucketCardNote(props: {
       </p>
     )
   }
-<<<<<<< HEAD
   if (props.storedCredential) {
     return (
       <p className="text-xs text-muted-foreground">
-        {props.remoteHost
-          ? t(
-              'auto.components.settings.bitbucket.integration.card.storedCredentialRemote',
-              'Saved in Topo on the selected server. TOPO_BITBUCKET_* environment variables there take precedence when set.'
-            )
-          : t(
-              'auto.components.settings.bitbucket.integration.card.storedCredential',
-              'Saved in Topo on this machine. TOPO_BITBUCKET_* environment variables take precedence when set.'
-            )}
+        {t(
+          'auto.components.settings.bitbucket.integration.card.storedCredential',
+          'Saved in Topo on this machine. TOPO_BITBUCKET_* environment variables take precedence when set.'
+        )}
       </p>
     )
   }
-  return (
-    <p className="text-xs text-muted-foreground">
-      {t(
-        'auto.components.settings.bitbucket.integration.card.notConfigured',
-        'Connect a Bitbucket Cloud account with an Atlassian API token or an access token. TOPO_BITBUCKET_* environment variables work too and take precedence.'
-      )}
-    </p>
-=======
   return null
 }
 
-/** Why Edit credentials is missing while ORCA_BITBUCKET_* variables supply the login. */
+/** Why Edit credentials is missing while TOPO_BITBUCKET_* variables supply the login. */
 export function BitbucketEnvHelp(): React.JSX.Element {
   const t = useTranslate()
   const text = t(
     'components.settings.bitbucket.credentials.dialog.environmentManagedLine',
-    'Set by ORCA_BITBUCKET_* environment variables. Unset them to save one here.'
+    'Set by TOPO_BITBUCKET_* environment variables. Unset them to save one here.'
   )
   return (
     <HoverCard>
@@ -96,6 +69,5 @@ export function BitbucketEnvHelp(): React.JSX.Element {
         {text}
       </HoverCardContent>
     </HoverCard>
->>>>>>> upstream/main
   )
 }

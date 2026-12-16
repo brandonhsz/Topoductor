@@ -155,12 +155,8 @@ export async function composeDesktopCore(
   })
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
   installAgentTurnWorktreeActivity()
-<<<<<<< HEAD
   installExternalWorktreeLineageAdoption(runtime, () => store)
-  await initializeMainProcessPlugins(core, store)
-=======
   await setupMainProcessPlugins(core, store)
->>>>>>> upstream/main
   startBrowserAutomation(core, runtime, native, paths.userData)
   let releaseProviderMaintenance: () => void = () => {}
   const providerMaintenanceReady = new Promise<void>((resolve) => {

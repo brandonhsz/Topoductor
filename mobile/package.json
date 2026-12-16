@@ -27,25 +27,15 @@
     "ota:baseline": "node scripts/ota-native-baseline.mjs write"
   },
   "dependencies": {
-<<<<<<< HEAD
-    "@formatjs/intl-pluralrules": "6.3.16",
-    "@hot-updater/react-native": "^1.1.18",
-    "@hugeicons/core-free-icons": "4.4.0",
-    "@noble/hashes": "1.8.0",
-    "@novnc/novnc": "1.7.0",
-    "@react-native-async-storage/async-storage": "^2.2.0",
-    "@tanstack/query-persist-client-core": "5.107.1",
-    "@tanstack/react-query": "5.107.1",
-    "@topo/expo-two-way-audio": "file:./packages/expo-two-way-audio",
-=======
     "@formatjs/intl-pluralrules": "7.2.1",
+    "@hot-updater/react-native": "^1.1.18",
     "@hugeicons/core-free-icons": "4.5.0",
     "@noble/hashes": "1.8.2",
-    "@orca/expo-two-way-audio": "file:./packages/expo-two-way-audio",
+    "@novnc/novnc": "1.7.0",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "@tanstack/query-persist-client-core": "5.108.7",
     "@tanstack/react-query": "5.108.7",
->>>>>>> upstream/main
+    "@topo/expo-two-way-audio": "file:./packages/expo-two-way-audio",
     "@xterm/addon-unicode11": "0.10.0-beta.334",
     "@xterm/addon-webgl": "0.20.0-beta.333",
     "@xterm/xterm": "6.1.0-beta.340",
@@ -100,15 +90,10 @@
     "zod": "~4.6.7"
   },
   "devDependencies": {
-<<<<<<< HEAD
     "@hot-updater/cloudflare": "^1.1.18",
     "@hot-updater/expo": "^1.1.18",
-    "@react-native/metro-config": "0.88.1",
-    "@topo/process-host": "link:../src/packages/process-host",
-=======
-    "@orca/process-host": "link:../src/packages/process-host",
     "@react-native/metro-config": "0.88.2",
->>>>>>> upstream/main
+    "@topo/process-host": "link:../src/packages/process-host",
     "@types/markdown-it": "14.1.2",
     "@types/markdown-it-footnote": "^3.0.4",
     "@types/mdast": "^4.0.4",

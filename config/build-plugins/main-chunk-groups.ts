@@ -138,30 +138,6 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         )
 
       const cliEntryIds = new Set(idsFor([...CLI_ENTRY_SET]))
-<<<<<<< HEAD
-      const workerCoreIds = reachableFor(LIGHTWEIGHT_CORE_ENTRY_NAMES)
-      const lightweightWorkerIds = reachableFor(LIGHTWEIGHT_WORKER_ENTRY_NAMES)
-      const watchdogWorkerIds = reachableFor(WATCHDOG_WORKER_ENTRY_NAMES)
-      const sttWorkerIds = reachableFor(STT_WORKER_ENTRY_NAMES)
-      const sessionScannerIds = reachableFor(SESSION_SCANNER_WORKER_ENTRY_NAMES)
-      const zodFreeWorkerIds = reachableFor(ZOD_FREE_WORKER_ENTRY_NAMES)
-      const zodLightWorkerIds = reachableFor(ZOD_LIGHT_WORKER_ENTRY_NAMES)
-      const zodIsolatedWorkerIds = reachableFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES)
-      const zodIsolatedStaticIds = collectReachableModules(
-        idsFor(ZOD_ISOLATED_WORKER_ENTRY_NAMES),
-        getModuleInfo,
-        false
-      )
-      const daemonIds = reachableFor(['daemon-entry'])
-      const cliIds = reachableFor(CLI_ENTRY_SET)
-      // Budgeted CLI entry: its startup modules get their own chunk, not all of CLI startup.
-      const profileIndexIds = reachableFor(['topo-profiles/profile-index-store'])
-      const unpackedWorkerIds = reachableFor(
-        UNPACKED_MAIN_WORKER_ENTRY_NAMES.filter((name) => name !== 'daemon-entry')
-      )
-      const packedWorkerIds = reachableFor(PACKED_WORKER_ENTRY_NAMES)
-=======
->>>>>>> upstream/main
       const backendIds = reachableFor(['backend-entry'])
       const usageServiceModuleId = [...backendIds].find((id) =>
         normalizeModulePath(id).endsWith('/src/main/backend/usage-service.ts')
@@ -169,7 +145,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
 
       const sets: MainChunkGraphSets = {
         rawMainStaticIds,
-        // Backend-owned desktop boot (`ORCA_DESKTOP_CORE_OWNER=backend`) stays separate from main's desktop core.
+        // Backend-owned desktop boot (`TOPO_DESKTOP_CORE_OWNER=backend`) stays separate from main's desktop core.
         mainBackendReadyStaticIds: staticClosureForSuffixes(BACKEND_READY_BOOT_ROOT_SUFFIXES),
         // Normal desktop post-whenReady boot static closure; dynamic imports stay in lazy domain chunks.
         mainBootStaticIds: staticClosureForSuffixes(DESKTOP_BOOT_ROOT_SUFFIXES),
@@ -195,7 +171,7 @@ export function createMainChunkGrouping(): MainChunkGrouping {
         daemonIds: reachableFor(['daemon-entry']),
         cliIds: reachableFor(CLI_ENTRY_SET),
         // Budgeted CLI entry: its startup modules get their own chunk, not all of CLI startup.
-        profileIndexIds: reachableFor(['orca-profiles/profile-index-store']),
+        profileIndexIds: reachableFor(['topo-profiles/profile-index-store']),
         unpackedWorkerIds: reachableFor(
           UNPACKED_MAIN_WORKER_ENTRY_NAMES.filter((name) => name !== 'daemon-entry')
         ),

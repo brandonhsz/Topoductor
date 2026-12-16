@@ -1,16 +1,6 @@
 import { randomUUID } from 'node:crypto'
-<<<<<<< HEAD
-import { join } from 'node:path'
-import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
-import { redactBrowserMetadata } from '../../../shared/browser/browser-metadata-redaction'
-import { redactKagiSessionToken } from '../../../shared/browser/navigation/browser-url'
-import { BrowserWindow } from 'electron'
-import '../../../shared/topo-profiles/constants'
-import { TOPO_BROWSER_GUEST_WEB_PREFERENCES } from '../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
-=======
 import type { BrowserWindow } from 'electron'
-import '../../../shared/orca-profiles/constants'
->>>>>>> upstream/main
+import '../../../shared/topo-profiles/constants'
 import { mapSettledWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import type { BrowserBackend, BrowserBackendCreateTab } from '../browser-backend'
 import type { BrowserManager } from '../guest-lifecycle/manager/browser-manager'
@@ -122,35 +112,7 @@ export class OffscreenBrowserBackend implements BrowserBackend {
     browserSessionRegistry.attachExtensions(profile.id)
     const extensionsReady = whenBrowserExtensionsStartFor(profile.id)
 
-<<<<<<< HEAD
-    const win = new BrowserWindow({
-      show: false,
-      width: DEFAULT_VIEWPORT_WIDTH,
-      height: DEFAULT_VIEWPORT_HEIGHT,
-      webPreferences: {
-        ...TOPO_BROWSER_GUEST_WEB_PREFERENCES,
-        partition,
-        // Reports typed form input, so Memory Saver keeps these pages as it keeps desktop ones.
-        preload: join(resolveMainBundleDir(__dirname), 'browser-offscreen-page-preload.js'),
-        // A hidden window on a headless display has no surface to draw into, so captures came back blank.
-        offscreen: true,
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false,
-        // Sandboxed and without Node, this only runs the session's preloads in iframes too.
-        nodeIntegrationInSubFrames: true
-      }
-    })
-
-    // Nothing reads offscreen paint frames: CDP captures and screencasts copy from the compositor,
-    // and delivering every animation frame to main costs hundreds of MB per animated tab.
-    win.webContents.stopPainting()
-    // Same browser subsystems watch it as a desktop guest, so the same per-event budget.
-    win.webContents.setMaxListeners(ELECTRON_EMITTER_MAX_LISTENERS_PER_EVENT)
-    followPublicationLeasesWithFrameRate(win.webContents)
-=======
     const win = createOffscreenPageWindow(partition)
->>>>>>> upstream/main
     this.windowsByPageId.set(browserPageId, win)
     requestedUrlByWindow.set(win, params.url)
 

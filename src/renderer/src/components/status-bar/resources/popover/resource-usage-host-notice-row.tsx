@@ -71,7 +71,7 @@ export function HostRecoveryBlock({
             unreachable
               ? t(
                   'bots.page.serverDownBody',
-                  'Check that Orca is running on {{host}}, then reconnect.',
+                  'Check that Topo is running on {{host}}, then reconnect.',
                   { host: HOST_MARK }
                 )
               : t(

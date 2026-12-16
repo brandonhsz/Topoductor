@@ -1540,7 +1540,6 @@
       "approveActionTitle": "Bu işlem onaylansın mı?",
       "allowToolCallTitle": "Bu araç çağrısına izin verilsin mi?"
     },
-<<<<<<< HEAD
     "topoStop": {
       "canContinue": "Bu konuşmada devam edebilirsiniz.",
       "crash": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo beklenmedik biçimde durdu.",
@@ -1550,7 +1549,7 @@
       "remote": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo durdu.",
       "unnamedServer": "uzak sunucu",
       "update": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo bir güncelleme için yeniden başlatıldı."
-=======
+    },
     "harnessSwitch": {
       "pendingNextTurn": "Sonraki mesajınızda {{agent}} ajanına geçilecek",
       "queuedMessageSwitchesTo": "Sıradaki mesajla {{agent}} ajanına geçilir",
@@ -1561,7 +1560,6 @@
       "serverUnsupported": "Bu sunucuda henüz ajan değiştirilemiyor",
       "hostUnreachable": "{{host}} sunucusuna ulaşılamıyor",
       "loadFailed": "Ajanlar yüklenemedi"
->>>>>>> upstream/main
     }
   },
   "common": {

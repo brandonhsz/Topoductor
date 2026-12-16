@@ -7,17 +7,10 @@ import { useTopoProfileAuthStatusRefresh } from '@/components/topo-profiles/use-
 import { cn } from '@/lib/class-names'
 import { translate } from '@/i18n/i18n'
 import { useIntlLocale, useTranslate, type Translate } from '@/i18n/use-translate'
-<<<<<<< HEAD:src/renderer/src/components/settings/accounts/topo/TopoAccountSettingsPane.tsx
-import { useAppStore } from '@/store/index'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { TopoProfileSignOutConfirmDialog } from '../../../topo-profiles/TopoProfileSignOutConfirmDialog'
 import { TopoSignInButton, TopoSignInWaitNotice } from '../../../topo-profiles/TopoSignInProgress'
 import { isTopoCloudConsoleAvailable } from '../../../../../../shared/topo-cloud-console'
-=======
-import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { OrcaProfileSignOutConfirmDialog } from '../../../orca-profiles/OrcaProfileSignOutConfirmDialog'
-import { OrcaSignInButton, OrcaSignInWaitNotice } from '../../../orca-profiles/OrcaSignInProgress'
-import { isOrcaCloudConsoleAvailable } from '../../../../../../shared/orca-cloud-console'
->>>>>>> upstream/main:src/renderer/src/components/settings/accounts/orca/OrcaAccountSettingsPane.tsx
 import {
   getDesktopReportingOrgIds,
   getTopoCloudTeamCapabilities
@@ -118,13 +111,8 @@ export function TopoAccountHeader({
 export function TopoAccountSettingsPane(): React.JSX.Element {
   const t = useTranslate()
   const locale = useIntlLocale()
-<<<<<<< HEAD:src/renderer/src/components/settings/accounts/topo/TopoAccountSettingsPane.tsx
-  const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
   const signOut = appStoreActions.signOutCurrentTopoProfile
-=======
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
-  const signOut = appStoreActions.signOutCurrentOrcaProfile
->>>>>>> upstream/main:src/renderer/src/components/settings/accounts/orca/OrcaAccountSettingsPane.tsx
   const [signOutOpen, setSignOutOpen] = useState(false)
   const [signingOut, setSigningOut] = useState(false)
   const connected = authStatus?.state === 'connected'

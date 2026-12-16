@@ -174,10 +174,6 @@ export class AgentIdentityStore {
     if (existing || this.readOnly) {
       return existing
     }
-<<<<<<< HEAD
-    const minted = TopoAddress.createTopoSessionId(randomUUID)
-=======
->>>>>>> upstream/main
     this.db.exec('BEGIN IMMEDIATE')
     try {
       const raced = this.lookup(key)
@@ -185,27 +181,16 @@ export class AgentIdentityStore {
         this.db.exec('COMMIT')
         return raced
       }
-      const minted = OrcaAddress.createOrcaSessionId(randomUUID)
+      const minted = TopoAddress.createTopoSessionId(randomUUID)
       this.db
         .prepare('INSERT INTO identities(topo_session_id, agent, created_at) VALUES (?, ?, ?)')
         .run(minted, key.agent, Date.now())
       this.db
         .prepare(
-<<<<<<< HEAD
           `INSERT INTO provider_links(execution_host, wsl_distro, agent, provider_session_id, locator, topo_session_id)
-           VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT DO NOTHING`
-        )
-        .run(...keyBindings(key), minted)
-      // Another writer linked the key first: its id stands and this mint is dropped.
-      if (Number(linked.changes) === 0) {
-        this.db.prepare('DELETE FROM identities WHERE topo_session_id = ?').run(minted)
-      }
-=======
-          `INSERT INTO provider_links(execution_host, wsl_distro, agent, provider_session_id, locator, orca_session_id)
            VALUES (?, ?, ?, ?, ?, ?)`
         )
         .run(...keyBindings(key), minted)
->>>>>>> upstream/main
       this.db.exec('COMMIT')
       return minted
     } catch (error) {

@@ -9,14 +9,10 @@ import {
 
 /** The typist when it is someone other than this window's Topo account, else undefined. */
 export function useOtherPersonTypist(typist: PersonTypist | undefined): PersonTypist | undefined {
-<<<<<<< HEAD
-  const viewer = useAppStore((state) => state.topoProfileAuthStatus?.cloud?.userId)
-=======
   const viewer = useAppStoreKey(
-    'orcaProfileAuthStatus',
-    (orcaProfileAuthStatus) => orcaProfileAuthStatus?.cloud?.userId
+    'topoProfileAuthStatus',
+    (topoProfileAuthStatus) => topoProfileAuthStatus?.cloud?.userId
   )
->>>>>>> upstream/main
   return typistOtherThanViewer(typist, viewer)
 }
 

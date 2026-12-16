@@ -1102,12 +1102,8 @@
 1 src/main/runtime/rpc/methods/topod/topod-migration.ts
 5 src/main/runtime/rpc/server/network-source-policy-store.ts
 3 src/main/runtime/rpc/server/pairing/bot-share-device-store.ts # startup load hardens and sets aside a corrupt file once; per share change writeSecureFileAsync keeps only its renameSync
-<<<<<<< HEAD
 2 src/main/runtime/rpc/server/pairing/device-approval-policy-store.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
-11 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts
-=======
 12 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts # writeAsync calls writeSecureFileAsync (sync guarded renameSync only; staging/fsync moved off-thread)
->>>>>>> upstream/main
 2 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
 1 src/main/runtime/rpc/server/pairing/device-registry.ts # Topo device-approval policy read predates this upstream ratchet (re-sync grandfather)
 3 src/main/runtime/rpc/server/pairing/e2ee-keypair.ts
@@ -1218,24 +1214,16 @@
 22 src/main/startup/main-process-preflight.ts
 7 src/main/startup/main-process-ready-backend.ts # one-shot startup foundation + linux realtime scheduling guard for backend-owned desktop mode
 13 src/main/startup/main-process-ready-foundation.ts
-<<<<<<< HEAD
 3 src/main/startup/main-process-ready-runtime.ts # Topo addition (fan control, Claude artifacts, solo relay) raised this one-shot startup/auth path (re-sync grandfather)
-3 src/main/startup/main-process-ready.ts # one-shot startup dispatch to initializeBackendOwnedMainProcessReady, initializeMainProcessI18nAndMenu, and Windows signing-bridge one-hop startup (#66318)
-=======
-2 src/main/startup/main-process-ready-runtime.ts
 2 src/main/startup/main-process-ready.ts # one-shot startup dispatch to initializeBackendOwnedMainProcessReady, initializeMainProcessI18nAndMenu, and Windows signing-bridge one-hop startup (#66318)
->>>>>>> upstream/main
 1 src/main/startup/main-window/main-process-i18n-menu.ts
 15 src/main/startup/main-window/main-window-controller.ts
 3 src/main/startup/main-window/main-window-core-services.ts
 1 src/main/startup/native-setting-subscriptions.ts # HTTP/1 marker write moved here from main-process-ready-foundation.ts (settings change only)
 3 src/main/startup/network-compatibility/http1-compatibility-marker.ts
 9 src/main/startup/network-compatibility/http1-compatibility-profile-state.ts
-<<<<<<< HEAD
 2 src/main/startup/orca-user-data-import-startup.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
-=======
 1 src/main/startup/plugin-startup/lazy-main-process-plugins.ts # moved unchanged from desktop-core-composition.ts (one-shot lazy plugin startup)
->>>>>>> upstream/main
 1 src/main/startup/plugin-startup/main-process-plugin-rpc.ts
 2 src/main/startup/plugin-startup/main-process-plugins.ts
 1 src/main/startup/plugin-startup/register-plugin-image-protocol.ts # moved unchanged from main-process-plugins.ts (one-shot plugin RPC binding)
@@ -1244,16 +1232,9 @@
 2 src/main/startup/profile-startup/single-instance-lock.ts
 12 src/main/startup/pty-startup/main-process-pty-startup.ts
 4 src/main/startup/quit/appimage-mount-exit.ts # moved from appimage-crashpad-handler-exit.ts (net -2 across quit/crashpad); Node exit hook requires sync /proc reads (#18200)
-<<<<<<< HEAD
-1 src/main/startup/quit/main-process-quit.ts # superseded-session unlink on a rare memory-only sign-in or rotation stays ordered with the sync saves, sign-out and quit flush (#44285)
 6 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1); +1 one-shot cloud web sessions startup
 9 src/main/startup/runtime-startup/main-process-runtime-launch.ts # +1 one-shot cloud web sessions startup
 4 src/main/startup/runtime-startup/main-process-runtime-service.ts # Topo addition (fan control, Claude artifacts, solo relay) raised this one-shot startup/auth path (re-sync grandfather)
-=======
-5 src/main/startup/runtime-startup/launch-serve-mode.ts # one-shot headless serve startup split out of main-process-runtime-launch.ts for lazy desktop boot (net -1)
-8 src/main/startup/runtime-startup/main-process-runtime-launch.ts
-3 src/main/startup/runtime-startup/main-process-runtime-service.ts
->>>>>>> upstream/main
 1 src/main/startup/serve-launch/headless-serve-ssh-registration.ts
 3 src/main/startup/serve-launch/main-process-serve.ts
 3 src/main/startup/serve-launch/serve-cli-registration.ts

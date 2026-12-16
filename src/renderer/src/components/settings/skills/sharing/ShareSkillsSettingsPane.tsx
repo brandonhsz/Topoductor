@@ -29,11 +29,7 @@ export function ShareSkillsSettingsPane({
   const openSkillsSharedLinks = appStoreActions.openSkillsSharedLinks
   const settings = useAppStoreKey('settings')
   const updateSettings = appStoreActions.updateSettings
-<<<<<<< HEAD
-  const authStatus = useAppStore((state) => state.topoProfileAuthStatus)
-=======
-  const authStatus = useAppStoreKey('orcaProfileAuthStatus')
->>>>>>> upstream/main
+  const authStatus = useAppStoreKey('topoProfileAuthStatus')
   const signedIn = authStatus?.state === 'connected'
   const isWebClient = isWebClientLocation()
   const hostLabel = usePickedSettingsHostName() ?? getLocalExecutionHostLabel()

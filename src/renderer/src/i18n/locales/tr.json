@@ -261,20 +261,6 @@
       "agentModel": "Aracı modeli",
       "projectName": "Proje adı"
     },
-    "cardDisplay": {
-      "workspace": "Çalışma alanı",
-      "links": "Bağlantılar",
-      "agents": "Ajanlar",
-      "more": "Daha fazla",
-      "trackers": "İzleyiciler",
-      "details": "Ayrıntılar",
-      "issues": "Issue'lar",
-      "projectIcon": "Proje simgesi",
-      "branch": "Branch",
-      "status": "Durum",
-      "model": "Model",
-      "pr": "PR/MR"
-    },
     "wslHostOffer": {
       "title": "{{distro}} dağıtımını ana makine olarak çalıştır (önerilir)",
       "why": "Git, dosyalar ve terminaller Windows dosya paylaşımı yerine doğrudan Linux'ta çalışır.",
@@ -382,6 +368,20 @@
       "botRemoved": "Bot silindi",
       "botUnavailable": "Bot yüklenemedi",
       "workspaceRemoved": "Kaynak çalışma alanı kaldırıldı"
+    },
+    "cardDisplay": {
+      "workspace": "Çalışma alanı",
+      "links": "Bağlantılar",
+      "agents": "Ajanlar",
+      "more": "Daha fazla",
+      "trackers": "İzleyiciler",
+      "details": "Ayrıntılar",
+      "issues": "Issue'lar",
+      "projectIcon": "Proje simgesi",
+      "branch": "Branch",
+      "status": "Durum",
+      "model": "Model",
+      "pr": "PR/MR"
     }
   },
   "app": {
@@ -2496,10 +2496,10 @@
       "noDiscordBots": "Discord'da henüz bot yok",
       "noTelegramBots": "Telegram'da henüz bot yok",
       "noLarkBots": "Feishu / Lark üzerinde henüz bot yok",
-      "queueFollowUps": "Bot çalışırken takip mesajlarını sıraya al",
-      "queueFollowUpsDescription": "Açıksa mesajınız botun işini bitirmesini bekler. Kapalıysa bot mesajı bir sonraki adımda okur. Slack mesajları etkilenmez.",
       "askAgentSwitch": "Bir botun ajanını değiştirmeden önce sor",
-      "askAgentSwitchDescription": "Bir botun Ana sohbetinde ajanı değiştirmeden önce onay iste; bu işlem botun varsayılan ajanını da değiştirir."
+      "askAgentSwitchDescription": "Bir botun Ana sohbetinde ajanı değiştirmeden önce onay iste; bu işlem botun varsayılan ajanını da değiştirir.",
+      "queueFollowUps": "Bot çalışırken takip mesajlarını sıraya al",
+      "queueFollowUpsDescription": "Açıksa mesajınız botun işini bitirmesini bekler. Kapalıysa bot mesajı bir sonraki adımda okur. Slack mesajları etkilenmez."
     },
     "automaticUpdates": {
       "title": "Güncelleme davranışı",
@@ -4089,17 +4089,10 @@
               "undecryptableUnrecognizedReason": "{{value0}} çerez, bu Topo sürümünün tanımadığı bir nedenle çözülemedi ve atlandı. Ayrıntıları görmek için Topo'yı güncelleyin, ardından içe aktarmayı tekrar deneyin.",
               "cookiesSkipped": "{{value0}} çerez atlandı.",
               "partitionSkippedCounts": "Site bölümlendirme bilgileri okunamayan çerezler: {{value0}}. Ayrıca atlanan ilişkili çerezler: {{value1}}. Yeniden oturum açmadan önce bu profildeki ilgili siteleri kontrol edin.",
-<<<<<<< HEAD
               "partitionSkipped": "{{value0}} çerez, site bölümlemesi okunamadığı için içe aktarılmadı. Topo'da bu sitelerde tekrar oturum açın.",
-              "locationClientHosted": "Bu cihazdan okundu ve {{value0}} çalışma alanı için burada saklandı.",
-              "locationRemoteHost": "{{value0}} üzerindeki tarayıcılardan okundu ve orada saklandı.",
-              "googleCookiesSkippedLocal": "Google çerezleri içe aktarılmadı. Bu profille Topo'da bir tarayıcı açıp Google'da oturum açın.",
-=======
-              "partitionSkipped": "{{value0}} çerez, site bölümlemesi okunamadığı için içe aktarılmadı. Orca'da bu sitelerde tekrar oturum açın.",
               "locationClientHosted": "{{value0}} için bu cihaza kaydedildi.",
               "locationRemoteHost": "{{value0}} üzerinde okundu ve kaydedildi.",
-              "googleCookiesSkippedLocal": "Google çerezleri içe aktarılmadı. Bu profille Orca'da bir tarayıcı açıp Google'da oturum açın.",
->>>>>>> upstream/main
+              "googleCookiesSkippedLocal": "Google çerezleri içe aktarılmadı. Bu profille Topo'da bir tarayıcı açıp Google'da oturum açın.",
               "googleCookiesSkippedClientHosted": "Google çerezleri içe aktarılmadı. Bu profille {{value0}} çalışma alanında bir tarayıcı sekmesi açın (bu cihazda açılır), ardından Google'da oturum açın.",
               "googleCookiesSkippedRemoteWorkspace": "Google çerezleri içe aktarılmadı. Bu profille {{value0}} çalışma alanında bir tarayıcı sekmesi açıp Google'da oturum açın."
             }
@@ -15228,22 +15221,12 @@
               "authModeToken": "Erişim belirteci",
               "authModeBasic": "E-posta ve API belirteci",
               "disconnect": "Bitbucket bağlantısını kes",
-<<<<<<< HEAD
-              "envManaged": "Ortam değişkenleri üzerinden yapılandırıldı. Bu kimlik bilgisini Topo'da yönetmek için TOPO_BITBUCKET_* değişkenlerinin ayarını kaldırın.",
               "storedAuthFailed": "Kaydedilen Bitbucket kimlik bilgisi kimlik doğrulaması yapamadı. Düzenleyin veya belirtecin hâlâ pull request erişimine sahip olduğunu kontrol edin.",
               "storedCredential": "Bu makinede Topo'da kaydedildi. Ayarlandığında TOPO_BITBUCKET_* ortam değişkenleri önceliklidir.",
-              "notConfigured": "Bir Atlassian API belirteci veya erişim belirteciyle bir Bitbucket Cloud hesabı bağlayın. TOPO_BITBUCKET_* ortam değişkenleri de çalışır ve önceliklidir.",
-=======
-              "storedAuthFailed": "Kaydedilen Bitbucket kimlik bilgisi kimlik doğrulaması yapamadı. Düzenleyin veya belirtecin hâlâ pull request erişimine sahip olduğunu kontrol edin.",
->>>>>>> upstream/main
               "disconnectFailed": "Kaydedilen Bitbucket kimlik bilgisi kaldırılamadı.",
               "statusLoadFailed": "Kaydedilen bir Bitbucket kimlik bilgisi kontrol edilemedi.",
               "replaceCredentials": "Kimlik bilgilerini yönet",
               "credentialName": "Bitbucket kimlik bilginiz",
-<<<<<<< HEAD
-              "storedCredentialRemote": "Seçili sunucudaki Topo'da kaydedildi. Ayarlandığında o sunucudaki TOPO_BITBUCKET_* ortam değişkenleri önceliklidir.",
-=======
->>>>>>> upstream/main
               "account_scope_prefix": "Hesap kapsamı",
               "scopeFollowsWorkspace": "Açık çalışma alanını çalıştıran ana makinede kontrol edilir. Burada kaydedilen kimlik bilgileri o ana makinede saklanır."
             }
@@ -15665,12 +15648,8 @@
           "submit": "Yeniden eşleştir",
           "success": "{{name}} ile yeniden eşleştirildi",
           "failed": "Yeniden eşleştirilemedi",
-<<<<<<< HEAD
-          "descriptionShareComputer": "{{name}} artık bu bilgisayarı kabul etmiyor. {{name}} üzerinde Ayarlar → Uzak Topo Sunucuları → Bu bilgisayarı paylaş bölümünü açın, başka bir Topo için bağlantı oluşturun ve buraya yapıştırın."
-=======
-          "descriptionShareComputer": "{{name}} artık bu bilgisayarı kabul etmiyor. {{name}} üzerinde Ayarlar → Uzak Orca Sunucuları → Bu bilgisayarı paylaş bölümünü açın, başka bir Orca için bağlantı oluşturun ve buraya yapıştırın.",
+          "descriptionShareComputer": "{{name}} artık bu bilgisayarı kabul etmiyor. {{name}} üzerinde Ayarlar → Uzak Topo Sunucuları → Bu bilgisayarı paylaş bölümünü açın, başka bir Topo için bağlantı oluşturun ve buraya yapıştırın.",
           "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `orca pair` komutunu çalıştırın."
->>>>>>> upstream/main
         },
         "usageCredentialHost": {
           "outdated": "Bu anahtarı oraya kaydetmek için {{host}} üzerindeki Topo'yı güncelleyin.",
@@ -20327,11 +20306,7 @@
                     "creation": {
                       "project": {
                         "title": "Bir proje seçin",
-<<<<<<< HEAD
-                        "body": "Topo, her görevi temel branch'inizden oluşturulan kendi worktree'sinde yalıtır."
-=======
                         "body": "Her görev kendi worktree ve branch’ine sahip olur."
->>>>>>> upstream/main
                       },
                       "name": {
                         "title": "Çalışma alanınızı adlandırın",
@@ -21677,25 +21652,13 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} tuşuna iki kez basın"
       },
-<<<<<<< HEAD
       "star": {
         "nag": {
           "StarNagToastHost": {
-            "starredThanks": "Yıldızlandı, teşekkürler!",
-            "githubOpened": "GitHub açıldı",
-            "opening": "Açılıyor…",
-            "starring": "Yıldızlanıyor…",
-            "openGithub": "GitHub'ı aç",
-            "starOnGithub": "GitHub'da yıldızla",
-            "onboardingCompleted": "Kurulum tamamlandı!",
-            "body": "Topo'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur.",
-            "dismiss": "Kapat",
-            "later": "Daha sonra"
+            "body": "Topo'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur."
           }
         }
       },
-=======
->>>>>>> upstream/main
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopyala"
@@ -22371,7 +22334,6 @@
         "statusErrorDescription": "Topo, kuruluşunuzun oturum açma durumunu kontrol edemedi. Devam etmek için yeniden deneyin.",
         "retryStatusCheck": "Yeniden dene"
       },
-<<<<<<< HEAD
       "BrowserCookieImportDisclosure": {
         "title": "Google oturum açma bilgileri içe aktarılmaz",
         "description": "Google'da doğrudan Topo içinde oturum açın."
@@ -22387,13 +22349,12 @@
         "copyFailed": "Bağlantı kopyalanamadı.",
         "signingIn": "Oturum açılıyor…",
         "cancel": "İptal"
-=======
+      },
       "runtimeAccess": {
         "rejectedHost": {
           "message": "{{name}} artık bu bilgisayarı kabul etmiyor. Devam etmek için yeniden eşleştirin.",
           "repaired": "{{name}} ile yeniden eşleştirildi."
         }
->>>>>>> upstream/main
       }
     },
     "i18n": {
@@ -22566,14 +22527,10 @@
           "pickWhereAgentsOpen": "Yeni ajanların nerede açılacağını seçin."
         },
         "agentTerminal": {
-<<<<<<< HEAD
           "subtitle": "Topo tüm CLI ajanlarıyla çalışır. En sık kullanacağınız ajanı seçin."
-=======
-          "subtitle": "Orca tüm CLI ajanlarıyla çalışır. En sık kullanacağınız ajanı seçin."
         },
         "agentChat": {
           "subtitleShort": "Yeni ajanlar bununla başlar. İstediğiniz zaman Ayarlar bölümünden değiştirebilirsiniz."
->>>>>>> upstream/main
         }
       },
       "skipConfirmation": {
@@ -22588,34 +22545,20 @@
         },
         "looks": {
           "activeNow": "şimdi",
-<<<<<<< HEAD
-=======
-          "browseThemePlugins": "Tema eklentilerine göz at",
->>>>>>> upstream/main
           "colorMode": "Renk modu",
           "darkLook": "Koyu görünüm",
           "darkLooks": "Koyu görünümler",
           "lightLook": "Açık görünüm",
           "lightLooks": "Açık görünümler",
           "next": "Daha fazla görünüm",
-<<<<<<< HEAD
-=======
-          "orcaDark": "Orca Koyu",
-          "orcaLight": "Orca Açık",
->>>>>>> upstream/main
           "previous": "Önceki görünümler",
           "showsWhenDark": "Sisteminiz koyu olduğunda gösterilir",
           "showsWhenLight": "Sisteminiz açık olduğunda gösterilir",
           "slotLabel": "Düzenlenecek görünüm",
           "sourceBuiltIn": "Yerleşik",
-<<<<<<< HEAD
           "sourceCommunity": "Terminal paleti",
-          "themes": "Tema",
           "topoDark": "Topo Koyu",
           "topoLight": "Topo Açık"
-=======
-          "sourceCommunity": "Terminal paleti"
->>>>>>> upstream/main
         },
         "changeAnyTime": "Bu seçimi istediğiniz zaman Ayarlar’dan değiştirebilirsiniz."
       },
@@ -22633,8 +22576,8 @@
         "useAgentOwnSettings": "{{agent}} için kendi ayarlarını kullan",
         "useOwnSettings": "Ajanın kendi ayarlarını kullan",
         "saveError": "İzinler değiştirilemedi. Yeniden deneyin.",
-        "overridePrecedence": "Ajana özel izinler bu ayardan öncelikli olabilir.",
-        "ownSettingsDescription": "Bu seçenek kapalıyken her ajanın kendi ayarları kullanılır. Ajana özel izinler bu ayardan öncelikli olabilir."
+        "ownSettingsDescription": "Bu seçenek kapalıyken her ajanın kendi ayarları kullanılır. Ajana özel izinler bu ayardan öncelikli olabilir.",
+        "overridePrecedence": "Ajana özel izinler bu ayardan öncelikli olabilir."
       },
       "agentStep": {
         "worksInChat": "Sohbet arayüzünde çalışır",
@@ -24136,13 +24079,10 @@
         "hostUnavailable": "Ekin ana bilgisayarı kullanılamıyor. Yeniden bağlanıp tekrar deneyin.",
         "connectionChanged": "Bağlantı değişti. Bu eki kapatıp yeniden açın.",
         "readFailed": "Bu ek ana bilgisayarında okunamıyor. Yeniden bağlanıp tekrar deneyin. Dosya silinmiş veya değiştirilmiş olabilir.",
-<<<<<<< HEAD
-        "openInTopoBrowser": "Topo Tarayıcıda aç"
-=======
+        "openInTopoBrowser": "Topo Tarayıcıda aç",
         "stagedExpired": "Bu dosya artık burada kullanılamıyor. Tekrar ekleyin.",
         "stagedChanged": "Bu dosya yüklenirken değişti. Tekrar açın.",
         "stagedReadFailed": "Orca bu dosyayı okuyamıyor. Taşınmış veya değiştirilmiş olabilir. Tekrar ekleyin."
->>>>>>> upstream/main
       },
       "composerWorkspace": {
         "copyFailed": "Kopyalanamadı",
@@ -26033,14 +25973,13 @@
         "styleDim": "Soluk",
         "styleNone": "Yok"
       },
-<<<<<<< HEAD
       "topoAccount": {
         "server": {
           "sectionDescription": "{{host}} üzerindeki botların Slack, GitHub, Linear ve webhook bağlantılarında kullanılan Topo hesabı.",
           "unread": "{{host}} üzerindeki Topo hesabı okunamadı. {{host}} üzerindeki Topo’yı güncelleyin veya bağlantıyı yeniden kurun.",
           "signInThere": "Oturum açmak için {{host}} üzerinde `topo auth login` komutunu çalıştırın."
         }
-=======
+      },
       "accounts": {
         "hostBadgeShowing": "{{value0}} üzerindeki hesaplar gösteriliyor.",
         "hostBadgeLocalUnchanged": "Bu bilgisayardaki hesaplar değişmeden kalır."
@@ -26048,7 +25987,6 @@
       "integrations": {
         "hostBadgeShowing": "{{value0}} üzerindeki entegrasyonlar gösteriliyor.",
         "hostBadgeLocalUnchanged": "Bu bilgisayardaki oturumlar değişmeden kalır."
->>>>>>> upstream/main
       }
     },
     "agentChildRow": {
@@ -27093,12 +27031,9 @@
         "pull": "Pull engellendi — önce izlenmeyen dosyaları taşıyın, kaldırın veya ekleyin."
       },
       "authenticationFailed": "Kimlik doğrulanamadı. Remote kimlik bilgilerinizi kontrol edin.",
-<<<<<<< HEAD
-      "syncRequiresReview": "Senkronizasyon durduruldu. Push yapmadan önce ayrışan dalları inceleyin."
-=======
+      "syncRequiresReview": "Senkronizasyon durduruldu. Push yapmadan önce ayrışan dalları inceleyin.",
       "divergedTwinsPull": "{{upstream}} commit’inizin başka bir sürümünü içeriyor. İkisini birleştirmek için Pull, kendi sürümünüzü korumak için Force Push yapın.",
       "divergedTwinsForcePush": "Rebase sonrası {{upstream}} dalını güncellemek için Force Push yapın."
->>>>>>> upstream/main
     },
     "submodule": {
       "worktreeOnlyLabel": "Alt modül içinde stage'e ekle",
@@ -31731,7 +31666,6 @@
       "deliveryUnconfirmed": "Teslim onaylanmadı",
       "starting": "Başlatılıyor…",
       "notStarted": "Başlatılmadı",
-      "continuedInNextMessage": "Sonraki mesajınızla devam etti",
       "needsYou": "· Sizi bekliyor",
       "stopCouldNotBeConfirmed": "Durdurma işlemi doğrulanamadı.",
       "useEachBotSNativeSessionForCommands": "Komutlar için her botun kendi oturumunu kullanın.",
@@ -31814,7 +31748,8 @@
       },
       "renameThreadNeedsHostUpdate": "İleti dizilerini yeniden adlandırmak için {{host}} üzerindeki Topo'yı güncelleyin.",
       "claimWindowFailed": "Bu grup bu pencereye eklenemedi.",
-      "attachmentsHostUnreachable": "{{host}} ana bilgisayarına ulaşılamıyor. Çevrimiçi ve bağlı olduğunu kontrol edip tekrar deneyin."
+      "attachmentsHostUnreachable": "{{host}} ana bilgisayarına ulaşılamıyor. Çevrimiçi ve bağlı olduğunu kontrol edip tekrar deneyin.",
+      "continuedInNextMessage": "Sonraki mesajınızla devam etti"
     },
     "host": {
       "botWorkspaceUnavailable": "Bu ajanın çalışma alanı şu anda burada kullanılamıyor, bu yüzden sayfa orada açılamıyor.",
@@ -34057,6 +33992,10 @@
       "title": "{{name}}, {{agent}} ajanına geçirilsin mi?",
       "action": "{{agent}} ajanına geç"
     },
+    "chatAgentSwitch": {
+      "thisChatOnly": "Yalnızca bu sohbet",
+      "defaultStays": "{{name}} için varsayılan ajan {{agent}} olarak kalır. Değiştirmek için Ana sohbette geçiş yapın."
+    },
     "followUpsChangeNotice": {
       "title": "Botlar artık takip mesajlarını daha hızlı işliyor",
       "howItWorks": "Nasıl çalışır?"
@@ -34073,10 +34012,6 @@
       "footnote": "Slack mesajları etkilenmez. Bunu istediğiniz zaman Ayarlar › Botlar bölümünden değiştirebilirsiniz.",
       "usePrevious": "Önceki ayarı kullan",
       "keepNew": "Yeni varsayılanı koru"
-    },
-    "chatAgentSwitch": {
-      "thisChatOnly": "Yalnızca bu sohbet",
-      "defaultStays": "{{name}} için varsayılan ajan {{agent}} olarak kalır. Değiştirmek için Ana sohbette geçiş yapın."
     }
   },
   "plugins": {

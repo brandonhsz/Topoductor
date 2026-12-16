@@ -1,13 +1,9 @@
-<<<<<<< HEAD
-import type { TopoRuntimeService } from '../../topo-runtime'
-=======
 import { readdir } from 'node:fs/promises'
-import type { OrcaRuntimeService } from '../../orca-runtime'
->>>>>>> upstream/main
+import type { TopoRuntimeService } from '../../topo-runtime'
 import { isHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
 import { listenForPairedServerAsksIfWanted } from '../../orchestration/federation/paired-server-asks/paired-server-ask-listening'
 import { createStructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
-import { getProfileUserDataPath } from '../../../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../../../topo-profiles/profile-storage-paths'
 import {
   journalDatabasePath,
   journalDomainDatabasePath

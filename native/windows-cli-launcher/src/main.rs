@@ -78,14 +78,8 @@ fn main() {
         "NODE_REPL_EXTERNAL_MODULE",
         "TOPO_NODE_REPL_EXTERNAL_MODULE",
     );
-<<<<<<< HEAD
-    env::set_var("ELECTRON_RUN_AS_NODE", "1");
     env::set_var("TOPO_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
     let requested_command = env::var("TOPO_CLI_COMMAND").unwrap_or_default();
-=======
-    env::set_var("ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER", "1");
-    let requested_command = env::var("ORCA_CLI_COMMAND").unwrap_or_default();
->>>>>>> upstream/main
     env::set_var(
         "TOPO_CLI_COMMAND",
         if requested_command == "topo-ide" {

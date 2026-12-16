@@ -285,17 +285,6 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
         return resumeHome
       }
     })
-<<<<<<< HEAD
-    return preparation.outcome === 'resume'
-      ? {
-          ...preparation,
-          ...(keptOldAccount ? { windowsRestartKeptOldAccount: true } : {}),
-          reconcileSharedRuntimeAuth:
-            normalizeRuntimePathForComparison(preparation.codexHomePath) ===
-            normalizeRuntimePathForComparison(getTopoManagedCodexHomePath())
-        }
-      : preparation
-=======
     if (
       preparation.outcome === 'fresh' &&
       automaticSwitching &&
@@ -315,9 +304,8 @@ export function createCodexSessionResumeLaunchPreparation(deps: {
         : {}),
       reconcileSharedRuntimeAuth:
         normalizeRuntimePathForComparison(preparation.codexHomePath) ===
-        normalizeRuntimePathForComparison(getOrcaManagedCodexHomePath())
+        normalizeRuntimePathForComparison(getTopoManagedCodexHomePath())
     }
->>>>>>> upstream/main
   }
 
   return { prepareCodexSessionResumeForLaunch, prepareCodexPinnedLaunchHome }

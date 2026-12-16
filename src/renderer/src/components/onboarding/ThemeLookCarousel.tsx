@@ -8,6 +8,13 @@ import { Button } from '@/components/ui/button'
 import type { ThemeLook } from './onboarding-theme-looks'
 import { ThemeLookCardPreview } from './ThemeLookPreview'
 
+export const THEME_PLUGINS_URL = 'https://topo.dev/plugins?kind=themes'
+
+export function openThemePluginDirectory(): void {
+  // Why the system browser: onboarding has no workspace browser to host the directory.
+  void window.api.shell.openUrl(THEME_PLUGINS_URL)
+}
+
 type ScrollEdges = { start: boolean; end: boolean }
 
 function readEdges(el: HTMLElement): ScrollEdges {

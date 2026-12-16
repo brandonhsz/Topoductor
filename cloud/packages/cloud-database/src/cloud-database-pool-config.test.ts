@@ -12,16 +12,11 @@ describe('postgresPoolConfig', () => {
     })
 
     expect(config).toMatchObject({
-<<<<<<< HEAD
-      connectionString: DATABASE_URL,
-      application_name: 'topo-connector',
-=======
       host: '127.0.0.1',
       port: 5432,
-      database: 'orca_test',
+      database: 'topo_test',
       user: 'user',
-      application_name: 'orca-connector',
->>>>>>> upstream/main
+      application_name: 'topo-connector',
       max: 10,
       connectionTimeoutMillis: 10_000,
       statement_timeout: 5_000,

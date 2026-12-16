@@ -1,6 +1,6 @@
 import { session } from 'electron'
 import { randomUUID } from 'node:crypto'
-import { getOrcaProfileBrowserSessionPartition } from '../../../../shared/orca-profiles/orca-profiles'
+import { getTopoProfileBrowserSessionPartition } from '../../../../shared/topo-profiles/topo-profiles'
 import type {
   BrowserSessionProfile,
   BrowserSessionProfileScope
@@ -21,7 +21,7 @@ export type BrowserSessionProfileLifecycleContext = {
   persistProfiles: () => void
   onProfilesChanged: () => void
   defaultPartition: string
-  activeOrcaProfileId: string
+  activeTopoProfileId: string
 }
 
 export async function createBrowserSessionProfile(
@@ -35,7 +35,7 @@ export async function createBrowserSessionProfile(
     return null
   }
   const id = randomUUID()
-  const partition = getOrcaProfileBrowserSessionPartition(ctx.activeOrcaProfileId, id)
+  const partition = getTopoProfileBrowserSessionPartition(ctx.activeTopoProfileId, id)
   const profile: BrowserSessionProfile = { id, scope, partition, label, source: null, owner }
   try {
     await installBrowserSessionPartitionPolicies(profile)

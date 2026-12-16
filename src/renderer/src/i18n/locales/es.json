@@ -1365,17 +1365,14 @@
       "noDiscordBots": "Aún no hay bots en Discord",
       "noTelegramBots": "Aún no hay bots en Telegram",
       "noLarkBots": "Aún no hay bots en Feishu / Lark",
-<<<<<<< HEAD
       "notifyWorkerStarted": "Worker iniciado",
       "notifyWorkerStartedDescription": "Un aviso en Topo cuando el bot inicia un worker.",
       "notifyWorkerFinished": "Worker terminado",
       "notifyWorkerFinishedDescription": "Un aviso en Topo cuando termina uno de los workers del bot.",
-=======
-      "queueFollowUps": "Poner los mensajes en cola mientras el bot trabaja",
-      "queueFollowUpsDescription": "Si activas esta opción, el mensaje espera a que el bot termine. Si la desactivas, el bot lo lee en el siguiente paso. No afecta a los mensajes de Slack.",
->>>>>>> upstream/main
       "askAgentSwitch": "Preguntar antes de cambiar el agente de un bot",
-      "askAgentSwitchDescription": "Confirmar antes de cambiar el agente en el Home Chat de un bot, lo que también cambia el agente predeterminado del bot."
+      "askAgentSwitchDescription": "Confirmar antes de cambiar el agente en el Home Chat de un bot, lo que también cambia el agente predeterminado del bot.",
+      "queueFollowUps": "Poner los mensajes en cola mientras el bot trabaja",
+      "queueFollowUpsDescription": "Si activas esta opción, el mensaje espera a que el bot termine. Si la desactivas, el bot lo lee en el siguiente paso. No afecta a los mensajes de Slack."
     },
     "windowMaterial": {
       "description": "Lo que se ve detrás de los terminales translúcidos. Requiere reiniciar.",
@@ -3327,17 +3324,10 @@
               "undecryptableUnrecognizedReason": "Las cookies {{value0}} no se pudieron descifrar y se omitieron por una razón que esta versión de Topo no reconoce. Actualiza Topo para ver los detalles y vuelve a intentar la importación.",
               "cookiesSkipped": "Se omitieron {{value0}} cookies.",
               "partitionSkippedCounts": "Cookies con particiones de sitio ilegibles: {{value0}}. Cookies relacionadas también omitidas: {{value1}}. Comprueba estos sitios en este perfil antes de volver a iniciar sesión.",
-<<<<<<< HEAD
               "partitionSkipped": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en Topo.",
-              "locationClientHosted": "Lee desde este dispositivo y guárdalo aquí para el espacio de trabajo {{value0}}.",
-              "locationRemoteHost": "Lee desde los navegadores en {{value0}} y guárdalo allí.",
-              "googleCookiesSkippedLocal": "Las cookies de Google no se han importado. Abre un navegador en Topo con este perfil y, a continuación, inicia sesión en Google.",
-=======
-              "partitionSkipped": "No se importaron {{value0}} cookies porque no se pudo leer su partición de sitio. Vuelve a iniciar sesión en esos sitios en Orca.",
               "locationClientHosted": "Guardado en este dispositivo para {{value0}}.",
               "locationRemoteHost": "Leído y guardado en {{value0}}.",
-              "googleCookiesSkippedLocal": "Las cookies de Google no se han importado. Abre un navegador en Orca con este perfil y, a continuación, inicia sesión en Google.",
->>>>>>> upstream/main
+              "googleCookiesSkippedLocal": "Las cookies de Google no se han importado. Abre un navegador en Topo con este perfil y, a continuación, inicia sesión en Google.",
               "googleCookiesSkippedClientHosted": "Las cookies de Google no se han importado. Abre una pestaña del navegador en el espacio de trabajo {{value0}} con este perfil (se abre en este dispositivo) y, a continuación, inicia sesión en Google.",
               "googleCookiesSkippedRemoteWorkspace": "Las cookies de Google no se han importado. Abre una pestaña del navegador en el espacio de trabajo {{value0}} con este perfil y, a continuación, inicia sesión en Google.",
               "secretToolMissing": "Topo no pudo leer {{count}} de las cookies cifradas de {{browser}} porque secret-tool no está instalado. Instala libsecret-tools (o el equivalente de tu distribución) y vuelve a importar.",
@@ -14767,22 +14757,12 @@
               "authModeToken": "token de acceso",
               "authModeBasic": "Token de correo electrónico y API",
               "disconnect": "Desconectar Bitbucket",
-<<<<<<< HEAD
-              "envManaged": "Configurado a través de variables de entorno. Desarme las variables TOPO_BITBUCKET_* para administrar esta credencial en Topo.",
               "storedAuthFailed": "La credencial de Bitbucket guardada no se pudo autenticar. Edítelo o verifique que el token todavía tenga acceso a la solicitud de extracción.",
               "storedCredential": "Guardado en Topo en esta máquina. Las variables de entorno TOPO_BITBUCKET_* tienen prioridad cuando se configuran.",
-              "notConfigured": "Conecte una cuenta de Bitbucket Cloud con un token API de Atlassian o un token de acceso. Las variables de entorno TOPO_BITBUCKET_* también funcionan y tienen prioridad.",
-=======
-              "storedAuthFailed": "La credencial de Bitbucket guardada no se pudo autenticar. Edítelo o verifique que el token todavía tenga acceso a la solicitud de extracción.",
->>>>>>> upstream/main
               "disconnectFailed": "No se pudo eliminar la credencial de Bitbucket guardada.",
               "statusLoadFailed": "No se pudo verificar si hay una credencial de Bitbucket guardada.",
               "replaceCredentials": "Gestionar credenciales",
               "credentialName": "Tu credencial de Bitbucket",
-<<<<<<< HEAD
-              "storedCredentialRemote": "Guardado en Topo en el servidor seleccionado. Las variables de entorno TOPO_BITBUCKET_* de ese servidor tienen prioridad cuando están definidas.",
-=======
->>>>>>> upstream/main
               "account_scope_prefix": "Alcance de la cuenta",
               "scopeFollowsWorkspace": "Se comprueba en el host que ejecuta el espacio de trabajo abierto. Las credenciales guardadas aquí se almacenan en ese host."
             }
@@ -15163,12 +15143,8 @@
           "submit": "Volver a emparejar",
           "success": "Emparejado de nuevo con {{name}}",
           "failed": "No se pudo volver a emparejar",
-<<<<<<< HEAD
-          "descriptionShareComputer": "{{name}} ya no acepta este equipo. En {{name}}, abre Ajustes → Servidores remotos de Topo → Compartir este equipo, crea un enlace para otro Topo y pégalo aquí."
-=======
-          "descriptionShareComputer": "{{name}} ya no acepta este equipo. En {{name}}, abre Ajustes → Servidores remotos de Orca → Compartir este equipo, crea un enlace para otro Orca y pégalo aquí.",
+          "descriptionShareComputer": "{{name}} ya no acepta este equipo. En {{name}}, abre Ajustes → Servidores remotos de Topo → Compartir este equipo, crea un enlace para otro Topo y pégalo aquí.",
           "accessLinkHelp": "En un servidor sin pantalla, ejecuta `orca pair` allí para obtener un enlace."
->>>>>>> upstream/main
         },
         "usageCredentialHost": {
           "outdated": "Actualiza Topo en {{host}} para guardar esta clave allí.",
@@ -19862,11 +19838,7 @@
                     "creation": {
                       "project": {
                         "title": "Elige un proyecto",
-<<<<<<< HEAD
-                        "body": "Topo aísla cada tarea en su propio worktree, creado a partir de tu rama base."
-=======
                         "body": "Cada tarea tiene su propio worktree y rama."
->>>>>>> upstream/main
                       },
                       "name": {
                         "title": "Nombra tu espacio de trabajo",
@@ -21244,25 +21216,13 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Doble toque en {{value0}}"
       },
-<<<<<<< HEAD
       "star": {
         "nag": {
           "StarNagToastHost": {
-            "starredThanks": "Star enviada — ¡gracias!",
-            "githubOpened": "GitHub abierto",
-            "opening": "Abriendo…",
-            "starring": "Enviando star…",
-            "openGithub": "Abrir GitHub",
-            "starOnGithub": "Dar star en GitHub",
-            "onboardingCompleted": "¡Onboarding completado!",
-            "body": "Si Topo te está gustando, una star en GitHub ayuda a que otros desarrolladores lo descubran.",
-            "dismiss": "Descartar",
-            "later": "Más tarde"
+            "body": "Si Topo te está gustando, una star en GitHub ayuda a que otros desarrolladores lo descubran."
           }
         }
       },
-=======
->>>>>>> upstream/main
       "nativeChat": {
         "contextMenu": {
           "copy": "Copiar"
@@ -21978,7 +21938,6 @@
         "statusErrorDescription": "Topo no pudo comprobar el estado de inicio de sesión de tu organización. Vuelve a intentarlo para continuar.",
         "retryStatusCheck": "Reintentar"
       },
-<<<<<<< HEAD
       "BrowserCookieImportDisclosure": {
         "title": "Los inicios de sesión de Google no se importan",
         "description": "Inicia sesión en Google directamente en Topo."
@@ -22049,12 +22008,12 @@
         "terminalNotice": {
           "published": "Claude publicó “{{title}}”",
           "view": "Ver"
-=======
+        }
+      },
       "runtimeAccess": {
         "rejectedHost": {
           "message": "{{name}} ya no acepta este equipo. Vuelve a emparejar para continuar.",
           "repaired": "Vuelto a emparejar con {{name}}."
->>>>>>> upstream/main
         }
       }
     },
@@ -23739,13 +23698,10 @@
         "hostUnavailable": "El host del archivo adjunto no está disponible. Vuelve a conectarte y a intentarlo.",
         "connectionChanged": "La conexión cambió. Cierra este archivo adjunto y vuelve a abrirlo.",
         "readFailed": "No se pudo leer este archivo adjunto en su host. Vuelve a conectarte y a intentarlo. Es posible que el archivo se haya eliminado o modificado.",
-<<<<<<< HEAD
-        "openInTopoBrowser": "Abrir en el navegador Topo"
-=======
+        "openInTopoBrowser": "Abrir en el navegador Topo",
         "stagedExpired": "Este archivo ya no está disponible aquí. Adjúntalo de nuevo.",
         "stagedChanged": "Este archivo cambió mientras se cargaba. Ábrelo de nuevo.",
         "stagedReadFailed": "Orca no puede leer este archivo. Es posible que se haya movido o modificado. Adjúntalo de nuevo."
->>>>>>> upstream/main
       },
       "composerWorkspace": {
         "copyFailed": "No se pudo copiar",
@@ -25636,7 +25592,6 @@
         "styleDim": "Atenuado",
         "styleNone": "Ninguno"
       },
-<<<<<<< HEAD
       "mcp": {
         "repoTitle": "Servidores MCP de este proyecto",
         "repoDescription": "Se guardan solo en Topo en esta computadora. Reemplazan a los servidores globales con el mismo nombre.",
@@ -25719,7 +25674,7 @@
         "copiedShare": "Link copiado. Quien lo abra entra a esta sesión hasta que termine.",
         "rateLimited": "Cloudflare está limitando los túneles nuevos desde esta red. Inténtalo en unos minutos.",
         "stop": "Detener"
-=======
+      },
       "accounts": {
         "hostBadgeShowing": "Mostrando cuentas de {{value0}}.",
         "hostBadgeLocalUnchanged": "Las cuentas de este equipo no cambian."
@@ -25727,7 +25682,6 @@
       "integrations": {
         "hostBadgeShowing": "Mostrando integraciones de {{value0}}.",
         "hostBadgeLocalUnchanged": "Los inicios de sesión de este equipo no cambian."
->>>>>>> upstream/main
       }
     },
     "onboarding": {
@@ -25750,14 +25704,10 @@
           "pickWhereAgentsOpen": "Elige dónde se abren los agentes nuevos."
         },
         "agentTerminal": {
-<<<<<<< HEAD
           "subtitle": "Topo funciona con cualquier agente de CLI. Elige el que vayas a usar más."
-=======
-          "subtitle": "Orca funciona con cualquier agente de CLI. Elige el que vayas a usar más."
         },
         "agentChat": {
           "subtitleShort": "Los nuevos agentes empiezan con este. Cámbialo cuando quieras en Ajustes."
->>>>>>> upstream/main
         }
       },
       "skipConfirmation": {
@@ -25772,34 +25722,20 @@
         },
         "looks": {
           "activeNow": "ahora",
-<<<<<<< HEAD
-=======
-          "browseThemePlugins": "Explorar plugins de temas",
->>>>>>> upstream/main
           "colorMode": "Modo de color",
           "darkLook": "Estilo oscuro",
           "darkLooks": "Estilos oscuros",
           "lightLook": "Estilo claro",
           "lightLooks": "Estilos claros",
           "next": "Más estilos",
-<<<<<<< HEAD
-=======
-          "orcaDark": "Orca oscuro",
-          "orcaLight": "Orca claro",
->>>>>>> upstream/main
           "previous": "Estilos anteriores",
           "showsWhenDark": "Se muestra cuando tu sistema está en modo oscuro",
           "showsWhenLight": "Se muestra cuando tu sistema está en modo claro",
           "slotLabel": "Estilo a editar",
           "sourceBuiltIn": "Integrado",
-<<<<<<< HEAD
           "sourceCommunity": "Paleta de terminal",
-          "themes": "Tema",
           "topoDark": "Topo oscuro",
           "topoLight": "Topo claro"
-=======
-          "sourceCommunity": "Paleta de terminal"
->>>>>>> upstream/main
         },
         "changeAnyTime": "Puedes cambiarlo cuando quieras en Ajustes."
       },
@@ -25817,8 +25753,8 @@
         "useAgentOwnSettings": "Usar los ajustes propios de {{agent}}",
         "useOwnSettings": "Usar ajustes propios",
         "saveError": "No se pudieron cambiar los permisos. Vuelve a intentarlo.",
-        "overridePrecedence": "Los permisos individuales de un agente pueden tener prioridad sobre este interruptor.",
-        "ownSettingsDescription": "Desactivado usa los ajustes propios de cada agente. Los permisos individuales de un agente pueden tener prioridad sobre este interruptor."
+        "ownSettingsDescription": "Desactivado usa los ajustes propios de cada agente. Los permisos individuales de un agente pueden tener prioridad sobre este interruptor.",
+        "overridePrecedence": "Los permisos individuales de un agente pueden tener prioridad sobre este interruptor."
       },
       "agentStep": {
         "worksInChat": "Funciona en la interfaz de chat",
@@ -28139,20 +28075,6 @@
       "agentModel": "Modelo del agente",
       "projectName": "Nombre del proyecto"
     },
-    "cardDisplay": {
-      "workspace": "Espacio de trabajo",
-      "links": "Enlaces",
-      "agents": "Agentes",
-      "more": "Más",
-      "trackers": "Rastreadores",
-      "details": "Detalles",
-      "issues": "Issues",
-      "projectIcon": "Icono del proyecto",
-      "branch": "Rama",
-      "status": "Estado",
-      "model": "Modelo",
-      "pr": "PR/MR"
-    },
     "wslHostOffer": {
       "title": "Ejecutar {{distro}} como host (recomendado)",
       "why": "Git, los archivos y las terminales se ejecutan de forma nativa en Linux en lugar de a través del recurso compartido de Windows.",
@@ -28254,6 +28176,20 @@
       "botRemoved": "Bot eliminado",
       "botUnavailable": "No se pudo cargar el bot",
       "workspaceRemoved": "Espacio de trabajo de origen eliminado"
+    },
+    "cardDisplay": {
+      "workspace": "Espacio de trabajo",
+      "links": "Enlaces",
+      "agents": "Agentes",
+      "more": "Más",
+      "trackers": "Rastreadores",
+      "details": "Detalles",
+      "issues": "Issues",
+      "projectIcon": "Icono del proyecto",
+      "branch": "Rama",
+      "status": "Estado",
+      "model": "Modelo",
+      "pr": "PR/MR"
     }
   },
   "rendererRecovery": {
@@ -28910,12 +28846,9 @@
         "pull": "Pull bloqueado — mueve, elimina o añade primero los archivos sin seguimiento."
       },
       "authenticationFailed": "Falló la autenticación. Comprueba tus credenciales del remoto.",
-<<<<<<< HEAD
-      "syncRequiresReview": "Sincronización detenida. Revisa las ramas divergentes antes de hacer push."
-=======
+      "syncRequiresReview": "Sincronización detenida. Revisa las ramas divergentes antes de hacer push.",
       "divergedTwinsPull": "{{upstream}} tiene otra versión de tu commit. Haz Pull para combinar ambas o Force Push para conservar la tuya.",
       "divergedTwinsForcePush": "Haz Force Push para actualizar {{upstream}} después del rebase."
->>>>>>> upstream/main
     },
     "submodule": {
       "worktreeOnlyLabel": "Agregar al stage dentro del submódulo",
@@ -34113,14 +34046,10 @@
       "deliveryUnconfirmed": "Entrega sin confirmar",
       "starting": "Iniciando…",
       "notStarted": "Sin iniciar",
-<<<<<<< HEAD
       "renameThreadNeedsHostUpdate": "Actualiza Topo en {{host}} para renombrar hilos.",
-=======
-      "continuedInNextMessage": "Continuó con tu siguiente mensaje",
-      "renameThreadNeedsHostUpdate": "Actualiza Orca en {{host}} para renombrar hilos.",
->>>>>>> upstream/main
       "claimWindowFailed": "No se pudo añadir este grupo a esta ventana.",
-      "attachmentsHostUnreachable": "No se puede conectar con {{host}}. Comprueba que esté en línea y conectado e inténtalo de nuevo."
+      "attachmentsHostUnreachable": "No se puede conectar con {{host}}. Comprueba que esté en línea y conectado e inténtalo de nuevo.",
+      "continuedInNextMessage": "Continuó con tu siguiente mensaje"
     },
     "import": {
       "nudgeOne": "Hemos encontrado un bot en {{app}}.",
@@ -35486,6 +35415,10 @@
       "title": "¿Cambiar {{name}} a {{agent}}?",
       "action": "Cambiar a {{agent}}"
     },
+    "chatAgentSwitch": {
+      "thisChatOnly": "Solo este chat",
+      "defaultStays": "El agente predeterminado de {{name}} sigue siendo {{agent}}. Cámbialo en el Home Chat para modificarlo."
+    },
     "followUpsChangeNotice": {
       "title": "Los bots ahora procesan más rápido los mensajes de seguimiento",
       "howItWorks": "Cómo funciona"
@@ -35502,10 +35435,6 @@
       "footnote": "No afecta a los mensajes de Slack. Puedes cambiarlo en cualquier momento en Ajustes › Bots.",
       "usePrevious": "Usar la opción anterior",
       "keepNew": "Mantener la nueva opción"
-    },
-    "chatAgentSwitch": {
-      "thisChatOnly": "Solo este chat",
-      "defaultStays": "El agente predeterminado de {{name}} sigue siendo {{agent}}. Cámbialo en el Home Chat para modificarlo."
     }
   },
   "plugins": {

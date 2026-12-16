@@ -30,17 +30,10 @@ const EMPTY_COMMON_OVERRIDES: KeybindingOverrides = {}
 
 export function ShortcutsPane(): React.JSX.Element {
   const t = useTranslate()
-<<<<<<< HEAD
-  useTranslation()
-  const searchQuery = useAppStore((state) => state.settingsSearchQuery)
-  const terminalShortcutPolicy = useAppStore(
-    (state) => state.settings?.terminalShortcutPolicy ?? 'topo-first'
-=======
   const searchQuery = useAppStoreKey('settingsSearchQuery')
   const terminalShortcutPolicy = useAppStoreKey(
     'settings',
-    (settings) => settings?.terminalShortcutPolicy ?? 'orca-first'
->>>>>>> upstream/main
+    (settings) => settings?.terminalShortcutPolicy ?? 'topo-first'
   )
   const updateSettings = appStoreActions.updateSettings
   const disableKeybindingAction = appStoreActions.disableKeybindingAction

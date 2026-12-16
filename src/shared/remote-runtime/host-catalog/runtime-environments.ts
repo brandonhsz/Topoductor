@@ -150,7 +150,7 @@ export function runtimePairingRepairRoute(
 export function isDirectUserPairedRuntimeEnvironment(
   environment: Pick<
     PublicKnownRuntimeEnvironment,
-    'source' | 'orcadDeployment' | 'endpoints' | 'preferredEndpointId'
+    'source' | 'topodDeployment' | 'endpoints' | 'preferredEndpointId'
   >
 ): boolean {
   if (runtimePairingRepairRoute(environment) !== 'access-link') {

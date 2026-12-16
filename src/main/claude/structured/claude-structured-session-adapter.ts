@@ -1,11 +1,7 @@
 import { withClaudeFrameObservers } from './claude-structured-working-paths'
 import { dispatchClaudeCommand } from './turns/claude-structured-command-dispatch'
 import { isKillDeliveredExitReceipt } from './lifecycle/claude-kill-delivered-exit-receipt'
-<<<<<<< HEAD
 import * as claudeMcpSkills from './mcp-skills/claude-mcp-skill-session'
-=======
-import * as mcpSkills from './mcp-skills/claude-mcp-skill-session'
->>>>>>> upstream/main
 import { claudeAcquireFailure } from '../sdk-transport/claude-startup-failure'
 import { createClaudeMcpApps } from './mcp-apps/claude-mcp-apps'
 import { claudeStartPublication, openClaudeStart } from './startup/claude-structured-start-ending'
@@ -65,7 +61,6 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     const { namingInputs: snapshot, requestTimeoutMs: timeoutMs } = deps
     this.childWork = new ClaudeChildWorkPublisher(deps, (id) => this.sessions.get(id))
     this.naming = snapshot && new ClaudeConversationNaming({ snapshot, timeoutMs })
-    this.atRestCommands = deps.atRestCommands
     this.exitLifecycle = {
       sessions: this.sessions,
       exits: this.exits,
@@ -104,9 +99,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
             event,
             payload
           ),
-        emit: withClaudeFrameObservers(input, (session, _events, event) =>
-          this.emit(session, event)
-        ),
+        emit: withClaudeFrameObservers(input, (session, _ev, event) => this.emit(session, event)),
         handleExit: (sessionId, attempt, error) =>
           claudeExit.observeClaudeSessionExit(this.exitLifecycle, sessionId, attempt, error),
         finishClose: (sessionId, attempt) =>
@@ -214,19 +207,14 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     })
   backgroundTaskStops = controlActions.claudeBackgroundTaskStops(this.sessions)
   relayOpenWork = controlActions.claudeRelayOpenWorkOf(this.sessions)
-<<<<<<< HEAD
   readCommands = (id: string) => claudeMcpSkills.claudeSessionCommands(this.sessions.get(id))
   refreshCommands = (id: string) => claudeMcpSkills.refreshClaudeMcpSkills(this.sessions.get(id))
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
     claudeMcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
-=======
-  readCommands = (id: string) => mcpSkills.claudeSessionCommands(this.sessions.get(id))
-  refreshCommands = (id: string) => mcpSkills.refreshClaudeMcpSkills(this.sessions.get(id))
-  manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
-    mcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
->>>>>>> upstream/main
   readonly mcpApps = createClaudeMcpApps(this.sessions)
-  readonly atRestCommands: claudeState.ClaudeStructuredSessionAdapterDeps['atRestCommands']
+  get atRestCommands() {
+    return this.deps.atRestCommands
+  }
   holdsDispatch = (sessionId: string): boolean => claudeHoldsDispatch(this.sessions.get(sessionId))
   requiresModelTransitionRestart = claudeOptions.claudeModelTransitionRestart(this.sessions)
   permissionModeRequiresAcquisition = keptPermission.requiresAcquisition(this.sessions)

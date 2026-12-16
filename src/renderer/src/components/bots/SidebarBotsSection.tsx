@@ -176,13 +176,9 @@ export function SidebarBotsSection({
   const { open: searchOpen, endForReveal } = search
   const windowDrag = !searchOpen && Boolean(window.api?.ownership?.dropTarget)
   // Only the saved order can be dragged, as for workspaces.
-<<<<<<< HEAD
-  const gridLayout = useAppStore((s) => s.botSidebarView.layout === 'grid')
+  const gridLayout = useAppStoreKey('botSidebarView', (s) => s.layout === 'grid')
   const draggable =
-    useAppStore((s) => s.botSidebarView.sortBy === 'manual') && !searchOpen && !gridLayout
-=======
-  const draggable = useAppStoreKey('botSidebarView', (s) => s.sortBy === 'manual') && !searchOpen
->>>>>>> upstream/main
+    useAppStoreKey('botSidebarView', (s) => s.sortBy === 'manual') && !searchOpen && !gridLayout
   // The first-bot card (whose Skip turns bots off) waits until every host has answered this session
   // with no bot: a list loading or kept from before, a failed read or a homeless bot never offers it.
   const knownNoBot = useKnownNoBot(!windowScoped && !hasEntries)

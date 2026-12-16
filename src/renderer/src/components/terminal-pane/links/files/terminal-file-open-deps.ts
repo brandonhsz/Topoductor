@@ -63,7 +63,7 @@ export function routeFileOpenToOwnerWindow(
     return false
   }
   const destination =
-    deps.explicitDestination ?? (open.pageDestination === 'orca' ? 'orca-browser' : undefined)
+    deps.explicitDestination ?? (open.pageDestination === 'topo' ? 'topo-browser' : undefined)
   return deps.openInOwnerWindow({
     filePath: open.filePath,
     line: open.line,

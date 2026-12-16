@@ -244,7 +244,7 @@ function getResourceMemoryBar(split: ResourceOwnerSplit, hostTotalMemory?: numbe
 }
 
 const UNKNOWN_SPLIT: ResourceOwnerSplit = {
-  orca: { memory: 0 },
+  topo: { memory: 0 },
   agents: { memory: 0 },
   yourProcesses: { memory: 0 }
 }

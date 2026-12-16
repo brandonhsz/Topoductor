@@ -5,7 +5,7 @@ import type * as FsPromises from 'node:fs/promises'
 import { mkdir, utimes, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import { getProfileUserDataPath } from '../orca-profiles/profile-storage-paths'
+import { getProfileUserDataPath } from '../topo-profiles/profile-storage-paths'
 import { antigravitySessionSlotDir } from './antigravity-session-store'
 import {
   cleanupAntigravityReconcileHarnesses,

@@ -207,16 +207,12 @@ export type PersistedUIState = {
   releaseChannelOverride?: ReleaseChannel | null
   pendingUpdateNudgeId?: string | null
   dismissedUpdateNudgeId?: string | null
-<<<<<<< HEAD:src/shared/topo-profiles/persisted-ui-state-types.ts
-  /** Whether Topo already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
-=======
   /** False until onboarding closed 2+ launches and 24h ago; absent means a profile saved before this rule, so settled. */
   onboardingSettled?: boolean
   /** Launches started since onboarding closed, counted only while onboardingSettled is false. */
   launchesSinceOnboardingClosed?: number
   onboardingLastLaunchId?: string
-  /** Whether Orca already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
->>>>>>> upstream/main:src/shared/orca-profiles/persisted-ui-state-types.ts
+  /** Whether Topo already tried triggering the macOS notification permission dialog; prevents re-firing every launch. */
   notificationPermissionRequested?: boolean
   /** Once the "your sessions won't be interrupted" reassurance card is seen, never show it again. */
   updateReassuranceSeen?: boolean
@@ -328,13 +324,9 @@ export type PersistedUIState = {
   starNagDeferredUntil?: number | null
   /** Version that consumed the one-time value-moment ask; any saved version suppresses future attempts. Main-owned. */
   starNagAgentValueMomentAppVersion?: string | null
-<<<<<<< HEAD:src/shared/topo-profiles/persisted-ui-state-types.ts
-  trustedTopoHooks?: PersistedTrustedTopoHooks
-=======
   /** Clean agent completions counted toward the value-moment star ask; capped once it qualifies. */
   starNagCleanAgentRuns?: number
-  trustedOrcaHooks?: PersistedTrustedOrcaHooks
->>>>>>> upstream/main:src/shared/orca-profiles/persisted-ui-state-types.ts
+  trustedTopoHooks?: PersistedTrustedTopoHooks
   setupScriptPromptDismissedRepoIds?: string[]
   /** Collapses the sidebar's "Moved to WSL host" list to its header. Desktop-only. */
   wslMovedSectionCollapsed?: boolean

@@ -46,12 +46,8 @@ import {
 } from './bot-linear-copy'
 import { LinkedPeople } from './LinearSetupParts'
 import { botLinearSetupStep, withLinearWorkspace } from './linear-setup-step'
-<<<<<<< HEAD
 import { TopoCloudSignInDialogBody, topoCloudSignInReason } from '../topo-cloud-sign-in'
-=======
-import { OrcaCloudSignInDialogBody, orcaCloudSignInReason } from '../orca-cloud-sign-in'
 import { copyLinkText } from '@/lib/clipboard/copy-link-text'
->>>>>>> upstream/main
 
 export const LINEAR = { id: 'linear', Icon: LinearIcon } as const
 

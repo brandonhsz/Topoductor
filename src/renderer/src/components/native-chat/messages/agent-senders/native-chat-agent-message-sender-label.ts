@@ -189,13 +189,9 @@ function useAgentMessageSenderChat(
   target?: RuntimeClientTarget,
   dispatchId?: string
 ): LabelSource {
-<<<<<<< HEAD
-  const { address, topoSessionId, terminalHandle } = sender?.party ?? {}
-=======
   // A peer label can name an attached chat and change which host cross-host lookup excludes.
   const party = sender?.bot && !isLocalBotSender(sender) ? undefined : sender?.party
-  const { address, orcaSessionId, terminalHandle } = party ?? {}
->>>>>>> upstream/main
+  const { address, topoSessionId, terminalHandle } = party ?? {}
   const stableTarget = useStableSenderTarget(target)
   const select = useMemo(
     () =>

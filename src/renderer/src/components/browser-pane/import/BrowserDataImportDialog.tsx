@@ -93,19 +93,13 @@ function BrowserDataImportDialogOpen({
     document.activeElement instanceof HTMLElement ? document.activeElement : null
   )
 
-<<<<<<< HEAD
-  const storeBrowsers = useAppStore((s) => (propBrowsers ? null : s.detectedBrowsers))
-  const storeLoaded = useAppStore((s) => (propBrowsers ? true : s.detectedBrowsersLoaded))
-  const activeProfileAccount = useAppStore(resolveActiveTopoProfileAccountEmail)
-=======
   const storeBrowsers = useAppStoreKey('detectedBrowsers', (detectedBrowsers) =>
     propBrowsers ? null : detectedBrowsers
   )
   const storeLoaded = useAppStoreKey('detectedBrowsersLoaded', (detectedBrowsersLoaded) =>
     propBrowsers ? true : detectedBrowsersLoaded
   )
-  const activeProfileAccount = useAppStore(resolveActiveOrcaProfileAccountEmail)
->>>>>>> upstream/main
+  const activeProfileAccount = useAppStore(resolveActiveTopoProfileAccountEmail)
   const detectedBrowsers = propBrowsers ?? storeBrowsers ?? EMPTY_BROWSERS
   const detectedBrowsersLoaded = propLoaded ?? storeLoaded
 

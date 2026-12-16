@@ -1586,7 +1586,6 @@
       "approveActionTitle": "Aprovar esta ação?",
       "allowToolCallTitle": "Permitir esta chamada de ferramenta?"
     },
-<<<<<<< HEAD
     "topoStop": {
       "canContinue": "Você pode continuar nesta conversa.",
       "crash": "O Topo ({{machine}}) parou inesperadamente enquanto esta resposta estava em andamento.",
@@ -1596,7 +1595,7 @@
       "remote": "O Topo ({{machine}}) parou enquanto esta resposta estava em andamento.",
       "unnamedServer": "o servidor remoto",
       "update": "O Topo ({{machine}}) reiniciou para uma atualização enquanto esta resposta estava em andamento."
-=======
+    },
     "harnessSwitch": {
       "pendingNextTurn": "Muda para {{agent}} na sua próxima mensagem",
       "queuedMessageSwitchesTo": "A mensagem na fila muda para {{agent}}",
@@ -1607,7 +1606,6 @@
       "serverUnsupported": "Este servidor ainda não pode trocar de agente",
       "hostUnreachable": "Não é possível alcançar {{host}}",
       "loadFailed": "Não foi possível carregar os agentes"
->>>>>>> upstream/main
     }
   },
   "common": {

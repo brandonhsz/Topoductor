@@ -125,13 +125,7 @@ export function exclusion({ skip, consent }: Machine): Outcome | undefined {
 }
 
 export function useConsentFleet(scope: SettingsHostScope) {
-<<<<<<< HEAD
-  const policy = useAppStore((s) => agentCliPolicy(s.topoProfileAuthStatus))
-=======
-  const policy = useAppStoreKey('orcaProfileAuthStatus', (orcaProfileAuthStatus) =>
-    agentCliPolicy(orcaProfileAuthStatus)
-  )
->>>>>>> upstream/main
+  const policy = useAppStoreKey('topoProfileAuthStatus', agentCliPolicy)
   const visible = useAppStateViewActive()
   const environments = useAppStoreKey('runtimeEnvironments')
   // Wakes on every host status write but re-renders only when a field the fleet reads changes.

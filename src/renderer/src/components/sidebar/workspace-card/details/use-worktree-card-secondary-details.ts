@@ -72,17 +72,9 @@ export function useWorktreeCardSecondaryDetails({
   const metaReview = showPR ? hoverReview : null
   const metaAutomationProvenance = showAutomation ? worktree.automationProvenance : null
   const metaCliProvenance = showCli ? worktree.cliProvenance : null
-<<<<<<< HEAD
-  const showBotOwner = useAppStoreKeys3(
-    'settings',
-    'topoProfileAuthStatus',
-    'hideBotCreatedWorkspaces',
-    (currentSettings, topoProfileAuthStatus, hideBotCreatedWorkspaces) =>
-=======
   const showBotOwner = useAppStoreFields(
-    ['settings', 'orcaProfileAuthStatus', 'hideBotCreatedWorkspaces'],
-    ({ settings: currentSettings, orcaProfileAuthStatus, hideBotCreatedWorkspaces }) =>
->>>>>>> upstream/main
+    ['settings', 'topoProfileAuthStatus', 'hideBotCreatedWorkspaces'],
+    ({ settings: currentSettings, topoProfileAuthStatus, hideBotCreatedWorkspaces }) =>
       hideBotCreatedWorkspaces === false &&
       selectBotsEnabled({ settings: currentSettings, topoProfileAuthStatus })
   )

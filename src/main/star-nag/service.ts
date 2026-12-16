@@ -77,13 +77,8 @@ export class StarNagService {
     ipc.handle('star-nag:later', () => this.defer('later'))
     ipc.handle('star-nag:complete', () => this.markCompleted())
     ipc.handle('star-nag:disable', () => this.disable())
-<<<<<<< HEAD
-    ipc.handle('star-nag:openWeb', (event) => this.openWeb(event.sender.id))
-    ipc.handle('star-nag:starTopo', (event) => this.starTopoFromNag(event.sender.id))
-=======
     ipc.handle('star-nag:openWeb', () => this.openWeb())
-    ipc.handle('star-nag:starOrca', () => this.starOrcaFromNag())
->>>>>>> upstream/main
+    ipc.handle('star-nag:starTopo', () => this.starTopoFromNag())
     ipc.handle('star-nag:forceShow', () => this.forceShow())
     ipc.handle('star-nag:watchRecorder', (event) => {
       if (!this.agentValueMoment.needsMoreRuns()) {
@@ -275,11 +270,7 @@ export class StarNagService {
     this.clearPrompt()
   }
 
-<<<<<<< HEAD
-  private async starTopoFromNag(senderWebContentsId?: number): Promise<boolean> {
-=======
-  private async starOrcaFromNag(): Promise<boolean> {
->>>>>>> upstream/main
+  private async starTopoFromNag(): Promise<boolean> {
     const session = this.promptSession
     if (!session) {
       return false
@@ -287,11 +278,7 @@ export class StarNagService {
     if (session.starAttemptPromise) {
       return session.starAttemptPromise
     }
-<<<<<<< HEAD
-    const attempt = this.runStarTopoAttempt(session, senderWebContentsId)
-=======
-    const attempt = this.runStarOrcaAttempt(session)
->>>>>>> upstream/main
+    const attempt = this.runStarTopoAttempt(session)
     session.starAttemptPromise = attempt
     try {
       return await attempt
@@ -302,14 +289,7 @@ export class StarNagService {
     }
   }
 
-<<<<<<< HEAD
-  private async runStarTopoAttempt(
-    session: StarNagPromptSession,
-    senderWebContentsId?: number
-  ): Promise<boolean> {
-=======
-  private async runStarOrcaAttempt(session: StarNagPromptSession): Promise<boolean> {
->>>>>>> upstream/main
+  private async runStarTopoAttempt(session: StarNagPromptSession): Promise<boolean> {
     const starred = await runStarNagDirectStarAttempt(session)
     if (starred) {
       this.markCompleted()

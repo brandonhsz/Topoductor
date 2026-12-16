@@ -48,14 +48,10 @@ export function isAgentCliInviteAllowed(onboardingClosedAt: number | null, now: 
 }
 
 // The CLI invitation is independent of the app updater's sidebar pill.
-<<<<<<< HEAD
-function agentCliCardGate({ agentCliUpdates, settings, topoProfileAuthStatus }: AppState) {
-=======
 function agentCliCardGate(
-  { agentCliUpdates, settings, orcaProfileAuthStatus }: AppState,
+  { agentCliUpdates, settings, topoProfileAuthStatus }: AppState,
   inviteAllowed: boolean | null
 ) {
->>>>>>> upstream/main
   if (!agentCliUpdates.size) {
     return null
   }
