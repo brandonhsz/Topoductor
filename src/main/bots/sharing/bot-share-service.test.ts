@@ -159,7 +159,7 @@ function reviewService(fetcher: typeof fetch, downloadRoot: string): BotShareSer
   const candidates = new BotShareCandidates(join(root, 'candidates'))
   return new BotShareService({
     client: new BotShareClient({
-      apiUrl: 'https://share.ontopo.dev',
+      apiUrl: 'https://cloud.topolabs.app',
       fetcher,
       auth: async () => {
         throw new Error('not signed in')

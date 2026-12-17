@@ -1705,7 +1705,7 @@ jobs:
     if: >-
       always() &&
       !cancelled() &&
-      github.repository == 'stablyai/topo' &&
+      github.repository == 'stablyai/orca' &&
       github.ref == 'refs/heads/main' &&
       inputs.mode == 'release' &&
       !(needs.preflight.result == 'success' && needs.preflight.outputs.already_published == 'true') &&

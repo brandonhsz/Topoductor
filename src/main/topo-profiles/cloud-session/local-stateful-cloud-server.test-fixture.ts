@@ -29,7 +29,7 @@ export const SLEEP_FIXTURE_USER = {
 const ROTATION_GRACE_MS = 300_000
 const REFRESH_TTL_MS = 30 * 24 * 60 * 60_000
 
-/** Local stateful auth + relay + connector server matching stablyai/topo-cloud refresh semantics. */
+/** Local stateful auth + relay + connector server matching stablyai/orca-cloud refresh semantics. */
 export class LocalStatefulCloudServer {
   private server: Server | null = null
   baseUrl = ''

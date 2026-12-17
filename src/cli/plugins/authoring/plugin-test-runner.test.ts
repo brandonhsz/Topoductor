@@ -16,7 +16,7 @@ vi.mock('../../../shared/runtime/bun-compiled-executable', () => ({
 // #70680: a compiled runtime's __dirname names the CI checkout, not the installed app.
 it('loads the testing files from the app the launcher names in a compiled runtime', () => {
   expect(pluginTestingFiles().register).toBe(
-    join(appRoot, 'resources', 'plugins', 'declarative', 'topo-test-register.mjs')
+    join(appRoot, 'resources', 'plugins', 'declarative', 'orca-test-register.mjs')
   )
   expect(process.env.TOPO_CLI_APP_ROOT).toBeUndefined()
 })
