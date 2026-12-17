@@ -715,6 +715,7 @@
     "auto.components.sidebar.TopoYamlTrustDialog.archiveChangedBody",
     "auto.components.sidebar.TopoYamlTrustDialog.archiveChangedTitle",
     "auto.components.sidebar.TopoYamlTrustDialog.archiveRunBody",
+    "auto.components.sidebar.TopoYamlTrustDialog.archiveRunOnHostBody",
     "auto.components.sidebar.TopoYamlTrustDialog.archiveRunTitle",
     "auto.components.sidebar.TopoYamlTrustDialog.archiveScript",
     "auto.components.sidebar.TopoYamlTrustDialog.archiveSharedFolderChangedBody",
