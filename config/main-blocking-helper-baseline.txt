@@ -1313,7 +1313,7 @@
 7 src/main/topod/diagnostics/topod-health.ts
 1 src/main/topod/diagnostics/topod-observability.ts
 2 src/main/topod/host-lifecycle/idle-exit/topod-idle-stop-record.ts
-10 src/main/topod/host-lifecycle/idle-exit/topod-managed-idle-exit-host.ts
+9 src/main/topod/host-lifecycle/idle-exit/topod-managed-idle-exit-host.ts
 8 src/main/topod/host-lifecycle/managed-stop/topod-completed-stop-receipt.ts
 1 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-admission.ts
 3 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-cancellation.ts
@@ -1337,7 +1337,7 @@
 1 src/main/topod/instance-lock/topod-lock-clone-machine.ts
 2 src/main/topod/instance-lock/topod-lock-holder-locality.ts
 7 src/main/topod/instance-lock/topod-process-start-time.ts
-14 src/main/topod/instance-lock/topod-stale-lock-reclaim.ts
+12 src/main/topod/instance-lock/topod-stale-lock-reclaim.ts
 1 src/main/topod/instance-lock/topod-wsl-holder-release.ts
 2 src/main/topod/launcher.ts
 10 src/main/topod/main.ts # +1 one-shot: `--topod-native-preflight` prints one report and exits; the same node-pty check ran before behind a dynamic import this ratchet could not see

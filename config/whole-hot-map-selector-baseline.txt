@@ -281,7 +281,6 @@
 2 src/renderer/src/components/settings/agents/launch/AgentLaunchSettingsCatalog.tsx:wildcard
 1 src/renderer/src/components/settings/agents/launch/AgentLaunchSettingsSection.tsx:wildcard
 1 src/renderer/src/components/settings/appearance/AppearancePane.tsx:wildcard
-1 src/renderer/src/components/settings/bots/BotsSettingsPane.tsx:wildcard
 1 src/renderer/src/components/settings/bots/bot-settings-server-detail.ts:wildcard
 1 src/renderer/src/components/settings/bots/use-bot-home-file.ts:wildcard
 1 src/renderer/src/components/settings/browser/BrowserPane.tsx:wildcard
