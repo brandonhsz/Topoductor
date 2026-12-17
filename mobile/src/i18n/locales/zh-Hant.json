@@ -1588,7 +1588,7 @@
       "queuedMessageSwitchesTo": "佇列中的訊息會切換至 {{agent}}",
       "currentAgent": "目前",
       "pillLabelWithModel": "下一則訊息將切換至 {{agent}}，{{model}}",
-      "hostOutdated": "需要更新 {{host}} 上的 Orca 才能切換",
+      "hostOutdated": "需要更新 {{host}} 上的 Topo 才能切換",
       "hostUnsupported": "{{host}} 目前尚無法切換代理程式",
       "serverUnsupported": "此伺服器目前尚無法切換代理程式",
       "hostUnreachable": "無法連線至 {{host}}",

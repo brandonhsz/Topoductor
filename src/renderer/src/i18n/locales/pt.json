@@ -12150,7 +12150,7 @@
           "success": "Pareado novamente com {{name}}",
           "failed": "Falha ao parear novamente",
           "descriptionShareComputer": "{{name}} não aceita mais este computador. Em {{name}}, abra Configurações → Servidores Topo remotos → Compartilhar este computador, crie um link para outro Topo e cole-o aqui.",
-          "accessLinkHelp": "Em um servidor sem tela, execute `orca pair` lá para obter um link."
+          "accessLinkHelp": "Em um servidor sem tela, execute `topo pair` lá para obter um link."
         },
         "usageCredentialHost": {
           "outdated": "Atualize o Topo em {{host}} para salvar esta chave lá.",
@@ -23030,13 +23030,6 @@
         "noGitLabWorkTitle": "Nenhum trabalho do GitLab",
         "noGitLabWorkDescription": "Nenhum trabalho do GitLab corresponde a este filtro."
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "Se você está gostando do Topo até agora, uma estrela no GitHub ajuda outros desenvolvedores a descobri-lo."
-          }
-        }
-      },
       "worktree": {
         "creation": {
           "WorktreeCreationPanel": {
@@ -25307,7 +25300,7 @@
         "openInTopoBrowser": "Abrir no navegador do Topo",
         "stagedExpired": "Este arquivo não está mais disponível aqui. Anexe-o novamente.",
         "stagedChanged": "Este arquivo foi alterado enquanto carregava. Abra-o novamente.",
-        "stagedReadFailed": "O Orca não consegue ler este arquivo. Ele pode ter sido movido ou alterado. Anexe-o novamente."
+        "stagedReadFailed": "O Topo não consegue ler este arquivo. Ele pode ter sido movido ou alterado. Anexe-o novamente."
       },
       "composerWorkspace": {
         "copyFailed": "Falha ao copiar",
@@ -27726,7 +27719,7 @@
       },
       "statusUnavailable": "Indisponível",
       "bitbucket": {
-        "updateHostToChange": "Atualize o Orca em {{host}} para alterar suas credenciais do Bitbucket por aqui.",
+        "updateHostToChange": "Atualize o Topo em {{host}} para alterar suas credenciais do Bitbucket por aqui.",
         "envSource": "Variáveis de ambiente"
       },
       "hostUnreachable": "Não foi possível conectar a {{host}}."
@@ -29246,7 +29239,7 @@
       "workspacesTitle": "Workspaces"
     },
     "serverNeedsUpdateTitle": "{{host}} precisa de uma atualização",
-    "serverNeedsUpdateBody": "Atualize o Orca em {{host}} para ver seus recursos.",
+    "serverNeedsUpdateBody": "Atualize o Topo em {{host}} para ver seus recursos.",
     "ptysLocalOnly": "PTYs mostra apenas {{host}}",
     "cleanupLocalOnly": "Limpeza mostra apenas {{host}}",
     "showMachine": "Mostrar {{host}}",

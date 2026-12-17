@@ -55,7 +55,7 @@ export const DESKTOP_DEFERRED_STARTUP_ROOT_SUFFIXES = [
   '/src/main/workspaces/removal/worktree-trash.ts',
   '/src/main/claude/theme-sync/claude-code-theme-sync-schedule.ts',
   '/src/main/opencode/status-hooks/opencode-status-plugin-startup-refresh.ts',
-  '/src/main/orcad/artifact-slots/orcad-artifact-cache-retention.ts',
+  '/src/main/topod/artifact-slots/topod-artifact-cache-retention.ts',
   '/src/main/codex/history/index/codex-state-db-backfill-recovery.ts',
   '/src/main/codex/configuration/homes/codex-home-paths.ts',
   '/src/main/mcp-servers/agent-files/mcp-agent-file-sync.ts',

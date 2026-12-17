@@ -35,7 +35,7 @@ afterEach(async () => {
 async function setupSeededHomes(overrides: Partial<GlobalSettings> = {}) {
   const root = await mkdtemp(join(tmpdir(), 'orca-r1490-'))
   dirsToClean.push(root)
-  vi.stubEnv('ORCA_USER_DATA_PATH', root)
+  vi.stubEnv('TOPO_USER_DATA_PATH', root)
   const systemHome = join(root, 'system-codex')
   const homeA = join(root, 'account-a')
   const homeB = join(root, 'account-b')

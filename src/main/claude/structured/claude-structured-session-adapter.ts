@@ -20,6 +20,7 @@ import * as claudeOptions from './launch/claude-structured-options'
 import { dispatchClaudeMessage } from './launch/claude-structured-message-options'
 import { readClaudeStructuredSessionOptions } from './launch/claude-structured-session-options'
 import * as claudeState from './claude-structured-session-state'
+import { claudeSessionIsOwned } from './lifecycle/claude-session-ownership'
 import type { ClaudeStructuredSessionEvent } from './lifecycle/claude-structured-session-event'
 import { closeAllClaudeSessions } from './lifecycle/claude-structured-session-close'
 import { claudeStoppedRequestEndWait } from './turns/claude-request-end-wait'
@@ -43,9 +44,9 @@ import { ClaudePromptSuggestionReaders } from './claude-prompt-suggestion-reader
 import * as keptPermission from '../relay/claude-kept-permission'
 
 export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAdapter {
-  private readonly sessions = new Map<string, claudeState.ClaudeSession>()
-  private readonly acquisitions = new claudeState.ClaudeAcquisitionRegistry()
-  private readonly exits = new Map<string, claudeState.ClaudeSessionExit>()
+  readonly sessions = new Map<string, claudeState.ClaudeSession>()
+  readonly acquisitions = new claudeState.ClaudeAcquisitionRegistry()
+  readonly exits = new Map<string, claudeState.ClaudeSessionExit>()
   private readonly settledExitErrors = new Map<string, Error>()
   private readonly endings = new AgentSessionStartEndings()
   private readonly pendingBackgroundWrites = new Set<Promise<void>>()
@@ -61,6 +62,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     const { namingInputs: snapshot, requestTimeoutMs: timeoutMs } = deps
     this.childWork = new ClaudeChildWorkPublisher(deps, (id) => this.sessions.get(id))
     this.naming = snapshot && new ClaudeConversationNaming({ snapshot, timeoutMs })
+    this.atRestCommands = deps.atRestCommands
     this.exitLifecycle = {
       sessions: this.sessions,
       exits: this.exits,
@@ -212,9 +214,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
   manageMcp: NonNullable<StructuredAgentSessionAdapter['manageMcp']> = (record, operation) =>
     claudeMcpSkills.manageClaudeMcpWithSkills(this.sessions, record.sessionId, operation)
   readonly mcpApps = createClaudeMcpApps(this.sessions)
-  get atRestCommands() {
-    return this.deps.atRestCommands
-  }
+  readonly atRestCommands: claudeState.ClaudeStructuredSessionAdapterDeps['atRestCommands']
   holdsDispatch = (sessionId: string): boolean => claudeHoldsDispatch(this.sessions.get(sessionId))
   requiresModelTransitionRestart = claudeOptions.claudeModelTransitionRestart(this.sessions)
   permissionModeRequiresAcquisition = keptPermission.requiresAcquisition(this.sessions)
@@ -258,10 +258,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
     void this.settledExitErrors.delete(sessionId)
   startupEnding = (sessionId: string, generation: string) => this.endings.get(sessionId, generation)
   retireStartup = (id: string, generation: string) => this.endings.retire(id, generation)
-  hasOwnedAcquisition = (sessionId: string): boolean =>
-    this.acquisitions.get(sessionId) !== undefined ||
-    this.sessions.has(sessionId) ||
-    this.exits.has(sessionId)
+  hasOwnedAcquisition = (sessionId: string): boolean => claudeSessionIsOwned(this, sessionId)
 
   /** A close clears the session's tasks outside `emit`; its ending still reaches the host. */
   private async afterClose(sessionId: string, close: () => Promise<boolean>): Promise<boolean> {

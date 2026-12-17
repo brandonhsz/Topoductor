@@ -15888,7 +15888,7 @@
           "success": "已與 {{name}} 重新配對",
           "failed": "重新配對失敗",
           "descriptionShareComputer": "{{name}} 已不再接受這臺電腦連線。請在 {{name}} 上開啟「設定 → 遠端 Topo 伺服器 → 共用這臺電腦」，建立供另一個 Topo 使用的連結，再貼到這裡。",
-          "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `orca pair` 以取得連結。"
+          "accessLinkHelp": "在沒有螢幕的伺服器上，請在該伺服器上執行 `topo pair` 以取得連結。"
         },
         "usageCredentialHost": {
           "outdated": "請更新 {{host}} 上的 Topo，才能將此金鑰儲存在該主機上。",
@@ -21979,13 +21979,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "連按兩下 {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "如果你目前喜歡 Topo，在 GitHub 上加星可以幫助其他開發者發現它。"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "複製"
@@ -24392,7 +24385,7 @@
         "openInTopoBrowser": "在 Topo 瀏覽器中開啟",
         "stagedExpired": "此檔案在此處已無法使用。請重新附加。",
         "stagedChanged": "此檔案在載入時已變更。請重新開啟。",
-        "stagedReadFailed": "Orca 無法讀取此檔案。它可能已被移動或變更。請重新附加。"
+        "stagedReadFailed": "Topo 無法讀取此檔案。它可能已被移動或變更。請重新附加。"
       },
       "composerWorkspace": {
         "copyFailed": "複製失敗",
@@ -26715,7 +26708,7 @@
       },
       "statusUnavailable": "無法使用",
       "bitbucket": {
-        "updateHostToChange": "請更新 {{host}} 上的 Orca，才能從這裡變更其 Bitbucket 認證。",
+        "updateHostToChange": "請更新 {{host}} 上的 Topo，才能從這裡變更其 Bitbucket 認證。",
         "envSource": "環境變數"
       },
       "hostUnreachable": "無法連線到 {{host}}。"
@@ -29045,7 +29038,7 @@
       "workspacesTitle": "工作區"
     },
     "serverNeedsUpdateTitle": "{{host}} 需要更新",
-    "serverNeedsUpdateBody": "更新 {{host}} 上的 Orca 以檢視其資源。",
+    "serverNeedsUpdateBody": "更新 {{host}} 上的 Topo 以檢視其資源。",
     "ptysLocalOnly": "PTY 僅顯示 {{host}}",
     "cleanupLocalOnly": "清理僅顯示 {{host}}",
     "showMachine": "顯示 {{host}}",

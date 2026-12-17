@@ -16325,7 +16325,7 @@
           "success": "Re-paired with {{name}}",
           "failed": "Re-pair failed",
           "descriptionShareComputer": "{{name}} no longer accepts this computer. On {{name}}, open Settings → Remote Topo Servers → Share this computer, create a link for another Topo, then paste it here.",
-          "accessLinkHelp": "On a server with no screen, run `orca pair` there to get a link."
+          "accessLinkHelp": "On a server with no screen, run `topo pair` there to get a link."
         },
         "usageCredentialHost": {
           "outdated": "Update Topo on {{host}} to save this key there.",
@@ -22505,22 +22505,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Double-tap {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "If you’re enjoying Topo so far, a GitHub star helps other developers discover it.",
-            "dismiss": "Dismiss",
-            "githubOpened": "GitHub opened",
-            "later": "Later",
-            "onboardingCompleted": "Onboarding completed!",
-            "openGithub": "Open GitHub",
-            "opening": "Opening…",
-            "starOnGithub": "Star on GitHub",
-            "starredThanks": "Starred — thank you!",
-            "starring": "Starring…"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Copy"
@@ -25116,7 +25100,7 @@
         "openInTopoBrowser": "Open in Topo browser",
         "stagedExpired": "This file is no longer available here. Attach it again.",
         "stagedChanged": "This file changed while it was loading. Open it again.",
-        "stagedReadFailed": "Orca can't read this file. It may have been moved or changed. Attach it again."
+        "stagedReadFailed": "Topo can't read this file. It may have been moved or changed. Attach it again."
       },
       "settings": "Chat settings",
       "composerWorkspace": {
@@ -27434,7 +27418,7 @@
       },
       "statusUnavailable": "Unavailable",
       "bitbucket": {
-        "updateHostToChange": "Update Orca on {{host}} to change its Bitbucket credentials from here.",
+        "updateHostToChange": "Update Topo on {{host}} to change its Bitbucket credentials from here.",
         "envSource": "Environment variables"
       },
       "hostUnreachable": "Couldn't reach {{host}}."
@@ -29157,7 +29141,7 @@
       "reset": "Reset to default",
       "cancel": "Cancel",
       "save": "Save",
-      "unsupportedHostNoName": "Update Orca on the remote server to change this setting there."
+      "unsupportedHostNoName": "Update Topo on the remote server to change this setting there."
     },
     "lastSignedInTooltip": "Last signed in: {{value0}}",
     "order": {
@@ -30298,7 +30282,7 @@
       "cleanUpAction": "Clean up"
     },
     "serverNeedsUpdateTitle": "{{host}} needs an update",
-    "serverNeedsUpdateBody": "Update Orca on {{host}} to see its resources.",
+    "serverNeedsUpdateBody": "Update Topo on {{host}} to see its resources.",
     "ptysLocalOnly": "PTYs shows {{host}} only",
     "cleanupLocalOnly": "Cleanup shows {{host}} only",
     "showMachine": "Show {{host}}",

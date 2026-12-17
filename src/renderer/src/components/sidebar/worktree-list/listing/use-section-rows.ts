@@ -2,7 +2,7 @@ import { selectWslHostsServing } from '../../../../runtime/hosts/wsl/use-wsl-hos
 import { useCallback, useMemo, useState } from 'react'
 import { persistedUIValuesEqual } from '../../../../../../shared/collections/persisted-ui-equality'
 import { useShallow } from '@/store/shallow'
-import { useAppStore } from '@/store/index'
+import { appStoreActions } from '@/store/actions'
 import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
 import { selectSidebarLineageParentIdentities } from '@/store/slices/worktrees/metadata/cross-store-lineage-parents'
@@ -110,7 +110,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
     selectIsDelegatedLineageChild
   )
   const workspaceHostOrder = useAppStoreKey('workspaceHostOrder')
-  const { setWorkspaceHostOrder } = useAppStore.getState()
+  const { setWorkspaceHostOrder } = appStoreActions
 
   // Why: manual header order is bound to state.repos; Recent/Smart derive order from the sorted worktree stream.
   const allRepoIds = useMemo(() => repos.map((r) => r.id), [repos])

@@ -14671,7 +14671,7 @@
           "success": "{{name}} と再ペアリングしました",
           "failed": "再ペアリングに失敗しました",
           "descriptionShareComputer": "{{name}} はこのコンピューターを受け付けなくなりました。{{name}} で「設定 → リモート Topo サーバー → このコンピューターを共有」を開き、別の Topo 用のリンクを作成してここに貼り付けてください。",
-          "accessLinkHelp": "画面のないサーバーでは、そのサーバーで `orca pair` を実行してリンクを取得してください。"
+          "accessLinkHelp": "画面のないサーバーでは、そのサーバーで `topo pair` を実行してリンクを取得してください。"
         },
         "usageCredentialHost": {
           "outdated": "このキーを {{host}} に保存するには、そのホストの Topo を更新してください。",
@@ -20635,13 +20635,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} を 2 回押す"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "ここまでの Topo を気に入っていただけたら、GitHub でスターを付けると他の開発者が見つけやすくなります。"
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "コピー"
@@ -23104,7 +23097,7 @@
         "openInTopoBrowser": "Topo ブラウザで開く",
         "stagedExpired": "このファイルはここでは利用できなくなりました。もう一度添付してください。",
         "stagedChanged": "読み込み中にこのファイルが変更されました。もう一度開いてください。",
-        "stagedReadFailed": "Orca はこのファイルを読み取れません。移動または変更された可能性があります。もう一度添付してください。"
+        "stagedReadFailed": "Topo はこのファイルを読み取れません。移動または変更された可能性があります。もう一度添付してください。"
       },
       "composerWorkspace": {
         "copyFailed": "コピーできませんでした",
@@ -25375,7 +25368,7 @@
       },
       "statusUnavailable": "利用不可",
       "bitbucket": {
-        "updateHostToChange": "ここから Bitbucket の認証情報を変更するには、{{host}} 上の Orca を更新してください。",
+        "updateHostToChange": "ここから Bitbucket の認証情報を変更するには、{{host}} 上の Topo を更新してください。",
         "envSource": "環境変数"
       },
       "hostUnreachable": "{{host}} に接続できませんでした。"
@@ -28628,7 +28621,7 @@
       "workspacesTitle": "ワークスペース"
     },
     "serverNeedsUpdateTitle": "{{host}} の更新が必要です",
-    "serverNeedsUpdateBody": "リソースを表示するには、{{host}} 上の Orca を更新してください。",
+    "serverNeedsUpdateBody": "リソースを表示するには、{{host}} 上の Topo を更新してください。",
     "ptysLocalOnly": "PTY は {{host}} のみ表示します",
     "cleanupLocalOnly": "クリーンアップは {{host}} のみ表示します",
     "showMachine": "{{host}} を表示",

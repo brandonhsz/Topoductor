@@ -144,7 +144,7 @@ fn read_packaged_version(package_json_path: &Path) -> Option<String> {
 }
 
 fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf> {
-    if env::var_os("ORCA_DISABLE_BUN_AOT_RUNTIME").as_deref() == Some(OsStr::new("1"))
+    if env::var_os("TOPO_DISABLE_BUN_AOT_RUNTIME").as_deref() == Some(OsStr::new("1"))
         || should_use_electron_only_cli()
     {
         return None;
@@ -156,17 +156,17 @@ fn resolve_desktop_bun_aot_runtime(resources_directory: &Path) -> Option<PathBuf
             .join("package.json"),
     )?;
     let mut user_data_candidates = Vec::new();
-    if let Some(custom) = env::var_os("ORCA_USER_DATA_PATH").filter(|v| !v.is_empty()) {
+    if let Some(custom) = env::var_os("TOPO_USER_DATA_PATH").filter(|v| !v.is_empty()) {
         user_data_candidates.push(PathBuf::from(custom));
     }
     if let Some(appdata) = env::var_os("APPDATA").filter(|v| !v.is_empty()) {
         let base = PathBuf::from(appdata);
-        user_data_candidates.push(base.join("Orca"));
-        user_data_candidates.push(base.join("orca"));
+        user_data_candidates.push(base.join("Topo"));
+        user_data_candidates.push(base.join("topo"));
     }
     for user_data in user_data_candidates {
         let aot_dir = user_data.join("runtime").join("bun-aot").join(&version);
-        let runtime = aot_dir.join("orca-runtime.exe");
+        let runtime = aot_dir.join("topo-runtime.exe");
         if aot_dir.join(".cli-enabled").is_file() && runtime.is_file() {
             return Some(runtime);
         }

@@ -16181,7 +16181,7 @@
           "success": "Повторное сопряжение с {{name}} выполнено",
           "failed": "Повторное сопряжение не удалось",
           "descriptionShareComputer": "{{name}} больше не принимает этот компьютер. На {{name}} откройте «Настройки → Удалённые серверы Topo → Поделиться этим компьютером», создайте ссылку для другой Topo и вставьте её здесь.",
-          "accessLinkHelp": "На сервере без экрана выполните там `orca pair`, чтобы получить ссылку."
+          "accessLinkHelp": "На сервере без экрана выполните там `topo pair`, чтобы получить ссылку."
         },
         "usageCredentialHost": {
           "outdated": "Обновите Topo на {{host}}, чтобы сохранять ключ там.",
@@ -22367,13 +22367,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Дважды нажмите {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "Если вам нравится Topo, звезда на GitHub поможет другим разработчикам узнать о ней."
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Копировать"
@@ -24914,7 +24907,7 @@
         "openInTopoBrowser": "Открыть в браузере Topo",
         "stagedExpired": "Этот файл больше недоступен здесь. Прикрепите его снова.",
         "stagedChanged": "Этот файл изменился во время загрузки. Откройте его снова.",
-        "stagedReadFailed": "Orca не может прочитать этот файл. Возможно, он был перемещён или изменён. Прикрепите его снова."
+        "stagedReadFailed": "Topo не может прочитать этот файл. Возможно, он был перемещён или изменён. Прикрепите его снова."
       },
       "composerWorkspace": {
         "copyFailed": "Не удалось скопировать",
@@ -27354,7 +27347,7 @@
       },
       "statusUnavailable": "Недоступно",
       "bitbucket": {
-        "updateHostToChange": "Обновите Orca на {{host}}, чтобы изменять его учётные данные Bitbucket отсюда.",
+        "updateHostToChange": "Обновите Topo на {{host}}, чтобы изменять его учётные данные Bitbucket отсюда.",
         "envSource": "Переменные среды"
       },
       "hostUnreachable": "Не удалось подключиться к {{host}}."
@@ -29785,7 +29778,7 @@
       "workspacesTitle": "Рабочие пространства"
     },
     "serverNeedsUpdateTitle": "Требуется обновление {{host}}",
-    "serverNeedsUpdateBody": "Обновите Orca на {{host}}, чтобы видеть его ресурсы.",
+    "serverNeedsUpdateBody": "Обновите Topo на {{host}}, чтобы видеть его ресурсы.",
     "ptysLocalOnly": "PTY показывает только {{host}}",
     "cleanupLocalOnly": "Очистка показывает только {{host}}",
     "showMachine": "Показать {{host}}",

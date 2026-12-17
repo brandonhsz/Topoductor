@@ -6,10 +6,10 @@ import {
   isBunStandaloneRuntime
 } from './bun-compiled-executable'
 
-export const ORCA_APP_RESOURCES_PATH_ENV = 'ORCA_APP_RESOURCES_PATH'
+export const TOPO_APP_RESOURCES_PATH_ENV = 'TOPO_APP_RESOURCES_PATH'
 
 function compiledSiblingBaseDir(): string {
-  const resourcesDir = process.env[ORCA_APP_RESOURCES_PATH_ENV]?.trim()
+  const resourcesDir = process.env[TOPO_APP_RESOURCES_PATH_ENV]?.trim()
   if (resourcesDir && isAbsolute(resourcesDir)) {
     return resourcesDir
   }

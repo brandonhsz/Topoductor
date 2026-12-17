@@ -15480,7 +15480,7 @@
           "success": "Réappairé avec {{name}}",
           "failed": "Échec du réappairage",
           "descriptionShareComputer": "{{name}} n’accepte plus cet ordinateur. Sur {{name}}, ouvrez Réglages → Serveurs Topo distants → Partager cet ordinateur, créez un lien pour un autre Topo, puis collez-le ici.",
-          "accessLinkHelp": "Sur un serveur sans écran, exécutez `orca pair` sur place pour obtenir un lien."
+          "accessLinkHelp": "Sur un serveur sans écran, exécutez `topo pair` sur place pour obtenir un lien."
         },
         "usageCredentialHost": {
           "outdated": "Mettez à jour Topo sur {{host}} pour y enregistrer cette clé.",
@@ -21552,13 +21552,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "Appuyez deux fois sur {{value0}}"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "Si Topo vous plaît jusqu'ici, une étoile GitHub aide d'autres développeurs à le découvrir."
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Copier"
@@ -23963,7 +23956,7 @@
         "openInTopoBrowser": "Ouvrir dans le navigateur Topo",
         "stagedExpired": "Ce fichier n’est plus disponible ici. Joignez-le à nouveau.",
         "stagedChanged": "Ce fichier a changé pendant son chargement. Ouvrez-le à nouveau.",
-        "stagedReadFailed": "Orca ne peut pas lire ce fichier. Il a peut-être été déplacé ou modifié. Joignez-le à nouveau."
+        "stagedReadFailed": "Topo ne peut pas lire ce fichier. Il a peut-être été déplacé ou modifié. Joignez-le à nouveau."
       },
       "composerWorkspace": {
         "copyFailed": "Échec de la copie",
@@ -26410,7 +26403,7 @@
       },
       "statusUnavailable": "Indisponible",
       "bitbucket": {
-        "updateHostToChange": "Mettez à jour Orca sur {{host}} pour modifier ses identifiants Bitbucket d’ici.",
+        "updateHostToChange": "Mettez à jour Topo sur {{host}} pour modifier ses identifiants Bitbucket d’ici.",
         "envSource": "Variables d’environnement"
       },
       "hostUnreachable": "Impossible de joindre {{host}}."
@@ -28488,7 +28481,7 @@
       "workspacesTitle": "Espaces de travail"
     },
     "serverNeedsUpdateTitle": "{{host}} nécessite une mise à jour",
-    "serverNeedsUpdateBody": "Mettez à jour Orca sur {{host}} pour voir ses ressources.",
+    "serverNeedsUpdateBody": "Mettez à jour Topo sur {{host}} pour voir ses ressources.",
     "ptysLocalOnly": "PTY affiche uniquement {{host}}",
     "cleanupLocalOnly": "Nettoyage affiche uniquement {{host}}",
     "showMachine": "Afficher {{host}}",

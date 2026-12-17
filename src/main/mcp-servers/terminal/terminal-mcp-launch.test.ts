@@ -137,8 +137,8 @@ describe('the host list in an agent terminal', () => {
     const parsed = tokenizeStartupCommand(command!, 'posix')
     const tokens = parsed.ok ? parsed.tokens : []
     expect(tokens.slice(0, 2)).toEqual(['topo', 'claude-teams'])
-    expect(tokens[2]).toMatch(/^--mcp-config=/)
-    expect(tokens.slice(3)).toEqual(['--foo'])
+    expect(tokens[2]).toBe('--foo')
+    expect(tokens[3]).toMatch(/^--mcp-config=/)
     expect(command).not.toContain(TOKEN)
     expect(pane?.agent).toBe('claude')
     // Teammates start with the team's env, so the relay env they need is taken from the lead's.

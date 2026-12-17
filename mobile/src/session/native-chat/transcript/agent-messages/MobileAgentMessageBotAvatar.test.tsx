@@ -2,7 +2,7 @@
 import { act, createElement } from 'react'
 import { create, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { createOrcaSessionId } from '../../../../../../src/shared/agent-session/identity/orca-session-address'
+import { createTopoSessionId } from '../../../../../../src/shared/agent-session/identity/topo-session-address'
 import type { AgentMessageSender } from '../../../../../../src/shared/agent-session/journal/agent-session-message-source'
 import { workerMailFixture } from '../../../../../../src/shared/agent-session/orchestration-mail.test-fixture'
 import type { AgentSenderPublication } from '../../../../../../src/shared/orchestration/mailbox/agent-sender-associations'
@@ -46,8 +46,8 @@ vi.mock('../../../../components/icons/MobileAgentIcon', () => ({
     createElement('mock-agent-icon', { testID: 'mock-agent-icon', ...props })
 }))
 
-const SESSION_HOME = createOrcaSessionId(() => '11111111-1111-4111-8111-111111111111')
-const SESSION_SIDE = createOrcaSessionId(() => '22222222-2222-4222-8222-222222222222')
+const SESSION_HOME = createTopoSessionId(() => '11111111-1111-4111-8111-111111111111')
+const SESSION_SIDE = createTopoSessionId(() => '22222222-2222-4222-8222-222222222222')
 
 const makeBot = (
   id: string,
@@ -67,9 +67,9 @@ const sessionSender = (
   extra?: Partial<AgentMessageSender>
 ): AgentMessageSender => ({
   party: {
-    address: `orca_session_id:${sessionId}`,
+    address: `topo_session_id:${sessionId}`,
     terminalHandle: null,
-    orcaSessionId: sessionId
+    topoSessionId: sessionId
   },
   name,
   agent: 'claude',
@@ -118,7 +118,7 @@ function publish(
   })
 }
 const chat = (sessionId: string, worktreeId: string) => ({
-  identity: `orca_session_id:${sessionId}`,
+  identity: `topo_session_id:${sessionId}`,
   paneKey: `chat:${sessionId}`,
   worktreeId,
   sessionId
@@ -186,7 +186,7 @@ describe('MobileAgentMessageBotAvatar', () => {
     const local = sessionSender(SESSION_SIDE, 'Reviewer')
     const peer = {
       ...local,
-      party: { ...local.party, orcaSessionId: null },
+      party: { ...local.party, topoSessionId: null },
       bot: true,
       botAvatar: 'mascot:A1'
     } as const
@@ -207,7 +207,7 @@ describe('MobileAgentMessageBotAvatar', () => {
     })
     const source = makeSource(host, worktree, store)
     const terminal = {
-      party: { address: 'term', terminalHandle: 'term', orcaSessionId: null },
+      party: { address: 'term', terminalHandle: 'term', topoSessionId: null },
       name: 'Tool',
       agent: 'codex'
     } as const

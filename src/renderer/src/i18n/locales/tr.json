@@ -15649,7 +15649,7 @@
           "success": "{{name}} ile yeniden eşleştirildi",
           "failed": "Yeniden eşleştirilemedi",
           "descriptionShareComputer": "{{name}} artık bu bilgisayarı kabul etmiyor. {{name}} üzerinde Ayarlar → Uzak Topo Sunucuları → Bu bilgisayarı paylaş bölümünü açın, başka bir Topo için bağlantı oluşturun ve buraya yapıştırın.",
-          "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `orca pair` komutunu çalıştırın."
+          "accessLinkHelp": "Ekranı olmayan bir sunucuda bağlantı almak için orada `topo pair` komutunu çalıştırın."
         },
         "usageCredentialHost": {
           "outdated": "Bu anahtarı oraya kaydetmek için {{host}} üzerindeki Topo'yı güncelleyin.",
@@ -21652,13 +21652,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} tuşuna iki kez basın"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "Topo'yı şu ana kadar beğendiyseniz bir GitHub yıldızı, diğer geliştiricilerin onu keşfetmesine yardımcı olur."
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopyala"
@@ -24082,7 +24075,7 @@
         "openInTopoBrowser": "Topo Tarayıcıda aç",
         "stagedExpired": "Bu dosya artık burada kullanılamıyor. Tekrar ekleyin.",
         "stagedChanged": "Bu dosya yüklenirken değişti. Tekrar açın.",
-        "stagedReadFailed": "Orca bu dosyayı okuyamıyor. Taşınmış veya değiştirilmiş olabilir. Tekrar ekleyin."
+        "stagedReadFailed": "Topo bu dosyayı okuyamıyor. Taşınmış veya değiştirilmiş olabilir. Tekrar ekleyin."
       },
       "composerWorkspace": {
         "copyFailed": "Kopyalanamadı",
@@ -26382,7 +26375,7 @@
       },
       "statusUnavailable": "Kullanılamıyor",
       "bitbucket": {
-        "updateHostToChange": "Bitbucket kimlik bilgilerini buradan değiştirmek için {{host}} üzerindeki Orca'yı güncelleyin.",
+        "updateHostToChange": "Bitbucket kimlik bilgilerini buradan değiştirmek için {{host}} üzerindeki Topo'yı güncelleyin.",
         "envSource": "Ortam değişkenleri"
       },
       "hostUnreachable": "{{host}} sunucusuna ulaşılamadı."
@@ -28703,7 +28696,7 @@
       "workspacesTitle": "Çalışma alanları"
     },
     "serverNeedsUpdateTitle": "{{host}} güncelleme gerektiriyor",
-    "serverNeedsUpdateBody": "Kaynaklarını görmek için {{host}} üzerindeki Orca'yı güncelleyin.",
+    "serverNeedsUpdateBody": "Kaynaklarını görmek için {{host}} üzerindeki Topo'yı güncelleyin.",
     "ptysLocalOnly": "PTY'ler yalnızca {{host}} için gösterilir",
     "cleanupLocalOnly": "Temizlik yalnızca {{host}} için gösterilir",
     "showMachine": "Göster: {{host}}",

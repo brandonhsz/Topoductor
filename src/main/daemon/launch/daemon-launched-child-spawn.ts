@@ -12,7 +12,7 @@ import {
 } from '../../../shared/runtime/bun-compiled-executable'
 import {
   deleteEnvKeys,
-  ORCA_APP_RESOURCES_PATH_ENV
+  TOPO_APP_RESOURCES_PATH_ENV
 } from '../../../shared/runtime/install-sibling-require'
 import {
   TOPO_DESKTOP_BUN_AOT_RUNTIME_ENV,
@@ -192,8 +192,8 @@ export function spawnDaemonChildProcess(
     ...(desktopAotRuntime !== null && options.rustPtyHostBin && !process.env.TOPO_TERMINAL_HOST_BIN
       ? { TOPO_TERMINAL_HOST_BIN: options.rustPtyHostBin }
       : {}),
-    ...(appResourcesPath && !process.env[ORCA_APP_RESOURCES_PATH_ENV]
-      ? { [ORCA_APP_RESOURCES_PATH_ENV]: appResourcesPath }
+    ...(appResourcesPath && !process.env[TOPO_APP_RESOURCES_PATH_ENV]
+      ? { [TOPO_APP_RESOURCES_PATH_ENV]: appResourcesPath }
       : {})
   }
   deleteEnvKeys(daemonEnv, [TOPO_DESKTOP_BUN_AOT_RUNTIME_ENV])

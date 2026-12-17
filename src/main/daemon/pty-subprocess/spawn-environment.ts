@@ -253,7 +253,7 @@ export function finalizeDaemonPtyEnvironment(
     if (
       upper === 'TOPO_AGENT_HOOK_NODE' ||
       upper === 'TOPO_TERMINAL_HOST_BIN' ||
-      upper === 'ORCA_APP_RESOURCES_PATH'
+      upper === 'TOPO_APP_RESOURCES_PATH'
     ) {
       delete env[key]
     }

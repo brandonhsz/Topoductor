@@ -76,7 +76,7 @@ export function HostRecoveryBlock({
                 )
               : t(
                   'resourceManager.serverNeedsUpdateBody',
-                  'Update Orca on {{host}} to see its resources.',
+                  'Update Topo on {{host}} to see its resources.',
                   { host: HOST_MARK }
                 ),
             host

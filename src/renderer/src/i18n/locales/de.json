@@ -15643,7 +15643,7 @@
           "success": "Erneut mit {{name}} gekoppelt",
           "failed": "Erneute Kopplung fehlgeschlagen",
           "descriptionShareComputer": "{{name}} akzeptiert diesen Computer nicht mehr. Auf {{name}} „Einstellungen → Entfernte Topo-Server → Diesen Computer freigeben“ öffnen, einen Link für eine weitere Topo-Instanz erstellen und hier einfügen.",
-          "accessLinkHelp": "Führe auf einem Server ohne Bildschirm dort `orca pair` aus, um einen Link zu erhalten."
+          "accessLinkHelp": "Führe auf einem Server ohne Bildschirm dort `topo pair` aus, um einen Link zu erhalten."
         },
         "usageCredentialHost": {
           "outdated": "Topo auf {{host}} aktualisieren, um diesen Schlüssel dort zu speichern.",
@@ -21649,13 +21649,6 @@
       "ShortcutKeyCombo": {
         "07eb4985a1": "{{value0}} zweimal drücken"
       },
-      "star": {
-        "nag": {
-          "StarNagToastHost": {
-            "body": "Wenn dir Topo bisher gefällt, hilft ein Stern auf GitHub anderen Entwicklern, die App zu entdecken."
-          }
-        }
-      },
       "nativeChat": {
         "contextMenu": {
           "copy": "Kopieren"
@@ -24051,7 +24044,7 @@
         "openInTopoBrowser": "Im Topo-Browser öffnen",
         "stagedExpired": "Diese Datei ist hier nicht mehr verfügbar. Hänge sie erneut an.",
         "stagedChanged": "Diese Datei wurde während des Ladens geändert. Öffne sie erneut.",
-        "stagedReadFailed": "Orca kann diese Datei nicht lesen. Sie wurde möglicherweise verschoben oder geändert. Hänge sie erneut an."
+        "stagedReadFailed": "Topo kann diese Datei nicht lesen. Sie wurde möglicherweise verschoben oder geändert. Hänge sie erneut an."
       },
       "composerWorkspace": {
         "copyFailed": "Kopieren fehlgeschlagen",
@@ -26374,7 +26367,7 @@
       },
       "statusUnavailable": "Nicht verfügbar",
       "bitbucket": {
-        "updateHostToChange": "Aktualisiere Orca auf {{host}}, um die Bitbucket-Anmeldedaten von hier aus zu ändern.",
+        "updateHostToChange": "Aktualisiere Topo auf {{host}}, um die Bitbucket-Anmeldedaten von hier aus zu ändern.",
         "envSource": "Umgebungsvariablen"
       },
       "hostUnreachable": "{{host}} ist nicht erreichbar."
@@ -28958,7 +28951,7 @@
       "workspacesTitle": "Arbeitsbereiche"
     },
     "serverNeedsUpdateTitle": "{{host}} benötigt ein Update",
-    "serverNeedsUpdateBody": "Aktualisiere Orca auf {{host}}, um die Ressourcen anzuzeigen.",
+    "serverNeedsUpdateBody": "Aktualisiere Topo auf {{host}}, um die Ressourcen anzuzeigen.",
     "ptysLocalOnly": "PTYs zeigt nur {{host}}",
     "cleanupLocalOnly": "Bereinigung zeigt nur {{host}}",
     "showMachine": "{{host}} anzeigen",

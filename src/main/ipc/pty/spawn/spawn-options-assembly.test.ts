@@ -204,11 +204,11 @@ describe('Claude agent-view plugin launch arg ordering', () => {
       vi.spyOn(process, 'getuid').mockReturnValue(1000)
     }
     const pluginDir =
-      '/Users/dev/Library/Application Support/orca/claude-agent-view/843c8369f39e6a9d4c63/orca-agent-view'
+      '/Users/dev/Library/Application Support/topo/claude-agent-view/843c8369f39e6a9d4c63/topo-agent-view'
     const result = await assemble({
       launchCommand:
         "claude '--dangerously-skip-permissions' '--resume' 'session-1' '--fork-session'",
-      env: { ORCA_CLAUDE_AGENT_VIEW_PLUGIN_DIR: pluginDir }
+      env: { TOPO_CLAUDE_AGENT_VIEW_PLUGIN_DIR: pluginDir }
     })
 
     expect(result.spawnOptions.command).toBe(
