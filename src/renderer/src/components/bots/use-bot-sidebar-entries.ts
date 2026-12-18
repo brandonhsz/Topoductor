@@ -1,5 +1,9 @@
 import { botPreviewSignal } from '../../../../shared/bots/bot-collapsed-preview'
-import { botSidebarEntryKey, poppedOutBotEntryKeys } from './bot-sidebar-entry-keys'
+import {
+  botSidebarEntryKey,
+  type getHostKeyedBotSidebarEntries,
+  poppedOutBotEntryKeys
+} from './bot-sidebar-entry-keys'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { getFolderWorkspaceHostIdentity } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import { useBotHomeWorkers, useBotSidebarArrangement } from './use-bot-sidebar-arrangement'
@@ -30,7 +34,7 @@ function botSidebarAsleepIds(
 
 /** Home & worker statuses computed once and shared across sorting and the folded preview. */
 export function useBotSidebarEntries(
-  savedEntries: Parameters<typeof poppedOutBotEntryKeys>[0],
+  savedEntries: ReturnType<typeof getHostKeyedBotSidebarEntries>,
   {
     activeWorkspaceId,
     botWorkspaceId,
@@ -65,5 +69,5 @@ export function useBotSidebarEntries(
     poppedOutEntryKeys,
     { ignoreFilters: tabScoped }
   )
-  return { entries, savedFacts }
+  return { entries, savedFacts, homeWorkers }
 }

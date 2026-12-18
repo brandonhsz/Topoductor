@@ -9,6 +9,7 @@ import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { cn } from '@/lib/class-names'
 import * as group from '../../../../shared/sidebar-list/sections/group-keys'
 import { physicalWorkspaceOf } from '../../../../shared/workspace/identity/person-workspace-key'
+import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import type { SidebarBotsSectionProps } from './SidebarBotsSection'
 import { watchPendingSidebarRename } from '@/components/sidebar/worktree-list/navigation/use-pending-reveal'
 import { selectSidebarCycleOrigin } from '@/components/sidebar/worktree-list/navigation/sidebar-keyboard-cycle-state'
@@ -105,7 +106,7 @@ export function SidebarBotsSectionContent({
   const unresolvedClaims = windowScoped
     ? collectUnresolvedBotWindowClaims(windowClaims, bots, savedEntries)
     : []
-  const { entries, savedFacts } = useBotSidebarEntries(savedEntries, {
+  const { entries, savedFacts, homeWorkers } = useBotSidebarEntries(savedEntries, {
     activeWorkspaceId,
     botWorkspaceId,
     tabScoped
