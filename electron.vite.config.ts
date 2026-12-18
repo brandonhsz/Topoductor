@@ -51,11 +51,6 @@ const TOPO_POSTHOG_WRITE_KEY_LITERAL =
   typeof topoPostHogWriteKey === 'string' && topoPostHogWriteKey.length > 0
     ? JSON.stringify(topoPostHogWriteKey)
     : 'null'
-const topoDiagnosticsTokenUrl = process.env.TOPO_DIAGNOSTICS_TOKEN_URL
-const TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof topoDiagnosticsTokenUrl === 'string' && topoDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(topoDiagnosticsTokenUrl)
-    : 'null'
 const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } = createRequire(
   import.meta.url
 )('./config/dark-build-switches.cjs')
@@ -231,7 +226,6 @@ export const electronViteConfig: UserConfig = {
     define: {
       TOPO_BUILD_IDENTITY: TOPO_BUILD_IDENTITY_LITERAL,
       TOPO_POSTHOG_WRITE_KEY: TOPO_POSTHOG_WRITE_KEY_LITERAL,
-      TOPO_DIAGNOSTICS_TOKEN_URL: TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ...bakedServiceUrlDefines(),
       TOPO_BUILD_COMMIT: TOPO_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES

@@ -640,7 +640,7 @@
 2 src/main/ipc/ssh/ssh-host-server-on-connect-wiring.ts
 2 src/main/ipc/ssh/ssh-target-crud-handlers.ts
 1 src/main/ipc/ssh/ssh.ts
-4 src/main/ipc/topo-uninstall.ts
+1 src/main/ipc/topo-uninstall.ts
 1 src/main/ipc/workspace-cleanup/workspace-cleanup-worktree-listing.ts
 1 src/main/ipc/worktrees.ts
 2 src/main/ipc/worktrees/create/register-worktree-create-handlers.ts
@@ -1317,7 +1317,7 @@
 3 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-decision.ts
 4 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-request.ts
 3 src/main/topod/host-lifecycle/managed-stop/topod-stop-request-listener.ts
-5 src/main/topod/host-lifecycle/topod-lifecycle.ts
+4 src/main/topod/host-lifecycle/topod-lifecycle.ts
 3 src/main/topod/host-runtime/topod-entry.ts
 5 src/main/topod/host-runtime/topod-host-adapters.ts
 2 src/main/topod/host-runtime/topod-runtime-rpc.ts
