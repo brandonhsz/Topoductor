@@ -40,7 +40,7 @@ export function SidebarBotsEmptySection({
     onNewMenuOpenChange(false)
     onImport()
   }
-  const collapseLabel = t('bots.section.collapse', 'Collapse Bots')
+  const collapseLabel = t('bots.section.collapse', 'Collapse Topos')
   return (
     <div
       className={cn(
@@ -51,7 +51,7 @@ export function SidebarBotsEmptySection({
       onFocus={onIntent}
     >
       <SidebarSectionHeader
-        title={t('bots.section.title', 'Bots')}
+        title={t('bots.section.title', 'Topos')}
         sectionId="bots"
         reorderable={reorderable}
         fold={{
