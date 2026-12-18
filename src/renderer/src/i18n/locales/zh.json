@@ -27625,7 +27625,6 @@
       }
     },
     "remoteCodexAddFailed": "无法在 {{value0}} 上添加 Codex 账户。",
-    "remoteScopeAccountsAddHere": "账户保存在 {{value0}} 上。请使用此设备的浏览器完成登录。",
     "rename": {
       "action": "重命名",
       "unsupportedHost": "请更新 {{host}} 上的 Topo 以在那里更改此设置",

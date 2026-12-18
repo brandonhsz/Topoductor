@@ -28364,7 +28364,6 @@
       }
     },
     "remoteCodexAddFailed": "Não foi possível adicionar uma conta do Codex em {{value0}}.",
-    "remoteScopeAccountsAddHere": "As contas são salvas em {{value0}}. Conclua o login pelo navegador deste dispositivo.",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Ainda não é possível voltar a usar a conta padrão do sistema para o Claude no WSL deste host por aqui.",
       "claudeWslLanesNotReset": "As contas Claude do WSL ainda não podem ser redefinidas aqui.",

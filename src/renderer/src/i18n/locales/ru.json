@@ -28882,7 +28882,6 @@
       }
     },
     "remoteCodexAddFailed": "Не удалось добавить учётную запись Codex на {{value0}}.",
-    "remoteScopeAccountsAddHere": "Учётные записи сохраняются на {{value0}}. Завершите вход в браузере этого устройства.",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Вернуть WSL этого сервера к системной учётной записи по умолчанию отсюда пока нельзя.",
       "claudeWslLanesNotReset": "Учётные записи Claude в WSL пока нельзя сбросить отсюда.",

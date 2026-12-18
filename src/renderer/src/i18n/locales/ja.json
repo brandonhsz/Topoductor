@@ -27609,7 +27609,6 @@
       }
     },
     "remoteCodexAddFailed": "{{value0}} に Codex アカウントを追加できませんでした。",
-    "remoteScopeAccountsAddHere": "アカウントは {{value0}} に保存されます。このデバイスのブラウザでログインを完了してください。",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "このホストの WSL レーンをシステムデフォルトに戻す操作は、まだここからは行えません。",
       "claudeWslLanesNotReset": "WSL の Claude アカウントは、まだここからリセットできません。",

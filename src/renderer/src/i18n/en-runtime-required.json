@@ -3401,8 +3401,6 @@
     "mcpServerRemoved": "Topo removed this server. Your next message restarts the chat without it.",
     "noMergeInProgress": "There is no merge in progress.",
     "topoAccountCertificateFailed": "Topo couldn’t verify the sign-in server’s certificate ({{code}}). Check your network or proxy settings.",
-    "topoAccountOrgNotApproved": "This device is managed by your organization. Sign in with an account belonging to an approved organization.",
-    "topoAccountOrgPolicyInvalid": "This device has an invalid organization policy ({{error}}). Contact your IT administrator.",
     "piDialogTooLarge": "Pi requested a dialog that was too large or exceeded the open dialog limit, so Topo cancelled it.",
     "rebaseStateChanged": "Rebase state changed while checking.",
     "skillSourceAntigravityPlugin": "Antigravity plugin {{plugin}}",

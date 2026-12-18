@@ -27668,7 +27668,6 @@
       }
     },
     "remoteCodexAddFailed": "{{value0}}에 Codex 계정을 추가할 수 없습니다.",
-    "remoteScopeAccountsAddHere": "계정은 {{value0}}에 저장됩니다. 이 기기의 브라우저에서 로그인을 완료하세요.",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "이 호스트의 WSL 계정을 시스템 기본값으로 다시 전환하는 작업은 아직 여기에서 할 수 없습니다.",
       "claudeWslLanesNotReset": "WSL Claude 계정은 아직 여기에서 시스템 기본값으로 되돌릴 수 없습니다.",
