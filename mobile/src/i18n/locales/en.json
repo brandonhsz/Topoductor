@@ -1036,8 +1036,6 @@
       "openComputerAccountsHint": "Opens this computer’s accounts"
     },
     "activeAgents": {
-      "heading": "Active",
-      "nothingRunning": "Nothing running",
       "seeAll": "See all agents"
     },
     "bots": {

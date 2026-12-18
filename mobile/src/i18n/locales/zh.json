@@ -2956,8 +2956,6 @@
       "openComputerAccountsHint": "打开此电脑的账户"
     },
     "activeAgents": {
-      "heading": "活跃",
-      "nothingRunning": "没有正在运行的项目",
       "seeAll": "查看所有智能体"
     },
     "bots": {

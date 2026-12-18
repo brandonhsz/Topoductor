@@ -2986,8 +2986,6 @@
       "openComputerAccountsHint": "이 컴퓨터의 계정을 엽니다"
     },
     "activeAgents": {
-      "heading": "활성",
-      "nothingRunning": "실행 중인 항목 없음",
       "seeAll": "모든 에이전트 보기"
     }
   },

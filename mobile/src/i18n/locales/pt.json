@@ -3025,8 +3025,6 @@
       "openComputerAccountsHint": "Abre as contas deste desktop"
     },
     "activeAgents": {
-      "heading": "Ativos",
-      "nothingRunning": "Nada em execução",
       "seeAll": "Ver todos os agentes"
     },
     "bots": {
