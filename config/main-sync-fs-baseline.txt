@@ -549,3 +549,4 @@
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts
 2 src/shared/web-client/bundled-web-client-manifest.ts
 3 src/shared/web-client/bundled-web-client-root.ts
+8 src/main/topod/instance-lock/topod-lock-ended-pid-namespace.ts # one-shot topod start (and the stale-lock reclaim tool): stats the data root and / for their device, reads /proc (self status, then each pid's comm, cmdline, status, owner and ns link) only for a same-boot lock from another PID namespace on a WSL host topod

@@ -299,7 +299,8 @@ describe('bot own-skills turn sync performance contracts (STA-29799)', () => {
       lookAround: {
         botOfLook: () => null,
         botOfTidyUp: () => null,
-        lookTurnIsQuiet: () => false
+        lookTurnIsQuiet: () => false,
+        botOfPreview: () => null
       },
       turnReplied: () => {},
       platform: 'win32'

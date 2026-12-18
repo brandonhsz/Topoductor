@@ -19,13 +19,6 @@ import { buildQuickCreationRequest, type QuickSubmitOptions } from './quick-crea
 import type { PendingSmartGitHubSubmitResolution } from '../linked-work-items/source-selection-decisions'
 import { resolveAgentSessionLaunchRoute } from '@/lib/agent-session/launch/routing/agent-session-launch-plan'
 
-// Startup planning loads on Create; a failed load reports like any create error.
-const loadQuickStartupPlan = () =>
-  loadChunkWithRetry(() => import('./quick-startup-plan'), {
-    reloadKey: 'quick-startup-plan',
-    canRecover: () => false
-  })
-
 export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
   const {
     clearNewWorkspaceDraft,
@@ -166,7 +159,11 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       const structuredLaunch = agentLaunchRoute === 'structured-native-chat'
       const quickPrompt = promptFor(structuredLaunch).prompt
 
-      const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
+      // Startup planning loads on Create; a failed load reports like any create error.
+      const { prepareQuickComposerStartup } = await loadChunkWithRetry(
+        () => import('./quick-startup-plan'),
+        { reloadKey: 'quick-startup-plan', canRecover: () => false }
+      )
       const quickStartup = await prepareQuickComposerStartup({
         agent,
         linkedWorkItem: harness ? null : submitLinkedWorkItem,

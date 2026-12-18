@@ -582,6 +582,7 @@ describe('LarkRouter', () => {
           kind: 'approval',
           title: 'Run shell command',
           openMessageId: 'om_prompt_1',
+          ownerOnly: false,
           options: [{ id: 'allow', label: 'Allow' }]
         }),
         retire: async () => undefined

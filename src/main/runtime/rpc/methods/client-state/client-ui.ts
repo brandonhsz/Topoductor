@@ -270,9 +270,7 @@ export const CLIENT_UI_METHODS = [
       } else if (params.action === 'alwaysTrust') {
         next = withTopoHookRepoAlwaysTrusted(current, params.repoId)
       } else if (params.repoId in current) {
-        const updated = { ...current }
-        delete updated[params.repoId]
-        next = updated
+        next = Object.fromEntries(Object.entries(current).filter(([id]) => id !== params.repoId))
       }
       const persisted =
         next === current

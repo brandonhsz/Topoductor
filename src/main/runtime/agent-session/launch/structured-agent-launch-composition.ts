@@ -3,8 +3,6 @@
 import { toolFreeSession } from '../../../bots/bot-look-around-policy'
 import { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import * as providerRelayFrontPins from '../../../provider-relay/provider-relay-front-pins'
-import type { AgentSessionJournalIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
-import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
 import type { StructuredAgentDefinition } from '../../../native-chat/agent-session-wire/providers/structured-agent-definition'
 import * as nativeChatVisualsDelivery from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { resolveAgentSessionLaunchDirectory } from './agent-session-launch-directory'
@@ -18,7 +16,8 @@ import type {
   StructuredAgentLaunchPartResolver,
   StructuredAgentLaunchReader,
   StructuredAgentLaunchResolver,
-  StructuredAgentLaunchSources
+  StructuredAgentLaunchSources,
+  StructuredLaunchRequest
 } from './structured-agent-launch-composition-types'
 
 export type {
