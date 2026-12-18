@@ -3000,8 +3000,6 @@
       "openComputerAccountsHint": "開啟這台電腦的帳戶"
     },
     "activeAgents": {
-      "heading": "進行中",
-      "nothingRunning": "沒有正在執行的項目",
       "seeAll": "查看所有代理程式"
     },
     "bots": {
