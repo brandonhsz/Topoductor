@@ -94,6 +94,8 @@ function classifyEndpointKind(endpoint: string, tunneled: boolean): ConnectionRo
       return tunneled ? 'ssh-tunnel' : 'loopback'
     case 'tailscale':
       return 'tailscale'
+    // A VPN address is private, as a LAN one is.
+    case 'vpn':
     case 'lan':
       return 'lan'
     case 'public':
