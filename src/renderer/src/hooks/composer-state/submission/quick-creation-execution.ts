@@ -10,7 +10,7 @@ import { settleComposerSubmit } from '@/lib/workspace/creation/composer-submit-c
 import { runBackgroundWorktreeCreation } from '@/lib/workspace/creation/worktree-creation-flow'
 import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
 import { translate } from '@/i18n/i18n'
-import { loadChunkWithRetry } from '@/app-shell/startup/lazy-with-retry'
+import { loadQuickStartupPlan } from './quick-startup-plan-loader'
 import {
   clearComposerMemberBaseBranches,
   getComposerMemberDraft
@@ -159,11 +159,7 @@ export function useQuickCreationExecution(input: QuickCreationExecutionInput) {
       const structuredLaunch = agentLaunchRoute === 'structured-native-chat'
       const quickPrompt = promptFor(structuredLaunch).prompt
 
-      // Startup planning loads on Create; a failed load reports like any create error.
-      const { prepareQuickComposerStartup } = await loadChunkWithRetry(
-        () => import('./quick-startup-plan'),
-        { reloadKey: 'quick-startup-plan', canRecover: () => false }
-      )
+      const { prepareQuickComposerStartup } = await loadQuickStartupPlan()
       const quickStartup = await prepareQuickComposerStartup({
         agent,
         linkedWorkItem: harness ? null : submitLinkedWorkItem,
