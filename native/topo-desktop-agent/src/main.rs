@@ -6,7 +6,7 @@ mod rfb;
 mod service;
 
 use desktop::{DesktopHandle, SasTrigger};
-use std::io::{Read, Write};
+use std::io::{BufRead, Write};
 use std::net::TcpListener;
 use std::process::ExitCode;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -70,11 +70,15 @@ fn open(no_service: bool) -> Result<(), String> {
     if !no_service {
         if let Some(lease) = service::client::open()? {
             emit(&lease.listening);
-            exit_when_stdin_closes();
-            // The lease's pipe keeps the service-side agent alive until Topo closes our stdin.
-            loop {
-                thread::park();
+            // The lease's pipe keeps the service-side agent alive; Topo's control lines ride it.
+            let mut pipe = lease.pipe;
+            for line in std::io::stdin().lock().lines() {
+                let Ok(line) = line else { break };
+                if writeln!(pipe, "{line}").is_err() {
+                    break;
+                }
             }
+            std::process::exit(0);
         }
     }
     let _ = no_service;
@@ -107,13 +111,23 @@ fn serve(mode: &str, sas: Option<SasTrigger>) -> Result<(), String> {
     let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
     let token = rfb::session_token::generate_token()?;
+    let monitors: Vec<serde_json::Value> = desktop
+        .monitors()
+        .iter()
+        .map(|m| {
+            serde_json::json!({
+                "x": m.x, "y": m.y, "width": m.width, "height": m.height, "primary": m.primary,
+            })
+        })
+        .collect();
     emit(&serde_json::json!({
         "type": "listening",
         "port": port,
         "token": token,
         "mode": mode,
+        "monitors": monitors,
     }));
-    exit_when_stdin_closes();
+    follow_control_lines(desktop.clone());
     thread::spawn(|| {
         thread::sleep(ACCEPT_TIMEOUT);
         if !ACCEPTED.load(Ordering::SeqCst) {
@@ -129,12 +143,21 @@ fn serve(mode: &str, sas: Option<SasTrigger>) -> Result<(), String> {
     rfb::server::serve_client(stream, &token, desktop)
 }
 
-/// Topo owns our lifetime through stdin; when it goes away so do we.
-fn exit_when_stdin_closes() {
-    thread::spawn(|| {
-        let mut sink = [0u8; 64];
-        let mut stdin = std::io::stdin();
-        while matches!(stdin.read(&mut sink), Ok(n) if n > 0) {}
+/// Topo owns our lifetime through stdin and steers the view with `view <index>` / `view all` lines.
+fn follow_control_lines(desktop: DesktopHandle) {
+    thread::spawn(move || {
+        for line in std::io::stdin().lock().lines() {
+            let Ok(line) = line else { break };
+            match line.trim().strip_prefix("view ") {
+                Some("all") => desktop.set_view(None),
+                Some(index) => {
+                    if let Ok(index) = index.parse() {
+                        desktop.set_view(Some(index));
+                    }
+                }
+                None => {}
+            }
+        }
         std::process::exit(0);
     });
 }

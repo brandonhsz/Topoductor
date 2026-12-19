@@ -1,15 +1,16 @@
 use super::Frame;
 use std::ffi::c_void;
-use windows::Win32::Foundation::HWND;
+use windows::core::BOOL;
+use windows::Win32::Foundation::{HWND, LPARAM, RECT};
 use windows::Win32::Graphics::Gdi::{
-    BitBlt, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, GetDC, ReleaseDC,
-    SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB, CAPTUREBLT, DIB_RGB_COLORS, HBITMAP, HDC,
-    HGDIOBJ, SRCCOPY,
+    BitBlt, CreateCompatibleDC, CreateDIBSection, DeleteDC, DeleteObject, EnumDisplayMonitors,
+    GetDC, GetMonitorInfoW, ReleaseDC, SelectObject, BITMAPINFO, BITMAPINFOHEADER, BI_RGB,
+    CAPTUREBLT, DIB_RGB_COLORS, HBITMAP, HDC, HGDIOBJ, HMONITOR, MONITORINFO, SRCCOPY,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
     DrawIconEx, GetCursorInfo, GetIconInfo, GetSystemMetrics, CURSORINFO, CURSOR_SHOWING,
-    DI_NORMAL, ICONINFO, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN,
-    SM_YVIRTUALSCREEN,
+    DI_NORMAL, ICONINFO, MONITORINFOF_PRIMARY, SM_CXVIRTUALSCREEN, SM_CYVIRTUALSCREEN,
+    SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -182,4 +183,54 @@ unsafe fn draw_cursor(dc: HDC, screen: VirtualScreen) {
     if !icon.hbmColor.is_invalid() {
         let _ = DeleteObject(icon.hbmColor.into());
     }
+}
+
+/// Monitors left to right, relative to the virtual screen's corner (the captured frame's origin).
+pub fn monitors(screen: VirtualScreen) -> Vec<super::Monitor> {
+    unsafe extern "system" fn collect(
+        monitor: HMONITOR,
+        _dc: HDC,
+        _rect: *mut RECT,
+        found: LPARAM,
+    ) -> BOOL {
+        let mut info = MONITORINFO {
+            cbSize: std::mem::size_of::<MONITORINFO>() as u32,
+            ..Default::default()
+        };
+        // SAFETY: `found` is the &mut Vec passed by `monitors` below, alive for the whole enumeration.
+        let found = unsafe { &mut *(found.0 as *mut Vec<(RECT, bool)>) };
+        // SAFETY: `monitor` comes from the enumeration and `info` has its size set.
+        if unsafe { GetMonitorInfoW(monitor, &mut info) }.as_bool() {
+            found.push((info.rcMonitor, info.dwFlags & MONITORINFOF_PRIMARY != 0));
+        }
+        true.into()
+    }
+    let mut found: Vec<(RECT, bool)> = Vec::new();
+    // SAFETY: the callback only touches `found`, which outlives this call.
+    let _ = unsafe {
+        EnumDisplayMonitors(
+            None,
+            None,
+            Some(collect),
+            LPARAM(&mut found as *mut Vec<(RECT, bool)> as isize),
+        )
+    };
+    let mut list: Vec<super::Monitor> = found
+        .into_iter()
+        .filter_map(|(rect, primary)| {
+            let x = u32::try_from(rect.left - screen.x).ok()?;
+            let y = u32::try_from(rect.top - screen.y).ok()?;
+            let width = u32::try_from(rect.right - rect.left).ok()?;
+            let height = u32::try_from(rect.bottom - rect.top).ok()?;
+            Some(super::Monitor {
+                x,
+                y,
+                width,
+                height,
+                primary,
+            })
+        })
+        .collect();
+    list.sort_by_key(|m| (m.x, m.y));
+    list
 }

@@ -6,7 +6,7 @@ use super::win32_handle::OwnedHandle;
 use super::{PIPE_NAME, SERVICE_NAME};
 use std::ffi::OsString;
 use std::fs::File;
-use std::io::{BufRead, BufReader, Read, Write};
+use std::io::{BufRead, BufReader, Write};
 use std::os::windows::io::FromRawHandle;
 use std::sync::mpsc;
 use std::thread;
@@ -196,9 +196,9 @@ fn serve_caller(pipe: File, exe: &std::path::Path) -> Result<(), String> {
 
     let process_handle = process.0;
     let watcher = thread::spawn(move || watch_sas(process, sas_event));
-    // The caller holds the pipe open for the session's lifetime.
-    let mut sink = [0u8; 64];
-    while matches!(reader.read(&mut sink), Ok(n) if n > 0) {}
+    // The caller holds the pipe open for the session's lifetime; its control lines go to the agent.
+    let mut agent_stdin = agent_stdin;
+    let _ = std::io::copy(&mut reader, &mut agent_stdin);
     drop(agent_stdin);
     // SAFETY: the handle stays open until `watcher` (which owns it) returns.
     unsafe {

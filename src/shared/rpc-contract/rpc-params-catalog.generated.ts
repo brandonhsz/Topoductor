@@ -1008,6 +1008,7 @@ import { ReferenceFind, ReferenceList } from './references/reference-params'
 import {
   RemoteDesktopCloseParams,
   RemoteDesktopStreamParams,
+  RemoteDesktopViewParams,
   RemoteDesktopWriteParams
 } from './remote-desktop-params'
 import { BrowserTarget, ExpectUrlBrowserTarget } from './rpc-param-primitives'
@@ -2552,6 +2553,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'reference.list': ReferenceList,
   'remoteDesktop.close': RemoteDesktopCloseParams,
   'remoteDesktop.stream': RemoteDesktopStreamParams,
+  'remoteDesktop.view': RemoteDesktopViewParams,
   'remoteDesktop.write': RemoteDesktopWriteParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,

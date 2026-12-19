@@ -4,6 +4,7 @@ import { REMOTE_DESKTOP_DEFAULT_VNC_PORT } from '../../../../../shared/remote-de
 import {
   RemoteDesktopCloseParams,
   RemoteDesktopStreamParams,
+  RemoteDesktopViewParams,
   RemoteDesktopWriteParams,
   type RemoteDesktopStreamEvent
 } from '../../../../../shared/rpc-contract/remote-desktop-params'
@@ -17,7 +18,11 @@ import {
 const CONNECT_TIMEOUT_MS = 10_000
 const LOOPBACK = '127.0.0.1'
 
-type StreamSession = { socket: Socket; connectionId: string | undefined }
+type StreamSession = {
+  socket: Socket
+  connectionId: string | undefined
+  lease: DesktopAgentLease | null
+}
 
 export type RemoteDesktopStreamDependencies = {
   connect: (host: string, port: number) => Socket
@@ -99,7 +104,7 @@ export function createRemoteDesktopStreamMethods(
             resolve()
           }
           const onAbort = (): void => runtime.cleanupSubscription(subscriptionId)
-          sessions.set(subscriptionId, { socket, connectionId })
+          sessions.set(subscriptionId, { socket, connectionId, lease })
           runtime.registerSubscriptionCleanup(subscriptionId, () => finish(), connectionId)
           signal?.addEventListener('abort', onAbort, { once: true })
           socket.setNoDelay(true)
@@ -123,7 +128,7 @@ export function createRemoteDesktopStreamMethods(
           send({
             type: 'ready',
             subscriptionId,
-            ...(lease ? { agentMode: lease.mode } : {}),
+            ...(lease ? { agentMode: lease.mode, monitors: lease.monitors } : {}),
             // An older installed service still uses a one-time password; it rides the encrypted channel.
             ...(lease?.auth.kind === 'password'
               ? { credential: { password: lease.auth.password } }
@@ -148,6 +153,25 @@ export function createRemoteDesktopStreamMethods(
         }
         session.socket.write(Buffer.from(params.data, 'base64'))
         return { written: true }
+      }
+    }),
+    defineMethod({
+      name: 'remoteDesktop.view',
+      permission: 'desktop-control',
+      share: 'not-shared',
+      params: RemoteDesktopViewParams,
+      handler: async (params, { connectionId }) => {
+        const session = sessions.get(params.subscriptionId)
+        const monitors = session?.lease?.monitors ?? []
+        if (
+          !session?.lease ||
+          session.connectionId !== connectionId ||
+          (params.monitor !== null && params.monitor >= monitors.length)
+        ) {
+          return { changed: false }
+        }
+        session.lease.setView(params.monitor)
+        return { changed: true }
       }
     }),
     defineMethod({

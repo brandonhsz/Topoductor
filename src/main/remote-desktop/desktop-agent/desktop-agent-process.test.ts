@@ -25,14 +25,27 @@ describe('parseListening', () => {
   it('reads the agent’s port, session token and mode', () => {
     expect(
       parseListening('{"type":"listening","port":5,"token":"abcdef","mode":"system"}')
-    ).toEqual({ port: 5, auth: { kind: 'token', token: 'abcdef' }, mode: 'system' })
+    ).toEqual({ port: 5, auth: { kind: 'token', token: 'abcdef' }, mode: 'system', monitors: [] })
+  })
+
+  it('reads the host’s monitors and drops a malformed list', () => {
+    const monitor = { x: 1920, y: 0, width: 1920, height: 1080, primary: false }
+    expect(
+      parseListening(
+        JSON.stringify({ type: 'listening', port: 5, token: 't', monitors: [monitor] })
+      ).monitors
+    ).toEqual([monitor])
+    expect(
+      parseListening('{"type":"listening","port":5,"token":"t","monitors":[{"x":"0"}]}').monitors
+    ).toEqual([])
   })
 
   it('still reads the VNC password of agents before 0.2.0', () => {
     expect(parseListening('{"type":"listening","port":5,"password":"abcdefgh"}')).toEqual({
       port: 5,
       auth: { kind: 'password', password: 'abcdefgh' },
-      mode: 'user'
+      mode: 'user',
+      monitors: []
     })
   })
 
@@ -59,6 +72,12 @@ describe('openDesktopAgent', () => {
       expect.objectContaining({ program: '/bin/agent', args: ['open'] })
     )
     expect(lease).toMatchObject({ port: 4242, auth: { kind: 'token', token: 'tk' }, mode: 'user' })
+
+    const written: string[] = []
+    child.stdin.on('data', (chunk: Buffer) => written.push(chunk.toString()))
+    lease.setView(1)
+    lease.setView(null)
+    await vi.waitFor(() => expect(written.join('')).toBe('view 1\nview all\n'))
 
     const ended = vi.fn()
     child.stdin.on('finish', ended)

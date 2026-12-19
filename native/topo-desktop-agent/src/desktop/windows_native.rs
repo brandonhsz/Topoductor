@@ -1,7 +1,7 @@
-use super::windows_capture::{virtual_screen, GdiCapture};
+use super::windows_capture::{monitors, virtual_screen, GdiCapture};
 use super::windows_desktop_switch::InputDesktopFollower;
 use super::windows_input::WindowsInput;
-use super::{Desktop, Frame, InputEvent, SasTrigger};
+use super::{Desktop, Frame, InputEvent, Monitor, SasTrigger};
 use windows::Win32::UI::HiDpi::{
     SetProcessDpiAwarenessContext, DPI_AWARENESS_CONTEXT_PER_MONITOR_AWARE_V2,
 };
@@ -36,6 +36,16 @@ impl Desktop for WindowsDesktop {
     fn capture(&mut self) -> Result<Frame, String> {
         self.follow();
         self.capture.capture()
+    }
+
+    fn monitors(&mut self) -> Vec<Monitor> {
+        let list = monitors(virtual_screen());
+        // One screen is the whole frame already.
+        if list.len() > 1 {
+            list
+        } else {
+            Vec::new()
+        }
     }
 
     fn input(&mut self, event: InputEvent) {

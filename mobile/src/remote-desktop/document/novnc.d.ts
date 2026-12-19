@@ -26,5 +26,7 @@ declare module '@novnc/novnc' {
     disconnect(): void
     sendCredentials(credentials: RfbCredentials): void
     sendKey(keysym: number, code: string | null, down?: boolean): void
+    /** Internal in noVNC 1.7 (no public pointer API): a PointerEvent at scaled-canvas coordinates. */
+    _sendMouse(x: number, y: number, mask: number): void
   }
 }

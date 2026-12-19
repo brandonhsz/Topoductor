@@ -63,7 +63,7 @@ function setup(connectOutcome: 'connect' | 'refuse' = 'connect', agent: AgentOut
     }
     return agent?.lease ?? null
   })
-  const [stream, write, close] = createRemoteDesktopStreamMethods({ connect, openLocalAgent })
+  const [stream, write, view, close] = createRemoteDesktopStreamMethods({ connect, openLocalAgent })
   const runtime = fakeRuntime()
   const events: unknown[] = []
   const ctx = (connectionId: string): RpcContext =>
@@ -72,7 +72,7 @@ function setup(connectOutcome: 'connect' | 'refuse' = 'connect', agent: AgentOut
   const done = stream.handler({}, ctx('conn-a'), (event) => {
     events.push(event)
   })
-  return { socket, connect, openLocalAgent, write, close, runtime, events, ctx, done }
+  return { socket, connect, openLocalAgent, write, view, close, runtime, events, ctx, done }
 }
 
 async function readySubscription(events: unknown[]): Promise<string> {
@@ -86,6 +86,15 @@ async function readySubscription(events: unknown[]): Promise<string> {
     throw new Error('ready frame carried no subscription id')
   }
   return subscriptionId
+}
+
+const MONITORS = [
+  { x: 0, y: 0, width: 1920, height: 1080, primary: true },
+  { x: 1920, y: 0, width: 1920, height: 1080, primary: false }
+]
+
+function agentLease(auth: DesktopAgentLease['auth'], mode: DesktopAgentLease['mode']) {
+  return { port: 61234, auth, mode, monitors: MONITORS, setView: vi.fn(), close: vi.fn() }
 }
 
 describe('remoteDesktop.stream', () => {
@@ -153,7 +162,7 @@ describe('remoteDesktop.stream', () => {
 
   it('serves the screen through Topo’s agent, proving the socket with its token first', async () => {
     const auth = { kind: 'token' as const, token: 'a'.repeat(32) }
-    const lease = { port: 61234, auth, mode: 'system' as const, close: vi.fn() }
+    const lease = agentLease(auth, 'system')
     const { socket, connect, events } = setup('connect', { lease })
     await readySubscription(events)
     expect(connect).toHaveBeenCalledWith('127.0.0.1', 61234)
@@ -165,9 +174,32 @@ describe('remoteDesktop.stream', () => {
     expect(lease.close).toHaveBeenCalled()
   })
 
+  it('lists the host’s monitors and lets only the session’s owner switch between them', async () => {
+    const lease = agentLease({ kind: 'token', token: 'a'.repeat(32) }, 'user')
+    const { view, events, ctx } = setup('connect', { lease })
+    const subscriptionId = await readySubscription(events)
+    expect(events[0]).toMatchObject({ monitors: MONITORS })
+
+    expect(await view.handler({ subscriptionId, monitor: 1 }, ctx('conn-a'))).toEqual({
+      changed: true
+    })
+    expect(await view.handler({ subscriptionId, monitor: null }, ctx('conn-a'))).toEqual({
+      changed: true
+    })
+    expect(lease.setView.mock.calls).toEqual([[1], [null]])
+
+    expect(await view.handler({ subscriptionId, monitor: 2 }, ctx('conn-a'))).toEqual({
+      changed: false
+    })
+    expect(await view.handler({ subscriptionId, monitor: 0 }, ctx('conn-b'))).toEqual({
+      changed: false
+    })
+    expect(lease.setView).toHaveBeenCalledTimes(2)
+  })
+
   it('hands the client the one-time password of an agent from an older installed service', async () => {
     const auth = { kind: 'password' as const, password: 'Pw8chars' }
-    const lease = { port: 61234, auth, mode: 'system' as const, close: vi.fn() }
+    const lease = agentLease(auth, 'system')
     const { socket, events } = setup('connect', { lease })
     await readySubscription(events)
     expect(socket.written).toEqual([])
@@ -177,7 +209,7 @@ describe('remoteDesktop.stream', () => {
 
   it('uses an explicit port without starting the agent', async () => {
     const auth = { kind: 'token' as const, token: 'a'.repeat(32) }
-    const lease = { port: 61234, auth, mode: 'user' as const, close: vi.fn() }
+    const lease = agentLease(auth, 'user')
     const socket = new FakeSocket()
     const connect = vi.fn(() => {
       queueMicrotask(() => socket.emit('connect'))

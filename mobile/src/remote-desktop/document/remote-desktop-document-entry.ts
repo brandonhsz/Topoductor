@@ -4,6 +4,7 @@ import type {
   RemoteDesktopDocumentEvent,
   RemoteDesktopSpecialKey
 } from '../remote-desktop-webview-protocol'
+import { createTrackpad } from './remote-desktop-trackpad'
 
 // Runs inside the native WebView: noVNC draws here; bytes and credentials travel through native.
 
@@ -156,6 +157,7 @@ function requireElement<T extends HTMLElement>(id: string, type: new () => T): T
 
 const screen = requireElement('screen', HTMLDivElement)
 const keyboard = requireElement('keyboard', HTMLTextAreaElement)
+const trackpad = createTrackpad(screen, () => live?.rfb ?? null)
 
 function eventDetail(event: Event): object | null {
   if (!(event instanceof CustomEvent)) {
@@ -193,9 +195,11 @@ function start(): void {
   })
   rfb.addEventListener('connect', () => {
     if (live === session) {
+      trackpad.reset()
       post({ type: 'connected' })
     }
   })
+
   rfb.addEventListener('disconnect', () => {
     if (live !== session) {
       return
@@ -298,6 +302,9 @@ function handle(command: RemoteDesktopDocumentCommand): void {
       return
     case 'key':
       sendSpecialKey(command.key)
+      return
+    case 'pointerMode':
+      trackpad.setMode(command.mode)
       return
     case 'stop':
       stop()
