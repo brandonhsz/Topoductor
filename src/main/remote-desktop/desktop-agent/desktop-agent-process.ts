@@ -1,9 +1,12 @@
 import type { ChildProcess } from 'node:child_process'
 import { spawnProcess } from '@topo/process-host'
 import type { ProcessSpec } from '@topo/process-host/process-spec'
+import type { RemoteDesktopMonitor } from '../../../shared/rpc-contract/remote-desktop-params'
 import { constants as fsConstants } from 'node:fs'
 import { access } from 'node:fs/promises'
 import { createInterface } from 'node:readline'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import { currentWorkerEntryLayout } from '../../worker-threads/worker-thread-entry-path'
 import { rustHelperBinaryCandidates } from '../../native-binaries/rust-helper-binary-candidates'
 
@@ -27,6 +30,10 @@ export type DesktopAgentLease = {
   port: number
   auth: DesktopAgentAuth
   mode: DesktopAgentMode
+  /** Empty when the host has one screen or the agent predates monitor views. */
+  monitors: RemoteDesktopMonitor[]
+  /** Shows one monitor by index, or every monitor with null. */
+  setView: (monitor: number | null) => void
   close: () => void
 }
 
@@ -64,6 +71,11 @@ export function openDesktopAgent(
   spawnAgent: DesktopAgentSpawner = spawnProcess
 ): Promise<DesktopAgentLease> {
   const child = spawnAgent({ program: binary, args: ['open'], stdio: ['pipe', 'pipe', 'ignore'] })
+  const setView = (monitor: number | null): void => {
+    if (child.stdin && !child.stdin.writableEnded) {
+      child.stdin.write(`view ${monitor === null ? 'all' : monitor}\n`)
+    }
+  }
   const close = (): void => {
     child.stdin?.end()
     // The agent exits on stdin EOF; this only covers a wedged one.
@@ -72,7 +84,7 @@ export function openDesktopAgent(
   return readFirstLine(child, START_TIMEOUT_MS, signal).then(
     (line) => {
       try {
-        return { ...parseListening(line), close }
+        return { ...parseListening(line), setView, close }
       } catch (error) {
         close()
         throw error
@@ -118,7 +130,7 @@ export function parseServiceStatus(value: Record<string, unknown>): DesktopAgent
   }
 }
 
-export function parseListening(line: string): Omit<DesktopAgentLease, 'close'> {
+export function parseListening(line: string): Omit<DesktopAgentLease, 'setView' | 'close'> {
   const value = parseAgentReply(line)
   const auth: DesktopAgentAuth | null =
     typeof value.token === 'string'
@@ -129,7 +141,29 @@ export function parseListening(line: string): Omit<DesktopAgentLease, 'close'> {
   if (value.type !== 'listening' || typeof value.port !== 'number' || !auth) {
     throw new Error(UNREADABLE_REPLY)
   }
-  return { port: value.port, auth, mode: value.mode === 'system' ? 'system' : 'user' }
+  return {
+    port: value.port,
+    auth,
+    mode: value.mode === 'system' ? 'system' : 'user',
+    monitors: parseMonitors(value.monitors)
+  }
+}
+
+const MonitorListSchema = lazyZodSchema(() =>
+  z.array(
+    z.object({
+      x: z.number().int(),
+      y: z.number().int(),
+      width: z.number().int().positive(),
+      height: z.number().int().positive(),
+      primary: z.boolean().catch(false)
+    })
+  )
+)
+
+function parseMonitors(value: unknown): RemoteDesktopMonitor[] {
+  const parsed = MonitorListSchema.safeParse(value)
+  return parsed.success ? parsed.data : []
 }
 
 /** One JSON line from the agent; `{type: 'error'}` replies become thrown errors. */

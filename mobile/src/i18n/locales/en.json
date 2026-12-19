@@ -10324,6 +10324,17 @@
       "right": "Right arrow",
       "ctrlAltDel": "Ctrl+Alt+Del",
       "ctrlAltDelLabel": "Send Control Alt Delete"
+    },
+    "pointer": {
+      "trackpad": "Trackpad",
+      "touch": "Touch",
+      "trackpadLabel": "Trackpad mode"
+    },
+    "monitors": {
+      "all": "All screens",
+      "allLabel": "Show all screens",
+      "one": "Screen {{number}}",
+      "oneLabel": "Show screen {{number}}"
     }
   },
   "pairing": {

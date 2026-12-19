@@ -708,6 +708,7 @@
     "pairing.approvals.setPolicy",
     "remoteDesktop.close",
     "remoteDesktop.stream",
+    "remoteDesktop.view",
     "remoteDesktop.write",
     "accounts.addClaudeFromConfigDir",
     "accounts.addCodexFromHome",
