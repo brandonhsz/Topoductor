@@ -105,6 +105,7 @@ function wslHostAgentEntries(
 }
 
 type Added = {
+  wslWorkspaces?: { hostId: MobileRelayHost['hostId']; rows: readonly Worktree[] }[]
   agents: HomeAgentEntry[]
   relayedRows: HomeRelayedHostRows[]
   totalWorktrees: number
@@ -179,6 +180,10 @@ export function withWslHostAgents(
     // After the WSL move the host owns the desktop's projects, so its card must count them too.
     // Bot homes are listed as bots, so like the desktop's own count this leaves them out.
     const listed = hostRows.filter((row) => row.isArchived !== true && row.botHome !== true)
+    if (info.rows && listed.length) {
+      sum.wslWorkspaces ??= []
+      sum.wslWorkspaces.push({ hostId: host.hostId, rows: listed })
+    }
     sum.totalWorktrees += listed.length
     sum.activeCount += listed.filter(isWorktreeActive).length
   }

@@ -83,16 +83,25 @@ function reconcileCurrentArtifactCloudCleanup(
   completeArtifactCloudCleanupIfCommitted(profileId, userDataPath, currentCloud)
 }
 
-export function createCloudLinkedTopoProfileRecord(
+export async function createCloudLinkedTopoProfileRecord(
   cloud: TopoProfileCloudSummary,
   args: { name?: string; capabilities?: TopoCloudCapabilities },
-  userDataPath: string
-): CreateCloudLinkedTopoProfileRecordResult {
+  userDataPath: string,
+  saveSession: (profileId: string) => void,
+  initialize?: (profileId: string) => void | Promise<void>
+): Promise<CreateCloudLinkedTopoProfileRecordResult> {
+  const id = `cloud-${randomUUID()}`
+  // The cloud already issued this profile, so a local setup failure must not discard it.
+  let initializationFailure: { error: unknown } | undefined
+  try {
+    await initialize?.(id)
+  } catch (error) {
+    initializationFailure = { error }
+  }
   const index = loadOrCreateProfileIndex(userDataPath)
   const now = Date.now()
   const fallbackName = cloud.activeOrgName ?? cloud.displayName ?? cloud.email
   const name = sanitizeProfileName(args.name, fallbackName)
-  const id = `cloud-${randomUUID()}`
   const profile: TopoProfileSummary = {
     id,
     name,
@@ -113,6 +122,10 @@ export function createCloudLinkedTopoProfileRecord(
   }
   mkdirSync(getTopoProfileDirectory(profile.id, userDataPath), { recursive: true })
   writeProfileIndex(getTopoProfileIndexPath(userDataPath), nextIndex)
+  saveSession(id)
+  if (initializationFailure) {
+    throw initializationFailure.error
+  }
   return {
     activeProfileId: nextIndex.activeProfileId,
     profiles: nextIndex.profiles,

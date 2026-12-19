@@ -4299,7 +4299,8 @@
       "securing": "Güvenlik sağlanıyor"
     },
     "routeScreen": {
-      "openingWorkspace": "Çalışma alanı açılıyor"
+      "openingWorkspace": "Çalışma alanı açılıyor",
+      "openingItem": "Öğe açılıyor"
     },
     "sheets": {
       "browser": "Tarayıcı",
@@ -9595,16 +9596,10 @@
       "actions": "{{title}} için işlemler",
       "workers_one": "{{count}} alt ajan",
       "workers_other": "{{count}} alt ajan",
-      "noMatches": "“{{query}}” ile eşleşen ajan yok",
-      "emptyTitle": "Çalışan ajan yok",
-      "emptyBody": "Herhangi bir çalışma alanında başlattığınız ajan burada görünür.",
       "unread": "Okunmadı",
       "hideWorkers": "Gizle: {{workers}}",
       "showWorkers": "Göster: {{workers}}",
-      "pairComputer": "Ajanlarını burada görmek için bir bilgisayar eşleştirin.",
       "noComputerTitle": "Bağlı bilgisayar yok",
-      "noComputerBody": "Bir bilgisayar bağlandığında ajanları burada görünür.",
-      "loading": "Ajanlar yükleniyor…",
       "showMore": "{{shown}} tane daha göster",
       "remaining": "{{left}} kaldı",
       "showMoreWorkspaces_one": "{{count}} çalışma alanı daha göster",
@@ -9614,7 +9609,13 @@
       "showMoreAgents_one": "{{count}} ajan daha göster",
       "showMoreAgents_other": "{{count}} ajan daha göster",
       "showMoreComputers_one": "{{count}} bilgisayar daha göster",
-      "showMoreComputers_other": "{{count}} bilgisayar daha göster"
+      "showMoreComputers_other": "{{count}} bilgisayar daha göster",
+      "noMatches": "“{{query}}” ile eşleşen ajan yok",
+      "emptyTitle": "Çalışan ajan yok",
+      "pairComputer": "Ajanlarını burada görmek için bir bilgisayar eşleştirin.",
+      "loading": "Ajanlar yükleniyor…",
+      "noComputerBody": "Bir bilgisayar bağlandığında ajanları burada görünür.",
+      "emptyBody": "Herhangi bir çalışma alanında başlattığınız ajan burada görünür."
     },
     "actions": {
       "offlineHint": "Ajanın çalıştığı bilgisayar çevrimdışı.",
@@ -9641,9 +9642,6 @@
       "markAllRead": "Tümünü okundu işaretle",
       "clearFinished": "Tamamlananları temizle",
       "more": "Daha fazla"
-    },
-    "search": {
-      "placeholder": "Ajanlarda ara"
     },
     "sections": {
       "needsYou": "Sizi bekliyor",
@@ -9927,5 +9925,8 @@
     "claudeUnrenderableContent": "Claude, Topo’nın henüz görüntüleyemediği içerik gönderdi",
     "commandNotStarted": "Komut henüz başlamadı.",
     "piDialogTooLarge": "Pi çok büyük veya açık iletişim kutusu sınırını aşan bir iletişim kutusu istedi, bu nedenle Topo bunu iptal etti."
+  },
+  "homeSessions": {
+    "search": "Oturumlarda ara"
   }
 }

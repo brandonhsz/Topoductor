@@ -4301,7 +4301,8 @@
       "securing": "正在建立安全连接"
     },
     "routeScreen": {
-      "openingWorkspace": "正在打开工作区"
+      "openingWorkspace": "正在打开工作区",
+      "openingItem": "正在打开项目"
     },
     "sheets": {
       "browser": "浏览器",
@@ -9575,16 +9576,10 @@
       "actions": "{{title}} 的操作",
       "workers_one": "{{count}} 个工作者",
       "workers_other": "{{count}} 个工作者",
-      "noMatches": "没有与“{{query}}”匹配的智能体",
-      "emptyTitle": "没有正在运行的智能体",
-      "emptyBody": "在任意工作区中启动智能体，它就会显示在这里",
       "unread": "未读",
       "hideWorkers": "隐藏 {{workers}}",
       "showWorkers": "显示 {{workers}}",
-      "pairComputer": "配对电脑后，即可在这里查看它的智能体",
       "noComputerTitle": "未连接电脑",
-      "noComputerBody": "连接电脑后，智能体会显示在这里",
-      "loading": "正在加载智能体…",
       "showMore": "再显示 {{shown}} 条",
       "remaining": "剩余 {{left}} 条",
       "showMoreWorkspaces_one": "再显示 {{count}} 个工作区",
@@ -9594,7 +9589,13 @@
       "showMoreAgents_one": "再显示 {{count}} 个智能体",
       "showMoreAgents_other": "再显示 {{count}} 个智能体",
       "showMoreComputers_one": "再显示 {{count}} 台电脑",
-      "showMoreComputers_other": "再显示 {{count}} 台电脑"
+      "showMoreComputers_other": "再显示 {{count}} 台电脑",
+      "noMatches": "没有与“{{query}}”匹配的智能体",
+      "emptyTitle": "没有正在运行的智能体",
+      "pairComputer": "配对电脑后，即可在这里查看它的智能体",
+      "loading": "正在加载智能体…",
+      "noComputerBody": "连接电脑后，智能体会显示在这里",
+      "emptyBody": "在任意工作区中启动智能体，它就会显示在这里"
     },
     "actions": {
       "offlineHint": "它所在的桌面已离线",
@@ -9621,9 +9622,6 @@
       "markAllRead": "全部标记为已读",
       "clearFinished": "清除已完成",
       "more": "更多"
-    },
-    "search": {
-      "placeholder": "搜索智能体"
     },
     "sections": {
       "needsYou": "需要你",
@@ -9923,5 +9921,8 @@
     "claudeUnrenderableContent": "Claude 发送了 Topo 暂无法显示的内容",
     "commandNotStarted": "命令尚未开始。",
     "piDialogTooLarge": "Pi 请求的对话框过大或超出了同时打开的对话框数量限制，因此 Topo 已将其取消。"
+  },
+  "homeSessions": {
+    "search": "搜索会话"
   }
 }

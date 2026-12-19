@@ -1731,7 +1731,7 @@
         }
       },
       "about": {
-        "title": "Topo-Updates",
+        "title": "Updates",
         "version": "Topo {{version}}"
       },
       "confirmations": {
@@ -1787,6 +1787,7 @@
           "indentation": "Einrückung",
           "long_lines": "lange Zeilen",
           "about": "über",
+          "topoUpdates": "Topo-Updates",
           "aboutTitle": "Info",
           "nest": "verschachteln",
           "nonTopo": "Nicht-Topo",
@@ -22690,8 +22691,6 @@
       },
       "agentSurface": {
         "chat": {
-          "shortLabel": "Chat",
-          "shortDescription": "Formatierte Nachrichten und Diffs",
           "label": "Chat-Oberfläche",
           "description": "Agenten antworten in einem Chat mit formatierten Nachrichten und Diffs.",
           "recommended": "Empfohlen",
@@ -22699,7 +22698,6 @@
           "noneDetected": "Keiner deiner erkannten Agenten funktioniert in der Chat-Oberfläche."
         },
         "terminal": {
-          "shortDescription": "Die eigene CLI jedes Agenten",
           "label": "Terminal",
           "description": "Die eigene CLI jedes Agenten, genau so, wie sie ausgeliefert wird. Funktioniert mit jedem CLI-Agenten."
         },
@@ -34199,7 +34197,12 @@
         "qrGeneric": "Verbindung zu {{service}} fehlgeschlagen.",
         "appAlreadyLinkedHost": "Diese {{service}}-App ist bereits auf {{host}} verbunden. Trenne sie dort oder verwende eine separate App.",
         "appAlreadyLinkedLocal": "Diese {{service}}-App ist bereits auf diesem Computer verbunden. Trenne sie zuerst oder verwende eine separate App.",
-        "appAlreadyLinked": "Diese {{service}}-App ist bereits auf einem anderen Computer verbunden. Trenne sie dort oder verwende eine separate App."
+        "appAlreadyLinked": "Diese {{service}}-App ist bereits auf einem anderen Computer verbunden. Trenne sie dort oder verwende eine separate App.",
+        "manualGeneric": "Verbindung zu {{service}} fehlgeschlagen. Versuche es erneut.",
+        "apiRefused": "{{service}} hat die Verbindung abgelehnt: {{reason}}",
+        "platformPolicy": "{{service}} hat diese App blockiert (Plattformrichtlinie).",
+        "botFeatureDisabled": "Aktiviere die Bot-Funktion für diese App in der {{service}} Developer Console.",
+        "network": "{{service}} konnte nicht erreicht werden (Netzwerk oder Proxy)."
       },
       "whoCanAsk": {
         "peopleIn": "Personen in {{org}}",

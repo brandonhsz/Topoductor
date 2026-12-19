@@ -4305,7 +4305,8 @@
       "securing": "Verbindung wird abgesichert"
     },
     "routeScreen": {
-      "openingWorkspace": "Arbeitsbereich wird geöffnet"
+      "openingWorkspace": "Arbeitsbereich wird geöffnet",
+      "openingItem": "Element wird geöffnet"
     },
     "sheets": {
       "browser": "Browser",
@@ -6979,16 +6980,10 @@
       "actions": "Aktionen für {{title}}",
       "workers_one": "{{count}} Worker",
       "workers_other": "{{count}} Worker",
-      "noMatches": "Keine Agenten zu „{{query}}“ gefunden",
-      "emptyTitle": "Keine laufenden Agenten",
-      "emptyBody": "Ein in einem beliebigen Arbeitsbereich gestarteter Agent erscheint hier.",
       "unread": "Ungelesen",
       "hideWorkers": "{{workers}} ausblenden",
       "showWorkers": "{{workers}} anzeigen",
-      "pairComputer": "Einen Computer koppeln, um seine Agenten hier zu sehen.",
       "noComputerTitle": "Kein Computer verbunden",
-      "noComputerBody": "Agenten erscheinen hier, sobald ein Computer verbunden ist.",
-      "loading": "Agenten werden geladen…",
       "showMore": "{{shown}} weitere anzeigen",
       "remaining": "{{left}} verbleibend",
       "showMoreWorkspaces_one": "{{count}} weiteren Arbeitsbereich anzeigen",
@@ -6998,7 +6993,13 @@
       "showMoreAgents_one": "{{count}} weiteren Agenten anzeigen",
       "showMoreAgents_other": "{{count}} weitere Agenten anzeigen",
       "showMoreComputers_one": "{{count}} weiteren Computer anzeigen",
-      "showMoreComputers_other": "{{count}} weitere Computer anzeigen"
+      "showMoreComputers_other": "{{count}} weitere Computer anzeigen",
+      "noMatches": "Keine Agenten zu „{{query}}“ gefunden",
+      "emptyTitle": "Keine laufenden Agenten",
+      "pairComputer": "Einen Computer koppeln, um seine Agenten hier zu sehen.",
+      "loading": "Agenten werden geladen…",
+      "noComputerBody": "Agenten erscheinen hier, sobald ein Computer verbunden ist.",
+      "emptyBody": "Ein in einem beliebigen Arbeitsbereich gestarteter Agent erscheint hier."
     },
     "actions": {
       "offlineHint": "Der zugehörige Desktop ist offline.",
@@ -7025,9 +7026,6 @@
       "markAllRead": "Alle als gelesen markieren",
       "clearFinished": "Erledigte entfernen",
       "more": "Mehr"
-    },
-    "search": {
-      "placeholder": "Agenten suchen"
     },
     "sections": {
       "needsYou": "Benötigt dich",
@@ -9949,5 +9947,8 @@
     "summary": "Repos {{repos}} · Änderungen {{files}}",
     "unavailable": "Keine Checkouts verfügbar",
     "clean": "Keine Änderungen"
+  },
+  "homeSessions": {
+    "search": "Sitzungen suchen"
   }
 }

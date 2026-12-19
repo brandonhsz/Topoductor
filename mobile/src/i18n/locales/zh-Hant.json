@@ -4363,7 +4363,8 @@
       "securing": "建立安全連線中"
     },
     "routeScreen": {
-      "openingWorkspace": "正在開啟工作區"
+      "openingWorkspace": "正在開啟工作區",
+      "openingItem": "正在開啟項目"
     },
     "sheets": {
       "browser": "瀏覽器",
@@ -7170,16 +7171,10 @@
       "actions": "{{title}} 的操作",
       "workers_one": "{{count}} 個工作者",
       "workers_other": "{{count}} 個工作者",
-      "noMatches": "沒有符合「{{query}}」的代理程式",
-      "emptyTitle": "沒有執行中的代理程式",
-      "emptyBody": "在任一工作區啟動代理程式，就會顯示在這裡。",
       "unread": "未讀",
       "hideWorkers": "隱藏 {{workers}}",
       "showWorkers": "顯示 {{workers}}",
-      "pairComputer": "請先配對電腦，才能在這裡查看其代理程式。",
       "noComputerTitle": "沒有已連線的電腦",
-      "noComputerBody": "電腦連線後，代理程式就會顯示在這裡。",
-      "loading": "正在載入代理程式…",
       "showMore": "再顯示 {{shown}} 筆",
       "remaining": "剩餘 {{left}} 筆",
       "showMoreWorkspaces_one": "再顯示 {{count}} 個工作區",
@@ -7189,7 +7184,13 @@
       "showMoreAgents_one": "再顯示 {{count}} 個代理程式",
       "showMoreAgents_other": "再顯示 {{count}} 個代理程式",
       "showMoreComputers_one": "再顯示 {{count}} 台電腦",
-      "showMoreComputers_other": "再顯示 {{count}} 台電腦"
+      "showMoreComputers_other": "再顯示 {{count}} 台電腦",
+      "noMatches": "沒有符合「{{query}}」的代理程式",
+      "emptyTitle": "沒有執行中的代理程式",
+      "pairComputer": "請先配對電腦，才能在這裡查看其代理程式。",
+      "loading": "正在載入代理程式…",
+      "noComputerBody": "電腦連線後，代理程式就會顯示在這裡。",
+      "emptyBody": "在任一工作區啟動代理程式，就會顯示在這裡。"
     },
     "actions": {
       "offlineHint": "所在電腦已離線。",
@@ -7216,9 +7217,6 @@
       "markAllRead": "標記全部已讀",
       "clearFinished": "清除已完成",
       "more": "更多"
-    },
-    "search": {
-      "placeholder": "搜尋代理程式"
     },
     "sections": {
       "needsYou": "需要你",
@@ -10150,5 +10148,8 @@
     "summary": "{{repos}} 個存放庫 · {{files}} 項變更",
     "unavailable": "沒有已檢出的存放庫",
     "clean": "沒有變更"
+  },
+  "homeSessions": {
+    "search": "搜尋工作階段"
   }
 }

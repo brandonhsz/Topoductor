@@ -1,5 +1,7 @@
 /** C4 recovery uses bounded relaunch backoff, then census before publishing terminal verdicts. Recovery is never a user action, so it needs a confirmed-running distro and never boots one (E9). */
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
+import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
+import { wslConnectFailureStatus } from './wsl-topod-connection-errors'
 import {
   TopodManagedIdentityError,
   TopodManagedPairingRejectedError
@@ -112,14 +114,17 @@ export async function recoverWslTopod(
       if (!context.current()) {
         return null
       }
-      // Provably final (unsupported distro, changed account, sealed refusals); an unclassified `foreign` answer may be a restart, so it backs off.
+      // Provably final (unsupported distro, changed account, sealed refusals, a launch check that
+      // won't clear by itself); an unclassified `foreign` answer may be a restart, so it backs off.
       if (
+        topodLaunchBlockedCause(error)?.retry === false ||
         error instanceof TopodHostUnsupportedError ||
         error instanceof TopodManagedPairingRejectedError ||
         (error instanceof TopodManagedIdentityError &&
           (error.sealed || error.kind === 'replaced-server'))
       ) {
-        context.publish({ state: 'failed', reason: error.message, terminals })
+        // A deferred update keeps its Update/Force hints.
+        context.publish({ ...wslConnectFailureStatus(error), terminals })
         return null
       }
     } finally {

@@ -2,16 +2,21 @@
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
+import { gateTransportOnBackgroundStops } from './wsl-topod-background-stop-fences'
 import { pinnedWslHostLinuxUser } from './wsl-topod-host-user'
 import { topodPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-topod-conflict'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { TOPOD_BUN_RUNTIME_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 
 const USER_MARKER = '__TOPO_WSL_USER__ '
 const KEY_MARKER = '__TOPO_WSL_KEY__ '
 const PEER_MARKER = '__TOPO_WSL_PEER__ '
 // Every managed topod's argv names its entry this way; the probe's own argv runs as this account.
 const TOPOD_ARGV = '/topod.js --json --bind '
+// The runtime names the slot guard accepts for a server. A wrapper such as `su nobody -c "node …"`
+// carries the same entry in its argv under its own (often root) uid, so only the runtime names the owner.
+const TOPOD_RUNTIMES = `node | node[0-9.]* | nodejs | bun | bun[0-9.]* | ${TOPOD_BUN_RUNTIME_FILENAME} | electron`
 
 /** Test seams: where the probe reads the process list, and the /proc it falls back to. */
 type FactsSources = { processes: string; procRoot: string }
@@ -41,7 +46,20 @@ export function wslAccountFactsCommand(sources: Partial<FactsSources> = {}): str
     // Builtins only: minimal distros ship no awk (#65477).
     `_topo_peer=$(${sources.processes ?? PROCESSES} | while read -r _topo_uid _topo_args; do`,
     `[ "$_topo_uid" != "$_topo_me" ] || continue;`,
-    `case "$_topo_uid $_topo_args" in (*${quotePosixShell(TOPOD_ARGV)}*) printf %s "$_topo_uid"; break;; esac; done);`,
+    `case "$_topo_args" in (*${quotePosixShell(TOPOD_ARGV)}*) ;; (*) continue;; esac;`,
+    // As the slot guard reads a server's argv: the runtime is everything before the entry's
+    // absolute path, less trailing runtime --flags. A wrapper (`su … -c`, `sh -c`) is no runtime.
+    `_topo_rt=\${_topo_args%%${quotePosixShell(TOPOD_ARGV)}*}; _topo_rt=\${_topo_rt% /*};`,
+    'while :; do case "$_topo_rt" in (*" --"*) _topo_t=${_topo_rt##* };',
+    'case "$_topo_t" in (--*/*) break;; (--*) _topo_rt=${_topo_rt%" $_topo_t"};; (*) break;; esac;; (*) break;; esac; done;',
+    // As the guard does: an absolute path that is an executable file is a runtime even with ' -' or
+    // ' /' in it (say /home/dev -- work/…/node). Otherwise those mark a wrapper's arguments, and a
+    // runtime must carry one of the guard's names. The guard's other acceptance, its own exact
+    // runtime path, is unknown for a peer; the executable file stands in for it (node-22, say).
+    '_topo_ex=; case "$_topo_rt" in ("") continue;; (/*) if [ -f "$_topo_rt" ] && [ -x "$_topo_rt" ]; then _topo_ex=1;',
+    'else case "$_topo_rt" in (*" -"* | *" /"*) continue;; esac; fi;; (*" "*) continue;; esac;',
+    `[ -n "$_topo_ex" ] || case "\${_topo_rt##*/}" in (${TOPOD_RUNTIMES}) ;; (*) continue;; esac;`,
+    'printf %s "$_topo_uid"; break; done);',
     `printf '${PEER_MARKER}%s %s\\n' "$_topo_peer" "$([ -n "$_topo_peer" ] && getent passwd "$_topo_peer" | cut -d: -f1)"`
   ].join(' ')
 }
@@ -107,10 +125,12 @@ export async function readWslDefaultUserBesidePin(
   if (!pinned) {
     return null
   }
-  // Its own wsl.exe, unpinned: only the default user's shell can say who that is.
+  // Its own wsl.exe, unpinned: only the default user's shell can say who that is. Inside a no-boot
+  // connect it proves the distro runs first, as every background wsl.exe does (E9).
   const transport = createWslTopodHostTransport({ target, user: null, commandLoops: false, signal })
   try {
-    const name = (await execCommand(transport, 'id -un', { signal })).trim()
+    const gated = gateTransportOnBackgroundStops(transport, target.distro)
+    const name = (await execCommand(gated, 'id -un', { signal })).trim()
     return name && name !== pinned ? name : null
   } catch {
     return null

@@ -8,15 +8,14 @@ import {
   isQuietConnectFailure,
   WslTopodConnectionSupersededError,
   WslTopodLaunchDeferredError,
-  joinUnlessRefused
+  joinUnlessRefused,
+  wslConnectFailureStatus
 } from './wsl-topod-connection-errors'
 import type { WslHostUpdateIntent } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import { errorMessage } from '../../../shared/errors/error-message'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { StartedPortForward } from '../../ssh/port-forwarding/ssh-port-forward-provider'
 import {
-  wslConnectFailedStatus,
   wslAddProgressReporter,
   type WslTopodConnectionStatus
 } from './wsl-topod-connection-status'
@@ -101,9 +100,7 @@ export class WslTopodConnectionManager {
     const operation = this.connect(name, key, options, status).catch((error: unknown) => {
       // Liveness owns reconnect status; superseded and no-boot-refused connects publish nothing.
       if (!options.status && !isQuietConnectFailure(error)) {
-        const deferral = error instanceof WslTopodLaunchDeferredError ? error.launch : null
-        const failed = wslConnectFailedStatus(errorMessage(error), deferral)
-        this.dependencies.onChange?.(name, this.get(name), failed)
+        this.dependencies.onChange?.(name, this.get(name), wslConnectFailureStatus(error))
       }
       throw error
     })

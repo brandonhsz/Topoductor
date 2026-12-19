@@ -3,10 +3,11 @@ import type { WslTopodConnection } from './wsl-topod-connection-types'
 import type { WslTopodConnectionStatus } from './wsl-topod-connection-status'
 import { cancellableWait } from './wsl-topod-liveness-monitor'
 import type { WslTopodRecoveryContext } from './wsl-topod-liveness-recovery'
-import type {
-  Supervised,
-  WslTopodLivenessDependencies,
-  WslTopodTimer
+import {
+  noteSupervisedLaunchRefusal,
+  type Supervised,
+  type WslTopodLivenessDependencies,
+  type WslTopodTimer
 } from './wsl-topod-liveness-state'
 
 export function supervisedRecoveryContext(
@@ -29,7 +30,11 @@ export function supervisedRecoveryContext(
     current: () => entry.generation === generation,
     wait: (delayMs) => cancellableWait(entry, supervisor.schedule, delayMs),
     publish: supervisor.publish,
-    ensure: (options) => deps.manager.ensure(entry.distro, { ...options, requireRunning }),
+    ensure: (options) =>
+      deps.manager.ensure(entry.distro, { ...options, requireRunning }).catch((error: unknown) => {
+        noteSupervisedLaunchRefusal(entry, error, generation)
+        throw error
+      }),
     collectCensus: deps.collectCensus,
     arm: supervisor.arm,
     readRunning: () => deps.readRunning({ distro: entry.distro })

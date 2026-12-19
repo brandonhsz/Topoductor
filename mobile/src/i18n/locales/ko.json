@@ -4319,7 +4319,8 @@
       "securing": "보안 연결 설정 중"
     },
     "routeScreen": {
-      "openingWorkspace": "워크스페이스 여는 중"
+      "openingWorkspace": "워크스페이스 여는 중",
+      "openingItem": "항목 여는 중"
     },
     "sheets": {
       "more": "더 보기",
@@ -7017,16 +7018,10 @@
       "actions": "{{title}} 관련 작업",
       "workers_one": "워커 {{count}}개",
       "workers_other": "워커 {{count}}개",
-      "noMatches": "“{{query}}”와(과) 일치하는 에이전트가 없습니다",
-      "emptyTitle": "실행 중인 에이전트 없음",
-      "emptyBody": "워크스페이스에서 에이전트를 시작하면 여기에 표시됩니다.",
       "unread": "읽지 않음",
       "hideWorkers": "{{workers}} 숨기기",
       "showWorkers": "{{workers}} 표시",
-      "pairComputer": "여기에서 에이전트를 보려면 컴퓨터를 페어링하세요.",
       "noComputerTitle": "연결된 컴퓨터 없음",
-      "noComputerBody": "컴퓨터가 연결되면 에이전트가 여기에 표시됩니다.",
-      "loading": "에이전트 불러오는 중…",
       "showMore": "{{shown}}개 더 보기",
       "remaining": "{{left}}개 남음",
       "showMoreWorkspaces_one": "워크스페이스 {{count}}개 더 보기",
@@ -7036,7 +7031,13 @@
       "showMoreAgents_one": "에이전트 {{count}}개 더 보기",
       "showMoreAgents_other": "에이전트 {{count}}개 더 보기",
       "showMoreComputers_one": "컴퓨터 {{count}}대 더 보기",
-      "showMoreComputers_other": "컴퓨터 {{count}}대 더 보기"
+      "showMoreComputers_other": "컴퓨터 {{count}}대 더 보기",
+      "noMatches": "“{{query}}”와(과) 일치하는 에이전트가 없습니다",
+      "emptyTitle": "실행 중인 에이전트 없음",
+      "pairComputer": "여기에서 에이전트를 보려면 컴퓨터를 페어링하세요.",
+      "loading": "에이전트 불러오는 중…",
+      "noComputerBody": "컴퓨터가 연결되면 에이전트가 여기에 표시됩니다.",
+      "emptyBody": "워크스페이스에서 에이전트를 시작하면 여기에 표시됩니다."
     },
     "actions": {
       "offlineHint": "이 에이전트의 데스크톱이 오프라인입니다.",
@@ -7063,9 +7064,6 @@
       "markAllRead": "모두 읽은 것으로 표시",
       "clearFinished": "완료된 항목 지우기",
       "more": "더 보기"
-    },
-    "search": {
-      "placeholder": "에이전트 검색"
     },
     "sections": {
       "needsYou": "확인 필요",
@@ -9981,5 +9979,8 @@
     "summary": "저장소 {{repos}} · 변경 사항 {{files}}",
     "unavailable": "사용 가능한 체크아웃 없음",
     "clean": "변경 없음"
+  },
+  "homeSessions": {
+    "search": "세션 검색"
   }
 }

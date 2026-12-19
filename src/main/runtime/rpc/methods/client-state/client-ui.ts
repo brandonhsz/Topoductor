@@ -5,13 +5,11 @@ import {
   mutateJiraSavedFilterState
 } from '../../../../../shared/jira/jira-saved-filters'
 import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract/jira/jira-saved-filter-params'
-import {
-  omitPairingLocalUiFields,
-  type PairedUiState
-} from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
+import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import type { PersistedUIState } from '../../../../../shared/topo-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/topod-migration/topod-migration-client-state-value-validation'
-import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
+import { defineMethod, InvalidArgumentError } from '../../core'
+import { uiForCaller } from './client-ui-caller-projection'
 import { DESKTOP_MIRROR_METHODS } from './desktop-mirror-methods'
 import { WEB_SESSION_METHODS } from './web-session-methods'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
@@ -44,17 +42,6 @@ import {
   assertTerminalQuickCommandMutationReadableForClient,
   projectTerminalQuickCommandsForClient
 } from '../terminal/terminal-quick-command-client-capabilities'
-
-function uiForCaller(
-  state: PersistedUIState,
-  context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId'>
-): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
-  const ui = omitPairingLocalUiFields(state)
-  // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.
-  return isHostOwnPhone(context)
-    ? { ...ui, hideWorkspacesFromOtherDevices: state.hideWorkspacesFromOtherDevices === true }
-    : ui
-}
 
 export const CLIENT_UI_METHODS = [
   ...DESKTOP_MIRROR_METHODS,
@@ -215,10 +202,12 @@ export const CLIENT_UI_METHODS = [
     params: NativeChatSessionOptionsMutation,
     handler: async (params, { runtime }) => {
       const mutation = withoutSendCheckedEffortPicks(params)
-      if (mutation.type === 'apply-picks' && mutation.picks.length === 0) {
-        return { ok: true as const }
+      if (mutation.type === 'apply-picks' && mutation.sessionId && mutation.picks.length) {
+        const bot = await keepSessionPicksOnBot(runtime.bots, mutation)
+        if (!bot && mutation.agent === 'codex') {
+          runtime.updateClientNativeChatSessionOptions(mutation)
+        }
       }
-      await keepSessionPicksOnBot(runtime.bots, mutation)
       return { ok: true as const }
     }
   }),

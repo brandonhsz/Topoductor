@@ -4484,7 +4484,8 @@
       "securing": "Protegiendo la conexión"
     },
     "routeScreen": {
-      "openingWorkspace": "Abriendo espacio de trabajo"
+      "openingWorkspace": "Abriendo espacio de trabajo",
+      "openingItem": "Abriendo elemento"
     },
     "sheets": {
       "browser": "Navegador",
@@ -7203,16 +7204,10 @@
       "workers_many": "{{count}} workers",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers",
-      "noMatches": "Ningún agente coincide con «{{query}}»",
-      "emptyTitle": "No hay agentes en ejecución",
-      "emptyBody": "Inicia un agente en cualquier espacio de trabajo y aparecerá aquí.",
       "unread": "Sin leer",
       "hideWorkers": "Ocultar {{workers}}",
       "showWorkers": "Mostrar {{workers}}",
-      "pairComputer": "Empareja un equipo para ver aquí sus agentes.",
       "noComputerTitle": "Ningún equipo conectado",
-      "noComputerBody": "Los agentes aparecen aquí cuando se conecta un equipo.",
-      "loading": "Cargando agentes…",
       "showMore": "Mostrar {{shown}} más",
       "remaining": "{{left}} restantes",
       "showMoreWorkspaces_one": "Mostrar {{count}} espacio de trabajo más",
@@ -7226,7 +7221,13 @@
       "showMoreAgents_other": "Mostrar {{count}} agentes más",
       "showMoreComputers_one": "Mostrar {{count}} equipo más",
       "showMoreComputers_many": "Mostrar {{count}} equipos más",
-      "showMoreComputers_other": "Mostrar {{count}} equipos más"
+      "showMoreComputers_other": "Mostrar {{count}} equipos más",
+      "noMatches": "Ningún agente coincide con «{{query}}»",
+      "emptyTitle": "No hay agentes en ejecución",
+      "pairComputer": "Empareja un equipo para ver aquí sus agentes.",
+      "loading": "Cargando agentes…",
+      "noComputerBody": "Los agentes aparecen aquí cuando se conecta un equipo.",
+      "emptyBody": "Inicia un agente en cualquier espacio de trabajo y aparecerá aquí."
     },
     "actions": {
       "offlineHint": "Su escritorio está sin conexión.",
@@ -7253,9 +7254,6 @@
       "markAllRead": "Marcar todo como leído",
       "clearFinished": "Quitar agentes terminados",
       "more": "Más"
-    },
-    "search": {
-      "placeholder": "Buscar agentes"
     },
     "sections": {
       "needsYou": "Requieren tu atención",
@@ -10230,5 +10228,8 @@
       "someRelayed": "Algunos siguen disponibles a través de {{desktop}}",
       "yourComputer": "Tu computadora"
     }
+  },
+  "homeSessions": {
+    "search": "Buscar sesiones"
   }
 }

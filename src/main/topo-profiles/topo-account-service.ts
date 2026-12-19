@@ -147,14 +147,12 @@ export class TopoAccountService {
     return result
   }
 
-  /** `onCreated` runs before the account hooks, for per-profile setup the caller owns. */
   async createCloudLinked(
     args: CreateCloudLinkedTopoProfileArgs,
-    onCreated?: (profileId: string) => void
+    initialize?: (profileId: string) => void | Promise<void>
   ): Promise<CreateCloudLinkedTopoProfileResult> {
-    const result = await createCloudLinkedTopoProfile(this.userDataPath(), args)
+    const result = await createCloudLinkedTopoProfile(this.userDataPath(), args, initialize)
     if (result.status === 'created') {
-      onCreated?.(result.profile.id)
       this.hooks.onAuthMutation?.()
     }
     return result

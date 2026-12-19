@@ -261,15 +261,19 @@ export function getTopoProfileListState(
   }
 }
 
-export function createLocalTopoProfile(
+export async function createLocalTopoProfile(
   args: CreateLocalTopoProfileArgs = {},
-  userDataPath = getProfileUserDataPath()
-): CreateLocalTopoProfileResult {
+  userDataPath = getProfileUserDataPath(),
+  initialize?: (profileId: string) => void | Promise<void>
+): Promise<CreateLocalTopoProfileResult> {
+  const id = `local-${randomUUID()}`
+  // Publish only initialized profiles, and read the latest index after the await.
+  await initialize?.(id)
   const index = loadOrCreateProfileIndex(userDataPath)
   const now = Date.now()
   const name = sanitizeProfileName(args.name)
   const profile: TopoProfileSummary = {
-    id: `local-${randomUUID()}`,
+    id,
     name,
     avatar: {
       kind: 'initials',
@@ -283,17 +287,10 @@ export function createLocalTopoProfile(
     updatedAt: now,
     lastOpenedAt: now
   }
-  const nextIndex: TopoProfileIndex = {
-    ...index,
-    profiles: [...index.profiles, profile]
-  }
-  mkdirSync(getTopoProfileDirectory(profile.id, userDataPath), { recursive: true })
-  writeProfileIndex(getTopoProfileIndexPath(userDataPath), nextIndex)
-  return {
-    activeProfileId: nextIndex.activeProfileId,
-    profiles: nextIndex.profiles,
-    profile
-  }
+  const profiles = [...index.profiles, profile]
+  mkdirSync(getTopoProfileDirectory(id, userDataPath), { recursive: true })
+  writeProfileIndex(getTopoProfileIndexPath(userDataPath), { ...index, profiles })
+  return { activeProfileId: index.activeProfileId, profiles, profile }
 }
 
 export function setActiveTopoProfile(

@@ -3163,7 +3163,8 @@
       "checks": "Checks"
     },
     "routeScreen": {
-      "openingWorkspace": "Opening workspace"
+      "openingWorkspace": "Opening workspace",
+      "openingItem": "Opening item"
     },
     "sheets": {
       "newTab": "New tab",
@@ -9951,16 +9952,10 @@
       "actions": "Actions for {{title}}",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers",
-      "noMatches": "No agents match “{{query}}”",
-      "emptyTitle": "No agents running",
-      "emptyBody": "Start an agent in any workspace and it shows up here.",
       "unread": "Unread",
       "hideWorkers": "Hide {{workers}}",
       "showWorkers": "Show {{workers}}",
-      "pairComputer": "Pair a computer to see its agents here.",
       "noComputerTitle": "No computer connected",
-      "noComputerBody": "Agents show up here once a computer connects.",
-      "loading": "Loading agents…",
       "showMore": "Show {{shown}} more",
       "remaining": "{{left}} remaining",
       "showMoreWorkspaces_one": "Show {{count}} more workspace",
@@ -9970,7 +9965,13 @@
       "showMoreAgents_one": "Show {{count}} more agent",
       "showMoreAgents_other": "Show {{count}} more agents",
       "showMoreComputers_one": "Show {{count}} more computer",
-      "showMoreComputers_other": "Show {{count}} more computers"
+      "showMoreComputers_other": "Show {{count}} more computers",
+      "noMatches": "No agents match “{{query}}”",
+      "emptyTitle": "No agents running",
+      "pairComputer": "Pair a computer to see its agents here.",
+      "loading": "Loading agents…",
+      "noComputerBody": "Agents show up here once a computer connects.",
+      "emptyBody": "Start an agent in any workspace and it shows up here."
     },
     "actions": {
       "offlineHint": "Its desktop is offline.",
@@ -9997,9 +9998,6 @@
       "markAllRead": "Mark all read",
       "clearFinished": "Clear finished",
       "more": "More"
-    },
-    "search": {
-      "placeholder": "Search agents"
     },
     "sections": {
       "needsYou": "Needs you",
@@ -10355,6 +10353,7 @@
     "clean": "Clean"
   },
   "artifacts": {
+    "checkFailed": "Couldn’t check artifact sharing. Try again to check this computer.",
     "openError": "Couldn’t open the link",
     "back": "Back to artifacts",
     "phone": "Use phone layout",
@@ -10386,5 +10385,8 @@
     "expired": "Link expired",
     "offline": "Computer disconnected",
     "reconnect": "Reconnect your computer to see its artifacts."
+  },
+  "homeSessions": {
+    "search": "Search sessions"
   }
 }

@@ -1,3 +1,7 @@
+import {
+  endTopodLaunchBlockStreaksOn,
+  topodRecoveryRefusalError
+} from '../../managed-server/activation/topod-launch-blocked'
 import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { WslTopodLaunch, WslTopodDeployOptions } from './wsl-topod-launch-contract'
 /** D1/D2b/D8 reuse SSH installation, activation journals/fences and admission over wsl.exe. C5 pairs through the reported loopback port. */
@@ -100,7 +104,8 @@ async function launchOverTransport(
   const slot = managedTopodSlot(context, TOPOD_MANAGED_REMOTE_PORT, signal)
   const recovery = await recoverInterruptedTopodActivation(slot, connectState ?? undefined)
   if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
-    throw new Error(recovery.reason)
+    // A guard refusal keeps its verdict, so a lasting one ends the retry ladder.
+    throw topodRecoveryRefusalError(recovery)
   }
   if (recovery.outcome === 'recovered') {
     context = { ...context, activationRecord: await readTopodActivationRecord(slot) }
@@ -223,7 +228,13 @@ async function launchOverTransport(
       await pruneSupersededTopodCandidates(slot, context.serverTarget, deployed.fullVersion)
       return { ...(await readyLaunch(serving)), deferredUpdate }
     }
-    return { outcome: 'deferred', distro: name, ...deferredUpdate }
+    const launchBlocked = incumbent?.launchBlocked
+    return {
+      outcome: 'deferred',
+      distro: name,
+      ...deferredUpdate,
+      ...(launchBlocked ? { launchBlocked } : {})
+    }
   }
   clearTopodUpdateFailedThisLaunch(failureHost)
   options.onStage?.('connecting')
@@ -287,6 +298,8 @@ async function launchOverTransport(
     fullVersion: string
     readiness: ServeReadiness
   }): Promise<Extract<WslTopodLaunch, { outcome: 'ready' }>> {
+    // Every ready connect ends here, adopted or already serving included: the host serves.
+    endTopodLaunchBlockStreaksOn(transport)
     // The serving probe already read it; an admission that serves an incumbent did not.
     const pid =
       probed?.fullVersion === serving.fullVersion

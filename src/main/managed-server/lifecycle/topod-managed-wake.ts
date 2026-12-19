@@ -1,4 +1,8 @@
 // Topod exit does not prove terminal exit: the terminal daemon can outlive the server.
+import {
+  endTopodLaunchBlockStreaksOn,
+  type TopodLaunchBlockedError
+} from '../activation/topod-launch-blocked'
 import { TOPOD_FENCE_OWNER_FILENAME } from '../activation/topod-activation-fence-scope'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
@@ -31,7 +35,12 @@ type TopodManagedWake =
   /** A recovery launch that failed is still a failed run. */
   | { outcome: 'fenced'; launchFailure?: Error }
   | { outcome: 'started'; readiness: ServeReadiness }
-  | { outcome: 'recovery-refused'; reason: string; launchFailure?: Error }
+  | {
+      outcome: 'recovery-refused'
+      reason: string
+      launchFailure?: Error
+      launchBlocked?: TopodLaunchBlockedError
+    }
 
 /** Proven stopped, but the caller's gate refused a new launch; only gated wakes can see it. */
 type TopodManagedGatedWake = TopodManagedWake | { outcome: 'launch-refused' }
@@ -95,6 +104,19 @@ export function wakeExpectedTopodUnderOneFence(
   })
 }
 
+/**
+ * A slot this wake started and saw ready. 'serving' is only a LIVE PID, which doesn't prove the
+ * server answers; callers that then probe it end the streak themselves.
+ */
+function isStartedWake(result: unknown): boolean {
+  return (
+    typeof result === 'object' &&
+    result !== null &&
+    'outcome' in result &&
+    result.outcome === 'started'
+  )
+}
+
 function serializedWake<T>(
   options: TopodSlotOptions,
   run: (host: string) => Promise<T>
@@ -104,7 +126,11 @@ function serializedWake<T>(
   const prior = runningWakes.get(host)
   const wake = (async (): Promise<T> => {
     await prior?.catch(() => {})
-    return run(host)
+    const result = await run(host)
+    if (isStartedWake(result)) {
+      endTopodLaunchBlockStreaksOn(options.conn)
+    }
+    return result
   })()
   runningWakes.set(host, wake)
   void wake
@@ -188,7 +214,12 @@ async function recoverAbandonedFence(
       // Retry unverifiable recovery at the next fence check, as with a busy owner.
       return recovery.code === TOPOD_RECOVERY_UNVERIFIABLE_CODE
         ? { outcome: 'fenced', ...failure }
-        : { outcome: 'recovery-refused', reason: recovery.reason, ...failure }
+        : {
+            outcome: 'recovery-refused',
+            reason: recovery.reason,
+            ...failure,
+            ...(recovery.launchBlocked ? { launchBlocked: recovery.launchBlocked } : {})
+          }
     }
     case 'recovered':
       if (!recovery.readiness) {

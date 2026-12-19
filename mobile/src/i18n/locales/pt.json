@@ -4433,7 +4433,8 @@
       "securing": "Protegendo a conexão"
     },
     "routeScreen": {
-      "openingWorkspace": "Abrindo espaço de trabalho"
+      "openingWorkspace": "Abrindo espaço de trabalho",
+      "openingItem": "Abrindo item"
     },
     "sheets": {
       "browser": "Navegador",
@@ -7152,16 +7153,10 @@
       "workers_many": "{{count}} workers",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers",
-      "noMatches": "Nenhum agente corresponde a “{{query}}”",
-      "emptyTitle": "Nenhum agente em execução",
-      "emptyBody": "Inicie um agente em qualquer espaço de trabalho e ele aparecerá aqui.",
       "unread": "Não lido",
       "hideWorkers": "Ocultar {{workers}}",
       "showWorkers": "Mostrar {{workers}}",
-      "pairComputer": "Pareie um computador para ver os agentes dele aqui.",
       "noComputerTitle": "Nenhum computador conectado",
-      "noComputerBody": "Os agentes aparecem aqui assim que um computador se conecta.",
-      "loading": "Carregando agentes…",
       "showMore": "Mostrar mais {{shown}}",
       "remaining": "{{left}} restantes",
       "showMoreWorkspaces_one": "Mostrar mais {{count}} espaço de trabalho",
@@ -7175,7 +7170,13 @@
       "showMoreAgents_other": "Mostrar mais {{count}} agentes",
       "showMoreComputers_one": "Mostrar mais {{count}} computador",
       "showMoreComputers_many": "Mostrar mais {{count}} computadores",
-      "showMoreComputers_other": "Mostrar mais {{count}} computadores"
+      "showMoreComputers_other": "Mostrar mais {{count}} computadores",
+      "noMatches": "Nenhum agente corresponde a “{{query}}”",
+      "emptyTitle": "Nenhum agente em execução",
+      "pairComputer": "Pareie um computador para ver os agentes dele aqui.",
+      "loading": "Carregando agentes…",
+      "noComputerBody": "Os agentes aparecem aqui assim que um computador se conecta.",
+      "emptyBody": "Inicie um agente em qualquer espaço de trabalho e ele aparecerá aqui."
     },
     "actions": {
       "offlineHint": "O desktop dele está offline.",
@@ -7202,9 +7203,6 @@
       "markAllRead": "Marcar tudo como lido",
       "clearFinished": "Limpar concluídos",
       "more": "Mais"
-    },
-    "search": {
-      "placeholder": "Buscar agentes"
     },
     "sections": {
       "needsYou": "Precisam de você",
@@ -10138,5 +10136,8 @@
     "claudeUnrenderableContent": "O Claude enviou conteúdo que o Topo ainda não consegue exibir",
     "commandNotStarted": "O comando ainda não começou.",
     "piDialogTooLarge": "O Pi solicitou uma caixa de diálogo grande demais ou que excedeu o limite de diálogos abertos, então o Topo a cancelou."
+  },
+  "homeSessions": {
+    "search": "Buscar sessões"
   }
 }

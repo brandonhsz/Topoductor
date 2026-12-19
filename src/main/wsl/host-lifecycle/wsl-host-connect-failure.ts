@@ -10,6 +10,7 @@ import {
   TopodManagedPairingRejectedError
 } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import { TopodManagedPairingRepairFailedError } from '../../managed-server/lifecycle/topod-managed-pairing-repair-failure'
+import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
 
 /**
  * Liveness keeps reconnecting a running host whose connect failed, so a call that met the failure
@@ -25,7 +26,9 @@ export function retryableConnectFailure(distro: string, error: unknown): unknown
     // retrying would run a full deploy per pane until the deadline.
     error instanceof TopodManagedIdentityError ||
     error instanceof TopodManagedPairingRejectedError ||
-    error instanceof TopodManagedPairingRepairFailedError
+    error instanceof TopodManagedPairingRepairFailedError ||
+    // A launch check that won't clear by itself (or repeated past the limit) needs the user too.
+    topodLaunchBlockedCause(error)?.retry === false
   ) {
     return error
   }
