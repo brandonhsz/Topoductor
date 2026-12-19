@@ -1,8 +1,7 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { z } from 'zod'
-import { requireDesktopCaller } from '../auth/access-token-auth'
+import { requireMachineBoundCaller as requireHostCaller } from '../auth/machine-bound-caller'
 import { MACHINE_ID } from '../auth/desktop-auth-routes'
-import { bindSessionMachine } from '../auth/desktop-sessions'
 import { HttpError, readJsonBody } from '../http/json-endpoint'
 import { isSameOriginPost } from '../web/web-form-routes'
 import { readCookie, resolveWebSession, WEB_SESSION_COOKIE } from '../web/web-sessions'
@@ -34,18 +33,6 @@ export const WEB_SESSION_TTL_MINUTES = [30, 60, 120, 240, 480, 720] as const
 function envMs(value: string | undefined, fallback: number, max: number): number {
   const parsed = value === undefined || value.trim() === '' ? Number.NaN : Number(value)
   return Number.isInteger(parsed) && parsed >= 0 ? Math.min(parsed, max) : fallback
-}
-
-/** The desktop caller, with its session bound to the machine it says it is. */
-async function requireHostCaller(request: Request, machineId: string) {
-  const caller = await requireDesktopCaller(request)
-  if (caller.session.machineId && caller.session.machineId !== machineId) {
-    throw new HttpError(403, 'machine_mismatch')
-  }
-  if (!caller.session.machineId) {
-    await bindSessionMachine(caller.session.id, machineId)
-  }
-  return caller
 }
 
 const HostPollBody = z.object({
