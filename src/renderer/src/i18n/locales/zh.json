@@ -17222,8 +17222,7 @@
           "f396db9f20": "让这里有家的感觉",
           "198b148b3c": "选择默认智能体",
           "windowsTerminalTitle": "设置 Windows 终端默认值",
-          "windowsTerminalSubtitle": "为新面板选择默认 Shell，以及终端中右键单击的行为",
-          "stepOfTotal": "{{current}} / {{total}}"
+          "windowsTerminalSubtitle": "为新面板选择默认 Shell，以及终端中右键单击的行为"
         },
         "OnboardingFooter": {
           "ba58547306": "返回",

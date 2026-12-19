@@ -17238,8 +17238,7 @@
           "f396db9f20": "나에게 맞게 꾸며 보세요",
           "198b148b3c": "기본 에이전트를 선택하세요",
           "windowsTerminalTitle": "Windows 터미널 기본값 설정",
-          "windowsTerminalSubtitle": "새 창에서 사용할 기본 셸과 터미널에서 오른쪽 클릭이 동작하는 방식을 선택하세요.",
-          "stepOfTotal": "{{current}} / {{total}}"
+          "windowsTerminalSubtitle": "새 창에서 사용할 기본 셸과 터미널에서 오른쪽 클릭이 동작하는 방식을 선택하세요."
         },
         "OnboardingFooter": {
           "ba58547306": "뒤로",

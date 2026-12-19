@@ -17770,8 +17770,7 @@
           "f396db9f20": "Haz que te sientas como en casa",
           "198b148b3c": "Elija su agente predeterminado",
           "windowsTerminalTitle": "Configura los valores predeterminados de la terminal de Windows",
-          "windowsTerminalSubtitle": "Elige la Shell predeterminada para los paneles nuevos y cómo se comporta el clic derecho en la terminal.",
-          "stepOfTotal": "{{current}} de {{total}}"
+          "windowsTerminalSubtitle": "Elige la Shell predeterminada para los paneles nuevos y cómo se comporta el clic derecho en la terminal."
         },
         "OnboardingFooter": {
           "ba58547306": "Atrás",
@@ -25709,7 +25708,9 @@
         },
         "agentChat": {
           "subtitleShort": "Los nuevos agentes empiezan con este. Cámbialo cuando quieras en Ajustes."
-        }
+        },
+        "stepperLabel": "Pasos del onboarding",
+        "stepEyebrow": "Paso {{current}} de {{total}}"
       },
       "skipConfirmation": {
         "skip": "Omitir",
@@ -25746,6 +25747,20 @@
           "browseIssues": "Explora incidencias y pull requests de GitHub en la vista Tareas sin salir de Topo",
           "reviewStatus": "Consulta el estado de la incidencia, la revisión y las verificaciones de CI en cada árbol de trabajo",
           "managePullRequests": "Lee, comenta y fusiona pull requests sin salir de Topo"
+        },
+        "github": {
+          "installCopied": "Se copió el comando de instalación de gh.",
+          "installing": "Instalando gh",
+          "copyInstallCommand": "Copiar comando de instalación de gh",
+          "installDocs": "Abrir la guía de instalación de GitHub CLI",
+          "installTitle": "Instalar GitHub CLI",
+          "installAriaLabel": "Comando de instalación de GitHub CLI",
+          "installWindowsDescription": "Pulsa Enter para instalar gh con winget. Topo volverá a comprobar GitHub al terminar.",
+          "installWslDescription": "Pulsa Enter para instalar gh dentro de WSL. Puede pedirte tu contraseña de sudo; Topo volverá a comprobar GitHub al terminar.",
+          "installUnixDescription": "Pulsa Enter para instalar gh con Homebrew o tu gestor de paquetes. Puede pedirte tu contraseña; Topo volverá a comprobar GitHub al terminar.",
+          "runsInWindows": "Se ejecuta con winget",
+          "runsInWsl": "Se ejecuta dentro de WSL",
+          "runsInUnix": "Se ejecuta con Homebrew o tu gestor de paquetes"
         }
       },
       "yoloPermissions": {

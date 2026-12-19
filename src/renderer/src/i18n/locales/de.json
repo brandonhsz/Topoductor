@@ -18236,8 +18236,7 @@
           "f396db9f20": "Vertraute Umgebung einrichten",
           "198b148b3c": "Standardagenten auswählen",
           "windowsTerminalTitle": "Standardeinstellungen für Windows-Terminals festlegen",
-          "windowsTerminalSubtitle": "Die Standard-Shell für neue Bereiche und das Verhalten bei Rechtsklicks im Terminal auswählen.",
-          "stepOfTotal": "{{current}} von {{total}}"
+          "windowsTerminalSubtitle": "Die Standard-Shell für neue Bereiche und das Verhalten bei Rechtsklicks im Terminal auswählen."
         },
         "OnboardingFooter": {
           "ba58547306": "Zurück",
