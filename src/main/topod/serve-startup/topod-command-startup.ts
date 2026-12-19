@@ -1,7 +1,6 @@
 import { startTopod } from '../host-runtime/topod-entry'
 import process from 'node:process'
 import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
-import { TOPO_SERVE_APPIMAGE_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import { TOPO_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
 import { resolveTopodInstallRoot, resolveUserDataPath } from '../host-runtime/topod-app-paths'
 import { configureTopodRemoteUpdaterForLaunch } from '../updates/topod-remote-updater-eligibility'
@@ -32,8 +31,7 @@ const defaultBeforeStart = (launch: TopodLaunch): Promise<unknown> =>
       arch: process.arch,
       supervisorOwned: launch.supervisorOwned,
       supervised: process.env[TOPO_SERVE_SUPERVISED_ENV] === '1',
-      managed: Boolean(process.env[TOPOD_MANAGED_ACTIVATION_ROOT_ENV]),
-      appImage: Boolean(process.env[TOPO_SERVE_APPIMAGE_ENV])
+      managed: Boolean(process.env[TOPOD_MANAGED_ACTIVATION_ROOT_ENV])
     },
     {
       userDataPath: resolveUserDataPath(),

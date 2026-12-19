@@ -251,8 +251,8 @@ export function codexStructuredLaunchPart(
       ? codexReadOnlyThreadConfig(basis.readOnly)
       : tools.servers.length > 0
         ? await import('../../../bots/bot-tools-codex').then(
-            async ({ codexBotToolsThreadConfig, readCodexStdioToolNames }) =>
-              codexBotToolsThreadConfig(tools, await readCodexStdioToolNames(codexHome))
+            async ({ codexBotToolsThreadConfig: config, readCodexStdioToolNames: names }) =>
+              config(tools, await names(codexHome), record.sessionId)
           )
         : null
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.

@@ -97,7 +97,11 @@ vi.mock('../sessions/partition-policies/browser-session-partition-policies', () 
 vi.mock('../sessions/profiles/browser-session-registry', () => ({
   browserSessionRegistry: {
     getDefaultProfile: vi.fn(() => ({ id: 'default', partition: 'persist:topo-browser' })),
-    getProfile: vi.fn((id: string) => ({ id, partition: `persist:topo-browser-${id}` })),
+    getDefaultNewTabProfile: vi.fn(() => ({ id: 'default', partition: 'persist:topo-browser' })),
+    getProfile: vi.fn((id: string) => ({
+      id,
+      partition: id === 'default' ? 'persist:topo-browser' : `persist:topo-browser-${id}`
+    })),
     attachExtensions: vi.fn(),
     beginCookieClear: vi.fn(),
     pendingCookieClear: vi.fn(),

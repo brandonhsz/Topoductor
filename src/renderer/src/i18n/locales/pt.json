@@ -1967,8 +1967,17 @@
       },
       "cookieWarning": {
         "undecryptable": "Cookies que não foi possível descriptografar: {{count}}. Tente fechar o navegador ou importar um arquivo de cookies.",
+        "undecryptable_one": "Não foi possível descriptografar {{count}} cookie. Tente fechar o navegador ou importar um arquivo de cookies.",
+        "undecryptable_many": "Não foi possível descriptografar {{count}} cookies. Tente fechar o navegador ou importar um arquivo de cookies.",
+        "undecryptable_other": "Não foi possível descriptografar {{count}} cookies. Tente fechar o navegador ou importar um arquivo de cookies.",
         "partitionSkipped": "Cookies com partições de site ilegíveis: {{count}}.",
-        "writeRejected": "Cookies que não foi possível gravar na sessão: {{count}}."
+        "partitionSkipped_one": "{{count}} cookie tinha uma partição de site ilegível.",
+        "partitionSkipped_many": "{{count}} cookies tinham partições de site ilegíveis.",
+        "partitionSkipped_other": "{{count}} cookies tinham partições de site ilegíveis.",
+        "writeRejected": "Cookies que não foi possível gravar na sessão: {{count}}.",
+        "writeRejected_one": "Não foi possível gravar {{count}} cookie na sessão.",
+        "writeRejected_many": "Não foi possível gravar {{count}} cookies na sessão.",
+        "writeRejected_other": "Não foi possível gravar {{count}} cookies na sessão."
       },
       "actionShort": "Importar",
       "completeSubtitle": "Resumo de {{browser}}",
@@ -1998,7 +2007,46 @@
         "cookieCount_one": "{{count}} cookie",
         "cookieCount_other": "{{count}} cookies",
         "cookieCount_many": "{{count}} cookies"
-      }
+      },
+      "canceled": "A importação foi cancelada.",
+      "closeBrowserFirst": "Certifique-se de que {{browser}} esteja totalmente fechado",
+      "cookiesAppBound": "{{count}} cookies usam criptografia vinculada ao app e não puderam ser descriptografados.",
+      "cookiesAppBound_one": "{{count}} cookie usa criptografia vinculada ao app e não pôde ser descriptografado.",
+      "cookiesAppBound_many": "{{count}} cookies usam criptografia vinculada ao app e não puderam ser descriptografados.",
+      "cookiesAppBound_other": "{{count}} cookies usam criptografia vinculada ao app e não puderam ser descriptografados.",
+      "cookiesKeyringUnavailable": "{{count}} cookies não puderam ser descriptografados porque o chaveiro do sistema estava indisponível.",
+      "cookiesKeyringUnavailable_one": "{{count}} cookie não pôde ser descriptografado porque o chaveiro do sistema estava indisponível.",
+      "cookiesKeyringUnavailable_many": "{{count}} cookies não puderam ser descriptografados porque o chaveiro do sistema estava indisponível.",
+      "cookiesKeyringUnavailable_other": "{{count}} cookies não puderam ser descriptografados porque o chaveiro do sistema estava indisponível.",
+      "cookiesPartitionSkipped": "{{count}} cookies tinham partições de site ilegíveis e foram ignorados.",
+      "cookiesPartitionSkipped_one": "{{count}} cookie tinha uma partição de site ilegível e foi ignorado.",
+      "cookiesPartitionSkipped_many": "{{count}} cookies tinham partições de site ilegíveis e foram ignorados.",
+      "cookiesPartitionSkipped_other": "{{count}} cookies tinham partições de site ilegíveis e foram ignorados.",
+      "cookiesUndecryptable": "{{count}} cookies não puderam ser descriptografados. Certifique-se de que o navegador esteja totalmente fechado.",
+      "cookiesUndecryptable_one": "{{count}} cookie não pôde ser descriptografado. Certifique-se de que o navegador esteja totalmente fechado.",
+      "cookiesUndecryptable_many": "{{count}} cookies não puderam ser descriptografados. Certifique-se de que o navegador esteja totalmente fechado.",
+      "cookiesUndecryptable_other": "{{count}} cookies não puderam ser descriptografados. Certifique-se de que o navegador esteja totalmente fechado.",
+      "extensions": {
+        "cantImportFromBrowser": "Não é possível importar extensões de {{browser}}.",
+        "couldNotReadList": "Não foi possível ler a lista de extensões de {{browser}}.",
+        "importCanceled": "A importação foi cancelada",
+        "importFailed": "Não foi possível importar extensões de {{browser}}.",
+        "installCanceled": "A instalação foi cancelada",
+        "manifestV2Unsupported": "Extensões Manifest V2 não são mais suportadas",
+        "onlyChromeWebStore": "Apenas extensões da Chrome Web Store podem ser importadas",
+        "turnedOff": "As extensões do navegador estão desativadas em Configurações."
+      },
+      "historyNotFound": "Nenhum histórico de navegação encontrado em {{browser}}.",
+      "historyPermissionDenied": "O macOS negou acesso ao histórico de {{browser}}. Conceda Acesso Total ao Disco ao Topo nos Ajustes do Sistema.",
+      "historyReadFailed": "Não foi possível ler o histórico de navegação de {{browser}}.",
+      "historyUnsupported": "A importação do histórico de navegação não é suportada para {{browser}}.",
+      "passwordsFailed": "Não foi possível importar as senhas.",
+      "passwordsFailedShort": "Não foi possível importar as senhas",
+      "passwordsUndecryptableCsvHint": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
+      "passwordsUndecryptableCsvHint_one": "{{count}} senha salva não pôde ser descriptografada. Exporte um CSV de {{browser}} para importá-la.",
+      "passwordsUndecryptableCsvHint_many": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
+      "passwordsUndecryptableCsvHint_other": "{{count}} senhas salvas não puderam ser descriptografadas. Exporte um CSV de {{browser}} para importá-las.",
+      "passwordsUnsupportedBrowser": "Não é possível importar senhas diretamente de {{browser}}."
     },
     "passkey": {
       "notice": {
@@ -3695,7 +3743,7 @@
     "artifacts": {
       "teamDisabled": "O compartilhamento de Artefatos foi desativado pela sua equipe.",
       "hostReadFailed": "Não foi possível carregar as configurações de publicação de artefatos de {{host}}.",
-      "hostUnsupported": "A publicação de artefatos não está disponível em {{host}}."
+      "hostUnsupported": "{{host}} precisa de uma versão mais recente do Topo para publicar artefatos. Atualize o Topo em {{host}}."
     },
     "navigation": {
       "browse": "Explorar configurações",
@@ -4051,7 +4099,7 @@
     },
     "shareSkills": {
       "hostReadFailed": "Não foi possível carregar as configurações de publicação de skills de {{host}}.",
-      "hostUnsupported": "A publicação de skills não está disponível em {{host}}."
+      "hostUnsupported": "{{host}} precisa de uma versão mais recente do Topo para compartilhar skills. Atualize o Topo em {{host}}."
     },
     "linkedAccounts": {
       "unlink": "Desvincular",
@@ -4344,19 +4392,17 @@
       "bunAotRuntime": {
         "title": "Runtime Bun AOT",
         "description": "Baixe um runtime nativo para iniciar mais rápido e usar menos memória.",
-        "copy": "Executa os auxiliares em segundo plano no runtime nativo Bun AOT para iniciar mais rápido e usar menos memória. Desative para voltar ao Electron; esta opção experimental ficará oculta após reiniciar.",
+        "copy": "Baixe o Bun AOT (~88 MB) para iniciar auxiliares de segundo plano mais rápido e usar menos memória. Reinicie para aplicar. Desative para voltar ao Electron.",
         "active": "Ativo nesta sessão.",
         "toggleLabel": "Alternar runtime Bun AOT",
         "restartBanner": "Reinicie o Topo para aplicar a alteração do runtime.",
-        "restartDisableBanner": "Reinicie o Topo para voltar ao Electron. Esta opção experimental ficará oculta após reiniciar.",
-        "hiddenOnCloseBanner": "Este experimento está pausado para novas ativações e esta opção ficará oculta depois que você fechar as Configurações.",
         "restarting": "Reiniciando…",
         "restartNow": "Reiniciar agora",
         "dialog": {
           "disableTitle": "Reiniciar para restaurar o runtime padrão",
           "readyTitle": "Runtime Bun AOT pronto",
           "downloadTitle": "Baixando runtime Bun AOT",
-          "disableDesc": "O Topo voltará para o runtime auxiliar padrão do Electron ao reiniciar. Este experimento está pausado para novas ativações e a opção ficará oculta após reiniciar.",
+          "disableDesc": "O Topo voltará para o runtime auxiliar padrão do Electron ao reiniciar.",
           "readyDesc": "Reinicie o Topo para iniciar os auxiliares em segundo plano com o runtime Bun AOT compilado.",
           "downloadDesc": "Baixando o binário auxiliar nativo Bun AOT para sua máquina. Você pode cancelar quando quiser para permanecer no runtime padrão."
         },
@@ -4388,6 +4434,38 @@
           "items": "itens"
         }
       }
+    },
+    "recoverServer": {
+      "errors": {
+        "busy": "Uma atualização, reversão ou recuperação está bloqueando este host; tente novamente quando terminar.",
+        "noActivatedServer": "Este host não tem nenhum servidor Topo ativado.",
+        "chatsRunning": "Há chats em execução neste servidor. Feche-os antes de reiniciá-lo.",
+        "unverifiedRunningChats": "O Topo não conseguiu verificar se há chats em execução no servidor. Tente novamente quando o host responder.",
+        "terminalCountStale": "A contagem de terminais ficou desatualizada antes da parada. Reinicie novamente.",
+        "daemonKeptRunning": "O servidor Topo deste host foi reiniciado, mas o daemon de terminal continuou em execução porque havia um terminal aberto no momento da parada; portanto, os terminais ainda podem estar sem acesso à rede local.",
+        "stoppedButDidNotStart": "O servidor Topo deste host parou, mas não iniciou novamente ({{outcome}}); reconecte-se para iniciá-lo.",
+        "restartedEndedSshSession": "O servidor Topo deste host foi reiniciado, mas seus terminais ainda pertencem a uma sessão SSH encerrada: o daemon de terminal continuava em execução ou esta conexão abre uma nova sessão SSH para cada comando. Ative a reutilização de conexão SSH para este host se estiver desativada e reinicie novamente.",
+        "clearedButDidNotStartDetail": "O bloqueio foi removido, mas o servidor Topo deste host não iniciou: {{detail}}",
+        "clearedButDidNotStartOutcome": "O bloqueio foi removido, mas o servidor Topo deste host não iniciou ({{outcome}}); reconecte-se para iniciá-lo.",
+        "noStaleLockRecovery": "O servidor Topo deste host não tem recuperação de bloqueio obsoleto.",
+        "predatesRecovery": "O servidor Topo deste host é anterior ao recurso de recuperação de bloqueio obsoleto.",
+        "serverTooOld": "O servidor Topo deste host é antigo demais para o Topo remover o bloqueio a partir daqui.",
+        "unreadableAnswer": "O servidor Topo deste host não retornou uma resposta compreensível para a verificação de bloqueio obsoleto."
+      }
+    },
+    "terminalImport": {
+      "errors": {
+        "fileTooLarge": "O arquivo de configuração é grande demais para importar ({{size}} bytes, limite {{limit}}).",
+        "invalidSource": "Origem de importação de {{appName}} inválida.",
+        "notRegularFile": "O caminho de configuração não é um arquivo comum.",
+        "readConfigFallback": "Não foi possível ler a configuração",
+        "readFailed": "Não foi possível ler a configuração: {{message}}",
+        "readFileFallback": "Não foi possível ler o arquivo de configuração"
+      }
+    },
+    "openIn": {
+      "labelRequired": "Informe um rótulo de menu para salvar este app.",
+      "commandRequired": "Informe um comando de terminal para salvar este app."
     }
   },
   "auto": {
@@ -5428,20 +5506,20 @@
             "toast": {
               "undecryptableAppBound": "O Topo não consegue descriptografar {{value0}} dos cookies deste navegador porque eles usam criptografia vinculada ao app. Você pode importar cookies de um arquivo usando “De um Arquivo…”.",
               "undecryptableAppBoundMixed": "O Topo não consegue descriptografar {{value0}} dos cookies deste navegador porque eles usam criptografia vinculada ao app; mais {{value1}} não puderam ser descriptografados por outro motivo. Você pode importar cookies de um arquivo usando “De um Arquivo…”.",
-              "undecryptableKeyring_one": "{{value0}} cookies não puderam ser descriptografados porque o keyring do sistema não estava disponível. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
+              "undecryptableKeyring_one": "{{value0}} cookie não pôde ser descriptografado porque o keyring do sistema não estava disponível. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
               "undecryptableKeyring_other": "{{value0}} cookies não puderam ser descriptografados porque o keyring do sistema não estava disponível. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
               "undecryptableKeyring_many": "{{value0}} cookies não puderam ser descriptografados porque o keyring do sistema não estava disponível. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
-              "undecryptableKeyringMixed_one": "{{value0}} cookies não puderam ser descriptografados porque o keyring do sistema não estava disponível; mais {{value1}} não puderam ser descriptografados por outro motivo. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
+              "undecryptableKeyringMixed_one": "{{value0}} cookie não pôde ser descriptografado porque o keyring do sistema não estava disponível; mais {{value1}} não puderam ser descriptografados por outro motivo. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
               "undecryptableKeyringMixed_other": "{{value0}} cookies não puderam ser descriptografados porque o keyring do sistema não estava disponível; mais {{value1}} não puderam ser descriptografados por outro motivo. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
               "undecryptableKeyringMixed_many": "{{value0}} cookies não puderam ser descriptografados porque o keyring do sistema não estava disponível; mais {{value1}} não puderam ser descriptografados por outro motivo. Desbloqueie seu keyring de login (ou instale um provedor Secret Service como o gnome-keyring) e importe novamente.",
-              "undecryptableUnknown_one": "{{value0}} cookies não puderam ser descriptografados e foram ignorados. Encerre completamente o navegador de origem e tente a importação novamente.",
+              "undecryptableUnknown_one": "{{value0}} cookie não pôde ser descriptografado e foi ignorado. Encerre completamente o navegador de origem e tente a importação novamente.",
               "undecryptableUnknown_other": "{{value0}} cookies não puderam ser descriptografados e foram ignorados. Encerre completamente o navegador de origem e tente a importação novamente.",
               "undecryptableUnknown_many": "{{value0}} cookies não puderam ser descriptografados e foram ignorados. Encerre completamente o navegador de origem e tente a importação novamente.",
               "unrecognizedWarning": "A importação de cookies terminou com um aviso que esta versão do Topo não reconhece. Atualize o Topo para ver os detalhes e depois verifique este perfil antes de confiar em seus cookies.",
-              "undecryptableUnrecognizedReason_one": "{{value0}} cookies não puderam ser descriptografados e foram ignorados por um motivo que esta versão do Topo não reconhece. Atualize o Topo para ver os detalhes e tente a importação novamente.",
+              "undecryptableUnrecognizedReason_one": "{{value0}} cookie não pôde ser descriptografado e foi ignorado por um motivo que esta versão do Topo não reconhece. Atualize o Topo para ver os detalhes e tente a importação novamente.",
               "undecryptableUnrecognizedReason_other": "{{value0}} cookies não puderam ser descriptografados e foram ignorados por um motivo que esta versão do Topo não reconhece. Atualize o Topo para ver os detalhes e tente a importação novamente.",
               "undecryptableUnrecognizedReason_many": "{{value0}} cookies não puderam ser descriptografados e foram ignorados por um motivo que esta versão do Topo não reconhece. Atualize o Topo para ver os detalhes e tente a importação novamente.",
-              "partitionSkipped_one": "{{value0}} cookies não foram importados porque sua partição de site não pôde ser lida. Entre novamente nesses sites no Topo.",
+              "partitionSkipped_one": "{{value0}} cookie não foi importado porque sua partição de site não pôde ser lida. Entre novamente nesse site no Topo.",
               "partitionSkipped_other": "{{value0}} cookies não foram importados porque sua partição de site não pôde ser lida. Entre novamente nesses sites no Topo.",
               "partitionSkipped_many": "{{value0}} cookies não foram importados porque sua partição de site não pôde ser lida. Entre novamente nesses sites no Topo.",
               "locationClientHosted": "Salvo neste dispositivo para {{value0}}.",
@@ -5449,14 +5527,14 @@
               "googleCookiesSkippedLocal": "Os cookies do Google não foram importados. Abra um navegador no Topo com este perfil e entre no Google.",
               "googleCookiesSkippedClientHosted": "Os cookies do Google não foram importados. Abra uma aba do navegador no espaço de trabalho {{value0}} com este perfil — ela abre neste dispositivo — e entre no Google.",
               "googleCookiesSkippedRemoteWorkspace": "Os cookies do Google não foram importados. Abra uma aba do navegador no espaço de trabalho {{value0}} com este perfil e entre no Google.",
-              "cookiesSkipped_one": "{{value0}} cookies ignorados.",
+              "cookiesSkipped_one": "{{value0}} cookie ignorado.",
               "cookiesSkipped_other": "{{value0}} cookies ignorados.",
               "cookiesSkipped_many": "{{value0}} cookies ignorados.",
               "partitionSkippedCounts": "Cookies com partições de site ilegíveis: {{value0}}. Cookies relacionados também ignorados: {{value1}}. Verifique esses sites neste perfil antes de entrar novamente.",
               "secretToolMissing": "O Topo não conseguiu ler {{count}} dos cookies criptografados do {{browser}} porque o secret-tool não está instalado. Instale o libsecret-tools (ou o equivalente da sua distribuição) e importe novamente.",
               "cookieKeyLocked": "O Topo não conseguiu ler {{count}} dos cookies criptografados do {{browser}} porque o acesso ao keyring do sistema estava bloqueado ou foi negado. Desbloqueie seu keyring de login, permita o acesso se solicitado e importe novamente.",
               "cookieKeyUnavailable": "O Topo não conseguiu ler {{count}} dos cookies criptografados do {{browser}} porque a chave de criptografia dos cookies não pôde ser lida. Tente importar novamente, importe os cookies usando “De um Arquivo…” ou faça login diretamente no Topo.",
-              "otherUndecryptableCookies_one": "Outros {{count}} cookies não puderam ser descriptografados por outro motivo.",
+              "otherUndecryptableCookies_one": "Mais {{count}} cookie não pôde ser descriptografado por outro motivo.",
               "otherUndecryptableCookies_other": "Outros {{count}} cookies não puderam ser descriptografados por outro motivo.",
               "otherUndecryptableCookies_many": "Outros {{count}} cookies não puderam ser descriptografados por outro motivo."
             }
@@ -16397,7 +16475,6 @@
           "skippedConflictsExcluded_many": "{{count}} conflitos não resolvidos foram excluídos desta visualização de diff.",
           "820ec01f24": "Arquivos em conflito são revisados separadamente",
           "fd8892b120": "Nenhuma alteração para exibir",
-          "eb5f40e49c": "Esta visualização de diff exclui conflitos não resolvidos porque o pipeline normal de diff bidirecional não é seguro para conflitos.",
           "ec5053c7f5": "Lado a Lado",
           "f786fd54e1": "Inline",
           "ea08dae15b": "Recolher Tudo",
@@ -20277,7 +20354,6 @@
             "liveCapDetail": "Já há agentes suficientes em execução neste host. Sua sessão está salva.",
             "pressureDetail": "O host está sobrecarregado. Sua sessão está salva.",
             "deadlineDetail": "O host estava ocupado restaurando outros terminais. Sua sessão está salva.",
-            "title": "Em repouso — clique para retomar",
             "resume": "Retomar",
             "resumeAutomaticRestores": "Retomar restaurações automáticas"
           },
@@ -20304,8 +20380,7 @@
             "TerminalQuickCommandAppendEnterSwitch": {
               "e4e5fed3b3": "Alternar adicionar Enter",
               "c936c2d6d2": "Envia imediatamente em vez de apenas inserir o texto.",
-              "5fa607d807": "Adicionar Enter",
-              "767e4be3e3": "Adicionar Enter — executar imediatamente"
+              "5fa607d807": "Adicionar Enter"
             },
             "TerminalQuickCommandDialog": {
               "925b8e0f6e": "Avançado",
@@ -20330,7 +20405,6 @@
             },
             "TerminalQuickCommandDialogFooter": {
               "2e2b958dfc": "Salvar",
-              "8dff838dea": "Salvar ({{value0}})",
               "28370f16b9": "Cancelar"
             },
             "TerminalQuickCommandLabelField": {
@@ -21345,7 +21419,7 @@
           "2fc727c831": "Artefato atualizado",
           "fbb5018602": "Este arquivo está vazio.",
           "6112db5a1c": "Este artefato é muito grande para compartilhar.",
-          "e2ed5acd8c": "O Topo não conseguiu ler este arquivo. Abra-o a partir de um espaço de trabalho e tente novamente.",
+          "e2ed5acd8c": "O Topo não conseguiu ler este arquivo. Verifique se ele ainda existe e se você consegue abri-lo e tente novamente.",
           "6d475e9b25": "Somente arquivos HTML e Markdown locais podem ser compartilhados como artefatos.",
           "29a406be09": "Artefatos precisam conter texto.",
           "visualUnreadable": "Não foi possível ler este conteúdo visual para compartilhá-lo."
@@ -24295,7 +24369,13 @@
           "triedSearchWeb": "Tentou buscar na web",
           "task": "Tarefa",
           "scheduling": "Agendando",
-          "scheduled": "Agendado"
+          "scheduled": "Agendado",
+          "checkingSubagents": "Verificando subagentes",
+          "checkedSubagents": "Subagentes verificados",
+          "stoppingSubagent": "Parando um subagente",
+          "stoppedSubagent": "Subagente parado",
+          "stoppingSubagents": "Parando todos os subagentes",
+          "stoppedSubagents": "Todos os subagentes parados"
         },
         "runBrowserOne": "Usou o navegador",
         "runPlanOne": "Atualizou o plano",
@@ -27990,7 +28070,9 @@
       "copyTooLarge": "As células selecionadas são grandes demais para copiar com segurança.",
       "pasteExceedsTable": "A colagem excede os limites da tabela. Adicione linhas ou colunas primeiro.",
       "pasteTooManyCells": "Selecione menos células para colar de uma vez."
-    }
+    },
+    "sortedAscending": "{{column}} em ordem crescente",
+    "sortedDescending": "{{column}} em ordem decrescente"
   },
   "osDocumentOpen": {
     "failed": "Não foi possível abrir o arquivo."
@@ -28164,6 +28246,26 @@
       "title": "Atenção do terminal descontinuada",
       "body": "Os alertas de aba e notificação continuam funcionando.",
       "gotIt": "Entendi"
+    },
+    "inputAriaLabel": "Entrada do terminal",
+    "close": {
+      "queuedTitle": "Interromper o trabalho nestas abas?",
+      "queuedWarning": "Desativar as confirmações afeta todos os pedidos de fechamento pendentes.",
+      "stopAll": "Interromper as {{total}} abas",
+      "chat": "Chat"
+    },
+    "find": {
+      "tooLong": "Encurtar busca",
+      "invalidRegex": "Regex inválida"
+    },
+    "sleep": {
+      "title": "Terminal em suspensão",
+      "resumeThis": "Retomar este terminal"
+    },
+    "quick": {
+      "runHere": "Executar imediatamente no terminal atual.",
+      "insertHere": "Inserir no terminal atual e aguardar até você pressionar Enter.",
+      "newTabRun": "A barra de abas sempre executa este comando em um novo terminal."
     }
   },
   "fileExplorer": {
@@ -30577,7 +30679,18 @@
       "editDraft": "Altere a automação “{{name}}”: ",
       "nextRun": "Executa em eventos"
     },
-    "once": "Uma vez"
+    "once": "Uma vez",
+    "externalManagers": {
+      "onThisComputer": "{{providerLabel}} neste computador",
+      "cliNotOnPath": "Foram encontrados jobs de {{providerLabel}}, mas a CLI {{provider}} não está no PATH."
+    },
+    "editor": {
+      "replaceTitle": "Substituir este rascunho?",
+      "discardTitle": "Descartar alterações não salvas?",
+      "replaceDetails": "Isso substitui o nome, o prompt, o agendamento e o período de tolerância da automação.",
+      "discardNamed": "As alterações em “{{name}}” serão perdidas.",
+      "discardDetails": "Fechar o editor excluirá este rascunho."
+    }
   },
   "codeHost": {
     "errors": {
@@ -31108,7 +31221,7 @@
         "failed": "{{agent}} não conseguiu gerar uma imagem. Tente de novo.",
         "face": "Gerar uma imagem",
         "agent": "Gerar com {{agent}}",
-        "needsAgent": "Requer login no Codex ou Grok."
+        "setupAgents": "Configure o Codex, o Grok ou o Antigravity para gerar imagens."
       },
       "intake": {
         "tooBig": "Essa imagem tem mais de 10 MB.",
@@ -31774,10 +31887,8 @@
       "wslSettingUp": "Configurando…",
       "wslSetup": {
         "waiting": "Aguardando {{distro}}…",
-        "starting": "Iniciando {{distro}}",
         "installing": "Instalando o servidor do Topo em ~/.topo-remote",
         "connecting": "Conectando",
-        "findingAgents": "Procurando agentes em {{distro}}",
         "installingHint": "Na primeira vez, também baixa o runtime Node para Linux.",
         "failedTitle": "Não foi possível configurar {{distro}}",
         "details": "Detalhes",
@@ -31786,7 +31897,9 @@
         "title": "Configurando {{distro}} como host",
         "subtitle": "Cerca de um minuto na primeira vez. Seus arquivos do Windows e as outras distros não são alterados.",
         "cancel": "Cancelar",
-        "failedGeneric": "O servidor do Topo não iniciou na distro. Os detalhes mostram o que o impediu."
+        "failedGeneric": "O servidor do Topo não iniciou na distro. Os detalhes mostram o que o impediu.",
+        "startingDistro": "Iniciando a distribuição",
+        "checkingAgents": "Procurando agentes"
       },
       "wslNoAgent": {
         "field": "Nenhum agente em {{distro}}",
@@ -32418,7 +32531,8 @@
         "needsYou": "Nada precisa de você.",
         "title": "Nenhum item ainda",
         "short": "Nenhum item ainda. Quando {{bot}} assume algo, aparece aqui.",
-        "person": "Nenhum item de {{name}}."
+        "person": "Nenhum item de {{name}}.",
+        "openHome": "Abrir Home Chat"
       },
       "field": {
         "chat": "Chat",
@@ -32511,7 +32625,6 @@
       "onHost": "em {{host}}",
       "title": "Chats",
       "search": "Buscar chats e workers",
-      "empty": "Chats laterais, threads do Slack e Linear e execuções de automação aparecem aqui, cada um com os workers que inicia.",
       "handedOverInline": "transferido",
       "fromClosedChatInline": "de chat fechado",
       "newTag": "Novo",
@@ -32537,7 +32650,8 @@
         "you": "Você",
         "everyone": "Todos"
       },
-      "kindConnector": "Chat do {{source}}"
+      "kindConnector": "Chat do {{source}}",
+      "emptyHint": "Novos chats, execuções de automações e seus workers aparecerão aqui."
     },
     "needs": {
       "chat": "Seu chat com {{name}}",
@@ -33028,7 +33142,7 @@
       "startAConversationWithThisGroupMentionBots": "Comece uma conversa com este grupo. Mencione bots com @Nome ou @everyone.",
       "repliesValue": "Respostas: {{value0}}",
       "repliesPrefix": "Respostas:",
-      "whoAnswers": "Quem responde suas mensagens",
+      "whoAnswers": "Quem responde por padrão",
       "peerAsked": "{{from}} perguntou a {{to}}",
       "peerTold": "{{from}} disse a {{to}}",
       "peerFollowedUp": "{{bot}} deu seguimento",
@@ -33084,7 +33198,8 @@
       },
       "claimWindowFailed": "Não foi possível adicionar este grupo a esta janela.",
       "attachmentsHostUnreachable": "Não é possível alcançar {{host}}. Verifique se ele está online e conectado e tente novamente.",
-      "continuedInNextMessage": "Continuou com a sua próxima mensagem"
+      "continuedInNextMessage": "Continuou com a sua próxima mensagem",
+      "needsTwo": "Crie pelo menos dois bots para formar um grupo."
     },
     "host": {
       "botWorkspaceUnavailable": "O espaço de trabalho deste agente não está disponível aqui agora, então a página não pode ser aberta nele.",
@@ -33156,7 +33271,6 @@
       "removePath": "Remover {{name}}",
       "sendStep": "Envie esta mensagem ao seu bot antigo",
       "copied": "Copiado",
-      "seeMessage": "Ver a mensagem",
       "addStep": "Adicionar a pasta que ele criou",
       "replyLabel": "Resposta dele",
       "rowDetail": "{{app}} {{kind}}",
@@ -33165,7 +33279,8 @@
       "importing": "Importando…",
       "fromExport": "Usar uma exportação",
       "copyFailed": "Falha ao copiar a mensagem",
-      "chooseExport": "Selecione uma pasta ou solte aqui os arquivos exportados."
+      "chooseExport": "Selecione uma pasta ou solte aqui os arquivos exportados.",
+      "preview": "Prévia"
     },
     "composio": {
       "key": {
@@ -33300,7 +33415,6 @@
     "section": {
       "scrollLeft": "Rolar para a esquerda · {{amount}} ocultos",
       "scrollRight": "Rolar para a direita · {{amount}} ocultos",
-      "startFromScratch": "Começar do zero",
       "title": "Topos",
       "newBot": "Novo bot",
       "emptyCardTitle": "Seu colega de equipe de IA",
@@ -33310,7 +33424,9 @@
       "summary": "{{action}}, {{total}} bots, {{attention}} precisam de você, {{unread}} não lidos, {{working}} trabalhando",
       "new": "Novo bot ou grupo",
       "expandAll": "Expandir todos os bots",
-      "collapseAll": "Recolher todos os bots"
+      "collapseAll": "Recolher todos os bots",
+      "emptyCardDetail": "Atribua ou agende tarefas.",
+      "skipHint": "Desativar os bots neste computador"
     },
     "settingsView": {
       "project": "Projeto",
@@ -34443,7 +34559,6 @@
       "pausedMatches_other": "{{count}} resultados pausados",
       "pausedMatches_many": "{{count}} resultados pausados",
       "showPaused": "Mostrar bots pausados",
-      "show": "Mostrar",
       "matchCount_one": "{{count}} resultado",
       "matchCount_other": "{{count}} resultados",
       "matchCount_many": "{{count}} resultados",

@@ -162,15 +162,20 @@ export function serveTopoApp(args: ServeTopoAppArgs = {}): Promise<number> {
         force: args.force === true && attempt++ === 0
       })
       const appImageUpdate = supervisedAppImageUpdate(executable, userDataPath, args.force === true)
-      const topodUpdate = appImageUpdate
-        ? null
-        : await loadSupervisedTopodUpdate({
-            appRoot,
+      const topodUpdate = await loadSupervisedTopodUpdate({
+        executable,
+        appRoot,
+        userDataPath,
+        args,
+        serve: (slot, onChild, appImageRelaunchTarget) =>
+          serveOnce(
+            executable,
+            { ...nextAttemptArgs(), appImageRelaunchTarget },
             userDataPath,
-            args,
-            serve: (slot, onChild) =>
-              serveOnce(executable, nextAttemptArgs(), userDataPath, { onChild }, slot ?? undefined)
-          })
+            { onChild },
+            slot ?? undefined
+          )
+      })
       return superviseServeService({
         userDataPath,
         executable,

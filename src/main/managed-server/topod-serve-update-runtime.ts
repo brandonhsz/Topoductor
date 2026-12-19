@@ -4,7 +4,11 @@ export {
   resolveTopodActivationReadinessTimeout,
   withTopodActivationLock
 } from './activation/topod-activation-lock'
-export { withActivatedVersion } from './activation/topod-activation-record'
+export {
+  TOPOD_ACTIVATION_FILENAME,
+  withActivatedVersion
+} from './activation/topod-activation-record'
+export { TOPOD_ACTIVATION_TRANSACTION_DIRNAME } from './activation/topod-activation-transaction'
 export { captureTopodActivationSnapshot } from './activation/topod-activation-snapshot-capture'
 export {
   readTopodCandidateProcess,

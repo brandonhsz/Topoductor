@@ -3,6 +3,12 @@ import {
   isTopoInternalChildName,
   TOPO_INTERNAL_CHILD_FLAG
 } from '../../../../src/shared/runtime/topod-internal-child'
+import { enableZodJitlessForBunAot } from '../../../../src/shared/schema/lazy-zod-schema'
+
+declare const __TOPO_BUN_AOT__: boolean | undefined
+if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {
+  enableZodJitlessForBunAot()
+}
 
 async function bootTopodBunBinary(): Promise<void> {
   if (process.argv[2] === TOPO_INTERNAL_CHILD_FLAG) {

@@ -68,12 +68,11 @@ export async function attachTopodRuntimeServices(args: {
   const { installTopodEmulatorBridge } = await import('./topod-emulator-bridge')
   installTopodEmulatorBridge(runtime, registerCleanup)
   const relay = await installTopodRelayAndAccount(runtime, registerCleanup)
-  const { configureSharedBotShareClient } =
-    await import('../../backend/shared-runtime-construction')
-  const appEnv = getAppEnvironment()
-  configureSharedBotShareClient(runtime, {
-    userDataPath: appEnv.getPath('userData'),
-    isPackaged: appEnv.isPackaged()
+  const { configureSharedCloudServices } = await import('../../backend/shared-runtime-construction')
+  configureSharedCloudServices(runtime, {
+    userDataPath,
+    isPackaged: getAppEnvironment().isPackaged(),
+    getSettings: () => store.getSettings()
   })
   // Agents here set Google up through a paired desktop's browser; their key and secret stay here.
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')

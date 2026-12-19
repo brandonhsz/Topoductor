@@ -3,6 +3,9 @@ import {
   isTopoInternalChildName,
   TOPO_INTERNAL_CHILD_FLAG
 } from '../../../src/shared/runtime/topod-internal-child'
+import { enableZodJitlessForBunAot } from '../../../src/shared/schema/lazy-zod-schema'
+
+enableZodJitlessForBunAot()
 
 async function runCli(args: readonly string[]): Promise<void> {
   process.argv = [process.argv[0] ?? process.execPath, process.execPath, ...args]

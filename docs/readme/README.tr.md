@@ -245,6 +245,9 @@ Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulam
 - **WeChat:** Topo topluluğunun bir WeChat grubuna katılmak için karekodu okutun.
 
   <img src="../assets/wechat-qr.png" alt="Topo topluluğunun WeChat grubu karekodu" width="160" />
+  <img src="../assets/wechat-qr-2.png" alt="Topo topluluğunun WeChat grubu karekodu" width="160" />
+
+  Bir grup doluysa diğerine katılın.
 
 - **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/brandonhsz/Topoductor/issues).
 - **Gizlilik:** Topo'nın hangi anonim kullanım verisini topladığını ve bunu nasıl kapatacağınızı [gizlilik ve telemetri dokümanlarında](https://orca.dev/docs/telemetry) bulabilirsiniz.
