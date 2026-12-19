@@ -118,6 +118,10 @@ Desktop JSON routes (POST, JSON in and out, `{ error }` on failure, never a redi
   with the Ed25519 host-key proof
 - `GET /v1/desktop/auth/clients/:clientId` — 200 for `topo-desktop`, `orca-server`, `topo-server`
 - `/v1/server-sign-in/requests`, `/requests/poll`, `/requests/close` — headless host sign-in
+- `/v1/account-devices/poll`, `/offer-requests`, `/results`, `/revoke` — every signed-in device of
+  an account links to the others over Relay: hosts answer offer requests with a Relay invite sealed
+  to the requester's key; the cloud only lists the account's device keys and carries sealed offers.
+  `TOPO_ACCOUNT_DEVICES_POLL_HOLD_MS` / `_PAUSE_MS` tune the poll like the web-session ones.
 
 Browser pages: `GET /v1/desktop/auth/authorize` (only loopback `http://127.0.0.1|localhost|[::1]:*/auth/callback`
 redirects, or this site's `/v1/desktop/auth/server-sign-in/code`), `/sign-in`, `/sign-up`,

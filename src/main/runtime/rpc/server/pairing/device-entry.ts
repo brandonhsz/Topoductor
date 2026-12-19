@@ -86,6 +86,9 @@ export type DeviceEntry = {
   // A phone's desktop installation (the one relaying it, or whose terminal minted its offer), whose
   // current account claim names its messages; a shared parent row's last claim may be another's.
   originClientInstanceId?: string
+  // Another device signed in to this host's own Topo account, admitted with no pairing step: Topo
+  // Cloud names its machine and key (account-device-admission.ts). Reached over Relay like a phone.
+  accountDevice?: { machineId: string }
 }
 
 export type PendingOfferOptions = {

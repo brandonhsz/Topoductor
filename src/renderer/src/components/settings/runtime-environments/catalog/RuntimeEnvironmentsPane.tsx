@@ -21,6 +21,7 @@ import { useServersViewMode } from '../connections-map/use-servers-view-mode'
 import { RuntimeServerListHeader } from '../server-rows/runtime-server-list-header'
 import { RuntimeShareComputerSection } from '../pairing/runtime-share-computer-section'
 import { CloudWebSessionsSection } from '../pairing/cloud-web-sessions-section'
+import { AccountDevicesSection } from '../pairing/account-devices-section'
 import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
 import { useRuntimeServersPage } from '../runtime-servers-page-context'
 import { openRemoteServerUpdateDialog } from '../updates/RemoteServerUpdateDialog'
@@ -214,6 +215,7 @@ export function RuntimeEnvironmentsPane({
           isDefault={activeValue === LOCAL_RUNTIME_VALUE && environments.length > 0}
         />
       ) : null}
+      {canGeneratePairingUrl ? <AccountDevicesSection /> : null}
       {cloudWebSessions ? (
         <CloudWebSessionsSection
           hostScope={cloudWebSessions.hostScope}

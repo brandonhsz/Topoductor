@@ -24,7 +24,14 @@ export function pendingPairingOffers(
   scope: DeviceScope,
   seen: ReadonlySet<string>
 ): DeviceEntry[] {
-  return devices.filter((d) => isPendingTokenRow(d) && d.scope === scope && !seen.has(d.deviceId))
+  // An account phone's invite is its own: never re-shown as, or rotated away with, a QR code.
+  return devices.filter(
+    (d) =>
+      isPendingTokenRow(d) &&
+      d.scope === scope &&
+      d.accountDevice === undefined &&
+      !seen.has(d.deviceId)
+  )
 }
 
 /** Without a TTL only never-expiring offers are reused, so headless output never expires. */

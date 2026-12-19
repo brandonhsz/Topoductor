@@ -142,8 +142,15 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
       typeof device.createdByDeviceId === 'string' ? device.createdByDeviceId : undefined,
     originClientInstanceId:
       typeof device.originClientInstanceId === 'string' ? device.originClientInstanceId : undefined,
+    accountDevice: validAccountDevice(device.accountDevice),
     ...validDeviceKeyFields(device)
   }
+}
+
+function validAccountDevice(value: unknown): DeviceEntry['accountDevice'] {
+  return isRecord(value) && typeof value.machineId === 'string' && value.machineId.length > 0
+    ? { machineId: value.machineId }
+    : undefined
 }
 
 // Malformed keyed rows stay keyed and unauthenticatable; never fall back to bearer auth.

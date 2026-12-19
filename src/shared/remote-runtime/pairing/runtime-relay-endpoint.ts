@@ -24,14 +24,26 @@ export function hostReadsTokenCapabilities(transport: 'direct' | 'relay'): boole
   return transport === 'direct' || runtimeRelayPairingTestSwitchOn()
 }
 
-/** Under the test switch, a paired desktop with a Relay binding reaches its host over Relay. */
-export function isTestRelayRuntimeDevice(
-  device: { scope: string; relayBinding?: unknown } | null | undefined
+/** A paired computer that may take a Relay binding: one of the host's own Topo account, or (under the
+ *  test switch) any paired desktop. */
+export function takesRuntimeRelayBinding(
+  device: { scope: string; accountDevice?: unknown } | null | undefined
+): boolean {
+  return (
+    device?.scope === 'runtime' &&
+    (device.accountDevice !== undefined || runtimeRelayPairingTestSwitchOn())
+  )
+}
+
+/** A paired computer with a Relay binding that reaches its host over Relay: another device of the
+ *  host's own Topo account, or (under the test switch) any paired desktop. */
+export function isRelayRuntimeDevice(
+  device: { scope: string; relayBinding?: unknown; accountDevice?: unknown } | null | undefined
 ): boolean {
   return (
     device?.scope === 'runtime' &&
     device.relayBinding !== undefined &&
-    runtimeRelayPairingTestSwitchOn()
+    (device.accountDevice !== undefined || runtimeRelayPairingTestSwitchOn())
   )
 }
 

@@ -18,7 +18,7 @@ import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import type { DeviceEntry } from './pairing/device-entry'
 import type { RuntimePairingReach } from '../../../../shared/remote-runtime/pairing/runtime-pairing-reach'
 import type { PairingAdminRpcContext, RpcContext } from '../core'
-import { RuntimeRpcBotShareOffers } from './runtime-rpc-bot-share-offers'
+import { RuntimeRpcAccountDevices } from './runtime-rpc-account-devices'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 import {
   DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
@@ -32,7 +32,7 @@ import {
 // How long an automatic mint waits for an on-demand Relay install before reporting it missing.
 const RELAY_PROVIDER_INSTALL_WAIT_MS = 15_000
 
-export class RuntimeRpcMobilePairing extends RuntimeRpcBotShareOffers {
+export class RuntimeRpcMobilePairing extends RuntimeRpcAccountDevices {
   protected override ownerPairingAdmin(): PairingAdminRpcContext {
     return createOwnerPairingAdminContext({
       server: this,

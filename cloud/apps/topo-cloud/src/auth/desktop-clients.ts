@@ -1,9 +1,11 @@
 // Public desktop clients: topo-desktop signs in from the app, the server ids from headless hosts
-// (orca-server is the desktop's TOPO_CLOUD_SERVER_CLIENT_ID default).
+// (orca-server is the desktop's TOPO_CLOUD_SERVER_CLIENT_ID default), topo-mobile from the phone app
+// through the same code page as a headless host.
 export const DESKTOP_CLIENT_IDS: ReadonlySet<string> = new Set([
   'topo-desktop',
   'orca-server',
-  'topo-server'
+  'topo-server',
+  'topo-mobile'
 ])
 
 export const SERVER_SIGN_IN_CODE_PAGE_PATH = '/v1/desktop/auth/server-sign-in/code'
