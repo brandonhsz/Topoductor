@@ -247,6 +247,9 @@ Associez-la à l'app de bureau pour surveiller et piloter vos agents depuis votr
 - **WeChat :** Scannez pour rejoindre un groupe WeChat de la communauté Topo.
 
   <img src="../assets/wechat-qr.png" alt="QR code du groupe WeChat de la communauté Topo" width="160" />
+  <img src="../assets/wechat-qr-2.png" alt="QR code du groupe WeChat de la communauté Topo" width="160" />
+
+  Si un groupe est complet, rejoignez l’autre.
 
 - **Feedback &amp; idées :** On ship vite. Il manque quelque chose ? [Demandez une feature](https://github.com/brandonhsz/Topoductor/issues).
 - **Confidentialité :** Voir la [doc confidentialité &amp; télémétrie](https://orca.dev/docs/telemetry) pour ce qu'Topo collecte en anonyme et comment désactiver la télémétrie.

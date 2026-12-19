@@ -1,7 +1,6 @@
 import {
   desktopWorkspaceSleepPlatform,
-  installDesktopWorkspaceVmWaker,
-  configureDesktopCloudServices
+  installDesktopWorkspaceVmWaker
 } from '../../runtime/construction/desktop-workspace-services'
 import {
   setAfterRuntimeEnvironmentRemoval,
@@ -48,7 +47,7 @@ import { fullAppWindows, onAppWindowsChanged } from '../../window/app-window-reg
 import {
   attachSharedRuntimeHostPorts,
   bindSharedRuntimeAgentHooks,
-  configureSharedBotShareClient,
+  configureSharedCloudServices,
   createSharedTopoRuntime
 } from '../../backend/shared-runtime-construction'
 
@@ -231,14 +230,17 @@ export function configureRuntimeServices(
   if (!claudeAccounts || !codexAccounts || !rateLimits) {
     throw new Error('Account services must be initialized before runtime wiring')
   }
-  configureDesktopCloudServices(runtime, () => store.getSettings(), userDataPath)
+  configureSharedCloudServices(runtime, {
+    userDataPath,
+    isPackaged,
+    getSettings: () => store.getSettings()
+  })
   runtime.setClaudeArtifactCatalog(
     installClaudeArtifactServices({
       userDataPath,
       resolveRelayToken: () => core.relayHost?.relayTokenForArtifactStore() ?? null
     })
   )
-  configureSharedBotShareClient(runtime, { userDataPath, isPackaged })
   void startDesktopBrainSync(runtime)
   runtime.setAccountServices({ claudeAccounts, codexAccounts, rateLimits })
   installWslTopodAccountShim(store)

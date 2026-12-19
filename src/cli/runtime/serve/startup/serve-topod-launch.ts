@@ -84,7 +84,7 @@ export async function resolveLocalServeRuntime(
     return { kind: 'topod', runtime: process.execPath, entry: '', version }
   }
   const entry = join(options.appRoot, 'out', 'main', `${TOPOD_LOCAL_SERVE_SELECTION_ENTRY}.js`)
-  const selectionEnv: NodeJS.ProcessEnv = { ...process.env }
+  const selectionEnv: NodeJS.ProcessEnv = { ...(options.env ?? process.env) }
   deleteEnvKeys(selectionEnv, ['BUN_OPTIONS'])
   try {
     const result = await run({
@@ -209,6 +209,13 @@ export function serveWithTopod(
   })
 }
 
+/** The AppImage file topod borrows a browser from; extract-and-run leaves nothing it can execute. */
+function serveAppImagePath(executable: string): string | undefined {
+  return appImageEphemeralRootOf(executable)?.kind === 'extract'
+    ? undefined
+    : resolveAppImageBuildWatch(executable)?.appImagePath
+}
+
 /** Runs an already-selected topod slot or resolves the local runtime, falling back to Electron. */
 export async function serveSelectedTopodRuntime(options: {
   executable: string
@@ -237,10 +244,6 @@ export async function serveSelectedTopodRuntime(options: {
       return refusal
     }
     process.stderr.write(`[serve] running on topod ${selection.version}\n`)
-    const appImagePath =
-      appImageEphemeralRootOf(options.executable)?.kind === 'extract'
-        ? undefined
-        : resolveAppImageBuildWatch(options.executable)?.appImagePath
     return serveWithTopod(
       selection,
       options.args,
@@ -248,7 +251,7 @@ export async function serveSelectedTopodRuntime(options: {
       appLaunchEnv(),
       findBundledWebClientRoot(options.appRoot),
       findAppSpeechRecognizerDir(options.appRoot),
-      appImagePath,
+      serveAppImagePath(options.executable),
       options.ownedBy
     )
   }
@@ -260,12 +263,14 @@ export async function serveSelectedTopodRuntime(options: {
 
 /** Loads the supervised topod update controller; returns null if its module cannot be imported. */
 export async function loadSupervisedTopodUpdate(options: {
+  executable: string
   appRoot: string
   userDataPath: string
   args: ServeTopoAppArgs
   serve: (
     slot: Extract<ServeRuntimeSelection, { kind: 'topod' }> | null,
-    onChild: (child: ChildProcess) => void
+    onChild: (child: ChildProcess) => void,
+    appImageRelaunchTarget: string | null
   ) => Promise<number>
 }) {
   if (
@@ -292,6 +297,7 @@ export async function loadSupervisedTopodUpdate(options: {
     baseEnv: appLaunchEnv(),
     webClientRoot: findBundledWebClientRoot(options.appRoot),
     speechRecognizerDir: findAppSpeechRecognizerDir(options.appRoot),
+    appImagePath: serveAppImagePath(options.executable),
     serve: options.serve
   })
 }

@@ -138,7 +138,7 @@ try {
   }
 } finally {
   stopServersFrom(install)
-  // SIGKILL lands asynchronously, so a dying server can still write into work.
+  // SIGKILLed servers can still be exiting and writing while the larger install tree is removed.
   rmSync(work, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
 }
 

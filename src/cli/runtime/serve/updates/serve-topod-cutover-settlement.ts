@@ -1,5 +1,4 @@
 /** Ends a cutover on one proven slot. */
-import { join } from 'node:path'
 import type { TopodPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodActivationLockControl } from '../../../../main/managed-server/activation/topod-activation-lock'
 import type {
@@ -21,16 +20,18 @@ import {
   writeTopodActivationRecord,
   writeTopodActivationTransaction
 } from '../../../../main/managed-server/topod-serve-update-runtime'
-import { baseOutranksActiveSlot, readBaseTarballManifest } from './serve-topod-slot-selection'
+import { baseOutranksActiveSlot } from './serve-topod-slot-selection'
+import { readSupervisedTopodBase } from './serve-topod-supervised-base'
 import { supervisedTopodRecoveryOptions } from './serve-topod-recovery-options'
 import {
   clearTopodUpdateFailureNotice,
   writeTopodUpdateFailureNotice
 } from './serve-topod-pending-intent'
 
-/** Identifies the build to return to on rollback, matching boot selection when a newer base tarball outranks the record. */
+/** Identifies the build to return to on rollback, matching boot selection when a newer base build outranks the record. */
 export async function resolveCutoverIncumbent(options: {
   appRoot: string
+  userDataPath: string
   fromVersion: string
   recordBefore: TopodActivationRecord
   slotOpts: TopodSlotOptions
@@ -40,7 +41,7 @@ export async function resolveCutoverIncumbent(options: {
   effectiveRecordBefore: TopodActivationRecord
 }> {
   const { recordBefore, slotOpts } = options
-  const base = await readBaseTarballManifest(options.appRoot)
+  const base = await readSupervisedTopodBase(options.appRoot, options.userDataPath)
   const incumbentIsBase = !recordBefore.active || baseOutranksActiveSlot(base, recordBefore)
   const recorded = incumbentIsBase ? base?.appVersion : recordBefore.activeAppVersion
   if (recorded !== options.fromVersion) {
@@ -55,13 +56,13 @@ export async function resolveCutoverIncumbent(options: {
     }
   }
   if (!base) {
-    throw new Error('the base tarball manifest is missing.')
+    throw new Error('the base build is missing.')
   }
-  const remoteDir = join(options.appRoot, 'topod')
+  const { topodVersion, dir: remoteDir } = await base.build()
   const buildHash = await readRemoteTopodBuildHash(slotOpts, remoteDir)
   return {
-    incumbent: { version: base.topodVersion, remoteDir, buildHash },
-    previousBase: { topodVersion: base.topodVersion, buildHash },
+    incumbent: { version: topodVersion, remoteDir, buildHash },
+    previousBase: { topodVersion, buildHash },
     effectiveRecordBefore: { ...recordBefore, active: null, activeAppVersion: undefined }
   }
 }

@@ -72,6 +72,7 @@ export async function executeSupervisedTopodCutover(options: {
   baseEnv: NodeJS.ProcessEnv
   webClientRoot?: string
   speechRecognizerDir?: string
+  appImagePath?: string
   /** How the server that may have requested the cutover ended. */
   exit: ServeChildExit
   conn: TopodHostTransport
@@ -123,6 +124,7 @@ export async function executeSupervisedTopodCutover(options: {
         try {
           resolved = await resolveCutoverIncumbent({
             appRoot: options.appRoot,
+            userDataPath,
             fromVersion: intent.fromVersion,
             recordBefore,
             slotOpts
@@ -224,7 +226,7 @@ export async function executeSupervisedTopodCutover(options: {
           options.baseEnv,
           options.webClientRoot,
           options.speechRecognizerDir,
-          undefined,
+          options.appImagePath,
           { candidateTransactionId: transaction.transactionId }
         )
         log(

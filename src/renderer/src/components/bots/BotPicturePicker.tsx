@@ -271,6 +271,9 @@ export function BotPicturePicker({
           onClick={() => {
             setGenerating(!generating)
             if (!generating) {
+              if (line.kind === 'error') {
+                intake.dismiss()
+              }
               face.focusField()
             }
           }}

@@ -1,5 +1,4 @@
 /** Chooses what a supervised standalone server boots. A committed slot never falls through to the base tarball unproven. */
-import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   compareAppVersions,
@@ -8,9 +7,7 @@ import {
 import type { ServeRuntimeSelection } from '../../../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
 import {
   TOPOD_STANDALONE_TARBALL_CORE_ARTIFACTS,
-  TOPOD_TARBALL_CORE_ARTIFACTS,
-  parseTopodServerTarballManifest,
-  type TopodServerTarballManifest
+  TOPOD_TARBALL_CORE_ARTIFACTS
 } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodActivationRecord } from '../../../../main/managed-server/activation/topod-activation-record'
 import type { TopodHostTransport } from '../../../../main/managed-server/install/topod-host-transport'
@@ -28,6 +25,7 @@ import {
 import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { isFile, resolveTopodSlotRuntime } from './serve-topod-pinned-runtime'
+import { readBootBase, type SupervisedTopodBase } from './serve-topod-supervised-base'
 import {
   rememberSupervisorFenceTokens,
   supervisedTopodRecoveryOptions,
@@ -71,17 +69,6 @@ type BootOptions = {
   log?: (line: string) => void
 }
 
-export async function readBaseTarballManifest(
-  appRoot: string
-): Promise<TopodServerTarballManifest | null> {
-  try {
-    await stat(join(appRoot, 'bin', 'topo-ide'))
-    return parseTopodServerTarballManifest(await readFile(join(appRoot, 'VERSION'), 'utf8'))
-  } catch {
-    return null
-  }
-}
-
 /** Null names what is missing through `onMissing`; a slot is usable only with its executable runtime. */
 async function resolveSlot(
   options: BootOptions,
@@ -120,7 +107,7 @@ async function resolveSlot(
 }
 
 function compareActiveToBase(
-  base: TopodServerTarballManifest | null,
+  base: SupervisedTopodBase | null,
   record: Pick<TopodActivationRecord, 'active' | 'activeAppVersion'>
 ): number | null {
   const activeApp = record.active ? record.activeAppVersion : undefined
@@ -132,7 +119,7 @@ function compareActiveToBase(
 
 /** True when a strictly newer manual base tarball outranks the committed active slot. */
 export function baseOutranksActiveSlot(
-  base: TopodServerTarballManifest | null,
+  base: SupervisedTopodBase | null,
   record: Pick<TopodActivationRecord, 'active' | 'activeAppVersion'>
 ): boolean {
   return (compareActiveToBase(base, record) ?? 0) < 0
@@ -141,19 +128,19 @@ export function baseOutranksActiveSlot(
 /** Reconciles a journal or fence before anything reads the record; only an undo to the base hashes it. */
 async function recoverInterruptedActivation(
   options: BootOptions,
-  base: TopodServerTarballManifest
+  base: SupervisedTopodBase
 ): Promise<SupervisedTopodBootBlocked | null> {
-  const baseDir = join(options.appRoot, 'topod')
   const recovery = await recoverInterruptedTopodActivation({
     ...supervisedTopodRecoveryOptions(options),
     fallbackIncumbent: async (recordBefore) => {
       if (recordBefore.active && !baseOutranksActiveSlot(base, recordBefore)) {
         return null
       }
+      const { topodVersion, dir } = await base.build()
       return {
-        version: base.topodVersion,
-        remoteDir: baseDir,
-        buildHash: await readRemoteTopodBuildHash(options, baseDir)
+        version: topodVersion,
+        remoteDir: dir,
+        buildHash: await readRemoteTopodBuildHash(options, dir)
       }
     }
   })
@@ -177,7 +164,7 @@ async function recoverInterruptedActivation(
 
 async function rollBackUnusableSlot(
   options: BootOptions,
-  base: TopodServerTarballManifest,
+  base: SupervisedTopodBase,
   record: TopodActivationRecord,
   missing: string
 ): Promise<SupervisedTopodBoot> {
@@ -198,13 +185,19 @@ async function rollBackUnusableSlot(
           ? { runtimeDir: predecessor.slotDir }
           : { refusal: `The previous slot ${current.previous} is missing ${lacks}.` }
       }
-      const baseDir = join(options.appRoot, 'topod')
       const recorded = current.previousBase
       if (!recorded) {
         return { refusal: 'The record does not identify the base build this update replaced.' }
       }
+      let baseBuild
+      try {
+        baseBuild = await base.build()
+      } catch (error) {
+        return { refusal: `The base build could not be found: ${errorMessage(error)}` }
+      }
+      const { topodVersion, dir: baseDir } = baseBuild
       if (
-        recorded.topodVersion !== base.topodVersion ||
+        recorded.topodVersion !== topodVersion ||
         recorded.buildHash !== (await readRemoteTopodBuildHash(options, baseDir))
       ) {
         return {
@@ -249,9 +242,9 @@ export async function selectSupervisedTopodBoot(
   options: BootOptions
 ): Promise<SupervisedTopodBoot> {
   rememberSupervisorFenceTokens(options.userDataPath)
-  const base = await readBaseTarballManifest(options.appRoot)
-  if (!base) {
-    return { kind: 'base', reason: 'not-node-tarball' }
+  const base = await readBootBase(options.appRoot, options.userDataPath)
+  if (!base || base.kind === 'blocked') {
+    return base ?? { kind: 'base', reason: 'not-node-tarball' }
   }
   let record: TopodActivationRecord
   const target = { conn: options.conn, host: options.host, remoteHome: options.userDataPath }

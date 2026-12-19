@@ -1,6 +1,6 @@
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 import { pairedRuntimeConnectionFromOffer } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { exchangeRemotePairingTicket } from '../../../shared/remote-runtime/pairing/remote-pairing-ticket-exchange'
+import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime/requests/remote-runtime-request-socket'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
@@ -23,40 +23,41 @@ function pairingCodeRefused(): RuntimeClientError {
   )
 }
 
-/** Best effort: the pairing code to save, exchanged for a token only this machine holds when the host supports it. */
-export async function exchangeCliPairingCode(
+function mobileOnlyLink(): RuntimeClientError {
+  return new RuntimeClientError(
+    'invalid_argument',
+    'This link grants mobile-only access. Generate a link for another Topo client.'
+  )
+}
+
+/** Best effort: the host's capabilities for a later ticket exchange, or null when it can't be reached. */
+export async function probeCliPairingCode(
   pairingCode: string,
   send: typeof sendRemoteRuntimeRequestOnSocket = sendRemoteRuntimeRequestOnSocket,
   options: { pollMs?: number; onWaiting?: (message: string) => void } = {}
-): Promise<string> {
+): Promise<{
+  offer: PairingOffer
+  capabilities: readonly string[] | undefined
+  runtimeId: string
+} | null> {
   const offer = parsePairingCode(pairingCode)
   if (!offer) {
     // The store reports the invalid code.
-    return pairingCode
+    return null
   }
   // A phone's pairing is the phone app's alone; the host takes its calls as the person's.
   if (offer.scope === 'mobile') {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      'This link grants mobile-only access. Generate a link for another Topo client.'
-    )
+    throw mobileOnlyLink()
   }
   let announced = false
   for (;;) {
-    const status = await probeHostStatus(offer, pairingCode, send)
-    if (typeof status === 'string') {
-      return status
+    const status = await probeHostStatus(offer, send)
+    if (!status) {
+      return null
     }
     const approval = status.ok ? null : readDeviceApprovalRefusal(status.error)
     if (!approval) {
-      return status.ok
-        ? exchangeRemotePairingTicket({
-            pairingCode,
-            offer,
-            hostCapabilities: status.result.capabilities,
-            send
-          })
-        : pairingCode
+      return status.ok ? probedHost(offer, status.result) : null
     }
     if (approval.state !== 'pending') {
       throw new RuntimeClientError(
@@ -74,12 +75,28 @@ export async function exchangeCliPairingCode(
   }
 }
 
-/** The host's status reply, or the code to save unchanged when the host could not answer. */
+function probedHost(
+  offer: PairingOffer,
+  result: RuntimeStatus | null | undefined
+): { offer: PairingOffer; capabilities: readonly string[] | undefined; runtimeId: string } | null {
+  if (typeof result !== 'object' || result === null) {
+    return null
+  }
+  // Older codes may omit the scope; the host's answer names it.
+  if (result.deviceScope === 'mobile') {
+    throw mobileOnlyLink()
+  }
+  if (typeof result.runtimeId !== 'string' || result.runtimeId.length === 0) {
+    return null
+  }
+  return { offer, capabilities: result.capabilities, runtimeId: result.runtimeId }
+}
+
+/** The host's status reply, or null when the host could not answer. */
 async function probeHostStatus(
-  offer: NonNullable<ReturnType<typeof parsePairingCode>>,
-  pairingCode: string,
+  offer: PairingOffer,
   send: typeof sendRemoteRuntimeRequestOnSocket
-): Promise<RuntimeRpcResponse<RuntimeStatus> | string> {
+): Promise<RuntimeRpcResponse<RuntimeStatus> | null> {
   let status: RuntimeRpcResponse<RuntimeStatus>
   try {
     status = await send<RuntimeStatus>(
@@ -99,7 +116,7 @@ async function probeHostStatus(
     if (error instanceof RemoteRuntimeClientError && error.code === 'unauthorized') {
       throw pairingCodeRefused()
     }
-    return pairingCode
+    return null
   }
   if (!status.ok && status.error.code === 'unauthorized') {
     throw pairingCodeRefused()

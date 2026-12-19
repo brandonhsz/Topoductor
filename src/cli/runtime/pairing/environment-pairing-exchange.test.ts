@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairing'
 import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
-import { exchangeCliPairingCode } from './environment-pairing-exchange'
+import { probeCliPairingCode } from './environment-pairing-exchange'
 
 const pairingCode = encodePairingOffer({
   v: 2,
@@ -10,11 +10,11 @@ const pairingCode = encodePairingOffer({
   publicKeyB64: 'AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA='
 })
 
-describe('exchangeCliPairingCode', () => {
-  it('saves the code unchanged when the host is unreachable or the code is invalid', async () => {
+describe('probeCliPairingCode', () => {
+  it('probes nothing when the host is unreachable or the code is invalid', async () => {
     const send = vi.fn().mockRejectedValue(new Error('ECONNREFUSED'))
-    await expect(exchangeCliPairingCode(pairingCode, send)).resolves.toBe(pairingCode)
-    await expect(exchangeCliPairingCode('not a code', send)).resolves.toBe('not a code')
+    await expect(probeCliPairingCode(pairingCode, send)).resolves.toBeNull()
+    await expect(probeCliPairingCode('not a code', send)).resolves.toBeNull()
     expect(send).toHaveBeenCalledOnce()
   })
 
@@ -27,7 +27,7 @@ describe('exchangeCliPairingCode', () => {
         ),
       vi.fn().mockResolvedValue({ ok: false, error: { code: 'unauthorized', message: 'no' } })
     ]) {
-      await expect(exchangeCliPairingCode(pairingCode, send)).rejects.toMatchObject({
+      await expect(probeCliPairingCode(pairingCode, send)).rejects.toMatchObject({
         code: 'unauthorized'
       })
     }
@@ -46,11 +46,11 @@ describe('exchangeCliPairingCode', () => {
       .fn()
       .mockResolvedValueOnce(pending)
       .mockResolvedValueOnce(pending)
-      .mockResolvedValueOnce({ ok: true, result: { capabilities: [] } })
+      .mockResolvedValueOnce({ ok: true, result: { capabilities: [], runtimeId: 'runtime-1' } })
     const onWaiting = vi.fn()
-    await expect(exchangeCliPairingCode(pairingCode, send, { pollMs: 0, onWaiting })).resolves.toBe(
-      pairingCode
-    )
+    await expect(
+      probeCliPairingCode(pairingCode, send, { pollMs: 0, onWaiting })
+    ).resolves.toMatchObject({ runtimeId: 'runtime-1', capabilities: [] })
     expect(send).toHaveBeenCalledTimes(3)
     expect(onWaiting).toHaveBeenCalledOnce()
     expect(onWaiting.mock.calls[0]![0]).toContain('topo pair approve K7QM-2XFD')
@@ -66,7 +66,7 @@ describe('exchangeCliPairingCode', () => {
       }
     })
     await expect(
-      exchangeCliPairingCode(pairingCode, send, { pollMs: 0, onWaiting: vi.fn() })
+      probeCliPairingCode(pairingCode, send, { pollMs: 0, onWaiting: vi.fn() })
     ).rejects.toMatchObject({ code: 'device_approval_denied' })
   })
 })

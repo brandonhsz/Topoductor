@@ -1,5 +1,6 @@
 import {
   getTopodSshDeployment,
+  isWslHostRuntimeEnvironment,
   type PublicKnownRuntimeEnvironment
 } from '../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
@@ -33,7 +34,18 @@ function sameRegistration(
   if (before && after && !before.topodDeployment && !after.topodDeployment) {
     return Boolean(before.hostKeyFingerprint && after.hostKeyFingerprint)
   }
-  // Why SSH only: a WSL deployment takes the stricter re-pair path until its host identity lands.
+  // A WSL pairing repair keeps its distro: the same registration, so the host key decides.
+  const leftWsl = before && isWslHostRuntimeEnvironment(before) ? before.topodDeployment : null
+  const rightWsl = after && isWslHostRuntimeEnvironment(after) ? after.topodDeployment : null
+  if (leftWsl || rightWsl) {
+    return Boolean(
+      leftWsl &&
+      rightWsl &&
+      leftWsl.distro.toLowerCase() === rightWsl.distro.toLowerCase() &&
+      // A distro unregistered and recreated under its name gets a new registry id.
+      (!leftWsl.distroId || !rightWsl.distroId || leftWsl.distroId === rightWsl.distroId)
+    )
+  }
   const left = before && getTopodSshDeployment(before)
   const right = after && getTopodSshDeployment(after)
   return Boolean(

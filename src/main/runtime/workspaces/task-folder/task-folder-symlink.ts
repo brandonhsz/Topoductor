@@ -2,6 +2,7 @@ import fs from 'node:fs/promises'
 import os from 'node:os'
 import path from 'node:path'
 import { isDescendantOrEqualExact } from '../../../filesystem/local-file-io/filesystem-path-containment'
+import { removeTaskFolderSetupRunners } from '../../../workspace-hooks/folder-setup-runner-files'
 
 export type TaskFolderRootIdentity = {
   rootPath: string
@@ -303,7 +304,7 @@ export async function cleanupLinkedRootEntriesAndEmptyParents(
   }
 }
 
-/** Remove the manifest and empty directories only. Users can store their own files in .topo. */
+/** Remove the manifest, Topo's setup runners and empty directories only. Users can store their own files in .topo. */
 export async function finalizeTaskFolderRootRemoval(
   identity: TaskFolderRootIdentity | null,
   taskFolderRoot: string,
@@ -315,6 +316,7 @@ export async function finalizeTaskFolderRootRemoval(
   const topoDir = path.join(taskFolderRoot, '.topo')
   const topoDirStat = await fs.lstat(topoDir).catch(() => null)
   if (topoDirStat && !topoDirStat.isSymbolicLink() && topoDirStat.isDirectory()) {
+    await removeTaskFolderSetupRunners(topoDir)
     await fs.rmdir(topoDir).catch(() => undefined)
   }
   const manifestStat = await fs.lstat(manifestPath).catch(() => null)
