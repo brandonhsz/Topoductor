@@ -19,10 +19,8 @@ const SESSION_KEY = 'topo.account.session'
 const REFRESH_EARLY_MS = 60_000
 
 function statusCodeOf(error: unknown): number | null {
-  return error instanceof Error &&
-    typeof (error as Error & { statusCode?: unknown }).statusCode === 'number'
-    ? (error as Error & { statusCode: number }).statusCode
-    : null
+  const statusCode: unknown = error instanceof Error ? Reflect.get(error, 'statusCode') : undefined
+  return typeof statusCode === 'number' ? statusCode : null
 }
 
 export type TopoAccountCallAnswer<T> = { status: 'ok'; value: T } | { status: 'signed-out' }

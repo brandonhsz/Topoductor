@@ -100,7 +100,10 @@ function setup(answer: Partial<AccountDevicePollAnswer>, paired: TopoAccountPair
     links,
     pairedHosts: async () => [...paired],
     openOffer: (args) => openAccountPhoneOffer(NODE_PAIRED_E2EE_PRIMITIVES, args),
-    readPairingCode: (code) => JSON.parse(code) as { publicKeyB64: string },
+    readPairingCode: (code) => {
+      const parsed: { publicKeyB64: string } = JSON.parse(code)
+      return parsed
+    },
     pair,
     publish: (state) => published.push(state),
     now: () => 1_000_000

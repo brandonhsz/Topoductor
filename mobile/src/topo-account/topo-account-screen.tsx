@@ -44,7 +44,7 @@ function linkLabel(t: Translate, device: TopoAccountDeviceView): string | undefi
       return t('settings.topoAccountScreen.linking', 'Linking…')
     case 'dismissed':
       return t('settings.topoAccountScreen.removed', 'Removed')
-    default:
+    case 'none':
       return undefined
   }
 }

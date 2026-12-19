@@ -94,6 +94,11 @@ function answer(overrides: Partial<AccountDevicePollAnswer> = {}): AccountDevice
   }
 }
 
+function sealedOfferOf(body: Parameters<AccountDevicesCloud['report']>[0] | undefined): string {
+  const result = body?.results[0]
+  return result?.ok ? result.sealedOffer : ''
+}
+
 function fakeCloud(answers: AccountDevicePollAnswer[]) {
   const cloud = {
     poll: vi.fn(async () => ({ status: 'ok' as const, value: answers.shift() ?? answer() })),
@@ -101,7 +106,7 @@ function fakeCloud(answers: AccountDevicePollAnswer[]) {
       status: 'ok' as const,
       value: { requestId: 'req-1', hostOnline: true }
     })),
-    report: vi.fn(async () => ({ status: 'ok' as const, value: null })),
+    report: vi.fn<AccountDevicesCloud['report']>(async () => ({ status: 'ok', value: null })),
     revoke: vi.fn(async () => ({ status: 'ok' as const, value: null }))
   } satisfies AccountDevicesCloud
   return cloud
@@ -246,15 +251,15 @@ describe('AccountDeviceSync', () => {
       name: phone.label,
       scope: 'runtime'
     })
-    const [report] = cloud.report.mock.calls[0] as unknown as [
-      { results: { requestId: string; ok: boolean; sealedOffer: string }[] }
-    ]
-    const sealed = report.results[0]!
-    expect(sealed).toMatchObject({ requestId: 'req-9', ok: true })
+    const sealedOffer = sealedOfferOf(cloud.report.mock.calls[0]?.[0])
+    expect(cloud.report.mock.calls[0]?.[0].results[0]).toMatchObject({
+      requestId: 'req-9',
+      ok: true
+    })
     expect(
       openAccountDeviceOffer(primitives, {
         sealSecretKey: phoneSeal.secretKey,
-        sealed: sealed.sealedOffer,
+        sealed: sealedOffer,
         expect: { hostMachineId: DESK }
       })?.deviceId
     ).toBe('row-for-phone')
@@ -300,13 +305,11 @@ describe('AccountDeviceSync', () => {
       machineId: phone.machineId,
       name: phone.label
     })
-    const [report] = cloud.report.mock.calls[0] as unknown as [
-      { results: { requestId: string; ok: boolean; sealedOffer: string }[] }
-    ]
+    const sealedOffer = sealedOfferOf(cloud.report.mock.calls[0]?.[0])
     expect(
       openAccountPhoneOffer(primitives, {
         sealSecretKey: phoneSeal.secretKey,
-        sealed: report.results[0]!.sealedOffer,
+        sealed: sealedOffer,
         expect: { hostMachineId: SELF }
       })?.pairingCode
     ).toBe('pairing-code')
