@@ -4,13 +4,13 @@ import {
   center,
   clamp,
   distance,
+  rescale,
   touchPoint,
   viewOffset,
   type Point
 } from './remote-desktop-trackpad-geometry'
 
-// Trackpad mode: one finger glides the host pointer, taps click under it, two fingers scroll or pinch-zoom.
-// The view zooms locally (CSS) and keeps the pointer in sight, so small text on a big desktop stays reachable.
+// Trackpad mode: one finger glides the pointer, taps click, two fingers scroll or pinch-zoom (CSS, following the pointer).
 
 const TAP_MAX_MS = 280
 const TAP_SLOP_PX = 8
@@ -45,14 +45,18 @@ type Gesture =
       mode: 'pending' | 'scroll' | 'pinch'
     }
 
-export function createTrackpad(screen: HTMLElement, currentRfb: () => RFB | null) {
+export function createTrackpad(
+  screen: HTMLElement,
+  currentRfb: () => RFB | null,
+  onZoom: (zoom: number) => void
+) {
   let mode: RemoteDesktopPointerMode = 'touch'
   let zoom = 1
   let cursor: Point | null = null
   let gesture: Gesture | null = null
   let pendingClick: ReturnType<typeof setTimeout> | null = null
   let lastTapAt = 0
-  let framebuffer = ''
+  let framebuffer: { width: number; height: number } | null = null
 
   const marker = document.createElement('div')
   marker.style.cssText =
@@ -96,12 +100,10 @@ export function createTrackpad(screen: HTMLElement, currentRfb: () => RFB | null
       marker.style.display = 'none'
       return
     }
-    // A new framebuffer (session start, monitor switch) starts with the pointer in its centre.
-    const size = `${box.fbWidth}x${box.fbHeight}`
-    if (size !== framebuffer) {
-      framebuffer = size
-      cursor = null
-    }
+    // A resized framebuffer (monitor switch, new resolution) keeps the pointer at the same spot.
+    const size = { width: box.fbWidth, height: box.fbHeight }
+    cursor = cursor && framebuffer ? rescale(cursor, framebuffer, size) : cursor
+    framebuffer = size
     cursor ??= { x: box.fbWidth / 2, y: box.fbHeight / 2 }
     cursor = {
       x: clamp(cursor.x, 0, box.fbWidth - 1),
@@ -231,6 +233,7 @@ export function createTrackpad(screen: HTMLElement, currentRfb: () => RFB | null
       }
       if (gesture.mode === 'pinch') {
         zoom = clamp((gesture.startZoom * spread) / Math.max(1, gesture.startDistance), 1, MAX_ZOOM)
+        onZoom(zoom)
         render()
       } else if (gesture.mode === 'scroll') {
         gesture.scrollCarry += mid.y - gesture.lastCenter.y
@@ -304,6 +307,7 @@ export function createTrackpad(screen: HTMLElement, currentRfb: () => RFB | null
       cancelPendingClick()
       if (next === 'touch') {
         zoom = 1
+        onZoom(zoom)
       }
       render()
     },
@@ -311,6 +315,7 @@ export function createTrackpad(screen: HTMLElement, currentRfb: () => RFB | null
     reset(): void {
       zoom = 1
       cursor = null
+      framebuffer = null
       gesture = null
       cancelPendingClick()
       render()

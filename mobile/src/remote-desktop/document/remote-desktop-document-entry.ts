@@ -4,6 +4,7 @@ import type {
   RemoteDesktopDocumentEvent,
   RemoteDesktopSpecialKey
 } from '../remote-desktop-webview-protocol'
+import { createFitReporter } from './remote-desktop-fit'
 import { createTrackpad } from './remote-desktop-trackpad'
 
 // Runs inside the native WebView: noVNC draws here; bytes and credentials travel through native.
@@ -157,7 +158,12 @@ function requireElement<T extends HTMLElement>(id: string, type: new () => T): T
 
 const screen = requireElement('screen', HTMLDivElement)
 const keyboard = requireElement('keyboard', HTMLTextAreaElement)
-const trackpad = createTrackpad(screen, () => live?.rfb ?? null)
+const fit = createFitReporter(screen, (size) => post({ type: 'fit', ...size }))
+const trackpad = createTrackpad(
+  screen,
+  () => live?.rfb ?? null,
+  (zoom) => fit.setZoom(zoom)
+)
 
 function eventDetail(event: Event): object | null {
   if (!(event instanceof CustomEvent)) {
@@ -175,7 +181,8 @@ function start(): void {
   rfb.resizeSession = false
   rfb.focusOnClick = false
   rfb.background = 'transparent'
-  rfb.qualityLevel = 6
+  // The ceiling; the agent lowers quality on its own while the network lags.
+  rfb.qualityLevel = 8
   rfb.compressionLevel = 6
   const session: Live = { rfb, channel, securityFailure: null }
   live = session
@@ -196,6 +203,7 @@ function start(): void {
   rfb.addEventListener('connect', () => {
     if (live === session) {
       trackpad.reset()
+      fit.restart()
       post({ type: 'connected' })
     }
   })

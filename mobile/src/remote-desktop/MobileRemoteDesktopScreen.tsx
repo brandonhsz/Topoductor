@@ -33,7 +33,8 @@ import {
 import {
   parseRemoteDesktopDocumentEvent,
   type RemoteDesktopDocumentCommand,
-  type RemoteDesktopPointerMode
+  type RemoteDesktopPointerMode,
+  type RemoteDesktopResolution
 } from './remote-desktop-webview-protocol'
 
 export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
@@ -51,6 +52,7 @@ export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
   const [source] = useState(() => remoteDesktopDocumentSource(colors.bgBase))
   // Trackpad by default: on a phone, tapping exact spots of a full-size desktop is the hard part.
   const [pointerMode, setPointerMode] = useState<RemoteDesktopPointerMode>('trackpad')
+  const [resolution, setResolution] = useState<RemoteDesktopResolution>('auto')
 
   const post = useCallback((command: RemoteDesktopDocumentCommand) => {
     webViewRef.current?.postMessage(JSON.stringify(command))
@@ -109,6 +111,11 @@ export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
       post({ type: 'pointerMode', mode: pointerMode })
     }
   }, [isLive, pointerMode, post])
+  useEffect(() => {
+    if (isLive) {
+      void controllerRef.current?.setResolution(resolution)
+    }
+  }, [isLive, resolution])
   const monitors = view.phase === 'connected' ? view.monitors : []
   const activeMonitor = view.phase === 'connected' ? view.monitor : null
   const selectMonitor = useCallback((monitor: number | null) => {
@@ -177,6 +184,8 @@ export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
             bottomInset={insets.bottom}
             pointerMode={pointerMode}
             onPointerModeChange={setPointerMode}
+            resolution={resolution}
+            onResolutionChange={setResolution}
             monitorCount={monitors.length}
             activeMonitor={activeMonitor}
             onSelectMonitor={selectMonitor}

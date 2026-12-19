@@ -31,8 +31,16 @@ export const RemoteDesktopWriteParams = lazyZodSchema(() =>
 export const RemoteDesktopViewParams = lazyZodSchema(() =>
   z.object({
     subscriptionId: z.string().min(1, 'Missing required --subscription-id'),
-    /** Index into the `ready` frame's `monitors`; null shows every monitor. */
-    monitor: z.number().int().min(0).max(31).nullable()
+    /** Index into the `ready` frame's `monitors`; null shows every monitor; omitted keeps it. */
+    monitor: z.number().int().min(0).max(31).nullable().optional(),
+    /** Largest frame the viewer wants, in device pixels; null sends full size; omitted keeps it. */
+    fit: z
+      .object({
+        width: z.number().int().min(160).max(16384),
+        height: z.number().int().min(160).max(16384)
+      })
+      .nullable()
+      .optional()
   })
 )
 

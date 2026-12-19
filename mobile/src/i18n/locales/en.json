@@ -10354,6 +10354,11 @@
       "ctrlAltDel": "Ctrl+Alt+Del",
       "ctrlAltDelLabel": "Send Control Alt Delete"
     },
+    "resolution": {
+      "auto": "Adaptive",
+      "original": "Original",
+      "autoLabel": "Fit the picture to this screen and network"
+    },
     "pointer": {
       "trackpad": "Trackpad",
       "touch": "Touch",

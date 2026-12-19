@@ -34,8 +34,12 @@ export type DesktopAgentLease = {
   monitors: RemoteDesktopMonitor[]
   /** Shows one monitor by index, or every monitor with null. */
   setView: (monitor: number | null) => void
+  /** Shrinks frames to fit a box in device pixels, or sends them full size with null. */
+  setFit: (fit: RemoteDesktopFit | null) => void
   close: () => void
 }
+
+export type RemoteDesktopFit = { width: number; height: number }
 
 export type DesktopAgentSpawner = (spec: ProcessSpec) => ChildProcess
 
@@ -71,11 +75,15 @@ export function openDesktopAgent(
   spawnAgent: DesktopAgentSpawner = spawnProcess
 ): Promise<DesktopAgentLease> {
   const child = spawnAgent({ program: binary, args: ['open'], stdio: ['pipe', 'pipe', 'ignore'] })
-  const setView = (monitor: number | null): void => {
+  const control = (line: string): void => {
     if (child.stdin && !child.stdin.writableEnded) {
-      child.stdin.write(`view ${monitor === null ? 'all' : monitor}\n`)
+      child.stdin.write(`${line}\n`)
     }
   }
+  const setView = (monitor: number | null): void =>
+    control(`view ${monitor === null ? 'all' : monitor}`)
+  const setFit = (fit: RemoteDesktopFit | null): void =>
+    control(fit ? `fit ${fit.width} ${fit.height}` : 'fit off')
   const close = (): void => {
     child.stdin?.end()
     // The agent exits on stdin EOF; this only covers a wedged one.
@@ -84,7 +92,7 @@ export function openDesktopAgent(
   return readFirstLine(child, START_TIMEOUT_MS, signal).then(
     (line) => {
       try {
-        return { ...parseListening(line), setView, close }
+        return { ...parseListening(line), setView, setFit, close }
       } catch (error) {
         close()
         throw error
@@ -130,7 +138,9 @@ export function parseServiceStatus(value: Record<string, unknown>): DesktopAgent
   }
 }
 
-export function parseListening(line: string): Omit<DesktopAgentLease, 'setView' | 'close'> {
+export function parseListening(
+  line: string
+): Omit<DesktopAgentLease, 'setView' | 'setFit' | 'close'> {
   const value = parseAgentReply(line)
   const auth: DesktopAgentAuth | null =
     typeof value.token === 'string'

@@ -166,4 +166,39 @@ describe('RemoteDesktopSessionController', () => {
     await controller.selectMonitor(null)
     expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: 1 })
   })
+
+  it('sizes frames for the phone’s screen unless full resolution is chosen', async () => {
+    const { controller, client, emit } = setup()
+    client.sendRequest.mockImplementation(async () => ({
+      id: 'view',
+      ok: true,
+      result: { changed: true }
+    }))
+    emit({ type: 'ready', subscriptionId: 'sub-1' })
+    controller.handleDocumentEvent({ type: 'connected' })
+    const fit = { width: 1216, height: 2560 }
+
+    controller.handleDocumentEvent({ type: 'fit', ...fit })
+    await vi.waitFor(() =>
+      expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+        subscriptionId: 'sub-1',
+        fit
+      })
+    )
+    await controller.setResolution('original')
+    expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+      subscriptionId: 'sub-1',
+      fit: null
+    })
+    // Zooming while at full resolution leaves the host alone.
+    const calls = client.sendRequest.mock.calls.length
+    controller.handleDocumentEvent({ type: 'fit', width: 2432, height: 5120 })
+    expect(client.sendRequest.mock.calls.length).toBe(calls)
+
+    await controller.setResolution('auto')
+    expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+      subscriptionId: 'sub-1',
+      fit: { width: 2432, height: 5120 }
+    })
+  })
 })
