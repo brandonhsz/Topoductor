@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react'
 import type { ExecutionHostId } from '../../../src/shared/execution-host/execution-host'
 import {
   MOBILE_CLONE_CANCEL_RUNTIME_CAPABILITY,
+  MOBILE_GITHUB_REPO_LIST_RUNTIME_CAPABILITY,
   MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY
 } from '../../../src/shared/remote-runtime/protocol/mobile-runtime-capabilities'
 import { worktreeCreateCapabilityRead } from '../new-workspace/creation/mobile-workspace-create-operations'
@@ -14,6 +15,8 @@ export type ProjectAdmissionHost = {
   client: RpcClient
   label: string
   supportsCloneCancel?: boolean
+  /** Paired computer only: its gh lists repos for Clone from GitHub. */
+  supportsGitHubRepoList?: boolean
 }
 
 async function projectCapabilities(client: RpcClient): Promise<readonly string[]> {
@@ -40,6 +43,7 @@ export function useProjectAdmissionHosts(args: {
   const { client, label, capabilities, serverClients, serverLabels, active } = args
   const pairedAdmits = capabilities.includes(MOBILE_PROJECT_ADMISSION_RUNTIME_CAPABILITY)
   const pairedCanCancel = capabilities.includes(MOBILE_CLONE_CANCEL_RUNTIME_CAPABILITY)
+  const pairedListsGitHub = capabilities.includes(MOBILE_GITHUB_REPO_LIST_RUNTIME_CAPABILITY)
   // A non-null entry records the client that advertised cancellation.
   const [serversAdmitting, setServersAdmitting] = useState<
     ReadonlyMap<ExecutionHostId, RpcClient | null>
@@ -72,9 +76,15 @@ export function useProjectAdmissionHosts(args: {
   const paired = useMemo<ProjectAdmissionHost | null>(
     () =>
       pairedAdmits && client
-        ? { key: 'paired', client, label, supportsCloneCancel: pairedCanCancel }
+        ? {
+            key: 'paired',
+            client,
+            label,
+            supportsCloneCancel: pairedCanCancel,
+            supportsGitHubRepoList: pairedListsGitHub
+          }
         : null,
-    [client, label, pairedAdmits, pairedCanCancel]
+    [client, label, pairedAdmits, pairedCanCancel, pairedListsGitHub]
   )
   return useMemo(() => {
     if (!paired) {

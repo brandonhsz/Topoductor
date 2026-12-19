@@ -18,6 +18,7 @@ import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import { isGitAccessFailure } from '../../../src/shared/git/remotes/git-access-failure'
 import type { AddProjectFlow } from './use-add-project-flow'
+import { GitHubRepoSuggestions } from './GitHubRepoSuggestions'
 
 function elapsedLabel(ms: number): string {
   const seconds = Math.max(0, Math.floor(ms / 1000))
@@ -227,6 +228,14 @@ export function CloneRepositoryView<Tag>(props: { flow: AddProjectFlow<Tag>; sub
         <SettingsNote>
           {t('projectAdmission.clonesTo', 'Clones to {{path}}', { path: shown(clonePath) })}
         </SettingsNote>
+      ) : null}
+      {flow.gitHubListHost && !failed ? (
+        <GitHubRepoSuggestions
+          client={flow.gitHubListHost.client}
+          hostLabel={flow.gitHubListHost.label}
+          selectedUrl={form.url}
+          onPick={form.setUrl}
+        />
       ) : null}
     </>
   )

@@ -1,33 +1,16 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { GitHubCloneableRepository } from '../../../../../../shared/github/repositories/github-cloneable-repository'
-
-const SEARCH_MIN_LENGTH = 3
-const SEARCH_DEBOUNCE_MS = 400
+import {
+  filterRepositoriesByName,
+  GITHUB_REPOSITORY_SEARCH_DEBOUNCE_MS,
+  GITHUB_REPOSITORY_SEARCH_MIN_LENGTH,
+  mergeRepositoryResults
+} from '../../../../../../shared/github/repositories/github-cloneable-repository-search'
 
 export type GitHubCloneableRepositoriesState = {
   status: 'loading' | 'ready' | 'unavailable' | 'unsupported'
   repositories: GitHubCloneableRepository[]
   isSearching: boolean
-}
-
-export function filterRepositoriesByName(
-  repositories: readonly GitHubCloneableRepository[],
-  filter: string
-): GitHubCloneableRepository[] {
-  const needle = filter.trim().toLowerCase()
-  if (!needle) {
-    return [...repositories]
-  }
-  return repositories.filter((repo) => repo.fullName.toLowerCase().includes(needle))
-}
-
-/** The viewer's own repos first, then GitHub search hits they don't already have. */
-export function mergeRepositoryResults(
-  own: readonly GitHubCloneableRepository[],
-  searched: readonly GitHubCloneableRepository[]
-): GitHubCloneableRepository[] {
-  const seen = new Set(own.map((repo) => repo.fullName.toLowerCase()))
-  return [...own, ...searched.filter((repo) => !seen.has(repo.fullName.toLowerCase()))]
 }
 
 export function useGitHubCloneableRepositories(filter: string): GitHubCloneableRepositoriesState {
@@ -38,7 +21,7 @@ export function useGitHubCloneableRepositories(filter: string): GitHubCloneableR
     repositories: GitHubCloneableRepository[]
   } | null>(null)
   const query = filter.trim()
-  const shouldSearch = query.length >= SEARCH_MIN_LENGTH
+  const shouldSearch = query.length >= GITHUB_REPOSITORY_SEARCH_MIN_LENGTH
 
   useEffect(() => {
     let cancelled = false
@@ -83,7 +66,7 @@ export function useGitHubCloneableRepositories(filter: string): GitHubCloneableR
             setSearched({ query, repositories: [] })
           }
         })
-    }, SEARCH_DEBOUNCE_MS)
+    }, GITHUB_REPOSITORY_SEARCH_DEBOUNCE_MS)
     return () => {
       cancelled = true
       window.clearTimeout(timer)
