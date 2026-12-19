@@ -51,6 +51,7 @@ import { multiGetAsyncStorage } from '../src/storage/async-storage-batch'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { startDeviceStore } from '../src/device-store/device-store'
 import { startJsStallWatch } from '../src/diagnostics/js-stall-watch'
+import { TopoAccountDeviceLinker } from '../src/topo-account/topo-account-device-linker'
 import {
   NativeScreenErrorBoundary,
   NativeScreenRecovery
@@ -250,6 +251,7 @@ function RootLayout() {
     <RpcClientProvider>
       <TopoQueryProvider>
         <NotificationViewingTracker />
+        <TopoAccountDeviceLinker />
         <View style={styles.root} onLayout={onNavigatorLayout}>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           <NativeScreenErrorBoundary>
@@ -294,6 +296,7 @@ function RootLayout() {
                     <Stack.Screen name="troubleshoot-issue" options={{ headerShown: false }} />
                     <Stack.Screen name="connection-log" options={{ headerShown: false }} />
                     <Stack.Screen name="about" options={{ headerShown: false }} />
+                    <Stack.Screen name="topo-account" options={{ headerShown: false }} />
                     {/* A session with nothing under it in the host stack (a bot opened from Home) pops this screen instead. */}
                     <Stack.Screen
                       name="h"
