@@ -50,7 +50,8 @@ const command = (program, args, label) =>
     root,
     output,
     env,
-    ...(process.platform === 'win32' ? { timeoutMs: 900_000 } : {})
+    // The fork's larger tsconfig.node pages on the 16 GB runner; stay inside the 40-minute job.
+    ...(process.platform === 'win32' ? { timeoutMs: 1_500_000 } : {})
   })
 const version = await command(bun, ['--version'], 'bun-version')
 if (version.code !== 0 || version.stdout.trim() !== readPinnedBunVersion(root)) {
