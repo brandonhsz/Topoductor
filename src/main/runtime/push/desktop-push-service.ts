@@ -31,6 +31,7 @@ import { deleteQueuedPushRegistration, drainPushUnregisterOutbox } from './push-
 import type { AccountWebPushCloud } from './account-web-push-cloud'
 import {
   AccountWebPushRegistrations,
+  enqueueAfterAccountFreshness,
   withAccountWebPushTargets
 } from './account-web-push-registrations'
 
@@ -132,7 +133,11 @@ export class DesktopPushService {
     this.dispatcher.start()
     this.runtime.setMobilePushRegistrar(this)
     this.unsubscribe = this.runtime.onNotificationDispatched((event) => {
-      this.dispatcher.enqueue(event)
+      enqueueAfterAccountFreshness(this.accountWebPush, () => {
+        if (!this.stopped) {
+          this.dispatcher.enqueue(event)
+        }
+      })
     })
     if (this.deliveryMode !== 'disabled') {
       this.badgeSync.start()

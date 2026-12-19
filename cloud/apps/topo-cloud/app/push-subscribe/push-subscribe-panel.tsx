@@ -38,12 +38,14 @@ function urlBase64ToUint8Array(base64Url: string): Uint8Array<ArrayBuffer> {
 
 function deviceLabel(): string {
   const agent = navigator.userAgent
-  if (/iPhone/.test(agent)) return 'iPhone'
-  if (/iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1)) return 'iPad'
-  if (/Android/.test(agent)) return 'Android'
-  if (/Macintosh/.test(agent)) return 'Mac'
-  if (/Windows/.test(agent)) return 'Windows'
-  return 'Navegador'
+  const labels: [boolean, string][] = [
+    [/iPhone/.test(agent), 'iPhone'],
+    [/iPad/.test(agent) || (/Macintosh/.test(agent) && navigator.maxTouchPoints > 1), 'iPad'],
+    [/Android/.test(agent), 'Android'],
+    [/Macintosh/.test(agent), 'Mac'],
+    [/Windows/.test(agent), 'Windows']
+  ]
+  return labels.find(([matches]) => matches)?.[1] ?? 'Navegador'
 }
 
 async function currentSubscription(): Promise<PushSubscription | null> {

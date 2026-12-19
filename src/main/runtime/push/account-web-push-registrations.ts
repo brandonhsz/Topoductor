@@ -10,7 +10,10 @@ import type { PushDispatcherRegistry } from './push-target-registry'
 import { mobilePushTokenDigest } from './push-token-digest'
 
 export const ACCOUNT_WEB_PUSH_DEVICE_PREFIX = 'account-web:'
-const SYNC_INTERVAL_MS = 5 * 60_000
+// A push older than this re-reads the account first; nothing polls while no push is sent.
+const SYNC_STALE_MS = 5 * 60_000
+// A slow or offline Topo Cloud may delay a push this long, never more.
+const SYNC_WAIT_MS = 3_000
 // Removal is driven by the account list, so a registration never lapses on its own.
 const NO_EXPIRY = Number.MAX_SAFE_INTEGER
 
@@ -39,7 +42,7 @@ export type AccountWebPushRegistrationsOptions = {
   gateway: Pick<PushGatewayClient, 'registerDevice' | 'deleteDevice'>
   /** Keeps gateway registration ids across restarts, so retired ones can still be deleted. */
   storePath?: string
-  scheduleSync?: (run: () => void, delayMs: number) => () => void
+  now?: () => number
 }
 
 function webPushRegistration(registrationId: string, tokenDigest: string): MobilePushRegistration {
@@ -61,36 +64,45 @@ export class AccountWebPushRegistrations implements PushDispatcherRegistry {
   private readonly cloud: AccountWebPushCloud
   private readonly gateway: AccountWebPushRegistrationsOptions['gateway']
   private readonly storePath: string | undefined
-  private readonly scheduleSync: NonNullable<AccountWebPushRegistrationsOptions['scheduleSync']>
+  private readonly now: () => number
   private syncing: Promise<void> | null = null
-  private cancelTimer: (() => void) | null = null
+  private lastSyncAt = Number.NEGATIVE_INFINITY
   private stopped = true
 
   constructor(options: AccountWebPushRegistrationsOptions) {
     this.cloud = options.cloud
     this.gateway = options.gateway
     this.storePath = options.storePath
-    this.scheduleSync =
-      options.scheduleSync ??
-      ((run, delayMs) => {
-        // Why: a pending account sync must never hold the app open at quit.
-        const timer = setInterval(run, delayMs)
-        timer.unref?.()
-        return () => clearInterval(timer)
-      })
+    this.now = options.now ?? Date.now
   }
 
   async start(): Promise<void> {
     this.stopped = false
     await this.load()
-    this.cancelTimer = this.scheduleSync(() => void this.sync(), SYNC_INTERVAL_MS)
     await this.sync()
   }
 
   stop(): void {
     this.stopped = true
-    this.cancelTimer?.()
-    this.cancelTimer = null
+  }
+
+  /** What a push must wait for first: a sync in flight, or a fresh one when the list is stale. */
+  freshness(): Promise<void> | null {
+    if (this.stopped) {
+      return null
+    }
+    const pending =
+      this.syncing ?? (this.now() - this.lastSyncAt >= SYNC_STALE_MS ? this.sync() : null)
+    if (!pending) {
+      return null
+    }
+    let timer: ReturnType<typeof setTimeout> | undefined
+    return Promise.race([
+      pending,
+      new Promise<void>((resolve) => {
+        timer = setTimeout(resolve, SYNC_WAIT_MS)
+      })
+    ]).finally(() => clearTimeout(timer))
   }
 
   listDevices(): { deviceId: string; pushRegistration: MobilePushRegistration }[] {
@@ -124,6 +136,7 @@ export class AccountWebPushRegistrations implements PushDispatcherRegistry {
     if (this.stopped) {
       return
     }
+    this.lastSyncAt = this.now()
     const listed = await this.cloud.list()
     if (listed.status === 'failed') {
       // Offline or Topo Cloud down: keep pushing to the browsers last known.
@@ -218,5 +231,18 @@ export function withAccountWebPushTargets(
       deviceId.startsWith(ACCOUNT_WEB_PUSH_DEVICE_PREFIX)
         ? accountWeb.setPushRegistration(deviceId, registration)
         : devices.setPushRegistration(deviceId, registration)
+  }
+}
+
+/** Events queue behind one shared wait, so they still reach the dispatcher in order. */
+export function enqueueAfterAccountFreshness(
+  accountWeb: Pick<AccountWebPushRegistrations, 'freshness'> | null,
+  enqueue: () => void
+): void {
+  const fresh = accountWeb?.freshness()
+  if (fresh) {
+    void fresh.then(enqueue)
+  } else {
+    enqueue()
   }
 }

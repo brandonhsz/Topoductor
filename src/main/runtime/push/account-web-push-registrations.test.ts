@@ -31,7 +31,10 @@ const subscription = (id: string, endpoint = `https://web.push.apple.com/${id}`)
   keys: { p256dh: `p256dh-${id}`, auth: `auth-${id}` }
 })
 
+let clock = NOW
+
 function harness(initial: AccountWebPushListResult) {
+  clock = NOW
   let listed = initial
   const cloud = {
     list: vi.fn(async () => listed),
@@ -47,7 +50,7 @@ function harness(initial: AccountWebPushListResult) {
       cloud,
       gateway,
       storePath: join(dir, 'account-web-push.json'),
-      scheduleSync: () => () => {}
+      now: () => clock
     })
   return {
     cloud,
@@ -122,6 +125,20 @@ describe('AccountWebPushRegistrations', () => {
     expect(registrations.setPushRegistration('account-web:a', null)).toBe(true)
     expect(h.cloud.retire).toHaveBeenCalledWith(['a'])
     expect(registrations.listDevices()).toEqual([])
+  })
+
+  it('re-reads the account before a push only once the list is stale', async () => {
+    const h = harness({ status: 'ok', subscriptions: [subscription('a')] })
+    const registrations = h.create()
+    await registrations.start()
+    expect(registrations.freshness()).toBeNull()
+
+    h.setListed({ status: 'ok', subscriptions: [subscription('a'), subscription('b')] })
+    clock = NOW + 5 * 60_000
+    await registrations.freshness()
+    expect(h.cloud.list).toHaveBeenCalledTimes(2)
+    expect(registrations.listDevices()).toHaveLength(2)
+    expect(registrations.freshness()).toBeNull()
   })
 
   it('pushes alerts to account browsers but never dismissals', async () => {
