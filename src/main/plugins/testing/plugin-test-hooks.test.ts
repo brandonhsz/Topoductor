@@ -11,7 +11,7 @@ let resolve: typeof resolveHook
 beforeAll(async () => {
   writeFileSync(join(pluginRoot, 'entry.ts'), '')
   writeFileSync(join(pluginRoot, 'helper.ts'), 'export const value = 1')
-  vi.stubEnv('TOPO_PLUGIN_TEST_ROOT', pluginRoot)
+  vi.stubEnv('ORCA_PLUGIN_TEST_ROOT', pluginRoot)
   resolve = (await import('./plugin-test-hooks')).resolve
   vi.unstubAllEnvs()
 })
