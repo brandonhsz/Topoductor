@@ -182,8 +182,8 @@ export class AccountDeviceSync {
         results: await answerOfferRequests(this.deps.host, self.machineId, poll)
       })
     }
-    if (poll.revokedKeys.length > 0) {
-      this.deps.host?.forget(poll.revokedKeys)
+    if (poll.revokedKeys.length > 0 || poll.revokedMachineIds.length > 0) {
+      this.deps.host?.forget({ keys: poll.revokedKeys, machineIds: poll.revokedMachineIds })
     }
     await takeDeliveredOffers(this.deps, identity, poll)
     await this.askHosts(self)

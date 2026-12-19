@@ -64,7 +64,8 @@ export type AccountDevicesInstallOptions = {
     | 'canHostAccountDevices'
     | 'getE2EEKeypair'
     | 'mintAccountDeviceOffer'
-    | 'forgetAccountDeviceKeys'
+    | 'mintAccountPhoneOffer'
+    | 'forgetAccountDevices'
   >
   machineName: () => string
   /** The profile folder holding this device's Topo sign-in, install id and account keys. */
@@ -121,7 +122,8 @@ export function installAccountDevices(
           : null
       },
       mint: (ask) => options.rpcServer.mintAccountDeviceOffer(ask),
-      forget: (keys) => void options.rpcServer.forgetAccountDeviceKeys(keys)
+      mintPhone: (ask) => options.rpcServer.mintAccountPhoneOffer(ask),
+      forget: (revoked) => void options.rpcServer.forgetAccountDevices(revoked)
     },
     links,
     servers: accountDeviceServers(options),

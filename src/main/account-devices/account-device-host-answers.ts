@@ -2,7 +2,8 @@
 // for each, sealed to the asker's seal key so Topo Cloud carries it unread.
 import {
   sealAccountDeviceOffer,
-  type AccountDeviceOffer
+  type AccountDeviceOffer,
+  type AccountPhoneOffer
 } from '../../shared/account-devices/account-device-offer'
 import type {
   AccountDeviceOfferResult,
@@ -13,14 +14,21 @@ import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../shared/remote-runtime/e2ee/no
 export type AccountDeviceHostSide = {
   /** This host's key and Relay id while it can admit the account's devices; null otherwise. */
   reach: () => { publicKey: string; relayHostId: string } | null
+  /** A computer's keyed row and Relay invite. */
   mint: (ask: {
     hostMachineId: string
     machineId: string
     devicePublicKeyB64: string
     name: string
-    scope: 'runtime' | 'mobile'
+    scope: 'runtime'
   }) => Promise<AccountDeviceOffer>
-  forget: (revokedKeys: readonly string[]) => void
+  /** A phone's pairing link, which its own pairing flow takes unattended. */
+  mintPhone: (ask: {
+    hostMachineId: string
+    machineId: string
+    name: string
+  }) => Promise<AccountPhoneOffer>
+  forget: (revoked: { keys: readonly string[]; machineIds: readonly string[] }) => void
 }
 
 /** One result per ask: an asker the account no longer lists is refused, never admitted. */
@@ -38,13 +46,20 @@ export async function answerOfferRequests(
       continue
     }
     try {
-      const offer = await host.mint({
-        hostMachineId,
-        machineId: request.requesterMachineId,
-        devicePublicKeyB64: request.devicePublicKey,
-        name: requester.label,
-        scope: requester.kind === 'mobile' ? 'mobile' : 'runtime'
-      })
+      const offer =
+        requester.kind === 'mobile'
+          ? await host.mintPhone({
+              hostMachineId,
+              machineId: request.requesterMachineId,
+              name: requester.label
+            })
+          : await host.mint({
+              hostMachineId,
+              machineId: request.requesterMachineId,
+              devicePublicKeyB64: request.devicePublicKey,
+              name: requester.label,
+              scope: 'runtime'
+            })
       results.push({
         requestId: request.id,
         ok: true,

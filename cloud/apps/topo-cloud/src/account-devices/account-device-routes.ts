@@ -12,7 +12,7 @@ import {
   findDevice,
   leaseOfferRequests,
   listDevices,
-  recentlyRevokedKeys,
+  recentlyRevoked,
   recordOfferResults,
   requestOffer,
   revokeDevice,
@@ -90,13 +90,15 @@ export async function pollAccountDevices(request: Request) {
   await touchDevice(caller.userId, body.machineId, serverNow)
   const devices = await listDevices(caller.userId, serverNow)
   const self = devices.find((device) => device.machineId === body.machineId)
+  const revoked = await recentlyRevoked(caller.userId, serverNow)
   return {
     v: 1,
     serverNow,
     devices: devices.map((device) => publicDevice(device, body.machineId)),
     requests,
     offers: self ? await deliveredOffers(caller.userId, self, serverNow) : [],
-    revokedKeys: await recentlyRevokedKeys(caller.userId, serverNow),
+    revokedKeys: revoked.keys,
+    revokedMachineIds: revoked.machineIds,
     ...(requests.length === 0 && pauseMs > 0 ? { pausedForMs: pauseMs } : {})
   }
 }

@@ -128,17 +128,23 @@ export async function findDevice(
   return row ? toDevice(row, now) : null
 }
 
-/** Keys of devices revoked lately: hosts drop the rows they admitted for them. */
-export async function recentlyRevokedKeys(userId: string, now = Date.now()): Promise<string[]> {
+/** Devices revoked lately: hosts drop the rows they admitted for them. */
+export async function recentlyRevoked(
+  userId: string,
+  now = Date.now()
+): Promise<{ keys: string[]; machineIds: string[] }> {
   const db = await getDatabase()
   const rows = (
     await db.execute({
-      sql: `SELECT device_public_key FROM account_devices
+      sql: `SELECT machine_id, device_public_key FROM account_devices
             WHERE user_id = ? AND revoked_at IS NOT NULL AND revoked_at > ?`,
       args: [userId, now - REVOKED_KEY_WINDOW_MS]
     })
   ).rows
-  return rows.map((row) => String(row.device_public_key))
+  return {
+    keys: rows.map((row) => String(row.device_public_key)),
+    machineIds: rows.map((row) => String(row.machine_id))
+  }
 }
 
 /** Revokes the device and signs it out, so it can't poll its way back without a new sign-in. */

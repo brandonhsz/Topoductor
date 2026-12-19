@@ -5,6 +5,7 @@ import nacl from 'tweetnacl'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   openAccountDeviceOffer,
+  openAccountPhoneOffer,
   sealAccountDeviceOffer,
   type AccountDeviceOffer
 } from '../../shared/account-devices/account-device-offer'
@@ -88,6 +89,7 @@ function answer(overrides: Partial<AccountDevicePollAnswer> = {}): AccountDevice
     requests: [],
     offers: [],
     revokedKeys: [],
+    revokedMachineIds: [],
     ...overrides
   }
 }
@@ -212,7 +214,7 @@ describe('AccountDeviceSync', () => {
 
   it('as a host, mints an offer for each ask and seals it to the asker', async () => {
     const phoneSeal = primitives.generateKeyPair()
-    const phone = device({ machineId: 'machine_phone_0123456789', kind: 'mobile' })
+    const phone = device({ machineId: 'machine_laptop_0123456789', kind: 'desktop' })
     const hostKey = b64(primitives.generateKeyPair().publicKey)
     const mint = vi.fn(async () => offerFor(hostKey, 'row-for-phone'))
     const { sync, cloud } = setup(
@@ -232,6 +234,7 @@ describe('AccountDeviceSync', () => {
       {
         reach: () => ({ publicKey: hostKey, relayHostId: 'AbCdEfGhIjKlMnOp' }),
         mint,
+        mintPhone: vi.fn(),
         forget: vi.fn()
       }
     )
@@ -241,7 +244,7 @@ describe('AccountDeviceSync', () => {
       machineId: phone.machineId,
       devicePublicKeyB64: phone.devicePublicKey,
       name: phone.label,
-      scope: 'mobile'
+      scope: 'runtime'
     })
     const [report] = cloud.report.mock.calls[0] as unknown as [
       { results: { requestId: string; ok: boolean; sealedOffer: string }[] }
@@ -255,6 +258,58 @@ describe('AccountDeviceSync', () => {
         expect: { hostMachineId: DESK }
       })?.deviceId
     ).toBe('row-for-phone')
+  })
+
+  it('as a host, hands a phone a pairing link of its own', async () => {
+    const phoneSeal = primitives.generateKeyPair()
+    const phone = device({ machineId: 'machine_phone_0123456789', kind: 'mobile' })
+    const mint = vi.fn()
+    const mintPhone = vi.fn(async () => ({
+      v: 1 as const,
+      hostMachineId: SELF,
+      pairingCode: 'pairing-code'
+    }))
+    const { sync, cloud } = setup(
+      [
+        answer({
+          devices: [phone],
+          requests: [
+            {
+              id: 'req-7',
+              requesterMachineId: phone.machineId,
+              devicePublicKey: phone.devicePublicKey,
+              sealPublicKey: b64(phoneSeal.publicKey)
+            }
+          ]
+        })
+      ],
+      {
+        reach: () => ({
+          publicKey: b64(primitives.generateKeyPair().publicKey),
+          relayHostId: 'AbCdEfGhIjKlMnOp'
+        }),
+        mint,
+        mintPhone,
+        forget: vi.fn()
+      }
+    )
+    await sync.tick()
+    expect(mint).not.toHaveBeenCalled()
+    expect(mintPhone).toHaveBeenCalledWith({
+      hostMachineId: SELF,
+      machineId: phone.machineId,
+      name: phone.label
+    })
+    const [report] = cloud.report.mock.calls[0] as unknown as [
+      { results: { requestId: string; ok: boolean; sealedOffer: string }[] }
+    ]
+    expect(
+      openAccountPhoneOffer(primitives, {
+        sealSecretKey: phoneSeal.secretKey,
+        sealed: report.results[0]!.sealedOffer,
+        expect: { hostMachineId: SELF }
+      })?.pairingCode
+    ).toBe('pairing-code')
   })
 
   it('removes the server of a host the account revoked', async () => {

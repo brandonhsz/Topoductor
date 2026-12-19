@@ -29,8 +29,10 @@ import {
   type DeviceEntry,
   type DeviceTopoAccount,
   type DeviceKeyLookup,
+  type TokenDeviceEntry,
   withPushRegistration
 } from './device-entry'
+import { mintTokenDevice } from './device-credential'
 import type { MobilePushRegistration } from '../../../../../shared/notifications/mobile-push-contract'
 import { readDeviceApprovalPolicy } from './device-approval-policy-store'
 import { approvedRow, deniedRow, findPendingApprovalRow } from './device-approval'
@@ -125,6 +127,26 @@ export class DeviceRegistry extends DeviceRegistryOffers {
     return {
       device: this.getDevice(plan.device.deviceId) ?? plan.device,
       superseded: plan.superseded
+    }
+  }
+
+  /** A fresh relay pairing row for the account's phone, never reused for another; the rows its
+   *  earlier asks left are superseded. */
+  admitAccountPhone(ask: { machineId: string; name: string; offerTtlMs: number }): {
+    device: TokenDeviceEntry
+    superseded: DeviceEntry[]
+  } {
+    this.adoptExternalEdits({ fresh: true })
+    const superseded = this.devices.filter(
+      (device) => device.accountDevice?.machineId === ask.machineId
+    )
+    const minted = mintTokenDevice(ask.name, 'mobile', 'relay', [], { offerTtlMs: ask.offerTtlMs })
+    const entry: TokenDeviceEntry = { ...minted, accountDevice: { machineId: ask.machineId } }
+    this.devices = this.save([...this.devices, entry], { durable: true })
+    this.sessionTokens.set(entry.deviceId, entry.token)
+    return {
+      device: { ...(this.getDevice(entry.deviceId) ?? entry), token: entry.token },
+      superseded
     }
   }
 

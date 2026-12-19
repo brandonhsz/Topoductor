@@ -63,6 +63,7 @@ export const AccountDevicePollAnswerSchema = lazyZodSchema(() =>
       )
       .max(500),
     revokedKeys: z.array(z.string()).max(500),
+    revokedMachineIds: z.array(z.string()).max(500).default([]),
     pausedForMs: z.number().int().min(0).max(120_000).optional()
   })
 )
