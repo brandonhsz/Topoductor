@@ -5,14 +5,17 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import nacl from 'tweetnacl'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { NODE_PAIRED_E2EE_PRIMITIVES } from '../../shared/remote-runtime/e2ee/node/paired-e2ee-node-primitives'
 import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import { isMissingFileError } from '../runtime/rpc/server/pairing/device-registry-corruption'
 
 export const ACCOUNT_DEVICE_IDENTITY_FILENAME = 'account-device-identity.json'
 
-const KeyPair = z.object({ publicKeyB64: z.string().min(1), secretKeyB64: z.string().min(1) })
-const IdentityFile = z.object({ v: z.literal(1), deviceKey: KeyPair, sealKey: KeyPair })
+const IdentityFile = lazyZodSchema(() => {
+  const keyPair = z.object({ publicKeyB64: z.string().min(1), secretKeyB64: z.string().min(1) })
+  return z.object({ v: z.literal(1), deviceKey: keyPair, sealKey: keyPair })
+})
 
 export type AccountDeviceIdentity = {
   devicePublicKey: string

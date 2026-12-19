@@ -100,7 +100,7 @@ export type AccountDevicesCloud = {
 const POLL_TIMEOUT_MS = 40_000
 const CALL_TIMEOUT_MS = 15_000
 
-type HttpFailure = Error & { statusCode: number; errorCode?: string }
+type HttpFailure = { statusCode: number; errorCode?: string; message: string }
 
 class AccountDevicesHttpError extends Error {
   constructor(
@@ -112,8 +112,17 @@ class AccountDevicesHttpError extends Error {
 }
 
 function asHttpFailure(error: unknown): HttpFailure | null {
-  return error instanceof Error && typeof (error as Partial<HttpFailure>).statusCode === 'number'
-    ? (error as HttpFailure)
+  if (!(error instanceof Error)) {
+    return null
+  }
+  const statusCode: unknown = Reflect.get(error, 'statusCode')
+  const errorCode: unknown = Reflect.get(error, 'errorCode')
+  return typeof statusCode === 'number'
+    ? {
+        statusCode,
+        errorCode: typeof errorCode === 'string' ? errorCode : undefined,
+        message: error.message
+      }
     : null
 }
 

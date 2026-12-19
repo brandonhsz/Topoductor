@@ -2,6 +2,9 @@
 # function, per file, in event-loop code (Electron main, topod, daemon, preload; worker-only modules excluded).
 # This is a RATCHET: counts may only go DOWN.
 # Prune: node config/scripts/static-analysis/ratchets/runtime-lifecycle/check-main-blocking-helper-ratchet.mjs --prune
+2 src/main/account-devices/account-device-identity.ts # one-shot: the device's keys are made once per profile; writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
+2 src/main/account-devices/account-device-install.ts # startup wiring: loadOrCreateAccountDeviceIdentity once, and connectorAccountCloudCall's profile-index existsSync per cloud call, as other Topo Cloud callers
+1 src/main/account-devices/account-device-link-store.ts # per link change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/acp/conversation-copy/acp-conversation-copies.ts
 1 src/main/acp/conversation-copy/acp-conversation-copy.ts
 3 src/main/acp/launch/acp-launch-command.ts

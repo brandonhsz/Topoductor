@@ -27226,6 +27226,23 @@
       "integrations": {
         "hostBadgeShowing": "Showing integrations from {{value0}}.",
         "hostBadgeLocalUnchanged": "Sign-ins on this computer are unchanged."
+      },
+      "accountDevices": {
+        "heading": "Your devices",
+        "description": "Every computer, server and phone signed in to your Topo account links to the others over Relay, end-to-end encrypted, with no pairing step.",
+        "unavailable": "Topo Cloud can’t be reached right now ({{error}}). Your devices link again once it answers.",
+        "signedOut": "Sign in to your Topo account to link every device you sign in on, with no pairing step.",
+        "none": "No other device is signed in yet. Sign in on another computer or phone and it shows up here.",
+        "revoked": "Unlinked",
+        "linked": "Linked",
+        "dismissed": "Removed from servers",
+        "pairedByHand": "Paired with a link",
+        "linking": "Linking…",
+        "online": "Online",
+        "offline": "Offline",
+        "relink": "Link again",
+        "confirmUnlink": "Unlink and sign out",
+        "unlink": "Unlink"
       }
     },
     "agentChildRow": {

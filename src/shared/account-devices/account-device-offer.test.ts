@@ -20,7 +20,7 @@ function offer(): AccountDeviceOffer {
       assignmentEpoch: 1,
       relayHostId: 'AbCdEfGhIjKlMnOp',
       inviteToken: 'a'.repeat(43),
-      inviteExpiresAt: Date.now() + 60_000,
+      inviteExpiresAt: 1_800_000_060_000,
       e2eeFraming: 2
     },
     hostPublicKeyB64: b64(primitives.generateKeyPair().publicKey),

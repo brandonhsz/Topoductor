@@ -4,51 +4,53 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { SharedHostLinkEntry } from '../../shared/remote-runtime/relay/client/shared-host-relay-link'
 import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
 import { isMissingFileError } from '../runtime/rpc/server/pairing/device-registry-corruption'
 
 export const ACCOUNT_DEVICE_LINKS_FILENAME = 'account-device-links.json'
 
-const Text = z.string().min(1)
-
-const LinkSchema = z.looseObject({
-  hostMachineId: Text,
-  label: z.string(),
-  // The saved server this link is; absent until the first offer saved it.
-  environmentId: Text.optional(),
-  // The user removed that server: it is not saved again until they link it again.
-  dismissed: z.literal(true).optional(),
-  // The server was paired by hand before: the account never replaces that pairing.
-  pairedByHand: z.literal(true).optional(),
-  offer: z
-    .looseObject({
-      relay: z.looseObject({
-        cellUrl: Text,
-        relayHostId: Text,
-        inviteToken: Text,
-        inviteExpiresAt: z.number()
-      }),
-      hostPublicKeyB64: Text,
-      deviceId: Text
-    })
-    .optional(),
-  refusedInvite: Text.optional(),
-  pendingResume: z.looseObject({ token: Text, hash: Text, reqId: Text }).optional(),
-  resume: z
-    .looseObject({
-      token: Text,
-      hash: Text,
-      version: z.number().int().positive(),
-      relay: z.looseObject({ cellUrl: Text, relayHostId: Text })
-    })
-    .optional(),
-  requestedAt: z.number().optional()
+const LinkSchema = lazyZodSchema(() => {
+  const Text = z.string().min(1)
+  return z.looseObject({
+    hostMachineId: Text,
+    label: z.string(),
+    // The saved server this link is; absent until the first offer saved it.
+    environmentId: Text.optional(),
+    // The user removed that server: it is not saved again until they link it again.
+    dismissed: z.literal(true).optional(),
+    // The server was paired by hand before: the account never replaces that pairing.
+    pairedByHand: z.literal(true).optional(),
+    offer: z
+      .looseObject({
+        relay: z.looseObject({
+          cellUrl: Text,
+          relayHostId: Text,
+          inviteToken: Text,
+          inviteExpiresAt: z.number()
+        }),
+        hostPublicKeyB64: Text,
+        deviceId: Text
+      })
+      .optional(),
+    refusedInvite: Text.optional(),
+    pendingResume: z.looseObject({ token: Text, hash: Text, reqId: Text }).optional(),
+    resume: z
+      .looseObject({
+        token: Text,
+        hash: Text,
+        version: z.number().int().positive(),
+        relay: z.looseObject({ cellUrl: Text, relayHostId: Text })
+      })
+      .optional(),
+    requestedAt: z.number().optional()
+  })
 })
 
 export type AccountDeviceLink = z.infer<typeof LinkSchema> & SharedHostLinkEntry
 
-const FileSchema = z.object({ v: z.literal(1), links: z.array(LinkSchema) })
+const FileSchema = lazyZodSchema(() => z.object({ v: z.literal(1), links: z.array(LinkSchema) }))
 
 export class AccountDeviceLinkStore {
   private links = new Map<string, AccountDeviceLink>()
@@ -77,7 +79,7 @@ export class AccountDeviceLinkStore {
       return
     }
     for (const link of parsed.data.links) {
-      this.links.set(link.hostMachineId, link as AccountDeviceLink)
+      this.links.set(link.hostMachineId, link)
     }
   }
 

@@ -25,7 +25,7 @@ export const abortSignalPolyfills = {
       for (const signal of sources) {
         signal.removeEventListener('abort', onAbort)
       }
-      controller.abort((event.target as AbortSignal | null)?.reason)
+      controller.abort(event.target instanceof AbortSignal ? event.target.reason : undefined)
     }
     for (const signal of sources) {
       signal.addEventListener('abort', onAbort)
@@ -39,7 +39,7 @@ export function installAbortSignalPolyfills(): void {
     return
   }
   for (const [name, value] of Object.entries(abortSignalPolyfills)) {
-    if (typeof (AbortSignal as unknown as Record<string, unknown>)[name] !== 'function') {
+    if (typeof Reflect.get(AbortSignal, name) !== 'function') {
       Object.defineProperty(AbortSignal, name, { value, writable: true, configurable: true })
     }
   }

@@ -2,6 +2,7 @@
 // paired-server store as a client, and the window's device list.
 import { BrowserWindow, ipcMain } from 'electron'
 import { z } from 'zod'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { AccountDeviceOffer } from '../../shared/account-devices/account-device-offer'
 import {
   createAccountDevicesCloud,
@@ -76,7 +77,7 @@ export type AccountDevicesInstallOptions = {
   invalidateTransport: (environmentId: string) => Promise<void> | void
 }
 
-const MachineArgs = z.object({ machineId: z.string().min(1).max(128) })
+const MachineArgs = lazyZodSchema(() => z.object({ machineId: z.string().min(1).max(128) }))
 
 /** Null when this build has no Topo Cloud sign-in. */
 export function installAccountDevices(
