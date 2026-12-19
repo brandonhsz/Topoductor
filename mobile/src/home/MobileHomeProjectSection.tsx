@@ -5,6 +5,7 @@ import {
   DEFAULT_WORKTREE_CARD_PROPERTIES,
   getWorktreeCardDetails
 } from '../../../src/shared/worktree/row-display/card-properties'
+import { CountBadge } from '../components/feedback/CountBadge'
 import { SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { pressedStyle, spacing, type } from '../theme/mobile-theme'
@@ -14,7 +15,6 @@ import { areStructurallyEqual } from '../worktree/catalog/structural-equality'
 import { WorktreeListRow } from '../worktree/row-presentation/WorktreeListRow'
 import type { Worktree, WorktreeRowView } from '../worktree/workspace-list/workspace-list-types'
 import type { HomeProjectSection, HomeWorkspaceRow } from './home-project-groups'
-import { homeListStylesSheet } from './home-list-styles'
 
 // Enough to see a project's state at a glance; "Show more" opens the rest in place.
 export const PROJECT_ROWS_SHOWN = 5
@@ -50,7 +50,6 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
 }) {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
-  const listStyles = useThemedStyles(homeListStylesSheet)
   const [showAll, setShowAll] = useState(false)
   const { section } = props
   const hidden = section.rows.length - PROJECT_ROWS_SHOWN
@@ -72,8 +71,8 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
           .join(', ')}
         trailing={
           needsYou ? (
-            <View style={listStyles.countBadge} accessibilityElementsHidden>
-              <Text style={listStyles.countBadgeText}>{section.needsYouCount}</Text>
+            <View accessibilityElementsHidden>
+              <CountBadge count={section.needsYouCount} />
             </View>
           ) : undefined
         }

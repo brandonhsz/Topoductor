@@ -631,6 +631,8 @@ describe('agentSession.subscribeTurnCompletions teammate isolation', () => {
       },
       readAuthorizationStatus: async () => 'authorized',
       recordDeliveryOutcome: () => {},
+      readLastDeliveryOutcome: () => null,
+      requestDockAttention: () => {},
       deliverNative: (_request, options) => {
         banners.push({ title: options.title, body: options.body })
         return { delivered: true }

@@ -18,7 +18,7 @@ import {
 } from '../../../../shared/bots/bot-collapsed-preview'
 import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
+import { botGroupMemberBots } from '../../../../shared/bots/bot-group-roster'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { BotAvatar } from './BotAvatar'

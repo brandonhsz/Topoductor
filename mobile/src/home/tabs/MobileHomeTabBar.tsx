@@ -7,7 +7,7 @@ import Animated, {
   withTiming
 } from 'react-native-reanimated'
 import { pressFeedbackStyle } from '../../components/controls/press-feedback'
-import { NavBarBadge } from '../../components/nav-bar/NavBarButton'
+import { CountBadge } from '../../components/feedback/CountBadge'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { spacing, type } from '../../theme/mobile-theme'
@@ -137,9 +137,8 @@ function TabBadge({ count }: { count: number }) {
   }))
   return (
     <Animated.View style={[styles.badgeAnchor, style]} pointerEvents="none">
-      <NavBarBadge
+      <CountBadge
         count={shown ? count : lastCount}
-        color={colors.agentQuestion}
         ringColor={colors.bgBase}
         style={styles.badge}
       />

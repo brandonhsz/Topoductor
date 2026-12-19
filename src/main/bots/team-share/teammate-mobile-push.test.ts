@@ -106,6 +106,8 @@ describe('teammate shared-agent mobile push forwarding and deduplication', () =>
       dispatchMobileNotification: (payload) => controller.dispatch(payload),
       readAuthorizationStatus: async () => 'authorized',
       recordDeliveryOutcome: () => {},
+      readLastDeliveryOutcome: () => null,
+      requestDockAttention: () => {},
       deliverNative: (_request, options) => {
         banners.push({ title: options.title, body: options.body })
         return { delivered: true }
