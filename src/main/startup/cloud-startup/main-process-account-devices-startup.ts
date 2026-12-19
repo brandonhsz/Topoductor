@@ -1,6 +1,5 @@
 import { app } from 'electron'
 import type { AccountDeviceSync } from '../../account-devices/account-device-sync'
-import { invalidateRuntimeEnvironmentTransport } from '../../ipc/runtime-environments/runtime-environments'
 import type { TopoRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import { mainProcessState as state } from '../main-process-state'
@@ -17,8 +16,13 @@ export function startMainProcessAccountDevices(
   if (accountDevices || !runtime || !store || state.isQuitting) {
     return
   }
-  void import('../../account-devices/account-device-install')
-    .then(({ installAccountDevices }) => {
+  // Loaded on demand: the saved-server plumbing pulls in desktop-core modules that the serve-mode
+  // backend boot chunk must not contain (main-chunk-budget-guard).
+  void Promise.all([
+    import('../../account-devices/account-device-install'),
+    import('../../ipc/runtime-environments/runtime-environments')
+  ])
+    .then(([{ installAccountDevices }, { invalidateRuntimeEnvironmentTransport }]) => {
       if (accountDevices || state.isQuitting) {
         return
       }
