@@ -31,7 +31,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Sear
         <dd>{devices === 1 ? '1 sesión de Topo' : `${devices} sesiones de Topo`}</dd>
       </dl>
       <p>
-        <a href="/sessions">Sesiones web</a>
+        <a href="/sessions">Sesiones web</a> · <a href="/push-subscribe">Notificaciones push</a>
       </p>
       <div className="actions">
         <form method="post" action="/web/sign-out">

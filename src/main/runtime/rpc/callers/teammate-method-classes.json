@@ -1194,7 +1194,6 @@
     "notifications.getMissedSince",
     "notifications.pushCoverage",
     "notifications.registerPush",
-    "notifications.registerWebPush",
     "notifications.reportDesktopPresence",
     "notifications.subscribe",
     "notifications.testPush",

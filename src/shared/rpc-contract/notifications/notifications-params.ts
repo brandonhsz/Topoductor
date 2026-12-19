@@ -47,7 +47,7 @@ export const NotificationPushFilterParams = lazyZodSchema(() =>
 export const NotificationRegisterPushParams = lazyZodSchema(() =>
   z
     .object({
-      // Only a phone calls this method; 'web' registers through notifications.registerWebPush instead.
+      // Only a phone calls this method; browsers subscribe on the Topo account instead.
       platform: z.enum(['ios', 'android']),
       token: z.string().min(1).max(4096),
       apnsEnvironment: z.enum(MOBILE_PUSH_APNS_ENVIRONMENTS).optional(),
@@ -59,24 +59,6 @@ export const NotificationRegisterPushParams = lazyZodSchema(() =>
     .refine((params) => params.platform !== 'ios' || params.apnsEnvironment !== undefined, {
       message: 'apnsEnvironment is required for ios'
     })
-)
-
-// Field names/shape mirror cloud/packages/push-contract's WebPushSubscriptionSchema; the handler
-// JSON-serializes this into the generic `token` string the gateway's platform:'web' row expects.
-export const NotificationRegisterWebPushParams = lazyZodSchema(() =>
-  z
-    .object({
-      endpoint: z.string().url().min(1).max(2048),
-      keys: z
-        .object({
-          p256dh: z.string().min(1).max(256),
-          auth: z.string().min(1).max(256)
-        })
-        .strict(),
-      filter: NotificationPushFilterParams
-    })
-    // Device identity is handler-owned; reject caller-supplied deviceId instead of silently dropping it.
-    .strict()
 )
 
 export const NotificationsSubscribeParams = lazyZodSchema(() =>

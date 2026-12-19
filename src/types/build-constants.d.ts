@@ -14,6 +14,9 @@ declare const TOPO_SOLO_RELAY_URL: string | null
 declare const TOPO_CLOUD_API_URL: string | null
 declare const TOPO_CONNECTOR_URL: string | null
 
+// Push gateway origin (cloud/apps/push) baked in by the builder; null falls back to Topo Cloud, which refuses push.
+declare const TOPO_PUSH_GATEWAY_URL: string | null
+
 // Claude artifact store Worker origin (cloud/apps/artifact-store) baked in by the builder; null leaves copies unavailable.
 declare const TOPO_CLAUDE_ARTIFACT_STORE_URL: string | null
 
