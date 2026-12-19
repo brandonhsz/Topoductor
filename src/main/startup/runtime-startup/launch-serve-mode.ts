@@ -19,6 +19,7 @@ import { scheduleAllPendingHistoryTreeRemovals } from '../../pty/history/termina
 import { startDesktopPushService } from '../cloud-startup/main-process-push-startup'
 import { connectMainProcessConnectorCloud } from '../cloud-startup/main-process-connector-startup'
 import { startMainProcessCloudWebSessions } from '../cloud-startup/main-process-web-sessions-startup'
+import { startMainProcessAccountDevices } from '../cloud-startup/main-process-account-devices-startup'
 import { mainProcessState as state } from '../main-process-state'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { setupHeadlessServeAutoUpdater } from '../../updater/lifecycle/main-window-updater'
@@ -47,6 +48,7 @@ export async function launchServeMode(
   await state.initialProxyApplicationReady
   connectMainProcessConnectorCloud()
   startMainProcessCloudWebSessions(runtimeRpc)
+  startMainProcessAccountDevices(runtimeRpc, 'server')
   // Give WSL registration brief migration time without letting slow repair hold all RPC readiness.
   logStartupMilestone('wsl-cli-barrier-start')
   await state.managedWslCliStartupBarrierReady

@@ -26,6 +26,7 @@ import {
 } from '../cloud-startup/main-process-connector-startup'
 import { mainProcessState as state } from '../main-process-state'
 import { startMainProcessCloudWebSessions } from '../cloud-startup/main-process-web-sessions-startup'
+import { startMainProcessAccountDevices } from '../cloud-startup/main-process-account-devices-startup'
 import { abortMainProcessQuit } from '../quit/main-process-quit'
 import { mainWindowWebContents } from '../../window/app-window-registry'
 import { sendToAllFullWindows, sendToMainWindow } from '../../window/app-window-routing'
@@ -203,6 +204,7 @@ async function launchDesktopMode(
   startMainProcessRelayService(runtimeRpc)
   connectMainProcessConnectorCloud()
   startMainProcessCloudWebSessions(runtimeRpc)
+  startMainProcessAccountDevices(runtimeRpc, 'desktop')
   // Create the window before awaiting proxy readiness; the request guard already fences fetches.
   await state.initialProxyApplicationReady
   // Apply persisted proxy before the push gateway's first request.
