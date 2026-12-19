@@ -86,7 +86,8 @@
       "troubleshooting": "Troubleshooting",
       "about": "About",
       "chat": "Chat",
-      "updateAvailable": "Update available"
+      "updateAvailable": "Update available",
+      "topoAccount": "Topo account"
     },
     "defaultAgentView": {
       "title": "Default agent view",
@@ -261,6 +262,34 @@
       "title": "Shared links",
       "bots": "Bots",
       "description": "Links you’ve published."
+    },
+    "topoAccountScreen": {
+      "title": "Topo account",
+      "kindPhone": "Phone",
+      "kindServer": "Server",
+      "kindComputer": "Computer",
+      "thisPhone": "This phone",
+      "linked": "Linked",
+      "linking": "Linking…",
+      "removed": "Removed",
+      "signInDenied": "Sign-in was declined.",
+      "signInExpired": "The sign-in code expired. Try again.",
+      "signInFailed": "Couldn't sign in to Topo. Try again.",
+      "devices": "Devices",
+      "devicesUnavailable": "Couldn't reach Topo Cloud.",
+      "devicesLoading": "Looking for your devices…",
+      "devicesNote": "Computers signed in to this account pair with this phone on their own while they are online.",
+      "online": "Online",
+      "offline": "Offline",
+      "linkAgain": "Link {{device}} again",
+      "signedInAs": "Signed in as",
+      "signOut": "Sign out",
+      "openFailed": "Couldn't open the sign-in page. Open it from another device.",
+      "waitingNote": "Approve the sign-in on the page that opened, checking it shows this code. This screen updates on its own.",
+      "signedOutNote": "Sign in to pair this phone with every computer signed in to your Topo account, with no QR code.",
+      "yourCode": "Your sign-in code",
+      "openSignInPage": "Open sign-in page",
+      "signIn": "Sign in to Topo"
     }
   },
   "common": {

@@ -9,13 +9,15 @@ import {
   Shield,
   SunMoon,
   Terminal,
+  UserRound,
   Wrench
 } from 'lucide-react-native'
+import { Platform } from 'react-native'
 import type { MobileSettingsMenuItem } from './mobile-settings-menu'
 import { topoDocsUrl } from '../../../src/shared/topo-project-links'
 import type { Translate } from '../i18n/mobile-i18n'
 
-/** Settings' groups: paired hosts, how the app looks and sounds, its surfaces, then help. */
+/** Settings' groups: paired hosts and the Topo account, how the app looks and sounds, its surfaces, then help. */
 export function mobileSettingsMenuGroups({
   push,
   openExternal,
@@ -41,7 +43,18 @@ export function mobileSettingsMenuGroups({
         label: t('diagnostics.useTroubleshootDiagnostics.hosts', 'Hosts'),
         icon: MonitorSmartphone,
         onPress: () => push('/host-settings')
-      }
+      },
+      // The account's sign-in lives in the phone's keychain, which the web build has none of.
+      ...(Platform.OS === 'web'
+        ? []
+        : [
+            {
+              id: 'topoAccount',
+              label: t('settings.menuItems.topoAccount', 'Topo account'),
+              icon: UserRound,
+              onPress: () => push('/topo-account')
+            }
+          ])
     ],
     [
       {
