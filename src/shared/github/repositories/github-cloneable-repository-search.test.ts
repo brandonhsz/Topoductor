@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import type { GitHubCloneableRepository } from '../../../../../../shared/github/repositories/github-cloneable-repository'
+import type { GitHubCloneableRepository } from './github-cloneable-repository'
 import {
   filterRepositoriesByName,
   mergeRepositoryResults
-} from './use-github-cloneable-repositories'
+} from './github-cloneable-repository-search'
 
 function repo(fullName: string): GitHubCloneableRepository {
   return {

@@ -25,7 +25,12 @@ export function createGitHubApi(): WebGitHubApi {
     callRuntimeResult<Result>(method, mapRepoPathArg(args))
   const githubApi = {
     viewer: () => Promise.resolve(null),
-    listCloneableRepos: () => Promise.resolve({ ok: false, reason: 'unsupported' } as const),
+    // The host's gh lists; an older host without the method hides the picker.
+    listCloneableRepos: (args) =>
+      callRuntimeResult<WebGitHubResult<'listCloneableRepos'>>(
+        'repo.listGitHubRepos',
+        args ?? {}
+      ).catch(() => ({ ok: false, reason: 'unsupported' }) as const),
     repoSlug: (args) => route<WebGitHubResult<'repoSlug'>>(GITHUB_WEB_RPC_METHODS.repoSlug, args),
     repoUpstream: (args) =>
       route<WebGitHubResult<'repoUpstream'>>(GITHUB_WEB_RPC_METHODS.repoUpstream, args),

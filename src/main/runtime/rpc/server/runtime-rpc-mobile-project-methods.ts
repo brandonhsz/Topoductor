@@ -20,6 +20,7 @@ export const MOBILE_PROJECT_RPC_METHODS = [
   'repo.clone',
   'repo.cloneCancellable',
   'repo.cloneCancel',
+  'repo.listGitHubRepos',
   'repo.create',
   'repo.defaultCreateParent',
   // A group's folder workspace; also admits agent.launch's create-folder-workspace target

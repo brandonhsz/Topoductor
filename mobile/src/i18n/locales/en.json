@@ -10209,7 +10209,12 @@
     "cloneLostMessage": "It may still be cloning {{name}} there. It shows in your projects when it’s done.",
     "hostUnavailable": "That computer isn’t reachable",
     "cloneAccessFailed": "Couldn’t find this repository, or it’s private. Sign in to {{service}} on {{host}} and retry.",
-    "cloneFailedLine": "Couldn’t clone {{name}}."
+    "cloneFailedLine": "Couldn’t clone {{name}}.",
+    "fromGitHub": "From GitHub",
+    "gitHubSignedOut": "Sign in to GitHub on {{host}} to see your repositories here.",
+    "searchGitHub": "Search repositories",
+    "loadingRepositories": "Loading repositories…",
+    "noRepositories": "No repositories found"
   },
   "nativeChat": {
     "hiddenCharacters": {
