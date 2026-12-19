@@ -125,6 +125,7 @@ export function MobileHomeScreen() {
   const seeAllAgents = useCallback(() => selectTab('workspaces'), [selectTab])
   const seeWorkflows = useCallback(() => selectTab('workflows'), [selectTab])
   const seeAllBots = useCallback(() => selectTab('bots'), [selectTab])
+
   const openHost = useCallback(
     (host: HostCatalogEntry) => {
       if (host.credentialStatus === 'missing') {
@@ -285,8 +286,6 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     onBarHeightChange={setAgentsBarHeight}
                     onNewWorkspace={data.connectedHosts.length > 0 ? newWorkspace : undefined}
-                    segment={sessionsTab.segment}
-                    onSegmentChange={sessionsTab.setSegment}
                   />
                 ) : id === 'workflows' ? (
                   <MobileHomeWorkflowsTab

@@ -3007,8 +3007,7 @@
       "agents": "Agenten",
       "chooseComputer": "{{desktop}}, anderen Desktop auswählen",
       "more": "Mehr",
-      "activity": "Aktivität",
-      "sessions": "Sitzungen"
+      "activity": "Aktivität"
     },
     "usage": {
       "active": "Aktiv",
@@ -6994,7 +6993,13 @@
       "showMoreAgents_one": "{{count}} weiteren Agenten anzeigen",
       "showMoreAgents_other": "{{count}} weitere Agenten anzeigen",
       "showMoreComputers_one": "{{count}} weiteren Computer anzeigen",
-      "showMoreComputers_other": "{{count}} weitere Computer anzeigen"
+      "showMoreComputers_other": "{{count}} weitere Computer anzeigen",
+      "noMatches": "Keine Agenten zu „{{query}}“ gefunden",
+      "emptyTitle": "Keine laufenden Agenten",
+      "pairComputer": "Einen Computer koppeln, um seine Agenten hier zu sehen.",
+      "loading": "Agenten werden geladen…",
+      "noComputerBody": "Agenten erscheinen hier, sobald ein Computer verbunden ist.",
+      "emptyBody": "Ein in einem beliebigen Arbeitsbereich gestarteter Agent erscheint hier."
     },
     "actions": {
       "offlineHint": "Der zugehörige Desktop ist offline.",
@@ -9943,50 +9948,7 @@
     "unavailable": "Keine Checkouts verfügbar",
     "clean": "Keine Änderungen"
   },
-  "activity": {
-    "access": {
-      "title": "{{person}} möchte {{bot}} eine Frage stellen"
-    },
-    "options": {
-      "localClear": "Hier entfernt. Die Synchronisierung mit anderen Geräten wurde nicht bestätigt.",
-      "clearRead": "Gelesene entfernen"
-    },
-    "empty": {
-      "itemsFailed": "Einige Bot-Einträge konnten nicht geladen werden",
-      "retry": "Erneut versuchen",
-      "caughtUp": "Alles auf dem neuesten Stand",
-      "pairComputer": "Kopple einen Computer, um seine Aktivitäten hier zu sehen.",
-      "loading": "Aktivität wird geladen…",
-      "noComputerBody": "Sobald ein Computer verbunden ist, siehst du hier seine Aktivitäten.",
-      "noUnread": "Keine ungelesenen Einträge",
-      "body": "Hier siehst du Agenten, die deine Aufmerksamkeit brauchen, abgeschlossene Durchgänge und Anfragen von Bots."
-    },
-    "filter": {
-      "unread": "Ungelesen"
-    }
-  },
   "homeSessions": {
-    "search": "Sitzungen suchen",
-    "noMatches": "Keine Sitzungen für „{{query}}“",
-    "emptyTitle": "Noch keine Sitzungen",
-    "pairComputer": "Koppeln Sie einen Computer, um seine Sitzungen hier zu sehen.",
-    "loading": "Sitzungen werden geladen…",
-    "noComputerBody": "Sitzungen erscheinen hier, sobald ein Computer verbunden ist.",
-    "emptyBody": "Starten Sie einen Agenten, dann erscheint seine Sitzung hier.",
-    "segments": {
-      "workspaces": "Arbeitsbereiche"
-    }
-  },
-  "homeWorkspaces": {
-    "groupByComputer": "Computer",
-    "noMatches": "Keine Arbeitsbereiche für „{{query}}“",
-    "emptyTitle": "Keine Arbeitsbereiche",
-    "pairComputer": "Koppeln Sie einen Computer, um seine Arbeitsbereiche hier zu sehen.",
-    "loading": "Arbeitsbereiche werden geladen…",
-    "noComputerBody": "Arbeitsbereiche erscheinen hier, sobald ein Computer verbunden ist.",
-    "filteredTitle": "Keine Arbeitsbereiche für diese Filter",
-    "clearFilters": "Filter zurücksetzen",
-    "emptyBody": "Erstellen Sie einen Arbeitsbereich, dann erscheint er hier.",
-    "search": "Arbeitsbereiche suchen"
+    "search": "Sitzungen suchen"
   }
 }

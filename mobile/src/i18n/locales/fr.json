@@ -3081,8 +3081,7 @@
       "agents": "Agents",
       "chooseComputer": "{{desktop}}, choisir un autre ordinateur",
       "more": "Plus",
-      "activity": "Activité",
-      "sessions": "Sessions"
+      "activity": "Activité"
     },
     "usage": {
       "active": "Actif",
@@ -7171,7 +7170,13 @@
       "showMoreAgents_other": "Afficher {{count}} agents de plus",
       "showMoreComputers_one": "Afficher {{count}} ordinateur de plus",
       "showMoreComputers_many": "Afficher {{count}} ordinateurs de plus",
-      "showMoreComputers_other": "Afficher {{count}} ordinateurs de plus"
+      "showMoreComputers_other": "Afficher {{count}} ordinateurs de plus",
+      "noMatches": "Aucun agent ne correspond à « {{query}} »",
+      "emptyTitle": "Aucun agent en cours d'exécution",
+      "pairComputer": "Appairez un ordinateur pour voir ses agents ici.",
+      "loading": "Chargement des agents…",
+      "noComputerBody": "Les agents s’affichent ici dès qu’un ordinateur se connecte.",
+      "emptyBody": "Démarrez un agent dans n'importe quel espace de travail : il apparaîtra ici."
     },
     "actions": {
       "offlineHint": "Son ordinateur est hors ligne.",
@@ -10132,50 +10137,7 @@
     "commandNotStarted": "La commande n’a pas encore démarré.",
     "piDialogTooLarge": "Pi a demandé une boîte de dialogue trop grande ou dépassant la limite de boîtes de dialogue ouvertes ; Topo l’a donc annulée."
   },
-  "activity": {
-    "access": {
-      "title": "{{person}} souhaite solliciter {{bot}}"
-    },
-    "options": {
-      "localClear": "Effacé ici. Synchronisation avec les autres appareils non confirmée.",
-      "clearRead": "Effacer les éléments lus"
-    },
-    "empty": {
-      "itemsFailed": "Impossible de charger certains éléments des bots",
-      "retry": "Réessayer",
-      "caughtUp": "Vous êtes à jour",
-      "pairComputer": "Appairez un ordinateur pour voir son activité ici.",
-      "loading": "Chargement de l’activité…",
-      "noComputerBody": "L’activité s’affichera ici dès qu’un ordinateur se connectera.",
-      "noUnread": "Aucune activité non lue",
-      "body": "Vous trouverez ici les agents qui ont besoin de vous, les tours terminés et les demandes des bots."
-    },
-    "filter": {
-      "unread": "Non lus"
-    }
-  },
   "homeSessions": {
-    "search": "Rechercher des sessions",
-    "noMatches": "Aucune session ne correspond à « {{query}} »",
-    "emptyTitle": "Aucune session pour l'instant",
-    "pairComputer": "Appairez un ordinateur pour voir ses sessions ici.",
-    "loading": "Chargement des sessions…",
-    "noComputerBody": "Les sessions apparaissent ici dès qu'un ordinateur se connecte.",
-    "emptyBody": "Lancez un agent et sa session apparaîtra ici.",
-    "segments": {
-      "workspaces": "Espaces de travail"
-    }
-  },
-  "homeWorkspaces": {
-    "groupByComputer": "Ordinateur",
-    "noMatches": "Aucun espace de travail ne correspond à « {{query}} »",
-    "emptyTitle": "Aucun espace de travail",
-    "pairComputer": "Appairez un ordinateur pour voir ses espaces de travail ici.",
-    "loading": "Chargement des espaces de travail…",
-    "noComputerBody": "Les espaces de travail apparaissent ici dès qu'un ordinateur se connecte.",
-    "filteredTitle": "Aucun espace de travail ne correspond à ces filtres",
-    "clearFilters": "Réinitialiser les filtres",
-    "emptyBody": "Créez un espace de travail et il apparaîtra ici.",
-    "search": "Rechercher des espaces de travail"
+    "search": "Rechercher des sessions"
   }
 }

@@ -3085,8 +3085,7 @@
       "topos": "Topos",
       "activity": "Actividad",
       "more": "Más",
-      "workflows": "Workflows",
-      "sessions": "Sesiones"
+      "workflows": "Workflows"
     },
     "usage": {
       "active": "Activa",
@@ -7222,7 +7221,13 @@
       "showMoreAgents_other": "Mostrar {{count}} agentes más",
       "showMoreComputers_one": "Mostrar {{count}} equipo más",
       "showMoreComputers_many": "Mostrar {{count}} equipos más",
-      "showMoreComputers_other": "Mostrar {{count}} equipos más"
+      "showMoreComputers_other": "Mostrar {{count}} equipos más",
+      "noMatches": "Ningún agente coincide con «{{query}}»",
+      "emptyTitle": "No hay agentes en ejecución",
+      "pairComputer": "Empareja un equipo para ver aquí sus agentes.",
+      "loading": "Cargando agentes…",
+      "noComputerBody": "Los agentes aparecen aquí cuando se conecta un equipo.",
+      "emptyBody": "Inicia un agente en cualquier espacio de trabajo y aparecerá aquí."
     },
     "actions": {
       "offlineHint": "Su escritorio está sin conexión.",
@@ -10225,49 +10230,6 @@
     }
   },
   "homeSessions": {
-    "search": "Buscar sesiones",
-    "noMatches": "Ninguna sesión coincide con “{{query}}”",
-    "emptyTitle": "Aún no hay sesiones",
-    "pairComputer": "Empareja un equipo para ver sus sesiones aquí.",
-    "loading": "Cargando sesiones…",
-    "noComputerBody": "Las sesiones aparecen aquí cuando se conecta un equipo.",
-    "emptyBody": "Inicia un agente y su sesión aparecerá aquí.",
-    "segments": {
-      "workspaces": "Espacios de trabajo"
-    }
-  },
-  "homeWorkspaces": {
-    "groupByComputer": "Equipo",
-    "noMatches": "Ningún espacio de trabajo coincide con “{{query}}”",
-    "emptyTitle": "No hay espacios de trabajo",
-    "pairComputer": "Empareja un equipo para ver sus espacios de trabajo aquí.",
-    "loading": "Cargando espacios de trabajo…",
-    "noComputerBody": "Los espacios de trabajo aparecen aquí cuando se conecta un equipo.",
-    "filteredTitle": "Ningún espacio de trabajo coincide con estos filtros",
-    "clearFilters": "Borrar filtros",
-    "emptyBody": "Crea un espacio de trabajo y aparecerá aquí.",
-    "search": "Buscar espacios de trabajo"
-  },
-  "activity": {
-    "access": {
-      "title": "{{person}} quiere preguntar a {{bot}}"
-    },
-    "options": {
-      "localClear": "Se quitó de aquí. No se confirmó la sincronización con otros dispositivos.",
-      "clearRead": "Borrar lo leído"
-    },
-    "empty": {
-      "itemsFailed": "No se pudieron cargar algunos elementos de bots",
-      "retry": "Reintentar",
-      "caughtUp": "Estás al día",
-      "pairComputer": "Empareja un equipo para ver aquí su actividad.",
-      "loading": "Cargando actividad…",
-      "noComputerBody": "La actividad aparecerá aquí cuando se conecte un equipo.",
-      "noUnread": "No hay actividad sin leer",
-      "body": "Aquí aparecen los agentes que requieren tu atención, los turnos finalizados y las solicitudes de los bots."
-    },
-    "filter": {
-      "unread": "Sin leer"
-    }
+    "search": "Buscar sesiones"
   }
 }

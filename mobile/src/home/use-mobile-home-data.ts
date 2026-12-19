@@ -193,7 +193,11 @@ export function useMobileHomeData() {
   // One clock for every agent count, so Feed, the Agents badge and each desktop agree.
   const now = useNow(30_000, homeFocused)
   const { refetchHostAgents, refreshAgents } = useHomeAgentRefresh(queryClient, allClientsRef)
-  const agentActivity = useAgentActivityWrites(allClients, refetchHostAgents)
+  const refetchWrittenAgents = useCallback(
+    (hostId: string) => refetchHostAgents(hostId),
+    [refetchHostAgents]
+  )
+  const agentActivity = useAgentActivityWrites(allClients, refetchWrittenAgents)
   const { pendingActivity } = agentActivity
   const agentList = useMemo<AgentListInput>(
     () => ({
@@ -269,7 +273,6 @@ export function useMobileHomeData() {
         storedCountsSettled ||
         sortedHosts.every((host) => worktreeInfo[host.id] !== undefined)),
     hostConnections,
-    homeFocused,
     hostsConnecting,
     needsYouByHost,
     projectCatalogs,
