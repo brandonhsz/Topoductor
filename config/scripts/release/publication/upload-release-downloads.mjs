@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Uploads release files to the downloads Worker (cloud/apps/release-downloads), then publishes,
 // which keeps only the newest releases in R2.
-// Usage: upload-release-downloads.mjs --version 1.4.335 <file>...
+// Usage: upload-release-downloads.mjs [--no-publish] --version 1.4.335 <file>...
+// --no-publish uploads without rebuilding the catalog, so the files stay off the download page.
 // Env: TOPO_DOWNLOADS_UPLOAD_TOKEN (required), TOPO_DOWNLOADS_URL (Worker origin).
 import { open, stat } from 'node:fs/promises'
 import { basename } from 'node:path'
@@ -92,12 +93,12 @@ async function uploadFile(request, version, file) {
 
 async function main() {
   const { values, positionals } = parseArgs({
-    options: { version: { type: 'string' } },
+    options: { version: { type: 'string' }, 'no-publish': { type: 'boolean' } },
     allowPositionals: true
   })
   const version = values.version?.replace(/^v/, '')
   if (!version || !/^\d+\.\d+\.\d+$/.test(version) || positionals.length === 0) {
-    throw new Error('usage: upload-release-downloads.mjs --version X.Y.Z <file>...')
+    throw new Error('usage: upload-release-downloads.mjs [--no-publish] --version X.Y.Z <file>...')
   }
   const token = process.env.TOPO_DOWNLOADS_UPLOAD_TOKEN
   if (!token) {
@@ -107,6 +108,9 @@ async function main() {
   const request = client(origin, token)
   for (const file of positionals) {
     await uploadFile(request, version, file)
+  }
+  if (values['no-publish']) {
+    return
   }
   const published = await withRetry('publish', () => request('POST', '/downloads/_publish'))
   console.log(`downloads now list ${published.releases.join(', ')}`)
