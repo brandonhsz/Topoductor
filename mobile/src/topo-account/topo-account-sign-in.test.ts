@@ -13,7 +13,7 @@ type Route = (body: Record<string, unknown>) => { status: number; json: unknown 
 
 function fakeCloud(routes: Record<string, Route | Route[]>) {
   const calls: { path: string; body: Record<string, unknown> }[] = []
-  const fetch = vi.fn<typeof globalThis.fetch>(async (input, init) => {
+  const fetch: typeof globalThis.fetch = async (input, init) => {
     const path = new URL(String(input)).pathname
     const body: Record<string, unknown> = JSON.parse(String(init?.body))
     calls.push({ path, body })
@@ -24,7 +24,7 @@ function fakeCloud(routes: Record<string, Route | Route[]>) {
     }
     const answer = handler(body)
     return new Response(JSON.stringify(answer.json), { status: answer.status })
-  })
+  }
   let clock = 1_000_000
   const deps: TopoAccountSignInDeps = {
     apiBaseUrl: 'https://cloud.test',
