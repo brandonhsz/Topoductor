@@ -44,7 +44,7 @@ function openInTopoUrl(topo) {
       params.set(key, fields[key])
     }
   }
-  return '/open-in-topo.html#' + params.toString()
+  return `/open-in-topo.html#${params.toString()}`
 }
 
 self.addEventListener('notificationclick', (event) => {

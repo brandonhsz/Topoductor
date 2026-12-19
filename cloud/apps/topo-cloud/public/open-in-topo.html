@@ -63,7 +63,7 @@
             target.set(key, value)
           }
         })
-        var link = target.get('host') ? 'topo://push-open?' + target.toString() : 'topo://'
+        var link = target.get('host') ? `topo://push-open?${target.toString()}` : 'topo://'
         document.getElementById('open').href = link
         location.href = link
       })()
