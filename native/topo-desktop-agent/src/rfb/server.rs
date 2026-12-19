@@ -1,8 +1,8 @@
-//! One-client RFB 3.8 server: authenticate once, then stream changed regions on request.
+//! One-client RFB 3.8 server: check Topo's session token, then stream changed regions on request.
 
 use super::framebuffer_update::{changed_rects, ClientEncodings, UpdateWriter};
 use super::pixel_format::PixelFormat;
-use super::vnc_auth;
+use super::session_token::{self, TOKEN_LEN};
 use crate::desktop::{DesktopHandle, Frame, InputEvent};
 use std::io::{Read, Write};
 use std::net::{Shutdown, TcpStream};
@@ -10,7 +10,8 @@ use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
 use std::time::Duration;
 
-const SECURITY_VNC_AUTH: u8 = 2;
+// Topo already authenticated the viewer (pairing + encrypted channel), so RFB itself needs none.
+const SECURITY_NONE: u8 = 1;
 const DESKTOP_NAME: &str = "Topo";
 // Re-check for changes this often while the client waits on an incremental update.
 const IDLE_POLL: Duration = Duration::from_millis(40);
@@ -31,11 +32,11 @@ struct Shared {
 
 pub fn serve_client(
     mut stream: TcpStream,
-    password: &str,
+    token: &str,
     desktop: DesktopHandle,
 ) -> Result<(), String> {
     stream.set_nodelay(true).map_err(io)?;
-    authenticate(&mut stream, password)?;
+    authenticate(&mut stream, token)?;
     let mut shared_flag = [0u8; 1];
     stream.read_exact(&mut shared_flag).map_err(io)?;
 
@@ -80,7 +81,12 @@ pub fn serve_client(
     written.and(read)
 }
 
-fn authenticate(stream: &mut TcpStream, password: &str) -> Result<(), String> {
+fn authenticate(stream: &mut TcpStream, token: &str) -> Result<(), String> {
+    let mut received = [0u8; TOKEN_LEN];
+    stream.read_exact(&mut received).map_err(io)?;
+    if !session_token::tokens_match(token, &received) {
+        return Err("refused a client without the session token".into());
+    }
     stream.write_all(b"RFB 003.008\n").map_err(io)?;
     let mut version = [0u8; 12];
     stream.read_exact(&mut version).map_err(io)?;
@@ -91,36 +97,21 @@ fn authenticate(stream: &mut TcpStream, password: &str) -> Result<(), String> {
         _ => return Err("not an RFB client".into()),
     };
     if minor == 3 {
-        stream
-            .write_all(&(SECURITY_VNC_AUTH as u32).to_be_bytes())
-            .map_err(io)?;
-    } else {
-        stream.write_all(&[1, SECURITY_VNC_AUTH]).map_err(io)?;
-        let mut chosen = [0u8; 1];
-        stream.read_exact(&mut chosen).map_err(io)?;
-        if chosen[0] != SECURITY_VNC_AUTH {
-            return Err("client chose an unsupported security type".into());
-        }
+        return stream
+            .write_all(&(SECURITY_NONE as u32).to_be_bytes())
+            .map_err(io);
     }
-    let challenge: [u8; 16] = vnc_auth::random_bytes()?;
-    stream.write_all(&challenge).map_err(io)?;
-    let mut response = [0u8; 16];
-    stream.read_exact(&mut response).map_err(io)?;
-    if vnc_auth::responses_match(
-        &response,
-        &vnc_auth::expected_response(password, &challenge),
-    ) {
-        stream.write_all(&0u32.to_be_bytes()).map_err(io)?;
-        return Ok(());
+    stream.write_all(&[1, SECURITY_NONE]).map_err(io)?;
+    let mut chosen = [0u8; 1];
+    stream.read_exact(&mut chosen).map_err(io)?;
+    if chosen[0] != SECURITY_NONE {
+        return Err("client chose an unsupported security type".into());
     }
-    let mut failure = 1u32.to_be_bytes().to_vec();
+    // RFB 3.7 sends no SecurityResult for None.
     if minor == 8 {
-        let reason = b"Authentication failed";
-        failure.extend_from_slice(&(reason.len() as u32).to_be_bytes());
-        failure.extend_from_slice(reason);
+        stream.write_all(&0u32.to_be_bytes()).map_err(io)?;
     }
-    let _ = stream.write_all(&failure);
-    Err("authentication failed".into())
+    Ok(())
 }
 
 fn read_client(

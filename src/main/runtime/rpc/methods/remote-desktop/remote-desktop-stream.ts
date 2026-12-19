@@ -103,6 +103,10 @@ export function createRemoteDesktopStreamMethods(
           runtime.registerSubscriptionCleanup(subscriptionId, () => finish(), connectionId)
           signal?.addEventListener('abort', onAbort, { once: true })
           socket.setNoDelay(true)
+          if (lease?.auth.kind === 'token') {
+            // Proves to the agent this socket is Topo's; the paired viewer then needs no VNC password.
+            socket.write(lease.auth.token)
+          }
           socket.on('data', (bytes: Buffer) => {
             if (!finished) {
               send({ type: 'data', data: bytes.toString('base64') })
@@ -119,8 +123,11 @@ export function createRemoteDesktopStreamMethods(
           send({
             type: 'ready',
             subscriptionId,
-            // The agent's one-time password rides the paired client's encrypted channel.
-            ...(lease ? { credential: { password: lease.password }, agentMode: lease.mode } : {})
+            ...(lease ? { agentMode: lease.mode } : {}),
+            // An older installed service still uses a one-time password; it rides the encrypted channel.
+            ...(lease?.auth.kind === 'password'
+              ? { credential: { password: lease.auth.password } }
+              : {})
           })
           if (signal?.aborted) {
             onAbort()
