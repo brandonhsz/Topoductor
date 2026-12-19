@@ -105,6 +105,10 @@ import * as pkgRoute14 from '../app/v1/bot-shares/[shareId]/download-grants/rout
 import * as pkgRoute15 from '../app/v1/package-downloads/[token]/route'
 import * as pkgRoute16 from '../app/skills/share/[shareId]/route'
 import * as pkgRoute17 from '../app/bots/share/[shareId]/route'
+import * as accountDeviceOfferRequests from '../app/v1/account-devices/offer-requests/route'
+import * as accountDevicePoll from '../app/v1/account-devices/poll/route'
+import * as accountDeviceResults from '../app/v1/account-devices/results/route'
+import * as accountDeviceRevoke from '../app/v1/account-devices/revoke/route'
 import * as webSessionHostPoll from '../app/v1/web-sessions/host/poll/route'
 import * as webSessionHostResults from '../app/v1/web-sessions/host/results/route'
 import * as webSessionShareCommand from '../app/v1/web-sessions/share/command/route'
@@ -226,6 +230,10 @@ const ROUTES: Record<string, unknown> = {
   '/v1/package-downloads/[token]': pkgRoute15,
   '/skills/share/[shareId]': pkgRoute16,
   '/bots/share/[shareId]': pkgRoute17,
+  '/v1/account-devices/poll': accountDevicePoll,
+  '/v1/account-devices/offer-requests': accountDeviceOfferRequests,
+  '/v1/account-devices/results': accountDeviceResults,
+  '/v1/account-devices/revoke': accountDeviceRevoke,
   '/v1/web-sessions/host/poll': webSessionHostPoll,
   '/v1/web-sessions/host/results': webSessionHostResults,
   '/v1/web-sessions/share/open': webSessionShareOpen,

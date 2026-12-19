@@ -11,6 +11,7 @@ import { MIGRATION_0009_RELAY_HOSTS } from './migrations/migration-0009-relay-ho
 import { MIGRATION_0010_CLOUD_WEB_SESSIONS } from './migrations/migration-0010-cloud-web-sessions'
 import { MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST } from './migrations/migration-0011-web-session-repo-allowlist'
 import { MIGRATION_0012_WEB_SESSION_SHARE_LINKS } from './migrations/migration-0012-web-session-share-links'
+import { MIGRATION_0013_ACCOUNT_DEVICES } from './migrations/migration-0013-account-devices'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -27,7 +28,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0009_RELAY_HOSTS,
   MIGRATION_0010_CLOUD_WEB_SESSIONS,
   MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST,
-  MIGRATION_0012_WEB_SESSION_SHARE_LINKS
+  MIGRATION_0012_WEB_SESSION_SHARE_LINKS,
+  MIGRATION_0013_ACCOUNT_DEVICES
 ]
 
 export async function applySchemaMigrations(
