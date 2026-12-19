@@ -1,9 +1,11 @@
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { translate } from '../i18n/mobile-i18n'
 import type { RemoteDesktopCredential } from './remote-desktop-credential-store'
+import { remoteDesktopViewRun } from './remote-desktop-view-operation'
 import { remoteDesktopWriteRun } from './remote-desktop-write-operation'
 import {
   RemoteDesktopStreamEventSchema,
+  type RemoteDesktopMonitor,
   type RemoteDesktopDocumentCommand,
   type RemoteDesktopDocumentEvent
 } from './remote-desktop-webview-protocol'
@@ -11,7 +13,13 @@ import {
 export type RemoteDesktopViewState =
   | { phase: 'connecting' }
   | { phase: 'credentials'; needsUsername: boolean; error?: string }
-  | { phase: 'connected' }
+  | {
+      phase: 'connected'
+      /** The host's screens; fewer than two means there is nothing to pick. */
+      monitors: RemoteDesktopMonitor[]
+      /** The monitor on screen, or null for all of them. */
+      monitor: number | null
+    }
   | { phase: 'error'; message: string }
 
 export type RemoteDesktopSessionDependencies = {
@@ -33,6 +41,8 @@ export class RemoteDesktopSessionController {
   private agentPassword: string | null = null
   private awaitingCredentials = false
   private needsUsername = false
+  private monitors: RemoteDesktopMonitor[] = []
+  private monitor: number | null = null
   private state: RemoteDesktopViewState = { phase: 'connecting' }
 
   constructor(private readonly dependencies: RemoteDesktopSessionDependencies) {}
@@ -71,7 +81,7 @@ export class RemoteDesktopSessionController {
         void this.provideCredentials()
         return
       case 'connected':
-        this.setState({ phase: 'connected' })
+        this.setState({ phase: 'connected', monitors: this.monitors, monitor: this.monitor })
         return
       case 'disconnected':
         this.handleDisconnected(event.securityFailure)
@@ -79,6 +89,28 @@ export class RemoteDesktopSessionController {
       case 'engineError':
         this.setState({ phase: 'error', message: event.message })
     }
+  }
+
+  /** Shows one host monitor, or all of them with null; hosts without monitor views ignore it. */
+  async selectMonitor(monitor: number | null): Promise<void> {
+    const subscriptionId = this.subscriptionId
+    if (this.disposed || !subscriptionId || this.state.phase !== 'connected') {
+      return
+    }
+    const response = await remoteDesktopViewRun
+      .request(this.dependencies.client, { subscriptionId, monitor })
+      .catch(() => null)
+    const changed =
+      response?.ok === true &&
+      typeof response.result === 'object' &&
+      response.result !== null &&
+      'changed' in response.result &&
+      response.result.changed === true
+    if (this.disposed || this.subscriptionId !== subscriptionId || !changed) {
+      return
+    }
+    this.monitor = monitor
+    this.setState({ phase: 'connected', monitors: this.monitors, monitor })
   }
 
   async submitCredentials(credential: RemoteDesktopCredential, remember: boolean): Promise<void> {
@@ -112,6 +144,9 @@ export class RemoteDesktopSessionController {
         }
         this.subscriptionId = event.subscriptionId
         this.agentPassword = event.credential?.password ?? null
+        // A fresh agent starts on the whole desktop.
+        this.monitors = event.monitors ?? []
+        this.monitor = null
         void this.pumpWrites()
         return
       case 'data':

@@ -10,9 +10,9 @@ use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 const ERROR_PIPE_BUSY: i32 = 231;
 const PIPE_WAIT_MS: u32 = 2_000;
 
-/// An agent the service launched for us; it lives as long as `_pipe`.
+/// An agent the service launched for us; it lives as long as `pipe`, which also carries control lines.
 pub struct Lease {
-    _pipe: File,
+    pub pipe: File,
     pub listening: serde_json::Value,
 }
 
@@ -38,10 +38,7 @@ pub fn open() -> Result<Option<Lease>, String> {
             .unwrap_or("service error")
             .to_string());
     }
-    Ok(Some(Lease {
-        _pipe: pipe,
-        listening,
-    }))
+    Ok(Some(Lease { pipe, listening }))
 }
 
 fn connect() -> Option<File> {

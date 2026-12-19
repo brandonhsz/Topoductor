@@ -134,4 +134,36 @@ describe('RemoteDesktopSessionController', () => {
     expect(unsubscribe).toHaveBeenCalledTimes(1)
     expect(posted.at(-1)).toEqual({ type: 'stop' })
   })
+
+  it('offers the host’s monitors once connected and switches between them', async () => {
+    const { controller, client, states, emit } = setup()
+    const monitors = [
+      { x: 0, y: 0, width: 1920, height: 1080, primary: true },
+      { x: 1920, y: 0, width: 1920, height: 1080, primary: false }
+    ]
+    emit({ type: 'ready', subscriptionId: 'sub-1', monitors })
+    controller.handleDocumentEvent({ type: 'connected' })
+    expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: null })
+
+    client.sendRequest.mockImplementationOnce(async () => ({
+      id: 'view',
+      ok: true,
+      result: { changed: true }
+    }))
+    await controller.selectMonitor(1)
+    expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+      subscriptionId: 'sub-1',
+      monitor: 1
+    })
+    expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: 1 })
+
+    // An older host without monitor views leaves the selection alone.
+    client.sendRequest.mockImplementationOnce(async () => ({
+      id: 'view',
+      ok: false,
+      error: { code: 'method_not_found', message: 'unknown method' }
+    }))
+    await controller.selectMonitor(null)
+    expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: 1 })
+  })
 })

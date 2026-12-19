@@ -28,11 +28,28 @@ export const RemoteDesktopWriteParams = lazyZodSchema(() =>
   })
 )
 
+export const RemoteDesktopViewParams = lazyZodSchema(() =>
+  z.object({
+    subscriptionId: z.string().min(1, 'Missing required --subscription-id'),
+    /** Index into the `ready` frame's `monitors`; null shows every monitor. */
+    monitor: z.number().int().min(0).max(31).nullable()
+  })
+)
+
 export const RemoteDesktopCloseParams = lazyZodSchema(() =>
   z.object({
     subscriptionId: z.string().min(1, 'Missing required --subscription-id')
   })
 )
+
+/** One host screen in the full desktop's pixel space. */
+export type RemoteDesktopMonitor = {
+  x: number
+  y: number
+  width: number
+  height: number
+  primary: boolean
+}
 
 /** Frames `remoteDesktop.stream` emits; `data` carries base64 RFB bytes. */
 export type RemoteDesktopStreamEvent =
@@ -42,6 +59,8 @@ export type RemoteDesktopStreamEvent =
       /** Present when Topo's own agent serves the screen; hosts with a system VNC server omit it. */
       credential?: { password: string }
       agentMode?: 'user' | 'system'
+      /** The host's screens, left to right; absent or empty when there is only one. */
+      monitors?: RemoteDesktopMonitor[]
     }
   | { type: 'data'; data: string }
   | { type: 'closed'; error?: { code: 'vnc_unreachable' | 'session_lost'; message: string } }

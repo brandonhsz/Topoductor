@@ -258,6 +258,7 @@ export const EXECUTION_HOST_METHODS = [
   // The screen is the host's own; its VNC bytes ride the phone's encrypted channel.
   'remoteDesktop.close',
   'remoteDesktop.stream',
+  'remoteDesktop.view',
   'remoteDesktop.write',
   'settings.getAgentLaunch',
   // The host that owns the workspace scans its skills.

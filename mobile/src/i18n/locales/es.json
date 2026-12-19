@@ -10211,6 +10211,17 @@
       "right": "Flecha derecha",
       "ctrlAltDel": "Ctrl+Alt+Supr",
       "ctrlAltDelLabel": "Enviar Control Alt Suprimir"
+    },
+    "pointer": {
+      "trackpad": "Trackpad",
+      "touch": "Táctil",
+      "trackpadLabel": "Modo trackpad"
+    },
+    "monitors": {
+      "all": "Todas",
+      "allLabel": "Mostrar todas las pantallas",
+      "one": "Pantalla {{number}}",
+      "oneLabel": "Mostrar la pantalla {{number}}"
     }
   },
   "pairing": {
