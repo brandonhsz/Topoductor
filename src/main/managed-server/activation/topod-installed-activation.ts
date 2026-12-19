@@ -1,4 +1,5 @@
 /** Journal durably before mutation so interrupted deploys can finish or recover. Release the fence only once the host is provably settled on one slot. */
+import { describeTopodLaunchCheck, TopodLaunchBlockedError } from './topod-launch-blocked'
 import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 import { randomUUID } from 'node:crypto'
 import type { TopodDeployOptions, TopodDeployResult } from '../install/topod-remote-deploy'
@@ -251,7 +252,10 @@ export async function activateInstalledTopod(
         ? [verdict.code, verdict.reason]
         : [
             topodCandidateLaunchFailureCode(launchError),
-            `The candidate failed while starting: ${errorMessage(launchError)}`
+            // A guard refusal says which check refused; its connect-again advice is for launches.
+            launchError instanceof TopodLaunchBlockedError
+              ? `The candidate did not start because ${describeTopodLaunchCheck(launchError.reason)} (launch check ${launchError.reason}).`
+              : `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
     const restored = await restoreAfterRejectedCandidate(options, lock, {
       launchedDir: topodSlotDir(options, transaction.candidateVersion),

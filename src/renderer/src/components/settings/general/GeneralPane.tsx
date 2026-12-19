@@ -214,6 +214,9 @@ function GeneralRootSettings({
   }
   return (
     <>
+      {aboutMatches ? (
+        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
+      ) : null}
       {showNavigation || showRuntime || showDefaultWorktreeHost ? (
         <SettingsGroup title={t('settings.general.workspaces.title', 'Workspaces')}>
           {showNavigation ? (
@@ -339,9 +342,6 @@ function GeneralRootSettings({
       {getDesktopPlatformFromUserAgent(navigator.userAgent) === 'darwin' &&
       matchesSettingsSearch(query, getGeneralFanSearchEntries()) ? (
         <FanSmartModeSetting settings={settings} updateSettings={updateSettings} />
-      ) : null}
-      {aboutMatches ? (
-        <GeneralUpdateSettingsSection headerAction={<GeneralSupportStarAction />} />
       ) : null}
     </>
   )

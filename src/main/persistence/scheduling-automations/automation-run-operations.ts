@@ -205,7 +205,12 @@ export function updateAutomationRun(
   }
   const { previous } = guarded
   const now = Date.now()
-  const { errorCode: _code, errorParams: _params, ...current } = withoutInputWait(previous)
+  const {
+    errorCode: _code,
+    errorParams: _params,
+    providerDetail: _detail,
+    ...current
+  } = withoutInputWait(previous)
   const workspaceId = result.workspaceId ?? current.workspaceId
   const workspaceDisplayName = Object.hasOwn(result, 'workspaceDisplayName')
     ? cm.normalizeAutomationRunWorkspaceDisplayName(result.workspaceDisplayName ?? null)

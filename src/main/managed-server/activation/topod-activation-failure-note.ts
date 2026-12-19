@@ -12,7 +12,7 @@ type NoteTarget = TopodRemoteExecTarget & { remoteHome: string }
 const failures = new Map<string, string>()
 
 /** Null when the host can't name itself; a note must never replace the error it describes. */
-export function topodActivationHostKey(options: NoteTarget): string | null {
+function topodActivationHostKey(options: NoteTarget): string | null {
   try {
     const target = options.conn.getTarget()
     const kind = 'kind' in target ? target.kind : 'ssh'

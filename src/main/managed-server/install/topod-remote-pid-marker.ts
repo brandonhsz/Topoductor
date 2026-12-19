@@ -314,9 +314,9 @@ export function posixSlotLaunchGuardCommands(args: {
       'topod_rfile_ready; case $? in 0) topod_legacy_data_owned || topod_guard_abort U1 ;; 2) topod_guard_abort U2 ;; esac; ' +
       'if [ "$topod_leg_probe" = REFUSED ]; then { topod_path_is_local "$topod_meta_file" && { [ ! -e "$topod_inst_lock" ] || { topod_path_is_local "$topod_inst_lock" && topod_inst_lock_dead; }; }; } || topod_guard_abort U:REFUSED; fi; ' +
       'if [ "$topod_leg_probe" = MISSING_SOCK ]; then { [ -e "$topod_inst_lock" ] && topod_path_is_local "$topod_inst_lock" && topod_inst_lock_dead; } || topod_guard_abort U:MISSING_SOCK; fi ;; ' +
-      'BAD_META) topod_rfile_ready; case $? in 0) topod_legacy_data_owned || topod_guard_abort U1 ;; 2) topod_guard_abort U2 ;; esac; topod_leg_ok=0; ' +
-      `if [ -e "$topod_inst_lock" ]; then if topod_path_is_local "$topod_inst_lock"; then topod_lkm=$(${fileMtimeExpr('topod_inst_lock')}); case "$topod_lkm" in [0-9]*) [ "$(($(date +%s) - topod_lkm))" -gt 30 ] && topod_inst_lock_dead && topod_leg_ok=1 ;; esac; fi; ` +
-      `elif [ -e "$topod_meta_file" ] && topod_path_is_local "$topod_meta_file"; then topod_mm=$(${fileMtimeExpr('topod_meta_file')}); case "$topod_mm:$topod_bt" in [0-9]*:[0-9]*) [ "$topod_mm" -lt "$topod_bt" ] && topod_leg_ok=1 ;; esac; fi; [ "$topod_leg_ok" = 1 ] || topod_guard_abort U:BAD_META ;; ` +
+      'BAD_META) topod_rfile_ready; case $? in 0) topod_legacy_data_owned || topod_guard_abort U1 ;; 2) topod_guard_abort U2 ;; esac; topod_leg_ok=0; topod_leg_lk=; ' +
+      `if [ -e "$topod_inst_lock" ]; then if topod_path_is_local "$topod_inst_lock"; then topod_leg_lk=1; topod_lkm=$(${fileMtimeExpr('topod_inst_lock')}); case "$topod_lkm" in [0-9]*) [ "$(($(date +%s) - topod_lkm))" -gt 30 ] && topod_inst_lock_dead && topod_leg_ok=1 ;; esac; fi; ` +
+      `elif [ -e "$topod_meta_file" ] && topod_path_is_local "$topod_meta_file"; then topod_mm=$(${fileMtimeExpr('topod_meta_file')}); case "$topod_mm:$topod_bt" in [0-9]*:[0-9]*) [ "$topod_mm" -lt "$topod_bt" ] && topod_leg_ok=1 ;; esac; fi; [ "$topod_leg_ok" = 1 ] || { [ -z "$topod_leg_lk" ] || topod_guard_abort U:BAD_META:LOCK; topod_guard_abort U:BAD_META; } ;; ` +
       '*) topod_guard_abort "U:$topod_leg_probe" ;; esac; fi;'
   ]
 }

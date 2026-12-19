@@ -37,6 +37,7 @@ vi.mock('electron', () => ({
 describe('existing-profile default cohorts', () => {
   beforeEach(() => {
     testState.dir = mkdtempSync(join(tmpdir(), 'topo-default-cohorts-'))
+    installFakeAppEnvironment({ getPath: () => testState.dir })
   })
 
   afterEach(async () => {
@@ -99,8 +100,7 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('starts App rail and Activity Center on for a profile created before its first load, through that load', async () => {
-    installFakeAppEnvironment({ getPath: () => testState.dir })
-    initializeNewTopoProfileState('persistence-test', undefined, testState.dir)
+    await initializeNewTopoProfileState('persistence-test', undefined, testState.dir)
     const createdFile = getTopoProfileDataFile('persistence-test', testState.dir)
     expect(readPersistedState(createdFile).settings).toMatchObject({
       experimentalAppRail: true,
@@ -257,7 +257,7 @@ describe('existing-profile default cohorts', () => {
     expect(createStore().getSettings().deleteTopoChatsWithWorkspace).toBe(true)
     await closeTestStores()
 
-    initializeNewTopoProfileState('created', undefined, testState.dir)
+    await initializeNewTopoProfileState('created', undefined, testState.dir)
     expect(
       readPersistedState(getTopoProfileDataFile('created', testState.dir), 'created').settings
         .deleteTopoChatsWithWorkspace
@@ -356,8 +356,7 @@ describe('existing-profile default cohorts', () => {
   ] as const)(
     'starts a profile created with %s on the new cards without notices',
     async (_, telemetry) => {
-      installFakeAppEnvironment({ getPath: () => testState.dir })
-      initializeNewTopoProfileState('persistence-test', telemetry, testState.dir)
+      await initializeNewTopoProfileState('persistence-test', telemetry, testState.dir)
       const createdFile = getTopoProfileDataFile('persistence-test', testState.dir)
       expect(readPersistedState(createdFile).chatUiLaunchTipAudience).toEqual(
         excludedNewProfileAudience
@@ -756,7 +755,7 @@ describe('existing-profile default cohorts', () => {
   })
 
   it('starts New messages off for profiles created before their first load', async () => {
-    initializeNewTopoProfileState('created', undefined, testState.dir)
+    await initializeNewTopoProfileState('created', undefined, testState.dir)
     expect(
       readPersistedState(getTopoProfileDataFile('created', testState.dir), 'created').settings
         .nativeChatMarkNewMessages

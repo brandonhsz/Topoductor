@@ -1023,7 +1023,8 @@
       "topos": "Topos",
       "activity": "Activity",
       "more": "More",
-      "workflows": "Workflows"
+      "workflows": "Workflows",
+      "sessions": "Sessions"
     },
     "usage": {
       "refresh": "Refresh usage",
@@ -1162,7 +1163,15 @@
       "work": "Work",
       "tasks": "Tasks",
       "knowledge": "Knowledge",
-      "app": "App"
+      "app": "App",
+      "artifactsOn": "Open Artifacts on",
+      "alwaysFirst": "Always first",
+      "artifactsNeedsComputer": "Connect a computer with Artifacts to see them",
+      "hostsChanged": "Connected computers changed. Try again.",
+      "inMore": "In More",
+      "reorderExplainer": "Drag to reorder. The top 3 show in your tab bar.",
+      "saveFailed": "Could not save tab order. Previous order restored.",
+      "resetOrder": "Reset"
     },
     "relayedServer": {
       "online": "Online",
@@ -3163,7 +3172,8 @@
       "checks": "Checks"
     },
     "routeScreen": {
-      "openingWorkspace": "Opening workspace"
+      "openingWorkspace": "Opening workspace",
+      "openingItem": "Opening item"
     },
     "sheets": {
       "newTab": "New tab",
@@ -9951,16 +9961,10 @@
       "actions": "Actions for {{title}}",
       "workers_one": "{{count}} worker",
       "workers_other": "{{count}} workers",
-      "noMatches": "No agents match “{{query}}”",
-      "emptyTitle": "No agents running",
-      "emptyBody": "Start an agent in any workspace and it shows up here.",
       "unread": "Unread",
       "hideWorkers": "Hide {{workers}}",
       "showWorkers": "Show {{workers}}",
-      "pairComputer": "Pair a computer to see its agents here.",
       "noComputerTitle": "No computer connected",
-      "noComputerBody": "Agents show up here once a computer connects.",
-      "loading": "Loading agents…",
       "showMore": "Show {{shown}} more",
       "remaining": "{{left}} remaining",
       "showMoreWorkspaces_one": "Show {{count}} more workspace",
@@ -9997,9 +10001,6 @@
       "markAllRead": "Mark all read",
       "clearFinished": "Clear finished",
       "more": "More"
-    },
-    "search": {
-      "placeholder": "Search agents"
     },
     "sections": {
       "needsYou": "Needs you",
@@ -10354,7 +10355,30 @@
     "unavailable": "No checkouts available",
     "clean": "Clean"
   },
+  "activity": {
+    "access": {
+      "title": "{{person}} wants to ask {{bot}}"
+    },
+    "options": {
+      "localClear": "Cleared here. Sync with other devices wasn’t confirmed.",
+      "clearRead": "Clear read"
+    },
+    "empty": {
+      "itemsFailed": "Couldn’t load some bot items",
+      "retry": "Retry",
+      "caughtUp": "You’re all caught up",
+      "pairComputer": "Pair a computer to see its activity here.",
+      "loading": "Loading activity…",
+      "noComputerBody": "Activity shows up here once a computer connects.",
+      "noUnread": "No unread activity",
+      "body": "Agents that need you, finished turns and bot asks show up here."
+    },
+    "filter": {
+      "unread": "Unread"
+    }
+  },
   "artifacts": {
+    "checkFailed": "Couldn’t check artifact sharing. Try again to check this computer.",
     "openError": "Couldn’t open the link",
     "back": "Back to artifacts",
     "phone": "Use phone layout",
@@ -10386,5 +10410,29 @@
     "expired": "Link expired",
     "offline": "Computer disconnected",
     "reconnect": "Reconnect your computer to see its artifacts."
+  },
+  "homeSessions": {
+    "search": "Search sessions",
+    "noMatches": "No sessions match “{{query}}”",
+    "emptyTitle": "No sessions yet",
+    "pairComputer": "Pair a computer to see its sessions here.",
+    "loading": "Loading sessions…",
+    "noComputerBody": "Sessions show up here once a computer connects.",
+    "emptyBody": "Start an agent and its session shows up here.",
+    "segments": {
+      "workspaces": "Workspaces"
+    }
+  },
+  "homeWorkspaces": {
+    "groupByComputer": "Computer",
+    "noMatches": "No workspaces match “{{query}}”",
+    "emptyTitle": "No workspaces",
+    "pairComputer": "Pair a computer to see its workspaces here.",
+    "loading": "Loading workspaces…",
+    "noComputerBody": "Workspaces show up here once a computer connects.",
+    "filteredTitle": "No workspaces match these filters",
+    "clearFilters": "Clear filters",
+    "emptyBody": "Create a workspace and it shows up here.",
+    "search": "Search workspaces"
   }
 }

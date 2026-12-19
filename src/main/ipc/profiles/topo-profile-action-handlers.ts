@@ -126,20 +126,18 @@ export function registerTopoProfileActionHandlers(
   options: RegisterTopoProfileHandlersOptions = {},
   ipc: IpcHandleRegistrar = ipcMain
 ): void {
+  function initializeProfile(id: string): Promise<void> {
+    const settings = store.getSettings()
+    return initializeNewTopoProfileState(id, settings.telemetry, getProfileUserDataPath(), settings)
+  }
+
   ipc.handle(
     'topoProfiles:createLocal',
-    (_event, args?: CreateLocalTopoProfileArgs): CreateLocalTopoProfileResult => {
+    async (_event, args?: CreateLocalTopoProfileArgs): Promise<CreateLocalTopoProfileResult> => {
       if (isSignInRequiredByManagedPolicy()) {
         throw new Error('local_profile_disabled_by_managed_policy')
       }
-      const result = createLocalTopoProfile(args)
-      initializeNewTopoProfileState(
-        result.profile.id,
-        store.getSettings().telemetry,
-        undefined,
-        store.getSettings()
-      )
-      return result
+      return createLocalTopoProfile(args, getProfileUserDataPath(), initializeProfile)
     }
   )
 
@@ -238,13 +236,9 @@ export function registerTopoProfileActionHandlers(
       _event,
       rawArgs?: CreateCloudLinkedTopoProfileArgs
     ): Promise<CreateCloudLinkedTopoProfileResult> =>
-      topoAccount.createCloudLinked(createCloudLinkedProfileArgsFromUnknown(rawArgs), (profileId) =>
-        initializeNewTopoProfileState(
-          profileId,
-          store.getSettings().telemetry,
-          undefined,
-          store.getSettings()
-        )
+      topoAccount.createCloudLinked(
+        createCloudLinkedProfileArgsFromUnknown(rawArgs),
+        initializeProfile
       )
   )
 

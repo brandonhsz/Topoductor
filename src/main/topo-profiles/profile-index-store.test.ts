@@ -133,10 +133,23 @@ describe('profile index store', () => {
     expect(readFileSync(join(testState.dir, 'topo-data.json'), 'utf-8')).toContain('legacy')
   })
 
+  it('publishes a profile only after initialization without losing concurrent creations', async () => {
+    const store = await loadProfileIndexStore()
+    const first = await store.createLocalTopoProfile(
+      { name: 'First' },
+      testState.dir,
+      async (id) => {
+        const second = await store.createLocalTopoProfile({ name: 'Second' }, testState.dir)
+        expect(second.profiles.some((profile) => profile.id === id)).toBe(false)
+      }
+    )
+    expect(first.profiles.slice(-2).map((profile) => profile.name)).toEqual(['Second', 'First'])
+  })
+
   it('supersedes a sign-in still in flight before the switch is published', async () => {
     const { createLocalTopoProfile, setActiveTopoProfile } = await loadProfileIndexStore()
     const attempts = await import('./cloud-auth/profile-cloud-connect-attempts')
-    const created = createLocalTopoProfile({ name: 'Work' })
+    const created = await createLocalTopoProfile({ name: 'Work' })
     const attempt = attempts.beginCloudConnectAttempt()
 
     setActiveTopoProfile(created.profile.id)
@@ -168,7 +181,7 @@ describe('profile index store', () => {
   it('retains the selected profile when only its backup index remains', async () => {
     const store = await loadProfileIndexStore()
     store.ensureActiveTopoProfile()
-    const created = store.createLocalTopoProfile({ name: 'Work' })
+    const created = await store.createLocalTopoProfile({ name: 'Work' })
     store.setActiveTopoProfile(created.profile.id)
     const indexPath = (await import('./profile-storage-paths')).getTopoProfileIndexPath()
     renameSync(indexPath, `${indexPath}.bak`)
@@ -252,7 +265,7 @@ describe('profile index store', () => {
     expect(existsSync(indexPath)).toBe(false)
 
     // Owner writes update memory immediately after atomic rename.
-    const created = store.createLocalTopoProfile({ name: 'Work' }, testState.dir)
+    const created = await store.createLocalTopoProfile({ name: 'Work' }, testState.dir)
     unlinkSync(indexPath)
     expect(store.getTopoProfileListState(testState.dir).profiles.map((p) => p.id)).toContain(
       created.profile.id
@@ -301,7 +314,7 @@ describe('profile index store', () => {
     const writerLock = acquireTopodInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
     onTestFinished(() => writerLock.release())
     const writerStore = await loadProfileIndexStore()
-    writerStore.createLocalTopoProfile({ name: 'From topod' }, testState.dir)
+    await writerStore.createLocalTopoProfile({ name: 'From topod' }, testState.dir)
 
     expect(
       desktopStore.getTopoProfileListState(testState.dir).profiles.map(({ name }) => name)
@@ -331,7 +344,7 @@ describe('profile index store', () => {
     const writerLock = acquireTopodInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
     onTestFinished(() => writerLock.release())
     const writerStore = await loadProfileIndexStore()
-    writerStore.createLocalTopoProfile({ name: 'From the new owner' }, testState.dir)
+    await writerStore.createLocalTopoProfile({ name: 'From the new owner' }, testState.dir)
 
     vi.advanceTimersByTime(TOPOD_LOCK_HEARTBEAT_MS)
     await vi.waitFor(() =>
@@ -358,7 +371,7 @@ describe('profile index store', () => {
     expect(store.readProfileIndex(indexPath)).toEqual(validIndex)
 
     // Writing a new profile must not back up the corrupt primary over .bak.
-    const created = store.createLocalTopoProfile({ name: 'Recovered' }, testState.dir)
+    const created = await store.createLocalTopoProfile({ name: 'Recovered' }, testState.dir)
     expect(readJson(`${indexPath}.bak`)).toEqual(validIndex)
     expect(readJson(indexPath)).toMatchObject({
       profiles: expect.arrayContaining([expect.objectContaining({ id: created.profile.id })])
@@ -374,7 +387,7 @@ describe('profile index store', () => {
 
     // If the primary becomes corrupt mid-session, a later write must not copy corrupt bytes into .bak.
     writeFileSync(indexPath, '{corrupt-mid-session', 'utf-8')
-    store.createLocalTopoProfile({ name: 'After Corruption' }, testState.dir)
+    await store.createLocalTopoProfile({ name: 'After Corruption' }, testState.dir)
     expect(readJson(`${indexPath}.bak`)).toEqual(validBackupAfterSwitch)
   })
 })

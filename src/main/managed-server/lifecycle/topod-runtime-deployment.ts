@@ -1,4 +1,5 @@
 // Target claims preserve environment identity so interrupted deploys resume the same registration.
+import { topodRecoveryRefusalError } from '../activation/topod-launch-blocked'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { randomUUID } from 'node:crypto'
 import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
@@ -102,7 +103,8 @@ export async function createManagedTopodEnvironment(
       const slot = managedTopodSlot(context, TOPOD_MANAGED_REMOTE_PORT, args.signal)
       const recovery = await recoverInterruptedTopodActivation(slot)
       if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
-        throw new Error(recovery.reason)
+        // A guard refusal keeps its verdict, so a lasting one ends the retry ladder.
+        throw topodRecoveryRefusalError(recovery)
       }
       if (recovery.outcome === 'recovered') {
         context = { ...context, activationRecord: await readTopodActivationRecord(slot) }

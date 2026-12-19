@@ -1,14 +1,10 @@
 import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { TOPOD_LAUNCH_REUSED_MARKER, TOPOD_LAUNCH_SPAWNED_MARKER } from './topod-remote-pid-marker'
 import {
-  parseEndpointPort,
   parseLaunchMarkerPid,
-  parseTopodRuntimeMetadataEndpoint,
   parseReusedIncumbentPid,
-  posixLiveSlotMetadataCommand,
   posixRepairVerifiedSlotPidCommand
 } from './topod-runtime-metadata-parse'
-import type { ServeReadiness } from '../../server/serve-readiness'
 import {
   topodLaunchCommand,
   parseTopodReadinessOutput,
@@ -30,6 +26,8 @@ import {
   parseTopodReadinessWaitOutput
 } from './topod-remote-readiness-wait'
 import type { TopodHostTransport } from './topod-host-transport'
+import { topodLaunchBlockTracker } from '../activation/topod-launch-blocked'
+import { readinessMatchesReusedIncumbent } from './topod-reused-incumbent-readiness'
 import { isRemoteTransportRefusal } from './remote-install-transport'
 import { prepareTopodLaunchSshAuth } from './topod-ssh-auth-sock'
 import { errorMessage } from '../../../shared/errors/error-message'
@@ -120,39 +118,6 @@ export function withoutAbortSignal<T extends { signal?: AbortSignal }>(
   return rest
 }
 
-async function readinessMatchesReusedIncumbent(
-  target: TopodRemoteExecTarget,
-  spec: Pick<TopodLaunchSpec, 'userDataDir' | 'remoteInstallDir' | 'nodePath'>,
-  reusedPid: number,
-  readiness: ServeReadiness
-): Promise<boolean> {
-  if (isWindowsRemoteHost(target.host)) {
-    return true
-  }
-  if (!readiness.runtimeId) {
-    return false
-  }
-  if (readiness.health?.pid !== undefined && readiness.health.pid !== reusedPid) {
-    return false
-  }
-  const raw = await execTopodRemote(
-    target,
-    posixLiveSlotMetadataCommand({
-      host: target.host,
-      userDataDir: spec.userDataDir,
-      remoteInstallDir: spec.remoteInstallDir,
-      pid: reusedPid,
-      legacyNodePath: spec.nodePath
-    })
-  )
-  const meta = parseTopodRuntimeMetadataEndpoint(raw, readiness.runtimeId)
-  if (!meta || meta.pid !== reusedPid) {
-    return false
-  }
-  const readyPort = parseEndpointPort(readiness.boundEndpoint)
-  return readyPort === null || readyPort === meta.port
-}
-
 /**
  * A readiness read that failed this way will fail the same way on every retry, so the wait ends.
  * A refused transport (a WSL no-boot connect whose distro stopped) starts nothing more; retrying
@@ -179,6 +144,7 @@ export async function launchTopodAndAwaitReadiness(
 ): Promise<TopodLaunchReadinessResult> {
   let reusedIncumbent = false
   let reusedPid: number | null = null
+  const launchBlocks = topodLaunchBlockTracker(target.conn, spec.activationRoot, target.host.os)
   if (isWindowsRemoteHost(target.host)) {
     const slotAnswer = await execTopodRemote(
       target,
@@ -218,7 +184,7 @@ export async function launchTopodAndAwaitReadiness(
       } else {
         await authSock.handleLaunchError(error, target)
       }
-      throw error
+      throw launchBlocks.refusal(error)
     }
     const outputLines = launchOutput.split(/\r?\n/u).map((line) => line.trim())
     if (outputLines.includes(TOPOD_LAUNCH_REUSED_MARKER)) {
@@ -266,7 +232,11 @@ export async function launchTopodAndAwaitReadiness(
       let matched = false
       if (reusedPid !== null) {
         try {
-          matched = await readinessMatchesReusedIncumbent(target, spec, reusedPid, last.readiness)
+          matched = await readinessMatchesReusedIncumbent(
+            (command) => execTopodRemote(target, command),
+            { host: target.host, spec, pid: reusedPid },
+            last.readiness
+          )
         } catch (error) {
           if (endsReadinessWait(error)) {
             throw error
@@ -299,6 +269,7 @@ export async function launchTopodAndAwaitReadiness(
     // An exited launch answers as the deadline would, so callers attach the same log tail.
     const launchExited = !reusedIncumbent && topodLaunchExitedDuringWait(target.host, output)
     if (last.state !== 'pending' || launchExited) {
+      launchBlocks.settle(last.state)
       return reusedIncumbent ? { ...last, reusedIncumbent: true } : last
     }
     await sleep(READINESS_RETRY_PAUSE_MS)

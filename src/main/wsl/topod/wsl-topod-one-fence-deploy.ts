@@ -4,6 +4,7 @@
  * the slot if it stopped. A fence the snapshot saw held, another version active by then, or a busy
  * fence all run the full deploy and wake, as before.
  */
+import { topodRecoveryRefusalError } from '../../managed-server/activation/topod-launch-blocked'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
 import { wakeExpectedTopodUnderOneFence } from '../../managed-server/lifecycle/topod-managed-wake'
 import type {
@@ -32,7 +33,7 @@ export async function deployWslTopodWithOneFence(
     return { deployed: await deploy({}), woken: false }
   }
   if (wake.outcome === 'recovery-refused') {
-    throw new Error(wake.reason)
+    throw topodRecoveryRefusalError(wake)
   }
   return { deployed: first, woken: true }
 }

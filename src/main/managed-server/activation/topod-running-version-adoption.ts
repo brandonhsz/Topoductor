@@ -1,4 +1,5 @@
 /** Pair with an already-running foreign build before considering update; an unpaired first deploy cannot census its terminals. */
+import { topodRecoveryRefusalError } from './topod-launch-blocked'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodManagedDeferral } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { topodActivationFenceRefusal } from './topod-activation-fence-hold'
@@ -47,7 +48,7 @@ export async function adoptRunningTopodVersion(
           'so it was left as it is. Try connecting again.'
       )
     case 'recovery-refused':
-      throw new Error(wake.reason)
+      throw topodRecoveryRefusalError(wake)
     case 'serving':
       await refreshManagedTopodSshAuthSock({
         connection: slot.conn,

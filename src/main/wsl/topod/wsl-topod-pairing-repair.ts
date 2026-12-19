@@ -18,8 +18,9 @@ import { type WslTopodHostTransport, createWslTopodHostTransport } from './wsl-t
 import type { WslTopodPairingRecovery } from './wsl-topod-pairing-identity'
 import {
   assertBackgroundStillRunning,
-  assertNoHeldBackgroundStop,
-  isBackgroundFenced
+  assertNoBackgroundStopAtSpawn,
+  isBackgroundFenced,
+  proveBackgroundRunningNow
 } from './wsl-topod-background-stop-fences'
 
 type WslTopodHostAccess = { target: WslTopodHostTarget; connection: WslTopodHostTransport }
@@ -43,12 +44,16 @@ export function liveWslTopodPairingRepairDeps(
         distro: (await record(environment.id)).distro,
         label: environment.name
       }
-      const connection = createWslTopodHostTransport({ target })
-      // A no-boot connect's repair runs after its deploy: its stop fence, still held, gates every
-      // wsl.exe here, loop or direct, so a terminate heard meanwhile can't boot it (E9). Only then:
-      // a gated transport notes its loop's exits as stops, which a user's transport never does.
-      if (isBackgroundFenced(target.distro)) {
-        connection.gateSpawns(() => assertNoHeldBackgroundStop(target.distro))
+      // A no-boot connect's repair runs after its deploy, under its still-held stop fence (E9). A
+      // terminate nothing has reported yet leaves no note or mark, so each wsl.exe first reads the
+      // running list; no command loop, whose sync start can't await that read (repairs are rare).
+      const background = isBackgroundFenced(target.distro)
+      const connection = createWslTopodHostTransport({ target, commandLoops: !background })
+      if (background) {
+        connection.gateSpawns(
+          () => assertNoBackgroundStopAtSpawn(target.distro),
+          () => proveBackgroundRunningNow(target.distro)
+        )
       }
       return { target, connection }
     },

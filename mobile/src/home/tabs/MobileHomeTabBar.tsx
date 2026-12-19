@@ -18,6 +18,23 @@ import { HOME_EASE_OUT, type HomeTabId } from './home-tabs'
 
 export const HOME_TAB_BAR_HEIGHT = 52
 
+export type HomeTabBadges = Partial<Record<HomeBarItemId, number>>
+
+export function useHomeTabLabels(): Record<HomeBarItemId, string> {
+  const t = useMobileTranslation()
+  return {
+    feed: t('home.tabs.feed', 'Feed'),
+    bots: t('home.tabs.bots', 'Bots'),
+    agents: t('home.tabs.sessions', 'Sessions'),
+    usage: t('home.tabs.usage', 'Usage'),
+    activity: t('home.tabs.activity', 'Activity'),
+    automations: t('home.tabs.automations', 'Automations'),
+    tasks: t('home.sections.tasks', 'Tasks'),
+    artifacts: t('home.more.artifacts', 'Artifacts')
+  }
+}
+
+/** Feed, the first three destinations in `order`, then More for the rest. */
 export function MobileHomeTabBar(props: {
   tabs: readonly HomeTabId[]
   active: HomeTabId
@@ -51,13 +68,13 @@ export function MobileHomeTabBar(props: {
       // Android has no 'tabbar' role and crashes on mount; iOS keeps its tab-bar trait.
       accessibilityRole={Platform.OS === 'ios' ? 'tabbar' : 'tablist'}
     >
-      {props.tabs.map((tab) => (
+      {tabs.map((tab) => (
         <TabButton
           key={tab}
           icon={HOME_TAB_ICONS[tab]}
           label={labels[tab]}
-          selected={tab === props.active}
-          badge={badges[tab] ?? 0}
+          selected={tab === props.active && !props.moreOpen}
+          badge={props.badges[tab] ?? 0}
           onPress={() => props.onSelect(tab)}
         />
       ))}

@@ -1,3 +1,4 @@
+import { topodRecoveryRefusalError } from '../activation/topod-launch-blocked'
 import { TopodCrashLoopError, wakeManagedTopodUnlessCrashLooping } from './topod-managed-crash-loop'
 import { wakeStoppedManagedTopod } from './topod-managed-wake'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
@@ -16,7 +17,7 @@ export async function wakeAlreadyActiveTopod(
     throw new TopodCrashLoopError(wake.detail)
   }
   if (wake.outcome === 'recovery-refused') {
-    throw new Error(wake.reason)
+    throw topodRecoveryRefusalError(wake)
   }
   if (wake.outcome === 'serving') {
     await refreshManagedTopodSshAuthSock({

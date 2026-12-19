@@ -25,7 +25,7 @@ export { REMOTE_RUNTIME_SELECTOR_ENV_KEYS }
 /** Set on an agent-teams leader pane (claude-agent-teams-service.ts). */
 export const AGENT_TEAMS_TEAM_ID_ENV = 'TOPO_AGENT_TEAMS_TEAM_ID'
 
-export const INHERITED_TOPO_IDENTITY_ENV_KEYS = [
+export const INHERITED_TOPO_IDENTITY_ENV_KEYS: readonly string[] = [
   'TOPO_TERMINAL_HANDLE',
   ...AGENT_PANE_HOOK_ENV_KEYS,
   ...TOPO_AGENT_SESSION_CALLER_ENV_KEYS,
@@ -52,21 +52,48 @@ export const INHERITED_TOPO_IDENTITY_ENV_KEYS = [
   ORCHESTRATION_COMPATIBILITY_HOST_ID_ENV,
   ORCHESTRATION_COMPATIBILITY_HOST_INCARNATION_ENV,
   ORCHESTRATION_COMPATIBILITY_ATTACHMENT_ENV
-] as const
+]
 
 /** Also a user's own override (claude-agent-teams-shim-env.ts), so dropped only beside a team's id. */
-export const INHERITED_TOPO_TEAM_ENV_KEYS = ['TOPO_AGENT_TEAMS_SHIM_BIN'] as const
+export const INHERITED_TOPO_TEAM_ENV_KEYS: readonly string[] = ['TOPO_AGENT_TEAMS_SHIM_BIN']
 
-/** Run by each host process before it starts any child, so every spawn path starts from a clean env.
- *  Call it from the host entry body, never at import time: shared chunks also load into the CLI.
- *  The built Electron main runs the same drop from its banner (config/build-plugins). */
-export function dropInheritedTopoIdentityEnv(env: NodeJS.ProcessEnv = process.env): void {
-  if (env[AGENT_TEAMS_TEAM_ID_ENV]) {
-    for (const key of INHERITED_TOPO_TEAM_ENV_KEYS) {
-      delete env[key]
-    }
+function inheritedIdentityKeys(
+  env: Readonly<NodeJS.ProcessEnv>,
+  platform: NodeJS.Platform
+): readonly string[] {
+  if (platform !== 'win32') {
+    return env[AGENT_TEAMS_TEAM_ID_ENV]
+      ? [...INHERITED_TOPO_IDENTITY_ENV_KEYS, ...INHERITED_TOPO_TEAM_ENV_KEYS]
+      : INHERITED_TOPO_IDENTITY_ENV_KEYS
   }
-  for (const key of INHERITED_TOPO_IDENTITY_ENV_KEYS) {
-    delete env[key]
+
+  // A spread of Windows process.env loses case-insensitive lookup.
+  const keys = Object.keys(env)
+  const inTeam = keys.some((key) => key.toUpperCase() === AGENT_TEAMS_TEAM_ID_ENV && env[key])
+  return keys.filter((key) => {
+    const name = key.toUpperCase()
+    return (
+      INHERITED_TOPO_IDENTITY_ENV_KEYS.includes(name) ||
+      (inTeam && INHERITED_TOPO_TEAM_ENV_KEYS.includes(name))
+    )
+  })
+}
+
+export function stripInheritedTopoIdentityEnv(
+  env: Readonly<Record<string, string>>,
+  platform?: NodeJS.Platform
+): Record<string, string>
+export function stripInheritedTopoIdentityEnv(
+  env: Readonly<NodeJS.ProcessEnv>,
+  platform?: NodeJS.Platform
+): NodeJS.ProcessEnv
+export function stripInheritedTopoIdentityEnv(
+  env: Readonly<NodeJS.ProcessEnv>,
+  platform: NodeJS.Platform = process.platform
+): NodeJS.ProcessEnv {
+  const childEnv = { ...env }
+  for (const key of inheritedIdentityKeys(childEnv, platform)) {
+    delete childEnv[key]
   }
+  return childEnv
 }

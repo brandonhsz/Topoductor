@@ -269,6 +269,7 @@ export function useMobileHomeData() {
         storedCountsSettled ||
         sortedHosts.every((host) => worktreeInfo[host.id] !== undefined)),
     hostConnections,
+    homeFocused,
     hostsConnecting,
     needsYouByHost,
     projectCatalogs,

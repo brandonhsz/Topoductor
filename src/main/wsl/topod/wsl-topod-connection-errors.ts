@@ -2,15 +2,31 @@ import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-g
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 import { confirmsRunning } from './wsl-topod-liveness-evidence'
+import { errorMessage } from '../../../shared/errors/error-message'
+import {
+  wslConnectFailedStatus,
+  type WslTopodConnectionStatus
+} from './wsl-topod-connection-status'
 
 type WslTopodDeferredLaunch = Extract<WslTopodLaunch, { outcome: 'deferred' }>
 
-/** topod installed an update it may not activate yet (live terminals); nothing is listening. */
+/**
+ * topod installed an update it may not activate yet (live terminals); nothing is listening. A slot
+ * guard refusal behind it stays its `cause`, so retry ladders still read its verdict.
+ */
 export class WslTopodLaunchDeferredError extends Error {
   constructor(readonly launch: WslTopodDeferredLaunch) {
-    super(launch.reason)
+    super(launch.reason, launch.launchBlocked ? { cause: launch.launchBlocked } : undefined)
     this.name = 'WslTopodLaunchDeferredError'
   }
+}
+
+/** A failed connect's status: a deferral keeps its Update/Force hints. */
+export function wslConnectFailureStatus(
+  error: unknown
+): Extract<WslTopodConnectionStatus, { state: 'failed' }> {
+  const deferral = error instanceof WslTopodLaunchDeferredError ? error.launch : null
+  return wslConnectFailedStatus(errorMessage(error), deferral)
 }
 
 /** A no-boot reconnect found the distro not confirmed running, so nothing was started. */

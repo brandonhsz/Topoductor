@@ -34,7 +34,7 @@ import {
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { pinnedWslHostLinuxUser } from './wsl-topod-host-user'
-import { WslDistroNotRunningError } from './wsl-topod-connection-errors'
+import { isNoBootRefusal } from './wsl-topod-connection-errors'
 
 export type WslTopodHostTransport = TopodHostTransport & {
   getTarget(): WslTopodHostTarget
@@ -42,9 +42,10 @@ export type WslTopodHostTransport = TopodHostTransport & {
   dispose(): void
   /**
    * Runs `check` right before every wsl.exe this transport (or one derived from it) starts; a throw
-   * refuses the spawn. Returns the unregister.
+   * refuses the spawn. A command's own wsl.exe first awaits `prove`, which a loop's sync start
+   * cannot. Returns the unregister.
    */
-  gateSpawns(check: () => void): () => void
+  gateSpawns(check: () => void, prove?: () => Promise<void>): () => void
 }
 
 export type WslTopodHostTransportOptions = {
@@ -98,6 +99,7 @@ export function createWslTopodHostTransport(
     return commandLineLength([program, ...args]) <= MAX_COMMAND_LINE_CHARS
   }
   const spawnGates = new Set<() => void>()
+  const spawnProofs = new Set<() => Promise<void>>()
   const spawnWsl = (shellArgs: string[]) => {
     // Checked at the spawn itself: a command can wait (e.g. on a loop self-test) after its caller's
     // own check, and a stop heard meanwhile must not let this wsl.exe boot the distro again.
@@ -134,17 +136,17 @@ export function createWslTopodHostTransport(
           // while idle or busy after it, may be a terminate. Why note here: the stop's own note
           // (holder exit, bridge) can land after the fallback or replacement spawn, or never. An
           // ungated (user) transport notes nothing: its next wsl.exe may boot the distro anyway.
-          // At most one note per loop: the fence then fails the command, and no-boot reconnects
-          // follow the supervisor's backoff. A guest whose loop always ends before answering
-          // (other than 97/98) has a wsl.exe that cannot start it, so a direct one fails too.
+          // At most one note per loop: it proves nothing, so the fence makes the fallback prove the
+          // distro runs first, and refuses it only if a running list omits it. A guest whose loop
+          // always ends before answering (other than 97/98) has a wsl.exe that cannot start it, so
+          // a direct one fails too.
           onUnrequestedLoopExit: () => {
             if (spawnGates.size > 0) {
               noteWslDistroMayHaveStopped(target.distro)
             }
           },
           spawnRefused: (error) =>
-            error instanceof WslDistroNotRunningError ||
-            (error instanceof Error && error.name === 'AbortError')
+            isNoBootRefusal(error) || (error instanceof Error && error.name === 'AbortError')
         })
   const open = async (
     shellArgs: string[],
@@ -153,6 +155,9 @@ export function createWslTopodHostTransport(
   ): Promise<RemoteCommandChannel> => {
     if (execOptions?.signal?.aborted || options.signal?.aborted) {
       throw createSshOperationAbortError()
+    }
+    for (const prove of spawnProofs) {
+      await prove()
     }
     const child = spawnWsl(shellArgs)
     const channel = wrapWslCommandProcess(child)
@@ -212,10 +217,16 @@ export function createWslTopodHostTransport(
       // The base transport owns the loops; a fenced one shares them.
       dispose: () => (fence ? undefined : loops?.dispose()),
       withCommandFence: (next) => build(next),
-      gateSpawns: (check) => {
+      gateSpawns: (check, prove) => {
         spawnGates.add(check)
+        if (prove) {
+          spawnProofs.add(prove)
+        }
         return () => {
           spawnGates.delete(check)
+          if (prove) {
+            spawnProofs.delete(prove)
+          }
         }
       },
       // Without systemd, nohup children die with wsl.exe; launch topod in a new session.
