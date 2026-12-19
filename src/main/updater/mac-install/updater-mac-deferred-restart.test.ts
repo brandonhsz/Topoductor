@@ -62,6 +62,13 @@ vi.mock('../lifecycle/electron-updater-proxy-session')
 vi.mock('../lifecycle/serve-supervisor-install-park')
 vi.mock('../lifecycle/updater-installer-session-release')
 vi.mock('./macos-shipit-scheduling')
+// The fork's unsigned-build probe shells out to codesign; these tests drive a signed MacUpdater.
+vi.mock('./unsigned-mac-self-update', () => ({
+  primeUnsignedMacDetection: async () => {},
+  isUnsignedMacSelfUpdateEnabled: () => false,
+  downloadUnsignedMacUpdate: async () => null,
+  launchUnsignedMacInstaller: async () => {}
+}))
 vi.mock('./macos-update-running-instances', () => ({
   getMacUpdateRunningInstances: async () => []
 }))
