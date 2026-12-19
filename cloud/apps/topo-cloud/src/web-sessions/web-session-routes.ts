@@ -115,7 +115,8 @@ export async function postHostResults(request: Request) {
   return { v: 1 }
 }
 
-async function requireWebUser(request: Request, mutating: boolean) {
+/** The signed-in browser; a mutating call must also come from this site. */
+export async function requireWebUser(request: Request, mutating: boolean) {
   if (mutating && !isSameOriginPost(request)) {
     throw new HttpError(403, 'forbidden')
   }

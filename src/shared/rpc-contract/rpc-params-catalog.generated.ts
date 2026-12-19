@@ -853,7 +853,6 @@ import {
   NotificationGetMissedSinceParams,
   NotificationPushCoverageParams,
   NotificationRegisterPushParams,
-  NotificationRegisterWebPushParams,
   NotificationReportDesktopPresenceParams,
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
@@ -2403,7 +2402,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.getMissedSince': NotificationGetMissedSinceParams,
   'notifications.pushCoverage': NotificationPushCoverageParams,
   'notifications.registerPush': NotificationRegisterPushParams,
-  'notifications.registerWebPush': NotificationRegisterWebPushParams,
   'notifications.reportDesktopPresence': NotificationReportDesktopPresenceParams,
   'notifications.subscribe': NotificationsSubscribeParams,
   'notifications.testPush': null,

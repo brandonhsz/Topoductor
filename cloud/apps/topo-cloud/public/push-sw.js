@@ -1,4 +1,4 @@
-// Plain static service worker for Topo Cloud web push. Served verbatim (no bundler) from /push-sw.js.
+// Plain static service worker for Topo account web push. Served verbatim (no bundler) from /push-sw.js.
 // Payload shape comes from cloud/apps/push's webPushPayload(): { title, body, tag, silent, topo }.
 
 self.addEventListener('install', () => {
@@ -35,7 +35,8 @@ self.addEventListener('notificationclick', (event) => {
         }
       }
       if (self.clients.openWindow) {
-        return self.clients.openWindow('/')
+        // Web sessions are where a phone reaches the host that sent this.
+        return self.clients.openWindow('/sessions')
       }
       return undefined
     })

@@ -12,6 +12,7 @@ import { MIGRATION_0010_CLOUD_WEB_SESSIONS } from './migrations/migration-0010-c
 import { MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST } from './migrations/migration-0011-web-session-repo-allowlist'
 import { MIGRATION_0012_WEB_SESSION_SHARE_LINKS } from './migrations/migration-0012-web-session-share-links'
 import { MIGRATION_0013_ACCOUNT_DEVICES } from './migrations/migration-0013-account-devices'
+import { MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS } from './migrations/migration-0014-web-push-subscriptions'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -29,7 +30,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0010_CLOUD_WEB_SESSIONS,
   MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST,
   MIGRATION_0012_WEB_SESSION_SHARE_LINKS,
-  MIGRATION_0013_ACCOUNT_DEVICES
+  MIGRATION_0013_ACCOUNT_DEVICES,
+  MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS
 ]
 
 export async function applySchemaMigrations(

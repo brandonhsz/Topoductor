@@ -5,7 +5,6 @@ import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import ReactDOM from 'react-dom/client'
 import WebConnect from './pairing/WebConnect'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
-import { WebPushBridge, readWebPushBridgeSubscription } from './pairing/WebPushBridge'
 import {
   clearPairingInputFromAddressBar,
   decideWebPairingStartup,
@@ -107,22 +106,13 @@ function WebRootBoundary(): React.JSX.Element {
   )
 }
 
-// cloud/apps/topo-cloud's push-subscribe page opens this bundle in a popup with `&webpush=<json>`
-// appended to its pairing URL hash — a one-shot bridge, entirely bypassing WebRoot/App so a push
-// subscription never depends on the full app shell finishing its normal startup.
-const webPushSubscription = readWebPushBridgeSubscription(window.location)
-
 // Why await: where a new pairing may be stored depends on what this browser can keep secret.
 void initWebDeviceKeySupport()
   .catch((error: unknown) => console.warn('[web] Device key probe failed', error))
   .finally(() => {
     ReactDOM.createRoot(document.getElementById('root') as HTMLElement).render(
       <I18nProvider>
-        {webPushSubscription ? (
-          <WebPushBridge subscription={webPushSubscription} />
-        ) : (
-          <WebRootBoundary />
-        )}
+        <WebRootBoundary />
       </I18nProvider>
     )
   })

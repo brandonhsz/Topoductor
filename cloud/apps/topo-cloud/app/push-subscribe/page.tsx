@@ -16,8 +16,8 @@ export default async function PushSubscribePage() {
       <div className="brand">Topo Cloud</div>
       <h1>Notificaciones push</h1>
       <p className="muted">
-        Recibe notificaciones de Topo en este teléfono, entregadas a través de uno de tus hosts ya
-        vinculados.
+        Recibe en este teléfono las notificaciones de cualquier Topo con sesión iniciada en tu
+        cuenta.
       </p>
       {vapidPublicKey ? (
         <PushSubscribePanel vapidPublicKey={vapidPublicKey} />

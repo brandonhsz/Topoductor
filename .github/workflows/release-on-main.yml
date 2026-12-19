@@ -133,6 +133,7 @@ jobs:
           # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.
           TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
           TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
+          TOPO_PUSH_GATEWAY_URL: ${{ vars.TOPO_PUSH_GATEWAY_URL }}
           TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
         run: |
           pnpm run build:desktop

@@ -91,9 +91,19 @@ pnpm solo:deploy
 ```
 
 Build the desktop with `TOPO_PUSH_GATEWAY_URL=https://topo-push.fly.dev` (or a custom
-domain attached to the app from the Fly.io dashboard) to use it. `fly deploy` provisions
+domain attached to the app from the Fly.io dashboard) to use it; release workflows read it
+from the `TOPO_PUSH_GATEWAY_URL` repo variable and bake it in. `fly deploy` provisions
 two machines by default for zero-downtime rollouts; for a single-owner gateway, scale back
 down to one with `fly scale count 1 --yes -a topo-push` to minimize free-tier usage.
+
+### Web Push through the Topo account
+
+A phone without the native app (e.g. a sideloaded iOS build signed outside our Apple team)
+installs `/push-subscribe` from Topo Cloud as a home-screen web app (iOS 16.4+). The page
+saves the browser's subscription to the signed-in account (`web_push_subscriptions`), and
+every Topo host signed into that account lists it from `GET /v1/push/web-subscriptions`
+and registers it with this gateway as one of its own devices. Set the same
+`TOPO_PUSH_VAPID_PUBLIC_KEY` on Topo Cloud (Vercel) as on the gateway.
 
 ## Deployment configuration
 

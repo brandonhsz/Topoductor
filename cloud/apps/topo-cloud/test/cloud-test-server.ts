@@ -117,6 +117,10 @@ import * as webSessions from '../app/web/sessions/route'
 import * as webSessionOpen from '../app/web/sessions/[sessionId]/open/route'
 import * as webSessionStop from '../app/web/sessions/[sessionId]/stop/route'
 import * as webSessionCommand from '../app/web/sessions/commands/[commandId]/route'
+import * as webPushSubscriptions from '../app/web/push/subscriptions/route'
+import * as webPushSubscriptionRemove from '../app/web/push/subscriptions/remove/route'
+import * as hostWebPushSubscriptions from '../app/v1/push/web-subscriptions/route'
+import * as hostWebPushDead from '../app/v1/push/web-subscriptions/dead/route'
 
 export const CLOUD_ORIGIN = 'http://cloud.test'
 
@@ -241,7 +245,11 @@ const ROUTES: Record<string, unknown> = {
   '/web/sessions': webSessions,
   '/web/sessions/commands/[commandId]': webSessionCommand,
   '/web/sessions/[sessionId]/open': webSessionOpen,
-  '/web/sessions/[sessionId]/stop': webSessionStop
+  '/web/sessions/[sessionId]/stop': webSessionStop,
+  '/web/push/subscriptions': webPushSubscriptions,
+  '/web/push/subscriptions/remove': webPushSubscriptionRemove,
+  '/v1/push/web-subscriptions': hostWebPushSubscriptions,
+  '/v1/push/web-subscriptions/dead': hostWebPushDead
 }
 
 function matchRoute(
