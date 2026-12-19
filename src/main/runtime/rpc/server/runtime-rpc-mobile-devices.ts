@@ -109,7 +109,7 @@ export class RuntimeRpcMobileDevices extends RuntimeRpcRequestAdmission {
     return device?.scope === 'runtime' && this.revokeDevicesNow([device])
   }
 
-  private revokeDevicesNow(roots: readonly DeviceEntry[]): boolean {
+  protected revokeDevicesNow(roots: readonly DeviceEntry[]): boolean {
     const registry = this.deviceRegistry
     if (!registry || roots.length === 0) {
       return registry !== null

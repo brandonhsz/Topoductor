@@ -1,7 +1,12 @@
 import { sha256 } from '@noble/hashes/sha256'
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import type { PairedE2EEPrimitives } from '../remote-runtime/e2ee/paired-e2ee-primitives'
+import {
+  concatBytes,
+  openSealedWithKey,
+  sealToKey,
+  type SealPrimitives
+} from '../remote-runtime/pairing/ephemeral-key-seal'
 import {
   encodeDeviceProofMessage,
   verifyDeviceProof
@@ -59,52 +64,7 @@ export const BotTeamShareHeldMessage = lazyZodSchema(() =>
 )
 export type BotTeamShareHeldMessage = z.infer<typeof BotTeamShareHeldMessage>
 
-type SealPrimitives = Pick<
-  PairedE2EEPrimitives,
-  | 'generateKeyPair'
-  | 'deriveSharedKey'
-  | 'sealLegacyBinary'
-  | 'openLegacyBinary'
-  | 'encodeBase64'
-  | 'decodeBase64'
-  | 'publicKeyFromBase64'
->
-
-const KEY_BYTES = 32
 const SIGNATURE_BYTES = 64
-
-const concat = (...parts: Uint8Array[]): Uint8Array => {
-  const out = new Uint8Array(parts.reduce((total, part) => total + part.length, 0))
-  let offset = 0
-  for (const part of parts) {
-    out.set(part, offset)
-    offset += part.length
-  }
-  return out
-}
-
-/** `ephemeral public key ‖ box(plaintext)`, base64. */
-function sealTo(primitives: SealPrimitives, recipientKey: string, plaintext: Uint8Array): string {
-  const ephemeral = primitives.generateKeyPair()
-  const sharedKey = primitives.deriveSharedKey(
-    ephemeral.secretKey,
-    primitives.publicKeyFromBase64(recipientKey)
-  )
-  return primitives.encodeBase64(
-    concat(ephemeral.publicKey, primitives.sealLegacyBinary(plaintext, sharedKey))
-  )
-}
-
-/** The plaintext, or null for anything this key didn't seal. Throws on input that isn't base64. */
-function openWith(
-  primitives: SealPrimitives,
-  secretKey: Uint8Array,
-  sealed: string
-): Uint8Array | null {
-  const bytes = primitives.decodeBase64(sealed)
-  const sharedKey = primitives.deriveSharedKey(secretKey, bytes.subarray(0, KEY_BYTES))
-  return primitives.openLegacyBinary(bytes.subarray(KEY_BYTES), sharedKey)
-}
 
 const json = (value: unknown): Uint8Array => new TextEncoder().encode(JSON.stringify(value))
 const parsed = (bytes: Uint8Array): unknown => JSON.parse(new TextDecoder().decode(bytes))
@@ -114,7 +74,7 @@ export function sealBotTeamShareOffer(
   primitives: SealPrimitives,
   args: { sealKey: string; offer: BotTeamShareOffer }
 ): string {
-  return sealTo(primitives, args.sealKey, json(args.offer))
+  return sealToKey(primitives, args.sealKey, json(args.offer))
 }
 
 /** The offer, or null unless this device's seal key opens it and it is for the bot asked for. */
@@ -123,7 +83,7 @@ export function openBotTeamShareOffer(
   args: { sealSecretKey: Uint8Array; sealed: string; expect: { botId: string } }
 ): BotTeamShareOffer | null {
   try {
-    const plaintext = openWith(primitives, args.sealSecretKey, args.sealed)
+    const plaintext = openSealedWithKey(primitives, args.sealSecretKey, args.sealed)
     const offer = plaintext ? BotTeamShareOffer.safeParse(parsed(plaintext)).data : undefined
     return offer?.botId === args.expect.botId ? offer : null
   } catch {
@@ -133,7 +93,7 @@ export function openBotTeamShareOffer(
 
 // The signature names the host it was sealed to, so one host can't re-seal a message to another.
 const heldTranscript = (primitives: SealPrimitives, hostKey: string, body: Uint8Array) =>
-  sha256(concat(primitives.publicKeyFromBase64(hostKey), body))
+  sha256(concatBytes(primitives.publicKeyFromBase64(hostKey), body))
 
 /** `ephemeral public key ‖ box(signature ‖ message JSON)`, base64: what the cloud holds. */
 export async function sealBotTeamShareHeldMessage(
@@ -151,7 +111,7 @@ export async function sealBotTeamShareHeldMessage(
   if (signature.length !== SIGNATURE_BYTES) {
     throw new Error('held message needs a 64-byte signature')
   }
-  return sealTo(primitives, args.hostKey, concat(signature, body))
+  return sealToKey(primitives, args.hostKey, concatBytes(signature, body))
 }
 
 /**
@@ -170,7 +130,7 @@ export function openBotTeamShareHeldMessage(
   }
 ): BotTeamShareHeldMessage | null {
   try {
-    const plaintext = openWith(primitives, args.hostSecretKey, args.sealed)
+    const plaintext = openSealedWithKey(primitives, args.hostSecretKey, args.sealed)
     if (!plaintext || plaintext.length <= SIGNATURE_BYTES) {
       return null
     }

@@ -3,6 +3,7 @@ import { mainProcessState as state } from '../main-process-state'
 import type { SharedBotHosts } from '../../bots/shared-with-me/shared-bot-hosts'
 import { stopQuitService } from '../quit/quit-service-stop'
 import { stopMainProcessCloudWebSessions } from './main-process-web-sessions-startup'
+import { stopMainProcessAccountDevices } from './main-process-account-devices-startup'
 
 let sharedBotHosts: SharedBotHosts | null = null
 let cloudExitCommitted = false
@@ -34,4 +35,5 @@ export function fenceMainProcessCloudOnQuit(): void {
   stopQuitService('connector', () => mainProcessConnectorCloud()?.fence())
   stopQuitService('phone relay', () => state.core.relayHost?.stop())
   stopQuitService('cloud web sessions', stopMainProcessCloudWebSessions)
+  stopQuitService('account devices', stopMainProcessAccountDevices)
 }
