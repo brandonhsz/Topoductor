@@ -94,7 +94,15 @@ const MONITORS = [
 ]
 
 function agentLease(auth: DesktopAgentLease['auth'], mode: DesktopAgentLease['mode']) {
-  return { port: 61234, auth, mode, monitors: MONITORS, setView: vi.fn(), close: vi.fn() }
+  return {
+    port: 61234,
+    auth,
+    mode,
+    monitors: MONITORS,
+    setView: vi.fn(),
+    setFit: vi.fn(),
+    close: vi.fn()
+  }
 }
 
 describe('remoteDesktop.stream', () => {
@@ -195,6 +203,24 @@ describe('remoteDesktop.stream', () => {
       changed: false
     })
     expect(lease.setView).toHaveBeenCalledTimes(2)
+  })
+
+  it('shrinks the stream to the viewer’s screen without touching the monitor', async () => {
+    const lease = agentLease({ kind: 'token', token: 'a'.repeat(32) }, 'user')
+    const { view, events, ctx } = setup('connect', { lease })
+    const subscriptionId = await readySubscription(events)
+
+    const fit = { width: 1170, height: 2532 }
+    expect(await view.handler({ subscriptionId, fit }, ctx('conn-a'))).toEqual({ changed: true })
+    expect(await view.handler({ subscriptionId, fit: null }, ctx('conn-a'))).toEqual({
+      changed: true
+    })
+    expect(lease.setFit.mock.calls).toEqual([[fit], [null]])
+    expect(lease.setView).not.toHaveBeenCalled()
+
+    expect(await view.handler({ subscriptionId }, ctx('conn-a'))).toEqual({ changed: false })
+    expect(await view.handler({ subscriptionId, fit }, ctx('conn-b'))).toEqual({ changed: false })
+    expect(lease.setFit).toHaveBeenCalledTimes(2)
   })
 
   it('hands the client the one-time password of an agent from an older installed service', async () => {

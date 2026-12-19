@@ -163,14 +163,21 @@ export function createRemoteDesktopStreamMethods(
       handler: async (params, { connectionId }) => {
         const session = sessions.get(params.subscriptionId)
         const monitors = session?.lease?.monitors ?? []
+        const { monitor, fit } = params
         if (
           !session?.lease ||
           session.connectionId !== connectionId ||
-          (params.monitor !== null && params.monitor >= monitors.length)
+          (monitor === undefined && fit === undefined) ||
+          (typeof monitor === 'number' && monitor >= monitors.length)
         ) {
           return { changed: false }
         }
-        session.lease.setView(params.monitor)
+        if (monitor !== undefined) {
+          session.lease.setView(monitor)
+        }
+        if (fit !== undefined) {
+          session.lease.setFit(fit)
+        }
         return { changed: true }
       }
     }),

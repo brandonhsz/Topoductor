@@ -14,12 +14,14 @@ const TILE: u32 = 64;
 const MAX_RECT_WIDTH: u32 = 2048;
 // JPEG quality per Tight quality level, as TigerVNC maps them.
 const JPEG_QUALITY: [u8; 10] = [15, 29, 41, 42, 62, 77, 79, 86, 92, 100];
+pub const MAX_QUALITY_LEVEL: u8 = 9;
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct ClientEncodings {
     pub tight: bool,
     pub desktop_size: bool,
-    pub jpeg_quality: Option<u8>,
+    /// Tight quality level 0..=9; JPEG is only allowed when the client asks for one.
+    pub quality_level: Option<u8>,
 }
 
 impl ClientEncodings {
@@ -29,9 +31,8 @@ impl ClientEncodings {
             match encoding {
                 ENCODING_TIGHT => encodings.tight = true,
                 ENCODING_DESKTOP_SIZE => encodings.desktop_size = true,
-                QUALITY_LEVEL_0..=QUALITY_LEVEL_9 if encodings.jpeg_quality.is_none() => {
-                    encodings.jpeg_quality =
-                        Some(JPEG_QUALITY[(encoding - QUALITY_LEVEL_0) as usize]);
+                QUALITY_LEVEL_0..=QUALITY_LEVEL_9 if encodings.quality_level.is_none() => {
+                    encodings.quality_level = Some((encoding - QUALITY_LEVEL_0) as u8);
                 }
                 _ => {}
             }
@@ -126,7 +127,8 @@ impl UpdateWriter {
                 self.format.write_tight_pixel(&mut self.body, r, g, b);
                 return Ok(());
             }
-            if let Some(quality) = self.encodings.jpeg_quality {
+            if let Some(level) = self.encodings.quality_level {
+                let quality = JPEG_QUALITY[usize::from(level.min(MAX_QUALITY_LEVEL))];
                 let jpeg = encode_jpeg(frame, rect, quality)?;
                 self.header(rect, ENCODING_TIGHT);
                 self.body.push(0x90);

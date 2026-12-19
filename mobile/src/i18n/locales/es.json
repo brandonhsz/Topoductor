@@ -10221,6 +10221,11 @@
       "ctrlAltDel": "Ctrl+Alt+Supr",
       "ctrlAltDelLabel": "Enviar Control Alt Suprimir"
     },
+    "resolution": {
+      "auto": "Adaptativa",
+      "original": "Original",
+      "autoLabel": "Ajustar la imagen a esta pantalla y a la red"
+    },
     "pointer": {
       "trackpad": "Trackpad",
       "touch": "Táctil",

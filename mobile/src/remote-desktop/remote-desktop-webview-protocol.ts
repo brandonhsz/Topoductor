@@ -11,6 +11,12 @@ export type RemoteDesktopDocumentCommand =
   | { type: 'pointerMode'; mode: RemoteDesktopPointerMode }
   | { type: 'stop' }
 
+/** Largest frame the phone can show, in device pixels; the host shrinks its screen to fit. */
+export type RemoteDesktopFit = { width: number; height: number }
+
+/** `auto`: frames sized to the phone and its zoom. `original`: the host's full resolution. */
+export type RemoteDesktopResolution = 'auto' | 'original'
+
 /** `touch`: a tap clicks where it lands. `trackpad`: a finger slides the pointer, a tap clicks under it. */
 export type RemoteDesktopPointerMode = 'touch' | 'trackpad'
 
@@ -32,7 +38,12 @@ export const RemoteDesktopDocumentEventSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('credentialsRequired'), needsUsername: z.boolean() }),
   z.object({ type: z.literal('connected') }),
   z.object({ type: z.literal('disconnected'), securityFailure: z.string().optional() }),
-  z.object({ type: z.literal('engineError'), message: z.string() })
+  z.object({ type: z.literal('engineError'), message: z.string() }),
+  z.object({
+    type: z.literal('fit'),
+    width: z.number().int().positive(),
+    height: z.number().int().positive()
+  })
 ])
 export type RemoteDesktopDocumentEvent = z.infer<typeof RemoteDesktopDocumentEventSchema>
 

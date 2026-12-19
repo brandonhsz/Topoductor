@@ -4,6 +4,7 @@ import { pressedStyle, radii, spacing, typography } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import type {
   RemoteDesktopPointerMode,
+  RemoteDesktopResolution,
   RemoteDesktopSpecialKey
 } from './remote-desktop-webview-protocol'
 
@@ -40,6 +41,8 @@ export function RemoteDesktopKeyRow({
   bottomInset,
   pointerMode,
   onPointerModeChange,
+  resolution,
+  onResolutionChange,
   monitorCount,
   activeMonitor,
   onSelectMonitor,
@@ -48,6 +51,8 @@ export function RemoteDesktopKeyRow({
   bottomInset: number
   pointerMode: RemoteDesktopPointerMode
   onPointerModeChange: (mode: RemoteDesktopPointerMode) => void
+  resolution: RemoteDesktopResolution
+  onResolutionChange: (resolution: RemoteDesktopResolution) => void
   monitorCount: number
   activeMonitor: number | null
   onSelectMonitor: (monitor: number | null) => void
@@ -79,6 +84,26 @@ export function RemoteDesktopKeyRow({
           {pointerMode === 'trackpad'
             ? t('remoteDesktop.pointer.trackpad', 'Trackpad')
             : t('remoteDesktop.pointer.touch', 'Touch')}
+        </Text>
+      </Pressable>
+      <Pressable
+        accessibilityRole="switch"
+        accessibilityState={{ checked: resolution === 'auto' }}
+        accessibilityLabel={t(
+          'remoteDesktop.resolution.autoLabel',
+          'Fit the picture to this screen and network'
+        )}
+        style={({ pressed }) => [
+          styles.keyCap,
+          resolution === 'auto' && styles.keyCapActive,
+          pressed && pressedStyle
+        ]}
+        onPress={() => onResolutionChange(resolution === 'auto' ? 'original' : 'auto')}
+      >
+        <Text style={styles.keyCapText}>
+          {resolution === 'auto'
+            ? t('remoteDesktop.resolution.auto', 'Adaptive')
+            : t('remoteDesktop.resolution.original', 'Original')}
         </Text>
       </Pressable>
       {monitorCount > 1

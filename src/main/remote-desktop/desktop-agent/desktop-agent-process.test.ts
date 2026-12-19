@@ -77,7 +77,11 @@ describe('openDesktopAgent', () => {
     child.stdin.on('data', (chunk: Buffer) => written.push(chunk.toString()))
     lease.setView(1)
     lease.setView(null)
-    await vi.waitFor(() => expect(written.join('')).toBe('view 1\nview all\n'))
+    lease.setFit({ width: 1170, height: 2532 })
+    lease.setFit(null)
+    await vi.waitFor(() =>
+      expect(written.join('')).toBe('view 1\nview all\nfit 1170 2532\nfit off\n')
+    )
 
     const ended = vi.fn()
     child.stdin.on('finish', ended)

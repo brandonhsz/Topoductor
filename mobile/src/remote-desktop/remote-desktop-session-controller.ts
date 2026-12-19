@@ -5,6 +5,8 @@ import { remoteDesktopViewRun } from './remote-desktop-view-operation'
 import { remoteDesktopWriteRun } from './remote-desktop-write-operation'
 import {
   RemoteDesktopStreamEventSchema,
+  type RemoteDesktopFit,
+  type RemoteDesktopResolution,
   type RemoteDesktopMonitor,
   type RemoteDesktopDocumentCommand,
   type RemoteDesktopDocumentEvent
@@ -43,6 +45,8 @@ export class RemoteDesktopSessionController {
   private needsUsername = false
   private monitors: RemoteDesktopMonitor[] = []
   private monitor: number | null = null
+  private resolution: RemoteDesktopResolution = 'auto'
+  private screenFit: RemoteDesktopFit | null = null
   private state: RemoteDesktopViewState = { phase: 'connecting' }
 
   constructor(private readonly dependencies: RemoteDesktopSessionDependencies) {}
@@ -88,17 +92,44 @@ export class RemoteDesktopSessionController {
         return
       case 'engineError':
         this.setState({ phase: 'error', message: event.message })
+        return
+      case 'fit':
+        this.screenFit = { width: event.width, height: event.height }
+        if (this.resolution === 'auto') {
+          void this.changeView({ fit: this.screenFit })
+        }
     }
   }
 
   /** Shows one host monitor, or all of them with null; hosts without monitor views ignore it. */
   async selectMonitor(monitor: number | null): Promise<void> {
     const subscriptionId = this.subscriptionId
+    if (await this.changeView({ monitor })) {
+      if (this.subscriptionId === subscriptionId) {
+        this.monitor = monitor
+        this.setState({ phase: 'connected', monitors: this.monitors, monitor })
+      }
+    }
+  }
+
+  /** `auto` sizes frames for the phone's screen and zoom; older hosts ignore it. */
+  async setResolution(resolution: RemoteDesktopResolution): Promise<void> {
+    this.resolution = resolution
+    const fit = resolution === 'auto' ? this.screenFit : null
+    if (resolution === 'original' || fit) {
+      await this.changeView({ fit })
+    }
+  }
+
+  private async changeView(
+    change: { monitor: number | null } | { fit: RemoteDesktopFit | null }
+  ): Promise<boolean> {
+    const subscriptionId = this.subscriptionId
     if (this.disposed || !subscriptionId || this.state.phase !== 'connected') {
-      return
+      return false
     }
     const response = await remoteDesktopViewRun
-      .request(this.dependencies.client, { subscriptionId, monitor })
+      .request(this.dependencies.client, { subscriptionId, ...change })
       .catch(() => null)
     const changed =
       response?.ok === true &&
@@ -106,11 +137,7 @@ export class RemoteDesktopSessionController {
       response.result !== null &&
       'changed' in response.result &&
       response.result.changed === true
-    if (this.disposed || this.subscriptionId !== subscriptionId || !changed) {
-      return
-    }
-    this.monitor = monitor
-    this.setState({ phase: 'connected', monitors: this.monitors, monitor })
+    return changed && !this.disposed && this.subscriptionId === subscriptionId
   }
 
   async submitCredentials(credential: RemoteDesktopCredential, remember: boolean): Promise<void> {

@@ -5,7 +5,7 @@ mod rfb;
 #[cfg(windows)]
 mod service;
 
-use desktop::{DesktopHandle, SasTrigger};
+use desktop::{DesktopHandle, FitBox, SasTrigger};
 use std::io::{BufRead, Write};
 use std::net::TcpListener;
 use std::process::ExitCode;
@@ -143,19 +143,27 @@ fn serve(mode: &str, sas: Option<SasTrigger>) -> Result<(), String> {
     rfb::server::serve_client(stream, &token, desktop)
 }
 
-/// Topo owns our lifetime through stdin and steers the view with `view <index>` / `view all` lines.
+/// Topo owns our lifetime through stdin and steers the stream with control lines:
+/// `view <index>` / `view all` and `fit <width> <height>` / `fit off`.
 fn follow_control_lines(desktop: DesktopHandle) {
     thread::spawn(move || {
         for line in std::io::stdin().lock().lines() {
             let Ok(line) = line else { break };
-            match line.trim().strip_prefix("view ") {
-                Some("all") => desktop.set_view(None),
-                Some(index) => {
+            let mut words = line.split_whitespace();
+            match (words.next(), words.next(), words.next()) {
+                (Some("view"), Some("all"), None) => desktop.set_view(None),
+                (Some("view"), Some(index), None) => {
                     if let Ok(index) = index.parse() {
                         desktop.set_view(Some(index));
                     }
                 }
-                None => {}
+                (Some("fit"), Some("off"), None) => desktop.set_fit(None),
+                (Some("fit"), Some(width), Some(height)) => {
+                    if let (Ok(width), Ok(height)) = (width.parse(), height.parse()) {
+                        desktop.set_fit(Some(FitBox { width, height }));
+                    }
+                }
+                _ => {}
             }
         }
         std::process::exit(0);

@@ -1,5 +1,6 @@
 //! One-client RFB 3.8 server: check Topo's session token, then stream changed regions on request.
 
+use super::adaptive_quality::AdaptiveQuality;
 use super::framebuffer_update::{changed_rects, ClientEncodings, UpdateWriter};
 use super::pixel_format::PixelFormat;
 use super::session_token::{self, TOKEN_LEN};
@@ -8,7 +9,7 @@ use std::io::{Read, Write};
 use std::net::{Shutdown, TcpStream};
 use std::sync::{Arc, Condvar, Mutex};
 use std::thread;
-use std::time::Duration;
+use std::time::{Duration, Instant};
 
 // Topo already authenticated the viewer (pairing + encrypted channel), so RFB itself needs none.
 const SECURITY_NONE: u8 = 1;
@@ -21,6 +22,8 @@ struct ClientState {
     format: PixelFormat,
     encodings: ClientEncodings,
     pending: Option<bool>,
+    /// When the viewer asked for the update after the one in flight, to measure the round trip.
+    requested_at: Option<Instant>,
     force_full: bool,
     closed: bool,
 }
@@ -54,6 +57,7 @@ pub fn serve_client(
             format: PixelFormat::NATIVE,
             encodings: ClientEncodings::default(),
             pending: None,
+            requested_at: None,
             force_full: true,
             closed: false,
         }),
@@ -154,6 +158,9 @@ fn read_client(
                 stream.read_exact(&mut body).map_err(io)?;
                 let incremental = body[0] != 0;
                 let mut state = lock(shared);
+                if state.pending.is_none() {
+                    state.requested_at = Some(Instant::now());
+                }
                 // A full request wins over any incremental one already queued.
                 state.pending = Some(state.pending.unwrap_or(true) && incremental);
                 if !incremental {
@@ -203,8 +210,10 @@ fn write_updates(
     let mut last: Option<Arc<Frame>> = None;
     let mut size = initial_size;
     let mut failing = false;
+    let mut quality = AdaptiveQuality::new();
+    let mut sent_at: Option<Instant> = None;
     loop {
-        let (format, encodings, force_full) = {
+        let (format, mut encodings, force_full, requested_at) = {
             let mut state = lock(shared);
             while state.pending.is_none() && !state.closed {
                 state = shared
@@ -215,8 +224,20 @@ fn write_updates(
             if state.closed {
                 return Ok(());
             }
-            (state.format, state.encodings, state.force_full)
+            (
+                state.format,
+                state.encodings,
+                state.force_full,
+                state.requested_at.take(),
+            )
         };
+        if let (Some(sent), Some(requested)) = (sent_at, requested_at) {
+            if requested > sent {
+                quality.observe(requested - sent);
+                sent_at = None;
+            }
+        }
+        encodings.quality_level = quality.level(encodings.quality_level);
 
         // Desktop switches (lock screen, UAC) fail a capture or two; keep the session and retry.
         let frame = match desktop.capture() {
@@ -262,6 +283,7 @@ fn write_updates(
                 state.force_full = false;
             }
         }
+        sent_at = Some(Instant::now());
         stream.write_all(&writer.finish()).map_err(io)?;
         last = Some(frame);
     }
