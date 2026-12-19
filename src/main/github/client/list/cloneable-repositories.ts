@@ -7,9 +7,11 @@ import { ghExecFileAsync } from '../../../git/command-runner/hosted-cli/gh-exec-
 import { acquire, release } from '../../execution/github-operation-slots'
 import { noteRateLimitSpend, rateLimitGuard } from '../../api/rate-limit'
 
-const PAGE_SIZE = 100
-const MAX_VIEWER_PAGES = 3
+// The 100 most recently pushed; older repos are one search away, and each page costs a ~2 s gh call.
+const VIEWER_PAGE_SIZE = 100
 const SEARCH_RESULT_LIMIT = 30
+// gh's own response cache, so reopening the picker or repeating a search skips the network.
+const GH_CACHE_TTL = '5m'
 const MAX_QUERY_LENGTH = 200
 
 type RestRepository = Record<string, unknown>
@@ -26,8 +28,10 @@ export async function listCloneableRepositories(
   }
   await acquire()
   try {
-    const useSsh = await prefersSshProtocol()
-    const raw = query ? await searchRepositories(query) : await readViewerRepositories()
+    const [useSsh, raw] = await Promise.all([
+      prefersSshProtocol(),
+      query ? searchRepositories(query) : readViewerRepositories()
+    ])
     return { ok: true, repositories: raw.flatMap((repo) => toCloneable(repo, useSsh)) }
   } catch {
     return { ok: false, reason: 'unavailable' }
@@ -37,31 +41,27 @@ export async function listCloneableRepositories(
 }
 
 async function readViewerRepositories(): Promise<RestRepository[]> {
-  const repositories: RestRepository[] = []
-  for (let page = 1; page <= MAX_VIEWER_PAGES; page++) {
-    const { stdout } = await ghExecFileAsync(
-      [
-        'api',
-        `user/repos?per_page=${PAGE_SIZE}&page=${page}&sort=pushed&affiliation=owner,collaborator,organization_member`,
-        '--jq',
-        `[.[] | ${REPOSITORY_JQ}]`
-      ],
-      { encoding: 'utf-8' }
-    )
-    noteRateLimitSpend('core', 1)
-    const pageItems = parseRepositoryArray(stdout)
-    repositories.push(...pageItems)
-    if (pageItems.length < PAGE_SIZE) {
-      break
-    }
-  }
-  return repositories
+  const { stdout } = await ghExecFileAsync(
+    [
+      'api',
+      '--cache',
+      GH_CACHE_TTL,
+      `user/repos?per_page=${VIEWER_PAGE_SIZE}&sort=pushed&affiliation=owner,collaborator,organization_member`,
+      '--jq',
+      `[.[] | ${REPOSITORY_JQ}]`
+    ],
+    { encoding: 'utf-8' }
+  )
+  noteRateLimitSpend('core', 1)
+  return parseRepositoryArray(stdout)
 }
 
 async function searchRepositories(query: string): Promise<RestRepository[]> {
   const { stdout } = await ghExecFileAsync(
     [
       'api',
+      '--cache',
+      GH_CACHE_TTL,
       '-X',
       'GET',
       'search/repositories',
