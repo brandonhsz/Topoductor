@@ -15,9 +15,17 @@ const UNREADABLE_REPLY = 'The desktop agent returned an unreadable reply.'
 /** `system` agents run under the Windows service and reach the lock screen and UAC prompts. */
 export type DesktopAgentMode = 'user' | 'system'
 
+/**
+ * How a connection proves it comes from Topo. `token` is written before any RFB byte and the viewer
+ * needs no VNC password; `password` comes from agents before 0.2.0 (an older installed service).
+ */
+export type DesktopAgentAuth =
+  | { kind: 'token'; token: string }
+  | { kind: 'password'; password: string }
+
 export type DesktopAgentLease = {
   port: number
-  password: string
+  auth: DesktopAgentAuth
   mode: DesktopAgentMode
   close: () => void
 }
@@ -110,24 +118,18 @@ export function parseServiceStatus(value: Record<string, unknown>): DesktopAgent
   }
 }
 
-export function parseListening(line: string): {
-  port: number
-  password: string
-  mode: DesktopAgentMode
-} {
+export function parseListening(line: string): Omit<DesktopAgentLease, 'close'> {
   const value = parseAgentReply(line)
-  if (
-    value.type !== 'listening' ||
-    typeof value.port !== 'number' ||
-    typeof value.password !== 'string'
-  ) {
+  const auth: DesktopAgentAuth | null =
+    typeof value.token === 'string'
+      ? { kind: 'token', token: value.token }
+      : typeof value.password === 'string'
+        ? { kind: 'password', password: value.password }
+        : null
+  if (value.type !== 'listening' || typeof value.port !== 'number' || !auth) {
     throw new Error(UNREADABLE_REPLY)
   }
-  return {
-    port: value.port,
-    password: value.password,
-    mode: value.mode === 'system' ? 'system' : 'user'
-  }
+  return { port: value.port, auth, mode: value.mode === 'system' ? 'system' : 'user' }
 }
 
 /** One JSON line from the agent; `{type: 'error'}` replies become thrown errors. */
