@@ -106,11 +106,11 @@ fn serve(mode: &str, sas: Option<SasTrigger>) -> Result<(), String> {
     desktop.capture()?;
     let listener = TcpListener::bind(("127.0.0.1", 0)).map_err(|e| e.to_string())?;
     let port = listener.local_addr().map_err(|e| e.to_string())?.port();
-    let password = rfb::vnc_auth::generate_password()?;
+    let token = rfb::session_token::generate_token()?;
     emit(&serde_json::json!({
         "type": "listening",
         "port": port,
-        "password": password,
+        "token": token,
         "mode": mode,
     }));
     exit_when_stdin_closes();
@@ -126,7 +126,7 @@ fn serve(mode: &str, sas: Option<SasTrigger>) -> Result<(), String> {
     if !peer.ip().is_loopback() {
         return Err("refused a non-loopback client".into());
     }
-    rfb::server::serve_client(stream, &password, desktop)
+    rfb::server::serve_client(stream, &token, desktop)
 }
 
 /// Topo owns our lifetime through stdin; when it goes away so do we.

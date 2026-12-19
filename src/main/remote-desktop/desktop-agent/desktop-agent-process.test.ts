@@ -22,10 +22,18 @@ function fakeSpawn(child: FakeChild) {
 }
 
 describe('parseListening', () => {
-  it('reads the agent’s port, password and mode', () => {
+  it('reads the agent’s port, session token and mode', () => {
     expect(
-      parseListening('{"type":"listening","port":5,"password":"abcdefgh","mode":"system"}')
-    ).toEqual({ port: 5, password: 'abcdefgh', mode: 'system' })
+      parseListening('{"type":"listening","port":5,"token":"abcdef","mode":"system"}')
+    ).toEqual({ port: 5, auth: { kind: 'token', token: 'abcdef' }, mode: 'system' })
+  })
+
+  it('still reads the VNC password of agents before 0.2.0', () => {
+    expect(parseListening('{"type":"listening","port":5,"password":"abcdefgh"}')).toEqual({
+      port: 5,
+      auth: { kind: 'password', password: 'abcdefgh' },
+      mode: 'user'
+    })
   })
 
   it('surfaces the agent’s own error message', () => {
@@ -45,12 +53,12 @@ describe('openDesktopAgent', () => {
     const child = new FakeChild()
     const spawnAgent = fakeSpawn(child)
     const opening = openDesktopAgent('/bin/agent', undefined, spawnAgent)
-    child.stdout.write('{"type":"listening","port":4242,"password":"pw","mode":"user"}\n')
+    child.stdout.write('{"type":"listening","port":4242,"token":"tk","mode":"user"}\n')
     const lease = await opening
     expect(spawnAgent).toHaveBeenCalledWith(
       expect.objectContaining({ program: '/bin/agent', args: ['open'] })
     )
-    expect(lease).toMatchObject({ port: 4242, password: 'pw', mode: 'user' })
+    expect(lease).toMatchObject({ port: 4242, auth: { kind: 'token', token: 'tk' }, mode: 'user' })
 
     const ended = vi.fn()
     child.stdin.on('finish', ended)
