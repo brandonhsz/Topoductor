@@ -32,10 +32,12 @@ export class DeviceApprovalError extends Error {
   }
 }
 
-/** Only a first sign-in with a pairing credential asks; forks and relayed phones inherit their parent. */
+/** Only a first sign-in with a pairing credential asks; forks and relayed phones inherit their parent,
+ *  and the owner's own signed-in devices are trusted by their account. */
 export function needsApprovalRequest(device: DeviceEntry): boolean {
   return (
     device.lastSeenAt === 0 &&
+    device.accountDevice === undefined &&
     device.approval === undefined &&
     device.parentDeviceId === undefined &&
     device.forkedFrom === undefined

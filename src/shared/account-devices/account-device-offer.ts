@@ -27,28 +27,60 @@ export const AccountDeviceOffer = lazyZodSchema(() =>
 )
 export type AccountDeviceOffer = z.infer<typeof AccountDeviceOffer>
 
+// A phone pairs the way it does from a QR code, unattended: the host's pairing link, Relay invite
+// inside, which the phone's own pairing flow takes from there.
+export const AccountPhoneOffer = lazyZodSchema(() =>
+  z.object({
+    v: z.literal(1),
+    hostMachineId: z.string().min(1).max(128),
+    pairingCode: z
+      .string()
+      .min(1)
+      .max(128 * 1024)
+  })
+)
+export type AccountPhoneOffer = z.infer<typeof AccountPhoneOffer>
+
 export function sealAccountDeviceOffer(
   primitives: SealPrimitives,
-  args: { sealKey: string; offer: AccountDeviceOffer }
+  args: { sealKey: string; offer: AccountDeviceOffer | AccountPhoneOffer }
 ): string {
   return sealToKey(primitives, args.sealKey, new TextEncoder().encode(JSON.stringify(args.offer)))
 }
 
-/** The offer, or null unless this seal key opens it and it names the host it was delivered from. */
-export function openAccountDeviceOffer(
+type OpenArgs = { sealSecretKey: Uint8Array; sealed: string; expect: { hostMachineId: string } }
+
+function openAs<T extends { hostMachineId: string }>(
+  schema: { safeParse: (value: unknown) => { success: true; data: T } | { success: false } },
   primitives: SealPrimitives,
-  args: { sealSecretKey: Uint8Array; sealed: string; expect: { hostMachineId: string } }
-): AccountDeviceOffer | null {
+  args: OpenArgs
+): T | null {
   try {
     const plaintext = openSealedWithKey(primitives, args.sealSecretKey, args.sealed)
     if (!plaintext) {
       return null
     }
-    const offer = AccountDeviceOffer.safeParse(JSON.parse(new TextDecoder().decode(plaintext)))
+    const offer = schema.safeParse(JSON.parse(new TextDecoder().decode(plaintext)))
     return offer.success && offer.data.hostMachineId === args.expect.hostMachineId
       ? offer.data
       : null
   } catch {
     return null
   }
+}
+
+/** The offer, or null unless this seal key opens it and it names the host it was delivered from. */
+export function openAccountDeviceOffer(
+  primitives: SealPrimitives,
+  args: OpenArgs
+): AccountDeviceOffer | null {
+  return openAs(AccountDeviceOffer, primitives, args)
+}
+
+/** A phone's offer, under the same checks. */
+export function openAccountPhoneOffer(
+  primitives: SealPrimitives,
+  args: OpenArgs
+): AccountPhoneOffer | null {
+  return openAs(AccountPhoneOffer, primitives, args)
 }

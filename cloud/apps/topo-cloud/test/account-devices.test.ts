@@ -197,6 +197,7 @@ describe('account devices', () => {
     expect((await poll(laptop)).status).toBe(401)
     const hostPoll = await poll(desk)
     expect(hostPoll.json.revokedKeys).toEqual([laptop.devicePublicKey])
+    expect(hostPoll.json.revokedMachineIds).toEqual([LAPTOP])
     const laptopRow = (hostPoll.json.devices as Record<string, unknown>[]).find(
       (device) => device.machineId === LAPTOP
     )

@@ -2,7 +2,8 @@ import { z } from 'zod'
 import { isAllowedRedirectUri, isKnownDesktopClient } from './desktop-clients'
 
 export const PKCE_CHALLENGE = z.string().regex(/^[A-Za-z0-9_-]{43}$/)
-export const MACHINE_PLATFORM = z.enum(['macos', 'linux', 'windows'])
+// Phones sign in through the server sign-in page too (topo-mobile).
+export const MACHINE_PLATFORM = z.enum(['macos', 'linux', 'windows', 'ios', 'android'])
 const OPAQUE_PARAM = z.string().min(1).max(512)
 
 const AuthorizeParams = z.object({
