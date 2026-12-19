@@ -8,8 +8,13 @@ import { parseBotLinkTarget } from '../bots/bot-link-target'
 import { publishBotLink } from '../bots/pending-bot-link'
 import { deliverConnectorReturn } from '../bots/connectors/connector-return-link'
 import { forwardConnectorReturnToShell } from '../mobile-web-shell/session/shell-connector-returns'
+import {
+  parseWebPushOpenLink,
+  type WebPushOpenPayload
+} from '../notifications/navigation/web-push-open-link'
 
-export function usePairingLinks(): void {
+/** `onWebPushOpen` receives a tapped Topo account web push, as a native push tap would. */
+export function usePairingLinks(onWebPushOpen: (payload: WebPushOpenPayload) => void): void {
   const router = useRouter()
   useEffect(() => {
     let disposed = false
@@ -28,6 +33,11 @@ export function usePairingLinks(): void {
         if (!deliverConnectorReturn(connectorLink)) {
           forwardConnectorReturnToShell(connectorLink)
         }
+        return
+      }
+      const webPush = parseWebPushOpenLink(url)
+      if (webPush) {
+        onWebPushOpen(webPush)
         return
       }
       const botLink = parseBotLinkTarget(url)
@@ -53,5 +63,5 @@ export function usePairingLinks(): void {
       disposed = true
       sub.remove()
     }
-  }, [router])
+  }, [router, onWebPushOpen])
 }

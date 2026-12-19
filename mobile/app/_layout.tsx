@@ -24,16 +24,15 @@ import { navigationThemeForScheme } from '../src/theme/navigation-theme'
 import { TopoLogo } from '../src/components/icons/TopoLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
 import { TopoQueryProvider } from '../src/query/topo-query-provider'
-import { getNotificationNavigationTarget } from '../src/notifications/navigation/notification-routing'
+import { resolveNotificationTarget } from '../src/notifications/navigation/resolve-notification-target'
+import type { WebPushOpenPayload } from '../src/notifications/navigation/web-push-open-link'
 import { useOpenNotificationRoute } from '../src/notifications/navigation/use-open-notification-route'
 import {
   isRemotePushTrigger,
-  pushNotificationRouteData,
   foregroundNotificationBehavior
 } from '../src/notifications/foreground-delivery/push-receive'
 import { startPushTokenSync } from '../src/notifications/push-registration'
 import { ensureDesktopNotificationChannel } from '../src/notifications/foreground-delivery/desktop-notification-channel'
-import { loadHostCatalog } from '../src/host-catalog/host-store'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
@@ -131,7 +130,17 @@ function RootLayout() {
   const colorScheme = useMobileColorScheme()
   useFollowDeviceUiLocale()
   const openNotificationRoute = useOpenNotificationRoute()
-  usePairingLinks()
+  const openWebPush = useCallback(
+    (payload: WebPushOpenPayload) => {
+      void resolveNotificationTarget(payload, true).then((target) => {
+        if (target) {
+          openNotificationRoute(target)
+        }
+      })
+    },
+    [openNotificationRoute]
+  )
+  usePairingLinks(openWebPush)
   const splashHiddenRef = useRef(false)
 
   useEffect(() => {
@@ -166,21 +175,11 @@ function RootLayout() {
       }
     }
 
-    async function getNavigationTarget(notification: Notifications.Notification) {
-      const hosts = await loadHostCatalog().catch(() => null)
-      const data = readNativeNotificationData(notification.request)
-      // Gateway pushes identify hosts by key fingerprint; without catalog resolution, never fall back to their raw hostId.
-      const routeData = pushNotificationRouteData(
-        data,
-        hosts ?? [],
+    function getNavigationTarget(notification: Notifications.Notification) {
+      return resolveNotificationTarget(
+        readNativeNotificationData(notification.request),
         isRemotePushTrigger(notification.request.trigger)
       )
-      return getNotificationNavigationTarget(routeData, {
-        knownHostIds: hosts ? new Set(hosts.map((host) => host.id)) : undefined,
-        credentialStatusByHostId: hosts
-          ? new Map(hosts.map((host) => [host.id, host.credentialStatus]))
-          : undefined
-      })
     }
 
     async function handleNotificationResponse(response: Notifications.NotificationResponse) {
