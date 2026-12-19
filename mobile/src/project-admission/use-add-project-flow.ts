@@ -267,6 +267,8 @@ export function useAddProjectFlow<Tag = undefined>(args: {
     go,
     hosts,
     host,
+    // Any computer's clone takes the URL, so the paired computer's gh lists for all of them.
+    gitHubListHost: hosts.find((candidate) => candidate.supportsGitHubRepoList) ?? null,
     chooseHost,
     hostPlaces,
     placesError,

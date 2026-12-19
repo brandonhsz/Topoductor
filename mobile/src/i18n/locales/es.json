@@ -10101,7 +10101,12 @@
     "cloneLostMessage": "Puede que siga clonando {{name}} allí. Aparecerá en tus proyectos cuando termine.",
     "hostUnavailable": "Ese equipo no está disponible",
     "cloneAccessFailed": "No se encontró este repositorio o es privado. Inicia sesión en {{service}} en {{host}} y vuelve a intentarlo.",
-    "cloneFailedLine": "No se pudo clonar {{name}}."
+    "cloneFailedLine": "No se pudo clonar {{name}}.",
+    "fromGitHub": "Desde GitHub",
+    "gitHubSignedOut": "Inicia sesión en GitHub en {{host}} para ver aquí tus repositorios.",
+    "searchGitHub": "Buscar repositorios",
+    "loadingRepositories": "Cargando repositorios…",
+    "noRepositories": "No se encontraron repositorios"
   },
   "queueBatch": {
     "changed": "La cola cambió. Revisa los mensajes más recientes y vuelve a intentarlo.",
