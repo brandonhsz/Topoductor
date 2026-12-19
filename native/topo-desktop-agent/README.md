@@ -1,6 +1,6 @@
 # `topo-desktop-agent`
 
-Topo's built-in VNC server, so remote desktop works without installing TigerVNC or turning on a system screen-sharing service. It serves RFB 3.8 with VNC authentication, Tight (fill + JPEG) and Raw encodings, and DesktopSize. That is what noVNC on the phone and in the desktop viewer needs.
+Topo's built-in VNC server, so remote desktop works without installing TigerVNC or turning on a system screen-sharing service. It serves RFB 3.8, Tight (fill + JPEG) and Raw encodings, and DesktopSize. That is what noVNC on the phone and in the desktop viewer needs.
 
 ## Platforms
 
@@ -19,10 +19,10 @@ On macOS, Topo needs **Screen Recording** and **Accessibility** permission.
 `topo-desktop-agent open` prints one JSON line and then serves exactly one loopback client:
 
 ```json
-{ "type": "listening", "port": 53001, "password": "k3XyPq9a", "mode": "user" }
+{ "type": "listening", "port": 53001, "token": "9f2c…(32 hex chars)", "mode": "user" }
 ```
 
-- `password` is a fresh one-time VNC password. One failed authentication ends the agent.
+- The client must send the 32 `token` characters before any RFB byte; anything else ends the agent. RFB then uses security type None, because Topo already authenticated the viewer through pairing and its encrypted channel. Agents before 0.2.0 printed a VNC `password` instead.
 - The agent exits when its stdin closes, or after 30 s if no client connects.
 - Failures print `{"type":"error","message":"..."}` and exit non-zero.
 

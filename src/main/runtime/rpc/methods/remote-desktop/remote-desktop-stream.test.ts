@@ -151,19 +151,33 @@ describe('remoteDesktop.stream', () => {
     expect(events[1]).toEqual({ type: 'end' })
   })
 
-  it('serves the screen through Topo’s agent and hands the client its one-time password', async () => {
-    const lease = { port: 61234, password: 'Pw8chars', mode: 'system' as const, close: vi.fn() }
+  it('serves the screen through Topo’s agent, proving the socket with its token first', async () => {
+    const auth = { kind: 'token' as const, token: 'a'.repeat(32) }
+    const lease = { port: 61234, auth, mode: 'system' as const, close: vi.fn() }
     const { socket, connect, events } = setup('connect', { lease })
     await readySubscription(events)
     expect(connect).toHaveBeenCalledWith('127.0.0.1', 61234)
-    expect(events[0]).toMatchObject({ credential: { password: 'Pw8chars' }, agentMode: 'system' })
+    expect(socket.written[0]?.toString()).toBe(auth.token)
+    expect(events[0]).toMatchObject({ agentMode: 'system' })
+    expect(events[0]).not.toHaveProperty('credential')
 
     socket.destroy()
     expect(lease.close).toHaveBeenCalled()
   })
 
+  it('hands the client the one-time password of an agent from an older installed service', async () => {
+    const auth = { kind: 'password' as const, password: 'Pw8chars' }
+    const lease = { port: 61234, auth, mode: 'system' as const, close: vi.fn() }
+    const { socket, events } = setup('connect', { lease })
+    await readySubscription(events)
+    expect(socket.written).toEqual([])
+    expect(events[0]).toMatchObject({ credential: { password: 'Pw8chars' }, agentMode: 'system' })
+    socket.destroy()
+  })
+
   it('uses an explicit port without starting the agent', async () => {
-    const lease = { port: 61234, password: 'Pw8chars', mode: 'user' as const, close: vi.fn() }
+    const auth = { kind: 'token' as const, token: 'a'.repeat(32) }
+    const lease = { port: 61234, auth, mode: 'user' as const, close: vi.fn() }
     const socket = new FakeSocket()
     const connect = vi.fn(() => {
       queueMicrotask(() => socket.emit('connect'))
