@@ -20,7 +20,10 @@ self.addEventListener('push', (event) => {
   const options = {
     body: typeof data.body === 'string' ? data.body : '',
     tag: typeof data.tag === 'string' ? data.tag : undefined,
-    silent: data.silent === true
+    silent: data.silent === true,
+    // iOS uses the home-screen icon instead; Android and desktop browsers read these.
+    icon: '/icon-192.png',
+    badge: '/badge-96.png'
   }
   event.waitUntil(self.registration.showNotification(title, options))
 })
