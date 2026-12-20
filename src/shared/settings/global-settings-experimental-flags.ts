@@ -14,8 +14,10 @@ export type GlobalSettingsExperimentalFlags = {
   experimentalAgentDashboardEverEnabled?: boolean
   /** Experimental: panel beside chats and terminals listing the agents each agent works with; off mounts nothing. */
   experimentalOrchestrationPanel?: boolean
-  /** Experimental: icon-only app rail left of the workspace list for switching between Topo destinations; on for new profiles, off for profiles saved before this default. */
+  /** Experimental: icon-only app rail left of the workspace list for switching between Topo destinations; off by default, where the Topo shell top bar replaces it. */
   experimentalAppRail?: boolean
+  /** One-shot guard: saved profiles move onto the Topo shell once; a later rail opt-in sticks. */
+  topoShellLayoutDefaultedOn?: boolean
   /** App rail slides off-screen and peeks back on left-edge hover or keyboard focus, like the macOS Dock's auto-hide. */
   appRailAutoHide?: boolean
   /** Experimental: Activity Center inbox on the app rail for agents and bots needing attention; requires experimentalAppRail. */

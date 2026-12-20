@@ -102,6 +102,12 @@ export function seedBrowserCohortDefaults(
       settings.experimentalActivityCenter = false
     }
   }
+  // Topo: a browser saved before the Topo shell moves onto it once; a later rail opt-in sticks.
+  if (rawStoredSettings !== null && settings.topoShellLayoutDefaultedOn !== true) {
+    settings.experimentalAppRail = false
+    settings.experimentalActivityCenter = false
+    settings.topoShellLayoutDefaultedOn = true
+  }
   if (existing && typeof settings.showMobileButton !== 'boolean') {
     settings.showMobileButton = true
   }

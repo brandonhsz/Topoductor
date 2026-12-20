@@ -53,6 +53,7 @@ export function getStoredSettings(): GlobalSettings {
       stored.pluginAppThemeDark !== migratedStored.pluginAppThemeDark ||
       stored.experimentalAppRail !== migratedStored.experimentalAppRail ||
       stored.experimentalActivityCenter !== migratedStored.experimentalActivityCenter ||
+      stored.topoShellLayoutDefaultedOn !== migratedStored.topoShellLayoutDefaultedOn ||
       stored.showMobileButton !== migratedStored.showMobileButton ||
       stored.experimentalWorktreeCardV2 !== migratedStored.experimentalWorktreeCardV2 ||
       stored.worktreeCardStyleInSettings !== migratedStored.worktreeCardStyleInSettings ||

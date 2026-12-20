@@ -10,9 +10,10 @@ export const DEFAULT_EXPERIMENTAL_SETTINGS = {
   agentHibernationIdleMs: 30 * 60 * 1000,
   experimentalNewWorktreeCardStyle: true,
   experimentalWorktreeCardV2: true,
-  // New profiles only; saved profiles without a choice keep both off (keepAppRailAndActivityCenterOffForExistingProfiles).
-  experimentalAppRail: true,
-  experimentalActivityCenter: true,
+  // Topo shell (top bar) is the default layout; the rail and its inbox are opt-in (topo-shell-layout-adoption.ts).
+  experimentalAppRail: false,
+  experimentalActivityCenter: false,
+  topoShellLayoutDefaultedOn: true,
   experimentalEphemeralVms: false,
   experimentalBunAotRuntime: false,
   experimentalWslHosts: true,
