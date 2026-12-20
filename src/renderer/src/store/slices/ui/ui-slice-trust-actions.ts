@@ -1,49 +1,11 @@
 import { findLastVisitedLiveWorkspaceId } from './workspace-navigation-history'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
-import { syncPairedHostTopoHookTrustMutation } from '../../../runtime/repo-hooks/remote-topo-hook-trust'
-import {
-  withTopoHookRepoAlwaysTrusted,
-  withTopoHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { createTopoHookTrustActions } from './ui-slice-topo-hook-trust-actions'
 
 export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
-    trustedTopoHooks: {},
-    markTopoHookScriptConfirmed: (repoId, kind, contentHash, hostId) => {
-      set((s) => {
-        const next = withTopoHookScriptConfirmed(s.trustedTopoHooks, repoId, kind, contentHash)
-        if (next === s.trustedTopoHooks) {
-          return s
-        }
-        window.api.ui.set({ trustedTopoHooks: next }).catch(console.error)
-        return { trustedTopoHooks: next }
-      })
-      syncPairedHostTopoHookTrustMutation(hostId, { action: 'confirm', repoId, kind, contentHash })
-    },
-    markTopoHookRepoAlwaysTrusted: (repoId, hostId) => {
-      set((s) => {
-        const next = withTopoHookRepoAlwaysTrusted(s.trustedTopoHooks, repoId)
-        if (next === s.trustedTopoHooks) {
-          return s
-        }
-        window.api.ui.set({ trustedTopoHooks: next }).catch(console.error)
-        return { trustedTopoHooks: next }
-      })
-      syncPairedHostTopoHookTrustMutation(hostId, { action: 'alwaysTrust', repoId })
-    },
-    clearTopoHookTrustForRepo: (repoId, hostId, options) => {
-      set((s) => {
-        if (!(repoId in s.trustedTopoHooks)) {
-          return s
-        }
-        const next = { ...s.trustedTopoHooks }
-        delete next[repoId]
-        window.api.ui.set({ trustedTopoHooks: next }).catch(console.error)
-        return { trustedTopoHooks: next }
-      })
-      syncPairedHostTopoHookTrustMutation(hostId, { action: 'clear', repoId }, options)
-    },
+    ...createTopoHookTrustActions(set, get),
     setupScriptPromptDismissedRepoIds: [],
     dismissSetupScriptPrompt: (repoHostIdentity) =>
       set((s) => {
@@ -269,7 +231,7 @@ export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<
       const preview = state.appRailPreview
       if (!preview) {
         void state.updateSettings(updates)
-      } else if (!preview.saving) {
+      } else {
         const preferenceEdits = new Map(preview.preferenceEdits)
         for (const key of Object.keys(updates)) {
           preferenceEdits.set(key, Symbol())

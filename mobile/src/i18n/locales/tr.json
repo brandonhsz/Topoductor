@@ -3054,7 +3054,15 @@
       "clearSearchAndFilters": "Aramayı ve filtreleri temizle",
       "newGroupOn": "Yeni grubun bilgisayarı",
       "new": "Yeni bot veya grup",
-      "needsNewerTopo": "Botlar için daha yeni bir sürüm gerekiyor."
+      "needsNewerTopo": "Botlar için daha yeni bir sürüm gerekiyor.",
+      "loading": "Botlar yükleniyor…",
+      "unavailable": "Botlar kullanılamıyor",
+      "checkComputers": "Akış sekmesinden bilgisayar bağlantılarınızı kontrol edin.",
+      "openFeed": "Akışı aç",
+      "pairTitle": "Telefonunuzda botlar",
+      "firstBody": "Bir şablon seçin veya botunuzun ne yapmasını istediğinizi açıklayın.",
+      "discoveryFailed": "{{host}} üzerindeki sunucular yüklenemedi.",
+      "readFailed": "{{host}} üzerindeki botlar yüklenemedi."
     },
     "computers": {
       "pairComputer": "Bir bilgisayar eşleştir"
@@ -3118,7 +3126,6 @@
       "versions": "{{installed}} → {{latest}}",
       "addsModels": "{{versions}} · {{models}} eklenir",
       "update": "Güncelle",
-      "commandCopied": "Komut kopyalandı",
       "commandNotCopied": "Komut kopyalanamadı",
       "title": "Güncellemeler",
       "updateAll": "Tümünü güncelle",
@@ -7413,7 +7420,6 @@
         "install": "Topo henüz {{workspace}} çalışma alanında kurulu değil. Bir Linear yöneticisinin Topo’yı herkes için bir kez kurması yeterlidir.",
         "copyForAdmin": "Yönetici bağlantısını kopyala",
         "installing": "Kurulum bekleniyor…",
-        "copied": "Bağlantı kopyalandı.",
         "connectTitle": "Linear'ı bağla",
         "close": "Kapat",
         "tryIt": "Herhangi bir Linear sorununda deneyin",
@@ -7658,7 +7664,6 @@
       "topoAccount": "Topo hesabı",
       "folder": "Klasör",
       "copyPath": "Yolu kopyala",
-      "pathCopied": "Yol kopyalandı",
       "withAccess": "{{service}}: erişimi olan {{people}}",
       "requests_one": "{{count}} istek",
       "requests_other": "{{count}} istek",
@@ -8259,7 +8264,8 @@
           }
         }
       },
-      "byTopo": "{{category}} · Topo tarafından hazırlandı"
+      "byTopo": "{{category}} · Topo tarafından hazırlandı",
+      "exampleReply": "Örnek yanıt"
     },
     "tidyUp": {
       "title": "Bellek bakımı",
@@ -8524,10 +8530,11 @@
       },
       "empty": {
         "title": "Henüz öğe yok",
-        "body": "{{bot}} sizin için bir iş üstlendiğinde o iş burada görünür. Botun ne yaptığını ve sizden ne beklediğini buradan takip edebilirsiniz.",
         "needsYou": "İlginizi bekleyen bir şey yok.",
         "allClear": "Sizi bekleyen bir şey yok",
-        "filtered": "Eşleşen öğe yok."
+        "filtered": "Eşleşen öğe yok.",
+        "work": "{{bot}} adlı botun görevleri ve soruları burada görünür.",
+        "openHome": "Ana sohbeti aç"
       },
       "toast": {
         "markedDone": "Tamamlandı olarak işaretlendi: {{title}}",
@@ -8825,7 +8832,8 @@
       "title": "Ad ve resim",
       "mascot": "Maskot",
       "choosePhoto": "Fotoğraflar'dan seç",
-      "slackToo": "Botunuzun Slack'teki resmini de değiştirir."
+      "slackToo": "Botunuzun Slack'teki resmini de değiştirir.",
+      "profile": "Bot profili"
     },
     "agentSwitch": {
       "title": "{{name}}, {{agent}} ajanına geçirilsin mi?",
@@ -9033,13 +9041,11 @@
       "showFewer": "Daha az göster",
       "title": "Sohbetler",
       "search": "Sohbetlerde ve çalışanlarda ara",
-      "noMatch": "Eşleşen sohbet veya çalışan yok.",
       "empty": "Yan sohbetler, Slack ve Linear yazışmaları ve otomasyon çalıştırmaları burada listelenir. Her birinin altında başlattığı çalışanları görebilirsiniz.",
       "newTag": "Yeni",
       "olderStep": "8 tane daha göster · {{count}} eski kayıt",
       "older": "{{count}} eski kaydı göster",
       "terminalRunDesktopOnly": "Terminal çalıştırması · bilgisayarda Otomasyonlar bölümünden açın",
-      "searchFailed": "Bu botun sohbetlerinde arama yapılamadı.",
       "searchRetry": "Yeniden deneyin",
       "handedOverInline": "devredildi",
       "fromClosedChatInline": "kapalı sohbetten",
@@ -9059,7 +9065,15 @@
       "open": "Aç",
       "delete": "Sohbeti sil",
       "noMessages": "Henüz mesaj yok",
-      "kindConnector": "{{source}} sohbeti"
+      "kindConnector": "{{source}} sohbeti",
+      "noResults": "Farklı bir sohbet veya çalışan adı deneyin.",
+      "searchFailedTitle": "Sohbetlerde arama yapılamadı",
+      "searching": "Sohbetler ve çalışanlar aranıyor…",
+      "loading": "Sohbetler yükleniyor…",
+      "none": "Henüz sohbet yok",
+      "noneBody": "{{bot}} ile yaptığınız sohbetler burada görünür.",
+      "refreshFailed": "Sohbetler yenilenemedi",
+      "lastRead": "Son yüklenen sohbetler gösteriliyor."
     },
     "panel": {
       "backTo": "{{name}} ekranına dön",
@@ -9307,7 +9321,6 @@
         "originAnonymous": "Paylaşılan bağlantıdan",
         "back": "Geri",
         "continue": "Devam et",
-        "linkPlaceholder": "topo://bots/share/…",
         "link": "Bağlantı",
         "paste": "Yapıştır",
         "have": "Bu bot zaten sizde var",
@@ -9315,7 +9328,8 @@
         "open": "Aç",
         "stopped": "Bu bağlantı artık çalışmıyor",
         "stoppedDetail": "Paylaşan kişiden yeni bir bağlantı isteyin.",
-        "sharedBot": "Paylaşılan bot"
+        "sharedBot": "Paylaşılan bot",
+        "invalidLink": "Geçerli bir bot bağlantısı yapıştırın."
       },
       "binaryFile": "İçerik metin olmadığı için gösterilmiyor.",
       "linkCopied": "Bağlantı kopyalandı",
@@ -9456,10 +9470,7 @@
       "yesterdayAt": "dün, {{time}}"
     },
     "activity": {
-      "loading": "Etkinlikler yükleniyor…",
-      "unavailable": "Bu ana bilgisayarda etkinlik bilgisi kullanılamıyor.",
-      "readFailedTitle": "Etkinlikler yüklenemedi",
-      "unavailableTitle": "Etkinlik bilgisi kullanılamıyor"
+      "loading": "Etkinlikler yükleniyor…"
     },
     "sheet": {
       "automations": "Otomasyonlar",
@@ -9547,7 +9558,11 @@
       "checking": "Kontrol ediliyor…",
       "agentAsked": "{{bot}}, {{agent}} ajanını istedi.",
       "agentAskedUnavailableOn": "{{bot}}, {{agent}} ajanını istedi ancak {{computer}} bu ajanı çalıştıramıyor.",
-      "longerPurposeNeedsNewerTopo": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin."
+      "longerPurposeNeedsNewerTopo": "Ne için olduğu 200 karakteri aşıyor. Kısaltın ya da daha uzunları için güncelleyin.",
+      "unreachable": "{{host}} ile bağlantı kurulamadı.",
+      "template": "Şablon",
+      "removeTemplate": "Şablonu kaldır",
+      "changeTemplate": "“{{name}}” şablonunu değiştir"
     },
     "usageLimit": {
       "continuesAt": "{{time}} saatinde devam eder",

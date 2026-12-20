@@ -35,6 +35,10 @@ async function bootDesktopBunAotRuntime(): Promise<void> {
       await runCli(remainingArgs)
       return
     }
+    // Bun reads BUN_OPTIONS before JS starts; clear our internal --smol marker on non-CLI internal children only.
+    if (process.env.BUN_OPTIONS === '--smol') {
+      delete process.env.BUN_OPTIONS
+    }
     const { dispatchTopodInternalMainChild } =
       await import('../topod-distribution/server-bundle/topod-internal-child-dispatch')
     await dispatchTopodInternalMainChild(childName, remainingArgs)

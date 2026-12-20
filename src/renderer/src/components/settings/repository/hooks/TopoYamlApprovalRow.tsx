@@ -1,29 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import { reviewTopoYamlApproval } from '@/runtime/repo-hooks/ensure-hooks-confirmed'
-import {
-  isDesktopHookRepoTrusted,
-  showTopoYamlReviewInspectionError
-} from '@/runtime/repo-hooks/hook-script-confirmation'
-import {
-  isPairedRuntimeHostId,
-  readPairedHostTopoHookTrust,
-  reposForPairedHookTrustHost,
-  subscribePairedHostTopoHookTrust
-} from '@/runtime/repo-hooks/remote-topo-hook-trust'
+import { showTopoYamlReviewInspectionError } from '@/runtime/repo-hooks/hook-script-confirmation'
 import { useAppStore } from '@/store/index'
-import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
-import type { PersistedTrustedTopoHooks } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
 import { SearchableSetting } from '../../section-layout/SearchableSetting'
 import { searchKeywords } from '../../search/settings-search-keywords'
 import { appStoreActions } from '@/store/actions'
+import { useTopoYamlApprovalState } from './use-topo-yaml-approval-state'
 
 type TopoYamlApprovalRowProps = {
   repoId: string
   hostId: ExecutionHostId
+  hasSharedScript?: boolean
   hasSharedSetup: boolean
   forceVisible?: boolean
 }
@@ -68,17 +59,12 @@ export async function requestSettingsTopoYamlApproval(
 export function TopoYamlApprovalRow({
   repoId,
   hostId,
+  hasSharedScript = true,
   hasSharedSetup,
   forceVisible = false
-}: TopoYamlApprovalRowProps): React.JSX.Element {
+}: TopoYamlApprovalRowProps): React.JSX.Element | null {
   const t = useTranslate()
-  const isPairedHost = isPairedRuntimeHostId(hostId)
   const [pending, setPending] = useState(false)
-  const [pairedTrustState, setPairedTrustState] = useState<{
-    hostId: ExecutionHostId
-    trust: PersistedTrustedTopoHooks | null
-    status: 'loading' | 'ready' | 'error'
-  }>({ hostId, trust: null, status: isPairedHost ? 'loading' : 'ready' })
   const abortRef = useRef<AbortController | null>(null)
   useEffect(
     () => () => {
@@ -87,82 +73,19 @@ export function TopoYamlApprovalRow({
     },
     []
   )
-  useEffect(() => {
-    if (!isPairedHost) {
-      return
-    }
-    const controller = new AbortController()
-    let revision = 0
-    let status: 'loading' | 'ready' | 'error' = 'loading'
-    const applyTrust = (trust: PersistedTrustedTopoHooks): void => {
-      revision += 1
-      status = 'ready'
-      setPairedTrustState({ hostId, trust, status: 'ready' })
-    }
-    const unsubscribe = subscribePairedHostTopoHookTrust(hostId, (trust) => {
-      if (!controller.signal.aborted) {
-        applyTrust(trust)
-      }
-    })
-    const loadTrust = (): void => {
-      const readRevision = revision
-      status = 'loading'
-      void readPairedHostTopoHookTrust(hostId, {
-        signal: controller.signal,
-        background: true
-      }).then(
-        (trust) => {
-          if (!controller.signal.aborted && revision === readRevision) {
-            applyTrust(trust ?? {})
-          }
-        },
-        () => {
-          if (!controller.signal.aborted && revision === readRevision) {
-            status = 'error'
-            setPairedTrustState({ hostId, trust: null, status: 'error' })
-          }
-        }
-      )
-    }
-    loadTrust()
-    const retryOnFocus = (): void => {
-      if (!controller.signal.aborted && status === 'error') {
-        loadTrust()
-      }
-    }
-    window.addEventListener('focus', retryOnFocus)
-    return () => {
-      controller.abort()
-      unsubscribe()
-      window.removeEventListener('focus', retryOnFocus)
-    }
-  }, [hostId, isPairedHost])
-  const repos = useAppStoreKey('repos')
-  const projectGroups = useAppStoreKey('projectGroups')
-  const repoTrust = useAppStoreEntry('trustedTopoHooks', repoId)
-  const pairedTrustLoading =
-    isPairedHost && (pairedTrustState.hostId !== hostId || pairedTrustState.status === 'loading')
-  const pairedTrustError =
-    isPairedHost && pairedTrustState.hostId === hostId && pairedTrustState.status === 'error'
-  // Why 'archive': folders require repo-wide trust for archive scripts, matching delete checks.
-  const isApproved = useMemo(() => {
-    const trustedTopoHooks: PersistedTrustedTopoHooks = isPairedHost
-      ? pairedTrustState.hostId === hostId && pairedTrustState.trust
-        ? pairedTrustState.trust
-        : {}
-      : repoTrust
-        ? { [repoId]: repoTrust }
-        : {}
-    const trustRepos = isPairedHost ? [...reposForPairedHookTrustHost(repos, hostId)] : repos
-    return isDesktopHookRepoTrusted(
-      { repos: trustRepos, projectGroups, trustedTopoHooks },
-      repoId,
-      'workspace',
-      'archive',
-      hostId
-    )
-  }, [repos, projectGroups, isPairedHost, pairedTrustState, repoTrust, repoId, hostId])
+  const {
+    isPairedHost,
+    pairedTrustLoading,
+    pairedTrustError,
+    isApproved,
+    hasPartialApproval,
+    refreshDesktopResidue
+  } = useTopoYamlApprovalState(repoId, hostId)
   const clearTopoHookTrustForRepo = appStoreActions.clearTopoHookTrustForRepo
+
+  if (!hasSharedScript && !isApproved && !hasPartialApproval) {
+    return null
+  }
 
   const title = t(
     'components.settings.RepositoryHooksSection.topoYamlApprovalTitle',
@@ -190,6 +113,26 @@ export function TopoYamlApprovalRow({
         }
       }
     )
+  }
+
+  const handleRevoke = (): void => {
+    if (!isPairedHost) {
+      clearTopoHookTrustForRepo(repoId, hostId)
+      return
+    }
+    abortRef.current?.abort()
+    const controller = new AbortController()
+    abortRef.current = controller
+    setPending(true)
+    void Promise.resolve(clearTopoHookTrustForRepo(repoId, hostId))
+      .catch(() => null)
+      .finally(() => {
+        refreshDesktopResidue()
+        if (abortRef.current === controller) {
+          abortRef.current = null
+          setPending(false)
+        }
+      })
   }
 
   return (
@@ -228,9 +171,16 @@ export function TopoYamlApprovalRow({
               <Badge variant="outline">
                 {t('auto.components.settings.RepositoryHooksSection.673a7fd10e', 'Checking...')}
               </Badge>
-            ) : pairedTrustError ? null : isApproved ? (
+            ) : pairedTrustError && !hasPartialApproval ? null : isApproved ? (
               <Badge variant="success">
                 {t('components.settings.RepositoryHooksSection.topoYamlApproved', 'Approved')}
+              </Badge>
+            ) : hasPartialApproval ? (
+              <Badge variant="warning">
+                {t(
+                  'components.settings.RepositoryHooksSection.topoYamlPartiallyApproved',
+                  'Partially approved'
+                )}
               </Badge>
             ) : (
               <Badge variant="warning">
@@ -243,34 +193,38 @@ export function TopoYamlApprovalRow({
           </div>
           <p className="text-xs text-muted-foreground">{description}</p>
         </div>
-        {isApproved ? (
-          <Button
-            type="button"
-            variant="ghost"
-            size="xs"
-            onClick={() => clearTopoHookTrustForRepo(repoId, hostId)}
-            aria-label={t(
-              'components.settings.RepositoryHooksSection.revokeTopoYamlApprovalAria',
-              'Revoke approval of topo.yaml scripts'
-            )}
-          >
-            {t('components.settings.RepositoryHooksSection.revokeTopoYamlApproval', 'Revoke')}
-          </Button>
-        ) : (
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            disabled={pending || pairedTrustLoading}
-            onClick={handleApprove}
-            aria-label={t(
-              'components.settings.RepositoryHooksSection.approveTopoYamlAria',
-              'Approve topo.yaml scripts'
-            )}
-          >
-            {t('components.settings.RepositoryHooksSection.approveTopoYaml', 'Approve')}
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {(isApproved || hasPartialApproval) && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="xs"
+              disabled={pending || pairedTrustLoading}
+              onClick={handleRevoke}
+              aria-label={t(
+                'components.settings.RepositoryHooksSection.revokeTopoYamlApprovalAria',
+                'Revoke approval of topo.yaml scripts'
+              )}
+            >
+              {t('components.settings.RepositoryHooksSection.revokeTopoYamlApproval', 'Revoke')}
+            </Button>
+          )}
+          {!isApproved && hasSharedScript && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={pending || pairedTrustLoading}
+              onClick={handleApprove}
+              aria-label={t(
+                'components.settings.RepositoryHooksSection.approveTopoYamlAria',
+                'Approve topo.yaml scripts'
+              )}
+            >
+              {t('components.settings.RepositoryHooksSection.approveTopoYaml', 'Approve')}
+            </Button>
+          )}
+        </div>
       </div>
     </SearchableSetting>
   )

@@ -233,8 +233,9 @@ function runSshChannelPrecheck(args: {
   precheck: AutomationPrecheck
   channel: ClientChannel
   startedAt: number
+  signal?: AbortSignal
 }): Promise<AutomationPrecheckResult> {
-  const { precheck, channel, startedAt } = args
+  const { precheck, channel, startedAt, signal } = args
   const timeoutMs = precheck.timeoutSeconds * 1000
   return new Promise((resolve) => {
     const stdout = createOutputSink(MAX_PRECHECK_OUTPUT_BYTES, 'tail')
@@ -242,17 +243,14 @@ function runSshChannelPrecheck(args: {
     let exitCode: number | null = null
     let timedOut = false
     let settled = false
-    let timeout: ReturnType<typeof setTimeout> | null = null
 
     const settle = (exitCode: number | null, error: string | null): void => {
       if (settled) {
         return
       }
       settled = true
-      if (timeout) {
-        clearTimeout(timeout)
-        timeout = null
-      }
+      clearTimeout(timeout)
+      signal?.removeEventListener('abort', onAbort)
       resolve(
         createPrecheckResult({
           precheck,
@@ -266,14 +264,16 @@ function runSshChannelPrecheck(args: {
       )
     }
 
-    timeout = setTimeout(() => {
+    const onAbort = (): void => {
+      settle(null, errorMessage(signal?.reason))
+      channel.close()
+    }
+    const timeout = setTimeout(() => {
       timedOut = true
       channel.close()
     }, timeoutMs)
 
-    const fail = (error: Error): void => {
-      settle(null, error.message)
-    }
+    const fail = (error: Error): void => settle(null, error.message)
     channel.on('error', fail)
     channel.stderr.on('error', fail)
     channel.on('data', stdout.write)
@@ -287,12 +287,18 @@ function runSshChannelPrecheck(args: {
       }
       settle(exitCode, timedOut ? `Precheck timed out after ${precheck.timeoutSeconds}s.` : null)
     })
+    if (signal?.aborted) {
+      onAbort()
+    } else {
+      signal?.addEventListener('abort', onAbort, { once: true })
+    }
   })
 }
 
 async function runSshPrecheck(
   precheck: AutomationPrecheck,
-  target: Extract<AutomationPrecheckExecutionTarget, { type: 'ssh' }>
+  target: Extract<AutomationPrecheckExecutionTarget, { type: 'ssh' }>,
+  signal?: AbortSignal
 ): Promise<AutomationPrecheckResult> {
   const startedAt = Date.now()
   const manager = getSshConnectionManager()
@@ -303,8 +309,8 @@ async function runSshPrecheck(
   try {
     // Why: `cd && cmd` would still run `||`, `;` and later lines in $HOME when cd fails.
     const remoteCommand = `cd ${quotePosixShell(target.cwd)} || exit\n${precheck.command}`
-    const channel = await connection.execWithClosedStdin(remoteCommand)
-    return await runSshChannelPrecheck({ precheck, channel, startedAt })
+    const channel = await connection.execWithClosedStdin(remoteCommand, { signal })
+    return await runSshChannelPrecheck({ precheck, channel, startedAt, signal })
   } catch (error) {
     return failedPrecheckResult(precheck, startedAt, errorMessage(error))
   }
@@ -313,9 +319,10 @@ async function runSshPrecheck(
 export async function runAutomationPrecheck(args: {
   precheck: AutomationPrecheck
   target: AutomationPrecheckExecutionTarget
+  signal?: AbortSignal
 }): Promise<AutomationPrecheckResult> {
   if (args.target.type === 'ssh') {
-    return await runSshPrecheck(args.precheck, args.target)
+    return await runSshPrecheck(args.precheck, args.target, args.signal)
   }
   return await runLocalPrecheck(args.precheck, args.target)
 }

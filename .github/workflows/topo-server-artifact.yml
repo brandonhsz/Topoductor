@@ -162,7 +162,11 @@ jobs:
                 mkdir -p /tmp/runtime
                 tar -xzf /artifacts/topo-server-linux-${{ matrix.arch }}.tar.gz -C /tmp/runtime --strip-components=1
                 if [ -x /tmp/runtime/topod/topod ] && [ ! -d /tmp/runtime/runtimes ]; then
-                  BUN_BE_BUN=1 /tmp/runtime/topod/topod /smoke/smoke-topod-server-artifact.mjs --archive /artifacts/topo-server-linux-${{ matrix.arch }}.tar.gz
+                  if [ "$(cat /tmp/runtime/topod/.aot 2>/dev/null)" = "1" ]; then
+                    /tmp/runtime/topod/topod --orca-internal-child run-script /smoke/smoke-topod-server-artifact.mjs --archive /artifacts/topo-server-linux-${{ matrix.arch }}.tar.gz
+                  else
+                    BUN_BE_BUN=1 /tmp/runtime/topod/topod /smoke/smoke-topod-server-artifact.mjs --archive /artifacts/topo-server-linux-${{ matrix.arch }}.tar.gz
+                  fi
                 else
                   /tmp/runtime/runtimes/node-*/bin/node /smoke/smoke-topod-server-artifact.mjs --archive /artifacts/topo-server-linux-${{ matrix.arch }}.tar.gz
                 fi

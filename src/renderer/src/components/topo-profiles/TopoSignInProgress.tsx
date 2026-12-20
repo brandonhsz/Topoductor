@@ -1,5 +1,6 @@
 import { Loader2 } from 'lucide-react'
 import { toast } from 'sonner'
+import { CopyTextButton } from '@/components/clipboard/CopyTextButton'
 import { Button } from '../ui/button'
 import { translate } from '@/i18n/i18n'
 import { useTranslate } from '@/i18n/use-translate'
@@ -8,16 +9,11 @@ import { cn } from '@/lib/class-names'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 
-async function copySignInLink(link: string): Promise<void> {
-  try {
-    await window.api.ui.writeClipboardText(link)
-    toast.success(translate('auto.components.TopoSignInProgress.copied', 'Sign-in link copied'))
-  } catch (error) {
-    console.warn('Could not copy the Topo sign-in link:', error)
-    toast.error(
-      translate('auto.components.TopoSignInProgress.copyFailed', 'Could not copy the link.')
-    )
-  }
+function showCopyError(error: unknown): void {
+  console.warn('Could not copy the Topo sign-in link:', error)
+  toast.error(
+    translate('auto.components.TopoSignInProgress.copyFailed', 'Could not copy the link.')
+  )
 }
 
 export function TopoSignInButton({
@@ -86,9 +82,13 @@ export function TopoSignInWaitNotice({
         {t('auto.components.TopoSignInProgress.waiting', 'Waiting for sign-in in your browser')}
       </span>
       <span aria-hidden>·</span>
-      <Button type="button" variant="link" size="xs" onClick={() => void copySignInLink(link)}>
-        {t('auto.components.TopoSignInProgress.copyLink', 'Copy sign-in link')}
-      </Button>
+      <CopyTextButton
+        variant="link"
+        showLabel
+        text={link}
+        label={t('auto.components.TopoSignInProgress.copyLink', 'Copy sign-in link')}
+        onCopyError={showCopyError}
+      />
       <span aria-hidden>·</span>
       <Button
         type="button"

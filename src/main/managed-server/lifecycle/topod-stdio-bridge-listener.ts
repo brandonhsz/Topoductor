@@ -55,7 +55,8 @@ export async function listenTopodStdioBridge(
     let opened: Awaited<ReturnType<TopodStdioBridgeChannelFactory>>
     try {
       opened = await openChannel()
-    } catch {
+    } catch (error) {
+      console.warn(`[ssh] topo stdio bridge channel open failed for ${options.connectionId}`, error)
       socket.destroy()
       release()
       return
@@ -63,12 +64,15 @@ export async function listenTopodStdioBridge(
     const { channel, mode } = opened
     channel.once('close', release)
     if (closed || socket.destroyed) {
-      closeChannel(channel)
+      if (!closed) {
+        console.warn(`[ssh] topo stdio bridge closed before piping for ${options.connectionId}`)
+      }
+      discardChannel(channel)
       return
     }
     channels.add(channel)
     channel.once('close', () => channels.delete(channel))
-    pipeSocketThroughBridge(socket, channel, mode)
+    pipeSocketThroughBridge(socket, channel, mode, options.connectionId)
   }
 
   // Why noDelay: bridged topod RPC carries keystroke echo; Nagle would hold small writes behind an unacked segment.
@@ -77,7 +81,12 @@ export async function listenTopodStdioBridge(
     socket.on('error', () => socket.destroy())
     const entry = {
       socket,
-      timer: setTimeout(() => socket.destroy(), TOPOD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS)
+      timer: setTimeout(() => {
+        console.warn(
+          `[ssh] topo stdio bridge socket for ${options.connectionId} timed out waiting for a channel`
+        )
+        socket.destroy()
+      }, TOPOD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS)
     }
     socket.on('close', () => {
       sockets.delete(socket)
@@ -112,7 +121,7 @@ export async function listenTopodStdioBridge(
       clearTimeout(timer)
     }
     for (const channel of channels) {
-      closeChannel(channel)
+      discardChannel(channel)
     }
     for (const socket of sockets) {
       socket.destroy()
@@ -125,17 +134,20 @@ export async function listenTopodStdioBridge(
 function pipeSocketThroughBridge(
   socket: Socket,
   channel: RemoteCommandChannel,
-  mode: TopodStdioBridgeMode
+  mode: TopodStdioBridgeMode,
+  connectionId: string
 ): void {
   const decoder = new TopodStdioBridgeDecoder(mode)
   // Refused dials close only their socket, matching forwarding-channel refusal.
   decoder.once('signal', (signal: TopodStdioBridgeSignal) => {
     if (signal !== 'ready') {
+      console.warn(`[ssh] topo stdio bridge refused by host for ${connectionId}: ${signal}`)
       socket.destroy()
       closeChannel(channel)
     }
   })
-  decoder.on('error', () => {
+  decoder.on('error', (error) => {
+    console.warn(`[ssh] topo stdio bridge decoder error for ${connectionId}`, error)
     socket.destroy()
     closeChannel(channel)
   })
@@ -146,13 +158,24 @@ function pipeSocketThroughBridge(
     socket.pipe(channel)
   }
   channel.stderr.resume()
-  channel.on('error', () => socket.destroy())
+  channel.on('error', (error) => {
+    console.warn(`[ssh] topo stdio bridge channel error for ${connectionId}`, error)
+    socket.destroy()
+  })
   channel.on('close', () => {
     if (!socket.writableEnded) {
       socket.destroy()
     }
   })
-  socket.on('close', () => closeChannel(channel))
+  socket.on('close', () => discardChannel(channel))
+}
+
+// ssh2 withholds 'close' until 'end'; unpipe first so pipe backpressure cannot re-pause the drain.
+function discardChannel(channel: RemoteCommandChannel): void {
+  channel.unpipe()
+  channel.resume()
+  channel.stderr.resume()
+  closeChannel(channel)
 }
 
 function closeChannel(channel: RemoteCommandChannel): void {

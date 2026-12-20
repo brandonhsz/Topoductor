@@ -30,10 +30,6 @@ import {
 } from '../../../../../shared/rpc-contract/client-ui/client-ui-params'
 import { UiMutateTopoHookTrust } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import { UiSetWorkspaceNotificationMuted } from '../../../../../shared/rpc-contract/client-ui/client-ui-notification-mute-params'
-import {
-  withTopoHookRepoAlwaysTrusted,
-  withTopoHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
 // Keep schema/PersistedUIState parity assertions in the typecheck graph so drift fails before reaching paired clients.
 
 import { TerminalQuickCommandsUpdate } from '../../../../../shared/rpc-contract/terminal/terminal-quick-command-params'
@@ -224,7 +220,7 @@ export const CLIENT_UI_METHODS = [
     share: 'not-shared',
     params: UiUpdate,
     // Keep pairing-local keys in the strict schema for older clients, then strip them here instead of rejecting their whole payload.
-    handler: (params, context) => {
+    handler: async (params, context) => {
       if (params.trustedTopoHooks !== undefined && (context.plugin || !isPersonCaller(context))) {
         throw new InvalidArgumentError('Only a person can change topo.yaml hook trust.')
       }
@@ -240,7 +236,11 @@ export const CLIENT_UI_METHODS = [
         ...(isWorkspaceHostScope(workspaceHostScope) ? { workspaceHostScope } : {}),
         ...ownPhoneFilter
       } as Partial<PersistedUIState>
-      return { ui: uiForCaller(context.runtime.updateUIState(updates), context) }
+      const persisted =
+        updates.trustedTopoHooks !== undefined
+          ? await context.runtime.updateUIStateWithHookTrust(updates)
+          : context.runtime.updateUIState(updates)
+      return { ui: uiForCaller(persisted, context) }
     }
   }),
   defineMethod({
@@ -248,23 +248,11 @@ export const CLIENT_UI_METHODS = [
     permission: 'settings-write',
     share: 'not-shared',
     params: UiMutateTopoHookTrust,
-    handler: (params, context) => {
+    handler: async (params, context) => {
       if (context.plugin || !isPersonCaller(context)) {
         throw new InvalidArgumentError('Only a person can change topo.yaml hook trust.')
       }
-      const current = context.runtime.getUIState().trustedTopoHooks ?? {}
-      let next = current
-      if (params.action === 'confirm') {
-        next = withTopoHookScriptConfirmed(current, params.repoId, params.kind, params.contentHash)
-      } else if (params.action === 'alwaysTrust') {
-        next = withTopoHookRepoAlwaysTrusted(current, params.repoId)
-      } else if (params.repoId in current) {
-        next = Object.fromEntries(Object.entries(current).filter(([id]) => id !== params.repoId))
-      }
-      const persisted =
-        next === current
-          ? context.runtime.getUIState()
-          : context.runtime.updateUIState({ trustedTopoHooks: next })
+      const persisted = await context.runtime.mutateTopoHookTrust(params)
       return { ui: uiForCaller(persisted, context) }
     }
   }),

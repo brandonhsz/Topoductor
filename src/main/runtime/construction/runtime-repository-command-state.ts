@@ -83,6 +83,7 @@ export abstract class TopoRuntimeWithRepositoryCommands extends TopoRuntimeWithF
         return
       }
       store.setWorktreeMeta(target, { pushTarget })
+      this.invalidateResolvedWorktreeCache()
     },
     ...createBranchSwitchHost({
       getStore: () => this.store,
