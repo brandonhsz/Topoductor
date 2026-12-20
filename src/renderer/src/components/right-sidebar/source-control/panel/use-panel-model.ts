@@ -33,7 +33,20 @@ export function resolveDivergedTwinsNextStep(args: {
   branchName: string
   pushTarget: GitPushTarget | undefined
   statusHead: string | null | undefined
-}): DivergedTwinsNextStep | undefined {
+  topoRebaseApplies: boolean
+}): { nextStep: DivergedTwinsNextStep | undefined; suppressPullAfterRebase: boolean } {
+  const step = resolveTwinsStep(args)
+  return {
+    // Twins without a proven Topo rewrite (e.g. the tip moved since) fall back to Pull.
+    suppressPullAfterRebase: args.topoRebaseApplies && step !== 'pull',
+    // pull.ff=only makes Pull refuse the twin merge, so there is no Pull step to offer.
+    nextStep: step === 'pull' && args.remoteStatus?.pullFastForwardOnly ? undefined : step
+  }
+}
+
+function resolveTwinsStep(
+  args: Omit<Parameters<typeof resolveDivergedTwinsNextStep>[0], 'topoRebaseApplies'>
+): DivergedTwinsNextStep | undefined {
   if (args.conflictOperation !== 'unknown' || !hasUpstreamPatchIdCollision(args.remoteStatus)) {
     return undefined
   }
@@ -112,16 +125,17 @@ export function useSourceControlPanelModel() {
     topoRebase: foundation.topoRebase,
     remoteStatus
   })
-  const divergedTwinsNextStep = resolveDivergedTwinsNextStep({
-    conflictOperation,
-    remoteStatus: remoteStatusForActions,
-    topoRebase: foundation.topoRebase,
-    branchName,
-    pushTarget: activeWorktree?.pushTarget,
-    statusHead: activeGitStatusHead
-  })
-  // Twins without a proven Topo rewrite (e.g. the tip moved since) fall back to Pull.
-  const suppressPullAfterRebase = topoRebaseApplies && divergedTwinsNextStep !== 'pull'
+  const { nextStep: divergedTwinsNextStep, suppressPullAfterRebase } = resolveDivergedTwinsNextStep(
+    {
+      conflictOperation,
+      remoteStatus: remoteStatusForActions,
+      topoRebase: foundation.topoRebase,
+      branchName,
+      pushTarget: activeWorktree?.pushTarget,
+      statusHead: activeGitStatusHead,
+      topoRebaseApplies
+    }
+  )
   const {
     handleAbortMerge,
     handleAbortRebase,

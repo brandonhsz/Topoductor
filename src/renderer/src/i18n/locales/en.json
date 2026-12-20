@@ -919,7 +919,8 @@
     "import": {
       "unavailableInWeb": "Browser data import is unavailable in the web client.",
       "menuItem": "Import browser data…",
-      "fileImported": "Imported {{count}} cookies from file.",
+      "fileImported_one": "Imported {{count}} cookie from file.",
+      "fileImported_other": "Imported {{count}} cookies from file.",
       "category": {
         "passwords": "Saved passwords",
         "cookies": "Cookies",
@@ -1183,7 +1184,8 @@
         "antigravityApiKey": "Antigravity names chats from the first message, billed to your Gemini API key.",
         "antigravityAgentPlatform": "Antigravity names chats from the first message, billed to your Google Cloud project.",
         "antigravityGoogle": "Antigravity names chats from the first message using your Google account’s Antigravity quota.",
-        "followsThisComputer": "{{host}} uses this computer’s setting. Select this computer in the Host menu to edit it."
+        "followsThisComputer": "{{host}} uses this computer’s setting. Select this computer in the Host menu to edit it.",
+        "antigravityRemoteHost": "Antigravity names chats from the first message using {{host}}’s Antigravity account."
       },
       "providers": {
         "title": "Providers",
@@ -21549,9 +21551,10 @@
             "3ccd29d771": "Switched to {{value0}} profile",
             "569bce8eb1": "Create",
             "bf648471c5": "Creating…",
-            "53bbe3dab4": "Imported {{value0}} cookies from file.",
-            "c5f0e4d3b2a1": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
-            "d6a1f5e4c3b2": "Imported {{value0}} cookies from {{value1}}.",
+            "c5f0e4d3b2a1_one": "Imported {{value0}} cookie from {{value1}} ({{value2}}).",
+            "c5f0e4d3b2a1_other": "Imported {{value0}} cookies from {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2_one": "Imported {{value0}} cookie from {{value1}}.",
+            "d6a1f5e4c3b2_other": "Imported {{value0}} cookies from {{value1}}.",
             "zoom": "Zoom",
             "zoomOut": "Zoom out",
             "zoomIn": "Zoom in",
@@ -24383,6 +24386,18 @@
         "serverBusyRetryingIn": "Server busy · retrying in {{duration}}",
         "serverBusyRetryingAttempts": "Server busy · retrying ({{attempt}}/{{maxAttempts}})",
         "serverBusyRetrying": "Server busy · retrying",
+        "connectionProblemRetryingInAttempts": "Connection problem · retrying in {{duration}} ({{attempt}}/{{maxAttempts}})",
+        "connectionProblemRetryingIn": "Connection problem · retrying in {{duration}}",
+        "connectionProblemRetryingAttempts": "Connection problem · retrying ({{attempt}}/{{maxAttempts}})",
+        "connectionProblemRetrying": "Connection problem · retrying",
+        "temporaryErrorRetryingInAttempts": "Temporary error · retrying in {{duration}} ({{attempt}}/{{maxAttempts}})",
+        "temporaryErrorRetryingIn": "Temporary error · retrying in {{duration}}",
+        "temporaryErrorRetryingAttempts": "Temporary error · retrying ({{attempt}}/{{maxAttempts}})",
+        "temporaryErrorRetrying": "Temporary error · retrying",
+        "temporaryErrorWithHttpStatusRetryingInAttempts": "Temporary error · retrying in {{duration}} ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+        "temporaryErrorWithHttpStatusRetryingIn": "Temporary error · retrying in {{duration}} (HTTP {{httpStatus}})",
+        "temporaryErrorWithHttpStatusRetryingAttempts": "Temporary error · retrying ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+        "temporaryErrorWithHttpStatusRetrying": "Temporary error · retrying (HTTP {{httpStatus}})",
         "switchingAccounts": "{{agent}} hit its usage limit · switching accounts…"
       },
       "backgroundTasks": {
@@ -30478,11 +30493,14 @@
       "move": "Move to {{distro}} host…",
       "remove": "Remove from Topo…",
       "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
-      "folderTurnOnWhy": "Topo no longer opens WSL folders from Windows. Turn on WSL hosts, then move these folder workspaces to the {{distro}} host to keep using them, or remove them from Topo. Your files stay where they are.",
-      "turnOnWhy": "Topo no longer opens WSL projects from Windows. Turn on WSL hosts, then move this project to the {{distro}} host to keep using it, or remove it from Topo. Your files stay where they are.",
+      "folderRestartWhy": "WSL hosts are off. Restart Topo to open these folder workspaces from Windows again, or remove them from Topo. Your files stay where they are.",
+      "restartWhy": "WSL hosts are off. Restart Topo to open this project from Windows again, or remove it from Topo. Your files stay where they are.",
       "folderWsl1": "{{distro}} uses WSL 1, which can’t run a Topo host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Topo.",
       "folderPausedWhy": "Topo no longer opens WSL folders from Windows, and moves to WSL hosts are paused for now. You can remove these folder workspaces from Topo. Your files stay where they are.",
-      "pausedWhy": "Topo no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from Topo. Your files stay where they are."
+      "pausedWhy": "Topo no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from Topo. Your files stay where they are.",
+      "wayBack": "To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Topo.",
+      "restart": "Restart Topo",
+      "openSettings": "Open WSL hosts settings"
     },
     "undo": {
       "spawnFenced": "This project is moving back to this computer; its terminals start here."
@@ -36500,7 +36518,8 @@
     "updateFailedFallback": "Update failed.",
     "machinesCount": "{{count}} machines",
     "retryFailedCount": "Retry failed ({{count}})",
-    "updateAllCount": "Update all ({{count}})"
+    "updateAllCount": "Update all ({{count}})",
+    "updateAvailable": "Update available"
   },
   "backgroundWorkerPaused": {
     "title": "Some background work paused after crashing repeatedly",

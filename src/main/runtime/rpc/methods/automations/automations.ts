@@ -1,7 +1,7 @@
 import '../../../../../shared/remote-runtime/protocol/protocol-version'
 import { AUTOMATION_OWNER_FENCING_RUNTIME_CAPABILITY } from '../../../../../shared/automations/automation-runtime-capabilities'
 import { clientRun, clientRunsPage } from './automation-run-client-projection'
-import { AutomationRunApprove } from '../../../../../shared/rpc-contract/automations/automation-run-control-params'
+import { AUTOMATION_RUN_CONTROL_METHODS } from './automation-run-control-methods'
 import type { AutomationOwnerPrecondition } from '../../../../../shared/automations/ownership/automation-owner-precondition'
 import { remoteRpcContentBudget } from '../../../../../shared/remote-runtime/rpc/remote-rpc-content-budget'
 import { defineMethod, type RpcContext, InvalidArgumentError } from '../../core'
@@ -29,6 +29,13 @@ import {
   withCallerHome
 } from './runs-in-caller-chat'
 import { firedWaits, triggerOmissions } from './automation-trigger-omissions'
+import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
+import {
+  assertWslMoveAutomationRunsHere,
+  withoutWslMoveHostHeldAutomations
+} from '../../../../persistence/moving-wsl-projects/quiescence/wsl-move-host-held-automations'
+
+const userDataPath = (): string => getAppEnvironment().getPath('userData')
 
 function mutationOwner(
   id: string,
@@ -70,7 +77,11 @@ export const AUTOMATION_METHODS = [
     params: AutomationList,
     // The projection retains `automations`, so old clients ignore the added owner metadata.
     handler: async (params, context) => {
-      const listed = context.runtime.listAutomationsForScope(params)
+      // User-facing only: internal sweeps read the unfiltered list.
+      const listed = withoutWslMoveHostHeldAutomations(
+        context.runtime.listAutomationsForScope(params),
+        userDataPath
+      )
       const fired = firedWaits(context.runtime, listed.automations)
       return {
         ...listed,
@@ -182,6 +193,7 @@ export const AUTOMATION_METHODS = [
     params: AutomationRunNow,
     handler: async (params, context) => {
       const caller = chatOfCaller(params.callerSessionId, context)
+      assertWslMoveAutomationRunsHere(context.runtime.showAutomation(params.id), userDataPath)
       return {
         run: clientRun(
           await context.runtime.runAutomationNow(
@@ -194,42 +206,7 @@ export const AUTOMATION_METHODS = [
       }
     }
   }),
-  defineMethod({
-    name: 'automation.runResume',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: AutomationRunCancel,
-    handler: async (params, { runtime }) => ({
-      run: await runtime.resumeAutomationRun(
-        params.automationId,
-        params.runId,
-        params.expectedOwner
-      )
-    })
-  }),
-  defineMethod({
-    name: 'automation.runCancel',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: AutomationRunCancel,
-    handler: async (params, { runtime }) => ({
-      run: await runtime.stopAutomationRun(params.automationId, params.runId, params.expectedOwner)
-    })
-  }),
-  defineMethod({
-    name: 'automation.runApprove',
-    permission: 'workspace',
-    share: 'not-shared',
-    params: AutomationRunApprove,
-    handler: async (params, { runtime }) => ({
-      run: await runtime.approveAutomationRun(
-        params.automationId,
-        params.runId,
-        params.choice,
-        params.expectedOwner
-      )
-    })
-  }),
+  ...AUTOMATION_RUN_CONTROL_METHODS,
   defineMethod({
     name: 'automation.cancelRun',
     permission: 'workspace',

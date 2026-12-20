@@ -102,7 +102,8 @@
         "antigravityApiKey": "Antigravity nombra los chats a partir del primer mensaje, con cargo a tu clave de API de Gemini.",
         "antigravityAgentPlatform": "Antigravity nombra los chats a partir del primer mensaje, con cargo a tu proyecto de Google Cloud.",
         "antigravityGoogle": "Antigravity nombra los chats a partir del primer mensaje usando la cuota de Antigravity de tu cuenta de Google.",
-        "followsThisComputer": "{{host}} usa la configuración de este equipo. Selecciona este equipo en el menú Host para editarla."
+        "followsThisComputer": "{{host}} usa la configuración de este equipo. Selecciona este equipo en el menú Host para editarla.",
+        "antigravityRemoteHost": "Antigravity nombra los chats a partir del primer mensaje usando la cuenta de Antigravity de {{host}}."
       },
       "providers": {
         "title": "Proveedores",
@@ -3824,6 +3825,9 @@
           "antigravityNoQuotaReportedExit": "El uso de Antigravity no está disponible. Antigravity CLI no informó ninguna cuota (código de salida {{code}}).",
           "antigravitySignedOut": "El uso de Antigravity no está disponible. Inicia sesión con `agy` para informar la cuota de esta cuenta.",
           "antigravityRefreshCancelled": "Se canceló la actualización del uso de Antigravity.",
+          "antigravityCliTooOld": "El uso de Antigravity requiere agy {{minVersion}} o posterior (versión detectada: {{detectedVersion}}). Actualiza la CLI de agy para mostrar la cuota en la barra de estado.",
+          "antigravityCliVersionUnreadable": "El uso de Antigravity no está disponible porque no se pudo leer la versión de la CLI de agy. Actualiza agy a {{minVersion}} o posterior.",
+          "antigravityUnifiedSessionCliTooOld": "El uso de Antigravity requiere agy {{minVersion}} o posterior para la sesión unificada activa (versión detectada: {{detectedVersion}}). Ejecuta `agy update` para mostrar la cuota exacta.",
           "zcodeAccountChanged": "La cuenta de ZCode Coding Plan cambió durante la actualización"
         }
       },
@@ -5098,7 +5102,11 @@
         },
         "jiraSiteLabel": "Sitio de Jira",
         "gitlabSearchIssues": "Buscar issues de GitLab o #123",
-        "gitlabSearchMrs": "Buscar merge requests de GitLab"
+        "gitlabSearchMrs": "Buscar merge requests de GitLab",
+        "blockedBadge": "Bloqueado",
+        "blockedByOpenIssues_one": "Bloqueado por {{count}} issue abierto",
+        "blockedByOpenIssues_other": "Bloqueado por {{count}} issues abiertos",
+        "blockedByOpenIssues_many": "Bloqueado por {{count}} issues abiertos"
       },
       "Terminal": {
         "73768427cf": "Cerrar",
@@ -6382,7 +6390,12 @@
             "7c129b08ff": "Cargando host…"
           },
           "nativeChatCliFork": {
-            "cannotOpenInCli": "Esta sesión no se puede abrir en la CLI."
+            "cannotOpenInCli": "Esta sesión no se puede abrir en la CLI.",
+            "queuedPromptsTitle": "Los prompts en cola no se trasladarán al terminal",
+            "queuedPromptsDescription_one": "Este chat tiene {{count}} prompt en cola. Las sesiones de terminal no pueden trasladar la cola de prompts de Topo: se queda en el chat y aún puede ejecutarse allí.",
+            "queuedPromptsDescription_other": "Este chat tiene {{count}} prompts en cola. Las sesiones de terminal no pueden trasladar la cola de prompts de Topo: se quedan en el chat y aún pueden ejecutarse allí.",
+            "queuedPromptsUnknownDescription": "Topo no pudo comprobar si este chat tiene prompts en cola. Las sesiones de terminal no pueden trasladar la cola de prompts de Topo: los que haya en cola se quedan en el chat y aún pueden ejecutarse allí.",
+            "queuedPromptsDescription_many": "Este chat tiene {{count}} prompts en cola. Las sesiones de terminal no pueden trasladar la cola de prompts de Topo: se quedan en el chat y aún pueden ejecutarse allí."
           },
           "tabCreateEntry": {
             "fileNotFound": "Archivo no encontrado: {{path}}",
@@ -16492,6 +16505,7 @@
             "createPrIntentPushing": "Haciendo push de commits…",
             "createPrIntentFastForwarding": "Actualizando rama…",
             "createPrIntentRemoteFailed": "No se pudo actualizar la rama remota. Vuelve a intentar Crear PR.",
+            "createPrIntentAutostashConflict": "Tus cambios sin commit entran en conflicto con la rama actualizada. Resuelve los conflictos y vuelve a intentar Crear PR.",
             "createPrIntentGeneratingDetails": "Generando detalles de revisión…",
             "createPrIntentBranchChangedDuringDetails": "La rama cambió mientras se generaban los detalles de la revisión. Vuelve a intentar Crear PR.",
             "createPrIntentCreatingReview": "Creando revisión…",
@@ -16631,7 +16645,10 @@
             "operationAbortConfirm": "Vuelve a seleccionar para abortar",
             "operationRunChangedTitle": "No se abortó nada",
             "operationRunChangedDescription": "La operación cambió después de elegir Abortar. Revisa su estado actual e inténtalo de nuevo.",
-            "operationRunUnknown": "No se puede saber qué ejecución está en pausa, así que Abortar no está disponible aquí. Actualiza el control de código fuente o abórtala en una terminal."
+            "operationRunUnknown": "No se puede saber qué ejecución está en pausa, así que Abortar no está disponible aquí. Actualiza el control de código fuente o abórtala en una terminal.",
+            "generateCommitFailed": "Error al generar el mensaje de commit",
+            "loadCommitsFailed": "Error al cargar los commits",
+            "pullAutostashConflict": "Pull completado. Tus cambios sin commit no se pudieron volver a aplicar limpiamente; están guardados en el stash."
           },
           "SourceControlAgentActionDialog": {
             "8e856842d1": "No se pudo iniciar el agente seleccionado.",
@@ -19804,6 +19821,9 @@
           "cloudLimitReached": "Dictado detenido al llegar al límite de 10 minutos en la nube.",
           "retryUnmatched": "Al reintentar no se pudo saber qué palabras ya estaban escritas, así que se insertaron todas."
         },
+        "queued-send": {
+          "canceled": "Envío cancelado porque saliste del borrador. Tu texto sigue guardado como borrador."
+        },
         "dictation-transcript-delivery": {
           "copiedAfterFailedInsert": "No se pudo insertar el dictado, así que se copió al portapapeles.",
           "copiedWithoutTarget": "No había ningún campo de texto enfocado, así que el dictado se copió al portapapeles.",
@@ -20232,11 +20252,14 @@
             "3ccd29d771": "Cambiado al perfil {{value0}}",
             "569bce8eb1": "Crear",
             "bf648471c5": "Creando…",
-            "53bbe3dab4": "Se importaron {{value0}} cookies del archivo.",
-            "c5f0e4d3b2a1": "Se importaron {{value0}} cookies de {{value1}} ({{value2}}).",
-            "d6a1f5e4c3b2": "Se importaron {{value0}} cookies de {{value1}}.",
             "appearanceMatchTopo": "Coincidir con Topo",
-            "56f94f4ffa": "Desde archivo…"
+            "56f94f4ffa": "Desde archivo…",
+            "c5f0e4d3b2a1_one": "Se importó {{value0}} cookie de {{value1}} ({{value2}}).",
+            "c5f0e4d3b2a1_many": "Se importaron {{value0}} cookies de {{value1}} ({{value2}}).",
+            "c5f0e4d3b2a1_other": "Se importaron {{value0}} cookies de {{value1}} ({{value2}}).",
+            "d6a1f5e4c3b2_one": "Se importó {{value0}} cookie de {{value1}}.",
+            "d6a1f5e4c3b2_many": "Se importaron {{value0}} cookies de {{value1}}.",
+            "d6a1f5e4c3b2_other": "Se importaron {{value0}} cookies de {{value1}}."
           },
           "GrabConfirmationSheet": {
             "314a0aaa5b": "Adjuntar a IA",
@@ -21741,6 +21764,14 @@
         "dismiss": "Entendido"
       },
       "LinuxPackageInstallRecoveryCard": {
+        "title": "Instalar la actualización manualmente",
+        "body": "Sal de Topo y ejecuta el comando en un terminal.",
+        "bodyCommandUnavailable": "Sal de Topo e instala el paquete.",
+        "copyCommand": "Copiar comando",
+        "showPackage": "Mostrar paquete",
+        "download": "Descargar",
+        "downloadManually": "Descargar manualmente",
+        "checking": "Comprobando...",
         "53c4b8e148": "Ningún agente de autenticación utilizable respondió a la solicitud de instalación con privilegios.",
         "aa57fa4f80": "Comando copiado. Cierra Topo, ejecútalo en un terminal del sistema para instalar {{value0}} y vuelve a abrir Topo.",
         "b7e7c5bc95": "Topo comprueba el archivo descargado con los metadatos de la versión en el momento en que crea este comando. El paquete del sistema en sí no tiene verificación de firma, y Topo no puede responder por el archivo después de ese punto."
@@ -22706,6 +22737,11 @@
         "noOtherChats": "No hay otros chats",
         "retryChats": "Reintentar",
         "uploadStalled": "La subida se detuvo — comprueba tu conexión e inténtalo de nuevo",
+        "uploadTooLarge": "{{name}} es demasiado grande (máx. {{limit}})",
+        "uploadMissing": "No se encuentra {{name}}",
+        "uploadUnreadable": "No se puede leer {{name}}",
+        "uploadOldHost": "{{host}} no puede recibir archivos. Actualiza Topo en ese host.",
+        "uploadMoreNotAttached": "{{count}} archivos más no se adjuntaron",
         "mcpSkillConnecting": "Conectando… sus habilidades aparecerán cuando esté listo.",
         "mcpSkillNeedsSignIn": "Requiere iniciar sesión. Inicia sesión desde /mcp para usar sus habilidades.",
         "mcpSkillSignInNotShared": "El chat no puede consultar las habilidades de este servidor: Claude Code gestiona su inicio de sesión.",
@@ -22884,6 +22920,18 @@
         "serverBusyRetryingIn": "Servidor ocupado · reintentando en {{duration}}",
         "serverBusyRetryingAttempts": "Servidor ocupado · reintentando ({{attempt}}/{{maxAttempts}})",
         "serverBusyRetrying": "Servidor ocupado · reintentando",
+        "connectionProblemRetryingInAttempts": "Problema de conexión · reintentando en {{duration}} ({{attempt}}/{{maxAttempts}})",
+        "connectionProblemRetryingIn": "Problema de conexión · reintentando en {{duration}}",
+        "connectionProblemRetryingAttempts": "Problema de conexión · reintentando ({{attempt}}/{{maxAttempts}})",
+        "connectionProblemRetrying": "Problema de conexión · reintentando",
+        "temporaryErrorRetryingInAttempts": "Error temporal · reintentando en {{duration}} ({{attempt}}/{{maxAttempts}})",
+        "temporaryErrorRetryingIn": "Error temporal · reintentando en {{duration}}",
+        "temporaryErrorRetryingAttempts": "Error temporal · reintentando ({{attempt}}/{{maxAttempts}})",
+        "temporaryErrorRetrying": "Error temporal · reintentando",
+        "temporaryErrorWithHttpStatusRetryingInAttempts": "Error temporal · reintentando en {{duration}} ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+        "temporaryErrorWithHttpStatusRetryingIn": "Error temporal · reintentando en {{duration}} (HTTP {{httpStatus}})",
+        "temporaryErrorWithHttpStatusRetryingAttempts": "Error temporal · reintentando ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+        "temporaryErrorWithHttpStatusRetrying": "Error temporal · reintentando (HTTP {{httpStatus}})",
         "switchingAccounts": "{{agent}} alcanzó su límite de uso · cambiando de cuenta…"
       },
       "jumpToLatest": "Saltar a lo último",
@@ -23827,6 +23875,8 @@
         "titleCanContinueNow": "{{agent}} ya puede continuar",
         "turnOnAutoContinue": "Continuar automáticamente al restablecerse",
         "titleLimitHit": "{{agent}} alcanzó el límite",
+        "titleModelLimitHit": "Límite de {{model}} alcanzado",
+        "titleUnnamedModelLimitHit": "Límite del modelo alcanzado",
         "titleIsBack": "{{agent}} vuelve a estar disponible",
         "backAt": "Disponible a las {{time}}",
         "backOn": "Disponible: {{time}}",
@@ -25376,6 +25426,7 @@
         "keywordApproval": "aprobación",
         "keywordApprove": "aprobar",
         "keywordRevoke": "revocar",
+        "topoYamlPartiallyApproved": "Aprobado parcialmente",
         "keywordTrust": "confianza",
         "topoYamlApprovalDescription": "Aprueba los scripts compartidos del repositorio para que se puedan ejecutar sin pedir confirmación.",
         "topoYamlApprovalTitle": "Scripts de topo.yaml",
@@ -25886,6 +25937,9 @@
       "integrations": {
         "hostBadgeShowing": "Mostrando integraciones de {{value0}}.",
         "hostBadgeLocalUnchanged": "Los inicios de sesión de este equipo no cambian."
+      },
+      "plugins": {
+        "localOnlyNotice": "Plugins instalados en este equipo. {{host}} conserva sus propios plugins."
       }
     },
     "onboarding": {
@@ -26984,7 +27038,8 @@
         "pageChanged": "Esta página se cerró o cambió de perfil durante la importación. Inténtalo de nuevo.",
         "noCookiesForSites": "No se encontraron cookies para {{sites}}.",
         "serverCantImportSites": "Actualiza Topo en este servidor para importar los sitios elegidos.",
-        "noRefreshSource": "No hay ninguna importación de navegador que actualizar para este perfil."
+        "noRefreshSource": "No hay ninguna importación de navegador que actualizar para este perfil.",
+        "blockedByTeamPolicy": "Tu equipo desactivó la importación de cookies."
       },
       "notice": {
         "failed": "No se pudieron importar las cookies: {{reason}}",
@@ -27172,7 +27227,9 @@
     "import": {
       "unavailableInWeb": "La importación de datos del navegador no está disponible en el cliente web.",
       "menuItem": "Importar datos del navegador…",
-      "fileImported": "Cookies importadas del archivo: {{count}}.",
+      "fileImported_one": "Se importó {{count}} cookie del archivo.",
+      "fileImported_many": "Se importaron {{count}} cookies del archivo.",
+      "fileImported_other": "Se importaron {{count}} cookies del archivo.",
       "category": {
         "passwords": "Contraseñas guardadas",
         "cookies": "Cookies",
@@ -27931,6 +27988,16 @@
       "chatsUseLogin": "Los chats nuevos usan este inicio de sesión",
       "terminalUses": "agy en la terminal usa esta cuenta",
       "chatsUseActive": "Los chats nuevos usan la cuenta activa",
+      "verificationTitle": "Verificación de la cuenta necesaria",
+      "verificationOpenedBody": "¿Terminaste la verificación en el navegador? Vuelve a iniciar sesión para completar la configuración o solicita un enlace nuevo.",
+      "verificationBody": "Google exige una verificación para este plan de Antigravity. Completa la comprobación de Google en el navegador y vuelve a iniciar sesión.",
+      "verificationHelpBody": "Google exige una verificación para este plan de Antigravity. Actualiza la CLI de agy para obtener aquí un enlace de verificación directo o consulta la ayuda de verificación de Google y vuelve a iniciar sesión.",
+      "openVerificationAgain": "Abrir enlace de verificación",
+      "verifyGoogleAccount": "Verificar cuenta de Google",
+      "googleVerificationHelp": "Ayuda de verificación de Google",
+      "copyVerificationLink": "Copiar enlace",
+      "verificationLinkMeta": "{{host}} · Los enlaces de verificación caducan a los pocos minutos.",
+      "dismissVerification": "Descartar",
       "addExpired": "Vuelve a iniciar sesión en la cuenta caducada primero.",
       "addInstall": "Instala la CLI de agy en este host para agregar una cuenta.",
       "addPlatform": "Usa agy en una terminal para iniciar sesión en este host.",
@@ -28021,7 +28088,10 @@
       "organizationSuffix": "Organización ···{{suffix}}",
       "personalOrganization": "Personal",
       "systemDefaultMissingSignIn": "No se encontró ningún inicio de sesión de Claude para {{value0}}.",
-      "systemDefaultExpiredSignIn": "El inicio de sesión de Claude para {{value0}} necesita volver a iniciar sesión."
+      "systemDefaultExpiredSignIn": "El inicio de sesión de Claude para {{value0}} necesita volver a iniciar sesión.",
+      "signedInAsOther": "Se inició sesión como {{value0}} en su lugar. Inicia sesión de nuevo para usar esta cuenta",
+      "signedInAsOtherInfo": "Requiere atención · Se inició sesión como {{value0}} en su lugar",
+      "signedInAsOtherShort": "Se inició sesión como {{value0}} en su lugar"
     },
     "codex": {
       "usageSignInLabel": "Sesión cerrada",
@@ -28078,6 +28148,8 @@
     "automaticSwitchReason": {
       "noOtherAccount": "{{agent}} se quedó sin uso. Solo tienes una cuenta de {{agent}} guardada, así que no hay otra a la que cambiar.",
       "allCoolingDown": "Todas las cuentas guardadas de {{agent}} se quedaron sin uso. Este chat continuará cuando una se reinicie.",
+      "allCoolingDownModel": "Todas las cuentas guardadas de {{agent}} se quedaron sin uso de {{model}}. Este chat continuará cuando una se reinicie.",
+      "allCoolingDownUnnamedModel": "Todas las cuentas guardadas de {{agent}} se quedaron sin uso de este modelo. Este chat continuará cuando una se reinicie.",
       "allPaused": "{{agent}} se quedó sin uso y tus otras cuentas están en pausa. Reanuda una en Configuración para cambiar.",
       "notSignedIn": "{{agent}} se quedó sin uso. Tus otras cuentas necesitan volver a iniciar sesión antes de que Topo pueda cambiar.",
       "couldNotCheck": "No se pudieron comprobar las otras cuentas de {{agent}}, así que este chat sigue en la cuenta actual.",
@@ -29555,7 +29627,9 @@
       "deletedApproveTitle": "¿Aprobar el script de archivado de {{repo}}?",
       "deletedApproveBody": "El espacio de trabajo se eliminó sin ejecutar el script. Apruébalo para que pueda ejecutarse al eliminar espacios de trabajo en el futuro. Apruébalo solo si confías en <repo/>.",
       "inspectionFailed": "No se pudo cargar topo.yaml para la aprobación.",
-      "inspectionFailedDescription": "Comprueba que se pueda acceder al host del repositorio y que topo.yaml sea válido. Luego, inténtalo de nuevo."
+      "inspectionFailedDescription": "Comprueba que se pueda acceder al host del repositorio y que topo.yaml sea válido. Luego, inténtalo de nuevo.",
+      "saveFailed": "No se pudo guardar la aprobación de topo.yaml.",
+      "saveFailedDescription": "Comprueba que se pueda acceder al host del repositorio e inténtalo de nuevo."
     },
     "archiveWarning": {
       "orManualHowToRun": "También puedes ejecutar el script de archivado manualmente desde el repositorio.",
@@ -31137,11 +31211,17 @@
       "move": "Mover al host {{distro}}…",
       "remove": "Quitar de Topo…",
       "refusal": "Los proyectos de {{distro}} abiertos desde Windows están sin conexión. Muévelos al host {{distro}} o quítalos de Topo.",
-      "folderTurnOnWhy": "Topo ya no abre carpetas de WSL desde Windows. Activa los hosts de WSL y luego mueve estos espacios de trabajo de carpeta al host {{distro}} para seguir usándolos, o quítalos de Topo. Tus archivos se quedan donde están.",
-      "turnOnWhy": "Topo ya no abre proyectos de WSL desde Windows. Activa los hosts de WSL y luego mueve este proyecto al host {{distro}} para seguir usándolo, o quítalo de Topo. Tus archivos se quedan donde están.",
+      "folderRestartWhy": "Los hosts de WSL están desactivados. Reinicia Topo para volver a abrir estos espacios de trabajo de carpeta desde Windows, o quítalos de Topo. Tus archivos se quedan donde están.",
+      "restartWhy": "Los hosts de WSL están desactivados. Reinicia Topo para volver a abrir este proyecto desde Windows, o quítalo de Topo. Tus archivos se quedan donde están.",
       "folderWsl1": "{{distro}} usa WSL 1, que no puede ejecutar un host de Topo. Conviértelo con {{command}} y luego mueve estos espacios de trabajo de carpeta a su host, o quítalos de Topo.",
       "folderPausedWhy": "Topo ya no abre carpetas de WSL desde Windows, y los traslados a hosts de WSL están en pausa por ahora. Puedes quitar estos espacios de trabajo de carpeta de Topo. Tus archivos se quedan donde están.",
-      "pausedWhy": "Topo ya no abre proyectos de WSL desde Windows, y los traslados a hosts de WSL están en pausa por ahora. Puedes quitar este proyecto de Topo. Tus archivos se quedan donde están."
+      "pausedWhy": "Topo ya no abre proyectos de WSL desde Windows, y los traslados a hosts de WSL están en pausa por ahora. Puedes quitar este proyecto de Topo. Tus archivos se quedan donde están.",
+      "wayBack": "Para abrir proyectos de WSL desde Windows por ahora, desactiva los hosts de WSL en Configuración y luego reinicia Topo.",
+      "restart": "Reiniciar Topo",
+      "openSettings": "Abrir la configuración de hosts de WSL"
+    },
+    "undo": {
+      "spawnFenced": "Este proyecto se está moviendo de vuelta a este equipo; sus terminales se inician aquí."
     }
   },
   "automations": {
@@ -31213,7 +31293,8 @@
       "agentCommandMissing": "El agente de automatización no se inició; este host no pudo ejecutar su comando ({{missingCommandLine}}).",
       "agentNoResultWithin6h": "{{agent}} no informó un resultado en 6 horas. Abre el chat antes de volver a ejecutar.",
       "agentUnconfirmedAfterRestart": "{{agent}} no pudo confirmar esta ejecución después de que Topo se reiniciara. Abre su espacio de trabajo antes de volver a ejecutar.",
-      "agentStoppedReporting": "{{agent}} dejó de informar el resultado de esta ejecución. Abre el chat antes de volver a ejecutar."
+      "agentStoppedReporting": "{{agent}} dejó de informar el resultado de esta ejecución. Abre el chat antes de volver a ejecutar.",
+      "providerDetail": "Error: {{detail}}"
     },
     "extraAgentArgs": {
       "errors": {
@@ -35835,9 +35916,57 @@
       "footnote": "No afecta a los mensajes de Slack. Puedes cambiarlo en cualquier momento en Ajustes › Bots.",
       "usePrevious": "Usar la opción anterior",
       "keepNew": "Mantener la nueva opción"
+    },
+    "folders": {
+      "none": "Sin carpeta",
+      "invalid": "Carpeta de bots no válida",
+      "new": "Nueva carpeta",
+      "rename": "Cambiar nombre de la carpeta",
+      "icon": "Cambiar icono",
+      "add": "Añadir bots o chats de grupo",
+      "delete": "Eliminar carpeta",
+      "keep": "¿Eliminar “{{name}}”? Los bots y los chats de grupo vuelven al nivel superior. Se conservan todas las conversaciones.",
+      "moveInto": "Mueve los elementos seleccionados a “{{name}}”.",
+      "moveCount": "Mueve la selección a una carpeta nueva ({{count}}).",
+      "explain": "Las carpetas solo organizan tu barra lateral en este dispositivo.",
+      "name": "Nombre de la carpeta",
+      "conflict": "Este nombre ya está en uso.",
+      "stale": "No se pudo aplicar el cambio. Vuelve a abrir la carpeta e inténtalo de nuevo.",
+      "moveSelected": "Mover ({{count}})",
+      "create": "Crear carpeta",
+      "noColor": "Sin color",
+      "missing": "La carpeta de destino ya no existe.",
+      "useColor": "Usar {{color}} como color de la carpeta",
+      "chooseColor": "Elegir un color de carpeta personalizado",
+      "customColor": "Color de carpeta personalizado {{color}}",
+      "dropReplace": "Suelta una imagen o haz clic para reemplazarla",
+      "dropImage": "Suelta una imagen o haz clic para elegirla",
+      "imageError": "No se pudo cargar esta imagen. Prueba con otro archivo.",
+      "formats": "PNG, JPEG o WebP, hasta 10 MB",
+      "local": "Este equipo",
+      "find": "Buscar bots y chats de grupo",
+      "noMatches": "Sin coincidencias",
+      "noMore": "No hay otros bots ni chats de grupo disponibles.",
+      "move": "Mover a una carpeta",
+      "up": "Subir",
+      "down": "Bajar",
+      "one": "1 te necesita",
+      "many": "{{count}} te necesitan",
+      "options": "Opciones de {{name}}",
+      "newChat": "Nuevo chat de grupo",
+      "createMenu": "Nuevo bot, chat de grupo o carpeta",
+      "saveFailed": "No se pudieron guardar las carpetas de bots en este dispositivo.",
+      "incomplete": "No se pudieron cargar algunas decisiones pendientes.",
+      "openFailed": "No se pudo abrir esta decisión.",
+      "last": "Última decisión de esta carpeta",
+      "unavailable": "No hay decisiones pendientes disponibles.",
+      "activity": "Ver actividad",
+      "loadFailed": "No se pudieron cargar las decisiones pendientes."
     }
   },
   "plugins": {
+    "catalogWindowsGitMissing": "Topo no encuentra Git en Windows. Tener Git solo en WSL no basta. Instala Git para Windows o añade Git al PATH de Windows; luego reinicia Topo y actualiza.",
+    "catalogGitMissing": "Topo no encuentra Git. Instala Git en este equipo o añádelo al PATH; luego reinicia Topo y actualiza.",
     "blockedByTeam": "Bloqueado por tu equipo.",
     "requiredFailures": {
       "toast": "No se pudo instalar un plugin obligatorio",
@@ -36164,7 +36293,8 @@
     "updateAllCount_one": "Actualizar todo ({{count}})",
     "updateAllCount_many": "Actualizar todo ({{count}})",
     "updateAllCount_other": "Actualizar todo ({{count}})",
-    "updateFailedFallback": "Error al actualizar."
+    "updateFailedFallback": "Error al actualizar.",
+    "updateAvailable": "Actualización disponible"
   },
   "backgroundWorkerPaused": {
     "title": "Parte del trabajo en segundo plano se pausó tras fallar repetidamente",

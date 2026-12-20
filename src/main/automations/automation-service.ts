@@ -233,6 +233,8 @@ export class AutomationService {
     )
   }
 
+  readonly moveRunChat: CancellableRunWriter['moveChat'] = (...args) => this.runs.moveChat(...args)
+
   /** A tick during a pass queues one more pass at that tick's time; later ticks replace it, so a pass spanning two or more ticks catches up only the newest one. */
   private evaluateDueRuns(): Promise<void> {
     const now = Date.now()
@@ -286,11 +288,10 @@ export class AutomationService {
     }
   }
 
-  protected readonly resolveTarget = (automation: Automation): AutomationRunTargetResult => {
-    return resolveAutomationRunTarget(this.store, automation, {
+  protected readonly resolveTarget = (automation: Automation): AutomationRunTargetResult =>
+    resolveAutomationRunTarget(this.store, automation, {
       allowRemoteHostScheduling: this.allowRemoteHostScheduling
     })
-  }
 
   /** The terminal launcher, while a window graph can hold run terminals. */
   private availableLauncher(): Launch.AutomationLauncher | null {
