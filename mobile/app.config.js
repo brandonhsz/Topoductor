@@ -10,6 +10,8 @@ module.exports = ({ config }) => ({
   buildCacheProvider: { plugin: './scripts/native-build-cache.cjs' },
   ios: {
     ...config.ios,
+    // The unsigned IPA workflow stamps its run number so sideloaded installs can spot a newer build.
+    buildNumber: process.env.TOPO_IOS_BUILD_NUMBER || config.ios?.buildNumber,
     entitlements: { ...config.ios?.entitlements, 'aps-environment': APS_ENVIRONMENT }
   },
   plugins: (config.plugins ?? []).map((plugin) =>

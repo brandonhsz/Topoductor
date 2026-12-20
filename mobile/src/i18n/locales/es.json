@@ -289,6 +289,14 @@
       "seeHowToSwitch": "Mira cómo cambiar"
     }
   },
+  "appUpdate": {
+    "sideloadIpa": {
+      "body": "La build {{build}} está lista. Toca para copiar el enlace de descarga.",
+      "copiedBody": "Pégalo en Signulous para instalar la nueva build.",
+      "copiedTitle": "Enlace del IPA copiado",
+      "title": "Nuevo IPA de Topo disponible"
+    }
+  },
   "browser": {
     "clientHost": {
       "openOnNamed": "Se muestra en {{device}}",

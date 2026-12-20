@@ -571,6 +571,14 @@
       "seeHowToSwitch": "See how to switch"
     }
   },
+  "appUpdate": {
+    "sideloadIpa": {
+      "body": "Build {{build}} is ready. Tap to copy the download link.",
+      "copiedBody": "Paste it in Signulous to install the new build.",
+      "copiedTitle": "IPA link copied",
+      "title": "New Topo IPA available"
+    }
+  },
   "accounts": {
     "screen": {
       "invalidSnapshot": "Invalid accounts snapshot from host",

@@ -22,6 +22,9 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 90
+    env:
+      # app.config.js stamps it as CFBundleVersion; installed apps compare it to spot a newer IPA.
+      TOPO_IOS_BUILD_NUMBER: ${{ github.run_number }}
     defaults:
       run:
         working-directory: mobile
