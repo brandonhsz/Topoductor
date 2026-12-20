@@ -38,6 +38,8 @@ import {
   toggleDisclosure
 } from '../../worktree/agent-lineage/agent-child-disclosure'
 import type { MobileHomeData } from '../use-mobile-home-data'
+import { MobileHomeBotStrip } from '../bots/MobileHomeBotStrip'
+import type { HomeBotRow } from '../bots/home-bot-row-views'
 import { MobileHomeAgentsBottomBar } from './MobileHomeAgentsBottomBar'
 import { MobileHomeTabEmpty } from './MobileHomeTabEmpty'
 import { useHomeTabComputer } from './MobileHomeTabComputer'
@@ -58,6 +60,9 @@ export function MobileHomeAgentsTab(props: {
   onBarHeightChange: (height: number) => void
   /** Absent while no computer is connected to start one on. */
   onNewWorkspace?: () => void
+  onOpenBot: (row: HomeBotRow, paneKey?: string) => void
+  /** Absent while no connected computer takes a new bot. */
+  onNewBot?: () => void
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -312,6 +317,16 @@ export function MobileHomeAgentsTab(props: {
         actions={sectionActions}
         onClearDone={clearDone}
         tabTitle={tabTitle}
+        compact
+        header={
+          searching ? undefined : (
+            <MobileHomeBotStrip
+              rows={data.bots.rows}
+              onOpen={props.onOpenBot}
+              onNew={props.onNewBot}
+            />
+          )
+        }
         empty={data.hostCatalogLoaded ? <View style={styles.content}>{emptyState()}</View> : null}
         contentContainerStyle={[
           { paddingBottom: barHeight + spacing.sm },

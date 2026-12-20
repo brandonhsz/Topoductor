@@ -119,6 +119,48 @@ const COPY_CLEARANCE = { paddingRight: 24 + spacing.xs * 2 }
 
 // Rendered runs per card; past it a row draws as one plain run.
 const MAX_DIFF_RUNS = 4_000
+// A folded edit's glance: its first changed lines, plain.
+const PREVIEW_LINES = 3
+
+/** The first changed lines, drawn plain under a folded card; tapping opens the whole diff. */
+function DiffCardPreview({
+  file,
+  fontScale,
+  onOpen
+}: {
+  file: NativeChatEditFile
+  fontScale: number
+  onOpen: () => void
+}) {
+  const styles = useThemedStyles(toolStylesSheet)
+  const t = useMobileTranslation()
+  const type = toolType(fontScale).code
+  const lines = file.lines
+    .filter((line) => line.kind === 'add' || line.kind === 'del')
+    .slice(0, PREVIEW_LINES)
+  if (lines.length === 0) {
+    return null
+  }
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={nativeChatDiffCardCopy(t).showDiff}
+      onPress={onOpen}
+      style={({ pressed }) => [styles.codeBox, styles.diffBody, pressed && pressedStyle]}
+    >
+      {lines.map((line) => (
+        <DiffRow
+          key={`${line.kind}:${line.oldLineNumber}:${line.newLineNumber}`}
+          line={line}
+          segments={[{ text: line.text, kind: 'plain', changed: false }]}
+          gutterChars={0}
+          type={type}
+          clearsCopy={false}
+        />
+      ))}
+    </Pressable>
+  )
+}
 
 /** Each row's syntax colors and changed words; the highlighter breaks at gaps and budgets the whole card. */
 function diffRowSegments(file: NativeChatEditFile): MobileDiffSegment[][] {
@@ -189,13 +231,16 @@ export function MobileNativeChatDiffCard({
   fontScale,
   disclosureKey,
   rootIdentity,
-  initialOpen = false
+  initialOpen = false,
+  preview = false
 }: {
   file: NativeChatEditFile
   fontScale: number
   disclosureKey?: string
   rootIdentity?: string
   initialOpen?: boolean
+  /** Folded, it shows its first changed lines under the summary. */
+  preview?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(toolStylesSheet)
   const frame = useThemedStyles(frameStylesSheet)
@@ -276,6 +321,8 @@ export function MobileNativeChatDiffCard({
             <MobileSourceCopyButton text={copyText} accessibilityLabel={copy.copyDiff} />
           </View>
         </View>
+      ) : hasBody && preview ? (
+        <DiffCardPreview file={file} fontScale={fontScale} onOpen={() => setExpanded(true)} />
       ) : null}
     </View>
   )

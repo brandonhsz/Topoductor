@@ -641,7 +641,6 @@
       "declineWordsPlan": "Или укажите агенту {{agent}}, что изменить…",
       "declineWordsHint": "Ваше примечание будет отправлено вместе с «{{option}}»",
       "runCommandTitle": "Выполнить эту команду?",
-      "allowForSession": "Разрешить на сессию",
       "denyAndStop": "Отклонить и остановить",
       "showAll": "Показать всё",
       "showMore": "Ещё",

@@ -631,7 +631,6 @@
       "declineWordsPlan": "或告诉 {{agent}} 要修改什么…",
       "declineWordsHint": "你的说明将随「{{option}}」一起发送",
       "runCommandTitle": "运行此命令？",
-      "allowForSession": "本次会话允许",
       "denyAndStop": "拒绝并停止",
       "showAll": "显示全部",
       "showMore": "更多",

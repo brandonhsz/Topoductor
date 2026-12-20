@@ -1,7 +1,7 @@
 // The chips under a Needs you row, from the title's start to the trailing edge, plus the bound
 // consent context (reason, path, command/detail) rendered directly above approval chips.
 import { useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { ChevronDown } from 'lucide-react-native'
 import { approvalBlockedPathToShow } from '../../../../src/shared/agent-session/requests/prompts/agent-session-approval-blocked-path'
 import { approvalDetailPreview } from '../../../../src/shared/agent-session/requests/prompts/agent-session-approval-detail-preview'
@@ -10,7 +10,7 @@ import { FilterChip } from '../../components/nav-bar/FilterChip'
 import { LIST_LEADING_INSET, LIST_ROW_PADDING } from '../../components/list/ListGroup'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import type { Translate } from '../../i18n/mobile-i18n'
-import { pressedStyle, radii, spacing, type } from '../../theme/mobile-theme'
+import { feedback, pressedStyle, radii, spacing, type } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { NeedsYouAnswer } from './needs-you-held-answers'
@@ -34,8 +34,15 @@ export const sent = (t: Translate, label: string): string =>
 export const somethingWrong = (t: Translate): string =>
   t('common.loadError.generic', 'Something went wrong. Try again.')
 
-/** Request-bound approval context drawn directly above inline approval chips, matching the full card. */
-export function NeedsYouApprovalContext({ consent }: { consent: InlineApprovalConsent }) {
+/** Request-bound approval context drawn directly above inline approval chips, matching the full card.
+ *  `flush` drops the list row's leading inset, for a card that pads itself. */
+export function NeedsYouApprovalContext({
+  consent,
+  flush = false
+}: {
+  consent: InlineApprovalConsent
+  flush?: boolean
+}) {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
@@ -58,7 +65,7 @@ export function NeedsYouApprovalContext({ consent }: { consent: InlineApprovalCo
     return null
   }
   return (
-    <View testID="needs-you-approval-context" style={styles.context}>
+    <View testID="needs-you-approval-context" style={[styles.context, flush && styles.flush]}>
       {consent.description ? <Text style={styles.line}>{consent.description}</Text> : null}
       {consent.decisionReason ? (
         <Text style={styles.line}>
@@ -75,8 +82,9 @@ export function NeedsYouApprovalContext({ consent }: { consent: InlineApprovalCo
         </Text>
       ) : null}
       {text ? (
-        <View style={styles.codeBox}>
+        <View style={[styles.codeBox, flush && styles.codeBoxInset]}>
           <Text selectable style={styles.code}>
+            {shell && flush ? <Text style={styles.prompt}>{'$ '}</Text> : null}
             {expanded ? text : preview}
           </Text>
         </View>
@@ -108,13 +116,18 @@ export function NeedsYouApprovalContext({ consent }: { consent: InlineApprovalCo
 }
 
 /** Quiet ones (Other…, Deny, Decline) go last, as text alone. With `onOpen`, a quiet Other… after the
- *  choices, or Answer… alone, opens the ask. */
+ *  choices, or Answer… alone, opens the ask. `buttons` draws them as a card's full buttons instead. */
 export function NeedsYouChips({
   choices,
   onOpen,
   title,
-  disabled
-}: Omit<RowAnswers, 'answer'> & { choices: readonly Choice[]; onOpen?: () => void }) {
+  disabled,
+  variant = 'chips'
+}: Omit<RowAnswers, 'answer'> & {
+  choices: readonly Choice[]
+  onOpen?: () => void
+  variant?: 'chips' | 'buttons'
+}) {
   const styles = useThemedStyles(stylesSheet)
   const t = useMobileTranslation()
   const tagged = choices.map((choice, index) => ({
@@ -126,6 +139,24 @@ export function NeedsYouChips({
     const label =
       choices.length > 0 ? t('chat.ask.other', 'Other…') : t('bots.needs.answer', 'Answer…')
     all.push({ chipKey: 'open', label, quiet: true, onPress: onOpen })
+  }
+  if (variant === 'buttons') {
+    return (
+      <NeedsYouButtons
+        buttons={all.map((choice, index) => ({
+          key: choice.chipKey,
+          label: choice.label,
+          // The first answer leads (Answer… when it is alone); other answers sit beside it, quiet ones as text.
+          kind: index === 0 ? 'primary' : choice.quiet ? 'quiet' : 'secondary',
+          onPress: choice.onPress,
+          accessibilityLabel: t('bots.needs.actionFor', '{{action}}: {{title}}', {
+            action: choice.label,
+            title
+          })
+        }))}
+        disabled={disabled}
+      />
+    )
   }
   return (
     <View style={styles.chips}>
@@ -146,7 +177,83 @@ export function NeedsYouChips({
   )
 }
 
+export type NeedsYouButton = {
+  key: string
+  label: string
+  kind: 'primary' | 'secondary' | 'quiet'
+  onPress: () => void
+  accessibilityLabel?: string
+}
+
+/** A card's answers as buttons: the lead one filled with the accent, others on a quiet fill, quiet ones as text. */
+export function NeedsYouButtons({
+  buttons,
+  disabled = false
+}: {
+  buttons: readonly NeedsYouButton[]
+  disabled?: boolean
+}) {
+  const styles = useThemedStyles(stylesSheet)
+  return (
+    <View style={styles.buttons}>
+      {buttons.map((button) => (
+        <Pressable
+          key={button.key}
+          accessibilityRole="button"
+          accessibilityLabel={button.accessibilityLabel ?? button.label}
+          accessibilityState={{ disabled }}
+          disabled={disabled}
+          onPress={button.onPress}
+          style={({ pressed }) => [
+            styles.button,
+            button.kind === 'primary' && styles.buttonPrimary,
+            button.kind === 'secondary' && styles.buttonSecondary,
+            button.kind === 'quiet' && styles.buttonQuiet,
+            pressed && pressedStyle,
+            disabled && { opacity: feedback.disabledOpacity }
+          ]}
+        >
+          <Text
+            numberOfLines={2}
+            style={[
+              styles.buttonLabel,
+              button.kind === 'primary' && styles.buttonLabelPrimary,
+              button.kind === 'quiet' && styles.buttonLabelQuiet
+            ]}
+          >
+            {button.label}
+          </Text>
+        </Pressable>
+      ))}
+    </View>
+  )
+}
+
 const stylesSheet = themedStyleSheet((colors) => ({
+  flush: { paddingLeft: 0, paddingRight: 0 },
+  codeBoxInset: {
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    backgroundColor: colors.answerCardInset,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderColor: colors.borderSubtle
+  },
+  prompt: { color: colors.accent },
+  buttons: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm, paddingTop: spacing.xs },
+  button: {
+    minHeight: 42,
+    paddingHorizontal: spacing.lg,
+    borderRadius: radii.control,
+    alignItems: 'center',
+    justifyContent: 'center'
+  },
+  // Answers grow from their own width, so short ones share a line with a quiet one and long ones wrap.
+  buttonPrimary: { flexGrow: 1, flexBasis: 'auto', backgroundColor: colors.accent },
+  buttonSecondary: { flexGrow: 1, flexBasis: 'auto', backgroundColor: colors.answerCardRow },
+  buttonQuiet: { flexGrow: 0, paddingHorizontal: spacing.md },
+  buttonLabel: { ...type.buttonCompact, textAlign: 'center', color: colors.textPrimary },
+  buttonLabelPrimary: { color: colors.onAccent },
+  buttonLabelQuiet: { color: colors.textSecondary },
   context: {
     gap: spacing.xsm,
     paddingLeft: LIST_LEADING_INSET,

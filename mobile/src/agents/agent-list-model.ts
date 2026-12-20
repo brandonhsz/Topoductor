@@ -36,8 +36,9 @@ export type AgentListView = Readonly<{
   unreadOnly: boolean
 }>
 
+// Workspaces reads by project, as the desktop's sidebar does; status stays one pick away.
 export const DEFAULT_AGENT_LIST_VIEW: AgentListView = {
-  groupBy: 'status',
+  groupBy: 'project',
   showWorkers: true,
   unreadOnly: false
 }

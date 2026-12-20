@@ -286,6 +286,8 @@ export function MobileHomeScreen() {
                     active={id === tab}
                     onBarHeightChange={setAgentsBarHeight}
                     onNewWorkspace={data.connectedHosts.length > 0 ? newWorkspace : undefined}
+                    onOpenBot={openBot}
+                    onNewBot={canCreateBot ? openNewBot : undefined}
                   />
                 ) : id === 'workflows' ? (
                   <MobileHomeWorkflowsTab

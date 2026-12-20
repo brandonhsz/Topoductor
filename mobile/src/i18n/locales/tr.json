@@ -625,7 +625,6 @@
       "declineWordsPlan": "Veya {{agent}} ajanına neyi değiştireceğini söyleyin…",
       "declineWordsHint": "Notunuz {{option}} ile birlikte gönderilir",
       "runCommandTitle": "Bu komut çalıştırılsın mı?",
-      "allowForSession": "Oturum boyunca izin ver",
       "denyAndStop": "Reddet ve durdur",
       "showAll": "Tümünü göster",
       "showMore": "Daha fazla",

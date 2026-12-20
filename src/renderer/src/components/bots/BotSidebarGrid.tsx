@@ -62,6 +62,32 @@ function UnreadDot(): React.JSX.Element {
   )
 }
 
+// Only states worth reading get a caption, so idle tiles stay one line.
+function BotTileStatus({
+  signal,
+  t
+}: {
+  signal: BotPreviewSignal
+  t: Translate
+}): React.JSX.Element | null {
+  if (signal !== 'attention' && signal !== 'working') {
+    return null
+  }
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        '-mt-1 w-full truncate text-center text-3xs',
+        signal === 'attention' ? 'text-agent-question-text' : 'text-worktree-sidebar-foreground/60'
+      )}
+    >
+      {signal === 'attention'
+        ? t('sidebar.cardSlot.needsYou', 'Needs you')
+        : t('sidebar.cardSlot.working', 'Working')}
+    </span>
+  )
+}
+
 /** The Bots section as a grid of faces: more bots at a glance, each tile opening like its row. */
 export function BotSidebarGrid({
   entries,
@@ -158,7 +184,9 @@ export function BotSidebarGrid({
                   className={cn(
                     'relative size-10 shrink-0 rounded-full',
                     signal === 'attention' &&
-                      'ring-2 ring-status-warning-text ring-offset-2 ring-offset-worktree-sidebar',
+                      'ring-2 ring-agent-question ring-offset-2 ring-offset-worktree-sidebar',
+                    signal === 'working' &&
+                      'ring-2 ring-agent-working/80 ring-offset-2 ring-offset-worktree-sidebar',
                     entry.bot.paused && 'opacity-50'
                   )}
                 >
@@ -173,6 +201,7 @@ export function BotSidebarGrid({
                 >
                   {entry.bot.name}
                 </span>
+                <BotTileStatus signal={signal} t={t} />
                 {isUnread ? <UnreadDot /> : null}
               </button>
             </ContextMenuTrigger>

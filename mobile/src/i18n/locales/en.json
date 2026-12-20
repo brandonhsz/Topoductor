@@ -1102,7 +1102,8 @@
       "clearSearchAndFilters": "Clear search and filters",
       "newGroupOn": "New group on",
       "new": "New bot or group",
-      "needsNewerTopo": "Bots need a newer version."
+      "needsNewerTopo": "Bots need a newer version.",
+      "newShort": "New"
     },
     "computers": {
       "pairComputer": "Pair a computer"
@@ -1212,6 +1213,19 @@
       "showFewer": "Show fewer",
       "showMore": "Show {{count}} more",
       "heading": "Projects"
+    },
+    "yourTurn": {
+      "title": "Your turn",
+      "wantsToRun": "Wants your approval",
+      "asks": "Asks you",
+      "review": "Review",
+      "reply": "Reply",
+      "decide": "Decide"
+    },
+    "activity": {
+      "working_one": "{{count}} agent working",
+      "working_other": "{{count}} agents working",
+      "recent": "Recent"
     }
   },
   "hooks": {
@@ -4129,6 +4143,11 @@
     },
     "terminal": {
       "inputLabel": "Terminal input"
+    },
+    "viewSwitch": {
+      "chat": "Chat",
+      "terminal": "Terminal",
+      "changes": "Changes"
     }
   },
   "chat": {
@@ -4205,7 +4224,6 @@
       "declineWordsPlan": "Or tell {{agent}} what to change…",
       "declineWordsHint": "Your note goes with {{option}}",
       "runCommandTitle": "Run this command?",
-      "allowForSession": "Allow for session",
       "denyAndStop": "Deny and stop",
       "showAll": "Show all",
       "showMore": "More",
@@ -4213,7 +4231,8 @@
       "showMoreReason": "Show full reason",
       "showLessReason": "Show less of reason",
       "declineWordsLabel": "Deny and tell {{agent}} what to do instead",
-      "declineWordsPlanLabel": "Keep planning and tell {{agent}} what to change"
+      "declineWordsPlanLabel": "Keep planning and tell {{agent}} what to change",
+      "allowAlwaysHere": "This session"
     },
     "promptCard": {
       "terminalExplanation": "Answer this OMP question in the terminal.",
@@ -4659,7 +4678,8 @@
     "diffCard": {
       "diffTruncated": "Diff truncated",
       "diffGap": "Lines not shown",
-      "copyDiff": "Copy diff"
+      "copyDiff": "Copy diff",
+      "showDiff": "Show the whole diff"
     },
     "receipt": {
       "emptyAnswer": "Empty answer",

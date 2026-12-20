@@ -301,7 +301,8 @@ export function concentricRadius(parentRadius: number, inset: number): number {
 // One size, leading and weight per text role; colour stays at the call site. rowTitle's weight comes from the row.
 export const type = {
   pageTitle: { fontSize: 25, lineHeight: 31, fontWeight: '700', letterSpacing: -0.3 },
-  homeTabTitle: { fontSize: 23, lineHeight: 27, fontWeight: '600', letterSpacing: -0.35 },
+  /** Home tabs' large title, as iOS large titles read. */
+  homeTabTitle: { fontSize: 31, lineHeight: 37, fontWeight: '700', letterSpacing: -0.6 },
   detailTitle: { fontSize: 19, lineHeight: 25, fontWeight: '600', letterSpacing: -0.2 },
   navTitle: { fontSize: 17, lineHeight: 21, fontWeight: '600' },
   navSubtitle: { fontSize: 13, lineHeight: 17, fontWeight: '400' },

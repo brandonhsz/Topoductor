@@ -21,6 +21,11 @@ import { selectAppRailVisible } from '../../app-rail/app-rail-layout'
 import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-ownership-client'
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
+import { useTopoShellTopBarShown } from '../../topo-shell/topo-shell-layout'
+import {
+  TopoSidebarBrainNavRow,
+  TopoSidebarPrimaryNav
+} from '../../topo-shell/TopoSidebarPrimaryNav'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -106,6 +111,8 @@ const SidebarNav = React.memo(function SidebarNav({
   const automationsActive = activeView === 'automations'
   // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Topo Mobile live on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
+  // Topo shell: the top bar's pill replaces Search, and the rail's other destinations join these rows.
+  const topoTopBarShown = useTopoShellTopBarShown()
   const mobileActive = activeView === 'mobile'
   const harnessActive = activeView === 'harness'
   const artifactsActive = activeView === 'artifacts'
@@ -132,49 +139,53 @@ const SidebarNav = React.memo(function SidebarNav({
       className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
       data-contextual-tour-target="sidebar-navigation"
     >
-      <button
-        type="button"
-        onClick={() => openModal('worktree-palette')}
-        onPointerEnter={WorktreeJumpPalette.preload}
-        onFocus={WorktreeJumpPalette.preload}
-        aria-label={
-          projectName
-            ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
-                project: projectName
-              })
-            : botsEnabled
-              ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
-              : t(
-                  'auto.components.sidebar.SidebarNav.0c3395fd32',
-                  'Search worktrees and browser tabs'
-                )
-        }
-        className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
-      >
-        <Search
-          className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
-          strokeWidth={1.75}
-        />
-        <span className="min-w-0 flex-1 truncate">
-          {projectName
-            ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
-                project: projectName
-              })
-            : t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-        </span>
-        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
-          {worktreePaletteShortcutCombos.map((combo) => (
-            <ShortcutKeyCombo
-              key={combo.keys.join('-')}
-              keys={combo.keys}
-              doubleTap={combo.doubleTap}
-              className="inline-flex gap-0.5"
-              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
-            />
-          ))}
-        </span>
-      </button>
+      {topoTopBarShown ? (
+        <TopoSidebarPrimaryNav />
+      ) : (
+        <button
+          type="button"
+          onClick={() => openModal('worktree-palette')}
+          onPointerEnter={WorktreeJumpPalette.preload}
+          onFocus={WorktreeJumpPalette.preload}
+          aria-label={
+            projectName
+              ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
+                  project: projectName
+                })
+              : botsEnabled
+                ? t('bots.palette.sidebarSearchLabel', 'Search bots, workspaces, and browser tabs')
+                : t(
+                    'auto.components.sidebar.SidebarNav.0c3395fd32',
+                    'Search worktrees and browser tabs'
+                  )
+          }
+          className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
+        >
+          <Search
+            className={`size-4 shrink-0 ${SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME}`}
+            strokeWidth={1.75}
+          />
+          <span className="min-w-0 flex-1 truncate">
+            {projectName
+              ? t('sidebar.projectWindow.searchProject', 'Search {{project}}', {
+                  project: projectName
+                })
+              : t('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
+          </span>
+          <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
+            {worktreePaletteShortcutCombos.map((combo) => (
+              <ShortcutKeyCombo
+                key={combo.keys.join('-')}
+                keys={combo.keys}
+                doubleTap={combo.doubleTap}
+                className="inline-flex gap-0.5"
+                keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
+                separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
+              />
+            ))}
+          </span>
+        </button>
+      )}
       {projectScoped ? null : (
         <>
           <SetupGuideSidebarEntry />
@@ -367,6 +378,7 @@ const SidebarNav = React.memo(function SidebarNav({
               {t('auto.components.sidebar.SidebarNav.harness', 'Workflows')}
             </span>
           </button>
+          {topoTopBarShown ? <TopoSidebarBrainNavRow /> : null}
           <PluginPanelSidebarEntries />
         </>
       )}

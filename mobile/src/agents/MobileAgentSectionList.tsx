@@ -30,6 +30,7 @@ import {
   type AgentListWindowItem,
   type AgentListWindowSection
 } from './agent-list-window'
+import { MobileAgentGroupCardHeading } from './MobileAgentGroupCardHeading'
 import { MobileAgentListRow, WORKER_INDENT, type AgentListRowHandlers } from './MobileAgentListRows'
 import {
   AgentRowVisibilityContext,
@@ -38,6 +39,10 @@ import {
 } from './presentation/agent-spinner-visibility'
 
 const sameNow = (now: number) => now
+// A named group's header heads its own card; status sections keep their heading above it.
+const CARD_HEADED_KINDS: ReadonlySet<string> = new Set(['workspace', 'project', 'agent', 'desktop'])
+const headsCard = (entry: AgentListWindowSection, compact: boolean): boolean =>
+  compact && CARD_HEADED_KINDS.has(entry.section.kind)
 type ItemInfo = SectionListRenderItemInfo<AgentListWindowItem, AgentListWindowSection>
 
 export type AgentSectionListActions = Readonly<{
@@ -66,6 +71,10 @@ export function MobileAgentSectionList(props: {
   empty: ReactElement | null
   refreshControl: ReactElement
   contentContainerStyle: StyleProp<ViewStyle>
+  /** Drawn above the first section, scrolling with the list. */
+  header?: ReactElement
+  /** One-line rows, a second only when there is something to read; named groups head their cards. */
+  compact?: boolean
 }) {
   const t = useMobileTranslation()
   const colorScheme = useMobileColorScheme()
@@ -76,12 +85,13 @@ export function MobileAgentSectionList(props: {
   const hostById = useMemo(() => new Map(props.hosts.map((host) => [host.id, host])), [props.hosts])
   const results = listWindow.sections[0]
   const searching = results?.section.kind === 'search'
+  const compact = props.compact === true
 
   const renderItem = useCallback(
     ({ item, index, section }: ItemInfo) => {
       const edges = [
         styles.cell,
-        index === 0 && styles.cellFirst,
+        index === 0 && !headsCard(section, compact) && styles.cellFirst,
         index === section.data.length - 1 && section.remaining === 0 && styles.cellLast
       ]
       if (item.kind === 'workers-more') {
@@ -106,27 +116,35 @@ export function MobileAgentSectionList(props: {
             onToggleWorkers={actions.onToggle}
             handlers={handlers}
             visibilityKey={item.key}
+            compact={compact}
           />
         </View>
       )
     },
-    [actions, handlers, hostById, styles]
+    [actions, compact, handlers, hostById, styles]
   )
 
   const renderSectionHeader = useCallback(
-    ({ section }: { section: SectionListData<AgentListWindowItem, AgentListWindowSection> }) => (
-      <View style={styles.inset}>
-        <AgentSectionHeading
+    ({ section }: { section: SectionListData<AgentListWindowItem, AgentListWindowSection> }) =>
+      headsCard(section, compact) ? (
+        <MobileAgentGroupCardHeading
           entry={section}
-          host={section.section.hostId ? (hostById.get(section.section.hostId) ?? null) : null}
-          nameDesktop={props.nameDesktop}
           first={section.key === listWindow.sections[0]?.key}
           onToggle={section.disclosureKey ? () => actions.onToggleSection(section) : undefined}
-          onClear={section.section.kind === 'done' ? props.onClearDone : undefined}
         />
-      </View>
-    ),
-    [actions, hostById, listWindow.sections, props.nameDesktop, props.onClearDone, styles]
+      ) : (
+        <View style={styles.inset}>
+          <AgentSectionHeading
+            entry={section}
+            host={section.section.hostId ? (hostById.get(section.section.hostId) ?? null) : null}
+            nameDesktop={props.nameDesktop}
+            first={section.key === listWindow.sections[0]?.key}
+            onToggle={section.disclosureKey ? () => actions.onToggleSection(section) : undefined}
+            onClear={section.section.kind === 'done' ? props.onClearDone : undefined}
+          />
+        </View>
+      ),
+    [actions, compact, hostById, listWindow.sections, props.nameDesktop, props.onClearDone, styles]
   )
 
   const renderSectionFooter = useCallback(
@@ -187,6 +205,7 @@ export function MobileAgentSectionList(props: {
         renderSectionHeader={renderSectionHeader}
         renderSectionFooter={renderSectionFooter}
         ItemSeparatorComponent={AgentSeparator}
+        ListHeaderComponent={props.header}
         ListEmptyComponent={props.empty ?? undefined}
         ListFooterComponent={groupsMore}
         initialNumToRender={12}

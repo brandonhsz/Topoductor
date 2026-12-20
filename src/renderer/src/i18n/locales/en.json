@@ -1,4 +1,11 @@
 {
+  "topoShell": {
+    "commandPill": {
+      "search": "Search",
+      "label": "Search or jump to… Current: {{workspace}}",
+      "emptyLabel": "Search or jump to…"
+    }
+  },
   "queueBatch": {
     "changed": "The queue changed. Check the latest messages and try again.",
     "stopping": "Wait for the agent to stop before sending the queue.",
@@ -37065,5 +37072,84 @@
   "forms": {
     "required": "This field is required.",
     "port": "Enter a port from 1 to 65535."
+  },
+  "workspaceSummary": {
+    "tab": "Summary",
+    "openSourceControl": "Open Source Control",
+    "noWorkspace": {
+      "title": "No workspace selected",
+      "body": "Select a workspace to see its summary."
+    },
+    "review": {
+      "title": "Pull request",
+      "openChecks": "{{review}} {{number}}: {{title}}",
+      "loading": "Looking up the pull request…",
+      "none": "No pull request for this branch.",
+      "create": "Create PR",
+      "unsupported": "Topo can't read reviews from this repository's host.",
+      "detached": "Check out a branch to open a pull request.",
+      "state": {
+        "draft": "Draft",
+        "open": "Open",
+        "merged": "Merged",
+        "closed": "Closed"
+      },
+      "checks": {
+        "none": "No checks",
+        "passing": "Checks passing",
+        "failing": "Checks failing",
+        "pending": "Checks running",
+        "passed_one": "{{count}} passed",
+        "passed_other": "{{count}} passed",
+        "running_one": "{{count}} running",
+        "running_other": "{{count}} running",
+        "failed_one": "{{count}} failed",
+        "failed_other": "{{count}} failed",
+        "passed": "{{count}} passed",
+        "running": "{{count}} running",
+        "failed": "{{count}} failed"
+      },
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments"
+    },
+    "branch": {
+      "title": "Branch",
+      "ahead_one": "{{count}} commit to push",
+      "ahead_other": "{{count}} commits to push",
+      "behind_one": "{{count}} commit to pull",
+      "behind_other": "{{count}} commits to pull",
+      "unpublished": "Not published",
+      "detached": "Detached HEAD",
+      "base": "from"
+    },
+    "changes": {
+      "title": "Changes",
+      "count_one": "{{count}} file",
+      "count_other": "{{count}} files",
+      "more_one": "Show all {{count}} changes",
+      "more_other": "Show all {{count}} changes",
+      "clean": "No uncommitted changes.",
+      "huge_one": "More than {{count}} changed files; too many to list here.",
+      "huge_other": "More than {{count}} changed files; too many to list here.",
+      "error": "Couldn't read Git status: {{message}}",
+      "unread": "Changes have not been read yet.",
+      "conflict": "Conflict",
+      "more": "Show all {{count}} changes",
+      "huge": "More than {{count}} changed files; too many to list here."
+    },
+    "folder": {
+      "title": "Folder",
+      "workspace": "Each repository in this folder has its own branch, changes and pull requests.",
+      "plain": "This folder is not a Git repository, so it has no branch, changes or pull request."
+    },
+    "sessions": {
+      "title": "Sessions",
+      "more_one": "Show all {{count}} sessions",
+      "more_other": "Show all {{count}} sessions",
+      "loading": "Reading session history…",
+      "empty": "No agent sessions in this workspace yet.",
+      "openHistory": "Open session history",
+      "more": "Show all {{count}} sessions"
+    }
   }
 }

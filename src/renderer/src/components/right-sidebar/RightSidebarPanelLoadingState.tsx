@@ -8,6 +8,8 @@ export function getRightSidebarTabLabel(
   t: ReturnType<typeof useTranslate>
 ): string {
   switch (tab) {
+    case 'summary':
+      return t('workspaceSummary.tab', 'Summary')
     case 'explorer':
       return t('auto.components.right.sidebar.index.explorer', 'Explorer')
     case 'source-control':

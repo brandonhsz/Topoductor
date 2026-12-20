@@ -9,6 +9,7 @@ import {
 } from './sync-title-bar-overlay-colors'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 import type { WindowControlsOverlayState } from './use-window-controls-overlay'
+import { useTopoShellTopBarShown } from '../../components/topo-shell/topo-shell-layout'
 
 const ROOT_THEME_ATTRIBUTES = [
   'class',
@@ -63,7 +64,9 @@ export function TitleBarOverlaySync({
   nativeControls: WindowControlsOverlayState
 }): null {
   const cardBelowHeader = layout.appRailWidth > 0 && layout.leftTitlebarChromeLayout.isFloating
-  const surface = resolveTitleBarOverlaySurface({
+  // Topo: the controls sit on the top bar, which paints the frame.
+  const topoTopBarShown = useTopoShellTopBarShown()
+  const resolvedSurface = resolveTitleBarOverlaySurface({
     leadingOnly: nativeControls.leading > 0 && nativeControls.trailing === 0,
     showSidebar: layout.showSidebar,
     sidebarOpen: layout.sidebarOpen,
@@ -74,6 +77,7 @@ export function TitleBarOverlaySync({
     cardBelowHeader,
     stackedSidebarOpen: layout.stackedSidebarOpen
   })
+  const surface = topoTopBarShown ? 'frame' : resolvedSurface
   const tabStripKey = useAppStore((state) =>
     surface === 'tab-strip' ? selectTopRightTabStripKey(state) : null
   )

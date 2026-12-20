@@ -103,7 +103,7 @@ describe('MobileNativeChatPermission', () => {
   const texts = (sel: string) =>
     [...container.querySelectorAll<HTMLElement>(sel)].map((el) => el.textContent?.trim())
 
-  it('renders Deny/Allow side by side and omits Stop in ⋯ when Claude cancel only dismisses', async () => {
+  it('renders Allow, This session and Deny side by side and omits ⋯ when Claude cancel only dismisses', async () => {
     const sent: string[] = []
     const onCancel = vi.fn(async () => true)
     act(() =>
@@ -117,20 +117,23 @@ describe('MobileNativeChatPermission', () => {
     )
     expect(container.textContent).toContain('Run this command?')
     expect(texts('[data-testid="native-chat-approval-actions"] [role="button"]')).toEqual([
-      'Deny',
-      'Allow'
+      'Allow',
+      'This session',
+      'Deny'
     ])
     // A short command without a Show all toggle must never be line-clamped.
     expect(container.querySelector('[data-testid="approval-command-toggle"]')).toBeNull()
     expect(
       getComputedStyle(q('[data-testid="native-chat-approval-command"] [dir="auto"]')).textOverflow
     ).toBe('')
-    const more = q('[data-testid="approval-card-more"]')
-    expect(more.getAttribute('aria-expanded')).toBe('false')
-    click(more)
-    expect(more.getAttribute('aria-expanded')).toBe('true')
-    expect(texts('[role="menuitem"]')).toEqual(['Allow for session'])
-    click(q('[role="menuitem"]'))
+    expect(container.querySelector('[data-testid="approval-card-more"]')).toBeNull()
+    click(
+      [
+        ...container.querySelectorAll<HTMLElement>(
+          '[data-testid="native-chat-approval-actions"] [role="button"]'
+        )
+      ].find((el) => el.textContent?.trim() === 'This session')!
+    )
     await vi.waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0]).toContain('allowForSession')
     expect(onCancel).not.toHaveBeenCalled()
@@ -163,8 +166,8 @@ describe('MobileNativeChatPermission', () => {
       )
     )
     click(q('[data-testid="approval-card-more"]'))
-    expect(texts('[role="menuitem"]')).toEqual(['Allow for session', 'Deny and stop'])
-    click(container.querySelectorAll<HTMLElement>('[role="menuitem"]')[1]!)
+    expect(texts('[role="menuitem"]')).toEqual(['Deny and stop'])
+    click(q('[role="menuitem"]'))
     await vi.waitFor(() => expect(sent).toHaveLength(1))
     expect(sent[0]).toContain('%22cancel%22')
     expect(onCancel).not.toHaveBeenCalled()
@@ -282,7 +285,8 @@ describe('MobileNativeChatPermission', () => {
       )
     )
     click(q('[data-testid="approval-card-more"]'))
-    click(container.querySelectorAll<HTMLElement>('[role="menuitem"]')[1]!)
+    expect(texts('[role="menuitem"]')).toEqual(['Deny and stop'])
+    click(q('[role="menuitem"]'))
     await vi.waitFor(() => expect(onCancel).toHaveBeenCalledTimes(1))
 
     act(() =>

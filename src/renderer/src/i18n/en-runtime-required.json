@@ -4393,6 +4393,38 @@
       "linkedAndScannedCount_other": "{{size}} in linked worktrees · {{count}} workspaces"
     }
   },
+  "workspaceSummary": {
+    "branch": {
+      "ahead_one": "{{count}} commit to push",
+      "ahead_other": "{{count}} commits to push",
+      "behind_one": "{{count}} commit to pull",
+      "behind_other": "{{count}} commits to pull"
+    },
+    "changes": {
+      "count_one": "{{count}} file",
+      "count_other": "{{count}} files",
+      "huge_one": "More than {{count}} changed files; too many to list here.",
+      "huge_other": "More than {{count}} changed files; too many to list here.",
+      "more_one": "Show all {{count}} changes",
+      "more_other": "Show all {{count}} changes"
+    },
+    "review": {
+      "checks": {
+        "failed_one": "{{count}} failed",
+        "failed_other": "{{count}} failed",
+        "passed_one": "{{count}} passed",
+        "passed_other": "{{count}} passed",
+        "running_one": "{{count}} running",
+        "running_other": "{{count}} running"
+      },
+      "comments_one": "{{count}} comment",
+      "comments_other": "{{count}} comments"
+    },
+    "sessions": {
+      "more_one": "Show all {{count}} sessions",
+      "more_other": "Show all {{count}} sessions"
+    }
+  },
   "worktree": {
     "delete": {
       "loss": {

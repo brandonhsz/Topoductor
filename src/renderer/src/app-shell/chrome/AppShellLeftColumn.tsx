@@ -39,8 +39,9 @@ export function AppShellLeftColumn({
   const listInColumn = layout.showSidebar && (railOn || shouldMount)
   const listDirect = layout.showSidebar && !railOn && !shouldMount
   // The header follows the chrome layout, not the list's slot: with the rail on the list is always in the column.
+  // No controls (the Topo top bar holds them): no header row.
   const header =
-    listInColumn && shouldMount ? (
+    listInColumn && shouldMount && titlebarLeftControls != null ? (
       <div
         key="titlebar-left"
         // The floating header covers the center border; restore the seam and size to its own controls.

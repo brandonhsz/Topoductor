@@ -28,7 +28,10 @@ import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import { useOptionalRouteCapability } from '../../worktree/execution-hosts/use-route-capability'
 import { structuredAgentSessionHostSupport } from '../../session/native-chat/agent-session/mobile-structured-agent-session-host-support'
 import { useMobileStructuredAgentMutate } from '../../session/native-chat/agent-session/use-mobile-structured-agent-mutation'
-import type { MobileChatPermission } from '../../session/native-chat/input/prompts/mobile-native-chat-permission'
+import {
+  approvalOptionLabel,
+  type MobileChatPermission
+} from '../../session/native-chat/input/prompts/mobile-native-chat-permission'
 import type { MobileChatQuestion } from '../../session/native-chat/input/prompts/mobile-native-chat-question'
 import {
   projectStructuredPermission,
@@ -68,6 +71,8 @@ type ChatProps = AskProps & {
   /** Pre-read live request from the enclosing row, so row copy and chips share one bound prompt. */
   request?: WaitingChatRequest | null
   summaryShownInRow?: boolean
+  /** A card's full buttons rather than a row's chips. */
+  variant?: 'chips' | 'buttons'
 }
 
 export type ResolvedChatAsk =
@@ -196,6 +201,7 @@ export function ChatAskAnswers({
   sessionId,
   request: providedRequest,
   summaryShownInRow = false,
+  variant = 'chips',
   title,
   client,
   disabled,
@@ -272,7 +278,7 @@ export function ChatAskAnswers({
     const choices = resolved.permission.options.map((option, index) =>
       choice(
         `${resolved.prompt.itemId}:${index}:${option.send}`,
-        option.label,
+        approvalOptionLabel(option, t),
         () => respondPermission(option.send),
         option.declines === true
       )
@@ -284,8 +290,8 @@ export function ChatAskAnswers({
             {resolved.line}
           </Text>
         ) : null}
-        <NeedsYouApprovalContext consent={resolved.permission} />
-        <NeedsYouChips choices={choices} title={title} disabled={disabled} />
+        <NeedsYouApprovalContext consent={resolved.permission} flush={variant === 'buttons'} />
+        <NeedsYouChips choices={choices} title={title} disabled={disabled} variant={variant} />
       </View>
     )
   }
@@ -301,7 +307,13 @@ export function ChatAskAnswers({
           {resolved.line}
         </Text>
       ) : null}
-      <NeedsYouChips choices={choices} onOpen={onOpen} title={title} disabled={disabled} />
+      <NeedsYouChips
+        choices={choices}
+        onOpen={onOpen}
+        title={title}
+        disabled={disabled}
+        variant={variant}
+      />
     </View>
   )
 }

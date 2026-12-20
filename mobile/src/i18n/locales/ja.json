@@ -631,7 +631,6 @@
       "declineWordsPlan": "または {{agent}} に変更内容を入力…",
       "declineWordsHint": "メモは「{{option}}」と一緒に送信されます",
       "runCommandTitle": "このコマンドを実行しますか？",
-      "allowForSession": "このセッションで許可",
       "denyAndStop": "拒否して停止",
       "showAll": "すべて表示",
       "showMore": "もっと見る",

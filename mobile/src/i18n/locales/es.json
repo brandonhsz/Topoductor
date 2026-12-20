@@ -471,7 +471,8 @@
     "diffCard": {
       "copyDiff": "Copiar diff",
       "diffGap": "Líneas no mostradas",
-      "diffTruncated": "Diff truncado"
+      "diffTruncated": "Diff truncado",
+      "showDiff": "Ver el diff completo"
     },
     "hostStatus": {
       "continuedOutside": "Continuado fuera de este chat.",
@@ -641,7 +642,6 @@
       "declineWordsPlan": "O dile a {{agent}} qué cambiar…",
       "declineWordsHint": "Tu nota se envía con {{option}}",
       "runCommandTitle": "¿Ejecutar este comando?",
-      "allowForSession": "Permitir en esta sesión",
       "denyAndStop": "Denegar y detener",
       "showAll": "Mostrar todo",
       "showMore": "Más",
@@ -649,7 +649,8 @@
       "showMoreReason": "Mostrar motivo completo",
       "showLessReason": "Mostrar menos del motivo",
       "declineWordsLabel": "Denegar e indicar a {{agent}} qué hacer en su lugar",
-      "declineWordsPlanLabel": "Seguir planificando e indicar a {{agent}} qué cambiar"
+      "declineWordsPlanLabel": "Seguir planificando e indicar a {{agent}} qué cambiar",
+      "allowAlwaysHere": "En esta sesión"
     },
     "promptCard": {
       "answerInTerminal": "Responder en la terminal",
@@ -3145,7 +3146,8 @@
       "clearSearchAndFilters": "Borrar búsqueda y filtros",
       "newGroupOn": "Nuevo grupo en",
       "new": "Nuevo bot o grupo",
-      "needsNewerTopo": "Los bots necesitan una versión más reciente."
+      "needsNewerTopo": "Los bots necesitan una versión más reciente.",
+      "newShort": "Nuevo"
     },
     "computers": {
       "pairComputer": "Emparejar un equipo"
@@ -3201,6 +3203,20 @@
       "workspaceCount_other": "{{count}} espacios de trabajo",
       "workspaceListUnavailable": "Lista de espacios de trabajo no disponible",
       "workspaceCount_many": "{{count}} espacios de trabajo"
+    },
+    "yourTurn": {
+      "title": "Te toca",
+      "wantsToRun": "Quiere tu aprobación",
+      "asks": "Te pregunta",
+      "review": "Revisar",
+      "reply": "Responder",
+      "decide": "Decidir"
+    },
+    "activity": {
+      "working_one": "{{count}} agente activo",
+      "working_other": "{{count}} agentes activos",
+      "recent": "Recientes",
+      "working_many": "{{count}} agentes activos"
     }
   },
   "hooks": {
@@ -5031,6 +5047,11 @@
     },
     "topoCommands": {
       "desktopOnly": "Disponible en la app de escritorio"
+    },
+    "viewSwitch": {
+      "chat": "Chat",
+      "terminal": "Terminal",
+      "changes": "Cambios"
     }
   },
   "settings": {

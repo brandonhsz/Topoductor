@@ -3,7 +3,11 @@ import {
   isPlanApprovalSubject,
   isUrlApprovalSubject
 } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
-import type { ChatApproval } from '../../../../../../src/shared/native-chat/input/native-chat-interactive-prompt'
+import {
+  NATIVE_CHAT_APPROVAL_COPY,
+  type ChatApproval
+} from '../../../../../../src/shared/native-chat/input/native-chat-interactive-prompt'
+import type { Translate } from '../../../../i18n/mobile-i18n'
 import { structuredApprovalOptionId } from './mobile-structured-agent-prompts'
 
 export type MobileChatPermission = ChatApproval & {
@@ -30,6 +34,15 @@ export function isApprovalStopOption(option: PermissionOption): boolean {
     !option.declines &&
     structuredApprovalOptionId(option.send) === 'cancel'
   )
+}
+
+/** An option's label for a row of answers: Topo's own "Allow for this session", in any language, reads
+ *  as the short "This session"; a host's own words stay. */
+export function approvalOptionLabel(option: PermissionOption, t: Translate): string {
+  const generic = NATIVE_CHAT_APPROVAL_COPY.allowForSession
+  return option.label === generic || option.label === t('chat.approval.allowForSession', generic)
+    ? t('chat.permission.allowAlwaysHere', 'This session')
+    : option.label
 }
 
 /** Matches only the standard allow / allow-for-session / deny (+ optional Codex cancel) shape. */

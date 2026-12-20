@@ -136,6 +136,8 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   staleStateEmpty?: boolean
   /** Matches the enclosing FlatList keyExtractor so off-screen working rings pause. */
   visibilityKey?: string
+  /** One line; a second only for what asks, fails or runs, and the footer only for workers. */
+  compact?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -148,6 +150,10 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   const group = row.stale ? null : agentStatusGroup(row.dotState)
   const preview = agentListPreview(agent, group, title)
   const needsYou = group === 'needs-you'
+  // A compact row reads more only when something asks, failed, or a tool is running.
+  const readable =
+    !props.compact || needsYou || group === 'failed' || (group === 'working' && !!agent.toolName)
+  const shownPreview = readable ? preview : ''
   const needsYouWord = t('agents.sections.needsYou', 'Needs you')
   // A waiting agent's icon already says it needs you, so the line shows its ask; the word only fills an empty line.
   const stateWord =
@@ -247,7 +253,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                 </Text>
                 {row.timeAt > 0 ? <AgentRelativeTime at={row.timeAt} style={styles.time} /> : null}
               </View>
-              {stateWord || preview ? (
+              {stateWord || shownPreview ? (
                 <Text style={styles.preview} numberOfLines={1}>
                   {stateWord ? (
                     <Text
@@ -262,52 +268,54 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                       {stateWord}
                     </Text>
                   ) : null}
-                  {stateWord && preview ? ' · ' : ''}
-                  {preview}
+                  {stateWord && shownPreview ? ' · ' : ''}
+                  {shownPreview}
                 </Text>
               ) : null}
-              <View style={styles.footer}>
-                {row.entry.bot && props.footer === 'workspace' ? (
-                  <MobileBotAvatar
-                    avatar={mobileBotAvatarSource(
-                      row.entry.bot,
-                      hostBotsKey(row.hostId, row.entry.executionHost?.id)
-                    )}
-                    size={13}
-                  />
-                ) : agent.agentType ? (
-                  <MobileAgentIcon agentId={agent.agentType} size={13} />
-                ) : null}
-                <Text style={styles.place} numberOfLines={1}>
-                  {place}
-                </Text>
-                <View style={styles.trailing}>
-                  {unread ? (
-                    <Bell size={12} color={colors.statusAmber} fill={colors.statusAmber} />
-                  ) : null}
-                  {props.workersOpen !== undefined ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityState={{ expanded: props.workersOpen }}
-                      hitSlop={TOGGLE_HIT_SLOP}
-                      style={styles.workers}
-                      onPress={(event) => {
-                        event.stopPropagation()
-                        guardPress(() => props.onToggleWorkers(workersKey(row)))()
-                      }}
-                    >
-                      <Text style={styles.workersLabel} numberOfLines={1}>
-                        {workersLabel}
-                      </Text>
-                      {props.workersOpen ? (
-                        <ChevronDown size={13} color={colors.textSecondary} />
-                      ) : (
-                        <ChevronRight size={13} color={colors.textSecondary} />
+              {props.compact && props.workersOpen === undefined ? null : (
+                <View style={styles.footer}>
+                  {row.entry.bot && props.footer === 'workspace' ? (
+                    <MobileBotAvatar
+                      avatar={mobileBotAvatarSource(
+                        row.entry.bot,
+                        hostBotsKey(row.hostId, row.entry.executionHost?.id)
                       )}
-                    </Pressable>
+                      size={13}
+                    />
+                  ) : agent.agentType ? (
+                    <MobileAgentIcon agentId={agent.agentType} size={13} />
                   ) : null}
+                  <Text style={styles.place} numberOfLines={1}>
+                    {place}
+                  </Text>
+                  <View style={styles.trailing}>
+                    {unread ? (
+                      <Bell size={12} color={colors.statusAmber} fill={colors.statusAmber} />
+                    ) : null}
+                    {props.workersOpen !== undefined ? (
+                      <Pressable
+                        accessibilityRole="button"
+                        accessibilityState={{ expanded: props.workersOpen }}
+                        hitSlop={TOGGLE_HIT_SLOP}
+                        style={styles.workers}
+                        onPress={(event) => {
+                          event.stopPropagation()
+                          guardPress(() => props.onToggleWorkers(workersKey(row)))()
+                        }}
+                      >
+                        <Text style={styles.workersLabel} numberOfLines={1}>
+                          {workersLabel}
+                        </Text>
+                        {props.workersOpen ? (
+                          <ChevronDown size={13} color={colors.textSecondary} />
+                        ) : (
+                          <ChevronRight size={13} color={colors.textSecondary} />
+                        )}
+                      </Pressable>
+                    ) : null}
+                  </View>
                 </View>
-              </View>
+              )}
             </View>
           </>
         )

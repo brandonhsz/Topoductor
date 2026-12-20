@@ -929,6 +929,10 @@
     }
   },
   "home": {
+    "activity": {
+      "working_one": "{{count}} agent working",
+      "working_other": "{{count}} agents working"
+    },
     "bots": {
       "waits": {
         "access_one": "{{count}} access request",
