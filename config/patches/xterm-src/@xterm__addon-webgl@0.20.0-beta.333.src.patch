@@ -1,5 +1,5 @@
 diff --git a/src/CellColorResolver.ts b/src/CellColorResolver.ts
-index 49fdf5b1bb4d6c1f602e36470248a10a690a3479..0d9f9d96d7f7e8dbfd549e3624381c5583cfdef5 100644
+index 49fdf5b1bb4d6c1f602e36470248a10a690a3479..d190b0ff536a2f58eeb98bc91ce11431abb3200e 100644
 --- a/src/CellColorResolver.ts
 +++ b/src/CellColorResolver.ts
 @@ -2,7 +2,7 @@ import { ISelectionRenderModel } from 'browser/renderer/shared/Types';
