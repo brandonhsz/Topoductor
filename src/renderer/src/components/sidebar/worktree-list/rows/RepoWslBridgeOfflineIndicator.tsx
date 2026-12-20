@@ -25,11 +25,10 @@ export function RepoWslBridgeOfflineIndicator({
               '{{distro}} uses WSL 1, which can’t run a Topo host. Convert it with {{command}}, then move this project to its host, or remove it from Topo.',
               { distro, command: wslSetVersion2Command(distro) }
             )
-          : step === 'turn-on'
+          : step === 'restart'
             ? t(
-                'wslMove.offline.turnOnWhy',
-                'Topo no longer opens WSL projects from Windows. Turn on WSL hosts, then move this project to the {{distro}} host to keep using it, or remove it from Topo. Your files stay where they are.',
-                { distro }
+                'wslMove.offline.restartWhy',
+                'WSL hosts are off. Restart Topo to open this project from Windows again, or remove it from Topo. Your files stay where they are.'
               )
             : step === 'none'
               ? t(

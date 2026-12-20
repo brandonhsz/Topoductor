@@ -608,7 +608,10 @@
       "codexModelRerouted": "Codex a changé de modèle : {{from}} → {{to}}.",
       "verifyGoogleAccount": "Vérifier le compte Google",
       "googleVerificationHelp": "Aide à la vérification Google",
-      "harnessSwitched": "Passé de {{from}} à {{to}}"
+      "harnessSwitched": "Passé de {{from}} à {{to}}",
+      "changedFromCli": "Modifié depuis la ligne de commande · {{when}}",
+      "changedInChat": "Modifié dans ce chat · {{when}}",
+      "changedAt": "Modifié · {{when}}"
     },
     "ciResultLine": {
       "failingLead": "CI en échec sur",
@@ -957,7 +960,19 @@
       "serverBusyRetryingInAttempts": "Serveur occupé · nouvelle tentative dans {{duration}} ({{attempt}}/{{maxAttempts}})",
       "serverBusyRetryingIn": "Serveur occupé · nouvelle tentative dans {{duration}}",
       "serverBusyRetryingAttempts": "Serveur occupé · nouvelle tentative ({{attempt}}/{{maxAttempts}})",
-      "serverBusyRetrying": "Serveur occupé · nouvelle tentative"
+      "serverBusyRetrying": "Serveur occupé · nouvelle tentative",
+      "connectionProblemRetryingInAttempts": "Problème de connexion · nouvelle tentative dans {{duration}} ({{attempt}}/{{maxAttempts}})",
+      "connectionProblemRetryingIn": "Problème de connexion · nouvelle tentative dans {{duration}}",
+      "connectionProblemRetryingAttempts": "Problème de connexion · nouvelle tentative ({{attempt}}/{{maxAttempts}})",
+      "connectionProblemRetrying": "Problème de connexion · nouvelle tentative",
+      "temporaryErrorRetryingInAttempts": "Erreur temporaire · nouvelle tentative dans {{duration}} ({{attempt}}/{{maxAttempts}})",
+      "temporaryErrorRetryingIn": "Erreur temporaire · nouvelle tentative dans {{duration}}",
+      "temporaryErrorRetryingAttempts": "Erreur temporaire · nouvelle tentative ({{attempt}}/{{maxAttempts}})",
+      "temporaryErrorRetrying": "Erreur temporaire · nouvelle tentative",
+      "temporaryErrorWithHttpStatusRetryingInAttempts": "Erreur temporaire · nouvelle tentative dans {{duration}} ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+      "temporaryErrorWithHttpStatusRetryingIn": "Erreur temporaire · nouvelle tentative dans {{duration}} (HTTP {{httpStatus}})",
+      "temporaryErrorWithHttpStatusRetryingAttempts": "Erreur temporaire · nouvelle tentative ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+      "temporaryErrorWithHttpStatusRetrying": "Erreur temporaire · nouvelle tentative (HTTP {{httpStatus}})"
     },
     "usageLimit": {
       "reached": "{{agent}} a atteint sa limite d’utilisation.",
@@ -1639,6 +1654,7 @@
     },
     "harnessSwitch": {
       "pendingNextTurn": "Passage à {{agent}} pour votre prochain message",
+      "viaCli": "via la CLI",
       "queuedMessageSwitchesTo": "Le message en file d’attente fait passer le chat à {{agent}}",
       "currentAgent": "Actuel",
       "pillLabelWithModel": "Passe à {{agent}} pour votre prochain message, {{model}}",
@@ -3151,6 +3167,9 @@
       "workspaceCount_other": "{{count}} espaces de travail",
       "workspaceListUnavailable": "Liste des espaces de travail indisponible",
       "workspaceCount_many": "{{count}} espaces de travail"
+    },
+    "more": {
+      "artifacts": "Artefacts"
     }
   },
   "hooks": {
@@ -5823,6 +5842,18 @@
     "createReviewFailure": {
       "baseAndTitleRequired": "La branche de base et le titre sont obligatoires.",
       "withDetail": "Échec de la création de {{shortLabel}} : {{detail}}"
+    },
+    "diff": {
+      "truncatedPreview": "... diff tronqué pour l'aperçu mobile ...",
+      "noFinalNewline": "Pas de saut de ligne à la fin du fichier"
+    },
+    "reviewErrors": {
+      "failedToLoadJobLog": "Échec du chargement du journal du job",
+      "requestFailed": "Échec de la requête",
+      "unableToLoadPrDetails": "Impossible de charger les détails de la pull request.",
+      "connectionChanged": "La connexion au serveur Topo a changé. Réessayez.",
+      "targetCheckTimedOut": "Délai dépassé lors de la confirmation du serveur Topo d'exécution.",
+      "desktopUpdateRequired": "Mettez à jour Topo sur ordinateur pour modifier cet élément ou charger les options de son dépôt."
     }
   },
   "tasks": {
@@ -7145,6 +7176,9 @@
           "antigravityNoQuotaReportedExit": "L’utilisation d’Antigravity est indisponible. Antigravity CLI n’a signalé aucun quota (code {{code}}).",
           "antigravitySignedOut": "L’utilisation d’Antigravity est indisponible. Connectez-vous avec `agy` pour signaler le quota de ce compte.",
           "antigravityRefreshCancelled": "L’actualisation de l’utilisation d’Antigravity a été annulée.",
+          "antigravityCliTooOld": "L’utilisation d’Antigravity nécessite agy {{minVersion}} ou une version ultérieure (version détectée : {{detectedVersion}}). Mettez à jour agy CLI pour afficher le quota dans la barre d’état.",
+          "antigravityCliVersionUnreadable": "L’utilisation d’Antigravity n’est pas disponible, car la version d’agy CLI n’a pas pu être lue. Mettez à jour agy vers la version {{minVersion}} ou ultérieure.",
+          "antigravityUnifiedSessionCliTooOld": "L’utilisation d’Antigravity nécessite agy {{minVersion}} ou une version ultérieure pour la session unifiée active (version détectée : {{detectedVersion}}). Exécutez `agy update` pour afficher le quota exact.",
           "zcodeAccountChanged": "Le compte ZCode Coding Plan a changé pendant l’actualisation"
         }
       },
@@ -10159,5 +10193,74 @@
   },
   "homeSessions": {
     "search": "Rechercher des sessions"
+  },
+  "workspaceRepos": {
+    "defaults": "Valeurs par défaut du projet",
+    "load": "Impossible de charger les dépôts. La création utilisera les valeurs par défaut du projet.",
+    "retry": "Réessayer",
+    "title": "Dépôts",
+    "baseLabel": "Base",
+    "base": "Branche de base pour {{repo}}",
+    "default": "Branche par défaut"
+  },
+  "taskReview": {
+    "repos": "Dépôts",
+    "conflict": "Conflit",
+    "new": "Non suivi",
+    "both": "Partiellement indexé",
+    "staged": "Dans l’index",
+    "modified": "Hors de l’index",
+    "noDiff": "Aucun aperçu du texte disponible",
+    "retry": "Réessayer",
+    "summary": "Dépôts : {{repos}} · Modifications : {{files}}",
+    "unavailable": "Aucun checkout disponible",
+    "clean": "Aucune modification"
+  },
+  "artifacts": {
+    "checkFailed": "Impossible de vérifier le partage d’artefacts. Réessayez pour vérifier cet ordinateur.",
+    "openError": "Impossible d’ouvrir le lien",
+    "back": "Retour aux artefacts",
+    "phone": "Utiliser la mise en page pour téléphone",
+    "desktop": "Utiliser la mise en page pour ordinateur",
+    "browser": "Ouvrir dans le navigateur",
+    "previewError": "Aperçu indisponible",
+    "previewHint": "Vérifiez votre connexion ou ouvrez le lien dans votre navigateur.",
+    "retry": "Réessayer",
+    "previewLoading": "Ouverture de l’artefact…",
+    "results": "Résultats de la recherche",
+    "today": "Aujourd’hui",
+    "week": "7 jours précédents",
+    "older": "Plus anciens",
+    "close": "Fermer les artefacts",
+    "refresh": "Actualiser les artefacts",
+    "search": "Rechercher des artefacts",
+    "loading": "Chargement des artefacts…",
+    "signIn": "Connectez-vous sur votre ordinateur",
+    "error": "Impossible de charger les artefacts",
+    "disabled": "Le partage d’artefacts est désactivé sur cet ordinateur.",
+    "unconfigured": "Les artefacts ne sont pas configurés sur cet ordinateur.",
+    "signInHint": "Connectez-vous à Topo sur {{host}}, puis réessayez.",
+    "noResults": "Aucun résultat dans les artefacts chargés",
+    "clear": "Effacer la recherche",
+    "empty": "Aucun artefact pour le moment",
+    "emptyHint": "Les fichiers HTML et Markdown que vous publiez depuis Topo apparaîtront ici.",
+    "retryMore": "Réessayer d’en charger plus",
+    "more": "Charger plus d’artefacts",
+    "expired": "Lien expiré",
+    "offline": "Ordinateur déconnecté",
+    "reconnect": "Reconnectez votre ordinateur pour voir ses artefacts."
+  },
+  "crashReport": {
+    "sent": "Rapport de plantage envoyé.",
+    "uiErrorTitle": "Topo a rencontré une erreur d'interface récupérable",
+    "closedTitle": "Topo s'est fermé de manière inattendue",
+    "uiErrorDescription": "Envoyez un rapport de diagnostic respectueux de la vie privée pour nous aider à comprendre la partie de l'interface qui a échoué.",
+    "closedSummary": "Envoyez un rapport respectueux de la confidentialité pour que nous puissions corriger le problème.",
+    "uiErrorNotesPlaceholder": "Facultatif : que faisiez-vous avant cette erreur d'interface ?",
+    "closedNotesQuestion": "Que faisiez-vous ? (facultatif)",
+    "notSent": "Le rapport de plantage n'a pas été envoyé. Vérifiez votre connexion et réessayez.",
+    "details": "Détails",
+    "sendReport": "Envoyer le rapport",
+    "dontSend": "Ne pas envoyer"
   }
 }

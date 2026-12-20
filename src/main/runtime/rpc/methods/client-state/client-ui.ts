@@ -8,7 +8,7 @@ import { JiraSavedFilterMutationParam } from '../../../../../shared/rpc-contract
 import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import type { PersistedUIState } from '../../../../../shared/topo-profiles/persisted-ui-state-types'
 import { isWorkspaceHostScope } from '../../../../../shared/topod-migration/topod-migration-client-state-value-validation'
-import { defineMethod, InvalidArgumentError } from '../../core'
+import { defineMethod, InvalidArgumentError, type RpcContext } from '../../core'
 import { uiForCaller } from './client-ui-caller-projection'
 import { DESKTOP_MIRROR_METHODS } from './desktop-mirror-methods'
 import { WEB_SESSION_METHODS } from './web-session-methods'
@@ -18,6 +18,7 @@ import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks
 import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
+import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
 import { isAgentRpcCaller } from '../../callers/rpc-caller-identity'
 import {
   NativeChatSessionOptionsMutation,
@@ -38,6 +39,17 @@ import {
   assertTerminalQuickCommandMutationReadableForClient,
   projectTerminalQuickCommandsForClient
 } from '../terminal/terminal-quick-command-client-capabilities'
+
+const isPairedDesktopPerson = (ctx: RpcContext): boolean =>
+  ctx.callerScope?.kind === 'runtime-paired' &&
+  !ctx.callerScope.browser &&
+  ctx.caller?.kind === 'paired-device' &&
+  isPersonCaller(ctx)
+
+const projectSettingsForCaller = <T extends { chatNaming?: unknown }>(
+  settings: T,
+  ctx: RpcContext
+): T => (isPairedDesktopPerson(ctx) ? settings : omitChatNamingForNonDesktopCaller(settings))
 
 export const CLIENT_UI_METHODS = [
   ...DESKTOP_MIRROR_METHODS,
@@ -101,8 +113,8 @@ export const CLIENT_UI_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     params: null,
-    handler: (_params, { runtime }) => ({
-      settings: runtime.getClientSettings(),
+    handler: (_params, context) => ({
+      settings: projectSettingsForCaller(context.runtime.getClientSettings(), context),
       ...(botsBlockedByTeam() ? { botsBlockedByTeam: true } : {})
     })
   }),
@@ -112,16 +124,12 @@ export const CLIENT_UI_METHODS = [
     share: 'not-shared',
     params: SettingsUpdate,
     handler: async (params, context) => {
-      const { runtime, callerScope, clientKind, caller, plugin } = context
+      const { runtime, clientKind, caller, plugin } = context
       // A person at a paired desktop app: never the topo CLI (this host's or a pairing's), a phone or a browser.
       if (
-        PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.some((key) => params[key] !== undefined) &&
-        !(
-          callerScope?.kind === 'runtime-paired' &&
-          !callerScope.browser &&
-          context.caller?.kind === 'paired-device' &&
-          isPersonCaller(context)
-        )
+        (PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS.some((key) => params[key] !== undefined) ||
+          params.chatNaming !== undefined) &&
+        !isPairedDesktopPerson(context)
       ) {
         throw new InvalidArgumentError('Change this setting from the Topo desktop app.')
       }
@@ -145,7 +153,7 @@ export const CLIENT_UI_METHODS = [
         assertTeamAllowsBots()
       }
       return {
-        settings: await runtime.updateClientSettings(params),
+        settings: projectSettingsForCaller(await runtime.updateClientSettings(params), context),
         ...(botsBlockedByTeam() ? { botsBlockedByTeam: true } : {})
       }
     }
@@ -187,8 +195,11 @@ export const CLIENT_UI_METHODS = [
     permission: 'settings-write',
     share: 'not-shared',
     params: PRBotAuthorOverrideUpdate,
-    handler: (params, { runtime }) => ({
-      settings: runtime.updateClientPRBotAuthorOverride(params)
+    handler: (params, context) => ({
+      settings: projectSettingsForCaller(
+        context.runtime.updateClientPRBotAuthorOverride(params),
+        context
+      )
     })
   }),
   defineMethod({

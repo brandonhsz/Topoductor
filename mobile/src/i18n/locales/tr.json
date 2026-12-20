@@ -600,7 +600,10 @@
       "codexModelRerouted": "Codex model değiştirdi: {{from}} → {{to}}.",
       "verifyGoogleAccount": "Google hesabını doğrula",
       "googleVerificationHelp": "Google doğrulama yardımı",
-      "harnessSwitched": "{{from}} ajanından {{to}} ajanına geçildi"
+      "harnessSwitched": "{{from}} → {{to}} geçildi",
+      "changedFromCli": "Komut satırından değiştirildi · {{when}}",
+      "changedInChat": "Bu sohbette değiştirildi · {{when}}",
+      "changedAt": "Değiştirildi · {{when}}"
     },
     "ciResultLine": {
       "failingLead": "CI başarısız:",
@@ -910,7 +913,19 @@
       "serverBusyRetryingInAttempts": "Sunucu meşgul · {{duration}} sonra yeniden deneniyor ({{attempt}}/{{maxAttempts}})",
       "serverBusyRetryingIn": "Sunucu meşgul · {{duration}} sonra yeniden deneniyor",
       "serverBusyRetryingAttempts": "Sunucu meşgul · yeniden deneniyor ({{attempt}}/{{maxAttempts}})",
-      "serverBusyRetrying": "Sunucu meşgul · yeniden deneniyor"
+      "serverBusyRetrying": "Sunucu meşgul · yeniden deneniyor",
+      "connectionProblemRetryingInAttempts": "Bağlantı sorunu · {{duration}} sonra yeniden deneniyor ({{attempt}}/{{maxAttempts}})",
+      "connectionProblemRetryingIn": "Bağlantı sorunu · {{duration}} sonra yeniden deneniyor",
+      "connectionProblemRetryingAttempts": "Bağlantı sorunu · yeniden deneniyor ({{attempt}}/{{maxAttempts}})",
+      "connectionProblemRetrying": "Bağlantı sorunu · yeniden deneniyor",
+      "temporaryErrorRetryingInAttempts": "Geçici hata · {{duration}} sonra yeniden deneniyor ({{attempt}}/{{maxAttempts}})",
+      "temporaryErrorRetryingIn": "Geçici hata · {{duration}} sonra yeniden deneniyor",
+      "temporaryErrorRetryingAttempts": "Geçici hata · yeniden deneniyor ({{attempt}}/{{maxAttempts}})",
+      "temporaryErrorRetrying": "Geçici hata · yeniden deneniyor",
+      "temporaryErrorWithHttpStatusRetryingInAttempts": "Geçici hata · {{duration}} sonra yeniden deneniyor ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+      "temporaryErrorWithHttpStatusRetryingIn": "Geçici hata · {{duration}} sonra yeniden deneniyor (HTTP {{httpStatus}})",
+      "temporaryErrorWithHttpStatusRetryingAttempts": "Geçici hata · yeniden deneniyor ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
+      "temporaryErrorWithHttpStatusRetrying": "Geçici hata · yeniden deneniyor (HTTP {{httpStatus}})"
     },
     "usageLimit": {
       "reached": "{{agent}} kullanım sınırına ulaştı.",
@@ -1592,7 +1607,8 @@
       "update": "Bu yanıt hazırlanırken {{machine}} üzerindeki Topo bir güncelleme için yeniden başlatıldı."
     },
     "harnessSwitch": {
-      "pendingNextTurn": "Sonraki mesajınızda {{agent}} ajanına geçilecek",
+      "pendingNextTurn": "Sonraki mesajınızda {{agent}} kullanılacak",
+      "viaCli": "CLI ile",
       "queuedMessageSwitchesTo": "Sıradaki mesajla {{agent}} ajanına geçilir",
       "currentAgent": "Mevcut",
       "pillLabelWithModel": "Bir sonraki mesajınızda {{agent}} ajanına geçilir, {{model}}",
@@ -5667,6 +5683,18 @@
     "createReviewFailure": {
       "baseAndTitleRequired": "Temel branch ve başlık gereklidir.",
       "withDetail": "{{shortLabel}} oluşturulamadı: {{detail}}"
+    },
+    "diff": {
+      "truncatedPreview": "... mobil önizleme için diff kısaltıldı ...",
+      "noFinalNewline": "Dosya sonunda yeni satır yok"
+    },
+    "reviewErrors": {
+      "failedToLoadJobLog": "İş günlüğü yüklenemedi",
+      "requestFailed": "İstek başarısız oldu",
+      "unableToLoadPrDetails": "Pull request ayrıntıları yüklenemedi.",
+      "connectionChanged": "Topo sunucu bağlantısı değişti. Yeniden deneyin.",
+      "targetCheckTimedOut": "Yürütücü Topo sunucusu doğrulanırken zaman aşımına uğradı.",
+      "desktopUpdateRequired": "Bu öğeyi düzenlemek veya depo seçeneklerini yüklemek için Topo masaüstünü güncelleyin."
     }
   },
   "tasks": {
@@ -6976,6 +7004,9 @@
           "antigravityNoQuotaReportedExit": "Antigravity kullanımı kullanılamıyor. Antigravity CLI herhangi bir kota bildirmedi (çıkış {{code}}).",
           "antigravitySignedOut": "Antigravity kullanımı kullanılamıyor. Bu hesabın kotasını bildirmek için `agy` ile oturum açın.",
           "antigravityRefreshCancelled": "Antigravity kullanım yenilemesi iptal edildi.",
+          "antigravityCliTooOld": "Antigravity kullanımı için agy {{minVersion}} veya daha yeni bir sürüm gerekir (bulunan: {{detectedVersion}}). Kotayı durum çubuğunda görmek için agy CLI'ı güncelleyin.",
+          "antigravityCliVersionUnreadable": "agy CLI sürümü okunamadığı için Antigravity kullanımı gösterilemiyor. agy'yi {{minVersion}} veya daha yeni bir sürüme güncelleyin.",
+          "antigravityUnifiedSessionCliTooOld": "Etkin birleşik oturumda Antigravity kullanımı için agy {{minVersion}} veya daha yeni bir sürüm gerekir (bulunan: {{detectedVersion}}). Doğru kotayı görmek için `agy update` komutunu çalıştırın.",
           "zcodeAccountChanged": "Yenileme sırasında ZCode Coding Plan hesabı değişti"
         }
       },
@@ -9975,6 +10006,7 @@
     "clean": "Temiz"
   },
   "artifacts": {
+    "checkFailed": "Artifact paylaşımı denetlenemedi. Bu bilgisayarı denetlemek için yeniden deneyin.",
     "openError": "Bağlantı açılamadı",
     "back": "Artifact'lere dön",
     "phone": "Telefon düzenini kullan",
@@ -10006,5 +10038,18 @@
     "expired": "Bağlantının süresi doldu",
     "offline": "Bilgisayar bağlantısı kesildi",
     "reconnect": "Bilgisayarınızdaki artifact'leri görmek için yeniden bağlanın."
+  },
+  "crashReport": {
+    "sent": "Çökme raporu gönderildi.",
+    "uiErrorTitle": "Topo'da kurtarılabilir bir arayüz hatası oluştu",
+    "closedTitle": "Topo beklenmedik şekilde kapandı",
+    "uiErrorDescription": "Hata veren arayüz bölümünü anlamamıza yardımcı olmak için gizliliğinizi koruyan bir tanılama raporu gönderin.",
+    "closedSummary": "Bunu düzeltebilmemiz için gizliliği koruyan bir rapor gönderin.",
+    "uiErrorNotesPlaceholder": "İsteğe bağlı: bu arayüz hatasından önce ne yapıyordunuz?",
+    "closedNotesQuestion": "Ne yapıyordunuz? (isteğe bağlı)",
+    "notSent": "Çökme raporu gönderilemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    "details": "Ayrıntılar",
+    "sendReport": "Raporu gönder",
+    "dontSend": "Gönderme"
   }
 }

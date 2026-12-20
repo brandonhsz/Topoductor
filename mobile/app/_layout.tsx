@@ -55,6 +55,7 @@ import {
   handleSideloadIpaTap,
   startSideloadIpaUpdateNotices
 } from '../src/app-update/sideload-ipa-update'
+import { MobileCrashReportPrompt } from '../src/diagnostics/crash/MobileCrashReportPrompt'
 import {
   NativeScreenErrorBoundary,
   NativeScreenRecovery
@@ -328,6 +329,8 @@ function RootLayout() {
             </ThemeProvider>
             {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
           </NativeScreenErrorBoundary>
+          {/* Outside the boundary: it asks over the recovery screen a failed render leaves. */}
+          <MobileCrashReportPrompt />
         </View>
       </TopoQueryProvider>
     </RpcClientProvider>

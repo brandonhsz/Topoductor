@@ -28,6 +28,9 @@ export const HOST_CHAT_AUTO_NAME_SETTING_RUNTIME_CAPABILITY =
 export const HOST_ANTIGRAVITY_CHAT_NAMING_SETTING_RUNTIME_CAPABILITY =
   'settings.antigravity-chat-naming.v1' as const
 
+// settings.update accepts chatNaming (conversationName recipe/model/custom command), so remote & WSL hosts configure chat naming (#72122).
+export const HOST_CHAT_NAMING_RECIPE_SETTING_RUNTIME_CAPABILITY = 'settings.chat-naming.v1' as const
+
 // Older topods reject --reclaim-stale-lock; without this capability offer manual instructions.
 export const TOPOD_STALE_LOCK_RECLAIM_RUNTIME_CAPABILITY = 'topod.stale-lock-reclaim.v1' as const
 
@@ -68,6 +71,7 @@ export const TOPOD_RUNTIME_CAPABILITIES = [
   HOST_ACCOUNT_LAUNCH_ENV_RUNTIME_CAPABILITY,
   HOST_CHAT_AUTO_NAME_SETTING_RUNTIME_CAPABILITY,
   HOST_ANTIGRAVITY_CHAT_NAMING_SETTING_RUNTIME_CAPABILITY,
+  HOST_CHAT_NAMING_RECIPE_SETTING_RUNTIME_CAPABILITY,
   TOPOD_PEER_DESKTOPS_RUNTIME_CAPABILITY,
   TOPOD_IDLE_PASSIVE_CLIENTS_RUNTIME_CAPABILITY,
   TOPOD_IDLE_PASSIVE_CONTROL_RUNTIME_CAPABILITY

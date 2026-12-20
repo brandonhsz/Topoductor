@@ -104,11 +104,12 @@ describe("the desktop backend core's WSL startup", () => {
       'progress:wsl-move-startup',
       'move-startup'
     ])
-    // An topod core is not the desktop's: it runs none of them, as on main.
+    // An topod core is not the desktop's: it runs none of them, but still reads the moved-chat
+    // record, or its load sweeps could never run.
     steps.length = 0
     setDesktopCoreWslStartup(undefined)
     await createTopodProfileStateStartup('/user-data')
-    expect(steps).toEqual(['drive-answers', 'store', 'classify'])
+    expect(steps).toEqual(['drive-answers', 'fence', 'store', 'classify'])
   })
 
   it("follows main's gates: serve-only skips conversions, a closed gate skips the move startup", async () => {

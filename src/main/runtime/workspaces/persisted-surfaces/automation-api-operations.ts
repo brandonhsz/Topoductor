@@ -20,6 +20,7 @@ import {
   type AutomationListResult
 } from '../../../../shared/automations/ownership/automation-list-scope'
 import type { AutomationService } from '../../../automations/automation-service'
+import type { MoveRunChat } from '../../../automations/run-history/run-writer'
 import type { RuntimeAutomationController } from '../../integrations/automations/runtime-automation-controller'
 import type { RuntimeAutomationBatchUpdate } from '../../integrations/automations/runtime-automation-batch-update'
 import { controlAutomationWorkflowRun } from '../../integrations/automations/runtime-automation-workflow-control'
@@ -288,6 +289,10 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
       this.automation.assertOwner(id, expectedOwner, 'mutate')
       return cancelAutomationRun(service, id, runId)
     })
+  }
+
+  moveAutomationRunChat(...args: Parameters<MoveRunChat>): Promise<void> {
+    return this.automation.service?.moveRunChat(...args) ?? Promise.resolve()
   }
 
   listAutomationsForScope(params = {}): AutomationListResult {
