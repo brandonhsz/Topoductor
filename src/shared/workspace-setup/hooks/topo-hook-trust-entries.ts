@@ -124,3 +124,32 @@ export function withTopoHookRepoAlwaysTrusted(
   }
   return { ...trust, [repoId]: { ...existing, all: { approvedAt } } }
 }
+
+export type TopoHookTrustMutation =
+  | { action: 'confirm'; repoId: string; kind: TopoHookTrustKind; contentHash: string }
+  | { action: 'alwaysTrust'; repoId: string }
+  | { action: 'clear'; repoId: string }
+
+/** Apply one atomic hook-trust mutation; returns `current` unchanged on no-op. */
+export function applyTopoHookTrustMutation(
+  current: PersistedTrustedTopoHooks,
+  mutation: TopoHookTrustMutation
+): PersistedTrustedTopoHooks {
+  if (mutation.action === 'confirm') {
+    return withTopoHookScriptConfirmed(
+      current,
+      mutation.repoId,
+      mutation.kind,
+      mutation.contentHash
+    )
+  }
+  if (mutation.action === 'alwaysTrust') {
+    return withTopoHookRepoAlwaysTrusted(current, mutation.repoId)
+  }
+  if (!(mutation.repoId in current)) {
+    return current
+  }
+  const next = { ...current }
+  delete next[mutation.repoId]
+  return next
+}

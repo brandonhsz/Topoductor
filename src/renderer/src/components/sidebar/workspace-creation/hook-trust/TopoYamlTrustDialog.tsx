@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button'
 import { appStoreActions } from '@/store/actions'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { parseExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import { isPairedHookTrustPairing } from '@/runtime/repo-hooks/remote-topo-hook-trust'
+import type { PersistedTrustedTopoHooks } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
 import type { TopoHookTrustKind } from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
 import { Trans } from 'react-i18next'
 import { i18n } from '@/i18n/i18n'
@@ -59,6 +61,9 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
   const hostId = parseExecutionHostId(
     typeof modalData.hostId === 'string' ? modalData.hostId : undefined
   )?.id
+  const pairedTrustPairing = isPairedHookTrustPairing(modalData.pairedTrustPairing)
+    ? modalData.pairedTrustPairing
+    : undefined
   const previouslyApproved = versionOnly && modalData.previouslyApproved === true
   const reviewCopy =
     modalData.skippedSetupReview === 'created-branch'
@@ -76,18 +81,25 @@ const TopoYamlTrustDialog = React.memo(function TopoYamlTrustDialog() {
 
   const resolveAndClose = useCallback(
     (decision: 'run' | 'trust' | 'skip') => {
+      let persistence: Promise<PersistedTrustedTopoHooks | null> | undefined
       if (decision !== 'skip' && repoId) {
-        if (versionOnly && contentHash) {
-          appStoreActions.markTopoHookScriptConfirmed(repoId, scriptKind, contentHash, hostId)
-        }
+        const pairingOption = pairedTrustPairing ? { pairing: pairedTrustPairing } : undefined
         if (decision === 'trust') {
-          appStoreActions.markTopoHookRepoAlwaysTrusted(repoId, hostId)
+          persistence = appStoreActions.markTopoHookRepoAlwaysTrusted(repoId, hostId, pairingOption)
+        } else if (versionOnly && contentHash) {
+          persistence = appStoreActions.markTopoHookScriptConfirmed(
+            repoId,
+            scriptKind,
+            contentHash,
+            hostId,
+            pairingOption
+          )
         }
       }
-      onResolve?.(decision)
+      onResolve?.(decision, persistence)
       appStoreActions.closeModal()
     },
-    [versionOnly, contentHash, hostId, onResolve, repoId, scriptKind]
+    [versionOnly, contentHash, hostId, onResolve, pairedTrustPairing, repoId, scriptKind]
   )
 
   const handleOpenChange = useCallback(

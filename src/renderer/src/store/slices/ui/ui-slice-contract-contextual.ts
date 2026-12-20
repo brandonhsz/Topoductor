@@ -1,4 +1,5 @@
 import type { PersistedTrustedTopoHooks } from '../../../../../shared/workspace-setup/topo-yaml-hook-types'
+import type { PairedHookTrustPairing } from '../../../runtime/repo-hooks/remote-topo-hook-trust'
 import type { FeatureInteractionId } from '../../../../../shared/feature-education/interactions/feature-interaction-catalog'
 import type { FeatureInteractionState } from '../../../../../shared/feature-education/interactions/feature-interactions'
 import type {
@@ -155,14 +156,19 @@ export type UISliceContextual = {
     repoId: string,
     kind: TopoHookTrustKind,
     contentHash: string,
-    hostId?: ExecutionHostId
-  ) => void
-  markTopoHookRepoAlwaysTrusted: (repoId: string, hostId?: ExecutionHostId) => void
+    hostId?: ExecutionHostId,
+    options?: { pairing?: PairedHookTrustPairing }
+  ) => Promise<PersistedTrustedTopoHooks | null> | undefined
+  markTopoHookRepoAlwaysTrusted: (
+    repoId: string,
+    hostId?: ExecutionHostId,
+    options?: { pairing?: PairedHookTrustPairing }
+  ) => Promise<PersistedTrustedTopoHooks | null> | undefined
   clearTopoHookTrustForRepo: (
     repoId: string,
     hostId?: ExecutionHostId,
-    options?: { silent?: boolean }
-  ) => void
+    options?: { silent?: boolean; pairing?: PairedHookTrustPairing }
+  ) => Promise<PersistedTrustedTopoHooks | null> | undefined
   setupScriptPromptDismissedRepoIds: readonly string[]
   dismissSetupScriptPrompt: (repoHostIdentity: string) => void
   setupGuideSidebarDismissed: boolean

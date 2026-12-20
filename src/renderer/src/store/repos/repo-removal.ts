@@ -11,6 +11,7 @@ import { repoMatchesHostIdentity, worktreeBelongsToHost } from './repo-host-iden
 import { removeRepoOnOwner } from './repo-owner-removal'
 import { hasRuntimeRpcErrorCode } from '../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import { ipcOrRuntimeTargetForHostId } from '../../runtime/rpc/targets/runtime-client-target'
+import { evictCachedPairedHostTopoHookTrust } from '../../runtime/repo-hooks/remote-topo-hook-trust'
 // oxfmt-ignore
 import { getRepoExecutionHostId, LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import { destroyRecipeVmBeforeProjectRemoval } from './recipe-vm-project-removal'
@@ -129,11 +130,11 @@ export function createRemoveProjectBody(
           }
         }
 
-        get().clearTopoHookTrustForRepo(
-          projectId,
-          removeLocallyOnly || vmServerDestroyed || hostGone ? undefined : ownerHostId,
-          { silent: true }
-        )
+        if (target.kind === 'environment' && (removeLocallyOnly || vmServerDestroyed || hostGone)) {
+          evictCachedPairedHostTopoHookTrust(ownerHostId, projectId)
+        } else {
+          get().clearTopoHookTrustForRepo(projectId, ownerHostId, { silent: true })
+        }
         const repoPath = get().repos.find((repo) =>
           repoMatchesHostIdentity(repo, projectId, ownerHostId)
         )?.path

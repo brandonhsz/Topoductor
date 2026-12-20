@@ -3132,7 +3132,15 @@
       "filterPausedLabel": "Afficher les bots en pause",
       "clearSearchAndFilters": "Effacer la recherche et les filtres",
       "new": "Nouveau bot ou groupe",
-      "needsNewerTopo": "Les bots nécessitent une version plus récente."
+      "needsNewerTopo": "Les bots nécessitent une version plus récente.",
+      "loading": "Chargement des bots…",
+      "unavailable": "Bots indisponibles",
+      "checkComputers": "Vérifiez les connexions de vos ordinateurs dans Activité.",
+      "openFeed": "Ouvrir Activité",
+      "pairTitle": "Vos bots sur mobile",
+      "firstBody": "Choisissez un modèle ou décrivez ce que votre bot doit faire.",
+      "discoveryFailed": "Impossible de charger les serveurs de {{host}}.",
+      "readFailed": "Impossible de charger les bots de {{host}}."
     },
     "computers": {
       "pairComputer": "Appairer un ordinateur"
@@ -3194,7 +3202,6 @@
       "versions": "{{installed}} → {{latest}}",
       "addsModels": "{{versions}} · ajoute {{models}}",
       "update": "Mettre à jour",
-      "commandCopied": "Commande copiée",
       "commandNotCopied": "Impossible de copier la commande",
       "title": "Mises à jour",
       "updateAll": "Tout mettre à jour",
@@ -7278,10 +7285,7 @@
       "needsNewerTopo": "L’ouverture de ce lien nécessite une version plus récente."
     },
     "activity": {
-      "loading": "Chargement de l’activité…",
-      "unavailable": "L’activité est indisponible sur cet hôte.",
-      "readFailedTitle": "Impossible de charger l’activité",
-      "unavailableTitle": "Activité indisponible"
+      "loading": "Chargement de l’activité…"
     },
     "settings": {
       "remove": "Supprimer",
@@ -7319,7 +7323,6 @@
       "topoAccount": "Compte Topo",
       "folder": "Dossier",
       "copyPath": "Copier le chemin",
-      "pathCopied": "Chemin copié",
       "withAccess": "{{service}} : {{people}} avec accès",
       "requests_one": "{{count}} demande",
       "requests_other": "{{count}} demandes",
@@ -7937,7 +7940,8 @@
         "ops": "Exploitation",
         "personal": "Assistant personnel"
       },
-      "byTopo": "{{category}} · par Topo"
+      "byTopo": "{{category}} · par Topo",
+      "exampleReply": "Exemple de réponse"
     },
     "tidyUp": {
       "nowRunning": "Rangement déjà en cours.",
@@ -8230,10 +8234,11 @@
       },
       "empty": {
         "title": "Aucun élément pour le moment",
-        "body": "Lorsque {{bot}} prend en charge quelque chose pour vous, cela apparaît ici avec ce qu’il fait et ce dont il a besoin de votre part.",
         "needsYou": "Rien à traiter.",
         "allClear": "Rien à traiter",
-        "filtered": "Aucun élément ne correspond."
+        "filtered": "Aucun élément ne correspond.",
+        "work": "Les tâches et les questions de {{bot}} s’afficheront ici.",
+        "openHome": "Ouvrir le chat principal"
       },
       "toast": {
         "markedDone": "Marqué comme terminé : {{title}}",
@@ -8598,7 +8603,8 @@
       "title": "Nom et image",
       "mascot": "Mascotte",
       "choosePhoto": "Choisir dans Photos",
-      "slackToo": "Modifie aussi l’image de votre bot dans Slack."
+      "slackToo": "Modifie aussi l’image de votre bot dans Slack.",
+      "profile": "Profil du bot"
     },
     "agentSwitch": {
       "title": "Passer {{name}} à {{agent}} ?",
@@ -8851,13 +8857,11 @@
       "showFewer": "Afficher moins",
       "title": "Chats",
       "search": "Rechercher des chats et des workers",
-      "noMatch": "Aucun chat ni worker ne correspond.",
       "empty": "Les chats annexes, les fils Slack et Linear et les exécutions d’automatisation apparaissent ici, chacun avec les workers qu’il lance.",
       "newTag": "Nouveau",
       "olderStep": "Afficher 8 de plus · {{count}} plus anciens",
       "older": "Afficher les plus anciens ({{count}})",
       "terminalRunDesktopOnly": "Exécution dans le terminal · à ouvrir dans Automatisations sur l’ordinateur",
-      "searchFailed": "Impossible de rechercher dans les chats de ce bot.",
       "searchRetry": "Réessayer",
       "handedOverInline": "transmis",
       "fromClosedChatInline": "d’un chat fermé",
@@ -8880,7 +8884,15 @@
       "open": "Ouvrir",
       "delete": "Supprimer le chat",
       "noMessages": "Aucun message pour l’instant",
-      "kindConnector": "Chat {{source}}"
+      "kindConnector": "Chat {{source}}",
+      "noResults": "Essayez un autre nom de chat ou de worker.",
+      "searchFailedTitle": "Impossible de rechercher dans les chats",
+      "searching": "Recherche de chats et de workers…",
+      "loading": "Chargement des chats…",
+      "none": "Aucun chat pour l’instant",
+      "noneBody": "Vos conversations avec {{bot}} s’afficheront ici.",
+      "refreshFailed": "Impossible d’actualiser les chats",
+      "lastRead": "Les derniers chats disponibles sont affichés."
     },
     "panel": {
       "needYou_many": "{{count}} à traiter",
@@ -9120,7 +9132,8 @@
         "open": "Ouvrir",
         "stopped": "Ce lien ne fonctionne plus",
         "stoppedDetail": "Demandez-en un nouveau à la personne qui l’a partagé.",
-        "sharedBot": "Bot partagé"
+        "sharedBot": "Bot partagé",
+        "invalidLink": "Collez un lien de bot valide."
       },
       "binaryFile": "Ce n’est pas du texte, il n’est donc pas affiché.",
       "linkCopied": "Lien copié",
@@ -9327,7 +9340,11 @@
       "checking": "Vérification…",
       "agentAsked": "{{bot}} a demandé {{agent}}.",
       "agentAskedUnavailableOn": "{{bot}} a demandé {{agent}}, que {{computer}} ne peut pas exécuter.",
-      "longerPurposeNeedsNewerTopo": "Son rôle dépasse 200 caractères. Raccourcissez-le, ou mettez à jour pour des textes plus longs."
+      "longerPurposeNeedsNewerTopo": "Son rôle dépasse 200 caractères. Raccourcissez-le, ou mettez à jour pour des textes plus longs.",
+      "unreachable": "Impossible de joindre {{host}}.",
+      "template": "Modèle",
+      "removeTemplate": "Retirer le modèle",
+      "changeTemplate": "Changer le modèle « {{name}} »"
     },
     "chat": {
       "nothingToReport": "Rien à signaler",
@@ -9624,7 +9641,6 @@
         "install": "Topo n’est pas encore installé dans {{workspace}}. Un administrateur Linear l’installe une fois pour tout le monde.",
         "copyForAdmin": "Copier le lien pour l’administrateur",
         "installing": "En attente de l’installation…",
-        "copied": "Lien copié.",
         "connectTitle": "Connecter Linear",
         "close": "Fermer",
         "tryIt": "Essayez-le sur n’importe quelle issue Linear",

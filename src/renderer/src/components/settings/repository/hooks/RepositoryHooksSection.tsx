@@ -10,7 +10,9 @@ import {
   isProjectGroupHookTrustKey,
   type WorkspaceHookOwner
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
+import { getSetupTrustContent } from '../../../../../../shared/workspace-setup/hooks/topo-hook-setup-config'
 import { isTopoHookRepoIdOnSeveralHosts } from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { reposForPairedHookTrustHost } from '@/runtime/repo-hooks/remote-topo-hook-trust'
 import { Button } from '@/components/ui/button'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import { getRepoExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
@@ -81,11 +83,12 @@ export function RepositoryHooksSection({
   const t = useTranslate()
   const settingsSearchQuery = useAppStoreKey('settingsSearchQuery')
   const repos = useAppStoreKey('repos')
-  const isRepoIdOnSeveralHosts = useMemo(
-    () => isTopoHookRepoIdOnSeveralHosts(repos, repo.id),
-    [repos, repo.id]
-  )
   const selectedHostId = getRepoExecutionHostId(repo)
+  const isRepoIdOnSeveralHosts = useMemo(
+    () =>
+      isTopoHookRepoIdOnSeveralHosts(reposForPairedHookTrustHost(repos, selectedHostId), repo.id),
+    [repos, repo.id, selectedHostId]
+  )
   const repoHostIdentity = `${selectedHostId}\0${repo.id}`
   const yamlState: YamlHooksState = !hooksInspectionReady
     ? 'checking'
@@ -115,10 +118,11 @@ export function RepositoryHooksSection({
   const sharedSetupScript = yamlHooks?.scripts.setup
   const sharedArchiveScript = yamlHooks?.scripts.archive
   const hasSharedSetupScript = Boolean(sharedSetupScript?.trim())
+  const hasSharedSetupTrust = Boolean(getSetupTrustContent(yamlHooks))
   const hasSharedArchiveScript = showArchive && Boolean(sharedArchiveScript?.trim())
-  const hasSharedScript = hasSharedSetupScript || hasSharedArchiveScript
-  const showTopoYamlApproval =
-    hasSharedScript && !isProjectGroupHookTrustKey(repo.id) && !isRepoIdOnSeveralHosts
+  const hasSharedScript = hasSharedSetupTrust || hasSharedArchiveScript
+  const isProjectGroupOwner = isProjectGroupHookTrustKey(repo.id)
+  const showTopoYamlApproval = !isRepoIdOnSeveralHosts
   const hasLocalScript = Boolean(
     hookSettingsDraft.scripts.setup?.trim() ||
     (showArchive && hookSettingsDraft.scripts.archive?.trim())
@@ -168,7 +172,8 @@ export function RepositoryHooksSection({
           <TopoYamlApprovalRow
             repoId={repo.id}
             hostId={selectedHostId}
-            hasSharedSetup={hasSharedSetupScript}
+            hasSharedScript={hasSharedScript && !isProjectGroupOwner}
+            hasSharedSetup={hasSharedSetupTrust}
             forceVisible={forceVisible}
           />
         ) : null}

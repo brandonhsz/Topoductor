@@ -8,9 +8,14 @@ import { isHostOwnPhone } from '../../callers/host-own-phone'
 
 export function uiForCaller(
   state: PersistedUIState,
-  context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId'>
+  context: Pick<RpcContext, 'clientKind' | 'pairedDeviceParentId' | 'runtime'>
 ): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
-  const ui = omitPairingLocalUiFields(state)
+  const committedState: PersistedUIState = {
+    ...state,
+    trustedTopoHooks:
+      context.runtime.getCommittedTrustedTopoHooks?.() ?? state.trustedTopoHooks ?? {}
+  }
+  const ui = omitPairingLocalUiFields(committedState)
   // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.
   return isHostOwnPhone(context)
     ? { ...ui, hideWorkspacesFromOtherDevices: state.hideWorkspacesFromOtherDevices === true }

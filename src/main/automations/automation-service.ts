@@ -22,7 +22,7 @@ import {
   settleRestartCatchUp,
   type RestartCatchUp
 } from './dispatch/automation-restart-catch-up'
-import { createAutomationRunWriter, type AutomationRunWriter } from './run-history/run-writer'
+import { createAutomationRunWriter, type CancellableRunWriter } from './run-history/run-writer'
 import { reportAutomationScheduleDrift } from './dispatch/schedule-drift-report'
 import {
   canDispatchTo,
@@ -73,7 +73,7 @@ export class AutomationService {
   /** Other schedules on this tick, such as bots' Look around; called while the scheduler runs. */
   onTick: (() => void) | null = null
   private readonly publish: PublishAutomationsChanged | null
-  protected readonly runs: AutomationRunWriter
+  protected readonly runs: CancellableRunWriter
   private readonly completionWatcher: AutomationRunCompletionWatcher | null
   /** Counts each automation's live flows for its parallel-run limit and Queue view. */
   readonly work: AutomationWorkTracker
@@ -207,11 +207,13 @@ export class AutomationService {
     }
   }
 
-  async runPrecheck(automationId: string, runId: string): Promise<AutomationPrecheckResult | null> {
+  async runPrecheck(
+    automationId: string,
+    runId: string,
+    signal: AbortSignal
+  ): Promise<AutomationPrecheckResult | null> {
     const { runAutomationRequestPrecheck } = await import('./dispatch/automation-dispatch-request')
-    return runAutomationRequestPrecheck(this.store, automationId, runId, (automation) =>
-      this.resolveTarget(automation)
-    )
+    return runAutomationRequestPrecheck(this.store, automationId, runId, this.resolveTarget, signal)
   }
 
   async markDispatchResult(
@@ -273,7 +275,7 @@ export class AutomationService {
         )
         return describeScheduledTickRefusal(this.store, { target, canDispatch })
       },
-      resolveTarget: (automation) => this.resolveTarget(automation),
+      resolveTarget: this.resolveTarget,
       atCapacity: (automation, scheduledFor) =>
         this.work.skipScheduledTick(this.runs, automation, scheduledFor, null),
       dispatch: (automation, run, target) =>
@@ -284,7 +286,7 @@ export class AutomationService {
     }
   }
 
-  protected resolveTarget(automation: Automation): AutomationRunTargetResult {
+  protected readonly resolveTarget = (automation: Automation): AutomationRunTargetResult => {
     return resolveAutomationRunTarget(this.store, automation, {
       allowRemoteHostScheduling: this.allowRemoteHostScheduling
     })
@@ -317,10 +319,10 @@ export class AutomationService {
           botDispatcher: this.botDispatcher,
           chatDispatcher:
             this.allowRemoteHostScheduling || this.availableLauncher() ? this.chatDispatcher : null,
-          resolveTarget: (current) => this.resolveTarget(current),
+          resolveTarget: this.resolveTarget,
           ...(this.onRunRefused ? { onRunRefused: this.onRunRefused } : {}),
           onLaunchTimedOut: () => this.onRunNotLaunched?.(automation),
-          runPrecheck: () => this.runPrecheck(automation.id, run.id),
+          runPrecheck: (signal) => this.runPrecheck(automation.id, run.id, signal),
           markDispatchResult: (result) => this.markDispatchResult(result),
           watchRun: (dispatched) => this.completionWatcher?.watch(dispatched)
         },

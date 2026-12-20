@@ -1534,7 +1534,10 @@
         "ownShort": "自身のスキル",
         "showMore": "さらに {{count}} 個を表示",
         "notLoaded": "どの Agent も読み込みません",
-        "count_one": "{{count}} 個のスキル"
+        "count_one": "{{count}} 個のスキル",
+        "searchList": "スキルを検索",
+        "noSkillsMatch": "一致するスキルはありません",
+        "showLess": "表示を減らす"
       },
       "memoryAlreadySaved": "その内容はすでにメモリーにあります。",
       "memoryNoFact": "まず言葉を入力してください。",
@@ -1924,7 +1927,6 @@
         "hide": "隠す",
         "details": "詳細",
         "copyDetails": "詳細をコピー",
-        "copied": "コピーしました",
         "copyFailed": "詳細をコピーできませんでした。",
         "downloadingPercent": "ダウンロード中 {{percent}}"
       },
@@ -5019,7 +5021,6 @@
             "9c2da6353b": "ログインコマンドのコピー",
             "b436c586d1": "コマンドをコピー",
             "8a7f6bf5dc": "コピーに失敗しました",
-            "224c9d0ae8": "クリップボードにコピーされました",
             "891a7d4616": "このシェルの設定を解除する",
             "fd17b3019f": "設定解除 (PowerShell、永続的)",
             "ae43542893": "設置場所を探す",
@@ -7312,7 +7313,6 @@
           "publishCancelled": "アップロードがキャンセルされました。準備されたコピーは引き続き再試行できます。",
           "publishFailed": "このスキルを公開できませんでした。準備されたコピーは引き続き再試行できます。",
           "nameTaken": "スキル名「{{name}}」はすでに使用されています。共有するにはスキルの名前を変更してください。",
-          "copied": "共有リンクがコピーされました",
           "preparing": "プレビューを準備しています…",
           "ready": "スキルリンク準備完了",
           "title": "スキルをシェアする",
@@ -8953,7 +8953,6 @@
           "developerToolsBody": "Git には Apple の開発者ツールが必要です。ターミナルでこれを実行し、Topo に戻ってください。自動的に再確認します。",
           "affectedOne": "{{value0}} のワークツリースキャンを一時停止中",
           "copyCommand": "コマンドをコピー",
-          "copied": "コマンドをコピーしました",
           "retry": "今すぐ再試行",
           "restored": "Git が再び動作しています。ワークツリーを更新しました。",
           "affectedProjects_other": "{{count}} 件のプロジェクトでワークツリーのスキャンを一時停止中",
@@ -9323,11 +9322,9 @@
           "62ab430f94": "ブラウザの DevTools → Network → __Host-console_session を含む任意の opencode.ai リクエストから完全な Cookie ヘッダーを貼り付けます (例:",
           "37b4b4a3f7": "認証=…; __ホストコンソール_セッション=…",
           "0335bd31d5": "レート制限を取得するために、__Host-console_session を含む完全な opencode.ai Cookie ヘッダーを貼り付けます。",
-          "codexLoginLinkPending": "Codex opened this sign-in link in your browser.これをコピーして、プライベートウィンドウや別のプロファイルなど、別の場所でサインインを完了します。",
-          "codexLoginLinkCopied": "コピーしました",
+          "codexLoginLinkPending": "Codex へのサインインに使用するブラウザーまたはプロファイルでこのリンクを開いてください。",
           "codexLoginLinkCopy": "リンクをコピー",
           "codexLoginLinkOpen": "オープン",
-          "codexLoginLinkCopyFailed": "リンクをコピーできませんでした。",
           "7c5d8a4e1b": "MiniMax API キーが保存されませんでした。",
           "4d2c7b9e83": "MiniMax API キーが保存されました。",
           "f8a4b9d210": "MiniMax エンドポイント",
@@ -9388,9 +9385,7 @@
           "installing": "インストール中...",
           "hostUnavailable": "このワークスペースのマシンにはまだスキルをインストールできません。",
           "copyCommandAria": "コマンドをコピー",
-          "ed197f59a2": "コマンドをコピー",
           "failedToCopyCommand": "コマンドのコピーに失敗しました。",
-          "copiedCommand": "コマンドをコピーしました。",
           "5f818f12ab": "準備中…",
           "setupFailed": "セットアップに失敗しました",
           "runCommandDescription": "Enter を押してコマンドを実行します。",
@@ -9558,14 +9553,12 @@
           "ce4d6f80d8": "Agent ブラウザの使用を有効にする"
         },
         "BrowserUseExamples": {
-          "1199258ace": "コピー",
           "1188e56af4": "プロンプトの例をコピーする",
           "b84807f228": "」",
           "59722f31b4": "「",
           "c5325e91f6": "これらのいずれかを、スキルがインストールされているプロジェクトの Claude Code、Codex、または別の Agent に貼り付けます。",
           "2a180694f7": "試してみてください — プロンプトの例",
-          "5ec620ccc4": "コピーに失敗しました。",
-          "a602d43069": "{{value0}} をコピーしました。"
+          "5ec620ccc4": "コピーに失敗しました。"
         },
         "BrowserUsePane": {
           "67d9a53f47": "プロファイルを管理",
@@ -10092,14 +10085,12 @@
           "10243e70ff": "Agent モバイルエミュレータ制御"
         },
         "MobileEmulatorExamples": {
-          "edf13dd03b": "コピー",
           "c12b253997": "プロンプトの例をコピーする",
           "d151e25078": "」",
           "b525ff2b12": "「",
           "4daa95f25a": "これらのいずれかを、Topo CLI スキルがインストールされているプロジェクトの Claude Code、Codex、または別の Agent に貼り付けます。",
           "0820b3f84f": "試してみてください — プロンプトの例",
-          "1f608e7d60": "プロンプトのコピーに失敗しました。",
-          "2b077b5544": "プロンプトをコピーしました。"
+          "1f608e7d60": "プロンプトのコピーに失敗しました。"
         },
         "MobileEmulatorSettingsPane": {
           "19d39113b6": "コーディング Agent が Topo CLI コマンドを使用してアクティブなモバイルエミュレータを制御できるようにします。",
@@ -10609,8 +10600,6 @@
           "ff80904fc4": "ブラウザまたはデスクトップクライアントに対する取り消し可能なアクセス許可を作成します。",
           "f8500e134a": "この Topo サーバーを共有する",
           "d6c081adf4": "URLのコピーに失敗しました。",
-          "df0aa45a86": "ペアリング URL をコピーしました。",
-          "13704d635e": "Web クライアントの URL をコピーしました。",
           "e8d83f2b0f": "共有アクセスを取り消すことができませんでした。",
           "9f8e037c4a": "共有アクセスが取り消されました。",
           "d797f516b1": "共有アクセスはすでに取り消されています。",
@@ -13628,8 +13617,7 @@
                   "notInstalled": "未インストール",
                   "recheck": "再確認",
                   "copyFailed": "コマンドのコピーに失敗しました。",
-                  "copyCommand": "コマンドをコピー",
-                  "copiedCommand": "コマンドをコピーしました。"
+                  "copyCommand": "コマンドをコピー"
                 }
               },
               "search": {
@@ -14342,7 +14330,6 @@
           "searchDescription": "非公開リンクを使用してスキルを共有してください。持っている人なら誰でもインストールできます。",
           "linksReconnect": "共有リンクを管理するには、再度サインインしてください。",
           "linksUnavailable": "現在、共有リンクは利用できません。",
-          "linkCopied": "共有リンクがコピーされました",
           "linkRevoked": "リンクが取り消されました",
           "revokeFailed": "Topo はこのリンクを取り消すことができませんでした。",
           "activeLinks": "アクティブな共有リンク",
@@ -14920,7 +14907,6 @@
           "route": "経路",
           "protocol": "プロトコル",
           "capabilities": "機能",
-          "copied": "エラーをコピーしました",
           "copyFailed": "エラーをコピーできませんでした。",
           "copyError": "エラーをコピー",
           "updateMenu": "更新…",
@@ -15689,6 +15675,7 @@
           },
           "FileExplorerToolbar": {
             "d238264654": "Git で無視されたファイルを表示",
+            "compactFolders": "フォルダーをコンパクトに表示",
             "78f133232c": "ドットファイルを表示",
             "31b4c3195d": "エクスプローラーのその他の操作",
             "d95e30fe28": "エクスプローラーを更新する",
@@ -18198,9 +18185,7 @@
             "1953e90447": "Enter を押して、Agent に Topo CLI オーケストレーションスキルをインストールします。",
             "84e9576dac": "スキルセットアップ",
             "43b60ec5c3": "Topo CLI およびオーケストレーションスキルのインストールターミナル",
-            "5c3aee22c0": "コマンドをコピー",
-            "5eca672aac": "スキルインストールコマンドのコピー",
-            "b8ad063571": "スキルインストールコマンドをコピーしました。"
+            "5eca672aac": "スキルインストールコマンドのコピー"
           },
           "feature": {
             "tip": {
@@ -18537,7 +18522,6 @@
           "outputTruncated": "出力を切り詰めました: Topo はこのセルの出力の先頭部分を保持し、残りを破棄しました。すべて残すには、ファイルに書き出してください。",
           "localOnly": "ノートブックセルはこのコンピュータ上のファイルでのみ実行できます。",
           "pythonOnly": "Topo では Python ノートブックのみ実行できます。",
-          "commandCopied": "コマンドをコピーしました",
           "createVenv": ".venv を作成",
           "createVenvItem": "仮想環境を作成…",
           "createVenvTitle": "仮想環境を作成しますか？",
@@ -21162,6 +21146,7 @@
         "c77189bc0c": "フィルターを更新",
         "19af906d12": "フィルターを保存"
       },
+      "TopoSignInProgress": {},
       "plainSshTerminal": {
         "open": "SSH端末のみ",
         "unmanaged": "通常の SSH — 管理対象外。Topo ワークスペースではないため、ここでの Agent とタブは追跡されず、このターミナルは復元されません。閉じると SSH セッションが終了します。",
@@ -22158,7 +22143,8 @@
         "sendTemporarilyBlocked": "現在は送信できません。現在の処理が終わるまでお待ちください",
         "uploadNotSent": "送信されませんでした: {{host}} に接続できません。",
         "uploadHostUnreachable": "{{host}} に接続できません。",
-        "uploadIncomplete": "{{name}} のアップロードが完了しませんでした。{{reason}}"
+        "uploadIncomplete": "{{name}} のアップロードが完了しませんでした。{{reason}}",
+        "searchBotChats": "チャットを検索"
       },
       "tool": {
         "result": "結果",
@@ -22537,6 +22523,9 @@
         "compactionTokensAfter": "現在 {{after}} トークン",
         "idleCompaction": "アイドル中にコンテキストを圧縮しました",
         "harnessSwitched": "{{from}} から {{to}} に切り替えました",
+        "changedFromCli": "コマンドラインから変更 · {{when}}",
+        "changedInChat": "このチャットで変更 · {{when}}",
+        "changedAt": "変更 · {{when}}",
         "automaticSwitchMoved": "{{account}} に切り替えました",
         "automaticSwitchOnwardMoved": "{{from}} にサインインしていません。{{to}} に切り替えました",
         "permissionNextMessage": "{{mode}} は次のメッセージから適用されます。今すぐ適用するにはこの応答を停止してください。",
@@ -23990,6 +23979,11 @@
         "closeFailed": "画像を追加できませんでした。",
         "closeTooLarge": "大きすぎてメモを描けません。",
         "goneNotAdded": "{{name}} のメモは追加されませんでした。",
+        "backToChat": "チャットに戻る",
+        "saveAndReturn": "保存してチャットに戻る",
+        "unsavedChanges": "未保存の変更",
+        "draftOnly": "メモは下書きに追加されます。送信はされません。",
+        "savedToDraft": "動画のメモを下書きに保存しました",
         "closeAdds": "閉じるとメッセージに追加されます",
         "closeAndAdd": "閉じてメモをメッセージに追加",
         "openInEditor": "エディターで開く",
@@ -24024,6 +24018,7 @@
       },
       "harnessSwitch": {
         "pendingNextTurn": "次のメッセージから {{agent}} に切り替わります",
+        "viaCli": "CLI 経由",
         "queuedMessageSwitchesTo": "キュー内のメッセージで {{agent}} に切り替わります",
         "thisServer": "このサーバー",
         "updateHostToSwitchAgents": "切り替えるには {{host}} を新しいバージョンに更新する必要があります",
@@ -27664,7 +27659,6 @@
       "chatCopySignInLink": "サインインリンクをコピー",
       "chatFinishInBrowser": "ブラウザで完了してから、コードを貼り付けてください。",
       "chatOtherWindow": "別のウィンドウでサインインが進行中です。",
-      "chatPageDidntOpen": "ページが開きませんでしたか？",
       "chatPasteCode": "コードを貼り付け",
       "chatPasteCodeLabel": "サインイン後に Google が表示するコード、またはそのページのアドレス",
       "apiKeyGet": "APIキーを取得する",
@@ -27815,13 +27809,11 @@
       "signInAgain": "再サインイン"
     },
     "hostSignIn": {
-      "copied": "コピーしました",
       "continue": "続行",
       "copyLink": "リンクをコピー",
       "open": "オープン",
       "copyCode": "コードをコピーする",
       "cancel": "キャンセル",
-      "copyFailed": "コピーできませんでした",
       "pasteCodeHelp": "サインインすると、ページにコードが表示されます。ここに貼り付けてください。",
       "enterCode": "そのページに次のコードを入力してください：",
       "verifying": "{{host}} でサインインを完了しています…",
@@ -27897,7 +27889,6 @@
       "oldAgy": "このアカウントの使用量を読み取るには agy を更新してください",
       "notReadInactive": "このアカウントがアクティブなときに更新されます"
     },
-    "remoteScopeAccountsAddHere": "アカウントは {{value0}} に保存されます。このデバイスのブラウザでログインを完了してください。",
     "directory": {
       "active": "アクティブ",
       "addProvider": "{{provider}} アカウントを追加",
@@ -27929,7 +27920,10 @@
       "signInClaude": "Claude でサインイン",
       "signInCodex": "Codex でサインイン",
       "switch": "切り替え",
-      "usageOnly": "使用量のみ"
+      "usageOnly": "使用量のみ",
+      "openBrowser": "ブラウザを開く",
+      "approveAccess": "アクセスを許可すると、Topo にアカウントが追加されます。",
+      "googleCode": "Google のコードを入力"
     }
   },
   "osDocumentOpen": {
@@ -28307,6 +28301,9 @@
     }
   },
   "mediaPreview": {
+    "frameLimit": "最大8フレームです。別のフレームにメモを付けるには、いずれかのフレームのメモを削除してください。",
+    "notesCount": "メモを編集 ({{count}})",
+    "saveAndSend": "メモを保存して送信",
     "unavailable": "このメディアファイルを再生できません。ファイルが利用できないか、コーデックが対応していない可能性があります。"
   },
   "projectBoard": {
@@ -28831,7 +28828,6 @@
       "agentOwnership": "Agent 所有権の証拠",
       "observationTime": "観測時刻",
       "pid": "PID",
-      "idCopied": "Topo セッション ID をコピーしました",
       "copyFailed": "Topo セッション ID をコピーできませんでした",
       "goToTerminal": "ターミナルに移動",
       "copyId": "Topo セッション ID をコピー",
@@ -30812,7 +30808,6 @@
         "signedOut": "{{agent}} にサインインしていません。サインインしてから、もう一度お試しください。",
         "signIn": "サインイン",
         "signInAgent": "{{agent}} にサインイン",
-        "signInToGenerate": "生成するにはサインイン…",
         "usageLimit": "{{agent}} が使用上限に達しました。後でもう一度お試しください。",
         "noImage": "{{agent}} が画像を作成しませんでした。説明を言い換えてみてください。",
         "timedOut": "{{agent}} の処理に時間がかかりすぎました。もう一度お試しください。",
@@ -30820,7 +30815,8 @@
         "failed": "{{agent}} が画像を作成できませんでした。もう一度お試しください。",
         "face": "画像を生成",
         "agent": "{{agent}} で生成",
-        "setupAgents": "画像を生成するには、Codex、Grok、Antigravity のいずれかを設定してください。"
+        "setupAgents": "画像を生成するには、Codex、Grok、Antigravity のいずれかを設定してください。",
+        "signInForPicture": "画像を生成するにはサインインしてください"
       }
     },
     "linear": {
@@ -30831,7 +30827,6 @@
         "finishSetup": "セットアップを完了"
       },
       "setup": {
-        "copied": "リンクをコピーしました。",
         "copyForAdmin": "管理者用リンクをコピー",
         "close": "閉じる",
         "checking": "Linear を確認中…",
@@ -31726,7 +31721,11 @@
       "agentAsked": "{{bot}} が {{agent}} を指定しました。",
       "agentAskedUnavailable": "{{bot}} が {{agent}} を指定しましたが、このコンピューターでは実行できません。",
       "offerUnavailable": "{{host}} で提案を承認できません。そちらで名前、Agent、アカウントを確認してください。",
-      "staysBehind": "提案元のホストに残す"
+      "staysBehind": "提案元のホストに残す",
+      "noProjectsOnHost": "このホストにプロジェクトはありません",
+      "addOrStandalone": "プロジェクトを追加するか、このボットを単独で使ってください。",
+      "templateBack": "戻る",
+      "useName": "{{name}} を使用"
     },
     "googleSetup": {
       "receipt": {
@@ -32166,7 +32165,6 @@
         "chat": "チャット",
         "description": "説明",
         "doneMeans": "完了の条件",
-        "doneMeansLower": "完了の条件",
         "title": "タイトル",
         "assignee": "担当者"
       },
@@ -32303,11 +32301,11 @@
       },
       "readMoreClosedFailed": "クローズ済みの項目をさらに読み込めませんでした",
       "wait": {
-        "titleOne": "{{title}} は何を待っていますか？",
         "titleMany": "{{count}} 個の項目は何を待っていますか？",
         "placeholder": "待機対象",
         "keep": "キャンセル",
-        "confirm": "「待機中」に設定"
+        "confirm": "「待機中」に設定",
+        "title": "この項目は何を待っていますか？"
       },
       "chatDeletedFallback": "元のチャットは削除されました。ホームチャットを開きます。",
       "assignee": {
@@ -33141,7 +33139,10 @@
       "notSignedInOnHost": "{{host}} で {{agent}} にサインインしていません。",
       "notSignedInOnBotComputer": "このボットを実行しているコンピューターで {{agent}} にサインインしていません。",
       "notSignedInOnWindows": "Windows で {{agent}} にサインインしていません。WSL 内でサインインしている場合は、WSL ホスト上にボットを作成してください。",
-      "notSignedInHere": "このコンピューターで {{agent}} にサインインしていません。"
+      "notSignedInHere": "このコンピューターで {{agent}} にサインインしていません。",
+      "copied": "コピーしました",
+      "copyFailed": "コピーできませんでした",
+      "copyDetails": "詳細をコピー"
     },
     "lookSteps": {
       "slackThread": "Slack のスレッド",
@@ -33472,7 +33473,6 @@
       "all": "すべて",
       "previewFile": "{{name}} をプレビュー",
       "memoryLimit": "最大 {{count}} 個のファイル",
-      "linkCopied": "リンクをコピーしました",
       "stopped": "{{name}} の共有を停止しました",
       "webhookNotShared": "Webhook · 共有されません",
       "commandNotShared": "コマンド · 共有されません",
@@ -33615,7 +33615,6 @@
       "createBotToConnect": "接続するには {{host}} でボットを作成してください。",
       "botWorkspaceUnavailable": "この Agent のワークスペースは現在ここで利用できないため、そこでページを開けません。",
       "signIn": {
-        "copied": "リンクをコピーしました。",
         "copyLink": "リンクをコピー",
         "cancel": "キャンセル",
         "again": "{{host}} の Topo に再サインイン",
@@ -33677,11 +33676,8 @@
     },
     "settingsView": {
       "project": "プロジェクト",
-      "boundProject": "連携プロジェクト",
-      "boundProjectDetail": "任意。未設定にすると、この bot はスタンドアロンのフォルダー bot として動作します。",
       "standaloneBot": "なし（スタンドアロン）",
       "secretGrantDetail": "bot のオーナーが承認した実行で、この bot がこのプロジェクトシークレットを使用できるようにします。",
-      "pathCopied": "パスをコピーしました",
       "computerOnHostFoot": "コネクター、ツール、ファイルは {{host}} にあります。{{host}} のすべてのボットの設定は「設定 › Bots」にあります。",
       "computerFoot": "コネクター、ツール、ファイルはこのコンピュータにあります。",
       "pairedServer": "ペアリング済みサーバー · このボットのチャット、ツール、オートメーションを実行します",
@@ -33710,12 +33706,10 @@
       "accountChecking": "確認中…",
       "noHome": "{{name}} のソウルとメモリーはここでは開けません。{{path}} のフォルダーに保存されています。",
       "unreadOffline": "{{host}} がオンラインに戻ると {{file}} が開きます。",
-      "items": "項目",
       "itemsStale": {
         "days": "{{days}} 日",
         "never": "なし",
-        "title": "項目を停滞とみなすまでの期間",
-        "shortTitle": "停滞とみなすまで"
+        "title": "項目を停滞とみなすまでの期間"
       },
       "memoryFiles_one": "{{count}} ファイル",
       "memoryFiles_other": "{{count}} ファイル",
@@ -34553,7 +34547,9 @@
       "deleteDescription": "フォルダーはソウルとメモリーとともにディスクに残ります：{{names}}。",
       "deleteConfirm_one": "{{count}} 件のボットを削除",
       "deleteConfirm_other": "{{count}} 件のボットを削除",
-      "andMore": "{{names}} 他 {{count}} 件"
+      "andMore": "{{names}} 他 {{count}} 件",
+      "muteCount": "通知をミュート（{{count}} 件）",
+      "unmuteCount": "通知のミュートを解除（{{count}} 件）"
     },
     "sideChats": "サイドチャット",
     "imessage": {

@@ -54,6 +54,8 @@ const badgeVariants = cva(
         /** A small filled tag beside a title, such as an item's source or a fresh update. */
         tag: 'h-4 bg-secondary px-1.5 py-0 text-3xs tracking-normal text-secondary-foreground normal-case',
         /** A caution next to a name, such as a community plugin asking for trust. */
+        compactWarning:
+          'border-status-warning-border bg-status-warning-background text-status-warning-text px-1.5 py-0 text-3xs leading-none',
         warning:
           'border-status-warning-border bg-status-warning-background text-status-warning-text',
         /** An approved or ready status next to a name, pairing with `warning`. */

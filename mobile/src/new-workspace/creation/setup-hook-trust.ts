@@ -1,8 +1,8 @@
 import type { PersistedTrustedTopoHooks } from '../../../../src/shared/workspace-setup/topo-yaml-hook-types'
 import {
+  canUseRepoWideTrust,
   isTopoHookContentApproved,
   isTopoHookRepoIdOnSeveralHosts,
-  isTopoHookRepoTrusted,
   type TopoHookTrustKind,
   withTopoHookRepoAlwaysTrusted,
   withTopoHookScriptConfirmed
@@ -11,7 +11,12 @@ import { EMPTY_TOPO_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/top
 import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { TopoHookTrustPrompt } from '../../components/hook-trust/TopoHookTrustDrawer'
-import { taskUiStateWrite } from '../../tasks/screen-state/mobile-task-runtime-operations'
+import {
+  topoHookTrustMutationWrite,
+  taskUiStateRead,
+  taskUiStateWrite
+} from '../../tasks/screen-state/mobile-task-runtime-operations'
+import { newWorkspaceUiTrustSchema } from './runtime/new-workspace-reply-schema'
 import { repoSetupHooksRead } from './mobile-workspace-source-operations'
 
 export type SetupHookTrust = {
@@ -33,10 +38,10 @@ export function isTopoHookTrusted(
   repoId: string,
   kind: TopoHookTrustKind,
   contentHash: string,
-  options: { sharedFolderArchive?: boolean } = {}
+  _options: { sharedFolderArchive?: boolean } = {}
 ): boolean {
   return (
-    (repos !== null && isTopoHookRepoTrusted(trust, repos, repoId, options)) ||
+    (repos !== null && canUseRepoWideTrust(trust, repos, repoId)) ||
     isTopoHookContentApproved(trust, repoId, kind, contentHash)
   )
 }
@@ -78,7 +83,7 @@ export async function resolveCreateSetupApproval(args: {
   createSource: SetupHooksCreateSource
 }): Promise<{ approved: CreateSetupApproval } | { ask: TopoHookTrustPrompt }> {
   const repoId = args.repo.id
-  if (isTopoHookRepoTrusted(args.trust, args.repos, repoId)) {
+  if (canUseRepoWideTrust(args.trust, args.repos, repoId)) {
     return { approved: {} }
   }
   // Older hosts ignore createSource and report the project checkout's setup.
@@ -133,20 +138,97 @@ type HookTrustApproval = {
   alwaysTrust: boolean
 }
 
+function isMissingAtomicHookTrustMethod(
+  error: { code?: string; message?: string } | undefined
+): boolean {
+  return (
+    error?.code === 'method_not_found' ||
+    (error?.code === 'forbidden' &&
+      Boolean(error.message?.toLowerCase().includes('not available to mobile clients')))
+  )
+}
+
 /** Run once stores nothing and Always trust stores repo trust; same-id repos also keep this version. */
 export async function persistTopoHookTrustApproval(
   args: HookTrustApproval & { kind: TopoHookTrustKind }
 ): Promise<PersistedTrustedTopoHooks> {
-  const confirmed = usesVersionedTopoHookTrust(args.repos, args.repoId)
+  const versionOnly = usesVersionedTopoHookTrust(args.repos, args.repoId)
+  const confirmed = versionOnly
     ? withTopoHookScriptConfirmed(args.trust, args.repoId, args.kind, args.contentHash)
     : args.trust
   const next = args.alwaysTrust ? withTopoHookRepoAlwaysTrusted(confirmed, args.repoId) : confirmed
-  if (next !== args.trust) {
+  if (next === args.trust) {
+    return next
+  }
+  const mutations = [
+    ...(versionOnly
+      ? [
+          {
+            action: 'confirm' as const,
+            repoId: args.repoId,
+            kind: args.kind,
+            contentHash: args.contentHash
+          }
+        ]
+      : []),
+    ...(args.alwaysTrust ? [{ action: 'alwaysTrust' as const, repoId: args.repoId }] : [])
+  ]
+  let persisted: PersistedTrustedTopoHooks | null = null
+  for (const mutation of mutations) {
+    const response = await topoHookTrustMutationWrite.request(args.client, mutation)
+    if (!response.ok && isMissingAtomicHookTrustMethod(response.error)) {
+      persisted = null
+      break
+    }
+    const result = topoHookTrustMutationWrite.interpret(response)
+    persisted = newWorkspaceUiTrustSchema.parse(result)?.trustedTopoHooks ?? next
+  }
+  if (persisted !== null) {
+    return persisted
+  }
+  // Re-read authoritative trust before legacy ui.set fallback so concurrent revocations are not restored.
+  const readResponse = await taskUiStateRead.request(args.client, undefined)
+  if (!readResponse.ok) {
+    throw new Error(readResponse.error?.message || 'Could not load current topo.yaml approvals.')
+  }
+  const rawResult = readResponse.result
+  if (
+    !rawResult ||
+    typeof rawResult !== 'object' ||
+    !('ui' in rawResult) ||
+    !rawResult.ui ||
+    typeof rawResult.ui !== 'object' ||
+    Array.isArray(rawResult.ui)
+  ) {
+    throw new Error('Could not load current topo.yaml approvals.')
+  }
+  const rawUi = rawResult.ui
+  if (
+    'trustedTopoHooks' in rawUi &&
+    rawUi.trustedTopoHooks !== undefined &&
+    (rawUi.trustedTopoHooks === null ||
+      typeof rawUi.trustedTopoHooks !== 'object' ||
+      Array.isArray(rawUi.trustedTopoHooks))
+  ) {
+    throw new Error('Could not load current topo.yaml approvals.')
+  }
+  const parsedUi = newWorkspaceUiTrustSchema.parse(rawResult)
+  if (!parsedUi) {
+    throw new Error('Could not load current topo.yaml approvals.')
+  }
+  const latestTrust = parsedUi.trustedTopoHooks ?? {}
+  const latestConfirmed = versionOnly
+    ? withTopoHookScriptConfirmed(latestTrust, args.repoId, args.kind, args.contentHash)
+    : latestTrust
+  const latestNext = args.alwaysTrust
+    ? withTopoHookRepoAlwaysTrusted(latestConfirmed, args.repoId)
+    : latestConfirmed
+  if (latestNext !== latestTrust) {
     taskUiStateWrite.interpret(
-      await taskUiStateWrite.request(args.client, { trustedTopoHooks: next })
+      await taskUiStateWrite.request(args.client, { trustedTopoHooks: latestNext })
     )
   }
-  return next
+  return latestNext
 }
 
 export function persistSetupHookTrustApproval(
