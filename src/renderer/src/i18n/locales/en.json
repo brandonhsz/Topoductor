@@ -3298,7 +3298,9 @@
         "notSetUp": "Not set up",
         "manage": "Manage",
         "setUp": "Set up",
-        "cloudSandboxesConnect": "Cloud sandboxes:"
+        "cloudSandboxesConnect": "Cloud sandboxes:",
+        "saveFailed": "Could not save provider settings. Try again.",
+        "disconnectFailed": "Could not disconnect provider. Try again."
       },
       "env": {
         "keyPlaceholder": "ENV_NAME",
@@ -11007,7 +11009,7 @@
           "24560fe830": "Open DevTools.",
           "4cab0fa42d": "Go to the Network tab and enable Preserve log.",
           "bee4e63e1c": "Reload the page.",
-          "87f814af6f": "Filter for remains and select the coding_plan/remains request.",
+          "87f814af6f": "Filter for remains and select the coding_plan/remains or token_plan/remains_percent request.",
           "435df0ee51": "Under Request Headers, copy the Cookie value.",
           "7492fb3bba": "Paste it here and click Save.",
           "9fec52de4b": "How to copy the cookie",
@@ -11028,7 +11030,7 @@
           "7c5d8a4e1b": "MiniMax API key was not saved.",
           "4d2c7b9e83": "MiniMax API key saved.",
           "f8a4b9d210": "MiniMax endpoint",
-          "0b3a9f6c2e": "Choose your region. Both overseas (platform.minimax.io) and China (platform.minimaxi.com) accept cookies or API keys.",
+          "0b3a9f6c2e": "Choose your region. Both overseas (platform.minimax.io) and China accept cookies or API keys.",
           "83b6a1f7c4": "MiniMax API key",
           "4f2c8a7e1b": "Paste your MiniMax API key",
           "a7b1e3c5d2": "Forget key",
@@ -11036,7 +11038,7 @@
           "credentialsNotSet": "Credentials not set",
           "selectedEndpointStorage": "Stored locally and sent to the selected MiniMax endpoint for usage refreshes.",
           "endpointOverseas": "Overseas (platform.minimax.io)",
-          "endpointChina": "China (platform.minimaxi.com)",
+          "endpointChina": "China (platform.minimax.cn / minimaxi.com)",
           "openSelectedConsole": "Open {{url}} in your browser and sign in.",
           "cookieSelectedEndpoint": "Stored locally and sent to the selected MiniMax endpoint for usage refreshes.",
           "copySelectedConsoleCookie": "Open the selected console, sign in, then copy the Cookie request header from DevTools (Network → any remains request → Cookie).",
@@ -11841,7 +11843,6 @@
           "pairingQrError": "This pairing code couldn’t be rendered as a QR code. Copy it into Topo Mobile instead.",
           "pairingCodeReady": "Pairing code ready",
           "copyPairingCode": "Copy pairing code",
-          "diagnosticsCopied": "Diagnostics copied",
           "diagnosticsCopyFailed": "Failed to copy diagnostics",
           "5e2c7a1f84": "Keep the phone size to avoid reflow or restore the desktop size. Use Restore or Restore all on the banner to resize later.",
           "codeRefreshesAutomatically": "Code refreshes automatically. A copied code works for up to 10 minutes.",
@@ -15534,7 +15535,11 @@
           "middleClickAriaLabel": "Middle click",
           "actionsLabelV2": "Show actions",
           "openLinkLabel": "Open link",
-          "defaultBehaviorLabel": "Use default behavior"
+          "defaultBehaviorLabel": "Use default behavior",
+          "requireCmdClickForFilesLabel": "Require ⌘-click for files",
+          "requireCtrlClickForFilesLabel": "Require Ctrl-click for files",
+          "plainClickNoneWebLinkHintMac": "Terminal web links also need ⌘-click. Web links in chats still open on a plain click.",
+          "plainClickNoneWebLinkHintNonMac": "Terminal web links also need Ctrl-click. Web links in chats still open on a plain click."
         },
         "PluginConsentDialog": {
           "reconsent": "Changed since you approved it",
@@ -17787,7 +17792,6 @@
             "c03d7c952f": "added by them",
             "5b176fa431": "both deleted",
             "31f6d46278": "Unresolved",
-            "2c417432b7": "Resolved locally",
             "f3a8b2c1d0e5": "Enter a {{value0}} title.",
             "e2b7a1c0d9f4": "Failed to create {{value0}}",
             "hugeRepoIgnorePrompt": "This repository has too many active changes. Add \"{{value0}}\" to .gitignore?",
@@ -19430,7 +19434,6 @@
           "4c8bd11c1a": "Failed to generate pairing code",
           "4e1eb5d55c": "Failed to revoke device",
           "255372e6e8": "Device revoked",
-          "diagnosticsCopied": "Diagnostics copied",
           "diagnosticsCopyFailed": "Failed to copy diagnostics"
         },
         "MobilePageToolbar": {
@@ -20154,7 +20157,6 @@
                 "agent": {
                   "setup": {
                     "state": {
-                      "35dea1ae12": "Agent control is ready.",
                       "skillNotInstalled": "The Topo CLI skill is not installed yet.",
                       "c94ff11e91": "Could not re-check setup status."
                     }
@@ -26503,7 +26505,7 @@
         "shellEnvSearchProxy": "proxy",
         "linkPreviewsToggleLabel": "Toggle link previews",
         "linkPreviewsTitle": "Link previews",
-        "linkPreviewsCopy": "Hover to preview a link. The site can see Topo’s request.",
+        "linkPreviewsCopy": "Hover over web links in chat or the terminal to preview them. The site can see Topo’s request.",
         "linkPreviewsSearchUnfurl": "unfurl",
         "linkPreviewsSearchHover": "hover card",
         "composerSpellcheckTitle": "Spellcheck and autocorrect",
@@ -27651,10 +27653,11 @@
       "pane": {
         "CloseTerminalDialog": {
           "stopChatAgentTitle": "Stop the agent in this chat?",
+          "stopNamedChatAgentTitle": "Stop {{agent}} in this chat?",
           "stopAgentInWorkspaceTitle": "Stop the agent in “{{name}}”?",
+          "stopNamedAgentInWorkspaceTitle": "Stop {{agent}} in “{{name}}”?",
           "stopRunningCommandTitle": "Stop the running command?",
-          "agentWorkStops": "Its current work stops and won’t resume.",
-          "stopAgentSentence": "Stop agent",
+          "stop": "Stop",
           "stopAndClose": "Stop and close"
         }
       }
@@ -29045,7 +29048,6 @@
     "inputAriaLabel": "Terminal input",
     "close": {
       "queuedTitle": "Stop work in these tabs?",
-      "queuedWarning": "Turning off confirmations applies to every pending close request.",
       "stopAll": "Stop all {{total}} tabs",
       "chat": "Chat"
     },
@@ -30486,24 +30488,30 @@
     },
     "offline": {
       "title": "Offline: opened from Windows in {{distro}}",
+      "driveTitle": "Offline: opened through {{distro}}",
       "why": "Topo no longer opens WSL projects from Windows. Move this project to the {{distro}} host to keep using it, or remove it from Topo. Your files stay where they are.",
+      "driveWhy": "Topo no longer opens Windows-drive projects through WSL. Open this project at {{drivePath}} to keep using it, or remove it from Topo. Your files stay where they are.",
       "folderWhy": "Topo no longer opens WSL folders from Windows. Move these folder workspaces to the {{distro}} host to keep using them, or remove them from Topo. Your files stay where they are.",
+      "folderDriveWhy": "Topo no longer opens Windows-drive folders through WSL. Open these folder workspaces at {{drivePath}} to keep using them, or remove them from Topo. Your files stay where they are.",
       "wsl1": "{{distro}} uses WSL 1, which can’t run a Topo host. Convert it with {{command}}, then move this project to its host, or remove it from Topo.",
       "copyCommand": "Copy {{command}}",
       "move": "Move to {{distro}} host…",
+      "openOnDrive": "Open at {{drivePath}}…",
       "remove": "Remove from Topo…",
       "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
+      "driveRefusal": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.",
       "folderRestartWhy": "WSL hosts are off. Restart Topo to open these folder workspaces from Windows again, or remove them from Topo. Your files stay where they are.",
       "restartWhy": "WSL hosts are off. Restart Topo to open this project from Windows again, or remove it from Topo. Your files stay where they are.",
       "folderWsl1": "{{distro}} uses WSL 1, which can’t run a Topo host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Topo.",
       "folderPausedWhy": "Topo no longer opens WSL folders from Windows, and moves to WSL hosts are paused for now. You can remove these folder workspaces from Topo. Your files stay where they are.",
+      "folderDrivePausedWhy": "Topo no longer opens Windows-drive folders through WSL, and opening them at their drive path is paused for now. You can remove these folder workspaces from Topo. Your files stay where they are.",
       "pausedWhy": "Topo no longer opens WSL projects from Windows, and moves to WSL hosts are paused for now. You can remove this project from Topo. Your files stay where they are.",
+      "drivePausedWhy": "Topo no longer opens Windows-drive projects through WSL, and opening them at their drive path is paused for now. You can remove this project from Topo. Your files stay where they are.",
       "wayBack": "To open WSL projects from Windows for now, turn off WSL hosts in Settings, then restart Topo.",
       "restart": "Restart Topo",
-      "openSettings": "Open WSL hosts settings"
-    },
-    "undo": {
-      "spawnFenced": "This project is moving back to this computer; its terminals start here."
+      "openSettings": "Open WSL hosts settings",
+      "driveNoPathWhy": "Topo no longer opens Windows-drive projects through WSL, and this one has no Windows drive path Topo can open. You can remove it from Topo. Your files stay where they are.",
+      "folderDriveNoPathWhy": "Topo no longer opens Windows-drive folders through WSL, and these have no Windows drive path Topo can open. You can remove these folder workspaces from Topo. Your files stay where they are."
     }
   },
   "onboarding": {
@@ -31000,6 +31008,7 @@
   "wslDriveProject": {
     "label": "Git",
     "converted": "Topo runs Git on Windows for this project. Terminals and agents still run in {{distro}}.",
+    "convertedWslWorktrees": "Git for Windows can’t read these workspaces, which WSL Git linked: {{paths}}. Choose Repair to point them at Windows paths: ones on the same drive as the project keep working with git in WSL terminals, and ones on another drive then work only with Git for Windows. WSL Git’s own worktree cleanup may prune them afterwards. Or remove one with git worktree remove in a WSL terminal.",
     "checkFailed": "Topo could not check this project.",
     "convertFailed": "Topo could not switch Git.",
     "description": "This project is on a Windows drive, where Git in WSL is slow and misses changes made in Windows. Use Git for Windows instead; terminals and agents stay in {{distro}}.",
@@ -31080,8 +31089,21 @@
       "notConvertible": "This project isn’t on a Windows drive on this computer.",
       "differingState": "Topo saved different details for this folder under both its WSL path and {{drivePath}}, so nothing changed.",
       "projectSplit": "This project also holds a repository that isn’t converting, so nothing changed.",
-      "wslWorktrees": "WSL Git created these workspaces, and Git for Windows cannot read them: {{paths}}. Remove them, or keep opening this project through WSL."
-    }
+      "wslWorktrees": "WSL Git created these workspaces, and Git for Windows cannot read them: {{paths}}. Remove them, or keep opening this project through WSL.",
+      "mountsUnreadable": "Topo couldn’t read the drives {{distro}} mounts, so nothing changed. Try again."
+    },
+    "offline": {
+      "wslWorktrees": "WSL Git created these workspaces outside a Windows drive, so Git for Windows can’t use them: {{paths}}. You can remove this project from Topo. Your files stay where they are.",
+      "projectSplit": "This project also holds a repository that isn’t on a Windows drive, so Topo can’t open it at {{drivePath}}. You can remove it from Topo. Your files stay where they are.",
+      "mixed": "Some of this project’s folders are inside WSL, not on a Windows drive, so Topo can’t open it at {{drivePath}}. You can remove it from Topo. Your files stay where they are.",
+      "notDriveMount": "In {{distro}}, this folder isn’t mounted from {{drivePath}}, so Topo can’t open it there. You can remove it from Topo. Your files stay where they are."
+    },
+    "worktreeLinks": "WSL Git created these workspaces: {{paths}}. Converting points them at Windows paths, so git in WSL terminals then can’t use them, as with workspaces Git for Windows creates, and may prune them.",
+    "worktrees": {
+      "unreadable": "Topo couldn’t read these workspace folders: {{paths}}. Check that their drive is available, then try again.",
+      "otherRepo": "These workspace folders now belong to another repository: {{paths}}. Fix or remove them with git in a WSL terminal, then try again."
+    },
+    "reviewWorktreeLinks": "Topo pauses this project’s terminals, restarts, and reopens it at {{drivePath}}. Tabs, terminals with their history, chats and settings come along."
   },
   "runtime": {
     "health": {
@@ -31328,15 +31350,13 @@
     "fewerModels": "Fewer models",
     "moreModelsWithCount": "More models ({{total}})",
     "select": "Select agent",
-    "promptPlaceholder": "Add a prompt (optional): / for skills, @ for files",
-    "promptPlaceholderFilesOnly": "Add a prompt (optional): @ for files",
+    "launchPromptPlaceholder": "What should {{agent}} do? / for skills, @ for files",
+    "launchPromptPlaceholderFilesOnly": "What should {{agent}} do? @ for files",
     "agentNotInstalled": "{{agent}} isn't installed on this machine.",
     "agentNotInstalledOnHost": "{{agent}} isn't installed on this host.",
     "installAgent": "Install {{agent}}",
     "chatTag": "(Chat)",
     "agents": "Agents",
-    "openAsChat": "Open as chat",
-    "openAsTerminal": "Open as terminal",
     "openIn": "Open in",
     "surfaceChat": "Chat",
     "surfaceTerminal": "Terminal"
@@ -31376,6 +31396,7 @@
       "watchTimedOut": "Topo stopped watching this run after 6h without a completion signal.",
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
       "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
+      "wslBridgeOfflineDrive": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",
         "settingUp": "The project is still being set up on the selected automation host.",
@@ -36060,13 +36081,15 @@
       "add": "Add bots or group chats",
       "delete": "Delete folder",
       "keep": "Delete “{{name}}”? Bots and group chats return to the top level. All conversations are kept.",
+      "destination": "Move into",
       "moveInto": "Move the selected entries into “{{name}}”.",
       "moveCount": "Move selection into a new folder ({{count}}).",
-      "explain": "Folders only organize your sidebar on this device.",
+      "explain": "Keep related bots and group chats together in your sidebar.",
       "name": "Folder name",
       "conflict": "This name is already in use.",
       "stale": "Could not apply the change. Reopen the folder and try again.",
       "moveSelected": "Move ({{count}})",
+      "moveEmpty": "Move",
       "create": "Create folder",
       "noColor": "No color",
       "missing": "The destination folder no longer exists.",
@@ -36079,13 +36102,16 @@
       "formats": "PNG, JPEG or WebP, up to 10 MB",
       "local": "This computer",
       "find": "Search bots and group chats",
-      "noMatches": "No matches",
       "noMore": "No other bots or group chats available.",
       "move": "Move to folder",
       "up": "Move up",
       "down": "Move down",
       "one": "1 needs you",
       "many": "{{count}} need you",
+      "size_one": "{{count}} bot",
+      "items_one": "{{count}} item",
+      "items_other": "{{count}} items",
+      "size_other": "{{count}} bots",
       "options": "Options for {{name}}",
       "newChat": "New group chat",
       "createMenu": "New bot, group chat or folder",

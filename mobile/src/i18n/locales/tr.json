@@ -2786,7 +2786,6 @@
       "add": "Ekle"
     },
     "fileExplorerRow": {
-      "fileUnavailable": "{{name}} mobilde kullanılamıyor",
       "ignored": ".gitignore tarafından yok sayılıyor",
       "loadFolderFailed": "Klasör yüklenemedi",
       "loadedOfTotal": "{{loaded}} / {{total}}",
@@ -6674,6 +6673,7 @@
       },
       "wslDistroStopped": "WSL dağıtımı {{distro}} durdurulmuş, bu yüzden bu zamanlanmış çalıştırma onu başlatmadı. Dağıtımı başlatın veya Şimdi çalıştır'ı kullanın; dağıtım çalıştığı sürece sonraki çalıştırmalar devam eder.",
       "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın.",
+      "wslBridgeOfflineDrive": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bunları Windows sürücü yolundan açın veya Topo'dan kaldırın.",
       "botsOff": "Botlar Ayarlar’da kapalı olduğu için Topo bu çalıştırmayı atladı.",
       "botsOffByTeam": "Botlar ekibiniz tarafından kapatıldığı için Topo bu çalıştırmayı atladı.",
       "botMissing": "Bu otomasyonun adına çalıştığı bot artık yok.",

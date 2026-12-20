@@ -24,7 +24,7 @@
 <h3 align="center"><a href="https://orca.dev/download"><ins>Topo'yı indirin</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Botları keşfedin →</ins></a></h3>
 
 <p align="center">
-  <img src="../assets/readme-hero.jpg" alt="Paralel worktree'lerde ajan çalıştıran Topo masaüstü uygulaması, köşede Topo mobil yardımcı uygulaması" width="960" />
+  <img src="../assets/readme-hero.jpg" alt="Botları, bir ajan sohbetini, bir diff'i ve değişen dosyaları gösteren Topo masaüstü uygulaması; önde aynı düzeltmeyi bir bot sohbetinde gösteren Topo mobil uygulaması" width="960" />
 </p>
 
 ## Özellikler
@@ -262,9 +262,8 @@ Ajanlarınızı telefonunuzdan izlemek ve yönlendirmek için masaüstü uygulam
 - **WeChat:** Topo topluluğunun bir WeChat grubuna katılmak için karekodu okutun.
 
   <img src="../assets/wechat-qr.png" alt="Topo topluluğunun WeChat grubu karekodu" width="160" />
-  <img src="../assets/wechat-qr-2.png" alt="Topo topluluğunun WeChat grubu karekodu" width="160" />
 
-  Bir grup doluysa diğerine katılın.
+  Grup doluysa 24 saat sonra tekrar kontrol edin.
 
 - **Geri bildirim ve fikirler:** Hızlı sürüm çıkarıyoruz. Eksik bulduğunuz bir şey mi var? [Yeni bir özellik isteyin](https://github.com/brandonhsz/Topoductor/issues).
 - **Gizlilik:** Topo'nın hangi anonim kullanım verisini topladığını ve bunu nasıl kapatacağınızı [gizlilik ve telemetri dokümanlarında](https://orca.dev/docs/telemetry) bulabilirsiniz.

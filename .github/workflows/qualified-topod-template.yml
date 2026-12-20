@@ -41,8 +41,15 @@ jobs:
           sparse-checkout: |
             /package.json
             /config/dark-build-switches.cjs
-            /config/scripts/topod-distribution/template/
+            /config/scripts/topod-distribution/template/verify-packaged-topod-template.cjs
+            /config/scripts/native-build/native-binary-format.mjs
+            /config/scripts/native-build/linux/verify-linux-glibc-floor.cjs
+            /src/shared/node-runtime/node-runtime-pin.ts
+            /src/shared/remote-runtime/topod-distribution/topod-artifacts.ts
+            /src/shared/remote-runtime/topod-distribution/topod-standalone-artifacts.ts
             /config/scripts/verify-packaged-topod-template.cjs
+            /src/shared/node-runtime-pin.ts
+            /src/shared/topod-artifacts.ts
           sparse-checkout-cone-mode: false
           persist-credentials: false
       - name: Checkout the workflow policy
