@@ -2857,7 +2857,6 @@
       "add": "Adicionar"
     },
     "fileExplorerRow": {
-      "fileUnavailable": "{{name}} indisponível no celular",
       "loadFolderFailed": "Não foi possível carregar a pasta",
       "loadedOfTotal": "{{loaded}} de {{total}}",
       "loading": "Carregando…",
@@ -6846,6 +6845,7 @@
       },
       "wslDistroStopped": "A distribuição WSL {{distro}} está parada, então esta execução agendada não a iniciou. Inicie a distribuição ou use Executar agora; as próximas execuções acontecem enquanto ela estiver em execução.",
       "wslBridgeOffline": "Os projetos de {{distro}} abertos pelo Windows estão offline. Mova-os para o host {{distro}} ou remova-os do Topo.",
+      "wslBridgeOfflineDrive": "Projetos de unidades do Windows abertos pelo {{distro}} estão offline. Abra-os no caminho da unidade do Windows, ou remova-os do Topo.",
       "botsOff": "Os bots estão desativados nas Configurações, então o Topo pulou esta execução.",
       "botsOffByTeam": "Os bots foram desativados pela sua equipe, então o Topo ignorou esta execução.",
       "botMissing": "O bot com que esta automação é executada não existe mais.",

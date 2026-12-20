@@ -24,7 +24,7 @@
 <h3 align="center"><a href="https://orca.dev/download"><ins>Descargar Topo</ins></a> &nbsp;·&nbsp; <a href="https://orca.dev/bots"><ins>Explorar bots →</ins></a></h3>
 
 <p align="center">
-  <img src="../assets/readme-hero.jpg" alt="La app de escritorio de Topo ejecutando agentes en worktrees paralelos, con la app companion móvil de Topo en la esquina" width="960" />
+  <img src="../assets/readme-hero.jpg" alt="La app de escritorio de Topo con bots, el chat de un agente, un diff y sus archivos modificados, y delante la app móvil de Topo con la misma corrección en el chat de un bot" width="960" />
 </p>
 
 ## Características

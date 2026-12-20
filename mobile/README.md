@@ -248,6 +248,21 @@ binaries from `otaMinNativeVersion` (package.json) up to `expo.version` (app.jso
   `HOT_UPDATER_CLOUDFLARE_ACCOUNT_ID`, `HOT_UPDATER_CLOUDFLARE_D1_DATABASE_ID` and
   `HOT_UPDATER_CLOUDFLARE_R2_BUCKET_NAME` variables. `pnpm ota` deploys by hand with the same values.
 
+## Crash Reports
+
+The app saves a report when its JS dies (`src/diagnostics/crash`), when a screen's error boundary or a desktop-served page faults, and when native code crashes (`modules/topo-crash-capture`). The user is asked about each crash, once for one that repeats on the same build; **Send report** posts the text to Topo Cloud's `/v1/feedback` as a `crash`, which lands in the crashes Slack channel.
+
+Frames in a report name minified scripts. To read them, run from the repository root (the script lives in the root package, not `mobile/`):
+
+```bash
+pnpm mobile:symbolicate report.txt                 # downloads the maps for the report's build with gh
+pnpm mobile:symbolicate report.txt --maps <dir>    # or use maps already on disk
+```
+
+Maps are release assets: `topo-mobile-page-sourcemaps-v<desktop>.zip` on the desktop release for page crashes (the report's `Desktop version` and `Page build`), and `topo-mobile-<platform>-sourcemaps-<version>-<build>.zip` on the `android-v*` or `mobile-ios-symbols-v*` release for the app's own JS. The Android zip also holds R8's `mapping.txt` for Kotlin frames (`retrace mapping.txt`), the iOS zip the dSYMs for native frames (`atos`).
+
+To force a crash on any build, tap the version line in **Settings → About** seven times.
+
 ## Protocol Version Compatibility
 
 Mobile and desktop talk over a versioned protocol. Because mobile updates lag desktop by 24-48h via the App Store, both sides exchange version numbers on `status.get` so a genuinely incompatible combo can hard-block instead of silently misbehaving.

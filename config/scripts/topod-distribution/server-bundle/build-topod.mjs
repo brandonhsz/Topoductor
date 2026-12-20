@@ -3,12 +3,7 @@
 import { fork, spawnSync } from 'node:child_process'
 import { build } from 'esbuild'
 import {
-  buildTopodEntry,
-  buildTopodCli,
-  buildTopodLauncher,
   TOPOD_SERVER_BUILD_TARGET,
-  TOPOD_BUNDLE_PLUGINS,
-  TOPOD_EXTERNAL_MODULES,
   TOPOD_CHILD_ENTRY_POINTS,
   TOPOD_COMMONJS_MODULE_OPTIONS,
   topodChildOutputFilename
@@ -21,7 +16,6 @@ import {
   existsSync,
   mkdirSync,
   mkdtempSync,
-  readFileSync,
   rmSync,
   writeFileSync
 } from 'node:fs'
@@ -74,7 +68,7 @@ import {
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-agent-browser-name.ts'
 import { runProcessSync } from '@topo/process-host'
 import { describeProcessFailure } from '../../tool-invocation/process-failure-message.mjs'
-import { resolveBuildSourceCommit } from '../../build-identity/build-source-commit.mjs'
+import { buildTopodNodeJavaScript } from './topod-node-javascript.mjs'
 
 const { darkBuildMarkers } = createRequire(import.meta.url)('../../../dark-build-switches.cjs')
 
@@ -87,7 +81,6 @@ const childOutFile = (role) =>
   join(OUT_DIR, topodChildOutputFilename(TOPOD_CHILD_ENTRY_POINTS[role]))
 const WATCHER_OUT_FILE = childOutFile('watcher')
 const DAEMON_OUT_FILE = childOutFile('daemon')
-const OUT_FILE = join(OUT_DIR, TOPOD_LAUNCHER_FILENAME)
 const SERVER_OUT_FILE = join(OUT_DIR, TOPOD_SERVER_ENTRY_FILENAME)
 const BUILD_TARGET = process.env.TOPOD_BUILD_TARGET
 if (!BUILD_TARGET) {
@@ -248,110 +241,24 @@ for (const artifact of TOPOD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
 }
 stageTopodMobileWebBundle(OUT_DIR)
 
-// Build children individually to land flat beside topod.js; multi-entry outdir mirrors source directories and breaks runtime resolution.
-function buildForkedChild(entryPoint, outfile) {
-  return build({
-    ...TOPOD_COMMONJS_MODULE_OPTIONS,
-    entryPoints: [entryPoint],
-    bundle: true,
-    platform: 'node',
-    target: TOPOD_SERVER_BUILD_TARGET,
-    format: 'cjs',
-    outfile,
-    external: TOPOD_EXTERNAL_MODULES,
-    plugins: TOPOD_BUNDLE_PLUGINS,
-    metafile: true,
-    minify: true,
-    sourcemap: false,
-    define: {
-      ...TOPOD_COMMONJS_MODULE_OPTIONS.define,
-      'process.env.NODE_ENV': '"production"'
-    },
-    logLevel: 'error'
-  })
-}
-
-const childResults = await Promise.all(
-  Object.values(TOPOD_CHILD_ENTRY_POINTS).map((entryPoint) =>
-    buildForkedChild(join(ROOT, entryPoint), join(OUT_DIR, topodChildOutputFilename(entryPoint)))
-  )
-)
-
-const result = await buildTopodEntry(SERVER_OUT_FILE)
-const cliResult = await buildTopodCli(join(OUT_DIR, TOPOD_CLI_ENTRY_FILENAME))
-const { version: cliVersion } = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8'))
-// Why commit: the stamp keys one serve-supervisor snapshot per build.
-const cliPackage = {
-  type: 'commonjs',
-  private: true,
-  version: cliVersion,
-  commit: resolveBuildSourceCommit()
-}
-writeFileSync(join(OUT_DIR, TOPOD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
-const launcherResult = await buildTopodLauncher(OUT_FILE)
-
-const output = Object.values(result.metafile.outputs).find(
-  (o) => o.entryPoint === 'src/main/topod/main.ts'
-)
-// Check metafile original specifiers, not resolved paths, to catch bundled Electron; inspect children too or daemon fork silently fails.
-function collectImporters(metafiles, matches) {
-  const importers = new Set()
-  for (const metafile of metafiles) {
-    for (const [file, info] of Object.entries(metafile.inputs)) {
-      for (const imported of info.imports ?? []) {
-        if (matches(imported.original ?? imported.path)) {
-          importers.add(file)
-        }
-      }
-    }
+const sharedJavaScript = process.env.TOPOD_TEMPLATE_JAVASCRIPT
+if (sharedJavaScript) {
+  for (const file of [
+    TOPOD_SERVER_ENTRY_FILENAME,
+    TOPOD_LAUNCHER_FILENAME,
+    TOPOD_CLI_ENTRY_FILENAME,
+    TOPOD_CLI_PACKAGE_FILENAME,
+    ...Object.values(TOPOD_CHILD_ENTRY_POINTS).map(topodChildOutputFilename)
+  ]) {
+    const destination = join(OUT_DIR, file)
+    mkdirSync(dirname(destination), { recursive: true })
+    copyFileSync(join(sharedJavaScript, file), destination)
   }
-  return importers
-}
-
-const metafiles = [
-  launcherResult.metafile,
-  result.metafile,
-  cliResult.metafile,
-  ...childResults.map((child) => child.metafile)
-]
-const electronImporters = collectImporters(
-  metafiles,
-  (specifier) => specifier === 'electron' || specifier.startsWith('electron/')
-)
-const sqliteImporters = collectImporters(metafiles, (specifier) => specifier === 'node:sqlite')
-// A bundled UMD factory keeps its relative requires, which fail beside the single-file bundle (#33592).
-const umdInputs = metafiles.flatMap((metafile) =>
-  Object.keys(metafile.inputs).filter((file) => /[\\/]lib[\\/]umd[\\/]/.test(file))
-)
-
-const graphErrors = []
-if (electronImporters.size > 0) {
-  graphErrors.push(
-    `${electronImporters.size} module(s) in the bundle import electron:\n${[...electronImporters]
-      .map((file) => `  - ${file}`)
-      .join('\n')}`
-  )
-}
-if (sqliteImporters.size > 0) {
-  graphErrors.push(
-    `${sqliteImporters.size} module(s) in the bundle import node:sqlite:\n${[...sqliteImporters]
-      .map((file) => `  - ${file}`)
-      .join('\n')}`
-  )
-}
-if (umdInputs.length > 0) {
-  graphErrors.push(
-    `${umdInputs.length} UMD module(s) in the bundle; resolve their ESM build in TOPOD_BUNDLE_PLUGINS:\n${umdInputs
-      .map((file) => `  - ${file}`)
-      .join('\n')}`
-  )
-}
-
-if (graphErrors.length > 0) {
-  console.error(`[build-topod] ${graphErrors.join('\n')}`)
-  // Entry directly imports ipc/pty beyond runtime ratchet graph; add topod as ratchet entry to prevent the measurements drifting.
-  process.exitCode = 1
 } else {
+  await buildTopodNodeJavaScript(OUT_DIR)
+}
+
+async function checkNodeEntries() {
   // Smoke plain-Node resolution beyond Electron-name scans: dynamic requires/natives/top-level throws can still fail.
   // Assert exit code: minified crash reports echo the whole bundle line, falsely matching any expected message.
   const smoke = spawnSync(process.execPath, [SERVER_OUT_FILE, '--topod-smoke-load-check'], {
@@ -415,6 +322,8 @@ if (graphErrors.length > 0) {
   }
 }
 
+await checkNodeEntries()
+
 /** @type {{ label: string, smoke: (outDir: string, options?: { runtimePath?: string }) => unknown }[]} */
 const workerSmokes = [
   { label: 'profile state worker', smoke: smokeProfileStateWorkers },
@@ -441,9 +350,7 @@ if (process.exitCode !== 1) {
     agentBrowserFilename: AGENT_BROWSER_NAME
   })
   writeFileSync(join(OUT_DIR, TOPOD_VERSION_FILENAME), fullVersion)
-  console.log(
-    `[build-topod] ok — ${fullVersion}, ${(output.bytes / 1024 / 1024).toFixed(2)} MB, ${Object.keys(output.inputs).length} modules, zero electron and node:sqlite imports, Node ${NODE_RUNTIME_PIN.version} referenced.`
-  )
+  console.log(`[build-topod] ok — ${fullVersion}, Node ${NODE_RUNTIME_PIN.version} referenced.`)
 }
 
 // Verify the shipped native watcher actually subscribes under the bundled runtime.

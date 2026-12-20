@@ -29,6 +29,7 @@ import { BotPreviewWorkingRing } from './bot-preview-indicators'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import type { useBotPreviewFacts } from './BotCollapsedPreview'
 import { appStoreActions } from '@/store/actions'
+import { useBotGroupDelete } from './use-bot-group-delete'
 
 type Fact = ReturnType<typeof useBotPreviewFacts>[number]
 
@@ -90,28 +91,23 @@ function BotTileStatus({
 
 /** The Bots section as a grid of faces: more bots at a glance, each tile opening like its row. */
 export function BotSidebarGrid({
-  entries,
-  facts,
+  list: { arranged: entries, facts },
   bots,
-  activeWorkspaceId,
-  activeGroupId,
+  active: { workspaceId: activeWorkspaceId, groupId: activeGroupId },
   onOpenBot,
   onRenameInList,
-  onManageMembers,
-  onDeleteGroup
+  onManageMembers
 }: {
-  entries: readonly BotSidebarGridEntry[]
-  facts: readonly Fact[]
+  list: { arranged: readonly BotSidebarGridEntry[]; facts: readonly Fact[] }
   bots: readonly Bot[]
-  activeWorkspaceId: string | null
-  activeGroupId: string | null | undefined
+  active: { workspaceId: string | null; groupId: string | null | undefined }
   onOpenBot: () => void
   /** Rename edits inline on the list row, so the grid switches back to the list first. */
   onRenameInList: (entryKey: string) => void
   onManageMembers: (group: BotGroup) => void
-  onDeleteGroup: (group: BotGroup) => unknown
 }): React.JSX.Element {
   const t = useTranslate()
+  const onDeleteGroup = useBotGroupDelete()
   const factByKey = new Map(facts.map((fact) => [botSidebarEntryKey(fact.bot), fact]))
   return (
     <div

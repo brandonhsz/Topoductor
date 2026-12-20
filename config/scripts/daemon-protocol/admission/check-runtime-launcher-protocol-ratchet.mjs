@@ -16,6 +16,7 @@ export const RUNTIME_LAUNCHER_PATHS = [
   'src/main/topod/runtime-launch/topod-bundled-runtime.ts',
   'src/main/topod/launcher.ts',
   'config/scripts/topod-distribution/server-bundle/topod-entry-build.mjs',
+  'config/scripts/topod-distribution/server-bundle/topod-node-javascript.mjs',
   'src/shared/node-runtime/node-runtime-pin.ts',
   'src/main/node-runtime/pinned-runtime-materializer.ts',
   'src/main/node-runtime/runtime-archive-download.ts',
