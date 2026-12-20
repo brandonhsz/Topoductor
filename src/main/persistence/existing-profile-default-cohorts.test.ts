@@ -63,37 +63,27 @@ describe('existing-profile default cohorts', () => {
     expect(createStore().getUI().statusBarItems).toEqual(['claude', 'ssh'])
   })
 
-  it('preserves new profile defaults and opt-outs for the app rail and Activity Center across restarts', async () => {
+  it('starts new profiles on the Topo shell and keeps a later App rail opt-in across restarts', async () => {
     const store = createStore()
     expect(store.getSettings()).toMatchObject({
-      experimentalAppRail: true,
-      experimentalActivityCenter: true,
+      experimentalAppRail: false,
+      experimentalActivityCenter: false,
+      topoShellLayoutDefaultedOn: true,
       showPluginsButton: true,
       showMobileButton: false
     })
+    expect(store.getUI().rightSidebarTab).toBe('summary')
+    store.updateSettings({ experimentalAppRail: true, experimentalActivityCenter: true })
     await store.flushAsync()
     await closeTestStores()
 
     const reopened = createStore()
     expect(reopened.getSettings()).toMatchObject({
       experimentalAppRail: true,
-      experimentalActivityCenter: true,
-      showPluginsButton: true,
-      showMobileButton: false
+      experimentalActivityCenter: true
     })
-    reopened.updateSettings({ experimentalActivityCenter: false, showPluginsButton: false })
+    reopened.updateSettings({ experimentalAppRail: false })
     await reopened.flushAsync()
-    await closeTestStores()
-
-    const afterActivityOff = createStore()
-    expect(afterActivityOff.getSettings()).toMatchObject({
-      experimentalAppRail: true,
-      showPluginsButton: false,
-      experimentalActivityCenter: false
-    })
-    afterActivityOff.updateSettings({ experimentalActivityCenter: true })
-    afterActivityOff.updateSettings({ experimentalAppRail: false })
-    await afterActivityOff.flushAsync()
     await closeTestStores()
 
     expect(createStore().getSettings()).toMatchObject({
@@ -102,18 +92,18 @@ describe('existing-profile default cohorts', () => {
     })
   })
 
-  it('starts App rail and Activity Center on for a profile created before its first load, through that load', async () => {
+  it('starts the Topo shell for a profile created before its first load, through that load', async () => {
     await initializeNewTopoProfileState('persistence-test', undefined, testState.dir)
     const createdFile = getTopoProfileDataFile('persistence-test', testState.dir)
     expect(readPersistedState(createdFile).settings).toMatchObject({
-      experimentalAppRail: true,
-      experimentalActivityCenter: true
+      experimentalAppRail: false,
+      experimentalActivityCenter: false
     })
     for (let run = 0; run < 2; run++) {
       const store = createSqliteTestStore(Store, { dataFile: createdFile })
       expect(store.getSettings()).toMatchObject({
-        experimentalAppRail: true,
-        experimentalActivityCenter: true
+        experimentalAppRail: false,
+        experimentalActivityCenter: false
       })
       await store.flushAsync()
       await closeTestStores()
@@ -149,7 +139,7 @@ describe('existing-profile default cohorts', () => {
     expect(store.getSettings().experimentalActivityCenter).toBe(false)
   })
 
-  it('keeps App rail and Activity Center off for an existing profile without a choice, keeps saved choices, and starts telemetry-only secondary profiles on', async () => {
+  it('moves existing profiles onto the Topo shell once, keeps choices made after, and starts telemetry-only secondary profiles there', async () => {
     const railAndActivity = (store: Store) => {
       const { experimentalAppRail, experimentalActivityCenter } = store.getSettings()
       return [experimentalAppRail, experimentalActivityCenter]
@@ -170,12 +160,18 @@ describe('existing-profile default cohorts', () => {
     expect(railAndActivity(createStore())).toEqual([false, false])
     await closeTestStores()
 
-    // Rail opted in before Activity Center existed: Activity Center stays off.
-    writeDataFile(legacyProfile({ experimentalAppRail: true }))
-    expect(railAndActivity(createStore())).toEqual([true, false])
+    // A rail saved before the Topo shell moves over once.
+    writeDataFile(legacyProfile({ experimentalAppRail: true, experimentalActivityCenter: true }))
+    expect(railAndActivity(createStore())).toEqual([false, false])
     await closeTestStores()
 
-    writeDataFile(legacyProfile({ experimentalAppRail: true, experimentalActivityCenter: true }))
+    writeDataFile(
+      legacyProfile({
+        experimentalAppRail: true,
+        experimentalActivityCenter: true,
+        topoShellLayoutDefaultedOn: true
+      })
+    )
     expect(railAndActivity(createStore())).toEqual([true, true])
     await closeTestStores()
 
@@ -193,7 +189,7 @@ describe('existing-profile default cohorts', () => {
       }
     })
     const secondary = createStore()
-    expect(railAndActivity(secondary)).toEqual([true, true])
+    expect(railAndActivity(secondary)).toEqual([false, false])
     expect(secondary.getSettings().showPluginsButton).toBe(true)
   })
 
@@ -807,16 +803,16 @@ describe('existing-profile default cohorts', () => {
     })
   })
 
-  it('starts App rail and Activity Center on for a never-loaded profile first written offline', () => {
+  it('starts the Topo shell for a never-loaded profile first written offline', () => {
     updateAgentHookSettingsFromProfileState(offlineLocation(), false)
     expect(readPersistedState().settings).toMatchObject({
       showPluginsButton: true,
-      experimentalAppRail: true,
-      experimentalActivityCenter: true
+      experimentalAppRail: false,
+      experimentalActivityCenter: false
     })
     expect(createStore().getSettings()).toMatchObject({
-      experimentalAppRail: true,
-      experimentalActivityCenter: true
+      experimentalAppRail: false,
+      experimentalActivityCenter: false
     })
   })
 

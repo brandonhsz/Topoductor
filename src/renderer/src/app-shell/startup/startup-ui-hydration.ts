@@ -46,7 +46,7 @@ export function getStartupErrorFallbackUI(uiHydrated: boolean): PersistedUIState
     sidebarOpen: !isTabWindow(),
     sidebarWidth: 280,
     rightSidebarOpen: !isTabWindow(),
-    rightSidebarTab: 'explorer',
+    rightSidebarTab: 'summary',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: 350,
     activityBarPosition: 'top',

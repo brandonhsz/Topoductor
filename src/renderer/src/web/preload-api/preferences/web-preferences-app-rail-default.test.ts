@@ -30,26 +30,37 @@ describe('web app rail default cohort', () => {
     resetUnsavedWebCohortsForTests()
   })
 
-  it('starts App rail and Activity Center on and the sidebar Mobile item off for a new browser, and keeps turning them off', () => {
+  it('starts a new browser on the Topo shell with the sidebar Mobile item off, and keeps a later rail opt-in', () => {
     const fresh = getStoredSettings()
-    expect(fresh.experimentalAppRail).toBe(true)
-    expect(fresh.experimentalActivityCenter).toBe(true)
+    expect(fresh.experimentalAppRail).toBe(false)
+    expect(fresh.experimentalActivityCenter).toBe(false)
     expect(fresh.showMobileButton).toBe(false)
 
     writeStoredSettings({ ...fresh, theme: 'dark' })
     const reloaded = getStoredSettings()
-    expect(reloaded.experimentalAppRail).toBe(true)
-    expect(reloaded.experimentalActivityCenter).toBe(true)
+    expect(reloaded.experimentalAppRail).toBe(false)
     expect(reloaded.showMobileButton).toBe(false)
 
     writeStoredSettings({
       ...reloaded,
-      experimentalAppRail: false,
-      experimentalActivityCenter: false
+      experimentalAppRail: true,
+      experimentalActivityCenter: true
     })
-    const turnedOff = getStoredSettings()
-    expect(turnedOff.experimentalAppRail).toBe(false)
-    expect(turnedOff.experimentalActivityCenter).toBe(false)
+    const optedIn = getStoredSettings()
+    expect(optedIn.experimentalAppRail).toBe(true)
+    expect(optedIn.experimentalActivityCenter).toBe(true)
+  })
+
+  it('moves a browser saved with the rail onto the Topo shell once', () => {
+    window.localStorage.setItem(
+      SETTINGS_STORAGE_KEY,
+      JSON.stringify({ experimentalAppRail: true, experimentalActivityCenter: true })
+    )
+    expect(getStoredSettings()).toMatchObject({
+      experimentalAppRail: false,
+      experimentalActivityCenter: false,
+      topoShellLayoutDefaultedOn: true
+    })
   })
 
   it('keeps the sidebar Mobile item shown for an existing browser without a saved choice', () => {
@@ -79,7 +90,7 @@ describe('web app rail default cohort', () => {
 
     window.localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ theme: 'dark', experimentalAppRail: true })
+      JSON.stringify({ theme: 'dark', experimentalAppRail: true, topoShellLayoutDefaultedOn: true })
     )
     expect(getStoredSettings()).toMatchObject({
       experimentalAppRail: true,
@@ -88,7 +99,12 @@ describe('web app rail default cohort', () => {
 
     window.localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ theme: 'dark', experimentalAppRail: true, experimentalActivityCenter: true })
+      JSON.stringify({
+        theme: 'dark',
+        experimentalAppRail: true,
+        experimentalActivityCenter: true,
+        topoShellLayoutDefaultedOn: true
+      })
     )
     expect(getStoredSettings().experimentalActivityCenter).toBe(true)
   })
@@ -119,13 +135,13 @@ describe('web app rail default cohort', () => {
     return [experimentalAppRail, experimentalActivityCenter]
   }
 
-  it('keeps App rail and Activity Center on across repeat reads of a fresh browser', () => {
-    expect(railAndActivity()).toEqual([true, true])
+  it('keeps a fresh browser on the Topo shell across repeat reads', () => {
+    expect(railAndActivity()).toEqual([false, false])
     expect(window.localStorage.getItem(WEB_APP_RAIL_COHORT_STORAGE_KEY)).toBe('new')
     expect(window.localStorage.getItem(WEB_DEFAULTS_COHORT_STORAGE_KEY)).toBe('new')
     window.localStorage.setItem(UI_STORAGE_KEY, JSON.stringify({ sidebarWidth: 280 }))
     window.localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ theme: 'dark' }))
-    expect(railAndActivity()).toEqual([true, true])
+    expect(railAndActivity()).toEqual([false, false])
   })
 
   it.each([
@@ -150,16 +166,20 @@ describe('web app rail default cohort', () => {
     window.localStorage.setItem(WEB_DEFAULTS_COHORT_STORAGE_KEY, 'new')
     window.localStorage.setItem(
       SETTINGS_STORAGE_KEY,
-      JSON.stringify({ experimentalAppRail: true, experimentalActivityCenter: true })
+      JSON.stringify({
+        experimentalAppRail: true,
+        experimentalActivityCenter: true,
+        topoShellLayoutDefaultedOn: true
+      })
     )
     expect(railAndActivity()).toEqual([true, true])
   })
 
   it('reads a fresh browser as fresh again when only the App rail cohort write is denied', () => {
     denyStorageWrites((key) => key === WEB_APP_RAIL_COHORT_STORAGE_KEY)
-    expect(railAndActivity()).toEqual([true, true])
+    expect(railAndActivity()).toEqual([false, false])
     expect(window.localStorage.getItem(WEB_DEFAULTS_COHORT_STORAGE_KEY)).toBeNull()
-    expect(railAndActivity()).toEqual([true, true])
+    expect(railAndActivity()).toEqual([false, false])
   })
 
   it.each([
@@ -170,12 +190,12 @@ describe('web app rail default cohort', () => {
     'keeps a fresh browser fresh when %s is denied and a first-run write lands once storage frees up',
     (_, denied) => {
       denyStorageWrites(denied)
-      expect(railAndActivity()).toEqual([true, true])
+      expect(railAndActivity()).toEqual([false, false])
       expect(getStoredSettings().showMobileButton).toBe(false)
       setItemSpy?.mockRestore()
       setItemSpy = null
       writeJson(UI_STORAGE_KEY, { sidebarWidth: 280 })
-      expect(railAndActivity()).toEqual([true, true])
+      expect(railAndActivity()).toEqual([false, false])
       expect(getStoredSettings().showMobileButton).toBe(false)
       expect(window.localStorage.getItem(WEB_APP_RAIL_COHORT_STORAGE_KEY)).toBe('new')
       expect(window.localStorage.getItem(WEB_DEFAULTS_COHORT_STORAGE_KEY)).toBe('new')
@@ -185,7 +205,7 @@ describe('web app rail default cohort', () => {
   it('still reads a fresh browser as new when the cohort write is denied', () => {
     denyStorageWrites(() => true)
     expect(getStoredSettings().showMobileButton).toBe(false)
-    expect(railAndActivity()).toEqual([true, true])
+    expect(railAndActivity()).toEqual([false, false])
     expect(window.localStorage.getItem(WEB_DEFAULTS_COHORT_STORAGE_KEY)).toBeNull()
   })
 
