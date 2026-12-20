@@ -39,8 +39,9 @@ async function check(githubOutput) {
   const platforms = deployablePlatforms(baseline, current)
   for (const platform of PLATFORMS) {
     const same = platforms.includes(platform)
+    // The hashes let a maintainer refresh the baseline from CI's Linux fingerprint.
     console.log(
-      `${platform}: ${same ? 'native unchanged since' : 'NATIVE CHANGED since'} ${baseline.nativeVersion}`
+      `${platform}: ${same ? 'native unchanged since' : 'NATIVE CHANGED since'} ${baseline.nativeVersion} (baseline ${baseline[platform]}, current ${current[platform]})`
     )
   }
   if (githubOutput) {
