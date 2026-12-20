@@ -52,6 +52,10 @@ import { startDeviceStore } from '../src/device-store/device-store'
 import { startJsStallWatch } from '../src/diagnostics/js-stall-watch'
 import { TopoAccountDeviceLinker } from '../src/topo-account/topo-account-device-linker'
 import {
+  handleSideloadIpaTap,
+  startSideloadIpaUpdateNotices
+} from '../src/app-update/sideload-ipa-update'
+import {
   NativeScreenErrorBoundary,
   NativeScreenRecovery
 } from '../src/components/feedback/NativeScreenRecovery'
@@ -82,6 +86,7 @@ subscribeMobileUiLanguage(() => {
   void ensureDesktopNotificationChannel().catch(() => {})
 })
 void registerPushDismissalTask().catch(() => {})
+startSideloadIpaUpdateNotices()
 
 // Register before scheduling so foreground delivery uses the same suppression policy.
 Notifications.setNotificationHandler({
@@ -201,6 +206,10 @@ function RootLayout() {
         }
       }
 
+      if (handleSideloadIpaTap(response.notification.request)) {
+        clearLastNotificationResponse()
+        return
+      }
       const target = await getNavigationTarget(response.notification)
       clearLastNotificationResponse()
       if (disposed) {
