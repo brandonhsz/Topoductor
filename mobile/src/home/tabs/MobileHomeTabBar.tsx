@@ -75,7 +75,8 @@ function TabButton(props: {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const Icon = props.icon
-  const tint = props.selected ? colors.textPrimary : colors.textMuted
+  // The shown tab takes the accent, as the desktop's App Rail marks its current section.
+  const tint = props.selected ? colors.accent : colors.textMuted
   return (
     <Pressable
       accessibilityRole="tab"
@@ -92,7 +93,10 @@ function TabButton(props: {
         <Icon size={24} color={tint} active={props.selected} />
         <TabBadge count={props.badge} />
       </View>
-      <Text style={[styles.label, { color: tint }]} numberOfLines={1}>
+      <Text
+        style={[styles.label, props.selected && styles.labelSelected, { color: tint }]}
+        numberOfLines={1}
+      >
         {props.label}
       </Text>
     </Pressable>
@@ -164,6 +168,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   icon: { width: 30, height: 26, alignItems: 'center', justifyContent: 'center' },
   label: type.tabLabel,
+  labelSelected: { fontWeight: '600' },
   // Over the glyph's top-right shoulder, with room past the 30 pt icon box so "99+" never wraps.
   badgeAnchor: {
     position: 'absolute',

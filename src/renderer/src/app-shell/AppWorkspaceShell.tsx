@@ -19,6 +19,7 @@ import {
   SharedBotPendingPageHost
 } from './AppWorkspaceShellLazyHosts'
 import { TitlebarLeftControls } from './chrome/TitlebarLeftControls'
+import { useTopoShellTopBarShown } from '../components/topo-shell/topo-shell-layout'
 import { AppShellLeftColumn } from './chrome/AppShellLeftColumn'
 import { useRailPageFocusRecovery } from './chrome/use-rail-page-focus-recovery'
 import { RightSidebarToggle } from './chrome/RightSidebarToggle'
@@ -135,7 +136,9 @@ export function AppWorkspaceShell(props: {
 }): React.JSX.Element {
   const t = useTranslate()
   const { layout, floatingWorkspace } = props
-  const titlebarLeftControls = <TitlebarLeftControls layout={layout} />
+  // Topo: the top bar owns the left controls, so the column header and page titlebar leave them out.
+  const topoTopBarShown = useTopoShellTopBarShown()
+  const titlebarLeftControls = topoTopBarShown ? null : <TitlebarLeftControls layout={layout} />
   const pageColumnRef = useRef<HTMLDivElement | null>(null)
   useRailPageFocusRecovery(pageColumnRef)
   const titlebarMainStrip = <TitlebarMainStrip layout={layout} />

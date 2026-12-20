@@ -10,6 +10,7 @@ export const rightSidebarPanelLoaders = {
   vault: () => import('./ai-vault/panel/AiVaultSidebarPanel'),
   workspaces: () => import('./folder-workspaces/FolderWorkspaceWorktreesPanel'),
   prChecks: () => import('./hosted-review/folder-checks/FolderWorkspacePrChecksPanel'),
+  summary: () => import('./workspace-summary/WorkspaceSummaryPanel'),
   linkedThreads: () => import('./linked-threads/LinkedThreadsPanel'),
   botActivity: () => import('../bots/BotActivityPanel'),
   botConnectors: () => import('../bots/BotConnectorsPanel'),
@@ -50,6 +51,9 @@ export function preloadRightSidebarPanel(
       break
     case 'pr-checks':
       void rightSidebarPanelLoaders.prChecks().catch(ignore)
+      break
+    case 'summary':
+      void rightSidebarPanelLoaders.summary().catch(ignore)
       break
     case 'linked-threads':
       void rightSidebarPanelLoaders.linkedThreads().catch(ignore)

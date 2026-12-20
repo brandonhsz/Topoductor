@@ -4,6 +4,7 @@ export function nativeChatDiffCardCopy(t: Translate) {
   return {
     diffTruncated: t('chat.diffCard.diffTruncated', 'Diff truncated'),
     diffGap: t('chat.diffCard.diffGap', 'Lines not shown'),
-    copyDiff: t('chat.diffCard.copyDiff', 'Copy diff')
+    copyDiff: t('chat.diffCard.copyDiff', 'Copy diff'),
+    showDiff: t('chat.diffCard.showDiff', 'Show the whole diff')
   }
 }

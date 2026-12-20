@@ -5,6 +5,7 @@
 import { createElement, type ReactElement, type ReactNode } from 'react'
 import { act, create, type ReactTestInstance, type ReactTestRenderer } from 'react-test-renderer'
 import { afterEach, expect, it, vi } from 'vitest'
+import type * as ListModel from './agent-list-model'
 import type * as RowText from './agent-list-row-text'
 import { agentListPreview } from './agent-list-row-text'
 import { AgentSpinnerActiveContext } from './presentation/agent-spinner-visibility'
@@ -93,6 +94,15 @@ vi.mock('@react-native-async-storage/async-storage', () => ({
   default: { getItem: () => Promise.resolve(null), setItem: () => Promise.resolve() }
 }))
 
+// The contract is the status view's paging; Workspaces opens grouped by project by default.
+vi.mock('./agent-list-model', async (importOriginal) => {
+  const actual = await importOriginal<typeof ListModel>()
+  return {
+    ...actual,
+    DEFAULT_AGENT_LIST_VIEW: { ...actual.DEFAULT_AGENT_LIST_VIEW, groupBy: 'status' }
+  }
+})
+
 vi.mock('./agent-list-row-text', async (importOriginal) => {
   const actual = await importOriginal<typeof RowText>()
   return { ...actual, agentListPreview: vi.fn(actual.agentListPreview) }
@@ -108,6 +118,7 @@ vi.mock('../home/tabs/MobileHomeTabComputer', () => ({
 }))
 vi.mock('../home/tabs/MobileHomeAgentsBottomBar', () => ({ MobileHomeAgentsBottomBar: () => null }))
 vi.mock('../home/tabs/MobileHomeTabEmpty', () => ({ MobileHomeTabEmpty: () => null }))
+vi.mock('../home/bots/MobileHomeBotStrip', () => ({ MobileHomeBotStrip: () => null }))
 vi.mock('../components/feedback/MobileStateView', () => ({ MobileStateView: () => null }))
 vi.mock('../components/nav-bar/NavBarButton', () => ({ NavBarButton: () => null }))
 vi.mock('../components/nav-bar/PullDownMenu', () => ({ PullDownMenu: () => null }))
@@ -154,6 +165,7 @@ function homeData(now: number): MobileHomeData {
     unreachableHosts: new Set<string>(),
     hostCatalogLoaded: true,
     agentList,
+    bots: { rows: [] },
     refreshAgents: () => Promise.resolve()
   } as unknown as MobileHomeData
 }
@@ -166,7 +178,8 @@ const tab = (data: MobileHomeData, active = true) =>
       data,
       handlers,
       active,
-      onBarHeightChange: () => {}
+      onBarHeightChange: () => {},
+      onOpenBot: () => {}
     })
   )
 

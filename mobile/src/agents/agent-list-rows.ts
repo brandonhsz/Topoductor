@@ -264,6 +264,26 @@ export function selectActiveAgents(
     .sort(byStatusThenRecent)
 }
 
+/** Root agents whose turn just ended, failed or done, newest first: Activity's Recent rows. */
+export function selectRecentFinishedAgents(input: AgentListInput, limit: number): AgentListRow[] {
+  return input.hosts
+    .flatMap((host) => hostAgents(input, host.id).roots)
+    .filter((row) => {
+      const group = row.stale ? null : agentStatusGroup(row.dotState)
+      return row.timeAt > 0 && (group === 'failed' || group === 'done')
+    })
+    .map(asTopLevel)
+    .sort(newestFirst)
+    .slice(0, limit)
+}
+
+/** Live agents working now, workers included: the count under Activity's title. */
+export function countWorkingAgents(input: AgentListInput): number {
+  return input.hosts
+    .flatMap((host) => everyRow(hostAgents(input, host.id).roots))
+    .filter((row) => !row.stale && agentStatusGroup(row.dotState) === 'working').length
+}
+
 export function countAgentsNeedingYouByHost(
   rows: readonly AgentListRow[]
 ): Readonly<Record<string, number>> {

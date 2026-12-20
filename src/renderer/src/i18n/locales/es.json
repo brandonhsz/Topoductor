@@ -1,4 +1,11 @@
 {
+  "topoShell": {
+    "commandPill": {
+      "search": "Buscar",
+      "label": "Buscar o saltar a… Actual: {{workspace}}",
+      "emptyLabel": "Buscar o saltar a…"
+    }
+  },
   "agentLaunch": {
     "connectSsh": "Conéctate al host SSH de este espacio de trabajo e inténtalo de nuevo.",
     "sshUnavailable": "El inicio en terminal no está disponible en este host SSH. Abre un terminal en el espacio de trabajo e inicia el agente allí.",
@@ -36733,5 +36740,88 @@
   "forms": {
     "required": "Este campo es obligatorio.",
     "port": "Introduce un puerto entre 1 y 65535."
+  },
+  "workspaceSummary": {
+    "tab": "Resumen",
+    "openSourceControl": "Abrir control de código",
+    "noWorkspace": {
+      "title": "Ningún espacio de trabajo seleccionado",
+      "body": "Selecciona un espacio de trabajo para ver su resumen."
+    },
+    "review": {
+      "title": "Pull request",
+      "openChecks": "{{review}} {{number}}: {{title}}",
+      "loading": "Buscando la pull request…",
+      "none": "Esta rama no tiene pull request.",
+      "create": "Crear PR",
+      "unsupported": "Topo no puede leer revisiones del host de este repositorio.",
+      "detached": "Cambia a una rama para abrir una pull request.",
+      "state": {
+        "draft": "Borrador",
+        "open": "Abierta",
+        "merged": "Fusionada",
+        "closed": "Cerrada"
+      },
+      "checks": {
+        "none": "Sin checks",
+        "passing": "Checks correctos",
+        "failing": "Checks con fallos",
+        "pending": "Checks en curso",
+        "passed_one": "{{count}} correcto",
+        "passed_other": "{{count}} correctos",
+        "passed_many": "{{count}} correctos",
+        "running_one": "{{count}} en curso",
+        "running_other": "{{count}} en curso",
+        "running_many": "{{count}} en curso",
+        "failed_one": "{{count}} fallido",
+        "failed_other": "{{count}} fallidos",
+        "failed_many": "{{count}} fallidos"
+      },
+      "comments_one": "{{count}} comentario",
+      "comments_other": "{{count}} comentarios",
+      "comments_many": "{{count}} comentarios"
+    },
+    "branch": {
+      "title": "Rama",
+      "ahead_one": "{{count}} commit por publicar",
+      "ahead_other": "{{count}} commits por publicar",
+      "ahead_many": "{{count}} commits por publicar",
+      "behind_one": "{{count}} commit por traer",
+      "behind_other": "{{count}} commits por traer",
+      "behind_many": "{{count}} commits por traer",
+      "unpublished": "Sin publicar",
+      "detached": "HEAD desacoplado",
+      "base": "desde"
+    },
+    "changes": {
+      "title": "Cambios",
+      "count_one": "{{count}} archivo",
+      "count_other": "{{count}} archivos",
+      "count_many": "{{count}} archivos",
+      "more_one": "Ver {{count}} cambio",
+      "more_other": "Ver los {{count}} cambios",
+      "more_many": "Ver los {{count}} cambios",
+      "clean": "No hay cambios sin confirmar.",
+      "huge_one": "Más de {{count}} archivos cambiados; demasiados para listarlos aquí.",
+      "huge_other": "Más de {{count}} archivos cambiados; demasiados para listarlos aquí.",
+      "huge_many": "Más de {{count}} archivos cambiados; demasiados para listarlos aquí.",
+      "error": "No se pudo leer el estado de Git: {{message}}",
+      "unread": "Los cambios aún no se han leído.",
+      "conflict": "Conflicto"
+    },
+    "folder": {
+      "title": "Carpeta",
+      "workspace": "Cada repositorio de esta carpeta tiene su propia rama, cambios y pull requests.",
+      "plain": "Esta carpeta no es un repositorio Git: no tiene rama, cambios ni pull request."
+    },
+    "sessions": {
+      "title": "Sesiones",
+      "more_one": "Ver {{count}} sesión",
+      "more_other": "Ver las {{count}} sesiones",
+      "more_many": "Ver las {{count}} sesiones",
+      "loading": "Leyendo el historial de sesiones…",
+      "empty": "Aún no hay sesiones de agentes en este espacio de trabajo.",
+      "openHistory": "Abrir historial de sesiones"
+    }
   }
 }

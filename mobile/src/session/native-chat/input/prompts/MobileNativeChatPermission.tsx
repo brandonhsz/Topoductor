@@ -26,6 +26,7 @@ import {
   URL_APPROVAL_OPEN_OPTION_ID
 } from '../../../../../../src/shared/agent-session/requests/prompts/agent-session-approval-subject'
 import {
+  approvalOptionLabel,
   isApprovalStopOption,
   splitTwoButtonApproval,
   type MobileChatPermission,
@@ -122,17 +123,6 @@ function MobileNativeChatPermissionImpl({
     : permission.options
   const stopOption = twoButton?.stopOption ?? stackedStop
   const menuActions: ActionSheetAction[] = []
-  if (twoButton) {
-    menuActions.push({
-      id: 'allowForSession',
-      label:
-        twoButton.session.label === 'Allow for this session'
-          ? t('chat.permission.allowForSession', 'Allow for session')
-          : twoButton.session.label,
-      disabled: submitting || newerSubject,
-      onPress: () => respond(twoButton.session, false)
-    })
-  }
   if (stopOption) {
     menuActions.push({
       id: 'denyAndStop',
@@ -164,9 +154,7 @@ function MobileNativeChatPermissionImpl({
   const hasMenu = !decline.typed && menuActions.length > 0
   const menuVisible = menuOpen && hasMenu && !submitting
   const menuPending =
-    pending === CANCEL ||
-    (twoButton !== null && pending === twoButton.session.send) ||
-    (stopOption !== undefined && pending === stopOption.send)
+    pending === CANCEL || (stopOption !== undefined && pending === stopOption.send)
   const showFold = !decline.typed && Boolean(onCollapse)
   const showFooterAction = !decline.typed && Boolean(footerFold)
   const showFooter = showFooterAction || Boolean(notice)
@@ -199,24 +187,33 @@ function MobileNativeChatPermissionImpl({
 
   const renderChoice = (
     option: PermissionOption,
-    { primary, opensUrl, split }: { primary: boolean; opensUrl: boolean; split?: boolean }
+    {
+      primary,
+      opensUrl,
+      split,
+      quiet,
+      label = optionLabel(option)
+    }: { primary: boolean; opensUrl: boolean; split?: boolean; quiet?: boolean; label?: string }
   ) => (
     <MobilePendingButton
       key={`${option.send}:${option.label}`}
-      label={optionLabel(option)}
+      label={label}
       style={[
         askStyles.row,
         styles.option,
         split && styles.twoButton,
-        primary && styles.optionPrimary
+        primary && styles.optionPrimary,
+        quiet && styles.optionQuiet
       ]}
       contentStyle={askStyles.rowBody}
       spinnerColor={
         primary
-          ? colors.bgBase
-          : option.declines
-            ? colors.answerCardDestructiveText
-            : colors.textPrimary
+          ? colors.onAccent
+          : quiet
+            ? colors.textSecondary
+            : option.declines
+              ? colors.answerCardDestructiveText
+              : colors.textPrimary
       }
       pending={pending === option.send}
       disabled={submitting || newerSubject || (opensUrl && !canOpenUrlRequestPage(url!))}
@@ -228,10 +225,11 @@ function MobileNativeChatPermissionImpl({
           askStyles.rowTitle,
           styles.optionTitle,
           primary && styles.optionTitlePrimary,
-          option.declines && styles.optionTitleDestructive
+          option.declines && !quiet && styles.optionTitleDestructive,
+          quiet && styles.optionTitleQuiet
         ]}
       >
-        {optionLabel(option)}
+        {label}
       </Text>
     </MobilePendingButton>
   )
@@ -267,8 +265,14 @@ function MobileNativeChatPermissionImpl({
           {decline.hint}
           {!decline.typed ? (
             <View style={styles.twoButtonRow}>
-              {renderChoice(twoButton.deny, { primary: false, opensUrl: false, split: true })}
               {renderChoice(twoButton.allow, { primary: true, opensUrl: false, split: true })}
+              {renderChoice(twoButton.session, {
+                primary: false,
+                opensUrl: false,
+                split: true,
+                label: approvalOptionLabel(twoButton.session, t)
+              })}
+              {renderChoice(twoButton.deny, { primary: false, opensUrl: false, quiet: true })}
             </View>
           ) : null}
         </View>
@@ -381,9 +385,18 @@ const stylesSheet = themedStyleSheet((colors) => ({
     borderRadius: radii.control,
     backgroundColor: colors.answerCardRow
   },
-  optionPrimary: { backgroundColor: colors.surfaceBright },
+  // The answer that lets the agent go on takes the accent, as the composer's Send does.
+  optionPrimary: { backgroundColor: colors.accent },
+  // Deny trails as text, quieter than the two that let the agent go on.
+  optionQuiet: {
+    flexGrow: 0,
+    flexShrink: 0,
+    backgroundColor: 'transparent',
+    paddingHorizontal: spacing.sm
+  },
   optionTitle: { textAlign: 'center' },
-  optionTitlePrimary: { color: colors.bgBase, fontWeight: '600' },
+  optionTitlePrimary: { color: colors.onAccent, fontWeight: '600' },
+  optionTitleQuiet: { color: colors.textSecondary, fontWeight: '600' },
   optionTitleDestructive: { color: colors.answerCardDestructiveText },
   footer: {
     marginTop: spacing.sm,

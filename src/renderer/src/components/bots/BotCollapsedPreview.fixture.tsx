@@ -9,6 +9,7 @@ import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts
 import type { Bot } from '../../../../shared/bot-types'
 import { mascotAvatar, type BotMascotId } from '../../../../shared/bot-avatar'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { DEFAULT_BOT_SIDEBAR_VIEW } from '../../../../shared/bots/bot-sidebar-view'
 import { ConfirmationDialogProvider } from '../dismiss/confirmation/confirmation-dialog'
 import { SidebarBotsSection } from './SidebarBotsSection'
 import { chatPaneKey } from '../../../../shared/agent-session/view/structured-agent-session-projection'
@@ -337,4 +338,24 @@ export const foldedUnreadManyNarrowHeader = defineFixture({
     )
   },
   setup: () => stubBots(MANY_BOTS)
+})
+
+/** The grid with a working bot, one that needs you and quiet ones: only the first two get a caption. */
+export const gridStatuses = defineFixture({
+  width: 300,
+  store: {
+    botSidebarView: { ...DEFAULT_BOT_SIDEBAR_VIEW, layout: 'grid' },
+    folderWorkspaces: HOMES(BOTS.slice(0, 6)),
+    agentStatusByPaneKey: acceptedAgentStatuses(
+      [chat(BOTS[1]!, 'waiting'), chat(BOTS[2]!, 'working')].map((entry) => [entry.paneKey, entry])
+    )
+  },
+  setup: () => stubBots(BOTS.slice(0, 6)),
+  render: () => (
+    <ConfirmationDialogProvider>
+      <div className="flex flex-col bg-worktree-sidebar pb-2 text-worktree-sidebar-foreground">
+        <SidebarBotsSection onOpenBot={() => {}} />
+      </div>
+    </ConfirmationDialogProvider>
+  )
 })

@@ -58,6 +58,7 @@ import { ManagedSignInGateHost } from './components/topo-profiles/ManagedSignInG
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { LazyBackgroundService } from './app-shell/LazyBackgroundService'
+import { TopoShellTopBar } from './components/topo-shell/TopoShellTopBar'
 
 const AppShellDeferredServices = lazy(() => import('./app-shell/AppShellDeferredServices'))
 // Headless toast driver: its skill-freshness reads need not ship in the boot graph.
@@ -190,6 +191,8 @@ function App(): React.JSX.Element {
                   <UnreadDockBadgeSync floatingTerminalOpen={floatingWorkspace.open} />
                 )}
                 {desktop && <SpaceWindowStatePublisher />}
+                {/* Topo: one header row above the shell when the rail is off. */}
+                <TopoShellTopBar layout={layout} />
                 <CollapsedSidebarHeaderWidthContext.Provider
                   value={layout.collapsedSidebarHeaderWidth}
                 >

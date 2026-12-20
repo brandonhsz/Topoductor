@@ -371,6 +371,7 @@ function ToolRunMemberList({
                 disclosureId === undefined ? undefined : `diff:${disclosureId}:${id}:${fileIndex}`
               }
               fontScale={fontScale}
+              preview
             />
           ))}
         </View>

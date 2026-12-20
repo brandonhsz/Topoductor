@@ -52,7 +52,8 @@ export function hasInteractiveActiveGitStatusConsumer(args: ActiveGitStatusPolli
     (args.rightSidebarOpen &&
       (args.rightSidebarTab === 'source-control' ||
         (args.rightSidebarTab === 'explorer' && args.rightSidebarExplorerView !== 'search') ||
-        args.rightSidebarTab === 'checks')) ||
+        args.rightSidebarTab === 'checks' ||
+        args.rightSidebarTab === 'summary')) ||
     (args.openFiles ?? []).some((file) => file.worktreeId === args.activeWorktreeId)
   )
 }

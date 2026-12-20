@@ -14,6 +14,7 @@ const PortsPanel = lazy(rightSidebarPanelLoaders.ports)
 const AiVaultSidebarPanel = lazy(rightSidebarPanelLoaders.vault)
 const FolderWorkspaceWorktreesPanel = lazy(rightSidebarPanelLoaders.workspaces)
 const FolderWorkspacePrChecksPanel = lazy(rightSidebarPanelLoaders.prChecks)
+const WorkspaceSummaryPanel = lazy(rightSidebarPanelLoaders.summary)
 const LinkedThreadsPanel = lazy(rightSidebarPanelLoaders.linkedThreads)
 const BotActivityPanel = lazy(rightSidebarPanelLoaders.botActivity)
 const BotConnectorsPanel = lazy(rightSidebarPanelLoaders.botConnectors)
@@ -70,6 +71,7 @@ export function RightSidebarPanelContent({
       // Bot panel rows open their hover cards outside this rect's left edge, covering nothing in it.
       data-right-sidebar-panel=""
     >
+      {effectiveTab === 'summary' && <WorkspaceSummaryPanel.WithFallback {...loading} />}
       {effectiveTab === 'explorer' && <ExplorerPanel {...loading} />}
       {effectiveTab === 'source-control' &&
         (isFolderWorkspace ? (

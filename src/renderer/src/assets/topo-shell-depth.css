@@ -1,0 +1,17 @@
+/* Topo identity over the shared shell; kept apart from main.css so upstream re-syncs stay clean. */
+
+/* The helmet lamp: a faint warm light from the top-left corner of the shell frame. */
+:root:not(:is([data-window-material], [data-theme-background], [data-reduce-effects]))
+  .app-shell-frame[data-shell-card] {
+  background-image: radial-gradient(
+    44rem 24rem at 0 0,
+    color-mix(in srgb, var(--primary) 7%, transparent),
+    transparent 70%
+  );
+}
+
+@media (forced-colors: active) {
+  .app-shell-frame[data-shell-card] {
+    background-image: none;
+  }
+}

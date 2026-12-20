@@ -1,5 +1,5 @@
 import { Settings } from 'lucide-react-native'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Animated as ScrollAnimated, RefreshControl } from 'react-native'
 import Animated, {
   FadeIn,
@@ -13,7 +13,10 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
-import type { AgentListRowHandlers } from '../../agents/MobileAgentListRows'
+import { MobileAgentListRows, type AgentListRowHandlers } from '../../agents/MobileAgentListRows'
+import { countWorkingAgents, selectRecentFinishedAgents } from '../../agents/agent-list-rows'
+import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
+import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
 import type { HostCatalogEntry } from '../../host-catalog/host-profile'
 import { MobileHomeAppUpdateCard } from '../MobileHomeAppUpdateCard'
 import { MobileHomeEmptyState } from '../MobileHomeEmptyState'
@@ -59,11 +62,36 @@ export function MobileHomeFeedTab(props: {
   const animate = useFeedMotion(props.active)
   const tabTitle = useMobileHomeTabTitle()
   const title = t('home.tabs.activity', 'Activity')
+  const toast = useTransientToast()
+  const working = useMemo(() => countWorkingAgents(data.agentList), [data.agentList])
+  const recent = useMemo(
+    () => selectRecentFinishedAgents(data.agentList, RECENT_SHOWN),
+    [data.agentList]
+  )
+  const onlyHost = data.sortedHosts.length === 1 ? data.sortedHosts[0] : undefined
+  const workingLine =
+    working > 0
+      ? t('home.activity.working', '{{count}} agents working', {
+          count: working,
+          defaultValue_one: '{{count}} agent working'
+        })
+      : null
+  // The computer and how busy it is under the title, as a computer page's status line.
+  const computerLine =
+    onlyHost || workingLine
+      ? {
+          label: [onlyHost?.name, workingLine].filter(Boolean).join(' · '),
+          state: onlyHost ? (data.hostStates[onlyHost.id] ?? 'disconnected') : null,
+          choose: null,
+          accessibilityLabel: [onlyHost?.name, workingLine].filter(Boolean).join(', ')
+        }
+      : null
   // Settings lives here only, so it shows on every Feed state, pairing and loading included.
   const header = (
     <MobileHomeTabHeader
       title={title}
       tabTitle={tabTitle}
+      computer={data.hostCatalog.length > 0 ? computerLine : null}
       trailing={
         <NavBarButton
           icon={Settings}
@@ -108,6 +136,7 @@ export function MobileHomeFeedTab(props: {
   // Before a computer's first read, Projects keeps room for the rows its stored counts expect.
   const awaitingRows = projects.sections.length === 0 ? data.awaitedRows : 0
   const hasProjects = projects.sections.length > 0 || awaitingRows > 0
+  const hasRecent = recent.length > 0
   const hasBots = data.bots.rows.length > 0
   return (
     <>
@@ -139,8 +168,26 @@ export function MobileHomeFeedTab(props: {
                 hosts={data.sortedHosts}
                 now={data.agentList.now}
                 handlers={props.agentHandlers}
+                showing={props.active}
+                showToast={toast.showToast}
                 onOpenWorkflows={props.onOpenWorkflows}
                 onSeeAllAgents={props.onSeeAllAgents}
+              />
+            </FeedSection>
+          ) : null}
+          {hasRecent ? (
+            <FeedSection>
+              <MobileHomeSectionHeading
+                flush
+                title={t('home.activity.recent', 'Recent')}
+                first={!hasYourTurn}
+              />
+              <MobileAgentListRows
+                rows={recent}
+                footer="workspace"
+                nameDesktop={data.sortedHosts.length > 1}
+                hosts={data.sortedHosts}
+                handlers={props.agentHandlers}
               />
             </FeedSection>
           ) : null}
@@ -150,7 +197,7 @@ export function MobileHomeFeedTab(props: {
                 projects={projects}
                 awaitingRows={awaitingRows}
                 now={data.agentList.now}
-                first={!hasYourTurn}
+                first={!hasYourTurn && !hasRecent}
               />
             </FeedSection>
           ) : null}
@@ -160,14 +207,14 @@ export function MobileHomeFeedTab(props: {
                 rows={data.bots.rows}
                 onOpen={props.onOpenBot}
                 onSeeAll={props.onSeeAllBots}
-                first={!hasYourTurn && !hasProjects}
+                first={!hasYourTurn && !hasRecent && !hasProjects}
               />
             </FeedSection>
           ) : null}
           <FeedSection>
             <MobileHomeHostList
               autoConnectHostIds={data.autoConnectHostIds}
-              first={!hasYourTurn && !hasProjects && !hasBots}
+              first={!hasYourTurn && !hasRecent && !hasProjects && !hasBots}
               hostAttempts={data.hostAttempts}
               hostLastConnected={data.hostLastConnected}
               hostConnections={data.hostConnections}
@@ -188,9 +235,17 @@ export function MobileHomeFeedTab(props: {
           </FeedSection>
         </FeedMotionContext>
       </ScrollAnimated.ScrollView>
+      <TransientToast
+        message={toast.message}
+        action={toast.action}
+        bottomInset={props.bottomInset}
+      />
     </>
   )
 }
+
+// Activity's Recent rows: the latest finished turns; Workspaces lists every agent.
+const RECENT_SHOWN = 4
 
 const SECTION_MOVE_MS = 220
 

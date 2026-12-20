@@ -975,7 +975,6 @@
       "declineWordsPlan": "또는 {{agent}}에게 변경할 내용을 알리기…",
       "declineWordsHint": "메모가 {{option}}과(와) 함께 전송됩니다",
       "runCommandTitle": "이 명령을 실행할까요?",
-      "allowForSession": "세션 동안 허용",
       "denyAndStop": "거부하고 중지",
       "showAll": "모두 보기",
       "showMore": "더 보기",

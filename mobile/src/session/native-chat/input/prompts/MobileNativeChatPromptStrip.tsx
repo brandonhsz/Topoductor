@@ -1,11 +1,12 @@
 import { useRef, useState } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { ChevronUp } from 'lucide-react-native'
-import { spacing, typography, pressedStyle } from '../../../../theme/mobile-theme'
+import { Pressable, Text, View } from 'react-native'
+import { ChevronUp, Hand } from 'lucide-react-native'
+import { spacing, type, pressedStyle } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { MobileNativeChatStopButton } from '../MobileNativeChatStopButton'
+import { trayStripStylesSheet } from '../tasks/mobile-native-chat-tray-strip-styles'
 
 export type MobileNativeChatCollapsedPrompt = {
   title: string
@@ -24,6 +25,7 @@ export function MobileNativeChatPromptStrip({
 }): React.JSX.Element | null {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
+  const tray = useThemedStyles(trayStripStylesSheet)
   const t = useMobileTranslation()
   const [stopHeld, setStopHeld] = useState(false)
   const stopInFlightRef = useRef(false)
@@ -32,7 +34,11 @@ export function MobileNativeChatPromptStrip({
   }
   const { stop } = prompt
   return (
-    <View testID="native-chat-prompt-strip" style={styles.strip}>
+    // The live-work strips' box, attached above the composer, so what waits on you reads as one of them.
+    <View
+      testID="native-chat-prompt-strip"
+      style={[tray.list, tray.box, tray.header, styles.strip]}
+    >
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${t('chat.promptStrip.expand', 'Expand')}: ${prompt.title}`}
@@ -44,6 +50,7 @@ export function MobileNativeChatPromptStrip({
         style={({ pressed }) => [styles.expandRow, pressed && pressedStyle]}
         onPress={() => prompt.expand()}
       >
+        <Hand size={15} color={colors.agentQuestion} strokeWidth={2} />
         <Text style={styles.title} numberOfLines={1}>
           {prompt.title}
         </Text>
@@ -80,16 +87,6 @@ export function MobileNativeChatPromptStrip({
 const stylesSheet = themedStyleSheet((colors) => ({
   action: { width: 28, height: 28, alignItems: 'center', justifyContent: 'center' },
   expandRow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  strip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    paddingLeft: spacing.md,
-    paddingRight: spacing.sm,
-    paddingVertical: spacing.xs,
-    backgroundColor: colors.chatPanel,
-    borderTopWidth: StyleSheet.hairlineWidth,
-    borderTopColor: colors.borderSubtle
-  },
-  title: { flex: 1, color: colors.textPrimary, fontSize: typography.bodySize, fontWeight: '600' }
+  strip: { paddingRight: spacing.sm, paddingVertical: spacing.xxs },
+  title: { ...type.chatRow, flex: 1, color: colors.textPrimary, fontWeight: '600' }
 }))

@@ -18,6 +18,7 @@ vi.mock('lucide-react-native', () => {
     ChevronDown: Icon,
     ChevronUp: Icon,
     Ellipsis: Icon,
+    Hand: Icon,
     Square: Icon
   }
 })

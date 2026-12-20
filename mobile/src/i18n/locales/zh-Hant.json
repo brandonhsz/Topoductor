@@ -652,7 +652,6 @@
       "declineWordsPlan": "或告訴 {{agent}} 要變更什麼…",
       "declineWordsHint": "你的備註會隨 {{option}} 一併傳送",
       "runCommandTitle": "執行此指令？",
-      "allowForSession": "本次工作階段允許",
       "denyAndStop": "拒絕並停止",
       "showAll": "顯示全部",
       "showMore": "更多",

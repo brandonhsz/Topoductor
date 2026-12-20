@@ -65,7 +65,7 @@ describe('buildAgentList Status grouping', () => {
     }
 
     const { sections } = buildAgentList(input, {
-      view: DEFAULT_AGENT_LIST_VIEW,
+      view: { ...DEFAULT_AGENT_LIST_VIEW, groupBy: 'status' },
       hostFilter: null,
       query: ''
     })
@@ -229,7 +229,11 @@ describe('buildAgentList Unread only', () => {
         },
         now: NOW
       },
-      { view: { ...DEFAULT_AGENT_LIST_VIEW, unreadOnly: true }, hostFilter: null, query: '' }
+      {
+        view: { ...DEFAULT_AGENT_LIST_VIEW, groupBy: 'status', unreadOnly: true },
+        hostFilter: null,
+        query: ''
+      }
     )
     return sections.map((section) => [
       section.kind,

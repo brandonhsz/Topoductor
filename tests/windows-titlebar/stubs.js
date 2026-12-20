@@ -20,6 +20,7 @@ export {
   empty as ManagedSignInGate,
   empty as ManagedSignInGateHost,
   empty as TitleBarOverlaySync,
+  empty as TopoShellTopBar,
   empty as ActivityTitlebarControls,
   empty as isWebClientLocation,
   empty as isManagedAuthBlocked,

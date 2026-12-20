@@ -639,7 +639,6 @@
       "declineWordsPlan": "Ou indiquez à {{agent}} quoi modifier…",
       "declineWordsHint": "Votre note accompagne {{option}}",
       "runCommandTitle": "Exécuter cette commande ?",
-      "allowForSession": "Autoriser pour la session",
       "denyAndStop": "Refuser et arrêter",
       "showAll": "Tout afficher",
       "showMore": "Plus",
