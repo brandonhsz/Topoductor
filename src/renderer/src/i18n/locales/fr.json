@@ -22130,7 +22130,13 @@
         "c77189bc0c": "Mettre à jour le filtre",
         "19af906d12": "Enregistrer le filtre"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "En attente de la connexion dans votre navigateur",
+        "copyLink": "Copier le lien de connexion",
+        "copyFailed": "Impossible de copier le lien.",
+        "signingIn": "Connexion…",
+        "cancel": "Annuler"
+      },
       "AgentStateDot": {
         "working": "En cours",
         "monitoring": "Surveillance des tâches en arrière-plan",
@@ -22411,14 +22417,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "Navigateurs sur {{value0}}",
         "remoteNoteRemoteStorage": "Importe les navigateurs de lecture sur {{value0}}. Les cookies sont stockés sur cette machine et une invite d'autorisation peut apparaître sur son écran."
-      },
-      "TopoSignInProgress": {
-        "waiting": "En attente de la connexion dans votre navigateur",
-        "copyLink": "Copier le lien de connexion",
-        "copied": "Lien de connexion copié",
-        "copyFailed": "Impossible de copier le lien.",
-        "signingIn": "Connexion…",
-        "cancel": "Annuler"
       },
       "runtimeAccess": {
         "rejectedHost": {

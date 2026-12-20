@@ -21774,7 +21774,13 @@
         "c77189bc0c": "Actualizar filtro",
         "19af906d12": "Guardar filtro"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "Esperando el inicio de sesión en tu navegador",
+        "copyLink": "Copiar enlace de inicio de sesión",
+        "copyFailed": "No se pudo copiar el enlace.",
+        "signingIn": "Iniciando sesión…",
+        "cancel": "Cancelar"
+      },
       "AgentStateDot": {
         "working": "Trabajando",
         "monitoring": "Supervisando tareas en segundo plano",
@@ -22055,14 +22061,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "Navegadores en {{value0}}",
         "remoteNoteRemoteStorage": "Las importaciones leen los navegadores en {{value0}}. Las cookies se guardan en esa máquina y puede aparecer un aviso de permiso en su pantalla."
-      },
-      "TopoSignInProgress": {
-        "waiting": "Esperando el inicio de sesión en tu navegador",
-        "copyLink": "Copiar enlace de inicio de sesión",
-        "copied": "Enlace de inicio de sesión copiado",
-        "copyFailed": "No se pudo copiar el enlace.",
-        "signingIn": "Iniciando sesión…",
-        "cancel": "Cancelar"
       },
       "claudeArtifacts": {
         "panel": {

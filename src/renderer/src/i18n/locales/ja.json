@@ -21146,7 +21146,13 @@
         "c77189bc0c": "フィルターを更新",
         "19af906d12": "フィルターを保存"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "ブラウザでのサインインを待っています",
+        "copyLink": "サインインリンクをコピー",
+        "copyFailed": "リンクをコピーできませんでした。",
+        "signingIn": "サインイン中…",
+        "cancel": "キャンセル"
+      },
       "plainSshTerminal": {
         "open": "SSH端末のみ",
         "unmanaged": "通常の SSH — 管理対象外。Topo ワークスペースではないため、ここでの Agent とタブは追跡されず、このターミナルは復元されません。閉じると SSH セッションが終了します。",
@@ -21426,14 +21432,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "{{value0}} のブラウザ",
         "remoteNoteRemoteStorage": "{{value0}} に読み取りブラウザをインポートします。 Cookie はそのマシンに保存され、画面に許可のプロンプトが表示される場合があります。"
-      },
-      "TopoSignInProgress": {
-        "waiting": "ブラウザでのサインインを待っています",
-        "copyLink": "サインインリンクをコピー",
-        "copied": "サインインリンクをコピーしました",
-        "copyFailed": "リンクをコピーできませんでした。",
-        "signingIn": "サインイン中…",
-        "cancel": "キャンセル"
       },
       "runtimeAccess": {
         "rejectedHost": {

@@ -23083,7 +23083,13 @@
         "c77189bc0c": "Update filter",
         "19af906d12": "Save filter"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "Waiting for sign-in in your browser",
+        "copyLink": "Copy sign-in link",
+        "copyFailed": "Could not copy the link.",
+        "signingIn": "Signing in…",
+        "cancel": "Cancel"
+      },
       "plainSshTerminal": {
         "open": "Plain SSH terminal",
         "unmanaged": "Plain SSH — unmanaged. Not a Topo workspace: agents and tabs here aren’t tracked, and this terminal isn’t restored. Closing it ends the SSH session.",
@@ -23345,14 +23351,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "Browsers on {{value0}}",
         "remoteNoteRemoteStorage": "Imports read browsers on {{value0}}. Cookies are stored on that machine, and a permission prompt may appear on its screen."
-      },
-      "TopoSignInProgress": {
-        "waiting": "Waiting for sign-in in your browser",
-        "copyLink": "Copy sign-in link",
-        "copied": "Sign-in link copied",
-        "copyFailed": "Could not copy the link.",
-        "signingIn": "Signing in…",
-        "cancel": "Cancel"
       },
       "runtimeAccess": {
         "DeviceApprovalWaitingNotice": {
@@ -29472,7 +29470,6 @@
       }
     },
     "remoteCodexAddFailed": "Could not add a Codex account on {{value0}}.",
-    "remoteScopeAccountsAddHere": "Accounts are saved on {{value0}}. Finish signing in with this device’s browser.",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Switching this host's WSL lane back to the system default isn't available from here yet.",
       "claudeWslLanesNotReset": "WSL Claude accounts can't be reset from here yet.",
@@ -35547,10 +35544,34 @@
       "title": "People"
     },
     "offline": "Offline",
-    "windowMenu": {},
+    "windowMenu": {
+      "busy": "Bot is already moving between windows.",
+      "notFound": "Bot is no longer available.",
+      "failed": "Could not open bot in a new window.",
+      "moveBackFailed": "Could not move bot back to main window.",
+      "moveBackToMainWindow": "Move back to main window",
+      "openCountInNewWindow_one": "Open {{count}} Bot in New Window",
+      "openCountInNewWindow_other": "Open {{count}} Bots in New Window"
+    },
     "batchMenu": {
       "muteCount": "Mute Notifications for {{count}}",
-      "unmuteCount": "Unmute Notifications for {{count}}"
+      "unmuteCount": "Unmute Notifications for {{count}}",
+      "pauseDisabled": "Pause Bots",
+      "pauseCount_one": "Pause {{count}} Bot",
+      "pauseCount_other": "Pause {{count}} Bots",
+      "resumeCount_one": "Resume {{count}} Bot",
+      "resumeCount_other": "Resume {{count}} Bots",
+      "markCountRead": "Mark {{count}} Read",
+      "markCountUnread": "Mark {{count}} Unread",
+      "deleteDisabled": "Delete Bots…",
+      "deleteCount_one": "Delete {{count}} Bot…",
+      "deleteCount_other": "Delete {{count}} Bots…",
+      "deleteTitle_one": "Delete {{count}} bot?",
+      "deleteTitle_other": "Delete {{count}} bots?",
+      "deleteDescription": "Their folders stay on disk, with their soul and memory: {{names}}.",
+      "deleteConfirm_one": "Delete {{count}} bot",
+      "deleteConfirm_other": "Delete {{count}} bots",
+      "andMore": "{{names}} and {{count}} more"
     },
     "discord": {
       "connect": {
@@ -35909,33 +35930,6 @@
       "finished": "{{bot}}’s worker finished",
       "failed": "{{bot}}’s worker failed",
       "open": "Open"
-    },
-    "windowMenu": {
-      "busy": "Bot is already moving between windows.",
-      "notFound": "Bot is no longer available.",
-      "failed": "Could not open bot in a new window.",
-      "moveBackFailed": "Could not move bot back to main window.",
-      "moveBackToMainWindow": "Move back to main window",
-      "openCountInNewWindow_one": "Open {{count}} Bot in New Window",
-      "openCountInNewWindow_other": "Open {{count}} Bots in New Window"
-    },
-    "batchMenu": {
-      "pauseDisabled": "Pause Bots",
-      "pauseCount_one": "Pause {{count}} Bot",
-      "pauseCount_other": "Pause {{count}} Bots",
-      "resumeCount_one": "Resume {{count}} Bot",
-      "resumeCount_other": "Resume {{count}} Bots",
-      "markCountRead": "Mark {{count}} Read",
-      "markCountUnread": "Mark {{count}} Unread",
-      "deleteDisabled": "Delete Bots…",
-      "deleteCount_one": "Delete {{count}} Bot…",
-      "deleteCount_other": "Delete {{count}} Bots…",
-      "deleteTitle_one": "Delete {{count}} bot?",
-      "deleteTitle_other": "Delete {{count}} bots?",
-      "deleteDescription": "Their folders stay on disk, with their soul and memory: {{names}}.",
-      "deleteConfirm_one": "Delete {{count}} bot",
-      "deleteConfirm_other": "Delete {{count}} bots",
-      "andMore": "{{names}} and {{count}} more"
     },
     "sideChats": "Side chats",
     "imessage": {

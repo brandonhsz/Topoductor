@@ -582,7 +582,7 @@
 1 src/main/ipc/hooks/register-worktree-hook-file-handlers.ts
 1 src/main/ipc/linear/register-handlers.ts
 2 src/main/ipc/mcp/register-topo-mcp-handlers.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
-6 src/main/ipc/notebook.ts
+3 src/main/ipc/notebook.ts
 2 src/main/ipc/plugins/plugin-management-ipc.ts # moved from plugins.ts for lazy IPC loading
 1 src/main/ipc/plugins/plugins.ts # lazy loader references registerPluginManagementHandlers
 3 src/main/ipc/preflight/preflight-command-exec.ts
@@ -718,8 +718,6 @@
 1 src/main/mcp-servers/terminal/terminal-mcp-servers.ts # wslGuestTopoLauncher: the managed WSL CLI launcher, resolved once per data folder per run
 3 src/main/mcp-servers/terminal/terminal-mcp-wsl-servers.ts # resolves the managed WSL CLI launcher (getManagedWslCliDir) once per data folder per run; settleWslAutomountRoot reads a distro mount root once per distro start (cached after)
 2 src/main/mcp/topo-mcp-secret-vault.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
-1 src/main/media/local-preview-grant-file.ts
-1 src/main/media/media-preview-protocol.ts
 1 src/main/memory/hydrate-local-pty-registry.ts
 13 src/main/mimo/hook-service.ts
 1 src/main/muse-usage/muse-usage-provider.ts

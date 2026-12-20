@@ -49,7 +49,7 @@ export function workerPlaceLabel(worktreeId: string | null): string | null {
 
 export function showBotWorkerToast(notice: BotWorkerNotice, target: RuntimeClientTarget): void {
   const copy = botWorkerToastCopy(notice, workerPlaceLabel(notice.worker.worktreeId))
-  const open = (): void => openOrchestrationWorker(notice.worker, target)
+  const open = (): void => void openOrchestrationWorker(notice.worker, target)
   const id = `bot-worker:${notice.kind}:${notice.worker.dispatchId}`
   toast(
     <button

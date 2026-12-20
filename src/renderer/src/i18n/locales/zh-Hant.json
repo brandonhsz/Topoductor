@@ -22468,7 +22468,13 @@
         "c77189bc0c": "更新篩選器",
         "19af906d12": "儲存篩選器"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "等待在瀏覽器中完成登入",
+        "copyLink": "複製登入連結",
+        "copyFailed": "無法複製連結。",
+        "signingIn": "正在登入…",
+        "cancel": "取消"
+      },
       "plainSshTerminal": {
         "open": "純 SSH 終端機",
         "unmanaged": "一般 SSH，未受管理。這不是 Topo 工作區：不會追蹤此處的代理程式和分頁，也不會還原此終端機。關閉後即會結束 SSH 工作階段。",
@@ -22748,14 +22754,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "{{value0}} 上的瀏覽器",
         "remoteNoteRemoteStorage": "匯入作業會讀取 {{value0}} 上的瀏覽器。Cookie 會儲存在該電腦上，其螢幕上可能會出現權限提示。"
-      },
-      "TopoSignInProgress": {
-        "waiting": "等待在瀏覽器中完成登入",
-        "copyLink": "複製登入連結",
-        "copied": "已複製登入連結",
-        "copyFailed": "無法複製連結。",
-        "signingIn": "正在登入…",
-        "cancel": "取消"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -34304,10 +34302,34 @@
       "allYourLinks": "你的所有連結",
       "alreadyUpToDate": "連結已是最新"
     },
-    "windowMenu": {},
+    "windowMenu": {
+      "busy": "機器人正在視窗間移動。",
+      "notFound": "機器人已無法使用。",
+      "failed": "無法在新視窗中開啟機器人。",
+      "moveBackFailed": "無法將機器人移回主視窗。",
+      "moveBackToMainWindow": "移回主視窗",
+      "openCountInNewWindow_one": "在新視窗中開啟 {{count}} 個機器人",
+      "openCountInNewWindow_other": "在新視窗中開啟 {{count}} 個機器人"
+    },
     "batchMenu": {
       "muteCount": "將 {{count}} 個機器人的通知設為靜音",
-      "unmuteCount": "恢復 {{count}} 個機器人的通知"
+      "unmuteCount": "恢復 {{count}} 個機器人的通知",
+      "pauseDisabled": "暫停機器人",
+      "pauseCount_one": "暫停 {{count}} 個機器人",
+      "pauseCount_other": "暫停 {{count}} 個機器人",
+      "resumeCount_one": "恢復 {{count}} 個機器人",
+      "resumeCount_other": "恢復 {{count}} 個機器人",
+      "markCountRead": "將 {{count}} 個標為已讀",
+      "markCountUnread": "將 {{count}} 個標為未讀",
+      "deleteDisabled": "刪除機器人…",
+      "deleteCount_one": "刪除 {{count}} 個機器人…",
+      "deleteCount_other": "刪除 {{count}} 個機器人…",
+      "deleteTitle_one": "確定要刪除 {{count}} 個機器人嗎？",
+      "deleteTitle_other": "確定要刪除 {{count}} 個機器人嗎？",
+      "deleteDescription": "它們的資料夾連同靈魂和記憶會保留在磁碟上：{{names}}。",
+      "deleteConfirm_one": "刪除 {{count}} 個機器人",
+      "deleteConfirm_other": "刪除 {{count}} 個機器人",
+      "andMore": "{{names}} 和另外 {{count}} 個"
     },
     "discord": {
       "errors": {
@@ -34679,33 +34701,6 @@
         "denied": "存取未獲允許。你可以關閉此分頁。",
         "expired": "此次登入已過期。請在 Topo 中重新開始。"
       }
-    },
-    "windowMenu": {
-      "busy": "機器人正在視窗間移動。",
-      "notFound": "機器人已無法使用。",
-      "failed": "無法在新視窗中開啟機器人。",
-      "moveBackFailed": "無法將機器人移回主視窗。",
-      "moveBackToMainWindow": "移回主視窗",
-      "openCountInNewWindow_one": "在新視窗中開啟 {{count}} 個機器人",
-      "openCountInNewWindow_other": "在新視窗中開啟 {{count}} 個機器人"
-    },
-    "batchMenu": {
-      "pauseDisabled": "暫停機器人",
-      "pauseCount_one": "暫停 {{count}} 個機器人",
-      "pauseCount_other": "暫停 {{count}} 個機器人",
-      "resumeCount_one": "恢復 {{count}} 個機器人",
-      "resumeCount_other": "恢復 {{count}} 個機器人",
-      "markCountRead": "將 {{count}} 個標為已讀",
-      "markCountUnread": "將 {{count}} 個標為未讀",
-      "deleteDisabled": "刪除機器人…",
-      "deleteCount_one": "刪除 {{count}} 個機器人…",
-      "deleteCount_other": "刪除 {{count}} 個機器人…",
-      "deleteTitle_one": "確定要刪除 {{count}} 個機器人嗎？",
-      "deleteTitle_other": "確定要刪除 {{count}} 個機器人嗎？",
-      "deleteDescription": "它們的資料夾連同靈魂和記憶會保留在磁碟上：{{names}}。",
-      "deleteConfirm_one": "刪除 {{count}} 個機器人",
-      "deleteConfirm_other": "刪除 {{count}} 個機器人",
-      "andMore": "{{names}} 和另外 {{count}} 個"
     },
     "sideChats": "旁聊",
     "imessage": {

@@ -21145,7 +21145,13 @@
         "c77189bc0c": "更新筛选器",
         "19af906d12": "保存筛选器"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "正在等待在浏览器中登录",
+        "copyLink": "复制登录链接",
+        "copyFailed": "无法复制链接",
+        "signingIn": "正在登录…",
+        "cancel": "取消"
+      },
       "plainSshTerminal": {
         "open": "纯 SSH 终端",
         "unmanaged": "普通 SSH — 非托管。这不是 Topo 工作区：此处的智能体和标签页不会被跟踪，且此终端不会恢复。关闭它会结束 SSH 会话",
@@ -21425,14 +21431,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "{{value0}} 上的浏览器",
         "remoteNoteRemoteStorage": "导入操作会读取 {{value0}} 上的浏览器，Cookie 存储在该设备上，其屏幕上可能会出现权限提示"
-      },
-      "TopoSignInProgress": {
-        "waiting": "正在等待在浏览器中登录",
-        "copyLink": "复制登录链接",
-        "copied": "已复制登录链接",
-        "copyFailed": "无法复制链接",
-        "signingIn": "正在登录…",
-        "cancel": "取消"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -32762,11 +32760,8 @@
     },
     "settingsView": {
       "project": "项目",
-      "boundProject": "绑定项目",
-      "boundProjectDetail": "可选。留空则此机器人保持为独立的文件夹机器人。",
       "standaloneBot": "无（独立）",
       "secretGrantDetail": "允许此机器人在所有者批准的运行中使用此项目密钥。",
-      "pathCopied": "路径已复制",
       "computerOnHostFoot": "它的连接器、工具和文件位于 {{host}} 上。可在设置 › Bots 中找到 {{host}} 上所有 bots 的设置",
       "computerFoot": "它的连接器、工具和文件位于此电脑上",
       "pairedServer": "已配对的服务器 · 运行此 bot 的聊天、工具和自动化",

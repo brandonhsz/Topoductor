@@ -23575,7 +23575,13 @@
         "c77189bc0c": "Atualizar filtro",
         "19af906d12": "Salvar filtro"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "Aguardando login no seu navegador",
+        "copyLink": "Copiar link de login",
+        "copyFailed": "Não foi possível copiar o link.",
+        "signingIn": "Entrando…",
+        "cancel": "Cancelar"
+      },
       "plainSshTerminal": {
         "open": "Terminal SSH simples",
         "unmanaged": "SSH simples — não gerenciado. Não é um espaço de trabalho do Topo: os agentes e as abas aqui não são acompanhados, e este terminal não é restaurado. Fechá-lo encerra a sessão SSH.",
@@ -23871,14 +23877,6 @@
       "BrowserCookieImportDisclosure": {
         "title": "Logins do Google não são importados",
         "description": "Entre no Google diretamente no Topo."
-      },
-      "TopoSignInProgress": {
-        "waiting": "Aguardando login no seu navegador",
-        "copyLink": "Copiar link de login",
-        "copied": "Link de login copiado",
-        "copyFailed": "Não foi possível copiar o link.",
-        "signingIn": "Entrando…",
-        "cancel": "Cancelar"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -33477,7 +33475,6 @@
       "accountChecking": "Verificando…",
       "noHome": "Não é possível abrir a alma e a memória de {{name}} aqui. Elas ficam na pasta dele, em {{path}}.",
       "unreadOffline": "{{file}} abre quando {{host}} voltar.",
-      "items": "Itens",
       "topoAccount": "Conta Topo",
       "tidyUpShort": {
         "day": "Todos os dias",

@@ -21200,7 +21200,13 @@
         "c77189bc0c": "필터 업데이트",
         "19af906d12": "필터 저장"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "브라우저에서 로그인을 기다리는 중",
+        "copyLink": "로그인 링크 복사",
+        "copyFailed": "링크를 복사할 수 없습니다.",
+        "signingIn": "로그인 중…",
+        "cancel": "취소"
+      },
       "plainSshTerminal": {
         "open": "일반 SSH 터미널",
         "unmanaged": "일반 SSH — 관리되지 않음. Topo 워크스페이스가 아니므로 여기의 에이전트와 탭은 추적되지 않고 이 터미널은 복원되지 않습니다. 닫으면 SSH 세션이 종료됩니다.",
@@ -21480,14 +21486,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "{{value0}}의 브라우저",
         "remoteNoteRemoteStorage": "{{value0}}에서 읽기 브라우저를 가져옵니다. 쿠키는 해당 컴퓨터에 저장되며 화면에 권한 메시지가 나타날 수 있습니다."
-      },
-      "TopoSignInProgress": {
-        "waiting": "브라우저에서 로그인을 기다리는 중",
-        "copyLink": "로그인 링크 복사",
-        "copied": "로그인 링크를 복사했습니다",
-        "copyFailed": "링크를 복사할 수 없습니다.",
-        "signingIn": "로그인 중…",
-        "cancel": "취소"
       },
       "runtimeAccess": {
         "rejectedHost": {

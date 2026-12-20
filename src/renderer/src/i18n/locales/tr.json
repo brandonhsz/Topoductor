@@ -22213,7 +22213,13 @@
         "c77189bc0c": "Filtreyi güncelle",
         "19af906d12": "Filtreyi kaydet"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
+        "copyLink": "Oturum açma bağlantısını kopyala",
+        "copyFailed": "Bağlantı kopyalanamadı.",
+        "signingIn": "Oturum açılıyor…",
+        "cancel": "İptal"
+      },
       "plainSshTerminal": {
         "open": "Düz SSH terminali",
         "unmanaged": "Yalın SSH — yönetilmiyor. Burası bir Topo çalışma alanı değil: buradaki ajanlar ve sekmeler izlenmez ve bu terminal geri yüklenmez. Terminali kapatmak SSH oturumunu sonlandırır.",
@@ -22493,14 +22499,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "{{value0}} üzerindeki tarayıcılar",
         "remoteNoteRemoteStorage": "İçe aktarmalar {{value0}} üzerindeki tarayıcıları okur. Çerezler o makinede depolanır ve ekranında bir izin istemi görünebilir."
-      },
-      "TopoSignInProgress": {
-        "waiting": "Tarayıcınızda oturum açmanız bekleniyor",
-        "copyLink": "Oturum açma bağlantısını kopyala",
-        "copied": "Oturum açma bağlantısı kopyalandı",
-        "copyFailed": "Bağlantı kopyalanamadı.",
-        "signingIn": "Oturum açılıyor…",
-        "cancel": "İptal"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -32279,7 +32277,6 @@
       "accountChecking": "Kontrol ediliyor…",
       "noHome": "{{name}} botunun kişilik ve bellek dosyaları buradan açılamıyor. Bu dosyalar {{path}} konumundaki klasöründe tutulur.",
       "unreadOffline": "{{host}} yeniden bağlandığında {{file}} açılır.",
-      "items": "Öğeler",
       "topoAccount": "Topo hesabı",
       "tidyUpShort": {
         "day": "Her gün",

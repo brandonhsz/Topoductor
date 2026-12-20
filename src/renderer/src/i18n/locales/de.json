@@ -22206,7 +22206,13 @@
         "c77189bc0c": "Filter aktualisieren",
         "19af906d12": "Filter speichern"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "Warten auf die Anmeldung im Browser",
+        "copyLink": "Anmeldelink kopieren",
+        "copyFailed": "Der Link konnte nicht kopiert werden.",
+        "signingIn": "Anmeldung läuft…",
+        "cancel": "Abbrechen"
+      },
       "plainSshTerminal": {
         "open": "Einfaches SSH-Terminal",
         "unmanaged": "Einfaches SSH — nicht verwaltet. Kein Topo-Arbeitsbereich: Agenten und Tabs werden hier nicht erfasst, und dieses Terminal wird nicht wiederhergestellt. Beim Schließen endet die SSH-Sitzung.",
@@ -22486,14 +22492,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "Browser auf {{value0}}",
         "remoteNoteRemoteStorage": "Beim Import werden die Browser auf {{value0}} ausgelesen. Cookies werden auf diesem Computer gespeichert, und auf dessen Bildschirm erscheint möglicherweise eine Berechtigungsabfrage."
-      },
-      "TopoSignInProgress": {
-        "waiting": "Warten auf die Anmeldung im Browser",
-        "copyLink": "Anmeldelink kopieren",
-        "copied": "Anmeldelink kopiert",
-        "copyFailed": "Der Link konnte nicht kopiert werden.",
-        "signingIn": "Anmeldung läuft…",
-        "cancel": "Abbrechen"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -28100,7 +28098,6 @@
       }
     },
     "remoteCodexAddFailed": "Für {{value0}} konnte kein Codex-Konto hinzugefügt werden.",
-    "remoteScopeAccountsAddHere": "Konten werden auf {{value0}} gespeichert. Schließe die Anmeldung im Browser dieses Geräts ab.",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "Die WSL-Umgebung dieses Hosts lässt sich von hier aus noch nicht auf den Systemstandard zurücksetzen.",
       "claudeWslLanesNotReset": "WSL-Claude-Konten lassen sich von hier aus noch nicht zurücksetzen.",

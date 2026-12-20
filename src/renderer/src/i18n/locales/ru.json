@@ -22952,7 +22952,13 @@
         "c77189bc0c": "Обновить фильтр",
         "19af906d12": "Сохранить фильтр"
       },
-      "TopoSignInProgress": {},
+      "TopoSignInProgress": {
+        "waiting": "Ожидание входа в браузере",
+        "copyLink": "Копировать ссылку входа",
+        "copyFailed": "Не удалось скопировать ссылку.",
+        "signingIn": "Вход…",
+        "cancel": "Отмена"
+      },
       "plainSshTerminal": {
         "open": "Обычный терминал SSH",
         "unmanaged": "Обычный SSH без управления Topo. Это не рабочее пространство Topo: агенты и вкладки здесь не отслеживаются, терминал не восстанавливается. Закрытие завершает SSH-сессию.",
@@ -23264,14 +23270,6 @@
       "BrowserCookieImportMachineNotice": {
         "remoteLabel": "Браузеры на {{value0}}",
         "remoteNoteRemoteStorage": "Импорт читает данные браузеров на {{value0}}. Cookie сохраняются на том компьютере, и на его экране может появиться запрос разрешения."
-      },
-      "TopoSignInProgress": {
-        "waiting": "Ожидание входа в браузере",
-        "copyLink": "Копировать ссылку входа",
-        "copied": "Ссылка входа скопирована",
-        "copyFailed": "Не удалось скопировать ссылку.",
-        "signingIn": "Вход…",
-        "cancel": "Отмена"
       },
       "runtimeAccess": {
         "rejectedHost": {
@@ -35222,10 +35220,46 @@
       "viewing": "Рабочее пространство пользователя {{name}}",
       "youOwner": "Вы · владелец"
     },
-    "windowMenu": {},
+    "windowMenu": {
+      "busy": "Бот уже перемещается между окнами.",
+      "notFound": "Бот больше недоступен.",
+      "failed": "Не удалось открыть бота в новом окне.",
+      "moveBackFailed": "Не удалось вернуть бота в главное окно.",
+      "moveBackToMainWindow": "Вернуть в главное окно",
+      "openCountInNewWindow_one": "Открыть {{count}} бота в новом окне",
+      "openCountInNewWindow_few": "Открыть {{count}} бота в новом окне",
+      "openCountInNewWindow_many": "Открыть {{count}} ботов в новом окне",
+      "openCountInNewWindow_other": "Открыть {{count}} ботов в новом окне"
+    },
     "batchMenu": {
       "muteCount": "Отключить уведомления для {{count}}",
-      "unmuteCount": "Включить уведомления для {{count}}"
+      "unmuteCount": "Включить уведомления для {{count}}",
+      "pauseDisabled": "Приостановить ботов",
+      "pauseCount_one": "Приостановить {{count}} бота",
+      "pauseCount_few": "Приостановить {{count}} бота",
+      "pauseCount_many": "Приостановить {{count}} ботов",
+      "pauseCount_other": "Приостановить {{count}} ботов",
+      "resumeCount_one": "Возобновить {{count}} бота",
+      "resumeCount_few": "Возобновить {{count}} бота",
+      "resumeCount_many": "Возобновить {{count}} ботов",
+      "resumeCount_other": "Возобновить {{count}} ботов",
+      "markCountRead": "Отметить {{count}} как прочитанные",
+      "markCountUnread": "Отметить {{count}} как непрочитанные",
+      "deleteDisabled": "Удалить ботов…",
+      "deleteCount_one": "Удалить {{count}} бота…",
+      "deleteCount_few": "Удалить {{count}} бота…",
+      "deleteCount_many": "Удалить {{count}} ботов…",
+      "deleteCount_other": "Удалить {{count}} ботов…",
+      "deleteTitle_one": "Удалить {{count}} бота?",
+      "deleteTitle_few": "Удалить {{count}} бота?",
+      "deleteTitle_many": "Удалить {{count}} ботов?",
+      "deleteTitle_other": "Удалить {{count}} ботов?",
+      "deleteDescription": "Их папки с личностью и памятью останутся на диске: {{names}}.",
+      "deleteConfirm_one": "Удалить {{count}} бота",
+      "deleteConfirm_few": "Удалить {{count}} бота",
+      "deleteConfirm_many": "Удалить {{count}} ботов",
+      "deleteConfirm_other": "Удалить {{count}} ботов",
+      "andMore": "{{names}} и ещё {{count}}"
     },
     "discord": {
       "errors": {
@@ -35575,45 +35609,6 @@
         "cantSendRepliesDetail": "Бот {{name}} сможет отвечать в {{service}}, только когда вы включите разрешение «Send messages as an app» и опубликуете изменения.",
         "openPermissions": "Открыть разрешения {{service}}"
       }
-    },
-    "windowMenu": {
-      "busy": "Бот уже перемещается между окнами.",
-      "notFound": "Бот больше недоступен.",
-      "failed": "Не удалось открыть бота в новом окне.",
-      "moveBackFailed": "Не удалось вернуть бота в главное окно.",
-      "moveBackToMainWindow": "Вернуть в главное окно",
-      "openCountInNewWindow_one": "Открыть {{count}} бота в новом окне",
-      "openCountInNewWindow_few": "Открыть {{count}} бота в новом окне",
-      "openCountInNewWindow_many": "Открыть {{count}} ботов в новом окне",
-      "openCountInNewWindow_other": "Открыть {{count}} ботов в новом окне"
-    },
-    "batchMenu": {
-      "pauseDisabled": "Приостановить ботов",
-      "pauseCount_one": "Приостановить {{count}} бота",
-      "pauseCount_few": "Приостановить {{count}} бота",
-      "pauseCount_many": "Приостановить {{count}} ботов",
-      "pauseCount_other": "Приостановить {{count}} ботов",
-      "resumeCount_one": "Возобновить {{count}} бота",
-      "resumeCount_few": "Возобновить {{count}} бота",
-      "resumeCount_many": "Возобновить {{count}} ботов",
-      "resumeCount_other": "Возобновить {{count}} ботов",
-      "markCountRead": "Отметить {{count}} как прочитанные",
-      "markCountUnread": "Отметить {{count}} как непрочитанные",
-      "deleteDisabled": "Удалить ботов…",
-      "deleteCount_one": "Удалить {{count}} бота…",
-      "deleteCount_few": "Удалить {{count}} бота…",
-      "deleteCount_many": "Удалить {{count}} ботов…",
-      "deleteCount_other": "Удалить {{count}} ботов…",
-      "deleteTitle_one": "Удалить {{count}} бота?",
-      "deleteTitle_few": "Удалить {{count}} бота?",
-      "deleteTitle_many": "Удалить {{count}} ботов?",
-      "deleteTitle_other": "Удалить {{count}} ботов?",
-      "deleteDescription": "Их папки с личностью и памятью останутся на диске: {{names}}.",
-      "deleteConfirm_one": "Удалить {{count}} бота",
-      "deleteConfirm_few": "Удалить {{count}} бота",
-      "deleteConfirm_many": "Удалить {{count}} ботов",
-      "deleteConfirm_other": "Удалить {{count}} ботов",
-      "andMore": "{{names}} и ещё {{count}}"
     },
     "sideChats": "Боковые чаты",
     "imessage": {
