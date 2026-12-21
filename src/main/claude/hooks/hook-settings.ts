@@ -226,7 +226,7 @@ export function applyManagedHooks(
   hookForEvent: (eventName: string) => HookCommandConfig,
   scriptFileName: string,
   plan: ClaudeManagedHookPlan,
-  posixCommands: boolean
+  windowsLauncher: (() => HookCommandConfig) | null
 ): HooksConfig {
   const nextHooks = { ...config.hooks }
   const isManagedCommand = createManagedCommandMatcher(scriptFileName)
@@ -239,7 +239,7 @@ export function applyManagedHooks(
       withPlannedAsync(plan, event.eventName, hookForEvent(event.eventName), (planned) =>
         withPreviousManagedAsync(planned, previous, isManagedCommand)
       ),
-      posixCommands
+      windowsLauncher
     )
     const cleaned = removeManagedCommands(previous, isManagedCommand)
     nextHooks[event.eventName] = [...cleaned, { ...event.definition, hooks: [hook] }]
