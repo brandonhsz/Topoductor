@@ -10,6 +10,16 @@ import {
 } from '../ai-vault/search/ai-vault-search-contract'
 import { UsageCallParams } from '../backend/backend-service-contract'
 import {
+  BotMirrorAskTurnParams,
+  BotMirrorBotParams,
+  BotMirrorFileParams,
+  BotMirrorHandOverParams,
+  BotMirrorIdParams,
+  BotMirrorOfferParams,
+  BotMirrorSettleParams,
+  BotMirrorShareParams
+} from '../bot-mirror/bot-mirror-contract'
+import {
   BotGroupCreate,
   BotGroupDelete,
   BotGroupNewThread,
@@ -1588,6 +1598,16 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
+  'botMirror.askTurn': BotMirrorAskTurnParams,
+  'botMirror.file': BotMirrorFileParams,
+  'botMirror.handOver': BotMirrorHandOverParams,
+  'botMirror.leave': BotMirrorIdParams,
+  'botMirror.offer': BotMirrorOfferParams,
+  'botMirror.setHosts': BotMirrorShareParams,
+  'botMirror.settle': BotMirrorSettleParams,
+  'botMirror.share': BotMirrorShareParams,
+  'botMirror.status': null,
+  'botMirror.unshare': BotMirrorBotParams,
   'botShare.provisionPhone': BotShareProvisionPhoneParams,
   'botShare.revokePhone': BotShareRevokePhoneParams,
   'bots.access.decide': BotAccessDecide,

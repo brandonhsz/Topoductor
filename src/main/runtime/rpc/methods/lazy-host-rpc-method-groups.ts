@@ -32,6 +32,10 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     { exactNames: [HOST_PAIRED_ENVIRONMENTS_METHOD] }
   ),
   prefixRpcMethodGroup(
+    ['botMirror.'],
+    async () => (await import('./bot-mirror/bot-mirror-methods')).BOT_MIRROR_RPC_METHODS
+  ),
+  prefixRpcMethodGroup(
     ['codeHandoff.'],
     async () => (await import('./source-control/code-handoff')).CODE_HANDOFF_RPC_METHODS
   ),

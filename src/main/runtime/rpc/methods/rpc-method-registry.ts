@@ -2,6 +2,7 @@ import { EAGER_CORE_RPC_METHODS, EAGER_SERVICE_RPC_METHODS } from './eager-rpc-m
 import { DESKTOP_WINDOW_METHODS } from './host-management/desktop-window'
 import { AGENT_HOOK_METHODS } from './agent-hooks/agent-hooks'
 import { CODE_HANDOFF_RPC_METHODS } from './source-control/code-handoff'
+import { BOT_MIRROR_RPC_METHODS } from './bot-mirror/bot-mirror-methods'
 import { HOST_CAPABILITY_METHODS } from './host-management/host-capabilities'
 import { HOST_PAIRED_ENVIRONMENT_METHODS } from './host-management/host-paired-environments'
 import { RUNTIME_CLIENT_CAPABILITY_METHODS } from './client-events/runtime-client-capabilities'
@@ -147,6 +148,7 @@ const SERVICE_RPC_METHODS = [
   ...EAGER_SERVICE_RPC_METHODS,
   ...HOST_CAPABILITY_METHODS,
   ...CODE_HANDOFF_RPC_METHODS,
+  ...BOT_MIRROR_RPC_METHODS,
   ...HOST_PAIRED_ENVIRONMENT_METHODS,
   ...RUNTIME_CLIENT_CAPABILITY_METHODS,
   ...SIDEBAR_REPO_ICON_METHODS,

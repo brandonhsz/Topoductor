@@ -9,9 +9,18 @@ import {
   CODE_HANDOFF_MAX_BUNDLE_BYTES,
   CODE_HANDOFF_MAX_KNOWN_CANDIDATES
 } from '../../shared/code-handoff/code-handoff-contract'
-import { RuntimeClientError } from '../runtime/connection/types'
 
 const GIT_TIMEOUT_MS = 10 * 60_000
+
+/** A snapshot refused for a reason the user can act on; `code` is stable. */
+export class CodeSnapshotError extends Error {
+  constructor(
+    readonly code: string,
+    message: string
+  ) {
+    super(message)
+  }
+}
 
 const SNAPSHOT_IDENTITY = {
   GIT_AUTHOR_NAME: 'Topo',
@@ -42,7 +51,7 @@ async function git(
     env: { ...process.env, ...options.env }
   })
   if (result.code !== 0 && !options.allowFailure) {
-    throw new RuntimeClientError(
+    throw new CodeSnapshotError(
       'git_failed',
       `git ${args[0]} failed: ${result.stderr.trim() || (result.timedOut ? 'timed out' : `exit ${result.code}`)}`
     )
@@ -56,13 +65,13 @@ export async function snapshotWorktree(cwd: string): Promise<WorktreeSnapshot> {
     await git(root, ['rev-parse', '--verify', '--quiet', 'HEAD'], { allowFailure: true })
   ).trim()
   if (!head) {
-    throw new RuntimeClientError(
+    throw new CodeSnapshotError(
       'no_commits',
       'This project has no commits yet; commit once first.'
     )
   }
   if (await git(root, ['ls-files', '--unmerged'])) {
-    throw new RuntimeClientError(
+    throw new CodeSnapshotError(
       'unresolved_conflicts',
       'This workspace has unresolved merge conflicts; resolve them before sending its code.'
     )
@@ -123,7 +132,7 @@ export async function withSnapshotBundle<T>(
     await git(snapshot.root, ['bundle', 'create', path, ref, ...(known ? [`^${known}`] : [])])
     const { size } = await stat(path)
     if (size > CODE_HANDOFF_MAX_BUNDLE_BYTES) {
-      throw new RuntimeClientError(
+      throw new CodeSnapshotError(
         'code_too_large',
         'The code to send is over 512 MB. Fetch the project on the other host first, or push the branch and start the worker from it.'
       )

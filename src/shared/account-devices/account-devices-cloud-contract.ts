@@ -2,6 +2,11 @@
 // signed-in device calls them: desktop, `topo serve` and the phone.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
+import {
+  accountCloudCaller,
+  type AccountCloudCallResult,
+  type AccountCloudDeps
+} from './account-cloud-caller'
 
 export const TOPO_CLOUD_ACCOUNT_DEVICES_FLAG = 'account.devices'
 
@@ -73,10 +78,7 @@ export type AccountDeviceOfferResult =
   | { requestId: string; ok: true; sealedOffer: string }
   | { requestId: string; ok: false; error: string }
 
-export type AccountDevicesCallResult<T> =
-  | { status: 'ok'; value: T }
-  | { status: 'signed-out' }
-  | { status: 'failed'; error: string; httpStatus?: number }
+export type AccountDevicesCallResult<T> = AccountCloudCallResult<T>
 
 export type AccountDevicesCloud = {
   poll(
@@ -100,84 +102,8 @@ export type AccountDevicesCloud = {
 const POLL_TIMEOUT_MS = 40_000
 const CALL_TIMEOUT_MS = 15_000
 
-type HttpFailure = { statusCode: number; errorCode?: string; message: string }
-
-class AccountDevicesHttpError extends Error {
-  constructor(
-    readonly statusCode: number,
-    readonly errorCode: string | undefined
-  ) {
-    super(errorCode ?? `HTTP ${statusCode}`)
-  }
-}
-
-function asHttpFailure(error: unknown): HttpFailure | null {
-  if (!(error instanceof Error)) {
-    return null
-  }
-  const statusCode: unknown = Reflect.get(error, 'statusCode')
-  const errorCode: unknown = Reflect.get(error, 'errorCode')
-  return typeof statusCode === 'number'
-    ? {
-        statusCode,
-        errorCode: typeof errorCode === 'string' ? errorCode : undefined,
-        message: error.message
-      }
-    : null
-}
-
-/** Every call runs under `withAccessToken`, which refreshes the sign-in once on a 401 the platform's
- *  own way and answers null once signed out. */
-export function createAccountDevicesCloud(deps: {
-  apiBaseUrl: string
-  fetch: typeof globalThis.fetch
-  withAccessToken: <T>(
-    operation: (accessToken: string) => Promise<T>
-  ) => Promise<{ status: 'ok'; value: T } | { status: 'signed-out' }>
-  /** The platform's HTTP error, so its session refresh recognizes a rejected access token. */
-  httpError?: (statusCode: number, errorCode: string | undefined) => Error
-}): AccountDevicesCloud {
-  const httpError =
-    deps.httpError ??
-    ((statusCode, errorCode) => new AccountDevicesHttpError(statusCode, errorCode))
-  const post = async (
-    path: string,
-    accessToken: string,
-    body: Record<string, unknown>,
-    timeoutMs: number,
-    signal?: AbortSignal
-  ): Promise<unknown> => {
-    const timeout = AbortSignal.timeout(timeoutMs)
-    const response = await deps.fetch(new URL(path, `${deps.apiBaseUrl}/`).toString(), {
-      method: 'POST',
-      headers: { authorization: `Bearer ${accessToken}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ v: 1, ...body }),
-      signal: signal ? AbortSignal.any([signal, timeout]) : timeout
-    })
-    const json: unknown = await response.json().catch(() => null)
-    if (!response.ok) {
-      const code =
-        json && typeof json === 'object' && 'error' in json ? String(json.error) : undefined
-      throw httpError(response.status, code)
-    }
-    return json
-  }
-  const run = async <T>(
-    operation: (accessToken: string) => Promise<T>
-  ): Promise<AccountDevicesCallResult<T>> => {
-    try {
-      const answer = await deps.withAccessToken(operation)
-      return answer.status === 'ok' ? answer : { status: 'signed-out' }
-    } catch (error) {
-      const http = asHttpFailure(error)
-      if (http) {
-        return http.statusCode === 401
-          ? { status: 'signed-out' }
-          : { status: 'failed', error: http.errorCode ?? http.message, httpStatus: http.statusCode }
-      }
-      return { status: 'failed', error: error instanceof Error ? error.message : String(error) }
-    }
-  }
+export function createAccountDevicesCloud(deps: AccountCloudDeps): AccountDevicesCloud {
+  const { post, run } = accountCloudCaller(deps)
   return {
     poll: (body, signal) =>
       run(async (token) =>

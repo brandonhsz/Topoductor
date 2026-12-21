@@ -1,9 +1,5 @@
-import { open } from 'node:fs/promises'
 import {
-  CODE_HANDOFF_CHUNK_BYTES,
-  CODE_HANDOFF_METHODS,
   CODE_HANDOFF_RUNTIME_CAPABILITY,
-  type CodeHandoffBegun,
   type CodeHandoffReceived
 } from '../../shared/code-handoff/code-handoff-contract'
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -20,9 +16,8 @@ import { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { localSuccess } from '../output/local-success'
 import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
-import { listSnapshotHistory, snapshotWorktree, withSnapshotBundle } from './worktree-snapshot'
-
-const COMMIT_TIMEOUT_MS = 11 * 60_000
+import { sendSnapshot } from '../../main/code-handoff/code-send'
+import { CodeSnapshotError, snapshotWorktree } from '../../main/code-handoff/worktree-snapshot'
 
 type SentCode = CodeHandoffReceived & {
   server: string
@@ -30,6 +25,10 @@ type SentCode = CodeHandoffReceived & {
   branch: string
   uncommitted: string[]
   sentBytes: number
+}
+
+function asClientError(error: unknown): never {
+  throw error instanceof CodeSnapshotError ? new RuntimeClientError(error.code, error.message) : error
 }
 
 async function assertServerReceivesCode(server: RuntimeClient, name: string): Promise<void> {
@@ -78,31 +77,6 @@ async function resolveServerRepo(
   )
 }
 
-async function uploadBundle(
-  server: RuntimeClient,
-  uploadId: string,
-  bundle: { path: string; size: number }
-): Promise<void> {
-  const file = await open(bundle.path, 'r')
-  try {
-    const buffer = Buffer.alloc(CODE_HANDOFF_CHUNK_BYTES)
-    for (let offset = 0; offset < bundle.size;) {
-      const { bytesRead } = await file.read(buffer, 0, buffer.length, offset)
-      if (bytesRead === 0) {
-        throw new RuntimeClientError('code_changed', 'The code to send changed while it was read.')
-      }
-      await server.call(CODE_HANDOFF_METHODS.chunk, {
-        uploadId,
-        offset,
-        contentBase64: buffer.toString('base64', 0, bytesRead)
-      })
-      offset += bytesRead
-    }
-  } finally {
-    await file.close()
-  }
-}
-
 function formatSentCode(sent: SentCode): string {
   const uncommitted = sent.uncommitted.length
   return [
@@ -119,27 +93,14 @@ export const SEND_CODE_HANDLERS: Record<string, CommandHandler> = {
     await assertServerReceivesCode(server, to)
     const repo =
       getOptionalStringFlag(flags, 'repo') ?? (await resolveServerRepo(local, server, to, cwd))
-    const snapshot = await snapshotWorktree(cwd)
-    const { uploadId, known } = (
-      await server.call<CodeHandoffBegun>(CODE_HANDOFF_METHODS.begin, {
-        repo,
-        candidates: await listSnapshotHistory(snapshot)
-      })
-    ).result
-    const sentBytes =
-      known === snapshot.commit
-        ? 0
-        : await withSnapshotBundle(snapshot, known, async (bundle) => {
-            await uploadBundle(server, uploadId, bundle)
-            return bundle.size
-          })
-    const received = (
-      await server.call<CodeHandoffReceived>(
-        CODE_HANDOFF_METHODS.commit,
-        { uploadId, commit: snapshot.commit, label: snapshot.branch },
-        { timeoutMs: COMMIT_TIMEOUT_MS }
-      )
-    ).result
+    const snapshot = await snapshotWorktree(cwd).catch(asClientError)
+    const { sentBytes, ...received } = await sendSnapshot(
+      async (method, params, timeoutMs) =>
+        (await server.call(method, params, timeoutMs ? { timeoutMs } : undefined)).result,
+      repo,
+      snapshot,
+      snapshot.branch
+    ).catch(asClientError)
     const sent: SentCode = {
       ...received,
       server: to,

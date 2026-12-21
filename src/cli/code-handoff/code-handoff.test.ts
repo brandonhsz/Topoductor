@@ -9,7 +9,7 @@ import {
   receiveCodeChunk
 } from '../../main/code-handoff/received-code'
 import { CODE_HANDOFF_CHUNK_BYTES } from '../../shared/code-handoff/code-handoff-contract'
-import { listSnapshotHistory, snapshotWorktree, withSnapshotBundle } from './worktree-snapshot'
+import { listSnapshotHistory, snapshotWorktree, withSnapshotBundle } from '../../main/code-handoff/worktree-snapshot'
 
 let root: string
 let sender: string

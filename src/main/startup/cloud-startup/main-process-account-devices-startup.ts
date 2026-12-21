@@ -1,10 +1,13 @@
 import { app } from 'electron'
 import type { AccountDeviceSync } from '../../account-devices/account-device-sync'
+import type { BotMirrorService } from '../../bot-mirror/bot-mirror-service'
+import { setBotMirrorService } from '../../bot-mirror/bot-mirror-installed'
 import type { TopoRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import { mainProcessState as state } from '../main-process-state'
 
 let accountDevices: AccountDeviceSync | null = null
+let botMirror: BotMirrorService | null = null
 
 /** Links this device with every other one signed in to its Topo account; idle while signed out. */
 export function startMainProcessAccountDevices(
@@ -20,9 +23,10 @@ export function startMainProcessAccountDevices(
   // backend boot chunk must not contain (main-chunk-budget-guard).
   void Promise.all([
     import('../../account-devices/account-device-install'),
-    import('../../ipc/runtime-environments/runtime-environments')
+    import('../../ipc/runtime-environments/runtime-environments'),
+    import('../../bot-mirror/bot-mirror-install')
   ])
-    .then(([{ installAccountDevices }, { invalidateRuntimeEnvironmentTransport }]) => {
+    .then(([{ installAccountDevices }, { invalidateRuntimeEnvironmentTransport }, { installBotMirror }]) => {
       if (accountDevices || state.isQuitting) {
         return
       }
@@ -35,6 +39,14 @@ export function startMainProcessAccountDevices(
         store,
         invalidateTransport: invalidateRuntimeEnvironmentTransport
       })
+      if (accountDevices) {
+        botMirror = installBotMirror({
+          runtime,
+          devices: accountDevices,
+          profileUserDataPath: getProfileUserDataPath(),
+          machineName: () => runtime.readMachineName()
+        })
+      }
     })
     .catch((error: unknown) => {
       console.warn('[account-devices] startup unavailable:', error)
@@ -42,6 +54,9 @@ export function startMainProcessAccountDevices(
 }
 
 export function stopMainProcessAccountDevices(): void {
+  botMirror?.stop()
+  botMirror = null
+  setBotMirrorService(null)
   accountDevices?.stop()
   accountDevices = null
 }

@@ -27,12 +27,21 @@ const BeatBody = z.object({
     .max(64)
 })
 
-type PublicTurn = Omit<BotTurn, 'renewedAt'> & { heldByYou: boolean; expiresInMs: number }
+type PublicTurn = Omit<BotTurn, 'renewedAt' | 'hosts'> & {
+  heldByYou: boolean
+  expiresInMs: number
+  hosts: { machineId: string; syncedRevision: number; seenMsAgo: number | null }[]
+}
 
-/** Remaining time, not a timestamp: the hosts' clocks may disagree with this one. */
-function publicTurn({ renewedAt, ...turn }: BotTurn, machineId: string, now: number): PublicTurn {
+/** Durations, not timestamps: the hosts' clocks may disagree with this one. */
+function publicTurn({ renewedAt, hosts, ...turn }: BotTurn, machineId: string, now: number): PublicTurn {
   return {
     ...turn,
+    hosts: hosts.map(({ machineId: id, syncedRevision, seenAt }) => ({
+      machineId: id,
+      syncedRevision,
+      seenMsAgo: seenAt === null ? null : Math.max(0, now - seenAt)
+    })),
     heldByYou: turn.holderMachineId === machineId,
     expiresInMs: Math.max(0, renewedAt + turn.takeoverAfterMs - now)
   }

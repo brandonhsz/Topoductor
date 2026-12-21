@@ -11,6 +11,7 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
   'artifacts',
   'automation',
   'bitbucket',
+  'botMirror',
   'bots',
   'brain',
   'browser',

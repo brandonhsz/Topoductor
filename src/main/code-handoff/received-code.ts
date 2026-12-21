@@ -125,7 +125,7 @@ export async function receiveCodeChunk(
   })
 }
 
-function receivedRef(label: string): string {
+export function receivedRef(label: string): string {
   const name = label
     .replace(/[^A-Za-z0-9_-]+/g, '-')
     .replace(/^-+|-+$/g, '')
