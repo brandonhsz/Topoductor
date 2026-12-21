@@ -36167,6 +36167,28 @@
       "unavailable": "No pending decisions available.",
       "activity": "View activity",
       "loadFailed": "Could not load pending decisions."
+    },
+    "mirror": {
+      "anotherHost": "another computer",
+      "elsewhere": "Working on {{host}}. This computer keeps a copy and takes over if {{host}} goes away.",
+      "handingOver": "Handing the work to {{host}}…",
+      "offline": "Stopped here: no connection to Topo Cloud, so another computer may have the turn.",
+      "checking": "Checking which computer has the turn…",
+      "asked": "Asked for the turn. It moves here shortly.",
+      "bringHere": "Bring here",
+      "cloudOff": "Sign in to Topo Cloud for automatic takeover. Until then each computer only keeps a copy.",
+      "changeFromHolder": "Change the computers from {{host}}, which has the turn.",
+      "hostsFoot": "One computer works at a time. The others keep a live copy and take over if it is gone longer than the wait below. Secrets and accounts stay on each computer.",
+      "takeoverAfter": "Take over after",
+      "hostsTitle": "Computers",
+      "minutes": "{{count}} min",
+      "moveHere": "Move here",
+      "liveOn": "Lives on {{host}}",
+      "platformMac": "macOS · builds for iOS",
+      "hasTurn": "Has the turn",
+      "backupReady": "Backup, ready to take over",
+      "backupOff": "Backup, turned off",
+      "backupCopying": "Backup, copying…"
     }
   },
   "plugins": {

@@ -34532,6 +34532,28 @@
       "unavailable": "Bekleyen karar yok.",
       "activity": "Etkinliği görüntüle",
       "loadFailed": "Bekleyen kararlar yüklenemedi."
+    },
+    "mirror": {
+      "anotherHost": "başka bir bilgisayar",
+      "elsewhere": "{{host}} üzerinde çalışıyor. Bu bilgisayar bir kopya tutar ve {{host}} giderse devralır.",
+      "handingOver": "İş {{host}} bilgisayarına devrediliyor…",
+      "offline": "Burada durdu: Topo Cloud bağlantısı yok, sıra başka bir bilgisayarda olabilir.",
+      "checking": "Sıranın hangi bilgisayarda olduğu kontrol ediliyor…",
+      "asked": "Sıra istendi. Birazdan buraya geçecek.",
+      "bringHere": "Buraya getir",
+      "cloudOff": "Otomatik devralma için Topo Cloud’a giriş yapın. O zamana kadar her bilgisayar yalnızca kopya tutar.",
+      "changeFromHolder": "Bilgisayarları sırası olan {{host}} üzerinden değiştirin.",
+      "hostsFoot": "Aynı anda tek bilgisayar çalışır. Diğerleri güncel bir kopya tutar ve aşağıdaki bekleme süresinden uzun giderse devralır. Gizli bilgiler ve hesaplar her bilgisayarda kalır.",
+      "takeoverAfter": "Devralma süresi",
+      "hostsTitle": "Bilgisayarlar",
+      "minutes": "{{count}} dk",
+      "moveHere": "Buraya taşı",
+      "liveOn": "{{host}} üzerinde yaşar",
+      "platformMac": "macOS · iOS için derler",
+      "hasTurn": "Sıra onda",
+      "backupReady": "Yedek, devralmaya hazır",
+      "backupOff": "Yedek, kapalı",
+      "backupCopying": "Yedek, kopyalanıyor…"
     }
   },
   "plugins": {

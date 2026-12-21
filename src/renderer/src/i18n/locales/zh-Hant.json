@@ -34927,6 +34927,28 @@
       "unavailable": "目前沒有待決定的項目。",
       "activity": "檢視活動",
       "loadFailed": "無法載入待決定的項目。"
+    },
+    "mirror": {
+      "anotherHost": "另一台電腦",
+      "elsewhere": "正在 {{host}} 上工作。這台電腦保留一份副本，{{host}} 離開時會接手。",
+      "handingOver": "正在把工作交給 {{host}}…",
+      "offline": "已在此停止：無法連線 Topo Cloud，可能由另一台電腦輪值。",
+      "checking": "正在確認由哪台電腦輪值…",
+      "asked": "已要求輪值，稍後會移到這裡。",
+      "bringHere": "移到這裡",
+      "cloudOff": "登入 Topo Cloud 以自動接手。在此之前，每台電腦只保留副本。",
+      "changeFromHolder": "請在正在輪值的 {{host}} 上變更電腦。",
+      "hostsFoot": "一次只有一台電腦工作。其他電腦保留最新副本，若它離開超過下方等待時間就會接手。機密與帳號留在各台電腦上。",
+      "takeoverAfter": "接手前等待",
+      "hostsTitle": "電腦",
+      "minutes": "{{count}} 分鐘",
+      "moveHere": "移到此處",
+      "liveOn": "存放在 {{host}}",
+      "platformMac": "macOS · 可建置 iOS",
+      "hasTurn": "正在輪值",
+      "backupReady": "備援，可接手",
+      "backupOff": "備援，已關機",
+      "backupCopying": "備援，複製中…"
     }
   },
   "plugins": {

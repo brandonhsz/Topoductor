@@ -34777,6 +34777,28 @@
       "unavailable": "대기 중인 결정이 없습니다.",
       "activity": "활동 보기",
       "loadFailed": "대기 중인 결정을 불러오지 못했습니다."
+    },
+    "mirror": {
+      "anotherHost": "다른 컴퓨터",
+      "elsewhere": "{{host}}에서 작업 중입니다. 이 컴퓨터는 사본을 유지하고 {{host}}가 사라지면 이어받습니다.",
+      "handingOver": "{{host}}에 작업을 넘기는 중…",
+      "offline": "여기서는 중지됨: Topo Cloud에 연결되지 않아 다른 컴퓨터가 차례를 가졌을 수 있습니다.",
+      "checking": "어느 컴퓨터의 차례인지 확인 중…",
+      "asked": "차례를 요청했습니다. 곧 여기로 옮겨집니다.",
+      "bringHere": "여기로 가져오기",
+      "cloudOff": "자동 이어받기를 쓰려면 Topo Cloud에 로그인하세요. 그 전까지는 각 컴퓨터가 사본만 유지합니다.",
+      "changeFromHolder": "차례를 가진 {{host}}에서 컴퓨터를 변경하세요.",
+      "hostsFoot": "한 번에 한 컴퓨터만 작업합니다. 나머지는 최신 사본을 유지하고 아래 대기 시간보다 오래 사라지면 이어받습니다. 비밀과 계정은 각 컴퓨터에 남습니다.",
+      "takeoverAfter": "이어받기까지",
+      "hostsTitle": "컴퓨터",
+      "minutes": "{{count}}분",
+      "moveHere": "여기로 이동",
+      "liveOn": "{{host}}에 둠",
+      "platformMac": "macOS · iOS용 빌드",
+      "hasTurn": "차례 보유",
+      "backupReady": "백업, 이어받기 준비됨",
+      "backupOff": "백업, 꺼짐",
+      "backupCopying": "백업, 복사 중…"
     }
   },
   "plugins": {
