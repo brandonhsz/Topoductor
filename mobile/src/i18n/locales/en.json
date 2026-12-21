@@ -1217,6 +1217,7 @@
       "through": "Through {{desktop}}"
     },
     "projects": {
+      "working": "{{count}} working",
       "showFewer": "Show fewer",
       "showMore": "Show {{count}} more",
       "heading": "Projects"

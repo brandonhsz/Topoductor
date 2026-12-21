@@ -14,7 +14,11 @@ import { useResponsiveLayout } from '../../layout/responsive-layout'
 import { spacing } from '../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../theme/themed-styles'
 import { MobileAgentListRows, type AgentListRowHandlers } from '../../agents/MobileAgentListRows'
-import { countWorkingAgents, selectRecentFinishedAgents } from '../../agents/agent-list-rows'
+import {
+  countWorkingAgents,
+  selectRecentFinishedAgents,
+  selectWorkingAgents
+} from '../../agents/agent-list-rows'
 import { TransientToast, useTransientToast } from '../../components/feedback/TransientToast'
 import { MobileHomeSectionHeading } from '../MobileHomeSectionHeading'
 import type { HostCatalogEntry } from '../../host-catalog/host-profile'
@@ -29,12 +33,13 @@ import type { MobileHomeData } from '../use-mobile-home-data'
 import type { HomeWorkflowRun } from '../../workflows/use-home-workflow-runs'
 import { homeProjectGroups } from '../home-project-groups'
 import { MobileHomeProjects } from '../MobileHomeProjects'
+import { MobileHomeWorkingAgents } from '../MobileHomeWorkingAgents'
 import { isWorkflowRunAsking, MobileHomeYourTurn } from '../MobileHomeYourTurn'
 import { HOME_EASE_OUT } from './home-tabs'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 
-/** Home's first tab, Activity: «Your turn», every project with its workspaces, bots, then the computers and Tasks. */
+/** Home's first tab, Activity: each agent once, by what it asks of you («Your turn», Working, Recent), then projects, bots, computers and Tasks. */
 export function MobileHomeFeedTab(props: {
   data: MobileHomeData
   bottomInset: number
@@ -64,6 +69,7 @@ export function MobileHomeFeedTab(props: {
   const title = t('home.tabs.activity', 'Activity')
   const toast = useTransientToast()
   const working = useMemo(() => countWorkingAgents(data.agentList), [data.agentList])
+  const workingRows = useMemo(() => selectWorkingAgents(data.agentList), [data.agentList])
   const recent = useMemo(
     () => selectRecentFinishedAgents(data.agentList, RECENT_SHOWN),
     [data.agentList]
@@ -133,9 +139,10 @@ export function MobileHomeFeedTab(props: {
     worktreeInfo: data.worktreeInfo,
     catalogs: data.projectCatalogs
   })
-  // Before a computer's first read, Projects keeps room for the rows its stored counts expect.
-  const awaitingRows = projects.sections.length === 0 ? data.awaitedRows : 0
-  const hasProjects = projects.sections.length > 0 || awaitingRows > 0
+  // Before a computer's first read, Projects keeps its place when stored counts expect workspaces.
+  const awaitingProjects = projects.sections.length === 0 && data.awaitedRows > 0
+  const hasProjects = projects.sections.length > 0 || awaitingProjects
+  const hasWorking = workingRows.length > 0
   const hasRecent = recent.length > 0
   const hasBots = data.bots.rows.length > 0
   return (
@@ -175,16 +182,28 @@ export function MobileHomeFeedTab(props: {
               />
             </FeedSection>
           ) : null}
+          {hasWorking ? (
+            <FeedSection>
+              <MobileHomeWorkingAgents
+                rows={workingRows}
+                count={working}
+                hosts={data.sortedHosts}
+                handlers={props.agentHandlers}
+                first={!hasYourTurn}
+              />
+            </FeedSection>
+          ) : null}
           {hasRecent ? (
             <FeedSection>
               <MobileHomeSectionHeading
                 flush
                 title={t('home.activity.recent', 'Recent')}
-                first={!hasYourTurn}
+                first={!hasYourTurn && !hasWorking}
               />
               <MobileAgentListRows
                 rows={recent}
                 footer="workspace"
+                inlinePlace
                 nameDesktop={data.sortedHosts.length > 1}
                 hosts={data.sortedHosts}
                 handlers={props.agentHandlers}
@@ -195,9 +214,9 @@ export function MobileHomeFeedTab(props: {
             <FeedSection>
               <MobileHomeProjects
                 projects={projects}
-                awaitingRows={awaitingRows}
+                awaiting={awaitingProjects}
                 now={data.agentList.now}
-                first={!hasYourTurn && !hasRecent}
+                first={!hasYourTurn && !hasWorking && !hasRecent}
               />
             </FeedSection>
           ) : null}
@@ -207,14 +226,14 @@ export function MobileHomeFeedTab(props: {
                 rows={data.bots.rows}
                 onOpen={props.onOpenBot}
                 onSeeAll={props.onSeeAllBots}
-                first={!hasYourTurn && !hasRecent && !hasProjects}
+                first={!hasYourTurn && !hasWorking && !hasRecent && !hasProjects}
               />
             </FeedSection>
           ) : null}
           <FeedSection>
             <MobileHomeHostList
               autoConnectHostIds={data.autoConnectHostIds}
-              first={!hasYourTurn && !hasRecent && !hasProjects && !hasBots}
+              first={!hasYourTurn && !hasWorking && !hasRecent && !hasProjects && !hasBots}
               hostAttempts={data.hostAttempts}
               hostLastConnected={data.hostLastConnected}
               hostConnections={data.hostConnections}

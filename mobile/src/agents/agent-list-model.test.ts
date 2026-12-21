@@ -3,7 +3,12 @@ import type { AgentListStatus } from '../../../src/shared/agent-status/presentat
 import type { RuntimeWorktreeAgentRow } from '../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 import type { HomeAgentEntry } from '../worktree/catalog/home-worktree-info'
 import { buildAgentList, DEFAULT_AGENT_LIST_VIEW } from './agent-list-model'
-import { selectActiveAgents, selectAgentsNeedingYou } from './agent-list-rows'
+import {
+  selectActiveAgents,
+  selectAgentsNeedingYou,
+  selectRecentFinishedAgents,
+  selectWorkingAgents
+} from './agent-list-rows'
 import { computerProjectCatalog } from '../worktree/project-sections/computer-project-place'
 
 const NOW = 1_000_000
@@ -120,6 +125,40 @@ describe('buildAgentList Status grouping', () => {
       'worker-working',
       'working'
     ])
+  })
+})
+
+describe("Activity's sections", () => {
+  it('lists each agent once: a coordinator stands for its running workers', () => {
+    const agents = [
+      entry('asks', 'waiting'),
+      entry('asks-worker', 'working', 'asks'),
+      entry('lead', 'done', undefined, NOW + 1),
+      entry('lead-running', 'working', 'lead'),
+      entry('lead-blocked', 'blocked', 'lead'),
+      entry('lead-done', 'done', 'lead'),
+      entry('solo', 'monitoring'),
+      entry('finished', 'done'),
+      entry('failed', 'failed', undefined, NOW - 1)
+    ]
+    const input = {
+      hosts: [{ id: 'host' }],
+      hostStates: { host: 'connected' as const },
+      worktreeInfo: { host: { hostId: 'host', totalWorktrees: 1, activeCount: 1, agents } },
+      now: NOW
+    }
+    const pane = (row: { entry: HomeAgentEntry }) => row.entry.agent.paneKey
+    expect(selectWorkingAgents(input).map((row) => [pane(row), row.workers.map(pane)])).toEqual([
+      ['asks-worker', []],
+      ['solo', []],
+      ['lead', ['lead-running']]
+    ])
+    expect(selectAgentsNeedingYou(input).map(pane).sort()).toEqual(['asks', 'lead-blocked'])
+    expect(selectRecentFinishedAgents(input, 4).map(pane)).toEqual(['finished', 'failed'])
+    // Rows last seen before a drop claim no running work.
+    expect(
+      selectWorkingAgents({ ...input, hostStates: { host: 'disconnected' as const } })
+    ).toEqual([])
   })
 })
 
