@@ -4233,6 +4233,8 @@
         "notSetUp": "Não configurado",
         "manage": "Gerenciar",
         "setUp": "Configurar",
+        "saveFailed": "Não foi possível salvar as configurações do provedor. Tente novamente.",
+        "disconnectFailed": "Não foi possível desconectar o provedor. Tente novamente.",
         "cloudSandboxesConnect": "Sandboxes na nuvem:"
       },
       "env": {
@@ -4410,6 +4412,7 @@
           "disableTitle": "Reiniciar para restaurar o runtime padrão",
           "readyTitle": "Runtime Bun AOT pronto",
           "downloadTitle": "Baixando runtime Bun AOT",
+          "pausedTitle": "Runtime Bun AOT pausado",
           "disableDesc": "O Topo voltará para o runtime auxiliar padrão do Electron ao reiniciar.",
           "readyDesc": "Reinicie o Topo para iniciar os auxiliares em segundo plano com o runtime Bun AOT compilado.",
           "downloadDesc": "Baixando o binário auxiliar nativo Bun AOT para sua máquina. Você pode cancelar quando quiser para permanecer no runtime padrão."
@@ -4422,6 +4425,10 @@
         "later": "Reiniciar depois",
         "escapeHatch": "Cancelar e usar runtime padrão",
         "retry": "Tentar baixar novamente",
+        "bundledCopy": "Use o runtime nativo Bun AOT incluído para iniciar os processos auxiliares em segundo plano mais rapidamente e usar menos memória. Reinicie para aplicar. Desative para voltar ao Electron.",
+        "killSwitched": "Pausado temporariamente por uma política de segurança remota. O Topo usará o runtime padrão do Electron.",
+        "disabledAfterFailure": "Pausado automaticamente nesta versão após uma falha ao iniciar um processo auxiliar. Ative novamente para tentar de novo.",
+        "stayOnStandard": "Continuar com o runtime padrão",
         "kw": {
           "bun": "bun",
           "aot": "aot",
@@ -11148,6 +11155,10 @@
         },
         "BrowserTerminalLinkActionsSetting": {
           "plainClickLabel": "Clique simples",
+          "requireCmdClickForFilesLabel": "Exigir ⌘+clique para abrir arquivos",
+          "requireCtrlClickForFilesLabel": "Exigir Ctrl+clique para abrir arquivos",
+          "plainClickNoneWebLinkHintMac": "Os links da web no terminal também exigem ⌘+clique. Nos chats, os links da web continuam abrindo com um clique simples.",
+          "plainClickNoneWebLinkHintNonMac": "Os links da web no terminal também exigem Ctrl+clique. Nos chats, os links da web continuam abrindo com um clique simples.",
           "middleClickLabel": "Clique do meio",
           "middleClickDescription": "Escolha o que um clique da roda do mouse faz em uma URL detectada no terminal.",
           "middleClickAriaLabel": "Clique do meio"
@@ -26624,7 +26635,8 @@
           "botWorkActiveBlocker": "Trabalho do bot em andamento",
           "botWorkspaceSharedBlocker": "Necessário para um bot",
           "botStorageUnverifiedBlocker": "Estado do bot não verificado",
-          "openPrBlocker": "Pull request aberto"
+          "openPrBlocker": "Pull request aberto",
+          "wslStoppedBlocker": "Distribuição WSL indisponível"
         },
         "confirm": {
           "title_one": "Excluir {{count}} espaço de trabalho?",
@@ -26661,7 +26673,8 @@
           "uncommittedFiles_other": "{{count}} arquivos não confirmados",
           "uncommittedFiles_many": "{{count}} arquivos não confirmados",
           "couldntCheck": "Não foi possível verificar alterações",
-          "unreachableReconnectOnly": "Não é possível alcançar {{host}}. Reconecte para excluir."
+          "unreachableReconnectOnly": "Não é possível alcançar {{host}}. Reconecte para excluir.",
+          "wslStopped": "Não é possível verificar o estado do Git enquanto a distribuição WSL estiver indisponível."
         },
         "group": {
           "nothingLocal": "Nada local"
@@ -32372,7 +32385,6 @@
         "loading": "Carregando item…",
         "previous": "Item anterior",
         "next": "Próximo item",
-        "subWhere": "Item {{number}} · {{chat}}",
         "activity": "Atividade",
         "canceledNote": "Cancelado:",
         "doneNote": "Concluído:",
@@ -36243,5 +36255,9 @@
     "agentIcon": "Ícone do agente",
     "timestamp": "Horário da última atividade",
     "status": "Indicador de status"
+  },
+  "repoBaseRefPicker": {
+    "wslDistroStopped": "A distribuição WSL '{{distro}}' não está em execução.",
+    "startAndRetry": "Iniciar e tentar novamente"
   }
 }
