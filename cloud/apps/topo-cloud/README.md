@@ -13,6 +13,7 @@ queue ([Sources](#sources-github-slack-and-linear)).
 | --- | --- | --- |
 | `TURSO_DATABASE_URL` | production (required) | `libsql://<db>-<org>.turso.io`. Unset in development: `file:.data/topo-cloud.db`. |
 | `TURSO_AUTH_TOKEN` | production | Token from `turso db tokens create`. |
+| `TOPO_DATABASE_STANDBY_URL`, `TOPO_DATABASE_STANDBY_SECRET` | optional | The copy on Fly that serves while Turso is down ([apps/database-standby](../database-standby/README.md)). Set both, or neither for Turso alone. |
 | `TOPO_CLOUD_PUBLIC_URL` | production (recommended) | The public origin, e.g. `https://cloud.example.com`. It becomes the server sign-in links and the hosted code page's redirect URI. Without it the request's `Host` is used. |
 | `TOPO_CLOUD_AUTO_MIGRATE` | optional | `1` applies pending migrations on the first request in production too; `0` turns that off in development. |
 | `TOPO_CLOUD_SECRET_KEY` | required for webhooks and every source | 32 bytes in base64 or hex (`openssl rand -base64 32`). Seals webhook keys and signing secrets (AES-256-GCM). Unset or malformed: hello answers don't list `webhooks` and the webhook routes answer `503 webhooks_unavailable`. Changing it makes existing keys unrevealable and secrets unreadable. |
