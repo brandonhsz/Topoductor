@@ -39,7 +39,7 @@ export type CodexLoginSessionDependencies = {
   onAuthUrl: (url: string) => void
   /** Opens a WSL login's link on this computer; absent where Topo cannot open one. */
   openWslAuthUrl?: ((url: string) => void) | null
-  /** Runs `codex login --device-auth` on a Linux/macOS host for a person on another device. */
+  /** Runs `codex login --device-auth` for a person on another device. */
   deviceAuth?: { onPrompt: (prompt: { url: string; userCode: string }) => void }
 }
 

@@ -206,6 +206,7 @@ jobs:
           - **Apple Silicon (M1–M4):** \`topo-macos-arm64.dmg\`
           - **Intel:** \`topo-macos-x64.dmg\`
           - **Windows (x64):** \`topo-windows-setup.exe\` (added by a separate job, shortly after this release)
+          - **Windows (ARM64):** \`topo-windows-setup-arm64.exe\` (added by the same job)
 
           Also at https://get.topolabs.app/
 

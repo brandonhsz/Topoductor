@@ -58,7 +58,7 @@ export function buildWslCodexAppServerArgs(
 export function buildWslCodexLoginArgs(
   distro: string,
   linuxHomePath: string,
-  options: { topoOpensSignInLink?: boolean } = {}
+  options: { topoOpensSignInLink?: boolean; deviceAuth?: boolean } = {}
 ): string[] {
   const command = [
     buildCodexPathLookup(),
@@ -69,7 +69,7 @@ export function buildWslCodexLoginArgs(
     `export CODEX_HOME=${quotePosixShell(linuxHomePath)}`,
     // Avoid a second tab when Topo opens the link.
     ...(options.topoOpensSignInLink ? ['export BROWSER=true'] : []),
-    'exec "$resolved" login'
+    `exec "$resolved" login${options.deviceAuth ? ' --device-auth' : ''}`
   ].join('\n')
   return buildWslCodexShellArgs(distro, command)
 }

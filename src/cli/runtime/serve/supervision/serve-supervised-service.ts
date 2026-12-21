@@ -75,13 +75,9 @@ export type SupervisedAppImageUpdate = {
 export function getServeSuperviseValidationError(input: {
   supervise: boolean
   recipeJson: boolean
-  platform?: NodeJS.Platform
 }): string | null {
   if (!input.supervise) {
     return null
-  }
-  if ((input.platform ?? process.platform) === 'win32') {
-    return '--supervise is not supported on Windows yet. Run `topo serve` under your own service wrapper instead.'
   }
   if (input.recipeJson) {
     return '--recipe-json starts a detached server and returns; it cannot be combined with --supervise.'
@@ -216,6 +212,10 @@ export async function superviseServeService(options: SupervisedServeOptions): Pr
         break
       }
       if (evidence.kind === 'hold') {
+        if (evidence.reason === 'install-park' && options.park?.exitForInstall) {
+          log('[serve] Exiting so the installer can replace this Topo app.')
+          return 1
+        }
         const held = hold.current
         if (held?.reason !== evidence.reason) {
           hold.current = { reason: evidence.reason, since: now(), reportedStuck: false }

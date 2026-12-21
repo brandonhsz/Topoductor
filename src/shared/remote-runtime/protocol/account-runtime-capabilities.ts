@@ -34,7 +34,7 @@ export const USAGE_CREDENTIALS_RUNTIME_CAPABILITY = 'accounts.usage-credentials.
 export const HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY = 'accounts.host-sign-in.v1' as const
 // Why: older hosts drop an unknown accountId and would add a second account instead of re-authenticating.
 export const HOST_ACCOUNT_REAUTH_RUNTIME_CAPABILITY = 'accounts.host-sign-in-reauth.v1' as const
-// Why separate: the two above shipped before phones could call the sign-in; Windows hosts never advertise it.
+// Why separate: the two above shipped before phones could call the sign-in; Windows hosts on older Topo never advertise it.
 export const MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY =
   'accounts.mobile-host-sign-in.v1' as const
 

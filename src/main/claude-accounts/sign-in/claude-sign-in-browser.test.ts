@@ -4,7 +4,11 @@ import { mkdtempSync, readdirSync, rmSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { isClaudeLocalSignInLink, prepareClaudeSignInBrowser } from './claude-sign-in-browser'
+import {
+  isClaudeLocalSignInLink,
+  prepareClaudeSignInBrowser,
+  prepareSilentClaudeBrowser
+} from './claude-sign-in-browser'
 
 const LINK =
   'https://claude.com/cai/oauth/authorize?code=true&redirect_uri=http%3A%2F%2Flocalhost%3A5000%2Fcallback&state=s'
@@ -40,6 +44,20 @@ describe('prepareClaudeSignInBrowser', () => {
       expect(readdirSync(home)).toEqual([])
     }
   )
+})
+
+describe('prepareSilentClaudeBrowser', () => {
+  it('writes no helper on a Windows host, where BROWSER cannot be a script', async () => {
+    Object.defineProperty(process, 'platform', { value: 'win32' })
+    const home = folder()
+    const browser = await prepareSilentClaudeBrowser({
+      windowsPath: home,
+      linuxPath: null,
+      wslDistro: null
+    })
+    expect(browser.path).toMatch(/\\System32\\choice\.exe$/i)
+    expect(readdirSync(home)).toEqual([])
+  })
 })
 
 describe('isClaudeLocalSignInLink', () => {

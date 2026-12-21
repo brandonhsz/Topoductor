@@ -1,7 +1,6 @@
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { getRendererAppPlatform } from '@/app-shell/platform/renderer-app-platform'
-import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
+import { unreadAppIconBadgeTarget } from '@/app-shell/platform/unread-app-icon-badge-support'
 import type { SettingsSearchEntry } from '../search/settings-search'
 import { translateSearchKeyword } from '../search/settings-search-keywords'
 import { createHiddenWorkspacesSearchEntry } from './hidden-workspaces-search'
@@ -171,6 +170,24 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
   }
 ])
 
+const getTaskbarBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
+  {
+    title: translate(
+      'settings.notifications.dockUnreadBadge.taskbarLabel',
+      'Unread count on taskbar icon'
+    ),
+    description: translate(
+      'settings.notifications.dockUnreadBadge.description',
+      'Count workspaces with unread activity. Off by default.'
+    ),
+    keywords: [
+      ...translateSearchKeyword('auto.components.settings.notifications.search.taskbar', 'taskbar'),
+      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.badge', 'badge'),
+      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.unread', 'unread')
+    ]
+  }
+])
+
 const getDockBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
     title: translate('settings.notifications.dockUnreadBadge.label', 'Unread count on Dock icon'),
@@ -187,8 +204,10 @@ const getDockBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => 
 ])
 
 export function getLocalNotificationsPaneSearchEntries(): SettingsSearchEntry[] {
-  // Only the macOS desktop app shows the Dock row.
-  return getRendererAppPlatform() === 'darwin' && !isWebClientLocation()
-    ? [...getLocalNotificationsCatalog(), ...getDockBadgeCatalog()]
-    : getLocalNotificationsCatalog()
+  const target = unreadAppIconBadgeTarget()
+  return [
+    ...getLocalNotificationsCatalog(),
+    ...(target === 'dock' ? getDockBadgeCatalog() : []),
+    ...(target === 'taskbar' ? getTaskbarBadgeCatalog() : [])
+  ]
 }

@@ -59,7 +59,9 @@ export function runClaudeCommandProcess(
       configDir.linuxPath === null &&
       configDir.wslDistro === null &&
       args[0] === 'auth' &&
-      args[1] === 'login'
+      args[1] === 'login' &&
+      // A login relayed to another device answers over pipes, which a console window cannot give.
+      !options?.onStdin
     // WSL launches never need the host binary, so resolve it lazily.
     let cachedHostClaudeCommand: string | null = null
     const hostClaudeCommand = (): string => {
@@ -106,12 +108,7 @@ export function runClaudeCommandProcess(
       rejectPromise(new Error('Claude command failed to open output streams.'))
       return
     }
-    const completesOnExit =
-      process.platform === 'win32' &&
-      configDir.linuxPath === null &&
-      configDir.wslDistro === null &&
-      args[0] === 'auth' &&
-      args[1] === 'login'
+    const completesOnExit = isWindowsHostInteractiveLogin
     const completionEvent = completesOnExit ? 'exit' : 'close'
     let settled = false
     let output = ''

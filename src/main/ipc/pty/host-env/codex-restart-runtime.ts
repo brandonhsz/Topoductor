@@ -34,7 +34,7 @@ export function armRuntimeCodexAccountRestart(
   }
 }
 
-/** Windows keeps the old account: moving its shared history needs the writer-lock proof. */
+/** Windows moves shared history only with the writer-lock proof, taken before the stop. */
 export const canMoveReplacementCodexAccount = (): boolean => process.platform !== 'win32'
 export const takeRuntimeCodexAccountRestart = (paneKey: string | undefined) => {
   const entry = paneKey ? pendingRuntimeCodexAccountRestarts.get(paneKey) : undefined

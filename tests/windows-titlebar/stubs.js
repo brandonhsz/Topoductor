@@ -23,6 +23,7 @@ export {
   empty as TopoShellTopBar,
   empty as ActivityTitlebarControls,
   empty as isWebClientLocation,
+  empty as unreadAppIconBadgeTarget,
   empty as isManagedAuthBlocked,
   empty as useAppSessionPersistence,
   empty as useAppShellServices,
