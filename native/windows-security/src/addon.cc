@@ -690,6 +690,7 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   exports.Set("requestUserConsentAsync", Napi::Function::New(env, RequestUserConsentAsync));
   exports.Set("requestWindowsPasswordAsync",
               Napi::Function::New(env, RequestWindowsPasswordAsync));
+  exports.Set("isCurrentLocalAccount", Napi::Function::New(env, IsCurrentLocalAccountJs));
   return exports;
 }
 

@@ -602,7 +602,7 @@ function loadNativeModule(moduleName) {
   }
   if (moduleName === '@topo/windows-security') {
     const security = projectRequire(moduleName)
-    if (!security.currentUserSid() || !security.hasNativeExport('tcpClientOwnerReadsIpv6') || !security.hasNativeExport('compareAndWriteGenericCredential') || !security.hasNativeExport('dpapiUnprotectData') || !security.hasNativeExport('requestWindowsPasswordAsync')) throw new Error('stale build without the newest export; rebuild it')
+    if (!security.currentUserSid() || !security.hasNativeExport('tcpClientOwnerReadsIpv6') || !security.hasNativeExport('compareAndWriteGenericCredential') || !security.hasNativeExport('dpapiUnprotectData') || !security.hasNativeExport('isCurrentLocalAccount')) throw new Error('stale build without the newest export; rebuild it')
     return
   }
   if (moduleName === 'node-pty') {

@@ -155,6 +155,12 @@ export declare function requestWindowsPasswordAsync(
   previousError: number
 ): Promise<number>
 
+/**
+ * Whether `account` is the signed-in user and has a password only on this PC (no Microsoft or
+ * domain account): the only case where the prompt may accept a blank password.
+ */
+export declare function isCurrentLocalAccount(account: string): boolean
+
 /** Whether the resolved binary exports `name`; loads it, but calls nothing else. */
 export declare function hasNativeExport(name: string): boolean
 

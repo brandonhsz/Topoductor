@@ -355,7 +355,7 @@ function loadNativeModule(moduleName) {
       !security.hasNativeExport('tcpClientOwnerReadsIpv6') ||
       !security.hasNativeExport('compareAndWriteGenericCredential') ||
       !security.hasNativeExport('dpapiUnprotectData') ||
-      !security.hasNativeExport('requestWindowsPasswordAsync')
+      !security.hasNativeExport('isCurrentLocalAccount')
     ) {
       throw new Error('stale build without the newest export; rebuild it')
     }

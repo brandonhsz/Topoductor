@@ -7,6 +7,7 @@
 #include <windows.h>
 
 #define SECURITY_WIN32
+#include <lm.h>
 #include <ntsecapi.h>
 #include <process.h>
 #include <security.h>
@@ -50,20 +51,44 @@ PSID CurrentUserSid(std::vector<unsigned char>* storage) {
   return sid;
 }
 
-bool IsCurrentLocalAccount(const std::wstring& account) {
+// Whether `account` names the user this process runs as, and that user's password lives only on this
+// PC: a Microsoft account linked to a local user has the same SID and domain. Unknown means no.
+bool IsCurrentLocalAccount(std::wstring account) {
+  wchar_t computer[MAX_COMPUTERNAME_LENGTH + 1];
+  DWORD computerSize = ARRAYSIZE(computer);
+  if (!GetComputerNameW(computer, &computerSize)) {
+    return false;
+  }
+  // LookupAccountNameW does not resolve the `.\\user` form people type.
+  if (account.rfind(L".\\", 0) == 0) {
+    account.replace(0, 1, computer);
+  }
   std::vector<unsigned char> storage;
   PSID current = CurrentUserSid(&storage);
   unsigned char sid[SECURITY_MAX_SID_SIZE];
   DWORD sidSize = sizeof(sid);
+  wchar_t name[UNLEN + 1];
+  DWORD nameSize = ARRAYSIZE(name);
   wchar_t domain[256];
   DWORD domainSize = ARRAYSIZE(domain);
   SID_NAME_USE use = SidTypeUnknown;
-  wchar_t computer[MAX_COMPUTERNAME_LENGTH + 1];
-  DWORD computerSize = ARRAYSIZE(computer);
-  return current != nullptr &&
-         LookupAccountNameW(nullptr, account.c_str(), sid, &sidSize, domain, &domainSize, &use) &&
-         EqualSid(sid, current) && GetComputerNameW(computer, &computerSize) &&
-         _wcsicmp(domain, computer) == 0;
+  if (current == nullptr ||
+      !LookupAccountNameW(nullptr, account.c_str(), sid, &sidSize, domain, &domainSize, &use) ||
+      !EqualSid(sid, current) || _wcsicmp(domain, computer) != 0) {
+    return false;
+  }
+  domainSize = ARRAYSIZE(domain);
+  if (!LookupAccountSidW(nullptr, current, name, &nameSize, domain, &domainSize, &use)) {
+    return false;
+  }
+  USER_INFO_24* identity = nullptr;
+  const bool localOnly =
+      NetUserGetInfo(nullptr, name, 24, reinterpret_cast<LPBYTE*>(&identity)) == NERR_Success &&
+      identity != nullptr && !identity->usri24_internet_identity;
+  if (identity != nullptr) {
+    NetApiBufferFree(identity);
+  }
+  return localOnly;
 }
 
 // Whether the user submitted an empty password for this local account.
@@ -218,4 +243,17 @@ Napi::Value RequestWindowsPasswordAsync(const Napi::CallbackInfo& info) {
   }
   CloseHandle(reinterpret_cast<HANDLE>(thread));
   return deferred.Promise();
+}
+
+// isCurrentLocalAccount(account) -> boolean
+Napi::Value IsCurrentLocalAccountJs(const Napi::CallbackInfo& info) {
+  auto env = info.Env();
+  if (info.Length() < 1 || !info[0].IsString()) {
+    Napi::TypeError::New(env, "isCurrentLocalAccount(account) expected")
+        .ThrowAsJavaScriptException();
+    return env.Undefined();
+  }
+  const std::u16string account = info[0].As<Napi::String>().Utf16Value();
+  return Napi::Boolean::New(
+      env, IsCurrentLocalAccount(std::wstring(account.begin(), account.end())));
 }

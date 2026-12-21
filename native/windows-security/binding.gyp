@@ -3,7 +3,7 @@
     {
       "target_name": "topo_windows_security",
       "sources": ["src/addon.cc", "src/connection-owner.cc", "src/isolated-spawn.cc", "src/user-consent.cc", "src/windows-password.cc"],
-      "libraries": ["advapi32.lib", "credui.lib", "crypt32.lib", "delayimp.lib", "iphlpapi.lib", "ole32.lib", "runtimeobject.lib", "secur32.lib", "ws2_32.lib"],
+      "libraries": ["advapi32.lib", "credui.lib", "crypt32.lib", "delayimp.lib", "iphlpapi.lib", "netapi32.lib", "ole32.lib", "runtimeobject.lib", "secur32.lib", "ws2_32.lib"],
       "include_dirs": ["<!(node -p \"require('node-addon-api').include_dir\")"],
       # Why swallow: an async completion that lands while a worker thread's env tears down cannot
       # throw, and node-addon-api would otherwise napi_fatal_error the whole process (#56967).
@@ -16,8 +16,8 @@
       ],
       "msvs_settings": {
         "VCCLCompilerTool": { "ExceptionHandling": 0 },
-        # Only the password prompt needs it, and topod loads this addon on servers that may lack it.
-        "VCLinkerTool": { "DelayLoadDLLs": ["credui.dll"] }
+        # Only the password prompt needs these, and topod loads this addon on servers that may lack it.
+        "VCLinkerTool": { "DelayLoadDLLs": ["credui.dll", "netapi32.dll"] }
       },
       "conditions": [
         ["OS!='win'", { "sources": [] , "type": "none" }]

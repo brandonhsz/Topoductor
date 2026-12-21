@@ -154,6 +154,17 @@ it('counts wrong Windows passwords across cancelled prompts', async () => {
   expect(mocks.password).toHaveBeenCalledTimes(4)
 })
 
+it('keeps every attempt when Windows could not check the password', async () => {
+  mocks.availability.mockResolvedValue(1)
+  mocks.password.mockResolvedValue(1311)
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    await expect(reauth.confirmBrowserPasswordOwner('show a saved password')).resolves.toBe(false)
+  }
+
+  mocks.password.mockResolvedValue(0)
+  await expect(reauth.confirmBrowserPasswordOwner('show a saved password')).resolves.toBe(true)
+})
+
 it('refuses a second request while the Windows password dialog is open', async () => {
   mocks.availability.mockResolvedValue(1)
   const dialog = Promise.withResolvers<number>()

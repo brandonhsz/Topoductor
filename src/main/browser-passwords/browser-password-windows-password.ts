@@ -56,12 +56,13 @@ async function promptUntilVerified(message: string): Promise<boolean> {
     if (result === ERROR_CANCELLED) {
       return false
     }
-    failures += 1
-    lastFailureAt = Date.now()
+    // Offline or a lost window is not a wrong password, so it must not use up the attempts.
     if (result !== ERROR_LOGON_FAILURE) {
       console.error('[browser-passwords] Windows password check failed with Win32 error', result)
       return false
     }
+    failures += 1
+    lastFailureAt = Date.now()
     previousError = result
   }
   return false
