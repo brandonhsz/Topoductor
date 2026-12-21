@@ -231,7 +231,10 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/native-chat/checkpoints/git-checkpoint-blocking-ancestor.test.ts',
   'src/main/native-chat/checkpoints/git-checkpoint-restore-preflight.test.ts',
   'src/main/managed-server/install/remote-windows-script-file.windows.test.ts',
-  'src/main/plugins/workers/plugin-host-entry.test.ts'
+  'src/main/plugins/workers/plugin-host-entry.test.ts',
+  'src/main/ssh/system-transport/system-ssh-askpass-answer-memory.test.ts',
+  'src/main/ssh/system-transport/system-ssh-askpass.test.ts',
+  'src/main/ssh/system-transport/system-ssh-askpass.win32.test.ts'
 ]
 
 const WINDOWS_BOUNDARY_PREFIXES = [
@@ -287,7 +290,17 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   'src/main/power/windows-power-request',
   'src/main/runtime/files/watch/windows-file-watch',
   'src/main/runtime/rpc/server/pairing/',
+  'src/main/ipc/ssh/ssh-passphrase',
   'src/main/ssh/remote-exec/ssh-remote-powershell',
+  'src/main/ssh/connection/ssh-connection-system-transport',
+  'src/main/ssh/system-transport/file-transfer/system-ssh-sftp-',
+  'src/main/ssh/system-transport/forwarding/system-ssh-loopback-route-admission',
+  'src/main/ssh/system-transport/system-ssh-args',
+  'src/main/ssh/system-transport/system-ssh-askpass',
+  'src/main/ssh/system-transport/system-ssh-command',
+  'src/main/ssh/system-transport/system-ssh-login-process',
+  'src/main/ssh/system-transport/system-ssh-termination',
+  'src/main/ssh/system-transport/windows-askpass-program-env',
   'src/main/windows/',
   'src/shared/agent-launch/startup/setup-agent-sequencing',
   'src/shared/agent-session/lifecycle/launch/agent-session-setup-commands',

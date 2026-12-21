@@ -14,6 +14,7 @@ import {
   type SystemSshBuildArgsOptions
 } from '../system-ssh-args'
 import { spawnSystemSshCommand } from '../system-ssh-command'
+import { spawnSystemSshProcess } from '../system-ssh-login-process'
 import { terminateSystemSsh } from '../system-ssh-termination'
 import {
   isWindowsRemoteHost,
@@ -76,14 +77,10 @@ export async function uploadDirectoryViaSystemSsh(
     windowsHide: true
   })
   const remoteCommand = `mkdir -p ${quotePosixShell(remoteDir)} && tar -xzf - -C ${quotePosixShell(remoteDir)}`
-  const sshExtract = spawn(
+  const sshExtract = spawnSystemSshProcess(
     sshPath,
     [...buildSshArgs(target, options), wrapRemoteCommandForPosixShell(remoteCommand)],
-    {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true,
-      ...(options?.env ? { env: { ...process.env, ...options.env } } : {})
-    }
+    options?.env
   )
 
   let tarResult: ProcessResult | null = null

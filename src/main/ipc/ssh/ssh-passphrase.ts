@@ -13,7 +13,8 @@ export function requestCredential(
   kind: SshCredentialKind,
   detail: string,
   echo?: boolean,
-  signal?: AbortSignal
+  signal?: AbortSignal,
+  askerGone?: AbortSignal
 ): Promise<string | null> {
   const requestId = randomUUID()
   const { promise, resolve } = Promise.withResolvers<string | null>()
@@ -24,6 +25,7 @@ export function requestCredential(
     }
     clearTimeout(timer)
     signal?.removeEventListener('abort', onAbort)
+    askerGone?.removeEventListener('abort', onAbort)
     sshDesktopHost().publish('ssh:credential-resolved', { requestId })
     resolve(value)
   }
@@ -48,11 +50,12 @@ export function requestCredential(
     resolve: (value) => (value === null ? decline() : finish(value)),
     close: () => finish(null)
   })
-  if (signal?.aborted) {
+  if (signal?.aborted || askerGone?.aborted) {
     finish(null)
     return promise
   }
   signal?.addEventListener('abort', onAbort, { once: true })
+  askerGone?.addEventListener('abort', onAbort, { once: true })
 
   if (
     !sshDesktopHost().publish('ssh:credential-request', { requestId, targetId, kind, detail, echo })

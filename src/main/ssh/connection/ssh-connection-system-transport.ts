@@ -1,5 +1,6 @@
 import { getTopoControlSocketPath } from '../system-transport/system-ssh-args'
 import { createSystemSshAskpassBridge } from '../system-transport/system-ssh-askpass'
+import { mayRememberAskpassAnswers } from '../system-transport/system-ssh-askpass-answer-memory'
 import {
   shouldUseSystemSshLoopbackRoute,
   startSystemSshLoopbackRoute
@@ -23,7 +24,8 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
     kind: SshCredentialKind,
     detail: string,
     connectGeneration: number,
-    echo?: boolean
+    echo?: boolean,
+    askerGone?: AbortSignal
   ): Promise<string | null | undefined> {
     if (!this.isCurrentConnectAttempt(connectGeneration)) {
       return undefined
@@ -35,7 +37,8 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
         kind,
         detail,
         echo,
-        this.credentialAbortController.signal
+        this.credentialAbortController.signal,
+        ...(askerGone ? [askerGone] : [])
       )
     } finally {
       this.openCredentialPrompts -= 1
@@ -123,8 +126,12 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
       !gssapiOnly && this.callbacks.onCredentialRequest
         ? await createSystemSshAskpassBridge({
             fallbackHostDetail: this.target.host || this.target.label,
-            requestCredential: (kind, detail, echo) =>
-              this.requestCredential(kind, detail, connectGeneration, echo)
+            requestCredential: (kind, detail, echo, askerGone) =>
+              this.requestCredential(kind, detail, connectGeneration, echo, askerGone),
+            rememberAnswers: await mayRememberAskpassAnswers(
+              this.target,
+              this.getSystemSshBuildArgsOptions()
+            )
           }).catch((err: unknown) => {
             console.warn('[ssh] Failed to start SSH_ASKPASS bridge:', err)
             return null

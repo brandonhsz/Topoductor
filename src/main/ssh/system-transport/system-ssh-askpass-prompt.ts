@@ -20,11 +20,6 @@ const PASSWORD_TARGET_PATTERN = /^(.+?)'s password\s*:?$/i
 const PASSWORD_GENERIC_PATTERN = /\bpassword\s*:?\s*$/i
 const PRESENCE_NOTICE_PATTERN = /^confirm user presence for key\b/i
 
-/** POSIX sh `exec ... "$@"` avoids shell expansion; Windows batch hops would expose server-controlled prompts to cmd.exe parsing. */
-export function supportsSystemSshAskpass(platform: NodeJS.Platform = process.platform): boolean {
-  return platform !== 'win32'
-}
-
 /** Route OpenSSH askpass prompts: refuse host-key confirms, pass presence notices, and classify secrets. */
 export function classifySystemSshAskpassPrompt(
   prompt: string,
@@ -104,6 +99,7 @@ socket.on('data', (chunk) => {
 socket.on('close', fail)
 `
 
+/** `exec ... "$@"` avoids shell expansion; Windows uses the native launcher, as a batch hop would let cmd.exe parse the prompt. */
 export const POSIX_ASKPASS_WRAPPER = [
   '#!/bin/sh',
   'unset BUN_BE_BUN BUN_OPTIONS NODE_OPTIONS',

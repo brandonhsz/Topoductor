@@ -23,8 +23,11 @@ const SERVER_CONFIG_FILENAME: &str = "topo-launcher.cfg";
 
 #[cfg(windows)]
 mod administrator_status;
+mod ssh_askpass;
 
 fn main() {
+    // First, so a server's prompt is never read as one of this binary's own flags.
+    ssh_askpass::run_if_requested();
     #[cfg(windows)]
     administrator_status::run_if_requested();
     let launcher = match env::current_exe() {

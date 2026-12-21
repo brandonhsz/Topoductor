@@ -266,7 +266,7 @@ async function agentMayHoldSecurityKey(
   }
 }
 
-async function readEffectiveSshConfig(
+export async function readEffectiveSshConfig(
   sshPath: string,
   args: string[]
 ): Promise<Map<string, string[]> | null> {
