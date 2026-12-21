@@ -64,7 +64,8 @@ if (runtime === 'node') {
   ensureNodeRuntime()
 } else if (runtime === 'electron') {
   ensureElectronRuntime()
-  if (process.platform === 'darwin') {
+  // Packaging excludes out/native and builds both addons directly into the app's Resources.
+  if (process.platform === 'darwin' && process.env.TOPO_REUSE_PREPARED_NATIVE_RUNTIME !== '1') {
     ensureMacNativeAddon('macos-menu-dead-key', 'menu-dead-key.m', 'topo_menu_dead_key.node')
     ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'topo_history_swipe.node')
   }

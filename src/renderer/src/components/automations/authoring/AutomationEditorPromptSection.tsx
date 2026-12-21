@@ -10,6 +10,7 @@ import { AutomationEditorPromptEditor } from './AutomationEditorPromptEditor'
 import { AutomationWorkflowStepsEditor } from '../AutomationWorkflowStepsEditor'
 
 type AutomationEditorPromptSectionProps = {
+  promptRef: React.Ref<{ focus: () => void }>
   invalid: boolean
   draft: AutomationDraft
   onDraftChange: (updater: (current: AutomationDraft) => AutomationDraft) => void
@@ -17,6 +18,7 @@ type AutomationEditorPromptSectionProps = {
 }
 
 export function AutomationEditorPromptSection({
+  promptRef,
   invalid,
   draft,
   onDraftChange,
@@ -88,6 +90,7 @@ export function AutomationEditorPromptSection({
           : t('auto.components.automations.AutomationEditorDialog.058c23cb3f', 'Prompt')}
       </div>
       <AutomationEditorPromptEditor
+        promptRef={promptRef}
         {...promptError.props}
         value={draft.prompt}
         placeholder={t(

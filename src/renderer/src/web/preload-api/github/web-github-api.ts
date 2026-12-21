@@ -31,7 +31,8 @@ export function createGitHubApi(): WebGitHubApi {
         'repo.listGitHubRepos',
         args ?? {}
       ).catch(() => ({ ok: false, reason: 'unsupported' }) as const),
-    repoSlug: (args) => route<WebGitHubResult<'repoSlug'>>(GITHUB_WEB_RPC_METHODS.repoSlug, args),
+    repoSlug: ({ wakeWslDistro: _wake, ...args }) =>
+      route<WebGitHubResult<'repoSlug'>>(GITHUB_WEB_RPC_METHODS.repoSlug, args),
     repoUpstream: (args) =>
       route<WebGitHubResult<'repoUpstream'>>(GITHUB_WEB_RPC_METHODS.repoUpstream, args),
     prForBranch: ({ wakeWslDistro: _wake, ...args }) =>
@@ -97,11 +98,11 @@ export function createGitHubApi(): WebGitHubApi {
     // The host gates its own WSL reads; the wake hint is for local IPC only.
     prChecks: ({ wakeWslDistro: _wake, ...args }) =>
       route<WebGitHubResult<'prChecks'>>(GITHUB_WEB_RPC_METHODS.prChecks, args),
-    prCheckDetails: (args) =>
+    prCheckDetails: ({ wakeWslDistro: _wake, ...args }) =>
       route<WebGitHubResult<'prCheckDetails'>>(GITHUB_WEB_RPC_METHODS.prCheckDetails, args),
     rerunPRChecks: (args) =>
       route<WebGitHubResult<'rerunPRChecks'>>(GITHUB_WEB_RPC_METHODS.rerunPRChecks, args),
-    prComments: (args) =>
+    prComments: ({ wakeWslDistro: _wake, ...args }) =>
       route<WebGitHubResult<'prComments'>>(GITHUB_WEB_RPC_METHODS.prComments, args),
     setPRCommentReaction: (args) =>
       route<WebGitHubResult<'setPRCommentReaction'>>(

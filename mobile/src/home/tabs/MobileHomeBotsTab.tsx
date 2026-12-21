@@ -37,6 +37,7 @@ import {
   homeBotsFilterCount,
   MobileHomeBotsBottomBar
 } from './MobileHomeBotsBottomBar'
+import { homeBotFolders } from '../bots/home-bot-folders'
 import { MobileHomeTabEmpty } from './MobileHomeTabEmpty'
 import { MobileHomeTabHeader, useMobileHomeTabTitle } from './MobileHomeTabHeader'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
@@ -155,9 +156,11 @@ export function MobileHomeBotsTab(props: {
   )
   const { rows } = data.bots
   const listedRows = useWhileActive(rows, props.active)
+  const folderSource = useWhileActive(data.bots.folderSource, props.active)
+  const folders = useMemo(() => homeBotFolders(folderSource), [folderSource])
   const shown = useMemo(
-    () => filterHomeBotRows(listedRows, query, filter),
-    [listedRows, query, filter]
+    () => filterHomeBotRows(listedRows, query, filter, folders),
+    [listedRows, query, filter, folders]
   )
   const searchable = props.active && rows.length > 0
   // Without its bar (no bots, or another tab), the tab covers nothing above the tab bar.
@@ -322,8 +325,9 @@ export function MobileHomeBotsTab(props: {
             <MobileHomeBotList
               rows={shown}
               listedRows={listedRows}
+              folders={folders}
+              query={query}
               narrowed={narrowed}
-              computers={data.bots.computers}
               onOpen={props.onOpenBot}
             />
             {narrowed ? null : (
