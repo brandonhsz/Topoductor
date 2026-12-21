@@ -5,7 +5,7 @@ import {
   CLAUDE_SIGN_IN_FAILED_MESSAGE,
   canCopyClaudeSignInLink
 } from '../../../shared/agent-accounts/claude/claude-sign-in-link'
-import { getSystem32ExePath } from '../../windows/windows-command-paths'
+import { windowsSystem32Binary } from '@topo/process-host/windows-system-binary'
 import type { ClaudeCommandConfig } from './claude-command-process'
 
 const HELPER_NAME = '.topo-sign-in-browser'
@@ -76,7 +76,7 @@ export async function prepareSilentClaudeBrowser(
 ): Promise<Pick<ClaudeSignInBrowser, 'path' | 'dispose'>> {
   if (process.platform === 'win32' && folder.wslDistro === null) {
     // Claude runs BROWSER without a shell here; choice.exe rejects the link and exits at once.
-    return { path: getSystem32ExePath('choice.exe'), dispose: async () => {} }
+    return { path: windowsSystem32Binary('choice.exe'), dispose: async () => {} }
   }
   return prepareClaudeSignInBrowser(folder)
 }

@@ -127,6 +127,10 @@ export function classifyPackedBackendLazyChunk(id: string): string {
   if (/\/src\/(?:main|shared)\/mcp-servers\//.test(normalized)) {
     return `${PACKED_BACKEND_LAZY_CHUNK_PREFIX}agents`
   }
+  // Google and GitHub sign-in read this; in agents it makes GitHub PR refresh load agents.
+  if (normalized.includes('/src/shared/agent-accounts/host-account-sign-in-types')) {
+    return `${PACKED_BACKEND_LAZY_CHUNK_PREFIX}integrations`
+  }
   // Worker output reads need only the provider transcript decoders; in bots they would also load every bot module.
   if (normalized.includes('/src/main/runtime/orchestration/workers/transcripts/')) {
     return `${PACKED_BACKEND_LAZY_CHUNK_PREFIX}agents`
