@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { useAppStore } from '@/store'
 import type { AppState } from '@/store/types'
-import { subscribeAppStoreKeys, type AppStoreKey } from '@/store/use-app-store-keys'
+import { subscribeAppStoreKeys } from '@/store/use-app-store-keys'
 import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { LineageChildRef } from '../../../../../../shared/sidebar-list/row-types'
 import type { WorktreeStatus } from '../../../../../../shared/worktree/row-display/worktree-status-rollup'
@@ -30,27 +30,28 @@ export function readAggregateStatusSliceInputs(state: AppState): readonly unknow
 }
 
 // Every field readAggregateStatusSliceInputs reads; a status can change only when one of them does.
-const STATUS_INPUT_KEYS: readonly AppStoreKey[] = [
-  'agentStatusByPaneKey',
-  'agentStatusEpoch',
-  'tabsByWorktree',
-  'browserTabsByWorktree',
-  'unifiedTabsByWorktree',
-  'structuredChatSleptAtByPaneKey',
-  'ptyIdsByTabId',
-  'runtimePaneTitlesByTabId',
-  'terminalLayoutsByTabId',
-  'paneForegroundAgentByPaneKey',
-  'wslHostStatuses',
-  'repos',
-  'worktreesByRepo',
-  'migrationUnsupportedByPtyId',
-  'runtimeAgentOrchestrationByPaneKey',
-  'runtimeEnvironments'
-]
-
 const subscribeToStatusInputs = (listener: () => void): (() => void) =>
-  subscribeAppStoreKeys(STATUS_INPUT_KEYS, listener)
+  subscribeAppStoreKeys(
+    [
+      'agentStatusByPaneKey',
+      'agentStatusEpoch',
+      'tabsByWorktree',
+      'browserTabsByWorktree',
+      'unifiedTabsByWorktree',
+      'structuredChatSleptAtByPaneKey',
+      'ptyIdsByTabId',
+      'runtimePaneTitlesByTabId',
+      'terminalLayoutsByTabId',
+      'paneForegroundAgentByPaneKey',
+      'wslHostStatuses',
+      'repos',
+      'worktreesByRepo',
+      'migrationUnsupportedByPtyId',
+      'runtimeAgentOrchestrationByPaneKey',
+      'runtimeEnvironments'
+    ],
+    listener
+  )
 
 /** Reads a status-match selector, re-rendering only when its stable set changes. */
 export function useWorktreeStatusMatches(
