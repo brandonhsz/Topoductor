@@ -18,7 +18,7 @@ import { botOfHomeWorkspace } from '../../shared/bots/bot-homes'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { botTurns } from '../bots/bot-automation-sessions'
 import { receivedRef } from '../code-handoff/received-code'
-import { snapshotWorktree } from '../code-handoff/worktree-snapshot'
+import { snapshotWorktree } from '../../shared/code-handoff/worktree-snapshot'
 import type { BotMirrorActivity } from './bot-mirror-copy'
 import type { BotMirrorCode } from './bot-mirror-sender'
 

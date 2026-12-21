@@ -13,7 +13,7 @@ import {
   listSnapshotHistory,
   snapshotWorktree,
   withSnapshotBundle
-} from '../../main/code-handoff/worktree-snapshot'
+} from '../../shared/code-handoff/worktree-snapshot'
 
 let root: string
 let sender: string

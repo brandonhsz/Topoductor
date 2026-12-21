@@ -7,7 +7,7 @@ import {
   CodeHandoffBegunSchema,
   CodeHandoffReceivedSchema,
   type CodeHandoffReceived
-} from '../../shared/code-handoff/code-handoff-contract'
+} from './code-handoff-contract'
 import {
   CodeSnapshotError,
   listSnapshotHistory,

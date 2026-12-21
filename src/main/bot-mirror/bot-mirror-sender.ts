@@ -7,7 +7,7 @@ import {
   BOT_MIRROR_METHODS,
   BotMirrorOfferAnswerSchema
 } from '../../shared/bot-mirror/bot-mirror-contract'
-import type { WorktreeSnapshot } from '../code-handoff/worktree-snapshot'
+import type { WorktreeSnapshot } from '../../shared/code-handoff/worktree-snapshot'
 import { buildBotMirrorCopy, type BotMirrorActivity, type BotMirrorCopy } from './bot-mirror-copy'
 import type { BotMirrorRecord, BotMirrorRecords } from './bot-mirror-records'
 

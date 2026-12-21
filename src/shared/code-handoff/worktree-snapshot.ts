@@ -8,7 +8,7 @@ import { runProcess } from '@topo/process-host'
 import {
   CODE_HANDOFF_MAX_BUNDLE_BYTES,
   CODE_HANDOFF_MAX_KNOWN_CANDIDATES
-} from '../../shared/code-handoff/code-handoff-contract'
+} from './code-handoff-contract'
 
 const GIT_TIMEOUT_MS = 10 * 60_000
 

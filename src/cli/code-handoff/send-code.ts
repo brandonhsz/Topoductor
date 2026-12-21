@@ -16,8 +16,8 @@ import { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { localSuccess } from '../output/local-success'
 import { resolveCurrentWorktreeSelector } from '../workspace-selection/workspace-selector'
-import { sendSnapshot } from '../../main/code-handoff/code-send'
-import { CodeSnapshotError, snapshotWorktree } from '../../main/code-handoff/worktree-snapshot'
+import { sendSnapshot } from '../../shared/code-handoff/code-send'
+import { CodeSnapshotError, snapshotWorktree } from '../../shared/code-handoff/worktree-snapshot'
 
 type SentCode = CodeHandoffReceived & {
   server: string

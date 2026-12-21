@@ -3,7 +3,7 @@ import {
   selectMatchingServerRepo
 } from '../../shared/repository/server-repo-match'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
-import { sendSnapshot } from '../code-handoff/code-send'
+import { sendSnapshot } from '../../shared/code-handoff/code-send'
 import type { BotMirrorCode } from './bot-mirror-sender'
 
 type HostCall = (
