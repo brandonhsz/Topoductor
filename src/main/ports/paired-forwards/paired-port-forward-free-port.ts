@@ -3,7 +3,6 @@ import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-f
 import { addForwardOnFreeLocalPort } from '../../ssh/port-forwarding/forward-local-port-choice'
 import type { ForwardMapping } from '../../ssh/port-forwarding/saved-port-forward-list'
 import { savedForwardLocalPorts } from './paired-port-forward-saved'
-import { holdsIpv6Loopback } from './paired-port-forward-provider'
 import type { PairedPortForwardTunnel } from './paired-port-forward-tunnel'
 
 /** The forward on `preferred.localPort` when nothing here answers there, else the next free port. */
@@ -26,7 +25,7 @@ export function addPairedForwardOnFirstFreePort(
         preferred.label
       ),
     remove: (id) => manager.removeForwardAndWait(id),
-    holdsIpv6Loopback: holdsIpv6Loopback(process.platform),
+    holdsIpv6Loopback: true,
     reservedLocalPorts: reserved
   })
 }

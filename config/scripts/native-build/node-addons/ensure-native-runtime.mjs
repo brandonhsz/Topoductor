@@ -351,7 +351,7 @@ function loadNativeModule(moduleName) {
     // currentUserSid loads the addon; a stale build that still loads lacks the newest export.
     if (
       !security.currentUserSid() ||
-      !security.hasNativeExport('tcpClientOwnerAsync') ||
+      !security.hasNativeExport('tcpClientOwnerReadsIpv6') ||
       !security.hasNativeExport('compareAndWriteGenericCredential') ||
       !security.hasNativeExport('dpapiUnprotectData')
     ) {

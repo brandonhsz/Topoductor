@@ -4,7 +4,7 @@ import { Duplex, PassThrough } from 'node:stream'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { useVouchingSocketOwnerHelper } from '../../browser/network/tunnels/darwin-socket-owner-helper.test-fixture'
 import { browserTunnelTargetBlockReason } from '../../browser/network/tunnels/browser-network-tunnel-destination-policy'
-import { holdsIpv6Loopback, PairedPortForwardProvider } from './paired-port-forward-provider'
+import { PairedPortForwardProvider } from './paired-port-forward-provider'
 import type { PairedPortForwardTunnel } from './paired-port-forward-tunnel'
 
 function echoTunnel(opened: { host: string; port: number }[]): PairedPortForwardTunnel {
@@ -82,7 +82,7 @@ describe('PairedPortForwardProvider', () => {
     try {
       expect(await roundTrip(port, 'GET / HTTP/1.1\r\n\r\n')).toBe('GET / HTTP/1.1\r\n\r\n')
       // A browser tries [::1] first for localhost; that must reach the server too, not a local service.
-      if (hasIpv6Loopback() && holdsIpv6Loopback(process.platform)) {
+      if (hasIpv6Loopback()) {
         expect(await roundTrip(port, 'ipv6', '::1')).toBe('ipv6')
       }
       expect(opened.every((target) => target.host === 'localhost' && target.port === 5173)).toBe(

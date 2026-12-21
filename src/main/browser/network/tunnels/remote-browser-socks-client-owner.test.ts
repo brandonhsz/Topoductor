@@ -199,11 +199,13 @@ describe.skipIf(process.platform !== 'win32')(
       resetWindowsSecurityLoadForTests()
     })
 
-    const listen = async (): Promise<{ port: number; accepted: Promise<Socket> }> => {
+    const listen = async (
+      host = '127.0.0.1'
+    ): Promise<{ port: number; accepted: Promise<Socket> }> => {
       const accepted = new Promise<Socket>((resolve) => {
         server = createServer(resolve)
       })
-      await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', resolve))
+      await new Promise<void>((resolve) => server!.listen(0, host, resolve))
       const address = server!.address()
       if (!address || typeof address === 'string') {
         throw new Error('no TCP address')
@@ -219,6 +221,27 @@ describe.skipIf(process.platform !== 'win32')(
       cleanups.push(() => socket.destroy())
       // toEqual: a stale addon would answer { allowed: true, unchecked }.
       await expect(verifySocksClientOwner(socket)).resolves.toEqual({ allowed: true })
+    })
+
+    it("admits this process's own client on [::1], matched on the whole address", async () => {
+      const { port, accepted } = await listen('::1')
+      const client = connect(port, '::1')
+      cleanups.push(() => client.destroy())
+      const socket = await accepted
+      cleanups.push(() => socket.destroy())
+      await expect(verifySocksClientOwner(socket)).resolves.toEqual({ allowed: true })
+
+      const security = await loadWindowsSecurityAsync()
+      if ('error' in security) {
+        throw new Error(`the windows-security addon did not load: ${security.error}`)
+      }
+      const clientPort = socket.remotePort!
+      await expect(
+        security.addon.tcpClientOwnerAsync('::2', clientPort, '::1', port)
+      ).resolves.toBeNull()
+      await expect(
+        security.addon.tcpClientOwnerAsync('127.0.0.1', clientPort, '127.0.0.1', port)
+      ).resolves.toBeNull()
     })
 
     it("reads the connecting side's row, not the listener's accepted copy", async () => {

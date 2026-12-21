@@ -2,7 +2,6 @@ import type { PortForwardEntry } from '../../shared/remote-runtime/ssh/ssh-types
 import type { ForwardedUrlOpenRequest } from '../../shared/workspace/ports/forwarded-url-open'
 import { connectionManager, portForwardManager } from '../ipc/ssh/ssh-ipc-context'
 import { listPairedPortForwards } from './paired-forwards/paired-port-forwards'
-import { holdsIpv6Loopback } from './paired-forwards/paired-port-forward-provider'
 import { pairedForwardTunnel } from './paired-forwards/paired-port-forward-tunnels'
 import { assertIpv6LoopbackPortFree } from '../ssh/port-forwarding/local-forward-ipv6-loopback-probe'
 
@@ -67,7 +66,7 @@ export async function systemBrowserUrlForForward(
   }
   // A root dot (localhost.) still names localhost to a browser.
   const hostname = url.hostname.toLowerCase().replace(/\.$/, '')
-  const ipv4Only = request.forwardKind === 'ssh' || !holdsIpv6Loopback(process.platform)
+  const ipv4Only = request.forwardKind === 'ssh'
   if (!ipv4Only || (hostname !== 'localhost' && !hostname.endsWith('.localhost'))) {
     return { url, movedToIpv4: false }
   }
