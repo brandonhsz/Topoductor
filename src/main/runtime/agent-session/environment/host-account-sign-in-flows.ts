@@ -30,11 +30,6 @@ export type HostAccountSignInRunner = (
   accountId: string | undefined
 ) => Promise<HostAccountSignInResult>
 
-/** Whether a client elsewhere can sign accounts in on a host running `platform`. */
-export function hostAccountSignInRunsOn(platform: NodeJS.Platform): boolean {
-  return platform !== 'win32'
-}
-
 /** Claude/Codex logins run on this host for a client elsewhere (#20009); an account id signs that
  *  saved account in again instead of adding one. */
 export class HostAccountSignInFlows extends CallerOwnedSignInFlows<
@@ -44,14 +39,8 @@ export class HostAccountSignInFlows extends CallerOwnedSignInFlows<
   HostAccountSignInResult,
   string
 > {
-  constructor(run: HostAccountSignInRunner, platform: NodeJS.Platform = process.platform) {
+  constructor(run: HostAccountSignInRunner) {
     super(run, {
-      refuseStart: (accountId) =>
-        hostAccountSignInRunsOn(platform)
-          ? null
-          : accountId
-            ? 'Signing in again from another device is not available on Windows hosts yet. Sign in again on that host.'
-            : 'Adding accounts from another device is not available on Windows hosts yet. Run `topo account add` in a terminal on that host.',
       startKey: (accountId) => accountId,
       acceptsPrompt: (provider, prompt) => isHostAccountSignInPage(provider, prompt.url),
       acceptsCode: (prompt) => prompt?.needsCode === true,

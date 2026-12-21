@@ -2,7 +2,7 @@ import { stripAnsiEscapeSequences } from '../../../shared/terminal/protocol/esca
 import type { HostAccountSignInChannel } from '../../../shared/agent-accounts/host-account-sign-in-types'
 import { runAsWslUserAct } from '../../wsl/discovery/wsl-user-act-scope'
 import type { ClaudeCommandConfig, ClaudeCommandOptions } from './claude-command-process'
-import { isClaudeLocalSignInLink, prepareClaudeSignInBrowser } from './claude-sign-in-browser'
+import { isClaudeLocalSignInLink, prepareSilentClaudeBrowser } from './claude-sign-in-browser'
 
 // Match the desktop login window and allow time to sign in on another device.
 const LOGIN_TIMEOUT_MS = 600_000
@@ -66,10 +66,10 @@ export async function runClaudePastedCodeLogin(
   let prompted = false
   let sendToClaude: ((text: string) => void) | null = null
   let codeSent = false
-  let browser: Awaited<ReturnType<typeof prepareClaudeSignInBrowser>> | null = null
+  let browser: Awaited<ReturnType<typeof prepareSilentClaudeBrowser>> | null = null
   try {
     // Suppress browser opening on the unattended execution host.
-    browser = await prepareClaudeSignInBrowser(folder)
+    browser = await prepareSilentClaudeBrowser(folder)
     const browserPath = browser.path
     // Sign-in is a user act: its wsl.exe starts the distro, which background holds must hear.
     await runAsWslUserAct(folder.wslDistro, () =>
