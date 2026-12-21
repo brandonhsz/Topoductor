@@ -39,13 +39,17 @@ it('needs an ssh that marks the questions a server words', () => {
 })
 
 it('does not trust a ProxyCommand that may run another ssh', () => {
-  const runsSsh = (proxyCommand?: string): boolean => proxyMayRunAnotherSsh({ proxyCommand }, null)
+  const runsSsh = (proxyCommand?: string): boolean =>
+    proxyMayRunAnotherSsh({ host: 'db', source: 'manual', proxyCommand }, null)
   expect(runsSsh('C:\\old\\ssh.exe -W %h:%p gw')).toBe(true)
   expect(runsSsh('C:\\tools\\jump.cmd %h %p')).toBe(true)
   expect(runsSsh('cloudflared access ssh --hostname %h')).toBe(false)
   expect(runsSsh('ncat --proxy gw:3128 %h %p')).toBe(false)
   expect(runsSsh()).toBe(false)
-  expect(proxyMayRunAnotherSsh({}, { proxyCommand: 'ssh -W %h:%p gw' })).toBe(true)
+  const configured = { host: 'db', source: 'ssh-config' } as const
+  expect(proxyMayRunAnotherSsh(configured, { proxyCommand: 'ssh -W %h:%p gw' })).toBe(true)
+  expect(proxyMayRunAnotherSsh(configured, {})).toBe(false)
+  expect(proxyMayRunAnotherSsh(configured, null)).toBe(true)
 })
 
 describe('SystemSshAskpassAnswerMemory', () => {

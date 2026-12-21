@@ -1,5 +1,6 @@
 import { runProcess } from '@topo/process-host'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { isOpenSshConfigBackedTarget } from './system-ssh-args'
 import { findSystemSshForSecurityKey } from './system-ssh-binary'
 import type { SystemSshResolvedConfig } from './ssh-control-socket'
 import { SYSTEM_SSH_TRANSPORT_EXIT_CODE } from './system-ssh-operation-lifecycle'
@@ -38,9 +39,12 @@ export function marksServerWordedPrompts(sshVersionOutput: string): boolean {
 
 /** A ProxyCommand may run another ssh, of unknown version, that inherits this askpass. */
 export function proxyMayRunAnotherSsh(
-  target: Pick<SshTarget, 'proxyCommand'>,
+  target: Pick<SshTarget, 'proxyCommand' | 'source' | 'configHost' | 'host'>,
   resolvedConfig: Pick<SystemSshResolvedConfig, 'proxyCommand'> | null
 ): boolean {
+  if (!resolvedConfig && isOpenSshConfigBackedTarget(target)) {
+    return true
+  }
   return [target.proxyCommand, resolvedConfig?.proxyCommand].some((command) => {
     if (!command || /(?:^|[\\/"'])cloudflared(?:\.exe)?["']?\s/i.test(command)) {
       return false
@@ -51,7 +55,7 @@ export function proxyMayRunAnotherSsh(
 
 /** Windows ssh cannot share one connection between commands, so each would ask again. */
 export async function mayRememberAskpassAnswers(
-  target: Pick<SshTarget, 'proxyCommand'>,
+  target: Pick<SshTarget, 'proxyCommand' | 'source' | 'configHost' | 'host'>,
   resolvedConfig: Pick<SystemSshResolvedConfig, 'proxyCommand'> | null,
   connectionSshPath: string | null
 ): Promise<boolean> {
