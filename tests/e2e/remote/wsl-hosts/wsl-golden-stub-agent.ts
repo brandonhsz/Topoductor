@@ -176,5 +176,7 @@ export async function useWslRuntimeForActiveProject(page: Page, distro: string):
       },
       'local'
     )
+    // Same act as the agent menu's refresh: the app may still hold a "stopped" read from startup.
+    await state.refreshDetectedAgents(worktreeId, { wakeWslDistro: true, userInitiated: true })
   }, distro)
 }
