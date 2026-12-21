@@ -1,4 +1,3 @@
-import type { Client } from '@libsql/client'
 import { MIGRATION_0001_ACCOUNTS_AND_DESKTOP_AUTH } from './migrations/migration-0001-accounts-and-desktop-auth'
 import { MIGRATION_0002_CONNECTOR_CORE_AND_WEBHOOKS } from './migrations/migration-0002-connector-core-and-webhooks'
 import { MIGRATION_0003_GITHUB_CONNECTOR } from './migrations/migration-0003-github-connector'
@@ -14,6 +13,7 @@ import { MIGRATION_0012_WEB_SESSION_SHARE_LINKS } from './migrations/migration-0
 import { MIGRATION_0013_ACCOUNT_DEVICES } from './migrations/migration-0013-account-devices'
 import { MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS } from './migrations/migration-0014-web-push-subscriptions'
 import { MIGRATION_0015_CLEANUP_INDEXES } from './migrations/migration-0015-cleanup-indexes'
+import type { DatabaseClient } from './standby-failover'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -37,7 +37,7 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
 ]
 
 export async function applySchemaMigrations(
-  client: Client,
+  client: DatabaseClient,
   migrations: SchemaMigration[] = SCHEMA_MIGRATIONS
 ): Promise<string[]> {
   await client.execute(

@@ -1,0 +1,26 @@
+{
+  "name": "@topo-cloud/database-standby",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "pnpm clean && tsc -p tsconfig.build.json",
+    "clean": "node -e \"require('fs').rmSync('dist', { recursive: true, force: true })\"",
+    "lint": "node ../../scripts/typecheck.mjs -p tsconfig.json",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "typecheck": "node ../../scripts/typecheck.mjs -p tsconfig.json",
+    "solo:deploy": "cd ../.. && fly deploy --config apps/database-standby/fly.toml --dockerfile apps/database-standby/Dockerfile -a topo-cloud-standby ."
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@libsql/client": "^0.18.0",
+    "hono": "^4.13.24",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
