@@ -1,6 +1,6 @@
 // definitions.ts concatenates core-1..4 in palette order; slices follow line limits, so thematic regrouping would reorder commands.
 import type { KeybindingDefinition } from './types'
-import { platformBindings } from './definitions-support'
+import { platformBindings, WINDOWS_ONLY } from './definitions-support'
 
 export const KEYBINDING_DEFINITION_CORE_1: readonly KeybindingDefinition[] = [
   {
@@ -18,7 +18,8 @@ export const KEYBINDING_DEFINITION_CORE_1: readonly KeybindingDefinition[] = [
     scope: 'global',
     searchKeywords: ['shortcut', 'settings', 'preferences'],
     // macOS convention: ⌘, opens Settings; keep Ctrl+, on Windows/Linux for terminal apps such as Codex.
-    defaultBindings: { darwin: ['Mod+Comma'], linux: [], win32: [] },
+    // Not Ctrl+Shift+Comma either: with Shift that key types another character on Spanish and other layouts.
+    defaultBindings: { darwin: ['Mod+Comma'], linux: [], win32: ['Alt+Shift+S'] },
     // Why: ⌘, was unbound from #23136 until now, so a user may have assigned it to another action.
     implicitDefaultYields: true,
     conflictGroup: 'menu'
@@ -77,12 +78,13 @@ export const KEYBINDING_DEFINITION_CORE_1: readonly KeybindingDefinition[] = [
     scope: 'global',
     conflictGroup: 'workspace-shell',
     searchKeywords: ['shortcut', 'global', 'worktree', 'rename', 'workspace', 'title'],
-    // Why: macOS only — Windows/Linux Ctrl+Alt+R has no safe default (Ctrl+R reverse-search, Ctrl+Shift+R reload are taken).
+    // Why: Windows/Linux Ctrl+Alt+R has no safe default (Ctrl+R reverse-search, Ctrl+Shift+R reload are taken).
     defaultBindings: {
       darwin: ['Mod+Alt+R'],
       linux: [],
-      win32: []
-    }
+      win32: ['Alt+Shift+W']
+    },
+    implicitDefaultYields: WINDOWS_ONLY
   },
   {
     id: 'workspace.delete',
@@ -245,8 +247,9 @@ export const KEYBINDING_DEFINITION_CORE_1: readonly KeybindingDefinition[] = [
     defaultBindings: {
       darwin: ['Mod+Shift+I'],
       linux: [],
-      win32: []
-    }
+      win32: ['Alt+Shift+P']
+    },
+    implicitDefaultYields: WINDOWS_ONLY
   },
   {
     id: 'sidebar.sleepingWorkspaces.toggle',
