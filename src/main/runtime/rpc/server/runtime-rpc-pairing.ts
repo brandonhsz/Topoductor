@@ -38,6 +38,7 @@ import {
   createWebClientUrl,
   DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE,
   pairingUnavailable,
+  type CreatedPairingOffer,
   type MobileRelayPairingProvider,
   type PairingOfferUnavailable
 } from './runtime-rpc-pairing-types'
@@ -45,6 +46,7 @@ import {
   pendingVmCheckouts,
   publishPendingVmCheckoutRepoChanges
 } from '../../../ephemeral-vm/pending-vm-checkouts'
+import { createRecipeVmRelayLookups } from '../../mobile-desktop-relay/asleep-recipe-worktree-rows'
 
 export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
   getDeviceRegistry(): DeviceRegistry | null {
@@ -184,6 +186,9 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           getWorkspaceSession: (hostId) => this.runtime.getWorkspaceSessionForHost(hostId),
           recipeEnvironmentsFor: (hostId) =>
             this.runtime.describeRecipeWorkspaceEnvironments(hostId),
+          ...createRecipeVmRelayLookups(this.userDataPath, () =>
+            this.runtime.peekStore()?.getRepos()
+          ),
           pendingVmCheckouts: () => pendingVmCheckouts.current()
         })
       : null
@@ -264,16 +269,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     isolated?: boolean
     // Repos the paired client is shown; only with `isolated`, so no other offer reuses the row.
     visibleRepoIds?: readonly string[]
-  }):
-    | PairingOfferUnavailable
-    | {
-        available: true
-        pairingUrl: string
-        endpoint: string
-        deviceId: string
-        webClientUrl: string | null
-        offerExpiresAt: number | null
-      } {
+  }): CreatedPairingOffer | PairingOfferUnavailable {
     const prerequisites = this.validatePairingOfferPrerequisites(args)
     if (!prerequisites.available) {
       return prerequisites

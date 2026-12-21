@@ -13,11 +13,14 @@ vi.mock('../agent-hooks/installation/scripts/windows-native-hook-publish', () =>
   publishBundledWindowsNativeHookExecutable: vi.fn(async () => {})
 }))
 
-import { getWindowsWrapperScript } from './hook-script'
+import { getManagedScript, getWindowsWrapperScript } from './hook-script'
 import { AntigravityHookService } from './hook-service'
+import { getAntigravityTuiStateScript } from './tui-state-script'
 
 const originalPlatform = process.platform
 const scriptPath = (): string => join(home.dir, '.topo', 'agent-hooks', 'antigravity-hook.cmd')
+const tuiStateScriptPath = (): string =>
+  join(home.dir, '.topo', 'agent-hooks', 'antigravity-tui-state.cmd')
 
 beforeEach(() => {
   home.dir = mkdtempSync(join(tmpdir(), 'antigravity-runtime-path-'))
@@ -56,6 +59,48 @@ describe('AntigravityHookService Windows runtime path', () => {
 
     expect(readFileSync(wrapperPath, 'utf8')).toBe(getWindowsWrapperScript('PreToolUse'))
     expect(existsSync(scriptPath())).toBe(false)
+    expect(provider).not.toHaveBeenCalled()
+  })
+
+  it('keeps current Windows core scripts untouched without resolving runtime path when lookup is disabled', async () => {
+    const relocatedPath = 'C:\\relocated\\100%\\Topo.exe'
+    const currentCore = getManagedScript('local', relocatedPath)
+    const currentTui = getAntigravityTuiStateScript('local', relocatedPath)
+    mkdirSync(join(home.dir, '.topo', 'agent-hooks'), { recursive: true })
+    writeFileSync(scriptPath(), currentCore)
+    writeFileSync(tuiStateScriptPath(), currentTui)
+    const service = new AntigravityHookService()
+    const provider = vi.fn(async () => 'C:\\other\\Topo.exe')
+    service.setWindowsRuntimePathProvider(provider)
+
+    await service.refreshManagedScripts({ resolveWindowsRuntimePath: false })
+
+    expect(readFileSync(scriptPath(), 'utf8')).toContain(
+      'set "TOPO_AGENT_HOOK_NODE=C:\\relocated\\100%%\\Topo.exe"'
+    )
+    expect(readFileSync(tuiStateScriptPath(), 'utf8')).toContain(
+      'set "TOPO_AGENT_HOOK_NODE=C:\\relocated\\100%%\\Topo.exe"'
+    )
+    expect(provider).not.toHaveBeenCalled()
+  })
+
+  it('repairs a stale Windows core script without resolving runtime path when lookup is disabled', async () => {
+    mkdirSync(join(home.dir, '.topo', 'agent-hooks'), { recursive: true })
+    writeFileSync(
+      scriptPath(),
+      '@echo off\r\nif /I "%TOPO_ANTIGRAVITY_EVENT%"=="PreToolUse" (\r\n  echo {"decision":"ask"}\r\n)\r\n'
+    )
+    const service = new AntigravityHookService()
+    const provider = vi.fn(async () => 'C:\\relocated\\Topo.exe')
+    service.setWindowsRuntimePathProvider(provider)
+
+    await service.refreshManagedScripts({ resolveWindowsRuntimePath: false })
+
+    const repairedCore = readFileSync(scriptPath(), 'utf8')
+    expect(repairedCore).not.toContain('"decision":"ask"')
+    expect(repairedCore).toContain(
+      `set "TOPO_AGENT_HOOK_NODE=${process.execPath.replaceAll('%', '%%')}"`
+    )
     expect(provider).not.toHaveBeenCalled()
   })
 

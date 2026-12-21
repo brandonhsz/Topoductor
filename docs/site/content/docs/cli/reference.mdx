@@ -375,7 +375,7 @@ topo full-screenshot --worktree active --json
 topo pdf --worktree active --json
 ```
 
-Use `topo exec --command "<agent-browser command>" --json` only for browser actions that do not have a typed Topo command yet.
+Use `topo exec --command "<agent-browser command>" --json` only for browser actions that do not have a typed Topo command yet. Inside double quotes, `\"` is a literal quote, so put a value ending in a backslash in single quotes (for example, `'C:\my files\'`), double a trailing backslash before a closing double quote on desktop (`\\"`), or use a typed command such as `topo fill`.
 
 Browser device emulation:
 
