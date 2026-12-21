@@ -92,6 +92,10 @@ export function desktopActionWindowTarget(
     return { windowId: explicitWindowId }
   }
   if (explicitWindowIndex !== undefined) {
+    // Why: raising a window renumbers the rest, so an index means the window it was last read as.
+    if (current?.windowId !== null && current?.windowId !== undefined) {
+      return { windowId: current.windowId }
+    }
     return { windowIndex: explicitWindowIndex }
   }
   if (current?.windowId !== null && current?.windowId !== undefined) {

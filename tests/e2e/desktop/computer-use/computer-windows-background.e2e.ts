@@ -1,7 +1,15 @@
-import { afterAll, beforeAll, describe, expect, test } from 'vitest'
-import type { ComputerActionResult } from '../../../../src/shared/computer/computer-use-runtime-types'
+import { afterAll, beforeAll, describe, expect, test, vi } from 'vitest'
+import type {
+  ComputerActionResult,
+  ComputerListWindowsResult
+} from '../../../../src/shared/computer/computer-use-runtime-types'
 import './computer-driver'
-import { ensureTopoRuntimeLaunched, runTopoCli, stopTopoRuntime } from './computer-cli-driver'
+import {
+  ensureTopoRuntimeLaunched,
+  parseJsonOutput,
+  runTopoCli,
+  stopTopoRuntime
+} from './computer-cli-driver'
 import { elementIndex, runPatternAction } from './windows-fixture-actions'
 import {
   launchWindowsFormsFixture,
@@ -148,6 +156,12 @@ async function runInBackground(
   return result
 }
 
+async function formsWindows(): Promise<ComputerListWindowsResult['windows']> {
+  const { app } = requireFormsFixture()
+  const { stdout } = await runTopoCli(['computer', 'list-windows', '--app', app, '--json'])
+  return parseJsonOutput<{ result: ComputerListWindowsResult }>(stdout).result.windows
+}
+
 async function formsIndex(line: RegExp): Promise<string> {
   return String(await elementIndex(requireFormsFixture().app, line))
 }
@@ -248,7 +262,7 @@ describe.skipIf(!isWindows || !e2eOptIn || process.env.CI !== 'true')(
     })
 
     test('keys go to a modal dialog the window owns', async () => {
-      const { app, waitForState } = requireFormsFixture()
+      const { app, title, waitForState } = requireFormsFixture()
       await waitForState((state) => !state.active, 'fixture window inactive')
       const confirm = await formsIndex(/^\s*(\d+)\s+button Semantic confirm/m)
       const press = (key: string, ...flags: string[]): Promise<unknown> =>
@@ -264,11 +278,44 @@ describe.skipIf(!isWindows || !e2eOptIn || process.env.CI !== 'true')(
         '--json'
       ])
       await waitForState((state) => state.dialog === 'behind', 'dialog behind the holder window')
+      const windows = await formsWindows()
+      expect(windows.map((window) => window.title)).toEqual([title, `${title} dialog`])
+      const dialog = await runTopoCli([
+        'computer',
+        'get-app-state',
+        '--app',
+        app,
+        '--window-index',
+        '1',
+        '--no-screenshot',
+        '--json'
+      ])
+      expect(dialog.stdout).toContain('Apply the change?')
       // Home does nothing in a message box; --restore-window has to raise the dialog, since its owner is disabled.
       await press('Home', '--restore-window', '--no-screenshot')
       await press('Return', '--no-screenshot')
       const after = await waitForState((state) => state.dialog === 'closed', 'dialog answered')
       expect(after.confirms, after.events.join('\n')).toBe(1)
+    })
+
+    test('hotkey holds the Windows key', async () => {
+      const { app } = requireFormsFixture()
+      const [before] = await formsWindows()
+      await runTopoCli([
+        'computer',
+        'hotkey',
+        '--app',
+        app,
+        '--key',
+        'Win+Up',
+        '--restore-window',
+        '--no-screenshot',
+        '--json'
+      ])
+      await vi.waitFor(async () => {
+        const [after] = await formsWindows()
+        expect(after.width).toBeGreaterThan(before.width)
+      })
     })
   }
 )

@@ -1,3 +1,4 @@
+import { implicitDefaultYields } from './definitions-support'
 import type {
   FindKeybindingConflictOptions,
   KeybindingActionId,
@@ -238,7 +239,8 @@ export function findKeybindingConflictsForDefinitions(
       actionIds: Array.from(actionIds).filter((id) => {
         const definition = byId.get(id)
         return (
-          !definition?.implicitDefaultYields ||
+          !definition ||
+          !implicitDefaultYields(definition, platform) ||
           // Why: an override can carry the action's own default, which still shares that chord on purpose.
           !getDefaultBindings(definition, platform).some((ownDefault) =>
             bindingsOverlap(definition, binding, definition, ownDefault, platform)

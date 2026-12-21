@@ -65,10 +65,10 @@ export function forgetBotToolSignIns(botId: string, name?: string): void {
   }
 }
 
-/** Claude on a Windows host opens its own browser there, so its sign-in asked from another computer
- *  (a paired device or a teammate's Topo) is refused rather than opened on the host's screen. */
+/** A Claude too old to print its page opens a browser on its own Windows host, so a sign-in asked from
+ *  another computer (a paired device or a teammate's Topo) is refused rather than opened there. */
 function refuseHostBrowserSignIn(caller: RpcCallerIdentity | undefined): void {
-  if (process.platform === 'win32' && caller?.kind === 'paired-device') {
+  if (caller?.kind === 'paired-device') {
     throw new Error('This tool signs in on the computer the agent runs on. Sign in to it there.')
   }
 }
@@ -162,8 +162,7 @@ async function startLogin(
   if (cli.agent === 'codex') {
     return codexLogin(cli, servers, server)
   }
-  refuseHostBrowserSignIn(caller)
-  return claudeLogin(cli, servers, name)
+  return claudeLogin(cli, servers, name, caller)
 }
 
 async function codexLogin(
@@ -225,58 +224,105 @@ async function waitUntil(timeoutMs: number, done: () => Promise<boolean>): Promi
 // Claude hands BROWSER the page; this writes it where Topo reads it and opens nothing.
 const LINK_HELPER = `#!/bin/sh\nprintf '%s' "$1" > "$0.tmp" && mv "$0.tmp" "$0.link"\n`
 
-/** `claude mcp login` needs a terminal; it waits on its own localhost callback until the browser returns. */
+/** Signs in through Claude's own page. Windows has no sh for the link helper, so Claude is asked to
+ *  print the page there; one too old for that opens the browser itself. */
 async function claudeLogin(
   cli: BotToolsCli,
   servers: readonly BotToolServer[],
-  name: string
+  name: string,
+  caller: RpcCallerIdentity | undefined
 ): Promise<{ authorizationUrl: string | null; finished: Promise<boolean> }> {
   const folder = await claudeSignInFolder(cli, servers)
-  // Windows has no sh for the helper, so Claude opens the browser there itself.
-  const capture = process.platform !== 'win32'
-  const dir = await mkdtemp(join(tmpdir(), 'topo-bot-tool-sign-in-'))
-  const helper = join(dir, 'browser')
-  if (capture) {
-    await writeFile(helper, LINK_HELPER, { mode: 0o700 })
+  const login = await runClaudeLogin(
+    cli,
+    folder,
+    servers,
+    name,
+    process.platform === 'win32' ? 'printed' : 'helper'
+  )
+  if (login) {
+    return login
   }
+  refuseHostBrowserSignIn(caller)
+  const { finished } = await spawnClaudeLogin(cli, folder, [name], {}, 120)
+  return { authorizationUrl: null, finished }
+}
+
+/** `claude mcp login` needs a terminal; it waits on its own localhost callback until the browser returns. */
+async function spawnClaudeLogin(
+  cli: BotToolsCli,
+  folder: string,
+  args: readonly string[],
+  env: Record<string, string>,
+  cols: number
+) {
   const { spawnUnifiedPty } = await import('../pty/rust-pty-host/pty-backend')
-  const child = await spawnUnifiedPty(cli.command, [...cli.prefixArgs, 'mcp', 'login', name], {
+  const child = await spawnUnifiedPty(cli.command, [...cli.prefixArgs, 'mcp', 'login', ...args], {
     cwd: folder,
-    env: { ...cli.env, ...(capture ? { BROWSER: helper } : {}) },
-    cols: 120,
+    env: { ...cli.env, ...env },
+    cols,
     rows: 30
   })
-  let output = ''
+  const said = { output: '' }
   child.onData((data) => {
-    output = sliceTailAtCodeUnitLimit(`${output}${data}`, 4000)
+    said.output = sliceTailAtCodeUnitLimit(`${said.output}${data}`, 32_000)
   })
   const exited = new Promise<number>((resolve) => child.onExit(({ exitCode }) => resolve(exitCode)))
   const timer = setTimeout(() => child.kill(), SIGN_IN_TIMEOUT_MS)
-  void exited.finally(() => {
-    clearTimeout(timer)
-    void rm(dir, { recursive: true, force: true })
-  })
+  void exited.finally(() => clearTimeout(timer))
   // `claude mcp login` exits 0 once the browser has signed it in.
-  const finished = exited.then((code) => code === 0)
-  if (!capture) {
-    return { authorizationUrl: null, finished }
+  return { child, said, exited, finished: exited.then((code) => code === 0) }
+}
+
+/** The page and the outcome; null when this Claude is too old to print the page. */
+async function runClaudeLogin(
+  cli: BotToolsCli,
+  folder: string,
+  servers: readonly BotToolServer[],
+  name: string,
+  link: 'helper' | 'printed'
+): Promise<{ authorizationUrl: string; finished: Promise<boolean> } | null> {
+  const dir = await mkdtemp(join(tmpdir(), 'topo-bot-tool-sign-in-'))
+  const helper = join(dir, 'browser')
+  if (link === 'helper') {
+    await writeFile(helper, LINK_HELPER, { mode: 0o700 })
   }
+  // Wide enough that a printed page never wraps.
+  const { child, said, exited, finished } =
+    link === 'printed'
+      ? await spawnClaudeLogin(cli, folder, ['--no-browser', name], {}, 4096)
+      : await spawnClaudeLogin(cli, folder, [name], { BROWSER: helper }, 120)
+  void exited.finally(() => rm(dir, { recursive: true, force: true }))
   const deadline = Date.now() + LINK_WAIT_MS
   while (Date.now() < deadline) {
-    const link = await readFile(`${helper}.link`, 'utf8').catch(() => null)
-    if (link) {
-      return { authorizationUrl: link.trim(), finished }
+    const page =
+      link === 'printed'
+        ? printedSignInPage(said.output)
+        : await readFile(`${helper}.link`, 'utf8').catch(() => null)
+    if (page) {
+      return { authorizationUrl: page.trim(), finished }
     }
     const code = await Promise.race([exited, delay(250).then(() => null)])
     if (code !== null) {
-      const said = lastLine(redactBotToolText(output, servers))
-      throw said === null
+      if (link === 'printed' && /unknown option .?--no-browser/.test(said.output)) {
+        return null
+      }
+      const reason = lastLine(redactBotToolText(said.output, servers))
+      throw reason === null
         ? new BotFailureError('toolClaudeSignInFailed', { name })
-        : new Error(said)
+        : new Error(reason)
     }
   }
   child.kill()
   throw new BotFailureError('toolClaudeNoSignInPage', { name })
+}
+
+// eslint-disable-next-line no-control-regex -- the terminal ends the address with an escape sequence.
+const PRINTED_PAGE = /https?:\/\/[^\s\u0007\u001b]+(?=[\s\u0007\u001b])/
+
+/** The page `claude mcp login --no-browser` printed, once all of it has arrived. */
+export function printedSignInPage(output: string): string | null {
+  return PRINTED_PAGE.exec(output)?.[0] ?? null
 }
 
 // eslint-disable-next-line no-control-regex -- terminal output carries escape sequences.
