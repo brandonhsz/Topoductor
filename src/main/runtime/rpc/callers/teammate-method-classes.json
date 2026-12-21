@@ -679,6 +679,7 @@
     "automation.runCancel",
     "automation.runResume",
     "botMirror.askTurn",
+    "botMirror.computers",
     "botMirror.file",
     "botMirror.handOver",
     "botMirror.leave",

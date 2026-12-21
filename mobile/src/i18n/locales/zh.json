@@ -9615,7 +9615,16 @@
       "backLabel": "机器人",
       "reconnecting": "正在重新连接到 {{owner}} 的电脑…"
     },
-    "newAgentChatUnavailable": "不可用"
+    "newAgentChatUnavailable": "不可用",
+    "mirror": {
+      "anotherHost": "另一台电脑",
+      "phoneElsewhere": "正在 {{host}} 上工作。这台电脑保留一份副本。",
+      "handingOver": "正在把工作交给 {{host}}…",
+      "phoneOffline": "已在此停止：无法连接 Topo Cloud。",
+      "checking": "正在确认由哪台电脑轮值…",
+      "asked": "已请求轮值，稍后会移到这里。",
+      "bringHere": "移到这里"
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} 已离线，你输入的内容会保留在这里，直到可以保存",

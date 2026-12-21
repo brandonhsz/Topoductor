@@ -5,6 +5,7 @@ import type { Bot } from '../../shared/bot-types'
 import {
   BOT_MIRROR_DEFAULT_TAKEOVER_MS,
   BOT_MIRROR_METHODS,
+  type BotMirrorComputer,
   type BotMirrorStatus,
   type BotMirrorView
 } from '../../shared/bot-mirror/bot-mirror-contract'
@@ -282,6 +283,11 @@ export class BotMirrorService {
       )
     }
     return record
+  }
+
+  async computers(): Promise<{ machineId: string | null; computers: BotMirrorComputer[] }> {
+    const machineId = await this.deps.hosts.machineId().catch(() => null)
+    return { machineId, computers: this.deps.hosts.devices().map((device) => ({ ...device })) }
   }
 
   async status(): Promise<BotMirrorStatus> {

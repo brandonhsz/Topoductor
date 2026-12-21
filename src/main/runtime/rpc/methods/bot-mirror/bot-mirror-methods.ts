@@ -104,5 +104,15 @@ export const BOT_MIRROR_RPC_METHODS = [
       await service().unshare(botId)
       return { unshared: true }
     }
+  }),
+  defineMethod({
+    name: BOT_MIRROR_METHODS.computers,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: async (_params, context) => {
+      ownerOnly(context, NOT_YOURS)
+      return service().computers()
+    }
   })
 ]

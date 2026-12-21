@@ -1599,6 +1599,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
   'botMirror.askTurn': BotMirrorAskTurnParams,
+  'botMirror.computers': null,
   'botMirror.file': BotMirrorFileParams,
   'botMirror.handOver': BotMirrorHandOverParams,
   'botMirror.leave': BotMirrorIdParams,

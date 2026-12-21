@@ -9705,7 +9705,16 @@
       "backLabel": "ボット",
       "reconnecting": "{{owner}} さんのコンピューターに再接続中…"
     },
-    "newAgentChatUnavailable": "利用不可"
+    "newAgentChatUnavailable": "利用不可",
+    "mirror": {
+      "anotherHost": "別のコンピューター",
+      "phoneElsewhere": "{{host}} で作業中。このコンピューターはコピーを保持しています。",
+      "handingOver": "{{host}} に作業を渡しています…",
+      "phoneOffline": "ここでは停止中: Topo Cloud に接続できません。",
+      "checking": "担当のコンピューターを確認中…",
+      "asked": "担当を要求しました。まもなくここに移ります。",
+      "bringHere": "ここに移す"
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} はオフラインです。保存できるようになるまで、入力内容はここに残ります。",

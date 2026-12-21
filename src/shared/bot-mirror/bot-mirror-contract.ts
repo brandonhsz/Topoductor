@@ -21,7 +21,9 @@ export const BOT_MIRROR_METHODS = {
   share: 'botMirror.share',
   setHosts: 'botMirror.setHosts',
   handOver: 'botMirror.handOver',
-  unshare: 'botMirror.unshare'
+  unshare: 'botMirror.unshare',
+  /** The account's computers a bot can live on, as this host knows them. */
+  computers: 'botMirror.computers'
 } as const
 
 export const BOT_MIRROR_DEFAULT_TAKEOVER_MS = 5 * 60_000
@@ -225,5 +227,7 @@ export type BotMirrorView = {
   /** Takeover is off: not signed in to a Topo Cloud that arbitrates turns. */
   cloudOff: boolean
 }
+
+export type BotMirrorComputer = { machineId: string; label: string; online: boolean; self: boolean }
 
 export type BotMirrorStatus = { machineId: string | null; bots: BotMirrorView[] }

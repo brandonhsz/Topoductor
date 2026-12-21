@@ -9915,7 +9915,16 @@
       "backLabel": "Bots",
       "reconnecting": "Reconectando ao computador de {{owner}}…"
     },
-    "newAgentChatUnavailable": "Indisponível"
+    "newAgentChatUnavailable": "Indisponível",
+    "mirror": {
+      "anotherHost": "outro computador",
+      "phoneElsewhere": "Trabalhando em {{host}}. Este computador guarda uma cópia.",
+      "handingOver": "Passando o trabalho para {{host}}…",
+      "phoneOffline": "Parado aqui: sem conexão com o Topo Cloud.",
+      "checking": "Verificando qual computador está com a vez…",
+      "asked": "Vez pedida. Ela passa para cá em instantes.",
+      "bringHere": "Trazer para cá"
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} está offline. Seu texto fica aqui até que você possa salvar.",

@@ -9709,7 +9709,16 @@
       "backLabel": "Bots",
       "reconnecting": "Verbindung zum Computer von {{owner}} wird wiederhergestellt…"
     },
-    "newAgentChatUnavailable": "Nicht verfügbar"
+    "newAgentChatUnavailable": "Nicht verfügbar",
+    "mirror": {
+      "anotherHost": "ein anderer Computer",
+      "phoneElsewhere": "Läuft auf {{host}}. Dieser Computer hält eine Kopie.",
+      "handingOver": "Übergebe die Arbeit an {{host}}…",
+      "phoneOffline": "Hier angehalten: keine Verbindung zu Topo Cloud.",
+      "checking": "Prüfe, welcher Computer am Zug ist…",
+      "asked": "Zug angefragt. Er wechselt gleich hierher.",
+      "bringHere": "Hierher holen"
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} ist offline. Der Text bleibt hier, bis gespeichert werden kann.",
