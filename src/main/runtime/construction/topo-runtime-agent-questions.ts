@@ -49,6 +49,7 @@ export abstract class TopoRuntimeWithAgentQuestions extends TopoRuntimeSidebarBa
       sessionParty: (sessionId) => mailTakerKey(sessionMailTaker(sessionId)),
       terminalOfPty: (ptyId) => this.getOrchestrationMailboxTerminal(ptyId)?.handle ?? null,
       terminalOfPane: (paneKey) => this.getTerminalHandleForPaneKey(paneKey),
+      subscribePtys: (listener) => this.terminalIdentity.handleTouches.listenPty(listener),
       subscribePanes: (listener) => this.agentTransitions.subscribe(listener)
     })
     this.questionReconciler = installed.reconciler
