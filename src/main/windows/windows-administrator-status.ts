@@ -23,7 +23,7 @@ async function readStatus(): Promise<boolean | null> {
   }
   const result = await runProcess({
     program: launcher,
-    args: ['--orca-administrator-status'],
+    args: ['--topo-administrator-status'],
     timeoutMs: 3_000,
     maxOutputBytes: 64
   })
