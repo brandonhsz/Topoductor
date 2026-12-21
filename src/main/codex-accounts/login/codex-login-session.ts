@@ -101,7 +101,8 @@ async function runCodexLoginProcess(
       ? {
           command: dependencies.wslCommand,
           args: buildWslCodexLoginArgs(wslInfo.distro, wslInfo.linuxPath, {
-            topoOpensSignInLink: openAuthUrl !== null
+            topoOpensSignInLink: openAuthUrl !== null,
+            deviceAuth: deviceAuth !== null
           }),
           env: process.env,
           codexCommand: 'codex',
@@ -290,9 +291,9 @@ function createHostLoginSpawn(
   interactiveLogin: WindowsHostInteractiveLoginSpawn | null
 } {
   const loginArgs = deviceAuth ? ['login', '--device-auth'] : ['login']
-  // Windows login needs a console to read paste-code and device-auth prompts.
+  // Windows login needs a console, except device auth, whose prompt goes to another device.
   const interactiveLogin =
-    process.platform === 'win32'
+    process.platform === 'win32' && !deviceAuth
       ? buildWindowsHostInteractiveLoginSpawn(codexCommand, loginArgs)
       : null
   const { spawnCmd, spawnArgs } = interactiveLogin

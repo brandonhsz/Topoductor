@@ -10,6 +10,7 @@
 
 #include "connection-owner.h"
 #include "isolated-spawn.h"
+#include "user-consent.h"
 
 #include <functional>
 #include <cstring>
@@ -683,6 +684,9 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
               Napi::Function::New(env, IsolatedSpawnBreaksAwayFromJob));
   exports.Set("dpapiUnprotectData", Napi::Function::New(env, DpapiUnprotectData));
   exports.Set("dpapiProtectData", Napi::Function::New(env, DpapiProtectData));
+  exports.Set("userConsentAvailabilityAsync",
+              Napi::Function::New(env, UserConsentAvailabilityAsync));
+  exports.Set("requestUserConsentAsync", Napi::Function::New(env, RequestUserConsentAsync));
   return exports;
 }
 

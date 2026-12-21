@@ -5,6 +5,7 @@ import {
   CLAUDE_SIGN_IN_FAILED_MESSAGE,
   canCopyClaudeSignInLink
 } from '../../../shared/agent-accounts/claude/claude-sign-in-link'
+import { windowsSystem32Binary } from '@topo/process-host/windows-system-binary'
 import type { ClaudeCommandConfig } from './claude-command-process'
 
 const HELPER_NAME = '.topo-sign-in-browser'
@@ -67,6 +68,17 @@ export async function prepareClaudeSignInBrowser(
     nextLink: (signal, waitMs = LINK_WAIT_MS) => pollForLink(linkPath, signal, waitMs),
     dispose
   }
+}
+
+/** A BROWSER that opens nothing, for logins whose printed link is what Topo reads. */
+export async function prepareSilentClaudeBrowser(
+  folder: ClaudeCommandConfig
+): Promise<Pick<ClaudeSignInBrowser, 'path' | 'dispose'>> {
+  if (process.platform === 'win32' && folder.wslDistro === null) {
+    // Claude runs BROWSER without a shell here; choice.exe rejects the link and exits at once.
+    return { path: windowsSystem32Binary('choice.exe'), dispose: async () => {} }
+  }
+  return prepareClaudeSignInBrowser(folder)
 }
 
 async function pollForLink(

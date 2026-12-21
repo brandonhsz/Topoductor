@@ -1,4 +1,5 @@
 import { EventEmitter } from 'node:events'
+import { PassThrough } from 'node:stream'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 
 const { spawnProcess, resolveClaudeCommand } = vi.hoisted(() => ({
@@ -52,5 +53,42 @@ describe('runClaudeCommandProcess Windows interactive login', () => {
     await expect(runWindowsLogin('C:\\Tools\\claude.exe')).rejects.toThrow(
       'Claude command exited with code 1.'
     )
+  })
+
+  it('relays the link and the pasted code over pipes for a login on another device', async () => {
+    Object.defineProperty(process, 'platform', { configurable: true, value: 'win32' })
+    resolveClaudeCommand.mockReturnValue('C:\\Tools\\claude.exe')
+    const child = Object.assign(new EventEmitter(), {
+      stdin: new PassThrough(),
+      stdout: new PassThrough(),
+      stderr: new PassThrough()
+    })
+    spawnProcess.mockReturnValue(child)
+    const printed: string[] = []
+    let send: (text: string) => void = () => {}
+    const login = runClaudeCommandProcess(
+      ['auth', 'login', '--claudeai'],
+      { windowsPath: 'C:\\config', linuxPath: null, wslDistro: null },
+      60_000,
+      {
+        keepStdinOpen: true,
+        browser: 'C:\\Windows\\System32\\choice.exe',
+        onStdout: (text) => printed.push(text),
+        onStdin: (write) => {
+          send = write
+        }
+      }
+    )
+    expect(spawnProcess.mock.lastCall![0]).toMatchObject({
+      stdio: ['pipe', 'pipe', 'pipe'],
+      env: { CLAUDE_CONFIG_DIR: 'C:\\config', BROWSER: 'C:\\Windows\\System32\\choice.exe' }
+    })
+    child.stdout.write('link')
+    send('code\n')
+    await vi.waitFor(() => expect(printed).toEqual(['link']))
+    expect(child.stdin.read().toString()).toBe('code\n')
+    child.emit('exit', 0)
+    child.emit('close', 0)
+    await expect(login).resolves.toContain('link')
   })
 })

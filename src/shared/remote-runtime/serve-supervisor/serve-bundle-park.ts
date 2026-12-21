@@ -37,6 +37,8 @@ export type ServeBundlePark = {
   ack: (attemptId: string) => void
   /** True while the shared record says this bundle must stay stopped. */
   holds: () => boolean
+  /** The supervisor runs from the files being replaced, so it exits instead of waiting (Windows). */
+  exitForInstall?: true
 }
 
 function writeJsonAtomic(path: string, value: unknown): void {

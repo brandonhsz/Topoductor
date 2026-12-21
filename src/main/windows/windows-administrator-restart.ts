@@ -50,7 +50,7 @@ export function prepareWindowsAdministratorRestart(): Electron.RelaunchOptions {
   return {
     execPath: launcher,
     args: [
-      '--orca-restart-as-administrator',
+      '--topo-restart-as-administrator',
       process.execPath,
       [...args, RESTART_LOCAL_TERMINALS_ARG].map(quoteWindowsArgument).join(' '),
       args.map(quoteWindowsArgument).join(' ')

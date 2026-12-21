@@ -132,6 +132,17 @@ export declare function dpapiUnprotectData(blob: Uint8Array): Uint8Array | null
 /** Encrypts under the current user with DPAPI (no entropy); throws on failure. Used to seed tests. */
 export declare function dpapiProtectData(data: Uint8Array): Uint8Array
 
+/** Windows Hello's `UserConsentVerifierAvailability`; never prompts. Needs COM on this thread (Electron main). */
+export declare function userConsentAvailabilityAsync(): Promise<number>
+/**
+ * Shows the Windows Hello prompt owned by `windowHandle` (`BrowserWindow.getNativeWindowHandle()`)
+ * and resolves to its `UserConsentVerificationResult`; only 0 means the user was verified.
+ */
+export declare function requestUserConsentAsync(
+  windowHandle: Uint8Array,
+  message: string
+): Promise<number>
+
 /** Whether the resolved binary exports `name`; loads it, but calls nothing else. */
 export declare function hasNativeExport(name: string): boolean
 

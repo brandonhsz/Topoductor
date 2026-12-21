@@ -38,11 +38,7 @@ import {
 } from '../../topod/migration/topod-migration-wsl-destination'
 import { TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
 import { advertisedTopodMigrationDestinationCapabilities } from '../../topod/migration/topod-migration-destination-capabilities'
-import {
-  MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY,
-  USAGE_POLLER_REQUIRED_CAPABILITIES
-} from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
-import { hostAccountSignInRunsOn } from '../agent-session/environment/host-account-sign-in-flows'
+import { USAGE_POLLER_REQUIRED_CAPABILITIES } from '../../../shared/remote-runtime/protocol/account-runtime-capabilities'
 import {
   MIN_COMPATIBLE_RUNTIME_CLIENT_VERSION,
   RUNTIME_CAPABILITIES,
@@ -128,7 +124,6 @@ export abstract class TopoRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
     const durablePromptDelivery = supportsDurableTerminalPromptDelivery()
     const remoteUpdater = isRemoteServerUpdaterConfigured()
     const hasUsageRateLimits = this.getUsageRateLimits() !== null
-    const hostAccountSignIn = hostAccountSignInRunsOn(process.platform)
     const hasBrowserIdentity =
       isBrowserIdentityModeStoreInitialized() || Boolean(runtimeBrowserEngineIdentity())
     const localWslSource = servesLocalWslMigrationSource()
@@ -164,7 +159,6 @@ export abstract class TopoRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
       (durablePromptDelivery ? 1 << 9 : 0) |
       (remoteUpdater ? 1 << 10 : 0) |
       (hasUsageRateLimits ? 1 << 11 : 0) |
-      (hostAccountSignIn ? 1 << 12 : 0) |
       (hasBrowserIdentity ? 1 << 13 : 0) |
       (localWslSource ? 1 << 14 : 0) |
       (wslMovedPaneHistory ? 1 << 15 : 0) |
@@ -211,8 +205,7 @@ export abstract class TopoRuntimeWithGetStatus extends RuntimeWorkspaceChangeEve
           (capability !== update.REMOTE_SERVER_UPDATE_CAPABILITY || remoteUpdater) &&
           (capability !== update.REMOTE_SERVER_UPDATE_PINNED_CAPABILITY || remoteUpdater) &&
           // Only hosts running their own usage poller can consume saved keys or spend Claude resets.
-          (hasUsageRateLimits || !USAGE_POLLER_REQUIRED_CAPABILITIES.has(capability)) &&
-          (capability !== MOBILE_HOST_ACCOUNT_SIGN_IN_RUNTIME_CAPABILITY || hostAccountSignIn)
+          (hasUsageRateLimits || !USAGE_POLLER_REQUIRED_CAPABILITIES.has(capability))
       )
       capabilities.push(
         ...(consent && autoUpdate ? ['agent-cli-receipts.v1'] : []),

@@ -1611,6 +1611,9 @@
         "fillReauthDescription": "For a shared computer. Showing or copying a password already asks.",
         "noReauth": "This computer can’t confirm it’s you with Touch ID, so passwords show and fill without a check.",
         "reauthUnavailable": "Touch ID can’t be used right now, so Topo won’t show, copy or fill a password that needs it.",
+        "fillReauthWindows": "Ask for Windows Hello before filling",
+        "noReauthWindows": "Windows Hello isn’t set up on this computer, so passwords show and fill without a check.",
+        "reauthUnavailableWindows": "Windows Hello can’t be used right now, so Topo won’t show, copy or fill a password that needs it.",
         "import": "Import",
         "importCsv": "From a CSV file…",
         "deleteAllTitle": "Delete all password data",
@@ -2732,6 +2735,7 @@
     "notifications": {
       "dockUnreadBadge": {
         "label": "Unread count on Dock icon",
+        "taskbarLabel": "Unread count on taskbar icon",
         "description": "Count workspaces with unread activity. Off by default.",
         "search": {
           "dock": "dock",
