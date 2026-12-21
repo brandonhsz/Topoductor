@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process'
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process'
 import type { Page } from '@stablyai/playwright-test'
 import { buildWslExecArgs } from '../../../../src/shared/shell/wsl/wsl-login-shell-command'
 
@@ -12,6 +12,7 @@ const WSL_STUB_LINK_MARKER = `${WSL_STUB_LOCK_PATH}/created-codex-link`
 const WSL_STUB_STAGED_MARKER = `${WSL_STUB_LOCK_PATH}/staged-stub`
 const WSL_STUB_LOCK_STALE_MINUTES = 10
 const WSL_STUB_LOCK_WAIT_SECONDS = 60
+const WSL_DISTRO_HOLD_SECONDS = 600
 
 // Undoes a lock holder that died mid-run, so its leftovers cannot poison later invocations.
 const RECLAIM_STALE_LOCK_SCRIPT =
@@ -77,6 +78,17 @@ function runInWslAsRoot(distro: string, script: string): string {
   )
 }
 
+// Agent detection never starts a stopped distro, and an idle WSL1 distro stops within seconds.
+function keepDistroRunning(distro: string): ChildProcess {
+  const holder = spawn(
+    'wsl.exe',
+    ['-u', 'root', ...buildWslExecArgs(distro, ['sleep', String(WSL_DISTRO_HOLD_SECONDS)])],
+    { stdio: 'ignore', windowsHide: true }
+  )
+  holder.on('error', () => {})
+  return holder
+}
+
 export async function getFirstWslDistro(page: Page): Promise<string | null> {
   const wsl = await page.evaluate(async () => ({
     available: await window.api.wsl.isAvailable(),
@@ -90,6 +102,7 @@ export type WslGoldenStubAgentStage = {
   backedUpStub: boolean
   ownsStubPath: boolean
   heldLock: boolean
+  distroHolder: ChildProcess
 }
 
 /** Returns null when the distro cannot stage the stub. Holds a distro lock until cleanup. */
@@ -98,7 +111,8 @@ export function stageWslGoldenStubAgent(distro: string): WslGoldenStubAgentStage
     createdCodexLink: false,
     backedUpStub: false,
     ownsStubPath: false,
-    heldLock: false
+    heldLock: false,
+    distroHolder: keepDistroRunning(distro)
   }
   try {
     if (runInWslAsRoot(distro, ACQUIRE_LOCK_SCRIPT).trim() !== 'acquired') {
@@ -120,6 +134,7 @@ export function stageWslGoldenStubAgent(distro: string): WslGoldenStubAgentStage
 export function removeWslGoldenStubAgent(distro: string, stage: WslGoldenStubAgentStage): void {
   const script = buildRestoreScript(stage)
   if (!script) {
+    stage.distroHolder.kill()
     return
   }
   try {
@@ -128,6 +143,8 @@ export function removeWslGoldenStubAgent(distro: string, stage: WslGoldenStubAge
     stage.ownsStubPath = false
   } catch {
     // Best-effort cleanup; a leftover stub only affects this fixture's own name.
+  } finally {
+    stage.distroHolder.kill()
   }
 }
 
