@@ -7,11 +7,9 @@ import {
   readPublishedBotNeedsYou,
   subscribeBotNeedsYou
 } from '@/components/bots/bot-needs-you-published'
-import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'
-import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { Bot } from '../../../../../shared/bot-types'
 import {
   getWorktreeExecutionHostId,
@@ -27,7 +25,10 @@ import type { WorktreeStatus } from '../../../../../shared/worktree/row-display/
 import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import { composeWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
 import { worktreeActivityKey } from '../workspace-card/activity/use-worktree-activity-statuses'
-import { createWorktreeStatusMatchSelector } from '../workspace-card/activity/worktree-status-match-selector'
+import {
+  createWorktreeStatusMatchSelector,
+  useWorktreeStatusMatches
+} from '../workspace-card/activity/worktree-status-match-selector'
 
 export type SidebarNeed =
   | { kind: 'bot'; key: string; name: string; bot: Bot }
@@ -72,7 +73,7 @@ export function useSidebarNeedsYou(botsShown: boolean): SidebarNeed[] {
   const listedBots = useBots(botsShown)
   const bots = useMemo(() => listedBots.filter((bot) => !bot.paused), [listedBots])
   const worktrees = useAllWorktrees()
-  const folderWorkspaces = useAppStore((state) => selectFolderWorkspaces(state))
+  const folderWorkspaces = useAppStoreKey('folderWorkspaces')
   const repoMap = useRepoMap()
   const workspaces = useMemo(() => {
     const listed: (WorkspaceNeed & { lastActivityAt: number })[] = []
@@ -110,7 +111,7 @@ export function useSidebarNeedsYou(botsShown: boolean): SidebarNeed[] {
     () => createWorktreeStatusMatchSelector(workspaces, waitsOnYou),
     [workspaces]
   )
-  const waiting = useAppStore(selectWaiting)
+  const waiting = useWorktreeStatusMatches(selectWaiting)
   const botKeys = useBotKeysWithNeeds(bots)
   // Every listed home, paused ones too: a bot's home is never a workspace row.
   const openedAsBot = useMemo(

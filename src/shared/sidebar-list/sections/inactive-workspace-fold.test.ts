@@ -3,6 +3,7 @@ import type { HostSectionRow } from '../hosts/host-section-rows'
 import { foldInactiveWorkspaces, isWorktreeUntouchedForADay } from './inactive-workspace-fold'
 
 const header = (key: string): HostSectionRow =>
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fold reads only type and key.
   ({ type: 'header', key, label: key, count: 0, icon: { kind: 'project' } }) as HostSectionRow
 const item = (id: string, depth = 0): HostSectionRow =>
   ({
@@ -11,6 +12,7 @@ const item = (id: string, depth = 0): HostSectionRow =>
     depth,
     groupDepth: 0,
     worktree: { id, hostId: 'local' }
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fold reads only the fields set here.
   }) as unknown as HostSectionRow
 const identity = (id: string): string =>
   // The fold keys rows the way the lists do.

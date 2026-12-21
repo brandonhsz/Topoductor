@@ -1,7 +1,6 @@
 import React, { useRef } from 'react'
 import { Brain, LayoutGrid, Workflow } from 'lucide-react'
-import { useAppStore } from '@/store/index'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useAppStoreFields, useAppStoreKey } from '@/store/use-app-store-keys'
 import { appStoreActions } from '@/store/actions'
 import { useTranslate } from '@/i18n/use-translate'
 import { usePluginPanels } from '@/store/plugins/catalog/plugin-contribution-catalog'
@@ -20,7 +19,7 @@ import {
 } from '@/components/app-rail/app-rail-destination-display'
 import {
   activateRailDestination,
-  selectCurrentRailDestination,
+  isRailDestinationId,
   selectShownRailDestinationsKey,
   shownRailDestinationsFromKey
 } from '@/components/app-rail/app-rail-destinations'
@@ -34,8 +33,14 @@ import { useLocalBrainSky } from './use-local-brain-sky'
 /** The app's pages behind one footer button, so the list starts at Topos and Workspaces (Topo shell layout). */
 export function TopoDestinationsMenu(): React.JSX.Element {
   const t = useTranslate()
-  const destinations = shownRailDestinationsFromKey(useAppStore(selectShownRailDestinationsKey))
-  const currentDestination = useAppStore(selectCurrentRailDestination)
+  const destinationsKey = useAppStoreFields(
+    ['settings', 'appRailPreview'],
+    selectShownRailDestinationsKey
+  )
+  const currentDestination = useAppStoreKey('activeView', (view) =>
+    isRailDestinationId(view) ? view : null
+  )
+  const destinations = shownRailDestinationsFromKey(destinationsKey)
   const harnessActive = useAppStoreKey('activeView', (view) => view === 'harness')
   const hasWorkspace = useAppStoreKey('activeWorktreeId', (id) => id !== null)
   const pluginPanels = sidebarPluginPanels(usePluginPanels())

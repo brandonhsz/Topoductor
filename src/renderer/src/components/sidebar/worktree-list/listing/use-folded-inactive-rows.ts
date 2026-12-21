@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useNow } from '@/lib/window-activity/use-now'
-import { useAppStore } from '@/store'
+import { useWorktreeStatusMatches } from '../../workspace-card/activity/worktree-status-match-selector'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../../../shared/repository/repo-types'
 import type { HostSectionRow } from '../../../../../../shared/sidebar-list/hosts/host-section-rows'
@@ -52,7 +52,7 @@ export function useFoldedInactiveRows(
     ]
   )
   const selectQuiet = useMemo(() => createQuietCandidateSelector(candidates), [candidates])
-  const quietKeys = useAppStore(selectQuiet)
+  const quietKeys = useWorktreeStatusMatches(selectQuiet)
   return useMemo(
     () =>
       foldInactiveWorkspaces({
