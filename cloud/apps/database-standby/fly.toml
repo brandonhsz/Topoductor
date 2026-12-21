@@ -1,0 +1,29 @@
+# Standby for Topo Cloud's Turso database. Deploy with `pnpm solo:deploy` from this directory; like
+# apps/push, the build context is cloud/ and this file is passed with --config.
+# One machine only: it is the single judge of who serves, and its volume is the copy.
+app = "topo-cloud-standby"
+primary_region = "iad"
+
+[env]
+  PORT = "8080"
+  DATA_DIR = "/data"
+
+[mounts]
+  source = "standby_data"
+  destination = "/data"
+  initial_size = "1gb"
+  snapshot_retention = 14
+
+[deploy]
+  strategy = "immediate"
+
+[http_service]
+  internal_port = 8080
+  force_https = true
+  auto_stop_machines = false
+  auto_start_machines = true
+  min_machines_running = 1
+
+[[vm]]
+  size = "shared-cpu-1x"
+  memory = "512mb"
