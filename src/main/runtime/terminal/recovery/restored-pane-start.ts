@@ -4,6 +4,7 @@ import { isPtyIdMintedForAnotherWorkspace } from './foreign-pane-bindings'
 import type { RuntimeMobileSessionCreateTerminalResult as CreatedTerminal } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { PaneResumeHint } from '../../../../shared/agent-session/lifecycle/resume/pane-resume-hint'
+import type { WindowsCodexPaneMove } from '../../../ipc/pty/host-env/windows-codex-pane-move'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../shared/terminal/daemon/newer-daemon-hold'
 
 export type StartedPty = Pick<CreatedTerminal, 'startupCwdFallback'> & { id: string }
@@ -29,6 +30,8 @@ export type RestoredPaneTrigger = {
   trackAsWindowStart?: true
   /** The local Codex terminal a Restart stopped: its replacement moves accounts only after its exit. */
   replacesPtyId?: string
+  /** Windows: that Codex's proven account move, finished by the same exit. */
+  windowsCodexMove?: WindowsCodexPaneMove
   /** A user open's client-held conversation, resumed only when the host holds no record. */
   resumeHint?: PaneResumeHint
 }

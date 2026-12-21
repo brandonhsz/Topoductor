@@ -10,6 +10,10 @@ import {
   armRuntimeCodexAccountRestart,
   canMoveReplacementCodexAccount
 } from '../../../ipc/pty/host-env/codex-restart-runtime'
+import {
+  startWindowsCodexPaneMove,
+  type WindowsCodexPaneMove
+} from '../../../ipc/pty/host-env/windows-codex-pane-move'
 import { OBSERVED_EXIT_RECORD_WAIT_MS } from '../../../ipc/pty/runtime/kill'
 import type { WindowLayoutCommand } from '../layout/runtime-layout-apply'
 import type {
@@ -20,14 +24,45 @@ import type {
 } from '../recovery/restored-pane-start'
 import { stopReplacedTerminals } from '../recovery/layout-command-pane-starts'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
-import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
+import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 
 /** Main's stop of a terminal it replaces in its pane, and the start that replaces it. */
 export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObservation {
   /** The local Codex terminal each Restart stopped; held per command, so a refused write leaves nothing. */
   private readonly replacedCodexPtyIds = new WeakMap<WindowLayoutCommand, string>()
 
+  /** Windows Restarts whose Codex proved, before the stop, that its thread can change homes. */
+  private readonly windowsCodexMoves = new WeakMap<WindowLayoutCommand, WindowsCodexPaneMove>()
+
   abstract waitForPtyExitRecord(ptyId: string, timeoutMs: number): Promise<boolean>
+
+  /** Windows only: the writer-lock check a Codex Restart needs before its stop. Undefined, not a
+   *  settled promise, for every other command, which must keep its ordering. */
+  protected proveReplacedCodexAccountMove(command: WindowLayoutCommand): Promise<void> | undefined {
+    const prepare = this.ptyController?.prepareCodexAccountRestart
+    if (canMoveReplacementCodexAccount() || command.type !== 'restartPane' || !prepare) {
+      return undefined
+    }
+    const pane = parsePaneKey(command.paneKey)
+    const ptyId = pane && this.storedPaneBinding({ worktreeId: command.workspace, ...pane })
+    const pty = ptyId ? this.ptysById.get(ptyId) : undefined
+    if (!ptyId || !pty?.connected || pty.connectionId !== null || pty.isWsl) {
+      return undefined
+    }
+    const providerSession = this.paneCodexSession(pty.worktreeId, command.paneKey)
+    if (!providerSession) {
+      return undefined
+    }
+    return startWindowsCodexPaneMove(prepare, {
+      paneKey: command.paneKey,
+      ptyId,
+      providerSession
+    }).then((move) => {
+      if (move) {
+        this.windowsCodexMoves.set(command, move)
+      }
+    })
+  }
 
   /** Stops the terminals a layout command replaces before its write; false keeps their bindings. */
   protected stopLayoutCommandTerminals(
@@ -66,10 +101,12 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
       return this.ensureRestoredPaneStarted(pane, { byLayoutCommand: true })
     }
     const replacesPtyId = this.replacedCodexPtyIds.get(command)
+    const windowsCodexMove = this.windowsCodexMoves.get(command)
     const started = this.ensureRestoredPaneStarted(pane, {
       byLayoutCommand: true,
       trackAsWindowStart: true,
-      ...(replacesPtyId ? { replacesPtyId } : {})
+      ...(replacesPtyId ? { replacesPtyId } : {}),
+      ...(replacesPtyId && windowsCodexMove ? { windowsCodexMove } : {})
     })
     const resumedNothing = (): void =>
       this.terminalWorkerRestartResume.releaseReplacedPane(command.paneKey, null)
@@ -95,18 +132,20 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
   protected override async startRestoredPaneTerminal(
     target: RestoredPane,
     plan: RestoredPaneStartPlan,
-    { replacesPtyId, ...trigger }: RestoredPaneTrigger
+    { replacesPtyId, windowsCodexMove, ...trigger }: RestoredPaneTrigger
   ): Promise<StartedPty> {
     // Codex's writer lock is per CODEX_HOME: only a certified exit lets it resume in another home.
     const exited =
       replacesPtyId !== undefined &&
       (await this.waitForPtyExitRecord(replacesPtyId, OBSERVED_EXIT_RECORD_WAIT_MS)) &&
       this.getPtyLivenessVerdict(replacesPtyId)?.status === 'exited'
-    const releaseAccountRestart = exited
-      ? armRuntimeCodexAccountRestart(makePaneKey(target.tabId, target.leafId), {
-          resumeOnSelectedAccount: true
-        })
-      : undefined
+    const releaseAccountRestart = windowsCodexMove
+      ? (await windowsCodexMove.finish(exited))?.release
+      : exited
+        ? armRuntimeCodexAccountRestart(makePaneKey(target.tabId, target.leafId), {
+            resumeOnSelectedAccount: true
+          })
+        : undefined
     try {
       return await super.startRestoredPaneTerminal(target, plan, trigger)
     } finally {
@@ -135,8 +174,9 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
     const movesCodexAccount =
       restartedLocalPaneKey !== undefined &&
       pty !== undefined &&
-      canMoveReplacementCodexAccount() &&
-      this.paneResumesCodex(pty.worktreeId, restartedLocalPaneKey)
+      (canMoveReplacementCodexAccount()
+        ? this.paneResumesCodex(pty.worktreeId, restartedLocalPaneKey)
+        : this.windowsCodexMoveCovers(command, ptyId, pty.worktreeId, restartedLocalPaneKey))
     return (stopped) => {
       if (!stopped) {
         releaseWorker?.()
@@ -149,9 +189,29 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
 
   /** Whether the pane's agent identity, the one its replacement resumes, is Codex. */
   private paneResumesCodex(worktreeId: string, paneKey: string): boolean {
+    return this.replacedPaneIdentity(worktreeId, paneKey)?.status.agentType === 'codex'
+  }
+
+  /** A terminal or thread the pane changed to since the check was never proven. */
+  private windowsCodexMoveCovers(
+    command: WindowLayoutCommand,
+    ptyId: string,
+    worktreeId: string,
+    paneKey: string
+  ): boolean {
+    const move = this.windowsCodexMoves.get(command)
+    return move?.ptyId === ptyId && move.threadId === this.paneCodexSession(worktreeId, paneKey)?.id
+  }
+
+  private paneCodexSession(worktreeId: string, paneKey: string) {
+    const identity = this.replacedPaneIdentity(worktreeId, paneKey)
+    return identity?.status.agentType === 'codex' ? identity.status.providerSession : undefined
+  }
+
+  private replacedPaneIdentity(worktreeId: string, paneKey: string) {
     const saved =
       this.getWorkspaceSessionForWorktree(worktreeId)?.sleepingAgentSessionsByPaneKey?.[paneKey]
-    return this.readPaneAgentIdentity(paneKey, saved)?.status.agentType === 'codex'
+    return this.readPaneAgentIdentity(paneKey, saved)
   }
 
   private holdWorkerAcrossRestart(
