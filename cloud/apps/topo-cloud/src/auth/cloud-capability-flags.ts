@@ -8,6 +8,8 @@ export const CLOUD_CAPABILITY_FLAGS: Readonly<Record<string, boolean>> = {
   'desktop.bots': true,
   // Signed-in devices link to each other over Relay (src/account-devices).
   'account.devices': true,
+  // One host at a time runs a bot that lives on several (src/bot-turns).
+  'bots.turns': true,
   // Not served by this cloud yet: artifact sharing, teammate sharing, team admin, billing console,
   // device reporting and self-service account deletion. relay.use follows the relay signing key.
   'relay.use': false,
