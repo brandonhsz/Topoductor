@@ -1,3 +1,4 @@
+import { endTopodLaunchBlockStreaksOn } from './topod-launch-blocked'
 import { evaluateTopodActivation, type TopodActivationExpectation } from './topod-activation-gate'
 import {
   topodLivenessProbeCommand,
@@ -93,7 +94,7 @@ export async function probeActiveTopodReadiness(
     await execTopodRemote(target, topodLivenessProbeCommand(target.host, target.remoteInstallDir)),
     expectation
   )
-  return activeTopodReadinessFromOutput(
+  const readiness = activeTopodReadinessFromOutput(
     target.host,
     await execTopodRemote(
       target,
@@ -101,6 +102,9 @@ export async function probeActiveTopodReadiness(
     ),
     expectation
   )
+  // The active slot is live and ready: an earlier run of launch refusals on this host is over.
+  endTopodLaunchBlockStreaksOn(target.conn)
+  return readiness
 }
 
 /** Throws unless the liveness probe's answer proves the active slot's process is running. */

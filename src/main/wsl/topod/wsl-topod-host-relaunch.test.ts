@@ -5,6 +5,8 @@ import type { TopodRemoteContext } from '../../managed-server/install/topod-remo
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import type { WslTopodIncumbent } from './wsl-topod-incumbent'
+import { TopodLaunchBlockedError } from '../../managed-server/activation/topod-launch-blocked'
+import { retryableConnectFailure } from '../host-lifecycle/wsl-host-connect-failure'
 
 const { stopIncumbent, wakeStoppedManagedTopod } = vi.hoisted(() => ({
   stopIncumbent: vi.fn(),
@@ -124,5 +126,19 @@ describe('relaunchAsWslHost', () => {
     })
     expect(stopIncumbent).not.toHaveBeenCalled()
     expect(wakeStoppedManagedTopod).not.toHaveBeenCalled()
+  })
+
+  // The restart's wake met an interrupted activation whose relaunch the slot guard refused for
+  // good: the typed refusal reaches the reconnect ladder, which stops on it.
+  it('rethrows a lasting slot-guard refusal from the restart typed', async () => {
+    const lasting = new TopodLaunchBlockedError('S2', false, { context: 'recovery' })
+    wakeStoppedManagedTopod.mockResolvedValue({
+      outcome: 'recovery-refused',
+      reason: lasting.message,
+      launchBlocked: lasting
+    })
+    const error = await relaunch(IDLE).catch((caught: unknown) => caught)
+    expect(error).toBe(lasting)
+    expect(retryableConnectFailure('Ubuntu', error)).toBe(lasting)
   })
 })

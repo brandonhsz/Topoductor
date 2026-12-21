@@ -373,7 +373,7 @@ export function IntegrationsStep(): React.JSX.Element {
 
   return (
     <div className="space-y-5">
-      <ul className="-mt-2 grid gap-2 text-[13px] leading-snug text-muted-foreground sm:grid-cols-2">
+      <ul className="grid gap-2 text-[13px] leading-snug text-muted-foreground sm:grid-cols-2">
         {CAPABILITIES.map(({ key, fallback }) => (
           <li key={key} className="flex gap-2.5 rounded-lg bg-muted/50 px-3 py-2.5">
             <Check className="mt-px size-3.5 shrink-0 text-foreground/70" aria-hidden />

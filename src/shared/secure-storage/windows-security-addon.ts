@@ -6,12 +6,18 @@ import { pathToFileURL } from 'node:url'
 import type * as WindowsSecurityModule from '@topo/windows-security'
 import { TOPOD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/topod-distribution/topod-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
+import { installSiblingDir } from '../runtime/install-sibling-require'
 
 export type WindowsSecurityAddon = typeof WindowsSecurityModule
 /** Raw staged `.node` binaries omit `index.js`'s `hasNativeExport` wrapper, and stale builds may lack newer exports. */
 export type RawWindowsSecurityBinding = Omit<
   WindowsSecurityAddon,
-  'hasNativeExport' | 'compareAndWriteGenericCredential' | 'dpapiUnprotectData' | 'dpapiProtectData'
+  | 'hasNativeExport'
+  | 'compareAndWriteGenericCredential'
+  | 'dpapiUnprotectData'
+  | 'dpapiProtectData'
+  | 'userConsentAvailabilityAsync'
+  | 'requestUserConsentAsync'
 > &
   Partial<
     Pick<
@@ -20,6 +26,8 @@ export type RawWindowsSecurityBinding = Omit<
       | 'compareAndWriteGenericCredential'
       | 'dpapiUnprotectData'
       | 'dpapiProtectData'
+      | 'userConsentAvailabilityAsync'
+      | 'requestUserConsentAsync'
     >
   >
 
@@ -37,7 +45,7 @@ export const WINDOWS_FILE_READ_EXECUTE = 0x1200a9
 
 const compiledExecutable = isBunCompiledExecutable()
 const nativeLookupDirectory = compiledExecutable
-  ? dirname(process.execPath)
+  ? installSiblingDir(dirname(process.execPath))
   : basename(__dirname) === 'secure-storage' &&
       (basename(__filename) === 'windows-security-addon.ts' ||
         basename(__filename) === 'windows-security-addon.js')
@@ -233,6 +241,18 @@ function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
           throw new Error('dpapiProtectData is unavailable in windows-security; rebuild the addon')
         }
         return raw.dpapiProtectData(data)
+      },
+      userConsentAvailabilityAsync: async () => {
+        if (!raw.userConsentAvailabilityAsync) {
+          throw new Error('userConsentAvailabilityAsync is unavailable in windows-security')
+        }
+        return raw.userConsentAvailabilityAsync()
+      },
+      requestUserConsentAsync: async (windowHandle, message) => {
+        if (!raw.requestUserConsentAsync) {
+          throw new Error('requestUserConsentAsync is unavailable in windows-security')
+        }
+        return raw.requestUserConsentAsync(windowHandle, message)
       },
       // Staged topod binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
       hasNativeExport: (name) =>

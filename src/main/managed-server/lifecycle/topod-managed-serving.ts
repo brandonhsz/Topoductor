@@ -1,4 +1,5 @@
 // Restart only proven-stopped slots; unverifiable serving state never proves terminal exit.
+import { endTopodLaunchBlockStreaksOn } from '../activation/topod-launch-blocked'
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { topodBoundPort } from './topod-managed-bound-port'
@@ -9,6 +10,8 @@ import {
   getManagedTopodCrashLoopBrake,
   wakeManagedTopodUnlessCrashLooping
 } from './topod-managed-crash-loop'
+import { getManagedTopodStartListener } from './topod-managed-start-listener'
+import { onForgetManagedTopodAutomaticFailures } from './topod-managed-loaded-state'
 
 export type TopodManagedServing =
   | { state: 'serving' }
@@ -46,18 +49,6 @@ function sameTransport(a: ServingTransport, b: ServingTransport): boolean {
     a.connection === b.connection && a.generation === b.generation && a.remotePort === b.remotePort
   )
 }
-export type ManagedTopodStartListener = {
-  starting: (target: SshTarget) => void
-  /** Unverifiable results include the reason and log tail. */
-  settled: (target: SshTarget, environmentId: string, serving: TopodManagedServing) => void
-}
-
-let startListener: ManagedTopodStartListener | null = null
-
-export function setManagedTopodStartListener(listener: ManagedTopodStartListener | null): void {
-  startListener = listener
-}
-
 export function ensureManagedTopodServing(
   input: TopodManagedServingInput,
   now: () => number = Date.now
@@ -86,6 +77,7 @@ export function ensureManagedTopodServing(
     answerAge < LIVE_ANSWER_PROOF_MS
   ) {
     getManagedTopodCrashLoopBrake().noteServing(id, answeredAt)
+    endTopodLaunchBlockStreaksOn(transport.connection)
     return Promise.resolve({ state: 'serving' })
   }
   const next: ServingCheck = { ...transport, check: checkAndStart(input) }
@@ -106,9 +98,14 @@ export function forgetManagedTopodServingVerdict(environmentId: string): void {
   checks.delete(environmentId)
 }
 
+onForgetManagedTopodAutomaticFailures((_userDataPath, environmentId) =>
+  forgetManagedTopodServingVerdict(environmentId)
+)
+
 async function checkAndStart(input: TopodManagedServingInput): Promise<TopodManagedServing> {
   if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {
     getManagedTopodCrashLoopBrake().noteServing(input.environment.id)
+    endTopodLaunchBlockStreaksOn(input.connection)
     return { state: 'serving' }
   }
   let starting = false
@@ -116,10 +113,10 @@ async function checkAndStart(input: TopodManagedServingInput): Promise<TopodMana
   const braked = getManagedTopodCrashLoopBrake().engaged(input.environment.id)
   const serving = await wakeIfStopped(input, () => {
     starting = true
-    startListener?.starting(input.target)
+    getManagedTopodStartListener()?.starting(input.target)
   })
   if (starting || braked) {
-    startListener?.settled(input.target, input.environment.id, serving)
+    getManagedTopodStartListener()?.settled(input.target, input.environment.id, serving)
   }
   return serving
 }
@@ -153,6 +150,7 @@ async function wakeIfStopped(
       // A live PID alone does not prove the server answers.
       if (await input.probe(input.environment, PROBE_TIMEOUT_MS)) {
         getManagedTopodCrashLoopBrake().noteServing(input.environment.id)
+        endTopodLaunchBlockStreaksOn(input.connection)
         return { state: 'serving' }
       }
       const detail = 'This host’s Topo server process is live but is not answering.'

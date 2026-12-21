@@ -1,7 +1,7 @@
 name: Release Windows
 
-# Builds the unsigned Windows x64 installer for a published release, attaches it (with latest.yml,
-# which Windows Check for Updates reads) to the GitHub release, and mirrors it to
+# Builds the unsigned Windows x64 and ARM64 installers for a published release, attaches them (with
+# the manifests Windows Check for Updates reads) to the GitHub release, and mirrors them to
 # get.topolabs.app. Runs after a manual release (release event) and after release-on-main
 # (workflow_call, passing the tag directly; releases created with GITHUB_TOKEN fire no release
 # event, so release-on-main cannot rely on the event above to publish Windows for it).
@@ -39,9 +39,26 @@ concurrency:
 jobs:
   build-win:
     if: github.repository == 'brandonhsz/Topoductor'
-    runs-on: windows-2022
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: x64
+            runner: windows-2022
+            suffix: ''
+          - arch: arm64
+            runner: windows-11-arm
+            suffix: -arm64
+    runs-on: ${{ matrix.runner }}
+    # An ARM64 failure must not fail a release whose x64 installer shipped.
+    continue-on-error: ${{ matrix.arch == 'arm64' }}
     timeout-minutes: 120
     env:
+      # Selects the ARM64 installer name and update channel; empty means x64.
+      TOPO_WINDOWS_ARM64_BUILD: ${{ matrix.arch == 'arm64' && '1' || '' }}
+      INSTALLER: topo-windows-setup${{ matrix.suffix }}.exe
+      LATEST_MANIFEST: latest${{ matrix.suffix }}.yml
+      STABLE_MANIFEST: stable${{ matrix.suffix }}.yml
       TOPO_BACKGROUND_LAUNCH: '1'
       NODE_OPTIONS: --max-old-space-size=4096
       TAG: ${{ inputs.tag || github.event.release.tag_name }}
@@ -94,9 +111,9 @@ jobs:
           path: |
             ~\AppData\Local\electron\Cache
             ~\AppData\Local\electron-builder\Cache
-          key: electron-builder-win-${{ steps.eb-versions.outputs.versions }}
+          key: electron-builder-win${{ matrix.suffix }}-${{ steps.eb-versions.outputs.versions }}
           restore-keys: |
-            electron-builder-win-
+            electron-builder-win${{ matrix.suffix }}-
 
       - name: Install dependencies
         uses: nick-fields/retry@v4
@@ -114,10 +131,11 @@ jobs:
           TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
           TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
           TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
+          TOPO_PUSH_GATEWAY_URL: ${{ vars.TOPO_PUSH_GATEWAY_URL }}
           TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
         run: pnpm build:release
 
-      - name: Package unsigned Windows x64
+      - name: Package unsigned Windows installer
         shell: pwsh
         env:
           TOPO_WIN_UNSIGNED_RELEASE: '1'
@@ -126,7 +144,7 @@ jobs:
           $env:TOPO_BUILD_COMMIT = (git rev-parse --short=12 HEAD)
           node config/scripts/native-build/node-addons/ensure-native-runtime.mjs --runtime=electron
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          pnpm exec electron-builder --config config/electron-builder.config.cjs --win --publish never
+          pnpm exec electron-builder --config config/electron-builder.config.cjs --win ${{ matrix.arch == 'arm64' && '--arm64' || '' }} --publish never
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Build Bun AOT runtime asset (Windows)
@@ -138,20 +156,23 @@ jobs:
           VERSION: ${{ steps.version.outputs.version }}
         run: |
           set -euo pipefail
-          for f in dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml; do
+          for f in "dist/$INSTALLER" "dist/$INSTALLER.blockmap" "dist/$LATEST_MANIFEST"; do
             test -s "$f" || { echo "::error::Missing $f"; exit 1; }
           done
-          grep -q "^version: $VERSION$" dist/latest.yml
+          grep -q "^version: $VERSION$" "dist/$LATEST_MANIFEST"
+          # Clients since v1.4.345 read the Windows bridge channel (stable*.yml); pre-bridge ones read latest*.yml.
+          cp "dist/$LATEST_MANIFEST" "dist/$STABLE_MANIFEST"
 
       - name: Keep the dry-run installer
         if: env.DRY_RUN == '1'
         uses: actions/upload-artifact@v7
         with:
-          name: topo-windows-dry-run
+          name: topo-windows-dry-run-${{ matrix.arch }}
           path: |
-            dist/topo-windows-setup.exe
-            dist/topo-windows-setup.exe.blockmap
-            dist/latest.yml
+            dist/${{ env.INSTALLER }}
+            dist/${{ env.INSTALLER }}.blockmap
+            dist/${{ env.LATEST_MANIFEST }}
+            dist/${{ env.STABLE_MANIFEST }}
           retention-days: 3
           compression-level: 0
 
@@ -162,7 +183,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber \
-            dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml
+            "dist/$INSTALLER" "dist/$INSTALLER.blockmap" "dist/$LATEST_MANIFEST" "dist/$STABLE_MANIFEST"
 
       - name: Upload optional Bun AOT runtime asset
         if: env.DRY_RUN != '1'
@@ -187,4 +208,4 @@ jobs:
           TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
         run: |
           node config/scripts/release/publication/upload-release-downloads.mjs --version "$VERSION" \
-            dist/topo-windows-setup.exe dist/topo-windows-setup.exe.blockmap dist/latest.yml
+            "dist/$INSTALLER" "dist/$INSTALLER.blockmap" "dist/$LATEST_MANIFEST" "dist/$STABLE_MANIFEST"

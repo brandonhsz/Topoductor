@@ -64,6 +64,16 @@ export const taskUiStateWrite = bindDeferredRpcOperation(
   })
 )
 
+export const topoHookTrustMutationWrite = bindDeferredRpcOperation(
+  defineRpcOperation({
+    name: 'ui.mutate-topo-hook-trust',
+    method: 'ui.mutateTopoHookTrust',
+    acceptance: 'require-result-or-throw-message',
+    barrier: 'after-caller-barrier',
+    read: rpcResultVariant('ui-state-written', taskPreferenceWriteSchema)
+  })
+)
+
 // Settings writes are best-effort because the picker already reflects the local change.
 export const taskSettingsWrite = bindDeferredRpcOperation(
   defineRpcOperation({

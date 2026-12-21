@@ -27,8 +27,19 @@ import {
   TOPO_EDITOR_PREPARE_HOT_EXIT_EVENT,
   TOPO_EDITOR_SAVE_DIRTY_FILES_EVENT
 } from '../../../../../shared/editor/saving/editor-save-events'
+import { TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT } from '../../../../../shared/app-lifecycle/shutdown/renderer-shutdown-events'
+import {
+  TOPO_APP_RESTART_ABORTED_EVENT,
+  TOPO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT
+} from '../../../../../shared/updater/updater-renderer-events'
 
 const NOT_SAVED_MESSAGE = "The file wasn't saved. Try saving again."
+// Hot-exit prep clears scheduled autosaves; re-arm them when the restart or reload is abandoned.
+const HOT_EXIT_ABORT_EVENTS = [
+  TOPO_APP_RESTART_ABORTED_EVENT,
+  TOPO_UPDATER_QUIT_AND_INSTALL_ABORTED_EVENT,
+  TOPO_RENDERER_SHUTDOWN_CHECKPOINT_ABORTED_EVENT
+]
 
 export function attachEditorAutosaveController(store: AppStoreApi): () => void {
   const saveQueue = createEditorSaveQueue(store)
@@ -171,6 +182,9 @@ export function attachEditorAutosaveController(store: AppStoreApi): () => void {
 
   window.addEventListener(TOPO_EDITOR_SAVE_DIRTY_FILES_EVENT, handleSaveDirtyFiles as EventListener)
   window.addEventListener(TOPO_EDITOR_PREPARE_HOT_EXIT_EVENT, handlePrepareHotExit as EventListener)
+  for (const event of HOT_EXIT_ABORT_EVENTS) {
+    window.addEventListener(event, syncAutoSave)
+  }
   window.addEventListener(TOPO_EDITOR_SAVE_AND_CLOSE_EVENT, handleSaveAndClose as EventListener)
   window.addEventListener(TOPO_EDITOR_SAVE_FILE_EVENT, handleSaveFile as EventListener)
   window.addEventListener(TOPO_EDITOR_QUIESCE_FILE_SAVES_EVENT, handleQuiesce as EventListener)
@@ -189,6 +203,9 @@ export function attachEditorAutosaveController(store: AppStoreApi): () => void {
       TOPO_EDITOR_PREPARE_HOT_EXIT_EVENT,
       handlePrepareHotExit as EventListener
     )
+    for (const event of HOT_EXIT_ABORT_EVENTS) {
+      window.removeEventListener(event, syncAutoSave)
+    }
     window.removeEventListener(
       TOPO_EDITOR_SAVE_AND_CLOSE_EVENT,
       handleSaveAndClose as EventListener

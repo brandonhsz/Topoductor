@@ -31,6 +31,9 @@ export async function dispatchTopodInternalMainChild(
     case 'plugin-host-entry':
       await import('../../../../src/main/plugins/workers/plugin-host-entry')
       break
+    case 'wsl-transcript-fs-process-entry':
+      await import('../../../../src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-entry')
+      break
     case 'run-script': {
       const scriptPath = remainingArgs[0]
       if (!scriptPath) {
@@ -55,6 +58,11 @@ export async function dispatchTopodInternalMainChild(
     case 'owner-admission': {
       const { runTopodInternalOwnerAdmission } = await import('./topod-internal-remote-probes')
       runTopodInternalOwnerAdmission(remainingArgs[0])
+      break
+    }
+    case 'cross-ns-socket-probe': {
+      const { runTopodInternalCrossNsSocketProbe } = await import('./topod-internal-cross-ns-probe')
+      runTopodInternalCrossNsSocketProbe(remainingArgs[0], remainingArgs[1], remainingArgs[2])
       break
     }
   }

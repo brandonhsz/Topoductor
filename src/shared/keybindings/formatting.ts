@@ -1,3 +1,4 @@
+import { implicitDefaultYields } from './definitions-support'
 import type {
   FindKeybindingConflictOptions,
   KeybindingActionId,
@@ -7,7 +8,12 @@ import type {
   ModifierToken,
   KeybindingScope
 } from './types'
-import { KEYBINDING_DEFINITIONS, isDigitIndexActionId, isKeybindingActionId } from './definitions'
+import {
+  KEYBINDING_DEFINITIONS,
+  getKeybindingDefinition,
+  isDigitIndexActionId,
+  isKeybindingActionId
+} from './definitions'
 import { parseKeybinding } from './parser'
 import { getKeybindingConflictIdentity, keybindingConflictIdentities } from './matching-key'
 import {
@@ -85,6 +91,20 @@ export function formatKeybindingList(
       return formatKeybinding(binding, platform).join(separator)
     })
     .join(', ')
+}
+
+export function formatKeybindingWriteConflict(
+  conflict: KeybindingConflict,
+  actionId: KeybindingActionId,
+  platform: NodeJS.Platform
+): string {
+  const owners = conflict.actionIds
+    .filter((id) => id !== actionId)
+    .map((id) => getKeybindingDefinition(id)?.title ?? id)
+  const binding = formatKeybindingList([conflict.binding], platform)
+  return owners.length === 1
+    ? `${binding} conflicts with another shortcut (${owners[0]}).`
+    : `${binding} conflicts with other shortcuts (${owners.join(', ')}).`
 }
 
 export function findKeybindingActionsForBinding(
@@ -219,7 +239,8 @@ export function findKeybindingConflictsForDefinitions(
       actionIds: Array.from(actionIds).filter((id) => {
         const definition = byId.get(id)
         return (
-          !definition?.implicitDefaultYields ||
+          !definition ||
+          !implicitDefaultYields(definition, platform) ||
           // Why: an override can carry the action's own default, which still shares that chord on purpose.
           !getDefaultBindings(definition, platform).some((ownDefault) =>
             bindingsOverlap(definition, binding, definition, ownDefault, platform)

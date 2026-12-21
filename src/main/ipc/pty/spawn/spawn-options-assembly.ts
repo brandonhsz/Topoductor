@@ -1,4 +1,3 @@
-import { withClaudeAgentViewPlugin } from '../../../../shared/agent-hook-listener/providers/claude/view/claude-agent-view-launch'
 import { resolveStartupShell } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
 import {
   resolveAvailableWindowsTerminalShell,
@@ -24,26 +23,15 @@ import type { TerminalMcpPaneLaunch } from '../../../mcp-servers/terminal/termin
 import { withSpawnTerminalMcpServers } from '../../../mcp-servers/terminal/terminal-mcp-spawn-step'
 import { planClaudeRootLaunch } from '../../../../shared/agent-launch/permissions/claude-root-bypass-launch'
 import { injectTerminalProjectEnv } from './terminal-project-env'
+import { withClaudeForkResumeFallback } from './claude-fork-resume-fallback'
+import type { PtySpawnLaunchArgs } from './spawn-launch-args'
 
 import type { BrainLaunchStore } from '../../../brain/brain-launch-instructions'
 
 type TrustInput = Parameters<typeof applyAgentWorkspaceTrustToSpawn>[0]
 
 export type PtySpawnLaunchOptionsInput = {
-  args: {
-    cols: number
-    rows: number
-    launchAgent?: unknown
-    command?: string
-    commandDelivery?: PtySpawnOptions['commandDelivery']
-    startupCommandDelivery?: PtySpawnOptions['startupCommandDelivery']
-    worktreeId?: string
-    trustWorktreeId?: string
-    tabId?: unknown
-    connectionId?: string | null
-    shellOverride?: string
-    telemetry?: { agent_kind?: unknown }
-  }
+  args: PtySpawnLaunchArgs
   env: Record<string, string> | undefined
   /** Mutated: OpenCode prep may add the keys its launch must drop. */
   envToDelete: string[]
@@ -128,19 +116,15 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   )
   const mcp = await withSpawnTerminalMcpServers(input, {
     launchAgent,
-    command: openCodeLaunch.command,
+    command: await withClaudeForkResumeFallback(input, openCodeLaunch.command, launchAgent, shell),
     env,
     shell,
     connectionId
   })
-  const pluginDir = !connectionId ? env.TOPO_CLAUDE_AGENT_VIEW_PLUGIN_DIR : undefined
-  const pluginCommand =
-    pluginDir && mcp.command
-      ? withClaudeAgentViewPlugin(mcp.command, pluginDir, shell)
-      : mcp.command
   const viewedCommand = await withSpawnWorkspaceExtras(input, {
     launchAgent,
-    command: pluginCommand,
+    command: mcp.command,
+    pluginDir: !connectionId ? env.TOPO_CLAUDE_AGENT_VIEW_PLUGIN_DIR : undefined,
     env,
     shell
   })
@@ -157,6 +141,7 @@ export async function assemblePtySpawnLaunchOptions(input: PtySpawnLaunchOptions
   const spawnOptions: PtySpawnOptions = {
     cols: args.cols,
     rows: args.rows,
+    ...(!connectionId && process.platform !== 'win32' && args.cell ? { cell: args.cell } : {}),
     cwd: input.cwd,
     ...(input.prevalidatedCwd && !input.isDaemonHostSpawn
       ? { prevalidatedCwd: input.prevalidatedCwd }

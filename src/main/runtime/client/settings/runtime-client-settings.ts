@@ -39,19 +39,20 @@ import { agentLaunchSettingsRollbackUpdates } from '../../terminal/launch/agent-
 import {
   buildRuntimeClientSettingsPatch,
   projectHostNotificationSettings,
+  projectRuntimeClientSettingsDefaults,
   projectRuntimeClientSettingsUpdateReply,
+  runtimeClientSettingsUpdateMovesWorktreeRoots,
   type RuntimeClientSettings,
   type RuntimeClientSettingsUpdate,
   type RuntimeHostDisplayLabelOverrides
 } from './runtime-client-settings-shape'
 import { normalizeNewTabMenuLayout } from '../../../../shared/new-tab-menu/new-tab-menu-layout'
-import { hostNativeChatDefaults } from '../../../../shared/native-chat/settings/native-chat-providers'
 import { projectSourceControlLaunchRecipes } from './runtime-client-source-control-ai-projection'
 import { settingsUpdateHookReconcile } from './runtime-client-settings-hook-reconcile'
 import { projectHostOwnedSettings } from '../../../../shared/settings/host-owned-settings'
 import { trackAutomaticAccountSwitchingSettingUpdate } from '../../../telemetry/automatic-account-switch-limit-telemetry'
 
-/** Which Topo cloud services this host registered; headless hosts register none. */
+/** Which Topo cloud services this host registered; hosts that predate them register none. */
 export type RuntimeSharingServicePresence = {
   artifacts(): boolean
   skills(): boolean
@@ -156,7 +157,7 @@ export class RuntimeClientSettingsController {
       // Why projected: a paired client's AI buttons start these actions' agents, and must honour
       // the agent saved for each one as the desktop does. Absent on older hosts.
       sourceControlAi: projectSourceControlLaunchRecipes(settings),
-      nativeChatDefaults: hostNativeChatDefaults(settings, this.isHeadless()),
+      ...projectRuntimeClientSettingsDefaults(settings, this.isHeadless()),
       hostSettingOverrides: Object.fromEntries(
         [
           ...getHostDisplayLabelOverrides({ hostSettingOverrides: settings.hostSettingOverrides })
@@ -173,11 +174,11 @@ export class RuntimeClientSettingsController {
       updates.agentSkillSharingEnabled !== undefined &&
       this.sharingServices?.skills() === false
     ) {
-      throw new SharingUnavailableOnHostError()
+      throw new SharingUnavailableOnHostError('skills')
     }
     if (updates.artifactSharingEnabled !== undefined) {
       if (this.sharingServices?.artifacts() === false) {
-        throw new SharingUnavailableOnHostError()
+        throw new SharingUnavailableOnHostError('artifacts')
       }
       if (isTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.artifactSharing)) {
         throw new Error('Artifact sharing is turned off by your team.')
@@ -192,8 +193,8 @@ export class RuntimeClientSettingsController {
     const settings = this.store.getSettings()
     trackAutomaticAccountSwitchingSettingUpdate(beforeSettings, settings, updates)
     await getClaudeAgentViewService().reconcile(settings)
-    // Nesting moves the worktree roots the base-directory watcher follows.
-    if (updates.worktreeVisibilityDefaults !== undefined || updates.nestWorkspaces !== undefined) {
+    // Nesting or workspaceDir changes move the worktree roots the base-directory watcher follows.
+    if (runtimeClientSettingsUpdateMovesWorktreeRoots(updates)) {
       this.notifyReposChanged?.()
     }
     const reconcile = settingsUpdateHookReconcile(beforeSettings, settings, updates)

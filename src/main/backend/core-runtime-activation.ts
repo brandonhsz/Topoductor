@@ -38,6 +38,7 @@ import { installTopodConnectorHost } from '../topod/topod-topo-account'
 import {
   attachTopodRuntimeServices,
   installTopodDaemonProviderRelayRoute,
+  maintainTopodOrchestrationDbAtQuit,
   publishTopodRuntimeGraph,
   registerTopodRuntimeShutdownSteps,
   repairTopodDuplicatePtyPanes,
@@ -71,7 +72,7 @@ export async function activateBackendRuntime(
   const { buildTopodServeReadiness } = await import('../topod/serve-startup/topod-serve-readiness')
   const { createTopodProfileStateStartup } =
     await import('../topod/profile-state/topod-profile-state-startup')
-  const { daemonOwnsFreshPersistentPtys } =
+  const { daemonOwnsFreshPersistentPtys, getDaemonProvider } =
     await import('../daemon/providers/lifecycle/daemon-provider-state')
   const { resolveDaemonSessionScrollbackRows } =
     await import('../daemon/sessions/daemon-session-scrollback-window')
@@ -130,9 +131,7 @@ export async function activateBackendRuntime(
   await timed('worktree-removals', () => prepareWorktreeRemovalsForStore(profileStore))
   const observedPaneIdentities = new AgentStatusObservedPaneIdentities()
   const observedStatusCapture = new AgentStatusObservedPaneIdentityCapture(observedPaneIdentities)
-  uninstallObservedStatusIdentity = agentHookServer.subscribeEnrichedStatus((e) =>
-    observedStatusCapture.observe(e)
-  )
+  uninstallObservedStatusIdentity = observedStatusCapture.subscribe(agentHookServer)
   const { startTopodStats } = await import('../topod/host-runtime/topod-stats')
   const stats = startTopodStats(runtimeUserDataPath, agentHookServer, registerCleanup, profileStore)
   await startTopodAgentHookServer(agentHookServer, {
@@ -183,10 +182,10 @@ export async function activateBackendRuntime(
   const { createTopodPairedEnvironmentOptions } =
     await import('../topod/host-runtime/topod-paired-environment-options')
   const pairedEnvironments = createTopodPairedEnvironmentOptions()
-  const getAdditionalCodexHomePaths = (): readonly string[] => [
-    ...codexAccountHomes.listSessionHomes(),
-    ...(accountLaunch?.listCodexSessionHomes() ?? [])
-  ]
+  // A headless host runs its connectors and automations from startup.
+  await (await import('../runtime/construction/bot-subsystems-slot')).loadBotSubsystems()
+  const getAdditionalCodexHomePaths = (): readonly string[] =>
+    codexAccountHomes.listSessionHomes().concat(accountLaunch?.listCodexSessionHomes() ?? [])
   const { runtime } = createSharedTopoRuntime({
     store: profileStore,
     stats,
@@ -199,8 +198,10 @@ export async function activateBackendRuntime(
       ...accountLaunch?.runtimeDeps
     },
     pairedEnvironments: pairedEnvironments.runtimeOptions,
+    desktopHost: host.desktopTerminal,
     ptyHost: {
-      canRecoverPersistentLocalPtys: () => daemonOwnsFreshPersistentPtys(),
+      canRecoverPersistentLocalPtys: () => getDaemonProvider() !== null,
+      areFreshLocalPtysPersistent: () => daemonOwnsFreshPersistentPtys(),
       headlessTerminalScrollbackRows: resolveDaemonSessionScrollbackRows()
     },
     applySessionSearchSettings: (before, after) => {
@@ -216,13 +217,10 @@ export async function activateBackendRuntime(
   const relay = await attachTopodRuntimeServices({
     runtime,
     store: profileStore,
+    userDataPath: runtimeUserDataPath,
     registerCleanup,
     attachAccounts: () => accountLaunch?.attachToRuntime(runtime)
   })
-  // A headless host dials its own paired servers; one removed by `topo environment rm` must stop.
-  const { watchRemovedRuntimeEnvironmentTransports } =
-    await import('../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
-  registerCleanup(watchRemovedRuntimeEnvironmentTransports(runtimeUserDataPath))
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreTopodHostAccountLaunchEnv } =
     await import('../topod/account-launch/topod-host-account-launch-env-store')
@@ -245,10 +243,11 @@ export async function activateBackendRuntime(
     async (target, launchEnv, context) =>
       (await codexAccountHomes.selectLaunchHome(target, launchEnv, context)) ??
       (accountLaunch ? accountLaunch.prepareCodexHome(target, launchEnv, context) : null),
-    () => profileStore.getSettings(),
+    getSettings,
     accountLaunch?.prepareClaudeAuth,
     profileStore,
-    accountLaunch?.prepareCodexSessionResume
+    accountLaunch?.prepareCodexSessionResume,
+    host.desktopTerminal
   )
 
   // Recover browser/orchestration authority before clients attach to the runtime graph.
@@ -258,16 +257,16 @@ export async function activateBackendRuntime(
   runtime.agentTransitions.seedRestoredRows()
   void runtime.sidebarFacts?.reconcileSortStampTiers(getLocalPtyProvider())
 
-  registerTopodRuntimeShutdownSteps(runtime, registerCleanup)
-  returnFreePagesAtStop = async () => {
-    const { maintainOrchestrationDbAtQuit } =
-      await import('../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
-    await maintainOrchestrationDbAtQuit(runtime, { convert: false })
-  }
-
-  // Recovery establishes terminal/dispatch identities before fencing observations.
-  observedStatusCapture.attach(runtime)
-  bindSharedRuntimeAgentHooks(runtime, agentHookServer, observedPaneIdentities)
+  registerTopodRuntimeShutdownSteps(runtime, profileStore, registerCleanup)
+  returnFreePagesAtStop = () => maintainTopodOrchestrationDbAtQuit(runtime)
+  // Recovery establishes terminal/dispatch identities before fencing observations; replay startup statuses into the resume recorder too.
+  const hooks = bindSharedRuntimeAgentHooks(
+    runtime,
+    agentHookServer,
+    observedPaneIdentities,
+    observedStatusCapture
+  )
+  registerCleanup(hooks)
   await publishTopodRuntimeGraph(runtime)
 
   const connector = await installTopodConnectorHost(runtime, profileStore, registerCleanup)

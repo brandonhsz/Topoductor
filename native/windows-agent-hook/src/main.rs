@@ -8,6 +8,9 @@
 //! mirrors the managed Windows script in src/main/claude/hook-script.ts. The `antigravity`
 //! contract replaces the Electron-as-Node reader that src/main/antigravity/hook-script.ts
 //! falls back to; that script prints agy's reply and discards this program's stdout.
+//!
+//! A Claude PermissionRequest is the one event whose reply can wait: Topo may hold its request
+//! open and answer it, and this process prints that answer to the very prompt that spawned it.
 
 mod agent_process;
 mod bounded_stdin;
@@ -23,6 +26,13 @@ use std::time::{Duration, Instant};
 // Same caps as the curl form's `--connect-timeout 0.5 --max-time 1.5`.
 const CONNECT_TIMEOUT: Duration = Duration::from_millis(500);
 const TOTAL_TIMEOUT: Duration = Duration::from_millis(1500);
+// Same as the POSIX script: past Topo's 122 s hold, inside the hook entry's 130 s timeout.
+const PERMISSION_TIMEOUT: Duration = Duration::from_secs(126);
+// Matches CLAUDE_PERMISSION_REQUEST_DECISION in src/main/agent-hooks/server/claude-permission-hook-hold.ts.
+const PERMISSION_DECISION_HEADER: &str =
+    "X-Topo-Hook-Decision: claude-permission-request-v1\r\n";
+const PERMISSION_ANSWER_START: &[u8] =
+    br#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":""#;
 const ENDPOINT_FILE_BYTE_LIMIT: u64 = 64 * 1024;
 // Same cap as src/shared/agent-hook-listener/request-body.ts HOOK_REQUEST_MAX_BYTES.
 const REQUEST_BYTE_LIMIT: usize = 1_000_000;
@@ -44,8 +54,12 @@ struct Agent {
     source: &'static str,
     /// Printed before any other work; empty when the calling script answers the agent.
     reply: &'static [u8],
+    /// Holds `reply` back until the payload shows whether Topo may answer a permission request.
+    answers_permission: bool,
     /// Set means the event is not this pane's to report: exit without owning stdin.
     exit_vars: &'static [&'static str],
+    /// Same veto when the env var holds exactly this value.
+    exit_values: &'static [(&'static str, &'static str)],
     /// Some when the caller may hold stdin open after writing one JSON value.
     stdin_limits: Option<&'static Limits>,
     /// The env var naming the event, posted as `hook_event_name`.
@@ -73,7 +87,10 @@ fn agent(name: &str) -> Option<Agent> {
             // Background sessions inherit pane env (#9236); Grok/Devin replay Claude hooks.
             // Exit before draining: callers may hold stdin open indefinitely (#24907).
             exit_vars: &["CLAUDE_JOB_DIR", "GROK_HOOK_EVENT", "DEVIN_PROJECT_DIR"],
+            // A VS Code extension session can inherit the launching Topo pane's hook credentials.
+            exit_values: &[("CLAUDE_CODE_ENTRYPOINT", "claude-vscode")],
             reply: CLAUDE_REPLY,
+            answers_permission: true,
             stdin_limits: None,
             event_var: None,
             exit_code: 0,
@@ -88,7 +105,9 @@ fn agent(name: &str) -> Option<Agent> {
         "antigravity" => Some(Agent {
             source: "antigravity",
             reply: b"",
+            answers_permission: false,
             exit_vars: &[],
+            exit_values: &[],
             stdin_limits: Some(&ANTIGRAVITY_STDIN_LIMITS),
             event_var: Some("TOPO_ANTIGRAVITY_EVENT"),
             exit_code: ANTIGRAVITY_HANDLED_EXIT_CODE,
@@ -106,22 +125,47 @@ fn agent(name: &str) -> Option<Agent> {
 
 fn main() {
     let agent = env::args_os().nth(1).and_then(|arg| agent(arg.to_str()?));
-    let reply = agent.as_ref().map_or(CLAUDE_REPLY, |agent| agent.reply);
-    if !reply.is_empty() {
-        let mut stdout = io::stdout();
-        let _ = stdout.write_all(reply);
-        let _ = stdout.flush();
+    let mut reply = Reply(Some(agent.as_ref().map_or(CLAUDE_REPLY, |agent| agent.reply)));
+    if !agent.as_ref().is_some_and(|agent| agent.answers_permission) {
+        reply.send();
     }
     // Why no stdin for an unknown agent: a newer Topo may register one this copy predates.
     let exit_code = agent.as_ref().map_or(0, |agent| agent.exit_code);
     if let Some(agent) = agent {
-        run(&agent);
+        run(&agent, &mut reply);
     }
+    // Every early exit still answers.
+    reply.send();
     // Why never a failure code: a hook failure must never block or fail the agent's tool call.
     std::process::exit(exit_code);
 }
 
-fn run(agent: &Agent) {
+/// The agent's one reply: whatever is printed first is the only thing printed.
+struct Reply(Option<&'static [u8]>);
+
+impl Reply {
+    fn send(&mut self) {
+        if let Some(neutral) = self.0.take() {
+            print(neutral);
+        }
+    }
+
+    fn answer(&mut self, answer: &[u8]) {
+        if self.0.take().is_some() {
+            print(answer);
+        }
+    }
+}
+
+fn print(bytes: &[u8]) {
+    if !bytes.is_empty() {
+        let mut stdout = io::stdout();
+        let _ = stdout.write_all(bytes);
+        let _ = stdout.flush();
+    }
+}
+
+fn run(agent: &Agent, reply: &mut Reply) {
     // Why: refresh the listener coordinates for terminals that survived a Topo restart.
     let endpoint = read_endpoint_file();
     let coordinate = |key: &str| endpoint_value(&endpoint, key).unwrap_or_else(|| var(key));
@@ -134,8 +178,7 @@ fn run(agent: &Agent) {
     if port.is_empty() || token.is_empty() || pane_key.is_empty() {
         return;
     }
-    let is_set = |name: &&str| !var(name).is_empty();
-    if agent.exit_vars.iter().any(is_set) {
+    if vetoes_reporting(agent, var) {
         return;
     }
     let payload = match agent.stdin_limits {
@@ -151,6 +194,10 @@ fn run(agent: &Agent) {
             payload
         }
     };
+    let awaits_answer = agent.answers_permission && is_permission_request(&payload);
+    if !awaits_answer {
+        reply.send();
+    }
     let mut form = vec![
         ("paneKey", pane_key),
         ("tabId", var("TOPO_TAB_ID")),
@@ -164,13 +211,48 @@ fn run(agent: &Agent) {
     }
     // Lets the host tell this agent's exit, or a process that reused its PID, from a live owner.
     let identity = agent_process::capture(&agent.images);
-    post(agent.source, &port, &token, &form, &payload, identity.as_deref());
+    let answer = post(
+        agent.source,
+        &port,
+        &token,
+        &form,
+        &payload,
+        identity.as_deref(),
+        awaits_answer,
+    );
+    if let Some(answer) = answer {
+        reply.answer(&answer);
+    }
+}
+
+/// Inside a JSON string these quotes would be escaped, so only the real key matches.
+fn is_permission_request(payload: &[u8]) -> bool {
+    [
+        &br#""hook_event_name":"PermissionRequest""#[..],
+        &br#""hook_event_name": "PermissionRequest""#[..],
+    ]
+    .iter()
+    .any(|key| payload.windows(key.len()).any(|window| window == *key))
+}
+
+/// The decision in a 200 reply, or None for anything else, so Claude asks as usual.
+fn permission_answer(response: &[u8]) -> Option<Vec<u8>> {
+    let split = response.windows(4).position(|window| window == b"\r\n\r\n")?;
+    let (head, body) = (&response[..split], response[split + 4..].trim_ascii());
+    let ok = head.starts_with(b"HTTP/1.1 200 ") || head.starts_with(b"HTTP/1.0 200 ");
+    (ok && body.starts_with(PERMISSION_ANSWER_START) && body.ends_with(b"}}}"))
+        .then(|| [body, b"\r\n"].concat())
 }
 
 fn var(name: &str) -> String {
     env::var_os(name)
         .map(|value| value.to_string_lossy().into_owned())
         .unwrap_or_default()
+}
+
+fn vetoes_reporting(agent: &Agent, lookup: impl Fn(&str) -> String) -> bool {
+    agent.exit_vars.iter().any(|name| !lookup(name).is_empty())
+        || agent.exit_values.iter().any(|(name, value)| lookup(name) == *value)
 }
 
 /// The canonical value, else (when restoring) its alias, as the script prologue does.
@@ -219,13 +301,12 @@ fn post(
     form: &[(&str, String)],
     payload: &[u8],
     identity: Option<&str>,
-) {
-    let Ok(port) = port.parse::<u16>() else {
-        return;
-    };
+    awaits_answer: bool,
+) -> Option<Vec<u8>> {
+    let port = port.parse::<u16>().ok()?;
     // A header value cannot carry control characters; such a token never authenticates anyway.
     if port == 0 || token.bytes().any(|byte| byte < 0x20 || byte == 0x7f) {
-        return;
+        return None;
     }
     let mut body = Vec::with_capacity(payload.len() * 3 / 2 + 512);
     for (name, value) in form {
@@ -245,27 +326,42 @@ fn post(
     }
     // The listener rejects a larger body, so skip the connection and the wait.
     if body.len() > REQUEST_BYTE_LIMIT {
-        return;
+        return None;
     }
+    // Why 1.0: the server then never chunks the body this reads back.
+    let (version, decision_header) = if awaits_answer {
+        ("1.0", PERMISSION_DECISION_HEADER)
+    } else {
+        ("1.1", "")
+    };
     let mut request = format!(
-        "POST /hook/{source} HTTP/1.1\r\nHost: 127.0.0.1:{port}\r\n\
+        "POST /hook/{source} HTTP/{version}\r\nHost: 127.0.0.1:{port}\r\n\
          Content-Type: application/x-www-form-urlencoded\r\n\
-         X-Topo-Agent-Hook-Token: {token}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+         X-Topo-Agent-Hook-Token: {token}\r\n{decision_header}Content-Length: {}\r\nConnection: close\r\n\r\n",
         body.len()
     )
     .into_bytes();
     request.extend_from_slice(&body);
 
-    let deadline = Instant::now() + TOTAL_TIMEOUT;
+    let total = if awaits_answer { PERMISSION_TIMEOUT } else { TOTAL_TIMEOUT };
+    let deadline = Instant::now() + total;
     let address = SocketAddr::from((Ipv4Addr::LOCALHOST, port));
-    let Ok(mut stream) = TcpStream::connect_timeout(&address, CONNECT_TIMEOUT) else {
-        return;
-    };
+    let mut stream = TcpStream::connect_timeout(&address, CONNECT_TIMEOUT).ok()?;
     // Why wait for the reply: the listener applies the event before answering, and an exit
     // before that would let the agent's next event overtake this one.
-    if arm(&stream, deadline) && stream.write_all(&request).is_ok() && arm(&stream, deadline) {
-        let _ = io::copy(&mut stream, &mut io::sink());
+    if !arm(&stream, deadline) || stream.write_all(&request).is_err() || !arm(&stream, deadline) {
+        return None;
     }
+    if !awaits_answer {
+        let _ = io::copy(&mut stream, &mut io::sink());
+        return None;
+    }
+    let mut response = Vec::new();
+    stream
+        .take(REQUEST_BYTE_LIMIT as u64)
+        .read_to_end(&mut response)
+        .ok()?;
+    permission_answer(&response)
 }
 
 /// Bounds the next socket calls by what is left of the deadline; false once it has passed.
@@ -298,7 +394,10 @@ fn append_form_field(body: &mut Vec<u8>, name: &str, value: &[u8]) {
 
 #[cfg(test)]
 mod tests {
-    use super::{agent, append_form_field, identity_value, PANE_KEY, REQUEST_BYTE_LIMIT};
+    use super::{
+        agent, append_form_field, identity_value, is_permission_request, permission_answer,
+        vetoes_reporting, PANE_KEY, REQUEST_BYTE_LIMIT,
+    };
 
     #[test]
     fn only_claude_restores_a_scrubbed_pane_key_from_its_alias() {
@@ -310,6 +409,45 @@ mod tests {
         assert_eq!(resolve("antigravity"), "");
         let both = |name: &str| if name == "TOPO_PANE_KEY" { "live" } else { "alias" }.into();
         assert_eq!(identity_value(PANE_KEY, true, both), "live");
+    }
+
+    #[test]
+    fn claude_vscode_entrypoint_vetoes_only_claude_reporting() {
+        let entrypoint = |value: &'static str| {
+            move |name: &str| -> String {
+                if name == "CLAUDE_CODE_ENTRYPOINT" { value } else { "" }.into()
+            }
+        };
+        let claude = agent("claude").unwrap();
+        assert!(vetoes_reporting(&claude, entrypoint("claude-vscode")));
+        assert!(!vetoes_reporting(&claude, entrypoint("cli")));
+        assert!(!vetoes_reporting(&agent("antigravity").unwrap(), entrypoint("claude-vscode")));
+        let job = |name: &str| if name == "CLAUDE_JOB_DIR" { "job" } else { "" }.into();
+        assert!(vetoes_reporting(&claude, job));
+    }
+
+    #[test]
+    fn only_a_permission_request_waits_for_an_answer() {
+        assert!(is_permission_request(br#"{"hook_event_name":"PermissionRequest"}"#));
+        assert!(is_permission_request(br#"{"hook_event_name": "PermissionRequest"}"#));
+        assert!(!is_permission_request(br#"{"hook_event_name":"PreToolUse"}"#));
+        assert!(!is_permission_request(
+            br#"{"hook_event_name":"PreToolUse","command":"\"hook_event_name\":\"PermissionRequest\""}"#
+        ));
+    }
+
+    #[test]
+    fn prints_only_a_whole_permission_decision() {
+        let allow = r#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":"allow"}}}"#;
+        let reply = |status: &str, body: &str| {
+            permission_answer(format!("HTTP/1.1 {status}\r\nA: b\r\n\r\n{body}").as_bytes())
+        };
+        assert_eq!(reply("200 OK", allow).unwrap(), format!("{allow}\r\n").as_bytes());
+        assert_eq!(reply("200 OK", "{}"), None);
+        assert_eq!(reply("200 OK", &allow[..allow.len() - 1]), None);
+        assert_eq!(reply("200 OK", &allow.replace("PermissionRequest", "PreToolUse")), None);
+        assert_eq!(reply("204 No Content", ""), None);
+        assert_eq!(reply("500 Error", allow), None);
     }
 
     #[test]

@@ -44,6 +44,11 @@ export const RepoClone = lazyZodSchema(() =>
   })
 )
 
+// Empty query lists the host gh viewer's repositories; otherwise searches GitHub.
+export const RepoListGitHubRepos = lazyZodSchema(() =>
+  z.object({ query: z.string().max(200).optional() })
+)
+
 export const RepoCloneCancel = lazyZodSchema(() => z.object({ operationId: z.uuid() }))
 
 export const RepoCloneCancellable = lazyZodSchema(() => RepoClone.extend(RepoCloneCancel.shape))
@@ -90,7 +95,7 @@ export const RepoHooksCheck = lazyZodSchema(() =>
 
 /** `repo.hooks`: `createSource` reports the setup a create from that ref would run. */
 export const RepoHooksRead = lazyZodSchema(() =>
-  RepoSelector.extend({
+  RepoWithHost.extend({
     createSource: SetupHooksCreateSourceParam
   })
 )

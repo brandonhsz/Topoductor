@@ -15,7 +15,7 @@ import {
   type PrepareCodexResumeHomeArgs,
   type PreparedCodexResumeHome
 } from './codex-resume'
-type RuntimeCodexRestartEntry = {
+export type RuntimeCodexRestartEntry = {
   resumeOnSelectedAccount: boolean
   prepared?: PreparedCodexResumeHome | null
 }
@@ -33,6 +33,9 @@ export function armRuntimeCodexAccountRestart(
     }
   }
 }
+
+/** Windows moves shared history only with the writer-lock proof, taken before the stop. */
+export const canMoveReplacementCodexAccount = (): boolean => process.platform !== 'win32'
 export const takeRuntimeCodexAccountRestart = (paneKey: string | undefined) => {
   const entry = paneKey ? pendingRuntimeCodexAccountRestarts.get(paneKey) : undefined
   if (entry && paneKey) {

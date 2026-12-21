@@ -25,6 +25,7 @@ import {
 import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
 import { isLegacyOrcaCatalog, PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
 import { pluginMarketplaceErrorMessage } from './plugin-marketplace-error-message'
+import { rethrowMissingCatalogGit } from './plugin-marketplace-git-missing'
 import { sharedSourceRefresh } from './plugin-marketplace-shared-refresh'
 import {
   pluginMarketplaceListing,
@@ -254,7 +255,7 @@ export class PluginMarketplaceService {
     source: PluginMarketplaceRegisteredSource,
     cachedSnapshot?: PluginMarketplaceCachedSnapshot | null
   ): Promise<PluginMarketplaceFetchResult> {
-    const fetched = await this.fetcher(source, cachedSnapshot)
+    const fetched = await this.fetcher(source, cachedSnapshot).catch(rethrowMissingCatalogGit)
     return cacheValidatedMarketplace(source, fetched, this.imageCache)
   }
 

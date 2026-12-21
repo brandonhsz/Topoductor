@@ -131,9 +131,9 @@ function show(caller: BrowserExtensionCaller, id: string, entry: Shown): void {
     silent: options.silent === true,
     timeoutType: options.requireInteraction ? 'never' : 'default',
     ...(icon && !icon.isEmpty() ? { icon } : {}),
-    // Notification buttons exist only on macOS; elsewhere the body click still reaches the extension.
+    // Electron has no notification buttons on Linux; there the body click still reaches the extension.
     // Chrome shows the first two buttons and ignores the rest.
-    ...(process.platform === 'darwin' && options.buttons?.length
+    ...(process.platform !== 'linux' && options.buttons?.length
       ? {
           actions: options.buttons.slice(0, 2).map((button) => ({
             type: 'button' as const,
@@ -148,7 +148,13 @@ function show(caller: BrowserExtensionCaller, id: string, entry: Shown): void {
     noteBrowserExtensionUserGesture(caller.session, caller.extension.id)
     emit(caller, 'onClicked', [id])
   })
+  let pressed = false
   notification.on('action', (details) => {
+    // Electron reports one press twice on Windows, where the toast closes on the first.
+    if (pressed && process.platform === 'win32') {
+      return
+    }
+    pressed = true
     noteBrowserExtensionUserGesture(caller.session, caller.extension.id)
     emit(caller, 'onButtonClicked', [id, details.actionIndex])
   })

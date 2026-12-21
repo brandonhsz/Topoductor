@@ -85,6 +85,14 @@ describe('GitHub webhooks', () => {
     vi.unstubAllGlobals()
   })
 
+  it('keeps no record of an event that carries nothing for Topo', async () => {
+    const payload = { action: 'created', check_run: { name: 'test' }, sender: STRANGER }
+    const first = await sendGitHubWebhook('check_run', payload, { deliveryId: 'delivery-idle' })
+    expect(first.json).toEqual({ status: 'processed', queued: 0 })
+    const db = await getDatabase()
+    expect((await db.execute('SELECT * FROM github_webhook_deliveries')).rows).toHaveLength(0)
+  })
+
   it('checks the signature and takes each delivery id once', async () => {
     const host = await hostWith([githubRule('r1', 'issue_opened')])
     const payload = { action: 'opened', issue: issue(4), sender: STRANGER }

@@ -7,7 +7,7 @@ export type MobilePushSource = (typeof MOBILE_PUSH_SOURCES)[number]
 export const MOBILE_PUSH_AGENT_STATES = ['needs-input', 'finished'] as const
 export type MobilePushAgentState = (typeof MOBILE_PUSH_AGENT_STATES)[number]
 
-// 'web' registers a browser tab's Push API subscription, reusing the phone pipeline end to end
+// 'web' is a browser subscribed on the Topo account, reusing the phone pipeline end to end
 // (cloud/packages/push-contract's PushPlatformSchema matches this set).
 export const MOBILE_PUSH_PLATFORMS = ['ios', 'android', 'web'] as const
 export type MobilePushPlatform = (typeof MOBILE_PUSH_PLATFORMS)[number]
@@ -34,6 +34,8 @@ export type MobilePushRegistration = {
   expiresAt: number
   /** Same phone token, same digest on every host, so a mirroring host can tell which phones the owning host pushes. */
   tokenDigest?: string
+  /** Account browsers only: iOS revokes a web subscription whose push shows nothing, so they get no dismissals. */
+  platform?: 'web'
 }
 
 export type MobilePushRegisterInput = {
@@ -53,8 +55,6 @@ export type MobilePushRegisterResult =
         | 'gateway_unreachable'
         | 'gateway_rejected'
         | 'not_mobile'
-        // The web path's caller-kind mismatch (not a paired browser tab); mirrors 'not_mobile'.
-        | 'not_browser'
         | 'registration_storage_failed'
         | 'throttled'
     }

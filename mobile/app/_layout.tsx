@@ -24,16 +24,15 @@ import { navigationThemeForScheme } from '../src/theme/navigation-theme'
 import { TopoLogo } from '../src/components/icons/TopoLogo'
 import { RpcClientProvider } from '../src/transport/connection/client-context'
 import { TopoQueryProvider } from '../src/query/topo-query-provider'
-import { getNotificationNavigationTarget } from '../src/notifications/navigation/notification-routing'
+import { resolveNotificationTarget } from '../src/notifications/navigation/resolve-notification-target'
+import type { WebPushOpenPayload } from '../src/notifications/navigation/web-push-open-link'
 import { useOpenNotificationRoute } from '../src/notifications/navigation/use-open-notification-route'
 import {
   isRemotePushTrigger,
-  pushNotificationRouteData,
   foregroundNotificationBehavior
 } from '../src/notifications/foreground-delivery/push-receive'
 import { startPushTokenSync } from '../src/notifications/push-registration'
 import { ensureDesktopNotificationChannel } from '../src/notifications/foreground-delivery/desktop-notification-channel'
-import { loadHostCatalog } from '../src/host-catalog/host-store'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
@@ -42,6 +41,7 @@ import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/a
 import { hotUpdater } from '../src/app-update/hot-updater-client'
 import { AppMoveScreen } from '../src/app-move/AppMoveScreen'
 import { SideSafeArea } from '../src/layout/side-safe-area'
+import { useBelowTopBarGestureResponseDistance } from '../src/navigation/below-top-bar-gesture-response-distance'
 import { BotLinkRouter } from '../src/bots/BotLinkRouter'
 import { SideRailProvider } from '../src/layout/side-rail'
 import { useFollowDeviceUiLocale } from '../src/i18n/use-follow-device-ui-locale'
@@ -50,6 +50,12 @@ import { multiGetAsyncStorage } from '../src/storage/async-storage-batch'
 import { subscribeMobileUiLanguage } from '../src/i18n/mobile-i18n'
 import { startDeviceStore } from '../src/device-store/device-store'
 import { startJsStallWatch } from '../src/diagnostics/js-stall-watch'
+import { TopoAccountDeviceLinker } from '../src/topo-account/topo-account-device-linker'
+import {
+  handleSideloadIpaTap,
+  startSideloadIpaUpdateNotices
+} from '../src/app-update/sideload-ipa-update'
+import { MobileCrashReportPrompt } from '../src/diagnostics/crash/MobileCrashReportPrompt'
 import {
   NativeScreenErrorBoundary,
   NativeScreenRecovery
@@ -81,6 +87,7 @@ subscribeMobileUiLanguage(() => {
   void ensureDesktopNotificationChannel().catch(() => {})
 })
 void registerPushDismissalTask().catch(() => {})
+startSideloadIpaUpdateNotices()
 
 // Register before scheduling so foreground delivery uses the same suppression policy.
 Notifications.setNotificationHandler({
@@ -96,29 +103,50 @@ function NotificationViewingTracker() {
   const {
     hostId,
     worktreeId,
-    executionHost: routeExecutionHost
+    executionHost: routeExecutionHost,
+    environmentId,
+    sessionId
   } = useGlobalSearchParams<{
     hostId?: string
     worktreeId?: string
     executionHost?: string
+    environmentId?: string
+    sessionId?: string
   }>()
   const executionHost = readWorkspaceRouteExecutionHost(routeExecutionHost)
   useEffect(() => {
     setNotificationViewingWorkspace(
-      notificationViewingOfRoute(pathname, { hostId, worktreeId, executionHost })
+      notificationViewingOfRoute(pathname, {
+        hostId,
+        worktreeId,
+        executionHost,
+        environmentId,
+        sessionId
+      })
     )
     return () => setNotificationViewingWorkspace(null)
-  }, [pathname, hostId, worktreeId, executionHost])
+  }, [pathname, hostId, worktreeId, executionHost, environmentId, sessionId])
   return null
 }
 
 function RootLayout() {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
+  const belowTopBar = useBelowTopBarGestureResponseDistance()
   const colorScheme = useMobileColorScheme()
   useFollowDeviceUiLocale()
   const openNotificationRoute = useOpenNotificationRoute()
-  usePairingLinks()
+  const openWebPush = useCallback(
+    (payload: WebPushOpenPayload) => {
+      void resolveNotificationTarget(payload, true).then((target) => {
+        if (target) {
+          openNotificationRoute(target)
+        }
+      })
+    },
+    [openNotificationRoute]
+  )
+  usePairingLinks(openWebPush)
   const splashHiddenRef = useRef(false)
 
   useEffect(() => {
@@ -153,21 +181,11 @@ function RootLayout() {
       }
     }
 
-    async function getNavigationTarget(notification: Notifications.Notification) {
-      const hosts = await loadHostCatalog().catch(() => null)
-      const data = readNativeNotificationData(notification.request)
-      // Gateway pushes identify hosts by key fingerprint; without catalog resolution, never fall back to their raw hostId.
-      const routeData = pushNotificationRouteData(
-        data,
-        hosts ?? [],
+    function getNavigationTarget(notification: Notifications.Notification) {
+      return resolveNotificationTarget(
+        readNativeNotificationData(notification.request),
         isRemotePushTrigger(notification.request.trigger)
       )
-      return getNotificationNavigationTarget(routeData, {
-        knownHostIds: hosts ? new Set(hosts.map((host) => host.id)) : undefined,
-        credentialStatusByHostId: hosts
-          ? new Map(hosts.map((host) => [host.id, host.credentialStatus]))
-          : undefined
-      })
     }
 
     async function handleNotificationResponse(response: Notifications.NotificationResponse) {
@@ -189,6 +207,10 @@ function RootLayout() {
         }
       }
 
+      if (handleSideloadIpaTap(response.notification.request)) {
+        clearLastNotificationResponse()
+        return
+      }
       const target = await getNavigationTarget(response.notification)
       clearLastNotificationResponse()
       if (disposed) {
@@ -238,6 +260,7 @@ function RootLayout() {
     <RpcClientProvider>
       <TopoQueryProvider>
         <NotificationViewingTracker />
+        <TopoAccountDeviceLinker />
         <View style={styles.root} onLayout={onNavigatorLayout}>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           <NativeScreenErrorBoundary>
@@ -269,6 +292,7 @@ function RootLayout() {
                       options={{ headerShown: false, presentation: 'modal', gestureEnabled: false }}
                     />
                     <Stack.Screen name="settings" options={{ headerShown: false }} />
+                    <Stack.Screen name="host-settings" options={{ headerShown: false }} />
                     <Stack.Screen name="appearance-settings" options={{ headerShown: false }} />
                     <Stack.Screen name="terminal-settings" options={{ headerShown: false }} />
                     <Stack.Screen name="terminal-font-settings" options={{ headerShown: false }} />
@@ -281,7 +305,12 @@ function RootLayout() {
                     <Stack.Screen name="troubleshoot-issue" options={{ headerShown: false }} />
                     <Stack.Screen name="connection-log" options={{ headerShown: false }} />
                     <Stack.Screen name="about" options={{ headerShown: false }} />
-                    <Stack.Screen name="h" options={{ headerShown: false }} />
+                    <Stack.Screen name="topo-account" options={{ headerShown: false }} />
+                    {/* A session with nothing under it in the host stack (a bot opened from Home) pops this screen instead. */}
+                    <Stack.Screen
+                      name="h"
+                      options={{ headerShown: false, gestureResponseDistance: belowTopBar }}
+                    />
                     <Stack.Screen
                       name="new-workspace"
                       options={{
@@ -300,6 +329,8 @@ function RootLayout() {
             </ThemeProvider>
             {isRetiredGithubAndroidApp ? <AppMoveScreen /> : null}
           </NativeScreenErrorBoundary>
+          {/* Outside the boundary: it asks over the recovery screen a failed render leaves. */}
+          <MobileCrashReportPrompt />
         </View>
       </TopoQueryProvider>
     </RpcClientProvider>

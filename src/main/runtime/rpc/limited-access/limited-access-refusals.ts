@@ -63,7 +63,8 @@ export const LIMITED_ACCESS_FORBIDDEN_NAMESPACES: readonly string[] = [
   'usage',
   'webhooks',
   'workspaceCleanup',
-  'workspacePorts'
+  'workspacePorts',
+  'workspaceSpace'
 ]
 
 /** Methods in namespaces that also hold allowed methods, each reviewed and refused. */
@@ -83,6 +84,7 @@ export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
   'repo.gitAvailable',
   'repo.clone',
   'repo.checkCloneTarget',
+  'repo.listGitHubRepos',
   'repo.show',
   'repo.update',
   'repo.rm',

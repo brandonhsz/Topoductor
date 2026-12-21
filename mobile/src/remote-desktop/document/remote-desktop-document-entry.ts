@@ -4,6 +4,8 @@ import type {
   RemoteDesktopDocumentEvent,
   RemoteDesktopSpecialKey
 } from '../remote-desktop-webview-protocol'
+import { createFitReporter } from './remote-desktop-fit'
+import { createTrackpad } from './remote-desktop-trackpad'
 
 // Runs inside the native WebView: noVNC draws here; bytes and credentials travel through native.
 
@@ -13,6 +15,8 @@ const XK = {
   Tab: 0xff09,
   Return: 0xff0d,
   Escape: 0xff1b,
+  ControlL: 0xffe3,
+  AltL: 0xffe9,
   Left: 0xff51,
   Up: 0xff52,
   Right: 0xff53,
@@ -154,6 +158,12 @@ function requireElement<T extends HTMLElement>(id: string, type: new () => T): T
 
 const screen = requireElement('screen', HTMLDivElement)
 const keyboard = requireElement('keyboard', HTMLTextAreaElement)
+const fit = createFitReporter(screen, (size) => post({ type: 'fit', ...size }))
+const trackpad = createTrackpad(
+  screen,
+  () => live?.rfb ?? null,
+  (zoom) => fit.setZoom(zoom)
+)
 
 function eventDetail(event: Event): object | null {
   if (!(event instanceof CustomEvent)) {
@@ -171,7 +181,8 @@ function start(): void {
   rfb.resizeSession = false
   rfb.focusOnClick = false
   rfb.background = 'transparent'
-  rfb.qualityLevel = 6
+  // The ceiling; the agent lowers quality on its own while the network lags.
+  rfb.qualityLevel = 8
   rfb.compressionLevel = 6
   const session: Live = { rfb, channel, securityFailure: null }
   live = session
@@ -191,9 +202,12 @@ function start(): void {
   })
   rfb.addEventListener('connect', () => {
     if (live === session) {
+      trackpad.reset()
+      fit.restart()
       post({ type: 'connected' })
     }
   })
+
   rfb.addEventListener('disconnect', () => {
     if (live !== session) {
       return
@@ -245,6 +259,15 @@ function sendSpecialKey(key: RemoteDesktopSpecialKey): void {
       return
     case 'down':
       tapKey(XK.Down)
+      return
+    case 'ctrlAltDel':
+      // Windows hosts with Topo's service turn this chord into a real Secure Attention Sequence.
+      for (const keysym of [XK.ControlL, XK.AltL, XK.Delete]) {
+        live?.rfb.sendKey(keysym, null, true)
+      }
+      for (const keysym of [XK.Delete, XK.AltL, XK.ControlL]) {
+        live?.rfb.sendKey(keysym, null, false)
+      }
   }
 }
 
@@ -287,6 +310,9 @@ function handle(command: RemoteDesktopDocumentCommand): void {
       return
     case 'key':
       sendSpecialKey(command.key)
+      return
+    case 'pointerMode':
+      trackpad.setMode(command.mode)
       return
     case 'stop':
       stop()

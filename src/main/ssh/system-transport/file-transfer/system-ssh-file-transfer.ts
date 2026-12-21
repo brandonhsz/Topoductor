@@ -14,6 +14,7 @@ import {
   type SystemSshBuildArgsOptions
 } from '../system-ssh-args'
 import { spawnSystemSshCommand } from '../system-ssh-command'
+import { spawnSystemSshProcess } from '../system-ssh-login-process'
 import { terminateSystemSsh } from '../system-ssh-termination'
 import {
   isWindowsRemoteHost,
@@ -59,7 +60,7 @@ export async function uploadDirectoryViaSystemSsh(
     return
   }
 
-  const sshPath = findSystemSsh()
+  const sshPath = options?.sshPath ?? findSystemSsh()
   if (!sshPath) {
     throw new Error('No system ssh binary found. Install OpenSSH to use system SSH transport.')
   }
@@ -76,13 +77,10 @@ export async function uploadDirectoryViaSystemSsh(
     windowsHide: true
   })
   const remoteCommand = `mkdir -p ${quotePosixShell(remoteDir)} && tar -xzf - -C ${quotePosixShell(remoteDir)}`
-  const sshExtract = spawn(
+  const sshExtract = spawnSystemSshProcess(
     sshPath,
     [...buildSshArgs(target, options), wrapRemoteCommandForPosixShell(remoteCommand)],
-    {
-      stdio: ['pipe', 'pipe', 'pipe'],
-      windowsHide: true
-    }
+    options?.env
   )
 
   let tarResult: ProcessResult | null = null

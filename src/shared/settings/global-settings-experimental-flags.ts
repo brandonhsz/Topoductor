@@ -1,4 +1,5 @@
 import type { AgentDashboardMode } from '../ui-chrome/ui-chrome-types'
+import type { ThreadRowDisplay } from './thread-row-display'
 
 // Split out of GlobalSettings (global-settings-types.ts) to keep that file under the line ratchet.
 export type GlobalSettingsExperimentalFlags = {
@@ -6,6 +7,8 @@ export type GlobalSettingsExperimentalFlags = {
   experimentalPet: boolean
   /** Legacy persisted key from before the sidekick -> pet rename; read only during migration, new writes use experimentalPet. */
   experimentalSidekick?: boolean
+  experimentalThreadsView?: boolean
+  threadRowDisplay?: Partial<ThreadRowDisplay>
   /** Experimental: left-sidebar Agents view — threaded feed of agent completions, blocking/unread state, worktree creation. */
   experimentalActivity: boolean
   /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */
@@ -14,8 +17,10 @@ export type GlobalSettingsExperimentalFlags = {
   experimentalAgentDashboardEverEnabled?: boolean
   /** Experimental: panel beside chats and terminals listing the agents each agent works with; off mounts nothing. */
   experimentalOrchestrationPanel?: boolean
-  /** Experimental: icon-only app rail left of the workspace list for switching between Topo destinations; on for new profiles, off for profiles saved before this default. */
+  /** Experimental: icon-only app rail left of the workspace list for switching between Topo destinations; off by default, where the Topo shell top bar replaces it. */
   experimentalAppRail?: boolean
+  /** One-shot guard: saved profiles move onto the Topo shell once; a later rail opt-in sticks. */
+  topoShellLayoutDefaultedOn?: boolean
   /** App rail slides off-screen and peeks back on left-edge hover or keyboard focus, like the macOS Dock's auto-hide. */
   appRailAutoHide?: boolean
   /** Experimental: Activity Center inbox on the app rail for agents and bots needing attention; requires experimentalAppRail. */

@@ -1,9 +1,9 @@
 // Push authenticates with host keys, independent of cloud sign-in; retain gateway registrations and durable cleanup for accountless hosts too.
+// A signed-in host also pushes to the browsers subscribed on its Topo account.
 import type {
   MobilePushTestResult,
   MobilePushRegisterInput,
-  MobilePushRegisterResult,
-  MobilePushPlatform
+  MobilePushRegisterResult
 } from '../../../shared/notifications/mobile-push-contract'
 import { runKeyedSerializedOperation } from '../../../shared/concurrency/keyed-serialized-operations'
 import type { DeviceScope } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
@@ -28,17 +28,19 @@ import {
 } from './mobile-push-delivery-policy'
 import type { PushUnregisterOutbox } from './push-unregister-outbox'
 import { deleteQueuedPushRegistration, drainPushUnregisterOutbox } from './push-outbox-drain'
+import type { AccountWebPushCloud } from './account-web-push-cloud'
+import {
+  AccountWebPushRegistrations,
+  enqueueAfterAccountFreshness,
+  withAccountWebPushTargets
+} from './account-web-push-registrations'
 
 const OUTBOX_RETRY_BASE_MS = 30_000
 const OUTBOX_RETRY_MAX_MS = 10 * 60_000
 
-// A phone registers on its own paired 'mobile' row; a browser tab registers on the 'runtime' row
-// its own tunnel connection paired (the forked device key proving that tab), never the other's.
-function isPushEligibleDeviceScope(
-  scope: DeviceScope | undefined,
-  platform: MobilePushPlatform
-): boolean {
-  return platform === 'web' ? scope === 'runtime' : scope === 'mobile'
+// A phone registers on its own paired 'mobile' row; browsers come from the Topo account instead.
+function isPushEligibleDeviceScope(scope: DeviceScope | undefined): boolean {
+  return scope === 'mobile'
 }
 
 type DesktopPushServiceOptions = {
@@ -53,6 +55,8 @@ type DesktopPushServiceOptions = {
   registerThrottle?: PushRegisterThrottle
   /** Asks a mirrored session's execution host which of this host's phones it pushes itself. */
   coverage?: ExecutionHostPushCoverage
+  /** Browsers subscribed on this host's Topo account; absent when the build has no Topo sign-in. */
+  accountWebPush?: { cloud: AccountWebPushCloud; storePath?: string }
 }
 
 export class DesktopPushService {
@@ -66,6 +70,7 @@ export class DesktopPushService {
   private readonly deliveryMode: MobilePushDeliveryMode
   private readonly registerThrottle: PushRegisterThrottle
   private readonly scheduleRetry: (run: () => void, delayMs: number) => void
+  private readonly accountWebPush: AccountWebPushRegistrations | null
   private unsubscribe: (() => void) | null = null
   private flushLoop: Promise<void> | null = null
   private flushRequested = false
@@ -86,9 +91,18 @@ export class DesktopPushService {
     this.outbox = options.runtimeRpc.getPushUnregisterOutbox()
     this.deliveryMode = readMobilePushDeliveryMode()
     this.badgeSync = new PushBadgeSync({ client, registry, runtime: options.runtime })
+    this.accountWebPush = options.accountWebPush
+      ? new AccountWebPushRegistrations({
+          cloud: options.accountWebPush.cloud,
+          gateway: client,
+          storePath: options.accountWebPush.storePath
+        })
+      : null
     this.dispatcher = new PushDispatcher({
       client,
-      registry,
+      registry: this.accountWebPush
+        ? withAccountWebPushTargets(registry, this.accountWebPush)
+        : registry,
       deliveryMode: this.deliveryMode,
       coverage: options.coverage,
       onRegistrationsDropped: () => this.badgeSync.noteRegistrationsChanged()
@@ -119,10 +133,17 @@ export class DesktopPushService {
     this.dispatcher.start()
     this.runtime.setMobilePushRegistrar(this)
     this.unsubscribe = this.runtime.onNotificationDispatched((event) => {
-      this.dispatcher.enqueue(event)
+      enqueueAfterAccountFreshness(this.accountWebPush, () => {
+        if (!this.stopped) {
+          this.dispatcher.enqueue(event)
+        }
+      })
     })
     if (this.deliveryMode !== 'disabled') {
       this.badgeSync.start()
+      this.accountWebPush?.start().catch((error: unknown) => {
+        console.warn('[push] Account web push sync failed to start:', error)
+      })
     }
     // Unpairing queues a delete without going through this service; drain on that too.
     this.runtimeRpc.setOnPushUnregisterQueued(() => {
@@ -138,6 +159,7 @@ export class DesktopPushService {
     this.unsubscribe?.()
     this.unsubscribe = null
     this.badgeSync.stop()
+    this.accountWebPush?.stop()
     this.runtimeRpc.setOnPushUnregisterQueued(null)
     this.runtime.setMobilePushRegistrar(null)
   }
@@ -156,9 +178,7 @@ export class DesktopPushService {
     if (this.deliveryMode === 'disabled') {
       return { registered: false, reason: 'gateway_rejected' }
     }
-    if (
-      !isPushEligibleDeviceScope(this.registry.getDevice(input.deviceId)?.scope, input.platform)
-    ) {
+    if (!isPushEligibleDeviceScope(this.registry.getDevice(input.deviceId)?.scope)) {
       return { registered: false, reason: 'not_mobile' }
     }
     // Only registration needs a bucket; unregister is a lookup or one delete per successful register.
@@ -195,9 +215,7 @@ export class DesktopPushService {
         return { registered: false, reason: 'gateway_unreachable' }
       }
     }
-    if (
-      !isPushEligibleDeviceScope(this.registry.getDevice(input.deviceId)?.scope, input.platform)
-    ) {
+    if (!isPushEligibleDeviceScope(this.registry.getDevice(input.deviceId)?.scope)) {
       return { registered: false, reason: 'not_mobile' }
     }
     if (this.stopped) {

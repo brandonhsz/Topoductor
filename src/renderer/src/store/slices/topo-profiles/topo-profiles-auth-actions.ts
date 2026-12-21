@@ -11,6 +11,19 @@ import type {
   SignOutCurrentTopoProfileResult
 } from '../../../../../shared/topo-profiles/topo-profiles'
 import type { AppState } from '../../types'
+import { SIGN_IN_FAILED_TOAST_ID } from './topo-sign-in-failed-toast-id'
+
+function showSignInFailedToast(description: string): void {
+  toast.error(
+    translate('auto.store.slices.topo.profiles.33290e88ed', 'Failed to connect profile'),
+    {
+      id: SIGN_IN_FAILED_TOAST_ID,
+      // Why: it lands while the person is still in the browser, so it waits for them.
+      duration: Infinity,
+      description
+    }
+  )
+}
 
 export type TopoProfilesAuthActions = {
   createCloudLinkedTopoProfile: (args: {
@@ -63,6 +76,8 @@ export const createTopoProfilesAuthActions: StateCreator<
             ),
             { description: result.error }
           )
+          // A profile whose local setup failed is still saved, so list it.
+          void get().fetchTopoProfiles()
         }
         return result
       } catch (err) {
@@ -84,6 +99,11 @@ export const createTopoProfilesAuthActions: StateCreator<
         const result = await window.api.topoProfiles.connectCurrent()
         if (attempt < appliedConnectAttempt) {
           return result
+        }
+        // Why: a new failure updates the toast in place; dismissing first can swallow it mid-exit.
+        // A superseded attempt's late result must not clear a newer attempt's failure.
+        if (attempt === nextConnectAttempt && result.status !== 'failed') {
+          toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
         }
         const alreadyConnected = get().topoProfileAuthStatus?.state === 'connected'
         set({
@@ -121,12 +141,8 @@ export const createTopoProfilesAuthActions: StateCreator<
           !alreadyConnected &&
           result.auth.state !== 'connected'
         ) {
-          toast.error(
-            translate('auto.store.slices.topo.profiles.33290e88ed', 'Failed to connect profile'),
-            {
-              description:
-                hostCopyCodeText(result.errorCode, translate, result.errorParams) ?? result.error
-            }
+          showSignInFailedToast(
+            hostCopyCodeText(result.errorCode, translate, result.errorParams) ?? result.error
           )
         }
         return result
@@ -136,12 +152,7 @@ export const createTopoProfilesAuthActions: StateCreator<
           attempt >= appliedConnectAttempt &&
           get().topoProfileAuthStatus?.state !== 'connected'
         ) {
-          toast.error(
-            translate('auto.store.slices.topo.profiles.33290e88ed', 'Failed to connect profile'),
-            {
-              description: readIpcErrorDetail(err) ?? String(err)
-            }
-          )
+          showSignInFailedToast(readIpcErrorDetail(err) ?? String(err))
         }
         return null
       }
@@ -188,6 +199,7 @@ export const createTopoProfilesAuthActions: StateCreator<
     signOutCurrentTopoProfile: async (options) => {
       nextConnectAttempt += 1
       appliedConnectAttempt = nextConnectAttempt
+      toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
       try {
         const result = await window.api.topoProfiles.signOutCurrent()
         set({

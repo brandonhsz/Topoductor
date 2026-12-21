@@ -1,29 +1,34 @@
 /** D2c/C6 classify watch exits against fresh running lists and guest incarnation, publishing through onChange. Boot only for visible demand; background work waits for running evidence. Use monotonic timers and reverify after resume. */
 import type { WslTopodConnection } from './wsl-topod-connection-types'
 import { settleExitedDistroRunning } from './wsl-topod-liveness-stopping-poll'
-import { isNoBootRefusal } from './wsl-topod-connection-errors'
+import { settleFailedSupervisedConnect } from './wsl-topod-liveness-connect-failure'
 import type { WslTopodConnectIntent, WslTopodConnectionStatus } from './wsl-topod-connection-status'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { recoverWslTopod, type WslTopodRecoveryReason } from './wsl-topod-liveness-recovery'
-import { confirmsRunning, gatherWslLivenessEvidence, revives } from './wsl-topod-liveness-evidence'
+import { supervisedRecoveryContext } from './wsl-topod-liveness-recovery-context'
+import { confirmsRunning, gatherWslLivenessEvidence } from './wsl-topod-liveness-evidence'
+import { settleSupervisedExit } from './wsl-topod-liveness-exit'
 import {
   attachSupervisedWatch,
-  cancellableWait,
   defaultSchedule,
   ensureHolderQuietly,
   livenessRunningTarget,
   probeTopodPort,
+  recheckSupervisedArm,
   scheduleSupervisedHeartbeat,
   scheduleSupervisedVerify,
   subscribeWake
 } from './wsl-topod-liveness-monitor'
 import {
-  deferSupervisedUntilRunning,
+  admitSupervisedConnect,
+  forgetRefusalOnceTopodProven,
   disarmSupervised,
   isSupervisedSettling,
   isWatchOrHolderExit,
   noteSupervisedExit,
-  newSupervised,
+  supervisedEntryFor,
+  noteSupervisedLaunchRefusal,
+  retireStoppedSupervised,
   WSL_TOPOD_HEARTBEAT_MS,
   type Supervised,
   type Trigger,
@@ -35,7 +40,6 @@ import {
   type WslLivenessEvidence,
   type WslLivenessVerdict
 } from './wsl-topod-liveness-verdict'
-import { WslTopodReconnectBackoff } from './wsl-topod-reconnect-backoff'
 
 export class WslTopodLivenessSupervisor {
   private readonly supervised = new Map<string, Supervised>()
@@ -59,34 +63,40 @@ export class WslTopodLivenessSupervisor {
     })
   }
 
-  /** User-initiated, so it may boot the distro. Resolves once the watch is armed. */
+  /** User-initiated (unless `requireRunning`), so it may boot the distro. Resolves once armed. */
   async connect(distro: string, options: WslTopodConnectIntent = {}): Promise<WslTopodConnection> {
     const entry = this.entryFor(distro)
+    admitSupervisedConnect(entry, Boolean(options.background))
     // Clear prior failures even if the bridge offer is unchanged.
     const reportReady = entry.busy || (entry.state !== null && entry.state !== 'ready')
     // Explicit connect supersedes pending recovery/rechecks and owns rearming.
     const generation = (entry.generation += 1)
     disarmSupervised(entry)
+    // A no-boot connect is background work: its arm re-proves the distro runs, as recovery's does.
+    const recheck = options.requireRunning ? this.deps.assertStillRunning : undefined
     let connection: WslTopodConnection
+    let deployed = false
     try {
       connection = await this.deps.manager.ensure(entry.distro, options)
-    } catch (error) {
-      // Rejected updates may leave the incumbent serving; keep it watched.
-      const incumbent = this.deps.manager.get(entry.distro)
-      if (isNoBootRefusal(error) && entry.generation === generation) {
-        // Arming would dial into the distro; liveness, not the refused poll, gives the verdict.
-        this.trigger(entry, { source: 'verify' })
-      } else if (incumbent && entry.generation === generation) {
-        await this.arm(entry, incumbent)
+      deployed = true
+      if (entry.generation === generation) {
+        entry.backoff.reset()
+        await this.arm(entry, connection, recheck)
       }
+    } catch (error) {
+      noteSupervisedLaunchRefusal(entry, error, generation)
+      await settleFailedSupervisedConnect(error, {
+        current: () => entry.generation === generation,
+        deployed,
+        incumbent: this.deps.manager.get(entry.distro),
+        armIncumbent: (incumbent) => this.arm(entry, incumbent, recheck),
+        onStopped: () => this.onDistroStopped(entry),
+        verify: () => this.trigger(entry, { source: 'verify' })
+      })
       throw error
     }
-    if (entry.generation === generation) {
-      entry.backoff.reset()
-      await this.arm(entry, connection)
-      if (reportReady && entry.generation === generation) {
-        this.publish(entry, { state: 'ready', census: null })
-      }
+    if (reportReady && entry.generation === generation) {
+      this.publish(entry, { state: 'ready', census: null })
     }
     return connection
   }
@@ -95,6 +105,19 @@ export class WslTopodLivenessSupervisor {
     const entry = this.supervised.get(wslDistroHolderKey(distro))
     if (entry) {
       this.trigger(entry, { source: 'holder', code: exit.code })
+    }
+  }
+
+  /** The refusal background work may not launch past (see admitSupervisedConnect). */
+  heldLaunchRefusal(distro: string): Error | null {
+    return this.supervised.get(wslDistroHolderKey(distro))?.launchRefusal ?? null
+  }
+
+  /** The user opened work on the host, or its distro stopped: the next relaunch may try again. */
+  forgetLaunchRefusal(distro: string): void {
+    const entry = this.supervised.get(wslDistroHolderKey(distro))
+    if (entry) {
+      entry.launchRefusal = null
     }
   }
 
@@ -120,15 +143,7 @@ export class WslTopodLivenessSupervisor {
   }
 
   private entryFor(distro: string): Supervised {
-    const key = wslDistroHolderKey(distro)
-    const existing = this.supervised.get(key)
-    if (existing) {
-      return existing
-    }
-    const backoff = new WslTopodReconnectBackoff(this.deps.random)
-    const entry = newSupervised(distro, key, this.now(), backoff)
-    this.supervised.set(key, entry)
-    return entry
+    return supervisedEntryFor(this.supervised, distro, this.now(), this.deps.random)
   }
 
   private publish(entry: Supervised, status: WslTopodConnectionStatus): void {
@@ -136,26 +151,38 @@ export class WslTopodLivenessSupervisor {
     this.deps.manager.publish(entry.distro, status)
   }
 
-  /** Records who this topod is and holds the watch; that identity anchors every later verdict. */
-  private async arm(entry: Supervised, connection: WslTopodConnection): Promise<void> {
+  /**
+   * Records who this topod is and holds the watch; that identity anchors every later verdict.
+   * `recheck` (recovery's arm) runs before the watch, the holder and the backoff reset.
+   */
+  private async arm(
+    entry: Supervised,
+    connection: WslTopodConnection,
+    recheck?: (distro: string) => Promise<void>
+  ): Promise<void> {
     const generation = entry.generation
     const identity = await this.deps.readIdentity(entry.distro, connection.pid)
-    if (entry.generation !== generation) {
+    // A newer connect owns the entry's identity and watch once it started.
+    if (!(await recheckSupervisedArm(entry, recheck, generation))) {
       return
     }
     entry.expected = {
       distroInstance: identity?.distroInstance ?? null,
       topod: identity?.topod ?? null
     }
+    const watched = Boolean(entry.watch) || (await this.attachWatch(entry, connection)) === 'ready'
+    // The watch's probe may be what the terminate killed: then no watch, ready state, holder or
+    // backoff reset.
+    if (!(await recheckSupervisedArm(entry, recheck, generation))) {
+      return
+    }
     entry.state = 'ready'
     entry.verifyStreak = 0
     entry.backoff.noteReady(this.now())
-    if (!entry.watch && (await this.attachWatch(entry, connection)) !== 'ready') {
-      if (entry.generation === generation) {
-        this.scheduleVerify(entry)
-      }
-      return
+    if (!watched) {
+      return entry.generation === generation ? this.scheduleVerify(entry) : undefined
     }
+    forgetRefusalOnceTopodProven(entry)
     // A holder that took the previous topod's idle release just before this launch is gone now.
     await ensureHolderQuietly(this.deps.ensureHolder, entry.distro)
     // Do not overwrite the timer owned by a superseding connect.
@@ -254,6 +281,7 @@ export class WslTopodLivenessSupervisor {
     switch (verdict.kind) {
       case 'live': {
         entry.verifyStreak = 0
+        forgetRefusalOnceTopodProven(entry)
         const connection = this.deps.manager.get(entry.distro)
         if (!entry.watch && connection) {
           await this.attachWatch(entry, connection)
@@ -278,61 +306,37 @@ export class WslTopodLivenessSupervisor {
         return
       case 'distro-stopped':
         return this.onDistroStopped(entry)
-      // A restarted distro, like an exited topod, relaunches only for visible work and never after an idle stop.
       case 'distro-restarted':
       case 'topod-exited': {
-        disarmSupervised(entry)
-        const generation = entry.generation
-        const visible = await revives(this.deps, entry.distro)
-        if (entry.generation !== generation) {
-          return
-        }
-        if (!visible) {
-          // Relaunch without visible demand would defeat managed topod idle exit.
-          this.publish(entry, { state: 'idle', terminals: 'unverifiable' })
-          return this.deps.manager.retireListener(entry.distro)
-        }
-        return this.recover(entry, verdict.kind)
+        const { kind } = verdict
+        const publish = (status: WslTopodConnectionStatus) => this.publish(entry, status)
+        const recover = () => this.recover(entry, kind)
+        return settleSupervisedExit(entry, kind === 'distro-restarted', this.deps, publish, recover)
       }
     }
   }
 
-  private async onDistroStopped(entry: Supervised): Promise<void> {
-    disarmSupervised(entry)
-    // Holder and watch exit together; publish distro-stop once.
-    if (entry.state !== 'distro-stopped') {
-      this.publish(entry, { state: 'distro-stopped', terminals: 'exited', recovering: false })
-    }
-    // Read before the retire: a connect starting during it must make the deferred verify a no-op.
-    const { generation } = entry
-    await this.deps.manager.retireListener(entry.distro)
-    // A confirmed stop stays down, even with visible work, until the user or a running distro (E9).
-    const verify = () =>
-      entry.generation === generation && this.trigger(entry, { source: 'verify' })
-    deferSupervisedUntilRunning(entry, this.deps, verify)
+  private onDistroStopped(entry: Supervised): Promise<void> {
+    const publish = (status: WslTopodConnectionStatus) => this.publish(entry, status)
+    const verify = () => this.trigger(entry, { source: 'verify' })
+    return retireStoppedSupervised(entry, this.deps, publish, verify)
   }
 
   private async recover(entry: Supervised, reason: WslTopodRecoveryReason): Promise<void> {
     const generation = entry.generation
-    // Recovery is never a user act: its reconnect re-checks the distro runs right before spawning.
-    const requireRunning = this.deps.requireRunning
-    const gated = await recoverWslTopod(
-      {
-        distro: entry.distro,
-        backoff: entry.backoff,
-        now: this.now,
-        current: () => entry.generation === generation,
-        wait: (delayMs) => cancellableWait(entry, this.schedule, delayMs),
-        publish: (status) => this.publish(entry, status),
-        ensure: (options) => this.deps.manager.ensure(entry.distro, { ...options, requireRunning }),
-        collectCensus: this.deps.collectCensus,
-        arm: (connection) => this.arm(entry, connection),
-        readRunning: () => this.deps.readRunning({ distro: entry.distro })
-      },
-      reason
-    )
+    const context = supervisedRecoveryContext(entry, this.deps, {
+      now: this.now,
+      schedule: this.schedule,
+      publish: (status) => this.publish(entry, status),
+      // A read `wsl --terminate` killed returns before its stop note: arm re-proves the distro runs.
+      arm: (connection) => this.arm(entry, connection, this.deps.assertStillRunning)
+    })
+    const gated = await recoverWslTopod(context, reason)
     if (gated && entry.generation === generation) {
       await this.act(entry, gated)
+    } else if (entry.state === 'failed' && entry.generation === generation) {
+      // Each dial into the dead server's bridge spawns wsl.exe; the next connect relistens.
+      await this.deps.manager.retireListener(entry.distro)
     }
   }
 }

@@ -11,6 +11,7 @@ import {
 } from '../turn-stops/worker-turn-stop-report'
 import {
   closedApproval,
+  type WorkerApprovalAnswerDecision,
   type WorkerApprovalOutcome,
   type WorkerApprovalPayload
 } from '../../../../../shared/orchestration/approvals/worker-approval-payload'
@@ -22,7 +23,7 @@ export type TerminalWorkerApprovalHoldsDeps = WorkerTurnStopReportDeps & {
   resolveWorker: (
     paneKey: string
   ) => { db: OrchestrationDb; handle: string; dispatch: DispatchContextRow } | null
-  /** False where a hook's answer cannot reach Claude: Windows, WSL and SSH panes. */
+  /** False where a hook's answer cannot reach Claude: WSL and SSH panes. */
   canAnswerPane: (paneKey: string) => boolean
   /** The pane's process run; a restarted agent is a different prompt. */
   processIncarnation: (handle: string) => string | null
@@ -133,6 +134,23 @@ export type TerminalWorkerApprovalAnswer =
         | 'approval_requires_person'
       message: string
     }
+
+export function terminalOptionMissing(
+  approvalId: string,
+  decision: WorkerApprovalAnswerDecision
+): TerminalWorkerApprovalAnswer {
+  const what =
+    decision === 'deny'
+      ? 'refuse just this request'
+      : decision === 'allowForSession'
+        ? 'allow it for this session'
+        : 'allow just this request'
+  return {
+    ok: false,
+    code: 'approval_option_missing',
+    message: `Approval ${approvalId} offers no way to ${what}. A person must answer it in the worker's terminal.`
+  }
+}
 
 /** The approval as its escalation and closing message carry it. */
 export function holdPayload(

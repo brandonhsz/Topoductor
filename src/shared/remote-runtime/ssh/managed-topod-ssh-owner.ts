@@ -10,6 +10,16 @@ export function getManagedTopodFenceEnvironmentId(
   return target?.topodFence?.environmentId || null
 }
 
+/** Managed hosts cannot serve direct relays unless older retained projects still require their previous relay. */
+export function allowsDirectSshRelay(
+  target: Pick<SshTarget, 'topodFence' | 'topodProvisioning'>
+): boolean {
+  if (target.topodProvisioning) {
+    return false
+  }
+  return !target.topodFence || Boolean(target.topodFence.sourceChangedAt)
+}
+
 /** Every server id a managed-host claim names: its fence and any unfinished setup. */
 export function getManagedTopodClaimEnvironmentIds(
   target: Pick<SshTarget, 'topodFence' | 'topodProvisioning'>

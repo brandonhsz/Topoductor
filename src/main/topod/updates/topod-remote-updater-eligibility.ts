@@ -28,6 +28,7 @@ import type {
   gcStandaloneTopodSlots,
   stageAndPreflightTopodRelease
 } from './topod-remote-updater-staging'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import { setRemoteServerUpdaterUnavailable } from '../../runtime/hosts/management/remote-server-updater'
 import { TOPOD_ACTIVATION_FILENAME } from '../../managed-server/activation/topod-activation-record'
 import {
@@ -72,9 +73,10 @@ export async function probeTopodRemoteStoreWritable(
   }
 }
 
-/** Node base tarballs (`node-tarball`) and `activated-slot` are eligible for supervised updates; `standalone-bun` and `none` are not. */
+/** Node base tarballs, a desktop package's unpacked server (`package-template`) and `activated-slot` are eligible for supervised updates; `standalone-bun` and `none` are not. */
 export type StandaloneTopodInstallKind =
   | 'node-tarball'
+  | 'package-template'
   | 'activated-slot'
   | 'standalone-bun'
   | 'none'
@@ -98,6 +100,15 @@ export async function classifyStandaloneTopodInstall(
   const remoteRoot = resolve(join(userDataPath, TOPOD_REMOTE_DIRNAME))
   // The server resolves its own install root through links; the data root keeps its configured spelling.
   const real = (path: string): Promise<string> => realpath(path).catch(() => path)
+  // The package's serve unpacks its server to <data>/topod-artifacts/<target>/<build>.
+  if (
+    (await real(dirname(parentDir))) ===
+    (await real(resolve(join(userDataPath, 'topod-artifacts'))))
+  ) {
+    return (await stat(join(installRoot, TOPOD_STANDALONE_POSIX_EXECUTABLE)).catch(() => null))
+      ? 'standalone-bun'
+      : 'package-template'
+  }
   if ((await real(parentDir)) !== (await real(remoteRoot))) {
     return 'none'
   }
@@ -154,7 +165,7 @@ export type TopodRemoteUpdaterSetupOptions = {
 
 /**
  * The cheap launch facts an automatic update needs: Linux, a supervisor that performs cutovers,
- * and neither a managed slot nor an AppImage. Nothing heavier may load unless this passes.
+ * and not a managed slot. Nothing heavier may load unless this passes.
  */
 export function topodRemoteUpdaterLaunchArch(launch: {
   platform: NodeJS.Platform
@@ -162,9 +173,8 @@ export function topodRemoteUpdaterLaunchArch(launch: {
   supervisorOwned: boolean
   supervised?: boolean
   managed: boolean
-  appImage: boolean
 }): LinuxServerArch | null {
-  return launch.supervisorOwned && !launch.managed && !launch.appImage
+  return launch.supervisorOwned && !launch.managed
     ? asLinuxServerArch(launch.platform, launch.arch)
     : null
 }
@@ -194,7 +204,7 @@ export async function configureTopodRemoteUpdaterForLaunch(
   try {
     const kind = await classifyStandaloneTopodInstall(options.installRoot, options.userDataPath)
     if (
-      (kind !== 'node-tarball' && kind !== 'activated-slot') ||
+      (kind !== 'node-tarball' && kind !== 'package-template' && kind !== 'activated-slot') ||
       !(await probeTopodRemoteStoreWritable(options.userDataPath))
     ) {
       markManualStandalone()

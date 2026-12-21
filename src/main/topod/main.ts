@@ -1,5 +1,8 @@
-import '../memory/host-malloc-tunables-claim'
-import '../ipc/pty/host-env/inherited-topo-identity-claim'
+import {
+  claimHostMallocTunables,
+  dropInheritedTopoIdentityEnv,
+  withHostProcessBootstrap
+} from '../ipc/pty/host-env/host-process-bootstrap'
 import { readFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import process from 'node:process'
@@ -47,8 +50,17 @@ import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal
 import { probeRustPtyHostReadiness } from '../pty/rust-pty-host/rust-pty-binary-path'
 import { TOPOD_STARTUP_FAILURE_PREFIX } from '../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 
+function bootstrapTopodHostProcess(): void {
+  // Claim malloc tunables and clear inherited pane/agent identity before any mode can spawn.
+  withHostProcessBootstrap('topod-main', (host) => {
+    claimHostMallocTunables(host)
+    dropInheritedTopoIdentityEnv(host)
+  })
+}
+
 // A fatal V8 trap must crash, never spin on a JS fault-signal listener.
 installFatalSignalListenerGuard()
+bootstrapTopodHostProcess()
 
 function failStartup(error: unknown): void {
   console.error(TOPOD_STARTUP_FAILURE_PREFIX, error)

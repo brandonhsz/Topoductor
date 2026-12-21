@@ -1,12 +1,7 @@
-import React, { useState } from 'react'
+import React from 'react'
 import { Brain } from 'lucide-react'
-import { toast } from 'sonner'
 import { useTranslate } from '@/i18n/use-translate'
-import { BrainConstellationDialog } from '@/components/settings/brain/constellation/BrainConstellationDialog'
-import {
-  readBrainOverview,
-  type BrainOverview
-} from '@/components/settings/brain/brain-settings-rpc'
+import { useLocalBrainSky } from '@/components/topo-shell/use-local-brain-sky'
 import {
   APP_RAIL_ICON_SIZE,
   APP_RAIL_ICON_STROKE_WIDTH,
@@ -14,19 +9,10 @@ import {
   RailItem
 } from './AppRailButton'
 
-async function readLocalBrain(): Promise<BrainOverview | null> {
-  try {
-    return await readBrainOverview({ kind: 'local' })
-  } catch (error) {
-    toast.error(error instanceof Error ? error.message : String(error))
-    return null
-  }
-}
-
 /** Opens this computer's second brain as a night sky, read fresh on every click. */
 export function BrainRailButton({ tabStop }: { tabStop: boolean }): React.JSX.Element {
   const t = useTranslate()
-  const [sky, setSky] = useState<BrainOverview | null>(null)
+  const sky = useLocalBrainSky()
   const label = t('settings.brain.title', 'Second Brain')
   return (
     <>
@@ -37,19 +23,12 @@ export function BrainRailButton({ tabStop }: { tabStop: boolean }): React.JSX.El
             <Brain size={APP_RAIL_ICON_SIZE} strokeWidth={APP_RAIL_ICON_STROKE_WIDTH} aria-hidden />
           }
           label={label}
-          pressed={sky !== null}
+          pressed={sky.open}
           tabStop={tabStop}
-          onClick={() => void readLocalBrain().then(setSky)}
+          onClick={sky.show}
         />
       </RailItem>
-      {sky ? (
-        <BrainConstellationDialog
-          open
-          onOpenChange={(open) => (open ? undefined : setSky(null))}
-          pages={sky.pages}
-          waiting={sky.inbox.length}
-        />
-      ) : null}
+      {sky.dialog}
     </>
   )
 }

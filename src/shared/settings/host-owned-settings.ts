@@ -24,6 +24,7 @@ export type SettingScope = 'host' | 'this-computer'
 const HostOwnedSettingsSchema = z.object({
   branchPrefix: z.enum(['git-username', 'custom', 'none']),
   branchPrefixCustom: z.string(),
+  workspaceDir: z.string(),
   nestWorkspaces: z.boolean(),
   refreshLocalBaseRefOnWorktreeCreate: z.boolean(),
   localBaseRefSuggestionDismissed: z.boolean(),
@@ -35,9 +36,11 @@ const HostOwnedSettingsSchema = z.object({
   deleteTopoChatsWithWorkspace: z.boolean(),
   deleteAgentTranscriptsWithWorkspace: z.boolean(),
   nativeChatAutoName: z.boolean(),
+  antigravityChatNaming: z.boolean(),
   nativeChatAutoContinueAfterUsageLimit: z.boolean(),
   nativeChatIdleStopMinutes: z.number().min(0),
   nativeChatIdleCompaction: z.boolean(),
+  nativeChatBackgroundCompaction: z.boolean(),
   nativeChatClaudeArtifactTool: z.boolean(),
   nativeChatInheritShellEnvironment: z.boolean(),
   // Names are filtered when a chat starts (normalizeNativeChatShellEnvironmentVariables).
@@ -62,6 +65,7 @@ const HostOwnedSettingsSchema = z.object({
   cloudWebSessionMirrorSettings: z.boolean(),
   cloudWebSessionMirrorLayout: z.boolean(),
   cloudWebSessionRepoIds: z.array(z.string().min(1).max(300)).max(200).nullable(),
+  experimentalSlackQuestionCards: z.boolean(),
   giteaApiBaseUrl: z.string().nullable()
 } satisfies { [K in keyof GlobalSettings]?: z.ZodType<Exclude<GlobalSettings[K], undefined>> })
 
@@ -72,6 +76,7 @@ export type HostOwnedSettingKey = keyof HostOwnedSettings
 const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   branchPrefix: 'git-username',
   branchPrefixCustom: '',
+  workspaceDir: '',
   nestWorkspaces: true,
   refreshLocalBaseRefOnWorktreeCreate: false,
   localBaseRefSuggestionDismissed: false,
@@ -83,9 +88,11 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   deleteTopoChatsWithWorkspace: false,
   deleteAgentTranscriptsWithWorkspace: false,
   nativeChatAutoName: true,
+  antigravityChatNaming: false,
   nativeChatAutoContinueAfterUsageLimit: true,
   nativeChatIdleStopMinutes: DEFAULT_NATIVE_CHAT_IDLE_STOP_MINUTES,
   nativeChatIdleCompaction: true,
+  nativeChatBackgroundCompaction: false,
   nativeChatClaudeArtifactTool: false,
   nativeChatInheritShellEnvironment: true,
   nativeChatShellEnvironmentVariables: [],
@@ -105,6 +112,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   cloudWebSessionMirrorSettings: true,
   cloudWebSessionMirrorLayout: true,
   cloudWebSessionRepoIds: null,
+  experimentalSlackQuestionCards: false,
   giteaApiBaseUrl: null
 }
 

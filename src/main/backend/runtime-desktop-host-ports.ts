@@ -16,6 +16,8 @@ export type RuntimeDesktopHostPorts = {
   sendTerminalSideEffects?: (batch: TerminalSideEffectBatch) => void
   attachBrowserHost?: (runtime: TopoRuntimeService) => void
   systemAppearance?: RuntimeSystemAppearancePort
+  /** Electron `topo serve` runs with no desktop app, so it is a headless server like topod. */
+  headlessServer?: boolean
 }
 
 export type RuntimeAccountsHostPort = Pick<
@@ -39,4 +41,7 @@ export type RuntimePtyHostPort = Pick<
   | 'onPtyStopped'
   | 'canRecoverPersistentLocalPtys'
   | 'headlessTerminalScrollbackRows'
->
+> & {
+  awaitLocalPtyProviderStartup?: () => Promise<void>
+  areFreshLocalPtysPersistent?: () => boolean
+}

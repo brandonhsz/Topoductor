@@ -592,13 +592,17 @@ function loadNativeModule(moduleName) {
     projectRequire(moduleName).getFocusAssistState()
     return
   }
+  if (moduleName === '@topo/windows-power') {
+    projectRequire(moduleName).isModernStandbyCapable()
+    return
+  }
   if (moduleName === '@topo/windows-registry') {
     projectRequire('./config/scripts/native-build/windows/windows-registry-contract.cjs').probeWindowsRegistryModule(projectRequire, moduleName)
     return
   }
   if (moduleName === '@topo/windows-security') {
     const security = projectRequire(moduleName)
-    if (!security.currentUserSid() || !security.hasNativeExport('tcpClientOwnerAsync') || !security.hasNativeExport('compareAndWriteGenericCredential') || !security.hasNativeExport('dpapiUnprotectData')) throw new Error('stale build without the newest export; rebuild it')
+    if (!security.currentUserSid() || !security.hasNativeExport('tcpClientOwnerReadsIpv6') || !security.hasNativeExport('compareAndWriteGenericCredential') || !security.hasNativeExport('dpapiUnprotectData') || !security.hasNativeExport('requestUserConsentAsync')) throw new Error('stale build without the newest export; rebuild it')
     return
   }
   if (moduleName === 'node-pty') {

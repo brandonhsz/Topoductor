@@ -3,6 +3,12 @@ import {
   isTopoInternalChildName,
   TOPO_INTERNAL_CHILD_FLAG
 } from '../../../../src/shared/runtime/topod-internal-child'
+import { enableZodJitlessForBunAot } from '../../../../src/shared/schema/lazy-zod-schema'
+
+declare const __TOPO_BUN_AOT__: boolean | undefined
+if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {
+  enableZodJitlessForBunAot()
+}
 
 async function bootTopodBunBinary(): Promise<void> {
   if (process.argv[2] === TOPO_INTERNAL_CHILD_FLAG) {
@@ -27,6 +33,10 @@ async function bootTopodBunBinary(): Promise<void> {
         await runCliExecutable(remainingArgs, cliCwd)
       }
       return
+    }
+    // Bun reads BUN_OPTIONS before JS starts; clear our internal --smol marker on non-CLI internal children only.
+    if (process.env.BUN_OPTIONS === '--smol') {
+      delete process.env.BUN_OPTIONS
     }
     const { dispatchTopodInternalMainChild } = await import('./topod-internal-child-dispatch')
     await dispatchTopodInternalMainChild(childName, remainingArgs)

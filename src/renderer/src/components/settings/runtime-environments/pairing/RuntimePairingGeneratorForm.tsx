@@ -19,7 +19,7 @@ type RuntimePairingGeneratorFormProps = {
   intent: RuntimePairingIntent
   access: RuntimeAccessMode
   loopbackAddress: string
-  networkInterfaces: RuntimePairingInterface[]
+  networkInterfaces: (RuntimePairingInterface & { tailscale?: boolean })[]
   disconnectedInterface: RuntimePairingInterface | null
   selectedAddress: string
   refreshingNetworkInterfaces: boolean
@@ -67,7 +67,7 @@ export function RuntimePairingGeneratorForm({
     : networkInterfaces
   const options: AddressOption[] = listedInterfaces.map((networkInterface) => ({
     value: networkInterface.address,
-    label: describeNetworkAddress(networkInterface.name, networkInterface.address, t)
+    label: describeNetworkAddress(networkInterface, t)
   }))
   const intentOptions: { value: RuntimePairingIntent; label: string; description: string }[] = [
     {
@@ -248,7 +248,7 @@ export function RuntimePairingGeneratorForm({
                   ),
                   description: t(
                     'auto.components.settings.RuntimePairingUrlGenerator.custom-description',
-                    'Advertise an address another device can reach — a LAN or Tailscale host, or a full ws(s):// URL.'
+                    'Enter a reachable LAN or Tailscale address or a full ws(s):// URL.'
                   ),
                   inputLabel: t(
                     'auto.components.settings.RuntimePairingUrlGenerator.4531ea3158',

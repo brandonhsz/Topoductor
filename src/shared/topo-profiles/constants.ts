@@ -127,7 +127,7 @@ export function getDefaultUIState(): PersistedUIState {
     activeView: 'terminal',
     sidebarWidth: 280,
     rightSidebarOpen: true,
-    rightSidebarTab: 'explorer',
+    rightSidebarTab: 'summary',
     rightSidebarExplorerView: 'files',
     rightSidebarWidth: 350,
     activityBarPosition: 'top',

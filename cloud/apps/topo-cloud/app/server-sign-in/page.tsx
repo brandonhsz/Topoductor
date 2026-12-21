@@ -11,7 +11,13 @@ export const dynamic = 'force-dynamic'
 
 type SearchParams = Promise<Record<string, string | string[] | undefined>>
 
-const PLATFORM_NAMES: Record<string, string> = { macos: 'macOS', linux: 'Linux', windows: 'Windows' }
+const PLATFORM_NAMES: Record<string, string> = {
+  macos: 'macOS',
+  linux: 'Linux',
+  windows: 'Windows',
+  ios: 'iPhone',
+  android: 'Android'
+}
 
 const RESULTS: Record<string, { title: string; text: string }> = {
   approved: {

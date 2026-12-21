@@ -1,4 +1,5 @@
 /** Journal durably before mutation so interrupted deploys can finish or recover. Release the fence only once the host is provably settled on one slot. */
+import { describeTopodLaunchCheck, TopodLaunchBlockedError } from './topod-launch-blocked'
 import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 import { randomUUID } from 'node:crypto'
 import type { TopodDeployOptions, TopodDeployResult } from '../install/topod-remote-deploy'
@@ -67,10 +68,13 @@ export async function activateInstalledTopod(
   const notActivated = (
     code: string,
     reason: string,
-    extra: { startCheckFailed?: true; forceable?: true } = {}
+    extra: { startCheckFailed?: true; forceable?: true; liveTerminals?: number } = {}
   ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
   const deferred = (defer: Extract<TopodUpdatePlan, { action: 'defer' }>): Outcome =>
-    notActivated(defer.code, defer.reason, defer.forceable ? { forceable: true } : {})
+    notActivated(defer.code, defer.reason, {
+      ...(defer.forceable ? { forceable: true as const } : {}),
+      ...(defer.liveTerminals !== undefined ? { liveTerminals: defer.liveTerminals } : {})
+    })
   const record = await readTopodActivationRecord(options)
   const planFor = topodUpdatePlanner(record, fullVersion, options.force)
   const census = censusForLockedRecord(options, record)
@@ -234,18 +238,24 @@ export async function activateInstalledTopod(
   transaction = withTopodActivationSnapshot(transaction, captured.state, now())
   await writeTopodActivationTransaction(options, transaction)
 
-  const { verdict, launchError } = await launchAndJudgeTopodSlot(options, {
-    remoteInstallDir: remoteDir,
-    fullVersion,
-    buildHash: candidateBuildHash
-  })
+  const { verdict, launchError, launchOwnership, launchSpawnedPid } = await launchAndJudgeTopodSlot(
+    options,
+    {
+      remoteInstallDir: remoteDir,
+      fullVersion,
+      buildHash: candidateBuildHash
+    }
+  )
   if (verdict.decision === 'reject') {
     const [code, reason] =
       launchError === undefined
         ? [verdict.code, verdict.reason]
         : [
             topodCandidateLaunchFailureCode(launchError),
-            `The candidate failed while starting: ${errorMessage(launchError)}`
+            // A guard refusal says which check refused; its connect-again advice is for launches.
+            launchError instanceof TopodLaunchBlockedError
+              ? `The candidate did not start because ${describeTopodLaunchCheck(launchError.reason)} (launch check ${launchError.reason}).`
+              : `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
     const restored = await restoreAfterRejectedCandidate(options, lock, {
       launchedDir: topodSlotDir(options, transaction.candidateVersion),
@@ -253,7 +263,9 @@ export async function activateInstalledTopod(
       transactionStartedAt: transaction.startedAt,
       incumbent,
       restoreState: transaction.snapshot,
-      leaveIncumbentStopped: leaveStopped
+      leaveIncumbentStopped: leaveStopped,
+      launchOwnership,
+      launchSpawnedPid
     })
     const located =
       `${reason} Candidate stderr is at ` +

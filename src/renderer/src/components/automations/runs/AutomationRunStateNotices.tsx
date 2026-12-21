@@ -3,7 +3,11 @@ import { KeyRound } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTranslate } from '@/i18n/use-translate'
 import type { AutomationRun } from '../../../../../shared/automations/history/automation-run'
-import { AutomationRunErrorNotice, AutomationRunWaitingNotice } from '../automation-page-parts'
+import {
+  AutomationRunErrorNotice,
+  AutomationRunProviderDetails,
+  AutomationRunWaitingNotice
+} from '../automation-page-parts'
 
 /** Why the run stopped or is blocked: credentials, failure, a pause, or a wait on the user. */
 export function AutomationRunStateNotices({
@@ -67,6 +71,7 @@ export function AutomationRunStateNotices({
             'This run did not start, and no reason was recorded.'
           )
         }
+        details={<AutomationRunProviderDetails key={run.id} run={run} shown={errorText} />}
       />
     )
   }

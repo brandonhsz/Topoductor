@@ -4,6 +4,7 @@ import {
   Files,
   GitBranch,
   House,
+  LayoutList,
   ListChecks,
   MessagesSquare,
   Plug,
@@ -39,6 +40,12 @@ export function getDefaultRightSidebarActivityItems({
   showsPeopleTab?: boolean
 }): ActivityBarItem[] {
   return [
+    {
+      id: 'summary',
+      icon: LayoutList,
+      title: t('workspaceSummary.tab', 'Summary'),
+      shortcut: ''
+    },
     {
       id: 'explorer',
       icon: Files,

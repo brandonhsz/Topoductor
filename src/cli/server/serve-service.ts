@@ -19,6 +19,12 @@ import {
   type ServeServiceSpec
 } from '../runtime/serve/supervision/serve-service-unit'
 import { resolveSystemdServeUnitDirectory } from '../../shared/remote-runtime/serve-supervisor/systemd-serve-unit-directory'
+import { windowsLocalAppDataRoot } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import {
+  installWindowsServeTask,
+  readWindowsServeTaskStatus,
+  requireWindowsServeCommand
+} from './serve-windows-task'
 import { resolveServiceCommand, resolveServicePath } from '../runtime/app-launch/serve-app-launcher'
 import {
   removeServeServiceUnit,
@@ -48,7 +54,7 @@ function requireManager(platform: NodeJS.Platform): void {
   if (!resolveServeServiceManager(platform)) {
     throw new RuntimeClientError(
       'unsupported_platform',
-      '`topo serve service` is not available on Windows yet. Run `topo serve` under a service wrapper of your own.'
+      '`topo serve service` is not available on this platform. Run `topo serve` under a service wrapper of your own.'
     )
   }
 }
@@ -81,6 +87,7 @@ async function serviceSpec(
     platform: deps.platform,
     homeDir: deps.homeDir,
     systemdUnitDir,
+    localAppDataRoot: windowsLocalAppDataRoot(deps.homeDir, deps.env),
     command: options.command,
     userDataPath: resolveLaunchUserDataPath(deps.env),
     defaultUserDataPath: getPlatformUserDataPath(deps.platform, deps.homeDir),
@@ -128,12 +135,16 @@ export async function installServeService(
   deps: ServeServiceDeps = defaultDeps()
 ): Promise<Record<string, unknown>> {
   requireManager(deps.platform)
-  const spec = await serviceSpec(deps, {
-    ...options,
-    command: resolveServiceCommand(options.command, deps)
-  })
+  const command = resolveServiceCommand(options.command, deps)
+  if (deps.platform === 'win32') {
+    requireWindowsServeCommand(command)
+  }
+  const spec = await serviceSpec(deps, { ...options, command })
   if (options.dryRun) {
     return { installed: false, dryRun: true, ...spec }
+  }
+  if (spec.manager === 'task-scheduler') {
+    return installWindowsServeTask(spec, deps.run, resolveLaunchUserDataPath(deps.env))
   }
   mkdirSync(dirname(spec.unitPath), { recursive: true })
   writeFileSync(spec.unitPath, spec.content, { mode: 0o644 })
@@ -188,6 +199,9 @@ export async function readServeServiceStatus(
     name: spec.name,
     unitPath: spec.unitPath,
     gaveUp: readServeSupervisorBrake(resolveLaunchUserDataPath(deps.env))?.gaveUp?.reason ?? null
+  }
+  if (spec.manager === 'task-scheduler') {
+    return { ...base, ...(await readWindowsServeTaskStatus(spec, deps.run)) }
   }
   if (spec.manager === 'launchd') {
     const result = await deps.run('launchctl', ['print', `gui/${deps.uid}/${spec.name}`])

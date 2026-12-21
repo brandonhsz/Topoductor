@@ -30,6 +30,10 @@ import type { TopodHostTransport } from '../../managed-server/install/topod-host
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { listenWslTopodStdioBridge } from './wsl-topod-stdio-bridge'
 import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
+import {
+  topodLaunchBlockedCause,
+  type TopodLaunchBlockedError
+} from '../../managed-server/activation/topod-launch-blocked'
 
 export type WslTopodIncumbent = {
   census: TopodTerminalCensus
@@ -39,6 +43,8 @@ export type WslTopodIncumbent = {
   recount: (admissionFenceId?: string) => Promise<TopodTerminalCensus>
   /** Reopens the admission `recount` closed, when the incumbent keeps running. */
   releaseAdmission: (admissionFenceId?: string) => Promise<void>
+  /** The slot guard refused to start the incumbent; an update deferred over it carries this. */
+  launchBlocked?: TopodLaunchBlockedError
 }
 
 type IncumbentArgs = {
@@ -58,12 +64,20 @@ const UNREADABLE: WslTopodIncumbent = {
 }
 
 /** An incumbent never woken has no daemon to ask; say which check stopped it, not that the daemon was silent. */
-function unreadableBecause(because: string): WslTopodIncumbent {
+function unreadableBecause(
+  because: string,
+  launchBlocked?: TopodLaunchBlockedError
+): WslTopodIncumbent {
   const census = {
     ...UNVERIFIABLE_TOPOD_TERMINAL_CENSUS,
     unansweredBecause: because
   }
-  return { ...UNREADABLE, census, recount: async () => census }
+  return {
+    ...UNREADABLE,
+    census,
+    recount: async () => census,
+    ...(launchBlocked ? { launchBlocked } : {})
+  }
 }
 
 function wakeBlockedReason(
@@ -137,7 +151,8 @@ export async function readWslTopodIncumbent(
       )
     } else {
       const because = wakeBlockedReason(wake, record.active)
-      return because ? unreadableBecause(because) : UNREADABLE
+      const launchBlocked = wake.outcome === 'recovery-refused' ? wake.launchBlocked : undefined
+      return because ? unreadableBecause(because, launchBlocked) : UNREADABLE
     }
   } catch (error) {
     return await stoppedIncumbent(args, record.active, error, dependencies)
@@ -167,21 +182,30 @@ async function stoppedIncumbent(
     : []
   const provenStopped = (): Promise<boolean> =>
     dependencies.provenStopped(args.slot, remoteDir, fallback)
+  // A guard refusal already says the server did not start, and why, in full. Kept even when the
+  // slot can't be proven stopped (another uid's server on the data root), so the deferral holds.
+  const launchBlocked = topodLaunchBlockedCause(error)
+  const unproven = launchBlocked
+    ? unreadableBecause(launchBlocked.message, launchBlocked)
+    : UNREADABLE
   try {
     if (!(await provenStopped())) {
-      return UNREADABLE
+      return unproven
     }
   } catch {
-    return UNREADABLE
+    return unproven
   }
   const census: TopodTerminalCensus = {
     ...UNVERIFIABLE_TOPOD_TERMINAL_CENSUS,
     inProcessSessions: 0,
     incumbentStopped: true,
-    unansweredBecause: `topod ${version} is not running and could not be started: ${launchFailureSummary(error)}`
+    unansweredBecause: launchBlocked
+      ? launchBlocked.message
+      : `topod ${version} is not running and could not be started: ${launchFailureSummary(error)}`
   }
   return {
     census,
+    ...(launchBlocked ? { launchBlocked } : {}),
     readiness: null,
     // The activation recounts under its fence; another client may have started the slot since.
     recount: async () =>

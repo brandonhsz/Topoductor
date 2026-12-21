@@ -1,23 +1,33 @@
 import { listEphemeralVmRuntimes } from './ephemeral-vm-runtime-store'
 import type { EphemeralVmRuntimeRecord } from './ephemeral-vm-runtimes'
 import { isRuntimeOwnedSshTargetId } from '../../execution-host/execution-host'
+import type { ManagedTopodDeploymentSummary } from '../../execution-host/managed-topod-execution-host'
 import {
-  getTopodSshDeployment,
   isEphemeralVmRuntimeEnvironment,
-  type KnownRuntimeEnvironment
+  type KnownRuntimeEnvironment,
+  type RuntimeEnvironmentSource
 } from '../host-catalog/runtime-environments'
+
+/** Only a VM's own environments (paired, or over its runtime-owned SSH target) can be asleep. */
+export function isRecipeVmRuntimeEnvironment(environment: {
+  source?: RuntimeEnvironmentSource
+  topodDeployment?: ManagedTopodDeploymentSummary | null
+}): boolean {
+  const deployment = environment.topodDeployment
+  const sshTargetId =
+    deployment && deployment.kind !== 'wsl' && typeof deployment.sshTargetId === 'string'
+      ? deployment.sshTargetId.trim()
+      : null
+  return isEphemeralVmRuntimeEnvironment(environment) || isRuntimeOwnedSshTargetId(sshTargetId)
+}
 
 /** The live recipe VM serving a runtime environment, if any. */
 export function findEnvironmentEphemeralVmRuntime(
   userDataPath: string,
   environment: Pick<KnownRuntimeEnvironment, 'id' | 'source' | 'topodDeployment'>
 ): (EphemeralVmRuntimeRecord & { workspaceId: string }) | undefined {
-  // Why: only a VM's own environments (paired, or over its runtime-owned SSH target) can be
-  // asleep; the VM store read stays off every other call.
-  const servedByVm =
-    isEphemeralVmRuntimeEnvironment(environment) ||
-    isRuntimeOwnedSshTargetId(getTopodSshDeployment(environment)?.sshTargetId)
-  if (!servedByVm) {
+  // Why: the VM store read stays off every non-VM environment call.
+  if (!isRecipeVmRuntimeEnvironment(environment)) {
     return undefined
   }
   const runtime = listEphemeralVmRuntimes(userDataPath).find(

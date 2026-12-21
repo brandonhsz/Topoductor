@@ -19,6 +19,7 @@ import {
   exchangeTopoCloudAuthCode,
   revokeTopoCloudSession
 } from './profile-cloud-client'
+import { cloudSignInFailure } from './profile-cloud-request-error'
 import { beginTopoCloudPkceFlow, type TopoCloudBrowserReturn } from './profile-cloud-pkce'
 import { topoCloudCallbackOutcomeOf } from './profile-cloud-callback-page'
 import {
@@ -151,7 +152,7 @@ export async function connectCurrentTopoProfile(
     return finish({
       status: 'failed',
       auth: getCurrentTopoProfileAuthStatus(userDataPath),
-      error: message
+      ...cloudSignInFailure(error, message)
     })
   } finally {
     endTopoCloudSignInProgress(attempt)
@@ -197,35 +198,35 @@ export async function signOutCurrentTopoProfile(
 
 export async function createCloudLinkedTopoProfile(
   userDataPath: string,
-  args: CreateCloudLinkedTopoProfileArgs
+  args: CreateCloudLinkedTopoProfileArgs,
+  initialize?: (profileId: string) => void | Promise<void>
 ): Promise<CreateCloudLinkedTopoProfileResult> {
   const active = ensureActiveTopoProfile(userDataPath)
   const currentAuth = () => getCurrentTopoProfileAuthStatus(userDataPath)
-  if (isTopoCloudDevAuthEnabled()) {
-    const result = createDevCloudLinkedTopoProfile(active, userDataPath, args)
-    if (result.status !== 'created') {
+  try {
+    if (isTopoCloudDevAuthEnabled()) {
+      const result = await createDevCloudLinkedTopoProfile(active, userDataPath, args, initialize)
+      if (result.status !== 'created') {
+        return {
+          status: 'reconnect-required',
+          auth: getTopoProfileAuthStatusFromProfile(active, userDataPath)
+        }
+      }
       return {
-        status: 'reconnect-required',
+        status: 'created',
+        auth: currentAuth(),
+        ...result.list
+      }
+    }
+
+    const configState = getTopoCloudAuthConfig()
+    if (!configState.configured) {
+      return {
+        status: 'unconfigured',
         auth: getTopoProfileAuthStatusFromProfile(active, userDataPath)
       }
     }
-    return {
-      status: 'created',
-      auth: currentAuth(),
-      activeProfileId: result.list.activeProfileId,
-      profiles: result.list.profiles,
-      profile: result.list.profile
-    }
-  }
 
-  const configState = getTopoCloudAuthConfig()
-  if (!configState.configured) {
-    return {
-      status: 'unconfigured',
-      auth: getTopoProfileAuthStatusFromProfile(active, userDataPath)
-    }
-  }
-  try {
     const operation = await runWithFreshTopoCloudSession(
       configState.config,
       active,
@@ -236,18 +237,17 @@ export async function createCloudLinkedTopoProfile(
       return { status: 'reconnect-required', auth: currentAuth() }
     }
     const created = operation.value
-    const list = createCloudLinkedTopoProfileRecord(
+    const list = await createCloudLinkedTopoProfileRecord(
       created.cloud,
       { name: args.name, capabilities: created.capabilities },
-      userDataPath
+      userDataPath,
+      (profileId) => signInCloudSession(profileId, userDataPath, created),
+      initialize
     )
-    signInCloudSession(list.profile.id, userDataPath, created)
     return {
       status: 'created',
       auth: currentAuth(),
-      activeProfileId: list.activeProfileId,
-      profiles: list.profiles,
-      profile: list.profile
+      ...list
     }
   } catch (error) {
     return {

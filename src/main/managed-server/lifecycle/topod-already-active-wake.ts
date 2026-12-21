@@ -1,6 +1,8 @@
+import { topodRecoveryRefusalError } from '../activation/topod-launch-blocked'
 import { TopodCrashLoopError, wakeManagedTopodUnlessCrashLooping } from './topod-managed-crash-loop'
 import { wakeStoppedManagedTopod } from './topod-managed-wake'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
+import { refreshManagedTopodSshAuthSock } from '../install/topod-ssh-auth-sock'
 
 /** Already-active deploys launch nothing; wake that slot only on proven exit, including after reboot. Return whether it was started. */
 export async function wakeAlreadyActiveTopod(
@@ -15,7 +17,15 @@ export async function wakeAlreadyActiveTopod(
     throw new TopodCrashLoopError(wake.detail)
   }
   if (wake.outcome === 'recovery-refused') {
-    throw new Error(wake.reason)
+    throw topodRecoveryRefusalError(wake)
+  }
+  if (wake.outcome === 'serving') {
+    await refreshManagedTopodSshAuthSock({
+      connection: options.conn,
+      host: options.host,
+      userDataDir: options.userDataDir,
+      signal: options.signal
+    })
   }
   return wake.outcome === 'started'
 }

@@ -11,6 +11,7 @@ import { NavBarButton } from '../components/nav-bar/NavBarButton'
 import { MobileSessionHeaderMoreMenu } from './MobileSessionHeaderMoreMenu'
 import { mobileSessionHeaderMenuScopeKey } from './mobile-header-menu-target'
 import { MobileSessionTitleBlock } from './MobileSessionTitleBlock'
+import { MobileSessionViewSwitch } from './MobileSessionViewSwitch'
 import { MobileSessionTabMark } from './tabs/MobileSessionTabMark'
 import { MobileSessionTabsButton } from './tabs/MobileSessionTabsButton'
 import { isForkedChatTab } from './tabs/mobile-session-tab-rows'
@@ -31,7 +32,8 @@ import type { MobileSessionController } from './use-mobile-session-controller'
 import { useTopChromeSpace } from '../layout/use-top-chrome-space'
 import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persisting-taps'
 
-/** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that opens the sidebar. */
+/** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that
+ *  opens the sidebar; under it, the tab's Chat · Terminal · Changes. */
 export function MobileSessionHeader({
   controller,
   summaries,
@@ -93,7 +95,12 @@ export function MobileSessionHeader({
   const keepsKeyboard = useKeyboardPersistingTaps('handled')
   // The clock only re-reads agent states; with no tabs there is nothing to age.
   const now = useNow(60_000, controller.visibleTabs.length > 0)
-  const tabs = useMobileSessionTabSummaries(controller, routeBot?.bot ?? null, now)
+  const tabs = useMobileSessionTabSummaries(
+    controller,
+    routeBot?.bot ?? null,
+    now,
+    controller.nativeChatController.nativeChatPreWorkAgent
+  )
   usePublishTabSummaries(summaries, tabs)
   const active = tabs.find((row) => row.tab.id === activeSessionTabId)
   const swipe = useMobileSessionTabSwipe(tabs, activeSessionTabId, controller.switchSessionTab)
@@ -217,6 +224,17 @@ export function MobileSessionHeader({
           </SafeAreaView>
         </View>
       </GestureDetector>
+      <View
+        style={[
+          styles.sessionChrome,
+          topChrome.space && {
+            paddingLeft: topChrome.space.left,
+            paddingRight: topChrome.space.right
+          }
+        ]}
+      >
+        <MobileSessionViewSwitch controller={controller} />
+      </View>
       <MobileSessionHeaderMoreMenu
         controller={controller}
         anchorRef={botItems ? titleRef : moreRef}

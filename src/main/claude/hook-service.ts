@@ -49,6 +49,7 @@ import {
   getStatusLineInstallMarkerPath,
   getStatusLineScriptFileName,
   getStatusLineScriptPath,
+  getWindowsManagedLifecycleHook,
   findManagedEventHookForms,
   removeManagedHooks,
   removeManagedStatusLine,
@@ -104,9 +105,7 @@ export class ClaudeHookService {
     const isClaude = this.options.agent === 'claude'
     return getManagedScript(target, {
       source: this.options.source,
-      skipWhenDevinImportsClaude: isClaude,
-      skipWhenGrokImportsClaude: isClaude,
-      skipWhenCursorImportsClaude: isClaude,
+      skipExternalClaudeHooks: isClaude,
       decidesPreToolUse: isClaude,
       spoolToolEvents: isClaude && spoolTools
     })
@@ -209,7 +208,7 @@ export class ClaudeHookService {
         getManagedEventHook(eventName, scriptPath, this.options.settings, exePath, { execForm }),
       getManagedScriptFileName(this.options.settings),
       plan,
-      process.platform !== 'win32'
+      process.platform === 'win32' ? () => getWindowsManagedLifecycleHook(scriptPath) : null
     )
     const payload = this.managedScript()
     if (this.usesWindowsEntry) {
@@ -263,7 +262,7 @@ export class ClaudeHookService {
         (eventName) => getPosixManagedEventHook(eventName, remoteScriptPath),
         remoteScriptFileName,
         this.managedHookPlan(options),
-        true
+        null
       )
 
       // Publish scripts before settings can reference them.

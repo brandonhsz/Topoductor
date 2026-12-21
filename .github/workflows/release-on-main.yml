@@ -133,6 +133,7 @@ jobs:
           # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.
           TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
           TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
+          TOPO_PUSH_GATEWAY_URL: ${{ vars.TOPO_PUSH_GATEWAY_URL }}
           TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
         run: |
           pnpm run build:desktop
@@ -143,6 +144,8 @@ jobs:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
           # The x64 terminal-host smoke runs under a cold Rosetta on the arm64 runner.
           TOPO_TERMINAL_HOST_BOOT_TIMEOUT_MS: '180000'
+          # x64 compile-cache generation under Rosetta takes ~100s, too close to the 120s default.
+          TOPO_COMPILE_CACHE_TIMEOUT_MS: '360000'
         run: |
           /usr/sbin/softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || true
           node config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs darwin-arm64 darwin-x64
@@ -203,6 +206,7 @@ jobs:
           - **Apple Silicon (M1–M4):** \`topo-macos-arm64.dmg\`
           - **Intel:** \`topo-macos-x64.dmg\`
           - **Windows (x64):** \`topo-windows-setup.exe\` (added by a separate job, shortly after this release)
+          - **Windows (ARM64):** \`topo-windows-setup-arm64.exe\` (added by the same job)
 
           Also at https://get.topolabs.app/
 

@@ -18,11 +18,11 @@ import { stopServeChildAndWait } from './serve-topod-candidate-launch'
 import type { ServeChildExit } from './serve-topod-pending-intent'
 import { reexecSupervisorIntoSlot } from './serve-topod-slot-reexec'
 import {
-  readBaseTarballManifest,
   selectSupervisedTopodBoot,
   type ResolvedActiveTopodSlot,
   type SupervisedTopodBootBlocked
 } from './serve-topod-slot-selection'
+import { readSupervisedTopodBase } from './serve-topod-supervised-base'
 import { superviseForegroundServe } from './serve-update-supervisor'
 
 export type SupervisedTopodOutcome =
@@ -35,7 +35,7 @@ export type SupervisedTopodOutcome =
 
 export type SupervisedTopodUpdate = {
   /** Runs one server generation to its exit and settles the cutover it asked for, if any. */
-  runGeneration: () => Promise<number>
+  runGeneration: (appImageRelaunchTarget: string | null) => Promise<number>
   /** What the last generation's exit means; read once per run. */
   takeOutcome: () => SupervisedTopodOutcome
   /** Stops and waits for a committed server no generation has taken over yet, so a stop leaves none behind. */
@@ -49,7 +49,8 @@ export function createSupervisedTopodUpdate(
     /** Starts the selected slot, or the base build for null, owned over IPC; `onChild` sees the process it spawned. */
     serve: (
       slot: ResolvedActiveTopodSlot | null,
-      onChild: (child: ChildProcess) => void
+      onChild: (child: ChildProcess) => void,
+      appImageRelaunchTarget: string | null
     ) => Promise<number>
     log?: (line: string) => void
     random?: () => number
@@ -123,7 +124,7 @@ export function createSupervisedTopodUpdate(
     return 0
   }
 
-  const runGeneration = async (): Promise<number> => {
+  const runGeneration = async (appImageRelaunchTarget: string | null): Promise<number> => {
     outcome = 'none'
     const exit: ServeChildExit = { pid: null, code: null, signal: null }
     const adopted = adopt
@@ -166,7 +167,7 @@ export function createSupervisedTopodUpdate(
           slot = boot.slot
         }
         blockedAttempt = 0
-        code = await options.serve(slot, watch)
+        code = await options.serve(slot, watch, appImageRelaunchTarget)
       }
     } catch (error) {
       // A server ended by a signal may still have left a request that must be refused on the record.
@@ -227,18 +228,22 @@ async function superviseAdopted(
   return supervised
 }
 
-/** Composes the update controller for a Linux server tarball; returns null for every other install. */
+/** Composes the update controller for a Linux server tarball or desktop package; returns null for every other install. */
 export async function createSupervisedTopodUpdateForLaunch(
   options: Omit<CutoverOptions, 'exit' | 'log' | 'conn' | 'host' | 'spawnChild'> & {
     arch: 'x64' | 'arm64'
     serve: (
       slot: ResolvedActiveTopodSlot | null,
-      onChild: (child: ChildProcess) => void
+      onChild: (child: ChildProcess) => void,
+      appImageRelaunchTarget: string | null
     ) => Promise<number>
   }
 ): Promise<SupervisedTopodUpdate | null> {
-  const base = await readBaseTarballManifest(options.appRoot)
-  if (!base || base.runtime === 'standalone-bun') {
+  // Unreadable means a package mid-install: each generation waits for it instead of skipping the slot.
+  const base = await readSupervisedTopodBase(options.appRoot, options.userDataPath).catch(
+    () => 'package' as const
+  )
+  if (!base || (base !== 'package' && base.runtime === 'standalone-bun')) {
     return null
   }
   const spawnChild = shouldRedactSupervisedStdout(true)
@@ -248,6 +253,10 @@ export async function createSupervisedTopodUpdateForLaunch(
     ...options,
     conn: createLocalTopodHostTransport(),
     host: getRemoteHostPlatform(`linux-${options.arch}`),
-    spawnChild
+    spawnChild,
+    // A package's supervisor stays put: apt cannot swap its copy, and an AppImage's mount must stay open.
+    ...(base === 'package' || base.kind === 'package'
+      ? { reexec: () => ({ kind: 'in-slot' as const }) }
+      : {})
   })
 }

@@ -10,6 +10,8 @@ export type SshConnectionCallbacks = {
     kind: SshCredentialKind,
     detail: string,
     echo?: boolean,
-    signal?: AbortSignal
+    signal?: AbortSignal,
+    /** Closes the question without counting as a decline: whatever asked it is gone. */
+    askerGone?: AbortSignal
   ) => Promise<string | null>
 }

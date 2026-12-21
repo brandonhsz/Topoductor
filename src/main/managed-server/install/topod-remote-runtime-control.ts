@@ -1,4 +1,10 @@
 import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { TOPOD_LAUNCH_REUSED_MARKER, TOPOD_LAUNCH_SPAWNED_MARKER } from './topod-remote-pid-marker'
+import {
+  parseLaunchMarkerPid,
+  parseReusedIncumbentPid,
+  posixRepairVerifiedSlotPidCommand
+} from './topod-runtime-metadata-parse'
 import {
   topodLaunchCommand,
   parseTopodReadinessOutput,
@@ -20,6 +26,10 @@ import {
   parseTopodReadinessWaitOutput
 } from './topod-remote-readiness-wait'
 import type { TopodHostTransport } from './topod-host-transport'
+import { topodLaunchBlockTracker } from '../activation/topod-launch-blocked'
+import { readinessMatchesReusedIncumbent } from './topod-reused-incumbent-readiness'
+import { isRemoteTransportRefusal } from './remote-install-transport'
+import { prepareTopodLaunchSshAuth } from './topod-ssh-auth-sock'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   execCommand,
@@ -108,13 +118,33 @@ export function withoutAbortSignal<T extends { signal?: AbortSignal }>(
   return rest
 }
 
+/**
+ * A readiness read that failed this way will fail the same way on every retry, so the wait ends.
+ * A refused transport (a WSL no-boot connect whose distro stopped) starts nothing more; retrying
+ * it until the startup deadline only holds up the user connect queued behind it.
+ */
+function endsReadinessWait(error: unknown): boolean {
+  return (
+    isRemoteTransportRefusal(error) ||
+    isUnconfirmedSshCommandTermination(error) ||
+    error instanceof TopodFenceLostError
+  )
+}
+
+export type TopodLaunchOwnership = 'launched' | 'reused' | 'blocked'
+export type TopodLaunchReadinessResult = TopodReadinessParse & { reusedIncumbent?: boolean }
+
 export async function launchTopodAndAwaitReadiness(
   target: TopodRemoteExecTarget & {
     readinessTimeoutMs?: number
     sleep?: (ms: number) => Promise<void>
+    onLaunchOwnership?: (ownership: TopodLaunchOwnership, spawnedPid?: number | null) => void
   },
   spec: TopodLaunchSpec
-): Promise<TopodReadinessParse> {
+): Promise<TopodLaunchReadinessResult> {
+  let reusedIncumbent = false
+  let reusedPid: number | null = null
+  const launchBlocks = topodLaunchBlockTracker(target.conn, spec.activationRoot, target.host.os)
   if (isWindowsRemoteHost(target.host)) {
     const slotAnswer = await execTopodRemote(
       target,
@@ -122,6 +152,7 @@ export async function launchTopodAndAwaitReadiness(
     )
     const slotRuntime = readWindowsTopodSlotRuntime(slotAnswer)
     const slotEntry = readWindowsTopodSlotEntry(slotAnswer, target.host, spec.remoteInstallDir)
+    target.onLaunchOwnership?.('launched')
     readWindowsTopodLaunchReport(
       await windowsLaunchReportOutput(
         target,
@@ -129,15 +160,44 @@ export async function launchTopodAndAwaitReadiness(
       )
     )
   } else {
-    await execTopodRemote(
-      target,
-      topodLaunchCommand(
-        target.host,
-        spec,
-        target.conn.topodLaunchDetach ?? 'nohup',
-        (await target.conn.topodLaunchEnv?.({ fullVersion: spec.fullVersion })) ?? []
-      )
+    const launchDetach = target.conn.topodLaunchDetach ?? 'nohup'
+    const authSock = await prepareTopodLaunchSshAuth(target, spec.userDataDir)
+    const launchCommand = topodLaunchCommand(
+      target.host,
+      spec,
+      launchDetach,
+      (await target.conn.topodLaunchEnv?.({ fullVersion: spec.fullVersion })) ?? [],
+      authSock.options
     )
+    let launchOutput: string
+    try {
+      launchOutput = await execTopodRemote(target, launchCommand)
+    } catch (error) {
+      if (
+        isSshCommandExitError(error) &&
+        error.stdout.split(/\r?\n/u).some((line) => line.trim() === TOPOD_LAUNCH_SPAWNED_MARKER)
+      ) {
+        target.onLaunchOwnership?.(
+          'launched',
+          parseLaunchMarkerPid(error.stdout, TOPOD_LAUNCH_SPAWNED_MARKER)
+        )
+      } else {
+        await authSock.handleLaunchError(error, target)
+      }
+      throw launchBlocks.refusal(error)
+    }
+    const outputLines = launchOutput.split(/\r?\n/u).map((line) => line.trim())
+    if (outputLines.includes(TOPOD_LAUNCH_REUSED_MARKER)) {
+      reusedIncumbent = true
+      reusedPid = parseReusedIncumbentPid(launchOutput)
+      target.onLaunchOwnership?.('reused')
+    } else if (outputLines.includes(TOPOD_LAUNCH_SPAWNED_MARKER)) {
+      target.onLaunchOwnership?.(
+        'launched',
+        parseLaunchMarkerPid(launchOutput, TOPOD_LAUNCH_SPAWNED_MARKER)
+      )
+    }
+    await authSock.handleDeferred(outputLines, target, spec.userDataDir)
   }
   const deadline = Date.now() + (target.readinessTimeoutMs ?? TOPOD_STARTUP_READINESS_TIMEOUT_MS)
   const sleep = target.sleep ?? ((ms: number) => new Promise((r) => setTimeout(r, ms)))
@@ -157,11 +217,7 @@ export async function launchTopodAndAwaitReadiness(
         topodReadinessWaitCommand(target.host, spec.remoteInstallDir, waitSeconds)
       )
     } catch (error) {
-      if (
-        (error instanceof Error && error.name === 'AbortError') ||
-        isUnconfirmedSshCommandTermination(error) ||
-        error instanceof TopodFenceLostError
-      ) {
+      if (endsReadinessWait(error)) {
         throw error
       }
       // Failed reads do not prove launch failure; stopping here could kill a healthy candidate.
@@ -171,18 +227,57 @@ export async function launchTopodAndAwaitReadiness(
       continue
     }
     target.signal?.throwIfAborted()
-    lastWaitError = undefined
     last = parseTopodReadinessWaitOutput(target.host, output)
+    if (last.state === 'ready' && reusedIncumbent) {
+      let matched = false
+      if (reusedPid !== null) {
+        try {
+          matched = await readinessMatchesReusedIncumbent(
+            (command) => execTopodRemote(target, command),
+            { host: target.host, spec, pid: reusedPid },
+            last.readiness
+          )
+        } catch (error) {
+          if (endsReadinessWait(error)) {
+            throw error
+          }
+          lastWaitError = error
+          console.warn(
+            `[topod] readiness metadata validation failed; retrying: ${errorMessage(error)}`
+          )
+          await sleep(READINESS_RETRY_PAUSE_MS)
+          continue
+        }
+      }
+      if (!matched) {
+        last = { state: 'pending' }
+      } else if (reusedPid !== null) {
+        await execTopodRemoteOr(
+          target,
+          posixRepairVerifiedSlotPidCommand({
+            host: target.host,
+            userDataDir: spec.userDataDir,
+            remoteInstallDir: spec.remoteInstallDir,
+            pid: reusedPid,
+            runtimeId: last.readiness.runtimeId,
+            legacyNodePath: spec.nodePath
+          })
+        )
+      }
+    }
+    lastWaitError = undefined
     // An exited launch answers as the deadline would, so callers attach the same log tail.
-    if (last.state !== 'pending' || topodLaunchExitedDuringWait(target.host, output)) {
-      return last
+    const launchExited = !reusedIncumbent && topodLaunchExitedDuringWait(target.host, output)
+    if (last.state !== 'pending' || launchExited) {
+      launchBlocks.settle(last.state)
+      return reusedIncumbent ? { ...last, reusedIncumbent: true } : last
     }
     await sleep(READINESS_RETRY_PAUSE_MS)
   }
   if (lastWaitError !== undefined) {
     throw lastWaitError
   }
-  return last
+  return reusedIncumbent ? { ...last, reusedIncumbent: true } : last
 }
 
 /** The launcher writes its report before exiting nonzero, so a failed launch still names its cause. */

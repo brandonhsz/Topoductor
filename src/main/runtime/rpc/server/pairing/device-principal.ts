@@ -1,4 +1,4 @@
-import { isTestRelayRuntimeDevice } from '../../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
+import { isRelayRuntimeDevice } from '../../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
 import type { DeviceEntry } from './device-entry'
 import type {
   BotShareCallerScope,
@@ -62,7 +62,7 @@ export function callerScopeOf(
         ...(hasUpgradeOrigin || device.ephemeral || device.delegatedBrowser
           ? { browser: true }
           : {}),
-        ...(isTestRelayRuntimeDevice(device) ? { relayCredentialSelf: true as const } : {}),
+        ...(isRelayRuntimeDevice(device) ? { relayCredentialSelf: true as const } : {}),
         ...restriction,
         ...(repoView ? { repoView } : {})
       }

@@ -1,6 +1,7 @@
 // The servers a terminal pane of an agent gets from the host list, shaped for its CLI before relay
 // addresses are filled in: saved env behind `topo mcp exec` on this host, and in WSL everything that
-// needs Topo behind the guest's `orca`.
+// needs Topo behind the guest's `topo`.
+import { createHash } from 'node:crypto'
 import { access } from 'node:fs/promises'
 import type { BotToolServer } from '../../../shared/bot-tools'
 import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
@@ -13,6 +14,7 @@ import {
   type McpLaunchEntry
 } from '../mcp-host-list-launch'
 import { mcpHostListFolder } from '../mcp-host-list-folder'
+import type { SessionMcpTools } from '../session-mcp-tools'
 import {
   settleWslMountRoot,
   wslConnectServer,
@@ -20,7 +22,32 @@ import {
   wslSavedEnvServer
 } from './terminal-mcp-wsl-servers'
 
-/** The `orca` launcher this host's terminals run, and the user data it names its Topo by; null when
+export type OfferedTerminalMcpTools = {
+  tools: SessionMcpTools
+  bridged: readonly BotToolServer[]
+  relayedDigests: readonly (readonly [string, string])[]
+}
+
+/** What the pane runs: its delivered servers, the definitions behind its bridges and relayed servers'
+ *  digests, without the servers skipped for it, whose edits it never sees. */
+export function terminalMcpFingerprint(
+  { tools, bridged, relayedDigests }: OfferedTerminalMcpTools,
+  skipped?: readonly string[]
+): string {
+  const excluded = new Set(skipped)
+  const kept = (name: string): boolean => !excluded.has(name)
+  const servers = tools.servers.filter((server) => kept(server.name))
+  const keptBridged = bridged.filter((server) => kept(server.name))
+  const keptRelayedDigests = relayedDigests.filter(([name]) => kept(name))
+  // 3-tuple keeps fingerprints recorded before relayed digests unchanged.
+  const hashed =
+    keptRelayedDigests.length > 0
+      ? [servers, tools.env, keptBridged, keptRelayedDigests]
+      : [servers, tools.env, keptBridged]
+  return createHash('sha256').update(JSON.stringify(hashed)).digest('hex')
+}
+
+/** The `topo` launcher this host's terminals run, and the user data it names its Topo by; null when
  *  this host has none to run (a dev serve never installs one). */
 async function topoCliLauncher(): Promise<{ launcher: string; userDataPath: string } | null> {
   if (!hasAppEnvironment()) {
@@ -89,10 +116,11 @@ export async function terminalServers(
   servers: BotToolServer[]
   sharedProcesses: ReadonlyMap<string, string>
   bridged: BotToolServer[]
+  relayedDigests: [string, string][]
 }> {
   const folder = deps.hostFolder ?? mcpHostListFolder()
   const key = workspaceId ? mcpServerWorkspaceKeyOf(workspaceId) : null
-  const { entries, sharedProcesses } = await mcpServerEntriesForLaunch(
+  const { entries, sharedProcesses, digestOf } = await mcpServerEntriesForLaunch(
     agent,
     { key },
     folder,
@@ -114,6 +142,7 @@ export async function terminalServers(
   const guest = wsl && needsTopo ? wslGuestTopoLauncher(resolvedWslDistro) : null
   const wslLaunch = { agent, workspaceId, launcher: guest }
   const bridged: BotToolServer[] = []
+  const relayedDigests: [string, string][] = []
   const servers = entries.flatMap((entry) => {
     const { server } = entry
     const shaped = !wsl
@@ -128,8 +157,18 @@ export async function terminalServers(
     if (shaped && shaped !== server) {
       bridged.push(server)
     }
+    // Only local agents hold a relay session; WSL's `topo mcp connect` bridge reconnects on its own.
+    if (!wsl && shaped && relayed(server)) {
+      relayedDigests.push([server.name, digestOf(server)])
+    }
     return shaped ? [shaped] : []
   })
   // In WSL a shared server is already an `topo mcp connect` entry, not a relay address.
-  return { folder, servers, sharedProcesses: wsl ? new Map() : sharedProcesses, bridged }
+  return {
+    folder,
+    servers,
+    sharedProcesses: wsl ? new Map() : sharedProcesses,
+    bridged,
+    relayedDigests
+  }
 }

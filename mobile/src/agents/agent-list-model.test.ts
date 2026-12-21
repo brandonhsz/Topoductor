@@ -65,7 +65,7 @@ describe('buildAgentList Status grouping', () => {
     }
 
     const { sections } = buildAgentList(input, {
-      view: DEFAULT_AGENT_LIST_VIEW,
+      view: { ...DEFAULT_AGENT_LIST_VIEW, groupBy: 'status' },
       hostFilter: null,
       query: ''
     })
@@ -229,21 +229,25 @@ describe('buildAgentList Unread only', () => {
         },
         now: NOW
       },
-      { view: { ...DEFAULT_AGENT_LIST_VIEW, unreadOnly: true }, hostFilter: null, query: '' }
+      {
+        view: { ...DEFAULT_AGENT_LIST_VIEW, groupBy: 'status', unreadOnly: true },
+        hostFilter: null,
+        query: ''
+      }
     )
     return sections.map((section) => [
       section.kind,
-      section.rows.map((row) => [row.entry.agent.paneKey, row.unread, row.hostUnread])
+      section.rows.map((row) => [row.entry.agent.paneKey, row.unread])
     ])
   }
 
-  it("keeps a relayed host's unread session on that host's verdict, offering no read actions", () => {
+  it("keeps a relayed host's unread session on that host's verdict", () => {
     expect(
       unreadOnly(
         [relayed('asks', 'permission', true), relayed('seen', 'permission', false)],
         'connected'
       )
-    ).toEqual([['needs-you', [['asks', undefined, true]]]])
+    ).toEqual([['needs-you', [['asks', true]]]])
   })
 
   it('keeps a relayed coordinator for its unread worker', () => {

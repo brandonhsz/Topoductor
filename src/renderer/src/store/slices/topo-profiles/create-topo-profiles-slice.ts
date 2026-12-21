@@ -11,22 +11,23 @@ import type {
   TransferTopoProfileProjectResult
 } from '../../../../../shared/topo-profiles/topo-profiles'
 import type { AppState } from '../../types'
-import {
-  createTopoProfilesAuthActions,
-  type TopoProfilesAuthActions
-} from './topo-profiles-auth-actions'
+import { deferAsyncActions } from '../../lazy-async-slice-actions'
+import type { TopoProfilesAuthActions } from './topo-profiles-auth-actions'
 
 export type TopoProfilesSlice = TopoProfilesAuthActions & {
   topoProfiles: TopoProfileSummary[]
   activeTopoProfileId: string | null
   topoProfileAuthStatus: TopoProfileAuthStatus | null
   topoProfileAuthStatusError: string | null
+  topoProfileAuthStatusLoading: boolean
   topoProfileSignInProgress: TopoCloudSignInProgress | null
   topoProfilesMultiProfileUi: boolean
   topoProfilesLoading: boolean
   topoProfileSwitching: boolean
   fetchTopoProfiles: () => Promise<void>
-  fetchTopoProfileAuthStatus: () => Promise<TopoProfileAuthStatus | null>
+  fetchTopoProfileAuthStatus: (
+    reason?: 'initial' | 'retry' | 'refresh' | 'mount'
+  ) => Promise<TopoProfileAuthStatus | null>
   createLocalTopoProfile: (name?: string) => Promise<TopoProfileSummary | null>
   switchTopoProfile: (profileId: string) => Promise<SwitchTopoProfileResult | null>
   transferTopoProfileProject: (
@@ -44,6 +45,75 @@ function formatAuthStatusError(err: unknown): string {
   )
 }
 
+// Auth actions never reject; a chunk that fails to load settles to their failure result with feedback.
+function authActionLoadFailure(error: unknown): null {
+  console.error('Failed to load Topo profile auth actions:', error)
+  toast.error(
+    translate('auto.store.slices.topo.profiles.33290e88ed', 'Failed to connect profile'),
+    {
+      description: readIpcErrorDetail(error) ?? String(error)
+    }
+  )
+  return null
+}
+
+// Main pushes session and team-policy changes as forced reads, so a surface mount just after a good read reuses it.
+const MOUNT_READ_FRESH_MS = 60_000
+
+const createAuthStatusReader: StateCreator<
+  AppState,
+  [],
+  [],
+  TopoProfilesSlice['fetchTopoProfileAuthStatus']
+> = (set, get) => {
+  let pending: Promise<TopoProfileAuthStatus | null> | null = null
+  let readAt = Number.NEGATIVE_INFINITY
+
+  return (reason = 'refresh') => {
+    const { topoProfileAuthStatus, topoProfileAuthStatusError } = get()
+    if (reason === 'initial' && (topoProfileAuthStatus || topoProfileAuthStatusError)) {
+      return Promise.resolve(topoProfileAuthStatus)
+    }
+    if (
+      reason === 'mount' &&
+      topoProfileAuthStatus &&
+      !topoProfileAuthStatusError &&
+      Date.now() - readAt < MOUNT_READ_FRESH_MS
+    ) {
+      return Promise.resolve(topoProfileAuthStatus)
+    }
+    // Gate mounts and retries share a read. An auth-change notification needs a fresh snapshot.
+    if (pending && reason !== 'refresh') {
+      return pending
+    }
+    const request = Promise.resolve()
+      .then(() => window.api.topoProfiles.authStatus())
+      .then((status) => {
+        if (pending === request) {
+          readAt = Date.now()
+          set({ topoProfileAuthStatus: status, topoProfileAuthStatusError: null })
+        }
+        return status
+      })
+      .catch((err: unknown) => {
+        if (pending === request) {
+          console.error('Failed to fetch Topo profile auth status:', err)
+          set({ topoProfileAuthStatusError: formatAuthStatusError(err) })
+        }
+        return null
+      })
+      .finally(() => {
+        if (pending === request) {
+          pending = null
+          set({ topoProfileAuthStatusLoading: false })
+        }
+      })
+    pending = request
+    set({ topoProfileAuthStatusLoading: true })
+    return request
+  }
+}
+
 export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfilesSlice> = (
   set,
   get,
@@ -53,6 +123,7 @@ export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfile
   activeTopoProfileId: null,
   topoProfileAuthStatus: null,
   topoProfileAuthStatusError: null,
+  topoProfileAuthStatusLoading: false,
   topoProfileSignInProgress: null,
   topoProfilesMultiProfileUi: false,
   topoProfilesLoading: false,
@@ -61,40 +132,23 @@ export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfile
   fetchTopoProfiles: async () => {
     set({ topoProfilesLoading: true })
     try {
-      const [state, authStatus] = await Promise.all([
+      const [state] = await Promise.all([
         window.api.topoProfiles.list(),
-        window.api.topoProfiles.authStatus()
+        get().fetchTopoProfileAuthStatus('initial')
       ])
       set({
         activeTopoProfileId: state.activeProfileId,
         topoProfiles: state.profiles,
-        topoProfilesMultiProfileUi: state.multiProfileUi,
-        topoProfileAuthStatus: authStatus,
-        topoProfileAuthStatusError: null,
-        topoProfilesLoading: false
+        topoProfilesMultiProfileUi: state.multiProfileUi
       })
     } catch (err) {
       console.error('Failed to fetch Topo profiles:', err)
-      set({
-        topoProfilesLoading: false,
-        ...(get().topoProfileAuthStatus === null
-          ? { topoProfileAuthStatusError: formatAuthStatusError(err) }
-          : {})
-      })
+    } finally {
+      set({ topoProfilesLoading: false })
     }
   },
 
-  fetchTopoProfileAuthStatus: async () => {
-    try {
-      const authStatus = await window.api.topoProfiles.authStatus()
-      set({ topoProfileAuthStatus: authStatus, topoProfileAuthStatusError: null })
-      return authStatus
-    } catch (err) {
-      console.error('Failed to fetch Topo profile auth status:', err)
-      set({ topoProfileAuthStatusError: formatAuthStatusError(err) })
-      return null
-    }
-  },
+  fetchTopoProfileAuthStatus: createAuthStatusReader(set, get, api),
 
   createLocalTopoProfile: async (name) => {
     try {
@@ -117,7 +171,27 @@ export const createTopoProfilesSlice: StateCreator<AppState, [], [], TopoProfile
     }
   },
 
-  ...createTopoProfilesAuthActions(set, get, api),
+  // Sign-in, sign-out and org actions run on user request, so their code loads on first call.
+  ...deferAsyncActions(
+    () =>
+      import('./topo-profiles-auth-actions').then((m) =>
+        m.createTopoProfilesAuthActions(set, get, api)
+      ),
+    [
+      'createCloudLinkedTopoProfile',
+      'connectCurrentTopoProfile',
+      'refreshCurrentTopoProfileAuth',
+      'signOutCurrentTopoProfile',
+      'selectTopoProfileOrg'
+    ],
+    {
+      createCloudLinkedTopoProfile: authActionLoadFailure,
+      connectCurrentTopoProfile: authActionLoadFailure,
+      refreshCurrentTopoProfileAuth: authActionLoadFailure,
+      signOutCurrentTopoProfile: authActionLoadFailure,
+      selectTopoProfileOrg: authActionLoadFailure
+    }
+  ),
 
   switchTopoProfile: async (profileId) => {
     if (!profileId || profileId === get().activeTopoProfileId) {

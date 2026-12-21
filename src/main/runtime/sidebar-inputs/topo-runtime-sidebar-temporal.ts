@@ -83,6 +83,8 @@ export abstract class TopoRuntimeWithSidebarTemporal extends TopoRuntimeWithDete
       this.invalidateResolvedWorktreeCache()
       this.sortStampNotices.schedule(worktreeId)
     },
+    isHostListPane: (paneKey, worktreeId) =>
+      this.agentTransitions.isHostListPane(paneKey, worktreeId),
     now: Date.now
   })
   readonly terminalUse = new TerminalUseProducer({

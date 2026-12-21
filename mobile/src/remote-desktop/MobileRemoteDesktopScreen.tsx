@@ -4,7 +4,6 @@ import {
   KeyboardAvoidingView,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View
@@ -26,6 +25,7 @@ import {
   saveRemoteDesktopCredential
 } from './remote-desktop-credential-store'
 import { remoteDesktopDocumentSource } from './remote-desktop-document-source'
+import { RemoteDesktopKeyRow } from './RemoteDesktopKeyRow'
 import {
   RemoteDesktopSessionController,
   type RemoteDesktopViewState
@@ -33,32 +33,9 @@ import {
 import {
   parseRemoteDesktopDocumentEvent,
   type RemoteDesktopDocumentCommand,
-  type RemoteDesktopSpecialKey
+  type RemoteDesktopPointerMode,
+  type RemoteDesktopResolution
 } from './remote-desktop-webview-protocol'
-
-const SPECIAL_KEYS: readonly RemoteDesktopSpecialKey[] = [
-  'escape',
-  'tab',
-  'left',
-  'up',
-  'down',
-  'right'
-]
-
-function specialKeyLabels(
-  t: ReturnType<typeof useMobileTranslation>
-): Record<RemoteDesktopSpecialKey, { label: string; accessibilityLabel: string }> {
-  const escape = t('remoteDesktop.keys.escape', 'Esc')
-  const tab = t('remoteDesktop.keys.tab', 'Tab')
-  return {
-    escape: { label: escape, accessibilityLabel: escape },
-    tab: { label: tab, accessibilityLabel: tab },
-    left: { label: '←', accessibilityLabel: t('remoteDesktop.keys.left', 'Left arrow') },
-    up: { label: '↑', accessibilityLabel: t('remoteDesktop.keys.up', 'Up arrow') },
-    down: { label: '↓', accessibilityLabel: t('remoteDesktop.keys.down', 'Down arrow') },
-    right: { label: '→', accessibilityLabel: t('remoteDesktop.keys.right', 'Right arrow') }
-  }
-}
 
 export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
   const colors = useMobileColors()
@@ -73,6 +50,9 @@ export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
   const [attempt, setAttempt] = useState(0)
   const [view, setView] = useState<RemoteDesktopViewState>({ phase: 'connecting' })
   const [source] = useState(() => remoteDesktopDocumentSource(colors.bgBase))
+  // Trackpad by default: on a phone, tapping exact spots of a full-size desktop is the hard part.
+  const [pointerMode, setPointerMode] = useState<RemoteDesktopPointerMode>('trackpad')
+  const [resolution, setResolution] = useState<RemoteDesktopResolution>('auto')
 
   const post = useCallback((command: RemoteDesktopDocumentCommand) => {
     webViewRef.current?.postMessage(JSON.stringify(command))
@@ -126,7 +106,21 @@ export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
   }, [post])
 
   const isLive = view.phase === 'connected'
-  const keyLabels = specialKeyLabels(t)
+  useEffect(() => {
+    if (isLive) {
+      post({ type: 'pointerMode', mode: pointerMode })
+    }
+  }, [isLive, pointerMode, post])
+  useEffect(() => {
+    if (isLive) {
+      void controllerRef.current?.setResolution(resolution)
+    }
+  }, [isLive, resolution])
+  const monitors = view.phase === 'connected' ? view.monitors : []
+  const activeMonitor = view.phase === 'connected' ? view.monitor : null
+  const selectMonitor = useCallback((monitor: number | null) => {
+    void controllerRef.current?.selectMonitor(monitor)
+  }, [])
   return (
     <View style={[styles.container, { paddingTop: insets.top }]}>
       <NavBar
@@ -186,25 +180,17 @@ export function MobileRemoteDesktopScreen({ hostId }: { hostId: string }) {
           )}
         </View>
         {isLive ? (
-          <ScrollView
-            horizontal
-            style={styles.keyRow}
-            contentContainerStyle={[styles.keyRowContent, { paddingBottom: insets.bottom }]}
-            keyboardShouldPersistTaps="always"
-            showsHorizontalScrollIndicator={false}
-          >
-            {SPECIAL_KEYS.map((key) => (
-              <Pressable
-                key={key}
-                accessibilityRole="button"
-                accessibilityLabel={keyLabels[key].accessibilityLabel}
-                style={({ pressed }) => [styles.keyCap, pressed && pressedStyle]}
-                onPress={() => post({ type: 'key', key })}
-              >
-                <Text style={styles.keyCapText}>{keyLabels[key].label}</Text>
-              </Pressable>
-            ))}
-          </ScrollView>
+          <RemoteDesktopKeyRow
+            bottomInset={insets.bottom}
+            pointerMode={pointerMode}
+            onPointerModeChange={setPointerMode}
+            resolution={resolution}
+            onResolutionChange={setResolution}
+            monitorCount={monitors.length}
+            activeMonitor={activeMonitor}
+            onSelectMonitor={selectMonitor}
+            onKey={(key) => post({ type: 'key', key })}
+          />
         ) : null}
       </KeyboardAvoidingView>
     </View>
@@ -362,30 +348,5 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   disabled: {
     opacity: feedback.disabledOpacity
-  },
-  keyRow: {
-    flexGrow: 0,
-    borderTopWidth: 1,
-    borderTopColor: colors.borderSubtle,
-    backgroundColor: colors.bgPanel
-  },
-  keyRowContent: {
-    gap: spacing.sm,
-    paddingHorizontal: spacing.md,
-    paddingTop: spacing.sm
-  },
-  keyCap: {
-    minWidth: 44,
-    height: 36,
-    paddingHorizontal: spacing.md,
-    borderRadius: radii.control,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: colors.bgRaised
-  },
-  keyCapText: {
-    color: colors.textPrimary,
-    fontSize: typography.bodySize,
-    fontWeight: '600'
   }
 }))

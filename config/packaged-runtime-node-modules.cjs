@@ -59,12 +59,14 @@ const DARWIN_PACKAGED_RUNTIME_PACKAGE_ROOTS = ['serve-sim']
 /** The compiled binary each workspace Windows addon loads, relative to its package. */
 const WORKSPACE_WINDOWS_ADDON_BINARIES = [
   ['@topo/windows-notifications', 'build/Release/topo_windows_notifications.node'],
+  ['@topo/windows-power', 'build/Release/topo_windows_power.node'],
   ['@topo/windows-registry', 'build/Release/topo_windows_registry.node'],
   ['@topo/windows-security', 'build/Release/topo_windows_security.node']
 ]
 const WINDOWS_PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   '@vscode/windows-process-tree',
   '@topo/windows-notifications',
+  '@topo/windows-power',
   '@topo/windows-registry',
   '@topo/windows-security'
 ]
@@ -734,16 +736,19 @@ function removeEmptyDirs(directory) {
   return hasEntries
 }
 
-/** Prune tsc-emitted out/shared/*.js files unreachable from unpacked CLI/main entries. */
+/** Prune tsc-emitted out/shared/*.js files unreachable from unpacked CLI/main entries and
+ * shared *-worker-entry.js files, which plain-Node clients spawn by path (#71406). */
 function prunePackagedUnusedSharedFiles(resourcesDir) {
   const unpackedOutDir = join(resourcesDir, 'app.asar.unpacked', 'out')
   const sharedDir = join(unpackedOutDir, 'shared')
   if (!existsSync(sharedDir)) {
     return
   }
+  const sharedFiles = collectJsFiles(sharedDir)
   const pending = [
     ...collectJsFiles(join(unpackedOutDir, 'cli')),
-    ...collectJsFiles(join(unpackedOutDir, 'main'))
+    ...collectJsFiles(join(unpackedOutDir, 'main')),
+    ...sharedFiles.filter((file) => file.endsWith('-worker-entry.js'))
   ]
   const visited = new Set()
   while (pending.length > 0) {
@@ -765,7 +770,7 @@ function prunePackagedUnusedSharedFiles(resourcesDir) {
       }
     }
   }
-  for (const sharedFile of collectJsFiles(sharedDir)) {
+  for (const sharedFile of sharedFiles) {
     if (!visited.has(sharedFile)) {
       rmSync(sharedFile, { force: true })
     }

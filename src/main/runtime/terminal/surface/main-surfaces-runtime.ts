@@ -18,6 +18,7 @@ import {
   startedMainTerminalSurfaces
 } from './main-terminal-surfaces'
 import { createMainRowExternalChangeReader } from './main-owned-session-rows'
+import { RetainedSourcePartitionExclusionCache } from '../../../persistence/migrating-topod-catalog/retained-source/topod-retained-source-session'
 import type { MainTerminalSurfacesHost } from './main-terminal-surfaces-host'
 import type { WorkspaceLayoutReads } from './workspace-layout-stream'
 import type { MainSessionTabRows } from '../../session-tabs/layout/main-session-tab-rows'
@@ -174,8 +175,23 @@ export abstract class TopoRuntimeWithMainSurfaces extends TopoRuntimeWithSyncWin
     return this.mainSurfaces().savedSessionTabsOf(worktreeId) ?? undefined
   }
 
+  private readonly retainedSourceExclusions = new RetainedSourcePartitionExclusionCache()
+
   protected isPureClientPartitionExcluded(_hostId: string): boolean {
     return false
+  }
+
+  protected isLayoutPartitionExcluded(hostId: string): boolean {
+    return (
+      this.isPureClientPartitionExcluded(hostId) ||
+      this.retainedSourceExclusions.isExcluded(this.store, hostId)
+    )
+  }
+
+  protected refreshRetainedSourcePartitionExclusions(
+    invalidate: (hostId: ExecutionHostId) => void
+  ): void {
+    this.retainedSourceExclusions.refresh(this.store, invalidate)
   }
 
   protected isFrozenForQuit(): boolean {
@@ -188,7 +204,7 @@ export abstract class TopoRuntimeWithMainSurfaces extends TopoRuntimeWithSyncWin
       reads: () => this.workspaceLayoutReads,
       homeHostId: (key) => this.tryGetWorkspaceSessionHostIdForWorktree(key),
       routeListingToken: () => this.getTwinRepoRouteListingToken(),
-      isExcludedPartition: (hostId) => this.isPureClientPartitionExcluded(hostId),
+      isExcludedPartition: (hostId) => this.isLayoutPartitionExcluded(hostId),
       registered: (ptyId) => this.ptysById.get(ptyId) ?? null,
       exited: (ptyId) => this.ptyLivenessVerdictByPtyId.get(ptyId)?.verdict.status === 'exited',
       onPtyStateChanged: (listener) => this.terminalIdentity.handleTouches.listenPty(listener),

@@ -59,6 +59,7 @@ type RigState = {
   removed?: boolean
   /** Holds a refused ready-only call until it settles. */
   refusing?: Promise<void>
+  readyPullAnswered?: () => void
   pulls: Record<string, unknown>[]
 }
 
@@ -72,6 +73,7 @@ function freshState(): RigState {
     connected: true,
     removed: false,
     refusing: undefined,
+    readyPullAnswered: undefined,
     pulls: []
   }
 }
@@ -174,8 +176,8 @@ export function usePairedServerRig() {
           _meta: { runtimeId: server.runtime.getRuntimeId() }
         }
       }
-      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
-      return (await server.dispatcher.dispatch(
+      const answered = pull && send?.readyOnly ? state.readyPullAnswered : undefined
+      const response = await server.dispatcher.dispatch(
         {
           id: `from_computer_${method}`,
           authToken: 'computer-token',
@@ -188,7 +190,12 @@ export function usePairedServerRig() {
           pairedDeviceId: 'device_a',
           clientKind: 'runtime'
         }
-      )) as RuntimeRpcResponse<unknown>
+      )
+      if (response.ok) {
+        answered?.()
+      }
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a test double carrying only the fields the code under test reads.
+      return response as RuntimeRpcResponse<unknown>
     }
   }
 

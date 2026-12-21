@@ -27,7 +27,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
       'SSH rows include the detected remote platform after that target has connected (linux, darwin, or win32); disconnected or older targets report platform unknown.',
       'SSH rows also include whether the target is currently connected and its lifecycle status when known.',
       'Use --include-wsl to contact paired desktops for their WSL hosts and selectors. This leaves stopped distros asleep.',
-      'Paired-server rows come from the pairing store and report platform unknown; ask one server directly with `topo host name --environment <name>`.',
+      'Paired servers show their last reported platform. If it is unknown, run `topo host name --environment <name>` to refresh it.',
       "SSH targets are read from this machine's own Topo runtime, so this lists that machine's targets and not another server's. Run `topo host list` on the other machine to see the targets registered there.",
       '--environment and --pairing-code are rejected rather than ignored: paired servers come from this machine\u2019s pairing store, so a routed answer would describe two machines at once.',
       'To see which of these hosts a project is set up on, run `topo project setups --environment local` for this machine and `topo project setups --environment <id>` for each paired server.'
@@ -55,6 +55,9 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Save a remote Topo runtime environment from a pairing code',
     usage: 'topo environment add --name <name> --pairing-code <code> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'pairing-code', 'name'],
+    notes: [
+      'A code for a server that is already saved updates that server in place, keeping its name and id, once the server answers and accepts the code. Use this to pick up a new grant such as `topo pair --grant-desktop-control`.'
+    ],
     examples: ['topo environment add --name work-laptop --pairing-code topo://pair?code=...']
   },
   {

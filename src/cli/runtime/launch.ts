@@ -60,6 +60,8 @@ import {
   restartThisServeSupervisorIfReplaced
 } from './serve/updates/serve-replaced-app-restart'
 import { isSupervisedSpawnHeld } from './serve/supervision/serve-supervised-stop'
+import * as windowsServe from './serve/supervision/serve-windows-supervision'
+import { openWindowsServeInstallPark } from './serve/supervision/serve-windows-install-park'
 import { openServeBundlePark } from '../../shared/remote-runtime/serve-supervisor/serve-bundle-park'
 import {
   redactingSpawn,
@@ -153,6 +155,7 @@ export function serveTopoApp(args: ServeTopoAppArgs = {}): Promise<number> {
   // Runtime selection, topod, and Electron must use the same profile.
   const userDataPath = resolveLaunchUserDataPath()
   if (args.supervise) {
+    const leaveWindowsService = windowsServe.joinWindowsServeService()
     // Successful relocation replaces this process and never resolves.
     return relocateThisServeSupervisor(resolveAppRoot(), userDataPath).then(async () => {
       let attempt = 0
@@ -162,27 +165,37 @@ export function serveTopoApp(args: ServeTopoAppArgs = {}): Promise<number> {
         force: args.force === true && attempt++ === 0
       })
       const appImageUpdate = supervisedAppImageUpdate(executable, userDataPath, args.force === true)
-      const topodUpdate = appImageUpdate
-        ? null
-        : await loadSupervisedTopodUpdate({
-            appRoot,
+      const topodUpdate = await loadSupervisedTopodUpdate({
+        executable,
+        appRoot,
+        userDataPath,
+        args,
+        serve: (slot, onChild, appImageRelaunchTarget) =>
+          serveOnce(
+            executable,
+            { ...nextAttemptArgs(), appImageRelaunchTarget },
             userDataPath,
-            args,
-            serve: (slot, onChild) =>
-              serveOnce(executable, nextAttemptArgs(), userDataPath, { onChild }, slot ?? undefined)
-          })
+            { onChild },
+            slot ?? undefined
+          )
+      })
       return superviseServeService({
         userDataPath,
         executable,
         appRoot,
         force: args.force === true,
-        park: openServeBundlePark({ executable }),
+        park: openServeBundlePark({ executable }) ?? openWindowsServeInstallPark(),
         appImageUpdate,
         topodUpdate,
         // --force overrides the brake once; later attempts use its updated state.
         runOnce: (appImageRelaunchTarget) =>
-          serveOnce(executable, { ...nextAttemptArgs(), appImageRelaunchTarget }, userDataPath)
-      })
+          serveOnce(
+            executable,
+            { ...nextAttemptArgs(), appImageRelaunchTarget },
+            userDataPath,
+            windowsServe.WINDOWS_TOPOD_OWNER
+          )
+      }).finally(leaveWindowsService)
     })
   }
   return serveOnce(executable, args, userDataPath)
@@ -242,7 +255,11 @@ function spawnElectronServe(
     args.recipeJson !== true && getMacAppBundlePath(executable)
       ? getServeUpdateHandoffPath(userDataPath)
       : null
-  const childEnv = withServeAppImageRelaunch(pinned.env, args.appImageRelaunchTarget ?? null)
+  const stopChannelEnv = windowsServe.windowsStopChannelEnv(args.supervise)
+  const childEnv = {
+    ...withServeAppImageRelaunch(pinned.env, args.appImageRelaunchTarget ?? null),
+    ...stopChannelEnv
+  }
   if (handoffPath) {
     childEnv[SERVE_UPDATE_HANDOFF_PATH_ENV] = handoffPath
   }
@@ -254,7 +271,7 @@ function spawnElectronServe(
     stdio:
       args.recipeJson === true
         ? ['ignore', 'pipe', 'inherit']
-        : handoffPath
+        : handoffPath || stopChannelEnv
           ? ['inherit', 'inherit', 'inherit', 'ipc']
           : 'inherit',
     env: childEnv

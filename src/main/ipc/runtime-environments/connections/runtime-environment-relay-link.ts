@@ -9,6 +9,7 @@ import { remoteRuntimeOneLinkAllowed } from './runtime-environment-one-link'
 import { onTeamCapabilitiesInvalidated } from '../../../topo-profiles/cloud-auth/active-team-capabilities'
 import type { AuthenticatedRuntimeChannelOpener } from '../../../../shared/remote-runtime/control/remote-runtime-authenticated-channel'
 import { sharedHostKey } from '../../../../shared/remote-runtime/pairing/shared-host-keys'
+import { accountHostOfEnvironment } from '../../../../shared/remote-runtime/pairing/account-host-keys'
 import {
   relayRuntimeChannelOpener,
   runtimeRelayLinkEntry,
@@ -98,6 +99,19 @@ export function relayControlChannelOpener(
   }
 }
 
+/** Where a host's Relay credentials live: with a shared agent's share, or with an account link. */
+function relayCredentialStoreOf(
+  environmentId: string,
+  connection: PairedRuntimeConnection
+): RuntimeRelayCredentialStore | undefined {
+  return (
+    sharedHostKey(environmentId)?.relay ??
+    (connection.credential.kind === 'device-key'
+      ? accountHostOfEnvironment(environmentId)?.relay
+      : undefined)
+  )
+}
+
 /** A control connection's one-link options for its host (runtime-environment-one-link.ts). */
 export function controlLinkOptions(
   environmentId: string,
@@ -111,7 +125,7 @@ export function controlLinkOptions(
     () => remoteRuntimeOneLinkAllowed(environmentId, connection),
     memory,
     platform,
-    sharedHostKey(environmentId)?.relay
+    relayCredentialStoreOf(environmentId, connection)
   )
   if (openChannel) {
     dialMemories.set(environmentId, memory)
@@ -196,7 +210,7 @@ export function relayedHostLinkOptions(
     () => remoteRuntimeOneLinkAllowed(environmentId, connection),
     memory,
     platform,
-    sharedHostKey(environmentId)?.relay
+    relayCredentialStoreOf(environmentId, connection)
   )
   if (openChannel) {
     relayedDialMemories.set(environmentId, memory)

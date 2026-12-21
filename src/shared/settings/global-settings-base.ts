@@ -1,10 +1,12 @@
 import type { ReleaseNotesSettings } from '../release-notes/release-notes-settings-types'
+import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
 import type { AntigravityChatAuthSettings } from '../agent-accounts/antigravity/antigravity-chat-auth-config'
 import type { EmulatorOpeningSettings } from '../emulator/emulator-opening-preferences'
+import type { EmulatorClipboardSettings } from '../emulator/emulator-clipboard-settings'
 import type { BrowserExtensionGlobalSettings } from '../browser/extensions/browser-extension-settings'
 import type { ClaudeAgentViewSettings } from '../agent-hook-listener/providers/claude/view/claude-agent-view'
 import type { WorktreeCardDisplaySettings } from '../worktree/card-display-settings-types'
@@ -39,6 +41,7 @@ import type { NestedWorkerDepthSettings } from '../orchestration/workers/nested-
 import type { SshRemoteControlSettings } from '../remote-runtime/ssh/ssh-remote-control-settings'
 import type { AgentWorkspaceTrustSettings } from '../agent-launch/permissions/agent-workspace-trust-decision'
 import type { KeybindingGlobalSettings } from '../keybindings/global-settings'
+import type { AgentHookConsentGlobalSettings } from '../agent-hook-listener/configuration/agent-hook-consent'
 import type { FloatingWorkspaceRolloutSettings } from './floating-workspace-settings-types'
 import type { WorkspaceBoardRolloutSettings } from './workspace-board-availability'
 import type { WorkspaceCleanupPolicySettings } from '../workspace-cleanup/workspace-cleanup-policy'
@@ -92,6 +95,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WorkspaceChatHistorySettings &
   ProjectGroupingClientSettings &
   EmulatorOpeningSettings &
+  EmulatorClipboardSettings &
   SshRemoteControlSettings &
   ClaudeAgentViewSettings &
   NativeChatGlobalSettings &
@@ -126,6 +130,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   NestedWorkerDepthSettings &
   AgentWorkspaceTrustSettings &
   KeybindingGlobalSettings &
+  AgentHookConsentGlobalSettings &
   WorkspaceCleanupPolicySettings &
   PRAutoRefreshSettings &
   GiteaGlobalSettings &
@@ -139,13 +144,21 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WslDriveLegacyGitSetting &
   TopoMcpServerGlobalSettings &
   FanControlGlobalSettings & {
-    /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
+    /** Experimental: run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean
+    /** Recorded when a user explicitly disables Bun AOT so staged rollouts never re-enable it. */
+    experimentalBunAotRuntimeOptOut?: boolean
+    /** Channel-scoped flag set once a remote rollout policy enrolls this install so disabled profiles skip boot disk I/O. */
+    bunAotRolloutEnrolledChannels?: Partial<Record<'next' | 'stable', boolean>>
+    /** Experimental: bots post Slack question cards for qualifying Needs you items. Host-owned; default off. */
+    experimentalSlackQuestionCards?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
   WslRuntimeRetiredNoticeSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
+    /** Off by default: prepare context summaries while an agent works where supported. */
+    nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
     providerAccountOrder?: ProviderAccountOrder
@@ -154,6 +167,10 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     skipClaudeRateLimitResetConfirm: boolean
     /** One-shot flag: profiles still on the pre-reskin app font or terminal themes move to the current defaults once; later picks stick. */
     reskinDefaultsMigrated?: boolean
-    /** Why: Force Push can overwrite others' commits on the remote; keep this skip separate from local confirmations. */
-    skipForcePushConfirm: boolean
+    /** When true, Topo requests local awake assertions while hook-reported agents are working. */
+    keepComputerAwakeWhileAgentsRun: boolean
+    /** Optional for mixed-version compatibility; the legacy boolean maps true to Auto. */
+    computerAwakeMode?: ComputerAwakeMode
+    /** While Keep computer awake holds, hold the display too. Off by default; Modern Standby PCs hold it regardless. */
+    keepScreenOn?: boolean
   }

@@ -64,7 +64,8 @@ if (runtime === 'node') {
   ensureNodeRuntime()
 } else if (runtime === 'electron') {
   ensureElectronRuntime()
-  if (process.platform === 'darwin') {
+  // Packaging excludes out/native and builds both addons directly into the app's Resources.
+  if (process.platform === 'darwin' && process.env.TOPO_REUSE_PREPARED_NATIVE_RUNTIME !== '1') {
     ensureMacNativeAddon('macos-menu-dead-key', 'menu-dead-key.m', 'topo_menu_dead_key.node')
     ensureMacNativeAddon('macos-history-swipe', 'history-swipe-lift.m', 'topo_history_swipe.node')
   }
@@ -321,7 +322,8 @@ function loadNativeModule(moduleName) {
     if (
       typeof windowsProcessTree.createKillOnCloseJob !== 'function' ||
       typeof windowsProcessTree.releaseJob !== 'function' ||
-      typeof windowsProcessTree.spawnSuspendedInJob !== 'function'
+      typeof windowsProcessTree.spawnSuspendedInJob !== 'function' ||
+      typeof windowsProcessTree.spawnSuspendedWithJobList !== 'function'
     ) {
       throw new Error('stale build without the kill-on-close job exports; rebuild it')
     }
@@ -337,6 +339,10 @@ function loadNativeModule(moduleName) {
     require(moduleName).getFocusAssistState()
     return
   }
+  if (moduleName === '@topo/windows-power') {
+    require(moduleName).isModernStandbyCapable()
+    return
+  }
   if (moduleName === '@topo/windows-registry') {
     probeWindowsRegistryModule(require, moduleName)
     return
@@ -346,9 +352,10 @@ function loadNativeModule(moduleName) {
     // currentUserSid loads the addon; a stale build that still loads lacks the newest export.
     if (
       !security.currentUserSid() ||
-      !security.hasNativeExport('tcpClientOwnerAsync') ||
+      !security.hasNativeExport('tcpClientOwnerReadsIpv6') ||
       !security.hasNativeExport('compareAndWriteGenericCredential') ||
-      !security.hasNativeExport('dpapiUnprotectData')
+      !security.hasNativeExport('dpapiUnprotectData') ||
+      !security.hasNativeExport('requestUserConsentAsync')
     ) {
       throw new Error('stale build without the newest export; rebuild it')
     }

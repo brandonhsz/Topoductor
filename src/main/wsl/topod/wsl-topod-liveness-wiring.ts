@@ -23,14 +23,13 @@ import type { WslTopodConnectionManager } from './wsl-topod-connection'
 import { defaultWslTopodEnvironmentId } from './wsl-topod-deploy'
 import { requireConfirmedRunning } from './wsl-topod-connection-errors'
 import { WslTopodLivenessSupervisor } from './wsl-topod-liveness-supervisor'
-import { createWslTopodHostTransport } from './wsl-topod-host-transport'
-import { openWslTopodWatch } from './wsl-topod-watch'
+import { withStopFencedWslLivenessTransport } from './wsl-topod-liveness-transport'
+import { assertBackgroundStillRunning } from './wsl-topod-background-stop-fences'
+import { openWslTopodWatch, unverifiableWslTopodWatch } from './wsl-topod-watch'
 import { isWslHostIdleStopped } from '../host-lifecycle/wsl-host-idle-stop'
 
-function transportFor(distro: string, environmentId = defaultWslTopodEnvironmentId(distro)) {
-  return createWslTopodHostTransport({
-    target: { kind: 'wsl', id: environmentId, distro, label: distro }
-  })
+function targetFor(distro: string, environmentId = defaultWslTopodEnvironmentId(distro)) {
+  return { kind: 'wsl' as const, id: environmentId, distro, label: distro }
 }
 
 /** Every session counts (activation time 0): liveness asks how many survived, not how new. */
@@ -50,13 +49,19 @@ export function createWslTopodLivenessSupervisor(options: {
   return new WslTopodLivenessSupervisor({
     manager: options.manager,
     readRunning: readWslTopodLivenessRunning,
-    readIdentity: (distro, topodPid) => readWslGuestIdentity(transportFor(distro), topodPid),
+    readIdentity: (distro, topodPid) =>
+      withStopFencedWslLivenessTransport(
+        targetFor(distro),
+        (transport) => readWslGuestIdentity(transport, topodPid),
+        () => null
+      ),
     openWatch: (connection) =>
       probeThenWatchWslTopodBridges(
         () =>
-          openWslTopodWatch(
-            transportFor(connection.distro, connection.environmentId),
-            connection.remotePort
+          withStopFencedWslLivenessTransport(
+            targetFor(connection.distro, connection.environmentId),
+            (transport) => openWslTopodWatch(transport, connection.remotePort),
+            unverifiableWslTopodWatch
           ),
         options.bridgeActivity,
         connection.environmentId
@@ -68,6 +73,7 @@ export function createWslTopodLivenessSupervisor(options: {
     deferUntilRunning: deferUntilWslDistroRunning,
     requireRunning: async (distro) =>
       requireConfirmedRunning(await readSettledConfirmedRunningWslDistros(distro), distro),
+    assertStillRunning: assertBackgroundStillRunning,
     // Liveness is background work: the holder may re-spawn only into a distro that runs (E9).
     ensureHolder: (distro) =>
       options.holder.ensureHeld(distro, {

@@ -2,6 +2,7 @@ import { markdownParserAliases } from './config/build-plugins/markdown-parser-ex
 import { createRequire } from 'node:module'
 import { resolve } from 'node:path'
 import { defineConfig, type UserConfig } from 'electron-vite'
+import { Features } from 'lightningcss'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { createInheritedTopoIdentityFirstGuardPlugin } from './config/build-plugins/inherited-topo-identity-banner'
@@ -18,6 +19,7 @@ import { createMainLocaleSubsetPlugin } from './config/build-plugins/main-locale
 import { createMainEnglishSourceGuardPlugin } from './config/build-plugins/main-english-source-guard'
 import { createSucraseUnusedTransformersPlugin } from './config/build-plugins/sucrase-unused-transformers'
 import { createKatexWoff2OnlyPlugin } from './config/build-plugins/katex-woff2-only'
+import { createRendererCssSupportedFallbacksPlugin } from './config/build-plugins/renderer-css-supported-fallbacks'
 import { createMinifyLocaleJsonPlugin } from './config/build-plugins/minify-locale-json'
 import { createPdfjsViewerAssetsPlugin } from './config/build-plugins/pdfjs-viewer-assets'
 import { createInlinedWasmAssetsPlugin } from './config/build-plugins/inlined-wasm-assets'
@@ -48,11 +50,6 @@ const topoPostHogWriteKey = process.env.TOPO_POSTHOG_WRITE_KEY
 const TOPO_POSTHOG_WRITE_KEY_LITERAL =
   typeof topoPostHogWriteKey === 'string' && topoPostHogWriteKey.length > 0
     ? JSON.stringify(topoPostHogWriteKey)
-    : 'null'
-const topoDiagnosticsTokenUrl = process.env.TOPO_DIAGNOSTICS_TOKEN_URL
-const TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL =
-  typeof topoDiagnosticsTokenUrl === 'string' && topoDiagnosticsTokenUrl.length > 0
-    ? JSON.stringify(topoDiagnosticsTokenUrl)
     : 'null'
 const { darkBuildDefines }: { darkBuildDefines: () => Record<string, string> } = createRequire(
   import.meta.url
@@ -229,7 +226,6 @@ export const electronViteConfig: UserConfig = {
     define: {
       TOPO_BUILD_IDENTITY: TOPO_BUILD_IDENTITY_LITERAL,
       TOPO_POSTHOG_WRITE_KEY: TOPO_POSTHOG_WRITE_KEY_LITERAL,
-      TOPO_DIAGNOSTICS_TOKEN_URL: TOPO_DIAGNOSTICS_TOKEN_URL_LITERAL,
       ...bakedServiceUrlDefines(),
       TOPO_BUILD_COMMIT: TOPO_BUILD_COMMIT_LITERAL,
       ...DARK_BUILD_DEFINES
@@ -255,6 +251,8 @@ export const electronViteConfig: UserConfig = {
     }
   },
   renderer: {
+    // Lowering :dir() to :lang() breaks direction set by markup in Markdown previews.
+    css: { lightningcss: { exclude: Features.DirSelector } },
     // Shared node_modules installs must not share dependency optimization state across worktrees.
     cacheDir: resolve('.cache/vite/renderer'),
     define: {
@@ -275,6 +273,7 @@ export const electronViteConfig: UserConfig = {
     plugins: [
       react(reactPluginOptions()),
       tailwindcss(),
+      createRendererCssSupportedFallbacksPlugin(),
       createKatexWoff2OnlyPlugin(),
       createMinifyLocaleJsonPlugin(),
       createPdfjsViewerAssetsPlugin(),
@@ -298,6 +297,8 @@ export const electronViteConfig: UserConfig = {
       modulePreload: { polyfill: true },
       minify: 'oxc',
       target: 'es2022',
+      // Match Tailwind CSS v4's browser floor so Lightning CSS minify does not re-emit lab() fallbacks.
+      cssTarget: ['chrome111', 'safari16.4', 'firefox128'],
       // Give pop-out dashboard its own HTML/React root with shared preload API; retain index or overriding input drops electron-vite’s default entry.
       rollupOptions: {
         // Shared chunks must not import HTML entries that mount another React root.

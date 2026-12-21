@@ -10,7 +10,7 @@ import { createDevTopoCloudSession } from './profile-cloud-dev-auth'
 type DevCreateProfileResult =
   | {
       status: 'created'
-      list: ReturnType<typeof createCloudLinkedTopoProfileRecord>
+      list: Awaited<ReturnType<typeof createCloudLinkedTopoProfileRecord>>
     }
   | { status: 'reconnect-required' }
 
@@ -35,21 +35,23 @@ export function connectDevTopoCloudProfile(
   )
 }
 
-export function createDevCloudLinkedTopoProfile(
+export async function createDevCloudLinkedTopoProfile(
   active: ActiveTopoProfileState,
   userDataPath: string,
-  args: CreateCloudLinkedTopoProfileArgs
-): DevCreateProfileResult {
+  args: CreateCloudLinkedTopoProfileArgs,
+  initialize?: (profileId: string) => void | Promise<void>
+): Promise<DevCreateProfileResult> {
   if (readCloudSession(active.profile.id, userDataPath).status !== 'found') {
     return { status: 'reconnect-required' }
   }
   const session = createDevTopoCloudSession({ orgId: args.orgId })
-  const list = createCloudLinkedTopoProfileRecord(
+  const list = await createCloudLinkedTopoProfileRecord(
     session.cloud,
     { name: args.name, capabilities: session.capabilities },
-    userDataPath
+    userDataPath,
+    (profileId) => signInCloudSession(profileId, userDataPath, session),
+    initialize
   )
-  signInCloudSession(list.profile.id, userDataPath, session)
   return { status: 'created', list }
 }
 

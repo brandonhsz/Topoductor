@@ -1,0 +1,130 @@
+name: Mobile iOS unsigned IPA
+
+# Unsigned Release build for sideloading (Sideloadly, AltStore, TrollStore); no Apple account secrets.
+# The .ipa lands as a run artifact and on the downloads Worker beside the current desktop release.
+on:
+  workflow_dispatch:
+    inputs:
+      xcode_version:
+        description: 'Xcode on the runner (setup-xcode syntax, e.g. latest-stable or 27.1)'
+        required: false
+        default: 'latest-stable'
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-ios-unsigned-ipa
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      # app.config.js stamps it as CFBundleVersion; installed apps compare it to spot a newer IPA.
+      TOPO_IOS_BUILD_NUMBER: ${{ github.run_number }}
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Select Xcode
+        uses: maxim-lobanov/setup-xcode@v1
+        with:
+          xcode-version: ${{ inputs.xcode_version }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.3'
+          bundler-cache: true
+          working-directory: mobile
+
+      - name: Expo prebuild
+        env:
+          TOPO_IOS_APS_ENVIRONMENT: production
+        run: npx expo prebuild --platform ios --no-install
+
+      - name: Cache CocoaPods downloads
+        uses: actions/cache@v5
+        with:
+          path: ~/Library/Caches/CocoaPods
+          key: ios-cocoapods-v1-${{ hashFiles('mobile/pnpm-lock.yaml', 'mobile/app.json', 'mobile/plugins/**') }}
+          restore-keys: |
+            ios-cocoapods-v1-
+
+      - name: Install CocoaPods
+        working-directory: mobile/ios
+        run: bundle exec pod install
+
+      - name: Build unsigned app
+        env:
+          # Metro's release transform of the Mermaid module needs more than the default heap.
+          NODE_OPTIONS: --max-old-space-size=4096
+          # Metro inlines these; release bundles fail without them (scripts/release-bundle-ota-guard.cjs).
+          EXPO_PUBLIC_HOT_UPDATER_BASE_URL: ${{ vars.HOT_UPDATER_BASE_URL }}
+          EXPO_PUBLIC_HOT_UPDATER_API_KEY: ${{ secrets.HOT_UPDATER_API_KEY }}
+        run: |
+          set -euo pipefail
+          xcodebuild archive \
+            -workspace ios/Topo.xcworkspace \
+            -scheme Topo \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/Topo.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            | tail -n 200
+
+      - name: Package .ipa
+        id: package
+        run: |
+          set -euo pipefail
+          version="$(node -p 'require("./app.json").expo.version')"
+          name="topo-ios-${version}-${GITHUB_SHA::7}-unsigned.ipa"
+          staging="$RUNNER_TEMP/ipa"
+          mkdir -p "$staging/Payload" build
+          cp -R "$RUNNER_TEMP/Topo.xcarchive/Products/Applications/Topo.app" "$staging/Payload/"
+          (cd "$staging" && zip -qry "$GITHUB_WORKSPACE/mobile/build/$name" Payload)
+          echo "name=$name" >>"$GITHUB_OUTPUT"
+          ls -lh "build/$name"
+
+      - name: Upload .ipa artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: topo-ios-unsigned-ipa
+          path: mobile/build/*.ipa
+          if-no-files-found: error
+
+      - name: Upload to downloads Worker
+        env:
+          TOPO_DOWNLOADS_URL: ${{ vars.TOPO_DOWNLOADS_URL }}
+          TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
+          IPA_NAME: ${{ steps.package.outputs.name }}
+        working-directory: .
+        run: |
+          set -euo pipefail
+          # Rides in the current desktop release folder; --no-publish keeps it off the public download page.
+          version="$(node -p 'require("./package.json").version')"
+          node config/scripts/release/publication/upload-release-downloads.mjs --no-publish \
+            --version "$version" "mobile/build/$IPA_NAME"
+          url="${TOPO_DOWNLOADS_URL%/}/downloads/v${version}/${IPA_NAME}"
+          echo "IPA: $url"
+          printf '### Unsigned iOS build\n\n%s\n' "$url" >>"$GITHUB_STEP_SUMMARY"

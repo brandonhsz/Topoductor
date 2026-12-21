@@ -1,3 +1,4 @@
+import type { MobileDiffReviewMutation } from '../../../../shared/file-review/diff-comment-types'
 import { createRepoRowExecutionHostLookup } from '../../../../shared/execution-host/worktree-execution-host-resolution'
 import type { GitPushTarget, WorkspaceBotOwner, Worktree } from '../../../../shared/worktree/types'
 import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
@@ -28,7 +29,7 @@ import { assertParentInAnotherStore } from '../lineage/cross-store-parent-store-
 import type { CrossStoreParentRef } from '../../../../shared/worktree/lineage-types'
 import { LINEAGE_PARENT_CHANGED } from '../../../../shared/worktree/lineage-parent-changed'
 import type { ResolvedWorktree } from '../catalog/runtime-worktree-path-identity'
-import { dismissLineageAdoptionOnDetach } from '../../../../shared/worktree/lineage/lineage-adoption'
+import { detachWorktreeLineage } from './runtime-worktree-lineage-detach'
 
 type Updates = Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
   pushTarget?: GitPushTarget | null
@@ -43,7 +44,7 @@ type Updates = Omit<Partial<WorktreeMeta>, 'pushTarget'> & {
     /** Write only while the current parent is this workspace key; else refuse, so a newer move stands. */
     ifParentWorkspace?: string
   }
-}
+} & MobileDiffReviewMutation
 
 type Ports = {
   resolveWorktree: (selector: string) => Promise<ResolvedWorktree>
@@ -120,8 +121,7 @@ export async function updateRuntimeManagedWorktreeMetadata(args: {
   }
   if (lineage?.noParent === true) {
     assertParentUnchanged()
-    args.store.removeWorktreeLineage?.(target)
-    dismissLineageAdoptionOnDetach(args.store.getWorktreeMeta(worktree.id), persisted)
+    detachWorktreeLineage(args.store, target, worktree.id, persisted)
   } else if (lineage?.crossStoreParent) {
     // Trusted like any paired mutation, unverified here: a forged ref only nests falsely and readers drop cycles.
     await assertParentInAnotherStore(

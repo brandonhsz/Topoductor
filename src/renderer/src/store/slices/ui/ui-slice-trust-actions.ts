@@ -1,41 +1,11 @@
+import { findLastVisitedLiveWorkspaceId } from './workspace-navigation-history'
 import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
 import { getSetupScriptPromptDismissalKey } from '../../../runtime/repo-hooks/setup-script-prompt'
-import {
-  withTopoHookRepoAlwaysTrusted,
-  withTopoHookScriptConfirmed
-} from '../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { createTopoHookTrustActions } from './ui-slice-topo-hook-trust-actions'
 
-export function createUiTrustActions(set: UISliceSet, _get: UISliceGet): Partial<UISlice> {
+export function createUiTrustActions(set: UISliceSet, get: UISliceGet): Partial<UISlice> {
   return {
-    trustedTopoHooks: {},
-    markTopoHookScriptConfirmed: (repoId, kind, contentHash) =>
-      set((s) => {
-        const next = withTopoHookScriptConfirmed(s.trustedTopoHooks, repoId, kind, contentHash)
-        if (next === s.trustedTopoHooks) {
-          return s
-        }
-        window.api.ui.set({ trustedTopoHooks: next }).catch(console.error)
-        return { trustedTopoHooks: next }
-      }),
-    markTopoHookRepoAlwaysTrusted: (repoId) =>
-      set((s) => {
-        const next = withTopoHookRepoAlwaysTrusted(s.trustedTopoHooks, repoId)
-        if (next === s.trustedTopoHooks) {
-          return s
-        }
-        window.api.ui.set({ trustedTopoHooks: next }).catch(console.error)
-        return { trustedTopoHooks: next }
-      }),
-    clearTopoHookTrustForRepo: (repoId) =>
-      set((s) => {
-        if (!(repoId in s.trustedTopoHooks)) {
-          return s
-        }
-        const next = { ...s.trustedTopoHooks }
-        delete next[repoId]
-        window.api.ui.set({ trustedTopoHooks: next }).catch(console.error)
-        return { trustedTopoHooks: next }
-      }),
+    ...createTopoHookTrustActions(set, get),
     setupScriptPromptDismissedRepoIds: [],
     dismissSetupScriptPrompt: (repoHostIdentity) =>
       set((s) => {
@@ -206,6 +176,75 @@ export function createUiTrustActions(set: UISliceSet, _get: UISliceGet): Partial
         window.api.ui.set({ worktreeCardsMinimalDisplayIntroSeen: true }).catch(console.error)
         return { worktreeCardsMinimalDisplayIntroSeen: true }
       }),
+    appRailIntroSeen: true,
+    markAppRailIntroSeen: async () => {
+      await window.api.ui.set({ appRailIntroSeen: true })
+      set({ appRailIntroSeen: true })
+    },
+    appRailIntroStage: null,
+    appRailPreview: null,
+    setAppRailIntroStage: (stage) =>
+      set((s) => ({
+        appRailIntroStage: stage,
+        appRailPreview:
+          stage === 'preview'
+            ? {
+                activeView: s.activeView,
+                sidebarOpen: s.sidebarOpen,
+                sidebarBody: s.sidebarBody,
+                workspaceIdAtCursor: findLastVisitedLiveWorkspaceId(
+                  s.worktreeNavHistory,
+                  s.worktreeNavHistoryIndex,
+                  s
+                ),
+                history: {
+                  worktreeNavHistory: s.worktreeNavHistory,
+                  worktreeNavHistoryIndex: s.worktreeNavHistoryIndex
+                },
+                page: {
+                  previousViewBeforeTasks: s.previousViewBeforeTasks,
+                  previousViewBeforeAutomations: s.previousViewBeforeAutomations,
+                  previousViewBeforeSettings: s.previousViewBeforeSettings,
+                  previousViewBeforeActivity: s.previousViewBeforeActivity,
+                  previousViewBeforeSpace: s.previousViewBeforeSpace,
+                  previousViewBeforeMobile: s.previousViewBeforeMobile,
+                  previousViewBeforeSkills: s.previousViewBeforeSkills,
+                  previousViewBeforePlugins: s.previousViewBeforePlugins,
+                  previousViewBeforeArtifacts: s.previousViewBeforeArtifacts,
+                  previousViewBeforeHarness: s.previousViewBeforeHarness,
+                  previousViewBeforeRemoteDesktop: s.previousViewBeforeRemoteDesktop,
+                  taskPageData: s.taskPageData,
+                  githubTaskDrawerWorkItem: s.githubTaskDrawerWorkItem,
+                  automationsPageBotFilterRequest: s.automationsPageBotFilterRequest,
+                  automationsPageLocationRequest: s.automationsPageLocationRequest,
+                  pendingAutomationRunNavigation: s.pendingAutomationRunNavigation
+                },
+                startedAt: Date.now(),
+                saving: false,
+                preferences: {},
+                preferenceEdits: new Map<string, symbol>()
+              }
+            : null
+      })),
+    updateAppRailPreferences: (updates) => {
+      const state = get()
+      const preview = state.appRailPreview
+      if (!preview) {
+        void state.updateSettings(updates)
+      } else {
+        const preferenceEdits = new Map(preview.preferenceEdits)
+        for (const key of Object.keys(updates)) {
+          preferenceEdits.set(key, Symbol())
+        }
+        set({
+          appRailPreview: {
+            ...preview,
+            preferenceEdits,
+            preferences: { ...preview.preferences, ...updates }
+          }
+        })
+      }
+    },
     worktreeCardsIntroChoice: null,
     setWorktreeCardsIntroChoice: (choice) => set({ worktreeCardsIntroChoice: choice }),
     worktreeCardsMinimalDisplayIntroOpen: false,

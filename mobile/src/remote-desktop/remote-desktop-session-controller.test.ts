@@ -97,6 +97,17 @@ describe('RemoteDesktopSessionController', () => {
     expect(states.at(-1)).toEqual({ phase: 'connecting' })
   })
 
+  it('answers with the one-time password from Topo’s own agent without prompting', async () => {
+    const { controller, posted, states, emit } = setup({ username: 'admin', password: 'saved' })
+    emit({ type: 'ready', subscriptionId: 'sub-1', credential: { password: 'Agent123' } })
+    controller.handleDocumentEvent({ type: 'credentialsRequired', needsUsername: false })
+    await vi.waitFor(() =>
+      expect(posted).toContainEqual({ type: 'credentials', username: '', password: 'Agent123' })
+    )
+    expect(posted).not.toContainEqual(expect.objectContaining({ password: 'saved' }))
+    expect(states.some((state) => state.phase === 'credentials')).toBe(false)
+  })
+
   it('restarts the viewer when a reconnect replays the stream as a new session', () => {
     const { posted, emit } = setup()
     emit({ type: 'ready', subscriptionId: 'sub-1' })
@@ -122,5 +133,72 @@ describe('RemoteDesktopSessionController', () => {
     controller.dispose()
     expect(unsubscribe).toHaveBeenCalledTimes(1)
     expect(posted.at(-1)).toEqual({ type: 'stop' })
+  })
+
+  it('offers the host’s monitors once connected and switches between them', async () => {
+    const { controller, client, states, emit } = setup()
+    const monitors = [
+      { x: 0, y: 0, width: 1920, height: 1080, primary: true },
+      { x: 1920, y: 0, width: 1920, height: 1080, primary: false }
+    ]
+    emit({ type: 'ready', subscriptionId: 'sub-1', monitors })
+    controller.handleDocumentEvent({ type: 'connected' })
+    expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: null })
+
+    client.sendRequest.mockImplementationOnce(async () => ({
+      id: 'view',
+      ok: true,
+      result: { changed: true }
+    }))
+    await controller.selectMonitor(1)
+    expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+      subscriptionId: 'sub-1',
+      monitor: 1
+    })
+    expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: 1 })
+
+    // An older host without monitor views leaves the selection alone.
+    client.sendRequest.mockImplementationOnce(async () => ({
+      id: 'view',
+      ok: false,
+      error: { code: 'method_not_found', message: 'unknown method' }
+    }))
+    await controller.selectMonitor(null)
+    expect(states.at(-1)).toEqual({ phase: 'connected', monitors, monitor: 1 })
+  })
+
+  it('sizes frames for the phone’s screen unless full resolution is chosen', async () => {
+    const { controller, client, emit } = setup()
+    client.sendRequest.mockImplementation(async () => ({
+      id: 'view',
+      ok: true,
+      result: { changed: true }
+    }))
+    emit({ type: 'ready', subscriptionId: 'sub-1' })
+    controller.handleDocumentEvent({ type: 'connected' })
+    const fit = { width: 1216, height: 2560 }
+
+    controller.handleDocumentEvent({ type: 'fit', ...fit })
+    await vi.waitFor(() =>
+      expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+        subscriptionId: 'sub-1',
+        fit
+      })
+    )
+    await controller.setResolution('original')
+    expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+      subscriptionId: 'sub-1',
+      fit: null
+    })
+    // Zooming while at full resolution leaves the host alone.
+    const calls = client.sendRequest.mock.calls.length
+    controller.handleDocumentEvent({ type: 'fit', width: 2432, height: 5120 })
+    expect(client.sendRequest.mock.calls.length).toBe(calls)
+
+    await controller.setResolution('auto')
+    expect(client.sendRequest).toHaveBeenLastCalledWith('remoteDesktop.view', {
+      subscriptionId: 'sub-1',
+      fit: { width: 2432, height: 5120 }
+    })
   })
 })

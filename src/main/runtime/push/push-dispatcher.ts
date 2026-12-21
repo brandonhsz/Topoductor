@@ -173,7 +173,9 @@ export class PushDispatcher {
         return null
       }
       return {
-        targets: livePushTargets(this.registry.listDevices(), Date.now()),
+        targets: livePushTargets(this.registry.listDevices(), Date.now()).filter(
+          ({ registration }) => registration.platform !== 'web'
+        ),
         notification: {
           kind: 'dismiss',
           expiresAt: Date.now() + 300_000,

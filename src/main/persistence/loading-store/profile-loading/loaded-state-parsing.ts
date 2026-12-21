@@ -34,6 +34,7 @@ import {
 import { backfillFolderScopeConnectionIds } from '../../restoring-sessions/folder-scope-migration'
 import { prepareLoadedTerminalSettings } from './prepare-loaded-terminal-settings'
 import { prepareLoadedProfileSettings } from './prepare-loaded-profile-settings'
+import { adoptTopoShellLayoutOnLoad } from './topo-shell-layout-adoption'
 import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
@@ -260,19 +261,23 @@ export class LoadedStateParsingOperations {
       ...this.cohorts.carryChatUiChoices(
         this.cohorts.seedDeleteTopoChatsWithWorkspace(
           this.cohorts.keepMobileButtonForExistingProfiles(
-            this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
-              this.cohorts.seedWorktreeCardStyle(
-                this.cohorts.keepResumeOnRestartOffForExistingProfiles(
-                  this.cohorts.migrateTelemetry(
-                    current,
-                    fileExistedOnLoad,
-                    assignOnboardingAgentSurfaceCohort
+            adoptTopoShellLayoutOnLoad(
+              this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
+                this.cohorts.seedWorktreeCardStyle(
+                  this.cohorts.keepResumeOnRestartOffForExistingProfiles(
+                    this.cohorts.migrateTelemetry(
+                      current,
+                      fileExistedOnLoad,
+                      assignOnboardingAgentSurfaceCohort
+                    ),
+                    parsed
                   ),
-                  parsed
+                  rawSavedProfile
                 ),
                 rawSavedProfile
               ),
-              rawSavedProfile
+              rawSavedProfile,
+              this.runtime
             ),
             rawSavedProfile
           ),

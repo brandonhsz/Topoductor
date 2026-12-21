@@ -70,6 +70,7 @@ export type StatusBarItem =
   | 'zcode'
   | 'muse'
   | 'deepseek'
+  | 'mistral-vibe'
   | 'ssh'
   | 'resource-usage'
   | 'ports'
@@ -95,6 +96,7 @@ export type TaskResumeState = {
 }
 
 export const STATIC_RIGHT_SIDEBAR_TABS = [
+  'summary',
   'explorer',
   'search',
   'vault',

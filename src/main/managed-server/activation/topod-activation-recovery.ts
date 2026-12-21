@@ -1,6 +1,7 @@
 // Reconcile interrupted transactions to the recorded slot and state; retain the fence whenever ownership remains unproven.
 import type { ServeReadiness } from '../../server/serve-readiness'
 import {
+  topodActivationTransactionRoot,
   planTopodTransactionRecovery,
   type TopodActivationTransaction
 } from './topod-activation-transaction'
@@ -34,6 +35,14 @@ import {
   clearTopodActivationFailure,
   lastTopodActivationFailure
 } from './topod-activation-failure-note'
+import {
+  TOPOD_RECOVERY_LAUNCH_BLOCKED_CODE,
+  endTopodLaunchBlockStreak,
+  TopodLaunchBlockedError,
+  topodLaunchBlockStreakKey,
+  retryTopodLaunchBlock,
+  topodLaunchBlockedReason
+} from './topod-launch-blocked'
 
 export type TopodActivationRecoveryResult =
   | { outcome: 'none' }
@@ -45,7 +54,11 @@ export type TopodActivationRecoveryResult =
       readiness: ServeReadiness | null
     }
   /** A launch failure behind an unverifiable refusal still ended a run. */
-  | (TopodManagedRefusal & { launchFailure?: Error })
+  | (TopodManagedRefusal & {
+      launchFailure?: Error
+      /** The slot guard's refusal, so callers' retry ladders read its verdict instead of retrying it. */
+      launchBlocked?: TopodLaunchBlockedError
+    })
 
 type TopodActivationRecoveryOptions = TopodIncumbentRecoveryOptions
 
@@ -55,6 +68,28 @@ export const TOPOD_RECOVERY_UNVERIFIABLE_CODE = 'topod_recovery_unverifiable'
 export type TopodActivationIdlePreRead = { transactionAbsent: boolean; fenceOpen: boolean }
 
 export async function recoverInterruptedTopodActivation(
+  options: TopodActivationRecoveryOptions,
+  preRead?: TopodActivationIdlePreRead
+): Promise<TopodActivationRecoveryResult> {
+  const result = await recoverOnce(options, preRead)
+  // Only a finished recovery is a settled start. 'none' precedes every launch, so ending the streak
+  // there would keep a refusal that never clears looking self-clearing forever; pending and other
+  // unverifiable answers leave the host as fenced as before. A ready launch ends it on its own.
+  if (result.outcome === 'recovered') {
+    endTopodLaunchBlockStreak(launchBlockStreakKey(options))
+  }
+  return result
+}
+
+/** The same streak the relaunch's own refusals count on (launchTopodAndAwaitReadiness). */
+function launchBlockStreakKey(options: TopodActivationRecoveryOptions): string {
+  return topodLaunchBlockStreakKey(
+    options.conn,
+    topodActivationTransactionRoot(options.host, options.remoteHome)
+  )
+}
+
+async function recoverOnce(
   options: TopodActivationRecoveryOptions,
   preRead?: TopodActivationIdlePreRead
 ): Promise<TopodActivationRecoveryResult> {
@@ -93,6 +128,28 @@ export async function recoverInterruptedTopodActivation(
         outcome: 'pending',
         code: 'topod_recovery_transaction_still_fresh',
         reason: `The activation fence is held by a run that may still be working. ${failed}Retry after the install lock recovery window.`
+      }
+    }
+    const blocked = topodLaunchBlockedReason(error)
+    if (blocked !== null) {
+      // Retried unverifiable work would hit the same refusal on every connect; surface a lasting one,
+      // and a self-clearing one once it repeats, so no caller retries it silently without end.
+      // The relaunch already counted its refusal; a raw one (no such path today) counts here.
+      const retry =
+        error instanceof TopodLaunchBlockedError
+          ? error.retry
+          : retryTopodLaunchBlock(launchBlockStreakKey(options), blocked, options.host.os)
+      const launchBlocked = new TopodLaunchBlockedError(blocked, retry, {
+        cause: error,
+        context: 'recovery',
+        os: options.host.os
+      })
+      return {
+        outcome: 'refused',
+        verdict: 'unverifiable',
+        code: retry ? TOPOD_RECOVERY_UNVERIFIABLE_CODE : TOPOD_RECOVERY_LAUNCH_BLOCKED_CODE,
+        reason: launchBlocked.message,
+        launchBlocked
       }
     }
     return {

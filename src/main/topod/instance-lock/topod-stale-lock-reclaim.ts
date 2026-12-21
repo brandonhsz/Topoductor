@@ -12,13 +12,19 @@ import {
 } from './topod-instance-lock'
 import { parseTopodInstanceLockRecord, type TopodLockRecord } from './topod-instance-lock-record'
 import { readBoundedLockFile } from './topod-instance-lock-reclaim'
-import { topodLockHolderLocality } from './topod-lock-holder-locality'
+import {
+  currentTopodPeerMachine,
+  topodLockHolderLocality,
+  type TopodPeerMachine
+} from './topod-lock-holder-locality'
 import { TOPOD_LOCK_FRESH_MS, topodLockPeer, topodLockSelf } from './topod-lock-clone-machine'
+import {
+  sameBootForeignNamespaceRefusal,
+  type TopodEndedNamespaceReclaimHooks
+} from './topod-lock-ended-pid-namespace'
 import { topodDataRootIsOnLocalDisk } from './topod-data-root-locality'
-import { readTopodProcessIncarnation } from './topod-process-start-time'
 import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { resolveUserDataPath } from '../host-runtime/topod-app-paths'
-import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
 import {
   RUNTIME_SOCKET_NAME_REGEX,
@@ -39,10 +45,11 @@ const ENDPOINT_PROBE_TIMEOUT_MS = 1_500
 /** Silent requires OS-confirmed absence of a listener; errors leave ownership unknown. */
 export type TopodEndpointProbe = 'answers' | 'silent' | 'unknown'
 
-export type TopodStaleLockReclaimHooks = {
+export type TopodStaleLockReclaimHooks = TopodEndedNamespaceReclaimHooks & {
   now?: () => number
   hostname?: () => string
   bootId?: () => string | null
+  linuxPidNs?: () => string | null
   bootStartedAtMs?: () => number | null
   machineIdentity?: () => string | null
   dataRootIsOnLocalDisk?: (dataRoot: string) => boolean
@@ -97,8 +104,8 @@ export async function reclaimStaleTopodInstanceLock(
   if (options.expectNonce !== undefined && holder.nonce !== options.expectNonce) {
     return result('refused', 'The lock changed after you checked it. Check it again.')
   }
-  const currentBoot = (hooks.bootId ?? currentBootId)()
-  const checked = await checkStaleLock(dataRoot, lockPath, holder, currentBoot, hooks)
+  const peerSelf = currentTopodPeerMachine(hooks)
+  const checked = await checkStaleLock(dataRoot, lockPath, holder, peerSelf, hooks)
   if ('refusal' in checked) {
     return result('refused', `${checked.refusal} Not reclaiming ${lockPath}.`)
   }
@@ -126,7 +133,7 @@ export async function reclaimStaleTopodInstanceLock(
       reclaimConfirmed: (record, role) =>
         role === 'holder'
           ? record.nonce === holder.nonce
-          : record.host === holder.host && !!record.bootId && record.bootId !== currentBoot
+          : record.host === holder.host && !!record.bootId && record.bootId !== peerSelf.bootId
     }).release()
   } catch (error) {
     return result('refused', error instanceof Error ? error.message : String(error), evidence)
@@ -138,19 +145,16 @@ async function checkStaleLock(
   dataRoot: string,
   lockPath: string,
   holder: TopodLockRecord,
-  bootId: string | null,
+  peerSelf: TopodPeerMachine,
   hooks: TopodStaleLockReclaimHooks
 ): Promise<{ refusal: string } | { evidence: TopodStaleLockEvidence }> {
-  const machineIdentity = (hooks.machineIdentity ?? profileStateAccessMachineIdentity)()
+  const bootId = peerSelf.bootId ?? null
   // Judge as a normal start does, so "a normal start reclaims it" stays true.
-  const self = topodLockSelf(
-    { ...(machineIdentity ? { machineIdentity } : {}), ...(bootId ? { bootId } : {}) },
-    (hooks.now ?? Date.now)(),
-    hooks.bootStartedAtMs?.()
-  )
-  const locality = topodLockHolderLocality(topodLockPeer(holder, lockPath), self, () =>
-    (hooks.dataRootIsOnLocalDisk ?? topodDataRootIsOnLocalDisk)(dataRoot)
-  )
+  const self = topodLockSelf(peerSelf, (hooks.now ?? Date.now)(), hooks.bootStartedAtMs?.())
+  const platform = hooks.platform ?? process.platform
+  const peer = topodLockPeer(holder, lockPath)
+  const dataRootLocal = () => (hooks.dataRootIsOnLocalDisk ?? topodDataRootIsOnLocalDisk)(dataRoot)
+  const locality = topodLockHolderLocality(peer, self, dataRootLocal, platform)
   if (locality === 'local') {
     return {
       refusal:
@@ -171,6 +175,10 @@ async function checkStaleLock(
   }
   if (!holder.bootId || !bootId) {
     return { refusal: 'The lock or this machine has no boot id to compare.' }
+  }
+  const nsRefusal = sameBootForeignNamespaceRefusal(peer, self, dataRoot, dataRootLocal, hooks)
+  if (nsRefusal) {
+    return nsRefusal
   }
   const now = (hooks.now ?? Date.now)()
   const writtenMs = Math.max(Date.parse(holder.acquiredAt), statOrNull(lockPath)?.mtimeMs ?? now)
@@ -255,10 +263,6 @@ export function probeTopodEndpoint(endpoint: string): Promise<TopodEndpointProbe
   })
 }
 
-function currentBootId(): string | null {
-  return readTopodProcessIncarnation(process.pid)?.bootId ?? null
-}
-
 function lockIsAbsent(path: string): boolean {
   try {
     statSync(path)
@@ -280,11 +284,8 @@ export function printTopodStaleLockReclaimResult(
   result: TopodStaleLockReclaimResult,
   json: boolean
 ): void {
-  if (json) {
-    console.log(JSON.stringify(result))
-    return
-  }
-  ;(result.status === 'reclaimed' ? console.log : console.error)(result.message)
+  const output = json ? JSON.stringify(result) : result.message
+  ;(json || result.status === 'reclaimed' ? console.log : console.error)(output)
 }
 
 export async function runTopodStaleLockReclaimCommandAndExit(argv: string[]): Promise<never> {

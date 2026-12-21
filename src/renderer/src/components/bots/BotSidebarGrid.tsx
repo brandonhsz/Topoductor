@@ -18,16 +18,18 @@ import {
 } from '../../../../shared/bots/bot-collapsed-preview'
 import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
 import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { botGroupMemberBots } from '../../../../shared/bots/bot-sidebar-entries'
+import { botGroupMemberBots } from '../../../../shared/bots/bot-group-roster'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { BotAvatar } from './BotAvatar'
 import { BotGroupFaces } from './BotGroupFaces'
 import { openBotFromSidebar } from './BotRow'
 import { BotRowContextMenuContent } from './BotRowContextMenu'
-import { BotPreviewPip } from './bot-preview-indicators'
+import { BotPreviewWorkingRing } from './bot-preview-indicators'
 import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
 import type { useBotPreviewFacts } from './BotCollapsedPreview'
+import { appStoreActions } from '@/store/actions'
+import { useBotGroupDelete } from './use-bot-group-delete'
 
 type Fact = ReturnType<typeof useBotPreviewFacts>[number]
 
@@ -61,29 +63,51 @@ function UnreadDot(): React.JSX.Element {
   )
 }
 
+// Only states worth reading get a caption, so idle tiles stay one line.
+function BotTileStatus({
+  signal,
+  t
+}: {
+  signal: BotPreviewSignal
+  t: Translate
+}): React.JSX.Element | null {
+  if (signal !== 'attention' && signal !== 'working') {
+    return null
+  }
+  return (
+    <span
+      aria-hidden
+      className={cn(
+        '-mt-1 w-full truncate text-center text-3xs',
+        signal === 'attention' ? 'text-agent-question-text' : 'text-worktree-sidebar-foreground/60'
+      )}
+    >
+      {signal === 'attention'
+        ? t('sidebar.cardSlot.needsYou', 'Needs you')
+        : t('sidebar.cardSlot.working', 'Working')}
+    </span>
+  )
+}
+
 /** The Bots section as a grid of faces: more bots at a glance, each tile opening like its row. */
 export function BotSidebarGrid({
-  entries,
-  facts,
+  list: { arranged: entries, facts },
   bots,
-  activeWorkspaceId,
-  activeGroupId,
+  active: { workspaceId: activeWorkspaceId, groupId: activeGroupId },
   onOpenBot,
-  onRenameBot,
-  onManageMembers,
-  onDeleteGroup
+  onRenameInList,
+  onManageMembers
 }: {
-  entries: readonly BotSidebarGridEntry[]
-  facts: readonly Fact[]
+  list: { arranged: readonly BotSidebarGridEntry[]; facts: readonly Fact[] }
   bots: readonly Bot[]
-  activeWorkspaceId: string | null
-  activeGroupId: string | null | undefined
+  active: { workspaceId: string | null; groupId: string | null | undefined }
   onOpenBot: () => void
-  onRenameBot: (entryKey: string) => void
+  /** Rename edits inline on the list row, so the grid switches back to the list first. */
+  onRenameInList: (entryKey: string) => void
   onManageMembers: (group: BotGroup) => void
-  onDeleteGroup: (group: BotGroup) => void
 }): React.JSX.Element {
   const t = useTranslate()
+  const onDeleteGroup = useBotGroupDelete()
   const factByKey = new Map(facts.map((fact) => [botSidebarEntryKey(fact.bot), fact]))
   return (
     <div
@@ -126,7 +150,10 @@ export function BotSidebarGrid({
                   {t('bots.groups.manageMembersMenu', 'Manage members…')}
                 </ContextMenuItem>
                 <ContextMenuSeparator />
-                <ContextMenuItem variant="destructive" onSelect={() => onDeleteGroup(entry.group)}>
+                <ContextMenuItem
+                  variant="destructive"
+                  onSelect={() => void onDeleteGroup(entry.group)}
+                >
                   <Trash2 className="size-3.5" />
                   {t('bots.groups.deleteGroupMenu', 'Delete group…')}
                 </ContextMenuItem>
@@ -153,12 +180,14 @@ export function BotSidebarGrid({
                   className={cn(
                     'relative size-10 shrink-0 rounded-full',
                     signal === 'attention' &&
-                      'ring-2 ring-status-warning-text ring-offset-2 ring-offset-worktree-sidebar',
+                      'ring-2 ring-agent-question ring-offset-2 ring-offset-worktree-sidebar',
+                    signal === 'working' &&
+                      'ring-2 ring-agent-working/80 ring-offset-2 ring-offset-worktree-sidebar',
                     entry.bot.paused && 'opacity-50'
                   )}
                 >
                   <BotAvatar bot={entry.bot} className="size-10 rounded-full text-sm" />
-                  <BotPreviewPip signal={signal} />
+                  {signal === 'working' ? <BotPreviewWorkingRing /> : null}
                 </span>
                 <span
                   className={cn(
@@ -168,13 +197,17 @@ export function BotSidebarGrid({
                 >
                   {entry.bot.name}
                 </span>
+                <BotTileStatus signal={signal} t={t} />
                 {isUnread ? <UnreadDot /> : null}
               </button>
             </ContextMenuTrigger>
             <BotRowContextMenuContent
               bot={entry.bot}
               home={entry.home}
-              onRename={() => onRenameBot(entry.id)}
+              onRename={() => {
+                appStoreActions.setBotSidebarView({ layout: 'list' })
+                onRenameInList(entry.id)
+              }}
             />
           </ContextMenu>
         )

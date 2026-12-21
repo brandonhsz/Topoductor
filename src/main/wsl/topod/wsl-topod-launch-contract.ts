@@ -11,6 +11,7 @@ import type { TopodUpdateIntent } from '../../managed-server/lifecycle/topod-man
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import type { readWslTopodIncumbent } from './wsl-topod-incumbent'
+import type { TopodLaunchBlockedError } from '../../managed-server/activation/topod-launch-blocked'
 
 export type WslTopodLaunch =
   | {
@@ -35,7 +36,12 @@ export type WslTopodLaunch =
       /** Set when `fullVersion` is the incumbent because the update must wait. */
       deferredUpdate?: WslHostDeferredUpdate
     }
-  | ({ outcome: 'deferred'; distro: string } & WslHostDeferredUpdate)
+  | ({
+      outcome: 'deferred'
+      distro: string
+      /** The incumbent could not start because the slot guard refused it; the deferral follows from that. */
+      launchBlocked?: TopodLaunchBlockedError
+    } & WslHostDeferredUpdate)
 
 export type WslTopodDeployOptions = {
   /** The WSL environment's id; keys host-scoped state (wake dedupe). Defaults per distro. */

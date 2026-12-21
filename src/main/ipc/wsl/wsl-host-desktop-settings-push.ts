@@ -1,6 +1,7 @@
 /** Desktop state a WSL host is given: the selected agent accounts, chat naming, and the permission choice at Add. */
 import type { WslHostAddResult } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
+import { projectWslHostChatNamingPush } from '../../../shared/settings/host-chat-naming-settings'
 import type { Store } from '../../persistence/loading-store/store'
 import { pushWslTopodHostAccountEnv } from '../../wsl/topod/wsl-topod-host-account-push'
 import { pushWslTopodHostChatAutoName } from '../../wsl/topod/wsl-topod-host-chat-naming-push'
@@ -103,7 +104,8 @@ export function pushHostChatAutoName(
       const settings = store.getSettings()
       return {
         nativeChatAutoName: settings.nativeChatAutoName !== false,
-        antigravityChatNaming: settings.antigravityChatNaming === true
+        antigravityChatNaming: settings.antigravityChatNaming === true,
+        chatNaming: projectWslHostChatNamingPush(settings)
       }
     }
   )

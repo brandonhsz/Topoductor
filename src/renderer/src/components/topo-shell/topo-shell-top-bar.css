@@ -1,0 +1,54 @@
+/* Topo shell top bar (TopoShellTopBar): one full-width row above the shell frame that owns the window chrome. */
+
+.topo-shell-top-bar {
+  background-color: var(--shell-frame);
+  -webkit-app-region: drag;
+  user-select: none;
+}
+
+.app-layout[data-linux-tiling-window-mode] .topo-shell-top-bar {
+  -webkit-app-region: no-drag;
+}
+
+/* The bar owns the traffic lights, window controls and left controls, so nothing below reserves room for them. */
+[data-topo-top-bar] ~ .app-shell-frame {
+  --window-controls-width: 0px;
+  --window-controls-leading-width: 0px;
+  --window-controls-height: 0px;
+  --collapsed-sidebar-header-width: 0px;
+}
+
+/* The card now starts below a header instead of the window edge, so it closes with a top hairline. */
+[data-topo-top-bar]
+  ~ .app-shell-frame[data-shell-card]
+  [data-workspace-shell-content]:not([data-shell-card-settings]) {
+  border-top: 1px solid var(--sidebar-border);
+}
+
+/* The helmet lamp (topo-shell-depth.css) starts in the bar and continues into the frame without a seam. */
+:root:not(:is([data-window-material], [data-theme-background], [data-reduce-effects]))
+  .topo-shell-top-bar {
+  background-image: radial-gradient(
+    44rem 24rem at 0 0,
+    color-mix(in srgb, var(--primary) 7%, transparent),
+    transparent 70%
+  );
+}
+
+:root:not(:is([data-window-material], [data-theme-background], [data-reduce-effects]))
+  [data-topo-top-bar]
+  ~ .app-shell-frame[data-shell-card] {
+  background-position: 0 calc(-1 * var(--app-header-height));
+  background-repeat: no-repeat;
+}
+
+/* Window material and theme backgrounds show through the frame; the bar matches it. */
+:root:is([data-window-material], [data-theme-background]) .topo-shell-top-bar {
+  background-color: transparent;
+}
+
+@media (forced-colors: active) {
+  .topo-shell-top-bar {
+    background-image: none;
+  }
+}

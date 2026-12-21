@@ -32,9 +32,10 @@ export type RuntimeDesktopSurface = {
     title: string
     body: string
     sound?: DesktopNotificationSound
-    /** The chat a click opens, as on phones; other targets only bring Topo forward. */
+    /** What a click opens, as on phones: a chat, or with `botId` that bot's item or home. */
     worktreeId?: string
     paneKey?: string
+    botId?: string
     /** What a click opens; absent opens nothing beyond the app. */
     target?: { worktreeId: string; paneKey?: string; surface?: 'terminal' | 'agent-session' }
   }): boolean
@@ -58,6 +59,12 @@ export type RuntimeDesktopSurface = {
   readScreenState?(): 'active' | 'idle' | 'locked'
   /** Calls `listener` when this machine's screen locks, until the returned stop runs. */
   onScreenLocked?(listener: () => void): () => void
+  /** The open window's id for a window-ownership key (`main` or a secondary window's); absent on Node hosts. */
+  windowIdOfKey?(windowKey: string): number | null
+  /** True when `windowId`'s renderer is already accepting browser tab IPC requests. */
+  isBrowserTabsReady?(windowId: number): boolean
+  /** Resolves once `windowId`'s renderer accepts browser tab IPC requests (or false if closed or timed out). */
+  whenBrowserTabsReady?(windowId: number, timeoutMs: number): Promise<boolean>
   /** The window's renderer id, which browser page retention records as a page's creator. */
   rendererIdOfWindow?(windowId: number): number | null
   /** Whether the window holding this renderer is shown; absent on Node hosts, which have no resource view. */

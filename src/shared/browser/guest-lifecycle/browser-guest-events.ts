@@ -130,3 +130,10 @@ export type BrowserTargetUrlChangedEvent = {
   screenX: number
   screenY: number
 }
+
+export type BrowserOpenLinkInTopoTabEvent = {
+  browserPageId: string
+  url: string
+  activate?: boolean
+  referrerToken?: string
+}

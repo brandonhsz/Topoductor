@@ -7,7 +7,7 @@ import Animated, {
   withTiming
 } from 'react-native-reanimated'
 import { pressFeedbackStyle } from '../../components/controls/press-feedback'
-import { NavBarBadge } from '../../components/nav-bar/NavBarButton'
+import { CountBadge } from '../../components/feedback/CountBadge'
 import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useReduceMotion } from '../../platform/accessibility/use-reduced-motion'
 import { spacing, type } from '../../theme/mobile-theme'
@@ -75,7 +75,8 @@ function TabButton(props: {
   const colors = useMobileColors()
   const styles = useThemedStyles(stylesSheet)
   const Icon = props.icon
-  const tint = props.selected ? colors.textPrimary : colors.textMuted
+  // The shown tab takes the accent, as the desktop's App Rail marks its current section.
+  const tint = props.selected ? colors.accent : colors.textMuted
   return (
     <Pressable
       accessibilityRole="tab"
@@ -92,7 +93,10 @@ function TabButton(props: {
         <Icon size={24} color={tint} active={props.selected} />
         <TabBadge count={props.badge} />
       </View>
-      <Text style={[styles.label, { color: tint }]} numberOfLines={1}>
+      <Text
+        style={[styles.label, props.selected && styles.labelSelected, { color: tint }]}
+        numberOfLines={1}
+      >
         {props.label}
       </Text>
     </Pressable>
@@ -137,9 +141,8 @@ function TabBadge({ count }: { count: number }) {
   }))
   return (
     <Animated.View style={[styles.badgeAnchor, style]} pointerEvents="none">
-      <NavBarBadge
+      <CountBadge
         count={shown ? count : lastCount}
-        color={colors.agentQuestion}
         ringColor={colors.bgBase}
         style={styles.badge}
       />
@@ -165,6 +168,7 @@ const stylesSheet = themedStyleSheet((colors) => ({
   },
   icon: { width: 30, height: 26, alignItems: 'center', justifyContent: 'center' },
   label: type.tabLabel,
+  labelSelected: { fontWeight: '600' },
   // Over the glyph's top-right shoulder, with room past the 30 pt icon box so "99+" never wraps.
   badgeAnchor: {
     position: 'absolute',

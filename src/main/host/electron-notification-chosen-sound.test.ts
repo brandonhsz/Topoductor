@@ -2,8 +2,12 @@ import { expect, it, vi } from 'vitest'
 import type { DesktopNotificationSound } from '../runtime/construction/runtime-desktop-surface'
 import type { NotificationAuthorizationStatus } from '../ipc/notifications/notification-authorization-status'
 
-const { focusedFullWindow } = vi.hoisted(() => ({
-  focusedFullWindow: vi.fn()
+const { focusedFullWindow, windowsAllowsTopoToastSound } = vi.hoisted(() => ({
+  focusedFullWindow: vi.fn(),
+  windowsAllowsTopoToastSound: vi.fn<() => boolean>(() => true)
+}))
+vi.mock('../notifications/windows-app-notification-setting', () => ({
+  windowsAllowsTopoToastSound
 }))
 vi.mock('../window/app-window-registry', () => ({ focusedFullWindow }))
 
@@ -27,8 +31,8 @@ function rendererFor(window: Window) {
   }
 }
 
-// Only an authorized macOS banner with a live window is muted for the window to play the sound;
-// every other case keeps the OS tone so the owner never gets a silent banner by accident.
+// `none` mutes everywhere; otherwise only an authorized macOS or Windows banner with a live window is
+// muted for the window to play the sound, so the owner never gets a silent banner by accident.
 it.each<
   [DesktopNotificationSound | undefined, NodeJS.Platform, Authorization, Window, boolean, boolean]
 >([
@@ -41,11 +45,16 @@ it.each<
   [bong, 'darwin', 'authorized', 'none', false, false],
   [bong, 'darwin', 'authorized', 'loading', false, false],
   [bong, 'darwin', 'authorized', 'crashed', false, false],
-  [bong, 'win32', 'authorized', 'ready', false, false],
+  [bong, 'win32', null, 'ready', true, true],
+  [bong, 'win32', null, 'none', false, false],
+  [system, 'win32', null, 'ready', false, false],
+  [none, 'win32', null, 'none', true, false],
   [bong, 'linux', 'authorized', 'ready', false, false],
   [system, 'darwin', 'authorized', 'ready', false, false],
   [undefined, 'darwin', 'authorized', 'ready', false, false],
-  [none, 'darwin', 'authorized', 'ready', true, false]
+  [none, 'darwin', 'authorized', 'ready', true, false],
+  [none, 'win32', 'authorized', 'ready', true, false],
+  [none, 'linux', 'authorized', 'ready', true, false]
 ])(
   '%o on %s, authorization %s, window %s -> silent %s, plays %s',
   async (sound, platform, authorization, window, silent, plays) => {
@@ -61,3 +70,18 @@ it.each<
     expect({ silent: result.silent, plays: result.play !== undefined }).toEqual({ silent, plays })
   }
 )
+
+it.each([
+  ['Windows mutes Topo', () => false],
+  [
+    'the Windows setting cannot be read',
+    () => {
+      throw new Error('RegOpenKeyExW failed with status 5')
+    }
+  ]
+])('keeps the OS tone on Windows when %s', async (_case, read) => {
+  focusedFullWindow.mockReturnValue({ window: { webContents: rendererFor('ready') } })
+  windowsAllowsTopoToastSound.mockImplementationOnce(read)
+
+  expect(await resolveChosenNotificationSound(bong, 'win32')).toEqual({ silent: false })
+})

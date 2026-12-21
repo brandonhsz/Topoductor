@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { BookOpen, Check, CircleUserRound, Files, Info, Smartphone } from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
+import { BookOpen, CircleUserRound, Files, Info, Smartphone } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover'
 import { useTopoProfileAuthStatusRefresh } from '@/components/topo-profiles/use-topo-profile-auth-status-refresh'
@@ -43,7 +42,7 @@ export function accountStatusCopy(
   if (state === 'local') {
     return t(
       'auto.components.settings.topoAccount.signedOut',
-      'Sign in to extend Topo with cloud features, including Artifacts and Topo Relay.'
+      'Sign in to use Artifacts, Topo Relay and other cloud features.'
     )
   }
   return t('auto.components.settings.topoAccount.checking', 'Checking account status…')
@@ -71,15 +70,13 @@ function AccountBenefit({
   )
 }
 
-/** A Topo account's row: who it is, Connected, its status line, then the row's actions. */
+/** A Topo account's row: who it is, its status line, then the row's actions. */
 export function TopoAccountHeader({
   name,
-  connected,
   line,
   children
 }: {
   name: string | undefined
-  connected: boolean
   line: string
   children: React.ReactNode
 }): React.JSX.Element {
@@ -90,17 +87,9 @@ export function TopoAccountHeader({
         <CircleUserRound className="size-5" />
       </div>
       <div className="min-w-0 grow basis-48 space-y-1">
-        <div className="flex flex-wrap items-center gap-2">
-          <p className="text-sm font-medium">
-            {name?.trim() || t('auto.components.settings.topoAccount.account', 'Topo account')}
-          </p>
-          {connected ? (
-            <Badge variant="outline" className="text-[11px] text-muted-foreground">
-              <Check />
-              {t('auto.components.settings.topoAccount.connected', 'Connected')}
-            </Badge>
-          ) : null}
-        </div>
+        <p className="text-sm font-medium">
+          {name?.trim() || t('auto.components.settings.topoAccount.account', 'Topo account')}
+        </p>
         <p className="text-xs text-muted-foreground wrap-anywhere">{line}</p>
       </div>
       {children}
@@ -149,7 +138,6 @@ export function TopoAccountSettingsPane(): React.JSX.Element {
       <div className="space-y-6">
         <TopoAccountHeader
           name={authStatus?.cloud?.displayName}
-          connected={connected}
           line={accountStatusCopy(authStatus?.state, authStatus?.cloud?.email, t)}
         >
           {connected ? (
@@ -268,7 +256,7 @@ export function TopoAccountSettingsPane(): React.JSX.Element {
               title={t('auto.components.settings.topoAccount.skillsTitle', 'Skill sharing')}
               description={t(
                 'auto.components.settings.topoAccount.skillsDescription',
-                'Share one skill or a whole set behind an unlisted link, and install them on any machine you use.'
+                'Share skills through an unlisted link and install them on other devices.'
               )}
             />
           </div>

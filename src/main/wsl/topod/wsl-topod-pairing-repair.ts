@@ -16,6 +16,12 @@ import { notifyManagedTopodPairingRepaired } from '../../managed-server/lifecycl
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { type WslTopodHostTransport, createWslTopodHostTransport } from './wsl-topod-host-transport'
 import type { WslTopodPairingRecovery } from './wsl-topod-pairing-identity'
+import {
+  assertBackgroundStillRunning,
+  assertNoBackgroundStopAtSpawn,
+  isBackgroundFenced,
+  proveBackgroundRunningNow
+} from './wsl-topod-background-stop-fences'
 
 type WslTopodHostAccess = { target: WslTopodHostTarget; connection: WslTopodHostTransport }
 
@@ -38,10 +44,22 @@ export function liveWslTopodPairingRepairDeps(
         distro: (await record(environment.id)).distro,
         label: environment.name
       }
-      return { target, connection: createWslTopodHostTransport({ target }) }
+      // A no-boot connect's repair runs after its deploy, under its still-held stop fence (E9). A
+      // terminate nothing has reported yet leaves no note or mark, so each wsl.exe (a loop's too)
+      // first proves the distro runs: a live loop's answer, else a running list.
+      const connection = createWslTopodHostTransport({ target })
+      if (isBackgroundFenced(target.distro)) {
+        connection.gateSpawns(
+          () => assertNoBackgroundStopAtSpawn(target.distro),
+          (requestedAt) => proveBackgroundRunningNow(target.distro, requestedAt)
+        )
+      }
+      return { target, connection }
     },
     readReadiness: async (access) => {
       try {
+        // A dial the terminate killed may precede this repair: a background one re-proves first.
+        await assertBackgroundStillRunning(access.target.distro)
         return await readActiveManagedTopodReadiness(access)
       } finally {
         access.connection.dispose()

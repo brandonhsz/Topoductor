@@ -44,9 +44,19 @@ export function startTopodBrowserProvider(options: TopodBrowserProviderOptions):
             const engine = (commands ??= provider.factory(host))
             return explainMissingEngineTab(host, () => callBrowserCommand(engine, name, args))
           }
+          const getDefaultProfile = () =>
+            engineAvailable() && provider?.getEngineDefaultProfileId
+              ? provider.getEngineDefaultProfileId()
+              : Promise.resolve(null)
           return (
-            topodClientPageCommand(host, property, forward, engineAvailable, engineCanStream) ??
-            ((...args: unknown[]) => forward(args))
+            topodClientPageCommand(
+              host,
+              property,
+              forward,
+              engineAvailable,
+              engineCanStream,
+              getDefaultProfile
+            ) ?? ((...args: unknown[]) => forward(args))
           )
         }
       })

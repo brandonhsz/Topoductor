@@ -86,6 +86,9 @@ export type DeviceEntry = {
   // A phone's desktop installation (the one relaying it, or whose terminal minted its offer), whose
   // current account claim names its messages; a shared parent row's last claim may be another's.
   originClientInstanceId?: string
+  // Another device signed in to this host's own Topo account, admitted with no pairing step: Topo
+  // Cloud names its machine and key (account-device-admission.ts). Reached over Relay like a phone.
+  accountDevice?: { machineId: string }
 }
 
 export type PendingOfferOptions = {
@@ -111,6 +114,11 @@ export type DeviceKeyLookup =
 // Never-scanned QR tokens are not paired devices.
 export function isPairedMobileDevice(device: DeviceEntry): boolean {
   return device.scope === 'mobile' && device.lastSeenAt > 0
+}
+
+// Never-scanned offers and same-computer pairings are not remote clients (#74772).
+export function isPairedRemoteClientDevice(device: DeviceEntry): boolean {
+  return device.lastSeenAt > 0 && device.pairingReach !== 'this-computer'
 }
 
 // Hide a mobile bearer anchor once one or more persistent mobile key forks replace it.

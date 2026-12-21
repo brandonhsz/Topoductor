@@ -9,6 +9,7 @@ import { getClaudeManagedHookPlan } from './claude-managed-hook-events'
 import {
   applyManagedHooks,
   CLAUDE_HOOK_SETTINGS,
+  getWindowsManagedLifecycleHook as launcher,
   OPENCLAUDE_HOOK_SETTINGS,
   removeManagedHooks,
   type ClaudeCompatibleHookSettings
@@ -50,7 +51,7 @@ describe('Windows Claude-compatible hook ownership', () => {
       const hookFor = (eventName: string): HookCommandConfig =>
         getManagedEventHook(eventName, scriptPath, settings, exe ? exePath : null, { execForm })
       const install = (config: HooksConfig): HooksConfig =>
-        applyManagedHooks(config, hookFor, scriptFileName, plan, false)
+        applyManagedHooks(config, hookFor, scriptFileName, plan, () => launcher(scriptPath))
       // Topo never writes these invocations of its exe, so they stay with the user.
       const userHooks: HookCommandConfig[] = [
         { type: 'command', command: exePath, args: ['claude', scriptPath, '--log'] },
@@ -77,6 +78,41 @@ describe('Windows Claude-compatible hook ownership', () => {
   )
 })
 
+describe('Windows Claude PermissionRequest answers', () => {
+  beforeEach(() => Object.defineProperty(process, 'platform', { value: 'win32' }))
+  afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
+
+  const agentHooks = 'C:\\Users\\dev\\.topo\\agent-hooks'
+  const exePath = win32.join(agentHooks, 'topo-agent-hook.exe')
+  const scriptPath = win32.join(agentHooks, 'claude-hook.cmd')
+  const hookFor = (eventName: string, exe: string | null = exePath): HookCommandConfig =>
+    getManagedEventHook(eventName, scriptPath, CLAUDE_HOOK_SETTINGS, exe, { execForm: true })
+
+  it('outlasts the hold only for the entry that can wait for an answer', () => {
+    expect(hookFor('PermissionRequest').timeout).toBe(130)
+    expect(hookFor('PermissionRequest', null).timeout).toBe(10)
+    expect(hookFor('PreToolUse').timeout).toBe(10)
+  })
+
+  it('never registers a waiting launcher as async, whose answer Claude would ignore', () => {
+    const optedIn = { hooks: [{ ...hookFor('PermissionRequest'), async: true }] }
+    const install = (config: HooksConfig): HooksConfig =>
+      applyManagedHooks(
+        config,
+        (event) => hookFor(event),
+        'claude-hook.cmd',
+        plan,
+        () => launcher(scriptPath)
+      )
+
+    const installed = install(install({ hooks: { PermissionRequest: [optedIn] } }))
+
+    const hooks = installed.hooks?.PermissionRequest?.flatMap((d) => d.hooks ?? [])
+    expect(hooks).toEqual([expect.objectContaining({ async: true, timeout: 10 })])
+    expect(JSON.stringify(hooks)).not.toContain('topo-agent-hook.exe')
+  })
+})
+
 describe('POSIX Claude-compatible async PermissionRequest ownership', () => {
   beforeEach(() => Object.defineProperty(process, 'platform', { value: 'linux' }))
   afterEach(() => hostPlatform && Object.defineProperty(process, 'platform', hostPlatform))
@@ -95,7 +131,7 @@ describe('POSIX Claude-compatible async PermissionRequest ownership', () => {
           ? getPosixManagedEventHook(eventName, scriptPath)
           : getManagedEventHook(eventName, scriptPath, settings)
       const install = (config: HooksConfig): HooksConfig =>
-        applyManagedHooks(config, hookFor, scriptFileName, plan, true)
+        applyManagedHooks(config, hookFor, scriptFileName, plan, null)
       const userDefinition = {
         hooks: [{ type: 'command' as const, command: '/home/dev/bin/guard.sh' }]
       }

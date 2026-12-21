@@ -10,6 +10,7 @@
 
 #include "connection-owner.h"
 #include "isolated-spawn.h"
+#include "user-consent.h"
 
 #include <functional>
 #include <cstring>
@@ -675,10 +676,17 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   exports.Set("clearStdHandleInheritance", Napi::Function::New(env, ClearStdHandleInheritance));
   exports.Set("spawnDetachedIsolated", Napi::Function::New(env, SpawnDetachedIsolated));
   exports.Set("tcpClientOwnerAsync", Napi::Function::New(env, TcpClientOwnerAsync));
+  // Only its presence matters: builds without it reject IPv6 hosts above, so they get rebuilt.
+  exports.Set("tcpClientOwnerReadsIpv6", Napi::Function::New(env, [](const Napi::CallbackInfo& info) {
+    return Napi::Boolean::New(info.Env(), true);
+  }));
   exports.Set("isolatedSpawnBreaksAwayFromJob",
               Napi::Function::New(env, IsolatedSpawnBreaksAwayFromJob));
   exports.Set("dpapiUnprotectData", Napi::Function::New(env, DpapiUnprotectData));
   exports.Set("dpapiProtectData", Napi::Function::New(env, DpapiProtectData));
+  exports.Set("userConsentAvailabilityAsync",
+              Napi::Function::New(env, UserConsentAvailabilityAsync));
+  exports.Set("requestUserConsentAsync", Napi::Function::New(env, RequestUserConsentAsync));
   return exports;
 }
 

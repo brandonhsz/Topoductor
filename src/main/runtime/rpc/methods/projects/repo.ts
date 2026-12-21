@@ -1,4 +1,4 @@
-import { REPO_CLONE_CANCEL_METHODS } from './repo-clone-cancel-methods'
+import { REPO_CLONE_AND_GITHUB_LISTING_METHODS } from './repo-github-listing-methods'
 import { notShared, defineMethod } from '../../core'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
 import { isRepoHidden } from '../../../../../shared/project/catalog/hidden-projects'
@@ -168,7 +168,7 @@ export const REPO_METHODS = [
       )
     })
   }),
-  ...REPO_CLONE_CANCEL_METHODS,
+  ...REPO_CLONE_AND_GITHUB_LISTING_METHODS,
   defineMethod({
     name: 'repo.checkCloneTarget',
     ...notShared('workspace'),
@@ -267,7 +267,9 @@ export const REPO_METHODS = [
     ...notShared('workspace'),
     params: RepoHooksRead,
     handler: async (params, { runtime }) =>
-      runtime.getRepoHooks(params.repo, { createSource: params.createSource })
+      runtime.getRepoHooks(hostQualifiedRepoSelector(params.repo, params.repoHostId), {
+        createSource: params.createSource
+      })
   }),
   defineMethod({
     name: 'repo.hooksCheck',

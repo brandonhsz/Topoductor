@@ -6,6 +6,8 @@ export const CLOUD_CAPABILITY_FLAGS: Readonly<Record<string, boolean>> = {
   // Mints accept and verify the Ed25519 host-key proof (src/connector/connector-host-key-proof.ts).
   'connector.hostKey': true,
   'desktop.bots': true,
+  // Signed-in devices link to each other over Relay (src/account-devices).
+  'account.devices': true,
   // Not served by this cloud yet: artifact sharing, teammate sharing, team admin, billing console,
   // device reporting and self-service account deletion. relay.use follows the relay signing key.
   'relay.use': false,
