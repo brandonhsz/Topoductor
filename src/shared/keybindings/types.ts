@@ -192,7 +192,8 @@ export type KeybindingDefinition = {
   allowShiftOnlyKeybindings?: boolean
   conflictGroup?: string
   conflictGroups?: readonly KeybindingScope[]
-  implicitDefaultYields?: boolean
+  // A user's own binding on the same chord wins over this default; a list limits that to its platforms.
+  implicitDefaultYields?: boolean | readonly NodeJS.Platform[]
 }
 
 export type ModifierToken = 'Mod' | 'Cmd' | 'Ctrl' | 'Alt' | 'Shift'

@@ -1,3 +1,4 @@
+import { implicitDefaultYields } from './definitions-support'
 import type {
   KeybindingActionId,
   KeybindingDefinition,
@@ -176,7 +177,7 @@ export function getEffectiveKeybindingsForDefinition(
   definitions: readonly KeybindingDefinition[] = KEYBINDING_DEFINITIONS
 ): string[] {
   const configured = getConfiguredBindings(definition.id, platform, overrides, definition)
-  if (!definition.implicitDefaultYields || Object.hasOwn(overrides, definition.id)) {
+  if (!implicitDefaultYields(definition, platform) || Object.hasOwn(overrides, definition.id)) {
     return configured
   }
   const cacheable =
