@@ -1,4 +1,4 @@
-import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
+import { Check } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { stepTooltipLabels } from './onboarding-step-copy'
@@ -8,59 +8,64 @@ type OnboardingStepperProps = {
   /** The reachable steps, with each one's index in STEPS. */
   progressSteps: readonly { step: (typeof STEPS)[number]; index: number }[]
   stepIndex: number
-  progressStepIndex: number
   onJump: (stepIndex: number) => void
 }
 
-/** The onboarding progress bars; each one jumps to its step. */
+/** Named onboarding steps: a rail on wide screens, a scrolling row on narrow ones; each jumps to its step. */
 export function OnboardingStepper({
   progressSteps,
   stepIndex,
-  progressStepIndex,
   onJump
 }: OnboardingStepperProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <>
+    <nav
+      aria-label={t('components.onboarding.flow.stepperLabel', 'Onboarding steps')}
+      className="scrollbar-none -mx-1 flex min-w-0 gap-1 overflow-x-auto p-1 md:mx-0 md:flex-col md:gap-0.5 md:overflow-visible md:p-0"
+    >
       {progressSteps.map(({ step, index: realStepIndex }, progressIdx) => {
         const isActive = realStepIndex === stepIndex
         const isDone = realStepIndex < stepIndex
-        const stepTooltipLabel = stepTooltipLabels[step.id].value
+        const label = stepTooltipLabels[step.id].value
         return (
-          <Tooltip key={step.id}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                className={cn(
-                  // Expand the invisible hit area while keeping the stepper bars 4px tall.
-                  'relative h-1 rounded-full outline-none transition-all duration-300 before:absolute before:-inset-y-2 before:-inset-x-1 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card',
-                  isActive
-                    ? 'w-10 bg-foreground'
-                    : isDone
-                      ? 'w-6 bg-muted-foreground/70 hover:bg-foreground/80'
-                      : 'w-6 bg-muted-foreground/25 hover:bg-muted-foreground/45'
-                )}
-                aria-label={t(
-                  'auto.components.onboarding.OnboardingFlow.adaa0aa627',
-                  'Go to onboarding step {{value0}}: {{value1}}',
-                  { value0: progressIdx + 1, value1: stepTooltipLabel }
-                )}
-                aria-current={isActive ? 'step' : undefined}
-                onClick={() => onJump(realStepIndex)}
-              />
-            </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={8} style={{ zIndex: 110 }}>
-              {stepTooltipLabel}
-            </TooltipContent>
-          </Tooltip>
+          <button
+            key={step.id}
+            type="button"
+            className={cn(
+              'flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left text-[13px] outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring md:px-2.5 md:py-2',
+              isActive
+                ? 'bg-card font-semibold text-foreground shadow-xs ring-1 ring-border'
+                : isDone
+                  ? 'text-foreground hover:bg-accent hover:text-accent-foreground'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+            )}
+            aria-label={t(
+              'auto.components.onboarding.OnboardingFlow.adaa0aa627',
+              'Go to onboarding step {{value0}}: {{value1}}',
+              { value0: progressIdx + 1, value1: label }
+            )}
+            aria-current={isActive ? 'step' : undefined}
+            onClick={() => onJump(realStepIndex)}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'flex size-5 shrink-0 items-center justify-center rounded-full border text-3xs font-semibold',
+                isActive
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : isDone
+                    ? 'border-transparent bg-primary/15 text-primary'
+                    : 'border-muted-foreground/40'
+              )}
+            >
+              {isDone ? <Check className="size-3" strokeWidth={3} /> : progressIdx + 1}
+            </span>
+            <span aria-hidden className={cn('whitespace-nowrap', !isActive && 'hidden md:inline')}>
+              {label}
+            </span>
+          </button>
         )
       })}
-      <span className="ml-3 text-xs font-medium text-muted-foreground">
-        {t('auto.components.onboarding.OnboardingFlow.stepOfTotal', '{{current}} of {{total}}', {
-          current: progressStepIndex + 1,
-          total: progressSteps.length
-        })}
-      </span>
-    </>
+    </nav>
   )
 }

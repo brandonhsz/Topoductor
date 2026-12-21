@@ -18622,8 +18622,7 @@
           "f396db9f20": "讓這裡有家的感覺",
           "198b148b3c": "選擇預設代理程式",
           "windowsTerminalTitle": "設定 Windows 終端機預設值",
-          "windowsTerminalSubtitle": "為新窗格選擇預設 Shell，以及終端機中右鍵按一下的行為。",
-          "stepOfTotal": "{{current}} / {{total}}"
+          "windowsTerminalSubtitle": "為新窗格選擇預設 Shell，以及終端機中右鍵按一下的行為。"
         },
         "OnboardingFooter": {
           "ba58547306": "返回",

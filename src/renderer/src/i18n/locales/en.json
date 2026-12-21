@@ -19196,8 +19196,7 @@
           "f396db9f20": "Make it feel like home",
           "198b148b3c": "Pick your default agent",
           "windowsTerminalTitle": "Set Windows terminal defaults",
-          "windowsTerminalSubtitle": "Choose the DEFAULT Shell for new panes and how right-click behaves in the terminal.",
-          "stepOfTotal": "{{current}} of {{total}}"
+          "windowsTerminalSubtitle": "Choose the DEFAULT Shell for new panes and how right-click behaves in the terminal."
         },
         "OnboardingFooter": {
           "ba58547306": "Back",
@@ -23629,7 +23628,9 @@
         },
         "agentChat": {
           "subtitleShort": "New agents start with this one. Change it any time in Settings."
-        }
+        },
+        "stepperLabel": "Onboarding steps",
+        "stepEyebrow": "Step {{current}} of {{total}}"
       },
       "skipConfirmation": {
         "skip": "Skip",
@@ -23667,6 +23668,20 @@
           "browseIssues": "Browse GitHub issues and pull requests in the Tasks view without leaving Topo",
           "reviewStatus": "See issue state, review status, and CI checks on every worktree",
           "managePullRequests": "Read, comment on, and merge pull requests without leaving Topo"
+        },
+        "github": {
+          "installCopied": "Copied the gh install command.",
+          "installing": "Installing gh",
+          "copyInstallCommand": "Copy gh install command",
+          "installDocs": "Open GitHub CLI install guide",
+          "installTitle": "Install GitHub CLI",
+          "installAriaLabel": "GitHub CLI install command",
+          "installWindowsDescription": "Press Enter to install gh with winget. Topo re-checks GitHub when it finishes.",
+          "installWslDescription": "Press Enter to install gh inside WSL. It may ask for your sudo password; Topo re-checks GitHub when it finishes.",
+          "installUnixDescription": "Press Enter to install gh with Homebrew or your package manager. It may ask for your password; Topo re-checks GitHub when it finishes.",
+          "runsInWindows": "Runs with winget",
+          "runsInWsl": "Runs inside WSL",
+          "runsInUnix": "Runs with Homebrew or your package manager"
         }
       },
       "yoloPermissions": {
