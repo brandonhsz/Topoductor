@@ -49,6 +49,14 @@ function isZodIsolatedEagerLeaf(normalizedId: string): boolean {
   return normalizedId.endsWith('/src/shared/text/prose-url-boundary.ts')
 }
 
+// The bots-db worker's brain search plans queries with these; in the scanner chunk they cost it 400 KB it never runs.
+function isBrainSearchLeaf(normalizedId: string): boolean {
+  return (
+    normalizedId.endsWith('/src/main/ai-vault-search/query/session-search-query-planner.ts') ||
+    normalizedId.endsWith('/src/main/ai-vault-search/storage/session-search-identifier-split.ts')
+  )
+}
+
 // Desktop startup static closures (incl. restored agent-session RPCs): a `-desktop` half never requires its worker-only half.
 function isDesktopStartupStatic(id: string, sets: MainChunkGraphSets): boolean {
   return (
@@ -114,7 +122,10 @@ export function classifyMainBuildModule(
   if (sets.sessionScannerIds.has(id) && sets.daemonIds.has(id)) {
     return `${UNPACKED_CHUNK_PREFIX}daemon-scanner-shared`
   }
-  if (sets.sessionScannerIds.has(id) && sets.zodFreeWorkerIds.has(id)) {
+  if (
+    sets.sessionScannerIds.has(id) &&
+    (sets.zodFreeWorkerIds.has(id) || isBrainSearchLeaf(normalizedId))
+  ) {
     return `${UNPACKED_CHUNK_PREFIX}scanner-zodfree-shared`
   }
   if (sets.sessionScannerIds.has(id)) {
