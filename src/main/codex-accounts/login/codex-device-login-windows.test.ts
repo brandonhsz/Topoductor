@@ -9,7 +9,7 @@ vi.mock('../../wsl/execution/wsl-runner', () => ({
 }))
 
 import { runCodexLoginSession } from './codex-login-session'
-import type { CodexLoginChild, CodexLoginSpawnRequest } from './codex-login-types'
+import type { CodexLoginSpawnRequest } from './codex-login-types'
 
 const PROMPT =
   'Open this link\n   https://auth.openai.com/codex/device\n\nEnter this one-time code (expires)\n   ABCD-12345\n\n'
@@ -37,7 +37,7 @@ async function deviceLogin(home: string) {
         child.stdout.emit('data', Buffer.from(PROMPT))
         child.emit('close', 0)
       })
-      return child as unknown as CodexLoginChild
+      return child
     },
     killProcessTree: () => {},
     setCancel: () => {},
