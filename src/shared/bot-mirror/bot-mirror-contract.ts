@@ -133,7 +133,11 @@ export const BotMirrorMetaSchema = lazyZodSchema(() =>
   z.object({
     mirrorId: z.uuid(),
     hosts: z.array(BotMirrorHostSchema).min(1).max(BOT_MIRROR_MAX_HOSTS),
-    takeoverAfterMs: z.number().int().min(BOT_MIRROR_MIN_TAKEOVER_MS).max(BOT_MIRROR_MAX_TAKEOVER_MS),
+    takeoverAfterMs: z
+      .number()
+      .int()
+      .min(BOT_MIRROR_MIN_TAKEOVER_MS)
+      .max(BOT_MIRROR_MAX_TAKEOVER_MS),
     holderMachineId: MachineId
   })
 )
@@ -149,7 +153,10 @@ export const BotMirrorOfferParams = lazyZodSchema(() =>
   })
 )
 export type BotMirrorOffer = z.infer<typeof BotMirrorOfferParams>
-export type BotMirrorOfferAnswer = { botId: string; need: string[]; contentHash: string | null }
+export const BotMirrorOfferAnswerSchema = lazyZodSchema(() =>
+  z.object({ botId: z.string(), need: z.array(z.string()), contentHash: z.string().nullable() })
+)
+export type BotMirrorOfferAnswer = z.infer<typeof BotMirrorOfferAnswerSchema>
 
 export const BotMirrorFileParams = lazyZodSchema(() =>
   z.object({
@@ -174,7 +181,10 @@ export const BotMirrorShareParams = lazyZodSchema(() =>
   z.object({
     botId: z.string().min(1),
     /** The other hosts, by account machine id, in takeover order. */
-    hosts: z.array(MachineId).min(1).max(BOT_MIRROR_MAX_HOSTS - 1),
+    hosts: z
+      .array(MachineId)
+      .min(1)
+      .max(BOT_MIRROR_MAX_HOSTS - 1),
     takeoverAfterMs: z
       .number()
       .int()

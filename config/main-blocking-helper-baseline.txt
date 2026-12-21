@@ -90,7 +90,11 @@
 2 src/main/backend/backend-wsl-startup.ts # one-shot backend core startup: main's WSL steps (UNC conversion, move recovery), run here when main skips its foundation
 11 src/main/backend/core-runtime-activation.ts
 2 src/main/backend/core-runtime.ts
+1 src/main/bot-mirror/bot-mirror-install.ts # startup wiring: connectorAccountCloudCall's profile-index existsSync per cloud call, as other Topo Cloud callers
+1 src/main/bot-mirror/bot-mirror-records.ts # per record change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
+1 src/main/bot-mirror/bot-mirror-service.ts # setBotTurnHold reads the saved shared-bot list once per process
 1 src/main/bots/bot-access-request-watch.ts
+1 src/main/bots/bot-controller.ts # botsWithTurnHolds reads the saved shared-bot list once per process
 1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
 1 src/main/bots/bot-items-linked-worker-prints.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
 3 src/main/bots/bot-items-linked-worker-states.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
@@ -106,6 +110,7 @@
 4 src/main/bots/bot-tools-removal.ts
 4 src/main/bots/bot-tools-sign-in.ts
 1 src/main/bots/bot-tools-snapshot.ts # moved from bot-tools-file.ts with the snapshot read of the credential store
+2 src/main/bots/bot-turn-gate.ts # loadSavedHolds runs once per process, before any shared bot can run
 1 src/main/bots/shared-with-me/shared-bot-host-store.ts # per pairing or held-message change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/bots/sharing/bot-share-client.ts
 1 src/main/bots/sharing/bot-share-picks-store.ts

@@ -4,7 +4,8 @@ import { open } from 'node:fs/promises'
 import {
   CODE_HANDOFF_CHUNK_BYTES,
   CODE_HANDOFF_METHODS,
-  type CodeHandoffBegun,
+  CodeHandoffBegunSchema,
+  CodeHandoffReceivedSchema,
   type CodeHandoffReceived
 } from '../../shared/code-handoff/code-handoff-contract'
 import {
@@ -29,10 +30,12 @@ export async function sendSnapshot(
   snapshot: WorktreeSnapshot,
   label: string
 ): Promise<CodeHandoffReceived & { sentBytes: number }> {
-  const { uploadId, known } = (await call(CODE_HANDOFF_METHODS.begin, {
-    repo,
-    candidates: await listSnapshotHistory(snapshot)
-  })) as CodeHandoffBegun
+  const { uploadId, known } = CodeHandoffBegunSchema.parse(
+    await call(CODE_HANDOFF_METHODS.begin, {
+      repo,
+      candidates: await listSnapshotHistory(snapshot)
+    })
+  )
   const sentBytes =
     known === snapshot.commit
       ? 0
@@ -40,11 +43,13 @@ export async function sendSnapshot(
           await uploadBundle(call, uploadId, bundle)
           return bundle.size
         })
-  const received = (await call(
-    CODE_HANDOFF_METHODS.commit,
-    { uploadId, commit: snapshot.commit, label },
-    COMMIT_TIMEOUT_MS
-  )) as CodeHandoffReceived
+  const received = CodeHandoffReceivedSchema.parse(
+    await call(
+      CODE_HANDOFF_METHODS.commit,
+      { uploadId, commit: snapshot.commit, label },
+      COMMIT_TIMEOUT_MS
+    )
+  )
   return { ...received, sentBytes }
 }
 
@@ -56,7 +61,7 @@ async function uploadBundle(
   const file = await open(bundle.path, 'r')
   try {
     const buffer = Buffer.alloc(CODE_HANDOFF_CHUNK_BYTES)
-    for (let offset = 0; offset < bundle.size; ) {
+    for (let offset = 0; offset < bundle.size;) {
       const { bytesRead } = await file.read(buffer, 0, buffer.length, offset)
       if (bytesRead === 0) {
         throw new CodeSnapshotError('code_changed', 'The code to send changed while it was read.')

@@ -178,7 +178,12 @@ describe('the turn of a bot on several hosts', () => {
     await mac.keeper.tick()
     await windows.keeper.tick()
     expect(windows.hold()).toBe('elsewhere')
-    expect(windows.events).toEqual(['resumed:checking', 'stop:offline', 'stop:taken', 'taken-by:mac'])
+    expect(windows.events).toEqual([
+      'resumed:checking',
+      'stop:offline',
+      'stop:taken',
+      'taken-by:mac'
+    ])
     expect(windows.records.get(MIRROR)).toMatchObject({ turn: null, holderMachineId: 'mac' })
   })
 

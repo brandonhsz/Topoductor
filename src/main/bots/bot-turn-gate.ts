@@ -2,7 +2,9 @@
 // paused, which every automation, mail and connector path already respects.
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { z } from 'zod'
 import type { Bot } from '../../shared/bot-types'
+import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { getProfileUserDataPath } from '../topo-profiles/profile-storage-paths'
 
 export type BotTurnHold = 'checking' | 'elsewhere' | 'offline' | 'handing-over'
@@ -11,16 +13,19 @@ const holds = new Map<string, BotTurnHold>()
 let version = 0
 let loaded = false
 
+const SavedSchema = lazyZodSchema(() =>
+  z.object({ bots: z.array(z.object({ botId: z.string() })) })
+)
+
 /** Before anything asks the cloud, every shared bot starts held: another host may have its turn. */
 function loadSavedHolds(): void {
   loaded = true
   try {
-    const saved: unknown = JSON.parse(
-      readFileSync(join(getProfileUserDataPath(), 'bot-mirrors.json'), 'utf8')
+    const saved = SavedSchema.parse(
+      JSON.parse(readFileSync(join(getProfileUserDataPath(), 'bot-mirrors.json'), 'utf8'))
     )
-    const bots = (saved as { bots?: { botId?: unknown }[] }).bots ?? []
-    for (const { botId } of bots) {
-      if (typeof botId === 'string' && !holds.has(botId)) {
+    for (const { botId } of saved.bots) {
+      if (!holds.has(botId)) {
         holds.set(botId, 'checking')
       }
     }

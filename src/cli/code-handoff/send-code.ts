@@ -28,7 +28,9 @@ type SentCode = CodeHandoffReceived & {
 }
 
 function asClientError(error: unknown): never {
-  throw error instanceof CodeSnapshotError ? new RuntimeClientError(error.code, error.message) : error
+  throw error instanceof CodeSnapshotError
+    ? new RuntimeClientError(error.code, error.message)
+    : error
 }
 
 async function assertServerReceivesCode(server: RuntimeClient, name: string): Promise<void> {

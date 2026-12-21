@@ -56,11 +56,7 @@ export type BotTurnsCloud = {
     turn: number,
     to: string | null
   ): Promise<AccountCloudCallResult<null>>
-  leave(
-    machineId: string,
-    mirrorId: string,
-    turn: number
-  ): Promise<AccountCloudCallResult<null>>
+  leave(machineId: string, mirrorId: string, turn: number): Promise<AccountCloudCallResult<null>>
 }
 
 const CALL_TIMEOUT_MS = 15_000

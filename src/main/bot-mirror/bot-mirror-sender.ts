@@ -5,7 +5,7 @@ import type { Bot } from '../../shared/bot-types'
 import {
   BOT_MIRROR_CHUNK_BYTES,
   BOT_MIRROR_METHODS,
-  type BotMirrorOfferAnswer
+  BotMirrorOfferAnswerSchema
 } from '../../shared/bot-mirror/bot-mirror-contract'
 import type { WorktreeSnapshot } from '../code-handoff/worktree-snapshot'
 import { buildBotMirrorCopy, type BotMirrorActivity, type BotMirrorCopy } from './bot-mirror-copy'
@@ -108,23 +108,25 @@ export class BotMirrorSender {
     if (this.sent.get(key) === copy.contentHash) {
       return
     }
-    const answer = (await this.deps.call(
-      machineId,
-      BOT_MIRROR_METHODS.offer,
-      {
-        meta: {
-          mirrorId: record.mirrorId,
-          hosts: record.hosts,
-          takeoverAfterMs: record.takeoverAfterMs,
-          holderMachineId: self
+    const answer = BotMirrorOfferAnswerSchema.parse(
+      await this.deps.call(
+        machineId,
+        BOT_MIRROR_METHODS.offer,
+        {
+          meta: {
+            mirrorId: record.mirrorId,
+            hosts: record.hosts,
+            takeoverAfterMs: record.takeoverAfterMs,
+            holderMachineId: self
+          },
+          settings: copy.settings,
+          revision: record.revision,
+          contentHash: copy.contentHash,
+          files: copy.files
         },
-        settings: copy.settings,
-        revision: record.revision,
-        contentHash: copy.contentHash,
-        files: copy.files
-      },
-      OFFER_TIMEOUT_MS
-    )) as BotMirrorOfferAnswer
+        OFFER_TIMEOUT_MS
+      )
+    )
     for (const path of answer.need) {
       await this.sendFile(record.mirrorId, machineId, path, copy.sourceOf(path))
     }
@@ -154,7 +156,7 @@ export class BotMirrorSender {
 
   private async sendFile(mirrorId: string, machineId: string, path: string, source: string) {
     const bytes = await readFile(source)
-    for (let offset = 0; offset === 0 || offset < bytes.length; ) {
+    for (let offset = 0; offset === 0 || offset < bytes.length;) {
       const end = Math.min(bytes.length, offset + BOT_MIRROR_CHUNK_BYTES)
       await this.deps.call(machineId, BOT_MIRROR_METHODS.file, {
         mirrorId,

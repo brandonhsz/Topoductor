@@ -3,7 +3,13 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { Bot } from '../../shared/bot-types'
-import { BOT_MIRROR_METHODS } from '../../shared/bot-mirror/bot-mirror-contract'
+import {
+  BOT_MIRROR_METHODS,
+  BotMirrorFileParams,
+  BotMirrorOfferParams,
+  BotMirrorSettleParams
+} from '../../shared/bot-mirror/bot-mirror-contract'
+import { BotSchema } from '../../shared/bots/bot-record-schemas'
 import { BotMirrorReceiver } from './bot-mirror-receiver'
 import { BotMirrorRecords, type BotMirrorRecord } from './bot-mirror-records'
 import { BotMirrorSender } from './bot-mirror-sender'
@@ -17,16 +23,21 @@ beforeEach(() => {
 afterEach(() => rmSync(root, { recursive: true, force: true }))
 
 function bot(id: string, name: string): Bot {
-  return {
+  return BotSchema.parse({
     id,
     name,
+    hostId: 'local',
+    members: [],
+    slack: null,
+    createdAt: 1,
+    updatedAt: 1,
     agent: 'claude',
     avatar: null,
     paused: false,
     notifications: { needsPermission: true, taskComplete: true, couldNotFinish: true },
     folder: id,
     folderWorkspaceId: id
-  } as unknown as Bot
+  })
 }
 
 function write(path: string, text: string) {
@@ -73,7 +84,7 @@ function setup() {
       },
       update: async (botId, updates) => {
         const index = macBots.findIndex((entry) => entry.id === botId)
-        macBots[index] = { ...macBots[index]!, ...updates } as Bot
+        macBots[index] = BotSchema.parse({ ...macBots[index]!, ...updates })
         return macBots[index]!
       },
       endFirstRun: async () => {}
@@ -101,10 +112,15 @@ function setup() {
     code: async () => [],
     call: vi.fn(async (_machineId: string, method: string, params: unknown) => {
       calls.push(method)
-      const p = params as never
-      if (method === BOT_MIRROR_METHODS.offer) return receiver.offer(p)
-      if (method === BOT_MIRROR_METHODS.file) return receiver.file(p)
-      if (method === BOT_MIRROR_METHODS.settle) return receiver.settle(p)
+      if (method === BOT_MIRROR_METHODS.offer) {
+        return receiver.offer(BotMirrorOfferParams.parse(params))
+      }
+      if (method === BOT_MIRROR_METHODS.file) {
+        return receiver.file(BotMirrorFileParams.parse(params))
+      }
+      if (method === BOT_MIRROR_METHODS.settle) {
+        return receiver.settle(BotMirrorSettleParams.parse(params))
+      }
       throw new Error(`unexpected ${method}`)
     }),
     sendCode: async () => {}
@@ -148,7 +164,11 @@ describe('a bot copied to its other host', () => {
       working: true,
       items: [{ number: 3, title: 'Publish Ruta' }]
     })
-    expect(t.macRecords.get(MIRROR)).toMatchObject({ turn: null, revision: 1, holderMachineId: 'windows' })
+    expect(t.macRecords.get(MIRROR)).toMatchObject({
+      turn: null,
+      revision: 1,
+      holderMachineId: 'windows'
+    })
   })
 
   it('sends nothing when nothing changed, and only the changed file when one did', async () => {
@@ -157,7 +177,10 @@ describe('a bot copied to its other host', () => {
     t.calls.length = 0
     expect((await t.refresh()).revision).toBe(1)
     expect(t.calls).toEqual([])
-    writeFileSync(join(t.windowsHome, 'MEMORY.md'), '- 2026-12-21 the app is Ruta\n- ships Friday\n')
+    writeFileSync(
+      join(t.windowsHome, 'MEMORY.md'),
+      '- 2026-12-21 the app is Ruta\n- ships Friday\n'
+    )
     expect((await t.refresh()).revision).toBe(2)
     expect(t.calls).toEqual([
       BOT_MIRROR_METHODS.offer,
@@ -189,18 +212,25 @@ describe('a bot copied to its other host', () => {
   it('never writes outside the copied names, nor a file it did not ask for', async () => {
     const t = setup()
     await t.refresh()
-    await t.receiver.offer({
-      meta: {
-        mirrorId: MIRROR,
-        hosts: [{ machineId: 'mac', label: 'Mac mini' }],
-        takeoverAfterMs: 300_000,
-        holderMachineId: 'windows'
-      },
-      settings: { name: 'Pingo', agent: 'claude', avatar: null, notifications: t.macBots[0]!.notifications },
-      revision: 9,
-      contentHash: 'a'.repeat(64),
-      files: [{ path: 'AGENTS.md', sha256: 'b'.repeat(64), size: 3 }]
-    } as never)
+    await t.receiver.offer(
+      BotMirrorOfferParams.parse({
+        meta: {
+          mirrorId: MIRROR,
+          hosts: [{ machineId: 'mac', label: 'Mac mini' }],
+          takeoverAfterMs: 300_000,
+          holderMachineId: 'windows'
+        },
+        settings: {
+          name: 'Pingo',
+          agent: 'claude',
+          avatar: null,
+          notifications: t.macBots[0]!.notifications
+        },
+        revision: 9,
+        contentHash: 'a'.repeat(64),
+        files: [{ path: 'AGENTS.md', sha256: 'b'.repeat(64), size: 3 }]
+      })
+    )
     await expect(
       t.receiver.file({ mirrorId: MIRROR, path: 'AGENTS.md', offset: 0, contentBase64: 'eHh4' })
     ).rejects.toThrow('bot_mirror_not_asked')
@@ -210,23 +240,35 @@ describe('a bot copied to its other host', () => {
     const t = setup()
     await t.refresh()
     writeFileSync(join(t.windowsHome, 'SOUL.md'), '# Pingo\nBuilds apps and games.\n')
-    const offer = await t.receiver.offer({
-      meta: {
-        mirrorId: MIRROR,
-        hosts: [
-          { machineId: 'windows', label: 'Windows PC' },
-          { machineId: 'mac', label: 'Mac mini' }
-        ],
-        takeoverAfterMs: 300_000,
-        holderMachineId: 'windows'
-      },
-      settings: { name: 'Pingo', agent: 'claude', avatar: null, notifications: t.macBots[0]!.notifications },
-      revision: 5,
-      contentHash: 'c'.repeat(64),
-      files: [{ path: 'SOUL.md', sha256: 'd'.repeat(64), size: 40 }]
-    } as never)
+    const offer = await t.receiver.offer(
+      BotMirrorOfferParams.parse({
+        meta: {
+          mirrorId: MIRROR,
+          hosts: [
+            { machineId: 'windows', label: 'Windows PC' },
+            { machineId: 'mac', label: 'Mac mini' }
+          ],
+          takeoverAfterMs: 300_000,
+          holderMachineId: 'windows'
+        },
+        settings: {
+          name: 'Pingo',
+          agent: 'claude',
+          avatar: null,
+          notifications: t.macBots[0]!.notifications
+        },
+        revision: 5,
+        contentHash: 'c'.repeat(64),
+        files: [{ path: 'SOUL.md', sha256: 'd'.repeat(64), size: 40 }]
+      })
+    )
     expect(offer.need).toEqual(['SOUL.md'])
-    await t.receiver.file({ mirrorId: MIRROR, path: 'SOUL.md', offset: 0, contentBase64: 'IyBQaW5nbw==' })
+    await t.receiver.file({
+      mirrorId: MIRROR,
+      path: 'SOUL.md',
+      offset: 0,
+      contentBase64: 'IyBQaW5nbw=='
+    })
     await expect(
       t.receiver.settle({ mirrorId: MIRROR, revision: 5, contentHash: 'c'.repeat(64) })
     ).rejects.toThrow('bot_mirror_incomplete')

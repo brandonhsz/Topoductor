@@ -14,7 +14,8 @@ import { durableWriteTempPath, writeFileDurable } from '../filesystem/durable-fi
 
 const SKIPPED_FOLDERS = new Set(['.git', 'node_modules', '.DS_Store'])
 
-export const sha256 = (bytes: Uint8Array): string => createHash('sha256').update(bytes).digest('hex')
+export const sha256 = (bytes: Uint8Array): string =>
+  createHash('sha256').update(bytes).digest('hex')
 
 async function plainFile(path: string): Promise<{ size: number } | null> {
   const info = await lstat(path).catch(() => null)
@@ -77,8 +78,8 @@ export async function describeFiles(
 export function isCopiedHomePath(path: string): boolean {
   const [first, ...rest] = path.split('/')
   return (
-    (rest.length === 0 && (BOT_MIRROR_HOME_FILES as readonly string[]).includes(first ?? '')) ||
-    (rest.length > 0 && (BOT_MIRROR_HOME_FOLDERS as readonly string[]).includes(first ?? ''))
+    (rest.length === 0 && BOT_MIRROR_HOME_FILES.some((name) => name === first)) ||
+    (rest.length > 0 && BOT_MIRROR_HOME_FOLDERS.some((name) => name === first))
   )
 }
 

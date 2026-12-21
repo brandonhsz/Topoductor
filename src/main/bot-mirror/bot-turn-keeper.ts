@@ -168,10 +168,7 @@ export class BotTurnKeeper {
   }
 
   private async keep(record: BotMirrorRecord, bot: BotTurnAnswer, askedAt: number): Promise<void> {
-    this.safeUntil.set(
-      record.mirrorId,
-      askedAt + bot.takeoverAfterMs - BOT_TURN_STOP_MARGIN_MS
-    )
+    this.safeUntil.set(record.mirrorId, askedAt + bot.takeoverAfterMs - BOT_TURN_STOP_MARGIN_MS)
     const before = this.holds.get(record.mirrorId) ?? null
     if (before === 'handing-over' && bot.offeredTo !== null) {
       return

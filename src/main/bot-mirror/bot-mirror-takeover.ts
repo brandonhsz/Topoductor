@@ -68,7 +68,11 @@ export function takeoverMessage(input: {
 
 /** Where a returning host keeps its unsynced work: a branch named after it, never over the other's. */
 export function unsyncedBranchName(hostLabel: string, branch: string, now: Date): string {
-  const host = hostLabel.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'host'
+  const host =
+    hostLabel
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'host'
   const day = now.toISOString().slice(0, 10)
   const name = branch.replace(/[^A-Za-z0-9/_.-]+/g, '-').replace(/^[-/.]+/, '') || 'work'
   return `${host}/sin-sincronizar/${day}/${name}`

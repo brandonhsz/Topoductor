@@ -30,7 +30,8 @@ function useBannerText(view: BotMirrorView): string {
         'bots.mirror.offline',
         'Stopped here: no connection to Topo Cloud, so another computer may have the turn.'
       )
-    default:
+    case 'checking':
+    case 'working':
       return t('bots.mirror.checking', 'Checking which computer has the turn…')
   }
 }

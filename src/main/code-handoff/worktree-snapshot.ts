@@ -65,10 +65,7 @@ export async function snapshotWorktree(cwd: string): Promise<WorktreeSnapshot> {
     await git(root, ['rev-parse', '--verify', '--quiet', 'HEAD'], { allowFailure: true })
   ).trim()
   if (!head) {
-    throw new CodeSnapshotError(
-      'no_commits',
-      'This project has no commits yet; commit once first.'
-    )
+    throw new CodeSnapshotError('no_commits', 'This project has no commits yet; commit once first.')
   }
   if (await git(root, ['ls-files', '--unmerged'])) {
     throw new CodeSnapshotError(

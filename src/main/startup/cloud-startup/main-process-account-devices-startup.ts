@@ -26,28 +26,34 @@ export function startMainProcessAccountDevices(
     import('../../ipc/runtime-environments/runtime-environments'),
     import('../../bot-mirror/bot-mirror-install')
   ])
-    .then(([{ installAccountDevices }, { invalidateRuntimeEnvironmentTransport }, { installBotMirror }]) => {
-      if (accountDevices || state.isQuitting) {
-        return
-      }
-      accountDevices = installAccountDevices({
-        kind,
-        rpcServer: runtimeRpc,
-        machineName: () => runtime.readMachineName(),
-        profileUserDataPath: getProfileUserDataPath(),
-        environmentsUserDataPath: () => app.getPath('userData'),
-        store,
-        invalidateTransport: invalidateRuntimeEnvironmentTransport
-      })
-      if (accountDevices) {
-        botMirror = installBotMirror({
-          runtime,
-          devices: accountDevices,
+    .then(
+      ([
+        { installAccountDevices },
+        { invalidateRuntimeEnvironmentTransport },
+        { installBotMirror }
+      ]) => {
+        if (accountDevices || state.isQuitting) {
+          return
+        }
+        accountDevices = installAccountDevices({
+          kind,
+          rpcServer: runtimeRpc,
+          machineName: () => runtime.readMachineName(),
           profileUserDataPath: getProfileUserDataPath(),
-          machineName: () => runtime.readMachineName()
+          environmentsUserDataPath: () => app.getPath('userData'),
+          store,
+          invalidateTransport: invalidateRuntimeEnvironmentTransport
         })
+        if (accountDevices) {
+          botMirror = installBotMirror({
+            runtime,
+            devices: accountDevices,
+            profileUserDataPath: getProfileUserDataPath(),
+            machineName: () => runtime.readMachineName()
+          })
+        }
       }
-    })
+    )
     .catch((error: unknown) => {
       console.warn('[account-devices] startup unavailable:', error)
     })

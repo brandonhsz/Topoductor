@@ -43,8 +43,7 @@ function asHttpFailure(error: unknown): HttpFailure | null {
 
 export function accountCloudCaller(deps: AccountCloudDeps) {
   const httpError =
-    deps.httpError ??
-    ((statusCode, errorCode) => new AccountCloudHttpError(statusCode, errorCode))
+    deps.httpError ?? ((statusCode, errorCode) => new AccountCloudHttpError(statusCode, errorCode))
   const post = async (
     path: string,
     accessToken: string,

@@ -19,6 +19,7 @@ import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { botTurns } from '../bots/bot-automation-sessions'
 import { receivedRef } from '../code-handoff/received-code'
 import { snapshotWorktree } from '../code-handoff/worktree-snapshot'
+import type { BotMirrorActivity } from './bot-mirror-copy'
 import type { BotMirrorCode } from './bot-mirror-sender'
 
 export type BotMirrorWorkCode = BotMirrorCode & {
@@ -137,4 +138,30 @@ export async function readBotCode(
     })
   }
   return found
+}
+
+/** What the bot is doing now, for the copy its other hosts keep. */
+export async function readBotActivity(
+  runtime: TopoRuntimeService,
+  bot: Bot,
+  code: readonly BotMirrorWorkCode[]
+): Promise<BotMirrorActivity> {
+  const [{ chat, lastAsk }, items] = await Promise.all([
+    readHomeChat(bot).catch(() => ({ chat: null, lastAsk: null })),
+    readOpenItems(runtime, bot).catch(() => [])
+  ])
+  return {
+    chat,
+    lastAsk,
+    working: botWorking(runtime, bot),
+    items,
+    work: code.map((work) => ({
+      name: work.name,
+      repo: work.repo,
+      branch: work.branch,
+      commit: work.snapshot.commit,
+      uncommitted: work.snapshot.uncommitted.slice(0, 200),
+      receivedRef: work.ref
+    }))
+  }
 }

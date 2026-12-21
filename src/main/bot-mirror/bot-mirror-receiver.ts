@@ -59,7 +59,10 @@ export class BotMirrorReceiver {
 
   private targetOf(bot: Bot, mirrorId: string, path: string): string {
     return path.startsWith(`${BOT_MIRROR_STATE_FOLDER}/`)
-      ? join(this.stateFolder(mirrorId), ...path.slice(BOT_MIRROR_STATE_FOLDER.length + 1).split('/'))
+      ? join(
+          this.stateFolder(mirrorId),
+          ...path.slice(BOT_MIRROR_STATE_FOLDER.length + 1).split('/')
+        )
       : join(this.deps.botHome(bot), ...path.split('/'))
   }
 
@@ -194,4 +197,3 @@ export class BotMirrorReceiver {
     return this.deps.bots.update(record.botId, { paused: true })
   }
 }
-
