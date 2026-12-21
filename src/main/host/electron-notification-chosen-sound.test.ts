@@ -31,8 +31,8 @@ function rendererFor(window: Window) {
   }
 }
 
-// Only an authorized macOS or Windows banner with a live window is muted for the window to play the sound;
-// every other case keeps the OS tone so the owner never gets a silent banner by accident.
+// `none` mutes everywhere; otherwise only an authorized macOS or Windows banner with a live window is
+// muted for the window to play the sound, so the owner never gets a silent banner by accident.
 it.each<
   [DesktopNotificationSound | undefined, NodeJS.Platform, Authorization, Window, boolean, boolean]
 >([
@@ -49,11 +49,12 @@ it.each<
   [bong, 'win32', null, 'none', false, false],
   [system, 'win32', null, 'ready', false, false],
   [none, 'win32', null, 'none', true, false],
-  [none, 'linux', null, 'ready', false, false],
   [bong, 'linux', 'authorized', 'ready', false, false],
   [system, 'darwin', 'authorized', 'ready', false, false],
   [undefined, 'darwin', 'authorized', 'ready', false, false],
-  [none, 'darwin', 'authorized', 'ready', true, false]
+  [none, 'darwin', 'authorized', 'ready', true, false],
+  [none, 'win32', 'authorized', 'ready', true, false],
+  [none, 'linux', 'authorized', 'ready', true, false]
 ])(
   '%o on %s, authorization %s, window %s -> silent %s, plays %s',
   async (sound, platform, authorization, window, silent, plays) => {

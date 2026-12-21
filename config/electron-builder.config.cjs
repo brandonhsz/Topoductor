@@ -87,6 +87,12 @@ const {
   finalizePackagedRipgrep
 } = require('./bundled-ripgrep-resources.cjs')
 const {
+  BUNDLED_BUN_AOT_MAC_SIGN_IGNORE,
+  assertBundledBunAotRuntimeReady,
+  stageBundledBunAotRuntime,
+  verifyBundledBunAotRuntimeSmoke
+} = require('./bundled-bun-aot-runtime.cjs')
+const {
   verifyPackagedWindowsNodePty
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-node-pty-job-ownership.cjs')
 const {
@@ -375,6 +381,7 @@ module.exports = {
     '!**/.vscode/*',
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
+    '!out/desktop-bun-aot{,/**/*}',
     '!out/topod{,/**/*}',
     // Never in app.asar: the template ships via topodTemplateExtraResource; prebuilds are build inputs.
     '!out/topod-*{,/**/*}',
@@ -536,6 +543,10 @@ module.exports = {
     assertNotDarkBuild([join(__dirname, '..', 'out', 'main'), mobileWebBundleDir, topodTemplateDir])
     assertPackagedNativeVariantsInstalled(context.electronPlatformName, context.arch)
     assertBundledRipgrepInstalled()
+    assertBundledBunAotRuntimeReady(
+      context.electronPlatformName,
+      normalizeElectronArchitecture(context.arch)
+    )
     assertProcessHostOutputBuilt()
     assertTopodTemplateBuilt()
     assertMobileWebBundleBuilt(mobileWebBundleDir)
@@ -740,6 +751,13 @@ module.exports = {
       }
     }
     assertNoWindowsExecutablesInRuntimeNodeModules(resourcesDir, context.electronPlatformName)
+    const packagedArch = normalizeElectronArchitecture(context.arch)
+    // Stage before Linux glibc floor so bundled topo-runtime is held to the same arch and Ubuntu 20.04 floor.
+    const bundledBunAotPath = stageBundledBunAotRuntime({
+      resourcesDir,
+      platform: context.electronPlatformName,
+      arch: packagedArch
+    })
     // Gate native glibc floor after pruning foreign CPU variants; GLIBC_2.34 once broke Ubuntu 20.04 startup (#9902).
     let appImageNodeRuntime = null
     if (context.electronPlatformName === 'linux') {
@@ -758,6 +776,25 @@ module.exports = {
     const archEnumByNodeArch = { ia32: 0, x64: 1, armv7l: 2, arm64: 3 }
     const hostArchEnum = archEnumByNodeArch[process.arch]
     const canExecuteTargetArch = context.arch === hostArchEnum || context.arch === 4
+    if (context.electronPlatformName === 'darwin' && bundledBunAotPath) {
+      await signMacStandaloneHelper(
+        bundledBunAotPath,
+        'bun aot runtime',
+        context.packager,
+        resolve(__dirname, '../resources/build/entitlements.mac.plist')
+      )
+    }
+    const isUnsignedLocalVersionOverride =
+      Boolean(localBuildVersion) && !process.env.TOPO_WINDOWS_SIGNING_PROVIDER
+    verifyBundledBunAotRuntimeSmoke(bundledBunAotPath, {
+      platform: context.electronPlatformName,
+      arch: packagedArch,
+      canExecuteTargetArch,
+      expectedVersion: context.packager.appInfo.version,
+      allowedEmbeddedVersions: isUnsignedLocalVersionOverride
+        ? [context.packager.appInfo.version, rootPackageVersion]
+        : [context.packager.appInfo.version]
+    })
     if (context.electronPlatformName === 'win32') {
       verifyPackagedWindowsNodePty(resourcesDir, context.arch, { canExecuteTargetArch })
       verifyPackagedWindowsAgentHook(resourcesDir, context.arch)
@@ -907,7 +944,6 @@ module.exports = {
       )
       await packageMacTerminalHost(join(resourcesDir, '..', '..'), context)
     }
-    const packagedArch = normalizeElectronArchitecture(context.arch)
     verifyPackagedRustTerminalHostBoots(resourcesDir, {
       platform: context.electronPlatformName,
       arch: packagedArch,
@@ -1011,6 +1047,7 @@ module.exports = {
       : {}),
     signIgnore: [
       ...bundledRipgrepMacSignIgnore,
+      ...BUNDLED_BUN_AOT_MAC_SIGN_IGNORE,
       ...topodTemplateMacSignIgnore,
       // afterPack signs it before the topod template hashes it.
       '/Contents/Resources/agent-browser-darwin-[^/]+$',

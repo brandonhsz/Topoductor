@@ -10,19 +10,19 @@ const OS_TONE: ChosenNotificationSound = { silent: false }
 
 /**
  * As for agent alerts, macOS and Windows mute the banner and the window plays the chosen sound; a
- * Focus that may silence Topo mutes that sound too. Linux keeps the OS tone: its per-app and DND
- * muting can't be read.
+ * Focus that may silence Topo mutes that sound too. Linux keeps the OS tone for a chosen sound (its
+ * per-app and DND muting can't be read); `none` is muted everywhere.
  */
 export function resolveChosenNotificationSound(
   sound: DesktopNotificationSound | undefined,
   platform: NodeJS.Platform = process.platform,
   readAuthorization: typeof readNotificationAuthorizationStatus = readNotificationAuthorizationStatus
 ): ChosenNotificationSound | Promise<ChosenNotificationSound> {
+  if (sound?.id === 'none') {
+    return { silent: true }
+  }
   if (!sound || (platform !== 'darwin' && platform !== 'win32') || sound.id === 'system') {
     return OS_TONE
-  }
-  if (sound.id === 'none') {
-    return { silent: true }
   }
   if (platform === 'win32') {
     return windowsLetsTopoSound() ? playInTrustedRenderer(sound) : OS_TONE

@@ -41,6 +41,7 @@ import { BotsRevealProvider } from './bots-sidebar-reveal-context'
 import { SidebarBotsEmptyState } from './SidebarBotsEmptyState'
 import { BotSidebarVirtualRows } from './BotSidebarVirtualRows'
 import { BotSidebarGrid } from './BotSidebarGrid'
+import { botSidebarDragScope } from './bot-sidebar-drag-scope'
 import { useBotSidebarReorder } from './use-bot-sidebar-reorder'
 import { useBotSidebarSelection } from './use-bot-sidebar-selection'
 import { BotWindowOfflineStrip, BotWindowUnresolvedBotRow } from './BotWindowOfflineRows'
@@ -126,11 +127,9 @@ export function SidebarBotsSectionContent({
     foldersEnabled
   )
   const { entries, arranged, grouped, rows, facts, layout } = list
-  // Only the saved order can be dragged, as for workspaces; the grid has no drag.
   const gridLayout = useAppStoreKey('botSidebarView', (s) => s.layout === 'grid')
-  const canReorder = list.manual && !searchOpen && !gridLayout
-  const draggable = canReorder || (!searchOpen && !gridLayout && layout.folders.length > 0)
-  const canDragFolders = !searchOpen && !gridLayout && layout.folders.length > 1
+  const dragScope = botSidebarDragScope(list, { searchOpen, gridLayout })
+  const { canReorder, draggable, canDragFolders } = dragScope
   const review = useReviewFolder(onOpenBot)
   const { selectionForEntry, selectedEntries, clearSelection } = useBotSidebarSelection({
     entries,
@@ -203,6 +202,7 @@ export function SidebarBotsSectionContent({
       enabled={foldersEnabled}
       listRef={listRef}
       layout={layout}
+      manualRootIds={list.manual ? grouped?.rootIds : undefined}
       savedEntries={savedEntries}
       selectionForEntry={selectionForEntry}
       endForReveal={endForReveal}

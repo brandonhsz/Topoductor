@@ -373,6 +373,9 @@
       "botUnavailable": "Bot konnte nicht geladen werden",
       "workspaceRemoved": "Quell-Arbeitsbereich entfernt"
     },
+    "threadsSplit": {
+      "resize": "Höhe des Thread-Bereichs ändern"
+    },
     "cardDisplay": {
       "workspace": "Arbeitsbereich",
       "links": "Links",
@@ -1792,8 +1795,7 @@
         "automation": "Löschen einer Automatisierung",
         "title": "Bestätigungen",
         "running": "Schließen eines laufenden Chats oder Terminals",
-        "chat": "Löschen eines Chats",
-        "forcePush": "Erzwungener Push eines Branches"
+        "chat": "Löschen eines Chats"
       },
       "pages": {
         "folder": "Arbeitsbereichsordner",
@@ -1838,8 +1840,7 @@
           "topoUpdates": "Topo-Updates",
           "aboutTitle": "Info",
           "nest": "verschachteln",
-          "nonTopo": "Nicht-Topo",
-          "force_push": "Push erzwingen"
+          "nonTopo": "Nicht-Topo"
         }
       },
       "cli": {
@@ -3351,6 +3352,10 @@
           "bots": "bots",
           "items": "Einträge"
         }
+      },
+      "threadsView": {
+        "title": "Thread-Ansicht",
+        "description": "Agentengespräche aus allen Arbeitsbereichen in der Seitenleiste anzeigen."
       }
     },
     "recoverServer": {
@@ -4999,7 +5004,6 @@
         "ba8e329d92": "Markierung „Angesehen“ aufheben",
         "3f79ffc8b7": "Die PR-Details öffnen, um die aktuellen Prüfer anzuzeigen.",
         "5c1c973855": "Prüfer entfernen",
-        "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
         "timeline": {
           "someone": "jemand",
           "activity": "Aktivität",
@@ -5111,7 +5115,6 @@
         "3a051b8ade": "Arbeitselement",
         "32f8bef818": "Keine Protokollausgabe.",
         "4168eb2c51": "Erledigen",
-        "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
         "gitlabActionFailed": "Die GitLab-Aktion ist fehlgeschlagen.",
         "approvalsRemainingOfRequired_one": "Noch {{count}} Genehmigung ausstehend, {{required}} erforderlich",
         "approvalsRemainingOfRequired_other": "Noch {{count}} Genehmigungen ausstehend, {{required}} erforderlich",
@@ -5142,8 +5145,7 @@
         "fa132c8aed": "Der Kommentar konnte nicht hinzugefügt werden.",
         "ea21952aa3": "Das Jira-Issue konnte nicht aktualisiert werden.",
         "666cfdd835": "Unbekannt",
-        "ef21405c6d": "Jira-Issue",
-        "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden."
+        "ef21405c6d": "Jira-Issue"
       },
       "Landing": {
         "f9eaa9e12d": "Projekt hinzufügen",
@@ -5265,7 +5267,6 @@
         "39883467f4": "Linear-Issue",
         "fda549766e": "Mit {{value0}} kommentieren",
         "d71cd3003e": "+ Person zuweisen",
-        "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
         "openAttachedWorkspace": "Mit dem Issue verknüpften Arbeitsbereich öffnen",
         "openWorkspace": "Arbeitsbereich öffnen",
         "moreWorkspaceActions": "Weitere Aktionen für den Issue-Arbeitsbereich",
@@ -5491,7 +5492,6 @@
         "19628e058d": "Der Review-Kommentar konnte nicht hinzugefügt werden.",
         "56ec6eafb7": "Die PR-Details öffnen, um die aktuellen Prüfer anzuzeigen.",
         "7f964a365a": "Prüfer entfernen",
-        "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
         "checkActionRequiredHint": "Erfordert eine manuelle Aktion auf GitHub (z. B. die Genehmigung der Ausführung), um das Mergen zu ermöglichen.",
         "6b1d5ee3e4": "Für diesen Check sind keine eingebetteten Details verfügbar.",
         "e04c027d98": "Die Check-Details konnten nicht geladen werden.",
@@ -6203,7 +6203,6 @@
                 "463d030ae4": "Löschen",
                 "8564f58542": "Bearbeiten",
                 "5f104bf855": "Noch keine Kommentare.",
-                "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
                 "editCommentLabel": "Kommentar bearbeiten"
               },
               "LabelsEditor": {
@@ -20281,7 +20280,6 @@
             "2b3ce6d394": "Abbrechen",
             "e05063cfc1": "Zeile {{value0}}",
             "c845170b3b": "Zeilen {{value0}}-{{value1}}",
-            "commentTooLarge": "Der Kommentar ist zu groß, um ihn sicher zu senden.",
             "f6c449191e": "Notiz für die KI hinzufügen",
             "5fa4bfebaa": "Notiz hinzufügen",
             "5e9b3d0c2e": "Wird hinzugefügt…"
@@ -25784,7 +25782,9 @@
             "save": "Speichern"
           },
           "saveFailed": "Die KI-Nachbearbeitung konnte nicht gespeichert werden.",
-          "noAgent": "Kein Agent kann die KI-Nachbearbeitung ausführen. Unten einen auswählen.",
+          "noAgent": "Wähle unten einen verfügbaren Agenten aus.",
+          "defaultUnavailable": "Der Standardagent ist nicht verfügbar. Deine Auswahl bleibt unverändert.",
+          "missingCommand": "Gib einen eigenen Befehl ein oder wähle einen anderen Agenten aus.",
           "title": "Nachbearbeitung",
           "label": "KI-Nachbearbeitung",
           "description": "Text, niemals Audio, an {{agent}} senden, um Zeichensetzung, Zahlen und gesprochene Korrekturen zu berichtigen.",
@@ -27247,6 +27247,8 @@
       },
       "enableSourceControlAi": "KI für die Quellcodeverwaltung unter Einstellungen -> Git aktivieren.",
       "chooseBaseBranch": "Vor dem Generieren einen Basis-Branch auswählen.",
+      "savedDraftRepo": "Der frühere Entwurf wurde für dieses Repository gespeichert.",
+      "savedDraftGlobal": "Der frühere Entwurf wurde als globaler Standard gespeichert.",
       "savedCommitRecipeRepo": "Rezept für Commit-Nachrichten für dieses Repository gespeichert.",
       "savedCommitRecipeGlobal": "Rezept für Commit-Nachrichten als globalen Standard gespeichert.",
       "savedReviewRecipeRepo": "Rezept für gehostete Reviews für dieses Repository gespeichert.",
@@ -27365,11 +27367,6 @@
       "failedTitle": "{{count}} erforderliche(s) Secret(s) konnten nicht aufgelöst werden",
       "attentionTitle": "{{count}} erforderliche(s) Secret(s) erfordern Aufmerksamkeit",
       "configure": "Konfigurieren"
-    },
-    "forcePushConfirm": {
-      "title": "Push erzwingen",
-      "description": "Dadurch können Commits anderer auf {{upstream}} überschrieben werden.",
-      "descriptionRemote": "Dadurch können Commits anderer auf dem Remote überschrieben werden."
     }
   },
   "agentsSidebarIntro": {
@@ -29792,7 +29789,8 @@
     },
     "offline": {
       "wslWorktrees": "WSL Git hat diese Workspaces außerhalb eines Windows-Laufwerks erstellt, daher kann Git für Windows sie nicht verwenden: {{paths}}. Du kannst dieses Projekt aus Topo entfernen. Deine Dateien bleiben, wo sie sind.",
-      "projectSplit": "Dieses Projekt enthält auch ein Repository, das nicht auf einem Windows-Laufwerk liegt, daher kann Topo es nicht unter {{drivePath}} öffnen. Du kannst es aus Topo entfernen. Deine Dateien bleiben, wo sie sind.",
+      "projectSplit": "Dieses Projekt enthält auch ein weiteres Repository, das Topo nicht zusammen damit unter {{drivePath}} öffnen kann. Du kannst das Projekt aus Topo entfernen. Deine Dateien bleiben, wo sie sind.",
+      "projectSplitNamed": "Topo kann dieses Projekt nicht vollständig unter {{drivePath}} öffnen. Es enthält auch {{paths}}, das Topo nicht über {{distro}} öffnet. Entferne zuerst das Aufgeführte aus Topo, um den Rest unter {{drivePath}} zu öffnen, oder entferne dieses Projekt. Deine Dateien bleiben, wo sie sind.",
       "mixed": "Einige Ordner dieses Projekts liegen in WSL, nicht auf einem Windows-Laufwerk, daher kann Topo es nicht unter {{drivePath}} öffnen. Du kannst es aus Topo entfernen. Deine Dateien bleiben, wo sie sind.",
       "notDriveMount": "In {{distro}} ist dieser Ordner nicht von {{drivePath}} eingebunden, daher kann Topo ihn dort nicht öffnen. Du kannst ihn aus Topo entfernen. Deine Dateien bleiben, wo sie sind."
     },
@@ -33066,8 +33064,8 @@
       "renameThreadNeedsHostUpdate": "Aktualisiere Topo auf {{host}}, um Threads umzubenennen.",
       "claimWindowFailed": "Diese Gruppe konnte diesem Fenster nicht hinzugefügt werden.",
       "attachmentsHostUnreachable": "{{host}} ist nicht erreichbar. Prüfe, ob der Host online und verbunden ist, und versuche es erneut.",
-      "continuedInNextMessage": "Mit deiner nächsten Nachricht fortgesetzt",
-      "needsTwo": "Erstelle mindestens zwei Bots für eine Gruppe."
+      "needsTwoBots": "Eine Gruppe braucht mindestens zwei Bots.",
+      "continuedInNextMessage": "Mit deiner nächsten Nachricht fortgesetzt"
     },
     "googleSetup": {
       "receipt": {
@@ -35531,7 +35529,55 @@
     "folderLinkUpdateRequired": "Aktualisiere Topo auf diesem Host, um Ordnerprojekte zu verknüpfen."
   },
   "forms": {
+    "commentLeadingWhitespace": "Entferne überflüssige Leerzeichen oder Leerzeilen am Anfang des Kommentars.",
+    "positiveInteger": "Gib eine ganze Zahl größer als null ein.",
     "required": "Dieses Feld ist erforderlich.",
     "port": "Gib einen Port zwischen 1 und 65535 ein."
+  },
+  "threads": {
+    "untitled": "Neuer Thread",
+    "error": "Thread konnte nicht gestartet werden",
+    "reopenError": "Thread konnte nicht erneut geöffnet werden",
+    "new": "Neuer Thread",
+    "title": "Threads",
+    "expand": "Threads ausklappen",
+    "collapse": "Threads einklappen",
+    "reopen": "Thread erneut öffnen",
+    "markDone": "Als erledigt markieren",
+    "delete": "Thread löschen",
+    "deleteTitle": "Thread „{{title}}“ löschen?",
+    "deleteClosed": "Der Thread wird aus der Seitenleiste entfernt. Gespeicherte Sitzungen und Dateien im Arbeitsbereich bleiben erhalten.",
+    "deleteOpen": "Der Bereich wird geschlossen, laufende Agenten werden gestoppt und der Thread wird aus der Seitenleiste entfernt. Gespeicherte Sitzungen und Dateien im Arbeitsbereich bleiben erhalten.",
+    "changed": "Der Thread hat sich geändert. Versuche es erneut.",
+    "stopUnconfirmed": "Der Stopp des Agenten konnte nicht bestätigt werden. Versuche erneut, den Thread zu löschen.",
+    "closeError": "Der Thread konnte nicht geschlossen werden.",
+    "deleteError": "Der Thread konnte nicht gelöscht werden.",
+    "doneError": "Der Thread-Status konnte nicht gespeichert werden.",
+    "closed": "Geschlossen",
+    "open": "Offen",
+    "done": "Erledigt",
+    "location": "Neuer Thread in…",
+    "search": "Arbeitsbereiche suchen…",
+    "noMatch": "Keine passenden Arbeitsbereiche",
+    "home": "Startseite",
+    "currentLabel": "Aktuell",
+    "noResume": "Dieser Terminal-Agent hat kein fortsetzbares Gespräch bereitgestellt.",
+    "findOlder": "Den gesamten Sitzungsverlauf durchsuchen?",
+    "findOlderDescription": "Dieser Thread war nicht in den letzten Ergebnissen. Die Suche in allen Sitzungen auf dem zugehörigen Host kann eine Weile dauern.",
+    "findAll": "Alle Sitzungen durchsuchen",
+    "missing": "Dieses Gespräch ist im Sitzungsverlauf nicht verfügbar.",
+    "unavailable": "Dieser Arbeitsbereich ist nicht verfügbar. Wähle einen anderen aus.",
+    "loading": "Warte, bis die Einstellungen geladen sind, und versuche es erneut.",
+    "host": "Die Startseite ist auf diesem Host nicht verfügbar. Starte den Thread in einem geöffneten Arbeitsbereich.",
+    "homeError": "Die Startseite konnte nicht geöffnet werden.",
+    "noAgent": "Wähle in den Einstellungen einen verfügbaren Standard-Agenten aus, um einen Thread zu starten.",
+    "moved": "Der Host des Arbeitsbereichs hat sich geändert. Versuche es erneut.",
+    "display": "Thread-Anzeige",
+    "projectBadge": "Projektabzeichen",
+    "workspaceName": "Arbeitsbereichsname",
+    "projectName": "Projektname",
+    "agentIcon": "Agentensymbol",
+    "timestamp": "Letzte Aktivität",
+    "status": "Statusanzeige"
   }
 }

@@ -1,5 +1,5 @@
 import type { RepoHookSettings } from '../../workspace-setup/topo-yaml-hook-types'
-export type ProjectGroupCreatedFrom = 'manual' | 'folder-scan' | 'migration'
+export type ProjectGroupCreatedFrom = 'manual' | 'folder-scan' | 'migration' | 'thread-home'
 
 export type ProjectGroup = {
   id: string

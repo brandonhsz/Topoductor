@@ -404,6 +404,9 @@
       "botUnavailable": "Unable to load bot",
       "workspaceRemoved": "Source workspace removed"
     },
+    "threadsSplit": {
+      "resize": "Resize threads"
+    },
     "cardDisplay": {
       "workspace": "Workspace",
       "links": "Links",
@@ -1958,8 +1961,7 @@
         "automation": "Deleting an automation",
         "title": "Confirmations",
         "running": "Closing a running chat or terminal",
-        "chat": "Deleting a chat",
-        "forcePush": "Force pushing a branch"
+        "chat": "Deleting a chat"
       },
       "pages": {
         "folder": "Workspace folder",
@@ -2004,8 +2006,7 @@
           "topoUpdates": "Topo Updates",
           "aboutTitle": "About",
           "nest": "nest",
-          "nonTopo": "non-Topo",
-          "force_push": "force push"
+          "nonTopo": "non-Topo"
         }
       },
       "cli": {
@@ -3482,7 +3483,8 @@
           "downloadTitle": "Downloading Bun AOT runtime",
           "disableDesc": "Topo will switch back to the standard Electron helper runtime on restart.",
           "readyDesc": "Restart Topo to launch background helpers with the compiled Bun AOT runtime.",
-          "downloadDesc": "Fetching the native Bun AOT helper binary for your machine. You can cancel anytime to stay on the standard runtime."
+          "downloadDesc": "Fetching the native Bun AOT helper binary for your machine. You can cancel anytime to stay on the standard runtime.",
+          "pausedTitle": "Bun AOT runtime paused"
         },
         "verifying": "Verifying checksum…",
         "stalled": "Download stalled — no data received for {{seconds}}s.",
@@ -3499,7 +3501,11 @@
           "memory": "memory",
           "performance": "performance",
           "startup": "startup"
-        }
+        },
+        "bundledCopy": "Run background helpers on the bundled native Bun AOT runtime for faster startup and lower memory use. Restart to apply. Turn off to switch back to Electron.",
+        "killSwitched": "Temporarily paused by a remote safety policy. Topo will use the standard Electron runtime.",
+        "disabledAfterFailure": "Automatically paused for this version after a helper startup failure. Toggle on to retry.",
+        "stayOnStandard": "Stay on standard runtime"
       },
       "slackQuestionCards": {
         "title": "Slack question cards for Bots",
@@ -3511,6 +3517,10 @@
           "bots": "bots",
           "items": "items"
         }
+      },
+      "threadsView": {
+        "title": "Threads view",
+        "description": "Show agent conversations across workspaces in the sidebar."
       }
     },
     "recoverServer": {
@@ -5444,7 +5454,6 @@
         "ba8e329d92": "Unmark viewed",
         "3f79ffc8b7": "Open the PR details to view current reviewers.",
         "5c1c973855": "Remove reviewer",
-        "commentTooLarge": "Comment is too large to submit safely.",
         "timeline": {
           "someone": "someone",
           "activity": "Activity",
@@ -5553,7 +5562,6 @@
         "3a051b8ade": "Work item",
         "32f8bef818": "No log output.",
         "4168eb2c51": "Resolve",
-        "commentTooLarge": "Comment is too large to submit safely.",
         "gitlabActionFailed": "GitLab action failed.",
         "approvalsRemainingOfRequired_one": "{{count}} approval remaining of {{required}} required",
         "approvalsRemainingOfRequired_other": "{{count}} approvals remaining of {{required}} required",
@@ -5584,8 +5592,7 @@
         "fa132c8aed": "Failed to add comment.",
         "ea21952aa3": "Failed to update Jira issue.",
         "666cfdd835": "Unknown",
-        "ef21405c6d": "Jira issue",
-        "commentTooLarge": "Comment is too large to submit safely."
+        "ef21405c6d": "Jira issue"
       },
       "Landing": {
         "f9eaa9e12d": "Add project",
@@ -5707,7 +5714,6 @@
         "39883467f4": "Linear issue",
         "fda549766e": "{{value0}} to comment",
         "d71cd3003e": "+ Assignee",
-        "commentTooLarge": "Comment is too large to submit safely.",
         "openAttachedWorkspace": "Open workspace attached to issue",
         "openWorkspace": "Open workspace",
         "moreWorkspaceActions": "More issue workspace actions",
@@ -5933,7 +5939,6 @@
         "19628e058d": "Failed to add review comment.",
         "56ec6eafb7": "Open the PR details to view current reviewers.",
         "7f964a365a": "Remove reviewer",
-        "commentTooLarge": "Comment is too large to submit safely.",
         "checkActionRequiredHint": "Needs a manual action on GitHub (e.g. approving the run) to unblock merging.",
         "6b1d5ee3e4": "No inline details are available for this check.",
         "e04c027d98": "Failed to load check details.",
@@ -6645,7 +6650,6 @@
                 "463d030ae4": "Delete",
                 "8564f58542": "Edit",
                 "5f104bf855": "No comments yet.",
-                "commentTooLarge": "Comment is too large to submit safely.",
                 "editCommentLabel": "Edit comment"
               },
               "LabelsEditor": {
@@ -21105,7 +21109,6 @@
             "2b3ce6d394": "Cancel",
             "e05063cfc1": "Line {{value0}}",
             "c845170b3b": "Lines {{value0}}-{{value1}}",
-            "commentTooLarge": "Comment is too large to submit safely.",
             "f6c449191e": "Add note for the AI",
             "5fa4bfebaa": "Add note",
             "5e9b3d0c2e": "Adding..."
@@ -26762,7 +26765,9 @@
             "save": "Save"
           },
           "saveFailed": "Could not save AI cleanup.",
-          "noAgent": "No agent can run AI cleanup. Pick one below.",
+          "noAgent": "Choose an available agent below.",
+          "defaultUnavailable": "The default agent is unavailable. Your selection is unchanged.",
+          "missingCommand": "Enter a custom command or choose another agent.",
           "title": "Cleanup",
           "label": "AI cleanup",
           "description": "Send text, never audio, to {{agent}} to fix punctuation, numbers and spoken corrections.",
@@ -28481,6 +28486,8 @@
       },
       "enableSourceControlAi": "Enable Source Control AI in Settings -> Git.",
       "chooseBaseBranch": "Choose a base branch before generating.",
+      "savedDraftRepo": "Saved the earlier draft for this repository.",
+      "savedDraftGlobal": "Saved the earlier draft as the global default.",
       "savedCommitRecipeRepo": "Saved commit-message recipe for this repository.",
       "savedCommitRecipeGlobal": "Saved commit-message recipe as a global default.",
       "savedReviewRecipeRepo": "Saved hosted-review recipe for this repository.",
@@ -28650,11 +28657,6 @@
       "failedTitle": "{{count}} required secret(s) failed to resolve",
       "attentionTitle": "{{count}} required secret(s) need attention",
       "configure": "Configure"
-    },
-    "forcePushConfirm": {
-      "title": "Force Push",
-      "description": "This can overwrite other people’s commits on {{upstream}}.",
-      "descriptionRemote": "This can overwrite other people’s commits on the remote."
     }
   },
   "agentsSidebarIntro": {
@@ -31098,7 +31100,8 @@
     },
     "offline": {
       "wslWorktrees": "WSL Git created these workspaces outside a Windows drive, so Git for Windows can’t use them: {{paths}}. You can remove this project from Topo. Your files stay where they are.",
-      "projectSplit": "This project also holds a repository that isn’t on a Windows drive, so Topo can’t open it at {{drivePath}}. You can remove it from Topo. Your files stay where they are.",
+      "projectSplit": "This project also holds another repository Topo can’t open at {{drivePath}} together with it. You can remove the project from Topo. Your files stay where they are.",
+      "projectSplitNamed": "Topo can’t open this whole project at {{drivePath}}. It also holds {{paths}}, which Topo doesn’t open through {{distro}}. Remove what’s listed from Topo first to open the rest at {{drivePath}}, or remove this project. Your files stay where they are.",
       "mixed": "Some of this project’s folders are inside WSL, not on a Windows drive, so Topo can’t open it at {{drivePath}}. You can remove it from Topo. Your files stay where they are.",
       "notDriveMount": "In {{distro}}, this folder isn’t mounted from {{drivePath}}, so Topo can’t open it there. You can remove it from Topo. Your files stay where they are."
     },
@@ -33361,8 +33364,8 @@
       "renameThreadNeedsHostUpdate": "Update Topo on {{host}} to rename threads.",
       "attachmentsHostUnreachable": "Can't reach {{host}}. Check that it's online and connected, then try again.",
       "claimWindowFailed": "Could not add this group to this window.",
-      "continuedInNextMessage": "Continued with your next message",
-      "needsTwo": "Create at least two bots to start a group."
+      "needsTwoBots": "A group needs at least two bots.",
+      "continuedInNextMessage": "Continued with your next message"
     },
     "google": {
       "turnOn": {
@@ -37165,8 +37168,56 @@
     "folderLinkUpdateRequired": "Update Topo on this host to link folder projects."
   },
   "forms": {
+    "commentLeadingWhitespace": "Remove extra spaces or blank lines at the start of the comment.",
+    "positiveInteger": "Enter a whole number greater than zero.",
     "required": "This field is required.",
     "port": "Enter a port from 1 to 65535."
+  },
+  "threads": {
+    "untitled": "New thread",
+    "error": "Could not start thread",
+    "reopenError": "Could not reopen thread",
+    "new": "New thread",
+    "title": "Threads",
+    "expand": "Expand threads",
+    "collapse": "Collapse threads",
+    "reopen": "Reopen thread",
+    "markDone": "Mark as done",
+    "delete": "Delete thread",
+    "deleteTitle": "Delete thread “{{title}}”?",
+    "deleteClosed": "This removes the thread from the sidebar. Saved sessions and workspace files are kept.",
+    "deleteOpen": "This closes the pane, stops any running agent, and removes the thread from the sidebar. Saved sessions and workspace files are kept.",
+    "changed": "The thread changed. Try again.",
+    "stopUnconfirmed": "Could not confirm the agent stopped. Retry Delete thread.",
+    "closeError": "Could not close the thread.",
+    "deleteError": "Could not delete the thread.",
+    "doneError": "Could not save the thread status.",
+    "closed": "Closed",
+    "open": "Open",
+    "done": "Done",
+    "location": "New thread in…",
+    "search": "Search workspaces…",
+    "noMatch": "No matching workspaces",
+    "home": "Home",
+    "currentLabel": "Current",
+    "noResume": "This terminal agent did not provide a resumable conversation.",
+    "findOlder": "Search all session history?",
+    "findOlderDescription": "This thread was not in recent results. Searching all sessions on its host may take a while.",
+    "findAll": "Search all sessions",
+    "missing": "This conversation is unavailable in Session History.",
+    "unavailable": "That workspace is unavailable. Choose another workspace.",
+    "loading": "Wait for settings to load and try again.",
+    "host": "Home is unavailable on this host. Start in an open workspace instead.",
+    "homeError": "Could not open Home.",
+    "noAgent": "Choose an available default agent in Settings to start a thread.",
+    "moved": "Workspace host changed. Try again.",
+    "display": "Thread display",
+    "projectBadge": "Project badge",
+    "workspaceName": "Workspace name",
+    "projectName": "Project name",
+    "agentIcon": "Agent icon",
+    "timestamp": "Last activity time",
+    "status": "Status indicator"
   },
   "workspaceSummary": {
     "tab": "Summary",

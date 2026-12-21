@@ -1,4 +1,5 @@
 import type { AgentDashboardMode } from '../ui-chrome/ui-chrome-types'
+import type { ThreadRowDisplay } from './thread-row-display'
 
 // Split out of GlobalSettings (global-settings-types.ts) to keep that file under the line ratchet.
 export type GlobalSettingsExperimentalFlags = {
@@ -6,6 +7,8 @@ export type GlobalSettingsExperimentalFlags = {
   experimentalPet: boolean
   /** Legacy persisted key from before the sidekick -> pet rename; read only during migration, new writes use experimentalPet. */
   experimentalSidekick?: boolean
+  experimentalThreadsView?: boolean
+  threadRowDisplay?: Partial<ThreadRowDisplay>
   /** Experimental: left-sidebar Agents view — threaded feed of agent completions, blocking/unread state, worktree creation. */
   experimentalActivity: boolean
   /** Experimental: pop-out Kanban dashboard for monitoring and opening agent terminals across worktrees. */

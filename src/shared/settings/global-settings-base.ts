@@ -144,8 +144,12 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   WslDriveLegacyGitSetting &
   TopoMcpServerGlobalSettings &
   FanControlGlobalSettings & {
-    /** Experimental: download and run Desktop helper processes via the compiled Bun AOT runtime. */
+    /** Experimental: run Desktop helper processes via the compiled Bun AOT runtime. */
     experimentalBunAotRuntime?: boolean
+    /** Recorded when a user explicitly disables Bun AOT so staged rollouts never re-enable it. */
+    experimentalBunAotRuntimeOptOut?: boolean
+    /** Channel-scoped flag set once a remote rollout policy enrolls this install so disabled profiles skip boot disk I/O. */
+    bunAotRolloutEnrolledChannels?: Partial<Record<'next' | 'stable', boolean>>
     /** Experimental: bots post Slack question cards for qualifying Needs you items. Host-owned; default off. */
     experimentalSlackQuestionCards?: boolean
   } & WslDriveRuntimeAskSetting &
@@ -163,8 +167,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     skipClaudeRateLimitResetConfirm: boolean
     /** One-shot flag: profiles still on the pre-reskin app font or terminal themes move to the current defaults once; later picks stick. */
     reskinDefaultsMigrated?: boolean
-    /** Why: Force Push can overwrite others' commits on the remote; keep this skip separate from local confirmations. */
-    skipForcePushConfirm: boolean
     /** When true, Topo requests local awake assertions while hook-reported agents are working. */
     keepComputerAwakeWhileAgentsRun: boolean
     /** Optional for mixed-version compatibility; the legacy boolean maps true to Auto. */

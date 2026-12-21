@@ -68,7 +68,7 @@ export function isDesktopHookRepoTrusted(
   scriptKind?: TopoHookTrustKind,
   hostId?: ExecutionHostId
 ): boolean {
-  return context === 'vm'
+  return context === 'vm' || scriptKind === 'setup'
     ? canUseRepoWideTrust(state.trustedTopoHooks, state.repos, repoId)
     : isTopoHookRepoTrusted(state.trustedTopoHooks, state.repos, repoId, {
         sharedFolderArchive: sharedArchiveFolder(state, repoId, scriptKind, hostId) !== null
@@ -87,6 +87,8 @@ export type HookTrustApproval = {
   approvedContentHashes?: readonly string[]
   /** True when repo-wide trust applies on the resolved owner host (even if a hash is also returned). */
   repoWideTrusted?: true
+  /** Existing desktop project trust must remain revocable for unpinned automations. */
+  projectSetupApproved?: true
   skipReason?: HookTrustSkipReason
   /** True when inspection confirmed a non-empty shared script before skipping. */
   hasSharedScript?: boolean
@@ -131,11 +133,8 @@ function resolveConfirmHostId(
     return explicit
   }
   const group = state.projectGroups.find((entry) => projectGroupHookTrustKey(entry) === repoId)
-  if (group) {
-    return getRepoExecutionHostId(group)
-  }
   try {
-    return hookRepoOwnerHostId(state, repoId)
+    return group ? getRepoExecutionHostId(group) : hookRepoOwnerHostId(state, repoId)
   } catch {
     return null
   }
@@ -216,16 +215,21 @@ export async function confirmScriptContent(
     ...(hashes.length > 0 ? { approvedContentHashes: hashes } : {})
   })
   const existingHashes = approvedTopoHookContentHashes(trustedTopoHooks, repoId, scriptKind)
-  const existingHash = trustedTopoHooks[repoId]?.[scriptKind]?.contentHash
   const sharedFolder = sharedArchiveFolder(state, repoId, scriptKind, resolvedHostId)
-  // A folder archive's or paired host's hash-scoped approval still covers its exact content.
+  // Setup includes command tabs and must match the content the host will run.
   if (
     !scriptContent ||
     (skippedSetupReview !== 'settings' &&
-      (versionOnly || sharedFolder !== null || pairedHost) &&
-      isTopoHookContentApproved(trustedTopoHooks, repoId, scriptKind, contentHash))
+      (versionOnly ||
+        pairedHost ||
+        sharedFolder !== null ||
+        (scriptKind === 'setup' && skippedSetupReview !== 'automation')) &&
+      existingHashes.includes(contentHash))
   ) {
-    return approvedWithHashes(existingHashes)
+    if (scriptKind === 'setup' && scriptContent) {
+      return { ...approvedWithHashes(existingHashes), projectSetupApproved: true }
+    }
+    return approvedWithHashes(scriptContent ? existingHashes : [])
   }
 
   const repo = findHookRepo(state, repoId, resolvedHostId)
@@ -234,7 +238,7 @@ export async function confirmScriptContent(
     context === 'vm' || scriptKind === 'vmRecipe'
       ? null
       : hookExecutionHostLabel(state, repo, resolvedHostId)
-  const previouslyApproved = versionOnly && Boolean(existingHash)
+  const previouslyApproved = versionOnly && existingHashes.length > 0
 
   let cancelledByAbort = false
   const { decision, persistence } = await new Promise<ModalDecisionResolution>((resolve) => {
@@ -286,7 +290,8 @@ export async function confirmScriptContent(
   if (pairedHost && (!pairing || !pairing.isCurrent())) {
     return skipHookApproval('inspection-failed')
   }
-  let postDecisionTrust = trustedTopoHooks
+  // Run once covers only the commands shown in the dialog.
+  let postDecisionTrust = versionOnly || scriptKind !== 'setup' ? trustedTopoHooks : {}
   const requiresWrite = decision === 'trust' || (versionOnly && Boolean(contentHash))
   if (requiresWrite && (pairedHost || persistence !== undefined)) {
     if (isCancelled() || signal?.aborted) {
