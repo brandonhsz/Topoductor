@@ -1564,7 +1564,7 @@
         "noReauth": "Dieser Computer kann deine Identität nicht mit Touch ID bestätigen, daher werden Passwörter ohne Prüfung angezeigt und ausgefüllt.",
         "reauthUnavailable": "Touch ID kann gerade nicht verwendet werden, daher zeigt, kopiert oder füllt Topo kein Passwort aus, das Touch ID erfordert.",
         "fillReauthWindows": "Vor dem Ausfüllen nach Windows Hello fragen",
-        "noReauthWindows": "Windows Hello ist auf diesem Computer nicht eingerichtet, daher werden Passwörter ohne Prüfung angezeigt und ausgefüllt.",
+        "fillReauthWindowsPassword": "Vor dem Ausfüllen nach dem Windows-Kennwort fragen",
         "reauthUnavailableWindows": "Windows Hello kann gerade nicht verwendet werden, daher zeigt, kopiert oder füllt Topo kein Passwort aus, das Windows Hello erfordert.",
         "import": "Importieren",
         "importCsv": "Aus einer CSV-Datei…",

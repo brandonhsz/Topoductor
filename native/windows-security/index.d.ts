@@ -143,6 +143,18 @@ export declare function requestUserConsentAsync(
   message: string
 ): Promise<number>
 
+/**
+ * Shows one Windows credential dialog owned by `windowHandle` and checks the answer against the
+ * signed-in user. Resolves to a Win32 error: 0 verified, 1223 cancelled, 1326 wrong password or
+ * another user. A non-zero `previousError` is explained in the dialog. The password never leaves
+ * the addon.
+ */
+export declare function requestWindowsPasswordAsync(
+  windowHandle: Uint8Array,
+  message: string,
+  previousError: number
+): Promise<number>
+
 /** Whether the resolved binary exports `name`; loads it, but calls nothing else. */
 export declare function hasNativeExport(name: string): boolean
 

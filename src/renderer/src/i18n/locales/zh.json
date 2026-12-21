@@ -504,7 +504,7 @@
         "noReauth": "此计算机无法通过 Touch ID 确认你的身份，因此显示和填充密码时不会进行验证",
         "reauthUnavailable": "Touch ID 目前无法使用，因此 Topo 不会显示、复制或填充需要验证的密码",
         "fillReauthWindows": "填充前要求 Windows Hello 验证",
-        "noReauthWindows": "此计算机未设置 Windows Hello，因此显示和填充密码时不会进行验证",
+        "fillReauthWindowsPassword": "填充前要求输入 Windows 密码",
         "reauthUnavailableWindows": "Windows Hello 目前无法使用，因此 Topo 不会显示、复制或填充需要验证的密码",
         "import": "导入",
         "importCsv": "从 CSV 文件导入…",

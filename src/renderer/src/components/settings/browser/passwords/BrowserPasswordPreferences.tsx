@@ -20,7 +20,10 @@ export function BrowserPasswordPreferences({
   const t = useTranslate()
   const offerToSave = settings.browserPasswordsOfferToSave !== false
   const fillRequiresReauth = settings.browserPasswordsFillRequiresReauth === true
-  const canConfirm = reauthMethod === 'touch-id' || reauthMethod === 'windows-hello'
+  const canConfirm =
+    reauthMethod === 'touch-id' ||
+    reauthMethod === 'windows-hello' ||
+    reauthMethod === 'windows-password'
   const windows = isWindowsUserAgent()
   return (
     <div className="divide-y divide-border/50">
@@ -35,15 +38,20 @@ export function BrowserPasswordPreferences({
       />
       <SettingsSwitchRow
         label={
-          windows
+          reauthMethod === 'windows-password'
             ? t(
-                'settings.browser.passwords.fillReauthWindows',
-                'Ask for Windows Hello before filling'
+                'settings.browser.passwords.fillReauthWindowsPassword',
+                'Ask for your Windows password before filling'
               )
-            : t('settings.browser.passwords.fillReauth', 'Ask for Touch ID before filling')
+            : windows
+              ? t(
+                  'settings.browser.passwords.fillReauthWindows',
+                  'Ask for Windows Hello before filling'
+                )
+              : t('settings.browser.passwords.fillReauth', 'Ask for Touch ID before filling')
         }
         description={
-          canConfirm
+          canConfirm || (windows && reauthMethod === null)
             ? t(
                 'settings.browser.passwords.fillReauthDescription',
                 'For a shared computer. Showing or copying a password already asks.'
@@ -58,15 +66,10 @@ export function BrowserPasswordPreferences({
                     'settings.browser.passwords.reauthUnavailable',
                     'Touch ID can’t be used right now, so Topo won’t show, copy or fill a password that needs it.'
                   )
-                : windows
-                  ? t(
-                      'settings.browser.passwords.noReauthWindows',
-                      'Windows Hello isn’t set up on this computer, so passwords show and fill without a check.'
-                    )
-                  : t(
-                      'settings.browser.passwords.noReauth',
-                      'This computer can’t confirm it’s you with Touch ID, so passwords show and fill without a check.'
-                    )
+                : t(
+                    'settings.browser.passwords.noReauth',
+                    'This computer can’t confirm it’s you with Touch ID, so passwords show and fill without a check.'
+                  )
         }
         checked={fillRequiresReauth && reauthMethod !== 'none'}
         disabled={!canConfirm}

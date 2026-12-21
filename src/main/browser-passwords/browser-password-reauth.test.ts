@@ -4,6 +4,8 @@ import type * as BrowserPasswordReauth from './browser-password-reauth'
 const mocks = vi.hoisted(() => ({
   availability: vi.fn<() => Promise<number>>(),
   request: vi.fn<(windowHandle: Uint8Array, message: string) => Promise<number>>(),
+  password:
+    vi.fn<(windowHandle: Uint8Array, message: string, previousError: number) => Promise<number>>(),
   security: vi.fn(),
   owner: vi.fn(),
   canPromptTouchID: vi.fn(() => true),
@@ -38,7 +40,8 @@ beforeEach(async () => {
   mocks.security.mockResolvedValue({
     addon: {
       userConsentAvailabilityAsync: mocks.availability,
-      requestUserConsentAsync: mocks.request
+      requestUserConsentAsync: mocks.request,
+      requestWindowsPasswordAsync: mocks.password
     }
   })
   mocks.owner.mockReturnValue({ window: { getNativeWindowHandle: () => HANDLE } })
@@ -49,6 +52,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   setPlatform(originalPlatform)
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
@@ -88,11 +92,80 @@ it.each([
   ['no device', 1],
   ['no Hello for this user', 2],
   ['Hello disabled by policy', 3]
-])('passes without a prompt on a PC with %s', async (_case, availability) => {
+])('asks for the Windows password on a PC with %s', async (_case, availability) => {
   mocks.availability.mockResolvedValue(availability)
+  mocks.password.mockResolvedValue(0)
 
-  await expect(reauth.browserPasswordReauthMethod()).resolves.toBe('none')
+  await expect(reauth.browserPasswordReauthMethod()).resolves.toBe('windows-password')
   await expect(reauth.confirmBrowserPasswordOwner('show a saved password')).resolves.toBe(true)
+
+  expect(mocks.password).toHaveBeenCalledExactlyOnceWith(
+    HANDLE,
+    expect.stringContaining('Topo wants to show a saved password.'),
+    0
+  )
+  expect(mocks.request).not.toHaveBeenCalled()
+})
+
+it('refuses without the Windows password: cancelled, not checkable, or no Topo window', async () => {
+  mocks.availability.mockResolvedValue(1)
+  const show = () => reauth.confirmBrowserPasswordOwner('show a saved password')
+
+  mocks.password.mockResolvedValueOnce(1223)
+  await expect(show()).resolves.toBe(false)
+  // ERROR_NO_LOGON_SERVERS: a domain account offline with nothing cached.
+  mocks.password.mockResolvedValueOnce(1311)
+  await expect(show()).resolves.toBe(false)
+  mocks.password.mockRejectedValueOnce(new Error('stale addon'))
+  await expect(show()).resolves.toBe(false)
+  expect(mocks.password).toHaveBeenCalledTimes(3)
+
+  mocks.owner.mockReturnValue(null)
+  await expect(show()).resolves.toBe(false)
+  expect(mocks.password).toHaveBeenCalledTimes(3)
+})
+
+it('stops after three wrong Windows passwords until 15 quiet minutes pass', async () => {
+  vi.useFakeTimers()
+  mocks.availability.mockResolvedValue(1)
+  mocks.password.mockResolvedValue(1326)
+  const show = () => reauth.confirmBrowserPasswordOwner('show a saved password')
+
+  await expect(show()).resolves.toBe(false)
+  expect(mocks.password.mock.calls.map((call) => call[2])).toEqual([0, 1326, 1326])
+
+  vi.advanceTimersByTime(14 * 60_000)
+  await expect(show()).resolves.toBe(false)
+  expect(mocks.password).toHaveBeenCalledTimes(3)
+
+  vi.advanceTimersByTime(60_000)
+  mocks.password.mockResolvedValue(0)
+  await expect(show()).resolves.toBe(true)
+  expect(mocks.password).toHaveBeenCalledTimes(4)
+})
+
+it('counts wrong Windows passwords across cancelled prompts', async () => {
+  mocks.availability.mockResolvedValue(1)
+  mocks.password.mockResolvedValueOnce(1326).mockResolvedValueOnce(1326).mockResolvedValueOnce(1223)
+  await expect(reauth.confirmBrowserPasswordOwner('show a saved password')).resolves.toBe(false)
+
+  mocks.password.mockResolvedValue(1326)
+  await expect(reauth.confirmBrowserPasswordOwner('show a saved password')).resolves.toBe(false)
+  expect(mocks.password).toHaveBeenCalledTimes(4)
+})
+
+it('refuses a second request while the Windows password dialog is open', async () => {
+  mocks.availability.mockResolvedValue(1)
+  const dialog = Promise.withResolvers<number>()
+  mocks.password.mockReturnValue(dialog.promise)
+
+  const first = reauth.confirmBrowserPasswordOwner('show a saved password')
+  await vi.waitFor(() => expect(mocks.password).toHaveBeenCalledTimes(1))
+  await expect(reauth.confirmBrowserPasswordOwner('copy a saved password')).resolves.toBe(false)
+
+  dialog.resolve(0)
+  await expect(first).resolves.toBe(true)
+  expect(mocks.password).toHaveBeenCalledTimes(1)
 })
 
 it('refuses when Hello is busy, its check fails, or the addon does not load', async () => {

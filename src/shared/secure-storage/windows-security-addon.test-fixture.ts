@@ -148,6 +148,7 @@ export function createFakeWindowsSecurity(): FakeWindowsSecurity {
     dpapiProtectData: (data) => data,
     userConsentAvailabilityAsync: async () => 2,
     requestUserConsentAsync: async () => 6,
+    requestWindowsPasswordAsync: async () => 1223,
     hasNativeExport: () => true,
     getDaclAces: (addonPath) => {
       const path = record('get', addonPath)

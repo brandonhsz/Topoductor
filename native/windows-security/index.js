@@ -36,6 +36,8 @@ module.exports = {
   userConsentAvailabilityAsync: () => getAddon().userConsentAvailabilityAsync(),
   requestUserConsentAsync: (windowHandle, message) =>
     getAddon().requestUserConsentAsync(windowHandle, message),
+  requestWindowsPasswordAsync: (windowHandle, message, previousError) =>
+    getAddon().requestWindowsPasswordAsync(windowHandle, message, previousError),
   // Reads the binding this package resolved, so a build probe tests the binary the app loads.
   hasNativeExport: (name) => typeof getAddon()[name] === 'function'
 }

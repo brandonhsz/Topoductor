@@ -1594,7 +1594,7 @@
         "noReauth": "這台電腦無法使用 Touch ID 確認你的身分，因此顯示和填入密碼時不會經過驗證。",
         "reauthUnavailable": "目前無法使用 Touch ID，因此 Topo 不會顯示、複製或填入需要 Touch ID 驗證的密碼。",
         "fillReauthWindows": "填入前要求 Windows Hello 驗證",
-        "noReauthWindows": "這台電腦尚未設定 Windows Hello，因此顯示和填入密碼時不會經過驗證。",
+        "fillReauthWindowsPassword": "填入前要求輸入 Windows 密碼",
         "reauthUnavailableWindows": "目前無法使用 Windows Hello，因此 Topo 不會顯示、複製或填入需要 Windows Hello 驗證的密碼。",
         "import": "匯入",
         "importCsv": "從 CSV 檔案…",

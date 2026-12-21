@@ -2,6 +2,7 @@ import { systemPreferences } from 'electron'
 import { runProcess } from '@topo/process-host'
 import { browserPasswordSettings } from './browser-password-vault-access'
 import { promptWindowsHello, windowsHelloReauthMethod } from './browser-password-windows-hello'
+import { promptWindowsPassword } from './browser-password-windows-password'
 import type { BrowserPasswordReauthMethod } from '../../shared/browser/passwords/browser-passwords-types'
 
 // Chrome and Firefox both keep a successful check for five minutes.
@@ -37,8 +38,8 @@ export async function browserPasswordReauthMethod(): Promise<BrowserPasswordReau
 
 /**
  * Asks the OS to confirm the user before a password leaves the vault for display or the clipboard.
- * Why this is a confirmation step, not encryption: Touch ID and Windows Hello here only gate Topo's
- * own UI (neither releases a key). Linux has no check, so it passes; the Settings page says so.
+ * Why this is a confirmation step, not encryption: Touch ID, Windows Hello and the Windows password
+ * here only gate Topo's own UI (none releases a key). Linux has no check, so it passes; the Settings page says so.
  */
 export async function confirmBrowserPasswordOwner(
   reason: string,
@@ -49,14 +50,21 @@ export async function confirmBrowserPasswordOwner(
     return true
   }
   const method = await browserPasswordReauthMethod()
-  if (method !== 'touch-id' && method !== 'windows-hello') {
+  if (
+    method === 'none' ||
+    method === 'touch-id-unavailable' ||
+    method === 'windows-hello-unavailable'
+  ) {
     return method === 'none'
   }
   try {
     if (method === 'touch-id') {
       await systemPreferences.promptTouchID(reason)
-    } else if (!(await promptWindowsHello(reason))) {
-      return false
+    } else {
+      const prompt = method === 'windows-hello' ? promptWindowsHello : promptWindowsPassword
+      if (!(await prompt(reason))) {
+        return false
+      }
     }
   } catch {
     return false
