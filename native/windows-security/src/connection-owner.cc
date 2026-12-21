@@ -15,10 +15,20 @@
 
 namespace {
 
+// `mapped` is how the IPv6 table lists the address: its own bytes, or v4-mapped for IPv4.
 struct Endpoint {
+  bool ipv6 = false;
   IN_ADDR address{};
+  UCHAR mapped[16]{};
   u_short port = 0;
 };
+
+void ToV4Mapped(const IN_ADDR& address, UCHAR mapped[16]) {
+  std::memset(mapped, 0, 16);
+  mapped[10] = 0xff;
+  mapped[11] = 0xff;
+  std::memcpy(mapped + 12, &address, 4);
+}
 
 bool ParseEndpoint(const Napi::Value& host, const Napi::Value& port, Endpoint* endpoint) {
   if (!host.IsString() || !port.IsNumber()) {
@@ -26,8 +36,15 @@ bool ParseEndpoint(const Napi::Value& host, const Napi::Value& port, Endpoint* e
   }
   auto value = port.As<Napi::Number>().Int64Value();
   auto text = host.As<Napi::String>().Utf16Value();
-  if (value < 1 || value > 65535 ||
-      InetPtonW(AF_INET, reinterpret_cast<PCWSTR>(text.c_str()), &endpoint->address) != 1) {
+  auto* address = reinterpret_cast<PCWSTR>(text.c_str());
+  if (value < 1 || value > 65535) {
+    return false;
+  }
+  if (InetPtonW(AF_INET, address, &endpoint->address) == 1) {
+    ToV4Mapped(endpoint->address, endpoint->mapped);
+  } else if (InetPtonW(AF_INET6, address, endpoint->mapped) == 1) {
+    endpoint->ipv6 = true;
+  } else {
     return false;
   }
   endpoint->port = static_cast<u_short>(value);
@@ -36,13 +53,6 @@ bool ParseEndpoint(const Napi::Value& host, const Napi::Value& port, Endpoint* e
 
 // Ports sit in the low 16 bits in network order.
 u_short RowPort(DWORD port) { return ntohs(static_cast<u_short>(port)); }
-
-void ToV4Mapped(const IN_ADDR& address, UCHAR mapped[16]) {
-  std::memset(mapped, 0, 16);
-  mapped[10] = 0xff;
-  mapped[11] = 0xff;
-  std::memcpy(mapped + 12, &address, 4);
-}
 
 // The table can grow between the sizing call and the read, so retry a few times.
 DWORD ReadTcpTable(ULONG family, std::vector<BYTE>* buffer) {
@@ -107,6 +117,13 @@ class TcpClientOwnerWorker : public Napi::AsyncWorker {
   // The connecting side's row has the client as its local end; our accepted copy is the reverse.
   // PID 0 marks TIME_WAIT rows, which no process holds any more.
   bool FindOwnerPid() {
+    if (!client_.ipv6 && !server_.ipv6 && (!FindIpv4OwnerPid() || pid_ != 0)) {
+      return failedCall_ == nullptr;
+    }
+    return FindIpv6OwnerPid();
+  }
+
+  bool FindIpv4OwnerPid() {
     std::vector<BYTE> buffer;
     DWORD status = ReadTcpTable(AF_INET, &buffer);
     if (status != NO_ERROR) {
@@ -123,20 +140,22 @@ class TcpClientOwnerWorker : public Napi::AsyncWorker {
         return true;
       }
     }
-    // A dual-stack client socket lists its IPv4 connection with v4-mapped addresses.
-    status = ReadTcpTable(AF_INET6, &buffer);
+    return true;
+  }
+
+  // Also lists the IPv4 connections of dual-stack client sockets, with v4-mapped addresses.
+  bool FindIpv6OwnerPid() {
+    std::vector<BYTE> buffer;
+    DWORD status = ReadTcpTable(AF_INET6, &buffer);
     if (status != NO_ERROR) {
       return Fail("GetExtendedTcpTable", status);
     }
-    UCHAR client[16], server[16];
-    ToV4Mapped(client_.address, client);
-    ToV4Mapped(server_.address, server);
     auto* v6 = reinterpret_cast<MIB_TCP6TABLE_OWNER_PID*>(buffer.data());
     for (DWORD index = 0; index < v6->dwNumEntries; index++) {
       const auto& row = v6->table[index];
-      if (row.dwOwningPid != 0 && std::memcmp(row.ucLocalAddr, client, 16) == 0 &&
+      if (row.dwOwningPid != 0 && std::memcmp(row.ucLocalAddr, client_.mapped, 16) == 0 &&
           RowPort(row.dwLocalPort) == client_.port &&
-          std::memcmp(row.ucRemoteAddr, server, 16) == 0 &&
+          std::memcmp(row.ucRemoteAddr, server_.mapped, 16) == 0 &&
           RowPort(row.dwRemotePort) == server_.port) {
         pid_ = row.dwOwningPid;
         return true;
@@ -188,8 +207,8 @@ const char* ReadProcessUserSid(void* process, std::u16string* sid, unsigned long
   return nullptr;
 }
 
-// tcpClientOwnerAsync(clientHost, clientPort, serverHost, serverPort): IPv4 only, since every
-// caller's listener binds 127.0.0.1. Resolves null when no live connection matches.
+// tcpClientOwnerAsync(clientHost, clientPort, serverHost, serverPort) takes IPv4 or
+// IPv6 literals without a zone. Resolves null when no live connection matches.
 Napi::Value TcpClientOwnerAsync(const Napi::CallbackInfo& info) {
   auto env = info.Env();
   Endpoint client, server;
@@ -197,7 +216,7 @@ Napi::Value TcpClientOwnerAsync(const Napi::CallbackInfo& info) {
       !ParseEndpoint(info[2], info[3], &server)) {
     Napi::TypeError::New(env,
                          "tcpClientOwnerAsync(clientHost: string, clientPort: number, "
-                         "serverHost: string, serverPort: number) takes IPv4 hosts")
+                         "serverHost: string, serverPort: number) takes IP address hosts")
         .ThrowAsJavaScriptException();
     return env.Undefined();
   }

@@ -113,7 +113,7 @@ export declare function spawnDetachedIsolated(
 export type TcpClientOwner = { pid: number; sid: string } | { pid: number; error: string }
 
 /**
- * Owner of the live IPv4 connection from `client` to `server`, read from the connecting side's
+ * Owner of the live IPv4 or IPv6 connection from `client` to `server`, read from the connecting side's
  * row, or null when none is listed. Rejects when the connection table can't be read.
  */
 export declare function tcpClientOwnerAsync(
