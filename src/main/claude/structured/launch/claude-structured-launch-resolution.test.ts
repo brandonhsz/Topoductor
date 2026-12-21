@@ -7,6 +7,7 @@ import {
   agentSessionRecordFixture
 } from '../../../../shared/agent-session/lifecycle/records/agent-session-record.test-fixture'
 import { encodeClaudeProjectPaths } from '../../../ai-vault/scanners/claude/claude-project-dir-encoding'
+import { claudeSessionIdForTopoSession } from '../lifecycle/claude-structured-session-id'
 import { resolveClaudeLaunchPartFixture } from './claude-structured-launch-part.test-fixture'
 
 const roots: string[] = []
@@ -22,7 +23,7 @@ it('resumes the transcript a chat wrote before its first turn committed a handle
   roots.push(root)
   const accountHome = join(root, 'claude-home')
   const repo = join(root, 'repo')
-  const providerSessionId = '5cb2acdc-b8f7-42d0-a39f-296b59100b52'
+  const providerSessionId = claudeSessionIdForTopoSession('sess-first-turn-crash')
   const link = join(root, 'repo-link')
   mkdirSync(repo)
   symlinkSync(repo, link, 'junction')
