@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtemp, readFile, realpath, rm, writeFile } from 'node:fs/promises'
+import { mkdtemp, readFile, realpath, rm, utimes, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -96,6 +96,19 @@ describe('sending code to another host', () => {
     const build = join(root, 'build')
     git(receiver, 'worktree', 'add', '--quiet', '-b', 'build', build, received.commit)
     expect(await readFile(join(build, 'app.txt'), 'utf8')).toMatch(/^two\r?\n$/)
+  })
+
+  it('carries a same-size edit made in the same tick as the last index write', async () => {
+    git(sender, 'config', 'core.trustctime', 'false')
+    const file = join(sender, 'app.txt')
+    const tick = new Date(1_700_000_000_000)
+    await utimes(file, tick, tick)
+    git(sender, 'update-index', '--refresh')
+    await writeFile(file, 'two\n')
+    await utimes(file, tick, tick)
+    await utimes(join(sender, '.git', 'index'), tick, tick)
+    const { received } = await send()
+    expect(git(receiver, 'show', `${received.commit}:app.txt`)).toBe('two')
   })
 
   it('sends nothing when the host already has the commit', async () => {
