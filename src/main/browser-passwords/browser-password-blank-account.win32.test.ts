@@ -13,6 +13,7 @@ describe.skipIf(process.platform !== 'win32')('blank Windows password account', 
     return security.addon.isCurrentLocalAccount(account)
   }
 
+  // Cold PowerShell on a busy Windows runner outlasts Vitest's default timeout.
   it('accepts the signed-in user in every form only when the account is local', async () => {
     // Windows' own label: `Local`, or `MicrosoftAccount` for a linked one; empty for a domain user.
     const source = await runProcess({
