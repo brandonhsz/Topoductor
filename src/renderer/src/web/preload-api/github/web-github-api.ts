@@ -59,13 +59,20 @@ export function createGitHubApi(): WebGitHubApi {
     reportVisiblePRRefreshCandidates: () => Promise.resolve(false),
     onPRRefreshEvent: () => noopUnsubscribe,
     issue: (args) => route<WebGitHubResult<'issue'>>(GITHUB_WEB_RPC_METHODS.issue, args),
-    workItem: (args) => route<WebGitHubResult<'workItem'>>(GITHUB_WEB_RPC_METHODS.workItem, args),
-    workItemByOwnerRepo: ({ repo: ownerRepo, ...args }) =>
+    workItem: ({ wakeWslDistro: _wake, ...args }) =>
+      route<WebGitHubResult<'workItem'>>(GITHUB_WEB_RPC_METHODS.workItem, args),
+    workItemByOwnerRepo: ({ repo: ownerRepo, wakeWslDistro: _wake, ...args }) =>
       route<WebGitHubResult<'workItemByOwnerRepo'>>(GITHUB_WEB_RPC_METHODS.workItemByOwnerRepo, {
         ...args,
         ownerRepo
       }),
-    workItemDetails: async ({ ownerRepo, canonical = false, expectedGhAccount, ...args }) => {
+    workItemDetails: async ({
+      ownerRepo,
+      canonical = false,
+      expectedGhAccount,
+      wakeWslDistro: _wake,
+      ...args
+    }) => {
       const details = await callGitHubTargetOperation<WebGitHubResult<'workItemDetails'>>({
         target: { kind: 'environment', environmentId: requireActiveEnvironment().id },
         ownerRepo,
@@ -85,7 +92,7 @@ export function createGitHubApi(): WebGitHubApi {
         : details
     },
     notifyWorkItemMutated: () => Promise.resolve(false),
-    prFileContents: (args) =>
+    prFileContents: ({ wakeWslDistro: _wake, ...args }) =>
       route<WebGitHubResult<'prFileContents'>>(GITHUB_WEB_RPC_METHODS.prFileContents, args),
     listIssues: (args) =>
       route<WebGitHubResult<'listIssues'>>(GITHUB_WEB_RPC_METHODS.listIssues, args),
@@ -161,7 +168,7 @@ export function createGitHubApi(): WebGitHubApi {
       ),
     addPRReviewComment: (args) =>
       route<WebGitHubResult<'addPRReviewComment'>>(GITHUB_WEB_RPC_METHODS.addPRReviewComment, args),
-    listLabels: ({ ownerRepo, expectedGhAccount, ...args }) =>
+    listLabels: ({ ownerRepo, expectedGhAccount, wakeWslDistro: _wake, ...args }) =>
       callGitHubTargetOperation<WebGitHubResult<'listLabels'>>({
         target: { kind: 'environment', environmentId: requireActiveEnvironment().id },
         ownerRepo,
@@ -170,7 +177,7 @@ export function createGitHubApi(): WebGitHubApi {
         params: { ...args, repo: args.repoId ? `id:${args.repoId}` : args.repoPath },
         local: (exact) => route(GITHUB_WEB_RPC_METHODS.listLabels, { ...args, ...exact })
       }),
-    listAssignableUsers: ({ ownerRepo, expectedGhAccount, ...args }) =>
+    listAssignableUsers: ({ ownerRepo, expectedGhAccount, wakeWslDistro: _wake, ...args }) =>
       callGitHubTargetOperation<WebGitHubResult<'listAssignableUsers'>>({
         target: { kind: 'environment', environmentId: requireActiveEnvironment().id },
         ownerRepo,

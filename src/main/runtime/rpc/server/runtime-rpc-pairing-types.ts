@@ -182,3 +182,12 @@ export function webClientPathForEndpoint(pathname: string): string {
   }
   return `${pathname.replace(/\/$/, '')}/web-index.html`
 }
+
+export type CreatedPairingOffer = {
+  available: true
+  pairingUrl: string
+  endpoint: string
+  deviceId: string
+  webClientUrl: string | null
+  offerExpiresAt: number | null
+}
