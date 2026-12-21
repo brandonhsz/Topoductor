@@ -1,11 +1,14 @@
 import { app } from 'electron'
 import { createDefaultLinuxLauncherBadge, type LinuxLauncherBadge } from './linux-launcher-badge'
+import { setWindowsTaskbarBadgeCount } from './windows-taskbar-badge'
 
 let unreadCount = 0
 let linuxLauncherBadge: LinuxLauncherBadge | null = null
 
 function supportsDockBadge(): boolean {
-  return process.platform === 'darwin' || process.platform === 'linux'
+  return (
+    process.platform === 'darwin' || process.platform === 'linux' || process.platform === 'win32'
+  )
 }
 
 function applyDockBadge(): void {
@@ -17,6 +20,10 @@ function applyDockBadge(): void {
   if (process.platform === 'linux') {
     linuxLauncherBadge ??= createDefaultLinuxLauncherBadge()
     linuxLauncherBadge.setCount(unreadCount)
+    return
+  }
+  if (process.platform === 'win32') {
+    setWindowsTaskbarBadgeCount(unreadCount)
   }
 }
 
