@@ -1,7 +1,14 @@
 import type { CommandHandler } from '../dispatch/dispatch'
 import { formatEnvironment, formatEnvironmentList } from './environment-format'
-import { formatHostList, formatHostName, type HostNameResult } from './host-format'
+import {
+  formatHostList,
+  formatHostName,
+  type HostListEntry,
+  type HostNameResult
+} from './host-format'
+import { withHostTools } from './host-list-tools'
 import { printResult } from '../output/command-result-output'
+import { localSuccess } from '../output/local-success'
 import { parseHostFlag } from './execution-host-flag'
 import {
   fetchSshTargetSummaries,
@@ -13,7 +20,6 @@ import { normalizeTypedName } from '../../shared/text/typed-name-normalization'
 import { getDefaultUserDataPath } from '../runtime/profile/metadata'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { RuntimeClient } from '../runtime/client'
-import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 
 import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-rejection'
 import { redactRuntimeEnvironment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
@@ -123,7 +129,7 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       platform: relayed.platforms.get(environment.id) ?? environment.hostPlatform,
       selector: `--environment ${quoteCliCommandArgument(environment.name)}`
     }))
-    const hosts = [
+    const listed: HostListEntry[] = [
       {
         kind: 'local' as const,
         name: LOCAL_HOST_LIST_NAME,
@@ -136,6 +142,8 @@ export const ENVIRONMENT_HANDLERS: Record<string, CommandHandler> = {
       ...environments,
       ...relayed.hosts
     ]
+    const hosts =
+      flags.get('tools') === true ? await withHostTools(listed, getDefaultUserDataPath()) : listed
     const relayedWslUnknown =
       relayed.unknown.length > 0 ? { relayedWslUnknown: relayed.unknown } : {}
     printResult(localSuccess({ hosts, ...relayedWslUnknown }), json, formatHostList)
@@ -298,15 +306,4 @@ function getRequiredStringFlag(
     )
   }
   return value
-}
-
-function localSuccess<TResult>(result: TResult): RuntimeRpcSuccess<TResult> {
-  return {
-    id: 'local',
-    ok: true,
-    result,
-    _meta: {
-      runtimeId: 'local'
-    }
-  }
 }

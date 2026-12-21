@@ -1,4 +1,7 @@
+import { HOST_TOOLS_METHOD } from '../../../../../shared/execution-host/host-tools'
 import { defineMethod } from '../../core'
+import { createHostEnvironmentDoctorDeps } from '../../../../environment-doctor/environment-doctor-host'
+import { detectHostTools } from '../../../../host-tools/host-tool-detection'
 import { isWindowsPwshInstalledAsync } from '../../../../providers/shell-launch/windows/powershell-launch-async'
 import { isWslAvailableAsync } from '../../../../wsl/discovery/wsl-availability'
 import { listWslDistrosAsync } from '../../../../wsl/discovery/distro-catalog'
@@ -11,6 +14,18 @@ export const HOST_CAPABILITY_METHODS = [
     share: 'not-shared',
     params: null,
     handler: async () => ({ platform: process.platform })
+  }),
+  defineMethod({
+    name: HOST_TOOLS_METHOD,
+    permission: 'workspace',
+    share: 'not-shared',
+    params: null,
+    handler: async () =>
+      detectHostTools({
+        ...createHostEnvironmentDoctorDeps(),
+        isWslAvailable: isWslAvailableAsync,
+        env: process.env
+      })
   }),
   // Paired capability reads must not block this host's main loop with synchronous wsl.exe/pwsh.exe probes (up to 5s).
   defineMethod({

@@ -45,8 +45,9 @@ refused with nothing sent; message that Task's coordinator instead.
 ## Which machine
 
 Use this when the user named a machine for this project, now or earlier in
-this Run, when the work is for another project, or from a workspace with no
-project. Otherwise skip it: `current` and `new-child` already run where you
+this Run, when the work is for another project, when it needs a tool this
+machine lacks (see "A step this machine cannot do"), or from a workspace with
+no project. Otherwise skip it: `current` and `new-child` already run where you
 are.
 
 Steps 1 to 4 choose where a new worktree goes. Work in an existing workspace
@@ -153,8 +154,45 @@ worker, do not pass `--on`: ask your coordinator to place it.
    (`--task`, `--retry-of`) takes no new spec: give the machine, the reason and
    the new Dispatch ID in your report instead.
 
+## A step this machine cannot do
+
+Some steps need another machine: an iOS build, simulator or Apple signing needs
+a Mac with Xcode. Keep the rest of the work here and send only that step.
+
+1. `TOPO host list --tools --json` gives each machine's platform and `tools`.
+   Stay here when this machine has what the step needs. `toolsUnknown` means
+   that machine did not answer, not that it lacks the tool. If no machine has
+   the tool, say which tool is missing and which machines you could not check.
+   With several that have it, use the one the user named, else ask once.
+2. Send the code from this workspace, uncommitted changes included, straight to
+   that machine:
+
+   ```text
+   TOPO host send-code --to <server> --json
+   ```
+
+   The result gives `repo`, `commit` and the `uncommitted` paths it sent.
+
+3. Start the worker from exactly that code. In the spec, name the one step, the
+   file you need back, and that it must not commit or push fixes from there:
+
+   ```text
+   TOPO orchestration worker-start --on <server> --worktree new-child --repo <repo> --base-branch <commit> --agent <agent> --setup run --spec '...'
+   ```
+
+4. When it reports, copy the file back with the worktree and path it names:
+
+   ```text
+   TOPO file pull <path> --environment <server> --worktree <selector> --out <local path>
+   ```
+
+If the step fails because of the code, fix it here, send the code again and
+start a new worker from the new commit. Tell the user in one line which machine
+ran the step and why. Signing keys and sign-ins stay on the machine that has
+them: never copy them, and ask the user to sign in there when one is missing.
+
 A worker on another machine has that machine's checkout, credentials and agents,
-not yours. Push the branch or name the commit it needs; keep secrets, and paths
+not yours. Send the code (above), push the branch or name the commit it needs; keep secrets, and paths
 of files that exist only here, out of the spec. The listing cannot prove a
 worker can start there. If the start is refused or the server does not answer,
 report it; do not try another machine.

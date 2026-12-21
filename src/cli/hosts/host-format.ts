@@ -1,3 +1,5 @@
+import { formatHostTools, type HostToolsReport } from '../../shared/execution-host/host-tools'
+
 export type HostListEntry = {
   kind: 'local' | 'ssh' | 'environment' | 'wsl'
   name: string
@@ -9,6 +11,10 @@ export type HostListEntry = {
   connectionStatus?: string
   /** A relayed WSL host's state on the computer it runs on (relayed-wsl-host-list.ts). */
   state?: string
+  /** Read only with `--tools`. */
+  tools?: HostToolsReport
+  /** Why the host could not report its tools. */
+  toolsUnknown?: string
 }
 
 // Explicit host selectors prevent callers from using a display name on the wrong host scope.
@@ -24,12 +30,19 @@ export function formatHostList(result: {
   }
   const rows = result.hosts.map(
     (host) =>
-      `${kindLabel[host.kind].padEnd(11)} ${host.name}${host.machineName ? ` (${host.machineName})` : ''}  ${host.platform ?? 'platform unknown'}  ${formatHostConnection(host)}  ->  ${host.selector}`
+      `${kindLabel[host.kind].padEnd(11)} ${host.name}${host.machineName ? ` (${host.machineName})` : ''}  ${host.platform ?? 'platform unknown'}  ${formatHostConnection(host)}  ->  ${host.selector}${formatHostToolsLine(host)}`
   )
   const unknown = result.relayedWslUnknown?.length
     ? [`WSL hosts unknown (not reachable now): ${result.relayedWslUnknown.join(', ')}`]
     : []
   return [...rows, ...unknown].join('\n')
+}
+
+function formatHostToolsLine(host: HostListEntry): string {
+  if (host.tools) {
+    return `\n            ${formatHostTools(host.tools)}`
+  }
+  return host.toolsUnknown ? `\n            tools unknown (${host.toolsUnknown})` : ''
 }
 
 /** What one runtime calls itself; `machineName` is absent when the runtime predates the field. */

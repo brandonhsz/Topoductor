@@ -83,6 +83,14 @@ A bot group can include bots from this computer and paired computers. At least o
 
 An automation created from a group room can run in that room. Its member can mention other members in the room as it works; if that member leaves the room, the run is refused. See [Scheduled automations](/docs/cli/automations).
 
+## Use another computer for one step
+
+When a step needs a tool this computer lacks, such as an iOS build that needs a Mac with Xcode, a bot can run just that step on a [computer you've paired](/docs/remote-servers). It sends the project's code there, uncommitted changes included, starts a worker, and copies the result back. The rest of the work and the chat stay where they are.
+
+Both computers need Topo on the latest version, the project added, and an agent signed in. Files Git ignores are not sent. Signing certificates and sign-ins stay on the computer that has them.
+
+To see what each computer can build with, run `topo host list --tools`.
+
 ## Put it on a schedule
 
 Ask the bot in chat to do something on a schedule ("every weekday at 9") or when something happens ("when a pull request is opened in acme/web"). It sets up the automation and tells you where it runs and where the results go. The automation shows in the bot's panel, where you can pause or resume it.

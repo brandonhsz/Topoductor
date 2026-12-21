@@ -93,7 +93,8 @@ that the CLI is installed; a missing one fails as an `agent_readiness` timeout.
   and end your turn.
 - Pick the machine before you start when the user named another machine for
   this project, now or earlier in this Run, when the work is for another
-  project, or when your workspace has no project: load
+  project, when a step needs a tool this machine lacks (such as an iOS build
+  off a Mac), or when your workspace has no project: load
   `references/placement-and-remote.md` ("Which machine"). Otherwise your
   current workspace's project runs where you are, with no host check.
 - Add `--model` only if the user named one. If it is not one of your agent's models, run `TOPO agent models` to find the installed agent that has it, and use that agent.

@@ -17,6 +17,7 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     {
       exactNames: [
         'host.platform',
+        'host.tools',
         'host.wsl.isAvailable',
         'host.wsl.listDistros',
         'host.pwsh.isAvailable',
@@ -29,6 +30,10 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
     async () =>
       (await import('./host-management/host-paired-environments')).HOST_PAIRED_ENVIRONMENT_METHODS,
     { exactNames: [HOST_PAIRED_ENVIRONMENTS_METHOD] }
+  ),
+  prefixRpcMethodGroup(
+    ['codeHandoff.'],
+    async () => (await import('./source-control/code-handoff')).CODE_HANDOFF_RPC_METHODS
   ),
   prefixRpcMethodGroup(
     ['remoteDesktop.'],

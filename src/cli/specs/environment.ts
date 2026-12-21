@@ -17,10 +17,11 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['host', 'list'],
     summary: 'List every machine this Topo host can target, and how to name each one',
-    usage: 'topo host list [--include-wsl] [--json]',
-    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'include-wsl'],
-    booleanFlags: ['include-wsl'],
+    usage: 'topo host list [--tools] [--include-wsl] [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'include-wsl', 'tools'],
+    booleanFlags: ['include-wsl', 'tools'],
     notes: [
+      '--tools asks this machine and each paired server what it can build with (xcode, ios-simulator, apple-signing, android-sdk, docker, nvidia-gpu, wsl). A host that did not answer shows as unknown, which does not mean it lacks a tool.',
       'Answers "what can I target and what do I pass" in one place: this machine, the SSH targets registered on it, and the Topo servers paired with it.',
       'The three kinds are reached differently. A paired Topo server is a connection, selected with --environment <name>. An SSH target is a machine the connected Topo host reaches, selected with --host ssh:<id>. Passing one where the other belongs is the most common way to get an empty or missing-host answer.',
       'Commands that take --host also accept any name this list prints, such as --host "this machine" or --host <ssh-target-name> (except `topo host rm`, which takes only the ssh:<target-id> form). A name two hosts share is refused with the exact flag for each.',
@@ -32,7 +33,25 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
       '--environment and --pairing-code are rejected rather than ignored: paired servers come from this machine\u2019s pairing store, so a routed answer would describe two machines at once.',
       'To see which of these hosts a project is set up on, run `topo project setups --environment local` for this machine and `topo project setups --environment <id>` for each paired server.'
     ],
-    examples: ['topo host list', 'topo host list --json', 'topo host list --include-wsl']
+    examples: [
+      'topo host list',
+      'topo host list --json',
+      'topo host list --include-wsl',
+      'topo host list --tools --json'
+    ]
+  },
+  {
+    path: ['host', 'send-code'],
+    summary: 'Send this workspace\u2019s code, uncommitted changes included, to a paired server',
+    usage: 'topo host send-code --to <server> [--repo <selector>] [--json]',
+    allowedFlags: [...LOCAL_COMMAND_FLAGS, 'to', 'repo'],
+    notes: [
+      'Goes directly to the paired server, never through GitHub. Your branch, index and files stay as they are.',
+      'Untracked files travel too, unless Git ignores them; the result lists every uncommitted path it sent. Submodule contents and Git LFS files that were never pushed do not travel.',
+      'Prints the commit to start from: pass it as `orchestration worker-start --on <server> --worktree new-child --base-branch <commit>`. With uncommitted changes it is a snapshot commit, so do not open a pull request from a branch that contains it.',
+      'Without --repo it uses the project on that server matching this one, as `worker-start --on` does.'
+    ],
+    examples: ['topo host send-code --to mac-mini', 'topo host send-code --to mac-mini --json']
   },
   {
     path: ['host', 'rm'],

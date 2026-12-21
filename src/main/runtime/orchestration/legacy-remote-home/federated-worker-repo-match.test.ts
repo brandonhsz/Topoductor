@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { Repo } from '../../../../shared/repository/repo-types'
-import { resolveCallerRepoOnServer, selectMatchingServerRepo } from './federated-worker-repo-match'
+import { selectMatchingServerRepo } from '../../../../shared/repository/server-repo-match'
+import { resolveCallerRepoOnServer } from './federated-worker-repo-match'
 
 function repo(id: string, fields: Partial<Repo> = {}): Repo {
   return {

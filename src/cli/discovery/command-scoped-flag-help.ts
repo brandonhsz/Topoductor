@@ -1,5 +1,6 @@
 import { COMPUTER_WAIT_DEFAULT_TIMEOUT_MS } from '../../shared/computer/computer-wait-timeout'
 import { AUTOMATIONS_QUEUE_FLAG_HELP } from './automations-queue-flag-help'
+import { PAIRED_HOST_WORK_FLAG_HELP } from './paired-host-work-flag-help'
 
 // File focus differs from terminal create's shared --focus help.
 const FILE_OPEN_FOCUS_HELP =
@@ -18,6 +19,7 @@ const SKILLS_FORCE_FLAG_HELP =
 
 const COMMAND_SCOPED_FLAG_HELP: Record<string, Record<string, string>> = {
   ...AUTOMATIONS_QUEUE_FLAG_HELP,
+  ...PAIRED_HOST_WORK_FLAG_HELP,
   'bot item add': {
     title: BOT_ITEM_TITLE_HELP,
     for: '--for bot:<name>       Make the item for another bot'
