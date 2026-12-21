@@ -504,7 +504,7 @@
         "noReauth": "このコンピューターでは Touch ID で本人確認ができないため、パスワードは確認なしで表示・入力されます。",
         "reauthUnavailable": "現在 Touch ID を使用できないため、Topo は Touch ID が必要なパスワードの表示、コピー、入力を行いません。",
         "fillReauthWindows": "入力前に Windows Hello を要求する",
-        "noReauthWindows": "このコンピューターでは Windows Hello が設定されていないため、パスワードは確認なしで表示・入力されます。",
+        "fillReauthWindowsPassword": "入力前に Windows のパスワードを要求する",
         "reauthUnavailableWindows": "現在 Windows Hello を使用できないため、Topo は Windows Hello が必要なパスワードの表示、コピー、入力を行いません。",
         "import": "インポート",
         "importCsv": "CSV ファイルから…",

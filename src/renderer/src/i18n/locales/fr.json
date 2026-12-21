@@ -1156,7 +1156,7 @@
         "noReauth": "Cet ordinateur ne peut pas confirmer votre identité avec Touch ID, donc les mots de passe s'affichent et se remplissent sans vérification.",
         "reauthUnavailable": "Touch ID est indisponible pour le moment, donc Topo n'affichera, ne copiera ni ne remplira aucun mot de passe qui l'exige.",
         "fillReauthWindows": "Demander Windows Hello avant de remplir",
-        "noReauthWindows": "Windows Hello n'est pas configuré sur cet ordinateur, donc les mots de passe s'affichent et se remplissent sans vérification.",
+        "fillReauthWindowsPassword": "Demander le mot de passe Windows avant de remplir",
         "reauthUnavailableWindows": "Windows Hello est indisponible pour le moment, donc Topo n'affichera, ne copiera ni ne remplira aucun mot de passe qui l'exige.",
         "import": "Importer",
         "importCsv": "Depuis un fichier CSV…",
