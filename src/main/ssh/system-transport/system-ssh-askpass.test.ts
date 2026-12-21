@@ -131,7 +131,7 @@ describe('createSystemSshAskpassBridge', () => {
     expect(bridge).toBeNull()
   })
 
-  it.skipIf(process.platform === 'win32' && !existsSync(WINDOWS_LAUNCHER))(
+  it.skipIf(process.platform === 'win32' && !existsSync(WINDOWS_LAUNCHER) && !process.env.CI)(
     'enforces bearer auth, preserves shell metacharacters verbatim, stops prompting after cancel, and cleans up temp files',
     async () => {
       const prompts: { kind: SshCredentialKind; detail: string; echo: boolean | undefined }[] = []

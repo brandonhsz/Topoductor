@@ -1,16 +1,20 @@
-import { randomBytes, timingSafeEqual } from 'node:crypto'
+import { randomBytes } from 'node:crypto'
 import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { windowsCliLauncherPath } from '../../windows/windows-cli-launcher-path'
 import type { SshCredentialKind } from '../connection/ssh-connection-callbacks'
+import { askpassTokensEqual, SystemSshAskpassLogins } from './system-ssh-askpass-logins'
+import { parseAskpassRequest, writeJsonReply } from './system-ssh-askpass-wire'
+import { registerSystemSshLogins } from './system-ssh-login-process'
 import {
   ASKPASS_CLIENT_SCRIPT,
   classifySystemSshAskpassPrompt,
   MAX_ASKPASS_REQUEST_BYTES,
   POSIX_ASKPASS_WRAPPER
 } from './system-ssh-askpass-prompt'
+import { windowsAskpassProgramEnv } from './windows-askpass-program-env'
 
 export {
   classifySystemSshAskpassPrompt,
@@ -42,35 +46,17 @@ export type CreateSystemSshAskpassBridgeOptions = {
   requestCredential: (
     kind: SshCredentialKind,
     detail: string,
-    echo?: boolean
+    echo?: boolean,
+    /** Aborts when the ssh that asked is gone. */
+    askerGone?: AbortSignal
   ) => Promise<string | null | undefined>
   onInteractionStart?: () => void
   onInteractionComplete?: () => void
   execPath?: string
   platform?: NodeJS.Platform
   windowsLauncherPath?: string | null
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function tokensEqual(expected: Buffer, candidate: unknown): boolean {
-  if (typeof candidate !== 'string') {
-    return false
-  }
-  const actual = Buffer.from(candidate, 'utf8')
-  return actual.length === expected.length && timingSafeEqual(expected, actual)
-}
-
-function writeJsonReply(
-  socket: Socket,
-  payload: { ok: true; value: string } | { ok: false }
-): void {
-  if (socket.destroyed) {
-    return
-  }
-  socket.end(`${JSON.stringify(payload)}\n`)
+  /** Windows only, where no shared connection spares later commands the same question. */
+  rememberAnswers?: boolean
 }
 
 /** Ephemeral loopback SSH_ASKPASS bridge so system OpenSSH can prompt through Topo's credential UI; null when Windows has no native launcher. */
@@ -84,7 +70,10 @@ export async function createSystemSshAskpassBridge(
       : options.windowsLauncherPath === undefined
         ? await windowsCliLauncherPath()
         : options.windowsLauncherPath
-  if (platform === 'win32' && !windowsLauncherPath) {
+  const windowsProgramEnv = windowsLauncherPath
+    ? windowsAskpassProgramEnv(windowsLauncherPath)
+    : null
+  if (platform === 'win32' && !windowsProgramEnv) {
     return null
   }
   const execPath = options.execPath ?? process.execPath
@@ -121,6 +110,7 @@ export async function createSystemSshAskpassBridge(
   let disposed = false
   let disposePromise: Promise<void> | null = null
   let promptQueue: Promise<void> = Promise.resolve()
+  const logins = new SystemSshAskpassLogins(options.rememberAnswers === true)
 
   const admitPromptBudget = (): boolean => {
     if (cancelled) {
@@ -143,19 +133,14 @@ export async function createSystemSshAskpassBridge(
   }
 
   const handleRequest = async (socket: Socket, rawLine: string): Promise<void> => {
-    let parsed: unknown
-    try {
-      parsed = JSON.parse(rawLine)
-    } catch {
+    const request = parseAskpassRequest(rawLine)
+    const login = logins.find(request?.token)
+    if (!request || !(login || askpassTokensEqual(expectedToken, request.token))) {
       socket.destroy()
       return
     }
-    if (!isPlainObject(parsed) || !tokensEqual(expectedToken, parsed.token)) {
-      socket.destroy()
-      return
-    }
-    const prompt = typeof parsed.prompt === 'string' ? parsed.prompt : ''
-    const promptType = typeof parsed.promptType === 'string' ? parsed.promptType : ''
+    login?.sockets.add(socket)
+    const { prompt, promptType } = request
     const classification = classifySystemSshAskpassPrompt(
       prompt,
       promptType,
@@ -174,6 +159,11 @@ export async function createSystemSshAskpassBridge(
       writeJsonReply(socket, { ok: true, value: '' })
       return
     }
+    const remembered = login?.recall(prompt)
+    if (!disposed && remembered !== undefined) {
+      writeJsonReply(socket, { ok: true, value: remembered })
+      return
+    }
     if (disposed || !admitPromptBudget()) {
       writeJsonReply(socket, { ok: false })
       return
@@ -181,21 +171,22 @@ export async function createSystemSshAskpassBridge(
     probeHooks.onInteractionStart?.()
     let answer: string | null | undefined
     try {
-      answer = await options.requestCredential(
-        classification.kind,
-        classification.detail,
-        classification.echo
-      )
+      const { kind, detail, echo } = classification
+      answer = login
+        ? await login.whilePresent(options.requestCredential(kind, detail, echo, login.gone))
+        : await options.requestCredential(kind, detail, echo)
     } catch {
       writeJsonReply(socket, { ok: false })
       return
     }
-    if (disposed) {
+    if (disposed || login?.gone.aborted) {
       writeJsonReply(socket, { ok: false })
       return
     }
     if (answer === null) {
       cancelled = true
+      logins.forgetAnswers()
+      await login?.killCancelled()
       writeJsonReply(socket, { ok: false })
       return
     }
@@ -205,7 +196,9 @@ export async function createSystemSshAskpassBridge(
     }
     probeHooks.onInteractionComplete?.()
     // Strip newlines: OpenSSH reads one line per askpass invocation.
-    writeJsonReply(socket, { ok: true, value: answer.replace(/[\r\n]+/g, '') })
+    const value = answer.replace(/[\r\n]+/g, '')
+    login?.noteAnswer(prompt, value)
+    writeJsonReply(socket, { ok: true, value })
   }
 
   const server: Server = createServer((socket) => {
@@ -280,6 +273,7 @@ export async function createSystemSshAskpassBridge(
       socket.destroy()
     }
     activeSockets.clear()
+    logins.dispose()
     try {
       server.close()
     } catch {
@@ -291,12 +285,17 @@ export async function createSystemSshAskpassBridge(
 
   // OpenSSH 8.4+ (FIDO2 -sk support) honours SSH_ASKPASS_REQUIRE=force without needing a fake DISPLAY.
   const env: NodeJS.ProcessEnv = {
-    SSH_ASKPASS: wrapperPath,
+    ...(windowsProgramEnv ?? { SSH_ASKPASS: wrapperPath }),
     SSH_ASKPASS_REQUIRE: 'force',
     TOPO_SSH_ASKPASS_PORT: String(port),
     TOPO_SSH_ASKPASS_TOKEN: token,
     TOPO_SSH_ASKPASS_EXEC: execPath,
     TOPO_SSH_ASKPASS_SCRIPT: clientScriptPath
+  }
+
+  // Killing ssh on Windows leaves its askpass child waiting; a login per ssh lets its exit end that wait.
+  if (windowsLauncherPath) {
+    registerSystemSshLogins(env, (killCancelled) => logins.begin(killCancelled))
   }
 
   return {
@@ -305,6 +304,7 @@ export async function createSystemSshAskpassBridge(
       inProbe = true
       probePromptCount = 0
       cancelled = false
+      logins.forgetAnswers()
       probeHooks = hooks
     },
     markConnected: () => {

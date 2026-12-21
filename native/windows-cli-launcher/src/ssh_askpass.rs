@@ -5,6 +5,10 @@ use std::env;
 use std::path::PathBuf;
 
 pub fn run_if_requested() {
+    // ssh passes exactly one argument; a ProxyCommand that runs `topo` inherits these variables too.
+    if env::args_os().len() != 2 {
+        return;
+    }
     let (Some(runtime), Some(script)) = (
         env::var_os("TOPO_SSH_ASKPASS_EXEC"),
         env::var_os("TOPO_SSH_ASKPASS_SCRIPT"),

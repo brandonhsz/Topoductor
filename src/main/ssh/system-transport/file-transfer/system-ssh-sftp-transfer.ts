@@ -13,6 +13,7 @@ import {
   toSftpRemotePath,
   UnsupportedSftpPathError
 } from './system-ssh-sftp-path'
+import { beginSystemSshLogin } from '../system-ssh-login-process'
 import { SystemSshCommandExitError, throwIfAborted } from '../system-ssh-operation-lifecycle'
 import { runProcess } from '@topo/process-host'
 
@@ -115,6 +116,7 @@ export async function runSftpBatch(
     throw new SftpSubsystemUnavailableError('no sftp client binary found alongside ssh')
   }
   const args = withSftpKeepalive(translateSshArgsToSftpArgs(buildSshArgs(target, options)))
+  const login = options?.env ? beginSystemSshLogin(options.env) : null
   let result
   try {
     result = await runProcess({
@@ -124,9 +126,11 @@ export async function runSftpBatch(
       // Large healthy uploads may be slow; ServerAlive detects dead peers without a wall-clock cap.
       timeoutMs: null,
       signal: options?.signal,
-      ...(options?.env ? { env: { ...process.env, ...options.env } } : {})
+      ...(login ? { env: login.env } : {})
     })
+    login?.finish(options?.signal?.aborted ? null : result.code)
   } catch (error) {
+    login?.finish(null)
     // A client that cannot start moved no payload; permit fallback.
     throw new SftpSubsystemUnavailableError(
       `sftp client at ${sftpPath} could not be started: ${error instanceof Error ? error.message : String(error)}`

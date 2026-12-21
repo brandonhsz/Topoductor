@@ -53,6 +53,8 @@ On the first connect, Topo installs its managed server on the host over your own
 
 Open **Settings → SSH**, edit a target, and expand **Advanced Connection** when the host needs a proxy, jump host, or SSH multiplexing override. Topo enables **Reuse SSH connection for faster setup** by default, which uses OpenSSH connection reuse on macOS and Linux so setup commands do not each pay a fresh SSH handshake. Turn it off only for hosts whose SSH policy rejects multiplexed sessions.
 
+Windows OpenSSH cannot reuse a connection, so on Windows each command signs in again. To avoid asking every time, Topo remembers a password or key passphrase that worked, in memory only, until the host disconnects, a sign-in fails, or you cancel. This needs OpenSSH 8.5 or later. Topo still asks every time for verification codes, security key PINs, and other prompts the host writes, and for any host whose `ProxyCommand` runs `ssh` or a script. A connection accepts at most eight such prompts a minute, so prefer an SSH agent for those hosts.
+
 **Reconnect on launch** is on by default: hosts that were connected when you quit reconnect when Topo starts. Turn it off for a host you only want on demand, such as a machine that is often asleep or off the network. Topo then leaves it, and any Topo server reached through it, disconnected at launch, and its workspaces show **Connect** until you connect it. Scheduled automations on that host are skipped until then.
 
 ## Passphrases
