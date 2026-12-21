@@ -59,12 +59,14 @@ export type AgentListRowHandlers = Readonly<{
   onClear: (rows: readonly AgentListRow[]) => void
 }>
 
-/** One inset group of agent rows, with each coordinator's workers: Feed's Active strip. */
+/** One inset group of agent rows, with each coordinator's workers: Activity's agents. */
 export function MobileAgentListRows(props: {
   handlers: AgentListRowHandlers
   rows: readonly AgentListRow[]
   footer: AgentListSection['footer']
   nameDesktop: boolean
+  /** Two lines a row, as `MobileAgentListRow` draws it. */
+  inlinePlace?: boolean
   hosts: readonly HostProfile[]
   /** Stored rows draw no state, so their dots fade in when the live read lands (Feed's Active). */
   staleStateEmpty?: boolean
@@ -112,6 +114,7 @@ export function MobileAgentListRows(props: {
             host={hostById.get(item.row.hostId) ?? null}
             footer={props.footer}
             nameDesktop={props.nameDesktop}
+            inlinePlace={props.inlinePlace}
             workersOpen={item.workersOpen}
             onToggleWorkers={toggle}
             handlers={props.handlers}
@@ -138,6 +141,8 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
   visibilityKey?: string
   /** One line; a second only for what asks, fails or runs, and the footer only for workers. */
   compact?: boolean
+  /** The place leads the second line, before what the agent asks or does, instead of taking a third. */
+  inlinePlace?: boolean
 }) {
   const t = useMobileTranslation()
   const colors = useMobileColors()
@@ -200,6 +205,26 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
     }
     props.handlers.onOpen(row)
   }
+  const detail = (
+    <>
+      {stateWord ? (
+        <Text
+          style={
+            row.dotState === 'failed'
+              ? styles.stateFailed
+              : needsYou
+                ? styles.stateNeedsYou
+                : undefined
+          }
+        >
+          {stateWord}
+        </Text>
+      ) : null}
+      {stateWord && shownPreview ? ' · ' : ''}
+      {shownPreview}
+    </>
+  )
+  const hasDetail = Boolean(stateWord || shownPreview)
   const actionsLabel = t('agents.list.actions', 'Actions for {{title}}', { title })
   const unread = row.unread === true
   return (
@@ -253,23 +278,9 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                 </Text>
                 {row.timeAt > 0 ? <AgentRelativeTime at={row.timeAt} style={styles.time} /> : null}
               </View>
-              {stateWord || shownPreview ? (
+              {hasDetail && !props.inlinePlace ? (
                 <Text style={styles.preview} numberOfLines={1}>
-                  {stateWord ? (
-                    <Text
-                      style={
-                        row.dotState === 'failed'
-                          ? styles.stateFailed
-                          : needsYou
-                            ? styles.stateNeedsYou
-                            : undefined
-                      }
-                    >
-                      {stateWord}
-                    </Text>
-                  ) : null}
-                  {stateWord && shownPreview ? ' · ' : ''}
-                  {shownPreview}
+                  {detail}
                 </Text>
               ) : null}
               {props.compact && props.workersOpen === undefined ? null : (
@@ -285,9 +296,17 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
                   ) : agent.agentType ? (
                     <MobileAgentIcon agentId={agent.agentType} size={13} />
                   ) : null}
-                  <Text style={styles.place} numberOfLines={1}>
-                    {place}
-                  </Text>
+                  {props.inlinePlace ? (
+                    <Text style={[styles.preview, styles.inlineDetail]} numberOfLines={1}>
+                      <Text style={styles.inlinePlace}>{place}</Text>
+                      {place && hasDetail ? ' · ' : ''}
+                      {detail}
+                    </Text>
+                  ) : (
+                    <Text style={styles.place} numberOfLines={1}>
+                      {place}
+                    </Text>
+                  )}
                   <View style={styles.trailing}>
                     {unread ? (
                       <Bell size={12} color={colors.statusAmber} fill={colors.statusAmber} />
@@ -385,6 +404,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
   stateFailed: { color: colors.statusRed, fontWeight: '600' },
   footer: { flexDirection: 'row', alignItems: 'center', gap: 6, minWidth: 0 },
   place: { ...type.meta, flexShrink: 1, minWidth: 0, color: colors.textMuted },
+  inlineDetail: { flex: 1, minWidth: 0 },
+  inlinePlace: { fontWeight: '500' },
   trailing: {
     flexDirection: 'row',
     alignItems: 'center',

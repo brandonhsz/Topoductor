@@ -3216,6 +3216,7 @@
       "through": "A través de {{desktop}}"
     },
     "projects": {
+      "working": "{{count}} trabajando",
       "showFewer": "Ver menos",
       "showMore": "Ver {{count}} más",
       "heading": "Proyectos"

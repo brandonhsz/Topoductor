@@ -1,7 +1,7 @@
 import { memo, useCallback } from 'react'
 import { View } from 'react-native'
 import type { AgentListRow } from '../agents/agent-list-rows'
-import type { AgentListRowHandlers } from '../agents/MobileAgentListRows'
+import { MobileAgentListRows, type AgentListRowHandlers } from '../agents/MobileAgentListRows'
 import { useNeedsYouAnswer } from '../bots/items/MobileBotNeedsYouAnswers'
 import {
   useNeedsYouAnswersOwner,
@@ -19,15 +19,17 @@ import { MobileHomeYourTurnAgentCard, MobileHomeYourTurnRunCard } from './Mobile
 
 // Enough to act on from Activity; the Workflows and Workspaces tabs list the rest.
 const RUNS_SHOWN = 3
-const AGENTS_SHOWN = 5
+const AGENT_CARDS_SHOWN = 2
+// Past the cards, a waiting agent takes a row, so a busy turn can't push the rest off screen.
+const AGENT_ROWS_SHOWN = 4
 
 export const isWorkflowRunAsking = (run: HomeWorkflowRun): boolean =>
   run.status === 'waiting' || run.pendingCount > 0
 
 const answerKey = (row: AgentListRow): string => `home-agent:${row.key}`
 
-/** Activity's «Your turn»: agents and workflow runs waiting on the user, across computers, as cards
- *  whose questions and approvals answer in place when the host can bind them. */
+/** Activity's «Your turn»: agents and workflow runs waiting on the user, across computers. The
+ *  first are cards whose questions and approvals answer in place when the host can bind them. */
 export const MobileHomeYourTurn = memo(function MobileHomeYourTurn(props: {
   /** Runs at «Your turn», newest first. */
   asks: readonly HomeWorkflowRun[]
@@ -53,9 +55,10 @@ export const MobileHomeYourTurn = memo(function MobileHomeYourTurn(props: {
   const several = props.hosts.length > 1
   const hostName = new Map(props.hosts.map((host) => [host.id, host.name]))
   const runs = props.asks.slice(0, RUNS_SHOWN)
-  const agents = unanswered.slice(0, AGENTS_SHOWN)
+  const cards = unanswered.slice(0, AGENT_CARDS_SHOWN)
+  const rows = unanswered.slice(AGENT_CARDS_SHOWN, AGENT_CARDS_SHOWN + AGENT_ROWS_SHOWN)
   const more =
-    unanswered.length > agents.length
+    unanswered.length > cards.length + rows.length
       ? { label: t('home.activeAgents.seeAll', 'See all agents'), onPress: props.onSeeAllAgents }
       : props.asks.length > runs.length
         ? { label: t('home.workflows.open', 'Open Workflows'), onPress: props.onOpenWorkflows }
@@ -75,7 +78,7 @@ export const MobileHomeYourTurn = memo(function MobileHomeYourTurn(props: {
         first
       />
       <View style={styles.cards}>
-        {agents.map((row) => (
+        {cards.map((row) => (
           <MobileHomeYourTurnAgentCard
             key={row.key}
             row={row}
@@ -92,6 +95,16 @@ export const MobileHomeYourTurn = memo(function MobileHomeYourTurn(props: {
             onOpen={props.onOpenWorkflows}
           />
         ))}
+        {rows.length > 0 ? (
+          <MobileAgentListRows
+            rows={rows}
+            footer="workspace"
+            inlinePlace
+            nameDesktop={several}
+            hosts={props.hosts}
+            handlers={props.handlers}
+          />
+        ) : null}
       </View>
     </>
   )

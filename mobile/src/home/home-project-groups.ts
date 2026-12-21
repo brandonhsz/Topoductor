@@ -37,6 +37,7 @@ export type HomeProjectSection = {
   /** Needing the user first, then working, then the most recent. */
   rows: HomeWorkspaceRow[]
   needsYouCount: number
+  workingCount: number
   activityAt: number
   /** Its place in the desktop's hand-made project order; null where the desktop orders by recency. */
   rank: number | null
@@ -165,6 +166,7 @@ export function homeProjectGroups(input: HomeProjectGroupsInput): HomeProjectGro
           label: place.label,
           rows: [item],
           needsYouCount: Number(item.needsYou),
+          workingCount: Number(item.working),
           activityAt: item.activityAt,
           rank
         })
@@ -172,6 +174,7 @@ export function homeProjectGroups(input: HomeProjectGroupsInput): HomeProjectGro
       }
       section.rows.push(item)
       section.needsYouCount += Number(item.needsYou)
+      section.workingCount += Number(item.working)
       section.activityAt = Math.max(section.activityAt, item.activityAt)
       if (rank !== null && (section.rank === null || rank < section.rank)) {
         section.rank = rank
