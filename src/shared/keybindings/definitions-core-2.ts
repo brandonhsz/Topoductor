@@ -1,5 +1,5 @@
 import type { KeybindingDefinition } from './types'
-import { platformBindings } from './definitions-support'
+import { platformBindings, WINDOWS_ONLY } from './definitions-support'
 
 export const KEYBINDING_DEFINITION_CORE_2: readonly KeybindingDefinition[] = [
   {
@@ -88,12 +88,9 @@ export const KEYBINDING_DEFINITION_CORE_2: readonly KeybindingDefinition[] = [
     group: 'Tabs',
     scope: 'tabs',
     searchKeywords: ['shortcut', 'tab', 'agent', 'new', 'default', 'launch'],
-    // Why: macOS only — Windows Ctrl+Alt is AltGr and Linux Ctrl+Alt+T is the desktop "open terminal", so no safe default there.
-    defaultBindings: {
-      darwin: ['Mod+Alt+T'],
-      linux: [],
-      win32: []
-    }
+    // Why: Windows Ctrl+Alt is AltGr, and Linux Ctrl+Alt+T is the desktop "open terminal", so Linux has no safe default.
+    defaultBindings: { darwin: ['Mod+Alt+T'], linux: [], win32: ['Alt+Shift+T'] },
+    implicitDefaultYields: WINDOWS_ONLY
   },
   {
     id: 'tab.newBrowser',
@@ -109,12 +106,9 @@ export const KEYBINDING_DEFINITION_CORE_2: readonly KeybindingDefinition[] = [
     group: 'Tabs',
     scope: 'tabs',
     searchKeywords: ['shortcut', 'tab', 'browser', 'new', 'split', 'right', 'side', 'pane'],
-    // Why: macOS only — Ctrl+Alt+letter is AltGr text input on Windows/Linux.
-    defaultBindings: {
-      darwin: ['Mod+Alt+B'],
-      linux: [],
-      win32: []
-    }
+    // Why: Ctrl+Alt+letter is AltGr text input on Windows/Linux.
+    defaultBindings: { darwin: ['Mod+Alt+B'], linux: [], win32: ['Alt+Shift+B'] },
+    implicitDefaultYields: WINDOWS_ONLY
   },
   {
     id: 'tab.newSimulator',
@@ -168,12 +162,9 @@ export const KEYBINDING_DEFINITION_CORE_2: readonly KeybindingDefinition[] = [
     scope: 'tabs',
     conflictGroup: 'workspace-shell',
     searchKeywords: ['shortcut', 'tab', 'rename', 'title', 'label'],
-    // Why: macOS only — Cmd+R is free in app/terminal focus; on Windows/Linux Ctrl+R is shell reverse-search, so left unbound.
-    defaultBindings: {
-      darwin: ['Mod+R'],
-      linux: [],
-      win32: []
-    }
+    // Why: Cmd+R is free in app/terminal focus; Windows/Linux Ctrl+R is shell reverse-search, and F2 belongs to terminal apps.
+    defaultBindings: { darwin: ['Mod+R'], linux: [], win32: ['Alt+Shift+L'] },
+    implicitDefaultYields: WINDOWS_ONLY
   },
   {
     id: 'tab.reopenClosed',
