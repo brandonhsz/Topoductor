@@ -1,7 +1,7 @@
 // The checkout as one commit, uncommitted and untracked files included, without touching the user's
 // index, branch or files.
 import { randomUUID } from 'node:crypto'
-import { copyFile, mkdtemp, rm, stat } from 'node:fs/promises'
+import { copyFile, mkdtemp, rm, stat, utimes } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { runProcess } from '@topo/process-host'
@@ -82,8 +82,9 @@ export async function snapshotWorktree(cwd: string): Promise<WorktreeSnapshot> {
   try {
     const env = { ...SNAPSHOT_IDENTITY, GIT_INDEX_FILE: join(scratch, 'index') }
     const userIndex = resolve(root, (await git(root, ['rev-parse', '--git-path', 'index'])).trim())
-    // The copied index keeps Git's file stamps, so only changed files are hashed.
-    await copyFile(userIndex, env.GIT_INDEX_FILE).catch(() =>
+    // The copied index keeps Git's file stamps, so only changed files are hashed. It keeps the
+    // index's own time too: Git rehashes files edited in the same tick as the index was written.
+    await copyIndex(userIndex, env.GIT_INDEX_FILE).catch(() =>
       git(root, ['read-tree', 'HEAD'], { env })
     )
     await git(root, ['add', '--all'], { env })
@@ -139,4 +140,10 @@ export async function withSnapshotBundle<T>(
     await git(snapshot.root, ['update-ref', '-d', ref], { allowFailure: true })
     await rm(scratch, { recursive: true, force: true })
   }
+}
+
+async function copyIndex(from: string, to: string): Promise<void> {
+  const { atime, mtime } = await stat(from)
+  await copyFile(from, to)
+  await utimes(to, atime, mtime)
 }
