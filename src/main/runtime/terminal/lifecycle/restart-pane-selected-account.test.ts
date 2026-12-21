@@ -16,7 +16,13 @@ import {
   reconcileSharedRuntimeResumeHome,
   resolveCodexResumeLaunch
 } from '../../../ipc/pty/host-env/codex-resume'
-import { takeRuntimeCodexAccountRestart } from '../../../ipc/pty/host-env/codex-restart-runtime'
+import {
+  armRuntimeCodexAccountRestart,
+  prepareWindowsCodexAccountRestart,
+  takeRuntimeCodexAccountRestart
+} from '../../../ipc/pty/host-env/codex-restart-runtime'
+import * as writerLocks from '../../../codex/history/shared-store/codex-thread-writer-locks'
+import * as ptyProviders from '../../../ipc/pty/provider/registry'
 import { ptySpawnPaneFromIds } from '../../../ipc/pty/host-env/spawn-pane-env'
 import { prepareRuntimePtySpawn } from '../../../ipc/pty/runtime/spawn-preflight'
 import { makeRuntimePtySpawnTestDeps } from '../../../ipc/pty/runtime/spawn-preflight-test-deps-fixture'
@@ -48,6 +54,10 @@ vi.mock(
 class LayoutCommandRunProbe extends TopoRuntimeService {
   commandRun(command: WindowLayoutCommand): LayoutCommandRunOptions | undefined {
     return this.layoutCommandRun(command)
+  }
+
+  proveCodexMove(command: WindowLayoutCommand): Promise<void> | undefined {
+    return this.proveReplacedCodexAccountMove(command)
   }
 
   startPane(command: WindowLayoutCommand, pane: RestoredPane): Promise<StartedPty | null> {
@@ -222,6 +232,21 @@ async function runningCodexPane(
       return true
     },
     getForegroundProcess: async () => null,
+    // As the installed controller prepares a window's own Restart.
+    prepareCodexAccountRestart: async (args) => {
+      const prepared = await prepareWindowsCodexAccountRestart({
+        ...args,
+        shareHistoryAcrossAccounts: shareHistoryAcrossAccounts,
+        prepareCodexResumeHome: spawnDeps.prepareCodexResumeHome
+      })
+      const release = prepared
+        ? armRuntimeCodexAccountRestart(args.paneKey, {
+            resumeOnSelectedAccount: !prepared.keptOldAccount,
+            prepared: prepared.prepared
+          })
+        : () => {}
+      return { release }
+    },
     spawn: async (spawnArgs) => {
       const ctx = createRuntimePtySpawnState(spawnDeps, spawnArgs)
       // As the runtime spawn takes a local Codex pane's armed restart.
@@ -390,5 +415,80 @@ describe('main restarting a Codex pane after a manual account switch', () => {
     expect(runtime.commandRun(restartCommand)?.stopBeforeWrite?.([OLD_PTY])).toBe(true)
 
     expect(takeRuntimeCodexAccountRestart(PANE_KEY)).toBeUndefined()
+  })
+})
+
+describe.runIf(process.platform === 'win32')('main restarting a Codex pane on Windows', () => {
+  /** The writer-lock answers before the stop and after it. */
+  async function lockedCodexPane(answers: ('held' | 'idle' | 'unknown')[], shared = true) {
+    const codexPane = await runningCodexPane(shared)
+    await mkdir(join(codexPane.homeA, writerLocks.WRITER_LOCKS))
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: ownership only compares the provider's identity.
+    vi.spyOn(ptyProviders, 'tryGetProviderForPty').mockReturnValue({} as never)
+    const modes: (string | undefined)[] = []
+    vi.spyOn(writerLocks, 'startCodexThreadLockProbe').mockImplementation(
+      async (_dirs, _hold, _ids, _onSpawn, _sweep, options) => {
+        modes.push(options?.windowsWriterProbe)
+        return { answer: answers[modes.length - 1] ?? 'unknown' }
+      }
+    )
+    return { ...codexPane, modes }
+  }
+
+  it('moves the thread once its writer lock was held before the stop and free after it', async () => {
+    const codexPane = await lockedCodexPane(['held', 'idle'])
+
+    await codexPane.runtime.proveCodexMove(codexPane.restartCommand)
+    expect(codexPane.modes).toEqual(['check'])
+    await codexPane.restart()
+
+    expect(codexPane.modes).toEqual(['check', 'wait'])
+    expect(codexPane.spawned.afterOldExit).toBe(true)
+    expect(codexPane.spawned.codexHome).toBe(codexPane.homeB)
+    expect(codexPane.spawned.command).toContain(THREAD_ID)
+    expect(takeRuntimeCodexAccountRestart(PANE_KEY)).toBeUndefined()
+  })
+
+  it.each([
+    { when: 'no writer lock was seen before the stop', answers: ['idle' as const] },
+    { when: 'the lock is not free after the stop', answers: ['held' as const, 'unknown' as const] }
+  ])('keeps the thread on its account when $when', async ({ answers }) => {
+    const codexPane = await lockedCodexPane(answers)
+
+    await codexPane.runtime.proveCodexMove(codexPane.restartCommand)
+    await codexPane.restart()
+
+    expect(codexPane.modes).toHaveLength(answers.length)
+    expect(codexPane.spawned.codexHome).toBe(codexPane.homeA)
+    expect(codexPane.spawned.command).toContain(THREAD_ID)
+  })
+
+  it('keeps the thread on its account when the stopped Codex exit is not certified', async () => {
+    const codexPane = await lockedCodexPane(['held', 'idle'])
+
+    await codexPane.runtime.proveCodexMove(codexPane.restartCommand)
+    const restarting = codexPane.beginRestart()
+    await codexPane.exitOld(-1)
+    await restarting
+
+    expect(codexPane.modes).toEqual(['check'])
+    expect(codexPane.spawned.codexHome).toBe(codexPane.homeA)
+  })
+
+  it('checks no lock when history is not shared', async () => {
+    const codexPane = await lockedCodexPane(['held', 'idle'], false)
+
+    await codexPane.runtime.proveCodexMove(codexPane.restartCommand)
+    await codexPane.restart()
+
+    expect(codexPane.modes).toEqual([])
+    expect(codexPane.spawned.codexHome).toBe(codexPane.homeA)
+  })
+
+  it('checks nothing for a shell pane or a startPane', async () => {
+    const shellPane = await runningCodexPane(true, null)
+
+    expect(shellPane.runtime.proveCodexMove(shellPane.restartCommand)).toBeUndefined()
+    expect(shellPane.runtime.proveCodexMove(shellPane.startCommand)).toBeUndefined()
   })
 })
