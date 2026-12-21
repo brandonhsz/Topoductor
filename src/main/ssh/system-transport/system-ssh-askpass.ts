@@ -3,18 +3,17 @@ import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer, type Server, type Socket } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { windowsCliLauncherPath } from '../../windows/windows-cli-launcher-path'
 import type { SshCredentialKind } from '../connection/ssh-connection-callbacks'
 import {
   ASKPASS_CLIENT_SCRIPT,
   classifySystemSshAskpassPrompt,
   MAX_ASKPASS_REQUEST_BYTES,
-  POSIX_ASKPASS_WRAPPER,
-  supportsSystemSshAskpass
+  POSIX_ASKPASS_WRAPPER
 } from './system-ssh-askpass-prompt'
 
 export {
   classifySystemSshAskpassPrompt,
-  supportsSystemSshAskpass,
   type SystemSshAskpassClassification
 } from './system-ssh-askpass-prompt'
 
@@ -49,6 +48,7 @@ export type CreateSystemSshAskpassBridgeOptions = {
   onInteractionComplete?: () => void
   execPath?: string
   platform?: NodeJS.Platform
+  windowsLauncherPath?: string | null
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
@@ -73,12 +73,18 @@ function writeJsonReply(
   socket.end(`${JSON.stringify(payload)}\n`)
 }
 
-/** Ephemeral loopback SSH_ASKPASS bridge so POSIX system OpenSSH can prompt through Topo's credential UI. */
+/** Ephemeral loopback SSH_ASKPASS bridge so system OpenSSH can prompt through Topo's credential UI; null when Windows has no native launcher. */
 export async function createSystemSshAskpassBridge(
   options: CreateSystemSshAskpassBridgeOptions
 ): Promise<SystemSshAskpassBridge | null> {
   const platform = options.platform ?? process.platform
-  if (!supportsSystemSshAskpass(platform)) {
+  const windowsLauncherPath =
+    platform !== 'win32'
+      ? null
+      : options.windowsLauncherPath === undefined
+        ? await windowsCliLauncherPath()
+        : options.windowsLauncherPath
+  if (platform === 'win32' && !windowsLauncherPath) {
     return null
   }
   const execPath = options.execPath ?? process.execPath
@@ -87,13 +93,15 @@ export async function createSystemSshAskpassBridge(
     rm(tempDir, { recursive: true, force: true }).catch(() => undefined)
 
   const clientScriptPath = join(tempDir, 'askpass-client.cjs')
-  const wrapperPath = join(tempDir, 'askpass.sh')
+  const wrapperPath = windowsLauncherPath ?? join(tempDir, 'askpass.sh')
   try {
     await chmod(tempDir, 0o700)
     await writeFile(clientScriptPath, ASKPASS_CLIENT_SCRIPT, { encoding: 'utf8', mode: 0o600 })
-    await writeFile(wrapperPath, POSIX_ASKPASS_WRAPPER, { encoding: 'utf8', mode: 0o700 })
     await chmod(clientScriptPath, 0o600)
-    await chmod(wrapperPath, 0o700)
+    if (!windowsLauncherPath) {
+      await writeFile(wrapperPath, POSIX_ASKPASS_WRAPPER, { encoding: 'utf8', mode: 0o700 })
+      await chmod(wrapperPath, 0o700)
+    }
   } catch (err) {
     await cleanupFiles()
     throw err

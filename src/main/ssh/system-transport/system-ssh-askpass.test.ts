@@ -2,17 +2,13 @@ import { execFile, execFileSync } from 'node:child_process'
 import { chmodSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createConnection } from 'node:net'
 import { tmpdir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { dirname, join, resolve } from 'node:path'
 import ssh2 from 'ssh2'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { SshConnectionState, SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { SshConnection } from '../connection/ssh-connection'
 import type { SshCredentialKind } from '../connection/ssh-connection-callbacks'
-import {
-  classifySystemSshAskpassPrompt,
-  createSystemSshAskpassBridge,
-  supportsSystemSshAskpass
-} from './system-ssh-askpass'
+import { classifySystemSshAskpassPrompt, createSystemSshAskpassBridge } from './system-ssh-askpass'
 import {
   findSystemSsh,
   findSystemSshForSecurityKey,
@@ -20,6 +16,7 @@ import {
 } from './system-ssh-binary'
 
 const tempDirs: string[] = []
+const WINDOWS_LAUNCHER = resolve('native/windows-cli-launcher/.build/topo.exe')
 
 function makeTempDir(prefix: string): string {
   const dir = mkdtempSync(join(tmpdir(), prefix))
@@ -124,17 +121,17 @@ describe('classifySystemSshAskpassPrompt', () => {
 })
 
 describe('createSystemSshAskpassBridge', () => {
-  it('refuses win32 so server-controlled prompts never pass through cmd.exe', async () => {
-    expect(supportsSystemSshAskpass('win32')).toBe(false)
+  it('stays off on win32 without the native launcher rather than going through cmd.exe', async () => {
     const bridge = await createSystemSshAskpassBridge({
       fallbackHostDetail: 'win.example',
       platform: 'win32',
+      windowsLauncherPath: null,
       requestCredential: async () => 'unused'
     })
     expect(bridge).toBeNull()
   })
 
-  it.skipIf(process.platform === 'win32')(
+  it.skipIf(process.platform === 'win32' && !existsSync(WINDOWS_LAUNCHER))(
     'enforces bearer auth, preserves shell metacharacters verbatim, stops prompting after cancel, and cleans up temp files',
     async () => {
       const prompts: { kind: SshCredentialKind; detail: string; echo: boolean | undefined }[] = []
@@ -143,6 +140,7 @@ describe('createSystemSshAskpassBridge', () => {
       let nextAnswer: string | null = '1234\r\n56'
       const bridge = await createSystemSshAskpassBridge({
         fallbackHostDetail: 'fido.example',
+        windowsLauncherPath: WINDOWS_LAUNCHER,
         onInteractionStart: () => {
           interactionStarts += 1
         },
@@ -160,7 +158,7 @@ describe('createSystemSshAskpassBridge', () => {
       }
 
       const wrapperPath = bridge.env.SSH_ASKPASS!
-      const bridgeDir = dirname(wrapperPath)
+      const bridgeDir = dirname(bridge.env.TOPO_SSH_ASKPASS_SCRIPT!)
       expect(existsSync(wrapperPath)).toBe(true)
       expect(bridge.env.DISPLAY).toBeUndefined()
 
