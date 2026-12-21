@@ -17,7 +17,7 @@ const CLAUDE_PERMISSION_HOOK_TIMEOUT_SECONDS = 130
 // Why 30 s: past the script's wait for Topo, a loaded host needs the rest to start and spool.
 const CLAUDE_PRE_TOOL_USE_HOOK_TIMEOUT_SECONDS = CLAUDE_PRE_TOOL_USE_ANSWER_WAIT_SECONDS + 22
 
-/** The managed entry for one Claude hook event; local POSIX PermissionRequest outlasts Topo's hold. */
+/** The managed entry for one Claude hook event; a local PermissionRequest that can wait outlasts Topo's hold. */
 export function getManagedEventHook(
   eventName: string,
   scriptPath: string,
@@ -26,7 +26,11 @@ export function getManagedEventHook(
   options: NativeHookFormOptions = {}
 ): HookCommandConfig {
   if (process.platform === 'win32') {
-    return getManagedLifecycleHook(scriptPath, settings, nativeHookPath, options)
+    const hook = getManagedLifecycleHook(scriptPath, settings, nativeHookPath, options)
+    // Only the native exe waits for an answer; the .cmd launcher prints `{}` before it posts.
+    return eventName === 'PermissionRequest' && nativeHookPath
+      ? { ...hook, timeout: CLAUDE_PERMISSION_HOOK_TIMEOUT_SECONDS }
+      : hook
   }
   const hook = getPosixManagedEventHook(eventName, scriptPath)
   return eventName === 'PermissionRequest'
