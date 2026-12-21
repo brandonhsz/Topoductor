@@ -60,6 +60,11 @@ export async function receiveGitHubWebhook(
   } catch {
     throw new HttpError(400, 'invalid_request')
   }
+  const mapped = mapGitHubWebhook(eventName, payload, deliveryId, appBotLogin(config), now)
+  // Most CI events carry nothing for Topo; they never reach the database.
+  if (Object.values(mapped).every((signals) => signals.length === 0)) {
+    return { status: 'processed', queued: 0 }
+  }
   const db = await getDatabase()
   const taken = await db.execute({
     sql: `INSERT INTO github_webhook_deliveries (delivery_id, event, received_at) VALUES (?, ?, ?)
@@ -70,7 +75,7 @@ export async function receiveGitHubWebhook(
     return { status: 'duplicate' }
   }
   try {
-    const queued = await processGitHubWebhook(config, eventName, payload, deliveryId, now)
+    const queued = await processGitHubWebhook(config, mapped, now)
     await db.execute({
       sql: 'DELETE FROM github_webhook_deliveries WHERE received_at < ?',
       args: [now - DELIVERY_RETENTION_MS]
@@ -88,12 +93,9 @@ export async function receiveGitHubWebhook(
 
 async function processGitHubWebhook(
   config: GitHubAppConfig,
-  eventName: string,
-  payload: Record<string, unknown>,
-  deliveryId: string,
+  mapped: ReturnType<typeof mapGitHubWebhook>,
   now: number
 ): Promise<number> {
-  const mapped = mapGitHubWebhook(eventName, payload, deliveryId, appBotLogin(config), now)
   for (const change of mapped.installations) {
     if (change.kind === 'deleted') {
       await forgetInstallation(change.installationId, now)

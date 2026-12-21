@@ -13,6 +13,7 @@ import { MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST } from './migrations/migratio
 import { MIGRATION_0012_WEB_SESSION_SHARE_LINKS } from './migrations/migration-0012-web-session-share-links'
 import { MIGRATION_0013_ACCOUNT_DEVICES } from './migrations/migration-0013-account-devices'
 import { MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS } from './migrations/migration-0014-web-push-subscriptions'
+import { MIGRATION_0015_CLEANUP_INDEXES } from './migrations/migration-0015-cleanup-indexes'
 
 export type SchemaMigration = { id: string; statements: string[] }
 
@@ -31,7 +32,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0011_WEB_SESSION_REPO_ALLOWLIST,
   MIGRATION_0012_WEB_SESSION_SHARE_LINKS,
   MIGRATION_0013_ACCOUNT_DEVICES,
-  MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS
+  MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS,
+  MIGRATION_0015_CLEANUP_INDEXES
 ]
 
 export async function applySchemaMigrations(
