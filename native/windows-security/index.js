@@ -33,6 +33,9 @@ module.exports = {
     getAddon().tcpClientOwnerAsync(clientHost, clientPort, serverHost, serverPort),
   dpapiUnprotectData: (blob) => getAddon().dpapiUnprotectData(blob),
   dpapiProtectData: (data) => getAddon().dpapiProtectData(data),
+  userConsentAvailabilityAsync: () => getAddon().userConsentAvailabilityAsync(),
+  requestUserConsentAsync: (windowHandle, message) =>
+    getAddon().requestUserConsentAsync(windowHandle, message),
   // Reads the binding this package resolved, so a build probe tests the binary the app loads.
   hasNativeExport: (name) => typeof getAddon()[name] === 'function'
 }
