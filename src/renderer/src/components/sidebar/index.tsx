@@ -41,6 +41,7 @@ import { LocalGitToolchainScanBanner } from '../repo/toolchain/LocalGitToolchain
 import { SeveredTerminalDaemonBanner } from '../maintenance/terminal-daemon/SeveredTerminalDaemonBanner'
 import { StalledTerminalDaemonBanner } from '../maintenance/terminal-daemon/StalledTerminalDaemonBanner'
 import { WslSidebarAskSlot } from '../wsl-move/WslSidebarAskSlot'
+import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { SidebarBotsSplit, SidebarProjectsListSlot } from './SidebarBotsSplit'
 import { SidebarContentViewport } from './SidebarContentViewport'
 import { SidebarSectionDragArea } from './SidebarSectionDragOverlay'
@@ -59,6 +60,8 @@ import { SidebarModalHost } from './SidebarModalHost'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { appStoreActions } from '@/store/actions'
 import { sidebarSectionOrder } from '../../../../shared/sidebar-section-order'
+
+const SidebarNeedsYouSection = lazyWithRetry(() => import('./needs-you/SidebarNeedsYouSection'))
 
 type SidebarProps = {
   worktreeScrollOffsetRef: React.MutableRefObject<number>
@@ -346,6 +349,14 @@ function Sidebar({
                       {!rowsMounted || (activityInbox && sidebarBody === 'agents') ? null : (
                         <SidebarNav projectScoped={false} />
                       )}
+                      {rowsMounted && sidebarBody !== 'agents' ? (
+                        <React.Suspense fallback={null}>
+                          <SidebarNeedsYouSection
+                            botsShown={botsShown}
+                            onOpen={closeWorkspaceBoard}
+                          />
+                        </React.Suspense>
+                      ) : null}
                       {sectionOrder.map((section) =>
                         rowsMounted || section === 'threads' ? sections[section] : null
                       )}

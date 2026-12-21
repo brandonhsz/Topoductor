@@ -12,7 +12,7 @@ const SECONDARY_GROUP_HEADER_TOP_MARGIN = 4
 const IMPORTED_WORKTREES_LINE_ROW_HEIGHT = 36
 const PENDING_CREATION_ROW_HEIGHT = 56
 const FOLDER_WORKSPACE_ROW_HEIGHT = 64
-const PROJECT_WINDOW_MARKER_ROW_HEIGHT = 36
+const SINGLE_LINE_ROW_HEIGHTS = { 'project-window-marker': 36, 'inactive-workspaces': 32 } as const
 
 export function shouldUseHeaderTopSpacing(args: {
   rows: readonly RenderRow[]
@@ -67,8 +67,8 @@ export function estimateRenderRowSize(
   if (row?.type === 'folder-workspace') {
     return FOLDER_WORKSPACE_ROW_HEIGHT
   }
-  if (row?.type === 'project-window-marker') {
-    return PROJECT_WINDOW_MARKER_ROW_HEIGHT
+  if (row?.type === 'project-window-marker' || row?.type === 'inactive-workspaces') {
+    return SINGLE_LINE_ROW_HEIGHTS[row.type]
   }
   return 116
 }

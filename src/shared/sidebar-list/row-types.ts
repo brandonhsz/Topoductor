@@ -160,6 +160,18 @@ export type ProjectWindowMarkerRow = {
   worktreeRefs: readonly ProjectWindowMarkerWorktreeRef[]
 }
 
+/** A project's quiet workspaces folded into one line; `collapsed` keeps them out of the list. */
+export type InactiveWorkspacesRow = {
+  type: 'inactive-workspaces'
+  key: string
+  /** Its `collapsedGroups` entry, which marks the line as opened: folded is the default. */
+  toggleKey: string
+  hostId: ExecutionHostId | null
+  count: number
+  collapsed: boolean
+  groupDepth: number
+}
+
 /** Stable create/repo identity only: subscribing to full progress records would rebuild the list on phase/loader churn. */
 export type PendingCreationRef = { creationId: string; repoId: string }
 
@@ -171,6 +183,7 @@ export type Row =
   | PendingCreationRow
   | FolderWorkspaceRow
   | ProjectWindowMarkerRow
+  | InactiveWorkspacesRow
 
 /** The registration a project header reorders by, or none for a repeated copy. */
 export function getHeaderDragRepo(row: GroupHeaderRow): Repo | undefined {

@@ -33,6 +33,7 @@ import {
 } from './notice-rows'
 import { renderWorktreeItemRow, type WorktreeItemRowContext } from './item-row'
 import { LineageGuides } from './lineage-guides'
+import { renderInactiveWorkspacesVirtualRow } from './InactiveWorkspacesRow'
 import { renderProjectWindowMarkerVirtualRow } from './ProjectWindowMarkerRow'
 import { renderWorktreeSectionHeaderRow } from './SectionHeader'
 import { getCollapsibleSectionHeaderKeys } from './header-event-guards'
@@ -190,6 +191,15 @@ export function renderWorktreeVirtualRow(
       row,
       vItem,
       measureVirtualRowElement: ctx.measureVirtualRowElement
+    })
+  }
+
+  if (row.type === 'inactive-workspaces') {
+    return renderInactiveWorkspacesVirtualRow({
+      row,
+      vItem,
+      measureVirtualRowElement: ctx.measureVirtualRowElement,
+      onToggle: ctx.toggleGroupWithScrollAnchor
     })
   }
 

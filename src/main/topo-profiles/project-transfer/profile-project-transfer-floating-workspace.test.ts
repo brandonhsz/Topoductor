@@ -105,13 +105,13 @@ describe('project transfer into a profile keeps its floating workspace choice', 
     expect(loaded.showMobileButton).toBe(true)
   })
 
-  it('leaves an existing target without App rail or Activity Center choices to the loader, which keeps them off', async () => {
+  it('leaves an existing target without App rail or Activity Center choices to the loader, which turns the rail on', async () => {
     const { persisted, loaded } = await transferThenLoad(existingTarget({}))
     expect(Object.hasOwn(persisted, 'showPluginsButton')).toBe(false)
     expect(loaded.showPluginsButton).toBe(false)
     expect(Object.hasOwn(persisted, 'experimentalAppRail')).toBe(false)
     expect(Object.hasOwn(persisted, 'experimentalActivityCenter')).toBe(false)
-    expect([loaded.experimentalAppRail, loaded.experimentalActivityCenter]).toEqual([false, false])
+    expect([loaded.experimentalAppRail, loaded.experimentalActivityCenter]).toEqual([true, false])
   })
 
   it('leaves an existing target without a workspace cleanup policy to the loader, which keeps bot workspace cleanup off', async () => {
@@ -153,7 +153,7 @@ describe('project transfer into a profile keeps its floating workspace choice', 
       experimentalNewWorktreeCardStyle: true,
       experimentalWorktreeCardV2: true,
       worktreeCardStyleInSettings: false,
-      experimentalAppRail: false,
+      experimentalAppRail: true,
       experimentalActivityCenter: false,
       showPluginsButton: true,
       showMobileButton: false,

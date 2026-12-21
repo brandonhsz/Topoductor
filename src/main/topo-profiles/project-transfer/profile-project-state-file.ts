@@ -135,8 +135,9 @@ export function normalizeProfileProjectState(parsed: Partial<PersistedState>): P
     floatingTerminalEnabled: _floatingTerminalEnabled,
     // Same for the Mobile item: the loader keeps it shown for an existing profile without a choice.
     showMobileButton: _showMobileButton,
-    // The loader keeps the rail, Activity Center and Plugins off for existing profiles without a choice.
+    // The loader turns the rail on once, and keeps Activity Center and Plugins off without a choice.
     experimentalAppRail: _experimentalAppRail,
+    appRailLayoutDefaultedOn: _appRailLayoutDefaulted,
     experimentalActivityCenter: _experimentalActivityCenter,
     showPluginsButton: _showPluginsButton,
     // Same for card v2: the loader keeps an existing profile on its saved style without a choice.

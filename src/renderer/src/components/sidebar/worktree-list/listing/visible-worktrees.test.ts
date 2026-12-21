@@ -104,9 +104,9 @@ it('pending shortcuts hide bot workers and top-level bot workspaces when hide se
     ],
     worktreesByRepo: {
       [repo.id]: [
-        { ...worktree, hostId: 'local', id: 'regular' },
-        { ...worktree, hostId: 'local', id: 'worker', botOwner: owner },
-        { ...worktree, hostId: 'local', id: 'top', botOwner: topOwner }
+        { ...worktree, hostId: 'local', lastActivityAt: Date.now(), id: 'regular' },
+        { ...worktree, hostId: 'local', lastActivityAt: Date.now(), id: 'worker', botOwner: owner },
+        { ...worktree, hostId: 'local', lastActivityAt: Date.now(), id: 'top', botOwner: topOwner }
       ]
     }
   })

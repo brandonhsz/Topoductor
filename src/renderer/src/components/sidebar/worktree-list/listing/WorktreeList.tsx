@@ -27,6 +27,7 @@ import {
   isProjectSectionGroupKey
 } from '../../../../../../shared/sidebar-list/sections/group-keys'
 import { useMarkedSidebarRows } from './use-marked-sidebar-rows'
+import { useFoldedInactiveRows } from './use-folded-inactive-rows'
 import { selectWorktreeListReviewCacheInputs } from './review-cache-inputs'
 import type { WorktreeListProps } from './WorktreeListGate'
 import { SidebarWorktreeListDialogs } from '../rows/ProjectGroupDialogs'
@@ -191,14 +192,28 @@ const WorktreeList = React.memo(function WorktreeList({
     [rowModel.occurrencePlan]
   )
   const effectiveCollapsedGroups = rowModel.effectiveCollapsedGroups
-  const { markedSectionRows, projectCollapseKeys } = useMarkedSidebarRows(rowModel, {
+  const { markedSectionRows: unfoldedSectionRows, projectCollapseKeys } = useMarkedSidebarRows(
+    rowModel,
+    {
+      visibleWorktrees,
+      groupBy,
+      repoMap,
+      repos,
+      hasFilters,
+      hidePoppedOut: filterState.hidePoppedOutWorkspaces,
+      projectWindowScope
+    }
+  )
+  const revealWorktreeId = pendingRevealWorktree?.worktreeId ?? null
+  const markedSectionRows = useFoldedInactiveRows(unfoldedSectionRows, {
+    enabled: groupBy === 'repo' && !projectWindowScope,
     visibleWorktrees,
-    groupBy,
     repoMap,
-    repos,
-    hasFilters,
-    hidePoppedOut: filterState.hidePoppedOutWorkspaces,
-    projectWindowScope
+    defaultHostId,
+    collapsedGroups,
+    currentWorktreeId: currentSidebarWorktreeId,
+    revealWorktreeId,
+    agentSendTargetWorktreeId
   })
   const projectSectionCount = useMemo(
     () =>

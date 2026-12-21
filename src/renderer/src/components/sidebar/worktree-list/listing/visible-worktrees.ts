@@ -19,6 +19,13 @@ import {
   readHiddenVmCheckouts,
   withoutHiddenVmWorktrees
 } from '@/runtime/ephemeral-vm/vm-create-hidden-checkouts'
+import {
+  createQuietCandidateSelector,
+  inactiveIdentitiesOf,
+  inactiveWorkspaceCandidates
+} from './inactive-sidebar-workspaces'
+import { foldInactiveWorkspaces } from '../../../../../../shared/sidebar-list/sections/inactive-workspace-fold'
+import { getActiveSidebarWorkspaceId } from '../../../../../../shared/workspace/identity/workspace-scope'
 import { computeRenderedSidebarRows } from './rendered-sidebar-worktree-order'
 import {
   getPinnedWorktreeDisplayPolicy,
@@ -190,7 +197,7 @@ export function computeUnmountedSidebarRows(collapsedGroups?: Set<string>): Host
   if (projectScope) {
     return filterRowsForProjectWindow(rawRows, projectScope)
   }
-  return applySidebarWindowMarkers({
+  const markedRows = applySidebarWindowMarkers({
     rows: rawRows,
     visibleWorktrees,
     groupBy: state.groupBy,
@@ -201,6 +208,25 @@ export function computeUnmountedSidebarRows(collapsedGroups?: Set<string>): Host
     collapsedGroups: collapsedGroups ?? state.collapsedGroups,
     hasFilters,
     hidePoppedOut
+  })
+  if (state.groupBy !== 'repo') {
+    return markedRows
+  }
+  // The mounted list folds these too, so a shortcut never lands on a row it hides.
+  const candidates = inactiveWorkspaceCandidates({
+    worktrees: visibleWorktrees,
+    repoMap,
+    defaultHostId: options.defaultHostId,
+    keptIds: [getActiveSidebarWorkspaceId(state.activeWorkspaceKey, state.activeWorktreeId)],
+    now: Date.now()
+  })
+  return foldInactiveWorkspaces({
+    rows: markedRows,
+    inactiveIdentities: inactiveIdentitiesOf(
+      candidates,
+      createQuietCandidateSelector(candidates)(state)
+    ),
+    collapsedGroups: collapsedGroups ?? state.collapsedGroups
   })
 }
 

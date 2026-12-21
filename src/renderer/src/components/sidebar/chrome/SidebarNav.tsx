@@ -22,10 +22,6 @@ import { useCurrentWindowProjectClaim } from '@/lib/workspace/ownership/window-o
 import { findProjectWindowRepo } from '@/lib/workspace/creation/project-window-create-target'
 import { appStoreActions } from '@/store/actions'
 import { useTopoShellTopBarShown } from '../../topo-shell/topo-shell-layout'
-import {
-  TopoSidebarBrainNavRow,
-  TopoSidebarPrimaryNav
-} from '../../topo-shell/TopoSidebarPrimaryNav'
 
 export function shouldShowMobileButton(
   settings: Partial<Pick<GlobalSettings, 'showMobileButton'>> | null | undefined
@@ -112,17 +108,18 @@ const SidebarNav = React.memo(function SidebarNav({
     shouldShowSkillsButton(settings)
   )
   const automationsActive = activeView === 'automations'
-  // With the experimental rail on, Tasks, Automations, Artifacts, Skills and Topo Mobile live on the rail instead.
+  // With the rail on, every page lives on the rail instead.
   const appRailVisible = useAppStore(selectAppRailVisible)
-  // Topo shell: the top bar's pill replaces Search, and the rail's other destinations join these rows.
+  // Topo shell: the top bar's pill replaces Search, and the footer's TopoDestinationsMenu holds the pages.
   const topoTopBarShown = useTopoShellTopBarShown()
+  const pagesLiveElsewhere = appRailVisible || topoTopBarShown
   const mobileActive = activeView === 'mobile'
   const harnessActive = activeView === 'harness'
   const artifactsActive = activeView === 'artifacts'
   const skillsActive = activeView === 'skills'
   // The badge's paired-device lookup runs only while the list shows the Mobile row.
   const mobileOnboardingBadge = useMobileSidebarOnboardingBadge(
-    !projectScoped && showMobileButton && !appRailVisible
+    !projectScoped && showMobileButton && !pagesLiveElsewhere
   )
   const hideAutomationsButton = React.useCallback(() => {
     void updateSettings({ showAutomationsButton: false })
@@ -139,12 +136,10 @@ const SidebarNav = React.memo(function SidebarNav({
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      className="flex flex-col gap-0.5 px-2 pt-2 pb-1 empty:hidden"
       data-contextual-tour-target="sidebar-navigation"
     >
-      {topoTopBarShown ? (
-        <TopoSidebarPrimaryNav />
-      ) : (
+      {topoTopBarShown ? null : (
         <button
           type="button"
           onClick={() => openModal('worktree-palette')}
@@ -192,12 +187,12 @@ const SidebarNav = React.memo(function SidebarNav({
       {projectScoped ? null : (
         <>
           <SetupGuideSidebarEntry />
-          {appRailVisible ? null : (
+          {pagesLiveElsewhere ? null : (
             <React.Suspense fallback={null}>
               <LazySidebarTaskNavButton />
             </React.Suspense>
           )}
-          {showArtifactsButton && !appRailVisible ? (
+          {showArtifactsButton && !pagesLiveElsewhere ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <button
@@ -227,7 +222,7 @@ const SidebarNav = React.memo(function SidebarNav({
               <HideSidebarMenu onHide={hideArtifactsButton} />
             </ContextMenu>
           ) : null}
-          {showSkillsButton && !appRailVisible ? (
+          {showSkillsButton && !pagesLiveElsewhere ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <button
@@ -257,7 +252,7 @@ const SidebarNav = React.memo(function SidebarNav({
               <HideSidebarMenu onHide={hideSkillsButton} />
             </ContextMenu>
           ) : null}
-          {showAutomationsButton && !appRailVisible ? (
+          {showAutomationsButton && !pagesLiveElsewhere ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <button
@@ -292,7 +287,7 @@ const SidebarNav = React.memo(function SidebarNav({
               <AgentDashboardSidebarEntry />
             </React.Suspense>
           ) : null}
-          {showMobileButton && !appRailVisible ? (
+          {showMobileButton && !pagesLiveElsewhere ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>
                 <div
@@ -363,30 +358,31 @@ const SidebarNav = React.memo(function SidebarNav({
               <HideSidebarMenu onHide={hideMobileButton} />
             </ContextMenu>
           ) : null}
-          <button
-            type="button"
-            onClick={openHarnessPage}
-            aria-current={harnessActive ? 'page' : undefined}
-            className={cn(
-              'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-              harnessActive
-                ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-            )}
-          >
-            <Workflow
+          {pagesLiveElsewhere ? null : (
+            <button
+              type="button"
+              onClick={openHarnessPage}
+              aria-current={harnessActive ? 'page' : undefined}
               className={cn(
-                'size-4 shrink-0',
-                !harnessActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
+                harnessActive
+                  ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
+                  : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
               )}
-              strokeWidth={harnessActive ? 2.25 : 1.75}
-            />
-            <span className="flex-1">
-              {t('auto.components.sidebar.SidebarNav.harness', 'Workflows')}
-            </span>
-          </button>
-          {topoTopBarShown ? <TopoSidebarBrainNavRow /> : null}
-          <PluginPanelSidebarEntries />
+            >
+              <Workflow
+                className={cn(
+                  'size-4 shrink-0',
+                  !harnessActive && SIDEBAR_NAV_DIMMED_ICON_CLASS_NAME
+                )}
+                strokeWidth={harnessActive ? 2.25 : 1.75}
+              />
+              <span className="flex-1">
+                {t('auto.components.sidebar.SidebarNav.harness', 'Workflows')}
+              </span>
+            </button>
+          )}
+          {topoTopBarShown ? null : <PluginPanelSidebarEntries />}
         </>
       )}
     </div>

@@ -174,7 +174,7 @@ describe('floating workspace default cohort', () => {
       experimentalNewWorktreeCardStyle: true,
       experimentalWorktreeCardV2: true,
       worktreeCardStyleInSettings: false,
-      experimentalAppRail: false,
+      experimentalAppRail: true,
       experimentalActivityCenter: false,
       showMobileButton: false,
       worktreeCardsIntroNoticeSeen: true,
@@ -351,8 +351,8 @@ describe('floating workspace default cohort', () => {
       worktreeCardStyleInSettings: true
     })
     expect(existingV1.getUI().worktreeCardsV2IntroNoticeSeen).not.toBe(true)
-    // Existing profiles move onto the Topo shell, which retires the rail intro.
-    expect(existingV1.getSettings().experimentalAppRail).toBe(false)
+    // Existing profiles move onto the App rail, which retires its intro.
+    expect(existingV1.getSettings().experimentalAppRail).toBe(true)
     expect(existingV1.getUI().appRailIntroSeen).toBe(true)
     await closeTestStores()
 

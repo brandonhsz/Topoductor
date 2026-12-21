@@ -28277,6 +28277,12 @@
     "failed": "No se pudo abrir el archivo."
   },
   "sidebar": {
+    "needsYou": {
+      "title": "Te toca · {{count}}"
+    },
+    "inactiveWorkspaces": {
+      "count": "{{count}} inactivos"
+    },
     "botsSplit": {
       "resize": "Ajustar el tamaño de las secciones de bots y proyectos"
     },
