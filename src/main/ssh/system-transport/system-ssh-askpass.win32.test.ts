@@ -38,8 +38,8 @@ vi.mock('./forwarding/system-ssh-loopback-route-admission', async (importOrigina
   const original = await importOriginal<typeof LoopbackRouteAdmission>()
   return {
     ...original,
-    buildJumpHostSshGArgs: (jump: string, options: SystemSshArgs.SystemSshBuildArgsOptions) =>
-      original.buildJumpHostSshGArgs(jump, { ...options, configFile: harness.configFile })
+    readEffectiveSshConfig: (sshPath: string, args: string[]) =>
+      original.readEffectiveSshConfig(sshPath, ['-F', harness.configFile, ...args])
   }
 })
 
@@ -70,7 +70,13 @@ function acceptUploads(sftp: ssh2.SFTPWrapper, uploads: Buffer[]): void {
   const handle = Buffer.from('upload')
   const ok = (id: number): void => sftp.status(id, STATUS_CODE.OK)
   sftp.on('REALPATH', (id) =>
-    sftp.name(id, [{ filename: '/', longname: '/', attrs: {} as ssh2.Attributes }])
+    sftp.name(id, [
+      {
+        filename: '/',
+        longname: '/',
+        attrs: { mode: 0, uid: 0, gid: 0, size: 0, atime: 0, mtime: 0 }
+      }
+    ])
   )
   sftp.on('STAT', (id) => sftp.status(id, STATUS_CODE.NO_SUCH_FILE))
   sftp.on('LSTAT', (id) => sftp.status(id, STATUS_CODE.NO_SUCH_FILE))

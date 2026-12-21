@@ -4,7 +4,7 @@ import {
   listJumpHosts,
   readEffectiveSshConfig
 } from './forwarding/system-ssh-loopback-route-admission'
-import { buildSshArgs, type SystemSshBuildArgsOptions } from './system-ssh-args'
+import { appendSshTargetDestinationArgs, type SystemSshBuildArgsOptions } from './system-ssh-args'
 
 type EffectiveSshConfig = Map<string, string[]>
 
@@ -26,10 +26,9 @@ export async function routeHostsAskDistinctly(
   target: SshTarget,
   options: SystemSshBuildArgsOptions
 ): Promise<boolean> {
-  const destination = await readEffectiveSshConfig(
-    sshPath,
-    buildSshArgs(target, { ...options, loopbackRoute: undefined })
-  )
+  const destinationArgs = options.configFile ? ['-F', options.configFile] : []
+  appendSshTargetDestinationArgs(destinationArgs, target, { ...options, loopbackRoute: undefined })
+  const destination = await readEffectiveSshConfig(sshPath, destinationArgs)
   // A ProxyCommand can start any ssh, and that ssh inherits this askpass.
   if (!destination || setValue(destination, 'proxycommand')) {
     return false
