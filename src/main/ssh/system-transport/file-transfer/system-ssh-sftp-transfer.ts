@@ -13,7 +13,7 @@ import {
   toSftpRemotePath,
   UnsupportedSftpPathError
 } from './system-ssh-sftp-path'
-import { beginSystemSshLogin } from '../system-ssh-login-process'
+import { beginSystemSshLogin, endWindowsSshTree } from '../system-ssh-login-process'
 import { SystemSshCommandExitError, throwIfAborted } from '../system-ssh-operation-lifecycle'
 import { runProcess } from '@topo/process-host'
 
@@ -102,6 +102,13 @@ function findSftpOnPath(): string | null {
 
 const SUBSYSTEM_REFUSED_PATTERN = /subsystem request failed|no such file or directory.*sftp-server/i
 
+/** `sftp -b` turns BatchMode on, which would forbid the askpass questions `ssh` may ask; ssh keeps the first value. */
+function askpassBatchModeArgs(options: SftpBatchOptions | undefined): string[] {
+  const mayAsk =
+    process.platform === 'win32' && !options?.gssapiOnly && options?.nonInteractive !== true
+  return mayAsk ? ['-o', 'BatchMode=no'] : []
+}
+
 type SftpBatchOptions = SystemSshBuildArgsOptions & { signal?: AbortSignal }
 
 /** Feed the local SFTP client, avoiding remote PowerShell redirected-stdin reads. */
@@ -116,19 +123,32 @@ export async function runSftpBatch(
     throw new SftpSubsystemUnavailableError('no sftp client binary found alongside ssh')
   }
   const args = withSftpKeepalive(translateSshArgsToSftpArgs(buildSshArgs(target, options)))
-  const login = options?.env ? beginSystemSshLogin(options.env) : null
+  const refused = new AbortController()
+  let running: ReturnType<typeof runProcess> | undefined
+  const login = options?.env
+    ? beginSystemSshLogin(options.env, async () => {
+        refused.abort()
+        await running
+      })
+    : null
   let result
   try {
-    result = await runProcess({
+    running = runProcess({
       program: sftpPath,
-      args: ['-b', '-', ...args],
+      args: [...(login ? askpassBatchModeArgs(options) : []), '-b', '-', ...args],
       input: `${commands.join('\n')}\n`,
       // Large healthy uploads may be slow; ServerAlive detects dead peers without a wall-clock cap.
       timeoutMs: null,
-      signal: options?.signal,
+      signal: options?.signal ? AbortSignal.any([options.signal, refused.signal]) : refused.signal,
+      // sftp.exe runs ssh as a child, which would outlive it and go on without an answer.
+      terminationBarrier: process.platform === 'win32' && {
+        signal: endWindowsSshTree,
+        force: endWindowsSshTree
+      },
       ...(login ? { env: login.env } : {})
     })
-    login?.finish(options?.signal?.aborted ? null : result.code)
+    result = await running
+    login?.finish(options?.signal?.aborted || refused.signal.aborted ? null : result.code)
   } catch (error) {
     login?.finish(null)
     // A client that cannot start moved no payload; permit fallback.
@@ -140,6 +160,9 @@ export async function runSftpBatch(
     return
   }
   throwIfAborted(options?.signal)
+  if (refused.signal.aborted) {
+    throw new Error('sftp batch stopped: an SSH question was cancelled or went unanswered')
+  }
   const detail = result.stderr.trim()
   if (SUBSYSTEM_REFUSED_PATTERN.test(detail)) {
     throw new SftpSubsystemUnavailableError(detail)

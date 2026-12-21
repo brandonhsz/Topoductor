@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import {
   isRememberableAskpassPrompt,
   marksServerWordedPrompts,
-  proxyMayRunAnotherSsh,
   SystemSshAskpassAnswerMemory
 } from './system-ssh-askpass-answer-memory'
 
@@ -38,20 +37,6 @@ it('needs an ssh that marks the questions a server words', () => {
   expect(marksServerWordedPrompts('something else')).toBe(false)
 })
 
-it('does not trust a ProxyCommand that may run another ssh', () => {
-  const runsSsh = (proxyCommand?: string): boolean =>
-    proxyMayRunAnotherSsh({ host: 'db', source: 'manual', proxyCommand }, null)
-  expect(runsSsh('C:\\old\\ssh.exe -W %h:%p gw')).toBe(true)
-  expect(runsSsh('C:\\tools\\jump.cmd %h %p')).toBe(true)
-  expect(runsSsh('cloudflared access ssh --hostname %h')).toBe(false)
-  expect(runsSsh('ncat --proxy gw:3128 %h %p')).toBe(false)
-  expect(runsSsh()).toBe(false)
-  const configured = { host: 'db', source: 'ssh-config' } as const
-  expect(proxyMayRunAnotherSsh(configured, { proxyCommand: 'ssh -W %h:%p gw' })).toBe(true)
-  expect(proxyMayRunAnotherSsh(configured, {})).toBe(false)
-  expect(proxyMayRunAnotherSsh(configured, null)).toBe(true)
-})
-
 describe('SystemSshAskpassAnswerMemory', () => {
   function signIn(
     memory: SystemSshAskpassAnswerMemory,
@@ -74,7 +59,8 @@ describe('SystemSshAskpassAnswerMemory', () => {
     const memory = new SystemSshAskpassAnswerMemory()
     expect(signIn(memory, ['wrong'], 255)).toEqual([undefined])
     expect(signIn(memory, ['stopped'], null)).toEqual([undefined])
-    expect(signIn(memory, ['right'], 3)).toEqual([undefined])
+    expect(signIn(memory, ['killed'], 1)).toEqual([undefined])
+    expect(signIn(memory, ['right'], 0)).toEqual([undefined])
     expect(signIn(memory, ['unused'], 0)).toEqual(['right'])
   })
 

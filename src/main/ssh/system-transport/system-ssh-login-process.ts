@@ -1,6 +1,13 @@
 import type { ChildProcess } from 'node:child_process'
 import { spawnProcess } from '@topo/process-host'
-import { signalProcessTree } from '@topo/process-host/process-tree-termination'
+import {
+  childProcessHasExited,
+  signalProcessTree
+} from '@topo/process-host/process-tree-termination'
+import {
+  snapshotWindowsProcessTree,
+  terminateWindowsProcessTreeMembers
+} from '../../windows/windows-process-tree-identity'
 
 /** One ssh process tree's askpass credentials, from its spawn to its exit. */
 export type SystemSshLogin = {
@@ -33,6 +40,19 @@ export function beginSystemSshLogin(
   }
 }
 
+/** Parents first: ssh sends an empty password if its askpass ends before it, and taskkill keeps no order. */
+export async function endWindowsSshTree(child: ChildProcess): Promise<boolean> {
+  const snapshot = child.pid ? await snapshotWindowsProcessTree(child.pid) : null
+  const ended =
+    snapshot !== null &&
+    !childProcessHasExited(child) &&
+    terminateWindowsProcessTreeMembers({
+      root: snapshot.root,
+      members: [snapshot.root, ...snapshot.members]
+    })
+  return ended || signalProcessTree(child)
+}
+
 export function spawnSystemSshProcess(
   sshPath: string,
   args: string[],
@@ -44,7 +64,7 @@ export function spawnSystemSshProcess(
   let proc: ChildProcess | null = null
   // A cancelled ssh would go on to send empty passwords.
   const login = beginSystemSshLogin(connectionEnv, async () =>
-    proc ? signalProcessTree(proc) : false
+    proc ? endWindowsSshTree(proc) : false
   )
   try {
     proc = spawnProcess({ program: sshPath, args, stdio: 'pipe', env: login.env })

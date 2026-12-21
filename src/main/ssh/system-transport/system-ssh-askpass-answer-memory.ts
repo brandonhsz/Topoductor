@@ -1,8 +1,8 @@
 import { runProcess } from '@topo/process-host'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { isOpenSshConfigBackedTarget } from './system-ssh-args'
+import type { SystemSshBuildArgsOptions } from './system-ssh-args'
+import { routeHostsAskDistinctly } from './system-ssh-askpass-route-hosts'
 import { findSystemSshForSecurityKey } from './system-ssh-binary'
-import type { SystemSshResolvedConfig } from './ssh-control-socket'
 import { SYSTEM_SSH_TRANSPORT_EXIT_CODE } from './system-ssh-operation-lifecycle'
 
 const SSH_VERSION_TIMEOUT_MS = 3_000
@@ -37,40 +37,27 @@ export function marksServerWordedPrompts(sshVersionOutput: string): boolean {
   return major > 8 || (major === 8 && Number(version[2]) >= 5)
 }
 
-/** A ProxyCommand may run another ssh, of unknown version, that inherits this askpass. */
-export function proxyMayRunAnotherSsh(
-  target: Pick<SshTarget, 'proxyCommand' | 'source' | 'configHost' | 'host'>,
-  resolvedConfig: Pick<SystemSshResolvedConfig, 'proxyCommand'> | null
-): boolean {
-  if (!resolvedConfig && isOpenSshConfigBackedTarget(target)) {
-    return true
-  }
-  return [target.proxyCommand, resolvedConfig?.proxyCommand].some((command) => {
-    if (!command || /(?:^|[\\/"'])cloudflared(?:\.exe)?["']?\s/i.test(command)) {
-      return false
-    }
-    return /\bssh\b|\.(?:bat|cmd|ps1|sh|py|js|vbs)\b/i.test(command)
-  })
-}
-
 /** Windows ssh cannot share one connection between commands, so each would ask again. */
 export async function mayRememberAskpassAnswers(
-  target: Pick<SshTarget, 'proxyCommand' | 'source' | 'configHost' | 'host'>,
-  resolvedConfig: Pick<SystemSshResolvedConfig, 'proxyCommand'> | null,
-  connectionSshPath: string | null
+  target: SshTarget,
+  options: SystemSshBuildArgsOptions
 ): Promise<boolean> {
-  if (process.platform !== 'win32' || proxyMayRunAnotherSsh(target, resolvedConfig)) {
+  if (process.platform !== 'win32') {
     return false
   }
   const firstInstalled = { probe: async () => true }
-  const sshPath = connectionSshPath ?? (await findSystemSshForSecurityKey(firstInstalled))
+  const sshPath = options.sshPath ?? (await findSystemSshForSecurityKey(firstInstalled))
   if (!sshPath) {
     return false
   }
-  return runProcess({ program: sshPath, args: ['-V'], timeoutMs: SSH_VERSION_TIMEOUT_MS }).then(
-    (result) => marksServerWordedPrompts(result.stderr),
-    () => false
-  )
+  const [marksPrompts, asksDistinctly] = await Promise.all([
+    runProcess({ program: sshPath, args: ['-V'], timeoutMs: SSH_VERSION_TIMEOUT_MS }).then(
+      (result) => marksServerWordedPrompts(result.stderr),
+      () => false
+    ),
+    routeHostsAskDistinctly(sshPath, target, options)
+  ])
+  return marksPrompts && asksDistinctly
 }
 
 /**
@@ -115,14 +102,14 @@ export class SystemSshAskpassAnswerMemory {
     }
   }
 
-  /** ssh exits 255 when it could not sign in; `null` proves nothing either way. */
+  /** Only 0 proves a sign-in: taskkill also ends ssh with 1. 255 means it could not sign in. */
   finishLogin(login: AskpassLoginAnswers, exitCode: number | null): void {
-    if (login.epoch === this.epoch && exitCode !== null) {
-      if (exitCode !== SYSTEM_SSH_TRANSPORT_EXIT_CODE) {
+    if (login.epoch === this.epoch) {
+      if (exitCode === 0) {
         for (const [prompt, answer] of login.unproven) {
           this.proven.set(prompt, answer)
         }
-      } else {
+      } else if (exitCode === SYSTEM_SSH_TRANSPORT_EXIT_CODE) {
         for (const prompt of login.recalled) {
           this.proven.delete(prompt)
         }

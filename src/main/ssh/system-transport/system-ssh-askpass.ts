@@ -164,8 +164,20 @@ export async function createSystemSshAskpassBridge(
       writeJsonReply(socket, { ok: true, value: remembered })
       return
     }
-    if (disposed || !admitPromptBudget()) {
+    if (disposed) {
       writeJsonReply(socket, { ok: false })
+      return
+    }
+    // Without an answer ssh would go on to send empty passwords.
+    const refuseAnswer = async (): Promise<void> => {
+      await login?.killCancelled()
+      writeJsonReply(socket, { ok: false })
+    }
+    if (!admitPromptBudget()) {
+      if (!cancelled) {
+        console.warn('[ssh] Too many SSH questions in a minute; refused one without asking')
+      }
+      await refuseAnswer()
       return
     }
     probeHooks.onInteractionStart?.()
@@ -176,7 +188,7 @@ export async function createSystemSshAskpassBridge(
         ? await login.whilePresent(options.requestCredential(kind, detail, echo, login.gone))
         : await options.requestCredential(kind, detail, echo)
     } catch {
-      writeJsonReply(socket, { ok: false })
+      await refuseAnswer()
       return
     }
     if (disposed || login?.gone.aborted) {
@@ -186,12 +198,9 @@ export async function createSystemSshAskpassBridge(
     if (answer === null) {
       cancelled = true
       logins.forgetAnswers()
-      await login?.killCancelled()
-      writeJsonReply(socket, { ok: false })
-      return
     }
-    if (answer === undefined) {
-      writeJsonReply(socket, { ok: false })
+    if (typeof answer !== 'string') {
+      await refuseAnswer()
       return
     }
     probeHooks.onInteractionComplete?.()

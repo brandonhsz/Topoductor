@@ -1,10 +1,12 @@
 import { execFileSync, spawn } from 'node:child_process'
 import { generateKeyPairSync } from 'node:crypto'
 import {
+  appendFileSync,
   copyFileSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
+  readFileSync,
   realpathSync,
   rmSync,
   writeFileSync
@@ -14,6 +16,7 @@ import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import ssh2 from 'ssh2'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import type * as LoopbackRouteAdmission from './forwarding/system-ssh-loopback-route-admission'
 import type * as SystemSshArgs from './system-ssh-args'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 
@@ -31,9 +34,19 @@ vi.mock('./system-ssh-args', async (importOriginal) => {
   }
 })
 
+vi.mock('./forwarding/system-ssh-loopback-route-admission', async (importOriginal) => {
+  const original = await importOriginal<typeof LoopbackRouteAdmission>()
+  return {
+    ...original,
+    buildJumpHostSshGArgs: (jump: string, options: SystemSshArgs.SystemSshBuildArgsOptions) =>
+      original.buildJumpHostSshGArgs(jump, { ...options, configFile: harness.configFile })
+  }
+})
+
 import { SshConnection } from '../connection/ssh-connection'
 import type { SshCredentialKind } from '../connection/ssh-connection-callbacks'
 import { createSystemSshAskpassBridge } from './system-ssh-askpass'
+import { runSftpBatch } from './file-transfer/system-ssh-sftp-transfer'
 import { findSystemSsh } from './system-ssh-binary'
 import { beginSystemSshLogin } from './system-ssh-login-process'
 
@@ -43,11 +56,38 @@ const cleanups: (() => void)[] = []
 vi.setConfig({ testTimeout: 60_000 })
 let dir = ''
 
-type PasswordServer = { port: number; attempts: string[]; commands: string[] }
+type PasswordServer = {
+  port: number
+  attempts: string[]
+  commands: string[]
+  uploads: Buffer[]
+  /** Lets anyone in without a password while set. */
+  open: boolean
+}
+
+function acceptUploads(sftp: ssh2.SFTPWrapper, uploads: Buffer[]): void {
+  const { STATUS_CODE } = ssh2.utils.sftp
+  const handle = Buffer.from('upload')
+  const ok = (id: number): void => sftp.status(id, STATUS_CODE.OK)
+  sftp.on('REALPATH', (id) =>
+    sftp.name(id, [{ filename: '/', longname: '/', attrs: {} as ssh2.Attributes }])
+  )
+  sftp.on('STAT', (id) => sftp.status(id, STATUS_CODE.NO_SUCH_FILE))
+  sftp.on('LSTAT', (id) => sftp.status(id, STATUS_CODE.NO_SUCH_FILE))
+  sftp.on('OPEN', (id) => sftp.handle(id, handle))
+  sftp.on('WRITE', (id, _handle, _offset, data) => {
+    uploads.push(Buffer.from(data))
+    ok(id)
+  })
+  sftp.on('end', () => sftp.end())
+  sftp.on('FSETSTAT', ok)
+  sftp.on('CLOSE', ok)
+}
 
 async function startPasswordServer(password: string): Promise<PasswordServer> {
   const attempts: string[] = []
-  const commands: string[] = []
+  const state: PasswordServer = { port: 0, attempts, commands: [], uploads: [], open: false }
+  const { commands } = state
   const hostKey = generateKeyPairSync('rsa', {
     modulusLength: 2048,
     publicKeyEncoding: { type: 'spki', format: 'pem' },
@@ -57,6 +97,10 @@ async function startPasswordServer(password: string): Promise<PasswordServer> {
   const server = new ssh2.Server({ hostKeys: [hostKey] }, (client) => {
     client.on('error', () => undefined)
     client.on('authentication', (ctx) => {
+      if (state.open) {
+        ctx.accept()
+        return
+      }
       if (ctx.method !== 'password') {
         ctx.reject(['password'])
         return
@@ -69,7 +113,9 @@ async function startPasswordServer(password: string): Promise<PasswordServer> {
       }
     })
     client.on('session', (accept) => {
-      accept().on('exec', (acceptExec, _reject, info) => {
+      const session = accept()
+      session.on('sftp', (acceptSftp) => acceptUploads(acceptSftp(), state.uploads))
+      session.on('exec', (acceptExec, _reject, info) => {
         commands.push(info.command)
         const stream = acceptExec()
         stream.write('TOPO-SYSTEM-SSH-OK\n')
@@ -91,7 +137,8 @@ async function startPasswordServer(password: string): Promise<PasswordServer> {
   if (!address || typeof address === 'string') {
     throw new Error('Expected a TCP address')
   }
-  return { port: address.port, attempts, commands }
+  state.port = address.port
+  return state
 }
 
 type AskedCredential = { kind: SshCredentialKind; detail: string }
@@ -132,6 +179,17 @@ async function runCommand(connection: SshConnection): Promise<number | null> {
   const channel = await connection.exec('echo ok', { wrapCommand: false, closeStdin: true })
   channel.resume()
   return new Promise((done) => channel.on('close', (code: number | null) => done(code)))
+}
+
+async function upload(connection: SshConnection, port?: number): Promise<void> {
+  const localPath = join(dir, 'payload.txt')
+  writeFileSync(localPath, 'payload')
+  const target = connection.getTarget()
+  await runSftpBatch(
+    port === undefined ? target : { ...target, port },
+    [`put "${localPath.replaceAll('\\', '/')}" "/payload.txt"`],
+    connection.getSystemSshBuildArgsOptions()
+  )
 }
 
 function processesUsing(executable: string): number {
@@ -232,6 +290,115 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     expect(asked).toHaveLength(4)
     expect(new Set(gateway.attempts)).toEqual(new Set(['gateway-secret']))
     expect(new Set(server.attempts)).toEqual(new Set(['target-secret']))
+  })
+
+  it('never gives a hop the password remembered for a target it shares user and host with', async () => {
+    const gateway = await startPasswordServer('gateway-secret')
+    const server = await startPasswordServer('target-secret')
+    gateway.open = true
+    const answers = ['target-secret', 'gateway-secret', 'target-secret']
+    const { connection, asked } = connectTo(server, () => answers.shift() ?? 'unexpected', {
+      jumpHost: `alice@127.0.0.1:${gateway.port}`
+    })
+    await connection.connect()
+    expect(asked).toHaveLength(1)
+    gateway.open = false
+    expect(await runCommand(connection)).toBe(0)
+    expect(asked).toHaveLength(3)
+    expect(gateway.attempts).toEqual(['gateway-secret'])
+    expect(server.attempts).toEqual(['target-secret', 'target-secret'])
+  })
+
+  it("remembers nothing when a hop's own config has a ProxyCommand", async () => {
+    const inner = await startPasswordServer('inner-secret')
+    const gateway = await startPasswordServer('gateway-secret')
+    const server = await startPasswordServer('target-secret')
+    inner.open = true
+    gateway.open = true
+    const config = harness.configFile.replaceAll('\\', '/')
+    appendFileSync(
+      harness.configFile,
+      [
+        'Host gw',
+        '  HostName 127.0.0.1',
+        '  User bob',
+        `  Port ${gateway.port}`,
+        `  ProxyCommand "${findSystemSsh()}" -F "${config}" -p ${inner.port} -W %h:%p alice@127.0.0.1`,
+        ''
+      ].join('\n')
+    )
+    const answers = ['target-secret', 'inner-secret', 'target-secret']
+    const { connection, asked } = connectTo(server, () => answers.shift() ?? 'unexpected', {
+      jumpHost: 'gw'
+    })
+    await connection.connect()
+    expect(asked).toHaveLength(1)
+    inner.open = false
+    expect(await runCommand(connection)).toBe(0)
+    expect(asked).toHaveLength(3)
+    expect(inner.attempts).toEqual(['inner-secret'])
+    expect(server.attempts).toEqual(['target-secret', 'target-secret'])
+  })
+
+  it('uploads with the remembered password', async () => {
+    const server = await startPasswordServer('right')
+    const { connection, asked } = connectTo(server, () => 'right')
+    await connection.connect()
+    await upload(connection)
+    expect(Buffer.concat(server.uploads).toString()).toBe('payload')
+    expect(asked).toHaveLength(1)
+  })
+
+  it('refuses to upload to a host whose key changed, before any password', async () => {
+    const server = await startPasswordServer('right')
+    const impostor = await startPasswordServer('right')
+    const { connection, asked } = connectTo(server, () => 'right')
+    await connection.connect()
+    const knownHosts = join(dir, 'known_hosts')
+    writeFileSync(
+      knownHosts,
+      readFileSync(knownHosts, 'utf8').replaceAll(`:${server.port} `, `:${impostor.port} `)
+    )
+    writeFileSync(
+      harness.configFile,
+      readFileSync(harness.configFile, 'utf8').replace(
+        'StrictHostKeyChecking no',
+        'StrictHostKeyChecking ask'
+      )
+    )
+    await expect(upload(connection, impostor.port)).rejects.toThrow(/Host key verification failed/)
+    rmSync(knownHosts)
+    await expect(upload(connection, impostor.port)).rejects.toThrow(/Host key verification failed/)
+    expect(impostor.attempts).toEqual([])
+    expect(asked).toHaveLength(1)
+  })
+
+  it('ends an upload without empty passwords when its question is cancelled', async () => {
+    const server = await startPasswordServer('right')
+    // The typo keeps the connect from being remembered, so the upload asks.
+    const answers = ['typo', 'right']
+    const { connection } = connectTo(server, () => answers.shift() ?? null)
+    await connection.connect()
+    await expect(upload(connection)).rejects.toThrow(/cancelled/)
+    expect(processesUsing(harness.launcher)).toBe(0)
+    expect(server.attempts).toEqual(['typo', 'right'])
+    expect(server.uploads).toEqual([])
+  })
+
+  it('sends no empty passwords past the prompt limit', async () => {
+    const server = await startPasswordServer('right')
+    const gateway = await startPasswordServer('right')
+    gateway.open = true
+    const { connection, asked } = connectTo(server, () => 'right', {
+      jumpHost: `alice@127.0.0.1:${gateway.port}`
+    })
+    await connection.connect()
+    for (let index = 0; index < 8; index += 1) {
+      expect(await runCommand(connection)).toBe(0)
+    }
+    expect(await runCommand(connection)).not.toBe(0)
+    expect(asked).toHaveLength(9)
+    expect(server.attempts).toEqual(Array.from({ length: 9 }, () => 'right'))
   })
 
   it('sends no empty passwords after Cancel', async () => {
