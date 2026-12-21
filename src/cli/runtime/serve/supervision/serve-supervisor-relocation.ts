@@ -23,6 +23,7 @@ export type SupervisorRelocationDeps = {
   userDataPath: string
   pid: number
   isProcessAlive: (pid: number) => boolean
+  platform?: NodeJS.Platform
   execve: (file: string, args: string[], env: NodeJS.ProcessEnv) => void
   log: (line: string) => void
 }
@@ -153,6 +154,10 @@ export async function relocateServeSupervisor(
 ): Promise<'in-place' | 'already-relocated' | 'relocated'> {
   if (deps.env[SERVE_SUPERVISOR_APP_ROOT_ENV]) {
     return 'already-relocated'
+  }
+  // Windows cannot replace a process; its supervisor exits for an install instead.
+  if ((deps.platform ?? process.platform) === 'win32') {
+    return 'in-place'
   }
   // Dev and overridden executables are not swapped by app updates.
   const override = deps.env.TOPO_APP_EXECUTABLE

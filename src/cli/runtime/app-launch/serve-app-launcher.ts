@@ -71,10 +71,11 @@ export function resolveServiceCommand(
     return explicit
   }
   const name = appCliName(deps.platform)
+  const file = deps.platform === 'win32' ? `${name}.exe` : name
   for (const dir of (deps.env.PATH ?? '').split(delimiter).filter(isAbsolute)) {
     // Profile and AppImage launchers point at files that disappear with an update.
-    if (!isVersionScopedDir(dir, userData) && isExecutable(join(dir, name))) {
-      return join(dir, name)
+    if (!isVersionScopedDir(dir, userData) && isExecutable(join(dir, file))) {
+      return join(dir, file)
     }
   }
   throw new RuntimeClientError(

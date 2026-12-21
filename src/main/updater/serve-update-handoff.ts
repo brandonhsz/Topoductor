@@ -12,6 +12,10 @@ import {
   type ServeSupervisorMessage,
   type ServeUpdateHandoffState
 } from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
+import {
+  TOPO_SERVE_SUPERVISOR_IPC_ENV,
+  TOPOD_SUPERVISOR_IPC_VERSION
+} from '../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { isSameUserDataPath } from '../../shared/remote-runtime/serve-supervisor/serve-user-data-path'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 
@@ -108,15 +112,17 @@ export function installServeSupervisorDisconnectQuit(
 ): () => void {
   const isBrowserSidecar = process.env[BROWSER_SIDECAR_OWNER_ENV] === '1'
   delete process.env[BROWSER_SIDECAR_OWNER_ENV]
+  const stopsOverIpc = process.env[TOPO_SERVE_SUPERVISOR_IPC_ENV] === TOPOD_SUPERVISOR_IPC_VERSION
+  delete process.env[TOPO_SERVE_SUPERVISOR_IPC_ENV]
   if (isBrowserSidecar && isServeMode) {
     markBrowserEngineSidecarLaunch()
   }
-  if (!isServeMode || (!isBrowserSidecar && !hasServeUpdateSupervisor())) {
+  if (!isServeMode || (!isBrowserSidecar && !stopsOverIpc && !hasServeUpdateSupervisor())) {
     return () => undefined
   }
   const quit = (): void => quitProcess()
   parent.once('disconnect', quit)
-  if (isBrowserSidecar && parent.connected !== true) {
+  if ((isBrowserSidecar || stopsOverIpc) && parent.connected !== true) {
     quit()
   }
   return () => parent.off('disconnect', quit)

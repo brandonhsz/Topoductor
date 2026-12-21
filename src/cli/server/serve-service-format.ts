@@ -15,6 +15,9 @@ export function formatServeServiceInstall(result: Record<string, unknown>): stri
   if (result.logPath) {
     lines.push(`Log: ${String(result.logPath)}`)
   }
+  if (result.manager === 'task-scheduler') {
+    lines.push('Note: the service starts when you sign in to Windows and stops when you sign out.')
+  }
   if (result.linger === 'no') {
     lines.push(
       'Note: lingering is off for this user, so the service stops when you log out. Run `loginctl enable-linger` to keep it running.'

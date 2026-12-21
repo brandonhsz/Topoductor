@@ -1,6 +1,7 @@
 import type { ProcessSpec } from '@topo/process-host/process-spec'
 import type { superviseForegroundServe } from '../updates/serve-update-supervisor'
 import { createInterface } from 'node:readline'
+import { windowsServiceStderr } from '../supervision/serve-windows-supervision'
 
 export const PAIRING_HIDDEN_LINE =
   'Pairing URL: hidden because this supervised server is not writing to a terminal. Pair from the desktop app, or run `topo serve` in a terminal.'
@@ -54,9 +55,10 @@ export type ServeSpawnChild = Parameters<typeof superviseForegroundServe>[0]['sp
 
 export function redactingSpawn(spawn: ServeSpawnChild): ServeSpawnChild {
   return (spec) => {
+    const stderr = windowsServiceStderr()
     const stdio: ProcessSpec['stdio'] = Array.isArray(spec.stdio)
-      ? spec.stdio.map((slot, index) => (index === 1 ? 'pipe' : slot))
-      : ['inherit', 'pipe', 'inherit']
+      ? spec.stdio.map((slot, index) => (index === 1 ? 'pipe' : index === 2 ? stderr : slot))
+      : ['inherit', 'pipe', stderr]
     const child = spawn({ ...spec, stdio })
     if (child.stdout) {
       // Closed log pipes must not crash the supervisor.

@@ -233,6 +233,29 @@
     ${endIf}
     ; The `topo` command's PATH entry (Settings → Command line) would otherwise outlive the app.
     !insertmacro TOPO_REMOVE_USER_PATH_ENTRY "$INSTDIR\resources\bin"
+    ; `topo serve service` tasks start a script outside $INSTDIR at every sign-in; deleting that
+    ; script also ends its loop. Sync with windowsServeTaskDir() in
+    ; src/shared/remote-runtime/serve-supervisor/windows-serve-task.ts.
+    ${if} $1 == "none"
+      ${if} $installMode == "all"
+        SetShellVarContext current
+      ${endIf}
+      Push $R0
+      FindFirst $0 $2 "$LOCALAPPDATA\Topo\serve-service\topo-serve-*.cmd"
+      ${doWhile} $2 != ""
+        Delete "$LOCALAPPDATA\Topo\serve-service\$2"
+        StrCpy $2 $2 -4
+        nsExec::Exec '"$SYSDIR\schtasks.exe" /delete /tn "$2" /f'
+        Pop $R0
+        FindNext $0 $2
+      ${loop}
+      FindClose $0
+      Pop $R0
+      RMDir /r "$LOCALAPPDATA\Topo\serve-service"
+      ${if} $installMode == "all"
+        SetShellVarContext all
+      ${endIf}
+    ${endIf}
     ; Remove relocated daemon-host mirrors only when no other install remains for this user.
     ; Under per-machine ($installMode == "all"), switch to current so $LOCALAPPDATA resolves to
     ; AppData\Local instead of C:\ProgramData.

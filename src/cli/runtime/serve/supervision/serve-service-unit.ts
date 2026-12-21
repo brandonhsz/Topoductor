@@ -1,12 +1,13 @@
 import { createHash } from 'node:crypto'
 import { join } from 'node:path'
 import { SERVE_LAUNCHD_LABEL_PREFIX } from '../../../../shared/remote-runtime/serve-supervisor/serve-bundle-coordination'
+import { renderWindowsServeTask } from './serve-windows-task-unit'
 
-export type ServeServiceManager = 'launchd' | 'systemd'
+export type ServeServiceManager = 'launchd' | 'systemd' | 'task-scheduler'
 
 export type ServeServiceSpec = {
   manager: ServeServiceManager
-  /** launchd label or systemd unit name (with `.service`). */
+  /** launchd label, systemd unit name (with `.service`) or scheduled task name. */
   name: string
   unitPath: string
   logPath: string | null
@@ -17,6 +18,8 @@ export type ServeServiceInput = {
   platform: NodeJS.Platform
   homeDir: string
   systemdUnitDir: string
+  /** Windows only. */
+  localAppDataRoot?: string
   /** Absolute path of the stable `topo` launcher, never a version-specific executable. */
   command: string
   userDataPath: string
@@ -56,6 +59,9 @@ function profileSuffix(input: ServeServiceInput): string {
 }
 
 export function resolveServeServiceManager(platform: NodeJS.Platform): ServeServiceManager | null {
+  if (platform === 'win32') {
+    return 'task-scheduler'
+  }
   return platform === 'darwin' ? 'launchd' : platform === 'linux' ? 'systemd' : null
 }
 
@@ -63,6 +69,13 @@ export function renderServeService(input: ServeServiceInput): ServeServiceSpec {
   const manager = resolveServeServiceManager(input.platform)
   if (!manager) {
     throw new Error(`No service manager support on ${input.platform}`)
+  }
+  if (manager === 'task-scheduler') {
+    return renderWindowsServeTask({
+      localAppDataRoot: input.localAppDataRoot ?? '',
+      userDataPath: input.userDataPath,
+      argv: [input.command, ...serveServiceArgs(input)]
+    })
   }
   const suffix = profileSuffix(input)
   // The manager’s environment may resolve a different default profile.
