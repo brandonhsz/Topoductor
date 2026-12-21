@@ -12,7 +12,12 @@ export type WindowsSecurityAddon = typeof WindowsSecurityModule
 /** Raw staged `.node` binaries omit `index.js`'s `hasNativeExport` wrapper, and stale builds may lack newer exports. */
 export type RawWindowsSecurityBinding = Omit<
   WindowsSecurityAddon,
-  'hasNativeExport' | 'compareAndWriteGenericCredential' | 'dpapiUnprotectData' | 'dpapiProtectData'
+  | 'hasNativeExport'
+  | 'compareAndWriteGenericCredential'
+  | 'dpapiUnprotectData'
+  | 'dpapiProtectData'
+  | 'userConsentAvailabilityAsync'
+  | 'requestUserConsentAsync'
 > &
   Partial<
     Pick<
@@ -21,6 +26,8 @@ export type RawWindowsSecurityBinding = Omit<
       | 'compareAndWriteGenericCredential'
       | 'dpapiUnprotectData'
       | 'dpapiProtectData'
+      | 'userConsentAvailabilityAsync'
+      | 'requestUserConsentAsync'
     >
   >
 
@@ -234,6 +241,18 @@ function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
           throw new Error('dpapiProtectData is unavailable in windows-security; rebuild the addon')
         }
         return raw.dpapiProtectData(data)
+      },
+      userConsentAvailabilityAsync: async () => {
+        if (!raw.userConsentAvailabilityAsync) {
+          throw new Error('userConsentAvailabilityAsync is unavailable in windows-security')
+        }
+        return raw.userConsentAvailabilityAsync()
+      },
+      requestUserConsentAsync: async (windowHandle, message) => {
+        if (!raw.requestUserConsentAsync) {
+          throw new Error('requestUserConsentAsync is unavailable in windows-security')
+        }
+        return raw.requestUserConsentAsync(windowHandle, message)
       },
       // Staged topod binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
       hasNativeExport: (name) =>
