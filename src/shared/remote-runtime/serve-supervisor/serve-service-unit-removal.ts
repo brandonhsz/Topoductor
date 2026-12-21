@@ -1,12 +1,13 @@
 import { access, readdir, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { runProcess } from '@topo/process-host'
-import { SERVE_LAUNCHD_LABEL_PREFIX } from './serve-bundle-coordination'
+import { SERVE_LAUNCHD_LABEL_PREFIX, windowsLocalAppDataRoot } from './serve-bundle-coordination'
 import { resolveSystemdServeUnitDirectory } from './systemd-serve-unit-directory'
+import { listWindowsServeTasks, removeWindowsServeTask } from './windows-serve-task'
 
 /** One `topo serve service install` unit; profiles other than the default carry a hash suffix. */
 export type InstalledServeServiceUnit = {
-  manager: 'launchd' | 'systemd'
+  manager: 'launchd' | 'systemd' | 'task-scheduler'
   name: string
   unitPath: string
 }
@@ -69,7 +70,7 @@ export async function listInstalledServeServiceUnits(
       })
     )
   }
-  return []
+  return platform === 'win32' ? listWindowsServeTasks(windowsLocalAppDataRoot(homeDir)) : []
 }
 
 /** Stops the unit, then deletes it; true when a unit file was there. */
@@ -78,6 +79,9 @@ export async function removeServeServiceUnit(
   run: ServeServiceRun,
   uid: number
 ): Promise<boolean> {
+  if (unit.manager === 'task-scheduler') {
+    return removeWindowsServeTask(unit, run)
+  }
   await (unit.manager === 'launchd'
     ? run('launchctl', ['bootout', `gui/${uid}/${unit.name}`])
     : run('systemctl', ['--user', 'disable', '--now', unit.name]))

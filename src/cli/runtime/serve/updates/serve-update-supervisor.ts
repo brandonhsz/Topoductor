@@ -182,6 +182,9 @@ function waitForForegroundChild(
       if (process.platform !== 'win32') {
         forwardedSignals.add(signal)
         child.kill(signal)
+      } else if (child.connected) {
+        // A supervised Windows server shuts down cleanly when its supervisor's channel closes.
+        child.disconnect()
       }
       forceKillTimer ??= setTimeout(() => child.kill('SIGKILL'), SERVE_CHILD_FORCE_KILL_GRACE_MS)
     }
