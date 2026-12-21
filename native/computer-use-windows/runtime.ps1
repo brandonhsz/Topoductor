@@ -208,6 +208,34 @@ public static class TopoDesktopWin32 {
         return found;
     }
 
+    // The windows an agent can choose from: the main window first, then the rest and owned dialogs in z-order.
+    public static IntPtr[] ListTargetWindows(int processId) {
+        var main = FindMainTargetWindow(processId);
+        var windows = new List<IntPtr>();
+        if (main != IntPtr.Zero) { windows.Add(main); }
+        EnumWindows((hwnd, _) => {
+            if (hwnd != main && IsTargetWindow(hwnd, processId) && IsChoosableWindow(hwnd)) { windows.Add(hwnd); }
+            return true;
+        }, IntPtr.Zero);
+        return windows.ToArray();
+    }
+
+    // Leaves out helper windows that never show in Alt+Tab; dialogs count even untitled or as tool windows.
+    private static bool IsChoosableWindow(IntPtr hwnd) {
+        const int extendedStyle = -20;
+        const int toolWindow = 0x00000080;
+        const int noActivate = 0x08000000;
+        RECT rect;
+        if (!GetWindowRect(hwnd, out rect) || rect.Right <= rect.Left || rect.Bottom <= rect.Top) { return false; }
+        var className = new System.Text.StringBuilder(256);
+        GetClassName(hwnd, className, className.Capacity);
+        var name = className.ToString();
+        // Why: a suspended Store app keeps a cloaked frame that looks open but is not.
+        if (name == "ApplicationFrameWindow" && IsWindowCloaked(hwnd)) { return false; }
+        if (name == "#32770") { return true; }
+        return (GetWindowLong(hwnd, extendedStyle) & (toolWindow | noActivate)) == 0 && GetWindowTextLength(hwnd) > 0;
+    }
+
     // Reads the caption Windows stores, without sending the target a message, so a hung window cannot block it.
     public static string GetWindowTitle(IntPtr hwnd) {
         var title = new System.Text.StringBuilder(GetWindowTextLength(hwnd) + 1);
@@ -232,6 +260,9 @@ public static class TopoDesktopWin32 {
 
     [DllImport("user32.dll")]
     public static extern void mouse_event(uint dwFlags, uint dx, uint dy, int dwData, UIntPtr dwExtraInfo);
+
+    [DllImport("user32.dll", EntryPoint = "VkKeyScanW", CharSet = CharSet.Unicode)]
+    public static extern short VkKeyScan(char character);
 
     [DllImport("user32.dll")]
     public static extern uint SendInput(uint count, INPUT[] inputs, int size);
@@ -600,6 +631,31 @@ public static class TopoDesktopWin32 {
         }
     }
 
+    // One batch, so the Windows key is never released alone, which would open Start.
+    public static bool SendKeyChord(byte[] modifiers, byte key) {
+        const uint keyboardInput = 1;
+        const uint extendedKey = 0x0001;
+        const uint keyUp = 0x0002;
+        // Page/Home/End/arrows and Insert/Delete share codes with the number pad; Win keys are extended too.
+        var flags = (key >= 0x21 && key <= 0x28) || key == 0x2D || key == 0x2E ? extendedKey : 0;
+        var inputs = new List<INPUT>();
+        foreach (var modifier in modifiers) {
+            inputs.Add(KeyboardInput(keyboardInput, modifier, modifier == 0x5B ? extendedKey : 0));
+        }
+        inputs.Add(KeyboardInput(keyboardInput, key, flags));
+        var releases = new List<INPUT>();
+        releases.Add(KeyboardInput(keyboardInput, key, flags | keyUp));
+        for (var index = modifiers.Length - 1; index >= 0; index--) {
+            releases.Add(KeyboardInput(keyboardInput, modifiers[index], (modifiers[index] == 0x5B ? extendedKey : 0) | keyUp));
+        }
+        inputs.AddRange(releases);
+        var values = inputs.ToArray();
+        if (SendInput((uint)values.Length, values, Marshal.SizeOf(typeof(INPUT))) == (uint)values.Length) { return true; }
+        var releaseValues = releases.ToArray();
+        SendInput((uint)releaseValues.Length, releaseValues, Marshal.SizeOf(typeof(INPUT)));
+        return false;
+    }
+
     private static INPUT KeyboardInput(uint type, byte virtualKey, uint flags) {
         return new INPUT {
             type = type,
@@ -875,9 +931,12 @@ function Test-TopoBrowserProcess($Process) {
 # Why: MainWindowHandle is a z-order guess that moves to a tooltip or another window, so the id the agent holds is the window.
 function Resolve-TopoTargetWindow($Process, $WindowId, $WindowIndex) {
     if ($null -ne $WindowIndex -and [int]$WindowIndex -ne 0) {
-        throw "windowNotFound(`"$WindowIndex`")"
-    }
-    if ($null -ne $WindowId) {
+        $handles = [TopoDesktopWin32]::ListTargetWindows([int]$Process.Id)
+        if ([int]$WindowIndex -lt 0 -or [int]$WindowIndex -ge $handles.Count) {
+            throw "windowNotFound(`"$WindowIndex`")"
+        }
+        $handle = $handles[[int]$WindowIndex]
+    } elseif ($null -ne $WindowId) {
         $handle = [IntPtr][int64]$WindowId
         if (-not [TopoDesktopWin32]::IsTargetWindow($handle, [int]$Process.Id)) {
             throw "windowNotFound(`"$WindowId`")"
@@ -1915,39 +1974,49 @@ function Get-TopoAppList {
     })
 }
 
-function Get-TopoWindowList([string]$Query) {
-    $process = Find-TopoProcess $Query
-    $handle = Resolve-TopoTargetWindow $process $null $null
-    $root = Get-TopoRootElement $process $handle
-    $windowFrame = Get-TopoWindowFrame $handle $root
+function New-TopoWindowRecord($App, [int]$Index, [IntPtr]$Handle, $WindowFrame) {
     $x = $null
     $y = $null
     $width = 0
     $height = 0
-    if ($null -ne $windowFrame) {
-        $x = [int][Math]::Round($windowFrame.x)
-        $y = [int][Math]::Round($windowFrame.y)
-        $width = [int][Math]::Max(0, [Math]::Round($windowFrame.width))
-        $height = [int][Math]::Max(0, [Math]::Round($windowFrame.height))
+    if ($null -ne $WindowFrame) {
+        $x = [int][Math]::Round($WindowFrame.x)
+        $y = [int][Math]::Round($WindowFrame.y)
+        $width = [int][Math]::Max(0, [Math]::Round($WindowFrame.width))
+        $height = [int][Math]::Max(0, [Math]::Round($WindowFrame.height))
     }
-    $app = New-TopoAppRecord $process
+    $minimized = [TopoDesktopWin32]::IsIconic($Handle)
     [pscustomobject]@{
-        app = $app
-        windows = @([pscustomobject]@{
-            index = 0
-            app = $app
-            id = [int64]$handle
-            title = [TopoDesktopWin32]::GetWindowTitle($handle)
-            x = $x
-            y = $y
-            width = $width
-            height = $height
-            isMinimized = $false
-            isOffscreen = $false
-            screenIndex = $null
-            platform = [pscustomobject]@{ backend = "uia"; nativeWindowHandle = [int64]$handle }
-        })
+        index = $Index
+        app = $App
+        id = [int64]$Handle
+        title = [TopoDesktopWin32]::GetWindowTitle($Handle)
+        x = $x
+        y = $y
+        width = $width
+        height = $height
+        isMinimized = $minimized
+        isOffscreen = $minimized -or [TopoDesktopWin32]::IsWindowCloaked($Handle)
+        screenIndex = $null
+        platform = [pscustomobject]@{ backend = "uia"; nativeWindowHandle = [int64]$Handle }
     }
+}
+
+function Get-TopoWindowList([string]$Query) {
+    $process = Find-TopoProcess $Query
+    $main = Resolve-TopoTargetWindow $process $null $null
+    $root = Get-TopoRootElement $process $main
+    $app = New-TopoAppRecord $process
+    $records = [System.Collections.Generic.List[object]]::new()
+    [void]$records.Add((New-TopoWindowRecord $app 0 $main (Get-TopoWindowFrame $main $root)))
+    $handles = [TopoDesktopWin32]::ListTargetWindows([int]$process.Id)
+    for ($index = 0; $index -lt $handles.Count; $index++) {
+        if ($handles[$index] -eq $main) { continue }
+        # Why: a blocked window keeps its index, so the ones after it still resolve to themselves.
+        try { Assert-TopoProcessAllowed $process ([TopoDesktopWin32]::GetWindowTitle($handles[$index])) } catch { continue }
+        [void]$records.Add((New-TopoWindowRecord $app $index $handles[$index] (Get-TopoWindowFrame $handles[$index] $null)))
+    }
+    [pscustomobject]@{ app = $app; windows = $records.ToArray() }
 }
 
 function Resolve-TopoLaunchExecutable([string]$Query) {
@@ -2626,9 +2695,15 @@ function Get-TopoVirtualKey([string]$Key) {
         "return" = 0x0D; "enter" = 0x0D; "tab" = 0x09; "escape" = 0x1B; "esc" = 0x1B
         "backspace" = 0x08; "delete" = 0x2E; "space" = 0x20; "left" = 0x25
         "up" = 0x26; "right" = 0x27; "down" = 0x28; "home" = 0x24; "end" = 0x23
+        "pageup" = 0x21; "page_up" = 0x21; "pagedown" = 0x22; "page_down" = 0x22; "insert" = 0x2D
     }
     if ($map.ContainsKey($normalized)) { return $map[$normalized] }
-    if ($normalized.Length -eq 1) { return [int][char]$normalized.ToUpperInvariant()[0] }
+    if ($normalized -match "^[a-z0-9]$") { return [int][char]$normalized.ToUpperInvariant()[0] }
+    # Other characters sit on a different key per layout; ones that need Shift are written with it instead.
+    if ($normalized.Length -eq 1) {
+        $scan = [TopoDesktopWin32]::VkKeyScan($normalized[0])
+        if ($scan -ge 0 -and $scan -lt 0x100) { return [int]$scan }
+    }
     throw "Unsupported key: $Key"
 }
 
@@ -2659,7 +2734,10 @@ $script:TopoSendKeysModifierPrefixes["shift"] = "+"
 foreach ($name in @("alt", "option")) { $script:TopoSendKeysModifierPrefixes[$name] = "%" }
 
 $script:TopoUnsupportedSendKeysModifiers = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
-foreach ($name in @("meta", "super", "win", "cmd", "command")) { [void]$script:TopoUnsupportedSendKeysModifiers.Add($name) }
+# Why: Cmd or Meta here is a macOS shortcut sent by habit; Cmd+A must fail, not open Quick Settings.
+foreach ($name in @("meta", "cmd", "command")) { [void]$script:TopoUnsupportedSendKeysModifiers.Add($name) }
+$script:TopoWindowsKeyNames = [System.Collections.Generic.HashSet[string]]::new([System.StringComparer]::Ordinal)
+foreach ($name in @("win", "super")) { [void]$script:TopoWindowsKeyNames.Add($name) }
 
 $script:TopoSendKeysNamedKeys = [System.Collections.Hashtable]::new([System.StringComparer]::Ordinal)
 $script:TopoSendKeysNamedKeys["return"] = "{ENTER}"
@@ -2722,7 +2800,7 @@ function Get-TopoSendKeysModifierPrefix([string]$Token) {
         return $script:TopoSendKeysModifierPrefixes[$normalized]
     }
     if ($script:TopoUnsupportedSendKeysModifiers.Contains($normalized)) {
-        throw "Unsupported modifier: $Token"
+        throw "Unsupported modifier: ${Token}. Use Ctrl for app shortcuts, or Win for the Windows key"
     }
     return $null
 }
@@ -2748,7 +2826,36 @@ function ConvertTo-TopoSendKeysHotkey([string]$KeySpec) {
     ($prefixes -join "") + (ConvertTo-TopoSendKeysKey $key)
 }
 
+# The virtual keys of a chord that holds the Windows key, which SendKeys cannot press; $null for any other chord.
+function ConvertTo-TopoWindowsKeyChord([string]$KeySpec) {
+    $modifiers = [System.Collections.Generic.List[byte]]::new()
+    $key = $null
+    foreach ($part in (Split-TopoKeySpec $KeySpec)) {
+        $name = $part.ToLowerInvariant()
+        if ($script:TopoWindowsKeyNames.Contains($name)) {
+            if (-not $modifiers.Contains([byte]0x5B)) { $modifiers.Insert(0, [byte]0x5B) }
+        } elseif ($null -ne (Get-TopoSendKeysModifierPrefix $part)) {
+            $virtualKey = [byte](Get-TopoModifierVirtualKey $part)
+            if (-not $modifiers.Contains($virtualKey)) { $modifiers.Add($virtualKey) }
+        } else {
+            if ($null -ne $key) { throw "Unsupported key: $KeySpec" }
+            $key = $part
+        }
+    }
+    if (-not $modifiers.Contains([byte]0x5B)) { return $null }
+    if ($null -eq $key) { throw "Unsupported key: $KeySpec" }
+    [pscustomobject]@{ modifiers = $modifiers.ToArray(); key = [byte](Get-TopoVirtualKey $key) }
+}
+
 function Send-TopoHotkey([IntPtr]$WindowHandle, [string]$KeySpec) {
+    $chord = ConvertTo-TopoWindowsKeyChord $KeySpec
+    if ($null -ne $chord) {
+        Assert-TopoStillFocused $WindowHandle
+        if (-not [TopoDesktopWin32]::SendKeyChord($chord.modifiers, $chord.key)) {
+            throw "SendInput did not deliver the keys; inspect the window before retrying"
+        }
+        return
+    }
     $keys = ConvertTo-TopoSendKeysHotkey $KeySpec
     Assert-TopoStillFocused $WindowHandle
     [System.Windows.Forms.SendKeys]::SendWait($keys)
