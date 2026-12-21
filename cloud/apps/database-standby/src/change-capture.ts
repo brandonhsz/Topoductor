@@ -1,4 +1,4 @@
-import type { Client, InStatement, InValue } from '@libsql/client'
+import type { Client, InValue } from '@libsql/client'
 
 /** Rows that changed, compacted to one entry each, so either side can be replayed onto the other. */
 export type ChangedRow = { seq: number; table: string; key: string }
@@ -171,7 +171,11 @@ export function insertRow(table: TableShape, row: Row): { sql: string; args: InV
   }
 }
 
-export function tablePage(table: TableShape, after: number, limit: number): InStatement {
+export function tablePage(
+  table: TableShape,
+  after: number,
+  limit: number
+): { sql: string; args: InValue[] } {
   return {
     sql: `SELECT rowid AS replication_rowid, * FROM ${quoted(table.name)} WHERE rowid > ? ORDER BY rowid LIMIT ?`,
     args: [after, limit]

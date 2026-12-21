@@ -1,18 +1,16 @@
-import { createHash } from 'node:crypto'
-import { LibsqlError, type Client, type InValue } from '@libsql/client'
 import {
   applyStatements,
   CHANGES_PER_ROUND,
-  CAPTURE_TABLES,
-  captureTriggers,
-  insertRow,
-  installCapture,
   readChangeSet,
-  readSchema,
-  tablePage,
-  type Row,
   type TableShape
 } from './change-capture.js'
+import { ChangeReturn } from './change-return.js'
+import { copyPrimary } from './full-copy.js'
+import {
+  PrimaryConnection,
+  PrimaryUnavailableError,
+  type PrimaryClient
+} from './primary-connection.js'
 import type { SqlResult, SqlStatement, StandbyMode, StandbyStore } from './standby-store.js'
 
 export type StandbyTimings = {
@@ -37,28 +35,12 @@ export const DEFAULT_TIMINGS: StandbyTimings = {
   maxStaleMs: 10 * 60_000
 }
 
-const COPY_PAGE = 50
 // Rows inserted on Fly start past ids Turso may have handed out just before it went down.
 const SEQUENCE_GAP = 10_000
 // A copy that keeps failing must not spend the read quota this service exists to survive.
 const COPY_RETRY_MS = 10 * 60_000
 const MIGRATIONS_TABLE = 'schema_migrations'
 const TRIM_EVERY_MS = 60 * 60_000
-
-const STATEMENT_ERROR = /^SQLITE_(CONSTRAINT|ERROR|MISMATCH|RANGE|TOOBIG)/
-
-async function untilBelow(limit: number, round: () => Promise<number>): Promise<void> {
-  while ((await round()) >= limit) {
-    // Each round moves the cursor on.
-  }
-}
-
-/** Turso itself failed, as opposed to a problem with this copy. */
-class PrimaryUnavailableError extends Error {
-  constructor(cause: unknown) {
-    super(cause instanceof Error ? cause.message : 'primary unavailable', { cause })
-  }
-}
 
 export class WrongModeError extends Error {
   constructor(readonly mode: StandbyMode) {
@@ -71,6 +53,7 @@ export class WrongModeError extends Error {
  * reports a failure this service sees too, so a cut between two parties never splits the data.
  */
 export class StandbyCoordinator {
+  private readonly primary: PrimaryConnection
   private tables = new Map<string, TableShape>()
   private lastHeartbeat = 0
   private lastSchemaCheck = 0
@@ -84,7 +67,7 @@ export class StandbyCoordinator {
   private reporting: Promise<StandbyMode> | null = null
 
   constructor(
-    private readonly primary: Pick<Client, 'execute' | 'batch' | 'migrate'>,
+    client: PrimaryClient,
     private readonly store: StandbyStore,
     private readonly timings: StandbyTimings = DEFAULT_TIMINGS,
     private readonly now: () => number = Date.now,
@@ -92,7 +75,14 @@ export class StandbyCoordinator {
       event,
       detail
     ) => console.log(JSON.stringify({ event: `topo_standby_${event}`, ...detail }))
-  ) {}
+  ) {
+    this.primary = new PrimaryConnection(client, () => {
+      this.healthySince = null
+      if (this.store.state().failingSince === null) {
+        this.store.setState({ failingSince: this.now() })
+      }
+    })
+  }
 
   status() {
     const { mode, syncedAt, failingSince } = this.store.state()
@@ -198,62 +188,14 @@ export class StandbyCoordinator {
     this.healthySince = null
   }
 
-  /** Reads and writes, because Turso can block either one alone. */
   private async probe(): Promise<boolean> {
-    try {
-      const { promise: late, reject } = Promise.withResolvers<never>()
-      const timer = setTimeout(
-        () => reject(new Error('probe timed out')),
-        this.timings.probeTimeoutMs
-      )
-      await this.fromPrimary(() =>
-        Promise.race([
-          late,
-          this.primary.batch(
-            [
-              'SELECT applying FROM replication_gate WHERE id = 1',
-              { sql: 'UPDATE replication_gate SET heartbeat = ? WHERE id = 1', args: [this.now()] }
-            ],
-            'write'
-          )
-        ])
-      ).finally(() => clearTimeout(timer))
-      // Only a probe clears this: plain reads still work while Turso blocks writes.
-      if (this.store.state().failingSince !== null) {
-        this.store.setState({ failingSince: null })
-      }
-      return true
-    } catch {
-      return false
+    const answered = await this.primary.probe(this.now(), this.timings.probeTimeoutMs)
+    // Only a probe clears this: plain reads still work while Turso blocks writes.
+    if (answered && this.store.state().failingSince !== null) {
+      this.store.setState({ failingSince: null })
     }
+    return answered
   }
-
-  private async fromPrimary<T>(call: () => Promise<T>): Promise<T> {
-    try {
-      return await call()
-    } catch (error) {
-      // It answered; the statement was wrong.
-      if (error instanceof LibsqlError && STATEMENT_ERROR.test(error.code)) {
-        throw error
-      }
-      this.healthySince = null
-      if (this.store.state().failingSince === null) {
-        this.store.setState({ failingSince: this.now() })
-      }
-      throw new PrimaryUnavailableError(error)
-    }
-  }
-
-  private readonly queryPrimary = async (sql: string, args: InValue[] = []): Promise<Row[]> =>
-    (await this.fromPrimary(() => this.primary.execute({ sql, args }))).rows as unknown as Row[]
-
-  private readonly snapshotPrimary = async (statements: SqlStatement[]): Promise<Row[][]> =>
-    (await this.fromPrimary(() => this.primary.batch(statements, 'read'))).map(
-      (result) => result.rows as unknown as Row[]
-    )
-
-  private readonly snapshotStore = async (statements: SqlStatement[]): Promise<Row[][]> =>
-    this.store.batch(statements).map((result) => result.rows)
 
   private async follow(): Promise<void> {
     const at = this.now()
@@ -270,7 +212,7 @@ export class StandbyCoordinator {
     }
     const { pullCursor } = this.store.state()
     try {
-      const set = await readChangeSet(this.snapshotPrimary, this.tables, pullCursor)
+      const set = await readChangeSet(this.primary.snapshot, this.tables, pullCursor)
       // A report may have promoted this copy while the answer travelled.
       if (this.mode() !== 'primary') {
         return
@@ -292,91 +234,38 @@ export class StandbyCoordinator {
       await this.copyEverything()
     }
     if (at - this.lastTrim >= TRIM_EVERY_MS) {
-      await this.queryPrimary('DELETE FROM replication_changes WHERE seq <= ?', [
+      await this.primary.query('DELETE FROM replication_changes WHERE seq <= ?', [
         this.store.state().pullCursor
       ])
       this.lastTrim = at
     }
   }
 
-  private async primarySchema() {
-    const schema = await readSchema(this.queryPrimary)
-    return { ...schema, digest: createHash('sha256').update(schema.ddl.join(';\n')).digest('hex') }
-  }
-
   private async matchSchema(): Promise<void> {
-    const { tables, digest } = await this.primarySchema()
+    const { tables, digest } = await this.primary.schema()
     if (digest !== this.store.state().schema) {
       await this.copyEverything()
       return
     }
     if (this.tables.size === 0) {
-      await this.fromPrimary(() => installCapture(this.primary, tables))
+      await this.primary.capture(tables)
     }
     this.tables = new Map(tables.map((table) => [table.name, table]))
   }
 
-  /** Capture is on before the first page is read, so later changes replay over the copy. */
   private async copyEverything(): Promise<void> {
     if (this.now() - this.lastCopy < COPY_RETRY_MS) {
       throw new Error('waiting before copying everything again')
     }
     this.lastCopy = this.now()
-    const { tables, ddl, digest } = await this.primarySchema()
-    if (tables.length === 0) {
-      throw new Error('primary has no tables yet')
+    const copy = await copyPrimary(this.primary, this.store, this.now)
+    if (this.mode() !== 'primary') {
+      copy.store.close()
+      throw new Error('took over while copying')
     }
-    await this.fromPrimary(() => installCapture(this.primary, tables))
-    const [head] = await this.queryPrimary(
-      'SELECT COALESCE(MAX(seq), 0) AS seq FROM replication_changes'
-    )
-    const shapes = new Map(tables.map((table) => [table.name, table]))
-    let copied = 0
-    const next = this.store.startReplacement([...ddl, ...CAPTURE_TABLES])
-    try {
-      for (const table of tables) {
-        let after = Number.MIN_SAFE_INTEGER
-        for (;;) {
-          const rows = (
-            await this.fromPrimary(() => this.primary.execute(tablePage(table, after, COPY_PAGE)))
-          ).rows as unknown as Row[]
-          next.replay(rows.map((row) => insertRow(table, row)))
-          copied += rows.length
-          if (rows.length < COPY_PAGE) {
-            break
-          }
-          after = Number(rows.at(-1)?.replication_rowid)
-        }
-      }
-      let pullCursor = Number(head?.seq ?? 0)
-      let syncedAt: number
-      for (;;) {
-        syncedAt = this.now()
-        const set = await readChangeSet(this.snapshotPrimary, shapes, pullCursor)
-        next.replay(applyStatements(set, shapes))
-        pullCursor = set.cursor
-        if (set.changes.length < CHANGES_PER_ROUND) {
-          break
-        }
-      }
-      next.batch(
-        tables.flatMap(captureTriggers).map((sql) => ({ sql, args: [] })),
-        {
-          pullCursor,
-          syncedAt,
-          schema: digest
-        }
-      )
-      if (this.mode() !== 'primary') {
-        throw new Error('took over while copying')
-      }
-    } catch (error) {
-      next.close()
-      throw error
-    }
-    this.store.replaceWith(next)
-    this.tables = shapes
-    this.log('copied', { tables: tables.length, rows: copied })
+    this.store.replaceWith(copy.store)
+    this.tables = copy.tables
+    this.log('copied', { tables: copy.tables.size, rows: copy.rows })
   }
 
   private async awaitRecovery(): Promise<void> {
@@ -399,16 +288,17 @@ export class StandbyCoordinator {
 
   /** Brings Turso up to date while still serving, then hands back in one short pause. */
   private async returnToPrimary(): Promise<void> {
-    const { tables, digest } = await this.primarySchema()
+    const { tables, digest } = await this.primary.schema()
     if (digest !== this.store.state().schema) {
       throw new Error('primary schema changed during the outage; not handing back')
     }
     this.tables = new Map(tables.map((table) => [table.name, table]))
-    await untilBelow(CHANGES_PER_ROUND, () => this.mergeStragglers())
-    await untilBelow(CHANGES_PER_ROUND, () => this.push())
+    const changes = new ChangeReturn(this.primary, this.store, this.tables)
+    const stragglers = await changes.mergeStragglers()
+    await changes.push(CHANGES_PER_ROUND)
     this.handingBack = true
     try {
-      await untilBelow(1, () => this.push())
+      await changes.push(1)
       this.store.batch([{ sql: 'DELETE FROM replication_changes', args: [] }], {
         mode: 'primary',
         syncedAt: this.now(),
@@ -417,44 +307,6 @@ export class StandbyCoordinator {
     } finally {
       this.handingBack = false
     }
-    this.log('returned_to_primary')
-  }
-
-  /** Writes Turso took that never reached this copy; a row also changed here keeps this copy's. */
-  private async mergeStragglers(): Promise<number> {
-    const set = await readChangeSet(
-      this.snapshotPrimary,
-      this.tables,
-      this.store.state().pullCursor
-    )
-    const id = (table: string, key: string) => `${table}\0${JSON.stringify(JSON.parse(key))}`
-    const ours = new Set(
-      this.store
-        .query('SELECT tbl, row_key FROM replication_changes')
-        .map((row) => id(String(row.tbl), String(row.row_key)))
-    )
-    const changes = set.changes.filter((change) => !ours.has(id(change.table, change.key)))
-    const keyOf = (table: TableShape, row: Row) =>
-      JSON.stringify(table.primaryKey.map((c) => row[c]))
-    const rows = set.rows.filter(({ table, row }) => !ours.has(id(table.name, keyOf(table, row))))
-    if (changes.length > 0) {
-      this.store.replay(applyStatements({ changes, rows }, this.tables), { pullCursor: set.cursor })
-      this.log('merged_stragglers', {
-        rows: changes.length,
-        kept: set.changes.length - changes.length
-      })
-    } else {
-      this.store.setState({ pullCursor: set.cursor })
-    }
-    return set.changes.length
-  }
-
-  private async push(): Promise<number> {
-    const set = await readChangeSet(this.snapshotStore, this.tables, this.store.state().pushCursor)
-    if (set.changes.length > 0) {
-      await this.fromPrimary(() => this.primary.migrate(applyStatements(set, this.tables)))
-      this.store.setState({ pushCursor: set.cursor })
-    }
-    return set.changes.length
+    this.log('returned_to_primary', stragglers)
   }
 }
