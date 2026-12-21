@@ -1,4 +1,5 @@
-import { spawn, type ChildProcess } from 'node:child_process'
+import type { ChildProcess } from 'node:child_process'
+import { spawnProcess } from '@topo/process-host'
 import { signalProcessTree } from '@topo/process-host/process-tree-termination'
 
 /** One ssh process tree's askpass credentials, from its spawn to its exit. */
@@ -37,9 +38,8 @@ export function spawnSystemSshProcess(
   args: string[],
   connectionEnv?: NodeJS.ProcessEnv
 ): ChildProcess {
-  const stdio: ['pipe', 'pipe', 'pipe'] = ['pipe', 'pipe', 'pipe']
   if (!connectionEnv) {
-    return spawn(sshPath, args, { stdio, windowsHide: true })
+    return spawnProcess({ program: sshPath, args, stdio: 'pipe' })
   }
   let proc: ChildProcess | null = null
   // A cancelled ssh would go on to send empty passwords.
@@ -47,7 +47,7 @@ export function spawnSystemSshProcess(
     proc ? signalProcessTree(proc) : false
   )
   try {
-    proc = spawn(sshPath, args, { stdio, windowsHide: true, env: login.env })
+    proc = spawnProcess({ program: sshPath, args, stdio: 'pipe', env: login.env })
   } catch (error) {
     login.finish(null)
     throw error

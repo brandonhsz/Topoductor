@@ -128,11 +128,7 @@ export abstract class SshConnectionSystemTransport extends SshConnectionTeardown
             fallbackHostDetail: this.target.host || this.target.label,
             requestCredential: (kind, detail, echo, askerGone) =>
               this.requestCredential(kind, detail, connectGeneration, echo, askerGone),
-            rememberAnswers: await mayRememberAskpassAnswers(
-              this.target,
-              resolved,
-              sshPath ?? undefined
-            )
+            rememberAnswers: await mayRememberAskpassAnswers(this.target, resolved, sshPath)
           }).catch((err: unknown) => {
             console.warn('[ssh] Failed to start SSH_ASKPASS bridge:', err)
             return null

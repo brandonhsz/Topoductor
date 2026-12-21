@@ -1,6 +1,6 @@
 import { runProcess } from '@topo/process-host'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { findSystemSsh } from './system-ssh-binary'
+import { findSystemSshForSecurityKey } from './system-ssh-binary'
 import type { SystemSshResolvedConfig } from './ssh-control-socket'
 import { SYSTEM_SSH_TRANSPORT_EXIT_CODE } from './system-ssh-operation-lifecycle'
 
@@ -53,9 +53,14 @@ export function proxyMayRunAnotherSsh(
 export async function mayRememberAskpassAnswers(
   target: Pick<SshTarget, 'proxyCommand'>,
   resolvedConfig: Pick<SystemSshResolvedConfig, 'proxyCommand'> | null,
-  sshPath = findSystemSsh()
+  connectionSshPath: string | null
 ): Promise<boolean> {
-  if (process.platform !== 'win32' || !sshPath || proxyMayRunAnotherSsh(target, resolvedConfig)) {
+  if (process.platform !== 'win32' || proxyMayRunAnotherSsh(target, resolvedConfig)) {
+    return false
+  }
+  const firstInstalled = { probe: async () => true }
+  const sshPath = connectionSshPath ?? (await findSystemSshForSecurityKey(firstInstalled))
+  if (!sshPath) {
     return false
   }
   return runProcess({ program: sshPath, args: ['-V'], timeoutMs: SSH_VERSION_TIMEOUT_MS }).then(

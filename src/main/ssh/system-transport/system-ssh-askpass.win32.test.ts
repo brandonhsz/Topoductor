@@ -39,6 +39,8 @@ import { beginSystemSshLogin } from './system-ssh-login-process'
 
 const LAUNCHER = resolve('native/windows-cli-launcher/.build/topo.exe')
 const cleanups: (() => void)[] = []
+// Each question starts ssh, the launcher and Node, which is slow on a loaded Windows runner.
+vi.setConfig({ testTimeout: 60_000 })
 let dir = ''
 
 type PasswordServer = { port: number; attempts: string[]; commands: string[] }
@@ -185,7 +187,7 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     expect(server.commands).toHaveLength(13)
     expect(asked).toEqual([{ kind: 'password', detail: 'alice@127.0.0.1' }])
     expect(new Set(server.attempts)).toEqual(new Set(['se "creto" ñ']))
-  }, 60_000)
+  })
 
   it('asks again after a typo, then remembers the answer that worked', async () => {
     const server = await startPasswordServer('right')
@@ -197,7 +199,7 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     }
     expect(asked).toHaveLength(3)
     expect(server.attempts).toEqual(['typo', 'right', 'right', 'right', 'right'])
-  }, 60_000)
+  })
 
   it('gives each host of a ProxyJump its own password', async () => {
     const gateway = await startPasswordServer('gateway-secret')
@@ -214,7 +216,7 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     expect(asked.map(({ detail }) => detail)).toEqual(['bob@127.0.0.1', 'alice@127.0.0.1'])
     expect(new Set(gateway.attempts)).toEqual(new Set(['gateway-secret']))
     expect(new Set(server.attempts)).toEqual(new Set(['target-secret']))
-  }, 60_000)
+  })
 
   it('keeps asking when both hosts of a ProxyJump share one question', async () => {
     const gateway = await startPasswordServer('gateway-secret')
@@ -230,7 +232,7 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     expect(asked).toHaveLength(4)
     expect(new Set(gateway.attempts)).toEqual(new Set(['gateway-secret']))
     expect(new Set(server.attempts)).toEqual(new Set(['target-secret']))
-  }, 60_000)
+  })
 
   it('sends no empty passwords after Cancel', async () => {
     const server = await startPasswordServer('right')
@@ -238,34 +240,27 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     await expect(connection.connect()).rejects.toThrow(/cancelled/)
     expect(asked).toHaveLength(1)
     expect(server.attempts).toEqual([])
-  }, 60_000)
+  })
 
   it('ends the question and its processes when ssh is closed while asking', async () => {
     const server = await startPasswordServer('right')
-    let pending: Promise<void> | null = null
-    const { connection } = connectTo(server, (_asked, askerGone) => {
-      if (!pending) {
-        pending = Promise.resolve()
-        return 'typo'
-      }
-      return askerGone ? waitForQuestion(askerGone) : 'right'
-    })
     const questionOpen = Promise.withResolvers<void>()
-    let answersLeft = 1
     let questionClosed = false
-    function waitForQuestion(askerGone: AbortSignal): Promise<string | null> {
-      // The typo keeps the connect from being remembered, so the next command asks.
-      if (answersLeft-- > 0) {
-        return Promise.resolve('right')
+    // The typo keeps the connect from being remembered, so the next command asks.
+    const answers = ['typo', 'right']
+    const { connection } = connectTo(server, (_asked, askerGone) => {
+      const answer = answers.shift()
+      if (answer !== undefined) {
+        return answer
       }
       questionOpen.resolve()
       return new Promise((done) =>
-        askerGone.addEventListener('abort', () => {
+        askerGone?.addEventListener('abort', () => {
           questionClosed = true
           done(null)
         })
       )
-    }
+    })
     await connection.connect()
     const channel = await connection.exec('echo ok', { wrapCommand: false, closeStdin: true })
     const closed = new Promise<void>((done) => channel.on('close', () => done()))
@@ -274,8 +269,8 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     channel.close()
     await closed
     expect(questionClosed).toBe(true)
-    expect(processesUsing(harness.launcher)).toBe(0)
-  }, 60_000)
+    await expect.poll(() => processesUsing(harness.launcher)).toBe(0)
+  })
 
   it('works from an install folder with accents and never runs another topo.exe', async () => {
     const installed = join(dir, 'José 日本', 'bin')
@@ -318,5 +313,5 @@ describe.skipIf(process.platform !== 'win32' || launcherNotBuilt)('Windows ssh.e
     expect(asked).toEqual(['alice@127.0.0.1'])
     expect(server.attempts).toEqual(['right'])
     expect(code).toBe(0)
-  }, 60_000)
+  })
 })
