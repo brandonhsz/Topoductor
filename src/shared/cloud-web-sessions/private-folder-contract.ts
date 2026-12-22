@@ -13,7 +13,7 @@ export function privateFolderSlug(name: string): string | null {
   }
   const slug = trimmed
     .normalize('NFKD')
-    .replace(/[̀-ͯ]/g, '')
+    .replace(/\p{M}/gu, '')
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/^-+|-+$/g, '')
