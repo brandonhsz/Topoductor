@@ -1086,7 +1086,8 @@ import {
 import {
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
-  GitTaskFolderMemberDiff
+  GitTaskFolderMemberDiff,
+  GitTaskFolderStatus
 } from './source-control/git-task-folder-params'
 import {
   AddIssueComment,
@@ -2109,7 +2110,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.taskFolderCommitMember': GitTaskFolderCommitMember,
   'git.taskFolderMemberDiff': GitTaskFolderMemberDiff,
   'git.taskFolderPushMember': GitTaskFolderMember,
-  'git.taskFolderStatus': WorktreeSelectorOfGitCoreParams,
+  'git.taskFolderStatus': GitTaskFolderStatus,
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,
   'git.upstreamStatus': GitUpstreamStatusParams,

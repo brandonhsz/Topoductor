@@ -850,6 +850,7 @@ module.exports = {
     }
     const { signedDarwinRipgrep } = await finalizePackagedTopodTemplate(resourcesDir, {
       platform: context.electronPlatformName,
+      version: context.packager.appInfo.version,
       signMacBinary: (path) =>
         signMacStandaloneHelper(
           path,

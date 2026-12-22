@@ -39,10 +39,10 @@ export type PluginHookFiles = { agent: PluginHookAgent; paths: string[] }
 export type PluginHookRemoval = PluginHookFiles & { error: string | null }
 
 // Every generated OpenCode plugin reads Topo's hook endpoint variables.
-const OPENCODE_MARKER = 'TOPO_AGENT_HOOK_'
+export const OPENCODE_MARKER = 'TOPO_AGENT_HOOK_'
 const PI_MARKER = '@topo-managed-pi-extension'
-const OPENCODE_PLUGIN_FILES = [TOPO_OPENCODE_PLUGIN_FILE, 'topo-opencode2-status.js']
-const PI_EXTENSION_FILES = [
+export const OPENCODE_PLUGIN_FILES = [TOPO_OPENCODE_PLUGIN_FILE, 'topo-opencode2-status.js']
+export const PI_EXTENSION_FILES = [
   TOPO_PI_EXTENSION_FILE,
   TOPO_PI_PREFILL_EXTENSION_FILE,
   TOPO_PI_AGENT_STATUS_EXTENSION_FILE

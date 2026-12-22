@@ -116,7 +116,7 @@ export type StructuredLaunchRequest = {
 type ComposedLaunchFields = 'cwd' | 'env' | 'envToDelete' | 'commandEnv'
 
 export type StructuredAgentLaunchPart<L> = {
-  launch: Omit<L, ComposedLaunchFields>
+  launch: Omit<L, ComposedLaunchFields> & { release?: () => Promise<void> }
   /** The agent's environment, before the seal names the child. */
   env: Record<string, string>
   /** Agent-specific inherited keys to strip; composition adds the shared pane-identity keys. */

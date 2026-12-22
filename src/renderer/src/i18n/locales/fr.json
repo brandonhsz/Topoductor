@@ -25124,6 +25124,9 @@
           "hostUnreachable": "Topo n’a pas pu confirmer que l’hôte de ce chat peut enregistrer les noms. Réessayez une fois connecté.",
           "windowOnly": "Renommé dans cette fenêtre uniquement",
           "windowOnlyUnavailable": "L’enregistrement des noms de chat n’est pas disponible sur cet hôte ou les versions d’Topo sont incompatibles ; les autres fenêtres et appareils conservent donc l’ancien nom."
+        },
+        "chatTab": {
+          "newChat": "Nouveau chat"
         }
       }
     },
@@ -26677,6 +26680,7 @@
         "disconnectedHostLine": "{{host}} n'est pas connecté. Ses fichiers restent sur l'hôte.",
         "filesStayLine": "Ses fichiers restent sur {{host}}.",
         "removing": "Retrait…",
+        "wslOfflineLine": "{{name}} a des fichiers dans {{distro}}, qu’Topo n’ouvre plus depuis Windows. Topo arrête ses terminaux et l’oublie, en laissant chaque fichier à sa place.",
         "removeFromTopoTitle": "Retirer {{name}} d'Topo ?"
       }
     },
@@ -30638,6 +30642,10 @@
       "remove": "Retirer d’Topo…",
       "refusal": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo.",
       "driveRefusal": "Les projets sur un lecteur Windows ouverts via {{distro}} sont hors ligne. Ouvrez-les à leur chemin de lecteur Windows, ou retirez-les d’Topo.",
+      "driveProjectRefusal": "Cet espace de travail se trouve dans {{distro}}, qu’Topo n’ouvre plus depuis Windows. Retirez-le d’Topo (ses fichiers restent dans {{distro}}) ou ouvrez-le depuis un terminal WSL.",
+      "hostRefusal": "Topo sur l’ordinateur hôte ne peut pas ouvrir cet espace de travail tant que {{distro}} y est hors ligne. Retirez-le d’Topo sur cet ordinateur.",
+      "workspaceTitle": "Hors ligne : dans {{distro}}",
+      "workspaceWhy": "Topo n’ouvre plus les dossiers dans WSL depuis Windows. Retirez-le d’Topo (ses fichiers restent dans WSL) ou ouvrez-le depuis un terminal WSL.",
       "folderRestartWhy": "Les hôtes WSL sont désactivés. Redémarrez Topo pour rouvrir ces espaces de travail de dossier depuis Windows, ou retirez-les d’Topo. Vos fichiers restent où ils sont.",
       "restartWhy": "Les hôtes WSL sont désactivés. Redémarrez Topo pour rouvrir ce projet depuis Windows, ou retirez-le d’Topo. Vos fichiers restent où ils sont.",
       "folderWsl1": "{{distro}} utilise WSL 1, qui ne peut pas exécuter d’hôte Topo. Convertissez-la avec {{command}}, puis déplacez ces espaces de travail de dossier vers son hôte, ou retirez-les d’Topo.",
@@ -32741,7 +32749,12 @@
         "pick": "Responsable : {{name}}",
         "paused": "En pause"
       },
-      "commentTextLimit": "Un commentaire peut contenir jusqu’à {{max}} caractères. Raccourcissez-le et réessayez."
+      "commentTextLimit": "Un commentaire peut contenir jusqu’à {{max}} caractères. Raccourcissez-le et réessayez.",
+      "search": {
+        "label": "Rechercher des éléments",
+        "placeholder": "Rechercher des éléments…",
+        "noMatches": "Aucun élément ne correspond à « {{query}} »."
+      }
     },
     "search": {
       "open": "Rechercher des bots",
@@ -34407,7 +34420,7 @@
         "copyLink": "Copier le lien",
         "linkUntil": "(valable une seule fois, jusqu’à {{time}}).",
         "linkOnce": "(valable une seule fois).",
-        "tryIt": "Essayez-le dans n’importe quel canal ou message privé",
+        "tryIt": "Mentionnez @{{name}} dans n’importe quel canal ou message privé",
         "preview": {
           "label": "Mentionnez @{{name}} dans Slack pour lui demander quelque chose.",
           "now": "à l’instant",
@@ -35970,7 +35983,8 @@
       "selected_one": "{{count}} sur {{total}}",
       "selected_many": "{{count}} sur {{total}}",
       "selected_other": "{{count}} sur {{total}}"
-    }
+    },
+    "memberOnOtherFilesystem": "« {{member}} » se trouve sur {{memberPlace}}, mais le dossier de cet espace de travail est sur {{rootPlace}}, où son checkout ne fonctionnerait pas. Choisissez un dossier d’espaces de travail sur {{memberPlace}} dans les paramètres de ce projet, ou retirez « {{member}} », puis réessayez."
   },
   "orchestration": {
     "progressNote": {
