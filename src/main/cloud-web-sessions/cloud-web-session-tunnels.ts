@@ -9,17 +9,21 @@ export type CloudWebSessionMintedOffer =
   | { ok: true; webClientUrl: string; deviceId: string }
   | { ok: false; error: string }
 
+/** A link into a session that shows these repos, or that works in one person's own folder workspace. */
+export type CloudWebSessionMintOffer = (
+  url: string,
+  expiresAt: number,
+  repoIds?: readonly string[],
+  privateFolder?: { name: string; sessionId: string }
+) => CloudWebSessionMintedOffer | Promise<CloudWebSessionMintedOffer>
+
 export type CloudWebSessionEndReport = Omit<CloudWebSessionStateReport, 'sessionId'> | null
 
 export type CloudWebSessionTunnelDeps = {
   /** The loopback http origin of the runtime listener, or null while it is down. */
   listenerOrigin: () => string | null
   startTunnel: (origin: string) => Promise<QuickTunnel>
-  mintOffer: (
-    url: string,
-    expiresAt: number,
-    repoIds?: readonly string[]
-  ) => CloudWebSessionMintedOffer
+  mintOffer: CloudWebSessionMintOffer
   revokeDevice: (deviceId: string) => void
   /** Remembers which devices belong to live sessions, so a crash's leftovers are revoked at start. */
   deviceLedger: { read: () => Promise<string[]>; write: (deviceIds: string[]) => Promise<void> }
@@ -34,11 +38,17 @@ type LiveSession = {
   deviceIds: Set<string>
   /** The repos the cloud asked this session to show; the host's own list still wins. */
   askedRepoIds?: readonly string[]
+  /** Fixed by the session's first link: every later link, the share link's too, is held to it. */
+  privateFolderName?: string
   expiryTimer: ReturnType<typeof setTimeout> | null
   ended: boolean
 }
 
-export type CloudWebSessionSummary = { sessionId: string; expiresAt: number }
+export type CloudWebSessionSummary = {
+  sessionId: string
+  expiresAt: number
+  privateFolderName?: string
+}
 
 export class CloudWebSessionTunnels {
   private readonly sessions = new Map<string, LiveSession>()
@@ -55,14 +65,21 @@ export class CloudWebSessionTunnels {
   }
 
   list(): CloudWebSessionSummary[] {
-    return [...this.sessions.values()].map(({ sessionId, expiresAt }) => ({ sessionId, expiresAt }))
+    return [...this.sessions.values()].map(({ sessionId, expiresAt, privateFolderName }) => ({
+      sessionId,
+      expiresAt,
+      ...(privateFolderName ? { privateFolderName } : {})
+    }))
   }
 
-  /** Every browser let into a live session, to rescope when the host's repo choice changes. */
+  /** Every browser let into a live projects session, to rescope when the host's repo choice
+   *  changes; a private folder's browsers see no repos at all. */
   devices(): { deviceId: string; askedRepoIds?: readonly string[] }[] {
-    return [...this.sessions.values()].flatMap((session) =>
-      [...session.deviceIds].map((deviceId) => ({ deviceId, askedRepoIds: session.askedRepoIds }))
-    )
+    return [...this.sessions.values()]
+      .filter((session) => session.privateFolderName === undefined)
+      .flatMap((session) =>
+        [...session.deviceIds].map((deviceId) => ({ deviceId, askedRepoIds: session.askedRepoIds }))
+      )
   }
 
   revokeLeftoverDevices(): Promise<void> {
@@ -82,19 +99,29 @@ export class CloudWebSessionTunnels {
   async mintLink(
     sessionId: string,
     expiresAt: number,
-    repoIds?: readonly string[]
+    repoIds?: readonly string[],
+    privateFolderName?: string
   ): Promise<CloudWebSessionMintedOffer & { expiresAt?: number }> {
-    const session = this.ensure(sessionId, expiresAt)
+    const session = this.ensure(sessionId, expiresAt, privateFolderName)
     session.askedRepoIds ??= repoIds
     const tunnel = await session.tunnel
     if (session.ended) {
       return { ok: false, error: 'session_ended' }
     }
-    const minted = this.deps.mintOffer(
+    const minted = await this.deps.mintOffer(
       tunnel.publicUrl.replace(/^https:/, 'wss:'),
       session.expiresAt,
-      repoIds
+      session.privateFolderName === undefined ? repoIds : undefined,
+      session.privateFolderName === undefined
+        ? undefined
+        : { name: session.privateFolderName, sessionId }
     )
+    if (session.ended) {
+      if (minted.ok) {
+        this.deps.revokeDevice(minted.deviceId)
+      }
+      return { ok: false, error: 'session_ended' }
+    }
     if (minted.ok) {
       session.deviceIds.add(minted.deviceId)
       this.saveLedger()
@@ -140,7 +167,7 @@ export class CloudWebSessionTunnels {
       )
   }
 
-  private ensure(sessionId: string, expiresAt: number): LiveSession {
+  private ensure(sessionId: string, expiresAt: number, privateFolderName?: string): LiveSession {
     const existing = this.sessions.get(sessionId)
     if (existing) {
       return existing
@@ -153,6 +180,7 @@ export class CloudWebSessionTunnels {
         ? this.deps.startTunnel(origin)
         : Promise.reject(new Error('runtime_listener_unavailable')),
       deviceIds: new Set(),
+      ...(privateFolderName ? { privateFolderName } : {}),
       expiryTimer: null,
       ended: false
     }

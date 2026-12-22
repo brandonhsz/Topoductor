@@ -15,6 +15,8 @@ import { runtimeSourceFence } from './runtime-source-admission'
 import type { RpcDispatchStreamingOptions } from './dispatcher-stream-options'
 import { mapDispatcherError } from '../responses/dispatcher-error-response'
 import { admitLimitedAccessParams } from '../limited-access/limited-access-admission'
+import { withPrivateFolderLists } from './private-folder-empty-lists'
+import { admitPrivateFolderParams } from '../callers/private-folder-admission'
 import { parseRpcRequestParams } from './dispatcher-request-parsing'
 import {
   denyRpcMethodForCaller,
@@ -125,6 +127,16 @@ export function admitRpcRequest<M extends RpcMethod | RpcStreamingMethod>(
       request,
       caller,
       params: parsedParams.value
+    }
+    const privateFolder =
+      callerScope.kind === 'runtime-paired' ? callerScope.privateFolder : undefined
+    if (privateFolder) {
+      const folderMethod = { ...admitted, method: withPrivateFolderLists(admitted.method) }
+      return admitPrivateFolderParams(runtime, privateFolder, request.method, admitted.params).then(
+        (denial) =>
+          denial ? reject(errorResponse(request.id, meta, 'forbidden', denial)) : folderMethod,
+        (error) => reject(mapDispatcherError(request, meta, error))
+      )
     }
     if (callerScope.kind !== 'bot-share') {
       const limited = callerScope.kind === 'owner' ? undefined : callerScope.limited

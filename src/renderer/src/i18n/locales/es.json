@@ -25964,7 +25964,13 @@
         "copied": "Enlace copiado. Funciona una vez, en un solo navegador.",
         "copiedShare": "Link copiado. Quien lo abra entra a esta sesión hasta que termine.",
         "rateLimited": "Cloudflare está limitando los túneles nuevos desde esta red. Inténtalo en unos minutos.",
-        "stop": "Detener"
+        "stop": "Detener",
+        "access": "Acceso",
+        "accessProjects": "Proyectos",
+        "accessPrivateFolder": "Carpeta privada",
+        "personName": "Nombre de la persona",
+        "privateFolderDescription": "Tiene una carpeta nueva en ~/topo/private-folders, con terminal y agentes, sin proyectos. No es aislamiento: desde la terminal puede llegar a este equipo con los permisos de tu usuario.",
+        "privateFolderTimeLeft": "Carpeta privada de {{name}} · quedan {{time}}"
       },
       "accounts": {
         "hostBadgeShowing": "Mostrando cuentas de {{value0}}.",

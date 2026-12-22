@@ -15,6 +15,7 @@ import {
 } from './pairing/device-approval'
 import { RuntimeRpcDeviceDispatch } from './runtime-rpc-device-dispatch'
 import { admitSocketCaller } from './runtime-rpc-socket-caller-admission'
+import { privateFolderRelayRefusal } from '../callers/private-folder-admission'
 import type { DeviceEntry } from './pairing/device-entry'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
 import type { RpcRequest } from '../core'
@@ -49,6 +50,12 @@ export class RuntimeRpcDeviceApprovals extends RuntimeRpcDeviceDispatch {
     if (admission.refusal) {
       const { code, message, data } = admission.refusal
       reply(JSON.stringify(this.buildError(request.id, code, message, data)))
+      return null
+    }
+    // Before any relay below: a private folder never runs on another host, as a phone or as a view.
+    const folderRefusal = privateFolderRelayRefusal(admission.callerScope, request, device, socket)
+    if (folderRefusal) {
+      reply(JSON.stringify(this.buildError(request.id, 'forbidden', folderRefusal)))
       return null
     }
     return admission.callerScope

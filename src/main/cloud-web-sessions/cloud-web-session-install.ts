@@ -19,6 +19,7 @@ import { CloudWebSessionHost } from './cloud-web-session-host'
 import { sealCloudWebSessionOffer } from './cloud-web-session-offer-seal'
 import { resolveCloudflaredBinary } from './cloudflared-binary'
 import { startQuickTunnelWithRetry } from './cloudflared-quick-tunnel'
+import { ensurePrivateFolder } from './private-folder/private-folder-location'
 
 const DEVICE_LEDGER_FILE = 'cloud-web-session-devices.json'
 // A browser must open its link within this long; the session itself lasts until it stops.
@@ -50,6 +51,8 @@ export type CloudWebSessionInstallOptions = {
   repos: () => readonly Pick<Repo, 'id' | 'displayName'>[]
   /** Tells connected browsers to re-read their lists after a rescope. */
   onRepoViewChanged: () => void
+  /** The id of the folder workspace for a private folder, made the first time. */
+  privateFolderWorkspace: (folder: { root: string; name: string }) => Promise<string>
 }
 
 /** The http origin cloudflared forwards to: the listener's own address, loopback for a wildcard bind. */
@@ -69,6 +72,15 @@ async function readLedger(path: string): Promise<string[]> {
   } catch {
     return []
   }
+}
+
+/** The guest's folder and its folder workspace; null for a name with nothing usable in it. */
+async function privateFolderWithWorkspace(
+  asked: { name: string; sessionId: string },
+  options: Pick<CloudWebSessionInstallOptions, 'privateFolderWorkspace'>
+) {
+  const folder = await ensurePrivateFolder(asked.name, asked.sessionId)
+  return folder ? { ...folder, workspaceId: await options.privateFolderWorkspace(folder) } : null
 }
 
 /** Null when this build has no Topo Cloud sign-in. */
@@ -121,9 +133,19 @@ export function installCloudWebSessions(
         workFolder: join(profileUserDataPath, 'cloudflared'),
         probePath: '/web-index.html'
       }),
-    mintOffer: (publicWebSocketUrl, expiresAt, askedRepoIds) => {
+    mintOffer: async (publicWebSocketUrl, expiresAt, askedRepoIds, askedFolder) => {
       const scope = options.settings.getSettings()
-      const visibleRepoIds = cloudWebSessionRepoIdsOf(scope, askedRepoIds)
+      // A private folder replaces the repo view: that browser is shown its folder workspace alone.
+      const privateFolder =
+        askedFolder === undefined
+          ? undefined
+          : await privateFolderWithWorkspace(askedFolder, options).catch(() => null)
+      if (privateFolder === null) {
+        return { ok: false, error: 'private_folder_unavailable' }
+      }
+      const visibleRepoIds = privateFolder
+        ? undefined
+        : cloudWebSessionRepoIdsOf(scope, askedRepoIds)
       const offer = rpcServer.createPairingOffer({
         address: publicWebSocketUrl,
         name: `Topo Cloud web · ${new Date().toLocaleString()}`,
@@ -133,7 +155,7 @@ export function installCloudWebSessions(
         access: 'full',
         offerTtlMs: Math.min(OFFER_TTL_MS, Math.max(1_000, expiresAt - Date.now())),
         isolated: true,
-        ...(visibleRepoIds ? { visibleRepoIds } : {})
+        isolatedRow: { visibleRepoIds, privateFolder }
       })
       if (!offer.available) {
         return { ok: false, error: offer.reason }

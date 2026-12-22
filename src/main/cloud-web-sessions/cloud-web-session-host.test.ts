@@ -3,7 +3,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type {
   CloudWebSessionCloud,
   CloudWebSessionCommand,
-  CloudWebSessionPollAnswer
+  CloudWebSessionPollAnswer,
+  CloudWebSessionPollBody
 } from './cloud-web-session-cloud-client'
 import { CloudWebSessionHost, type CloudWebSessionHostDeps } from './cloud-web-session-host'
 import type { QuickTunnel } from './cloudflared-quick-tunnel'
@@ -41,6 +42,7 @@ function scriptedCloud() {
   const reposPolled: unknown[] = []
   const startedPolled: string[][] = []
   const sharesPolled: { sessionId: string; tokenHash: string }[][] = []
+  const bodies: CloudWebSessionPollBody[] = []
   let idlePolls = 0
   let waiting: (() => void) | null = null
   const cloud: CloudWebSessionCloud = {
@@ -49,6 +51,7 @@ function scriptedCloud() {
       reposPolled.push(body.repos)
       startedPolled.push(body.startedHere.map((session) => session.sessionId))
       sharesPolled.push(body.shares)
+      bodies.push(body)
       idlePolls += queue.length === 0 ? 1 : 0
       while (queue.length === 0 && !signal.aborted) {
         await new Promise<void>((resolve) => {
@@ -71,6 +74,7 @@ function scriptedCloud() {
     reposPolled,
     startedPolled,
     sharesPolled,
+    bodies,
     idlePolls: () => idlePolls,
     push: (...commands: CloudWebSessionCommand[]) => {
       queue.push(commands)
@@ -358,5 +362,68 @@ describe('CloudWebSessionHost', () => {
     await until(() => reports.length === 2)
     expect(reports[1]?.sessions).toEqual([{ sessionId: 's-1', state: 'stopped' }])
     expect(tunnels[0]?.stops).toBe(1)
+  })
+
+  it('holds every link of a private-folder session to its folder, whatever a later open asks', async () => {
+    const asked: { repoIds?: readonly string[]; folder?: { name: string; sessionId: string } }[] =
+      []
+    const { host, push, reports, rescoped, changeRepoScope } = setup({
+      mintOffer: (url, _expiresAt, repoIds, folder) => {
+        asked.push({ repoIds, folder })
+        return { ok: true, webClientUrl: `${url}/web-index.html`, deviceId: `d-${asked.length}` }
+      }
+    })
+    host.start()
+    push({ ...open('c-1'), visibleRepoIds: ['repo-a'], privateFolder: { name: 'Ana' } })
+    await until(() => reports.length === 1)
+    push(open('c-2'))
+    await until(() => reports.length === 2)
+    await host.mintLink('s-1')
+    const folder = { name: 'Ana', sessionId: 's-1' }
+    expect(asked).toEqual([
+      { repoIds: undefined, folder },
+      { repoIds: undefined, folder },
+      { repoIds: undefined, folder }
+    ])
+    expect(host.liveSessions()[0]).toMatchObject({ sessionId: 's-1', privateFolderName: 'Ana' })
+    changeRepoScope()
+    expect(rescoped).toEqual([])
+  })
+
+  it('tells the cloud it holds private folders and which session it started for one', async () => {
+    const folders: (string | undefined)[] = []
+    const { host, bodies } = setup({
+      mintOffer: (url, _expiresAt, _repoIds, folder) => {
+        folders.push(folder?.name)
+        return { ok: true, webClientUrl: `${url}/web-index.html`, deviceId: 'd-1' }
+      }
+    })
+    host.start()
+    const started = await host.startSession(60_000, 'Bob')
+    expect(started.ok).toBe(true)
+    expect(folders).toEqual(['Bob'])
+    await until(() =>
+      bodies.some((body) =>
+        body.startedHere.some(
+          (session) =>
+            session.sessionId === started.sessionId && session.privateFolderName === 'Bob'
+        )
+      )
+    )
+    expect(bodies.every((body) => body.privateFolders === true)).toBe(true)
+  })
+
+  it('fails the open when the folder cannot be made, and opens nothing wider instead', async () => {
+    const { host, push, reports } = setup({
+      mintOffer: () => ({ ok: false, error: 'private_folder_unavailable' })
+    })
+    host.start()
+    push({ ...open('c-1'), privateFolder: { name: 'Ana' } })
+    await until(() => reports.length === 1)
+    expect(reports[0]?.results[0]).toEqual({
+      commandId: 'c-1',
+      ok: false,
+      error: 'private_folder_unavailable'
+    })
   })
 })

@@ -102,6 +102,7 @@ type Command = {
   kind: string
   browserPublicKey?: string
   visibleRepoIds?: string[]
+  privateFolder?: { name: string }
   expiresAt: number
 }
 
@@ -309,5 +310,86 @@ describe('web sessions', () => {
     expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: ids(1, 301) } })).status).toBe(400)
     expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: [''] } })).status).toBe(400)
     expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, visibleRepoIds: ids(200, 300) } })).status).toBe(200)
+  })
+
+  it('starts a private-folder session only on a host that holds one, and never with repos', async () => {
+    const { browser, accessToken } = await signedIn()
+    const key = await createBrowserKey()
+    const start = { machineId: MACHINE_ID, ttlMinutes: 60, browserPublicKey: key.publicKey }
+    // An older host would drop the name and open its projects instead.
+    await hostPoll(accessToken)
+    expect((await web(browser, '/web/sessions')).json.hosts).toMatchObject([{ privateFolders: false }])
+    const refused = await web(browser, '/web/sessions', { method: 'POST', body: { ...start, privateFolderName: 'Ana' } })
+    expect(refused).toMatchObject({ status: 409, json: { error: 'host_without_private_folders' } })
+
+    await hostPoll(accessToken, { privateFolders: true })
+    expect((await web(browser, '/web/sessions')).json.hosts).toMatchObject([{ privateFolders: true }])
+    const both = await web(browser, '/web/sessions', {
+      method: 'POST',
+      body: { ...start, privateFolderName: 'Ana', visibleRepoIds: ['repo-a'] }
+    })
+    expect(both).toMatchObject({ status: 400, json: { error: 'private_folder_or_repos' } })
+    for (const privateFolderName of ['', '   ', '../..', 'x'.repeat(49)]) {
+      expect((await web(browser, '/web/sessions', { method: 'POST', body: { ...start, privateFolderName } })).status).toBe(400)
+    }
+
+    const folder = (await web(browser, '/web/sessions', { method: 'POST', body: { ...start, privateFolderName: ' Ana ' } })).json
+    const projects = (await web(browser, '/web/sessions', { method: 'POST', body: start })).json
+    const commands = (await hostPoll(accessToken, { privateFolders: true })).json.commands as Command[]
+    expect(commands.find((c) => c.sessionId === folder.sessionId)).toMatchObject({ kind: 'open', privateFolder: { name: 'Ana' } })
+    expect(commands.find((c) => c.sessionId === projects.sessionId)).not.toHaveProperty('privateFolder')
+    expect((await web(browser, '/web/sessions')).json.sessions).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ id: folder.sessionId, privateFolderName: 'Ana' }),
+        expect.objectContaining({ id: projects.sessionId, privateFolderName: null })
+      ])
+    )
+
+    // Every later open of that session, the share link's too, carries the folder; its stop does not.
+    const reopened = await web(browser, `/web/sessions/${folder.sessionId}/open`, { method: 'POST', body: { browserPublicKey: key.publicKey } })
+    expect((await hostPoll(accessToken, { privateFolders: true })).json.commands).toMatchObject([
+      { id: reopened.json.commandId, privateFolder: { name: 'Ana' } }
+    ])
+    await web(browser, `/web/sessions/${folder.sessionId}/stop`, { method: 'POST' })
+    const stops = (await hostPoll(accessToken, { privateFolders: true, active: [folder.sessionId] })).json.commands as Command[]
+    expect(stops[0]).not.toHaveProperty('privateFolder')
+  })
+
+  it('never hands a private-folder open to a host that no longer holds private folders', async () => {
+    const { browser, accessToken } = await signedIn()
+    const key = await createBrowserKey()
+    const start = { machineId: MACHINE_ID, ttlMinutes: 60, browserPublicKey: key.publicKey }
+    await hostPoll(accessToken, { privateFolders: true })
+    const folder = (await web(browser, '/web/sessions', { method: 'POST', body: { ...start, privateFolderName: 'Ana' } })).json
+    const projects = (await web(browser, '/web/sessions', { method: 'POST', body: start })).json
+
+    // An older Topo on the same machine polls: it would drop the folder and open every project.
+    const older = (await hostPoll(accessToken)).json.commands as Command[]
+    expect(older.map((c) => c.id)).toEqual([projects.commandId])
+    expect((await web(browser, `/web/sessions/commands/${folder.commandId}`)).json).toMatchObject({
+      state: 'failed',
+      error: 'host_without_private_folders'
+    })
+    expect((await hostPoll(accessToken, { privateFolders: true })).json.commands).toEqual([])
+
+    const reopen = () =>
+      web(browser, `/web/sessions/${folder.sessionId}/open`, { method: 'POST', body: { browserPublicKey: key.publicKey } })
+    await hostPoll(accessToken)
+    expect(await reopen()).toMatchObject({ status: 409, json: { error: 'host_without_private_folders' } })
+    await hostPoll(accessToken, { privateFolders: true })
+    const reopened = await reopen()
+    expect(reopened.status).toBe(200)
+    expect((await hostPoll(accessToken, { privateFolders: true })).json.commands).toMatchObject([
+      { id: reopened.json.commandId, privateFolder: { name: 'Ana' } }
+    ])
+  })
+
+  it('lists a private-folder session the host started from Topo with its person', async () => {
+    const { browser, accessToken } = await signedIn()
+    const started = { sessionId: 'wss_folder_from_topo', expiresAt: Date.now() + 60 * 60_000, privateFolderName: 'Bob' }
+    await hostPoll(accessToken, { privateFolders: true, active: [started.sessionId], startedHere: [started] })
+    expect((await web(browser, '/web/sessions')).json.sessions).toMatchObject([
+      { id: started.sessionId, privateFolderName: 'Bob' }
+    ])
   })
 })

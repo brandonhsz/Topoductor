@@ -7,6 +7,7 @@ import {
   CloudWebSessionTunnels,
   type CloudWebSessionEndReport,
   type CloudWebSessionMintedOffer,
+  type CloudWebSessionMintOffer,
   type CloudWebSessionSummary
 } from './cloud-web-session-tunnels'
 import type {
@@ -45,11 +46,7 @@ export type CloudWebSessionHostDeps = {
   /** The loopback http origin of the runtime listener, or null while it is down. */
   listenerOrigin: () => string | null
   startTunnel: (origin: string) => Promise<QuickTunnel>
-  mintOffer: (
-    url: string,
-    expiresAt: number,
-    repoIds?: readonly string[]
-  ) => CloudWebSessionMintedOffer
+  mintOffer: CloudWebSessionMintOffer
   revokeDevice: (deviceId: string) => void
   seal: (
     browserPublicKey: string,
@@ -72,6 +69,8 @@ export class CloudWebSessionHost {
   private readonly tunnels: CloudWebSessionTunnels
   // Sessions started from Topo, by expiry, announced on each poll so the cloud lists them.
   private readonly startedHere = new Map<string, number>()
+  // Those of them with a person's private folder, by that person's name.
+  private readonly startedFolders = new Map<string, string>()
   private readonly handledCommands = new Set<string>()
   private readonly shares: CloudWebSessionShareLinks
   private loop: AbortController | null = null
@@ -123,12 +122,17 @@ export class CloudWebSessionHost {
       .map((session) => ({ ...session, shareUrl: this.shares.url(session.sessionId) }))
   }
 
-  /** A session started from Topo's own Settings; the cloud learns of it on the next poll. */
+  /** A session started from Topo's own Settings; the cloud learns of it on the next poll. With a
+   *  name, every link into it works in that person's own folder workspace. */
   startSession(
-    ttlMs: number
+    ttlMs: number,
+    privateFolderName?: string
   ): Promise<CloudWebSessionMintedOffer & { sessionId: string; expiresAt?: number }> {
     const sessionId = `wss_${randomBytes(16).toString('base64url')}`
     this.startedHere.set(sessionId, this.now() + ttlMs)
+    if (privateFolderName) {
+      this.startedFolders.set(sessionId, privateFolderName)
+    }
     return this.mintLink(sessionId).then(async (minted) => {
       if (!minted.ok) {
         await this.stopSession(sessionId)
@@ -143,16 +147,26 @@ export class CloudWebSessionHost {
       this.startedHere.get(sessionId) ??
       this.tunnels.list().find((session) => session.sessionId === sessionId)?.expiresAt
     if (!this.deps.enabled() || expiresAt === undefined) {
-      this.startedHere.delete(sessionId)
+      this.forgetStarted(sessionId)
       return { ok: false, error: this.deps.enabled() ? 'session_ended' : 'web_sessions_disabled' }
     }
     if (!this.deps.hasWebClient()) {
-      this.startedHere.delete(sessionId)
+      this.forgetStarted(sessionId)
       return { ok: false, error: 'host_without_web_client' }
     }
-    const minted = await this.tunnels.mintLink(sessionId, expiresAt)
+    const minted = await this.tunnels.mintLink(
+      sessionId,
+      expiresAt,
+      undefined,
+      this.startedFolders.get(sessionId)
+    )
     this.wake.abort()
     return minted
+  }
+
+  private forgetStarted(sessionId: string): void {
+    this.startedHere.delete(sessionId)
+    this.startedFolders.delete(sessionId)
   }
 
   stopSession(sessionId: string): Promise<void> {
@@ -197,11 +211,12 @@ export class CloudWebSessionHost {
           ...machine,
           webClient: this.deps.hasWebClient(),
           active: this.liveSessionIds(),
-          startedHere: [...this.startedHere].map(([sessionId, expiresAt]) => ({
-            sessionId,
-            expiresAt
-          })),
-          shares: this.shares.hashes(this.liveSessionIds())
+          startedHere: [...this.startedHere].map(([sessionId, expiresAt]) => {
+            const privateFolderName = this.startedFolders.get(sessionId)
+            return { sessionId, expiresAt, ...(privateFolderName ? { privateFolderName } : {}) }
+          }),
+          shares: this.shares.hashes(this.liveSessionIds()),
+          privateFolders: true
         },
         pollSignal
       )
@@ -275,7 +290,8 @@ export class CloudWebSessionHost {
     const minted = await this.tunnels.mintLink(
       command.sessionId,
       command.expiresAt,
-      command.visibleRepoIds
+      command.visibleRepoIds,
+      command.privateFolder?.name
     )
     if (!minted.ok) {
       return { commandId: command.id, ok: false, error: minted.error }
@@ -288,7 +304,7 @@ export class CloudWebSessionHost {
   }
 
   private async reportEnded(sessionId: string, report: CloudWebSessionEndReport): Promise<void> {
-    this.startedHere.delete(sessionId)
+    this.forgetStarted(sessionId)
     this.shares.forget(sessionId)
     const machineId = report ? (await this.deps.machine().catch(() => null))?.machineId : undefined
     if (report && machineId) {

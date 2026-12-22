@@ -50,6 +50,7 @@ export function reusablePairingOffer<T extends DeviceEntry>(
         sameGrants(d, grants) &&
         runtimeAccessOf(d) === access &&
         d.visibleRepoIds === undefined &&
+        d.privateFolder === undefined &&
         (offerTtlMs === undefined
           ? d.offerExpiresAt === undefined
           : d.offerExpiresAt !== undefined &&

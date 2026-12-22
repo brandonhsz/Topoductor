@@ -4,6 +4,7 @@ import { callerScopeOf, devicePrincipalOf } from './device-principal'
 import type {
   LimitedPairedAccess,
   PairedRepoView,
+  PrivateFolderScope,
   RpcCallerScope
 } from '../../callers/rpc-caller-scope'
 
@@ -112,8 +113,17 @@ export function pairedCallerScopeOf(
     device,
     hasUpgradeOrigin,
     limitedPairedAccessOf(device, devices),
-    pairedRepoViewOf(device, devices)
+    pairedRepoViewOf(device, devices),
+    pairedPrivateFolderOf(device, devices)
   )
+}
+
+/** A private folder anywhere in the row's lineage holds it there: forks and phones never widen it. */
+export function pairedPrivateFolderOf(
+  device: DeviceEntry,
+  devices: readonly DeviceEntry[]
+): PrivateFolderScope | undefined {
+  return ancestorsOf(device, devices).find((row) => row.privateFolder !== undefined)?.privateFolder
 }
 
 /** The nearest pairing in the row's lineage that names its repos; forks and phones never widen it. */

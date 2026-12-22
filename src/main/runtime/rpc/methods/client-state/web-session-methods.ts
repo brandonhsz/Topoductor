@@ -45,7 +45,10 @@ export const WEB_SESSION_METHODS = [
     share: 'not-shared',
     params: WebSessionStart,
     handler: async (params, context): Promise<WebSessionLink> => {
-      const minted = await requireDesktopPerson(context).startSession(params.ttlMinutes * 60_000)
+      const minted = await requireDesktopPerson(context).startSession(
+        params.ttlMinutes * 60_000,
+        params.privateFolderName?.trim() || undefined
+      )
       return linkOf(minted, minted.sessionId, minted.ok ? minted.expiresAt : undefined)
     }
   }),

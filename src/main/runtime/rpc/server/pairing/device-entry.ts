@@ -8,6 +8,7 @@ import type { NetworkSourceClass } from '../../transports/websocket/source-admis
 import type { DeviceApproval } from './device-approval'
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
 import { createPairingTokenMatcher, hasDeviceTokenCredential } from './device-token-hash'
+import type { PrivateFolderScope } from '../../callers/rpc-caller-scope'
 
 export type DeviceTopoAccount = { id: string; name: string; computer?: string }
 
@@ -54,6 +55,8 @@ export type DeviceEntry = {
   access?: 'limited'
   // Repos this client is shown (Topo Cloud web sessions); absent shows every repo.
   visibleRepoIds?: string[]
+  // A private-folder web session's folder and folder workspace, the only one it is shown.
+  privateFolder?: PrivateFolderScope
   // Credential changes invalidate bound sockets; absent revision is 0.
   credentialRevision?: number
   // Preserve orchestration ownership across credential change; absent defaults to sha256(token).
@@ -106,6 +109,7 @@ export type PendingOfferOptions = {
   deviceId?: string
   access?: RuntimeAccessMode
   visibleRepoIds?: readonly string[]
+  privateFolder?: PrivateFolderScope
 }
 
 export type TokenDeviceEntry = DeviceEntry & { token: string }

@@ -6,8 +6,13 @@ import { formatMinutesDuration } from '@/i18n/ui-intl-formatters'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { WEB_SESSION_TTL_MINUTES } from '../../../../../../shared/rpc-contract/client-ui/web-session-params'
+import {
+  PRIVATE_FOLDER_NAME_MAX,
+  privateFolderSlug
+} from '../../../../../../shared/cloud-web-sessions/private-folder-contract'
 import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { Button } from '../../../ui/button'
+import { Input } from '../../../ui/input'
 import { LoadingSpinner } from '../../../ui/LoadingSpinner'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../../../ui/select'
 import { SettingsRow } from '../../form-controls/SettingsFormControls'
@@ -36,10 +41,15 @@ export function CloudWebSessionLauncher({
   const intlLocale = useIntlLocale()
   const web = useCloudWebSessions(target)
   const [ttlMinutes, setTtlMinutes] = useState(DEFAULT_TTL_MINUTES)
+  // Empty: the session shows this host's projects. A name: only that person's private folder.
+  const [access, setAccess] = useState<'projects' | 'private-folder'>('projects')
+  const [folderName, setFolderName] = useState('')
   if (web.supported !== true) {
     return null
   }
   const live = web.sessions.filter((session) => session.expiresAt > web.now)
+  const privateFolder = access === 'private-folder'
+  const folderNameValid = privateFolderSlug(folderName) !== null
 
   const openSession = async (session: CloudWebSession, event: React.MouseEvent) => {
     // The link setting's modifiers are captured at click time, before minting awaits.
@@ -81,10 +91,15 @@ export function CloudWebSessionLauncher({
         description={
           web.starting
             ? t('components.settings.cloudWebSessions.starting', 'Starting tunnel…')
-            : t(
-                'components.settings.cloudWebSessions.startDescription',
-                'Opens a temporary Cloudflare tunnel to this host for the time you pick.'
-              )
+            : privateFolder
+              ? t(
+                  'components.settings.cloudWebSessions.privateFolderDescription',
+                  'Gets a new folder in ~/topo/private-folders, with a terminal and agents, and no projects. Not isolated: from the terminal they can reach this computer with your user’s permissions.'
+                )
+              : t(
+                  'components.settings.cloudWebSessions.startDescription',
+                  'Opens a temporary Cloudflare tunnel to this host for the time you pick.'
+                )
         }
         control={
           <div className="flex items-center gap-2">
@@ -108,11 +123,47 @@ export function CloudWebSessionLauncher({
                 ))}
               </SelectContent>
             </Select>
+            <Select
+              value={access}
+              disabled={web.starting}
+              onValueChange={(value) =>
+                setAccess(value === 'private-folder' ? 'private-folder' : 'projects')
+              }
+            >
+              <SelectTrigger
+                size="sm"
+                className="w-40"
+                aria-label={t('components.settings.cloudWebSessions.access', 'Access')}
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="projects">
+                  {t('components.settings.cloudWebSessions.accessProjects', 'Projects')}
+                </SelectItem>
+                <SelectItem value="private-folder">
+                  {t('components.settings.cloudWebSessions.accessPrivateFolder', 'Private folder')}
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            {privateFolder ? (
+              <Input
+                className="h-8 w-40"
+                maxLength={PRIVATE_FOLDER_NAME_MAX}
+                value={folderName}
+                disabled={web.starting}
+                placeholder={t('components.settings.cloudWebSessions.personName', 'Person’s name')}
+                aria-label={t('components.settings.cloudWebSessions.personName', 'Person’s name')}
+                onChange={(event) => setFolderName(event.target.value)}
+              />
+            ) : null}
             <Button
               type="button"
               size="sm"
-              disabled={web.starting}
-              onClick={() => void web.start(ttlMinutes)}
+              disabled={web.starting || (privateFolder && !folderNameValid)}
+              onClick={() =>
+                void web.start(ttlMinutes, privateFolder ? folderName.trim() : undefined)
+              }
             >
               {web.starting ? <LoadingSpinner className="size-3.5" /> : null}
               {t('components.settings.cloudWebSessions.start', 'Start')}
@@ -129,9 +180,22 @@ export function CloudWebSessionLauncher({
           >
             <span className="flex items-center gap-2 text-xs text-muted-foreground">
               <span aria-hidden className="size-1.5 rounded-full bg-status-success" />
-              {t('components.settings.cloudWebSessions.timeLeft', 'Web session · {{time}} left', {
-                time: formatTimeLeft(session.expiresAt - web.now, intlLocale)
-              })}
+              {session.privateFolderName
+                ? t(
+                    'components.settings.cloudWebSessions.privateFolderTimeLeft',
+                    '{{name}}’s private folder · {{time}} left',
+                    {
+                      name: session.privateFolderName,
+                      time: formatTimeLeft(session.expiresAt - web.now, intlLocale)
+                    }
+                  )
+                : t(
+                    'components.settings.cloudWebSessions.timeLeft',
+                    'Web session · {{time}} left',
+                    {
+                      time: formatTimeLeft(session.expiresAt - web.now, intlLocale)
+                    }
+                  )}
             </span>
             <div className="flex items-center gap-1.5">
               <Button

@@ -8,7 +8,7 @@ import type { DeviceRegistry } from './pairing/device-registry'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { DesktopPairingNotification } from '../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
 import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { AccountPhone, TokenDeviceEntry } from './pairing/device-entry'
+import type { AccountPhone, PendingOfferOptions, TokenDeviceEntry } from './pairing/device-entry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import type { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
 import type {
@@ -267,8 +267,9 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     deviceId?: string
     // A separate offer that neither reuses nor rotates other pending links (Topo Cloud web sessions).
     isolated?: boolean
-    // Repos the paired client is shown; only with `isolated`, so no other offer reuses the row.
-    visibleRepoIds?: readonly string[]
+    // What an `isolated` offer's row shows (repos, or a guest's private folder), so no other offer
+    // reuses the row.
+    isolatedRow?: Pick<PendingOfferOptions, 'visibleRepoIds' | 'privateFolder'>
     // A new offer beside any other (PendingOfferOptions).
     accountPhone?: AccountPhone
   }): CreatedPairingOffer | PairingOfferUnavailable {
@@ -292,7 +293,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           access: args.access ?? 'full',
           accountPhone: args.accountPhone,
           ...(args.deviceId ? { deviceId: args.deviceId } : {}),
-          ...(args.isolated && args.visibleRepoIds ? { visibleRepoIds: args.visibleRepoIds } : {})
+          ...(args.isolated ? args.isolatedRow : {})
         }
       ] as const
       device = args.isolated
