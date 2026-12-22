@@ -9691,7 +9691,7 @@
       "offlineSeenJustNow": "离线 · 刚刚在线",
       "seenAgo": "{{ago}}前在线",
       "seenJustNow": "刚刚在线",
-      "clearAll": "全部清除",
+      "clear": "清除",
       "idle": "空闲",
       "results": "结果",
       "needYouCount_one": "{{count}} 个需要你",
@@ -10057,6 +10057,15 @@
       "screen": "让此页面出错",
       "app": "让应用崩溃",
       "native": "让原生代码崩溃"
+    }
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "{{count}} 个子工作区",
+      "children_other": "{{count}} 个子工作区",
+      "more": "还有 {{count}} 个",
+      "pullRequest": "拉取请求 {{state}}",
+      "showFewer": "收起"
     }
   }
 }
