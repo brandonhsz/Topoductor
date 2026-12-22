@@ -1,5 +1,6 @@
+import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
-import type { CodexTopoLaunchDeps } from './codex-topo-launch-deps'
+import { type CodexTopoLaunchDeps, withCodexTopoInstructions } from './codex-topo-launch-deps'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
 import { KeptProviderRelayUnreachableError } from '../../../provider-relay/app-provider-relays'
 import { deliverHostMcpServers } from '../../../mcp-servers/session-host-mcp-delivery'
@@ -7,15 +8,13 @@ import { pooledRelayRunOf as codexPooledRunOf } from '../../../provider-relay/pr
 import { pinProviderRelayFront } from '../../../provider-relay/provider-relay-front-pins'
 import { agentOwnMcpServerNames } from '../../../mcp-servers/agent-own-mcp-server-names'
 import { withSessionMcpToolsEnv } from '../../../mcp-servers/session-mcp-tools'
-import { pathEnvRelativeTo } from '../../../../shared/shell/command-resolution/node-cli-command-resolution'
-import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
-import {
-  assertStructuredAgentResolutionCurrent,
-  resolutionSignal,
-  resolveAgainAfterRefreshOnMissingProgram,
-  type StructuredAgentCommand,
-  type StructuredAgentResolutionOperation
-} from '../../../native-chat/agent-launch/structured-agent-command-resolution'
+import type { StructuredAgentCommand } from '../../../native-chat/agent-launch/structured-agent-command-resolution'
+import { resolveCodexStructuredInvocation } from './codex-structured-invocation'
+export {
+  resolveCodexStructuredInvocation,
+  type CodexStructuredInvocation,
+  type CodexStructuredInvocationDeps
+} from './codex-structured-invocation'
 // How a durable session record becomes a Codex process launch.
 //
 // Every input except the account is read back from the record the store already made durable,
@@ -30,6 +29,7 @@ import {
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
+  codexReplayAccountMatches,
   verifyCodexLaunchAccountBinding,
   type CodexPreparedLaunchAccount
 } from './codex-structured-launch-account'
@@ -41,7 +41,6 @@ export {
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { moveCodexThreadIntoAccountHome } from '../../history/resume/codex-thread-account-move'
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
-import { resolveCodexCommandAsync } from '../../../codex-cli/command'
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structured-session-state'
 import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
@@ -66,7 +65,8 @@ export type CodexStructuredLaunchPartDeps = CodexTopoLaunchDeps & {
   /** The selected account's home, prepared for this start in `launchDirectory`; null keeps the record's. */
   prepareLaunchAccountHome?: (
     record: AgentSessionRecord,
-    launchDirectory: string
+    launchDirectory: string,
+    accountFence?: AgentSessionAccountHome
   ) => Promise<AgentSessionAccountHome | CodexPreparedLaunchAccount | null>
   resolveCommand?: (options?: {
     pathEnv?: string | null
@@ -77,70 +77,6 @@ export type CodexStructuredLaunchPartDeps = CodexTopoLaunchDeps & {
   sharedServers?: () => boolean
   /** This host's opt-in to Codex async compaction, read at each thread start/resume. */
   backgroundCompaction?: () => boolean
-}
-
-export type CodexStructuredInvocationDeps = Pick<
-  CodexStructuredLaunchPartDeps,
-  'resolveCommand'
-> & {
-  signal?: AbortSignal
-  operation?: StructuredAgentResolutionOperation
-  /** Fresh spawn environment, never persisted in the session record. */
-  resolveEnvironment?: () => Promise<NodeJS.ProcessEnv>
-  /** Refresh after a missing binary; absence disables retry. */
-  refreshEnvironmentAfterMiss?: (askedAt: number) => Promise<void>
-  /** Resolve relative PATH entries from the spawn directory; defaults to Topo's cwd. */
-  resolveWorkingDirectory?: () => Promise<string> | string
-}
-
-/** The resolver's own shape, so a renamed field can't silently read as absent. */
-export type CodexStructuredInvocation = StructuredAgentCommand & {
-  environment: NodeJS.ProcessEnv | undefined
-}
-
-/** Keep session launches and catalog probes on the same binary/environment resolution path. */
-export function resolveCodexStructuredInvocation(
-  deps: CodexStructuredInvocationDeps
-): Promise<CodexStructuredInvocation> {
-  return resolveAgainAfterRefreshOnMissingProgram(
-    () => readCodexStructuredInvocation(deps),
-    deps.refreshEnvironmentAfterMiss,
-    {
-      env: ({ environment }) => environment,
-      cwd: deps.resolveWorkingDirectory,
-      signal: resolutionSignal(deps.signal, deps.operation)
-    },
-    deps.operation
-  )
-}
-
-async function readCodexStructuredInvocation(
-  deps: CodexStructuredInvocationDeps
-): Promise<CodexStructuredInvocation> {
-  const signal = resolutionSignal(deps.signal, deps.operation)
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  const environment = await waitForPromiseWithSignal(
-    Promise.resolve(deps.resolveEnvironment?.()),
-    signal
-  )
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  const cwd = await waitForPromiseWithSignal(
-    Promise.resolve(deps.resolveWorkingDirectory?.()),
-    signal
-  )
-  assertStructuredAgentResolutionCurrent(deps.operation)
-  signal?.throwIfAborted()
-  const pathEnv = pathEnvRelativeTo(environment?.PATH ?? environment?.Path, cwd ?? process.cwd())
-  const homePath = environment?.HOME ?? environment?.USERPROFILE
-  const options = {
-    pathEnv,
-    ...(homePath ? { homePath } : {}),
-    ...(signal ? { signal } : {})
-  }
-  const invocation = deps.resolveCommand
-    ? await waitForPromiseWithSignal(Promise.resolve(deps.resolveCommand(options)), signal)
-    : { command: await resolveCodexCommandAsync(options), prefixArgs: [] }
-  return { ...invocation, environment }
 }
 
 export function withLaunchModel(
@@ -176,7 +112,11 @@ export function codexStructuredLaunchPart(
     const model = record.options?.model
     const visuals = await basis.visuals()
     const launchDirectory = await basis.launchDirectory()
-    const preparedSelection = await deps.prepareLaunchAccountHome?.(record, launchDirectory)
+    const preparedSelection = await deps.prepareLaunchAccountHome?.(
+      record,
+      launchDirectory,
+      basis.accountFence
+    )
     const preparedAccount: CodexPreparedLaunchAccount | null =
       preparedSelection && 'home' in preparedSelection ? preparedSelection : null
     const selectedHome: AgentSessionAccountHome | null | undefined = preparedAccount
@@ -184,10 +124,14 @@ export function codexStructuredLaunchPart(
       : preparedSelection && !('home' in preparedSelection)
         ? preparedSelection
         : null
-    const accountHome = selectedHome
-      ? requireLegacyAgentSessionAccountHome(selectedHome)
-      : recordHome
+    const accountHome = requireLegacyAgentSessionAccountHome(selectedHome ?? recordHome)
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    if (
+      basis.accountFence &&
+      (!preparedSelection || !(await codexReplayAccountMatches(basis.accountFence, { codexHome })))
+    ) {
+      throw launchAccountFencedError()
+    }
     const launchAccount = verifyCodexLaunchAccountBinding(preparedAccount, codexHome)
     const placed = codexPooledRunOf(record.sessionId)
     const kept =
@@ -223,14 +167,12 @@ export function codexStructuredLaunchPart(
       })
     }
     const linkedSkills = await basis.linkedSkills()
-    const developerInstructions =
-      [
-        await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
-        await deps.resolveDeveloperInstructions?.(record.location.workspaceId, record.sessionId),
-        await deps.resolveBrainInstructions?.(record.location.workspaceId, record.sessionId)
-      ]
-        .filter(Boolean)
-        .join('\n\n') || null
+    const developerInstructions = await withCodexTopoInstructions(
+      deps,
+      await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
+      record.location.workspaceId,
+      record.sessionId
+    )
     // Codex merges a same-named server from Topo into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
     // none; a launch given one runs on its own relayed app-server even with sharing on (opener).

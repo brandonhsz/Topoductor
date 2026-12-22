@@ -1,5 +1,5 @@
 import { memo, useState } from 'react'
-import { Pressable, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { DEFAULT_REPO_BADGE_COLOR } from '../../../src/shared/repository/appearance/repo-badge-color'
 import {
   DEFAULT_WORKTREE_CARD_PROPERTIES,
@@ -8,24 +8,23 @@ import {
 import { CountBadge } from '../components/feedback/CountBadge'
 import { SectionHeader } from '../components/list/ListGroup'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
-import { pressedStyle, spacing, type } from '../theme/mobile-theme'
+import { spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
 import { areStructurallyEqual } from '../worktree/catalog/structural-equality'
 import { WorktreeListRow } from '../worktree/row-presentation/WorktreeListRow'
 import type { Worktree, WorktreeRowView } from '../worktree/workspace-list/workspace-list-types'
 import type { HomeProjectSection, HomeWorkspaceRow } from './home-project-groups'
+import { MobileHomeShowMore } from './MobileHomeShowMore'
 
 // Enough to see a project's state at a glance; "Show more" opens the rest in place.
-export const PROJECT_ROWS_SHOWN = 5
+const PROJECT_ROWS_SHOWN = 5
 // The desktop's default card: branch, PR, host and inline agents.
 const CARD_DETAILS = getWorktreeCardDetails(DEFAULT_WORKTREE_CARD_PROPERTIES, {
   compactWorktreeCards: false,
   newCardStyle: false
 })
 const NO_VIEW: WorktreeRowView = {}
-// (44 - 18) / 2: the toggle's touch target reaches 44 pt.
-const MORE_HIT_SLOP = { top: 13, bottom: 13, left: 12, right: 12 } as const
 
 function rowView(entry: HomeWorkspaceRow, nameComputer: boolean): WorktreeRowView {
   return nameComputer
@@ -61,17 +60,22 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
       : count === 1
         ? t('components.hostCard.needsYou_one', '{{count}} needs you', { count })
         : t('components.hostCard.needsYou_other', '{{count}} need you', { count })
+  const working =
+    section.workingCount > 0
+      ? t('home.projects.working', '{{count}} working', { count: section.workingCount })
+      : undefined
   return (
     <>
       <SectionHeader
         title={section.label}
         count={section.rows.length}
-        accessibilityLabel={[section.label, section.rows.length, needsYou]
+        accessibilityLabel={[section.label, section.rows.length, needsYou, working]
           .filter((part) => part !== undefined)
           .join(', ')}
         trailing={
-          needsYou ? (
-            <View accessibilityElementsHidden>
+          needsYou || working ? (
+            <View style={styles.trailing} accessibilityElementsHidden>
+              {working ? <Text style={styles.working}>{working}</Text> : null}
               <CountBadge count={section.needsYouCount} />
             </View>
           ) : undefined
@@ -102,18 +106,11 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
             />
           ))}
           {hidden > 0 ? (
-            <Pressable
-              accessibilityRole="button"
-              hitSlop={MORE_HIT_SLOP}
-              onPress={() => setShowAll((all) => !all)}
-              style={({ pressed }) => [styles.more, pressed && pressedStyle]}
-            >
-              <Text style={styles.moreText}>
-                {showAll
-                  ? t('home.projects.showFewer', 'Show fewer')
-                  : t('home.projects.showMore', 'Show {{count}} more', { count: hidden })}
-              </Text>
-            </Pressable>
+            <MobileHomeShowMore
+              hidden={hidden}
+              open={showAll}
+              onToggle={() => setShowAll((all) => !all)}
+            />
           ) : null}
         </View>
       )}
@@ -124,6 +121,6 @@ export const MobileHomeProjectSection = memo(function MobileHomeProjectSection(p
 const stylesSheet = themedStyleSheet((colors) => ({
   // Edge to edge, as the computer's own list draws these rows.
   rows: { marginHorizontal: -spacing.lg },
-  more: { paddingVertical: spacing.sm, paddingHorizontal: spacing.lg },
-  moreText: { ...type.footnote, color: colors.accent }
+  trailing: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  working: { ...type.footnote, color: colors.textMuted, fontVariant: ['tabular-nums'] }
 }))

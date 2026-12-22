@@ -447,7 +447,8 @@
       "removeFile": "「{{name}}」を削除",
       "uploadingImage": "画像をアップロード中",
       "removeImage": "画像を削除",
-      "uploadingFile": "「{{name}}」をアップロード中"
+      "uploadingFile": "「{{name}}」をアップロード中",
+      "imageNumber": "画像 #{{number}}"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "ターミナルを待っています…"
@@ -455,7 +456,9 @@
     "diffCard": {
       "copyDiff": "差分をコピー",
       "diffGap": "行を省略",
-      "diffTruncated": "差分切り捨て"
+      "diffTruncated": "差分切り捨て",
+      "linesAdded": "追加行数",
+      "linesRemoved": "削除行数"
     },
     "hostStatus": {
       "continuedOutside": "このチャットの外で続けられました。",
@@ -1724,7 +1727,10 @@
     "unknown": "不明",
     "waitingForHost": "ホストの接続待ち…",
     "connectingToHost": "ホストに接続中…",
-    "loading": "読み込み中…"
+    "loading": "読み込み中…",
+    "listSeparator": "、",
+    "listAnd": "{{head}}と{{last}}",
+    "listOr": "{{head}}または{{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6242,6 +6248,7 @@
       "setupSubtitle": "{{name}} でこのワークスペースを作成する前に、セットアップの実行有無を選択してください。",
       "setupTitle": "セットアップスクリプトを実行しますか?",
       "skipSetupAndCreate": "セットアップなしで作成",
+      "loadApprovalsFailed": "現在の topo.yaml の承認状態を読み込めませんでした。",
       "trustFailed": "セットアップスクリプトの信頼設定に失敗しました。"
     },
     "worktreeCreateRetry": {
@@ -10063,5 +10070,14 @@
       "app": "アプリをクラッシュさせる"
     },
     "dontSend": "送信しない"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "子ワークスペース {{count}} 件",
+      "children_other": "子ワークスペース {{count}} 件",
+      "more": "ほか {{count}} 件",
+      "pullRequest": "プルリクエスト {{state}}",
+      "showFewer": "表示を減らす"
+    }
   }
 }

@@ -1577,6 +1577,7 @@
         "neverHeading_one": "Never saved for {{count}} site",
         "neverHeading_other": "Never saved for {{count}} sites",
         "removeNever": "Remove",
+        "importBlockedByTeam": "Password import is turned off by your team.",
         "importFailed": "Could not import passwords",
         "importDuplicates": "{{count}} already saved",
         "importConflicts": "{{count}} kept because a different password is saved",
@@ -1616,7 +1617,7 @@
         "noReauth": "This computer can’t confirm it’s you with Touch ID, so passwords show and fill without a check.",
         "reauthUnavailable": "Touch ID can’t be used right now, so Topo won’t show, copy or fill a password that needs it.",
         "fillReauthWindows": "Ask for Windows Hello before filling",
-        "noReauthWindows": "Windows Hello isn’t set up on this computer, so passwords show and fill without a check.",
+        "fillReauthWindowsPassword": "Ask for your Windows password before filling",
         "reauthUnavailableWindows": "Windows Hello can’t be used right now, so Topo won’t show, copy or fill a password that needs it.",
         "import": "Import",
         "importCsv": "From a CSV file…",
@@ -2728,6 +2729,14 @@
         "hooksStillPresent": "Topo hooks are still in this file.",
         "otherBuildUsesHooks": "{{otherBuild}} still uses these hooks.",
         "otherBuildUsesScripts": "{{otherBuild}} still uses them.",
+        "daemonsUnverified": "Could not verify which terminal daemons are running.",
+        "daemonStopUnconfirmed": "Could not confirm that the terminal background process stopped.",
+        "daemonReplaced": "A different terminal daemon started. Review the uninstall plan again.",
+        "retiredMacServiceStopUnconfirmed": "Could not confirm that the retired macOS terminal service stopped.",
+        "daemonStillRunning": "The terminal background process is still running.",
+        "macServicePidUnverified": "Could not verify the macOS terminal service PID",
+        "macServicesTooMany": "Too many macOS terminal services to recover safely",
+        "macServiceReleaseFailed": "Could not release the macOS terminal service.",
         "stillInstalledUnits": "Still installed: {{units}}",
         "stillUsedByAgents": "Still used by {{names}}.",
         "unverifiedDaemon": "Topo could not verify the process ID. Stop the terminal background process manually."
@@ -3199,6 +3208,9 @@
         "remoteHostUnsupported": "Update Topo on this host or set <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> to configure the Gitea server URL.",
         "loadFailed": "Could not load the saved Gitea server URL for this host.",
         "retryLoad": "Retry"
+      },
+      "azureDevOps": {
+        "selfHostedBaseUrlHint": "For self-hosted Azure DevOps Server, also set TOPO_AZURE_DEVOPS_API_BASE_URL."
       }
     },
     "deleteAccount": {
@@ -11467,8 +11479,8 @@
           "dd6f0a1d45": "Pet",
           "0e89a574ae": "Floating animated pet in the bottom-right corner.",
           "nativeChat": {
-            "resumeTitle": "Resume running chats on restart",
-            "resumeCopy": "Resume chats that were working when Topo quit or updated.",
+            "resumeTitle": "Resume running agents on restart",
+            "resumeCopy": "Continue interrupted chats when Topo restarts. After this computer reboots, also reopen supported terminal agents and ask those that were working to continue.",
             "resumeToggleLabel": "Toggle automatic resume after a restart",
             "shellEnvNamesLabel": "Variables to pass from your shell",
             "shellEnvNamePlaceholder": "Variable name",
@@ -15042,7 +15054,7 @@
                   "52f75876be": "Pull requests and commit statuses for detected repositories",
                   "0b5242f8a2": "{{value0}} · Pull requests and commit statuses",
                   "40f678df73": "Azure DevOps credentials are configured but could not authenticate. Check the token, API base URL, and repository permissions, then restart Topo if environment variables changed.",
-                  "7bd345e3f6": "only when Topo cannot derive the API base URL from the git remote.",
+                  "7bd345e3f6": "for self-hosted Azure DevOps Server or when Topo cannot derive the API base URL from the git remote.",
                   "186a6689df": "TOPO_AZURE_DEVOPS_API_BASE_URL",
                   "b8a10b07c1": ". Set",
                   "fbfd237f5e": "TOPO_AZURE_DEVOPS_ACCESS_TOKEN",
@@ -19196,8 +19208,7 @@
           "f396db9f20": "Make it feel like home",
           "198b148b3c": "Pick your default agent",
           "windowsTerminalTitle": "Set Windows terminal defaults",
-          "windowsTerminalSubtitle": "Choose the DEFAULT Shell for new panes and how right-click behaves in the terminal.",
-          "stepOfTotal": "{{current}} of {{total}}"
+          "windowsTerminalSubtitle": "Choose the DEFAULT Shell for new panes and how right-click behaves in the terminal."
         },
         "OnboardingFooter": {
           "ba58547306": "Back",
@@ -23629,7 +23640,9 @@
         },
         "agentChat": {
           "subtitleShort": "New agents start with this one. Change it any time in Settings."
-        }
+        },
+        "stepperLabel": "Onboarding steps",
+        "stepEyebrow": "Step {{current}} of {{total}}"
       },
       "skipConfirmation": {
         "skip": "Skip",
@@ -23667,6 +23680,20 @@
           "browseIssues": "Browse GitHub issues and pull requests in the Tasks view without leaving Topo",
           "reviewStatus": "See issue state, review status, and CI checks on every worktree",
           "managePullRequests": "Read, comment on, and merge pull requests without leaving Topo"
+        },
+        "github": {
+          "installCopied": "Copied the gh install command.",
+          "installing": "Installing gh",
+          "copyInstallCommand": "Copy gh install command",
+          "installDocs": "Open GitHub CLI install guide",
+          "installTitle": "Install GitHub CLI",
+          "installAriaLabel": "GitHub CLI install command",
+          "installWindowsDescription": "Press Enter to install gh with winget. Topo re-checks GitHub when it finishes.",
+          "installWslDescription": "Press Enter to install gh inside WSL. It may ask for your sudo password; Topo re-checks GitHub when it finishes.",
+          "installUnixDescription": "Press Enter to install gh with Homebrew or your package manager. It may ask for your password; Topo re-checks GitHub when it finishes.",
+          "runsInWindows": "Runs with winget",
+          "runsInWsl": "Runs inside WSL",
+          "runsInUnix": "Runs with Homebrew or your package manager"
         }
       },
       "yoloPermissions": {
@@ -24846,7 +24873,22 @@
         "percentLabel": "Context {{percent}}% used",
         "title": "Context",
         "estimated": "Estimated from the last response.",
-        "deferredNote": "Loaded on demand. Not counted in the used total."
+        "deferredNote": "Loaded on demand. Not counted in the used total.",
+        "categories": {
+          "systemPrompt": "System prompt",
+          "systemTools": "System tools",
+          "deferredSystemTools": "System tools (deferred)",
+          "mcpTools": "MCP tools",
+          "deferredMcpTools": "MCP tools (deferred)",
+          "mcpInstructions": "MCP instructions",
+          "customAgents": "Custom agents",
+          "memoryFiles": "Memory files",
+          "skills": "Skills",
+          "messages": "Messages",
+          "autocompactBuffer": "Autocompact buffer",
+          "compactBuffer": "Compact buffer",
+          "freeSpace": "Free space"
+        }
       },
       "contextMenu": {
         "noSessionContext": "No chat context is available.",
@@ -26090,6 +26132,7 @@
         "draftOnly": "Notes go to your draft. Nothing is sent.",
         "savedToDraft": "Video notes saved to draft",
         "closeAdds": "Added to your message when you close",
+        "copyToRecover": "Copy notes, paste them somewhere safe, then Discard to close.",
         "closeAndAdd": "Close and add notes to message",
         "captureFailed": "Couldn’t capture this frame. Pin again to retry.",
         "openInEditor": "Open in editor",
@@ -26149,6 +26192,9 @@
         "seconds": "{{seconds}}s",
         "minutesSeconds": "{{minutes}}m {{seconds}}s",
         "hoursMinutesSeconds": "{{hours}}h {{minutes}}m {{seconds}}s"
+      },
+      "groupMember": {
+        "sendInRoom": "Send messages in the group chat."
       }
     },
     "tab": {
@@ -26188,6 +26234,9 @@
           "hostUnreachable": "Topo couldn't confirm this chat's host can save names. Try again once it's connected.",
           "windowOnly": "Renamed in this window only",
           "windowOnlyUnavailable": "Saving chat names isn't available on this host or the Topo versions are incompatible, so other windows and devices keep the old name."
+        },
+        "chatTab": {
+          "newChat": "New Chat"
         }
       }
     },
@@ -27704,6 +27753,7 @@
         "disconnectedHostLine": "{{host}} isn’t connected. Its files stay on the host.",
         "filesStayLine": "Its files stay on {{host}}.",
         "removing": "Removing…",
+        "wslOfflineLine": "{{name}} has files in {{distro}}, which Topo no longer opens from Windows. Topo stops its terminals and forgets it, leaving every file where it is.",
         "removeFromTopoTitle": "Remove {{name}} from Topo?"
       }
     },
@@ -28309,7 +28359,8 @@
       "selected_other": "{{count}} of {{total}}",
       "selected_one": "{{count}} of {{total}}",
       "selected": "{{count}} of {{total}}"
-    }
+    },
+    "memberOnOtherFilesystem": "“{{member}}” is on {{memberPlace}}, but this workspace’s folder is on {{rootPlace}}, where its checkout would not work. Choose a workspace folder on {{memberPlace}} in this project’s settings, or leave “{{member}}” out, then try again."
   },
   "sourceControl": {
     "sectionAgentStarted": "Started in {{value0}}",
@@ -28384,7 +28435,9 @@
         "stackRegistrationFailed": "The pull request was created, but GitHub could not add it to the stack. Retry to finish stack registration."
       },
       "baseHeadTitleRequired": "base branch, head branch, and title are required.",
-      "baseAndTitleRequired": "base branch and title are required."
+      "baseAndTitleRequired": "base branch and title are required.",
+      "authRequiredAzureDevOps": "Azure DevOps is not authenticated. Next step: set TOPO_AZURE_DEVOPS_TOKEN in this environment (and TOPO_AZURE_DEVOPS_API_BASE_URL for self-hosted servers).",
+      "signInHintAzureDevOps": "Set TOPO_AZURE_DEVOPS_TOKEN (and TOPO_AZURE_DEVOPS_API_BASE_URL for self-hosted servers)"
     },
     "variables": {
       "basePrompt": "Topo’s built-in prompt for this action, including the context Topo knows how to gather safely.",
@@ -28620,54 +28673,16 @@
     },
     "multiRepo": {
       "heading": "Workspace repositories ({{count}})",
-      "updateHost": "Update Topo on {{host}} (and on the computer it's reached through) to see all of this Task Folder's repositories here",
-      "statusReadFailed": "Couldn't read this Task Folder's repositories. Commit and push are off until a refresh succeeds.",
-      "otherReposUnreadable": "This Task Folder's other repositories couldn't be read: {{reason}}",
       "clean": "Working tree clean",
-      "emptyDiff": "No textual diff available",
-      "includeRepo": "Include {{name}} in batch",
-      "excluded": "Excluded",
-      "pushPr": "Push & PR",
-      "loadingDiff": "Loading diff...",
-      "allRepos": "All repos",
       "refresh": "Refresh repositories",
-      "prSummaryTooltip": "Pull requests across repositories",
-      "prCountSummary": "{{open}}/{{total}} PRs",
-      "prPopoverTitle": "Pull requests",
-      "refreshPrs": "Refresh pull requests",
-      "noPr": "No PR",
-      "prRefreshFailed": "Could not refresh pull request status.",
-      "batchCommitted": "Committed {{summary}}",
-      "batchPushed": "Pushed {{repos}}",
-      "commitPlaceholder": "Commit message",
-      "batchPushPr": "Push & PR ({{count}})",
-      "includedSummary": "{{included}} of {{total}} repos included",
-      "includeAll": "Include all",
-      "commit": "Commit",
-      "batchCommit": "Commit ({{count}})",
       "unavailable": "Unavailable",
       "projectOverview": "Original checkouts",
       "projectHint": "Read-only view. Create a workspace to work on separate branches.",
       "createWorkspace": "Create workspace",
       "missingMember": "{{name}} is unavailable",
       "loadingOverview": "Checking repositories…",
-      "detachedHead": "Detached HEAD",
-      "includeFile": "Include {{path}} in commit",
-      "changedDraft": "The files or branches changed. Review the selection before committing.",
-      "reviewed": "Confirm selection",
-      "selectedCount_one": "1 file selected",
-      "selectedCount_other": "{{count}} files selected",
-      "upgradeActions": "Update Topo on the host to commit and push safely.",
-      "unavailableWarning": "Refresh or exclude unavailable repositories to continue.",
-      "detached": "Check out a branch before committing or pushing.",
-      "hasConflicts": "Resolve merge conflicts before committing or pushing.",
-      "mixedBranches": "Branches differ. Select one repository or align the branches to continue.",
-      "missingCheckout": "Restore the original checkout at {{path}}, then refresh.",
-      "stagedCount_other": "{{count}} staged only",
-      "stagedCount_one": "{{count}} staged only",
-      "stagedCount": "{{count}} staged only",
-      "unavailableDiff": "File or checkout unavailable. Restore it or refresh the repository list.",
-      "retryDiff": "Retry diff"
+      "selectRepo": "Select repository",
+      "repoNotLoaded": "This repository’s checkout isn’t loaded in Topo yet."
     },
     "projectSecrets": {
       "checkFailedTitle": "Could not check required secrets on this host",
@@ -30545,6 +30560,10 @@
       "remove": "Remove from Topo…",
       "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
       "driveRefusal": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.",
+      "driveProjectRefusal": "This workspace is inside {{distro}}, which Topo no longer opens from Windows. Remove it from Topo (its files stay in {{distro}}), or open it from a WSL terminal.",
+      "hostRefusal": "Topo on the host computer can't open this workspace while {{distro}} is offline there. Remove it from Topo on that computer.",
+      "workspaceTitle": "Offline: inside {{distro}}",
+      "workspaceWhy": "Topo no longer opens folders inside WSL from Windows. Remove it from Topo (its files stay in WSL), or open it from a WSL terminal.",
       "folderRestartWhy": "WSL hosts are off. Restart Topo to open these folder workspaces from Windows again, or remove them from Topo. Your files stay where they are.",
       "restartWhy": "WSL hosts are off. Restart Topo to open this project from Windows again, or remove it from Topo. Your files stay where they are.",
       "folderWsl1": "{{distro}} uses WSL 1, which can’t run a Topo host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Topo.",
@@ -32312,7 +32331,7 @@
         "copyLink": "Copy link",
         "linkUntil": "(works once, until {{time}}).",
         "linkOnce": "(works once).",
-        "tryIt": "Try it in any channel or DM",
+        "tryIt": "Mention @{{name}} in any channel or DM",
         "preview": {
           "label": "Mention @{{name}} in Slack to ask it.",
           "now": "now",
@@ -32617,14 +32636,6 @@
       "mentionLabelChat": "Mentioned bot: {{name}}, chat"
     },
     "newChatWithAgent": "New chat with {{name}} · {{agent}}",
-    "agentSwitch": {
-      "title": "Switch {{name}} to {{agent}}?",
-      "description": "{{name}}'s Home Chat starts fresh on {{agent}}. The current conversation stays in history.",
-      "kept": "Kept: soul, memory, automations, connectors",
-      "notKept": "Not kept: the current conversation",
-      "threads": "Slack threads with an existing Topo chat keep that chat's agent",
-      "action": "Switch to {{agent}}"
-    },
     "avatar": {
       "intake": {
         "tooBig": "That image is over 10 MB.",
@@ -32644,6 +32655,10 @@
         "failedFor": "Couldn't generate a picture for {{name}}.",
         "cancel": "Cancel",
         "cancelRunning": "Cancel generating",
+        "tryAgain": "Try again",
+        "discard": "Discard",
+        "unsaved": "New picture, not saved yet: {{description}}",
+        "readyFor": "New picture ready for {{name}}",
         "signedOut": "{{agent}} isn't signed in. Sign in to it, then try again.",
         "signIn": "Sign in",
         "signInAgent": "Sign in to {{agent}}",
@@ -34334,6 +34349,7 @@
       "sortName": "Name",
       "sortManualDescription": "Drag bots to arrange them. New bots go on top.",
       "sortSmartDescription": "Bots that need you, then most recent activity.",
+      "manualSortSwitchDescription": "Manual keeps bots where you drop them.",
       "hidePaused": "Hide paused bots",
       "hideShared": "Hide shared agents",
       "hideSleepingBots": "Hide sleeping bots",
@@ -35329,7 +35345,12 @@
         "pick": "Assignee: {{name}}",
         "paused": "Paused"
       },
-      "commentTextLimit": "A comment takes up to {{max}} characters. Shorten it and try again."
+      "commentTextLimit": "A comment takes up to {{max}} characters. Shorten it and try again.",
+      "search": {
+        "label": "Search items",
+        "placeholder": "Search items…",
+        "noMatches": "No items match “{{query}}”."
+      }
     },
     "search": {
       "open": "Search bots",
@@ -36094,7 +36115,7 @@
     "homeAgentSwitch": {
       "title": "Switch {{name}} to {{agent}}?",
       "action": "Switch to {{agent}}",
-      "body": "This chat, new chats, and automations will use {{agent}}. Other chats and Slack threads won't change."
+      "body": "Home Chat, new chats, and automations will use {{agent}}. Other chats and Slack threads won't change."
     },
     "chatAgentSwitch": {
       "thisChatOnly": "This chat only",
@@ -37220,6 +37241,10 @@
   },
   "projectSetup": {
     "absolutePath": "Project path must be an absolute path",
+    "folderDoesNotExist": "Folder does not exist: {{path}}. Choose an existing folder.",
+    "pathNotFolder": "Path is not a folder: {{path}}. Choose a folder instead.",
+    "sourceIdentityUnconfirmed": "Could not confirm the project identity on the source host.",
+    "folderInaccessible": "Cannot access folder: {{path}}. Check its permissions and try again.",
     "folderAlreadyLinked": "This folder is already linked to another project.",
     "folderRequired": "A folder project must link to a folder on the selected host.",
     "ambiguousSourceFolder": "Cannot identify a unique source folder. Select the project again.",

@@ -1,3 +1,4 @@
+import type { getLocalPtyProvider } from '../../ipc/pty/provider/registry'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { TopodFeatureReadiness } from '../../runtime/rpc/startup/topod-readiness'
 import { placeUnshownLiveTerminalsBestEffort } from '../../runtime/terminal/adoption/unshown-live-terminal-placement'
@@ -7,7 +8,8 @@ import type { createTopodStartupTiming } from '../diagnostics/topod-startup-timi
 export async function restoreTopodTerminalAuthority(
   runtime: TopoRuntimeService,
   timed: ReturnType<typeof createTopodStartupTiming>['time'],
-  readiness: TopodFeatureReadiness
+  readiness: TopodFeatureReadiness,
+  localProvider: typeof getLocalPtyProvider
 ): Promise<void> {
   await timed('orchestration', () => runtime.refreshRestoredOrchestrationAuthority())
   readiness.open('orchestration')
@@ -19,4 +21,6 @@ export async function restoreTopodTerminalAuthority(
   await placeUnshownLiveTerminalsBestEffort(runtime)
 
   readiness.open('unshownPlacement')
+  runtime.agentTransitions.seedRestoredRows()
+  void runtime.sidebarFacts?.reconcileSortStampTiers(localProvider())
 }

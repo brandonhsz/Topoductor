@@ -13,7 +13,7 @@ import { ensureAutoUpdaterConfigured } from './main-window-updater'
 import { getReleaseNotes } from '../releases/release-notes-feed'
 import type { ReleaseNotesRequest } from '../../../shared/release-notes/release-notes-types'
 
-const UPDATER_IPC_CHANNELS = [
+export const UPDATER_IPC_CHANNELS = [
   'updater:getStatus',
   'updater:getVersion',
   'updater:check',

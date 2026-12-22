@@ -1,5 +1,6 @@
 import { ChevronLeft, CornerDownLeft, Loader2 } from 'lucide-react'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 
 type OnboardingFooterProps = {
   shouldShowSetUpLater: boolean
@@ -12,6 +13,7 @@ type OnboardingFooterProps = {
   primaryLabel: string
   shortcutModifierLabel: string
   onPrimary: () => void
+  className?: string
 }
 
 export function OnboardingFooter({
@@ -24,14 +26,20 @@ export function OnboardingFooter({
   primaryBusy,
   primaryLabel,
   shortcutModifierLabel,
-  onPrimary
+  onPrimary,
+  className
 }: OnboardingFooterProps): React.JSX.Element {
   const t = useTranslate()
   return (
-    <footer className="mt-6 flex flex-none items-center justify-between border-t border-border pt-5">
+    <footer
+      className={cn(
+        'mt-6 flex flex-none items-center justify-between gap-2 border-t border-border pt-4 sm:pt-5',
+        className
+      )}
+    >
       {shouldShowSetUpLater ? (
         <button
-          className="rounded-md px-3 py-2 text-sm text-muted-foreground hover:text-foreground disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-muted-foreground"
+          className="rounded-md px-2 py-2 text-sm text-muted-foreground hover:text-foreground sm:px-3 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:text-muted-foreground"
           disabled={Boolean(busyLabel)}
           onClick={onSetUpLater}
         >
@@ -43,7 +51,7 @@ export function OnboardingFooter({
       <div className="flex items-center gap-2">
         {stepIndex > 0 && (
           <button
-            className="inline-flex items-center gap-1 rounded-md border border-border bg-muted/60 px-3 py-2 text-sm text-foreground hover:bg-muted disabled:opacity-60"
+            className="inline-flex items-center gap-1 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-accent-foreground disabled:opacity-60"
             disabled={Boolean(busyLabel)}
             onClick={onBack}
           >
@@ -60,7 +68,7 @@ export function OnboardingFooter({
           >
             {primaryBusy ? <Loader2 className="size-4 animate-spin" /> : null}
             {primaryLabel}
-            <span className="ml-1 inline-flex items-center gap-0.5 rounded border border-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium leading-none text-current/80">
+            <span className="ml-1 hidden items-center sm:inline-flex gap-0.5 rounded border border-primary-foreground/20 px-1.5 py-0.5 text-[10px] font-medium leading-none text-current/80">
               <span>{shortcutModifierLabel}</span>
               <CornerDownLeft className="size-3" />
             </span>

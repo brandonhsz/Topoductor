@@ -36,6 +36,10 @@ import {
   getRequiredTeamPlugins
 } from '../../plugins/installation/plugin-team-install-policy'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
+import {
+  livePluginChordCommands,
+  setPluginChordCommands
+} from '../../plugins/commands/plugin-chord-claims'
 
 const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
 // Why: team catalog work must not compete with first paint.
@@ -108,6 +112,10 @@ export async function initializeMainProcessPlugins(
     bundledPluginRoot
   })
   const pluginService = core.pluginService
+  setPluginChordCommands(() => {
+    const service = core.pluginService
+    return service ? livePluginChordCommands(service.contentPacks.commands.list(), service) : []
+  })
   core.stopTeamPluginPolicy?.()
   core.stopTeamPluginPolicy = watchTeamPluginPolicy(
     pluginService,

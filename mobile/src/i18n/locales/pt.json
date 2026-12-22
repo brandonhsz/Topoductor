@@ -455,7 +455,8 @@
       "removeFile": "Remover {{name}}",
       "uploadingImage": "Enviando imagem",
       "removeImage": "Remover imagem",
-      "uploadingFile": "Enviando {{name}}"
+      "uploadingFile": "Enviando {{name}}",
+      "imageNumber": "Imagem nº {{number}}"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "Aguardando o terminal…"
@@ -463,7 +464,9 @@
     "diffCard": {
       "copyDiff": "Copiar diff",
       "diffGap": "Linhas não exibidas",
-      "diffTruncated": "Diff truncado"
+      "diffTruncated": "Diff truncado",
+      "linesAdded": "Linhas adicionadas",
+      "linesRemoved": "Linhas removidas"
     },
     "hostStatus": {
       "continuedOutside": "Continuou fora deste chat.",
@@ -1779,7 +1782,10 @@
     },
     "waitingForHost": "Aguardando host…",
     "connectingToHost": "Conectando ao host…",
-    "loading": "Carregando…"
+    "loading": "Carregando…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} e {{last}}",
+    "listOr": "{{head}} ou {{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -3144,8 +3150,8 @@
       "needsNewerTopo": "Os bots precisam de uma versão mais recente.",
       "loading": "Carregando bots…",
       "unavailable": "Bots indisponíveis",
-      "checkComputers": "Verifique a conexão dos computadores em Atividade.",
-      "openFeed": "Abrir Atividade",
+      "checkComputers": "Verifique a conexão dos computadores na aba Feed.",
+      "openFeed": "Abrir Feed",
       "pairTitle": "Bots no celular",
       "firstBody": "Escolha um modelo ou descreva o que você quer que o bot faça.",
       "discoveryFailed": "Não foi possível carregar os servidores de {{host}}.",
@@ -6317,6 +6323,7 @@
       "setupSubtitle": "Escolha se deseja executar a configuração de {{name}} antes de criar este espaço de trabalho.",
       "setupTitle": "Executar script de configuração?",
       "skipSetupAndCreate": "Criar sem configuração",
+      "loadApprovalsFailed": "Não foi possível carregar as aprovações atuais do topo.yaml.",
       "trustFailed": "Falha ao marcar o script de configuração como confiável."
     },
     "worktreeCreateRetry": {
@@ -10278,5 +10285,15 @@
       "app": "Provocar uma falha fatal no aplicativo"
     },
     "dontSend": "Não enviar"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_many": "{{count}} workspaces filhos",
+      "children_one": "{{count}} workspace filho",
+      "children_other": "{{count}} workspaces filhos",
+      "more": "mais {{count}}",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Mostrar menos"
+    }
   }
 }

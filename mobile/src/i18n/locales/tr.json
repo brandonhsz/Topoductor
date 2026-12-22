@@ -447,7 +447,8 @@
       "removeFile": "{{name}} dosyasını kaldır",
       "removeImage": "Görseli kaldır",
       "uploadingFile": "{{name}} yükleniyor",
-      "uploadingImage": "Görsel yükleniyor"
+      "uploadingImage": "Görsel yükleniyor",
+      "imageNumber": "Görsel #{{number}}"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "Terminal bekleniyor…"
@@ -455,7 +456,9 @@
     "diffCard": {
       "copyDiff": "Diff'i kopyala",
       "diffGap": "Gösterilmeyen satırlar",
-      "diffTruncated": "Diff kısaltıldı"
+      "diffTruncated": "Diff kısaltıldı",
+      "linesAdded": "Eklenen satır sayısı",
+      "linesRemoved": "Silinen satır sayısı"
     },
     "hostStatus": {
       "continuedOutside": "Bu sohbetin dışında devam edildi.",
@@ -1728,7 +1731,10 @@
       "title": "Eşleşme yok",
       "clearSearch": "Aramayı temizle"
     },
-    "loading": "Yükleniyor…"
+    "loading": "Yükleniyor…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} ve {{last}}",
+    "listOr": "{{head}} veya {{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6162,6 +6168,7 @@
       "setupSubtitle": "Bu çalışma alanını oluşturmadan önce {{name}} için bir kurulum seçeneği belirlemeniz gerekiyor.",
       "setupTitle": "Kurulum Betiği Çalıştırılsın mı?",
       "skipSetupAndCreate": "Kurulum yapmadan oluştur",
+      "loadApprovalsFailed": "Geçerli topo.yaml onayları yüklenemedi.",
       "trustFailed": "Kurulum betiği güvenilir olarak işaretlenemedi."
     },
     "worktreeCreateRetry": {
@@ -10067,5 +10074,14 @@
       "app": "Uygulamayı çökert"
     },
     "dontSend": "Gönderme"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "{{count}} alt çalışma alanı",
+      "children_other": "{{count}} alt çalışma alanı",
+      "more": "{{count}} tane daha",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Daha az göster"
+    }
   }
 }

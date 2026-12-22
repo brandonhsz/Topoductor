@@ -1,5 +1,5 @@
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { withCodexArgs } from '../../shared/agent-launch/startup/tui-agent-launch-command'
+import { withCodexArgs } from '../../shared/agent-launch/startup/codex-startup-args'
 import type { AgentStartupShell } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { withClaudePluginDir } from '../../shared/agent-launch/startup/claude-plugin-dir-launch'
 import type { GlobalSettings } from '../../shared/settings/global-settings-types'

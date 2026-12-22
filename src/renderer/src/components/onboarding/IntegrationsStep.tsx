@@ -1,5 +1,6 @@
-import { useEffect, useState } from 'react'
-import { ExternalLink, Github, Terminal } from 'lucide-react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { Check, Copy, Download, ExternalLink, Github, Terminal } from 'lucide-react'
+import { toast } from 'sonner'
 import { LinearIcon } from '@/components/icons/LinearIcon'
 import { Button } from '@/components/ui/button'
 import { LinearApiKeyDialog } from '@/components/integrations/task-trackers/linear-api-key-dialog'
@@ -11,6 +12,8 @@ import { OnboardingInlineCommandTerminal } from './OnboardingInlineCommandTermin
 import { useTranslate } from '@/i18n/use-translate'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { appStoreActions } from '@/store/actions'
+import { isWindowsUserAgent } from '@/app-shell/platform/user-agent-platform'
+import { resolveGitHubCliInstallPlan } from './github-cli-install-command'
 
 type GitHubSetupState = 'checking' | 'connected' | 'not-installed' | 'not-authenticated'
 
@@ -31,17 +34,64 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
   const { compact = false } = props
   const preflightStatus = useAppStoreKey('preflightStatus')
   const preflightStatusLoading = useAppStoreKey('preflightStatusLoading')
+  const preflightStatusContextKey = useAppStoreKey('preflightStatusContextKey')
   const refreshPreflightStatus = appStoreActions.refreshPreflightStatus
 
   const state: GitHubSetupState = preflightStatusLoading
     ? 'checking'
     : getGitHubSetupState(preflightStatus)
-  const [githubTerminalOpen, setGithubTerminalOpen] = useState(false)
+  const [openTerminal, setOpenTerminal] = useState<'install' | 'auth' | null>(null)
+  const githubTerminalOpen = openTerminal === 'auth'
+  const installPlan = useMemo(
+    () =>
+      resolveGitHubCliInstallPlan({
+        isWindows: isWindowsUserAgent(),
+        preflightContextKey: preflightStatusContextKey
+      }),
+    [preflightStatusContextKey]
+  )
+  const handleInstallFinished = useCallback(
+    (exitCode: number | null) => {
+      if (exitCode === 0) {
+        void refreshPreflightStatus({ force: true, wakeWslDistro: true })
+      }
+    },
+    [refreshPreflightStatus]
+  )
+  const copyInstallCommand = async (): Promise<void> => {
+    try {
+      await window.api.ui.writeClipboardText(installPlan.command)
+      toast.success(
+        t(
+          'components.onboarding.integrations.github.installCopied',
+          'Copied the gh install command.'
+        )
+      )
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : String(error))
+    }
+  }
+
+  const needsAttention = state === 'not-installed' || state === 'not-authenticated'
+  const showInstallPreview = state === 'not-installed' && openTerminal !== 'install'
 
   return (
-    <div className="rounded-xl border border-border bg-muted/20">
-      <div className={cn(compact ? 'flex flex-col gap-3 p-4' : 'flex items-start gap-4 p-5')}>
-        <div className={cn('flex items-start gap-3', compact ? '' : 'gap-4 flex-1 min-w-0')}>
+    <div
+      className={cn(
+        'overflow-hidden rounded-xl border bg-card transition-shadow',
+        needsAttention
+          ? 'border-status-warning-border ring-4 ring-status-warning-background'
+          : 'border-border'
+      )}
+    >
+      <div
+        className={cn(
+          compact
+            ? 'flex flex-col gap-3 p-4'
+            : 'flex flex-col gap-3 p-4 sm:flex-row sm:items-center sm:gap-4 sm:p-5'
+        )}
+      >
+        <div className={cn('flex items-start gap-3', compact ? '' : 'min-w-0 flex-1 sm:gap-4')}>
           <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-background text-foreground">
             <Github className="size-5" />
           </div>
@@ -76,23 +126,50 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
             </p>
           </div>
         </div>
-        <div className={cn('flex items-center gap-2', compact ? 'flex-wrap' : 'shrink-0')}>
+        <div className={cn('flex items-center gap-2', compact ? 'flex-wrap' : 'sm:shrink-0')}>
           {state === 'not-installed' ? (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={(event) => openAppHttpLink('https://cli.github.com', { event })}
-            >
-              <ExternalLink className="size-3.5" />
-              {t('auto.components.onboarding.IntegrationsStep.bd5d976fb2', 'Install gh')}
-            </Button>
+            <>
+              <Button
+                size="sm"
+                className="max-sm:flex-1"
+                disabled={openTerminal === 'install'}
+                onClick={() => setOpenTerminal('install')}
+              >
+                <Download className="size-3.5" />
+                {openTerminal === 'install'
+                  ? t('components.onboarding.integrations.github.installing', 'Installing gh')
+                  : t('auto.components.onboarding.IntegrationsStep.bd5d976fb2', 'Install gh')}
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t(
+                  'components.onboarding.integrations.github.copyInstallCommand',
+                  'Copy gh install command'
+                )}
+                onClick={() => void copyInstallCommand()}
+              >
+                <Copy className="size-3.5" />
+              </Button>
+              <Button
+                variant="ghost"
+                size="icon-sm"
+                aria-label={t(
+                  'components.onboarding.integrations.github.installDocs',
+                  'Open GitHub CLI install guide'
+                )}
+                onClick={(event) => openAppHttpLink('https://cli.github.com', { event })}
+              >
+                <ExternalLink className="size-3.5" />
+              </Button>
+            </>
           ) : null}
           {state === 'not-authenticated' ? (
             <Button
               variant="outline"
               size="sm"
               disabled={githubTerminalOpen}
-              onClick={() => setGithubTerminalOpen(true)}
+              onClick={() => setOpenTerminal('auth')}
             >
               <Terminal className="size-3.5" />
               {githubTerminalOpen
@@ -111,6 +188,56 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
           ) : null}
         </div>
       </div>
+      {showInstallPreview ? (
+        <div className="flex flex-wrap items-center gap-2 border-t border-dashed border-border bg-muted/40 px-4 py-2.5 text-xs text-muted-foreground sm:px-5">
+          <code className="min-w-0 flex-1 basis-full break-all rounded-md sm:basis-0 sm:truncate border border-border bg-background px-2 py-1 font-mono text-foreground">
+            {installPlan.command}
+          </code>
+          <span className="shrink-0">
+            {installPlan.target === 'windows'
+              ? t('components.onboarding.integrations.github.runsInWindows', 'Runs with winget')
+              : installPlan.target === 'wsl'
+                ? t('components.onboarding.integrations.github.runsInWsl', 'Runs inside WSL')
+                : t(
+                    'components.onboarding.integrations.github.runsInUnix',
+                    'Runs with Homebrew or your package manager'
+                  )}
+          </span>
+        </div>
+      ) : null}
+      {openTerminal === 'install' && state !== 'connected' && state !== 'not-authenticated' ? (
+        <div className={cn(compact ? 'px-4 pb-4' : 'px-5 pb-5')}>
+          <OnboardingInlineCommandTerminal
+            command={installPlan.command}
+            shellOverride={installPlan.shellOverride}
+            onCommandFinished={handleInstallFinished}
+            title={t(
+              'components.onboarding.integrations.github.installTitle',
+              'Install GitHub CLI'
+            )}
+            ariaLabel={t(
+              'components.onboarding.integrations.github.installAriaLabel',
+              'GitHub CLI install command'
+            )}
+            description={
+              installPlan.target === 'windows'
+                ? t(
+                    'components.onboarding.integrations.github.installWindowsDescription',
+                    'Press Enter to install gh with winget. Topo re-checks GitHub when it finishes.'
+                  )
+                : installPlan.target === 'wsl'
+                  ? t(
+                      'components.onboarding.integrations.github.installWslDescription',
+                      'Press Enter to install gh inside WSL. It may ask for your sudo password; Topo re-checks GitHub when it finishes.'
+                    )
+                  : t(
+                      'components.onboarding.integrations.github.installUnixDescription',
+                      'Press Enter to install gh with Homebrew or your package manager. It may ask for your password; Topo re-checks GitHub when it finishes.'
+                    )
+            }
+          />
+        </div>
+      ) : null}
       {state === 'not-authenticated' && githubTerminalOpen ? (
         <div className={cn(compact ? 'px-4 pb-4' : 'px-5 pb-5')}>
           <OnboardingInlineCommandTerminal
@@ -245,11 +372,11 @@ export function IntegrationsStep(): React.JSX.Element {
   }, [refreshPreflightStatus])
 
   return (
-    <div className="space-y-6">
-      <ul className="-mt-6 space-y-1.5 text-[14px] leading-relaxed text-muted-foreground">
+    <div className="space-y-5">
+      <ul className="grid gap-2 text-[13px] leading-snug text-muted-foreground sm:grid-cols-2">
         {CAPABILITIES.map(({ key, fallback }) => (
-          <li key={key} className="flex gap-2.5">
-            <span className="mt-2 size-1 shrink-0 rounded-full bg-muted-foreground" aria-hidden />
+          <li key={key} className="flex gap-2.5 rounded-lg bg-muted/50 px-3 py-2.5">
+            <Check className="mt-px size-3.5 shrink-0 text-foreground/70" aria-hidden />
             <span>{t(key, fallback)}</span>
           </li>
         ))}
@@ -257,7 +384,7 @@ export function IntegrationsStep(): React.JSX.Element {
 
       <div className="space-y-3">
         <GitHubRow />
-        <div className="mt-4 rounded-xl border border-border bg-muted/10 px-5 py-4">
+        <div className="mt-4 rounded-xl border border-dashed border-border px-4 py-3 sm:px-5">
           <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
             <span className="text-[14px] font-medium text-foreground/70">
               {t('auto.components.onboarding.IntegrationsStep.3a3e360289', 'More task sources')}

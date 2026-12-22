@@ -261,6 +261,9 @@ export async function deleteTopoChat(
   if (committed !== 'forgotten') {
     return { outcome: 'refused', reason: committed === 'worker' ? 'workers' : 'unavailable' }
   }
+  for (const record of chat.records) {
+    runtime.reconcileStructuredQuestionAttention(record.location, record.sessionId, null)
+  }
   // Share one lookup only within synchronous cleanup. Handover can change Run bindings.
   let db: ReturnType<TopoRuntimeService['getExistingOrchestrationDb']> | undefined
   const cleanup = {

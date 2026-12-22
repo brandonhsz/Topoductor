@@ -8,7 +8,7 @@ import type { DeviceRegistry } from './pairing/device-registry'
 import type { BotShareDeviceStore } from './pairing/bot-share-device-store'
 import type { DesktopPairingNotification } from '../../../../shared/remote-runtime/pairing/desktop-pairing-notification'
 import type { DeviceScope } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import type { TokenDeviceEntry } from './pairing/device-entry'
+import type { AccountPhone, TokenDeviceEntry } from './pairing/device-entry'
 import type { E2EEKeypair } from './pairing/e2ee-keypair'
 import type { MobileSocketWiring } from '../mobile/mobile-socket-wiring'
 import type {
@@ -269,6 +269,8 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
     isolated?: boolean
     // Repos the paired client is shown; only with `isolated`, so no other offer reuses the row.
     visibleRepoIds?: readonly string[]
+    // A new offer beside any other (PendingOfferOptions).
+    accountPhone?: AccountPhone
   }): CreatedPairingOffer | PairingOfferUnavailable {
     const prerequisites = this.validatePairingOfferPrerequisites(args)
     if (!prerequisites.available) {
@@ -288,6 +290,7 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
           offerTtlMs: args.offerTtlMs,
           createdByDeviceId: args.createdByDeviceId,
           access: args.access ?? 'full',
+          accountPhone: args.accountPhone,
           ...(args.deviceId ? { deviceId: args.deviceId } : {}),
           ...(args.isolated && args.visibleRepoIds ? { visibleRepoIds: args.visibleRepoIds } : {})
         }
@@ -296,7 +299,9 @@ export class RuntimeRpcPairing extends RuntimeRpcNetworkExposure {
         ? deviceRegistry.addDevice(...argsList)
         : args.rotate
           ? deviceRegistry.rotatePendingDevice(...argsList)
-          : deviceRegistry.getOrCreatePendingDevice(...argsList)
+          : args.accountPhone
+            ? deviceRegistry.addDevice(...argsList)
+            : deviceRegistry.getOrCreatePendingDevice(...argsList)
     } catch (error) {
       console.error('[runtime] Failed to persist pairing credential:', error)
       return pairingUnavailable('device_registry_unavailable', DEVICE_REGISTRY_UNAVAILABLE_GUIDANCE)

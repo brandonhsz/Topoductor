@@ -463,7 +463,8 @@
       "removeFile": "Quitar {{name}}",
       "removeImage": "Quitar imagen",
       "uploadingFile": "Subiendo {{name}}",
-      "uploadingImage": "Subiendo imagen"
+      "uploadingImage": "Subiendo imagen",
+      "imageNumber": "Imagen #{{number}}"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "Esperando a la terminal…"
@@ -472,6 +473,8 @@
       "copyDiff": "Copiar diff",
       "diffGap": "Líneas no mostradas",
       "diffTruncated": "Diff truncado",
+      "linesAdded": "Líneas añadidas",
+      "linesRemoved": "Líneas eliminadas",
       "showDiff": "Ver el diff completo"
     },
     "hostStatus": {
@@ -1790,6 +1793,9 @@
     "waitingForHost": "Esperando al host…",
     "connectingToHost": "Conectando con el host…",
     "loading": "Cargando…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} y {{last}}",
+    "listOr": "{{head}} o {{last}}",
     "clear": "Borrar"
   },
   "components": {
@@ -3165,8 +3171,8 @@
       "newShort": "Nuevo",
       "loading": "Cargando bots…",
       "unavailable": "Bots no disponibles",
-      "checkComputers": "Revisa las conexiones de tus equipos en Actividad.",
-      "openFeed": "Abrir Actividad",
+      "checkComputers": "Revisa las conexiones de tus equipos en la pestaña Feed.",
+      "openFeed": "Abrir Feed",
       "pairTitle": "Bots en tu teléfono",
       "firstBody": "Elige una plantilla o describe lo que quieres que haga tu bot.",
       "discoveryFailed": "No se pudieron cargar los servidores de {{host}}.",
@@ -3216,6 +3222,7 @@
       "through": "A través de {{desktop}}"
     },
     "projects": {
+      "working": "{{count}} trabajando",
       "showFewer": "Ver menos",
       "showMore": "Ver {{count}} más",
       "heading": "Proyectos"
@@ -6494,6 +6501,7 @@
       "setupSubtitle": "{{name}} requiere que decidas si ejecutar la configuración antes de crear este espacio de trabajo.",
       "setupTitle": "¿Ejecutar script de configuración?",
       "skipSetupAndCreate": "Crear sin configuración",
+      "loadApprovalsFailed": "No se pudieron cargar las aprobaciones actuales de topo.yaml.",
       "trustFailed": "No se pudo marcar el script de configuración como de confianza."
     },
     "worktreeCreateRetry": {
@@ -10421,5 +10429,15 @@
       "app": "Provocar un fallo grave en la aplicación"
     },
     "dontSend": "No enviar"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_many": "{{count}} espacios de trabajo hijos",
+      "children_one": "{{count}} espacio de trabajo hijo",
+      "children_other": "{{count}} espacios de trabajo hijos",
+      "more": "{{count}} más",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Mostrar menos"
+    }
   }
 }

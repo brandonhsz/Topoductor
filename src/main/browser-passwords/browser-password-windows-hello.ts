@@ -9,7 +9,7 @@ const NOT_CONFIGURED_FOR_USER = 2
 const DISABLED_BY_POLICY = 3
 const VERIFIED = 0
 
-/** `none` only when Windows says this user has no Hello; a busy device or failed check refuses. */
+/** The password only when Windows says this user has no Hello; a busy device or failed check refuses. */
 export async function windowsHelloReauthMethod(): Promise<BrowserPasswordReauthMethod> {
   const security = await loadWindowsSecurityAsync()
   if ('error' in security) {
@@ -23,7 +23,7 @@ export async function windowsHelloReauthMethod(): Promise<BrowserPasswordReauthM
       case DEVICE_NOT_PRESENT:
       case NOT_CONFIGURED_FOR_USER:
       case DISABLED_BY_POLICY:
-        return 'none'
+        return 'windows-password'
       default:
         return 'windows-hello-unavailable'
     }

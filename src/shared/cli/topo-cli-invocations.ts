@@ -6,7 +6,7 @@ import { tokenizeCommandLine } from '../agent-status/process/agent-command-line-
 import { topoCliDisplayToolInput } from './topo-cli-display-command'
 
 // The published launcher names per platform, plus the dev build's.
-const TOPO_CLI_BASENAME = /^topo(?:-dev|-ide)?(?:\.cmd|\.exe)?$/i
+export const TOPO_CLI_BASENAME = /^topo(?:-dev|-ide)?(?:\.cmd|\.exe)?$/i
 const ENV_ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/
 const TIMEOUT_VALUE_FLAG = /^(?:-[sk]|--signal|--kill-after)$/
 

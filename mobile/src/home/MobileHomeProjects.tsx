@@ -1,10 +1,7 @@
-import { Fragment, useCallback, useEffect, useRef } from 'react'
-import { Text, View } from 'react-native'
+import { useCallback, useEffect, useRef } from 'react'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { useOpenMobileSession } from '../session/use-open-mobile-session'
 import { useSerializedStoredState } from '../storage/use-serialized-stored-state'
-import { spacing, type } from '../theme/mobile-theme'
-import { useThemedStyles } from '../theme/themed-styles'
 import { getWorktreeRowIdentity } from '../worktree/row-presentation/worktree-host-row-identity'
 import type { Worktree } from '../worktree/workspace-list/workspace-list-types'
 import type { HomeProjectGroups, HomeWorkspaceRow } from './home-project-groups'
@@ -12,17 +9,16 @@ import {
   loadHomeProjectFolds,
   NO_HOME_PROJECT_FOLDS,
   saveHomeProjectFolds,
-  toggleHomeProjectFold
+  isHomeProjectOpen
 } from './home-project-folds'
-import { homeListStylesSheet } from './home-list-styles'
-import { MobileHomeProjectSection, PROJECT_ROWS_SHOWN } from './MobileHomeProjectSection'
+import { MobileHomeProjectSection } from './MobileHomeProjectSection'
 import { MobileHomeSectionHeading } from './MobileHomeSectionHeading'
 
-/** Activity's Projects, each with its workspaces; while a computer's first read is out, quiet room for its rows. */
+/** Activity's Projects, each folding its workspaces; while a computer's first read is out, only their heading. */
 export function MobileHomeProjects(props: {
   projects: HomeProjectGroups
-  /** Rows a computer that hasn't read yet will likely bring; drawn as room while none are listed. */
-  awaitingRows: number
+  /** A computer that hasn't read yet will likely bring workspaces. */
+  awaiting: boolean
   now: number
   /** No section sits above it. */
   first: boolean
@@ -36,16 +32,17 @@ export function MobileHomeProjects(props: {
   )
   const { refresh, setValue, persist } = folds
   useEffect(() => refresh(), [refresh])
-  const folded = folds.value
+  const { sections, computerCount } = props.projects
+  const chosen = folds.value
+  const projectCount = sections.length
   const toggle = useCallback(
     (key: string) => {
-      const next = toggleHomeProjectFold(folded, key)
+      const next = { ...chosen, [key]: !isHomeProjectOpen(chosen, key, projectCount) }
       setValue(next)
       persist(next)
     },
-    [folded, setValue, persist]
+    [chosen, projectCount, setValue, persist]
   )
-  const { sections, computerCount } = props.projects
   // Rows keep one open callback, so a read that leaves a row alone doesn't re-render it; a skipped
   // row still holds its older copy of the workspace, so entries go by identity, not by object.
   const entries = useRef(new Map<string, HomeWorkspaceRow>())
@@ -77,25 +74,28 @@ export function MobileHomeProjects(props: {
     },
     [openMobileSession]
   )
-  if (sections.length === 0) {
-    return props.awaitingRows > 0 ? (
-      <ProjectsResting
-        title={t('home.projects.heading', 'Projects')}
-        rows={Math.min(PROJECT_ROWS_SHOWN, props.awaitingRows)}
-        first={props.first}
-      />
-    ) : null
+  if (projectCount === 0 && !props.awaiting) {
+    return null
   }
+  // A lone project's own header names the section.
+  const headed = projectCount !== 1
   return (
     <>
-      {sections.map((section, index) => (
+      {headed ? (
+        <MobileHomeSectionHeading
+          flush
+          title={t('home.projects.heading', 'Projects')}
+          first={props.first}
+        />
+      ) : null}
+      {sections.map((section) => (
         <MobileHomeProjectSection
           key={section.key}
           section={section}
           nameComputer={computerCount > 1}
           now={props.now}
-          collapsed={folded.includes(section.key)}
-          first={props.first && index === 0}
+          collapsed={!isHomeProjectOpen(chosen, section.key, projectCount)}
+          first={!headed && props.first}
           onToggle={toggle}
           onOpen={open}
         />
@@ -103,33 +103,3 @@ export function MobileHomeProjects(props: {
     </>
   )
 }
-
-const RESTING_KEYS = ['first', 'second', 'third', 'fourth', 'fifth'] as const
-
-/** Room for a computer's first rows: a header and empty row lines, hidden from screen readers. */
-function ProjectsResting(props: { title: string; rows: number; first: boolean }) {
-  const styles = useThemedStyles(homeListStylesSheet)
-  return (
-    <>
-      <MobileHomeSectionHeading title={props.title} first={props.first} />
-      <View
-        style={styles.group}
-        accessibilityElementsHidden
-        importantForAccessibility="no-hide-descendants"
-      >
-        {RESTING_KEYS.slice(0, props.rows).map((key, index) => (
-          <Fragment key={key}>
-            {index > 0 ? <View style={styles.separator} /> : null}
-            <View style={restingRowStyle}>
-              <Text style={type.rowTitle}> </Text>
-              <Text style={type.meta}> </Text>
-            </View>
-          </Fragment>
-        ))}
-      </View>
-    </>
-  )
-}
-
-// A workspace row's text box: its padding and the gap between its name and branch lines.
-const restingRowStyle = { paddingVertical: spacing.md, gap: spacing.xxs }

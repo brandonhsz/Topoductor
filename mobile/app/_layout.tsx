@@ -104,12 +104,14 @@ function NotificationViewingTracker() {
     hostId,
     worktreeId,
     executionHost: routeExecutionHost,
+    expectedPeerFingerprint,
     environmentId,
     sessionId
   } = useGlobalSearchParams<{
     hostId?: string
     worktreeId?: string
     executionHost?: string
+    expectedPeerFingerprint?: string | string[]
     environmentId?: string
     sessionId?: string
   }>()
@@ -120,12 +122,21 @@ function NotificationViewingTracker() {
         hostId,
         worktreeId,
         executionHost,
+        expectedPeerFingerprint,
         environmentId,
         sessionId
       })
     )
     return () => setNotificationViewingWorkspace(null)
-  }, [pathname, hostId, worktreeId, executionHost, environmentId, sessionId])
+  }, [
+    pathname,
+    hostId,
+    worktreeId,
+    executionHost,
+    expectedPeerFingerprint,
+    environmentId,
+    sessionId
+  ])
   return null
 }
 
@@ -306,6 +317,9 @@ function RootLayout() {
                     <Stack.Screen name="connection-log" options={{ headerShown: false }} />
                     <Stack.Screen name="about" options={{ headerShown: false }} />
                     <Stack.Screen name="topo-account" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-in-company" options={{ headerShown: false }} />
+                    <Stack.Screen name="account" options={{ headerShown: false }} />
                     {/* A session with nothing under it in the host stack (a bot opened from Home) pops this screen instead. */}
                     <Stack.Screen
                       name="h"

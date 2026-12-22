@@ -51,6 +51,9 @@ type AgentStartupPlanArgs = {
   isRemote?: boolean
   /** Topo types into this launch after start, so a startup update prompt would take that input. */
   suppressStartupUpdatePrompt?: boolean
+  antigravityAgentViewOnStart?: true
+  /** Topo pastes a prompt or draft into this launch after start rather than carrying it on the line. */
+  pastesPromptAfterStart?: boolean
 }
 
 export function buildAgentStartupPlan(args: AgentStartupPlanArgs): AgentStartupPlan | null {
@@ -72,7 +75,11 @@ function planAgentStartup(args: AgentStartupPlanArgs): AgentStartupPlan | null {
     sessionOptions: args.sessionOptions,
     sessionOptionsOverrideAgentArgs: args.sessionOptionsOverrideAgentArgs,
     isRemote: args.isRemote,
-    suppressStartupUpdatePrompt: args.suppressStartupUpdatePrompt
+    suppressStartupUpdatePrompt: args.suppressStartupUpdatePrompt,
+    // Agent View on Start takes whatever Topo types or pastes after start; an argv prompt reaches the composer.
+    suppressAntigravityAgentView:
+      args.antigravityAgentViewOnStart &&
+      Boolean(args.suppressStartupUpdatePrompt || args.pastesPromptAfterStart)
   })
   if (!baseCommand.ok) {
     return null

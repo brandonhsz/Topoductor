@@ -454,7 +454,8 @@
       "removeFile": "移除 {{name}}",
       "uploadingImage": "正在上傳圖片",
       "removeImage": "移除圖片",
-      "uploadingFile": "正在上傳 {{name}}"
+      "uploadingFile": "正在上傳 {{name}}",
+      "imageNumber": "圖片 #{{number}}"
     },
     "composerPlaceholder": {
       "waitingForTerminal": "等待終端機…"
@@ -462,7 +463,9 @@
     "diffCard": {
       "copyDiff": "複製差異",
       "diffGap": "部分行未顯示",
-      "diffTruncated": "差異已截斷"
+      "diffTruncated": "差異已截斷",
+      "linesAdded": "新增行數",
+      "linesRemoved": "刪除行數"
     },
     "hostStatus": {
       "continuedOutside": "已在此聊天外繼續對話。",
@@ -1753,7 +1756,10 @@
       "title": "沒有符合項目",
       "clearSearch": "清除搜尋"
     },
-    "loading": "載入中…"
+    "loading": "載入中…",
+    "listSeparator": "、",
+    "listAnd": "{{head}}和{{last}}",
+    "listOr": "{{head}}或{{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6353,6 +6359,7 @@
       "setupSubtitle": "建立此工作區前，請先選擇是否為 {{name}} 執行設定。",
       "setupTitle": "要執行設定指令碼嗎？",
       "skipSetupAndCreate": "略過設定並建立",
+      "loadApprovalsFailed": "無法載入目前的 topo.yaml 核准狀態。",
       "trustFailed": "無法將設定指令碼設為信任。"
     },
     "worktreeCreateRetry": {
@@ -10256,6 +10263,15 @@
       "screen": "讓這個畫面出錯",
       "app": "讓應用程式當機",
       "native": "讓原生程式碼當機"
+    }
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "{{count}} 個子工作區",
+      "children_other": "{{count}} 個子工作區",
+      "more": "還有 {{count}} 個",
+      "pullRequest": "拉取請求 {{state}}",
+      "showFewer": "收合"
     }
   }
 }

@@ -43,6 +43,7 @@ export default function OnboardingFlow({
   const continueShortcutModifierLabel = getScreenSubmitModifierLabel()
   const { currentStep, stepIndex, busyLabel } = flow
   const { canNavigate, waitingForSettings } = flow
+  const { progressSteps, progressStepIndex, jumpToStep } = flow
   const noChatAgentDetected =
     !flow.isDetectingAgents && flow.chatDetected !== null && flow.chatDetected.length === 0
   const copy =
@@ -149,119 +150,135 @@ export default function OnboardingFlow({
           aria-modal="true"
           data-onboarding-modal
           className={cn(
-            'relative flex h-[calc(100vh-2rem)] max-h-[960px] min-h-0 w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-xl border border-border bg-card text-card-foreground shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition-[max-width] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+            'relative flex h-[calc(100vh-2rem)] max-h-[960px] min-h-0 w-[calc(100vw-2rem)] flex-col overflow-hidden rounded-2xl border border-border bg-card text-card-foreground shadow-[0_10px_24px_rgba(0,0,0,0.18)] transition-[max-width] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
             'max-w-[1100px]'
           )}
         >
-          <div className="relative flex h-full min-h-0 flex-col px-6 pb-6 pt-8 sm:px-8 sm:pb-8 sm:pt-9">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-3 text-base font-semibold tracking-tight">
-                <img
-                  src={logo}
-                  alt=""
-                  aria-hidden="true"
-                  className="h-7 w-auto shrink-0 invert dark:invert-0"
-                />
-                <span>{t('auto.components.onboarding.OnboardingFlow.a249f81538', 'Topo')}</span>
-              </div>
-              <OnboardingLanguageSwitcher
-                offer={languageOffer}
-                open={languagePickerOpen}
-                onOpenChange={setLanguagePickerOpen}
-              />
-            </div>
-
-            <div className="mt-10 flex items-center gap-2 transition-[margin-top] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none">
-              <OnboardingStepper
-                progressSteps={flow.progressSteps}
-                stepIndex={stepIndex}
-                progressStepIndex={flow.progressStepIndex}
-                onJump={flow.jumpToStep}
-              />
-            </div>
-
-            <div className="mt-8 shrink-0">
-              {stepIndex === 0 && (
-                <div className="mb-2 text-xs font-medium uppercase tracking-[0.18em] text-muted-foreground">
-                  {t('auto.components.onboarding.OnboardingFlow.1b5e182e9f', 'Welcome to Topo')}
+          <div className="grid h-full min-h-0 grid-rows-[auto_minmax(0,1fr)] md:grid-cols-[232px_minmax(0,1fr)] md:grid-rows-1">
+            <aside className="flex min-w-0 flex-col gap-3 border-b border-border bg-muted/40 px-4 pb-3 pt-4 sm:px-6 md:gap-7 md:border-b-0 md:border-r md:px-4 md:pb-5 md:pt-6">
+              <div className="flex items-center justify-between gap-3 md:contents">
+                <div className="flex items-center gap-2.5 text-base font-semibold tracking-tight md:px-1.5">
+                  <img
+                    src={logo}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-7 w-auto shrink-0 invert dark:invert-0"
+                  />
+                  <span>{t('auto.components.onboarding.OnboardingFlow.a249f81538', 'Topo')}</span>
                 </div>
-              )}
-              <h1 className="text-[34px] font-semibold leading-[1.15] tracking-tight text-foreground">
-                {copy.title}
-              </h1>
-              {copy.subtitle ? (
-                <p className="mt-3 text-[15px] leading-relaxed text-muted-foreground">
-                  {copy.subtitle}
-                </p>
-              ) : null}
-            </div>
+                <div className="min-w-0 md:order-last md:mt-auto">
+                  <OnboardingLanguageSwitcher
+                    offer={languageOffer}
+                    open={languagePickerOpen}
+                    onOpenChange={setLanguagePickerOpen}
+                  />
+                </div>
+              </div>
+              <OnboardingStepper
+                progressSteps={progressSteps}
+                stepIndex={stepIndex}
+                onJump={jumpToStep}
+              />
+            </aside>
 
-            <div
-              ref={stepFades.ref}
-              className={cn(
-                'min-h-0 flex-1 transition-[margin-top] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
-                // Agent permissions stay outside the capped grid scroll; other steps use the outer scroller.
-                currentStep.id === 'agent'
-                  ? 'mt-10 flex flex-col overflow-hidden'
-                  : cn('scrollbar-sleek mt-10 overflow-y-auto pr-1', stepFades.className)
-              )}
-            >
-              {currentStep.id === 'agent_surface' && (
-                <AgentSurfaceStep
-                  agentSurface={flow.agentSurface}
-                  onSelect={flow.setAgentSurface}
-                  noChatAgentDetected={noChatAgentDetected}
+            <div className="relative flex min-h-0 min-w-0 flex-col pb-5 sm:pb-6">
+              <div aria-hidden className="absolute inset-x-0 top-0 h-[3px] bg-muted max-md:hidden">
+                <div
+                  className="h-full rounded-r-full bg-primary/80 transition-[width] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+                  style={{ width: `${((progressStepIndex + 1) / progressSteps.length) * 100}%` }}
                 />
-              )}
-              {currentStep.id === 'agent' && (
-                <AgentStep
-                  agentSurface={flow.agentSurface}
-                  onAgentSurfaceChange={flow.setAgentSurface}
-                  chatAgents={flow.chatAgents}
-                  chatDetected={flow.chatDetected}
-                  nativeChatProviders={flow.settings?.nativeChatProviders}
-                  selectedAgent={flow.selectedAgent}
-                  onSelect={flow.setSelectedAgent}
-                  detectedSet={flow.detectedSet}
-                  isDetecting={flow.isDetectingAgents}
-                  yoloPermissions={flow.yoloPermissions}
-                  onYoloPermissionsChange={flow.setYoloPermissions}
-                />
-              )}
-              {currentStep.id === 'theme' && (
-                <ThemeStep
-                  theme={flow.theme}
-                  onThemeChange={flow.setTheme}
-                  settings={flow.settings}
-                  updateSettings={flow.updateSettings}
-                  lookBaseline={flow.themeLookBaseline}
-                  onLookBaselineChange={flow.setThemeLookBaseline}
-                />
-              )}
-              {currentStep.id === 'notifications' && (
-                <NotificationStep settings={flow.settings} updateSettings={flow.updateSettings} />
-              )}
-              {currentStep.id === 'integrations' && <IntegrationsStep />}
-              {currentStep.id === 'windows_terminal' && (
-                <WindowsTerminalStep
-                  settings={flow.settings}
-                  updateSettings={flow.updateSettings}
-                />
-              )}
-            </div>
+              </div>
 
-            <OnboardingFooter
-              shouldShowSetUpLater={shouldShowSetUpLater}
-              busyLabel={busyLabel}
-              onSetUpLater={() => void flow.setUpLater()}
-              stepIndex={stepIndex}
-              onBack={flow.back}
-              showPrimary
-              primaryBusy={shouldShowFooterBusy}
-              primaryLabel={footerPrimaryLabel}
-              shortcutModifierLabel={continueShortcutModifierLabel}
-              onPrimary={() => void flow.next()}
-            />
+              <div className="mt-6 shrink-0 px-5 sm:px-8 md:mt-9 md:px-10">
+                <div className="mb-2 text-2xs font-semibold uppercase tracking-wider text-muted-foreground">
+                  {stepIndex === 0
+                    ? t('auto.components.onboarding.OnboardingFlow.1b5e182e9f', 'Welcome to Topo')
+                    : t('components.onboarding.flow.stepEyebrow', 'Step {{current}} of {{total}}', {
+                        current: progressStepIndex + 1,
+                        total: progressSteps.length
+                      })}
+                </div>
+                <h1 className="text-2xl font-semibold leading-[1.15] tracking-tight text-foreground sm:text-[30px]">
+                  {copy.title}
+                </h1>
+                {copy.subtitle ? (
+                  <p className="mt-2 max-w-[600px] text-sm leading-relaxed text-muted-foreground sm:text-[15px]">
+                    {copy.subtitle}
+                  </p>
+                ) : null}
+              </div>
+
+              <div
+                ref={stepFades.ref}
+                className={cn(
+                  'min-h-0 flex-1 transition-[margin-top] duration-[760ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none',
+                  // Agent permissions stay outside the capped grid scroll; other steps use the outer scroller.
+                  currentStep.id === 'agent'
+                    ? 'mt-8 flex flex-col overflow-hidden px-5 sm:px-8 md:px-10'
+                    : cn(
+                        'scrollbar-sleek mt-8 overflow-y-auto px-5 sm:px-8 md:px-10',
+                        stepFades.className
+                      )
+                )}
+              >
+                {currentStep.id === 'agent_surface' && (
+                  <AgentSurfaceStep
+                    agentSurface={flow.agentSurface}
+                    onSelect={flow.setAgentSurface}
+                    noChatAgentDetected={noChatAgentDetected}
+                  />
+                )}
+                {currentStep.id === 'agent' && (
+                  <AgentStep
+                    agentSurface={flow.agentSurface}
+                    onAgentSurfaceChange={flow.setAgentSurface}
+                    chatAgents={flow.chatAgents}
+                    chatDetected={flow.chatDetected}
+                    nativeChatProviders={flow.settings?.nativeChatProviders}
+                    selectedAgent={flow.selectedAgent}
+                    onSelect={flow.setSelectedAgent}
+                    detectedSet={flow.detectedSet}
+                    isDetecting={flow.isDetectingAgents}
+                    yoloPermissions={flow.yoloPermissions}
+                    onYoloPermissionsChange={flow.setYoloPermissions}
+                  />
+                )}
+                {currentStep.id === 'theme' && (
+                  <ThemeStep
+                    theme={flow.theme}
+                    onThemeChange={flow.setTheme}
+                    settings={flow.settings}
+                    updateSettings={flow.updateSettings}
+                    lookBaseline={flow.themeLookBaseline}
+                    onLookBaselineChange={flow.setThemeLookBaseline}
+                  />
+                )}
+                {currentStep.id === 'notifications' && (
+                  <NotificationStep settings={flow.settings} updateSettings={flow.updateSettings} />
+                )}
+                {currentStep.id === 'integrations' && <IntegrationsStep />}
+                {currentStep.id === 'windows_terminal' && (
+                  <WindowsTerminalStep
+                    settings={flow.settings}
+                    updateSettings={flow.updateSettings}
+                  />
+                )}
+              </div>
+
+              <OnboardingFooter
+                shouldShowSetUpLater={shouldShowSetUpLater}
+                busyLabel={busyLabel}
+                onSetUpLater={() => void flow.setUpLater()}
+                stepIndex={stepIndex}
+                onBack={flow.back}
+                showPrimary
+                primaryBusy={shouldShowFooterBusy}
+                primaryLabel={footerPrimaryLabel}
+                shortcutModifierLabel={continueShortcutModifierLabel}
+                onPrimary={() => void flow.next()}
+                className="px-5 sm:px-8 md:px-10"
+              />
+            </div>
           </div>
         </section>
         <OnboardingSkipConfirmationDialog

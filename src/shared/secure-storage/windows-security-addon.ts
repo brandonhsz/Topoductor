@@ -18,6 +18,8 @@ export type RawWindowsSecurityBinding = Omit<
   | 'dpapiProtectData'
   | 'userConsentAvailabilityAsync'
   | 'requestUserConsentAsync'
+  | 'requestWindowsPasswordAsync'
+  | 'isCurrentLocalAccount'
 > &
   Partial<
     Pick<
@@ -28,6 +30,8 @@ export type RawWindowsSecurityBinding = Omit<
       | 'dpapiProtectData'
       | 'userConsentAvailabilityAsync'
       | 'requestUserConsentAsync'
+      | 'requestWindowsPasswordAsync'
+      | 'isCurrentLocalAccount'
     >
   >
 
@@ -254,6 +258,13 @@ function prepare(raw: RawWindowsSecurityBinding): WindowsSecurity {
         }
         return raw.requestUserConsentAsync(windowHandle, message)
       },
+      requestWindowsPasswordAsync: async (windowHandle, message, previousError) => {
+        if (!raw.requestWindowsPasswordAsync) {
+          throw new Error('requestWindowsPasswordAsync is unavailable in windows-security')
+        }
+        return raw.requestWindowsPasswordAsync(windowHandle, message, previousError)
+      },
+      isCurrentLocalAccount: (account) => raw.isCurrentLocalAccount?.(account) ?? false,
       // Staged topod binaries are loaded directly (.node) without index.js's hasNativeExport wrapper.
       hasNativeExport: (name) =>
         typeof raw.hasNativeExport === 'function'

@@ -264,13 +264,39 @@ export function selectActiveAgents(
     .sort(byStatusThenRecent)
 }
 
-/** Root agents whose turn just ended, failed or done, newest first: Activity's Recent rows. */
+const isWorkingRow = (row: AgentListRow): boolean =>
+  !row.stale && agentStatusGroup(row.dotState) === 'working'
+
+/**
+ * Activity's Working rows: a coordinator stands for its working workers, even once its own turn ended.
+ * One that needs the user is in «Your turn» instead, so its workers list on their own.
+ */
+export function selectWorkingAgents(input: AgentListInput): AgentListRow[] {
+  return input.hosts
+    .flatMap((host) => hostAgents(input, host.id).roots)
+    .flatMap((root): AgentListRow[] => {
+      const workers = root.workers.filter(isWorkingRow)
+      if (rowNeedsYou(root)) {
+        return workers.map(asTopLevel)
+      }
+      return isWorkingRow(root) || workers.length > 0
+        ? [{ ...root, workers: workers.map((worker) => ({ ...worker, depth: 1 })) }]
+        : []
+    })
+    .sort(byStatusThenRecent)
+}
+
+/** Root agents whose turn just ended, failed or done, newest first, less those whose workers still run: Activity's Recent rows. */
 export function selectRecentFinishedAgents(input: AgentListInput, limit: number): AgentListRow[] {
   return input.hosts
     .flatMap((host) => hostAgents(input, host.id).roots)
     .filter((row) => {
       const group = row.stale ? null : agentStatusGroup(row.dotState)
-      return row.timeAt > 0 && (group === 'failed' || group === 'done')
+      return (
+        row.timeAt > 0 &&
+        (group === 'failed' || group === 'done') &&
+        !row.workers.some(isWorkingRow)
+      )
     })
     .map(asTopLevel)
     .sort(newestFirst)
@@ -281,7 +307,7 @@ export function selectRecentFinishedAgents(input: AgentListInput, limit: number)
 export function countWorkingAgents(input: AgentListInput): number {
   return input.hosts
     .flatMap((host) => everyRow(hostAgents(input, host.id).roots))
-    .filter((row) => !row.stale && agentStatusGroup(row.dotState) === 'working').length
+    .filter(isWorkingRow).length
 }
 
 export function countAgentsNeedingYouByHost(

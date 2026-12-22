@@ -12,6 +12,8 @@ export function runtimeAutomationCreateRecord(
     agentId: AutomationCreateRecord['agentId']
     bot?: AutomationCreateRecord['bot'] | null
     on?: AutomationCreateRecord['on'] | null
+    /** The launch setup the create settled on, which may default from the target's surface. */
+    launch: Pick<AutomationCreateRecord, 'extraAgentArgs' | 'launchSetupPatch'>
   }
 ): AutomationCreateRecord {
   return {
@@ -20,8 +22,8 @@ export function runtimeAutomationCreateRecord(
     prompt: input.prompt,
     precheck: input.precheck,
     agentId: owned.agentId,
-    extraAgentArgs: input.extraAgentArgs,
-    launchSetupPatch: input.launchSetupPatch,
+    extraAgentArgs: owned.launch.extraAgentArgs,
+    launchSetupPatch: owned.launch.launchSetupPatch,
     runContext: input.runContext,
     sourceContext: input.sourceContext,
     ...(owned.bot ? { bot: owned.bot } : {}),

@@ -19,6 +19,9 @@ export type PairedDeviceAccountLookup = (
   connectionClaim?: DeviceTopoAccount | null
 ) => PairedDeviceTypist | null
 
+/** The sign-in a phone opened this computer with, as its pass proved it. */
+export type AccountPhone = { accountId: string; sessionId: string; phoneKey: string }
+
 export type DeviceEntry = {
   deviceId: string
   name: string
@@ -89,12 +92,16 @@ export type DeviceEntry = {
   // Another device signed in to this host's own Topo account, admitted with no pairing step: Topo
   // Cloud names its machine and key (account-device-admission.ts). Reached over Relay like a phone.
   accountDevice?: { machineId: string }
+  // Set, it is let in only while its pass counts (account-phone-sessions.ts); a QR phone has none.
+  accountPhone?: AccountPhone
 }
 
 export type PendingOfferOptions = {
   // Desktop UI only; absent keeps headless offers valid until scanned.
   offerTtlMs?: number
   createdByDeviceId?: string
+  // For one phone that asked: never reused, rotated or counted beside the QR on screen.
+  accountPhone?: AccountPhone
   // Caller-chosen id so Relay invites can mint before any pending row touches topo-devices.json.
   deviceId?: string
   access?: RuntimeAccessMode
