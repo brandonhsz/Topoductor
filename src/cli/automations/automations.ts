@@ -3,8 +3,6 @@ import type {
   AutomationUpdateInput
 } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import type { AutomationDestination } from '../../shared/automations/ownership/automation-owner-precondition'
-import type { WorkspaceRunContext } from '../../shared/work-items/task-source-context'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   formatAutomationList,

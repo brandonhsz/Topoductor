@@ -56,8 +56,6 @@ import {
 } from '../browser/client-hosting/desktop-browser-bridge-protocol'
 import { MobileWebBundleChunkParamsSchema } from '../mobile-web-bundle/bundle-rpc-contract'
 import { MobileWebBundleLocaleCatalogParamsSchema } from '../mobile-web-bundle/locale-catalog-contract'
-import { TopodMigrationBlobChunkRequestSchema } from '../topod-migration/topod-migration-blob-transfer'
-import { TopodMigrationSnapshotChunkRequestSchema } from '../topod-migration/topod-migration-scrollback'
 import {
   WorkerDockAcknowledge,
   WorkerDockRead,
@@ -71,13 +69,12 @@ import {
 } from '../orchestration/orchestration-crew'
 import { PeerRunCancelParams } from '../orchestration/remote-owned-wire'
 import { RenewPhonePassParamsSchema } from '../phone-pass-contract'
-import {
-  TopodDeclareClientParamsSchema,
-  TopodPeerDesktopsParamsSchema
-} from '../remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
-import { TopodTerminalCensusParamsSchema } from '../remote-runtime/topod-lifecycle/topod-terminal-census'
 import { DelegatedMobileDeviceSyncParamsSchema } from '../remote-runtime/pairing/delegated-mobile-device-contract'
 import { DelegatedPhoneServerOfferParamsSchema } from '../remote-runtime/pairing/delegated-phone-server-offer-contract'
+import {
+  DeviceApprovalCodeParamsSchema,
+  DeviceApprovalPolicyParamsSchema
+} from '../remote-runtime/pairing/device-approval-contract'
 import { RegisterDeviceKeyParamsSchema } from '../remote-runtime/pairing/device-key-registration-contract'
 import { DeclareTopoAccountParamsSchema } from '../remote-runtime/pairing/paired-desktop-account-contract'
 import {
@@ -95,6 +92,11 @@ import {
 } from '../remote-runtime/relay/mobile-relay-credential-contract'
 import { MobileRelayHostWorktreesParamsSchema } from '../remote-runtime/relay/mobile-relay-hosts-contract'
 import {
+  TopodDeclareClientParamsSchema,
+  TopodPeerDesktopsParamsSchema
+} from '../remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
+import { TopodTerminalCensusParamsSchema } from '../remote-runtime/topod-lifecycle/topod-terminal-census'
+import {
   AccountsUnsubscribeParams,
   AddClaudeFromConfigDirParams,
   AddCodexFromHomeParams,
@@ -102,6 +104,7 @@ import {
   BeginClaudeSignInParams,
   ConsumeCodexResetCreditParams,
   FinishClaudeSignInParams,
+  GitHubHostSignInStartParams,
   HostAccountSignInCodeParams,
   HostAccountSignInFlowParams,
   HostAccountSignInStartParams,
@@ -169,6 +172,13 @@ import {
   WriteRequest
 } from './artifacts/artifacts-params'
 import {
+  AutomationQueueAdd,
+  AutomationQueueItemTarget,
+  AutomationQueueMove,
+  AutomationQueueStopFlow,
+  AutomationQueueTarget
+} from './automation-queue-params'
+import {
   AutomationCreate,
   AutomationId,
   AutomationList,
@@ -177,6 +187,7 @@ import {
   AutomationRuns,
   AutomationUpdate
 } from './automations/automation-params'
+import { AutomationRunApprove } from './automations/automation-run-control-params'
 import {
   BotAvatarRead,
   BotAvatarUpload,
@@ -289,6 +300,7 @@ import {
 import {
   BotActivityRead,
   BotAsks,
+  BotAutomationPreviewStart,
   BotChat,
   BotChatAdoptContinuedHome,
   BotChatOpen,
@@ -304,7 +316,8 @@ import {
   BotRoster,
   BotRunSendAgainParams,
   BotSessionStart,
-  BotTakeOverParams
+  BotTakeOverParams,
+  BotUsageRead
 } from './bots-params'
 import {
   BotSharePartView,
@@ -329,6 +342,20 @@ import {
   BotToolsSetHostMcpServers
 } from './bots-tools-params'
 import { BotWorkForget, BotWorkList } from './bots-work-params'
+import {
+  BrainInboxDecideParams,
+  BrainInboxListParams,
+  BrainIndexParams,
+  BrainListParams,
+  BrainPageActionParams,
+  BrainPagesParams,
+  BrainProposeParams,
+  BrainReadParams,
+  BrainSearchMissesParams,
+  BrainSearchParams,
+  BrainSyncPullParams,
+  BrainSyncPushParams
+} from './brain-params'
 import {
   AudioMuted,
   CertificateProceed,
@@ -426,6 +453,14 @@ import {
 } from './browser/browser-screencast-params'
 import { BrowserOpenUrlParams, BrowserTabCreateParams } from './browser/browser-tab-create-params'
 import {
+  ClaudeArtifactsChangesParams,
+  ClaudeArtifactsDeleteParams,
+  ClaudeArtifactsGetParams,
+  ClaudeArtifactsListParams,
+  ClaudeArtifactsRegisterPastedParams,
+  ClaudeArtifactsViewParams
+} from './claude-artifacts-params'
+import {
   ClaimLegacyJournalRetirementParams,
   ClientEventsSubscribeParams,
   ClientEventsUnsubscribeParams
@@ -439,7 +474,9 @@ import { UiMutateTopoHookTrust } from './client-ui/client-ui-hook-trust-params'
 import { UiSetWorkspaceNotificationMuted } from './client-ui/client-ui-notification-mute-params'
 import { FeatureInteractionIdParam, UiUpdate } from './client-ui/client-ui-params'
 import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-params'
+import { DesktopMirrorKeybindingSet, DesktopMirrorPatch } from './client-ui/desktop-mirror-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
+import { WebSessionStart, WebSessionTarget } from './client-ui/web-session-params'
 import {
   AbortImageUpload,
   AppendImageUploadChunk,
@@ -447,6 +484,17 @@ import {
   SaveImageAsTempFile,
   StartImageUpload
 } from './clipboard/clipboard-params'
+import {
+  CloudAccountAddParams,
+  CloudAccountsOverviewParams,
+  CloudIdParams,
+  CloudProfileSaveParams,
+  CloudProjectParams,
+  CloudProjectPinParams,
+  CloudProjectProviderParams,
+  CloudRuleSaveParams,
+  CloudTokenInspectParams
+} from './cloud-accounts-params'
 import {
   ComputerCapabilitiesParams,
   ComputerPermissionsStatusParams
@@ -664,6 +712,23 @@ import {
   GmailSendParams
 } from './google-write-params'
 import {
+  HarnessFlowsGetParams,
+  HarnessFlowsListParams,
+  HarnessFlowsSaveParams
+} from './harness-flow-params'
+import {
+  HarnessAnswerParams,
+  HarnessCompleteParams,
+  HarnessGuardParams,
+  HarnessRunAnswerParams,
+  HarnessRunParams,
+  HarnessRunsListParams,
+  HarnessStartParams,
+  HarnessStatusParams,
+  HarnessSubagentResultParams,
+  HarnessWaitParams
+} from './harness-params'
+import {
   AgentCliAutoPlanParams,
   AgentCliAutoResultParams,
   AgentCliAutoRunParams,
@@ -684,14 +749,14 @@ import {
   ManagedServerStatus,
   ManagedServerUpdate
 } from './host-management/managed-server-params'
+import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
+import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
+import { StatusGetParams } from './host-management/status-params'
 import {
   TopodMigrationCatalogParams,
   TopodMigrationCatalogReferenceParams,
   TopodMigrationCommitCatalogParams
 } from './host-management/topod-migration-params'
-import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
-import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
-import { StatusGetParams } from './host-management/status-params'
 import { JiraFavouriteFilterParams } from './jira/jira-favourite-filter-params'
 import {
   AssignableUsers,
@@ -757,15 +822,23 @@ import {
 import { CreateProject } from './linear/linear-project-create-params'
 import { LinkPreviewGetParams } from './link-preview/link-preview-params'
 import {
+  LinkedThreadReadParams,
+  LinkedThreadSubscribeParams,
+  LinkedThreadTerminalChatParams
+} from './linked-thread-params'
+import {
   McpServerAdd,
   McpServerAgentFilesAllow,
   McpServerConnect,
+  McpServerDigests,
   McpServerDiscover,
   McpServerImport,
   McpServerMove,
   McpServerPreviewPaste,
   McpServerProblems,
   McpServerProblemsCancel,
+  McpServerReceive,
+  McpServerSendable,
   McpServerSessions,
   McpServerSetAgentEnabled,
   McpServerSetSharedProcess,
@@ -787,14 +860,6 @@ import {
   NotificationUnsubscribeParams,
   NotificationsSubscribeParams
 } from './notifications/notifications-params'
-import {
-  TopoAccountSelectOrgParams,
-  TopoAccountSignInCompleteParams,
-  TopoAccountSignInFlowParams,
-  TopoAccountSignInStartParams,
-  TopoAccountSignInWaitParams,
-  TopoAccountUnsubscribeParams
-} from './topo-account-params'
 import { ApprovalAnswerParams } from './orchestration/orchestration-approval-answer-params'
 import {
   FederationDispatchParams,
@@ -932,6 +997,7 @@ import {
   RepoHooksRead,
   RepoIssueCommandWrite,
   RepoList,
+  RepoListGitHubRepos,
   RepoPath,
   RepoReorder,
   RepoSearchRefs,
@@ -942,6 +1008,12 @@ import {
   RepoUpdate
 } from './projects/repo-params'
 import { ReferenceFind, ReferenceList } from './references/reference-params'
+import {
+  RemoteDesktopCloseParams,
+  RemoteDesktopStreamParams,
+  RemoteDesktopViewParams,
+  RemoteDesktopWriteParams
+} from './remote-desktop-params'
 import { BrowserTarget, ExpectUrlBrowserTarget } from './rpc-param-primitives'
 import { OpenFileTab } from './session-tabs/session-tab-open-file-params'
 import {
@@ -1192,6 +1264,14 @@ import {
   TerminalUnsubscribe,
   TerminalUpdateViewport
 } from './terminal/terminal-viewport-schemas-params'
+import {
+  TopoAccountSelectOrgParams,
+  TopoAccountSignInCompleteParams,
+  TopoAccountSignInFlowParams,
+  TopoAccountSignInStartParams,
+  TopoAccountSignInWaitParams,
+  TopoAccountUnsubscribeParams
+} from './topo-account-params'
 import { UpdaterCheckParams, UpdaterInstallParams } from './updater/updater-params'
 import {
   WebhookCallShow,
@@ -1293,6 +1373,8 @@ import {
   SkillUploadChunkRequestSchema,
   SkillUploadCommitRequestSchema
 } from '../skills/sharing/skill-upload-session-contract'
+import { TopodMigrationBlobChunkRequestSchema } from '../topod-migration/topod-migration-blob-transfer'
+import { TopodMigrationSnapshotChunkRequestSchema } from '../topod-migration/topod-migration-scrollback'
 import { NetworkPortForwardAttachParams } from '../workspace/ports/port-forward-loopback-host'
 
 // Why: the host parses params with these schemas, so a client that matches this map
@@ -1467,6 +1549,12 @@ export const RPC_PARAMS_BY_METHOD = {
   'aiVault.searchSessions': AiVaultSearchRequestSchema,
   'aiVault.searchStatus': AiVaultSearchStatusRequestSchema,
   'aiVault.setSearchEnabled': AiVaultSetSearchEnabledParamsSchema,
+  'artifacts.claude.changes': ClaudeArtifactsChangesParams,
+  'artifacts.claude.delete': ClaudeArtifactsDeleteParams,
+  'artifacts.claude.get': ClaudeArtifactsGetParams,
+  'artifacts.claude.list': ClaudeArtifactsListParams,
+  'artifacts.claude.registerPasted': ClaudeArtifactsRegisterPastedParams,
+  'artifacts.claude.view': ClaudeArtifactsViewParams,
   'artifacts.delete': ArtifactsDeleteParams,
   'artifacts.getPublishedLink': SourceRequest,
   'artifacts.list': ListOptions,
@@ -1480,7 +1568,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'automation.create': AutomationCreate,
   'automation.delete': AutomationId,
   'automation.list': AutomationList,
+  'automation.queue.add': AutomationQueueAdd,
+  'automation.queue.list': AutomationQueueTarget,
+  'automation.queue.move': AutomationQueueMove,
+  'automation.queue.next': AutomationQueueTarget,
+  'automation.queue.remove': AutomationQueueItemTarget,
+  'automation.queue.status': AutomationQueueTarget,
+  'automation.queue.stopFlow': AutomationQueueStopFlow,
+  'automation.runApprove': AutomationRunApprove,
+  'automation.runCancel': AutomationRunCancel,
   'automation.runNow': AutomationRunNow,
+  'automation.runResume': AutomationRunCancel,
   'automation.runs': AutomationRuns,
   'automation.show': AutomationId,
   'automation.update': AutomationUpdate,
@@ -1495,6 +1593,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.activity': BotActivityRead,
   'bots.agentChoices': BotAgentChoices,
   'bots.asks': BotAsks,
+  'bots.automations.preview': BotAutomationPreviewStart,
   'bots.avatar.read': BotAvatarRead,
   'bots.avatar.slackIcon.upload': BotSlackIconUpload,
   'bots.avatar.slackIcon.wanted': BotSlackIconWanted,
@@ -1611,6 +1710,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.memory.forget': BotMemoryForget,
   'bots.memory.history': BotChat,
   'bots.memory.undo': BotMemoryUndo,
+  'bots.metrics.get': BotUsageRead,
   'bots.offer.abandon': BotRemoteOfferReservation,
   'bots.offer.answer': BotOfferAnswerParams,
   'bots.offer.create': BotRemoteOfferSubmit,
@@ -1681,8 +1781,25 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.upNext.seen': BotUpNextSeen,
   'bots.upNext.unseen': null,
   'bots.update': BotUpdate,
+  'bots.usage.get': BotUsageRead,
+  'bots.versions.list': BotChat,
+  'bots.versions.restore': BotMemoryUndo,
   'bots.work.forget': BotWorkForget,
   'bots.work.list': BotWorkList,
+  'brain.forget': BrainPageActionParams,
+  'brain.inbox.decide': BrainInboxDecideParams,
+  'brain.inbox.list': BrainInboxListParams,
+  'brain.index': BrainIndexParams,
+  'brain.list': BrainListParams,
+  'brain.pages': BrainPagesParams,
+  'brain.propose': BrainProposeParams,
+  'brain.read': BrainReadParams,
+  'brain.restore': BrainPageActionParams,
+  'brain.search': BrainSearchParams,
+  'brain.searchMisses': BrainSearchMissesParams,
+  'brain.sync.pull': BrainSyncPullParams,
+  'brain.sync.push': BrainSyncPushParams,
+  'brain.verify': BrainPageActionParams,
   'browser.addWordToDictionary': PageMenuWord,
   'browser.back': ExpectUrlBrowserTarget,
   'browser.capture.start': BrowserTarget,
@@ -1823,6 +1940,18 @@ export const RPC_PARAMS_BY_METHOD = {
   'clipboard.commitImageUpload': CommitImageUpload,
   'clipboard.saveImageAsTempFile': SaveImageAsTempFile,
   'clipboard.startImageUpload': StartImageUpload,
+  'cloudAccounts.account.add': CloudAccountAddParams,
+  'cloudAccounts.account.remove': CloudIdParams,
+  'cloudAccounts.account.test': CloudIdParams,
+  'cloudAccounts.overview': CloudAccountsOverviewParams,
+  'cloudAccounts.profile.remove': CloudIdParams,
+  'cloudAccounts.profile.save': CloudProfileSaveParams,
+  'cloudAccounts.project.get': CloudProjectParams,
+  'cloudAccounts.project.pin': CloudProjectPinParams,
+  'cloudAccounts.project.provider': CloudProjectProviderParams,
+  'cloudAccounts.rule.remove': CloudIdParams,
+  'cloudAccounts.rule.save': CloudRuleSaveParams,
+  'cloudAccounts.token.inspect': CloudTokenInspectParams,
   'computer.capabilities': ComputerCapabilitiesParams,
   'computer.click': Click,
   'computer.drag': DragOfComputerSchemasParams,
@@ -1991,6 +2120,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'github.addPRReviewCommentReply': PRReviewCommentReply,
   'github.countWorkItems': WorkItemsCount,
   'github.createIssue': CreateIssue,
+  'github.hostSignInCancel': HostAccountSignInFlowParams,
+  'github.hostSignInStart': GitHubHostSignInStartParams,
+  'github.hostSignInWait': HostAccountSignInWaitParams,
   'github.issue': Issue,
   'github.listAssignableUsers': RepoWithGitHubAccountExpectation,
   'github.listBindableAccounts': BindableAccounts,
@@ -2107,9 +2239,24 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.signIn.start': GoogleSignInStartParams,
   'google.signIn.wait': GoogleSignInWaitParams,
   'google.status': GoogleStatusParams,
+  'harness.answer': HarnessAnswerParams,
+  'harness.complete': HarnessCompleteParams,
+  'harness.flows.get': HarnessFlowsGetParams,
+  'harness.flows.list': HarnessFlowsListParams,
+  'harness.flows.save': HarnessFlowsSaveParams,
+  'harness.guard': HarnessGuardParams,
+  'harness.runs.answer': HarnessRunAnswerParams,
+  'harness.runs.get': HarnessRunParams,
+  'harness.runs.list': HarnessRunsListParams,
+  'harness.runs.stop': HarnessRunParams,
+  'harness.start': HarnessStartParams,
+  'harness.status': HarnessStatusParams,
+  'harness.subagentResult': HarnessSubagentResultParams,
+  'harness.wait': HarnessWaitParams,
   'host.declareAccount': DeclareTopoAccountParamsSchema,
   'host.declareClient': TopodDeclareClientParamsSchema,
   'host.gitBash.isAvailable': null,
+  'host.pairedEnvironments': null,
   'host.peerDesktops': TopodPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
@@ -2200,6 +2347,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'linear.updateIssue': IssueUpdateOfLinearParams,
   'linkPreview.get': LinkPreviewGetParams,
   'linkPreview.image': LinkPreviewGetParams,
+  'linkedThread.list': null,
+  'linkedThread.read': LinkedThreadReadParams,
+  'linkedThread.subscribe': LinkedThreadSubscribeParams,
+  'linkedThread.terminalChat': LinkedThreadTerminalChatParams,
   'managedRuntime.cancel': ManagedRuntimeCancelParams,
   'managedRuntime.install': ManagedRuntimeAgentParams,
   'managedRuntime.remove': ManagedRuntimeAgentParams,
@@ -2219,12 +2370,15 @@ export const RPC_PARAMS_BY_METHOD = {
   'mcpServers.connect': McpServerConnect,
   'mcpServers.copy': McpServerImport,
   'mcpServers.details': McpServerTarget,
+  'mcpServers.digests': McpServerDigests,
   'mcpServers.discover': McpServerDiscover,
   'mcpServers.list': McpServersList,
   'mcpServers.move': McpServerMove,
   'mcpServers.previewPaste': McpServerPreviewPaste,
   'mcpServers.problems': McpServerProblems,
+  'mcpServers.receive': McpServerReceive,
   'mcpServers.remove': McpServerTarget,
+  'mcpServers.sendable': McpServerSendable,
   'mcpServers.sessions.restart': McpServerSessions,
   'mcpServers.sessions.stale': McpServerSessions,
   'mcpServers.setAgentEnabled': McpServerSetAgentEnabled,
@@ -2258,23 +2412,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'notifications.testPush': null,
   'notifications.unregisterPush': null,
   'notifications.unsubscribe': NotificationUnsubscribeParams,
-  'topoAccount.selectOrg': TopoAccountSelectOrgParams,
-  'topoAccount.signIn.cancel': TopoAccountSignInFlowParams,
-  'topoAccount.signIn.complete': TopoAccountSignInCompleteParams,
-  'topoAccount.signIn.start': TopoAccountSignInStartParams,
-  'topoAccount.signIn.wait': TopoAccountSignInWaitParams,
-  'topoAccount.signOut': null,
-  'topoAccount.status': null,
-  'topoAccount.subscribe': null,
-  'topoAccount.unsubscribe': TopoAccountUnsubscribeParams,
-  'topod.migration.abortCatalog': TopodMigrationCatalogParams,
-  'topod.migration.abortCatalogByReference': TopodMigrationCatalogReferenceParams,
-  'topod.migration.catalogState': TopodMigrationCatalogParams,
-  'topod.migration.commitCatalog': TopodMigrationCommitCatalogParams,
-  'topod.migration.stageBlobChunk': TopodMigrationBlobChunkRequestSchema,
-  'topod.migration.stageCatalog': TopodMigrationCatalogParams,
-  'topod.migration.stageSnapshotChunk': TopodMigrationSnapshotChunkRequestSchema,
-  'topod.terminalCensus': TopodTerminalCensusParamsSchema,
   'orchestration.approvalAnswer': ApprovalAnswerParams,
   'orchestration.ask': AskParams,
   'orchestration.brief': BriefParams,
@@ -2342,6 +2479,11 @@ export const RPC_PARAMS_BY_METHOD = {
   'pairedServerAsks.list': PairedServerAskListParams,
   'pairedServerAsks.servers': PairedServerServersParams,
   'pairedServerAsks.setServerAccess': PairedServerSetAccessParams,
+  'pairing.approvals.approve': DeviceApprovalCodeParamsSchema,
+  'pairing.approvals.deny': DeviceApprovalCodeParamsSchema,
+  'pairing.approvals.getPolicy': null,
+  'pairing.approvals.list': null,
+  'pairing.approvals.setPolicy': DeviceApprovalPolicyParamsSchema,
   'pairing.createOffer': PairingCreateOfferParamsSchema,
   'pairing.delegatedMobileDevice.createOffer': DelegatedPhoneServerOfferParamsSchema,
   'pairing.delegatedMobileDevice.sync': DelegatedMobileDeviceSyncParamsSchema,
@@ -2415,6 +2557,10 @@ export const RPC_PARAMS_BY_METHOD = {
   'projectHostSetup.update': ProjectHostSetupUpdate,
   'reference.find': ReferenceFind,
   'reference.list': ReferenceList,
+  'remoteDesktop.close': RemoteDesktopCloseParams,
+  'remoteDesktop.stream': RemoteDesktopStreamParams,
+  'remoteDesktop.view': RemoteDesktopViewParams,
+  'remoteDesktop.write': RemoteDesktopWriteParams,
   'repo.add': RepoPath,
   'repo.addRemote': RepoAddRemote,
   'repo.baseRefDefault': RepoSelector,
@@ -2430,6 +2576,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'repo.issueCommandRead': RepoIssueCommandRead,
   'repo.issueCommandWrite': RepoIssueCommandWrite,
   'repo.list': RepoList,
+  'repo.listGitHubRepos': RepoListGitHubRepos,
   'repo.removeSparsePreset': RepoSparsePresetRemove,
   'repo.reorder': RepoReorder,
   'repo.rm': RepoSelector,
@@ -2468,12 +2615,20 @@ export const RPC_PARAMS_BY_METHOD = {
   'session.tabs.updatePaneLayout': UpdatePaneLayout,
   'settings.get': null,
   'settings.getAgentLaunch': null,
+  'settings.getDesktopMirror': null,
   'settings.getTerminalQuickCommands': null,
   'settings.mutateAgentLaunch': AgentLaunchSettingsMutation,
   'settings.mutateNativeChatSessionOptions': NativeChatSessionOptionsMutation,
+  'settings.setDesktopMirrorKeybinding': DesktopMirrorKeybindingSet,
   'settings.update': SettingsUpdate,
+  'settings.updateDesktopMirror': DesktopMirrorPatch,
+  'settings.updateDesktopMirrorUi': DesktopMirrorPatch,
   'settings.updatePRBotAuthorOverride': PRBotAuthorOverrideUpdate,
   'settings.updateTerminalQuickCommands': TerminalQuickCommandsUpdate,
+  'settings.webSessionLink': WebSessionTarget,
+  'settings.webSessionList': null,
+  'settings.webSessionStart': WebSessionStart,
+  'settings.webSessionStop': WebSessionTarget,
   'sharedBots.phone.accept': SharedBotsPhoneAnswerParams,
   'sharedBots.phone.decline': SharedBotsPhoneAnswerParams,
   'sharedBots.phone.list': null,
@@ -2581,6 +2736,23 @@ export const RPC_PARAMS_BY_METHOD = {
   'terminalDaemon.restartSevered': TerminalDaemonRestartSeveredParams,
   'terminalDaemon.setLimit': TerminalLimitUpdateParams,
   'terminalDaemon.severedStatus': null,
+  'topoAccount.selectOrg': TopoAccountSelectOrgParams,
+  'topoAccount.signIn.cancel': TopoAccountSignInFlowParams,
+  'topoAccount.signIn.complete': TopoAccountSignInCompleteParams,
+  'topoAccount.signIn.start': TopoAccountSignInStartParams,
+  'topoAccount.signIn.wait': TopoAccountSignInWaitParams,
+  'topoAccount.signOut': null,
+  'topoAccount.status': null,
+  'topoAccount.subscribe': null,
+  'topoAccount.unsubscribe': TopoAccountUnsubscribeParams,
+  'topod.migration.abortCatalog': TopodMigrationCatalogParams,
+  'topod.migration.abortCatalogByReference': TopodMigrationCatalogReferenceParams,
+  'topod.migration.catalogState': TopodMigrationCatalogParams,
+  'topod.migration.commitCatalog': TopodMigrationCommitCatalogParams,
+  'topod.migration.stageBlobChunk': TopodMigrationBlobChunkRequestSchema,
+  'topod.migration.stageCatalog': TopodMigrationCatalogParams,
+  'topod.migration.stageSnapshotChunk': TopodMigrationSnapshotChunkRequestSchema,
+  'topod.terminalCensus': TopodTerminalCensusParamsSchema,
   'ui.get': null,
   'ui.getJiraQuickFilters': null,
   'ui.getJiraSavedFilters': null,
@@ -2619,7 +2791,6 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.deleteOldTopoChats': WorkspaceCleanupDeleteOldTopoChatsParams,
   'workspaceCleanup.getCachedScan': null,
   'workspaceCleanup.oldTopoChats': null,
-  'workspaceCleanup.topoChatHistoryDiskUsage': null,
   'workspaceCleanup.preview': WorkspaceCleanupPreviewParams,
   'workspaceCleanup.releaseCodexHistoryDiskUsage':
     WorkspaceCleanupReleaseCodexHistoryDiskUsageParams,
@@ -2628,6 +2799,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'workspaceCleanup.runNow': WorkspaceCleanupRunNowParams,
   'workspaceCleanup.scan': WorkspaceCleanupScanParams,
   'workspaceCleanup.scanStream': WorkspaceCleanupScanParams,
+  'workspaceCleanup.topoChatHistoryDiskUsage': null,
   'workspacePorts.kill': WorkspacePortKillParams,
   'workspacePorts.killHost': WorkspacePortKillHostParams,
   'workspacePorts.probePage': WorkspacePortProbePageParams,

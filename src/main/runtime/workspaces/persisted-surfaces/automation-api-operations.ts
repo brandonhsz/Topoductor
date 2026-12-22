@@ -33,17 +33,10 @@ import { getHarnessRunService } from '../../../harness/harness-run-registry'
 import type { AutomationQueueStatus } from '../../../../shared/automations/queue/automation-queue-types'
 import { TopoRuntimeWithCrewOperations } from './crew-operations'
 
-function requireScheduler(service: AutomationService | null): AutomationService {
-  if (!service) {
-    throw new Error('runtime_unavailable')
-  }
-  return service
-}
-
-/** A desktop scheduler made with the bot subsystems; it holds the IPC's probe lease until then. */
-type DeferredAutomationScheduler = Pick<AutomationService, 'externalProbePriority'> & {
-  load(): Promise<unknown>
-}
+import {
+  requireScheduler,
+  type DeferredAutomationScheduler
+} from './automation-scheduler-availability'
 
 export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntimeWithCrewOperations {
   abstract notifyAutomationsChanged(payload?: AutomationsChangedPayload): void

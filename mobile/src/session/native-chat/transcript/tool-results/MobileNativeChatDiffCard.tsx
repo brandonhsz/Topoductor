@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
 import { MobileNativeChatBotIdentityContext } from '../../mobile-native-chat-bot-identity'
 import { MobileNativeChatToolLineSheet } from './MobileNativeChatToolLineSheet'
+import { MobileNativeChatDiffCardPreview } from './MobileNativeChatDiffCardPreview'
 import { FileMinus2, FilePen, FilePlus2 } from 'lucide-react-native'
 import { nativeChatEditFilePatchText } from '../../../../../../src/shared/native-chat/tools/native-chat-edit-cards'
 import {
@@ -45,7 +46,7 @@ function VerbIcon({ kind, size }: { kind: NativeChatEditFile['changeKind']; size
   return <Icon size={size} color={colors.textMuted} strokeWidth={2} />
 }
 
-function DiffRow({
+export function DiffRow({
   line,
   segments,
   gutterChars,
@@ -199,12 +200,15 @@ export function MobileNativeChatDiffCard({
   file,
   fontScale,
   disclosureKey,
-  rootIdentity
+  rootIdentity,
+  preview = false
 }: {
   file: NativeChatEditFile
   fontScale: number
   disclosureKey?: string
   rootIdentity?: string
+  /** Closed, it shows its first changed lines under the sentence. */
+  preview?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(toolStylesSheet)
   const t = useMobileTranslation()
@@ -273,6 +277,13 @@ export function MobileNativeChatDiffCard({
           </View>
         ) : null}
       </Pressable>
+      {hasBody && preview && sheet === 'closed' ? (
+        <MobileNativeChatDiffCardPreview
+          file={file}
+          fontScale={fontScale}
+          onOpen={() => setSheet('open')}
+        />
+      ) : null}
       {hasBody && sheet !== 'closed' ? (
         <MobileNativeChatToolLineSheet
           visible={sheet === 'open'}

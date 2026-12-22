@@ -103,7 +103,7 @@ export function sealComputerCode(
   primitives: SealPrimitives,
   args: { sealKey: string; code: ComputerCode }
 ): string {
-  return sealTo(primitives, args.sealKey, json(args.code))
+  return sealToKey(primitives, args.sealKey, json(args.code))
 }
 
 /** The pairing code, or null unless this key opens it and it answers `requestId`. */
@@ -112,7 +112,7 @@ export function openComputerCode(
   args: { sealSecretKey: Uint8Array; sealed: string; requestId: string }
 ): string | null {
   try {
-    const plaintext = openWith(primitives, args.sealSecretKey, args.sealed)
+    const plaintext = openSealedWithKey(primitives, args.sealSecretKey, args.sealed)
     const code = plaintext ? ComputerCode.safeParse(parsed(plaintext)).data : undefined
     return code?.requestId === args.requestId ? code.pairingUrl : null
   } catch {
