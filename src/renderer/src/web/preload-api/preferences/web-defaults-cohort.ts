@@ -44,6 +44,14 @@ function freezeCohort(key: string, existing: boolean): boolean {
 // once storage frees up cannot make a fresh browser look existing.
 let unsavedCohorts: WebCohorts | null = null
 
+/** Settings the rail cohorts may change; a change to any must be saved. */
+export const RAIL_COHORT_SETTING_KEYS = [
+  'experimentalAppRail',
+  'experimentalActivityCenter',
+  'topoShellLayoutDefaultedOn',
+  'appRailLayoutDefaultedOn'
+] as const
+
 export function resetUnsavedWebCohortsForTests(): void {
   unsavedCohorts = null
 }
