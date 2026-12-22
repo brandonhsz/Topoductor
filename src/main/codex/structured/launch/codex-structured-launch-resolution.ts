@@ -1,3 +1,4 @@
+import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
 import { type CodexTopoLaunchDeps, withCodexTopoInstructions } from './codex-topo-launch-deps'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
@@ -30,6 +31,7 @@ import {
   type AgentSessionAccountHome
 } from '../../../../shared/agent-session/lifecycle/accounts/agent-session-account-home'
 import {
+  codexReplayAccountMatches,
   verifyCodexLaunchAccountBinding,
   type CodexPreparedLaunchAccount
 } from './codex-structured-launch-account'
@@ -67,7 +69,8 @@ export type CodexStructuredLaunchPartDeps = CodexTopoLaunchDeps & {
   /** The selected account's home, prepared for this start in `launchDirectory`; null keeps the record's. */
   prepareLaunchAccountHome?: (
     record: AgentSessionRecord,
-    launchDirectory: string
+    launchDirectory: string,
+    accountFence?: AgentSessionAccountHome
   ) => Promise<AgentSessionAccountHome | CodexPreparedLaunchAccount | null>
   resolveCommand?: (options?: {
     pathEnv?: string | null
@@ -180,7 +183,11 @@ export function codexStructuredLaunchPart(
     const model = record.options?.model
     const visuals = await basis.visuals()
     const launchDirectory = await basis.launchDirectory()
-    const preparedSelection = await deps.prepareLaunchAccountHome?.(record, launchDirectory)
+    const preparedSelection = await deps.prepareLaunchAccountHome?.(
+      record,
+      launchDirectory,
+      basis.accountFence
+    )
     const preparedAccount: CodexPreparedLaunchAccount | null =
       preparedSelection && 'home' in preparedSelection ? preparedSelection : null
     const selectedHome: AgentSessionAccountHome | null | undefined = preparedAccount
@@ -188,10 +195,14 @@ export function codexStructuredLaunchPart(
       : preparedSelection && !('home' in preparedSelection)
         ? preparedSelection
         : null
-    const accountHome = selectedHome
-      ? requireLegacyAgentSessionAccountHome(selectedHome)
-      : recordHome
+    const accountHome = requireLegacyAgentSessionAccountHome(selectedHome ?? recordHome)
     const codexHome = accountHome.path || environment?.CODEX_HOME || getSystemCodexHomePath()
+    if (
+      basis.accountFence &&
+      (!preparedSelection || !(await codexReplayAccountMatches(basis.accountFence, { codexHome })))
+    ) {
+      throw launchAccountFencedError()
+    }
     const launchAccount = verifyCodexLaunchAccountBinding(preparedAccount, codexHome)
     const placed = codexPooledRunOf(record.sessionId)
     const kept =

@@ -71,6 +71,7 @@ export type StructuredAgentLaunchBasis = {
   /** Exists, belongs to this agent, runs on this host, and pins what this agent drives. */
   record: AgentSessionRecord
   start?: StructuredLaunchRequest['start']
+  accountFence?: AgentSessionRecord['accountHome']
   launchDirectory(): Promise<string>
   baseEnvironment(): Promise<Record<string, string>>
   /** The user's overlay for this agent; empty when none. */
@@ -108,6 +109,7 @@ export type StructuredLaunchRequest = {
   identity: AgentSessionJournalIdentity
   /** The reservation's token, which the seal hands the child. */
   spawnToken: string
+  accountFence?: AgentSessionRecord['accountHome']
   start?: { startedFor: string | undefined; passive: boolean; current: () => boolean }
   permissionMode?: AgentChatPermissionChoice
 }

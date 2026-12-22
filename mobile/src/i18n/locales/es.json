@@ -1790,6 +1790,9 @@
     "waitingForHost": "Esperando al host…",
     "connectingToHost": "Conectando con el host…",
     "loading": "Cargando…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} y {{last}}",
+    "listOr": "{{head}} o {{last}}",
     "clear": "Borrar"
   },
   "components": {
@@ -6495,6 +6498,7 @@
       "setupSubtitle": "{{name}} requiere que decidas si ejecutar la configuración antes de crear este espacio de trabajo.",
       "setupTitle": "¿Ejecutar script de configuración?",
       "skipSetupAndCreate": "Crear sin configuración",
+      "loadApprovalsFailed": "No se pudieron cargar las aprobaciones actuales de topo.yaml.",
       "trustFailed": "No se pudo marcar el script de configuración como de confianza."
     },
     "worktreeCreateRetry": {
@@ -7342,7 +7346,7 @@
       "offlineSeenJustNow": "Sin conexión · visto ahora mismo",
       "seenAgo": "Visto hace {{ago}}",
       "seenJustNow": "Visto ahora mismo",
-      "clear": "Limpiar",
+      "clearAll": "Limpiar todo",
       "idle": "Inactivo",
       "results": "Resultados",
       "needYouCount_one": "{{count}} requiere tu atención",

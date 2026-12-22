@@ -1724,7 +1724,10 @@
     "unknown": "未知",
     "waitingForHost": "正在等待主机…",
     "connectingToHost": "正在连接主机…",
-    "loading": "正在加载…"
+    "loading": "正在加载…",
+    "listSeparator": "、",
+    "listAnd": "{{head}}和{{last}}",
+    "listOr": "{{head}}或{{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6242,6 +6245,7 @@
       "setupSubtitle": "创建此工作区前，请选择是否运行 {{name}} 的设置脚本",
       "setupTitle": "运行设置脚本？",
       "skipSetupAndCreate": "跳过设置并创建",
+      "loadApprovalsFailed": "无法加载 topo.yaml 当前批准状态",
       "trustFailed": "无法将设置脚本设为可信"
     },
     "worktreeCreateRetry": {
@@ -9687,7 +9691,7 @@
       "offlineSeenJustNow": "离线 · 刚刚在线",
       "seenAgo": "{{ago}}前在线",
       "seenJustNow": "刚刚在线",
-      "clear": "清除",
+      "clearAll": "全部清除",
       "idle": "空闲",
       "results": "结果",
       "needYouCount_one": "{{count}} 个需要你",

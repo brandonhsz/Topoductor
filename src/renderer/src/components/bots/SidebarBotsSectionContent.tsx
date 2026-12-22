@@ -391,8 +391,8 @@ export function SidebarBotsSectionContent({
                     />
                   ))}
                   {showNoFolder && <BotNoFolderZone />}
-                  {!grouped && draggingId !== null && drag.state.dropIndicatorY !== null ? (
-                    <WorktreeSidebarDropIndicator y={drag.state.dropIndicatorY} />
+                  {!grouped && draggingId !== null && drag.dropIndicatorY !== null ? (
+                    <WorktreeSidebarDropIndicator y={drag.dropIndicatorY} />
                   ) : null}
                 </>
               )}

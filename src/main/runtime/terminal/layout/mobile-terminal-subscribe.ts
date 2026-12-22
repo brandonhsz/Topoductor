@@ -2,6 +2,7 @@ import { TopoRuntimeWithApplyLayout } from './terminal-layout-application'
 
 export type MobileSubscribeOptions = {
   intent?: 'user'
+  presenceOwner?: AbortSignal
 }
 
 export abstract class TopoRuntimeWithHandleMobileSubscribe extends TopoRuntimeWithApplyLayout {

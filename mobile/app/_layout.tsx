@@ -104,12 +104,14 @@ function NotificationViewingTracker() {
     hostId,
     worktreeId,
     executionHost: routeExecutionHost,
+    expectedPeerFingerprint,
     environmentId,
     sessionId
   } = useGlobalSearchParams<{
     hostId?: string
     worktreeId?: string
     executionHost?: string
+    expectedPeerFingerprint?: string | string[]
     environmentId?: string
     sessionId?: string
   }>()
@@ -120,12 +122,21 @@ function NotificationViewingTracker() {
         hostId,
         worktreeId,
         executionHost,
+        expectedPeerFingerprint,
         environmentId,
         sessionId
       })
     )
     return () => setNotificationViewingWorkspace(null)
-  }, [pathname, hostId, worktreeId, executionHost, environmentId, sessionId])
+  }, [
+    pathname,
+    hostId,
+    worktreeId,
+    executionHost,
+    expectedPeerFingerprint,
+    environmentId,
+    sessionId
+  ])
   return null
 }
 
