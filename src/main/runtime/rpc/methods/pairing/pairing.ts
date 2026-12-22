@@ -1,6 +1,10 @@
 import { SHARE_SELF } from '../../../../../shared/bots/bot-share-rpc-methods'
 import { defineMethod } from '../../core'
 import {
+  RENEW_PHONE_PASS_METHOD,
+  RenewPhonePassParamsSchema
+} from '../../../../../shared/phone-pass-contract'
+import {
   DECLARE_TOPO_ACCOUNT_METHOD,
   DeclareTopoAccountParamsSchema
 } from '../../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
@@ -164,6 +168,18 @@ export const PAIRING_METHODS = [
         throw new Error('pairing_ticket_exchange_unavailable')
       }
       return ctx.deviceSelf.exchangePairingTicket(params)
+    }
+  }),
+  defineMethod({
+    name: RENEW_PHONE_PASS_METHOD,
+    permission: 'device-self',
+    share: 'not-shared',
+    params: RenewPhonePassParamsSchema,
+    handler: async ({ phonePass }, ctx) => {
+      if (!ctx.deviceSelf) {
+        throw new Error('phone_pass_unavailable')
+      }
+      return await ctx.deviceSelf.renewPhonePass(phonePass)
     }
   }),
   defineMethod({

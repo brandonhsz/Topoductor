@@ -7,7 +7,7 @@ import {
   type BackendConnectionState,
   type BackendSupervisorRole
 } from '../../shared/backend/backend-service-contract'
-import { TOPO_DESKTOP_CORE_OWNER_IS_BACKEND } from '../../shared/backend/desktop-core-owner-switch'
+import { isDesktopCoreOwnerBackend } from '../../shared/backend/desktop-core-owner-switch'
 import { ManagedTopodEventWindow } from '../managed-server/lifecycle/topod-managed-event-window'
 import { TOPOD_SHUTDOWN_DEADLINE_MS } from '../topod/host-lifecycle/managed-stop/topod-stop-deadlines'
 import {
@@ -66,7 +66,7 @@ export class BackendSupervisor {
     if (!capturedBootstrap) {
       throw new Error('Backend paths were not captured during preflight.')
     }
-    this.role = options?.role ?? (TOPO_DESKTOP_CORE_OWNER_IS_BACKEND ? 'runtime' : 'usage')
+    this.role = options?.role ?? (isDesktopCoreOwnerBackend() ? 'runtime' : 'usage')
     this.documents = new BackendDocumentPortBroker({
       tracksTerminalWindows: this.role === 'runtime',
       isDesiredRunning: () => this.desiredRunning,

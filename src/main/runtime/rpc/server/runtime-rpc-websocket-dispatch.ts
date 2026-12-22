@@ -198,6 +198,9 @@ export class RuntimeRpcWebSocketDispatch extends RuntimeRpcDeviceApprovals {
       reply(JSON.stringify(this.buildError(request.id, 'unauthorized', 'Invalid device token')))
       return
     }
+    if (this.accountPhones.refuses(device.accountPhone, request.method)) {
+      return reply(JSON.stringify(this.buildError(request.id, 'phone_pass_required', 'No pass')))
+    }
     const principal = devicePrincipalOf(device, token ?? authenticatedSocket?.device.deviceToken)
     // Use authenticated scope for dispatcher permissions, never request scope.
     const callerScope = this.admitDeviceCaller(device, authenticatedSocket, request, reply)
