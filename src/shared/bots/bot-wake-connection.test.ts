@@ -68,6 +68,8 @@ const BOT_FIELD_WAKE_CLASSIFICATION: Record<keyof Bot, 'wake' | 'other'> = {
   importedFrom: 'other',
   sharedFrom: 'other',
   templateId: 'other',
+  actionRules: 'other',
+  maxWorkers: 'other',
   createdAt: 'other',
   updatedAt: 'other'
 }

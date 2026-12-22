@@ -265,7 +265,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       () => mainClaudeHook,
       'claude-hook.cmd',
       claudePlan,
-      false
+      () => mainClaudeHook
     )
     expect(replacedClaude.hooks?.Stop).toEqual([{ hooks: [userHook] }, { hooks: [mainClaudeHook] }])
     expect(replacedClaude.hooks?.UserPromptSubmit).toEqual([
@@ -377,8 +377,13 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
     }
     expect(createManagedCommandMatcher('claude-hook.cmd')(driveRootPs)).toBe(true)
     expect(
-      applyManagedHooks(driveRootCfg, () => mainClaudeHook, 'claude-hook.cmd', claudePlan, false)
-        .hooks?.Stop
+      applyManagedHooks(
+        driveRootCfg,
+        () => mainClaudeHook,
+        'claude-hook.cmd',
+        claudePlan,
+        () => mainClaudeHook
+      ).hooks?.Stop
     ).toEqual([{ hooks: [userHook] }, { hooks: [mainClaudeHook] }])
     expect(
       isCursorManagedCommand(cursorSpPrompt.replace('C:/Windows/System32/', 'D:/System32/'))
@@ -562,7 +567,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       () => ({ type: 'command', command: `${devHooks}\\claude-hook.cmd` }),
       'claude-hook.cmd',
       getClaudeManagedHookPlan('2.1.353'),
-      false
+      () => ({ type: 'command', command: `${devHooks}\\claude-hook.cmd` })
     )
     expect(claudeApplied.hooks?.Stop?.[0]?.hooks).toEqual([
       nestedStringArgsHook,
