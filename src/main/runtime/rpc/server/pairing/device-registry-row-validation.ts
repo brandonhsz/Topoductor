@@ -1,6 +1,6 @@
 import type { DeviceScope } from '../../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { RelayDeviceBinding } from '../../../mobile-cloud-relay/pairing/relay-revoke-outbox'
-import type { DeviceEntry, DeviceTopoAccount } from './device-entry'
+import type { AccountPhone, DeviceEntry, DeviceTopoAccount } from './device-entry'
 import { parseMobilePushRegistration } from '../../../../../shared/notifications/mobile-push-contract'
 import { isDevicePublicKeyB64 } from '../../../../../shared/remote-runtime/pairing/device-key-proof'
 import { isExchangeDeviceToken } from '../../../../../shared/remote-runtime/pairing/ticket-exchange-contract'
@@ -47,6 +47,17 @@ export function validRelayBinding(
 
 function isTimestamp(value: unknown): value is number {
   return typeof value === 'number' && Number.isFinite(value)
+}
+
+// Damaged, it matches no pass, so the phone stays out rather than counting as paired by QR.
+function validAccountPhone(value: unknown): AccountPhone {
+  const read = (field: unknown): string => (typeof field === 'string' ? field : '')
+  const phone = isRecord(value) ? value : {}
+  return {
+    accountId: read(phone.accountId),
+    sessionId: read(phone.sessionId),
+    phoneKey: read(phone.phoneKey)
+  }
 }
 
 /** Null for a row without a usable identity; the caller must treat the registry as doubtful. */
@@ -143,6 +154,8 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     originClientInstanceId:
       typeof device.originClientInstanceId === 'string' ? device.originClientInstanceId : undefined,
     accountDevice: validAccountDevice(device.accountDevice),
+    accountPhone:
+      device.accountPhone === undefined ? undefined : validAccountPhone(device.accountPhone),
     ...validDeviceKeyFields(device)
   }
 }

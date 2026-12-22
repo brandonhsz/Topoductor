@@ -38,7 +38,7 @@ import {
 } from './topod-lock-clone-machine'
 import {
   MAX_TOPOD_LOCK_BYTES,
-  readBoundedLockFile,
+  readLockEntry,
   reclaimAndPublish,
   unlinkQuietly,
   type TopodLockRecoveryOwner
@@ -182,8 +182,28 @@ export function acquireTopodInstanceLock(
         : undefined,
       onExclusivityLost: hooks.onExclusivityLost ?? (() => {})
     })
-  if (publish()) {
-    return lockFor()
+  let existingContents: string | null = null
+  for (let attempt = 0; attempt < 3; attempt++) {
+    if (publish()) {
+      return lockFor()
+    }
+    const entry = readLockEntry(lockPath)
+    if (entry.state === 'present') {
+      existingContents = entry.record
+      break
+    }
+    if (entry.state === 'unreadable') {
+      throw new TopodInstanceLockError(
+        'topod_instance_lock_unreadable',
+        `The topod instance lock at ${lockPath} is unreadable or larger than ${MAX_TOPOD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder has exited. Stop topod and remove the stale lock manually.`
+      )
+    }
+  }
+  if (existingContents === null) {
+    throw new TopodInstanceLockError(
+      'topod_instance_lock_held',
+      `The topod instance lock at ${lockPath} changed hands during acquisition. Retry.`
+    )
   }
 
   const dataRootIsLocal = (): boolean =>
@@ -216,17 +236,6 @@ export function acquireTopodInstanceLock(
           namespaceEnded(owner, 'recovery-owner'))
       )
     }
-  }
-
-  const existingContents = readBoundedLockFile(lockPath)
-  if (existingContents === null) {
-    // Unreadable records cannot prove their holder exited.
-    throw new TopodInstanceLockError(
-      'topod_instance_lock_unreadable',
-      `The topod instance lock at ${lockPath} is unreadable or larger than ` +
-        `${MAX_TOPOD_LOCK_BYTES} bytes. Refusing to reclaim it without proof that its holder ` +
-        'has exited. Stop topod and remove the stale lock manually.'
-    )
   }
   const existing = parseTopodInstanceLockRecord(existingContents)
   if (!existing) {

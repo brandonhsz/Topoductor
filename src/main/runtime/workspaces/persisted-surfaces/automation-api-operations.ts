@@ -149,15 +149,17 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
     beforeWrite?: () => void,
     pendingOfferBotId?: string
   ): Promise<Automation> {
-    return this.withAutomationProbePriority(() =>
-      this.automation
-        .create(input, destination, beforeWrite, pendingOfferBotId)
-        .then((automation) => {
-          const selector = this.automationChangeSelector(automation.id)
-          this.publishAutomationDefinitionChange(selector, selector)
-          return automation
-        })
-    )
+    return this.withAutomationProbePriority(async () => {
+      const automation = await this.automation.create(
+        input,
+        destination,
+        beforeWrite,
+        pendingOfferBotId
+      )
+      const selector = this.automationChangeSelector(automation.id)
+      this.publishAutomationDefinitionChange(selector, selector)
+      return automation
+    })
   }
 
   updateAutomation(

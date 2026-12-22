@@ -21,7 +21,8 @@ export function mintTokenDevice(
     createdByDeviceId,
     deviceId,
     access = 'full',
-    visibleRepoIds
+    visibleRepoIds,
+    accountPhone
   }: PendingOfferOptions = {}
 ): TokenDeviceEntry {
   const validatedGrants = validGrants(grants, scope)
@@ -44,6 +45,7 @@ export function mintTokenDevice(
       ? { visibleRepoIds: [...visibleRepoIds] }
       : {}),
     ...(offerTtlMs !== undefined ? { offerExpiresAt: pairedAt + offerTtlMs } : {}),
-    ...(createdByDeviceId ? { createdByDeviceId } : {})
+    ...(createdByDeviceId ? { createdByDeviceId } : {}),
+    ...(accountPhone ? { accountPhone } : {})
   }
 }

@@ -52,6 +52,12 @@ const darkColors = {
   chatCanvas: '#1a1613',
   // A box inside a chat or rendered Markdown: bgPanel would vanish on chatCanvas, so dark lifts it to bgRaised.
   chatPanel: '#2a2420',
+  // Markdown's own marks: inline code's tint, a code block's ground, and the bar a quote or a table header draws.
+  markdownCodeFill: 'rgba(255, 255, 255, 0.075)',
+  markdownCodeBlock: 'rgba(255, 255, 255, 0.045)',
+  // That ground laid on chatCanvas, opaque, for the fade where a code block's lines scroll on.
+  markdownCodeBlockOnChat: '#24201e',
+  markdownRule: 'rgba(255, 255, 255, 0.18)',
 
   // --foreground, --muted-foreground, --chat-foreground-faint
   textPrimary: '#f2ebe3',
@@ -170,6 +176,10 @@ const lightColors: MobilePalette = {
   chatForegroundStrong: '#2e2925',
   chatCanvas: '#fbf8f4',
   chatPanel: '#f7f2ec',
+  markdownCodeFill: 'rgba(28, 23, 19, 0.055)',
+  markdownCodeBlock: '#f6f3ef',
+  markdownCodeBlockOnChat: '#f6f3ef',
+  markdownRule: 'rgba(28, 23, 19, 0.16)',
 
   textPrimary: '#1c1713',
   textSecondary: '#574d44',

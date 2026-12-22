@@ -317,6 +317,9 @@ function RootLayout() {
                     <Stack.Screen name="connection-log" options={{ headerShown: false }} />
                     <Stack.Screen name="about" options={{ headerShown: false }} />
                     <Stack.Screen name="topo-account" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-in" options={{ headerShown: false }} />
+                    <Stack.Screen name="sign-in-company" options={{ headerShown: false }} />
+                    <Stack.Screen name="account" options={{ headerShown: false }} />
                     {/* A session with nothing under it in the host stack (a bot opened from Home) pops this screen instead. */}
                     <Stack.Screen
                       name="h"

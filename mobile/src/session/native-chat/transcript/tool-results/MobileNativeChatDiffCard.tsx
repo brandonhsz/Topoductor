@@ -1,8 +1,10 @@
-import { useMemo } from 'react'
+import { useContext, useMemo, useState } from 'react'
 import { chatMetaType } from '../messages/mobile-native-chat-message-styles'
-import { Pressable, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { MobileNativeChatOwnedScrollView } from '../viewport/MobileNativeChatOwnedScrollView'
-import { ChevronRight, FileMinus2, FilePen, FilePlus2 } from 'lucide-react-native'
+import { MobileNativeChatBotIdentityContext } from '../../mobile-native-chat-bot-identity'
+import { MobileNativeChatToolLineSheet } from './MobileNativeChatToolLineSheet'
+import { FileMinus2, FilePen, FilePlus2 } from 'lucide-react-native'
 import { nativeChatEditFilePatchText } from '../../../../../../src/shared/native-chat/tools/native-chat-edit-cards'
 import {
   nativeChatEditFileBaseName,
@@ -18,7 +20,6 @@ import { MobileSourceCopyButton } from '../../../../components/code-presentation
 import { pressedStyle, radii, spacing } from '../../../../theme/mobile-theme'
 import { useMobileColors } from '../../../../theme/use-mobile-color-scheme'
 import { useMobileNativeChatOpenedDetail } from '../../visual/mobile-native-chat-opened-detail'
-import { useMobileNativeChatDisclosure } from '../viewport/mobile-native-chat-disclosure-store'
 import {
   diffGutterWidth,
   TOOL_GLYPH_SIZE,
@@ -119,49 +120,6 @@ const COPY_CLEARANCE = { paddingRight: 24 + spacing.xs * 2 }
 
 // Rendered runs per card; past it a row draws as one plain run.
 const MAX_DIFF_RUNS = 4_000
-// A folded edit's glance: its first changed lines, plain.
-const PREVIEW_LINES = 3
-
-/** The first changed lines, drawn plain under a folded card; tapping opens the whole diff. */
-function DiffCardPreview({
-  file,
-  fontScale,
-  onOpen
-}: {
-  file: NativeChatEditFile
-  fontScale: number
-  onOpen: () => void
-}) {
-  const styles = useThemedStyles(toolStylesSheet)
-  const t = useMobileTranslation()
-  const type = toolType(fontScale).code
-  const lines = file.lines
-    .filter((line) => line.kind === 'add' || line.kind === 'del')
-    .slice(0, PREVIEW_LINES)
-  if (lines.length === 0) {
-    return null
-  }
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={nativeChatDiffCardCopy(t).showDiff}
-      onPress={onOpen}
-      style={({ pressed }) => [styles.codeBox, styles.diffBody, pressed && pressedStyle]}
-    >
-      {lines.map((line) => (
-        <DiffRow
-          key={`${line.kind}:${line.oldLineNumber}:${line.newLineNumber}`}
-          line={line}
-          segments={[{ text: line.text, kind: 'plain', changed: false }]}
-          gutterChars={0}
-          type={type}
-          clearsCopy={false}
-        />
-      ))}
-    </Pressable>
-  )
-}
-
 /** Each row's syntax colors and changed words; the highlighter breaks at gaps and budgets the whole card. */
 function diffRowSegments(file: NativeChatEditFile): MobileDiffSegment[][] {
   const words = mobileDiffWordRanges(file.lines)
@@ -185,15 +143,20 @@ function DiffCardRows({
   file,
   fontScale,
   disclosureKey,
-  rootIdentity
+  rootIdentity,
+  variant
 }: {
   file: NativeChatEditFile
   fontScale: number
   disclosureKey?: string
   rootIdentity?: string
+  variant: 'flush' | 'sheet'
 }) {
   const styles = useThemedStyles(toolStylesSheet)
-  const onLayout = useMobileNativeChatOpenedDetail()
+  const frame = useThemedStyles(frameStylesSheet)
+  // An inline diff grows the run around it; one in a sheet floats over it and reports nothing.
+  const reportLayout = useMobileNativeChatOpenedDetail()
+  const onLayout = variant === 'sheet' ? undefined : reportLayout
   const type = toolType(fontScale).code
   const gutterChars = nativeChatEditGutterChars(file)
   const rowSegments = useMemo(() => diffRowSegments(file), [file])
@@ -202,7 +165,11 @@ function DiffCardRows({
     <MobileNativeChatOwnedScrollView
       rootIdentity={rootIdentity ?? `diff:${file.path}`}
       positionKey={disclosureKey ?? `diff:${file.path}`}
-      style={[styles.codeBox, styles.diffBody]}
+      style={[
+        styles.codeBox,
+        styles.diffBody,
+        variant === 'flush' ? frame.diffBodyFlush : frame.diffBodySheet
+      ]}
       nestedScrollEnabled
       keyboardShouldPersistTaps="handled"
       onLayout={onLayout}
@@ -226,103 +193,152 @@ function DiffCardRows({
   )
 }
 
+/** One edited file in a step list, as one sentence: "Edited spawn.ts". Its diff opens in a sheet
+ *  with Copy diff and Open file, as every other step opens its detail. */
 export function MobileNativeChatDiffCard({
   file,
   fontScale,
   disclosureKey,
-  rootIdentity,
-  initialOpen = false,
-  preview = false
+  rootIdentity
 }: {
   file: NativeChatEditFile
   fontScale: number
   disclosureKey?: string
   rootIdentity?: string
-  initialOpen?: boolean
-  /** Folded, it shows its first changed lines under the summary. */
-  preview?: boolean
 }): React.JSX.Element {
   const styles = useThemedStyles(toolStylesSheet)
-  const frame = useThemedStyles(frameStylesSheet)
-  const colors = useMobileColors()
   const t = useMobileTranslation()
   const copy = nativeChatDiffCardCopy(t)
   const verbs = nativeChatToolRowVerbCopy(t)
-  const [expanded, setExpanded] = useMobileNativeChatDisclosure(disclosureKey, initialOpen)
+  const bot = useContext(MobileNativeChatBotIdentityContext)
+  const [sheet, setSheet] = useState<'closed' | 'open' | 'closing'>('closed')
   const hasBody = file.lines.length > 0
   const copyText = useMemo(() => nativeChatEditFilePatchText(file.lines), [file.lines])
-  const type = toolType(fontScale)
-  const iconSize = TOOL_GLYPH_SIZE * fontScale
   const chatOpenFile = useMobileNativeChatOpenFile()
-  const openFile = file.changeKind === 'deleted' ? undefined : chatOpenFile
+  const openFile =
+    file.changeKind === 'deleted' || !chatOpenFile ? undefined : () => chatOpenFile(file.path)
+  const name = nativeChatEditFileBaseName(file.path)
+  const sentence = [
+    verbs[file.changeKind],
+    file.oldPath ? `${nativeChatEditFileBaseName(file.oldPath)} →` : null,
+    name
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const counts = [
+    file.added > 0 ? `+${file.added}` : null,
+    file.removed > 0 ? `−${file.removed}` : null
+  ]
+    .filter(Boolean)
+    .join(' ')
+  const renamedFrom = file.oldPath
+    ? t('sourceControl.fileRows.renamedFrom', 'from {{path}}', { path: file.oldPath })
+    : null
+  const folder = file.path.slice(0, -name.length).replace(/\/$/, '')
   return (
     <View>
-      <View style={styles.cardHeader}>
-        <Pressable
-          style={({ pressed }) => [styles.line, styles.cardToggle, pressed && pressedStyle]}
-          onPress={() => hasBody && setExpanded(!expanded)}
-          disabled={!hasBody}
-          accessibilityRole="button"
-          accessibilityState={hasBody ? { expanded } : undefined}
-        >
-          <View style={styles.iconSlot}>
-            <VerbIcon kind={file.changeKind} size={iconSize} />
+      <Pressable
+        style={({ pressed }) => [styles.line, pressed && pressedStyle]}
+        onPress={hasBody ? () => setSheet('open') : openFile}
+        disabled={!hasBody && !openFile}
+        accessibilityRole="button"
+        accessibilityLabel={[
+          `${verbs[file.changeKind]} ${file.path}`,
+          renamedFrom,
+          file.added > 0 ? `${t('chat.diffCard.linesAdded', 'Lines added')} ${file.added}` : null,
+          file.removed > 0
+            ? `${t('chat.diffCard.linesRemoved', 'Lines removed')} ${file.removed}`
+            : null,
+          file.truncated ? copy.diffTruncated : null
+        ]
+          .filter(Boolean)
+          .join(', ')}
+      >
+        <View style={styles.iconSlot}>
+          <VerbIcon kind={file.changeKind} size={TOOL_GLYPH_SIZE * fontScale} />
+        </View>
+        <Text style={[styles.lineTarget, toolType(fontScale).row]} numberOfLines={1}>
+          {sentence}
+        </Text>
+        {/* A bot's chat or room draws no changed-files card (showsTurnDiffs), so its edits keep their counts. */}
+        {bot && counts ? (
+          <View style={styles.lineTrailing}>
+            <Text style={[styles.lineMeta, chatMetaType(fontScale)]}>
+              {file.added > 0 ? <Text style={styles.countAdded}>{`+${file.added}`}</Text> : null}
+              {file.added > 0 && file.removed > 0 ? ' ' : null}
+              {file.removed > 0 ? (
+                <Text style={styles.countRemoved}>{`−${file.removed}`}</Text>
+              ) : null}
+            </Text>
           </View>
-          <Text style={[styles.lineWord, type.row]}>{verbs[file.changeKind]}</Text>
-          {file.oldPath ? (
-            <>
-              <Text
-                style={[styles.lineWord, styles.shrinkable, styles.struck, type.row]}
-                numberOfLines={1}
-                accessibilityLabel={file.oldPath}
-              >
-                {nativeChatEditFileBaseName(file.oldPath)}
-              </Text>
-              <Text style={[styles.lineWord, type.row]}>→</Text>
-            </>
-          ) : null}
-          <Text
-            style={[styles.lineTarget, type.row, openFile && styles.lineLink]}
-            numberOfLines={1}
-            onPress={openFile ? () => openFile(file.path) : undefined}
-            suppressHighlighting={!openFile}
-            accessibilityRole={openFile ? 'link' : undefined}
-          >
-            {nativeChatEditFileBaseName(file.path)}
-          </Text>
-          {/* The counts hold the right column every row's value sits in. */}
-          <Text style={[styles.lineMeta, styles.counts, chatMetaType(fontScale)]}>
-            {file.added > 0 ? <Text style={styles.countAdded}>{`+${file.added}`}</Text> : null}
-            {file.added > 0 && file.removed > 0 ? ' ' : null}
-            {file.removed > 0 ? (
-              <Text style={styles.countRemoved}>{`−${file.removed}`}</Text>
-            ) : null}
-          </Text>
-          {file.truncated ? (
-            <Text style={[styles.lineMeta, type.meta]}>{copy.diffTruncated}</Text>
-          ) : null}
-          {hasBody ? (
-            <View style={expanded ? styles.caretOpen : undefined}>
-              <ChevronRight size={14 * fontScale} color={colors.textMuted} strokeWidth={2} />
-            </View>
-          ) : null}
-        </Pressable>
-      </View>
-      {hasBody && expanded ? (
-        // Copy sits on the diff it copies, so opening the row never moves its counts or chevron.
-        <View style={frame.diffFrame}>
-          <DiffCardRows
+        ) : null}
+      </Pressable>
+      {hasBody && sheet !== 'closed' ? (
+        <MobileNativeChatToolLineSheet
+          visible={sheet === 'open'}
+          onClose={() => setSheet('closing')}
+          onAfterClose={() => setSheet((current) => (current === 'closing' ? 'closed' : current))}
+          title={sentence}
+          // Counts first: a long absolute folder truncates without hiding them.
+          subtitle={[counts, file.truncated ? copy.diffTruncated : null, folder]
+            .filter(Boolean)
+            .join(' · ')}
+          status={null}
+          duration={null}
+          exitCode={undefined}
+          command={null}
+          output={copyText}
+          openFile={openFile}
+          copyOutputLabel={copy.copyDiff}
+        >
+          <MobileNativeChatDiffBody
             file={file}
             fontScale={fontScale}
             disclosureKey={disclosureKey}
             rootIdentity={rootIdentity}
+            variant="sheet"
           />
-          <View style={frame.diffCopy}>
-            <MobileSourceCopyButton text={copyText} accessibilityLabel={copy.copyDiff} />
-          </View>
+        </MobileNativeChatToolLineSheet>
+      ) : null}
+    </View>
+  )
+}
+
+/** A file's diff lines. `flush` sets them edge to edge in the changed-files card, with a copy button
+ *  on them; `sheet` boxes them in a step's sheet, whose own Copy diff stands in for that button. */
+export function MobileNativeChatDiffBody({
+  file,
+  fontScale,
+  disclosureKey,
+  rootIdentity,
+  variant
+}: {
+  file: NativeChatEditFile
+  fontScale: number
+  disclosureKey?: string
+  rootIdentity?: string
+  variant: 'flush' | 'sheet'
+}): React.JSX.Element {
+  const frame = useThemedStyles(frameStylesSheet)
+  const t = useMobileTranslation()
+  const copyText = useMemo(() => nativeChatEditFilePatchText(file.lines), [file.lines])
+  // Copy sits on the diff it copies, so opening the row never moves its counts or chevron.
+  return (
+    <View style={frame.diffFrame}>
+      <DiffCardRows
+        file={file}
+        fontScale={fontScale}
+        disclosureKey={disclosureKey}
+        rootIdentity={rootIdentity}
+        variant={variant}
+      />
+      {variant === 'flush' ? (
+        <View style={frame.diffCopy}>
+          <MobileSourceCopyButton
+            text={copyText}
+            accessibilityLabel={nativeChatDiffCardCopy(t).copyDiff}
+          />
         </View>
-      ) : hasBody && preview ? (
-        <DiffCardPreview file={file} fontScale={fontScale} onOpen={() => setExpanded(true)} />
       ) : null}
     </View>
   )
@@ -330,6 +346,22 @@ export function MobileNativeChatDiffCard({
 
 const frameStylesSheet = themedStyleSheet((colors) => ({
   diffFrame: { position: 'relative' },
+  // Inside a card that names the file: edge to edge, a hairline over it, no box of its own.
+  diffBodyFlush: {
+    marginLeft: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    borderRadius: 0,
+    borderWidth: 0,
+    borderTopWidth: StyleSheet.hairlineWidth
+  },
+  // In a step's sheet: boxed on the drawer's edge, taller than the transcript would allow.
+  diffBodySheet: {
+    marginLeft: 0,
+    marginTop: 0,
+    marginBottom: 0,
+    maxHeight: 420
+  },
   // Over the card's top-right corner, on the card's own fill so it never sits on a line's colour.
   diffCopy: {
     position: 'absolute',

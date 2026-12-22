@@ -15,6 +15,10 @@ import { RuntimeClientError } from '../runtime/connection/types'
 const SETUP_CHOICE_HOST_UPDATE_REQUIRED =
   "This host's Topo is too old for --setup on automations. Update Topo on that host, or run the command without --setup."
 
+export async function readAutomationHostCapabilities(client: RuntimeClient) {
+  return (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
+}
+
 // Older runtimes silently strip these fields and would run without the requested arguments or setup choice.
 export async function assertAutomationFieldsSupported(
   client: RuntimeClient,
@@ -23,13 +27,13 @@ export async function assertAutomationFieldsSupported(
     setupDecision?: 'run' | 'skip'
     maxParallelRuns?: number | null
   }
-): Promise<void> {
+) {
   const needsExtraAgentArgs = hasExtraAgentArgs(fields.extraAgentArgs)
   const needsQueue = fields.maxParallelRuns !== undefined
   if (!needsExtraAgentArgs && fields.setupDecision === undefined && !needsQueue) {
     return
   }
-  const capabilities = (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
+  const capabilities = await readAutomationHostCapabilities(client)
   if (
     needsExtraAgentArgs &&
     !capabilities.includes(AUTOMATION_EXTRA_AGENT_ARGS_RUNTIME_CAPABILITY)
@@ -46,4 +50,5 @@ export async function assertAutomationFieldsSupported(
   if (needsQueue && !capabilities.includes(AUTOMATION_QUEUE_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError('incompatible_runtime', AUTOMATION_QUEUE_UPDATE_REQUIRED_MESSAGE)
   }
+  return capabilities
 }

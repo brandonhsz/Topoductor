@@ -343,29 +343,24 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       'TOPO_PANE_KEY'
     )
 
-    // 6. Runtime-home v-next Windows pane guard (and main emitters remain unchanged).
-    const mainRt = wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true })
-    const vNextRt = mainRt.replace(
-      'msys*|cygwin*|win32*) if [ -f ',
-      'msys*|cygwin*|win32*) if [ -n "${TOPO_PANE_KEY-}${TOPO_AGENT_PANE-}" ] && [ -f '
-    )
-    const vNextStatusRt = wrapRuntimeHomeHookCommand('claude-statusline')
-      .replace(
-        'msys*|cygwin*|win32*) if [ -f ',
-        'msys*|cygwin*|win32*) if [ -n "${TOPO_PANE_KEY-}${TOPO_AGENT_PANE-}" ] && [ -f '
-      )
-      .replaceAll(
-        'if [ -z "${TOPO_AGENT_HOOK_PORT-}" ] || [ -z "${TOPO_AGENT_HOOK_TOKEN-}" ]; then exit 0; fi; cat >/dev/null 2>&1 || :',
-        ':'
-      )
+    // 6. Runtime-home Windows pane guard (and legacy unguarded form stays recognized).
+    const vNextRt = wrapRuntimeHomeHookCommand('claude-hook', { neutralJsonWhenMissing: true })
+    const legacyRt = wrapRuntimeHomeHookCommand('claude-hook', {
+      neutralJsonWhenMissing: true,
+      includeWindowsPaneGuard: false
+    })
+    const vNextStatusRt = wrapRuntimeHomeHookCommand('claude-statusline', {
+      stdinMayStayOpen: true
+    })
     expect(createManagedCommandMatcher('claude-hook.cmd')(vNextRt)).toBe(true)
+    expect(createManagedCommandMatcher('claude-hook.cmd')(legacyRt)).toBe(true)
     expect(createManagedCommandMatcher('claude-statusline.cmd')(vNextStatusRt)).toBe(true)
-    expect(mainRt).not.toContain('msys*|cygwin*|win32*) if [ -n "${TOPO_PANE_KEY-}')
+    expect(vNextRt).toContain('msys*|cygwin*|win32*) if [ -n "${TOPO_PANE_KEY-}')
     expect(
       buildWindowsGuardedCmdHookCommand(`${devHooks}\\antigravity-stop.cmd`, {
         env: { SystemRoot: 'C:\\Windows' }
       })
-    ).not.toContain('TOPO_PANE_KEY')
+    ).toContain('TOPO_PANE_KEY')
     // Drive-root SystemRoot (D:\ -> D:/System32/WindowsPowerShell/v1.0/powershell.exe) encoded fallbacks.
     const driveRootPs = encodePs(
       psBody(`${spHooks}\\claude-hook.cmd`, { fallback: '{}', drain: true })
@@ -393,7 +388,7 @@ describe('v-next Windows pane-guarded hook command reader compatibility', () => 
       buildWindowsNativeHookGuard(`${devHooks}\\topo-agent-hook.exe`, 'claude', {
         SystemRoot: 'C:\\Windows'
       })?.args
-    ).not.toContain('TOPO_PANE_KEY')
+    ).toContain('TOPO_PANE_KEY')
     expect(
       Buffer.from(
         wrapWindowsPowerShellEncodedCommand('exit 0').split('-EncodedCommand ')[1],
