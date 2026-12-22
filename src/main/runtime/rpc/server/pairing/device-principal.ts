@@ -4,6 +4,7 @@ import type {
   BotShareCallerScope,
   LimitedPairedAccess,
   PairedRepoView,
+  PrivateFolderScope,
   RpcCallerScope
 } from '../../callers/rpc-caller-scope'
 import type { BotShareDevice, BotShareGrant } from './bot-share-device-store'
@@ -42,7 +43,8 @@ export function callerScopeOf(
   device: DeviceEntry,
   hasUpgradeOrigin = false,
   limited?: LimitedPairedAccess,
-  repoView?: PairedRepoView
+  repoView?: PairedRepoView,
+  privateFolder: PrivateFolderScope | undefined = device.privateFolder
 ): RpcCallerScope {
   if (device.scope === 'runtime' && unshippedTestSwitchOn(PAIRED_DEVICE_AS_TEAMMATE_TEST_SWITCH)) {
     return {
@@ -52,7 +54,10 @@ export function callerScopeOf(
       workspaceTier: true
     }
   }
-  const restriction = limited ? { limited } : {}
+  const restriction = {
+    ...(limited ? { limited } : {}),
+    ...(privateFolder ? { privateFolder } : {})
+  }
   // WebSocket browsers send an Origin on upgrade, and the host marks session-only browser keys.
   return device.scope === 'mobile'
     ? { kind: 'mobile', delegated: device.parentDeviceId !== undefined, ...restriction }
@@ -64,7 +69,12 @@ export function callerScopeOf(
           : {}),
         ...(isRelayRuntimeDevice(device) ? { relayCredentialSelf: true as const } : {}),
         ...restriction,
-        ...(repoView ? { repoView } : {})
+        // A private folder is listed alone: its workspace, never a repo.
+        ...(privateFolder
+          ? { repoView: { repoIds: [], folderWorkspaceIds: [privateFolder.workspaceId] } }
+          : repoView
+            ? { repoView }
+            : {})
       }
 }
 

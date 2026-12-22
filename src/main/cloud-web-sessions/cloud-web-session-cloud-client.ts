@@ -1,6 +1,7 @@
 // This host's side of Topo Cloud's /v1/web-sessions/host routes, as its own signed-in account.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
+import { PrivateFolderName } from '../../shared/cloud-web-sessions/private-folder-contract'
 import { TopoCloudRequestError } from '../topo-profiles/cloud-auth/profile-cloud-client'
 import type { TopoCloudAuthConfig } from '../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import { connectorAccountCloudCall } from '../connector-cloud/connector-token-mint'
@@ -16,7 +17,9 @@ const CommandSchema = lazyZodSchema(() =>
     kind: z.enum(['open', 'stop']),
     browserPublicKey: z.string().max(128).optional(),
     expiresAt: z.number(),
-    visibleRepoIds: z.array(z.string().min(1).max(300)).max(200).optional()
+    visibleRepoIds: z.array(z.string().min(1).max(300)).max(200).optional(),
+    /** The session works in this person's own folder workspace, shown no projects. */
+    privateFolder: z.object({ name: PrivateFolderName }).optional()
   })
 )
 
@@ -42,9 +45,11 @@ export type CloudWebSessionPollBody = {
   /** What the session picker lists to limit a session's repos. */
   repos: CloudWebSessionRepo[]
   /** Sessions started from Topo itself, which the cloud adds to its list. */
-  startedHere: { sessionId: string; expiresAt: number }[]
+  startedHere: { sessionId: string; expiresAt: number; privateFolderName?: string }[]
   /** Hashes of each live session's share token; the token itself never leaves this host. */
   shares: CloudWebSessionShare[]
+  /** This host holds a private-folder session to its folder, so the cloud may offer one. */
+  privateFolders: true
 }
 
 export type CloudWebSessionRepo = { id: string; name: string }

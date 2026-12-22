@@ -5,6 +5,13 @@ import type { RpcMethodPermission, RuntimeDeviceGrant } from './rpc-method-permi
 import type { RpcMethodShare } from '../../../../shared/bots/bot-share-rpc-methods'
 import { denyLimitedAccessMethod } from '../limited-access/limited-access-admission'
 import {
+  denyPrivateFolderMethod,
+  privateFolderScopeOf,
+  type PrivateFolderScope
+} from './private-folder-admission'
+
+export { privateFolderScopeOf, type PrivateFolderScope }
+import {
   LINKED_THREAD_READ_ONLY_CLIENT_CAPABILITY,
   LINKED_THREAD_READ_ONLY_METHODS
 } from '../../../../shared/linked-threads/linked-thread-read-only-methods'
@@ -12,14 +19,20 @@ import {
 /** A limited link acts only inside workspaces created by these pairing rows (see limited-access/). */
 export type LimitedPairedAccess = { ownerDeviceIds: readonly string[] }
 
-/** A paired browser shown only these repos' workspaces (Topo Cloud web sessions); it hides, never blocks. */
-export type PairedRepoView = { repoIds: readonly string[] }
+/** A paired browser shown only these repos' workspaces (Topo Cloud web sessions); it hides, never
+ *  blocks. A private-folder session is shown its one folder workspace and no repo. */
+export type PairedRepoView = { repoIds: readonly string[]; folderWorkspaceIds?: readonly string[] }
 
 /** readOnly narrows any scope to LINKED_THREAD_READ_ONLY_METHODS; nothing can widen it again. */
 export type RpcCallerScope = (
   | { kind: 'owner' }
   /** Delegated phones inherit at most their paired desktop's scope, which never includes pairing-admin. */
-  | { kind: 'mobile'; delegated?: boolean; limited?: LimitedPairedAccess }
+  | {
+      kind: 'mobile'
+      delegated?: boolean
+      limited?: LimitedPairedAccess
+      privateFolder?: PrivateFolderScope
+    }
   | {
       kind: 'runtime-paired'
       grants: readonly RuntimeDeviceGrant[]
@@ -28,6 +41,7 @@ export type RpcCallerScope = (
       relayCredentialSelf?: true
       limited?: LimitedPairedAccess
       repoView?: PairedRepoView
+      privateFolder?: PrivateFolderScope
     }
   /** A teammate the owner shared one bot with, by the share row their device key signed in as. */
   | BotShareCallerScope
@@ -85,6 +99,13 @@ export function denyRpcMethodForCaller(
 ): string | null {
   if (scope.readOnly && !LINKED_THREAD_READ_ONLY_METHODS.has(methodName)) {
     return `Method '${methodName}' is not available to a read-only viewer; connect to this server to interact.`
+  }
+  if (privateFolderScopeOf(scope)) {
+    // Its own refusals first; what passes them still needs the standard paired grants below.
+    const refusal = denyPrivateFolderMethod(scope, methodName, permission)
+    if (refusal) {
+      return refusal
+    }
   }
   if (scope.kind === 'mobile') {
     if (!MOBILE_RPC_METHOD_ALLOWLIST.has(methodName)) {

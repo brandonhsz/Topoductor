@@ -22,6 +22,7 @@ export function mintTokenDevice(
     deviceId,
     access = 'full',
     visibleRepoIds,
+    privateFolder,
     accountPhone
   }: PendingOfferOptions = {}
 ): TokenDeviceEntry {
@@ -44,6 +45,7 @@ export function mintTokenDevice(
     ...(visibleRepoIds?.length && scope === 'runtime'
       ? { visibleRepoIds: [...visibleRepoIds] }
       : {}),
+    ...(privateFolder && scope === 'runtime' ? { privateFolder: { ...privateFolder } } : {}),
     ...(offerTtlMs !== undefined ? { offerExpiresAt: pairedAt + offerTtlMs } : {}),
     ...(createdByDeviceId ? { createdByDeviceId } : {}),
     ...(accountPhone ? { accountPhone } : {})

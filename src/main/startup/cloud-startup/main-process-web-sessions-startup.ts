@@ -17,7 +17,9 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
     return
   }
   void import('../../cloud-web-sessions/cloud-web-session-install')
-    .then(({ installCloudWebSessions }) => {
+    .then(async ({ installCloudWebSessions }) => {
+      const { ensurePrivateFolderWorkspace } =
+        await import('../../cloud-web-sessions/private-folder/private-folder-workspace')
       if (webSessions || state.isQuitting) {
         return
       }
@@ -29,7 +31,8 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
         pairingUserDataPath: getCanonicalUserDataPath(),
         hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined,
         repos: () => runtime.listVisibleRepos(),
-        onRepoViewChanged: () => runtime.notifyRepoViewChanged()
+        onRepoViewChanged: () => runtime.notifyRepoViewChanged(),
+        privateFolderWorkspace: (folder) => ensurePrivateFolderWorkspace(runtime, folder)
       })
       setCloudWebSessionHost(webSessions)
     })

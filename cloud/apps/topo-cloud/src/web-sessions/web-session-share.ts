@@ -6,7 +6,7 @@ import { getDatabase } from '../database/topo-cloud-database'
 import { HttpError, readJsonBody } from '../http/json-endpoint'
 import { isSameOriginPost } from '../web/web-form-routes'
 import { effectiveState, findSession, isLive, openCommand, readCommand } from './web-session-store'
-import { findHost } from './web-session-host-store'
+import { findHost, requirePrivateFolderHost } from './web-session-host-store'
 
 const OPEN_WINDOW_MS = 10 * 60_000
 export const SHARE_OPENS_PER_WINDOW = 20
@@ -80,6 +80,7 @@ export async function openSharedSession(request: Request) {
   if ((await findHost(session.userId, session.machineId, now))?.online !== true) {
     throw new HttpError(409, 'host_offline')
   }
+  await requirePrivateFolderHost(session, now)
   if ((await recentOpens(session.id, now)) >= SHARE_OPENS_PER_WINDOW) {
     throw new HttpError(429, 'too_many_opens')
   }

@@ -97,6 +97,34 @@ describe('web session share links', () => {
     expect((await share('open', { token, browserPublicKey: key.publicKey })).json.error).toBe('session_ended')
   })
 
+  it('opens a private-folder session through its link only on a host that holds private folders', async () => {
+    const accessToken = await hostAccessToken()
+    const token = newToken()
+    const session = { sessionId: 'wss_folder', expiresAt: Date.now() + 60 * 60_000, privateFolderName: 'Ana' }
+    const shares = [{ sessionId: session.sessionId, tokenHash: hashOf(token) }]
+    await hostPoll(accessToken, { privateFolders: true, active: [session.sessionId], startedHere: [session], shares })
+    const key = await createBrowserKey()
+    const queued = await share('open', { token, browserPublicKey: key.publicKey })
+    expect(queued.status).toBe(200)
+
+    // An older Topo polls before the new one: the queued open fails rather than open every project.
+    expect((await hostPoll(accessToken, { active: [session.sessionId] })).json.commands).toEqual([])
+    expect((await share('command', { token, commandId: String(queued.json.commandId) })).json).toEqual({
+      state: 'failed',
+      error: 'host_without_private_folders'
+    })
+    expect(await share('open', { token, browserPublicKey: key.publicKey })).toMatchObject({
+      status: 409,
+      json: { error: 'host_without_private_folders' }
+    })
+
+    await hostPoll(accessToken, { privateFolders: true, active: [session.sessionId] })
+    const opened = await share('open', { token, browserPublicKey: key.publicKey })
+    expect((await hostPoll(accessToken, { privateFolders: true, active: [session.sessionId] })).json.commands).toMatchObject([
+      { id: opened.json.commandId, kind: 'open', privateFolder: { name: 'Ana' } }
+    ])
+  })
+
   it('limits how often one link opens', async () => {
     const accessToken = await hostAccessToken()
     const token = newToken()

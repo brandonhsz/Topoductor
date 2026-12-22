@@ -27341,7 +27341,13 @@
         "copied": "Copied the link. It works once, in one browser.",
         "copiedShare": "Copied the link. Anyone who opens it enters this session until it ends.",
         "rateLimited": "Cloudflare is limiting new tunnels from this network. Try again in a few minutes.",
-        "stop": "Stop"
+        "stop": "Stop",
+        "access": "Access",
+        "accessProjects": "Projects",
+        "accessPrivateFolder": "Private folder",
+        "personName": "Person’s name",
+        "privateFolderDescription": "Gets a new folder in ~/topo/private-folders, with a terminal and agents, and no projects. Not isolated: from the terminal they can reach this computer with your user’s permissions.",
+        "privateFolderTimeLeft": "{{name}}’s private folder · {{time}} left"
       },
       "accounts": {
         "hostBadgeShowing": "Showing accounts from {{value0}}.",

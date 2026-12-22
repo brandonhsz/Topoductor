@@ -34,7 +34,8 @@ export type CloudWebSessions = {
   now: number
   starting: boolean
   busySessionId: string | null
-  start: (ttlMinutes: number) => Promise<void>
+  /** With a name, whoever opens the session reaches only that person's private folder. */
+  start: (ttlMinutes: number, privateFolderName?: string) => Promise<void>
   /** Resolves to a link this browser has not used yet, or null after a toast. */
   freshLink: (sessionId: string) => Promise<string | null>
   stop: (sessionId: string) => Promise<void>
@@ -105,13 +106,13 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
   }, [refresh])
 
   const start = useCallback(
-    async (ttlMinutes: number): Promise<void> => {
+    async (ttlMinutes: number, privateFolderName?: string): Promise<void> => {
       setStarting(true)
       const result = await settle(
         callRuntimeRpc<WebSessionLink>(
           target,
           'settings.webSessionStart',
-          { ttlMinutes },
+          { ttlMinutes, ...(privateFolderName ? { privateFolderName } : {}) },
           { timeoutMs: START_TIMEOUT_MS }
         )
       )
@@ -135,7 +136,11 @@ export function useCloudWebSessions(owner: RuntimeClientTarget): CloudWebSession
       unusedLinks.current.set(link.sessionId, link.url)
       setSessions((prev) => [
         ...prev.filter((session) => session.sessionId !== link.sessionId),
-        { sessionId: link.sessionId, expiresAt: link.expiresAt }
+        {
+          sessionId: link.sessionId,
+          expiresAt: link.expiresAt,
+          ...(privateFolderName ? { privateFolderName } : {})
+        }
       ])
       setNow(Date.now())
       // The listing carries the session's share link.

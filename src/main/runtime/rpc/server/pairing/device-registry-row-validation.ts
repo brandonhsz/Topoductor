@@ -87,6 +87,19 @@ function validVisibleRepoIds(value: unknown): string[] | undefined {
   return Array.isArray(value) ? value.filter((id): id is string => typeof id === 'string') : []
 }
 
+// Present but malformed keeps a folder and workspace nothing matches, rather than full access.
+function validPrivateFolder(value: unknown): DeviceEntry['privateFolder'] {
+  if (value === undefined) {
+    return undefined
+  }
+  return isRecord(value) &&
+    typeof value.root === 'string' &&
+    typeof value.name === 'string' &&
+    typeof value.workspaceId === 'string'
+    ? { root: value.root, name: value.name, workspaceId: value.workspaceId }
+    : { root: '', name: '', workspaceId: '' }
+}
+
 export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
   if (
     !isRecord(device) ||
@@ -113,6 +126,7 @@ export function normalizeLoadedDeviceRow(device: unknown): DeviceEntry | null {
     // Unknown values must not widen: anything but an exact older-row absence stays limited.
     access: device.access === undefined ? undefined : 'limited',
     visibleRepoIds: validVisibleRepoIds(device.visibleRepoIds),
+    privateFolder: validPrivateFolder(device.privateFolder),
     relayBinding: validRelayBinding(device.relayBinding, device.deviceId),
     mobilePairingConnectionMode:
       device.mobilePairingConnectionMode === 'local-only' ? 'local-only' : 'automatic',

@@ -12,6 +12,7 @@ type Host = {
   webClient: boolean
   online: boolean
   lastSeenAt: number
+  privateFolders?: boolean
 }
 
 type Session = {
@@ -19,6 +20,7 @@ type Session = {
   machineId: string
   hostLabel: string
   state: 'starting' | 'ready' | 'stopping' | 'stopped' | 'failed'
+  privateFolderName: string | null
   createdAt: number
   expiresAt: number
   error: string | null
@@ -58,6 +60,9 @@ export function WebSessionsPanel() {
   const [sessions, setSessions] = useState<Session[]>([])
   const [loadError, setLoadError] = useState<string | null>(null)
   const [ttl, setTtl] = useState<Record<string, number>>({})
+  // Per host: empty gives the session the host's projects; a name, that person's own folder workspace.
+  const [folderName, setFolderName] = useState<Record<string, string>>({})
+  const [privateMode, setPrivateMode] = useState<Record<string, boolean>>({})
   const [progress, setProgress] = useState<Progress>({ kind: 'idle' })
   const [now, setNow] = useState(() => Date.now())
   const unmounted = useRef(false)
@@ -107,17 +112,25 @@ export function WebSessionsPanel() {
     }
   }
 
-  const start = (host: Host) =>
-    openWith(`Encendiendo túnel en ${host.label}…`, (browserPublicKey) =>
+  const start = (host: Host) => {
+    const wantsPrivate = host.privateFolders === true && privateMode[host.machineId] === true
+    const privateFolderName = wantsPrivate ? (folderName[host.machineId] ?? '').trim() : ''
+    if (wantsPrivate && !privateFolderName) {
+      setProgress({ kind: 'error', message: 'Escribe el nombre de la persona para su carpeta privada.' })
+      return
+    }
+    return openWith(`Encendiendo túnel en ${host.label}…`, (browserPublicKey) =>
       api<{ commandId: string; sessionId: string }>('/web/sessions', {
         method: 'POST',
         body: JSON.stringify({
           machineId: host.machineId,
           ttlMinutes: ttl[host.machineId] ?? 120,
-          browserPublicKey
+          browserPublicKey,
+          ...(privateFolderName ? { privateFolderName } : {})
         })
       })
     )
+  }
 
   const reopen = (session: Session) =>
     openWith(`Abriendo sesión en ${session.hostLabel}…`, (browserPublicKey) =>
@@ -205,6 +218,34 @@ export function WebSessionsPanel() {
                       </option>
                     ))}
                   </select>
+                  {host.privateFolders ? (
+                  <select
+                    aria-label={`Acceso en ${host.label}`}
+                    value={privateMode[host.machineId] ? 'private' : 'projects'}
+                    onChange={(event) =>
+                      setPrivateMode((current) => ({
+                        ...current,
+                        [host.machineId]: event.target.value === 'private'
+                      }))
+                    }
+                  >
+                    <option value="projects">Proyectos</option>
+                    <option value="private">Carpeta privada</option>
+                  </select>
+                  ) : null}
+                  {host.privateFolders && privateMode[host.machineId] ? (
+
+                    <input
+                      type="text"
+                      maxLength={48}
+                      placeholder="Nombre de la persona"
+                      aria-label={`Nombre para la carpeta privada en ${host.label}`}
+                      value={folderName[host.machineId] ?? ''}
+                      onChange={(event) =>
+                        setFolderName((current) => ({ ...current, [host.machineId]: event.target.value }))
+                      }
+                    />
+                  ) : null}
                   <button
                     type="button"
                     disabled={busy}
@@ -212,8 +253,14 @@ export function WebSessionsPanel() {
                   >
                     Encender
                   </button>
+                  {host.privateFolders && privateMode[host.machineId] ? (
+                    <span className="row-meta muted">
+                      Tendrá una carpeta nueva en este host, con terminal y agentes, sin proyectos. No es
+                      aislamiento: desde la terminal puede llegar al equipo con los permisos de tu usuario.
+                    </span>
+                  ) : null}
                   <span className="row-meta muted">
-                    Para compartirla con otras personas, enciéndela en Topo → Ajustes → Entornos remotos → Topo Cloud y usa «Copiar link»: entra directo a Topo, sin cuenta. Ahí también escoges espejo y repos visibles.
+                    Para compartirla con otras personas, enciéndela en Topo → Ajustes → Entornos remotos → Topo Cloud y usa «Copiar link»: entra directo a Topo, sin cuenta. Ahí también escoges espejo, repos visibles o una carpeta privada para esa persona.
                   </span>
                 </div>
               ) : null}
@@ -233,6 +280,7 @@ export function WebSessionsPanel() {
                 <div className="row-title">{session.hostLabel}</div>
                 <div className="row-meta muted">
                   {STATE_LABELS[session.state]} · quedan {timeLeft(session.expiresAt, now)}
+                  {session.privateFolderName ? ` · Carpeta privada de ${session.privateFolderName}` : ''}
                 </div>
               </div>
               <div className="row-actions">

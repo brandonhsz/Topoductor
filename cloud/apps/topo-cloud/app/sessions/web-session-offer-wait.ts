@@ -26,7 +26,10 @@ const ERRORS: Record<string, string> = {
   runtime_listener_unavailable: 'El servidor de Topo en ese host no está escuchando.',
   sealed_offer_invalid: 'No se pudo abrir la respuesta del host.',
   share_not_found: 'Este link ya no sirve. Pide uno nuevo a quien te lo compartió.',
-  too_many_opens: 'Se abrió demasiadas veces seguidas. Espera unos minutos.'
+  too_many_opens: 'Se abrió demasiadas veces seguidas. Espera unos minutos.',
+  host_without_private_folders: 'Ese host tiene una versión de Topo sin carpetas privadas. Actualízalo primero.',
+  private_folder_unavailable: 'El host no pudo crear la carpeta privada. Usa un nombre con letras o números.',
+  private_folder_or_repos: 'Elige carpeta privada o repos visibles, no ambos.'
 }
 
 export function errorText(code: string): string {

@@ -1,4 +1,6 @@
 import { getDatabase } from '../database/topo-cloud-database'
+import { HttpError } from '../http/json-endpoint'
+import { HOST_WITHOUT_PRIVATE_FOLDERS, type WebSessionRecord } from './web-session-store'
 
 export const WEB_SESSION_HOST_ONLINE_MS = 45_000
 
@@ -13,6 +15,8 @@ export type WebSessionHost = {
   online: boolean
   lastSeenAt: number
   repos: WebSessionHostRepo[] | null
+  /** The host can give a session one person's own folder workspace. */
+  privateFolders: boolean
 }
 
 function parseRepos(value: unknown): WebSessionHostRepo[] | null {
@@ -36,17 +40,18 @@ export async function upsertHost(
     topoVersion: string
     webClient: boolean
     repos?: readonly WebSessionHostRepo[]
+    privateFolders?: boolean
   },
   now = Date.now()
 ): Promise<void> {
   const db = await getDatabase()
   await db.execute({
     sql: `INSERT INTO web_session_hosts (user_id, machine_id, label, platform, topo_version, web_client, last_seen_at,
-            repos_json) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            repos_json, private_folders) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
           ON CONFLICT (user_id, machine_id) DO UPDATE SET label = excluded.label,
             platform = excluded.platform, topo_version = excluded.topo_version,
             web_client = excluded.web_client, last_seen_at = excluded.last_seen_at,
-            repos_json = excluded.repos_json`,
+            repos_json = excluded.repos_json, private_folders = excluded.private_folders`,
     args: [
       userId,
       host.machineId,
@@ -55,7 +60,8 @@ export async function upsertHost(
       host.topoVersion,
       host.webClient ? 1 : 0,
       now,
-      host.repos ? JSON.stringify(host.repos.map(({ id, name }) => ({ id, name }))) : null
+      host.repos ? JSON.stringify(host.repos.map(({ id, name }) => ({ id, name }))) : null,
+      host.privateFolders ? 1 : 0
     ]
   })
 }
@@ -84,7 +90,8 @@ export async function listHosts(userId: string, now = Date.now()): Promise<WebSe
     webClient: Number(row.web_client) === 1,
     online: now - Number(row.last_seen_at) <= WEB_SESSION_HOST_ONLINE_MS,
     lastSeenAt: Number(row.last_seen_at),
-    repos: parseRepos(row.repos_json)
+    repos: parseRepos(row.repos_json),
+    privateFolders: Number(row.private_folders) === 1
   }))
 }
 
@@ -92,12 +99,22 @@ export async function findHost(userId: string, machineId: string, now = Date.now
   return (await listHosts(userId, now)).find((host) => host.machineId === machineId) ?? null
 }
 
+/** Refuses to open a private-folder session on a host that has since lost private folders. */
+export async function requirePrivateFolderHost(session: WebSessionRecord, now = Date.now()) {
+  if (!session.privateFolderName) {
+    return
+  }
+  if ((await findHost(session.userId, session.machineId, now))?.privateFolders !== true) {
+    throw new HttpError(409, HOST_WITHOUT_PRIVATE_FOLDERS)
+  }
+}
+
 /** Sessions the host started from Topo itself: listed here once, so a stop from this page reaches
  *  them and the poll's reconcile does not end them. A row already here (even stopped) is kept. */
 export async function adoptHostSessions(
   userId: string,
   machineId: string,
-  started: readonly { sessionId: string; expiresAt: number }[],
+  started: readonly { sessionId: string; expiresAt: number; privateFolderName?: string }[],
   maxTtlMs: number,
   now = Date.now()
 ): Promise<void> {
@@ -107,12 +124,12 @@ export async function adoptHostSessions(
   }
   const db = await getDatabase()
   await db.batch(
-    live.map(({ sessionId, expiresAt }) => {
+    live.map(({ sessionId, expiresAt, privateFolderName }) => {
       const capped = Math.min(expiresAt, now + maxTtlMs)
       return {
         sql: `INSERT OR IGNORE INTO remote_web_sessions (id, user_id, machine_id, state, ttl_ms,
-                created_at, expires_at, updated_at) VALUES (?, ?, ?, 'ready', ?, ?, ?, ?)`,
-        args: [sessionId, userId, machineId, capped - now, now, capped, now]
+                created_at, expires_at, updated_at, private_folder_name) VALUES (?, ?, ?, 'ready', ?, ?, ?, ?, ?)`,
+        args: [sessionId, userId, machineId, capped - now, now, capped, now, privateFolderName ?? null]
       }
     }),
     'write'

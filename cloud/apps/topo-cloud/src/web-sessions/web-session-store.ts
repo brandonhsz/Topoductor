@@ -17,6 +17,8 @@ export type WebSessionRecord = {
   createdAt: number
   expiresAt: number
   error: string | null
+  /** The session works in this person's own folder workspace on the host. */
+  privateFolderName: string | null
 }
 
 export type HostCommand = {
@@ -25,6 +27,7 @@ export type HostCommand = {
   kind: 'open' | 'stop'
   browserPublicKey?: string
   visibleRepoIds?: string[]
+  privateFolder?: { name: string }
   expiresAt: number
 }
 
@@ -49,7 +52,8 @@ function toSession(row: Row): WebSessionRecord {
     state: String(row.state) as WebSessionState,
     createdAt: Number(row.created_at),
     expiresAt: Number(row.expires_at),
-    error: text(row.error)
+    error: text(row.error),
+    privateFolderName: text(row.private_folder_name)
   }
 }
 
@@ -104,7 +108,8 @@ export async function createSession(
   ttlMs: number,
   browserPublicKey: string,
   visibleRepoIds: readonly string[] | null = null,
-  now = Date.now()
+  now = Date.now(),
+  privateFolderName: string | null = null
 ): Promise<{ sessionId: string; commandId: string }> {
   const db = await getDatabase()
   const session: WebSessionRecord = {
@@ -114,11 +119,13 @@ export async function createSession(
     state: 'starting',
     createdAt: now,
     expiresAt: now + ttlMs,
-    error: null
+    error: null,
+    privateFolderName
   }
   await db.execute({
     sql: `INSERT INTO remote_web_sessions (id, user_id, machine_id, state, ttl_ms, created_at,
-            expires_at, updated_at, visible_repo_ids_json) VALUES (?, ?, ?, 'starting', ?, ?, ?, ?, ?)`,
+            expires_at, updated_at, visible_repo_ids_json, private_folder_name)
+          VALUES (?, ?, ?, 'starting', ?, ?, ?, ?, ?, ?)`,
     args: [
       session.id,
       userId,
@@ -127,7 +134,11 @@ export async function createSession(
       now,
       session.expiresAt,
       now,
-      visibleRepoIds && visibleRepoIds.length > 0 ? JSON.stringify(visibleRepoIds) : null
+      // A private folder never also names repos: the host shows that session none.
+      !privateFolderName && visibleRepoIds && visibleRepoIds.length > 0
+        ? JSON.stringify(visibleRepoIds)
+        : null,
+      privateFolderName
     ]
   })
   return { sessionId: session.id, commandId: await insertCommand(session, 'open', browserPublicKey, now) }
@@ -160,17 +171,21 @@ export async function stopSession(
   }
 }
 
+export const HOST_WITHOUT_PRIVATE_FOLDERS = 'host_without_private_folders'
+
 export async function leaseCommands(
   userId: string,
   machineId: string,
   active: readonly string[],
+  hostHoldsPrivateFolders: boolean,
   now = Date.now()
 ): Promise<HostCommand[]> {
   const db = await getDatabase()
   const rows = (
     await db.execute({
       sql: `SELECT c.*, s.expires_at AS session_expires_at,
-              s.visible_repo_ids_json AS session_visible_repo_ids FROM remote_web_session_commands c
+              s.visible_repo_ids_json AS session_visible_repo_ids,
+              s.private_folder_name AS session_private_folder_name FROM remote_web_session_commands c
             JOIN remote_web_sessions s ON s.id = c.session_id
             WHERE c.user_id = ? AND c.machine_id = ? AND c.completed_at IS NULL
               AND (c.leased_at IS NULL OR c.leased_at <= ?)
@@ -178,15 +193,32 @@ export async function leaseCommands(
       args: [userId, machineId, now - WEB_SESSION_COMMAND_LEASE_MS]
     })
   ).rows
-  const commands: HostCommand[] = rows.map((row) => {
+  // A host that predates private folders drops the folder and would open the session to its
+  // projects, so its opens of a private-folder session fail instead of reaching it.
+  const refused = hostHoldsPrivateFolders
+    ? []
+    : rows.filter((row) => String(row.kind) !== 'stop' && text(row.session_private_folder_name))
+  if (refused.length > 0) {
+    await db.batch(
+      refused.map((row) => ({
+        sql: `UPDATE remote_web_session_commands SET completed_at = ?, error = ?
+              WHERE id = ? AND completed_at IS NULL`,
+        args: [now, HOST_WITHOUT_PRIVATE_FOLDERS, String(row.id)]
+      })),
+      'write'
+    )
+  }
+  const commands: HostCommand[] = rows.filter((row) => !refused.includes(row)).map((row) => {
     const kind = String(row.kind) === 'stop' ? 'stop' : 'open'
     const visibleRepoIds = kind === 'open' ? repoIds(row.session_visible_repo_ids) : null
+    const privateFolderName = kind === 'open' ? text(row.session_private_folder_name) : null
     return {
       id: String(row.id),
       sessionId: String(row.session_id),
       kind,
       ...(text(row.browser_public_key) ? { browserPublicKey: String(row.browser_public_key) } : {}),
       ...(visibleRepoIds ? { visibleRepoIds } : {}),
+      ...(privateFolderName ? { privateFolder: { name: privateFolderName } } : {}),
       expiresAt: Number(row.session_expires_at)
     }
   })

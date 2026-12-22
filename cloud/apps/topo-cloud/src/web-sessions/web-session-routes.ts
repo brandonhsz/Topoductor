@@ -9,6 +9,7 @@ import {
   createSession,
   effectiveState,
   findSession,
+  HOST_WITHOUT_PRIVATE_FOLDERS,
   isLive,
   leaseCommands,
   listSessions,
@@ -18,7 +19,14 @@ import {
   stopSession,
   WEB_SESSION_LIVE_LIMIT
 } from './web-session-store'
-import { adoptHostSessions, findHost, listHosts, touchHost, upsertHost } from './web-session-host-store'
+import {
+  adoptHostSessions,
+  findHost,
+  listHosts,
+  requirePrivateFolderHost,
+  touchHost,
+  upsertHost
+} from './web-session-host-store'
 import { HOST_SHARES, recordShareHashes } from './web-session-share'
 
 const SESSION_ID = z.string().min(1).max(128)
@@ -27,6 +35,16 @@ const COMMAND_ID = z.string().min(1).max(160)
 const REPO_ID = z.string().min(1).max(300)
 const HOST_REPOS = z.array(z.object({ id: REPO_ID, name: z.string().max(200) })).max(200)
 const VISIBLE_REPO_IDS = z.array(REPO_ID).max(200)
+// The host turns the name into a folder (src/shared/cloud-web-sessions/private-folder-contract.ts).
+const PRIVATE_FOLDER_NAME = z
+  .string()
+  .trim()
+  .min(1)
+  .max(48)
+  .refine(
+    (name) => /[a-z0-9]/.test(name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').toLowerCase()),
+    'invalid_private_folder_name'
+  )
 const BROWSER_PUBLIC_KEY = z.string().regex(/^[A-Za-z0-9_-]{87}$/)
 export const WEB_SESSION_TTL_MINUTES = [30, 60, 120, 240, 480, 720] as const
 
@@ -44,7 +62,17 @@ const HostPollBody = z.object({
   webClient: z.boolean(),
   active: z.array(SESSION_ID).max(32),
   repos: HOST_REPOS.optional(),
-  startedHere: z.array(z.object({ sessionId: SESSION_ID, expiresAt: z.number() })).max(32).optional(),
+  privateFolders: z.boolean().optional(),
+  startedHere: z
+    .array(
+      z.object({
+        sessionId: SESSION_ID,
+        expiresAt: z.number(),
+        privateFolderName: PRIVATE_FOLDER_NAME.optional()
+      })
+    )
+    .max(32)
+    .optional(),
   shares: HOST_SHARES.optional()
 })
 
@@ -66,14 +94,14 @@ export async function pollHost(request: Request) {
   const pauseMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS, 4_000, 60_000)
   const checkMs = Math.max(50, Math.min(1_000, holdMs || 1_000))
   const started = Date.now()
-  let commands = await leaseCommands(caller.userId, body.machineId, body.active)
+  let commands = await leaseCommands(caller.userId, body.machineId, body.active, body.privateFolders === true)
   while (commands.length === 0 && !request.signal.aborted) {
     const left = holdMs - (Date.now() - started)
     if (left <= 0) {
       break
     }
     await sleep(Math.min(checkMs, left))
-    commands = await leaseCommands(caller.userId, body.machineId, body.active)
+    commands = await leaseCommands(caller.userId, body.machineId, body.active, body.privateFolders === true)
   }
   const serverNow = Date.now()
   await touchHost(caller.userId, body.machineId, serverNow)
@@ -148,6 +176,7 @@ export async function listWebSessions(request: Request) {
       machineId: session.machineId,
       hostLabel: labels.get(session.machineId) ?? session.machineId,
       state: session.state,
+      privateFolderName: session.privateFolderName,
       createdAt: session.createdAt,
       expiresAt: session.expiresAt,
       error: session.error
@@ -159,7 +188,9 @@ const StartBody = z.object({
   machineId: MACHINE_ID,
   ttlMinutes: z.number().refine((value) => (WEB_SESSION_TTL_MINUTES as readonly number[]).includes(value)),
   browserPublicKey: BROWSER_PUBLIC_KEY,
-  visibleRepoIds: VISIBLE_REPO_IDS.optional()
+  visibleRepoIds: VISIBLE_REPO_IDS.optional(),
+  /** Whoever opens the session works in this person's own folder workspace, shown no projects. */
+  privateFolderName: PRIVATE_FOLDER_NAME.optional()
 })
 
 /** POST /web/sessions. */
@@ -180,12 +211,21 @@ export async function startWebSession(request: Request) {
   if (live.length >= WEB_SESSION_LIVE_LIMIT) {
     throw new HttpError(409, 'too_many_sessions')
   }
+  if (body.privateFolderName && body.visibleRepoIds) {
+    throw new HttpError(400, 'private_folder_or_repos')
+  }
+  // An older host would drop the name and open the session to its projects.
+  if (body.privateFolderName && !host.privateFolders) {
+    throw new HttpError(409, HOST_WITHOUT_PRIVATE_FOLDERS)
+  }
   return createSession(
     user.id,
     body.machineId,
     body.ttlMinutes * 60_000,
     body.browserPublicKey,
-    body.visibleRepoIds ?? null
+    body.visibleRepoIds ?? null,
+    Date.now(),
+    body.privateFolderName ?? null
   )
 }
 
@@ -200,6 +240,7 @@ export async function openWebSession(request: Request, sessionId: string) {
   if (!isLive(session) || state === 'stopping') {
     throw new HttpError(409, 'session_ended')
   }
+  await requirePrivateFolderHost(session)
   return { commandId: await openCommand(session, body.browserPublicKey) }
 }
 
