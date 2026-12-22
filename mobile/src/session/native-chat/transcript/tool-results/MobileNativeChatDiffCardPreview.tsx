@@ -5,7 +5,7 @@ import { useMobileTranslation } from '../../../../i18n/use-mobile-translation'
 import { pressedStyle } from '../../../../theme/mobile-theme'
 import { useThemedStyles } from '../../../../theme/themed-styles'
 import { toolStylesSheet, toolType } from './mobile-native-chat-tool-styles'
-import { DiffRow } from './MobileNativeChatDiffCard'
+import { DiffRow } from './MobileNativeChatDiffRow'
 
 // A closed edit's glance: its first changed lines, plain.
 const PREVIEW_LINES = 3
