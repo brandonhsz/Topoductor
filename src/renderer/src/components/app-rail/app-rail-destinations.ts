@@ -58,7 +58,7 @@ const DESTINATION_OPEN: Record<AppRailDestinationId, (state: AppState) => void> 
   mobile: (state) => state.openMobilePage()
 }
 
-function isRailDestinationId(value: string): value is AppRailDestinationId {
+export function isRailDestinationId(value: string): value is AppRailDestinationId {
   return APP_RAIL_DESTINATION_IDS.some((id) => id === value)
 }
 

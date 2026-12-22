@@ -6,30 +6,34 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /**
- * Moves a saved profile onto the Topo shell once: top bar instead of the app rail, the rail intro retired, and the
- * workspace Summary as the open panel. Later choices stick because the guard stays set.
+ * Moves a saved profile onto the app rail once, with the rail intro retired; one saved before the Topo shell also gets
+ * the workspace Summary as its open panel. Later choices stick because the guards stay set.
  */
-export function adoptTopoShellLayout(
+export function adoptAppRailLayout(
   state: PersistedState,
   savedSettings: Record<string, unknown> | undefined
 ): PersistedState | null {
-  if (savedSettings?.topoShellLayoutDefaultedOn === true) {
+  if (savedSettings?.appRailLayoutDefaultedOn === true) {
     return null
   }
   return {
     ...state,
     settings: {
       ...state.settings,
-      experimentalAppRail: false,
-      experimentalActivityCenter: false,
-      topoShellLayoutDefaultedOn: true
+      experimentalAppRail: true,
+      topoShellLayoutDefaultedOn: true,
+      appRailLayoutDefaultedOn: true
     },
-    ui: { ...state.ui, appRailIntroSeen: true, rightSidebarTab: 'summary' }
+    ui: {
+      ...state.ui,
+      appRailIntroSeen: true,
+      ...(savedSettings?.topoShellLayoutDefaultedOn === true ? {} : { rightSidebarTab: 'summary' })
+    }
   }
 }
 
-/** New profiles start on the Topo shell from defaults; only a profile saved before it moves. */
-export function adoptTopoShellLayoutOnLoad(
+/** New profiles start on the rail from defaults; only a profile saved before it moves. */
+export function adoptAppRailLayoutOnLoad(
   state: PersistedState,
   savedProfile: unknown,
   runtime: { loadNeedsSave: boolean }
@@ -37,7 +41,7 @@ export function adoptTopoShellLayoutOnLoad(
   if (!isRecord(savedProfile) || isTelemetryOnlyProfile(savedProfile)) {
     return state
   }
-  const adopted = adoptTopoShellLayout(
+  const adopted = adoptAppRailLayout(
     state,
     isRecord(savedProfile.settings) ? savedProfile.settings : undefined
   )

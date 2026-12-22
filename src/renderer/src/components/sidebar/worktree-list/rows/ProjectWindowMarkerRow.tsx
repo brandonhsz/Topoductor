@@ -24,12 +24,15 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 import { useAppStore } from '@/store/index'
 import type { AppState } from '@/store/types'
-import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import type {
   ProjectWindowMarkerRow,
   ProjectWindowMarkerWorktreeRef
 } from '../../../../../../shared/sidebar-list/row-types'
 import { selectWorktreeActivityStatus } from '../../workspace-card/activity/use-worktree-activity-status'
+import {
+  readAggregateStatusSliceInputs,
+  sameSliceInputs
+} from '../../workspace-card/activity/worktree-status-match-selector'
 import { getVirtualRowTransform } from '../viewport/virtual-rows'
 import {
   getProjectGroupHeaderPaddingLeft,
@@ -42,36 +45,6 @@ type ProjectAggregateCounts = {
   readonly failed: number
   readonly working: number
   readonly done: number
-}
-
-function readAggregateStatusSliceInputs(state: AppState): readonly unknown[] {
-  return [
-    state.agentStatusByPaneKey,
-    state.agentStatusEpoch,
-    state.tabsByWorktree,
-    state.browserTabsByWorktree,
-    state.unifiedTabsByWorktree,
-    state.structuredChatSleptAtByPaneKey,
-    state.ptyIdsByTabId,
-    state.runtimePaneTitlesByTabId,
-    state.terminalLayoutsByTabId,
-    state.paneForegroundAgentByPaneKey,
-    state.wslHostStatuses,
-    state.repos,
-    selectWorktreesByRepo(state),
-    state.migrationUnsupportedByPtyId,
-    state.runtimeAgentOrchestrationByPaneKey,
-    state.runtimeEnvironments
-  ]
-}
-
-function sameSliceInputs(left: readonly unknown[], right: readonly unknown[]): boolean {
-  for (let i = 0; i < left.length; i += 1) {
-    if (!Object.is(left[i], right[i])) {
-      return false
-    }
-  }
-  return true
 }
 
 function summarizeProjectWindowCounts(

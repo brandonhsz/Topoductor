@@ -44,6 +44,14 @@ function freezeCohort(key: string, existing: boolean): boolean {
 // once storage frees up cannot make a fresh browser look existing.
 let unsavedCohorts: WebCohorts | null = null
 
+/** Settings the rail cohorts may change; a change to any must be saved. */
+export const RAIL_COHORT_SETTING_KEYS = [
+  'experimentalAppRail',
+  'experimentalActivityCenter',
+  'topoShellLayoutDefaultedOn',
+  'appRailLayoutDefaultedOn'
+] as const
+
 export function resetUnsavedWebCohortsForTests(): void {
   unsavedCohorts = null
 }
@@ -102,11 +110,11 @@ export function seedBrowserCohortDefaults(
       settings.experimentalActivityCenter = false
     }
   }
-  // Topo: a browser saved before the Topo shell moves onto it once; a later rail opt-in sticks.
-  if (rawStoredSettings !== null && settings.topoShellLayoutDefaultedOn !== true) {
-    settings.experimentalAppRail = false
-    settings.experimentalActivityCenter = false
+  // Topo: every browser saved before the rail became the default moves onto it once; turning it off later sticks.
+  if ((rawStoredSettings !== null || railExisting) && settings.appRailLayoutDefaultedOn !== true) {
+    settings.experimentalAppRail = true
     settings.topoShellLayoutDefaultedOn = true
+    settings.appRailLayoutDefaultedOn = true
   }
   if (existing && typeof settings.showMobileButton !== 'boolean') {
     settings.showMobileButton = true

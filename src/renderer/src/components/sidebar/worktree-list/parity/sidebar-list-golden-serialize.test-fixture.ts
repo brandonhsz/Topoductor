@@ -101,6 +101,12 @@ export function serializeSidebarRow(
         field('path', row.occurrence ? sectionPath(row.occurrence) : undefined),
         field('parent', row.occurrence?.parent?.key)
       ])
+    case 'inactive-workspaces':
+      return line('INACTIVE', [
+        field('key', row.key),
+        field('count', row.count),
+        field('collapsed', row.collapsed)
+      ])
     case 'pending-creation':
       return line('PENDING', [
         field('key', row.key),

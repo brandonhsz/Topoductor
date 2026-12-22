@@ -1,15 +1,6 @@
 import { appStoreActions } from '@/store/actions'
 import React, { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import {
-  Blocks,
-  BookOpen,
-  CalendarClock,
-  Files,
-  Layers,
-  List,
-  PanelLeftDashed,
-  Smartphone
-} from 'lucide-react'
+import { Layers, PanelLeftDashed } from 'lucide-react'
 import { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useTranslate } from '@/i18n/use-translate'
@@ -29,6 +20,7 @@ import { ActivityRailButton } from './ActivityRailButton'
 import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
 import { BrainRailButton } from './BrainRailButton'
+import { HarnessRailButton } from './HarnessRailButton'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
 import { isSkillsPageAvailable } from '../../../../shared/settings/skills-page-availability'
 import {
@@ -55,6 +47,7 @@ import {
   shownRailDestinationsFromKey,
   type AppRailDestinationId
 } from './app-rail-destinations'
+import { appRailDestinationIcon, appRailDestinationLabel } from './app-rail-destination-display'
 import { getTitlebarSidebarToggle } from '@/app-shell/chrome/titlebar-sidebar-toggle-ref'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 
@@ -73,6 +66,7 @@ export function AppRail({
   const settingsActive = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
   const skillsPageAvailable = useAppStoreKey('settings', isSkillsPageAvailable)
   const workspaceBoardAvailable = useAppStoreKey('settings', isWorkspaceBoardAvailable)
+  const harnessActive = useAppStoreKey('activeView', (activeView) => activeView === 'harness')
   const autoHide = useAppStore(selectAppRailAutoHide)
   const shownDestinationsKey = useAppStore(selectShownRailDestinationsKey)
   const currentDestination = useAppStore(selectCurrentRailDestination)
@@ -134,9 +128,9 @@ export function AppRail({
   const revealCurrentShown = workspacesActive && listVisible
   // The board is a drawer off the Workspaces list, so its toggle shows under the same condition.
   const workspaceBoardShown = revealCurrentShown && workspaceBoardAvailable
-  // Activity and Second Brain never fold, so each keeps its slot.
+  // Workflows, Second Brain and Activity never fold, so each keeps its slot.
   const fixedExtraSlots =
-    1 + (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
+    2 + (activityInbox ? 1 : 0) + (revealCurrentShown ? 1 : 0) + (workspaceBoardShown ? 1 : 0)
   const partition = partitionAppRail(
     shownDestinations.length,
     Math.max(0, capacity - fixedExtraSlots)
@@ -149,6 +143,7 @@ export function AppRail({
     'workspaces',
     ...(activityInbox ? (['activity'] as const) : []),
     ...railDestinations,
+    'harness',
     'brain',
     partition.more ? 'more' : 'customize',
     ...(revealCurrentShown ? (['revealCurrent'] as const) : []),
@@ -165,9 +160,11 @@ export function AppRail({
         ? railDestinations.includes(shownCurrentDestination)
           ? shownCurrentDestination
           : 'more'
-        : settingsActive
-          ? 'account'
-          : null
+        : harnessActive
+          ? 'harness'
+          : settingsActive
+            ? 'account'
+            : null
   const [lastFocusedItem, setLastFocusedItem] = useState<AppRailItemId | null>(null)
   const tabStopItem =
     lastFocusedItem && renderedItems.includes(lastFocusedItem)
@@ -237,52 +234,13 @@ export function AppRail({
   // The toolbar inside the landmark gets its own name so screen readers don't hear "App navigation" twice.
   const toolsLabel = t('appRail.toolsLabel', 'App tools')
   const workspacesLabel = t('appRail.workspaces', 'Workspaces')
-  // The list rows' labels and icons, so the rail reads the same.
-  const destinationLabel = (id: AppRailDestinationId): string => {
-    switch (id) {
-      case 'tasks':
-        return t('auto.components.sidebar.SidebarNav.fee535205b', 'Tasks')
-      case 'automations':
-        return t('auto.components.sidebar.SidebarNav.f323383e9a', 'Automations')
-      case 'artifacts':
-        return t('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')
-      case 'skills':
-        return t('auto.components.sidebar.SidebarNav.skills', 'Skills')
-      case 'plugins':
-        return t('auto.components.settings.PluginsSettingsSection.title', 'Plugins')
-      case 'mobile':
-        return t('auto.components.sidebar.SidebarNav.1b5c41caee', 'Topo Mobile')
-    }
-  }
-  const destinationIcon = (
-    id: AppRailDestinationId,
-    size: number,
-    strokeWidth?: number,
-    className?: string
-  ): React.ReactNode => {
-    const props = { size, strokeWidth, className, 'aria-hidden': true }
-    switch (id) {
-      case 'tasks':
-        return <List {...props} />
-      case 'automations':
-        return <CalendarClock {...props} />
-      case 'artifacts':
-        return <Files {...props} />
-      case 'skills':
-        return <BookOpen {...props} />
-      case 'plugins':
-        return <Blocks {...props} />
-      case 'mobile':
-        return <Smartphone {...props} />
-    }
-  }
   const shownDestinationSet = new Set<AppRailDestinationId>(shownDestinations)
   const customizeRows: AppRailCustomizeRow[] = APP_RAIL_DESTINATION_IDS.filter(
     (id) => (id !== 'plugins' || !isWebClientLocation()) && (id !== 'skills' || skillsPageAvailable)
   ).map((id) => ({
     id,
-    label: destinationLabel(id),
-    icon: destinationIcon(id, 14, undefined, 'size-3.5'),
+    label: appRailDestinationLabel(id, t),
+    icon: appRailDestinationIcon(id, 14, undefined, 'size-3.5'),
     shown: shownDestinationSet.has(id),
     onToggle: () => setRailDestinationShown(id, !shownDestinationSet.has(id))
   }))
@@ -389,17 +347,18 @@ export function AppRail({
             />
           ) : null}
           {railDestinations.map((id) => (
-            <RailItem key={id} tooltip={destinationLabel(id)}>
+            <RailItem key={id} tooltip={appRailDestinationLabel(id, t)}>
               <AppRailButton
                 itemId={id}
-                icon={destinationIcon(id, APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH)}
-                label={destinationLabel(id)}
+                icon={appRailDestinationIcon(id, APP_RAIL_ICON_SIZE, APP_RAIL_ICON_STROKE_WIDTH)}
+                label={appRailDestinationLabel(id, t)}
                 active={destinationActive(id)}
                 tabStop={tabStopItem === id}
                 onClick={() => activateRailDestination(id)}
               />
             </RailItem>
           ))}
+          <HarnessRailButton tabStop={tabStopItem === 'harness'} />
           <BrainRailButton tabStop={tabStopItem === 'brain'} />
           {partition.more ? (
             <AppRailMoreMenu
@@ -407,8 +366,8 @@ export function AppRail({
               customizeRows={customizeRows}
               destinations={foldedDestinations.map((id) => ({
                 id,
-                label: destinationLabel(id),
-                icon: destinationIcon(id, 14),
+                label: appRailDestinationLabel(id, t),
+                icon: appRailDestinationIcon(id, 14),
                 current: destinationActive(id),
                 // Automations focuses its own title when opened.
                 ownsFocusOnOpen: id === 'automations',

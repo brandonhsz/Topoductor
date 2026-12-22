@@ -19,7 +19,7 @@ import {
 } from '../../runtime/client/web-runtime-session'
 import { zcodePlanSiteOwner, settingsForZcodePlanSiteOwner } from './web-zcode-plan-site'
 import * as cardPreferences from '../workspaces/web-worktree-card-style-sync'
-import { seedBrowserCohortDefaults } from './web-defaults-cohort'
+import { RAIL_COHORT_SETTING_KEYS, seedBrowserCohortDefaults } from './web-defaults-cohort'
 import { SETTINGS_STORAGE_KEY, UI_STORAGE_KEY, readJson, writeJson } from '../web-storage'
 
 let skillsPageOwner: string | null = null
@@ -53,9 +53,7 @@ export function getStoredSettings(): GlobalSettings {
       stored.uiLanguage !== migratedStored.uiLanguage ||
       stored.pluginAppThemeLight !== migratedStored.pluginAppThemeLight ||
       stored.pluginAppThemeDark !== migratedStored.pluginAppThemeDark ||
-      stored.experimentalAppRail !== migratedStored.experimentalAppRail ||
-      stored.experimentalActivityCenter !== migratedStored.experimentalActivityCenter ||
-      stored.topoShellLayoutDefaultedOn !== migratedStored.topoShellLayoutDefaultedOn ||
+      RAIL_COHORT_SETTING_KEYS.some((key) => stored[key] !== migratedStored[key]) ||
       stored.showMobileButton !== migratedStored.showMobileButton ||
       stored.experimentalWorktreeCardV2 !== migratedStored.experimentalWorktreeCardV2 ||
       stored.worktreeCardStyleInSettings !== migratedStored.worktreeCardStyleInSettings ||

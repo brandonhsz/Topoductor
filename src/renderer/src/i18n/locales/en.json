@@ -420,6 +420,12 @@
       "status": "Status",
       "model": "Model",
       "pr": "PR/MR"
+    },
+    "needsYou": {
+      "title": "Needs you · {{count}}"
+    },
+    "inactiveWorkspaces": {
+      "count": "{{count}} inactive"
     }
   },
   "app": {

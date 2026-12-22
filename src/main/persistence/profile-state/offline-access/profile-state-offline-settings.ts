@@ -143,8 +143,9 @@ export function updateAgentHookSettingsInProfileState(
       floatingTerminalDefaultedForAllUsers: _floatingTerminalDefaulted,
       // A missing choice must stay missing so the loader keeps an existing profile's Mobile item shown.
       showMobileButton: _showMobileButton,
-      // The loader keeps the rail, Activity Center and Plugins off for existing profiles without a choice.
+      // The loader turns the rail on once, and keeps Activity Center and Plugins off without a choice.
       experimentalAppRail: _experimentalAppRail,
+      appRailLayoutDefaultedOn: _appRailLayoutDefaulted,
       experimentalActivityCenter: _experimentalActivityCenter,
       showPluginsButton: _showPluginsButton,
       // Same for card v2: the loader keeps an existing profile on its saved style without a choice.

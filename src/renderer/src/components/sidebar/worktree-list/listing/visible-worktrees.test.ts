@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { publishBots, setBotHostListing } from '@/lib/bot-catalog-snapshot'
 import { useAppStore } from '@/store'
 import { makeTestBot } from '../../../../../../shared/bots/bot.test-fixture'
@@ -20,7 +20,11 @@ import {
 } from './project-collapse-all'
 import { computeUnmountedSidebarRows, getVisibleWorktreeShortcutTargets } from './visible-worktrees'
 
+// Fixed and recent, so no row folds as inactive.
+const NOW = Date.UTC(2026, 0, 1)
+
 afterEach(() => {
+  vi.useRealTimers()
   setBotHostListing({ hosts: [], updateNeeded: [] })
   useAppStore.setState(useAppStore.getInitialState(), true)
 })
@@ -80,6 +84,7 @@ it('folds open SSH Pinned with an already folded project and preserves Local Pin
 })
 
 it('pending shortcuts hide bot workers and top-level bot workspaces when hide setting is on', () => {
+  vi.useFakeTimers({ now: NOW, toFake: ['Date'] })
   const bot = makeTestBot()
   const owner = { botId: bot.id, installationId: 'local-store', how: 'created' } as const
   const topOwner = { ...owner, placement: 'top-level' } as const
@@ -104,9 +109,9 @@ it('pending shortcuts hide bot workers and top-level bot workspaces when hide se
     ],
     worktreesByRepo: {
       [repo.id]: [
-        { ...worktree, hostId: 'local', id: 'regular' },
-        { ...worktree, hostId: 'local', id: 'worker', botOwner: owner },
-        { ...worktree, hostId: 'local', id: 'top', botOwner: topOwner }
+        { ...worktree, hostId: 'local', lastActivityAt: NOW, id: 'regular' },
+        { ...worktree, hostId: 'local', lastActivityAt: NOW, id: 'worker', botOwner: owner },
+        { ...worktree, hostId: 'local', lastActivityAt: NOW, id: 'top', botOwner: topOwner }
       ]
     }
   })

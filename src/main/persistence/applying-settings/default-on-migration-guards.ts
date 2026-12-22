@@ -8,7 +8,8 @@ const DEFAULT_ON_MIGRATION_GUARDS = [
   ['nestedWorkerMaxDepth', 'nestedWorkerMaxDepthDefaultedToFour'],
   ['experimentalWslHosts', 'experimentalWslHostsDefaultedOn'],
   ['nativeChatAutoContinueAfterUsageLimit', 'nativeChatAutoContinueAfterUsageLimitDefaultedOn'],
-  ['experimentalAppRail', 'topoShellLayoutDefaultedOn']
+  ['experimentalAppRail', 'topoShellLayoutDefaultedOn'],
+  ['experimentalAppRail', 'appRailLayoutDefaultedOn']
 ] as const satisfies readonly (readonly [keyof GlobalSettings, keyof GlobalSettings])[]
 
 /** Explicit writes (or attempts to clear a guard) keep the guard set so later choices stick. */
