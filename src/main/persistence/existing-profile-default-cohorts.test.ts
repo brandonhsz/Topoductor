@@ -70,6 +70,7 @@ describe('existing-profile default cohorts', () => {
       experimentalActivityCenter: false,
       topoShellLayoutDefaultedOn: true,
       showPluginsButton: true,
+      skillsPageAvailable: false,
       showMobileButton: false
     })
     expect(store.getUI().rightSidebarTab).toBe('summary')
@@ -190,12 +191,14 @@ describe('existing-profile default cohorts', () => {
     })
     const secondary = createStore()
     expect(railAndActivity(secondary)).toEqual([false, false])
+    expect(secondary.getSettings().skillsPageAvailable).toBe(false)
     expect(secondary.getSettings().showPluginsButton).toBe(true)
   })
 
-  it('keeps legacy Mobile and Plugins visibility unless the profile saved a choice', async () => {
+  it('keeps legacy Skills, Mobile and Plugins visibility unless the profile saved a choice', async () => {
     writeDataFile(legacyProfile({ theme: 'dark' }))
     const existing = createStore()
+    expect(existing.getSettings().skillsPageAvailable).toBe(true)
     expect(existing.getSettings().showMobileButton).toBe(true)
     expect(existing.getSettings().showPluginsButton).toBe(false)
     await existing.flushAsync()

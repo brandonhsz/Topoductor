@@ -24861,7 +24861,22 @@
         "percentLabel": "Context {{percent}}% used",
         "title": "Context",
         "estimated": "Estimated from the last response.",
-        "deferredNote": "Loaded on demand. Not counted in the used total."
+        "deferredNote": "Loaded on demand. Not counted in the used total.",
+        "categories": {
+          "systemPrompt": "System prompt",
+          "systemTools": "System tools",
+          "deferredSystemTools": "System tools (deferred)",
+          "mcpTools": "MCP tools",
+          "deferredMcpTools": "MCP tools (deferred)",
+          "mcpInstructions": "MCP instructions",
+          "customAgents": "Custom agents",
+          "memoryFiles": "Memory files",
+          "skills": "Skills",
+          "messages": "Messages",
+          "autocompactBuffer": "Autocompact buffer",
+          "compactBuffer": "Compact buffer",
+          "freeSpace": "Free space"
+        }
       },
       "contextMenu": {
         "noSessionContext": "No chat context is available.",
@@ -26105,6 +26120,7 @@
         "draftOnly": "Notes go to your draft. Nothing is sent.",
         "savedToDraft": "Video notes saved to draft",
         "closeAdds": "Added to your message when you close",
+        "copyToRecover": "Copy notes, paste them somewhere safe, then Discard to close.",
         "closeAndAdd": "Close and add notes to message",
         "captureFailed": "Couldn’t capture this frame. Pin again to retry.",
         "openInEditor": "Open in editor",
@@ -26203,6 +26219,9 @@
           "hostUnreachable": "Topo couldn't confirm this chat's host can save names. Try again once it's connected.",
           "windowOnly": "Renamed in this window only",
           "windowOnlyUnavailable": "Saving chat names isn't available on this host or the Topo versions are incompatible, so other windows and devices keep the old name."
+        },
+        "chatTab": {
+          "newChat": "New Chat"
         }
       }
     },
@@ -27719,6 +27738,7 @@
         "disconnectedHostLine": "{{host}} isn’t connected. Its files stay on the host.",
         "filesStayLine": "Its files stay on {{host}}.",
         "removing": "Removing…",
+        "wslOfflineLine": "{{name}} has files in {{distro}}, which Topo no longer opens from Windows. Topo stops its terminals and forgets it, leaving every file where it is.",
         "removeFromTopoTitle": "Remove {{name}} from Topo?"
       }
     },
@@ -28324,7 +28344,8 @@
       "selected_other": "{{count}} of {{total}}",
       "selected_one": "{{count}} of {{total}}",
       "selected": "{{count}} of {{total}}"
-    }
+    },
+    "memberOnOtherFilesystem": "“{{member}}” is on {{memberPlace}}, but this workspace’s folder is on {{rootPlace}}, where its checkout would not work. Choose a workspace folder on {{memberPlace}} in this project’s settings, or leave “{{member}}” out, then try again."
   },
   "sourceControl": {
     "sectionAgentStarted": "Started in {{value0}}",
@@ -30560,6 +30581,10 @@
       "remove": "Remove from Topo…",
       "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
       "driveRefusal": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.",
+      "driveProjectRefusal": "This workspace is inside {{distro}}, which Topo no longer opens from Windows. Remove it from Topo (its files stay in {{distro}}), or open it from a WSL terminal.",
+      "hostRefusal": "Topo on the host computer can't open this workspace while {{distro}} is offline there. Remove it from Topo on that computer.",
+      "workspaceTitle": "Offline: inside {{distro}}",
+      "workspaceWhy": "Topo no longer opens folders inside WSL from Windows. Remove it from Topo (its files stay in WSL), or open it from a WSL terminal.",
       "folderRestartWhy": "WSL hosts are off. Restart Topo to open these folder workspaces from Windows again, or remove them from Topo. Your files stay where they are.",
       "restartWhy": "WSL hosts are off. Restart Topo to open this project from Windows again, or remove it from Topo. Your files stay where they are.",
       "folderWsl1": "{{distro}} uses WSL 1, which can’t run a Topo host. Convert it with {{command}}, then move these folder workspaces to its host, or remove them from Topo.",
@@ -32327,7 +32352,7 @@
         "copyLink": "Copy link",
         "linkUntil": "(works once, until {{time}}).",
         "linkOnce": "(works once).",
-        "tryIt": "Try it in any channel or DM",
+        "tryIt": "Mention @{{name}} in any channel or DM",
         "preview": {
           "label": "Mention @{{name}} in Slack to ask it.",
           "now": "now",
@@ -35344,7 +35369,12 @@
         "pick": "Assignee: {{name}}",
         "paused": "Paused"
       },
-      "commentTextLimit": "A comment takes up to {{max}} characters. Shorten it and try again."
+      "commentTextLimit": "A comment takes up to {{max}} characters. Shorten it and try again.",
+      "search": {
+        "label": "Search items",
+        "placeholder": "Search items…",
+        "noMatches": "No items match “{{query}}”."
+      }
     },
     "search": {
       "open": "Search bots",

@@ -25243,6 +25243,9 @@
           "hostUnreachable": "Topo, bu sohbetin ana makinesinin adları kaydedebildiğini doğrulayamadı. Bağlantı kurulduğunda yeniden deneyin.",
           "windowOnly": "Yalnızca bu pencerede yeniden adlandırıldı",
           "windowOnlyUnavailable": "Bu ana makinede sohbet adları kaydedilemiyor veya Topo sürümleri uyumsuz; bu nedenle diğer pencereler ve cihazlar eski adı korur."
+        },
+        "chatTab": {
+          "newChat": "Yeni sohbet"
         }
       }
     },
@@ -26576,6 +26579,7 @@
         "disconnectedHostLine": "{{host}} bağlı değil. Dosyalar ana makinede kalır.",
         "filesStayLine": "Dosyalar {{host}} üzerinde kalır.",
         "removing": "Kaldırılıyor…",
+        "wslOfflineLine": "{{name}}, Topo'nın artık Windows'tan açmadığı {{distro}} içinde dosyalar içeriyor. Topo terminallerini durdurur ve onu unutur; tüm dosyalar olduğu yerde kalır.",
         "removeFromTopoTitle": "{{name}} Topo'dan kaldırılsın mı?"
       }
     },
@@ -29922,6 +29926,10 @@
       "remove": "Topo'dan kaldır…",
       "refusal": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın.",
       "driveRefusal": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bunları Windows sürücü yolundan açın veya Topo'dan kaldırın.",
+      "driveProjectRefusal": "Bu çalışma alanı {{distro}} içinde ve Topo onu artık Windows'tan açmıyor. Onu Topo'dan kaldırın (dosyaları {{distro}} içinde kalır) veya bir WSL terminalinden açın.",
+      "hostRefusal": "{{distro}} ana bilgisayarda çevrimdışıyken oradaki Topo bu çalışma alanını açamaz. Onu o bilgisayardaki Topo'dan kaldırın.",
+      "workspaceTitle": "Çevrimdışı: {{distro}} içinde",
+      "workspaceWhy": "Topo artık WSL içindeki klasörleri Windows'tan açmıyor. Onu Topo'dan kaldırın (dosyaları WSL'de kalır) veya bir WSL terminalinden açın.",
       "folderRestartWhy": "WSL ana bilgisayarları kapalı. Bu klasör çalışma alanlarını yeniden Windows’tan açmak için Topo’yı yeniden başlatın veya Topo’dan kaldırın. Dosyalarınız olduğu yerde kalır.",
       "restartWhy": "WSL ana bilgisayarları kapalı. Bu projeyi yeniden Windows’tan açmak için Topo’yı yeniden başlatın veya Topo’dan kaldırın. Dosyalarınız olduğu yerde kalır.",
       "folderWsl1": "{{distro}}, Topo ana bilgisayarı çalıştıramayan WSL 1’i kullanıyor. {{command}} ile dönüştürün, ardından bu klasör çalışma alanlarını ana bilgisayarına taşıyın veya Topo’dan kaldırın.",
@@ -31641,7 +31649,12 @@
         "pick": "Atanan: {{name}}",
         "paused": "Duraklatıldı"
       },
-      "commentTextLimit": "Bir yorum en fazla {{max}} karakter olabilir. Kısaltıp yeniden deneyin."
+      "commentTextLimit": "Bir yorum en fazla {{max}} karakter olabilir. Kısaltıp yeniden deneyin.",
+      "search": {
+        "label": "Öğelerde ara",
+        "placeholder": "Öğelerde ara…",
+        "noMatches": "“{{query}}” ile eşleşen öğe yok."
+      }
     },
     "hover": {
       "asksQuestion": "Yanıtınızı bekliyor",
@@ -33052,7 +33065,7 @@
         "copyLink": "Bağlantıyı kopyala",
         "linkUntil": "({{time}} saatine kadar yalnızca bir kez kullanılabilir).",
         "linkOnce": "(tek kullanımlıktır).",
-        "tryIt": "Herhangi bir kanalda veya doğrudan mesajda deneyin",
+        "tryIt": "Herhangi bir kanalda veya doğrudan mesajda @{{name}} etiketleyin",
         "preview": {
           "label": "Slack’te soru sormak için @{{name}} yazarak bottan bahsedin.",
           "now": "şimdi",
@@ -35325,7 +35338,8 @@
       "selected": "{{count}} / {{total}}",
       "selected_one": "{{count}} / {{total}}",
       "selected_other": "{{count}} / {{total}}"
-    }
+    },
+    "memberOnOtherFilesystem": "“{{member}}” {{memberPlace}} üzerinde, ancak bu çalışma alanının klasörü {{rootPlace}} üzerinde ve orada checkout’u çalışmaz. Bu projenin ayarlarında {{memberPlace}} üzerinde bir çalışma alanı klasörü seçin ya da “{{member}}” öğesini dışarıda bırakın, sonra yeniden deneyin."
   },
   "orchestration": {
     "progressNote": {

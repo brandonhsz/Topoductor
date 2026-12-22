@@ -78,6 +78,13 @@ export function unwrapIpcErrorMessage(
     default: {
       // Main's offline-bridge refusal is English text (the IPC contract); show the locale's copy.
       const offline = wslBridgeOfflineRefusal(unwrapped)
+      if (offline?.driveProject) {
+        return t(
+          'wslMove.offline.driveProjectRefusal',
+          'This workspace is inside {{distro}}, which Topo no longer opens from Windows. Remove it from Topo (its files stay in {{distro}}), or open it from a WSL terminal.',
+          { distro: offline.distro }
+        )
+      }
       if (offline?.drive) {
         return t(
           'wslMove.offline.driveRefusal',

@@ -5,7 +5,8 @@ import type {
 } from '../../agent-session/lifecycle/agent-session-resume'
 import type { SessionOptionValue } from '../../native-chat/input/native-chat-session-options'
 import { buildSleepingAgentLaunchConfig } from '../../agent-session/lifecycle/resume/sleeping-agent-launch-config'
-import { resolveAgentLaunchCommand, withAgentTerminalInputArgs } from './tui-agent-launch-command'
+import { resolveAgentLaunchCommand } from './tui-agent-launch-command'
+import { withAgentTerminalInputArgs } from './codex-startup-args'
 import { startupUpdatePromptSuppression } from './agent-startup-update-prompt'
 import type { AgentStartupPlan } from './tui-agent-startup'
 import {

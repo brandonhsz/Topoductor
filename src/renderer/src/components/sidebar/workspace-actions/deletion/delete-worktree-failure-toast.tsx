@@ -1,5 +1,5 @@
 // @protected-copy
-import React from 'react'
+import React, { useEffect } from 'react'
 import { toast } from 'sonner'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { Button } from '../../../ui/button'
@@ -8,7 +8,13 @@ import { useTranslate } from '@/i18n/use-translate'
 import { WorktreeForceDeleteButton } from './WorktreeForceDeleteButton'
 import { isNestedWorktreeRemovalError } from '../../../../../../shared/worktree/removal/nested-removal'
 import { composeWorktreeHostIdentity } from '../../../../../../shared/worktree/host-qualified-identity'
-import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
+import {
+  LOCAL_EXECUTION_HOST_ID,
+  type ExecutionHostId
+} from '../../../../../../shared/execution-host/execution-host'
+import { useAppStoreFields } from '@/store/use-app-store-keys'
+import { findIndexedWorktrees } from '@/lib/workspace/ownership/worktree-runtime-owner-index'
+import { selectWorktreesByRepo } from '@/store/workspaces/catalog/workspace-record-fields'
 import {
   isLockedWorktreeRemovalError,
   isStructuredSessionForceDeleteReason,
@@ -42,6 +48,10 @@ type DeleteWorktreeFailureToastOptions = {
   worktreeName: string
   nestedRemovalTarget?: WorktreeRemovalTarget
   onNestedDeleted?: () => void
+  /** The workspace is inside an offline distro: Topo can only forget it. */
+  onRemoveFromTopo?: () => void
+  /** A git worktree row: dismiss once the store no longer lists it. */
+  dismissWhenRowRemoved?: boolean
 }
 
 // Qualify toast IDs by host because worktree IDs may repeat across machines.
@@ -54,7 +64,26 @@ export function dismissDeleteWorktreeFailureToast(target: WorktreeRemovalTarget)
   toast.dismiss(deleteWorktreeFailureToastId(target))
 }
 
+/** Whether the store still lists the workspace on the host the toast names. */
+function useWorktreeStillListed(
+  worktreeId: string,
+  executionHostId: ExecutionHostId | null | undefined,
+  enabled: boolean
+): boolean {
+  return useAppStoreFields(
+    ['worktreesByRepo'],
+    (state) =>
+      !enabled ||
+      findIndexedWorktrees(selectWorktreesByRepo(state), worktreeId).some(
+        (row) => !executionHostId || (row.hostId ?? LOCAL_EXECUTION_HOST_ID) === executionHostId
+      )
+  )
+}
+
 function DeleteWorktreeFailureToastBody({
+  worktreeId,
+  executionHostId,
+  dismissWhenRowRemoved,
   description,
   canForceDelete,
   canWaiveArchiveHook,
@@ -66,8 +95,12 @@ function DeleteWorktreeFailureToastBody({
   toastId,
   nestedRemovalTarget,
   worktreeName,
-  onNestedDeleted
+  onNestedDeleted,
+  onRemoveFromTopo
 }: {
+  worktreeId: string
+  executionHostId?: ExecutionHostId | null
+  dismissWhenRowRemoved: boolean
   description?: string
   canForceDelete: boolean
   canWaiveArchiveHook: boolean
@@ -80,8 +113,16 @@ function DeleteWorktreeFailureToastBody({
   nestedRemovalTarget?: WorktreeRemovalTarget
   worktreeName: string
   onNestedDeleted?: () => void
+  onRemoveFromTopo?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
+  // A row removed another way (Remove from Topo, another window): its buttons would act on nothing.
+  const listed = useWorktreeStillListed(worktreeId, executionHostId, dismissWhenRowRemoved)
+  useEffect(() => {
+    if (!listed) {
+      toast.dismiss(toastId)
+    }
+  }, [listed, toastId])
   const viewChanges = (): void => {
     toast.dismiss(toastId)
     onViewChanges()
@@ -119,6 +160,19 @@ function DeleteWorktreeFailureToastBody({
             onAlwaysForceDelete={onAlwaysForceDelete}
           />
         ) : null}
+        {onRemoveFromTopo ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => {
+              toast.dismiss(toastId)
+              onRemoveFromTopo()
+            }}
+          >
+            {t('auto.components.sidebar.ForgetSshWorkspaceDialog.forget', 'Remove from Topo')}
+          </Button>
+        ) : null}
         {canWaiveArchiveHook ? (
           <Button type="button" variant="destructive" size="sm" onClick={deleteAnyway}>
             {t('auto.components.sidebar.delete.worktree.failure.archive.waiver', 'Delete Anyway')}
@@ -144,7 +198,9 @@ export function showDeleteWorktreeFailureToast({
   executionHostId,
   worktreeName,
   nestedRemovalTarget,
-  onNestedDeleted
+  onNestedDeleted,
+  onRemoveFromTopo,
+  dismissWhenRowRemoved
 }: DeleteWorktreeFailureToastOptions): void {
   const toastCopy = getDeleteWorktreeToastCopy(
     worktreeName,
@@ -167,6 +223,9 @@ export function showDeleteWorktreeFailureToast({
     id,
     description: (
       <DeleteWorktreeFailureToastBody
+        worktreeId={worktreeId}
+        executionHostId={executionHostId}
+        dismissWhenRowRemoved={dismissWhenRowRemoved === true}
         description={toastCopy.description}
         canForceDelete={canForceDelete}
         canWaiveArchiveHook={canWaiveArchiveHook === true}
@@ -184,10 +243,14 @@ export function showDeleteWorktreeFailureToast({
         nestedRemovalTarget={nestedTarget}
         worktreeName={worktreeName}
         onNestedDeleted={onNestedDeleted}
+        onRemoveFromTopo={onRemoveFromTopo}
       />
     ),
     // A toast offering a destructive choice must not expire before the user reads the reason.
-    duration: canForceDelete || canWaiveArchiveHook === true || nestedTarget ? Infinity : 10000,
+    duration:
+      canForceDelete || canWaiveArchiveHook === true || nestedTarget || onRemoveFromTopo
+        ? Infinity
+        : 10000,
     dismissible: true
   })
 }

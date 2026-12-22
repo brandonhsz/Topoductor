@@ -8,10 +8,12 @@ const {
   readFileSync,
   readSync,
   readdirSync,
+  renameSync,
   writeFileSync
 } = require('node:fs')
 const { basename, join, relative, resolve, sep } = require('node:path')
 const {
+  TOPOD_CLI_PACKAGE_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR
 } = require('../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts')
@@ -70,6 +72,26 @@ function assertTopodTemplateBuilt(
 
 function sha256(path) {
   return createHash('sha256').update(readFileSync(path)).digest('hex')
+}
+
+function writeFileAtomic(filePath, content) {
+  const tempPath = `${filePath}.${process.pid}.tmp`
+  writeFileSync(tempPath, content)
+  renameSync(tempPath, filePath)
+}
+
+function stampPackagedTopodTemplateVersion(templateDir, version) {
+  if (typeof version !== 'string' || version.length === 0) {
+    return
+  }
+  const packageJsonPath = join(templateDir, ...TOPOD_CLI_PACKAGE_FILENAME.split('/'))
+  const packageJson = JSON.parse(readFileSync(packageJsonPath, 'utf8'))
+  if (packageJson.version === version) {
+    return
+  }
+  // Temp-and-rename avoids mutating hard-linked files in out/topod-template.
+  writeFileAtomic(packageJsonPath, `${JSON.stringify({ ...packageJson, version })}\n`)
+  resealTopodTemplateManifest(templateDir, [TOPOD_CLI_PACKAGE_FILENAME])
 }
 
 function isMachO(path) {
@@ -132,12 +154,12 @@ function resealTopodTemplateManifest(templateDir, signedPaths) {
       throw new Error(`[packaged-topod-template] ${path} is not a template manifest entry`)
     }
   }
-  writeFileSync(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
+  writeFileAtomic(manifestPath, `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
 // Notarization requires Developer ID on nested Mach-O: afterPack signs, reseals and verifies exact shipped bytes.
 async function finalizePackagedTopodTemplate(resourcesDir, options) {
-  const { platform, env = process.env, signMacBinary } = options
+  const { platform, version, env = process.env, signMacBinary } = options
   const templateDir = join(resourcesDir, TOPOD_TEMPLATE_RESOURCE_DIR)
   if (!existsSync(templateDir)) {
     if (isTopodTemplateRequired(env)) {
@@ -148,6 +170,7 @@ async function finalizePackagedTopodTemplate(resourcesDir, options) {
   }
   // Deduplicate byte-identical ripgrep (including darwin-*) before macOS signing rewrites Mach-O bytes.
   compactPackagedTopodRipgrep(resourcesDir)
+  stampPackagedTopodTemplateVersion(templateDir, version)
   let signedDarwinRipgrep = false
   if (platform === 'darwin') {
     for (const rgArch of ['darwin-x64', 'darwin-arm64']) {
@@ -207,7 +230,8 @@ module.exports = {
   topodTemplateMacEntitlements,
   topodTemplateMacSignIgnore,
   resealTopodTemplateManifest,
-  resealSignedWindowsApp
+  resealSignedWindowsApp,
+  stampPackagedTopodTemplateVersion
 }
 
 if (require.main === module) {

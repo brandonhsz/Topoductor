@@ -19,7 +19,7 @@ import {
   isLegacyOpenCodeSessionCookie,
   isLegacySshPtyOwnerLease
 } from '../../leasing-ssh-ptys/secret-validation'
-import { readGitHubCacheDatabase } from '../github-cache/github-cache-database'
+import { readStoredGitHubCache } from './stored-github-cache-read'
 import { retainLegacyOpenCodeGoApiKey } from './legacy-opencode-go-api-key-migration'
 import { normalizeWorktreeLinkedItemMetadata } from '../../tracking-repos/worktree-metadata-normalization'
 import { migrateLoadedAutomations } from './loaded-automation-migrations'
@@ -36,6 +36,7 @@ import { prepareLoadedTerminalSettings } from './prepare-loaded-terminal-setting
 import { prepareLoadedProfileSettings } from './prepare-loaded-profile-settings'
 import { adoptTopoShellLayoutOnLoad } from './topo-shell-layout-adoption'
 import { normalizeLoadedProfileState } from './normalize-loaded-profile-state'
+import { keepBotWorkspacesCleanupOffForExistingProfiles } from './bot-workspaces-cleanup-cohort'
 
 import type { StoreRuntimeState } from '../store-runtime-state'
 import type { LoadedCohortMigrationOperations } from './loaded-cohort-migrations'
@@ -260,26 +261,30 @@ export class LoadedStateParsingOperations {
     const migrated = {
       ...this.cohorts.carryChatUiChoices(
         this.cohorts.seedDeleteTopoChatsWithWorkspace(
-          this.cohorts.keepMobileButtonForExistingProfiles(
-            adoptTopoShellLayoutOnLoad(
-              this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
-                this.cohorts.seedWorktreeCardStyle(
-                  this.cohorts.keepResumeOnRestartOffForExistingProfiles(
-                    this.cohorts.migrateTelemetry(
-                      current,
-                      fileExistedOnLoad,
-                      assignOnboardingAgentSurfaceCohort
+          keepBotWorkspacesCleanupOffForExistingProfiles(
+            this.cohorts.keepMobileButtonForExistingProfiles(
+              adoptTopoShellLayoutOnLoad(
+                this.cohorts.keepAppRailAndActivityCenterOffForExistingProfiles(
+                  this.cohorts.seedWorktreeCardStyle(
+                    this.cohorts.keepResumeOnRestartOffForExistingProfiles(
+                      this.cohorts.migrateTelemetry(
+                        current,
+                        fileExistedOnLoad,
+                        assignOnboardingAgentSurfaceCohort
+                      ),
+                      parsed
                     ),
-                    parsed
+                    rawSavedProfile
                   ),
                   rawSavedProfile
                 ),
-                rawSavedProfile
+                rawSavedProfile,
+                this.runtime
               ),
-              rawSavedProfile,
-              this.runtime
+              rawSavedProfile
             ),
-            rawSavedProfile
+            rawSavedProfile,
+            this.runtime
           ),
           rawSavedProfile
         ),
@@ -314,17 +319,5 @@ export class LoadedStateParsingOperations {
       workspaceSessionBytes: Buffer.byteLength(JSON.stringify(migrated.workspaceSession))
     }))
     return migrated
-  }
-}
-
-function readStoredGitHubCache(
-  dataFile: string
-): ReturnType<typeof readGitHubCacheDatabase> | null {
-  try {
-    return readGitHubCacheDatabase(dataFile)
-  } catch (error) {
-    // A disposable cache must never block startup; the first poll refills it.
-    console.warn('[persistence] Failed to read github cache:', error)
-    return null
   }
 }

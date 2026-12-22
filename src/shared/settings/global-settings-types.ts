@@ -257,7 +257,7 @@ export type GlobalSettings = GlobalSettingsBase &
     cloudWebSessionsEnabled?: boolean
     /** Only toggles the sidebar shortcut; Artifacts stay reachable from Settings. */
     showArtifactsButton?: boolean
-    /** Only toggles the sidebar shortcut; Skills stay reachable from Settings. */
+    /** Controls the shortcut when the Skills page is available. */
     showSkillsButton?: boolean
     /** Only toggles the sidebar shortcut; Topo Mobile stays reachable from Settings. */
     showMobileButton?: boolean

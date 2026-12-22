@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import type { TuiAgent } from '../../shared/agent-launch/catalog/tui-agent'
-import { withCodexArgs } from '../../shared/agent-launch/startup/tui-agent-launch-command'
+import { withCodexArgs } from '../../shared/agent-launch/startup/codex-startup-args'
 import type { AgentStartupShell } from '../../shared/agent-launch/startup/tui-agent-startup-shell'
 import { withClaudeOption } from '../../shared/agent-launch/startup/claude-plugin-dir-launch'
 
