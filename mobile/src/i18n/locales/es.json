@@ -7349,7 +7349,7 @@
       "offlineSeenJustNow": "Sin conexión · visto ahora mismo",
       "seenAgo": "Visto hace {{ago}}",
       "seenJustNow": "Visto ahora mismo",
-      "clearAll": "Limpiar todo",
+      "clear": "Limpiar",
       "idle": "Inactivo",
       "results": "Resultados",
       "needYouCount_one": "{{count}} requiere tu atención",
@@ -10420,5 +10420,15 @@
       "app": "Provocar un fallo grave en la aplicación"
     },
     "dontSend": "No enviar"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_many": "{{count}} espacios de trabajo hijos",
+      "children_one": "{{count}} espacio de trabajo hijo",
+      "children_other": "{{count}} espacios de trabajo hijos",
+      "more": "{{count}} más",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Mostrar menos"
+    }
   }
 }

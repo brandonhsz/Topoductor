@@ -224,7 +224,7 @@ it('copies personal shortcuts while withholding only the owned Agent View chord'
   writeFileSync(
     join(home, 'topo-agent-view.json'),
     JSON.stringify({
-      owner: 'stablyai/orca/claude-agent-view',
+      owner: 'brandonhsz/Topoductor/claude-agent-view',
       binding: { context: 'Chat', chord: 'ctrl+alt+g' }
     })
   )

@@ -10129,11 +10129,11 @@
       "offlineSeenJustNow": "Offline · seen just now",
       "seenAgo": "Seen {{ago}} ago",
       "seenJustNow": "Seen just now",
-      "clearAll": "Clear all",
       "idle": "Idle",
       "results": "Results",
       "needYouCount_one": "{{count}} needs you",
-      "needYouCount_other": "{{count}} need you"
+      "needYouCount_other": "{{count}} need you",
+      "clear": "Clear"
     },
     "swipe": {
       "read": "Read",
@@ -10605,6 +10605,15 @@
       "placeholder": "Email",
       "title": "Enter your work email",
       "unknownCompany": "This email isn’t set up for company sign-in."
+    }
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "{{count}} child workspace",
+      "children_other": "{{count}} child workspaces",
+      "more": "{{count}} more",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Show fewer"
     }
   }
 }

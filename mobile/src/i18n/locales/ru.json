@@ -10113,7 +10113,7 @@
       "offlineSeenJustNow": "Не в сети · был только что",
       "seenAgo": "Был {{ago}} назад",
       "seenJustNow": "Был только что",
-      "clearAll": "Убрать все",
+      "clear": "Убрать",
       "idle": "В ожидании",
       "results": "Результаты",
       "needYouCount_one": "{{count}} ждёт вас",
@@ -10487,5 +10487,16 @@
       "app": "Аварийно завершить приложение"
     },
     "dontSend": "Не отправлять"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_few": "{{count}} дочерних рабочих пространства",
+      "children_many": "{{count}} дочерних рабочих пространств",
+      "children_one": "{{count}} дочернее рабочее пространство",
+      "children_other": "{{count}} дочерних рабочих пространства",
+      "more": "Ещё {{count}}",
+      "pullRequest": "Пул-реквест {{state}}",
+      "showFewer": "Свернуть"
+    }
   }
 }

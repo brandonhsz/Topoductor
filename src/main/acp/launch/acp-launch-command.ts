@@ -53,7 +53,7 @@ const acpSearchPath = (
     ...spec.installDirectories({ env, homePath })
   ]
     .filter((entry): entry is string => Boolean(entry))
-    .join(delimiter)
+    .join(process.platform === 'win32' ? ';' : ':')
 
 type AcpCommandOptions<R> = {
   commandSettings?: StructuredAgentCommandSettings
