@@ -1,5 +1,6 @@
 import type { PersistedState } from '../../../shared/topo-profiles/persisted-state-types'
 import type { Repo } from '../../../shared/repository/repo-types'
+import type { RepoUpdatableField } from './repo-updatable-fields'
 import {
   type ExecutionHostId,
   getRepoExecutionHostId
@@ -92,39 +93,7 @@ export class RepoUpdatePersistenceOperations {
 
   updateRepo(
     target: RepoHostTarget,
-    updates: Partial<
-      Pick<
-        Repo,
-        | 'displayName'
-        | 'badgeColor'
-        | 'repoIcon'
-        | 'upstream'
-        | 'gitRemoteIdentity'
-        | 'hookSettings'
-        | 'editorFormatter'
-        | 'worktreeBaseRef'
-        | 'worktreeBasePath'
-        | 'kind'
-        | 'folderUpgradeGitRootPath'
-        | 'executionHostId'
-        | 'symlinkPaths'
-        | 'dictationTerms'
-        | 'issueSourcePreference'
-        | 'defaultJiraProject'
-        | 'forkSyncMode'
-        | 'agentWorkspaceTrust'
-        | 'mcpServers'
-        | 'externalWorktreeVisibilityPromptDismissedAt'
-        | 'externalWorktreeInboxBaselinePaths'
-        | 'importedExternalWorktreePaths'
-        | 'forgottenWorktreePaths'
-        | 'customWorktreeVisibilitySources'
-        | 'worktreeVisibilitySourcePreferences'
-        | 'projectGroupId'
-        | 'projectHostSetupMethod'
-        | 'linkedFolderProjectId'
-      >
-    > & {
+    updates: Partial<Pick<Repo, RepoUpdatableField>> & {
       projectGroupOrder?: number | null
       externalWorktreeVisibility?: Repo['externalWorktreeVisibility'] | null
       agentWorktreeVisibility?: Repo['agentWorktreeVisibility'] | null

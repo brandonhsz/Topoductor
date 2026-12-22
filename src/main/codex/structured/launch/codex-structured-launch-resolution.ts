@@ -1,5 +1,5 @@
 import { sharedCodexServerPool } from '../../app-server/shared-servers/codex-shared-server-pool'
-import type { CodexTopoLaunchDeps } from './codex-topo-launch-deps'
+import { type CodexTopoLaunchDeps, withCodexTopoInstructions } from './codex-topo-launch-deps'
 import { waitForConfirmedCodexThreadUnload } from '../../app-server/codex-thread-closings'
 import { KeptProviderRelayUnreachableError } from '../../../provider-relay/app-provider-relays'
 import { deliverHostMcpServers } from '../../../mcp-servers/session-host-mcp-delivery'
@@ -227,14 +227,12 @@ export function codexStructuredLaunchPart(
       })
     }
     const linkedSkills = await basis.linkedSkills()
-    const developerInstructions =
-      [
-        await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
-        await deps.resolveDeveloperInstructions?.(record.location.workspaceId, record.sessionId),
-        await deps.resolveBrainInstructions?.(record.location.workspaceId, record.sessionId)
-      ]
-        .filter(Boolean)
-        .join('\n\n') || null
+    const developerInstructions = await withCodexTopoInstructions(
+      deps,
+      await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
+      record.location.workspaceId,
+      record.sessionId
+    )
     // Codex merges a same-named server from Topo into one of its own, so that one runs alone.
     // Its tools may take the daemon's front unless the run is kept on a shared server, which has
     // none; a launch given one runs on its own relayed app-server even with sharing on (opener).

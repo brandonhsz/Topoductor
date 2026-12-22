@@ -9,3 +9,17 @@ export type CodexTopoLaunchDeps = {
     workspaceId: string
   ) => Promise<{ configArgs: string[]; env: Record<string, string> } | null>
 }
+
+/** The chat's own instructions followed by Topo's Harness flow and second brain; null when none. */
+export async function withCodexTopoInstructions(
+  deps: CodexTopoLaunchDeps,
+  own: string | null,
+  workspaceId: string,
+  sessionId: string
+): Promise<string | null> {
+  const extra = [
+    await deps.resolveDeveloperInstructions?.(workspaceId, sessionId),
+    await deps.resolveBrainInstructions?.(workspaceId, sessionId)
+  ]
+  return [own, ...extra].filter(Boolean).join('\n\n') || null
+}

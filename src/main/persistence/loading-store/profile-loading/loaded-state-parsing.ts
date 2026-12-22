@@ -19,7 +19,7 @@ import {
   isLegacyOpenCodeSessionCookie,
   isLegacySshPtyOwnerLease
 } from '../../leasing-ssh-ptys/secret-validation'
-import { readGitHubCacheDatabase } from '../github-cache/github-cache-database'
+import { readStoredGitHubCache } from './stored-github-cache-read'
 import { retainLegacyOpenCodeGoApiKey } from './legacy-opencode-go-api-key-migration'
 import { normalizeWorktreeLinkedItemMetadata } from '../../tracking-repos/worktree-metadata-normalization'
 import { migrateLoadedAutomations } from './loaded-automation-migrations'
@@ -319,17 +319,5 @@ export class LoadedStateParsingOperations {
       workspaceSessionBytes: Buffer.byteLength(JSON.stringify(migrated.workspaceSession))
     }))
     return migrated
-  }
-}
-
-function readStoredGitHubCache(
-  dataFile: string
-): ReturnType<typeof readGitHubCacheDatabase> | null {
-  try {
-    return readGitHubCacheDatabase(dataFile)
-  } catch (error) {
-    // A disposable cache must never block startup; the first poll refills it.
-    console.warn('[persistence] Failed to read github cache:', error)
-    return null
   }
 }

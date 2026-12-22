@@ -30,6 +30,7 @@ import { RevealCurrentRailButton } from './RevealCurrentRailButton'
 import { WorkspaceBoardRailButton } from './WorkspaceBoardRailButton'
 import { BrainRailButton } from './BrainRailButton'
 import { isWorkspaceBoardAvailable } from '../../../../shared/settings/workspace-board-availability'
+import { isSkillsPageAvailable } from '../../../../shared/settings/skills-page-availability'
 import {
   APP_RAIL_ICON_SIZE,
   APP_RAIL_ICON_STROKE_WIDTH,
@@ -70,10 +71,7 @@ export function AppRail({
   const { workspacesActive, activityActive, listShowsWorkspaces, activityInbox } =
     decodeRailListState(railListState)
   const settingsActive = useAppStoreKey('activeView', (activeView) => activeView === 'settings')
-  const skillsPageAvailable = useAppStoreKey(
-    'settings',
-    (settings) => settings?.skillsPageAvailable === true
-  )
+  const skillsPageAvailable = useAppStoreKey('settings', isSkillsPageAvailable)
   const workspaceBoardAvailable = useAppStoreKey('settings', isWorkspaceBoardAvailable)
   const autoHide = useAppStore(selectAppRailAutoHide)
   const shownDestinationsKey = useAppStore(selectShownRailDestinationsKey)

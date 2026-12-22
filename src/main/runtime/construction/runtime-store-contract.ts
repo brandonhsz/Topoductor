@@ -1,8 +1,9 @@
 import type { Store } from '../../persistence/loading-store/store'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
+import type { RuntimeStoreTopodMigration } from './runtime-store-topod-migration-contract'
 
-export type RuntimeStore = {
+export type RuntimeStore = RuntimeStoreTopodMigration & {
   getRepos: Store['getRepos']
   getSshTargets?: Store['getSshTargets']
   getSshTarget?: Store['getSshTarget']
@@ -85,20 +86,6 @@ export type RuntimeStore = {
   runDurableMutation?: Store['runDurableMutation']
   flushOrThrow?: Store['flushOrThrow']
   flushPendingOrThrowAsync?: Store['flushPendingOrThrowAsync']
-  stageTopodMigrationCatalog?: Store['stageTopodMigrationCatalog']
-  commitStagedTopodMigrationCatalog?: Store['commitStagedTopodMigrationCatalog']
-  stageTopodMigrationSnapshotChunk?: Store['stageTopodMigrationSnapshotChunk']
-  stageTopodMigrationBlobChunk?: Store['stageTopodMigrationBlobChunk']
-  abortStagedTopodMigrationCatalog?: Store['abortStagedTopodMigrationCatalog']
-  abortStagedTopodMigrationCatalogByReference?: Store['abortStagedTopodMigrationCatalogByReference']
-  getTopodMigrationCatalogState?: Store['getTopodMigrationCatalogState']
-  installTopodMigrationReceivedBlobs?: Store['installTopodMigrationReceivedBlobs']
-  installPendingTopodMigrationReceivedBlobs?: Store['installPendingTopodMigrationReceivedBlobs']
-  installDeferredTopodMigrationShellHistory?: Store['installDeferredTopodMigrationShellHistory']
-  hasPendingTopodMigrationShellHistory?: Store['hasPendingTopodMigrationShellHistory']
-  whenTopodMigrationTerminalHistoryInstalled?: Store['whenTopodMigrationTerminalHistoryInstalled']
-  peekTopodMigrationTerminalRestoreHint?: Store['peekTopodMigrationTerminalRestoreHint']
-  consumeTopodMigrationTerminalRestoreHint?: Store['consumeTopodMigrationTerminalRestoreHint']
   persistPtyBinding?: Store['persistPtyBinding']
   retirePtyBinding?: Store['retirePtyBinding']
   getPtyBindingGeneration?: Store['getPtyBindingGeneration']
