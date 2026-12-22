@@ -51,7 +51,6 @@ import { allocateBotHome, makeBotsHome, type BotsHomeCreateInput } from './bot-h
 import { withoutBotHandover } from './bot-side-chat-handover'
 import { suspendBotOwnSkillsSync } from './bot-own-skills-suspend'
 import { newBotRecord } from './bot-new-record'
-import { botsWithTurnHolds } from './bot-turn-gate'
 import type { FolderWorkspace } from '../../shared/folder-workspaces/folder-workspace-types'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
 
@@ -122,7 +121,7 @@ export class BotController {
   }
 
   list(): Bot[] {
-    return botsWithTurnHolds(this.deps.getStore()?.getBots?.() ?? [])
+    return this.deps.getStore()?.getBots?.() ?? []
   }
 
   /** A fresh Generate can recover a lost profile save. A concurrent catalog change keeps its original guard. */

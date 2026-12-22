@@ -98,7 +98,6 @@
 1 src/main/bot-mirror/bot-mirror-records.ts # per record change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/bot-mirror/bot-mirror-service.ts # setBotTurnHold reads the saved shared-bot list once per process
 1 src/main/bots/bot-access-request-watch.ts
-1 src/main/bots/bot-controller.ts # botsWithTurnHolds reads the saved shared-bot list once per process
 1 src/main/bots/bot-group-store-tables.ts # indexRemoteAsks at store open (one-shot startup); its SQL is in main-blocking-sqlite-baseline
 1 src/main/bots/bot-items-linked-worker-prints.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
 3 src/main/bots/bot-items-linked-worker-states.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
@@ -128,6 +127,7 @@
 3 src/main/bots/tool-oauth/bot-tool-sign-in-attempts.ts
 7 src/main/bots/tool-oauth/bot-tool-sign-in-flows.ts
 2 src/main/bots/tool-relay/bot-tool-relay.ts
+1 src/main/bots/turn-gated-bot-controller.ts # botsWithTurnHolds reads the saved shared-bot list once per process
 4 src/main/browser-passwords/browser-password-chromium-import.ts
 3 src/main/browser-passwords/browser-password-store.ts
 1 src/main/browser-passwords/browser-password-vault-file.ts
