@@ -1779,7 +1779,10 @@
     },
     "waitingForHost": "Aguardando host…",
     "connectingToHost": "Conectando ao host…",
-    "loading": "Carregando…"
+    "loading": "Carregando…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} e {{last}}",
+    "listOr": "{{head}} ou {{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6317,6 +6320,7 @@
       "setupSubtitle": "Escolha se deseja executar a configuração de {{name}} antes de criar este espaço de trabalho.",
       "setupTitle": "Executar script de configuração?",
       "skipSetupAndCreate": "Criar sem configuração",
+      "loadApprovalsFailed": "Não foi possível carregar as aprovações atuais do topo.yaml.",
       "trustFailed": "Falha ao marcar o script de configuração como confiável."
     },
     "worktreeCreateRetry": {
@@ -10269,5 +10273,15 @@
       "app": "Provocar uma falha fatal no aplicativo"
     },
     "dontSend": "Não enviar"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_many": "{{count}} workspaces filhos",
+      "children_one": "{{count}} workspace filho",
+      "children_other": "{{count}} workspaces filhos",
+      "more": "mais {{count}}",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Mostrar menos"
+    }
   }
 }

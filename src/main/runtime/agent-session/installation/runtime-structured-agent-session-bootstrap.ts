@@ -195,8 +195,8 @@ export async function ensureRuntimeStructuredAgentSessionHost(
           record,
           context.requireStore().getSettings().antigravityChatAuth
         ),
-      prepareLaunchAccountHome: (record, launchDirectory) =>
-        context.prepareStructuredAgentLaunchAccountHome(record, launchDirectory),
+      prepareLaunchAccountHome: (record, launchDirectory, accountFence) =>
+        context.prepareStructuredAgentLaunchAccountHome(record, launchDirectory, accountFence),
       prepareSelectedCodexHomeForChat: () => context.prepareSelectedCodexHomeForChat(),
       codexSystemDefaultHomeSelected: () => context.codexSystemDefaultHomeSelected(),
       onRequestFailure: (failure) => context.onStructuredRequestFailureForErrorMail(failure),
@@ -232,7 +232,7 @@ export async function ensureRuntimeStructuredAgentSessionHost(
         ...context.botAttentionDeliveryDeps(),
         // The same contexts the session's chat row carries.
         readOrchestration: (paneKey) => context.readOrchestrationForPaneKey(paneKey),
-        dispatch: (event) => context.dispatchMobileNotification(event),
+        dispatch: context.dispatchMobileNotification.bind(context),
         reconcile: (state) => context.reconcileStructuredPromptAttention(state)
       }),
       createTurnAttention: () =>

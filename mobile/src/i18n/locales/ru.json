@@ -1830,7 +1830,10 @@
       "title": "Ничего не найдено",
       "clearSearch": "Очистить поиск"
     },
-    "loading": "Загрузка…"
+    "loading": "Загрузка…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} и {{last}}",
+    "listOr": "{{head}} или {{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6496,6 +6499,7 @@
       "setupSubtitle": "Перед созданием рабочего пространства для {{name}} выберите, запускать ли скрипт настройки.",
       "setupTitle": "Запустить скрипт настройки?",
       "skipSetupAndCreate": "Создать без настройки",
+      "loadApprovalsFailed": "Не удалось загрузить текущие одобрения topo.yaml.",
       "trustFailed": "Не удалось добавить скрипт настройки в доверенные."
     },
     "worktreeCreateRetry": {
@@ -10480,5 +10484,16 @@
       "app": "Аварийно завершить приложение"
     },
     "dontSend": "Не отправлять"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_few": "{{count}} дочерних рабочих пространства",
+      "children_many": "{{count}} дочерних рабочих пространств",
+      "children_one": "{{count}} дочернее рабочее пространство",
+      "children_other": "{{count}} дочерних рабочих пространства",
+      "more": "Ещё {{count}}",
+      "pullRequest": "Пул-реквест {{state}}",
+      "showFewer": "Свернуть"
+    }
   }
 }

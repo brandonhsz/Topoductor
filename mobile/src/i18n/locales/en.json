@@ -331,6 +331,9 @@
     "waitingForHost": "Waiting for host…",
     "connectingToHost": "Connecting to host…",
     "loading": "Loading…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} and {{last}}",
+    "listOr": "{{head}} or {{last}}",
     "clear": "Clear"
   },
   "host": {
@@ -6508,6 +6511,7 @@
       "creating": "Creating...",
       "runSetupAndCreate": "Run setup and create",
       "skipSetupAndCreate": "Create without setup",
+      "loadApprovalsFailed": "Could not load current topo.yaml approvals.",
       "trustFailed": "Failed to trust setup script."
     },
     "sparsePresetDraft": {
@@ -10538,6 +10542,15 @@
       "screen": "Break this screen",
       "app": "Crash the app",
       "native": "Crash native code"
+    }
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "{{count}} child workspace",
+      "children_other": "{{count}} child workspaces",
+      "more": "{{count}} more",
+      "pullRequest": "Pull request {{state}}",
+      "showFewer": "Show fewer"
     }
   }
 }

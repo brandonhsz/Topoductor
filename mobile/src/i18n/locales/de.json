@@ -1728,7 +1728,10 @@
     "unknown": "Unbekannt",
     "waitingForHost": "Warten auf Host…",
     "connectingToHost": "Verbindung zum Host wird hergestellt…",
-    "loading": "Wird geladen…"
+    "loading": "Wird geladen…",
+    "listSeparator": ", ",
+    "listAnd": "{{head}} und {{last}}",
+    "listOr": "{{head}} oder {{last}}"
   },
   "components": {
     "accountsSnapshot": {
@@ -6246,6 +6249,7 @@
       "setupSubtitle": "Für {{name}} muss vor dem Erstellen dieses Arbeitsbereichs eine Einrichtungsoption gewählt werden.",
       "setupTitle": "Einrichtungsskript ausführen?",
       "skipSetupAndCreate": "Ohne Einrichtung erstellen",
+      "loadApprovalsFailed": "Die aktuellen Genehmigungen für topo.yaml konnten nicht geladen werden.",
       "trustFailed": "Das Einrichtungsskript konnte nicht als vertrauenswürdig markiert werden."
     },
     "worktreeCreateRetry": {
@@ -10057,5 +10061,14 @@
       "app": "App zum Absturz bringen"
     },
     "dontSend": "Nicht senden"
+  },
+  "homeWorkspaces": {
+    "simple": {
+      "children_one": "{{count}} untergeordneter Workspace",
+      "children_other": "{{count}} untergeordnete Workspaces",
+      "more": "{{count}} weitere",
+      "pullRequest": "Pull Request {{state}}",
+      "showFewer": "Weniger anzeigen"
+    }
   }
 }

@@ -6,7 +6,8 @@ import { MAX_COMMAND_LINE_CHARS } from '../../../shared/shell/launch/windows-com
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { topodLaunchCommand } from '../../managed-server/install/topod-remote-launch'
-import { createWslTopodHostTransport, WSL_STDIN_COMMAND_SCRIPT } from './wsl-topod-host-transport'
+import { POSIX_STDIN_COMMAND_SCRIPT } from '../../ssh/remote-exec/ssh-posix-command-wrapper'
+import { createWslTopodHostTransport } from './wsl-topod-host-transport'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 
@@ -67,7 +68,7 @@ describeOnPosix('managed topod WSL launch command through the host transport', (
       // Past the Windows budget the script rides stdin instead of failing the spawn.
       expect(lines[0].join(' ').length).toBeLessThanOrEqual(MAX_COMMAND_LINE_CHARS)
       if (fencedLaunch(home).length > MAX_COMMAND_LINE_CHARS) {
-        expect(lines[0]).toContain(WSL_STDIN_COMMAND_SCRIPT)
+        expect(lines[0]).toContain(POSIX_STDIN_COMMAND_SCRIPT)
       }
     } finally {
       transport.dispose()

@@ -164,6 +164,7 @@ function homeData(now: number): MobileHomeData {
     worktreeInfo: agentList.worktreeInfo,
     unreachableHosts: new Set<string>(),
     hostCatalogLoaded: true,
+    allClients: [],
     agentList,
     bots: { rows: [] },
     refreshAgents: () => Promise.resolve()

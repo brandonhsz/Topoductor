@@ -61,6 +61,9 @@ export abstract class TopoRuntimeWithSplitPtyBackedTerminal extends TopoRuntimeW
       createdWorktree,
       { wslUserAct: opts.wslUserAct === true }
     )
+    await this.checkFreshTerminalStart(workspace, workspace.path, parentTabId, {
+      command: opts.command
+    })
     const sourceAuthority = this.resolveTerminalSplitSourceAuthority(
       list,
       parentTabId,

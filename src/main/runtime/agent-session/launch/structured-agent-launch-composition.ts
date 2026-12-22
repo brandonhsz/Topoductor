@@ -42,13 +42,13 @@ async function composedPart<L>(
   definition: StructuredAgentDefinition,
   sources: StructuredAgentLaunchSources,
   part: StructuredAgentLaunchPartResolver<L>,
-  input: Pick<StructuredLaunchRequest, 'identity' | 'permissionMode' | 'start'> & {
+  input: Pick<StructuredLaunchRequest, 'identity' | 'permissionMode' | 'start' | 'accountFence'> & {
     spawnToken?: string
   }
 ): Promise<
   StructuredAgentLaunchPart<L> & { cwd: string; explicitLaunchEnv: Record<string, string> }
 > {
-  const { identity, permissionMode, spawnToken, start } = input
+  const { identity, permissionMode, spawnToken, start, accountFence } = input
   const read = spawnToken === undefined
   const record = admittedRecord(definition, sources.store, identity.sessionId)
   const launchEnv = once(() => sources.resolveAgentLaunchEnv?.(definition.agent) ?? {})
@@ -69,6 +69,7 @@ async function composedPart<L>(
   const basis: StructuredAgentLaunchBasis = {
     record,
     start,
+    accountFence,
     launchDirectory,
     baseEnvironment: () => environments.base(),
     launchEnv,
