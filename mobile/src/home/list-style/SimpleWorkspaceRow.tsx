@@ -152,7 +152,7 @@ export const SimpleWorkspaceRow = memo(function SimpleWorkspaceRow(props: {
                   ? t('hostScreen.hostScreenOverlays.markRead', 'Mark as read')
                   : t('hostScreen.hostScreenOverlays.markUnread', 'Mark as unread'),
                 icon: item.unread ? Eye : EyeOff,
-                background: colors.accentBlue,
+                background: colors.accent,
                 foreground: colors.onAccent,
                 onPress: () => swipe.onToggleRead(item)
               },
