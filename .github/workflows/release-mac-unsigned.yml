@@ -1,0 +1,198 @@
+name: Release macOS (unsigned)
+
+# Builds the unsigned macOS (arm64 + x64) downloads for a release tag release-on-main already
+# published, attaches them (with latest-mac.yml, which Check for Updates reads) and mirrors them to
+# get.topolabs.app. Until then macOS clients treat the release as still publishing and stay put.
+# When no macOS runner is available the build stays pending: the hourly schedule retries the
+# latest release until its latest-mac.yml exists. Older tags are superseded by newer releases.
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z)
+        required: true
+        type: string
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Release tag (vX.Y.Z); empty picks the latest release
+        required: false
+        default: ''
+        type: string
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  pending:
+    if: github.repository == 'brandonhsz/Topoductor'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.check.outputs.tag }}
+      build: ${{ steps.check.outputs.build }}
+    steps:
+      - name: Find the release still missing macOS
+        id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$TAG" ]]; then
+            TAG="$(gh release view -R "$GITHUB_REPOSITORY" --json tagName --jq .tagName)"
+          fi
+          assets="$(gh release view "$TAG" -R "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')"
+          if grep -qx 'latest-mac.yml' <<<"$assets"; then
+            echo "$TAG already has its macOS downloads"
+            echo "build=false" >>"$GITHUB_OUTPUT"
+          else
+            echo "$TAG is missing its macOS downloads"
+            echo "build=true" >>"$GITHUB_OUTPUT"
+          fi
+          echo "tag=$TAG" >>"$GITHUB_OUTPUT"
+
+  build-mac:
+    needs: pending
+    if: needs.pending.outputs.build == 'true'
+    runs-on: macos-15
+    timeout-minutes: 150
+    # The scheduled retry and a release-on-main build of the same tag must never upload twice at once.
+    concurrency:
+      group: release-mac-unsigned-${{ needs.pending.outputs.tag }}
+      cancel-in-progress: false
+    env:
+      TOPO_BACKGROUND_LAUNCH: '1'
+      TAG: ${{ needs.pending.outputs.tag }}
+    steps:
+      - name: Checkout the release tag
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ needs.pending.outputs.tag }}
+          persist-credentials: false
+
+      - name: Resolve the version
+        id: version
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [[ "$TAG" != "v$version" ]]; then
+            echo "::error::$TAG does not match package.json $version"
+            exit 1
+          fi
+          echo "version=$version" >>"$GITHUB_OUTPUT"
+
+      - name: Setup pnpm
+        uses: pnpm/setup@v2
+        with:
+          install: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
+          check-latest: true
+          cache: pnpm
+          cache-dependency-path: |
+            pnpm-lock.yaml
+            mobile/pnpm-lock.yaml
+
+      - name: Cache Electron downloads
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/Library/Caches/electron
+            ~/Library/Caches/electron-builder
+          key: electron-builder-mac-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            electron-builder-mac-
+
+      # Both arch natives are needed to package arm64 and x64 from one runner.
+      - name: Install dependencies
+        uses: nick-fields/retry@v4
+        with:
+          timeout_minutes: 15
+          max_attempts: 3
+          retry_wait_seconds: 30
+          command: pnpm install --frozen-lockfile --cpu=current,x64,arm64
+
+      - uses: ./.github/actions/install-mobile-dependencies
+
+      # The arm64 runner's Rust has only its own target; packaging both arches needs the x64 Rust terminal host.
+      - name: Add the x64 Rust target
+        run: rustup target add x86_64-apple-darwin
+
+      - name: Build app
+        env:
+          NODE_OPTIONS: --max-old-space-size=4096
+          # Self-hosted relay origin (repo variable); unset builds use Topo Cloud's relay.
+          TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
+          # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.
+          TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
+          TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
+          TOPO_PUSH_GATEWAY_URL: ${{ vars.TOPO_PUSH_GATEWAY_URL }}
+          TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
+        run: |
+          pnpm run build:desktop
+          pnpm run build:native
+
+      - name: Package unsigned macOS (arm64 + x64)
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+          # The x64 terminal-host smoke runs under a cold Rosetta on the arm64 runner.
+          TOPO_TERMINAL_HOST_BOOT_TIMEOUT_MS: '180000'
+          # x64 compile-cache generation under Rosetta takes ~100s, too close to the 120s default.
+          TOPO_COMPILE_CACHE_TIMEOUT_MS: '360000'
+        run: |
+          /usr/sbin/softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || true
+          node config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs darwin-arm64 darwin-x64
+          pnpm run ensure:electron-runtime
+          TOPO_BUILD_COMMIT="$(git rev-parse --short=12 HEAD)" \
+            pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish never
+
+      - name: Check release artifacts
+        shell: bash
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          files=(
+            "dist/Topo-$VERSION-arm64-mac.zip" "dist/Topo-$VERSION-arm64-mac.zip.blockmap"
+            "dist/Topo-$VERSION-mac.zip" "dist/Topo-$VERSION-mac.zip.blockmap"
+            dist/topo-macos-arm64.dmg dist/topo-macos-arm64.dmg.blockmap
+            dist/topo-macos-x64.dmg dist/topo-macos-x64.dmg.blockmap
+            dist/latest-mac.yml
+          )
+          for f in "${files[@]}"; do test -s "$f" || { echo "::error::Missing $f"; exit 1; }; done
+          grep -q "^version: $VERSION$" dist/latest-mac.yml
+          printf '%s\n' "${files[@]}" >"$RUNNER_TEMP/release-files.txt"
+
+      # latest-mac.yml goes last so clients only see the update once every file it points at exists.
+      - name: Attach to the GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # macOS ships bash 3.2, which has no mapfile.
+          files=()
+          while IFS= read -r f; do [[ "$f" == dist/latest-mac.yml ]] || files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber "${files[@]}"
+          gh release upload "$TAG" -R "$GITHUB_REPOSITORY" --clobber dist/latest-mac.yml
+
+      # The release already reached GitHub; a mirror failure must not fail it.
+      - name: Mirror to get.topolabs.app
+        continue-on-error: true
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          TOPO_DOWNLOADS_URL: ${{ vars.TOPO_DOWNLOADS_URL }}
+          TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
+        run: |
+          files=()
+          while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
+          node config/scripts/release/publication/upload-release-downloads.mjs --version "$VERSION" "${files[@]}"
