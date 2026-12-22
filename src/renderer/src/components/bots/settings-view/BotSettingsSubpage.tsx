@@ -13,6 +13,7 @@ import { BotMemoryBody, BotSoulBody } from '../../settings/bots/BotSoulAndMemory
 import { BotTidyUpSection } from '../../settings/bots/BotTidyUpSection'
 import { BotToolsSection } from '../../settings/bots/BotToolsSection'
 import { BotWorkerLimitGroup } from './BotWorkerLimitGroup'
+import { BotMirrorHostsGroup } from '../mirror/BotMirrorHostsGroup'
 import { BotUsageSection } from '../../settings/bots/BotUsageSection'
 import { BotVersionsSection } from '../../settings/bots/BotVersionsSection'
 import { botFolderDisplay } from '../bot-presentation'
@@ -65,6 +66,7 @@ export function BotSettingsSubpage({
         <div className="flex flex-col gap-3.5">
           <BotComputerPage bot={bot} folderPath={home?.folderPath ?? null} />
           <BotWorkerLimitGroup bot={bot} update={update} />
+          <BotMirrorHostsGroup bot={bot} />
         </div>
       )
     case 'usage':

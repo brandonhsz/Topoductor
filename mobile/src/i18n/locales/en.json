@@ -9466,7 +9466,16 @@
     "memoryHistory": {
       "tidyUp": "Tidy-up"
     },
-    "newAgentChatUnavailable": "Unavailable"
+    "newAgentChatUnavailable": "Unavailable",
+    "mirror": {
+      "anotherHost": "another computer",
+      "phoneElsewhere": "Working on {{host}}. This computer keeps a copy.",
+      "handingOver": "Handing the work to {{host}}…",
+      "phoneOffline": "Stopped here: no connection to Topo Cloud.",
+      "checking": "Checking which computer has the turn…",
+      "asked": "Asked for the turn. It moves here shortly.",
+      "bringHere": "Bring here"
+    }
   },
   "mobileWebShell": {
     "terminalDirectionPad": {

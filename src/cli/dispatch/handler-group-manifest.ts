@@ -114,6 +114,11 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
   {
+    name: 'file-pull',
+    keys: ['file pull'],
+    load: async () => (await import('../files/file-pull.js')).FILE_PULL_HANDLERS
+  },
+  {
     name: 'terminal',
     keys: [
       'terminal list',

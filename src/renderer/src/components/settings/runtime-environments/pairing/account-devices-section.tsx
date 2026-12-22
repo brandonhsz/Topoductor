@@ -7,7 +7,7 @@ import { Button } from '../../../ui/button'
 
 type AccountDeviceRow = Extract<AccountDevicesState, { status: 'on' }>['devices'][number]
 
-function useAccountDevices(): AccountDevicesState | null {
+export function useAccountDevices(): AccountDevicesState | null {
   const [state, setState] = useState<AccountDevicesState | null>(null)
   useEffect(() => {
     const api = window.api.accountDevices

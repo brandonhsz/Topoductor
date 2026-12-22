@@ -9901,7 +9901,16 @@
       "backLabel": "機器人",
       "reconnecting": "正在重新連線至 {{owner}} 的電腦…"
     },
-    "newAgentChatUnavailable": "無法使用"
+    "newAgentChatUnavailable": "無法使用",
+    "mirror": {
+      "anotherHost": "另一台電腦",
+      "phoneElsewhere": "正在 {{host}} 上工作。這台電腦保留一份副本。",
+      "handingOver": "正在把工作交給 {{host}}…",
+      "phoneOffline": "已在此停止：無法連線 Topo Cloud。",
+      "checking": "正在確認由哪台電腦輪值…",
+      "asked": "已要求輪值，稍後會移到這裡。",
+      "bringHere": "移到這裡"
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} 已離線。你的文字會保留在這裡，直到可以儲存為止。",

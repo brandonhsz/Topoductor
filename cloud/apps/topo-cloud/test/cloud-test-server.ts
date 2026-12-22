@@ -109,6 +109,10 @@ import * as accountDeviceOfferRequests from '../app/v1/account-devices/offer-req
 import * as accountDevicePoll from '../app/v1/account-devices/poll/route'
 import * as accountDeviceResults from '../app/v1/account-devices/results/route'
 import * as accountDeviceRevoke from '../app/v1/account-devices/revoke/route'
+import * as botTurnBeat from '../app/v1/bot-turns/beat/route'
+import * as botTurnClaim from '../app/v1/bot-turns/claim/route'
+import * as botTurnLeave from '../app/v1/bot-turns/leave/route'
+import * as botTurnOffer from '../app/v1/bot-turns/offer/route'
 import * as webSessionHostPoll from '../app/v1/web-sessions/host/poll/route'
 import * as webSessionHostResults from '../app/v1/web-sessions/host/results/route'
 import * as webSessionShareCommand from '../app/v1/web-sessions/share/command/route'
@@ -238,6 +242,10 @@ const ROUTES: Record<string, unknown> = {
   '/v1/account-devices/offer-requests': accountDeviceOfferRequests,
   '/v1/account-devices/results': accountDeviceResults,
   '/v1/account-devices/revoke': accountDeviceRevoke,
+  '/v1/bot-turns/beat': botTurnBeat,
+  '/v1/bot-turns/claim': botTurnClaim,
+  '/v1/bot-turns/leave': botTurnLeave,
+  '/v1/bot-turns/offer': botTurnOffer,
   '/v1/web-sessions/host/poll': webSessionHostPoll,
   '/v1/web-sessions/host/results': webSessionHostResults,
   '/v1/web-sessions/share/open': webSessionShareOpen,

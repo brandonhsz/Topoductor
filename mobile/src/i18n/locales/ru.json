@@ -10026,7 +10026,16 @@
       "backLabel": "Боты",
       "reconnecting": "Переподключение к компьютеру {{owner}}…"
     },
-    "newAgentChatUnavailable": "Недоступно"
+    "newAgentChatUnavailable": "Недоступно",
+    "mirror": {
+      "anotherHost": "другой компьютер",
+      "phoneElsewhere": "Работает на {{host}}. Этот компьютер хранит копию.",
+      "handingOver": "Передаю работу на {{host}}…",
+      "phoneOffline": "Остановлено здесь: нет связи с Topo Cloud.",
+      "checking": "Проверяю, у какого компьютера очередь…",
+      "asked": "Очередь запрошена. Скоро перейдёт сюда.",
+      "bringHere": "Забрать сюда"
+    }
   },
   "sidebar": {
     "cardSlot": {

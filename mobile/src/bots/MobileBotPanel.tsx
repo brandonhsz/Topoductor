@@ -47,6 +47,7 @@ import { MobileBotItemSheets, type BotItemSheet } from './items/MobileBotItemShe
 import { MobileBotItemSelectionBar } from './items/MobileBotItemRow'
 import { MobileBotItemsTab } from './items/MobileBotItemsTab'
 import { MobileBotPanelHeader, type PanelTab } from './MobileBotPanelHeader'
+import { MobileBotMirrorNotice } from './MobileBotMirrorNotice'
 import { useBotItemMoves } from './items/use-bot-item-moves'
 import { usePhoneBotItems } from './items/use-phone-bot-items'
 import { usePhoneBotItemWalk } from './items/use-phone-bot-item-walk'
@@ -315,6 +316,12 @@ export function MobileBotPanel(props: {
         onNeedsYouOnly={() => changeFilter({ ...filter, needsYou: !filter.needsYou })}
         onSettings={() => showSettings(undefined)}
         dividerOpacity={scrollDivider.dividerOpacity}
+      />
+      <MobileBotMirrorNotice
+        client={props.client}
+        botId={bot.id}
+        shown={props.shown}
+        showToast={showToast}
       />
       <View style={styles.inset}>
         {body}

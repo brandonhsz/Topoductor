@@ -10,6 +10,16 @@ import {
 } from '../ai-vault/search/ai-vault-search-contract'
 import { UsageCallParams } from '../backend/backend-service-contract'
 import {
+  BotMirrorAskTurnParams,
+  BotMirrorBotParams,
+  BotMirrorFileParams,
+  BotMirrorHandOverParams,
+  BotMirrorIdParams,
+  BotMirrorOfferParams,
+  BotMirrorSettleParams,
+  BotMirrorShareParams
+} from '../bot-mirror/bot-mirror-contract'
+import {
   BotGroupCreate,
   BotGroupDelete,
   BotGroupNewThread,
@@ -1043,6 +1053,11 @@ import {
 } from './skills/skills-params'
 import { BitbucketConnectParams } from './source-control/bitbucket-params'
 import {
+  CodeHandoffBegin,
+  CodeHandoffChunk,
+  CodeHandoffCommit
+} from './source-control/code-handoff-params'
+import {
   GitAbortOperation,
   GitBlame,
   GitBranchCompare,
@@ -1585,6 +1600,17 @@ export const RPC_PARAMS_BY_METHOD = {
   'bitbucket.connect': BitbucketConnectParams,
   'bitbucket.disconnect': null,
   'bitbucket.status': null,
+  'botMirror.askTurn': BotMirrorAskTurnParams,
+  'botMirror.computers': null,
+  'botMirror.file': BotMirrorFileParams,
+  'botMirror.handOver': BotMirrorHandOverParams,
+  'botMirror.leave': BotMirrorIdParams,
+  'botMirror.offer': BotMirrorOfferParams,
+  'botMirror.setHosts': BotMirrorShareParams,
+  'botMirror.settle': BotMirrorSettleParams,
+  'botMirror.share': BotMirrorShareParams,
+  'botMirror.status': null,
+  'botMirror.unshare': BotMirrorBotParams,
   'botShare.provisionPhone': BotShareProvisionPhoneParams,
   'botShare.revokePhone': BotShareRevokePhoneParams,
   'bots.access.decide': BotAccessDecide,
@@ -1952,6 +1978,9 @@ export const RPC_PARAMS_BY_METHOD = {
   'cloudAccounts.rule.remove': CloudIdParams,
   'cloudAccounts.rule.save': CloudRuleSaveParams,
   'cloudAccounts.token.inspect': CloudTokenInspectParams,
+  'codeHandoff.begin': CodeHandoffBegin,
+  'codeHandoff.chunk': CodeHandoffChunk,
+  'codeHandoff.commit': CodeHandoffCommit,
   'computer.capabilities': ComputerCapabilitiesParams,
   'computer.click': Click,
   'computer.drag': DragOfComputerSchemasParams,
@@ -2260,6 +2289,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'host.peerDesktops': TopodPeerDesktopsParamsSchema,
   'host.platform': null,
   'host.pwsh.isAvailable': null,
+  'host.tools': null,
   'host.wsl.isAvailable': null,
   'host.wsl.listDistros': null,
   'hostedReview.create': HostedReviewCreate,

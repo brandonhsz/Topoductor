@@ -34608,6 +34608,28 @@
       "unavailable": "Keine ausstehenden Entscheidungen verfügbar.",
       "activity": "Aktivität anzeigen",
       "loadFailed": "Ausstehende Entscheidungen konnten nicht geladen werden."
+    },
+    "mirror": {
+      "anotherHost": "ein anderer Computer",
+      "elsewhere": "Läuft auf {{host}}. Dieser Computer hält eine Kopie und übernimmt, wenn {{host}} wegfällt.",
+      "handingOver": "Übergebe die Arbeit an {{host}}…",
+      "offline": "Hier angehalten: keine Verbindung zu Topo Cloud, ein anderer Computer hat vielleicht den Zug.",
+      "checking": "Prüfe, welcher Computer am Zug ist…",
+      "asked": "Zug angefragt. Er wechselt gleich hierher.",
+      "bringHere": "Hierher holen",
+      "cloudOff": "Melde dich bei Topo Cloud an für automatische Übernahme. Bis dahin hält jeder Computer nur eine Kopie.",
+      "changeFromHolder": "Ändere die Computer auf {{host}}, der am Zug ist.",
+      "hostsFoot": "Es arbeitet immer nur ein Computer. Die anderen halten eine aktuelle Kopie und übernehmen, wenn er länger als die Wartezeit unten weg ist. Geheimnisse und Konten bleiben auf jedem Computer.",
+      "takeoverAfter": "Übernehmen nach",
+      "hostsTitle": "Computer",
+      "minutes": "{{count}} Min.",
+      "moveHere": "Hierher verschieben",
+      "liveOn": "Lebt auf {{host}}",
+      "platformMac": "macOS · baut für iOS",
+      "hasTurn": "Ist am Zug",
+      "backupReady": "Reserve, bereit zur Übernahme",
+      "backupOff": "Reserve, ausgeschaltet",
+      "backupCopying": "Reserve, kopiert…"
     }
   },
   "plugins": {

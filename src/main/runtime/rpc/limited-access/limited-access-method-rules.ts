@@ -142,6 +142,7 @@ export const LIMITED_ACCESS_METHOD_RULES: ReadonlyMap<string, LimitedAccessRule>
   ['project.readInlineIcons', 'read'],
   ['projectGroup.list', 'read'],
   ['host.platform', 'read'],
+  ['host.tools', 'read'],
   ['host.wsl.isAvailable', 'read'],
   ['host.wsl.listDistros', 'read'],
   ['host.pwsh.isAvailable', 'read'],

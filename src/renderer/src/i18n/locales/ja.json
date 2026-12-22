@@ -34791,6 +34791,28 @@
       "unavailable": "保留中の決定はありません。",
       "activity": "アクティビティを表示",
       "loadFailed": "保留中の決定を読み込めませんでした。"
+    },
+    "mirror": {
+      "anotherHost": "別のコンピューター",
+      "elsewhere": "{{host}} で作業中。このコンピューターはコピーを保持し、{{host}} が離れたら引き継ぎます。",
+      "handingOver": "{{host}} に作業を渡しています…",
+      "offline": "ここでは停止中: Topo Cloud に接続できないため、別のコンピューターが担当している可能性があります。",
+      "checking": "担当のコンピューターを確認中…",
+      "asked": "担当を要求しました。まもなくここに移ります。",
+      "bringHere": "ここに移す",
+      "cloudOff": "自動引き継ぎには Topo Cloud にサインインしてください。それまでは各コンピューターがコピーを保持するだけです。",
+      "changeFromHolder": "担当中の {{host}} からコンピューターを変更してください。",
+      "hostsFoot": "一度に作業するのは 1 台だけです。ほかのコンピューターは最新のコピーを保持し、下の待ち時間より長く離れると引き継ぎます。シークレットとアカウントは各コンピューターに残ります。",
+      "takeoverAfter": "引き継ぐまで",
+      "hostsTitle": "コンピューター",
+      "minutes": "{{count}} 分",
+      "moveHere": "ここに移動",
+      "liveOn": "{{host}} に置く",
+      "platformMac": "macOS · iOS 向けビルド",
+      "hasTurn": "担当中",
+      "backupReady": "予備、引き継ぎ可能",
+      "backupOff": "予備、電源オフ",
+      "backupCopying": "予備、コピー中…"
     }
   },
   "speechModelUpdate": {

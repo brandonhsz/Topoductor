@@ -35294,6 +35294,28 @@
       "unavailable": "Nenhuma decisão pendente disponível.",
       "activity": "Ver atividade",
       "loadFailed": "Não foi possível carregar as decisões pendentes."
+    },
+    "mirror": {
+      "anotherHost": "outro computador",
+      "elsewhere": "Trabalhando em {{host}}. Este computador guarda uma cópia e assume se {{host}} sumir.",
+      "handingOver": "Passando o trabalho para {{host}}…",
+      "offline": "Parado aqui: sem conexão com o Topo Cloud, outro computador pode estar com a vez.",
+      "checking": "Verificando qual computador está com a vez…",
+      "asked": "Vez pedida. Ela passa para cá em instantes.",
+      "bringHere": "Trazer para cá",
+      "cloudOff": "Entre no Topo Cloud para a troca automática. Até lá cada computador só guarda uma cópia.",
+      "changeFromHolder": "Mude os computadores em {{host}}, que está com a vez.",
+      "hostsFoot": "Um computador trabalha por vez. Os outros guardam uma cópia atualizada e assumem se ele sumir por mais tempo que a espera abaixo. Segredos e contas ficam em cada computador.",
+      "takeoverAfter": "Assumir após",
+      "hostsTitle": "Computadores",
+      "minutes": "{{count}} min",
+      "moveHere": "Mover para cá",
+      "liveOn": "Vive em {{host}}",
+      "platformMac": "macOS · compila para iOS",
+      "hasTurn": "Está com a vez",
+      "backupReady": "Reserva, pronta para assumir",
+      "backupOff": "Reserva, desligada",
+      "backupCopying": "Reserva, copiando…"
     }
   },
   "speechModelUpdate": {

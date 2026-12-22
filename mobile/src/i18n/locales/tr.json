@@ -9626,7 +9626,16 @@
       "backLabel": "Botlar",
       "reconnecting": "{{owner}} kullanıcısının bilgisayarına yeniden bağlanılıyor…"
     },
-    "newAgentChatUnavailable": "Kullanılamıyor"
+    "newAgentChatUnavailable": "Kullanılamıyor",
+    "mirror": {
+      "anotherHost": "başka bir bilgisayar",
+      "phoneElsewhere": "{{host}} üzerinde çalışıyor. Bu bilgisayar bir kopya tutar.",
+      "handingOver": "İş {{host}} bilgisayarına devrediliyor…",
+      "phoneOffline": "Burada durdu: Topo Cloud bağlantısı yok.",
+      "checking": "Sıranın hangi bilgisayarda olduğu kontrol ediliyor…",
+      "asked": "Sıra istendi. Birazdan buraya geçecek.",
+      "bringHere": "Buraya getir"
+    }
   },
   "sidebar": {
     "cardSlot": {

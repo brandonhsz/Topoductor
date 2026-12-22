@@ -34666,6 +34666,28 @@
       "unavailable": "暂无待决定的事项。",
       "activity": "查看活动",
       "loadFailed": "无法加载待决定的事项。"
+    },
+    "mirror": {
+      "anotherHost": "另一台电脑",
+      "elsewhere": "正在 {{host}} 上工作。这台电脑保留一份副本，{{host}} 离开时会接手。",
+      "handingOver": "正在把工作交给 {{host}}…",
+      "offline": "已在此停止：无法连接 Topo Cloud，可能由另一台电脑轮值。",
+      "checking": "正在确认由哪台电脑轮值…",
+      "asked": "已请求轮值，稍后会移到这里。",
+      "bringHere": "移到这里",
+      "cloudOff": "登录 Topo Cloud 以自动接手。在此之前，每台电脑只保留副本。",
+      "changeFromHolder": "请在正在轮值的 {{host}} 上更改电脑。",
+      "hostsFoot": "一次只有一台电脑工作。其他电脑保留最新副本，若它离开超过下方等待时间就会接手。密钥和账号留在各台电脑上。",
+      "takeoverAfter": "接手前等待",
+      "hostsTitle": "电脑",
+      "minutes": "{{count}} 分钟",
+      "moveHere": "移到此处",
+      "liveOn": "存放在 {{host}}",
+      "platformMac": "macOS · 可构建 iOS",
+      "hasTurn": "正在轮值",
+      "backupReady": "备份，可接手",
+      "backupOff": "备份，已关机",
+      "backupCopying": "备份，复制中…"
     }
   },
   "speechModelUpdate": {

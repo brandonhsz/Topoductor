@@ -13,6 +13,9 @@ import {
 } from '../host-catalog/remote-server-update'
 import { SSH_TARGET_MANAGEMENT_RUNTIME_CAPABILITY } from '../ssh/ssh-target-management'
 import { ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY } from '../../workspace-setup/environment-doctor/environment-doctor-runtime'
+import { CODE_HANDOFF_RUNTIME_CAPABILITY } from '../../code-handoff/code-handoff-contract'
+import { HOST_TOOLS_RUNTIME_CAPABILITY } from '../../execution-host/host-tools'
+import { BOT_MIRROR_RUNTIME_CAPABILITY } from '../../bot-mirror/bot-mirror-contract'
 import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from './runtime-binary-channel'
 
 export const REMOTE_RUNTIME_SHARED_CONTROL_CAPABILITY = 'remote-runtime.shared-control.v1' as const
@@ -55,5 +58,8 @@ export const HOST_RUNTIME_CAPABILITIES = [
   ENVIRONMENT_DOCTOR_RUNTIME_CAPABILITY,
   USAGE_ANALYTICS_RUNTIME_CAPABILITY,
   HOST_NOTIFICATION_SETTINGS_RUNTIME_CAPABILITY,
-  RUNTIME_BINARY_CHANNELS_CAPABILITY
+  RUNTIME_BINARY_CHANNELS_CAPABILITY,
+  HOST_TOOLS_RUNTIME_CAPABILITY,
+  CODE_HANDOFF_RUNTIME_CAPABILITY,
+  BOT_MIRROR_RUNTIME_CAPABILITY
 ] as const

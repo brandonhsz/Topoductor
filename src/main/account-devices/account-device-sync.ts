@@ -91,6 +91,12 @@ export class AccountDeviceSync {
     return answer.status === 'ok'
   }
 
+  /** The saved server an account host is, while this device holds a link to it. */
+  environmentOf(hostMachineId: string): string | null {
+    const link = this.deps.links.get(hostMachineId)
+    return link?.environmentId && !link.dismissed ? link.environmentId : null
+  }
+
   /** Links a host the user had removed from their servers again. */
   relink(hostMachineId: string): void {
     const link = this.deps.links.get(hostMachineId)

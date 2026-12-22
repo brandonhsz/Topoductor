@@ -11,7 +11,7 @@ import { botItemDispatchHoldsReader } from '../bots/bot-item-dispatch-holds'
 import { BotChangeNotices } from '../bots/bot-change-notices'
 import { deleteAutomationsOfBot } from '../bots/bot-automations-removal'
 import { syncBotAutomationAgents, type BotAutomationSync } from '../bots/bot-automation-agent-sync'
-import { BotController } from '../bots/bot-controller'
+import { TurnGatedBotController } from '../bots/turn-gated-bot-controller'
 import * as botLookAroundStore from '../bots/bot-look-around-store'
 import { botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
 import type { RuntimeAutomationUpdateInput } from './integrations/automations/runtime-automation-run-context'
@@ -93,7 +93,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
     return () => this.botWriteListeners.delete(listener)
   }
 
-  readonly bots = new BotController({
+  readonly bots = new TurnGatedBotController({
     getStore: () => this.store,
     notifyBotsWritten: (catalogChanged) => {
       this.botChatTreeIndex?.botCatalogChanged()

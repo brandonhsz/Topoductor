@@ -22,7 +22,7 @@ import {
 import { isStructuredTab } from '../../../../shared/agent-session/view/structured-agent-session-tab'
 import { useEditorGroupFileDropOwner } from '../editor/file-drop/use-editor-group-file-drop-owner'
 import { useBotForWorkspace } from '../bots/bot-workspace'
-import { BotPausedBanner } from '../bots/BotPausedBanner'
+import { BotPageBanner } from '../bots/BotPageBanner'
 import { useWindowBackdropActive } from '@/app-shell/appearance/window-backdrop'
 import { SplitPaneLanding } from './landing/SplitPaneLanding'
 import {
@@ -262,7 +262,7 @@ export default function TabGroupPanel({
       )}
 
       {bot?.paused ? (
-        <BotPausedBanner
+        <BotPageBanner
           bot={bot}
           {...tabGroupOuterEdgeAttributes(outerEdges, isTopEdge && !isShellTopStrip)}
         />

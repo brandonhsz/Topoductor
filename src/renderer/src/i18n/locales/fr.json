@@ -35378,6 +35378,28 @@
       "unavailable": "Aucune décision en attente disponible.",
       "activity": "Afficher l’activité",
       "loadFailed": "Impossible de charger les décisions en attente."
+    },
+    "mirror": {
+      "anotherHost": "un autre ordinateur",
+      "elsewhere": "En cours sur {{host}}. Cet ordinateur garde une copie et prend le relais si {{host}} disparaît.",
+      "handingOver": "Passage du travail à {{host}}…",
+      "offline": "Arrêté ici : pas de connexion à Topo Cloud, un autre ordinateur a peut-être la main.",
+      "checking": "Vérification de l’ordinateur qui a la main…",
+      "asked": "Main demandée. Elle arrive ici sous peu.",
+      "bringHere": "Ramener ici",
+      "cloudOff": "Connectez-vous à Topo Cloud pour le relais automatique. En attendant, chaque ordinateur garde seulement une copie.",
+      "changeFromHolder": "Modifiez les ordinateurs depuis {{host}}, qui a la main.",
+      "hostsFoot": "Un seul ordinateur travaille à la fois. Les autres gardent une copie à jour et prennent le relais s’il disparaît plus longtemps que le délai ci-dessous. Secrets et comptes restent sur chaque ordinateur.",
+      "takeoverAfter": "Relais après",
+      "hostsTitle": "Ordinateurs",
+      "minutes": "{{count}} min",
+      "moveHere": "Déplacer ici",
+      "liveOn": "Vit sur {{host}}",
+      "platformMac": "macOS · compile pour iOS",
+      "hasTurn": "A la main",
+      "backupReady": "Secours, prêt à prendre le relais",
+      "backupOff": "Secours, éteint",
+      "backupCopying": "Secours, copie…"
     }
   },
   "plugins": {

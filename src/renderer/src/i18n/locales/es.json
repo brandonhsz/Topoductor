@@ -36002,6 +36002,28 @@
       "unavailable": "No hay decisiones pendientes disponibles.",
       "activity": "Ver actividad",
       "loadFailed": "No se pudieron cargar las decisiones pendientes."
+    },
+    "mirror": {
+      "anotherHost": "otra computadora",
+      "elsewhere": "Sigue en {{host}}. Esta computadora guarda una copia y retoma si {{host}} se apaga.",
+      "handingOver": "Pasando el trabajo a {{host}}…",
+      "offline": "Detenido aquí: sin conexión con Topo Cloud, otra computadora puede tener el turno.",
+      "checking": "Revisando qué computadora tiene el turno…",
+      "asked": "Turno pedido. Pasa aquí en un momento.",
+      "bringHere": "Traer aquí",
+      "cloudOff": "Inicia sesión en Topo Cloud para el relevo automático. Mientras tanto cada computadora solo guarda una copia.",
+      "changeFromHolder": "Cambia las computadoras desde {{host}}, que tiene el turno.",
+      "hostsFoot": "Trabaja una computadora a la vez. Las demás guardan una copia al día y retoman si se va por más tiempo que la espera de abajo. Los secretos y las cuentas se quedan en cada computadora.",
+      "takeoverAfter": "Retomar tras",
+      "hostsTitle": "Computadoras",
+      "minutes": "{{count}} min",
+      "moveHere": "Mover aquí",
+      "liveOn": "Vive en {{host}}",
+      "platformMac": "macOS · compila para iOS",
+      "hasTurn": "Tiene el turno",
+      "backupReady": "Respaldo, listo para retomar",
+      "backupOff": "Respaldo, apagado",
+      "backupCopying": "Respaldo, copiando…"
     }
   },
   "plugins": {

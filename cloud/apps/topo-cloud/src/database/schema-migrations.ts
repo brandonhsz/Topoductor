@@ -13,6 +13,7 @@ import { MIGRATION_0012_WEB_SESSION_SHARE_LINKS } from './migrations/migration-0
 import { MIGRATION_0013_ACCOUNT_DEVICES } from './migrations/migration-0013-account-devices'
 import { MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS } from './migrations/migration-0014-web-push-subscriptions'
 import { MIGRATION_0015_CLEANUP_INDEXES } from './migrations/migration-0015-cleanup-indexes'
+import { MIGRATION_0016_BOT_TURNS } from './migrations/migration-0016-bot-turns'
 import type { DatabaseClient } from './standby-failover'
 
 export type SchemaMigration = { id: string; statements: string[] }
@@ -33,7 +34,8 @@ export const SCHEMA_MIGRATIONS: SchemaMigration[] = [
   MIGRATION_0012_WEB_SESSION_SHARE_LINKS,
   MIGRATION_0013_ACCOUNT_DEVICES,
   MIGRATION_0014_WEB_PUSH_SUBSCRIPTIONS,
-  MIGRATION_0015_CLEANUP_INDEXES
+  MIGRATION_0015_CLEANUP_INDEXES,
+  MIGRATION_0016_BOT_TURNS
 ]
 
 export async function applySchemaMigrations(

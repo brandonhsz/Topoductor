@@ -9922,7 +9922,16 @@
       "backLabel": "Bots",
       "reconnecting": "Reconnexion à l’ordinateur de {{owner}}…"
     },
-    "newAgentChatUnavailable": "Indisponible"
+    "newAgentChatUnavailable": "Indisponible",
+    "mirror": {
+      "anotherHost": "un autre ordinateur",
+      "phoneElsewhere": "En cours sur {{host}}. Cet ordinateur garde une copie.",
+      "handingOver": "Passage du travail à {{host}}…",
+      "phoneOffline": "Arrêté ici : pas de connexion à Topo Cloud.",
+      "checking": "Vérification de l’ordinateur qui a la main…",
+      "asked": "Main demandée. Elle arrive ici sous peu.",
+      "bringHere": "Ramener ici"
+    }
   },
   "hostMutation": {
     "renameOffline": "{{host}} est hors ligne. Votre texte reste ici jusqu'à ce que vous puissiez l'enregistrer.",

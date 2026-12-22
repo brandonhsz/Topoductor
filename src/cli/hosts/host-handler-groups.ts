@@ -17,6 +17,11 @@ export const HOST_HANDLER_GROUPS: readonly HandlerGroup[] = [
     load: async () => (await import('./environment.js')).ENVIRONMENT_HANDLERS
   },
   {
+    name: 'send-code',
+    keys: ['host send-code'],
+    load: async () => (await import('../code-handoff/send-code.js')).SEND_CODE_HANDLERS
+  },
+  {
     name: 'managed-server',
     keys: [
       'environment status',

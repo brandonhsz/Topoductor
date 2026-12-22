@@ -60,5 +60,23 @@ export const FILE_COMMAND_SPECS: CommandSpec[] = [
       'topo file open-changed --mode both',
       'topo file open-changed --mode diff --worktree active'
     ]
+  },
+  {
+    path: ['file', 'pull'],
+    summary: 'Copy one file from a workspace on a paired server to this machine',
+    usage:
+      'topo file pull <path> --environment <server> --worktree <selector> [--out <path>] [--force] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'path', 'worktree', 'out', 'force'],
+    booleanFlags: ['force'],
+    positionalArgs: ['path'],
+    notes: [
+      'The path is relative to that workspace. Files Git ignores, such as build output, can be copied too.',
+      'Copies one file of any size; zip a folder (such as an .app or .xcarchive) there first.',
+      'Saves in the current directory under the same name; --out picks another path, and --force replaces an existing file.'
+    ],
+    examples: [
+      'topo file pull build/App.ipa --environment mac-mini --worktree id:<worktreeId>',
+      'topo file pull build/App.ipa --environment mac-mini --worktree branch:ios-build --out dist/App.ipa'
+    ]
   }
 ]

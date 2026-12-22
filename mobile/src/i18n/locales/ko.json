@@ -9754,7 +9754,16 @@
       "backLabel": "봇",
       "reconnecting": "{{owner}}의 컴퓨터에 다시 연결 중…"
     },
-    "newAgentChatUnavailable": "사용할 수 없음"
+    "newAgentChatUnavailable": "사용할 수 없음",
+    "mirror": {
+      "anotherHost": "다른 컴퓨터",
+      "phoneElsewhere": "{{host}}에서 작업 중입니다. 이 컴퓨터는 사본을 유지합니다.",
+      "handingOver": "{{host}}에 작업을 넘기는 중…",
+      "phoneOffline": "여기서는 중지됨: Topo Cloud에 연결되지 않았습니다.",
+      "checking": "어느 컴퓨터의 차례인지 확인 중…",
+      "asked": "차례를 요청했습니다. 곧 여기로 옮겨집니다.",
+      "bringHere": "여기로 가져오기"
+    }
   },
   "sidebar": {
     "cardSlot": {
