@@ -22423,21 +22423,6 @@
         "attachFolded": "回答にファイルを添付するには、質問を開いてください。"
       },
       "approval": {
-        "title": "{{value0}} を許可しますか?",
-        "allow": "許可する",
-        "deny": "拒否",
-        "cancel": "キャンセル",
-        "reason": "理由",
-        "reasonSentAsMessage": "理由（メッセージとして送信）",
-        "needsAccess": "アクセスが必要なパス",
-        "needsNewerTopo": "このリクエストには新しいバージョンの Topo が必要です。",
-        "denyAndSend": "拒否して送信",
-        "sendAndKeepPlanning": "送信してプランを続行",
-        "declineWords": "または {{agent}} に別の指示を入力…",
-        "declineWordsPlan": "または {{agent}} に変更内容を入力…",
-        "cancelWords": "キャンセル",
-        "cancelWordsLabel": "返答の入力をキャンセル",
-        "escKey": "Esc",
         "folderTrust": {
           "title": "このフォルダーを信頼しますか?",
           "hint": "Agent は、このフォルダー内のファイルを読み取り・編集・実行する前に確認を求めます。",
@@ -24922,11 +24907,9 @@
       },
       "topoAccount": {
         "server": {
-          "sectionDescription": "{{host}} がボットの Slack、GitHub、Linear、Webhook に使用する Topo アカウントです。",
+          "sectionDescription": "{{host}} が Bot の Slack、GitHub、Linear、Webhook に使用する Topo アカウントです。",
           "unread": "{{host}} の Topo アカウントを読み取れません。{{host}} を更新するか、再接続してください。",
-          "signInThere": "サインインするには、{{host}} で `topo auth login` を実行してください。",
-          "wslConnecting": "{{host}} に接続中…",
-          "wslNotConnected": "「設定 → リモート Topo サーバー」で {{host}} に接続すると、その Topo アカウントの表示やサインインを行えます。"
+          "signInThere": "サインインするには、{{host}} で `topo auth login` を実行してください。"
         }
       },
       "hostScope": {
@@ -25252,13 +25235,6 @@
         "styleUnderline": "下線",
         "styleDim": "薄く表示",
         "styleNone": "なし"
-      },
-      "topoAccount": {
-        "server": {
-          "sectionDescription": "{{host}} が Bot の Slack、GitHub、Linear、Webhook に使用する Topo アカウントです。",
-          "unread": "{{host}} の Topo アカウントを読み取れません。{{host}} を更新するか、再接続してください。",
-          "signInThere": "サインインするには、{{host}} で `topo auth login` を実行してください。"
-        }
       },
       "accounts": {
         "hostBadgeShowing": "{{value0}} のアカウントを表示しています。",
@@ -26663,7 +26639,7 @@
       "issues": "Issue",
       "projectIcon": "プロジェクトアイコン",
       "branch": "ブランチ",
-      "status": "状態",
+      "status": "ステータス",
       "model": "モデル",
       "pr": "PR/MR"
     },
@@ -26770,20 +26746,6 @@
     },
     "threadsSplit": {
       "resize": "スレッド欄の高さを調整"
-    },
-    "cardDisplay": {
-      "workspace": "ワークスペース",
-      "links": "リンク",
-      "agents": "Agent",
-      "more": "その他",
-      "trackers": "トラッカー",
-      "details": "詳細",
-      "issues": "Issue",
-      "projectIcon": "プロジェクトアイコン",
-      "branch": "ブランチ",
-      "status": "ステータス",
-      "model": "モデル",
-      "pr": "PR/MR"
     }
   },
   "editor": {

@@ -43,3 +43,4 @@ export type StructuredAgentSessionEvictedBy =
   | 'worker-release'
   | 'worker-start-failed'
   | 'worker-restart-cut'
+  | 'harness-tabless-stop'
