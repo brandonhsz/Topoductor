@@ -2,7 +2,10 @@ import { getArtifactsSettingsSearchEntries } from '@/components/settings/artifac
 import { getBrainSettingsSearchEntries } from '@/components/settings/brain/brain-settings-search'
 import { getCloudAccountsSettingsSearchEntries } from '@/components/settings/cloud-accounts/cloud-accounts-settings-search'
 import { getAutomationsSettingsSearchEntries } from '@/components/settings/automations/automations-settings-search'
-import { getBrowserPaneCombinedSearchEntries } from '@/components/settings/browser/browser-pane-search'
+import {
+  getBrowserPaneCombinedSearchEntries,
+  getRemoteBrowserPaneSearchEntries
+} from '@/components/settings/browser/browser-pane-search'
 import { getCommitMessageAiPaneSearchEntries } from '@/components/settings/source-control/commit-message-ai-search'
 import { getFloatingWorkspaceSearchEntries } from '@/components/settings/floating-workspaces/floating-workspace-search'
 import { getGitProviderApiBudgetSearchEntries } from '@/components/settings/source-control/git-provider-api-budget-search'
@@ -33,7 +36,12 @@ import {
 import type { SettingsNavigationBuildOptions } from './settings-navigation-build-options'
 
 export function buildWorkflowSettingsSections(
-  { isWebClient, floatingWorkspaceInSettings, skillsPageAvailable }: SettingsNavigationBuildOptions,
+  {
+    isWebClient,
+    floatingWorkspaceInSettings,
+    skillsPageAvailable,
+    showLocalBrowserSettings
+  }: SettingsNavigationBuildOptions,
   terminalPaneSearchEntries: SettingsNavSection['searchEntries'],
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -206,7 +214,9 @@ export function buildWorkflowSettingsSections(
               'Home page, link routing, and session cookies.'
             ),
             icon: Globe,
-            searchEntries: getBrowserPaneCombinedSearchEntries(),
+            searchEntries: showLocalBrowserSettings
+              ? getBrowserPaneCombinedSearchEntries()
+              : getRemoteBrowserPaneSearchEntries(),
             group: 'workflows'
           }
         ]

@@ -16,6 +16,7 @@ import type {
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { startedMainTerminalSurfaces } from '../terminal/surface/main-terminal-surfaces'
 import { MainRowStatusMembersCollector } from './main-row-status-members'
+import { warmBundledMobileWebBundle } from '../rpc/methods/mobile-delivery/bundled-mobile-web-bundle'
 
 export abstract class TopoRuntimeWithAdmitWindowPublisher extends TopoRuntimeWithAttachWindow {
   protected abstract hasTerminalStatusListeners(): boolean
@@ -294,6 +295,7 @@ export abstract class TopoRuntimeWithAdmitWindowPublisher extends TopoRuntimeWit
         ? undefined
         : (consume) => this.agentProjections.senders.withPreparedPublication(consume),
       buildPayload: () => {
+        warmBundledMobileWebBundle()
         const nativeChatLaunchDraftResolutions =
           this.getNativeChatLaunchDraftResolutionClientEventSnapshot().map(
             ({ tabId, text, createdAt }) => ({ tabId, text, createdAt })

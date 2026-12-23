@@ -1,3 +1,4 @@
+import { usageLimitedAgents } from '../../../agent-session/installation/manual-switch-limited-agents'
 import { defineMethod, type RpcContext, notShared } from '../../core'
 import { ACCOUNT_SUBSCRIPTION_METHOD } from './account-subscription-method'
 import { ACCOUNT_RENAME_METHODS } from './account-rename-methods'
@@ -8,6 +9,8 @@ import { rpcCallerOperationKey } from '../../callers/rpc-caller-identity'
 import { HostAccountSignInFlows } from '../../../agent-session/environment/host-account-sign-in-flows'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import {
+  UsageLimitedAgentsParams,
+  ContinueLimitedAgentsParams,
   AccountsUnsubscribeParams,
   BeginClaudeSignInParams,
   FinishClaudeSignInParams,
@@ -54,6 +57,18 @@ function signInOwner({ caller }: Pick<RpcContext, 'caller'>): string {
 }
 
 const ACCOUNT_METHOD_DEFINITIONS = [
+  defineMethod({
+    name: 'accounts.usageLimitedAgents',
+    ...notShared('accounts-admin'),
+    params: UsageLimitedAgentsParams,
+    handler: (params, { runtime }) => usageLimitedAgents(runtime, params)
+  }),
+  defineMethod({
+    name: 'accounts.continueLimitedAgents',
+    ...notShared('accounts-admin'),
+    params: ContinueLimitedAgentsParams,
+    handler: (params, { runtime }) => usageLimitedAgents(runtime, params, params)
+  }),
   // Only the owning desktop pushes this host's account launch environment, including WSL.
   defineMethod({
     name: 'accounts.setHostLaunchEnv',

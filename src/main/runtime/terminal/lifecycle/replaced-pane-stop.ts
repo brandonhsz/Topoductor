@@ -29,12 +29,13 @@ import type {
 } from '../recovery/restored-pane-start'
 import { stopReplacedTerminals } from '../recovery/layout-command-pane-starts'
 import type { RuntimePtyWorktreeRecord } from '../records/runtime-terminal-state-records'
+import { captureRestartPreKillFacts, type RestartPreKillFacts } from './restart-pre-kill-resume'
 import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 
 /** Main's stop of a terminal it replaces in its pane, and the start that replaces it. */
 export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObservation {
-  /** The local Codex terminal each Restart stopped; held per command, so a refused write leaves nothing. */
-  private readonly replacedCodexPtyIds = new WeakMap<WindowLayoutCommand, string>()
+  /** Pre-kill restart facts per command, so a refused write leaves nothing behind. */
+  private readonly replacedPaneStopState = new WeakMap<WindowLayoutCommand, RestartPreKillFacts>()
 
   /** Windows Restarts whose Codex proved, before the stop, that its thread can change homes. */
   private readonly windowsCodexMoves = new WeakMap<WindowLayoutCommand, WindowsCodexPaneMove>()
@@ -138,13 +139,15 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
     if (command.type !== 'restartPane') {
       return this.ensureRestoredPaneStarted(pane, { byLayoutCommand: true })
     }
-    const replacesPtyId = this.replacedCodexPtyIds.get(command)
+    const stopState = this.replacedPaneStopState.get(command)
     const windowsCodexMove = this.windowsCodexMoves.get(command)
     const started = this.ensureRestoredPaneStarted(pane, {
       byLayoutCommand: true,
       trackAsWindowStart: true,
-      ...(replacesPtyId ? { replacesPtyId } : {}),
-      ...(replacesPtyId && windowsCodexMove ? { windowsCodexMove } : {})
+      ...(stopState?.replacesCodexPtyId ? { replacesPtyId: stopState.replacesCodexPtyId } : {}),
+      ...(stopState?.replacesCodexPtyId && windowsCodexMove ? { windowsCodexMove } : {}),
+      ...(stopState?.preKillResume ? { preKillResume: stopState.preKillResume } : {}),
+      ...(command.launchAgent ? { fallbackLaunchAgent: command.launchAgent } : {})
     })
     const resumedNothing = (): void =>
       this.terminalWorkerRestartResume.releaseReplacedPane(command.paneKey, null)
@@ -209,25 +212,27 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
         ? this.holdWorkerAcrossRestart(pty, pty.incarnationId, restartedLocalPaneKey)
         : undefined
     // Read before the kill, whose exit clears the pane's hook rows.
-    const movesCodexAccount =
-      restartedLocalPaneKey !== undefined &&
-      pty !== undefined &&
-      (canMoveReplacementCodexAccount()
-        ? this.paneResumesCodex(pty.worktreeId, restartedLocalPaneKey)
-        : this.windowsCodexMoveCovers(command, ptyId, pty.worktreeId, restartedLocalPaneKey))
+    const preKill =
+      command.type === 'restartPane' && pty !== undefined
+        ? captureRestartPreKillFacts(
+            pty,
+            this.replacedPaneIdentity(pty.worktreeId, command.paneKey),
+            this.getAgentProviderSessionRowsForPaneFn?.(command.paneKey) ?? [],
+            (identity) =>
+              restartedLocalPaneKey !== undefined &&
+              (canMoveReplacementCodexAccount()
+                ? identity?.status.agentType === 'codex'
+                : this.windowsCodexMoveCovers(command, ptyId, pty.worktreeId, command.paneKey))
+          )
+        : undefined
     return (stopped) => {
       if (!stopped) {
         releaseWorker?.()
-      } else if (movesCodexAccount) {
-        this.replacedCodexPtyIds.set(command, ptyId)
+      } else if (preKill) {
+        this.replacedPaneStopState.set(command, preKill)
       }
       settleStop(stopped)
     }
-  }
-
-  /** Whether the pane's agent identity, the one its replacement resumes, is Codex. */
-  private paneResumesCodex(worktreeId: string, paneKey: string): boolean {
-    return this.replacedPaneIdentity(worktreeId, paneKey)?.status.agentType === 'codex'
   }
 
   /** A terminal or thread the pane changed to since the check was never proven. */

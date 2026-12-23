@@ -3,9 +3,9 @@
 import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { toolFreeSession } from '../../../bots/bot-look-around-policy'
 import { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
-import * as providerRelayFrontPins from '../../../provider-relay/provider-relay-front-pins'
+import * as relayFront from '../../../provider-relay/provider-relay-front-pins'
 import type { StructuredAgentDefinition } from '../../../native-chat/agent-session-wire/providers/structured-agent-definition'
-import * as nativeChatVisualsDelivery from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
+import * as visuals from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import { resolveAgentSessionLaunchDirectory } from './agent-session-launch-directory'
 import { admittedRecord } from './structured-agent-launch-record-admission'
 import type { StructuredAgentAdapterContext } from '../installation/structured-agent-runtime-registration-types'
@@ -53,10 +53,9 @@ async function composedPart<L>(
   const launchEnv = once(() => sources.resolveAgentLaunchEnv?.(definition.agent) ?? {})
   const launchDirectory = once(() => resolveAgentSessionLaunchDirectory(sources, record))
   // The launch after one refused its daemon front gets its tools at the app's own address.
-  const mayFront = !read && !providerRelayFrontPins.takeProviderRelayFrontRefused(record.sessionId)
+  const mayFront = !read && !relayFront.takeProviderRelayFrontRefused(record.sessionId)
   const pin = (front: string | null) =>
-    !read &&
-    providerRelayFrontPins.pinProviderRelayFront({ chatKey: record.sessionId, spawnToken }, front)
+    !read && relayFront.pinProviderRelayFront({ chatKey: record.sessionId, spawnToken }, front)
   const readEnvironments = () => ({
     base: once(sources.resolveBaseEnvironment),
     agent: once(() => sources.resolveAgentEnvironment(definition.agent))
@@ -73,6 +72,7 @@ async function composedPart<L>(
     launchDirectory,
     baseEnvironment: () => environments.base(),
     launchEnv,
+    sessionEnv: sources.resolveSessionEnv,
     environment: () => environments.agent(),
     // A read-only session gets no visuals folder, which is a place it could write.
     visuals: once(async () =>
@@ -146,14 +146,18 @@ async function composedPart<L>(
 
 export function composeStructuredLaunch<L>(
   definition: StructuredAgentDefinition,
-  sources: StructuredAgentLaunchSources,
+  base: StructuredAgentLaunchSources,
   part: StructuredAgentLaunchPartResolver<L>
 ): StructuredAgentLaunchResolver<L> {
   return async (input) => {
-    const { identity, spawnToken } = input
-    if (input.targetAccount && (definition.agent !== 'claude' || !input.targetAccount.current())) {
+    const { identity, spawnToken, targetAccount: target } = input
+    if (target && (!['claude', 'codex'].includes(definition.agent) || !target.current())) {
       throw launchAccountFencedError()
     }
+    const sources =
+      target && definition.agent === 'codex' && base.resolveSessionEnv
+        ? { ...base, resolveSessionEnv: once(base.resolveSessionEnv) }
+        : base
     const resolved = await composedPart(definition, sources, part, input)
     try {
       const record = admittedRecord(definition, sources.store, identity.sessionId)
@@ -237,7 +241,7 @@ export function structuredAgentLaunchSources(
     // Wired by the real hosts only, so a test runtime never loads the bundled skill.
     ...(deps.nativeChatVisuals
       ? {
-          prepareVisuals: nativeChatVisualsDelivery.createNativeChatVisualsDelivery({
+          prepareVisuals: visuals.createNativeChatVisualsDelivery({
             stateDirectory: deps.stateDirectory,
             logger: deps.logger,
             isEnabled: deps.nativeChatVisuals.isEnabled
