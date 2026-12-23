@@ -23,13 +23,18 @@ export function runtimeBotWorkerNotices(
 ): BotWorkerNotices {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: that abstract base is only ever instantiated as TopoRuntimeService, its sole concrete subclass.
   const runtime = base as unknown as TopoRuntimeService
+  // Notices follow Dispatch changes, so they only read an open database and never open one.
+  const openDb = () => runtime['getOrchestrationDbIfAvailable']()
   return new BotWorkerNotices({
-    db: () => runtime.getOrchestrationDb(),
+    db: openDb,
     bots: () => runtime.bots.list(),
-    starterBotId: (dispatchId) =>
-      dispatchStarterBotId(runtime.getOrchestrationDb(), dispatchId, runtime.bots.list()),
+    starterBotId: (dispatchId) => {
+      const db = openDb()
+      return db ? dispatchStarterBotId(db, dispatchId, runtime.bots.list()) : null
+    },
     itemOf: async (dispatchId) => {
-      const uid = dispatchItemUid(runtime.getOrchestrationDb(), dispatchId)
+      const db = openDb()
+      const uid = db ? dispatchItemUid(db, dispatchId) : null
       const item = uid ? await runtime.botItems.openedStore()?.get(uid) : null
       return item ? { number: item.number, title: item.title } : null
     },
