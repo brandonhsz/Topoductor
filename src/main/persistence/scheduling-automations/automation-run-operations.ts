@@ -31,6 +31,7 @@ import {
 import { foldOccurrence, touchAutomation } from './automation-run-occurrence-folding'
 import * as cm from './automation-context-migration'
 import * as runTracker from '../loading-store/automation-state/automation-runs-change-tracker'
+export { snapshotAutomationRunWorkspaceDisplayName } from './automation-run-workspace-name-snapshot'
 
 export type AutomationRunOperations = {
   state: PersistedState

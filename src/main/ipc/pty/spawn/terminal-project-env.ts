@@ -1,3 +1,4 @@
+import { addWslEnvKeys } from '../../../../shared/shell/wsl/wsl-env'
 import { getRepoIdFromWorktreeId, splitWorktreeId } from '../../../../shared/worktree/id'
 import { isCloudAccountRepo } from '../../../../shared/cloud-accounts/cloud-account-repo-scope'
 import { getCloudAccountService } from '../../../cloud-accounts/cloud-account-service-instance'
@@ -23,6 +24,26 @@ function hasProjectSecretStoreMethods(
   )
 }
 
+/** wsl.exe imports only the variables WSLENV names. */
+function forwardProjectEnvToWsl(
+  projectEnv: Record<string, string>,
+  env: Record<string, string> | undefined
+): void {
+  if (!env) {
+    return
+  }
+  // An unchecked name could carry WSLENV syntax, and a pane's own value may be host-only.
+  const keys = Object.keys(projectEnv).filter(
+    (key) =>
+      /^[A-Za-z_][A-Za-z0-9_]*$/.test(key) &&
+      key.toUpperCase() !== 'WSLENV' &&
+      env[key] === projectEnv[key]
+  )
+  if (keys.length > 0) {
+    addWslEnvKeys(env, keys)
+  }
+}
+
 export async function injectTerminalProjectEnv(args: {
   store: unknown
   worktreeId: string | undefined
@@ -44,7 +65,12 @@ export async function injectTerminalProjectEnv(args: {
     })
   ])
   // Project secrets the user declared by name beat the cloud profile's defaults.
-  mergeProjectEnvDefaults({ ...cloudEnv, ...projectEnv }, args.spawnOptions, args.env)
+  const env = { ...cloudEnv, ...projectEnv }
+  mergeProjectEnvDefaults(env, args.spawnOptions, args.env)
+  if (process.platform === 'win32') {
+    forwardProjectEnvToWsl(env, args.spawnOptions.env)
+    forwardProjectEnvToWsl(env, args.env)
+  }
 }
 
 const CLOUD_ENV_BUDGET_MS = 1_500
