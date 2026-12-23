@@ -3079,9 +3079,11 @@
       "firstBody": "Bir şablon seçin veya botunuzun ne yapmasını istediğinizi açıklayın.",
       "discoveryFailed": "{{host}} üzerindeki sunucular yüklenemedi.",
       "readFailed": "{{host}} üzerindeki botlar yüklenemedi.",
-      "invites": "Davetler",
-      "cantReachMany": "{{count}} bilgisayar yanıt vermiyor. Yeniden bağlandıklarında botları görünür.",
-      "allBots": "Tüm botlar"
+      "seeAll": "Tüm botları gör",
+      "filterNeedsYou": "Yalnızca sizi bekleyenler",
+      "filterPaused": "Duraklatılanlar",
+      "filterPausedLabel": "Duraklatılmış botları göster",
+      "clearSearchAndFilters": "Aramayı ve filtreleri temizle"
     },
     "computers": {
       "pairComputer": "Bir bilgisayar eşleştir"
@@ -3093,35 +3095,7 @@
       "workspaceListUnavailable": "Çalışma alanı listesi kullanılamıyor"
     },
     "more": {
-      "tasksNeedsComputer": "Görevlerini görmek için bir bilgisayar bağlayın",
-      "settings": "Ayarlar",
-      "artifacts": "Artifact'ler",
-      "artifactsOn": "Artifact'lerin açılacağı bilgisayar",
-      "alwaysFirst": "Her zaman ilk",
-      "artifactsNeedsComputer": "Artifact'leri görmek için artifact özelliği olan bir bilgisayar bağlayın",
-      "hostsChanged": "Bağlı bilgisayarlar değişti. Yeniden deneyin.",
-      "inMore": "Diğer bölümünde",
-      "reorderExplainer": "Yeniden sıralamak için sürükleyin. İlk 3 öğe sekme çubuğunuzda görünür.",
-      "saveFailed": "Sekme sırası kaydedilemedi. Önceki sıra geri yüklendi.",
-      "resetOrder": "Sıfırla"
-    },
-    "feed": {
-      "nothingNeedsYou": "Sizi bekleyen bir şey yok",
-      "moreInSessions": "Oturumlar'da {{count}} tane daha",
-      "ask": {
-        "plan": "Plan incelemenizi bekliyor",
-        "runProgram": "{{program}} çalıştırmak istiyor",
-        "runCommand": "Bir komut çalıştırmak istiyor",
-        "browser": "Tarayıcıyı kullanmak istiyor",
-        "editFile": "{{file}} dosyasını düzenlemek istiyor",
-        "editFiles": "Dosyaları düzenlemek istiyor",
-        "readFile": "{{file}} dosyasını okumak istiyor",
-        "lookThrough": "Dosyalara göz atmak istiyor",
-        "webSearch": "Web'de arama yapmak istiyor",
-        "openSite": "{{site}} adresini açmak istiyor",
-        "useTool": "{{tool}} kullanmak istiyor"
-      },
-      "moreWaiting": "{{count}} tane daha bekliyor"
+      "artifacts": "Artifact'ler"
     }
   },
   "hooks": {

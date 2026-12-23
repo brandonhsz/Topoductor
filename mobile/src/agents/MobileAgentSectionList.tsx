@@ -1,4 +1,4 @@
-import { ChevronDown, WifiOff } from 'lucide-react-native'
+import { WifiOff } from 'lucide-react-native'
 import { useCallback, useMemo, type ReactElement } from 'react'
 import {
   Animated,
@@ -12,8 +12,6 @@ import {
   type ViewStyle
 } from 'react-native'
 import { useSharedNowSnapshot } from '../hooks/use-now'
-import { FoldFooter, FoldRow, useSectionFolds } from '../components/list/section-fold'
-import { useReduceMotion } from '../platform/accessibility/use-reduced-motion'
 import type { HostProfile } from '../host-catalog/host-profile'
 import { useHostDisplay } from '../host-descriptors/use-host-display'
 import { HOME_ROW_TEXT_INSET, homeListStylesSheet } from '../home/home-list-styles'
@@ -22,7 +20,7 @@ import type { MobileHomeTabTitleState } from '../home/tabs/MobileHomeTabHeader'
 import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { radii, spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
-import { useMobileColors, useMobileColorScheme } from '../theme/use-mobile-color-scheme'
+import { useMobileColorScheme } from '../theme/use-mobile-color-scheme'
 import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'
 import type { AgentListGroupBy } from './agent-list-model'
 import {
@@ -85,15 +83,6 @@ export function MobileAgentSectionList(props: {
   const viewability = useAgentListViewability(Platform.OS !== 'web')
   const { actions, handlers, window: listWindow } = props
   const hostById = useMemo(() => new Map(props.hosts.map((host) => [host.id, host])), [props.hosts])
-  const reduced = useReduceMotion()
-  const folds = useSectionFolds<AgentListWindowItem, AgentListWindowSection>({
-    sections: listWindow.sections,
-    foldKeyOf,
-    isClosed,
-    withData,
-    reduced
-  })
-  const { begin: beginFold, phaseOf } = folds
   const results = listWindow.sections[0]
   const searching = results?.section.kind === 'search'
   const compact = props.compact === true
@@ -107,15 +96,13 @@ export function MobileAgentSectionList(props: {
       ]
       if (item.kind === 'workers-more') {
         return (
-          <FoldRow phase={phase} reduced={reduced}>
-            <View style={edges}>
-              <MorePager
-                remaining={item.remaining}
-                inset={HOME_ROW_TEXT_INSET + WORKER_INDENT}
-                onPress={() => actions.onShowMoreWorkers(item.coordinator)}
-              />
-            </View>
-          </FoldRow>
+          <View style={edges}>
+            <MorePager
+              remaining={item.remaining}
+              inset={HOME_ROW_TEXT_INSET + WORKER_INDENT}
+              onPress={() => actions.onShowMoreWorkers(item.coordinator)}
+            />
+          </View>
         )
       }
       return (
@@ -143,14 +130,7 @@ export function MobileAgentSectionList(props: {
         <MobileAgentGroupCardHeading
           entry={section}
           first={section.key === listWindow.sections[0]?.key}
-          onToggle={
-            section.disclosureKey
-              ? () => {
-                  beginFold(section.key)
-                  actions.onToggleSection(section)
-                }
-              : undefined
-          }
+          onToggle={section.disclosureKey ? () => actions.onToggleSection(section) : undefined}
         />
       ) : (
         <View style={styles.inset}>
@@ -218,7 +198,7 @@ export function MobileAgentSectionList(props: {
       <Animated.SectionList<AgentListWindowItem, AgentListWindowSection>
         {...props.tabTitle.scrollProps}
         {...viewability.listProps}
-        sections={folds.sections}
+        sections={listWindow.sections}
         extraData={colorScheme}
         keyExtractor={(item) => item.key}
         renderItem={renderItem}
@@ -276,7 +256,6 @@ function MorePager(props: {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
   const homeListStyles = useThemedStyles(homeListStylesSheet)
-  const colors = useMobileColors()
   const shown = props.shown ?? Math.min(AGENT_LIST_PAGE, props.remaining)
   const label = props.label ?? t('agents.list.showMore', 'Show {{shown}} more', { shown })
   const left =
@@ -290,13 +269,10 @@ function MorePager(props: {
       onPress={props.onPress}
       style={({ pressed }) => [
         styles.pager,
-        { paddingLeft: props.inset - HOME_ROW_TEXT_INSET + spacing.lg },
+        { paddingLeft: props.inset },
         pressed && homeListStyles.rowPressed
       ]}
     >
-      <View style={styles.pagerLane}>
-        {props.remaining > 0 ? <ChevronDown size={16} color={colors.textMuted} /> : null}
-      </View>
       <Text style={styles.pagerLabel}>{label}</Text>
       {left ? <Text style={styles.pagerRemaining}>{left}</Text> : null}
     </Pressable>
@@ -372,7 +348,8 @@ const stylesSheet = themedStyleSheet((colors) => ({
   pager: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.md,
+    justifyContent: 'space-between',
+    gap: spacing.sm,
     minHeight: 44,
     paddingRight: spacing.lg
   },

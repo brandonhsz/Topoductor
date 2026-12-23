@@ -115,6 +115,7 @@ export function MobileHomeAgentsTab(props: {
       buildAgentList(activeAgentList, { view, hostFilter, query: filterQuery, projectCatalogs }),
     [activeAgentList, view, hostFilter, filterQuery, projectCatalogs]
   )
+  const nameDesktops = hosts.length > 1 && hostFilter === null
   // Bulk actions reach every row the list holds, never only the shown slice.
   const listed = useMemo(() => agentListRowsIn(list.sections), [list.sections])
   const unreadRows = useMemo(() => listed.filter((row) => row.unread === true), [listed])

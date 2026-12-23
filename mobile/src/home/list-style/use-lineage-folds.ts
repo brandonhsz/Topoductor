@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { foldHoldMs, type FoldPhase } from '../../components/list/section-fold'
+import {
+  CONTENT_RESIZE_MS,
+  REDUCED_MOTION_DISMISS_FADE_MS
+} from '../../components/motion/sheet-motion-values'
+import type { FoldPhase } from '../../host-screen/workspace-list/host-list-fold'
 import type { Section, WorkspaceListItem } from '../../worktree/workspace-list/workspace-list-types'
 
 // An unfold waits for the children to arrive (the open state may round-trip) before its clock starts.
@@ -44,7 +48,7 @@ function descendantsOf(
  * holds the rows while they ease shut, opening eases each new row open.
  */
 export function useLineageFolds(props: {
-  sections: readonly Section[]
+  sections: Section[]
   onToggle: (item: WorkspaceListItem) => void
   keyOf: (item: WorkspaceListItem) => string
   reduced: boolean
@@ -55,7 +59,7 @@ export function useLineageFolds(props: {
   useEffect(() => {
     sectionsRef.current = props.sections
   }, [props.sections])
-  const holdMs = foldHoldMs(reduced)
+  const foldMs = reduced ? REDUCED_MOTION_DISMISS_FADE_MS : CONTENT_RESIZE_MS
 
   const toggle = useCallback(
     (item: WorkspaceListItem) => {
@@ -108,11 +112,11 @@ export function useLineageFolds(props: {
             next.delete(key)
             return next
           }),
-        fold.phase === 'unfolding' && !fold.arrived ? ARRIVAL_WAIT_MS : holdMs
+        fold.phase === 'unfolding' && !fold.arrived ? ARRIVAL_WAIT_MS : foldMs
       )
     )
     return () => timers.forEach(clearTimeout)
-  }, [folds, holdMs])
+  }, [folds, foldMs])
 
   const sections = useMemo(() => {
     if (folds.size === 0) {

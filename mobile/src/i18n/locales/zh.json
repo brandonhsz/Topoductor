@@ -3071,7 +3071,6 @@
       "needsNewerTopo": "Bots 需要较新的版本",
       "newGroupOn": "在哪台电脑上新建群组",
       "new": "新建机器人或群组",
-      "needsNewerTopo": "Bots 需要较新的版本",
       "loading": "正在加载 bots…",
       "unavailable": "Bots 不可用",
       "checkComputers": "请在“动态”中检查电脑的连接状态。",
@@ -3080,9 +3079,7 @@
       "firstBody": "选择模板，或描述你希望 bot 做什么。",
       "discoveryFailed": "无法加载 {{host}} 上的服务器。",
       "readFailed": "无法加载 {{host}} 上的 bots。",
-      "invites": "邀请",
-      "cantReachMany": "无法连接到 {{count}} 台电脑。它们恢复连接后会显示其 bots",
-      "allBots": "所有 bots"
+      "seeAll": "查看全部 bots"
     },
     "computers": {
       "pairComputer": "配对电脑"
@@ -3094,35 +3091,7 @@
       "workspaceListUnavailable": "无法获取工作区列表"
     },
     "more": {
-      "tasksNeedsComputer": "连接电脑后即可查看该电脑上的任务",
-      "settings": "设置",
-      "artifacts": "产物",
-      "artifactsOn": "选择打开产物的主机",
-      "alwaysFirst": "始终在最前",
-      "artifactsNeedsComputer": "连接支持产物的电脑后即可查看",
-      "hostsChanged": "已连接的电脑发生了变化。请重试。",
-      "inMore": "在“更多”中",
-      "reorderExplainer": "拖动以调整顺序。前 3 项会显示在标签栏中。",
-      "saveFailed": "无法保存标签页顺序，已恢复之前的顺序。",
-      "resetOrder": "重置"
-    },
-    "feed": {
-      "nothingNeedsYou": "目前没有需要你处理的事项",
-      "moreInSessions": "“会话”中还有 {{count}} 个",
-      "ask": {
-        "plan": "计划等待你审阅",
-        "runProgram": "想运行 {{program}}",
-        "runCommand": "想运行命令",
-        "browser": "想使用浏览器",
-        "editFile": "想编辑 {{file}}",
-        "editFiles": "想编辑文件",
-        "readFile": "想读取 {{file}}",
-        "lookThrough": "想查看文件",
-        "webSearch": "想搜索网络",
-        "openSite": "想打开 {{site}}",
-        "useTool": "想使用 {{tool}}"
-      },
-      "moreWaiting": "还有 {{count}} 个在等你"
+      "artifacts": "产物"
     }
   },
   "hooks": {

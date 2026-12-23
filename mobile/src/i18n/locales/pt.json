@@ -3151,9 +3151,11 @@
       "firstBody": "Escolha um modelo ou descreva o que você quer que o bot faça.",
       "discoveryFailed": "Não foi possível carregar os servidores de {{host}}.",
       "readFailed": "Não foi possível carregar os bots de {{host}}.",
-      "invites": "Convites",
-      "cantReachMany": "Não foi possível acessar {{count}} computadores. Os bots deles aparecem quando eles voltarem.",
-      "allBots": "Todos os bots"
+      "seeAll": "Ver todos os bots",
+      "filterNeedsYou": "Só o que precisa de você",
+      "filterPaused": "Pausados",
+      "filterPausedLabel": "Mostrar bots pausados",
+      "clearSearchAndFilters": "Limpar busca e filtros"
     },
     "bottomBar": {
       "newWorkspace": "Novo espaço de trabalho"
@@ -3172,35 +3174,7 @@
       "workspaceCount_many": "{{count}} espaços de trabalho"
     },
     "more": {
-      "tasksNeedsComputer": "Conecte um computador para ver as tarefas dele",
-      "settings": "Configurações",
-      "artifacts": "Artefatos",
-      "artifactsOn": "Abrir artefatos em",
-      "alwaysFirst": "Sempre primeiro",
-      "artifactsNeedsComputer": "Conecte um computador com artefatos para vê-los",
-      "hostsChanged": "Os computadores conectados mudaram. Tente novamente.",
-      "inMore": "Em “Mais”",
-      "reorderExplainer": "Arraste para reordenar. Os 3 primeiros aparecem na barra de abas.",
-      "saveFailed": "Não foi possível salvar a ordem das abas. A ordem anterior foi restaurada.",
-      "resetOrder": "Redefinir"
-    },
-    "feed": {
-      "nothingNeedsYou": "Nada precisa de você",
-      "moreInSessions": "Mais {{count}} em Sessões",
-      "ask": {
-        "plan": "Plano pronto para sua revisão",
-        "runProgram": "Quer executar {{program}}",
-        "runCommand": "Quer executar um comando",
-        "browser": "Quer usar o navegador",
-        "editFile": "Quer editar {{file}}",
-        "editFiles": "Quer editar arquivos",
-        "readFile": "Quer ler {{file}}",
-        "lookThrough": "Quer examinar arquivos",
-        "webSearch": "Quer pesquisar na web",
-        "openSite": "Quer abrir {{site}}",
-        "useTool": "Quer usar {{tool}}"
-      },
-      "moreWaiting": "Mais {{count}} aguardando"
+      "artifacts": "Artefatos"
     }
   },
   "hooks": {

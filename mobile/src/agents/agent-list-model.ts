@@ -127,8 +127,7 @@ export function buildAgentList(
     .map((host) => hostAgents(input, host.id))
   // With no desktop read this session, an empty list says nothing about running agents.
   const anyLive = hosts.some((host) => host.live)
-  // Paired isn't enough: with one computer's agents listed, its name on every row says nothing.
-  const nameDesktop = hosts.filter((host) => host.roots.length > 0).length > 1
+  const nameDesktop = input.hosts.length > 1 && options.hostFilter === null
   const query = toComposedSearchQuery(options.query.trim())
 
   // Unread is the desktop's verdict, or a relayed host's own. Rows with neither stay: hiding them
@@ -188,8 +187,7 @@ export function buildAgentList(
         rows.length > 0
           ? [section({ key: 'search', rows }, 'search', 'workspace', nameDesktop)]
           : [],
-      anyLive,
-      nameDesktop
+      anyLive
     }
   }
 
@@ -212,7 +210,7 @@ export function buildAgentList(
         }
       ]
     })
-    return { sections, anyLive, nameDesktop }
+    return { sections, anyLive }
   }
 
   if (view.groupBy === 'status') {
@@ -240,7 +238,7 @@ export function buildAgentList(
         })
       }
     }
-    return { sections, anyLive, nameDesktop }
+    return { sections, anyLive }
   }
 
   const rows = hosts.flatMap((host) => topLevel(host))
@@ -283,7 +281,7 @@ export function buildAgentList(
           kind === 'project' && !draft.hostId && nameDesktop
         )
   )
-  return { sections, anyLive, nameDesktop }
+  return { sections, anyLive }
 }
 
 /** Every row the list holds, folded and unshown ones included, once each: what "Mark all read" and "Clear finished" act on. */

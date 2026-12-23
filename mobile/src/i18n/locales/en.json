@@ -1109,9 +1109,11 @@
       "firstBody": "Start with a template or describe what you want your bot to do.",
       "discoveryFailed": "Couldn’t load the servers on {{host}}.",
       "readFailed": "Couldn’t load bots on {{host}}.",
-      "invites": "Invites",
-      "cantReachMany": "Can’t reach {{count}} computers. Their bots show when they’re back.",
-      "allBots": "All bots"
+      "seeAll": "See all bots",
+      "filterNeedsYou": "Needs you only",
+      "filterPaused": "Paused",
+      "filterPausedLabel": "Show paused bots",
+      "clearSearchAndFilters": "Clear search and filters"
     },
     "computers": {
       "pairComputer": "Pair a computer"
@@ -1208,15 +1210,7 @@
       "work": "Work",
       "tasks": "Tasks",
       "knowledge": "Knowledge",
-      "app": "App",
-      "artifactsOn": "Open Artifacts on",
-      "alwaysFirst": "Always first",
-      "artifactsNeedsComputer": "Connect a computer with Artifacts to see them",
-      "hostsChanged": "Connected computers changed. Try again.",
-      "inMore": "In More",
-      "reorderExplainer": "Drag to reorder. The top 3 show in your tab bar.",
-      "saveFailed": "Could not save tab order. Previous order restored.",
-      "resetOrder": "Reset"
+      "app": "App"
     },
     "relayedServer": {
       "online": "Online",
@@ -1243,24 +1237,6 @@
       "working_one": "{{count}} agent working",
       "working_other": "{{count}} agents working",
       "recent": "Recent"
-    },
-    "feed": {
-      "nothingNeedsYou": "Nothing needs you",
-      "moreInSessions": "{{count}} more in Sessions",
-      "ask": {
-        "plan": "Plan ready for your review",
-        "runProgram": "Wants to run {{program}}",
-        "runCommand": "Wants to run a command",
-        "browser": "Wants to use the browser",
-        "editFile": "Wants to edit {{file}}",
-        "editFiles": "Wants to edit files",
-        "readFile": "Wants to read {{file}}",
-        "lookThrough": "Wants to look through files",
-        "webSearch": "Wants to search the web",
-        "openSite": "Wants to open {{site}}",
-        "useTool": "Wants to use {{tool}}"
-      },
-      "moreWaiting": "{{count}} more waiting"
     }
   },
   "hooks": {
