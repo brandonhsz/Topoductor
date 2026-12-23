@@ -43,7 +43,7 @@ export async function prepareWslTopodHostLaunchEnv(
 ): Promise<HostAccountLaunchEnv> {
   return {
     wslDistro: distro,
-    claude: await prepareWslTopodAccountEnv(distro, 'claude', dependencies),
+    claude: await prepareWslTopodAccountEnv(distro, 'claude', dependencies, 'push'),
     terminal: await prepareWslTopodAccountEnv(distro, null, dependencies)
   }
 }

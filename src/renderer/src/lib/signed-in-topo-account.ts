@@ -1,4 +1,5 @@
 import { useAppStore } from '@/store'
+import { subscribeAppStoreKeys, useAppStoreKey } from '@/store/use-app-store-keys'
 import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
@@ -15,4 +16,25 @@ export function signedInTopoAccount(): string | null {
  */
 export function hostConnectorAccount(hostId: ExecutionHostId): string | null {
   return hostId === LOCAL_EXECUTION_HOST_ID ? signedInTopoAccount() : hostId
+}
+
+/** `hostConnectorAccount`, re-rendering when it changes. */
+export function useHostConnectorAccount(hostId: ExecutionHostId | undefined): string | null {
+  const own = useAppStoreKey('topoProfileAuthStatus', (status) => status?.cloud?.userId ?? null)
+  return hostId === undefined || hostId === LOCAL_EXECUTION_HOST_ID ? own : hostId
+}
+
+let counted: { account: string | null; changes: number } | null = null
+
+/** How often this window signed in, out, or in as someone else since the first call. */
+export function topoAccountChanges(): number {
+  if (!counted) {
+    counted = { account: signedInTopoAccount(), changes: 0 }
+    subscribeAppStoreKeys(['topoProfileAuthStatus'], topoAccountChanges)
+  }
+  const account = signedInTopoAccount()
+  if (account !== counted.account) {
+    counted = { account, changes: counted.changes + 1 }
+  }
+  return counted.changes
 }

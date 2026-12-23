@@ -39,12 +39,12 @@ function broadcastAccountNotApplied(distro: string): void {
 
 export function installWslTopodAccountShim(store: Pick<Store, 'getSettings'>): void {
   installWslTopodAccountEnvDependencies({
-    prepareClaudeLaunch: (target) => {
+    prepareClaudeLaunch: (target, purpose) => {
       const auth = state.core.claudeRuntimeAuth
       if (!auth) {
         throw new Error('Claude account service is not initialized')
       }
-      return auth.prepareForClaudeLaunch(target)
+      return auth.prepareForClaudeLaunch(target, purpose)
     },
     claudeTerminalEnv: (target) => withClaudeProfileTerminalEnv({}, target),
     prepareCodexHome: async (target) => {

@@ -81,9 +81,12 @@ export async function attachTopodRuntimeServices(args: {
   const { installGoogleSetupHostWatch } = await import('../../google/google-setup-host-watch')
   const { runtimeBrowserEngineWorktreeIdForTab } =
     await import('../../runtime/browser/installation/runtime-browser-commands-factory')
+  const { onRuntimeBrowserEngineTabsChanged } =
+    await import('../../runtime/browser/installation/runtime-browser-engine-tab-events')
   registerCleanup(
     installGoogleSetupHostWatch(runtime, {
       getWorktreeIdForTab: runtimeBrowserEngineWorktreeIdForTab,
+      onTabsChanged: onRuntimeBrowserEngineTabsChanged,
       engineDownloadsDir: () => getAppEnvironment().getPath('downloads')
     })
   )

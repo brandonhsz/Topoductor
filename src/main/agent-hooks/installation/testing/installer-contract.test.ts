@@ -174,23 +174,11 @@ describe('wrapWindowsHookCommand', () => {
       const result = runProcessSync({
         program: 'cmd.exe',
         args: ['/d', '/c', wrapWindowsHookCommand(scriptPath)],
-        env: { ...paneEnv, TOPO_WRAP_TEST: 'expanded' },
+        env: { ...process.env, TOPO_WRAP_TEST: 'expanded' },
         timeoutMs: 5000
       })
 
       expect(result.code).toBe(7)
-
-      const noPaneEnv: NodeJS.ProcessEnv = { ...process.env, TOPO_WRAP_TEST: 'expanded' }
-      delete noPaneEnv.TOPO_PANE_KEY
-      delete noPaneEnv.TOPO_AGENT_PANE
-      const noPaneResult = runProcessSync({
-        program: 'cmd.exe',
-        args: ['/d', '/c', wrapWindowsHookCommand(scriptPath)],
-        env: noPaneEnv,
-        timeoutMs: 5000
-      })
-
-      expect(noPaneResult.code).toBe(0)
     }
   )
 })

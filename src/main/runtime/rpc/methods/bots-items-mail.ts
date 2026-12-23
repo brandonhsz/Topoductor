@@ -32,6 +32,7 @@ import type { BotItemMail } from '../../../bots/bot-items-schema'
 import type { TopoRuntimeService } from '../../topo-runtime'
 import { isBotItemChatQuestion, type BotItemChatQuestion } from '../../../bots/bot-items-input'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
+import { noteQuestionEdge } from '../../orchestration/db/messages/question-edges'
 
 /** A message id from the first item event it carries. */
 export function botItemMailId(eventId: number): string {
@@ -246,6 +247,7 @@ export async function sendBotItemMail(
       payload,
       topoAuthored: 'item-mail'
     })
+    noteQuestionEdge({ kind: 'mail', ids: [id] })
     runtime.notifyMessageArrived(to, 'status')
   }
   // Only mailed asks show in the chat; comments and status moves stay in the item's Activity, and

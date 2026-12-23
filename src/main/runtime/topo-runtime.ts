@@ -9,6 +9,7 @@ import type { SessionOptionValue } from '../../shared/native-chat/input/native-c
 import type { RuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { installRuntimeLinearCommandSurface } from './integrations/linear/runtime-linear-command-surface'
 import { publishNativeChatPreferenceChanges } from './agent-session/launch/runtime-native-chat-preference-events'
+import { watchManualAccountSwitches } from './agent-session/installation/manual-switch-limited-agents'
 import { publishSettingsChanges } from './client/settings/runtime-settings-change-events'
 import { publishWorkspaceViewChanges } from './client/settings/runtime-workspace-view-change-events'
 import { syncPRAutoRefreshCadence } from '../github/pull-requests/refresh/pr-auto-refresh-cadence-sync'
@@ -26,7 +27,6 @@ import type {
 } from '../../shared/agent-launch/contracts/agent-launch-pane-verdict'
 import { registerWorktreeChangeInvalidator } from '../ipc/worktrees/listing/worktree-change-invalidators'
 import { onWorktreeCatalogHeadsPatched } from '../workspaces/catalog/repo-worktree-catalog-owner'
-import type { AgentSessionRecordStore } from './agent-session/records/agent-session-record-store'
 import { peekOpenedAgentSessionRecordStore } from './agent-session/records/agent-session-record-store-slot'
 import { createAgentLaunchRecordWarmupGate } from './construction/agent-launch-record-warmup-gate'
 import * as WorkspaceLayouts from './terminal/surface/workspace-layout-stream'
@@ -208,6 +208,7 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
     withBotHosts((bots) => bots.publishBotViewChanges(this.store, this))
     publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
     publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
+    watchManualAccountSwitches(this, this.store)
     this.wireActivityMarkChanges()
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
     this.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(this)
@@ -232,11 +233,13 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
   protected override getOwnershipWorkspaceRows = () => this.workspaceRows
   protected override getOwnershipPairedServerRows = () => this.pairedServerRows
 
-  private readonly agentAvailability = new LazyStructuredAgentAvailability(() => this.store, this)
+  readonly openedOrchestrationDb = () => this._orchestrationDb
+  readonly watchPtyChanges = this.terminalIdentity.watchPtyChanges
+  private readonly chatAvailability = new LazyStructuredAgentAvailability(() => this.store, this)
 
   /** Subscribe from first use; returns the release function. */
   subscribeStructuredAgentAvailability = (read: AvailabilityReader): (() => void) =>
-    this.agentAvailability.subscribe(read)
+    this.chatAvailability.subscribe(read)
 
   /** Whether a layout-owning window can show a tab before process creation. */
   canPublishAgentLaunchTab = (): boolean =>
@@ -271,9 +274,7 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
   }
 
   /** Warm up before the first client launch so that launch does not open the record. */
-  noteAgentLaunchClientReady(): void {
-    this.agentLaunchRecordWarmup.launchClientReady()
-  }
+  noteAgentLaunchClientReady = (): void => this.agentLaunchRecordWarmup.launchClientReady()
 
   /** Plan a pane spawn through the host launch planner, including runtime attribution. */
   async planAgentPaneLaunch(
@@ -330,10 +331,10 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
         { ...this.layoutFollowUps, onPaneMoved: (move) => rekeyMovedPaneOwners(this, move) },
         { ...this.layoutCommandRun(command), ...run }
       )
-    // Order sleep/wake after previously accepted hook statuses.
+    // Order sleep/wake/restartPane after previously accepted hook statuses.
     return this.answerLayoutWrite(
       () =>
-        ['sleep', 'wake'].includes(command.type)
+        ['sleep', 'wake', 'restartPane'].includes(command.type)
           ? this.inResumeRecordOrder(apply)
           : this.recordingLayoutClose(command, () => placing?.then(apply) ?? apply()),
       'workspace' in command ? this.ownerWindowKeyForWorkspaceKey(command.workspace) : undefined
@@ -347,8 +348,7 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
     this.store?.getRemoteLayoutSnapshots?.(environmentIds) ?? {}
 
   /** Return the already-open record store without waiting. */
-  openedAgentSessionRecordStore = (): AgentSessionRecordStore | null =>
-    peekOpenedAgentSessionRecordStore()
+  openedAgentSessionRecordStore = peekOpenedAgentSessionRecordStore
 }
 // Linear installs these methods on the final runtime prototype below.
 // oxlint-disable-next-line typescript/consistent-type-definitions, typescript/no-unsafe-declaration-merging -- SAFETY: This merge models the installed Linear API.

@@ -24,6 +24,7 @@ const ENTRY_POINTS = [
   'config/scripts/development/setup/install-dev-cli.mjs',
   'config/scripts/development/launch/topo-dev.mjs',
   'config/scripts/runtime-verification/daemon-lifecycle/runtime-serve-terminal-smoke.mjs',
+  'config/scripts/runtime-verification/packaged-main/smoke-helper-entries.mjs',
   'config/scripts/topod-distribution/qualification/topod-terminal-smoke-change-scope.mjs'
 ]
 

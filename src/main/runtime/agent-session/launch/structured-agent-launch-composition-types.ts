@@ -78,6 +78,7 @@ export type StructuredAgentLaunchBasis = Pick<
   baseEnvironment(): Promise<Record<string, string>>
   /** The user's overlay for this agent; empty when none. */
   launchEnv(): Record<string, string>
+  sessionEnv?: StructuredAgentLaunchSources['resolveSessionEnv']
   /** The base environment with the user's overlay laid over it. */
   environment(): Promise<Record<string, string>>
   /** Null when the chat gets no visuals. */

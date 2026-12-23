@@ -79,7 +79,9 @@ export const PAGE_STORAGE_EXACT_KEYS = [
   /** Explicit per-page Desktop site / Mobile view choices in the browser pane. */
   'topo:browserViewModes',
   /** Recently `@`-mentioned bots on this device, shared by chat and item comment boxes. */
-  'topo:nativeChat:recentMentions'
+  'topo:nativeChat:recentMentions',
+  /** Task sources turned off in the Tasks filter. */
+  'topo:hiddenTaskSources'
 ] as const
 
 /**
@@ -100,6 +102,7 @@ export const NEGOTIATED_PAGE_STORAGE_KEYS = [
   'topo:terminalPredictiveEchoStyle',
   'topo:browserViewModes',
   'topo:nativeChat:recentMentions',
+  'topo:hiddenTaskSources',
   CLOSED_BOT_GROUP_THREADS_PREFIX
 ] as const
 
