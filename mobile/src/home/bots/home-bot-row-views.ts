@@ -53,8 +53,8 @@ export type HomeRowBase = {
   age: string | null
   unread: boolean
   /** Its Needs you count (`mobileBotRowNeedsYou`), from the facts its computer's Bots list counts:
-   *  its asks, its workers', its items and the people asking. The Bots badge sums these, and they sort
-   *  it first. */
+   *  its asks, its workers', its items and the people asking. These
+   *  sort it first. */
   needsYou: number
   activityAt: number
   /** Kept from before its computer went offline: dimmed, and tapping it says so. */
@@ -200,6 +200,7 @@ export function botRow(
   const needsYou = mobileBotRowNeedsYou(facts.line, rows, now)
   // One question says itself; a count of several, or one the line can't name, says what makes it up.
   const asking = line?.kind !== 'paused' && (needsYou > 1 || line?.kind === 'needYouElsewhere')
+  const lineText = line ? mobileBotRowLineText(line, now, t) : ''
   return {
     kind: 'bot',
     key: `${place.placeKey}\nbot:${bot.id}`,
@@ -227,9 +228,8 @@ export function botRow(
           },
           t
         )
-      : line
-        ? mobileBotRowLineText(line, now, t)
-        : '',
+      : lineText,
+    ...(asking ? { lineText } : {}),
     age: lineAt === null ? null : formatTimeAgo(lineAt, now, t),
     unread: agents.some((entry) => listedAgentVerdict(entry.agent)?.unread === true),
     needsYou,

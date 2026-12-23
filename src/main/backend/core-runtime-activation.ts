@@ -44,7 +44,8 @@ import {
   registerTopodRuntimeShutdownSteps,
   repairTopodDuplicatePtyPanes,
   startTopodHostSearchAndModels,
-  startTopodManagedRuntimeReleases
+  startTopodManagedRuntimeReleases,
+  sweepTopodWorktreeTrash
 } from '../topod/host-runtime/topod-runtime-attachments'
 
 export async function activateBackendRuntime(
@@ -121,7 +122,7 @@ export async function activateBackendRuntime(
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createTopodProfileStateStartup(runtimeUserDataPath)
+    createTopodProfileStateStartup(runtimeUserDataPath, host.onPersistenceSaveDelayChanged)
   )
   profileShutdown.store = profileStore
   await host.prepareFirstRunEducation?.(profileStore)
@@ -266,7 +267,7 @@ export async function activateBackendRuntime(
     observedStatusCapture
   )
   registerCleanup(hooks)
-  await publishTopodRuntimeGraph(runtime)
+  await publishTopodRuntimeGraph(runtime, { permanentHeadless: !host.desktopTerminal })
 
   const connector = await installTopodConnectorHost(runtime, profileStore, registerCleanup)
 
@@ -295,18 +296,7 @@ export async function activateBackendRuntime(
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
   worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
-  void import('../workspaces/removal/worktree-trash')
-    .then(async ({ collectWorktreeTrashSweepRoots, sweepStaleWorktreeTrash }) =>
-      sweepStaleWorktreeTrash(
-        await collectWorktreeTrashSweepRoots(profileStore.getRepos(), profileStore.getSettings(), {
-          signal: worktreeRemovalLifetime.signal
-        }),
-        { signal: worktreeRemovalLifetime.signal }
-      )
-    )
-    .catch((error) => {
-      console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
-    })
+  sweepTopodWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
   const { automations } = startTopodSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
   relay.start(rpc)

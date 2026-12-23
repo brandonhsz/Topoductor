@@ -3052,7 +3052,6 @@
     },
     "bots": {
       "noBotsTitle": "Noch keine Bots",
-      "seeAll": "Alle Bots anzeigen",
       "offOneBody": "Zum Aktivieren Topo auf {{host}} öffnen und zu „Einstellungen › Bots › Bots aktivieren“ gehen.",
       "offServerBody": "Zum Aktivieren Topo auf {{desktop}} öffnen und zu „Einstellungen › Bots › Bots auf {{host}} aktivieren“ gehen.",
       "offManyTitle": "Bots sind auf deinen Computern ausgeschaltet",
@@ -3069,10 +3068,6 @@
       },
       "pairComputer": "Einen Computer koppeln, um seine Bots hier zu sehen.",
       "search": "Bots suchen",
-      "filterNeedsYou": "Nur „Braucht dich“",
-      "filterPaused": "Pausiert",
-      "filterPausedLabel": "Pausierte Bots anzeigen",
-      "clearSearchAndFilters": "Suche und Filter zurücksetzen",
       "newGroupOn": "Neue Gruppe auf",
       "new": "Neuer Bot oder neue Gruppe",
       "needsNewerTopo": "Bots erfordern eine neuere Version.",
@@ -3083,7 +3078,10 @@
       "pairTitle": "Bots auf deinem Smartphone",
       "firstBody": "Wähle eine Vorlage oder beschreibe, was dein Bot tun soll.",
       "discoveryFailed": "Die Server auf {{host}} konnten nicht geladen werden.",
-      "readFailed": "Die Bots auf {{host}} konnten nicht geladen werden."
+      "readFailed": "Die Bots auf {{host}} konnten nicht geladen werden.",
+      "invites": "Einladungen",
+      "cantReachMany": "{{count}} Computer sind nicht erreichbar. Ihre Bots erscheinen, sobald sie wieder erreichbar sind.",
+      "allBots": "Alle Bots"
     },
     "computers": {
       "pairComputer": "Computer koppeln"
@@ -3095,7 +3093,35 @@
       "workspaceListUnavailable": "Liste der Arbeitsbereiche nicht verfügbar"
     },
     "more": {
-      "artifacts": "Artefakte"
+      "tasksNeedsComputer": "Verbinde einen Computer, um seine Aufgaben zu sehen",
+      "settings": "Einstellungen",
+      "artifacts": "Artefakte",
+      "artifactsOn": "Artefakte auf Host öffnen",
+      "alwaysFirst": "Immer zuerst",
+      "artifactsNeedsComputer": "Verbinde einen Computer mit Artefakten, um sie zu sehen",
+      "hostsChanged": "Die verbundenen Computer haben sich geändert. Versuche es erneut.",
+      "inMore": "In „Mehr“",
+      "reorderExplainer": "Zum Neuordnen ziehen. Die ersten 3 erscheinen in deiner Tab-Leiste.",
+      "saveFailed": "Die Tab-Reihenfolge konnte nicht gespeichert werden. Die vorherige Reihenfolge wurde wiederhergestellt.",
+      "resetOrder": "Zurücksetzen"
+    },
+    "feed": {
+      "nothingNeedsYou": "Nichts benötigt dich",
+      "moreInSessions": "{{count}} weitere unter Sitzungen",
+      "ask": {
+        "plan": "Plan wartet auf deine Prüfung",
+        "runProgram": "Möchte {{program}} ausführen",
+        "runCommand": "Möchte einen Befehl ausführen",
+        "browser": "Möchte den Browser verwenden",
+        "editFile": "Möchte {{file}} bearbeiten",
+        "editFiles": "Möchte Dateien bearbeiten",
+        "readFile": "Möchte {{file}} lesen",
+        "lookThrough": "Möchte Dateien durchsuchen",
+        "webSearch": "Möchte im Web suchen",
+        "openSite": "Möchte {{site}} öffnen",
+        "useTool": "Möchte {{tool}} verwenden"
+      },
+      "moreWaiting": "Noch {{count}} wartend"
     }
   },
   "hooks": {
@@ -9268,7 +9294,7 @@
         "readyTitle": "Deine Slack-App ist bereit",
         "prepare": "Fahre fort, um die Slack-App dieses Bots einzurichten, und genehmige sie dann in Slack.",
         "continue": "Einrichtung fortsetzen",
-        "readyDetail": "Genehmige sie in Slack, um abzuschließen. Wenn in deinem Workspace ein Admin neue Apps genehmigen muss, kommt {{name}} dazu, sobald die Genehmigung erteilt ist.",
+        "readyDetail": "Genehmige sie in Slack, um abzuschließen. Slack verlangt eventuell, dass zuerst ein Admin {{name}} genehmigt. Komm nach der Genehmigung hierher zurück und genehmige sie erneut.",
         "approve": "In Slack genehmigen",
         "waiting": "Warten auf Slack…",
         "newLink": "Neuen Link holen",

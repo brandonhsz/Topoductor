@@ -4,6 +4,7 @@ import type { DesktopCore } from './desktop-core'
 import type { Store } from '../persistence/loading-store/store'
 import { startBrowserAutomation } from './desktop-core-browser-automation-startup'
 import { startDesktopAgentHooks } from '../agent-hooks/installation/managed-agent-hook-startup'
+import { bindFirstCliLaunch } from '../agent-hooks/installation/first-cli-launch-hook-notice'
 import { shouldInstallManagedHooks } from '../startup/configure-process'
 import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-work/first-work-rename-hook-subscription'
 import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
@@ -195,6 +196,7 @@ export async function composeDesktopCore(
       return core.codexRuntimeHome.resolveHostCodexHomePathForLaunchReadOnly()
     }
   })
+  bindFirstCliLaunch({ store, sendToPty: runtime.sendAgentHookNotice })
   native.startCrashObservers()
   // Await duplicate-pane repair behind queued writes; all later phases must read the repaired tree.
   await repairDuplicatePtyPanesOnStart(store, runtime)
