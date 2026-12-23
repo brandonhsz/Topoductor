@@ -3,6 +3,7 @@ import { translate } from '@/i18n/i18n'
 import { type BotSlackView, slackTeamState } from '@/lib/bot-slack-state'
 import { BOT_SLACK_DESKTOP_ERRORS } from '../../../../../shared/connector-bot-slack-contract'
 import { signedOutConnectorFace } from '../topo-cloud-sign-in'
+import { slackTopoWorkspace } from '../../../../../shared/bots/slack-topo-setup'
 import { botSlackErrorMessage } from './bot-slack-copy'
 
 export type SlackCardFace = {
@@ -57,7 +58,11 @@ function slackStateFace(
       next: 'retry'
     }
   }
-  const slack = slackTeamState(view.slack, teamId)
+  const team = slackTeamState(view.slack, teamId)
+  const slack =
+    teamId !== undefined && slackTopoWorkspace(view.slack, teamId)
+      ? { state: 'created' as const }
+      : team
   switch (slack.state) {
     case 'installed':
       return {

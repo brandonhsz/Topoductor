@@ -1,0 +1,125 @@
+// Bodies and refusals are the connector's own (its slack-manager routes and setup tests).
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
+import {
+  ConnectorBotSlackStateResponse,
+  ConnectorBotSlackViaTopoResponse,
+  slackCloudFailure
+} from '../connector-bot-slack-contract'
+import {
+  settleSlackSetup,
+  slackTopoLimit,
+  slackTopoShown,
+  slackTopoStart,
+  slackTopoWorkspace,
+  slackSetupTeamIds
+} from './slack-topo-setup'
+
+const link = { authorizeUrl: 'https://slack.com/oauth/v2/authorize', expiresAt: 1_900_000_000_000 }
+const today = { appId: 'A3', ...link }
+const created = { state: 'created', teamId: 'T1', appId: 'A2' }
+const at = (step: string, own: object = { state: 'not_created' }) =>
+  ConnectorBotSlackStateResponse.parse({
+    ...own,
+    teams: 'teamId' in own ? [own] : [],
+    viaTopo: [{ teamId: 'T1', teamName: 'Acme', step }]
+  })
+const waiting = { kind: 'topo', teamId: 'T1', already: false, link: null } as const
+
+beforeEach(() => void vi.useFakeTimers())
+afterEach(() => void vi.useRealTimers())
+
+it('is today’s way wherever the cloud names no such workspace', () => {
+  for (const own of [{ state: 'not_created' }, created, { state: 'uncertain', teamId: 'T1' }]) {
+    const state = ConnectorBotSlackStateResponse.parse({ ...own, teams: [] })
+    expect(slackTopoStart(state, 'T1')).toBeNull()
+    expect(slackSetupTeamIds(state, ['T2'])).toEqual(['T2'])
+  }
+})
+
+it('goes on where a setup was left, also after its link ended or the app restarted', () => {
+  expect(slackTopoStart(at('waiting'), 'T1')).toMatchObject({ ...waiting, teamName: 'Acme' })
+  expect(slackTopoStart(at('adding', created), 'T1')).toEqual({ kind: 'adding', teamId: 'T1' })
+  // Someone else's approval is never taken for a setup of this bot's.
+  expect(slackTopoWorkspace(at('waiting'))).toMatchObject({ teamId: 'T1' })
+  expect(slackTopoWorkspace(at('allow'))).toBeNull()
+  expect(slackTopoStart(at('allow'), 'T1')).toMatchObject({ kind: 'topo', already: true })
+  expect(slackTopoStart(at('ready'), 'T1')).toEqual({ kind: 'adding', teamId: 'T1' })
+  // A bot with its own app keeps it, whatever was started before.
+  expect(slackTopoStart(at('waiting', created), 'T1')).toBeNull()
+})
+
+it('leaves the wait once Slack answered: added by Topo, or approved by itself', () => {
+  expect(slackTopoShown(waiting, at('waiting'))).toBe(waiting)
+  expect(slackTopoShown(waiting, at('ready'))).toEqual({ kind: 'adding', teamId: 'T1' })
+  expect(slackTopoShown(waiting, at('ready', created))).toMatchObject({ ownApproval: true })
+})
+
+type Answer = [status: number, body: { [field: string]: unknown; error?: string; message?: string }]
+
+it('says so when Slack’s answer to adding the bot got lost, but not while Topo still adds it', () => {
+  const lost = { kind: 'uncertain', teamId: 'T1' }
+  // grant_expired: the same for a colleague, who has no token to renew.
+  for (const own of [
+    { state: 'uncertain', teamId: 'T1' },
+    { state: 'grant_expired', teamId: 'T1' }
+  ]) {
+    expect(slackTopoShown(waiting, at('ready', own))).toEqual(lost)
+    expect(slackTopoStart(at('ready', own), 'T1')).toEqual(lost)
+    expect(slackTopoShown(waiting, at('adding', own))).toBe(waiting)
+    expect(slackTopoShown(waiting, at('waiting', own))).toBe(waiting)
+  }
+})
+
+async function settle(answers: Answer[], unasked?: true) {
+  const onAdding = vi.fn()
+  const settled = settleSlackSetup(
+    'T1',
+    async () => {
+      const [status, body] = answers.shift()!
+      return status === 200
+        ? { ok: true, value: ConnectorBotSlackViaTopoResponse.parse(body) }
+        : slackCloudFailure({ status, error: body.error ?? '', message: body.message })
+    },
+    { current: () => true, onAdding, unasked }
+  )
+  await vi.runAllTimersAsync()
+  return { settled: await settled, left: answers.length, adding: onAdding.mock.calls.length }
+}
+
+it('ends every answer in a step, today’s link, or a refusal the screens know', async () => {
+  expect((await settle([[200, today]])).settled).toEqual({ app: today })
+  expect((await settle([[200, today]], true)).settled).toMatchObject({
+    step: { kind: 'prepare', ownApproval: true }
+  })
+  expect((await settle([[200, { state: 'allow', ...link }]])).settled).toMatchObject({
+    step: { kind: 'topo', already: false, link }
+  })
+  const refusals: Answer[] = [
+    [400, { error: 'grant_expired' }],
+    [503, { error: 'slack_unavailable' }],
+    [502, { error: 'slack_refused', message: 'too_many_new_bots' }],
+    [502, { error: 'slack_refused', message: 'too_many_bots' }]
+  ]
+  for (const refusal of refusals) {
+    const { settled } = await settle([refusal])
+    expect(settled).toMatchObject({ ok: false, error: refusal[1].error })
+    expect(slackTopoLimit(refusal[1].message)).toBe(refusal[0] === 502)
+  }
+})
+
+it('asks again while Topo adds this bot or another one, until it is in', async () => {
+  const busy: Answer = [200, { state: 'busy' }]
+  const adding: Answer = [200, { state: 'adding' }]
+  expect(await settle([busy, adding, [200, { state: 'installed' }]])).toEqual({
+    settled: { step: { kind: 'installed', teamId: 'T1' } },
+    left: 0,
+    adding: 2
+  })
+})
+
+it('gives up on an endless wait with a refusal the screens know', async () => {
+  const send = vi.fn(async () => ({ ok: true as const, value: { state: 'busy' as const } }))
+  const settled = settleSlackSetup('T1', send, { current: () => true, onAdding: () => {} })
+  await vi.advanceTimersByTimeAsync(6 * 60_000)
+  expect(await settled).toEqual({ ok: false, error: 'slack_unavailable' })
+})

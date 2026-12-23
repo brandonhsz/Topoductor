@@ -129,9 +129,9 @@ if [ "${TOPO_DISABLE_BUN_AOT_RUNTIME:-}" != "1" ]; then
 			AOT_DIR="$AOT_ROOT/$REPLY"
 			if [ -f "$AOT_DIR/.cli-enabled" ]; then
 				AOT_EXEC=""
-				if [ -f "$BUNDLED_AOT" ] && [ -x "$BUNDLED_AOT" ]; then
+				if [ -f "$BUNDLED_AOT" ] && [ -x "$BUNDLED_AOT" ] && [ -f "$BUNDLED_AOT.libsqlite3.dylib" ]; then
 					AOT_EXEC="$BUNDLED_AOT"
-				elif [ -f "$AOT_DIR/topo-runtime" ] && [ -x "$AOT_DIR/topo-runtime" ]; then
+				elif [ -f "$AOT_DIR/topo-runtime" ] && [ -x "$AOT_DIR/topo-runtime" ] && [ -f "$AOT_DIR/topo-runtime.libsqlite3.dylib" ]; then
 					AOT_EXEC="$AOT_DIR/topo-runtime"
 				fi
 				if [ -n "$AOT_EXEC" ]; then

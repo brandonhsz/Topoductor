@@ -19,6 +19,7 @@ type ReviewDetails = ReturnType<typeof useWorktreeCardReviewDetails>
 
 export function useWorktreeCardWorkspaceActions({
   worktree,
+  compactLine,
   lineageChildCount,
   lineageDelegatedChildCount,
   lineageCollapsed,
@@ -34,6 +35,7 @@ export function useWorktreeCardWorkspaceActions({
 }: Pick<
   ResolvedWorktreeCardProps,
   | 'worktree'
+  | 'compactLine'
   | 'lineageChildCount'
   | 'lineageDelegatedChildCount'
   | 'lineageCollapsed'
@@ -69,7 +71,9 @@ export function useWorktreeCardWorkspaceActions({
     [folderWorkspaceId, worktree.hostId, showDeleteQuickAction, worktree.id]
   )
   const unreadTooltip = getUnreadToggleTooltip(worktree.isUnread)
-  const showLineageChildChip = lineageChildCount > 0 && onLineageToggle !== undefined
+  // A one-line card folds with the chevron at its end instead.
+  const showLineageChildChip =
+    !compactLine && lineageChildCount > 0 && onLineageToggle !== undefined
   const lineageChildAriaLabel = showLineageChildChip
     ? lineageCollapsed
       ? t(

@@ -1,5 +1,9 @@
+import { parseGitdirMarkerPayload } from '../../../shared/git/metadata/gitdir-marker-payload'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import type { RemoveLocalWorktreeMarkerOptions } from './local-worktree-filesystem'
+import type {
+  CheckoutMarkerState,
+  RemoveLocalWorktreeMarkerOptions
+} from './local-worktree-filesystem'
 
 const PARSE_TOPO_GITDIR_LINE = [
   'topo_line=$(LC_ALL=C head -n 1 ./.git)',
@@ -108,4 +112,101 @@ export function buildWslMarkerLastScript(
   ]
     .filter(Boolean)
     .join(' ')
+}
+
+const VERIFY_ADMIN_BACKLINK = [
+  'topo_file="$topo_admin/gitdir" &&',
+  '[ -f "$topo_file" ] && [ ! -L "$topo_file" ] && [ "$(stat -c "%s" -- "$topo_file")" -le 4096 ] &&',
+  'topo_back=$(head -n 1 -- "$topo_file") &&',
+  'case "$topo_back" in /*) ;; *) topo_back="$topo_admin/$topo_back" ;; esac &&',
+  '[ "${topo_back##*/}" = .git ] &&',
+  '[ "${topo_git%/*}" -ef "${topo_back%/*}" ] &&'
+]
+
+// An archive hook can restore a git-annex symlink. Only this checkout's own admin directory qualifies.
+export const wslArchiveSymlinkMarker = [
+  "'symbolic link#'*)",
+  'topo_admin=$(CDPATH= cd -P -- "$topo_git" && pwd -P) &&',
+  'topo_id=$(stat -c "%d:%i" -- "$topo_admin") &&',
+  ...VERIFY_ADMIN_BACKLINK,
+  '[ "$(LC_ALL=C stat -c "%F#%d:%i#%i" -- "$topo_git")" = "$topo_meta" ] &&',
+  '[ "$(stat -Lc "%d:%i" -- "$topo_git")" = "$topo_id" ] &&',
+  'printf "file:symlink:%s\\ngitdir: %s\\n" "$topo_id" "$topo_admin" || printf "other\\n" ;;'
+].join(' ')
+
+export function wslAdminIdentityScript(target: string, gitdir: string): string {
+  return [
+    `CDPATH= cd -P -- ${target}`,
+    `topo_admin=$(CDPATH= cd -P -- ${quotePosixShell(gitdir)} && pwd -P)`,
+    'topo_id=$(stat -c "%d:%i" -- "$topo_admin")',
+    'printf "%s#symlink:%s\\n" "$topo_admin" "$topo_id"'
+  ].join(' && ')
+}
+
+export const WSL_MARKER_READ_EXIT_1 = 7
+export const WSL_MARKER_READ_EXIT_OTHER = 8
+
+export function parseWslCheckoutMarkerOutput(stdout: string): CheckoutMarkerState {
+  const newline = stdout.indexOf('\n')
+  const header = (newline === -1 ? stdout : stdout.slice(0, newline)).replace(/\r$/, '')
+  if (header === 'absent') {
+    return { kind: 'absent' }
+  }
+  if (!header.startsWith('file:')) {
+    return { kind: 'other' }
+  }
+  const ino = header.slice('file:'.length).trim()
+  const rest = newline === -1 ? '' : stdout.slice(newline + 1)
+  const gitdir = parseGitdirMarkerPayload(rest)
+  return ino && gitdir ? { kind: 'file', identity: `${gitdir}#${ino}` } : { kind: 'other' }
+}
+
+export function wslCheckoutMarkerReadBody(recognizeAnnexLink = false): string {
+  return [
+    'topo_meta=$(LC_ALL=C stat -c \'%F#%d:%i#%i\' -- "$topo_git") &&',
+    'case "$topo_meta" in',
+    ...(recognizeAnnexLink ? [wslArchiveSymlinkMarker] : []),
+    "'regular file#'*|'regular empty file#'*)",
+    'topo_rest=${topo_meta#*#};',
+    'topo_id=${topo_rest%#*};',
+    'topo_ino=${topo_rest#*#};',
+    'topo_line=$(LC_ALL=C head -n 1 -- "$topo_git") &&',
+    'topo_after=$(LC_ALL=C stat -c \'%F#%d:%i\' -- "$topo_git") &&',
+    'case "$topo_after" in',
+    '\'regular file#\'*|\'regular empty file#\'*) [ "${topo_after#*#}" = "$topo_id" ] && printf \'file:%s\\n%s\\n\' "$topo_ino" "$topo_line" || printf \'other\\n\' ;;',
+    "*) printf 'other\\n' ;;",
+    'esac ;;',
+    "*) printf 'other\\n' ;;",
+    'esac'
+  ].join(' ')
+}
+
+export function wslUnlockedWorktreeScript(
+  repo: string,
+  checkout: string,
+  gitdir: string,
+  common?: string,
+  options?: { includeMarker?: boolean; recognizeAnnexLink?: boolean }
+): string {
+  const unlockedBranch = options?.includeMarker
+    ? [
+        "printf 'unlocked\\n';",
+        `{ ${wslCheckoutMarkerReadBody(options.recognizeAnnexLink)}; } || { topo_rc=$?; [ "$topo_rc" -eq 1 ] && exit ${WSL_MARKER_READ_EXIT_1}; exit ${WSL_MARKER_READ_EXIT_OTHER}; }`
+      ].join(' ')
+    : 'printf unlocked'
+  return [
+    `topo_worktrees=${common ?? `${repo}/.git`}/worktrees;`,
+    // Resolve bare, linked and separate Git directories inside the same WSL invocation.
+    'if [ ! -d "$topo_worktrees" ]; then',
+    `CDPATH= cd -P -- ${repo} &&`,
+    'topo_common=$(unset GIT_DIR GIT_COMMON_DIR GIT_WORK_TREE; git rev-parse --git-common-dir) || { printf resolve-common; exit 0; };',
+    '[ -n "$topo_common" ] &&',
+    'topo_worktrees=$(CDPATH= cd -P -- "$topo_common/worktrees" && pwd -P) || exit 1; fi;',
+    `topo_git=${checkout}/.git &&`,
+    `topo_admin=$(CDPATH= cd -P -- ${checkout} && CDPATH= cd -P -- ${quotePosixShell(gitdir)} && pwd -P) &&`,
+    '[ "${topo_admin%/*}" -ef "$topo_worktrees" ] &&',
+    ...VERIFY_ADMIN_BACKLINK,
+    'if topo_lock=$(LC_ALL=C stat -c %F -- "$topo_admin/locked" 2>&1); then printf locked; exit 0; fi || exit 1;',
+    `case "$topo_lock" in *': No such file or directory') ${unlockedBranch} ;; *) exit 1 ;; esac`
+  ].join(' ')
 }

@@ -115,19 +115,20 @@ export function topodLaunchCommand(
     dirVar: 'topod_sd'
   })
   return [
-    `topod_sd=${quotePosixShell(spec.remoteInstallDir.replace(/\/+$/, '') || '/')}; topod_ud=${quotePosixShell(spec.userDataDir.replace(/\/+$/, '') || '/')}; topod_pid="$topod_sd/${TOPOD_PID_FILENAME}"; topod_pick_rt() { ${selectRt}; };`,
+    `topod_sd=${quotePosixShell(spec.remoteInstallDir.replace(/\/+$/, '') || '/')}; topod_ud=${quotePosixShell(spec.userDataDir.replace(/\/+$/, '') || '/')}; topod_pid="$topod_sd/${TOPOD_PID_FILENAME}"; topod_pick_rt() { ${selectRt}; }; topod_launch_fail() { printf '%s\\n' "$1" >&2; exit 1; };`,
     buildCompactSlotLaunchGuard(host, spec),
     `topod_wait_exec() { ${posixWaitForSlotExecCommand('"$1"')} }; { chmod 700 ${privateDirs.join(' ')} 2>/dev/null || :; } && cd ${dir} && topod_pick_rt &&`,
     `if [ -x ${standalone} ]; then topod_launch_entry=; topod_launch_v8_flags=; else topod_launch_entry=${entry}; topod_launch_v8_flags=${quotePosixShell(TOPOD_RUNTIME_V8_FLAGS)}; fi &&`,
     '{ topod_lock_claim "$topod_ldir" || topod_guard_abort M3; } &&',
     // Atomically stage and replace boot ownership markers before truncating readiness or spawning, restoring original data-root marker on failure.
     '{ if [ -n "$topod_lboot" ]; then topod_dbt="$topod_data_boot.tmp.$$"; topod_pbt="$topod_pid-boot.tmp.$$"; topod_dbb="$topod_data_boot.bak.$$"; ' +
-      'mkdir -p "$topod_ud" 2>/dev/null && [ ! -d "$topod_data_boot" ] && [ ! -d "$topod_pid-boot" ] && { [ ! -e "$topod_data_boot" ] || ln "$topod_data_boot" "$topod_dbb" 2>/dev/null || cp -p "$topod_data_boot" "$topod_dbb" 2>/dev/null; } && ' +
-      'printf "%s\\n" "$topod_lboot" > "$topod_dbt" 2>/dev/null && printf "%s\\n%s\\n%s\\n" "$topod_lboot" "$topod_lmid" "${topod_flk:+pre:$topod_flk}" > "$topod_pbt" 2>/dev/null && ' +
-      'command mv -f "$topod_dbt" "$topod_data_boot" 2>/dev/null && ' +
-      '{ { command mv -f "$topod_pbt" "$topod_pid-boot" 2>/dev/null && { rm -f "$topod_dbb" 2>/dev/null || :; }; } || { if [ -e "$topod_dbb" ]; then command mv -f "$topod_dbb" "$topod_data_boot" 2>/dev/null; else rm -f "$topod_data_boot" 2>/dev/null; fi; false; }; }; ' +
-      'else rm -f "$topod_pid-boot" "$topod_data_boot" 2>/dev/null; fi; } &&',
-    `: > ${readiness} && chmod 600 ${readiness} && { chmod 600 ${pidFile} ${log} 2>/dev/null || :; } && rm -f ${quotePosixShell(TOPOD_STOP_REQUEST_FILENAME)} || exit 1;`,
+      'topod_we=$( { mkdir -p "$topod_ud" && { [ ! -d "$topod_data_boot" ] || { echo "$topod_data_boot is a directory"; false; }; } && { [ ! -d "$topod_pid-boot" ] || { echo "$topod_pid-boot is a directory"; false; }; } && { [ ! -e "$topod_data_boot" ] || ln "$topod_data_boot" "$topod_dbb" || cp -p "$topod_data_boot" "$topod_dbb"; } && ' +
+      'printf "%s\\n" "$topod_lboot" > "$topod_dbt" && printf "%s\\n%s\\n%s\\n" "$topod_lboot" "$topod_lmid" "${topod_flk:+pre:$topod_flk}" > "$topod_pbt" && ' +
+      'command mv -f "$topod_dbt" "$topod_data_boot" && ' +
+      '{ { command mv -f "$topod_pbt" "$topod_pid-boot" && { rm -f "$topod_dbb" || :; }; } || { if [ -e "$topod_dbb" ]; then command mv -f "$topod_dbb" "$topod_data_boot"; else rm -f "$topod_data_boot"; fi; false; }; }; } 2>&1 ); ' +
+      'else topod_we=$(rm -f "$topod_pid-boot" "$topod_data_boot" 2>&1); fi || ' +
+      'topod_launch_fail "could not write launch markers under $topod_ud or $topod_sd: ${topod_we:-unknown error}"; } &&',
+    `{ topod_we=$( { : > ${readiness}; } 2>&1 ) || topod_launch_fail "could not write $topod_sd/${TOPOD_READINESS_FILENAME}: \${topod_we:-unknown error}"; } && chmod 600 ${readiness} && { chmod 600 ${pidFile} ${log} 2>/dev/null || :; } && rm -f ${quotePosixShell(TOPOD_STOP_REQUEST_FILENAME)} || exit 1;`,
     // Record the launching machine right before spawning; absent boot_id on macOS leaves it empty.
     `{ ${TOPOD_LAUNCH_MACHINE_COMMAND};}>"$topod_pid${TOPOD_PID_MACHINE_FILENAME.slice(TOPOD_PID_FILENAME.length)}" 2>/dev/null;`,
     ...(recordSession ? [captureTopodLaunchSshSessionCommand()] : []),

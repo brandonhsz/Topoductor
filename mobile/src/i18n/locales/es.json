@@ -700,7 +700,9 @@
       "waitingFor": "Se enviará cuando {{host}} vuelva",
       "waiting": "Se enviará cuando el escritorio vuelva",
       "behind": "En espera: un mensaje anterior necesita atención",
-      "closed": "No se envió antes de cerrar Topo"
+      "closed": "No se envió antes de cerrar Topo",
+      "member": "Envía este mensaje en el chat de grupo.",
+      "unsent": "Sin enviar"
     },
     "receipt": {
       "cancelled": "Cancelado",
@@ -2861,6 +2863,7 @@
     "fileExplorerPanel": {
       "backToSession": "Volver a la sesión",
       "closeFiles": "Cerrar archivos",
+      "contentSearchIncomplete": "Pueden faltar coincidencias dentro de los archivos.",
       "emptyState": "No se encontraron archivos",
       "loading": "Cargando archivos…",
       "searching": "Buscando…",
@@ -4926,7 +4929,8 @@
     },
     "nativeChatView": {
       "linkedMessageMissing": "No se pudo encontrar ese mensaje.",
-      "loading": "Cargando conversación…"
+      "loading": "Cargando conversación…",
+      "sendInRoom": "Envía mensajes en el chat de grupo."
     },
     "tabsSheet": {
       "needsYou": "Requieren tu atención",
@@ -5031,7 +5035,8 @@
       "tryAgain": "Vuelve a intentarlo.",
       "unavailable": "Los chats de {{agent}} no están disponibles en este equipo.",
       "uncheckable": "Topo no pudo comprobar qué se está ejecutando en esta terminal. Vuelve a intentarlo.",
-      "unconfirmed": "Topo no pudo confirmar que el chat se abrió. Revisa tus pestañas antes de volver a intentarlo."
+      "unconfirmed": "Topo no pudo confirmar que el chat se abrió. Revisa tus pestañas antes de volver a intentarlo.",
+      "workerTaskOpen": "Esta terminal aún tiene una tarea de worker abierta. Vuelve a intentarlo cuando termine."
     },
     "textSizeSheet": {
       "chatTitle": "Texto del chat",
@@ -6531,6 +6536,7 @@
       "createLinearIssueFailed": "Error al crear el problema de Linear",
       "createProviderIssueFailed": "Error al crear el problema de {{provider}}",
       "createTaskFailed": "Error al crear la tarea",
+      "gitlabInboxSourceUnavailable": "El origen de la bandeja de entrada seleccionado no está disponible.",
       "loadGitLabTasksFailed": "Error al cargar las tareas de GitLab",
       "loadGitHubTasksFailed": "Error al cargar las tareas de GitHub",
       "loadLinearContextFailed": "Error al cargar el contexto de Linear",
@@ -6730,6 +6736,10 @@
     }
   },
   "worktree": {
+    "serverHostHealth": {
+      "startOnComputer": "Iniciar en el equipo",
+      "openOnComputer": "Abrir en el equipo"
+    },
     "desktopWslHostNotice": {
       "yourComputer": "tu equipo",
       "distroHost": "la distribución de WSL {{distro}}",
@@ -7210,6 +7220,12 @@
             "deepseek": {
               "expired": {
                 "apiKey": "La clave de API de DeepSeek fue rechazada. Reemplázala en Ajustes."
+              }
+            },
+            "mistralVibe": {
+              "refresh": {
+                "label": "Ejecuta Vibe para actualizar",
+                "message": "Ejecuta vibe en una terminal del equipo donde se ejecuta Topo. Espera a que se inicie y vuelve a consultar el uso."
               }
             }
           },
@@ -8566,7 +8582,16 @@
       "controlBriefIfAdded": "Cualquier persona que añadas puede actuar como tú aquí.",
       "controlBriefOnHost": "Pueden actuar como tú en {{computer}}.",
       "controlBriefIfAddedOnHost": "Cualquier persona que añadas puede actuar como tú en {{computer}}.",
-      "yourComputer": "tu equipo"
+      "yourComputer": "tu equipo",
+      "reachDiscord": "Publicar en Discord como {{name}}",
+      "reachTelegram": "Publicar en Telegram como {{name}}",
+      "reachLark": "Publicar en Feishu / Lark como {{name}}",
+      "titleManyGroups": "¿Dar a {{count}} grupos acceso a {{name}}?",
+      "titleManyRoles": "¿Dar a {{count}} roles acceso a {{name}}?",
+      "titleMixed": "¿Dar acceso a {{name}}?",
+      "confirmRoleScope": "Quienes tengan alguno de estos roles en {{server}} pueden preguntar a {{name}}, incluso si se añaden más adelante: {{roles}}.",
+      "confirmGroupScopeOne": "Los miembros de {{groups}} pueden preguntar a {{name}} mencionándolo con @ en ese grupo, pero no por mensaje directo.",
+      "confirmGroupScopeMany": "Los miembros de {{groups}} pueden preguntar a {{name}} mencionándolo con @ en esos grupos, pero no por mensaje directo."
     },
     "accessDecide": {
       "expired": "Esta solicitud ya se respondió o ha caducado.",
@@ -9516,7 +9541,9 @@
       "needsSlack": "Añade {{name}} a Slack primero para elegir personas de tu espacio de trabajo.",
       "noMatchDetail": "Se pueden añadir miembros, invitados y personas de otras organizaciones del Slack de {{workspace}}. Cualquier otra persona recibe una nota privada para pedírtelo.",
       "add": "Añadir",
-      "allAdded": "Ya pueden preguntar"
+      "allAdded": "Ya pueden preguntar",
+      "noneYet": "Aún no hay nadie más que añadir",
+      "needsUpdate": "Para añadir personas de {{services}}"
     },
     "usageLimit": {
       "continuesAt": "Continúa a las {{time}}",
@@ -9621,7 +9648,8 @@
         "unknownBot": "Topo Cloud aún no conoce este bot. Vuelve a intentarlo en un minuto.",
         "wrongWorkspace": "La app de Slack de este bot está en otro espacio de trabajo. Primero quítala de Slack.",
         "notInstalled": "Primero añade este bot a Slack.",
-        "unreachable": "No se pudo conectar con Topo Cloud. Revisa tu conexión y vuelve a intentarlo."
+        "unreachable": "No se pudo conectar con Topo Cloud. Revisa tu conexión y vuelve a intentarlo.",
+        "topoLimit": "Topo no puede añadir más bots a este espacio de trabajo de Slack ahora mismo. Aun así, puedes conectar solo este."
       },
       "setup": {
         "checking": "Comprobando Slack…",
@@ -9703,6 +9731,14 @@
         "whyNeeded": "Topo no tiene ningún token de Slack válido para este espacio de trabajo.",
         "continue": "Continuar",
         "stopped": "Slack dejó de aceptar el token que usa {{host}}."
+      },
+      "topo": {
+        "only": "Conectar solo {{name}}",
+        "already": "{{workspace}} ya tiene Topo en Slack. Pulsa Permitir allí para añadir {{name}}.",
+        "waitingDetail": "Termina en Slack. Si un administrador tiene que aprobar Topo, vuelve aquí cuando lo haga.",
+        "continue": "Continuar en Slack",
+        "adding": "Añadiendo {{name}} a Slack…",
+        "ownApproval": "Slack pide aprobar {{name}} por separado."
       }
     },
     "cloudSignIn": {
@@ -9717,7 +9753,8 @@
       "backShort": "Atrás",
       "addGitHubAccess": "Añadir repositorios u organizaciones",
       "addBack": "Volver a añadir",
-      "addBackNamed": "Volver a añadir {{name}}"
+      "addBackNamed": "Volver a añadir {{name}}",
+      "manageOn": "Gestionar en {{host}}"
     },
     "connector": {
       "titleSeparator": " · ",
@@ -10101,6 +10138,37 @@
       "checking": "Revisando qué computadora tiene el turno…",
       "asked": "Turno pedido. Pasa aquí en un momento.",
       "bringHere": "Traer aquí"
+    },
+    "sharedAgents": {
+      "ownerOffline": "El equipo de {{ownerName}} está desconectado",
+      "unshared": "Este agente ya no está compartido.",
+      "notSent": "No enviado; inténtalo de nuevo."
+    },
+    "discord": {
+      "whoCanAsk": {
+        "search": "Buscar roles o personas",
+        "emptyHint": "Pídeles que primero mencionen a @Topo en {{server}}.",
+        "rolesHeading": "Roles de Discord",
+        "peopleIn": "Vistos en {{server}}",
+        "noMatch": "Ningún rol ni persona coincide con «{{query}}»"
+      }
+    },
+    "telegram": {
+      "whoCanAsk": {
+        "emptyHint": "Pídeles que primero escriban a {{handle}}.",
+        "search": "Buscar personas en Telegram",
+        "heading": "Personas en Telegram",
+        "noMatch": "Ninguna persona coincide con «{{query}}»"
+      }
+    },
+    "lark": {
+      "whoCanAsk": {
+        "emptyHint": "Añade a {{name}} a un grupo de {{service}} o pídeles que primero le escriban.",
+        "searchInWithGroups": "Buscar grupos o personas en {{org}}",
+        "groupsHeading": "Grupos de {{service}}",
+        "peopleIn": "Personas en {{org}}",
+        "noMatchWithGroups": "Ningún grupo ni persona coincide con «{{query}}»"
+      }
     }
   },
   "hostMutation": {
