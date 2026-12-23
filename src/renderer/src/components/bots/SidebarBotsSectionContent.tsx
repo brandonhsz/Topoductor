@@ -8,7 +8,6 @@ import { useReviewFolder } from './use-review-folder'
 import React, { useRef, useState } from 'react'
 import { WorktreeSidebarDropIndicator } from '@/components/sidebar/worktree-list/drag/WorktreeSidebarDropIndicator'
 import { selectActiveBotGroupRoomId } from '@/lib/bot-group-catalog'
-import { useTranslate } from '@/i18n/use-translate'
 import { useBotHomeWorkspaces } from '@/lib/bot-catalog'
 import { useKnownNoBot } from '@/lib/bot-known-no-bot'
 import { useAppStore } from '@/store'
@@ -67,6 +66,7 @@ export function SidebarBotsSectionContent({
   sidebarOpen = true,
   onOpenBot,
   reorderable = false,
+  standalone = false,
   windowScoped = false,
   tabScoped = false,
   scopedClaims
@@ -75,7 +75,6 @@ export function SidebarBotsSectionContent({
   sidebarOpen?: boolean
   Entry?: React.ComponentType<React.ComponentProps<typeof BotEntry>>
 }): React.JSX.Element {
-  const t = useTranslate()
   const hasRequests = useSharedBotRequests(!windowScoped).length > 0 && !windowScoped
   const savedCollapsed = useAppStoreKey('collapsedGroups', (s) => s.has(group.BOTS_GROUP_KEY))
   const activeRoomId = useAppStore(selectActiveBotGroupRoomId)
@@ -104,8 +103,6 @@ export function SidebarBotsSectionContent({
   const listRef = useRef<HTMLDivElement>(null)
   const hasEntries = savedEntries.length > 0
   const showSearch = !tabScoped && (windowScoped ? savedEntries.length >= 2 : hasEntries)
-  // Search shows the list in place and nothing drags while it is open. Its toggle lives only in the
-  // unfolded header, so a search always starts unfolded.
   const search = useBotSidebarSearch({ listRef, savedEntries, onOpenBot, enabled: showSearch })
   const { open: searchOpen, endForReveal, focusRequest } = search
   const recoveryEnabled = sidebarOpen && !search.showingResults
@@ -114,7 +111,7 @@ export function SidebarBotsSectionContent({
   const knownNoBot = useKnownNoBot(!windowScoped && !hasEntries)
   // Folds even while empty, so the onboarding card can be put away. A fold landing mid-search
   // (another writer) still leaves the results showing until the search ends.
-  const collapsed = !tabScoped && savedCollapsed && !searchOpen
+  const collapsed = !standalone && !tabScoped && savedCollapsed && !searchOpen
   const list = useBotSidebarList(
     savedEntries,
     botWorkspaceId,
@@ -124,7 +121,7 @@ export function SidebarBotsSectionContent({
   )
   const { entries, arranged, grouped, rows, facts, layout } = list
   const gridLayout = useAppStoreKey('botSidebarView', (s) => s.layout === 'grid')
-  const dragScope = botSidebarDragScope(list, { searchOpen, gridLayout })
+  const dragScope = botSidebarDragScope(list, { searchOpen: search.showingResults, gridLayout })
   const { canReorder, canDragFolders } = dragScope
   const review = useReviewFolder(onOpenBot)
   const { selectionForEntry, selectedEntries, clearSelection } = useBotSidebarSelection({
@@ -154,7 +151,8 @@ export function SidebarBotsSectionContent({
     listRef,
     canReorder,
     list.manual,
-    grouped && canReorder
+    list.showOrder,
+    grouped
       ? { layout, savedEntries, visibleEntries: arranged, selectedEntries, clearSelection }
       : undefined
   )
@@ -189,9 +187,6 @@ export function SidebarBotsSectionContent({
       appStoreActions.toggleCollapsedGroup(group.BOTS_GROUP_KEY)
     }
   }
-  const collapseLabel = collapsed
-    ? t('bots.section.expand', 'Expand Topos')
-    : t('bots.section.collapse', 'Collapse Topos')
 
   return (
     // The sidebar's SidebarBotsSplit owns this section's height cap.
@@ -224,9 +219,9 @@ export function SidebarBotsSectionContent({
         {!tabScoped ? (
           <BotSidebarSectionHeader
             windowScoped={windowScoped}
+            standalone={standalone}
             reorderable={reorderable}
             collapsed={collapsed}
-            collapseLabel={collapseLabel}
             preview={summarizeBotPreview(facts)}
             toggleBots={toggleBots}
             collapseAll={collapseAll && { ...collapseAll, toggle: toggleAll }}
@@ -250,6 +245,7 @@ export function SidebarBotsSectionContent({
         {!collapsed && offlineStripDown ? <BotWindowOfflineStrip down={offlineStripDown} /> : null}
         <BotSidebarSearchHost
           search={search}
+          isDragArmed={drag.isDragArmed}
           fillHeight={windowScoped}
           panel={{
             entries: arranged,

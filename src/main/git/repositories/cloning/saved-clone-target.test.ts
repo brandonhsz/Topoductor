@@ -1,10 +1,12 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
 import type { Repo } from '../../../../shared/repository/repo-types'
+import { checkCloneTarget } from './clone-target-check'
+import { getSavedProjectPathKeys } from './repo-clone-path'
 import { reuseSavedCloneTarget } from './saved-clone-target'
 
 const url = 'https://github.com/brandonhsz/Topoductor.git'
@@ -52,6 +54,7 @@ const decide = (project: Repo, requested = url) =>
   reuseSavedCloneTarget(() => project, requested, LOCAL_EXECUTION_HOST_ID)
 
 afterEach(() => {
+  vi.unstubAllEnvs()
   for (const root of roots.splice(0)) {
     rmSync(root, { recursive: true, force: true })
   }
@@ -114,6 +117,65 @@ describe('reuseSavedCloneTarget', () => {
   it('refuses a finished clone of a different URL with the same folder name', async () => {
     const project = saved(checkout('https://github.com/me/topo.git'))
     await expect(decide(project)).rejects.toThrow('"topo" is already a Topo project')
+  })
+
+  it('refuses another HTTP port while the folder holds a clone, and keeps settings once it is deleted', async () => {
+    const remoteUrl = 'https://git.example.com:8443/acme/topo.git'
+    const otherPort = 'https://git.example.com:9443/acme/topo.git'
+    const path = checkout(remoteUrl)
+    const project = saved(path, {
+      gitRemoteIdentity: {
+        canonicalKey: 'git.example.com/acme/topo',
+        remoteName: 'origin',
+        remoteUrl
+      }
+    })
+    const savedKeys = await getSavedProjectPathKeys(path)
+    const check = (requested: string) =>
+      checkCloneTarget(
+        { url: requested, destination: dirname(path) },
+        (keys) => (keys.some((key) => savedKeys.includes(key)) ? project : undefined),
+        LOCAL_EXECUTION_HOST_ID
+      )
+    await expect(decide(project, remoteUrl)).resolves.toBe(project)
+    await expect(decide(saved(path), otherPort)).rejects.toThrow('already a Topo project')
+    await expect(check(remoteUrl)).resolves.toMatchObject({ status: 'free' })
+    await expect(check(otherPort)).resolves.toMatchObject({
+      status: 'taken',
+      suggestedFolderName: 'topo-acme'
+    })
+
+    // The saved URL can be stale, so its port cannot refuse recreating a deleted folder.
+    rmSync(path, { recursive: true })
+    await expect(decide(project, otherPort)).resolves.toBeNull()
+    await expect(check(otherPort)).resolves.toMatchObject({ status: 'free' })
+  })
+
+  it('matches ports that insteadOf sends to one server', async () => {
+    const original = 'https://git.example.com/acme/topo.git'
+    const path = checkout(original)
+    const config = join(path, '..', 'gitconfig')
+    writeFileSync(
+      config,
+      '[url "https://git.example.com:8443/"]\n  insteadOf = https://git.example.com/\n'
+    )
+    vi.stubEnv('GIT_CONFIG_GLOBAL', config)
+    const project = saved(path)
+    await expect(decide(project, original)).resolves.toBe(project)
+    await expect(decide(project, 'https://git.example.com:8443/acme/topo.git')).resolves.toBe(
+      project
+    )
+    await expect(decide(project, 'https://git.example.com:9443/acme/topo.git')).rejects.toThrow(
+      'already a Topo project'
+    )
+  })
+
+  it('ignores ports between SSH, HTTP and HTTPS URLs of one server', async () => {
+    const requested = 'https://git.example.com:8443/acme/topo.git'
+    const project = saved(checkout('git@git.example.com:acme/topo.git'))
+    await expect(decide(project, requested)).resolves.toBe(project)
+    git(project.path, 'remote', 'set-url', 'origin', 'http://git.example.com:3000/acme/topo.git')
+    await expect(decide(project, requested)).resolves.toBe(project)
   })
 
   it('says the recorded repository differs without disclosing its credential-bearing URL', async () => {

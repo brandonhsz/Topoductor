@@ -1,4 +1,5 @@
 import type { ReleaseNotesSettings } from '../release-notes/release-notes-settings-types'
+import type { SidebarSectionsIntro } from './sidebar-sections-intro'
 import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
 import type { PausedAccounts } from './paused-accounts'
@@ -163,6 +164,12 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     nativeChatBackgroundCompaction?: boolean
     /** Claude chats this host starts get Claude's Artifact tool, which adds context to every request. Absent means off. */
     nativeChatClaudeArtifactTool?: boolean
+    /** Main sidebar only. Projects and Bots default on, Threads defaults off. */
+    showProjectsSection?: boolean
+    showBotsSection?: boolean
+    showThreadsSection?: boolean
+    /** New profiles wait for the first upgrade before showing the sidebar shortcut. */
+    sidebarSectionsIntro?: SidebarSectionsIntro
     providerAccountOrder?: ProviderAccountOrder
     pausedAccounts?: PausedAccounts
     /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */

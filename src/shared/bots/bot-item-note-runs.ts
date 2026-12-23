@@ -23,7 +23,7 @@ export function isBotItemMail(message: NativeChatMessage): boolean {
 export function rowDrawsNothing(message: NativeChatMessage): boolean {
   return (
     isBotItemMail(message) ||
-    (!isNativeChatTopoCard(message) && !nativeChatRowRendersContent(message.blocks))
+    (!nativeChatRowRendersContent(message.blocks) && !isNativeChatTopoCard(message))
   )
 }
 

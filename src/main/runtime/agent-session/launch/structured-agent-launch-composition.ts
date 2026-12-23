@@ -1,5 +1,6 @@
 // Compose shared admission, cwd, environment, visuals and child sealing; agent parts add only agent-specific inputs and never set cwd/sealed env.
 
+import { launchAccountFencedError } from '../../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import { toolFreeSession } from '../../../bots/bot-look-around-policy'
 import { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import * as providerRelayFrontPins from '../../../provider-relay/provider-relay-front-pins'
@@ -42,9 +43,7 @@ async function composedPart<L>(
   definition: StructuredAgentDefinition,
   sources: StructuredAgentLaunchSources,
   part: StructuredAgentLaunchPartResolver<L>,
-  input: Pick<StructuredLaunchRequest, 'identity' | 'permissionMode' | 'start' | 'accountFence'> & {
-    spawnToken?: string
-  }
+  input: Omit<StructuredLaunchRequest, 'spawnToken'> & { spawnToken?: string }
 ): Promise<
   StructuredAgentLaunchPart<L> & { cwd: string; explicitLaunchEnv: Record<string, string> }
 > {
@@ -70,6 +69,7 @@ async function composedPart<L>(
     record,
     start,
     accountFence,
+    ...(input.targetAccount ? { targetAccount: input.targetAccount } : {}),
     launchDirectory,
     baseEnvironment: () => environments.base(),
     launchEnv,
@@ -151,6 +151,9 @@ export function composeStructuredLaunch<L>(
 ): StructuredAgentLaunchResolver<L> {
   return async (input) => {
     const { identity, spawnToken } = input
+    if (input.targetAccount && (definition.agent !== 'claude' || !input.targetAccount.current())) {
+      throw launchAccountFencedError()
+    }
     const resolved = await composedPart(definition, sources, part, input)
     try {
       const record = admittedRecord(definition, sources.store, identity.sessionId)

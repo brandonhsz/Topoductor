@@ -93,12 +93,14 @@ export type MobileApi = {
       lastSeenAt: number
       usesLegacyEncryption?: boolean
       olderPairingMethod?: true
+      signedIn?: true
       keyFingerprint?: string
     }[]
   }>
+  /** `stillSignedIn`: a phone signed in to Topo is off this computer, but not signed out yet. */
   revokeDevice: (args: {
     deviceId: string
-  }) => Promise<{ revoked: boolean; alreadyRevoked?: boolean }>
+  }) => Promise<{ revoked: boolean; alreadyRevoked?: boolean; stillSignedIn?: true }>
   listRuntimeAccessGrants: () => Promise<{ grants: RuntimeAccessGrant[] }>
   revokeRuntimeAccess: (args: {
     deviceId: string

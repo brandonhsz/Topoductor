@@ -201,6 +201,7 @@ export function registerMobileHandlers(
             pairedAt: d.pairedAt,
             lastSeenAt: d.lastSeenAt,
             usesLegacyEncryption: usesLegacyE2EE(d),
+            ...(d.accountPhone ? { signedIn: true as const } : {}),
             ...(usesOlderPairingMethod(d, all) ? { olderPairingMethod: true as const } : {}),
             ...(keyFingerprint ? { keyFingerprint } : {})
           }
@@ -229,7 +230,7 @@ export function registerMobileHandlers(
     if (!registry) {
       return { revoked: false }
     }
-    const revoked = await rpcServer.revokeMobileDevice(args.deviceId)
+    const { revoked, ...rest } = await rpcServer.revokeMobileDevice(args.deviceId)
     if (
       !revoked &&
       registry.isReadable() &&
@@ -237,7 +238,7 @@ export function registerMobileHandlers(
     ) {
       return { revoked: false, alreadyRevoked: true }
     }
-    return { revoked }
+    return { revoked, ...rest }
   })
 
   ipc.handle('mobile:revokeRuntimeAccess', (_event, args: { deviceId: string }) => {

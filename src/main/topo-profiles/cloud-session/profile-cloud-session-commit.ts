@@ -5,6 +5,7 @@ import type {
 import { hasAllowedOrgMembership } from '../../../shared/topo-profiles/topo-managed-auth-gate'
 import { hostCopyEnglish, type HostCopyCode } from '../../../shared/host-copy/host-copy'
 import { getManagedPolicyState } from '../managed-policy/managed-policy-state'
+import { leaveAccount } from '../../phone-account-access/leave-account'
 import type { TopoCloudAuthConfig } from '../cloud-auth/profile-cloud-auth-config'
 import { revokeTopoCloudSession } from '../cloud-auth/profile-cloud-client'
 import {
@@ -146,7 +147,13 @@ function installExchangedSession(args: CommitArgs): CloudSessionCommitOutcome {
   }
   markCloudConnectAttemptLinked(attempt)
   if (replaced.status === 'found' && replaced.session.refreshToken !== exchange.refreshToken) {
-    revokeInBackground(config, replaced.session)
+    revokeInBackground(
+      config,
+      replaced.session,
+      previousCloud?.userId !== exchange.cloud.userId
+        ? leaveAccount(userDataPath, config, previousCloud, replaced.session)
+        : undefined
+    )
   }
   return { status: 'committed', list }
 }
@@ -197,8 +204,12 @@ function readPublishedList(
 }
 
 // Best effort: a session nobody keeps should not stay live in the cloud's machine list.
-function revokeInBackground(config: TopoCloudAuthConfig, session: TopoCloudSession): void {
-  void Promise.resolve()
+function revokeInBackground(
+  config: TopoCloudAuthConfig,
+  session: TopoCloudSession,
+  first?: Promise<void>
+): void {
+  void Promise.resolve(first)
     .then(() => revokeTopoCloudSession(config, session))
     .catch(() => console.warn('[topo-account] Could not revoke an unused sign-in'))
 }

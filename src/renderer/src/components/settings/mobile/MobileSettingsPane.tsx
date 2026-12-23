@@ -15,6 +15,7 @@ import {
   getMobileSidebarShortcutSearchEntry
 } from './mobile-settings-search'
 import { useTranslate } from '@/i18n/use-translate'
+import { canPhonesSignInToOpen } from '../../../../../shared/topo-profiles/phone-sign-in-availability'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { MobileRelayBetaNotice } from '../../mobile/pairing/MobileRelayBetaNotice'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
@@ -41,6 +42,11 @@ export function MobileSettingsPane({
     hostScope.target.kind === 'environment' && !isPairedWebClientWindow()
       ? hostScope.target.environmentId
       : null
+
+  const phonesSignIn =
+    useAppStoreKey('topoProfileAuthStatus', canPhonesSignInToOpen) &&
+    remoteEnvironmentId === null &&
+    !isPairedWebClientWindow()
 
   return (
     <div className="space-y-10">
@@ -76,9 +82,26 @@ export function MobileSettingsPane({
               >
                 {t('auto.components.settings.MobileSettingsPane.androidApkLabel', 'Android APK')}
               </button>
-              {t('auto.components.settings.MobileSettingsPane.installOutro', ', then pair below.')}
+              {phonesSignIn
+                ? t(
+                    'auto.components.settings.MobileSettingsPane.signInOutro',
+                    ', then sign in or pair below.'
+                  )
+                : t(
+                    'auto.components.settings.MobileSettingsPane.installOutro',
+                    ', then pair below.'
+                  )}
             </p>
-            <MobileRelayBetaNotice />
+            {phonesSignIn ? (
+              <p className="text-foreground/80">
+                {t(
+                  'auto.components.settings.MobileSettingsPane.accountAccessNote',
+                  'Phones signed in to your account can open this computer.'
+                )}
+              </p>
+            ) : (
+              <MobileRelayBetaNotice />
+            )}
           </div>
         </SearchableSetting>
 
