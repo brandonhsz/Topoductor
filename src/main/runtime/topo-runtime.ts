@@ -210,17 +210,16 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
     publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
     this.wireActivityMarkChanges()
     announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
+    this.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(this)
     withBotHosts((bots) => {
       this.botSessions = bots.botSessionHooks(this)
       this.botChatTreeIndex = bots.runtimeBotChatTreeIndex(this)
       this.automation.botChat = bots.withGroupRoomChats(this, this.automation.botChat)
+      bots.followBotPermissionDefault(this, this.store?.onSettingsChanged?.bind(this.store))
     })
     watchPairedServerAskListening(this, this.store?.onSettingsChanged?.bind(this.store))
     syncPRAutoRefreshCadence(this.store)
     setBrainLaunchAccess(() => this.brain())
-    withBotHosts((bots) =>
-      bots.followBotPermissionDefault(this, this.store?.onSettingsChanged?.bind(this.store))
-    )
     this.wireWindowOwnership(() => BotHosts.localBotGroupsForOwnership(this))
     this.windowOwnership.setBotHomeTabGuard(createBotHomeTabGuard(() => this.bots))
 

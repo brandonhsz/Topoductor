@@ -25,6 +25,7 @@ export type RpcDispatchStreamingOptions = Pick<
   | 'pairingAdmin'
   | 'deviceApprovals'
   | 'deviceSelf'
+  | 'renewPhonePass'
   | 'mobileRelayHosts'
   | 'peerDesktops'
   | 'delegatedMobileDevices'
@@ -87,6 +88,7 @@ export function rpcContextFromTransport(
     pairingAdmin: options?.pairingAdmin,
     deviceApprovals: options?.deviceApprovals,
     deviceSelf: options?.deviceSelf,
+    renewPhonePass: options?.renewPhonePass,
     mobileRelayHosts: options?.mobileRelayHosts,
     peerDesktops: options?.peerDesktops,
     delegatedMobileDevices: options?.delegatedMobileDevices,

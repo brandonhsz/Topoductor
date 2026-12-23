@@ -1103,6 +1103,7 @@ import {
   GitTaskFolderCommitMember,
   GitTaskFolderMember,
   GitTaskFolderMemberDiff,
+  GitTaskFolderPushMember,
   GitTaskFolderStatus
 } from './source-control/git-task-folder-params'
 import {
@@ -1719,6 +1720,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.lark.connectManual': BotLarkConnectManual,
   'bots.lark.disconnect': BotLarkDisconnect,
   'bots.lark.exportDiagnostics': BotLarkAppId,
+  'bots.lark.hearsApps': BotLarkAppId,
   'bots.lark.people': BotLarkPeople,
   'bots.lark.pollQr': BotLarkQrSession,
   'bots.lark.startQr': BotLarkStartQr,
@@ -2140,6 +2142,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.taskFolderCommitMember': GitTaskFolderCommitMember,
   'git.taskFolderMemberDiff': GitTaskFolderMemberDiff,
   'git.taskFolderPushMember': GitTaskFolderMember,
+  'git.taskFolderPushReviewedMember': GitTaskFolderPushMember,
   'git.taskFolderStatus': GitTaskFolderStatus,
   'git.undoLocalBaseBranchSync': GitLocalBaseBranchSyncOperation,
   'git.unstage': GitFilePath,

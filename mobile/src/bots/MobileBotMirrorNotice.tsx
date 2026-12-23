@@ -31,17 +31,28 @@ function useNoticeText(view: PhoneBotMirrorView): string {
   }
 }
 
-export function MobileBotMirrorNotice(props: {
-  client: RpcClient | null
+export function MobileBotMirrorNotice({
+  panel,
+  botId,
+  showToast
+}: {
+  panel: { client: RpcClient | null; shown: boolean }
   botId: string
-  shown: boolean
   showToast: (message: string) => void
 }) {
-  const { view, reread } = usePhoneBotMirror(props.client, props.botId, props.shown)
+  const { view, reread } = usePhoneBotMirror(panel.client, botId, panel.shown)
   if (!view || view.here === 'working') {
     return null
   }
-  return <NoticeLine {...props} view={view} reread={reread} />
+  return (
+    <NoticeLine
+      client={panel.client}
+      botId={botId}
+      showToast={showToast}
+      view={view}
+      reread={reread}
+    />
+  )
 }
 
 function NoticeLine({

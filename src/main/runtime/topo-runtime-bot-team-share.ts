@@ -11,8 +11,8 @@ import { TopoRuntimeWithLinearCommands } from './integrations/linear/linear-comm
 export abstract class TopoRuntimeWithBotTeamShare extends TopoRuntimeWithLinearCommands {
   /** The RPC server's teammate devices of shared bots, set as it is made; null without one. */
   botShareDevices: BotShareDevices | null = null
-  /** Checks a newer pass of a phone opened by sign-in; null on a host without Topo Cloud. */
-  phoneAccess: Pick<PhoneAccountAccess, 'renew'> | null = null
+  /** Phones opened by sign-in; null on a host without Topo Cloud. */
+  phoneAccess: Pick<PhoneAccountAccess, 'renew' | 'phones' | 'teammates'> | null = null
 
   private readonly shareHostKeyListeners = new Set<() => void>()
 

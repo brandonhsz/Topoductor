@@ -1,3 +1,4 @@
+import { loadStoredBotGroups } from '../../bots/bot-group-runtime-registry'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
@@ -33,6 +34,8 @@ export async function attachTopodRuntimeServices(args: {
   attachAccounts: () => void
 }): Promise<TopodRelay> {
   const { runtime, store, userDataPath, registerCleanup } = args
+  // Open existing assignments before attaching the status store can restart a limited worker.
+  await loadStoredBotGroups(runtime)
   // Agent detection answers RPC before release reclaim, and must count Topo's copies then too.
   const { provideManagedAgentDetection } =
     await import('../../runtime/rpc/methods/host-management/managed-copy-detection')

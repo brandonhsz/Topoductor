@@ -34,8 +34,6 @@ export type TopoChatDeleteTarget = {
   pairingRevision?: number
 }
 
-const SETTINGS_SECTION_ID = 'general-skip-delete-chat-confirm'
-
 function runtimeEnvironmentOf(hostId: ExecutionHostId): string | null {
   const host = parseRoutableExecutionHostId(hostId)
   return host?.kind === 'runtime' ? host.environmentId : null
@@ -124,15 +122,7 @@ export function useDeleteTopoChat(): (target: TopoChatDeleteTarget) => Promise<b
           confirmLabel: translate('chats.delete.action', 'Delete'),
           confirmVariant: 'destructive',
           dontAskAgain: {
-            onConfirmed: () =>
-              persistConfirmationSkipPreference({
-                updates: { skipDeleteChatConfirm: true },
-                settingsSectionId: SETTINGS_SECTION_ID,
-                // The throwing write, so a failed save says so instead of claiming it.
-                updateSettings: state.updateSettingsOrThrow,
-                openSettingsPage: state.openSettingsPage,
-                openSettingsTarget: state.openSettingsTarget
-              })
+            onConfirmed: () => persistConfirmationSkipPreference('skipDeleteChatConfirm')
           }
         })
         if (!confirmed) {

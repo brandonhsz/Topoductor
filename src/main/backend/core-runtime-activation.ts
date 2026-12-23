@@ -115,9 +115,9 @@ export async function activateBackendRuntime(
     console.warn('[topod] Could not prepare the profile CLI launcher', error)
   })
   const idleExitStartup = beginTopodIdleExit(runtimeUserDataPath)
-  const { applyTopodSessionScannerIdleTimeout } =
+  const { configureTopodSessionScanner } =
     await import('../topod/host-runtime/topod-session-scanner-idle')
-  await applyTopodSessionScannerIdleTimeout()
+  await configureTopodSessionScanner(runtimeUserDataPath)
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>

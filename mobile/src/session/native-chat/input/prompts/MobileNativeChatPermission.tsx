@@ -319,7 +319,6 @@ function MobileNativeChatPermissionImpl({
           {showFooterAction ? (
             <MobileNativeChatPromptCardNotNow
               onFold={footerFold}
-              cancelStops={false}
               pending={false}
               disabled={submitting}
             />

@@ -58,7 +58,6 @@ import type {
 export type DeviceSelfRpcContext = {
   registerDeviceKey(params: RegisterDeviceKeyParams): RegisterDeviceKeyResult
   exchangePairingTicket(params: ExchangePairingTicketParams): ExchangePairingTicketResult
-  renewPhonePass(phonePass: string): Promise<RenewPhonePassResult>
   /** A paired desktop's claimed Topo account; ignored for any other device. */
   declareTopoAccount(
     account: DeclareTopoAccountParams['account'],
@@ -213,6 +212,8 @@ export type RpcContext = RpcContextSlots & {
   pairingDirectEndpoints?: () => Promise<string[]>
   pairingAdmin?: PairingAdminRpcContext
   deviceSelf?: DeviceSelfRpcContext
+  /** Only for a phone opened by sign-in, or paired to this computer. */
+  renewPhonePass?: (phonePass: string) => Promise<RenewPhonePassResult>
   // Authenticated runtime devices see which other desktops share this server.
   peerDesktops?: {
     list(callerClientInstanceId?: string): TopodPeerDesktopsResult

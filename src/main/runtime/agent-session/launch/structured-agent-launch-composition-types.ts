@@ -8,6 +8,7 @@ import type { StructuredAgentCommandSettings } from '../../../native-chat/agent-
 import type * as nativeChatVisualsDelivery from '../../../native-chat/conversation-files/native-chat-visuals-delivery'
 import type { AgentSessionRecordStore } from '../records/agent-session-record-store'
 import type { LinkedSkills } from '../../../native-chat/native-chat-skill-roots'
+import type { StructuredLaunchRequest } from './structured-agent-account-route'
 import type { StructuredAgentSessionLogger } from '../../../native-chat/agent-session-wire/host/structured-agent-session-logger'
 
 /** Where a launch's shared inputs come from. */
@@ -67,11 +68,12 @@ export type BotActionRulesOf = (
   record: AgentSessionRecord
 ) => (() => BotActionRules | undefined) | null
 
-export type StructuredAgentLaunchBasis = {
+export type StructuredAgentLaunchBasis = Pick<
+  StructuredLaunchRequest,
+  'start' | 'accountFence' | 'targetAccount'
+> & {
   /** Exists, belongs to this agent, runs on this host, and pins what this agent drives. */
   record: AgentSessionRecord
-  start?: StructuredLaunchRequest['start']
-  accountFence?: AgentSessionRecord['accountHome']
   launchDirectory(): Promise<string>
   baseEnvironment(): Promise<Record<string, string>>
   /** The user's overlay for this agent; empty when none. */
@@ -105,14 +107,7 @@ export type StructuredAgentLaunchBasis = {
   toolFree: boolean
 }
 
-export type StructuredLaunchRequest = {
-  identity: AgentSessionJournalIdentity
-  /** The reservation's token, which the seal hands the child. */
-  spawnToken: string
-  accountFence?: AgentSessionRecord['accountHome']
-  start?: { startedFor: string | undefined; passive: boolean; current: () => boolean }
-  permissionMode?: AgentChatPermissionChoice
-}
+export type { StructuredLaunchRequest } from './structured-agent-account-route'
 
 /** What the composition sets on a launch; an agent's part never does. */
 type ComposedLaunchFields = 'cwd' | 'env' | 'envToDelete' | 'commandEnv'

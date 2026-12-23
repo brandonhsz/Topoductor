@@ -56,7 +56,8 @@ const report = {
 }
 const save = () =>
   writeFileSync(path.join(output, `${reportName}.json`), `${JSON.stringify(report, null, 2)}\n`)
-const command = (program, args, label) =>
+// The fork's larger tsconfig.node pages on the 16 GB runner; stay inside the 40-minute job.
+const command = (program, args, label, windowsTimeoutMs = 25 * 60_000) =>
   measurePreflightCommand({
     program,
     args,
@@ -64,8 +65,7 @@ const command = (program, args, label) =>
     root,
     output,
     env,
-    // The fork's larger tsconfig.node pages on the 16 GB runner; stay inside the 40-minute job.
-    ...(process.platform === 'win32' ? { timeoutMs: 1_500_000 } : {})
+    ...(process.platform === 'win32' ? { timeoutMs: windowsTimeoutMs } : {})
   })
 const version = await command(bun, ['--version'], 'bun-version')
 if (version.code !== 0 || version.stdout.trim() !== readPinnedBunVersion(root)) {
@@ -192,11 +192,6 @@ if (!parityOnly) {
     save()
   }
 }
-// Why one checker: each tsgo checker holds its own types, so tsconfig.node peaks near 22 GB with
-// four and 16 GB with one, and the 16 GB Windows runner pages past the timeout. Diagnostics match.
-const NATIVE_PROBE_FLAGS = ['--checkers', '1']
-const probeFlags = (arm, config) =>
-  arm === 'native' && config === nodeProject ? NATIVE_PROBE_FLAGS : []
 const probeRoots = new Map([
   [nodeProject, 'src/main'],
   ['config/tsconfig.tc.web.json', 'src/renderer/src'],
@@ -223,10 +218,22 @@ for (const { config } of parityProjects) {
       { flag: 'wx' }
     )
     for (const arm of ['native', 'bun']) {
-      const [program, args] = invocation(config, arm, probeFlags(arm, config))
-      const result = await command(program, args, `probe-${path.basename(config)}-${arm}`)
+      // Each tsgo checker retains its own types. Even one can page on a 16 GiB Windows runner.
+      const nativeNode = arm === 'native' && config === nodeProject
+      const [program, args] = invocation(config, arm, nativeNode ? ['--checkers', '1'] : [])
+      const result = await command(
+        program,
+        args,
+        `probe-${path.basename(config)}-${arm}`,
+        nativeNode ? 30 * 60_000 : undefined
+      )
       report.parity.push({ config, arm, ...result })
       save()
+      if (result.timedOut) {
+        throw new Error(
+          `Compiler probe timed out after ${Math.round(result.durationMs)} ms: ${arm} ${config}`
+        )
+      }
       if (
         result.code !== 1 ||
         (`${result.stdout}${result.stderr}`.match(/: error TS2322:/g) ?? []).length !== 3

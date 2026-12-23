@@ -2201,7 +2201,8 @@
         "automationHelp": "Çalıştırma geçmişi de silinir.",
         "artifact": "Bir artifact'i silme",
         "artifactHelp": "Herkese açık bağlantıya sahip olan herkes erişimini kaybeder.",
-        "chat": "Sohbet silme"
+        "chat": "Sohbet silme",
+        "phone": "Bir telefonu kaldırma"
       },
       "pages": {
         "folder": "Çalışma alanı klasörü",
@@ -3368,10 +3369,6 @@
           "bots": "botlar",
           "items": "öğeler"
         }
-      },
-      "threadsView": {
-        "title": "İleti dizisi görünümü",
-        "description": "Tüm çalışma alanlarındaki ajan konuşmalarını kenar çubuğunda göster."
       }
     },
     "recoverServer": {
@@ -11231,12 +11228,10 @@
         "MobilePane": {
           "dd3cd78d04": "Topo Mobile ile Tarayın",
           "ee56f1c7e4": "Mobilden ayrıldıktan sonraki terminal boyutu",
-          "3939fd062c": "Bir cihazı iptal etmek, o cihazın bağlantısını hemen keser.",
+          "3939fd062c": "Bir telefonu kaldırmak bağlantısını hemen keser.",
           "254a6d09e4": "Eşleştirildi",
           "e778ecb209": "Ya da bu kodu mobil uygulamaya yapıştırın:",
           "310924ad2c": "Bu kodu Topo mobil uygulamasıyla tarayın. Her kod benzersiz bir cihaz belirteci oluşturur.",
-          "870e1b5ca5": "Cihaz iptal edilemedi",
-          "2e3dd0bc29": "Cihaz iptal edildi",
           "711231348f": "Eşleştirme kodu kopyalanamadı",
           "e3c427e020": "QR kodu oluşturulamadı",
           "d714614dbf": "Ağ arayüzleri yenilenemedi",
@@ -11245,8 +11240,8 @@
           "c474aa09d8": "1 dakika sonra",
           "aa1263e881": "Telefon boyutunda tut (varsayılan)",
           "6436e56546": "Mobil eşleştirme için QR Kod",
-          "1b1b70279a": "Henüz eşleştirilmiş cihaz yok.",
-          "1592afcc7a": "Henüz eşleştirilmiş cihaz yok. QR kodunu Topo mobil uygulamasıyla tarayın.",
+          "1b1b70279a": "Henüz eşleştirilmiş telefon yok.",
+          "1592afcc7a": "Henüz eşleştirilmiş telefon yok. QR kodunu Topo mobil uygulamasıyla tarayın.",
           "pairingQrError": "Bu eşleştirme kodu QR kod olarak oluşturulamadı. Bunun yerine kodu Topo Mobile'a kopyalayın.",
           "pairingCodeReady": "Eşleştirme kodu hazır",
           "copyPairingCode": "Eşleştirme kodunu kopyala",
@@ -11255,7 +11250,7 @@
           "codeRefreshesAutomatically": "Kod otomatik olarak yenilenir. Kopyalanan kod en fazla 10 dakika çalışır.",
           "legacyEncryption": "Eski şifreleme kullanıyor. Bu cihazdaki Topo uygulamasını güncelleyin.",
           "olderPairingMethod": "Eski bir eşleştirme yöntemi kullanıyor. Bu telefondaki Topo uygulamasını güncelleyin.",
-          "5f539ff331": "Eşleştirilmiş Cihazlar"
+          "5f539ff331": "Eşleştirilmiş telefonlar"
         },
         "MobileSettingsPane": {
           "b5a2ed83ff": "App Store",
@@ -11266,7 +11261,9 @@
           "174f4a3c6d": "Terminalleri ve ajanları telefonunuzdan kontrol edin.",
           "682293cadf": "Sol kenar çubuğunun üst kısmında Topo Mobile düğmesini gösterin.",
           "d4f2b65f30": "Kenar çubuğunda Topo Mobile kısayolunu gösterin.",
-          "49089c92b3": "Topo Mobile Düğmesini Göster"
+          "49089c92b3": "Topo Mobile Düğmesini Göster",
+          "signInOutro": " üzerinden yükleyin, ardından aşağıdan oturum açın veya eşleştirin.",
+          "accountAccessNote": "Hesabınızda oturum açmış telefonlar bu bilgisayarı açabilir."
         },
         "NotificationsPane": {
           "2772d2f257": "Tetikleyen worktree zaten görünürken bildirimleri atlayın.",
@@ -18638,8 +18635,8 @@
           "0d9b33299e": "Uygulamayı indirin.",
           "92ddfdfa1f": "Adım 1/2",
           "ff48d9d520": "Başka bir cihaz eşleştir",
-          "f9cbf4bb53": "Cihazı iptal et",
-          "34f878d04f": "{{value0}} cihazını iptal et",
+          "f9cbf4bb53": "Telefonu kaldır",
+          "34f878d04f": "{{value0}} cihazını kaldır",
           "94829abdb1": "Eşleştirildi",
           "266c18c105": "Kaldığınız yerden devam etmek için Topo Mobile'ı açın veya başka bir cihaz eşleştirin.",
           "5410d55d79": "Topo Mobile",
@@ -18676,8 +18673,6 @@
           "6a66e38943": "Eşleştirme kodu kopyalanamadı",
           "3c1f7168bb": "Eşleştirme kodu kopyalandı",
           "4c8bd11c1a": "Eşleştirme kodu oluşturulamadı",
-          "4e1eb5d55c": "Cihaz iptal edilemedi",
-          "255372e6e8": "Cihaz iptal edildi",
           "diagnosticsCopyFailed": "Tanılama bilgileri kopyalanamadı"
         },
         "MobilePageToolbar": {
@@ -18803,32 +18798,38 @@
           "dismiss": "Kapat",
           "revokedTitle": "Erişim iptal edildi",
           "revokedOfferBody": "Bu eşleştirme bağlantısı artık kullanılamaz.",
-          "revokedDeviceBody": "{{deviceName}} bağlantısı kesildi ve artık bağlanamaz.",
           "cliMobileTitle": "Mobil eşleştirme bağlantısı oluşturuldu",
           "cliRuntimeTitle": "Uzaktan erişim bağlantısı oluşturuldu",
-          "pairedMobileTitle": "Telefon eşleştirildi",
+          "pairedMobileTitle": "Telefon bağlandı",
           "pairedRuntimeTitle": "Uzak istemci eşleştirildi",
-          "cliBadge": "CLI",
-          "localBadge": "Bu bilgisayar",
-          "relayBadge": "Relay",
           "cliBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>topo pair</code> komutunu siz çalıştırmadıysanız erişimi iptal edin.",
-          "pairedLoopbackBody": "{{deviceName}} bu bilgisayardan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
-          "pairedPublicBody": "{{deviceName}} harici bir ağdan bağlandı. Bu bağlantıyı beklemiyorsanız erişimi iptal edin.",
           "pairedRelayBody": "{{deviceName}}, Topo Relay üzerinden bağlandı.",
           "pairedLocalNetworkBody": "{{deviceName}} yerel ağınızda bağlandı.",
           "revokeError": "Erişim iptal edilemedi. Bağlı cihazları incelemek için Ayarlar bölümünü açın.",
           "manage": "Yönet",
           "revoking": "İptal ediliyor…",
           "revoke": "İptal et",
-          "publicBadge": "Harici ağ",
           "defaultDeviceName": "Bir cihaz",
-          "tailnetBadge": "Tailnet",
           "pairedTailnetBody": "{{deviceName}}, Tailnet üzerinden bağlandı.",
-          "okay": "Tamam"
+          "okay": "Tamam",
+          "accountPhoneBody": "{{deviceName}}, Topo hesabınızla bağlandı.",
+          "cliManageBody": "Bu bilgisayarda komut satırından oluşturuldu. <code>topo pair</code> komutunu siz çalıştırmadıysanız Yönet’i seçin.",
+          "loopbackManageBody": "{{deviceName}} bu bilgisayardan bağlandı. Bunu beklemiyorsanız Yönet’i seçin.",
+          "publicManageBody": "{{deviceName}} harici bir ağdan bağlandı. Bunu beklemiyorsanız Yönet’i seçin."
         },
         "MobilePairingLocalPathSwitch": {
           "label": "Yerel bağlantı",
           "relayOnly": "Yalnızca Relay: eşleştirme bu bilgisayarı Wi‑Fi veya Tailscale ağınıza açmaz."
+        },
+        "phoneRemoval": {
+          "title": "{{deviceName}} kaldırılsın mı?",
+          "description": "Topo oturumu kapatılacak ve artık bilgisayarlarınızı açamayacak.",
+          "remove": "Kaldır",
+          "removedHere": "Bu bilgisayardan kaldırıldı",
+          "stillSignedIn": "Topo telefonun oturumunu henüz kapatamadı, bu nedenle telefon diğer bilgisayarlarınızı hâlâ açabilir. Topo denemeye devam edecek.",
+          "pairedDescription": "Yeniden eşleştirene kadar bağlanamaz.",
+          "removed": "Telefon kaldırıldı",
+          "notRemoved": "Telefon kaldırılamadı"
         }
       },
       "gitlab": {
@@ -21027,9 +21028,6 @@
           "4c22bc9913": "Harici otomasyon silindi.",
           "3a4c476aa0": "Otomasyon yeniden çalıştırılamadı.",
           "a1bdb57008": "Otomasyon çalıştırması kuyruğa alındı.",
-          "8a3226f172": "Ayarları Aç",
-          "d2a01b0b6f": "Bunu Ayarlar'dan değiştirebilirsiniz.",
-          "690b94da54": "Bir sonraki sefer bu onayı atlayacağız.",
           "b11170a008": "Otomasyon kaydedilemedi.",
           "2a20596d6b": "Otomasyon kaydedildi.",
           "244727e655": "Otomasyon güncellendi.",
@@ -32785,8 +32783,9 @@
       "groupAttachFailed": "Dosyalar eklenemedi. Biraz sonra yeniden göndermeyi deneyin.",
       "groupMentionAmbiguous": "Göndermeden önce belirsiz bot bahsetmesini düzeltin.",
       "groupMentionUnavailable": "Göndermeden önce kullanılamayan veya belirsiz bot bahsetmesini düzeltin.",
-      "groupReplierNotMember": "Oda yanıtları bölümünde mevcut bir oda üyesi seçin.",
+      "groupReplierNotMember": "Önce “Yanıtlar:” altında bir oda üyesi seçin.",
       "groupMailNeverStarted": "Bu posta hiçbir tur başlatmadı.",
+      "groupRemoteCompact": "{{name}}, {{host}} üzerinde çalışıyor; bu yüzden buradan sıkıştırılamaz.",
       "groupRemoteUnreachable": "{{host}} cihazına ulaşılamadı. {{detail}}",
       "groupRemoteUnreachableRetry": "{{host}} cihazına ulaşılamadı. {{detail}} Yeniden denemek için tekrar gönderin.",
       "composioKeyCantCreateSessions": "Bu Composio anahtarı oturum oluşturamıyor. {{permission}} izni gerekir.",
@@ -34307,7 +34306,9 @@
         "noMatchWithGroupsDetail": "Burada {{name}} botunun üyesi olduğu gruplar ve {{org}} içinde gördüğü kişiler görünür.",
         "outsidersWithGroups": "{{org}} içinde {{groups}} dışında kalan diğer herkese yalnızca bot sahibinin veya davet edilen kişilerin istekte bulunabileceği bildirilir.",
         "groupNoteOne": "{{groups}} grubundaki herkes grupta @ ile {{name}} botundan bahsederek istekte bulunabilir. Bota özel mesaj gönderemez veya işlemleri onaylayamaz.",
-        "groupNoteMany": "{{groups}} gruplarındaki herkes bu gruplarda @ ile {{name}} botundan bahsederek istekte bulunabilir. Bota özel mesaj gönderemez veya işlemleri onaylayamaz."
+        "groupNoteMany": "{{groups}} gruplarındaki herkes bu gruplarda @ ile {{name}} botundan bahsederek istekte bulunabilir. Bota özel mesaj gönderemez veya işlemleri onaylayamaz.",
+        "hearAppsFeishu": "{{names}} bahsetmelerini almak için <permissions>Feishu izinleri</permissions> bölümünde “Receive mentions from other bots and users” iznini etkinleştirin",
+        "hearAppsLark": "{{names}} bahsetmelerini almak için <permissions>Lark izinleri</permissions> bölümünde “Receive mentions from other bots and users” iznini etkinleştirin"
       },
       "connection": {
         "diagnosticsCopied": "Tanılama verileri panoya kopyalandı",
@@ -35000,6 +35001,34 @@
     "sendReport": "Raporu gönder"
   },
   "agentCliUpdate": {
+    "managedStatus": "Yönetiliyor",
+    "outdated": "Eski sürüm",
+    "allMachines": "Tüm bağlı makineler",
+    "mixed": "Karışık",
+    "none": "Düzenlenebilir makine yok",
+    "older": "Değiştirmek için sunucuyu güncelleyin",
+    "offline": "Çevrimdışı",
+    "unconfirmed": "Doğrulanmadı",
+    "loading": "Yükleniyor…",
+    "choose": "Seç…",
+    "automaticHelp": "Oturumlar arasında desteklenen CLI’ları güncelle",
+    "veto": "{{host}} üzerinde otomatik güncelleme kullanılamıyor",
+    "saved": "Kaydedildi",
+    "unchanged": "Değişmedi",
+    "saving": "Kaydediliyor: {{done}} / {{total}}…",
+    "offHelp": "Topo CLI güncellemelerini denetlemez",
+    "remind": "Güncelleme hatırlatıcısı",
+    "remindHelp": "Güncelleme hatırlatmalarını göster",
+    "auto": "Otomatik güncelle",
+    "policy": "Güncellemeleri ekibiniz yönetiyor",
+    "defaultOn": "En yeni modellere daha erken ulaşın",
+    "defaultOnBody": "Topo mümkün olduğunda ajan güncellemelerini yükler, aksi halde size hatırlatır.",
+    "gotIt": "Anladım",
+    "turnOff": "Otomatik güncellemeyi kapat",
+    "turnedOff": "Otomatik güncelleme kapalı",
+    "turnedOffBody": "Güncelleme hatırlatmaları almaya devam edersiniz.",
+    "latestModel": "En yeni model",
+    "newBadge": "Yeni",
     "thisComputer": "Bu bilgisayar",
     "updating": "Güncelleniyor…",
     "tryAgain": "Yeniden deneyin",
@@ -35064,28 +35093,6 @@
     "openInstructions": "Güncelleme talimatlarını aç",
     "open": "Aç",
     "updateInstructions": "Güncelleme talimatları:",
-    "managedStatus": "Yönetiliyor",
-    "outdated": "Eski sürüm",
-    "allMachines": "Tüm bağlı makineler",
-    "mixed": "Karışık",
-    "none": "Düzenlenebilir makine yok",
-    "older": "Değiştirmek için sunucuyu güncelleyin",
-    "offline": "Çevrimdışı",
-    "unconfirmed": "Doğrulanmadı",
-    "loading": "Yükleniyor…",
-    "choose": "Seç…",
-    "automaticHelp": "Oturumlar arasında desteklenen CLI’ları güncelle",
-    "veto": "{{host}} üzerinde otomatik güncelleme kullanılamıyor",
-    "saved": "Kaydedildi",
-    "unchanged": "Değişmedi",
-    "saving": "Kaydediliyor: {{done}} / {{total}}…",
-    "offHelp": "Topo CLI güncellemelerini denetlemez",
-    "remind": "Güncelleme hatırlatıcısı",
-    "remindHelp": "Güncelleme hatırlatmalarını göster",
-    "auto": "Otomatik güncelle",
-    "policy": "Güncellemeleri ekibiniz yönetiyor",
-    "invite": "Ajan CLI’ları otomatik güncellensin mi?",
-    "keep": "Hatırlatmaya devam et",
     "waiting": "Ekip politikası bekleniyor",
     "managed": "Ekibiniz tarafından yönetiliyor",
     "modelSectionRequires": "{{product}} {{version}}+ gerekir",
@@ -35580,7 +35587,9 @@
     "expand": "İleti dizilerini genişlet",
     "collapse": "İleti dizilerini daralt",
     "reopen": "İleti dizisini yeniden aç",
-    "markDone": "Tamamlandı olarak işaretle",
+    "moveToDone": "Tamamlananlar'a taşı",
+    "finished": "Ajan bitirdi",
+    "finishedUnread": "Ajan bitirdi · Okunmadı",
     "delete": "İleti dizisini sil",
     "deleteTitle": "“{{title}}” ileti dizisi silinsin mi?",
     "deleteClosed": "İleti dizisi kenar çubuğundan kaldırılır. Kayıtlı oturumlar ve çalışma alanı dosyaları korunur.",
@@ -35620,5 +35629,24 @@
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL dağıtımı '{{distro}}' çalışmıyor.",
     "startAndRetry": "Başlat ve yeniden dene"
+  },
+  "agentHooks": {
+    "removeFailedTitle": "{{agent}} için CLI kancaları kaldırılamadı",
+    "removeFailedTitleCount": "{{n}} ajan için CLI kancaları kaldırılamadı",
+    "tryAgain": "Yeniden dene",
+    "copyPath": "Yolu kopyala",
+    "copyPaths": "Yolları kopyala",
+    "liveStatusFailedTitle": "{{agent}} için canlı durum açılamadı",
+    "liveStatusFailedTitleCount": "{{n}} ajan için canlı durum açılamadı",
+    "liveStatusFailedBody": "<file>{{agent}} ayar dosyasındaki</file> söz dizimi hatasını düzeltip tekrar deneyin.",
+    "liveStatusFailedBodyMany": "<file>Ayar dosyalarındaki</file> söz dizimi hatalarını düzeltip tekrar deneyin.",
+    "failedPermission": "Topo’nın <file>{{agent}} ayar dosyasını</file> değiştirme izni yok.",
+    "failedPermissionMany": "Topo’nın <file>ayar dosyalarını</file> değiştirme izni yok.",
+    "failedRead": "Topo <file>{{agent}} ayar dosyasını</file> okuyamadı.",
+    "failedReadMany": "Topo <file>ayar dosyalarını</file> okuyamadı.",
+    "failedDiskFull": "Diskiniz dolu.",
+    "failedNotFound": "Topo bu bilgisayarda {{agent}} uygulamasını bulamadı.",
+    "failedVersion": "Bu {{agent}} sürümü canlı durumu desteklemiyor.",
+    "failedSave": "Topo ayarlarınızı kaydedemedi."
   }
 }

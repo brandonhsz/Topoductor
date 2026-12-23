@@ -13,7 +13,7 @@ import {
   pendingDeviceApprovals,
   staleUnapprovedDevices
 } from './pairing/device-approval'
-import { RuntimeRpcDeviceDispatch } from './runtime-rpc-device-dispatch'
+import { RuntimeRpcShareDispatch } from './runtime-rpc-share-dispatch'
 import { admitSocketCaller } from './runtime-rpc-socket-caller-admission'
 import { privateFolderRelayRefusal } from '../callers/private-folder-admission'
 import type { DeviceEntry } from './pairing/device-entry'
@@ -22,7 +22,12 @@ import type { RpcRequest } from '../core'
 import type { RpcCallerScope } from '../callers/rpc-caller-scope'
 
 /** Host-side approval of newly paired devices; the dispatch below refuses unapproved ones. */
-export class RuntimeRpcDeviceApprovals extends RuntimeRpcDeviceDispatch {
+export class RuntimeRpcDeviceApprovals extends RuntimeRpcShareDispatch {
+  /** Narrows or widens what a paired browser lists; its next call already sees the change. */
+  setPairedVisibleRepoIds(deviceId: string, repoIds: readonly string[] | undefined): boolean {
+    return this.deviceRegistry?.setVisibleRepoIds(deviceId, repoIds) ?? false
+  }
+
   protected override ownerDeviceApprovals(): DeviceApprovalsRpcContext {
     return {
       list: () => this.listDeviceApprovals(),
