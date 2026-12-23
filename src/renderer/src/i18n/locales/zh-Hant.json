@@ -7801,7 +7801,7 @@
             "rateLimitResetsAvailable_one": "可重設速率限制 {{count}} 次",
             "remoteOwnerManagedByDesktop": "{{server}} 的帳戶由其主機桌面版管理。",
             "87b5bda4d3_one": "可用額度 {{value0}}",
-            "87b5bda4d3_other": "可用額度 {{value0}}",
+            "87b5bda4d3_other": "可用額度 {{value0}}",
             "copilot": {
               "cached": {
                 "label": "快取的用量"
