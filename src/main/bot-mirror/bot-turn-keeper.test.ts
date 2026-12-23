@@ -8,7 +8,12 @@ import type {
   BotTurnsCloud
 } from '../../shared/bot-mirror/bot-turns-cloud-contract'
 import { BotMirrorRecords, type BotMirrorRecord } from './bot-mirror-records'
-import { BOT_TURN_ORDER_GRACE_MS, BOT_TURN_STOP_MARGIN_MS, BotTurnKeeper } from './bot-turn-keeper'
+import {
+  BOT_TURN_ORDER_GRACE_MS,
+  BOT_TURN_STOP_MARGIN_MS,
+  BotTurnKeeper,
+  botTurnBeatMs
+} from './bot-turn-keeper'
 
 const MIRROR = '6f1c2f0e-8d4b-4c55-9a43-1f0f1b9e2a10'
 const FIVE_MINUTES = 5 * 60_000
@@ -134,6 +139,16 @@ function host(cloud: FakeCloud, machineId: string, turn: number | null, revision
 }
 
 describe('the turn of a bot on several hosts', () => {
+  it("beats three times inside the shortest turn's safe window, within bounds", () => {
+    expect(botTurnBeatMs([{ takeoverAfterMs: 60_000 }])).toBe(15_000)
+    expect(botTurnBeatMs([{ takeoverAfterMs: 120_000 }])).toBe(30_000)
+    expect(botTurnBeatMs([{ takeoverAfterMs: FIVE_MINUTES }, { takeoverAfterMs: 120_000 }])).toBe(
+      30_000
+    )
+    expect(botTurnBeatMs([{ takeoverAfterMs: FIVE_MINUTES }])).toBe(45_000)
+    expect(botTurnBeatMs([])).toBe(45_000)
+  })
+
   it('starts held everywhere until the cloud says whose turn it is', async () => {
     const cloud = new FakeCloud()
     const windows = host(cloud, 'windows', 1)

@@ -133,6 +133,9 @@ describe('account devices', () => {
     )
     expect(again.json.requestId).toBe(requestId)
 
+    // Waiting for the host's offer, the laptop polls again soon.
+    expect((await poll(laptop)).json.pausedForMs).toBe(5000)
+
     const hostPoll = await poll(desk)
     expect(hostPoll.json.requests).toEqual([
       {
@@ -151,9 +154,12 @@ describe('account devices', () => {
       desk.accessToken
     )
     expect(answered.status).toBe(200)
-    expect((await poll(laptop)).json.offers).toEqual([
+    const delivered = await poll(laptop)
+    expect(delivered.json.offers).toEqual([
       { requestId, hostMachineId: MACHINE_ID, sealedOffer: 'sealed-bytes' }
     ])
+    // Nothing owed any more: the usual pause.
+    expect(delivered.json.pausedForMs).toBe(60000)
     // A new device key on the laptop no longer sees offers sealed for the old one.
     expect((await poll(laptop, { devicePublicKey: key32() })).json.offers).toEqual([])
   })

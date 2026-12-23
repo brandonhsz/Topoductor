@@ -1,5 +1,6 @@
 import type { Row } from '@libsql/client'
 import { newRecordId } from '../auth/opaque-tokens'
+import { wakeConnectorHosts } from '../connector/connector-wake'
 import { getDatabase } from '../database/topo-cloud-database'
 
 export const WEB_SESSION_COMMAND_LEASE_MS = 30_000
@@ -99,6 +100,7 @@ async function insertCommand(
             browser_public_key, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)`,
     args: [id, session.id, session.userId, session.machineId, kind, browserPublicKey, now]
   })
+  await wakeConnectorHosts([session])
   return id
 }
 

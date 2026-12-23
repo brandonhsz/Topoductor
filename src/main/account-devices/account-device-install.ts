@@ -49,6 +49,7 @@ import {
   loadOrCreateAccountDeviceIdentity,
   type AccountDeviceIdentity
 } from './account-device-identity'
+import { onConnectorWake } from '../connector-cloud/connector-wake-listeners'
 import { AccountDeviceLinkStore, type AccountDeviceLink } from './account-device-link-store'
 import {
   AccountDeviceSync,
@@ -132,6 +133,7 @@ export function installAccountDevices(
   })
   registerIpc(sync)
   onTeamCapabilitiesInvalidated(() => sync.refresh())
+  onConnectorWake(() => sync.refresh())
   sync.start()
   return sync
 }

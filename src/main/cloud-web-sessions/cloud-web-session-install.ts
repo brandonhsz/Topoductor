@@ -17,6 +17,7 @@ import {
 } from './cloud-web-session-scope'
 import { CloudWebSessionHost } from './cloud-web-session-host'
 import { sealCloudWebSessionOffer } from './cloud-web-session-offer-seal'
+import { onConnectorWake } from '../connector-cloud/connector-wake-listeners'
 import { resolveCloudflaredBinary } from './cloudflared-binary'
 import { startQuickTunnelWithRetry } from './cloudflared-quick-tunnel'
 import { ensurePrivateFolder } from './private-folder/private-folder-location'
@@ -183,5 +184,6 @@ export function installCloudWebSessions(
     }
   })
   host.start()
+  onConnectorWake(() => host.pollNow())
   return host
 }

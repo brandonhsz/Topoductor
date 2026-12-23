@@ -3,10 +3,12 @@
 // carries the sealed offers and the account's word on which device keys belong to it.
 import { createHash } from 'node:crypto'
 import { setTimeout as sleep } from 'node:timers/promises'
+import { wakeConnectorHosts } from '../connector/connector-wake'
 import { z } from 'zod'
 import { MACHINE_ID } from '../auth/desktop-auth-routes'
 import { requireMachineBoundCaller } from '../auth/machine-bound-caller'
 import { HttpError, readJsonBody } from '../http/json-endpoint'
+import { accountDevicePollPacing } from './account-device-poll-pacing'
 import {
   deliveredOffers,
   findDevice,
@@ -25,11 +27,6 @@ import {
 const KEY_32 = z.string().regex(/^[A-Za-z0-9+/]{42}[AEIMQUYcgkosw048]=$/)
 const RELAY_HOST_ID = z.string().regex(/^[A-Za-z0-9_-]{16}$/)
 const REQUEST_ID = z.string().min(1).max(160)
-
-function envMs(value: string | undefined, fallback: number, max: number): number {
-  const parsed = value === undefined || value.trim() === '' ? Number.NaN : Number(value)
-  return Number.isInteger(parsed) && parsed >= 0 ? Math.min(parsed, max) : fallback
-}
 
 /** The desktop's deriveRelayHostId: a host can't advertise a Relay id its key doesn't hash to. */
 export function relayHostIdFor(publicKeyB64: string): string {
@@ -63,7 +60,7 @@ function publicDevice(device: AccountDevice, selfMachineId: string): PublicDevic
   return { ...rest, self: device.machineId === selfMachineId }
 }
 
-/** POST /v1/account-devices/poll: registers the caller and answers what it has to do, held briefly. */
+/** POST /v1/account-devices/poll: registers the caller and answers what it has to do. */
 export async function pollAccountDevices(request: Request) {
   const body = await readJsonBody(request, PollBody)
   const caller = await requireMachineBoundCaller(request, body.machineId)
@@ -71,10 +68,10 @@ export async function pollAccountDevices(request: Request) {
     throw new HttpError(400, 'relay_host_id_mismatch')
   }
   const { v: _v, hold, ...descriptor } = body
-  await upsertDevice(caller.userId, descriptor)
+  const isNew = await upsertDevice(caller.userId, descriptor)
   const isHost = body.host !== undefined
-  const holdMs = hold === false ? 0 : envMs(process.env.TOPO_ACCOUNT_DEVICES_POLL_HOLD_MS, 8_000, 25_000)
-  const pauseMs = envMs(process.env.TOPO_ACCOUNT_DEVICES_POLL_PAUSE_MS, 5_000, 60_000)
+  const pacing = accountDevicePollPacing()
+  const holdMs = hold === false ? 0 : pacing.holdMs
   const checkMs = Math.max(50, Math.min(1_000, holdMs || 1_000))
   const started = Date.now()
   let requests = isHost ? await leaseOfferRequests(caller.userId, body.machineId) : []
@@ -87,16 +84,31 @@ export async function pollAccountDevices(request: Request) {
     requests = await leaseOfferRequests(caller.userId, body.machineId)
   }
   const serverNow = Date.now()
-  await touchDevice(caller.userId, body.machineId, serverNow)
+  // upsertDevice stamped last_seen_at already; only a poll that waited needs it again.
+  if (serverNow - started >= 1_000) {
+    await touchDevice(caller.userId, body.machineId, serverNow)
+  }
   const devices = await listDevices(caller.userId, serverNow)
   const self = devices.find((device) => device.machineId === body.machineId)
-  const revoked = await recentlyRevoked(caller.userId, serverNow)
+  const revoked = recentlyRevoked(devices, serverNow)
+  const { offers, awaiting } = self
+    ? await deliveredOffers(caller.userId, self, serverNow)
+    : { offers: [], awaiting: false }
+  if (isNew) {
+    // The account's other devices, maybe polling slowly while alone, learn of this one now.
+    await wakeConnectorHosts(
+      devices
+        .filter((device) => device.machineId !== body.machineId && device.revokedAt === null)
+        .map((device) => ({ userId: caller.userId, machineId: device.machineId }))
+    )
+  }
+  const pauseMs = awaiting ? pacing.awaitingPauseMs : pacing.pauseMs
   return {
     v: 1,
     serverNow,
     devices: devices.map((device) => publicDevice(device, body.machineId)),
     requests,
-    offers: self ? await deliveredOffers(caller.userId, self, serverNow) : [],
+    offers,
     revokedKeys: revoked.keys,
     revokedMachineIds: revoked.machineIds,
     ...(requests.length === 0 && pauseMs > 0 ? { pausedForMs: pauseMs } : {})

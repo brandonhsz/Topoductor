@@ -12,6 +12,7 @@ import { answerOfferRequests, type AccountDeviceHostSide } from './account-devic
 import type { AccountDeviceIdentity } from './account-device-identity'
 import { takeDeliveredOffers, type AccountDeviceServers } from './account-device-offer-intake'
 import { hasLiveCredential, type AccountDeviceLinkStore } from './account-device-link-store'
+import { waitWhileBackgroundSuspended } from '../power/system-power-lifecycle'
 
 export type { AccountDevicesState } from '../../shared/account-devices/account-devices-state'
 export type { AccountDeviceHostSide } from './account-device-host-answers'
@@ -20,6 +21,9 @@ export type { AccountDeviceServers } from './account-device-offer-intake'
 // An unanswered ask is repeated after this while its host stays online.
 export const OFFER_REQUEST_RETRY_MS = 60_000
 const IDLE_MS = 30_000
+// Alone on the account with no links: nothing to offer or take, so it polls rarely. A device that
+// signs in wakes it through the connector's wake socket (account-device-install.ts).
+const ALONE_MS = 5 * 60_000
 const FAILURE_BACKOFF_MS = [5_000, 15_000, 30_000, 60_000] as const
 
 export type AccountDeviceSelf = {
@@ -124,8 +128,22 @@ export class AccountDeviceSync {
       }
       if (this.running) {
         await this.sleep(waitMs)
+        await waitWhileBackgroundSuspended(this.suspendWait())
       }
     }
+  }
+
+  /** Ends a suspended wait on stop. */
+  private suspendWait(): AbortSignal {
+    const stopped = new AbortController()
+    this.wake = () => {
+      this.wake = null
+      stopped.abort()
+    }
+    if (!this.running) {
+      stopped.abort()
+    }
+    return stopped.signal
   }
 
   private backoff(): number {
@@ -195,7 +213,13 @@ export class AccountDeviceSync {
     await this.askHosts(self)
     await this.dropEndedLinks()
     this.publishDevices(self.machineId)
-    return poll.requests.length > 0 ? 0 : Math.max(poll.pausedForMs ?? 0, 1_000)
+    if (poll.requests.length > 0) {
+      return 0
+    }
+    const alone =
+      this.deps.links.list().length === 0 &&
+      poll.devices.every((device) => device.self || device.revokedAt !== null)
+    return Math.max(poll.pausedForMs ?? 0, alone ? ALONE_MS : 1_000)
   }
 
   private async askHosts(self: AccountDeviceSelf) {

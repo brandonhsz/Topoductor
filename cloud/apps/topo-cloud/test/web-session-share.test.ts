@@ -9,11 +9,15 @@ freshCloudDatabasePerTest()
 
 beforeEach(() => {
   process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS = '0'
+  process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS = '4000'
+  process.env.TOPO_WEB_SESSIONS_POLL_IDLE_PAUSE_MS = '4000'
 })
 
 afterEach(() => {
   vi.useRealTimers()
   delete process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS
+  delete process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS
+  delete process.env.TOPO_WEB_SESSIONS_POLL_IDLE_PAUSE_MS
 })
 
 async function hostAccessToken(email = 'ana@example.test'): Promise<string> {

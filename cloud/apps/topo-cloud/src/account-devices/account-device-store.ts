@@ -1,8 +1,9 @@
 import type { Row } from '@libsql/client'
 import { newRecordId } from '../auth/opaque-tokens'
+import { wakeConnectorHosts } from '../connector/connector-wake'
 import { getDatabase } from '../database/topo-cloud-database'
+import { accountDeviceOnlineMs } from './account-device-poll-pacing'
 
-export const ACCOUNT_DEVICE_ONLINE_MS = 45_000
 export const OFFER_REQUEST_LEASE_MS = 30_000
 // A sealed offer carries a ten-minute Relay invite; past that the requester asks again.
 export const OFFER_DELIVERY_MS = 10 * 60_000
@@ -41,7 +42,7 @@ export type DeliveredOffer = { requestId: string; hostMachineId: string; sealedO
 
 const text = (value: unknown): string | null => (typeof value === 'string' ? value : null)
 
-function toDevice(row: Row, now: number): AccountDevice {
+function toDevice(row: Row, now: number, onlineMs = accountDeviceOnlineMs()): AccountDevice {
   const hostKey = text(row.host_public_key)
   const relayHostId = text(row.relay_host_id)
   const revokedAt = row.revoked_at === null ? null : Number(row.revoked_at)
@@ -54,7 +55,7 @@ function toDevice(row: Row, now: number): AccountDevice {
     devicePublicKey: String(row.device_public_key),
     sealPublicKey: String(row.seal_public_key),
     host: hostKey && relayHostId ? { publicKey: hostKey, relayHostId } : null,
-    online: revokedAt === null && now - Number(row.last_seen_at) <= ACCOUNT_DEVICE_ONLINE_MS,
+    online: revokedAt === null && now - Number(row.last_seen_at) <= onlineMs,
     createdAt: Number(row.created_at),
     lastSeenAt: Number(row.last_seen_at),
     revokedAt
@@ -62,13 +63,14 @@ function toDevice(row: Row, now: number): AccountDevice {
 }
 
 /** A poll from a device that signed in again lifts an earlier revoke: signing in is the consent. */
+/** True when this is the device's first poll on the account. */
 export async function upsertDevice(
   userId: string,
   device: AccountDeviceDescriptor,
   now = Date.now()
-): Promise<void> {
+): Promise<boolean> {
   const db = await getDatabase()
-  await db.execute({
+  const upserted = await db.execute({
     sql: `INSERT INTO account_devices (user_id, machine_id, kind, label, platform, topo_version,
             device_public_key, seal_public_key, host_public_key, relay_host_id, created_at, last_seen_at)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -76,7 +78,8 @@ export async function upsertDevice(
             platform = excluded.platform, topo_version = excluded.topo_version,
             device_public_key = excluded.device_public_key, seal_public_key = excluded.seal_public_key,
             host_public_key = excluded.host_public_key, relay_host_id = excluded.relay_host_id,
-            last_seen_at = excluded.last_seen_at, revoked_at = NULL`,
+            last_seen_at = excluded.last_seen_at, revoked_at = NULL
+          RETURNING created_at`,
     args: [
       userId,
       device.machineId,
@@ -92,6 +95,7 @@ export async function upsertDevice(
       now
     ]
   })
+  return Number(upserted.rows[0]?.created_at) === now
 }
 
 export async function touchDevice(userId: string, machineId: string, now = Date.now()): Promise<void> {
@@ -110,7 +114,8 @@ export async function listDevices(userId: string, now = Date.now()): Promise<Acc
       args: [userId]
     })
   ).rows
-  return rows.map((row) => toDevice(row, now))
+  const onlineMs = accountDeviceOnlineMs()
+  return rows.map((row) => toDevice(row, now, onlineMs))
 }
 
 export async function findDevice(
@@ -128,22 +133,17 @@ export async function findDevice(
   return row ? toDevice(row, now) : null
 }
 
-/** Devices revoked lately: hosts drop the rows they admitted for them. */
-export async function recentlyRevoked(
-  userId: string,
+/** Devices revoked lately, from the account's list: hosts drop the rows they admitted for them. */
+export function recentlyRevoked(
+  devices: readonly AccountDevice[],
   now = Date.now()
-): Promise<{ keys: string[]; machineIds: string[] }> {
-  const db = await getDatabase()
-  const rows = (
-    await db.execute({
-      sql: `SELECT machine_id, device_public_key FROM account_devices
-            WHERE user_id = ? AND revoked_at IS NOT NULL AND revoked_at > ?`,
-      args: [userId, now - REVOKED_KEY_WINDOW_MS]
-    })
-  ).rows
+): { keys: string[]; machineIds: string[] } {
+  const revoked = devices.filter(
+    (device) => device.revokedAt !== null && device.revokedAt > now - REVOKED_KEY_WINDOW_MS
+  )
   return {
-    keys: rows.map((row) => String(row.device_public_key)),
-    machineIds: rows.map((row) => String(row.machine_id))
+    keys: revoked.map((device) => device.devicePublicKey),
+    machineIds: revoked.map((device) => device.machineId)
   }
 }
 
@@ -214,6 +214,7 @@ export async function requestOffer(
       now
     ]
   })
+  await wakeConnectorHosts([{ userId, machineId: host.machineId }])
   return id
 }
 
@@ -266,10 +267,11 @@ export async function recordOfferResults(
     return
   }
   const db = await getDatabase()
-  await db.batch(
+  const answered = await db.batch(
     results.map((result) => ({
       sql: `UPDATE account_device_offer_requests SET completed_at = ?, sealed_offer = ?, error = ?
-            WHERE id = ? AND user_id = ? AND host_machine_id = ? AND completed_at IS NULL`,
+            WHERE id = ? AND user_id = ? AND host_machine_id = ? AND completed_at IS NULL
+            RETURNING requester_machine_id`,
       args: [
         now,
         result.ok ? result.sealedOffer : null,
@@ -281,27 +283,41 @@ export async function recordOfferResults(
     })),
     'write'
   )
+  // The requesters poll at once for the offers they were waiting on.
+  await wakeConnectorHosts(
+    answered.flatMap(({ rows }) =>
+      rows.map((row) => ({ userId, machineId: String(row.requester_machine_id) }))
+    )
+  )
 }
 
-/** Offers answered for this requester lately, still under the key it holds now. */
+/**
+ * Offers answered for this requester lately, still under the key it holds now, and whether a host
+ * still owes it one (so it polls again soon).
+ */
 export async function deliveredOffers(
   userId: string,
   requester: AccountDevice,
   now = Date.now()
-): Promise<DeliveredOffer[]> {
+): Promise<{ offers: DeliveredOffer[]; awaiting: boolean }> {
   const db = await getDatabase()
   const rows = (
     await db.execute({
-      sql: `SELECT id, host_machine_id, sealed_offer FROM account_device_offer_requests
+      sql: `SELECT id, host_machine_id, sealed_offer, completed_at FROM account_device_offer_requests
             WHERE user_id = ? AND requester_machine_id = ? AND device_public_key = ?
-              AND sealed_offer IS NOT NULL AND completed_at > ?
+              AND (completed_at IS NULL OR (sealed_offer IS NOT NULL AND completed_at > ?))
             ORDER BY completed_at DESC`,
       args: [userId, requester.machineId, requester.devicePublicKey, now - OFFER_DELIVERY_MS]
     })
   ).rows
-  return rows.map((row) => ({
-    requestId: String(row.id),
-    hostMachineId: String(row.host_machine_id),
-    sealedOffer: String(row.sealed_offer)
-  }))
+  return {
+    offers: rows
+      .filter((row) => row.completed_at !== null)
+      .map((row) => ({
+        requestId: String(row.id),
+        hostMachineId: String(row.host_machine_id),
+        sealedOffer: String(row.sealed_offer)
+      })),
+    awaiting: rows.some((row) => row.completed_at === null)
+  }
 }

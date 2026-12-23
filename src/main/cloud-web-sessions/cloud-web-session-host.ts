@@ -2,6 +2,7 @@
 // link per browser that opens it, and everything revoked when the session stops or expires.
 import { randomBytes } from 'node:crypto'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
+import { waitWhileBackgroundSuspended } from '../power/system-power-lifecycle'
 import type { QuickTunnel } from './cloudflared-quick-tunnel'
 import {
   CloudWebSessionTunnels,
@@ -112,6 +113,11 @@ export class CloudWebSessionHost {
     await this.tunnels.endAll(null)
   }
 
+  /** The cloud woke this host (a browser is opening a session): poll now instead of after the pause. */
+  pollNow(): void {
+    this.wake.abort()
+  }
+
   liveSessionIds(): string[] {
     return this.tunnels.ids()
   }
@@ -200,6 +206,8 @@ export class CloudWebSessionHost {
         await this.pause(MAX_TIMER_MS, signal)
         continue
       }
+      // An asleep host serves no browser; the cloud sees it go offline and polls resume on wake.
+      await waitWhileBackgroundSuspended(signal)
       const machine = await this.deps.machine().catch(() => null)
       if (!machine) {
         await this.pause(MIN_FAILURE_RETRY_MS, signal)
