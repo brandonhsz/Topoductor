@@ -832,14 +832,14 @@ describe('useMobileTasksConnectionPresentation ready-source rendering', () => {
     expect(harness.current().displayedEntries.map((entry) => entry.key)).toEqual([
       'section:site-b:10000',
       jCore.key,
-      'section:repo-1',
-      ghTopo.key,
       'section:site-a:10000',
       jNew.key,
       jOld.key,
       'section:team-platform',
       lNew.key,
-      lOld.key
+      lOld.key,
+      'section:repo-1',
+      ghTopo.key
     ])
   })
 })
