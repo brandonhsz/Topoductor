@@ -34,7 +34,7 @@ export function useSidebarSectionControls(
     },
     bots: {
       icon: Bot,
-      label: t('bots.section.title', 'Bots'),
+      label: t('bots.section.title', 'Topos'),
       description: !botsEnabled
         ? t('settings.sidebarSections.botsUnavailable', 'Bots are turned off.')
         : undefined,

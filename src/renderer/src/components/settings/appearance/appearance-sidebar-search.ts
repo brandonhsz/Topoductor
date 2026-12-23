@@ -12,7 +12,7 @@ export const getSidebarSectionsEntry = createLocalizedCatalog((): SettingsSearch
   keywords: [
     ...translateSearchKeyword('dashboard.sidebar.projects', 'Projects'),
     ...translateSearchKeyword('dashboard.sidebar.workspaces', 'Workspaces'),
-    ...translateSearchKeyword('bots.section.title', 'Bots'),
+    ...translateSearchKeyword('bots.section.title', 'Topos'),
     ...translateSearchKeyword('threads.title', 'Threads'),
     ...translateSearchKeyword('auto.components.settings.appearance.search.648eeada79', 'hide'),
     ...translateSearchKeyword('auto.components.settings.appearance.search.ac79fe4a04', 'show')

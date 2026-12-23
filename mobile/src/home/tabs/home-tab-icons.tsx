@@ -47,6 +47,11 @@ function BotsIcon({ size, color, active }: HomeTabIconProps) {
   )
 }
 
+/** The Bots tab's glyph, for rows that start or name a bot. */
+export function HomeBotIcon({ size, color }: { size: number; color: string }) {
+  return <BotsIcon size={size} color={color} active={false} />
+}
+
 function AgentsIcon({ size, color, active }: HomeTabIconProps) {
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
