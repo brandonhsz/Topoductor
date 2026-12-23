@@ -3048,7 +3048,6 @@
     },
     "bots": {
       "noBotsTitle": "ボットはまだありません",
-      "seeAll": "すべてのボットを表示",
       "offOneBody": "オンにするには、{{host}} で Topo を開き、「設定」›「Bots」›「ボットを有効にする」に進んでください。",
       "offServerBody": "オンにするには、{{desktop}} で Topo を開き、「設定」›「Bots」›「{{host}} でボットを有効にする」に進んでください。",
       "offManyTitle": "コンピュータでボットがオフになっています",
@@ -3065,10 +3064,6 @@
       },
       "pairComputer": "コンピュータとペアリングすると、そのコンピュータのボットがここに表示されます。",
       "search": "ボットを検索",
-      "filterNeedsYou": "対応が必要な項目のみ",
-      "filterPaused": "一時停止中",
-      "filterPausedLabel": "一時停止中のボットを表示",
-      "clearSearchAndFilters": "検索とフィルターをクリア",
       "newGroupOn": "新しいグループの作成先",
       "new": "新規ボットまたはグループ",
       "needsNewerTopo": "ボットを使うには、バージョンの更新が必要です。",
@@ -3079,7 +3074,12 @@
       "pairTitle": "スマートフォンでボットを使う",
       "firstBody": "テンプレートを選ぶか、ボットにしてほしいことを入力してください。",
       "discoveryFailed": "{{host}} のサーバーを読み込めませんでした。",
-      "readFailed": "{{host}} のボットを読み込めませんでした。"
+      "readFailed": "{{host}} のボットを読み込めませんでした。",
+      "seeAll": "すべてのボットを表示",
+      "filterNeedsYou": "対応が必要な項目のみ",
+      "filterPaused": "一時停止中",
+      "filterPausedLabel": "一時停止中のボットを表示",
+      "clearSearchAndFilters": "検索とフィルターをクリア"
     },
     "computers": {
       "pairComputer": "コンピュータをペアリング"
@@ -9264,7 +9264,7 @@
         "readyTitle": "Slack アプリの準備ができました",
         "prepare": "続行してこのボットの Slack アプリをセットアップし、Slack で承認してください。",
         "continue": "セットアップを続行",
-        "readyDetail": "Slack で承認すると完了します。ワークスペースで新規アプリに管理者の承認が必要な場合は、承認後に {{name}} が参加します。",
+        "readyDetail": "Slack で承認すると完了します。Slack で、先に管理者による {{name}} の承認を求められる場合があります。承認されたら、ここに戻ってもう一度承認してください。",
         "approve": "Slack で承認",
         "waiting": "Slack を待っています…",
         "newLink": "新規リンクを取得",

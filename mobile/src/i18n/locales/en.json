@@ -1081,7 +1081,6 @@
     },
     "bots": {
       "noBotsTitle": "No bots yet",
-      "seeAll": "See all bots",
       "offOneBody": "To turn them on, open Topo on {{host}} and go to Settings › Bots › Enable bots.",
       "offServerBody": "To turn them on, open Topo on {{desktop}} and go to Settings › Bots › Enable bots on {{host}}.",
       "offManyTitle": "Bots are off on your computers",
@@ -1098,10 +1097,6 @@
       },
       "pairComputer": "Pair a computer to see its bots here.",
       "search": "Search bots",
-      "filterNeedsYou": "Needs you only",
-      "filterPaused": "Paused",
-      "filterPausedLabel": "Show paused bots",
-      "clearSearchAndFilters": "Clear search and filters",
       "newGroupOn": "New group on",
       "new": "New bot or group",
       "needsNewerTopo": "Bots need a newer version.",
@@ -1113,7 +1108,12 @@
       "pairTitle": "Bots on your phone",
       "firstBody": "Start with a template or describe what you want your bot to do.",
       "discoveryFailed": "Couldn’t load the servers on {{host}}.",
-      "readFailed": "Couldn’t load bots on {{host}}."
+      "readFailed": "Couldn’t load bots on {{host}}.",
+      "seeAll": "See all bots",
+      "filterNeedsYou": "Needs you only",
+      "filterPaused": "Paused",
+      "filterPausedLabel": "Show paused bots",
+      "clearSearchAndFilters": "Clear search and filters"
     },
     "computers": {
       "pairComputer": "Pair a computer"
@@ -4865,6 +4865,22 @@
       "checks_one": "{{count}} check",
       "checks_other": "{{count}} checks",
       "last-check": "Last goal check"
+    },
+    "piGoal": {
+      "label": "Goal",
+      "statusLabel": "Status",
+      "objectiveLabel": "Goal",
+      "usageLabel": "Usage",
+      "tokenUsage": "{{used}} / {{budget}} tokens",
+      "status": {
+        "active": "active",
+        "continuation": "continuing",
+        "paused": "paused",
+        "resumed": "resumed",
+        "cleared": "cleared",
+        "budgetLimited": "budget reached",
+        "complete": "achieved"
+      }
     },
     "rewind": {
       "title": "Rewind to here?",
@@ -8668,7 +8684,7 @@
         "readyTitle": "Your Slack app is ready",
         "prepare": "Continue to set up this bot’s Slack app, then approve it in Slack.",
         "continue": "Continue setup",
-        "readyDetail": "Approve it in Slack to finish. If your workspace needs an admin to approve new apps, {{name}} joins once they do.",
+        "readyDetail": "Approve it in Slack to finish. Slack may ask an admin to approve {{name}} first. Once they do, come back here and approve it again.",
         "approve": "Approve in Slack",
         "waiting": "Waiting for Slack…",
         "newLink": "Get a new link",

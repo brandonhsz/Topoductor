@@ -150,7 +150,10 @@ export function closeHarnessTablessSession(session: HarnessAgentSessionRef): voi
     return
   }
   // The host records a tab id even for a chat it never showed, so it cannot tell opened from hidden.
-  void closeStructuredAgentSessionChild(session.sessionId, { surface: null })
+  void closeStructuredAgentSessionChild(session.sessionId, {
+    surface: null,
+    evictedBy: 'harness-tabless-stop'
+  })
     .then((outcome) => {
       if (!outcome.stopped && outcome.closeAttempted) {
         console.warn('[harness] could not stop a tabless agent', session.sessionId, outcome.reason)

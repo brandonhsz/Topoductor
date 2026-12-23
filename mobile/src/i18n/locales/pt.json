@@ -3120,7 +3120,6 @@
     },
     "bots": {
       "noBotsTitle": "Ainda não há bots",
-      "seeAll": "Ver todos os bots",
       "offOneBody": "Para ativá-los, abra o Topo em {{host}} e vá em Configurações › Bots › Ativar bots.",
       "offServerBody": "Para ativá-los, abra o Topo em {{desktop}} e vá em Configurações › Bots › Ativar bots em {{host}}.",
       "offManyTitle": "Os bots estão desativados nos seus computadores",
@@ -3141,10 +3140,6 @@
       },
       "pairComputer": "Pareie um computador para ver os bots dele aqui.",
       "search": "Buscar bots",
-      "filterNeedsYou": "Só o que precisa de você",
-      "filterPaused": "Pausados",
-      "filterPausedLabel": "Mostrar bots pausados",
-      "clearSearchAndFilters": "Limpar busca e filtros",
       "newGroupOn": "Novo grupo em",
       "new": "Novo bot ou grupo",
       "needsNewerTopo": "Os bots precisam de uma versão mais recente.",
@@ -3155,7 +3150,12 @@
       "pairTitle": "Bots no celular",
       "firstBody": "Escolha um modelo ou descreva o que você quer que o bot faça.",
       "discoveryFailed": "Não foi possível carregar os servidores de {{host}}.",
-      "readFailed": "Não foi possível carregar os bots de {{host}}."
+      "readFailed": "Não foi possível carregar os bots de {{host}}.",
+      "seeAll": "Ver todos os bots",
+      "filterNeedsYou": "Só o que precisa de você",
+      "filterPaused": "Pausados",
+      "filterPausedLabel": "Mostrar bots pausados",
+      "clearSearchAndFilters": "Limpar busca e filtros"
     },
     "bottomBar": {
       "newWorkspace": "Novo espaço de trabalho"
@@ -9470,7 +9470,7 @@
         "readyTitle": "Seu app do Slack está pronto",
         "prepare": "Continue para configurar o app do Slack deste bot e depois aprove-o no Slack.",
         "continue": "Continuar configuração",
-        "readyDetail": "Aprove-o no Slack para concluir. Se o seu workspace exigir que um administrador aprove novos apps, {{name}} entra quando o app for aprovado.",
+        "readyDetail": "Aprove-o no Slack para concluir. O Slack pode pedir que um administrador aprove {{name}} primeiro. Depois da aprovação, volte aqui e aprove-o de novo.",
         "approve": "Aprovar no Slack",
         "waiting": "Aguardando o Slack…",
         "newLink": "Gerar link novo",

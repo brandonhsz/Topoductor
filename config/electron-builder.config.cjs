@@ -575,6 +575,16 @@ module.exports = {
           )
         }
       ),
+      ...(context.electronPlatformName === 'darwin'
+        ? [
+            import('./scripts/native-build/macos/build-process-query-macos.mjs').then(
+              ({ buildProcessQueryMacos }) => {
+                const arch = normalizeElectronArchitecture(context.arch)
+                buildProcessQueryMacos({ target: `darwin-${arch}` })
+              }
+            )
+          ]
+        : []),
       ...(context.electronPlatformName !== 'win32'
         ? [
             import('./scripts/native-build/build-worktree-cow-clone.mjs').then(
@@ -947,6 +957,11 @@ module.exports = {
         'topo-provider-exec',
         context.packager
       )
+      await signMacStandaloneHelper(
+        join(resourcesDir, '..', 'MacOS', 'topo-process-query'),
+        'topo-process-query',
+        context.packager
+      )
       await packageMacTerminalHost(join(resourcesDir, '..', '..'), context)
     }
     verifyPackagedRustTerminalHostBoots(resourcesDir, {
@@ -1061,7 +1076,7 @@ module.exports = {
       '/Contents/Resources/Topo Menu Bar\\.app(?:/|$)',
       // afterPack signs these with their own entitlements; osx-sign would replace them with entitlementsInherit (#27320).
       '/Contents/Resources/Topo Computer Use\\.app(?:/|$)',
-      '/Contents/MacOS/topo-(notification-status|keyboard-layout|process-footprint|fan-control|socket-owner|provider-exec)$',
+      '/Contents/MacOS/topo-(notification-status|keyboard-layout|process-footprint|fan-control|socket-owner|provider-exec|process-query)$',
       ...macTerminalHostSignIgnore
     ],
     extendInfo: macUsageDescriptions,
@@ -1119,6 +1134,10 @@ module.exports = {
       {
         from: 'native/provider-exec/.build/darwin-${arch}/topo-provider-exec',
         to: 'MacOS/topo-provider-exec'
+      },
+      {
+        from: 'native/process-query-macos/.build/darwin-${arch}/topo-process-query',
+        to: 'MacOS/topo-process-query'
       }
     ],
     target: [

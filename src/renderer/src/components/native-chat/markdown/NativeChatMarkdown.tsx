@@ -16,6 +16,7 @@ import type { CommentMarkdownLinkClickHandler } from '@/components/comment-markd
 import { createDocumentCommentMarkdownComponents } from '@/components/comment-markdown/comment-markdown-element-renderers'
 import { NATIVE_CHAT_TEXT_BLOCK_COMPONENTS } from './native-chat-text-block-components'
 import { cn } from '@/lib/class-names'
+import { withoutPendingCodexAutomationCard } from '../../../../../shared/agent-session/view/messages/codex-automation-cards'
 import { withoutPendingNativeChatVisualDirectiveTail } from '../../../../../shared/native-chat/visuals/native-chat-visual-directive'
 import { NativeChatMarkdownCodeBlockContext } from './native-chat-markdown-code-block-context'
 import { useNativeChatVisualMarkdownExtension } from '../media/visuals/native-chat-visual-markdown-extension'
@@ -330,6 +331,7 @@ export function NativeChatMarkdown({
   const fileLinkRootName = useNativeChatFileLinkRootName()
   const { githubRepo } = useContext(NativeChatLinkPeekContext)
   const contentGrowing = growing || streaming
+  const shownContent = streaming ? withoutPendingCodexAutomationCard(content) : content
   const codeBlockContext = useMemo(
     () => ({ rowKey, growing: contentGrowing }),
     [rowKey, contentGrowing]
@@ -352,8 +354,8 @@ export function NativeChatMarkdown({
           allowFileUriLinks={onLinkClick !== undefined}
           content={
             visualExtension && streaming
-              ? withoutPendingNativeChatVisualDirectiveTail(content)
-              : content
+              ? withoutPendingNativeChatVisualDirectiveTail(shownContent)
+              : shownContent
           }
           math
           extension={extension}

@@ -22,7 +22,7 @@ export const topodTargetShipsTerminalHost = (target: string): boolean =>
 
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export const isTopodExecutableArtifact = (filename: string): boolean =>
-  /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|journal-file-lock|topo-terminal-host|topo-sidecar)$/.test(
+  /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|topo-process-query|journal-file-lock|topo-terminal-host|topo-sidecar)$/.test(
     filename
   )
 

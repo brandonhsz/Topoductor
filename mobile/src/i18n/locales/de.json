@@ -3052,7 +3052,6 @@
     },
     "bots": {
       "noBotsTitle": "Noch keine Bots",
-      "seeAll": "Alle Bots anzeigen",
       "offOneBody": "Zum Aktivieren Topo auf {{host}} öffnen und zu „Einstellungen › Bots › Bots aktivieren“ gehen.",
       "offServerBody": "Zum Aktivieren Topo auf {{desktop}} öffnen und zu „Einstellungen › Bots › Bots auf {{host}} aktivieren“ gehen.",
       "offManyTitle": "Bots sind auf deinen Computern ausgeschaltet",
@@ -3069,10 +3068,6 @@
       },
       "pairComputer": "Einen Computer koppeln, um seine Bots hier zu sehen.",
       "search": "Bots suchen",
-      "filterNeedsYou": "Nur „Braucht dich“",
-      "filterPaused": "Pausiert",
-      "filterPausedLabel": "Pausierte Bots anzeigen",
-      "clearSearchAndFilters": "Suche und Filter zurücksetzen",
       "newGroupOn": "Neue Gruppe auf",
       "new": "Neuer Bot oder neue Gruppe",
       "needsNewerTopo": "Bots erfordern eine neuere Version.",
@@ -3083,7 +3078,12 @@
       "pairTitle": "Bots auf deinem Smartphone",
       "firstBody": "Wähle eine Vorlage oder beschreibe, was dein Bot tun soll.",
       "discoveryFailed": "Die Server auf {{host}} konnten nicht geladen werden.",
-      "readFailed": "Die Bots auf {{host}} konnten nicht geladen werden."
+      "readFailed": "Die Bots auf {{host}} konnten nicht geladen werden.",
+      "seeAll": "Alle Bots anzeigen",
+      "filterNeedsYou": "Nur „Braucht dich“",
+      "filterPaused": "Pausiert",
+      "filterPausedLabel": "Pausierte Bots anzeigen",
+      "clearSearchAndFilters": "Suche und Filter zurücksetzen"
     },
     "computers": {
       "pairComputer": "Computer koppeln"
@@ -9268,7 +9268,7 @@
         "readyTitle": "Deine Slack-App ist bereit",
         "prepare": "Fahre fort, um die Slack-App dieses Bots einzurichten, und genehmige sie dann in Slack.",
         "continue": "Einrichtung fortsetzen",
-        "readyDetail": "Genehmige sie in Slack, um abzuschließen. Wenn in deinem Workspace ein Admin neue Apps genehmigen muss, kommt {{name}} dazu, sobald die Genehmigung erteilt ist.",
+        "readyDetail": "Genehmige sie in Slack, um abzuschließen. Slack verlangt eventuell, dass zuerst ein Admin {{name}} genehmigt. Komm nach der Genehmigung hierher zurück und genehmige sie erneut.",
         "approve": "In Slack genehmigen",
         "waiting": "Warten auf Slack…",
         "newLink": "Neuen Link holen",

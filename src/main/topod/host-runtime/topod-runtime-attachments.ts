@@ -132,10 +132,13 @@ export async function repairTopodDuplicatePtyPanes(
 }
 
 /** First RPC clients must see a fully published graph. */
-export async function publishTopodRuntimeGraph(runtime: TopoRuntimeService): Promise<void> {
+export async function publishTopodRuntimeGraph(
+  runtime: TopoRuntimeService,
+  options?: { permanentHeadless?: boolean }
+): Promise<void> {
   const { publishHeadlessRuntimeGraph } =
     await import('../../runtime/session-graph/headless-runtime-graph')
-  publishHeadlessRuntimeGraph(runtime)
+  publishHeadlessRuntimeGraph(runtime, options)
   // Only the runtime can identify running shells and install deferred migrated history.
   void runtime.installPendingTopodMigrationShellHistory().catch((error: unknown) => {
     console.error('[topod-migration] installing pending shell history failed:', error)
@@ -155,6 +158,19 @@ export async function maintainTopodOrchestrationDbAtQuit(
   const { maintainOrchestrationDbAtQuit } =
     await import('../../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
   await maintainOrchestrationDbAtQuit(runtime, { convert: false })
+}
+
+export function sweepTopodWorktreeTrash(store: Store, signal: AbortSignal): void {
+  void import('../../workspaces/removal/worktree-trash')
+    .then(async ({ collectWorktreeTrashSweepRoots, sweepStaleWorktreeTrash }) =>
+      sweepStaleWorktreeTrash(
+        await collectWorktreeTrashSweepRoots(store.getRepos(), store.getSettings(), { signal }),
+        { signal }
+      )
+    )
+    .catch((error) => {
+      console.warn('[worktrees] Failed to sweep leftover worktree directories:', error)
+    })
 }
 
 export function registerTopodRuntimeShutdownSteps(
