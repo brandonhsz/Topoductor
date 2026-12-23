@@ -106,7 +106,7 @@ it('leaves an account with the ending sign-in: off the list, its waiting phones 
   }
   await leave({ 'mobile.signInWithPass': true })
   expect(requests.toSorted()).toEqual([
-    'DELETE https://connector.orca.dev/v1/computers/this Bearer mine',
+    'DELETE https://cloud.topolabs.app/v1/computers/this Bearer mine',
     'POST https://login.example.test/v1/desktop/auth/sessions/rtf_waiting/revoke Bearer mine'
   ])
 })
