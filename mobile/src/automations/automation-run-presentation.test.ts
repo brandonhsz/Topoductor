@@ -80,7 +80,7 @@ describe('automationRunErrorText', () => {
   it('says what an uncoded blocked run is waiting for instead of its detector id', () => {
     for (const reason of ['agent-trust-workspace', 'codex-trust-workspace']) {
       expect(automationRunErrorText({ error: `Automation agent is blocked: ${reason}.` }, t)).toBe(
-        'automations.runFailures.blocked.trustWorkspace {}'
+        'The agent is waiting for you to trust this folder.'
       )
     }
     expect(automationRunErrorText({ error: STORED }, t)).toBe(STORED)
