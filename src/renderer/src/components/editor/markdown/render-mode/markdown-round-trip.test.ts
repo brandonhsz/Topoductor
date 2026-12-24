@@ -114,8 +114,21 @@ describe('rich markdown round trip', () => {
         'Toggle',
         'Switch'
       )
-    ).toBe(
-      '<details class="topo-details">\n<summary>Switch ![i](x.png)</summary>\n\nBody\n\n</details>'
+    ).toBe('<details>\n<summary>Switch ![i](x.png)</summary>\n\nBody\n\n</details>')
+  })
+
+  it('writes the Topo class on a toggle only when its source has it', () => {
+    const toggle = (tag: string, body: string): string =>
+      `${tag}\n<summary>Logs</summary>\n\n${body}\n\n</details>`
+    const styled = '<details class="topo-details" data-topo-toggle="heading-2" open>'
+    const source = toggle(
+      '<details>',
+      `${toggle(styled, 'Body')}\n\n${toggle('<details open>', 'More')}`
+    )
+
+    expect(getMarkdownRichModeUnsupportedReason(source)).toBeNull()
+    expect(markdownAfterTextReplace(source, 'Body', 'Edited')).toBe(
+      source.replace('Body', 'Edited')
     )
   })
 

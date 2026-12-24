@@ -44,6 +44,7 @@ function viewedPromptDelivery(suppressWhenFocused: boolean) {
     requestDockAttention: () => {},
     findActiveWindow: () => null,
     isWindowVisible: () => true,
+    isAppFocused: () => true,
     setTrayAttention: () => {},
     isNotificationSupported: () => true,
     dispatchMobileNotification,

@@ -504,6 +504,7 @@ describe('stale bot.agent and connector link.agent fixes', () => {
       onAgentPaneChange: () => () => {},
       pendingPrompt: () => null,
       pendingPrompts: () => [],
+      openAsyncQuestionId: () => null,
       promptStanding: () => 'unknown',
       onChatNews: () => () => {},
       chatTurnOrigin: () => 'local',
@@ -515,6 +516,7 @@ describe('stale bot.agent and connector link.agent fixes', () => {
       workerActivities: async () => null,
       promptsAudience: () => false,
       turnOpener: () => null,
+      asyncQuestionOpener: () => null,
       ...HOST_CLOCK
     })
     const seen: unknown[] = []

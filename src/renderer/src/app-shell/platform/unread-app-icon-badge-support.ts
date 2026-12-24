@@ -7,5 +7,9 @@ export function unreadAppIconBadgeTarget(): 'dock' | 'taskbar' | null {
     return null
   }
   const platform = getRendererAppPlatform()
-  return platform === 'darwin' ? 'dock' : platform === 'win32' ? 'taskbar' : null
+  return platform === 'darwin'
+    ? 'dock'
+    : platform === 'win32' || platform === 'linux'
+      ? 'taskbar'
+      : null
 }

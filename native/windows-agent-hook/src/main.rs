@@ -35,7 +35,7 @@ const PERMISSION_ANSWER_START: &[u8] =
     br#"{"hookSpecificOutput":{"hookEventName":"PermissionRequest","decision":{"behavior":""#;
 const ENDPOINT_FILE_BYTE_LIMIT: u64 = 64 * 1024;
 // Same cap as src/shared/agent-hook-listener/request-body.ts HOOK_REQUEST_MAX_BYTES.
-const REQUEST_BYTE_LIMIT: usize = 1_000_000;
+const REQUEST_BYTE_LIMIT: usize = 1280 * 1024;
 // agy writes its payload at spawn and kills the hook at 10 s, so stdin plus the post must
 // stay far below that even when a loaded host delays this process (#41298).
 const ANTIGRAVITY_STDIN_LIMITS: Limits = Limits {

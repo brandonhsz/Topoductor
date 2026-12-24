@@ -48,6 +48,7 @@ import { parseArgs } from './serve-startup/topod-command-arguments'
 import { TOPOD_RECLAIM_STALE_LOCK_FLAG } from '../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 import { installFatalSignalListenerGuard } from '../crash-reporting/fatal-signal-listener-guard'
 import { probeRustPtyHostReadiness } from '../pty/rust-pty-host/rust-pty-binary-path'
+import { startIdleMallocTrim } from '../memory/idle-malloc-trim'
 import { TOPOD_STARTUP_FAILURE_PREFIX } from '../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 
 function bootstrapTopodHostProcess(): void {
@@ -164,6 +165,7 @@ function startTopodProcess(): void {
           return main()
         })
         .then(confirmBundledTopodStartupQualified)
+        .then(startIdleMallocTrim)
         .catch(failStartup)
     }
   } catch (error) {

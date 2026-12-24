@@ -56,7 +56,7 @@ export const MobileHomeBotRow = memo(function MobileHomeBotRow(props: {
       ? mobileBotRowLimitAndPane(
           stop,
           row.line,
-          { dot: row.dot, chatSessionId: row.bot.chatSessionId },
+          { dot: row.dot, chatSessionId: row.bot.chatSessionId, chats: row.chats },
           now,
           t,
           intlLocale,

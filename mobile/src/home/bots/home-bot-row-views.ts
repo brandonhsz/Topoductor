@@ -69,6 +69,8 @@ export type HomeBotRow =
       dot: BotRowStatus | null
       /** What `preview` says, which a usage-limit stop takes the place of while it is quiet. */
       line: BotRowLine | null
+      /** Its own side chats and group chat seats, for how a usage-limit stop is named; absent on a kept row. */
+      chats?: readonly BotRowLineChat[]
       /** `preview` lists what waits on the owner. */
       asking: boolean
     })
@@ -221,6 +223,7 @@ export function botRow(
       now
     ),
     line,
+    ...(asks.own?.chats ? { chats: asks.own.chats } : {}),
     asking,
     preview: asking
       ? waitsLine(
