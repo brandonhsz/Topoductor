@@ -7,6 +7,7 @@ export type AgentBrowserExecOptions = {
   envOverrides?: NodeJS.ProcessEnv
   timeoutMs?: number
   timeoutError?: BrowserError
+  connectOnly?: boolean
   /** The caller owns stdin, so the command goes as argv; only for Topo-authored tokens. */
   stdinText?: string
   /** Send tokens as argv so global options apply; only for Topo-authored or raw CLI tokens. */

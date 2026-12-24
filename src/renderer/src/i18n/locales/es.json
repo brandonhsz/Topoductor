@@ -1419,6 +1419,10 @@
         "link": "Vincular un proyecto",
         "search": "Buscar proyectos",
         "noMatch": "Ningún proyecto coincide con tu búsqueda.",
+        "noProjects": "Aún no hay proyectos en el host de este bot.",
+        "loadingProjects": "Cargando proyectos…",
+        "projectsFailed": "No se pudieron cargar los proyectos de este host.",
+        "otherHost": "El proyecto está en otro host. {{bot}} solo puede cargar habilidades de proyectos de su propio host.",
         "title": "Habilidades",
         "listedTitle": "{{agent}} no puede cargar estas habilidades directamente.",
         "listedBody": "{{bot}} recibe una lista de ellas en sus instrucciones y lee una cuando le sirve. No aparecerán en su menú /.",
@@ -1832,6 +1836,7 @@
         "restartIdle_many": "Reiniciar {{count}} sesiones inactivas"
       },
       "fileAgent": {
+        "terminalsWait": "No disponible en terminales de {{agent}} hasta que Topo pueda editar su archivo MCP",
         "title": "¿Permitir que Topo edite el archivo MCP de {{agent}}?",
         "line": "Topo gestiona sus servidores en la configuración de {{agent}} ({{file}}) y conserva tus entradas.",
         "allow": "Permitir"
@@ -2447,6 +2452,19 @@
           "bots": "bots",
           "items": "elementos"
         }
+      },
+      "macTerminalHostIdentity": {
+        "title": "Mantener el acceso a la red local en los terminales",
+        "description": "Evita que los terminales de este Mac pierdan tu red local tras una actualización o un fallo de Topo.",
+        "copy": "Sin esta opción, los terminales de este Mac pueden perder tu red local («No route to host») cuando Topo se actualiza o falla su servicio de terminales. Activarla o desactivarla se aplica al reiniciar el servicio de terminales. Eso finaliza las sesiones en curso; salir de Topo no basta.",
+        "restartBanner": "Reinicia el servicio de terminales para aplicar el cambio. Esto finaliza las sesiones en curso.",
+        "restart": "Reiniciar terminales",
+        "kw": {
+          "localNetwork": "red local",
+          "lan": "lan",
+          "noRoute": "no route to host",
+          "terminal": "terminal"
+        }
       }
     },
     "fanSmart": {
@@ -2891,6 +2909,8 @@
           "cleanup": {
             "9d6e531da6": "El espacio de trabajo ya no existe.",
             "changedSinceConfirmation": "El espacio de trabajo cambió después de la confirmación. Actualiza para revisarlo antes de eliminarlo.",
+            "hostCollisionUpdateNamedServer": "Este espacio de trabajo existe en varios hosts con la misma ruta. Para eliminarlo de forma segura, actualiza Topo en {{server}}.",
+            "hostCollisionUpdateServer": "Este espacio de trabajo existe en varios hosts con la misma ruta. Para eliminarlo de forma segura, actualiza Topo en el servidor emparejado.",
             "hostCollision": "Error: este espacio de trabajo existe en varios hosts en la misma ruta",
             "hostUnresolved": "Topo no sabe qué anfitrión es el propietario de este espacio de trabajo. Actualiza los proyectos y revísalos de nuevo.",
             "gitStatusUnavailable": "Topo no ha podido comprobar el estado Git de este espacio de trabajo. Inténtalo de nuevo o elimínalo de la barra lateral específica del anfitrión o de la lista de proyectos.",
@@ -14337,7 +14357,9 @@
         },
         "BrowserLinkRoutingSetting": {
           "description": "Abre enlaces web en Topo. Las páginas de inicio de sesión y {{shortcut}} usan el navegador del sistema.",
-          "descriptionBase": "Abre enlaces web en Topo. Las páginas de inicio de sesión siguen usando el navegador del sistema."
+          "descriptionBase": "Abre enlaces web en Topo. Las páginas de inicio de sesión siguen usando el navegador del sistema.",
+          "shortcutMac": "⇧⌘-clic",
+          "shortcutOther": "⇧+Ctrl+clic"
         },
         "BrowserLinkRoutingModifierSetting": {
           "titleSystem": "Mantenga presionada la tecla Mayús para abrir en su navegador web",
@@ -23435,6 +23457,8 @@
       "notices": {
         "contextCleared": "Contexto borrado",
         "compaction": "Contexto compactado",
+        "configurationWarning": "{{agent}}: advertencia de configuración. Ver detalles.",
+        "deprecationNotice": "{{agent}}: aviso de obsolescencia. Ver detalles.",
         "details": "Detalles",
         "plan": "Plan",
         "historyRepaired": "No se pudo cargar parte del historial de este chat.",
@@ -25208,6 +25232,13 @@
         "turnDiffsSearchEdits": "ediciones",
         "promptSuggestionsTitle": "Prompts sugeridos",
         "promptSuggestionsCopy": "Pulsa Tab para aceptar. Cada sugerencia cuenta como una solicitud adicional de Claude o Codex.",
+        "promptSuggestionsFallbackTitle": "Sugerir el siguiente prompt para otros agentes",
+        "promptSuggestionsFallbackCopy": "Predice el siguiente prompt en Antigravity, OpenCode, Grok y otros chats ACP mediante una solicitud rápida adicional a un agente habilitado.",
+        "promptSuggestionsFallbackRemoteCopy": "Predice el siguiente prompt en {{host}} para Antigravity, OpenCode, Grok y otros chats ACP. Requiere activar «Prompts sugeridos» en {{host}}.",
+        "promptSuggestionsPredictorTitle": "Agente de sugerencias",
+        "promptSuggestionsPredictorCopy": "Elige qué agente habilitado genera sugerencias mediante una solicitud adicional cuando está disponible. Los chats de Claude y Codex siempre usan sus propias sugerencias.",
+        "promptSuggestionsPredictorAuto": "Automático (el más rápido disponible)",
+        "promptSuggestionsPredictorDisabled": "{{agent}} (deshabilitado)",
         "promptSuggestionsSearchNext": "siguiente prompt",
         "promptSuggestionsSearchGhost": "texto fantasma",
         "linkPreviewsToggleLabel": "Activar o desactivar las vistas previas de enlaces",
@@ -25532,6 +25563,7 @@
         "topoYamlApprovalDescription": "Aprueba los scripts compartidos del repositorio para que se puedan ejecutar sin pedir confirmación.",
         "topoYamlApprovalTitle": "Scripts de topo.yaml",
         "topoYamlApproved": "Aprobado",
+        "topoYamlApprovalUnavailable": "Estado de aprobación no disponible",
         "topoYamlNeedsApproval": "Requiere aprobación",
         "revokeTopoYamlApproval": "Revocar",
         "revokeTopoYamlApprovalAria": "Revocar la aprobación de los scripts de topo.yaml",
@@ -28661,6 +28693,9 @@
       "moveToWindow": "Mover a ventana",
       "showWindow": "Mostrar ventana",
       "mainWindow": "Ventana principal",
+      "andMore_one": "y {{count}} más",
+      "andMore_many": "y {{count}} más",
+      "andMore_other": "y {{count}} más",
       "moveBackToMainWindow": "Mover a la ventana principal",
       "moveAllBackToMainWindow": "Mover los {{count}} a la ventana principal",
       "moveCountBackToMainWindow": "Mover {{count}} a la ventana principal",
@@ -29462,6 +29497,7 @@
   "fileSearch": {
     "failed": "La búsqueda falló. Reintenta.",
     "filters": {
+      "textOnlyNote": "Los filtros y las opciones de coincidencia solo se aplican a «Texto», no a «Archivos».",
       "toggle": "Mostrar u ocultar detalles de búsqueda",
       "active": "{{count}} activos",
       "includeSummary": "Incluir: {{patterns}}",
@@ -29793,6 +29829,15 @@
     "itemLabel": "{{number}} — {{title}}"
   },
   "projectViews": {
+    "hiddenByRepoScope": "Ocultos por el ámbito de repositorios: {{count}}",
+    "empty": {
+      "unmatchedRepos_one": "Se oculta {{count}} elemento porque su repositorio no se ha añadido a Topo o no se ha podido asociar a un remoto de GitHub.",
+      "unmatchedRepos_many": "Se ocultan {{count}} elementos porque sus repositorios no se han añadido a Topo o no se han podido asociar a un remoto de GitHub.",
+      "unmatchedRepos_other": "Se ocultan {{count}} elementos porque sus repositorios no se han añadido a Topo o no se han podido asociar a un remoto de GitHub.",
+      "unselectedRepos_one": "Se oculta {{count}} elemento porque su repositorio no está seleccionado en Topo.",
+      "unselectedRepos_many": "Se ocultan {{count}} elementos porque sus repositorios no están seleccionados en Topo.",
+      "unselectedRepos_other": "Se ocultan {{count}} elementos porque sus repositorios no están seleccionados en Topo."
+    },
     "layout": {
       "board": "Tablero",
       "roadmap": "Hoja de ruta",
@@ -31205,6 +31250,16 @@
       "exportIncompletePreview": "Parte del estado guardado de estos proyectos aún no se puede mover:",
       "tooLarge": "Estos proyectos tienen demasiado estado guardado para moverlos de una vez. Mueve menos proyectos cada vez.",
       "pauseFailed": "Topo no pudo pausar las terminales de estos proyectos, así que no se movió nada. Las terminales en pausa se reinician al abrirlas. Inténtalo de nuevo.",
+      "terminalsStillOpen": "No se movió nada porque estas terminales siguen abiertas en las carpetas de los proyectos: {{names}}. Ciérralas y vuelve a intentarlo.",
+      "unknownTerminalsNamed": "No se movió nada porque Topo no puede determinar en qué carpeta están estas terminales: {{names}}. Ciérralas y vuelve a intentarlo.",
+      "unknownTerminals": "No se movió nada porque Topo no puede determinar en qué carpeta están algunas terminales abiertas. Cierra las terminales flotantes, de configuración y de inicio de sesión, y vuelve a intentarlo.",
+      "outsideTerminalsNamed": "No se movió nada porque Topo no puede determinar en qué carpeta están estas terminales: {{names}}. Ciérralas, o reinicia Topo para cerrarlas, y vuelve a intentarlo.",
+      "outsideTerminals": "No se movió nada porque Topo no puede determinar en qué carpeta están algunas terminales abiertas. Reinicia Topo para cerrarlas y vuelve a intentarlo.",
+      "terminalServiceSilent": "No se movió nada porque el servicio de terminales de Topo no respondió. Vuelve a intentarlo en un minuto. Si sigue ocurriendo, reinicia Topo.",
+      "newerTerminalService": "No se movió nada porque aún hay terminales de una versión más reciente de Topo en ejecución. Vuelve a abrirlas desde una terminal que indique que se abrió en una versión más reciente, o actualiza Topo. Después, vuelve a intentarlo.",
+      "newerTerminalServiceChats": "No se movió nada porque una versión más reciente de Topo aún ejecuta terminales y chats. Actualiza Topo o finaliza esos chats, y vuelve a intentarlo.",
+      "olderTerminalService": "No se movió nada porque aún hay terminales de una versión anterior de Topo en ejecución. Reinicia Topo para volver a conectarte a ellas y vuelve a intentarlo.",
+      "unknownTerminalService": "No se movió nada porque Topo no puede determinar si otra versión de su servicio de terminales sigue en ejecución. Vuelve a intentarlo en un minuto. Si sigue ocurriendo, reinicia el equipo.",
       "scopeChanged": "Un proyecto cambió mientras se preparaba el traslado, así que no se movió nada. Revisa los proyectos e inténtalo de nuevo.",
       "cancelled": "Traslado cancelado. No se movió nada.",
       "finishedEarlierMove": "Topo terminó primero un traslado anterior a {{distro}}. Recarga la ventana y vuelve a iniciar este traslado.",
@@ -35952,6 +36007,7 @@
       "notFound": "El bot ya no está disponible.",
       "failed": "No se pudo abrir el bot en una ventana nueva.",
       "moveBackFailed": "No se pudo devolver el bot a la ventana principal.",
+      "openItemsInNewWindow": "Abrir {{count}} en una ventana nueva",
       "openCountInNewWindow_one": "Abrir {{count}} bot en una ventana nueva",
       "openCountInNewWindow_many": "Abrir {{count}} bots en una ventana nueva",
       "openCountInNewWindow_other": "Abrir {{count}} bots en una ventana nueva"
@@ -36717,7 +36773,33 @@
   },
   "workspaceCleanup": {
     "removal": {
-      "gitUnconfirmed": "No se pudo verificar con Git, así que la limpieza quedó sin terminar"
+      "gitUnconfirmed": "No se pudo verificar con Git, así que la limpieza quedó sin terminar",
+      "toast": {
+        "failedSingle": "No se pudo eliminar \"{{name}}\"",
+        "failedCount_one": "No se pudo eliminar {{count}} espacio de trabajo",
+        "failedCount_other": "No se pudieron eliminar {{count}} espacios de trabajo",
+        "keptFolders_one": "Se conservó {{count}} carpeta para un nuevo checkout",
+        "keptFolders_other": "Se conservaron {{count}} carpetas para nuevos checkouts",
+        "moreCount_one": "+{{count}} más",
+        "moreCount_other": "+{{count}} más",
+        "details": "Detalles",
+        "reason": {
+          "uncommittedChanges": "Cambios sin confirmar",
+          "lockedByGit": "Bloqueado por Git",
+          "agentRunning": "El agente está en ejecución",
+          "gitStatusUnavailable": "No se pudo comprobar el estado de Git",
+          "changedSinceConfirmation": "Cambió desde la confirmación",
+          "nestedWorkspaceFailed": "No se pudo eliminar el espacio de trabajo anidado",
+          "workspaceMissing": "El espacio de trabajo ya no existe",
+          "forceNeedsApproval": "Requiere confirmación antes de forzar la eliminación",
+          "pairedServerUpdateRequired": "El servidor emparejado necesita una actualización",
+          "hostOwnerUnclear": "Propietario del host incierto",
+          "removalFailed": "Error al eliminar"
+        },
+        "failedCount_many": "No se pudieron eliminar {{count}} espacios de trabajo",
+        "keptFolders_many": "Se conservaron {{count}} carpetas para nuevos checkouts",
+        "moreCount_many": "+{{count}} más"
+      }
     },
     "setup": {
       "matchesChanged": "Los espacios de trabajo coincidentes cambiaron. Revisa la lista actualizada y vuelve a aplicarla.",
@@ -36745,6 +36827,8 @@
       "selected_many": "{{count}} de {{total}}",
       "selected_other": "{{count}} de {{total}}"
     },
+    "looseFilesAcrossDrives": "Topo no pudo vincular algunos archivos fuera de Git entre distintas unidades. Ábrelos en la carpeta del proyecto o crea un espacio de trabajo en la misma unidad que el proyecto.",
+    "looseFilesUnavailable": "Topo no pudo vincular algunos archivos fuera de Git a este espacio de trabajo. Ábrelos en la carpeta del proyecto.",
     "memberOnOtherFilesystem": "«{{member}}» está en {{memberPlace}}, pero la carpeta de este espacio de trabajo está en {{rootPlace}}, donde su checkout no funcionaría. Elige una carpeta de espacios de trabajo en {{memberPlace}} en la configuración de este proyecto, o deja fuera «{{member}}», y vuelve a intentarlo."
   },
   "orchestration": {

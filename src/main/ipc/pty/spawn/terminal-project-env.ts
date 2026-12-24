@@ -44,14 +44,15 @@ function forwardProjectEnvToWsl(
   }
 }
 
+/** Returns the project's own variables, which never replace ones the launch already set. */
 export async function injectTerminalProjectEnv(args: {
   store: unknown
   worktreeId: string | undefined
   spawnOptions: { env?: Record<string, string> }
   env: Record<string, string> | undefined
-}): Promise<void> {
+}): Promise<Record<string, string>> {
   if (!args.worktreeId || !hasProjectSecretStoreMethods(args.store)) {
-    return
+    return {}
   }
   const repoId = getRepoIdFromWorktreeId(args.worktreeId)
   const [cloudEnv, { env: projectEnv }] = await Promise.all([
@@ -71,6 +72,7 @@ export async function injectTerminalProjectEnv(args: {
     forwardProjectEnvToWsl(env, args.spawnOptions.env)
     forwardProjectEnvToWsl(env, args.env)
   }
+  return env
 }
 
 const CLOUD_ENV_BUDGET_MS = 1_500

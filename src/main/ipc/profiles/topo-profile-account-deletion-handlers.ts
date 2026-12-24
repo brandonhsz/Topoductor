@@ -1,7 +1,8 @@
 import { ipcMain } from 'electron'
-import type {
-  AccountDeletionPreviewResult,
-  AccountDeletionStartResult
+import {
+  typedEmailMatchesAccount,
+  type AccountDeletionPreviewResult,
+  type AccountDeletionStartResult
 } from '../../../shared/topo-profiles/account-deletion'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
@@ -52,7 +53,7 @@ export function registerTopoProfileAccountDeletionHandlers(
       if (!signedInEmail || !expectedUserId) {
         return { status: 'failed', error: 'reconnect_required', errorCode: 'reconnect_required' }
       }
-      if (submittedEmail.toLowerCase() !== signedInEmail.toLowerCase()) {
+      if (!typedEmailMatchesAccount(submittedEmail, signedInEmail)) {
         return { status: 'failed', error: 'email_mismatch', errorCode: 'email_mismatch' }
       }
       return topoAccount.accountDeletionStart(signedInEmail, expectedUserId)

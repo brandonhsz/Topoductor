@@ -1,4 +1,5 @@
 import { translate } from '@/i18n/i18n'
+import type { Translate } from '@/i18n/use-translate'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { unreadAppIconBadgeTarget } from '@/app-shell/platform/unread-app-icon-badge-support'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -170,33 +171,24 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
   }
 ])
 
-const getTaskbarBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
-  {
-    title: translate(
-      'settings.notifications.dockUnreadBadge.taskbarLabel',
-      'Unread count on taskbar icon'
-    ),
-    description: translate(
-      'settings.notifications.dockUnreadBadge.description',
-      'Count workspaces with unread activity. Off by default.'
-    ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.notifications.search.taskbar', 'taskbar'),
-      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.badge', 'badge'),
-      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.unread', 'unread')
-    ]
-  }
-])
+export function getUnreadBadgeLabel(t: Translate): string {
+  return unreadAppIconBadgeTarget() === 'dock'
+    ? t('settings.notifications.dockUnreadBadge.label', 'Unread count on Dock icon')
+    : t('settings.notifications.dockUnreadBadge.taskbarLabel', 'Unread count on taskbar icon')
+}
 
-const getDockBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
+const getUnreadBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => [
   {
-    title: translate('settings.notifications.dockUnreadBadge.label', 'Unread count on Dock icon'),
+    title: getUnreadBadgeLabel(translate),
     description: translate(
       'settings.notifications.dockUnreadBadge.description',
       'Count workspaces with unread activity. Off by default.'
     ),
     keywords: [
       ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.dock', 'dock'),
+      ...(unreadAppIconBadgeTarget() === 'taskbar'
+        ? translateSearchKeyword('settings.notifications.dockUnreadBadge.search.taskbar', 'taskbar')
+        : []),
       ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.badge', 'badge'),
       ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.unread', 'unread')
     ]
@@ -204,10 +196,7 @@ const getDockBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] => 
 ])
 
 export function getLocalNotificationsPaneSearchEntries(): SettingsSearchEntry[] {
-  const target = unreadAppIconBadgeTarget()
-  return [
-    ...getLocalNotificationsCatalog(),
-    ...(target === 'dock' ? getDockBadgeCatalog() : []),
-    ...(target === 'taskbar' ? getTaskbarBadgeCatalog() : [])
-  ]
+  return unreadAppIconBadgeTarget()
+    ? [...getLocalNotificationsCatalog(), ...getUnreadBadgeCatalog()]
+    : getLocalNotificationsCatalog()
 }

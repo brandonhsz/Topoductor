@@ -387,6 +387,13 @@
     }
   },
   "chat": {
+    "turnEffects": {
+      "automationUpdated": "{{name}} güncellendi",
+      "automationCreated": "{{name}} oluşturuldu",
+      "title": "Neler değişti?",
+      "remembered_other": "{{count}} bilgi belleğe kaydedildi",
+      "remembered_one": "{{count}} bilgi belleğe kaydedildi"
+    },
     "card": {
       "savedForLater": "{{what}} · daha sonra bakmak üzere kaydedildi",
       "moreOptions": "Diğer seçenekler",
@@ -574,6 +581,8 @@
       "unavailable": "Görselleştirme kullanılamıyor"
     },
     "notice": {
+      "configurationWarning": "{{agent}}: Yapılandırma uyarısı. Ayrıntıları görüntüleyin.",
+      "deprecationNotice": "{{agent}}: Kullanımdan kaldırma bildirimi. Ayrıntıları görüntüleyin.",
       "compaction": "Bağlam sıkıştırıldı",
       "contextCleared": "Bağlam temizlendi",
       "plan": "Plan",
@@ -1245,8 +1254,6 @@
         "template": "Şablon",
         "dismiss": "Kapat",
         "notSent": "Bota gönderilemedi. Yeniden deneyin.",
-        "notNow": "Şimdi değil",
-        "heading": "Yeni bot",
         "runsOn": "{{agent}} ile çalışır",
         "runsOnLike": "{{bot}} gibi {{agent}} ile çalışır",
         "asksFor": "İstenen: {{agent}}",
@@ -1276,7 +1283,6 @@
         "noCalls": "Henüz çağrı yok",
         "lastCall": "Son çağrı: {{ago}}",
         "copied": "Kopyalandı",
-        "copyUrl": "URL'yi kopyala",
         "copyFailed": "Kopyalamayı yeniden dene"
       },
       "memory": {
@@ -1287,9 +1293,6 @@
         "openMemory": "Hafızayı aç"
       },
       "google": {
-        "receipt": {
-          "change": "Değiştir"
-        },
         "path": {
           "title": "Kurulumu nasıl yapalım?",
           "doIt": "Benim için yap",
@@ -1382,76 +1385,31 @@
         "adminRequest": "Lütfen Admin console’da (Security › API controls › Manage third-party app access) bu Google uygulamasını Trusted olarak işaretleyin: {{clientId}}"
       },
       "importDone": {
-        "heading": "İçe aktarma tamamlandı",
         "title": "{{name}}, {{app}} uygulamasından aktarıldı",
-        "open": "Aç",
-        "stayed": "{{app}} içinde kalanlar: {{things}}. {{app}} içinde hiçbir şey değiştirilmedi.",
         "unchanged": "{{app}} uygulamasında hiçbir şey değişmedi.",
-        "paused": "İşlerin iki kez çalışmasını önlemek için otomasyonlar duraklatıldı. {{app}} içinde eski botu kapattıktan sonra otomasyonları açın.",
         "soulOnComputer": "Botun kişilik ve bellek dosyalarını bilgisayarınızda Topo ile açın."
       },
-      "importPlan": {
-        "comes": "Aktarılır",
-        "changed": "Değişikliklerle birlikte aktarılır",
-        "already": "Zaten burada",
-        "stays": "{{app}} içinde kalır",
-        "fromAgain": "Yeniden {{app}} üzerinden",
-        "from": "Kaynak: {{app}}",
-        "selected": "Seçilen: {{chosen}} / {{total}} · Anahtarlar ve oturum bilgileri hiçbir zaman kopyalanmaz.",
-        "importOne": "1 öğeyi içe aktar",
-        "importMany": "{{count}} öğeyi içe aktar",
-        "askedOne": "1 öğenin içe aktarılması istendi",
-        "askedMany": "{{count}} öğenin içe aktarılması istendi"
-      },
       "composio": {
-        "heading": "Composio",
-        "step": "Adım {{index}} / {{total}}",
         "setUpTitle": "{{app}} için Composio’da bir kez kurulum yapmanız gerekir",
-        "setUpDeveloperApp": "{{app}} geliştirici sitesinde bir uygulama oluşturun. Nasıl yapılacağını Composio’nun {{app}} sayfasında görebilirsiniz.",
         "setUpAuthConfig": "Composio’da “Auth Configs” bölümünü açın, {{app}} için bir yapılandırma ekleyin ve geliştirici uygulamanızın anahtarlarını yapıştırın.",
-        "setUpCheckAgain": "Buraya dönüp “Yeniden kontrol et”i seçin.",
-        "setUpNotYet": "Composio’da henüz {{app}} için kimlik doğrulama yapılandırması yok.",
         "openAuthConfigs": "Kimlik doğrulama yapılandırmalarını aç",
         "appGuide": "{{app}} sayfası",
         "checkAgain": "Yeniden kontrol et",
         "connectTitle": "{{app}} uygulamasına bağlan",
         "connecting": "Tarayıcınızda oturum açmanız bekleniyor",
-        "connectKeyNote": "{{app}} API anahtarınızı girmeniz için Composio açılır. Anahtarınızı yalnızca Composio saklar; Topo saklamaz.",
-        "connectNote": "Composio üzerinden tarayıcınızda {{app}} oturum açma sayfası açılır. Oturum bilgilerinizi Composio saklar; Topo saklamaz.",
-        "signInOnComposio": "Composio sayfasından {{app}} hesabınızda oturum açın.",
         "openAgain": "Yeniden aç",
-        "cancel": "İptal",
         "keyFirst": "Önce Composio anahtarınızı ekleyin.",
-        "connect": "{{app}} uygulamasına bağlan",
-        "byHandCopy": "{{bot}} botunun adresini kopyalayın.",
-        "byHandPaste": "Composio’da proje ayarlarını açın. “Webhooks” bölümüne gidip adresi yapıştırın.",
         "byHandOpen": "Composio’yu aç",
         "byHandDone": "Tamam",
-        "byHandDoneNote": "Ardından Topo, {{trigger}} tetikleyicisini etkinleştirir ve Composio’nun imzalama anahtarını kaydeder.",
-        "eventsTitle": "{{trigger}} tetiklendiğinde Composio, {{bot}} botunu çağırsın",
-        "eventsReplaceNote": "Composio projeniz şu anda olayları başka bir adrese gönderiyor. Kurulumu tamamlarsanız olaylar buraya gönderilir; önceki adrese artık ulaşmaz.",
-        "eventsOneAddressNote": "Topo, oturumunuz için {{trigger}} tetikleyicisini etkinleştirir. Composio projenizdeki tüm olaylar tek bir adresten Topo’ya ulaşır ve her biri ilgili bota iletilir.",
-        "eventsDone": "✓ Kuruldu",
-        "eventsChosenByHand": "Bu adımı Composio’da yapıyorum",
         "eventsReplace": "Değiştir ve kur",
-        "eventsSetUp": "Kur",
-        "eventsByHand": "Elle kurulum",
-        "keyAdded": "✓ Anahtar eklendi",
-        "declined": "Kapatıldı",
         "keyRejectedTitle": "Composio anahtarınızı değiştirin",
         "keyTitle": "Composio anahtarınızı ekleyin",
         "keyRejectedNote": "Composio kayıtlı anahtarı artık kabul etmiyor. Composio’da Settings › API Keys bölümünden yeni bir anahtar oluşturun.",
         "keyLabel": "Composio API anahtarı",
         "keyPlaceholder": "Anahtarınızı yapıştırın",
-        "keyPurposeOnHost": "Composio proje anahtarınız, {{host}} üzerindeki botların Composio’ya bağladığınız uygulamaları kullanmasını sağlar. Anahtar {{host}} üzerinde kalır; botlar anahtarı hiçbir zaman göremez.",
-        "keyPurpose": "Composio proje anahtarınız, botlarınızın Composio’ya bağladığınız uygulamaları kullanmasını sağlar. Anahtar bilgisayarınızda kalır; botlar anahtarı hiçbir zaman göremez.",
-        "checking": "Kontrol ediliyor…",
         "replaceKey": "Anahtarı değiştir",
         "addKey": "Anahtar ekle",
         "getKey": "Anahtar alın",
-        "dismiss": "Kapat",
-        "goneHeading": "Kurulum gerekiyor",
-        "ready": "Hazır",
         "goneTitle": "{{bot}} şu anda {{app}} uygulamasını kullanamıyor",
         "readyTitle": "{{bot}} artık {{app}} uygulamasını kullanabilir",
         "goneDetail": "Botun Araçlar bölümünden yeniden kurun.",
@@ -1461,19 +1419,11 @@
         "browse": "Daha fazla uygulamaya göz at"
       },
       "webhookSetup": {
-        "heading": "Webhook kur",
-        "on": "Açık",
-        "hint": "Servisinizi bu URL’ye yönlendirin",
-        "gettingUrl": "URL alınıyor…",
-        "keyAndSecret": "Anahtar ve imzalama sırrı",
         "headerKey": "Üstbilgi anahtarı",
         "copy": "Kopyala",
         "signingSecret": "İmzalama sırrı",
-        "noSecret": "Yok",
         "sampleCall": "Örnek çağrı",
-        "sampleNote": "Gerçek bir çalıştırma başlatır",
-        "send": "Gönder",
-        "copiedReceipt": "✓ URL kopyalandı"
+        "send": "Gönder"
       }
     },
     "eventRow": {
@@ -1664,6 +1614,18 @@
       "waitingOnTasks_other": "{{count}} arka plan görevinin tamamlanması bekleniyor"
     },
     "question": {
+      "fromChat": "“{{chat}}” sohbetinden",
+      "saved": "Soru Öğeler bölümüne kaydedildi",
+      "answer": "Yanıtla",
+      "notSent": "Yanıtınız gönderilemedi. Yeniden deneyin.",
+      "movedOn": "Bu soru zaten yanıtlandı.",
+      "typeAnswer": "Yanıtınızı yazın",
+      "answering": "Yanıtlıyorsunuz: {{question}}",
+      "stopAnswering": "Yanıtlamayı bırak",
+      "ownWords": "Kendi sözlerinizle yanıtlayın",
+      "readMore": "Devamını okumak için dokunun",
+      "wordsOnly": "Yalnızca metin yazılabilir. Sohbete dosya göndermek için bu çubuğu kapatın.",
+      "noLongerOpen": "Artık yanıt gerekmiyor. Sohbete dönmek için bu çubuğu kapatın.",
       "openInItems": "Öğeler bölümünde aç"
     }
   },
@@ -2186,6 +2148,38 @@
       "label": "Mermaid diyagramı"
     },
     "native-chat": {
+      "botRuns": {
+        "today": "Bugün",
+        "yesterday": "Dün",
+        "didNotFinish": "Tamamlanamadı",
+        "finished": "Tamamlandı",
+        "runs": "Çalıştırmalar",
+        "since": "Başlangıç: {{time}} · {{count}} çalıştırma",
+        "all": "Tümü",
+        "count_one": "{{count}} çalıştırma",
+        "count_other": "{{count}} çalıştırma"
+      },
+      "botFold": {
+        "ranTimes": "{{count}} çalıştırma",
+        "didNotFinish": "{{count}} tamamlanamadı",
+        "messages": "{{count}} mesaj",
+        "since": "Başlangıç: {{time}}",
+        "count": "{{count}} güncelleme",
+        "memoryUpdated": "Bellek güncellendi",
+        "toolAdded": "Araç eklendi",
+        "importDone": "İçe aktarma tamamlandı",
+        "ran": "Çalıştırıldı",
+        "automationCreated": "Otomasyon oluşturuldu",
+        "automationUpdated": "Otomasyon güncellendi",
+        "waitOver": "Bekleme sona erdi"
+      },
+      "botRequest": {
+        "asked": "Soru yöneltilen:",
+        "handedTo": "Devredilen:"
+      },
+      "clientAsk": {
+        "pairedComputer": "Eşleştirilmiş bilgisayar"
+      },
       "slashCommandDescriptions": {
         "newChat": "Yeni bir sohbet başlat",
         "compactContext": "Sohbet bağlamını sıkıştır",
@@ -7871,16 +7865,7 @@
       "back": "Ayarlara dön"
     },
     "connectorOffer": {
-      "slack": "Slack kanallarından ve doğrudan mesajlardan botla sohbet edin.",
-      "google": "Botun Gmail, Takvim ve Drive'ınızda çalışmasını sağlayın ve yeni e-postalarda otomasyon başlatın.",
-      "linear": "Botu @ ile anarak veya atayarak ona sorun verin ve Linear olaylarında otomasyon başlatın.",
-      "github": "Botu @ ile anarak ona iş verin ve GitHub olaylarında otomasyon başlatın.",
-      "heading": "Bir hizmet bağla",
-      "connected": "Bağlandı",
       "paused": "{{host}} üzerinde Topo oturumu açılana kadar duraklatıldı.",
-      "onComputer": "Bağlantıyı kurmak için bilgisayarınızda Topo’yı açıp bu sohbetteki kartı kullanın.",
-      "addGitHubAccess": "Repository veya kuruluş eklemek için bilgisayarınızda Topo’yı açıp bu sohbetteki kartı kullanın.",
-      "addWorkspace": "Başka bir çalışma alanı eklemek için bilgisayarınızda Topo’yı açıp bu sohbetteki kartı kullanın.",
       "connect": "{{service}} hizmetine bağlan"
     },
     "groups": {
@@ -8527,6 +8512,23 @@
       "readFailedClosedPage": "Daha fazla kapalı öğe okunamadı.",
       "skillLimit": "Mesaj gönderilmedi. En fazla {{limit}} beceri dosyası seçip yeniden deneyin.",
       "chat": {
+        "card": {
+          "byYou": "sizin tarafınızdan",
+          "byAnotherAgent": "başka bir ajan tarafından",
+          "inChat": "Sohbet: {{chat}}",
+          "newStatus": "Yeni · {{status}}",
+          "forOwner": "{{name}} için",
+          "commented": "Yorum eklendi · {{status}}",
+          "linkedTo": "{{name}} bağlandı · {{status}}",
+          "linked": "Bağlantı eklendi · {{status}}",
+          "itemsAdded_other": "{{count}} öğe eklendi",
+          "itemsAdded_one": "{{count}} öğe eklendi",
+          "itemsDone_other": "{{count}} öğe tamamlandı",
+          "itemsDone_one": "{{count}} öğe tamamlandı",
+          "itemsUpdated_other": "{{count}} öğe güncellendi",
+          "itemsUpdated_one": "{{count}} öğe güncellendi",
+          "fromChat": "“{{chat}}” sohbetinden"
+        },
         "opensInItems": "Öğeler bölümünde açılır",
         "marked": "Tamamlandı olarak işaretledi: {{items}}",
         "canceled": "İptal edilenler: {{items}}",

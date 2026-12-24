@@ -9,6 +9,7 @@ import {
   MacNotificationPermissionCard,
   useMacNotificationPermissionState
 } from '@/components/notifications/mac-notification-permission-card'
+import { getUnreadBadgeLabel } from './local-notifications-search'
 import { NotificationSettingToggle } from './NotificationSettingToggle'
 import { NotificationDockAttentionToggle } from './NotificationDockAttentionToggle'
 import { NotificationHostToggles } from './NotificationHostToggles'
@@ -226,14 +227,7 @@ export function NotificationsPane({
         {unreadBadgeTarget ? (
           <NotificationSettingToggle
             icon={<CircleDot className="size-4" />}
-            label={
-              unreadBadgeTarget === 'taskbar'
-                ? t(
-                    'settings.notifications.dockUnreadBadge.taskbarLabel',
-                    'Unread count on taskbar icon'
-                  )
-                : t('settings.notifications.dockUnreadBadge.label', 'Unread count on Dock icon')
-            }
+            label={getUnreadBadgeLabel(t)}
             description={t(
               'settings.notifications.dockUnreadBadge.description',
               'Count workspaces with unread activity. Off by default.'

@@ -16,6 +16,7 @@ import {
 } from '../topod/wsl-topod-account-facts'
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import type { WslTopodConnectIntent } from '../topod/wsl-topod-connection-status'
+import { isRuntimeEnvironmentManuallyDisconnected } from '../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
 import { connectReplacedWslDistro, replacedWslDistroGuid } from './wsl-host-replaced-distro-connect'
 
 export type WslHostUserConnectPort = {
@@ -49,8 +50,12 @@ export async function connectWslHostForUser(
     const replacedGuid = acceptReplacedDistro
       ? await replacedWslDistroGuid(port.deps, record)
       : null
-    const connect = (signal?: AbortSignal, more: WslTopodConnectIntent = {}) =>
-      port.connector.connect(distro, {
+    const connect = async (signal?: AbortSignal, more: WslTopodConnectIntent = {}) => {
+      // Read here, past every await above: the user may have disconnected the host meanwhile.
+      if (background && isRuntimeEnvironmentManuallyDisconnected(environmentId)) {
+        throw new Error(`${distro}'s WSL host was disconnected by the user.`)
+      }
+      return port.connector.connect(distro, {
         ...(intent ? { intent } : {}),
         ...(pastLiveTerminals ? { pastLiveTerminals } : {}),
         ...(signal ? { signal } : {}),
@@ -58,6 +63,7 @@ export async function connectWslHostForUser(
         ...(background ? { background } : {}),
         ...more
       })
+    }
     if (replacedGuid) {
       return connectReplacedWslDistro(port, record, replacedGuid, connect)
     }
