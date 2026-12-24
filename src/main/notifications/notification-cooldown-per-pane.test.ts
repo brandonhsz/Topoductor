@@ -15,6 +15,8 @@ function unfocusedDesktop() {
     dispatchMobileNotification: () => {},
     readAuthorizationStatus: async () => 'authorized',
     recordDeliveryOutcome: () => {},
+    readLastDeliveryOutcome: () => null,
+    requestDockAttention: () => {},
     deliverNative,
     platform: 'linux',
     now: () => now
