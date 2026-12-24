@@ -16,6 +16,10 @@ function showCopyError(error: unknown): void {
   )
 }
 
+export function cancelTopoSignIn(): void {
+  void window.api.topoProfiles.cancelSignIn().catch(() => {})
+}
+
 export function TopoSignInButton({
   children,
   disabled,
@@ -90,12 +94,7 @@ export function TopoSignInWaitNotice({
         onCopyError={showCopyError}
       />
       <span aria-hidden>·</span>
-      <Button
-        type="button"
-        variant="link"
-        size="xs"
-        onClick={() => void window.api.topoProfiles.cancelSignIn().catch(() => {})}
-      >
+      <Button type="button" variant="link" size="xs" onClick={cancelTopoSignIn}>
         {cancelLabel ?? t('auto.components.TopoSignInProgress.cancel', 'Cancel')}
       </Button>
     </div>

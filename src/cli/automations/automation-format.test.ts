@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
-import { formatAutomationRun, formatAutomationRuns } from './automation-format'
+import { formatAutomationRun } from './automation-format'
+import { formatAutomationRuns } from './automation-runs-format'
 
 function run(overrides: Partial<AutomationRun>): AutomationRun {
   return {

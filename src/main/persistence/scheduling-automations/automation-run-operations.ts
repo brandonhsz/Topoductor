@@ -45,13 +45,12 @@ export type AutomationRunOperations = {
   getWorkspaceDisplayName: (workspaceId: string | null | undefined) => string | null
 }
 
+function normalizeRun(run: ReadonlyAutomationRun): ReadonlyAutomationRun {
+  return { ...run, precheckResult: cm.normalizeAutomationPrecheckResult(run.precheckResult) }
+}
+
 function normalizedNewestFirst(runs: readonly AutomationRun[]): readonly ReadonlyAutomationRun[] {
-  return runs
-    .map((run) => ({
-      ...run,
-      precheckResult: cm.normalizeAutomationPrecheckResult(run.precheckResult)
-    }))
-    .sort(compareAutomationRunsNewestFirst)
+  return runs.map(normalizeRun).sort(compareAutomationRunsNewestFirst)
 }
 
 export function listAutomationRuns(state: PersistedState, automationId?: string) {
@@ -83,7 +82,15 @@ export function listAutomationRunsPage(
   limit = 100,
   cursor?: string
 ) {
-  return paginateAutomationRuns(listAutomationRuns(state, automationId), limit, cursor)
+  // Paging uses only createdAt and id. Normalize only the rows the caller receives.
+  const runs = state.automationRuns ?? []
+  const selected = automationId ? runs.filter((r) => r.automationId === automationId) : runs.slice()
+  const page = paginateAutomationRuns(
+    selected.sort(compareAutomationRunsNewestFirst),
+    limit,
+    cursor
+  )
+  return { ...page, runs: page.runs.map(normalizeRun) }
 }
 
 export function createAutomationRun(

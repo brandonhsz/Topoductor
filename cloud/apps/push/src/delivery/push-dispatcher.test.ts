@@ -4,21 +4,21 @@ import type { PushDeviceRegistration } from '../devices/device-registry-store.js
 import type { PushDelivery } from './push-delivery-message.js'
 import type { WebPushDevice } from '../providers/webpush/web-push-client.js'
 
-const DELIVERY: PushDelivery = {
+const QUEUED = {
   expiresAt: Date.now() + 60_000,
   registrationId: 'reg-1',
   hostFingerprint: 'host-1',
-  title: 'Title',
-  body: 'Body',
-  collapseId: 'collapse-1',
-  topo: {
-    hostFingerprint: 'host-1',
+  notification: {
+    title: 'Title',
+    body: 'Body',
     notificationSeq: 1,
     notificationEpoch: 'epoch-1',
     source: 'agent-task-complete',
     agentState: null
   }
-}
+} as never
+
+const NO_RECEIPTS = { covers: async () => false } as never
 
 function devicesWith(device: PushDeviceRegistration) {
   const dead: PushDeviceRegistration[] = []
@@ -52,7 +52,7 @@ describe('PushDispatcher web push routing', () => {
         }
       } as never
     })
-    const outcome = await dispatcher.sendOnce(DELIVERY)
+    const outcome = await dispatcher.sendOnce(QUEUED, NO_RECEIPTS)
     expect(outcome).toEqual({ status: 'sent' })
     expect(sentWith).toEqual({ endpoint: 'https://push.example/x', p256dh: 'p', auth: 'a' })
   })
@@ -68,7 +68,7 @@ describe('PushDispatcher web push routing', () => {
     }
     const devices = devicesWith(device)
     const dispatcher = new PushDispatcher({ devices: devices as never })
-    const outcome = await dispatcher.sendOnce(DELIVERY)
+    const outcome = await dispatcher.sendOnce(QUEUED, NO_RECEIPTS)
     expect(outcome).toEqual({ status: 'dead', reason: 'malformed_subscription' })
     expect(devices.deadRegistrations).toHaveLength(1)
   })
@@ -84,7 +84,7 @@ describe('PushDispatcher web push routing', () => {
     }
     const devices = devicesWith(device)
     const dispatcher = new PushDispatcher({ devices: devices as never })
-    const outcome = await dispatcher.sendOnce(DELIVERY)
+    const outcome = await dispatcher.sendOnce(QUEUED, NO_RECEIPTS)
     expect(outcome).toEqual({ status: 'error', reason: 'webpush_not_configured' })
   })
 })

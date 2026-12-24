@@ -15020,11 +15020,6 @@
           }
         },
         "WorkspaceDirectorySetting": {
-          "1a2b3c4d5e": "Client default",
-          "2b3c4d5e6f": "Apply to",
-          "3c4d5e6f7a": "Overrides client default",
-          "4d5e6f7a8b": "Inherits the client default",
-          "5e6f7a8b9c": "Reset",
           "6f7a8b9cad": "Use a relative path like .topo/worktrees per project or an absolute path for a shared folder."
         },
         "agent-awake-copy": {
@@ -15170,8 +15165,6 @@
           "projectOnThisHost": "Project on this host",
           "repositorySourceControlAi": "This project inherits Source Control AI defaults from this device until you override them.",
           "agentLaunchDefaults": "The selected host saves agent defaults, commands, arguments and launch variables.",
-          "hostOverride": "Host override",
-          "workspaceDirectory": "The client default is inherited until a host needs its own worktree directory.",
           "providerHost": "Provider host",
           "providerAccounts": "The host that manages each integration stores its credentials and checks its accounts.",
           "hostCollectionProjectScopes": "Command scope",
@@ -30549,6 +30542,10 @@
       "done": "Done"
     },
     "blocker": {
+      "chatWorking": "A chat is working or waiting for an answer",
+      "chatWorkingNamed": "Chats working or waiting for an answer: {{names}}",
+      "chatUnverifiable": "Topo cannot check a chat right now",
+      "chatUnverifiableNamed": "Topo cannot check these chats right now: {{names}}",
       "agentWorkingOne": "An agent is working or waiting for an answer",
       "agentWorkingMany": "{{n}} agents are working or waiting for an answer",
       "processRunningOne": "A terminal is running a program",
@@ -30565,6 +30562,7 @@
       "scrollbackTooLargeMany": "{{n}} terminals have too much output history to move"
     },
     "blockerHint": {
+      "chatWorking": "Let it finish, or stop it in the chat, then check again.",
       "agentWorking": "Let it finish, or stop it in its terminal, then check again.",
       "processRunning": "Stop the program (for example a dev server or editor), then check again.",
       "agentNotResumable": "Exit the agent in its terminal, then check again.",
@@ -30588,6 +30586,8 @@
       "title": "Reload to finish the move"
     },
     "orchestrator": {
+      "chatNotOpened": "Topo could not open that chat. Check again to refresh.",
+      "showChat": "Show chat",
       "showTerminal": "Show terminal",
       "moveAgain": "Move again",
       "move": "Move",
@@ -31253,6 +31253,7 @@
     "leaveDefault": "WSL can't be selected again; you can add projects on their WSL host instead. Projects that use the default also leave WSL."
   },
   "wslDriveUnc": {
+    "chatsBusy": "Some chats in this project are working. Let them finish or stop them, then try again.",
     "label": "Location",
     "description": "Topo opens this project through WSL. Open it at {{drivePath}} instead: Git runs on Windows, which is much faster here, and terminals and agents stay in {{distro}}.",
     "convert": "Open at {{drivePath}}",
