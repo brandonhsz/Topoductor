@@ -24,11 +24,21 @@ describe('topoCliDisplayToolInput', () => {
       `echo "first\\\n; ${launcher} bot"`,
       `echo "first\\\n; ${launcher} bot"`
     ],
+    [
+      'absolute launcher path',
+      `/Applications/Topo.app/Contents/Resources/bin/topo bot list; (/d/cli/bin/topo-dev a)`,
+      'topo bot list; (topo a)'
+    ],
+    [
+      'other paths',
+      '/x/topo-backup a; /x/topo/run b; ./bin/topo c; ls /x/bin/topo; "/x/topo" d',
+      '/x/topo-backup a; /x/topo/run b; ./bin/topo c; ls /x/bin/topo; "/x/topo" d'
+    ],
     ['grep pattern', `rg -F '${launcher}' src`, `rg -F '${launcher}' src`],
     ['quoted argument', `echo "x; ${launcher} y"`, `echo "x; ${launcher} y"`],
     ['unclosed quote', `echo 'a; ${launcher} b`, `echo 'a; ${launcher} b`]
   ])('%s', (_case, input, expected) => {
-    expect(topoCliDisplayToolInput('Bash', input)).toBe(expected)
+    expect(topoCliDisplayToolInput('Bash', input, true)).toBe(expected)
   })
 
   it('rewrites only for shell tools', () => {

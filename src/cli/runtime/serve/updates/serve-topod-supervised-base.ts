@@ -31,13 +31,13 @@ export async function readSupervisedTopodBase(
   appRoot: string,
   userDataPath: string
 ): Promise<SupervisedTopodBase | null> {
+  // A compiled server's CLI names its own `topod` folder as the app root.
+  const root = basename(appRoot) === 'topod' ? dirname(appRoot) : appRoot
   try {
-    await stat(join(appRoot, 'bin', 'topo-ide'))
-    const manifest = parseTopodServerTarballManifest(
-      await readFile(join(appRoot, 'VERSION'), 'utf8')
-    )
+    await stat(join(root, 'bin', 'topo-ide'))
+    const manifest = parseTopodServerTarballManifest(await readFile(join(root, 'VERSION'), 'utf8'))
     if (manifest) {
-      const build = { topodVersion: manifest.topodVersion, dir: join(appRoot, 'topod') }
+      const build = { topodVersion: manifest.topodVersion, dir: join(root, 'topod') }
       const { appVersion, runtime } = manifest
       return { kind: 'tarball', appVersion, runtime, build: async () => build }
     }

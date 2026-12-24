@@ -37,7 +37,10 @@ import {
   isForceableTopodDeferral,
   managedTopodDeployPolicy
 } from '../../managed-server/lifecycle/topod-managed-runtime-context'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import {
+  topodUpdateChatBlockers,
+  type TopodTerminalCensus
+} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 
 type WslTopodReadyLaunch = Extract<WslTopodLaunch, { outcome: 'ready' }>
 
@@ -250,7 +253,13 @@ export function wslTopodDeployPolicy(
 /** A deferred deploy as the host row shows it, with whether its census counted no chats. */
 export async function wslTopodDeferredUpdate(
   slot: TopodSlotOptions,
-  deployed: { code: string; reason: string; fullVersion: string; forceable?: true },
+  deployed: {
+    code: string
+    reason: string
+    fullVersion: string
+    forceable?: true
+    firstBlockingChatTitle?: string
+  },
   appVersion: string,
   incumbent: { version: string | null; census: TopodTerminalCensus | undefined }
 ): Promise<WslHostDeferredUpdate> {
@@ -259,10 +268,15 @@ export async function wslTopodDeferredUpdate(
     code: await wslTopodDeferralCode(slot, deployed, appVersion),
     reason: deployed.reason,
     incumbentVersion: incumbent.version,
+    ...(deployed.firstBlockingChatTitle
+      ? { firstBlockingChatTitle: deployed.firstBlockingChatTitle }
+      : {}),
     forceable:
       isForceableTopodDeferral(deployed) || deployed.code === TOPOD_ACTIVATION_POLICY_REFUSED_CODE,
     // Only a counted zero lets passing live terminals proceed; older servers report no chat count.
-    ...(incumbent.census?.chatSessions === 0 ? { countedNoChats: true as const } : {}),
+    ...(incumbent.census && topodUpdateChatBlockers(incumbent.census) === 0
+      ? { countedNoChats: true as const }
+      : {}),
     ...(incumbent.census?.incumbentStopped ? { incumbentStopped: true as const } : {})
   }
 }

@@ -75,17 +75,21 @@ export const TOPOD_EXTERNAL_MODULES = ['electron', 'node-pty', '@parcel/watcher'
 const TOPOD_BUILD_MODE =
   process.env.TOPO_E2E_BUILD === '1' && !process.env.TOPO_BUILD_IDENTITY ? 'e2e' : 'production'
 
+export const TOPOD_PRODUCTION_DEFINES = {
+  'import.meta.env.MODE': JSON.stringify(TOPOD_BUILD_MODE),
+  // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
+  'process.env.TOPO_TOPOD_SLOT_BUNDLE': JSON.stringify('1'),
+  // Define every dark switch explicitly so shipped topod builds fold dark-switch branches to false.
+  ...darkBuildDefines()
+}
+
 export const TOPOD_COMMONJS_MODULE_OPTIONS = {
   banner: {
     js: 'var __topodModuleUrl = require("node:url").pathToFileURL(__filename).href;'
   },
   define: {
     'import.meta.url': '__topodModuleUrl',
-    'import.meta.env.MODE': JSON.stringify(TOPOD_BUILD_MODE),
-    // Slot-only natives (the registry binding) fail closed instead of searching parent node_modules.
-    'process.env.TOPO_TOPOD_SLOT_BUNDLE': JSON.stringify('1'),
-    // Define every dark switch explicitly so shipped topod builds fold dark-switch branches to false.
-    ...darkBuildDefines()
+    ...TOPOD_PRODUCTION_DEFINES
   },
   logOverride: { 'empty-import-meta': 'error' }
 }

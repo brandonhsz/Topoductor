@@ -1,8 +1,8 @@
-import { TOPOD_TARBALL_CORE_ARTIFACTS } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { createLocalTopodHostTransport } from '../../managed-server/install/topod-local-host-transport'
 import { TOPOD_INSTALL_MODEL } from '../../managed-server/install/remote-install-model'
 import { isRemoteInstallComplete } from '../../managed-server/install/remote-versioned-install'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+import { installedTopodCoreArtifacts } from './topod-release-runtime'
 
 /** Whether a staged slot still holds every artifact; a host stop ends the probe's process group. */
 export function probeTopodSlotComplete(
@@ -12,7 +12,7 @@ export function probeTopodSlotComplete(
 ): Promise<boolean> {
   return isRemoteInstallComplete(
     createLocalTopodHostTransport({ signal }),
-    { ...TOPOD_INSTALL_MODEL, requiredArtifacts: () => [...TOPOD_TARBALL_CORE_ARTIFACTS] },
+    { ...TOPOD_INSTALL_MODEL, requiredArtifacts: () => [...installedTopodCoreArtifacts()] },
     remoteDir,
     host,
     { signal }

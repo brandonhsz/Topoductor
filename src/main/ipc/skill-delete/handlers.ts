@@ -1,4 +1,4 @@
-import { app } from 'electron'
+import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import type { Store } from '../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import {
@@ -25,7 +25,7 @@ export function registerSkillDeleteIpcHandlers(store: Store, runtime?: TopoRunti
             runtime.resolveSkillDiscoveryProviderRoots(target)
         }
       : {}),
-    userDataPath: app.getPath('userData')
+    userDataPath: getAppEnvironment().getPath('userData')
   }
   const resolve = async (value: unknown) => {
     const request = SkillDeleteRequestSchema.parse(value)

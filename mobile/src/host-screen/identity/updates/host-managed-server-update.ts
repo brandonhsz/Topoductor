@@ -1,6 +1,7 @@
 import { useCallback, useSyncExternalStore } from 'react'
 import {
   topodUpdateAnywayConfirmation,
+  topodUpdateConsent,
   type TopodManagedPastLiveTerminals
 } from '../../../../../src/shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type { RpcClient } from '../../../transport/rpc/rpc-client-contract'
@@ -19,7 +20,7 @@ export type ManagedServerUpdate = {
     | { phase: 'idle' }
     | { phase: 'updating' }
     | { phase: 'updated' }
-    /** Deferred over terminals the server has; Update anyway passes them, as on the desktop. */
+    /** Update anyway confirms the same restart conditions as on the desktop. */
     | { phase: 'confirm'; pastLiveTerminals: TopodManagedPastLiveTerminals }
     | { phase: 'failed'; reason: string }
 }
@@ -109,7 +110,7 @@ async function readStatus(
 }
 
 /**
- * Asks the computer to update its server; a deferral over live terminals waits for Update anyway.
+ * Asks the computer to update its server and waits for confirmation when required.
  * Resolves true when the computer refused the update.
  */
 export async function runManagedServerUpdate(
@@ -157,10 +158,7 @@ export async function runManagedServerUpdate(
         run: confirmation
           ? {
               phase: 'confirm',
-              pastLiveTerminals: {
-                incumbentVersion,
-                ...(confirmation === 'uncounted' ? { uncounted: true as const } : {})
-              }
+              pastLiveTerminals: topodUpdateConsent(incumbentVersion, confirmation)
             }
           : { phase: 'failed', reason: outcome.reason }
       }))

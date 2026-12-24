@@ -33,6 +33,7 @@ const WAITING_CODES: ReadonlySet<string> = new Set<
   'topod_update_daemon_protocol_unverifiable',
   'topod_update_ends_in_process_terminals',
   'topod_update_chats_running',
+  'topod_update_legacy_chats',
   'topod_update_chats_uncounted'
 ])
 

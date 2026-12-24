@@ -12,6 +12,8 @@ import type { ProjectOrderBy } from '../../ui-chrome/ui-chrome-types'
 import { isWorkspaceOwnedBySomeoneElse } from '../../workspace-view/workspace-creator-visibility'
 import type { WorkspaceRowFilters } from '../../workspace-view/workspace-row-filters'
 import type { WorkspaceSortBy as SortBy } from '../../workspace-view/workspace-row-sort'
+import { withoutRelayedWslCopies } from '../../remote-runtime/relay/relayed-wsl-listed-copies'
+import { getFolderWorkspaceHostIdentity } from '../../folder-workspaces/folder-workspace-worktree'
 import { getWorktreeHostIdentity } from '../../worktree/host-qualified-identity'
 import {
   hiddenProjectRowFacts,
@@ -130,14 +132,14 @@ export function planSidebarFeedRows(
       worktreesByRepo[worktree.repoId] = [worktree]
     }
   }
-  // Each row carries its own edge (sidebar-feed-worktrees.ts); an id-keyed map would keep one host's.
-  const lineageById = NO_LINEAGE_MAP
   const retained = new Set(domains.retention?.retainedIds)
   const rankByIdentity = new Map(rankedIdentities.map((identity, rank) => [identity, rank]))
   const factsOf = (worktree: Worktree) => byIdentity.get(getWorktreeHostIdentity(worktree))?.facts
   const pairedDeviceIdsByEnvironment = feedPairedDeviceIdsByEnvironment(domains)
   const projectWindowScope = extras.projectWindowScope
   const isTabScope = projectWindowScope?.kind === 'tab'
+  // A scoped window shows one route's rows, so there is no direct copy to list instead.
+  const relayedWslCopies = projectWindowScope ? undefined : extras.relayedWslCopies
   const hiddenProjects = isTabScope ? NO_HIDDEN_PROJECTS : indexHiddenProjects(repos, defaultHostId)
   const ownershipFilter = createPoppedOutOwnershipFilter(
     extras.hidePoppedOutWorkspaces === true && !projectWindowScope,
@@ -162,7 +164,7 @@ export function planSidebarFeedRows(
   const resolveWorktreeHostId = (worktree: Worktree): ExecutionHostId =>
     feedWorktreeHostId(index, worktree, defaultHostId) ?? defaultHostId
 
-  const visibleWorktrees = selectVisibleSidebarWorktrees({
+  const everyVisibleWorktree = selectVisibleSidebarWorktrees({
     rows: ownershipFilter.filterWorktrees(
       isTabScope
         ? scopedWorktrees
@@ -198,13 +200,18 @@ export function planSidebarFeedRows(
         return !retained.has(identity) && (!activity || isIdleWorkspaceActivity(activity))
       }
     },
-    worktreeLineageById: lineageById,
+    worktreeLineageById: NO_LINEAGE_MAP,
     lineageParentIdentities: index.lineageParentIdentities,
     isFolderProjectAnchor: hiddenProjects.isFolderProjectAnchor,
     filterRepoIds: effectiveFilters.filterRepoIds,
     preserveLineageParentOrder: view.sortBy === 'manual',
     forcedVisibleWorktreeIds
   })
+  const visibleWorktrees = withoutRelayedWslCopies(
+    everyVisibleWorktree,
+    getWorktreeHostIdentity,
+    relayedWslCopies
+  )
 
   const visibleHostIdSet = getVisibleSidebarHostIdSet(
     view.visibleWorkspaceHostIds,
@@ -226,8 +233,11 @@ export function planSidebarFeedRows(
     hideWorkspacesFromOtherDevices: view.filters.hideWorkspacesFromOtherDevices,
     pairedDeviceIdsByEnvironment
   })
-  const visibleFolderWorkspaces = ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces)
-  const { visibleProjectGroups } = folderScope
+  const visibleFolderWorkspaces = withoutRelayedWslCopies(
+    ownershipFilter.filterFolders(folderScope.visibleFolderWorkspaces),
+    getFolderWorkspaceHostIdentity,
+    relayedWslCopies
+  )
   const listed = new Set(workspaces.map((entry) => entry.worktree.id))
   const pendingCreations =
     projectWindowScope?.kind === 'pending'
@@ -262,12 +272,13 @@ export function planSidebarFeedRows(
     repoOrder: getLogicalRepoOrderRankById(repos.map((repo) => repo.id)),
     workspaceStatuses: view.workspaceStatuses,
     projectOrderBy: view.projectOrderBy,
-    lineageById,
+    // Each row carries its own edge (sidebar-feed-worktrees.ts); an id-keyed map would keep one host's.
+    lineageById: NO_LINEAGE_MAP,
     lineageParentIdentities: index.lineageParentIdentities,
     isDelegatedChild: (worktree) => factsOf(worktree)?.delegated === true,
     worktreeMap,
     nestLineage: true,
-    projectGroups: visibleProjectGroups,
+    projectGroups: folderScope.visibleProjectGroups,
     placeholderRepoIds,
     importedWorktreesByRepo: filterRepoCandidateMapForProjectWindow(
       extras.importedWorktreesByRepo,
@@ -290,9 +301,9 @@ export function planSidebarFeedRows(
     visibleWorktrees,
     plan,
     worktreeMap,
-    lineageById,
+    lineageById: NO_LINEAGE_MAP,
     placeholderRepoIds,
-    visibleProjectGroups,
+    visibleProjectGroups: folderScope.visibleProjectGroups,
     visibleFolderWorkspaces,
     orderedHostOptions: orderHostSectionOptions(
       hostOptions,

@@ -24,6 +24,7 @@ import {
   TOPOD_CHILD_ENTRY_POINTS,
   TOPOD_COMMONJS_MODULE_OPTIONS,
   TOPOD_EXTERNAL_MODULES,
+  TOPOD_PRODUCTION_DEFINES,
   TOPOD_SERVER_BUILD_TARGET,
   topodChildOutputFilename
 } from './topod-entry-build.mjs'
@@ -42,7 +43,9 @@ import {
   topodAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-agent-browser-name.ts'
 import { computeTopodFullVersion } from './topod-artifact-version.mjs'
+import { detectBunAotSupport, detectHostLinuxLibc } from './topod-bun-host-support.mjs'
 import { assertSafeTopodBunOutDir } from './topod-bun-out-dir-guard.mjs'
+import { stageTopodMacosSqlite, verifyTopodSqlite } from './topod-bundled-sqlite.mjs'
 import { stageTopodMobileWebBundle } from './topod-mobile-web-bundle.mjs'
 import { stageTopodWindowsCliLauncher } from './topod-windows-cli-launcher.mjs'
 import { stageTopodWindowsProcessTree } from './topod-windows-process-tree.mjs'
@@ -96,16 +99,6 @@ const targetPlatform = bunTarget
       : 'linux'
   : process.platform
 const targetArch = bunTarget ? (bunTarget.includes('arm64') ? 'arm64' : 'x64') : process.arch
-function detectHostLinuxLibc() {
-  if (process.platform !== 'linux') {
-    return null
-  }
-  const report = process.report?.getReport?.()
-  const header = report && typeof report === 'object' ? report.header : null
-  return header && typeof header.glibcVersionRuntime === 'string' && header.glibcVersionRuntime
-    ? 'glibc'
-    : 'musl'
-}
 
 const hostLibc = detectHostLinuxLibc()
 const targetLibc =
@@ -124,10 +117,7 @@ const isHostTarget =
   targetPlatform === process.platform &&
   targetArch === process.arch &&
   (targetPlatform !== 'linux' || targetLibc === hostLibc)
-function detectBunAotSupport(executable) {
-  const probe = spawnSync(executable, ['build', '--help'], { encoding: 'utf8', timeout: 10_000 })
-  return probe.status === 0 && `${probe.stdout ?? ''}${probe.stderr ?? ''}`.includes('--aot')
-}
+
 const bunSupportsAot =
   !explicitDisableAot && isHostTarget ? detectBunAotSupport(bunExecutable) : false
 if (explicitEnableAot && !isHostTarget) {
@@ -218,6 +208,11 @@ const baseBunArgs = [
   `__TOPO_CLI_VERSION__=${JSON.stringify(rootPackageVersion)}`,
   '--define',
   `__TOPO_BUN_AOT__=${enableAot ? 'true' : 'false'}`,
+  // Bun aliases import.meta.env to process.env, so an undefined MODE would follow the host's environment.
+  ...Object.entries(TOPOD_PRODUCTION_DEFINES).flatMap(([name, value]) => [
+    '--define',
+    `${name}=${value}`
+  ]),
   ...(enableAot
     ? [
         '--aot',
@@ -315,7 +310,16 @@ for (const [crateName, binName, required] of [
   verifyNativeBinaryFormat(dest, targetPlatform, targetArch, formatOptions)
 }
 
-// 3. Build child worker scripts flat beside `topod` and the bundled `orca` CLI entry.
+if (targetPlatform === 'darwin') {
+  await stageTopodMacosSqlite({
+    topodBinPath,
+    serverTarget,
+    targetArch,
+    binDir: process.env.TOPOD_RUST_BIN_DIR ?? join(ROOT, 'out', 'topod-rust-bins')
+  })
+}
+
+// 3. Build child worker scripts flat beside `topod` and the bundled `topo` CLI entry.
 await Promise.all([
   ...Object.values(TOPOD_CHILD_ENTRY_POINTS).map((entry) =>
     build({
@@ -420,7 +424,6 @@ if (process.env.TOPOD_OMIT_AGENT_BROWSER === '0') {
   const browserName = topodAgentBrowserNativeName(targetPlatform, targetArch, browserLibc)
   const browserSrc = join(
     ROOT,
-    'node_modules',
     ...agentBrowserDependencyBinaryPath(targetPlatform, targetArch, browserLibc)
   )
   if (existsSync(browserSrc)) {
@@ -429,7 +432,9 @@ if (process.env.TOPOD_OMIT_AGENT_BROWSER === '0') {
     if (!isWindowsTarget) {
       chmodSync(browserDest, 0o755)
     }
-    verifyNativeBinaryFormat(browserDest, targetPlatform, targetArch, formatOptions)
+    // agent-browser has no win32-arm64 build; Windows ARM64 runs the x64 one.
+    const browserArch = isWindowsTarget ? 'x64' : targetArch
+    verifyNativeBinaryFormat(browserDest, targetPlatform, browserArch, formatOptions)
     stagedAgentBrowserFilename = browserName
   }
 }
@@ -491,6 +496,10 @@ if (shouldSmoke) {
         `Internal CLI version check failed (expected ${rootPackageVersion}): status=${cliVersionCheck.status} signal=${cliVersionCheck.signal} error=${cliVersionCheck.error?.message ?? 'none'} stdout=${cliVersionCheck.stdout} stderr=${cliVersionCheck.stderr}`
       )
     }
+    const sqliteVersion = verifyTopodSqlite(topodBinPath, {
+      cwd: isolatedCwd,
+      timeout: SMOKE_PROBE_TIMEOUT_MS
+    })
     const ownerAdmissionCheck = spawnSync(
       topodBinPath,
       ['--orca-internal-child', 'owner-admission', '[]'],
@@ -606,9 +615,10 @@ if (shouldSmoke) {
       })
     })
     console.log(
-      '[build-topod-bun] Smoke test PASSED (preflight + load-check + live `topod serve`).'
+      `[build-topod-bun] Smoke test PASSED (sqlite ${sqliteVersion} + preflight + load-check + live \`topod serve\`).`
     )
   } finally {
-    rmSync(isolatedCwd, { recursive: true, force: true })
+    // On Windows the killed server's children can hold this folder briefly.
+    rmSync(isolatedCwd, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 })
   }
 }

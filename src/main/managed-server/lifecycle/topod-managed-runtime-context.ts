@@ -1,6 +1,7 @@
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import {
   isTopodUncountedTerminalsDeferral,
+  TOPOD_UPDATE_LEGACY_CHATS_CODE,
   TOPOD_UPDATE_TERMINALS_RUNNING_CODE
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
@@ -170,10 +171,11 @@ export function managedTopodDeployPolicy(
   }
 }
 
-// Force can override live terminal counts, and an answered uncounted census once the planner proves no daemon is running.
+// The planner still requires the specific confirmation for each kind of hold.
 export function isForceableTopodDeferral(deferral: { code: string; forceable?: true }): boolean {
   return (
     deferral.code === TOPOD_UPDATE_TERMINALS_RUNNING_CODE ||
+    deferral.code === TOPOD_UPDATE_LEGACY_CHATS_CODE ||
     (deferral.forceable === true && isTopodUncountedTerminalsDeferral(deferral.code))
   )
 }

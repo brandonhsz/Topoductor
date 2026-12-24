@@ -73,7 +73,7 @@ export async function probeTopodRemoteStoreWritable(
   }
 }
 
-/** Node base tarballs, a desktop package's unpacked server (`package-template`) and `activated-slot` are eligible for supervised updates; `standalone-bun` and `none` are not. */
+/** Every kind but `none` is eligible for supervised updates. */
 export type StandaloneTopodInstallKind =
   | 'node-tarball'
   | 'package-template'
@@ -203,10 +203,7 @@ export async function configureTopodRemoteUpdaterForLaunch(
   }
   try {
     const kind = await classifyStandaloneTopodInstall(options.installRoot, options.userDataPath)
-    if (
-      (kind !== 'node-tarball' && kind !== 'package-template' && kind !== 'activated-slot') ||
-      !(await probeTopodRemoteStoreWritable(options.userDataPath))
-    ) {
+    if (kind === 'none' || !(await probeTopodRemoteStoreWritable(options.userDataPath))) {
       markManualStandalone()
       return false
     }

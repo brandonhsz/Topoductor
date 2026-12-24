@@ -11,7 +11,8 @@ import { recoverInterruptedTopodActivation } from './topod-activation-recovery'
 import { serializeTopodActivationTransaction } from './topod-activation-transaction'
 import {
   createTopodActivationTransaction,
-  withTopodActivationIncumbentStopped
+  withTopodActivationIncumbentStopped,
+  withTopodActivationStopRequest
 } from './topod-activation-transaction-transitions'
 import { emptyTopodActivationRecord, withActivatedVersion } from './topod-activation-record'
 
@@ -97,6 +98,45 @@ function interruptedHost(): FakeTopodHost {
   transport.host = host
   return host
 }
+
+it('retains the update journal while a claimed chat-preserving stop can still take effect', async () => {
+  const host = FakeTopodHost.deployedOld()
+  transport.host = host
+  const transaction = createTopodActivationTransaction({
+    transactionId: '8410e076-1e4d-4010-ac88-a366563df21d',
+    candidateVersion: NEW,
+    recordBefore: withActivatedVersion(emptyTopodActivationRecord(), OLD, null, new Date(0)),
+    snapshotDirName: 'pre-0.2.0+bb01-1000',
+    now: new Date(1000)
+  })
+  host.fence = true
+  host.dispatched.add(transaction.transactionId)
+  host.managedStop = 'stays-dispatched'
+  host.journal = serializeTopodActivationTransaction(
+    withTopodActivationStopRequest(
+      transaction,
+      {
+        version: OLD,
+        runtimeId: 'r1',
+        instance: {
+          pid: 1,
+          startedAtMs: null,
+          nonce: `nonce-${OLD}`,
+          lockPath: '/home/u/.topo/topod.lock'
+        }
+      },
+      61_000
+    )
+  )
+  expect(await recoverInterruptedTopodActivation(slot)).toMatchObject({
+    outcome: 'refused',
+    code: 'topod_recovery_update_stop_unsettled'
+  })
+  expect(host.fence).toBe(true)
+  expect(host.journal).toContain('stop-requested')
+  expect(host.journal).toContain(transaction.transactionId)
+  expect(host.activeVersion()).toBe(OLD)
+})
 
 /** Each run takes the fence under its own random token; everything else must match. */
 function withoutTokens(text: string | null): string | null {

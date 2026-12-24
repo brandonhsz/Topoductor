@@ -1,4 +1,5 @@
 import type { TopodActivationRecord } from './topod-activation-record'
+import type { TopodManagedStopContext } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { TOPOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION } from './topod-activation-transaction-schema'
 import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
 import type {
@@ -30,8 +31,29 @@ export function createTopodActivationTransaction(options: {
   }
 }
 
-export function withTopodActivationIncumbentStopped(
+/** The update hands live sessions to the next build without requesting daemon retirement. */
+export function withTopodActivationStopRequest(
   transaction: TopodActivateTransaction,
+  { version, runtimeId, instance }: TopodManagedStopContext,
+  admissionDeadline: number
+): TopodActivateTransaction {
+  return {
+    ...transaction,
+    // Older desktops must refuse recovery instead of discarding a pending stop request.
+    phase: 'stop-requested',
+    stopRequest: {
+      schemaVersion: 2,
+      transactionId: transaction.transactionId,
+      version,
+      runtimeId,
+      instance,
+      admissionDeadline
+    }
+  }
+}
+
+export function withTopodActivationIncumbentStopped(
+  { stopRequest: _stopRequest, ...transaction }: TopodActivateTransaction,
   now: Date
 ): TopodActivateTransaction {
   return {

@@ -19,23 +19,22 @@ import {
   Wrench
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Switch } from '@/components/ui/switch'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import { useTranslate } from '@/i18n/use-translate'
 import { useAccessRequests } from '@/lib/bot-access-requests'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotPermissionRowValue } from '../../settings/bots/BotGeneralSettings'
 import { unlistedModelLabel } from '../../../../../shared/agent-session/options/model-catalog/model-id-label'
 import { botMembersFrom, tidyUpSupported, type Bot } from '../../../../../shared/bot-types'
 import { botLookAround, lookAroundSupported } from '../../../../../shared/bots/bot-look-around'
 import { botTidyUp } from '../../../../../shared/bots/bot-tidy-up'
 import type { BotUpdateParams } from '../../../../../shared/rpc-contract/bots-params'
-import { folderWorkspaceKey } from '../../../../../shared/workspace/identity/workspace-scope'
 import type { BotHome } from '../../settings/bots/bot-home-files'
 import { useBotMemoryTopicCount } from '../../settings/bots/use-bot-memory-topics'
-import { useBotNotificationToggles } from '../../settings/bots/use-bot-notification-toggles'
-import { botNotificationOn } from '../../../../../shared/bots/bot-worker-notice'
-import { botSkillSourceNames, useBotOwnSkills } from '../../settings/bots/use-bot-skill-projects'
+import {
+  botSkillSourceNames,
+  useBotHostRepos,
+  useBotOwnSkills
+} from '../../settings/bots/use-bot-skill-projects'
 import { useBotPictureSetting } from '../../settings/bots/use-bot-picture-setting'
 import { BotNameInlineEdit } from '../BotNameInlineEdit'
 import { BotPictureButton } from '../BotPictureButton'
@@ -61,14 +60,9 @@ import type { BotSettingsPage } from './bot-settings-place'
 import { SettingsControlsOffContext, SettingsInsetGroup, SettingsInsetRow } from './BotSettingsRows'
 import { BotItemsSettingsGroup } from './BotItemsSettingsGroup'
 import { BotProjectBindingGroup } from './BotProjectBindingGroup'
-import { appStoreActions } from '@/store/actions'
+import { BotSettingsSwitch, NotificationsGroup } from './BotSettingsNotificationsGroup'
 
 type Update = (updates: BotUpdateParams['updates']) => Promise<Bot | null>
-
-function BotSettingsSwitch(props: React.ComponentProps<typeof Switch>): React.JSX.Element {
-  // Extend the pointer target into the row padding around the compact track.
-  return <Switch {...props} size="compact" className="after:absolute after:-inset-2" />
-}
 
 function useAccessValues(bot: Bot): { connectors: string; whoCanAsk: string } {
   const state = useBotConnectorState(bot)
@@ -173,7 +167,7 @@ function AccessGroup({
   const t = useTranslate()
   const values = useAccessValues(bot)
   const { view } = useBotTools(bot, 'finished')
-  const repos = useAppStoreKey('repos')
+  const repos = useBotHostRepos(bot)
   const own = useBotOwnSkills(bot)
   const skills = countValue(
     botSkillSourceNames(
@@ -217,56 +211,6 @@ function AccessGroup({
         page="skills"
         onOpen={() => open('skills')}
       />
-    </SettingsInsetGroup>
-  )
-}
-
-function NotificationsGroup({ bot, update }: { bot: Bot; update: Update }): React.JSX.Element {
-  const t = useTranslate()
-  const workspaceId = folderWorkspaceKey(bot.folderWorkspaceId)
-  const notificationsMuted = useAppStoreKey(
-    'notificationsMutedByWorktree',
-    (notificationsMutedByWorktree) => notificationsMutedByWorktree?.[workspaceId] === true
-  )
-  const toggleWorktreeNotificationsMuted = appStoreActions.toggleWorktreeNotificationsMuted
-  const muteLabel = t('settings.bots.muteNotifications', 'Mute notifications')
-  return (
-    <SettingsInsetGroup title={t('settings.bots.notifications', 'Notifications')}>
-      <SettingsInsetRow
-        title={muteLabel}
-        detail={t(
-          'settings.bots.muteNotificationsDescription',
-          'Stop sending system notifications. Unread indicators still appear.'
-        )}
-        wrapDetail
-        end={
-          <BotSettingsSwitch
-            checked={notificationsMuted}
-            aria-label={muteLabel}
-            onCheckedChange={() => toggleWorktreeNotificationsMuted(workspaceId)}
-          />
-        }
-      />
-      {useBotNotificationToggles(bot).map((toggle) => (
-        <SettingsInsetRow
-          key={toggle.key}
-          title={toggle.label}
-          end={
-            <BotSettingsSwitch
-              checked={botNotificationOn(bot.notifications, toggle.key)}
-              aria-label={toggle.label}
-              onCheckedChange={() =>
-                void update({
-                  notifications: {
-                    ...bot.notifications,
-                    [toggle.key]: !botNotificationOn(bot.notifications, toggle.key)
-                  }
-                })
-              }
-            />
-          }
-        />
-      ))}
     </SettingsInsetGroup>
   )
 }

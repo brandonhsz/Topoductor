@@ -61,7 +61,12 @@ export type TopodActivateTransaction = {
   schemaVersion: typeof TOPOD_ACTIVATION_TRANSACTION_SCHEMA_VERSION
   transactionId: string
   operation: 'activate'
-  phase: 'prepared' | 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready'
+  phase:
+    | 'prepared'
+    | 'stop-requested'
+    | 'incumbent-stopped'
+    | 'snapshot-captured'
+    | 'candidate-ready'
   startedAt: string
   updatedAt: string
   candidateVersion: string
@@ -70,6 +75,8 @@ export type TopodActivateTransaction = {
   recordBefore: TopodActivationRecord
   recordAfter: TopodActivationRecord | null
   snapshot: TopodSnapshotVerdict
+  /** Recovery must settle this instance-bound stop before releasing the host. */
+  stopRequest?: TopodManagedStopRequest
   /** A foreground candidate has no slot PID file; journaled before it may take the profile. */
   candidateProcess?: TopodCandidateProcess
 }
@@ -158,6 +165,9 @@ export function parseTopodActivationTransaction(
     return defect ? unreadable(defect) : { state: 'ok', transaction }
   }
   if (parsed.data.operation === 'activate') {
+    if (parsed.data.stopRequest && parsed.data.stopRequest.version !== recordBefore.record.active) {
+      return unreadable('activation stop does not match the incumbent')
+    }
     const recordAfter =
       parsed.data.recordAfter === null
         ? null

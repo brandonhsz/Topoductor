@@ -53,9 +53,9 @@ export type TopodDeployOptions = {
   /** WSL only: a same-version deploy skips its fence; the caller's wake re-checks under its own. */
   sameVersionFencedByCaller?: boolean
   /** Recount under fence just before stopping the same incumbent; uploads may outdate initial counts and failures stay unverifiable. */
-  recountCensus: () => Promise<TopodTerminalCensus>
+  recountCensus: (admissionFenceId?: string) => Promise<TopodTerminalCensus>
   /** Best-effort reopen when incumbent keeps serving; admission also expires server-side. */
-  releaseIncumbentAdmission: () => Promise<void>
+  releaseIncumbentAdmission: (admissionFenceId?: string) => Promise<void>
   force?: TopodUpdateForce
   /** The Topo app version activating, recorded so an older client never downgrades the host. */
   appVersion?: string
@@ -90,6 +90,7 @@ export type TopodDeployResult =
       /** Full force may pass this uncounted-census deferral once the candidate proves no daemon. */
       forceable?: true
       liveTerminals?: number
+      firstBlockingChatTitle?: string
     }
 
 export async function deployTopod(

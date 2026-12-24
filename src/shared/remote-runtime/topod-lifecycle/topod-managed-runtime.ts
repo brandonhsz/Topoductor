@@ -27,10 +27,13 @@ export type TopodManagedDeferral = {
   forceable?: boolean
   /** Counted live terminals Update anyway carries across; absent when uncounted. */
   liveTerminals?: number
+  firstBlockingChatTitle?: string
 }
 
-/** The one deferral Update anyway may pass: counted terminals the daemon carries across. */
+/** Counted terminals the daemon carries across. */
 export const TOPOD_UPDATE_TERMINALS_RUNNING_CODE = 'topod_update_terminals_running'
+/** The incumbent can hand back current chats but cannot pause new messages. */
+export const TOPOD_UPDATE_LEGACY_CHATS_CODE = 'topod_update_legacy_chats'
 
 /** Deferrals over a census no daemon answered; force passes them only once the candidate proves no daemon is running. */
 const TOPOD_UPDATE_UNCOUNTED_TERMINALS_CODES: ReadonlySet<string> = new Set([
@@ -38,13 +41,17 @@ const TOPOD_UPDATE_UNCOUNTED_TERMINALS_CODES: ReadonlySet<string> = new Set([
   'topod_update_daemon_protocol_unverifiable'
 ])
 
-/** Chats run inside the server, so a restart ends their turns; only a confirmed full force passes. */
+/** The host reported chats it could not safely carry through this restart. */
 export const TOPOD_UPDATE_CHATS_RUNNING_CODE = 'topod_update_chats_running'
 /** The server did not count its chats (older builds don't), so passing live terminals may end some. */
 export const TOPOD_UPDATE_CHATS_UNCOUNTED_CODE = 'topod_update_chats_uncounted'
 
 export function isTopodUpdateChatsDeferral(code: string): boolean {
-  return code === TOPOD_UPDATE_CHATS_RUNNING_CODE || code === TOPOD_UPDATE_CHATS_UNCOUNTED_CODE
+  return (
+    code === TOPOD_UPDATE_CHATS_RUNNING_CODE ||
+    code === TOPOD_UPDATE_CHATS_UNCOUNTED_CODE ||
+    code === TOPOD_UPDATE_LEGACY_CHATS_CODE
+  )
 }
 
 /** Forcing these may end terminals the server runs itself, so the user confirms that first. */
@@ -55,21 +62,59 @@ export function isTopodUncountedTerminalsDeferral(code: string): boolean {
 /** The confirmation an Update anyway needs after a deferred update, or null when force cannot pass it. */
 export function topodUpdateAnywayConfirmation(
   result: { outcome: string } | TopodManagedDeferral
-): 'counted' | 'uncounted' | null {
+): 'counted' | 'uncounted' | 'legacy-chats' | null {
   if (result.outcome !== 'deferred' || !('code' in result) || result.forceable !== true) {
     return null
   }
   if (result.code === TOPOD_UPDATE_TERMINALS_RUNNING_CODE) {
     return 'counted'
   }
+  if (result.code === TOPOD_UPDATE_LEGACY_CHATS_CODE) {
+    return 'legacy-chats'
+  }
   return isTopodUncountedTerminalsDeferral(result.code) ? 'uncounted' : null
 }
 
-/** Update anyway passes counted live-terminal deferrals, preserves version admission, and requires the confirmed incumbent build. */
+/** Update anyway is bound to the confirmed incumbent and preserves normal version checks. */
 export type TopodManagedPastLiveTerminals = {
   incumbentVersion: string | null
   /** The terminal count was unknown; the user accepted that terminals the server runs itself end. */
   uncounted?: true
+  /** Only a dedicated warning covers messages sent during a legacy chat handoff. */
+  legacyChatHandoff?: true
+}
+
+export function topodUpdateConsent(
+  incumbentVersion: string | null,
+  confirmation: NonNullable<ReturnType<typeof topodUpdateAnywayConfirmation>>
+): TopodManagedPastLiveTerminals {
+  switch (confirmation) {
+    case 'legacy-chats':
+      return { incumbentVersion, legacyChatHandoff: true }
+    case 'uncounted':
+      return { incumbentVersion, uncounted: true }
+    case 'counted':
+      return { incumbentVersion }
+  }
+}
+
+export function readTopodUpdateConsent(value: unknown): TopodManagedPastLiveTerminals | undefined {
+  if (!value || typeof value !== 'object' || !('incumbentVersion' in value)) {
+    return undefined
+  }
+  const { incumbentVersion } = value
+  const uncounted = 'uncounted' in value && value.uncounted === true
+  const legacy = 'legacyChatHandoff' in value && value.legacyChatHandoff === true
+  if (
+    (typeof incumbentVersion !== 'string' && incumbentVersion !== null) ||
+    (uncounted && legacy)
+  ) {
+    return undefined
+  }
+  return topodUpdateConsent(
+    incumbentVersion,
+    legacy ? 'legacy-chats' : uncounted ? 'uncounted' : 'counted'
+  )
 }
 
 export type TopodManagedDeployResult =
@@ -181,7 +226,12 @@ export type TopodManagedRuntimeStatus = {
   recovery:
     | {
         operation: 'activate'
-        phase: 'prepared' | 'incumbent-stopped' | 'snapshot-captured' | 'candidate-ready'
+        phase:
+          | 'prepared'
+          | 'stop-requested'
+          | 'incumbent-stopped'
+          | 'snapshot-captured'
+          | 'candidate-ready'
         version: string
         startedAt: string
       }

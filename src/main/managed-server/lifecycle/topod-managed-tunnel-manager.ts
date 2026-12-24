@@ -17,6 +17,7 @@ import {
 import type { TopodManagedServing } from './topod-managed-serving'
 import {
   activeTunnelMatches,
+  managedTunnelRelease,
   dropActiveTopodTunnel,
   managedTunnelStillPaired,
   recordActiveTopodTunnel,
@@ -145,7 +146,7 @@ export class TopodManagedTunnelManager {
       this.managerGeneration === managerGeneration &&
       this.ownershipGenerations.get(environmentId) === ownershipGeneration &&
       connection.getConnectGeneration() === transportGeneration
-    await this.close(environmentId)
+    await this.release.replace(environmentId)
     if (!stillCurrent()) {
       throw supersededTunnelError()
     }
@@ -175,18 +176,14 @@ export class TopodManagedTunnelManager {
     return forward.localPort
   }
 
-  async close(environmentId: string): Promise<void> {
-    this.ownershipGenerations.set(
-      environmentId,
-      (this.ownershipGenerations.get(environmentId) ?? 0) + 1
-    )
-    const active = this.active.get(environmentId)
-    if (!active) {
-      return
-    }
-    this.active.delete(environmentId)
-    await this.forwards.removeForwardAndWait(active.forwardId)
-  }
+  private readonly release = managedTunnelRelease(
+    this.active,
+    this.ownershipGenerations,
+    () => this.managerGeneration,
+    (id) => this.forwards.removeForwardAndWait(id)
+  )
+  readonly close = this.release.close
+  readonly captureClose = this.release.captureClose
 
   async closeTarget(targetId: string): Promise<void> {
     const environmentIds = new Set([...this.buildTargets.keys(), ...this.active.keys()])
@@ -211,6 +208,7 @@ export class TopodManagedTunnelManager {
     this.active.clear()
     this.inFlight.clear()
     this.ownershipGenerations.clear()
+    this.release.dispose()
     this.buildTargets.clear()
     this.resumeRecovery.dispose()
     this.forwards.dispose()
@@ -300,6 +298,7 @@ export class TopodManagedTunnelManager {
       throw supersededTunnelError()
     }
     recordActiveTopodTunnel(this.active, environment.id, forward, {
+      pairingRevision: environment.pairingRevision ?? environment.createdAt,
       connection,
       preferredPort: deployment.remotePort,
       sshTargetGeneration: deployment.sshTargetGeneration,

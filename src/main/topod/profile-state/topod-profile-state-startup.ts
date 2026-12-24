@@ -50,7 +50,8 @@ type TopodProfileStateStartup = {
 
 export async function createTopodProfileStateStartup(
   userDataPath: string,
-  onPersistenceSaveDelayChanged?: (delayed: boolean) => void
+  onPersistenceSaveDelayChanged?: (delayed: boolean) => void,
+  initializeHomeWorkspace = false
 ): Promise<TopodProfileStateStartup> {
   const wsl = desktopCoreWslStartup
   initTopoProfilePaths()
@@ -78,6 +79,7 @@ export async function createTopodProfileStateStartup(
     profileId: profile.profile.id,
     runtime: 'topod',
     storageAuthority: 'runtime',
+    initializeHomeWorkspace,
     writerIdleStopMs: topodProfileWriterIdleStopMs(),
     ...(onPersistenceSaveDelayChanged ? { onPersistenceSaveDelayChanged } : {})
   })

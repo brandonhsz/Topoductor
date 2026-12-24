@@ -6,7 +6,6 @@ import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runti
 import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   TOPOD_REMOTE_DIRNAME,
-  TOPOD_TARBALL_CORE_ARTIFACTS,
   topodCandidateAwaitsCommit,
   topodPendingActivationPath,
   parseTopodPendingActivationIntent
@@ -31,6 +30,11 @@ import { computeRemoteInstallDir } from '../../managed-server/install/remote-ver
 import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { downloadAndExtractTopodRelease } from './topod-release-archive'
+import {
+  installedTopodCoreArtifacts,
+  installedTopodRuntime,
+  topodReleaseRuntimeIdentity
+} from './topod-release-runtime'
 import type { LinuxServerArch, TopodReleaseTarget } from './topod-release-source'
 import { probeTopodRemoteStoreWritable } from './topod-remote-updater-eligibility'
 import { assertTopodTerminalRestartSafe } from './topod-terminal-restart-safety'
@@ -232,9 +236,9 @@ export async function stageAndPreflightTopodRelease(options: {
         `Downloaded archive version (${extracted.appVersion}) does not match requested release (${options.release.version}).`
       )
     }
-    if (extracted.runtime !== 'node') {
+    if (extracted.runtime !== installedTopodRuntime()) {
       throw new Error(
-        `Update ${options.release.version} cannot be applied automatically because that release uses an unsupported server runtime. Update this server manually.`
+        `Update ${options.release.version} cannot be applied automatically because that release uses a different server runtime. Update this server manually.`
       )
     }
     options.onPercent(92)
@@ -255,7 +259,7 @@ export async function stageAndPreflightTopodRelease(options: {
         bundledNodeExecutablePath: extracted.bundledNodeExecutablePath,
         expectedNodeSha256: extracted.nodeSha256,
         expectedNodeVersion: extracted.nodeVersion,
-        requiredArtifacts: TOPOD_TARBALL_CORE_ARTIFACTS,
+        requiredArtifacts: installedTopodCoreArtifacts(),
         skipExecutableChmod: true,
         signal
       },
@@ -269,7 +273,7 @@ export async function stageAndPreflightTopodRelease(options: {
       remoteInstallDir: remoteDir,
       probeDaemonsUnder: options.userDataPath,
       fullVersion: extracted.fullVersion,
-      expectedRuntimeIdentity: { runtime: 'node', runtimeVersion: extracted.nodeVersion },
+      expectedRuntimeIdentity: topodReleaseRuntimeIdentity(extracted),
       recordStartupQualification: true,
       signal
     })

@@ -9,6 +9,7 @@ import {
   type ManagedServerActions
 } from '../../../hosts/management/managed-server-actions-registry'
 import { defineMethod } from '../../core'
+import { readTopodUpdateConsent } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 
 // Only desktop main registers actions; report absence like an older host's method_not_found.
 function actions(): ManagedServerActions {
@@ -42,12 +43,7 @@ export const MANAGED_SERVER_METHODS = [
       return actions().update(
         selector,
         force === true,
-        pastLiveTerminals
-          ? {
-              incumbentVersion: pastLiveTerminals.incumbentVersion,
-              ...(pastLiveTerminals.uncounted ? { uncounted: true as const } : {})
-            }
-          : undefined,
+        readTopodUpdateConsent(pastLiveTerminals),
         endInProcessTerminals === true
       )
     }
