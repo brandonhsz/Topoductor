@@ -13375,11 +13375,6 @@
           "permissionsTitle": "ローカルアプリを使用するには、セットアップを完了してください。"
         },
         "WorkspaceDirectorySetting": {
-          "1a2b3c4d5e": "クライアントのデフォルト",
-          "2b3c4d5e6f": "適用先",
-          "3c4d5e6f7a": "クライアントのデフォルトを上書き",
-          "4d5e6f7a8b": "クライアントのデフォルトを継承",
-          "5e6f7a8b9c": "リセット",
           "6f7a8b9cad": "プロジェクトごとの場所には .topo/ワークツリーのような相対パス、共有フォルダーには絶対パスを使います。"
         },
         "ProviderHostScopeControl": {
@@ -27872,8 +27867,6 @@
       "unnamedAccount": "Claude アカウント",
       "systemDefaultNamed": "システムのデフォルト: {{value0}}",
       "systemDefaultIsSaved": "システムのデフォルトは {{value0}} としてサインインしており、これは保存済みのアカウントでもあります。以前のバージョンの Topo がそのログインをここにコピーした可能性があります。自分のログインでない場合は、システムのデフォルトを選択して claude /login を実行してください。",
-      "systemDefaultMissingSignIn": "{{value0}} の Claude サインインが見つかりません。",
-      "systemDefaultExpiredSignIn": "{{value0}} の Claude ログインは再サインインが必要です。",
       "systemDefaultIsSavedDismiss": "閉じる",
       "signInRequired": "このアカウントを使用するにはもう一度サインインしてください",
       "signInAgain": "もう一度サインイン",
@@ -27982,7 +27975,6 @@
     "remoteCodexAddFailed": "{{value0}} に Codex アカウントを追加できませんでした。",
     "selection": {
       "claudeRemoteWslDefaultUnavailable": "このホストの WSL レーンをシステムデフォルトに戻す操作は、まだここからは行えません。",
-      "claudeSwitchesHostOnly": "ホストのみ切り替えます。WSL は現在の Claude アカウントを維持します。",
       "claudeWslLanesNotReset": "WSL の Claude アカウントは、まだここからリセットできません。",
       "codexSystemDefaultIncludingWsl": "{{value0}} の Codex ログインを使用します（WSL を含む）。",
       "systemDefaultIncludingWsl": "{{value0}} · WSL を含む",

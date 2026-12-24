@@ -25179,8 +25179,9 @@
       },
       "topoAccount": {
         "server": {
-          "wslConnecting": "正在连接到 {{host}}…",
-          "wslNotConnected": "请在“设置 → 远程 Topo 服务器”中连接 {{host}}，以查看或登录其 Topo 账户。"
+          "sectionDescription": "{{host}} 运行时所用的 Topo 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
+          "unread": "无法读取 {{host}} 的 Topo 账户。请更新或重新连接 {{host}}",
+          "signInThere": "在 {{host}} 上运行 `topo auth login` 以登录"
         }
       },
       "hostScope": {
@@ -25258,13 +25259,6 @@
         "styleUnderline": "下划线",
         "styleDim": "变暗",
         "styleNone": "无"
-      },
-      "topoAccount": {
-        "server": {
-          "sectionDescription": "{{host}} 运行时所用的 Topo 账户，用于其 bots 的 Slack、GitHub、Linear 和 Webhook",
-          "unread": "无法读取 {{host}} 的 Topo 账户。请更新或重新连接 {{host}}",
-          "signInThere": "在 {{host}} 上运行 `topo auth login` 以登录"
-        }
       },
       "accounts": {
         "hostBadgeShowing": "正在显示来自 {{value0}} 的账户。",

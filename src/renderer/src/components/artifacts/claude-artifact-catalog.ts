@@ -8,6 +8,7 @@ import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host
 import { resolveTerminalTabTitle } from '../../../../shared/workspace-layout/tab-groups/tab-title-resolution'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import { includesComposedSearchText } from '../../../../shared/quick-open/quick-open-path-search'
 import { selectFolderWorkspaces } from '@/store/workspaces/catalog/workspace-record-fields'
 import type { Translate } from '@/i18n/use-translate'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
@@ -171,7 +172,8 @@ export function filterClaudeArtifactRows(
   return rows.filter(
     (row) =>
       (updatedSince === null || Date.parse(row.entry.record.updatedAt) >= updatedSince) &&
-      (activeQuery === null || claudeSearchHaystack(row, t).includes(activeQuery))
+      (activeQuery === null ||
+        includesComposedSearchText(claudeSearchHaystack(row, t), activeQuery))
   )
 }
 
