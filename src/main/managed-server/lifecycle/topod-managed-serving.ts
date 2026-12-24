@@ -3,6 +3,7 @@ import { endTopodLaunchBlockStreaksOn } from '../activation/topod-launch-blocked
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { topodBoundPort } from './topod-managed-bound-port'
+import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
 import { managedTopodSlot } from './topod-managed-runtime-context'
 import { resolveTopodRemoteContext } from '../install/topod-remote-context'
 import type { TopodHostTransport } from '../install/topod-host-transport'
@@ -153,6 +154,9 @@ async function wakeIfStopped(
         endTopodLaunchBlockStreaksOn(input.connection)
         return { state: 'serving' }
       }
+      if (await leaveSilentBunServer(managedTopodSlot(context, input.remotePort), label)) {
+        return await wakeIfStopped(input, onStarting)
+      }
       const detail = 'This host’s Topo server process is live but is not answering.'
       console.warn(`[ssh] The managed Topo server on ${label} is not answering: ${detail}`)
       return { state: 'unverifiable', detail }
@@ -163,6 +167,23 @@ async function wakeIfStopped(
   } catch (error) {
     console.warn(`[ssh] Could not start the managed Topo server on ${label}:`, error)
     return { state: 'unverifiable', detail: error instanceof Error ? error.message : String(error) }
+  }
+}
+
+async function leaveSilentBunServer(slot: TopodSlotOptions, label: string): Promise<boolean> {
+  try {
+    const { leaveFailedBunServer } = await import('./topod-bun-departure')
+    const left = await leaveFailedBunServer(slot, {
+      reason: 'It was running but stopped answering.',
+      silent: true
+    })
+    if (left) {
+      console.warn(`[ssh] The Bun server on ${label} stopped answering; running the Node server.`)
+    }
+    return left
+  } catch (error) {
+    console.warn(`[ssh] Could not move ${label} to its Node server:`, error)
+    return false
   }
 }
 

@@ -21,7 +21,7 @@ describe("the move driver's session focus port", () => {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the port reads only the session.
     const store = { getWorkspaceSession } as unknown as Store
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the port never reaches the runtime.
-    const deps = createWslMoveDriverDeps(store, {} as TopoRuntimeService, 'user')
+    const deps = createWslMoveDriverDeps(store, {} as TopoRuntimeService, 'user', 'move')
     expect(deps.sessionFocus()).toEqual({
       activeWorktreeId: 'repo-1::\\\\wsl.localhost\\Ubuntu\\home\\u\\p',
       activeWorkspaceKey: null,

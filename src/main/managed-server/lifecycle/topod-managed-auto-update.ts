@@ -12,6 +12,7 @@ import { findIncompleteManagedTopodMigration } from './topod-managed-migration-s
 import { TOPOD_ACTIVATION_FENCE_BUSY_CODE } from '../activation/topod-activation-fence-hold'
 import { resolveLinkedTopodContext } from './topod-managed-runtime-context'
 import { runManagedTopodUpdate } from './topod-runtime-maintenance'
+import { installedFormOfTopod } from './topod-bun-deploy'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'
 import type { TopodUpdateDeferCode } from '../activation/topod-update-plan'
 import { readLocalFullVersion } from '../install/remote-versioned-install'
@@ -58,7 +59,11 @@ export async function autoUpdateManagedTopodEnvironment(
       return { outcome: 'skipped', reason: 'migrating' }
     }
     const context = await resolveLinkedTopodContext(managed.environment, managed.deployment)
-    const candidateVersion = await bundledManagedTopodVersion(context.serverTarget)
+    const candidateVersion = await installedFormOfTopod(
+      context,
+      context.activationRecord,
+      await bundledManagedTopodVersion(context.serverTarget)
+    )
     const plan = planManagedTopodAutoUpdate({
       record: context.activationRecord,
       candidateVersion,

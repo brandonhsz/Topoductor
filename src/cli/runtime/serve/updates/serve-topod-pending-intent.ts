@@ -48,6 +48,17 @@ export function clearTopodUpdateFailureNotice(userDataPath: string): Promise<voi
   return rm(topodUpdateNoticePath(userDataPath), { force: true })
 }
 
+/** Asks for the same update again with the Node build, on behalf of the server that has already exited. */
+export async function writePendingTopodActivationIntent(
+  userDataPath: string,
+  intent: TopodPendingActivationIntent
+): Promise<void> {
+  const path = topodPendingActivationPath(userDataPath)
+  const tempPath = `${path}.${process.pid}.tmp`
+  await writeFile(tempPath, `${JSON.stringify(intent, null, 2)}\n`, { mode: 0o600 })
+  await rename(tempPath, path)
+}
+
 export function consumePendingTopodActivationIntent(userDataPath: string): Promise<void> {
   return rm(topodPendingActivationPath(userDataPath), { force: true })
 }

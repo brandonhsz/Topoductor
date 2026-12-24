@@ -21,6 +21,20 @@ import {
   holdBackgroundStopFence
 } from './wsl-topod-background-stop-fences'
 
+/**
+ * Provably final (unsupported distro, changed account, sealed refusals, a launch check that won't
+ * clear by itself); an unclassified `foreign` answer may be a restart, so it is retried.
+ */
+export function isFinalWslTopodFailure(error: unknown): boolean {
+  return (
+    topodLaunchBlockedCause(error)?.retry === false ||
+    error instanceof TopodHostUnsupportedError ||
+    error instanceof TopodManagedPairingRejectedError ||
+    (error instanceof TopodManagedIdentityError &&
+      (error.sealed || error.kind === 'replaced-server'))
+  )
+}
+
 export type WslTopodRecoveryReason = 'topod-exited' | 'distro-restarted' | 'distro-stopped'
 
 export type WslTopodRecoveryContext = {
@@ -114,15 +128,7 @@ export async function recoverWslTopod(
       if (!context.current()) {
         return null
       }
-      // Provably final (unsupported distro, changed account, sealed refusals, a launch check that
-      // won't clear by itself); an unclassified `foreign` answer may be a restart, so it backs off.
-      if (
-        topodLaunchBlockedCause(error)?.retry === false ||
-        error instanceof TopodHostUnsupportedError ||
-        error instanceof TopodManagedPairingRejectedError ||
-        (error instanceof TopodManagedIdentityError &&
-          (error.sealed || error.kind === 'replaced-server'))
-      ) {
+      if (isFinalWslTopodFailure(error)) {
         // A deferred update keeps its Update/Force hints.
         context.publish({ ...wslConnectFailureStatus(error), terminals })
         return null

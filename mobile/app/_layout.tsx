@@ -33,6 +33,8 @@ import {
 } from '../src/notifications/foreground-delivery/push-receive'
 import { startPushTokenSync } from '../src/notifications/push-registration'
 import { ensureDesktopNotificationChannel } from '../src/notifications/foreground-delivery/desktop-notification-channel'
+import { LaunchPlaceRestore } from '../src/navigation/restore/LaunchPlaceRestore'
+import { LAUNCH_PLACE_KEY, launchPlaceReady } from '../src/navigation/restore/launch-place-session'
 import { usePairingLinks } from '../src/navigation/use-pairing-links'
 import { readWorkspaceRouteExecutionHost } from '../src/navigation/route-param-reader'
 import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-intent'
@@ -71,14 +73,16 @@ SplashScreen.preventAutoHideAsync()
 // Batch splash-blocking appearance and UI language reads into one AsyncStorage.multiGet query.
 const bootPreferences = multiGetAsyncStorage([
   APPEARANCE_STORAGE_KEY,
-  UI_LANGUAGE_STORAGE_KEY
-]).catch((): readonly (string | null)[] => [null, null])
+  UI_LANGUAGE_STORAGE_KEY,
+  LAUNCH_PLACE_KEY
+]).catch((): readonly (string | null)[] => [])
 // Apply the phone's scheme before the first render; the saved choice lands under the splash.
 const appearanceReady = startMobileAppearance(
   bootPreferences.then(([appearance = null]) => appearance)
 )
 // Likewise the UI language: the saved choice and its catalog load under the splash.
 const languageReady = startMobileUiLanguage(bootPreferences.then(([, language = null]) => language))
+const storedLaunchPlace = bootPreferences.then(([, , place = null]) => place)
 
 // Create topo-desktop channel at boot: background FCM can arrive before socket subscription, and Android drops unknown-channel pushes.
 void ensureDesktopNotificationChannel().catch(() => {})
@@ -254,8 +258,8 @@ function RootLayout() {
       return
     }
     splashHiddenRef.current = true
-    await Promise.all([appearanceReady, languageReady])
-    // Let the language switch commit before revealing the first frame.
+    await Promise.all([appearanceReady, languageReady, launchPlaceReady()])
+    // Let the language switch and the reopened screen commit before revealing the first frame.
     await new Promise((resolve) => requestAnimationFrame(resolve))
     // Kick off native splash-hide immediately so a startDeviceStore() error can never leave the splash stuck.
     const splashHide = SplashScreen.hideAsync().catch(() => {})
@@ -272,6 +276,7 @@ function RootLayout() {
       <TopoQueryProvider>
         <NotificationViewingTracker />
         <TopoAccountDeviceLinker />
+        <LaunchPlaceRestore stored={storedLaunchPlace} />
         <View style={styles.root} onLayout={onNavigatorLayout}>
           <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />
           <NativeScreenErrorBoundary>

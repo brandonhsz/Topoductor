@@ -1,4 +1,5 @@
 import { execFileSync } from 'node:child_process'
+import { gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 import { randomBytes } from 'node:crypto'
 import type * as NodeFs from 'node:fs'
 import type * as NodeFsPromises from 'node:fs/promises'
@@ -15,7 +16,7 @@ import { runtimeStoreInventoryCommand } from '../../managed-server/install/remot
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { streamAndHashDownload } from './topod-release-stream'
 import { createTopodRemoteUpdaterController } from './topod-remote-updater'
-import { gcStandaloneTopodSlots } from './topod-remote-updater-staging'
+
 import { extractVerifiedTopodTar } from './topod-release-tar'
 
 const compressedReads: number[] = []

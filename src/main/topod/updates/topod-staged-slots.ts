@@ -2,21 +2,25 @@ import { createLocalTopodHostTransport } from '../../managed-server/install/topo
 import { TOPOD_INSTALL_MODEL } from '../../managed-server/install/remote-install-model'
 import { isRemoteInstallComplete } from '../../managed-server/install/remote-versioned-install'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { installedTopodCoreArtifacts } from './topod-release-runtime'
+import { installedTopodRuntime, topodCoreArtifacts } from './topod-release-runtime'
 
 /** Whether a staged slot still holds every artifact; a host stop ends the probe's process group. */
-export function probeTopodSlotComplete(
+export async function probeTopodSlotComplete(
   remoteDir: string,
   host: RemoteHostPlatform,
   signal: AbortSignal
 ): Promise<boolean> {
-  return isRemoteInstallComplete(
-    createLocalTopodHostTransport({ signal }),
-    { ...TOPOD_INSTALL_MODEL, requiredArtifacts: () => [...installedTopodCoreArtifacts()] },
-    remoteDir,
-    host,
-    { signal }
-  )
+  const holds = (runtime: Parameters<typeof topodCoreArtifacts>[0]): Promise<boolean> =>
+    isRemoteInstallComplete(
+      createLocalTopodHostTransport({ signal }),
+      { ...TOPOD_INSTALL_MODEL, requiredArtifacts: () => [...topodCoreArtifacts(runtime)] },
+      remoteDir,
+      host,
+      { signal }
+    )
+  const installed = installedTopodRuntime()
+  // A Bun server may have staged the release's Node build instead of its own kind.
+  return (await holds(installed)) || (installed === 'standalone-bun' && (await holds('node')))
 }
 
 /** Single owned collector: coalesces follow-up sweeps, pauses while staging, and stops only on host shutdown. */

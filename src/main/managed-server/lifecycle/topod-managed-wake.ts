@@ -78,11 +78,9 @@ export function wakeExpectedTopodUnderOneFence(
     if (interruptedWakes.has(host)) {
       return { outcome: 'fenced' }
     }
-    // Record ownership before acquisition, as the wake does: a dropped reply leaves a fence only it can reclaim.
-    const token = randomUUID()
-    interruptedWakes.set(host, token)
-    const result = await withTopodActivationLock(
+    return underReclaimableFence(
       options,
+      host,
       async (): Promise<TopodManagedWake | { outcome: 'replan' }> => {
         if ((await readTopodActivationRecord(options)).active !== expectActive) {
           return { outcome: 'replan' }
@@ -94,14 +92,50 @@ export function wakeExpectedTopodUnderOneFence(
         const identity = await resolveTopodSlotIdentity(options, expectActive)
         return { outcome: 'started', readiness: await ensureTopodSlotServing(options, identity) }
       },
-      (): TopodManagedWake => ({ outcome: 'fenced' }),
-      token
+      (): TopodManagedWake => ({ outcome: 'fenced' })
     )
-    if (interruptedWakes.get(host) === token) {
-      interruptedWakes.delete(host)
-    }
-    return result
   })
+}
+
+/** Host-state work between wakes. A dropped link leaves its fence behind, so the next run or wake can reclaim it. */
+export function withReclaimableTopodFence<T>(
+  options: TopodSlotOptions,
+  run: () => Promise<T>,
+  held: () => T
+): Promise<T> {
+  return serializedWake(options, async (host) => {
+    if (interruptedWakes.has(host) && (await interruptedRunSettled(options))) {
+      await releaseOwnInterruptedWakeFence(options, host)
+    }
+    // Still ours but unresolved: a new token here would lose the only claim to that fence.
+    if (interruptedWakes.has(host)) {
+      return held()
+    }
+    return underReclaimableFence(options, host, run, held)
+  })
+}
+
+async function underReclaimableFence<T>(
+  options: TopodSlotOptions,
+  host: string,
+  run: () => Promise<T>,
+  held: () => T
+): Promise<T> {
+  // Record ownership before acquisition: dropped replies can leave fences only this token can reclaim.
+  const token = randomUUID()
+  interruptedWakes.set(host, token)
+  const result = await withTopodActivationLock(options, run, held, token)
+  if (interruptedWakes.get(host) === token) {
+    interruptedWakes.delete(host)
+  }
+  return result
+}
+
+/** An unverifiable slot may still be mid-launch under the dropped fence. */
+async function interruptedRunSettled(options: TopodSlotOptions): Promise<boolean> {
+  const { active } = await readTopodActivationRecord(options)
+  const liveness = active ? await slotLiveness(options, topodSlotDir(options, active)) : null
+  return liveness === null || liveness === 'LIVE' || topodLivenessProvenExited(liveness)
 }
 
 /**
@@ -170,11 +204,9 @@ async function wakeAfterPrior(
       return recovered
     }
   }
-  // Record ownership before acquisition: dropped replies can leave fences only this token can reclaim.
-  const token = randomUUID()
-  interruptedWakes.set(host, token)
-  const result = await withTopodActivationLock(
+  return underReclaimableFence(
     options,
+    host,
     async (): Promise<TopodManagedGatedWake> => {
       // Other clients may change the active slot; reread under the fence.
       const active = (await readTopodActivationRecord(options)).active
@@ -188,13 +220,8 @@ async function wakeAfterPrior(
       onStarting()
       return { outcome: 'started', readiness: await ensureTopodSlotServing(options, identity) }
     },
-    (): TopodManagedWake => ({ outcome: 'fenced' }),
-    token
+    (): TopodManagedWake => ({ outcome: 'fenced' })
   )
-  if (interruptedWakes.get(host) === token) {
-    interruptedWakes.delete(host)
-  }
-  return result
 }
 
 /** Recover abandoned journals under stale, previous-boot or proven-exited fences; busy runs retain ownership. */

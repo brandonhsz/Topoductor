@@ -24,10 +24,8 @@ import {
 import type { TopodShutdownTrigger } from '../host-lifecycle/topod-lifecycle'
 import type { downloadAndExtractTopodRelease } from './topod-release-archive'
 import type { LinuxServerArch, resolveTopodReleaseTarget } from './topod-release-source'
-import type {
-  gcStandaloneTopodSlots,
-  stageAndPreflightTopodRelease
-} from './topod-remote-updater-staging'
+import type { stageAndPreflightTopodRelease } from './topod-remote-updater-staging'
+import type { gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import { setRemoteServerUpdaterUnavailable } from '../../runtime/hosts/management/remote-server-updater'
 import { TOPOD_ACTIVATION_FILENAME } from '../../managed-server/activation/topod-activation-record'

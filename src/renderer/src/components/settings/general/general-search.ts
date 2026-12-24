@@ -1,5 +1,6 @@
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
 import { getGeneralConfirmationSearchEntries } from './general-confirmations-search'
+import { getSettingsFileSearchEntry } from './settings-file-search'
 import { getGeneralSubPageTitle } from './general-sub-pages'
 import { GENERAL_SETTING_ANCHORS, generalSetting } from './general-setting-anchors'
 import type { SettingsSearchEntry } from '../search/settings-search'
@@ -228,6 +229,7 @@ type GeneralPaneSearchOptions = GeneralUpdateSearchOptions & {
   /** Fan control exists only in the macOS desktop app; elsewhere its row renders nothing. */
   includeFans?: boolean
   includeDefaultWorktreeHost?: boolean
+  includeSettingsFile?: boolean
 }
 
 export function getGeneralPaneSearchEntries(
@@ -245,6 +247,9 @@ export function getGeneralPaneSearchEntries(
     ...getGeneralEditorSearchEntries(),
     ...getGeneralCliSearchEntries(),
     ...(options.includeFans === false ? [] : getGeneralFanSearchEntries()),
+    ...(options.includeSettingsFile && !isWebClientLocation()
+      ? [getSettingsFileSearchEntry()]
+      : []),
     ...getGeneralUpdateSearchEntries(options),
     ...getGeneralSupportSearchEntries()
   ]

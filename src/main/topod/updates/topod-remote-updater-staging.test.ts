@@ -42,10 +42,8 @@ import type { TopodHostTransport } from '../../managed-server/install/topod-host
 import { createLocalTopodHostTransport } from '../../managed-server/install/topod-local-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import type { ExtractedTopodRelease } from './topod-release-archive'
-import {
-  gcStandaloneTopodSlots,
-  stageAndPreflightTopodRelease
-} from './topod-remote-updater-staging'
+import { stageAndPreflightTopodRelease } from './topod-remote-updater-staging'
+import { gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 import { untilAborted } from './topod-terminal-restart-safety'
 
 const host = getRemoteHostPlatform('linux-x64')

@@ -15,7 +15,7 @@ import {
 import type {
   ResolvedActiveTopodSlot,
   SupervisedTopodBootBlocked
-} from './serve-topod-slot-selection'
+} from './serve-topod-slot-resolution'
 
 function canonicalPath(filePath: string): string {
   try {

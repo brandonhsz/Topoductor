@@ -21,6 +21,11 @@ export {
   readTopodActivationRecordStrict,
   writeTopodActivationRecord
 } from './activation/topod-activation-record-store'
+export {
+  moveTopodRecordToNode,
+  noteTopodBunFailure,
+  readTopodRuntimeFallbackState
+} from './activation/topod-runtime-fallback-store'
 export { recoverInterruptedTopodActivation } from './activation/topod-activation-recovery'
 export { writeTopodActivationTransaction } from './activation/topod-activation-transaction-store'
 export {
@@ -35,6 +40,7 @@ export {
   TOPOD_HELD_FENCE_TOKENS_FILE_NAME
 } from './activation/topod-held-fence-tokens'
 export { topodSnapshotPath, recoverTopodIncumbent } from './activation/topod-incumbent-recovery'
+export { TOPOD_EXIT_CONFIGURATION } from '../topod/serve-startup/topod-configuration-exit'
 export { TOPOD_SHUTDOWN_DEADLINE_MS } from '../topod/host-lifecycle/managed-stop/topod-stop-deadlines'
 export { resolveTopodSlotIdentity } from './activation/topod-recovery-slot'
 export { rollBackUnchangedTopodActivation } from './activation/topod-unchanged-state-rollback'

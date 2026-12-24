@@ -4,49 +4,34 @@ import {
   compareAppVersions,
   isValidAppVersion
 } from '../../../../shared/app-lifecycle/identity/app-version'
-import type { ServeRuntimeSelection } from '../../../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
 import {
   TOPOD_STANDALONE_TARBALL_CORE_ARTIFACTS,
   TOPOD_TARBALL_CORE_ARTIFACTS
 } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodActivationRecord } from '../../../../main/managed-server/activation/topod-activation-record'
-import type { TopodHostTransport } from '../../../../main/managed-server/install/topod-host-transport'
 import {
-  computeRemoteInstallDir,
   createLocalTopodHostTransport,
   getRemoteHostPlatform,
-  isRemoteInstallComplete,
-  TOPOD_INSTALL_MODEL,
   readTopodActivationRecordStrict,
   readRemoteTopodBuildHash,
   recoverInterruptedTopodActivation,
   rollBackUnchangedTopodActivation
 } from '../../../../main/managed-server/topod-serve-update-runtime'
-import type { RemoteHostPlatform } from '../../../../main/ssh/remote-host/ssh-remote-platform'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { isFile, resolveTopodSlotRuntime } from './serve-topod-pinned-runtime'
+import { chooseSupervisedTopodRuntime } from './serve-topod-runtime-choice'
+import {
+  resolveSupervisedTopodSlot,
+  type ResolvedActiveTopodSlot,
+  type SupervisedTopodBootBlocked,
+  type SupervisedTopodBootOptions
+} from './serve-topod-slot-resolution'
 import { readBootBase, type SupervisedTopodBase } from './serve-topod-supervised-base'
 import {
   rememberSupervisorFenceTokens,
   supervisedTopodRecoveryOptions,
   supervisedTopodSlotOptions
 } from './serve-topod-recovery-options'
-
-export type ResolvedActiveTopodSlot = Extract<ServeRuntimeSelection, { kind: 'topod' }> & {
-  slotDir: string
-  nodeSha256: string | null
-  appVersion: string
-}
-
-export type SupervisedTopodBootBlocked = {
-  kind: 'blocked'
-  code: string
-  /** The slot the record names as active, when one could be read. */
-  slot: string | null
-  /** Another run or a later attempt may clear it; otherwise an operator must. */
-  retry: boolean
-  diagnostic: string
-}
 
 export type SupervisedTopodBoot =
   | {
@@ -58,53 +43,13 @@ export type SupervisedTopodBoot =
         | 'newer-base'
         | 'rolled-back'
     }
-  | { kind: 'active'; slot: ResolvedActiveTopodSlot }
+  | {
+      kind: 'active'
+      slot: ResolvedActiveTopodSlot
+      /** The Node slot of the same version, which supervises a Bun server so its faults cannot stop both. */
+      supervisor?: ResolvedActiveTopodSlot
+    }
   | SupervisedTopodBootBlocked
-
-type BootOptions = {
-  appRoot: string
-  userDataPath: string
-  conn: TopodHostTransport
-  host: RemoteHostPlatform
-  log?: (line: string) => void
-}
-
-/** Null names what is missing through `onMissing`; a slot is usable only with its executable runtime. */
-async function resolveSlot(
-  options: BootOptions,
-  version: string,
-  appVersion: string,
-  onMissing: (what: string) => void
-): Promise<ResolvedActiveTopodSlot | null> {
-  const slotDir = computeRemoteInstallDir(TOPOD_INSTALL_MODEL, options.userDataPath, version)
-  const resolved = await resolveTopodSlotRuntime(options, slotDir)
-  if (!resolved) {
-    onMissing('its runtime executable')
-    return null
-  }
-  const required = resolved.isStandalone
-    ? TOPOD_STANDALONE_TARBALL_CORE_ARTIFACTS
-    : TOPOD_TARBALL_CORE_ARTIFACTS
-  const complete = await isRemoteInstallComplete(
-    options.conn,
-    { ...TOPOD_INSTALL_MODEL, requiredArtifacts: () => [...required] },
-    slotDir,
-    options.host
-  )
-  if (!complete) {
-    onMissing('a required slot file')
-    return null
-  }
-  return {
-    kind: 'topod',
-    runtime: resolved.runtime,
-    entry: resolved.entry,
-    version,
-    slotDir,
-    nodeSha256: resolved.nodeSha256,
-    appVersion
-  }
-}
 
 function compareActiveToBase(
   base: SupervisedTopodBase | null,
@@ -127,7 +72,7 @@ export function baseOutranksActiveSlot(
 
 /** Reconciles a journal or fence before anything reads the record; only an undo to the base hashes it. */
 async function recoverInterruptedActivation(
-  options: BootOptions,
+  options: SupervisedTopodBootOptions,
   base: SupervisedTopodBase
 ): Promise<SupervisedTopodBootBlocked | null> {
   const recovery = await recoverInterruptedTopodActivation({
@@ -163,7 +108,7 @@ async function recoverInterruptedActivation(
 }
 
 async function rollBackUnusableSlot(
-  options: BootOptions,
+  options: SupervisedTopodBootOptions,
   base: SupervisedTopodBase,
   record: TopodActivationRecord,
   missing: string
@@ -175,7 +120,7 @@ async function rollBackUnusableSlot(
     provePredecessor: async (current) => {
       if (current.previous) {
         let lacks = ''
-        predecessor = await resolveSlot(
+        predecessor = await resolveSupervisedTopodSlot(
           options,
           current.previous,
           current.previousAppVersion ?? base.appVersion,
@@ -239,7 +184,7 @@ async function rollBackUnusableSlot(
 }
 
 export async function selectSupervisedTopodBoot(
-  options: BootOptions
+  options: SupervisedTopodBootOptions
 ): Promise<SupervisedTopodBoot> {
   rememberSupervisorFenceTokens(options.userDataPath)
   const base = await readBootBase(options.appRoot, options.userDataPath)
@@ -277,12 +222,20 @@ export async function selectSupervisedTopodBoot(
     return { kind: 'base', reason: 'newer-base' }
   }
   let missing = ''
-  const slot = await resolveSlot(
+  const appVersion = record.activeAppVersion ?? base.appVersion
+  let slot = await resolveSupervisedTopodSlot(
     options,
     record.active,
-    record.activeAppVersion ?? base.appVersion,
+    appVersion,
     (w) => (missing = w)
   )
+  // A working Node slot has no other runtime to weigh.
+  const paired = slot?.nodeSha256
+    ? null
+    : await chooseSupervisedTopodRuntime(options, record.active, appVersion, slot ? null : missing)
+  if (paired?.kind === 'node') {
+    slot = paired.slot
+  }
   if (!slot) {
     return rollBackUnusableSlot(options, base, record, missing)
   }
@@ -291,7 +244,7 @@ export async function selectSupervisedTopodBoot(
       `[serve] Active slot ${record.activeAppVersion} (${record.active}) outranks older base tarball ${base.appVersion}; booting the active slot.`
     )
   }
-  return { kind: 'active', slot }
+  return { kind: 'active', slot, ...(paired?.kind === 'bun' ? { supervisor: paired.node } : {}) }
 }
 
 /** Updates are supervised on Linux x64/arm64 only; everything else boots as it always has. */

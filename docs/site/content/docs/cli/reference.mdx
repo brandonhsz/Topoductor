@@ -346,17 +346,19 @@ Paths are relative to the selected worktree; a leading `./` resolves from the cu
 
 ## Built-in browser
 
-Browser commands control Topo's embedded browser tab for the selected worktree. They do not control Chrome, Safari, or the Topo desktop UI. A chat agent's untargeted commands use its chat workspace when Topo can resolve it, even if the agent runs outside that folder. If the workspace cannot be resolved, pass `--worktree` or run from the intended workspace folder; commands acting on an existing page can instead use `--page` with an ID from `topo tab list --json`.
+Browser commands control Topo's embedded browser tab for the selected worktree. They do not control Chrome, Safari, or the Topo desktop UI. A chat agent's untargeted commands use its chat workspace when Topo can resolve it, even if the agent runs outside that folder. If the workspace cannot be resolved, pass `--worktree` or run from the intended workspace folder; commands acting on an existing page can instead use `--page` with an ID from `topo browser tab list --json`.
+
+If your Topo version reports `topo browser goto` as an unknown command, update Topo, or leave out `browser`.
 
 Use a snapshot -> act -> snapshot loop:
 
 ```bash
-topo goto --url http://localhost:3000 --worktree active --json
-topo snapshot --worktree active --json
-topo click --element @e3 --worktree active --json
-topo fill --element @e1 --value "user@example.com" --worktree active --json
-topo wait --text "Welcome" --worktree active --json
-topo screenshot --worktree active --json
+topo browser goto --url http://localhost:3000 --worktree active --json
+topo browser snapshot --worktree active --json
+topo browser click --element @e3 --worktree active --json
+topo browser fill --element @e1 --value "user@example.com" --worktree active --json
+topo browser wait --text "Welcome" --worktree active --json
+topo browser screenshot --worktree active --json
 ```
 
 Refs such as `@e3` come from `snapshot`. Re-snapshot after navigation, tab switches, clicks that change the page, and any stale-ref error. For supported page actions, add `--expect-url <absolute-url>` to refuse the action if the page has moved to another URL. The comparison includes the path, query, fragment, and trailing slash. This is a URL precondition, not a lock or proof of page identity; it does not check iframe content. Older hosts that cannot enforce it refuse the flag.
@@ -366,23 +368,23 @@ Refs such as `@e3` come from `snapshot`. Re-snapshot after navigation, tab switc
 Tab and capture commands:
 
 ```bash
-topo tab list --worktree active --json
-topo tab create --url http://localhost:3000 --worktree active --json
-topo tab switch --index 1 --worktree active --json
-topo capture start --worktree active --json
-topo console --limit 50 --worktree active --json
-topo network --limit 50 --worktree active --json
-topo full-screenshot --worktree active --json
-topo pdf --worktree active --json
+topo browser tab list --worktree active --json
+topo browser tab create --url http://localhost:3000 --worktree active --json
+topo browser tab switch --index 1 --worktree active --json
+topo browser capture start --worktree active --json
+topo browser console --limit 50 --worktree active --json
+topo browser network --limit 50 --worktree active --json
+topo browser full-screenshot --worktree active --json
+topo browser pdf --worktree active --json
 ```
 
-Use `topo exec --command "<agent-browser command>" --json` only for browser actions that do not have a typed Topo command yet. Inside double quotes, `\"` is a literal quote, so put a value ending in a backslash in single quotes (for example, `'C:\my files\'`), double a trailing backslash before a closing double quote on desktop (`\\"`), or use a typed command such as `topo fill`.
+Use `topo browser exec --command "<agent-browser command>" --json` only for browser actions that do not have a typed Topo command yet. Inside double quotes, `\"` is a literal quote, so put a value ending in a backslash in single quotes (for example, `'C:\my files\'`), double a trailing backslash before a closing double quote on desktop (`\\"`), or use a typed command such as `topo browser fill`.
 
 Browser device emulation:
 
 ```bash
-topo set device --name "iPhone 12" --worktree active --json
-topo screenshot --worktree active --json
+topo browser set device --name "iPhone 12" --worktree active --json
+topo browser screenshot --worktree active --json
 ```
 
 ## Desktop computer use

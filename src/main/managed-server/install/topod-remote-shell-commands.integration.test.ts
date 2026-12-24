@@ -32,7 +32,7 @@ import {
 } from './remote-install-gc-listing-command'
 import { TOPOD_INSTALL_MODEL } from './remote-install-model'
 import { posixCurrentBootIdentityAssignment } from './remote-install-lock-boot-identity'
-import { TOPOD_MACHINE_BOOT_COMMAND } from '../lifecycle/topod-managed-crash-loop'
+import { TOPOD_MACHINE_BOOT_COMMAND } from '../lifecycle/topod-machine-boot'
 import { remoteTopodBuildHashCommand } from './topod-remote-build-hash'
 import { TOPOD_LAUNCHER_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { TOPOD_BUILD_HASH_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-build-identity'

@@ -168,6 +168,31 @@ export async function stopTopodSlot(
   )
 }
 
+/** Kills a Bun server that outlasts its stop, once the host shows the PID still runs this slot; never a Node one. */
+export async function stopTopodSlotKillingStuckBun(
+  options: TopodSlotOptions,
+  remoteDir: string,
+  expectedPid: number | undefined
+): Promise<TopodStopOutcome> {
+  const stopped = await stopTopodSlot(options, remoteDir, true, expectedPid)
+  if (stopped !== 'still-running' || expectedPid === undefined || options.host.os !== 'linux') {
+    return stopped
+  }
+  // Its own command: one that waited out the stop first could reach the exec timeout.
+  return parseTopodStopOutcome(
+    await execTopodRemote(
+      options,
+      stopTopodCommand(options.host, remoteDir, {
+        waitSeconds: 0,
+        justLaunched: true,
+        expectedPid,
+        nodePath: options.nodePath,
+        killBunAfterWait: true
+      })
+    )
+  )
+}
+
 type TopodSlotQuiescence = 'exited' | 'other-slot-serving'
 
 /** Prove candidate exit before replacing state and rule out another running slot, unless it already serves. Missing PID files prove nothing: SSH may drop after nohup but before $! is recorded, so inspect data-root ownership. */
@@ -239,12 +264,18 @@ export async function slotProvenStopped(
   options: TopodSlotOptions,
   remoteDir: string,
   /** Slots whose runtime may read the owner records when this slot's own runtime is what broke. */
-  fallbackRuntimeDirs: readonly string[] = []
+  fallbackRuntimeDirs: readonly string[] = [],
+  ownRuntimeAnswers = true
 ): Promise<boolean> {
   if (!topodLivenessProvenExited(await slotLiveness(options, remoteDir))) {
     return false
   }
-  return dataRootOwnersClear(options, [remoteDir, ...fallbackRuntimeDirs])
+  return dataRootOwnersClear(
+    options,
+    ownRuntimeAnswers || fallbackRuntimeDirs.length === 0
+      ? [remoteDir, ...fallbackRuntimeDirs]
+      : fallbackRuntimeDirs
+  )
 }
 
 async function dataRootOwnersClear(

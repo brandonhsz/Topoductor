@@ -26,7 +26,6 @@ import { recoverInterruptedTopodActivation } from '../activation/topod-activatio
 import { wakeAlreadyActiveTopod } from './topod-already-active-wake'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { resolveTopodRemoteContext, type TopodRemoteContext } from '../install/topod-remote-context'
-import { deployTopod } from '../install/topod-remote-deploy'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
 import {
   adoptRunningTopodVersion,
@@ -35,6 +34,7 @@ import {
 import { readLocalFullVersion } from '../install/remote-versioned-install'
 
 import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/topod-installed-activation'
+import { deployTopodForHost } from './topod-bun-deploy'
 import { pruneManagedTopodVersions } from './topod-managed-version-gc'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
 import { resolveTopodMigrationFence } from '../../ssh/migration-source/topod-migration-source-fence'
@@ -199,7 +199,7 @@ async function deployHeldTopod(
   args: { force?: boolean; signal?: AbortSignal }
 ): Promise<DeployedTopod | TopodManagedDeferral> {
   const appVersion = getAppEnvironment().getVersion()
-  const deployResult = await deployTopod({
+  const { result: deployResult, localTopodDir: deployedDir } = await deployTopodForHost({
     ...slot,
     localTopodDir,
     target: context.serverTarget,
@@ -225,7 +225,7 @@ async function deployHeldTopod(
     await wakeAlreadyActiveTopod(slot)
   }
   const reprobe = () =>
-    probeManagedTopodReadiness(context, localTopodDir, deployResult.fullVersion, args.signal)
+    probeManagedTopodReadiness(context, deployedDir, deployResult.fullVersion, args.signal)
   const readiness = await reprobe()
   await pruneManagedTopodVersions({
     slot,

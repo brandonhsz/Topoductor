@@ -34,7 +34,12 @@ type TopodServerTarballIdentity = { appVersion: string; topodVersion: string; ta
 
 export type TopodServerTarballManifest =
   | (TopodServerTarballIdentity & { runtime: 'node'; nodeVersion: string })
-  | (TopodServerTarballIdentity & { runtime: 'standalone-bun' })
+  | (TopodServerTarballIdentity & {
+      runtime: 'standalone-bun'
+      /** The Bun version compiled in, and the Node build of the same release packed beside it. */
+      bunVersion?: string
+      fallback?: { topodVersion: string; nodeVersion: string }
+    })
 
 export type TopodPendingActivationIntent = {
   schemaVersion: 1
@@ -87,9 +92,22 @@ export function parseTopodServerTarballManifest(raw: string): TopodServerTarball
   if (runtime === undefined && nodeVersion) {
     return { runtime: 'node', appVersion, topodVersion, target, nodeVersion }
   }
-  return runtime === 'standalone-bun' && nodeVersion === undefined
-    ? { runtime, appVersion, topodVersion, target }
-    : null
+  if (runtime !== 'standalone-bun' || nodeVersion !== undefined) {
+    return null
+  }
+  const bunVersion = fields.get('bun')
+  const fallbackTopod = fields.get('fallback-topod')
+  const fallbackNode = fields.get('fallback-node')
+  return {
+    runtime,
+    appVersion,
+    topodVersion,
+    target,
+    ...(bunVersion ? { bunVersion } : {}),
+    ...(fallbackTopod && fallbackNode
+      ? { fallback: { topodVersion: fallbackTopod, nodeVersion: fallbackNode } }
+      : {})
+  }
 }
 
 function parseRecord(raw: string): Map<string, unknown> | null {

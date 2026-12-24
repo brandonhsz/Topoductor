@@ -9,19 +9,23 @@ import {
   createLocalTopodHostTransport,
   getRemoteHostPlatform
 } from '../../../../main/managed-server/topod-serve-update-runtime'
+import type { TopodBunFailure } from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import { redactingSpawn, shouldRedactSupervisedStdout } from '../startup/serve-pairing-redaction'
 import { serveSignalExitError } from '../startup/serve-signal-exit-diagnostic'
 import { supervisedStopSignal } from '../supervision/serve-supervised-stop'
 import { standbyDelayMs } from '../supervision/serve-supervisor-brake'
-import { executeSupervisedTopodCutover, type RunningTopodCandidate } from './serve-topod-activation'
+import { executeSupervisedTopodCutover } from './serve-topod-activation'
+import type { RunningTopodCandidate } from './serve-topod-cutover-result'
 import { stopServeChildAndWait } from './serve-topod-candidate-launch'
+import { trackSupervisedBunFailures } from './serve-topod-bun-failures'
+import { bunServerFailure, watchBunServerAnswers } from './serve-topod-bun-watch'
 import type { ServeChildExit } from './serve-topod-pending-intent'
 import { reexecSupervisorIntoSlot } from './serve-topod-slot-reexec'
-import {
-  selectSupervisedTopodBoot,
-  type ResolvedActiveTopodSlot,
-  type SupervisedTopodBootBlocked
-} from './serve-topod-slot-selection'
+import type {
+  ResolvedActiveTopodSlot,
+  SupervisedTopodBootBlocked
+} from './serve-topod-slot-resolution'
+import { selectSupervisedTopodBoot } from './serve-topod-slot-selection'
 import { readSupervisedTopodBase } from './serve-topod-supervised-base'
 import { superviseForegroundServe } from './serve-update-supervisor'
 
@@ -66,6 +70,7 @@ export function createSupervisedTopodUpdate(
   let outcome: SupervisedTopodOutcome = 'none'
   let adopt: RunningTopodCandidate | null = null
   let blockedAttempt = 0
+  const bunFailures = trackSupervisedBunFailures({ userDataPath, conn, host, log })
 
   const pause = (ms: number, until: AbortSignal): Promise<void> =>
     new Promise((resolvePause) => {
@@ -96,6 +101,13 @@ export function createSupervisedTopodUpdate(
         outcome = 'activated'
         return
       case 'rolled-back':
+        if (
+          result.rejected &&
+          !stopped() &&
+          (await bunFailures.requestNodeCandidate(result.rejected))
+        ) {
+          return settle(exit)
+        }
         outcome = 'again'
         return
       case 'interrupted':
@@ -129,13 +141,40 @@ export function createSupervisedTopodUpdate(
     const exit: ServeChildExit = { pid: null, code: null, signal: null }
     const adopted = adopt
     adopt = null
+    let bun: { version: string; startedAt: number } | null = null
+    let silence: string | null = null
+    let endWatch = (): void => {}
     const watch = (child: ChildProcess): void => {
       exit.pid = child.pid ?? null
       child.once('exit', (code, signal) => Object.assign(exit, { code, signal }))
+      if (bun) {
+        endWatch = watchBunServerAnswers({
+          child,
+          userDataPath,
+          onSilent: (reason) => {
+            silence = reason
+            void stopServeChildAndWait(child)
+          }
+        })
+      }
+    }
+    /** Runs after settling: an exit that asked for an update is not a crash. */
+    const leaveFailedBun = async (): Promise<void> => {
+      endWatch()
+      if (!bun || outcome !== 'none' || stopped()) {
+        return
+      }
+      const failure: TopodBunFailure | null = silence
+        ? { kind: 'conclusive', reason: silence }
+        : bunServerFailure(exit, Date.now() - bun.startedAt)
+      if (failure && (await bunFailures.note(bun.version, failure))?.leavesBun) {
+        outcome = 'again'
+      }
     }
     let code: number
     try {
       if (adopted) {
+        bun = adopted.isBun ? { version: adopted.version, startedAt: adopted.startedAt } : null
         code = await superviseAdopted(adopted, options.spawnChild, watch, exit)
       } else {
         const boot = await (options.selectBoot ?? selectSupervisedTopodBoot)({
@@ -143,7 +182,8 @@ export function createSupervisedTopodUpdate(
           userDataPath,
           conn,
           host,
-          log
+          log,
+          unsavedVerdict: bunFailures.unsavedVerdict()
         })
         if (stopped()) {
           return 0
@@ -154,7 +194,7 @@ export function createSupervisedTopodUpdate(
         let slot: ResolvedActiveTopodSlot | null = null
         if (boot.kind === 'active') {
           const moved = (options.reexec ?? reexecSupervisorIntoSlot)({
-            slot: boot.slot,
+            slot: boot.supervisor ?? boot.slot,
             baseAppRoot: appRoot
           })
           if (moved.kind === 'blocked') {
@@ -167,17 +207,23 @@ export function createSupervisedTopodUpdate(
           slot = boot.slot
         }
         blockedAttempt = 0
+        bun =
+          boot.kind === 'active' && boot.supervisor
+            ? { version: boot.slot.version, startedAt: Date.now() }
+            : null
         code = await options.serve(slot, watch, appImageRelaunchTarget)
       }
     } catch (error) {
       // A server ended by a signal may still have left a request that must be refused on the record.
       await settle(exit)
+      await leaveFailedBun()
       if (outcome === 'none') {
         throw error
       }
       return 0
     }
     await settle(exit)
+    await leaveFailedBun()
     return code
   }
 

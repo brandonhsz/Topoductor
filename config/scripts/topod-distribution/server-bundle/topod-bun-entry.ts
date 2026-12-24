@@ -4,7 +4,10 @@ import {
   TOPO_INTERNAL_CHILD_FLAG
 } from '../../../../src/shared/runtime/topod-internal-child'
 import { enableZodJitlessForBunAot } from '../../../../src/shared/schema/lazy-zod-schema'
+import { excludeReservedMemoryFromCoreDumps } from '../../desktop-build/topo-runtime-core-dump'
 import { loadBundledSqlite, probeSqlite } from '../../desktop-build/topo-runtime-sqlite'
+
+excludeReservedMemoryFromCoreDumps()
 
 declare const __TOPO_BUN_AOT__: boolean | undefined
 if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {

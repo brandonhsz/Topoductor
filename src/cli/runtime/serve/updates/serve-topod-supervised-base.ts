@@ -16,7 +16,7 @@ import { resolveForegroundTopoExecutable } from '../../topo-app-executable'
 import { resolveLocalServeRuntime } from '../startup/serve-topod-launch'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { PACKAGED_APP_ROOT_NAME } from '../supervision/serve-supervisor-relocation'
-import type { SupervisedTopodBootBlocked } from './serve-topod-slot-selection'
+import type { SupervisedTopodBootBlocked } from './serve-topod-slot-resolution'
 
 /** The build a supervised server falls back to: a server tarball, or the Linux desktop package that started it. */
 export type SupervisedTopodBase = {
