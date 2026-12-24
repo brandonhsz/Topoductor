@@ -61,7 +61,7 @@ it('retries incomplete pinned previews without failing the first request', async
     manifestVersion: 2,
     execution: 'data',
     pluginApi: undefined,
-    engines: { topo: '>=1.4.300' },
+    engines: { orca: '>=1.4.300' },
     icon: 'icon.png'
   })
   const missing = { ...files, manifest }
