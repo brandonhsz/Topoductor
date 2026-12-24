@@ -1,43 +1,40 @@
-import { readFile, rm } from 'node:fs/promises'
-import { isAbsolute, join, relative, sep } from 'node:path'
+import { rm } from 'node:fs/promises'
 import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
 import { errorMessage } from '../../../shared/errors/error-message'
-import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import {
-  TOPOD_REMOTE_DIRNAME,
-  topodCandidateAwaitsCommit,
-  topodPendingActivationPath,
-  parseTopodPendingActivationIntent
-} from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import { canonicalPath } from '../../filesystem/nearest-existing-realpath'
-import { daemonRuntimeDirFor } from '../../daemon/endpoint/publication/daemon-runtime-dir'
-import { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
+import { topodCandidateAwaitsCommit } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { withTopodActivationLock } from '../../managed-server/activation/topod-activation-lock'
 import { readTopodActivationRecordStrict } from '../../managed-server/activation/topod-activation-record-store'
 import type { TopodDaemonProtocolFacts } from '../../managed-server/activation/topod-daemon-protocol-crossing'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
-import { createLocalTopodHostTransport } from '../../managed-server/install/topod-local-host-transport'
 import { readRemoteTopodBuildHash } from '../../managed-server/install/topod-remote-build-hash'
-import { gcOldTopodVersions } from '../../managed-server/install/topod-remote-gc'
 import { installTopodBundle } from '../../managed-server/install/topod-remote-install'
-import { preflightInstalledTopod } from '../../managed-server/install/topod-remote-preflight'
 import {
-  TOPOD_INSTALL_MODEL,
-  remoteInstallVersionDirRegex
-} from '../../managed-server/install/remote-install-model'
-import { gcRemoteNodeRuntimeStore } from '../../managed-server/install/remote-node-runtime-store-gc'
+  TopodPreflightUnansweredError,
+  preflightInstalledTopod
+} from '../../managed-server/install/topod-remote-preflight'
+import { TOPOD_INSTALL_MODEL } from '../../managed-server/install/remote-install-model'
 import { computeRemoteInstallDir } from '../../managed-server/install/remote-versioned-install'
-import { isUnconfirmedSshCommandTermination } from '../../ssh/remote-exec/remote-exec-command'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { downloadAndExtractTopodRelease } from './topod-release-archive'
 import {
-  installedTopodCoreArtifacts,
+  mayRunTopodOnBun,
+  topodRuntimePairOf
+} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import {
+  noteTopodBunFailure,
+  readTopodRuntimeFallbackState,
+  recordTopodRuntimePair
+} from '../../managed-server/activation/topod-runtime-fallback-store'
+import { downloadAndExtractTopodRelease, type ExtractedNodeTopod } from './topod-release-archive'
+import {
   installedTopodRuntime,
+  topodCoreArtifacts,
   topodReleaseRuntimeIdentity
 } from './topod-release-runtime'
 import type { LinuxServerArch, TopodReleaseTarget } from './topod-release-source'
 import { probeTopodRemoteStoreWritable } from './topod-remote-updater-eligibility'
 import { assertTopodTerminalRestartSafe } from './topod-terminal-restart-safety'
+import { cancellableTransport, gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 
 export type StagedTopodCandidate = {
   fullVersion: string
@@ -46,150 +43,6 @@ export type StagedTopodCandidate = {
   remoteDir: string
   daemonProtocol: TopodDaemonProtocolFacts | null
   liveDaemonProtocols?: readonly number[] | null
-}
-
-/** Every work command must observe the cancel, including on a transport the caller built without it. */
-function cancellableTransport(
-  conn: TopodHostTransport | undefined,
-  signal: AbortSignal | undefined
-): TopodHostTransport {
-  if (!conn) {
-    return createLocalTopodHostTransport({ signal })
-  }
-  return signal && conn.operationSignal !== signal
-    ? (conn.withOperationSignal?.(signal) ?? conn)
-    : conn
-}
-
-type SlotOwner = { version: string } | 'unknown' | 'outside'
-
-/** The slot a path lives in; `unknown` is under the slot store but in no slot, `outside` is elsewhere. */
-async function slotVersionOwning(path: string, remoteRoot: string): Promise<SlotOwner> {
-  const below = relative(remoteRoot, await canonicalPath(path))
-  if (below === '' || below === '..' || below.startsWith(`..${sep}`) || isAbsolute(below)) {
-    return below === '' ? 'unknown' : 'outside'
-  }
-  const version = remoteInstallVersionDirRegex(TOPOD_INSTALL_MODEL).exec(below.split(sep)[0])?.[1]
-  return version ? { version } : 'unknown'
-}
-
-async function readSlotRuntimePins(
-  userDataPath: string,
-  versions: readonly string[],
-  signal: AbortSignal | undefined
-): Promise<string[]> {
-  const pins = new Set<string>()
-  for (const version of versions) {
-    signal?.throwIfAborted()
-    const slotDir = computeRemoteInstallDir(TOPOD_INSTALL_MODEL, userDataPath, version, 'posix')
-    const sha = await readFile(join(slotDir, TOPOD_NODE_RUNTIME_MARKER_FILENAME), {
-      encoding: 'utf8',
-      signal
-    }).catch(() => '')
-    signal?.throwIfAborted()
-    if (/^[a-f0-9]{64}$/.test(sha.trim())) {
-      pins.add(sha.trim())
-    }
-  }
-  return [...pins]
-}
-
-export type StandaloneTopodGcResult =
-  | { state: 'collected' }
-  /** Nothing was removed because something live could not be tied to a slot. */
-  | { state: 'blocked'; reason: string }
-
-/** The one collector for a standalone profile's slots and runtimes, for staging and after a cutover settles. */
-export async function gcStandaloneTopodSlots(options: {
-  userDataPath: string
-  host: RemoteHostPlatform
-  /** The serving build's root: a slot, or the base package's topod directory. */
-  installRoot: string
-  /** Slots no record names yet, such as a staged candidate. */
-  keepSlotDirs?: readonly string[]
-  /** Cancels the collection; lock and claim release still complete. */
-  signal?: AbortSignal
-  conn?: TopodHostTransport
-  listDaemonGenerations?: typeof listLiveDaemonGenerations
-}): Promise<StandaloneTopodGcResult> {
-  const { userDataPath, host, signal } = options
-  signal?.throwIfAborted()
-  const conn = cancellableTransport(options.conn, signal)
-  const remoteRoot = await canonicalPath(join(userDataPath, TOPOD_REMOTE_DIRNAME))
-  const listGenerations = options.listDaemonGenerations ?? listLiveDaemonGenerations
-  const blocked = (reason: string): StandaloneTopodGcResult => ({ state: 'blocked', reason })
-  const generations = await listGenerations(daemonRuntimeDirFor(userDataPath), signal)
-  if (!generations) {
-    return blocked('a terminal daemon generation could not be identified or proven stopped')
-  }
-  const pinnedVersions = new Set<string>()
-  for (const generation of generations) {
-    signal?.throwIfAborted()
-    // A daemon keeps running the bundle it started from, long after that slot stops being active or previous.
-    const owner = generation.entryPath
-      ? await slotVersionOwning(generation.entryPath, remoteRoot)
-      : 'unknown'
-    if (owner === 'unknown') {
-      return blocked(
-        `live terminal daemon v${generation.protocolVersion} runs from an unidentified bundle`
-      )
-    }
-    if (owner !== 'outside') {
-      pinnedVersions.add(owner.version)
-    }
-  }
-  for (const dir of [options.installRoot, ...(options.keepSlotDirs ?? [])]) {
-    signal?.throwIfAborted()
-    const owner = await slotVersionOwning(dir, remoteRoot)
-    if (owner !== 'unknown' && owner !== 'outside') {
-      pinnedVersions.add(owner.version)
-    }
-  }
-  signal?.throwIfAborted()
-  let record
-  try {
-    record = await readTopodActivationRecordStrict({ conn, host, remoteHome: userDataPath, signal })
-    signal?.throwIfAborted()
-    const rawPending = await readFile(topodPendingActivationPath(userDataPath), {
-      encoding: 'utf8',
-      signal
-    }).catch((e: NodeJS.ErrnoException) => (e.code === 'ENOENT' ? null : Promise.reject(e)))
-    signal?.throwIfAborted()
-    const pending = rawPending && parseTopodPendingActivationIntent(rawPending)?.candidateVersion
-    if (pending) {
-      pinnedVersions.add(pending)
-    }
-  } catch (error) {
-    if (isUnconfirmedSshCommandTermination(error)) {
-      throw error
-    }
-    signal?.throwIfAborted()
-    return blocked(errorMessage(error))
-  }
-  for (const version of [record.active, record.previous]) {
-    if (version) {
-      pinnedVersions.add(version)
-    }
-  }
-  const extraPinnedVersions = [...pinnedVersions]
-  const nodeRuntimePins = await readSlotRuntimePins(userDataPath, extraPinnedVersions, signal)
-  await gcOldTopodVersions({
-    conn,
-    host,
-    remoteHome: userDataPath,
-    currentDirAbsPath: options.installRoot,
-    record,
-    extraPinnedVersions,
-    nodeRuntimePins,
-    removeIncomplete: true,
-    signal
-  })
-  // With no slot left to name a runtime, the store still sweeps what nothing references.
-  if (nodeRuntimePins.length === 0) {
-    await gcRemoteNodeRuntimeStore(conn, host, userDataPath, { currentPins: [], signal })
-  }
-  signal?.throwIfAborted()
-  return { state: 'collected' }
 }
 
 export async function stageAndPreflightTopodRelease(options: {
@@ -242,41 +95,98 @@ export async function stageAndPreflightTopodRelease(options: {
       )
     }
     options.onPercent(92)
-    const remoteDir = computeRemoteInstallDir(
-      TOPOD_INSTALL_MODEL,
-      options.userDataPath,
-      extracted.fullVersion,
-      'posix'
-    )
-    installedSlotDir = remoteDir
-    await installBundle(
-      {
+    const target = { conn, host: options.host, remoteHome: options.userDataPath, signal }
+    type Build = ExtractedNodeTopod | Exclude<typeof extracted, { runtime: 'node' }>
+    const slotDirOf = (build: Build): string =>
+      computeRemoteInstallDir(TOPOD_INSTALL_MODEL, options.userDataPath, build.fullVersion, 'posix')
+    const install = async (build: Build): Promise<void> => {
+      installedSlotDir = slotDirOf(build)
+      await installBundle(
+        {
+          conn,
+          host: options.host,
+          localTopodDir: build.topodDir,
+          target: serverTarget,
+          nodeRuntimeArchive: () => Promise.reject(new Error('Bundled Node runtime required.')),
+          bundledNodeExecutablePath: build.bundledNodeExecutablePath,
+          expectedNodeSha256: build.nodeSha256,
+          expectedNodeVersion: build.nodeVersion,
+          requiredArtifacts: topodCoreArtifacts(build.runtime),
+          skipExecutableChmod: true,
+          signal
+        },
+        build.fullVersion,
+        installedSlotDir
+      )
+    }
+    const qualify = (build: Build): ReturnType<typeof preflightInstalledTopod> =>
+      preflightSlot({
         conn,
         host: options.host,
-        localTopodDir: extracted.topodDir,
-        target: serverTarget,
-        nodeRuntimeArchive: () => Promise.reject(new Error('Bundled Node runtime required.')),
-        bundledNodeExecutablePath: extracted.bundledNodeExecutablePath,
-        expectedNodeSha256: extracted.nodeSha256,
-        expectedNodeVersion: extracted.nodeVersion,
-        requiredArtifacts: installedTopodCoreArtifacts(),
-        skipExecutableChmod: true,
+        remoteInstallDir: slotDirOf(build),
+        probeDaemonsUnder: options.userDataPath,
+        fullVersion: build.fullVersion,
+        expectedRuntimeIdentity: topodReleaseRuntimeIdentity(build),
+        recordStartupQualification: true,
         signal
-      },
-      extracted.fullVersion,
-      remoteDir
-    )
-    options.onPercent(96)
-    const preflight = await preflightSlot({
-      conn,
-      host: options.host,
-      remoteInstallDir: remoteDir,
-      probeDaemonsUnder: options.userDataPath,
-      fullVersion: extracted.fullVersion,
-      expectedRuntimeIdentity: topodReleaseRuntimeIdentity(extracted),
-      recordStartupQualification: true,
-      signal
-    })
+      })
+    const underFence = <T>(run: () => Promise<T>): Promise<T | null> =>
+      withTopodActivationLock<T | null>(target, run, () => null)
+    /** Node goes in and proves it loads first, so a Bun build never runs without a way back. */
+    const stageBun = async (
+      bun: Exclude<typeof extracted, { runtime: 'node' }>
+    ): Promise<{ build: Build; preflight: Awaited<ReturnType<typeof qualify>> }> => {
+      const { fallback, bunVersion } = bun
+      const record = await readTopodActivationRecordStrict(target)
+      const before = await readTopodRuntimeFallbackState(target)
+      if (!fallback || !bunVersion) {
+        // A server first installed from a Bun download never had a Node partner to lose.
+        if (before && !topodRuntimePairOf(before, record.active)) {
+          await install(bun)
+          return { build: bun, preflight: await qualify(bun) }
+        }
+        throw new Error(
+          `Update ${options.release.version} cannot be applied automatically because that release carries no Node server to fall back to. Update this server manually.`
+        )
+      }
+      await install(fallback)
+      const node = { build: fallback, preflight: await qualify(fallback) }
+      if (!before || !mayRunTopodOnBun(before, bunVersion)) {
+        return node
+      }
+      await install(bun)
+      const pair = { bun: bun.fullVersion, node: fallback.fullVersion, bunRuntime: bunVersion }
+      const paired = await underFence(() => recordTopodRuntimePair(target, pair))
+      if (paired === null) {
+        throw new Error('Another update or recovery is running on this server. Try again.')
+      }
+      if (!paired) {
+        return node
+      }
+      try {
+        return { build: bun, preflight: await qualify(bun) }
+      } catch (error) {
+        signal?.throwIfAborted()
+        // No answer proves nothing about this Bun, so only this update goes to Node.
+        if (!(error instanceof TopodPreflightUnansweredError)) {
+          const reason = `It failed its load check: ${errorMessage(error)}`
+          await underFence(() =>
+            noteTopodBunFailure(target, bun.fullVersion, { kind: 'conclusive', reason }, () => {})
+          )
+        }
+        return node
+      }
+    }
+    let staged: { build: Build; preflight: Awaited<ReturnType<typeof qualify>> }
+    if (extracted.runtime === 'node') {
+      await install(extracted)
+      options.onPercent(96)
+      staged = { build: extracted, preflight: await qualify(extracted) }
+    } else {
+      staged = await stageBun(extracted)
+    }
+    const { build, preflight } = staged
+    const remoteDir = slotDirOf(build)
     // Refused here, while the incumbent still serves: this build would not wait for the cutover's commit.
     if (!topodCandidateAwaitsCommit(preflight.candidateCommit)) {
       throw new Error(
@@ -294,7 +204,7 @@ export async function stageAndPreflightTopodRelease(options: {
     const buildHash = await readBuildHash({ conn, host: options.host, signal }, remoteDir)
     signal?.throwIfAborted()
     return {
-      fullVersion: extracted.fullVersion,
+      fullVersion: build.fullVersion,
       appVersion: extracted.appVersion,
       buildHash,
       remoteDir,

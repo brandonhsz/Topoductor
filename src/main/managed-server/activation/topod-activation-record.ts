@@ -211,6 +211,20 @@ export function withRolledBackVersion(
   }
 }
 
+/** Same Topo version and profile format, so the older rollback target and its snapshot stay valid. */
+export function withNodeFallbackVersion(
+  record: TopodActivationRecord,
+  node: string,
+  now: Date
+): TopodActivationRecord {
+  return {
+    ...record,
+    active: node,
+    activatedAt: now.toISOString(),
+    ...(record.active ? { rolledBackFrom: record.active } : {})
+  }
+}
+
 export function withDeactivatedVersion(record: TopodActivationRecord): TopodActivationRecord {
   return {
     schemaVersion: TOPOD_ACTIVATION_SCHEMA_VERSION,

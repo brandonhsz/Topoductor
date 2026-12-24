@@ -41,6 +41,9 @@ import {
 import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { GeneralConfirmationsSection } from './GeneralConfirmationsSection'
 import { GeneralSearchResults } from './GeneralSearchResults'
+import { isSettingsFileActive } from '../../../../../shared/settings/settings-file/settings-file-types'
+import { getSettingsFileSearchEntry } from './settings-file-search'
+import { SettingsFileSetting } from './SettingsFileSetting'
 import { getGeneralSubPageTitle, type GeneralSubPage } from './general-sub-pages'
 import { useOpenInMenuDraft } from './OpenInMenuSetting'
 import { getRuntimeTargetHostId } from '@/runtime/rpc/targets/runtime-client-target'
@@ -342,6 +345,11 @@ function GeneralRootSettings({
       {getDesktopPlatformFromUserAgent(navigator.userAgent) === 'darwin' &&
       matchesSettingsSearch(query, getGeneralFanSearchEntries()) ? (
         <FanSmartModeSetting settings={settings} updateSettings={updateSettings} />
+      ) : null}
+      {window.api.settings.getFileStatus &&
+      isSettingsFileActive(settings.settingsFileState) &&
+      matchesSettingsSearch(query, getSettingsFileSearchEntry()) ? (
+        <SettingsFileSetting />
       ) : null}
     </>
   )

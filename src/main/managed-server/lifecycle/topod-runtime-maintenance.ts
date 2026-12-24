@@ -23,7 +23,6 @@ import {
 import type { requireManagedTopodEnvironment } from './topod-managed-runtime-context'
 
 import type { TopodRemoteContext } from '../install/topod-remote-context'
-import { deployTopod } from '../install/topod-remote-deploy'
 import type { TopodDeployOptions } from '../install/topod-remote-deploy'
 import type { TopodUpdateForce } from '../activation/topod-update-plan'
 import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/topod-installed-activation'
@@ -32,6 +31,7 @@ import {
   pruneSupersededTopodCandidates
 } from './topod-managed-version-gc'
 
+import { deployTopodForHost } from './topod-bun-deploy'
 import { clearTopodUpdateFailedThisLaunch } from './topod-managed-update-failure-memory'
 import {
   admitConfirmedIncumbent,
@@ -109,7 +109,7 @@ export async function runManagedTopodUpdate(
     const localTopodDir =
       args.localTopodDir ?? (await materializeTopodArtifact(context.serverTarget, { signal }))
     const slot = managedTopodSlot(context, deployment.remotePort, signal)
-    const result = await deployTopod({
+    const { result, localTopodDir: deployedDir } = await deployTopodForHost({
       ...slot,
       localTopodDir,
       target: context.serverTarget,
@@ -147,7 +147,7 @@ export async function runManagedTopodUpdate(
     const started = alreadyActive && (await wakeAlreadyActiveTopod(slot, managed))
     const readiness = await probeManagedTopodReadiness(
       context,
-      localTopodDir,
+      deployedDir,
       result.fullVersion,
       signal
     )

@@ -58,12 +58,12 @@ export const PLUGIN_INSTALL_COMMAND_SPECS: CommandSpec[] = [
   },
   {
     path: ['plugin', 'uninstall'],
-    summary: 'Remove an installed plugin',
+    summary: 'Remove an installed plugin and its saved data',
     usage: 'topo plugin uninstall <plugin-key> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'plugin'],
     positionalArgs: ['plugin'],
     notes: [
-      'Never needs approval. Removes its files, approval and theme choices. Bundled plugins can only be disabled; development folders use `topo plugin dev unload`.'
+      'Deletes plugins-data/<plugin-key> on the Topo host, along with the plugin files, approval and theme choices. The desktop app and servers running Electron also try to clear the plugin’s frame storage (localStorage, IndexedDB, cookies and cache). Never needs approval. Bundled plugins can only be disabled; development folders use `topo plugin dev unload`.'
     ],
     examples: ['topo plugin uninstall acme.notes-panel']
   },

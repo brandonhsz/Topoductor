@@ -29,7 +29,7 @@ import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
 export function stopTopodCommand(
   host: RemoteHostPlatform,
   remoteInstallDir: string,
-  options: { waitSeconds: number } & (
+  options: { waitSeconds: number; killBunAfterWait?: boolean } & (
     | { justLaunched: true; expectedPid?: number; nodePath?: string }
     | { justLaunched?: false; nodePath: string }
   )
@@ -132,12 +132,23 @@ export function stopTopodCommand(
     `if [ "$topod_used_request" = 1 ] && [ "$i" -eq ${String(requestFallbackAt)} ] && [ -e ${requestFile} ]; then if topod_ma=$(topod_args "$pid") && topod_matches_args "$topod_ma"; then rm -f ${requestFile} 2>/dev/null || :; topod_used_request=0; kill -TERM "$pid" 2>/dev/null || :; else topod_alive "$pid" || { rm -f ${requestFile} 2>/dev/null || :; [ "$topod_has_pid" = 1 ] && echo STOPPED || echo NO_PID; exit 0; }; fi; fi;`,
     'sleep 1; i=$((i + 1)); done;',
     `topod_alive "$pid" || { [ "$topod_used_request" = 1 ] && rm -f ${requestFile} 2>/dev/null || :; [ "$topod_has_pid" = 1 ] && echo STOPPED || echo NO_PID; exit 0; };`,
+    ...(options.killBunAfterWait
+      ? [
+          // Bun only: a stuck server would otherwise hold the host for good, and its terminals live elsewhere.
+          'case "$(ps -o stat= -p "$pid" 2>/dev/null)" in [Tt]*) echo STILL_RUNNING; exit 0;; esac;',
+          'if [ -x "$topod_standalone" ] && topod_ma=$(topod_args "$pid") && topod_matches_args "$topod_ma"; then',
+          'kill -KILL "$pid" 2>/dev/null || :; i=0; while [ "$i" -lt 5 ]; do',
+          'topod_alive "$pid" || { echo KILLED; exit 0; }; sleep 1; i=$((i + 1)); done; fi;'
+        ]
+      : []),
     'echo STILL_RUNNING'
   ].join(' ')
 }
 
 export type TopodStopOutcome =
   | 'stopped'
+  /** A stuck Bun server, whose own runtime may hang again if asked anything. */
+  | 'killed'
   | 'already-exited'
   | 'no-pid'
   | 'still-running'
@@ -161,6 +172,8 @@ export function parseTopodStopOutcome(output: string): TopodStopOutcome {
   switch (last) {
     case 'STOPPED':
       return 'stopped'
+    case 'KILLED':
+      return 'killed'
     case 'ALREADY_EXITED':
       return 'already-exited'
     case 'NO_PID':
@@ -177,5 +190,5 @@ export function parseTopodStopOutcome(output: string): TopodStopOutcome {
 }
 
 export function topodStopFreedTheHost(outcome: TopodStopOutcome): boolean {
-  return outcome === 'stopped' || outcome === 'already-exited'
+  return outcome === 'stopped' || outcome === 'killed' || outcome === 'already-exited'
 }

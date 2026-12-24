@@ -1,3 +1,4 @@
+import type { TOPO_YAML_TOP_LEVEL_KEYS } from './topo-yaml-top-level-keys'
 import { parseDocument } from 'yaml'
 import { isTopoYamlConversionWithinLimit } from './topo-yaml-merge-expansion'
 import type { TopoHooks, TopoVmRecipe, TopoVmRecipeDiagnostic } from './topo-yaml-hook-types'
@@ -28,6 +29,8 @@ function asTrimmedString(value: unknown): string | undefined {
   const trimmed = value.trim()
   return trimmed || undefined
 }
+
+type TopoYamlTopLevel = Partial<Record<(typeof TOPO_YAML_TOP_LEVEL_KEYS)[number], unknown>>
 
 export const TOPO_VM_RECIPE_ID_PATTERN = /^[a-z0-9][a-z0-9._-]{0,63}$/
 export const TOPO_VM_RECIPE_ID_RULE =
@@ -209,7 +212,7 @@ export function parseTopoYaml(content: string): TopoHooks | null {
     return null
   }
 
-  const record = asRecord(root)
+  const record: TopoYamlTopLevel | null = asRecord(root)
   if (!record) {
     return null
   }

@@ -80,7 +80,7 @@ Use `--worktree <selector>` when the shell's current directory is not inside the
 
 ## Browser profiles
 
-Browser profiles isolate tab session state, so a script or agent can test with different cookies, local storage, and logged-in identities. The CLI exposes profile commands under `topo tab profile`; start with `topo tab profile list --json`, then use `create`, `set`, `clone`, or `use-default` as needed.
+Browser profiles isolate tab session state, so a script or agent can test with different cookies, local storage, and logged-in identities. The CLI exposes profile commands under `topo browser tab profile`; start with `topo browser tab profile list --json`, then use `create`, `set`, `clone`, or `use-default` as needed.
 
 ## Scheduled automations
 
@@ -95,18 +95,18 @@ Share HTML or Markdown as public view links through the signed-in Topo account (
 The CLI also drives the built-in browser with a snapshot-interact-re-snapshot loop:
 
 ```
-topo goto --url https://example.com --json
-topo snapshot --json     # returns refs like @e1, @e3
-topo click --element @e3 --json
-topo fill --element @e1 --value "user@example.com" --json
-topo screenshot --json
+topo browser goto --url https://example.com --json
+topo browser snapshot --json     # returns refs like @e1, @e3
+topo browser click --element @e3 --json
+topo browser fill --element @e1 --value "user@example.com" --json
+topo browser screenshot --json
 ```
 
 For responsive browser checks, switch the active tab to a named device profile:
 
 ```
-topo set device --name "iPhone 12" --json
-topo screenshot --json
+topo browser set device --name "iPhone 12" --json
+topo browser screenshot --json
 ```
 
 ## Mobile emulator

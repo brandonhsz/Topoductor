@@ -1,3 +1,8 @@
+import { setAgentFullAccessPolicy } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
+import {
+  isTopoCloudTeamFeatureBlocked,
+  TOPO_CLOUD_TEAM_POLICY_FLAGS
+} from '../../../shared/topo-profiles/topo-cloud-team-policy'
 import { logActiveWorkspaceChanges } from './active-workspace-change-log'
 import { bindAppRuntimeStatusStore } from './slices/runtime-status/views/app-runtime-status-binding'
 import { bindAppKeyedStores } from './keyed-subscriptions/keyed-store-sync'
@@ -183,6 +188,12 @@ export const useAppStore = createChunkedStore<AppState>()(
 
 bindAppRuntimeStatusStore(useAppStore)
 bindAppKeyedStores(useAppStore)
+setAgentFullAccessPolicy(() =>
+  isTopoCloudTeamFeatureBlocked(
+    useAppStore.getState().topoProfileAuthStatus,
+    TOPO_CLOUD_TEAM_POLICY_FLAGS.agentFullAccess
+  )
+)
 
 registerTerminalNoticeShutdownReader(
   (ptyId) => (useAppStore.getState().pendingPtyShutdownIds[ptyId] ?? 0) > 0

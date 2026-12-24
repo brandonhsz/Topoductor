@@ -34,7 +34,7 @@ export const REPO_COMMAND_SPECS: CommandSpec[] = [
     notes: [
       'show and hide override the global non-Topo worktree visibility default for this repo; inherit clears the override.',
       'Per-worktree visibility rules still apply.',
-      "--browser-profile picks the profile new browser tabs in this repo use, overriding the Browser setting's profile for new tabs; inherit clears it. Ids come from `topo tab profile list`; `default` is the Default profile."
+      "--browser-profile picks the profile new browser tabs in this repo use, overriding the Browser setting's profile for new tabs; inherit clears it. Ids come from `topo browser tab profile list`; `default` is the Default profile."
     ],
     examples: [
       'topo repo set --repo path:/path/to/repo --external-worktree-visibility show --json',

@@ -12,6 +12,7 @@ import { collectManagedTerminalCensus } from './topod-terminal-census-client'
 import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { bundledManagedTopodVersion } from './topod-managed-auto-update'
+import { installedFormOfTopod } from './topod-bun-deploy'
 import { availableManagedTopodUpdate } from './topod-managed-update-decision'
 
 /** Read host records without repairing them. */
@@ -22,39 +23,38 @@ export async function getManagedTopodRuntimeStatus(
   options: { terminalCensus?: boolean } = {}
 ): Promise<TopodManagedRuntimeStatus> {
   const { environment, deployment } = await requireManagedTopodEnvironment(userDataPath, selector)
-  const { status, record, serverTarget } = await runTargetLifecycle(
-    deployment.sshTargetId,
-    async () => {
-      const context = await resolveLinkedTopodContext(environment, deployment, signal)
-      const record = context.activationRecord
-      const transaction = await readTopodActivationTransaction({
-        conn: context.connection,
-        host: context.host,
-        remoteHome: context.remoteHome,
-        signal
-      })
-      const status: TopodManagedRuntimeStatus = {
-        environmentId: environment.id,
-        sshTargetId: context.target.id,
-        activeVersion: record.active,
-        activeAppVersion: record.active ? (record.activeAppVersion ?? null) : null,
-        previousVersion: record.previous,
-        activatedAt: record.activatedAt,
-        rollbackAvailable: Boolean(record.previous && record.snapshot),
-        recovery: transaction ? managedRecoveryStatus(transaction) : null,
-        terminals:
-          options.terminalCensus === false
-            ? UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-            : await collectManagedTerminalCensus(userDataPath, environment, record),
-        migration: migrationStatus(userDataPath, environment.id),
-        deferredUpdate: currentManagedTopodUpdateDeferral(environment.id, record)
-      }
-      return { status, record, serverTarget: context.serverTarget }
+  const { status, record, context } = await runTargetLifecycle(deployment.sshTargetId, async () => {
+    const context = await resolveLinkedTopodContext(environment, deployment, signal)
+    const record = context.activationRecord
+    const transaction = await readTopodActivationTransaction({
+      conn: context.connection,
+      host: context.host,
+      remoteHome: context.remoteHome,
+      signal
+    })
+    const status: TopodManagedRuntimeStatus = {
+      environmentId: environment.id,
+      sshTargetId: context.target.id,
+      activeVersion: record.active,
+      activeAppVersion: record.active ? (record.activeAppVersion ?? null) : null,
+      previousVersion: record.previous,
+      activatedAt: record.activatedAt,
+      rollbackAvailable: Boolean(record.previous && record.snapshot),
+      recovery: transaction ? managedRecoveryStatus(transaction) : null,
+      terminals:
+        options.terminalCensus === false
+          ? UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
+          : await collectManagedTerminalCensus(userDataPath, environment, record),
+      migration: migrationStatus(userDataPath, environment.id),
+      deferredUpdate: currentManagedTopodUpdateDeferral(environment.id, record)
     }
-  )
+    return { status, record, context }
+  })
   // Outside the host queue: hashing the local template must not hold up host actions.
   // A local template fault hides only the offer, never the host's status.
-  const candidateVersion = await bundledManagedTopodVersion(serverTarget).catch(() => null)
+  const candidateVersion = await bundledManagedTopodVersion(context.serverTarget)
+    .then((bundled) => installedFormOfTopod(context, record, bundled))
+    .catch(() => null)
   return {
     ...status,
     availableUpdate: availableManagedTopodUpdate({

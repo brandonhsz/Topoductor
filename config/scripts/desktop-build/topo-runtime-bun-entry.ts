@@ -4,8 +4,10 @@ import {
   TOPO_INTERNAL_CHILD_FLAG
 } from '../../../src/shared/runtime/topod-internal-child'
 import { enableZodJitlessForBunAot } from '../../../src/shared/schema/lazy-zod-schema'
+import { excludeReservedMemoryFromCoreDumps } from './topo-runtime-core-dump'
 import { probeSqlite, loadBundledSqlite } from './topo-runtime-sqlite'
 
+excludeReservedMemoryFromCoreDumps()
 enableZodJitlessForBunAot()
 
 async function runCli(args: readonly string[]): Promise<void> {

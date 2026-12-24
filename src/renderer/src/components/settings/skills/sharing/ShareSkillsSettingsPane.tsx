@@ -1,3 +1,4 @@
+import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 import { ArrowRight, BookOpen } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { useTopoProfileAuthStatusRefresh } from '@/components/topo-profiles/use-topo-profile-auth-status-refresh'
@@ -16,6 +17,8 @@ import {
 import { usePickedSettingsHostName } from '../../host-scope/setting-scope-label'
 import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
 import { appStoreActions } from '@/store/actions'
+import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/topo-profiles/topo-cloud-team-policy'
 
 type HowToStep = { key: string; title: string; description: string }
 
@@ -46,11 +49,21 @@ export function ShareSkillsSettingsPane({
     updateLocalSettings: updateSettings,
     updateFailedMessage: getHostSettingUpdateFailedMessage(hostLabel, t)
   })
-  const agentSharingEnabled = agentSharing.state === 'ready' && agentSharing.value
+  const localTeamBlocked = useTopoTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.skillSharing)
+  // A remote host publishes under its own account and applies that team's rules itself.
+  const teamBlocked = localTeamBlocked && !runtimeTargetEnvironmentId(hostScope.target)
+  const agentSharingEnabled = !teamBlocked && agentSharing.state === 'ready' && agentSharing.value
   const canChangeAgentSharing =
-    !isWebClient && hostScope.available && agentSharing.state === 'ready' && !agentSharingReadOnly
+    !teamBlocked &&
+    !isWebClient &&
+    hostScope.available &&
+    agentSharing.state === 'ready' &&
+    !agentSharingReadOnly
 
   function agentSharingDescription(): string {
+    if (teamBlocked) {
+      return t('settings.shareSkills.teamDisabled', 'Skill sharing is turned off by your team.')
+    }
     if (isWebClient) {
       return t(
         'auto.components.settings.shareSkills.allowAgentPublishingWebDescription',

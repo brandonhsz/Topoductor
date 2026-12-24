@@ -29,10 +29,10 @@ import {
   type TopodRemoteUpdaterSetupOptions
 } from './topod-remote-updater-eligibility'
 import {
-  gcStandaloneTopodSlots,
   stageAndPreflightTopodRelease,
   type StagedTopodCandidate
 } from './topod-remote-updater-staging'
+import { gcStandaloneTopodSlots } from './topod-standalone-slot-gc'
 import { createOwnedSlotCollector, probeTopodSlotComplete } from './topod-staged-slots'
 import { closeTopodTerminalAdmissionForRestart } from './topod-terminal-restart-safety'
 import {

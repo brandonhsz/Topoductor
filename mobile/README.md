@@ -99,10 +99,10 @@ If the phone has a stale host entry, remove it from the app and pair again.
 The phone can be inspected through the connected device tooling:
 
 ```bash
-topo snapshot --json
-topo click --element @e3 --json
-topo fill --element @e1 --value "ls" --json
-topo screenshot --json
+topo browser snapshot --json
+topo browser click --element @e3 --json
+topo browser fill --element @e1 --value "ls" --json
+topo browser screenshot --json
 ```
 
 Use `snapshot` first to find the current element refs, then click/fill those refs. After mobile file edits, Metro usually hot reloads automatically, but navigating out of and back into the session screen can be useful because it re-runs `terminal.subscribe`.

@@ -1,7 +1,9 @@
+import { setAgentFullAccessPolicy } from '../../../shared/agent-launch/permissions/agent-full-access-policy'
 import { agentCliPolicy, type AgentCliPolicy } from '../../../shared/updater/agent-cli-update-mode'
 import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
 import {
   managesUpdates,
+  TOPO_CLOUD_TEAM_POLICY_FLAGS,
   getGoverningTeamCapabilities,
   type TopoCloudTeamFeatureFlag
 } from '../../../shared/topo-profiles/topo-cloud-team-policy'
@@ -150,6 +152,8 @@ export function initializeActiveTeamProfile(
   root: string,
   profile: TopoProfileSummary
 ): (session: TopoCloudSession | undefined) => void {
+  // Read at each use, so a rule that arrives or expires applies to the next launch and approval.
+  setAgentFullAccessPolicy(() => isTeamFeatureBlocked(TOPO_CLOUD_TEAM_POLICY_FLAGS.agentFullAccess))
   const candidate: ActiveTeamProfile = { root, profile, session: undefined, sessionRevision: 0 }
   active = candidate
   publishChange('', true)

@@ -12,16 +12,16 @@ export function installedTopodRuntime(): TopodServerTarballManifest['runtime'] {
   return isBunCompiledExecutable() ? 'standalone-bun' : 'node'
 }
 
-export function installedTopodCoreArtifacts(): readonly string[] {
-  return installedTopodRuntime() === 'node'
-    ? TOPOD_TARBALL_CORE_ARTIFACTS
-    : TOPOD_STANDALONE_TARBALL_CORE_ARTIFACTS
+export function topodCoreArtifacts(
+  runtime: TopodServerTarballManifest['runtime']
+): readonly string[] {
+  return runtime === 'node' ? TOPOD_TARBALL_CORE_ARTIFACTS : TOPOD_STANDALONE_TARBALL_CORE_ARTIFACTS
 }
 
 export function topodReleaseRuntimeIdentity(
-  release: ExtractedTopodRelease
+  release: Pick<ExtractedTopodRelease, 'runtime' | 'nodeVersion'>
 ): TopodPreflightRuntimeIdentity {
-  return release.runtime === 'node'
+  return release.runtime === 'node' && release.nodeVersion
     ? { runtime: 'node', runtimeVersion: release.nodeVersion }
     : { runtime: 'bun', runtimeVersion: '*' }
 }

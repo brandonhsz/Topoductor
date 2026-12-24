@@ -40,7 +40,8 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '#!/bin/sh',
     "printf '{}\\n'",
     ...buildPosixHookPayloadCapture(),
-    ...buildPosixHookSpoolLines('copilot'),
+    // Copilot's native payloads carry no event name, so the spool must record it.
+    ...buildPosixHookSpoolLines('copilot', 'TOPO_COPILOT_HOOK_EVENT'),
     // Answer Copilot before endpoint refresh, stdin parsing or posting can fail.
     'if [ -n "$TOPO_AGENT_HOOK_ENDPOINT" ] && [ -r "$TOPO_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$TOPO_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',

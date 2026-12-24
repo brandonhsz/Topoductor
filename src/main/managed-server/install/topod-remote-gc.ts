@@ -17,6 +17,7 @@ import {
   topodLivenessProbeCommand
 } from './topod-remote-launch'
 import { gcRemoteNodeRuntimeStore } from './remote-node-runtime-store-gc'
+import { topodRuntimePartnerPins } from '../activation/topod-runtime-fallback-store'
 import { readTopodGcTransactionPins } from '../activation/topod-gc-transaction-pins'
 import {
   isWindowsRemoteHost,
@@ -76,15 +77,17 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
       // Screen Windows candidates together, then recheck dead candidates individually under the GC claim.
       ...(isWindowsRemoteHost(options.host)
         ? { resolveExtraPinnedDirNames: (candidates) => windowsLiveCandidates(options, candidates) }
-        : keepDays !== undefined
-          ? {
-              resolveExtraPinnedDirNames: async (candidates) => {
-                const recent = await recentlyStagedCandidates(options, candidates, keepDays)
-                keptRecent = recent === null || recent.length > 0
-                return recent
-              }
+        : {
+            resolveExtraPinnedDirNames: async (candidates) => {
+              const recent =
+                keepDays === undefined
+                  ? []
+                  : await recentlyStagedCandidates(options, candidates, keepDays)
+              keptRecent = recent === null || recent.length > 0
+              const partners = recent && (await runtimePartnerPins(options))
+              return partners && [...recent, ...topodInstallDirNames(partners)]
             }
-          : {}),
+          }),
       isDirLive: (dir) => isTopodInstallDirLive(options, dir),
       ...(options.removeIncomplete ? { removeIncomplete: true } : {}),
       signal: options.signal
@@ -99,6 +102,18 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
   }
   // A recent build kept now still needs pruning once it ages.
   return versionsClean && !keptRecent
+}
+
+/** Null when unreadable, which keeps every candidate. */
+async function runtimePartnerPins(options: TopodGcOptions): Promise<string[] | null> {
+  try {
+    return await topodRuntimePartnerPins(options, options.record)
+  } catch (error) {
+    if (isUnconfirmedSshCommandTermination(error)) {
+      throw error
+    }
+    return null
+  }
 }
 
 /** True unless the slot's topod is proven not running from `dir`. */
