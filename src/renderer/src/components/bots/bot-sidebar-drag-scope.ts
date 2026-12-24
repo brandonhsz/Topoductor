@@ -8,5 +8,8 @@ export function botSidebarDragScope(
   { searchOpen, gridLayout }: { searchOpen: boolean; gridLayout: boolean }
 ): { canReorder: boolean; canDragFolders: boolean } {
   const canReorder = !searchOpen && !gridLayout
-  return { canReorder, canDragFolders: canReorder && (grouped?.rootIds.length ?? 0) > 1 }
+  // A lone folder can still be dragged out to another window.
+  const canDragFolders =
+    canReorder && ((grouped?.rootIds.length ?? 0) > 1 || Boolean(window.api?.ownership?.dropTarget))
+  return { canReorder, canDragFolders }
 }

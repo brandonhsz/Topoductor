@@ -23,6 +23,7 @@ import {
   posixSlotServerArgsMatchShellFunction,
   writeTopodPidAtomicallyCommand
 } from './topod-remote-pid-marker'
+import { openPosixLockDescriptor } from './posix-lock-descriptor'
 
 export const TOPOD_RUNTIME_METADATA_MAX_BYTES = 64 * 1024
 
@@ -232,7 +233,7 @@ export function posixRepairVerifiedSlotPidCommand(input: {
     ...(input.host.os === 'darwin'
       ? []
       : [
-          'if command -v flock >/dev/null 2>&1 && { command exec 9>>"$topod_llock.flk"; } 2>/dev/null; then topod_fe=$(LC_ALL=C flock -x -n 9 2>&1); topod_fr=$?; if [ "$topod_fr" -eq 0 ]; then topod_flk=flock; elif [ "$topod_fr" -eq 1 ] && [ -z "$topod_fe" ]; then exit 0; else exec 9>&-; fi; fi;'
+          `if command -v flock >/dev/null 2>&1 && ${openPosixLockDescriptor(9, '>>', '"$topod_llock.flk"')}; then topod_fe=$(LC_ALL=C flock -x -n 9 2>&1); topod_fr=$?; if [ "$topod_fr" -eq 0 ]; then topod_flk=flock; elif [ "$topod_fr" -eq 1 ] && [ -z "$topod_fe" ]; then exit 0; else exec 9>&-; fi; fi;`
         ]),
     'if mkdir "$topod_ldir" 2>/dev/null; then',
     'if ( umask 077; printf "%s\\n%s\\n%s\\n%s\\n" "$topod_lboot" "$topod_self_start" "$topod_lid" "$topod_flk" > "$topod_ltmp" ) 2>/dev/null && { ln "$topod_ltmp" "$topod_ldir/$topod_ofile" 2>/dev/null || { [ ! -e "$topod_ldir/$topod_ofile" ] && command mv "$topod_ltmp" "$topod_ldir/$topod_ofile" 2>/dev/null; }; }; then',

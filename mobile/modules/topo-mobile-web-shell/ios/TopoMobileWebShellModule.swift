@@ -82,7 +82,7 @@ public class TopoMobileWebShellModule: Module {
     }
 
     View(TopoMobileWebShellView.self) {
-      Events("onLoadState", "onBridgeMessage", "onExternalNavigation", "onBackEdgeSwipe")
+      Events("onLoadState", "onBridgeMessage", "onExternalNavigation", "onBackEdgeSwipe", "onInteractiveKeyboardDragChange")
 
       Prop("generationDirectory") { (view: TopoMobileWebShellView, value: String) in
         view.setGenerationDirectory(value)
@@ -98,6 +98,10 @@ public class TopoMobileWebShellModule: Module {
 
       Prop("backEdgeSwipe") { (view: TopoMobileWebShellView, value: Bool) in
         view.setBackEdgeSwipe(value)
+      }
+
+      Prop("chatDismissZone") { (view: TopoMobileWebShellView, value: [String: Double]?) in
+        view.setChatDismissZone(value)
       }
 
       AsyncFunction("postBridgeMessage") {

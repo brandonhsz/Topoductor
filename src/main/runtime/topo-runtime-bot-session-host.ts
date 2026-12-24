@@ -111,7 +111,8 @@ export abstract class TopoRuntimeWithBotSessionHost extends TopoRuntimeWithBots 
         this.observeBotVersions(sessionId, { kind: 'chat', sessionId })
         this.botSessions.turnEnded(sessionId, turnId, ended)
       },
-      turnReplied: (sessionId, turnId) => this.botSessions.turnReplied(sessionId, turnId),
+      turnReplied: (sessionId, turnId, placed) =>
+        this.botSessions.turnReplied(sessionId, turnId, placed),
       recentChats: (botId, sessionId) => this.botSessions.recentChats(botId, sessionId),
       unansweredQuestionNote: (...args) => this.botSessions.unansweredQuestionNote(...args),
       botChats: (bot, sessionId) => this.botSessions.chatsOf(bot, sessionId),
