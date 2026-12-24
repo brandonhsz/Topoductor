@@ -72,6 +72,7 @@ export async function injectTerminalProjectEnv(args: {
     forwardProjectEnvToWsl(env, args.spawnOptions.env)
     forwardProjectEnvToWsl(env, args.env)
   }
+  return env
 }
 
 const CLOUD_ENV_BUDGET_MS = 1_500
@@ -107,5 +108,4 @@ async function resolveCloudAccountEnv(
   } finally {
     clearTimeout(timer)
   }
-  return projectEnv
 }

@@ -22,6 +22,7 @@ it('still accepts a browser return at the end of the ten minutes the server allo
       relayTokenEndpoint: 'https://cloud.example.test/relay-token',
       connectorTokenEndpoint: 'https://cloud.example.test/connector-token',
       relayDirectorUrl: 'https://cloud.example.test/relay',
+      relayAuthMode: 'cloud-session',
       clientId: 'example-client',
       scope: 'openid'
     },
