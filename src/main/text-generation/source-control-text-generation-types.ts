@@ -56,6 +56,7 @@ export type TextGenerationOperation =
   | 'bot-suggestions'
   | 'dictation-cleanup'
   | 'brain-librarian'
+  | 'prompt-suggestion'
 
 export type CommitMessageGenerationTarget =
   | { kind: 'local'; cwd: string; env?: NodeJS.ProcessEnv; wslDistro?: string; laneId?: string }

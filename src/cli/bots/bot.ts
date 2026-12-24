@@ -24,6 +24,7 @@ import {
   type BotChatsResult
 } from './bot-chats-format'
 import { topoCloudNeedsSignIn } from '../../shared/bots/host-topo-sign-in'
+import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { formatBotAsks, type BotAsksResult } from './bot-asks-format'
 import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
@@ -132,7 +133,7 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
       ...(botId ? { botId } : {}),
       ...(flags.has('all') ? { all: true } : {})
     })
-    printResult(result, json, (value) => formatBotChats(value))
+    printResult(result, json, (value) => formatBotChats(value, followUpServerFlag(flags)))
   },
   'bot asks': async ({ client, json }) => {
     const botToken = readInjectedBotToken()

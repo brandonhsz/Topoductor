@@ -1,17 +1,5 @@
-import claudeUrl from '../../../../../resources/claude.webp?url'
-import opencodeUrl from '../../../../../resources/opencode.webp?url'
-import gremlinUrl from '../../../../../resources/gremlin.webp?url'
-import gopherUrl from '../../../../../resources/gopher.webp?url'
-import topoUrl from '../../../../../resources/topo.webp?url'
 import { translate } from '@/i18n/i18n'
-import type { CustomPet, SpriteAnimation } from '../../../../shared/pets/pet-types'
-import {
-  CODEX_PET_ANIMATIONS,
-  CODEX_PET_DEFAULT_ANIMATION,
-  CODEX_PET_DEFAULT_COLUMNS,
-  CODEX_PET_DEFAULT_FPS,
-  CODEX_PET_FRAME
-} from '../../../../shared/pets/codex-pet-sprite-defaults'
+import type { CustomPet } from '../../../../shared/pets/pet-types'
 import {
   CLAUDE_PET_ID,
   DEFAULT_PET_ID,
@@ -22,6 +10,8 @@ import {
   isBundledPetId,
   type BundledPetId
 } from './pet-model-ids'
+import { BUNDLED_PET_SPRITES } from './pet-model-sprites'
+import { BUNDLED_PET_URLS } from './pet-model-urls'
 
 export {
   CLAUDE_PET_ID,
@@ -42,59 +32,35 @@ export type BundledPet = {
   sprite?: NonNullable<CustomPet['sprite']>
 }
 
-const CODEX_SHEET_ROWS = 9
-
-function codexLayoutSheet(
-  animations: Record<string, SpriteAnimation>
-): NonNullable<CustomPet['sprite']> {
-  return {
-    frameWidth: CODEX_PET_FRAME.width,
-    frameHeight: CODEX_PET_FRAME.height,
-    columns: CODEX_PET_DEFAULT_COLUMNS,
-    rows: CODEX_SHEET_ROWS,
-    sheetWidth: CODEX_PET_FRAME.width * CODEX_PET_DEFAULT_COLUMNS,
-    sheetHeight: CODEX_PET_FRAME.height * CODEX_SHEET_ROWS,
-    fps: CODEX_PET_DEFAULT_FPS,
-    defaultAnimation: CODEX_PET_DEFAULT_ANIMATION,
-    animations
-  }
-}
-
-// The working row is an 8-frame dance held evenly instead of Codex's 6-frame run.
-const GOPHER_ANIMATIONS: Record<string, SpriteAnimation> = {
-  ...CODEX_PET_ANIMATIONS,
-  running: { row: 7, frames: 8, frameDurationsMs: Array.from({ length: 8 }, () => 175) }
-}
-
 export const BUNDLED_PETS: readonly BundledPet[] = [
   {
     id: TOPO_PET_ID,
     get label() {
       return translate('auto.components.pet.pet.models.7d658dd64d', 'Topo')
     },
-    url: topoUrl,
-    sprite: codexLayoutSheet(CODEX_PET_ANIMATIONS)
+    url: BUNDLED_PET_URLS[TOPO_PET_ID],
+    sprite: BUNDLED_PET_SPRITES[TOPO_PET_ID]
   },
   {
     id: CLAUDE_PET_ID,
     get label() {
       return translate('auto.components.pet.pet.models.2528586aa7', 'Claudino')
     },
-    url: claudeUrl
+    url: BUNDLED_PET_URLS[CLAUDE_PET_ID]
   },
   {
     id: OPENCODE_PET_ID,
     get label() {
       return translate('auto.components.pet.pet.models.a84d5677ff', 'OpenCode')
     },
-    url: opencodeUrl
+    url: BUNDLED_PET_URLS[OPENCODE_PET_ID]
   },
   {
     id: GREMLIN_PET_ID,
     get label() {
       return translate('auto.components.pet.pet.models.7433516faf', 'Gremlin')
     },
-    url: gremlinUrl
+    url: BUNDLED_PET_URLS[GREMLIN_PET_ID]
   },
   {
     // Go gopher by Renée French, CC BY 4.0; see resources/licenses/go-gopher.
@@ -102,8 +68,8 @@ export const BUNDLED_PETS: readonly BundledPet[] = [
     get label() {
       return translate('auto.components.pet.pet.models.837db59019', 'Gopher')
     },
-    url: gopherUrl,
-    sprite: codexLayoutSheet(GOPHER_ANIMATIONS)
+    url: BUNDLED_PET_URLS[GOPHER_PET_ID],
+    sprite: BUNDLED_PET_SPRITES[GOPHER_PET_ID]
   }
 ] as const
 

@@ -31,6 +31,7 @@ import { createTopodStartupTimingForHost } from '../topod/diagnostics/topod-star
 import { restoreTopodTerminalAuthority } from '../topod/host-runtime/topod-restored-terminal-authority'
 import { installTopodFeatureReadiness } from '../runtime/rpc/startup/topod-readiness'
 import { registerRuntimeMetadataCleanup } from './runtime-metadata-cleanup'
+import { setGiteaApiBaseUrlResolver } from '../gitea/auth-config'
 import { isAgentStatusHooksEnabled } from '../../shared/agent-hook-listener/configuration/agent-status-hooks-setting'
 import {
   commitTopodCandidateWithHealth,
@@ -131,6 +132,7 @@ export async function activateBackendRuntime(
     )
   )
   profileShutdown.store = profileStore
+  setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)
   await host.prepareFirstRunEducation?.(profileStore)
   installTopodDaemonProviderRelayRoute(daemonStartup, profileStore)
   const { installTopodUsageService } = await import('../topod/host-runtime/topod-usage-service')

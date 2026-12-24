@@ -1,4 +1,6 @@
 // The cloud relay on any host: the desktop app, Electron `topo serve` and topod.
+import { recordRelayHistory } from '../../observability/relay-history'
+import { onSystemResume } from '../../power/system-power-lifecycle'
 import { getTopoCloudAuthConfig } from '../../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import { onTeamFeatureBlockChanged } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/topo-profiles/topo-cloud-team-policy'
@@ -54,13 +56,17 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
         userDataPath: options.userDataPath,
         appVersion: options.appVersion,
         runtimeRpc: options.runtimeRpc,
-        onStatus: options.onStatus
+        onStatus: (status, ...detail) => {
+          recordRelayHistory('status', status)
+          options.onStatus(status, ...detail)
+        }
       })
     },
     onInstalled: (installed) => {
       service = installed
     }
   })
+  const stopWatchingWake = onSystemResume(() => recordRelayHistory('computer-woke'))
   const stopWatchingPolicy = onTeamFeatureBlockChanged(
     TOPO_CLOUD_TEAM_POLICY_FLAGS.mobileRelay,
     (blocked) => {
@@ -92,6 +98,7 @@ export function installRelayHost(options: RelayHostOptions): RelayHost {
       service?.relayTokenForArtifactStore() ?? Promise.resolve(null),
     stop: () => {
       stopWatchingPolicy()
+      stopWatchingWake()
       options.runtimeRpc.setMobileRelayPairingProviderInstaller(null)
       options.runtimeRpc.setMobileRelayPairingProvider(null)
       service?.stop()

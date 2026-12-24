@@ -1,6 +1,10 @@
 import type { Worktree } from '../worktree/types'
 import type { SidebarRowPlanInputs } from './sidebar-row-plan-inputs'
-import { NO_HIDDEN_PROJECTS, withoutHiddenFilterRepoIds } from '../project/catalog/hidden-projects'
+import {
+  NO_HIDDEN_PROJECTS,
+  fullyHiddenProjectGroupIds,
+  withoutHiddenFilterRepoIds
+} from '../project/catalog/hidden-projects'
 import { ALL_GROUP_KEY, PINNED_GROUP_KEY } from './sections/group-keys'
 import { appendOrderedGroups, type SectionAppendContext } from './sections/group-sections'
 
@@ -78,6 +82,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     inputs.hiddenProjects ?? NO_HIDDEN_PROJECTS
   )
   const hideEmptyGroups = groupBy === 'repo' && projectGroups.length > 0 && filterRepoIds.length > 0
+  const hiddenGroupIds = fullyHiddenProjectGroupIds(projectGroups, repos)
   const projectIndex = buildProjectGroupingIndex(projectGrouping)
   const repoOf = repoOfWorktree ?? ((worktree: Worktree) => repoMap.get(worktree.repoId))
   // Resolve folder membership before groupBy; every mode renders the same set (#15362).
@@ -258,6 +263,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       projectGroups,
       folderWorkspaces: naturalFolders.renderable,
       hideEmptyGroups,
+      hiddenGroupIds,
       projectOrderBy,
       repoOrder
     })
