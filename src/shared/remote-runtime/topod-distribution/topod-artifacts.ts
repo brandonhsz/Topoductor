@@ -276,6 +276,7 @@ export const TOPOD_ARTIFACTS: readonly TopodArtifact[] = [
   { filename: 'codex-rollout-history-references-worker-entry.js' },
   // Orchestration read queries (connector worker activity) run in this worker thread, off the event loop.
   { filename: 'orchestration-reader-entry.js' },
+  { filename: 'page-metadata-worker-entry.js' },
   { filename: TOPOD_PORT_SCAN_COMMAND_WORKER_ENTRY },
   // Forked so transcript parsing stays off the server's event loop.
   { filename: TOPOD_SESSION_SCANNER_SERVICE_ENTRY },
@@ -285,6 +286,7 @@ export const TOPOD_ARTIFACTS: readonly TopodArtifact[] = [
   { filename: TOPOD_SESSION_SEARCH_WORKER_ENTRY },
   // Account worker threads keep CLI probes and Claude setup off the event loop.
   { filename: 'worker-thread-child-process-entry.js' },
+  { filename: 'speech-migration-worker-entry.js' },
   { filename: 'claude-profile-setup-worker-entry.js' },
   // Claude fork and rewind copy a transcript in a worker thread, off the event loop.
   { filename: 'claude-conversation-fork-worker-entry.js' },

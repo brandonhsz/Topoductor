@@ -1,3 +1,4 @@
+import { isBrainSearchLeaf } from './brain-search-chunk-leaves'
 import {
   PACKED_BACKEND_AGENT_SESSION_CHUNK,
   PACKED_BACKEND_ORCHESTRATION_DB_CHUNK,
@@ -27,6 +28,7 @@ export type MainChunkGraphSets = {
   terminalEmulationIds: Set<string>
   workerCoreIds: Set<string>
   lightweightWorkerIds: Set<string>
+  pageMetadataParserIds: Set<string>
   watchdogWorkerIds: Set<string>
   sttWorkerIds: Set<string>
   sessionScannerIds: Set<string>
@@ -48,14 +50,6 @@ export type MainChunkGraphSets = {
 // Jira shares this tiny leaf with the journal worker's lazy markdown; in the boot-loaded desktop half GitHub PR refresh loads no journal chunk.
 function isZodIsolatedEagerLeaf(normalizedId: string): boolean {
   return normalizedId.endsWith('/src/shared/text/prose-url-boundary.ts')
-}
-
-// The bots-db worker's brain search plans queries with these; in the scanner chunk they cost it 400 KB it never runs.
-function isBrainSearchLeaf(normalizedId: string): boolean {
-  return (
-    normalizedId.endsWith('/src/main/ai-vault-search/query/session-search-query-planner.ts') ||
-    normalizedId.endsWith('/src/main/ai-vault-search/storage/session-search-identifier-split.ts')
-  )
 }
 
 // Desktop startup static closures (incl. restored agent-session RPCs): a `-desktop` half never requires its worker-only half.
@@ -107,6 +101,10 @@ export function classifyMainBuildModule(
       sets.zodIsolatedWorkerIds.has(id))
   ) {
     return `${UNPACKED_CHUNK_PREFIX}worker-watchdog`
+  }
+  // The journal reader also imports parse5. Keep it off unrelated workers' startup paths.
+  if (sets.pageMetadataParserIds.has(id)) {
+    return `${UNPACKED_CHUNK_PREFIX}worker-page-parser`
   }
   if (
     sets.lightweightWorkerIds.has(id) &&

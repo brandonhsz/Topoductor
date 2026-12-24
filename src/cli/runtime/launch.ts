@@ -1,10 +1,9 @@
 import { spawn, type ChildProcess, type SpawnOptions } from 'node:child_process'
+import { basename, resolve } from 'node:path'
 import { spawnProcess } from '@topo/process-host'
 import type { ProcessSpec } from '@topo/process-host/process-spec'
-import {
-  SERVE_UPDATE_HANDOFF_PATH_ENV,
-  getServeUpdateHandoffPath
-} from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
+import { getServeUpdateHandoffPath } from '../../shared/remote-runtime/serve-supervisor/serve-update-handoff'
+import { serveChildIo } from './serve/startup/serve-child-io'
 import {
   pinLaunchUserDataPath,
   pinServeUserDataPath,
@@ -50,10 +49,7 @@ import {
 import { MacServeStartupAbortError } from './serve/startup/serve-signal-exit-diagnostic'
 import { superviseServeService } from './serve/supervision/serve-supervised-service'
 import { reexecThisServeUnderInitReaper } from './serve/startup/serve-pid1-init-reaper'
-import {
-  supervisedAppImageUpdate,
-  withServeAppImageRelaunch
-} from './serve/updates/serve-appimage-update'
+import { supervisedAppImageUpdate } from './serve/updates/serve-appimage-update'
 import { relocateThisServeSupervisor } from './serve/supervision/serve-supervisor-relocation'
 import {
   noteServeSupervisorStart,
@@ -82,13 +78,20 @@ export function launchTopoApp(): void {
   const userDataPath = resolveLaunchUserDataPath()
   const overrideExecutable = process.env.TOPO_APP_EXECUTABLE
   if (typeof overrideExecutable === 'string' && overrideExecutable.trim().length > 0) {
+    // The app starts in another cwd, so pin a relative path here; bare names stay PATH lookups.
+    const executable =
+      basename(overrideExecutable) === overrideExecutable
+        ? overrideExecutable
+        : resolve(overrideExecutable)
     const pinned = pinLaunchUserDataPath(
-      [...getExecutableAppArgs(overrideExecutable), BACKGROUND_OPEN_ARG],
+      [...getExecutableAppArgs(executable), BACKGROUND_OPEN_ARG],
       appLaunchEnv(),
       userDataPath
     )
-    spawnDetached(overrideExecutable, pinned.args, {
-      ...getExecutableSpawnOptions(overrideExecutable),
+    spawnDetached(executable, pinned.args, {
+      ...getExecutableSpawnOptions(executable),
+      // Why: the app outlives the caller's terminal; a deleted worktree cwd breaks its codex/Node children.
+      cwd: resolveAppChildCwd(userDataPath),
       env: pinned.env
     })
     return
@@ -111,7 +114,10 @@ export function launchTopoApp(): void {
       appLaunchEnv(),
       userDataPath
     )
-    spawnDetached(process.execPath, pinned.args, { env: pinned.env })
+    spawnDetached(process.execPath, pinned.args, {
+      cwd: resolveAppChildCwd(userDataPath),
+      env: pinned.env
+    })
     return
   }
 
@@ -255,26 +261,18 @@ function spawnElectronServe(
     args.recipeJson !== true && getMacAppBundlePath(executable)
       ? getServeUpdateHandoffPath(userDataPath)
       : null
-  const stopChannelEnv = windowsServe.windowsStopChannelEnv(args.supervise)
-  const childEnv = {
-    ...withServeAppImageRelaunch(pinned.env, args.appImageRelaunchTarget ?? null),
-    ...stopChannelEnv
-  }
-  if (handoffPath) {
-    childEnv[SERVE_UPDATE_HANDOFF_PATH_ENV] = handoffPath
-  }
   const spec: ProcessSpec = {
     program: executable,
     args: childArgs,
     detached: args.recipeJson === true,
     cwd: resolveAppChildCwd(userDataPath),
-    stdio:
-      args.recipeJson === true
-        ? ['ignore', 'pipe', 'inherit']
-        : handoffPath || stopChannelEnv
-          ? ['inherit', 'inherit', 'inherit', 'ipc']
-          : 'inherit',
-    env: childEnv
+    ...serveChildIo({
+      env: pinned.env,
+      appImageRelaunchTarget: args.appImageRelaunchTarget ?? null,
+      handoffPath,
+      recipeJson: args.recipeJson === true,
+      supervise: args.supervise
+    })
   }
   const spawnServer: ServeSpawnChild = shouldRedactSupervisedStdout(args.supervise === true)
     ? redactingSpawn(spawnProcess)

@@ -17,6 +17,7 @@ import {
 } from './topod-remote-host-support'
 import { posixCurrentBootIdentityAssignment } from './remote-install-lock-boot-identity'
 import { posixEndedPidNamespaceShellFunction } from './topod-ended-pid-namespace-shell'
+import { openPosixLockDescriptor } from './posix-lock-descriptor'
 import { posixLaunchMutexOwnerGoneFunction } from './topod-launch-mutex-owner'
 import { TOPOD_PROBE_ANSWERS, posixRelaunchProbeVerdictCases } from './topod-relaunch-probe-verdict'
 
@@ -189,7 +190,7 @@ export function posixSlotLaunchGuardCommands(args: {
   const flockAcquire =
     args.host.os === 'darwin'
       ? ''
-      : 'if topod_path_is_local "$topod_sd" && command -v flock >/dev/null 2>&1 && { command exec 9>>"$topod_llock.flk"; } 2>/dev/null; then while :; do topod_fe=$(LC_ALL=C flock -x -n 9 2>&1); topod_fr=$?; if [ "$topod_fr" -eq 0 ]; then topod_flk=flock; break; elif [ "$topod_fr" -eq 1 ] && [ -z "$topod_fe" ]; then [ "$(date +%s)" -ge "$topod_lend" ] && topod_guard_abort M1; topod_wstep; else exec 9>&-; break; fi; done; fi; '
+      : `if topod_path_is_local "$topod_sd" && command -v flock >/dev/null 2>&1 && ${openPosixLockDescriptor(9, '>>', '"$topod_llock.flk"')}; then while :; do topod_fe=$(LC_ALL=C flock -x -n 9 2>&1); topod_fr=$?; if [ "$topod_fr" -eq 0 ]; then topod_flk=flock; break; elif [ "$topod_fr" -eq 1 ] && [ -z "$topod_fe" ]; then [ "$(date +%s)" -ge "$topod_lend" ] && topod_guard_abort M1; topod_wstep; else exec 9>&-; break; fi; done; fi; `
   const localRebootCheck =
     `topod_pm_mt=$(${fileMtimeExpr('topod_need_reboot_check')}); ` +
     'topod_is_local_fs=0; topod_path_is_local "$topod_need_reboot_check" && topod_is_local_fs=1; ' +

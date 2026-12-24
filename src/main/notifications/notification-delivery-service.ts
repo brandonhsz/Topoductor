@@ -12,6 +12,7 @@ import {
 } from '../ipc/notifications/notification-options'
 import { translateMain } from '../i18n/main-i18n'
 import { agentPushTurnId } from '../runtime/push/mobile-push-delivery-policy'
+import { createDesktopNotificationCooldown } from './desktop-notification-cooldown'
 import { reserveNotificationCooldown } from '../../shared/notifications/notification-burst-cooldown'
 import { toHostSessionPaneKey } from '../../shared/workspace-layout/terminal-surface-id'
 import { isQuietBotResult } from '../../shared/bot-quiet-result'
@@ -71,7 +72,6 @@ export type NotificationDeliveryService = {
 export function createNotificationDeliveryService(
   deps: NotificationDeliveryDependencies
 ): NotificationDeliveryService {
-  const recentDesktopNotifications = new Map<string, number>()
   const recentMobileNotifications = new Map<string, number>()
 
   // Keyed news is announced once by its producer, so only its own repeat may collapse it.
@@ -80,6 +80,8 @@ export function createNotificationDeliveryService(
       request.executionHost,
       request.attentionKey ?? request.worktreeId ?? request.worktreeLabel ?? 'global'
     ])
+
+  const reserveDesktopCooldown = createDesktopNotificationCooldown(dedupeKeyFor, () => deps.now())
 
   const deliverNativeAndRecord = (
     request: NotificationDispatchRequest,
@@ -261,14 +263,7 @@ export function createNotificationDeliveryService(
 
       // Explicit Settings tests bypass burst deduplication.
       if (request.source !== 'test') {
-        // Collapse unkeyed worktree events across sources; attention keys isolate their own repeats.
-        if (
-          !reserveNotificationCooldown(
-            recentDesktopNotifications,
-            dedupeKeyFor(request),
-            deps.now()
-          )
-        ) {
+        if (!reserveDesktopCooldown(request)) {
           return { delivered: false, reason: 'cooldown' }
         }
       }

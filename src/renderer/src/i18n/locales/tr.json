@@ -341,10 +341,11 @@
       "moveToWindow": "Pencereye Taşı",
       "showWindow": "Pencereyi Göster",
       "mainWindow": "Ana Pencere",
-      "moveBackToMainWindow": "Ana Pencereye Geri Taşı",
-      "moveCountBackToMainWindow": "{{count}} Öğeyi Ana Pencereye Geri Taşı",
+      "moveBackToMainWindow": "Ana Pencereye Taşı",
+      "moveAllBackToMainWindow": "{{count}} Öğenin Tümünü Ana Pencereye Taşı",
+      "moveCountBackToMainWindow": "{{count}} Öğeyi Ana Pencereye Taşı",
       "showHostWindow": "{{host}} (Pencereyi Göster)",
-      "moveHostBackToMain": "{{host}} (Ana Pencereye Geri Taşı)",
+      "moveHostBackToMain": "{{host}} (Ana Pencereye Taşı)",
       "floatingTerminal": "Yüzen Terminal",
       "busy": "Çalışma alanı zaten pencereler arasında taşınıyor.",
       "archived": "Arşivlenmiş çalışma alanları yeni pencerede açılamaz.",
@@ -390,6 +391,16 @@
       "status": "Durum",
       "model": "Model",
       "pr": "PR/MR"
+    },
+    "hoverCard": {
+      "pullRequest": "Pull request {{reference}}",
+      "mergeRequest": "Merge request {{reference}}",
+      "issue": "Sorun {{reference}}",
+      "startedByAutomation": "Bir otomasyon tarafından başlatıldı",
+      "startedBy": "Başlatan: {{name}}",
+      "madeWithCli": "Topo CLI ile oluşturuldu",
+      "stopPort": "Durdur",
+      "stopNamedPort": "Durdur: {{name}}"
     }
   },
   "app": {
@@ -1311,7 +1322,7 @@
         "textSize": "Metin boyutu",
         "textSizeDescription": "Mesajlar, etkinlik ve giriş alanı için geçerlidir. Sohbette {{increase}} veya {{decrease}} ile ayarlayın.",
         "codeTextSize": "Kod metni boyutu",
-        "codeTextSizeDescription": "Kod blokları, satır içi kod, komutlar ve araç çıktısı.",
+        "codeTextSizeDescription": "Kod blokları, komutlar ve araç çıktısı.",
         "lineHeight": "Satır yüksekliği",
         "lineHeightDescription": "Mesaj paragrafları ve listeleri için satır aralığı.",
         "lineHeightKeywordLineHeight": "satır yüksekliği",
@@ -1390,7 +1401,26 @@
       },
       "worktreeCardStyle": {
         "prFocused": "PR odaklı",
-        "minimal": "Minimal"
+        "minimal": "Minimal",
+        "preview": "Önizleme",
+        "sampleTitle": "Ödeme toplamını düzelt",
+        "sampleAgentMessage": "Toplamlar artık vergiyi içeriyor"
+      },
+      "warpThemes": {
+        "couldNotReadFile": "Dosya okunamadı.",
+        "couldNotReadFolder": "Klasör okunamadı.",
+        "depthLimitReached": "İç içe klasör derinliği sınırına ulaşıldı.",
+        "fileLimitHit": "Yalnızca ilk {{max}} tema dosyası tarandı.",
+        "fileTooLarge": "Dosya içe aktarmak için fazla büyük ({{size}} bayt, sınır {{limit}}).",
+        "folderEntryLimitHit": "Yalnızca ilk {{max}} klasör girdisi tarandı.",
+        "folderLimitHit": "Yalnızca ilk {{max}} klasör tarandı.",
+        "invalidSource": "Geçersiz Warp teması içe aktarma kaynağı.",
+        "notAFile": "Bir dosya değil.",
+        "previewBudgetExpired": "Yerel Warp teması klasörleri taranamadan önizleme süresi doldu.",
+        "previewBudgetScanExpired": "Tüm tema dosyaları taranamadan önizleme süresi doldu.",
+        "selectedSource": "Seçili Warp temaları",
+        "singleTheme": "Warp teması",
+        "themesLabel": "Warp temaları"
       }
     },
     "browser": {
@@ -3454,7 +3484,7 @@
     "mainWindow": "Ana Pencere",
     "moveWorkspaceToNewWindow": "Çalışma Alanını Yeni Pencereye Taşı",
     "moveTabToNewWindow": "Sekmeyi Yeni Pencereye Taşı",
-    "moveBackToMainWindow": "Ana Pencereye Geri Taşı",
+    "moveBackToMainWindow": "Ana Pencereye Taşı",
     "windowTitleFormat": "{{title}} — Topo"
   },
   "tray": {
@@ -13085,7 +13115,7 @@
             },
             "worktreeCardStyle": {
               "title": "Kart stili",
-              "description": "Çalışma alanı kartlarının kenar çubuğunda nasıl görüneceğini seçin."
+              "description": "Çalışma alanı kartlarının görünümü."
             },
             "appRail": {
               "title": "Uygulama çubuğu",
@@ -24787,9 +24817,12 @@
         "alwaysAllow": "Her zaman izin ver",
         "thisServer": "bu sunucu",
         "title": "{{from}}, bu bilgisayarda {{to}} ile iletişim kurmak istiyor",
-        "notNow": "Şimdi değil",
-        "serverTitle": "{{server}} üzerindeki ajanların buradaki botlara mesaj göndermesine izin verilsin mi?",
-        "serverTitlePills": "<server>{{server}}</server> üzerindeki ajanların buradaki botlara mesaj göndermesine izin verilsin mi?"
+        "accessTitle": "{{server}} üzerinden botlarınıza mesaj gönderilmesine izin verilsin mi?",
+        "about": "Bu istek hakkında",
+        "aboutBody": "{{server}} üzerindeki bir ajan botlarınızdan birine mesaj gönderdi. Kararınızı bekliyor.",
+        "onceEffect": "Bu mesajı teslim et",
+        "alwaysAllowEffect": "{{server}} üzerinden gelen tüm mesajları teslim et",
+        "denyEffect": "Bu mesajı sil"
       },
       "clientAsk": {
         "declined": "Reddedildi",
@@ -28465,9 +28498,6 @@
     "itemLabel": "{{number}} — {{title}}"
   },
   "projectViews": {
-    "empty": {
-      "repoSelection": "GitHub'dan dönen öğelerin hiçbiri Topo'da seçili repository'lerle eşleşmiyor."
-    },
     "layout": {
       "board": "Pano",
       "roadmap": "Yol haritası",
@@ -29886,7 +29916,7 @@
       "distroReplacedFoldersUnreadable": "{{distro}} içinde hangi proje klasörlerinin olduğu denetlenemedi, bu yüzden hiçbir şey taşınmadı. Ana makineye taşı'yı yeniden seçin.",
       "distroReplacedRegistryUnreadable": "Windows'un WSL dağıtımları listesi okunamadı, bu yüzden hiçbir şey taşınmadı. Ana makineye taşı'yı yeniden seçin.",
       "distroReplacedMoveRunning": "{{distro}} ana makinesine bir taşıma zaten sürüyor. Bittiğinde Ana makineye taşı'yı yeniden seçin.",
-      "deferred": "{{distro}} ana makinesine taşıma tamamlanıyor: bazı terminaller hâlâ meşgul.",
+      "deferred": "{{distro}} ana makinesine taşıma tamamlanıyor: bazı terminaller veya sohbetler hâlâ meşgul.",
       "stuck": "{{distro}} ana makinesine yapılan önceki bir taşıma henüz tamamen sonuçlanmadı.",
       "declined": "Bu projeleri bu bilgisayara geri getirdiğiniz için taşıma duraklatıldı.",
       "stateLost": "Topo, {{distro}} için önceki seçiminizi kaybettiğinden bu projeleri kendiliğinden taşımayacak.",
@@ -31748,6 +31778,8 @@
       "older": "{{count}} eski kaydı göster",
       "moreMatches_one": "{{count}} eşleşme daha var. Sonuçları daraltmak için adın daha fazla harfini yazın.",
       "moreMatches_other": "{{count}} eşleşme daha var. Sonuçları daraltmak için adın daha fazla harfini yazın.",
+      "moreRuns_one": "{{count}} çalıştırma daha",
+      "moreRuns_other": "{{count}} çalıştırma daha",
       "searchFailed": "Bu botun sohbetlerinde arama yapılamadı.",
       "showMoreWorkers_one": "{{count}} çalışan daha göster",
       "showMoreWorkers_other": "{{count}} çalışan daha göster",
@@ -33316,7 +33348,6 @@
       "hideBotWorkspaces": "Botların çalışma alanlarını gizle",
       "hideBotWorkspacesAria": "Botun oluşturduğu veya devraldığı çalışma alanlarını projelerinde gösterme; yalnızca botun altında listele",
       "madeBy": "Oluşturan: {{name}}",
-      "botHeader": "Bot",
       "moveToProject": "Projeye taşı",
       "heading": "Çalışma alanları · {{total}}"
     },
@@ -34404,7 +34435,6 @@
       "notFound": "Bot artık kullanılabilir değil.",
       "failed": "Bot yeni pencerede açılamadı.",
       "moveBackFailed": "Bot ana pencereye geri taşınamadı.",
-      "moveBackToMainWindow": "Ana pencereye geri taşı",
       "openCountInNewWindow_one": "{{count}} Botu Yeni Pencerede Aç",
       "openCountInNewWindow_other": "{{count}} Botu Yeni Pencerede Aç"
     },
@@ -35486,7 +35516,6 @@
   "window": {
     "workspaceHeader": {
       "moveBack": "Geri taşı",
-      "moveBackToMain": "Ana pencereye geri taşı",
       "moveBackToProject": "Proje penceresine geri taşı",
       "moveBackToBot": "Bot penceresine geri taşı"
     },
@@ -35503,6 +35532,14 @@
       "reparentedTitle": "{{name}} üst öğesiyle birlikte {{window}} penceresine taşındı",
       "moveFailedNoActiveWorkspace": "Yeni pencereye taşımadan önce bir çalışma alanı seçin",
       "moveFailedArchived": "Arşivlenmiş çalışma alanları yeni pencerede açılamaz"
+    },
+    "dropHighlight": {
+      "dropHere": "Buraya bırak",
+      "dropNamed": "{{name}} öğesini buraya bırak",
+      "dropBots": "{{count}} botu buraya bırak",
+      "dropWorkspaces": "{{count}} çalışma alanını buraya bırak",
+      "dropItems": "{{count}} öğeyi buraya bırak",
+      "cannotDropHere": "Buraya bırakılamaz"
     }
   },
   "ownership": {

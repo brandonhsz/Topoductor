@@ -127,7 +127,7 @@ export const ROOT_HELP_TEXT_PRIMARY = [
   '  repo list                 List repos registered in Topo',
   '  repo add                  Add a project to Topo by filesystem path',
   '  repo show                 Show one registered repo',
-  "  repo set                  Set a repo's non-Topo worktree visibility or browser profile",
+  "  repo set                  Clear a repo's GitHub link, or set worktree visibility or browser profile",
   "  repo hide                 Hide a project from Topo's sidebar",
   "  repo unhide               Show a hidden project in Topo's sidebar again",
   "  repo set-base-ref         Set the repo's default base ref for future worktrees",

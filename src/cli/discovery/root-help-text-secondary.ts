@@ -49,7 +49,7 @@ export const ROOT_HELP_TEXT_SECONDARY = [
   '  topo repo list [--json]',
   '  topo repo add --path <path> [--kind git|folder] [--json]',
   '  topo repo show --repo <selector> [--json]',
-  '  topo repo set --repo <selector> [--external-worktree-visibility show|hide|inherit] [--browser-profile <id>|inherit] [--json]',
+  '  topo repo set --repo <selector> [--upstream none] [--external-worktree-visibility show|hide|inherit] [--browser-profile <id>|inherit] [--json]',
   '  topo repo hide --repo <selector> [--host <host>] [--json]',
   '  topo repo unhide --repo <selector> [--host <host>] [--json]',
   '  topo repo set-base-ref --repo <selector> --ref <ref> [--json]',
