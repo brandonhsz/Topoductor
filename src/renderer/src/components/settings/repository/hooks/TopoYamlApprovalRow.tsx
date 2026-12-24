@@ -77,6 +77,7 @@ export function TopoYamlApprovalRow({
     isPairedHost,
     pairedTrustLoading,
     pairedTrustError,
+    retryPairedTrust,
     isApproved,
     hasPartialApproval,
     refreshDesktopResidue
@@ -171,7 +172,14 @@ export function TopoYamlApprovalRow({
               <Badge variant="outline">
                 {t('auto.components.settings.RepositoryHooksSection.673a7fd10e', 'Checking...')}
               </Badge>
-            ) : pairedTrustError && !hasPartialApproval ? null : isApproved ? (
+            ) : pairedTrustError ? (
+              <Badge variant="warning">
+                {t(
+                  'components.settings.RepositoryHooksSection.topoYamlApprovalUnavailable',
+                  'Server approval unavailable'
+                )}
+              </Badge>
+            ) : isApproved ? (
               <Badge variant="success">
                 {t('components.settings.RepositoryHooksSection.topoYamlApproved', 'Approved')}
               </Badge>
@@ -209,7 +217,18 @@ export function TopoYamlApprovalRow({
               {t('components.settings.RepositoryHooksSection.revokeTopoYamlApproval', 'Revoke')}
             </Button>
           )}
-          {!isApproved && hasSharedScript && (
+          {pairedTrustError && (
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              disabled={pending}
+              onClick={retryPairedTrust}
+            >
+              {t('common.retry', 'Retry')}
+            </Button>
+          )}
+          {!pairedTrustError && !isApproved && hasSharedScript && (
             <Button
               type="button"
               variant="outline"

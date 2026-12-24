@@ -1,10 +1,15 @@
+import { toSafeDisplayLine } from '../../../shared/text/display-text-safety'
+import { sliceAtCodeUnitLimit } from '../../../shared/text/surrogate-safe-text-slice'
 import type { TopodActivationRecord } from './topod-activation-record'
 import {
   TOPOD_UPDATE_CHATS_RUNNING_CODE,
+  TOPOD_UPDATE_LEGACY_CHATS_CODE,
   TOPOD_UPDATE_CHATS_UNCOUNTED_CODE
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
+  countTopodTerminals,
   describeTopodLiveWork,
+  topodUpdateChatBlockers,
   isAnsweredTopodTerminalCensus,
   type TopodTerminalCensus
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
@@ -31,13 +36,26 @@ export type TopodUpdateDecision =
       forceable?: true
       /** Counted live terminals the update would carry across; only on a terminals-running deferral. */
       liveTerminals?: number
+      firstBlockingChatTitle?: string
     }
 
-/** A recount that lost the first census's in-process count cannot show no in-process terminal is starting. */
-export function recountLostInProcessCount(
+/** A preview cannot stand in for a fenced assessment immediately before stop. */
+export function refuseIncompleteRecount(
   first: TopodTerminalCensus,
   recounted: TopodTerminalCensus
 ): TopodUpdateDecision | null {
+  if (
+    (first.updateBlockingChats !== undefined || recounted.updateBlockingChats !== undefined) &&
+    ((recounted.admissionClosedUntil ?? 0) <= 0 ||
+      topodUpdateChatBlockers(recounted) == null ||
+      (first.updateBlockingChats === undefined && recounted.updateBlockingChats === 0))
+  ) {
+    return {
+      action: 'defer',
+      code: TOPOD_UPDATE_CHATS_UNCOUNTED_CODE,
+      reason: 'Topo could not verify chat safety immediately before restart. Nothing was stopped.'
+    }
+  }
   return typeof first.inProcessSessions === 'number' &&
     typeof recounted.inProcessSessions !== 'number'
     ? {
@@ -50,8 +68,8 @@ export function recountLostInProcessCount(
     : null
 }
 
-/** `live-terminals` passes only a counted live-terminal deferral, never an uncounted census. */
-export type TopodUpdateForce = boolean | 'live-terminals'
+/** Only the legacy confirmation accepts new messages racing handoff. Neither confirmation passes an unknown count. */
+export type TopodUpdateForce = boolean | 'live-terminals' | 'legacy-chats'
 
 export type TopodUpdateDeferCode =
   | 'topod_update_terminals_running'
@@ -60,6 +78,7 @@ export type TopodUpdateDeferCode =
   | 'topod_update_daemon_protocol_unverifiable'
   | 'topod_update_ends_in_process_terminals'
   | typeof TOPOD_UPDATE_CHATS_RUNNING_CODE
+  | typeof TOPOD_UPDATE_LEGACY_CHATS_CODE
   | typeof TOPOD_UPDATE_CHATS_UNCOUNTED_CODE
 
 /** Defer live-session mixed-build pairs unless the operator chooses force; force cannot authorize an unsupported daemon protocol. */
@@ -114,6 +133,37 @@ export function planTopodUpdate(input: {
   if (liveSessions === null && input.census.incumbentStopped) {
     return planPastStoppedIncumbent(input)
   }
+  // Direct providers can be busy even on hosts with no terminals or relays.
+  const chats = topodUpdateChatBlockers(input.census)
+  const protectChats = input.force !== true || input.census.updateBlockingChats !== undefined
+  if (typeof chats === 'number' && chats > 0 && protectChats) {
+    const title = toSafeDisplayLine(input.census.firstBlockingChatTitle ?? '')
+    return {
+      action: 'defer',
+      code: TOPOD_UPDATE_CHATS_RUNNING_CODE,
+      ...(title
+        ? {
+            firstBlockingChatTitle:
+              title.length > 80 ? `${sliceAtCodeUnitLimit(title, 79)}…` : title
+          }
+        : {}),
+      reason:
+        `Restarting this server could interrupt ${chats} chat${chats === 1 ? '' : 's'}. ` +
+        'Wait for current turns to finish, then update again.'
+    }
+  }
+  // Hosts predating chat counts can still upgrade when their daemon is idle.
+  if (
+    (chats === null || (chats === undefined && liveSessions !== null && liveSessions > 0)) &&
+    protectChats
+  ) {
+    return {
+      action: 'defer',
+      code: TOPOD_UPDATE_CHATS_UNCOUNTED_CODE,
+      reason:
+        'Topo could not verify that chats would survive this restart. Try again when the host is idle.'
+    }
+  }
   // The census answered and the candidate proved every daemon generation dead: no daemon terminal can be stranded.
   if (
     liveSessions === null &&
@@ -148,7 +198,13 @@ export function planTopodUpdate(input: {
         'on the host, and it waits. Retry once that clears.'
     }
   }
-  if (input.force && crossing.state === 'unverifiable') {
+  const onlyKeptChats =
+    liveSessions !== null &&
+    liveSessions > 0 &&
+    liveSessions === input.census.liveRelays &&
+    input.census.updateBlockingChats === 0
+  const legacy = input.census.legacyChatHandoff
+  if ((input.force || onlyKeptChats || legacy) && crossing.state === 'unverifiable') {
     return {
       action: 'defer',
       code: 'topod_update_daemon_protocol_unverifiable',
@@ -159,7 +215,7 @@ export function planTopodUpdate(input: {
           `${input.candidateVersion} will reach any terminals it is forced past. Retry once ` +
           'that clears.'
         : 'The terminal daemon did not report its protocol, so this update cannot show that ' +
-          `topod ${input.candidateVersion} will reach the terminals it is forced past. Retry ` +
+          `topod ${input.candidateVersion} can reconnect to running terminals or kept chats. Retry ` +
           'when the daemon answers or has stopped.'
     }
   }
@@ -186,34 +242,27 @@ export function planTopodUpdate(input: {
       ]
     }
   }
-  // A chat's provider runs inside topod, so the restart ends its turn though terminals survive;
-  // passing live terminals never covers that. Only full force (which accepts losses) goes on.
-  const chats = input.census.chatSessions
-  if (liveSessions > 0 && typeof chats === 'number' && chats > 0 && input.force !== true) {
+  if (legacy && input.force !== 'legacy-chats') {
     return {
       action: 'defer',
-      code: TOPOD_UPDATE_CHATS_RUNNING_CODE,
+      code: TOPOD_UPDATE_LEGACY_CHATS_CODE,
       reason:
-        `${chats} chat${chats === 1 ? ' runs' : 's run'} on this host, and restarting its server ` +
-        'would end their current turns. Update when they finish.'
+        'Current chats and terminals can keep running. This older server could interrupt messages sent during the update. Wait until it finishes to send more.'
     }
   }
-  // Servers from before chat counts, or a count that failed, may still run chats. Said up front so
-  // plain Update doesn't offer passing terminals that would only stop here.
-  if (liveSessions > 0 && typeof chats !== 'number' && input.force !== true) {
+  if (onlyKeptChats && crossing.state === 'attachable') {
     return {
-      action: 'defer',
-      code: TOPOD_UPDATE_CHATS_UNCOUNTED_CODE,
-      reason:
-        'This host’s server did not report whether chats run on it, and restarting it would ' +
-        'end their current turns. Update when the host is idle.'
+      action: 'proceed',
+      preservesLiveDaemon: true,
+      notes: ['The existing daemon keeps the chats running across the server restart.']
     }
   }
   if (liveSessions > 0 && !input.force) {
+    const terminals = countTopodTerminals(input.census)
     return {
       action: 'defer',
       code: 'topod_update_terminals_running',
-      liveTerminals: liveSessions,
+      ...(terminals ? { liveTerminals: terminals } : {}),
       reason:
         `This host has ${describeTopodLiveWork(liveSessions, input.census.liveRelays)}. ` +
         'The restart would not kill them — the daemon is preserved — but the host would run ' +

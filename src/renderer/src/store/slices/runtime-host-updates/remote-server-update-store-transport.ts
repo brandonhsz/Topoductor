@@ -11,7 +11,10 @@ import { isRuntimeEnvironmentPairingChangedError } from '@/runtime/rpc/environme
 import { remoteServerUpdateErrorMessage } from '@/runtime/hosts/updates/remote-server-update-errors'
 import { getManagedTopodApi } from '@/runtime/hosts/installation/managed-topod-api-availability'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
-import { topodUpdateAnywayConfirmation } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import {
+  topodUpdateAnywayConfirmation,
+  topodUpdateConsent
+} from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   forceUpdateMessage,
   managedServerOutcomeLabel
@@ -107,15 +110,15 @@ export function createTransport(
                 ...(pastLiveTerminals ? { pastLiveTerminals } : {})
               })
             ),
-          describeManagedOutcome: (result, held) =>
-            held
-              ? forceUpdateMessage(
-                  undefined,
-                  topodUpdateAnywayConfirmation(result) === 'uncounted'
-                    ? { uncounted: true }
-                    : { liveTerminals: result.liveTerminals }
-                )
+          describeManagedOutcome: (result, held) => {
+            const confirmation = held && topodUpdateAnywayConfirmation(result)
+            return confirmation
+              ? forceUpdateMessage(undefined, {
+                  ...topodUpdateConsent(null, confirmation),
+                  liveTerminals: result.liveTerminals
+                })
               : managedServerOutcomeLabel(result)
+          }
         }
       : {})
   }

@@ -61,6 +61,7 @@ export function ArtifactCollection({
   deleteArtifacts,
   clearSelectionRef,
   hasMore,
+  loading,
   loadingMore,
   loadMore,
   notice,
@@ -81,6 +82,7 @@ export function ArtifactCollection({
   /** The page's Esc handler clears checked rows through this before it would close the page. */
   clearSelectionRef: React.RefObject<(() => boolean) | null>
   hasMore: boolean
+  loading: boolean
   loadingMore: boolean
   loadMore: () => void
   /** The page's notice band (load error), drawn under the toolbar. */
@@ -317,7 +319,7 @@ export function ArtifactCollection({
                 variant="ghost"
                 size="sm"
                 className="w-full"
-                disabled={loadingMore}
+                disabled={loading || loadingMore}
                 onClick={loadMore}
               >
                 {loadingMore ? <Loader2 className="animate-spin" /> : null}

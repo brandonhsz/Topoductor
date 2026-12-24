@@ -18,7 +18,12 @@ import {
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './topod-transaction-incumbent'
-import { slotProvenStopped, stopTopodSlot, type TopodSlotOptions } from './topod-recovery-slot'
+import {
+  quiesceInterruptedTopodSlot,
+  slotProvenStopped,
+  stopTopodSlot,
+  type TopodSlotOptions
+} from './topod-recovery-slot'
 import { TOPOD_PID_FILENAME, TOPOD_READINESS_FILENAME } from '../install/topod-remote-host-support'
 import type { TopodHostTransport } from '../install/topod-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -242,5 +247,16 @@ describeOnPosix('proving a stop when the incumbent runtime cannot start', () => 
     // A live owner read through the candidate still refuses.
     writeFileSync(join(root, '.topo', TOPOD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
     expect(await slotProvenStopped(options(), remoteDir, [candidateDir])).toBe(false)
+  })
+
+  it('reads them through the incumbent when a crashed standalone candidate cannot answer', async () => {
+    const candidateDir = join(root, '.topo-remote', 'topod-0.2.0+new')
+    mkdirSync(candidateDir, { recursive: true })
+    writeFileSync(join(candidateDir, '.aot'), '1')
+    writeFileSync(join(candidateDir, 'topod'), '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+    const quiesce = () => quiesceInterruptedTopodSlot(options(), '0.2.0+new', oldSlot())
+    await expect(quiesce()).resolves.toBe('exited')
+    writeFileSync(join(root, '.topo', TOPOD_LOCK_FILE_NAME), JSON.stringify({ pid: process.pid }))
+    await expect(quiesce()).rejects.toThrow(/could not be confirmed stopped/)
   })
 })

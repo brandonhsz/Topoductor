@@ -19,7 +19,10 @@ import {
   hasErrorCode,
   inspectProcessSignal
 } from '../../../daemon/endpoint/identity/daemon-process-inspection'
-import { persistTopodCompletedStopReceipt } from './topod-completed-stop-receipt'
+import {
+  persistTopodCompletedStopReceipt,
+  pollTopodStopDecision
+} from './topod-completed-stop-receipt'
 import { readTopodManagedStopDecision } from './topod-managed-stop-decision'
 import { withdrawTopodManagedStopRequest } from './topod-managed-stop-cancellation'
 import {
@@ -124,7 +127,8 @@ export async function completeTopodManagedStop(
     throw new Error('topod_managed_stop_request_permissions_unconfirmed')
   }
   // A cancel between the first check and write had no request file to remove.
-  if (readTopodManagedStopDecision(request) === 'canceled') {
+  let decision = readTopodManagedStopDecision(request)
+  if (decision === 'canceled') {
     withdrawTopodManagedStopRequest(request)
     return 'live'
   }
@@ -133,6 +137,11 @@ export async function completeTopodManagedStop(
     verdict = await observeInstance(request.instance, recorded, options)
     if (verdict !== 'live') {
       return verdict === 'exited' ? completed() : verdict
+    }
+    // A refused stop leaves the server alive. Let the desktop reopen sends immediately.
+    decision ??= await pollTopodStopDecision(request)
+    if (decision === 'canceled') {
+      return 'live'
     }
   }
   return 'live'

@@ -74,6 +74,9 @@ export function managedTopodUpdateForce(input: {
   endInProcessTerminals?: boolean
 }): TopodUpdateForce | undefined {
   if (input.pastLiveTerminals) {
+    if (input.pastLiveTerminals.legacyChatHandoff) {
+      return 'legacy-chats'
+    }
     return input.pastLiveTerminals.uncounted ? true : 'live-terminals'
   }
   if (!input.force) {

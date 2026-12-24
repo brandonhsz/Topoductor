@@ -218,6 +218,7 @@ export default function ArtifactsPage(): React.JSX.Element {
           deleteArtifacts={deleteArtifacts}
           clearSelectionRef={clearSelectionRef}
           hasMore={topoHasMore || claudeCatalog.hasMore}
+          loading={loading}
           loadingMore={loadingMore || claudeCatalog.loadingMore}
           loadMore={() => {
             if (topoHasMore) {

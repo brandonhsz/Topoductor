@@ -7,8 +7,9 @@ import nacl from 'tweetnacl'
 import WebSocket from 'ws'
 import { RelayControlClient } from '../../../../src/main/runtime/mobile-cloud-relay/control-channel/relay-control-client'
 import { CloudRelayTransport } from '../../../../src/main/runtime/rpc/transports/relay-transport'
+import { freePort } from './dev-server'
 
-export const PORT = 8789
+export const PORT = await freePort()
 export const REMOTE = process.env.MVP_URL?.replace(/\/$/, '')
 export const ORIGIN = REMOTE ?? `http://127.0.0.1:${PORT}`
 export const WS_ORIGIN = ORIGIN.replace(/^http/, 'ws')
@@ -63,7 +64,7 @@ export async function mint(key: KeyLike, relayHostId: string, issuer = ISSUER, e
 export const SHIPPED_CAPS = 'pending-conn-details,idle-regional-rehome-v1'
 // `identity` replaces the director's test account (the solo relay names hosts by key).
 export type ControlIdentity = { userId: string; profileId: string; organizationId: string }
-export function control(host: Host, jwt: string, epoch = EPOCH, opts: { drop?: (frame: string) => boolean; caps?: string; identity?: ControlIdentity } = {}) {
+export function control(host: Host, jwt: string, epoch = EPOCH, opts: { drop?: (frame: string) => boolean; caps?: string; identity?: ControlIdentity; rebind?: { previousGeneration: number; controlResumeSecret: string } } = {}) {
   const events = { closes: [] as number[], opens: [] as { connId: string }[], drains: [] as Record<string, unknown>[], dropped: 0, pings: 0, offers: 0, acks: 0 }
   let transport: CloudRelayTransport | null = null
   const client = new RelayControlClient({
@@ -74,6 +75,7 @@ export function control(host: Host, jwt: string, epoch = EPOCH, opts: { drop?: (
     identity: opts.identity ?? { userId: USER, profileId: `prof-${USER}`, organizationId: '' },
     keypair: host.keypair as never,
     appVersion: 'mvp',
+    ...opts.rebind,
     onConnectionOpen: (m) => {
       events.opens.push(m)
       void transport?.openConnection(m)

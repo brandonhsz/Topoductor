@@ -90,7 +90,7 @@ export function topodStandaloneTargetNativeArtifacts(target: string): string[] {
   } else {
     files.push('bin/topo-provider-exec')
     if (target.startsWith('darwin-')) {
-      files.push('bin/topo-process-query')
+      files.push('bin/topo-process-query', 'topod.libsqlite3.dylib')
     }
   }
   return files

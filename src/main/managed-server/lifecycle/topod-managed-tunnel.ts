@@ -166,6 +166,8 @@ export function startTopodManagedTunnel(
   return managedTunnels.start(environmentId, target, connection, remotePort, checks)
 }
 
+export const captureTopodManagedTunnelClose = managedTunnels.captureClose
+
 export function closeTopodManagedTunnel(environmentId: string): Promise<void> {
   return managedTunnels.close(environmentId)
 }

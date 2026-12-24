@@ -15055,7 +15055,8 @@
             "forceUpdateUncounted": "Topo no pudo contar los terminales de este host. La actualización solo continúa si no hay ningún daemon de terminal ejecutándose allí, y los terminales que ejecute el propio servidor de Topo se cerrarán.",
             "topoVersion": "Topo en este host: {{version}}",
             "stopTopoDescription": "Detiene Topo en el host SSH y lo quita de esta lista.",
-            "updateTopoOnHost": "Actualizar Topo en este host"
+            "updateTopoOnHost": "Actualizar Topo en este host",
+            "forceUpdateLegacyChats": "Los chats y terminales actuales pueden seguir funcionando. Este servidor antiguo podría interrumpir la entrega de mensajes enviados durante la actualización. Espera a que termine antes de enviar más mensajes."
           },
           "description": "Topo se instala en un host SSH vacío y se mantiene actualizado.",
           "deploy": {
@@ -15137,8 +15138,9 @@
             "hostNewer": "No se hizo: una versión más reciente de Topo ejecutó por última vez el servidor de este host. Actualiza Topo y vuelve a intentarlo.",
             "preflightFailed": "No se hizo: el nuevo servidor de Topo no superó su comprobación de inicio en este host, así que Topo dejó el host como estaba.",
             "defaultServerRowMenu": "No se completó: este servidor es el host predeterminado para proyectos nuevos. Cambia el host predeterminado desde el menú ⋯ de un servidor antes de detenerlo.",
-            "chatsRunning": "Aún no está listo: hay chats en ejecución en este host. Actualiza cuando terminen.",
-            "chatsUncounted": "Aún no está listo: el servidor de este host no puede indicar si hay chats en ejecución, y actualizar los cerraría. Actualiza cuando el host esté inactivo."
+            "chatInterrupted": "La actualización podría interrumpir «{{title}}». Vuelve a intentarlo cuando el chat esté inactivo. En servidores antiguos, puede que primero deba detenerse el agente.",
+            "chatsRunning": "La actualización reinicia el servidor y podría interrumpir un chat. Vuelve a intentarlo cuando terminen los agentes. Los servidores antiguos también pueden contar los chats inactivos.",
+            "chatsUncounted": "Topo no pudo determinar si un reinicio interrumpiría algún chat. Vuelve a intentar la actualización cuando este host esté inactivo."
           },
           "reassurance": "Conecta por SSH. Solo la lista de proyectos, pestañas y terminales de Topo pasa al host. El código y los archivos permanecen donde están."
         },
@@ -28629,6 +28631,7 @@
     },
     "botWindow": {
       "offlineNotice": "El host está sin conexión. Las acciones no estarán disponibles hasta que se vuelva a conectar.",
+      "hostFullNotice": "El equipo de {{bot}} ha alcanzado su límite de conexiones. Topo seguirá intentándolo.",
       "offlineBot": "Bot sin conexión"
     },
     "tabWindow": {
@@ -29230,6 +29233,7 @@
       "savedBranchRecipeGlobal": "Receta de nombres de rama guardada como valor predeterminado global."
     },
     "remoteError": {
+      "trackingIncomplete": "El envío se completó. Revisa la configuración de seguimiento de esta rama antes de volver a enviar cambios.",
       "submodule": {
         "namedRemoteChanged": "El submódulo '{{name}}' tiene cambios en el remoto. Haz pull dentro del submódulo y vuelve a intentarlo.",
         "remoteChanged": "Un submódulo tiene cambios en el remoto. Haz pull dentro del submódulo y vuelve a intentarlo.",
@@ -33314,6 +33318,7 @@
       "delete": "Eliminar bot",
       "runsOn": "Se ejecuta en {{host}}",
       "disconnected": "Desconectado",
+      "hostFull": "Límite de conexiones alcanzado",
       "idle": "Inactivo",
       "paused": "En pausa",
       "reading": "Leyendo tu mensaje",
@@ -34433,11 +34438,7 @@
       "lookNowPaused": "Activa el bot para que revise.",
       "lookNowFailed": "No se pudo iniciar la revisión. Inténtalo de nuevo.",
       "startFailed": "Esa sugerencia ya no aparece en la lista.",
-      "newSuggestions_one": "{{count}} sugerencia nueva · haz clic para verla",
-      "newSuggestions_other": "{{count}} sugerencias nuevas · haz clic para verlas",
-      "newSuggestions_many": "{{count}} sugerencias nuevas · haz clic para verlas",
       "newCount": "{{count}} nuevas",
-      "newSuggestions": "{{count}} sugerencias nuevas · haz clic para verlas",
       "lookingShort": "Revisando"
     },
     "firstScreen": {

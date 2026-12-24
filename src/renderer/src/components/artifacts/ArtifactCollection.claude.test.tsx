@@ -92,6 +92,7 @@ function renderCollection(
         deleteArtifacts={vi.fn(async () => true)}
         clearSelectionRef={{ current: null }}
         hasMore={false}
+        loading={false}
         loadingMore={false}
         loadMore={vi.fn()}
         claude={{ entries: claude, deletingKey: null, deleteClaudeArtifact }}

@@ -1,17 +1,23 @@
 import { lstatSync } from 'node:fs'
+import { lstat } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import type { z } from 'zod'
-import { readNodeFileSyncWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
+import {
+  readNodeFileSyncWithinLimit,
+  readNodeFileWithinLimit
+} from '../../../../shared/file-content/node-bounded-file-reader'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
 import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   TOPOD_STOP_RECEIPTS_DIRNAME,
   TopodCompletedStopReceiptSchema,
+  TopodManagedStopDecisionSchema,
   TopodManagedStopRequestSchema,
   TopodDaemonRetirementRecordSchema,
   topodManagedStopRequestKey,
   type TopodCompletedStopReceipt,
   type TopodDaemonRetirementRecord,
+  type TopodManagedStopDecision,
   type TopodManagedStopRequest
 } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
@@ -46,9 +52,35 @@ export function readTopodStopReceipt<T extends { request: TopodManagedStopReques
     }
     throw error
   }
-  const receipt = schema.parse(
-    JSON.parse(readNodeFileSyncWithinLimit(path, RECEIPT_MAX_BYTES).buffer.toString('utf8'))
-  )
+  return parseReceipt(request, schema, readNodeFileSyncWithinLimit(path, RECEIPT_MAX_BYTES).buffer)
+}
+
+export async function pollTopodStopDecision(
+  request: TopodManagedStopRequest
+): Promise<TopodManagedStopDecision['decision'] | null> {
+  const path = topodStopReceiptPath(request, 'decision')
+  try {
+    if (!(await lstat(path)).isFile()) {
+      throw new Error('topod_stop_receipt_unverifiable')
+    }
+    const { buffer } = await readNodeFileWithinLimit(path, RECEIPT_MAX_BYTES, {
+      regularFileOnly: true
+    })
+    return parseReceipt(request, TopodManagedStopDecisionSchema, buffer).decision
+  } catch (error) {
+    if (hasErrorCode(error, 'ENOENT')) {
+      return null
+    }
+    throw error
+  }
+}
+
+function parseReceipt<T extends { request: TopodManagedStopRequest }>(
+  request: TopodManagedStopRequest,
+  schema: z.ZodType<T>,
+  buffer: Buffer
+): T {
+  const receipt = schema.parse(JSON.parse(buffer.toString('utf8')))
   if (topodManagedStopRequestKey(receipt.request) !== topodManagedStopRequestKey(request)) {
     throw new Error('topod_stop_receipt_mismatch')
   }

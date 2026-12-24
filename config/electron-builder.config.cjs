@@ -387,6 +387,7 @@ module.exports = {
     // Repo inputs already bundled/copied through extraResources would bloat app.asar.
     '!src{,/**/*}',
     '!out/desktop-bun-aot{,/**/*}',
+    '!out/desktop-bun-aot-core{,/**/*}',
     '!out/topod{,/**/*}',
     // Never in app.asar: the template ships via topodTemplateExtraResource; prebuilds are build inputs.
     '!out/topod-*{,/**/*}',

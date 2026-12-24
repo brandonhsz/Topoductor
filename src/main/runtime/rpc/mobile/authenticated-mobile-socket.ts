@@ -6,7 +6,7 @@ import type { E2EEChannel } from './e2ee/e2ee-channel'
 import type {
   AuthenticatedMobileSocket,
   MobileSocketTransportMetadata
-} from './mobile-socket-wiring'
+} from './mobile-socket-transport'
 
 export function authenticatedMobileSocket(
   ws: WebSocket,

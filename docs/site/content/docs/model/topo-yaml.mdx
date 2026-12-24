@@ -90,12 +90,14 @@ Setup runs in a **Setup** terminal. On macOS/Linux, Topo writes a Bash runner wi
 
 The setup runner receives:
 
-| Variable                                  | Value                                                             |
-| ----------------------------------------- | ----------------------------------------------------------------- |
-| `TOPO_ROOT_PATH`                          | Primary checkout path.                                            |
-| `TOPO_WORKTREE_PATH`                      | New worktree path.                                                |
-| `TOPO_WORKSPACE_NAME`                     | Worktree directory basename, rather than a renamed display title. |
-| `CONDUCTOR_ROOT_PATH`, `GHOSTX_ROOT_PATH` | Compatibility aliases for `TOPO_ROOT_PATH`.                       |
+| Variable                                                        | Value                                                                   |
+| --------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `TOPO_ROOT_PATH`                                                | Primary checkout path for the repository running setup.                 |
+| `TOPO_WORKTREE_PATH`                                            | New checkout path for that repository.                                  |
+| `TOPO_WORKSPACE_NAME`                                           | Worktree directory basename, or the display name of a folder workspace. |
+| `CONDUCTOR_ROOT_PATH`, `GHOSTX_ROOT_PATH`, `SUPERSET_ROOT_PATH` | Aliases for `TOPO_ROOT_PATH`.                                           |
+| `CONDUCTOR_WORKSPACE_PATH`, `SUPERSET_WORKSPACE_PATH`           | Aliases for `TOPO_WORKTREE_PATH`.                                       |
+| `CONDUCTOR_WORKSPACE_NAME`, `SUPERSET_WORKSPACE_NAME`           | Aliases for `TOPO_WORKSPACE_NAME`.                                      |
 
 Paths and shell syntax differ by platform. Use `$TOPO_WORKTREE_PATH` in Bash and `%TOPO_WORKTREE_PATH%` in `.cmd` scripts. `wait-for-setup` waits for successful setup before agent startup; either the YAML or local wait setting enables it. This controls startup order, not whether setup runs.
 
