@@ -401,7 +401,8 @@ describe('Remaining settings search keywords and gates across locales', () => {
       expect(badge()).toHaveLength(0)
       web.mockReturnValue(false)
       platform.mockReturnValue('win32')
-      expect(badge()).toHaveLength(0)
+      // Topo also badges the Windows taskbar.
+      expect(badge()).toHaveLength(1)
       platform.mockReturnValue('darwin')
       advanceTranslationResourceVersion()
       expect(matchesSettingsSearch('dock', badge())).toBe(true)

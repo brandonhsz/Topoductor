@@ -17,7 +17,11 @@ beforeEach(() => {
     ui: { set: vi.fn(async () => undefined) },
     runtime: { call }
   })
-  useAppStore.setState({ repos: [repo, { ...repo, id: 'recipes', displayName: 'recipe-box' }] })
+  // Topo hides the default-branch workspace by default, which would count as an active filter.
+  useAppStore.setState({
+    repos: [repo, { ...repo, id: 'recipes', displayName: 'recipe-box' }],
+    hideDefaultBranchWorkspace: false
+  })
 })
 
 afterEach(() => {
