@@ -16,14 +16,11 @@ import { BOT_CHAT_ID_PREFIX } from '../../shared/bots/bot-chat-row'
 import type { RuntimeRpcSuccess } from '../../shared/remote-runtime/rpc/runtime-rpc-envelope'
 import { printResult } from '../output/command-result-output'
 import {
-  formatAutomationRunSteps,
-  formatAutomationRunWait,
   formatAutomationRunWorkflowLines,
   formatAutomationSteps
 } from './automation-workflow-format'
 import { formatLocalTime } from '../output/local-time'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
-import { terminalSafeLine } from '../../shared/terminal/output/terminal-safe-text'
 import { ruleWarnings, type RuleWarnings } from './automation-rule-omissions'
 import { formatAutomationResultsTo } from './automation-results-to'
 import {
@@ -32,14 +29,8 @@ import {
   formatAutomationRunPrecheck,
   type AutomationRunFollowUpTarget
 } from './automation-run-lines'
-import {
-  formatAutomationRunWaiting,
-  formatAutomationRunWaitingDetail
-} from './automation-run-waiting-format'
-
-/** A column field on one line: a line break leaves the indent after it, which would shift the next column. */
-const columnField = (value: string): string =>
-  terminalSafeLine(value).replaceAll(/\s+/g, ' ').trim()
+import { formatAutomationRunWaitingDetail } from './automation-run-waiting-format'
+import { columnField } from './automation-runs-format'
 
 export type AutomationListPayload = RuleWarnings & {
   automations: Automation[]
@@ -266,24 +257,4 @@ export function formatAutomationRun(
     ...(result.run.error ? [`error: ${result.run.error}`] : []),
     formatAutomationRunFollowUp(result.run.automationId, target)
   ].join('\n')
-}
-
-export function formatAutomationRunsPage(result: {
-  runs: AutomationRun[]
-  nextCursor: string | null
-}): string {
-  const runs = formatAutomationRuns(result)
-  return result.nextCursor ? `${runs}\n\nNext page: --cursor ${result.nextCursor}` : runs
-}
-
-export function formatAutomationRuns(result: { runs: AutomationRun[] }): string {
-  if (result.runs.length === 0) {
-    return 'No automation runs found.'
-  }
-  return result.runs
-    .map(
-      (run) =>
-        `${run.id}  ${run.automationId}  ${run.status}  ${run.trigger}  ${new Date(run.scheduledFor).toISOString()}\n${columnField(run.title)}${formatAutomationRunWait(run) || (run.waiting ? `\n${formatAutomationRunWaiting(run.status, run.waiting)}` : '')}${formatAutomationRunSteps(run)}${run.precheckResult ? `\nprecheck: ${formatAutomationRunPrecheck(run)}` : ''}${run.error ? `\nerror: ${run.error}` : ''}`
-    )
-    .join('\n\n')
 }
