@@ -20,10 +20,10 @@ if ($ExecutionContext.SessionState.LanguageMode -eq "FullLanguage" -and
     # Preserve Windows CJK output by keeping ConPTY on UTF-8 without bypassing
     # profile loading or execution-policy checks.
     try {
-        [Console]::OutputEncoding = [System.Text.UTF8Encoding]::new()
-        [Console]::InputEncoding = [System.Text.UTF8Encoding]::new()
+        [Console]::OutputEncoding = [Text.UTF8Encoding]::new()
+        [Console]::InputEncoding = [Text.UTF8Encoding]::new()
         $OutputEncoding = [Console]::OutputEncoding
-    } catch { Write-Error $_ -ErrorAction Continue }
+    } catch { Write-Error $_ -ea Continue }
 
 ${getPowerShellOmpShellWrapper()}
 ${getPowerShellAgentWrappers()}
@@ -41,38 +41,39 @@ ${getPowerShellAgentWrappers()}
         # Capture FIRST; any other expression can clobber PowerShell's success bit.
         $fakeExitCode = [int](!$global:?)
         Set-StrictMode -Off
+        $topoOsc = $Global:__TopoOsc133State
         $result = ""
 
         if ($PWD.Provider.Name -eq 'FileSystem') {
             $cwdPath = $PWD.ProviderPath
-            if ([System.IO.Path]::DirectorySeparatorChar -eq [char]92) {
+            if ([IO.Path]::DirectorySeparatorChar -eq [char]92) {
                 $cwdPath = $cwdPath.Replace([char]92, [char]47)
                 $cwdPath = $cwdPath -replace '^//[?.]/UNC/', '//' -replace '^//[?.]/(?=[A-Za-z]:/)', ''
             }
             if ($cwdPath -match '^[A-Za-z]:/') { $cwdPath = '/' + $cwdPath }
-            $cwdPath = ($cwdPath.Split('/') | ForEach-Object { [System.Uri]::EscapeDataString($_) }) -join '/'
-            $result += "$($Global:__TopoOsc133State.Esc)]7;file://localhost$cwdPath$($Global:__TopoOsc133State.Bel)"
+            $cwdPath = ($cwdPath.Split('/') | ForEach-Object { [Uri]::EscapeDataString($_) }) -join '/'
+            $result += "$($topoOsc.Esc)]7;file://localhost$cwdPath$($topoOsc.Bel)"
         }
 
         # Emit D from prompt, not readline state. Some profile setups bypass
         # PSConsoleHostReadLine; the consumer only needs completion.
-        if ($Global:__TopoOsc133State.HasSeenPrompt) {
-            $result += "$($Global:__TopoOsc133State.Esc)]133;D;$fakeExitCode$($Global:__TopoOsc133State.Bel)"
+        if ($topoOsc.HasSeenPrompt) {
+            $result += "$($topoOsc.Esc)]133;D;$fakeExitCode$($topoOsc.Bel)"
         }
-        $Global:__TopoOsc133State.HasSeenPrompt = $true
+        $topoOsc.HasSeenPrompt = $true
 
-        $result += "$($Global:__TopoOsc133State.Esc)]133;A$($Global:__TopoOsc133State.Bel)"
+        $result += "$($topoOsc.Esc)]133;A$($topoOsc.Bel)"
         # Preserve the previous success/failure value for prompts that inspect it.
         if ($fakeExitCode -ne 0) { Write-Error "failure" -ea ignore }
-        $result += $Global:__TopoOsc133State.OriginalPrompt.Invoke()
-        $result += "$($Global:__TopoOsc133State.Esc)]133;B$($Global:__TopoOsc133State.Bel)"
+        $result += $topoOsc.OriginalPrompt.Invoke()
+        $result += "$($topoOsc.Esc)]133;B$($topoOsc.Bel)"
         $result
     }
 
     # Local ConPTY delivers real Alt+Left/Right (#29177) and maps Shift+Enter's ESC+CR to Alt+Enter; mirror missing chords.
     if ($Global:__TopoOsc133State.HasPSReadLine) {
         & {
-            $bound = Get-PSReadLineKeyHandler -Bound -ErrorAction SilentlyContinue
+            $bound = Get-PSReadLineKeyHandler -Bound -ea 0
             foreach ($pair in ('Alt+LeftArrow', 'Alt+b'), ('Alt+RightArrow', 'Alt+f'), ('Alt+Enter', 'Shift+Enter')) {
                 $source = $bound | Where-Object Key -ceq $pair[1] | Select-Object -First 1
                 if ($source -and -not ($bound | Where-Object Key -eq $pair[0])) {
@@ -85,6 +86,7 @@ ${getPowerShellAgentWrappers()}
     if ($Global:__TopoOsc133State.HasPSReadLine -and
         $null -ne $Global:__TopoOsc133State.OriginalReadLine) {
         function Global:PSConsoleHostReadLine {
+            # Invoke FIRST; an assignment before it resets the $? that PSReadLine reports to predictors.
             $commandLine = $Global:__TopoOsc133State.OriginalReadLine.Invoke()
             [Console]::Write("$($Global:__TopoOsc133State.Esc)]133;C$($Global:__TopoOsc133State.Bel)")
             return $commandLine
@@ -93,9 +95,9 @@ ${getPowerShellAgentWrappers()}
 }
 `
 
-// Strip comments and indentation to leave command-line space for appended startup commands (no multi-line strings).
+// Strip comments, blank lines and indentation to leave command-line space for appended startup commands (no multi-line strings).
 const POWERSHELL_OSC133_BOOTSTRAP_PAYLOAD = POWERSHELL_OSC133_BOOTSTRAP.replace(
-  /^[ \t]*#.*\n/gm,
+  /^[ \t]*(?:#.*)?\n/gm,
   ''
 ).replace(/^[ \t]+/gm, '')
 

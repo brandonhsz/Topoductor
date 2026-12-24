@@ -402,6 +402,14 @@
     }
   },
   "chat": {
+    "turnEffects": {
+      "automationUpdated": "Se actualizó {{name}}",
+      "automationCreated": "Se creó {{name}}",
+      "title": "Qué cambió",
+      "remembered_one": "{{count}} dato recordado",
+      "remembered_other": "{{count}} datos recordados",
+      "remembered_many": "{{count}} datos recordados"
+    },
     "card": {
       "savedForLater": "{{what}} · guardado para más tarde",
       "moreOptions": "Más opciones",
@@ -591,6 +599,8 @@
       "unavailable": "Visualización no disponible"
     },
     "notice": {
+      "configurationWarning": "{{agent}}: advertencia de configuración. Ver detalles.",
+      "deprecationNotice": "{{agent}}: aviso de obsolescencia. Ver detalles.",
       "compaction": "Contexto compactado",
       "contextCleared": "Contexto borrado",
       "plan": "Plan",
@@ -1174,8 +1184,6 @@
         "template": "Plantilla",
         "dismiss": "Descartar",
         "notSent": "No se pudo enviar eso al bot. Inténtalo de nuevo.",
-        "notNow": "Ahora no",
-        "heading": "Nuevo bot",
         "runsOn": "Se ejecuta con {{agent}}",
         "runsOnLike": "Se ejecuta con {{agent}}, como {{bot}}",
         "asksFor": "Pide usar {{agent}}",
@@ -1205,7 +1213,6 @@
         "noCalls": "Aún no hay llamadas",
         "lastCall": "Última llamada {{ago}}",
         "copied": "Copiado",
-        "copyUrl": "Copiar URL",
         "copyFailed": "Reintentar copia"
       },
       "memory": {
@@ -1216,9 +1223,6 @@
         "openMemory": "Abrir memoria"
       },
       "google": {
-        "receipt": {
-          "change": "Cambiar"
-        },
         "path": {
           "title": "¿Cómo lo configuramos?",
           "doIt": "Hazlo por mí",
@@ -1311,76 +1315,31 @@
         "adminRequest": "Por favor, marca esta app de Google como De confianza en la Consola de administración (Seguridad › Controles de API › Gestionar el acceso de aplicaciones de terceros): {{clientId}}"
       },
       "importDone": {
-        "heading": "Importación completada",
         "title": "{{name}} se importó desde {{app}}",
-        "open": "Abrir",
-        "stayed": "Se quedan en {{app}}: {{things}}. No se cambió nada en {{app}}.",
         "unchanged": "No se cambió nada en {{app}}.",
-        "paused": "Las automatizaciones están en pausa para que nada se ejecute dos veces. Actívalas cuando hayas desactivado el bot antiguo en {{app}}.",
         "soulOnComputer": "Abre el alma y la memoria en Topo, en tu equipo."
       },
-      "importPlan": {
-        "comes": "Se importará",
-        "changed": "Se importará con cambios",
-        "already": "Ya está aquí",
-        "stays": "Se quedará en {{app}}",
-        "fromAgain": "De {{app}}, otra vez",
-        "from": "De {{app}}",
-        "selected": "{{chosen}} de {{total}} seleccionados · las claves y los inicios de sesión nunca se copian",
-        "importOne": "Importar 1 elemento",
-        "importMany": "Importar {{count}} elementos",
-        "askedOne": "Se pidió importar 1 elemento",
-        "askedMany": "Se pidió importar {{count}} elementos"
-      },
       "composio": {
-        "heading": "Composio",
-        "step": "Paso {{index}} de {{total}}",
         "setUpTitle": "{{app}} necesita una configuración única en Composio",
-        "setUpDeveloperApp": "Crea una app de desarrollador en el sitio para desarrolladores de {{app}}. La página de {{app}} en Composio explica cómo.",
         "setUpAuthConfig": "En Composio, abre Auth Configs, añade una para {{app}} y pega las claves de tu app de desarrollador.",
-        "setUpCheckAgain": "Vuelve aquí y elige Verificar de nuevo.",
-        "setUpNotYet": "Composio aún no tiene ninguna Auth Config para {{app}}.",
         "openAuthConfigs": "Abrir Auth Configs",
         "appGuide": "Página de {{app}}",
         "checkAgain": "Verificar de nuevo",
         "connectTitle": "Conectar {{app}}",
         "connecting": "Esperando a que termines de iniciar sesión en tu navegador",
-        "connectKeyNote": "Abre Composio para introducir tu clave de API de {{app}}. La guarda Composio, no Topo.",
-        "connectNote": "Abre el inicio de sesión de {{app}} desde Composio en tu navegador. Composio guarda este inicio de sesión, no Topo.",
-        "signInOnComposio": "Inicia sesión en {{app}} en la página de Composio.",
         "openAgain": "Abrir de nuevo",
-        "cancel": "Cancelar",
         "keyFirst": "Primero añade tu clave de Composio.",
-        "connect": "Conectar {{app}}",
-        "byHandCopy": "Copia la dirección de {{bot}}.",
-        "byHandPaste": "En Composio, abre los ajustes de tu proyecto, luego Webhooks, y pégala.",
         "byHandOpen": "Abrir Composio",
         "byHandDone": "Listo",
-        "byHandDoneNote": "Después, Topo activa {{trigger}} y guarda el secreto de firma de Composio.",
-        "eventsTitle": "Haz que Composio llame a {{bot}} con {{trigger}}",
-        "eventsReplaceNote": "Tu proyecto de Composio ya envía sus eventos a otra dirección. Si configuras esto, se enviarán aquí y esa dirección dejará de recibirlos.",
-        "eventsOneAddressNote": "Topo activa {{trigger}} para tu inicio de sesión. Los eventos de tu proyecto de Composio llegan a Topo en una sola dirección, y cada uno va al bot al que corresponde.",
-        "eventsDone": "✓ Configurado",
-        "eventsChosenByHand": "Lo haces en Composio",
         "eventsReplace": "Reemplazar y configurar",
-        "eventsSetUp": "Configurarlo",
-        "eventsByHand": "Configuración manual",
-        "keyAdded": "✓ Clave añadida",
-        "declined": "Descartado",
         "keyRejectedTitle": "Reemplazar tu clave de Composio",
         "keyTitle": "Añadir tu clave de Composio",
         "keyRejectedNote": "Composio ya no acepta la clave guardada. Crea una nueva en Composio, en Settings, API Keys.",
         "keyLabel": "Clave de API de Composio",
         "keyPlaceholder": "Pega tu clave",
-        "keyPurposeOnHost": "La clave de tu proyecto de Composio permite que los bots de {{host}} usen las apps que conectes allí. Se queda en {{host}}; los bots nunca la ven.",
-        "keyPurpose": "La clave de tu proyecto de Composio permite que tus bots usen las apps que conectes allí. Se queda en tu equipo; los bots nunca la ven.",
-        "checking": "Comprobando…",
         "replaceKey": "Reemplazar clave",
         "addKey": "Añadir clave",
         "getKey": "Obtener una clave",
-        "dismiss": "Descartar",
-        "goneHeading": "Necesita configuración",
-        "ready": "Listo",
         "goneTitle": "{{bot}} no puede usar {{app}} ahora",
         "readyTitle": "{{bot}} ya puede usar {{app}}",
         "goneDetail": "Vuelve a configurarla desde las Herramientas del bot.",
@@ -1390,19 +1349,11 @@
         "browse": "Explorar más apps"
       },
       "webhookSetup": {
-        "heading": "Configurar un webhook",
-        "on": "Activado",
-        "hint": "Dirige tu servicio a esta URL",
-        "gettingUrl": "Obteniendo la URL…",
-        "keyAndSecret": "Clave y secreto de firma",
         "headerKey": "Clave del encabezado",
         "copy": "Copiar",
         "signingSecret": "Secreto de firma",
-        "noSecret": "Ninguno",
         "sampleCall": "Llamada de muestra",
-        "sampleNote": "Inicia una ejecución real",
-        "send": "Enviar",
-        "copiedReceipt": "✓ URL copiada"
+        "send": "Enviar"
       }
     },
     "messageTime": {
@@ -1725,6 +1676,18 @@
       "waitingOnTasks_many": "Esperando a que terminen {{count}} tareas en segundo plano"
     },
     "question": {
+      "fromChat": "Del chat «{{chat}}»",
+      "saved": "Pregunta guardada en Elementos",
+      "answer": "Responder",
+      "notSent": "No se pudo enviar tu respuesta. Vuelve a intentarlo.",
+      "movedOn": "Esta pregunta ya se respondió.",
+      "typeAnswer": "Escribe tu respuesta",
+      "answering": "Respondiendo a «{{question}}»",
+      "stopAnswering": "Dejar de responder",
+      "ownWords": "Responde con tus propias palabras",
+      "readMore": "Toca para leer más",
+      "wordsOnly": "Solo se admite texto. Cierra esta barra para enviar archivos al chat.",
+      "noLongerOpen": "Ya no hace falta responder. Cierra esta barra para volver al chat.",
       "openInItems": "Abrir en Elementos"
     }
   },
@@ -2282,6 +2245,39 @@
       "viewedFile": "{{path}} visto"
     },
     "native-chat": {
+      "botRuns": {
+        "today": "Hoy",
+        "yesterday": "Ayer",
+        "didNotFinish": "Sin completar",
+        "finished": "Finalizada",
+        "runs": "Ejecuciones",
+        "since": "{{count}} ejecuciones desde {{time}}",
+        "all": "Todas",
+        "count_one": "{{count}} ejecución",
+        "count_many": "{{count}} ejecuciones",
+        "count_other": "{{count}} ejecuciones"
+      },
+      "botFold": {
+        "ranTimes": "{{count}} ejecuciones",
+        "didNotFinish": "Sin completar: {{count}}",
+        "messages": "{{count}} mensajes",
+        "since": "desde {{time}}",
+        "count": "{{count}} actualizaciones",
+        "memoryUpdated": "Memoria actualizada",
+        "toolAdded": "Herramienta agregada",
+        "importDone": "Importación finalizada",
+        "ran": "Ejecutado",
+        "automationCreated": "Automatización creada",
+        "automationUpdated": "Automatización actualizada",
+        "waitOver": "Espera finalizada"
+      },
+      "botRequest": {
+        "asked": "Le preguntó a",
+        "handedTo": "Se lo pasó a"
+      },
+      "clientAsk": {
+        "pairedComputer": "Equipo emparejado"
+      },
       "slashCommandDescriptions": {
         "newChat": "Iniciar un chat nuevo",
         "compactContext": "Compactar el contexto de la conversación",
@@ -7603,16 +7599,7 @@
       "footer": "Solo lectura. Cada revisión usa tu plan del agente."
     },
     "connectorOffer": {
-      "connected": "Conectado",
       "paused": "En pausa hasta que {{host}} inicie sesión en Topo.",
-      "onComputer": "Conéctalo en Topo, en tu equipo, desde la tarjeta de este chat.",
-      "addGitHubAccess": "Añade repositorios u organizaciones en Topo, en tu equipo, desde la tarjeta de este chat.",
-      "addWorkspace": "Añade otro espacio de trabajo en Topo, en tu equipo, desde la tarjeta de este chat.",
-      "slack": "Chatea con el bot desde canales y mensajes directos de Slack.",
-      "google": "Deja que el bot trabaje en tu Gmail, Calendar y Drive, e inicia automatizaciones con correo nuevo.",
-      "linear": "Pásale issues al bot mencionándolo con @ o asignándoselos, e inicia automatizaciones con eventos de Linear.",
-      "github": "Pásale trabajo al bot mencionándolo con @ e inicia automatizaciones con eventos de GitHub.",
-      "heading": "Conectar un servicio",
       "connect": "Conectar {{service}}"
     },
     "groups": {
@@ -8187,6 +8174,26 @@
     },
     "items": {
       "chat": {
+        "card": {
+          "byYou": "por ti",
+          "byAnotherAgent": "por otro agente",
+          "inChat": "en {{chat}}",
+          "newStatus": "Nuevo · {{status}}",
+          "forOwner": "para {{name}}",
+          "commented": "Comentario añadido · {{status}}",
+          "linkedTo": "Se enlazó {{name}} · {{status}}",
+          "linked": "Enlazado · {{status}}",
+          "itemsAdded_one": "{{count}} elemento agregado",
+          "itemsAdded_other": "{{count}} elementos agregados",
+          "itemsAdded_many": "{{count}} elementos agregados",
+          "itemsDone_one": "{{count}} elemento completado",
+          "itemsDone_other": "{{count}} elementos completados",
+          "itemsDone_many": "{{count}} elementos completados",
+          "itemsUpdated_one": "{{count}} elemento actualizado",
+          "itemsUpdated_other": "{{count}} elementos actualizados",
+          "itemsUpdated_many": "{{count}} elementos actualizados",
+          "fromChat": "Del chat «{{chat}}»"
+        },
         "opensInItems": "Se abre en Elementos",
         "marked": "Marcó como «Hecho» {{items}}",
         "canceled": "Canceló {{items}}",

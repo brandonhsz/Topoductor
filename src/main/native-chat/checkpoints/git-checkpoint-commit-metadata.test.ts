@@ -104,6 +104,21 @@ async function listTempRestoreFiles(gitDir: string): Promise<string[]> {
 }
 
 describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
+  it('authors checkpoint commits with an identity GitHub cannot attribute to a user account', async () => {
+    isolateProcessGitConfig()
+    const repo = await createTempRepo()
+    await git(repo, ['commit', '--allow-empty', '-m', 'init'])
+    await writeFile(path.join(repo, 'code.ts'), 'v1\n', 'utf8')
+    const ref = 'refs/topo/checkpoints/identity/t1'
+    await captureGitCheckpoint({ cwd: repo }, ref)
+    expect(await git(repo, ['log', '-1', '--format=%an <%ae>', ref])).toBe(
+      'Topo <checkpoints@topo.local>'
+    )
+    expect(await git(repo, ['log', '-1', '--format=%cn <%ce>', ref])).toBe(
+      'Topo <checkpoints@topo.local>'
+    )
+  })
+
   it('formats, extracts, and strictly validates checkpoint LFS filter trailers', () => {
     const ref = 'refs/topo/checkpoints/s1/c1'
     expect(formatCheckpointCommitMessage(ref, [])).toBe(`topo checkpoint ref=${ref}`)
@@ -140,8 +155,8 @@ describe('git-checkpoint capture-time LFS filter metadata (STA-23556)', () => {
 
     const signedCommit = [
       'tree 4b825dc642cb6eb9a060e54bf8d69288fbee4904',
-      'author Topo <topo@users.noreply.github.com> 1700000000 +0000',
-      'committer Topo <topo@users.noreply.github.com> 1700000000 +0000',
+      'author Topo <checkpoints@topo.local> 1700000000 +0000',
+      'committer Topo <checkpoints@topo.local> 1700000000 +0000',
       'gpgsig -----BEGIN PGP SIGNATURE-----',
       ' ',
       ' iQIzBAABCAAdFiEEexample',

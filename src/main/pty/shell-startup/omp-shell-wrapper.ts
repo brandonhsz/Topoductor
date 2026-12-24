@@ -101,39 +101,31 @@ fi
 `
 }
 
+/** Compact: shares the pane's command line with the startup command (powershell-osc133-bootstrap.ts). */
 export function getPowerShellOmpShellWrapper(): string {
-  const subcommands = OMP_SUBCOMMANDS.map((value) => `'${value}'`).join(', ')
+  const skip = ['help', '--help', '-h', '--version', '-v', ...OMP_SUBCOMMANDS].join(' ')
   return `# Why: OMP does not auto-load Topo's managed status extension; wrap only
 # interactive launch invocations so subcommands such as \`omp config\` keep
 # their normal argv shape.
-function Global:__TopoOmpShouldSkipExtension {
-    param([string]$Name)
-    $skip = @("help", "--help", "-h", "--version", "-v") + @(${subcommands})
-    return $skip -contains $Name
-}
 if ($env:TOPO_OMP_STATUS_EXTENSION) {
     function Global:omp {
-        $topoUseExtension = -not (__TopoOmpShouldSkipExtension -Name ([string]($args[0])))
-        $topoStatus = 0
-        $topoCommand = Get-Command omp -CommandType Application,ExternalScript -ErrorAction SilentlyContinue | Select-Object -First 1
+        $topoExt = $env:TOPO_OMP_STATUS_EXTENSION
+        $topoCommand = Get-Command omp -CommandType Application,ExternalScript -ea 0 | Select-Object -First 1
         if (-not $topoCommand) {
             Write-Error "omp executable not found"
-            $topoStatus = 127
-        } elseif ($topoUseExtension -and $env:TOPO_OMP_STATUS_EXTENSION -and
-            (Test-Path -LiteralPath $env:TOPO_OMP_STATUS_EXTENSION)) {
-            if ($args.Count -gt 0 -and $args[0] -eq "launch") {
-                $topoLaunchArgs = @($args | Select-Object -Skip 1)
-                & $topoCommand.Source launch --extension $env:TOPO_OMP_STATUS_EXTENSION @topoLaunchArgs
-            } else {
-                & $topoCommand.Source --extension $env:TOPO_OMP_STATUS_EXTENSION @args
-            }
-            $topoStatus = $LASTEXITCODE
-        } else {
-            & $topoCommand.Source @args
-            $topoStatus = $LASTEXITCODE
+            $global:LASTEXITCODE = 127
+            return
         }
-
-        $global:LASTEXITCODE = $topoStatus
+        if ('${skip}'.Split(' ') -contains [string]$args[0] -or
+            -not $topoExt -or -not (Test-Path -LiteralPath $topoExt)) {
+            & $topoCommand.Source @args
+        } elseif ($args[0] -eq "launch") {
+            $topoLaunchArgs = @($args | Select-Object -Skip 1)
+            & $topoCommand.Source launch --extension $topoExt @topoLaunchArgs
+        } else {
+            & $topoCommand.Source --extension $topoExt @args
+        }
+        $global:LASTEXITCODE = $LASTEXITCODE
     }
 }
 `

@@ -401,6 +401,15 @@
     }
   },
   "chat": {
+    "turnEffects": {
+      "automationUpdated": "{{name}} · обновлена",
+      "automationCreated": "{{name}} · создана",
+      "title": "Что изменилось",
+      "remembered_one": "Сохранена {{count}} запись в памяти",
+      "remembered_few": "Сохранено {{count}} записи в памяти",
+      "remembered_many": "Сохранено {{count}} записей в памяти",
+      "remembered_other": "Сохранено {{count}} записи в памяти"
+    },
     "card": {
       "savedForLater": "{{what}} · сохранено на потом",
       "moreOptions": "Дополнительные параметры",
@@ -1321,8 +1330,6 @@
         "template": "Шаблон",
         "dismiss": "Скрыть",
         "notSent": "Не удалось отправить это боту. Повторите попытку.",
-        "notNow": "Не сейчас",
-        "heading": "Новый бот",
         "runsOn": "Работает на {{agent}}",
         "runsOnLike": "Работает на {{agent}}, как и {{bot}}",
         "asksFor": "Запрашивает {{agent}}",
@@ -1353,7 +1360,6 @@
         "noCalls": "Вызовов пока нет",
         "lastCall": "Последний вызов {{ago}}",
         "copied": "Скопировано",
-        "copyUrl": "Скопировать URL",
         "copyFailed": "Повторить копирование"
       },
       "memory": {
@@ -1364,9 +1370,6 @@
         "openMemory": "Открыть память"
       },
       "google": {
-        "receipt": {
-          "change": "Изменить"
-        },
         "path": {
           "title": "Как это настроить?",
           "doIt": "Сделайте за меня",
@@ -1459,76 +1462,31 @@
         "adminRequest": "Пожалуйста, отметьте это приложение Google как доверенное в консоли администратора (Безопасность › Управление доступом к API › Управление доступом сторонних приложений): {{clientId}}"
       },
       "importDone": {
-        "heading": "Импорт завершён",
         "title": "{{name}} перенесён из {{app}}",
-        "open": "Открыть",
-        "stayed": "Осталось в {{app}}: {{things}}. В {{app}} ничего не изменено.",
         "unchanged": "В {{app}} ничего не изменено.",
-        "paused": "Автоматизации приостановлены, чтобы ничего не запускалось дважды. Включите их, когда старый бот будет выключен в {{app}}.",
         "soulOnComputer": "Откройте душу и память в Topo на компьютере."
       },
-      "importPlan": {
-        "comes": "Переносится",
-        "changed": "Переносится с изменениями",
-        "already": "Уже здесь",
-        "stays": "Остаётся в {{app}}",
-        "fromAgain": "Из {{app}}, повторно",
-        "from": "Из {{app}}",
-        "selected": "Выбрано {{chosen}} из {{total}} · ключи и данные для входа никогда не копируются",
-        "importOne": "Импортировать 1 элемент",
-        "importMany": "Импортировать элементов: {{count}}",
-        "askedOne": "Запрошен импорт 1 элемента",
-        "askedMany": "Запрошен импорт элементов: {{count}}"
-      },
       "composio": {
-        "heading": "Composio",
-        "step": "Шаг {{index}} из {{total}}",
         "setUpTitle": "{{app}} требует разовой настройки в Composio",
-        "setUpDeveloperApp": "Создайте приложение разработчика на сайте для разработчиков {{app}}. Как это сделать, показано на странице {{app}} в Composio.",
         "setUpAuthConfig": "В Composio откройте Auth Configs, добавьте конфигурацию для {{app}} и вставьте ключи вашего приложения разработчика.",
-        "setUpCheckAgain": "Вернитесь сюда и выберите «Проверить снова».",
-        "setUpNotYet": "В Composio пока нет Auth Config для {{app}}.",
         "openAuthConfigs": "Открыть Auth Configs",
         "appGuide": "Страница {{app}}",
         "checkAgain": "Проверить снова",
         "connectTitle": "Подключить {{app}}",
         "connecting": "Ждём, пока вы завершите вход в браузере",
-        "connectKeyNote": "Открывает Composio для ввода вашего ключа API {{app}}. Ключ хранит Composio, а не Topo.",
-        "connectNote": "Открывает в браузере вход в {{app}} через Composio. Этот вход хранит Composio, а не Topo.",
-        "signInOnComposio": "Войдите в {{app}} на странице Composio.",
         "openAgain": "Открыть снова",
-        "cancel": "Отмена",
         "keyFirst": "Сначала добавьте ключ Composio.",
-        "connect": "Подключить {{app}}",
-        "byHandCopy": "Скопируйте адрес {{bot}}.",
-        "byHandPaste": "В Composio откройте настройки проекта, затем Webhooks и вставьте его.",
         "byHandOpen": "Открыть Composio",
         "byHandDone": "Готово",
-        "byHandDoneNote": "После этого Topo включит {{trigger}} и сохранит секрет подписи Composio.",
-        "eventsTitle": "Пусть Composio вызывает {{bot}} при событии {{trigger}}",
-        "eventsReplaceNote": "Ваш проект Composio уже отправляет свои события на другой адрес. Эта настройка перенаправит их сюда, и тот адрес перестанет их получать.",
-        "eventsOneAddressNote": "Topo включает {{trigger}} для вашего входа. События вашего проекта Composio приходят в Topo на один адрес, и каждое попадает к нужному боту.",
-        "eventsDone": "✓ Настроено",
-        "eventsChosenByHand": "Настраивается в Composio",
         "eventsReplace": "Заменить и настроить",
-        "eventsSetUp": "Настроить",
-        "eventsByHand": "Настроить вручную",
-        "keyAdded": "✓ Ключ добавлен",
-        "declined": "Отклонено",
         "keyRejectedTitle": "Замените ключ Composio",
         "keyTitle": "Добавьте ключ Composio",
         "keyRejectedNote": "Composio больше не принимает сохранённый ключ. Создайте новый в Composio: Settings, API Keys.",
         "keyLabel": "Ключ API Composio",
         "keyPlaceholder": "Вставьте ключ",
-        "keyPurposeOnHost": "Ключ проекта Composio позволяет ботам на {{host}} использовать подключённые там приложения. Он остаётся на {{host}}; боты его не видят.",
-        "keyPurpose": "Ключ проекта Composio позволяет вашим ботам использовать подключённые там приложения. Он остаётся на вашем компьютере; боты его не видят.",
-        "checking": "Проверка…",
         "replaceKey": "Заменить ключ",
         "addKey": "Добавить ключ",
         "getKey": "Получить ключ",
-        "dismiss": "Скрыть",
-        "goneHeading": "Требуется настройка",
-        "ready": "Готово",
         "goneTitle": "{{bot}} больше не может использовать {{app}}",
         "readyTitle": "{{bot}} теперь может использовать {{app}}",
         "goneDetail": "Настройте заново в разделе «Инструменты» бота.",
@@ -1538,19 +1496,11 @@
         "browse": "Другие приложения"
       },
       "webhookSetup": {
-        "on": "Включено",
-        "hint": "Укажите этот URL в вашем сервисе",
-        "gettingUrl": "Получение URL…",
         "copy": "Копировать",
-        "noSecret": "Нет",
         "sampleCall": "Пример вызова",
         "send": "Отправить",
-        "heading": "Настройка вебхука",
-        "keyAndSecret": "Ключ и секрет подписи",
         "headerKey": "Ключ заголовка",
-        "signingSecret": "Секрет подписи",
-        "sampleNote": "Запускает реальное выполнение",
-        "copiedReceipt": "✓ URL скопирован"
+        "signingSecret": "Секрет подписи"
       }
     },
     "eventRow": {
@@ -1766,6 +1716,18 @@
       "waitingOnTasks_many": "Ожидание завершения {{count}} фоновых задач"
     },
     "question": {
+      "fromChat": "Из чата «{{chat}}»",
+      "saved": "Вопрос сохранён в разделе «Элементы»",
+      "answer": "Ответить",
+      "notSent": "Не удалось отправить ответ. Повторите попытку.",
+      "movedOn": "На этот вопрос уже ответили.",
+      "typeAnswer": "Введите ответ",
+      "answering": "Ответ на вопрос «{{question}}»",
+      "stopAnswering": "Прекратить ввод ответа",
+      "ownWords": "Ответьте своими словами",
+      "readMore": "Нажмите, чтобы прочитать дальше",
+      "wordsOnly": "Здесь доступен только текст. Закройте эту панель, чтобы отправить файлы в чат.",
+      "noLongerOpen": "Ответ больше не нужен. Закройте эту панель, чтобы вернуться в чат.",
       "openInItems": "Открыть в «Элементах»"
     }
   },
@@ -2304,6 +2266,40 @@
       "label": "Диаграмма Mermaid"
     },
     "native-chat": {
+      "botRuns": {
+        "today": "Сегодня",
+        "yesterday": "Вчера",
+        "didNotFinish": "Не завершено",
+        "finished": "Завершено",
+        "runs": "Запуски",
+        "since": "Запусков: {{count}} · Начало: {{time}}",
+        "all": "Все",
+        "count_one": "{{count}} запуск",
+        "count_few": "{{count}} запуска",
+        "count_many": "{{count}} запусков",
+        "count_other": "{{count}} запуска"
+      },
+      "botFold": {
+        "ranTimes": "Запусков: {{count}}",
+        "didNotFinish": "Не завершено: {{count}}",
+        "messages": "Сообщений: {{count}}",
+        "since": "Начало: {{time}}",
+        "automationCreated": "Автоматизация создана",
+        "automationUpdated": "Автоматизация обновлена",
+        "count": "Обновлений: {{count}}",
+        "memoryUpdated": "Память обновлена",
+        "ran": "Выполнено",
+        "toolAdded": "Инструмент добавлен",
+        "waitOver": "Ожидание закончилось",
+        "importDone": "Импорт завершён"
+      },
+      "botRequest": {
+        "asked": "Вопрос боту",
+        "handedTo": "Передано боту"
+      },
+      "clientAsk": {
+        "pairedComputer": "Сопряжённый компьютер"
+      },
       "slashCommandDescriptions": {
         "newChat": "Начать новый чат",
         "compactContext": "Сжать контекст переписки",
@@ -7591,16 +7587,7 @@
       "footer": "Только чтение. Каждый осмотр расходует лимит вашего тарифа агента."
     },
     "connectorOffer": {
-      "slack": "Общайтесь с ботом в каналах и личных сообщениях Slack.",
-      "google": "Пусть бот работает в вашей почте Gmail, Календаре и Drive и запускает автоматизации по новым письмам.",
-      "linear": "Поручайте боту задачи, упоминая его через @ или назначая, и запускайте автоматизации по событиям Linear.",
-      "github": "Поручайте боту работу, упоминая его через @, и запускайте автоматизации по событиям GitHub.",
-      "heading": "Подключить сервис",
-      "connected": "Подключено",
       "paused": "Приостановлено, пока {{host}} не войдёт в Topo.",
-      "onComputer": "Подключите это в Topo на компьютере, используя карточку в этом чате.",
-      "addGitHubAccess": "Добавьте репозитории или организации в Topo на компьютере, используя карточку в этом чате.",
-      "addWorkspace": "Добавьте ещё одно рабочее пространство в Topo на компьютере, используя карточку в этом чате.",
       "connect": "Подключить {{service}}"
     },
     "groups": {
@@ -8273,6 +8260,29 @@
         "sending": "Отправка…"
       },
       "chat": {
+        "card": {
+          "byYou": "действие: вы",
+          "byAnotherAgent": "действие: другой агент",
+          "inChat": "в чате «{{chat}}»",
+          "newStatus": "Новый · {{status}}",
+          "forOwner": "владелец: {{name}}",
+          "commented": "Добавлен комментарий · {{status}}",
+          "linkedTo": "Добавлена связь с «{{name}}» · {{status}}",
+          "linked": "Добавлена связь · {{status}}",
+          "itemsAdded_one": "Добавлен {{count}} элемент",
+          "itemsAdded_few": "Добавлено {{count}} элемента",
+          "itemsAdded_many": "Добавлено {{count}} элементов",
+          "itemsAdded_other": "Добавлено {{count}} элемента",
+          "itemsDone_one": "Завершён {{count}} элемент",
+          "itemsDone_few": "Завершено {{count}} элемента",
+          "itemsDone_many": "Завершено {{count}} элементов",
+          "itemsDone_other": "Завершено {{count}} элемента",
+          "itemsUpdated_one": "Обновлён {{count}} элемент",
+          "itemsUpdated_few": "Обновлено {{count}} элемента",
+          "itemsUpdated_many": "Обновлено {{count}} элементов",
+          "itemsUpdated_other": "Обновлено {{count}} элемента",
+          "fromChat": "Из чата «{{chat}}»"
+        },
         "opensInItems": "Открывается в «Элементах»",
         "marked": "Выполнено: {{items}}",
         "canceled": "Отменено: {{items}}",
