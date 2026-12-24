@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { afterEach, beforeEach, expect, it } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { createUnreadBadgeCountSelector } from '@/attention/unread/unread-badge-count-selector'
 import { readRelayedWslCopies } from '@/runtime/hosts/relayed-wsl-hosts/relayed-wsl-copies-in-use'
 import { useAppStore } from '@/store'
@@ -30,8 +30,8 @@ const RELAYED = toRelayedWslHostEnvironmentId({
   pairedEnvironmentId: 'windows',
   hostEnvironmentId: 'wsl:Ubuntu'
 })
-// Recent, so no row folds as inactive.
-const RECENT = Date.now()
+// Fixed and recent, so no row folds as inactive.
+const RECENT = Date.UTC(2026, 0, 1)
 const direct = toRuntimeExecutionHostId('direct')
 const relayed = toRuntimeExecutionHostId(RELAYED)
 
@@ -57,6 +57,7 @@ const listed = () =>
     .sort()
 
 beforeEach(() => {
+  vi.useFakeTimers({ now: RECENT, toFake: ['Date'] })
   setRelayedWslHosts([
     {
       environmentId: RELAYED,
@@ -94,6 +95,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   resetWebSessionTabsSyncTestState()
   setRelayedWslHosts([])
   useAppStore.setState(
