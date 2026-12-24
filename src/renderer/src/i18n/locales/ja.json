@@ -7797,8 +7797,6 @@
           "b698a4a29d": "https://github.com/user/repo.git",
           "3d4acbe693": "Git URL",
           "fe8e629fe3": "ディレクトリに移動し、「選択」をクリックして選択します。",
-          "5b2ea674b1": "Git URL を入力し、クローンを作成する場所を選択してください。",
-          "c05f88a31f": "URL からクローン",
           "df8b0e6c22": "SSH ホスト上のプロジェクトが追加されました",
           "3e64e8a70d": "接続に失敗しました",
           "32a7256d85": "クローン",
@@ -19326,7 +19324,6 @@
           "retry": "再試行",
           "tooLarge": "{{value0}} は大きすぎるため {{value1}} で開けません（{{value2}}、上限は {{value3}}）。",
           "unsupported": "{{value0}} はこのファイルの保存場所から読み取れません。ホストしている Topo サーバーをアップデートするか、ソースに切り替えてください。",
-          "readFailed": "{{value1}} 用に {{value0}} を読み取れませんでした。{{value2}}",
           "readFailed": "{{value1}} で {{value0}} を読み取れませんでした。{{value2}}"
         },
         "fileOwnership": {
