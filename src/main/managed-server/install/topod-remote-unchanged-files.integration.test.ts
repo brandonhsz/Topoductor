@@ -115,7 +115,7 @@ describe.runIf(process.platform === 'linux')('reusing files of an installed serv
   it('uploads new, changed and same-size tampered files, and copies the rest', async () => {
     const { uploads } = await stageBundle()
 
-    expect(uploads).toEqual([['topod.js', 'out/web/added.js'], ['out/web/tampered.js']])
+    expect(uploads).toEqual([['out/web/added.js', 'topod.js'], ['out/web/tampered.js']])
     expect(await readTree(stageDir)).toEqual(BUNDLE)
     expect((await stat(join(stageDir, 'bin/topo-sidecar'))).mode & 0o777).toBe(0o755)
     // A shared inode would let a write in one slot change the other.
