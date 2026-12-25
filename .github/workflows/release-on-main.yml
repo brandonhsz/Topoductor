@@ -1,8 +1,10 @@
 name: Release on main
 
-# Every merge to main ships the next patch: bump package.json, build unsigned macOS (arm64 + x64),
-# tag, and publish the GitHub release that Check for Updates reads. release-windows.yml then adds
-# the Windows installer; both mirror to get.topolabs.app. Unsigned builds self-update
+# Every merge to main ships the next patch: an Ubuntu job bumps package.json, tags and publishes the
+# GitHub release that Check for Updates reads. Windows (release-windows.yml) and unsigned macOS
+# (release-mac-unsigned.yml) then build from the tag in parallel, so a missing macOS runner never
+# holds back Windows; a pending macOS build is retried hourly by release-mac-unsigned.yml itself.
+# Both mirror to get.topolabs.app. Unsigned builds self-update
 # (src/main/updater/mac-install/unsigned-mac-self-update.ts), so no Apple signing secrets are needed.
 
 on:
@@ -12,10 +14,6 @@ on:
 
 permissions:
   contents: write
-
-concurrency:
-  group: release-on-main
-  cancel-in-progress: false
 
 jobs:
   guard:
@@ -43,18 +41,26 @@ jobs:
   release:
     needs: guard
     if: needs.guard.outputs.should_release == 'true'
-    runs-on: macos-15
-    timeout-minutes: 150
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Only tagging is serialized; platform builds of an earlier tag never block the next release.
+    concurrency:
+      group: release-on-main
+      cancel-in-progress: false
     outputs:
       tag: v${{ steps.version.outputs.version }}
-    env:
-      TOPO_BACKGROUND_LAUNCH: '1'
     steps:
       - name: Checkout main
         uses: actions/checkout@v6
         with:
           ref: main
           fetch-depth: 0
+
+      # The release notes script imports TypeScript, which needs Node's built-in type stripping.
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: package.json
 
       - name: Compute next version
         id: version
@@ -84,92 +90,6 @@ jobs:
             fs.writeFileSync("package.json", raw.replace(/"version": "[^"]+"/, `"version": "${process.env.VERSION}"`))
           '
           node -p "require('./package.json').version"
-
-      - name: Setup pnpm
-        uses: pnpm/setup@v2
-        with:
-          install: false
-
-      - name: Setup Node.js
-        uses: actions/setup-node@v6
-        with:
-          node-version-file: package.json
-          check-latest: true
-          cache: pnpm
-          cache-dependency-path: |
-            pnpm-lock.yaml
-            mobile/pnpm-lock.yaml
-
-      - name: Cache Electron downloads
-        uses: actions/cache@v5
-        with:
-          path: |
-            ~/Library/Caches/electron
-            ~/Library/Caches/electron-builder
-          key: electron-builder-mac-${{ hashFiles('pnpm-lock.yaml') }}
-          restore-keys: |
-            electron-builder-mac-
-
-      # Both arch natives are needed to package arm64 and x64 from one runner.
-      - name: Install dependencies
-        uses: nick-fields/retry@v4
-        with:
-          timeout_minutes: 15
-          max_attempts: 3
-          retry_wait_seconds: 30
-          command: pnpm install --frozen-lockfile --cpu=current,x64,arm64
-
-      - uses: ./.github/actions/install-mobile-dependencies
-
-      # The arm64 runner's Rust has only its own target; packaging both arches needs the x64 Rust terminal host.
-      - name: Add the x64 Rust target
-        run: rustup target add x86_64-apple-darwin
-
-      - name: Build app
-        env:
-          NODE_OPTIONS: --max-old-space-size=4096
-          # Self-hosted relay origin (repo variable); unset builds use Topo Cloud's relay.
-          TOPO_SOLO_RELAY_URL: ${{ vars.TOPO_SOLO_RELAY_URL }}
-          # Self-hosted Topo Cloud (repo variables); unset builds use the default cloud.
-          TOPO_CLOUD_API_URL: ${{ vars.TOPO_CLOUD_API_URL }}
-          TOPO_CONNECTOR_URL: ${{ vars.TOPO_CONNECTOR_URL }}
-          TOPO_PUSH_GATEWAY_URL: ${{ vars.TOPO_PUSH_GATEWAY_URL }}
-          TOPO_CLAUDE_ARTIFACT_STORE_URL: ${{ vars.TOPO_CLAUDE_ARTIFACT_STORE_URL }}
-        run: |
-          pnpm run build:desktop
-          pnpm run build:native
-
-      - name: Package unsigned macOS (arm64 + x64)
-        env:
-          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
-          # The x64 terminal-host smoke runs under a cold Rosetta on the arm64 runner.
-          TOPO_TERMINAL_HOST_BOOT_TIMEOUT_MS: '180000'
-          # x64 compile-cache generation under Rosetta takes ~100s, too close to the 120s default.
-          TOPO_COMPILE_CACHE_TIMEOUT_MS: '360000'
-        run: |
-          /usr/sbin/softwareupdate --install-rosetta --agree-to-license >/dev/null 2>&1 || true
-          node config/scripts/topod-distribution/prebuilds/pinned-node-downloads.mjs darwin-arm64 darwin-x64
-          pnpm run ensure:electron-runtime
-          TOPO_BUILD_COMMIT="$(git rev-parse --short=12 HEAD)" \
-            pnpm exec electron-builder --config config/electron-builder.config.cjs --mac --publish never
-
-      - name: Check release artifacts
-        id: artifacts
-        shell: bash
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          set -euo pipefail
-          files=(
-            dist/latest-mac.yml
-            "dist/Topo-$VERSION-arm64-mac.zip" "dist/Topo-$VERSION-arm64-mac.zip.blockmap"
-            "dist/Topo-$VERSION-mac.zip" "dist/Topo-$VERSION-mac.zip.blockmap"
-            dist/topo-macos-arm64.dmg dist/topo-macos-arm64.dmg.blockmap
-            dist/topo-macos-x64.dmg dist/topo-macos-x64.dmg.blockmap
-          )
-          for f in "${files[@]}"; do test -s "$f" || { echo "::error::Missing $f"; exit 1; }; done
-          grep -q "^version: $VERSION$" dist/latest-mac.yml
-          printf '%s\n' "${files[@]}" >"$RUNNER_TEMP/release-files.txt"
 
       - name: Commit and tag the release
         shell: bash
@@ -203,9 +123,9 @@ jobs:
           cat >"$RUNNER_TEMP/notes.md" <<EOF
           ## Download
 
-          - **Apple Silicon (M1–M4):** \`topo-macos-arm64.dmg\`
-          - **Intel:** \`topo-macos-x64.dmg\`
-          - **Windows (x64):** \`topo-windows-setup.exe\` (added by a separate job, shortly after this release)
+          - **Apple Silicon (M1–M4):** \`topo-macos-arm64.dmg\` (added by the macOS job, shortly after this release)
+          - **Intel:** \`topo-macos-x64.dmg\` (added by the same job)
+          - **Windows (x64):** \`topo-windows-setup.exe\` (added by the Windows job, shortly after this release)
           - **Windows (ARM64):** \`topo-windows-setup-arm64.exe\` (added by the same job)
 
           Also at https://get.topolabs.app/
@@ -220,23 +140,15 @@ jobs:
 
           $changes
           EOF
-          # macOS ships bash 3.2, which has no mapfile.
-          files=()
-          while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
           gh release create "v$VERSION" --verify-tag --latest \
-            --title "Topo $VERSION" --notes-file "$RUNNER_TEMP/notes.md" "${files[@]}"
+            --title "Topo $VERSION" --notes-file "$RUNNER_TEMP/notes.md"
 
-      # The release already reached GitHub; a mirror failure must not fail it.
-      - name: Mirror to get.topolabs.app
-        continue-on-error: true
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-          TOPO_DOWNLOADS_URL: ${{ vars.TOPO_DOWNLOADS_URL }}
-          TOPO_DOWNLOADS_UPLOAD_TOKEN: ${{ secrets.TOPO_DOWNLOADS_UPLOAD_TOKEN }}
-        run: |
-          files=()
-          while IFS= read -r f; do files+=("$f"); done <"$RUNNER_TEMP/release-files.txt"
-          node config/scripts/release/publication/upload-release-downloads.mjs --version "$VERSION" "${files[@]}"
+  macos:
+    needs: release
+    uses: ./.github/workflows/release-mac-unsigned.yml
+    with:
+      tag: ${{ needs.release.outputs.tag }}
+    secrets: inherit
 
   windows:
     needs: release
