@@ -1,8 +1,10 @@
 // Opening a web session from this page: the host seals a pairing link to this tab's key.
 import { openSealedOffer } from './web-session-seal'
 
-const COMMAND_POLL_MS = 1_000
-const COMMAND_WAIT_MS = 90_000
+const COMMAND_POLL_MS = 2_000
+// An idle host polls every 60 s unless the wake socket reaches it (web-session-poll-pacing.ts),
+// then starts its tunnel.
+const COMMAND_WAIT_MS = 150_000
 
 export type CommandState = { state: string; sealedOffer?: string; error?: string }
 

@@ -108,6 +108,25 @@ export function onSystemResume(listener: () => void): () => void {
   return () => resumeListeners.delete(listener)
 }
 
+/** Resolves at once while awake; otherwise on the next resume or abort. */
+export async function waitWhileBackgroundSuspended(signal: AbortSignal): Promise<void> {
+  if (!isBackgroundRefreshSuspended() || signal.aborted) {
+    return
+  }
+  await new Promise<void>((resolve) => {
+    const done = (): void => {
+      unsub()
+      signal.removeEventListener('abort', done)
+      resolve()
+    }
+    const unsub = onSystemResume(done)
+    signal.addEventListener('abort', done, { once: true })
+    if (!isBackgroundRefreshSuspended() || signal.aborted) {
+      done()
+    }
+  })
+}
+
 export function publishSystemSuspend(atMs = performance.now()): void {
   state = 'suspended'
   suspends += 1

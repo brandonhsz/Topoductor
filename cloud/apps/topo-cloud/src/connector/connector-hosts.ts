@@ -12,6 +12,7 @@ import { HttpError, noContent, readJsonBody } from '../http/json-endpoint'
 import { syncHooksWithHello } from '../webhooks/webhook-hello-sync'
 import { connectorCloudFeatures } from './connector-cloud-features'
 import { requireConnectorCaller, type ConnectorCaller } from './connector-tokens'
+import { connectorWakeOffer } from './connector-wake'
 
 /** What a host's current hello said, as the cloud keeps it. Later sources read this to route. */
 export type HostHello = {
@@ -255,9 +256,11 @@ export async function sayHello(request: Request, now = Date.now()) {
   const results = await db.batch(statements, 'write')
   const helloRev = Number(results[0]?.rows[0]?.hello_rev)
   const webhookTombstones = await syncHooksWithHello(caller, hello, now)
+  const wake = connectorWakeOffer(hello.features)
   return {
     helloRev,
     features: connectorCloudFeatures(),
-    ...(webhookTombstones.length > 0 ? { webhookTombstones } : {})
+    ...(webhookTombstones.length > 0 ? { webhookTombstones } : {}),
+    ...(wake ? { wake } : {})
   }
 }

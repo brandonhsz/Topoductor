@@ -95,10 +95,23 @@ export async function mintRelayToken(request: Request, now = Date.now(), env = p
     iat,
     exp
   }
+  return { relayToken: signJwt(key, claims), expiresAt: exp * 1000 }
+}
+
+function signJwt(key: RelaySigningKey, claims: Record<string, unknown>): string {
   const signingInput = `${encode({ alg: 'ES256', typ: 'JWT', kid: key.jwk.kid })}.${encode(claims)}`
   const signature = sign('sha256', Buffer.from(signingInput), {
     key: key.privateKey,
     dsaEncoding: 'ieee-p1363'
   }).toString('base64url')
-  return { relayToken: `${signingInput}.${signature}`, expiresAt: exp * 1000 }
+  return `${signingInput}.${signature}`
+}
+
+/** An ES256 JWT under the relay key (verifiable at /v1/relay/jwks); null while the key is unset. */
+export function signWithRelayKey(
+  claims: Record<string, unknown>,
+  env: NodeJS.ProcessEnv = process.env
+): string | null {
+  const key = relaySigningKey(env)
+  return key ? signJwt(key, claims) : null
 }

@@ -15,12 +15,14 @@ freshCloudDatabasePerTest()
 beforeEach(() => {
   process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS = '0'
   process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS = '4000'
+  process.env.TOPO_WEB_SESSIONS_POLL_IDLE_PAUSE_MS = '6000'
 })
 
 afterEach(() => {
   vi.useRealTimers()
   delete process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS
   delete process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS
+  delete process.env.TOPO_WEB_SESSIONS_POLL_IDLE_PAUSE_MS
 })
 
 const subtle = globalThis.crypto.subtle
@@ -123,7 +125,8 @@ describe('web sessions', () => {
     const first = await hostPoll(accessToken)
     expect(first.status).toBe(200)
     expect(first.json.commands).toEqual([])
-    expect(first.json.pausedForMs).toBe(4000)
+    // No session on the host: the longer idle pause.
+    expect(first.json.pausedForMs).toBe(6000)
 
     const listed = await web(browser, '/web/sessions')
     expect(listed.json.hosts).toMatchObject([{ machineId: MACHINE_ID, label: 'Topoductor', online: true, webClient: true }])
@@ -166,6 +169,8 @@ describe('web sessions', () => {
     expect(reopened.status).toBe(200)
     const reopenCommands = (await hostPoll(accessToken, { active: [sessionId] })).json.commands as Command[]
     expect(reopenCommands).toMatchObject([{ id: reopened.json.commandId, kind: 'open', browserPublicKey: again.publicKey }])
+    // A host running a session polls sooner, so a browser opening its link waits less.
+    expect((await hostPoll(accessToken, { active: [sessionId] })).json.pausedForMs).toBe(4000)
     await hostResults(accessToken, { results: [{ commandId: reopened.json.commandId, ok: false, error: 'tunnel_failed' }] })
     expect((await web(browser, `/web/sessions/commands/${reopened.json.commandId}`)).json).toMatchObject({ state: 'failed', error: 'tunnel_failed' })
 

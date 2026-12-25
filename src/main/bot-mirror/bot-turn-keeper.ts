@@ -6,14 +6,28 @@ import type {
   BotTurnsCloud
 } from '../../shared/bot-mirror/bot-turns-cloud-contract'
 import type { BotTurnHold } from '../bots/bot-turn-gate'
+import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
 import type { BotMirrorRecord, BotMirrorRecords } from './bot-mirror-records'
 
-export const BOT_TURN_BEAT_MS = 15_000
+const BOT_TURN_MIN_BEAT_MS = 15_000
+const BOT_TURN_MAX_BEAT_MS = 45_000
 // The holder stops this long before the cloud's deadline, so a slow stop never overlaps the next host.
 export const BOT_TURN_STOP_MARGIN_MS = 30_000
 // A host earlier in the order that is reachable gets this long to claim before the next one does.
 export const BOT_TURN_ORDER_GRACE_MS = 45_000
-const HOST_AWAKE_MS = 60_000
+// Seen within two of the longest beats: a host beating that slowly still counts as awake.
+const HOST_AWAKE_MS = 2 * BOT_TURN_MAX_BEAT_MS + 10_000
+
+/** Three beats fit in the shortest turn's safe window, so one lost beat never stops the holder. */
+export function botTurnBeatMs(
+  records: readonly Pick<BotMirrorRecord, 'takeoverAfterMs'>[]
+): number {
+  const shortest = Math.min(...records.map((record) => record.takeoverAfterMs))
+  const beat = Math.floor((shortest - BOT_TURN_STOP_MARGIN_MS) / 3)
+  return Number.isFinite(beat)
+    ? Math.min(BOT_TURN_MAX_BEAT_MS, Math.max(BOT_TURN_MIN_BEAT_MS, beat))
+    : BOT_TURN_MAX_BEAT_MS
+}
 
 export type BotTurnKeeperDeps = {
   cloud: BotTurnsCloud
@@ -86,7 +100,7 @@ export class BotTurnKeeper {
       console.warn('[bot-mirror] turn check failed', error)
     )
     if (this.running) {
-      this.timer = setTimeout(() => void this.loop(), BOT_TURN_BEAT_MS)
+      this.timer = setTimeout(() => void this.loop(), botTurnBeatMs(this.deps.records.list()))
       this.timer.unref?.()
     }
   }
@@ -105,7 +119,8 @@ export class BotTurnKeeper {
     }
     // First: a machine that just woke must stop before it asks anyone anything.
     await this.stopExpired()
-    if (!this.deps.enabled()) {
+    // An asleep host can't work its turns: no beat, so a backup takes over when they run out.
+    if (!this.deps.enabled() || isBackgroundRefreshSuspended()) {
       return
     }
     const machineId = await this.deps.machineId()

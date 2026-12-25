@@ -1,8 +1,7 @@
 import { getDatabase } from '../database/topo-cloud-database'
 import { HttpError } from '../http/json-endpoint'
+import { webSessionHostOnlineMs } from './web-session-poll-pacing'
 import { HOST_WITHOUT_PRIVATE_FOLDERS, type WebSessionRecord } from './web-session-store'
-
-export const WEB_SESSION_HOST_ONLINE_MS = 45_000
 
 export type WebSessionHostRepo = { id: string; name: string }
 
@@ -82,13 +81,14 @@ export async function listHosts(userId: string, now = Date.now()): Promise<WebSe
       args: [userId]
     })
   ).rows
+  const onlineMs = webSessionHostOnlineMs()
   return rows.map((row) => ({
     machineId: String(row.machine_id),
     label: String(row.label),
     platform: String(row.platform),
     topoVersion: String(row.topo_version),
     webClient: Number(row.web_client) === 1,
-    online: now - Number(row.last_seen_at) <= WEB_SESSION_HOST_ONLINE_MS,
+    online: now - Number(row.last_seen_at) <= onlineMs,
     lastSeenAt: Number(row.last_seen_at),
     repos: parseRepos(row.repos_json),
     privateFolders: Number(row.private_folders) === 1

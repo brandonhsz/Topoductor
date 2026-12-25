@@ -13,6 +13,7 @@ import type { Row } from '@libsql/client'
 import { getDatabase } from '../database/topo-cloud-database'
 import { deliveryOrigin, type DeliveryOriginKind } from './connector-delivery-origins'
 import type { HostHello } from './connector-hosts'
+import { wakeConnectorHosts } from './connector-wake'
 
 type DeliveryKind = ConnectorDelivery['kind']
 
@@ -95,7 +96,11 @@ export async function enqueueDelivery(draft: DeliveryDraft, now = Date.now()): P
       draft.expiresAt
     ]
   })
-  return inserted.rowsAffected === 1
+  if (inserted.rowsAffected !== 1) {
+    return false
+  }
+  await wakeConnectorHosts([{ userId: draft.userId, machineId: draft.machineId }])
+  return true
 }
 
 async function tellOrigins(
