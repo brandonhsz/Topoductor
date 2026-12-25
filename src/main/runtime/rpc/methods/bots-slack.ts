@@ -52,7 +52,7 @@ export function withHostCloudClient<T>(
 
 async function setUpSlackApp(
   context: RpcContext,
-  { botId, teamId, viaTopo }: { botId: string; teamId: string; viaTopo?: true },
+  { botId, teamId, viaTopo, adminRequest }: BotSlackSetUp,
   expectedAccountId?: string
 ) {
   const { runtime } = context
@@ -77,7 +77,7 @@ async function setUpSlackApp(
       client.setUpSlackApp(
         botId,
         teamId,
-        mayUseTopo,
+        mayUseTopo ? { viaTopo: true, adminRequest } : undefined,
         expectedAccountId === undefined
           ? undefined
           : () =>

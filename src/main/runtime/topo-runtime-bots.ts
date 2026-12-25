@@ -254,6 +254,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
     store: () => this.store,
     // Closed items also go to each bot's memory/journal/.
     notify: (scope) => this.botJournal(scope),
+    announcedQuestions: this.mobileNotifications,
     sendMail: (mail) => this.botSessions.sendItemMail(mail),
     orchestrationDb: () => this.getExistingOrchestrationDb()
   })
@@ -317,11 +318,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
   )
 
   private syncProjectBoundBotMcpScopesSnapshot(): void {
-    if (!this.bots.enabled()) {
-      this.lastProjectBoundBotMcpScopes = null
-      return
-    }
-    this.lastProjectBoundBotMcpScopes = this.snapshotBotMcpScopes()
+    this.lastProjectBoundBotMcpScopes = this.bots.enabled() ? this.snapshotBotMcpScopes() : null
   }
 
   /** Project/repo catalog changes can shift a project-bound bot's MCP workspace key and checklist exclusions. */

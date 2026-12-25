@@ -48,7 +48,8 @@ export type ConnectorBotSlackAppResponse = z.infer<typeof ConnectorBotSlackAppRe
 
 // The answer to a setup sent with `viaTopo: true`; without a `state`, today's install link. allow:
 // Slack asks about Topo first, then the bot is added with nothing more to press. busy: another bot is
-// being added and this one wasn't started, so ask again shortly.
+// being added and this one wasn't started, so ask again shortly. `adminApproval`, only for a setup sent
+// with `adminRequest`: an admin has to approve this bot, and how far that is; one unknown here is as none.
 export const ConnectorBotSlackViaTopoResponse = lazyZodSchema(() =>
   z.union([
     z.discriminatedUnion('state', [
@@ -61,10 +62,14 @@ export const ConnectorBotSlackViaTopoResponse = lazyZodSchema(() =>
       z.object({ state: z.literal('busy') }),
       z.object({ state: z.literal('installed') })
     ]),
-    ConnectorBotSlackAppResponse
+    ConnectorBotSlackAppResponse.extend({
+      adminApproval: z.enum(['needed', 'requested', 'denied']).optional().catch(undefined)
+    })
   ])
 )
 export type ConnectorBotSlackViaTopoResponse = z.infer<typeof ConnectorBotSlackViaTopoResponse>
+/** offer: say whether an admin has to approve the bot. send: ask them now, too. */
+export type SlackAdminRequest = 'offer' | 'send'
 
 // A paired computer's one-time code that lets another signed-in Topo account create its bot's app.
 export const ConnectorBotSlackHandOffResponse = lazyZodSchema(() =>
