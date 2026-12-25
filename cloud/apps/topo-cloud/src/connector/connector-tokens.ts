@@ -6,6 +6,7 @@ import { hashToken, newOpaqueToken } from '../auth/opaque-tokens'
 import { getDatabase } from '../database/topo-cloud-database'
 import { bearerToken, HttpError, readJsonBody } from '../http/json-endpoint'
 import { ConnectorHostProof, verifyConnectorHostProof } from './connector-host-key-proof'
+import { mintConnectorWakeToken } from './connector-wake'
 
 export const CONNECTOR_TOKEN_TTL_MS = 5 * 60_000
 
@@ -49,7 +50,7 @@ const ConnectorTokenBody = z.object({
   hostKey: ConnectorHostProof.optional()
 })
 
-/** POST /v1/desktop/auth/connector-token. No wake token: this cloud runs no wake socket. */
+/** POST /v1/desktop/auth/connector-token, with a wake token while the wake Worker is configured. */
 export async function mintConnectorToken(request: Request, now = Date.now()) {
   const caller = await requireDesktopCaller(request)
   const body = await readJsonBody(request, ConnectorTokenBody)
@@ -89,5 +90,6 @@ export async function mintConnectorToken(request: Request, now = Date.now()) {
     ],
     'write'
   )
-  return { connectorToken, expiresAt }
+  const wakeToken = mintConnectorWakeToken(caller.userId, body.machineId, now)
+  return { connectorToken, expiresAt, ...(wakeToken ? { wakeToken } : {}) }
 }

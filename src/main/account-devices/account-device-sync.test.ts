@@ -189,6 +189,18 @@ describe('AccountDeviceSync', () => {
     })
   })
 
+  it('polls rarely while alone on the account, and at the cloud pace once another device shows', async () => {
+    const self = device({ machineId: SELF, self: true })
+    const revoked = device({ machineId: DESK, revokedAt: NOW - 1 })
+    const answers = [
+      answer({ devices: [self, revoked], pausedForMs: 60_000 }),
+      answer({ devices: [self, device({ machineId: DESK })], pausedForMs: 60_000 })
+    ]
+    const { sync } = setup(answers)
+    expect(await sync.tick()).toBe(5 * 60_000)
+    expect(await sync.tick()).toBe(60_000)
+  })
+
   it('ignores an offer under another key than the cloud lists for that host', async () => {
     const hostKey = b64(primitives.generateKeyPair().publicKey)
     const desk = device({

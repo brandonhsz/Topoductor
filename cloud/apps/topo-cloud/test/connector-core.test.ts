@@ -260,9 +260,9 @@ describe('poll', () => {
 
   it('reads its pacing from the environment, within bounds', () => {
     expect(readPollPacing({ NODE_ENV: 'test' })).toEqual({
-      holdMs: 8000,
+      holdMs: 0,
       checkMs: 1000,
-      pauseMs: 5000
+      pauseMs: 30000
     })
     expect(
       readPollPacing({
@@ -271,7 +271,7 @@ describe('poll', () => {
         TOPO_CONNECTOR_POLL_CHECK_MS: '5',
         TOPO_CONNECTOR_POLL_PAUSE_MS: 'soon'
       })
-    ).toEqual({ holdMs: 25000, checkMs: 100, pauseMs: 5000 })
+    ).toEqual({ holdMs: 25000, checkMs: 100, pauseMs: 30000 })
   })
 })
 

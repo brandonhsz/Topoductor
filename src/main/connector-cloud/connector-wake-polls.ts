@@ -1,8 +1,9 @@
 // A poll client's wake channel: the hello answer's offer, and how long each poll holds.
 import type { ConnectorWakeOffer } from '../../../cloud/packages/connector-contract/src/wake-messages'
 import type { ConnectorPollClientOptions } from './connector-machine'
-import { waitWhileBackgroundSuspended } from './connector-poll-control'
 import { ConnectorWakeChannel } from './connector-wake-channel'
+import { publishConnectorWake } from './connector-wake-listeners'
+import { waitWhileBackgroundSuspended } from '../power/system-power-lifecycle'
 
 /** A poll client's wake channel, made by the first hello answer offering one it can use. */
 export class ConnectorWakePolls {
@@ -33,7 +34,11 @@ export class ConnectorWakePolls {
       token: (renew) => transport.wakeToken?.(renew) ?? Promise.resolve('none'),
       random: this.random,
       socketFactory: this.options.wakeSocketFactory,
-      events: { sharesChanged: () => this.options.onSharesChanged?.() }
+      events: {
+        sharesChanged: () => this.options.onSharesChanged?.(),
+        // The host's other cloud loops poll on the same wake (web sessions, account devices).
+        wake: publishConnectorWake
+      }
     })
     this.channel.offer(offer)
   }

@@ -28,6 +28,7 @@ import {
   upsertHost
 } from './web-session-host-store'
 import { HOST_SHARES, recordShareHashes } from './web-session-share'
+import { webSessionPollPacing } from './web-session-poll-pacing'
 
 const SESSION_ID = z.string().min(1).max(128)
 const COMMAND_ID = z.string().min(1).max(160)
@@ -47,11 +48,6 @@ const PRIVATE_FOLDER_NAME = z
   )
 const BROWSER_PUBLIC_KEY = z.string().regex(/^[A-Za-z0-9_-]{87}$/)
 export const WEB_SESSION_TTL_MINUTES = [30, 60, 120, 240, 480, 720] as const
-
-function envMs(value: string | undefined, fallback: number, max: number): number {
-  const parsed = value === undefined || value.trim() === '' ? Number.NaN : Number(value)
-  return Number.isInteger(parsed) && parsed >= 0 ? Math.min(parsed, max) : fallback
-}
 
 const HostPollBody = z.object({
   v: z.literal(1),
@@ -90,8 +86,10 @@ export async function pollHost(request: Request) {
     )
   }
   await recordShareHashes(caller.userId, body.machineId, body.shares ?? [])
-  const holdMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_HOLD_MS, 8_000, 25_000)
-  const pauseMs = envMs(process.env.TOPO_WEB_SESSIONS_POLL_PAUSE_MS, 4_000, 60_000)
+  const pacing = webSessionPollPacing()
+  const { holdMs } = pacing
+  const running = body.active.length > 0 || (body.startedHere?.length ?? 0) > 0
+  const pauseMs = running ? pacing.pauseMs : pacing.idlePauseMs
   const checkMs = Math.max(50, Math.min(1_000, holdMs || 1_000))
   const started = Date.now()
   let commands = await leaseCommands(caller.userId, body.machineId, body.active, body.privateFolders === true)
@@ -104,7 +102,10 @@ export async function pollHost(request: Request) {
     commands = await leaseCommands(caller.userId, body.machineId, body.active, body.privateFolders === true)
   }
   const serverNow = Date.now()
-  await touchHost(caller.userId, body.machineId, serverNow)
+  // upsertHost stamped last_seen_at already; only a poll that waited needs it again.
+  if (serverNow - started >= 1_000) {
+    await touchHost(caller.userId, body.machineId, serverNow)
+  }
   return {
     v: 1,
     serverNow,

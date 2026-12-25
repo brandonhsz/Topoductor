@@ -1,7 +1,11 @@
 import * as abortSignal from '../../shared/concurrency/abort-signal-reason'
 import { delayUnlessAborted } from '../../shared/concurrency/abort-aware-delay'
 import { ConnectorPollControl } from '../../shared/connectors/connector-cloud-contract'
-import { isBackgroundRefreshSuspended, onSystemResume } from '../power/system-power-lifecycle'
+import {
+  isBackgroundRefreshSuspended,
+  onSystemResume,
+  waitWhileBackgroundSuspended
+} from '../power/system-power-lifecycle'
 import { CONNECTOR_MAX_RETRY_AFTER_MS, type ConnectorFailure } from './connector-cloud-request'
 import type { ConnectorSnapshotReason } from './connector-snapshot-trace'
 import { connectorRetryDelayMs } from './connector-outbox'
@@ -106,24 +110,6 @@ export async function obeyConnectorPollControl(
     'pausedForMs' in control.data ? control.data.pausedForMs : connectorReconnectSpreadMs(random)
   await delayUnlessAborted(waitMs, signal)
   return null
-}
-
-export async function waitWhileBackgroundSuspended(signal: AbortSignal): Promise<void> {
-  if (!isBackgroundRefreshSuspended() || signal.aborted) {
-    return
-  }
-  await new Promise<void>((resolve) => {
-    const done = (): void => {
-      unsub()
-      signal.removeEventListener('abort', done)
-      resolve()
-    }
-    const unsub = onSystemResume(done)
-    signal.addEventListener('abort', done, { once: true })
-    if (!isBackgroundRefreshSuspended() || signal.aborted) {
-      done()
-    }
-  })
 }
 
 export class ConnectorPollBackoff {

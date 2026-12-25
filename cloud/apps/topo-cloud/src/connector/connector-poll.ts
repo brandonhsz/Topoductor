@@ -1,25 +1,21 @@
 import { setTimeout as sleep } from 'node:timers/promises'
 import { CONNECTOR_LIMITS, ConnectorPollRequestSchema } from '@topo-cloud/connector-contract'
 import { getDatabase } from '../database/topo-cloud-database'
+import { envMs } from '../http/env-duration'
 import { readJsonBody } from '../http/json-endpoint'
 import { leaseDeliveries, unsettledDeliveries } from './connector-delivery-queue'
 import { requireCurrentHello } from './connector-hosts'
 import { requireConnectorCaller } from './connector-tokens'
 
 /**
- * How a poll is paced. A serverless function can't hold a poll for the desktop's 50 s cheaply, so it
- * looks for work every `checkMs` for up to `holdMs`, then answers empty with `pausedForMs`, which the
- * machine waits out before its next poll. Work queued at any moment reaches the machine within about
- * max(checkMs, pauseMs) plus two round trips.
+ * How a poll is paced. A held function is billed for every second it waits, so by default a poll
+ * answers at once and an empty one asks the machine to wait `pauseMs`; a machine on the wake channel
+ * polls when woken instead (connector-wake.ts). `holdMs` > 0 brings back the held poll, which looks
+ * for work every `checkMs`.
  */
 export type PollPacing = { holdMs: number; checkMs: number; pauseMs: number }
 
-export const DEFAULT_POLL_PACING: PollPacing = { holdMs: 8_000, checkMs: 1_000, pauseMs: 5_000 }
-
-function envMs(value: string | undefined, fallback: number, max: number): number {
-  const parsed = value === undefined || value.trim() === '' ? Number.NaN : Number(value)
-  return Number.isInteger(parsed) && parsed >= 0 ? Math.min(parsed, max) : fallback
-}
+export const DEFAULT_POLL_PACING: PollPacing = { holdMs: 0, checkMs: 1_000, pauseMs: 30_000 }
 
 export function readPollPacing(env: NodeJS.ProcessEnv = process.env): PollPacing {
   // Both well under the machine's 70 s poll timeout and a function's run limit.
@@ -64,10 +60,8 @@ export async function pollConnector(request: Request) {
     deliveries = await leaseDeliveries(host)
   }
   const serverNow = Date.now()
-  await db.execute({
-    sql: 'UPDATE connector_hosts SET last_poll_at = ? WHERE user_id = ? AND machine_id = ?',
-    args: [serverNow, caller.userId, caller.machineId]
-  })
+  // A machine on the wake channel (it sent holdMs) polls when woken; a pause would delay that wake.
+  const pauseMs = body.holdMs === undefined ? pacing.pauseMs : 0
   return {
     v: 1,
     serverNow,
@@ -75,8 +69,6 @@ export async function pollConnector(request: Request) {
     ...(unsettled ? { unsettled } : {}),
     deliveries,
     // Nothing came: the machine waits before polling again. With work, it polls again at once.
-    ...(deliveries.length === 0 && pacing.pauseMs > 0
-      ? { control: { pausedForMs: pacing.pauseMs } }
-      : {})
+    ...(deliveries.length === 0 && pauseMs > 0 ? { control: { pausedForMs: pauseMs } } : {})
   }
 }

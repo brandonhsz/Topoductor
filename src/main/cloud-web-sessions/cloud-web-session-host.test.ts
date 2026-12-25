@@ -189,6 +189,23 @@ describe('CloudWebSessionHost', () => {
     expect(ledger[0]).toEqual([])
   })
 
+  it('polls again at once when the cloud wakes it during a long pause', async () => {
+    let polled = 0
+    const { host } = setup({
+      cloud: {
+        poll: async () => {
+          polled += 1
+          return { status: 'ok', value: { v: 1, serverNow: 0, commands: [], pausedForMs: 120_000 } }
+        },
+        report: async () => ({ status: 'ok', value: null })
+      }
+    })
+    host.start()
+    await until(() => polled === 1)
+    host.pollNow()
+    await until(() => polled === 2)
+  })
+
   it('opens a tunnel once per session and seals a fresh link per browser', async () => {
     const { host, push, reports, tunnels, polls } = setup()
     host.start()
