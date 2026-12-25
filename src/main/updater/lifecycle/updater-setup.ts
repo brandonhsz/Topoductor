@@ -1,6 +1,5 @@
-import { app } from 'electron'
+import { app, type BrowserWindow } from 'electron'
 import { primeUnsignedMacDetection } from '../mac-install/unsigned-mac-self-update'
-import type { BrowserWindow } from 'electron'
 import type { ReleaseBuild, ReleaseChannel } from '../../../shared/updater/release-channel'
 import type { AutomaticUpdateMode } from '../../../shared/updater/automatic-update-mode'
 import { updaterCodedMessage } from '../../../shared/updater/updater-failure-copy'
@@ -241,9 +240,7 @@ export class UpdaterSetup extends UpdaterDownloadInstall {
       return
     }
     this.autoUpdaterInitialized = true
-    if (process.platform === 'win32') {
-      void reportUpdateBlockedMarker()
-    }
+    void (process.platform === 'win32' && reportUpdateBlockedMarker())
     autoUpdater.on('login', handleElectronUpdaterProxyLogin)
 
     let previousPolicy = this.getTeamUpdatePolicy?.()
