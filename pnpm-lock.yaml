@@ -509,7 +509,7 @@ importers:
         version: 26.15.3(electron-builder-squirrel-windows@26.15.3)(supports-color@7.2.0)
       electron-updater:
         specifier: ^6.8.12
-        version: 6.8.12(patch_hash=10acc5f496a86d6f4e551fe83181c71822f9842f26f8994657e5a157de8991ae)(electron@45.8.0(supports-color@7.2.0))(supports-color@7.2.0)
+        version: 6.8.12(patch_hash=3f11ad452f0b7d882cc5727fd4037faa5c1ae204192949f1fdc84d64fd2f29f6)(electron@45.8.0(supports-color@7.2.0))(supports-color@7.2.0)
       electron-vite:
         specifier: ^6.0.0
         version: 6.0.0(@swc/core@1.16.22)(electron@45.8.0(supports-color@7.2.0))(supports-color@7.2.0)(vite@8.4.4(@types/node@24.19.5)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
@@ -11968,7 +11968,7 @@ snapshots:
 
   electron-to-chromium@1.5.422: {}
 
-  electron-updater@6.8.12(patch_hash=10acc5f496a86d6f4e551fe83181c71822f9842f26f8994657e5a157de8991ae)(electron@45.8.0(supports-color@7.2.0))(supports-color@7.2.0):
+  electron-updater@6.8.12(patch_hash=3f11ad452f0b7d882cc5727fd4037faa5c1ae204192949f1fdc84d64fd2f29f6)(electron@45.8.0(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       builder-util-runtime: 9.7.1(supports-color@7.2.0)
       fs-extra: 10.1.0
