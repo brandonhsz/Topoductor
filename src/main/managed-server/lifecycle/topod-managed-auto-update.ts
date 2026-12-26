@@ -16,6 +16,7 @@ import { installedFormOfTopod } from './topod-bun-deploy'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'
 import type { TopodUpdateDeferCode } from '../activation/topod-update-plan'
 import { readLocalFullVersion } from '../install/remote-versioned-install'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export type ManagedTopodAutoUpdateOutcome =
   | { outcome: 'skipped'; reason: ManagedTopodAutoUpdateSkip }
@@ -106,7 +107,7 @@ export async function autoUpdateManagedTopodEnvironment(
       if (error instanceof TopodCrashLoopError) {
         return { outcome: 'skipped', reason: 'current' }
       }
-      return { outcome: 'failed', reason: error instanceof Error ? error.message : String(error) }
+      return { outcome: 'failed', reason: errorMessage(error) }
     }
   })
 }

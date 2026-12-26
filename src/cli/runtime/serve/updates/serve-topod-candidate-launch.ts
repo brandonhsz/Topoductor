@@ -6,6 +6,7 @@ import {
   parseTopodSupervisorMessage,
   type TopodCandidateBound
 } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { TopodActivationExpectation } from '../../../../main/managed-server/activation/topod-activation-gate'
 import {
   evaluateTopodActivation,
@@ -216,7 +217,7 @@ export async function launchForegroundCandidate(options: {
       outcome: 'rejected',
       // Without a pid the build itself could not be started.
       excused: child.pid !== undefined,
-      reason: `The cutover could not be completed: ${error instanceof Error ? error.message : String(error)}`
+      reason: `The cutover could not be completed: ${errorMessage(error)}`
     })
   } finally {
     clearTimeout(timer)

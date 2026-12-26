@@ -1,4 +1,5 @@
 import type { RefreshCurrentTopoProfileAuthResult } from '../../../shared/topo-profiles/topo-profiles'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { getTopoCloudAuthConfig, isTopoCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import { getTopoProfileAuthStatusFromProfile } from './profile-cloud-auth-status'
 import {
@@ -92,7 +93,7 @@ export async function refreshCurrentTopoProfileAuth(
     return {
       status: 'failed',
       auth: auth(),
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     }
   }
 }

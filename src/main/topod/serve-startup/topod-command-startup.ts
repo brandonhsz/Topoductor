@@ -2,6 +2,7 @@ import { startTopod } from '../host-runtime/topod-entry'
 import process from 'node:process'
 import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 import { TOPO_SERVE_SUPERVISED_ENV } from '../../../shared/remote-runtime/serve-supervisor/serve-supervised-terminal-durability'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { resolveTopodInstallRoot, resolveUserDataPath } from '../host-runtime/topod-app-paths'
 import { configureTopodRemoteUpdaterForLaunch } from '../updates/topod-remote-updater-eligibility'
 import { TOPOD_USAGE, parseArgs } from './topod-command-arguments'
@@ -60,7 +61,7 @@ export async function main(argv: string[] = process.argv.slice(2)): Promise<void
     process.exit(1)
   }
   await supervisor.armed().catch((error: unknown) => {
-    console.error(`topod: ${error instanceof Error ? error.message : String(error)}`)
+    console.error(`topod: ${errorMessage(error)}`)
     process.exit(1)
   })
   const installRoot = resolveTopodInstallRoot()

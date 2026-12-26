@@ -9,7 +9,7 @@ import { spacing, type } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { MobileBotAvatarSource } from './host-bot-row-facts'
-import { MobileBotAvatar } from './MobileBotAvatar'
+import { MobileBotAvatar } from './avatars/MobileBotAvatar'
 
 /** A bot's 32 pt picture with its status at the corner, or the amber gauge on a usage limit. */
 export function MobileBotRowAvatar({

@@ -20,7 +20,7 @@ import { agentSessionFailureWords } from '../../../../shared/agent-session/failu
 import { resolveHandover } from '../operations/structured-agent-session-operation-settlement'
 import { tellPickedMessageAdmitted } from '../operations/structured-agent-session-message-admitted'
 import { readContextStructuredAgentSessionTurnScope } from '../observations/structured-agent-session-read-work'
-import type { AgentSessionDispatchOutcome } from '../providers/structured-agent-session-adapter'
+import type { AgentSessionDispatchOutcome } from '../providers/structured-agent-session-dispatch-outcome'
 import { agentJournalSubmissionKey } from '../../../../shared/agent-session/journal/agent-session-journal-item-key'
 import {
   handOverStructuredAgentSessionCommand,
@@ -31,6 +31,7 @@ import {
   isPromptCommand,
   withStoppedHistory
 } from '../../../../shared/agent-session/lifecycle/stopping/agent-session-stopped-history'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   buildStructuredAgentSessionProviderHandoffText,
   hasProviderHandoffBeenConsumed
@@ -261,7 +262,7 @@ export async function beginSubmissionHandover(
         } catch (error) {
           outcome = {
             state: 'unknown',
-            reason: error instanceof Error ? error.message : String(error)
+            reason: errorMessage(error)
           }
         } finally {
           markStructuredAgentSessionInputUnadmitted(ctx.journal, clientMessageId, released, false)

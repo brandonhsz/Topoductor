@@ -4,6 +4,7 @@ import {
   remoteInstallVersionDirRegex,
   TOPOD_INSTALL_MODEL
 } from '../install/remote-install-model'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 export const TOPOD_ACTIVATION_FILENAME = 'topod-active.json'
 export const TOPOD_ACTIVATION_SCHEMA_VERSION = 1
@@ -64,7 +65,7 @@ export function parseTopodActivationRecord(raw: string | null): TopodActivationR
   } catch (error) {
     return {
       state: 'unreadable',
-      reason: `activation record is not JSON: ${error instanceof Error ? error.message : String(error)}`
+      reason: `activation record is not JSON: ${errorMessage(error)}`
     }
   }
   if (typeof parsed !== 'object' || parsed === null) {

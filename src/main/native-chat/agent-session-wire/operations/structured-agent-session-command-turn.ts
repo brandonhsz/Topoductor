@@ -31,10 +31,8 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import type { AgentChildWorkView } from '../../../../shared/agent-status/child-work/agent-status-child-work-view'
 import { agentSessionRefusalReference } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
-import type {
-  AgentSessionCommandAdmission,
-  StructuredAgentSessionAdapter
-} from '../providers/structured-agent-session-adapter'
+import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
+import type { AgentSessionCommandAdmission } from '../providers/structured-agent-session-dispatch-outcome'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 import {
   compactionChildWork,
@@ -44,6 +42,7 @@ import {
   isStructuredAgentSessionCommandTurnId,
   structuredAgentSessionCommandTurn
 } from '../../../../shared/agent-session/view/structured-agent-session-command-turn-identity'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { refuseQueuedCommand } from '../delivery/structured-agent-session-queued-command-refusal'
 import {
   contextStructuredAgentSessionCurrentWork,
@@ -194,7 +193,7 @@ export async function handOverStructuredAgentSessionCommand(
     // Ready-child writes can lose replies after running; never infer non-delivery from throws.
     await settleUnsentCommand(ctx, clientMessageId, {
       state: 'unknown',
-      reason: error instanceof Error ? error.message : String(error)
+      reason: errorMessage(error)
     })
     return
   }

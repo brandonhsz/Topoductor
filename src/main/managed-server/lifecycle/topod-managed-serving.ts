@@ -2,6 +2,7 @@
 import { endTopodLaunchBlockStreaksOn } from '../activation/topod-launch-blocked'
 import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { topodBoundPort } from './topod-managed-bound-port'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
 import { managedTopodSlot } from './topod-managed-runtime-context'
@@ -166,7 +167,7 @@ async function wakeIfStopped(
     return { state: 'unverifiable', detail }
   } catch (error) {
     console.warn(`[ssh] Could not start the managed Topo server on ${label}:`, error)
-    return { state: 'unverifiable', detail: error instanceof Error ? error.message : String(error) }
+    return { state: 'unverifiable', detail: errorMessage(error) }
   }
 }
 

@@ -7,7 +7,7 @@ import { isAbortSignalReason } from '../../../../shared/concurrency/abort-signal
 import { isWorkspaceRestoreWaitTimeoutError } from '../../checkpoints/rewind-checkpoint-workspace-scope'
 import { isAgentSessionOptionRejectedError } from '../options/structured-agent-session-option-error'
 import type { AgentSessionHandoverContext } from '../host/structured-agent-session-host-types'
-import type { AgentSessionDispatchOutcome } from '../providers/structured-agent-session-adapter'
+import type { AgentSessionDispatchOutcome } from '../providers/structured-agent-session-dispatch-outcome'
 import {
   refuseLiveInput,
   type AgentSessionPrependedContext,
@@ -22,6 +22,7 @@ import {
   agentSessionFailureFact,
   providerDiagnosticOf
 } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { errorMessage } from '../../../../shared/errors/error-message'
 
 /** Adapter throws may be lost replies; never resend. Only explicit rejection proves non-delivery. */
 export async function dispatchSafely(
@@ -86,7 +87,7 @@ export async function dispatchSafely(
         )
       }
     }
-    return { state: 'unknown', reason: error instanceof Error ? error.message : String(error) }
+    return { state: 'unknown', reason: errorMessage(error) }
   }
 }
 

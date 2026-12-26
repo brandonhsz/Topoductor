@@ -445,7 +445,8 @@
     "workspaceDelete": {
       "startFailed": "Couldn't start the delete",
       "startFailedDetail": "Nothing was deleted. Try again."
-    }
+    },
+    "workspaceChangeNotSaved": "Couldn't save the change. Try again."
   },
   "app": {
     "saving": {
@@ -4284,7 +4285,8 @@
           "pendingRemovalRefused": "The server kept a project you removed while it was offline",
           "removeProjectHostUnreachable": "Its server can’t be reached. Remove it from this desktop now, and Topo removes it from the server when it reconnects.",
           "removeProjectLocallyNow": "Remove from this desktop now",
-          "removeProjectHostDisconnected": "Its server is disconnected. Remove it from this desktop now, and Topo removes it from the server when you reconnect."
+          "removeProjectHostDisconnected": "Its server is disconnected. Remove it from this desktop now, and Topo removes it from the server when you reconnect.",
+          "actionNotLoaded": "Try again. If that fails, restart Topo."
         },
         "settings": {
           "e12dab333b": "Failed to switch servers"
@@ -23924,6 +23926,7 @@
         "botToolsGatewayOutdated": "{{agent}}'s gateway is still running an older copy of Topo's plugin, so this bot's tools can't act as the bot. Run `hermes gateway stop`, then start a new chat.",
         "launchPreparationFailed": "Topo couldn't prepare {{agent}} to start on the computer running this chat.",
         "conversationOpenElsewhere": "Another Codex window, terminal or chat has this conversation open. Close it there and try again.",
+        "conversationHeldByTopoServer": "Topo's own Codex server still holds this conversation. Close your other Codex chats, wait about two minutes, then try again.",
         "conversationOpenInTerminal": "{{agent}} is already running this conversation in another terminal. Quit {{agent}} there or close that terminal to continue here.",
         "chooseClaudeAccount": "Choose or add one in Claude Accounts settings.",
         "chooseClaudeAccountThenRunCommand": "Choose or add one in Claude Accounts settings, then run /{{command}} again.",
@@ -26401,6 +26404,8 @@
           "noWorkspaces": "No workspaces found.",
           "fallbackRepository": "a repository",
           "gitListFailed": "Git could not list worktrees",
+          "sharedReasonWithMore_one": "Could not check {{count}} repository ({{names}}, +{{moreCount}} more): {{reason}}. Some workspaces may be missing. Refresh to try again.",
+          "sharedReasonWithMore_other": "Could not check {{count}} repositories ({{names}}, +{{moreCount}} more): {{reason}}. Some workspaces may be missing. Refresh to try again.",
           "multipleErrorsWithMore_one": "Could not check {{count}} repository ({{names}}, +{{moreCount}} more). Some workspaces may be missing. Refresh to try again.",
           "multipleErrorsWithMore_other": "Could not check {{count}} repositories ({{names}}, +{{moreCount}} more). Some workspaces may be missing. Refresh to try again.",
           "multipleErrorsCount_one": "Could not check {{count}} repository ({{names}}). Some workspaces may be missing. Refresh to try again.",
@@ -29786,6 +29791,9 @@
         "keyring": "API key saved by Vibe in the system keyring",
         "oidc": "Vibe browser sign-in"
       }
+    },
+    "switchSessions": {
+      "notChecked": "Couldn't check for running {{agent}} sessions. Any still running stay on the previous account until you restart them."
     }
   },
   "fileSearch": {
@@ -30271,7 +30279,7 @@
     "wslMoveInstallHeld": "A project is moving to its WSL host. Install the update once the move finishes.",
     "wslMoveUndoInstallHeld": "A project is coming back from its WSL host. Install the update once that finishes.",
     "failure": {
-      "automaticInstallTerminalBusy": "Some terminals would end on restart. Topo will try again on a later update check.",
+      "automaticInstallTerminalBusy": "Restarting now would interrupt active work. Topo will try again on a later update check.",
       "macStagingTimeout": "macOS is still preparing the update. If this persists, quit and reopen Topo.",
       "automaticInstallCheckpointFailed": "Topo could not save the current window before restarting. Try installing the update again.",
       "releaseNotReady": "A newer release isn't available for this device yet. Check again later.",
@@ -31669,6 +31677,7 @@
     "runFailures": {
       "botProviderErrorNotSaved": "The bot's turn failed, but this run did not save the provider's error. The original Chat may contain more details.",
       "providerDetail": "Error: {{detail}}",
+      "precheckExitLine": "Exit {{exitCode}} · {{line}}",
       "noDispatchHost": "No Topo window was available to launch the automation.",
       "unevaluableSchedule": "Topo could not evaluate this automation and skipped the occurrence.",
       "noRunnableHost": "This automation has no host to run on.",
@@ -32212,7 +32221,9 @@
       "avdBootTimeout": "AVD \"{{avdName}}\" did not finish booting in time.",
       "avdExitedBeforeBoot": "AVD \"{{avdName}}\" stopped before it finished booting: {{detail}}",
       "scrcpyDownloadFailed": "Could not download scrcpy server: {{detail}}",
-      "scrcpyServerInvalid": "Downloaded scrcpy server was invalid or truncated."
+      "scrcpyServerInvalid": "Downloaded scrcpy server was invalid or truncated.",
+      "simulatorNotResponding": "The simulator stopped responding (simctl {{command}} timed out). Restart the simulator, then try again.",
+      "noAppForUrl": "No app on this device can open that link."
     },
     "pane": {
       "listDevicesFailed": "Could not list emulator devices.",
@@ -32222,6 +32233,9 @@
     },
     "settings": {
       "availabilityCheckFailed": "Could not check emulator availability."
+    },
+    "menu": {
+      "chooseDevice": "Choose Emulator Device…"
     },
     "picker": {
       "choose": "Choose emulator",
@@ -32235,6 +32249,34 @@
       "starting": "Starting",
       "stopped": "Stopped",
       "otherOnServer": "Other devices on {{host}}"
+    },
+    "control": {
+      "updateServer": "Update Topo on {{host}} to use this.",
+      "updateTopo": "Restart Topo to use this."
+    },
+    "actions": {
+      "more": "More actions",
+      "shake": "Shake",
+      "screenshot": "Take screenshot",
+      "openUrl": "Open URL…",
+      "shakeFailed": "Couldn't shake the device.",
+      "screenshotFailed": "Couldn't take a screenshot.",
+      "openUrlFailed": "Couldn't open the link.",
+      "failed": "The device didn't respond. Try again.",
+      "back": "Back",
+      "recentApps": "Recent apps",
+      "rotateLeft": "Rotate left",
+      "rotateRight": "Rotate right",
+      "volumeUp": "Volume up",
+      "volumeDown": "Volume down",
+      "power": "Power button (lock or wake)"
+    },
+    "openUrl": {
+      "label": "Web link or deep link",
+      "submit": "Open",
+      "recent": "Recent links",
+      "clearRecent": "Clear",
+      "invalid": "Enter a full link without spaces, such as https://example.com or myapp://path."
     }
   },
   "ephemeralVm": {
@@ -37690,5 +37732,8 @@
     "noticeSettingsLink": "Settings › Agents",
     "turnOff": "Turn off",
     "gotIt": "Got it"
+  },
+  "links": {
+    "openRequestFailed": "Topo couldn't open that. Try again."
   }
 }

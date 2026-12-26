@@ -37,7 +37,6 @@ const ROW_ACTIONS: NameMatchRowActions = {
   duplicate: noop,
   requestDelete: noop,
   dragStart: noop,
-  canOpenInTopoBrowser: () => false,
   deleteShortcutLabel: '⌘⌫',
   connectionId: null,
   runtimeDownloadContext: null

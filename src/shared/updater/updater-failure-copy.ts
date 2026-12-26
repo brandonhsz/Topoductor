@@ -1,7 +1,7 @@
 // One English table for updater failures: main builds the English `message`, the renderer translates by code.
 export const UPDATER_FAILURE_COPY = {
   automaticInstallTerminalBusy:
-    'Some terminals would end on restart. Topo will try again on a later update check.',
+    'Restarting now would interrupt active work. Topo will try again on a later update check.',
   macStagingTimeout: 'macOS is still preparing the update. If this persists, quit and reopen Topo.',
   automaticInstallCheckpointFailed:
     'Topo could not save the current window before restarting. Try installing the update again.',

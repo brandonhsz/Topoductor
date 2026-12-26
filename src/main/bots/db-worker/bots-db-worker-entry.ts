@@ -19,6 +19,7 @@ import { installWorkerSendLedger } from '../../worker-threads/worker-send-ledger
 import { BrainStore } from '../../brain/brain-store'
 import { brainExportDir, callBrainOp, isBrainOp } from '../../brain/brain-ops'
 import { BrainError } from '../../../shared/brain/brain-types'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 installWorkerSendLedger('topo-bots-db')
 
@@ -141,7 +142,7 @@ export function handleBotsDbRequest(
     return {
       id: request.id,
       ok: false,
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     }
   }
 }

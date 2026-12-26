@@ -1,4 +1,5 @@
 import type { TopodManagedStopRequest } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { persistTopodDaemonRetirementRecord } from './topod-completed-stop-receipt'
 import type { TopodDaemonRetirement } from '../../daemon/topod-daemon-retirement'
 import { stopTopodAutomationScheduler } from '../../host-runtime/topod-automations'
@@ -31,7 +32,7 @@ export async function prepareTopodManagedStop(
   const outcome = await retire(signal).catch((error: unknown): TopodDaemonRetirement => ({
     retirement: 'unverifiable',
     liveSessions: null,
-    reason: `Retirement failed: ${error instanceof Error ? error.message : String(error)}`
+    reason: `Retirement failed: ${errorMessage(error)}`
   }))
   // Late completion after the bounded prepare budget elapsed must not write stale receipts.
   if (signal?.aborted) {

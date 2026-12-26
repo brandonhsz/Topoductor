@@ -426,6 +426,8 @@ The mobile emulator commands control iOS Simulator devices through Topo's worktr
 topo emulator list --worktree active --json
 topo emulator attach "<device-name-or-udid>" --worktree active --json
 topo emulator tap 0.5 0.7 --worktree active --json
+topo emulator tap --label "Log in" --worktree active --json
+topo emulator wait --label "Welcome" --worktree active --json
 topo emulator type "hello" --worktree active --json
 topo emulator gesture '[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]' --worktree active --json
 topo emulator button home --worktree active --json

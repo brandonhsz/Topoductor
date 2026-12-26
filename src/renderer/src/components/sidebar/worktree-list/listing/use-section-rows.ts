@@ -279,12 +279,9 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
       preferProjectGrouping: true,
       getProjectGroupHostIds: rowPlan.getProjectGroupHostIds
     })
+    const collapse = { rows: sectioned, plannedRows: rows, defaultHostId }
     return hostScopedGroups
-      ? scopeHostSectionCollapse({
-          rows: sectioned,
-          plannedRows: rows,
-          collapsedGroups: effectiveCollapsedGroups
-        })
+      ? scopeHostSectionCollapse({ ...collapse, collapsedGroups: effectiveCollapsedGroups })
       : sectioned
   }, [
     args.visibleWorkspaceHostIds,

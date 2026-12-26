@@ -7,6 +7,7 @@ import type {
   ProjectUpdateArgs
 } from '../../../../../../shared/project/project-types'
 import type { TopoHooks } from '../../../../../../shared/workspace-setup/topo-yaml-hook-types'
+import { errorMessage } from '../../../../../../shared/errors/error-message'
 import { useAppStore } from '@/store/index'
 import { openSystemHttpLink } from '@/lib/browser/navigation/http-link-routing'
 import { useTranslate } from '@/i18n/use-translate'
@@ -119,7 +120,7 @@ export function ProjectSecretsSection({
         )
       }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : String(error))
+      toast.error(errorMessage(error))
     }
   }
 

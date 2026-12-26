@@ -7,6 +7,7 @@ import {
 } from '../../../../../shared/agent-session/identity/topo-session-address'
 import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
+import { errorMessage } from '../../../../../shared/errors/error-message'
 
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import { currentRunCoordinatorTopoSessionId } from '../../db/runs/run-coordinator-topo-session'
@@ -156,7 +157,7 @@ export function structuredSessionIdleEdgeMailboxes(
   } catch (error) {
     console.warn('[orchestration] skipped a structured session mail edge: no database', {
       sessionId,
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     })
     return []
   }

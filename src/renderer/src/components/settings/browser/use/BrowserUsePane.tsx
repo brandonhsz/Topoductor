@@ -10,7 +10,6 @@ import { useActiveProjectSkillRuntime } from '@/hooks/skills/runtime/useActivePr
 import { cn } from '@/lib/class-names'
 import { useAppStore } from '../../../../store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import '../../../../../../shared/topo-profiles/constants'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../../shared/topo-profiles/topo-cloud-team-policy'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'

@@ -7,6 +7,7 @@ import type * as WindowsSecurityModule from '@topo/windows-security'
 import { TOPOD_WINDOWS_SECURITY_FILENAME } from '../remote-runtime/topod-distribution/topod-artifacts'
 import { isBunCompiledExecutable } from '../runtime/bun-compiled-executable'
 import { installSiblingDir } from '../runtime/install-sibling-require'
+import { errorMessage } from '../errors/error-message'
 
 export type WindowsSecurityAddon = typeof WindowsSecurityModule
 /** Raw staged `.node` binaries omit `index.js`'s `hasNativeExport` wrapper, and stale builds may lack newer exports. */
@@ -105,7 +106,7 @@ async function loadOnceAsync(): Promise<WindowsSecurity | { error: string }> {
       const modulePath = await candidate()
       return { ...prepare(requireFromHere(modulePath)), modulePath }
     } catch (error) {
-      failures.push(error instanceof Error ? error.message : String(error))
+      failures.push(errorMessage(error))
     }
   }
   return { error: failures.join('; ') }
@@ -142,7 +143,7 @@ function loadOnce(): WindowsSecurity | { error: string } {
       const modulePath = candidate()
       return { ...prepare(requireFromHere(modulePath)), modulePath }
     } catch (error) {
-      failures.push(error instanceof Error ? error.message : String(error))
+      failures.push(errorMessage(error))
     }
   }
   return { error: failures.join('; ') }

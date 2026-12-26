@@ -2,6 +2,7 @@ import type {
   SshManagedServerUpdateNote,
   SshTarget
 } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '../../../shared/errors/error-message'
 import type { ManagedTopodAutoUpdateOutcome } from '../../managed-server/lifecycle/topod-managed-auto-update'
 import type { HostServerUpdateReason } from './ssh-host-server-connect-events'
 import { TOPOD_ACTIVATION_FENCE_BUSY_CODE } from '../../managed-server/activation/topod-activation-fence-hold'
@@ -48,7 +49,7 @@ export async function checkManagedServerUpdate(
     return {
       note: {
         state: 'check-failed',
-        detail: error instanceof Error ? error.message : String(error)
+        detail: errorMessage(error)
       },
       reason: 'update_check_failed',
       recorded: false

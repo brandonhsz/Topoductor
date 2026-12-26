@@ -9,6 +9,7 @@ import {
 import { automationRunWaitText } from './automation-run-wait-text'
 import { savedRun } from './automation-run-fixture'
 import { automationRunFailure } from '../../../src/shared/automations/history/automation-run-failure-copy'
+import { automationRunPrecheckSkipText } from './automation-run-precheck-text'
 import type { Translate } from '../i18n/mobile-i18n'
 
 const t: Translate = (_key, fallback) => fallback
@@ -116,5 +117,27 @@ describe('automationRunErrorText', () => {
         zhHant
       )
     ).toBe(stored)
+  })
+})
+
+describe('automationRunPrecheckSkipText', () => {
+  const precheck = (stderr: string, exitCode?: number | null) => ({
+    status: 'skipped_precheck',
+    precheckResult: { stdout: '', stderr, command: 'check', exitCode }
+  })
+
+  it('adds nothing to an ordinary skip with empty stderr', () => {
+    expect(automationRunPrecheckSkipText(precheck('', 1), t)).toBeNull()
+  })
+
+  it("shows the exit code and stderr's last line", () => {
+    const keyed: Translate = (key, _fallback, options) => `${key} ${JSON.stringify(options)}`
+    expect(automationRunPrecheckSkipText(precheck('first\nValueError: bad\n', 1), keyed)).toBe(
+      'automations.runFailures.precheckExitLine {"exitCode":1,"line":"ValueError: bad"}'
+    )
+  })
+
+  it('shows only the line when an older host sent no exit code', () => {
+    expect(automationRunPrecheckSkipText(precheck('boom'), t)).toBe('boom')
   })
 })

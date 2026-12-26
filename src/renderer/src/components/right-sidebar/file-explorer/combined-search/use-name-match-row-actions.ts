@@ -26,7 +26,6 @@ export type NameMatchRowActions = {
     node: TreeNode,
     workspaceId: string | null
   ) => void
-  canOpenInTopoBrowser: (path: string) => boolean
   deleteShortcutLabel: string
   connectionId: string | null
   runtimeDownloadContext: RuntimeFileOperationArgs | null
@@ -46,7 +45,6 @@ export function useNameMatchRowActions({
   connectionId,
   runtimeDownloadContext,
   deleteShortcutLabel,
-  canOpenInTopoBrowser,
   openNode,
   pinNode,
   startNewInTree,
@@ -62,7 +60,6 @@ export function useNameMatchRowActions({
   connectionId: string | null
   runtimeDownloadContext: RuntimeFileOperationArgs | null
   deleteShortcutLabel: string
-  canOpenInTopoBrowser: (path: string) => boolean
   openNode: (node: TreeNode) => void
   pinNode: (node: TreeNode) => void
   startNewInTree: (type: 'file' | 'folder', dir: string, depth: number) => void
@@ -161,13 +158,11 @@ export function useNameMatchRowActions({
       duplicate,
       requestDelete,
       dragStart,
-      canOpenInTopoBrowser,
       deleteShortcutLabel,
       connectionId,
       runtimeDownloadContext
     }),
     [
-      canOpenInTopoBrowser,
       connectionId,
       copyPaths,
       deleteShortcutLabel,

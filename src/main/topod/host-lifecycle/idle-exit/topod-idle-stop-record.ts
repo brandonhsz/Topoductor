@@ -9,7 +9,7 @@ import {
   type TopodIdleStopRecord
 } from '../../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import type { TopodIdleExitEvidence } from './topod-idle-exit-monitor'
-import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
+import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const RECORD_MAX_BYTES = 16 * 1024
 
@@ -43,7 +43,7 @@ export function consumeTopodIdleStopRecord(userDataPath: string): TopodIdleStopR
     const raw = readNodeFileSyncWithinLimit(path, RECORD_MAX_BYTES).buffer.toString('utf8')
     record = TopodIdleStopRecordSchema.parse(JSON.parse(raw))
   } catch (error) {
-    if (hasErrorCode(error, 'ENOENT')) {
+    if (isFileMissing(error)) {
       return null
     }
     console.error('[topod] ignoring an unreadable idle-stop record:', error)

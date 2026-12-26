@@ -1,4 +1,3 @@
-import '../../../../../../shared/topo-profiles/constants'
 import { TOPO_BROWSER_BLANK_URL } from '../../../../../../shared/browser/browser-blank-page'
 import { TOPO_BROWSER_PAGE_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
 import { registerPersistentWebview, webviewRegistry } from '../webview-registry'

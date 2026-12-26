@@ -7,6 +7,7 @@ import type { ContinuationSubmission } from './structured-agent-session-continua
 
 const actionRequired = new Set([
   'conversationOpenElsewhere',
+  'conversationHeldByTopoServer',
   'accountSwitchInProgress',
   'agentSwitchFailed',
   'queueFull'

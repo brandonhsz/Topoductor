@@ -3070,6 +3070,9 @@
         "remoteHostUnsupported": "Aktualisiere Topo auf diesem Host oder setze <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv>, um die Gitea-Server-URL zu konfigurieren.",
         "loadFailed": "Die gespeicherte Gitea-Server-URL für diesen Host konnte nicht geladen werden.",
         "retryLoad": "Erneut versuchen"
+      },
+      "azureDevOps": {
+        "selfHostedBaseUrlHint": "Für einen selbst gehosteten Azure DevOps Server zusätzlich TOPO_AZURE_DEVOPS_API_BASE_URL setzen."
       }
     },
     "shareSkills": {
@@ -25346,6 +25349,8 @@
           "noWorkspaces": "Keine Arbeitsbereiche gefunden.",
           "fallbackRepository": "ein Repository",
           "gitListFailed": "Git konnte die Worktrees nicht auflisten",
+          "sharedReasonWithMore_one": "{{count}} Repository konnte nicht geprüft werden ({{names}}, +{{moreCount}} weitere): {{reason}}. Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
+          "sharedReasonWithMore_other": "{{count}} Repositorys konnten nicht geprüft werden ({{names}}, +{{moreCount}} weitere): {{reason}}. Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
           "multipleErrorsWithMore_one": "{{count}} Repository konnte nicht geprüft werden ({{names}}, +{{moreCount}} weitere). Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
           "multipleErrorsWithMore_other": "{{count}} Repositorys konnten nicht geprüft werden ({{names}}, +{{moreCount}} weitere). Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
           "multipleErrorsCount_one": "{{count}} Repository konnte nicht geprüft werden ({{names}}). Einige Arbeitsbereiche fehlen möglicherweise. Zum erneuten Versuchen aktualisieren.",
@@ -27203,7 +27208,9 @@
       "baseHeadTitleRequired": "Basis-Branch, Quell-Branch und Titel sind erforderlich.",
       "authRequiredGitea": "Gitea ist nicht authentifiziert. Nächster Schritt: TOPO_GITEA_TOKEN in dieser Umgebung setzen (unter macOS und Linux im Shell-Profil) und Topo neu starten. Unter Einstellungen > Integrationen nur die URL deines Gitea-Servers eingeben (oder TOPO_GITEA_API_BASE_URL setzen).",
       "signInHintGitea": "TOPO_GITEA_TOKEN in dieser Umgebung und die URL deines Gitea-Servers unter Einstellungen > Integrationen setzen",
-      "baseAndTitleRequired": "Basis-Branch und Titel sind erforderlich."
+      "baseAndTitleRequired": "Basis-Branch und Titel sind erforderlich.",
+      "authRequiredAzureDevOps": "Azure DevOps ist nicht authentifiziert. Nächster Schritt: TOPO_AZURE_DEVOPS_TOKEN in dieser Umgebung setzen (bei selbst gehosteten Servern zusätzlich TOPO_AZURE_DEVOPS_API_BASE_URL).",
+      "signInHintAzureDevOps": "TOPO_AZURE_DEVOPS_TOKEN setzen (bei selbst gehosteten Servern zusätzlich TOPO_AZURE_DEVOPS_API_BASE_URL)"
     },
     "model": {
       "auto": "Automatisch",
@@ -28843,7 +28850,7 @@
       "rateLimitedInMinutesSignedOut_other": "GitHub-Ratenlimit erreicht. In etwa {{count}} Minuten erneut versuchen oder `gh auth login` ausführen, damit Topo das höhere Limit deines Kontos nutzen kann.",
       "teamUpdatePolicy": "Das Team verwaltet Topo-Updates.",
       "automaticInstallCheckpointFailed": "Topo konnte das aktuelle Fenster vor dem Neustart nicht sichern. Versuche erneut, das Update zu installieren.",
-      "automaticInstallTerminalBusy": "Einige Terminals würden beim Neustart beendet. Topo versucht es bei einer späteren Update-Prüfung erneut.",
+      "automaticInstallTerminalBusy": "Ein Neustart würde laufende Vorgänge unterbrechen. Topo versucht es bei einer späteren Updateprüfung erneut.",
       "macStagingTimeout": "macOS bereitet das Update noch vor. Falls es dabei bleibt, beende Topo und öffne es erneut.",
       "restartToInstallFailedMac": "Neustart zum Installieren des Updates fehlgeschlagen. Beende Topo, öffne es erneut und versuche es noch einmal.",
       "installerStartFailed": "Das Update-Installationsprogramm konnte nicht gestartet werden. Topo bleibt geöffnet.",
@@ -30554,7 +30561,9 @@
       "avdBootTimeout": "AVD „{{avdName}}“ wurde nicht rechtzeitig vollständig gestartet.",
       "avdExitedBeforeBoot": "AVD „{{avdName}}“ wurde beendet, bevor der Start abgeschlossen war: {{detail}}",
       "scrcpyDownloadFailed": "scrcpy-Server konnte nicht heruntergeladen werden: {{detail}}",
-      "scrcpyServerInvalid": "Der heruntergeladene scrcpy-Server war ungültig oder unvollständig."
+      "scrcpyServerInvalid": "Der heruntergeladene scrcpy-Server war ungültig oder unvollständig.",
+      "simulatorNotResponding": "Der Simulator reagiert nicht mehr (Zeitüberschreitung bei simctl {{command}}). Starten Sie den Simulator neu und versuchen Sie es dann erneut.",
+      "noAppForUrl": "Keine App auf diesem Gerät kann diesen Link öffnen."
     },
     "pane": {
       "listDevicesFailed": "Emulator-Geräte konnten nicht aufgelistet werden.",
@@ -30582,6 +30591,9 @@
       "missingOnServer": "Das gespeicherte Gerät ist auf {{host}} nicht mehr vorhanden. Wähle ein anderes Gerät aus.",
       "firstUseOnServer": "Wähle dein erstes Gerät aus. Topo merkt sich erfolgreiche Auswahlen auf {{host}}."
     },
+    "menu": {
+      "chooseDevice": "Emulator-Gerät auswählen…"
+    },
     "picker": {
       "choose": "Emulator auswählen",
       "search": "Geräte suchen…",
@@ -30602,6 +30614,34 @@
       "keywordClipboard": "Zwischenablage",
       "keywordCopy": "Kopieren",
       "keywordAndroid": "Android"
+    },
+    "control": {
+      "updateServer": "Aktualisiere Topo auf {{host}}, um dies zu verwenden.",
+      "updateTopo": "Starte Topo neu, um dies zu verwenden."
+    },
+    "actions": {
+      "more": "Weitere Aktionen",
+      "shake": "Schütteln",
+      "screenshot": "Screenshot aufnehmen",
+      "openUrl": "URL öffnen…",
+      "shakeFailed": "Das Gerät konnte nicht geschüttelt werden.",
+      "screenshotFailed": "Der Screenshot konnte nicht aufgenommen werden.",
+      "openUrlFailed": "Der Link konnte nicht geöffnet werden.",
+      "failed": "Das Gerät hat nicht reagiert. Versuche es erneut.",
+      "back": "Zurück",
+      "recentApps": "Letzte Apps",
+      "rotateLeft": "Nach links drehen",
+      "rotateRight": "Nach rechts drehen",
+      "volumeUp": "Lauter",
+      "volumeDown": "Leiser",
+      "power": "Ein/Aus-Taste (sperren oder aktivieren)"
+    },
+    "openUrl": {
+      "label": "Weblink oder Deep Link",
+      "submit": "Öffnen",
+      "recent": "Letzte Links",
+      "clearRecent": "Löschen",
+      "invalid": "Gib einen vollständigen Link ohne Leerzeichen ein, z. B. https://example.com oder myapp://path."
     }
   },
   "ephemeralVm": {

@@ -1,8 +1,9 @@
 import { mainSessionFetch } from '../../network/main-session-fetch'
 import type {
   AccountDeletionPreviewResult,
-  AccountDeletionStartResult
+  DesktopAccountDeletionStartResult
 } from '../../../shared/topo-profiles/account-deletion'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { ensureActiveTopoProfile, type ActiveTopoProfileState } from '../profile-index-store'
 import {
   runWithFreshTopoCloudSession,
@@ -96,11 +97,11 @@ export async function previewCurrentTopoAccountDeletion(
     }
     return { status: 'failed', error: result.error.errorCode ?? result.error.message }
   } catch (error) {
-    return { status: 'failed', error: error instanceof Error ? error.message : String(error) }
+    return { status: 'failed', error: errorMessage(error) }
   }
 }
 
-function mapStartRequestError(error: TopoCloudRequestError): AccountDeletionStartResult {
+function mapStartRequestError(error: TopoCloudRequestError): DesktopAccountDeletionStartResult {
   if (error.statusCode === 409 && error.errorCode === 'blocked') {
     const blockerReason =
       error instanceof AccountDeletionRequestError ? error.blockerReason : undefined
@@ -132,7 +133,7 @@ export async function startCurrentTopoAccountDeletion(
   email: string,
   expectedUserId: string,
   fetchImpl: typeof fetch = mainSessionFetch
-): Promise<AccountDeletionStartResult> {
+): Promise<DesktopAccountDeletionStartResult> {
   const trimmedEmail = email.trim()
   if (!trimmedEmail) {
     return { status: 'failed', error: 'email_mismatch', errorCode: 'email_mismatch' }
@@ -167,7 +168,7 @@ export async function startCurrentTopoAccountDeletion(
       if (result.value.status === 'account_changed') {
         return { status: 'failed', error: 'reconnect_required', errorCode: 'reconnect_required' }
       }
-      return { status: result.value.status }
+      return { status: result.value.status, userId: trimmedUserId }
     }
     return mapStartRequestError(result.error)
   } catch (error) {
@@ -177,7 +178,7 @@ export async function startCurrentTopoAccountDeletion(
     // Without an HTTP verdict after sending POST, the server may already have frozen the account.
     return {
       status: 'failed',
-      error: error instanceof Error ? error.message : String(error),
+      error: errorMessage(error),
       ...(startSent ? { errorCode: 'unknown_outcome' } : {})
     }
   }

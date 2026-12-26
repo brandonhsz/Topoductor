@@ -52,7 +52,7 @@ export function useWorkspaceBoardMovedHint(): WorkspaceBoardMovedHint {
   const boardUsedBeforeLaunch = useAppStoreKey('workspaceBoardUsedBeforeLaunch')
   const windowFocused = useTopoWindowForegroundFocused(phase === 'idle')
   const listVisible = !useAppStoreFields(
-    ['settings', 'activeView'],
+    ['settings', 'activeView', 'appRailIntroStage'],
     selectRailPageHidesWorkspaceList
   )
 

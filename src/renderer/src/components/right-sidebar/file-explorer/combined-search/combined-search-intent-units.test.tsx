@@ -260,7 +260,6 @@ const ROW_ACTIONS_STUB: NameMatchRowActions = {
   duplicate: () => undefined,
   requestDelete: () => undefined,
   dragStart: () => undefined,
-  canOpenInTopoBrowser: () => false,
   deleteShortcutLabel: '⌘⌫',
   connectionId: null,
   runtimeDownloadContext: null

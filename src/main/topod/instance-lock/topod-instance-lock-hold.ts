@@ -5,13 +5,13 @@ import { stat } from 'node:fs/promises'
 import { refreshTopodLockTimestamp } from './topod-lock-timestamp'
 import { startTopodLockHeartbeat } from './topod-lock-clone-machine'
 import { readBoundedLockFile, readBoundedLockFileAsync } from './topod-instance-lock-reclaim'
-import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   describeLockHolder,
   parseTopodInstanceLockRecord,
   type TopodLockRecord
 } from './topod-instance-lock-record'
 import type { TopodUnexpectedExit } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type TopodInstanceLock = {
   readonly path: string
@@ -52,7 +52,7 @@ async function lockIsAbsent(lockPath: string): Promise<boolean> {
     return false
   } catch (error) {
     // Unstattable (e.g. a Windows delete-pending file) proves nothing; the next beat retries.
-    return hasErrorCode(error, 'ENOENT')
+    return isFileMissing(error)
   }
 }
 

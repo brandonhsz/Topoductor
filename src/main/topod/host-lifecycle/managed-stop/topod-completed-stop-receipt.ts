@@ -7,7 +7,6 @@ import {
   readNodeFileWithinLimit
 } from '../../../../shared/file-content/node-bounded-file-reader'
 import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
-import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   TOPOD_STOP_RECEIPTS_DIRNAME,
   TopodCompletedStopReceiptSchema,
@@ -20,6 +19,7 @@ import {
   type TopodManagedStopDecision,
   type TopodManagedStopRequest
 } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 const RECEIPT_MAX_BYTES = 64 * 1024
 
@@ -47,7 +47,7 @@ export function readTopodStopReceipt<T extends { request: TopodManagedStopReques
       throw new Error('topod_stop_receipt_unverifiable')
     }
   } catch (error) {
-    if (hasErrorCode(error, 'ENOENT')) {
+    if (isFileMissing(error)) {
       return null
     }
     throw error
@@ -68,7 +68,7 @@ export async function pollTopodStopDecision(
     })
     return parseReceipt(request, TopodManagedStopDecisionSchema, buffer).decision
   } catch (error) {
-    if (hasErrorCode(error, 'ENOENT')) {
+    if (isFileMissing(error)) {
       return null
     }
     throw error

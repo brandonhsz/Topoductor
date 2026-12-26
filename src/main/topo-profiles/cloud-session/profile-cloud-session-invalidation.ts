@@ -1,3 +1,5 @@
+import { errorMessage } from '../../../shared/errors/error-message'
+
 type TopoCloudSessionInvalidationListener = () => void
 
 const listeners = new Set<TopoCloudSessionInvalidationListener>()
@@ -19,7 +21,7 @@ export function emitTopoCloudSessionInvalidated(): void {
     } catch (error) {
       console.warn(
         '[topo-profiles] Cloud session invalidation listener failed:',
-        error instanceof Error ? error.message : String(error)
+        errorMessage(error)
       )
     }
   }

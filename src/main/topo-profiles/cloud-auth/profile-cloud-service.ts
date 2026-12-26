@@ -6,6 +6,7 @@ import type {
   SelectTopoProfileOrgResult,
   SignOutCurrentTopoProfileResult
 } from '../../../shared/topo-profiles/topo-profiles'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { ensureActiveTopoProfile } from '../profile-index-store'
 import { getTopoCloudAuthConfig, isTopoCloudDevAuthEnabled } from './profile-cloud-auth-config'
 import {
@@ -135,7 +136,7 @@ export async function connectCurrentTopoProfile(
       profiles: outcome.list.profiles
     })
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error)
+    const message = errorMessage(error)
     if (
       message === 'topo_cloud_auth_timeout' &&
       connectAttempts.isNewestCloudConnectAttempt(attempt)
@@ -254,7 +255,7 @@ export async function createCloudLinkedTopoProfile(
     return {
       status: 'failed',
       auth: currentAuth(),
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     }
   }
 }
@@ -308,7 +309,7 @@ export async function selectCurrentTopoProfileOrg(
     return {
       status: 'failed',
       auth: currentAuth(),
-      error: error instanceof Error ? error.message : String(error)
+      error: errorMessage(error)
     }
   }
 }

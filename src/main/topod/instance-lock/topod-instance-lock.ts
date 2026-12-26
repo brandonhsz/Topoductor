@@ -18,15 +18,13 @@ import {
   TopodInstanceLockError,
   type TopodDataRootPrivacyHooks
 } from './topod-data-root-privacy'
-import {
-  hasErrorCode,
-  isProcessAlive
-} from '../../daemon/endpoint/identity/daemon-process-inspection'
+import { isProcessAlive } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { profileStateAccessMachineIdentity } from '../../persistence/profile-state/access/profile-state-access-identity'
 import { topodDataRootIsOnLocalDisk } from './topod-data-root-locality'
 import type { TopodReclaimHintRuntime } from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 import { reclaimedUnexpectedExit } from '../host-lifecycle/topod-unexpected-exit'
 import type { TopodUnexpectedExit } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   topodLockHolderLocality,
   topodLockHolderUnverifiableError
@@ -54,6 +52,7 @@ import {
   pathIsOnRootDevice,
   type TopodEndedPidNamespaceHooks
 } from './topod-lock-ended-pid-namespace'
+import { hasErrorCode } from '../../../shared/errors/errno-code'
 
 export const TOPOD_LOCK_FILE_NAME = 'topod.lock'
 // Allow old torn writes time to complete before treating garbled records as abandoned.
@@ -118,7 +117,7 @@ export function acquireTopodInstanceLock(
   } catch (error) {
     throw new TopodInstanceLockError(
       'topod_data_root_unusable',
-      `Cannot create the topod data root ${dataRoot}: ${error instanceof Error ? error.message : String(error)}`
+      `Cannot create the topod data root ${dataRoot}: ${errorMessage(error)}`
     )
   }
   // Desktop profiles retain existing permissions; topod tightens its own roots.
@@ -157,7 +156,7 @@ export function acquireTopodInstanceLock(
       }
       throw new TopodInstanceLockError(
         'topod_data_root_unusable',
-        `Cannot write the topod instance lock ${lockPath}: ${error instanceof Error ? error.message : String(error)}`
+        `Cannot write the topod instance lock ${lockPath}: ${errorMessage(error)}`
       )
     } finally {
       unlinkQuietly(staged)

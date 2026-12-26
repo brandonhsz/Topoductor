@@ -48,9 +48,8 @@ import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-se
 import type { StructuredAgentLaunchPartResolver } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
 import type { CodexStructuredLaunch } from '../session-lifecycle/codex-structured-session-state'
 import { codexStructuredPermissionPolicy } from '../../../../shared/agent-launch/permissions/codex-permission-policy'
-import { codexArgsMcpServerNames, codexStructuredLaunchArgs } from './codex-structured-launch-args'
+import * as launchArgs from './codex-structured-launch-args'
 import { codexReadOnlyThreadConfig } from '../prompts/codex-read-only-thread-config'
-import { codexTopoHooksOffArgs } from './codex-structured-topo-hooks-off'
 
 import {
   LEGACY_NATIVE_CHAT_VISUALS_DIR_ENV,
@@ -116,7 +115,7 @@ export function codexStructuredLaunchPart(
     if (basis.targetAccount) {
       await checkNamedEnvironment(basis, environment)
     }
-    const args = codexStructuredLaunchArgs(await deps.resolveLaunchArgs())
+    const args = launchArgs.codexStructuredLaunchArgs(await deps.resolveLaunchArgs())
     const topoMcp = (await deps.resolveTopoMcp?.(record.location.workspaceId)) ?? null
     const head = agentSessionProviderHandleChainHead(record.providerHandleChain)
     const resumeThreadId = head?.handle.nativeId ?? null
@@ -181,7 +180,7 @@ export function codexStructuredLaunchPart(
         { ...environment, CODEX_HOME: codexHome, TOPO_CODEX_HOME: undefined },
         launchDirectory
       )),
-      ...codexArgsMcpServerNames(args)
+      ...launchArgs.codexArgsMcpServerNames(args)
     ])
     // A front only the skipped host servers needed isn't this launch's: it may share a server.
     if (offered.front !== null && !tools.usesRelay) {
@@ -220,13 +219,12 @@ export function codexStructuredLaunchPart(
         // A token this app's tool relay issued for this run ends with it, so the agent does too.
         ...(tools.appBound ? { appBoundGrants: true as const } : {}),
         // Before the user's args: a later -c table replaces this one, so their hooks.state wins.
-        args: [
-          ...prefixArgs,
-          ...codexTopoHooksOffArgs(codexHome),
-          ...args,
-          ...(topoMcp?.configArgs ?? []),
-          'app-server'
-        ],
+        args: launchArgs.codexAppServerArgs(
+          prefixArgs,
+          codexHome,
+          [...args, ...(topoMcp?.configArgs ?? [])],
+          Boolean(basis.readOnly)
+        ),
         codexHome: accountHome.path,
         launchAccount,
         ...(checkNamed ? { checkNamed } : {}),

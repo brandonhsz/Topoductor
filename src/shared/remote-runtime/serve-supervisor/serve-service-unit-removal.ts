@@ -4,6 +4,7 @@ import { runProcess } from '@topo/process-host'
 import { SERVE_LAUNCHD_LABEL_PREFIX, windowsLocalAppDataRoot } from './serve-bundle-coordination'
 import { resolveSystemdServeUnitDirectory } from './systemd-serve-unit-directory'
 import { listWindowsServeTasks, removeWindowsServeTask } from './windows-serve-task'
+import { errorMessage } from '../../errors/error-message'
 
 /** One `topo serve service install` unit; profiles other than the default carry a hash suffix. */
 export type InstalledServeServiceUnit = {
@@ -22,7 +23,7 @@ export const runServeServiceManager: ServeServiceRun = async (program, args) => 
     const result = await runProcess({ program, args, timeoutMs: 20_000 })
     return { code: result.timedOut ? null : result.code, out: `${result.stdout}${result.stderr}` }
   } catch (error) {
-    return { code: null, out: error instanceof Error ? error.message : String(error) }
+    return { code: null, out: errorMessage(error) }
   }
 }
 
