@@ -10,8 +10,6 @@ import {
 } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodActivationRecord } from '../../../../main/managed-server/activation/topod-activation-record'
 import {
-  createLocalTopodHostTransport,
-  getRemoteHostPlatform,
   readTopodActivationRecordStrict,
   readRemoteTopodBuildHash,
   recoverInterruptedTopodActivation,
@@ -245,22 +243,4 @@ export async function selectSupervisedTopodBoot(
     )
   }
   return { kind: 'active', slot, ...(paired?.kind === 'bun' ? { supervisor: paired.node } : {}) }
-}
-
-/** Updates are supervised on Linux x64/arm64 only; everything else boots as it always has. */
-export function selectThisSupervisedTopodBoot(
-  appRoot: string,
-  userDataPath: string,
-  log: (line: string) => void = (line) => process.stderr.write(`${line}\n`)
-): Promise<SupervisedTopodBoot> {
-  if (process.platform !== 'linux' || (process.arch !== 'x64' && process.arch !== 'arm64')) {
-    return Promise.resolve({ kind: 'base', reason: 'not-node-tarball' })
-  }
-  return selectSupervisedTopodBoot({
-    appRoot,
-    userDataPath,
-    conn: createLocalTopodHostTransport(),
-    host: getRemoteHostPlatform(`linux-${process.arch}`),
-    log
-  })
 }

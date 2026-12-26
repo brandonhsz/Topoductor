@@ -109,14 +109,6 @@ export function hasHooksFile(repoPath: string): boolean {
   return existsSync(topoYamlPath(repoPath))
 }
 
-export function getEffectiveHooks(
-  repo: WorkspaceHookOwner,
-  worktreePath?: string
-): TopoHooks | null {
-  const hooksRoot = worktreePath ?? repo.path
-  return getEffectiveHooksFromConfig(repo, loadHooks(hooksRoot))
-}
-
 export async function getEffectiveHooksAsync(
   repo: WorkspaceHookOwner,
   worktreePath?: string
@@ -140,13 +132,6 @@ function resolveSetupCommandSource(
     return { source: 'both', command: `${yamlSetup}\n${localSetup}` }
   }
   return yamlSetup ? { source: 'yaml', command: yamlSetup } : null
-}
-
-export function getSetupCommandSource(
-  repo: WorkspaceHookOwner,
-  worktreePath?: string
-): { source: 'yaml' | 'local' | 'both'; command: string } | null {
-  return resolveSetupCommandSource(repo, loadHooks(worktreePath ?? repo.path))
 }
 
 export async function getSetupCommandSourceAsync(

@@ -393,6 +393,19 @@ describe.skipIf(process.platform === 'win32')('settings.json in a dotfiles repo'
       expect(service.getStatus().pendingCount).toBe(1)
     }
   )
+
+  it('abbreviates displayPath against the actual home directory without stripping nested homes', () => {
+    const store = openProfile()
+    const nested = new SettingsFileService(
+      store,
+      '/home/team/alex/.topo/settings.json',
+      '/home/team/alex'
+    )
+    expect(nested.getStatus().displayPath).toBe('~/.topo/settings.json')
+
+    const outside = new SettingsFileService(store, '/srv/topo/settings.json', '/home/team/alex')
+    expect(outside.getStatus().displayPath).toBe('/srv/topo/settings.json')
+  })
 })
 
 describe('settings file rollout', () => {

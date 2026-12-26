@@ -221,7 +221,7 @@ export abstract class TopoRuntimeWithSidebarTemporal extends TopoRuntimeWithDete
           getRepo: (repoId) => store.getRepo(repoId),
           getWorktreeMeta: (id) => store.getWorktreeMeta(id),
           getFolderWorkspace: (id) => store.getFolderWorkspace?.(id),
-          getProjectGroups: () => store.getProjectGroups?.() ?? []
+          getProjectGroups: () => store.getProjectGroups()
         })
       : null
   }

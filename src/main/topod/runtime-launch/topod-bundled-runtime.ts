@@ -25,10 +25,8 @@ export function resolveBundledTopodRuntime(directory: string): string | null {
   if (!hasMarker && isBunCompiledExecutable()) {
     return join(directory, topodStandaloneExecutable(process.platform))
   }
-  if (!hasMarker && !hasTarget) {
-    if (!existsSync(join(directory, TOPOD_VERSION_FILENAME))) {
-      return null
-    }
+  if (!hasMarker && !hasTarget && !existsSync(join(directory, TOPOD_VERSION_FILENAME))) {
+    return null
   }
   if (!hasTarget) {
     throw new TopodBundledRuntimeError('The bundled Topo runtime target is missing')

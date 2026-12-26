@@ -103,9 +103,7 @@ export function CloudAccountsSettingsPane(): React.JSX.Element {
         overview={overview}
         busy={busy}
         testingAccountId={testingAccountId}
-        onAddAccount={(profile, provider) =>
-          setAddTarget({ profileId: profile?.id, provider: provider })
-        }
+        onAddAccount={(profile, provider) => setAddTarget({ profileId: profile?.id, provider })}
         onTestAccount={(account) => {
           setTestingAccountId(account.id)
           void attempt(async () => {

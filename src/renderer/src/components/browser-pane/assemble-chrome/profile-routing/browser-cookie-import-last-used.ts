@@ -3,6 +3,15 @@ import type { BrowserCookieImportSource } from './browser-cookie-import-picker-r
 // Every page imports this desktop's browsers, so one remembered source serves them all.
 const LAST_USED_KEY = 'topo.browser.cookieImport.lastUsedSource'
 
+export function rememberBrowserCookieImportLastUsed(source: BrowserCookieImportSource): void {
+  try {
+    window.localStorage.setItem(
+      LAST_USED_KEY,
+      JSON.stringify({ family: source.family, profile: source.profile })
+    )
+  } catch {}
+}
+
 export function readBrowserCookieImportLastUsed(): BrowserCookieImportSource | null {
   try {
     const stored: unknown = JSON.parse(window.localStorage.getItem(LAST_USED_KEY) ?? 'null')
@@ -18,13 +27,4 @@ export function readBrowserCookieImportLastUsed(): BrowserCookieImportSource | n
     }
   } catch {}
   return null
-}
-
-export function rememberBrowserCookieImportLastUsed(source: BrowserCookieImportSource): void {
-  try {
-    window.localStorage.setItem(
-      LAST_USED_KEY,
-      JSON.stringify({ family: source.family, profile: source.profile })
-    )
-  } catch {}
 }

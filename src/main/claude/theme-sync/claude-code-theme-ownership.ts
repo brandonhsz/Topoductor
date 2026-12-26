@@ -6,6 +6,7 @@ import { parseHooksJsonText } from '../../agent-hooks/installation/configuration
 import { writeHooksJsonAsync } from '../../agent-hooks/installation/configuration/hooks-json-write-async'
 import { withManagedHookInstallLock } from '../../agent-hooks/installation/locking/managed-hook-install-lock'
 import { isPlainRecord } from '../../../shared/validation/plain-record'
+import { topoUserDir } from '../../credentials/topo-user-directory'
 
 /** What Topo replaced in one config dir's settings.json, so turning the sync off can put it back. */
 export type ClaudeThemeOwnership = {
@@ -21,7 +22,7 @@ type OwnershipByConfigDir = Map<string, ClaudeThemeOwnership>
 
 // Why under ~/.topo, not userData: every Topo build on this machine must agree on what it replaced.
 function ownershipPath(): string {
-  return join(homedir(), '.topo', 'claude-theme-sync.json')
+  return join(topoUserDir(), 'claude-theme-sync.json')
 }
 
 /** Every config dir Topo took over, keyed by path; null when the record exists but cannot be read. */

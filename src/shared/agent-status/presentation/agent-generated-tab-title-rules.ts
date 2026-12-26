@@ -1,4 +1,4 @@
-// Store and layout-owner main derive generated tab titles by the same rule.
+// Store and main derive generated tab titles by the same rule.
 
 import { deriveGeneratedTabTitle } from './agent-tab-title'
 import { getTopoDispatchBriefPointerDispatchId } from '../../orchestration/workers/topo-dispatch-status-prompt'

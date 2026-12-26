@@ -106,10 +106,12 @@ export async function closeBotChatOnRequest(
     return host.reads.subscriberCount(sessionId) > 0 ? 'Someone is looking at it.' : null
   }
 
-  if (askingChatId && isTopoSessionId(askingChatId)) {
-    if (canonicalTopoSessionId(askingChatId, store) === rootId) {
-      return refused('It is the chat you are asking from.')
-    }
+  if (
+    askingChatId &&
+    isTopoSessionId(askingChatId) &&
+    canonicalTopoSessionId(askingChatId, store) === rootId
+  ) {
+    return refused('It is the chat you are asking from.')
   }
   const place = sessionTabPlaceCheck(store)
   if (place(sessionId) === 'closed') {

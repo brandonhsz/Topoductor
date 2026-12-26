@@ -8,9 +8,6 @@ export const TOPOD_SNAPSHOT_MEMBERS = [
   'profile-move-intents'
 ] as const
 
-/** Live daemon ownership and regenerable logs must survive restore untouched. */
-export const TOPOD_SNAPSHOT_EXCLUDED = ['daemon', 'logs'] as const
-
 export const TOPOD_STATE_RESTORE_STAGE_DIRNAME = '.topod-state-restore-stage'
 
 export const TOPOD_STATE_MUTATION_LOCK_DIRNAME = 'topod-state-mutation.lock'

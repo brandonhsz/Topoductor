@@ -18,6 +18,7 @@ import {
   HOST_SIGN_IN_ROUTE,
   PROVIDER_LABEL
 } from './host-account-sign-in-routes'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 import { runtimeEnvironmentCapabilityProof } from '../../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
@@ -54,7 +55,7 @@ function transportFor(
   pinnedRuntimeId: string | undefined
 ): HostAccountSignInTransport {
   const call = (
-    method: string,
+    method: RpcMethodName,
     params: unknown,
     timeoutMs = CALL_TIMEOUT_MS,
     expectedEnvironmentRuntimeId?: string
@@ -67,10 +68,13 @@ function transportFor(
   const methods = HOST_SIGN_IN_ROUTE[provider].methods
   return {
     // Why pinned: a replacement runtime may predate re-auth and would add a second account.
-    start: (params) => call(`${methods}Start`, params, CALL_TIMEOUT_MS, pinnedRuntimeId),
-    wait: (params, timeoutMs) => call(`${methods}Wait`, params, timeoutMs),
-    submitCode: (params) => call(`${methods}SubmitCode`, params),
-    cancel: (params) => call(`${methods}Cancel`, params),
+    start: (params) => call(methods.start, params, CALL_TIMEOUT_MS, pinnedRuntimeId),
+    wait: (params, timeoutMs) => call(methods.wait, params, timeoutMs),
+    submitCode: (params) =>
+      methods.submitCode
+        ? call(methods.submitCode, params)
+        : Promise.reject(new Error(`${PROVIDER_LABEL[provider]} sign-in takes no code.`)),
+    cancel: (params) => call(methods.cancel, params),
     isLostAnswer: isLostHostAnswer,
     failureText: hostAccountSignInFailureText,
     cancelledText: CANCELLED_MESSAGE[provider]

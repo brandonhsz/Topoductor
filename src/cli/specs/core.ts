@@ -13,6 +13,10 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['open'],
     summary: 'Launch Topo, or open a project, workspace, or bot in a new window',
+    rootHelp: {
+      section: 'Startup',
+      summary: 'Launch Topo and wait for the runtime to be reachable'
+    },
     usage: 'topo open [--new-window [<project|workspace> | --bot <bot>]] [--host <host>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'new-window', 'target', 'project', 'worktree', 'bot', 'host'],
     positionalArgs: ['target'],
@@ -32,6 +36,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['status'],
     summary: 'Show app/runtime/graph readiness',
+    rootHelp: { section: 'Startup' },
     usage: 'topo status [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -43,6 +48,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     path: ['claude-teams'],
     argumentMode: 'passthrough',
     summary: 'Start Claude Code Agent Teams in the current Topo terminal',
+    rootHelp: { section: 'Agents', order: 1 },
     usage: 'topo claude-teams [claude args...]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -55,6 +61,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'list'],
     summary: 'List Topo-managed worktrees',
+    rootHelp: { section: 'Worktrees' },
     usage: 'topo worktree list [--repo <selector>] [--limit <n>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'repo', 'limit'],
     notes: [...WORKTREE_LISTING_SCOPE_NOTES]
@@ -62,12 +69,17 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'show'],
     summary: 'Show one worktree',
+    rootHelp: { section: 'Worktrees' },
     usage: 'topo worktree show --worktree <selector> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
     path: ['worktree', 'activate'],
     summary: 'Ask its host to open a worktree, waking a sleeping recipe VM behind it',
+    rootHelp: {
+      section: 'Worktrees',
+      summary: 'Ask its host to open a worktree, waking a sleeping recipe VM'
+    },
     usage: 'topo worktree activate --worktree <selector> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree'],
     notes: [
@@ -79,6 +91,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'current'],
     summary: 'Show the Topo-managed worktree for the current directory',
+    rootHelp: { section: 'Worktrees' },
     usage: 'topo worktree current [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -96,6 +109,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     ],
     destructive: true,
     summary: 'Remove a Git worktree or a folder workspace entry from Topo',
+    rootHelp: { section: 'Worktrees', summary: 'Remove a worktree from Topo and git' },
     usage:
       'topo worktree rm --worktree <selector> [--force] [--delete-branch] [--run-hooks] [--allow-failed-archive-hook] [--json]',
     allowedFlags: [
@@ -120,6 +134,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'ps'],
     summary: 'Show a compact orchestration summary across worktrees',
+    rootHelp: { section: 'Worktrees' },
     usage: 'topo worktree ps [--since <age>] [--limit <n>] [--agent-wait] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'since', 'limit', 'agent-wait'],
     notes: [
@@ -131,6 +146,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'list'],
     summary: 'List live Topo-managed terminals',
+    rootHelp: { section: 'Terminals' },
     usage:
       'topo terminal list [--worktree <selector>] [--limit <n>] [--include-visual-layouts] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'limit', 'include-visual-layouts'],
@@ -141,12 +157,14 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'show'],
     summary: 'Show terminal metadata and preview',
+    rootHelp: { section: 'Terminals' },
     usage: 'topo terminal show [--terminal <handle>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal']
   },
   {
     path: ['terminal', 'read'],
     summary: 'Read bounded terminal output',
+    rootHelp: { section: 'Terminals' },
     usage:
       'topo terminal read [--terminal <handle>] [--cursor <n>] [--limit <n>] [--screen] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'cursor', 'limit', 'screen'],
@@ -174,6 +192,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'wait'],
     summary: 'Wait for a terminal condition',
+    rootHelp: { section: 'Terminals', summary: 'Wait for a terminal condition (exit, tui-idle)' },
     usage:
       'topo terminal wait [--terminal <handle>] --for exit|tui-idle [--timeout-ms <ms>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'for', 'timeout-ms'],
@@ -189,6 +208,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'create'],
     summary: 'Create a terminal session in the current worktree',
+    rootHelp: { section: 'Terminals', summary: 'Create a terminal session in a worktree' },
     usage:
       'topo terminal create [--worktree <selector>] [--title <name>] [--command <text>] [--shell <shell>] [--focus] [--keep-open] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'command', 'shell', 'title', 'focus', 'keep-open'],
@@ -213,6 +233,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     // Preserve the legacy focus verb.
     aliases: [['terminal', 'focus']],
     summary: 'Ask Topo to show a terminal tab',
+    rootHelp: { section: 'Terminals', order: 1 },
     usage: 'topo terminal switch [--terminal <handle>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal'],
     notes: [
@@ -226,6 +247,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'rename'],
     summary: 'Set or clear the title of a terminal tab',
+    rootHelp: { section: 'Terminals' },
     usage: 'topo terminal rename [--terminal <handle>] [--title <text>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'title'],
     notes: [
@@ -241,6 +263,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'split'],
     summary: 'Split an existing terminal pane',
+    rootHelp: { section: 'Terminals' },
     usage:
       'topo terminal split [--terminal <handle>] [--direction horizontal|vertical] [--command <text>] [--retry-split <leafId>] [--keep-open] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'direction', 'command', 'retry-split', 'keep-open'],

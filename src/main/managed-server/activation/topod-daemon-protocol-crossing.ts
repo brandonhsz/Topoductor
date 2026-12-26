@@ -1,4 +1,4 @@
-/** Daemons outlive topod swaps; incoming builds can attach only current/previous daemon protocols, matching config/scripts/daemon-protocol-facts.mjs canAttach. */
+/** Daemons outlive topod swaps; incoming builds can attach only current/previous daemon protocols, matching config/scripts/daemon-protocol/schema-facts/daemon-protocol-facts.mjs canAttach. */
 import {
   PREVIOUS_DAEMON_PROTOCOL_VERSIONS,
   PROTOCOL_VERSION

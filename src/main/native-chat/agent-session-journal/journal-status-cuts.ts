@@ -1,5 +1,4 @@
 import { latestNativeChatUsageLimitCut } from '../../../shared/native-chat/transcript/continuation/native-chat-usage-limit-cut'
-import { latestNativeChatTopoStopCut } from '../../../shared/native-chat/transcript/continuation/native-chat-topo-stop-cut'
 import type { UsageLimitContinueIdentity } from '../../../shared/agent-session/lifecycle/stopping/agent-session-usage-limit-continue'
 import type { JournalReducerState } from './projection/journal-reducer'
 import { renderJournalStatus, renderJournalStatusItem } from './projection/journal-public-read'
@@ -31,9 +30,4 @@ export function readJournalUsageLimitContinueIdentity(
   return cut?.resetsAt !== undefined && Number.isFinite(cut.resetsAt)
     ? { turnItemId: cut.turnItemId, resetsAt: cut.resetsAt }
     : undefined
-}
-
-export function readJournalTopoStopCut(state: JournalReducerState, floor = 0) {
-  const snapshot = snapshotSince(state, floor)
-  return latestNativeChatTopoStopCut(snapshot.items, snapshot.submissions, snapshot.bodyOf)
 }

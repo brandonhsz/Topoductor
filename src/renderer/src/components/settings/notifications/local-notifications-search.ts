@@ -3,7 +3,7 @@ import type { Translate } from '@/i18n/use-translate'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { unreadAppIconBadgeTarget } from '@/app-shell/platform/unread-app-icon-badge-support'
 import type { SettingsSearchEntry } from '../search/settings-search'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 import { createHiddenWorkspacesSearchEntry } from './hidden-workspaces-search'
 import { getDockAttentionSearchEntry } from './dock-attention-search-entry'
 
@@ -14,16 +14,13 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'auto.components.settings.notifications.search.machinesDescription',
       'Choose which SSH hosts and paired servers can notify you here.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.host', 'host'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.remote', 'remote'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.ssh', 'ssh'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.mute', 'mute')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
+      ['auto.components.settings.notifications.search.host', 'host'],
+      ['auto.components.settings.notifications.search.remote', 'remote'],
+      ['auto.components.settings.notifications.search.ssh', 'ssh'],
+      ['auto.components.settings.notifications.search.mute', 'mute']
+    ])
   },
   getDockAttentionSearchEntry(),
   createHiddenWorkspacesSearchEntry(),
@@ -36,24 +33,12 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'auto.components.settings.notifications.search.7247b97a31',
       'Avoid notifying when Topo is focused on the active worktree.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.a4c3b29a3c',
-        'focused'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.fa60d8e4ab',
-        'suppress'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.4ada6bfde9',
-        'filtering'
-      )
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
+      ['auto.components.settings.notifications.search.a4c3b29a3c', 'focused'],
+      ['auto.components.settings.notifications.search.fa60d8e4ab', 'suppress'],
+      ['auto.components.settings.notifications.search.4ada6bfde9', 'filtering']
+    ])
   },
   {
     title: translate(
@@ -64,28 +49,19 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'auto.components.settings.notifications.search.c718793e95',
       'Use a built-in sound, system sound or local audio file.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.dc7d7c07cd',
-        'sound'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.6e08f78315',
-        'audio'
-      ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.5362074f19', 'mp3'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.57e34a31cd', 'wav'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.d16ae23645', 'ogg'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.6ecb8418cb', 'm4a'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.722face52f', 'aac'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.079c29aeb5', 'flac'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.3014ad1b8f', 'ding'),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.ef86a782cc', 'bong')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
+      ['auto.components.settings.notifications.search.dc7d7c07cd', 'sound'],
+      ['auto.components.settings.notifications.search.6e08f78315', 'audio'],
+      ['auto.components.settings.notifications.search.5362074f19', 'mp3'],
+      ['auto.components.settings.notifications.search.57e34a31cd', 'wav'],
+      ['auto.components.settings.notifications.search.d16ae23645', 'ogg'],
+      ['auto.components.settings.notifications.search.6ecb8418cb', 'm4a'],
+      ['auto.components.settings.notifications.search.722face52f', 'aac'],
+      ['auto.components.settings.notifications.search.079c29aeb5', 'flac'],
+      ['auto.components.settings.notifications.search.3014ad1b8f', 'ding'],
+      ['auto.components.settings.notifications.search.ef86a782cc', 'bong']
+    ])
   },
   {
     title: translate(
@@ -96,24 +72,12 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'auto.components.settings.notifications.search.eeb6f77322',
       'Playback volume for non-system notification sounds.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.dc7d7c07cd',
-        'sound'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.d58b64dddf',
-        'volume'
-      ),
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ecdeff4993',
-        'loudness'
-      )
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
+      ['auto.components.settings.notifications.search.dc7d7c07cd', 'sound'],
+      ['auto.components.settings.notifications.search.d58b64dddf', 'volume'],
+      ['auto.components.settings.notifications.search.ecdeff4993', 'loudness']
+    ])
   },
   {
     title: translate('settings.notifications.perfNotices.disk.label', 'Disk almost full'),
@@ -121,10 +85,10 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'settings.notifications.perfNotices.disk.description',
       'Suggest cleaning up workspaces when your disk is almost full.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.disk', 'disk'),
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.warning', 'warning')
-    ]
+    keywords: searchKeywords([
+      ['settings.notifications.perfNotices.search.disk', 'disk'],
+      ['settings.notifications.perfNotices.search.warning', 'warning']
+    ])
   },
   {
     title: translate('settings.notifications.perfNotices.hiddenTabs.label', 'Hidden browser tabs'),
@@ -132,10 +96,10 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'settings.notifications.perfNotices.hiddenTabs.description',
       'Suggest Memory Saver when many hidden browser tabs stay loaded.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.tabs', 'tabs'),
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.memory', 'memory')
-    ]
+    keywords: searchKeywords([
+      ['settings.notifications.perfNotices.search.tabs', 'tabs'],
+      ['settings.notifications.perfNotices.search.memory', 'memory']
+    ])
   },
   {
     title: translate(
@@ -146,11 +110,11 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'settings.notifications.perfNotices.topoChatHistory.description',
       'Suggest deleting chats with their workspace when history takes up too much space.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.chat', 'chat'),
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.history', 'history'),
-      ...translateSearchKeyword('settings.notifications.perfNotices.search.disk', 'disk')
-    ]
+    keywords: searchKeywords([
+      ['settings.notifications.perfNotices.search.chat', 'chat'],
+      ['settings.notifications.perfNotices.search.history', 'history'],
+      ['settings.notifications.perfNotices.search.disk', 'disk']
+    ])
   },
   {
     title: translate(
@@ -161,13 +125,10 @@ const getLocalNotificationsCatalog = createLocalizedCatalog((): SettingsSearchEn
       'auto.components.settings.notifications.search.4e30b1925e',
       'Trigger a sample desktop notification using the native delivery path.'
     ),
-    keywords: [
-      ...translateSearchKeyword(
-        'auto.components.settings.notifications.search.ca8faa40d7',
-        'notifications'
-      ),
-      ...translateSearchKeyword('auto.components.settings.notifications.search.aa288005c3', 'test')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.notifications.search.ca8faa40d7', 'notifications'],
+      ['auto.components.settings.notifications.search.aa288005c3', 'test']
+    ])
   }
 ])
 
@@ -184,14 +145,14 @@ const getUnreadBadgeCatalog = createLocalizedCatalog((): SettingsSearchEntry[] =
       'settings.notifications.dockUnreadBadge.description',
       'Count workspaces with unread activity. Off by default.'
     ),
-    keywords: [
-      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.dock', 'dock'),
+    keywords: searchKeywords([
+      ['settings.notifications.dockUnreadBadge.search.dock', 'dock'],
       ...(unreadAppIconBadgeTarget() === 'taskbar'
-        ? translateSearchKeyword('settings.notifications.dockUnreadBadge.search.taskbar', 'taskbar')
+        ? searchKeywords([['settings.notifications.dockUnreadBadge.search.taskbar', 'taskbar']])
         : []),
-      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.badge', 'badge'),
-      ...translateSearchKeyword('settings.notifications.dockUnreadBadge.search.unread', 'unread')
-    ]
+      ['settings.notifications.dockUnreadBadge.search.badge', 'badge'],
+      ['settings.notifications.dockUnreadBadge.search.unread', 'unread']
+    ])
   }
 ])
 

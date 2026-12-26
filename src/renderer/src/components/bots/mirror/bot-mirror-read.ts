@@ -6,6 +6,7 @@ import {
 } from '../../../../../shared/bot-mirror/bot-mirror-contract'
 import { callBotRpc, type BotRef } from '@/lib/bot-hosts'
 import { createBotHostPerBotRead } from '@/lib/bot-host-per-bot-read'
+import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 export type BotMirrorRead = { view: BotMirrorView | null; machineId: string | null }
 
@@ -28,7 +29,11 @@ export function useBotMirror(bot: BotRef | null): BotMirrorRead | undefined {
 }
 
 /** After the owner changes where the bot lives, so the controls show it now. */
-export async function callBotMirror(bot: BotRef, method: string, params: unknown): Promise<void> {
+export async function callBotMirror(
+  bot: BotRef,
+  method: RpcMethodName,
+  params: unknown
+): Promise<void> {
   await callBotRpc(bot, method, params)
   await botMirrorRead.read(bot.hostId)
 }

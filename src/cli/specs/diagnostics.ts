@@ -5,6 +5,7 @@ export const DIAGNOSTICS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['diagnostics', 'memory'],
     summary: 'Collect a memory snapshot for Topo and managed terminals',
+    rootHelp: { section: 'Diagnostics' },
     usage: 'topo diagnostics memory [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [

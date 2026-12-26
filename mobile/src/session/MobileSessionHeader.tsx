@@ -32,6 +32,9 @@ import type { MobileSessionController } from './use-mobile-session-controller'
 import { useTopChromeSpace } from '../layout/use-top-chrome-space'
 import { useKeyboardPersistingTaps } from '../platform/keyboard/keyboard-persisting-taps'
 
+// The fork's header also renders the view switch, which reads the whole controller.
+export type MobileSessionHeaderController = MobileSessionController
+
 /** One 52 pt bar: back, the open tab (the workspace under it), ⋯ (a bot's Items), and the tab count that
  *  opens the sidebar; under it, the tab's Chat · Terminal · Changes. */
 export function MobileSessionHeader({
@@ -40,7 +43,7 @@ export function MobileSessionHeader({
   sidebar,
   connectionIssue
 }: {
-  controller: MobileSessionController
+  controller: MobileSessionHeaderController
   summaries: MobileSessionTabSummaryChannel
   sidebar: MobileSessionSidebar
   /** Something is wrong with the connection, so the subtitle says what instead of the workspace. */

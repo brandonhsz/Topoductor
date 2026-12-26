@@ -1,6 +1,4 @@
-import '../../../../shared/git/admission/git-admission-state'
 import { skillPackageDownloadOrigins } from '../../../skills/package-download/skill-package-download-origins'
-import '../../../crash-reporting/process-exits/main-process-lifecycle-identity'
 import { join } from 'node:path'
 import { detectInstalledAgentsWithShellPathHydration } from '../../../preflight/installed-agent-detection'
 import { executeSkillInstallRequest } from '../../../skills/install/skill-install-request'

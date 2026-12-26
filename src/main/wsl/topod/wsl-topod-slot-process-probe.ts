@@ -20,8 +20,7 @@ export function wslTopodSlotProcessProbeCommand(
 ): string {
   const slot = quotePosixShell(`${slotDir.replace(/\/+$/u, '')}/`)
   const daemonDir = quotePosixShell(joinRemotePath(host, userDataDir, 'daemon'))
-  const inSlot =
-    'grep -F -e "$topod_slot" -e "$topod_real/" | ' + `grep -vF -- ${PROBE_MARKER} | grep -q .`
+  const inSlot = `grep -F -e "$topod_slot" -e "$topod_real/" | grep -vF -- ${PROBE_MARKER} | grep -q .`
   return [
     `topod_slot=${slot}; topod_ddir=${daemonDir}; : ${PROBE_MARKER};`,
     // Node realpaths its entry, so a daemon behind a symlinked home names the resolved slot.

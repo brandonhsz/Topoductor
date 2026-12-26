@@ -1,5 +1,4 @@
 import type { RpcRequest } from '../core'
-import '../../../../shared/agent-session/identity/topo-session-address'
 import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/topo-session-address-prefix'
 
 export const KEEPALIVE_INTERVAL_MS = 10_000

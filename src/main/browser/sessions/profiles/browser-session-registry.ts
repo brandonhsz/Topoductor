@@ -1,6 +1,5 @@
 import { app, session } from 'electron'
 import { join } from 'node:path'
-import '../../../../shared/topo-profiles/constants'
 import { TOPO_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
 import {
   DEFAULT_LOCAL_TOPO_PROFILE_ID,

@@ -19,7 +19,7 @@ export abstract class TopoRuntimeWithAgentGeneratedTabTitles extends TopoRuntime
     apply: (command) => this.applyLayoutCommand(command)
   })
 
-  /** A layout-owner build's generated tab title from the hook status main accepted. */
+  /** Derives the generated tab title from the hook status main accepted. */
   recordHookStatusTitle(row: AgentStatusIpcPayload): void {
     this.agentGeneratedTabTitles.noteStatus(row)
   }

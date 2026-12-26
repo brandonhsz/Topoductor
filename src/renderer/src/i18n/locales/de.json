@@ -2021,12 +2021,7 @@
         "modifierOnly": "Eine Taste drücken, nicht nur eine Modifikatortaste.",
         "invalidBindingValue": "Eine Zeichenfolge, ein Array aus Zeichenfolgen, null oder false verwenden.",
         "stringArrayRequired": "Ein Array aus Zeichenfolgen verwenden.",
-        "fileNotObject": "Die Tastenbelegungsdatei muss ein JSON-Objekt enthalten.",
-        "digitIndex": "Wähle eine Zifferntaste 1–9 mit einer Modifikatortaste, z. B. Cmd+1 oder Ctrl+1.",
-        "exampleChord": "Verwende ein Tastenkürzel wie Ctrl+Shift+P oder Cmd+K.",
-        "modOrPlatform": "Verwende entweder Mod oder eine plattformspezifische Modifikatortaste, nicht beides.",
-        "needModifier": "Mindestens eine Modifikatortaste verwenden.",
-        "needNonModifier": "Eine Taste drücken, nicht nur eine Modifikatortaste."
+        "fileNotObject": "Die Tastenbelegungsdatei muss ein JSON-Objekt enthalten."
       },
       "diagnostics": {
         "sectionNotObject": "{{section}} muss ein Objekt sein.",
@@ -2051,18 +2046,6 @@
         "tabs": "Tabs",
         "terminalPanes": "Terminal-Bereiche"
       },
-      "actions": {
-        "tab": {
-          "newAgentNamed": "Neuer {{agent}}-Tab",
-          "newAgent": "Neuer Agenten-Tab (Standardagent)"
-        }
-      },
-      "filters": {
-        "all": "Alle",
-        "modified": "Geändert",
-        "conflicts": "Konflikte"
-      },
-      "conflict": "{{binding}} steht in Konflikt mit {{titles}}.",
       "dashboardOff": "Dashboard ist aus"
     },
     "ssh": {
@@ -2427,13 +2410,11 @@
         "notInstalled": "Topo nicht installiert"
       },
       "noGitHubBots": "Noch keine Bots auf GitHub",
-      "connectorPeopleCount": "{{count}} mit Zugriff",
       "whoCanAsk": "Wer {{bot}} fragen darf",
       "addConnector": "Konnektor hinzufügen",
       "connectorRequests": "{{count}} Anfragen",
       "connectorRequests_one": "{{count}} Anfrage",
       "connectorRequests_other": "{{count}} Anfragen",
-      "connectorOnlyYou": "Nur du",
       "memorySource": "Von {{source}}",
       "tidyUp": {
         "readChats_one": "{{count}} Chat gelesen",
@@ -3989,20 +3970,6 @@
           "jcode_label": "Jcode",
           "minimax_code_label": "MiniMax Code",
           "reasonix_label": "Reasonix"
-        },
-        "skill": {
-          "cli": {
-            "prerequisite": {
-              "79371593b0": "Topo CLI ist noch nicht im PATH verfügbar",
-              "e99d7dc36f": "Die Registrierung von Topo CLI erfordert Aufmerksamkeit",
-              "2db0bd7515": "Die Registrierung von Topo CLI ist nicht verfügbar",
-              "8d6eedf97e": "Topo CLI konnte nicht im PATH registriert werden.",
-              "0f116999f1": "Vor der Einrichtung die Shell neu starten oder das Verzeichnis von Topo CLI zu PATH hinzufügen.",
-              "15cbedc3e3": "Topo CLI vor der Einrichtung der Agenten-Skills installieren.",
-              "windowsPathUnknown": "Topo konnte den Windows-Benutzer-PATH nicht prüfen",
-              "refreshCliRegistration": "Den CLI-Registrierungsstatus aktualisieren und erneut versuchen."
-            }
-          }
         }
       },
       "remotePairingCopy": {
@@ -4096,9 +4063,7 @@
             "label": {
               "eb052ab0f6": "Finder",
               "f2aa906c95": "Datei-Explorer",
-              "8247848395": "Dateimanager",
-              "85cc2c844c": "In {{name}} öffnen",
-              "57b632c0bd": "Öffnen in "
+              "8247848395": "Dateimanager"
             }
           }
         }
@@ -4749,6 +4714,14 @@
       "emulator": {
         "androidSdkNotFound": "Android SDK nicht gefunden. Installiere Android Studio und setze ANDROID_HOME.",
         "xcodeSimulatorToolsUnavailable": "Die Xcode-Simulator-Tools sind nicht verfügbar. Installiere das vollständige Xcode, öffne es einmal und wähle es dann mit `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` aus."
+      },
+      "clientCreationActionPolicy": {
+        "floatingBrowserUnavailable": "Verwaltete Browser-Tabs sind im schwebenden Arbeitsbereich des Web-Clients nicht verfügbar.",
+        "localBrowserUnavailable": "Verwaltete Browser-Tabs im Web-Client müssen von einer geeigneten gekoppelten Laufzeit erstellt werden.",
+        "managedBrowserUnavailable": "Verwaltete Browser-Tabs sind nicht verfügbar, da die gekoppelte Laufzeit dieses Web-Clients kein Browser-Streaming unterstützt.",
+        "mobileEmulatorUnavailable": "Der mobile Emulator ist im Web-Client nicht verfügbar.",
+        "runtimeBrowserUnavailable": "Verwaltete Browser-Tabs sind nicht verfügbar, da die gekoppelte Laufzeit kein Browser-Streaming unterstützt.",
+        "sharedHostEmulatorUnavailable": "Der mobile Emulator benötigt eine neuere Topo-Version auf dem Computer dieses geteilten Arbeitsbereichs."
       },
       "editor": {
         "fileOperations": {
@@ -5653,7 +5626,6 @@
         "activityMidReply": "Wurde während einer Antwort unterbrochen",
         "activitySubagentOne": "Unteragent aktiv: {{value0}}",
         "activityMonitorOne": "Wird überwacht: {{value0}}",
-        "workspaceSelectedCount": "{{value0}} von {{value1}}",
         "collapseNode": "{{value0}} einklappen",
         "expandNode": "{{value0}} ausklappen",
         "activitySubagentCount_one": "{{count}} Unteragent läuft",
@@ -9926,7 +9898,6 @@
           "runtimeHostProject": "Projekt auf {{hostName}}"
         },
         "newExternalWorktreesInboxActions": {
-          "a11c2f6d89": "Externe Worktrees konnten nicht weiter ausgeblendet werden. Erneut versuchen.",
           "b7e4d1a062": "Externe Worktrees konnten nicht importiert werden. Erneut versuchen.",
           "c94f0b3a15": "Externe Worktrees konnten nicht dauerhaft ausgeblendet werden. Erneut versuchen."
         },
@@ -10286,9 +10257,6 @@
           "inProgress": "In Bearbeitung",
           "inReview": "In Prüfung",
           "done": "Fertig"
-        },
-        "workspaceKanbanStatusLane": {
-          "newWorkspaceInStatus": "Neuer Arbeitsbereich in {{status}}"
         },
         "AddProjectMenu": {
           "changeProjectHost": "Projekt-Host: {{host}}",
@@ -11739,11 +11707,6 @@
           "d2e00809e4": "Wechseln",
           "05e0fc3ebf": "Wechseln zu",
           "b2290ed203": "Topo fokussiert diesen Host und lädt seine Projekte. Bestehende Terminals und Browser-Tabs auf anderen Hosts bleiben aktiv.",
-          "9a91c4a0eb": "Kompatibel",
-          "86ed75bec8": "Server aktualisieren",
-          "62ac182a27": "Client aktualisieren",
-          "c8791efc45": "Status nicht verfügbar",
-          "5120beaac6": "Wird geprüft…",
           "b07070ed3c": "Kein Server verbunden",
           "99ac81fb43": "Zu {{value0}} gewechselt.",
           "b5b5114cb0": "{{value0}} entfernt.",
@@ -14368,10 +14331,7 @@
           "modeTitle": "Computer wach halten",
           "modeDescriptionWindows": "Der Agentenmodus verhindert den Ruhezustand, während Agenten arbeiten. Energieeinstellungen bestimmen das Verhalten beim Zuklappen.",
           "modeDescriptionMac": "Der Agentenmodus verhindert den Ruhezustand bei Inaktivität, während Agenten arbeiten. Den Deckel offen lassen.",
-          "modeDescriptionDefault": "Der Agentenmodus verhindert den Ruhezustand, während Agenten arbeiten, auch bei geschlossenem Deckel, sofern die Energieeinstellungen es erlauben.",
-          "lidNoteWindows": "Das Verhalten beim Zuklappen richtet sich nach den Energieeinstellungen dieses Geräts.",
-          "lidNoteMac": "Beim Zuklappen wechselt dieser Mac weiterhin in den Ruhezustand.",
-          "lidNoteDefault": "Topo fordert an, dass dieses Gerät bei geschlossenem Deckel wach bleibt, sofern die Energieeinstellungen es erlauben."
+          "modeDescriptionDefault": "Der Agentenmodus verhindert den Ruhezustand, während Agenten arbeiten, auch bei geschlossenem Deckel, sofern die Energieeinstellungen es erlauben."
         },
         "agent-status-hooks-copy": {
           "7707c15abb": "Agentenstatus-Hooks",
@@ -17021,7 +16981,6 @@
             "286dbda4d6": "Erneut versuchen",
             "476b77745b": "Basisreferenz ändern",
             "ed34038d0d": "Branch-Vergleich aktualisieren",
-            "493f963029": "Basisreferenz ändern",
             "a9bf7c171a": "Commit fehlgeschlagen",
             "011f9713fc": "Commit blockiert",
             "cc199ccc5f": "Weitere Commit- und Remote-Aktionen",
@@ -17208,9 +17167,6 @@
             "branchFilesChangedVsBase_other": "{{count}} Dateien gegenüber {{ref}} geändert",
             "noteCount_one": "{{count}} Notiz",
             "noteCount_other": "{{count}} Notizen",
-            "comparingAgainstRef": "Vergleich mit {{ref}}",
-            "commitsAheadShort_one": "{{count}} voraus",
-            "commitsAheadShort_other": "{{count}} voraus",
             "unresolvedConflictOfKind": "Ungelöster Konflikt ({{kind}})",
             "unresolvedConflict": "Ungelöster Konflikt",
             "locallyResolvedConflictOfKind": "Konflikt lokal gelöst ({{kind}})",
@@ -17894,12 +17850,6 @@
                       "7a04c6f8b3": "Generiert"
                     }
                   }
-                }
-              },
-              "compare": {
-                "summary": {
-                  "commitsAhead_one": "{{count}} Commit vor {{ref}}",
-                  "commitsAhead_other": "{{count}} Commits vor {{ref}}"
                 }
               },
               "conflict": {
@@ -21120,7 +21070,7 @@
           "b11170a008": "Die Automatisierung konnte nicht gespeichert werden.",
           "2a20596d6b": "Die Automatisierung wurde gespeichert.",
           "244727e655": "Die Automatisierung wurde aktualisiert.",
-          "moved": "Die Automatisierung wurde auf {host} verschoben.",
+          "moved": "Die Automatisierung wurde auf {{host}} verschoben.",
           "moveOriginalKept": "Auf {host} erstellt, aber das Original konnte nicht gelöscht werden. Es muss auf dem alten Host entfernt werden.",
           "moveOriginalUnverified": "Auf {host} erstellt, aber das Löschen des Originals konnte nicht bestätigt werden. Vor einem erneuten Versuch den alten Host prüfen.",
           "32534e7c9c": "Vor dem Speichern einen verfügbaren Arbeitsbereich auswählen.",
@@ -21388,8 +21338,8 @@
           "orphan": "Ohne Host lassen sich keine neuen Automatisierungen speichern. Einen Host auswählen, auf dem diese Automatisierung erstellt werden soll.",
           "unavailable": "Auf diesem Host kann noch keine neue Automatisierung gespeichert werden. Einen anderen Host auswählen, auf dem diese Automatisierung erstellt werden soll.",
           "projectUnavailable": "Vor dem Speichern ein verfügbares Projekt auf diesem Host auswählen.",
-          "stale": "{host} hat sich geändert, während dieses Formular geöffnet war. Den Host vor dem Speichern erneut auswählen.",
-          "projectStale": "{host} hat sich geändert, während dieses Formular geöffnet war. Das Projekt vor dem Speichern erneut auswählen.",
+          "stale": "{{host}} hat sich geändert, während dieses Formular geöffnet war. Den Host vor dem Speichern erneut auswählen.",
+          "projectStale": "{{host}} hat sich geändert, während dieses Formular geöffnet war. Das Projekt vor dem Speichern erneut auswählen.",
           "projectMismatch": "Dieses Projekt befindet sich nicht auf {host}. Ein Projekt auf diesem Host oder einen anderen Host auswählen.",
           "noProjects": "Auf {host} sind keine Projekte eingerichtet. Dort ein Projekt hinzufügen oder einen anderen Host auswählen.",
           "updateRequired": "Den Topo-Server auf {hosts} aktualisieren, um dort Automatisierungen zu speichern.",
@@ -22013,8 +21963,7 @@
         },
         "PluginListRow": {
           "official": "Offiziell"
-        },
-        "PluginListGroup": {}
+        }
       },
       "terminalPane": {
         "useManualTerminalWorktreeParking": {
@@ -30590,6 +30539,7 @@
       "noIosSimulators": "Keine iOS-Simulatoren gefunden. Einen unter Xcode Settings > Platforms hinzufügen.",
       "simctlUnavailable": "xcrun simctl ist nicht verfügbar.",
       "simulatorToolsUnavailable": "Die Tools für Xcode Simulator sind nicht verfügbar. Die Vollversion von Xcode installieren, einmal öffnen und dann mit `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` auswählen.",
+      "requiresMacos14": "iOS Simulator erfordert macOS 14 oder neuer.",
       "requiresMacosXcode": "iOS Simulator erfordert macOS mit den Xcode Command Line Tools.",
       "simulatorNotFound": "Simulator {{udid}} nicht gefunden. Einen über Xcode > Window > Devices and Simulators erstellen.",
       "serveSimUnavailable": "serve-sim ist nicht verfügbar.",

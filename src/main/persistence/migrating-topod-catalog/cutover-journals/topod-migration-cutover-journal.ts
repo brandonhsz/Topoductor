@@ -61,10 +61,6 @@ const journals = createMigrationJournalDirectory({
   }
 })
 
-export function topodMigrationCutoverJournalDirectory(userDataPath: string): string {
-  return journals.directory(userDataPath)
-}
-
 /** Never skip an unreadable or untrusted journal. */
 export function listTopodMigrationSourceCutovers(
   userDataPath: string

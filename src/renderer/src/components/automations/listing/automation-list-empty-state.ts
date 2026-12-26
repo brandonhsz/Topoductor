@@ -147,33 +147,6 @@ export type AutomationListHostGroupEmptyStateInput = Omit<
   'resolution'
 > & { entry: AutomationHostCatalogEntry }
 
-function groupHostStatus(entry: AutomationHostCatalogEntry): AutomationHostFilterStatus {
-  if (entry.catalogState === 'unhydrated') {
-    return 'loading'
-  }
-  return entry.authorityHealth === 'unavailable' ? 'unavailable' : 'ready'
-}
-
-/** Reuse the single-host resolver for All-hosts groups so unreachable cannot drift into empty. */
-export function resolveAutomationHostGroupEmptyState(
-  input: AutomationListHostGroupEmptyStateInput,
-  t?: Translate
-): AutomationListEmptyState {
-  const { entry, ...counts } = input
-  return resolveAutomationListEmptyState(
-    {
-      ...counts,
-      resolution: {
-        effective: { kind: 'host', host: entry.stableRef },
-        entry,
-        status: groupHostStatus(entry),
-        announceFallback: false
-      }
-    },
-    t
-  )
-}
-
 export function resolveAutomationListEmptyState(
   input: AutomationListEmptyStateInput,
   t: Translate = translate
@@ -223,4 +196,31 @@ export function offersAutomationTemplates(
   hasListItems: boolean
 ): boolean {
   return !hasListItems && TEMPLATE_EMPTY_STATES.has(state.kind)
+}
+
+/** Reuse the single-host resolver for All-hosts groups so unreachable cannot drift into empty. */
+export function resolveAutomationHostGroupEmptyState(
+  input: AutomationListHostGroupEmptyStateInput,
+  t?: Translate
+): AutomationListEmptyState {
+  const { entry, ...counts } = input
+  return resolveAutomationListEmptyState(
+    {
+      ...counts,
+      resolution: {
+        effective: { kind: 'host', host: entry.stableRef },
+        entry,
+        status: groupHostStatus(entry),
+        announceFallback: false
+      }
+    },
+    t
+  )
+}
+
+function groupHostStatus(entry: AutomationHostCatalogEntry): AutomationHostFilterStatus {
+  if (entry.catalogState === 'unhydrated') {
+    return 'loading'
+  }
+  return entry.authorityHealth === 'unavailable' ? 'unavailable' : 'ready'
 }

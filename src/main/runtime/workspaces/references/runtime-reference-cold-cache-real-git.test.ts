@@ -68,6 +68,8 @@ it('reports the real branch and workspace name from a cold worktree cache', asyn
   const coldRuntime = () =>
     new TopoRuntimeService(
       partialRuntimeStore({
+        getProjectGroups: () => [],
+        getProjects: () => [],
         getRepos: () => [repo],
         getRepo: (id) => (id === repo.id ? repo : undefined),
         getAllWorktreeMeta: () => rows,

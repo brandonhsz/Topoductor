@@ -53,6 +53,8 @@ function armsOmpLaunchSubmitRetry(options: RuntimeAgentPromptWriteOptions): bool
 }
 
 export abstract class TopoRuntimeWithResubmitHeldAgentPrompt extends TopoRuntimeWithTitlelessPaneAgentIdentity {
+  protected abstract assertForegroundBeforeEnter(ptyId: string): Promise<void>
+
   /** The extra Enters a send waits for; OpenCode's and OMP's retries run on after the send instead. */
   protected resubmitHeldAgentPromptForSend(
     ptyId: string,
@@ -137,7 +139,7 @@ export abstract class TopoRuntimeWithResubmitHeldAgentPrompt extends TopoRuntime
     const options: RuntimeAgentPromptWriteOptions = {
       inputKind: 'orchestration',
       signal: this.getPtyLifecycleSignal(ptyId),
-      beforeWrite: assertMailNoticeWritable
+      beforeWrite: () => this.assertForegroundBeforeEnter(ptyId).then(assertMailNoticeWritable)
     }
     return async () => {
       const resubmits = await this.resubmitHeldAgentPrompt(

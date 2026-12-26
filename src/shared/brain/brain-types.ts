@@ -1,5 +1,4 @@
 // The second brain: one owner's memory shared by every agent Topo launches, mirrored across hosts.
-// See docs/second-brain-design.md.
 
 export const BRAIN_GLOBAL_SCOPE = 'global'
 

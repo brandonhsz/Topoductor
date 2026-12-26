@@ -102,7 +102,7 @@ export abstract class TopoRuntimeWithSplitPtyBackedTerminal extends TopoRuntimeW
       persistHostSessionBinding: true,
       ...teammateTerminalStart(list),
       placement: runtimeSplitPlacement(parsedPaneKey.leafId, direction),
-      // Layout-owner build: views mounting the pane from main's frame attach, never spawn.
+      // Views mounting the pane from main's frame attach, never spawn.
       ...this.paneStartStatusArgs({}),
       ...(sourceAuthority.persisted
         ? {

@@ -157,6 +157,7 @@ export abstract class TopoRuntimeWithGetPtyRecordForPaneKey extends RuntimeSlept
         return false
       }
       trackedPty.foregroundAgent = agent
+      this.releaseScreenIdle(ptyId, agent)
       return true
     } catch {
       return false

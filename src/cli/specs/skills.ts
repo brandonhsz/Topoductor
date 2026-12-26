@@ -14,6 +14,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'installed'],
     summary: 'List installed skill selectors',
+    rootHelp: { section: 'Skills' },
     usage: 'topo skills installed [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -25,6 +26,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'share'],
     summary: 'Publish explicitly selected installed skills behind one unlisted link',
+    rootHelp: { section: 'Skills', summary: 'Publish selected skills behind one unlisted link' },
     usage:
       'topo skills share --skill <selector> [--skill <selector> ...] --bundle-name <name> ' +
       '[--release-notes <text>] [--json]',
@@ -46,6 +48,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'list'],
     summary: 'List version-matched skill guides bundled with this Topo CLI',
+    rootHelp: { section: 'Skills' },
     usage: 'topo skills list [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -58,6 +61,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
     path: ['skills', 'get'],
     aliases: [['skills', 'show']],
     summary: 'Print a version-matched skill guide as Markdown',
+    rootHelp: { section: 'Skills' },
     usage: 'topo skills get <topic> [--full | --reference <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'topic', 'full', 'reference', 'references'],
     positionalArgs: ['topic'],
@@ -78,6 +82,10 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'install'],
     summary: 'Install bundled Topo skills on this machine',
+    rootHelp: {
+      section: 'Skills',
+      summary: 'Install bundled Topo skills globally via the community skills CLI'
+    },
     usage:
       'topo skills install [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
       '[--local] [--force] [--dry-run] [--json]',
@@ -110,6 +118,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'update'],
     summary: 'Update Topo skills to the version this Topo build ships',
+    rootHelp: { section: 'Skills' },
     usage:
       'topo skills update [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
       '[--local] [--force] [--dry-run] [--json]',

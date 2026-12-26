@@ -838,6 +838,7 @@
     "automation.queue.remove",
     "automation.queue.status",
     "automation.queue.stopFlow",
+    "automation.rerun",
     "automation.runNow",
     "automation.runs",
     "automation.show",

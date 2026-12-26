@@ -14,7 +14,7 @@ fn main() {
         return;
     }
 
-    // Set by config/scripts/build-windows-agent-hook.mjs from package.json.
+    // Set by config/scripts/native-build/windows/build-windows-agent-hook.mjs from package.json.
     let version = env::var("TOPO_HOOK_BUILD_VERSION")
         .expect("TOPO_HOOK_BUILD_VERSION must be set; build through build-windows-agent-hook.mjs");
     let (major, minor, patch) = numeric_version_parts(&version);

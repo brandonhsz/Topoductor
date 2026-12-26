@@ -130,10 +130,6 @@ export function verifyManagedTunnelServing(environment: KnownRuntimeEnvironment)
   return managedTunnels.verifyServing(environment)
 }
 
-export function disposeTopodManagedTunnels(): void {
-  managedTunnels.dispose()
-}
-
 // System SSH forwards have independent processes and can outlive Topo.
 export function shutdownTopodManagedTunnels(): Promise<void> {
   return managedTunnels.shutdown()

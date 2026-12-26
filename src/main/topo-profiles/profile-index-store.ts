@@ -247,10 +247,6 @@ export function ensureActiveTopoProfile(
   return buildActiveTopoProfileState(index, activeProfile, userDataPath)
 }
 
-export function isDefaultLocalTopoProfileId(profileId: string): boolean {
-  return profileId === DEFAULT_LOCAL_TOPO_PROFILE_ID
-}
-
 export function getTopoProfileListState(
   userDataPath = getProfileUserDataPath()
 ): TopoProfileListState {

@@ -1,6 +1,6 @@
 import { access } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
+import { topoUserDir } from '../credentials/topo-user-directory'
 
 const LINEAR_CREDENTIAL_FILES = ['linear-workspaces.json', 'linear-tokens', 'linear-token.enc']
 
@@ -13,7 +13,7 @@ export async function refreshLinearLoginsIfPresent(isActive: () => boolean): Pro
   if (!isActive()) {
     return
   }
-  const topoDir = join(homedir(), '.topo')
+  const topoDir = topoUserDir()
   const probes = await Promise.all(
     LINEAR_CREDENTIAL_FILES.map((name) =>
       access(join(topoDir, name)).then(

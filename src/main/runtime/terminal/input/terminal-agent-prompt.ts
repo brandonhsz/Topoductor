@@ -61,7 +61,7 @@ export abstract class TopoRuntimeWithWriteTerminalAgentPrompt extends TopoRuntim
       handle,
       ptyId,
       admissionSignal,
-      options.onPermission
+      options
     )
     const writeHostPlatform = this.getPtyWriteHostPlatform(ptyId)
     const pty = this.ptysById.get(ptyId)

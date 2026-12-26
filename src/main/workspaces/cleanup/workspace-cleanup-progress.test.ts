@@ -353,6 +353,7 @@ it('never removes a dirty workspace that a saved answer calls clean', async () =
         notifyWorkspaceCleanupRunFinished: () => {}
       } as unknown as TopoRuntimeService,
       store: partialRuntimeStore({
+        getProjects: () => [],
         getRepos: () => [repo],
         getSettings: () => ({
           workspaceCleanupPolicy: {
