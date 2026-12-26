@@ -7,6 +7,7 @@ import type {
   TopoCloudConsoleOpenResult,
   TopoCloudConsoleSection
 } from '../../../shared/topo-cloud-console'
+import { errorMessage } from '../../../shared/errors/error-message'
 import {
   getTopoCloudAuthConfig,
   isTopoCloudDevAuthEnabled,
@@ -126,7 +127,7 @@ export async function openTopoCloudConsole(
       ticketUrl ?? new URL('/console', minted.consoleOrigin ?? configured).toString()
     )
   } catch (error) {
-    return { status: 'failed', error: error instanceof Error ? error.message : String(error) }
+    return { status: 'failed', error: errorMessage(error) }
   }
   return {
     status: 'opened',

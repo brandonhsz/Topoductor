@@ -12,7 +12,7 @@ import {
   mobileBotRowLineText,
   mobileBotRowNeedsYou
 } from './mobile-bot-row-line'
-import { useMobileBotUsageLimitStop } from './use-mobile-bot-usage-limit-stop'
+import { useMobileBotUsageLimitStop } from './core/use-mobile-bot-usage-limit-stop'
 import { MotionView } from '../components/motion/css-transition'
 import { pressFeedbackStyle } from '../components/controls/press-feedback'
 import { useReduceMotion } from '../platform/accessibility/use-reduced-motion'
@@ -24,8 +24,8 @@ import { intlLocaleFor } from '../i18n/ui-intl-locale'
 import { useMobileTranslation, useMobileUiLocale } from '../i18n/use-mobile-translation'
 import { useSharedNow } from '../hooks/use-now'
 import { HostContextPill } from '../worktree/row-presentation/HostContextPill'
-import { MobileBotFaceStack } from './MobileBotFaceStack'
-import { MobileConnectorSourceIcon } from './MobileConnectorSourceIcon'
+import { MobileBotFaceStack } from './avatars/MobileBotFaceStack'
+import { MobileConnectorSourceIcon } from './connectors/MobileConnectorSourceIcon'
 import {
   MobileBotNeedsYouCount,
   MobileBotRowAvatar,

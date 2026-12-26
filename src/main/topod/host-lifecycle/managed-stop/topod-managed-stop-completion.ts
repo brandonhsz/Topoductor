@@ -15,10 +15,7 @@ import {
   type TopodRecordedIdentity
 } from '../../instance-lock/topod-process-start-time'
 import { getPsProcessIdentityAsync } from '../../../daemon/endpoint/identity/daemon-process-identity-query'
-import {
-  hasErrorCode,
-  inspectProcessSignal
-} from '../../../daemon/endpoint/identity/daemon-process-inspection'
+import { inspectProcessSignal } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   persistTopodCompletedStopReceipt,
   pollTopodStopDecision
@@ -35,6 +32,7 @@ import {
   TOPOD_STOP_COMPLETION_POLL_ATTEMPTS,
   TOPOD_STOP_COMPLETION_POLL_MS
 } from './topod-stop-deadlines'
+import { isFileMissing } from '../../../../shared/errors/errno-code'
 
 type TopodProcessProbe = (pid: number) => 'alive' | 'missing' | 'unverifiable'
 
@@ -162,6 +160,6 @@ function existingRequestMatches(path: string, request: TopodManagedStopRequest):
       topodManagedStopRequestKey(request)
     )
   } catch (error) {
-    return hasErrorCode(error, 'ENOENT')
+    return isFileMissing(error)
   }
 }

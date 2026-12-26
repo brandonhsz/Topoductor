@@ -16,6 +16,7 @@ import type {
   ConnectCurrentTopoProfileResult,
   SelectTopoProfileOrgArgs,
   SelectTopoProfileOrgResult,
+  SignOutCurrentTopoProfileArgs,
   SignOutCurrentTopoProfileResult
 } from '../../../shared/topo-profiles/topo-profiles'
 import {
@@ -90,6 +91,23 @@ function orgIdFromUnknown(args: unknown): string {
     throw new Error('invalid_topo_profile_org_selection')
   }
   return orgId
+}
+
+function signOutArgsFromUnknown(args: unknown): SignOutCurrentTopoProfileArgs | undefined {
+  if (args === undefined) {
+    return undefined
+  }
+  // A malformed account must not widen into signing out whoever is linked.
+  if (
+    typeof args !== 'object' ||
+    args === null ||
+    !('expectedUserId' in args) ||
+    typeof args.expectedUserId !== 'string' ||
+    !args.expectedUserId
+  ) {
+    throw new Error('invalid_topo_profile_sign_out')
+  }
+  return { expectedUserId: args.expectedUserId }
 }
 
 function createCloudLinkedProfileArgsFromUnknown(args: unknown): CreateCloudLinkedTopoProfileArgs {
@@ -246,8 +264,10 @@ export function registerTopoProfileActionHandlers(
     topoAccount.refreshAuth()
   )
 
-  ipc.handle('topoProfiles:signOutCurrent', (): Promise<SignOutCurrentTopoProfileResult> =>
-    topoAccount.signOut()
+  ipc.handle(
+    'topoProfiles:signOutCurrent',
+    async (_event, rawArgs?: unknown): Promise<SignOutCurrentTopoProfileResult> =>
+      topoAccount.signOut(signOutArgsFromUnknown(rawArgs))
   )
 
   ipc.handle(

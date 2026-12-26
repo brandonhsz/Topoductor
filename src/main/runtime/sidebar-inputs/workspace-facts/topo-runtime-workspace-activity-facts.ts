@@ -69,8 +69,8 @@ export abstract class TopoRuntimeWithWorkspaceActivityFacts extends TopoRuntimeW
     return result
   }
 
-  override markPtyStopRequested(ptyId: string): void {
-    super.markPtyStopRequested(ptyId)
+  override markPtyStopRequested(ptyId: string, source?: 'operator'): void {
+    super.markPtyStopRequested(ptyId, source)
     this.refreshWorkspaces(this.ptyWorktreeIds(ptyId))
   }
 

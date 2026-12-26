@@ -1988,6 +1988,9 @@
         "remoteHostUnsupported": "请更新此主机上的 Topo 或设置 <baseUrlEnv>{{baseUrlEnv}}</baseUrlEnv> 以配置 Gitea 服务器 URL。",
         "loadFailed": "无法加载此主机保存的 Gitea 服务器 URL。",
         "retryLoad": "重试"
+      },
+      "azureDevOps": {
+        "selfHostedBaseUrlHint": "如使用自托管的 Azure DevOps Server，还需设置 TOPO_AZURE_DEVOPS_API_BASE_URL"
       }
     },
     "keepAwake": {
@@ -24201,6 +24204,8 @@
           "noWorkspaces": "未找到工作区",
           "fallbackRepository": "仓库",
           "gitListFailed": "Git 无法列出工作树",
+          "sharedReasonWithMore_other": "无法检查 {{count}} 个仓库（{{names}}，另有 {{moreCount}} 个）：{{reason}}。部分工作区可能未显示。请刷新后重试",
+          "sharedReasonWithMore_one": "无法检查 {{count}} 个仓库（{{names}}，以及另外 {{moreCount}} 个）：{{reason}}。部分工作区可能未显示。请刷新重试。",
           "multipleErrorsWithMore_other": "无法检查 {{count}} 个仓库（{{names}}，另有 {{moreCount}} 个）。部分工作区可能未显示。请刷新后重试",
           "multipleErrorsCount_other": "无法检查 {{count}} 个仓库（{{names}}）。部分工作区可能未显示。请刷新后重试",
           "readyCount_other": "找到 {{count}} 个工作区",
@@ -27234,7 +27239,9 @@
       "baseHeadTitleRequired": "必须提供基础分支、源分支和标题",
       "authRequiredGitea": "Gitea 未通过身份验证。下一步：在此环境中设置 TOPO_GITEA_TOKEN，并在「设置 > 集成」中设置你的 Gitea 服务器 URL（或设置 TOPO_GITEA_API_BASE_URL）。",
       "signInHintGitea": "在「设置 > 集成」中设置 TOPO_GITEA_TOKEN 和你的 Gitea 服务器 URL",
-      "baseAndTitleRequired": "必须提供基础分支和标题。"
+      "baseAndTitleRequired": "必须提供基础分支和标题。",
+      "authRequiredAzureDevOps": "Azure DevOps 未通过身份验证。下一步：在此环境中设置 TOPO_AZURE_DEVOPS_TOKEN（自托管服务器还需设置 TOPO_AZURE_DEVOPS_API_BASE_URL）",
+      "signInHintAzureDevOps": "设置 TOPO_AZURE_DEVOPS_TOKEN（自托管服务器还需设置 TOPO_AZURE_DEVOPS_API_BASE_URL）"
     },
     "model": {
       "auto": "自动",
@@ -28988,7 +28995,7 @@
       "rateLimitedInMinutesSignedOut_other": "已达到 GitHub 速率限制。请约 {{count}} 分钟后重试，或运行 `gh auth login`，以便 Topo 使用你账户的更高限额",
       "teamUpdatePolicy": "你的团队管理着 Topo 更新",
       "automaticInstallCheckpointFailed": "Topo 无法在重启前保存当前窗口。请重试安装更新",
-      "automaticInstallTerminalBusy": "重启会结束部分终端会话。Topo 会在之后检查更新时重试",
+      "automaticInstallTerminalBusy": "现在重启会中断正在进行的工作。Topo 会在之后检查更新时重试",
       "macStagingTimeout": "macOS 仍在准备更新。如果长时间停留在此状态，请退出并重新打开 Topo",
       "rateLimitedInMinutes_one": "已达到 GitHub 速率限制。请在约 {{count}} 分钟后重试。",
       "rateLimitedInMinutesSignedOut_one": "已达到 GitHub 速率限制。请在约 {{count}} 分钟后重试，或运行 `gh auth login` 以使用你账户的更高限额。",
@@ -30563,7 +30570,9 @@
       "avdBootTimeout": "AVD “{{avdName}}”未能及时完成启动",
       "avdExitedBeforeBoot": "AVD “{{avdName}}”在完成启动前已停止：{{detail}}",
       "scrcpyDownloadFailed": "无法下载 scrcpy 服务器：{{detail}}",
-      "scrcpyServerInvalid": "下载的 scrcpy 服务器无效或不完整"
+      "scrcpyServerInvalid": "下载的 scrcpy 服务器无效或不完整",
+      "simulatorNotResponding": "模拟器已停止响应（simctl {{command}} 超时）。请重新启动模拟器，然后重试",
+      "noAppForUrl": "此设备上没有可以打开该链接的应用"
     },
     "pane": {
       "listDevicesFailed": "无法列出模拟器设备",
@@ -30591,6 +30600,9 @@
       "missingOnServer": "已保存的设备已不在 {{host}} 上，请选择其他设备",
       "firstUseOnServer": "首次使用时，请选择一台设备。Topo 会记住你在 {{host}} 上成功连接的设备"
     },
+    "menu": {
+      "chooseDevice": "选择模拟器设备…"
+    },
     "picker": {
       "choose": "选择模拟器",
       "search": "搜索设备…",
@@ -30611,6 +30623,34 @@
       "keywordClipboard": "剪贴板",
       "keywordCopy": "复制",
       "keywordAndroid": "Android"
+    },
+    "control": {
+      "updateServer": "请更新 {{host}} 上的 Topo 以使用此功能",
+      "updateTopo": "请重启 Topo 以使用此功能"
+    },
+    "actions": {
+      "more": "更多操作",
+      "shake": "摇动",
+      "screenshot": "截图",
+      "openUrl": "打开 URL…",
+      "shakeFailed": "无法摇动设备",
+      "screenshotFailed": "无法截图",
+      "openUrlFailed": "无法打开链接",
+      "failed": "设备没有响应，请重试",
+      "back": "返回",
+      "recentApps": "最近使用的应用",
+      "rotateLeft": "向左旋转",
+      "rotateRight": "向右旋转",
+      "volumeUp": "调高音量",
+      "volumeDown": "调低音量",
+      "power": "电源键（锁屏或唤醒）"
+    },
+    "openUrl": {
+      "label": "网页链接或深层链接",
+      "submit": "打开",
+      "recent": "最近的链接",
+      "clearRecent": "清除",
+      "invalid": "请输入不含空格的完整链接，例如 https://example.com 或 myapp://path"
     }
   },
   "ephemeralVm": {

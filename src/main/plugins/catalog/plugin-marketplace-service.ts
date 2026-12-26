@@ -24,7 +24,7 @@ import {
 } from './plugin-marketplace-provenance'
 import type { TopoCloudCapabilities } from '../../../shared/topo-profiles/topo-cloud-capabilities'
 import { isLegacyOrcaCatalog, PluginMarketplaceTeamPolicy } from './plugin-marketplace-team-policy'
-import { pluginMarketplaceErrorMessage } from './plugin-marketplace-error-message'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { rethrowMissingCatalogGit } from './plugin-marketplace-git-missing'
 import { sharedSourceRefresh } from './plugin-marketplace-shared-refresh'
 import {
@@ -85,7 +85,7 @@ export class PluginMarketplaceService {
       sources.map(async (source) => {
         let error = this.sourceErrors.get(source.id)
         const snapshot = await this.store.readSnapshot(source.id).catch((cause) => {
-          error = pluginMarketplaceErrorMessage(cause)
+          error = errorMessage(cause)
           return null
         })
         return pluginMarketplaceSourceState(source, snapshot, error, this.teamPolicy)
@@ -241,7 +241,7 @@ export class PluginMarketplaceService {
       this.sourceErrors.delete(source.id)
       return pluginMarketplaceSourceState(source, snapshot, undefined, this.teamPolicy)
     } catch (error) {
-      const message = pluginMarketplaceErrorMessage(error)
+      const message = errorMessage(error)
       this.sourceErrors.set(source.id, message)
       if (!cached) {
         throw error

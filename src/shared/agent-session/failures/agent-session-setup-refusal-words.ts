@@ -23,6 +23,8 @@ export const SETUP_REFUSAL_SENTENCES = {
   botToolsGatewayOutdated: namingAgent('botToolsGatewayOutdated'),
   conversationOpenInTerminal: namingAgent('conversationOpenInTerminal'),
   conversationOpenElsewhere: (_context, _fact, _surface, say) => say('conversationOpenElsewhere'),
+  conversationHeldByTopoServer: (_context, _fact, _surface, say) =>
+    say('conversationHeldByTopoServer'),
   agentSwitchFailed: (context, fact, _surface, say) => {
     const from = agent(say, context)
     if (!fact.agentSwitch) {

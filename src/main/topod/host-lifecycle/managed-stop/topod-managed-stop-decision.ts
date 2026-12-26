@@ -9,7 +9,7 @@ import {
   type TopodManagedStopRequest
 } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { topodStopReceiptPath, readTopodStopReceipt } from './topod-completed-stop-receipt'
-import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
+import { hasErrorCode } from '../../../../shared/errors/errno-code'
 
 type TopodManagedStopDecisionValue = TopodManagedStopDecision['decision']
 

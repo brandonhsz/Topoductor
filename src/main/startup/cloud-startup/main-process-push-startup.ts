@@ -3,6 +3,7 @@ import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { TopoRuntimeRpcServer } from '../../runtime/rpc/server/runtime-rpc'
 import { mainProcessState as state } from '../main-process-state'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 // Push authenticates by host keypair, so accountless hosts must register phones too; shared startup state supplies the runtime in both modes.
 export function startDesktopPushService(runtimeRpc: TopoRuntimeRpcServer): void {
@@ -33,9 +34,6 @@ export function startDesktopPushService(runtimeRpc: TopoRuntimeRpcServer): void 
       }
     )
     .catch((error) => {
-      console.warn(
-        '[push] Background push startup unavailable:',
-        error instanceof Error ? error.message : String(error)
-      )
+      console.warn('[push] Background push startup unavailable:', errorMessage(error))
     })
 }

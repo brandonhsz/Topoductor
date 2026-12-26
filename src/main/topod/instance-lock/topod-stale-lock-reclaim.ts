@@ -23,7 +23,6 @@ import {
   type TopodEndedNamespaceReclaimHooks
 } from './topod-lock-ended-pid-namespace'
 import { topodDataRootIsOnLocalDisk } from './topod-data-root-locality'
-import { hasErrorCode } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import { resolveUserDataPath } from '../host-runtime/topod-app-paths'
 import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
 import {
@@ -39,6 +38,8 @@ import {
   type TopodStaleLockEvidence,
   type TopodStaleLockReclaimStatus
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
+import { isFileMissing } from '../../../shared/errors/errno-code'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 const ENDPOINT_PROBE_TIMEOUT_MS = 1_500
 
@@ -136,7 +137,7 @@ export async function reclaimStaleTopodInstanceLock(
           : record.host === holder.host && !!record.bootId && record.bootId !== peerSelf.bootId
     }).release()
   } catch (error) {
-    return result('refused', error instanceof Error ? error.message : String(error), evidence)
+    return result('refused', errorMessage(error), evidence)
   }
   return result('reclaimed', `${found}\nReclaimed ${lockPath}. Topo can start now.`, evidence)
 }
@@ -166,9 +167,7 @@ async function checkStaleLock(
   }
   const host = (hooks.hostname ?? hostname)()
   if (!holder.host) {
-    return {
-      refusal: 'The lock does not record which host wrote it (an older topod wrote it).'
-    }
+    return { refusal: 'The lock does not record which host wrote it (an older topod wrote it).' }
   }
   if (holder.host !== host) {
     return { refusal: `The lock was written on host ${holder.host}, not this host (${host}).` }
@@ -268,7 +267,7 @@ function lockIsAbsent(path: string): boolean {
     statSync(path)
     return false
   } catch (error) {
-    return hasErrorCode(error, 'ENOENT')
+    return isFileMissing(error)
   }
 }
 

@@ -66,6 +66,8 @@ export const AGENT_SESSION_FAILURE_KINDS = [
   'launchPreparationFailed',
   'conversationOpenInTerminal',
   'conversationOpenElsewhere',
+  /** Topo's own Codex server never let go of the conversation's file; only its exit does. */
+  'conversationHeldByTopoServer',
   'providerExited',
   'restartFailed',
   'providerRejected',

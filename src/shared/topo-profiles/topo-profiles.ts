@@ -214,12 +214,19 @@ export type CreateCloudLinkedTopoProfileResult =
       error: string
     }
 
-export type SignOutCurrentTopoProfileResult = {
-  status: 'signed-out'
-  auth: TopoProfileAuthStatus
-  activeProfileId: string
-  profiles: TopoProfileSummary[]
+export type SignOutCurrentTopoProfileArgs = {
+  /** Signs out only while this account is the linked one; any other account is left alone. */
+  expectedUserId: string
 }
+
+export type SignOutCurrentTopoProfileResult =
+  | {
+      status: 'signed-out'
+      auth: TopoProfileAuthStatus
+      activeProfileId: string
+      profiles: TopoProfileSummary[]
+    }
+  | { status: 'account-changed'; auth: TopoProfileAuthStatus }
 
 export type SelectTopoProfileOrgArgs = {
   orgId: string

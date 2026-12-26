@@ -1,7 +1,7 @@
 import { agentCliPolicy } from '../../shared/updater/agent-cli-update-mode'
 import type {
   AccountDeletionPreviewResult,
-  AccountDeletionStartResult
+  DesktopAccountDeletionStartResult
 } from '../../shared/topo-profiles/account-deletion'
 import type {
   ConnectCurrentTopoProfileResult,
@@ -10,6 +10,7 @@ import type {
   TopoProfileAuthStatus,
   RefreshCurrentTopoProfileAuthResult,
   SelectTopoProfileOrgResult,
+  SignOutCurrentTopoProfileArgs,
   SignOutCurrentTopoProfileResult
 } from '../../shared/topo-profiles/topo-profiles'
 import { getProfileUserDataPath } from './profile-storage-paths'
@@ -166,7 +167,10 @@ export class TopoAccountService {
     return previewCurrentTopoAccountDeletion(this.userDataPath())
   }
 
-  accountDeletionStart(email: string, expectedUserId: string): Promise<AccountDeletionStartResult> {
+  accountDeletionStart(
+    email: string,
+    expectedUserId: string
+  ): Promise<DesktopAccountDeletionStartResult> {
     return startCurrentTopoAccountDeletion(this.userDataPath(), email, expectedUserId)
   }
 
@@ -203,7 +207,14 @@ export class TopoAccountService {
     }
   }
 
-  async signOut(): Promise<SignOutCurrentTopoProfileResult> {
+  async signOut(args?: SignOutCurrentTopoProfileArgs): Promise<SignOutCurrentTopoProfileResult> {
+    // Checked before anything stops or a pending sign-in is dropped: both may be the new account's.
+    if (args) {
+      const auth = this.getAuthStatus()
+      if (auth.cloud?.userId !== args.expectedUserId) {
+        return { status: 'account-changed', auth }
+      }
+    }
     for (const listener of this.signOutListeners) {
       listener()
     }

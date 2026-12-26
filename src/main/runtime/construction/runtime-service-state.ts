@@ -54,8 +54,6 @@ export abstract class TopoRuntimeWithStopRequestedPtyIds extends TopoRuntimeWith
   ): Iterable<RuntimeLeafRecord>
   protected abstract alternateScreenGridPreview(ptyId: string | null, preview: string): string
   protected readonly stopRequestedPtyIds = new Set<string>()
-  /** Worktrees removed outside Topo whose terminals it is stopping: nobody asked to close those. */
-  protected readonly missingWorktreeStops = new Set<string>()
 
   protected readonly ptyExitListenersByPtyId = new Map<string, Set<() => void>>()
 

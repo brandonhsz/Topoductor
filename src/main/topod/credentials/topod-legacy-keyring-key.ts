@@ -1,6 +1,7 @@
 /** Read hourly-build keyring keys for one-time file migration without modifying the keyring. */
 import { runProcess } from '@topo/process-host'
 import type { ProcessResult, ProcessSpec } from '@topo/process-host/process-spec'
+import { errorMessage } from '../../../shared/errors/error-message'
 
 const SERVICE = 'topo-headless-secret-store'
 // Locked keychains must not hang startup.
@@ -48,7 +49,7 @@ export function resolveTopodLegacyKeyringReader(
       }
     } catch (error) {
       return {
-        failure: error instanceof Error ? error.message : String(error)
+        failure: errorMessage(error)
       }
     }
   }

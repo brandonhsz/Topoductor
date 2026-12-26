@@ -30,6 +30,11 @@ export const START_FAILURE_PIECES = {
       COPY.savedConversationMissing,
       values
     ),
+  conversationHeldByTopoServer: () =>
+    translate(
+      'components.native-chat.failureWords.conversationHeldByTopoServer',
+      COPY.conversationHeldByTopoServer
+    ),
   claudeBackgroundSessionOwned: () =>
     translate(
       'components.native-chat.failureWords.claudeBackgroundSessionOwned',

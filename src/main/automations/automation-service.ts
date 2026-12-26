@@ -37,6 +37,7 @@ import type {
   PublishAutomationsChanged
 } from '../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { AutomationRunEvent } from '../../shared/automation-event-triggers'
+import { errorMessage } from '../../shared/errors/error-message'
 import {
   runForEvent,
   type AutomationOnceEffects,
@@ -177,9 +178,7 @@ export class AutomationService {
       await this.requestDispatch(automation, run, target, generation)
     })()
       .catch((error: unknown) => this.recordFailedLaunch(run, generation, error))
-      .catch((writeError: unknown) =>
-        console.error('[automations] could not record a failed launch', writeError)
-      )
+      .catch((e: unknown) => console.error('[automations] could not record a failed launch', e))
   }
 
   /** Only an unlaunched run of this generation fails; a flush error after launch is not a launch failure. */
@@ -188,7 +187,7 @@ export class AutomationService {
     const unlaunched = current?.status === 'pending' || current?.status === 'dispatching'
     const active = !this.stopped && generation === this.dispatchGeneration
     if (unlaunched && active && !(error instanceof AutomationDispatchCancelledError)) {
-      const message = error instanceof Error ? error.message : String(error)
+      const message = errorMessage(error)
       await this.markDispatchResult({ runId: run.id, status: 'dispatch_failed', error: message })
     }
   }

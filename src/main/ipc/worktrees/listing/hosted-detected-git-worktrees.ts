@@ -4,6 +4,7 @@ import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
 import type { DetectedWorktree, GitWorktreeInfo } from '../../../../shared/worktree/types'
 import { composeWorktreeId } from '../../../../shared/worktree/id'
 import { getProjectHostSetupWorktreeMeta } from '../../../../shared/project/host-setup/project-host-setup-lookup'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import type { Store } from '../../../persistence/loading-store/store'
 import { readWorktreeMetaForRepo } from '../../../persistence/host-qualified-worktree-meta'
 import { WORKTREE_METADATA_DOMAINS } from '../../../persistence/profile-save-domains'
@@ -208,7 +209,7 @@ export async function buildDetectedGitWorktreesAsync(
     }
     console.warn(
       '[worktree-catalog] detected git listing host unavailable; falling back in-process:',
-      error instanceof Error ? error.message : String(error)
+      errorMessage(error)
     )
     return options.fallback()
   } finally {

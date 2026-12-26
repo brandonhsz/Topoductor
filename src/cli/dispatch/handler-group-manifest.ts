@@ -1,6 +1,7 @@
 import type { CommandHandler } from './dispatch'
 import { AGENT_HANDLER_GROUPS } from '../agents/agent-handler-groups'
 import { AUTH_HANDLER_GROUP } from '../accounts/auth-handler-group'
+import { FILE_PULL_HANDLER_GROUP, GITHUB_SIGN_IN_HANDLER_GROUP } from './fork-handler-groups'
 import { HARNESS_HANDLER_GROUP } from '../harness/harness-handler-group'
 import { BRAIN_HANDLER_GROUP } from '../brain/brain-handler-group'
 import { CLOUD_ACCOUNT_HANDLER_GROUP } from '../cloud-accounts/cloud-accounts-handler-group'
@@ -113,11 +114,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
     keys: ['file open', 'file diff', 'file open-changed'],
     load: async () => (await import('../files/file.js')).FILE_HANDLERS
   },
-  {
-    name: 'file-pull',
-    keys: ['file pull'],
-    load: async () => (await import('../files/file-pull.js')).FILE_PULL_HANDLERS
-  },
+  FILE_PULL_HANDLER_GROUP,
   {
     name: 'terminal',
     keys: [
@@ -183,10 +180,14 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
       'emulator devices',
       'emulator attach',
       'emulator tap',
+      'emulator wait',
       'emulator type',
       'emulator gesture',
       'emulator button',
       'emulator rotate',
+      'emulator shake',
+      'emulator open-url',
+      'emulator screenshot',
       'emulator exec',
       'emulator kill',
       'emulator shutdown',
@@ -283,11 +284,7 @@ export const HANDLER_GROUPS: readonly HandlerGroup[] = [
   HARNESS_HANDLER_GROUP,
   BRAIN_HANDLER_GROUP,
   CLOUD_ACCOUNT_HANDLER_GROUP,
-  {
-    name: 'github-sign-in',
-    keys: ['github login'],
-    load: async () => (await import('../accounts/github-sign-in.js')).GITHUB_SIGN_IN_HANDLERS
-  },
+  GITHUB_SIGN_IN_HANDLER_GROUP,
   {
     name: 'window',
     keys: ['window list', 'window focus'],

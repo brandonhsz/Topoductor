@@ -9,6 +9,7 @@ import {
   parseTopodMigrationTerminalRestoreHintsText,
   type TopodMigrationTerminalRestoreHint
 } from '../../../../shared/topod-migration/topod-migration-terminal-restore-hints'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
   getTopodMigrationReceivedBlobPath,
@@ -67,7 +68,7 @@ export function assertTopodMigrationBlobContentsValid(
     try {
       check({ key: descriptor.key, path, manifest })
     } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error)
+      const reason = errorMessage(error)
       throw new Error(`topod_migration_blob_content_invalid:${descriptor.blobKind}:${reason}`)
     }
   }

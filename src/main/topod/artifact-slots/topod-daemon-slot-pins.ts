@@ -2,16 +2,14 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { isAbsolute, join, relative, resolve, sep } from 'node:path'
 import { parseDaemonPidFile } from '../../daemon/endpoint/identity/daemon-pid-file-parse'
-import {
-  hasErrorCode,
-  isProcessAlive
-} from '../../daemon/endpoint/identity/daemon-process-inspection'
+import { isProcessAlive } from '../../daemon/endpoint/identity/daemon-process-inspection'
 import {
   currentTopodPeerMachine,
   topodPeerPidIsJudgeableHere,
   type TopodPeerMachine
 } from '../instance-lock/topod-lock-holder-locality'
 import { topodDataRootIsOnLocalDisk } from '../instance-lock/topod-data-root-locality'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 export type TopodSlotPeerJudge = {
   self: TopodPeerMachine
@@ -37,7 +35,7 @@ export function liveDaemonTopodSlots(
     names = readdirSync(runtimeDir)
   } catch (error) {
     // Only ENOENT proves absence; other errors leave slot ownership unknown.
-    return hasErrorCode(error, 'ENOENT') ? [] : null
+    return isFileMissing(error) ? [] : null
   }
   const slots: string[] = []
   for (const name of names.filter((candidate) => DAEMON_PID_FILE.test(candidate))) {

@@ -1,12 +1,12 @@
 import { Fragment, memo, useMemo, useState } from 'react'
 import { Users } from 'lucide-react-native'
-import { botHomeWorktreeId } from '../../bots/host-bots-read'
+import { botHomeWorktreeId } from '../../bots/core/host-bots-read'
 import { mobileBotRowLimitAndPane } from '../../bots/mobile-bot-row-line'
-import { useMobileBotUsageLimitStop } from '../../bots/use-mobile-bot-usage-limit-stop'
+import { useMobileBotUsageLimitStop } from '../../bots/core/use-mobile-bot-usage-limit-stop'
 import { useSharedNowSnapshot } from '../../hooks/use-now'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../src/shared/execution-host/execution-host'
 import { mobileBotAvatarSource } from '../../bots/host-bot-row-facts'
-import { MobileBotFaceStack } from '../../bots/MobileBotFaceStack'
+import { MobileBotFaceStack } from '../../bots/avatars/MobileBotFaceStack'
 import { MobileBotRowView } from '../../bots/MobileBotHomeRow'
 import {
   MobileBotNeedsYouCount,

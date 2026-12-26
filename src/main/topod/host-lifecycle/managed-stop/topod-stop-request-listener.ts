@@ -17,10 +17,11 @@ import {
   holdTopodTerminalAdmissionUntilExit,
   ownsTopodStopAdmissionFence
 } from './topod-stop-terminal-admission'
-import { hasErrorCode } from '../../../daemon/endpoint/identity/daemon-process-inspection'
 import { watchedDirectoryDeletionCheck } from '../../../../shared/file-watch/windows-deleted-directory-watch'
+import { errorMessage } from '../../../../shared/errors/error-message'
 import { TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './topod-stop-deadlines'
 import { runBoundedTopodStopPrepare } from './topod-bounded-stop-prepare'
+import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
 
 export type TopodStopRequestListener = { close(): void }
 
@@ -42,8 +43,8 @@ function listenForRequest<T>(
     try {
       request = consume(requestPath)
     } catch (error) {
-      if (!hasErrorCode(error, 'ENOENT')) {
-        const failure = error instanceof Error ? error.message : String(error)
+      if (!isFileMissing(error)) {
+        const failure = errorMessage(error)
         if (failure !== lastFailure) {
           lastFailure = failure
           console.error(`[topod] refused stop request at ${requestPath}:`, error)

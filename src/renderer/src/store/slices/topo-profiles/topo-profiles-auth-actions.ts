@@ -34,6 +34,8 @@ export type TopoProfilesAuthActions = {
   refreshCurrentTopoProfileAuth: () => Promise<RefreshCurrentTopoProfileAuthResult | null>
   signOutCurrentTopoProfile: (options?: {
     suppressSuccessToast?: boolean
+    /** Leaves any other linked account signed in. */
+    expectedUserId?: string
   }) => Promise<SignOutCurrentTopoProfileResult | null>
   selectTopoProfileOrg: (orgId: string) => Promise<SelectTopoProfileOrgResult | null>
 }
@@ -197,15 +199,32 @@ export const createTopoProfilesAuthActions: StateCreator<
     },
 
     signOutCurrentTopoProfile: async (options) => {
-      nextConnectAttempt += 1
-      appliedConnectAttempt = nextConnectAttempt
-      toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
+      const expectedUserId = options?.expectedUserId
+      const signOutAttempt = nextConnectAttempt + 1
+      const supersedeOlderConnects = (): void => {
+        nextConnectAttempt = Math.max(nextConnectAttempt, signOutAttempt)
+        appliedConnectAttempt = Math.max(appliedConnectAttempt, signOutAttempt)
+        toast.dismiss(SIGN_IN_FAILED_TOAST_ID)
+      }
+      if (!expectedUserId) {
+        supersedeOlderConnects()
+      }
       try {
-        const result = await window.api.topoProfiles.signOutCurrent()
+        const result = await window.api.topoProfiles.signOutCurrent(
+          expectedUserId ? { expectedUserId } : undefined
+        )
+        // Another account's pending sign-in must still land when its account was left alone.
+        if (expectedUserId && result.status === 'signed-out') {
+          supersedeOlderConnects()
+        }
         set({
-          activeTopoProfileId: result.activeProfileId,
-          topoProfiles: result.profiles,
-          topoProfileAuthStatus: result.auth
+          topoProfileAuthStatus: result.auth,
+          ...(result.status === 'signed-out'
+            ? {
+                activeTopoProfileId: result.activeProfileId,
+                topoProfiles: result.profiles
+              }
+            : {})
         })
         if (!options?.suppressSuccessToast && result.auth.state !== 'connected') {
           toast.success(

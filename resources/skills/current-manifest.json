@@ -84,16 +84,16 @@
     {
       "name": "topo-emulator",
       "sourcePath": "skills/topo-emulator",
-      "packageDigest": "64f1f28e7d8ab912831707a2e070687491d6a686d431dc6b230f24831abae035",
+      "packageDigest": "ba5332f6e2c37a300111c846a59fe12c3e37ff5216c00c08dc5afd499adebb1f",
       "files": [
         {
           "path": "SKILL.md",
-          "size": 3408,
+          "size": 3410,
           "executable": false,
           "classification": "text",
-          "exactSha256": "549649bd9947b4c8c575c6721637c1b1b2fed0884c8cc9deb03719283a358d41",
-          "textNormalizedSha256": "549649bd9947b4c8c575c6721637c1b1b2fed0884c8cc9deb03719283a358d41",
-          "identitySha256": "549649bd9947b4c8c575c6721637c1b1b2fed0884c8cc9deb03719283a358d41"
+          "exactSha256": "a915eb02891f58032876229a418ff3f0681f922b8d35484ef495c3f8a6c95f25",
+          "textNormalizedSha256": "a915eb02891f58032876229a418ff3f0681f922b8d35484ef495c3f8a6c95f25",
+          "identitySha256": "a915eb02891f58032876229a418ff3f0681f922b8d35484ef495c3f8a6c95f25"
         }
       ]
     },

@@ -1,5 +1,6 @@
 import type { SshManagedServerNodeDownloadBlocked } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { isNodeDistMirrorAttempt } from '../../../shared/node-runtime/node-dist-mirror'
+import { errorMessage } from '../../../shared/errors/error-message'
 import { isSftpSessionClosedError } from '../file-transfer/ssh-file-transfer-abort'
 import { TopodLaunchReadinessError } from '../../managed-server/activation/topod-active-readiness'
 
@@ -17,7 +18,7 @@ export type SetupFailure = {
 
 export function setupFailure(failure: unknown): SetupFailure {
   return {
-    detail: failure instanceof Error ? failure.message : String(failure),
+    detail: errorMessage(failure),
     ...(failure instanceof TopodLaunchReadinessError && failure.code ? { code: failure.code } : {}),
     ...(lostContact(failure) ? { contactLost: true as const } : {}),
     ...nodeDownloadBlocked(failure)

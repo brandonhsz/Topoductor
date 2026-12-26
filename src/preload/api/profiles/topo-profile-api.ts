@@ -1,7 +1,7 @@
 import type {
   AccountDeletionPreviewResult,
   AccountDeletionStartArgs,
-  AccountDeletionStartResult
+  DesktopAccountDeletionStartResult
 } from '../../../shared/topo-profiles/account-deletion'
 import type {
   TopoCloudSignInProgress,
@@ -17,6 +17,7 @@ import type {
   RefreshCurrentTopoProfileAuthResult,
   SelectTopoProfileOrgArgs,
   SelectTopoProfileOrgResult,
+  SignOutCurrentTopoProfileArgs,
   SignOutCurrentTopoProfileResult,
   SwitchTopoProfileArgs,
   SwitchTopoProfileResult,
@@ -62,7 +63,7 @@ export type TopoProfileApi = {
   ) => () => void
   cancelSignIn: () => Promise<void>
   refreshAuth: () => Promise<RefreshCurrentTopoProfileAuthResult>
-  signOutCurrent: () => Promise<SignOutCurrentTopoProfileResult>
+  signOutCurrent: (args?: SignOutCurrentTopoProfileArgs) => Promise<SignOutCurrentTopoProfileResult>
   selectOrg: (args: SelectTopoProfileOrgArgs) => Promise<SelectTopoProfileOrgResult>
   orgMembersList: (args: TopoProfileOrgMembersListArgs) => Promise<TopoProfileOrgMembersListResult>
   orgMemberInvite: (
@@ -80,5 +81,7 @@ export type TopoProfileApi = {
   /** Opens a web console page in the system browser, signed in when auth issues a ticket. */
   openCloudConsole: (args: TopoCloudConsoleOpenArgs) => Promise<TopoCloudConsoleOpenResult>
   accountDeletionPreview: () => Promise<AccountDeletionPreviewResult>
-  accountDeletionStart: (args: AccountDeletionStartArgs) => Promise<AccountDeletionStartResult>
+  accountDeletionStart: (
+    args: AccountDeletionStartArgs
+  ) => Promise<DesktopAccountDeletionStartResult>
 }
