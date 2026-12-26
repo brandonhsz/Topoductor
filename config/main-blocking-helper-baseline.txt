@@ -93,7 +93,6 @@
 1 src/main/bot-mirror/bot-mirror-install.ts # startup wiring: connectorAccountCloudCall's profile-index existsSync per cloud call, as other Topo Cloud callers
 1 src/main/bot-mirror/bot-mirror-records.ts # per record change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/bot-mirror/bot-mirror-service.ts # setBotTurnHold reads the saved shared-bot list once per process
-1 src/main/bots/bot-access-request-watch.ts
 1 src/main/bots/access/bot-access-request-watch.ts
 1 src/main/bots/bot-items-linked-worker-prints.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
 3 src/main/bots/bot-items-linked-worker-states.ts # single-row WITHOUT ROWID revision read replacing PRAGMA data_version to skip unrelated external commits
@@ -268,7 +267,7 @@
 1 src/main/codex/codex-conversation-copy.ts
 2 src/main/codex/configuration/agent-state-file-reader.ts
 1 src/main/codex/configuration/codex-path-observation.ts
-23 src/main/codex/configuration/homes/codex-home-paths.ts # +1: observeResolvedPathEntry now also statSyncs this path once during the same one-shot home-prep pass
+22 src/main/codex/configuration/homes/codex-home-paths.ts # +1: observeResolvedPathEntry now also statSyncs this path once during the same one-shot home-prep pass
 2 src/main/codex/configuration/homes/codex-managed-home-resource-copy-marker.ts # writeFileAtomically replaces the same file's own writeFileSync (sync-fs row 6 -> 5): one small marker save per managed-home resource copy, never per keystroke or stream chunk
 3 src/main/codex/configuration/homes/codex-managed-home-rules.ts
 10 src/main/codex/configuration/homes/codex-pane-account-registry.ts

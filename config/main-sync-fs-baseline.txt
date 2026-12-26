@@ -25,7 +25,6 @@
 2 src/main/artifacts/artifact-share-record-store.ts
 1 src/main/automations/external-managers/external-manager-discovery.ts
 1 src/main/bot-mirror/bot-mirror-records.ts # one read at startup, before anything can run, beside the turn gate; writes are async
-2 src/main/bots/bot-access-request-watch.ts
 2 src/main/bots/access/bot-access-request-watch.ts
 1 src/main/bots/bot-look-around-store.ts
 3 src/main/bots/bot-tool-credentials.ts
@@ -444,6 +443,7 @@
 16 src/main/topod/instance-lock/topod-instance-lock-reclaim.ts
 4 src/main/topod/instance-lock/topod-instance-lock.ts
 1 src/main/topod/instance-lock/topod-lock-clone-machine.ts
+8 src/main/topod/instance-lock/topod-lock-ended-pid-namespace.ts # one-shot topod start (and the stale-lock reclaim tool): stats the data root and / for their device, reads /proc (self status, then each pid's comm, cmdline, status, owner and ns link) only for a same-boot lock from another PID namespace on a WSL host topod
 6 src/main/topod/instance-lock/topod-process-start-time.ts
 3 src/main/topod/instance-lock/topod-stale-lock-reclaim.ts
 1 src/main/topod/instance-lock/topod-wsl-holder-release.ts
@@ -537,4 +537,3 @@
 1 src/shared/terminal/pty/native-process/pty-process-ceiling-state.ts
 2 src/shared/web-client/bundled-web-client-manifest.ts
 3 src/shared/web-client/bundled-web-client-root.ts
-8 src/main/topod/instance-lock/topod-lock-ended-pid-namespace.ts # one-shot topod start (and the stale-lock reclaim tool): stats the data root and / for their device, reads /proc (self status, then each pid's comm, cmdline, status, owner and ns link) only for a same-boot lock from another PID namespace on a WSL host topod
