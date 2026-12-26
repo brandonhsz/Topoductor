@@ -237,7 +237,7 @@ binaries from `otaMinNativeVersion` (package.json) up to `expo.version` (app.jso
 
 - A release bundle fails to build without `EXPO_PUBLIC_HOT_UPDATER_BASE_URL` and
   `EXPO_PUBLIC_HOT_UPDATER_API_KEY` (`scripts/release-bundle-ota-guard.cjs`): a binary built without
-  them never receives an OTA. Put them in `mobile/.env.local` for local builds, or set
+  them never receives an OTA. Put them in a `.env.local` file in this folder for local builds, or set
   `TOPO_ALLOW_RELEASE_WITHOUT_OTA=1` to build one on purpose.
 - `ota-native-baseline.json` holds the native fingerprint of `otaMinNativeVersion`. The workflow only
   deploys to platforms whose native code still matches it, and warns for the others. After shipping a
