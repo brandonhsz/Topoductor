@@ -31,10 +31,8 @@ import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecy
 import type { AgentChildWorkView } from '../../../../shared/agent-status/child-work/agent-status-child-work-view'
 import { agentSessionRefusalReference } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
 import type { AgentSessionJournal } from '../../agent-session-journal/journal-store'
-import type {
-  AgentSessionCommandAdmission,
-  StructuredAgentSessionAdapter
-} from '../providers/structured-agent-session-adapter'
+import type { StructuredAgentSessionAdapter } from '../providers/structured-agent-session-adapter'
+import type { AgentSessionCommandAdmission } from '../providers/structured-agent-session-dispatch-outcome'
 import type { StructuredAgentRegistry } from '../providers/structured-agent-registry'
 import {
   compactionChildWork,

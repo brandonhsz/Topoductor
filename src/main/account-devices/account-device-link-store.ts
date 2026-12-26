@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { SharedHostLinkEntry } from '../../shared/remote-runtime/relay/client/shared-host-relay-link'
 import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
-import { isMissingFileError } from '../runtime/rpc/server/pairing/device-registry-corruption'
+import { isFileMissing } from '../../shared/errors/errno-code'
 
 export const ACCOUNT_DEVICE_LINKS_FILENAME = 'account-device-links.json'
 
@@ -68,7 +68,7 @@ export class AccountDeviceLinkStore {
     try {
       raw = await readFile(this.path, 'utf8')
     } catch (error) {
-      if (isMissingFileError(error)) {
+      if (isFileMissing(error)) {
         return
       }
       throw error

@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
-import { isMissingFileError } from '../runtime/rpc/server/pairing/device-registry-corruption'
+import { isFileMissing } from '../../shared/errors/errno-code'
 
 export const BOT_MIRRORS_FILENAME = 'bot-mirrors.json' // bot-turn-gate.ts reads it at startup too
 
@@ -41,7 +41,7 @@ export class BotMirrorRecords {
         this.records.set(record.mirrorId, record)
       }
     } catch (error) {
-      if (!isMissingFileError(error)) {
+      if (!isFileMissing(error)) {
         throw error
       }
     }

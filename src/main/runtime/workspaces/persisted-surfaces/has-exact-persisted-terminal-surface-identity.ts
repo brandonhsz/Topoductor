@@ -3,9 +3,9 @@ import { makePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { layoutContainsLeafId } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-tree'
 import { worktreeIdsEqual } from '../../../../shared/worktree/id'
-import { LegacyWorkerTerminalSurface } from '../../orchestration/terminal-authority/legacy-worker-terminal-surface'
+import { RuntimeClaudeArtifactOperations } from '../../artifacts/runtime-claude-artifact-operations'
 
-export abstract class TopoRuntimeWithHasExactPersistedTerminalSurfaceIdentity extends LegacyWorkerTerminalSurface {
+export abstract class TopoRuntimeWithHasExactPersistedTerminalSurfaceIdentity extends RuntimeClaudeArtifactOperations {
   protected abstract getOwnWorkspaceSessionForWorktree(
     worktreeId: string
   ): WorkspaceSessionState | null

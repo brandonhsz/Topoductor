@@ -1,3 +1,4 @@
+import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { orderTerminalRowsByTabGroups } from '../../../../shared/workspace-layout/terminal-topology/terminal-row-order'
 const WT = 'repo-1::/tmp/worktree-a'
@@ -80,8 +81,10 @@ export function createProfile(worktreeCount = 0) {
     get session() {
       return state.session
     },
-    store: {
+    store: partialRuntimeStore({
       ...storeBase,
+      getProjects: () => [],
+      getProjectGroups: () => [],
       getWorkspaceSession: () => state.session,
       setWorkspaceSession: (next: WorkspaceSessionState) => {
         work.writes += 1
@@ -92,6 +95,6 @@ export function createProfile(worktreeCount = 0) {
           measuringWrite = false
         }
       }
-    }
+    })
   }
 }
