@@ -1,5 +1,5 @@
 import type { TopodManagedRuntimeStatus } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import type { TopodActivationTransaction } from '../activation/topod-activation-transaction'
 import { readTopodActivationTransaction } from '../activation/topod-activation-transaction-store'
 import {

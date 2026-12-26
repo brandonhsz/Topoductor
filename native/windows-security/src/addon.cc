@@ -9,6 +9,7 @@
 #include <wincred.h>
 
 #include "connection-owner.h"
+#include "drive-connection.h"
 #include "isolated-spawn.h"
 #include "user-consent.h"
 #include "windows-password.h"
@@ -681,6 +682,7 @@ Napi::Object Init(Napi::Env env, Napi::Object exports) {
   exports.Set("tcpClientOwnerReadsIpv6", Napi::Function::New(env, [](const Napi::CallbackInfo& info) {
     return Napi::Boolean::New(info.Env(), true);
   }));
+  exports.Set("driveConnectionsAsync", Napi::Function::New(env, DriveConnectionsAsync));
   exports.Set("isolatedSpawnBreaksAwayFromJob",
               Napi::Function::New(env, IsolatedSpawnBreaksAwayFromJob));
   exports.Set("dpapiUnprotectData", Napi::Function::New(env, DpapiUnprotectData));

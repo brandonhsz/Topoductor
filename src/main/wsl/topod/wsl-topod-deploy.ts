@@ -57,6 +57,7 @@ import {
   wslTopodDeferralFailure,
   wslTopodDeployPolicy
 } from './wsl-topod-update-admission'
+import { withLeftoversSetAside } from './wsl-topod-set-aside-leftovers'
 import { withOwnBuildLaunchEnv } from './wsl-topod-own-build-launch-env'
 import { WSL_NODE_RUNTIME_DOWNLOAD_BUDGET } from '../execution/wsl-node-runtime-download-budget'
 
@@ -75,7 +76,7 @@ export async function deployAndLaunchWslTopod(
   const target = wslTopodHostTarget(name, options)
   const conn = options.createTransport?.(target) ?? createWslTopodHostTransport({ target })
   try {
-    return await launchOverTransport(name, target, conn, options)
+    return await launchOverTransport(name, target, withLeftoversSetAside(conn, options), options)
   } finally {
     conn.dispose?.()
   }

@@ -34,6 +34,16 @@ describe('topoCliDisplayToolInput', () => {
       '/x/topo-backup a; /x/topo/run b; ./bin/topo c; ls /x/bin/topo; "/x/topo" d',
       '/x/topo-backup a; /x/topo/run b; ./bin/topo c; ls /x/bin/topo; "/x/topo" d'
     ],
+    [
+      'launcher that only starts the program word',
+      `${launcher}-helper a; ${launcher}/bin/x b; ${launcher}$X c`,
+      `${launcher}-helper a; ${launcher}/bin/x b; ${launcher}$X c`
+    ],
+    [
+      'launcher ended by a redirect, subshell or line continuation',
+      `${launcher}>out; (${launcher}); ${launcher}\\\n  bot`,
+      'topo>out; (topo); topo\\\n  bot'
+    ],
     ['grep pattern', `rg -F '${launcher}' src`, `rg -F '${launcher}' src`],
     ['quoted argument', `echo "x; ${launcher} y"`, `echo "x; ${launcher} y"`],
     ['unclosed quote', `echo 'a; ${launcher} b`, `echo 'a; ${launcher} b`]

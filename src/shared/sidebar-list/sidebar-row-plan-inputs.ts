@@ -26,6 +26,8 @@ export type SidebarRowPlanInputs = {
   sortBy: WorkspaceSortBy
   /** Visible worktrees in the frozen sort order. */
   worktrees: Worktree[]
+  /** Host identities of the Done lane's rows, when it is ordered apart from `worktrees`. */
+  doneLaneOrder?: readonly string[]
   repoMap: Map<string, Repo>
   /** Every host's registration of every project (repo.list); repoMap keeps one per id. */
   repos: readonly Repo[]

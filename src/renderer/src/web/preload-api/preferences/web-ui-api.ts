@@ -1,3 +1,4 @@
+import { webClipboardWriteRevision } from '@/lib/clipboard/clipboard-copy-order'
 import { subscribeWebWorkspaceSleep } from '../workspaces/web-workspace-sleep-notices'
 import { readDesktopMirror, writeDesktopMirrorUi } from './web-desktop-mirror'
 import { savePastedTextAsWebAgentSessionAttachment } from '../agents/web-pasted-text-upload'
@@ -18,6 +19,7 @@ import { omitPairingLocalUiFields } from '../../../../../shared/remote-runtime/p
 import type { PairedUiState } from '../../../../../shared/remote-runtime/pairing/pairing-local-ui-fields'
 import {
   clipboardHasImage,
+  performWebSelectionAction,
   readClipboardImageThumbnail,
   saveWebClipboardImageAsTempFile,
   writeWebClipboardImage,
@@ -197,6 +199,7 @@ export function createWebUiApi(): WebUiApi {
     restoreNativeChatPastes: async () => [],
     onAgentSessionUploadRemoved: () => noopUnsubscribe,
     readClipboardImageThumbnail: () => readClipboardImageThumbnail().catch(() => null),
+    clipboardWriteRevision: webClipboardWriteRevision,
     writeClipboardText: writeWebClipboardText,
     writeTerminalClipboardText: writeWebClipboardText,
     writeSecretClipboardText: writeWebSecretClipboardText,
@@ -207,13 +210,7 @@ export function createWebUiApi(): WebUiApi {
     performNativePaste: () => {
       document.execCommand?.('paste')
     },
-    performNativeSelectionAction: async (action) => {
-      try {
-        return document.execCommand?.(action === 'select-all' ? 'selectAll' : action) === true
-      } catch {
-        return false
-      }
-    },
+    performNativeSelectionAction: performWebSelectionAction,
     onExportPdfRequested: () => noopUnsubscribe,
     onAppMenuPaste: () => noopUnsubscribe,
     onAppMenuSelectionAction: () => noopUnsubscribe,

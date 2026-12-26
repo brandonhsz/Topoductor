@@ -145,6 +145,9 @@ function contextPart(
     case 'bot':
       return `[Topo: posted in the thread by ${shownName(item.name) ? `the bot ${shownName(item.name)}` : 'a bot'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'more': {
+      if (source === 'telegram') {
+        return '[Topo: more was posted in this thread than fits here; older messages are not available]'
+      }
       const read = threadReadCommand(source, asker)
       return `[Topo: more was posted in this thread than fits here; read the rest${read ? ` with \`${read}\`` : ''}]`
     }

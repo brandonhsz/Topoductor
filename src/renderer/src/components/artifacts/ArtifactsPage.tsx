@@ -136,7 +136,7 @@ export default function ArtifactsPage(): React.JSX.Element {
     return () => window.removeEventListener('keydown', onKeyDown)
   }, [closePage, selectedSlug])
 
-  // A true total only (D1 R6): every page is loaded, nothing is loading and the last load did not fail.
+  // A true total only: every page is loaded, nothing is loading and the last load did not fail.
   const topoCount =
     signedIn && hasLoadedCurrentPage && !loading && !error && !nextCursor ? artifacts.length : null
   const claudeCount =

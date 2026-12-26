@@ -30,13 +30,13 @@ const optionsSchema = lazyZodSchema(() =>
       title: z.string(),
       message: z.string(),
       contextMessage: z.string(),
-      buttons: z.array(z.object({ title: z.string() }).loose()),
+      // Chrome shows the first two buttons and ignores the rest.
+      buttons: z.array(z.object({ title: z.string() })).transform((buttons) => buttons.slice(0, 2)),
       requireInteraction: z.boolean(),
       silent: z.boolean(),
       priority: z.number().int()
     })
     .partial()
-    .loose()
 )
 
 type NotificationOptions = z.infer<typeof optionsSchema>
@@ -131,11 +131,10 @@ function show(caller: BrowserExtensionCaller, id: string, entry: Shown): void {
     silent: options.silent === true,
     timeoutType: options.requireInteraction ? 'never' : 'default',
     ...(icon && !icon.isEmpty() ? { icon } : {}),
-    // Electron has no notification buttons on Linux; there the body click still reaches the extension.
-    // Chrome shows the first two buttons and ignores the rest.
-    ...(process.platform !== 'linux' && options.buttons?.length
+    // Notification buttons exist only on macOS; elsewhere the body click still reaches the extension.
+    ...(process.platform === 'darwin' && options.buttons?.length
       ? {
-          actions: options.buttons.slice(0, 2).map((button) => ({
+          actions: options.buttons.map((button) => ({
             type: 'button' as const,
             text: button.title
           }))

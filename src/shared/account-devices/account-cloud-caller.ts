@@ -1,3 +1,4 @@
+import { errorMessage } from '../errors/error-message'
 // One signed-in call to Topo Cloud, the same for every account route a host or phone uses.
 export type AccountCloudCallResult<T> =
   | { status: 'ok'; value: T }
@@ -79,7 +80,7 @@ export function accountCloudCaller(deps: AccountCloudDeps) {
           ? { status: 'signed-out' }
           : { status: 'failed', error: http.errorCode ?? http.message, httpStatus: http.statusCode }
       }
-      return { status: 'failed', error: error instanceof Error ? error.message : String(error) }
+      return { status: 'failed', error: errorMessage(error) }
     }
   }
   return { post, run }

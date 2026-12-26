@@ -43,7 +43,30 @@ export const WSL_HOST_STATUS_DETAIL_COPY = {
       'Waiting for another Topo install in this distro to finish. If it doesn’t, Topo stops waiting in about {{count}} minutes.'
   },
   installLockWaitHolderGone:
-    'The other Topo install in this distro stopped. Topo takes over in a few seconds.'
+    'The other Topo install in this distro stopped. Topo takes over in a few seconds.',
+  setAsideServerRunning:
+    'A Topo server is still running in {{distro}} (process {{pid}}). Close Topo anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.',
+  setAsidePortHere: 'A program in {{distro}} is using port {{port}}. Close it, then try again.',
+  setAsidePortOtherDistro:
+    'A program in another WSL distro is using port {{port}}. Close it, then try again.',
+  setAsidePortInUse:
+    'A program in {{distro}} or another WSL distro is using port {{port}}. Close it, then try again.',
+  setAsideHolderUnproven:
+    'Topo can’t confirm that the last server using this data has stopped. Close Topo anywhere else it’s connected to {{distro}}, then try again.',
+  setAsideOtherDisk:
+    'Topo’s data for {{distro}} is on a separate disk that another distro may be using. Move {{folder}} to the distro’s own disk, then try again.',
+  setAsideNoNetworkList:
+    'Topo couldn’t check {{distro}}: its network connections couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.',
+  setAsideNoProcessList:
+    'Topo couldn’t check {{distro}}: its running programs couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.',
+  setAsideContainer:
+    'Topo couldn’t check {{distro}}: Topo is also running in a container there. Nothing was changed. Close it in the container, then try again.',
+  setAsideUnanswered:
+    'Topo couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Topo anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.',
+  setAsideMoveFailed:
+    'Topo couldn’t check {{distro}}: the old files couldn’t be moved. Nothing was changed. Make sure its disk isn’t full or read-only, then try again.',
+  setAsideUnfinished:
+    'Topo couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again.'
 } as const
 
 export type WslHostStatusDetailCode = keyof typeof WSL_HOST_STATUS_DETAIL_COPY

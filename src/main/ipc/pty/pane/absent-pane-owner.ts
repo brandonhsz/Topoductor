@@ -5,7 +5,7 @@ import {
 } from '../../../../shared/terminal/pty/lifecycle/terminal-exit-cause'
 import type { Store } from '../../../persistence/loading-store/store'
 import type { TopoRuntimeService } from '../../../runtime/topo-runtime'
-import { ptyIncarnationById, ptyOwnership } from '../provider/ownership-state'
+import { ptyIncarnationById, ptyOwnership } from '../../../providers/pty/ownership-state'
 import { clearProviderPtyState } from '../provider/state-cleanup'
 import { retireReplacedPaneBinding } from './pane-owner-replacement'
 import type { ReplacedPaneOwner } from './replaced-pane-owner'

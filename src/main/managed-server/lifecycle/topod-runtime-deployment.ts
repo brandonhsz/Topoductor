@@ -15,7 +15,7 @@ import {
   type TopodManagedDeployResult
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import {
   closeTopodManagedTunnel,

@@ -116,6 +116,7 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       return buildSidebarOccurrenceSections({
         groupBy,
         sortBy,
+        doneLaneOrder: inputs.doneLaneOrder,
         pinned,
         natural,
         displayRootByIdentity,
@@ -147,12 +148,10 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   }
   const hiddenGroupIds = projectGroupIdsHiddenWhenEmpty(inputs, orderedGroups, projectIndex)
   const render = (collapsedGroups: Set<string>): Row[] => {
-    const result: Row[] = []
-    if (groupBy !== 'repo') {
-      for (const creation of pendingCreations) {
-        result.push(buildPendingCreationRow(creation, repoMap))
-      }
-    }
+    const result: Row[] =
+      groupBy === 'repo'
+        ? []
+        : pendingCreations.map((creation) => buildPendingCreationRow(creation, repoMap))
     // Include pinned-only rows when testing mixed hosts or pinned remotes lose host labels.
     const mixedWorktreeHostContextLabels = getMixedWorktreeHostContextLabels(
       worktrees,

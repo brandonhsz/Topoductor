@@ -10,6 +10,7 @@ import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { useMobileColors } from '../theme/use-mobile-color-scheme'
 import type { RpcClient } from '../transport/rpc/rpc-client-contract'
 import { mirrorHandOver, usePhoneBotMirror, type PhoneBotMirrorView } from './bot-mirror-phone'
+import { errorMessage } from '../../../src/shared/errors/error-message'
 
 function useNoticeText(view: PhoneBotMirrorView): string {
   const t = useMobileTranslation()
@@ -83,7 +84,7 @@ function NoticeLine({
     mirrorHandOver
       .request(client, { botId, to: self.machineId })
       .then(() => showToast(t('bots.mirror.asked', 'Asked for the turn. It moves here shortly.')))
-      .catch((error: unknown) => showToast(error instanceof Error ? error.message : String(error)))
+      .catch((error: unknown) => showToast(errorMessage(error)))
       .finally(() => {
         setMoving(false)
         reread()

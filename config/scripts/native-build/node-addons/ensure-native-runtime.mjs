@@ -355,6 +355,7 @@ function loadNativeModule(moduleName) {
     if (
       !security.currentUserSid() ||
       !security.hasNativeExport('tcpClientOwnerReadsIpv6') ||
+      !security.hasNativeExport('driveConnectionsAsync') ||
       !security.hasNativeExport('compareAndWriteGenericCredential') ||
       !security.hasNativeExport('dpapiUnprotectData') ||
       !security.hasNativeExport('isCurrentLocalAccount')

@@ -1,5 +1,5 @@
 // Redirect detached candidate stdout to its version directory so readiness does not hold SSH open.
-import type { TopodLaunchEnvEntry } from './topod-host-transport'
+import type { TopodLaunchEnvEntry, TopodLaunchOptions } from './topod-host-transport'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
@@ -32,7 +32,8 @@ import {
   posixWaitForSlotExecCommand,
   writeTopodPidAtomicallyCommand
 } from './topod-remote-pid-marker'
-import { buildCompactSlotLaunchGuard } from './topod-cross-ns-probe'
+import { settleLeftoversCommand } from './topod-loopback-owner-gone-script'
+import { buildCompactSlotLaunchGuard, topodProbeMode } from './topod-cross-ns-probe'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { selectTopodSlotRuntimeCommand } from './topod-remote-runtime'
 import { TOPOD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
@@ -42,7 +43,7 @@ import {
   recordsTopodLaunchSshSession,
   writeTopodLaunchSshSessionCommand
 } from './topod-launch-ssh-session'
-import { topodLaunchSshAuthSockParts, type PreparedLaunchSshAuthSock } from './topod-ssh-auth-sock'
+import { topodLaunchSshAuthSockParts } from './topod-ssh-auth-sock'
 import {
   TOPOD_E2E_IDLE_TIMEOUT_ENV,
   readTopodE2EIdleTimeoutMs
@@ -87,9 +88,10 @@ export function topodLaunchCommand(
   spec: TopodLaunchSpec,
   detach: TopodLaunchDetach = 'nohup',
   hostEnv: readonly TopodLaunchEnvEntry[] = [],
-  options: { preparedSshAuthSock?: PreparedLaunchSshAuthSock | null } = {}
+  options: TopodLaunchOptions = {}
 ): string {
   assertPosixHost(host)
+  const probe = topodProbeMode(detach === 'setsid', options.setAsideLeftovers)
   const authSock = topodLaunchSshAuthSockParts(options.preparedSshAuthSock)
   // Relative artifact paths + single shell variables ($topod_sd/$topod_ud) keep long paths O(1) inside WSL command budgets.
   const dir = '"$topod_sd"'
@@ -116,10 +118,11 @@ export function topodLaunchCommand(
   })
   return [
     `topod_sd=${quotePosixShell(spec.remoteInstallDir.replace(/\/+$/, '') || '/')}; topod_ud=${quotePosixShell(spec.userDataDir.replace(/\/+$/, '') || '/')}; topod_pid="$topod_sd/${TOPOD_PID_FILENAME}"; topod_pick_rt() { ${selectRt}; }; topod_launch_fail() { printf '%s\\n' "$1" >&2; exit 1; };`,
-    buildCompactSlotLaunchGuard(host, spec),
+    buildCompactSlotLaunchGuard(host, spec, probe),
     `topod_wait_exec() { ${posixWaitForSlotExecCommand('"$1"')} }; { chmod 700 ${privateDirs.join(' ')} 2>/dev/null || :; } && cd ${dir} && topod_pick_rt &&`,
     `if [ -x ${standalone} ]; then topod_launch_entry=; topod_launch_v8_flags=; else topod_launch_entry=${entry}; topod_launch_v8_flags=${quotePosixShell(TOPOD_RUNTIME_V8_FLAGS)}; fi &&`,
     '{ topod_lock_claim "$topod_ldir" || topod_guard_abort M3; } &&',
+    ...(probe === 'ssh' ? [] : [settleLeftoversCommand(probe === 'wsl-set-aside')]),
     // Atomically stage and replace boot ownership markers before truncating readiness or spawning, restoring original data-root marker on failure.
     '{ if [ -n "$topod_lboot" ]; then topod_dbt="$topod_data_boot.tmp.$$"; topod_pbt="$topod_pid-boot.tmp.$$"; topod_dbb="$topod_data_boot.bak.$$"; ' +
       'topod_we=$( { mkdir -p "$topod_ud" && { [ ! -d "$topod_data_boot" ] || { echo "$topod_data_boot is a directory"; false; }; } && { [ ! -d "$topod_pid-boot" ] || { echo "$topod_pid-boot is a directory"; false; }; } && { [ ! -e "$topod_data_boot" ] || ln "$topod_data_boot" "$topod_dbb" || cp -p "$topod_data_boot" "$topod_dbb"; } && ' +

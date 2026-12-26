@@ -7,6 +7,7 @@ import type { RuntimeHostBlockedReason } from '../../../../../shared/remote-runt
 export type HostHeaderMenuAction =
   | 'runtime-repair'
   | 'wsl-start'
+  | 'wsl-set-aside'
   | 'rename'
   | 'manage'
   | 'ssh-reconnect'
@@ -35,6 +36,8 @@ export type HostHeaderMenuInput = {
   wslDistroStopped?: boolean
   /** Desktop builds can open a host's screen; web and mobile clients cannot. */
   remoteDesktopSupported?: boolean
+  /** A WSL host held back by an earlier server's leftover files. */
+  wslLeftoverServerFiles?: boolean
 }
 
 function sshActions(connected: boolean): HostHeaderMenuAction[] {
@@ -54,6 +57,9 @@ export function buildHostHeaderMenuModel(input: HostHeaderMenuInput): HostHeader
   }
   if (input.kind === 'runtime' && input.wslDistroStopped === true) {
     actions.push('wsl-start')
+  }
+  if (input.kind === 'runtime' && input.wslLeftoverServerFiles === true) {
+    actions.push('wsl-set-aside')
   }
   actions.push('rename')
 

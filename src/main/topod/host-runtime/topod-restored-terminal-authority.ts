@@ -1,4 +1,4 @@
-import type { getLocalPtyProvider } from '../../ipc/pty/provider/registry'
+import type { getLocalPtyProvider } from '../../providers/pty/registry'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { TopodFeatureReadiness } from '../../runtime/rpc/startup/topod-readiness'
 import { placeUnshownLiveTerminalsBestEffort } from '../../runtime/terminal/adoption/unshown-live-terminal-placement'

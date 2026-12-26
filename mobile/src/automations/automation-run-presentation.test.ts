@@ -131,7 +131,8 @@ describe('automationRunPrecheckSkipText', () => {
   })
 
   it("shows the exit code and stderr's last line", () => {
-    expect(automationRunPrecheckSkipText(precheck('first\nValueError: bad\n', 1), t)).toBe(
+    const keyed: Translate = (key, _fallback, options) => `${key} ${JSON.stringify(options)}`
+    expect(automationRunPrecheckSkipText(precheck('first\nValueError: bad\n', 1), keyed)).toBe(
       'automations.runFailures.precheckExitLine {"exitCode":1,"line":"ValueError: bad"}'
     )
   })

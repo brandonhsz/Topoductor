@@ -17,7 +17,7 @@ import {
   pinnedListenerAddress,
   type DefaultRouteInterfaceLookup
 } from './network/pairing-network-interfaces'
-import type { RuntimeRpcMobilePairing } from '../runtime-rpc-mobile-pairing'
+import type { TopoRuntimeRpcServer } from '../runtime-rpc'
 
 // Unscanned chained offers expire quickly so a leaked QR stops working on its own.
 const DELEGATED_OFFER_TTL_MS = 10 * 60 * 1000
@@ -32,7 +32,7 @@ const NO_ROUTE_GUIDANCE =
   'Sign this server in to Topo so your phone can reach it through Topo Relay while your computer sleeps.'
 
 type ChainedOfferServer = Pick<
-  RuntimeRpcMobilePairing,
+  TopoRuntimeRpcServer,
   | 'createMobilePairingOffer'
   | 'getBoundWebSocketHost'
   | 'getDeviceRegistry'
@@ -136,8 +136,8 @@ async function createChainedMobileOffer(
 }
 
 async function mintOffer(
-  server: Pick<RuntimeRpcMobilePairing, 'createMobilePairingOffer'>,
-  offer: Omit<Parameters<RuntimeRpcMobilePairing['createMobilePairingOffer']>[0], 'connectionMode'>,
+  server: Pick<TopoRuntimeRpcServer, 'createMobilePairingOffer'>,
+  offer: Omit<Parameters<TopoRuntimeRpcServer['createMobilePairingOffer']>[0], 'connectionMode'>,
   address: string | null,
   options: {
     connectionMode: 'automatic' | 'local-only'

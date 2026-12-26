@@ -2,6 +2,7 @@ import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-g
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 import { confirmsRunning } from './wsl-topod-liveness-evidence'
+import { offersSetAsideLeftovers, WslSetAsideRefusedError } from './wsl-topod-set-aside-leftovers'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   wslConnectFailedStatus,
@@ -25,8 +26,14 @@ export class WslTopodLaunchDeferredError extends Error {
 export function wslConnectFailureStatus(
   error: unknown
 ): Extract<WslTopodConnectionStatus, { state: 'failed' }> {
-  const deferral = error instanceof WslTopodLaunchDeferredError ? error.launch : null
-  return wslConnectFailedStatus(errorMessage(error), deferral)
+  const refused = error instanceof WslSetAsideRefusedError ? error : null
+  const failure = refused ? refused.cause : error
+  const deferral = failure instanceof WslTopodLaunchDeferredError ? failure.launch : null
+  return {
+    ...wslConnectFailedStatus(errorMessage(error), deferral),
+    ...(refused ? { reasonCode: refused.coded.code, reasonParams: refused.coded.params } : {}),
+    ...(offersSetAsideLeftovers(error) ? { leftoverServerFiles: true as const } : {})
+  }
 }
 
 /** A no-boot reconnect found the distro not confirmed running, so nothing was started. */
