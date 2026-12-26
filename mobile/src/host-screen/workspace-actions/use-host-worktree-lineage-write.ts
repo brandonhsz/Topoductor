@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
 import type { Worktree } from '../../worktree/workspace-list/workspace-list-types'
 import { worktreeLineageWrite } from '../host-screen-operations'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 /** "Confirm parent" keeps an inferred parent as explicit; "Not related" hides the child again. */
 export function useHostWorktreeLineageWrite(args: {
@@ -26,7 +27,7 @@ export function useHostWorktreeLineageWrite(args: {
           })
         )
       } catch (error) {
-        setActionError(error instanceof Error ? error.message : String(error))
+        setActionError(errorMessage(error))
       }
       void fetchWorktrees()
     },

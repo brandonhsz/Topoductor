@@ -6,6 +6,7 @@ import type {
 } from '../remote-desktop-webview-protocol'
 import { createFitReporter } from './remote-desktop-fit'
 import { createTrackpad } from './remote-desktop-trackpad'
+import { errorMessage } from '../../../../src/shared/errors/error-message'
 
 // Runs inside the native WebView: noVNC draws here; bytes and credentials travel through native.
 
@@ -302,11 +303,7 @@ function handle(command: RemoteDesktopDocumentCommand): void {
       live?.rfb.sendCredentials({ username: command.username, password: command.password })
       return
     case 'focusKeyboard':
-      if (document.activeElement === keyboard) {
-        keyboard.blur()
-      } else {
-        keyboard.focus()
-      }
+      keyboard[document.activeElement === keyboard ? 'blur' : 'focus']()
       return
     case 'key':
       sendSpecialKey(command.key)
@@ -328,7 +325,7 @@ function onNativeMessage(event: Event): void {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: native is this document's only sender and posts only RemoteDesktopDocumentCommand.
     handle(JSON.parse(raw) as RemoteDesktopDocumentCommand)
   } catch (error) {
-    post({ type: 'engineError', message: error instanceof Error ? error.message : String(error) })
+    post({ type: 'engineError', message: errorMessage(error) })
   }
 }
 
