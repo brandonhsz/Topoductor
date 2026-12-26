@@ -1,7 +1,6 @@
 import type { AutomationsChangedPayload } from '../../../../shared/remote-runtime/session-graph/runtime-client-events'
 import type {
   AutomationOwnerPrecondition,
-  AutomationDestination,
   AutomationUpdatePreconditions
 } from '../../../../shared/automations/ownership/automation-owner-precondition'
 import type { Automation } from '../../../../shared/automations/automation-definition'
@@ -10,10 +9,7 @@ import type {
   AutomationRunStarter,
   ReadonlyAutomationRun
 } from '../../../../shared/automations/history/automation-run'
-import type {
-  RuntimeAutomationCreateInput,
-  RuntimeAutomationUpdateInput
-} from '../../integrations/automations/runtime-automation-run-context'
+import type { RuntimeAutomationUpdateInput } from '../../integrations/automations/runtime-automation-run-context'
 import {
   automationChangePublications,
   type AutomationChangeSelector,
@@ -136,19 +132,9 @@ export abstract class TopoRuntimeWithAutomationApiOperations extends TopoRuntime
     }
   }
 
-  createAutomation(
-    input: RuntimeAutomationCreateInput,
-    destination?: AutomationDestination,
-    beforeWrite?: () => void,
-    pendingOfferBotId?: string
-  ): Promise<Automation> {
+  createAutomation(...args: Parameters<RuntimeAutomationController['create']>) {
     return this.withAutomationProbePriority(async () => {
-      const automation = await this.automation.create(
-        input,
-        destination,
-        beforeWrite,
-        pendingOfferBotId
-      )
+      const automation = await this.automation.create(...args)
       const selector = this.automationChangeSelector(automation.id)
       this.publishAutomationDefinitionChange(selector, selector)
       return automation

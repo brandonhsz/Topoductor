@@ -61,9 +61,9 @@ const desktopNativeChatTransport: NativeChatSessionTransport = {
 function routed(
   linkedThread: LinkedThreadRoute | null,
   kind: 'subscribe' | 'read',
-  method: string,
+  method: RpcMethodName,
   params: unknown
-): { method: string; params: unknown } {
+): { method: RpcMethodName; params: unknown } {
   return linkedThread ? linkedThreadRequest(linkedThread, kind, method, params) : { method, params }
 }
 
@@ -83,14 +83,9 @@ function createRuntimeNativeChatTransport(
           transcriptPath,
           capabilities: { transcriptSourceOrder: 1 }
         })
-        const result = await callRuntimeRpc<unknown>(
-          target,
-          request.method as RpcMethodName,
-          request.params,
-          {
-            timeoutMs: 15_000
-          }
-        )
+        const result = await callRuntimeRpc<unknown>(target, request.method, request.params, {
+          timeoutMs: 15_000
+        })
         return parseRuntimeNativeChatReadSessionResult(result)
       } catch (err) {
         return { error: toRuntimeNativeChatErrorMessage(err) }

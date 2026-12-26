@@ -148,22 +148,16 @@ export class AutomationService {
   }
 
   /** With `rerunRunId`, retries that finished run for its own time and event. */
-  async runNow(
-    automationId: string,
-    startedBy?: AutomationRunStarter,
-    rerunRunId?: string
-  ): Promise<AutomationRun> {
+  async runNow(id: string, by?: AutomationRunStarter, rerunRunId?: string): Promise<AutomationRun> {
     const generation = this.dispatchGeneration
-    const listed = this.store.listAutomations().find((entry) => entry.id === automationId)
+    const listed = this.store.listAutomations().find((entry) => entry.id === id)
     if (!listed) {
       throw new Error('Automation not found.')
     }
     const automation = captureLegacyRunTarget(this.store, listed, this.allowRemoteHostScheduling)
     const target = this.resolveTarget(automation)
-    const run = await this.runs.createRun(
-      automation,
-      ...manualRunOccurrence(this.store, automation, startedBy, rerunRunId)
-    )
+    const occurrence = manualRunOccurrence(this.store, automation, by, rerunRunId)
+    const run = await this.runs.createRun(automation, ...occurrence)
     // The saved pending row is the acknowledgement; the lane owns execution behind earlier launches.
     this.launchInLane(automation, run, target, generation)
     return run

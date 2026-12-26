@@ -63,10 +63,12 @@ function normalizeValues(value: unknown): Record<string, TopoMcpValue> | undefin
     }
     if (entry.kind === 'secret') {
       out[key] = { kind: 'secret' }
-    } else if (entry.kind === 'plain' && typeof entry.value === 'string') {
-      if (entry.value.length <= MAX_FIELD_LENGTH) {
-        out[key] = { kind: 'plain', value: entry.value }
-      }
+    } else if (
+      entry.kind === 'plain' &&
+      typeof entry.value === 'string' &&
+      entry.value.length <= MAX_FIELD_LENGTH
+    ) {
+      out[key] = { kind: 'plain', value: entry.value }
     }
   }
   return Object.keys(out).length ? out : undefined

@@ -309,7 +309,7 @@ async function runningCodexPane(
     prepareCodexAccountRestart: async (args) => {
       const prepared = await prepareWindowsCodexAccountRestart({
         ...args,
-        shareHistoryAcrossAccounts: shareHistoryAcrossAccounts,
+        shareHistoryAcrossAccounts,
         prepareCodexResumeHome: spawnDeps.prepareCodexResumeHome
       })
       const release = prepared

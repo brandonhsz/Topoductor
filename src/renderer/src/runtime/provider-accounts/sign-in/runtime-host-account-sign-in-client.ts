@@ -68,11 +68,13 @@ function transportFor(
   const methods = HOST_SIGN_IN_ROUTE[provider].methods
   return {
     // Why pinned: a replacement runtime may predate re-auth and would add a second account.
-    start: (params) =>
-      call(`${methods}Start` as RpcMethodName, params, CALL_TIMEOUT_MS, pinnedRuntimeId),
-    wait: (params, timeoutMs) => call(`${methods}Wait` as RpcMethodName, params, timeoutMs),
-    submitCode: (params) => call(`${methods}SubmitCode` as RpcMethodName, params),
-    cancel: (params) => call(`${methods}Cancel` as RpcMethodName, params),
+    start: (params) => call(methods.start, params, CALL_TIMEOUT_MS, pinnedRuntimeId),
+    wait: (params, timeoutMs) => call(methods.wait, params, timeoutMs),
+    submitCode: (params) =>
+      methods.submitCode
+        ? call(methods.submitCode, params)
+        : Promise.reject(new Error(`${PROVIDER_LABEL[provider]} sign-in takes no code.`)),
+    cancel: (params) => call(methods.cancel, params),
     isLostAnswer: isLostHostAnswer,
     failureText: hostAccountSignInFailureText,
     cancelledText: CANCELLED_MESSAGE[provider]

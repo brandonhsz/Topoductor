@@ -160,9 +160,7 @@ export const noPullRequest = defineFixture({
 export const folderWithoutGit = defineFixture({
   width: 320,
   render: () => (
-    <Frame
-      data={{ kind: 'plain-folder', review: { kind: 'none' }, branch: null, changes: changes }}
-    />
+    <Frame data={{ kind: 'plain-folder', review: { kind: 'none' }, branch: null, changes }} />
   )
 })
 
@@ -170,7 +168,7 @@ export const folderWorkspace = defineFixture({
   width: 320,
   render: () => (
     <Frame
-      data={{ kind: 'folder-workspace', review: { kind: 'none' }, branch: null, changes: changes }}
+      data={{ kind: 'folder-workspace', review: { kind: 'none' }, branch: null, changes }}
       rows={{ sessions: [], total: 0, loading: true, error: null }}
     />
   )

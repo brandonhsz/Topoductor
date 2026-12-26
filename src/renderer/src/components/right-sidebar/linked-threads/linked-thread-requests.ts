@@ -5,7 +5,6 @@ import {
   type LinkedThreadTerminalChat,
   type LinkedThreadWorker
 } from '../../../../../shared/linked-threads/linked-thread-worker'
-import type { RpcMethodName } from '../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 export type LinkedThreadRelay = { environmentId: string; name: string }
 
@@ -50,7 +49,7 @@ export async function resolveLinkedThreadChat(
   })
   return callRuntimeRpc<LinkedThreadTerminalChat | null>(
     { kind: 'environment', environmentId: route.relayEnvironmentId },
-    request.method as RpcMethodName,
+    request.method,
     request.params,
     { timeoutMs: 20_000 }
   )

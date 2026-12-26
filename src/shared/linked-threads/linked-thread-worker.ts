@@ -1,3 +1,5 @@
+import type { RpcMethodName } from '../rpc-contract/rpc-params-catalog.generated'
+
 /** A worker this host placed on another server, which a viewer of this host may watch read-only. */
 export type LinkedThreadWorker = {
   dispatchId: string
@@ -28,7 +30,7 @@ export function linkedThreadRequest(
   kind: 'subscribe' | 'read',
   method: string,
   params: unknown
-): { method: string; params: unknown } {
+): { method: RpcMethodName; params: unknown } {
   return {
     method: kind === 'subscribe' ? 'linkedThread.subscribe' : 'linkedThread.read',
     params: { originEnvironmentId: route.originEnvironmentId, method, params }

@@ -104,11 +104,9 @@ export class RemoteDesktopSessionController {
   /** Shows one host monitor, or all of them with null; hosts without monitor views ignore it. */
   async selectMonitor(monitor: number | null): Promise<void> {
     const subscriptionId = this.subscriptionId
-    if (await this.changeView({ monitor })) {
-      if (this.subscriptionId === subscriptionId) {
-        this.monitor = monitor
-        this.setState({ phase: 'connected', monitors: this.monitors, monitor })
-      }
+    if ((await this.changeView({ monitor })) && this.subscriptionId === subscriptionId) {
+      this.monitor = monitor
+      this.setState({ phase: 'connected', monitors: this.monitors, monitor })
     }
   }
 

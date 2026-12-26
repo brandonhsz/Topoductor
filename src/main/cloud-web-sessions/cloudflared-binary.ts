@@ -4,7 +4,7 @@ import { chmod, mkdir, rename, stat, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { promisify } from 'node:util'
 import { gunzip } from 'node:zlib'
-import { resolveCommandOnLocalPath } from '../ipc/command-path/command-path-resolver'
+import { resolveCommandOnLocalPath } from '../command-path/command-path-resolver'
 import { hostShellEnvironment } from '../runtime/agent-session/environment/structured-agent-shell-environment'
 
 export const CLOUDFLARED_PINNED_VERSION = '2026.11.2'
