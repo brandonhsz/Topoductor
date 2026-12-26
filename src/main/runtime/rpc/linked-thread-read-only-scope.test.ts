@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TopoRuntimeService } from '../topo-runtime'
 import type { RpcResponse } from './core'
 import { RpcDispatcher } from './dispatcher'
-import { ALL_RPC_METHODS } from './methods/rpc-method-registry'
+import { loadAllRpcMethods } from './methods/rpc-method-registry'
 import {
   declaresLinkedThreadReadOnly,
   denyRpcMethodForCaller,
@@ -13,6 +13,8 @@ import {
   LINKED_THREAD_READ_ONLY_CLIENT_CAPABILITY,
   LINKED_THREAD_READ_ONLY_METHODS
 } from '../../../shared/linked-threads/linked-thread-read-only-methods'
+
+const ALL_RPC_METHODS = await loadAllRpcMethods()
 
 const READ_ONLY_PAIRED: RpcCallerScope = { kind: 'runtime-paired', grants: [], readOnly: true }
 

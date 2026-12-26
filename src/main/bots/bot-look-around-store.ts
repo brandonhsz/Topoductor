@@ -9,7 +9,7 @@ import { writeFileAtomically } from '../filesystem/atomic-file-publication'
 import { SUGGESTION_SOURCES } from '../../shared/bots/bot-look-around'
 import { backgroundRunSessionIds, EMPTY_BOT_LOOK, type BotLookState } from './bot-look-around-state'
 import { lookFailureIsQuiet, usageLimitNotedBefore } from './bot-look-around-failures'
-import { backgroundRunSlept } from './bot-background-run'
+import { backgroundRunSlept } from './automations/bot-background-run'
 import { AutomationPreviewSchema } from './bot-automation-previews'
 
 export function lookAroundStoreFile(userDataPath: string): string {

@@ -9,7 +9,7 @@ import {
   TOPO_PET_ID,
   isBundledPetId,
   type BundledPetId
-} from './pet-model-ids'
+} from '@/store/slices/ui/pet-model-ids'
 import { BUNDLED_PET_SPRITES } from './pet-model-sprites'
 import { BUNDLED_PET_URLS } from './pet-model-urls'
 

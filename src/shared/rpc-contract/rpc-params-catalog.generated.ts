@@ -490,6 +490,7 @@ import { ClientWorkspaceViewParams } from './client-ui/client-workspace-view-par
 import { DesktopMirrorKeybindingSet, DesktopMirrorPatch } from './client-ui/desktop-mirror-params'
 import { SidebarSessionBeginParams } from './client-ui/sidebar-session-params'
 import { WebSessionStart, WebSessionTarget } from './client-ui/web-session-params'
+import { ClientWriteAnswer } from './client-writes/client-write-params'
 import {
   AbortImageUpload,
   AppendImageUploadChunk,
@@ -1236,7 +1237,10 @@ import {
   QueuedMessageMoveParams,
   QueuedMessageUpdateParams
 } from './structured-agent-session/structured-agent-session-queued-edit-params'
-import { RenameParams } from './structured-agent-session/structured-agent-session-rename-params'
+import {
+  AdoptCodexThreadNamesParams,
+  RenameParams
+} from './structured-agent-session/structured-agent-session-rename-params'
 import {
   EarlierOperationsParams,
   SendRecordedParams
@@ -1499,6 +1503,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'agentHooks.status': null,
   'agentSession.accountUsage': OptionsParams,
   'agentSession.acknowledgeAttention': AcknowledgeAttentionParams,
+  'agentSession.adoptCodexThreadNames': AdoptCodexThreadNamesParams,
   'agentSession.agents': AgentsParams,
   'agentSession.approveAutoReviewDenial': AutoReviewApprovalParams,
   'agentSession.backgroundCommand': BackgroundCommandParams,
@@ -1984,6 +1989,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'browser.viewport': Viewport,
   'browser.wait': Wait,
   'browser.zoom': PageZoom,
+  'clientWrite.answer': ClientWriteAnswer,
   'clipboard.abortImageUpload': AbortImageUpload,
   'clipboard.appendImageUploadChunk': AppendImageUploadChunk,
   'clipboard.commitImageUpload': CommitImageUpload,

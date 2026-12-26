@@ -15,15 +15,15 @@ import {
   readBotChatInputs,
   type BotChatBaseBuild,
   type BotChatInputs
-} from './bot-chat-tree-base'
-import type { BotChatTreeHost } from './bot-chat-tree-host'
+} from './chat-tree/bot-chat-tree-base'
+import type { BotChatTreeHost } from './chat-tree/bot-chat-tree-host'
 import type { BotChatTreeDispatch } from '../../shared/bots/bot-chat-tree-model'
 import { isBotOwnChat } from './bot-own-chat'
 import { isBotGroupMemberSession } from '../../shared/bots/bot-group'
 import { isTopoSessionId } from '../../shared/agent-session/identity/topo-session-address'
 import { readSessionParties } from '../runtime/orchestration/addressing/session-party-reader'
 import { createCanonicalTopoSessionResolver } from '../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
-import type { BotConversationActsForSources } from './bot-conversation-acts-for'
+import type { BotConversationActsForSources } from './access/bot-conversation-acts-for'
 import type { AgentWorkerWorkspace } from '../runtime/workspaces/process-listing/agent-workspace-set'
 import { isWorkOf, readWorkPeople, type WorkPerson } from './team-share/work-person'
 

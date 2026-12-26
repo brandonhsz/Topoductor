@@ -1,7 +1,7 @@
 // A bot's spend for Settings and the phone, read from this host's usage logs.
 import { BotUsageRead } from '../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { readBotChatBase, runtimeBotChatTreeHost } from '../../../bots/bot-chat-tree-host'
+import { readBotChatBase, runtimeBotChatTreeHost } from '../../../bots/chat-tree/bot-chat-tree-host'
 import { readBotUsage } from '../../../bots/bot-usage'
 import { invokeHostUsageAnalytics } from '../../../usage/host-usage-analytics'
 import { defineMethod, InvalidArgumentError } from '../core'

@@ -4,6 +4,8 @@ import type {
   TopodManagedDeployResult,
   TopodManagedPastLiveTerminals
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { track } from '../../telemetry/client'
+import { observeManagedUpdatePromise } from '../../telemetry/remote-outcome-rollup'
 
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import { holdWslForSshUpgrade } from '../../wsl/execution/wsl-ssh-upgrade-hold'
@@ -55,7 +57,7 @@ export async function updateManagedTopodEnvironment(
   const { pastLiveTerminals } = args
   // Update anyway keeps Update's version admission even if a caller also passed force.
   const intent = args.force && !pastLiveTerminals ? 'force' : 'update'
-  return await withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
+  const run = withManagedTopodLifecycle(userDataPath, args.selector, async (managed) => {
     const admitIntent = admitTopodRecordForIntent(intent, getAppEnvironment().getVersion())
     // Checked under the host fence: another desktop may have activated a build since the confirm.
     const admitRecord: NonNullable<TopodDeployOptions['admitRecord']> = pastLiveTerminals
@@ -80,6 +82,9 @@ export async function updateManagedTopodEnvironment(
     }
     return result
   })
+  return observeManagedUpdatePromise(run, args.signal, (p) =>
+    track('remote_server_update_result', p)
+  )
 }
 
 export async function runManagedTopodUpdate(

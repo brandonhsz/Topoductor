@@ -1,6 +1,10 @@
 import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host-identity'
 import { isRemoteRuntimePtyId } from '../../../shared/remote-runtime/remote-runtime-pty-id'
-import { TopoRuntimeWithDetectedCheckoutsAndLiveContent } from './workspace-facts/topo-runtime-detected-checkouts-live-content'
+import { TopoRuntimeWithWorkspaceActivityFacts } from './workspace-facts/topo-runtime-workspace-activity-facts'
+import { isFolderRepo } from '../../../shared/repository/repo-kind'
+import { runtimeVisibleRepos } from '../workspaces/catalog/runtime-visible-catalog'
+import { DetectedCheckoutsProducer } from './workspace-rows/detected-checkouts-producer'
+import { WorkspaceLiveContentProducer } from './workspace-facts/workspace-live-content-producer'
 import type { TopoRuntimeWithAgentTransitions } from '../construction/topo-runtime-agent-transitions'
 import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { DEFAULT_HIDE_SLEEPING_WORKSPACES } from '../../../shared/workspace-view/sleeping-workspace-visibility'
@@ -46,9 +50,18 @@ import type { RpcCallerScope } from '../rpc/callers/rpc-caller-scope'
  * Feeds main's sleeping retention, and owns the host's sort stamps: clients sort by those, so main
  * keeps no order of its own.
  */
-export abstract class TopoRuntimeWithSidebarTemporal extends TopoRuntimeWithDetectedCheckoutsAndLiveContent {
+export abstract class TopoRuntimeWithSidebarTemporal extends TopoRuntimeWithWorkspaceActivityFacts {
   // The top runtime class builds it; read only after construction.
   declare readonly workspaceRows: WorkspaceRowsProducer | null
+  readonly detectedCheckouts = new DetectedCheckoutsProducer({
+    repos: () => runtimeVisibleRepos(this.store).filter((repo) => !isFolderRepo(repo)),
+    listDetected: (repo) => this.listDetectedWorktreesForResolvedRepo(repo),
+    onClientEvent: (listener, options) => this.onClientEvent(listener, options)
+  })
+  readonly workspaceLiveContent = new WorkspaceLiveContentProducer({
+    leafGroups: () => this.leavesByPtyId.values(),
+    countLivePtys: (worktreeId) => this.getLivePtyIdsForWorktree(worktreeId, 'host').size
+  })
   private readonly sidebarTemporal = new SidebarRetentionOwner(this.sidebarClock, {
     // The durable file keeps the hide form; the window reads it the same way at hydration.
     showSleepingWorkspaces: () =>
@@ -104,10 +117,11 @@ export abstract class TopoRuntimeWithSidebarTemporal extends TopoRuntimeWithDete
       isWslMoveProjectBlocked(this.store ?? undefined, wslMoveProjectRefForWorkspace(worktreeId))
   })
 
-  constructor(
-    ...args: ConstructorParameters<typeof TopoRuntimeWithDetectedCheckoutsAndLiveContent>
-  ) {
+  constructor(...args: ConstructorParameters<typeof TopoRuntimeWithWorkspaceActivityFacts>) {
     super(...args)
+    this.workspaceActivityFacts.onWorkspaceRefreshed((worktreeId) =>
+      this.workspaceLiveContent.refresh(worktreeId)
+    )
     this.workspaceActivityFacts.revision.onChange(() => this.sidebarTemporal.noteActivityChange())
     this.store?.onUIChanged?.(() => this.sidebarTemporal.noteViewChange())
     this.terminalRunFacts.onInput((ptyId, now) => this.terminalUse.noteTerminalUse(ptyId, now))

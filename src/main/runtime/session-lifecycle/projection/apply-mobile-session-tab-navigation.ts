@@ -1,7 +1,8 @@
+import { hasServeOrSshOwnedBinding } from './runtime-owned-pty-id'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { selectMobileSessionTab } from '../../session-tabs/layout/mobile-session-tab-selection'
 import type { TopoRuntimeWithScheduleMobileSessionTabsChanged as MobileSessionPublication } from '../../session-tabs/publication/session-tabs-change-publication'
-import type { TopoRuntimeWithStoredMobileSnapshotHasStalePreservedTab as MobileSessionPreservation } from '../../session-tabs/restoration/mobile-session-publication-preservation'
+import { isHeadlessPublication } from '../../session-tabs/restoration/mobile-session-publication-epoch'
 import { TopoRuntimeWithPerformMobileSessionPtyRecordsRefresh } from './perform-mobile-session-pty-records-refresh'
 import type { BrowserSessionTabSelectionOptions } from '../../browser/tabs/browser-tab-create-publication'
 import type { ServerPagePopupPresentation } from '../../../browser/guest-lifecycle/popups/browser-popup-ownership'
@@ -31,10 +32,6 @@ export abstract class TopoRuntimeWithApplyMobileSessionTabNavigation extends Top
   protected abstract emitMobileSessionTabsSnapshotToClient(
     ...args: Parameters<MobileSessionPublication['emitMobileSessionTabsSnapshotToClient']>
   ): ReturnType<MobileSessionPublication['emitMobileSessionTabsSnapshotToClient']>
-  protected abstract isHeadlessMobileSessionPublication(
-    ...args: Parameters<MobileSessionPreservation['isHeadlessMobileSessionPublication']>
-  ): ReturnType<MobileSessionPreservation['isHeadlessMobileSessionPublication']>
-
   protected abstract markHeadlessBrowserSessionTabActive(
     worktreeId: string | undefined,
     browserPageId: string,
@@ -192,10 +189,7 @@ export abstract class TopoRuntimeWithApplyMobileSessionTabNavigation extends Top
     snapshot: RuntimeMobileSessionTabsSnapshot,
     tab: RuntimeMobileSessionTerminalTab
   ): boolean {
-    return (
-      this.isHeadlessMobileSessionPublication(snapshot.publicationEpoch) ||
-      this.hasServeOrSshOwnedBinding(tab)
-    )
+    return isHeadlessPublication(snapshot.publicationEpoch) || hasServeOrSshOwnedBinding(tab)
   }
 
   protected shouldPersistHeadlessMobileSessionActivation(

@@ -14,9 +14,9 @@ import type {
   ClaudeArtifactsRegisterPastedParams,
   ClaudeArtifactsViewParams
 } from '../../../shared/rpc-contract/claude-artifacts-params'
-import { LegacyWorkerTerminalSurface } from '../orchestration/terminal-authority/legacy-worker-terminal-surface'
+import { RuntimeRestartRecovery } from '../orchestration/terminal-authority/runtime-restart-recovery'
 
-export abstract class RuntimeClaudeArtifactOperations extends LegacyWorkerTerminalSurface {
+export abstract class RuntimeClaudeArtifactOperations extends RuntimeRestartRecovery {
   private claudeArtifactCatalog: ClaudeArtifactCatalog | null = null
 
   setClaudeArtifactCatalog(catalog: ClaudeArtifactCatalog): void {

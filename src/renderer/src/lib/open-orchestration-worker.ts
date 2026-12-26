@@ -10,8 +10,8 @@ import {
 } from './agent-session/open/open-located-agent-message-sender'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
 import { showAgentPaneUnavailable } from '@/lib/agent-status/presentation/stale-agent-row'
-import { openAiVaultSessionLogInTopo } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-log-open'
-import { canOpenAiVaultSessionLogInTopo } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-path-actions'
+import { openAiVaultSessionLogInTopo } from '@/lib/agent-session/history/ai-vault-session-log-open'
+import { canOpenAiVaultSessionLogInTopo } from '@/lib/agent-session/history/ai-vault-session-path-actions'
 import {
   isAiVaultAgent,
   type AiVaultSession

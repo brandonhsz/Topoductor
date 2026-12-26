@@ -319,7 +319,7 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
   ): Promise<LayoutApplyReply> {
     // Wait for live terminal placement before creating the first workspace surface.
     const placing =
-      this.livePlacementSettledFor(command) ?? this.proveReplacedCodexAccountMove(command)
+      this.restoredTerminals.settledFor(command) ?? this.proveReplacedCodexAccountMove(command)
     const apply = (): Promise<LayoutApplyReply> =>
       Layout.applyWindowLayoutCommand(
         this.requireStore(),

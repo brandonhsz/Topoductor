@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { TopoRuntimeService } from '../../topo-runtime'
 import type { RpcResponse } from '../core'
 import { RpcDispatcher } from '../dispatcher'
-import { ALL_RPC_METHODS } from '../methods/rpc-method-registry'
+import { loadAllRpcMethods } from '../methods/rpc-method-registry'
 import type { RpcCallerScope } from '../callers/rpc-caller-scope'
 import { admitLimitedAccessParams, denyLimitedAccessMethod } from './limited-access-admission'
 import { LIMITED_ACCESS_METHOD_RULES, limitedAccessRuleFor } from './limited-access-method-rules'
@@ -10,6 +10,8 @@ import { LIMITED_ACCESS_FORBIDDEN_NAMESPACES } from './limited-access-refusals'
 import type { LimitedAccessRuntime } from './limited-access-ownership'
 import { statusForCallerScope } from './limited-access-status'
 import { ORCHESTRATION_REMOTE_OWNED_WORKERS_RUNTIME_CAPABILITY } from '../../../../shared/orchestration/orchestration-runtime-capabilities'
+
+const ALL_RPC_METHODS = await loadAllRpcMethods()
 
 const OWNER_DEVICE = 'device-a'
 const LIMITED = { ownerDeviceIds: [OWNER_DEVICE, 'device-a-fork'] }

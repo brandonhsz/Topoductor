@@ -5,9 +5,9 @@ import type {
 import type { LinkedThreadOrigin } from '../../linked-threads/linked-thread-relay'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
 import type { RuntimeOrchestrationEnvelope } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
-import { TopoRuntimeWithHasExactPersistedTerminalSurfaceIdentity } from '../../workspaces/persisted-surfaces/has-exact-persisted-terminal-surface-identity'
+import { RuntimeClaudeArtifactOperations } from '../../artifacts/runtime-claude-artifact-operations'
 
-export abstract class RuntimeFederationOperations extends TopoRuntimeWithHasExactPersistedTerminalSurfaceIdentity {
+export abstract class RuntimeFederationOperations extends RuntimeClaudeArtifactOperations {
   async resolveOrchestrationWorkerServer(selector: string): Promise<OrchestrationWorkerServer> {
     return await this.orchestrationFederation.resolveWorkerServer(selector)
   }

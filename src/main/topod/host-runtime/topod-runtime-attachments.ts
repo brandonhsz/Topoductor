@@ -143,7 +143,7 @@ export async function publishTopodRuntimeGraph(
     await import('../../runtime/session-graph/headless-runtime-graph')
   publishHeadlessRuntimeGraph(runtime, options)
   // Only the runtime can identify running shells and install deferred migrated history.
-  void runtime.installPendingTopodMigrationShellHistory().catch((error: unknown) => {
+  void runtime.topodMigration.installPendingShellHistory().catch((error: unknown) => {
     console.error('[topod-migration] installing pending shell history failed:', error)
   })
 }

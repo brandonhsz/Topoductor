@@ -32,7 +32,7 @@ import { RetiredWorktreeNamePersistence } from './project-catalog/retired-worktr
 import { SshLeaseRecoveryOperations } from './ssh-state/ssh-lease-recovery-operations'
 import { TopodSourceExportPersistence } from '../migrating-topod-catalog/source/catalog/topod-source-export'
 import { TopodCatalogImportPersistence } from '../migrating-topod-catalog/topod-catalog-import'
-import { areHostBotsEnabled } from '../../bots/bot-team-policy'
+import { areHostBotsEnabled } from '../../bots/access/bot-team-policy'
 import { botOfHomeWorkspace } from '../../../shared/bots/bot-homes'
 import { botHome } from '../../../shared/bots/bot-home-of'
 import { TopodMigrationBlobInstallPersistence } from '../migrating-topod-catalog/blob-transfer/topod-migration-blob-install-persistence'

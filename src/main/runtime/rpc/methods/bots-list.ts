@@ -6,7 +6,7 @@ import { itemsSeenForViewer, itemsViewerOf } from './bots-items-owner-person'
 import { listedBotsFacts, listedNeedsYouFacts, needsLegacyBotCounts } from './bots-list-facts'
 import { normalizeBotFolderMirror } from '../../../../shared/bots/bot-folder-mirror'
 import { normalizeBotSidebarView } from '../../../../shared/bots/bot-sidebar-view'
-import { topoSignInServer } from '../../../bots/topo-sign-in-server'
+import { topoSignInServer } from '../../../bots/hosts/topo-sign-in-server'
 
 export const BOT_LIST_METHOD = defineMethod({
   name: 'bots.list',

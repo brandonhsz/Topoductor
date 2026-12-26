@@ -8,6 +8,7 @@ import {
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
 import { releaseSessionsForInstaller } from './updater-installer-session-release'
 import { UpdaterInstallAdmission } from './updater-install-admission'
+import { withInstallFailureCause } from './install-failure-message'
 
 /** Squirrel.Mac rejects ad-hoc signed updates, so interactive unsigned builds swap the bundle themselves. */
 export abstract class UpdaterUnsignedMacInstall extends UpdaterInstallAdmission {
@@ -45,7 +46,7 @@ export abstract class UpdaterUnsignedMacInstall extends UpdaterInstallAdmission 
   }
 
   private async installUnsignedMacUpdate(staged: StagedUnsignedMacUpdate): Promise<void> {
-    this.finishActiveUpdateCheckAttempt()
+    this.checkAttempts.finish()
     this.clearBackgroundCheckLaunchPending()
     this.quitAndInstallInProgress = true
     this.quittingForUpdate = true
@@ -65,7 +66,7 @@ export abstract class UpdaterUnsignedMacInstall extends UpdaterInstallAdmission 
       this.sendToMainWindow('updater:quitAndInstallAborted')
       this.sendInstallFailureStatus({
         state: 'error',
-        message: this.withInstallFailureCause(
+        message: withInstallFailureCause(
           'Could not restart to install the update. Topo remains open.',
           error
         ),

@@ -123,7 +123,7 @@ export abstract class TopoRuntimeWithTransitionGraphReloadToTerminalState extend
     this.rendererGeneration = null
     this.setTerminalSideEffectConsumerAvailable(false)
     this.clearRendererTerminalGraphState()
-    this.markSessionTabsInventoryPublished()
+    this.sessionTabsInventoryPublication.markPublished()
     this.releaseUnseededPhoneFrames()
     windowStatusReplicaPool(this).clear()
     this.releaseAgentSenderHistoryIfUnobserved()

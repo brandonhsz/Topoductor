@@ -1,7 +1,7 @@
 import { HOST_PAIRED_ENVIRONMENTS_METHOD } from '../../../../shared/remote-runtime/host-catalog/paired-environments-contract'
 import { prefixRpcMethodGroup, type LazyRpcMethodGroup } from '../lazy-rpc-method-group'
 
-export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
+export const LAZY_HOST_RPC_METHOD_GROUPS = [
   prefixRpcMethodGroup(
     [],
     async () => (await import('./host-management/desktop-window')).DESKTOP_WINDOW_METHODS,
@@ -84,4 +84,4 @@ export const LAZY_HOST_RPC_METHOD_GROUPS: readonly LazyRpcMethodGroup[] = [
       streamingNames: ['workspaceSpace.analyzeStream']
     }
   )
-]
+] as const satisfies readonly LazyRpcMethodGroup[]

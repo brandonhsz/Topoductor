@@ -11,7 +11,7 @@ import {
   OPENCODE_PET_ID,
   TOPO_PET_ID,
   type BundledPetId
-} from './pet-model-ids'
+} from '@/store/slices/ui/pet-model-ids'
 
 // Kept apart from the translated labels so the pet's own window loads no language catalog.
 export const BUNDLED_PET_URLS: Readonly<Record<BundledPetId, string>> = {
