@@ -8,6 +8,11 @@
 !define TOPO_REG_EXPAND_SZ 2
 
 !macro TOPO_REMOVE_USER_PATH_ENTRY DIR
+  !insertmacro TOPO_REPLACE_USER_PATH_ENTRY "${DIR}" ""
+!macroend
+
+; An empty WITH drops the entry.
+!macro TOPO_REPLACE_USER_PATH_ENTRY DIR WITH
   Push $R0
   Push $R1
   Push $R2
@@ -49,6 +54,14 @@
         ${if} $R4 == $R9
         ${orIf} $R4 == "$R9\"
           StrCpy $R7 1
+          StrCpy $R4 "${WITH}"
+          ; ";" cannot occur inside an entry, so it marks the one to drop.
+          ${if} $R4 == ""
+            StrCpy $R4 ";"
+          ${endIf}
+        ${endIf}
+        ${if} $R4 == ";"
+          StrCpy $R4 ""
         ${elseIf} $R2 == 1
           StrCpy $R3 $R4
           StrCpy $R2 0
@@ -64,8 +77,12 @@
       ${endIf}
       IntOp $R5 $R5 + 1
     ${Loop}
+    StrLen $R1 $R3
+    IntOp $R2 ${NSIS_MAX_STRLEN} - 1
     ${if} $R7 == 1
     ${andIf} $R8 != ""
+    ; A longer replacement may have been truncated too.
+    ${andIf} $R1 < $R2
       ${if} $R3 == ""
         DeleteRegValue HKCU "Environment" "Path"
       ${elseIf} $R8 == ${TOPO_REG_EXPAND_SZ}

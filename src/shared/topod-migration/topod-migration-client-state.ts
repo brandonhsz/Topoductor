@@ -14,8 +14,8 @@ import {
   parseUiRouting
 } from './topod-migration-client-state-parsing'
 import { isWorkspaceHostId } from './topod-migration-client-state-value-validation'
-import { isRecord } from './topod-migration-manifest-fields'
 import type { ClientHostedBrowserCloseIntent } from '../workspace-session/client-hosted-browser-close-intent'
+import { isPlainRecord } from '../validation/plain-record'
 
 export type TopodMigrationUiRoutingState = {
   lastActiveRepoId?: string | null
@@ -43,7 +43,7 @@ export type TopodMigrationClientStatePayload = {
 }
 
 export function parseTopodMigrationClientState(value: unknown): TopodMigrationClientStatePayload {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_dormant_client_state_invalid')
   }
   const mobile =

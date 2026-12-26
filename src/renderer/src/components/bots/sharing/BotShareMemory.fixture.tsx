@@ -2,7 +2,7 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
 import type { Bot } from '../../../../../shared/bot-types'
 import type { BotShareCandidateSummary } from '../../../../../shared/bots/bot-package'
-import { TOPO_CONNECTED } from '../topo-sign-in.test-fixture'
+import { TOPO_CONNECTED } from '../connectors/topo-sign-in.test-fixture'
 import { BotShareFlow } from './BotShareFlow'
 
 const bot: Bot = {

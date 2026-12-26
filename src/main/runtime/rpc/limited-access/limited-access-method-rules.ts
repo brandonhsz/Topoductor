@@ -1,6 +1,6 @@
 /** What a limited paired link may call. Only 'workspace' methods need a rule: every other permission
  * tier is refused outright and 'device-self' is always allowed. Methods with no rule are refused. */
-import { isRecord } from '../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../../../shared/validation/plain-record'
 import { LimitedAccessDenied, type LimitedAccessOwnership } from './limited-access-ownership'
 import {
   LIMITED_ACCESS_FORBIDDEN_NAMESPACES,

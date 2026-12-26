@@ -21,6 +21,7 @@ import type {
   GitHubCloneableRepositoryQuery
 } from '../../../shared/github/repositories/github-cloneable-repository'
 import type { GitHubRepositoryIdentity as GitHubOwnerRepo } from '../../../shared/github/repositories/repository-identity'
+import type { GitHubPRReviewEvent } from '../../../shared/github/pull-requests/pr-review-submission'
 import type {
   GitHubPRFile,
   GitHubPRFileContents,
@@ -207,6 +208,16 @@ export type GithubPullRequestApi = {
     args: GitHubRepoSelectorArgs & {
       prNumber: number
       reviewers: string[]
+      prRepo?: GitHubOwnerRepo | null
+    }
+  ) => Promise<{ ok: true } | { ok: false; error: string }>
+  submitPRReview: (
+    args: GitHubRepoSelectorArgs & {
+      prNumber: number
+      reviewEvent: GitHubPRReviewEvent
+      expectedGhAccount?: GhAccountBinding | null
+      body: string
+      commitId?: string | null
       prRepo?: GitHubOwnerRepo | null
     }
   ) => Promise<{ ok: true } | { ok: false; error: string }>

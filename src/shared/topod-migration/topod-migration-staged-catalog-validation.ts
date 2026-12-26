@@ -3,7 +3,7 @@ import {
   TOPOD_MIGRATION_MANIFEST_VERSION,
   parseTopodMigrationManifest
 } from './topod-migration-manifest-validation'
-import { isRecord } from './topod-migration-manifest-fields'
+import { isPlainRecord } from '../validation/plain-record'
 
 export const MAX_TOPOD_MIGRATION_STAGED_CATALOGS = 4
 
@@ -37,7 +37,7 @@ export function normalizeTopodMigrationStagedCatalogs(
 }
 
 function parseStagedCatalog(value: unknown): TopodMigrationStagedCatalog {
-  if (!isRecord(value) || value.version !== TOPOD_MIGRATION_MANIFEST_VERSION) {
+  if (!isPlainRecord(value) || value.version !== TOPOD_MIGRATION_MANIFEST_VERSION) {
     throw new Error('topod_migration_staged_catalog_invalid')
   }
   const stagedAt = typeof value.stagedAt === 'string' ? value.stagedAt : ''

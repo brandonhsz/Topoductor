@@ -6,10 +6,14 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useCardBot } from '@/lib/bot-catalog'
 import { useBotGitHub } from '@/lib/bot-github-state'
 import { slackTeamState, useBotSlack } from '@/lib/bot-slack-state'
-import { connectorDescription } from '../bots/bot-connector-descriptions'
+import { connectorDescription } from '../bots/connectors/bot-connector-descriptions'
 import { BotAppBrandLogo } from '../bots/apps/BotAppBrandLogo'
-import { BOT_CONNECTORS, connectorAddAccessLabel, connectorAdded } from '../bots/bot-connectors'
-import { useConnectorSetup } from '../bots/ConnectorSetupDialogs'
+import {
+  BOT_CONNECTORS,
+  connectorAddAccessLabel,
+  connectorAdded
+} from '../bots/connectors/bot-connectors'
+import { useConnectorSetup } from '../bots/connectors/ConnectorSetupDialogs'
 import { botLinearWorkspaces, botSlackApps, type Bot } from '../../../../shared/bot-types'
 import {
   connectorOfferWorkspace,
@@ -27,9 +31,12 @@ import {
 import { NativeChatOfferActions, useNativeChatOffer } from './NativeChatOfferActions'
 import { NativeChatGoogleOfferCard } from './NativeChatGoogleOfferCard'
 import { notReaching, ServerSignInOffer, SignInOffer } from './NativeChatSignInOffer'
-import { TopoCloudSignInLine, topoCloudSignInReason } from '../bots/topo-cloud-sign-in'
-import { useTopoCloudNeedsSignIn } from '../bots/topo-cloud-signed-out'
-import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
+import { TopoCloudSignInLine, topoCloudSignInReason } from '../bots/connectors/topo-cloud-sign-in'
+import { useTopoCloudNeedsSignIn } from '../bots/connectors/topo-cloud-signed-out'
+import {
+  BotConnectorsHostNotice,
+  useServerNoticeState
+} from '../bots/connectors/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { GhSignedOutLine, useGhSignedOutHost } from '../bots/github/GhSignedOutLine'
 

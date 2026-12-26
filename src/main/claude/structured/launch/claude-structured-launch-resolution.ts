@@ -71,6 +71,8 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
   systemPrompt: { type: 'preset', preset: 'claude_code' },
   settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
   supportedDialogKinds: [],
+  // Topo stops background tasks one by one, so Claude's turn interrupt spares them.
+  perTaskStopAffordance: true,
   extraArgs: { 'replay-user-messages': null }
 }
 
@@ -270,6 +272,7 @@ export function claudeStructuredLaunchPart(
       const deliveredNames = delivered.servers.map((server) => server.name)
       void forgetClaudeNeedsAuth(launchHome, deliveredNames)
     }
+    const botOptions = await claudeBotSessionOptions(basis, linked.projects, delivered, flags)
     return {
       launch: {
         pathToClaudeCodeExecutable: command,
@@ -281,10 +284,7 @@ export function claudeStructuredLaunchPart(
           ...permission,
           ...discovery,
           ...topoExtras.withTopoMcpPlugin(discovery.plugins, topoMcp),
-          ...topoExtras.withHarnessSystemPrompt(
-            await claudeBotSessionOptions(basis, linked.projects, delivered, flags),
-            harness.append
-          ),
+          ...topoExtras.withHarnessSystemPrompt(botOptions, harness.append),
           ...(promptSuggestions ? { promptSuggestions } : {}),
           extraArgs: {
             ...discovery.extraArgs,

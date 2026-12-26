@@ -211,9 +211,9 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'topo linear comment add ENG-123 --body "Implementation is ready for review."',
-      'topo linear comment add --current --body-file - --json'
+      'topo linear comment add --current --body-file <path> --json'
     ],
-    notes: ['Use --body-file - to read multiline comment bodies from stdin.']
+    notes: ['Put multiline or non-ASCII text in a UTF-8 file; --body-file - reads stdin.']
   },
   {
     path: ['linear', 'comment', 'edit'],
@@ -224,7 +224,7 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'topo linear comment edit <commentId> --body "Updated: ready for review."',
-      'topo linear comment edit <commentId> --body-file - --json'
+      'topo linear comment edit <commentId> --body-file <path> --json'
     ],
     notes: [
       'Comment ids come from `comment add` output or `topo linear issue <id> --comments --json`.',
@@ -282,8 +282,8 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['label'],
     examples: [
       'topo linear create --title "Investigate flaky login" --team ENG --project "Launch"',
-      'topo linear create --title "Follow-up bug" --parent-current --body-file - --json'
+      'topo linear create --title "Follow-up bug" --parent-current --body-file <path> --json'
     ],
-    notes: ['Use --body-file - to read multiline issue bodies from stdin.']
+    notes: ['Put multiline or non-ASCII text in a UTF-8 file; --body-file - reads stdin.']
   }
 ]

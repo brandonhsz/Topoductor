@@ -27,11 +27,13 @@ import {
 import { mainProcessState as state } from '../main-process-state'
 import { startMainProcessCloudWebSessions } from '../cloud-startup/main-process-web-sessions-startup'
 import { startMainProcessAccountDevices } from '../cloud-startup/main-process-account-devices-startup'
-import { abortMainProcessQuit } from '../quit/main-process-quit'
 import { mainWindowWebContents } from '../../window/app-window-registry'
 import { sendToAllFullWindows, sendToMainWindow } from '../../window/app-window-routing'
 import { appWindowList } from '../../window/window-list/app-window-list-coordinator'
-import { installDesktopWindowOwnershipAdapter } from '../../window/ownership/desktop-window-ownership-adapter'
+import {
+  installProcessWindowOwnershipAdapter,
+  installWindowOwnershipOnFirstServeWindow
+} from './serve-window-ownership'
 import { logStartupMilestone } from '../diagnostics/startup-diagnostics'
 import { scheduleAgentLaunchRecordWarmup } from '../agent-accounts/agent-launch-record-warmup'
 import { beginChatJournalStartup, chatJournalHostServing } from './chat-journal-startup'
@@ -266,14 +268,10 @@ export async function initializeMainProcessRuntimeLaunch(
       logStartupMilestone('install-dir-acl-repair-blocking-done', { mode: aclGate })
     }
   }
-  if (!serveOptions && state.activeTopoProfile) {
-    installDesktopWindowOwnershipAdapter({
-      runtime,
-      nativeSettings: state.nativeSettings,
-      isQuitting: () => state.isQuitting,
-      onQuitAborted: abortMainProcessQuit,
-      getKeybindings: () => state.core.keybindings?.getOverrides()
-    })
+  if (serveOptions) {
+    installWindowOwnershipOnFirstServeWindow(runtime)
+  } else if (state.activeTopoProfile) {
+    installProcessWindowOwnershipAdapter(runtime)
     // Subscribe synchronously and start the async read off the primary window's critical path.
     const windowListReady = appWindowList.initialize(state.activeTopoProfile.profileDirectory)
     void runtime.windowOwnership.beginRestore(windowListReady)

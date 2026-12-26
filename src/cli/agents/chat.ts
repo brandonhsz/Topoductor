@@ -3,8 +3,8 @@ import { getPresentNonBlankStringFlag, getRequiredStringFlag } from '../argument
 import { printResult } from '../output/command-result-output'
 import { RuntimeClientError } from '../runtime/connection/types'
 import { normalizeAgentReference } from '../tab-reference/copied-tab-reference'
-import { parseTopoSessionAddress } from '../../shared/agent-session/identity/topo-session-address'
-import { readInjectedAgentSessionId } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { parseTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
+import { readInjectedAgentSessionId } from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
 type ChatRenameResult = { name: string | null; applied: boolean }
 

@@ -3,7 +3,6 @@ import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch
 import type { Store } from '../persistence/loading-store/store'
 import type {
   AutomationDispatchResult,
-  AutomationPrecheckResult,
   AutomationRun
 } from '../../shared/automations/history/automation-run'
 import type { Automation } from '../../shared/automations/automation-definition'
@@ -60,6 +59,7 @@ export class AutomationService {
   private readonly allowRemoteHostScheduling: boolean
   private readonly terminalLauncher: Launch.AutomationTerminalLauncher | null
   private readonly botDispatcher: Launch.AutomationBotLauncher | null
+  private readonly botPrecheckHomeOf: AutomationServiceOptions['botPrecheckHomeOf']
   private readonly onRunRefused: ((automation: Automation, error: string) => void) | null
   private readonly onRunNotLaunched: ((automation: Automation) => void) | null
   /** Settled by the first admitted pass: held rows rerun within Grace, stranded owners hear of it. */
@@ -91,6 +91,7 @@ export class AutomationService {
     this.allowRemoteHostScheduling = opts.allowRemoteHostScheduling ?? false
     this.terminalLauncher = opts.terminalLauncher ?? null
     this.botDispatcher = opts.botDispatcher ?? null
+    this.botPrecheckHomeOf = opts.botPrecheckHomeOf
     this.onRunRefused = opts.onRunRefused ?? null
     this.onRunNotLaunched = opts.onRunNotLaunched ?? null
     this.chatDispatcher = opts.chatDispatcher ?? null
@@ -207,15 +208,6 @@ export class AutomationService {
     }
   }
 
-  async runPrecheck(
-    automationId: string,
-    runId: string,
-    signal: AbortSignal
-  ): Promise<AutomationPrecheckResult | null> {
-    const { runAutomationRequestPrecheck } = await import('./dispatch/automation-dispatch-request')
-    return runAutomationRequestPrecheck(this.store, automationId, runId, this.resolveTarget, signal)
-  }
-
   async markDispatchResult(
     result: AutomationDispatchResult,
     onAccepted?: (run: AutomationRun) => void
@@ -310,7 +302,8 @@ export class AutomationService {
     generation: number
   ): Promise<AutomationRun> {
     return this.runInAutomationLane(automation.id, async () => {
-      const { requestAutomationDispatch } = await import('./dispatch/automation-dispatch-request')
+      const { requestAutomationDispatch, runAutomationRequestPrecheck } =
+        await import('./dispatch/automation-dispatch-request')
       return requestAutomationDispatch(
         {
           store: this.store,
@@ -323,7 +316,15 @@ export class AutomationService {
           resolveTarget: this.resolveTarget,
           ...(this.onRunRefused ? { onRunRefused: this.onRunRefused } : {}),
           onLaunchTimedOut: () => this.onRunNotLaunched?.(automation),
-          runPrecheck: (signal) => this.runPrecheck(automation.id, run.id, signal),
+          runPrecheck: (signal) =>
+            runAutomationRequestPrecheck(
+              this.store,
+              automation.id,
+              run.id,
+              this.resolveTarget,
+              signal,
+              this.botPrecheckHomeOf
+            ),
           markDispatchResult: (result) => this.markDispatchResult(result),
           watchRun: (dispatched) => this.completionWatcher?.watch(dispatched)
         },

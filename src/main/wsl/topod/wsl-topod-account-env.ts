@@ -14,6 +14,7 @@ import {
   wslTopodHostDistro,
   type WslTopodHostCapabilityVerdict
 } from './wsl-topod-host-environments'
+import { isPlainRecord } from '../../../shared/validation/plain-record'
 
 export type WslAccountTarget = { runtime: 'wsl'; wslDistro: string }
 
@@ -111,13 +112,9 @@ export async function prepareWslTopodAccountEnv(
   return checked.data
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
 function stringRecord(value: unknown): Record<string, string> {
   const record: Record<string, string> = {}
-  if (isRecord(value)) {
+  if (isPlainRecord(value)) {
     for (const [key, entry] of Object.entries(value)) {
       if (typeof entry === 'string') {
         record[key] = entry
@@ -184,8 +181,9 @@ export async function withWslTopodAccountEnv(
 ): Promise<WslTopodAccountEnvResult> {
   const { params } = call
   const distro = distroOf(call.environmentId)
-  const plan = distro && dependencies && isRecord(params) ? envPatchPlan(call.method, params) : null
-  if (!plan || !distro || !dependencies || !isRecord(params)) {
+  const plan =
+    distro && dependencies && isPlainRecord(params) ? envPatchPlan(call.method, params) : null
+  if (!plan || !distro || !dependencies || !isPlainRecord(params)) {
     return { ok: true, params }
   }
   if (plan.capability) {

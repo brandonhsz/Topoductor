@@ -4,7 +4,8 @@ import { isTopoSessionId } from '../../shared/agent-session/identity/topo-sessio
 import { canonicalTopoSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
 import { BOT_TOPO_CLI } from './bot-topo-cli-command'
 import { fenceQuotedText } from '../../shared/quoted-text-fence'
-import type { BotNeedsYouItem, BotTurnNote } from './bot-active-work'
+import type { BotNeedsYouItem } from './bot-active-work'
+import type { BotTurnNote } from './bot-idle-items-note'
 
 // From transcripts: 91% of the owner's replies come within 2 other turns of a question.
 export const UNANSWERED_QUESTION_NOTE_EVERY_TURNS = 5
@@ -78,5 +79,10 @@ export function botNeedsYouInChatNote(
       memo.delete(memo.keys().next().value ?? '')
     }
   }
-  return { text, given }
+  const unsay = (): void => {
+    if (memo.get(sessionId) === key) {
+      memo.delete(sessionId)
+    }
+  }
+  return { text, given, unsay }
 }

@@ -7,7 +7,9 @@ import {
   TOPOD_PROVIDER_EXEC_FILENAME,
   TOPOD_PROVIDER_EXEC_SLOT_FILE,
   TOPOD_TERMINAL_HOST_SLOT_FILE,
-  topodTargetShipsTerminalHost
+  TOPOD_WORKTREE_COW_CLONE_SLOT_FILE,
+  topodTargetShipsTerminalHost,
+  topodTargetShipsWorktreeCowClone
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 
 const require = createRequire(import.meta.url)
@@ -46,6 +48,11 @@ export function slotNeedsProviderExec(slot) {
 /** Non-compat Linux glibc slots ship the Rust PTY host alongside node-pty. */
 export function slotNeedsTerminalHost(slot) {
   return topodTargetShipsTerminalHost(slot) && !isCompatSlot(slot)
+}
+
+/** Non-compat Linux glibc slots ship the reflink helper that makes worktree creates cheap. */
+export function slotNeedsWorktreeCowClone(slot) {
+  return topodTargetShipsWorktreeCowClone(slot) && !isCompatSlot(slot)
 }
 
 export function isCompatSlot(slot) {
@@ -218,7 +225,8 @@ export function findSlotProblems(manifest, prebuildsDir, requiredSlots) {
     const required = [
       ...(isCompatSlot(slot) ? Object.keys(COMPAT_SLOT_ADDONS) : []),
       ...(slotNeedsProviderExec(slot) ? [TOPOD_PROVIDER_EXEC_SLOT_FILE] : []),
-      ...(slotNeedsTerminalHost(slot) ? [TOPOD_TERMINAL_HOST_SLOT_FILE] : [])
+      ...(slotNeedsTerminalHost(slot) ? [TOPOD_TERMINAL_HOST_SLOT_FILE] : []),
+      ...(slotNeedsWorktreeCowClone(slot) ? [TOPOD_WORKTREE_COW_CLONE_SLOT_FILE] : [])
     ]
     for (const file of required) {
       if (!Object.hasOwn(entry.files ?? {}, file)) {

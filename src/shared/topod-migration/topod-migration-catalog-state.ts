@@ -8,7 +8,7 @@ import type {
 } from './topod-migration-manifest'
 import { parseTopodMigrationSnapshotUploadStates } from './topod-migration-scrollback'
 import { parseTopodMigrationBlobUploadStates } from './topod-migration-blob-transfer'
-import { isRecord } from './topod-migration-manifest-fields'
+import { isPlainRecord } from '../validation/plain-record'
 
 export function parseTopodMigrationCatalogState(
   value: unknown,
@@ -118,7 +118,7 @@ function migrationIdentity(manifest: TopodMigrationCatalogReference) {
 }
 
 function requireRecord(value: unknown): Record<string, unknown> {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_catalog_state_invalid')
   }
   return value

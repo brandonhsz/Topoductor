@@ -104,7 +104,8 @@ export function reviewCopy(provider: HostedReviewProvider): {
       shortLabel: 'PR',
       reviewLabel: 'pull request',
       providerName: 'Gitea',
-      authInstruction: 'Set TOPO_GITEA_TOKEN and Gitea server URL in Settings > Integrations'
+      authInstruction:
+        'Enter your Gitea server URL in Settings > Integrations and set TOPO_GITEA_TOKEN'
     }
   }
   if (provider === 'bitbucket') {

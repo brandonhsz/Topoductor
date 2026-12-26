@@ -7,7 +7,7 @@ import type { GlobalSettings } from '../../../../shared/settings/global-settings
 import { getDefaultPersistedState } from '../../../../shared/topo-profiles/constants'
 import { normalizeDisabledTuiAgents } from '../../../../shared/agent-launch/catalog/tui-agent-selection'
 import { profileStateJsonMatchesAcceptance } from '../documents/profile-state-documents'
-import { isRecord, parseProfileStateRoot } from '../documents/profile-state-document-validation'
+import { parseProfileStateRoot } from '../documents/profile-state-document-validation'
 import {
   openProfileStateDatabase,
   openProfileStateDatabaseReadOnly
@@ -31,6 +31,7 @@ import {
   seedTelemetryOnlyProfileJson,
   TELEMETRY_ONLY_PROFILE_COHORT_SEEDS
 } from '../../loading-store/profile-loading/new-profile-cohort-seeds'
+import { isPlainRecord } from '../../../../shared/validation/plain-record'
 
 export type ProfileStateOfflineLocation = {
   dataFile: string
@@ -166,9 +167,9 @@ export function updateAgentHookSettingsInProfileState(
     const settings = {
       ...settingsDefaults,
       ...cohortSeeds,
-      ...(isRecord(persistedSettings) ? persistedSettings : {}),
+      ...(isPlainRecord(persistedSettings) ? persistedSettings : {}),
       ...agentHookMasterPatch(
-        isRecord(persistedSettings) ? persistedSettings.agentHookAdmission : undefined,
+        isPlainRecord(persistedSettings) ? persistedSettings.agentHookAdmission : undefined,
         enabled
       )
     }
@@ -212,7 +213,7 @@ function projectAgentHookSettings(
   settings: AgentHookSettingsUpdate['settings']
 ): AgentHookSettingsUpdate['settings'] {
   return {
-    agentCmdOverrides: isRecord(settings.agentCmdOverrides)
+    agentCmdOverrides: isPlainRecord(settings.agentCmdOverrides)
       ? Object.fromEntries(
           Object.entries(settings.agentCmdOverrides).filter(
             ([, value]) => typeof value === 'string'
@@ -263,7 +264,7 @@ function readAgentHookSettingsFromJson(dataFile: string): AgentHookSettings {
 }
 
 function readAgentHookSettingsFromSettingsValue(value: unknown): AgentHookSettings {
-  const settings = isRecord(value) ? value : {}
+  const settings = isPlainRecord(value) ? value : {}
   const admission = parseAgentHookAdmission(
     settings.agentHookAdmission,
     settings.agentStatusHooksEnabled !== false

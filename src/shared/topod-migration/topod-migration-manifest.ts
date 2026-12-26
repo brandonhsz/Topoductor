@@ -16,7 +16,7 @@ import type {
 } from './topod-migration-scrollback'
 import type { TopodMigrationBlobUploadState } from './topod-migration-blob-transfer'
 
-import { isRecord } from './topod-migration-manifest-fields'
+import { isPlainRecord } from '../validation/plain-record'
 
 /** The relay-era SSH source: on the wire it never carries `kind` (see topod-migration-source-kind). */
 export type TopodMigrationSshManifestSource = {
@@ -183,7 +183,7 @@ function canonicalizeJsonValue(value: unknown): unknown {
   if (Array.isArray(value)) {
     return value.map(canonicalizeJsonValue)
   }
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     return value
   }
   return Object.fromEntries(

@@ -19,10 +19,15 @@ export const TOPOD_TERMINAL_HOST_FILENAME = 'bin/topo-terminal-host'
 export const TOPOD_TERMINAL_HOST_SLOT_FILE = 'terminal-host/topo-terminal-host'
 export const topodTargetShipsTerminalHost = (target: string): boolean =>
   target.startsWith('linux-') && target.endsWith('-glibc')
+/** native/worktree-cow-clone: reflinks a new worktree; without it every create is a full checkout. */
+export const TOPOD_WORKTREE_COW_CLONE_FILENAME = 'bin/topo-worktree-cow-clone'
+export const TOPOD_WORKTREE_COW_CLONE_SLOT_FILE = 'worktree-cow-clone/topo-worktree-cow-clone'
+export const topodTargetShipsWorktreeCowClone = (target: string): boolean =>
+  target.startsWith('linux-') && target.endsWith('-glibc')
 
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export const isTopodExecutableArtifact = (filename: string): boolean =>
-  /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|topo-process-query|journal-file-lock|topo-terminal-host|topo-sidecar)$/.test(
+  /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|topo-process-query|journal-file-lock|topo-terminal-host|topo-sidecar|topo-worktree-cow-clone)$/.test(
     filename
   )
 
@@ -355,7 +360,8 @@ export function topodArtifactFilenames(
       ]
     : [
         TOPOD_PROVIDER_EXEC_FILENAME,
-        ...(topodTargetShipsTerminalHost(target) ? [TOPOD_TERMINAL_HOST_FILENAME] : [])
+        ...(topodTargetShipsTerminalHost(target) ? [TOPOD_TERMINAL_HOST_FILENAME] : []),
+        ...(topodTargetShipsWorktreeCowClone(target) ? [TOPOD_WORKTREE_COW_CLONE_FILENAME] : [])
       ]
   return [
     ...TOPOD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),
