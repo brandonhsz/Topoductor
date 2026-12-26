@@ -272,6 +272,7 @@ export function claudeStructuredLaunchPart(
       const deliveredNames = delivered.servers.map((server) => server.name)
       void forgetClaudeNeedsAuth(launchHome, deliveredNames)
     }
+    const botOptions = await claudeBotSessionOptions(basis, linked.projects, delivered, flags)
     return {
       launch: {
         pathToClaudeCodeExecutable: command,
@@ -283,10 +284,7 @@ export function claudeStructuredLaunchPart(
           ...permission,
           ...discovery,
           ...topoExtras.withTopoMcpPlugin(discovery.plugins, topoMcp),
-          ...topoExtras.withHarnessSystemPrompt(
-            await claudeBotSessionOptions(basis, linked.projects, delivered, flags),
-            harness.append
-          ),
+          ...topoExtras.withHarnessSystemPrompt(botOptions, harness.append),
           ...(promptSuggestions ? { promptSuggestions } : {}),
           extraArgs: {
             ...discovery.extraArgs,
