@@ -3,6 +3,8 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { relativePathInsideRoot } from '../../../../shared/file-access/cross-platform-path'
 import { APPIMAGE_NODE_RUNTIME_SEGMENTS } from '../../../../shared/desktop-distribution/appimage/appimage-node-runtime'
+import { TOPO_APP_RESOURCES_PATH_ENV } from '../../../../shared/runtime/desktop-bun-aot-runtime'
+import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
 import { openAppImageRuntimeIdentity } from '../../../updater/linux-package/appimage-runtime-identity'
 import {
   isAppImageExtractionComplete,
@@ -17,6 +19,8 @@ export type AppImageGenerationDaemonLaunch = {
   entryPath: string
   /** Mount-independent identity shared with own-mount daemons. */
   identityPath: string
+  /** Runs instead of the bundled Node, from outside the copy but with the copy's resources. */
+  jitRuntimePath?: string
 }
 
 export type AppImageGenerationFallback =
@@ -111,5 +115,17 @@ export function buildAppImageGenerationDaemonCommand(
   // Do not let the daemon or its terminals inherit paths into the window's FUSE mount.
   const childEnv = envWithoutAppImageRuntime(env)
   delete childEnv.ELECTRON_RUN_AS_NODE
+  if (launch.jitRuntimePath) {
+    const resourcesPath = join(launch.generationRoot, 'resources')
+    return {
+      command: launch.jitRuntimePath,
+      args: buildTopoInternalChildArgs('daemon-entry', scriptArgs),
+      env: {
+        ...childEnv,
+        [TOPO_APP_RESOURCES_PATH_ENV]: resourcesPath,
+        TOPO_TERMINAL_HOST_BIN: join(resourcesPath, 'bin', 'topo-terminal-host')
+      }
+    }
+  }
   return { command: launch.nodePath, args: [launch.entryPath, ...scriptArgs], env: childEnv }
 }

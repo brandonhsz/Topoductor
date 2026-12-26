@@ -4,6 +4,10 @@ export const CLAUDE_ENTRYPOINT_ENV = 'CLAUDE_CODE_ENTRYPOINT'
 const TOPO_CLAUDE_CHAT_ENTRYPOINT = 'topo'
 const CLAUDE_VSCODE_ENTRYPOINT = 'claude-vscode'
 
+export function isTopoClaudeChat(env: NodeJS.ProcessEnv): boolean {
+  return env[CLAUDE_ENTRYPOINT_ENV] === TOPO_CLAUDE_CHAT_ENTRYPOINT
+}
+
 export function buildWindowsClaudeVSCodeHookGuardLines(): string[] {
   return [`if "%${CLAUDE_ENTRYPOINT_ENV}%"=="${CLAUDE_VSCODE_ENTRYPOINT}" exit /b 0`]
 }

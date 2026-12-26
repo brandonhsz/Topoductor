@@ -28,10 +28,6 @@ import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { formatBotAsks, type BotAsksResult } from './bot-asks-format'
 import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
 
-export function formatBot(bot: Bot): string {
-  return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
-}
-
 export function callBots<TResult>(
   client: HandlerContext['client'],
   method: string,
@@ -221,4 +217,8 @@ export const BOT_HANDLERS: Record<string, CommandHandler> = {
           ].join('\n\n')
     })
   }
+}
+
+export function formatBot(bot: Bot): string {
+  return `${bot.name} (${bot.agent}${bot.paused ? ', paused' : ''})  id: ${bot.id}`
 }

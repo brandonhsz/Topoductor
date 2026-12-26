@@ -13,15 +13,15 @@ function parseOxlintOutput(stdout, label) {
 }
 
 /** Runs one Oxlint scan as JSON over explicit files and returns its diagnostics. */
-export function runOxlintScan(root, scan, files) {
+export function runOxlintScan(root, scan, files, cwd = root) {
   // Batches keep each argv under the OS limit (E2BIG) when a re-sync changes tens of thousands of files.
   const batches = batchPaths(files)
   if (batches.length > 1) {
-    return batches.flatMap((batch) => runOxlintScan(root, scan, batch))
+    return batches.flatMap((batch) => runOxlintScan(root, scan, batch, cwd))
   }
   const { command, prefixArgs } = resolveOxlintInvocation(root)
   const result = spawnSync(command, [...prefixArgs, ...scan.args, '--format', 'json', ...files], {
-    cwd: root,
+    cwd,
     encoding: 'utf8',
     maxBuffer: 128 * 1024 * 1024,
     windowsHide: true

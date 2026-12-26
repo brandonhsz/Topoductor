@@ -1,7 +1,6 @@
 // Shared-home locks need explicit operator confirmation: local silence cannot prove a remote holder exited.
 import { readdirSync, statSync } from 'node:fs'
 import { readdir } from 'node:fs/promises'
-import { createConnection } from 'node:net'
 import { hostname } from 'node:os'
 import { join } from 'node:path'
 import process from 'node:process'
@@ -14,15 +13,18 @@ import { parseTopodInstanceLockRecord, type TopodLockRecord } from './topod-inst
 import { readBoundedLockFile } from './topod-instance-lock-reclaim'
 import {
   currentTopodPeerMachine,
+  isSameBootForeignLinuxPidNamespace,
   topodLockHolderLocality,
   type TopodPeerMachine
 } from './topod-lock-holder-locality'
 import { TOPOD_LOCK_FRESH_MS, topodLockPeer, topodLockSelf } from './topod-lock-clone-machine'
 import {
-  sameBootForeignNamespaceRefusal,
+  foreignNamespaceRefusal,
   type TopodEndedNamespaceReclaimHooks
 } from './topod-lock-ended-pid-namespace'
 import { topodDataRootIsOnLocalDisk } from './topod-data-root-locality'
+import { topodLockHolderSocketIsDead } from './topod-lock-holder-socket'
+import { probeTopodEndpoint, type TopodEndpointProbe } from './topod-endpoint-probe'
 import { resolveUserDataPath } from '../host-runtime/topod-app-paths'
 import { readRuntimeMetadata } from '../../runtime/rpc/server/runtime-metadata'
 import {
@@ -40,11 +42,6 @@ import {
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 import { isFileMissing } from '../../../shared/errors/errno-code'
 import { errorMessage } from '../../../shared/errors/error-message'
-
-const ENDPOINT_PROBE_TIMEOUT_MS = 1_500
-
-/** Silent requires OS-confirmed absence of a listener; errors leave ownership unknown. */
-export type TopodEndpointProbe = 'answers' | 'silent' | 'unknown'
 
 export type TopodStaleLockReclaimHooks = TopodEndedNamespaceReclaimHooks & {
   now?: () => number
@@ -110,18 +107,24 @@ export async function reclaimStaleTopodInstanceLock(
   if ('refusal' in checked) {
     return result('refused', `${checked.refusal} Not reclaiming ${lockPath}.`)
   }
-  const { evidence } = checked
-  const found =
+  const { evidence, holderExited } = checked
+  const took =
     `${holder.role === 'desktop' ? 'The Topo desktop app' : 'topod'} pid ${evidence.pid} on ` +
-    `host ${evidence.host} took ${lockPath} ${evidence.ageMinutes} minutes ago, in boot ` +
-    `${evidence.bootId} (this machine is now in boot ${evidence.currentBootId}), and nothing ` +
-    'answers on this machine at its endpoints. The host name and boot checks cannot rule out ' +
-    'another machine with the same host name that shares this home.'
+    `host ${evidence.host} took ${lockPath} ${evidence.ageMinutes} minutes ago`
+  const found = holderExited
+    ? `${took}, in another PID namespace of this boot (such as a container since replaced). ` +
+      'The socket it served no longer has a listener, so it has stopped.'
+    : `${took}, in boot ${evidence.bootId} (this machine is now in boot ` +
+      `${evidence.currentBootId}), and nothing answers on this machine at its endpoints. The ` +
+      'host name and boot checks cannot rule out another machine with the same host name that ' +
+      'shares this home.'
   if (!options.yes) {
     return result(
       'eligible',
-      `${found}\nMake sure no other machine sharing this home runs Topo for this profile, then ` +
-        'run the same command again with --yes added.',
+      holderExited
+        ? `${found}\nTo clear the lock, run the same command again with --yes added.`
+        : `${found}\nMake sure no other machine sharing this home runs Topo for this profile, ` +
+            'then run the same command again with --yes added.',
       evidence
     )
   }
@@ -148,7 +151,7 @@ async function checkStaleLock(
   holder: TopodLockRecord,
   peerSelf: TopodPeerMachine,
   hooks: TopodStaleLockReclaimHooks
-): Promise<{ refusal: string } | { evidence: TopodStaleLockEvidence }> {
+): Promise<{ refusal: string } | { evidence: TopodStaleLockEvidence; holderExited: boolean }> {
   const bootId = peerSelf.bootId ?? null
   // Judge as a normal start does, so "a normal start reclaims it" stays true.
   const self = topodLockSelf(peerSelf, (hooks.now ?? Date.now)(), hooks.bootStartedAtMs?.())
@@ -169,15 +172,21 @@ async function checkStaleLock(
   if (!holder.host) {
     return { refusal: 'The lock does not record which host wrote it (an older topod wrote it).' }
   }
-  if (holder.host !== host) {
+  const probe = hooks.probeEndpoint ?? probeTopodEndpoint
+  const foreignNamespace = isSameBootForeignLinuxPidNamespace(peer, self, platform)
+  const holderExited =
+    foreignNamespace && (await topodLockHolderSocketIsDead(dataRoot, holder, probe))
+  // Another host name with this boot id is another container here, which the socket already judged.
+  if (holder.host !== host && !holderExited) {
     return { refusal: `The lock was written on host ${holder.host}, not this host (${host}).` }
   }
   if (!holder.bootId || !bootId) {
     return { refusal: 'The lock or this machine has no boot id to compare.' }
   }
-  const nsRefusal = sameBootForeignNamespaceRefusal(peer, self, dataRoot, dataRootLocal, hooks)
-  if (nsRefusal) {
-    return nsRefusal
+  if (foreignNamespace && !holderExited) {
+    return {
+      refusal: await foreignNamespaceRefusal(peer, self, dataRoot, dataRootLocal, hooks)
+    }
   }
   const now = (hooks.now ?? Date.now)()
   const writtenMs = Math.max(Date.parse(holder.acquiredAt), statOrNull(lockPath)?.mtimeMs ?? now)
@@ -188,7 +197,6 @@ async function checkStaleLock(
   if (!endpoints) {
     return { refusal: 'The runtime record in the data root cannot be read.' }
   }
-  const probe = hooks.probeEndpoint ?? probeTopodEndpoint
   for (const endpoint of endpoints) {
     const answer = await probe(endpoint)
     if (answer === 'answers') {
@@ -201,6 +209,7 @@ async function checkStaleLock(
     }
   }
   return {
+    holderExited,
     evidence: {
       pid: holder.pid,
       host: holder.host,
@@ -233,33 +242,6 @@ async function holderEndpoints(dataRoot: string, pid: number): Promise<string[] 
     return null
   }
   return [...endpoints]
-}
-
-export function probeTopodEndpoint(endpoint: string): Promise<TopodEndpointProbe> {
-  let target: { path: string } | { host: string; port: number }
-  try {
-    const url = /^wss?:\/\//u.test(endpoint) ? new URL(endpoint) : null
-    const defaultPort = url?.protocol === 'wss:' ? 443 : 80
-    // URL.hostname retains IPv6 brackets, which the socket API rejects.
-    target = url
-      ? { host: url.hostname.replace(/^\[|\]$/gu, ''), port: Number(url.port || defaultPort) }
-      : { path: endpoint }
-  } catch {
-    return Promise.resolve('unknown')
-  }
-  return new Promise((resolve) => {
-    const socket = createConnection(target)
-    const finish = (answer: TopodEndpointProbe): void => {
-      clearTimeout(timer)
-      socket.destroy()
-      resolve(answer)
-    }
-    const timer = setTimeout(() => finish('unknown'), ENDPOINT_PROBE_TIMEOUT_MS)
-    socket.once('connect', () => finish('answers'))
-    socket.once('error', (error: NodeJS.ErrnoException) =>
-      finish(error.code === 'ECONNREFUSED' || error.code === 'ENOENT' ? 'silent' : 'unknown')
-    )
-  })
 }
 
 function lockIsAbsent(path: string): boolean {

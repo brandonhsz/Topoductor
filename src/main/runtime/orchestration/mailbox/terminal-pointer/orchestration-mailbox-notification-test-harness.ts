@@ -114,7 +114,7 @@ class MailboxRuntime extends TopoRuntimeService {
     paneKey: string,
     opts: SleptPaneResume
   ): Promise<boolean> {
-    return this.resumeSleptPaneTerminal(worktreeId, paneKey, opts)
+    return this.sleptPaneResumer.resume(worktreeId, paneKey, opts)
   }
 
   protected override async startRestoredPaneTerminal(

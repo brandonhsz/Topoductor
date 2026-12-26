@@ -1,4 +1,4 @@
-/** R25: refuse WSL Add if a known paired server shares the distro topod's public E2EE key; otherwise one install gets two desktop owners. Other desktops and data dirs outside ~/.topo are unobservable; C4 admission still guards them. */
+/** Refuse WSL Add if a known paired server shares the distro topod's public E2EE key; otherwise one install gets two desktop owners. Other desktops and data dirs outside ~/.topo are unobservable; deploy admission still guards them. */
 import { errorMessage } from '../../../shared/errors/error-message'
 import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
 import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
@@ -47,7 +47,7 @@ export function findServerSharingWslTopod(
   )
 }
 
-/** R25's refusal for adding `distro`, or null when no paired server shares its topod. */
+/** The shared-server refusal for adding `distro`, or null when no paired server shares its topod. */
 export async function wslHostSshManagedRefusal(
   distro: string,
   userDataPath: string,

@@ -1,8 +1,15 @@
+import { outsideWslUserAct } from '../../../wsl/discovery/wsl-user-act-scope'
+import {
+  blockedWslDistroForPath,
+  wslStopTripwireForPath
+} from '../../../wsl/filesystem/wsl-unc-access-gate'
+import { readCheckoutRootState } from '../../../workspaces/removal/worktree-removal-gitdir-identity'
 import {
   FOLDER_WORKSPACE_INSTANCE_SEPARATOR,
   splitWorktreeId
 } from '../../../../shared/worktree/id'
 import {
+  type CheckoutRemovalGuard,
   removeTopoCreatedAntigravityTrustOffMain,
   removeTopoCreatedProjectTrustEntries
 } from '../../../codex/trust/project-trust/codex-project-trust-worker-client'
@@ -20,15 +27,42 @@ import {
  * Errors degrade to a warning: an unwritable config must not fail an accepted
  * removal, and the ownership record stays for a later pass.
  */
-export function dropTopoCreatedAgentTrustForRemovedWorktree(worktreeId: string): Promise<void> {
+export function dropTopoCreatedAgentTrustForRemovedWorktree(
+  worktreeId: string,
+  guard?: CheckoutRemovalGuard
+): Promise<void> {
   const worktreePath = splitWorktreeId(worktreeId)?.worktreePath
   if (!worktreePath || worktreePath.includes(FOLDER_WORKSPACE_INSTANCE_SEPARATOR)) {
     return Promise.resolve()
   }
   return Promise.all([
-    removeTopoCreatedAntigravityTrustOffMain(worktreePath),
-    removeTopoCreatedProjectTrustEntries(worktreePath).catch((error) => {
+    removeTopoCreatedAntigravityTrustOffMain(worktreePath, guard),
+    removeTopoCreatedProjectTrustEntries(worktreePath, guard).catch((error) => {
       console.warn('[codex-config] Failed to drop a Topo-created project trust entry:', error)
     })
   ]).then(() => undefined)
+}
+
+export function clearTrustIfPrimaryCheckoutGone(
+  worktreeId: string,
+  checkoutPath: string,
+  sameOwner: () => boolean
+): Promise<void> {
+  return outsideWslUserAct(async () => {
+    const startedAt = performance.now()
+    const check = wslStopTripwireForPath(checkoutPath)
+    if (!sameOwner() || (await blockedWslDistroForPath(checkoutPath, null, { leaseMs: 0 }))) {
+      return
+    }
+    check()
+    if (!sameOwner() || (await readCheckoutRootState(checkoutPath)).kind !== 'absent') {
+      return
+    }
+    await dropTopoCreatedAgentTrustForRemovedWorktree(worktreeId, {
+      checkoutPath,
+      startedAt,
+      check,
+      sameOwner
+    })
+  }).catch((cause) => console.warn('[worktree] Failed to clear removed checkout trust:', cause))
 }

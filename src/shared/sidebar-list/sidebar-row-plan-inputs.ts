@@ -55,4 +55,6 @@ export type SidebarRowPlanInputs = {
   filterRepoIds: readonly string[]
   /** A hidden project's rows reach the plan only under a folder workspace; they never make its section. */
   hiddenProjects?: HiddenProjects
+  /** The rows go under host sections, where every host lists its own groups. */
+  hostScoped?: boolean
 }

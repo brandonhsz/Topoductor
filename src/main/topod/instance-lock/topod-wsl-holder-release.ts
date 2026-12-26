@@ -1,5 +1,5 @@
 /**
- * Lets a WSL distro stop once its topod idle-stops with nothing left to keep (R40). The desktop's
+ * Lets a WSL distro stop once its topod idle-stops with nothing left to keep. The desktop's
  * holder keeps the distro up; it reads this request and ends after topod's pid exits.
  */
 import { rmSync } from 'node:fs'

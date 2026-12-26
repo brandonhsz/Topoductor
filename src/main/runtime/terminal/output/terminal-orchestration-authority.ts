@@ -1,6 +1,7 @@
 import type { TerminalIdentityReadContext } from '../query/terminal-identity-read-context'
 import type { AgentStatusOrchestrationContext } from '../../../../shared/agent-status/contracts/agent-status-types'
-import { TopoRuntimeWithVerifyOrchestrationCompatibilityCaller } from '../../orchestration/terminal-authority/verify-orchestration-compatibility-caller'
+import { TopoRuntimeWithSerializeHeadlessTerminalBuffer } from './headless-buffer-snapshot'
+import { orchestrationHostScopeOf } from '../../orchestration/terminal-authority/verify-orchestration-compatibility-caller'
 import type { OrchestrationCompatibilityTerminalAuthority } from '../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import { createHash } from 'node:crypto'
 import {
@@ -24,7 +25,7 @@ import { resolveStructuredWorkerAuthority } from '../../orchestration/terminal-a
 import { matchesProcessIncarnation } from '../../orchestration/terminal-authority/release/worker-terminal-process-liveness'
 import { claimIdleShellPrompt } from '../input/idle-shell-prompt-claim'
 
-export abstract class TopoRuntimeWithGetOrchestrationDispatchAuthority extends TopoRuntimeWithVerifyOrchestrationCompatibilityCaller {
+export abstract class TopoRuntimeWithGetOrchestrationDispatchAuthority extends TopoRuntimeWithSerializeHeadlessTerminalBuffer {
   getTerminalProcessIncarnation(
     handle: string,
     context?: TerminalIdentityReadContext
@@ -155,7 +156,7 @@ export abstract class TopoRuntimeWithGetOrchestrationDispatchAuthority extends T
     if (!pty?.connected) {
       return null
     }
-    const hostScope = this.getOrchestrationCompatibilityHostScope(pty)
+    const hostScope = orchestrationHostScopeOf(pty)
     if (!hostScope) {
       return null
     }
@@ -316,7 +317,7 @@ export abstract class TopoRuntimeWithGetOrchestrationDispatchAuthority extends T
       if (!matchesProcessIncarnation(ptyId, pty.incarnationId, processIncarnation)) {
         continue
       }
-      const hostScope = this.getOrchestrationCompatibilityHostScope(pty)
+      const hostScope = orchestrationHostScopeOf(pty)
       if (!hostScope || JSON.stringify(hostScope) !== serializedHostScope) {
         // A colon-ambiguous foreign-host decoy must not hide a later genuine same-scope match.
         continue

@@ -12,7 +12,7 @@ export const PushAgentStateSchema = z.enum(['needs-input', 'finished'])
 
 // APNs tokens are variable-length byte strings, including longer simulator tokens.
 const APNS_TOKEN_PATTERN = /^(?:[0-9a-fA-F]{2})+$/
-const FCM_TOKEN_PATTERN = /^[A-Za-z0-9_:.\-]{32,4096}$/
+const FCM_TOKEN_PATTERN = /^[A-Za-z0-9_:.-]{32,4096}$/
 // A web push subscription's P-256 public key (65 bytes) and auth secret (16 bytes), base64url-unpadded.
 const WEB_PUSH_P256DH_PATTERN = /^[A-Za-z0-9_-]{80,90}$/
 const WEB_PUSH_AUTH_PATTERN = /^[A-Za-z0-9_-]{18,26}$/

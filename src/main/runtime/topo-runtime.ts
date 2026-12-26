@@ -1,5 +1,5 @@
 import { setBrainLaunchAccess } from '../brain/brain-launch-instructions'
-import { announceAgentCliUpdatesFinished } from '../agent-cli-update/agent-cli-update-events'
+import { announceRuntimeHostEvents } from './construction/runtime-host-event-announcers'
 import type { AgentMessageSource } from '../../shared/agent-session/journal/agent-session-message-source'
 import { chatMailPlace } from '../external-conversations/external-conversation-links'
 import { loadBotSubsystems } from './construction/bot-subsystems-slot'
@@ -25,7 +25,7 @@ import type {
   AgentLaunchPaneAddress,
   AgentLaunchPaneVerdict
 } from '../../shared/agent-launch/contracts/agent-launch-pane-verdict'
-import { registerWorktreeChangeInvalidator } from '../ipc/worktrees/listing/worktree-change-invalidators'
+import { registerWorktreeChangeInvalidator } from '../workspaces/catalog/worktree-change-invalidators'
 import { onWorktreeCatalogHeadsPatched } from '../workspaces/catalog/repo-worktree-catalog-owner'
 import { peekOpenedAgentSessionRecordStore } from './agent-session/records/agent-session-record-store-slot'
 import { createAgentLaunchRecordWarmupGate } from './construction/agent-launch-record-warmup-gate'
@@ -210,7 +210,7 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
     publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
     watchManualAccountSwitches(this, this.store)
     this.wireActivityMarkChanges()
-    announceAgentCliUpdatesFinished((event) => this.emitClientEvent(event))
+    announceRuntimeHostEvents((event) => this.emitClientEvent(event), this)
     this.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(this)
     withBotHosts((bots) => {
       this.botSessions = bots.botSessionHooks(this)

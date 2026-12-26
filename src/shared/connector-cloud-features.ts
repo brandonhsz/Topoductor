@@ -110,8 +110,8 @@ export const CONNECTOR_SHARE_NAMES_FEATURE = 'shareNames'
  *  the cloud's contract keeps it. */
 export const CONNECTOR_SHARE_PHONES_FEATURE = 'shares.phones'
 
-/** Listed by this Topo, which keeps a reply outbox, and by a cloud that takes its `reply` events
- *  (design item 125). Its own constant, as the cloud's contract keeps it. */
+/** Listed by this Topo, which keeps a reply outbox, and by a cloud that takes its `reply` events.
+ *  Its own constant, as the cloud's contract keeps it. */
 export const CONNECTOR_REPLIES_OUTBOX_FEATURE = 'replies.outbox'
 
 /** The cloud shows a usage-limit pause this Topo will resume (turn-ended `resumes`) as paused. Its

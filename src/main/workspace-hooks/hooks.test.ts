@@ -173,12 +173,16 @@ describe('readHooksFileAsync', () => {
     await expect(readHooksFileAsync(repoDir)).resolves.toEqual({ exists: false, hooks: null })
   })
 
-  it('returns exists=true and hooks=null when topo.yaml is unreadable (non-ENOENT)', async () => {
+  it('identifies transient read failures so they can be retried sooner', async () => {
     const repoDir = makeTempRepo()
     // Directory at topo.yaml yields EISDIR, not ENOENT, on every platform.
     mkdirSync(join(repoDir, 'topo.yaml'))
 
-    await expect(readHooksFileAsync(repoDir)).resolves.toEqual({ exists: true, hooks: null })
+    await expect(readHooksFileAsync(repoDir)).resolves.toEqual({
+      exists: true,
+      hooks: null,
+      unreadable: true
+    })
   })
 
   it('returns exists=true and parsed hooks for a valid topo.yaml', async () => {

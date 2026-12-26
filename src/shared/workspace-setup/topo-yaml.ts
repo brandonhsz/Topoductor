@@ -191,8 +191,13 @@ function normalizeVmRecipes(value: unknown): VmRecipeParseResult {
 }
 
 export function parseTopoYaml(content: string): TopoHooks | null {
+  return parseTopoYamlFile(content) ?? null
+}
+
+// A parse failure can be a partially written file. A valid file without hooks can stay cached.
+export function parseTopoYamlFile(content: string): TopoHooks | null | undefined {
   if (!isTopoYamlTextWithinLimit(content)) {
-    return null
+    return undefined
   }
 
   let root: unknown
@@ -205,11 +210,11 @@ export function parseTopoYaml(content: string): TopoHooks | null {
       uniqueKeys: true
     })
     if (document.errors.length > 0 || !isTopoYamlConversionWithinLimit(document)) {
-      return null
+      return undefined
     }
     root = document.toJS({ maxAliasCount: MAX_TOPO_YAML_ALIAS_COUNT })
   } catch {
-    return null
+    return undefined
   }
 
   const record: TopoYamlTopLevel | null = asRecord(root)

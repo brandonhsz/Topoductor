@@ -202,7 +202,7 @@ export abstract class TopoRuntimeWithRefreshPtyWorktreeRecordsWithControllerInve
             : {})
         })
         if (restoresExactSurface && controllerIdentity) {
-          this.rememberRestoredOrchestrationAuthority(
+          this.orchestrationCallerVerifier.rememberRestored(
             pty,
             controllerIdentity.handle,
             controllerIdentity.incarnationId

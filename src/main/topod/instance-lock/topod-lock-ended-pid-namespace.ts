@@ -21,6 +21,9 @@
  * Anything this cannot read counts as "unknown" and keeps the lock.
  */
 import { readdirSync, readFileSync, readlinkSync, statSync } from 'node:fs'
+import { realpath } from 'node:fs/promises'
+import { homedir } from 'node:os'
+import { join } from 'node:path'
 import process from 'node:process'
 import {
   isWslGuestProcess,
@@ -189,37 +192,42 @@ export type TopodEndedNamespaceReclaimHooks = Pick<
   pidNamespaceView?: TopodEndedPidNamespaceHooks['pidNamespaceView']
 }
 
+/** The app's WSL connection serves only `~/.topo`, so no other data root's lock is reclaimed by it. */
+async function isAppManagedWslDataRoot(dataRoot: string): Promise<boolean> {
+  try {
+    return (await realpath(dataRoot)) === (await realpath(join(homedir(), '.topo')))
+  } catch {
+    return false
+  }
+}
+
 /**
- * The reclaim tool's verdict on a same-boot lock from another PID namespace. A lock the next
+ * Why the reclaim tool keeps a same-boot lock from another PID namespace. A lock the next
  * guard-launched WSL host topod would reclaim is reported as such, not as unverifiable. The tool never
  * runs as that topod, so it asks only whether this is a WSL guest; every other condition is the same.
  */
-export function sameBootForeignNamespaceRefusal(
+export async function foreignNamespaceRefusal(
   holder: TopodPeerMachine,
   self: TopodPeerMachine,
   dataRoot: string,
   dataRootIsOnLocalDisk: () => boolean,
   hooks: TopodEndedNamespaceReclaimHooks
-): { refusal: string } | null {
+): Promise<string> {
   const platform = hooks.platform ?? process.platform
   const ended = topodLockHolderPidNamespaceEnded(holder, self, dataRootIsOnLocalDisk, platform, {
     wslHostTopod: hooks.wslGuest ?? (() => isWslGuestProcess()),
     dataRootOnRootDevice: hooks.dataRootOnRootDevice ?? (() => pathIsOnRootDevice(dataRoot)),
     ...(hooks.pidNamespaceView ? { pidNamespaceView: hooks.pidNamespaceView } : {})
   })
-  if (ended) {
-    return {
-      refusal:
-        'Its PID namespace ended on this boot (the WSL distro restarted). Topo reclaims it when the ' +
-        'Topo app next connects to this distro as a WSL host. A hand-started `topo serve` or an SSH ' +
-        'connection into this distro does not; for those, connect once from the Topo app, or delete ' +
-        'the lock once you are sure nothing runs Topo for this profile.'
-    }
+  if (!ended) {
+    return 'The lock belongs to another Linux PID namespace on the same boot, so its holder cannot be verified from here.'
   }
-  return isSameBootForeignLinuxPidNamespace(holder, self, platform)
-    ? {
-        refusal:
-          'The lock belongs to another Linux PID namespace on the same boot, so its holder cannot be verified from here.'
-      }
-    : null
+  const restarted = 'Its PID namespace ended on this boot (the WSL distro restarted).'
+  return (await isAppManagedWslDataRoot(dataRoot))
+    ? `${restarted} Topo reclaims it when the Topo app next connects to this distro as a WSL host. ` +
+        'A hand-started `topo serve` or an SSH connection into this distro does not; for those, ' +
+        'connect once from the Topo app, or delete the lock once you are sure nothing runs Topo ' +
+        'for this profile.'
+    : `${restarted} The Topo app uses only ~/.topo in this distro, so connecting from it does not ` +
+        'clear this lock. Delete the lock once you are sure nothing runs Topo for this profile.'
 }

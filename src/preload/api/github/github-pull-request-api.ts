@@ -163,6 +163,7 @@ export type GithubPullRequestApi = {
   updatePRTitle: (args: {
     repoPath: string
     repoId?: string
+    repoOwnerExecutionHostId?: string
     prNumber: number
     title: string
     prRepo?: GitHubOwnerRepo | null

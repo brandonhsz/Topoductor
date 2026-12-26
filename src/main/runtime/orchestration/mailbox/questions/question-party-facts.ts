@@ -8,6 +8,7 @@ import {
   readAgentSessionRecordStore,
   resolveLineageRunningSession
 } from '../../addressing/session-lineage/structured-session-lineage'
+import { resolveStructuredWorkerIdentityForRoot } from '../../terminal-authority/structured-sessions/structured-worker-authority'
 import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
 import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../shared/agent-session/identity/topo-session-address-prefix'
 
@@ -56,21 +57,28 @@ export async function readQuestionPartyFacts(
       const live = reads.liveSession(root)
       running.set(party, (await reads.chatRunning(live)) === true)
       const ids = [...new Set([root, live])]
+      // Mail can name a structured worker by its own handle, which reaches the same chat.
+      const worker = resolveStructuredWorkerIdentityForRoot(root, db)
       const runs = ids.flatMap((id) =>
         isTopoSessionId(id)
           ? db
-              .runsBoundToCoordinator({ topoSessionId: id, paneKey: null, terminalHandle: null })
+              .runsBoundToCoordinator({
+                topoSessionId: id,
+                paneKey: worker?.paneKey ?? null,
+                terminalHandle: worker?.handle ?? null
+              })
               .map((run) => `run:${run.id}`)
           : []
       )
-      const all = [
+      const all = new Set([
+        ...(worker ? [worker.handle] : []),
         ...ids.map((id) => `${TOPO_SESSION_ADDRESS_PREFIX}${id}`),
         ...runs,
         ...openDispatchMailboxes(db, 'assignee_topo_session_id', ids)
-      ]
+      ])
       mailboxes.set(
         party,
-        all.filter((mailbox) => reads.chatReceiving(mailbox) === live)
+        [...all].filter((mailbox) => reads.chatReceiving(mailbox) === live)
       )
     } else if (party.startsWith('terminal:')) {
       const handle = party.slice('terminal:'.length)

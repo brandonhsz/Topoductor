@@ -20,6 +20,7 @@ import {
 } from '@/runtime/window-ownership/window-ownership-routed-listeners'
 import { emitBotsChangedWindowEvent } from '@/lib/bots-changed-window-event'
 import { emitPeerMailReturnedWindowEvent } from '@/lib/peer-mail-returned-window-event'
+import { emitCodexHistorySizeChangedWindowEvent } from '@/lib/codex-history-size-changed-window-event'
 import { emitMcpServersChangedWindowEvent } from '@/lib/mcp-servers-changed-window-event'
 import { installBotHostListing } from '@/lib/bot-host-listing'
 import { showBotWorkerToast } from '@/components/bots/bot-worker-toasts'
@@ -143,6 +144,11 @@ export function installAppLifetimeIpcEvents(): () => void {
       unsubs.push(stop)
     }
   }
+  unsubs.push(
+    window.api.workspaceCleanup.onCodexHistorySizeChanged(() =>
+      emitCodexHistorySizeChangedWindowEvent(LOCAL_EXECUTION_HOST_ID)
+    )
+  )
 
   const worktreeRuntime = createWorktreeEventRuntime(unsubs, isRuntimeEnvironmentActive)
   const statusApi = window.api.runtimeEnvironments

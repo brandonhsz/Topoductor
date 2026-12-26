@@ -5,7 +5,7 @@ import {
   structuredAgentSessionOptionPicks,
   type StructuredAgentSessionOptionState
 } from '../../../../../../../shared/agent-session/options/structured-agent-session-options'
-import { enqueueSessionOptionSettingsWrite } from '../native-chat-session-option-settings-write'
+import { enqueueSessionOptionSettingsWrite } from '../../../../../lib/agent-session/options/native-chat-session-option-settings-write'
 
 export function useRememberSessionOptionPicks(target: RuntimeClientTarget, agent: AgentType) {
   return useCallback(

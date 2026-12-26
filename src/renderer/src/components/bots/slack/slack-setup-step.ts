@@ -8,6 +8,7 @@ import {
   slackTopoWorkspace,
   slackSetupTeamIds,
   type SlackAddingStep,
+  type SlackAdminPress,
   type SlackAdminStep,
   type SlackTopoStep
 } from '../../../../../shared/bots/slack-topo-setup'
@@ -98,8 +99,7 @@ export type SlackSetUpOptions = {
   unasked?: true
   /** The waiting step whose Continue in Slack was pressed: a paired computer's opens at once too. */
   topo?: SlackTopoStep
-  /** Has Slack ask the admin. */
-  ask?: true
+  press?: SlackAdminPress
 }
 
 export async function initialSlackSetupStep(

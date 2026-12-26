@@ -1,4 +1,4 @@
-/** R39: names this Topo installation to a WSL host's server, so desktops sharing one server tell apart. */
+/** Names this Topo installation to a WSL host's server, so desktops sharing one server tell apart. */
 import { createHash } from 'node:crypto'
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 

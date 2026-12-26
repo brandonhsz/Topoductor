@@ -142,11 +142,6 @@ function resolveSelectedHostState(
   )
 }
 
-export type AutomationListHostGroupEmptyStateInput = Omit<
-  AutomationListEmptyStateInput,
-  'resolution'
-> & { entry: AutomationHostCatalogEntry }
-
 export function resolveAutomationListEmptyState(
   input: AutomationListEmptyStateInput,
   t: Translate = translate
@@ -224,3 +219,8 @@ function groupHostStatus(entry: AutomationHostCatalogEntry): AutomationHostFilte
   }
   return entry.authorityHealth === 'unavailable' ? 'unavailable' : 'ready'
 }
+
+export type AutomationListHostGroupEmptyStateInput = Omit<
+  AutomationListEmptyStateInput,
+  'resolution'
+> & { entry: AutomationHostCatalogEntry }
