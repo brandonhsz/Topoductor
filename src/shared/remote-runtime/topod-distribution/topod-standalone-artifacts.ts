@@ -3,7 +3,7 @@
 
 /** Native executable binaries across POSIX and Windows (`.exe`) for format/arch verification. */
 export function isTopodNativeBinaryArtifact(filename: string): boolean {
-  return /(?:^|\/)(?:(?:topod|rg|spawn-helper|topo-provider-exec|topo-process-query|journal-file-lock|topo-terminal-host|topo-sidecar)|(?:topod|rg|topo|topo-terminal-host|topo-sidecar|journal-file-lock)\.exe)$/.test(
+  return /(?:^|\/)(?:(?:topod|rg|spawn-helper|topo-provider-exec|topo-process-query|journal-file-lock|topo-terminal-host|topo-sidecar|topo-worktree-cow-clone)|(?:topod|rg|topo|topo-terminal-host|topo-sidecar|journal-file-lock)\.exe)$/.test(
     filename
   )
 }
@@ -91,6 +91,9 @@ export function topodStandaloneTargetNativeArtifacts(target: string): string[] {
     )
   } else {
     files.push('bin/topo-provider-exec')
+    if (target.startsWith('linux-') && target.endsWith('-glibc')) {
+      files.push('bin/topo-worktree-cow-clone')
+    }
     if (target.startsWith('darwin-')) {
       files.push('bin/topo-process-query', 'topod.libsqlite3.dylib')
     }

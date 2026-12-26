@@ -12,7 +12,7 @@ import {
   type DeviceApprovalRefusal,
   type DeviceApprovalRequest
 } from '../../../../../shared/remote-runtime/pairing/device-approval-contract'
-import { isRecord } from '../../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../../../../shared/validation/plain-record'
 import type { DeviceEntry } from './device-entry'
 
 /** Approved rows carry no approval at all; only waiting and refused ones do. */

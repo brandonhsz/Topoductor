@@ -5,7 +5,7 @@ import { automationWontFire } from '../automations/details/automation-wont-fire'
 import type { BotAutomationCardRow } from './bot-automation-card'
 import { paused, wontFireState } from './bot-automation-row-controls'
 import type { BotRowState } from './BotPanelRow'
-import { useTopoCloudSignedOut } from './topo-cloud-signed-out'
+import { useTopoCloudSignedOut } from './connectors/topo-cloud-signed-out'
 
 export type NormalAutomationCardRow = Extract<BotAutomationCardRow, { kind: 'automation' }>
 /** The bot visit, Activity authority and row a Pause/Resume save was asked from. */

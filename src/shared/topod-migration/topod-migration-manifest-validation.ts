@@ -17,7 +17,6 @@ import {
   assertUniqueIds,
   boundedArray,
   boundedStringArray,
-  isRecord,
   requiredDate,
   requiredFiniteNumber,
   requiredString
@@ -26,6 +25,7 @@ import {
   assertTopodMigrationDormantStateReferences,
   parseTopodMigrationDormantState
 } from './topod-migration-dormant-state-validation'
+import { isPlainRecord } from '../validation/plain-record'
 
 export { MAX_TOPOD_MIGRATION_FOLDER_WORKSPACES, MAX_TOPOD_MIGRATION_REPOSITORIES }
 export const TOPOD_MIGRATION_MANIFEST_VERSION = 1 as const
@@ -35,7 +35,7 @@ export const MAX_TOPOD_MIGRATION_PROJECT_GROUPS = 4_096
 export const MAX_TOPOD_MIGRATION_IMPORT_RECEIPTS = 64
 
 export function parseTopodMigrationManifest(value: unknown): TopodMigrationManifest {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_manifest_invalid')
   }
   if (value.version !== TOPOD_MIGRATION_MANIFEST_VERSION) {
@@ -104,7 +104,7 @@ export function normalizeTopodMigrationImportReceipts(
 
 /** Without the manifest's size bound: commit also checks a payload rebuilt with blob-borne rows. */
 export function parseTopodMigrationCatalogPayload(value: unknown): TopodMigrationCatalogPayload {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_manifest_payload_invalid')
   }
   const repositories = boundedArray(
@@ -148,7 +148,7 @@ export function parseTopodMigrationCatalogPayload(value: unknown): TopodMigratio
 }
 
 function parseSource(value: unknown): TopodMigrationManifestSource {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_manifest_source_invalid')
   }
   if (value.kind === 'local-wsl') {
@@ -180,7 +180,7 @@ function parseRepository(value: unknown): Repo {
 // SAFETY: checks the fields import reads and throws the specific error; the rest pass through as
 // the client's own load normalized them.
 function isMigratedRepository(value: unknown): value is Repo {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_manifest_repository_invalid')
   }
   requiredString(value.id, 'repository.id')
@@ -205,7 +205,7 @@ function parseProjectGroup(value: unknown): ProjectGroup {
 // SAFETY: checks the fields import reads and throws the specific error; the rest pass through as
 // the client's own load normalized them.
 function isMigratedProjectGroup(value: unknown): value is ProjectGroup {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_manifest_project_group_invalid')
   }
   requiredString(value.id, 'projectGroup.id')
@@ -242,7 +242,7 @@ function parseFolderWorkspace(value: unknown): FolderWorkspace {
 // SAFETY: checks the fields import reads and throws the specific error; the rest pass through as
 // the client's own load normalized them.
 function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
-  if (!isRecord(value)) {
+  if (!isPlainRecord(value)) {
     throw new Error('topod_migration_manifest_folder_workspace_invalid')
   }
   requiredString(value.id, 'folderWorkspace.id')
@@ -262,7 +262,7 @@ function isMigratedFolderWorkspace(value: unknown): value is FolderWorkspace {
 }
 
 function parseReceipt(value: unknown): TopodMigrationImportReceipt {
-  if (!isRecord(value) || value.version !== TOPOD_MIGRATION_MANIFEST_VERSION) {
+  if (!isPlainRecord(value) || value.version !== TOPOD_MIGRATION_MANIFEST_VERSION) {
     throw new Error('topod_migration_receipt_invalid')
   }
   const manifestSha256 = requiredString(value.manifestSha256, 'receipt.manifestSha256')

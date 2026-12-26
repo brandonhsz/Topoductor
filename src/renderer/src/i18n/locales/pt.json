@@ -121,8 +121,8 @@
         "stackRegistrationFailed": "O pull request foi criado, mas o GitHub não conseguiu adicioná-lo à pilha. Tente novamente para concluir o registro na pilha."
       },
       "baseHeadTitleRequired": "a branch base, a branch head e o título são obrigatórios.",
-      "authRequiredGitea": "O Gitea não está autenticado. Próximo passo: defina ORCA_GITEA_TOKEN e a URL do seu servidor Gitea em Configurações > Integrações (ou ORCA_GITEA_API_BASE_URL) neste ambiente.",
-      "signInHintGitea": "Defina ORCA_GITEA_TOKEN e a URL do seu servidor Gitea em Configurações > Integrações",
+      "authRequiredGitea": "O Gitea não está autenticado. Próximo passo: defina TOPO_GITEA_TOKEN neste ambiente (no macOS e no Linux, no perfil do seu shell) e reinicie o Topo. Em Configurações > Integrações, informe apenas a URL do seu servidor Gitea (ou defina TOPO_GITEA_API_BASE_URL).",
+      "signInHintGitea": "Defina TOPO_GITEA_TOKEN neste ambiente e a URL do seu servidor Gitea em Configurações > Integrações",
       "baseAndTitleRequired": "a branch base e o título são obrigatórios."
     },
     "actionSaveFailed": "Não foi possível salvar esta ação. Tente salvá-la novamente em Configurações.",
@@ -5909,6 +5909,7 @@
           "museApiKeySignIn": "O uso do Muse está indisponível. O Muse está conectado com uma chave de API, não com uma assinatura.",
           "museNoAllowance": "O uso do Muse está indisponível. Esta conta não tem franquia de assinatura do Muse.",
           "museAllowanceNotReported": "O uso do Muse está indisponível. O Muse não informou uma franquia de assinatura.",
+          "museUsageNotReported": "O Muse ainda não informou o uso nesta janela. Ele aparecerá depois que você usar o Muse novamente.",
           "opencodeGoFailedStatus": "Falha na solicitação de uso do OpenCode Go ({{status}})",
           "opencodeGoFailedNetwork": "Falha na solicitação de uso do OpenCode Go (erro de rede)",
           "opencodeGoFailedErrorName": "Falha na solicitação de uso do OpenCode Go ({{errorName}})",
@@ -5933,6 +5934,7 @@
           "antigravityNoQuotaReported": "O uso do Antigravity não está disponível. O Antigravity CLI não informou nenhuma cota.",
           "antigravityNoQuotaReportedExit": "O uso do Antigravity não está disponível. O Antigravity CLI não informou nenhuma cota (código de saída {{code}}).",
           "antigravitySignedOut": "O uso do Antigravity não está disponível. Entre com `agy` para informar a cota desta conta.",
+          "antigravityAccountUnconfirmed": "O uso do Antigravity não está disponível. O Topo não conseguiu confirmar a qual conta ele pertence. Atualize o uso para tentar novamente.",
           "antigravityRefreshCancelled": "A atualização de uso do Antigravity foi cancelada.",
           "antigravityCliTooOld": "O uso do Antigravity requer o agy {{minVersion}} ou mais recente (versão encontrada: {{detectedVersion}}). Atualize a agy CLI para mostrar a cota na barra de status.",
           "antigravityCliVersionUnreadable": "O uso do Antigravity não está disponível porque não foi possível ler a versão da agy CLI. Atualize o agy para {{minVersion}} ou mais recente.",
@@ -6587,6 +6589,11 @@
                 "message": "O uso do Codex será atualizado na próxima vez que ele for executado."
               }
             },
+            "muse": {
+              "notReported": {
+                "label": "Ainda sem uso nesta janela"
+              }
+            },
             "justNow": "agora mesmo",
             "minutesAgo": "há {{minutes}} min",
             "hoursAgo": "há {{hours}} h",
@@ -6641,6 +6648,7 @@
             "detailed": "Detalhado",
             "compact": "Compacto",
             "notChecked": "Ainda sem dados de uso",
+            "earlierReading": "Leitura anterior de {{time}}",
             "modelWeeklyLimit": "Limite semanal do {{model}}: {{usage}}",
             "resetsIn": "Redefinição em {{duration}}",
             "resetsNow": "Redefinição agora",
@@ -14362,7 +14370,7 @@
             "resumeInNewNativeChat": "Retomar em novo chat",
             "resumeInNewCli": "Retomar em novo terminal",
             "resumeInNewCliTooltipFork": "Inicie uma nova sessão de agente no terminal com uma cópia desta conversa.",
-            "resumeInNewCliTooltipChat": "Este chat permanece inalterado."
+            "resumeInNewCliTooltipChat": "Este chat mantém a própria sessão e o trabalho em andamento."
           },
           "AiVaultPanelControls": {
             "scanningSessions": "Escaneando sessões",
@@ -24355,7 +24363,7 @@
         "permissionAgentSettingsUsedHint": "Usa suas configurações de permissão do {{agent}}.",
         "permissionAgentSettingsUnnamedHint": "Usa suas configurações de permissão do {{agent}}. O Topo não consegue exibir este modo.",
         "permissionFromAgentSettings": "{{mode}}, conforme as configurações do {{agent}}",
-        "permissionFullAccessDescription": "Nunca pede aprovação antes de edições ou comandos",
+        "permissionFullAccessDescription": "Nunca pede aprovação; nos chats, nem para suas regras ask e hooks",
         "permissionFullAccessCodexDescription": "Nunca pede aprovação; pode editar qualquer arquivo e usar a rede",
         "permissionFullAccessSharedDescription": "Nunca pede aprovação antes de edições ou comandos",
         "pasteFailed": "Falha ao colar.",
@@ -26627,6 +26635,7 @@
     "tab": {
       "bar": {
         "SortableTabContextMenu": {
+          "openTerminalCopy": "Abrir uma cópia no terminal",
           "switchToTerminalView": "Continuar no terminal",
           "switchToChatView": "Continuar no chat",
           "allowAutoClose": "Permitir fechamento automático",
@@ -27079,7 +27088,7 @@
         "claudeArtifactToolSearchPublish": "publicar",
         "claudeArtifactToolSearchTokens": "tokens",
         "claudeArtifactToolTitle": "Artefatos do Claude",
-        "continueInTerminalButtonTitle": "Mostrar o botão “Continuar no terminal”",
+        "continueInTerminalButtonTitle": "Mostrar o botão “Abrir uma cópia no terminal”",
         "continueInTerminalButtonSearchCli": "CLI",
         "backgroundCompactionToggleLabel": "Ativar ou desativar a compactação em segundo plano",
         "backgroundCompactionTitle": "Compactação em segundo plano",
@@ -35934,7 +35943,6 @@
     "updateAllCount_one": "Atualizar tudo ({{count}})",
     "updateAllCount_many": "Atualizar tudo ({{count}})",
     "updateAllCount_other": "Atualizar tudo ({{count}})",
-    "updateFailedFallback": "Falha na atualização.",
     "updateAvailable": "Atualização disponível"
   },
   "backgroundWorkerPaused": {

@@ -1,4 +1,4 @@
-import { isRecord } from '../../agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../validation/plain-record'
 export type AutomationStepTemplateValue = {
   output: string
   /** Present when the step declared `returns`; paths like `.output.field` read into it. */

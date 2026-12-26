@@ -4304,6 +4304,7 @@
           "museApiKeySignIn": "L'utilisation de Muse est indisponible. Muse est connecté avec une clé API, pas avec un abonnement.",
           "museNoAllowance": "L'utilisation de Muse est indisponible. Ce compte ne dispose d'aucun quota d'abonnement Muse.",
           "museAllowanceNotReported": "L'utilisation de Muse est indisponible. Muse n'a signalé aucun quota d'abonnement.",
+          "museUsageNotReported": "Muse n'a pas encore signalé d'utilisation dans cette fenêtre. Elle s'affichera après votre prochaine utilisation de Muse.",
           "opencodeGoFailedStatus": "Échec de la requête d'utilisation OpenCode Go ({{status}})",
           "opencodeGoFailedNetwork": "Échec de la requête d'utilisation OpenCode Go (erreur réseau)",
           "opencodeGoFailedErrorName": "Échec de la requête d'utilisation OpenCode Go ({{errorName}})",
@@ -4328,6 +4329,7 @@
           "antigravityNoQuotaReported": "L'utilisation d'Antigravity n'est pas disponible. Antigravity CLI n'a signalé aucun quota.",
           "antigravityNoQuotaReportedExit": "L'utilisation d'Antigravity n'est pas disponible. Antigravity CLI n'a signalé aucun quota (code de sortie {{code}}).",
           "antigravitySignedOut": "L'utilisation d'Antigravity n'est pas disponible. Connectez-vous avec `agy` pour consulter le quota de ce compte.",
+          "antigravityAccountUnconfirmed": "L'utilisation d'Antigravity n'est pas disponible. Topo n'a pas pu confirmer à quel compte elle appartient. Actualisez l'utilisation pour réessayer.",
           "antigravityRefreshCancelled": "L'actualisation de l'utilisation d'Antigravity a été annulée.",
           "antigravityCliTooOld": "L’utilisation d’Antigravity nécessite agy {{minVersion}} ou une version ultérieure (version détectée : {{detectedVersion}}). Mettez à jour agy CLI pour afficher le quota dans la barre d’état.",
           "antigravityCliVersionUnreadable": "L’utilisation d’Antigravity n’est pas disponible, car la version d’agy CLI n’a pas pu être lue. Mettez à jour agy vers la version {{minVersion}} ou ultérieure.",
@@ -7382,6 +7384,11 @@
                 "message": "L'utilisation de Codex se met à jour la prochaine fois que Codex s'exécute."
               }
             },
+            "muse": {
+              "notReported": {
+                "label": "Pas encore d'utilisation dans cette fenêtre"
+              }
+            },
             "remoteOwnerNotConfigured": "Non configuré",
             "remoteOwnerSignInSavedHere": "Sa connexion est enregistrée uniquement sur cet ordinateur.",
             "claudeNoUsageFromHost": "Aucun usage depuis {{server}}",
@@ -7456,6 +7463,7 @@
             "detailed": "Détaillé",
             "compact": "Compact",
             "notChecked": "Pas encore de données d'utilisation",
+            "earlierReading": "Relevé antérieur du {{time}}",
             "modelWeeklyLimit": "Limite hebdomadaire {{model}} : {{usage}}",
             "resetsIn": "Réinitialisation dans {{duration}}",
             "resetsNow": "Réinitialisation maintenant",
@@ -17992,7 +18000,7 @@
             "resumeInNewNativeChat": "Reprendre dans un nouveau chat",
             "resumeInNewCli": "Reprendre dans un nouveau terminal",
             "resumeInNewCliTooltipFork": "Démarre une nouvelle session de l’agent de terminal avec une copie de cette conversation.",
-            "resumeInNewCliTooltipChat": "Ce chat reste inchangé."
+            "resumeInNewCliTooltipChat": "Ce chat conserve sa propre session et le travail en cours."
           },
           "AiVaultSessionDeleteDialog": {
             "description": "« {{value0}} » sera supprimée. Une fois supprimée, elle ne pourra plus être reprise depuis la ligne de commande de {{value1}} non plus.",
@@ -23087,7 +23095,7 @@
         "permissionAgentSettingsUsedHint": "Utilise vos paramètres d’autorisation de {{agent}}.",
         "permissionAgentSettingsUnnamedHint": "Utilise vos paramètres d’autorisation de {{agent}}. Topo ne peut pas afficher ce mode.",
         "permissionFromAgentSettings": "{{mode}}, d’après les paramètres de {{agent}}",
-        "permissionFullAccessDescription": "Ne demande jamais avant les modifications ou les commandes",
+        "permissionFullAccessDescription": "Ne demande jamais ; dans les chats, pas même pour vos règles ask et vos hooks",
         "permissionFullAccessCodexDescription": "Ne demande jamais ; peut modifier n’importe quel fichier et utiliser le réseau",
         "permissionFullAccessSharedDescription": "Ne demande jamais avant les modifications ou les commandes",
         "pasteFailed": "Échec du collage.",
@@ -25199,6 +25207,7 @@
     "tab": {
       "bar": {
         "SortableTabContextMenu": {
+          "openTerminalCopy": "Ouvrir une copie dans le terminal",
           "switchToTerminalView": "Continuer dans le terminal",
           "switchToChatView": "Continuer dans le chat",
           "allowAutoClose": "Autoriser la fermeture automatique",
@@ -25772,7 +25781,7 @@
         "claudeArtifactToolSearchPublish": "publier",
         "claudeArtifactToolSearchTokens": "jetons",
         "claudeArtifactToolTitle": "Claude Artifacts",
-        "continueInTerminalButtonTitle": "Afficher le bouton « Continuer dans le terminal »",
+        "continueInTerminalButtonTitle": "Afficher le bouton « Ouvrir une copie dans le terminal »",
         "continueInTerminalButtonSearchCli": "CLI",
         "backgroundCompactionToggleLabel": "Activer ou désactiver la compaction en arrière-plan",
         "backgroundCompactionTitle": "Compaction en arrière-plan",
@@ -27734,8 +27743,8 @@
         "stackRegistrationFailed": "La pull request a été créée, mais GitHub n'a pas pu l'ajouter à la stack. Réessayez pour terminer l'enregistrement dans la stack."
       },
       "baseHeadTitleRequired": "la branche de base, la branche source et le titre sont requis.",
-      "authRequiredGitea": "Gitea n’est pas authentifié. Étape suivante : définissez ORCA_GITEA_TOKEN et l’URL de votre serveur Gitea dans Paramètres > Intégrations (ou ORCA_GITEA_API_BASE_URL) dans cet environnement.",
-      "signInHintGitea": "Définissez ORCA_GITEA_TOKEN et l’URL de votre serveur Gitea dans Paramètres > Intégrations",
+      "authRequiredGitea": "Gitea n’est pas authentifié. Étape suivante : définissez TOPO_GITEA_TOKEN dans cet environnement (sous macOS et Linux, dans le profil de votre shell) et redémarrez Topo. Dans Paramètres > Intégrations, saisissez uniquement l’URL de votre serveur Gitea (ou définissez TOPO_GITEA_API_BASE_URL).",
+      "signInHintGitea": "Définissez TOPO_GITEA_TOKEN dans cet environnement et l’URL de votre serveur Gitea dans Paramètres > Intégrations",
       "baseAndTitleRequired": "la branche de base et le titre sont obligatoires."
     },
     "thinking": {
@@ -35924,7 +35933,6 @@
     "updateAllCount_one": "Tout mettre à jour ({{count}})",
     "updateAllCount_many": "Tout mettre à jour ({{count}})",
     "updateAllCount_other": "Tout mettre à jour ({{count}})",
-    "updateFailedFallback": "Échec de la mise à jour.",
     "updateAvailable": "Mise à jour disponible"
   },
   "backgroundWorkerPaused": {

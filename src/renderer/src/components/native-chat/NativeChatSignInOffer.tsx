@@ -25,10 +25,16 @@ import {
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execution-host'
-import { TopoCloudSignInLine } from '../bots/topo-cloud-sign-in'
-import { readTopoCloudSignedOut, useTopoCloudNeedsSignIn } from '../bots/topo-cloud-signed-out'
+import { TopoCloudSignInLine } from '../bots/connectors/topo-cloud-sign-in'
+import {
+  readTopoCloudSignedOut,
+  useTopoCloudNeedsSignIn
+} from '../bots/connectors/topo-cloud-signed-out'
 import type { TopoProfileAuthStatus } from '../../../../shared/topo-profiles/topo-profiles'
-import { BotConnectorsHostNotice, useServerNoticeState } from '../bots/BotConnectorsHostNotice'
+import {
+  BotConnectorsHostNotice,
+  useServerNoticeState
+} from '../bots/connectors/BotConnectorsHostNotice'
 import { useBotHostLabel } from '../bots/use-bot-host-label'
 import { useNativeChatOffer } from './NativeChatOfferActions'
 

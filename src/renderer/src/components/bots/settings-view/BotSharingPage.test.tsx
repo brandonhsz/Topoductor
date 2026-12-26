@@ -27,9 +27,9 @@ vi.mock('@/lib/bot-host-topo-account', () => ({
 vi.mock('@/runtime/hosts/shared-bot-hosts/shared-bot-host-catalog', () => ({
   useTeamSharingOffered: () => true
 }))
-vi.mock('../bot-connector-entries', () => ({ useBotConnectorEntries: () => [] }))
+vi.mock('../connectors/bot-connector-entries', () => ({ useBotConnectorEntries: () => [] }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => null }))
-vi.mock('../topo-cloud-signed-out', () => ({ useTopoCloudSignedOut: () => false }))
+vi.mock('../connectors/topo-cloud-signed-out', () => ({ useTopoCloudSignedOut: () => false }))
 const linkRead = vi.hoisted(() => {
   const read: { current: LinkRead } = { current: { kind: 'read', link: null } }
   return read

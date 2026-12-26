@@ -47,6 +47,8 @@ import {
   TOPOD_PROVIDER_EXEC_SLOT_FILE,
   TOPOD_TERMINAL_HOST_FILENAME,
   TOPOD_TERMINAL_HOST_SLOT_FILE,
+  TOPOD_WORKTREE_COW_CLONE_FILENAME,
+  TOPOD_WORKTREE_COW_CLONE_SLOT_FILE,
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION_FILENAME,
   topodNodePtySlotFiles,
@@ -60,7 +62,8 @@ import {
 import {
   findSlotProblems,
   readManifest,
-  slotNeedsTerminalHost
+  slotNeedsTerminalHost,
+  slotNeedsWorktreeCowClone
 } from '../prebuilds/topod-prebuild-slot-contents.mjs'
 import {
   agentBrowserDependencyBinaryPath,
@@ -151,7 +154,8 @@ function stagePrebuildSlot(target) {
   const expected = topodNodePtySlotFiles(target).sort()
   const providerExec = targetIsWindows ? [] : [TOPOD_PROVIDER_EXEC_SLOT_FILE]
   const terminalHost = slotNeedsTerminalHost(target) ? [TOPOD_TERMINAL_HOST_SLOT_FILE] : []
-  const expectedAll = [...expected, ...providerExec, ...terminalHost].sort()
+  const cowClone = slotNeedsWorktreeCowClone(target) ? [TOPOD_WORKTREE_COW_CLONE_SLOT_FILE] : []
+  const expectedAll = [...expected, ...providerExec, ...terminalHost, ...cowClone].sort()
   if (slotFiles.join('\0') !== expectedAll.join('\0')) {
     throw new Error(
       `[build-topod] ${target} prebuild ships ${slotFiles.join(', ')}; topod-artifacts.ts expects ${expectedAll.join(', ')}`
@@ -180,6 +184,12 @@ function stagePrebuildSlot(target) {
   }
   for (const file of terminalHost) {
     const destination = join(OUT_DIR, ...TOPOD_TERMINAL_HOST_FILENAME.split('/'))
+    mkdirSync(dirname(destination), { recursive: true })
+    copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
+    chmodSync(destination, 0o755)
+  }
+  for (const file of cowClone) {
+    const destination = join(OUT_DIR, ...TOPOD_WORKTREE_COW_CLONE_FILENAME.split('/'))
     mkdirSync(dirname(destination), { recursive: true })
     copyFileSync(join(PREBUILDS_DIR, target, ...file.split('/')), destination)
     chmodSync(destination, 0o755)

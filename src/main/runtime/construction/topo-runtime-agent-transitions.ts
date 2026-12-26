@@ -52,7 +52,7 @@ export abstract class TopoRuntimeWithAgentTransitions extends TopoRuntimeWithTer
     subscribeToPtyExit: (ptyId, listener) => this.subscribeToPtyExit(ptyId, listener),
     now: Date.now
   })
-  protected readonly terminalUsageLimit = new TerminalUsageLimit({
+  readonly terminalUsageLimit = new TerminalUsageLimit({
     isSwitchingEnabled: () => this.store?.getSettings().automaticAccountSwitching === true,
     adapters: () => this.getAutomaticSwitchRuntime().adapters,
     paneMover: () => this.getAutomaticSwitchRuntime().paneMover,

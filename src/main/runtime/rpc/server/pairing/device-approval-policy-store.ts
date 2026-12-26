@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { writeDurableSecureJsonFile } from '../../../../../shared/secure-storage/secure-file'
-import { isRecord } from '../../../../../shared/agent-status/child-work/agent-status-child-work-value-guards'
+import { isPlainRecord as isRecord } from '../../../../../shared/validation/plain-record'
 import type { DeviceApprovalPolicy } from '../../../../../shared/remote-runtime/pairing/device-approval-contract'
 
 export const DEVICE_APPROVAL_POLICY_FILE = 'runtime-device-approval-policy.json'

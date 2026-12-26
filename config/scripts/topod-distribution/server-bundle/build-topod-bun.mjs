@@ -36,14 +36,17 @@ import {
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION_FILENAME,
   TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME,
-  topodRipgrepArtifact
+  topodRipgrepArtifact,
+  topodTargetShipsWorktreeCowClone
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import {
   agentBrowserDependencyBinaryPath,
   topodAgentBrowserNativeName
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-agent-browser-name.ts'
+import { buildWorktreeCowClone } from '../../native-build/build-worktree-cow-clone.mjs'
 import { computeTopodFullVersion } from './topod-artifact-version.mjs'
 import { detectBunAotSupport, detectHostLinuxLibc } from './topod-bun-host-support.mjs'
+import { findTopodNativeHelper } from './topod-native-helper-lookup.mjs'
 import { assertSafeTopodBunOutDir } from './topod-bun-out-dir-guard.mjs'
 import { stageTopodMacosSqlite, verifyTopodSqlite } from './topod-bundled-sqlite.mjs'
 import { stageTopodMobileWebBundle } from './topod-mobile-web-bundle.mjs'
@@ -141,52 +144,14 @@ const formatOptions = targetLibc ? { libc: targetLibc } : {}
 const exeSuffix = isWindowsTarget ? '.exe' : ''
 const topodBinPath = join(outDir, `topod${exeSuffix}`)
 
-function resolveRustBinary(crateName, binName) {
-  const filename = `${binName}${exeSuffix}`
-  const explicitDir = process.env.TOPOD_RUST_BIN_DIR
-  const targetQualified = [
-    ...(explicitDir
-      ? [join(explicitDir, serverTarget, filename), join(explicitDir, buildTargetKey, filename)]
-      : []),
-    join(ROOT, 'native', crateName, '.build', serverTarget, filename),
-    join(ROOT, 'native', crateName, '.build', buildTargetKey, filename),
-    ...(crateName === 'provider-exec'
-      ? [
-          ...(serverTarget === 'linux-x64-glibc'
-            ? [
-                join(
-                  ROOT,
-                  'out',
-                  'topod-prebuilds',
-                  'linux-x64-glibc217',
-                  'provider-exec',
-                  filename
-                )
-              ]
-            : []),
-          join(ROOT, 'out', 'topod-prebuilds', serverTarget, 'provider-exec', filename)
-        ]
-      : []),
-    ...(crateName === 'journal-file-lock'
-      ? [
-          ...(serverTarget === 'linux-x64-glibc'
-            ? [join(ROOT, 'out', 'topod-prebuilds', 'linux-x64-glibc217', filename)]
-            : []),
-          join(ROOT, 'out', 'topod-prebuilds', serverTarget, filename)
-        ]
-      : [])
-  ]
-  const hostFallbacks = isHostTarget
-    ? [
-        ...(explicitDir ? [join(explicitDir, filename)] : []),
-        join(ROOT, 'native', crateName, '.build', targetArch, filename),
-        join(ROOT, 'native', crateName, '.build', filename),
-        join(ROOT, 'native', crateName, 'target', 'release', filename),
-        join(ROOT, 'native', crateName, 'target', 'debug', filename)
-      ]
-    : []
-  return [...targetQualified, ...hostFallbacks].find((candidate) => existsSync(candidate)) ?? null
-}
+const resolveRustBinary = (crateName, binName) =>
+  findTopodNativeHelper(crateName, `${binName}${exeSuffix}`, {
+    root: ROOT,
+    serverTarget,
+    buildTargetKey,
+    targetArch,
+    isHostTarget
+  })
 
 const allowUnsafeOutDir =
   argv.includes('--allow-unsafe-out-dir') || process.env.TOPOD_BUN_ALLOW_UNSAFE_OUT_DIR === '1'
@@ -267,6 +232,9 @@ for (const [crateName, binName, required] of [
   ['topo-sidecar', 'topo-sidecar', true],
   ['journal-file-lock', 'journal-file-lock', true],
   ['provider-exec', 'topo-provider-exec', !isWindowsTarget],
+  ...(topodTargetShipsWorktreeCowClone(serverTarget)
+    ? [['worktree-cow-clone', 'topo-worktree-cow-clone', true]]
+    : []),
   ...(targetPlatform === 'darwin' ? [['process-query-macos', 'topo-process-query', true]] : [])
 ]) {
   let source = resolveRustBinary(crateName, binName)
@@ -279,6 +247,13 @@ for (const [crateName, binName, required] of [
     if (buildLock.status === 0) {
       source = resolveRustBinary(crateName, binName)
     }
+  }
+  if (!source && crateName === 'worktree-cow-clone' && isHostTarget) {
+    source = buildWorktreeCowClone(
+      join(ROOT, 'native', crateName, '.build', serverTarget, binName),
+      targetArch,
+      { glibcFloor: 'server' }
+    )
   }
   if (!source && crateName === 'process-query-macos' && process.platform === 'darwin') {
     const buildQuery = spawnSync(

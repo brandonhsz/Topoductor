@@ -22,6 +22,7 @@ import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/h
 import { runtimeEnvironmentCapabilityProof } from '../../rpc/compatibility/runtime-capability-proof'
 import { callRuntimeRpc } from '../../rpc/calls/runtime-rpc-call'
 import { captureRuntimeEnvironmentRequestRevision } from '../../rpc/environment-revisions/runtime-environment-revision'
+import { createListenerSet } from '../../../../../shared/collections/listener-set'
 
 type EnvironmentTarget = Extract<RuntimeClientTarget, { kind: 'environment' }>
 
@@ -41,16 +42,10 @@ type Attempt = {
 }
 
 const attempts = new Map<string, Attempt>()
-const listeners = new Set<() => void>()
+const listeners = createListenerSet()
 
 const keyOf = (owner: EnvironmentTarget, provider: HostAccountSignInProvider): string =>
   `${owner.environmentId}\u0000${provider}`
-
-function notify(): void {
-  for (const listener of listeners) {
-    listener()
-  }
-}
 
 function transportFor(
   owner: EnvironmentTarget,
@@ -108,7 +103,7 @@ async function follow(attempt: Attempt): Promise<HostAccountSignInStatus> {
       pairingRevision,
       attempt.accountId ? proof.runtimeId : undefined
     ),
-    notify
+    listeners.notify
   )
   attempt.run = run
   return run.run()
@@ -157,7 +152,7 @@ function runHostAccountSignIn(
     })
     .finally(() => {
       attempts.delete(key)
-      notify()
+      listeners.notify()
     })
   attempt.done = done
   return done
@@ -183,10 +178,7 @@ export function hasHostAccountSignIn(
   return owner.kind === 'environment' && attempts.has(keyOf(owner, provider))
 }
 
-export function subscribeHostAccountSignIns(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
-}
+export const subscribeHostAccountSignIns = listeners.subscribe
 
 export function readHostAccountSignIn(
   owner: RuntimeClientTarget,
@@ -252,7 +244,7 @@ export async function cancelHostAccountSignIn(
     return false
   }
   attempt.cancelRequested = true
-  notify()
+  listeners.notify()
   await attempt.run?.cancel()
   return true
 }

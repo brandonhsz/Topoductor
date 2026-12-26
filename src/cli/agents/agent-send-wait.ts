@@ -11,8 +11,8 @@ import {
   AGENT_WAIT_MAX_MS,
   type AgentSendResult,
   type AgentWaitResult
-} from '../../shared/agent-conversations/agent-conversation-contracts'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/topo-session-address-prefix'
+} from '#shared/agent-conversations/agent-conversation-contracts'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 
 /** `topo agent send` and `topo agent wait`: one message into a chat, then the end of its turn. */
 export const AGENT_SEND_WAIT_HANDLERS: Record<string, CommandHandler> = {

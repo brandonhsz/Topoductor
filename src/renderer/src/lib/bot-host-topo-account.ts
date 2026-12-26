@@ -13,6 +13,7 @@ import {
   LOCAL_EXECUTION_HOST_ID,
   type ExecutionHostId
 } from '../../../shared/execution-host/execution-host'
+import { createListenerSet } from '../../../shared/collections/listener-set'
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { botHostTarget, type BotRef } from './bot-hosts'
@@ -48,7 +49,7 @@ type HostEntry = {
 const IDLE: BotHostSignInView = { phase: 'idle' }
 
 const hosts = new Map<ExecutionHostId, HostEntry>()
-const listeners = new Set<() => void>()
+const listeners = createListenerSet()
 // Bumped on every change, so a view over several hosts re-reads them together.
 let version = 0
 
@@ -70,12 +71,7 @@ function entryOf(hostId: ExecutionHostId): HostEntry {
 
 function notify(): void {
   version++
-  listeners.forEach((listener) => listener())
-}
-
-function subscribe(listener: () => void): () => void {
-  listeners.add(listener)
-  return () => listeners.delete(listener)
+  listeners.notify()
 }
 
 /** Reads the host's sign-in again; an older Topo without `topoAccount.status` reads as unknown. */
@@ -152,7 +148,7 @@ export function useBotHostTopoAccount(
   hostId: ExecutionHostId,
   read = true
 ): TopoAccountServerStatus | null {
-  const status = useSyncExternalStore(read ? subscribe : noSubscribe, () =>
+  const status = useSyncExternalStore(read ? listeners.subscribe : noSubscribe, () =>
     read ? (hosts.get(hostId)?.status ?? null) : null
   )
   useEffect(() => {
@@ -169,12 +165,12 @@ export function useBotHostTopoAccount(
 
 /** Whether a read of the host's sign-in is under way: until it lands, the last read may be stale. */
 export function useBotHostTopoAccountReading(hostId: ExecutionHostId): boolean {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.reading != null)
+  return useSyncExternalStore(listeners.subscribe, () => hosts.get(hostId)?.reading != null)
 }
 
 /** Whether the host's sign-in has been read at least once; before that its status is null for want of a read. */
 export function useBotHostTopoAccountSettled(hostId: ExecutionHostId): boolean {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.settled ?? false)
+  return useSyncExternalStore(listeners.subscribe, () => hosts.get(hostId)?.settled ?? false)
 }
 
 /** Whether the host runs as this window's own Topo account; this app's own bots always do. */
@@ -225,12 +221,12 @@ export async function readSharedBotHostAccount(
 export function useBotHostTopoAccounts(
   hostIds: readonly ExecutionHostId[]
 ): (TopoAccountServerStatus | null)[] {
-  const seen = useSyncExternalStore(subscribe, () => version)
+  const seen = useSyncExternalStore(listeners.subscribe, () => version)
   return recomputeOn([seen], () => hostIds.map((hostId) => hosts.get(hostId)?.status ?? null))
 }
 
 export function useBotHostSignIn(hostId: ExecutionHostId): BotHostSignInView {
-  return useSyncExternalStore(subscribe, () => hosts.get(hostId)?.signIn ?? IDLE)
+  return useSyncExternalStore(listeners.subscribe, () => hosts.get(hostId)?.signIn ?? IDLE)
 }
 
 function setSignIn(hostId: ExecutionHostId, view: BotHostSignInView): void {

@@ -71,6 +71,8 @@ export const CLAUDE_STRUCTURED_BASE_OPTIONS: ClaudeStructuredSdkOptions = {
   systemPrompt: { type: 'preset', preset: 'claude_code' },
   settingSources: [...CLAUDE_DEFAULT_SETTING_SOURCES],
   supportedDialogKinds: [],
+  // Topo stops background tasks one by one, so Claude's turn interrupt spares them.
+  perTaskStopAffordance: true,
   extraArgs: { 'replay-user-messages': null }
 }
 

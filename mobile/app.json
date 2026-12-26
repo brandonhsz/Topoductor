@@ -30,6 +30,7 @@
       "backgroundColor": "#14110f"
     },
     "ios": {
+      "icon": "../resources/icon-source/icon.icon",
       "deploymentTarget": "16.4",
       "supportsTablet": true,
       "bundleIdentifier": "com.brandonhsz.topo.mobile",

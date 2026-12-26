@@ -19,9 +19,11 @@ import process from 'node:process'
 import { NODE_RUNTIME_PIN } from '../../../../src/shared/node-runtime/node-runtime-pin.ts'
 import {
   TOPOD_PROVIDER_EXEC_SLOT_FILE,
-  TOPOD_TERMINAL_HOST_SLOT_FILE
+  TOPOD_TERMINAL_HOST_SLOT_FILE,
+  TOPOD_WORKTREE_COW_CLONE_SLOT_FILE
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import { buildTopoTerminalHost } from '../../native-build/build-topo-terminal-host.mjs'
+import { buildWorktreeCowClone } from '../../native-build/build-worktree-cow-clone.mjs'
 import { buildProviderExec } from '../../native-build/posix/build-provider-exec.mjs'
 import {
   assertCompatSlotHost,
@@ -36,6 +38,7 @@ import {
   slotGlibcFloor,
   slotNeedsProviderExec,
   slotNeedsTerminalHost,
+  slotNeedsWorktreeCowClone,
   slotSourceFiles,
   SLOT_NAPI_VERSION
 } from './topod-prebuild-slot-contents.mjs'
@@ -286,6 +289,16 @@ async function build() {
         ]
       ]
     : []
+  const worktreeCowClone = slotNeedsWorktreeCowClone(slot)
+    ? [
+        [
+          TOPOD_WORKTREE_COW_CLONE_SLOT_FILE,
+          buildWorktreeCowClone(join(buildDir, 'topo-worktree-cow-clone'), process.arch, {
+            glibcFloor: 'server'
+          })
+        ]
+      ]
+    : []
 
   buildJournalFileLock(
     join(buildDir, process.platform === 'win32' ? 'journal-file-lock.exe' : 'journal-file-lock')
@@ -301,7 +314,8 @@ async function build() {
     }),
     ...compatAddons,
     ...providerExec,
-    ...terminalHost
+    ...terminalHost,
+    ...worktreeCowClone
   ]) {
     if (!existsSync(source)) {
       throw new Error(`[topod-prebuilds] ${slot} needs ${relative}, but ${source} is missing`)

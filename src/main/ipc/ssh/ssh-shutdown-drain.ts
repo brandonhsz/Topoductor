@@ -6,6 +6,7 @@ import {
 import { connectionManager, portForwardManager } from './ssh-ipc-context'
 import { loadedManagedTopodTunnels } from '../../managed-server/lifecycle/topod-managed-loaded-state'
 import { runSshShutdownListeners } from './ssh-target-teardown-listeners'
+import { pendingSystemSshProxySweeps } from '../../ssh/system-transport/system-ssh-termination'
 import { closeAllPlainSshTerminals } from '../../ssh/plain-ssh-terminal/plain-ssh-terminal-sessions'
 
 // One absolute deadline bounds all phases, including connects stuck before their next cancellation checkpoint.
@@ -105,6 +106,10 @@ async function drainSshShutdown(inFlight: readonly SshShutdownTask[]): Promise<S
   if (await runPhase('in-flight-join', inFlight)) {
     await runPhase('final-drain', sshShutdownTasks())
   }
+  await runPhase(
+    'final-drain',
+    pendingSystemSshProxySweeps().map((promise) => ({ targetId: '*proxies', promise }))
+  )
 
   if (errors.length > 0 || unfinished.length > 0) {
     // Aggregate quit-path logging to preserve time for the final flush.

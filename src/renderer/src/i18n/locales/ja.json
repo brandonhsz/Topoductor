@@ -3618,6 +3618,7 @@
           "museApiKeySignIn": "Muse の使用量を利用できません。Muse はサブスクリプションではなく API キーでサインインしています。",
           "museNoAllowance": "Muse の使用量を利用できません。このアカウントには Muse サブスクリプションの利用枠がありません。",
           "museAllowanceNotReported": "Muse の使用量を利用できません。Muse からサブスクリプションの利用枠が報告されませんでした。",
+          "museUsageNotReported": "Muse はこの期間の使用量をまだ報告していません。次に Muse を使用すると表示されます。",
           "opencodeGoFailedStatus": "OpenCode Go の使用量リクエストに失敗しました ({{status}})",
           "opencodeGoFailedNetwork": "OpenCode Go の使用量リクエストに失敗しました (ネットワークエラー)",
           "opencodeGoFailedErrorName": "OpenCode Go の使用量リクエストに失敗しました ({{errorName}})",
@@ -3642,6 +3643,7 @@
           "antigravityNoQuotaReported": "Antigravity の使用量を取得できません。Antigravity CLI から利用枠が報告されませんでした。",
           "antigravityNoQuotaReportedExit": "Antigravity の使用量を取得できません。Antigravity CLI から利用枠が報告されませんでした (終了コード {{code}})。",
           "antigravitySignedOut": "Antigravity の使用量を取得できません。このアカウントの利用枠を取得するには `agy` でサインインしてください。",
+          "antigravityAccountUnconfirmed": "Antigravity の使用量を取得できません。どのアカウントの使用量かを Topo が確認できませんでした。使用量を更新してもう一度お試しください。",
           "antigravityRefreshCancelled": "Antigravity の使用量更新がキャンセルされました。",
           "antigravityCliTooOld": "Antigravity の使用量を取得するには agy {{minVersion}} 以降が必要です（検出: {{detectedVersion}}）。ステータスバーにクォータを表示するには、agy CLI を更新してください。",
           "antigravityCliVersionUnreadable": "agy CLI のバージョンを読み取れなかったため、Antigravity の使用量を取得できません。agy を {{minVersion}} 以降に更新してください。",
@@ -5058,7 +5060,7 @@
               "87fa36ac83": "チェックに失敗しました",
               "1766eb46ba": "GitHub がこの PR がブロックされていると報告しています",
               "bf5e4c6c92": "ブロック中",
-              "c614e2660a": "マージする前にブランチを更新する",
+              "c614e2660a": "マージする前にブランチを更新してください",
               "039c072f94": "遅れ",
               "b37d45bca9": "GitHub がマージ競合を報告",
               "7e8bbe3cd7": "競合",
@@ -6617,6 +6619,11 @@
                 "message": "Codex の使用状況は、次に Codex を実行したときに更新されます。"
               }
             },
+            "muse": {
+              "notReported": {
+                "label": "この期間の使用量はまだありません"
+              }
+            },
             "remoteOwnerNotConfigured": "未設定",
             "remoteOwnerSignInSavedHere": "サインイン情報はこのコンピュータにのみ保存されています。",
             "claudeNoUsageFromHost": "{{server}} の使用状況はありません",
@@ -6682,6 +6689,7 @@
             "detailed": "詳細",
             "compact": "コンパクト",
             "notChecked": "使用量データはまだありません",
+            "earlierReading": "{{time}} 時点の以前の値",
             "modelWeeklyLimit": "{{model}} の週間上限: {{usage}}",
             "resetsIn": "{{duration}}後にリセット",
             "resetsNow": "今リセット",
@@ -10282,20 +10290,20 @@
         "OpenAiTranscriptionKeyDialog": {
           "d246b2bdb3": "ローカルランタイムキーは、利用可能な場合は Electron 暗号化ストレージを使用して ~/.topo に保存されます。",
           "c3380e4ca5": "sk-...",
-          "2f797018f0": "APIキーが設定されました",
+          "2f797018f0": "API キー設定済み",
           "07ed3e512e": "音声は、OpenAI 音声モデルが選択されている場合にのみ OpenAI に送信されます。",
-          "bce1b6d18a": "キーの保存",
+          "bce1b6d18a": "キーを保存",
           "be6c3f2eba": "キーをクリア",
           "bf1ff9c891": "OpenAI 文字起こし",
-          "c3dfb3840e": "APIキー"
+          "c3dfb3840e": "API キー"
         },
         "OpenAiTranscriptionSettingsRow": {
-          "85c589cd61": "APIキーを追加",
+          "85c589cd61": "API キーを追加",
           "ae2df8f511": "OpenAI APIキーの切断",
           "a622bc3b37": "キーを置き換える",
           "3b0ab3fc0b": "接続済み",
           "893790e13b": "クラウド音声テキスト変換モデルを選択する前に、OpenAI API キーを追加します。",
-          "b59b9b2b51": "クラウド音声テキスト変換モデル用に構成された API キー。",
+          "b59b9b2b51": "クラウド音声テキスト変換モデル用に API キーが設定されています。",
           "ff28e99b54": "OpenAI 文字起こし"
         },
         "OpenInMenuSetting": {
@@ -10404,11 +10412,13 @@
           "69a1441a21": "コピーする内容がありません",
           "89f7e57fcc": "保存先",
           "d59bd333c3": "この Topo サーバーを更新して、クイックコマンドを管理します。",
-          "f2bf411640": "このホストからコマンドをロードできませんでした。",
+          "f2bf411640": "このホストからコマンドを読み込めませんでした。",
           "7ecfee5b8e": "再試行",
           "601d6af51f": "コマンドを読み込み中…",
-          "923ba89646": "このホストからのコマンドを更新できませんでした。最後にロードされたコマンドを表示します。",
-          "f8cf6fc086": "コマンドの追加"
+          "923ba89646": "このホストからコマンドを再読み込みできませんでした。最後に読み込んだコマンドを表示しています。",
+          "f8cf6fc086": "コマンドの追加",
+          "missingProject": "プロジェクトが見つかりません",
+          "untitled": "無題"
         },
         "RecentTabOrderControl": {
           "3b17c81ede": "タブストリップの順序",
@@ -10613,7 +10623,7 @@
           "112f3b934f": "ソース管理 AI"
         },
         "RuntimeAccessGrantList": {
-          "sshAccessCaveat": "リンクを取り消すと、そのリンクが開いたターミナルで作成されたリンクも取り消されます。このコンピューターでターミナルを使える人（SSH またはリンク経由）は、引き続き再ペアリングできます。",
+          "sshAccessCaveat": "リンクを取り消すと、そのリンクが開いたターミナルで作成されたリンクも取り消されます。このコンピュータでターミナルを使える人（SSH またはリンク経由）は、引き続き再ペアリングできます。",
           "6f6d5188ed": "{{value0}}を取り消す",
           "434e4a6af6": "現在のリンク",
           "df142657a5": "まだ使用されていません",
@@ -10661,7 +10671,7 @@
           "connect": "接続",
           "runtimeReachable": "{{value0}} に到達できます。",
           "updateServer": "更新",
-          "updatingServers": "サーバーを更新しています…",
+          "updatingServers": "更新中…",
           "sshTunnelRequired": "SSH トンネルが必要です",
           "serverWorkspaceWindowClosed": "ワークスペースウィンドウが閉じられています",
           "serverRuntimeUnavailable": "Topo は利用できません",
@@ -10678,7 +10688,14 @@
           "4ae8a4a381": "サーバーの削除",
           "removeDefaultServerRowMenuDescription": "このサーバーは新しいプロジェクトの既定のホストです。削除する前に、サーバーの ⋯ メニューから既定のホストを変更してください。ホスト上の既存のセッションはそのままです。",
           "connectedNewProjectsRowMenuHint": "{{value0}} に接続しました。新しいプロジェクトを既定でこのサーバーに作成するには、このサーバーの ⋯ メニューで「新しいプロジェクトをここで開く」を選択してください。",
-          "removeDefaultServerRowMenuBlocked": "このサーバーは新しいプロジェクトの既定のホストです。削除する前に、サーバーの ⋯ メニューから既定のホストを変更してください。"
+          "removeDefaultServerRowMenuBlocked": "このサーバーは新規プロジェクトの既定のホストです。削除する前に、サーバーの ⋯ メニューから既定のホストを変更してください。",
+          "actionErrors": {
+            "connectFailed": "サーバーへの接続に失敗しました。",
+            "disconnectFailed": "サーバーの切断に失敗しました。",
+            "removeFailed": "ランタイム環境の削除に失敗しました。",
+            "switchBlocked": "サーバーを切り替えられませんでした。問題を解決してから再試行してください。",
+            "switchFailed": "サーバーの切り替えに失敗しました。"
+          }
         },
         "RuntimePairingGeneratedUrlRows": {
           "0495f68959": "{{value0}}をコピー"
@@ -10688,7 +10705,7 @@
           "1ca2e5194d": "選択したアドレスにアクセスできるブラウザからこの URL を使用してください。",
           "45cf476df3": "ホスト、ホスト:ポート、または wss://host/path",
           "4531ea3158": "カスタムアドレス",
-          "360c548cf3": "接続アドレスを更新する",
+          "360c548cf3": "接続アドレスを更新",
           "de77eb1b65": "接続アドレス",
           "ff80904fc4": "ブラウザまたはデスクトップクライアントに対する取り消し可能なアクセス許可を作成します。",
           "f8500e134a": "この Topo サーバーを共有する",
@@ -10706,7 +10723,7 @@
           "add-custom": "カスタムアドレスを使用…",
           "custom-title": "カスタム接続アドレス",
           "custom-description": "到達可能な LAN または Tailscale のアドレス、または完全な ws(s):// URL を入力してください。",
-          "custom-hint": "ホスト、host:port、または ws(s):// URL を入力してください。",
+          "custom-hint": "ホスト、ホスト:ポート、または ws(s):// URL を入力してください。",
           "custom-cancel": "キャンセル",
           "custom-use": "アドレスを使用",
           "anotherDevice": "別のデバイス",
@@ -10719,7 +10736,7 @@
           "noExternalAddress": "別のデバイス用のアドレスが見つかりません。このコンピュータを LAN または Tailscale に接続して更新するか、カスタムアドレスを選んでください。",
           "interfaceDisconnected": "{{address}} を使用するネットワーク接続が切れています。ネットワークに再接続して更新するか、別のアドレスを選択してリンクを作成してください。",
           "customInvalid": "有効なホスト、ホスト:ポート、IPv6 アドレス、または ws(s):// URL を入力してください。",
-          "thisComputer": "このコンピューター",
+          "thisComputer": "このコンピュータ",
           "whoOpens": "リンクを開く方法",
           "addressLabel": "アドレス",
           "createLink": "リンクを作成",
@@ -10932,7 +10949,7 @@
           "dbf9b6f2d0": "のパスワードを入力",
           "c55f105262": "SSH 認証情報リクエストのキャンセルに失敗しました",
           "b8e88fd0de": "SSH 認証情報の送信に失敗しました",
-          "405066423c": "ロックを解除する",
+          "405066423c": "ロックを解除",
           "bec2c1318f": "接続",
           "8a349e3fac": "{{value0}} のパスフレーズ",
           "cab3d5f5a5": "{{value0}} のパスワード",
@@ -10972,13 +10989,13 @@
         },
         "SshTargetForm": {
           "fea9cb402e": "キャンセル",
-          "feae1d1e69": "オプション。 ProxyJump / ssh -J と同等。",
+          "feae1d1e69": "任意。ProxyJump / ssh -J と同等。",
           "11bcb4507a": "bastion.example.com",
           "b2ab248ded": "ジャンプホスト",
-          "3b01ca44a0": "オプション。トンネリングに使用されます (Cloudflare Access、ProxyCommand など)。",
+          "3b01ca44a0": "任意。トンネリングに使用されます (Cloudflare Access、ProxyCommand など)。",
           "f42d844544": "例: cloudflared access ssh --hostname %h",
           "c7d0e18ecb": "プロキシコマンド",
-          "cb91f6375c": "オプション。 SSH Agent がデフォルトで使用されます。",
+          "cb91f6375c": "任意。SSH Agent がデフォルトで使用されます。",
           "d6a5f2ee5c": "~/.ssh/id_ed25519 (SSH Agent の場合は空のままにします)",
           "c94cfa634c": "ポート",
           "47e082bc17": "deploy",
@@ -10997,7 +11014,7 @@
           "reconnectOnLaunchHelp": "オフにすると、Topo は起動時にこのホストと、それを経由する Topo サーバーを、接続するまで切断したままにします。",
           "allowRemoteCliControl": "ブラウザタブの操作",
           "allowRemoteCliControlHelp": "このホストの Agent がそのワークスペース内のブラウザタブを使用できるようにします。ファイル、クリップボード、Cookie にはアクセスできません。",
-          "allowRemoteCliControlPausedBadge": "一時停止",
+          "allowRemoteCliControlPausedBadge": "一時停止中",
           "allowRemoteCliControlPausedGlobal": "「このデバイス」ルーティングにより一時停止中です。",
           "allowRemoteCliControlPausedHost": "このホストがこのデバイスを使用しているため一時停止中です。",
           "addHost": "ホストを追加",
@@ -11031,9 +11048,9 @@
           "incompleteBannerTitle": "表示中の一部のプロバイダーは設定が必要です",
           "incompleteBannerBody": "使用しないプロバイダーを非表示にするか、カードを展開して手順を完了してください。",
           "providersDescription": "プロバイダーを接続し、Linear スキルをインストールして、タスクに表示するソースを選択します。",
-          "integrationsHint": "すべてのプロバイダーの認証情報は次の場所でも管理できます：",
+          "integrationsHint": "すべてのプロバイダーの認証情報は",
           "integrationsLink": "連携",
-          "skillHint": "。Linear の接続後、使用例は設定 → Linear で確認できます。",
+          "skillHint": "でも管理できます。Linear の接続後、使用例は設定 → 連携 → Linear で確認できます。",
           "incompleteBannerBodyWithLinear": "プロバイダーを展開すると接続や非表示を設定できます。Linear では API アクセスを設定し、スキルをインストールして「タスクに表示」を有効にしてください。",
           "30255b39dc": "タスクプロバイダー"
         },
@@ -11286,9 +11303,9 @@
           "68de13f72c": "モデルの削除に失敗しました。",
           "cfde55c7b0": "モデルのダウンロードに失敗しました。",
           "62d2a84d31": "OpenAI APIキーのクリアに失敗しました",
-          "37aba8bb63": "OpenAI APIキーがクリアされました",
+          "37aba8bb63": "OpenAI API キーをクリアしました",
           "8572bbb537": "OpenAI APIキーの保存に失敗しました",
-          "506df81ba6": "OpenAI API キーが保存されました",
+          "506df81ba6": "OpenAI API キーを保存しました",
           "91980ce124": "{{value0}} MB",
           "61a16c8141": "展開中…",
           "174da92062": "ホールド",
@@ -12381,7 +12398,7 @@
           "integration": {
             "card": {
               "statusConnected": "接続済み",
-              "statusNotConnected": "接続されていません",
+              "statusNotConnected": "未接続",
               "jiraTokenName": "Jira API トークン"
             }
           }
@@ -13241,12 +13258,12 @@
                   "branchName": "Topo が作成したブランチの名前を、最初の Agent タスクに基づいて変更します。",
                   "fixCommitFailure": "コミットフックまたは git commit が失敗したときに Agent を開始します。",
                   "fixChecks": "失敗したホスト型レビューチェックから Agent を開始します。",
-                  "resolveConflicts": "ローカルまたはホストされたレビューのマージ競合に対して Agent を開始します。",
+                  "resolveConflicts": "ローカルまたはホスト型レビューのマージ競合に対して Agent を開始します。",
                   "customCommand": "カスタムコマンド",
                   "supportedAgents": "このレシピでサポートされている Agent: {{value0}}。",
                   "unsupportedSavedAgent": "{{value0}} はこのテキスト生成レシピを実行できません。以下からサポートされている Agent のいずれかを選択してください。",
                   "resolveComments": "選択した未解決の PR または MR コメントから Agent を開始します。",
-                  "fixPushFailure": "pre-pushフックまたはgit pushが失敗したときに Agent を起動します。",
+                  "fixPushFailure": "pre-push フックまたは git push が失敗したときに Agent を開始します。",
                   "commitMessageSharedModel": "PR の詳細、ブランチ名、チャット名で「デフォルトと同じ」を選ぶと、このモデルを継承します。"
                 }
               }
@@ -13277,7 +13294,7 @@
           "description": "このプロジェクトの GitHub Issue および PR の呼び出しには、特定の gh ログインを使用してください。",
           "longDescription": "各 gh 呼び出しで、選択したキーリングのログインから取得した一時トークンを使います。プロジェクトビューは通常のログインを使い続けます。",
           "selectLabel": "アカウント",
-          "ambient": "デフォルト (アクティブな gh ログイン)",
+          "ambient": "デフォルト (環境の gh ログイン)",
           "unavailableOption": "{{user}} @ {{host}} (利用不可)",
           "capabilityBlocked": "このランタイムの GitHub CLI が `gh auth token --user` (gh ≥ 2.40) をサポートするまで、バインディングは使用できません。",
           "capabilityUnknownHint": "このランタイムでの GitHub CLI アカウントバインディングのサポートを確認できませんでした。バインディングをクリアするか、再試行してください。",
@@ -13334,7 +13351,7 @@
                   "statusConnected": "接続済み",
                   "statusUnavailable": "利用不可",
                   "statusNotInstalled": "未インストール",
-                  "statusNotAuthenticated": "認証されていません",
+                  "statusNotAuthenticated": "未認証",
                   "scopeFollowsWorkspace": "開いているワークスペースを実行するホスト上の CLI で確認します。"
                 }
               }
@@ -13357,10 +13374,10 @@
                 "1a12e33fe5": "Linear アクセスを追加",
                 "622c224082": "ワークスペースへのアクセスを追加",
                 "eae4a9f16b": "Linear アクセスを追加して、Issue を閲覧およびリンクします。",
-                "fe9231215b": "セットアップ操作を表示する前に Linear アクセスを確認中。",
+                "fe9231215b": "セットアップ操作を表示する前に、Linear へのアクセスを確認しています。",
                 "disconnect_all": "切断",
                 "statusConnected": "接続済み",
-                "statusNotConnected": "接続されていません",
+                "statusNotConnected": "未接続",
                 "linearTokenName": "Linear API トークン",
                 "connectedSiteSingular": "{{count}} 件のサイトに接続済み",
                 "connectedSitePlural": "{{count}} 件のサイトに接続済み",
@@ -13451,7 +13468,7 @@
           "upToDateDescription": "{{branch}} はすでに upstream と一致しています。",
           "missingOrigin": "origin リモートがありません。",
           "missingUpstream": "upstream リモートがありません。",
-          "upstreamMismatch": "upstream リモートはこのフォークと一致しなくなっています。",
+          "upstreamMismatch": "upstream リモートはもうこのフォークと一致していません。",
           "missingUpstreamBranch": "upstream のデフォルトブランチを解決できませんでした。",
           "missingOriginBranch": "origin に upstream のデフォルトブランチがありません。",
           "diverged": "origin には upstream にないコミットがあります。",
@@ -13465,45 +13482,45 @@
           "modeLabel": "フォーク同期モード",
           "ask": "確認する",
           "off": "オフ",
-          "7a1ea2076d": "安全に自動",
+          "7a1ea2076d": "安全な自動同期",
           "c64463b5fc": "今すぐ同期",
           "1b00dcc746": "フォークを最新に保つ"
         },
         "DefaultWindowsProjectRuntimeSetting": {
-          "defaultRuntime": "デフォルトのプロジェクトランタイム",
+          "defaultRuntime": "既定のプロジェクトランタイム",
           "windows": "Windows",
           "wsl": "WSL",
           "selectDistro": "ディストリビューションを選択",
-          "windowsDescription": "プロジェクトは、プロジェクトでオーバーライドしない限りWindowsを継承します。",
+          "windowsDescription": "プロジェクト側で上書きしない限り、Windows を継承します。",
           "wslUnavailable": "WSL は利用できません。WSL を継承するプロジェクトは修復が必要です。",
           "distroRequired": "プロジェクトが WSL を継承できるようにするには、先に WSL ディストリビューションを選択してください。",
           "wslDescription": "プロジェクトは、プロジェクトでオーバーライドしない限り WSL 経由で{{value0}}を継承します。"
         },
         "ProjectWindowsRuntimeSetting": {
-          "projectRuntime": "プロジェクトランタイム",
+          "projectRuntime": "プロジェクトのランタイム",
           "defaultRuntime": "デフォルト ({{value0}})",
           "windows": "Windows",
           "wsl": "WSL",
           "selectDistro": "ディストリビューションを選択",
           "runtimeChangeHelp": "新規ターミナル、Agent の確認、スキルの検出に適用します。既存のターミナルは元のランタイムを使い続けます。",
-          "wslUnavailable": "WSL は利用できません。このプロジェクトをWindowsに切り替えるか、WSL を修復してください。",
-          "distroMissing": "{{value0}}は WSL にインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトをWindowsに切り替えてください。",
-          "distroRequired": "WSL ディストリビューションを選択するか、このプロジェクトをWindowsに切り替えてください。",
+          "wslUnavailable": "WSL は利用できません。このプロジェクトを Windows に切り替えるか、WSL を修復してください。",
+          "distroMissing": "{{value0}} は WSL にインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトを Windows に切り替えてください。",
+          "distroRequired": "WSL ディストリビューションを選択するか、このプロジェクトを Windows に切り替えてください。",
           "inheritedWsl": "プロジェクトの上書き設定はありません。一般設定により WSL 経由の {{value0}} が選択されています。",
-          "projectWsl": "このプロジェクトは WSL 経由で{{value0}}で実行されます。",
+          "projectWsl": "このプロジェクトは WSL 経由で {{value0}} 上で実行されます。",
           "inheritedWindows": "プロジェクトの上書き設定はありません。一般設定により Windows が選択されています。",
-          "projectWindows": "このプロジェクトはWindowsで実行されます。",
+          "projectWindows": "このプロジェクトは Windows で実行されます。",
           "liveTerminalSingular": "{{count}} 個の実行中ターミナル",
           "liveTerminalPlural": "{{count}} 個の実行中ターミナル",
           "activeTaskSingular": "{{count}} 件のアクティブなタスク",
           "activeTaskPlural": "{{count}} 件のアクティブなタスク",
           "runtimeSessionJoin": "{{value0}}と{{value1}}",
           "runtimeSessionWarning": "{{value0}}は現在のランタイムで実行を続けます。続行する前にタスクの完了を待つか、ターミナルを再起動してください。",
-          "pendingRuntimeChange": "ランタイムの変更保留中。新規プロジェクト作業は、適用後に選択されたランタイムを使用します。",
+          "pendingRuntimeChange": "ランタイムの変更を保留中です。適用すると、以降のプロジェクト作業には選択したランタイムが使用されます。",
           "cancel": "キャンセル",
           "applyRuntimeChange": "ランタイムの変更を適用",
-          "distroMissingUnnamed": "このプロジェクトの WSL ディストリビューションはインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトをWindowsに切り替えてください。",
-          "followsGlobalDefault": "このプロジェクトは [設定] > [プロジェクトランタイム] の既定値に従います。"
+          "distroMissingUnnamed": "このプロジェクトの WSL ディストリビューションはインストールされていません。インストールされたディストリビューションを選択するか、このプロジェクトを Windows に切り替えてください。",
+          "followsGlobalDefault": "このプロジェクトは [設定] > [一般] > [既定のプロジェクトランタイム] の既定値に従います。"
         },
         "PrivacyDiagnosticsRows": {
           "5a7cbe069a": "DO_NOT_TRACK=1 が設定されています — 診断ファイルの作成と送信は無効です。",
@@ -13541,7 +13558,7 @@
         },
         "ShortcutRemoveButton": {
           "9e29aff18b": "{{value0}} ショートカット {{value1}} を削除",
-          "2a9588b1c2": "このバインディングを削除"
+          "2a9588b1c2": "このキーバインドを削除"
         },
         "BrowserLocalhostWorktreeLabelsSetting": {
           "1db3c8b983": "ワークツリーごとに専用の localhost URL を割り当て、タブを区別しやすくします。",
@@ -13794,7 +13811,7 @@
           "title": "Linear",
           "description": "Issue を参照し、リンクしたワークスペースを開始して、/topo-linear で Issue を更新します。",
           "howToUse": "プロンプト例",
-          "howToUseDescription": "クリックすると、Linear スキルをインストール済みの連携ワークツリー向けのプロンプトをコピーします。",
+          "howToUseDescription": "クリックすると、Linear スキルをインストール済みのリンク済みワークツリー向けのプロンプトをコピーします。",
           "manageConnectionHint": "接続済みの Linear ワークスペースと API キーは次の場所で確認できます：",
           "manageConnectionLink": "連携"
         },
@@ -14171,8 +14188,8 @@
           "noteLinkedBody": "チケット操作は、タスクから作成したワークツリーで最も効果的です。Issue がコンテキストとしてリンクされたままになります。",
           "noteSlashTitle": "/topo-linear を指定",
           "noteSlashBody": "チャットで /topo-linear を使うか自然言語で依頼すると、そのターンで Agent がスキルを読み込みます。",
-          "noteKeysTitle": "キーは実行環境ごとに保存",
-          "noteKeysBody": "API キーとワークスペースはアクティブな実行環境に保存されます。",
+          "noteKeysTitle": "キーはランタイムごとに保存",
+          "noteKeysBody": "API キーとワークスペースはアクティブなランタイムに保存されます。",
           "noteVisibilityTitle": "非表示にしても接続は維持",
           "noteVisibilityBody": "タスクソースで Linear を非表示にしても、選択肢から外れるだけで、キーやスキルは削除されません。",
           "setupChecking": "確認中…",
@@ -14181,10 +14198,10 @@
         },
         "TaskSourceLinearSetup": {
           "connectTitle": "Linear に接続",
-          "connectDescription": "個人用 API キーを追加し、Issue の参照や詳細を引き継いだワークスペースの開始を可能にします。",
+          "connectDescription": "個人用 API キーを追加し、Issue の参照やチケットの詳細を引き継いだワークスペースの開始を可能にします。",
           "manageAccess": "キーを管理",
           "addAccess": "Linear アクセスを追加",
-          "connectedHint": "ワークスペースとキーはアクティブな実行環境に保存されます。アクセスはいつでも追加できます。",
+          "connectedHint": "ワークスペースとキーはアクティブなランタイムに保存されます。アクセスはいつでも追加できます。",
           "recheck": "接続を再確認",
           "skillTitle": "Linear Agent スキルをインストール",
           "skillDescription": "Agent が /topo-linear でチケットを読み書きし、PR や MR をリンクできるようにします。",
@@ -14278,7 +14295,7 @@
           "plainClickNoneWebLinkHintMac": "ターミナルの Web リンクを開くにも ⌘+クリックが必要です。チャットの Web リンクは引き続き通常のクリックで開けます。",
           "plainClickNoneWebLinkHintNonMac": "ターミナルの Web リンクを開くにも Ctrl+クリックが必要です。チャットの Web リンクは引き続き通常のクリックで開けます。",
           "middleClickLabel": "中クリック",
-          "middleClickDescription": "検出されたターミナル URL 上でマウスホイールクリックが行う動作を選択します。",
+          "middleClickDescription": "検出されたターミナル URL をマウスホイールでクリックしたときの動作を選択します。",
           "middleClickAriaLabel": "中クリック",
           "actionsLabelV2": "操作を表示",
           "openLinkLabel": "リンクを開く",
@@ -14290,7 +14307,7 @@
           "noBuilds": "バージョンが見つかりません",
           "refresh": "バージョン一覧を更新",
           "webUnavailable": "バージョンの切り替えはデスクトップアプリでのみ利用できます。",
-          "downloadInstaller": "インストーラーをダウンロードする",
+          "downloadInstaller": "インストーラーをダウンロード",
           "manualInstallHint": "「{{value0}}」チャンネルの Windows 版は署名されていないため、アプリ内の更新機能では署名済みのバージョンに上書きインストールできません。ダウンロードしたインストーラーを一度実行してください。Windows に発行元不明の警告が表示されます。その後は、「{{stable}}」に戻す場合も含め、ここからバージョンを切り替えられます。",
           "stableLabel": "安定版",
           "rcLabel": "RC",
@@ -14303,7 +14320,7 @@
           "unavailable": "利用不可",
           "label": "マイク",
           "accessHint": "入力デバイスの一覧を表示するには、マイクへのアクセスを許可してください。",
-          "allowAccess": "アクセスを許可する",
+          "allowAccess": "アクセスを許可",
           "noMicrophoneFound": "マイクが見つかりませんでした。マイクを接続してから、再試行してください。",
           "openFailedDetail": "マイクを開けませんでした。 {{value0}}",
           "openFailed": "マイクを開けませんでした。",
@@ -14312,7 +14329,7 @@
         },
         "TerminalTccAttributionNotice": {
           "body": "ターミナルデーモンが現在は存在しない以前の Topo から起動されているため、macOS がコマンドの実行元を Topo として認識できません。アクセシビリティと自動化の許可は通知なしに無視されます (osascript はエラー -25211 で失敗します)。デーモンを再起動すると解決しますが、実行中のターミナルセッションは終了します。",
-          "title": "macOS の権限付与がターミナルに届かない",
+          "title": "macOS の権限付与がターミナルに届いていません",
           "63b8513f1e": "セッションの管理を開く"
         },
         "artifacts": {
@@ -14455,14 +14472,14 @@
           "credentials": {
             "dialog": {
               "connectFailed": "接続に失敗しました",
-              "title": "Bitbucket を接続する",
+              "title": "Bitbucket に接続",
               "authModeLabel": "Bitbucket の認証方法",
-              "modeBasic": "メールとAPIトークン",
+              "modeBasic": "メールと API トークン",
               "modeToken": "アクセストークン",
               "accessToken": "アクセストークン",
               "accessTokenPlaceholder": "リポジトリ、プロジェクト、またはワークスペースのアクセストークン",
               "emailPlaceholder": "you@example.com",
-              "apiToken": "APIトークン",
+              "apiToken": "API トークン",
               "apiTokenPlaceholder": "Atlassian API トークン",
               "baseUrlPlaceholder": "https://api.bitbucket.org/2.0",
               "scopeUser": "アカウント名の表示",
@@ -14481,7 +14498,7 @@
               "connect": "接続",
               "accountUnknown": "Bitbucket Cloud",
               "authModeToken": "アクセストークン",
-              "authModeBasic": "メールとAPIトークン",
+              "authModeBasic": "メールと API トークン",
               "disconnect": "Bitbucket の切断",
               "storedAuthFailed": "保存された Bitbucket 認証情報は認証できませんでした。編集するか、トークンにまだ PR へのアクセス権があることを確認してください。",
               "storedCredential": "このマシンの Topo に保存されます。 TOPO_BITBUCKET_* 環境変数が設定されると優先されます。",
@@ -14605,7 +14622,7 @@
           "refreshUsage": "使用量を更新",
           "siteTitle": "プランサイト",
           "siteDescription": "国際向けプランは Z.AI、中国本土向けは Zhipu BigModel を選択してください。",
-          "keyTitle": "APIキー",
+          "keyTitle": "API キー",
           "keyDescription": "選択したコンソールの API キーページから API キーを貼り付けます。ローカルに保存され、OS がサポートする場合は暗号化され、使用状況を更新するためにそのサイトにのみ送信されます。",
           "saved": "保存済み",
           "notSaved": "保存されていません",
@@ -15031,7 +15048,7 @@
           "sshTunnelChip": "SSH トンネル",
           "sshDialogTitle": "SSH 経由で {{name}} に接続",
           "sshDialogDescription": "サーバーに直接到達できない場合、SSH ホストを経由してトンネル接続します。",
-          "thisComputer": "このコンピューター",
+          "thisComputer": "このコンピュータ",
           "updateAll": "すべて更新",
           "manageShare": "管理",
           "share": "共有",
@@ -15671,11 +15688,11 @@
           "primarySelectionMiddleClickPaste": "中クリックで選択範囲を貼り付け",
           "terminalBackgroundOpacity": "背景の不透明度",
           "terminalBoldBrightColors": "太字を明るい色で表示",
-          "terminalColorOverrides": "カラーの上書き",
-          "terminalColorOverridesLight": "ライトモードのカラーの上書き",
+          "terminalColorOverrides": "色のオーバーライド",
+          "terminalColorOverridesLight": "ライトテーマの色のオーバーライド",
           "terminalCursorBlink": "カーソルの点滅",
           "terminalCursorOpacity": "カーソルの不透明度",
-          "terminalCursorStyle": "カーソルスタイル",
+          "terminalCursorStyle": "カーソル形状",
           "terminalCustomThemes": "インポートしたテーマ",
           "terminalDividerColorDark": "区切り線の色（ダーク）",
           "terminalDividerColorLight": "区切り線の色（ライト）",
@@ -15688,7 +15705,7 @@
           "terminalInlineImages": "インライン画像",
           "terminalLineHeight": "行の高さ",
           "terminalMinimumContrastRatio": "カラーコントラスト",
-          "terminalMouseHideWhileTyping": "入力中にマウスカーソルを隠す",
+          "terminalMouseHideWhileTyping": "入力中にマウスを非表示にする",
           "terminalPaddingX": "横のパディング",
           "terminalPaddingY": "縦のパディング",
           "terminalScrollOnUserInput": "入力時に最下部へスクロール",
@@ -15698,7 +15715,7 @@
           "terminalTuiScrollSensitivity": "TUI スクロール速度",
           "terminalUseSeparateLightTheme": "ライトモードで別テーマを使用",
           "terminalWordSeparator": "単語区切り文字",
-          "windowMaterial": "ウィンドウマテリアル"
+          "windowMaterial": "ウィンドウ素材"
         },
         "RepositorySourceControlAiLabels": {
           "customizedForRepo": "このリポジトリ用にカスタマイズ済み",
@@ -15725,16 +15742,16 @@
             "a0181a8d76": "競合の解決のために AI Agent を開始しました。",
             "058039787c": "キャンセル",
             "2ab7fd4b6d": "保存",
-            "dda5924a40": "チェックには Git ブランチとホストされたレビューコンテキストが必要です",
+            "dda5924a40": "チェックには Git ブランチとホスト型レビューコンテキストが必要です",
             "976cefd02f": "チェックは利用できません",
             "b5dd73a105": "チェックを表示するワークスペースを選択",
             "a4ef4e0832": "ワークスペースが選択されていません",
             "5594400d73": "修正が必要なチェックはありません。",
             "abf59262fb": "Agent を開始する前に、コマンド入力全体を確認して編集してください。",
-            "4ede779461": "AI を使用してレビューの競合を解決する",
+            "4ede779461": "AI を使用してレビューの競合を解決",
             "3b203c62f8": "これにより、PR からコメントが完全に削除されます。",
             "5788d1059d": "レビュースレッドを更新できませんでした。GitHub API の使用枠を確認してください。",
-            "07871c0589": "別の PR をリンクする",
+            "07871c0589": "別の PR をリンク",
             "7f4489f370": "更新",
             "5c88c6db07": "{{value0}} で開く",
             "7fad8509fe": "AI で修正する",
@@ -15762,7 +15779,7 @@
             "430f1a62d4": "選択したスレッドをホスト上で解決できませんでした。",
             "updateReactionFailed": "反応を更新できませんでした。",
             "gitlabMoreActions": "その他の MR 操作",
-            "gitlabLinkAnother": "別の MR をリンクする",
+            "gitlabLinkAnother": "別の MR をリンク",
             "reviewUpdatedAt": "{{review}} の更新: {{time}}",
             "5c1e8f0a7d": "Agent を開始する前にプロンプトを確認してください。プロンプトの送信後、Topo はホスト上の選択したスレッドを解決します。",
             "3b7d0e95c2": "Agent を開始しました。解決したスレッド: {{value0}} 件、失敗: {{value1}} 件。{{value2}}",
@@ -15847,7 +15864,7 @@
             "9a41a687b7": "#{{pr}} までをキューに追加 · {{count}} 件の PR",
             "38a1bccb14": "#{{pr}} までをキューに追加 · {{count}} 件の PR",
             "3de88351c5": "GitHub は、この PR とその下のすべての PR をマージキューに追加します。",
-            "a32fe6dba6": "GitHub は、この PR とその下のスタック内のすべての PR をマージします。",
+            "a32fe6dba6": "GitHub は、この PR とスタック内のその下にあるすべての PR をマージします。",
             "73e0e1819d": "スタックをキューに入れています…",
             "e555a41d32": "スタックをマージ中…",
             "markingReady": "レビュー可能に変更中…",
@@ -16333,15 +16350,15 @@
                 "a54ae21c6f": "ステータス:",
                 "e4e3af15ee": "詳細を表示",
                 "a2fb3f4408": "最初の 100 件のジョブを表示しています",
-                "df137989b3": "最初の 20 個の注釈を表示",
+                "df137989b3": "最初の 20 件の注釈を表示",
                 "1f2b980522": "チェックの詳細を読み込んでいます…",
                 "0c96cd25e5": "解決",
                 "3a71a6ed0b": "チェックとマージが完了する前に競合を解決してください。",
                 "c16762ac8c": "以下のチェックとコメントは、現在取得されているコンテキストを示しています。",
-                "9d0e7bcefc": "PR 操作をブロックしない",
+                "9d0e7bcefc": "ブロックしている PR 操作はありません",
                 "5856874b59": "Topo は、このパネルが開いている間、チェックを更新します。",
                 "b45db92d0e": "修正",
-                "5d4ebf9391": "詳細を検査するか、AI 修正パスを開始します。",
+                "5d4ebf9391": "詳細を確認するか、AI による修正を開始します。",
                 "87cd07c69a": "このブランチには解決する必要のある競合があります",
                 "0975eeaaef": "競合するファイル",
                 "2b2be92919": "コメントを追加",
@@ -16366,7 +16383,7 @@
                 "b4e8a1c902": "キュー待ち",
                 "e8b4c1a903": "解決済み · {{value0}}",
                 "c3a8e5d710": "レビューが必要 · {{value0}}",
-                "a7f0c7e8d1": "キュー",
+                "a7f0c7e8d1": "キューに入れる",
                 "8a621a2c4f": "グループ化",
                 "b13f85d75c": "タイムライン",
                 "f5cf324efa": "コメント表示オプション",
@@ -16566,9 +16583,9 @@
               "merge": {
                 "state": {
                   "04a3015a12": "マージ可能",
-                  "53c6d3b7e9": "GitLab は、この MR はマージできるが、パイプラインはまだ実行中であると言っています",
+                  "53c6d3b7e9": "GitLab によると、この MR はマージ可能ですが、パイプラインはまだ実行中です",
                   "65c847ad1e": "保留中のチェック",
-                  "b41fbc180c": "GitLab は、この MR はマージできるが、一部のパイプラインジョブが失敗したと言っています",
+                  "b41fbc180c": "GitLab によると、この MR はマージ可能ですが、一部のパイプラインジョブが失敗しました",
                   "49ac4fec10": "チェックに失敗しました",
                   "22b7e50621": "GitLab がマージ競合を報告",
                   "96b05e374c": "競合",
@@ -16581,20 +16598,20 @@
                   "5105b0e584": "承認が必要です",
                   "46dc85711b": "この MR をマージするには GitLab の承認が必要です",
                   "893a999c8c": "変更要求",
-                  "c65408a99d": "レビュアーがこの MR の変更をリクエストしました",
+                  "c65408a99d": "レビュアーがこの MR に対して変更をリクエストしました",
                   "01ab632a21": "未解決のスレッド",
                   "4191fdfcec": "GitLab では、マージ前に未解決のディスカッションを解決する必要があります",
                   "bf628700f6": "チェックに合格する必要があります",
                   "37d8637c70": "GitLab では、この MR をマージする前にパイプラインが成功する必要があります",
                   "049ea91a82": "パイプラインはまだ実行中です",
                   "382c70faeb": "遅れ",
-                  "2c61100b3a": "マージする前にブランチを更新する",
+                  "2c61100b3a": "マージする前にブランチを更新してください",
                   "195917574e": "確認中",
                   "ff6db2db63": "GitLab はまだこの MR のステータスを計算中です",
                   "4ecc0d90ee": "ブロック中",
                   "a0f3de7023": "GitLab はこの MR がブロックされていると報告しています",
                   "804ecf93e8": "GitLab は最終的なマージステータスを報告していません",
-                  "a5c049afe4": "GitLab は、この MR はマージできると言っています"
+                  "a5c049afe4": "GitLab によると、この MR はマージ可能です"
                 }
               }
             }
@@ -16960,9 +16977,9 @@
               "review": {
                 "button": {
                   "label": {
-                    "96ae7358e0": "スタックに PR をプッシュして作成する",
-                    "8e8149a0bf": "下書き PR をスタックに作成する",
-                    "8df1a05952": "スタックに PR を作成する"
+                    "96ae7358e0": "プッシュしてスタックに PR を作成",
+                    "8e8149a0bf": "スタックに下書き PR を作成",
+                    "8df1a05952": "スタックに PR を作成"
                   }
                 }
               }
@@ -17103,7 +17120,7 @@
             "resumeInNewNativeChat": "新しいチャットで再開",
             "resumeInNewCli": "新しいターミナルで再開",
             "resumeInNewCliTooltipFork": "この会話のコピーを使って、新しいターミナル Agent のセッションを開始します。",
-            "resumeInNewCliTooltipChat": "このチャットは変更されません。"
+            "resumeInNewCliTooltipChat": "このチャットのセッションと実行中の作業はそのまま残ります。"
           },
           "AiVaultSessionDeleteDialog": {
             "description": "「{{value0}}」を削除します。削除すると、{{value1}} 自体のコマンドラインからも再開できなくなります。",
@@ -20361,7 +20378,7 @@
             "connectedDescription": "このホストは接続されており、自動化を実行できます。",
             "connecting": "接続中",
             "connectingDescription": "このホストに接続しています。",
-            "disconnected": "接続されていません",
+            "disconnected": "未接続",
             "disconnectedDescription": "接続が復元されるまで、このホスト上の自動化は実行できません。",
             "unavailable": "利用不可",
             "unavailableDescription": "この実行ターゲットはもう利用できません。",
@@ -20667,7 +20684,7 @@
             "4a2ab52781": "確認中…",
             "79e7aaed39": "キャンセル",
             "7b3967c12f": "Atlassian API トークン",
-            "3d81bf3ab3": "APIトークン",
+            "3d81bf3ab3": "API トークン",
             "e91b9a4073": "you@example.com",
             "2849ddb295": "Atlassian のメールアドレス",
             "70fcd360c4": "https://example.atlassian.net",
@@ -22252,7 +22269,7 @@
         "permissionAgentSettingsUsedHint": "{{agent}} の権限設定を使用します。",
         "permissionAgentSettingsUnnamedHint": "{{agent}} の権限設定を使用します。Topo ではこのモードを表示できません。",
         "permissionFromAgentSettings": "{{mode}}（{{agent}} の設定より）",
-        "permissionFullAccessDescription": "編集やコマンドの前に確認しません",
+        "permissionFullAccessDescription": "確認しません。チャットでは ask ルールやフックが求めても確認しません",
         "permissionFullAccessCodexDescription": "確認しません。任意のファイルを編集し、ネットワークを使用できます",
         "permissionFullAccessSharedDescription": "編集やコマンドの前に確認しません",
         "pasteFailed": "貼り付けに失敗しました。",
@@ -24311,6 +24328,7 @@
     "tab": {
       "bar": {
         "SortableTabContextMenu": {
+          "openTerminalCopy": "ターミナルでコピーを開く",
           "switchToTerminalView": "ターミナルで続行",
           "switchToChatView": "チャットで続行",
           "allowAutoClose": "自動で閉じるのを許可",
@@ -24754,7 +24772,7 @@
         "claudeArtifactToolSearchPublish": "公開",
         "claudeArtifactToolSearchTokens": "トークン",
         "claudeArtifactToolTitle": "Claude Artifacts",
-        "continueInTerminalButtonTitle": "「ターミナルで続行」ボタンを表示",
+        "continueInTerminalButtonTitle": "「ターミナルでコピーを開く」ボタンを表示",
         "continueInTerminalButtonSearchCli": "CLI",
         "backgroundCompactionToggleLabel": "バックグラウンド圧縮のオンとオフを切り替える",
         "backgroundCompactionTitle": "バックグラウンド圧縮",
@@ -27281,8 +27299,8 @@
         "stackRegistrationFailed": "PR は作成されましたが、GitHub がスタックに追加できませんでした。再試行してスタックへの登録を完了してください。"
       },
       "baseHeadTitleRequired": "ベースブランチ、ヘッドブランチ、タイトルは必須です。",
-      "authRequiredGitea": "Gitea が認証されていません。次の手順：「設定 > 連携」で ORCA_GITEA_TOKEN と Gitea サーバー URL を設定するか、この環境で ORCA_GITEA_API_BASE_URL を設定してください。",
-      "signInHintGitea": "「設定 > 連携」で ORCA_GITEA_TOKEN と Gitea サーバー URL を設定",
+      "authRequiredGitea": "Gitea が認証されていません。次の手順：この環境（macOS と Linux ではシェルのプロファイル）で TOPO_GITEA_TOKEN を設定し、Topo を再起動してください。「設定 > 連携」には Gitea サーバー URL のみを入力してください（または TOPO_GITEA_API_BASE_URL を設定してください）。",
+      "signInHintGitea": "この環境で TOPO_GITEA_TOKEN を、「設定 > 連携」で Gitea サーバー URL を設定",
       "baseAndTitleRequired": "ベースブランチとタイトルは必須です。"
     },
     "model": {
@@ -35273,7 +35291,7 @@
     "commandNotCopied": "コマンドをコピーできませんでした",
     "copyCommand": "コピー",
     "noOutput": "コマンドの出力はありませんでした。",
-    "thisComputer": "このコンピューター",
+    "thisComputer": "このコンピュータ",
     "statusUpdating": "CLI を更新中",
     "statusCount_other": "CLI アップデート {{count}} 件",
     "failedChip": "更新に失敗",
@@ -35335,7 +35353,6 @@
     "updateAllCount": "すべて更新 ({{count}})",
     "updateAllCount_one": "すべて更新 ({{count}})",
     "updateAllCount_other": "すべて更新 ({{count}})",
-    "updateFailedFallback": "更新に失敗しました。",
     "updateAvailable": "更新があります"
   },
   "backgroundWorkerPaused": {

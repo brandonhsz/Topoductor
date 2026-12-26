@@ -4979,6 +4979,7 @@
           "museApiKeySignIn": "Использование Muse недоступно. Вход в Muse выполнен по ключу API, а не по подписке.",
           "museNoAllowance": "Использование Muse недоступно. У этой учётной записи нет лимита подписки Muse.",
           "museAllowanceNotReported": "Использование Muse недоступно. Muse не сообщил лимит подписки.",
+          "museUsageNotReported": "Muse ещё не сообщил об использовании в этом окне. Данные появятся после следующего использования Muse.",
           "opencodeGoFailedStatus": "Ошибка запроса использования OpenCode Go ({{status}})",
           "opencodeGoFailedNetwork": "Ошибка запроса использования OpenCode Go (ошибка сети)",
           "opencodeGoFailedErrorName": "Ошибка запроса использования OpenCode Go ({{errorName}})",
@@ -5003,6 +5004,7 @@
           "antigravityNoQuotaReported": "Использование Antigravity недоступно. Antigravity CLI не сообщил квоту.",
           "antigravityNoQuotaReportedExit": "Использование Antigravity недоступно. Antigravity CLI не сообщил квоту (код выхода {{code}}).",
           "antigravitySignedOut": "Использование Antigravity недоступно. Войдите с помощью `agy`, чтобы получать квоту этой учётной записи.",
+          "antigravityAccountUnconfirmed": "Использование Antigravity недоступно. Topo не удалось подтвердить, к какой учётной записи оно относится. Обновите данные об использовании, чтобы повторить попытку.",
           "antigravityRefreshCancelled": "Обновление использования Antigravity отменено.",
           "antigravityCliTooOld": "Для данных об использовании Antigravity нужен agy {{minVersion}} или новее (обнаружен {{detectedVersion}}). Обновите agy CLI, чтобы видеть квоту в строке состояния.",
           "antigravityCliVersionUnreadable": "Данные об использовании Antigravity недоступны: не удалось прочитать версию agy CLI. Обновите agy до версии {{minVersion}} или новее.",
@@ -8093,6 +8095,11 @@
                 "message": "Данные об использовании Codex обновятся при следующем запуске Codex."
               }
             },
+            "muse": {
+              "notReported": {
+                "label": "В этом окне использования пока нет"
+              }
+            },
             "justNow": "только что",
             "minutesAgo": "{{minutes}} мин назад",
             "hoursAgo": "{{hours}} ч назад",
@@ -8153,6 +8160,7 @@
             "detailed": "Подробно",
             "compact": "Компактно",
             "notChecked": "Данных пока нет",
+            "earlierReading": "Более ранние данные: {{time}}",
             "modelWeeklyLimit": "Недельный лимит {{model}}: {{usage}}",
             "resetsIn": "Сброс через {{duration}}",
             "resetsNow": "Сброс сейчас",
@@ -18830,7 +18838,7 @@
             "resumeInNewNativeChat": "Продолжить в новом чате",
             "resumeInNewCli": "Продолжить в новом терминале",
             "resumeInNewCliTooltipFork": "Начать новую сессию агента в терминале с копией этого разговора.",
-            "resumeInNewCliTooltipChat": "Этот чат останется без изменений."
+            "resumeInNewCliTooltipChat": "Этот чат сохраняет свою сессию и выполняемую работу."
           },
           "AiVaultSessionDeleteDialog": {
             "description": "«{{value0}}» будет удалён. После удаления его нельзя будет продолжить даже из командной строки {{value1}}.",
@@ -24240,7 +24248,7 @@
         "permissionAgentSettingsUsedHint": "Использует ваши настройки разрешений {{agent}}.",
         "permissionAgentSettingsUnnamedHint": "Использует ваши настройки разрешений {{agent}}. Topo не может показать этот режим.",
         "permissionFromAgentSettings": "{{mode}}, из настроек {{agent}}",
-        "permissionFullAccessDescription": "Не спрашивает перед правками и командами",
+        "permissionFullAccessDescription": "Не спрашивает; в чатах — даже если этого требуют ваши правила ask или хуки",
         "permissionFullAccessCodexDescription": "Не спрашивает разрешение; может менять любые файлы и использовать сеть",
         "permissionFullAccessSharedDescription": "Не спрашивает перед правками и командами",
         "pasteFailed": "Не удалось вставить.",
@@ -26357,6 +26365,7 @@
     "tab": {
       "bar": {
         "SortableTabContextMenu": {
+          "openTerminalCopy": "Открыть копию в терминале",
           "switchToTerminalView": "Продолжить в терминале",
           "switchToChatView": "Продолжить в чате",
           "allowAutoClose": "Разрешить автоматическое закрытие",
@@ -26830,7 +26839,7 @@
         "claudeArtifactToolSearchPublish": "публикация",
         "claudeArtifactToolSearchTokens": "токены",
         "claudeArtifactToolTitle": "Артефакты Claude",
-        "continueInTerminalButtonTitle": "Показывать кнопку «Продолжить в терминале»",
+        "continueInTerminalButtonTitle": "Показывать кнопку «Открыть копию в терминале»",
         "continueInTerminalButtonSearchCli": "CLI",
         "backgroundCompactionToggleLabel": "Включить или отключить фоновое сжатие контекста",
         "backgroundCompactionTitle": "Фоновое сжатие контекста",
@@ -28299,7 +28308,6 @@
       "status": "Связь с PR №{{number}} удалена"
     },
     "createReviewFailure": {
-      "authRequiredBitbucket": "Вход в Bitbucket не выполнен. Следующий шаг: подключите Bitbucket в разделе «Настройки > Интеграции» или задайте TOPO_BITBUCKET_* в этом окружении.",
       "authRequiredCommand": "Вход в {{providerName}} не выполнен. Следующий шаг: выполните {{command}} в этом окружении.",
       "authRequiredVariable": "Вход в {{providerName}} не выполнен. Следующий шаг: задайте {{variable}} в этом окружении.",
       "baseNotOnRemote": "базовая ветка ещё не отправлена в удалённый репозиторий. Выберите отправленную базовую ветку или сначала отправьте эту.",
@@ -28307,6 +28315,7 @@
       "branchStatusUnverified": "не удалось проверить состояние ветки. Обновите данные управления версиями и повторите попытку.",
       "createFailed": "{{providerName}} не удалось создать {{reviewLabel}}. Повторите попытку чуть позже.",
       "creationUnconfirmed": "Возможно, создание {{shortLabel}} завершено. Обновление состояния проверки ветки…",
+      "authRequiredBitbucket": "Вход в Bitbucket не выполнен. Следующий шаг: подключите Bitbucket в разделе «Настройки > Интеграции» или задайте TOPO_BITBUCKET_* в этом окружении.",
       "defaultBranch": "выберите ветку для разработки, прежде чем создать {{reviewLabel}}.",
       "detachedHead": "переключитесь на ветку, прежде чем создать {{reviewLabel}}.",
       "dirty": "создайте коммит с локальными изменениями или отмените их, прежде чем создать {{reviewLabel}}.",
@@ -28348,8 +28357,8 @@
         "stackRegistrationFailed": "Пул-реквест создан, но GitHub не удалось добавить его в стек. Повторите попытку, чтобы завершить регистрацию в стеке."
       },
       "baseHeadTitleRequired": "обязательны базовая ветка, исходная ветка и заголовок.",
-      "authRequiredGitea": "Вход в Gitea не выполнен. Укажите TOPO_GITEA_TOKEN. URL сервера задайте в разделе «Настройки» → «Интеграции» или через TOPO_GITEA_API_BASE_URL в этой среде.",
-      "signInHintGitea": "Укажите TOPO_GITEA_TOKEN и URL сервера Gitea в разделе «Настройки» › «Интеграции»",
+      "authRequiredGitea": "Вход в Gitea не выполнен. Укажите TOPO_GITEA_TOKEN в этой среде (в macOS и Linux — в профиле оболочки) и перезапустите Topo. В разделе «Настройки» → «Интеграции» задайте только URL сервера Gitea (или укажите TOPO_GITEA_API_BASE_URL).",
+      "signInHintGitea": "Укажите TOPO_GITEA_TOKEN в этой среде, а URL сервера Gitea — в разделе «Настройки» › «Интеграции»",
       "baseAndTitleRequired": "необходимо указать базовую ветку и заголовок.",
       "authRequiredAzureDevOps": "Azure DevOps не авторизован. Следующий шаг: задайте TOPO_AZURE_DEVOPS_TOKEN в этом окружении (и TOPO_AZURE_DEVOPS_API_BASE_URL для локальных серверов).",
       "signInHintAzureDevOps": "Задайте TOPO_AZURE_DEVOPS_TOKEN (и TOPO_AZURE_DEVOPS_API_BASE_URL для локальных серверов)"
@@ -36671,7 +36680,6 @@
     "updateAllCount_few": "Обновить все ({{count}})",
     "updateAllCount_many": "Обновить все ({{count}})",
     "updateAllCount_other": "Обновить все ({{count}})",
-    "updateFailedFallback": "Не удалось обновить.",
     "updateAvailable": "Доступно обновление"
   },
   "backgroundWorkerPaused": {

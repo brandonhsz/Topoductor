@@ -1,6 +1,7 @@
 import { AntigravityChatAuthConfigSchema } from '../../shared/agent-accounts/antigravity/antigravity-chat-auth-config'
 import { antigravityChatSignIn } from './antigravity-chat-account'
 import { assertAntigravityChatAuthPublished } from './antigravity-chat-auth-publication'
+import { createListenerSet } from '../../shared/collections/listener-set'
 
 /** Whether new chats run on agy's own home and login: only the Google account method. Every other
  *  choice, a malformed one, or one still being saved runs on Topo's home, whose settings.json
@@ -41,7 +42,7 @@ export function savedChatAuthOverridesAgyHost(
 
 let lastRunsInTopoHome = false
 let agyTopoHomeRevision = 0
-const agyTopoHomeListeners = new Set<() => void>()
+const agyTopoHomeListeners = createListenerSet()
 
 export const lastAntigravityChatRunsInTopoHome = (): boolean => lastRunsInTopoHome
 
@@ -54,25 +55,19 @@ export function antigravityChatRunsOnAgyHome(savedAuth: unknown): boolean {
 
 export const antigravityAgyTopoHomeRevision = (): number => agyTopoHomeRevision
 
-export function onAntigravityAgyTopoHomeChanged(listener: () => void): () => void {
-  agyTopoHomeListeners.add(listener)
-  return () => agyTopoHomeListeners.delete(listener)
-}
+export const onAntigravityAgyTopoHomeChanged = agyTopoHomeListeners.subscribe
 
 export function onAntigravityChatApiKeyChanged(): void {
   agyTopoHomeRevision += 1
-  agyTopoHomeListeners.forEach((listener) => listener())
+  agyTopoHomeListeners.notify()
 }
 
-const chatAuthChangeListeners = new Set<() => void>()
+const chatAuthChangeListeners = createListenerSet()
 
-export function onAntigravityChatAuthChanged(listener: () => void): () => void {
-  chatAuthChangeListeners.add(listener)
-  return () => chatAuthChangeListeners.delete(listener)
-}
+export const onAntigravityChatAuthChanged = chatAuthChangeListeners.subscribe
 
 export function emitAntigravityChatAuthChanged(): void {
-  chatAuthChangeListeners.forEach((listener) => listener())
+  chatAuthChangeListeners.notify()
 }
 
 export function publishAntigravitySignInAuth(auth: 'signedIn' | 'signedOut' | 'unknown'): void {

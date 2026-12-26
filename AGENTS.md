@@ -16,6 +16,10 @@ If selection fans out excessively, use scoped checks and report limits. Use the 
 
 Use `gh run watch <run-id> --compact --exit-status` or `gh pr checks --watch` to prevent token waste
 
+# Architecture
+
+[`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) maps the processes, what each owns, and where new code goes.
+
 # Repo Rules
 
 - Ensure main is always releasable

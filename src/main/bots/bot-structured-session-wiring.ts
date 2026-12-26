@@ -15,7 +15,7 @@ import type { BotChatRow } from '../../shared/bots/bot-chat-row'
 import { createBotLookupIndex } from '../../shared/bots/bot-lookup-index'
 import type { BotRunSessionReads } from './bot-look-around-store'
 import { botRunSessionModes } from './bot-run-session-modes'
-import type { BotTurnNoteRead } from './bot-active-work'
+import type { BotTurnNoteRead } from './bot-idle-items-note'
 import {
   createSessionLaunchedToolsStore,
   sessionHostMcpChanges,

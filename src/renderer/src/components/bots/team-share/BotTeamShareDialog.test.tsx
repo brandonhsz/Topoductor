@@ -22,7 +22,7 @@ vi.mock('@/lib/bot-host-topo-account', () => ({
   useBotHostOnOwnAccount: () => true
 }))
 // A Slack workspace with a member and a search that finds people: none of it may reach the dialog.
-vi.mock('../bot-connector-entries', () => ({
+vi.mock('../connectors/bot-connector-entries', () => ({
   useBotConnectorEntries: () => [
     { kind: 'slack', key: 'slack:T1', teamId: 'T1', title: { service: 'Slack', name: 'Acme' } }
   ]
@@ -40,7 +40,7 @@ vi.mock('../slack/use-slack-who-can-ask', () => ({
   })
 }))
 vi.mock('../use-bot-host-label', () => ({ useBotHostLabel: () => 'Jo’s Mac' }))
-vi.mock('../topo-cloud-signed-out', () => ({ useTopoCloudSignedOut: () => false }))
+vi.mock('../connectors/topo-cloud-signed-out', () => ({ useTopoCloudSignedOut: () => false }))
 vi.mock('../sharing/use-shared-bot-request-answer', () => ({
   useSharedBotRequestAnswer: () => ({ answering: false, answer: async () => {} })
 }))
