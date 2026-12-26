@@ -31,6 +31,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'list'],
     summary: 'List scheduled Topo automations',
+    rootHelp: { section: 'Automations' },
     usage: 'topo automations list [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     examples: ['topo automations list', 'topo automations list --json']
@@ -38,6 +39,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'show'],
     summary: 'Show one Topo automation',
+    rootHelp: { section: 'Automations' },
     usage: 'topo automations show <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
@@ -46,6 +48,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'create'],
     summary: 'Create a scheduled Topo automation',
+    rootHelp: { section: 'Automations' },
     usage:
       'topo automations create --name <name> (--trigger <preset|cron|rrule> | --on "<source>.<event> ..."... | --once --by <time> with --bot) --prompt <text> (--provider <agent> [--setup run|skip] [--repo <selector>|--workspace <selector>|--project <id-or-name> [--host <host>]|--project-host-setup <id>] | --bot <name> [--agent <agent> [--model <id>] [--effort <level>]] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|owner|none|channel:<channel>] [--once [--by <time>]] [--item <n>]) [--precheck <command>] [--json]',
     allowedFlags: [
@@ -139,6 +142,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'edit'],
     summary: 'Edit a Topo automation',
+    rootHelp: { section: 'Automations' },
     usage:
       'topo automations edit <id> [--name <name>] [--trigger <preset|cron|rrule|none>] [--on "<source>.<event> ..."|none]... [--setup run|skip] [--agent <agent>|bot] [--model <id>] [--effort <level>] [--runs-in new|chat|chat:<id>] [--results-to chat|thread|owner|none|channel:<channel>|linear:<issue>] [--once [--by <time>]] [--json]',
     allowedFlags: [
@@ -204,6 +208,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
     aliases: [['automations', 'delete']],
     destructive: true,
     summary: 'Remove a Topo automation and its run history',
+    rootHelp: { section: 'Automations' },
     usage: 'topo automations remove <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
@@ -212,6 +217,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'run'],
     summary: 'Run a Topo automation now',
+    rootHelp: { section: 'Automations' },
     usage: 'topo automations run <id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id'],
     positionalArgs: ['id'],
@@ -228,6 +234,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'cancel-run'],
     summary: 'Cancel an automation run Topo still shows as running',
+    rootHelp: { section: 'Automations', order: 1 },
     usage: 'topo automations cancel-run <automation-id> --run <run-id> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'run'],
     positionalArgs: ['id'],
@@ -240,6 +247,7 @@ export const AUTOMATION_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['automations', 'runs'],
     summary: 'List automation run history',
+    rootHelp: { section: 'Automations' },
     usage:
       'topo automations runs [--id <automation-id>] [--limit <n>] [--cursor <cursor>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'id', 'limit', 'cursor'],

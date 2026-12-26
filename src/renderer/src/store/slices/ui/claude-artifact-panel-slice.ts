@@ -4,7 +4,7 @@ import type {
 } from '../../../../../shared/artifacts/claude-artifacts'
 import type { NativeChatClaudeArtifactKind } from '../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
 import type { RuntimeClientTarget } from '../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
-import type { UISliceGet, UISliceSet } from './ui-slice-contract-core'
+import type { AppStoreGet as UISliceGet, AppStoreSet as UISliceSet } from '../../types'
 
 /** Where the panel was opened from: the host that holds the record, and the chat that shows it. */
 export type ClaudeArtifactPanelOrigin = {

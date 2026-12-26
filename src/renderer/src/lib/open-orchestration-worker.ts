@@ -184,10 +184,12 @@ export async function openWorkerTranscript(
             executionHostId: LOCAL_EXECUTION_HOST_ID
           }
         : null
-    if (log && canOpenAiVaultSessionLogInTopo(log)) {
-      if (await openAiVaultSessionLogInTopo(log, { notifyMissingWorkspace: false })) {
-        return true
-      }
+    if (
+      log &&
+      canOpenAiVaultSessionLogInTopo(log) &&
+      (await openAiVaultSessionLogInTopo(log, { notifyMissingWorkspace: false }))
+    ) {
+      return true
     }
   }
   return !signal?.aborted && (await noLog()) === true

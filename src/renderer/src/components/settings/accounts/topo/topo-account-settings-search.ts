@@ -1,6 +1,6 @@
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
 import { translate } from '@/i18n/i18n'
-import { translateSearchKeyword } from '../../search/settings-search-keywords'
+import { searchKeywords } from '../../search/settings-search-keywords'
 
 export const getTopoAccountSettingsSearchEntries = createLocalizedCatalog(() => [
   {
@@ -9,14 +9,14 @@ export const getTopoAccountSettingsSearchEntries = createLocalizedCatalog(() => 
       'auto.components.settings.topoAccount.searchDescription',
       'Sign in or out of the account used by Artifacts and Topo Relay.'
     ),
-    keywords: [
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordAccount', 'account'),
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordLogin', 'login'),
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordLogout', 'logout'),
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordSignIn', 'sign in'),
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordSignOut', 'sign out'),
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordRelay', 'relay'),
-      ...translateSearchKeyword('auto.components.settings.topoAccount.keywordCloud', 'cloud')
-    ]
+    keywords: searchKeywords([
+      ['auto.components.settings.topoAccount.keywordAccount', 'account'],
+      ['auto.components.settings.topoAccount.keywordLogin', 'login'],
+      ['auto.components.settings.topoAccount.keywordLogout', 'logout'],
+      ['auto.components.settings.topoAccount.keywordSignIn', 'sign in'],
+      ['auto.components.settings.topoAccount.keywordSignOut', 'sign out'],
+      ['auto.components.settings.topoAccount.keywordRelay', 'relay'],
+      ['auto.components.settings.topoAccount.keywordCloud', 'cloud']
+    ])
   }
 ])

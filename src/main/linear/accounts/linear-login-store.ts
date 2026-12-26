@@ -10,17 +10,14 @@ import {
   ConnectLoginSchema,
   type ConnectLogin
 } from '../../../../cloud/packages/connector-contract/src/connect-login-seal'
-import {
-  ensureTopoDir,
-  ensureWorkspaceTokenDir,
-  getWorkspaceLoginPath
-} from './linear-credential-paths'
+import { ensureWorkspaceTokenDir, getWorkspaceLoginPath } from './linear-credential-paths'
 import {
   getWorkspaceFile,
   inWorkspaceRegistryOrder,
   workspaceLoginFileCache
 } from './linear-workspace-registry'
 import type { ConnectorConnectRedeem } from '../../../../cloud/packages/connector-contract/src/connect-messages'
+import { ensureTopoUserDir } from '../../credentials/topo-user-directory'
 
 export type LinearLogin = ConnectLogin
 
@@ -49,7 +46,7 @@ export async function saveWorkspaceLogin(
     ) {
       return
     }
-    await ensureTopoDir()
+    await ensureTopoUserDir()
     await ensureWorkspaceTokenDir()
     await writeEncryptedCredential(
       'Linear',

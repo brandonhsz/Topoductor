@@ -29,8 +29,10 @@ import {
   browserRouteSessionRegistry,
   browserRouteWebContentsRegistry
 } from '../../browser/routing/sessions/browser-route-session-runtime'
-import '../../../shared/topo-profiles/constants'
-import { TOPO_BROWSER_BLANK_URL } from '../../../shared/browser/browser-blank-page'
+import {
+  BROWSER_CLIENT_HISTORY_RESTORE_SRC,
+  TOPO_BROWSER_BLANK_URL
+} from '../../../shared/browser/browser-blank-page'
 import {
   DOC_PREVIEW_PARTITION,
   parseDocPreviewUrl
@@ -157,6 +159,7 @@ export function installBrowserWebviewHostPolicy(
         return
       }
     }
+    const isHistoryRestoreAttach = isRoutePartition && src === BROWSER_CLIENT_HISTORY_RESTORE_SRC
     const isDocPreviewAttach = isAdmissibleDocPreviewAttach(partition, src)
     // The Claude artifact panel keeps claude.ai's session in its own persistent partition.
     const isClaudeAiAttach = isAdmissibleClaudeAiAttach(partition, src)
@@ -188,6 +191,7 @@ export function installBrowserWebviewHostPolicy(
       !isExtensionPageAttach &&
       !isSidePanelAttach &&
       !isClaudeAiAttach &&
+      !isHistoryRestoreAttach &&
       ((!normalizedSrc && !attachArgument) ||
         (!isProfilePartition && !isRoutePartition && !isLocalSshPartition) ||
         (isRoutePartition && normalizedSrc !== TOPO_BROWSER_BLANK_URL && !attachArgument))
@@ -213,7 +217,7 @@ export function installBrowserWebviewHostPolicy(
     delete (webPreferences as Record<string, unknown>).preloadURL
     // Electron 43 omits inherited arguments; clear defensively so future inheritance cannot leak browser-host identity.
     delete webPreferences.additionalArguments
-    if (attachArgument || isSidePanelAttach) {
+    if (attachArgument || isSidePanelAttach || isHistoryRestoreAttach) {
       delete params.src
     }
     webPreferences.nodeIntegration = false

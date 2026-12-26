@@ -1,5 +1,4 @@
 import { webContents } from 'electron'
-import '../../../../shared/topo-profiles/constants'
 import { TOPO_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
 import { parseChromeExtensionUrl } from '../../../../shared/browser/extensions/browser-extension-url'
 import { browserManager } from '../../guest-lifecycle/manager/browser-manager'

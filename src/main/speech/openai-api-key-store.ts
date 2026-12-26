@@ -9,9 +9,9 @@ import {
   classifyUnenvelopedCredential,
   type SecretAtRestProtection
 } from '../../shared/secure-storage/secret-at-rest-protection'
-import { mkdir, readFile, rm } from 'node:fs/promises'
-import { homedir } from 'node:os'
+import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import { ensureTopoUserDir, topoUserDir } from '../credentials/topo-user-directory'
 
 type StoredOpenAiKey = {
   encryptedKeyBase64: string
@@ -20,19 +20,8 @@ type StoredOpenAiKey = {
 const OPENAI_SPEECH_TOKEN_FILE = 'openai-speech-token.enc'
 let cachedOpenAiSpeechApiKey: string | null = null
 
-function getTopoDir(): string {
-  return join(homedir(), '.topo')
-}
-
-async function ensureTopoDir(): Promise<void> {
-  const dir = getTopoDir()
-  if (!(await credentialFileExists(dir))) {
-    await mkdir(dir, { recursive: true })
-  }
-}
-
 export function getOpenAiKeyPath(): string {
-  return join(getTopoDir(), OPENAI_SPEECH_TOKEN_FILE)
+  return join(topoUserDir(), OPENAI_SPEECH_TOKEN_FILE)
 }
 
 async function readLegacyJsonStoredOpenAiKey(): Promise<StoredOpenAiKey | null> {
@@ -88,7 +77,7 @@ export async function saveOpenAiSpeechApiKey(apiKey: string): Promise<void> {
     if (!trimmed) {
       throw new Error('OpenAI API key is required')
     }
-    await ensureTopoDir()
+    await ensureTopoUserDir()
     if (getSecretStore().isEncryptionAvailable()) {
       await stageCredentialFile(getOpenAiKeyPath(), getSecretStore().encryptString(trimmed))
       cachedOpenAiSpeechApiKey = trimmed

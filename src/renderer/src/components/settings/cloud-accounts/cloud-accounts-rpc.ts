@@ -15,7 +15,7 @@ import type {
 const LOCAL: RuntimeClientTarget = { kind: 'local' }
 
 export function readCloudAccountsOverview(): Promise<CloudAccountsOverview> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.overview', {})
+  return callRuntimeRpc<CloudAccountsOverview>(LOCAL, 'cloudAccounts.overview', {})
 }
 
 export function saveCloudProfile(input: {
@@ -23,7 +23,7 @@ export function saveCloudProfile(input: {
   name: string
   isDefault?: boolean
 }): Promise<CloudProfile> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.profile.save', input)
+  return callRuntimeRpc<CloudProfile>(LOCAL, 'cloudAccounts.profile.save', input)
 }
 
 export async function removeCloudProfile(id: string): Promise<void> {
@@ -34,7 +34,10 @@ export function inspectCloudToken(
   provider: CloudProviderId,
   token: string
 ): Promise<CloudTokenInspection> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.token.inspect', { provider, token })
+  return callRuntimeRpc<CloudTokenInspection>(LOCAL, 'cloudAccounts.token.inspect', {
+    provider,
+    token
+  })
 }
 
 export function addCloudAccount(input: {
@@ -43,7 +46,7 @@ export function addCloudAccount(input: {
   token: string
   scopeId: string
 }): Promise<CloudAccount> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.account.add', input)
+  return callRuntimeRpc<CloudAccount>(LOCAL, 'cloudAccounts.account.add', input)
 }
 
 export async function removeCloudAccount(id: string): Promise<void> {
@@ -51,7 +54,7 @@ export async function removeCloudAccount(id: string): Promise<void> {
 }
 
 export function testCloudAccount(id: string): Promise<CloudAccount> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.account.test', { id })
+  return callRuntimeRpc<CloudAccount>(LOCAL, 'cloudAccounts.account.test', { id })
 }
 
 export function saveCloudRule(input: {
@@ -60,7 +63,7 @@ export function saveCloudRule(input: {
   pattern: string
   profileId: string
 }): Promise<CloudRule> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.rule.save', input)
+  return callRuntimeRpc<CloudRule>(LOCAL, 'cloudAccounts.rule.save', input)
 }
 
 export async function removeCloudRule(id: string): Promise<void> {
@@ -68,11 +71,11 @@ export async function removeCloudRule(id: string): Promise<void> {
 }
 
 export function readCloudProject(repoId: string): Promise<CloudProjectView> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.project.get', { repoId })
+  return callRuntimeRpc<CloudProjectView>(LOCAL, 'cloudAccounts.project.get', { repoId })
 }
 
 export function pinCloudProject(repoId: string, profile: string | null): Promise<CloudProjectView> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.project.pin', { repoId, profile })
+  return callRuntimeRpc<CloudProjectView>(LOCAL, 'cloudAccounts.project.pin', { repoId, profile })
 }
 
 export function setCloudProjectProvider(
@@ -80,7 +83,11 @@ export function setCloudProjectProvider(
   provider: CloudProviderId,
   profileId: string | null
 ): Promise<CloudProjectView> {
-  return callRuntimeRpc(LOCAL, 'cloudAccounts.project.provider', { repoId, provider, profileId })
+  return callRuntimeRpc<CloudProjectView>(LOCAL, 'cloudAccounts.project.provider', {
+    repoId,
+    provider,
+    profileId
+  })
 }
 
 /** Status bar, project page and Settings re-read when any of them changes something. */

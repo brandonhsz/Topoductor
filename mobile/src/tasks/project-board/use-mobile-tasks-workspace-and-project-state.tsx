@@ -269,7 +269,7 @@ export function useMobileTasksWorkspaceAndProjectState(model: RouteAndItemStateM
     setSetupPrompt,
     // A created workspace's review, including its approved run, keeps its item busy until it settles.
     creatingKey:
-      creatingKey ?? (topoYamlTrustPrompt?.created ? topoYamlTrustPrompt.item.key : null),
+      creatingKey ?? (topoYamlTrustPrompt?.created ? topoYamlTrustPrompt.request.item.key : null),
     setCreatingKey,
     mutatingStatus,
     tryBeginMutation,

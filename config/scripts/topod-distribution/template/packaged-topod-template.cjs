@@ -1,5 +1,5 @@
 // Desktop deployment template ships JS/addons for every target, with no Node runtime (D2); SSH/managed deployments materialize its slots.
-// Reseal SignPath-modified binaries: node config/scripts/packaged-topod-template.cjs --reseal-signed <appDir> <signedListFile>.
+// Reseal SignPath-modified binaries: node config/scripts/topod-distribution/template/packaged-topod-template.cjs --reseal-signed <appDir> <signedListFile>.
 const { createHash } = require('node:crypto')
 const {
   closeSync,

@@ -4,6 +4,7 @@ import { SettingsFileSettingView } from './SettingsFileSetting'
 
 const OK: SettingsFileStatus = {
   path: '/home/ada/.topo/settings.json',
+  displayPath: '~/.topo/settings.json',
   state: 'ok',
   pendingCount: 0,
   ignoredKeys: [],

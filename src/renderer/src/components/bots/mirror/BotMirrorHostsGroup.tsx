@@ -77,7 +77,7 @@ export function BotMirrorHostsGroup({ bot }: { bot: Bot }): React.JSX.Element | 
   const others = view
     ? view.hosts.filter((host) => host.machineId !== ownMachineId).map((host) => host.machineId)
     : []
-  const run = (method: string, params: unknown): void => {
+  const run = (method: Parameters<typeof callBotMirror>[1], params: unknown): void => {
     setBusy(true)
     callBotMirror(bot, method, params)
       .catch((error: unknown) => toast.error(botErrorMessage(error)))

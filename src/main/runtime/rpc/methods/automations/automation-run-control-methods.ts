@@ -1,5 +1,5 @@
 import { AutomationRunApprove } from '../../../../../shared/rpc-contract/automations/automation-run-control-params'
-import { AutomationRunCancel } from '../../../../../shared/rpc-contract/automations/automation-params'
+import { AutomationRunRef } from '../../../../../shared/rpc-contract/automations/automation-params'
 import { defineMethod } from '../../core'
 
 /** Workflow run controls: resume a paused run, stop it, or answer its approval step. */
@@ -8,7 +8,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     name: 'automation.runResume',
     permission: 'workspace',
     share: 'not-shared',
-    params: AutomationRunCancel,
+    params: AutomationRunRef,
     handler: async (params, { runtime }) => ({
       run: await runtime.resumeAutomationRun(
         params.automationId,
@@ -21,7 +21,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     name: 'automation.runCancel',
     permission: 'workspace',
     share: 'not-shared',
-    params: AutomationRunCancel,
+    params: AutomationRunRef,
     handler: async (params, { runtime }) => ({
       run: await runtime.stopAutomationRun(params.automationId, params.runId, params.expectedOwner)
     })

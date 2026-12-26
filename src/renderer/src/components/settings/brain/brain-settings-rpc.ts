@@ -30,11 +30,11 @@ export function decideBrainProposal(
   proposalId: string,
   decision: 'approve' | 'reject'
 ): Promise<BrainPage | null> {
-  return callRuntimeRpc(target, 'brain.inbox.decide', { proposalId, decision })
+  return callRuntimeRpc<BrainPage | null>(target, 'brain.inbox.decide', { proposalId, decision })
 }
 
 export function verifyBrainPage(target: RuntimeClientTarget, pageId: string): Promise<BrainPage> {
-  return callRuntimeRpc(target, 'brain.verify', { pageId })
+  return callRuntimeRpc<BrainPage>(target, 'brain.verify', { pageId })
 }
 
 export async function forgetBrainPage(target: RuntimeClientTarget, pageId: string): Promise<void> {

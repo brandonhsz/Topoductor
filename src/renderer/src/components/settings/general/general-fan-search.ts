@@ -1,14 +1,14 @@
 import { translate } from '@/i18n/i18n'
 import { createLocalizedCatalog } from '@/i18n/localized-catalog'
-import { translateSearchKeyword } from '../search/settings-search-keywords'
+import { searchKeywords } from '../search/settings-search-keywords'
 
 function fanSearchKeywords(): string[] {
-  return [
-    ...translateSearchKeyword('settings.fanSmart.keywordFan', 'fan'),
-    ...translateSearchKeyword('settings.fanSmart.keywordFans', 'fans'),
-    ...translateSearchKeyword('settings.fanSmart.keywordSmart', 'smart'),
-    ...translateSearchKeyword('settings.fanSmart.keywordTemperature', 'temperature')
-  ]
+  return searchKeywords([
+    ['settings.fanSmart.keywordFan', 'fan'],
+    ['settings.fanSmart.keywordFans', 'fans'],
+    ['settings.fanSmart.keywordSmart', 'smart'],
+    ['settings.fanSmart.keywordTemperature', 'temperature']
+  ])
 }
 
 export const getGeneralFanSearchEntries = createLocalizedCatalog(() => [
@@ -28,8 +28,10 @@ export const getGeneralFanSearchEntries = createLocalizedCatalog(() => [
     ),
     keywords: [
       ...fanSearchKeywords(),
-      ...translateSearchKeyword('settings.fanSmart.keywordReset', 'reset'),
-      ...translateSearchKeyword('settings.fanSmart.keywordLearning', 'learning')
+      ...searchKeywords([
+        ['settings.fanSmart.keywordReset', 'reset'],
+        ['settings.fanSmart.keywordLearning', 'learning']
+      ])
     ]
   }
 ])

@@ -94,7 +94,7 @@ export async function buildTopodNode({ target, outputDir, sharedJavaScript, env 
       TOPOD_TEMPLATE_JAVASCRIPT: sharedJavaScript ?? '',
       TOPOD_BUILD_TARGET: target,
       TOPOD_OUT_DIR: outputDir,
-      TOPOD_PREBUILDS_DIR: TOPOD_PREBUILDS_DIR,
+      TOPOD_PREBUILDS_DIR,
       ...(runtimePath ? { TOPOD_NODE_RUNTIME_PATH: runtimePath } : {})
     },
     stdio: 'inherit',

@@ -1,6 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
-import type { UISlice, UISliceGet, UISliceSet } from './ui-slice-contract'
+import type { UISlice } from './ui-slice-contract'
 import type { UiMutateTopoHookTrustParams } from '../../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import type { PersistedTrustedTopoHooks } from '../../../../../shared/workspace-setup/topo-yaml-hook-types'
 import { getRepoExecutionHostId } from '../../../../../shared/execution-host/execution-host'
@@ -10,9 +10,10 @@ import {
   syncPairedHostTopoHookTrustMutation
 } from '../../../runtime/repo-hooks/remote-topo-hook-trust'
 import { sanitizeTrustedTopoHooks } from './ui-slice-hydration-sanitizers'
+import type { AppStoreGet, AppStoreSet } from '../../types'
 
 async function restoreLocalHookTrustFromHost(
-  set: UISliceSet,
+  set: AppStoreSet,
   fallback: PersistedTrustedTopoHooks
 ): Promise<void> {
   try {
@@ -41,7 +42,7 @@ function showLocalSaveError(silent?: boolean): void {
 }
 
 function persistLocalHookTrustMutation(
-  set: UISliceSet,
+  set: AppStoreSet,
   mutation: UiMutateTopoHookTrustParams,
   options?: { silent?: boolean; force?: boolean }
 ): Promise<PersistedTrustedTopoHooks | null> | undefined {
@@ -161,8 +162,8 @@ function persistLocalHookTrustMutation(
 }
 
 export function createTopoHookTrustActions(
-  set: UISliceSet,
-  get: UISliceGet
+  set: AppStoreSet,
+  get: AppStoreGet
 ): Pick<
   UISlice,
   | 'trustedTopoHooks'

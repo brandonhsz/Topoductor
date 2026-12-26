@@ -178,22 +178,6 @@ export function sameTopodMigrationBlob(
   )
 }
 
-/** The channel plus each kind's capability; empty when nothing is sent. */
-export function requiredMigrationBlobCapabilities(
-  descriptors: readonly Pick<TopodMigrationBlobDescriptor, 'blobKind'>[]
-): string[] {
-  if (descriptors.length === 0) {
-    return []
-  }
-  const kinds = new Set(descriptors.map((entry) => entry.blobKind))
-  return [
-    TOPOD_MIGRATION_BLOB_CHANNEL_RUNTIME_CAPABILITY,
-    ...TOPOD_MIGRATION_BLOB_KINDS.filter((kind) => kinds.has(kind)).map(
-      (kind) => TOPOD_MIGRATION_BLOB_KIND_CONTRACTS[kind].capability
-    )
-  ]
-}
-
 /** The first kind the destination cannot install, so the refusal names what would be lost. */
 export function findUnsupportedMigrationBlobKind(
   descriptors: readonly Pick<TopodMigrationBlobDescriptor, 'blobKind'>[],

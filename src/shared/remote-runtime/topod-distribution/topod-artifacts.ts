@@ -66,9 +66,6 @@ export const topodNodeRuntimeRelativePath = (
   ...topodNodeRuntimeExecutable(target).split('/')
 ]
 
-/** N-API level the slot addons are built for; equals SLOT_NAPI_VERSION in the prebuild script. */
-export const TOPOD_ADDON_NAPI_VERSION = 8
-
 export const TOPOD_NODE_PTY_DIR = 'node_modules/node-pty'
 export const TOPOD_CLI_ENTRY_FILENAME = 'out/cli/index.js'
 export const TOPOD_CLI_PACKAGE_FILENAME = 'out/package.json'
@@ -90,7 +87,7 @@ export const TOPOD_NODE_PTY_JS_ARTIFACTS = [
   'lib/worker/conoutSocketWorker.js'
 ].map((file) => `${TOPOD_NODE_PTY_DIR}/${file}`)
 
-/** The prebuild slot's files (config/scripts/topod-prebuild-slot-contents.mjs), relative to build/Release. */
+/** The prebuild slot's files (config/scripts/topod-distribution/prebuilds/topod-prebuild-slot-contents.mjs), relative to build/Release. */
 export function topodNodePtySlotFiles(target: string): string[] {
   if (isWindowsTarget(target)) {
     return [

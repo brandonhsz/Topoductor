@@ -17,6 +17,7 @@ import {
   runtimeNativeChatReadError
 } from './native-chat-runtime-contract'
 import { translate } from '@/i18n/i18n'
+import type { RpcMethodName } from '../../../../../../../shared/rpc-contract/rpc-params-catalog.generated'
 
 /** Match local IPC so session consumers can read local or runtime-owned transcripts. */
 export type NativeChatSessionTransport = Pick<NativeChatApi, 'readSession' | 'subscribe'> & {
@@ -82,9 +83,14 @@ function createRuntimeNativeChatTransport(
           transcriptPath,
           capabilities: { transcriptSourceOrder: 1 }
         })
-        const result = await callRuntimeRpc<unknown>(target, request.method, request.params, {
-          timeoutMs: 15_000
-        })
+        const result = await callRuntimeRpc<unknown>(
+          target,
+          request.method as RpcMethodName,
+          request.params,
+          {
+            timeoutMs: 15_000
+          }
+        )
         return parseRuntimeNativeChatReadSessionResult(result)
       } catch (err) {
         return { error: toRuntimeNativeChatErrorMessage(err) }

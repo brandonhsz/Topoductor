@@ -169,6 +169,17 @@ TOPO_RELAY_TEST_POSTGRES_URL=postgres://postgres@127.0.0.1:55440/topo_relay_test
 docker rm -f topo-relay-pg
 ```
 
-Configuration is read from environment variables validated in
-`apps/relay/src/config.ts`. `TOPO_RELAY_ASSIGNMENT_SIGNING_KEY` (at least 32
-bytes) is the only required value; everything else has a local default.
+Configuration is validated in `apps/relay/src/config.ts`. The default
+`combined` relay role requires these environment variables before it can start:
+
+- `TOPO_RELAY_PUBLIC_URL` and `TOPO_RELAY_CELL_URL`: relay origins. Loopback
+  origins can use HTTP for local development.
+- `TOPO_RELAY_AUTH_ISSUER` and `TOPO_RELAY_JWKS_URL`: the test issuer and its
+  JWKS endpoint. Serve a disposable JWKS locally for offline readiness checks.
+- `TOPO_RELAY_ADMIN_AUDIENCE` and `TOPO_RELAY_DEPLOY_SERVICE_ACCOUNT`: the
+  audience and service account identity expected by admin authentication.
+- `TOPO_RELAY_ASSIGNMENT_SIGNING_KEY`: a disposable signing key of at least
+  32 characters for local development.
+
+A director role also requires at least one cell in `TOPO_RELAY_CELLS_JSON`.
+The database defaults to SQLite when no PostgreSQL URL is supplied.

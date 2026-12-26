@@ -28,6 +28,7 @@ const openWindows: EventEmitter[] = []
 function navigationRuntime(): TopoRuntimeService {
   const runtime = new TopoRuntimeService(
     partialRuntimeStore({
+      getProjects: () => [],
       getRepos: () => [REPO],
       getRepo: (id) => (id === REPO.id ? REPO : undefined)
     })

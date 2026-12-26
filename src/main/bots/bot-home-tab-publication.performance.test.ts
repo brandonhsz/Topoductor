@@ -86,7 +86,8 @@ function makeFleetHeadlessRig(workspaceCount: number) {
     getWorkspaceSessionHostIds: () => ['local'],
     getMobileClientTabSelections: () => clientSelections,
     getRepo: () => undefined,
-    getRepos: () => []
+    getRepos: () => [],
+    getProjectGroups: () => []
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: minimal profile store stub for headless TopoRuntimeService perf contract.
   const runtime = new TopoRuntimeService(storeStub as never)

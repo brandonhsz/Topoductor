@@ -56,10 +56,6 @@ export class TopodFeatureReadiness {
 // One runtime per topod process; the desktop's never installs one, so all features read open.
 let current = new TopodFeatureReadiness()
 
-export function topodFeatureReadiness(): TopodFeatureReadiness {
-  return current
-}
-
 /** topod startup: every feature starts closed and opens where its phase finishes. */
 export function installTopodFeatureReadiness(): TopodFeatureReadiness {
   current = new TopodFeatureReadiness(TOPOD_FEATURES)

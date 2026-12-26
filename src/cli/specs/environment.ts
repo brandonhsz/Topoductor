@@ -17,6 +17,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['host', 'list'],
     summary: 'List every machine this Topo host can target, and how to name each one',
+    rootHelp: { section: 'Hosts', summary: 'List targetable machines and how to name each one' },
     usage: 'topo host list [--tools] [--include-wsl] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'include-wsl', 'tools'],
     booleanFlags: ['include-wsl', 'tools'],
@@ -57,6 +58,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     path: ['host', 'rm'],
     destructive: true,
     summary: 'Remove one saved SSH target from this Topo host',
+    rootHelp: { section: 'Hosts', summary: 'Remove a saved SSH target' },
     usage: 'topo host rm --host ssh:<target-id> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'host'],
     notes: [
@@ -72,6 +74,10 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['environment', 'add'],
     summary: 'Save a remote Topo runtime environment from a pairing code',
+    rootHelp: {
+      section: 'Environments',
+      summary: 'Save a remote Topo runtime from a pairing code'
+    },
     usage: 'topo environment add --name <name> --pairing-code <code> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'pairing-code', 'name'],
     notes: [
@@ -82,6 +88,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['environment', 'list'],
     summary: 'List saved Topo runtime environments',
+    rootHelp: { section: 'Environments', summary: 'List saved remote Topo runtimes' },
     usage: 'topo environment list [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS],
     notes: [
@@ -91,6 +98,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['environment', 'show'],
     summary: 'Show one saved Topo runtime environment',
+    rootHelp: { section: 'Environments', summary: 'Show one saved remote Topo runtime' },
     usage: 'topo environment show --environment <selector> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment']
   },
@@ -98,6 +106,7 @@ export const ENVIRONMENT_COMMAND_SPECS: CommandSpec[] = [
     path: ['environment', 'rm'],
     destructive: true,
     summary: 'Remove one saved Topo runtime environment',
+    rootHelp: { section: 'Environments', summary: 'Remove a saved remote Topo runtime' },
     usage: 'topo environment rm --environment <selector> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'environment']
   }

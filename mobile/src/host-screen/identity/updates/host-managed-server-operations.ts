@@ -1,6 +1,5 @@
 // The two desktop RPCs a phone uses for the computer's SSH-managed servers; the desktop answers both.
 import * as z from 'zod'
-import type { TopodManagedPastLiveTerminals } from '../../../../../src/shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { bindDeferredRpcOperation, defineRpcOperation } from '../../../transport/rpc/rpc-operation'
 import { rpcResultVariant } from '../../../transport/rpc/rpc-operation-result-reader'
 
@@ -67,8 +66,3 @@ export const managedServerUpdate = bindDeferredRpcOperation(
     read: rpcResultVariant('managed-server-update', OutcomeSchema)
   })
 )
-
-export type ManagedServerUpdateParams = {
-  selector: string
-  pastLiveTerminals?: TopodManagedPastLiveTerminals
-}

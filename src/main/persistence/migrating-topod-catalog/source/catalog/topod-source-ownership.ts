@@ -37,17 +37,6 @@ export function repoBelongsToAnyTopodSource(repo: Repo, targetIds: ReadonlySet<s
   return repoMatchesTopodTargets(repo, targetIds)
 }
 
-export function projectGroupBelongsToTopodSource(
-  group: Pick<ProjectGroup, 'connectionId' | 'executionHostId'>,
-  targetId: string
-): boolean {
-  if (group.connectionId === targetId) {
-    return true
-  }
-  const host = parseExecutionHostId(group.executionHostId)
-  return host?.kind === 'ssh' && host.targetId === targetId
-}
-
 export function projectGroupBelongsToAnyTopodSource(
   group: Pick<ProjectGroup, 'connectionId' | 'executionHostId'>,
   targetIds: ReadonlySet<string>

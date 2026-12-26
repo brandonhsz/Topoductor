@@ -3,7 +3,8 @@ import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch
 import type { Store } from '../persistence/loading-store/store'
 import type {
   AutomationDispatchResult,
-  AutomationRun
+  AutomationRun,
+  AutomationRunStarter
 } from '../../shared/automations/history/automation-run'
 import type { Automation } from '../../shared/automations/automation-definition'
 import {
@@ -37,12 +38,12 @@ import type {
 } from '../../shared/remote-runtime/session-graph/runtime-client-events'
 import type { AutomationRunEvent } from '../../shared/automation-event-triggers'
 import {
-  latestAutomationEvent,
   runForEvent,
   type AutomationOnceEffects,
   type AutomationTriggerRunContext,
   type EventRunOptions
 } from './automation-trigger-runs'
+import { manualRunOccurrence } from './automation-rerun'
 import { runDueAutomations } from './automation-due-runs'
 import type { AutomationServiceOptions } from './automation-service-options'
 
@@ -146,7 +147,12 @@ export class AutomationService {
     this.timer = null
   }
 
-  async runNow(automationId: string): Promise<AutomationRun> {
+  /** With `rerunRunId`, retries that finished run for its own time and event. */
+  async runNow(
+    automationId: string,
+    startedBy?: AutomationRunStarter,
+    rerunRunId?: string
+  ): Promise<AutomationRun> {
     const generation = this.dispatchGeneration
     const listed = this.store.listAutomations().find((entry) => entry.id === automationId)
     if (!listed) {
@@ -154,8 +160,10 @@ export class AutomationService {
     }
     const automation = captureLegacyRunTarget(this.store, listed, this.allowRemoteHostScheduling)
     const target = this.resolveTarget(automation)
-    const event = latestAutomationEvent(this.store, automation)
-    const run = await this.runs.createRun(automation, Date.now(), 'manual', event)
+    const run = await this.runs.createRun(
+      automation,
+      ...manualRunOccurrence(this.store, automation, startedBy, rerunRunId)
+    )
     // The saved pending row is the acknowledgement; the lane owns execution behind earlier launches.
     this.launchInLane(automation, run, target, generation)
     return run

@@ -39,7 +39,7 @@ export function MobileHomeTabHeader(props: {
   const t = useMobileTranslation()
   const onBack = useContext(HomeTabBackContext)
   return (
-    <NavBarButtonOnSheetContext value={true}>
+    <NavBarButtonOnSheetContext value>
       <View style={styles.chrome}>
         <View style={styles.row}>
           {onBack ? (

@@ -91,14 +91,13 @@ export function findTopoEntrySlots(
 export function approvalsAtTopoEntries(
   trustStates: ReadonlyMap<string, CodexHookTrustState>,
   slots: ReadonlyMap<CodexEventName, TopoEntrySlot>,
-  keySourcePaths: readonly string[],
-  command: string
+  keySourcePaths: readonly string[]
 ): Map<CodexEventLabel, TopoEntryApproval[]> {
   return new Map(
     [...slots].map(([eventName, slot]) => {
       const eventLabel = CODEX_EVENT_LABEL[eventName]
       const approvals = keySourcePaths.flatMap((sourcePath) => {
-        const key = computeTrustKey({ sourcePath, eventLabel, command, ...slot })
+        const key = computeTrustKey({ sourcePath, eventLabel, ...slot })
         const state = trustStates.get(key)
         return state?.trustedHash ? [{ ...state, key, trustedHash: state.trustedHash }] : []
       })
@@ -152,12 +151,7 @@ export function findStopgapTopoHashes(found: {
   knownTopoHashes: readonly CodexHookHashes[]
 }): CodexHookHashes {
   const slots = findTopoEntrySlots(found.hooks, found.command)
-  const approvals = approvalsAtTopoEntries(
-    found.trustStates,
-    slots,
-    found.keySourcePaths,
-    found.command
-  )
+  const approvals = approvalsAtTopoEntries(found.trustStates, slots, found.keySourcePaths)
   return {
     ...computeTopoCodexHookHashes(found.command),
     ...Object.fromEntries(

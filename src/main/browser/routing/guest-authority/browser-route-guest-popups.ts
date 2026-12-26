@@ -1,5 +1,4 @@
 import type { Session, WebContents } from 'electron'
-import '../../../../shared/topo-profiles/constants'
 import { TOPO_BROWSER_BLANK_URL } from '../../../../shared/browser/browser-blank-page'
 import {
   isBlankBrowserPopupUrl,
