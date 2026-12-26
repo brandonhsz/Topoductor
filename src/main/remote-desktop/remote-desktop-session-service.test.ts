@@ -58,6 +58,8 @@ async function vncServer(): Promise<{ port: number; peers: Socket[]; received: B
   const received: Buffer[] = []
   const server = createServer((socket) => {
     peers.push(socket)
+    // Windows reports the client's destroy as ECONNRESET.
+    socket.on('error', () => undefined)
     socket.on('data', (bytes) => received.push(bytes))
     socket.write('RFB 003.889\n')
   })
