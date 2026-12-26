@@ -119,6 +119,7 @@ describe('isAllowedAntigravityWorkerOrchestrationCommand', () => {
       'topo orchestration reply --from term_1 --id msg_1 --body "Confirmed."',
       'topo orchestration task-update --from term_1 --note "Running checks (2/3)"',
       'topo orchestration check --terminal term_1 --unread --json',
+      'topo orchestration check --dispatch disp_1 --terminal term_1',
       'topo orchestration brief --dispatch disp_1',
       '"/Applications/Topo.app/Contents/Resources/bin/topo" orchestration send --type worker_done --subject "Done" --body "Mentioned --pairing-code and --file in summary text" --task-id t1 --dispatch-id d1 --outcome succeeded'
     ]) {

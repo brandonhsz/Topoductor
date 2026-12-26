@@ -145,6 +145,10 @@ export abstract class TopoRuntimeWithInvalidateAllHandlesForPty extends TopoRunt
     this.ptyControllerInventoryGenerationByProvider.set(providerKey, generation)
   }
 
+  isPtyRegistrationPending(ptyId: string): boolean {
+    return this.pendingPtyRegistrationIncarnations.has(ptyId)
+  }
+
   onPtySpawned(
     ptyId: string,
     incarnationId?: PtyIncarnationId,

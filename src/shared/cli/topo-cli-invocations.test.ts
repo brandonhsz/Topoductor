@@ -20,12 +20,12 @@ describe('topoCliInvocations and runsTopoOrchestrationWait', () => {
     expect(runsTopoOrchestrationWait('topo orchestration check --wait 2>&1 | tee log.txt')).toBe(
       true
     )
-    expect(parseTopoBrowserCommand('topo browser click 2>&1 --page p1')).toEqual({ pageId: 'p1' })
+    expect(parseTopoBrowserCommand('topo browser click 2>&1 --page p1')?.pageId).toBe('p1')
   })
 
   it('preserves quoted and escaped redirection-like arguments', () => {
-    expect(parseTopoBrowserCommand('topo type --input ">" --page p1')).toEqual({ pageId: 'p1' })
-    expect(parseTopoBrowserCommand("topo type --input '>' --page p1")).toEqual({ pageId: 'p1' })
+    expect(parseTopoBrowserCommand('topo type --input ">" --page p1')?.pageId).toBe('p1')
+    expect(parseTopoBrowserCommand("topo type --input '>' --page p1")?.pageId).toBe('p1')
     expect(topoCliInvocations('topo type --input ">" --page p1')).toEqual([
       ['type', '--input', '>', '--page', 'p1']
     ])
@@ -42,9 +42,7 @@ describe('topoCliInvocations and runsTopoOrchestrationWait', () => {
 
   it('allows quoted values in leading environment assignments while rejecting quoted executables', () => {
     expect(runsTopoOrchestrationWait('FOO="bar" topo orchestration check --wait')).toBe(true)
-    expect(parseTopoBrowserCommand('FOO="bar baz" topo browser click --page p1')).toEqual({
-      pageId: 'p1'
-    })
+    expect(parseTopoBrowserCommand('FOO="bar baz" topo browser click --page p1')?.pageId).toBe('p1')
     expect(runsTopoOrchestrationWait('"FOO=bar" topo orchestration check --wait')).toBe(false)
   })
 

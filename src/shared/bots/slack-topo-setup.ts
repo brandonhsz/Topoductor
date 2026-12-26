@@ -28,6 +28,14 @@ export type SlackAddingStep = { kind: 'adding'; teamId: string }
 type LostStep = { kind: 'uncertain'; teamId: string }
 /** Topo is allowed there, yet Slack wants this bot approved by itself, as today. */
 type OwnApprovalStep = { kind: 'prepare'; teamId: string; update: false; ownApproval: true }
+/** Topo is allowed there, and Slack lets it ask the admin for this bot, or did. */
+export type SlackAdminStep = {
+  kind: 'admin'
+  teamId: string
+  approval: 'needed' | 'requested' | 'denied'
+  /** Desktop: the Topo account the setup began with, which it stays on. */
+  sharedAccountId?: string
+}
 
 const ADDING_POLL_MS = 3_000
 // Longer than the cloud takes to add a bot, even one whose adding broke off.
@@ -90,15 +98,20 @@ export function slackTopoStart(
 export function slackTopoShown(
   step: SlackTopoStep,
   state: ConnectorBotSlackStateResponse | null
-): SlackTopoStep | SlackAddingStep | LostStep | OwnApprovalStep {
-  if (!state || step.busy) {
+): SlackTopoStep | SlackAddingStep | LostStep {
+  const created = state !== null && slackTeamState(state, step.teamId).state === 'created'
+  // A bot with an app gets a link when Topo's approval is gone: it stays until it is used.
+  if (!state || step.busy || (step.link && created)) {
     return step
   }
   const next = slackTopoStart(state, step.teamId)
   if (next && next.kind !== 'topo') {
     return next
   }
-  return slackTeamState(state, step.teamId).state === 'created' ? ownApproval(step.teamId) : step
+  const place = state.viaTopo?.find((entry) => entry.teamId === step.teamId)?.step
+  return created && place !== 'waiting' && place !== 'allow'
+    ? { kind: 'adding', teamId: step.teamId }
+    : step
 }
 
 /** A refusal's reason that is Topo's own limit on bots it adds; connecting only this one still works. */
@@ -115,6 +128,7 @@ export async function settleSlackSetup(
   options: { current: () => boolean; onAdding: () => void; unasked?: true }
 ): Promise<
   | { step: SlackTopoStep | OwnApprovalStep | { kind: 'installed'; teamId: string } }
+  | { step: SlackAdminStep }
   | { app: ConnectorBotSlackAppResponse }
   | Extract<BotSlackResult<never>, { ok: false }>
   | null
@@ -130,6 +144,9 @@ export async function settleSlackSetup(
     }
     const { value } = result
     if (!('state' in value)) {
+      if (value.adminApproval) {
+        return { step: { kind: 'admin', teamId, approval: value.adminApproval } }
+      }
       return options.unasked ? { step: ownApproval(teamId) } : { app: value }
     }
     if (value.state === 'installed') {

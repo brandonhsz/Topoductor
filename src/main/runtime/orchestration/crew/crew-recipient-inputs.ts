@@ -6,6 +6,7 @@ import {
   type DispatchInput
 } from './crew-recipient-owner-queries'
 import type { TopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address'
+import { isStructuredWorkerHandle } from '../../../../shared/orchestration/workers/structured-worker-handle'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import {
@@ -222,7 +223,9 @@ export function createCrewRecipientInputs(
         }
         return [...ids].sort()
       },
-      chatRecipient: key.terminalHandle === null && Boolean(key.topoSessionId) && records !== null,
+      readsOwnMail: key.topoSessionId
+        ? key.terminalHandle === null && records !== null
+        : !isStructuredWorkerHandle(key.address),
       fallback: () => {
         const reachable = key.topoSessionId ? fallback(key.topoSessionId) : Boolean(key.paneKey)
         if (reachable === undefined) {
