@@ -243,10 +243,7 @@ export function useSidebarSectionRows(args: SectionRowsArgs) {
         : effectiveCollapsedGroups,
     [effectiveCollapsedGroups, hostScopedGroups, hostSectionsMayDraw]
   )
-  const rows = useMemo(
-    () => rowPlan.render(rowCollapsedGroups),
-    [rowPlan, rowCollapsedGroups]
-  )
+  const rows = useMemo(() => rowPlan.render(rowCollapsedGroups), [rowPlan, rowCollapsedGroups])
   const { orderedHostOptions, hostDragActive, setHostDragActive, handleReorderHostSections } =
     useHostSectionOrder(hostOptions)
   const sectionRows = useMemo(() => {
