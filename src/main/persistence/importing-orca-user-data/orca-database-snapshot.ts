@@ -5,6 +5,7 @@ import Database from '../../sqlite/sync-database'
 import { hardenSqliteDatabaseFiles } from '../../sqlite/harden-database-files'
 import { PROFILE_STATE_DATABASE_SCHEMA_VERSION } from '../profile-state/database/profile-state-database-schema'
 import { writeProfileStateDatabaseSnapshotAsync } from '../profile-state/database/profile-state-database-snapshot'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 
 const BUSY_TIMEOUT_MS = 5_000
 
@@ -130,5 +131,5 @@ async function hasWalSidecars(databasePath: string): Promise<boolean> {
 }
 
 export function isMissingPath(error: unknown): boolean {
-  return error instanceof Error && 'code' in error && error.code === 'ENOENT'
+  return isFileMissing(error)
 }

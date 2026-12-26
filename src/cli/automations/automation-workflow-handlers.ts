@@ -17,6 +17,7 @@ import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags
 import { automationRunsRpc, readAllAutomationRuns } from './automation-runs-paging'
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
+import { errorMessage } from '../../shared/errors/error-message'
 
 /** `--steps-file` as validated steps: a JSON list, or an object with a `steps` list. */
 export function readAutomationStepsFlag(
@@ -33,7 +34,7 @@ export function readAutomationStepsFlag(
   } catch (error) {
     throw new RuntimeClientError(
       'invalid_argument',
-      `Could not read --steps-file ${path}: ${error instanceof Error ? error.message : String(error)}`
+      `Could not read --steps-file ${path}: ${errorMessage(error)}`
     )
   }
   const raw =
@@ -43,10 +44,7 @@ export function readAutomationStepsFlag(
   try {
     return parseAutomationSteps(raw, null)
   } catch (error) {
-    throw new RuntimeClientError(
-      'invalid_argument',
-      error instanceof Error ? error.message : String(error)
-    )
+    throw new RuntimeClientError('invalid_argument', errorMessage(error))
   }
 }
 
