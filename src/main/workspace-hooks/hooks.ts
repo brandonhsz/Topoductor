@@ -68,7 +68,7 @@ async function getHookShell(): Promise<string> {
 
 // A UNC drive-mount repo's file opens only through its drive path.
 export function loadHooks(repoPath: string): TopoHooks | null {
-  // An offline bridge project's topo.yaml is reached only over 9P (slice 10): it has no hooks now.
+  // An offline bridge project's topo.yaml is reached only over 9P: it has no hooks now.
   if (wslBridgeOfflineDistroOfPath(repoPath)) {
     return null
   }

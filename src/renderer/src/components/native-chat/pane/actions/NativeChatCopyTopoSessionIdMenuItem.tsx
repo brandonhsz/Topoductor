@@ -1,4 +1,3 @@
-import { Copy } from 'lucide-react'
 import { toast } from 'sonner'
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -46,17 +45,19 @@ async function copyTopoId(
 export function CopyTopoIdMenuItem({
   resolveTopoSessionId,
   copy,
+  icon,
   onSettled
 }: {
   resolveTopoSessionId: () => Promise<string | null>
   copy: CopyTopoIdMenuItemCopy
+  icon?: React.ReactNode
   onSettled?: () => void
 }): React.JSX.Element {
   return (
     <Tooltip>
       <TooltipTrigger asChild>
         <DropdownMenuItem onSelect={() => void copyTopoId(resolveTopoSessionId, copy, onSettled)}>
-          <Copy />
+          {icon}
           {copy.label}
         </DropdownMenuItem>
       </TooltipTrigger>
@@ -69,14 +70,17 @@ export function CopyTopoIdMenuItem({
 
 /** Copies the chat's Topo session ID from the host: `topo_session_id:<root>`, which `/clear` keeps. */
 export function NativeChatCopyTopoSessionIdMenuItem({
-  resolveTopoSessionId
+  resolveTopoSessionId,
+  icon
 }: {
   resolveTopoSessionId: () => Promise<string | null>
+  icon?: React.ReactNode
 }): React.JSX.Element {
   const t = useTranslate()
   return (
     <CopyTopoIdMenuItem
       resolveTopoSessionId={resolveTopoSessionId}
+      icon={icon}
       copy={{
         label: t('components.native-chat.contextMenu.copyTopoSessionId', 'Copy Topo Session ID'),
         tooltip: t(

@@ -80,9 +80,16 @@ export const EMULATOR_COMMAND_SPECS: CommandSpec[] = [
     path: ['emulator', 'type'],
     summary: 'Type any text (Android without a stream: US ASCII)',
     rootHelp: { section: 'Mobile Emulator (iOS Simulator / Android)', args: '<text>' },
-    usage: 'topo emulator type <text> [--device <id>] [--worktree <selector>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'text', 'device', 'emulator', 'worktree'],
-    positionalArgs: ['text']
+    usage:
+      'topo emulator type (<text> [--device <id>] | --text-stdin --device <udid|serial>) [--worktree <selector>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'text', 'text-stdin', 'device', 'emulator', 'worktree'],
+    positionalArgs: ['text'],
+    notes: [
+      "Use --text-stdin for a password. Topo keeps the text out of process arguments, Topo's own output and logs, and the clipboard. Screenshots, `topo emulator ax` and live viewers still show whatever the field shows.",
+      '--text-stdin needs the exact UDID or serial of a running device, takes US keyboard text only, and on Android needs a live stream. One trailing newline is dropped.',
+      'Success means the keys were sent, not that a field took them. Check with `topo emulator ax`.'
+    ],
+    examples: ['pass show test-app/login | topo emulator type --text-stdin --device <udid> --json']
   },
   {
     path: ['emulator', 'key'],

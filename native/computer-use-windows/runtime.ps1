@@ -2146,7 +2146,7 @@ function Get-TopoHandshake {
         supports = [pscustomobject]@{
             apps = [pscustomobject]@{ list = $true; bundleIds = $false; pids = $true; launch = $true }
             windows = [pscustomobject]@{ list = $true; targetById = $true; targetByIndex = $true; focus = $false; moveResize = $false }
-            observation = [pscustomobject]@{ screenshot = $true; annotatedScreenshot = $false; elementFrames = $true; ocr = $false; disabledState = $true }
+            observation = [pscustomobject]@{ screenshot = $true; annotatedScreenshot = $false; elementFrames = $false; ocr = $false; disabledState = $true }
             actions = [pscustomobject]@{
                 click = $true
                 typeText = $true
@@ -2990,6 +2990,9 @@ function Invoke-TopoOperation($Operation) {
                 }
                 $pointerNeed = "element $($Operation.element.index) has no Invoke, Select or Toggle action, so clicking it needs the real mouse"
                 $alternative = "For a text field, use set-value instead."
+                if (@(Get-TopoExpandCollapseActions $element) -contains "Expand") {
+                    $alternative += " This element lists Expand, so try perform-secondary-action --action Expand first."
+                }
             }
             $clickHandle = $handle
             $clickRoot = $root

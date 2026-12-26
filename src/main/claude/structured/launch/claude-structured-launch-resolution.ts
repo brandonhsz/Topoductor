@@ -318,6 +318,7 @@ export function claudeStructuredLaunchPart(
           : {})
       },
       env: withSessionMcpToolsEnv(baseEnv, delivered),
+      configDir: launchHome,
       inheritedEnvToDelete: refused.envToDelete,
       // The agent runtime follows Topo's CLI directory on PATH so another topo cannot shadow it.
       cliRuntimeCommand: command

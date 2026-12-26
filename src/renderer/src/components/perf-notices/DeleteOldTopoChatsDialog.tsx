@@ -43,7 +43,7 @@ function openCleanupSetting(): void {
 export async function requestOldTopoChatDeletion(previewId: string): Promise<OldTopoChatsDeletion> {
   const timeoutMs = DELETE_OLD_TOPO_CHATS_REPLY_MS
   return withTimeout(
-    callRuntimeRpc<OldTopoChatsDeletion>(
+    callRuntimeRpc(
       runtimeTargetForOwnerEnvironment(null),
       'workspaceCleanup.deleteOldTopoChats',
       { previewId, replyBy: Date.now() + timeoutMs },

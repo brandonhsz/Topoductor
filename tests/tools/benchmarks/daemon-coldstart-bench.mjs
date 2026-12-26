@@ -184,7 +184,9 @@ function runIteration({ exe, fixtureDir, timeoutMs, lingerMs }) {
       HOME: isolatedHome,
       USERPROFILE: isolatedHome,
       TOPO_E2E_HOME_DIR: isolatedHome,
-      TOPO_E2E_HEADLESS: '1'
+      TOPO_E2E_HEADLESS: '1',
+      // Why: overrides an inherited TOPO_E2E_FOREGROUND or TOPO_E2E_HEADFUL, either of which would show the window.
+      TOPO_BACKGROUND_LAUNCH: '1'
     }
     delete env.CODEX_HOME
     delete env.TOPO_CODEX_HOME

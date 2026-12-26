@@ -429,6 +429,7 @@ topo emulator tap 0.5 0.7 --worktree active --json
 topo emulator tap --label "Log in" --worktree active --json
 topo emulator wait --label "Welcome" --worktree active --json
 topo emulator type "hello" --worktree active --json
+pass show test-app/login | topo emulator type --text-stdin --device <udid-or-serial> --json
 topo emulator key Backspace --worktree active --json
 topo emulator gesture '[{"type":"begin","x":0.5,"y":0.8},{"type":"move","x":0.5,"y":0.4},{"type":"end","x":0.5,"y":0.2}]' --worktree active --json
 topo emulator button home --worktree active --json
