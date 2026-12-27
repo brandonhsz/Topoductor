@@ -9,7 +9,7 @@ import {
 import { topodStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/topod-distribution/topod-standalone-artifacts.ts'
 import { readTopodMobileWebAssetFilenames } from './topod-mobile-web-bundle.mjs'
 
-/** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes (design D2). */
+/** The runtime enters through `.runtime-node`'s executableSha256 string, never its bytes. */
 export function computeTopodFullVersion(
   artifactDir,
   { target, agentBrowserFilename, standalone = false }

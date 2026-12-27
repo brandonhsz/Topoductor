@@ -19,6 +19,7 @@ import { posixCurrentBootIdentityAssignment } from './remote-install-lock-boot-i
 import { posixEndedPidNamespaceShellFunction } from './topod-ended-pid-namespace-shell'
 import { openPosixLockDescriptor } from './posix-lock-descriptor'
 import { posixLaunchMutexOwnerGoneFunction } from './topod-launch-mutex-owner'
+import { runOwnerProbeCommand } from './topod-loopback-owner-gone-script'
 import { TOPOD_PROBE_ANSWERS, posixRelaunchProbeVerdictCases } from './topod-relaunch-probe-verdict'
 
 // A slot's PID marker can be empty or garbled after a crash; these shell pieces write it safely and judge it fail-closed (#51014).
@@ -153,6 +154,8 @@ export function posixSlotLaunchGuardCommands(args: {
   server: string
   standalone: string
   legacyNodePath?: string
+  /** The user asked to set the last server's files aside: only proof passes, and it is fingerprinted. */
+  setAside?: boolean
 }): string[] {
   const machineIdAssignment = posixMachineIdAssignment(args.host)
   const dataRootOwnedCheck =
@@ -198,7 +201,7 @@ export function posixSlotLaunchGuardCommands(args: {
     'if [ "$topod_is_local_fs" = 1 ]; then ' +
     'case "$topod_pm_mt:$topod_bt" in [0-9]*:[0-9]*) [ "$topod_pm_mt" -lt "$topod_bt" ] && topod_local_reboot=1 ;; esac; fi; ' +
     'if [ "$topod_local_reboot" = 0 ]; then ' +
-    `${dataRootOwnedCheck} topod_ns_probe=$(topod_ns_probe_fn); ` +
+    `${dataRootOwnedCheck} ${runOwnerProbeCommand('topod_ns_probe', args.setAside)} ` +
     `case "$topod_ns_probe" in ${posixRelaunchProbeVerdictCases(args.host, fileMtimeExpr)} esac; fi;`
   const inData = (name: string): string => `"$topod_ud/${name}"`
   return [
@@ -206,7 +209,7 @@ export function posixSlotLaunchGuardCommands(args: {
     `topod_host_inst_file=${inData(HOST_INSTALLATION_FILENAME)}; topod_keypair_file=${inData(E2EE_KEYPAIR_FILENAME)}; topod_meta_file=${inData(PRIMARY_RUNTIME_METADATA_FILE)}; topod_inst_lock=${inData(TOPOD_LOCK_FILE_NAME)};`,
     // Define once so WSL direct-exec commands stay well under MAX_COMMAND_LINE_CHARS.
     // The answer is the probe's last non-empty line (a runtime may warn on stdout first); only a known answer is echoed.
-    `topod_ns_probe_fn() { topod_npo=$( { ${args.crossNsProbe}; } | LC_ALL=C tr -d '\\r' | LC_ALL=C sed -n '/[^[:space:]]/h; \${x;p;}'); case "$topod_npo" in ${TOPOD_PROBE_ANSWERS}) echo "$topod_npo" ;; *) echo OTHER ;; esac; }; topod_login_umask=$(umask); umask 077; ` +
+    `topod_ns_probe_fn() { topod_npo=$( { ${args.crossNsProbe}; } | LC_ALL=C tr -d '\\r' | LC_ALL=C sed -n '/[^[:space:]]/h; \${x;p;}'); case "$topod_npo" in ${TOPOD_PROBE_ANSWERS} | CLEAN@???? | REFUSED@???? | MISSING_SOCK@????${args.setAside ? ' | HELD:[DPSX]:*' : ''}) echo "$topod_npo" ;; *) echo OTHER ;; esac; }; topod_login_umask=$(umask); umask 077; ` +
       `topod_rfile_ready() { [ -s "$topod_rfile" ] || return 1; [ "$(head -c ${TOPOD_READINESS_MAX_BYTES + 1} "$topod_rfile" 2>/dev/null | wc -c)" -le ${TOPOD_READINESS_MAX_BYTES} ] || return 2; head -c ${TOPOD_READINESS_MAX_BYTES} "$topod_rfile" 2>/dev/null | grep -q '"topo_server_ready"'; };`,
     'topod_jstr() { sed -n \'s/.*"\'"$1"\'"[[:space:]]*:[[:space:]]*"\\([^"]*\\)".*/\\1/p\' ${2:+"$2"} 2>/dev/null | head -n 1; }; ' +
       'topod_legacy_data_owned() { ' +
@@ -310,7 +313,7 @@ export function posixSlotLaunchGuardCommands(args: {
     'case "$topod_scan_st" in 2) topod_guard_abort S1 ;; 3) topod_guard_abort S2 ;; esac;',
     // Unmarked slots, legacy .topod-pid-machine, or Linux hosts without PID-ns ID lack namespace identity; probe the data root before replacing markers.
     'if { [ -z "$topod_pb" ] || { [ -r /proc/self/cmdline ] && [ -z "$topod_pns" ]; }; } && [ -z "$topod_need_reboot_check" ]; then ' +
-      'topod_leg_probe=$(topod_ns_probe_fn); ' +
+      `${runOwnerProbeCommand('topod_leg_probe', args.setAside)} ` +
       'case "$topod_leg_probe" in CLEAN | REFUSED | MISSING_SOCK) ' +
       'topod_rfile_ready; case $? in 0) topod_legacy_data_owned || topod_guard_abort U1 ;; 2) topod_guard_abort U2 ;; esac; ' +
       'if [ "$topod_leg_probe" = REFUSED ]; then { topod_path_is_local "$topod_meta_file" && { [ ! -e "$topod_inst_lock" ] || { topod_path_is_local "$topod_inst_lock" && topod_inst_lock_dead; }; }; } || topod_guard_abort U:REFUSED; fi; ' +

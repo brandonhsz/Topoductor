@@ -167,7 +167,7 @@ export async function launchTopodAndAwaitReadiness(
       spec,
       launchDetach,
       (await target.conn.topodLaunchEnv?.({ fullVersion: spec.fullVersion })) ?? [],
-      authSock.options
+      { ...authSock.options, setAsideLeftovers: target.conn.topodSetAsideLeftovers }
     )
     let launchOutput: string
     try {

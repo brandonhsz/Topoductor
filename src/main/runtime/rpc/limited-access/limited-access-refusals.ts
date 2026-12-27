@@ -206,6 +206,7 @@ export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
   'orchestration.reset',
   'orchestration.callerShow',
   'orchestration.sessionAddress',
+  'orchestration.sessionActiveRuns',
   'orchestration.partyLocation',
   'orchestration.partyOpen',
   'preflight.check',

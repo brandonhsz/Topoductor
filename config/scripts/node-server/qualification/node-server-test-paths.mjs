@@ -5,7 +5,7 @@ export function nodeServerTestPaths() {
     'src/main/persistence/profile-state',
     'src/main/persistence/loading-store/profile-writing/profile-state',
     'src/main/sqlite',
-    // The topod server's identity and stop path, which Windows SSH hosts rely on (W2).
+    // The topod server's identity and stop path, which Windows SSH hosts rely on.
     'src/main/topod/instance-lock/topod-instance-lock.test.ts',
     // The directory, not a prefix: its siblings are POSIX-host unit tests pr.yml already runs.
     'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',

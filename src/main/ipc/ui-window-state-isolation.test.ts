@@ -229,6 +229,19 @@ function invokeSetUI(win: FakeBrowserWindow, payload: Partial<PersistedUIState>)
   handler({ sender: win.webContents }, payload)
 }
 
+const WORKER_DISPLAY = {
+  projectBadge: false,
+  projectName: false,
+  agentIcon: true,
+  timestamp: true,
+  status: true
+}
+const SHARED_BOT_FILTERS = {
+  hideSharedBots: false,
+  hidePoppedOutBots: false,
+  workerDisplay: WORKER_DISPLAY
+}
+
 describe('multi-window per-window UI state isolation and restore', () => {
   let profileDir: string
 
@@ -287,8 +300,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
         sortBy: 'manual',
         hidePausedBots: false,
         hideSleepingBots: false,
-        hideSharedBots: false,
-        hidePoppedOutBots: false,
+        ...SHARED_BOT_FILTERS,
         hideSleepingWorkers: false
       },
       nextValue: {
@@ -298,6 +310,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
         hideSleepingBots: true,
         hideSharedBots: false,
         hidePoppedOutBots: false,
+        workerDisplay: { ...WORKER_DISPLAY, projectName: true, status: false },
         hideSleepingWorkers: true
       }
     },
@@ -363,8 +376,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
         sortBy: 'recent',
         hidePausedBots: true,
         hideSleepingBots: false,
-        hideSharedBots: false,
-        hidePoppedOutBots: false,
+        ...SHARED_BOT_FILTERS,
         hideSleepingWorkers: true
       }
     })
@@ -394,8 +406,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
       sortBy: 'recent',
       hidePausedBots: true,
       hideSleepingBots: false,
-      hideSharedBots: false,
-      hidePoppedOutBots: false,
+      ...SHARED_BOT_FILTERS,
       hideSleepingWorkers: true
     })
 
@@ -425,8 +436,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
         sortBy: 'name',
         hidePausedBots: false,
         hideSleepingBots: true,
-        hideSharedBots: false,
-        hidePoppedOutBots: false,
+        ...SHARED_BOT_FILTERS,
         hideSleepingWorkers: false
       },
       botsVisibleHostIds: ['local']
@@ -472,8 +482,7 @@ describe('multi-window per-window UI state isolation and restore', () => {
       sortBy: 'name',
       hidePausedBots: false,
       hideSleepingBots: true,
-      hideSharedBots: false,
-      hidePoppedOutBots: false,
+      ...SHARED_BOT_FILTERS,
       hideSleepingWorkers: false
     })
     expect(bPush.botsVisibleHostIds).toEqual(['local'])

@@ -10,7 +10,7 @@ import {
   redactRuntimeEnvironment,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { runTargetLifecycle } from '../../ipc/ssh/ssh-target-lifecycle-queue'
+import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue'
 import { environmentMatchesManagedTopodCutover } from './topod-managed-migration-status'
 import { requireManagedTopodInfrastructure } from './topod-managed-runtime-context'
 import { ensureTopodManagedTunnel } from './topod-managed-tunnel'

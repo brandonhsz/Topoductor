@@ -21,5 +21,5 @@ export type HomeMoreSectionId =
   | 'plugins'
   | 'artifacts'
 
-/** M0's strong ease-out, as Reanimated's easing. */
+/** The app's strong ease-out, as Reanimated's easing. */
 export const HOME_EASE_OUT = Easing.bezier(...EASE_OUT)

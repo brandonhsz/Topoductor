@@ -77,7 +77,14 @@ describe('Bot options saved and relayed values', () => {
       layout: 'list',
       hideSleepingBots: false,
       hideSharedBots: false,
-      hidePoppedOutBots: false
+      hidePoppedOutBots: false,
+      workerDisplay: {
+        projectBadge: false,
+        projectName: false,
+        agentIcon: true,
+        timestamp: true,
+        status: true
+      }
     })
     expect(normalizeBotSidebarView({ ...old, layout: 'grid' }).layout).toBe('grid')
     expect(normalizeBotSidebarView({ ...old, layout: 'tiles' }).layout).toBe('list')
@@ -88,6 +95,24 @@ describe('Bot options saved and relayed values', () => {
     expect(normalizeBotSidebarView(undefined)).toEqual(DEFAULT_BOT_SIDEBAR_VIEW)
     // A client from before the field still writes its options.
     expect(BotSidebarViewParam.safeParse(old).success).toBe(true)
+  })
+
+  it('Worker display defaults to the plain rows, survives a round trip and is not a filter', () => {
+    expect(normalizeBotSidebarView({ workerDisplay: { projectBadge: 'yes', status: 0 } })).toEqual(
+      DEFAULT_BOT_SIDEBAR_VIEW
+    )
+    const chosen = {
+      ...DEFAULT_BOT_SIDEBAR_VIEW,
+      workerDisplay: {
+        projectBadge: true,
+        projectName: true,
+        agentIcon: false,
+        timestamp: false,
+        status: false
+      }
+    }
+    expect(normalizeBotSidebarView(BotSidebarViewParam.parse(chosen))).toEqual(chosen)
+    expect(countActiveBotSidebarFilters(chosen)).toBe(0)
   })
 
   it('Hide sleeping bots drops asleep bots only, and an old value hides none', () => {

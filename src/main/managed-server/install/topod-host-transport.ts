@@ -1,3 +1,4 @@
+import type { PreparedLaunchSshAuthSock } from './topod-ssh-auth-sock'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { WslTopodHostTarget } from '../../wsl/topod/wsl-topod-host-target'
 import type { RemoteInstallTransport } from './remote-install-transport'
@@ -25,6 +26,12 @@ export function isSshTopodHostTarget(target: TopodHostTarget): target is SshTarg
   return !isWslTopodHostTarget(target) && !isLocalTopodHostTarget(target)
 }
 
+export type TopodLaunchOptions = {
+  preparedSshAuthSock?: PreparedLaunchSshAuthSock | null
+  /** The user's own act: WSL launches only. */
+  setAsideLeftovers?: boolean
+}
+
 export type TopodHostTransport = RemoteInstallTransport & {
   readonly cleanupTransport?: TopodHostTransport
   /** Verify bytes in a new private payload. The caller owns publication and cleanup. */
@@ -36,6 +43,8 @@ export type TopodHostTransport = RemoteInstallTransport & {
   getTarget(): TopodHostTarget
   /** Absent on SSH, which detaches with nohup. */
   readonly topodLaunchDetach?: TopodLaunchDetach
+  /** The user asked to set the last server's leftover files aside, once it is proven gone. */
+  readonly topodSetAsideLeftovers?: boolean
   /** Pass client-only host facts at launch; SSH adds none. */
   readonly topodLaunchEnv?: (
     launch: TopodLaunchEnvRequest

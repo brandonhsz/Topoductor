@@ -23,7 +23,7 @@ import {
   takeRuntimeCodexAccountRestart
 } from '../../../ipc/pty/host-env/codex-restart-runtime'
 import * as writerLocks from '../../../codex/history/shared-store/codex-thread-writer-locks'
-import * as ptyProviders from '../../../ipc/pty/provider/registry'
+import * as ptyProviders from '../../../providers/pty/registry'
 import { ptySpawnPaneFromIds } from '../../../ipc/pty/host-env/spawn-pane-env'
 import { prepareRuntimePtySpawn } from '../../../ipc/pty/runtime/spawn-preflight'
 import { makeRuntimePtySpawnTestDeps } from '../../../ipc/pty/runtime/spawn-preflight-test-deps-fixture'

@@ -11,14 +11,14 @@ import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fall
 import { isDevicePublicKeyB64 } from '../../../../shared/remote-runtime/pairing/device-key-proof'
 import type { AccountDeviceAsk } from './pairing/account-device-admission'
 import type { DeviceEntry } from './pairing/device-entry'
-import { RuntimeRpcBotShareOffers } from './runtime-rpc-bot-share-offers'
+import { RuntimeRpcPairing } from './runtime-rpc-pairing'
 
 // How long an offer waits for an on-demand Relay install before failing the ask.
 const RELAY_PROVIDER_INSTALL_WAIT_MS = 15_000
 // A phone's invite lapses unused after this; it asks again on its next pass.
 const ACCOUNT_PHONE_OFFER_TTL_MS = 10 * 60_000
 
-export class RuntimeRpcAccountDevices extends RuntimeRpcBotShareOffers {
+export class RuntimeRpcAccountDevices extends RuntimeRpcPairing {
   /** Whether this host can admit the account's devices: it has a host key and a Relay to reach. */
   canHostAccountDevices(): boolean {
     return (

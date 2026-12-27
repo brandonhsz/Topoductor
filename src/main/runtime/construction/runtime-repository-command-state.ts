@@ -74,7 +74,8 @@ export abstract class TopoRuntimeWithRepositoryCommands extends TopoRuntimeWithF
         ? {
             linkedIssue: meta.linkedIssue,
             linkedGitLabIssue: meta.linkedGitLabIssue,
-            linkedWorkItem: meta.linkedWorkItem
+            linkedWorkItem: meta.linkedWorkItem,
+            linkedItems: meta.linkedItems
           }
         : null
     },

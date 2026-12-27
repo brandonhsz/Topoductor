@@ -23,6 +23,7 @@ import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import { defaultWslTopodEnvironmentId, deployAndLaunchWslTopod } from './wsl-topod-deploy'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
+import { toSetAsideRefusal } from './wsl-topod-set-aside-leftovers'
 import { resolveWslTopodPairing } from './wsl-topod-pairing-identity'
 import * as pairing from './wsl-topod-connect-pairing'
 import { trackWslTopodHostEnvironment } from './wsl-topod-host-environments'
@@ -97,7 +98,8 @@ export class WslTopodConnectionManager {
     if (options.status || (!this.active.has(key) && !options.requireRunning)) {
       this.dependencies.onChange?.(name, this.get(name), status.pending)
     }
-    const operation = this.connect(name, key, options, status).catch((error: unknown) => {
+    const operation = this.connect(name, key, options, status).catch((failure: unknown) => {
+      const error = options.setAsideLeftovers ? toSetAsideRefusal(failure, name) : failure
       // Liveness owns reconnect status; superseded and no-boot-refused connects publish nothing.
       if (!options.status && !isQuietConnectFailure(error)) {
         this.dependencies.onChange?.(name, this.get(name), wslConnectFailureStatus(error))
@@ -217,6 +219,7 @@ export class WslTopodConnectionManager {
         label,
         intent: options.intent,
         pastLiveTerminals: options.pastLiveTerminals,
+        setAsideLeftovers: options.setAsideLeftovers,
         pairedOffer: options.freshPairing ? null : await this.enrolledOffer(key, environmentId),
         signal: options.signal,
         ...wslAddProgressReporter((pending) => {

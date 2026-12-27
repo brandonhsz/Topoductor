@@ -68,7 +68,7 @@ export async function activateBackendRuntime(
     await import('./shared-runtime-construction')
   const { createTopodRuntimeRpcServer } = await import('../topod/host-runtime/topod-runtime-rpc')
   const { registerHeadlessPtyRuntime } = await import('../ipc/pty/register-headless-runtime')
-  const { getLocalPtyProvider } = await import('../ipc/pty/provider/registry')
+  const { getLocalPtyProvider } = await import('../providers/pty/registry')
   const { installTopodObservability } = await import('../topod/diagnostics/topod-observability')
   setObservabilityCleanup(installTopodObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
