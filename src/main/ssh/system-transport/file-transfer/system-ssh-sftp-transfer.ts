@@ -4,6 +4,7 @@ import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
 import { errorMessage } from '../../../../shared/errors/error-message'
 import { buildSshArgs, type SystemSshBuildArgsOptions } from '../system-ssh-args'
 import { findSystemSsh } from '../system-ssh-binary'
+import { createSystemSshEnv } from '../system-ssh-env'
 import {
   SftpArgTranslationError,
   translateSshArgsToSftpArgs,
@@ -146,7 +147,7 @@ export async function runSftpBatch(
         signal: endWindowsSshTree,
         force: endWindowsSshTree
       },
-      ...(login ? { env: login.env } : {})
+      env: login ? login.env : createSystemSshEnv()
     })
     result = await running
     login?.finish(options?.signal?.aborted || refused.signal.aborted ? null : result.code)

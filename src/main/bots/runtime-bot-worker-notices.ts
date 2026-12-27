@@ -17,7 +17,7 @@ import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration
 
 export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerNotices {
   // Notices follow Dispatch changes, so they only read an open database and never open one.
-  const openDb = () => runtime['getOrchestrationDbIfAvailable']()
+  const openDb = () => runtime.parts.orchestration.getOrchestrationDbIfAvailable()
   return new BotWorkerNotices({
     db: openDb,
     bots: () => runtime.bots.list(),
@@ -53,7 +53,7 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
       const surface = getRuntimeDesktopSurface()
       surface.sendToRenderers?.(BOT_WORKER_NOTICE_CHANNEL, notice)
       // To paired clients' client-event streams too.
-      runtime['emitClientEvent']({ type: 'botWorkerNotice', notice })
+      runtime.parts.events.emitClientEvent({ type: 'botWorkerNotice', notice })
       if (surface.hasFocusedWindow?.() === false) {
         showNativeBotWorkerNotice(runtime, notice)
       }

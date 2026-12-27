@@ -18,6 +18,8 @@ import { isPlainRecord } from '../../../../shared/validation/plain-record'
 export type TopodMigrationPathRewriter = {
   /** Must return anything it does not recognise as a source path unchanged. */
   path: (value: string, form: TopodMigrationPathForm) => string
+  /** The path in a worktree id, where that differs from `path`. */
+  worktree?: (path: string) => string
 }
 
 export const IDENTITY_TOPOD_MIGRATION_PATH_REWRITER: TopodMigrationPathRewriter = {
@@ -166,7 +168,10 @@ export function rewriteTopodMigrationWorktreeId(
   value: string,
   rewriter: TopodMigrationPathRewriter
 ): string {
-  return rewriteWorktreeIdPath(value, (path) => rewriter.path(path, 'absolute'))
+  return rewriteWorktreeIdPath(
+    value,
+    rewriter.worktree ?? ((path) => rewriter.path(path, 'absolute'))
+  )
 }
 
 function rewriteOwnerKey(value: string, rewriter: TopodMigrationPathRewriter): string {

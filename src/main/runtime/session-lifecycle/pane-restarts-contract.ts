@@ -1,4 +1,4 @@
-import type { WindowsCodexPaneMove } from '../../ipc/pty/host-env/windows-codex-pane-move'
+import type { WindowsCodexPaneMove } from '../../pty/host-env/windows-codex-pane-move'
 import type { AgentResume } from '../agent-session/lifecycle/agent-resume-contract'
 import type { PaneAgents } from '../agent-session/status/pane-agents-contract'
 import type { RuntimeHost } from '../construction/runtime-host-contract'

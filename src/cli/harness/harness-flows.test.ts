@@ -51,7 +51,7 @@ function run(
 }
 
 function printed(log: ReturnType<typeof vi.spyOn>): string {
-  return log.mock.calls.map((args) => String(args[0])).join('\n')
+  return log.mock.calls.map((args: unknown[]) => String(args[0])).join('\n')
 }
 
 describe('harness flow commands', () => {

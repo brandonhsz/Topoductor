@@ -64,10 +64,17 @@ export type TopoJournalCaptureRequest = {
   resume?: TopoJournalCaptureResume
 }
 
+export type TopoJournalHoldsChatsRequest = {
+  id: number
+  kind: 'topoJournalHoldsChats'
+  dbPath: string
+}
+
 export type TopoJournalSqliteRequest =
   | TopoJournalDiscoverRequest
   | TopoJournalParseRequest
   | TopoJournalCaptureRequest
+  | TopoJournalHoldsChatsRequest
 
 export type TopoJournalSqliteResponse =
   | {
@@ -91,6 +98,13 @@ export type TopoJournalSqliteResponse =
       value: TopoJournalCaptureValue
       maxSnapshotMs?: number
     }
+  | {
+      id: number
+      ok: true
+      kind: 'topoJournalHoldsChats'
+      value: boolean
+      maxSnapshotMs?: number
+    }
   | { id: number; ok: false; error: string; maxSnapshotMs?: number }
 
 export function isTopoJournalSqliteRequest(request: {
@@ -99,7 +113,8 @@ export function isTopoJournalSqliteRequest(request: {
   return (
     request.kind === 'topoJournalDiscover' ||
     request.kind === 'topoJournalParse' ||
-    request.kind === 'topoJournalCapture'
+    request.kind === 'topoJournalCapture' ||
+    request.kind === 'topoJournalHoldsChats'
   )
 }
 

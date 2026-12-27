@@ -3,6 +3,12 @@ import type { HostAccountLaunchEnv } from '../../../shared/agent-launch/startup/
 import { HOST_ACCOUNT_LAUNCH_ENV_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { RuntimeRpcResponse } from '../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+import { deferUntilWslDistroRunning } from '../discovery/wsl-background-distro-gate'
+import { outsideWslUserAct } from '../discovery/wsl-user-act-scope'
+import {
+  WslDistroStoppedError,
+  WslDistroUnverifiableError
+} from '../filesystem/wsl-unc-access-gate'
 import {
   distroTarget,
   getWslTopodAccountEnvDependencies,
@@ -11,6 +17,7 @@ import {
 } from './wsl-topod-account-env'
 import type { WslTopodHostCapabilityVerdict } from './wsl-topod-host-environments'
 import {
+  cancelWslTopodHostPushRetries,
   createWslTopodHostPushQueue,
   pushToWslTopodHostWithRetry,
   WSL_HOST_PUSH_RETRY_DELAYS_MS
@@ -44,7 +51,7 @@ export async function prepareWslTopodHostLaunchEnv(
   return {
     wslDistro: distro,
     claude: await prepareWslTopodAccountEnv(distro, 'claude', dependencies, 'push'),
-    terminal: await prepareWslTopodAccountEnv(distro, null, dependencies)
+    terminal: await prepareWslTopodAccountEnv(distro, null, dependencies, 'push')
   }
 }
 
@@ -72,6 +79,9 @@ async function pushOnce(
 
 const queue = createWslTopodHostPushQueue()
 
+export const cancelWslTopodHostAccountPush = (environmentId: string): void =>
+  cancelWslTopodHostPushRetries(queue, environmentId)
+
 /** Serialized per host, so an older selection can never land after a newer one. */
 export function pushWslTopodHostAccountEnv(
   push: WslTopodHostAccountPush,
@@ -81,14 +91,26 @@ export function pushWslTopodHostAccountEnv(
   if (!dependencies) {
     return Promise.resolve()
   }
-  return pushToWslTopodHostWithRetry(
-    queue,
-    push.environmentId,
-    () => pushOnce(push, dependencies),
-    (error) => {
-      // Retain the last host account on failure; clearing it would launch under another account.
-      console.warn(`[wsl-hosts] Could not give ${push.distro} its selected accounts:`, error)
-    },
-    retryDelaysMs
+  // The act that started this must not let it boot the distro.
+  return outsideWslUserAct(() =>
+    pushToWslTopodHostWithRetry(
+      queue,
+      push.environmentId,
+      () => pushOnce(push, dependencies),
+      (error) => {
+        // Retain the last host account on failure; clearing it would launch under another account.
+        console.warn(`[wsl-hosts] Could not give ${push.distro} its selected accounts:`, error)
+      },
+      retryDelaysMs,
+      (error, outOfRetries, retry) => {
+        const waits =
+          error instanceof WslDistroStoppedError ||
+          (outOfRetries && error instanceof WslDistroUnverifiableError)
+        if (waits) {
+          deferUntilWslDistroRunning(push.distro, 'wsl-host-accounts', retry)
+        }
+        return waits
+      }
+    )
   )
 }

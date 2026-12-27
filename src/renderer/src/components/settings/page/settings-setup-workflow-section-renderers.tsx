@@ -10,6 +10,7 @@ import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
 import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
 import { TopoAccountSettingsPane } from '../accounts/topo/TopoAccountSettingsPane'
+import { TopoAccountOptionalBadge } from '../accounts/topo/TopoAccountOptionalBadge'
 import { ServerTopoAccountPane } from '../accounts/topo/ServerTopoAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
@@ -23,7 +24,6 @@ import {
   type SettingsRenderContext
 } from './settings-render-context'
 import { isNestedSettingsSection } from '../navigation/settings-pages'
-import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 
@@ -37,6 +37,7 @@ export function renderTopoAccountSettingsSection(
     <SettingsSection
       id="topo-account"
       title={t('auto.components.settings.topoAccount.title', 'Topo Account')}
+      badgeAccessory={serverName === null ? <TopoAccountOptionalBadge /> : null}
       description={
         serverName === null
           ? t(
@@ -53,14 +54,10 @@ export function renderTopoAccountSettingsSection(
     >
       {!view.isSectionMounted('topo-account') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
+      ) : model.settingsHostScope.target.kind === 'environment' ? (
+        <ServerTopoAccountPane environmentId={model.settingsHostScope.target.environmentId} />
       ) : (
-        <SettingsGroup bodyClassName="py-4">
-          {model.settingsHostScope.target.kind === 'environment' ? (
-            <ServerTopoAccountPane environmentId={model.settingsHostScope.target.environmentId} />
-          ) : (
-            <TopoAccountSettingsPane />
-          )}
-        </SettingsGroup>
+        <TopoAccountSettingsPane />
       )}
     </SettingsSection>
   ) : null

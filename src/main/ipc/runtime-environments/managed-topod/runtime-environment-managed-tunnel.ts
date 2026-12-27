@@ -196,7 +196,7 @@ async function prepareNetworkServerForCall(
     // Fail with the reason instead of waiting out the status timeout against a stopped server.
     throw new TopodCrashLoopError(crashLoop)
   }
-  const createDeps = () => ({
+  const createDeps: Parameters<typeof redeployStoppedManagedTopod>[1] = () => ({
     ...managedServerUpdateDeps(userDataPath),
     target: () => {
       const targetId = getTopodSshDeployment(environment)?.sshTargetId

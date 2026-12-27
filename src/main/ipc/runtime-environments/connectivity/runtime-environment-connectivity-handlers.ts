@@ -67,6 +67,7 @@ import {
   liftSshUserDisconnectForEnvironment
 } from '../../ssh/ssh-host-user-disconnect'
 import { observeWslTopodHostResponse } from '../../../wsl/topod/wsl-topod-host-environments'
+import { getWslHostService } from '../../../wsl/host-lifecycle/wsl-host-service-instance'
 import {
   assertWslHostReachable,
   isGatedOffWslHost
@@ -165,6 +166,7 @@ export function registerRuntimeEnvironmentConnectivityHandlers({
       closeLegacySelectorTransport(args.selector, environment.id)
       // Also clear the managed host SSH connection shown in Settings (#30085).
       await disconnectManagedHostOfEnvironmentForUser(environment, runtimeLayer)
+      getWslHostService()?.disconnectedByUser(environment.id)
       return { disconnected: redactRuntimeEnvironment(environment) }
     }
   )

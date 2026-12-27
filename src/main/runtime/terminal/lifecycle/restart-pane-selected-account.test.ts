@@ -16,15 +16,15 @@ import {
   prepareCodexResumeHome,
   reconcileSharedRuntimeResumeHome,
   resolveCodexResumeLaunch
-} from '../../../ipc/pty/host-env/codex-resume'
+} from '../../../pty/host-env/codex-resume'
 import {
   armRuntimeCodexAccountRestart,
   prepareWindowsCodexAccountRestart,
   takeRuntimeCodexAccountRestart
-} from '../../../ipc/pty/host-env/codex-restart-runtime'
+} from '../../../pty/host-env/codex-restart-runtime'
 import * as writerLocks from '../../../codex/history/shared-store/codex-thread-writer-locks'
 import * as ptyProviders from '../../../providers/pty/registry'
-import { ptySpawnPaneFromIds } from '../../../ipc/pty/host-env/spawn-pane-env'
+import { ptySpawnPaneFromIds } from '../../../pty/host-env/spawn-pane-env'
 import { prepareRuntimePtySpawn } from '../../../ipc/pty/runtime/spawn-preflight'
 import { makeRuntimePtySpawnTestDeps } from '../../../ipc/pty/runtime/spawn-preflight-test-deps-fixture'
 import { createRuntimePtySpawnState } from '../../../ipc/pty/runtime/spawn-state'

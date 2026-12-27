@@ -40,6 +40,7 @@ import {
 } from './topod-local-install'
 import { combineInstallSignals } from './remote-install-transport'
 import { isRemoteInstallComplete } from './remote-versioned-install'
+import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 export async function installTopodBundle(
   options: InstallTopodBundleOptions,
@@ -97,7 +98,8 @@ export async function installTopodBundle(
     ? { ...slotModel, requiredArtifacts: () => [...requiredArtifacts] }
     : {
         ...slotModel,
-        requiredArtifacts: (host) => slotModel.requiredArtifacts(host, options.target)
+        requiredArtifacts: (host: RemoteHostPlatform) =>
+          slotModel.requiredArtifacts(host, options.target)
       }
   if (!reuseOnlySweep && !localNodeDigest) {
     const preLockReuse = await checkCompleteSlotReuseBeforeLock({

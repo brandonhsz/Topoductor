@@ -11,7 +11,7 @@ import { withTimeoutResult } from '../../../../shared/concurrency/promise-timeou
 import { SPLIT_PANE_START_TIMEOUT_MS } from '../launch/terminal-split-wait-timeout'
 import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { PaneResumeHint } from '../../../../shared/agent-session/lifecycle/resume/pane-resume-hint'
-import type { WindowsCodexPaneMove } from '../../../ipc/pty/host-env/windows-codex-pane-move'
+import type { WindowsCodexPaneMove } from '../../../pty/host-env/windows-codex-pane-move'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../shared/terminal/daemon/newer-daemon-hold'
 
 export type StartedPty = Pick<CreatedTerminal, 'startupCwdFallback'> & { id: string }

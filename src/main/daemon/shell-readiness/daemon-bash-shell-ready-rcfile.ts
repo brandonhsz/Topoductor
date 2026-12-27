@@ -6,6 +6,10 @@ import { getPosixCodexShellLaunchPreflight } from '../../../shared/shell/launch/
 import { getPosixClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
 import { BASH_PROMPT_COMMAND_COMPOSITION_BLOCK } from '../../pty/shell-startup/bash-prompt-command-composition'
 import {
+  BASH_STARTUP_EXEC_GUARD_DISARM_BLOCK,
+  getBashStartupExecGuardArmBlock
+} from '../../pty/shell-startup/bash-startup-exec-guard'
+import {
   BASH_FEATURE_CHANNEL_BLOCK,
   SHELL_STARTUP_IDENTITY_MARKER_BLOCK
 } from '../../pty/shell-startup/shell-templates'
@@ -21,6 +25,7 @@ __topo_has_feature ready && __topo_ready_marker=1
 __topo_has_feature markers && __topo_want_markers=1
 unset _topo_shell_features
 unset -f __topo_has_feature
+${getBashStartupExecGuardArmBlock({ zshFeatures: 'overlay${__topo_want_markers:+,markers}' })}
 # A system bashrc may already run ble.sh; it never exports this state, so exported copies are inherited.
 for __topo_ble_var in _ble_attached _ble_decode_bind_state; do
   [[ -n "\${!__topo_ble_var+set}" ]] || continue
@@ -35,6 +40,7 @@ elif [[ -f "$HOME/.bash_login" ]]; then
 elif [[ -f "$HOME/.profile" ]]; then
   source "$HOME/.profile"
 fi
+${BASH_STARTUP_EXEC_GUARD_DISARM_BLOCK}
 # Force bracketed paste on older readline so multiline startup prompts remain one literal paste.
 [[ $- == *i* ]] && bind 'set enable-bracketed-paste on' 2>/dev/null
 __topo_restore_agent_teams_path() {
