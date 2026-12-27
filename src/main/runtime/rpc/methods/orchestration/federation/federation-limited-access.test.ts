@@ -33,7 +33,7 @@ describe('orchestration federation onto a server paired with limited access', ()
     const workerDb = new OrchestrationDb(':memory:')
     databases.push(homeDb, workerDb)
     workerRuntime = new TopoRuntimeService()
-    workerRuntime.setOrchestrationDb(workerDb)
+    workerRuntime.parts.crew.setOrchestrationDb(workerDb)
     const workerDispatcher = new RpcDispatcher({
       runtime: workerRuntime,
       methods: ORCHESTRATION_METHODS,
@@ -84,7 +84,7 @@ describe('orchestration federation onto a server paired with limited access', ()
     homeRuntime = new TopoRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
-    homeRuntime.setOrchestrationDb(homeDb)
+    homeRuntime.parts.crew.setOrchestrationDb(homeDb)
     homeDispatcher = new RpcDispatcher({ runtime: homeRuntime, methods: ORCHESTRATION_METHODS })
     vi.spyOn(homeRuntime, 'getTerminalPaneKey').mockImplementation((handle) =>
       handle === 'term_coord' ? 'tab_coord:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa' : null

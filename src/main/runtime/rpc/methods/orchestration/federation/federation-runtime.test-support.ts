@@ -90,7 +90,7 @@ export function configureFederationWorkerRuntime(
     bytesWritten: 1
   })
   vi.spyOn(runtime, 'showTerminal').mockResolvedValue(terminal)
-  vi.spyOn(runtime, 'getTerminalLivenessVerdict').mockReturnValue({
+  vi.spyOn(runtime.parts.registry, 'getTerminalLivenessVerdict').mockReturnValue({
     status: 'live',
     ptyIds: [handle]
   })

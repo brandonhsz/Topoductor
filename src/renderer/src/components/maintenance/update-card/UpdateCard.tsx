@@ -101,7 +101,11 @@ export function UpdateCard(): React.JSX.Element | null {
   }, [])
   useEffect(() => {
     // macOS may still finish this download later; that must not restart Topo unasked.
-    if (status.state === 'error' && status.messageCode === 'macStagingTimeout' && installOnDownload) {
+    if (
+      status.state === 'error' &&
+      status.messageCode === 'macStagingTimeout' &&
+      installOnDownload
+    ) {
       setInstallOnDownload(false)
     }
     if (status.state !== 'downloaded' || !installOnDownload) {

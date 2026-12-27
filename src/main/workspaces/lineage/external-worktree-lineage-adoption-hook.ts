@@ -15,7 +15,7 @@ export function installExternalWorktreeLineageAdoption(
       runtime.invalidateResolvedWorktreeCache()
       for (const repoId of repoIds) {
         runtime.invalidateWorktreeScanCacheForRepo(repoId)
-        runtime.notifyWorktreesChanged(repoId)
+        runtime.parts.events.workspaceChanges.notifyWorktreesChanged(repoId)
       }
     }
   })

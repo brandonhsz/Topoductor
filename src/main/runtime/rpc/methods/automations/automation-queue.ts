@@ -27,7 +27,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     handler: async ({ id, index, ...item }, { runtime }) => {
       const queue = runtime.automationQueue(id)
       const added = await queue.add(id, item, index)
-      runtime.notifyAutomationsChanged({ reason: 'definition' })
+      runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       return { item: added }
     }
   }),
@@ -39,7 +39,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     params: AutomationQueueItemTarget,
     handler: async (params, { runtime }) => {
       const removed = await runtime.automationQueue(params.id).remove(params.id, params.itemId)
-      runtime.notifyAutomationsChanged({ reason: 'definition' })
+      runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       return { removed, itemId: params.itemId }
     }
   }),
@@ -53,7 +53,7 @@ export const AUTOMATION_QUEUE_METHODS = [
       const items = await runtime
         .automationQueue(params.id)
         .move(params.id, params.itemId, params.index)
-      runtime.notifyAutomationsChanged({ reason: 'definition' })
+      runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       return { items }
     }
   }),
@@ -66,7 +66,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     handler: async (params, { runtime }) => {
       const item = await runtime.automationQueue(params.id).next(params.id)
       if (item) {
-        runtime.notifyAutomationsChanged({ reason: 'definition' })
+        runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       }
       return { item }
     }

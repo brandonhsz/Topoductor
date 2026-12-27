@@ -14,6 +14,7 @@ import { DESKTOP_MIRROR_METHODS } from './desktop-mirror-methods'
 import { WEB_SESSION_METHODS } from './web-session-methods'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
+import { remembersInteractiveChatPicks } from '#shared/native-chat/input/native-chat-session-options'
 import { keepSessionPicksOnBot } from '../../../../bots/chats/bot-session-option-picks'
 import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
@@ -224,7 +225,7 @@ export const CLIENT_UI_METHODS = [
       const mutation = withoutSendCheckedEffortPicks(params)
       if (mutation.type === 'apply-picks' && mutation.sessionId && mutation.picks.length) {
         const bot = await keepSessionPicksOnBot(runtime.bots, mutation)
-        if (!bot && mutation.agent === 'codex') {
+        if (!bot && remembersInteractiveChatPicks(mutation.agent)) {
           runtime.clientSettings.updateNativeChatSessionOptions(mutation)
         }
       }
