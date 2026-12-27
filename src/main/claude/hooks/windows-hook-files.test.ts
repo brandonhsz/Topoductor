@@ -76,9 +76,15 @@ const FALLBACK_HOOK = {
   command: `C:/Windows/System32/WindowsPowerShell/v1.0/powershell.exe -NoProfile -EncodedCommand ${Buffer.from(FALLBACK_SCRIPT, 'utf16le').toString('base64')}`,
   timeout: 10
 }
+// The native helper waits for Topo's answer on PermissionRequest, so that entry outlasts the hold.
+const forEvent = (e: string, h: Record<string, unknown>) =>
+  e === 'PermissionRequest' && String(h.command).endsWith('.exe') ? { ...h, timeout: 130 } : h
 const expectedBaseHooks = (h: Record<string, unknown>) =>
   Object.fromEntries(
-    EVENTS_2_1_139.map((e) => [e, [MATCHER.has(e) ? { matcher: '*', hooks: [h] } : { hooks: [h] }]])
+    EVENTS_2_1_139.map((e) => {
+      const hook = forEvent(e, h)
+      return [e, [MATCHER.has(e) ? { matcher: '*', hooks: [hook] } : { hooks: [hook] }]]
+    })
   )
 const readHooks = (path: string) => JSON.parse(readFileSync(path, 'utf8')).hooks
 const readHook = (path: string) => readHooks(path).PreToolUse[0].hooks[0]
