@@ -5,6 +5,7 @@ import { wslConnectFailureStatus } from './wsl-topod-connection-errors'
 import { wasWslDistroMayHaveStoppedSince } from '../discovery/wsl-background-distro-gate'
 import {
   disarmSupervised,
+  forgetExitsWithDistro,
   retireStoppedSupervised,
   type Supervised,
   type WslTopodLivenessDependencies
@@ -43,6 +44,7 @@ export async function settleSupervisedExit(
   disarmSupervised(entry)
   if (restarted) {
     entry.launchRefusal = null
+    forgetExitsWithDistro(entry)
   }
   const refusal = entry.launchRefusal
   if (refusal) {

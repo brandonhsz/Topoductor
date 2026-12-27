@@ -27,9 +27,13 @@ it('sees a distro that was started outside Topo just before the run', async () =
   const duringRun = new Array<string>()
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a pass over no project asks the runtime only for its worktrees.
   const runtime = {
-    getWorktreePs: async () => {
-      duringRun.push(await state())
-      return { truncated: false, worktrees: [] }
+    parts: {
+      overview: {
+        getWorktreePs: async () => {
+          duringRun.push(await state())
+          return { truncated: false, worktrees: [] }
+        }
+      }
     }
   } as unknown as TopoRuntimeService
   await evaluateWorkspaceCleanupPass({

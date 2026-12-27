@@ -47,11 +47,11 @@ async function leftFailingBunServer(
       return false
     }
   } catch (error) {
-    console.warn(`[ssh] Could not move ${hostLabel} to its Node server:`, error)
+    console.warn(`[topod] Could not move ${hostLabel} to its Node server:`, error)
     return false
   }
   console.warn(
-    `[ssh] The Bun server on ${hostLabel} kept failing; running the Node server. ${reason}`
+    `[topod] The Bun server on ${hostLabel} kept failing; running the Node server. ${reason}`
   )
   brake.forgetBunFailures(environmentId)
   return true

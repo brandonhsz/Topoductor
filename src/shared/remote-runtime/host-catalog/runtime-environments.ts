@@ -11,6 +11,11 @@ import {
 import { sharedHostConnection } from '../pairing/shared-host-keys'
 import { accountHostConnection } from '../pairing/account-host-keys'
 import type { WslHostServerStop } from '../wsl-hosts/wsl-host-types'
+import { isRuntimeOwnedSshTargetId } from '../../execution-host/execution-host'
+import {
+  getManagedTopodSshTargetId,
+  type ManagedTopodDeploymentSummary
+} from '../../execution-host/managed-topod-execution-host'
 import {
   KnownRuntimeEnvironmentSchema,
   type KnownRuntimeEnvironment,
@@ -114,16 +119,22 @@ export function createEnvironmentFromPairingOffer(args: {
   })
 }
 
-export function isEphemeralVmRuntimeEnvironment(
-  environment: Pick<PublicKnownRuntimeEnvironment, 'source'>
-): boolean {
-  return environment.source === 'ephemeral-vm'
+/** A recipe VM's own server: paired by its recipe, or deployed by Topo over the VM's SSH target. */
+export function isEphemeralVmRuntimeEnvironment(environment: {
+  source?: RuntimeEnvironmentSource
+  topodDeployment?: ManagedTopodDeploymentSummary | null
+}): boolean {
+  return (
+    environment.source === 'ephemeral-vm' ||
+    isRuntimeOwnedSshTargetId(getManagedTopodSshTargetId(environment))
+  )
 }
 
+/** Includes an SSH recipe VM's server: Topo deploys it, and only its server row can update it by hand. */
 function isUserManagedRuntimeEnvironment(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source'>
 ): boolean {
-  return !isEphemeralVmRuntimeEnvironment(environment)
+  return environment.source !== 'ephemeral-vm'
 }
 
 /** Only the user re-pairs these, with an access link; Topo pairs managed and cloud servers itself. */
@@ -177,7 +188,7 @@ export function isWslHostRuntimeEnvironment<
 
 /**
  * A server the generic remote-server surfaces list (Settings, status bar, server updates):
- * neither a recipe VM nor a WSL host, which each have their own place.
+ * neither a VM its recipe paired nor a WSL host, which each have their own place.
  */
 export function isListedRemoteServer(
   environment: Pick<PublicKnownRuntimeEnvironment, 'source' | 'topodDeployment'>

@@ -128,7 +128,7 @@ export async function repairTopodDuplicatePtyPanes(
   const { repairDuplicatePtyPanesOnStart } =
     await import('../../runtime/terminal/identity/moved-pane-owner-rekey')
   // Wait behind earlier writes and persist repair before reconciliation/RPC admission.
-  await repairDuplicatePtyPanesOnStart(store.parts.layoutCommands, runtime)
+  await repairDuplicatePtyPanesOnStart(store.parts.layoutCommands, runtime.parts)
 }
 
 /** First RPC clients must see a fully published graph. */
@@ -140,9 +140,11 @@ export async function publishTopodRuntimeGraph(
     await import('../../runtime/session-graph/headless-runtime-graph')
   publishHeadlessRuntimeGraph(runtime, options)
   // Only the runtime can identify running shells and install deferred migrated history.
-  void runtime.topodMigration.installPendingShellHistory().catch((error: unknown) => {
-    console.error('[topod-migration] installing pending shell history failed:', error)
-  })
+  void runtime.parts.hostMoves.topodMigration
+    .installPendingShellHistory()
+    .catch((error: unknown) => {
+      console.error('[topod-migration] installing pending shell history failed:', error)
+    })
 }
 
 export async function startTopodManagedRuntimeReleases(runtime: TopoRuntimeService): Promise<void> {

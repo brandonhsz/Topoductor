@@ -5,8 +5,8 @@ import {
   topodSupervisorMessage,
   parseTopodSupervisorMessage,
   type TopodCandidateBound
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { errorMessage } from '#shared/errors/error-message'
 import type { TopodActivationExpectation } from '../../../../main/managed-server/activation/topod-activation-gate'
 import {
   evaluateTopodActivation,

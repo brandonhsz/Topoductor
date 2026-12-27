@@ -126,7 +126,7 @@ export async function autoUpdateManagedTopodEnvironment(
 }
 
 /** Best effort: a host that cannot save the mark must still get off Bun. */
-async function noteLeavesBun(slot: TopodSlotOptions, bun: string): Promise<void> {
+export async function noteLeavesBun(slot: TopodSlotOptions, bun: string): Promise<void> {
   await withReclaimableTopodFence(
     slot,
     () => noteTopodLeavesBun(slot, bun),

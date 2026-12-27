@@ -4,7 +4,7 @@ import type {
   TopoUninstallPlan,
   TopoUninstallRunStepArgs,
   TopoUninstallStep
-} from '../../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 
 export type TopoUninstallApi = {
   /** Reopening Settings replays the result of a completed cleanup. */

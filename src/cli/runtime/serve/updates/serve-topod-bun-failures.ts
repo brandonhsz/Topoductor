@@ -1,11 +1,11 @@
 /** Records a supervised Bun server's failures and offers its Node partner in its place. */
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   topodRuntimePairOf,
   type TopodBunFailure,
   type TopodRuntimeFallbackState
-} from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
-import type { TopodPendingActivationIntent } from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import type { TopodPendingActivationIntent } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { TopodHostTransport } from '../../../../main/managed-server/install/topod-host-transport'
 import {
   computeRemoteInstallDir,

@@ -105,7 +105,7 @@ export async function deployTopod(
   const target =
     input.target ??
     (input.localTopodDir
-      ? readTopodBundleTarget(input.localTopodDir)
+      ? await readTopodBundleTarget(input.localTopodDir)
       : await resolveTopodRuntimeTarget(input))
   const runtimeCacheRoot =
     input.runtimeCacheRoot ?? join(getAppEnvironment().getPath('userData'), 'topod-artifacts')

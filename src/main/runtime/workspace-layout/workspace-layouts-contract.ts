@@ -83,7 +83,7 @@ export type WorkspaceLayoutsDeps = {
   resume: Late<AgentResume, 'inResumeRecordOrder'>
   restarts: Late<
     PaneRestarts,
-    'isPaneReplacing' | 'pendingPaneMove' | 'proveReplacedCodexAccountMove'
+    'isPaneReplacing' | 'movePaneLaunchFacts' | 'pendingPaneMove' | 'proveReplacedCodexAccountMove'
   >
   stops: Late<TerminalStops, 'stopLayoutCommandTerminals'>
 }

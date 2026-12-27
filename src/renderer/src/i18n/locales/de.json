@@ -176,7 +176,7 @@
       "addErrors": {
         "alreadyAdded": "{{distro}} ist bereits ein Host.",
         "distroStopped": "{{distro}} wurde nach dem Einlesen der Liste gestoppt. Zum Starten „Starten und hinzufügen“ auswählen.",
-        "distroUnverifiable": "WSL hat nicht beantwortet, ob {{distro}} läuft. Aktualisiere die Liste oder füge sie über den Dialog hinzu; sie wird dann bei Bedarf gestartet.",
+        "distroUnverifiable": "WSL hat nicht beantwortet, ob {{distro}} läuft. Aktualisiere die Liste oder füge die Distribution über den Dialog hinzu; sie wird dann bei Bedarf gestartet.",
         "distroListUnavailable": "Windows hat Topo die Liste der installierten WSL-Distributionen nicht geliefert. Versuche es gleich noch einmal.",
         "wsl1": "{{distro}} läuft unter WSL 1, das Topo nicht mehr unterstützt. In einem Terminal unter Windows mit folgendem Befehl auf WSL 2 umstellen: {{command}}",
         "notRegistered": "{{distro}} ist keine installierte WSL-Distribution. In einem Terminal unter Windows {{command}} ausführen, um die installierten Distributionen anzuzeigen, oder die Distribution neu installieren und erneut versuchen.",
@@ -677,7 +677,7 @@
         "notAuthorized": "Nicht autorisiert",
         "profileNotFound": "Sitzungsprofil nicht gefunden.",
         "invalidBrowserProfile": "Ungültiger Browser-Profilname.",
-        "browserNotFound": "Auf diesem System wurde kein Browser gefunden.",
+        "browserNotFound": "Der Browser wurde auf diesem System nicht gefunden.",
         "browserProfileDatabaseMissing": "Keine Cookie-Datenbank für Profil „{{profile}}“ gefunden.",
         "fileUnreadable": "Die ausgewählte Datei konnte nicht gelesen werden.",
         "fileInvalidJson": "Die Datei enthält kein gültiges JSON.",
@@ -695,7 +695,7 @@
         "importFailed": "Cookies aus {{browser}} konnten nicht importiert werden.",
         "importFailedTryClosing": "Cookies aus {{browser}} konnten nicht importiert werden. Zuerst {{browser}} schließen und erneut versuchen.",
         "importFailedWithLog": "Cookies aus {{browser}} konnten nicht importiert werden: {{detail}}. Details wurden in {{logPath}} gespeichert.",
-        "safariFullDiskAccess": "macOS hat den Zugriff auf Safari-Cookies verweigert. Topo unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff gewähren.",
+        "safariFullDiskAccess": "macOS hat den Zugriff auf Safari-Cookies verweigert. Gewähre Topo unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff Zugriff.",
         "connectionEnded": "Die Verbindung zu diesem Server wurde während des Imports beendet. Erneut verbinden und noch einmal versuchen.",
         "serverRepaired": "Dieser Server wurde während des Imports erneut gekoppelt. Erneut versuchen.",
         "macFullDiskAccess": "macOS hat den Zugriff auf Cookies von {{browser}} verweigert. Gewähre Topo unter Systemeinstellungen → Datenschutz & Sicherheit → Festplattenvollzugriff Zugriff und starte Topo neu.",
@@ -3673,7 +3673,7 @@
       "cba0fafda5": "Die aktive Seite bleibt geöffnet. Die Liste erneut laden oder die Ansicht wechseln.",
       "1468601e7b": "In der Arbeitsbereichsliste ist ein Fehler aufgetreten.",
       "bdc71dddc9": "Der aktive Arbeitsbereich bleibt geöffnet. Die Liste erneut laden oder die Ansicht wechseln.",
-      "c1cf0b0e4a": "Bereich einklappen",
+      "c1cf0b0e4a": "Bereich verkleinern",
       "8504ddf267": "Die App läuft weiterhin. Die Shell erneut laden oder die Absturzdetails über das Menü melden.",
       "df1d56bf87": "In der Arbeitsbereichs-Shell ist ein Fehler aufgetreten.",
       "9e0b441a91": "Rechte Seitenleiste ein-/ausblenden",
@@ -3859,7 +3859,7 @@
                       "suppression": "Die entfernte Laufzeitumgebung aktualisieren, um die Verknüpfung mit GitHub-Pull-Requests aufzuheben"
                     }
                   },
-                  "dismissRenameError": "Aktualisiere die Remote-Laufzeit, um Fehler der automatischen Benennung auszublenden"
+                  "dismissRenameError": "Aktualisiere die entfernte Laufzeitumgebung, um Fehler der automatischen Benennung auszublenden"
                 }
               }
             }
@@ -4729,16 +4729,16 @@
           "museNoAllowance": "Muse-Nutzung ist nicht verfügbar. Dieses Konto hat kein Muse-Abonnementkontingent.",
           "museAllowanceNotReported": "Muse-Nutzung ist nicht verfügbar. Muse hat kein Abonnementkontingent gemeldet.",
           "museUsageNotReported": "Muse hat in diesem Zeitfenster noch keine Nutzung gemeldet. Sie erscheint, sobald du Muse das nächste Mal verwendest.",
-          "opencodeGoFailedStatus": "OpenCode Go-Nutzungsanfrage fehlgeschlagen ({{status}})",
-          "opencodeGoFailedNetwork": "OpenCode Go-Nutzungsanfrage fehlgeschlagen (Netzwerkfehler)",
-          "opencodeGoFailedErrorName": "OpenCode Go-Nutzungsanfrage fehlgeschlagen ({{errorName}})",
-          "opencodeGoUnparseable": "OpenCode Go-Nutzungsantwort konnte nicht geparst werden",
-          "opencodeGoNoSubscription": "Dieses OpenCode-Konto hat kein OpenCode Go-Abonnement. Abonniere unter opencode.ai, um die Go-Nutzung zu sehen.",
-          "opencodeConsoleSignInRejected": "OpenCode Console hat die gespeicherte Anmeldung abgelehnt. Öffne OpenCode und führe /connect aus, oder füge in den Einstellungen einen OpenCode Go-Schlüssel hinzu.",
-          "opencodeGoApiKeyRejected": "Der OpenCode Go-API-Schlüssel wurde abgelehnt. Führe in OpenCode /connect aus oder ersetze den Schlüssel in den Einstellungen.",
-          "opencodeGoCancelled": "OpenCode Go-Nutzungsanfrage abgebrochen",
-          "opencodeGoNoCredentials": "Kein OpenCode Go-API-Schlüssel oder Sitzungs-Cookie konfiguriert",
-          "opencodeCredentialDatabaseUnreadable": "Die OpenCode-Zugangsdatenbank konnte nicht gelesen werden, daher wurde OPENCODE_API_KEY nicht verwendet; es könnte ein Zen-Schlüssel sein. Füge deinen OpenCode Go-Schlüssel in den Einstellungen hinzu oder versuche es erneut.",
+          "opencodeGoFailedStatus": "OpenCode-Go-Nutzungsanfrage fehlgeschlagen ({{status}})",
+          "opencodeGoFailedNetwork": "OpenCode-Go-Nutzungsanfrage fehlgeschlagen (Netzwerkfehler)",
+          "opencodeGoFailedErrorName": "OpenCode-Go-Nutzungsanfrage fehlgeschlagen ({{errorName}})",
+          "opencodeGoUnparseable": "OpenCode-Go-Nutzungsantwort konnte nicht geparst werden",
+          "opencodeGoNoSubscription": "Dieses OpenCode-Konto hat kein OpenCode-Go-Abonnement. Abonniere unter opencode.ai, um die Go-Nutzung zu sehen.",
+          "opencodeConsoleSignInRejected": "OpenCode Console hat die gespeicherte Anmeldung abgelehnt. Öffne OpenCode und führe /connect aus, oder füge in den Einstellungen einen OpenCode-Go-Schlüssel hinzu.",
+          "opencodeGoApiKeyRejected": "Der OpenCode-Go-API-Schlüssel wurde abgelehnt. Führe in OpenCode /connect aus oder ersetze den Schlüssel in den Einstellungen.",
+          "opencodeGoCancelled": "OpenCode-Go-Nutzungsanfrage abgebrochen",
+          "opencodeGoNoCredentials": "Kein OpenCode-Go-API-Schlüssel oder Sitzungs-Cookie konfiguriert",
+          "opencodeCredentialDatabaseUnreadable": "Die OpenCode-Zugangsdatenbank konnte nicht gelesen werden, daher wurde OPENCODE_API_KEY nicht verwendet; es könnte ein Zen-Schlüssel sein. Füge deinen OpenCode-Go-Schlüssel in den Einstellungen hinzu oder versuche es erneut.",
           "antigravityRateLimited": "Antigravity-Nutzung ist derzeit nicht verfügbar. Die Antigravity-API begrenzt Anfragen für dieses Konto.",
           "antigravityNotEntitled": "Antigravity-Nutzung ist nicht verfügbar. Dieses Konto ist angemeldet, aber nicht für ein Antigravity-Kontingent berechtigt.",
           "antigravityServerError": "Antigravity-Nutzung ist derzeit nicht verfügbar. Die Antigravity-API hat einen Serverfehler zurückgegeben.",
@@ -5751,7 +5751,7 @@
       "TaskPage": {
         "issueFilterState": "Status",
         "issueFilterPreset": "Voreinstellung",
-        "gitlabLoadFailed": "GitLab-Work-Items konnten nicht geladen werden. Aktualisiere, um es erneut zu versuchen.",
+        "gitlabLoadFailed": "GitLab-Arbeitselemente konnten nicht geladen werden. Aktualisiere, um es erneut zu versuchen.",
         "ff69a30681": "Abbrechen",
         "8ff6fdc368": "Wird erstellt…",
         "919a20dd5b": "{{value0}} eingeben",
@@ -5857,7 +5857,7 @@
         "8aba10579d": "Zuständige Personen",
         "5eccb3c841": "Titel / Kontext",
         "d4c2830063": "GitLab-Arbeitselemente aktualisieren",
-        "c679af7ad9": "Meine To-dos aktualisieren",
+        "c679af7ad9": "Meine Aufgaben aktualisieren",
         "dfd72673e7": "Die Projektauswahl konnte nicht gespeichert werden.",
         "b797bdd7c3": "Suche leeren",
         "jiraTextMatchesNotice": "Texttreffer werden angezeigt. Jira konnte diese Suche nicht als JQL ausführen.",
@@ -5883,7 +5883,7 @@
         "cb98f0350c": "{{value0}} erstellt",
         "1e1b2ad8f2": "Vor dem Erstellen dieses Issues ein Team aus dem Projektarbeitsbereich auswählen.",
         "3ca9b424a3": "Projekt konnte nicht erstellt werden.",
-        "3f9604efc7": "Issue #{{value0}} geöffnet",
+        "3f9604efc7": "Issue #{{value0}} erstellt",
         "585dba2989": "Der mit diesem Issue verknüpfte Arbeitsbereich konnte nicht geöffnet werden.",
         "534a9c6017": "Der mit diesem Pull Request verknüpfte Arbeitsbereich konnte nicht geöffnet werden.",
         "fe380f306c": "Standardansicht für Aufgaben konnte nicht gespeichert werden.",
@@ -5928,14 +5928,14 @@
         "53e002d895": "Das Issue hat keinen Repo-Slug.",
         "7f94eb6395": "Issue zuweisen",
         "bb63046423": "{{value0}} zugewiesen",
-        "ca63694b4c": "Zugewiesene Personen konnten nicht aktualisiert werden.",
+        "ca63694b4c": "Zuständige Personen konnten nicht aktualisiert werden.",
         "b36f4bf9de": "Keine Labels.",
         "5ebff3a0aa": "Keine",
         "d09bf34db7": "Geschlossen",
         "1c893195ac": "Status konnte nicht aktualisiert werden",
         "afc68824ff": "Keine Status gefunden",
         "cc13109b5d": "Status werden geladen",
-        "d45a910c4a": "Linear-Status von {{value0}} ändern",
+        "d45a910c4a": "Linear-Status ändern: {{value0}}",
         "d8a517ad89": "Kennung",
         "50387522d7": "Keine Gruppierung",
         "d747aed72f": "Board",
@@ -6051,7 +6051,7 @@
         "gitlabViewIssues": "Issues",
         "gitlabViewMrs": "MRs",
         "gitlabInvolvementEveryone": "Alle Personen",
-        "gitlabInvolvementReviewing": "Als Reviewer",
+        "gitlabInvolvementReviewing": "Als Prüfer",
         "gitlabViewTodos": "Meine Aufgaben",
         "startWorkspaceFromMr": "Arbeitsbereich aus MR {{number}} starten",
         "startWorkspaceFromIssue": "Arbeitsbereich aus Issue {{number}} starten",
@@ -6361,7 +6361,7 @@
               "AssigneesEditor": {
                 "529fec247b": "Wird geladen…",
                 "98914e6b36": "Zugewiesen an:",
-                "94a4e6e4fa": "keine"
+                "94a4e6e4fa": "niemand"
               },
               "Comments": {
                 "fd5cccd138": "Kommentieren",
@@ -6391,7 +6391,7 @@
             }
           },
           "ProjectRoadmap": {
-            "be52f7b6db": "Diese Zeitplanansicht hat kein Datums- oder Iterationsfeld zum Positionieren von Elementen. Daher zeigt Topo sie als Liste an.",
+            "be52f7b6db": "Diese Roadmap-Ansicht hat kein Datums- oder Iterationsfeld zum Positionieren von Elementen. Daher zeigt Topo sie als Liste an.",
             "6405e036e0": "Monat",
             "f2b1cabef7": "Quartal",
             "b6afc6fe45": "Jahr",
@@ -6476,8 +6476,8 @@
           "authorCount_other": "{{count}} Autoren",
           "filterPullRequests": "Pull Requests filtern",
           "filterIssues": "Issues filtern",
-          "filterOrTypeLogin": "Filtern oder Anmeldenamen eingeben...",
-          "filterLabels": "Labels filtern..."
+          "filterOrTypeLogin": "Filtern oder Anmeldenamen eingeben…",
+          "filterLabels": "Labels filtern…"
         },
         "github": {
           "rate": {
@@ -6569,7 +6569,7 @@
               "ee3d2caabd": "Issues",
               "5f79bc76b0": "Zurück zu den Projekten",
               "aac9a4afc6": "In Linear öffnen",
-              "7616c986c6": "{{value0}} Issues öffnen",
+              "7616c986c6": "Issues in {{value0}} öffnen",
               "openInLinear": "{{value0}} in Linear öffnen",
               "93e1f6bfca": "Wird geladen",
               "linearLoginUnreadable": "Die gespeicherten Linear-Anmeldedaten konnten nicht gelesen werden. Linear in den Einstellungen erneut verbinden.",
@@ -6662,7 +6662,7 @@
             "editRecipe": "Rezept bearbeiten",
             "fixWithAgent": "Mit Agent beheben",
             "openAnyway": "Trotzdem öffnen",
-            "openAnywayHint": "„Trotzdem öffnen“ behält diese VM und erstellt den Arbeitsbereich unverändert darauf. „Schließen“ löscht die VM.",
+            "openAnywayHint": "„Trotzdem öffnen“ behält diese VM im aktuellen Zustand und erstellt den Arbeitsbereich darauf. „Schließen“ löscht die VM.",
             "provision": "VM bereitstellen",
             "retryChecks": "Prüfungen wiederholen",
             "title": "Deine VM wird erstellt"
@@ -6852,8 +6852,8 @@
             "f3eeb1de13": "Kopieren",
             "selectAll": "Alles auswählen",
             "c2f0b72b8d": "Einfügen",
-            "925f49f210": "Bereich erweitern",
-            "df766809e0": "Bereich einklappen",
+            "925f49f210": "Bereich vergrößern",
+            "df766809e0": "Bereich verkleinern",
             "cff67afad1": "Kontext kopieren",
             "15dd899676": "Zu {{value0}} hinzufügen…"
           },
@@ -6888,7 +6888,7 @@
           },
           "TerminalProcessExitOverlay": {
             "capacityTitle": "Konsolenlimit von Git Bash erreicht",
-            "capacityDetail": "Git Bash hat das Limit von 128 Konsolen erreicht. Ungenutzte Git Bash-Terminals schließen und dieses Terminal anschließend neu starten.",
+            "capacityDetail": "Git Bash hat das Limit von 128 Konsolen erreicht. Ungenutzte Git-Bash-Terminals schließen und dieses Terminal anschließend neu starten.",
             "failedTitle": "Terminal beendet",
             "endedDetail": "Das Terminal läuft nicht mehr.",
             "inputClosedTitle": "Terminal nimmt keine Eingaben mehr an",
@@ -7214,7 +7214,7 @@
           "SortableTab": {
             "ab19f603eb": "Tab {{value0}} umbenennen",
             "6df69d9388": "Tab {{value0}} schließen",
-            "fdb2691425": "Bereich einklappen",
+            "fdb2691425": "Bereich verkleinern",
             "95db5f2f7d": "Tab schließen"
           },
           "SortableTabContextMenu": {
@@ -7630,13 +7630,13 @@
             "81f14d9924": "Repository",
             "e4aebea158": "Arbeitsbereich",
             "1d0f8300d1": "Sichtbare löschbare Arbeitsbereiche auswählen",
-            "697d60c456": "Sichtbare Auswahl aufheben",
+            "697d60c456": "Sichtbare Arbeitsbereiche abwählen",
             "81aaf1de65": "Nur löschbare Arbeitsbereiche anzeigen",
             "d7ac56452e": "Aktivität",
             "243287ac60": "Name",
             "6f8f6a6b04": "Arbeitsbereiche filtern",
             "5caccea440": "Ausgewählte löschen",
-            "e4a12c455b": "Leeren",
+            "e4a12c455b": "Abwählen",
             "43171f3e60": "Arbeitsbereiche",
             "09960d86bd": "Gescannt",
             "eee5240810": "Arbeitsbereiche gelöscht",
@@ -7872,7 +7872,7 @@
             "showingMachine": "Nutzung von {{machine}} wird angezeigt"
           },
           "RemoteServerUpdateStatusSegment": {
-            "updating": "{{value0}}/{{value1}} werden aktualisiert",
+            "updating": "Wird aktualisiert {{value0}}/{{value1}}",
             "updatingTooltip": "Updates für entfernte Topo-Server werden ausgeführt",
             "failedTooltip": "Updates für entfernte Topo-Server öffnen, um sie zu prüfen und erneut zu versuchen",
             "updatedTooltip": "Updates für entfernte Topo-Server abgeschlossen",
@@ -8000,8 +8000,8 @@
             "dirtyOfOpen": "{{dirty}} von {{open}}",
             "dirtyEditorBuffers_one": "{{count}} ungespeicherter Editor-Puffer",
             "dirtyEditorBuffers_other": "{{count}} ungespeicherte Editor-Puffer",
-            "openFiles_one": "{{count}} geöffnete Datei",
-            "openFiles_other": "{{count}} geöffnete Dateien",
+            "openFiles_one": "{{count}} geöffneten Datei",
+            "openFiles_other": "{{count}} geöffneten Dateien",
             "activeWorkspace": "Dies ist der aktive Arbeitsbereich",
             "mainWorktreeProtected": "Der Haupt-Worktree ist geschützt",
             "workspaceProtected": "Der Arbeitsbereich ist geschützt",
@@ -8435,7 +8435,7 @@
           "sharedLinks": "Geteilte Links",
           "emptyCopy": "Die durchsuchten Skill-Ordner sind leer. Ein geteiltes Paket installieren oder nach dem Hinzufügen eines Skills aktualisieren.",
           "retry": "Erneut versuchen",
-          "remoteShareNotice": "Diese Skills befinden sich auf {{host}}. Zum Teilen die Skills auf diesem Rechner öffnen.",
+          "remoteShareNotice": "Diese Skills befinden sich auf {{host}}. Zum Teilen dort „Skills“ öffnen.",
           "viewSwitch": "Anzeigen",
           "searchLinks": "Links suchen",
           "deleteSkills": "Skills löschen…"
@@ -8738,7 +8738,7 @@
           "deselectAll": "Gesamte Auswahl aufheben",
           "selectAll": "Alle auswählen",
           "canonicalHeader": "Standard-Agenten (immer enthalten)",
-          "canonicalExplanation": "Diese Agenten lesen {{root}} direkt ein. Topo installiert standardmäßig dort:",
+          "canonicalExplanation": "Topo installiert Skills standardmäßig in {{root}}. Diese Agenten lesen sie direkt von dort:",
           "additionalAgentsHeader": "Zusätzliche Agentenverzeichnisse",
           "namesAndMore": "{{names}} +{{count}} weitere",
           "agentCount_one": "{{count}} Agent",
@@ -9817,7 +9817,7 @@
                 "partial": "Der Host konnte das Beenden des Chats nicht bestätigen. Andere Panels wurden möglicherweise geschlossen; die Verbindung prüfen und erneut versuchen."
               },
               "vm": {
-                "running": "Die Terminals des Arbeitsbereichs wurden beendet, aber seine Maschine konnte nicht in den Ruhezustand versetzt werden und läuft weiterhin."
+                "running": "Die Terminals des Arbeitsbereichs wurden beendet, aber seine Maschine konnte nicht angehalten werden und läuft weiterhin."
               }
             }
           }
@@ -10070,7 +10070,7 @@
           "sshAlreadyExists": "Dieser SSH-Host ist bereits in Topo vorhanden.",
           "advanced": "Erweitert",
           "linkDestination": "Linkziel",
-          "sshTunnel": "SSH-Tunnel wird bereits verwendet",
+          "sshTunnel": "Ich verwende einen SSH-Tunnel",
           "sshTunnelHelp": "Andernfalls verweist dieser Link auf dieses Gerät zurück und kann den anderen Computer nicht identifizieren.",
           "loopbackBlocked": "Die Ausnahme für SSH-Tunnel aktivieren oder einen neuen Link mit der Tailscale- oder LAN-Adresse des anderen Hosts erstellen.",
           "sshConfigPickerLoadFailed": "~/.ssh/config konnte nicht gelesen werden.",
@@ -10097,7 +10097,7 @@
           "identityFileFromConfigHint": "Absichtlich leer gelassen: Topo verwendet alle Schlüssel, die ~/.ssh/config für {{value0}} auflöst. Einen Pfad eingeben, um nur diesen Schlüssel zu verwenden.",
           "sshConfigPickerRetry": "Erneut versuchen",
           "sshConfigPickerResolving": "Wird gelesen…",
-          "pairingHelpShareComputer": "Auf dem anderen Computer unter Einstellungen → Entfernte Topo-Server → Diesen Computer freigeben erstellen.",
+          "pairingHelpShareComputer": "Diesen Link auf dem anderen Computer unter Einstellungen → Entfernte Topo-Server → Diesen Computer freigeben erstellen.",
           "sshImportSynced_one": "{{count}} Host zu Topo hinzugefügt.",
           "sshImportSynced_other": "{{count}} Hosts zu Topo hinzugefügt.",
           "sshConfigPickerInvalidResponse": "Ungültige Host-Antwort aus der SSH-Konfiguration",
@@ -10205,7 +10205,7 @@
           "title": "Worktree-Suche für {{value0}} fehlgeschlagen",
           "retry": "Suche wiederholen",
           "wslStoppedTitle": "WSL-Distribution {{value0}} ist gestoppt",
-          "wslUnverifiableTitle": "Konnte nicht bestätigen, dass die WSL-Distribution {{value0}} läuft",
+          "wslUnverifiableTitle": "Ob die WSL-Distribution {{value0}} läuft, ist unklar",
           "wslRetained": "Angezeigt werden die Worktrees, die Topo bereits kannte. Sie werden aktualisiert, sobald Topo die Distribution laufen sieht.",
           "wslStartAndScan": "Distribution starten und scannen",
           "wslStartAndScanHint": "Klicke auf das Symbol, um die Distribution zu starten und erneut zu scannen.",
@@ -10253,7 +10253,7 @@
           "loading": "WSL-Distributionen werden gesucht…",
           "placeholder": "Distribution auswählen",
           "stoppedHint": "{{value0}} ist gestoppt. Das Hinzufügen startet die Distribution.",
-          "unverifiableHint": "WSL hat nicht gemeldet, ob {{value0}} läuft. Beim Hinzufügen wird sie bei Bedarf gestartet.",
+          "unverifiableHint": "WSL hat nicht gemeldet, ob {{value0}} läuft. Beim Hinzufügen wird die Distribution bei Bedarf gestartet.",
           "addingHint": "Der Topo-Server wird in der Distribution installiert und gestartet. Beim ersten Mal kann dies eine Minute dauern.",
           "adding": "Wird eingerichtet…",
           "startAndAdd": "Starten und hinzufügen",
@@ -10261,8 +10261,8 @@
           "refresh": "Aktualisieren",
           "wsl1Reason": "WSL 1 kann keinen Topo-Host ausführen; konvertieren mit {{command}}",
           "noWsl2Title": "Keine WSL-2-Distributionen gefunden",
-          "noWsl2Install": "Installiere eine in einem Windows-Terminal mit {{command}} und wähle dann Aktualisieren.",
-          "descriptionMoveFromSidebar": "Git, Dateien und Terminals laufen nativ unter Linux. Vorhandene WSL-Projekte bleiben unter Windows, bis du im Projektmenü „Auf … Host verschieben“ wählst.",
+          "noWsl2Install": "Installiere eine in einem Windows-Terminal mit {{command}} und wähle dann „Aktualisieren“.",
+          "descriptionMoveFromSidebar": "Git, Dateien und Terminals laufen nativ unter Linux. Vorhandene WSL-Projekte bleiben unter Windows, bis du im Projektmenü „Auf den …-Host verschieben…“ wählst.",
           "descriptionAutoMove": "Git, Dateien und Terminals laufen nativ unter Linux. Deine WSL-Projekte werden hierher verschoben, sobald ihre Terminals inaktiv sind.",
           "startingDistro": "{{distro}} wird gestartet…"
         },
@@ -11436,7 +11436,7 @@
           "e7a3ae8c4e": "Mobil",
           "174f4a3c6d": "Terminals und Agenten vom Smartphone aus steuern.",
           "682293cadf": "Die Topo Mobile-Schaltfläche oben in der linken Seitenleiste anzeigen.",
-          "d4f2b65f30": "Die Topo Mobile-Verknüpfung in der Seitenleiste anzeigen.",
+          "d4f2b65f30": "Die Topo-Mobile-Verknüpfung in der Seitenleiste anzeigen.",
           "49089c92b3": "Schaltfläche „Topo Mobile“ anzeigen",
           "signInOutro": ", dann melde dich unten an oder kopple es.",
           "accountAccessNote": "Smartphones, die bei deinem Konto angemeldet sind, können diesen Computer öffnen."
@@ -15465,14 +15465,14 @@
         "automations": {
           "showButtonDescription": "Die Verknüpfung zu Automatisierungen in der Seitenleiste anzeigen.",
           "howItWorksTitle": "So funktionieren Automatisierungen",
-          "howItWorksDescription": "Agentenläufe planen und ihre Ergebnisse gemeinsam prüfen.",
+          "howItWorksDescription": "Agenten nach Zeitplan ausführen und ihre Ergebnisse gemeinsam prüfen.",
           "defineStepTitle": "Aufgabe beschreiben",
           "defineStepDescription": "Ein Projekt, einen Agenten, einen Prompt und einen Zeitplan auswählen.",
-          "runStepTitle": "Topo startet jeden Durchlauf",
-          "runStepDescription": "Jeder Lauf startet in einem neuen Arbeitsbereich.",
+          "runStepTitle": "Topo startet jede Ausführung",
+          "runStepDescription": "Jede Ausführung startet in einem neuen Arbeitsbereich.",
           "reviewStepTitle": "Ergebnisse prüfen",
-          "reviewStepDescription": "Die letzten Durchläufe prüfen und die Arbeit bei Bedarf fortsetzen.",
-          "openAutomationsDescription": "Zeitpläne erstellen und die letzten Durchläufe prüfen.",
+          "reviewStepDescription": "Die letzten Ausführungen prüfen und die Arbeit bei Bedarf fortsetzen.",
+          "openAutomationsDescription": "Zeitpläne erstellen und die letzten Ausführungen prüfen.",
           "title": "Automatisierungen",
           "description": "Agentenaufgaben planen und festlegen, ob Automatisierungen in der Seitenleiste angezeigt werden.",
           "keywordAutomations": "Automatisierungen",
@@ -16140,7 +16140,7 @@
           "manageShare": "Verwalten",
           "share": "Teilen",
           "serversCaption": "Server",
-          "updatesCount_one": "{{count}} Aktualisierungen verfügbar",
+          "updatesCount_one": "{{count}} Aktualisierung verfügbar",
           "addServer": "Server hinzufügen",
           "pasteAccessLink": "Zugriffslink einfügen",
           "checkForUpdates": "Nach Updates suchen",
@@ -17621,7 +17621,7 @@
                   },
                   "host_off": {
                     "title": "WSL-Host ist ausgeschaltet",
-                    "body": "Topo aktualisiert den Status von {{reviewLabel}} über den WSL-Host dieses Projekts, der ausgeschaltet ist. Verbinde ihn erneut, um zu aktualisieren."
+                    "body": "Topo aktualisiert den Status des {{reviewLabel}}s über den WSL-Host dieses Projekts, der ausgeschaltet ist. Verbinde ihn erneut, um zu aktualisieren."
                   },
                   "not_git": {
                     "title": "Kein Git-Repository",
@@ -17639,6 +17639,10 @@
                 "needs_sync": {
                   "title": "Branch muss synchronisiert werden",
                   "body": "Diesen Branch vor dem Erstellen eines {{reviewLabel}}s mit seinem Upstream synchronisieren."
+                },
+                "needs_force_push": {
+                  "title": "Branch erfordert Force Push",
+                  "body": "Prüfe die auseinandergelaufenen Branches und führe dann vor dem Erstellen eines {{reviewLabel}}s einen Force Push aus."
                 },
                 "auth_required": {
                   "title": "{{provider}} verbinden",
@@ -17675,10 +17679,6 @@
                 "unsupported": {
                   "title": "{{reviewLabelCap}} hier nicht unterstützt",
                   "body": "Der Anbieter dieses Repositorys unterstützt das Erstellen eines {{reviewLabel}}s aus Topo nicht."
-                },
-                "needs_force_push": {
-                  "title": "Branch erfordert Force Push",
-                  "body": "Prüfe die auseinandergelaufenen Branches und führe dann vor dem Erstellen von {{reviewLabel}} einen Force Push aus."
                 }
               },
               "runTime": {
@@ -17739,7 +17739,7 @@
             "8bc2bbc3a0": "Dateiübersicht",
             "9fffaf17c1": "Rechte Seitenleiste ein-/ausblenden ({{value0}})",
             "aiVaultSessionHistory": "Agenten",
-            "folderWorkspaces": "Angehängte Worktrees",
+            "folderWorkspaces": "Zugeordnete Worktrees",
             "parentPrChecks": "PR-Checks",
             "creatingWorkspace": "Verfügbar, sobald der Arbeitsbereich bereit ist",
             "explorer": "Dateiübersicht",
@@ -17892,7 +17892,7 @@
                   "titleUnpublishedForcePushBranch": "Push dieses Branches mit Lease erzwingen und bei Bedarf einen Upstream festlegen.",
                   "titleUnpublishedForcePushCount_one": "Push von {{count}} Branch-Commit mit Lease erzwingen und bei Bedarf einen Upstream festlegen.",
                   "titleUnpublishedForcePushCount_other": "Push von {{count}} Branch-Commits mit Lease erzwingen und bei Bedarf einen Upstream festlegen.",
-                  "rebaseOntoNamedBase": "Rebase auf {{base}}",
+                  "rebaseOntoNamedBase": "Auf {{base}} rebasen",
                   "rebaseCommitOrStashFirst": "Committe oder stashe zuerst die Änderungen",
                   "continueRebase": "Rebase fortsetzen",
                   "titleContinueRebase": "Angehaltenen Rebase fortsetzen",
@@ -18053,8 +18053,8 @@
             "deleteFailed": "„{{name}}“ konnte nicht gelöscht werden.",
             "deleteItems_one": "{{count}} Element löschen?",
             "deleteItems_other": "{{count}} Elemente löschen?",
-            "mixedRecycleBin": "Entfernte Elemente werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden. Lokale Elemente werden in den Papierkorb verschoben.",
-            "mixedTrash": "Entfernte Elemente werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden. Lokale Elemente werden in den Papierkorb verschoben.",
+            "mixedRecycleBin": "Elemente auf dem Remote-Host werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden. Lokale Elemente werden in den Papierkorb verschoben.",
+            "mixedTrash": "Elemente auf dem Remote-Host werden dauerhaft gelöscht. Dies kann nicht rückgängig gemacht werden. Lokale Elemente werden in den Papierkorb verschoben.",
             "permanentlyDeleteItems_one": "{{count}} Element dauerhaft löschen?",
             "permanentlyDeleteItems_other": "{{count}} Elemente dauerhaft löschen?",
             "recycleBinFailed": "„{{name}}“ konnte nicht in den Papierkorb verschoben werden.",
@@ -18170,7 +18170,7 @@
             "daysAgo": "vor {{value0}} T.",
             "monthsAgo": "vor {{value0}} Mon.",
             "yearsAgo": "vor {{value0}} J.",
-            "userRole": "du",
+            "userRole": "Du",
             "agentRole": "Agent",
             "toolRole": "Werkzeug",
             "systemRole": "System",
@@ -18215,7 +18215,7 @@
             "showDetails": "Details anzeigen",
             "moreSessionActions": "Weitere Sitzungsaktionen",
             "moreActions": "Weitere Aktionen",
-            "userRole": "du",
+            "userRole": "Du",
             "agentRole": "Agent",
             "toolRole": "Werkzeug",
             "systemRole": "System",
@@ -18227,8 +18227,8 @@
             "delete": "Löschen",
             "deleteReasonNonLocalHost": "Nur Sitzungen auf diesem Gerät können gelöscht werden.",
             "deleteReasonHostUpdateRequired": "{{value0}} aktualisieren, um dessen Sitzungen von hier aus zu löschen.",
-            "deleteReasonSyntheticPath": "Diese Sitzung kann nicht aus Topo gelöscht werden.",
-            "deleteReasonUnsupportedAgent": "{{value0}}-Sitzungen können nicht aus Topo gelöscht werden.",
+            "deleteReasonSyntheticPath": "Diese Sitzung kann nicht über Topo gelöscht werden.",
+            "deleteReasonUnsupportedAgent": "{{value0}}-Sitzungen können nicht über Topo gelöscht werden.",
             "resumeInNewNativeChat": "In neuem Chat fortsetzen",
             "resumeInNewCli": "In neuem Terminal fortsetzen",
             "resumeInNewCliTooltipFork": "Eine neue Agentensitzung im Terminal mit einer Kopie dieser Unterhaltung starten.",
@@ -18236,7 +18236,7 @@
           },
           "AiVaultSessionDeleteDialog": {
             "description": "„{{value0}}“ wird gelöscht. Danach kann die Sitzung auch über die eigene Befehlszeile von {{value1}} nicht mehr fortgesetzt werden.",
-            "remoteDescription": "„{{value0}}“ wird von {{value2}} gelöscht. Danach kann die Sitzung auch über die eigene Befehlszeile von {{value1}} nicht mehr fortgesetzt werden.",
+            "remoteDescription": "„{{value0}}“ wird auf {{value2}} gelöscht. Danach kann die Sitzung auch über die eigene Befehlszeile von {{value1}} nicht mehr fortgesetzt werden.",
             "confirm": "Löschen"
           },
           "GitHistoryCommitFiles": {
@@ -18259,7 +18259,7 @@
                 "fastForwardOnlyDescription": "Nur pullen, wenn kein Merge oder Rebase nötig ist.",
                 "title": "Pull erfordert eine Strategie",
                 "diverged": "Auseinanderentwickelt",
-                "body": "Dieser Branch enthält lokale und entfernte Commits. Einen der Befehle in diesem Worktree oder auf dem SSH-Host ausführen und anschließend Pull oder Synchronisieren erneut versuchen.",
+                "body": "Dieser Branch enthält lokale und entfernte Commits. Einen der Befehle in diesem Worktree oder auf dem SSH-Host ausführen und anschließend „Pullen“ oder „Synchronisieren“ erneut versuchen.",
                 "copyAria": "Befehl für die Pull-Strategie {{value0}} kopieren",
                 "copied": "Kopiert",
                 "copyCommand": "Befehl kopieren"
@@ -18437,7 +18437,7 @@
             "moreItems_other": "+{{count}} weitere"
           },
           "CreatePullRequest": {
-            "createInProgress": "PR wird erstellt...",
+            "createInProgress": "Wird erstellt…",
             "workspaceHostUnresolved": "Der Host des Arbeitsbereichs konnte nicht ermittelt werden. Den Arbeitsbereich aktualisieren und erneut versuchen.",
             "branchDiscoveryFailed": "Branch-Erkennung fehlgeschlagen."
           }
@@ -18866,7 +18866,7 @@
         "PhoneCarousel": {
           "96d651cb87": "Terminal-Sitzung",
           "93217b41c1": "Worktree-Liste",
-          "89c7713645": "Topo Mobile-Startbildschirm"
+          "89c7713645": "Topo-Mobile-Startbildschirm"
         },
         "mobile": {
           "platform": {
@@ -19256,7 +19256,7 @@
             "17cfdc3344": "Grep",
             "9923847785": "Read",
             "c0eb94125e": "Grenzfälle der Authentifizierung prüfen",
-            "431ca9842a": "Claude Code-Sitzung gestartet",
+            "431ca9842a": "Claude-Code-Sitzung gestartet",
             "000106adfe": "claude",
             "7d9f1d5f7d": "(0,8 s)",
             "944199e54a": "› Warenkorbsumme wird aktualisiert",
@@ -19432,7 +19432,7 @@
         "tips": {
           "CliFeatureTipVisual": {
             "badb4fc342": ">",
-            "22e62f3bab": "Claude Code-Sitzung gestartet"
+            "22e62f3bab": "Claude-Code-Sitzung gestartet"
           },
           "CmdJPaletteTipDialog": {
             "rebindInSettings": "Das Tastenkürzel lässt sich jederzeit unter <link>Einstellungen → Tastenkürzel</link> ändern."
@@ -19983,7 +19983,7 @@
         "RichMarkdownErrorBoundary": {
           "aad0998127": "Erneut versuchen",
           "4a5de9f2f0": "In den Quelltextmodus wechseln oder auf „Erneut versuchen“ klicken, um die formatierte Ansicht neu zu laden.",
-          "dfdf1cacd4": "Im formatierten Markdown-Editor ist ein unerwarteter Fehler aufgetreten. Er wurde zurückgesetzt, damit der Rest von Topo weiterhin reagiert."
+          "dfdf1cacd4": "Im formatierten Markdown-Editor ist ein unerwarteter Fehler aufgetreten. Der Editor wurde zurückgesetzt, damit der Rest von Topo weiterhin reagiert."
         },
         "RichMarkdownLinkBubble": {
           "1c99b726e0": "Link entfernen",
@@ -20078,9 +20078,9 @@
         "markdown": {
           "rich": {
             "mode": {
-              "7a8ce7c7da": "Nur im Code-Modus bearbeitbar, da diese Datei Fußnoten enthält.",
-              "2fd2b44073": "Nur im Code-Modus bearbeitbar, da diese Datei Referenzlinks enthält.",
-              "57128b73e1": "Nur im Code-Modus bearbeitbar, da diese Datei HTML, JSX oder MDX enthält."
+              "7a8ce7c7da": "Nur im Quelltextmodus bearbeitbar, da diese Datei Fußnoten enthält.",
+              "2fd2b44073": "Nur im Quelltextmodus bearbeitbar, da diese Datei Referenzlinks enthält.",
+              "57128b73e1": "Nur im Quelltextmodus bearbeitbar, da diese Datei HTML, JSX oder MDX enthält."
             }
           }
         },
@@ -20280,7 +20280,7 @@
           "copyLinkFailed": "Link konnte nicht kopiert werden"
         },
         "richMarkdownSourceOwningCutFeedback": {
-          "selectLessContent": "Weniger Inhalt auswählen oder den Code-Modus verwenden, um beibehaltene HTML-Quellenangaben auszuschneiden."
+          "selectLessContent": "Weniger Inhalt auswählen oder den Quelltextmodus verwenden, um beibehaltene HTML-Quellenangaben auszuschneiden."
         },
         "editor": {
           "save": {
@@ -20290,7 +20290,7 @@
               }
             },
             "stale": {
-              "notice": "Diese Datei wurde seit den Änderungen auf dem Datenträger geändert. Über den Hinweisbalken vergleichen, neu laden oder überschreiben."
+              "notice": "Diese Datei wurde auf dem Datenträger geändert, seit du sie bearbeitet hast. Über den Hinweisbalken vergleichen, neu laden oder überschreiben."
             },
             "sectionStale": {
               "notice": "Diese Datei wurde auf dem Datenträger geändert, seit dieser Abschnitt geladen wurde."
@@ -20353,7 +20353,7 @@
           "directoryAccessRequest": "Diese Vorschau möchte Dateien in {{path}} lesen.",
           "dismissAccessRequest": "Schließen",
           "allowDirectory": "Ordner erlauben",
-          "directoryAccessRequestOverflow": "{{folders}} und {{count}} weitere",
+          "directoryAccessRequestOverflow": "{{folders}} und {{count}} weiteren",
           "directoryAccessRequestMultiple": "Diese Vorschau möchte Dateien in {{folders}} lesen.",
           "allowDirectories": "{{count}} Ordner erlauben",
           "editAddressControl": "Adresse bearbeiten"
@@ -20455,9 +20455,9 @@
         },
         "PluginCustomEditorFrame": {
           "loading": "Editor wird geladen…",
-          "unresponsive": "{{value0}} reagiert nicht mehr. Wechsle zu „Quelle“, um weiter zu bearbeiten.",
-          "loadFailed": "{{value0}} konnte nicht geladen werden. Wechsle zu „Quelle“, um diese Datei zu bearbeiten.",
-          "editTooLarge": "Diese Datei ist zu groß, als dass {{value0}} Änderungen speichern könnte. Verwende stattdessen „Quelle“.",
+          "unresponsive": "{{value0}} reagiert nicht mehr. Wechsle zu „Quelltext“, um die Datei weiter zu bearbeiten.",
+          "loadFailed": "{{value0}} konnte nicht geladen werden. Wechsle zu „Quelltext“, um diese Datei zu bearbeiten.",
+          "editTooLarge": "Diese Datei ist zu groß, als dass {{value0}} Änderungen speichern könnte. Verwende stattdessen „Quelltext“.",
           "saveBlocked": "Die letzten Änderungen aus {{value0}} konnten nicht gespeichert werden.",
           "editsHeld": "{{value0}} sendet Änderungen zu schnell; Topo übernimmt in Kürze die neueste.",
           "largeFile": "Große Datei – das kann einen Moment dauern."
@@ -20465,7 +20465,7 @@
         "PluginBytesCustomEditorSurface": {
           "retry": "Erneut versuchen",
           "tooLarge": "{{value0}} ist zu groß, um in {{value1}} geöffnet zu werden ({{value2}}; das Limit ist {{value3}}).",
-          "unsupported": "{{value0}} kann diese Datei an ihrem Speicherort nicht lesen. Aktualisiere den Topo-Server, auf dem sie liegt, oder wechsle zu „Quelle“.",
+          "unsupported": "{{value0}} kann diese Datei an ihrem Speicherort nicht lesen. Aktualisiere den Topo-Server, auf dem sie liegt, oder wechsle zu „Quelltext“.",
           "readFailed": "{{value0}} konnte für {{value1}} nicht gelesen werden. {{value2}}"
         }
       },
@@ -20883,7 +20883,7 @@
             "b733a91bd9": "Feedback für das ausgewählte Element hinzufügen.",
             "4328a0a062": "Erfassung fehlgeschlagen: {{value0}}",
             "759f32af29": "Wird heruntergeladen",
-            "4300f38145": "Wird von {{value0}}{{value1}} heruntergeladen",
+            "4300f38145": "Download von {{value0}}{{value1}}",
             "572046436a": "Entfernter Browser",
             "b313a7275b": "Entfernter Browser wird geöffnet",
             "9f6f2e8c19": "Der Pfad der heruntergeladenen Datei ist nicht verfügbar.",
@@ -21384,7 +21384,7 @@
           "unknownHost": "dieser Host",
           "hostLoading": "Host wird geladen…",
           "hostLoadingDetail": "Es wird darauf gewartet, dass {{hostLabel}} seine Automatisierungen meldet.",
-          "hostError": "Automatisierungen von {{hostLabel}} konnten nicht geladen werden",
+          "hostError": "Automatisierungen konnten nicht geladen werden ({{hostLabel}})",
           "hostUnavailableDetail": "Der Host konnte nicht erreicht werden, daher sind seine Automatisierungen unbekannt.",
           "hostIncompatibleDetail": "Dieser Server ist zu alt, um Automatisierungen nach Host einzugrenzen.",
           "hostStaleDetail": "Die letzte Aktualisierung wurde nicht abgeschlossen.",
@@ -21397,7 +21397,7 @@
         },
         "hostNotice": {
           "loading": "Host wird geladen…",
-          "unavailable": "{{hostLabel}} konnte nicht erreicht werden. Die zuletzt von diesem Host geladenen Automatisierungen werden angezeigt.",
+          "unavailable": "Nicht erreichbar: {{hostLabel}}. Die zuletzt von diesem Host geladenen Automatisierungen werden angezeigt.",
           "ghost": "{{hostLabel}} wurde entfernt. Weiterhin zugeordnete Automatisierungen bleiben aufgelistet.",
           "removed": "Der ausgewählte Host ist nicht mehr verfügbar. Alle Hosts werden angezeigt."
         },
@@ -21545,7 +21545,7 @@
         "automationPageParts": {
           "nextRunDue": "Fällig",
           "never": "Nie",
-          "now": "gerade eben",
+          "now": "jetzt",
           "runStatusPending": "In der Warteschlange",
           "runStatusDispatching": "Wird gestartet",
           "runStatusDispatched": "Gestartet",
@@ -21613,7 +21613,7 @@
           "remoteServerNotReady": "Der ausgewählte entfernte Server ist noch nicht bereit, Automatisierungen auszuführen."
         },
         "launchSettings": {
-          "needsFreshSession": "Agent-Starteinstellungen erfordern für jeden Durchlauf eine neue Sitzung."
+          "needsFreshSession": "Agent-Starteinstellungen erfordern bei jeder Ausführung eine neue Sitzung."
         },
         "runNotFound": {
           "crumbRun": "Ausführung nicht gefunden",
@@ -21821,7 +21821,7 @@
       },
       "rightSidebar": {
         "FolderWorkspaceWorktreesPanel": {
-          "unavailable": "Angehängte Worktrees werden nur für Ordner-Arbeitsbereiche angezeigt.",
+          "unavailable": "Zugeordnete Worktrees werden nur für Ordner-Arbeitsbereiche angezeigt.",
           "emptyTitle": "Noch keine zugeordneten Worktrees",
           "emptyCopy": "Aus diesem Arbeitsbereich erstellte Worktrees werden hier angezeigt.",
           "attachedCount_one": "{{count}} zugeordneter Worktree",
@@ -22463,7 +22463,7 @@
         "permission": "Aufmerksamkeit erforderlich"
       },
       "issueComments": {
-        "you": "du"
+        "you": "Du"
       },
       "ZoomOverlay": {
         "uiZoom": "Oberflächenzoom",
@@ -22752,7 +22752,7 @@
         "thisComputer": "dieser Computer"
       },
       "remoteTerminal": {
-        "connectionClosed": "Verbindung zur Remote-Laufzeit geschlossen.",
+        "connectionClosed": "Verbindung zur entfernten Laufzeitumgebung geschlossen.",
         "streamClosed": "Remote-Terminal-Stream geschlossen.",
         "streamEnded": "Remote-Terminal-Stream beendet.",
         "streamStopped": "Der Remote-Terminal-Stream reagiert nicht mehr."
@@ -22771,6 +22771,16 @@
       },
       "bitbucket": {
         "credentialsNeedNewerServer": "Aktualisiere den entfernten Topo-Server, um Bitbucket-Zugangsdaten dort zu speichern."
+      },
+      "errors": {
+        "hostChangedInFlight": "Der Host hat sich geändert, während {{method}} ausgeführt wurde. Aktualisiere die Ansicht, um zu prüfen, ob der Aufruf ausgeführt wurde.",
+        "linearFilterUpdateRequired": "Diese entfernte Laufzeitumgebung muss aktualisiert werden, um Linear-Issues zu filtern.",
+        "quickOpenUpdateRequired": "Die Schnellöffnen-Suche erfordert einen neueren gekoppelten Topo-Host. Aktualisiere den Remote-Host und verbinde dich erneut.",
+        "remoteDownloadUpdateRequired": "Der Remote-Dateidownload erfordert einen neueren Topo-Server. Aktualisiere den Headless-Server und versuche es erneut."
+      },
+      "repoHooks": {
+        "candidateProvenanceMore": "{{first}} +{{count}} weitere",
+        "candidateProvenanceTwo": "{{first}} und {{second}}"
       }
     },
     "ssh": {
@@ -23012,7 +23022,7 @@
         "antigravityNotSignedIn": "Antigravity ist nicht angemeldet. Unter Einstellungen → Konten bei KI-Anbietern → Antigravity anmelden. Anschließend die Nachricht erneut senden.",
         "antigravitySystemNotSignedIn": "Antigravity ist nicht angemeldet. Zum Anmelden `agy` auf dem Computer ausführen, auf dem dieser Chat läuft, und die Nachricht dann erneut senden.",
         "antigravityAccountTypeUnsupported": "Antigravity unterstützt den ausgewählten Kontotyp nicht. Antigravity aktualisieren oder den Kontotyp in den Einstellungen ändern.",
-        "antigravityCloudProjectMissing": "Google Agent Platform benötigt ein Google Cloud-Projekt. `gcloud config set project <id>` ausführen oder ein Projekt in den Einstellungen eingeben.",
+        "antigravityCloudProjectMissing": "Google Agent Platform benötigt ein Google-Cloud-Projekt. `gcloud config set project <id>` ausführen oder ein Projekt in den Einstellungen eingeben.",
         "antigravityApiKeyUnreadable": "Der für Antigravity gespeicherte Gemini-API-Schlüssel kann auf diesem Computer nicht gelesen werden. Unter Einstellungen → Konten bei KI-Anbietern → Antigravity erneut speichern.",
         "antigravityApiKeyMissing": "Für Antigravity ist kein Gemini-API-Schlüssel gespeichert und GEMINI_API_KEY ist nicht gesetzt. Unter Einstellungen → Konten bei KI-Anbietern → Antigravity einen Schlüssel hinzufügen.",
         "cliMissing": "{{agent}} wurde auf dem Computer, auf dem dieser Chat läuft, nicht gefunden. Installieren oder den Befehl unter Einstellungen → Agenten prüfen.",
@@ -24216,6 +24226,7 @@
         "startFailed": "{{distro}} konnte nicht gestartet werden. In den Einstellungen unter Entfernte Topo-Server prüfen.",
         "unverifiable": "Topo konnte nicht prüfen, ob {{distro}} läuft",
         "startToSend": "Starte {{distro}}, um zu senden.",
+        "startToLoad": "{{distro}} starten, um zu laden",
         "startDistro": "{{distro}} starten"
       },
       "interruptedContinue": {
@@ -25067,7 +25078,7 @@
         "addSecret": "Hinzufügen…",
         "noSecret": "Keines",
         "sampleCall": "Beispielaufruf",
-        "sampleNote": "Startet einen echten Lauf",
+        "sampleNote": "Startet eine echte Ausführung",
         "send": "Senden"
       },
       "automationSaved": {
@@ -26395,8 +26406,8 @@
         "credentials": {
           "dialog": {
             "createToken": "Token erstellen",
-            "environmentManagedLine": "Durch TOPO_BITBUCKET_*-Umgebungsvariablen festgelegt. Entferne sie, um hier eines zu speichern.",
-            "accessTokenNeeds": "Benötigt Lesezugriff auf Pull-Requests.",
+            "environmentManagedLine": "Durch TOPO_BITBUCKET_*-Umgebungsvariablen festgelegt. Entferne sie, um hier Zugangsdaten zu speichern.",
+            "accessTokenNeeds": "Benötigt Lesezugriff auf Pull Requests.",
             "atlassianEmail": "Atlassian-E-Mail",
             "requiredScopes": "Erforderliche Bereiche",
             "apiBaseUrl": "API-Basis-URL",
@@ -26501,7 +26512,7 @@
         "account": {
           "signedOutHeading": "Von Topo abgemeldet",
           "expiredHeading": "Anmeldung abgelaufen",
-          "signedOutDetail": "Für den direkten Smartphone-Zugriff erforderlich.",
+          "signedOutDetail": "Für den direkten Smartphone-Zugriff ist eine Anmeldung erforderlich.",
           "updateFirst": "Aktualisiere Topo, um dich für den direkten Smartphone-Zugriff anzumelden.",
           "cantSave": "Anmeldung kann nicht gespeichert werden: {{reason}}",
           "confirmCode": "Bestätige <userCode>{{code}}</userCode> in deinem Browser.",
@@ -26511,10 +26522,10 @@
           "mobileSignedOutShort": "Abgemeldet",
           "mobileExpiredShort": "Anmeldung abgelaufen",
           "mobileUpdateFirstShort": "Zuerst Topo aktualisieren",
-          "mobileSingleSignedOut": "ist nicht angemeldet – für den direkten Smartphone-Zugriff erforderlich.",
-          "mobileSingleExpired": "Anmeldung abgelaufen – für den direkten Smartphone-Zugriff erforderlich.",
+          "mobileSingleSignedOut": "ist nicht angemeldet. Für den direkten Smartphone-Zugriff ist eine Anmeldung erforderlich.",
+          "mobileSingleExpired": "braucht für den direkten Smartphone-Zugriff eine neue Anmeldung, weil die bisherige abgelaufen ist.",
           "mobileSingleUpdateFirst": "benötigt ein Topo-Update für den direkten Smartphone-Zugriff.",
-          "mobileSingleCantSave": "Anmeldung kann nicht gespeichert werden: {{reason}}"
+          "mobileSingleCantSave": "kann die Anmeldung nicht speichern: {{reason}}"
         }
       },
       "TerminalPredictiveEcho": {
@@ -27025,7 +27036,7 @@
     },
     "settingsTooltip": "Dashboard-Einstellungen",
     "card": {
-      "you": "du",
+      "you": "Du",
       "time": {
         "justNow": "Gerade eben",
         "minutes": "{{count}} Min.",
@@ -27299,7 +27310,11 @@
     "moreMatchesAvailable": "Möglicherweise sind weitere Treffer verfügbar. Die Suche verfeinern, um die Ergebnisse einzugrenzen.",
     "recentValidationFailed": "Zuletzt verwendete Dateien konnten nicht überprüft werden: {{error}}",
     "installRipgrepOnRemote": "<code>ripgrep</code> auf dem Remote-Host installieren, um Dateien schnell unter Beachtung der .gitignore-Regeln aufzulisten:",
-    "scanTooLarge": "Suchlauf für „Schnellöffnen“ zu umfangreich ({{reason}})."
+    "scanTooLarge": "Suchlauf für „Schnellöffnen“ zu umfangreich ({{reason}}).",
+    "goToFileOrSymbolPlaceholder": "Zu Datei wechseln (oder #Symbol)…",
+    "workspaceSymbolsPrompt": "Mindestens 2 Zeichen nach # eingeben, um Symbole im Arbeitsbereich zu suchen.",
+    "workspaceSymbolsLoading": "Symbole werden gesucht…",
+    "workspaceSymbolsEmpty": "Keine passenden Symbole."
   },
   "checksPanel": {
     "unlinked": {
@@ -27381,11 +27396,11 @@
       "rejected": "{{providerName}} hat den {{reviewLabel}} abgelehnt. Den Basis-Branch und den Branch-Status prüfen und erneut versuchen.",
       "repositoryNotFound": "{{providerName}} konnte das Repository nicht finden. Prüfen, ob die Zugangsdaten Schreibzugriff darauf gewähren.",
       "createFailed": "{{providerName}} konnte den {{reviewLabel}} nicht erstellen. In Kürze erneut versuchen.",
-      "unsupportedProvider": "Zum Erstellen von {{reviewLabel}} ist ein bei {{providerName}} gehostetes Remote erforderlich.",
+      "unsupportedProvider": "Zum Erstellen eines {{reviewLabel}}s ist ein bei {{providerName}} gehostetes Remote erforderlich.",
       "providerNotSupported": "Das Erstellen von Reviews für diesen Anbieter wird noch nicht unterstützt.",
       "existingReview": "Für diesen Branch gibt es bereits einen {{reviewLabel}}.",
       "creationUnconfirmed": "{{shortLabel}} wurde möglicherweise erstellt. Der Review-Status des Branches wird aktualisiert…",
-      "withDetail": "Erstellen von {{shortLabel}} fehlgeschlagen: {{detail}}",
+      "withDetail": "{{shortLabel}} konnte nicht erstellt werden: {{detail}}",
       "pushFailed": "Push fehlgeschlagen. Den Push-Fehler beheben und erneut versuchen.",
       "stacked": {
         "stackGithubOnly": "Das Erstellen von Pull Requests in einem Stack ist nur für GitHub-Repositorys verfügbar.",
@@ -28290,6 +28305,10 @@
       "terminalAccountFallbackDescription": "{{selected}} konnte nicht verwendet werden: {{reason}}",
       "chatBillingDetail": "nutzungsbasiert",
       "chatBillingShort": "GCP",
+      "errors": {
+        "accountsLoadFailed": "Antigravity-Konten konnten nicht geladen werden.",
+        "missingGcpFields": "Gib ein Google-Cloud-Projekt und einen Standort ein."
+      },
       "addAdc": "Dieser Host verwendet gcloud. Entferne AGY_ADC_AUTH, um ein Google-Konto hinzuzufügen.",
       "addCheck": "Verfügbarkeit der Antigravity-Anmeldung wird geprüft…",
       "replaceKeyMenu": "Schlüssel ersetzen…",
@@ -29467,7 +29486,8 @@
       "sharedAutomationBlocked": "Es teilt eine Automatisierung mit einem anderen Projekt, und Topo kann einige ihrer gespeicherten Daten noch nicht verschieben, daher bleiben beide auf diesem Computer.",
       "savedStateClash": "Seine gespeicherten Daten kollidieren mit einem anderen Projekt in diesem Verschiebevorgang, daher bleibt es auf diesem Computer.",
       "outsideWorkspaceTabsMore": "Es hat offene Tabs in Ordnern, die diese Distribution nicht erreichen kann ({{paths}} und noch {{more}}). Binde ihre Laufwerke in WSL ein oder schließe die Terminals, Dateien und Browser-Tabs in diesen Arbeitsbereichen und wähle dann „Erneut prüfen“. Chats können geöffnet bleiben.",
-      "outsideWorkspaceTabs": "Es hat offene Tabs in Ordnern, die diese Distribution nicht erreichen kann ({{paths}}). Binde für jeden Ordner das Laufwerk in WSL ein oder schließe dort die Terminals, Dateien und Browser-Tabs. Wähle dann „Erneut prüfen“. Chats können geöffnet bleiben."
+      "outsideWorkspaceTabs": "Es hat offene Tabs in Ordnern, die diese Distribution nicht erreichen kann ({{paths}}). Binde für jeden Ordner das Laufwerk in WSL ein oder schließe dort die Terminals, Dateien und Browser-Tabs. Wähle dann „Erneut prüfen“. Chats können geöffnet bleiben.",
+      "folderNotInDistro": "Sein Ordner ist nicht in dieser Distribution vorhanden, daher bleibt es auf diesem Computer."
     },
     "reloadToast": {
       "title": "Neu laden, um das Verschieben abzuschließen"
@@ -30507,7 +30527,7 @@
       "agentNeverStarted": "Der Agent der Automatisierung wurde nach dem Absenden des Prompts nie gestartet.",
       "agentNoCompletion": "Der Agent der Automatisierung hat keinen Abschluss gemeldet.",
       "watchTimedOut": "Topo hat die Überwachung dieser Ausführung nach 6 Stunden ohne Abschlusssignal beendet.",
-      "wslDistroStopped": "Die WSL-Distribution {{distro}} ist gestoppt, daher hat dieser geplante Lauf sie nicht gestartet. Starte die Distribution oder nutze „Jetzt ausführen“; spätere Läufe finden statt, solange sie läuft.",
+      "wslDistroStopped": "Die WSL-Distribution {{distro}} ist gestoppt, daher hat diese geplante Ausführung sie nicht gestartet. Starte die Distribution oder nutze „Jetzt ausführen“; spätere Ausführungen finden statt, solange sie läuft.",
       "wslBridgeOffline": "Von Windows aus geöffnete Projekte in {{distro}} sind offline. Verschiebe sie auf den Host {{distro}} oder entferne sie aus Topo. Falls {{distro}} WSL 1 verwendet, konvertiere es zuerst: {{command}}",
       "wslBridgeOfflineDrive": "Über {{distro}} geöffnete Projekte auf Windows-Laufwerken sind offline. Öffne sie unter ihrem Windows-Laufwerkspfad oder entferne sie aus Topo.",
       "projectSetupState": {
@@ -30517,11 +30537,6 @@
         "unsupported": "Der ausgewählte Automatisierungs-Host unterstützt dieses Projekt nicht."
       },
       "botProviderErrorNotSaved": "Der Durchgang des Bots ist fehlgeschlagen, aber diese Ausführung hat den Fehler des Anbieters nicht gespeichert. Der ursprüngliche Chat enthält möglicherweise weitere Details.",
-      "botsOff": "Bots sind in den Einstellungen ausgeschaltet, daher hat Topo diesen Lauf übersprungen.",
-      "botsOffByTeam": "Bots sind vom Team ausgeschaltet, daher hat Topo diese Ausführung übersprungen.",
-      "botMissing": "Der Bot, als der diese Automatisierung läuft, existiert nicht mehr.",
-      "botFolderMissing": "Der Ordner des Bots ist nicht mehr verfügbar.",
-      "botPaused": "{{bot}} ist pausiert, daher hat Topo diesen Lauf übersprungen.",
       "agentInterrupted": "Der Agent wurde unterbrochen, bevor er diese Ausführung abgeschlossen hat.",
       "blocked": {
         "trustWorkspace": "Der Agent wartet darauf, dass du diesem Ordner vertraust.",
@@ -30533,11 +30548,16 @@
         "signIn": "Der Agent wartet darauf, dass du dich anmeldest.",
         "prompt": "Der Agent wurde an einer Abfrage angehalten, die deine Antwort braucht."
       },
-      "earlierRunQueued": "Ein früherer geplanter Lauf wartete noch auf seinen Start, daher hat Topo diesen übersprungen.",
+      "botsOff": "Bots sind in den Einstellungen ausgeschaltet, daher hat Topo diese Ausführung übersprungen.",
+      "botsOffByTeam": "Bots sind vom Team ausgeschaltet, daher hat Topo diese Ausführung übersprungen.",
+      "botMissing": "Der Bot, als der diese Automatisierung läuft, existiert nicht mehr.",
+      "botFolderMissing": "Der Ordner des Bots ist nicht mehr verfügbar.",
+      "botPaused": "{{bot}} ist pausiert, daher hat Topo diese Ausführung übersprungen.",
+      "earlierRunQueued": "Eine frühere geplante Ausführung wartete noch auf ihren Start. Deshalb hat Topo die aktuelle Ausführung übersprungen.",
       "sessionBusy": "Sitzung beschäftigt",
-      "precheckDidNotExit": "Die Vorprüfung wurde nicht innerhalb von {{seconds}} s beendet.",
+      "precheckDidNotExit": "Die Vorabprüfung wurde nicht innerhalb von {{seconds}} s beendet.",
       "newWorkspaceDidNotStart": "Der neue Arbeitsbereich und sein Agent sind nicht innerhalb von {{seconds}} s gestartet.",
-      "chatDidNotTakeRun": "Der Chat des Agenten hat diesen Lauf nicht innerhalb von {{seconds}} s angenommen.",
+      "chatDidNotTakeRun": "Der Chat des Agenten hat diese Ausführung nicht innerhalb von {{seconds}} s übernommen.",
       "terminalDidNotStart": "Das Terminal des Agenten ist nicht innerhalb von {{seconds}} s gestartet.",
       "runCancelled": "Abgebrochen, bevor Topo das Ende dieses Laufs gesehen hat.",
       "agentDidNotReceiveQueuedPrompt": "{{agent}} hat diesen eingereihten Prompt nicht erhalten. Öffne den Chat, bevor du es erneut ausführst.",
@@ -30604,7 +30624,7 @@
       "deletedBot": "Gelöschter Bot",
       "fieldLabel": "Bot oder Projekt",
       "fieldPlaceholder": "Bot oder Projekt auswählen",
-      "search": "Bots und Projekte durchsuchen...",
+      "search": "Bots und Projekte durchsuchen…",
       "searchEmpty": "Keine Bots oder Projekte entsprechen deiner Suche.",
       "resultsToLinear": "Ein Linear-Issue",
       "resultsToLinearNeedsLinear": "Ein Linear-Issue (zuerst Linear verbinden)",
@@ -32561,7 +32581,7 @@
           "deploy": "Deployment",
           "email": "E-Mail",
           "event": "Ereignis",
-          "githubActionsBuild": "GitHub Actions-Build",
+          "githubActionsBuild": "GitHub-Actions-Build",
           "githubEvent": "GitHub-Ereignis",
           "githubIssue": "GitHub-Issue",
           "githubReply": "GitHub-Antwort",
@@ -33333,7 +33353,7 @@
       "sample": {
         "send": "Beispielaufruf senden",
         "sent": "Beispielaufruf gesendet",
-        "note": "Ein Beispielaufruf startet einen echten Lauf."
+        "note": "Ein Beispielaufruf startet eine echte Ausführung."
       },
       "rotate": {
         "open": "Schlüssel rotieren…",
@@ -33425,10 +33445,10 @@
         "cancelled": "Abgebrochen",
         "cancelledDetail": "zuerst pausiert, rotiert oder gelöscht",
         "waiting": "Wartend",
-        "waitingDetail": "wegen des stündlichen Lauflimits",
+        "waitingDetail": "wegen des stündlichen Ausführungslimits",
         "started": "Gestartet",
         "folded": "Zusammengefasst",
-        "foldedDetail": "gezählt, keine Aufrufdaten im Lauf",
+        "foldedDetail": "gezählt, keine Aufrufdaten in der Ausführung",
         "refusedOne": "Abgelehnt",
         "missed": "Übersprungen",
         "missedDetail": "außerhalb der Nachholfrist der Automatisierung",
@@ -33437,9 +33457,9 @@
         "failed": "Fehlgeschlagen",
         "unverifiable": "Nicht überprüfbar",
         "unverifiableDetail": "Der Computer von {{bot}} ist nicht erreichbar",
-        "run": "Lauf #{{number}}",
+        "run": "Ausführung #{{number}}",
         "chat": "Chat",
-        "runIn": "Lauf #{{number}} in {{place}}"
+        "runIn": "Ausführung #{{number}} in {{place}}"
       },
       "where": {
         "is": "ist {{values}}",
@@ -34553,7 +34573,7 @@
       "askedYou": "{{bot}} hat dich gefragt",
       "accessAsked": "{{person}} möchte {{bot}} nutzen",
       "webhookNeedsLook": "Der Webhook von {{bot}} braucht deine Aufmerksamkeit",
-      "webhookRefusals": "„{{automation}}“ hat in den letzten 10 Minuten {{refused}} Aufrufe abgelehnt. Wenn du sie nicht erwartest, pausiere es.",
+      "webhookRefusals": "„{{automation}}“ hat in den letzten 10 Minuten {{refused}} Aufrufe abgelehnt. Wenn du sie nicht erwartest, pausiere die Automatisierung.",
       "webhookHourlyCap": "„{{automation}}“ hat die Grenze von {{limit}} Läufen pro Stunde erreicht; weitere Aufrufe warten. Pausiere es, um sie zu stoppen.",
       "notDelivered": "„{{automation}}“ konnte das Ergebnis nicht zustellen."
     },
@@ -35777,7 +35797,7 @@
       "failed": "Der Chat konnte nicht gelöscht werden",
       "undone": "Dies kann nicht rückgängig gemacht werden.",
       "title": "Diesen Chat löschen?",
-      "descriptionHost": "Dieser Chat wird von {{host}} entfernt. Das lässt sich nicht rückgängig machen.",
+      "descriptionHost": "Entfernt diesen Chat von {{host}}. Das lässt sich nicht rückgängig machen.",
       "action": "Löschen",
       "groupRoom": "Der Chat eines Gruppenraums kann nicht gelöscht werden",
       "workerOwed": "Eine Orchestrierung wartet noch auf diesen Chat",

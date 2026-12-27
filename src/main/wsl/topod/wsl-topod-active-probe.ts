@@ -14,7 +14,6 @@ import {
   assertActiveTopodLive,
   TopodActiveReadinessError
 } from '../../managed-server/activation/topod-active-readiness'
-import { computeLocalTopodBuildHash } from '../../managed-server/install/topod-local-build-hash'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -111,7 +110,7 @@ export function wslTopodActiveProbeCommand(context: WslContext, fullVersion: str
 
 export async function probeWslActiveTopod(
   context: WslContext,
-  localTopodDir: string,
+  buildHash: string,
   fullVersion: string,
   signal?: AbortSignal
 ): Promise<{ readiness: ServeReadiness; pid: number | null; launch: WslTopodLaunchFacts }> {
@@ -127,7 +126,7 @@ export async function probeWslActiveTopod(
     )
   }
   const [liveness = '', readiness = '', pid = ''] = sections
-  const expectation = { buildHash: computeLocalTopodBuildHash(localTopodDir), fullVersion }
+  const expectation = { buildHash, fullVersion }
   assertActiveTopodLive(liveness, expectation)
   return {
     readiness: activeTopodReadinessFromOutput(context.host, readiness, expectation),

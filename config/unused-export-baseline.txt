@@ -546,7 +546,6 @@ wsl-move-main-startup.ts ensureWslMoveStartupRegisteredInMain
 wsl-move-orchestrator-transitions.ts WSL_MOVE_ORCHESTRATOR_UNCOUNTED_RETRY_MS
 wsl-move-orchestrator-transitions.ts WSL_MOVE_ORCHESTRATOR_UNCOUNTED_WAIT_LIMIT
 wsl-move-orchestrator-types.ts WslMoveOrchestratorStateKind
-wsl-move-orchestrator.test-support.ts blocker
 wsl-move-out-of-store-dispositions.ts OUT_OF_STORE_DISPOSITIONS
 wsl-move-preflight.ts preflightWslMovePaths
 wsl-move-restore-hints-blob.ts buildWslMoveRestoreHintsBlob

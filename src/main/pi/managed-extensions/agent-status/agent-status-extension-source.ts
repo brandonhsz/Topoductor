@@ -1,3 +1,4 @@
+import { getPluginHookPostSource } from '../../../agent-hooks/installation/scripts/plugin-hook-post-source'
 import { getPiAgentStatusPostQueueSourceLines } from './agent-status-post-queue-source'
 import { getPiAgentStatusToolInputCacheSourceLines } from './agent-status-tool-handlers-source'
 // Pi has no settings hook surface; install a self-contained extension that posts through the pane's Topo endpoint.
@@ -245,6 +246,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '  drainPosts()',
     '}',
     '',
+    ...getPluginHookPostSource(),
     'async function postOnce(',
     '  hookEventName: string,',
     '  extra: Record<string, unknown>,',
@@ -279,8 +281,7 @@ export function getPiAgentStatusExtensionSource(kind: PiAgentKind = 'pi'): strin
     '  })',
     '  try {',
     '    const response = await Promise.race([',
-    '      fetch(url, {',
-    "        method: 'POST',",
+    '      postToTopo(url, {',
     '        headers: {',
     "          'Content-Type': 'application/json',",
     "          'X-Topo-Agent-Hook-Token': coords.token,",

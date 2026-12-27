@@ -5,7 +5,7 @@ import type {
   TopoUninstallPlan,
   TopoUninstallRunStepArgs,
   TopoUninstallStep
-} from '../../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 import type { PreloadApi } from '../../api-types'
 
 export const topoUninstallApi = {

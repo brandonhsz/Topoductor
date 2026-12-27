@@ -1,5 +1,5 @@
-import type { TopodManagedRuntimeStatus } from '../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { countTopodTerminals } from '../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodManagedRuntimeStatus } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { countTopodTerminals } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'
 import { environmentFlag } from './remote-server-selection'
 

@@ -1,10 +1,7 @@
 import { subscribeToIpc } from './subscribe-to-ipc'
 import type { PreloadApi } from '../api-types'
-import { readBotChangeScopeWithItems } from '../../shared/bots/core/bot-change-scope'
-import {
-  BOT_WORKER_NOTICE_CHANNEL,
-  type BotWorkerNotice
-} from '../../shared/bots/bot-worker-notice'
+import { readBotChangeScopeWithItems } from '#shared/bots/core/bot-change-scope'
+import { BOT_WORKER_NOTICE_CHANNEL, type BotWorkerNotice } from '#shared/bots/bot-worker-notice'
 
 export const botChangesApi = {
   onChanged: (callback) => {
