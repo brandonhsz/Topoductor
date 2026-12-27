@@ -50,7 +50,7 @@ const CHECK_MANIFEST = {
   name: 'Env probe',
   version: '0.1.0',
   description: 'Reads the env the check child runs with',
-  engines: { topo: '>=1.4.246' },
+  engines: { orca: '>=1.4.246' },
   execution: 'trusted-worker',
   pluginApi: 1,
   main: 'src/worker.ts',
