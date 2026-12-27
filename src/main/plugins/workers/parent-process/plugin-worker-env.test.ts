@@ -20,7 +20,7 @@ describe('pluginWorkerEnv', () => {
   })
 
   it.each([
-    ['darwin', 'orca'],
+    ['darwin', 'topo'],
     ['win32', 'topo.exe']
   ])("gives a packaged %s worker its own app's CLI, not one on the user PATH", (os, launcher) => {
     const bin = join('/opt/Topo/resources', 'bin')
