@@ -5,7 +5,12 @@ import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-c
 import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatTurnClaudeArtifact } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
+import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
 import type { NativeChatRowTypography } from '../../viewport/virtualization/native-chat-row-height-estimate'
+import type {
+  NativeChatLeavingTurns,
+  NativeChatTurnWatch
+} from '../turns/use-native-chat-quiet-turn-leave'
 import type { NativeChatSideChatForkOffer } from '../../messages/actions/native-chat-side-chat-fork-point'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 
@@ -44,8 +49,12 @@ export type NativeChatTranscriptSlotsInput = {
   subagentHeads?: readonly NativeChatSubagentHead[]
   /** The chat's own workers, which tell back-to-back worker rows about one Dispatch. */
   workers?: readonly OrchestrationSessionWorker[]
-  /** Quiet turns that just settled here: still drawn, marked to fade out, until they go. */
-  leavingTurnKeys?: ReadonlySet<string>
+  /** Quiet turns that just settled here: still drawn as they stood, marked to fade out, until they go. */
+  leavingTurns?: NativeChatLeavingTurns
+  /** The list last drawn, so a fading turn shows no row it had not drawn yet. */
+  lastDrawn?: readonly NativeChatTranscriptSlot[]
+  /** The turn last shown working, read as the list is built: if it just settled quiet, it leaves too. */
+  turnWatch?: NativeChatTurnWatch
   /** The open reasoning block the live activity line discloses: its row takes no slot meanwhile. */
   liveReasoningId?: string | null
   /** Agent rows here are a bot's answers, whose quiet marker never draws. */
