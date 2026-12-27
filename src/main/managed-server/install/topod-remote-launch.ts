@@ -13,6 +13,11 @@ import {
   remoteDirname,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
+import {
+  GLIBC_TUNABLES_ENV,
+  HOST_MALLOC_TUNABLES,
+  HOST_MALLOC_TUNABLES_ENV
+} from '../../memory/host-malloc-tunables'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { TOPOD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import {
@@ -145,6 +150,7 @@ export function topodLaunchCommand(
       : [
           // Open redirects under 077 before restoring daemon login umask; child clears pre:flock while holding FD 9, then closes FD 9 before exec.
           `{ trap - EXIT INT TERM && topod_fin_boot && exec 9>&- && umask "$topod_login_umask" && ${PRESERVE_STRIPPED_BUN_CA_POLICY_SH} && unset BUN_BE_BUN BUN_OPTIONS &&`,
+          ...hostMallocTunablesParts(host),
           ...authSock.exportEnv,
           ...launchEnv,
           // exec keeps $! equal to runtime PID; in-place launcher loading also preserves older clients’ argv checks.
@@ -159,6 +165,18 @@ export function topodLaunchCommand(
           `cat ${pidFile}; }; else topod_wait_exec "$topod_bg"; false; fi`
         ])
   ].join(' ')
+}
+
+/** Half the memory at idle, about 14% less under load. Only a slot whose server removes the variables again may get them, or shells would inherit them. */
+function hostMallocTunablesParts(host: RemoteHostPlatform): string[] {
+  if (host.os !== 'linux') {
+    return []
+  }
+  const server = `"$topod_sd/${TOPOD_SERVER_ENTRY_FILENAME}"`
+  return [
+    `if [ -n "$topod_launch_entry" ] && [ -z "\${${GLIBC_TUNABLES_ENV}+x}" ] && grep -qF ${HOST_MALLOC_TUNABLES_ENV} ${server} 2>/dev/null; then`,
+    `export ${GLIBC_TUNABLES_ENV}=${HOST_MALLOC_TUNABLES} ${HOST_MALLOC_TUNABLES_ENV}=${HOST_MALLOC_TUNABLES}; fi &&`
+  ]
 }
 
 // Any stripped BUN_OPTIONS sets the boolean skip signal without shell flag matching.

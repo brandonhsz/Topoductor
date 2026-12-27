@@ -340,7 +340,6 @@ project-order-manual-default-notice-visibility.ts shouldShowProjectOrderManualDe
 project-worktree-companion-members.ts assertCompanionMembersCleanForRemoval
 project-worktree-companion-members.ts assertStoredWorktreeCompanionsClean
 project-worktree-companion-members.ts cleanupStoredWorktreeCompanions
-provider-context-full.ts providerContextFullFailure
 pty-connection-test-pane-fixtures.ts MockPaneDisposable
 pty-connection-test-pane-fixtures.ts captureCallbackTerminalWrites
 pty-connection-test-pane-fixtures.ts createMockTransport
