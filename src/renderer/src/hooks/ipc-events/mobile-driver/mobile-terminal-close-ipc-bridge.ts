@@ -8,6 +8,7 @@ import { closeTerminalTab } from '@/components/terminal/tab-lifecycle/terminal-t
 import { detectLanguage } from '../../../../../shared/editor-language/editor-language-detect'
 import { followWorkspaceSleep } from '@/components/sidebar/workspace-actions/sleep/workspace-sleep-follower'
 import { createProjectMovePauseFollower } from '@/components/sidebar/workspace-actions/sleep/project-move-pause-follower'
+// upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { followWslMoveTypingLock } from '@/components/wsl-move/wsl-move-typing-lock'
 import { buildWorkspaceSessionPayload } from '@/lib/workspace/persistence/workspace-session'
 import { persistWorkspaceSessionByHost } from '@/lib/workspace/persistence/workspace-session-host-persistence'

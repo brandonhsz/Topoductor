@@ -17,6 +17,7 @@ import { CLOSE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-boar
 import { isBotPage } from '@/components/bots/bot-workspace'
 import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
+// upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { writeNativeChatViewMemory } from '@/components/native-chat/pane/ownership/native-chat-view-memory'
 import { roomTab, roomTabIsElsewhere } from '@/lib/bot-group-catalog'
 import { readBotGroupsOnHost } from '@/lib/bot-group-catalog-snapshot'

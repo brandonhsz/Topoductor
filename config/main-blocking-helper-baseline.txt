@@ -576,7 +576,7 @@
 1 src/main/ipc/linear/register-handlers.ts
 2 src/main/ipc/mcp/register-topo-mcp-handlers.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 3 src/main/ipc/notebook.ts
-2 src/main/ipc/plugins/plugin-management-ipc.ts # moved from plugins.ts for lazy IPC loading
+1 src/main/ipc/plugins/plugin-management-ipc.ts # moved from plugins.ts for lazy IPC loading
 1 src/main/ipc/plugins/plugins.ts # lazy loader references registerPluginManagementHandlers
 10 src/main/ipc/profiles/topo-profile-action-handlers.ts # action charges moved from topo-profiles.ts; the module imports on first invoke, so the sync fs helpers never run at boot
 5 src/main/ipc/profiles/topo-profile-org-members-handlers.ts
@@ -1105,7 +1105,6 @@
 2 src/main/runtime/terminal/output/terminal-kitty-file-read.ts
 2 src/main/runtime/topo-runtime-bots.ts
 1 src/main/runtime/topo-runtime.ts
-1 src/main/runtime/workspaces/catalog/workspace-repo-scan-refresh.ts
 1 src/main/runtime/workspaces/catalog/repo-worktree-scans.ts
 1 src/main/runtime/workspaces/workspace-removal-target.ts
 1 src/main/server/serve-pairing-readiness.ts
