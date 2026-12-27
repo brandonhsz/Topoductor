@@ -1,4 +1,5 @@
 import { toast } from 'sonner'
+// upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { isBotChatTab } from '@/components/bots/workspaces/bot-workspace'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'

@@ -1,4 +1,5 @@
 import { useAppStore } from '../../../store/index'
+// upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { displayedTabNavOrder } from '@/components/bots/home-chat/bot-home-tab-order'
 import {
   getActiveEntityIdForTabType,

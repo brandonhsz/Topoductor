@@ -17,6 +17,7 @@ import {
 import { resolveStructuredChatTabName } from '@/runtime/native-chat/naming/structured-chat-tab-name'
 import { getStructuredAgentSessionStatusFeed } from '@/runtime/native-chat/status/structured-agent-session-status-feed'
 import { useRunningTerminalCloseConfirmStore } from '@/store/slices/tabs/closing/running-terminal-close-confirm'
+// upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { isBotChatTab } from '@/components/bots/workspaces/bot-workspace'
 
 export function createWorkspaceTabCloseCommands({

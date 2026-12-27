@@ -15,7 +15,11 @@ import {
 } from '../../shared/bot-runtime-capabilities'
 import type { BotLaunch } from '../../shared/bots/chats/bot-launch'
 import { applyBotAgentSetupEdit } from './bot-agent-setup-edit'
-import { BOT_TEMPLATES, botTemplate, type BotTemplate } from '../../shared/bots/create/bot-templates'
+import {
+  BOT_TEMPLATES,
+  botTemplate,
+  type BotTemplate
+} from '../../shared/bots/create/bot-templates'
 import { proposalCreateParams } from '../../shared/bots/create/bot-proposal'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {

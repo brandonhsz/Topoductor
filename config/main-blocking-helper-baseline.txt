@@ -1328,6 +1328,7 @@
 1 src/main/runtime/rpc/methods/bots-request-outcome.ts
 1 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
 5 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
+1 src/main/runtime/rpc/methods/bots-usage.ts # fork: the chat-tree host reads paired-server asks from SQLite
 1 src/main/runtime/rpc/methods/bots-versions.ts # restoring a tools version writes through the bot tools file and its synchronous credential store, once per press, as bots-tools.ts does; each turn's save reads the file as text instead
 2 src/main/runtime/rpc/methods/bots-update.ts
 3 src/main/runtime/rpc/methods/bots.ts
@@ -1489,7 +1490,6 @@
 1 src/main/runtime/terminal/output/tail/terminal-history-last-output.ts
 2 src/main/runtime/terminal/output/terminal-kitty-file-read.ts
 2 src/main/runtime/topo-runtime-bots.ts
-1 src/main/runtime/topo-runtime.ts
 1 src/main/runtime/terminal/output/terminal-orchestration-authority.ts
 1 src/main/runtime/workspaces/catalog/repo-worktree-scans.ts
 1 src/main/runtime/workspaces/lineage/runtime-bot-worktree-lineage-controller.ts
