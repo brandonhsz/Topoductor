@@ -27682,16 +27682,6 @@
       "model": "Modèle",
       "pr": "PR/MR"
     },
-    "hoverCard": {
-      "pullRequest": "Pull request {{reference}}",
-      "mergeRequest": "Merge request {{reference}}",
-      "issue": "Issue {{reference}}",
-      "startedByAutomation": "Lancé par une automatisation",
-      "startedBy": "Lancé par {{name}}",
-      "madeWithCli": "Créé avec la CLI Topo",
-      "stopPort": "Arrêter",
-      "stopNamedPort": "Arrêter {{name}}"
-    },
     "workspaceDelete": {
       "startFailed": "Impossible de lancer la suppression",
       "startFailedDetail": "Rien n'a été supprimé. Réessayez."

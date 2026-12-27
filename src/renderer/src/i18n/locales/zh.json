@@ -27060,16 +27060,6 @@
       "model": "模型",
       "pr": "PR/MR"
     },
-    "hoverCard": {
-      "pullRequest": "PR {{reference}}",
-      "mergeRequest": "合并请求 {{reference}}",
-      "issue": "议题 {{reference}}",
-      "startedByAutomation": "由自动化启动",
-      "startedBy": "由 {{name}} 启动",
-      "madeWithCli": "使用 Topo CLI 创建",
-      "stopPort": "停止",
-      "stopNamedPort": "停止 {{name}}"
-    },
     "workspaceDelete": {
       "startFailed": "无法开始删除",
       "startFailedDetail": "未删除任何内容。请重试"

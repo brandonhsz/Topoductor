@@ -7,4 +7,4 @@
 747 cloud/apps/relay/src/cell/seats/shadow-seat-directory.ts
 888 cloud/apps/relay/src/credentials/credential-store.ts
 815 cloud/apps/relay/src/observability/relay-observability.ts
-615 cloud/packages/cloud-database/src/cloud-database.ts # fork code that predates this ratchet
+682 cloud/packages/cloud-database/src/cloud-database.ts # fork libsql backend plus upstream postgres startup schema (re-sync grandfather)

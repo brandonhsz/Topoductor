@@ -415,16 +415,6 @@
       "status": "Durum",
       "model": "Model",
       "pr": "PR/MR"
-    },
-    "hoverCard": {
-      "pullRequest": "Pull request {{reference}}",
-      "mergeRequest": "Merge request {{reference}}",
-      "issue": "Sorun {{reference}}",
-      "startedByAutomation": "Bir otomasyon tarafından başlatıldı",
-      "startedBy": "Başlatan: {{name}}",
-      "madeWithCli": "Topo CLI ile oluşturuldu",
-      "stopPort": "Durdur",
-      "stopNamedPort": "Durdur: {{name}}"
     }
   },
   "app": {

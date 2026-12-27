@@ -1,10 +1,12 @@
 import type { ApprovalCoordinator } from '../../../native-chat/agent-session-wire/observations/structured-agent-session-coordinator-approval-hold'
 import type { TargetAccount } from '../launch/structured-agent-account-route'
-import type { StructuredAgentLaunchSources } from '../launch/structured-agent-launch-composition'
+import type {
+  BotActionRulesOf,
+  StructuredAgentLaunchSources
+} from '../launch/structured-agent-launch-composition'
 import type { SessionEnvResolver } from '../launch/structured-session-env-resolver'
 import type { PiExtensionPolicy } from '../../../pi/rpc/launch/pi-chat-roster'
 import type { TeammateHomeBots } from '../records/agent-session-record-home-names'
-import type { BotActionRulesOf } from '../launch/structured-agent-launch-composition'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { StructuredAgentSessionHostDeps } from '../../../native-chat/agent-session-wire/host/structured-agent-session-host-types'

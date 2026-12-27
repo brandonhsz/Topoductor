@@ -939,16 +939,6 @@
       "status": "Status",
       "model": "Modelo",
       "pr": "PR/MR"
-    },
-    "hoverCard": {
-      "pullRequest": "Pull request {{reference}}",
-      "mergeRequest": "Merge request {{reference}}",
-      "issue": "Issue {{reference}}",
-      "startedByAutomation": "Iniciado por uma automação",
-      "startedBy": "Iniciado por {{name}}",
-      "madeWithCli": "Criado com a CLI do Topo",
-      "stopPort": "Parar",
-      "stopNamedPort": "Parar {{name}}"
     }
   },
   "tray": {

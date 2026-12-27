@@ -454,16 +454,6 @@
     "inactiveWorkspaces": {
       "count": "{{count}} inactive"
     },
-    "hoverCard": {
-      "pullRequest": "Pull request {{reference}}",
-      "mergeRequest": "Merge request {{reference}}",
-      "issue": "Issue {{reference}}",
-      "startedByAutomation": "Started by an automation",
-      "startedBy": "Started by {{name}}",
-      "madeWithCli": "Made with the Topo CLI",
-      "stopPort": "Stop",
-      "stopNamedPort": "Stop {{name}}"
-    },
     "workspaceDelete": {
       "startFailed": "Couldn't start the delete",
       "startFailedDetail": "Nothing was deleted. Try again."

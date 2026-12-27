@@ -473,16 +473,6 @@
       "model": "Модель",
       "pr": "PR/MR"
     },
-    "hoverCard": {
-      "pullRequest": "Пул-реквест {{reference}}",
-      "mergeRequest": "Запрос на слияние {{reference}}",
-      "issue": "Задача {{reference}}",
-      "startedByAutomation": "Запущено автоматизацией",
-      "startedBy": "Запуск: {{name}}",
-      "madeWithCli": "Создано через Topo CLI",
-      "stopPort": "Остановить",
-      "stopNamedPort": "Остановить {{name}}"
-    },
     "workspaceDelete": {
       "startFailed": "Не удалось запустить удаление",
       "startFailedDetail": "Ничего не было удалено. Попробуйте ещё раз."

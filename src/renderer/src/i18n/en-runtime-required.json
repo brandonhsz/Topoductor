@@ -4089,16 +4089,6 @@
         "targetNotFolder": "\"{{name}}\" already exists at this location and is not a folder."
       }
     },
-    "hoverCard": {
-      "issue": "Issue {{reference}}",
-      "madeWithCli": "Made with the Topo CLI",
-      "mergeRequest": "Merge request {{reference}}",
-      "pullRequest": "Pull request {{reference}}",
-      "startedBy": "Started by {{name}}",
-      "startedByAutomation": "Started by an automation",
-      "stopNamedPort": "Stop {{name}}",
-      "stopPort": "Stop"
-    },
     "windowMenu": {
       "andMore_one": "and {{count}} more",
       "andMore_other": "and {{count}} more",

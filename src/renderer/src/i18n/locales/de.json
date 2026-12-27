@@ -417,16 +417,6 @@
       "model": "Modell",
       "pr": "PR/MR"
     },
-    "hoverCard": {
-      "pullRequest": "Pull Request {{reference}}",
-      "mergeRequest": "Merge Request {{reference}}",
-      "issue": "Issue {{reference}}",
-      "startedByAutomation": "Von einer Automatisierung gestartet",
-      "startedBy": "Gestartet von {{name}}",
-      "madeWithCli": "Mit der Topo-CLI erstellt",
-      "stopPort": "Stoppen",
-      "stopNamedPort": "{{name}} stoppen"
-    },
     "workspaceDelete": {
       "startFailed": "Löschen konnte nicht gestartet werden",
       "startFailedDetail": "Es wurde nichts gelöscht. Erneut versuchen."

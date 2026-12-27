@@ -27037,16 +27037,6 @@
       "model": "모델",
       "pr": "PR/MR"
     },
-    "hoverCard": {
-      "pullRequest": "PR {{reference}}",
-      "mergeRequest": "MR {{reference}}",
-      "issue": "이슈 {{reference}}",
-      "startedByAutomation": "자동화로 시작됨",
-      "startedBy": "시작: {{name}}",
-      "madeWithCli": "Topo CLI로 생성",
-      "stopPort": "중지",
-      "stopNamedPort": "{{name}} 중지"
-    },
     "workspaceChangeNotSaved": "변경 사항을 저장하지 못했습니다. 다시 시도하세요.",
     "workspaceDelete": {
       "startFailed": "삭제를 시작하지 못했습니다",
