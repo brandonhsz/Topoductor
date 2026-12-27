@@ -8,7 +8,7 @@ const manifest = pluginManifestSchema.parse({
   publisher: 'samples',
   name: 'Demo',
   version: '1.0.0',
-  engines: { topo: '>=1.0.0' },
+  engines: { orca: '>=1.0.0' },
   pluginApi: 1,
   capabilities: [],
   contributes: { panels: [{ id: 'panel', title: 'Panel', entry: 'panel.html' }] }
