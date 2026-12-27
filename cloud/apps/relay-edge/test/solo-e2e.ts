@@ -11,7 +11,7 @@ import { exportJWK, generateKeyPair, SignJWT, type CryptoKey } from 'jose'
 import { RelayPhoneHelloSchema } from '../../../../src/shared/remote-runtime/relay/mobile-relay-phone-protocol'
 import { exchangeRelayHostKeyAuthorization, soloRelayAuthContext } from '../../../../src/main/runtime/mobile-cloud-relay/relay-host-key-authorization'
 import { requestRelayAssignment } from '../../../../src/main/runtime/mobile-cloud-relay/director/relay-http-client'
-import { ORIGIN, PORT, b64url, control, newHost, phoneOutcome, record, results, sha, sleep, waitFor } from './harness-mvp-object'
+import { ORIGIN, PORT, b64url, control, newHost, phoneOutcome, record, results, sha, sleep } from './harness-mvp-object'
 
 const root = new URL('..', import.meta.url).pathname
 const configDir = join(root, '.wrangler', 'solo-e2e')

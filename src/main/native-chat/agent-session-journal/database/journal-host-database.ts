@@ -32,12 +32,6 @@ export function journalRunningTopoVersion(): string | null {
   return process.env.TOPO_APP_VERSION?.trim() || null
 }
 
-/** What journal collaborators need from a connection owner; the SQL writer supplies its own. */
-export type JournalTransactionalDatabase = Pick<
-  JournalHostDatabase,
-  'db' | 'readOnly' | 'stateDirectory' | 'transaction'
->
-
 export class JournalHostDatabase {
   private connection: Database.Database | null
   readonly readOnly: boolean

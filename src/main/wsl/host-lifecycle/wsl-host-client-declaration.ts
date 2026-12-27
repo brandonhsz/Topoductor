@@ -1,4 +1,4 @@
-/** R39: each ready control socket to a WSL host says which Topo installation it belongs to. */
+/** Each ready control socket to a WSL host says which Topo installation it belongs to. */
 import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
 import { TOPOD_DECLARE_CLIENT_METHOD } from '../../../shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
 import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'

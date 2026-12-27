@@ -2,6 +2,7 @@
 
 import type { AgentSessionFailureFact } from './agent-session-failure'
 import {
+  AGENT_SESSION_FAILURE_COPY,
   AGENT_STARTING,
   AGENT_STILL_WORKING,
   BACKGROUND_TASKS_RUNNING,
@@ -43,7 +44,7 @@ export const AGENT_SESSION_WRITE_NOTICE_COPY = {
   historyUnusable: 'Unable to load this chat.',
   historyUnavailable: "Topo couldn't open this chat's history right now.",
   diskFull: 'The disk on the computer running this chat is full.',
-  freeDiskSpace: 'Free up space on that disk, then try again.',
+  freeDiskSpace: AGENT_SESSION_FAILURE_COPY.freeDiskSpace,
   savedInOtherFolder: 'This conversation was saved in another folder.',
   savedByNewerTopo: 'Chats were saved by a newer Topo.',
   updateTopoToKeepUsing: 'Update Topo to keep using them.',

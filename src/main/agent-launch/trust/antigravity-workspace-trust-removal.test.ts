@@ -28,7 +28,7 @@ describe('removeTopoCreatedAntigravityTrust', () => {
       (projectPath) => resolve(projectPath)
     ).record(settingsPath, workspace, workspace)
 
-    removeTopoCreatedAntigravityTrust(ledgerPath, workspace)
+    removeTopoCreatedAntigravityTrust(ledgerPath, workspace, settingsPath)
 
     expect(parseJsonWithoutByteOrderMark(readFileSync(settingsPath, 'utf-8'))).toEqual({
       trustedWorkspaces: ['/user/kept'],

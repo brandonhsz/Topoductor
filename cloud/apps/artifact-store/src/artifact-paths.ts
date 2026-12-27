@@ -7,6 +7,7 @@ const MAX_PATH_LENGTH = 1024
 // Relative, no empty, '.' or '..' segments, no backslashes or control characters.
 export function isSafeFilePath(path: string): boolean {
   if (!path || path.length > MAX_PATH_LENGTH || path.startsWith('/') || path.includes('\\')) { return false }
+  // oxlint-disable-next-line no-control-regex -- control characters are exactly what an artifact path must reject.
   if (/[\u0000-\u001f\u007f]/.test(path)) { return false }
   return path.split('/').every((segment) => segment !== '' && segment !== '.' && segment !== '..')
 }

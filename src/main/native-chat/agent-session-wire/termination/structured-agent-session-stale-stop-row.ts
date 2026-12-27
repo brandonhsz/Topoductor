@@ -9,7 +9,7 @@ import type {
 import type { AgentSessionDeathEvidence } from '../../../../shared/agent-session/lifecycle/leases/agent-session-death-evidence'
 import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
 import type { AgentSessionReplacedRuntime } from '../../../runtime/agent-session/ownership/agent-session-replaced-runtime'
-import { topoStopRowBody } from './structured-agent-session-topo-stop-row'
+import { hostDiskFullStopRowBody, topoStopRowBody } from './structured-agent-session-topo-stop-row'
 
 export type StaleCut = { by: 'death' } | { by: 'replaced'; fence: number } | null
 
@@ -41,7 +41,10 @@ export function staleStopRow(
         provider: 'topo',
         clientMessageId: `${STALE_SESSION_ROW_PREFIX}${input.sessionId}:death-${evidence.ownerFence ?? 'unowned'}-${evidence.observedAt}`
       },
-      body: topoStopRowBody(input.failureTextContext, evidence.runtimeEnd)
+      body:
+        evidence.hostDiskFull === true
+          ? hostDiskFullStopRowBody(input.failureTextContext)
+          : topoStopRowBody(input.failureTextContext, evidence.runtimeEnd)
     }
   }
   const fences = cuts.flatMap((cut) => (cut?.by === 'replaced' ? [cut.fence] : []))

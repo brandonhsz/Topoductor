@@ -118,6 +118,7 @@ describe('the workspace tier’s method table', () => {
         'automationsChanged',
         'botWorkerNotice',
         'browserProfilesChanged',
+        'codexHistorySizeChanged',
         'mcpServersChanged',
         'nativeChatLaunchDraftResolved',
         'notificationAttentionAcknowledged',

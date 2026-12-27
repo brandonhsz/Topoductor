@@ -7,8 +7,8 @@ import type {
 import {
   execLocalPreflightCommandOrThrow,
   findRunnableLocalCommand
-} from '../ipc/preflight/preflight-command-exec'
-import { buildLocalPreflightEnv } from '../ipc/preflight/preflight-local-env'
+} from '../preflight/preflight-command-exec'
+import { buildLocalPreflightEnv } from '../preflight/preflight-local-env'
 import { _resetPreflightCache } from '../preflight/agent-detection'
 import { resetGhLoginCache } from '../git/repositories/git-username'
 

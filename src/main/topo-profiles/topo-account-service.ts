@@ -56,7 +56,7 @@ export type TopoAccountServicePorts = {
   userDataPath?: () => string
   hooks?: TopoAccountLifecycleHooks
   /** Links other features made under an account; while they exist, only that account may be
-   * signed in (D5). */
+   * signed in. */
   accountBoundLinks?: AccountBoundLinks
 }
 

@@ -4,11 +4,11 @@ import {
 } from '../bots/team-share/bot-share-access'
 import type { PhoneAccountAccess } from '../phone-account-access/phone-account-access'
 import type { BotInviteCloudCall } from '../bots/team-share/bot-invite-email'
-import { TopoRuntimeWithLinearCommands } from './integrations/linear/linear-commands'
+import { TopoRuntimeWithRepositoryCommands } from './construction/runtime-repository-command-state'
 
 /** What sharing an agent with teammates needs of the runtime: their devices, the host key their held
  *  messages are sealed to, and this host's Topo Cloud calls for invites. */
-export abstract class TopoRuntimeWithBotTeamShare extends TopoRuntimeWithLinearCommands {
+export abstract class TopoRuntimeWithBotTeamShare extends TopoRuntimeWithRepositoryCommands {
   /** The RPC server's teammate devices of shared bots, set as it is made; null without one. */
   botShareDevices: BotShareDevices | null = null
   /** Phones opened by sign-in; null on a host without Topo Cloud. */

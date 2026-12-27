@@ -69,7 +69,7 @@ export async function initializeMainProcessAccountServices(
   core.claudeAccounts = services.claudeAccounts
   core.topoAccount = createDesktopTopoAccountService(openExternal)
   const topoAccount = core.topoAccount
-  // A paired client may sign this host in too (D3); the desktop keeps its own window sign-in.
+  // A paired client may sign this host in too; the desktop keeps its own window sign-in.
   installTopoServerSignIn(async () => {
     const { TopoServerSignIn } = await import('../../topo-profiles/topo-server-sign-in')
     return new TopoServerSignIn({ account: topoAccount })

@@ -1,4 +1,4 @@
-import { TopoRuntimeWithWslMoveTerminalFacts } from '../../workspaces/metadata/runtime-wsl-move-terminal-facts'
+import { TopoRuntimeWithMigrationCatalog } from '../../hosts/migration/runtime-migration-catalog'
 import { HEADLESS_RUNTIME_WINDOW_ID } from '../../../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { TOPO_SIDEBAR_INPUTS_IS_MAIN } from '../../../../shared/sidebar-list/feed/sidebar-inputs-switch'
 import { isRemoteRuntimePtyId } from '../../../../shared/remote-runtime/remote-runtime-pty-id'
@@ -24,11 +24,11 @@ import {
 import { isOwnerPty } from '../../terminal/records/pty-audience'
 import { captureDesktopBrowserBridgeRequesterPin } from '../../desktop-browser-bridge/desktop-browser-bridge-requester'
 
-type Runtime = TopoRuntimeWithWslMoveTerminalFacts
+type Runtime = TopoRuntimeWithMigrationCatalog
 
 /** A window stamps Recent when a terminal starts or exits; on a headless host main does, so its
  *  phones still sort by it. */
-export abstract class TopoRuntimeWithWindowlessTerminalActivity extends TopoRuntimeWithWslMoveTerminalFacts {
+export abstract class TopoRuntimeWithWindowlessTerminalActivity extends TopoRuntimeWithMigrationCatalog {
   // Coalesce bursts (a fleet's terminal starts, streaming titles) into one re-list notice; store writes already landed.
   protected readonly sortStampNotices = createKeyedTrailingEdgeCoalescer(
     (worktreeId) => this.notifySortStampsChanged(worktreeId),

@@ -48,7 +48,7 @@ export function topodCodexAccountHomes(
       return home
     }
     const isEnabled = () => isAgentStatusHooksEnabledForAgent(getSettings(), 'codex')
-    // R42, COMPAT(wsl-bridge): the bridge's panes share these homes; off skips until D4 drops it.
+    // COMPAT(wsl-bridge): the bridge's panes share these homes, so off skips until the bridge is removed.
     if (isEnabled() || !isWslHostTopodProcess()) {
       await reconcileCodexAccountHomeHook(home, isEnabled, context?.launchesCodex === true)
     }

@@ -37,8 +37,8 @@ import {
 } from '../../plugins/installation/plugin-team-install-policy'
 import { isPluginSystemEffectivelyEnabled } from './idle-plugin-inventory'
 import {
-  livePluginChordCommands,
-  setPluginChordCommands
+  pluginServiceChordSource,
+  setPluginChordSource
 } from '../../plugins/commands/plugin-chord-claims'
 
 const PLUGIN_AUTO_UPDATE_STARTUP_DELAY_MS = 60_000
@@ -112,10 +112,7 @@ export async function initializeMainProcessPlugins(
     bundledPluginRoot
   })
   const pluginService = core.pluginService
-  setPluginChordCommands(() => {
-    const service = core.pluginService
-    return service ? livePluginChordCommands(service.contentPacks.commands.list(), service) : []
-  })
+  setPluginChordSource(pluginServiceChordSource(() => core.pluginService))
   core.stopTeamPluginPolicy?.()
   core.stopTeamPluginPolicy = watchTeamPluginPolicy(
     pluginService,
