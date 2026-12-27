@@ -33,6 +33,7 @@ export function TopoProfileSignOutConfirmDialog({
       <DialogContent
         size="confirm"
         showCloseButton
+        scrollable
         onCloseAutoFocus={
           returnFocusTo
             ? (event) => {

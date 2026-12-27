@@ -6044,6 +6044,7 @@
     "githubProjectList": {
       "browseProjects": "Projekte durchsuchen",
       "chooseProject": "GitHub-Projekt auswählen",
+      "currentIteration": "Aktuell",
       "emptyField": "Leer",
       "issueSubtitle": "Issue · {{repository}}{{number}}",
       "itemSubtitle": "Projekteintrag · {{repository}}{{number}}",

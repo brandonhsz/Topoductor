@@ -71,6 +71,8 @@ const HostOwnedSettingsSchema = z.object({
   cloudWebSessionMirrorLayout: z.boolean(),
   cloudWebSessionRepoIds: z.array(z.string().min(1).max(300)).max(200).nullable(),
   experimentalSlackQuestionCards: z.boolean(),
+  // The host that owns the clone does the repacking.
+  experimentalShallowCloneRepack: z.boolean(),
   giteaApiBaseUrl: z.string().nullable()
 } satisfies { [K in keyof GlobalSettings]?: z.ZodType<Exclude<GlobalSettings[K], undefined>> })
 
@@ -121,6 +123,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   cloudWebSessionMirrorLayout: true,
   cloudWebSessionRepoIds: null,
   experimentalSlackQuestionCards: false,
+  experimentalShallowCloneRepack: false,
   giteaApiBaseUrl: null
 }
 
