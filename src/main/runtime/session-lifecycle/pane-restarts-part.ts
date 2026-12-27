@@ -116,7 +116,7 @@ export class PaneRestartsPart implements PaneRestarts {
 }
 
 function createRestartAdmission(deps: PaneRestartsDeps): PaneRestartAdmission {
-  const { host, records, ptyHost, sessions, views, launches, resume } = deps
+  const { host, records, ptyHost, sessions, views, launches, resume, agents } = deps
   return new PaneRestartAdmission({
     terminals: {
       get: (ptyId) => records.ptysById.get(ptyId),
@@ -128,7 +128,8 @@ function createRestartAdmission(deps: PaneRestartsDeps): PaneRestartAdmission {
     commands: launches.paneRestartCommands,
     getStore: () => host.store,
     getPtyController: () => ptyHost.ptyController,
-    getWorkspaceSession: (worktreeId) => sessions.getWorkspaceSessionForWorktree(worktreeId)
+    getWorkspaceSession: (worktreeId) => sessions.getWorkspaceSessionForWorktree(worktreeId),
+    getAgentStatusRowsForPane: (paneKey) => agents.getAgentStatusRowsForPane(paneKey)
   })
 }
 

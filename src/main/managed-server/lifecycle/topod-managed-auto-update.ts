@@ -9,7 +9,10 @@ import {
   TopodHostUnsupportedError
 } from '../../topod/diagnostics/topod-host-unavailable'
 import { findIncompleteManagedTopodMigration } from './topod-managed-migration-status'
-import { TOPOD_ACTIVATION_FENCE_BUSY_CODE } from '../activation/topod-activation-fence-hold'
+import {
+  TOPOD_ACTIVATION_FENCE_BUSY_CODE,
+  TOPOD_ACTIVATION_RECOVERY_REQUIRED_CODE
+} from '../activation/topod-activation-fence-hold'
 import { managedTopodSlot, resolveLinkedTopodContext } from './topod-managed-runtime-context'
 import { withReclaimableTopodFence } from './topod-managed-wake'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
@@ -27,7 +30,12 @@ export type ManagedTopodAutoUpdateOutcome =
   | { outcome: 'updated'; activeVersion: string }
   | { outcome: 'deferred'; code: string; reason: string }
   /** Candidate rejection or update failure; consult host state before assuming the incumbent serves. */
-  | { outcome: 'failed'; reason: string }
+  | {
+      outcome: 'failed'
+      reason: string
+      /** An earlier update never finished, so this one did not start. */
+      interrupted?: true
+    }
 
 const WAITING_CODES: ReadonlySet<string> = new Set<
   TopodUpdateDeferCode | typeof TOPOD_ACTIVATION_FENCE_BUSY_CODE
@@ -114,7 +122,13 @@ export async function autoUpdateManagedTopodEnvironment(
       }
       return isWaitingTopodUpdateDeferral(result.code)
         ? { outcome: 'deferred', code: result.code, reason: result.reason }
-        : { outcome: 'failed', reason: result.reason }
+        : {
+            outcome: 'failed',
+            reason: result.reason,
+            ...(result.code === TOPOD_ACTIVATION_RECOVERY_REQUIRED_CODE
+              ? { interrupted: true as const }
+              : {})
+          }
     } catch (error) {
       // The host already runs this build; the brake's reason shows on its server status instead.
       if (error instanceof TopodCrashLoopError) {

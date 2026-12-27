@@ -15,7 +15,8 @@ import {
   ensureTopodSlotServing,
   topodSlotDir,
   resolveTopodSlotIdentity,
-  slotLiveness
+  slotLiveness,
+  type TopodSlotOptions
 } from './topod-recovery-slot'
 import type { TopodIncumbentRecoveryOptions } from './topod-incumbent-recovery'
 import { isTopodLaunchFailure } from './topod-launch-failure'
@@ -97,6 +98,16 @@ export async function resumeInterruptedTopodCandidate(
     }
     throw error
   }
+  await commitReadyTopodCandidate(options, transaction, snapshotState)
+  return readiness
+}
+
+/** Under the held fence, once the candidate is proven ready. */
+export async function commitReadyTopodCandidate(
+  options: TopodSlotOptions,
+  transaction: TopodActivateTransaction,
+  snapshotState: 'captured' | 'empty'
+): Promise<void> {
   const now = new Date()
   const recordAfter = withActivatedVersion(
     transaction.recordBefore,
@@ -105,7 +116,7 @@ export async function resumeInterruptedTopodCandidate(
       ? {
           dirName: transaction.snapshot.dirName,
           takenBeforeVersion: transaction.candidateVersion,
-          readableByVersion: incumbent,
+          readableByVersion: transaction.recordBefore.active,
           takenAt: transaction.startedAt
         }
       : null,
@@ -117,5 +128,4 @@ export async function resumeInterruptedTopodCandidate(
     withTopodActivationCandidateReady(transaction, recordAfter, now)
   )
   await writeTopodActivationRecord(options, recordAfter)
-  return readiness
 }

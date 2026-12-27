@@ -11,7 +11,7 @@ import { findExitedOwnLockToken } from './topod-exited-own-lock'
 import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 
 export const TOPOD_ACTIVATION_FENCE_BUSY_CODE = 'topod_activation_fence_busy'
-const TOPOD_ACTIVATION_RECOVERY_REQUIRED_CODE = 'topod_activation_recovery_required'
+export const TOPOD_ACTIVATION_RECOVERY_REQUIRED_CODE = 'topod_activation_recovery_required'
 
 type TopodActivationFenceRefusal = {
   code: string

@@ -9,6 +9,7 @@ import {
 } from '../../src/shared/terminal/quick-commands/terminal-quick-commands'
 import type { TerminalQuickCommand } from '../../src/shared/terminal/quick-commands/terminal-quick-command-types'
 import { handleMockFilePreviewRequest } from './mock-server-file-preview-data'
+import { handleMockBotItemsRequest } from './mock-server-bot-items-scenario'
 import {
   handleMockForkedChatsRequest,
   resetMockForkedChatsState
@@ -31,6 +32,7 @@ import { createMockRepos, createMockWorktrees, readScenarioNumber } from './mobi
 export type MockRequestOptions = {
   nativeChat?: MockNativeChatOptions
   forkedChats?: boolean
+  botItems?: boolean
 }
 
 const MOCK_REPO_COUNT = readScenarioNumber('MOCK_REPO_COUNT', 2)
@@ -155,6 +157,7 @@ export function handleRequest(
 
   // Each returns false for methods it does not own; first owner wins.
   if (
+    handleMockBotItemsRequest(request, respond, success, options?.botItems) ||
     handleMockForkedChatsRequest(request, respond, success, options?.forkedChats) ||
     handleMockGitRequest(request, respond, success) ||
     handleMockFilePreviewRequest(request, respond, success, error) ||

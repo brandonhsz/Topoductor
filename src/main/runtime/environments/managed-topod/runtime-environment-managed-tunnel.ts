@@ -198,6 +198,15 @@ async function prepareNetworkServerForCall(
   }
   const createDeps: Parameters<typeof redeployStoppedManagedTopod>[1] = () => ({
     ...managedServerUpdateDeps(userDataPath),
+    ensureServing: (environmentId) => verifyTopodManagedServing(userDataPath, environmentId),
+    stillConnected: (target, environmentId) => {
+      const status = getSshHostServerStatus(target.id)
+      return (
+        connectionManager?.getState(target.id)?.status === 'connected' &&
+        status?.kind === 'managed' &&
+        status.environmentId === environmentId
+      )
+    },
     target: () => {
       const targetId = getTopodSshDeployment(environment)?.sshTargetId
       return targetId ? (getSshTargetRegistryStore()?.getTarget(targetId) ?? null) : null
