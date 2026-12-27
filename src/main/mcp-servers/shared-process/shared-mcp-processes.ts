@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { homedir } from 'node:os'
 import { isAbsolute, resolve as resolvePath } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { stripInheritedTopoIdentityEnv } from '../../ipc/pty/host-env/inherited-topo-identity-env'
+import { stripInheritedTopoIdentityEnv } from '../../pty/host-env/inherited-topo-identity-env'
 import { removeAppImageRuntimeEnv } from '../../pty/shell-startup/appimage-terminal-env'
 import { resolveCommandOnLocalPath } from '../../command-path/command-path-resolver'
 import {

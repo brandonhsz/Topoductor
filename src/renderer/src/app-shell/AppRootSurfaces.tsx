@@ -22,8 +22,8 @@ import { ZoomOverlay } from './chrome/ZoomOverlay'
 import { HistorySwipeIndicator } from './chrome/HistorySwipeIndicator'
 import { WindowDropHighlightOverlay } from './chrome/WindowDropHighlightOverlay'
 import { WslHostSetAsideDialogHost } from '../components/wsl-host-set-aside/WslHostSetAsideDialogHost'
+import { SidebarModalHost } from '../components/sidebar/SidebarModalHost'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
-import { ReleaseNotesDialogHost } from '../components/release-notes/ReleaseNotesDialogHost'
 import { WslMoveTypingLockDialog } from '../components/wsl-move/WslMoveTypingLockDialog'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { AgentHookNotices } from '../components/agent-hooks/AgentHookNotices'
@@ -156,7 +156,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
       <Suspense fallback={null}>
         {shouldMountAddRepoDialog ? (
           <ModalBoundary boundaryId="modal.add-repo" resetKey={activeModal === 'add-repo'}>
-            <AddRepoDialog />
+            <AddRepoDialog fallback={null} recoveryEnabled={activeModal === 'add-repo'} />
           </ModalBoundary>
         ) : null}
         {/* Settings can add projects without Sidebar; host its handoff dialogs here too. */}
@@ -186,9 +186,11 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
             <NativeChatAccountUsageDialog />
           </ModalBoundary>
         ) : null}
+        <ModalBoundary boundaryId="modal.sidebar" resetKey={activeModal}>
+          <SidebarModalHost />
+        </ModalBoundary>
         {/* Own store, not activeModal: another modal must never evict a running move. */}
         <WslMoveDialogHost />
-        <ReleaseNotesDialogHost />
         <WslHostSetAsideDialogHost />
         {/* Opened by toast, SSH host row and terminal pane. */}
         {activeModal === 'node-dist-mirror' ? (

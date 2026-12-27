@@ -37,11 +37,7 @@ import {
   wantedCodexTarget,
   type CodexPreparedLaunchAccount
 } from './codex-structured-launch-account'
-export {
-  classifyPreparedCodexLaunchAccount,
-  codexRunAccount,
-  type CodexPreparedLaunchAccount
-} from './codex-structured-launch-account'
+export { codexRunAccount } from './codex-structured-launch-account'
 import type { AgentSessionRecord } from '../../../../shared/agent-session/lifecycle/agent-session-record'
 import { moveCodexThreadIntoAccountHome } from '../../history/resume/codex-thread-account-move'
 import { agentSessionProviderHandleChainHead } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle'
@@ -165,7 +161,7 @@ export function codexStructuredLaunchPart(
     const linkedSkills = await basis.linkedSkills()
     const developerInstructions = await withCodexTopoInstructions(
       deps,
-      await basis.instructions(linkedSkillsSection(linkedSkills.projects, [])),
+      await basis.instructions(linkedSkillsSection(linkedSkills, [])),
       record.location.workspaceId,
       record.sessionId
     )
@@ -189,9 +185,13 @@ export function codexStructuredLaunchPart(
     const threadConfig = basis.readOnly
       ? codexReadOnlyThreadConfig(basis.readOnly)
       : tools.servers.length > 0
-        ? await import('../../../bots/bot-tools-codex').then(
-            async ({ codexBotToolsThreadConfig: config, readCodexStdioToolNames: names }) =>
-              config(tools, await names(codexHome), record.sessionId)
+        ? await import('../../../bots/tools/bot-tools-codex').then(
+            async ({ codexBotToolsThreadConfig, readCodexStdioToolNames }) =>
+              codexBotToolsThreadConfig(
+                tools,
+                await readCodexStdioToolNames(codexHome),
+                record.sessionId
+              )
           )
         : null
     // Codex saves a thread at its first turn; one that exchanged a turn lost its history, not nothing.
@@ -246,9 +246,7 @@ export function codexStructuredLaunchPart(
           ? {
               linkedSkillsRoot: linkedSkills.root.skillsRoot,
               linkedSkillsRefused: () =>
-                basis.linkedSkillsRefused(
-                  linkedSkillsSection(linkedSkills.projects, linkedSkills.projects)
-                )
+                basis.linkedSkillsRefused(linkedSkillsSection(linkedSkills, linkedSkills.projects))
             }
           : {}),
         ...(threadConfig ? { threadConfig } : {}),

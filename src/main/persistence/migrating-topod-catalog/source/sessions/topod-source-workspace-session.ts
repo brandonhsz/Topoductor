@@ -44,6 +44,7 @@ import { topodMigrationSessionPartitions } from './topod-source-session-partitio
 import { collectDuplicateTopodMigrationSessionIdentities } from './topod-source-duplicate-session-identities'
 import {
   hasDuplicateTopodMigrationScrollbackDescriptors,
+  type TopodMigrationScrollbackReading,
   projectTopodMigrationSessionScrollback
 } from '../scrollback/topod-source-scrollback-state'
 
@@ -65,18 +66,11 @@ export function collectTopodMigrationSourceWorkspaceSession(
   catalog: TopodMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   leaveBehind = false,
-  daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
+  scrollback?: TopodMigrationScrollbackReading
 ): TopodMigrationSourceWorkspaceSessionInspection {
   let collected: TopodMigrationSourceWorkspaceSessionInspection
   try {
-    collected = collectWorkspaceSession(
-      state,
-      source,
-      catalog,
-      storage,
-      leaveBehind,
-      daemonHistoryLeaf
-    )
+    collected = collectWorkspaceSession(state, source, catalog, storage, leaveBehind, scrollback)
   } catch (error) {
     console.warn('[migration] Unreadable workspace session blocks the move:', error)
     collected = {
@@ -107,7 +101,7 @@ function collectWorkspaceSession(
   catalog: TopodMigrationCatalogPayload,
   storage: TerminalScrollbackSnapshotStorage | undefined,
   leaveBehind: boolean,
-  daemonHistoryLeaf: ((tabId: string, leafId: string) => boolean) | undefined
+  scrollback: TopodMigrationScrollbackReading | undefined
 ): TopodMigrationSourceWorkspaceSessionInspection {
   const sourceScope = createTopodMigrationExportScope({ source, catalog, repos: state.repos })
   const fragments: SessionFragment[] = []
@@ -206,7 +200,7 @@ function collectWorkspaceSession(
         projectSessionToDestination(fragment, scope),
         storage,
         leaveBehind,
-        daemonHistoryLeaf
+        scrollback
       )
       blockedItems.push(...projected.blockedItems)
       leftBehindItems.push(...projected.leftBehindItems)

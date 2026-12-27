@@ -100,12 +100,12 @@ describe('orchestration federation onto a server paired with limited access', ()
   })
 
   function createHomeTask() {
-    const run = homeDb.createRun({
+    const run = homeDb.runs.createRun({
       objective: 'Mac to Windows',
       coordinatorHandle: 'term_coord',
       coordinatorPaneKey: 'tab_coord:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
     })
-    return homeDb.createTask({ spec: 'Audit Windows behavior', runId: run.id })
+    return homeDb.tasks.createTask({ spec: 'Audit Windows behavior', runId: run.id })
   }
 
   it('starts a worker in a new workspace it owns, without running setup', async () => {
@@ -121,7 +121,7 @@ describe('orchestration federation onto a server paired with limited access', ()
       })
     )
 
-    const dispatch = homeDb.getDispatchContext(task.id)!
+    const dispatch = homeDb.dispatches.getDispatchContext(task.id)!
     const shown = await homeDispatcher.dispatch({
       id: 'show',
       authToken: 'unused',

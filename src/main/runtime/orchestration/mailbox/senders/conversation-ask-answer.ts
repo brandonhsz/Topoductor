@@ -5,7 +5,7 @@ import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { MessageRow } from '../../db/orchestration-records'
 import { canonicalTopoSessionId } from '../../addressing/session-lineage/canonical-topo-session-id'
 import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/bot-item-mail-sender'
+import { BOT_ITEM_MAIL_SENDER } from '../../../../../shared/bots/items/bot-item-mail-sender'
 
 /** The request a reply answers: its answer payload names it, else its thread is it. */
 function answeredRequestId(
@@ -73,7 +73,7 @@ export function answersConversationAsk(
   if (!db || !requestId || requestId === message.id) {
     return false
   }
-  const row = db.getBotRequest(requestId)
+  const row = db.botRequests.getBotRequest(requestId)
   if (!row) {
     return false
   }

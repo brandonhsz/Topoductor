@@ -9,7 +9,7 @@ import {
   BotMirrorOfferParams,
   BotMirrorSettleParams
 } from '../../shared/bot-mirror/bot-mirror-contract'
-import { BotSchema } from '../../shared/bots/bot-record-schemas'
+import { BotSchema } from '../../shared/bots/core/bot-record-schemas'
 import { BotMirrorReceiver } from './bot-mirror-receiver'
 import { BotMirrorRecords, type BotMirrorRecord } from './bot-mirror-records'
 import { BotMirrorSender } from './bot-mirror-sender'

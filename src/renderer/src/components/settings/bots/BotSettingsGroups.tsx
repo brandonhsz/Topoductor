@@ -26,7 +26,7 @@ import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/lib/host-copy/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useBotHostLabel, useBotHostLabels } from '@/components/bots/use-bot-host-label'
+import { useBotHostLabel, useBotHostLabels } from '@/components/bots/hosts/use-bot-host-label'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,
@@ -47,8 +47,8 @@ import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
 import { PairedHostServerAccessSwitches } from './PairedHostServerAccessSwitches'
 import { usePairedServerAgentAccess } from './use-paired-server-agent-access'
 import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
-import { botAgentLabel } from '@/components/bots/bot-presentation'
-import { openBotSettingsPage } from '@/components/bots/bot-settings-open'
+import { botAgentLabel } from '@/components/bots/core/bot-presentation'
+import { openBotSettingsPage } from '@/lib/bots/settings/bot-settings-open'
 import { SettingsInsetRow } from '@/components/bots/settings-view/BotSettingsRows'
 import {
   SETTINGS_GROUP_BLOCK_CLASS,

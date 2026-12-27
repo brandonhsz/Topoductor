@@ -7,9 +7,9 @@ import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-w
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { observeAutomationChatRun } from './observe-automation-chat-run'
-import { reserveGroupTurns } from '../../bots/bot-group-turn-reservation'
-import type { BotGroupRuntime } from '../../bots/bot-group-runtime'
-import type { BotGroup } from '../../../shared/bots/bot-group'
+import { reserveGroupTurns } from '../../bots/groups/bot-group-turn-reservation'
+import type { BotGroupRuntime } from '../../bots/groups/bot-group-runtime'
+import type { BotGroup } from '../../../shared/bots/groups/bot-group'
 import type { Bot } from '../../../shared/bot-types'
 
 // After a restart: a run that sends its own prompt is found by its run-derived message id, in a chat

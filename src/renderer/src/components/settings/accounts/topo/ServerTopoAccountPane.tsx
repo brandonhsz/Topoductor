@@ -4,10 +4,11 @@ import { useBotHostTopoAccount, useBotHostTopoAccountSettled } from '@/lib/bot-h
 import { useHostBots } from '@/lib/bot-catalog'
 import { useAppStoreEntry, useAppStoreKey } from '@/store/use-app-store-keys'
 import { BotHostSignInControl } from '../../../bots/connectors/BotConnectorsHostNotice'
-import { useBotHostLabel } from '../../../bots/use-bot-host-label'
+import { useBotHostLabel } from '../../../bots/hosts/use-bot-host-label'
 import { toRuntimeExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { isWslHostRuntimeEnvironment } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 import type { TopoAccountServerStatus } from '../../../../../../shared/topo-account-server-sign-in'
+import { SettingsGroup } from '../../section-layout/SettingsGroup'
 import { accountStatusCopy, TopoAccountHeader } from './TopoAccountSettingsPane'
 import { LinkedAccountsSettings } from './LinkedAccountsSettings'
 
@@ -73,33 +74,39 @@ export function ServerTopoAccountPane({
     cantSave === null &&
     (account?.state === 'signed-out' || account?.state === 'reconnect-required')
   return (
-    <div className="space-y-6">
-      <TopoAccountHeader name={canRead ? account?.displayName : undefined} line={line}>
-        {canSignIn && (hasBots || isWslHost) ? (
-          <BotHostSignInControl
-            hostId={hostId}
-            host={host}
-            bot={null}
-            label={
-              account.state === 'signed-out'
-                ? t('bots.host.signIn.start', 'Sign in on {{host}}', { host })
-                : t('bots.host.signIn.again', 'Sign {{host}} in again', { host })
-            }
-            firstSignIn={account.state === 'signed-out'}
-          />
-        ) : canSignIn ? (
-          <p className="basis-full text-xs text-muted-foreground">
-            {t(
-              'components.settings.topoAccount.server.signInThere',
-              'Run `topo auth login` on {{host}} to sign it in.',
-              { host }
-            )}
-          </p>
-        ) : null}
-      </TopoAccountHeader>
+    <>
+      <SettingsGroup bodyClassName="py-4">
+        <TopoAccountHeader
+          name={canRead ? account?.displayName : undefined}
+          email={canRead && account?.state === 'signed-in' ? account.email : undefined}
+          line={line}
+        >
+          {canSignIn && (hasBots || isWslHost) ? (
+            <BotHostSignInControl
+              hostId={hostId}
+              host={host}
+              bot={null}
+              label={
+                account.state === 'signed-out'
+                  ? t('bots.host.signIn.start', 'Sign in on {{host}}', { host })
+                  : t('bots.host.signIn.again', 'Sign {{host}} in again', { host })
+              }
+              firstSignIn={account.state === 'signed-out'}
+            />
+          ) : canSignIn ? (
+            <p className="basis-full text-xs text-muted-foreground">
+              {t(
+                'components.settings.topoAccount.server.signInThere',
+                'Run `topo auth login` on {{host}} to sign it in.',
+                { host }
+              )}
+            </p>
+          ) : null}
+        </TopoAccountHeader>
+      </SettingsGroup>
       {canRead && account?.state === 'signed-in' ? (
         <LinkedAccountsSettings hostId={hostId} hostName={host} />
       ) : null}
-    </div>
+    </>
   )
 }

@@ -3,7 +3,6 @@ import { join } from 'node:path'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
-  TOPOD_SERVER_ENTRY_FILENAME,
   topodNodeRuntimeRelativePath
 } from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
@@ -42,8 +41,8 @@ export async function pinnedNodeRuntime(
 export type ResolvedSlotRuntime = {
   isStandalone: boolean
   runtime: string
+  /** The launcher, which verifies the server and enables the compile cache. */
   entry: string
-  launcherEntry: string
   nodeSha256: string | null
 }
 
@@ -58,7 +57,6 @@ export async function resolveTopodSlotRuntime(
       isStandalone: true,
       runtime: standalone,
       entry: '',
-      launcherEntry: '',
       nodeSha256: null
     }
   }
@@ -69,8 +67,7 @@ export async function resolveTopodSlotRuntime(
   return {
     isStandalone: false,
     runtime: pinned.runtime,
-    entry: join(dir, TOPOD_SERVER_ENTRY_FILENAME),
-    launcherEntry: join(dir, TOPOD_LAUNCHER_FILENAME),
+    entry: join(dir, TOPOD_LAUNCHER_FILENAME),
     nodeSha256: pinned.nodeSha256
   }
 }

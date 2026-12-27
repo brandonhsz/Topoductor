@@ -12,7 +12,7 @@ import {
   type SlackAdminStep,
   type SlackTopoStep
 } from '../../../../../shared/bots/slack-topo-setup'
-import { otherSlackTeams } from '../../../../../shared/bots/bot-slack-setup-teams'
+import { otherSlackTeams } from '../../../../../shared/bots/connectors/bot-slack-setup-teams'
 import {
   slackTeamState,
   type BotSlackResult,

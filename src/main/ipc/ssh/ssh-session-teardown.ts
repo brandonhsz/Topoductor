@@ -62,7 +62,7 @@ export async function removeRegisteredSshTarget(
     if (added?.length) {
       return added
     }
-    persistedStore?.removeSshRemotePtyLeases(targetId)
+    persistedStore?.parts.sshLeases.removeSshRemotePtyLeases(targetId)
     forgetLegacyRelayTarget(targetId)
     store.removeTarget(targetId)
     // Target removal also retires its scoped browser cookie storage.

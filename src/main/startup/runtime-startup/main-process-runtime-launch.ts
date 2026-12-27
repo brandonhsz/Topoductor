@@ -25,6 +25,7 @@ import {
   connectMainProcessConnectorCloud,
   installMainProcessConnectorCloud
 } from '../cloud-startup/main-process-connector-startup'
+import { beginSavedWindowRestore } from '../saved-window-restore'
 import { mainProcessState as state } from '../main-process-state'
 import { startMainProcessCloudWebSessions } from '../cloud-startup/main-process-web-sessions-startup'
 import { startMainProcessAccountDevices } from '../cloud-startup/main-process-account-devices-startup'
@@ -221,8 +222,8 @@ async function launchDesktopMode(
       // Wizard finishers already set notificationPermissionRequested; skippers register once onboarding settles.
       if (
         store &&
-        store.getOnboarding().closedAt !== null &&
-        store.getOnboardingProgress().onboardingSettled !== false
+        store.parts.preferences.getOnboarding().closedAt !== null &&
+        store.parts.preferences.getOnboardingProgress().onboardingSettled !== false
       ) {
         triggerStartupNotificationRegistration(store)
       }
@@ -274,8 +275,11 @@ export async function initializeMainProcessRuntimeLaunch(
   } else if (state.activeTopoProfile) {
     installProcessWindowOwnershipAdapter(runtime)
     // Subscribe synchronously and start the async read off the primary window's critical path.
-    const windowListReady = appWindowList.initialize(state.activeTopoProfile.profileDirectory)
-    void runtime.windowOwnership.beginRestore(windowListReady)
+    beginSavedWindowRestore(
+      runtime,
+      state.activeTopoProfile.profileDirectory,
+      app.getPath('userData')
+    )
   }
   let desktopWindow: BrowserWindow | null = null
   if (process.platform === 'win32' && app.isPackaged && !serveOptions) {

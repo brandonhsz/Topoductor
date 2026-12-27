@@ -22,7 +22,7 @@ async function startServer(requireApproval: boolean | null): Promise<TopoRuntime
     wsPort: 0
   })
   if (requireApproval !== null) {
-    server.setDeviceApprovalPolicy({ requireApproval })
+    server.deviceApprovals.setPolicy({ requireApproval })
   }
   await server.start()
   return server
@@ -76,7 +76,7 @@ describe('host approval for newly paired devices', () => {
     const session = await pairClient(server, 'runtime')
     try {
       await expect(call(session, 'status.get')).resolves.toMatchObject({ ok: true })
-      expect(server.listDeviceApprovals()).toEqual([])
+      expect(server.deviceApprovals.list()).toEqual([])
     } finally {
       session.ws.close()
     }
@@ -99,15 +99,15 @@ describe('host approval for newly paired devices', () => {
         await expect(
           call(session, 'pairing.exchangeTicket', { deviceToken: 'a'.repeat(48) })
         ).resolves.toMatchObject({ ok: false, error: { code: 'device_approval_pending' } })
-        expect(server.listDeviceApprovals()).toEqual([
+        expect(server.deviceApprovals.list()).toEqual([
           expect.objectContaining({ approvalCode, scope })
         ])
 
-        server.decideDeviceApproval(approvalCode, 'approve')
+        server.deviceApprovals.decide(approvalCode, 'approve')
 
         // The same connection continues once approved.
         await expect(call(session, 'status.get')).resolves.toMatchObject({ ok: true })
-        expect(server.listDeviceApprovals()).toEqual([])
+        expect(server.deviceApprovals.list()).toEqual([])
       } finally {
         session.ws.close()
       }
@@ -121,12 +121,14 @@ describe('host approval for newly paired devices', () => {
     try {
       const refused = await call(session, 'status.get')
       const approvalCode = approvalCodeOf(refused)
-      server.decideDeviceApproval(approvalCode, 'deny')
+      server.deviceApprovals.decide(approvalCode, 'deny')
       await expect(call(session, 'status.get')).resolves.toMatchObject({
         ok: false,
         error: { code: 'device_approval_denied' }
       })
-      expect(() => server.decideDeviceApproval(approvalCode, 'approve')).toThrow('approval_denied')
+      expect(() => server.deviceApprovals.decide(approvalCode, 'approve')).toThrow(
+        'approval_denied'
+      )
     } finally {
       session.ws.close()
     }
@@ -145,8 +147,10 @@ describe('host approval for newly paired devices', () => {
         ok: false,
         error: { code: 'device_approval_expired' }
       })
-      expect(server.listDeviceApprovals()).toEqual([])
-      expect(() => server.decideDeviceApproval(approvalCode, 'approve')).toThrow('approval_expired')
+      expect(server.deviceApprovals.list()).toEqual([])
+      expect(() => server.deviceApprovals.decide(approvalCode, 'approve')).toThrow(
+        'approval_expired'
+      )
     } finally {
       session.ws.close()
     }

@@ -208,7 +208,7 @@ function readAnswer(result: unknown, key: 'inReach' | 'handled'): boolean {
   const raw = result && typeof result === 'object' && 'result' in result ? result.result : null
   try {
     const parsed: unknown = typeof raw === 'string' ? JSON.parse(raw) : null
-    return Boolean(parsed && typeof parsed === 'object' && key in parsed && parsed[key] === true)
+    return Boolean(parsed && typeof parsed === 'object' && Reflect.get(parsed, key) === true)
   } catch {
     // An unreadable answer falls back to the plain-text paste.
     return false

@@ -4,8 +4,8 @@ import {
   type BotWorkerComputer,
   botWorkerLimitRefusal
 } from '../../../../../../../../shared/bots/bot-worker-limit'
-import { botOfHome } from '../../../../../../../bots/bot-home-membership'
-import type { BotWorkerSummary } from '../../../../../../../../shared/bots/bot-work-list'
+import { botOfHome } from '../../../../../../../bots/workspaces/bot-home-membership'
+import type { BotWorkerSummary } from '../../../../../../../../shared/bots/work/bot-work-list'
 import type { OrchestrationEntryCaller } from '../../../../../../orchestration/addressing/orchestration-caller-identity'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 import type { OrchestrationWorkerServer } from '../../../../../../orchestration/federation/environment-transport'

@@ -12,6 +12,7 @@ export type PtySpawnLaunchArgs = Pick<
   | 'connectionId'
   | 'launchConfig'
   | 'resumeProviderSession'
+  | 'resumeOrigin'
 > & {
   launchAgent?: unknown
   command?: string

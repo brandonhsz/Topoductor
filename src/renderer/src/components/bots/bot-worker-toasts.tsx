@@ -5,7 +5,7 @@ import { INLINE_ACTION_CLASS_NAMES } from '@/components/ui/sonner'
 import { useAppStore } from '@/store/index'
 import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { openOrchestrationWorker } from '@/lib/open-orchestration-worker'
-import { formatBotItemNumber } from '../../../../shared/bots/bot-items'
+import { formatBotItemNumber } from '../../../../shared/bots/items/bot-items'
 import type { BotWorkerNotice } from '../../../../shared/bots/bot-worker-notice'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 

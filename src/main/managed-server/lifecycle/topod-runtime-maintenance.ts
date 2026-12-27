@@ -93,6 +93,7 @@ export async function runManagedTopodUpdate(
   context: TopodRemoteContext,
   args: {
     assessChatRestart?: boolean
+    keepRunningTurns?: boolean
     force?: TopodUpdateForce
     signal?: AbortSignal
     localTopodDir?: string
@@ -107,7 +108,8 @@ export async function runManagedTopodUpdate(
     const { countFirst, ...recount } = updateTerminalCounts((options) =>
       collectManagedTerminalCensus(userDataPath, environment, context.activationRecord, undefined, {
         ...options,
-        assessChatRestart: args.assessChatRestart && options.closeAdmissionForMs !== 0
+        assessChatRestart: args.assessChatRestart && options.closeAdmissionForMs !== 0,
+        keepRunningTurns: args.keepRunningTurns
       })
     )
     const census = await countFirst()

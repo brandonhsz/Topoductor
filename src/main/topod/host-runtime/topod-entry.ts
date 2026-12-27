@@ -2,6 +2,7 @@ import process from 'node:process'
 import { startBackendCore } from '../../backend/core-runtime'
 import { resolveUserDataPath } from './topod-app-paths'
 import { prepareTopodCliLauncher } from '../serve-startup/topod-cli-launcher'
+import { startTopodChildProcessHelper } from './topod-child-process-helper'
 import { installTopodHostAdapters, runTopodQuitHandlers } from './topod-host-adapters'
 import { prepareTopodSecretStoreAndMigrate } from '../credentials/topod-secret-store-startup'
 import type { TopodHandle, TopodOptions } from '../serve-startup/topod-start-contract'
@@ -20,6 +21,7 @@ export async function startTopod(options: TopodOptions = {}): Promise<TopodHandl
   const userDataPath = resolveUserDataPath()
   // Override inherited data roots so CLI-shared Codex homes resolve on this host.
   process.env.TOPO_USER_DATA_PATH = userDataPath
+  startTopodChildProcessHelper()
   return startBackendCore({
     userDataPath,
     supervised: process.env[TOPO_SERVE_SUPERVISED_ENV] === '1',

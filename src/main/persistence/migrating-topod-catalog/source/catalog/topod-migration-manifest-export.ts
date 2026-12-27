@@ -1,3 +1,4 @@
+import type { StorePartsPick } from '../../../loading-store/store-parts'
 import { createHash, randomUUID } from 'node:crypto'
 
 import {
@@ -42,14 +43,12 @@ import { hasDormantState } from '../dormancy/topod-migration-dormant-state'
 
 export type TopodMigrationExportStore = Pick<
   Store,
-  | 'collectTopodMigrationSourceDormantState'
-  | 'getFolderWorkspaces'
-  | 'getProjectGroups'
-  | 'getRepos'
-> & {
-  /** Groups the server's record wins for: still read for row ownership, never exported. */
-  serverOwnedProjectGroupIds?: ReadonlySet<string>
-}
+  'getFolderWorkspaces' | 'getProjectGroups' | 'getRepos'
+> &
+  StorePartsPick<{ topodSourceExport: 'collectTopodMigrationSourceDormantState' }> & {
+    /** Groups the server's record wins for: still read for row ownership, never exported. */
+    serverOwnedProjectGroupIds?: ReadonlySet<string>
+  }
 
 export type TopodMigrationManifestExportOptions = {
   migrationId?: string
@@ -103,7 +102,7 @@ export function exportTopodMigrationManifest(
     sshTargetGeneration: target.generation ?? null,
     targetLabel: target.label
   }
-  const dormantState = store.collectTopodMigrationSourceDormantState(
+  const dormantState = store.parts.topodSourceExport.collectTopodMigrationSourceDormantState(
     source,
     sourcePayload,
     options.destinationEnvironmentId

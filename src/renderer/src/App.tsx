@@ -11,7 +11,7 @@ import { BrowserPagePrompts } from './components/browser-pane/page-prompts/brows
 import { LinkRoutingPreferenceDialogProvider } from './components/link-actions/link-routing-preference-dialog'
 import PinnedTabCloseDialog from './components/terminal-pane/layout/close/PinnedTabCloseDialog'
 import RunningTerminalCloseDialog from './components/terminal-pane/layout/close/RunningTerminalCloseDialog'
-import BotFollowUpsChangeDialog from './components/bots/BotFollowUpsChangeDialog'
+import BotFollowUpsChangeDialog from './components/bots/settings-view/BotFollowUpsChangeDialog'
 import WorktreeBaseFallbackDialog from './components/sidebar/workspace-creation/base-ref-update/WorktreeBaseFallbackDialog'
 import AccountSwitchDialog from './components/provider-accounts/account-switch/AccountSwitchDialog'
 import { unreadAppIconBadgeTarget } from './app-shell/platform/unread-app-icon-badge-support'
@@ -43,7 +43,7 @@ import {
   useFloatingWorkspacePanel,
   type FloatingWorkspacePanelState
 } from './components/floating-terminal/workspace/use-floating-workspace-panel'
-import { useGlobalKeybindings } from './hooks/app-commands/use-global-keybindings'
+import { useGlobalKeybindings } from '@/app-shell/app-commands/use-global-keybindings'
 import { useOnboardingAndFeatureTips } from './app-shell/startup/use-onboarding-and-feature-tips'
 import { usePersistedUIWriter } from './app-shell/storage/use-persisted-ui-writer'
 import { useRuntimeGraphSync } from './runtime/sync-runtime-graph/use-runtime-graph-sync'
@@ -102,7 +102,7 @@ function App(): React.JSX.Element {
       isManagedAuthBlocked(topoProfileAuthStatus) ||
       (window.api.topoProfiles?.initialManagedDevice === true && topoProfileAuthStatus === null)
   )
-  const nativeControls = useWindowControlsOverlay()
+  const nativeControls = useWindowControlsOverlay(layout.isFullScreen)
   // A native overlay was fixed at window creation; tiling's close-only chrome applies to frameless windows only.
   const tilingControls = tilingWindowMode && !nativeControls.active
   const windowControlsWidth = nativeControls.active

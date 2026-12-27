@@ -19,24 +19,23 @@ import {
 } from './network/pairing-network-interfaces'
 import type { RuntimeDeviceGrant } from '../../callers/rpc-method-permission'
 import type { RuntimeAccessMode } from '../../../../../shared/remote-runtime/pairing/runtime-access-mode'
-import type { RuntimeRpcPairing } from '../runtime-rpc-pairing'
+import type { TopoRuntimeRpcServer } from '../runtime-rpc'
 import {
   pairingUnavailable,
   RELAY_PAIRING_REQUEST_SUPERSEDED,
-  type MobilePairingOffer,
-  type MobilePairingOfferArgs,
   type MobilePairingOfferAvailable,
   type PairingOfferUnavailable
 } from '../runtime-rpc-pairing-types'
 import { getWindowsDefaultRouteInterfaceNames } from './network/windows-default-route-interfaces'
 
 export type PairingOfferServer = Pick<
-  RuntimeRpcPairing,
-  'getNetworkExposureBindHost' | 'ensureNetworkExposure' | 'createPairingOffer'
-> & {
-  createMobilePairingOffer(args: MobilePairingOfferArgs): Promise<MobilePairingOffer>
-  getBoundWebSocketHost(): string | null
-}
+  TopoRuntimeRpcServer,
+  | 'createMobilePairingOffer'
+  | 'createPairingOffer'
+  | 'ensureNetworkExposure'
+  | 'getBoundWebSocketHost'
+  | 'getNetworkExposureBindHost'
+>
 
 const NO_PAIRING_ADDRESS_GUIDANCE =
   'No reachable network address is available for pairing. Connect to Wi‑Fi or Tailscale, or pick an address manually.'

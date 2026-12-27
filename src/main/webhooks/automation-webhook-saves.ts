@@ -9,7 +9,7 @@ import type { Automation } from '../../shared/automations/automation-definition'
 import type { Bot } from '../../shared/bot-types'
 import { WEBHOOKS_NOT_CONNECTED } from './webhook-hooks'
 import type { AutomationWebhooks } from './webhook-host-service'
-import type { TopoSignInServer } from '../../shared/bots/host-topo-sign-in'
+import type { TopoSignInServer } from '../../shared/bots/hosts/host-topo-sign-in'
 
 export class AutomationWebhookSaves {
   // Only a desktop signed in to Topo Cloud hosts the connector, so only it makes webhooks.

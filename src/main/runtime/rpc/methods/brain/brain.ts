@@ -43,6 +43,7 @@ export const BRAIN_METHODS = [
     name: 'brain.search',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainSearchParams,
     handler: async (params, { runtime }): Promise<BrainSearchHit[]> => {
       const { scopes } = await scopesOf(runtime, params)
@@ -53,6 +54,7 @@ export const BRAIN_METHODS = [
     name: 'brain.read',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainReadParams,
     handler: async (params, { runtime }): Promise<BrainPage> => {
       const { scopes } = await scopesOf(runtime, params)
@@ -67,6 +69,7 @@ export const BRAIN_METHODS = [
     name: 'brain.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainListParams,
     handler: async (params, { runtime }): Promise<BrainPageSummary[]> =>
       runtime.brain().list((await scopesOf(runtime, params)).scopes)
@@ -75,6 +78,7 @@ export const BRAIN_METHODS = [
     name: 'brain.index',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainIndexParams,
     handler: async (params, { runtime }): Promise<BrainIndex> =>
       runtime.brain().index((await scopesOf(runtime, params)).scopes)
@@ -83,6 +87,7 @@ export const BRAIN_METHODS = [
     name: 'brain.propose',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainProposeParams,
     handler: async (params, { runtime }): Promise<BrainProposal> => {
       const { scopes, writeScope } = await scopesOf(runtime, params)
@@ -116,6 +121,7 @@ export const BRAIN_METHODS = [
     name: 'brain.pages',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainPagesParams,
     handler: (_params, { runtime }): Promise<BrainPage[]> => runtime.brain().pages()
   }),
@@ -123,6 +129,7 @@ export const BRAIN_METHODS = [
     name: 'brain.inbox.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainInboxListParams,
     handler: (_params, { runtime }): Promise<BrainProposal[]> => runtime.brain().inbox()
   }),
@@ -130,6 +137,7 @@ export const BRAIN_METHODS = [
     name: 'brain.inbox.decide',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainInboxDecideParams,
     handler: (params, { runtime }): Promise<BrainPage | null> =>
       runtime.brain().decide(params.proposalId, params.decision)
@@ -138,6 +146,7 @@ export const BRAIN_METHODS = [
     name: 'brain.verify',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainPageActionParams,
     handler: (params, { runtime }): Promise<BrainPage> =>
       runtime.brain().verify(params.pageId, 'person')
@@ -146,6 +155,7 @@ export const BRAIN_METHODS = [
     name: 'brain.forget',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainPageActionParams,
     handler: async (params, { runtime }): Promise<{ forgotten: string }> => {
       await runtime.brain().forget(params.pageId, 'person')

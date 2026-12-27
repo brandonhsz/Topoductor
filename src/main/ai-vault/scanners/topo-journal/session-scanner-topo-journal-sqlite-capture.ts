@@ -117,7 +117,8 @@ function captureTopoJournalSessionInSnapshot(
 ): TopoJournalCaptureOutcome {
   const visible = readTopoJournalVisibleMessages(db, {
     topoSessionId: args.topoSessionId,
-    folderWorkspacePathsById: args.folderWorkspacePathsById
+    folderWorkspacePathsById: args.folderWorkspacePathsById,
+    taskFolderRootsByWorkspaceId: args.taskFolderRootsByWorkspaceId
   })
   if (!visible) {
     return EMPTY_OUTCOME

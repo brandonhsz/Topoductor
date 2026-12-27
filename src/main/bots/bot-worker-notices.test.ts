@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { makeTestBot } from '../../shared/bots/bot.test-fixture'
+import { makeTestBot } from '../../shared/bots/core/bot.test-fixture'
 import type { OrchestrationSessionWorker } from '../../shared/orchestration-session-workers'
 import type { BotWorkerNotice } from '../../shared/bots/bot-worker-notice'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
@@ -46,7 +46,7 @@ function setup(options: {
   )
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only getDispatchContextById is read.
   const db = {
-    getDispatchContextById: (id: string) => options.rows[id] ?? null
+    dispatches: { getDispatchContextById: (id: string) => options.rows[id] ?? null }
   } as unknown as OrchestrationDb
   const notices = new BotWorkerNotices({
     db: () => db,

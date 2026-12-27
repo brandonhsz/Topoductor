@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { resolveCliCommand } from '../../shared/shell/command-resolution/node-cli-command-resolution'
 import { resolveAcpLaunchCommand } from '../acp/launch/acp-launch-command'
-import { ANTIGRAVITY_LAUNCH_SPEC } from './antigravity-acp-launch-spec'
+import { ANTIGRAVITY_LAUNCH_SPEC } from './acp/antigravity-acp-launch-spec'
 
 const tempDirs: string[] = []
 
@@ -46,7 +46,7 @@ describe('Windows agy install directory discovery', () => {
     )
   })
 
-  it('resolves host ACP launches from a custom LocalAppData agy install on Windows', () => {
+  it('resolves host ACP launches from a custom LocalAppData agy install on Windows', async () => {
     vi.spyOn(process, 'platform', 'get').mockReturnValue('win32')
     const root = makeTempDir('topo-agy-localappdata-')
     const home = join(root, 'home')
@@ -56,7 +56,7 @@ describe('Windows agy install directory discovery', () => {
     mkdirSync(join(localAppData, 'agy', 'bin'), { recursive: true })
     writeFileSync(agyExe, '')
 
-    const resolved = resolveAcpLaunchCommand(
+    const resolved = await resolveAcpLaunchCommand(
       ANTIGRAVITY_LAUNCH_SPEC.hostBackend.spec,
       { PATH: '', LocalAppData: localAppData },
       { homePath: home, dataDirectory: null }

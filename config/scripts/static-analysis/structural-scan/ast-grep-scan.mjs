@@ -2,6 +2,7 @@ import { spawnSync } from 'node:child_process'
 import { createRequire } from 'node:module'
 import process from 'node:process'
 import { batchPaths } from '../../ci/main-push-lint/oxlint-batches.mjs'
+import { isVendoredSource } from '../repository-layout/vendored-source.mjs'
 
 export const AST_GREP_CONFIG = 'config/sgconfig.yml'
 export const AST_GREP_SCAN_PATHS = ['src', 'config', 'tests', 'mobile']
@@ -18,10 +19,19 @@ export function resolveAstGrepBinary() {
 }
 
 /** Runs `ast-grep scan` and returns its JSON matches; exit status 1 only means error findings. */
-export function scanAstGrep(root, { filter, paths = AST_GREP_SCAN_PATHS } = {}) {
+export function scanAstGrep(
+  root,
+  { filter, paths = AST_GREP_SCAN_PATHS, globs = [], threads } = {}
+) {
   const args = ['scan', '--config', AST_GREP_CONFIG, '--json=stream', '--color', 'never']
   if (filter) {
     args.push('--filter', filter)
+  }
+  for (const glob of globs) {
+    args.push('--globs', glob)
+  }
+  if (threads) {
+    args.push('--threads', String(threads))
   }
   // Batches keep each argv under the OS limit (E2BIG) for very large explicit path lists.
   return batchPaths(paths).flatMap((batch) => scanAstGrepBatch(root, args, batch))
@@ -45,6 +55,7 @@ function scanAstGrepBatch(root, args, paths) {
     .split('\n')
     .filter((line) => line.trim())
     .map((line) => JSON.parse(line))
+    .filter((match) => !isVendoredSource(match.file))
 }
 
 /** `hint` rules gate added lines and nothing else; `info` flaky-test rules are owned by their ratchet. */

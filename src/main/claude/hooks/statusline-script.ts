@@ -4,6 +4,8 @@ import {
 } from '../../agent-hooks/installation/scripts/claude-background-job-guard'
 import { buildPosixFormHookPostCommand } from '../../agent-hooks/installation/scripts/hook-post-command'
 import {
+  buildPosixPaneEarlyExitCommand,
+  buildWindowsCmdPaneEarlyExitLine,
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   WINDOWS_HOOK_STDIN_READER
 } from '../../agent-hooks/installation/scripts/hook-stdin-contract'
@@ -12,10 +14,32 @@ import {
   CLAUDE_STATUSLINE_PATHNAME
 } from '../../../shared/agent-usage/rate-limits/claude-statusline-rate-limits'
 import { wrapWindowsDirectCmdHookCommand } from '../../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+import {
+  WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME,
+  WINDOWS_NATIVE_HOOK_HANDLED_EXIT_CODE
+} from '../../agent-hooks/installation/commands/windows-native-hook-executable'
 import { getManagedCommand } from './hook-settings'
+import { isWindowsClaudeHookHelperBlocked } from './windows-hook-helper-state'
 
 const STATUSLINE_CLEANUP_LABEL = 'topo_statusline_cleanup'
+const STATUSLINE_CAPTURE_LABEL = 'topo_statusline_capture'
 const STATUSLINE_PROBE_LABEL = 'topo_statusline_probe'
+
+// Only the handled code proves the helper read stdin; an older copy (0) or a failed start falls
+// back to more.com, and a crash (negative NTSTATUS) may have consumed stdin, so it skips the tick.
+function buildWindowsNativeCaptureLines(): string[] {
+  if (isWindowsClaudeHookHelperBlocked()) {
+    return []
+  }
+  const helper = `"%~dp0${WINDOWS_NATIVE_HOOK_EXECUTABLE_NAME}"`
+  return [
+    `if exist ${helper} (`,
+    `  ${helper} claude-statusline "%TOPO_STATUSLINE_PAYLOAD_FILE%" >nul 2>nul`,
+    `  if errorlevel ${WINDOWS_NATIVE_HOOK_HANDLED_EXIT_CODE} if not errorlevel ${WINDOWS_NATIVE_HOOK_HANDLED_EXIT_CODE + 1} goto :${STATUSLINE_PROBE_LABEL}`,
+    `  if not errorlevel 0 goto :${STATUSLINE_CLEANUP_LABEL}`,
+    ')'
+  ]
+}
 
 // PowerShell needs a bare safe path; unsafe paths keep runtime HOME to avoid per-tick PowerShell spawns.
 export function getManagedStatusLineCommand(scriptPath: string): string {
@@ -31,16 +55,15 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
+      // Endpoint refresh never sets the pane key, so this guard precedes background checks and stdin capture.
+      buildWindowsCmdPaneEarlyExitLine(),
       WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
-      // Endpoint refresh never sets the pane key, so this guard can precede stdin capture.
-      'if "%TOPO_PANE_KEY%"=="" exit /b 0',
       // UUID suffixes and sanitized legacy delimiters keep filenames safe.
       'set "TOPO_STATUSLINE_PANE_ID=%TOPO_PANE_KEY:~-36%"',
       'set "TOPO_STATUSLINE_PANE_ID=%TOPO_STATUSLINE_PANE_ID::=_%"',
       // Buffer before spawning curl; per-pane names avoid same-second %RANDOM% collisions.
       'set "TOPO_STATUSLINE_PAYLOAD_FILE=%TEMP%\\topo-claude-statusline-%TOPO_STATUSLINE_PANE_ID%.tmp"',
-      `${WINDOWS_HOOK_STDIN_READER} >"%TOPO_STATUSLINE_PAYLOAD_FILE%" 2>nul`,
-      // Builtin throttling avoids findstr and curl spawns on streaming ticks.
+      // Throttle before reading stdin: a throttled tick must spawn nothing and leave a concurrent tick's payload alone.
       'set "TOPO_STATUSLINE_STAMP_FILE=%TEMP%\\topo-claude-statusline-last-%TOPO_STATUSLINE_PANE_ID%.tmp"',
       'set "TOPO_STATUSLINE_NOW="',
       'set "TOPO_STATUSLINE_TIME=%TIME: =0%"',
@@ -50,8 +73,13 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
       'if exist "%TOPO_STATUSLINE_STAMP_FILE%" set /p TOPO_STATUSLINE_LAST=<"%TOPO_STATUSLINE_STAMP_FILE%"',
       'if defined TOPO_STATUSLINE_LAST for /f "delims=0123456789" %%d in ("%TOPO_STATUSLINE_LAST%") do set "TOPO_STATUSLINE_LAST="',
       'if defined TOPO_STATUSLINE_NOW if defined TOPO_STATUSLINE_LAST set /a "TOPO_STATUSLINE_ELAPSED=TOPO_STATUSLINE_NOW-TOPO_STATUSLINE_LAST" 2>nul',
-      `if not defined TOPO_STATUSLINE_ELAPSED goto :${STATUSLINE_PROBE_LABEL}`,
-      `if %TOPO_STATUSLINE_ELAPSED% GEQ 0 if %TOPO_STATUSLINE_ELAPSED% LSS ${CLAUDE_STATUSLINE_MIN_POST_INTERVAL_SECONDS} goto :${STATUSLINE_CLEANUP_LABEL}`,
+      `if not defined TOPO_STATUSLINE_ELAPSED goto :${STATUSLINE_CAPTURE_LABEL}`,
+      `if %TOPO_STATUSLINE_ELAPSED% GEQ 0 if %TOPO_STATUSLINE_ELAPSED% LSS ${CLAUDE_STATUSLINE_MIN_POST_INTERVAL_SECONDS} exit /b 0`,
+      `:${STATUSLINE_CAPTURE_LABEL}`,
+      // An interrupted tick's payload must not be posted when this read captures nothing.
+      'del "%TOPO_STATUSLINE_PAYLOAD_FILE%" >nul 2>nul',
+      ...buildWindowsNativeCaptureLines(),
+      `${WINDOWS_HOOK_STDIN_READER} >"%TOPO_STATUSLINE_PAYLOAD_FILE%" 2>nul`,
       `:${STATUSLINE_PROBE_LABEL}`,
       // Non-subscriber payloads lack rate_limits; skip their endpoint lookup and curl spawn.
       // Escaped quotes match the JSON key, avoiding false matches in paths.
@@ -106,6 +134,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
 
   return [
     '#!/bin/sh',
+    buildPosixPaneEarlyExitCommand(),
     // Builtin capture avoids per-tick cat spawns.
     'payload=',
     'while IFS= read -r topo_statusline_line || [ -n "$topo_statusline_line" ]; do',

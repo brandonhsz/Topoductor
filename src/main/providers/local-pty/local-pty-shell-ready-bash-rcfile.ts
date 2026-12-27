@@ -7,7 +7,14 @@ import { WSL_MANAGED_CLI_PATH_RESTORE } from '../../wsl/execution/wsl-managed-cl
 import { getPosixOmpShellWrapper } from '../../pty/shell-startup/omp-shell-wrapper'
 import { getPosixCodexShellLaunchPreflight } from '../../../shared/shell/launch/agents/codex-shell-function'
 import { getPosixClaudeShellFunction } from '../../../shared/shell/launch/agents/claude-shell-function'
-import { getBashStartupCommandPromptBlock } from '../../pty/shell-startup/posix-shell-startup-command'
+import {
+  getBashStartupCommandPromptBlock,
+  POSIX_SHELL_STARTUP_COMMAND_ENV
+} from '../../pty/shell-startup/posix-shell-startup-command'
+import {
+  BASH_STARTUP_EXEC_GUARD_DISARM_BLOCK,
+  getBashStartupExecGuardArmBlock
+} from '../../pty/shell-startup/bash-startup-exec-guard'
 import {
   BASH_FEATURE_CHANNEL_BLOCK,
   SHELL_STARTUP_IDENTITY_MARKER_BLOCK
@@ -24,108 +31,10 @@ __topo_ready_marker=""
 __topo_has_feature ready && __topo_ready_marker=1
 unset _topo_shell_features
 unset -f __topo_has_feature
-# WSL: a startup file that execs another shell (often zsh or fish) never reaches this wrapper's prompt
-# marker, so a held startup command would wait for the host's timeout. Mark readiness just before such
-# an exec, as the guest login script does for a shell without a wrapper. Redirection-only execs keep bash.
-# Always returns 0: under extdebug a nonzero DEBUG return skips the command. The trap's first word is
-# the function, because profile tools that chain the previous DEBUG trap often keep only that word.
-__topo_exec_ready_guard() {
-  # Hot path: runs for every startup-file command, so filter before any other work.
-  case "$BASH_COMMAND" in exec[[:space:]]*|set[[:space:]]*|shopt[[:space:]]*|command[[:space:]]*|builtin[[:space:]]*) ;; *) return 0 ;; esac
-  [[ -n "\${__topo_ready_marker:-}" ]] || return 0
-  (( BASH_SUBSHELL == 0 )) || return 0
-  local __topo_word __topo_name="" __topo_flags
-  local -a __topo_words
-  # Splits on the user's IFS; an exotic one such as IFS=: can hide an exec, which then falls back to
-  # the host's bounded timeout.
-  read -ra __topo_words <<<"$BASH_COMMAND"
-  # command/builtin exec still replaces bash.
-  while [[ "\${__topo_words[0]:-}" == command || "\${__topo_words[0]:-}" == builtin ]]; do
-    __topo_words=("\${__topo_words[@]:1}")
-  done
-  case "\${__topo_words[0]:-}" in
-    exec)
-      __topo_word="\${__topo_words[1]:-}"
-      # Redirection-only execs keep bash: exec 3>f, exec 200>f, exec {fd}>f, exec >log.
-      case "$__topo_word" in ''|'<'*|'>'*|'&'*|'{'*) return 0 ;; esac
-      local __topo_digits="\${__topo_word%%[!0-9]*}"
-      if [[ -n "$__topo_digits" ]]; then
-        case "\${__topo_word#"$__topo_digits"}" in '<'*|'>'*) return 0 ;; esac
-      fi
-      __topo_ready_marker=""
-      printf "${SHELL_READY_MARKER_ESCAPED}"
-      ;;
-    set)
-      # The user's own functrace must survive cleanup. Only option words before the first operand
-      # or -- count, so set -- TERM is ignored while -eT and -o functrace are not.
-      for __topo_word in "\${__topo_words[@]:1}"; do
-        if [[ -n "$__topo_name" ]]; then
-          [[ "$__topo_word" == functrace ]] && __topo_exec_guard_functrace=\${__topo_name#-}
-          __topo_name=""
-          continue
-        fi
-        case "$__topo_word" in
-          --|-) break ;;
-          -*|+*) ;;
-          *) break ;;
-        esac
-        case "$__topo_word" in
-          -*T*) __topo_exec_guard_functrace=1 ;;
-          +*T*) __topo_exec_guard_functrace="" ;;
-        esac
-        case "$__topo_word" in
-          -*o) __topo_name=1 ;;
-          +*o) __topo_name=- ;;
-        esac
-      done
-      ;;
-    shopt)
-      # shopt -so functrace / -uo functrace.
-      __topo_flags=""
-      for __topo_word in "\${__topo_words[@]:1}"; do
-        case "$__topo_word" in
-          -*) __topo_flags="$__topo_flags$__topo_word" ;;
-          functrace)
-            case "$__topo_flags" in
-              *o*s*|*s*o*) __topo_exec_guard_functrace=1 ;;
-              *o*u*|*u*o*) __topo_exec_guard_functrace="" ;;
-            esac
-            ;;
-        esac
-      done
-      ;;
-  esac
-  return 0
-}
-# The guard costs a trap call per startup command, so arm it only when a startup file bash reads
-# mentions exec (a builtin read, no fork). An exec only in a deeper file, such as one ~/.bashrc sources, is missed, and the host then
-# releases the held command at its bounded timeout.
-__topo_startup_file_mentions_exec() {
-  local __topo_text=""
-  [[ -r "$1" ]] || return 1
-  IFS= read -r -d '' __topo_text <"$1"
-  [[ "$__topo_text" == *exec[[:space:]]* ]]
-}
-__topo_exec_guard_armed=""
-if [[ -n "$__topo_ready_marker" && -n "\${WSL_DISTRO_NAME:-}" ]]; then
-  # /etc/profile sources /etc/profile.d/*.sh on most distros, and a login file often sources another
-  # (.bash_profile sourcing .profile), so read all three. An unmatched glob stays literal and is skipped.
-  for __topo_login_file in /etc/profile "$HOME/.bash_profile" "$HOME/.bash_login" "$HOME/.profile" \\
-    "$HOME/.bashrc" /etc/profile.d/*.sh; do
-    __topo_startup_file_mentions_exec "$__topo_login_file" && __topo_exec_guard_armed=1 && break
-  done
-  if [[ -n "$__topo_exec_guard_armed" ]]; then
-    __topo_exec_guard_functrace=""
-    [[ -o functrace ]] && __topo_exec_guard_functrace=1
-    # Commands in sourced startup files reach a DEBUG trap only under functrace.
-    set -T
-    # Pass $_ through: bash sets $_ to the trap command's last word, so profiles using . "$_" or cd "$_"
-    # keep their value.
-    trap '__topo_exec_ready_guard "$_"' DEBUG
-  fi
-  unset __topo_login_file
-fi
-unset -f __topo_startup_file_mentions_exec
+${getBashStartupExecGuardArmBlock({
+  zshFeatures: `overlay,markers\${${POSIX_SHELL_STARTUP_COMMAND_ENV}:+,startup}`,
+  wslReadyMarkerEscaped: SHELL_READY_MARKER_ESCAPED
+})}
 [[ -f /etc/profile ]] && source /etc/profile
 if [[ -f "$HOME/.bash_profile" ]]; then
   source "$HOME/.bash_profile"
@@ -134,14 +43,7 @@ elif [[ -f "$HOME/.bash_login" ]]; then
 elif [[ -f "$HOME/.profile" ]]; then
   source "$HOME/.profile"
 fi
-# Drop the exec guard before the user's own DEBUG trap is adopted below; a trap the user set replaced it.
-if [[ -n "$__topo_exec_guard_armed" ]]; then
-  # The literal is what trap -p prints for the guard, so arming it costs no command substitution.
-  [[ "$(trap -p DEBUG)" == 'trap -- '\\''__topo_exec_ready_guard "$_"'\\'' DEBUG' ]] && trap - DEBUG
-  [[ -n "$__topo_exec_guard_functrace" ]] || set +T
-fi
-# The guard stays defined: a profile tool may have chained the trap, and it is inert once marked.
-unset __topo_exec_guard_armed __topo_exec_guard_functrace
+${BASH_STARTUP_EXEC_GUARD_DISARM_BLOCK}
 # Older readline needs explicit bracketed paste so multiline prompts do not submit each newline.
 [[ $- == *i* ]] && bind 'set enable-bracketed-paste on' 2>/dev/null
 # Login profiles may already source .bashrc; sourcing it again would duplicate PATH, hooks and prompt setup.
@@ -183,7 +85,7 @@ __topo_osc133_prompt_done() {
   # functrace runs DEBUG inside the adoption helpers; keep the prompt flag set so they cannot emit C.
   __topo_adopt_outer_debug_trap
   unset __topo_in_prompt_command
-  trap '__topo_osc133_preexec' DEBUG
+  trap '__topo_osc133_preexec "$_"' DEBUG
 }
 __topo_osc133_preexec() {
   if [[ -n "\${__topo_prompt_status_capture_command:-}" && "$BASH_COMMAND" == "$__topo_prompt_status_capture_command" ]]; then
@@ -252,7 +154,7 @@ __topo_had_functrace=""
 set +T
 __topo_debug_trap_spec="$(trap -p DEBUG)"
 [[ -z "$__topo_had_functrace" ]] || set -T
-if [[ -n "$__topo_debug_trap_spec" && "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec' DEBUG" ]]; then
+if [[ -n "$__topo_debug_trap_spec" && "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec"* ]]; then
   __topo_debug_trap_command="\${__topo_debug_trap_spec#trap -- }"
   __topo_debug_trap_command="\${__topo_debug_trap_command% DEBUG}"
   eval "__topo_user_debug_trap=$__topo_debug_trap_command"
@@ -262,7 +164,7 @@ unset -f __topo_normalize_prompt_command_part __topo_normalize_prompt_command __
 unset __topo_prompt_command_normalized
 # Arm DEBUG after wrapper setup to avoid fake foreground C/D events before the first prompt.
 __topo_initial_prompt=1
-trap '__topo_osc133_preexec' DEBUG
+trap '__topo_osc133_preexec "$_"' DEBUG
 unset __topo_initializing_wrapper
 `
 }

@@ -1,9 +1,14 @@
 /** Keep source rows for downgraded clients using their old relays; new clients hide them and serve managed state. Never delete retained rows automatically. */
+import type { StorePartsPick } from '../../loading-store/store-parts'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { TopodMigrationSourceCutover } from '../../../../shared/topod-migration/topod-migration-source-cutover'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
+import type { RemoteServerDesktopOverlayStore } from '../../../runtime/workspace-layout/remote-server-desktop-overlay-store'
 import type { Store } from '../../loading-store/store'
-import { withRenamedTopodMigrationDrafts } from '../source/worktrees/topod-source-draft-rename'
+import {
+  topodMigrationDraftsOnServer,
+  withRenamedTopodMigrationDrafts
+} from '../source/worktrees/topod-source-draft-rename'
 import {
   listTopodMigrationSourceCutovers,
   writeTopodMigrationSourceCutover
@@ -11,13 +16,22 @@ import {
 
 type TopodMigrationDraftRenameStore = Pick<
   Store,
-  | 'collectTopodMigrationSourceDrafts'
-  | 'disableAutomations'
-  | 'getWorkspaceSession'
-  | 'listAutomations'
-  | 'runDurableMutation'
-  | 'setWorkspaceSession'
->
+  'getWorkspaceSession' | 'listAutomations' | 'runDurableMutation'
+> &
+  StorePartsPick<{
+    topodSourceExport: 'collectTopodMigrationSourceDrafts'
+    automations: 'disableAutomations'
+    sessionSnapshots: 'setWorkspaceSession'
+  }>
+
+type SettledServerDrafts = Pick<RemoteServerDesktopOverlayStore, 'ready' | 'addCommittedMoveDrafts'>
+
+let settledServerDrafts: SettledServerDrafts | null = null
+
+/** Where windows read unsaved edits once they settled on a server and no longer read its session. */
+export function installTopodMigrationSettledServerDrafts(drafts: SettledServerDrafts | null): void {
+  settledServerDrafts = drafts
+}
 
 // Serialize retains per migration so waiting callers observe completion.
 const retainsInFlight = new Map<string, Promise<TopodMigrationSourceCutover>>()
@@ -61,9 +75,19 @@ async function retainOnce(
       automationsToEnableOnServer: enabled.map(({ id }) => id)
     })
   }
+  await settledServerDrafts?.ready()
   await store.runDurableMutation(() => {
+    settledServerDrafts?.addCommittedMoveDrafts(cutover.destinationEnvironmentId, {
+      migrationId,
+      drafts: topodMigrationDraftsOnServer(
+        store.parts.topodSourceExport.collectTopodMigrationSourceDrafts(cutover.manifest),
+        cutover.destinationEnvironmentId
+      ),
+      // Only a first move's edits stay on screen in the open windows.
+      hiddenFromWindows: cutover.supersedesMigrationId !== undefined
+    })
     // A downgraded desktop would otherwise run the retained copy alongside the server.
-    store.disableAutomations(moved)
+    store.parts.automations.disableAutomations(moved)
     const renamed = renamedDestinationSession(store, cutover)
     if (!renamed) {
       // Startup rename may still be in memory; flush before recording retained completion.
@@ -130,10 +154,7 @@ function readCommittedCutover(userDataPath: string, migrationId: string) {
 
 /** Add only files absent from the destination partition so startup/connect retains remain idempotent. */
 function renamedDestinationSession(
-  store: Pick<
-    TopodMigrationDraftRenameStore,
-    'collectTopodMigrationSourceDrafts' | 'getWorkspaceSession'
-  >,
+  store: Pick<TopodMigrationDraftRenameStore, 'getWorkspaceSession' | 'parts'>,
   cutover: TopodMigrationSourceCutover
 ): { next: WorkspaceSessionState } | null {
   const before = store.getWorkspaceSession(
@@ -141,17 +162,20 @@ function renamedDestinationSession(
   )
   const next = withRenamedTopodMigrationDrafts(
     before,
-    store.collectTopodMigrationSourceDrafts(cutover.manifest),
+    store.parts.topodSourceExport.collectTopodMigrationSourceDrafts(cutover.manifest),
     cutover.destinationEnvironmentId
   )
   return next ? { next } : null
 }
 
 function writeDestinationSession(
-  store: Pick<TopodMigrationDraftRenameStore, 'setWorkspaceSession'>,
+  store: Pick<TopodMigrationDraftRenameStore, 'parts'>,
   cutover: TopodMigrationSourceCutover,
   session: WorkspaceSessionState
 ): void {
   // Drafts are desktop view state absent from layout commands; manifest transfer alone carries their tabs.
-  store.setWorkspaceSession(session, toRuntimeExecutionHostId(cutover.destinationEnvironmentId))
+  store.parts.sessionSnapshots.setWorkspaceSession(
+    session,
+    toRuntimeExecutionHostId(cutover.destinationEnvironmentId)
+  )
 }

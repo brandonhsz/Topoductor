@@ -2,7 +2,8 @@ import type { z } from 'zod'
 import {
   TopodMigrationCatalogParams,
   TopodMigrationCatalogReferenceParams,
-  TopodMigrationCommitCatalogParams
+  TopodMigrationCommitCatalogParams,
+  TopodMigrationStayedTabsParams
 } from '../../../../../shared/rpc-contract/host-management/topod-migration-params'
 import { parseTopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
 import { TopodMigrationSnapshotChunkRequestSchema } from '../../../../../shared/topod-migration/topod-migration-scrollback'
@@ -16,6 +17,7 @@ export const TOPOD_MIGRATION_METHODS = [
     name: 'topod.migration.stageCatalog',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -28,6 +30,7 @@ export const TOPOD_MIGRATION_METHODS = [
     name: 'topod.migration.commitCatalog',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationCommitCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -41,6 +44,7 @@ export const TOPOD_MIGRATION_METHODS = [
     name: 'topod.migration.stageSnapshotChunk',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationSnapshotChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -53,6 +57,7 @@ export const TOPOD_MIGRATION_METHODS = [
     name: 'topod.migration.stageBlobChunk',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationBlobChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -63,6 +68,7 @@ export const TOPOD_MIGRATION_METHODS = [
     name: 'topod.migration.abortCatalog',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -76,6 +82,7 @@ export const TOPOD_MIGRATION_METHODS = [
     name: 'topod.migration.abortCatalogByReference',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationCatalogReferenceParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
@@ -85,9 +92,24 @@ export const TOPOD_MIGRATION_METHODS = [
     }
   }),
   defineMethod({
+    name: 'topod.migration.importStayedTabs',
+    permission: 'host-admin',
+    share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
+    params: TopodMigrationStayedTabsParams,
+    handler: async ({ migrationId, worktreeId, session }, context) => {
+      requireMigrationRuntimeClient(context)
+      return context.runtime.topodMigration.importStayedTabs(
+        { migrationId, worktreeId, session },
+        { signal: context.signal }
+      )
+    }
+  }),
+  defineMethod({
     name: 'topod.migration.catalogState',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)

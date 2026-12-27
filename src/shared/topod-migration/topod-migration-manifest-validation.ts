@@ -95,11 +95,7 @@ export function normalizeTopodMigrationImportReceipts(
       // Invalid receipts cannot prove an import and are dropped fail-closed.
     }
   }
-  // Keep persisted receipts readable in the documented Node 18 rollback slot.
-  return receipts.reduceRight<TopodMigrationImportReceipt[]>((reversed, receipt) => {
-    reversed.push(receipt)
-    return reversed
-  }, [])
+  return receipts.toReversed()
 }
 
 /** Without the manifest's size bound: commit also checks a payload rebuilt with blob-borne rows. */

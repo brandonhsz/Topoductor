@@ -9,7 +9,7 @@ import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-
 import type { ManagedTopodPreloadApi } from '../../../../../../preload/api/runtime/managed-topod-api'
 import { useMountedRef } from '@/hooks/useMountedRef'
 import { getManagedTopodApi } from '@/runtime/hosts/installation/managed-topod-api-availability'
-import { managedServerOutcomeLabel } from './managed-server-copy'
+import { managedServerOutcomeLabel } from '@/runtime/hosts/updates/managed-server-copy'
 import { readIpcErrorDetail } from '@/runtime/errors/ipc-error'
 
 export type ManagedServerCatalog = {

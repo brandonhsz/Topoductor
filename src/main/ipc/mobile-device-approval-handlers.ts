@@ -23,7 +23,7 @@ export function registerMobileDeviceApprovalHandlers(
   )
 
   ipc.handle('mobile:listDeviceApprovals', () => ({
-    requests: rpcServer.listDeviceApprovals()
+    requests: rpcServer.deviceApprovals.list()
   }))
 
   ipc.handle(
@@ -35,7 +35,7 @@ export function registerMobileDeviceApprovalHandlers(
       try {
         return {
           ok: true,
-          ...rpcServer.decideDeviceApproval(
+          ...rpcServer.deviceApprovals.decide(
             String(args.code),
             args.decision === 'approve' ? 'approve' : 'deny'
           )
@@ -49,9 +49,9 @@ export function registerMobileDeviceApprovalHandlers(
     }
   )
 
-  ipc.handle('mobile:getDeviceApprovalPolicy', () => rpcServer.getDeviceApprovalPolicy())
+  ipc.handle('mobile:getDeviceApprovalPolicy', () => rpcServer.deviceApprovals.getPolicy())
 
   ipc.handle('mobile:setDeviceApprovalPolicy', (_event, args: { requireApproval: boolean }) =>
-    rpcServer.setDeviceApprovalPolicy({ requireApproval: args.requireApproval === true })
+    rpcServer.deviceApprovals.setPolicy({ requireApproval: args.requireApproval === true })
   )
 }

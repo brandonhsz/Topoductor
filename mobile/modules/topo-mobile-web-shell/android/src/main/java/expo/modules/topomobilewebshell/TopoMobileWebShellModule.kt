@@ -151,10 +151,11 @@ class TopoMobileWebShellModule : Module() {
       presentImageShareSheet(activity, Uri.parse(uri), mime)
     }
 
+    // Off the queue every module shares: a video can be 256 MB.
     AsyncFunction("saveImageToPhotos") { uri: String, mime: String ->
       val context = appContext.reactContext ?: throw Exceptions.ReactContextLost()
       saveImageToGallery(context, Uri.parse(uri), mime)
-    }
+    }.runOnQueue(appContext.backgroundCoroutineScope)
 
     View(TopoMobileWebShellView::class) {
       Events("onLoadState", "onBridgeMessage", "onExternalNavigation")

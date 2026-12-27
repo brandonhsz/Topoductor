@@ -38,7 +38,7 @@ export type RuntimeAutomationCommandsHost = {
   controller: RuntimeAutomationController
   store: Pick<RuntimeStore, 'automationChangeSelector'> | null
   notifyAutomationsChanged(payload: AutomationsChangedPayload): void
-  /** A serve or topod host (session-window-graph.ts), whose signed-out copy names it. */
+  /** A serve or topod host (runtime-host-part.ts), whose signed-out copy names it. */
   servesWithoutWindow(): boolean
 }
 

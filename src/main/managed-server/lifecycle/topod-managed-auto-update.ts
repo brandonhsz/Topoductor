@@ -10,9 +10,13 @@ import {
 } from '../../topod/diagnostics/topod-host-unavailable'
 import { findIncompleteManagedTopodMigration } from './topod-managed-migration-status'
 import { TOPOD_ACTIVATION_FENCE_BUSY_CODE } from '../activation/topod-activation-fence-hold'
-import { resolveLinkedTopodContext } from './topod-managed-runtime-context'
+import { managedTopodSlot, resolveLinkedTopodContext } from './topod-managed-runtime-context'
+import { withReclaimableTopodFence } from './topod-managed-wake'
+import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
+import { noteTopodLeavesBun } from '../activation/topod-runtime-fallback-store'
 import { runManagedTopodUpdate } from './topod-runtime-maintenance'
 import { installedFormOfTopod } from './topod-bun-deploy'
+import { topodForConnect } from './topod-bun-offer'
 import { withManagedTopodLifecycle } from './topod-managed-lifecycle'
 import type { TopodUpdateDeferCode } from '../activation/topod-update-plan'
 import { readLocalFullVersion } from '../install/remote-versioned-install'
@@ -60,13 +64,16 @@ export async function autoUpdateManagedTopodEnvironment(
       return { outcome: 'skipped', reason: 'migrating' }
     }
     const context = await resolveLinkedTopodContext(managed.environment, managed.deployment)
-    const candidateVersion = await installedFormOfTopod(
-      context,
-      context.activationRecord,
-      await bundledManagedTopodVersion(context.serverTarget)
-    )
+    const record = context.activationRecord
+    const bundled = await bundledManagedTopodVersion(context.serverTarget)
+    const installed = await installedFormOfTopod(context, record, bundled)
+    const {
+      version: candidateVersion,
+      switchesRuntime,
+      leavesBun
+    } = await topodForConnect(context, record, bundled, installed)
     const plan = planManagedTopodAutoUpdate({
-      record: context.activationRecord,
+      record,
       candidateVersion,
       appVersion: args.appVersion,
       failedBefore: args.failedBefore()
@@ -77,7 +84,13 @@ export async function autoUpdateManagedTopodEnvironment(
     args.onUpdating()
     let lockedSkip: ManagedTopodAutoUpdateSkip | null = null
     try {
+      if (leavesBun) {
+        await noteLeavesBun(managedTopodSlot(context, managed.deployment.remotePort), leavesBun)
+      }
       const result = await runManagedTopodUpdate(userDataPath, managed, context, {
+        ...(switchesRuntime
+          ? { force: 'live-terminals' as const, assessChatRestart: true, keepRunningTurns: true }
+          : {}),
         // Another desktop may activate or stop a newer build during upload; recheck under the fence.
         admitRecord: (record) => {
           const locked = planManagedTopodAutoUpdate({
@@ -110,6 +123,15 @@ export async function autoUpdateManagedTopodEnvironment(
       return { outcome: 'failed', reason: errorMessage(error) }
     }
   })
+}
+
+/** Best effort: a host that cannot save the mark must still get off Bun. */
+async function noteLeavesBun(slot: TopodSlotOptions, bun: string): Promise<void> {
+  await withReclaimableTopodFence(
+    slot,
+    () => noteTopodLeavesBun(slot, bun),
+    async () => {}
+  ).catch((error: unknown) => console.warn('[topod] Could not save the move to Node:', error))
 }
 
 type TopodTarget = Parameters<typeof materializeTopodArtifact>[0]

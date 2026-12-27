@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { botErrorMessage } from '@/components/bots/bot-presentation'
+import { botErrorMessage } from '@/components/bots/core/bot-presentation'
 import { useTranslate } from '@/i18n/use-translate'
 import { callBotRpc } from '@/lib/bot-hosts'
 import type { Bot } from '../../../../../shared/bot-types'

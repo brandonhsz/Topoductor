@@ -1,7 +1,7 @@
 // The runtime's bot worker notices: a toast in this host's windows and in paired clients, and a
 // native banner while no window here has focus.
 import { chatPaneKey } from '../../shared/agent-session/view/structured-agent-session-projection'
-import { formatBotItemNumber } from '../../shared/bots/bot-items'
+import { formatBotItemNumber } from '../../shared/bots/items/bot-items'
 import {
   BOT_WORKER_NOTICE_CHANNEL,
   type BotWorkerNotice
@@ -9,22 +9,15 @@ import {
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
-import type { TopoRuntimeWithBots } from '../runtime/topo-runtime-bots'
-import { dispatchItemUid, dispatchStarterBotId } from './bot-item-dispatch-facts'
-import { botOwnerNoticeText } from './bot-owner-notice-copy'
+import { dispatchItemUid, dispatchStarterBotId } from './items/bot-item-dispatch-facts'
+import { botOwnerNoticeText } from './core/bot-owner-notice-copy'
 import { BotWorkerNotices } from './bot-worker-notices'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 
-export function runtimeBotWorkerNotices(
-  base: TopoRuntimeWithBots,
-  /** To paired clients' client-event streams. */
-  emitToClients: (notice: BotWorkerNotice) => void
-): BotWorkerNotices {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: that abstract base is only ever instantiated as TopoRuntimeService, its sole concrete subclass.
-  const runtime = base as unknown as TopoRuntimeService
+export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerNotices {
   // Notices follow Dispatch changes, so they only read an open database and never open one.
-  const openDb = () => runtime['getOrchestrationDbIfAvailable']()
+  const openDb = () => runtime.parts.orchestration.getOrchestrationDbIfAvailable()
   return new BotWorkerNotices({
     db: openDb,
     bots: () => runtime.bots.list(),
@@ -59,7 +52,8 @@ export function runtimeBotWorkerNotices(
     emit: (notice) => {
       const surface = getRuntimeDesktopSurface()
       surface.sendToRenderers?.(BOT_WORKER_NOTICE_CHANNEL, notice)
-      emitToClients(notice)
+      // To paired clients' client-event streams too.
+      runtime.parts.events.emitClientEvent({ type: 'botWorkerNotice', notice })
       if (surface.hasFocusedWindow?.() === false) {
         showNativeBotWorkerNotice(runtime, notice)
       }

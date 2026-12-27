@@ -93,19 +93,6 @@ export function olderTopoChat(filename: string, sessionId: string): void {
   db.close()
 }
 
-/** An older Topo's later turns in a chat, as a new epoch replacing the old (as its /clear does). */
-export function continueInOlderTopo(filename: string, sessionId: string): void {
-  const { db } = openJournalDatabase(filename)
-  runJournalTransaction(db, () => {
-    db.prepare("DELETE FROM journal_rows WHERE session_id=? AND epoch<>'continued'").run(sessionId)
-    publishJournalSessionEpoch(db, { sessionId, workspaceId: 'workspace' }, 'continued')
-    for (const row of journalSqlRetryRows(true)) {
-      insertJournalRow(db, sessionId, { ...row, epoch: 'continued' })
-    }
-  })
-  db.close()
-}
-
 /** A profile a Topo at `copiedBy` copied, holding one unconverted chat with history. */
 export async function profile(
   options: {

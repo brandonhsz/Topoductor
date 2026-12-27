@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { chmod, copyFile, mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
+import { access, chmod, copyFile, mkdir, readFile, rm, utimes, writeFile } from 'node:fs/promises'
 import { dirname, join } from 'node:path'
 import { removeTree } from '../../../shared/file-write/windows-transient-lock-removal'
 import { renameFileWithWindowsRetryAsync } from '../../../shared/file-write/windows-retry-file-operations'
@@ -71,7 +71,7 @@ export async function materializeTopodArtifact(
   options: MaterializeOptions = {}
 ): Promise<string> {
   options.signal?.throwIfAborted()
-  const templateDir = options.templateDir ?? resolveTopodTemplateDir()
+  const templateDir = options.templateDir ?? (await resolveTopodTemplateDir())
   const cacheRoot =
     options.cacheRoot ?? join(getAppEnvironment().getPath('userData'), 'topod-artifacts')
   const trustVerificationRecord = options.trustVerificationRecord === true
@@ -288,12 +288,17 @@ export function hasTopodTemplate(): boolean {
   return getTopodTemplateCandidates().some((candidate) => existsSync(candidate))
 }
 
-function resolveTopodTemplateDir(): string {
-  const found = getTopodTemplateCandidates().find((candidate) => existsSync(candidate))
-  if (!found) {
-    throw new TopodArtifactsUnavailableError('The packaged topod deployment template is missing')
+async function resolveTopodTemplateDir(): Promise<string> {
+  for (const candidate of getTopodTemplateCandidates()) {
+    const exists = await access(candidate).then(
+      () => true,
+      () => false
+    )
+    if (exists) {
+      return candidate
+    }
   }
-  return found
+  throw new TopodArtifactsUnavailableError('The packaged topod deployment template is missing')
 }
 
 export function resetTopodArtifactMaterializationsForTests(): void {

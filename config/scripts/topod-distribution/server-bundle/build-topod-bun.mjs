@@ -32,6 +32,7 @@ import {
   TOPOD_CLI_ENTRY_FILENAME,
   TOPOD_CLI_PACKAGE_FILENAME,
   TOPOD_COMPUTER_USE_RUNTIME_ARTIFACTS,
+  TOPOD_PLUGIN_AUTHORING_ARTIFACTS,
   TOPOD_EMOJI_SHORTCODE_DATASET,
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION_FILENAME,
@@ -391,6 +392,10 @@ cpSync(join(ROOT, 'resources', 'licenses', 'ripgrep'), join(outDir, 'ripgrep', '
 cpSync(join(ROOT, 'resources', 'native-chat-visuals'), join(outDir, 'native-chat-visuals'), {
   recursive: true
 })
+for (const artifact of TOPOD_PLUGIN_AUTHORING_ARTIFACTS) {
+  mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
+  copyFileSync(join(ROOT, artifact), join(outDir, artifact))
+}
 for (const artifact of TOPOD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(outDir, ...artifact.split('/')))

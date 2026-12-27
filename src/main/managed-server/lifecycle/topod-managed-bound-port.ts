@@ -40,8 +40,6 @@ import {
 import type { TopodHostTarget, TopodHostTransport } from '../install/topod-host-transport'
 import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
 
-export { parseEndpointPort, parseTopodRuntimeMetadataEndpoint }
-
 export type TopodTunnelPortInput = {
   environment: KnownRuntimeEnvironment
   target: SshTarget

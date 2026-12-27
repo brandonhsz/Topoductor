@@ -1,0 +1,17 @@
+{
+  "name": "@xterm/headless",
+  "version": "6.1.0-beta.338",
+  "private": true,
+  "description": "Topo's copy of xterm.js for Node and Bun",
+  "license": "MIT",
+  "main": "lib-headless/xterm-headless.js",
+  "types": "typings/xterm-headless.d.ts",
+  "exports": {
+    ".": {
+      "topo-source": "./source/index.ts",
+      "types": "./typings/xterm-headless.d.ts",
+      "default": "./lib-headless/xterm-headless.js"
+    },
+    "./package.json": "./package.json"
+  }
+}

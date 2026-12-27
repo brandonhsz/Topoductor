@@ -23,7 +23,7 @@ import { callBots, findBot, type BotsListResult } from '../bots/bot'
 import { botEventSources, wontFireNote } from '../../shared/bot-event-sources'
 import type { AutomationListPayload } from './automation-format'
 import type { AutomationOnce } from '../../shared/automation-once'
-import { topoCloudNeedsSignIn } from '../../shared/bots/host-topo-sign-in'
+import { topoCloudNeedsSignIn } from '../../shared/bots/hosts/host-topo-sign-in'
 
 type Flags = Map<string, string | boolean>
 

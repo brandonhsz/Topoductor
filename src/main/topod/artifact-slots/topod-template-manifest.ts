@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { isSafeTopodPackagedCommonPath } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { isSafeTopodPackagedCommonPath } from '../../../shared/remote-runtime/topod-distribution/topod-packaged-common-path'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 
 const Sha256Schema = lazyZodSchema(() => z.string().regex(/^[a-f0-9]{64}$/u))

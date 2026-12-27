@@ -8,13 +8,13 @@ import type {
   AutomaticSwitchTerminalPane
 } from '../../../providers/accounts/automatic-switch-adapter'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
-import type { TopoRuntimeWithRestartAgentPaneInPlace } from './restart-agent-pane-in-place'
+import type { PaneRestarts } from '../pane-restarts-contract'
 import { AutomaticPaneHolderStore } from './automatic-pane-holders'
 import { startSpan } from '../../../observability/tracer'
 
 export type AutomaticPaneMoveDeps = {
   paneRestartDispatchId?: (paneKey: string) => string | null | undefined
-  capturePaneRestartWorker?: TopoRuntimeWithRestartAgentPaneInPlace['capturePaneRestartWorker']
+  capturePaneRestartWorker?: (pane: AutomaticSwitchTerminalPane) => PaneRestartWorker
   isSwitchingEnabled: () => boolean
   continuesAfterUsageLimit?: () => boolean
   phaseOf: (paneKey: string) => AgentPhase
@@ -27,8 +27,8 @@ export type AutomaticPaneMoveDeps = {
     pane: AutomaticSwitchTerminalPane
   ) => void
   restartAgentPaneInPlace: (
-    ...args: Required<Parameters<TopoRuntimeWithRestartAgentPaneInPlace['restartAgentPaneInPlace']>>
-  ) => ReturnType<TopoRuntimeWithRestartAgentPaneInPlace['restartAgentPaneInPlace']>
+    ...args: Required<Parameters<PaneRestarts['restartAgentPaneInPlace']>>
+  ) => ReturnType<PaneRestarts['restartAgentPaneInPlace']>
 }
 
 export type AutomaticPaneMoveResult =

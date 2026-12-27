@@ -1,4 +1,5 @@
 /** Empty-host claims refuse all referencing state; migrations block only state their manifest cannot carry. */
+import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import type { Store } from '../../persistence/loading-store/store'
 import { getDefaultWorkspaceSession } from '../../../shared/topo-profiles/constants'
 import {
@@ -90,12 +91,12 @@ const CENSUS_DEPENDENCY_KINDS = TOPOD_MIGRATION_DEPENDENCY_KINDS.filter(
 
 /** Block only untransferred dependencies; an unavailable census is unverifiable, never empty. */
 export function collectUntransferredDependentBlockers(
-  store: Pick<Store, 'inspectTopodMigrationUntransferredDependencies'>,
+  sources: Pick<StoreParts['topodSourceExport'], 'inspectTopodMigrationUntransferredDependencies'>,
   manifest: TopodMigrationManifest
 ): TopodMigrationBlocker[] {
-  let census: ReturnType<Store['inspectTopodMigrationUntransferredDependencies']>
+  let census: ReturnType<(typeof sources)['inspectTopodMigrationUntransferredDependencies']>
   try {
-    census = store.inspectTopodMigrationUntransferredDependencies(manifest)
+    census = sources.inspectTopodMigrationUntransferredDependencies(manifest)
   } catch {
     return [
       {

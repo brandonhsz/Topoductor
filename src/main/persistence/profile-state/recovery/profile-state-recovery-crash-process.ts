@@ -25,12 +25,12 @@ export function buildRecoveryCrashProcess(directory: string): {
   const built = buildSync({
     stdin: {
       contents: `
-        export { acquireProfileStateMaintenance } from './src/main/persistence/profile-state/access/profile-state-access'
-        export { restoreProfileStateJsonExport } from './src/main/persistence/profile-state/legacy-json/profile-state-recovery'
-        export { restoreProfileStateDatabaseBackup } from './src/main/persistence/profile-state/recovery/profile-state-database-recovery'
-        export { openProfileStateDatabase } from './src/main/persistence/profile-state/database/profile-state-database'
-        export { importProfileStateJson } from './src/main/persistence/profile-state/documents/profile-state-documents'
-        export { invalidateHttp1CompatibilityMarker, writeHttp1CompatibilityMarker } from './src/main/startup/network-compatibility/http1-compatibility-marker'
+        export { acquireProfileStateMaintenance } from '../access/profile-state-access'
+        export { restoreProfileStateJsonExport } from '../legacy-json/profile-state-recovery'
+        export { restoreProfileStateDatabaseBackup } from './profile-state-database-recovery'
+        export { openProfileStateDatabase } from '../database/profile-state-database'
+        export { importProfileStateJson } from '../documents/profile-state-documents'
+        export { invalidateHttp1CompatibilityMarker, writeHttp1CompatibilityMarker } from '../../../startup/network-compatibility/http1-compatibility-marker'
       `,
       loader: 'ts',
       resolveDir: process.cwd()

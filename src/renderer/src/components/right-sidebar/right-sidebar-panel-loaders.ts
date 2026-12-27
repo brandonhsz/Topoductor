@@ -12,9 +12,9 @@ export const rightSidebarPanelLoaders = {
   prChecks: () => import('./hosted-review/folder-checks/FolderWorkspacePrChecksPanel'),
   summary: () => import('./workspace-summary/WorkspaceSummaryPanel'),
   linkedThreads: () => import('./linked-threads/LinkedThreadsPanel'),
-  botActivity: () => import('../bots/BotActivityPanel'),
+  botActivity: () => import('../bots/panel/BotActivityPanel'),
   botConnectors: () => import('../bots/connectors/BotConnectorsPanel'),
-  botChats: () => import('../bots/BotChatsPanel'),
+  botChats: () => import('../bots/chats/BotChatsPanel'),
   botPeople: () => import('../bots/people/BotPeoplePanel')
 } as const
 

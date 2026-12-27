@@ -1,4 +1,4 @@
-import { typedOnAnotherDevice } from '../../../bots/bot-typed-in-topo'
+import { typedOnAnotherDevice } from '../../../bots/turns/bot-typed-in-topo'
 import {
   personTypistOf,
   typistOtherThanViewer

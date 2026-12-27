@@ -1,3 +1,4 @@
+import type { StorePartsPick } from '../../loading-store/store-parts'
 import { createHash } from 'node:crypto'
 import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
 import {
@@ -23,7 +24,7 @@ import {
 import { topodMigrationCatalogIds } from '../source/catalog/topod-migration-manifest-export'
 import type { CatalogStore } from '../source/catalog/topod-source-visibility'
 
-type TargetStore = Pick<Store, 'getSshTargets' | 'updateSshTarget'>
+type TargetStore = Pick<Store, 'getSshTargets'> & StorePartsPick<{ sshTargets: 'updateSshTarget' }>
 
 /** Keep the identity-only fingerprint format stable for older builds; timestamps must not create source changes. */
 export function topodCatalogFingerprint(catalog: TopodMigrationCatalogPayload): string {
@@ -142,7 +143,9 @@ async function restoreFencesFromManagedServers(
     const target = deployment ? targets.get(deployment.sshTargetId) : undefined
     // Recreated ids identify new registrations; restore fences only for matching generation.
     if (target && !target.topodFence && target.generation === deployment?.sshTargetGeneration) {
-      store.updateSshTarget(target.id, { topodFence: { environmentId: environment.id } })
+      store.parts.sshTargets.updateSshTarget(target.id, {
+        topodFence: { environmentId: environment.id }
+      })
     }
   }
 }
@@ -178,12 +181,12 @@ function markChangedRetainedSources(
       // Clear older builds' marks for removals/group edits that delta migration cannot carry (#31523).
       if (review?.verdict === 'unchanged') {
         const { sourceChangedAt: _lifted, ...unmarked } = fence
-        store.updateSshTarget(target.id, { topodFence: unmarked })
+        store.parts.sshTargets.updateSshTarget(target.id, { topodFence: unmarked })
       }
       continue
     }
     if (interruptedDelta || review?.verdict === 'changed') {
-      store.updateSshTarget(target.id, {
+      store.parts.sshTargets.updateSshTarget(target.id, {
         topodFence: { ...fence, sourceChangedAt: now().toISOString() }
       })
     }

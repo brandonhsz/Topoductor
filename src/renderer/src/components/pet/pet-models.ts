@@ -24,7 +24,7 @@ export {
   type BundledPetId
 }
 
-export type BundledPet = {
+type BundledPet = {
   id: BundledPetId
   label: string
   url: string

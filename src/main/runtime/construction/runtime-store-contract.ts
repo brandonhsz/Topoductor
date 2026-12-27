@@ -1,10 +1,32 @@
+import type { ClientReadableSettings } from '../client/settings/client-readable-settings'
 import type { Store } from '../../persistence/loading-store/store'
+import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
-import type { RuntimeStoreTopodMigration } from './runtime-store-topod-migration-contract'
 
-export type RuntimeStore = RuntimeStoreTopodMigration & {
+type StorePart<Name extends keyof StoreParts> = Partial<
+  Pick<StoreParts[Name], keyof StoreParts[Name]>
+>
+
+export type RuntimeStoreParts = {
+  sessionSnapshots?: StorePart<'sessionSnapshots'>
+  ptyBindings?: StorePart<'ptyBindings'>
+  remoteLayoutSnapshots?: StorePart<'remoteLayoutSnapshots'>
+  sessions?: StorePart<'sessions'>
+  topodCatalogImports?: StorePart<'topodCatalogImports'>
+  topodBlobInstalls?: StorePart<'topodBlobInstalls'>
+  topodStayedTabs?: StorePart<'topodStayedTabs'>
+  layoutCommands?: StorePart<'layoutCommands'>
+  sparsePresets?: StorePart<'sparsePresets'>
+  bots?: StorePart<'bots'>
+  metadata?: StorePart<'metadata'>
+  projects?: StorePart<'projects'>
+  mobileTabSelections?: StorePart<'mobileTabSelections'>
+}
+
+export type RuntimeStore = {
+  parts?: RuntimeStoreParts
   getRepos: Store['getRepos']
   getSshTargets?: Store['getSshTargets']
   getSshTarget?: Store['getSshTarget']
@@ -76,32 +98,14 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
   onWorkspaceSessionOperationEnded?: Store['onWorkspaceSessionOperationEnded']
   onStateWritten?: Store['onStateWritten']
   onWorktreeMetaWritten?: Store['onWorktreeMetaWritten']
-  setWorkspaceSession?: Store['setWorkspaceSession']
-  patchWorkspaceSession?: Store['patchWorkspaceSession']
-  retireSleepingAgentSession?: Store['retireSleepingAgentSession']
-  retireTerminalSurfaceRows?: Store['retireTerminalSurfaceRows']
-  getRemoteLayoutSnapshots?: Store['getRemoteLayoutSnapshots']
-  readTerminalScrollbackSnapshotAsync?: Store['readTerminalScrollbackSnapshotAsync']
-  statTerminalScrollbackSnapshotSize?: Store['statTerminalScrollbackSnapshotSize']
-  getTerminalScrollbackSnapshotReadPaths?: Store['getTerminalScrollbackSnapshotReadPaths']
   runDurableMutation?: Store['runDurableMutation']
   flushOrThrow?: Store['flushOrThrow']
   flushPendingOrThrowAsync?: Store['flushPendingOrThrowAsync']
-  persistPtyBinding?: Store['persistPtyBinding']
-  retirePtyBinding?: Store['retirePtyBinding']
   getPtyBindingGeneration?: Store['getPtyBindingGeneration']
   getPtyBindingGenerations?: Store['getPtyBindingGenerations']
   getPtyBindingGenerationVersion?: Store['getPtyBindingGenerationVersion']
   getHeldLayouts?: Store['getHeldLayouts']
-  admitTerminalPane?: Store['admitTerminalPane']
-  withdrawTerminalPane?: Store['withdrawTerminalPane']
   applyLayoutCommand?: Store['applyLayoutCommand']
-  applyTabRenames?: Store['applyTabRenames']
-  applyChatTabBatch?: Store['applyChatTabBatch']
-  getLoadValidRepoIds?: Store['getLoadValidRepoIds']
-  moveTerminalLeafToNewTab?: Store['moveTerminalLeafToNewTab']
-  moveTabToWorkspaceAcrossPartitions?: Store['moveTabToWorkspaceAcrossPartitions']
-  applyEditorFileRenamesAcrossPartitions?: Store['applyEditorFileRenamesAcrossPartitions']
   getSshRemotePtyLeases?: Store['getSshRemotePtyLeases']
   getUI?: Store['getUI']
   getActivityMarkRecords?: Store['getActivityMarkRecords']
@@ -122,18 +126,11 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
   updateAutomation?: Store['updateAutomation']
   updateAutomations?: Store['updateAutomations']
   deleteAutomation?: Store['deleteAutomation']
-  getSparsePresets?: Store['getSparsePresets']
-  saveSparsePreset?: Store['saveSparsePreset']
   getBots?: Store['getBots']
   getBotsIncludingPending?: Store['getBotsIncludingPending']
   saveBot?: Store['saveBot']
   removeBot?: Store['removeBot']
-  getBotOfferRow?: Store['getBotOfferRow']
-  saveBotOfferRow?: Store['saveBotOfferRow']
   saveBotOfferDraft?: Store['saveBotOfferDraft']
-  removeSparsePreset?: Store['removeSparsePreset']
-  getMobileClientTabSelections?: Store['getMobileClientTabSelections']
-  setMobileClientTabSelections?: Store['setMobileClientTabSelections']
   getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
     agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
     checkAgentCliUpdates?: boolean
@@ -197,16 +194,10 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
     floatingTerminalEnabled?: GlobalSettings['floatingTerminalEnabled']
     floatingTerminalCwd?: GlobalSettings['floatingTerminalCwd']
     floatingTerminalTrustedCwds?: GlobalSettings['floatingTerminalTrustedCwds']
-    agentStatusHooksEnabled?: GlobalSettings['agentStatusHooksEnabled']
     agentHookAdmission?: GlobalSettings['agentHookAdmission']
-    claudeSubagentNavigationEnabled?: GlobalSettings['claudeSubagentNavigationEnabled']
     followSymlinkedDirectories?: GlobalSettings['followSymlinkedDirectories']
     tabAutoGenerateTitle?: GlobalSettings['tabAutoGenerateTitle']
-    terminalCopyTrimsGutter?: GlobalSettings['terminalCopyTrimsGutter']
-    terminalScrollOnUserInput?: GlobalSettings['terminalScrollOnUserInput']
     terminalScopeHistoryByWorktree?: GlobalSettings['terminalScopeHistoryByWorktree']
-    terminalScrollbackRows?: GlobalSettings['terminalScrollbackRows']
-    terminalWordSeparator?: GlobalSettings['terminalWordSeparator']
     theme?: GlobalSettings['theme']
     terminalThemeDark?: GlobalSettings['terminalThemeDark']
     terminalThemeLight?: GlobalSettings['terminalThemeLight']
@@ -217,30 +208,7 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
     antigravityChatAuth?: GlobalSettings['antigravityChatAuth']
     antigravityServerAutoUpdateEnabled?: GlobalSettings['antigravityServerAutoUpdateEnabled']
     antigravityGoogleSignIn?: GlobalSettings['antigravityGoogleSignIn']
-    defaultTaskSource?: GlobalSettings['defaultTaskSource']
-    defaultTaskViewPreset?: GlobalSettings['defaultTaskViewPreset']
-    visibleTaskProviders?: GlobalSettings['visibleTaskProviders']
-    defaultRepoSelection?: GlobalSettings['defaultRepoSelection']
-    defaultLinearTeamSelection?: GlobalSettings['defaultLinearTeamSelection']
-    githubProjects?: GlobalSettings['githubProjects']
-    experimentalNewWorktreeCardStyle?: GlobalSettings['experimentalNewWorktreeCardStyle']
-    experimentalWorktreeCardV2?: GlobalSettings['experimentalWorktreeCardV2']
-    skillsPageAvailable?: GlobalSettings['skillsPageAvailable']
-    worktreeCardStyleInSettings?: GlobalSettings['worktreeCardStyleInSettings']
     botsEnabled?: GlobalSettings['botsEnabled']
-    worktreeCardDetailsRow?: GlobalSettings['worktreeCardDetailsRow']
-    compactWorktreeCards?: GlobalSettings['compactWorktreeCards']
-    minimaxGroupId?: GlobalSettings['minimaxGroupId']
-    minimaxUsageModels?: GlobalSettings['minimaxUsageModels']
-    minimaxEndpoint?: GlobalSettings['minimaxEndpoint']
-    zcodePlanSite?: GlobalSettings['zcodePlanSite']
-    prBotAuthorOverrides?: GlobalSettings['prBotAuthorOverrides']
-    sourceControlGroupOrder?: GlobalSettings['sourceControlGroupOrder']
-    sourceControlCompareAgainstUpstream?: GlobalSettings['sourceControlCompareAgainstUpstream']
-    prAutoRefresh?: GlobalSettings['prAutoRefresh']
-    diffShowWhitespace?: GlobalSettings['diffShowWhitespace']
-    newTabMenuLayout?: GlobalSettings['newTabMenuLayout']
-    floatingTerminalNewTabMenuLayout?: GlobalSettings['floatingTerminalNewTabMenuLayout']
     artifactSharingEnabled?: GlobalSettings['artifactSharingEnabled']
     terminalQuickCommands?: GlobalSettings['terminalQuickCommands']
     gitlabProjects?: GlobalSettings['gitlabProjects']
@@ -261,7 +229,6 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
     workspaceCleanupPolicy?: GlobalSettings['workspaceCleanupPolicy']
     hostSettingOverrides?: GlobalSettings['hostSettingOverrides']
     activeRuntimeEnvironmentId?: GlobalSettings['activeRuntimeEnvironmentId']
-    showPinnedWorktreesInGroups?: GlobalSettings['showPinnedWorktreesInGroups']
     agentSkillSharingEnabled?: GlobalSettings['agentSkillSharingEnabled']
     nativeChatSessionOptions?: GlobalSettings['nativeChatSessionOptions']
     nativeChatPermissionMode?: GlobalSettings['nativeChatPermissionMode']
@@ -276,6 +243,7 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
     experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
     experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']
     experimentalSlackQuestionCards?: GlobalSettings['experimentalSlackQuestionCards']
+    experimentalShallowCloneRepack?: GlobalSettings['experimentalShallowCloneRepack']
     nativeChatInheritShellEnvironment?: GlobalSettings['nativeChatInheritShellEnvironment']
     nativeChatShellEnvironmentVariables?: GlobalSettings['nativeChatShellEnvironmentVariables']
     topoMcpServers?: GlobalSettings['topoMcpServers']
@@ -283,7 +251,8 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
     sourceControlAi?: GlobalSettings['sourceControlAi']
     commitMessageAi?: GlobalSettings['commitMessageAi']
   } & NativeChatPromptSuggestionSettingsSlice &
-    Pick<GlobalSettings, 'nativeChatCiResultLines' | 'nativeChatLinkBareGitHubReferences'>
+    Partial<ClientReadableSettings> &
+    Pick<GlobalSettings, 'nativeChatCiResultLines'>
   updateSettings?: (
     updates: Partial<GlobalSettings>,
     options?: { notifyListeners?: boolean; originWebContentsId?: number }

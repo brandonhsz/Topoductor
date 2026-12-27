@@ -69,6 +69,7 @@ export const HARNESS_METHODS = [
     name: 'harness.start',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessStartParams,
     handler: async (params, { runtime }): Promise<HarnessStartResult> => {
       const service = requireService()
@@ -104,6 +105,7 @@ export const HARNESS_METHODS = [
     name: 'harness.guard',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessGuardParams,
     handler: async (params, { runtime }): Promise<{ reason: string | null }> => {
       const worktreeId = await callerWorkspace(runtime, params)
@@ -116,6 +118,7 @@ export const HARNESS_METHODS = [
     name: 'harness.status',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessStatusParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> =>
       harnessChatStatus((await callerRun(runtime, params)).run)
@@ -124,6 +127,7 @@ export const HARNESS_METHODS = [
     name: 'harness.complete',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessCompleteParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> => {
       const { service, run } = await callerRun(runtime, params)
@@ -148,6 +152,7 @@ export const HARNESS_METHODS = [
     name: 'harness.wait',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessWaitParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> => {
       const { service, run } = await callerRun(runtime, params)
@@ -163,6 +168,7 @@ export const HARNESS_METHODS = [
     name: 'harness.answer',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessAnswerParams,
     handler: async (params, { runtime }): Promise<HarnessChatStatus> => {
       const { service, run } = await callerRun(runtime, params)
@@ -182,6 +188,7 @@ export const HARNESS_METHODS = [
     name: 'harness.subagentResult',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessSubagentResultParams,
     handler: async (params, { runtime }): Promise<HarnessSubagentResult> => {
       const { service, run } = await callerRun(runtime, params)

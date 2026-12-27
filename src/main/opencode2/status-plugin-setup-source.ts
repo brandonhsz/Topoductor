@@ -4,7 +4,7 @@ import { getLegacyOpenCodeTuiSource } from '../opencode/status-hooks/plugin-sour
 
 export function getOpenCode2ModuleSource(pluginID: string, expectedAgent: string): string[] {
   return [
-    `const TOPO_TUI_PLUGIN_ENTRY = new URL("./${openCodeTuiPluginDirName(`${pluginID}.js`)}/tui.js", import.meta.url);`,
+    `const TOPO_TUI_PLUGIN_ENTRY = new URL(new URL(import.meta.url).pathname.endsWith("/server.js") ? "./tui.js" : "./${openCodeTuiPluginDirName(`${pluginID}.js`)}/tui.js", import.meta.url);`,
     `const TOPO_STATUS_AGENT = "${expectedAgent}";`,
     ...getLegacyOpenCodeTuiSource(),
     ...getOpenCode2SetupSource()

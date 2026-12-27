@@ -9,7 +9,7 @@ import {
   PICKABLE_BOT_MASCOT_IDS,
   type BotMascotId
 } from '../../../../../shared/bot-avatar'
-import type { BotAvatarOutfit } from '../../../../../shared/bots/bot-avatar-outfit'
+import type { BotAvatarOutfit } from '../../../../../shared/bots/avatars/bot-avatar-outfit'
 import { BOT_AVATAR_ACCEPT } from './bot-avatar-intake'
 import { useBotMascotTileLooks, type BotMascotTileLook } from './bot-mascot-look'
 import { BotOutfitBadge, BotPictureLook } from './BotPictureLook'

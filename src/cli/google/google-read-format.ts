@@ -174,7 +174,7 @@ export function formatGmailRead(view: GmailReadView, ref: string, serverFlag?: s
       ...part,
       ...message.attachments.map(
         (file) =>
-          `[Topo: attachment ${file.ref}: ${inlineUntrusted(file.name, 120)}${file.type ? `, ${file.type}` : ''}${file.size === undefined ? '' : `, ${formatFileSize(file.size)}`}; --download ${file.ref} saves it]`
+          `[Topo: attachment ${file.ref}: ${inlineUntrusted(file.name, 120)}${file.type ? `, ${file.type}` : ''}${file.size === undefined ? '' : `, ${formatFileSize(file.size)}`}; --download ${file.ref}${accountFlag(view.account, serverFlag)} saves it]`
       )
     ].join('\n')
   })

@@ -18,14 +18,14 @@ import {
   type TopodLiveness
 } from '../install/topod-remote-launch'
 import {
-  parseTopodStopOutcome,
-  stopTopodCommand,
+  topodStopFreedTheHost,
   type TopodStopOutcome
 } from '../install/topod-remote-process-control'
 import {
   execTopodRemote,
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
+import { stopInterruptedBunSlot, stopTopodSlot } from './topod-slot-stop'
 import { topodActivationTransactionRoot } from './topod-activation-transaction'
 import { heldDataRootOwnerFromTopodLog } from '../../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import {
@@ -33,8 +33,6 @@ import {
   parseInitialTopodActivationAdmission,
   type TopodInitialActivationAdmission
 } from './topod-initial-activation-admission'
-
-export const TOPOD_SLOT_STOP_WAIT_SECONDS = 20
 
 export type TopodSlotOptions = TopodRemoteExecTarget & {
   remoteHome: string
@@ -142,57 +140,6 @@ async function withHeldDataRootCode(
   }
 }
 
-/** `justLaunched` only for a slot this run started; otherwise the readiness PID must agree. */
-export async function stopTopodSlot(
-  options: TopodSlotOptions,
-  remoteDir: string,
-  justLaunched: boolean,
-  expectedPid?: number
-): Promise<TopodStopOutcome> {
-  return parseTopodStopOutcome(
-    await execTopodRemote(
-      options,
-      stopTopodCommand(
-        options.host,
-        remoteDir,
-        justLaunched
-          ? {
-              waitSeconds: TOPOD_SLOT_STOP_WAIT_SECONDS,
-              justLaunched: true,
-              nodePath: options.nodePath,
-              ...(expectedPid !== undefined ? { expectedPid } : {})
-            }
-          : { waitSeconds: TOPOD_SLOT_STOP_WAIT_SECONDS, nodePath: options.nodePath }
-      )
-    )
-  )
-}
-
-/** Kills a Bun server that outlasts its stop, once the host shows the PID still runs this slot; never a Node one. */
-export async function stopTopodSlotKillingStuckBun(
-  options: TopodSlotOptions,
-  remoteDir: string,
-  expectedPid: number | undefined
-): Promise<TopodStopOutcome> {
-  const stopped = await stopTopodSlot(options, remoteDir, true, expectedPid)
-  if (stopped !== 'still-running' || expectedPid === undefined || options.host.os !== 'linux') {
-    return stopped
-  }
-  // Its own command: one that waited out the stop first could reach the exec timeout.
-  return parseTopodStopOutcome(
-    await execTopodRemote(
-      options,
-      stopTopodCommand(options.host, remoteDir, {
-        waitSeconds: 0,
-        justLaunched: true,
-        expectedPid,
-        nodePath: options.nodePath,
-        killBunAfterWait: true
-      })
-    )
-  )
-}
-
 type TopodSlotQuiescence = 'exited' | 'other-slot-serving'
 
 /** Prove candidate exit before replacing state and rule out another running slot, unless it already serves. Missing PID files prove nothing: SSH may drop after nohup but before $! is recorded, so inspect data-root ownership. */
@@ -203,9 +150,17 @@ export async function quiesceInterruptedTopodSlot(
   otherSlot: TopodSlotIdentity | null
 ): Promise<TopodSlotQuiescence> {
   const remoteDir = version === null ? null : topodSlotDir(options, version)
-  const stopped =
+  let stopped: TopodStopOutcome =
     remoteDir === null ? 'already-exited' : await stopTopodSlot(options, remoteDir, false)
-  let exited = stopped === 'stopped' || stopped === 'already-exited'
+  if (
+    remoteDir !== null &&
+    options.host.os === 'linux' &&
+    (stopped === 'unknown' || stopped === 'still-running') &&
+    (await slotLiveness(options, remoteDir)) === 'LIVE'
+  ) {
+    stopped = await stopInterruptedBunSlot(options, remoteDir)
+  }
+  let exited = topodStopFreedTheHost(stopped)
   if ((stopped === 'unknown' || stopped === 'unconfirmed') && remoteDir !== null) {
     // No verified answer, e.g. the slot died before readiness; liveness decides.
     exited = topodLivenessProvenExited(await slotLiveness(options, remoteDir))

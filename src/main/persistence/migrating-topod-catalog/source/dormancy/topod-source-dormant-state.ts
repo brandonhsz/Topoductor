@@ -75,8 +75,7 @@ export function collectTopodMigrationSourceDormantState(
   catalog: TopodMigrationCatalogPayload,
   storage?: TerminalScrollbackSnapshotStorage,
   destinationEnvironmentId?: string,
-  /** A WSL move's slept panes; see `projectTopodMigrationSessionScrollback`. */
-  daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
+  scrollback?: Parameters<typeof collectTopodMigrationSourceWorkspaceSession>[5]
 ): TopodMigrationSourceDormantInspection {
   const scope = createTopodMigrationExportScope({ source, catalog, repos: state.repos })
   assertNoCrossStoreLinkedWorkspaceInMove(state, (childKey) =>
@@ -192,7 +191,7 @@ export function collectTopodMigrationSourceDormantState(
     catalog,
     storage,
     leaveBehind,
-    daemonHistoryLeaf
+    scrollback
   )
   const blockedSessionItems = [...workspaceSession.blockedItems]
   const automationState = collectTopodMigrationSourceAutomationState(state, source, catalog)

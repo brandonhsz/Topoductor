@@ -2,8 +2,8 @@
 // looks worth remembering. It only proposes; the owner approves in Settings. Pure parts live here.
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
-import { tidyUpSlot } from '../bots/bot-memory-tidy-up'
-import { redactBotText } from '../../shared/bots/bot-text-scan'
+import { tidyUpSlot } from '../../shared/bots/soul-memory/bot-tidy-up'
+import { redactBotText } from '../../shared/bots/sharing/bot-text-scan'
 import { BRAIN_BODY_MAX, BRAIN_TITLE_MAX } from '../../shared/rpc-contract/brain-params'
 import type { AiVaultSession } from '../../shared/ai-vault/contracts/ai-vault-types'
 

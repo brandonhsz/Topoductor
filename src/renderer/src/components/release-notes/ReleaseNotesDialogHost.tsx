@@ -4,7 +4,7 @@ import { useReleaseNotesDialogStore } from './release-notes-dialog-store'
 
 const ReleaseNotesDialog = lazy(() => import('./ReleaseNotesDialog'))
 
-/** Root-hosted: the launch check and Settings both open it. */
+/** Hosted with the root background services: the launch check and Settings both open it. */
 export function ReleaseNotesDialogHost(): React.JSX.Element | null {
   const open = useReleaseNotesDialogStore((s) => s.notes.length > 0)
   if (!open) {

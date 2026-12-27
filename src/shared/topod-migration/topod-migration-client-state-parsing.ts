@@ -24,11 +24,11 @@ export const MAX_TOPOD_MIGRATION_SAVED_PORT_FORWARDS = 256
 export function parseClientHostedBrowserCloseIntents(
   value: unknown
 ): TopodMigrationClientHostedBrowserCloseIntent[] {
-  if (
-    !Array.isArray(value) ||
-    value.length > MAX_TOPOD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS
-  ) {
+  if (!Array.isArray(value)) {
     throw new Error('topod_migration_dormant_client_close_intents_invalid')
+  }
+  if (value.length > MAX_TOPOD_MIGRATION_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS) {
+    throw new Error('topod_migration_dormant_client_close_intents_too_many')
   }
   const seen = new Set<string>()
   return value.map((entry) => {

@@ -18,8 +18,6 @@ import {
 } from './topo-server-sign-in-run'
 import { ellipsizeCodeUnits } from '../../shared/text/surrogate-safe-text-slice'
 
-export type { TopoServerSignInDeps } from './topo-server-sign-in-run'
-
 const DAILY_REFRESH_MS = 24 * 60 * 60 * 1000
 const MAX_ERROR_CHARS = 600
 
@@ -170,9 +168,4 @@ function toWire(
   return { ...status, provider: intentOf(status.provider) }
 }
 
-export {
-  getTopoServerSignIn,
-  installTopoServerSignIn,
-  topoAccountRuntimeCapabilities,
-  resolveTopoServerSignIn
-} from './topo-server-sign-in-slot'
+export { installTopoServerSignIn } from './topo-server-sign-in-slot'

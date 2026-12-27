@@ -1,4 +1,5 @@
 /** Read-only export preflight: catalog rows and representable dormant state can migrate; ownership, live leases and untransferred dependencies block. */
+import type { StorePartsPick } from '../../persistence/loading-store/store-parts'
 import { isLiveSshPtyLease } from '../../../shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
@@ -20,10 +21,8 @@ import {
 } from '../migration-source/topod-migration-bridged-panes'
 
 export type TopodMigrationPreflightStore = TopodMigrationExportStore &
-  Pick<
-    Store,
-    'getSshTarget' | 'getSshRemotePtyLeases' | 'inspectTopodMigrationUntransferredDependencies'
-  >
+  Pick<Store, 'getSshTarget' | 'getSshRemotePtyLeases'> &
+  StorePartsPick<{ topodSourceExport: 'inspectTopodMigrationUntransferredDependencies' }>
 
 /** `owner` passes the environment's own fence only when its migration journal is on disk. */
 export function preflightTopodMigrationExport(
@@ -59,7 +58,10 @@ export function preflightTopodMigrationExport(
     })
   }
   blockers.push(
-    ...collectUntransferredDependentBlockers(store, createTopodMigrationManifest(store, target))
+    ...collectUntransferredDependentBlockers(
+      store.parts.topodSourceExport,
+      createTopodMigrationManifest(store, target)
+    )
   )
   return {
     targetId,
@@ -71,12 +73,13 @@ export function preflightTopodMigrationExport(
 
 /** Confirmed Move anyway can leave saved state, but desktop drafts that cannot be left still block. */
 export function leaveBehindClearsTopodMigrationBlockers(
-  store: TopodMigrationPreflightStore & Pick<Store, 'createTopodMigrationLeaveBehindView'>,
+  store: TopodMigrationPreflightStore &
+    StorePartsPick<{ topodSourceExport: 'createTopodMigrationLeaveBehindView' }>,
   targetId: string,
   bridgedPtyIds: readonly string[] = [],
   isBridgedPaneLease?: TopodMigrationPaneLeasePredicate
 ): boolean {
-  const view = store.createTopodMigrationLeaveBehindView(targetId)
+  const view = store.parts.topodSourceExport.createTopodMigrationLeaveBehindView(targetId)
   const preflight = preflightTopodMigrationExport(
     {
       ...view,

@@ -10,9 +10,9 @@ import { readTopodActivationTransaction } from '../activation/topod-activation-t
 import {
   topodSlotDir,
   slotProvenStopped,
-  stopTopodSlotKillingStuckBun,
   type TopodSlotOptions
 } from '../activation/topod-recovery-slot'
+import { stopTopodSlotKillingStuckBun } from '../activation/topod-slot-stop'
 import {
   moveTopodRecordToNode,
   noteTopodBunFailure,

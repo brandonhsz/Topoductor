@@ -3,7 +3,7 @@ import { AlertCircle, Loader2 } from 'lucide-react'
 import { CLAUDE_AI_SESSION_PARTITION } from '../../../../shared/artifacts/claude-artifacts'
 import type { NativeChatClaudeArtifactKind } from '../../../../shared/native-chat/tools/native-chat-claude-artifacts'
 import { TOPO_BROWSER_GUEST_WEB_PREFERENCES_ATTRIBUTE } from '../../../../shared/browser/guest-lifecycle/browser-guest-web-preferences'
-import { moveFocusToRendererBeforeWebviewDetach } from '@/components/browser-pane/host-guest/webview-registry'
+import { moveFocusToRendererBeforeWebviewDetach } from '@/lib/browser/guest/webview-registry'
 import { useTranslate } from '@/i18n/use-translate'
 import { ClaudeArtifactSignInNotice } from './ClaudeArtifactSignInNotice'
 

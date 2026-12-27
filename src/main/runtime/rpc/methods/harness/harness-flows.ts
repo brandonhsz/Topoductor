@@ -108,6 +108,7 @@ export const HARNESS_FLOW_METHODS = [
     name: 'harness.flows.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessFlowsListParams,
     handler: async (params, { runtime }): Promise<HarnessFlowListItem[]> => {
       const flows = await listHarnessFlows(await callerRepo(runtime, params))
@@ -126,6 +127,7 @@ export const HARNESS_FLOW_METHODS = [
     name: 'harness.flows.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessFlowsGetParams,
     handler: async (params, { runtime }): Promise<HarnessFlowReading> => {
       const repoId = await callerRepo(runtime, params)
@@ -141,6 +143,7 @@ export const HARNESS_FLOW_METHODS = [
     name: 'harness.flows.save',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HarnessFlowsSaveParams,
     handler: async (params, { runtime }): Promise<HarnessFlowSaveResult> => {
       const repoId = await callerRepo(runtime, params)

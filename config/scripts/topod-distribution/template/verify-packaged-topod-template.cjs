@@ -7,12 +7,14 @@ const {
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR,
-  isSafeTopodPackagedCommonPath,
   topodMobileWebAssetFilenames,
   topodTemplateCommonFilenames,
   topodTemplatePackagedRipgrep,
   topodTemplateTargetFilenames
 } = require('../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts')
+const {
+  isSafeTopodPackagedCommonPath
+} = require('../../../../src/shared/remote-runtime/topod-distribution/topod-packaged-common-path.ts')
 const { verifyNativeBinaryFormat } = require('../../native-build/native-binary-format.mjs')
 const {
   COMPAT_SLOT_GLIBC_FLOOR,

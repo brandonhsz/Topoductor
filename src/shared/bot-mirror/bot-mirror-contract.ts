@@ -2,7 +2,7 @@
 // what it is, remembers and is doing, so any of them can go on from the same step.
 import * as z from 'zod'
 import { lazyZodSchema } from '../schema/lazy-zod-schema'
-import { BotSchema } from '../bots/bot-record-schemas'
+import { BotSchema } from '../bots/core/bot-record-schemas'
 
 export const BOT_MIRROR_RUNTIME_CAPABILITY = 'bot-mirror.v1' as const
 

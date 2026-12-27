@@ -316,9 +316,9 @@ topo pair --address 100.64.1.20            # access link for another Topo
 topo-ide pair --mobile --address 100.64.1.20
 ```
 
-It works the same against the desktop app, a foreground `topo serve`, or `topo serve service install`. Only the machine's own user can run it; paired clients and phones cannot create pairings.
+It works the same against the desktop app, a foreground `topo serve`, or `topo serve service install`. Only the machine's own user can run it.
 
-A browser paired with the server can show the phone QR code itself: turn on **Topo Mobile** in the rail's **Customize** menu and open it. The server advertises the address it listens on, so use `topo pair --mobile --address` when the phone needs a different one.
+A browser paired with the server can show the phone QR code itself: turn on **Topo Mobile** in the rail's **Customize** menu and open it. When the server listens on the network, QR codes requested by a paired browser or desktop use the server's `--pairing-address`. If it is unset or a loopback address, the server uses its bound address or selects a LAN or Tailscale address. For a one-off override, run `topo pair --mobile --address` on the server.
 
 A server bound to loopback, such as one Topo manages over SSH or `--bind 127.0.0.1`, stays on loopback. Pair a phone with it through Topo Relay: sign the server in with `topo auth login`, then run `topo pair --mobile --relay`. Or pass `--address` for a tunnel that forwards to it.
 

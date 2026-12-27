@@ -11,7 +11,7 @@ import {
   TOPOD_PID_FILENAME,
   TOPOD_PID_MACHINE_FILENAME,
   TOPOD_READINESS_MAX_BYTES,
-  POSIX_NO_SUCH_PROCESS_CASE,
+  posixPidStateShellFunction,
   posixProcessAliveShellFunction,
   posixProcessArgsShellFunction
 } from './topod-remote-host-support'
@@ -242,10 +242,7 @@ export function posixSlotLaunchGuardCommands(args: {
             'topod_lk_st=$(topod_jstr linuxStartTicks "$topod_inst_lock"); case "$topod_lk_st" in *[!0-9]*) topod_lk_st= ;; esac; topod_pid_state "$topod_lk_pid"; topod_lks=$?; [ "$topod_lks" -eq 1 ] && return 0; [ "$topod_lks" -eq 0 ] && [ -n "$topod_lk_st" ] && { topod_lk_cs=$(topod_pstart "$topod_lk_pid" 2>/dev/null); [ -n "$topod_lk_cs" ] && [ "$topod_lk_cs" != "$topod_lk_st" ]; }; };'
       }`,
     posixProcessAliveShellFunction(),
-    // 0 live same-UID, 1 proven absent/zombie, 2 EPERM/unverifiable (foreign UID).
-    `topod_pid_state() { topod_pe=$(LC_ALL=C kill -0 "$1" 2>&1) || { case "$topod_pe" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; *) return 2;; esac; }; ` +
-      'topod_st=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$topod_st" ] || topod_st=$(cat "/proc/$1/stat" 2>/dev/null) && topod_st=${topod_st##*") "}; ' +
-      'case "$topod_st" in Z*) return 1;; esac; return 0; };',
+    posixPidStateShellFunction(),
     posixProcessArgsShellFunction(),
     `topod_launcher=${args.launcher}; topod_server=${args.server}; topod_standalone=${args.standalone};${args.legacyNodePath !== undefined ? ` topod_legacy_rt=${quotePosixShell(args.legacyNodePath)};` : ''}`,
     posixSlotServerArgsMatchShellFunction(),

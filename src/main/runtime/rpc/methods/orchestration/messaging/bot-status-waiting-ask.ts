@@ -5,11 +5,11 @@
 import { canonicalTopoSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-topo-session-id'
 import { isTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address'
 import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../../../shared/agent-session/identity/topo-session-address-prefix'
-import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../../../shared/bots/bot-item-note-runs'
-import { isOpenBotItemStatus } from '../../../../../../shared/bots/bot-items'
-import { BOT_ASK_WAIT_HOURS } from '../../../../../../shared/bots/bot-request-card'
-import type { BotItemsRemote } from '../../../../../bots/bot-items-ops'
-import type { BotItemRecord } from '../../../../../bots/bot-items-schema'
+import { BOT_ITEM_MAIL_ID_PREFIX } from '../../../../../../shared/bots/items/bot-item-note-runs'
+import { isOpenBotItemStatus } from '../../../../../../shared/bots/items/bot-items'
+import { BOT_ASK_WAIT_HOURS } from '../../../../../../shared/bots/requests/bot-request-card'
+import type { BotItemsRemote } from '../../../../../bots/items/bot-items-ops'
+import type { BotItemRecord } from '../../../../../bots/items/bot-items-schema'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 
@@ -34,7 +34,7 @@ export function sessionMailboxes(db: OrchestrationDb, handles: readonly string[]
   const ids = handles.map((handle) => handle.slice(TOPO_SESSION_ADDRESS_PREFIX.length))
   const runs = ids.flatMap((id) =>
     isTopoSessionId(id)
-      ? db
+      ? db.runs
           .runsBoundToCoordinator({ topoSessionId: id, paneKey: null, terminalHandle: null })
           .map((run) => `run:${run.id}`)
       : []
@@ -188,7 +188,7 @@ export async function assertNoWaitingAsk(
     ? siblingAsks(db, asker.id, asker.sessionId, sessionId)
     : recentAsks(db, asker.id, askedBotId, sessionId)
   for (const ask of asks) {
-    if (askFromWorker(ask) && db.getBotRequestOutcome(ask.id) === 'answered') {
+    if (askFromWorker(ask) && db.botRequestOutcomes.getBotRequestOutcome(ask.id) === 'answered') {
       continue
     }
     const uid = askItemUid(ask)

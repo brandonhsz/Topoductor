@@ -1,5 +1,5 @@
 import type { BotWorkerNotice } from '../../bots/bot-worker-notice'
-import type { BotChangeScope } from '../../bots/bot-change-scope'
+import type { BotChangeScope } from '../../bots/core/bot-change-scope'
 import type { NotificationAttentionAcknowledgement } from '../../notifications/notification-settings-types'
 import type { CreateWorktreeResult } from '../../worktree/create-types'
 import type {

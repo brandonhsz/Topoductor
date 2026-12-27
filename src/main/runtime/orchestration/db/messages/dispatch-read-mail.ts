@@ -122,7 +122,7 @@ export function coordinatorRecipients(
   add(latestFrom)
   if (dispatch.creator_dispatch_id) {
     add(`dispatch:${dispatch.creator_dispatch_id}`)
-    const creator = db.getDispatchContextById(dispatch.creator_dispatch_id)
+    const creator = db.dispatches.getDispatchContextById(dispatch.creator_dispatch_id)
     add(creator?.assignee_handle)
     add(
       creator?.assignee_topo_session_id &&
@@ -133,7 +133,7 @@ export function coordinatorRecipients(
   add(
     dispatch.creator_topo_session_id && formatTopoSessionAddress(dispatch.creator_topo_session_id)
   )
-  const run = db.getRun(dispatch.run_id)
+  const run = db.runs.getRun(dispatch.run_id)
   add(run?.coordinator_handle)
   const coordinatorSession = run ? currentRunCoordinatorTopoSessionId(run) : null
   add(coordinatorSession && formatTopoSessionAddress(coordinatorSession))
@@ -174,7 +174,7 @@ export function coordinatorReach(
     })
   )
   const reachesRun = (runId: string): boolean => {
-    const run = db.getRun(runId)
+    const run = db.runs.getRun(runId)
     if (!run) {
       return false
     }

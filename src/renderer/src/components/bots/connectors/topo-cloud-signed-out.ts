@@ -2,7 +2,7 @@
 import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useBotHostConnectorStatus } from '@/lib/bot-catalog'
-import { topoCloudNeedsSignIn } from '../../../../../shared/bots/host-topo-sign-in'
+import { topoCloudNeedsSignIn } from '../../../../../shared/bots/hosts/host-topo-sign-in'
 import type { TopoProfileAuthStatus } from '../../../../../shared/topo-profiles/topo-profiles'
 import {
   LOCAL_EXECUTION_HOST_ID,

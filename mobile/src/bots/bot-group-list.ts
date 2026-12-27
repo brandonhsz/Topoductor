@@ -1,4 +1,4 @@
-import type { BotGroup } from '../../../src/shared/bots/bot-group'
+import type { BotGroup } from '../../../src/shared/bots/groups/bot-group'
 
 /** The saved record in the list; it carries no listing fields, so the listed preview and place stay,
  *  and a newer revision the change event already listed wins. */

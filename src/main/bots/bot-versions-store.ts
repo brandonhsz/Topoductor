@@ -11,7 +11,7 @@ import {
 } from '../../shared/bots/bot-versions'
 import { redactSecretLike } from '../../shared/crash-reporting/crash-report-redaction'
 import { getProfileUserDataPath } from '../topo-profiles/profile-storage-paths'
-import { botMemoryHistoryFiles, type BotMemoryHistoryIo } from './bot-memory-history'
+import { botMemoryHistoryFiles, type BotMemoryHistoryIo } from './soul-memory/bot-memory-history'
 
 export type BotVersionsIo = Pick<BotMemoryHistoryIo, 'read' | 'write'>
 

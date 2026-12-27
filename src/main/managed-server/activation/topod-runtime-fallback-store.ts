@@ -1,7 +1,7 @@
 /** The host's own memory of which runtime its server may use, so every client and supervisor agrees. */
 import {
   emptyTopodRuntimeFallbackState,
-  mayRunTopodOnBun,
+  mayMoveTopodToBun,
   TOPOD_RUNTIME_FALLBACK_FILENAME,
   topodRuntimePairOf,
   topodSlotToRun,
@@ -79,11 +79,19 @@ export async function recordTopodRuntimePair(
   const record = await readTopodActivationRecordStrict(target)
   const state = await readTopodRuntimeFallbackState(target)
   // Read again here: another desktop may have seen this Bun fail while the slots were uploading.
-  if (!state || !mayRunTopodOnBun(state, pair.bunRuntime)) {
+  if (!state || !mayMoveTopodToBun(state, pair)) {
     return false
   }
   await writeState(target, withTopodRuntimePair(state, pair, [record.active, record.previous]))
   return true
+}
+
+/** Under the activation fence, before a desktop with Bun off moves the host to Node. */
+export async function noteTopodLeavesBun(target: FallbackTarget, bun: string): Promise<void> {
+  const state = await readTopodRuntimeFallbackState(target)
+  if (state && state.left !== bun) {
+    await writeState(target, { ...state, left: bun })
+  }
 }
 
 /** Returns the state to act on even when it could not be saved: a full disk must not keep a broken build. */
@@ -126,15 +134,22 @@ export async function moveTopodRecordToNode(
   return moved
 }
 
-/** Node slots the record cannot name, but its Bun slots need at once when they fail. Null keeps every slot. */
+/**
+ * Slots the record cannot name: the Node partner a failing Bun server needs at once, and the Bun server
+ * installed beside the serving Node one, which would otherwise be uploaded again. Null keeps every slot.
+ */
 export async function topodRuntimePartnerPins(
   target: FallbackTarget,
   record: Pick<TopodActivationRecord, 'active' | 'previous'>
 ): Promise<string[] | null> {
   const state = await readTopodRuntimeFallbackState(target)
   return (
-    state?.pairs
-      .filter(({ bun }) => bun === record.active || bun === record.previous)
-      .map(({ node }) => node) ?? null
+    state?.pairs.flatMap((pair) =>
+      pair.bun === record.active || pair.bun === record.previous
+        ? [pair.node]
+        : pair.node === record.active && mayMoveTopodToBun(state, pair)
+          ? [pair.bun]
+          : []
+    ) ?? null
   )
 }

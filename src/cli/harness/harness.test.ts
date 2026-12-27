@@ -65,7 +65,7 @@ function capture(client: RuntimeClient): Promise<void> {
 }
 
 function printedJson(log: ReturnType<typeof vi.spyOn>): unknown[] {
-  return log.mock.calls.map((args) => JSON.parse(String(args[0])))
+  return log.mock.calls.map((args: unknown[]) => JSON.parse(String(args[0])))
 }
 
 describe('harness capture', () => {

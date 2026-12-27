@@ -136,7 +136,7 @@ export async function convertSshTargetToManagedTopod(
   if (committed.phase !== 'destination-committed' && committed.phase !== 'source-retired') {
     throw new Error(`topod_migration_commit_not_proven:${committed.phase}`)
   }
-  let automationsLeftDisabled = 0
+  let automationsLeftDisabled: string[] = []
   if (committed.phase === 'destination-committed') {
     await retainTopodMigrationSource(userDataPath, committed.migrationId, store, args.now)
     if (args.serverAutomationEnablerFor) {
@@ -146,7 +146,7 @@ export async function convertSshTargetToManagedTopod(
         args.serverAutomationEnablerFor(marked)
       ).catch((error: unknown) => {
         console.warn('[ssh] Could not re-enable moved automations:', error)
-        return 0
+        return []
       })
     }
   }
@@ -156,7 +156,7 @@ export async function convertSshTargetToManagedTopod(
     environment: redactRuntimeEnvironment(marked),
     migrationId: committed.migrationId,
     ...(linkedProjects.length > 0 ? { linkedProjects } : {}),
-    ...(automationsLeftDisabled > 0 ? { automationsLeftDisabled } : {})
+    ...(automationsLeftDisabled.length > 0 ? { automationsLeftDisabled } : {})
   }
 }
 

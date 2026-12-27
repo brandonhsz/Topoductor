@@ -5,7 +5,7 @@ import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { Bot } from '../../shared/bot-types'
 import { BotToolServerSchema, type BotToolServer } from '../../shared/bot-tools'
 import type { Automation } from '../../shared/automations/automation-definition'
-import { botToolsPath } from './bot-tools-path'
+import { botToolsPath } from './tools/bot-tools-path'
 import {
   BOT_VERSION_PARTS,
   type BotVersion,
@@ -14,7 +14,7 @@ import {
   BotVersionAutomationSchema,
   type BotVersionPart
 } from '../../shared/bots/bot-versions'
-import { botHomeFolder, type BotHomeFilesystem } from './bot-home'
+import { botHomeFolder, type BotHomeFilesystem } from './workspaces/bot-home'
 import type { BotVersionsStore } from './bot-versions-store'
 
 type AutomationFields = Omit<BotVersionAutomation, 'id'>

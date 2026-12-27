@@ -29,10 +29,11 @@ import { installLocalThreadMute } from '../local-connectors/admission'
 import { installTelegramHost } from '../telegram/telegram-host-install'
 import { installLarkHost } from '../lark/lark-host-install'
 import { localLinkThreadMute } from './connector-thread-mute-saves'
-import { splitBotsByOlderBuildSupport } from '../../shared/bots/bot-older-build-support'
+import { splitBotsByOlderBuildSupport } from '../../shared/bots/sharing/bot-older-build-support'
 import { createPhoneAccountAccess } from '../phone-account-access/phone-account-access-install'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/topo-profiles/topo-cloud-team-policy'
 import { onTeamFeatureBlockChanged } from '../topo-profiles/cloud-auth/active-team-capabilities'
+import { onTopoCloudSessionInvalidated } from '../topo-profiles/cloud-session/profile-cloud-session-invalidation'
 
 const LINEAR_LOGIN_REFRESH_DELAY_MS = 30_000
 
@@ -151,6 +152,8 @@ export function installConnectorHost({
       () => composio.stop(),
       // A sign-in or sign-out writes an account; Google on, its accounts or a share is a bot write.
       onGoogleAccountWritten(() => void google.refresh()),
+      // A revoked sign-in runs no account hook, so clients would keep showing this host signed in.
+      onTopoCloudSessionInvalidated(() => runtime.notifyConnectorStatusChanged()),
       onTeamFeatureBlockChanged(TOPO_CLOUD_TEAM_POLICY_FLAGS.bots, () => {
         connector.helloInputsChanged()
         runtime.notifyBotsChanged({ kinds: ['settings', 'bot'] })

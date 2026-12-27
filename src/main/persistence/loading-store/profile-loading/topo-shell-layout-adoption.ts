@@ -36,7 +36,7 @@ export function adoptAppRailLayout(
 export function adoptAppRailLayoutOnLoad(
   state: PersistedState,
   savedProfile: unknown,
-  runtime: { loadNeedsSave: boolean }
+  runtime: { load: { requestSave(): void } }
 ): PersistedState {
   if (!isRecord(savedProfile) || isTelemetryOnlyProfile(savedProfile)) {
     return state
@@ -48,6 +48,6 @@ export function adoptAppRailLayoutOnLoad(
   if (!adopted) {
     return state
   }
-  runtime.loadNeedsSave = true
+  runtime.load.requestSave()
   return adopted
 }

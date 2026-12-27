@@ -8,6 +8,7 @@ import {
   snapshotWindowsProcessTree,
   terminateWindowsProcessTreeMembers
 } from '../../windows/windows-process-tree-identity'
+import { createSystemSshEnv } from './system-ssh-env'
 
 /** One ssh process tree's askpass credentials, from its spawn to its exit. */
 export type SystemSshLogin = {
@@ -35,7 +36,7 @@ export function beginSystemSshLogin(
 ): SystemSshLogin {
   const login = loginsByConnectionEnv.get(connectionEnv)?.(killCancelled)
   return {
-    env: { ...process.env, ...connectionEnv, ...login?.env },
+    env: { ...createSystemSshEnv(), ...connectionEnv, ...login?.env },
     finish: (code) => login?.finish(code)
   }
 }
@@ -59,7 +60,7 @@ export function spawnSystemSshProcess(
   connectionEnv?: NodeJS.ProcessEnv
 ): ChildProcess {
   if (!connectionEnv) {
-    return spawnProcess({ program: sshPath, args, stdio: 'pipe' })
+    return spawnProcess({ program: sshPath, args, stdio: 'pipe', env: createSystemSshEnv() })
   }
   let proc: ChildProcess | null = null
   // A cancelled ssh would go on to send empty passwords.

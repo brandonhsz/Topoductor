@@ -39,13 +39,29 @@ export const TOPOD_WINDOWS_PROCESS_FILENAME = '.topod-process.json'
 /** ESRCH text: bash, dash and BusyBox print "No such process"; zsh and ksh print it lowercase (#34149). */
 export const POSIX_NO_SUCH_PROCESS_CASE = '*[Nn]"o such process"*'
 
+/** Export `LC_ALL=C` in a subshell so older bash updates its `kill` builtin locale (#79201). */
+export function posixKillZeroErrorCapture(pidExpr: string): string {
+  return `$(export LC_ALL=C; kill -0 ${pidExpr} 2>&1)`
+}
+
+/** 0 live same-UID, 1 proven absent/zombie, 2 EPERM/unverifiable (foreign UID). */
+export function posixPidStateShellFunction(): string {
+  return (
+    `topod_pid_state() { topod_pe=${posixKillZeroErrorCapture('"$1"')} || { ` +
+    `case "$topod_pe" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; *) return 2;; esac; }; ` +
+    'topod_st=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$topod_st" ] || ' +
+    'topod_st=$(cat "/proc/$1/stat" 2>/dev/null) && topod_st=${topod_st##*") "}; ' +
+    'case "$topod_st" in Z*) return 1;; esac; return 0; };'
+  )
+}
+
 /** kill -0 includes zombies; ps excludes them, while missing evidence conservatively retains the process. */
 export function posixProcessAliveShellFunction(
   options: { refuseUnverifiable?: boolean } = {}
 ): string {
   // Destructive lifecycle steps need explicit absence; permission failures cannot prove exit.
   const probe = options.refuseUnverifiable
-    ? 'probe_error=$(LC_ALL=C kill -0 "$1" 2>&1) || { ' +
+    ? `probe_error=${posixKillZeroErrorCapture('"$1"')} || { ` +
       `case "$probe_error" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; ` +
       '*) echo UNKNOWN; exit 0;; esac; }; '
     : 'kill -0 "$1" 2>/dev/null || return 1; '

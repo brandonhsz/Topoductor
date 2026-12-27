@@ -32,6 +32,7 @@ export const HARNESS_RUN_METHODS = [
     name: 'harness.runs.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: HarnessRunsListParams,
     handler: (): Promise<HarnessRunSummary[]> => requireService().list()
   }),
@@ -39,6 +40,7 @@ export const HARNESS_RUN_METHODS = [
     name: 'harness.runs.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: HarnessRunParams,
     handler: (params): Promise<HarnessRun> => requireRun(requireService(), params.runId)
   }),
@@ -46,6 +48,7 @@ export const HARNESS_RUN_METHODS = [
     name: 'harness.runs.answer',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: HarnessRunAnswerParams,
     handler: async (params): Promise<HarnessRun> => {
       const service = requireService()
@@ -66,6 +69,7 @@ export const HARNESS_RUN_METHODS = [
     name: 'harness.runs.stop',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: HarnessRunParams,
     handler: async (params): Promise<{ stopped: string }> => {
       const service = requireService()

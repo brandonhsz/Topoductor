@@ -17,10 +17,7 @@ import {
 import { isSmartWorkspaceSourceQueryWithinLimit } from './smart-workspace-source-query'
 import { shouldHoldSourceResultsForQuery } from './smart-workspace-source-result-hold'
 
-export {
-  SMART_WORKSPACE_SOURCE_QUERY_MAX_BYTES,
-  isSmartWorkspaceSourceQueryWithinLimit
-} from './smart-workspace-source-query'
+export { isSmartWorkspaceSourceQueryWithinLimit } from './smart-workspace-source-query'
 export {
   getVisibleHeldProviderResults,
   shouldHoldSourceResultsForQuery

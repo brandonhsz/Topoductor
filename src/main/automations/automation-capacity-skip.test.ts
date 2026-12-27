@@ -82,9 +82,17 @@ async function seedBusyAutomation(maxParallelRuns: number | null): Promise<{
   })
   const automation = store.updateAutomation(created.id, { maxParallelRuns })
   // Why: main spreads scheduled occurrences, so a test that ticks at an exact time needs no jitter.
-  vi.spyOn(store, 'getAutomationScheduleSpreadMs').mockReturnValue(0)
-  const earlier = store.createAutomationRun(automation, Date.now() - 60_000, 'manual')
-  store.updateAutomationRun({ runId: earlier.id, status: 'completed', workspaceId: RUN_WORKSPACE })
+  vi.spyOn(store.parts.automations, 'getAutomationScheduleSpreadMs').mockReturnValue(0)
+  const earlier = store.parts.automations.createAutomationRun(
+    automation,
+    Date.now() - 60_000,
+    'manual'
+  )
+  store.parts.automations.updateAutomationRun({
+    runId: earlier.id,
+    status: 'completed',
+    workspaceId: RUN_WORKSPACE
+  })
   return { store, automation }
 }
 

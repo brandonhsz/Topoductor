@@ -10,6 +10,7 @@ import { GeneralPane } from '../general/GeneralPane'
 import { IntegrationsHostBadge, IntegrationsPane } from '../integrations/IntegrationsPane'
 import { MobileSettingsPane } from '../mobile/MobileSettingsPane'
 import { TopoAccountSettingsPane } from '../accounts/topo/TopoAccountSettingsPane'
+import { TopoAccountOptionalBadge } from '../accounts/topo/TopoAccountOptionalBadge'
 import { ServerTopoAccountPane } from '../accounts/topo/ServerTopoAccountPane'
 import { SettingsHostScopeUnavailableNotice } from '../host-scope/SettingsHostScopePicker'
 import { SettingsSetupGuidePane } from '../setup-guide/SettingsSetupGuidePane'
@@ -23,7 +24,6 @@ import {
   type SettingsRenderContext
 } from './settings-render-context'
 import { isNestedSettingsSection } from '../navigation/settings-pages'
-import { SettingsGroup } from '../section-layout/SettingsGroup'
 import { WorkspaceCleanupSettingsPane } from '../workspace-cleanup/WorkspaceCleanupSettingsPane'
 import { runtimeTargetEnvironmentId } from '@/runtime/rpc/targets/runtime-client-target'
 
@@ -37,6 +37,7 @@ export function renderTopoAccountSettingsSection(
     <SettingsSection
       id="topo-account"
       title={t('auto.components.settings.topoAccount.title', 'Topo Account')}
+      badgeAccessory={serverName === null ? <TopoAccountOptionalBadge /> : null}
       description={
         serverName === null
           ? t(
@@ -53,14 +54,10 @@ export function renderTopoAccountSettingsSection(
     >
       {!view.isSectionMounted('topo-account') ? null : !model.settingsHostScope.available ? (
         <SettingsHostScopeUnavailableNotice />
+      ) : model.settingsHostScope.target.kind === 'environment' ? (
+        <ServerTopoAccountPane environmentId={model.settingsHostScope.target.environmentId} />
       ) : (
-        <SettingsGroup bodyClassName="py-4">
-          {model.settingsHostScope.target.kind === 'environment' ? (
-            <ServerTopoAccountPane environmentId={model.settingsHostScope.target.environmentId} />
-          ) : (
-            <TopoAccountSettingsPane />
-          )}
-        </SettingsGroup>
+        <TopoAccountSettingsPane />
       )}
     </SettingsSection>
   ) : null
@@ -183,7 +180,7 @@ export function renderMobileSettingsSection(
     <SettingsSection
       id="mobile"
       title={t('auto.components.settings.Settings.c40dadaac8', 'Mobile')}
-      badge="Beta"
+      badge={t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')}
       description={
         serverName === null
           ? t(
@@ -236,7 +233,7 @@ export function renderArtifactsSettingsSection(
     <SettingsSection
       id="artifacts"
       title={t('auto.components.settings.artifacts.title', 'Artifacts')}
-      badge="Beta"
+      badge={t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')}
       description={t(
         'auto.components.settings.artifacts.description',
         'Share HTML and Markdown files with your team and manage their public links.'
@@ -266,7 +263,7 @@ export function renderShareSkillsSettingsSection(
     <SettingsSection
       id="share-skills"
       title={t('auto.components.settings.shareSkills.ca754fefa1', 'Share skills')}
-      badge="Beta"
+      badge={t('auto.hooks.useSettingsNavigationMetadata.40d80bad8a', 'Beta')}
       description={t(
         'auto.components.settings.shareSkills.description',
         'Share your skills with an unlisted link. Anyone who has it can install them.'

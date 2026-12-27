@@ -64,6 +64,7 @@ import type {
   WslDriveLegacyGitSetting,
   WslRuntimeRetiredNoticeSetting
 } from '../remote-runtime/wsl-hosts/wsl-hosts-setting'
+import type { WslMoveKeptEditsSetting } from '../wsl-move/wsl-move-kept-edit'
 import type { TopoMcpServerGlobalSettings } from '../mcp/topo-mcp-server-types'
 import type { FanControlGlobalSettings } from '../fan-control-contract'
 import type { WslDriveRuntimeAskSetting } from '../wsl-move/wsl-drive-runtime-ask'
@@ -165,9 +166,12 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     experimentalMacTerminalHostIdentity?: boolean
     /** Experimental: bots post Slack question cards for qualifying Needs you items. Host-owned; default off. */
     experimentalSlackQuestionCards?: boolean
+    /** Experimental: combine pack files in shallow clones too. Host-owned; default off. */
+    experimentalShallowCloneRepack?: boolean
   } & WslDriveRuntimeAskSetting &
   WslBridgeRemovalNoticeSetting &
-  WslRuntimeRetiredNoticeSetting & {
+  WslRuntimeRetiredNoticeSetting &
+  WslMoveKeptEditsSetting & {
     /** On by default: compact a long idle Claude chat before its prompt cache expires. */
     nativeChatIdleCompaction?: boolean
     /** Off by default: prepare context summaries while an agent works where supported. */

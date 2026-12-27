@@ -39,6 +39,7 @@ export type TopoJournalDiscoverRequest = {
   kind: 'topoJournalDiscover'
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
 }
 
 export type TopoJournalParseRequest = {
@@ -49,6 +50,7 @@ export type TopoJournalParseRequest = {
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
 }
 
 export type TopoJournalCaptureRequest = {
@@ -58,13 +60,21 @@ export type TopoJournalCaptureRequest = {
   topoSessionId: string
   platform: NodeJS.Platform
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   resume?: TopoJournalCaptureResume
+}
+
+export type TopoJournalHoldsChatsRequest = {
+  id: number
+  kind: 'topoJournalHoldsChats'
+  dbPath: string
 }
 
 export type TopoJournalSqliteRequest =
   | TopoJournalDiscoverRequest
   | TopoJournalParseRequest
   | TopoJournalCaptureRequest
+  | TopoJournalHoldsChatsRequest
 
 export type TopoJournalSqliteResponse =
   | {
@@ -88,6 +98,13 @@ export type TopoJournalSqliteResponse =
       value: TopoJournalCaptureValue
       maxSnapshotMs?: number
     }
+  | {
+      id: number
+      ok: true
+      kind: 'topoJournalHoldsChats'
+      value: boolean
+      maxSnapshotMs?: number
+    }
   | { id: number; ok: false; error: string; maxSnapshotMs?: number }
 
 export function isTopoJournalSqliteRequest(request: {
@@ -96,7 +113,8 @@ export function isTopoJournalSqliteRequest(request: {
   return (
     request.kind === 'topoJournalDiscover' ||
     request.kind === 'topoJournalParse' ||
-    request.kind === 'topoJournalCapture'
+    request.kind === 'topoJournalCapture' ||
+    request.kind === 'topoJournalHoldsChats'
   )
 }
 
@@ -104,7 +122,8 @@ export function resolveTopoJournalRecordCwd(
   launchDirectory: string | null,
   workspaceId: string | null,
   workspaceKind: string | null,
-  folderWorkspacePathsById?: Readonly<Record<string, string>>
+  folderWorkspacePathsById?: Readonly<Record<string, string>>,
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
 ): string | null {
   if (launchDirectory) {
     return launchDirectory
@@ -115,5 +134,9 @@ export function resolveTopoJournalRecordCwd(
   if (workspaceKind === 'folder') {
     return extractString(folderWorkspacePathsById?.[workspaceId])
   }
-  return splitWorktreeIdForFilesystem(workspaceId)?.worktreePath ?? null
+  return (
+    extractString(taskFolderRootsByWorkspaceId?.[workspaceId]) ??
+    splitWorktreeIdForFilesystem(workspaceId)?.worktreePath ??
+    null
+  )
 }

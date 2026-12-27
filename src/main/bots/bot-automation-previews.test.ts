@@ -4,7 +4,7 @@ import {
   automationPreviewPrompt,
   withAutomationPreview
 } from './bot-automation-previews'
-import { BotLookAroundStore } from './bot-look-around-store'
+import { BotLookAroundStore } from './look-around/bot-look-around-store'
 
 function memoryStore(): { store: BotLookAroundStore; saved: () => string | null } {
   let text: string | null = null

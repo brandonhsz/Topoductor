@@ -1,4 +1,4 @@
-import type { useBotSidebarList } from './use-bot-sidebar-list'
+import type { useBotSidebarList } from './sidebar/use-bot-sidebar-list'
 
 type DraggableList = Pick<ReturnType<typeof useBotSidebarList>, 'grouped'>
 

@@ -22,7 +22,7 @@ import {
 import {
   runTopoWorktreeMutation,
   WORKTREE_REMOVE_MUTATION_MAX_HOLD_MS
-} from '../../../ipc/worktrees/listing/topo-worktree-mutation-echo'
+} from '../../../workspaces/catalog/topo-worktree-mutation-echo'
 import {
   formatWorktreeRemovalError,
   isOrphanedWorktreeError

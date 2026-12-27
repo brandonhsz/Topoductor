@@ -22,6 +22,7 @@ import {
   nativeSearchableCoverage
 } from './session-scanner-topo-journal-coverage'
 import { discoverTopoJournalRowsViaWorker } from './session-scanner-topo-journal-worker'
+import { archivedClaudeJournalSessions } from '../claude/session-scanner-claude-archive'
 
 // Embedded ACP sessions for these providers do not write searchable external transcript files.
 const JOURNAL_PRIMARY_AGENTS = new Set<AiVaultAgent>(['devin', 'cursor'])
@@ -73,6 +74,7 @@ export async function prepareTopoJournalDiscovery(
   const rows = await discoverTopoJournalRowsViaWorker({
     dbPath,
     folderWorkspacePathsById: options.folderWorkspacePathsById,
+    taskFolderRootsByWorkspaceId: options.taskFolderRootsByWorkspaceId,
     issues: dbIssues,
     signal: options.signal
   })
@@ -87,7 +89,8 @@ export async function topoJournalDiscoveries(
   nativeDiscoveries: readonly SessionFileDiscovery[],
   // Files an Unlimited scan streamed out of discovery instead of listing.
   streamedPaths?: ReadonlyMap<AiVaultAgent, readonly string[]>,
-  prepared?: PreparedTopoJournalDiscovery | null
+  prepared?: PreparedTopoJournalDiscovery | null,
+  excludeArchivedClaude?: boolean
 ): Promise<SessionFileDiscovery[]> {
   const resolved = prepared === undefined ? await prepareTopoJournalDiscovery(options) : prepared
   if (!resolved) {
@@ -119,7 +122,7 @@ export async function topoJournalDiscoveries(
   const antigravityConversationIdSets = nativeDiscoveries.flatMap((discovery) =>
     discovery.antigravityConversationIds ? [discovery.antigravityConversationIds] : []
   )
-  const rows = rawRows.filter((row) => {
+  const uncoveredRows = rawRows.filter((row) => {
     const matchesScope = inScope ? inScope(row.cwd, dbPath) : false
     if (scopeOnly && !matchesScope) {
       return false
@@ -139,6 +142,10 @@ export async function topoJournalDiscoveries(
       nativePathsCoverSession(indexByAgent.get(agent), row.nativeId)
     )
   })
+
+  const rows = excludeArchivedClaude
+    ? await withoutArchivedClaudeRows(uncoveredRows, nativeDiscoveries, options.signal)
+    : uncoveredRows
 
   const byAgent = new Map<AiVaultAgent, TopoJournalDiscoveryRow[]>()
   for (const row of rows) {
@@ -176,4 +183,23 @@ export async function topoJournalDiscoveries(
     discoveries.push({ agent: 'devin', rootDir, topoJournal: true, sqliteContainer, files: [] })
   }
   return discoveries
+}
+
+/** The native walk already named every archived session; a scope-only scan, which walks none, checks each row's own buckets. */
+async function withoutArchivedClaudeRows(
+  rows: TopoJournalDiscoveryRow[],
+  nativeDiscoveries: readonly SessionFileDiscovery[],
+  signal?: AbortSignal
+): Promise<TopoJournalDiscoveryRow[]> {
+  const claude = nativeDiscoveries.filter(({ agent }) => agent === 'claude')
+  const archived =
+    claude.find(({ archivedSessionIds }) => archivedSessionIds)?.archivedSessionIds ??
+    (await archivedClaudeJournalSessions(
+      rows.filter(({ agent }) => agent === 'claude'),
+      claude.map(({ rootDir }) => rootDir),
+      signal
+    ))
+  return rows.filter(
+    ({ agent, nativeId }) => agent !== 'claude' || nativeId === null || !archived.has(nativeId)
+  )
 }

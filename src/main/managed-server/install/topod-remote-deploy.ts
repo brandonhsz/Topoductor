@@ -2,6 +2,7 @@
 import { logTopodActivationOutcome } from '../activation/topod-activation-outcome-log'
 import { join } from 'node:path'
 import type { TopodHostTransport } from './topod-host-transport'
+import type { PackedSlotSource } from './topod-packed-slot-upload'
 import type { TopodUpdateForce } from '../activation/topod-update-plan'
 import { TOPOD_INSTALL_MODEL } from './remote-install-model'
 import { computeRemoteInstallDir, readLocalFullVersion } from './remote-versioned-install'
@@ -28,6 +29,7 @@ import {
   withTopodActivationLock
 } from '../activation/topod-activation-lock'
 import { activateInstalledTopod } from '../activation/topod-installed-activation'
+import type { TopodLaunchBlockedError } from '../activation/topod-launch-blocked'
 import { topodActivationFenceRefusal } from '../activation/topod-activation-fence-hold'
 
 export type TopodDeployOptions = {
@@ -36,6 +38,7 @@ export type TopodDeployOptions = {
   remoteHome: string
   /** An already assembled bundle; otherwise materialize the packaged template for this host. */
   localTopodDir?: string
+  packed?: PackedSlotSource
   /** The bundle's runtime target; read from `localTopodDir` or probed when absent. */
   target?: NodeRuntimeTarget
   /** Where the pinned runtime archive is cached; defaults beside the topod artifact cache. */
@@ -85,6 +88,8 @@ export type TopodDeployResult =
       reason: string
       /** The candidate's own preflight or launch check failed; a deferral never sets this. */
       startCheckFailed?: true
+      /** The slot guard refused a first server's launch, so nothing runs. */
+      launchBlocked?: TopodLaunchBlockedError
       /** This deploy uploaded the slot rather than finding it already installed. */
       freshlyInstalled?: true
       /** Full force may pass this uncounted-census deferral once the candidate proves no daemon. */
@@ -115,7 +120,7 @@ export async function deployTopod(
     localTopodDir:
       input.localTopodDir ?? (await materializeTopodArtifact(target, { signal: input.signal }))
   }
-  const fullVersion = readLocalFullVersion(options.localTopodDir)
+  const fullVersion = await readLocalFullVersion(options.localTopodDir)
   const remoteDir = computeRemoteInstallDir(TOPOD_INSTALL_MODEL, options.remoteHome, fullVersion)
   const held = async (): Promise<TopodDeployResult> => {
     const { cleared, ...refusal } = await topodActivationFenceRefusal(options, 'update')

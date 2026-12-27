@@ -21,6 +21,9 @@ export type TopodMigrationSourceKind =
 
 export const TOPOD_MIGRATION_SOURCE_KIND_UNKNOWN = 'topod_migration_source_kind_unknown'
 
+/** A host that cannot prove it serves the manifest's own distro refuses to stage it. */
+export const TOPOD_MIGRATION_SOURCE_NOT_THIS_HOST = 'topod_migration_source_not_this_host'
+
 /** A manifest source as it travels: this build may not know every field a newer peer signed. */
 export type TopodMigrationWireSource = Readonly<Record<string, unknown>>
 

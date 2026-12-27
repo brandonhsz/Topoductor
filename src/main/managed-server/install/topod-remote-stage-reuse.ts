@@ -11,6 +11,7 @@ import {
   markAbandonedInstallLock
 } from '../activation/topod-abandoned-install-locks'
 import type { TopodHostTransport } from './topod-host-transport'
+import type { PackedSlotSource } from './topod-packed-slot-upload'
 import { cachedTopodSlotInstalled } from './topod-remote-install-cached-probe'
 import { sweepReusedLocalInstall, type TopodLocalInstallOptions } from './topod-install-artifacts'
 import { sweepLockedRemotePosixStagesCommand } from './topod-remote-stage-commands'
@@ -30,6 +31,8 @@ export type InstallTopodBundleOptions = {
   conn: TopodHostTransport
   host: RemoteHostPlatform
   localTopodDir: string
+  /** Sends the slot packed instead of uploading the files of `localTopodDir`. */
+  packed?: PackedSlotSource
   target: NodeRuntimeTarget
   /** Lazily acquire verified runtime bytes only if the host needs them. */
   nodeRuntimeArchive: () => Promise<string>

@@ -36,7 +36,7 @@ import {
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
 import { typedByOf } from '../../../runtime/rpc/callers/rpc-caller-typed-by'
-import { botMessageTypist } from '../../../bots/bot-typed-in-topo'
+import { botMessageTypist } from '../../../bots/turns/bot-typed-in-topo'
 import { withTeamSharingOn } from '../../../bots/team-share/team-sharing-switch.test-fixture'
 
 withTeamSharingOn()

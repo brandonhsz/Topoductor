@@ -2,7 +2,7 @@
 // Soul and memory, Access and Notifications, then Delete. Each group is one list; a page is one row here.
 import { Fragment, type ReactNode } from 'react'
 import { View } from 'react-native'
-import { BOT_ITEM_DEFAULT_STALE_DAYS } from '../../../../src/shared/bots/bot-items'
+import { BOT_ITEM_DEFAULT_STALE_DAYS } from '../../../../src/shared/bots/items/bot-items'
 import { botNotificationOn } from '../../../../src/shared/bots/bot-worker-notice'
 import {
   BOT_ITEMS_STALE_CHOICES,
@@ -10,7 +10,7 @@ import {
   type BotNotifications
 } from '../../../../src/shared/bot-types'
 import { mobilePermissionModeCopy } from './mobile-permission-mode-copy'
-import { botStartingPermission } from '../../../../src/shared/bots/bot-access-reach'
+import { botStartingPermission } from '../../../../src/shared/bots/access/bot-access-reach'
 import { ListRow } from '../../components/list/ListGroup'
 import {
   ChoiceRows,

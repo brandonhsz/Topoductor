@@ -2,6 +2,10 @@ import { randomUUID } from 'node:crypto'
 import { isDeepStrictEqual } from 'node:util'
 import { onceRunAllowsRetryRow } from '../../../shared/automation-once'
 import {
+  allowsStartRetry,
+  isRetryableStartFailure
+} from '../../../shared/automations/scheduling/automation-start-retry'
+import {
   AUTOMATION_RUN_CANCELLED_ERROR,
   isFinalAutomationRunStatus,
   runStartFailureFlags,
@@ -108,6 +112,15 @@ export function createAutomationRun(
     sourceRunId: rerunOf.id,
     originalRunId: rerunOf.rerun?.originalRunId ?? rerunOf.id
   }
+  const retriesStart =
+    trigger === 'scheduled' &&
+    (operations.state.automationRuns ?? []).some(
+      (run) =>
+        run.automationId === automation.id &&
+        run.trigger === 'scheduled' &&
+        run.scheduledFor === scheduledFor &&
+        isRetryableStartFailure(run)
+    )
   const existing = (operations.state.automationRuns ?? []).find(
     (run) =>
       run.automationId === automation.id &&
@@ -115,7 +128,7 @@ export function createAutomationRun(
       (rerun
         ? run.rerun?.originalRunId === rerun.originalRunId &&
           !isFinalAutomationRunStatus(run.status)
-        : !(automation.once && onceRunAllowsRetryRow(run)) &&
+        : !(automation.once ? onceRunAllowsRetryRow(run) : retriesStart && allowsStartRetry(run)) &&
           (trigger === 'event'
             ? event !== undefined && runHasEvent(run, event.key)
             : run.scheduledFor === scheduledFor))
@@ -222,14 +235,13 @@ export function updateAutomationRun(
   if ('ignored' in guarded) {
     return guarded.ignored
   }
-  const { previous } = guarded
   const now = Date.now()
   const {
     errorCode: _code,
     errorParams: _params,
     providerDetail: _detail,
     ...current
-  } = withoutInputWait(previous)
+  } = withoutInputWait(guarded.previous)
   const workspaceId = result.workspaceId ?? current.workspaceId
   const workspaceDisplayName = Object.hasOwn(result, 'workspaceDisplayName')
     ? cm.normalizeAutomationRunWorkspaceDisplayName(result.workspaceDisplayName ?? null)
@@ -269,7 +281,7 @@ export function updateAutomationRun(
         : (result.error ?? null),
     ...resultErrorCodeFields(result, guarded.previous),
     startedAt: current.startedAt ?? now,
-    ...automationRunProgressFields(previous, result, now),
+    ...automationRunProgressFields(guarded.previous, result, now),
     ...(result.handledInTurn ? { handledInTurn: true as const } : {}),
     ...runStartFailureFlags(result, current),
     // Launch evidence is durable: the first recorded dispatch-start time survives later rewrites.

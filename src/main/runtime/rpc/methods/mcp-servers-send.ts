@@ -35,6 +35,7 @@ export const MCP_SERVER_SEND_METHODS = [
   defineMethod({
     name: 'mcpServers.digests',
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: McpServerDigests,
     handler: (params, context) =>
       onHost(context, async () => ({ servers: await mcpServerDigests(params.nonce) }))
@@ -42,6 +43,7 @@ export const MCP_SERVER_SEND_METHODS = [
   defineMethod({
     name: 'mcpServers.sendable',
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: McpServerSendable,
     handler: (params, context) =>
       onHost(context, async () => {
@@ -52,6 +54,7 @@ export const MCP_SERVER_SEND_METHODS = [
   defineMethod({
     name: 'mcpServers.receive',
     ...notShared('workspace'),
+    callers: { phone: 'refused', teammate: 'refused' },
     params: McpServerReceive,
     handler: (params, context) =>
       onHost(

@@ -1,3 +1,4 @@
+import type { StorePartsPick } from '../../persistence/loading-store/store-parts'
 import { TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/topod-migration/topod-migration-source-kind'
 import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
 import { collectTopodMigrationSourceCatalog } from '../../persistence/migrating-topod-catalog/source/catalog/topod-source-catalog'
@@ -48,7 +49,8 @@ export function sshRelayMigrationCutoverPort(
 export function createSshRelayMigrationSource(
   deps: SshRelayCutoverDeps & {
     store: TopodMigrationPreflightStore &
-      Pick<Store, 'getSshRemotePtyLeases' | 'markSshRemotePtyLease'>
+      Pick<Store, 'getSshRemotePtyLeases'> &
+      StorePartsPick<{ sshLeases: 'markSshRemotePtyLease' }>
     target: SshTarget
     /** Every relay endpoint on the host's account; without it exit can never be proven. */
     censusHost?: CensusHostRelayTerminals | null

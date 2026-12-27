@@ -20,7 +20,10 @@ import {
   collectTopodMigrationSourceDormantState,
   type TopodMigrationSourceDormantInspection
 } from '../dormancy/topod-source-dormant-state'
-import { readTopodMigrationSourceScrollbackChunk } from '../scrollback/topod-source-scrollback-state'
+import {
+  type TopodMigrationScrollbackReading,
+  readTopodMigrationSourceScrollbackChunk
+} from '../scrollback/topod-source-scrollback-state'
 import {
   createTopodMigrationDeltaView,
   type TopodMigrationDeltaView
@@ -36,24 +39,18 @@ import {
 
 type TopodSourceExportRuntime = Pick<
   StoreRuntimeState,
-  'state' | 'terminalScrollbackSnapshotStorage' | 'retainedScrollbackRefsByMigrationId'
+  'state' | 'terminalScrollbackSnapshotStorage' | 'migrationScrollback'
 >
 
-const topodSourceExportContext = Symbol('TopodSourceExportPersistence')
-
 export class TopodSourceExportPersistence {
-  readonly [topodSourceExportContext]: TopodSourceExportRuntime
-
-  constructor(runtime: TopodSourceExportRuntime) {
-    this[topodSourceExportContext] = runtime
-  }
+  constructor(private readonly runtime: TopodSourceExportRuntime) {}
 
   collectTopodMigrationSourceDormantState(
     source: TopodMigrationManifestSource,
     catalog: TopodMigrationCatalogPayload,
     destinationEnvironmentId?: string
   ): TopodMigrationDormantStatePayload {
-    const runtime = this[topodSourceExportContext]
+    const runtime = this.runtime
     return collectTopodMigrationSourceDormantState(
       runtime.state,
       source,
@@ -68,14 +65,14 @@ export class TopodSourceExportPersistence {
     source: TopodMigrationManifestSource,
     catalog: TopodMigrationCatalogPayload,
     destinationEnvironmentId?: string,
-    daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean,
+    scrollback?: TopodMigrationScrollbackReading,
     /** Reads this view of the saved state instead; it must leave the state it is given as it was.
      *  Conflicts in `unfolded` still refuse, since a view that joins rows can hide them. */
     viewOf: (state: PersistedState) => { state: PersistedState; unfolded: PersistedState } = (
       state
     ) => ({ state, unfolded: state })
   ): TopodMigrationSourceDormantInspection {
-    const runtime = this[topodSourceExportContext]
+    const runtime = this.runtime
     const { state: view, unfolded } = viewOf(runtime.state)
     const inspection = collectTopodMigrationSourceDormantState(
       view,
@@ -83,7 +80,7 @@ export class TopodSourceExportPersistence {
       catalog,
       runtime.terminalScrollbackSnapshotStorage,
       destinationEnvironmentId,
-      daemonHistoryLeaf
+      scrollback
     )
     if (view !== unfolded) {
       const saved = inspectTopodSourceWorktreeMetadata(
@@ -100,22 +97,22 @@ export class TopodSourceExportPersistence {
   }
 
   collectTopodMigrationSourceDrafts(manifest: TopodMigrationManifest): TopodMigrationSourceDrafts {
-    return collectTopodMigrationSourceDrafts(this[topodSourceExportContext].state, manifest)
+    return collectTopodMigrationSourceDrafts(this.runtime.state, manifest)
   }
 
   createTopodMigrationDeltaView(moved: TopodMigrationManifest): TopodMigrationDeltaView {
-    return createTopodMigrationDeltaView(this[topodSourceExportContext], moved)
+    return createTopodMigrationDeltaView(this.runtime, moved)
   }
 
   /** Preview "Move anyway" without recording consent. */
   createTopodMigrationLeaveBehindView(targetId: string): TopodMigrationDeltaView {
-    return createTopodMigrationLeaveBehindView(this[topodSourceExportContext], targetId)
+    return createTopodMigrationLeaveBehindView(this.runtime, targetId)
   }
 
   inspectTopodMigrationUntransferredDependencies(
     manifest: TopodMigrationManifest
   ): TopodMigrationSourceDependencyCensus {
-    const runtime = this[topodSourceExportContext]
+    const runtime = this.runtime
     return collectTopodMigrationUntransferredDependencyCensus(
       runtime.state,
       manifest,
@@ -125,7 +122,7 @@ export class TopodSourceExportPersistence {
 
   /** Retain unfinished migrations' snapshots even if their tabs close. */
   syncTopodMigrationScrollbackRetention(pending: readonly TopodMigrationManifest[]): void {
-    syncTopodMigrationScrollbackRetention(this[topodSourceExportContext], pending)
+    syncTopodMigrationScrollbackRetention(this.runtime, pending)
   }
 
   /** Verify snapshot bytes against the signed manifest so changed buffers cannot be transferred. */
@@ -140,13 +137,11 @@ export class TopodSourceExportPersistence {
     if (!descriptor) {
       throw new Error('topod_migration_source_snapshot_unknown')
     }
-    const runtime = this[topodSourceExportContext]
+    const runtime = this.runtime
     return readTopodMigrationSourceScrollbackChunk({
       state: runtime.state,
       descriptor,
-      retained: [...runtime.retainedScrollbackRefsByMigrationId.values()].some((refs) =>
-        refs.has(ref)
-      ),
+      retained: runtime.migrationScrollback.has(ref),
       offset,
       length: TOPOD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
       storage: runtime.terminalScrollbackSnapshotStorage

@@ -12,10 +12,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import {
-  deleteHostAiVaultSession,
-  removeAiVaultSessionPathPermanently
-} from './deletion/host-session-delete'
+import { deleteHostAiVaultSession } from './deletion/host-session-delete'
+import { removeAiVaultSessionPathPermanently } from './deletion/ai-vault-remote-delete-registry'
 import { deleteAiVaultSessionFile, type AiVaultSessionPathRemover } from './deletion/session-delete'
 import {
   validateAiVaultSessionDeleteTarget,

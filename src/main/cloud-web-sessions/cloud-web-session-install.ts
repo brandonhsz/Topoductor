@@ -33,10 +33,7 @@ const WILDCARD_HOSTS = new Set(['0.0.0.0', '[::]', '::'])
 export type CloudWebSessionInstallOptions = {
   rpcServer: Pick<
     TopoRuntimeRpcServer,
-    | 'getWebSocketEndpoint'
-    | 'createPairingOffer'
-    | 'revokeRuntimeAccess'
-    | 'setPairedVisibleRepoIds'
+    'getWebSocketEndpoint' | 'createPairingOffer' | 'revokeRuntimeAccess' | 'deviceApprovals'
   >
   settings: {
     getSettings: () => Pick<GlobalSettings, 'cloudWebSessionsEnabled'> &
@@ -111,7 +108,7 @@ export function installCloudWebSessions(
       }),
     rescopeDevice: (deviceId, askedRepoIds) => {
       const repoIds = cloudWebSessionRepoIdsOf(options.settings.getSettings(), askedRepoIds)
-      rpcServer.setPairedVisibleRepoIds(deviceId, repoIds)
+      rpcServer.deviceApprovals.setVisibleRepoIds(deviceId, repoIds)
     },
     cloud: createCloudWebSessionCloud(auth.config, profileUserDataPath),
     machine: async () => ({

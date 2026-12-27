@@ -1,5 +1,5 @@
 import { chatPaneKeySessionId } from '../../../shared/agent-session/view/chat-pane-address'
-import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
+import { isBotGroupMemberSession } from '../../../shared/bots/groups/bot-group'
 import { physicalWorkspaceOf } from '../../../shared/workspace/identity/person-workspace-key'
 import type { NotificationDispatchRequest } from '../../../shared/notifications/notification-settings-types'
 

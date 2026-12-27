@@ -32,18 +32,22 @@ export async function readSupervisedTopodBase(
   appRoot: string,
   userDataPath: string
 ): Promise<SupervisedTopodBase | null> {
-  // A compiled server's CLI names its own `topod` folder as the app root.
-  const root = basename(appRoot) === 'topod' ? dirname(appRoot) : appRoot
-  try {
-    await stat(join(root, 'bin', 'topo-ide'))
-    const manifest = parseTopodServerTarballManifest(await readFile(join(root, 'VERSION'), 'utf8'))
-    if (manifest) {
-      const build = { topodVersion: manifest.topodVersion, dir: join(root, 'topod') }
-      const { appVersion, runtime } = manifest
-      return { kind: 'tarball', appVersion, runtime, build: async () => build }
+  // A compiled server's CLI names its own `topod` folder as the app root; an install may have that name too.
+  const roots = basename(appRoot) === 'topod' ? [appRoot, dirname(appRoot)] : [appRoot]
+  for (const root of roots) {
+    try {
+      await stat(join(root, 'bin', 'topo-ide'))
+      const manifest = parseTopodServerTarballManifest(
+        await readFile(join(root, 'VERSION'), 'utf8')
+      )
+      if (manifest) {
+        const build = { topodVersion: manifest.topodVersion, dir: join(root, 'topod') }
+        const { appVersion, runtime } = manifest
+        return { kind: 'tarball', appVersion, runtime, build: async () => build }
+      }
+    } catch {
+      // Not a server tarball; it may be the desktop package.
     }
-  } catch {
-    // Not a server tarball; it may be the desktop package.
   }
   return basename(appRoot) === PACKAGED_APP_ROOT_NAME
     ? readPackageBase(appRoot, userDataPath)

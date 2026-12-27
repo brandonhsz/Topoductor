@@ -1,7 +1,7 @@
 // Per-window RendererStatusReplica pool so every full window's status batches reach phones
 // without resetting another window's replica.
 
-import type { TopoRuntimeWithRuntimeId } from '../construction/runtime-identity-state'
+import type { TopoRuntimeService } from '../topo-runtime'
 import type { AgentStatusEntry } from '../../../shared/agent-status/contracts/agent-status-types'
 import type {
   RendererStatusAck,
@@ -201,11 +201,9 @@ export class WindowStatusReplicaPool {
   }
 }
 
-const pools = new WeakMap<TopoRuntimeWithRuntimeId, WindowStatusReplicaPool>()
+const pools = new WeakMap<TopoRuntimeService, WindowStatusReplicaPool>()
 
-export function windowStatusReplicaPool(
-  runtime: TopoRuntimeWithRuntimeId
-): WindowStatusReplicaPool {
+export function windowStatusReplicaPool(runtime: TopoRuntimeService): WindowStatusReplicaPool {
   let pool = pools.get(runtime)
   if (!pool) {
     pools.set(runtime, (pool = new WindowStatusReplicaPool()))

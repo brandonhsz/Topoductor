@@ -15,21 +15,21 @@ import type { Bot } from '../../../../shared/bot-types'
 import {
   botPreviewSignal,
   type BotPreviewSignal
-} from '../../../../shared/bots/bot-collapsed-preview'
-import { botGroupFaces } from '../../../../shared/bots/bot-group-face-layout'
-import type { BotGroup } from '../../../../shared/bots/bot-group'
-import { botGroupMemberBots } from '../../../../shared/bots/bot-group-roster'
+} from '../../../../shared/bots/sidebar/bot-collapsed-preview'
+import { botGroupFaces } from '../../../../shared/bots/groups/bot-group-face-layout'
+import type { BotGroup } from '../../../../shared/bots/groups/bot-group'
+import { botGroupMemberBots } from '../../../../shared/bots/groups/bot-group-roster'
 import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { BotAvatar } from './avatars/BotAvatar'
-import { BotGroupFaces } from './BotGroupFaces'
-import { openBotFromSidebar } from './BotRow'
-import { BotRowContextMenuContent } from './BotRowContextMenu'
-import { BotPreviewWorkingRing } from './bot-preview-indicators'
-import { botSidebarEntryKey } from './bot-sidebar-entry-keys'
-import type { useBotPreviewFacts } from './BotCollapsedPreview'
+import { BotGroupFaces } from './groups/BotGroupFaces'
+import { openBotFromSidebar } from './sidebar/rows/BotRow'
+import { BotRowContextMenuContent } from './sidebar/rows/BotRowContextMenu'
+import { BotPreviewWorkingRing } from './sidebar/rows/bot-preview-indicators'
+import { botSidebarEntryKey } from './hosts/bot-sidebar-entry-keys'
+import type { useBotPreviewFacts } from './sidebar/rows/BotCollapsedPreview'
 import { appStoreActions } from '@/store/actions'
-import { useBotGroupDelete } from './use-bot-group-delete'
+import { useBotGroupDelete } from './groups/use-bot-group-delete'
 
 type Fact = ReturnType<typeof useBotPreviewFacts>[number]
 

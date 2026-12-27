@@ -1,16 +1,11 @@
+import type { MobileSessionGroups } from '../../session/mobile-session-groups'
 import { useMemo } from 'react'
-import type { MobileSessionController } from '../../session/use-mobile-session-controller'
 
 export type OpenUrlInTopo = (url: string, onBusy?: (ready: Promise<boolean>) => void) => void
 
 export type OpenUrlInTopoController = Pick<
-  MobileSessionController,
-  | 'client'
-  | 'presentedConnState'
-  | 'isFloatingWorkspaceRoute'
-  | 'browserScreencastSupported'
-  | 'browserHostSupport'
-  | 'handleCreateBrowserRef'
+  MobileSessionGroups,
+  'route' | 'connection' | 'selection' | 'hostFeatures' | 'presentation'
 >
 
 /**
@@ -19,12 +14,13 @@ export type OpenUrlInTopoController = Pick<
  * shows a choice that would refuse.
  */
 export function useOpenUrlInTopo(controller: OpenUrlInTopoController): OpenUrlInTopo | undefined {
-  const { handleCreateBrowserRef } = controller
+  const { handleCreateBrowserRef } = controller.selection
   const canOpen =
-    controller.client !== null &&
-    controller.presentedConnState === 'connected' &&
-    (!controller.isFloatingWorkspaceRoute || controller.browserHostSupport.floatingWorkspace) &&
-    controller.browserScreencastSupported === true
+    controller.connection.client !== null &&
+    controller.presentation.presentedConnState === 'connected' &&
+    (!controller.route.isFloatingWorkspaceRoute ||
+      controller.hostFeatures.browserHostSupport.floatingWorkspace) &&
+    controller.hostFeatures.browserScreencastSupported === true
   return useMemo<OpenUrlInTopo | undefined>(
     () => (canOpen ? (...args) => void handleCreateBrowserRef.current?.(...args) : undefined),
     [canOpen, handleCreateBrowserRef]

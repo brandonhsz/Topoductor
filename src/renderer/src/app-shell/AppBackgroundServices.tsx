@@ -12,6 +12,7 @@ import { HarnessDecisionAttentionBridge } from '../attention/harness-decision-at
 import { ReconnectAttentionBridge } from '../attention/reconnect-attention-bridge'
 import { ClaudeArtifactChangesPoller } from '../components/claude-artifact-panel/ClaudeArtifactChangesPoller'
 import { ClaudeArtifactOverlayHost } from '../components/claude-artifact-panel/ClaudeArtifactOverlayHost'
+import { ReleaseNotesDialogHost } from '../components/release-notes/ReleaseNotesDialogHost'
 import { ClaudeArtifactTerminalNotices } from '../components/claude-artifact-panel/ClaudeArtifactTerminalNotices'
 import { useBotsEnabled, useHasListedBot, useHasSyncedConnectorBot } from '../lib/bot-catalog'
 import { isPairedWebClientWindow } from './chrome/desktop-window-chrome'
@@ -28,7 +29,7 @@ const WorkspacePortScanner = lazy(() =>
 )
 // Linux and Windows never load the macOS permission prompts.
 const MacosTccPromptNoticeHost = lazy(() =>
-  import('../hooks/MacosTccPromptNoticeHost').then((module) => ({
+  import('@/app-shell/root-surfaces/MacosTccPromptNoticeHost').then((module) => ({
     default: module.MacosTccPromptNoticeHost
   }))
 )
@@ -148,6 +149,7 @@ export function AppBackgroundServices(): React.JSX.Element {
       {/* One reader of Claude artifact changes for cards, panels and terminal notices. */}
       <ClaudeArtifactChangesPoller />
       <ClaudeArtifactOverlayHost />
+      <ReleaseNotesDialogHost />
       <ClaudeArtifactTerminalNotices />
     </>
   )

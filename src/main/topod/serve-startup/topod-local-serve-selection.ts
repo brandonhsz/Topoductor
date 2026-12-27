@@ -9,7 +9,7 @@ import {
   type ServerTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
 import {
-  TOPOD_SERVER_ENTRY_FILENAME,
+  TOPOD_LAUNCHER_FILENAME,
   TOPOD_VERSION_FILENAME,
   topodNodeRuntimeRelativePath
 } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
@@ -46,7 +46,7 @@ export type ServeRuntimeSelectionInput = {
   materializeRuntime?: typeof materializeCachedNodeRuntime
   /** Try the AppImage’s pinned Node before downloading. */
   bundledNodeRuntime?: AppImageNodeRuntime | null
-  nativePreflight?: (runtime: string, entry: string) => Promise<string>
+  nativePreflight?: (runtime: string, entry: string, userDataPath: string) => Promise<string>
   profileHasSshTargets?: (userDataPath: string) => boolean
 }
 
@@ -109,9 +109,11 @@ export async function selectServeRuntime(
   if (!runtime) {
     return electron('the topod slot names no pinned runtime')
   }
-  const entry = isStandalone ? '' : join(slotDir, TOPOD_SERVER_ENTRY_FILENAME)
+  const entry = isStandalone ? '' : join(slotDir, TOPOD_LAUNCHER_FILENAME)
   const report = parseTopodNativePreflightReport(
-    await (input.nativePreflight ?? runNativePreflight)(runtime, entry).catch(() => '')
+    await (input.nativePreflight ?? runNativePreflight)(runtime, entry, input.userDataPath).catch(
+      () => ''
+    )
   )
   if (!report) {
     return electron('topod did not answer its native preflight')
@@ -174,15 +176,20 @@ async function placeSlotRuntime(
   }
 }
 
-async function runNativePreflight(runtime: string, entry: string): Promise<string> {
-  const env = entry ? undefined : { ...process.env }
-  if (env) {
+async function runNativePreflight(
+  runtime: string,
+  entry: string,
+  userDataPath: string
+): Promise<string> {
+  // Shares the compile cache of the server it admits.
+  const env: NodeJS.ProcessEnv = { ...process.env, TOPO_USER_DATA: userDataPath }
+  if (!entry) {
     deleteEnvKeys(env, ['BUN_BE_BUN', 'BUN_OPTIONS'])
   }
   const result = await runProcess({
     program: runtime,
     args: entry ? [entry, TOPOD_NATIVE_PREFLIGHT_FLAG] : [TOPOD_NATIVE_PREFLIGHT_FLAG],
-    ...(env ? { env } : {}),
+    env,
     timeoutMs: NATIVE_PREFLIGHT_TIMEOUT_MS
   })
   return result.stdout

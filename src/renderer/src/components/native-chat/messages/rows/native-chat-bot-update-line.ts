@@ -5,11 +5,11 @@ import type { NativeChatMessage } from '../../../../../../shared/native-chat/nat
 import { agentMessagePrimarySender } from '../../../../../../shared/agent-session/view/messages/agent-message-presentation'
 import { agentMessageTranscriptText } from '../../../../../../shared/agent-session/view/messages/agent-message-display-text'
 import { agentMessagePreviewLine } from '../../../../../../shared/agent-session/view/messages/agent-message-preview-line'
-import { isBotItemMailSource } from '../../../../../../shared/bots/bot-item-owner'
+import { isBotItemMailSource } from '../../../../../../shared/bots/items/bot-item-owner'
 import {
   BOT_REQUEST_CARD_COPY,
   sentRequestHeading
-} from '../../../../../../shared/bots/bot-request-card-view'
+} from '../../../../../../shared/bots/requests/bot-request-card-view'
 import {
   nativeChatBotCardOf,
   nativeChatBotMessageCardOf,

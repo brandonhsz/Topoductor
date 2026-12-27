@@ -1,7 +1,6 @@
 import { ACCESS_REQUEST_TOKEN_PATTERN } from './connector-bot-access-contract'
 import {
   APP_LINK_PROTOCOLS,
-  CONNECTOR_LINK_TOKEN_PATTERN,
   parseConnectorLinkUrl,
   type ConnectorLinkDeepLink,
   type ConnectorLinkSource
@@ -19,12 +18,7 @@ export type BotDeepLink = {
   botItem?: number
 }
 
-export {
-  CONNECTOR_LINK_TOKEN_PATTERN,
-  parseConnectorLinkUrl,
-  type ConnectorLinkDeepLink,
-  type ConnectorLinkSource
-}
+export { parseConnectorLinkUrl, type ConnectorLinkDeepLink, type ConnectorLinkSource }
 
 /** `topo://bot/access-request?t=<token>`, the owner's "Review in Topo" on a request for access to a bot. */
 export type BotAccessRequestDeepLink = { token: string }

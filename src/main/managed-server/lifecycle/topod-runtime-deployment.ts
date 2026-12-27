@@ -126,7 +126,7 @@ export async function createManagedTopodEnvironment(
         signal: args.signal
       })
       // Adopt before upload: only the paired incumbent can count terminals; redeploy would defer.
-      const localVersion = readLocalFullVersion(localTopodDir)
+      const localVersion = await readLocalFullVersion(localTopodDir)
       const adopted = args.force
         ? null
         : await adoptRunningTopodVersion(slot, context.activationRecord, localVersion)

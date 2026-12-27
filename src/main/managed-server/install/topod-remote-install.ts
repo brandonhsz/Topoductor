@@ -33,7 +33,6 @@ import {
   sweepLockedReusedSlotInstall,
   type InstallTopodBundleOptions
 } from './topod-remote-stage-reuse'
-export { TopodInstallHolderLostError, TopodInstallTakenOverError }
 import {
   fenceLocalInstall,
   publishLocalTopodInstall,
@@ -41,6 +40,7 @@ import {
 } from './topod-local-install'
 import { combineInstallSignals } from './remote-install-transport'
 import { isRemoteInstallComplete } from './remote-versioned-install'
+import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 export async function installTopodBundle(
   options: InstallTopodBundleOptions,
@@ -98,7 +98,8 @@ export async function installTopodBundle(
     ? { ...slotModel, requiredArtifacts: () => [...requiredArtifacts] }
     : {
         ...slotModel,
-        requiredArtifacts: (host) => slotModel.requiredArtifacts(host, options.target)
+        requiredArtifacts: (host: RemoteHostPlatform) =>
+          slotModel.requiredArtifacts(host, options.target)
       }
   if (!reuseOnlySweep && !localNodeDigest) {
     const preLockReuse = await checkCompleteSlotReuseBeforeLock({
@@ -239,6 +240,7 @@ export async function installTopodBundle(
       conn,
       host: options.host,
       localTopodDir: options.localTopodDir,
+      packed: options.packed,
       remoteDir,
       target: options.target,
       installModel,

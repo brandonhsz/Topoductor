@@ -1,5 +1,5 @@
 // Run the real stop and liveness scripts in /bin/sh against an incumbent that died before readiness (#52171).
-import { execFileSync, spawnSync } from 'node:child_process'
+import { execFileSync, spawn, spawnSync } from 'node:child_process'
 import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -16,7 +16,12 @@ import {
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './topod-transaction-incumbent'
-import { slotProvenStopped, stopTopodSlot, type TopodSlotOptions } from './topod-recovery-slot'
+import {
+  quiesceInterruptedTopodSlot,
+  slotProvenStopped,
+  type TopodSlotOptions
+} from './topod-recovery-slot'
+import { stopTopodSlot } from './topod-slot-stop'
 import { TOPOD_PID_FILENAME, TOPOD_READINESS_FILENAME } from '../install/topod-remote-host-support'
 import type { TopodHostTransport } from '../install/topod-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
@@ -182,5 +187,24 @@ describeOnPosix('rolling back past an incumbent that could not start', () => {
     expect(restored).toContain('left stopped')
     expect(lock.retain).not.toHaveBeenCalled()
     expect(lock.recovered).toHaveBeenCalled()
+  })
+})
+
+// The app quit while a Bun server hung in its start, so nothing but its PID file names it.
+describe.skipIf(process.platform !== 'linux')('recovering from an interrupted Bun start', () => {
+  it('stops the hung server, and never a Node one', async () => {
+    const executable = join(remoteDir, 'topod')
+    const server = spawn(process.execPath, ['-e', 'setInterval(() => {}, 1000)'], {
+      argv0: `${executable} --json`
+    })
+    try {
+      writeFileSync(join(remoteDir, TOPOD_PID_FILENAME), String(server.pid))
+      const recover = () => quiesceInterruptedTopodSlot(options(), '0.1.0+old', null)
+      await expect(recover()).rejects.toThrow('could not be confirmed stopped (unknown)')
+      writeFileSync(executable, '#!/bin/sh\nexit 1\n', { mode: 0o755 })
+      await expect(recover()).resolves.toBe('exited')
+    } finally {
+      server.kill('SIGKILL')
+    }
   })
 })

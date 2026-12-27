@@ -37,21 +37,19 @@ export type PreparedTopodMigrationWorkspaceSession = {
 
 export function prepareTopodMigrationWorkspaceSession(
   incoming: WorkspaceSessionState | undefined,
-  state: PersistedState
+  session: WorkspaceSessionState
 ): PreparedTopodMigrationWorkspaceSession {
   if (!incoming) {
     return { incoming: undefined, merged: undefined }
   }
   incoming = decodeSavedLocalTerminalIds(incoming)
-  assertNoSessionRecordConflicts(state.workspaceSession, incoming)
-  assertNoSessionEntityConflicts(state.workspaceSession, incoming)
-  const merged = mergeWorkspaceSessions(state.workspaceSession, incoming)
+  assertNoSessionRecordConflicts(session, incoming)
+  assertNoSessionEntityConflicts(session, incoming)
+  const merged = mergeWorkspaceSessions(session, incoming)
   // Focus is one desktop's selection, not saved state: a host already focused keeps all of its own.
   return {
     incoming,
-    merged: hasSessionFocus(state.workspaceSession)
-      ? { ...merged, ...sessionFocus(state.workspaceSession) }
-      : merged
+    merged: hasSessionFocus(session) ? { ...merged, ...sessionFocus(session) } : merged
   }
 }
 

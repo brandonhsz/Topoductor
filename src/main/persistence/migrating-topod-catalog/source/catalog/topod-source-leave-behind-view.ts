@@ -22,15 +22,19 @@ export function createTopodMigrationLeaveBehindView(
     getRepos: () => state.repos,
     getFolderWorkspaces: () => state.folderWorkspaces,
     getProjectGroups: () => state.projectGroups,
-    collectTopodMigrationSourceDormantState: (source, catalog, destinationEnvironmentId) =>
-      collectTopodMigrationSourceDormantState(
-        state,
-        source,
-        catalog,
-        storage,
-        destinationEnvironmentId
-      ).payload,
-    inspectTopodMigrationUntransferredDependencies: (manifest) =>
-      collectTopodMigrationUntransferredDependencyCensus(state, manifest, storage)
+    parts: {
+      topodSourceExport: {
+        collectTopodMigrationSourceDormantState: (source, catalog, destinationEnvironmentId) =>
+          collectTopodMigrationSourceDormantState(
+            state,
+            source,
+            catalog,
+            storage,
+            destinationEnvironmentId
+          ).payload,
+        inspectTopodMigrationUntransferredDependencies: (manifest) =>
+          collectTopodMigrationUntransferredDependencyCensus(state, manifest, storage)
+      }
+    }
   }
 }

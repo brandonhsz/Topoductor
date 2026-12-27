@@ -9,7 +9,7 @@ import {
 import { getLocalExecutionHostLabel } from '../../../../../../shared/execution-host/execution-host'
 import { Button } from '../../../ui/button'
 import { SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '../../../../runtime/hosts/selection/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,
   getHostSettingUpdateFailedMessage,

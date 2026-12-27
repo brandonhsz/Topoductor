@@ -17,7 +17,7 @@ import { c as createTar } from 'tar'
 import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_RUNTIMES_DIRNAME,
-  TOPOD_SERVER_ENTRY_FILENAME,
+  TOPOD_LAUNCHER_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR,
   TOPOD_VERSION_FILENAME,
@@ -156,7 +156,7 @@ function stageSlot(templateDir, target, slotDir, expectedRuntime = null) {
     standalone
   })
   writeFileSync(join(slotDir, TOPOD_VERSION_FILENAME), `${version}\n`)
-  return { version, standalone }
+  return { version, standalone, bunVersion: manifest.bunVersion ?? null }
 }
 
 // Why sh: it must run before any Node exists on the host. ELECTRON_RUN_AS_NODE=1 is how the packaged
@@ -206,7 +206,7 @@ exec "$root/${SLOT_DIR}/topod" --config=/dev/null --no-env-file "$root/${SLOT_DI
 function selectionEntryScript(standalone = false) {
   const selectionExpr = standalone
     ? `{ kind: 'topod', runtime: join(slot, 'topod'), entry: '', version }`
-    : `{ kind: 'topod', runtime: process.execPath, entry: join(slot, ${JSON.stringify(TOPOD_SERVER_ENTRY_FILENAME)}), version }`
+    : `{ kind: 'topod', runtime: process.execPath, entry: join(slot, ${JSON.stringify(TOPOD_LAUNCHER_FILENAME)}), version }`
   return `'use strict'
 // Answers \`topo serve\`'s runtime question for the server-only artifact (src/shared/topod-local-serve-selection.ts).
 const { readFileSync } = require('node:fs')
@@ -271,12 +271,11 @@ export async function packTopoServerArtifact({
   rmSync(stagingRoot, { recursive: true, force: true })
   mkdirSync(staging, { recursive: true })
 
-  const { version: topodVersion, standalone } = stageSlot(
-    templateDir,
-    target,
-    join(staging, SLOT_DIR),
-    expectedRuntime
-  )
+  const {
+    version: topodVersion,
+    standalone,
+    bunVersion
+  } = stageSlot(templateDir, target, join(staging, SLOT_DIR), expectedRuntime)
   const launcher = join(staging, ...LAUNCHER.split('/'))
   mkdirSync(dirname(launcher), { recursive: true })
   if (standalone) {
@@ -301,9 +300,11 @@ export async function packTopoServerArtifact({
   mkdirSync(dirname(selectionEntry), { recursive: true })
   writeFileSync(selectionEntry, selectionEntryScript(standalone))
   const runtimeLine = standalone ? 'runtime standalone-bun' : `node ${NODE_RUNTIME_PIN.version}`
+  // A host that failed on one Bun version is never offered it again, so the client must know it.
+  const bunVersionLine = bunVersion ? `bun ${bunVersion}\n` : ''
   writeFileSync(
     join(staging, 'VERSION'),
-    `topo ${appVersion}\ntopod ${topodVersion}\n${runtimeLine}\ntarget ${target}\n`
+    `topo ${appVersion}\ntopod ${topodVersion}\n${runtimeLine}\ntarget ${target}\n${bunVersionLine}`
   )
   copyFileSync(join(root, 'LICENSE'), join(staging, 'LICENSE'))
   if (!standalone) {

@@ -9,7 +9,7 @@ import {
   type BotMirrorView
 } from '../../../../../shared/bot-mirror/bot-mirror-contract'
 import type { Bot } from '../../../../../shared/bot-types'
-import { botErrorMessage } from '../bot-presentation'
+import { botErrorMessage } from '../core/bot-presentation'
 import { callBotMirror, holderOf } from './bot-mirror-read'
 
 /** The words for where the bot works now, from this computer's side. */

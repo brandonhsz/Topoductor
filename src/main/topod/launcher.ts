@@ -8,11 +8,11 @@ import {
   handoffToBundledTopod
 } from './runtime-launch/topod-bundled-runtime'
 import { TOPOD_EXIT_CONFIGURATION } from './serve-startup/topod-configuration-exit'
-import { enableManagedTopodCompileCache } from './runtime-launch/topod-compile-cache'
+import { enableTopodCompileCache } from './runtime-launch/topod-compile-cache'
 
 declare const TOPOD_SERVER_SHA256: string
 
-let loadServer: (() => void) | undefined
+let loadServer: (() => Promise<void>) | undefined
 
 try {
   if (!handoffToBundledTopod()) {
@@ -22,8 +22,8 @@ try {
     if (createHash('sha256').update(readFileSync(server)).digest('hex') !== TOPOD_SERVER_SHA256) {
       throw new Error('The Topo server does not match its launcher')
     }
-    loadServer = () => {
-      enableManagedTopodCompileCache(dirname(entry))
+    loadServer = async () => {
+      await enableTopodCompileCache(dirname(entry), TOPOD_SERVER_SHA256)
       createRequire(entry)(server)
     }
   }
@@ -32,4 +32,4 @@ try {
   process.exit(TOPOD_EXIT_CONFIGURATION)
 }
 
-loadServer?.()
+void loadServer?.()

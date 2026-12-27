@@ -14,13 +14,13 @@ export {
 } from './topo-profile-channels'
 const LEGACY_TOPO_BROWSER_SESSION_PARTITION_PREFIX = 'persist:topo-browser-session-'
 
-export type TopoProfileAvatar = {
+type TopoProfileAvatar = {
   kind: 'initials'
   initials: string
   color: 'neutral'
 }
 
-export type TopoProfileKind = 'local' | 'cloud-linked'
+type TopoProfileKind = 'local' | 'cloud-linked'
 
 export type TopoProfileCloudSummary = {
   cloudProfileId: string
@@ -46,7 +46,7 @@ export type TopoCloudOrgSummary = {
   role?: string
 }
 
-export type { TopoCloudCapabilities, TopoCloudCapabilityFlags } from './topo-cloud-capabilities'
+export type { TopoCloudCapabilities } from './topo-cloud-capabilities'
 
 export type TopoCloudSessionPersistence = 'none' | 'encrypted' | 'memory-only' | 'dev-plaintext'
 
@@ -118,7 +118,7 @@ export type SwitchTopoProfileResult = {
   status: 'already-active' | TopoProfileAppExit
 }
 
-export type TransferTopoProfileProjectMode = 'move' | 'copy'
+type TransferTopoProfileProjectMode = 'move' | 'copy'
 
 export type TransferTopoProfileProjectArgs = {
   sourceProfileId: string
@@ -134,7 +134,7 @@ export type FindTopoProfileProjectsByPathArgs = {
   excludeProfileId?: string | null
 }
 
-export type TopoProfileProjectPresence = {
+type TopoProfileProjectPresence = {
   profileId: string
   profileName: string
   profileKind: TopoProfileKind
@@ -287,7 +287,7 @@ function profilePartitionHash(value: string): string {
   return (hash >>> 0).toString(16).padStart(8, '0')
 }
 
-export function getTopoProfileBrowserPartitionSegment(profileId: string): string {
+function getTopoProfileBrowserPartitionSegment(profileId: string): string {
   const safe = profileId.replace(/[^A-Za-z0-9_-]/g, '_').slice(0, 48) || 'profile'
   return `${safe}-${profilePartitionHash(profileId)}`
 }

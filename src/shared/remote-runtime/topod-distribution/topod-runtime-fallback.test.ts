@@ -1,6 +1,7 @@
 import { expect, it } from 'vitest'
 import {
   emptyTopodRuntimeFallbackState,
+  mayMoveTopodToBun,
   mayRunTopodOnBun,
   topodSlotToRun,
   parseTopodRuntimeFallbackState,
@@ -151,4 +152,23 @@ it('leaves Bun after two crashes near startup or three within fifteen minutes, a
       [60, 1]
     ])
   ).toBe(pair.bun)
+})
+
+it('keeps desktops from moving a host back to a build it was moved off, without blocking its fallback', () => {
+  const pair = { bun: bun(1), node: node(1), bunRuntime: '1.5.0' }
+  const left = saved({
+    ...withTopodRuntimePair(emptyTopodRuntimeFallbackState(), pair, []),
+    left: pair.bun
+  })
+  expect(mayMoveTopodToBun(left, pair)).toBe(false)
+  expect(mayMoveTopodToBun(left, { bun: bun(2), bunRuntime: '1.5.0' })).toBe(true)
+  // The move may still be waiting for a chat, so the marked build can be the one that crashes.
+  expect(topodSlotToRun(left, pair.bun)).toBe(pair.bun)
+  const failed = saved(
+    recordTopodBunFailure(left, pair.bun, { kind: 'conclusive', reason: 'stopped' }, 1)
+  )
+  expect(topodSlotToRun(failed, pair.bun)).toBe(pair.node)
+  // A damaged mark must not make the record unreadable: that would lose the pair and the way back.
+  const damaged = parseTopodRuntimeFallbackState(JSON.stringify({ ...left, left: 5 }))
+  expect(damaged?.pairs).toEqual([pair])
 })

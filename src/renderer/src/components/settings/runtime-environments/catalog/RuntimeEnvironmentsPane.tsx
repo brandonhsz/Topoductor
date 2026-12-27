@@ -27,7 +27,7 @@ import { RuntimeServerListHeader } from '../server-rows/runtime-server-list-head
 import { RuntimeShareComputerSection } from '../pairing/runtime-share-computer-section'
 import { CloudWebSessionsSection } from '../pairing/cloud-web-sessions-section'
 import { AccountDevicesSection } from '../pairing/account-devices-section'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '../../../../runtime/hosts/selection/settings-host-scope'
 import { useRuntimeServersPage } from '../runtime-servers-page-context'
 import { openRemoteServerUpdateDialog } from '../updates/RemoteServerUpdateDialog'
 import { WslHostsSection } from '../../wsl/hosts/WslHostsSection'

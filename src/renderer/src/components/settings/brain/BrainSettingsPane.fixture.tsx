@@ -4,7 +4,7 @@ import type {
   BrainProposal,
   BrainSearchMiss
 } from '../../../../../shared/brain/brain-types'
-import { LOCAL_SETTINGS_HOST_SCOPE } from '../host-scope/settings-host-scope'
+import { LOCAL_SETTINGS_HOST_SCOPE } from '../../../runtime/hosts/selection/settings-host-scope'
 import { BrainSettingsPane } from './BrainSettingsPane'
 
 const DAY = 24 * 60 * 60 * 1000

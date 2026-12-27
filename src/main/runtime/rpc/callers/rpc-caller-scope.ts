@@ -3,7 +3,7 @@ import { MOBILE_RPC_METHOD_ALLOWLIST } from '../server/runtime-rpc-mobile-method
 import { teammateMethodClass } from '../../../bots/team-share/teammate-rules'
 import { PHONE_CHAT_METHODS } from './phone-chat-methods'
 import type { RpcMethodPermission, RuntimeDeviceGrant } from './rpc-method-permission'
-import type { RpcMethodShare } from '../../../../shared/bots/bot-share-rpc-methods'
+import type { RpcMethodShare } from '../../../../shared/bots/sharing/bot-share-rpc-methods'
 import { denyLimitedAccessMethod } from '../limited-access/limited-access-admission'
 import {
   denyPrivateFolderMethod,
@@ -53,7 +53,7 @@ export type BotShareCallerScope = {
   botId: string
   accountId: string
   /** Their Topo works in the agent's workspaces (`bots.share-workspaces.v1`): every method as
-   *  teammate-method-classes.json classifies it, each list kept to the agent's workspaces. */
+   *  `teammateMethodClass` classifies it, each list kept to the agent's workspaces. */
   workspaceTier?: true
   /** A phone that accepted with its own sign-in: only PHONE_CHAT_METHODS, whatever it claims. */
   chatOnly?: true

@@ -1,4 +1,4 @@
-import { loadStoredBotGroups } from '../../bots/bot-group-runtime-registry'
+import { loadStoredBotGroups } from '../../bots/groups/bot-group-runtime-registry'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'
@@ -46,9 +46,6 @@ export async function attachTopodRuntimeServices(args: {
   const { firstWorkRenameDeps } =
     await import('../../agent-hooks/first-work/first-work-rename-runtime')
   registerCleanup(installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime)))
-  const { installAgentTurnWorktreeActivity } =
-    await import('../../agent-hooks/runtime/agent-turn-worktree-activity')
-  registerCleanup(installAgentTurnWorktreeActivity())
   const { installExternalWorktreeLineageAdoption } =
     await import('../../workspaces/lineage/external-worktree-lineage-adoption-hook')
   registerCleanup(installExternalWorktreeLineageAdoption(runtime, () => store))
@@ -131,7 +128,7 @@ export async function repairTopodDuplicatePtyPanes(
   const { repairDuplicatePtyPanesOnStart } =
     await import('../../runtime/terminal/identity/moved-pane-owner-rekey')
   // Wait behind earlier writes and persist repair before reconciliation/RPC admission.
-  await repairDuplicatePtyPanesOnStart(store, runtime)
+  await repairDuplicatePtyPanesOnStart(store.parts.layoutCommands, runtime)
 }
 
 /** First RPC clients must see a fully published graph. */

@@ -61,14 +61,7 @@ export const ACCOUNT_DEVICES_CHANGED_CHANNEL = 'accountDevices:changed'
 
 export type AccountDevicesInstallOptions = {
   kind: 'desktop' | 'server'
-  rpcServer: Pick<
-    TopoRuntimeRpcServer,
-    | 'canHostAccountDevices'
-    | 'getE2EEKeypair'
-    | 'mintAccountDeviceOffer'
-    | 'mintAccountPhoneOffer'
-    | 'forgetAccountDevices'
-  >
+  rpcServer: Pick<TopoRuntimeRpcServer, 'accountDevices' | 'getE2EEKeypair'>
   machineName: () => string
   /** The profile folder holding this device's Topo sign-in, install id and account keys. */
   profileUserDataPath: string
@@ -119,13 +112,13 @@ export function installAccountDevices(
     host: {
       reach: () => {
         const keypair = options.rpcServer.getE2EEKeypair()
-        return keypair && options.rpcServer.canHostAccountDevices()
+        return keypair && options.rpcServer.accountDevices.canHostAccountDevices()
           ? { publicKey: keypair.publicKeyB64, relayHostId: deriveRelayHostId(keypair.publicKey) }
           : null
       },
-      mint: (ask) => options.rpcServer.mintAccountDeviceOffer(ask),
-      mintPhone: (ask) => options.rpcServer.mintAccountPhoneOffer(ask),
-      forget: (revoked) => void options.rpcServer.forgetAccountDevices(revoked)
+      mint: (ask) => options.rpcServer.accountDevices.mintAccountDeviceOffer(ask),
+      mintPhone: (ask) => options.rpcServer.accountDevices.mintAccountPhoneOffer(ask),
+      forget: (revoked) => void options.rpcServer.accountDevices.forgetAccountDevices(revoked)
     },
     links,
     servers: accountDeviceServers(options),

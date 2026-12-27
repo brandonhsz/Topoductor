@@ -8,6 +8,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     name: 'automation.runResume',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AutomationRunRef,
     handler: async (params, { runtime }) => ({
       run: await runtime.resumeAutomationRun(
@@ -21,6 +22,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     name: 'automation.runCancel',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AutomationRunRef,
     handler: async (params, { runtime }) => ({
       run: await runtime.stopAutomationRun(params.automationId, params.runId, params.expectedOwner)
@@ -30,6 +32,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     name: 'automation.runApprove',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: AutomationRunApprove,
     handler: async (params, { runtime }) => ({
       run: await runtime.approveAutomationRun(

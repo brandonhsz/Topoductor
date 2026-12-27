@@ -8,8 +8,8 @@ import type {
   AgentJournalSubmission
 } from '../../../shared/agent-session/journal/agent-session-journal-types'
 import { isRunningAgentJournalTurn } from '../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import { personSendsOf, typedInTopoByPerson, type PersonSends } from '../bot-typed-in-topo'
-import { isRootTurnRecord, turnMessages } from '../bot-turn-messages'
+import { personSendsOf, typedInTopoByPerson, type PersonSends } from '../turns/bot-typed-in-topo'
+import { isRootTurnRecord, turnMessages } from '../turns/bot-turn-messages'
 import {
   askedInThread,
   type LeaveThreadConversation

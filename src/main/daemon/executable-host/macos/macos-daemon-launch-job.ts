@@ -4,7 +4,7 @@ import {
   TOPO_DESKTOP_BUN_AOT_RUNTIME_ENV
 } from '../../../../shared/runtime/desktop-bun-aot-runtime'
 import { LOCAL_BUILD_COMPATIBILITY_CONTRACT } from '../../../../shared/remote-runtime/topod-distribution/local-build-compatibility-contract'
-import { JIT_DAEMON_MEMORY_ENV } from '../../launch/daemon-aot-runtime-relocation'
+import { MAC_BUN_DAEMON_MEMORY_ENV } from '../../launch/daemon-aot-runtime-relocation'
 import {
   buildDaemonScriptArgs,
   type DaemonChildSpawnOptions
@@ -45,7 +45,7 @@ export function buildMacDaemonLaunchJob(
     const resources = join(dirname(bundle.execPath), '..', 'Resources')
     env[TOPO_APP_RESOURCES_PATH_ENV] = resources
     env.TOPO_TERMINAL_HOST_BIN = join(dirname(bundle.execPath), 'topo-terminal-host')
-    Object.assign(env, JIT_DAEMON_MEMORY_ENV)
+    Object.assign(env, MAC_BUN_DAEMON_MEMORY_ENV)
     delete env.BUN_BE_BUN
     delete env[TOPO_DESKTOP_BUN_AOT_RUNTIME_ENV]
   }

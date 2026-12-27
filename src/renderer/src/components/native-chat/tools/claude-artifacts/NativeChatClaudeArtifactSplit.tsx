@@ -9,7 +9,7 @@ import {
   ClaudeArtifactPanel,
   type ClaudeArtifactPanelLayout
 } from '../../../claude-artifact-panel/ClaudeArtifactPanel'
-import { useNativeChatTabOwnerWorktreeId } from '../../pane/ownership/use-native-chat-tab-owner'
+import { useNativeChatTabOwnerWorktreeId } from '../../../../lib/agent-session/tab-identity/use-native-chat-tab-owner'
 import { useWorktreeRuntimeTarget } from '@/runtime/rpc/targets/use-worktree-runtime-target'
 import { NativeChatClaudeArtifactHostContext } from './native-chat-claude-artifact-host'
 

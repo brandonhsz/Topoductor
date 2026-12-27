@@ -158,6 +158,8 @@ export type WindowOwnershipPersistencePort = {
 /** Catalog and membership facts supplied by TopoRuntimeService. */
 export type WindowMembershipInput = ProjectMembershipInput & {
   readonly unavailableWorktrees?: ReadonlySet<WorkspaceIdentity>
+  /** Workspaces a paired server's layouts name; main may have no rows for them. */
+  readonly listServerWorkspaces?: () => readonly WindowWorkspaceRef[]
 }
 
 export type WindowOwnershipCatalogPort = {

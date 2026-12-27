@@ -55,10 +55,6 @@ export const RAIL_COHORT_SETTING_KEYS = [
   'appRailLayoutDefaultedOn'
 ] as const
 
-export function resetUnsavedWebCohortsForTests(): void {
-  unsavedCohorts = null
-}
-
 function readWebCohorts(rawStoredSettings: string | null): WebCohorts {
   const storage = window.localStorage
   const frozen = storage.getItem(WEB_DEFAULTS_COHORT_STORAGE_KEY)
