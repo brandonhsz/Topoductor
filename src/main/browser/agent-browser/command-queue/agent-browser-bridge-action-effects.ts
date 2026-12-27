@@ -1,7 +1,7 @@
 import { BrowserError } from '../../browser-error'
 import { assertExpectedPageUrlForStep } from '../../cdp/input/browser-expected-page-url'
 import { assertRemoteCliBrowserAccess } from '../../../runtime/desktop-browser-bridge/remote-cli-browser-scope'
-import { AgentBrowserBridgeLifecycle } from '../session-lifecycle/agent-browser-bridge-lifecycle'
+import { AgentBrowserBridgeShutdown } from '../session-lifecycle/agent-browser-bridge-shutdown'
 import type { ResolvedBrowserCommandTarget } from '../session-routing/agent-browser-command-target'
 import { assertRemoteCliPageAccess } from '../../routing/input-ownership/remote-cli-page-admission'
 import type { ActionEffectsHost } from '../observation/agent-browser-action-effects'
@@ -15,7 +15,7 @@ import { runPageRead } from './agent-browser-page-read-lane'
 
 const EFFECTS_SNAPSHOT_TIMEOUT_MS = 5_000
 
-export abstract class AgentBrowserBridgeActionEffects extends AgentBrowserBridgeLifecycle {
+export abstract class AgentBrowserBridgeActionEffects extends AgentBrowserBridgeShutdown {
   // Direct navigation and input can skip the helper. Restore inside the URL guard, before delivery.
   protected async deliverPageCommand<T>(
     sessionName: string,
