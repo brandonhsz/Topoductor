@@ -16,13 +16,14 @@ import { chatRunInputRequest } from './automation-chat-run-observation'
 import { automationRunOperationId } from '../launch/automation-run-operation'
 import { observeAutomationChatRun } from './observe-automation-chat-run'
 
-const mocks = vi.hoisted(() => ({
-  host: {
+const mocks = vi.hoisted(() => {
+  const host = {
     automationRun: vi.fn(),
     observeConversationPublications: vi.fn(),
     queuedSendAnswer: vi.fn(async () => null)
   }
-}))
+  return { host: { ...host, reads: host } }
+})
 vi.mock('../../native-chat/agent-session-wire/host/structured-agent-session-registry', () => ({
   getStructuredAgentSessionHost: () => mocks.host
 }))
