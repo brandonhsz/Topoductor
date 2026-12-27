@@ -1,18 +1,17 @@
 /**
- * WSL reads an active slot's liveness, readiness and pid in one guest command; SSH keeps
- * `probeActiveTopodReadiness`'s separate reads. The answers are judged exactly as those are.
+ * WSL reads an active slot's pid and launch facts in the same command as its liveness and
+ * readiness, which are judged exactly as `probeActiveTopodReadiness` judges them.
  */
 import type { TopodHostTarget } from '../../managed-server/install/topod-host-transport'
 import type { TopodRemoteContext } from '../../managed-server/install/topod-remote-context'
-import { topodLivenessProbeCommand } from '../../managed-server/install/topod-remote-launch'
-import { readTopodReadinessNowCommand } from '../../managed-server/install/topod-remote-readiness-wait'
 import { execTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
 import { TOPOD_PID_FILENAME } from '../../managed-server/install/topod-remote-host-support'
 import { managedTopodInstallDir } from '../../managed-server/lifecycle/topod-managed-runtime-context'
 import {
   activeTopodReadinessFromOutput,
   assertActiveTopodLive,
-  TopodActiveReadinessError
+  topodActiveProbeCommand,
+  topodActiveProbeSections
 } from '../../managed-server/activation/topod-active-readiness'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
@@ -23,7 +22,6 @@ import {
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 
-const SECTION_END = '__TOPO_WSL_ACTIVE_PROBE_END__'
 const WSL_HOST_LAUNCH = '__TOPO_WSL_HOST_LAUNCH__'
 const OTHER_LAUNCH = '__TOPO_OTHER_LAUNCH__'
 
@@ -93,19 +91,13 @@ export async function readWslTopodPid(
   )
 }
 
-/** Each section ends with a marker on its own line; the newline before it is the probe's own. */
 export function wslTopodActiveProbeCommand(context: WslContext, fullVersion: string): string {
-  const installDir = managedTopodInstallDir(context, fullVersion)
-  const end = `printf '\\n%s\\n' ${SECTION_END}`
-  return [
-    topodLivenessProbeCommand(context.host, installDir),
-    end,
-    readTopodReadinessNowCommand(context.host, installDir),
-    end,
-    pidCommand(context, fullVersion),
-    // Same section as the pid: parsePid reads only its first number.
-    launchModeCommand(context, fullVersion)
-  ].join('\n')
+  return topodActiveProbeCommand(
+    context.host,
+    managedTopodInstallDir(context, fullVersion),
+    // One section: parsePid reads only its first number.
+    `${pidCommand(context, fullVersion)}\n${launchModeCommand(context, fullVersion)}`
+  )
 }
 
 export async function probeWslActiveTopod(
@@ -118,14 +110,7 @@ export async function probeWslActiveTopod(
     { conn: context.connection, host: context.host, signal },
     wslTopodActiveProbeCommand(context, fullVersion)
   )
-  const sections = output.split(`\n${SECTION_END}\n`)
-  if (sections.length !== 3) {
-    throw new TopodActiveReadinessError(
-      'unverifiable',
-      `topod ${fullVersion} process state is unverifiable.`
-    )
-  }
-  const [liveness = '', readiness = '', pid = ''] = sections
+  const [liveness = '', readiness = '', pid = ''] = topodActiveProbeSections(output, 3, fullVersion)
   const expectation = { buildHash, fullVersion }
   assertActiveTopodLive(liveness, expectation)
   return {

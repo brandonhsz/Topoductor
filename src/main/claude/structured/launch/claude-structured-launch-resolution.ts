@@ -284,6 +284,8 @@ export function claudeStructuredLaunchPart(
           ...topoExtras.withHarnessSystemPrompt(botOptions, harness.append),
           ...(promptSuggestions ? { promptSuggestions } : {}),
           extraArgs: {
+            // Before the user's Arguments for Claude, so their own --thinking-display wins.
+            ...thinkingDisplayArgs,
             ...discovery.extraArgs,
             ...CLAUDE_STRUCTURED_BASE_OPTIONS.extraArgs,
             ...permission.extraArgs,

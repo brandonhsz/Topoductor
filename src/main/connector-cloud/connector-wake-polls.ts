@@ -1,5 +1,6 @@
 // A poll client's wake channel: the hello answer's offer, and how long each poll holds.
 import type { ConnectorWakeOffer } from '../../../cloud/packages/connector-contract/src/wake-messages'
+import { isBackgroundRefreshSuspended } from '../power/system-power-lifecycle'
 import type { ConnectorPollClientOptions } from './connector-machine'
 import { ConnectorWakeChannel } from './connector-wake-channel'
 import { publishConnectorWake } from './connector-wake-listeners'
@@ -74,6 +75,9 @@ export class ConnectorWakePolls {
         return null
       }
       holdMs = turn?.holdMs
+    }
+    if (isBackgroundRefreshSuspended()) {
+      console.info('[connector] look for work skipped: the computer counts as asleep')
     }
     await waitWhileBackgroundSuspended(signal)
     if (signal.aborted || currentRev() !== helloRev) {

@@ -62,6 +62,8 @@ export async function deployTopodForHost(input: DeployInput): Promise<RuntimeDep
   if (!state || !mayMoveTopodToBun(state, { bun, bunRuntime: bunVersion })) {
     return node()
   }
+  // Pairing below uploads and takes the fence, so later deploys check the host again.
+  input = { ...input, preRead: undefined }
   const nodeVersion = await slotVersion(input.localTopodDir)
   const { active } = await readTopodActivationRecord(input)
   if (active !== bun || !topodRuntimePairOf(state, bun)) {

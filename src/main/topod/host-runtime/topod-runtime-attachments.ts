@@ -186,5 +186,5 @@ export function registerTopodRuntimeShutdownSteps(
   registerCleanup(() => runtime.closeNotificationDismissals())
   // Stop recovery retries before final profile flush.
   registerCleanup(() => runtime.stopRestoredMailRedrive())
-  registerCleanup(() => runtime.stopLegacyWorkerTerminalRecovery())
+  registerCleanup(() => runtime.parts.workers.stopLegacyWorkerTerminalRecovery())
 }

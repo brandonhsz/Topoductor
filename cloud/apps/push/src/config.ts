@@ -17,7 +17,8 @@ const EnvSchema = z.object({
   TOPO_PUSH_TURSO_URL: OptionalTextSchema,
   TOPO_PUSH_TURSO_AUTH_TOKEN: OptionalTextSchema,
   TOPO_PUSH_DATA_DIR: z.string().min(1).default('./data/push'),
-  TOPO_PUSH_DATABASE_POOL_MAX: z.coerce.number().int().positive().max(100).optional(),
+  // One connection stays free for session checks and one more for requests; background work needs a third.
+  TOPO_PUSH_DATABASE_POOL_MAX: z.coerce.number().int().min(3).max(100).optional(),
   TOPO_PUSH_APNS_KEY: OptionalTextSchema,
   TOPO_PUSH_APNS_KEY_ID: z.preprocess(
     (value) => (value === '' ? undefined : value),

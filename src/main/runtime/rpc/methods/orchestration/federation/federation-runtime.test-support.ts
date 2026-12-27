@@ -22,7 +22,7 @@ export function configureFederationWorkerRuntime(
     paneRuntimeId: 1,
     rendererGraphEpoch: 1
   }
-  vi.spyOn(runtime, 'validateOrchestrationAgentLauncher').mockImplementation(() => {})
+  vi.spyOn(runtime.parts.workers, 'validateOrchestrationAgentLauncher').mockImplementation(() => {})
   vi.spyOn(runtime, 'showRepo').mockResolvedValue({
     id: 'windows-repo',
     kind: 'git',
@@ -102,7 +102,7 @@ export function configureFederationWorkerRuntime(
     nextCursor: '1',
     limited: false
   })
-  vi.spyOn(runtime, 'closeTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.tabClose, 'closeTerminal').mockResolvedValue({
     handle,
     tabId: 'tab-windows-worker',
     ptyKilled: true

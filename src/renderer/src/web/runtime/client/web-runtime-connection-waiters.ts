@@ -48,7 +48,8 @@ export class WebRuntimeConnectionWaiters {
             withRemoteRuntimeConnectionHint(
               'Timed out while connecting to the remote Topo runtime.',
               this.options.endpoint
-            )
+            ),
+            { requestSent: false }
           )
         )
       }, timeoutMs)
