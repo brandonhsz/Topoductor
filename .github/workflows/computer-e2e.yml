@@ -37,6 +37,7 @@ on:
       - 'native/computer-use-macos/**'
       - 'native/computer-use-linux/**'
       - 'native/computer-use-windows/**'
+      - 'native/rust-toolchain.toml'
       - 'native/windows-cli-launcher/**'
       - 'skills/topo-computer-use/SKILL.md'
       - 'src/cli/**'

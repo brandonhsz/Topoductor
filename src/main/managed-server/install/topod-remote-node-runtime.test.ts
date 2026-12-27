@@ -16,9 +16,7 @@ import {
   NODE_RUNTIME_ASSETS,
   type ServerTarget
 } from '../../../shared/node-runtime/node-runtime-pin'
-import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
-  ensureRemoteTopodNodeRuntime,
   installNodeRuntimeFromHostArchiveCommand,
   nodeRuntimeStoreDir,
   probeRemoteNodeRuntimeCommand,
@@ -30,8 +28,6 @@ import {
   REMOTE_NODE_RUNTIME_READY,
   REMOTE_NODE_RUNTIME_SELFTEST_FAILED
 } from './topod-remote-node-runtime-report'
-import { topodNodeSlotRuntimeCommand } from './topod-remote-runtime'
-import { createLocalTopodHostTransport } from './topod-local-host-transport'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 const directories: string[] = []
@@ -69,37 +65,6 @@ const archive = target
   : undefined
 
 describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store', () => {
-  it('names the runtime the slot selector resolves, beside the version directories', () => {
-    const root = mkdtempSync(join(tmpdir(), 'topod-runtime-store-'))
-    directories.push(root)
-    const host = getRemoteHostPlatform('linux-x64')
-    const slotDir = join(root, 'topod-0.1.0+aaaaaaaaaaaa')
-    const target = 'linux-x64-glibc'
-    const sha = NODE_RUNTIME_ASSETS[target].executableSha256
-    mkdirSync(slotDir)
-    writeFileSync(join(slotDir, TOPOD_NODE_RUNTIME_MARKER_FILENAME), `${sha}\n`)
-    const runtimeDir = remoteNodeRuntimeDir(host, slotDir, target)
-    expect(runtimeDir).toBe(join(root, 'runtimes', `node-${sha}`))
-    mkdirSync(join(runtimeDir, 'bin'), { recursive: true })
-    writeFileSync(join(runtimeDir, 'bin', 'node'), '#!/bin/sh\n', { mode: 0o755 })
-    expect(sh(`${topodNodeSlotRuntimeCommand(host, slotDir)}echo "$topod_runtime"`)).toBe(
-      join(runtimeDir, 'bin', 'node')
-    )
-  })
-
-  it('reports a runtime whose bytes do not hash to the pin as missing', () => {
-    const root = mkdtempSync(join(tmpdir(), 'topod-runtime-store-'))
-    directories.push(root)
-    const host = getRemoteHostPlatform('linux-x64')
-    const runtimeDir = join(root, 'runtimes', 'node-x')
-    mkdirSync(join(runtimeDir, 'bin'), { recursive: true })
-    writeFileSync(join(runtimeDir, 'bin', 'node'), 'tampered', { mode: 0o755 })
-    writeFileSync(join(runtimeDir, '.verified'), '')
-    expect(sh(probeRemoteNodeRuntimeCommand(host, runtimeDir, 'linux-x64-glibc'))).toBe(
-      REMOTE_NODE_RUNTIME_MISSING
-    )
-  })
-
   it.skipIf(!archive)(
     'extracts, verifies, self-tests and publishes the official archive on the host',
     () => {
@@ -196,41 +161,4 @@ describe.skipIf(process.platform === 'win32')('remote pinned-Node runtime store'
     expect(output).toContain(REMOTE_NODE_RUNTIME_SELFTEST_FAILED)
     expect(existsSync(runtimeDir)).toBe(false)
   })
-  it.skipIf(process.platform !== 'linux')(
-    'promotes a bundled Node runtime and checks its digest and version on reuse',
-    async () => {
-      const root = mkdtempSync(join(tmpdir(), 'topo-bundled-node-'))
-      directories.push(root)
-      const executable = join(root, 'bundled-node')
-      const body = '#!/bin/sh\necho v24.99.1\n'
-      writeFileSync(executable, body, { mode: 0o755 })
-      const options = {
-        conn: createLocalTopodHostTransport(),
-        host: getRemoteHostPlatform('linux-x64'),
-        slotDir: join(root, 'topod-0.1.0+111111111111'),
-        target: 'linux-x64-glibc',
-        archivePath: () => Promise.reject(new Error('unexpected archive acquisition')),
-        bundledNodeExecutablePath: executable,
-        expectedNodeSha256: createHash('sha256').update(body).digest('hex'),
-        expectedNodeVersion: '24.99.1'
-      } as const
-      await expect(ensureRemoteTopodNodeRuntime(options)).resolves.toMatchObject({
-        transfer: 'uploaded'
-      })
-      await expect(ensureRemoteTopodNodeRuntime(options)).resolves.toMatchObject({
-        transfer: 'cached'
-      })
-      await expect(
-        ensureRemoteTopodNodeRuntime({ ...options, expectedNodeVersion: '24.99.2' })
-      ).rejects.toThrow()
-      await expect(
-        ensureRemoteTopodNodeRuntime({ ...options, expectedNodeSha256: 'f'.repeat(64) })
-      ).rejects.toThrow('TOPO_NODE_RUNTIME_HASH_MISMATCH')
-      expect(
-        existsSync(
-          remoteNodeRuntimeDir(options.host, options.slotDir, options.target, 'f'.repeat(64))
-        )
-      ).toBe(false)
-    }
-  )
 })

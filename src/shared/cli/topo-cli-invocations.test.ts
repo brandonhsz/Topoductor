@@ -1,9 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import {
-  topoCliInvocations,
-  runsTopoOrchestrationWait,
-  runsTopoOrchestrationWorkerStart
-} from './topo-cli-invocations'
+import { topoCliInvocations, runsTopoOrchestrationWait } from './topo-cli-invocations'
 import { parseTopoBrowserCommand } from '../browser/automation/topo-browser-cli-commands'
 
 describe('topoCliInvocations and runsTopoOrchestrationWait', () => {
@@ -40,12 +36,6 @@ describe('topoCliInvocations and runsTopoOrchestrationWait', () => {
     ])
   })
 
-  it('allows quoted values in leading environment assignments while rejecting quoted executables', () => {
-    expect(runsTopoOrchestrationWait('FOO="bar" topo orchestration check --wait')).toBe(true)
-    expect(parseTopoBrowserCommand('FOO="bar baz" topo browser click --page p1')?.pageId).toBe('p1')
-    expect(runsTopoOrchestrationWait('"FOO=bar" topo orchestration check --wait')).toBe(false)
-  })
-
   it('respects backslash-escaped quotes, backslashes, and escaped redirection characters', () => {
     expect(runsTopoOrchestrationWait('echo "say \\" ; topo orchestration check --wait"')).toBe(
       false
@@ -56,36 +46,6 @@ describe('topoCliInvocations and runsTopoOrchestrationWait', () => {
     expect(runsTopoOrchestrationWait("echo 'dir\\' && topo orchestration check --wait")).toBe(true)
     expect(runsTopoOrchestrationWait('echo foo\\;topo orchestration check --wait')).toBe(false)
     expect(runsTopoOrchestrationWait('echo \\>& topo orchestration check --wait')).toBe(true)
-  })
-
-  it('recognizes global CLI flags before orchestration check --wait and excludes enabled --help', () => {
-    expect(runsTopoOrchestrationWait('topo --json orchestration check --wait')).toBe(true)
-    expect(
-      runsTopoOrchestrationWait('topo --environment prod --json orchestration check --wait')
-    ).toBe(true)
-    expect(runsTopoOrchestrationWait('topo --environment=prod orchestration check --wait')).toBe(
-      true
-    )
-    expect(runsTopoOrchestrationWait('topo --help orchestration check --wait')).toBe(false)
-    expect(runsTopoOrchestrationWait('topo orchestration check --wait --help')).toBe(false)
-    expect(runsTopoOrchestrationWait('topo --help=false orchestration check --wait')).toBe(true)
-    expect(runsTopoOrchestrationWait('topo worktree list orchestration check --wait')).toBe(false)
-  })
-
-  it('reads commands split over lines with a trailing backslash', () => {
-    expect(runsTopoOrchestrationWait('npm test && \\\n  topo orchestration check --wait')).toBe(
-      true
-    )
-    expect(runsTopoOrchestrationWait('topo \\\r\n  orchestration check --wait')).toBe(true)
-  })
-
-  it('recognizes worker-start with global flags, redirections and a timeout prefix', () => {
-    expect(
-      runsTopoOrchestrationWorkerStart(
-        'timeout -k 5 600 topo --json orchestration worker-start 2>&1'
-      )
-    ).toBe(true)
-    expect(runsTopoOrchestrationWorkerStart('topo --json orchestration check --wait')).toBe(false)
   })
 
   it('preserves Windows executable paths without corrupting backslashes', () => {

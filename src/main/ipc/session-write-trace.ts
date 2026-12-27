@@ -17,7 +17,10 @@ import {
   visibleSessionHostIds
 } from '../persistence/migrating-topod-catalog/retained-source/topod-retained-source-session'
 import { isFrozenTopodSourceSessionPartition } from '../persistence/migrating-topod-catalog/source/catalog/topod-source-visibility'
-import { isWslMoveWindowWriteHeld } from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
+import {
+  isWslMoveUnsavedTextSaved,
+  isWslMoveWindowWriteHeld
+} from '../persistence/moving-wsl-projects/quiescence/wsl-move-window-write-hold'
 import { refusesWindowWrites } from '../persistence/window-session-write'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { applyRemoteDesktopOverlayPatch } from '../runtime/workspace-layout/remote-server-overlay-drafts'
@@ -40,7 +43,7 @@ export function isSessionPartitionFenced(
     refusesWindowWrites(hostId) ||
     isFrozenTopodSourceSessionPartition(store, hostId) ||
     Boolean(runtime.remoteServerLayouts?.isRuntimePartitionFrozen(hostId)) ||
-    isWslMoveWindowWriteHeld()
+    (isWslMoveWindowWriteHeld() && !isWslMoveUnsavedTextSaved())
   )
 }
 

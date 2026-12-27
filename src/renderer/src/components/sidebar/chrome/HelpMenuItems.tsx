@@ -55,6 +55,35 @@ function ExternalMenuItem({
   )
 }
 
+/** External docs and community links shared between Help and the rail's Resources submenu. */
+export function HelpExternalMenuItems({
+  showInnerSeparator = false
+}: {
+  showInnerSeparator?: boolean
+} = {}): React.JSX.Element {
+  const t = useTranslate()
+  return (
+    <>
+      <ExternalMenuItem
+        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.cdc87f897e', 'Docs')}
+        url={DOCS_URL}
+        icon={<BookOpen className="size-3.5" />}
+      />
+      <ExternalMenuItem
+        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5f83d86d92', 'Changelog')}
+        url={CHANGELOG_URL}
+        icon={<ScrollText className="size-3.5" />}
+      />
+      {showInnerSeparator ? <DropdownMenuSeparator /> : null}
+      <ExternalMenuItem
+        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5687ab246a', 'GitHub')}
+        url={GITHUB_URL}
+        icon={<Github className="size-3.5" />}
+      />
+    </>
+  )
+}
+
 /** Help's Milestones row (opens the setup guide). `badge` shows done/total as text (the rail's account menu). */
 export function MilestonesMenuItemContent({
   milestones,
@@ -167,22 +196,7 @@ export function HelpMenuItems({
         <School className="size-3.5" />
         {t('auto.components.sidebar.SidebarSettingsHelpMenu.b7e4d2a19c', 'Onboarding')}
       </DropdownMenuItem>
-      <ExternalMenuItem
-        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.cdc87f897e', 'Docs')}
-        url={DOCS_URL}
-        icon={<BookOpen className="size-3.5" />}
-      />
-      <ExternalMenuItem
-        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5f83d86d92', 'Changelog')}
-        url={CHANGELOG_URL}
-        icon={<ScrollText className="size-3.5" />}
-      />
-      {innerSeparator}
-      <ExternalMenuItem
-        label={t('auto.components.sidebar.SidebarSettingsHelpMenu.5687ab246a', 'GitHub')}
-        url={GITHUB_URL}
-        icon={<Github className="size-3.5" />}
-      />
+      <HelpExternalMenuItems showInnerSeparator={dividers === 'default'} />
       <DropdownMenuSeparator />
       <DropdownMenuItem
         disabled={updateStatus.state === 'checking' || updateStatus.state === 'downloading'}

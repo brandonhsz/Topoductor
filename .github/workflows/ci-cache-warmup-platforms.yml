@@ -9,6 +9,7 @@ on:
       - '.github/workflows/ci-cache-warmup-platforms.yml'
       - '.github/actions/desktop-rust-cache/**'
       - 'config/.bun-version'
+      - 'native/rust-toolchain.toml'
       - 'native/topo-sidecar/**'
       - 'native/topo-terminal-host/**'
       - 'config/scripts/native-build/build-topo-terminal-host.mjs'

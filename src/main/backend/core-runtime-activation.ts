@@ -125,11 +125,7 @@ export async function activateBackendRuntime(
   // Initialize sealing before Store load unseals protected settings.
   await timed('secret-store', () => host.prepareSecrets(runtimeUserDataPath))
   const { store: profileStore, authority: profileStateAuthority } = await timed('profile', () =>
-    createTopodProfileStateStartup(
-      runtimeUserDataPath,
-      host.onPersistenceSaveDelayChanged,
-      host.initializeHomeWorkspace
-    )
+    createTopodProfileStateStartup(runtimeUserDataPath, host)
   )
   profileShutdown.store = profileStore
   setGiteaApiBaseUrlResolver(() => profileStore.getSettings().giteaApiBaseUrl)

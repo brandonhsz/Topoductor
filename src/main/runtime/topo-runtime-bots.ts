@@ -25,13 +25,17 @@ import type { BotShareDownloadPolicy } from '../bots/sharing/bot-share-receive'
 import type { BotShareService } from '../bots/sharing/bot-share-service'
 import { LazyBotShareServices, type BotShareClientSource } from './topo-runtime-bot-shares'
 import { runtimeBotWork, type BotWorkRuntime } from '../bots/bot-work-runtime'
-import type { WorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
-import type { WorkspaceLineage } from '../../shared/worktree/lineage-types'
 import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
 import { brainStoreFile, type BrainRemote } from '../brain/brain-ops'
 import { profileAccountUserId } from '../topo-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../topo-profiles/profile-storage-paths'
-import { TopoRuntimeWithBotTeamShare } from './topo-runtime-bot-team-share'
+import {
+  revokeDeletedBotShareDevices,
+  type BotShareDevices
+} from '../bots/team-share/bot-share-access'
+import type { PhoneAccountAccess } from '../phone-account-access/phone-account-access'
+import type { BotInviteCloudCall } from '../bots/team-share/bot-invite-email'
+import { TopoRuntimeWithRepositoryCommands } from './construction/runtime-repository-command-state'
 import { watchBotSettingsChangeSources } from '../bots/settings/bot-settings-change-sources'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
 import type { BotChatTreeIndex } from '../bots/chat-tree/bot-chat-tree-index'
@@ -43,9 +47,32 @@ import { runtimeBotWorkerNotices } from '../bots/runtime-bot-worker-notices'
 import { botItemOfReport } from '../bots/bot-item-report-fact'
 import { botItemOwnerOfMail } from '../bots/bot-item-owner-admission'
 import { UnsettledBotSessions } from '../bots/bot-unsettled-sessions'
-import * as botMcpScopes from '../bots/bot-project-session-context'
+import { ProjectBoundBotMcpScopes } from '../bots/project-bound-bot-mcp-scopes'
 
-export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
+export abstract class TopoRuntimeWithBots extends TopoRuntimeWithRepositoryCommands {
+  /** The RPC server's teammate devices of shared bots, set as it is made; null without one. */
+  botShareDevices: BotShareDevices | null = null
+  /** Phones opened by sign-in; null on a host without Topo Cloud. */
+  phoneAccess: Pick<PhoneAccountAccess, 'renew' | 'phones' | 'teammates'> | null = null
+
+  private readonly shareHostKeyListeners = new Set<() => void>()
+
+  /** The RPC server loaded its pairing identity: held messages now have a key to be sealed to, which
+   *  the connector's hello publishes (hostKey). */
+  onBotShareHostKeyReady(listener: () => void): () => void {
+    this.shareHostKeyListeners.add(listener)
+    return () => this.shareHostKeyListeners.delete(listener)
+  }
+
+  notifyBotShareHostKeyReady(): void {
+    for (const listener of this.shareHostKeyListeners) {
+      listener()
+    }
+  }
+
+  /** This host's signed-in Topo Cloud calls, set where its connector installs (desktop, serve, topod). */
+  botCloudAuth: BotInviteCloudCall | null = null
+
   /** Set at construction (topod: as its account installs); a profile switch publishes another
    *  active profile while this store lives on. */
   protected servedTopoProfileId: string | null = null
@@ -70,12 +97,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
   imessageHost: IMessageHost | null = null
 
   private readonly botWriteListeners = new Set<() => void>()
-  private lastProjectBoundBotMcpScopes: botMcpScopes.ProjectBoundBotMcpScopesSnapshot | null = null
   readonly unsettledBotSessions = new UnsettledBotSessions()
-
-  private snapshotBotMcpScopes() {
-    return botMcpScopes.snapshotProjectBoundBotMcpScopes(this.bots.list(), this.store ?? undefined)
-  }
 
   override beforeEditorSave(path: string): Promise<((saved: string) => void) | null> {
     return botMemoryEditorSave(path, {
@@ -100,7 +122,7 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
       if (catalogChanged) {
         this.notifyReposChanged()
       } else {
-        this.syncProjectBoundBotMcpScopesSnapshot()
+        this.projectBoundMcpScopes.sync()
       }
       this.botWriteListeners.forEach((listener) => listener())
       this.botChangeNotices.changed({ kinds: ['bot'] })
@@ -141,7 +163,9 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
       void this.botVersions.removed(botId).catch(() => undefined)
       const salvage = hostSalvageStore()
       void salvage.forget(botId).catch(() => undefined)
-      await this.forgetSharedBot(botId)
+      // A deleted agent leaves no teammate workspace or device that reached it.
+      await this.teammateWorkspaceEnding.endUnshared()
+      await revokeDeletedBotShareDevices(this.botShareDevices, botId)
       void (
         this.telegramHost
           ? this.telegramHost.forgetBot(botId)
@@ -150,6 +174,13 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
       void this.larkHost?.forgetBot(botId).catch(() => undefined)
       void this.bots.slackIcons.forget(botId).catch(() => undefined)
     }
+  })
+
+  private readonly projectBoundMcpScopes = new ProjectBoundBotMcpScopes({
+    bots: this.bots,
+    getStore: () => this.store ?? undefined,
+    notifyMcpServersChanged: () => this.notifyMcpServersChanged(),
+    botsChanged: (scope) => this.botChangeNotices.changed(scope)
   })
 
   private readonly shareServices = new LazyBotShareServices({
@@ -293,8 +324,6 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
 
   protected abstract leaveBotGroups(botId: string): Promise<void>
 
-  abstract listWorkspaceLineage(): Promise<Record<WorkspaceKey, WorkspaceLineage>>
-
   abstract showManagedTerminalWorkspace(
     ...args: Parameters<BotWorkRuntime['showManagedTerminalWorkspace']>
   ): ReturnType<BotWorkRuntime['showManagedTerminalWorkspace']>
@@ -317,28 +346,8 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
     this.botChangeNotices.changed({ kinds: ['settings'], ...(botId ? { botIds: [botId] } : {}) })
   )
 
-  private syncProjectBoundBotMcpScopesSnapshot(): void {
-    this.lastProjectBoundBotMcpScopes = this.bots.enabled() ? this.snapshotBotMcpScopes() : null
-  }
-
-  /** Project/repo catalog changes can shift a project-bound bot's MCP workspace key and checklist exclusions. */
   notifyProjectBoundBotMcpScopesChanged(): void {
-    if (!this.bots.enabled()) {
-      this.lastProjectBoundBotMcpScopes = null
-      return
-    }
-    const next = this.snapshotBotMcpScopes()
-    const { changedBotIds, homeKeysChanged } = botMcpScopes.diffProjectBoundBotMcpScopes(
-      this.lastProjectBoundBotMcpScopes,
-      next
-    )
-    this.lastProjectBoundBotMcpScopes = next
-    if (homeKeysChanged) {
-      this.notifyMcpServersChanged()
-    }
-    if (changedBotIds.length > 0) {
-      this.botChangeNotices.changed({ botIds: changedBotIds, kinds: ['settings'] })
-    }
+    this.projectBoundMcpScopes.changed()
   }
 
   notifyBotsChanged = (scope: BotChangeScope = {}): void => this.botChangeNotices.changed(scope)

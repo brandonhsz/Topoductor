@@ -21,6 +21,7 @@ export type WorkerThreadRole =
   | 'topo-journal-sql-reader'
   | 'topo-journal-sql-writer'
   | 'topo-main-thread-hang-watchdog'
+  | 'topo-markdown-account-home'
   | 'topo-opencode-sqlite-reader'
   | 'topo-orchestration-checkpoint'
   | 'topo-orchestration-reader'

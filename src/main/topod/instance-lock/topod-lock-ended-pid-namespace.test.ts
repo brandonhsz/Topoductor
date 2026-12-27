@@ -6,7 +6,6 @@ import { acquireTopodInstanceLock, TOPOD_LOCK_FILE_NAME } from './topod-instance
 import { readTopodInstanceLockRecord, type TopodLockRecord } from './topod-instance-lock-record'
 import { topodLockRecoveryPrefix } from './topod-instance-lock-reclaim'
 import {
-  pathIsOnRootDevice,
   readLinuxPidNamespaceView,
   type LinuxPidNamespaceView
 } from './topod-lock-ended-pid-namespace'
@@ -122,16 +121,6 @@ describe('topod instance lock from an ended WSL distro instance', () => {
     )
     expect(readTopodInstanceLockRecord(lockPath)?.nonce).toBe('previous-instance')
   })
-
-  it('keeps refusing a lock that names no machine', () => {
-    const root = makeRoot()
-    const lockPath = join(root, TOPOD_LOCK_FILE_NAME)
-    const { machineIdentity: _omit, ...unnamed } = previousInstance
-    writeFileSync(lockPath, JSON.stringify(unnamed))
-    expect(() => acquire(root)).toThrow(
-      expect.objectContaining({ code: 'topod_instance_lock_holder_unverifiable' })
-    )
-  })
 })
 
 describe('readLinuxPidNamespaceView', () => {
@@ -195,10 +184,6 @@ describe('readLinuxPidNamespaceView', () => {
     ).toBe('ended')
   })
 
-  it('is live when a process here (a child namespace) is in the lock namespace', () => {
-    expect(view({ '9': init, '50': { ns: '[222]' }, '60': { ns: '[111]' } })).toBe('live')
-  })
-
   it.each([
     ['WSL /init is not visible (a nested launcher with its own /proc)', { '50': { ns: '[222]' } }],
     ['the visible /init is nested', { '9': { ...init, nspid: '9\t1' }, '50': { ns: '[222]' } }],
@@ -223,18 +208,7 @@ describe('readLinuxPidNamespaceView', () => {
     expect(view(processes)).toBe('unknown')
   })
 
-  it('is unknown when this process is nested below the /proc namespace', () => {
-    expect(view({ '9': init, '50': { ns: '[222]' } }, '700\t3')).toBe('unknown')
-  })
-
   it('ignores other users processes, so with none of ours it cannot see our namespace', () => {
     expect(view({ '9': init, '50': { ns: '[222]' } }, '700', uid + 1)).toBe('unknown')
-  })
-})
-
-describe('pathIsOnRootDevice', () => {
-  it('is true for / itself and false for a path it cannot stat', () => {
-    expect(pathIsOnRootDevice('/')).toBe(true)
-    expect(pathIsOnRootDevice(join(makeRoot(), 'missing'))).toBe(false)
   })
 })

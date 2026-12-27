@@ -3,7 +3,6 @@ import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/top
 import { settleTopodDecommissionStop } from '../lifecycle/topod-decommission-stop'
 import type { TopodSnapshotVerdict } from './topod-activation-transaction'
 import type { TopodCandidateProcess } from './topod-foreground-candidate-process'
-import { topodStopFreedTheHost } from '../install/topod-remote-process-control'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
@@ -96,12 +95,12 @@ export async function stopTransactionIncumbent(
   if (stopped === 'stopped') {
     onSignalled?.()
   }
-  if (topodStopFreedTheHost(stopped)) {
+  if (stopped === 'stopped' || stopped === 'killed') {
     return null
   }
-  // No stop was sent: a slot that died before readiness (or exec) has no PID to agree with (#52171).
+  // Even matching PID and readiness files can predate the current data-root owner.
   if (
-    (stopped === 'unknown' || stopped === 'no-pid') &&
+    (stopped === 'already-exited' || stopped === 'unknown' || stopped === 'no-pid') &&
     (await slotProvenStopped(options, incumbent.remoteDir, candidateDir ? [candidateDir] : []))
   ) {
     return null

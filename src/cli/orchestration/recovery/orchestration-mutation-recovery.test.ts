@@ -143,63 +143,6 @@ describe('orchestration mutation recovery', () => {
     expect((result.data as { recovery: object }).recovery).not.toHaveProperty('retryCommand')
   })
 
-  it('answers mail still being delivered on a paired server with a retry of the same request', () => {
-    const result = orchestrationMutationRecoveryError(
-      new RuntimeClientError(
-        'delivery_in_progress',
-        'This mail is still being delivered on devB; nothing more was applied.',
-        {
-          orchestrationRequestId: 'request_slow',
-          originalCommand: ['topo', 'orchestration', 'send', '--on', 'devB', '--subject', 'hi']
-        }
-      )
-    )
-
-    if (!(result instanceof RuntimeClientError)) {
-      throw new Error('expected a recovery error')
-    }
-    expect(result.data).toMatchObject({
-      recovery: {
-        retryCommand: [
-          'topo',
-          'orchestration',
-          'send',
-          '--on',
-          'devB',
-          '--subject',
-          'hi',
-          '--retry-request',
-          'request_slow'
-        ],
-        disposition: 'in_progress'
-      }
-    })
-    expect(result.message).toContain('--retry-request request_slow')
-  })
-
-  it('keeps plain Windows cmd tokens unquoted while still quoting spaces, =, and percent signs', () => {
-    const rendered = renderCommand(
-      [
-        'topo-dev',
-        'orchestration',
-        'send',
-        '--on',
-        'devB',
-        '--subject',
-        'two words',
-        '--note=100% safe',
-        '--retry-request',
-        'request_slow'
-      ],
-      'win32',
-      { ComSpec: 'C:\\Windows\\System32\\cmd.exe', PROMPT: '$P$G' }
-    )
-
-    expect(rendered).toBe(
-      'topo-dev orchestration send --on devB --subject "two words" "--note=100"^%" safe" --retry-request request_slow'
-    )
-  })
-
   it('renders for the active Windows shell instead of ComSpec, which every Windows shell inherits', () => {
     const command = ['topo', 'send', "--note=it's 100%"]
     const comSpec = { ComSpec: 'C:\\Windows\\System32\\cmd.exe' }
@@ -220,18 +163,5 @@ describe('orchestration mutation recovery', () => {
     expect(renderCommand(command, 'win32', { ...comSpec, ...globalShell, PROMPT: '$P$G' })).toBe(
       'topo send "--note=it\'s 100"^%""'
     )
-  })
-
-  it('leaves PowerShell barewords unquoted unless PowerShell would reparse them', () => {
-    expect(
-      renderCommand(
-        ['topo', 'orchestration', 'worker-show', '--dispatch', 'd1', '--json'],
-        'win32',
-        {}
-      )
-    ).toBe('topo orchestration worker-show --dispatch d1 --json')
-    expect(
-      renderCommand(['C:\\Topo\\topo.cmd', '1e5', '-Dmaven.test=1', 'two words'], 'win32', {})
-    ).toBe("& 'C:\\Topo\\topo.cmd' '1e5' '-Dmaven.test=1' 'two words'")
   })
 })

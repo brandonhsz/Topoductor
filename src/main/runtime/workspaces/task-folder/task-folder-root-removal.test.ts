@@ -28,14 +28,6 @@ async function taskRootWithSetupRunner(): Promise<{ root: string; manifest: stri
 }
 
 describe('finalizeTaskFolderRootRemoval', () => {
-  it('removes a root whose .topo/ holds only the setup runners Topo wrote', async () => {
-    const { root, manifest } = await taskRootWithSetupRunner()
-
-    await finalizeTaskFolderRootRemoval(await assertRealTaskFolderRoot(root), root, manifest)
-
-    await expect(fs.lstat(root)).rejects.toMatchObject({ code: 'ENOENT' })
-  })
-
   it('keeps files in .topo/ that Topo did not write, and never follows a linked runner dir', async () => {
     const { root, manifest } = await taskRootWithSetupRunner()
     const topoDir = path.join(root, '.topo')

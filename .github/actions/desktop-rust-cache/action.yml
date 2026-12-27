@@ -21,7 +21,7 @@ runs:
         import { topoTerminalHostFingerprint } from './config/scripts/native-build/build-topo-terminal-host.mjs'
         const { platform, arch } = process
         const hash = createHash('sha256')
-          .update(execFileSync('rustc', ['-Vv']))
+          .update(execFileSync('rustc', ['-Vv'], { cwd: 'native' }))
           .update(topoSidecarFingerprint(process.cwd(), platform, arch))
         const binaries = [`native/topo-sidecar/.build/${platform}-${arch}/topo-sidecar${platform === 'win32' ? '.exe' : ''}`]
         if (platform === 'darwin') {

@@ -14,7 +14,7 @@ import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id
 import type { AutomaticSwitchTerminalPane } from '../../../providers/accounts/automatic-switch-adapter'
 import type { RuntimePtyWorktreeRecord } from '../../terminal/records/runtime-terminal-state-records'
 import { WorkspaceAgentSessionResume } from './resume-agent-session-in-workspace'
-import { TopoRuntimeWithAgentSessionResumeOwnership } from './agent-session-resume-ownership'
+import { TopoRuntimeWithMobileSessionTabActivation } from './mobile-session-tab-activation'
 import { PaneMoveResumeRecords } from './pane-move-resume-record'
 import { withoutStoppedTerminal } from './stopped-pane-terminal'
 import { replacedPaneBindingState } from '../../../persistence/loading-store/terminal-bindings/replaced-pane-binding'
@@ -23,7 +23,7 @@ import type { TopoRuntimeWithCreateRuntimeOwnedMobileSessionTerminal as OwnedMob
 import { isLocalLivePty } from '../../terminal/identity/terminal-pane-account-match'
 import type { AgentPaneRestartResult, PaneRestartSession } from './restart-agent-pane-types'
 
-export abstract class TopoRuntimeWithPaneRestartPreflight extends TopoRuntimeWithAgentSessionResumeOwnership {
+export abstract class TopoRuntimeWithPaneRestartPreflight extends TopoRuntimeWithMobileSessionTabActivation {
   protected abstract createRuntimeOwnedMobileSessionTerminal(
     ...args: Parameters<OwnedMobileTerminalCreate['createRuntimeOwnedMobileSessionTerminal']>
   ): ReturnType<OwnedMobileTerminalCreate['createRuntimeOwnedMobileSessionTerminal']>
@@ -33,12 +33,13 @@ export abstract class TopoRuntimeWithPaneRestartPreflight extends TopoRuntimeWit
     resolveLaunchScope: (selector) =>
       this.resolveTerminalWorkspaceLaunchScope(selector, undefined, { wslUserAct: true }),
     isLiveInAnotherPane: (session, paneKey) =>
-      this.isProviderSessionLiveInAnotherPane(session, paneKey),
+      this.providerSessionHolders.isLiveInAnotherPane(session, paneKey),
     getSession: (worktreeId) => this.getWorkspaceSessionForWorktree(worktreeId),
-    isPaneOwnedRecord: (record) => this.isPaneOwnedResumeRecord(record),
+    isPaneOwnedRecord: (record) => this.paneOwnedResume.ownsRecord(record),
     resolveResumeCommand: (workspace, record) =>
       this.resolveMobileSessionResumeCommand(workspace, record),
-    claimSleepRecord: (worktreeId, record) => this.claimSleepRecord(worktreeId, record),
+    claimSleepRecord: (worktreeId, record) =>
+      this.paneOwnedResume.claimSleepRecord(worktreeId, record),
     createTerminal: (worktreeId, launch) => {
       // Seed saved tabs before create publishes onto the workspace snapshot.
       this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId)
@@ -178,12 +179,9 @@ export abstract class TopoRuntimeWithPaneRestartPreflight extends TopoRuntimeWit
     if (!(await this.resolvePaneRestart(pty, resumed, true))) {
       return 'no_resume_command'
     }
-    const busy = await this.isProviderSessionLiveInAnotherPane(
-      resumed,
-      paneKey,
-      undefined,
-      listing
-    ).catch(() => true)
+    const busy = await this.providerSessionHolders
+      .isLiveInAnotherPane(resumed, paneKey, undefined, listing)
+      .catch(() => true)
     return refusal() ?? (busy ? 'busy' : null)
   }
 

@@ -15,7 +15,8 @@ import {
   TOPOD_READINESS_MAX_BYTES,
   TOPOD_PID_FILENAME,
   posixProcessAliveShellFunction,
-  posixProcessArgsShellFunction
+  posixProcessArgsShellFunction,
+  posixSlotPidReusedShellFunction
 } from './topod-remote-host-support'
 import { posixSlotServerArgsMatchShellFunction } from './topod-remote-pid-marker'
 import {
@@ -116,7 +117,10 @@ export function stopTopodCommand(
             `"$topod_runtime" --orca-internal-child read-readiness-pid ${readiness} 2>/dev/null || { ${aotReadinessFallback}; } || { [ -n "$topod_legacy_rt" ] && [ -x "$topod_legacy_rt" ] && "$topod_legacy_rt" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null; }; ` +
             `else BUN_BE_BUN=1 "$topod_runtime" -e ${quotePosixShell(readRuntimePid)} ${readiness} 2>/dev/null; fi) || { echo UNKNOWN; exit 0; };`,
           '[ "$pid" = "${runtime_answer%%:*}" ] || { echo UNKNOWN; exit 0; };',
-          'stop_mode=${runtime_answer#*:};'
+          'stop_mode=${runtime_answer#*:};',
+          posixSlotPidReusedShellFunction(),
+          // Only the slot's own topod reads a stop request, but a signal would reach whatever reused the PID.
+          '[ "$stop_mode" = request ] || ! topod_reused "$pid" || { echo ALREADY_EXITED; exit 0; };'
         ]),
     'topod_alive "$pid" || { echo ALREADY_EXITED; exit 0; };',
     'topod_used_request=0;',

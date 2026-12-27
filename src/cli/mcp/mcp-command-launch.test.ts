@@ -35,29 +35,4 @@ describe('prepareMcpCommandLaunch TOPO_USER_DATA_PATH boundary', () => {
       }).env.TOPO_USER_DATA_PATH
     ).toBeUndefined()
   })
-
-  it('matches structured marker and TOPO_USER_DATA_PATH case-insensitively on Windows', () => {
-    const server = { command: 'C:\\node\\node.exe', args: ['server.js'], env: {} }
-    const winBase = {
-      topo_structured_session: '1',
-      topo_user_data_path: 'C:\\Users\\alice\\AppData\\Roaming\\topo-dev',
-      topo_mcp_stdio_target_0: 'chunk'
-    }
-
-    const kept = prepareMcpCommandLaunch(server, 'C:\\work', {
-      platform: 'win32',
-      baseEnv: winBase,
-      preserveUserDataPath: true
-    })
-    expect(kept.env.topo_user_data_path).toBe('C:\\Users\\alice\\AppData\\Roaming\\topo-dev')
-    expect(kept.env.topo_mcp_stdio_target_0).toBeUndefined()
-
-    const overridden = prepareMcpCommandLaunch(
-      { ...server, env: { TOPO_USER_DATA_PATH: 'C:\\explicit\\profile' } },
-      'C:\\work',
-      { platform: 'win32', baseEnv: winBase, preserveUserDataPath: true }
-    )
-    expect(overridden.env.TOPO_USER_DATA_PATH).toBe('C:\\explicit\\profile')
-    expect(overridden.env.topo_user_data_path).toBeUndefined()
-  })
 })

@@ -20,6 +20,7 @@ import { nativeChatMarkdownImageSources } from '../../markdown/native-chat-markd
 import { NATIVE_CHAT_SUBAGENT_HEAD_PX } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import { nativeChatMessageSlotHeight } from './native-chat-message-slot-height'
 import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
+import { nativeChatUnsettledTurnKey } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
 import type { NativeChatSubagentHead } from '../../subagents/native-chat-subagent-scope'
 import { compareNativeChatDisplayMessages as compareMessages } from '../../../../../../shared/native-chat/transcript/messages/native-chat-message-order'
 import { isImageOperation } from '../../../../../../shared/native-chat/transcript/images/native-chat-generated-image'
@@ -158,6 +159,7 @@ export function buildNativeChatTranscript(
   const automationTurns = nativeChatAutomationTurnKeys(messages, turnKeys)
   const actingTurns = nativeChatActingTurnKeys(messages, turnKeys)
   const working = input.isWorking || input.lifecycleWorking
+  const unsettledTurnKey = nativeChatUnsettledTurnKey(liveTurnKey, working, input.queueSendsNext)
   const workingRows = messages.map((message, index) =>
     isNativeChatRowInLiveWorkingTurn(
       turnKeys[index],
@@ -230,8 +232,7 @@ export function buildNativeChatTranscript(
           ? (turnStatuses.active ?? undefined)
           : (turnStatuses.completedByTurn[turnKey] ?? undefined)
     const endsTurn = turnKey !== undefined && lastRowByTurn.get(turnKey) === index
-    const turnDiff =
-      endsTurn && (!workingRows[index] || input.queueSendsNext) ? turnDiffs.get(turnKey) : undefined
+    const turnDiff = endsTurn && turnKey !== unsettledTurnKey ? turnDiffs.get(turnKey) : undefined
     const openedPullRequests = endsTurn ? openedPullRequestsByTurn?.get(turnKey) : undefined
     const claudeArtifacts = endsTurn ? claudeArtifactsByTurn?.get(turnKey) : undefined
     // An undrawn answer draws only its bar, as a folded row does.

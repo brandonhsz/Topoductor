@@ -16,8 +16,8 @@ Standalone native Rust filesystem watcher sidecar (`topo-sidecar watch`) that st
 
 ```bash
 # Clippy + unit, fuzz, and integration tests
-cargo clippy --manifest-path native/topo-sidecar/Cargo.toml --all-targets --locked -- -D warnings
-cargo test --manifest-path native/topo-sidecar/Cargo.toml --locked
+(cd native/topo-sidecar && cargo clippy --all-targets --locked -- -D warnings)
+(cd native/topo-sidecar && cargo test --locked)
 
 # Build release binary for Topo
 node config/scripts/native-build/build-topo-sidecar.mjs

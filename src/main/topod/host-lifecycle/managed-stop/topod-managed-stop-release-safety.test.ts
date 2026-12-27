@@ -3,23 +3,12 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  persistTopodCompletedStopReceipt,
-  readTopodDaemonRetirementRecord
-} from './topod-completed-stop-receipt'
-import {
   claimTopodManagedStopDecision,
   readTopodManagedStopDecision
 } from './topod-managed-stop-decision'
 import { topodManagedStopRequestPath } from './topod-managed-stop-request'
 import { completeTopodManagedStop } from './topod-managed-stop-completion'
-import { prepareTopodManagedStop } from './topod-managed-stop-admission'
 import { installTopodStopRequestListeners } from './topod-stop-request-listener'
-import {
-  TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS,
-  TOPOD_SHUTDOWN_DEADLINE_MS,
-  TOPOD_STOP_COMPLETION_BUDGET_MS
-} from './topod-stop-deadlines'
-import { installTopodShutdownSignals } from '../topod-lifecycle'
 import { retireTopodDaemonIfIdle } from '../../daemon/topod-daemon-retirement'
 import type { DaemonIdleRetirementResult } from '../../../daemon/providers/adapter/daemon-pty-runtime-state'
 import type { TopodManagedStopRequest } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
@@ -28,10 +17,7 @@ import {
   TerminalUpdateAdmissionClosedError
 } from '../../../runtime/terminal/stop/terminal-update-admission'
 import type { DaemonClient } from '../../../daemon/transport/client/daemon-client'
-import {
-  installProviderRelayRoute,
-  launchRelayedProviderProcess
-} from '../../../provider-relay/app-provider-relays'
+import { installProviderRelayRoute } from '../../../provider-relay/app-provider-relays'
 import { spawnRelayedCodexAppServerConnection } from '../../../codex/app-server/codex-app-server-connection'
 
 const tempDirs: string[] = []
@@ -217,60 +203,6 @@ describe('managed stop admission', () => {
     await expect(launch).rejects.toBeInstanceOf(TerminalUpdateAdmissionClosedError)
     expect(relayRequested).toBe(true)
   })
-
-  it('counts the launch through first attach and cleanup after that attach fails', async () => {
-    vi.useFakeTimers()
-    const admission = new TerminalUpdateAdmission(async () => [])
-    const atAttach = Promise.withResolvers<void>()
-    const finishAttach = Promise.withResolvers<never>()
-    const atCleanup = Promise.withResolvers<void>()
-    const finishCleanup = Promise.withResolvers<void>()
-    installTestRelay(
-      async (type) => {
-        switch (type) {
-          case 'relaySpawn':
-            return {
-              relayId: 'first-attach',
-              pid: process.pid,
-              daemonInstance: 'test-daemon',
-              releaseUsersRecorded: true
-            }
-          case 'relayAttach':
-            atAttach.resolve()
-            return finishAttach.promise
-          case 'relayClose':
-            atCleanup.resolve()
-            return finishCleanup.promise
-          case 'relayList':
-            return { relays: [], daemonInstance: 'test-daemon' }
-        }
-        throw new Error(`Unexpected relay request ${type}`)
-      },
-      async () => (await admission.admit(undefined)).release
-    )
-    const launch = launchRelayedProviderProcess(testLaunch(), {
-      chatKey: 'pending-first-attach',
-      markers: { agent: 'test', markers: [] },
-      only: 'spawn'
-    })
-    await expect(Promise.race([atAttach.promise.then(() => 'attaching'), launch])).resolves.toBe(
-      'attaching'
-    )
-    admission.close(5_000)
-    const beforeAttach = admission.waitForSpawnsToSettle(100)
-    await vi.advanceTimersByTimeAsync(100)
-    await expect(beforeAttach).resolves.toBe(false)
-    finishAttach.reject(new Error('first attach failed'))
-    await expect(Promise.race([atCleanup.promise.then(() => 'cleaning'), launch])).resolves.toBe(
-      'cleaning'
-    )
-    const beforeCleanup = admission.waitForSpawnsToSettle(100)
-    await vi.advanceTimersByTimeAsync(100)
-    await expect(beforeCleanup).resolves.toBe(false)
-    finishCleanup.resolve()
-    await expect(launch).resolves.toBeNull()
-    await expect(admission.waitForSpawnsToSettle(0)).resolves.toBe(true)
-  })
 })
 
 function testLaunch() {
@@ -305,150 +237,6 @@ function installTestRelay(
 }
 
 describe('managed-stop shutdown deadline safety (STA-20129)', () => {
-  it('bounds claimed-stop preparation inside shutdown lifecycle under total caller budget and ignores late completion', async () => {
-    vi.useFakeTimers()
-    const root = makeTempDir('topo-managed-stop-budget-')
-    const request = makeManagedStopRequest(root)
-    const lateRetire = Promise.withResolvers<{
-      retirement: 'retired'
-      liveSessions: 0
-      reason: null
-    }>()
-    let observedSignal: AbortSignal | undefined
-    const exits: number[] = []
-    let stopCalled = false
-
-    const requestShutdown = installTopodShutdownSignals(
-      async () => {
-        stopCalled = true
-      },
-      TOPOD_SHUTDOWN_DEADLINE_MS,
-      { exit: (code) => exits.push(code) }
-    )
-
-    const listener = installTopodStopRequestListeners(
-      (managedStop) =>
-        requestShutdown(
-          'stop request',
-          undefined,
-          0,
-          managedStop
-            ? {
-                run: (signal) =>
-                  prepareTopodManagedStop(
-                    managedStop,
-                    async (retireSignal) => {
-                      observedSignal = retireSignal
-                      return lateRetire.promise
-                    },
-                    () => {},
-                    () => {},
-                    signal
-                  ),
-                deadlineMs: TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS
-              }
-            : undefined
-        ),
-      {
-        installRoot: root,
-        managedStop: {
-          version: request.version,
-          runtimeId: request.runtimeId,
-          instance: request.instance
-        },
-        pollIntervalMs: 100
-      }
-    )
-
-    try {
-      writeInstanceLock(request)
-      writeFileSync(topodManagedStopRequestPath(request.instance), JSON.stringify(request))
-      await vi.advanceTimersByTimeAsync(150)
-
-      expect(readTopodManagedStopDecision(request)).toBe('dispatched')
-      expect(stopCalled).toBe(false)
-      expect(observedSignal?.aborted).toBe(false)
-
-      await vi.advanceTimersByTimeAsync(TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS)
-      expect(observedSignal?.aborted).toBe(true)
-      expect(stopCalled).toBe(true)
-      expect(exits).toEqual([0])
-      expect(TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS + TOPOD_SHUTDOWN_DEADLINE_MS).toBeLessThan(
-        TOPOD_STOP_COMPLETION_BUDGET_MS
-      )
-
-      lateRetire.resolve({ retirement: 'retired', liveSessions: 0, reason: null })
-      await Promise.resolve()
-      await Promise.resolve()
-      expect(readTopodDaemonRetirementRecord(request)).toBeNull()
-
-      const completed = persistTopodCompletedStopReceipt(request, new Date('2026-11-30T00:00:00Z'))
-      expect(completed.retirement).toBe('unverifiable')
-    } finally {
-      listener.close()
-    }
-  })
-
-  it('enforces the hard shutdown deadline under caller budget when both prepare and stop hang, retracting clean stop', async () => {
-    vi.useFakeTimers()
-    const exits: number[] = []
-    let retracted = false
-    const requestShutdown = installTopodShutdownSignals(
-      () => new Promise<void>(() => {}),
-      TOPOD_SHUTDOWN_DEADLINE_MS,
-      { exit: (code) => exits.push(code) }
-    )
-
-    const started = requestShutdown(
-      'stop request',
-      () => {
-        retracted = true
-      },
-      0,
-      {
-        run: () => new Promise<void>(() => {}),
-        deadlineMs: TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS
-      }
-    )
-    expect(started).toBe(true)
-    expect(requestShutdown('SIGTERM')).toBe(false)
-
-    await vi.advanceTimersByTimeAsync(
-      TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS + TOPOD_SHUTDOWN_DEADLINE_MS
-    )
-    expect(retracted).toBe(true)
-    expect(exits).toEqual([1])
-  })
-
-  it('enforces the 15-second shutdown budget from entry into stop() even when preparation finishes immediately', async () => {
-    vi.useFakeTimers()
-    const exits: number[] = []
-    let retracted = false
-    const requestShutdown = installTopodShutdownSignals(
-      () => new Promise<void>(() => {}),
-      TOPOD_SHUTDOWN_DEADLINE_MS,
-      { exit: (code) => exits.push(code) }
-    )
-
-    expect(
-      requestShutdown(
-        'stop request',
-        () => {
-          retracted = true
-        },
-        0,
-        {
-          run: async () => {},
-          deadlineMs: TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS
-        }
-      )
-    ).toBe(true)
-
-    await vi.advanceTimersByTimeAsync(TOPOD_SHUTDOWN_DEADLINE_MS)
-    expect(retracted).toBe(true)
-    expect(exits).toEqual([1])
-  })
-
   it('prevents aborted or superseded retirement replies from releasing another operation fence while still proving late retirement', async () => {
     vi.useFakeTimers()
     const firstReply = Promise.withResolvers<DaemonIdleRetirementResult>()

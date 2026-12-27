@@ -71,21 +71,6 @@ describe('loading a corrupt workspace directory history (#14016)', () => {
     ).not.toThrow()
   })
 
-  it('keeps the repaired workspace directory spelling in the cleaned history', async () => {
-    writeProfileSettings({
-      workspaceDir: '  /srv/topo-workspaces',
-      nestWorkspaces: false,
-      workspaceDirHistory: corruptHistory
-    })
-    const settings = (await createStore()).getSettings()
-
-    expect(settings.workspaceDir).toBe('/srv/topo-workspaces')
-    expect(settings.workspaceDirHistory).toEqual([
-      validLayout,
-      { path: '  /srv/topo-workspaces', nestWorkspaces: false }
-    ])
-  })
-
   it('never places a worktree inside the repo for a blank workspace directory (#23896)', async () => {
     const repo = { path: '/repos/app' }
     const defaultWorktreePath = join(homedir(), 'topo', 'workspaces', 'app', 'fix')

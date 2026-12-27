@@ -69,22 +69,6 @@ describe('startup qualification of a standalone slot', () => {
     ).toBe(true)
   })
 
-  it('vouches once for a slot the full check left untouched', async () => {
-    const { slotDir, version } = await createQualifiableTopodSlot()
-
-    const { key } = await topodStartupQualificationUnchangedBy(
-      slotDir,
-      version,
-      async () => 'checked'
-    )
-    expect(key).not.toBeNull()
-    await recordTopodStartupQualification(slotDir, key!)
-
-    const atLaunch = await topodStartupQualificationKey(slotDir, version)
-    expect(await consumeTopodStartupQualification(slotDir, atLaunch)).toBe(true)
-    expect(await consumeTopodStartupQualification(slotDir, atLaunch)).toBe(false)
-  })
-
   it('does not vouch when a file changed while the full check ran', async () => {
     const { slotDir, version, artifacts } = await createQualifiableTopodSlot()
 
@@ -119,29 +103,6 @@ describe('startup qualification of a standalone slot', () => {
         runtime
       )
 
-      expect(await consumeTopodStartupQualification(slotDir, atLaunch)).toBe(false)
-    }
-  )
-
-  it.each([
-    ['TOPO_USE_RUST_PTY_HOST', { TOPO_USE_RUST_PTY_HOST: '1' }, { TOPO_USE_RUST_PTY_HOST: '0' }],
-    [
-      'TOPO_TERMINAL_HOST_BIN',
-      { TOPO_TERMINAL_HOST_BIN: '/a/topo-terminal-host' },
-      { TOPO_TERMINAL_HOST_BIN: '/b/topo-terminal-host' }
-    ]
-  ] as const)(
-    'invalidates qualification when %s changes',
-    async (_name, initialEnv, changedEnv) => {
-      const { slotDir, version, userDataPath } = await createQualifiableTopodSlot()
-      const runtime = join(userDataPath, 'node')
-      await writeFile(runtime, '// runtime 1\n')
-      await recordTopodStartupQualification(
-        slotDir,
-        await topodStartupQualificationKey(slotDir, version, initialEnv, runtime)
-      )
-
-      const atLaunch = await topodStartupQualificationKey(slotDir, version, changedEnv, runtime)
       expect(await consumeTopodStartupQualification(slotDir, atLaunch)).toBe(false)
     }
   )

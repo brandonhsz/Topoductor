@@ -1,19 +1,24 @@
-declare const __TOPO_DAEMON_JIT__: boolean | undefined
+declare const __TOPO_BUN_AOT__: boolean | undefined
 
 const QUIET_WINDOW_MS = 8_000
 // Below this the terminal is only redrawing a prompt or spinner.
 const QUIET_WINDOW_MAX_CHARS = 64 * 1024
 const MIN_OUTPUT_CHARS = 1024 * 1024
 
+let isEnabled = false
 let parsedChars = 0
 let windowStartChars = 0
 let timer: ReturnType<typeof setTimeout> | null = null
 
 type BunMemory = { shrink?: () => void }
 
-/** After heavy output goes quiet, drops the JIT code and freed heap that Bun otherwise keeps. */
+/** For the terminal daemon: once heavy output goes quiet, drops the freed heap and JIT code that Bun keeps. */
+export function releaseMemoryAfterHeavyOutput(): void {
+  isEnabled = typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__
+}
+
 export function noteParsedOutput(chars: number): void {
-  if (typeof __TOPO_DAEMON_JIT__ !== 'boolean' || !__TOPO_DAEMON_JIT__) {
+  if (!isEnabled) {
     return
   }
   parsedChars += chars

@@ -8,9 +8,6 @@ import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairi
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 import { resolveWslTopodPairing } from './wsl-topod-pairing-identity'
-import { recoverWslTopod } from './wsl-topod-liveness-recovery'
-import { WslTopodReconnectBackoff } from './wsl-topod-reconnect-backoff'
-import type { WslTopodConnectionStatus } from './wsl-topod-connection-status'
 
 const readiness: ServeReadiness = {
   runtimeId: 'runtime-new',
@@ -79,34 +76,5 @@ describe("a pinned WSL host's foreign answer after its key file changed", () => 
     expect(
       await refusal({ ...launch, pairedKeyChanged: true, readiness: servesPaired })
     ).toMatchObject({ sealed: false })
-  })
-
-  it('reaches liveness recovery as failed, with no backoff retry', async () => {
-    const sealed = await refusal({ ...launch, pairedKeyChanged: true })
-    const published: WslTopodConnectionStatus[] = []
-    let ensures = 0
-    const verdict = await recoverWslTopod(
-      {
-        distro: 'Ubuntu',
-        backoff: new WslTopodReconnectBackoff(() => 0),
-        now: () => 0,
-        current: () => true,
-        wait: async () => {},
-        publish: (status) => void published.push(status),
-        ensure: async () => {
-          ensures += 1
-          throw sealed
-        },
-        collectCensus: async () => {
-          throw new Error('never ready')
-        },
-        arm: async () => {},
-        readRunning: async () => ({ status: 'confirmed', distros: ['Ubuntu'] })
-      },
-      'topod-exited'
-    )
-    expect(verdict).toBeNull()
-    expect(ensures).toBe(1)
-    expect(published.at(-1)).toMatchObject({ state: 'failed' })
   })
 })

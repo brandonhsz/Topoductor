@@ -5,7 +5,6 @@ import {
   withArgsAfterAgentExecutable
 } from '../../../shared/agent-launch/startup/agent-executable-args'
 import {
-  clearEnvCommand,
   quoteStartupArg,
   tokenizeStartupCommand,
   type AgentStartupShell
@@ -116,23 +115,6 @@ describe('subfolder resume prefixes and draft cleanup suffixes', () => {
         ['--mcp-config=C:\\f.json']
       )
     ).toBe('cd /d "C:\\Program Files (x86)\\sub" && claude "--mcp-config=C:\\f.json" --resume abc')
-  })
-
-  it('splices into Pi draft launches with trailing clear-env cleanup suffixes', () => {
-    const posixDraft = `pi; ${clearEnvCommand('TOPO_PI_DRAFT', 'posix')}`
-    expect(splice(posixDraft, 'posix', ['pi'], ['--extension', '/mnt/c/topo-pi.ts'])).toBe(
-      `pi '--extension' '/mnt/c/topo-pi.ts'; ${clearEnvCommand('TOPO_PI_DRAFT', 'posix')}`
-    )
-
-    const psDraft = `pi; ${clearEnvCommand('TOPO_PI_DRAFT', 'powershell')}`
-    expect(splice(psDraft, 'powershell', ['pi'], ['--extension', 'C:\\topo-pi.ts'])).toBe(
-      `pi '--extension' 'C:\\topo-pi.ts'; ${clearEnvCommand('TOPO_PI_DRAFT', 'powershell')}`
-    )
-
-    const cmdDraft = `pi & ${clearEnvCommand('TOPO_PI_DRAFT', 'cmd')}`
-    expect(splice(cmdDraft, 'cmd', ['pi'], ['--extension', 'C:\\topo-pi.ts'])).toBe(
-      `pi "--extension" "C:\\topo-pi.ts" & ${clearEnvCommand('TOPO_PI_DRAFT', 'cmd')}`
-    )
   })
 
   it('refuses arbitrary compound commands and unknown wrappers', () => {

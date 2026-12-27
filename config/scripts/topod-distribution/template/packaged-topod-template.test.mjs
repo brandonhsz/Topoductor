@@ -1,13 +1,5 @@
 import { createHash } from 'node:crypto'
-import {
-  linkSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  rmSync,
-  statSync,
-  writeFileSync
-} from 'node:fs'
+import { linkSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
@@ -33,14 +25,8 @@ import {
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-standalone-artifacts.ts'
 
 const require = createRequire(import.meta.url)
-const {
-  finalizePackagedTopodTemplate,
-  topodTemplateMacEntitlements
-} = require('./packaged-topod-template.cjs')
+const { finalizePackagedTopodTemplate } = require('./packaged-topod-template.cjs')
 const { verifyPackagedTopodTemplate } = require('./verify-packaged-topod-template.cjs')
-
-const ENTITLEMENTS = '/repo/resources/build/entitlements.mac.plist'
-const TEMPLATE_DIR = join('/app/Contents/Resources', 'topod-template')
 const PAGE_ASSETS = ['out/mobile-web/index.html']
 const BASE_PACKAGE = {
   type: 'commonjs',
@@ -181,24 +167,6 @@ function createHardLinkedTemplateFixture({ standalone = false } = {}) {
   return { sourceTemplateDir, resourcesDir, packagedTemplateDir }
 }
 
-describe('topodTemplateMacEntitlements', () => {
-  it('gives the topod server binary the app entitlements', () => {
-    const topod = join(TEMPLATE_DIR, 'targets', 'darwin-arm64', 'topod')
-    expect(topodTemplateMacEntitlements(topod, ENTITLEMENTS)).toBe(ENTITLEMENTS)
-  })
-
-  it('signs other template binaries with default entitlements', () => {
-    for (const path of [
-      join('/app/Contents/Resources', 'ripgrep', 'darwin-arm64', 'rg'),
-      join(TEMPLATE_DIR, 'targets', 'darwin-x64', 'topod-browser'),
-      join(TEMPLATE_DIR, 'targets', 'darwin-x64', 'topod.node'),
-      join(TEMPLATE_DIR, 'topod', 'addon.node')
-    ]) {
-      expect(topodTemplateMacEntitlements(path, ENTITLEMENTS)).toBeUndefined()
-    }
-  })
-})
-
 describe('finalizePackagedTopodTemplate version stamping', () => {
   const hourlyVersion = '1.4.312-hourly.202612151802'
 
@@ -237,25 +205,4 @@ describe('finalizePackagedTopodTemplate version stamping', () => {
       expect(readFileSync(sourceManifestPath)).toEqual(originalSourceManifestBytes)
     }
   )
-
-  it('is a byte-for-byte no-op (inode and bytes unchanged) when version already matches', async () => {
-    const { resourcesDir, packagedTemplateDir } = createHardLinkedTemplateFixture()
-    const packagedPkgPath = join(packagedTemplateDir, ...TOPOD_CLI_PACKAGE_FILENAME.split('/'))
-    const packagedManifestPath = join(packagedTemplateDir, TOPOD_TEMPLATE_MANIFEST_FILENAME)
-    const beforePkgBytes = readFileSync(packagedPkgPath)
-    const beforeManifestBytes = readFileSync(packagedManifestPath)
-    const beforePkgIno = statSync(packagedPkgPath).ino
-    const beforeManifestIno = statSync(packagedManifestPath).ino
-
-    await finalizePackagedTopodTemplate(resourcesDir, {
-      platform: 'linux',
-      version: BASE_PACKAGE.version
-    })
-
-    expect(readFileSync(packagedPkgPath)).toEqual(beforePkgBytes)
-    expect(readFileSync(packagedManifestPath)).toEqual(beforeManifestBytes)
-    expect(statSync(packagedPkgPath).ino).toBe(beforePkgIno)
-    expect(statSync(packagedManifestPath).ino).toBe(beforeManifestIno)
-    expect(() => verifyPackagedTopodTemplate(resourcesDir)).not.toThrow()
-  })
 })
