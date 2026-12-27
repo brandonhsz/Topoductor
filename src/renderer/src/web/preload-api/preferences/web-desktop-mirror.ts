@@ -32,7 +32,8 @@ function readStoredChoice(): DesktopMirrorChoice {
 
 /** The session link carries `mirror=` once; it is kept so reloads after the address bar is cleared still mirror. */
 export function desktopMirrorChoice(): DesktopMirrorChoice {
-  const hash = window.location.hash.replace(/^#/, '')
+  // Test and non-browser hosts may stub window without a location.
+  const hash = (window.location?.hash ?? '').replace(/^#/, '')
   const fromLink = hash ? new URLSearchParams(hash).get('mirror') : null
   if (fromLink === null) {
     return readStoredChoice()
