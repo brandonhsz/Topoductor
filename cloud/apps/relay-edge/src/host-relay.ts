@@ -53,7 +53,7 @@ import { UserIndexQueue } from './host-relay/user-index-queue'
 
 export class HostRelay extends DurableObject<Env> {
   private readonly sockets: ControlSockets
-  private readonly database: HostDatabase
+  protected readonly database: HostDatabase
   private readonly session: HostSession
   private readonly connections: HostConnections
   private readonly sweepSchedule: SweepSchedule

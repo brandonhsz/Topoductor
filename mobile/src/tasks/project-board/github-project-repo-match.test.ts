@@ -4,17 +4,17 @@ import {
   findRepoForGitHubProjectRepository
 } from './github-project-repo-match'
 
-const upstream = { owner: 'stablyai', repo: 'topo' }
-const local = { id: 'local', path: '/code/topo', displayName: 'topo', addedAt: 2 }
+const upstream = { owner: 'stablyai', repo: 'orca' }
+const local = { id: 'local', path: '/code/orca', displayName: 'orca', addedAt: 2 }
 const ssh = {
   id: 'ssh',
-  path: '/home/me/topo',
-  displayName: 'topo',
+  path: '/home/me/orca',
+  displayName: 'orca',
   connectionId: 'server',
   addedAt: 1
 }
 const upstreamRow = { itemType: 'ISSUE', content: { repository: 'stablyai/orca' } }
-const forkRow = { itemType: 'ISSUE', content: { repository: 'me/topo' } }
+const forkRow = { itemType: 'ISSUE', content: { repository: 'me/orca' } }
 
 // Start work opens in the matched repo, so a wrong pick puts the work in the wrong checkout.
 describe('project row repo match', () => {
@@ -53,7 +53,7 @@ describe('project row repo match', () => {
     const clone = { ...ssh, id: 'clone', upstream, addedAt: ages.cloneAddedAt }
     const repos = [fork, clone]
     const slugs = {
-      fork: { path: fork.path, repository: { owner: 'me', repo: 'topo' } },
+      fork: { path: fork.path, repository: { owner: 'me', repo: 'orca' } },
       clone: { path: clone.path, repository: upstream }
     }
 
@@ -62,7 +62,7 @@ describe('project row repo match', () => {
       forkRow
     ])
     expect(findRepoForGitHubProjectRepository('stablyai/orca', repos, slugs)).toBe(clone)
-    expect(findRepoForGitHubProjectRepository('me/topo', repos, slugs)).toBe(fork)
+    expect(findRepoForGitHubProjectRepository('me/orca', repos, slugs)).toBe(fork)
   })
 
   it('uses the local clone while the lookup of the selected SSH clone failed', () => {

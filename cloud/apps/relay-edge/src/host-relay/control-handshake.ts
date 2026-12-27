@@ -22,7 +22,7 @@ import type { ObjectAlarm } from './object-alarm'
 // Longer than one database operation can take (connect 2 s + query 5 s, edge-database.ts).
 const ASSIGNMENT_CHECK_DEADLINE_MS = 8_000
 // 6 h ± 30 min, as the cells: desktops re-ask the director at least this often.
-const LEASE_BASE_MS = 6 * 60 * 60 * 1000
+export const LEASE_BASE_MS = 6 * 60 * 60 * 1000
 const LEASE_JITTER_MS = 30 * 60 * 1000
 
 type HandshakeNeeds = {
