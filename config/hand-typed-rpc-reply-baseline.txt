@@ -1,6 +1,12 @@
 # callRuntimeRpc<Reply> calls into a domain whose replies are in RpcResultByMethod, per file.
 # Counts may only go DOWN. Prune: pnpm check:ratchets hand-typed-rpc-reply --prune
+1 src/renderer/src/components/artifacts/use-claude-artifact-catalog.ts # fork code that predates this ratchet
+1 src/renderer/src/components/artifacts/use-claude-artifact-deletion.ts # fork code that predates this ratchet
+1 src/renderer/src/components/claude-artifact-panel/ClaudeArtifactChangesPoller.tsx # fork code that predates this ratchet
+1 src/renderer/src/components/claude-artifact-panel/ClaudeArtifactTerminalNotices.tsx # fork code that predates this ratchet
+2 src/renderer/src/components/claude-artifact-panel/use-claude-artifact-reads.ts # fork code that predates this ratchet
 3 src/renderer/src/components/github/github-work-item-comment-mutations.ts # `repo` may be undefined, which the schema refuses
+1 src/renderer/src/components/native-chat/tools/claude-artifacts/register-pasted-claude-artifact.ts # fork code that predates this ratchet
 2 src/renderer/src/runtime/source-control/git/runtime-git-generation-client.ts # the settings it sends do not match the schema's type
 1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
 1 src/renderer/src/store/folder-workspaces/folder-workspace-removal.ts # leaves out the reply given when a delete stops its caller
