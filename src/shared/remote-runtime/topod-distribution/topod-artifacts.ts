@@ -118,6 +118,9 @@ export const TOPOD_EMOJI_SHORTCODE_DATASET =
 export const TOPOD_VERSION = '0.1.0'
 export const TOPOD_LAUNCHER_FILENAME = 'topod.js'
 export const TOPOD_SERVER_ENTRY_FILENAME = 'topod-server.js'
+export const TOPOD_BOOT_FILENAME = 'topod-boot.js'
+/** Set by the launcher on the server it starts and stays attached to. */
+export const TOPOD_BUNDLED_LAUNCHER_ENV = 'TOPO_BUNDLED_LAUNCHER_CHANNEL'
 
 // Equals FOREIGN_SQLITE_READER_ENTRY_FILENAME; that module is not loadable under type stripping.
 export const TOPOD_FOREIGN_SQLITE_READER_ENTRY = 'foreign-sqlite-reader-entry.js'
@@ -269,6 +272,8 @@ export const TOPOD_ARTIFACTS: readonly TopodArtifact[] = [
   { filename: TOPOD_CLI_ENTRY_FILENAME },
   { filename: TOPOD_CLI_PACKAGE_FILENAME },
   { filename: TOPOD_LAUNCHER_FILENAME },
+  // Loaded by the launcher on the pinned Node; it verifies and starts the server.
+  { filename: TOPOD_BOOT_FILENAME },
   { filename: TOPOD_SERVER_ENTRY_FILENAME },
   // Forked so a native @parcel/watcher fault kills the child, not the server.
   { filename: 'parcel-watcher-process-entry.js' },

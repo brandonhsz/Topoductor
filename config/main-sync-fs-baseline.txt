@@ -422,6 +422,7 @@
 2 src/main/topod/account-launch/topod-wsl-host-claude-profile-refresh.ts
 1 src/main/topod/artifact-slots/topod-artifact-materializer.ts
 2 src/main/topod/artifact-slots/topod-daemon-slot-pins.ts
+2 src/main/topod/boot.ts
 2 src/main/topod/browser-providers/topod-agent-browser-binary.ts
 4 src/main/topod/credentials/topod-plaintext-credential-migration.ts
 11 src/main/topod/credentials/topod-secret-key-record.ts
@@ -443,11 +444,11 @@
 6 src/main/topod/instance-lock/topod-process-start-time.ts
 3 src/main/topod/instance-lock/topod-stale-lock-reclaim.ts
 1 src/main/topod/instance-lock/topod-wsl-holder-release.ts
-2 src/main/topod/launcher.ts
+6 src/main/topod/launcher.cjs # runs once before a server exists: the old service command's process checks its slot and hands off
 8 src/main/topod/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/topod/native-runtime/node-pty-precondition.ts
 1 src/main/topod/profile-state/topod-host-identity-reset.ts
-12 src/main/topod/runtime-launch/topod-bundled-runtime.ts
+9 src/main/topod/runtime-launch/topod-bundled-runtime.ts
 8 src/main/topod/runtime-launch/windows-breakaway-launcher.ts
 2 src/main/topod/serve-startup/topod-cli-launcher.ts
 1 src/main/topod/serve-startup/topod-command-arguments.ts

@@ -220,7 +220,7 @@ patchedDependencies:
   micromark-extension-gfm-autolink-literal@2.1.0: 84426ed726b4445362ae8be1780108f51f1a7a7edc70cbff18190f9ffb6ebce7
   micromark-extension-gfm-footnote@2.1.0: 6d4602b1ff29adff70f7060b32187e28d9a2c91204b5eae00e228931c68ae26a
   micromark@4.0.2: 7d52a98e76509bd8cad4dd9878d42fa9cc3a4bc382e6bfbf703b7325b1a0b527
-  monaco-editor@0.55.1: d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4
+  monaco-editor@0.55.1: 3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0
   node-pty@1.1.0: b8060d8f22d8a41ff35377ec910c730459244b57f15d2af2cf31568212be7d20
   pdfjs-dist@6.3.289: 424fde648e16c965ce45c55bdda49ecb3a4aa992c856900714c841c3f13f8415
   picomatch@4.0.4: 76f93480db68f4e3e460f56ccd209911ee596325ff3ae5fcf356a454d36536f8
@@ -321,7 +321,7 @@ importers:
         version: 1.32.2(supports-color@7.2.0)(zod@4.6.7)
       '@monaco-editor/react':
         specifier: ^4.7.0
-        version: 4.7.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(monaco-editor@0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4))(react-dom@19.3.1(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
+        version: 4.7.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(monaco-editor@0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0))(react-dom@19.3.1(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)
       '@noble/hashes':
         specifier: 1.8.2
         version: 1.8.2
@@ -579,10 +579,10 @@ importers:
         version: 3.0.2
       monaco-editor:
         specifier: ^0.55.1
-        version: 0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4)
+        version: 0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0)
       monaco-vim:
         specifier: ^0.4.4
-        version: 0.4.4(monaco-editor@0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4))
+        version: 0.4.4(monaco-editor@0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0))
       node-gyp:
         specifier: 13.2.0
         version: 13.2.0
@@ -5000,8 +5000,8 @@ packages:
   aws4@1.13.2:
     resolution: {integrity: sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==}
 
-  axios@1.22.0:
-    resolution: {integrity: sha512-lVasoE0YvI6ep7jo1dAsukB7lV6VO7uqQZv03ylIc4g7Y2Vamnl0Fim+EBPgp24gUPgqbDXRAMvynAW4KK119g==}
+  axios@1.23.0:
+    resolution: {integrity: sha512-S/cGPf+AbgUwF3JU0/oGMEcYCKIcO7srHhHN+Y72g1cP/3pk/S0a7jF8plEXjc+d4QxmTshmK3m7tvSYnEYuCQ==}
 
   bail@2.0.2:
     resolution: {integrity: sha512-0xO6mYd7JB2YesxDKplafRpsiOzPt9V02ddPCLbY1xYGPOX24NTyN50qnUxgCPcSoYMhKpAuBTjQoRZCAkUDRw==}
@@ -9223,7 +9223,7 @@ snapshots:
 
   '@larksuiteoapi/node-sdk@1.78.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)':
     dependencies:
-      axios: 1.22.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
+      axios: 1.23.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0)
       lodash.identity: 3.0.0
       lodash.merge: 4.6.2
       lodash.pickby: 4.6.0
@@ -9280,10 +9280,10 @@ snapshots:
     dependencies:
       state-local: 1.0.7
 
-  '@monaco-editor/react@4.7.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(monaco-editor@0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4))(react-dom@19.3.1(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)':
+  '@monaco-editor/react@4.7.0(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(monaco-editor@0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0))(react-dom@19.3.1(@types/react@19.3.4)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@monaco-editor/loader': 1.7.0
-      monaco-editor: 0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4)
+      monaco-editor: 0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0)
       react: 19.3.1
       react-dom: 19.3.1(@types/react@19.3.4)(react@19.3.1)
     optionalDependencies:
@@ -11735,7 +11735,7 @@ snapshots:
 
   aws4@1.13.2: {}
 
-  axios@1.22.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
+  axios@1.23.0(debug@4.4.3(supports-color@7.2.0))(supports-color@7.2.0):
     dependencies:
       follow-redirects: 1.16.3(debug@4.4.3(supports-color@7.2.0))
       form-data: 4.0.6
@@ -13914,14 +13914,14 @@ snapshots:
     dependencies:
       minimist: 1.2.8
 
-  monaco-editor@0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4):
+  monaco-editor@0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0):
     dependencies:
       dompurify: 3.5.1
       marked: 14.0.0
 
-  monaco-vim@0.4.4(monaco-editor@0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4)):
+  monaco-vim@0.4.4(monaco-editor@0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0)):
     dependencies:
-      monaco-editor: 0.55.1(patch_hash=d606d1216397834c6dd4f5a1ee9ff4c0f88f003799306128337cb99ec82671a4)
+      monaco-editor: 0.55.1(patch_hash=3539a8d6e1facc172069a7a8c9a8fb348468bcbe2566b67d89a766f22d4603b0)
 
   ms@2.1.3: {}
 

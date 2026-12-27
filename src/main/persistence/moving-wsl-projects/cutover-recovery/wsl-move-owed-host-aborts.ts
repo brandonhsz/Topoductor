@@ -7,7 +7,7 @@
 import type { TopodMigrationCatalogReferenceAbortResult } from '../../../../shared/topod-migration/topod-migration-manifest'
 import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
 import { createMigrationJournalDirectory } from '../../migrating-topod-catalog/cutover-journals/migration-journal-directory'
-import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/catalog/topod-migration-destination-catalog'
 import { isPlainRecord } from '../../../../shared/validation/plain-record'
 import { errorMessage } from '../../../../shared/errors/error-message'
 

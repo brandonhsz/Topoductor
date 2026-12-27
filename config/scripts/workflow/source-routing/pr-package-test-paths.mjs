@@ -96,6 +96,7 @@ const SHARED_PACKAGE_PREFIXES = [
   'src/main/index.ts',
   'src/main/node-runtime/',
   'src/main/topod/native-runtime/',
+  'src/main/pty/node-pty-spawn-helper.ts',
   'src/main/startup/cli-launch/',
   'src/main/startup/configure-process.ts',
   'src/main/startup/main-process-preflight',
@@ -144,6 +145,7 @@ export const LINUX_PACKAGE_PREFIXES = [
   // The Linux package job also exercises AppImage launch, daemon teardown, and watchdog startup.
   'src/main/daemon/',
   'src/main/hang-watchdog/',
+  'src/main/host/host-shutdown-state.ts',
   'src/main/topod/topod-local-serve-selection-entry.ts',
   'src/main/topod/runtime-launch/',
   'src/main/topod/serve-startup/',

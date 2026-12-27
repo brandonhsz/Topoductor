@@ -50,7 +50,7 @@ export const makeStore = (overrides?: { isUnread?: boolean }) => ({
   getSettings: () => ({
     workspaceDir: '/tmp/workspaces',
     nestWorkspaces: false,
-    branchPrefix: 'none',
+    branchPrefix: 'none' as const,
     branchPrefixCustom: ''
   })
 })

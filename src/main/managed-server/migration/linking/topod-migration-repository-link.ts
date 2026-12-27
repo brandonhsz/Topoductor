@@ -8,10 +8,8 @@ import type { SshManagedServerLinkedProject } from '../../../../shared/remote-ru
 import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { splitWorktreeId } from '../../../../shared/worktree/id'
 import type { Store } from '../../../persistence/loading-store/store'
-import {
-  abortTopodMigrationCutover,
-  type TopodMigrationDestinationCatalog
-} from '../cutover/topod-migration-cutover-coordinator'
+import { abortTopodMigrationCutover } from '../cutover/topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../catalog/topod-migration-destination-catalog'
 
 import { writeTopodMigrationSourceCutover } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import {

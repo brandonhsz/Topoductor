@@ -17,7 +17,7 @@ import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration
 
 export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerNotices {
   // Notices follow Dispatch changes, so they only read an open database and never open one.
-  const openDb = () => runtime.parts.orchestration.getOrchestrationDbIfAvailable()
+  const openDb = () => runtime.parts.orchestration.openedDb
   return new BotWorkerNotices({
     db: openDb,
     bots: () => runtime.bots.list(),

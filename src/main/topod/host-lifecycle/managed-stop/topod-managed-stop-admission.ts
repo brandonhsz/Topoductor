@@ -4,7 +4,7 @@ import { persistTopodDaemonRetirementRecord } from './topod-completed-stop-recei
 import type { TopodDaemonRetirement } from '../../daemon/topod-daemon-retirement'
 import { stopTopodAutomationScheduler } from '../../host-runtime/topod-automations'
 import { holdTopodTerminalAdmissionUntilExit } from './topod-stop-terminal-admission'
-import { markHostShuttingDown } from '../../../startup/quit/host-shutdown-state'
+import { markHostShuttingDown } from '../../../host/host-shutdown-state'
 
 // Keep daemon imports lazy so entry loading cannot initialize native code.
 async function retireLazily(signal?: AbortSignal): Promise<TopodDaemonRetirement> {

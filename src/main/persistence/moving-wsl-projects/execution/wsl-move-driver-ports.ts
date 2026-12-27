@@ -24,7 +24,7 @@ import type {
   TopodMigrationBlobDestination,
   TopodMigrationBlobSource
 } from '../../../managed-server/migration/transfers/topod-migration-blob-coordinator'
-import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/catalog/topod-migration-destination-catalog'
 import type { TopodMigrationSnapshotSource } from '../../../managed-server/migration/transfers/topod-migration-snapshot-coordinator'
 import type { WslMoveHostHolding } from '../manifest-scope/wsl-move-delta-plan'
 import type {

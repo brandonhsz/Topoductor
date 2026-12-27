@@ -5,6 +5,7 @@ import {
   collectNodeServerInputs
 } from '../../node-server/qualification/node-server-change-scope.mjs'
 import {
+  TOPOD_BOOT_ENTRY_POINT,
   TOPOD_CHILD_ENTRY_POINTS,
   TOPOD_ENTRY_POINT,
   TOPOD_LAUNCHER_ENTRY_POINT
@@ -13,6 +14,7 @@ import {
 const ENTRY_POINTS = [
   TOPOD_ENTRY_POINT,
   TOPOD_LAUNCHER_ENTRY_POINT,
+  TOPOD_BOOT_ENTRY_POINT,
   ...Object.values(TOPOD_CHILD_ENTRY_POINTS),
   'src/cli/index.ts',
   'config/scripts/topod-distribution/prebuilds/build-topod-node.mjs',

@@ -13,6 +13,7 @@ import { refuseMissingWslDistro, WslDistroVersion1Error } from '../discovery/wsl
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { createWslTopodConnectStateReader } from './wsl-topod-connect-state-snapshot'
 import type { WslTopodDeployOptions } from './wsl-topod-launch-contract'
+import { refuseReplacedDistro } from './wsl-topod-replaced-distro'
 import { pinnedWslHostLinuxUser } from './wsl-topod-host-user'
 import {
   readWslAccountFacts,
@@ -112,7 +113,12 @@ export async function holdWslDistroWithContext(
   target: WslTopodHostTarget,
   conn: TopodHostTransport,
   holder: WslDistroHolder,
-  { signal, pairedOffer }: Pick<WslTopodDeployOptions, 'signal' | 'pairedOffer'>
+  {
+    signal,
+    pairedOffer,
+    recordedDistroId
+  }: Pick<WslTopodDeployOptions, 'signal' | 'pairedOffer' | 'recordedDistroId'>,
+  registeredId: Promise<string | null>
 ) {
   // One exec for the kernel, the login home and the platform the context would probe one by one.
   const facts: WslHostFacts = readWslHostFacts(
@@ -127,6 +133,10 @@ export async function holdWslDistroWithContext(
     noteWslOtherAccountServer(name, facts.otherServerAccount)
   }
   const pairedKeyChanged = refuseUnpairedHostAccount(name, facts, pairedOffer?.publicKeyB64)
+  if (recordedDistroId) {
+    const ids = { recordedId: recordedDistroId, registeredId }
+    await refuseReplacedDistro(name, facts, pairedOffer?.publicKeyB64, ids)
+  }
   // Once the hold fails, stop the probes: after dispose they fall back to fresh wsl.exe execs,
   // which would boot a distro that just went away.
   const probes = new AbortController()

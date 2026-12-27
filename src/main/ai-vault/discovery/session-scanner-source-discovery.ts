@@ -14,7 +14,8 @@ import {
   topoJournalDiscoveries,
   prepareTopoJournalDiscovery
 } from '../scanners/topo-journal/session-scanner-topo-journal-sources'
-import { AI_VAULT_AGENT_SOURCES, type AiVaultAgentSource } from './session-scanner-agent-sources'
+import { AI_VAULT_AGENT_SOURCES } from './session-scanner-agent-sources'
+import type { AiVaultAgentSource } from './ai-vault-agent-source'
 import { normalizedWslHomeDirs, realDirAliases } from './session-scanner-roots'
 import { configureOpenCodeWslReaders } from '../scanners/opencode/reader-transport/session-scanner-opencode-wsl-client'
 import { scopeOnlyScan, scopeWalksAgentFiles } from '../scope/session-scope-cwd'

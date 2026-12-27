@@ -12,7 +12,7 @@ import type { AutomationOnceEffects } from '../../automations/automation-trigger
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { appendTopoChatCard } from '../../runtime/topo-chat-card'
 import { runtimeBotChats } from '../chats/bot-chat-session'
-import { botChatTakingMail } from '../../runtime/rpc/methods/bots-chats'
+import { botChatTakingMail } from '../../runtime/rpc/methods/bots-chat-reach'
 import { automationHome } from '../access/bot-conversation-acts-for'
 
 export function runtimeBotWaits(runtime: TopoRuntimeService): AutomationOnceEffects {

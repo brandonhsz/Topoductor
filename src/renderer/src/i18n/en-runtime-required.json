@@ -1346,11 +1346,6 @@
       }
     },
     "hooks": {
-      "useComposerState": {
-        "dropPartiallyAttached": "{{failureCount}} of {{count}} items could not be attached.",
-        "dropPartiallyAttached_one": "{{failureCount}} of {{count}} item could not be attached.",
-        "dropPartiallyAttached_other": "{{failureCount}} of {{count}} items could not be attached."
-      },
       "useGlobalFileDrop": {
         "nativeDropTempCopyFailed": "Topo couldn't copy {{count}} dropped files.",
         "nativeDropTempCopyFailed_one": "Topo couldn't copy {{count}} dropped file.",

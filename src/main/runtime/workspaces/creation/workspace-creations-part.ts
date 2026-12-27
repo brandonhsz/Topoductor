@@ -49,7 +49,12 @@ export class WorkspaceCreationsPart implements WorkspaceCreations {
         this.deps.catalog.folderWorkspaceToResolvedWorktree(workspace),
       resolveLaunchScope: (...args) =>
         this.deps.catalog.resolveTerminalWorkspaceLaunchScope(...args),
-      readSetupTrust: () => readUnattendedSetupTrustContext(this.deps.host.service),
+      readSetupTrust: () =>
+        readUnattendedSetupTrustContext({
+          getCommittedTrustedTopoHooks: () => this.deps.commands.getCommittedTrustedTopoHooks(),
+          getUIState: () => this.deps.commands.getUIState(),
+          listRepos: () => this.deps.catalog.listRepos()
+        }),
       waitForSetup: (handle, signal) => this.waitForSetupTerminalCompletion(handle, signal)
     },
     this.createdWorktreeTerminals

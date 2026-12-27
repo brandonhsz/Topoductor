@@ -14,10 +14,8 @@ import { runTargetLifecycle } from '../../ssh/targets/ssh-target-lifecycle-queue
 import { environmentMatchesManagedTopodCutover } from './topod-managed-migration-status'
 import { requireManagedTopodInfrastructure } from './topod-managed-runtime-context'
 import { ensureTopodManagedTunnel } from './topod-managed-tunnel'
-import {
-  commitTopodMigrationDestination,
-  type TopodMigrationDestinationCatalog
-} from '../migration/cutover/topod-migration-cutover-coordinator'
+import { commitTopodMigrationDestination } from '../migration/cutover/topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../migration/catalog/topod-migration-destination-catalog'
 import {
   findTopodMigrationSourceCutoverForTarget,
   removeTopodMigrationJournalsForDestination

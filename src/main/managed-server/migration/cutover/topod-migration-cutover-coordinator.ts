@@ -1,19 +1,8 @@
 /** Keep source authority until durable destination commit. Verify the fenced export before stage/commit; resolve lost replies by catalog reads and persist journal transitions before returning. Never release a committed destination. */
 import type {
-  TopodMigrationCatalogAbortResult,
-  TopodMigrationCatalogReference,
-  TopodMigrationCatalogReferenceAbortResult,
   TopodMigrationCatalogState,
   TopodMigrationManifest
 } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type {
-  TopodMigrationSnapshotChunkRequest,
-  TopodMigrationSnapshotChunkResult
-} from '../../../../shared/topod-migration/topod-migration-scrollback'
-import type {
-  TopodMigrationBlobChunkRequest,
-  TopodMigrationBlobChunkResult
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
 import type {
   TopodMigrationSourceCutover,
   TopodMigrationSourceCutoverPhase
@@ -39,25 +28,7 @@ import type { TopodMigrationExportedBlob } from '../../../persistence/migrating-
 import type { TopodMigrationPreflightStore } from '../../../ssh/targets/ssh-target-topod-preflight'
 import { sshRelayMigrationCutoverPort } from '../../../ssh/migration-source/topod-migration-ssh-relay-source'
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
-
-export type TopodMigrationDestinationCatalog = {
-  readState: (manifest: TopodMigrationManifest) => Promise<TopodMigrationCatalogState>
-  stage: (manifest: TopodMigrationManifest) => Promise<TopodMigrationCatalogState>
-  commit: (manifest: TopodMigrationManifest) => Promise<TopodMigrationCatalogState>
-  abort: (manifest: TopodMigrationManifest) => Promise<TopodMigrationCatalogAbortResult>
-  /** Use identity-only abort when the journal's full manifest cannot fit a request. */
-  abortByReference: (
-    manifest: TopodMigrationCatalogReference
-  ) => Promise<TopodMigrationCatalogReferenceAbortResult>
-  stageChunk: (
-    request: TopodMigrationSnapshotChunkRequest
-  ) => Promise<TopodMigrationSnapshotChunkResult>
-  /** Read fresh before blobs are sent: each blob kind needs its own capability. */
-  readCapabilities: () => Promise<readonly string[]>
-  stageBlobChunk: (
-    request: TopodMigrationBlobChunkRequest
-  ) => Promise<TopodMigrationBlobChunkResult>
-}
+import type { TopodMigrationDestinationCatalog } from '../catalog/topod-migration-destination-catalog'
 
 export type TopodMigrationCutoverContext = {
   userDataPath: string

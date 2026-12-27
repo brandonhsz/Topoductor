@@ -1,3 +1,4 @@
+import type { RuntimeKey } from '../../../../construction/runtime-key'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { structuredMailboxCustody } from '../../../../orchestration/mailbox/routing/structured-session-mail-target'
@@ -19,10 +20,11 @@ import type { SendRecipientWarning } from './recipient-routing'
 const isScheduledUsageLimit = (hold: MailboxDeliveryHold | undefined) =>
   hold?.kind === 'failed-turn' && hold.usageLimit?.state === 'scheduled'
 
-type HoldRuntime = Pick<
-  TopoRuntimeService,
-  'readTerminalMailHold' | 'waitForMailHoldVerdict' | 'getTerminalOrchestrationCliTarget'
-> &
+type HoldRuntime = RuntimeKey &
+  Pick<
+    TopoRuntimeService,
+    'readTerminalMailHold' | 'waitForMailHoldVerdict' | 'getTerminalOrchestrationCliTarget'
+  > &
   Partial<
     Pick<TopoRuntimeService, 'readSleepingMailHold' | 'notifyMessageArrived' | 'getOrchestrationDb'>
   >

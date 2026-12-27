@@ -58,6 +58,8 @@ export type WslTopodDeployOptions = {
   holder?: WslDistroHolder
   createTransport?: (target: WslTopodHostTarget) => TopodHostTransport & { dispose?(): void }
   readRegistryId?: (distro: string) => Promise<string | null>
+  /** The registry id the host was paired under; null when the user's Connect accepts another. */
+  recordedDistroId?: string | null
   readIncumbent?: typeof readWslTopodIncumbent
   /** This desktop's enrolled pairing, which the incumbent's terminal count authenticates with. */
   pairedOffer?: PairingOffer | null

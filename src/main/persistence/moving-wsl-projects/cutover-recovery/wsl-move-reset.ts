@@ -19,9 +19,9 @@ import {
 import { errorMessage } from '../../../../shared/errors/error-message'
 import {
   abortWithRecovery,
-  confirmDurableCommit,
-  type TopodMigrationDestinationCatalog
+  confirmDurableCommit
 } from '../../../managed-server/migration/cutover/topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/catalog/topod-migration-destination-catalog'
 import { topodMigrationRequestFits } from '../../../managed-server/migration/catalog/topod-migration-request-budget'
 import { wslHostsServing } from '../../../wsl/host-lifecycle/wsl-host-gate'
 import {

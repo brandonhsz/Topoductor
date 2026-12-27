@@ -5,7 +5,7 @@ import type { AgentJournalAutomationRunNotStartedItem } from '../../../shared/ag
 import type { BotRunChat } from '../../automations/bot-automation-launch'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { appendTopoChatCard } from '../../runtime/topo-chat-card'
-import { botChatTakingMail } from '../../runtime/rpc/methods/bots-chats'
+import { botChatTakingMail } from '../../runtime/rpc/methods/bots-chat-reach'
 import { requireStructuredHost, type botChatSessions } from '../chats/bot-chat-session'
 import type { BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
 

@@ -8570,6 +8570,7 @@
         "links": "Bağlantılar",
         "activity": "Etkinlik",
         "showEarlier": "Öncekileri göster",
+        "earlierFailed": "Öncekiler gösterilemedi.",
         "showLess": "Daha az göster",
         "showMore": "Daha fazla göster",
         "showEarlierCount": "Önceki {{count}} öğeyi göster"

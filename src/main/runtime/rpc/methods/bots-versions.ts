@@ -3,7 +3,7 @@ import { BotChat, BotMemoryUndo } from '../../../../shared/rpc-contract/bots-par
 import type { BotVersionView } from '../../../../shared/bots/bot-versions'
 import { writeBotToolServers } from '../../../bots/tools/bot-tools-file'
 import { namedOrCallerBot } from './bots-caller-bot'
-import { readBotChats } from './bots-chats'
+import { readBotChats } from './bots-chat-list'
 import { defineMethod, InvalidArgumentError } from '../core'
 
 export const BOT_VERSION_METHODS = [
