@@ -21,17 +21,9 @@ import {
   getTopodMigrationCatalogState,
   stageTopodMigrationCatalogDurably
 } from './topod-migration-catalog-import'
-import type { RuntimeStore } from '../../construction/runtime-store-contract'
+import type { RuntimeStore, RuntimeStoreParts } from '../../construction/runtime-store-contract'
 
-type MigrationStoreKey =
-  | 'stageTopodMigrationCatalog'
-  | 'commitStagedTopodMigrationCatalog'
-  | 'stageTopodMigrationSnapshotChunk'
-  | 'stageTopodMigrationBlobChunk'
-  | 'abortStagedTopodMigrationCatalog'
-  | 'abortStagedTopodMigrationCatalogByReference'
-  | 'getTopodMigrationCatalogState'
-  | 'flushPendingOrThrowAsync'
+type MigrationImport = NonNullable<RuntimeStoreParts['topodCatalogImports']>
 
 export type RuntimeTopodMigrationImportHost = {
   getStore(): RuntimeStore | null
@@ -54,7 +46,7 @@ export class RuntimeTopodMigrationImport {
     options: { signal?: AbortSignal } = {}
   ): Promise<TopodMigrationCatalogState> {
     return stageTopodMigrationCatalogDurably({
-      store: this.requireMigrationStore('stageTopodMigrationCatalog', 'flushPendingOrThrowAsync'),
+      store: this.requireFlushableMigrationStore('stageTopodMigrationCatalog'),
       manifest,
       signal: options.signal
     })
@@ -68,10 +60,7 @@ export class RuntimeTopodMigrationImport {
     } = {}
   ): Promise<TopodMigrationCatalogState> {
     return commitStagedTopodMigrationCatalogDurably({
-      store: this.requireMigrationStore(
-        'commitStagedTopodMigrationCatalog',
-        'flushPendingOrThrowAsync'
-      ),
+      store: this.requireFlushableMigrationStore('commitStagedTopodMigrationCatalog'),
       manifest,
       signal: options.signal,
       expectedBlobs: options.expectedBlobs,
@@ -86,15 +75,14 @@ export class RuntimeTopodMigrationImport {
     request: TopodMigrationSnapshotChunkRequest
   ): TopodMigrationSnapshotChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageTopodMigrationSnapshotChunk')
-      .stageTopodMigrationSnapshotChunk!(request)
+    return this.requireMigrationStore('stageTopodMigrationSnapshotChunk').parts!
+      .topodCatalogImports!.stageTopodMigrationSnapshotChunk!(request)
   }
 
   stageBlobChunk(request: TopodMigrationBlobChunkRequest): TopodMigrationBlobChunkResult {
     // SAFETY: The virtual Store may differ from the checked Store; preserve its native failure.
-    return this.requireMigrationStore('stageTopodMigrationBlobChunk').stageTopodMigrationBlobChunk!(
-      request
-    )
+    return this.requireMigrationStore('stageTopodMigrationBlobChunk').parts!.topodCatalogImports!
+      .stageTopodMigrationBlobChunk!(request)
   }
 
   async abortCatalog(
@@ -102,10 +90,7 @@ export class RuntimeTopodMigrationImport {
     options: { signal?: AbortSignal } = {}
   ): Promise<TopodMigrationCatalogAbortResult> {
     return abortStagedTopodMigrationCatalogDurably({
-      store: this.requireMigrationStore(
-        'abortStagedTopodMigrationCatalog',
-        'flushPendingOrThrowAsync'
-      ),
+      store: this.requireFlushableMigrationStore('abortStagedTopodMigrationCatalog'),
       manifest,
       signal: options.signal
     })
@@ -116,10 +101,7 @@ export class RuntimeTopodMigrationImport {
     options: { signal?: AbortSignal } = {}
   ): Promise<TopodMigrationCatalogReferenceAbortResult> {
     return abortStagedTopodMigrationCatalogByReferenceDurably({
-      store: this.requireMigrationStore(
-        'abortStagedTopodMigrationCatalogByReference',
-        'flushPendingOrThrowAsync'
-      ),
+      store: this.requireFlushableMigrationStore('abortStagedTopodMigrationCatalogByReference'),
       reference,
       signal: options.signal
     })
@@ -138,8 +120,8 @@ export class RuntimeTopodMigrationImport {
     const store = this.host.getStore()
     // Every daemon start calls this; no pending blobs must cost no inventory.
     if (
-      !store?.installPendingTopodMigrationReceivedBlobs ||
-      !store.hasPendingTopodMigrationShellHistory?.()
+      !store?.parts?.topodBlobInstalls?.installPendingTopodMigrationReceivedBlobs ||
+      !store.parts?.topodBlobInstalls?.hasPendingTopodMigrationShellHistory?.()
     ) {
       return
     }
@@ -148,7 +130,7 @@ export class RuntimeTopodMigrationImport {
       console.warn('[topod-migration] shell history waits: the terminal inventory did not answer')
       return
     }
-    store.installPendingTopodMigrationReceivedBlobs({
+    store.parts.topodBlobInstalls.installPendingTopodMigrationReceivedBlobs({
       worktreeHasLiveShells: this.worktreeHasLiveShells
     })
   }
@@ -156,20 +138,28 @@ export class RuntimeTopodMigrationImport {
   /** A worktree's last shell may just have ended, freeing its history to be installed. */
   installDeferredShellHistory(worktreeId: string): void {
     try {
-      this.host.getStore()?.installDeferredTopodMigrationShellHistory?.(worktreeId, {
-        worktreeHasLiveShells: this.worktreeHasLiveShells
-      })
+      this.host
+        .getStore()
+        ?.parts?.topodBlobInstalls?.installDeferredTopodMigrationShellHistory?.(worktreeId, {
+          worktreeHasLiveShells: this.worktreeHasLiveShells
+        })
     } catch (error) {
       console.error('[topod-migration] installing deferred shell history failed:', error)
     }
   }
 
   // Check the captured Store, not a potentially different virtual return.
-  private requireMigrationStore(...methods: MigrationStoreKey[]): RuntimeStore {
-    const store = this.host.getStore()
-    if (!store || methods.some((method) => typeof store[method] !== 'function')) {
+  private requireMigrationStore(method: keyof MigrationImport): RuntimeStore {
+    if (typeof this.host.getStore()?.parts?.topodCatalogImports?.[method] !== 'function') {
       throw new Error('runtime_unavailable')
     }
     return this.host.requireStore()
+  }
+
+  private requireFlushableMigrationStore(method: keyof MigrationImport): RuntimeStore {
+    if (typeof this.host.getStore()?.flushPendingOrThrowAsync !== 'function') {
+      throw new Error('runtime_unavailable')
+    }
+    return this.requireMigrationStore(method)
   }
 }

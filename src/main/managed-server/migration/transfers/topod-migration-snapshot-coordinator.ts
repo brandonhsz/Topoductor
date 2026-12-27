@@ -1,4 +1,5 @@
 /** Read snapshot chunks from source storage and verify manifest length/digest. Resume from destination offsets; re-read after lost acknowledgements instead of assuming delivery. This transport-independent driver retires nothing. */
+import type { StoreParts } from '../../../persistence/loading-store/store-parts'
 import type {
   TopodMigrationCatalogState,
   TopodMigrationManifest
@@ -8,9 +9,11 @@ import {
   type TopodMigrationSnapshotChunkRequest,
   type TopodMigrationSnapshotChunkResult
 } from '../../../../shared/topod-migration/topod-migration-scrollback'
-import type { Store } from '../../../persistence/loading-store/store'
 
-export type TopodMigrationSnapshotSource = Pick<Store, 'readTopodMigrationSourceSnapshotChunk'>
+export type TopodMigrationSnapshotSource = Pick<
+  StoreParts['topodSourceExport'],
+  'readTopodMigrationSourceSnapshotChunk'
+>
 
 type TopodMigrationSnapshotDestination = {
   readState: (manifest: TopodMigrationManifest) => Promise<TopodMigrationCatalogState>

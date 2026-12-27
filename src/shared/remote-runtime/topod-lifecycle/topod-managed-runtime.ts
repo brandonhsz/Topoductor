@@ -287,7 +287,7 @@ export type TopodManagedConversionResult =
       /** Projects the server already held, so this desktop's own state for them did not move. */
       linkedProjects?: SshManagedServerLinkedProject[]
       /** Moved automations the server would not re-enable; they stay off there. */
-      automationsLeftDisabled?: number
+      automationsLeftDisabled?: string[]
     }
   | TopodManagedDeferral
   | TopodManagedRefusal
@@ -319,4 +319,11 @@ export type TopodDeltaMovePreview = {
 
 export type TopodDeltaMoveResult =
   | { outcome: 'moved'; migrationId: string }
-  | { outcome: 'refused'; code: string; reason: string; blockers?: TopodMigrationBlocker[] }
+  | {
+      outcome: 'refused'
+      code: string
+      reason: string
+      blockers?: TopodMigrationBlocker[]
+      /** The server already has this folder as another project; a retry cannot clear that. */
+      conflictPath?: string
+    }

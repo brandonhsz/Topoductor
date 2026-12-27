@@ -104,11 +104,11 @@ export async function cleanupDeletedBotOrchestration(
     if (sessionIds.length === 0) {
       return
     }
-    for (const { id } of db.listDispatchesCreatedByAny(
+    for (const { id } of db.dispatches.listDispatchesCreatedByAny(
       { topoSessionIds: sessionIds, paneKeys: [] },
       0
     )) {
-      ;(db.getFederatedDispatch(id) ? federatedIds : localIds).push(id)
+      ;(db.federatedDispatches.getFederatedDispatch(id) ? federatedIds : localIds).push(id)
     }
   } catch (error) {
     console.warn('[bots] could not run deleted bot orchestration cleanup', error)

@@ -164,6 +164,12 @@ export async function callFromWindow(
   }
   observeWslTopodHostResponse(environment.id, args.method, response)
   recordAnswer?.(environment, args.method, response)
+  const { method } = args
+  if (response.ok && (method === 'automation.update' || method === 'automation.delete')) {
+    void import('../managed-topod/automations-left-disabled-note')
+      .then((note) => note.settleAutomationLeftDisabled(environment, method, callParams))
+      .catch(() => {})
+  }
   return isRuntimeEnvironmentManuallyDisconnected(environment.id)
     ? manuallyDisconnectedResponse(environment)
     : response

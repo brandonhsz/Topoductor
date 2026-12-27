@@ -11,8 +11,6 @@ import {
 } from './host-process-token'
 import { stripInheritedTopoIdentityEnv } from '../../../pty/host-env/inherited-topo-identity-env'
 
-export type { HostProcessBootstrap, HostProcessEntryKind }
-
 /** Call only from host entry bodies, never during module evaluation. */
 export function withHostProcessBootstrap<T>(
   entry: HostProcessEntryKind,

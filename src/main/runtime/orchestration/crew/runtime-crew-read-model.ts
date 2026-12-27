@@ -86,7 +86,7 @@ export function subscribeOrchestrationWorkerApprovals(
         return db && topoSessionId && isTopoSessionId(topoSessionId)
           ? [
               ...new Set([party, formatTopoSessionAddress(topoSessionId)]),
-              ...db
+              ...db.runs
                 .runsBoundToCoordinator({ topoSessionId, paneKey: null, terminalHandle: null })
                 .map((run) => `run:${run.id}`)
             ]

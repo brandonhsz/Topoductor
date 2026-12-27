@@ -1,6 +1,13 @@
+import { spawnProcess } from '@topo/process-host'
 import { forkProcess } from '@topo/process-host/fork-process'
 import type { ChildProcess } from 'node:child_process'
-import { installSiblingRequire } from '../../../../shared/runtime/install-sibling-require'
+import { dirname } from 'node:path'
+import { isBunAotExecutable } from '../../../../shared/runtime/bun-compiled-executable'
+import {
+  installSiblingRequire,
+  nodeModeEnv
+} from '../../../../shared/runtime/install-sibling-require'
+import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
 import type { WindowsPaneProcessInventory, WindowsProcessCandidate } from './process-rows'
 
 const CONPTY_PROCESS_LIST_TIMEOUT_MS = 3_000
@@ -14,7 +21,16 @@ type ForkConsoleListAgent = (
 ) => ChildProcess
 
 const forkConsoleListAgent: ForkConsoleListAgent = (modulePath, args) =>
-  forkProcess({ modulePath, args, stdio: ['pipe', 'pipe', 'pipe', 'ipc'] })
+  isBunAotExecutable()
+    ? spawnProcess({
+        program: process.execPath,
+        // The AOT runtime has no Bun CLI, so a plain fork exits 70 before the script loads (#82871).
+        args: buildTopoInternalChildArgs('run-script', [modulePath, ...args]),
+        cwd: dirname(process.execPath),
+        stdio: ['pipe', 'pipe', 'pipe', 'ipc'],
+        env: nodeModeEnv(process.env)
+      })
+    : forkProcess({ modulePath, args, stdio: ['pipe', 'pipe', 'pipe', 'ipc'] })
 
 type WindowsConsoleAttachedProcessDeps = {
   forkProcess?: ForkConsoleListAgent

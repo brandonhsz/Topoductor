@@ -125,15 +125,19 @@ it.each([
       getSettings: () => state.settings,
       getFolderWorkspaces: () => [],
       getProjectGroups: () => [],
-      inspectTopodMigrationSourceDormantState: (from, catalog, environmentId, leaf) =>
-        collectTopodMigrationSourceDormantState(
-          state,
-          from,
-          catalog,
-          undefined,
-          environmentId,
-          leaf
-        )
+      parts: {
+        topodSourceExport: {
+          inspectTopodMigrationSourceDormantState: (from, catalog, environmentId, leaf) =>
+            collectTopodMigrationSourceDormantState(
+              state,
+              from,
+              catalog,
+              undefined,
+              environmentId,
+              leaf
+            )
+        }
+      }
     },
     {
       migrationId: 'move-1',

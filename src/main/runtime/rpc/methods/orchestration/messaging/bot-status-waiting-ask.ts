@@ -34,7 +34,7 @@ export function sessionMailboxes(db: OrchestrationDb, handles: readonly string[]
   const ids = handles.map((handle) => handle.slice(TOPO_SESSION_ADDRESS_PREFIX.length))
   const runs = ids.flatMap((id) =>
     isTopoSessionId(id)
-      ? db
+      ? db.runs
           .runsBoundToCoordinator({ topoSessionId: id, paneKey: null, terminalHandle: null })
           .map((run) => `run:${run.id}`)
       : []

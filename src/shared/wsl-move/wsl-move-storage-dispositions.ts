@@ -66,7 +66,6 @@ export const LOCAL_STORAGE_MODULE_DISPOSITIONS: Record<string, WslMoveFieldDispo
       'src/renderer/src/components/task-page/jira/listing/jira-view-mode-storage.ts',
       'src/renderer/src/components/onboarding/landing/landing-preflight-dismissal.ts',
       'src/renderer/src/components/task-page/linear/filters/linear-issue-view-storage.ts',
-      'src/renderer/src/components/native-chat/surfaces/integration/NativeChatStructuredSession.test-harness.tsx',
       'src/renderer/src/components/onboarding/onboarding-feature-setup.ts',
       'src/renderer/src/components/pet/PetOverlay.tsx',
       'src/renderer/src/components/right-sidebar/ai-vault/scope/ai-vault-view-options-persistence.ts',

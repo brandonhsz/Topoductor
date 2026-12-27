@@ -775,6 +775,7 @@ import {
 } from './host-management/managed-server-params'
 import { RecipeVmWakeParams } from './host-management/recipe-vm-wake-params'
 import { ClientCapabilitiesUpdate } from './host-management/runtime-client-capabilities-params'
+import { ServerUnsavedFilesParams } from './host-management/server-unsaved-files-params'
 import { StatusGetParams } from './host-management/status-params'
 import {
   TopodMigrationCatalogParams,
@@ -2673,6 +2674,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'runtime.clientEvents.subscribe': ClientEventsSubscribeParams,
   'runtime.clientEvents.unsubscribe': ClientEventsUnsubscribeParams,
   'runtimeEnvironment.reconnectWslHost': WslHostReconnectParams,
+  'runtimeEnvironment.unsavedFiles': ServerUnsavedFilesParams,
   'runtimeEnvironment.wakeRecipeVm': RecipeVmWakeParams,
   'session.readTerminalScrollback': SessionReadTerminalScrollbackParams,
   'session.tabs.activate': BotLinkActivateTab,

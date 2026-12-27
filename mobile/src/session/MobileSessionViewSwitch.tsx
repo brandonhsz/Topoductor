@@ -7,27 +7,22 @@ import { useMobileTranslation } from '../i18n/use-mobile-translation'
 import { spacing } from '../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../theme/themed-styles'
 import { resolveMobileNativeChat } from './native-chat/conversation/mobile-native-chat-eligibility'
-import type { MobileSessionController } from './use-mobile-session-controller'
+import type { MobileSessionGroups } from './mobile-session-groups'
 
 type SessionView = 'chat' | 'terminal' | 'changes'
 
 /** Chat · Terminal · Changes under the session's bar: the open tab's chat or terminal view, and the
  *  workspace's Source control; only the views this tab and workspace have, and only when there are two. */
-export function MobileSessionViewSwitch({ controller }: { controller: MobileSessionController }) {
+export function MobileSessionViewSwitch({ controller }: { controller: MobileSessionGroups }) {
   const t = useMobileTranslation()
   const styles = useThemedStyles(stylesSheet)
-  const {
-    activeSessionTab: tab,
-    isFloatingWorkspaceRoute,
-    itemsOnPhone,
-    routeBot,
-    canDockPanel,
-    activePanel,
-    handlePanelTap,
-    toggleTabChatView,
-    nativeChatController,
-    nativeChatTranscriptIsLocalReadable
-  } = controller
+  const tab = controller.selection.activeSessionTab
+  const { isFloatingWorkspaceRoute } = controller.route
+  const { itemsOnPhone, routeBot } = controller.bot
+  const { canDockPanel, activePanel } = controller.screenLayout
+  const { handlePanelTap } = controller.panelRoutes
+  const { toggleTabChatView, nativeChatController, nativeChatTranscriptIsLocalReadable } =
+    controller.nativeChat
   if (!tab) {
     return null
   }

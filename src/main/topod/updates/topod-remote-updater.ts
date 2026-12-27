@@ -44,8 +44,6 @@ import {
   watchTopodEmergencyFloor
 } from './topod-update-team-policy'
 
-export type { TopodRemoteUpdaterController } from './topod-remote-updater-eligibility'
-
 const ADVERTISES_CAPABILITY = true
 const INSTALL_SHUTDOWN_DELAY_MS = 150
 const SUPPORT: RemoteServerUpdateSupport = {

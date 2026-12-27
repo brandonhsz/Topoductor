@@ -79,8 +79,12 @@ function seededSession(store: ReturnType<typeof createStore>, manifest: TopodMig
   applyWslMoveHostSessionSeed(
     {
       getWorkspaceSession: (hostId) => (hostId === 'local' ? store.getWorkspaceSession() : seeded),
-      setWorkspaceSession: (next) => {
-        seeded = next
+      parts: {
+        sessionSnapshots: {
+          setWorkspaceSession: (next) => {
+            seeded = next
+          }
+        }
       }
     },
     cutover,

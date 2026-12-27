@@ -63,7 +63,7 @@ __topo_update_user_debug_trap() {
   local __topo_debug_trap_spec="$1" __topo_unchanged_debug_trap_spec="$2"
   local __topo_debug_trap_command
   [[ "$__topo_debug_trap_spec" != "$__topo_unchanged_debug_trap_spec" ]] || return 0
-  [[ "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec' DEBUG" ]] || return 0
+  [[ "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec"* ]] || return 0
   if [[ -z "$__topo_debug_trap_spec" ]]; then
     __topo_user_debug_trap=""
     unset __topo_chained_debug_trap
@@ -82,7 +82,7 @@ __topo_run_user_debug_trap() {
 __topo_adopt_outer_debug_trap() {
   local __topo_debug_trap_spec="\${__topo_outer_debug_trap_spec:-}"
   unset __topo_outer_debug_trap_spec
-  __topo_update_user_debug_trap "$__topo_debug_trap_spec" "trap -- '__topo_osc133_preexec' DEBUG"
+  __topo_update_user_debug_trap "$__topo_debug_trap_spec" "trap -- '__topo_osc133_preexec \\"\\$_\\"' DEBUG"
 }
 __topo_run_prompt_command_array() {
   local __topo_exit_code="\${__topo_prompt_status:-$?}" __topo_prompt_part __topo_prompt_index __topo_user_count
@@ -91,7 +91,7 @@ __topo_run_prompt_command_array() {
   local __topo_in_prompt_dispatch=1 __topo_dispatching_user_prompt_command=""
   unset __topo_prompt_status
   __topo_adopt_outer_debug_trap
-  trap '__topo_osc133_preexec' DEBUG
+  trap '__topo_osc133_preexec "$_"' DEBUG
   for __topo_prompt_part in "\${__topo_prompt_command_prefix[@]+"\${__topo_prompt_command_prefix[@]}"}"; do
     if (( __topo_exit_code == 0 )); then
       eval "$__topo_prompt_part"
@@ -167,7 +167,7 @@ __topo_normalize_prompt_command() {
     __topo_prompt_status_capture_command="$__topo_prompt_status_variable=\\$?"
     __topo_prompt_status_value="\\\${$__topo_prompt_status_variable}"
     # Why: a changed DEBUG trap misses the capture command, and bash <= 4.3 reverts traps set in functions.
-    PROMPT_COMMAND="$__topo_prompt_status_capture_command; __topo_in_legacy_prompt_wrapper=1; __topo_prompt_status=$__topo_prompt_status_value"'; __topo_prompt_had_functrace=""; if [[ -o functrace ]]; then __topo_prompt_had_functrace=1; set +T; fi; __topo_outer_debug_trap_spec="$(trap -p DEBUG)"; [[ -z "$__topo_prompt_had_functrace" ]] || set -T; unset __topo_prompt_had_functrace; __topo_run_prompt_command_array; __topo_finish_legacy_prompt_dispatch; trap __topo_osc133_preexec DEBUG; unset __topo_in_legacy_prompt_wrapper'
+    PROMPT_COMMAND="$__topo_prompt_status_capture_command; __topo_in_legacy_prompt_wrapper=1; __topo_prompt_status=$__topo_prompt_status_value"'; __topo_prompt_had_functrace=""; if [[ -o functrace ]]; then __topo_prompt_had_functrace=1; set +T; fi; __topo_outer_debug_trap_spec="$(trap -p DEBUG)"; [[ -z "$__topo_prompt_had_functrace" ]] || set -T; unset __topo_prompt_had_functrace; __topo_run_prompt_command_array; __topo_finish_legacy_prompt_dispatch; trap "__topo_osc133_preexec \\"\\$_\\"" DEBUG; unset __topo_in_legacy_prompt_wrapper'
   fi
 }
 __topo_prepend_prompt_command() {

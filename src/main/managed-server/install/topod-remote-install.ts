@@ -33,7 +33,6 @@ import {
   sweepLockedReusedSlotInstall,
   type InstallTopodBundleOptions
 } from './topod-remote-stage-reuse'
-export { TopodInstallHolderLostError, TopodInstallTakenOverError }
 import {
   fenceLocalInstall,
   publishLocalTopodInstall,

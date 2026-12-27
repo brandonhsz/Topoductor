@@ -14,10 +14,7 @@ import {
   toTopodDestinationProjectGroup,
   toTopodDestinationRepository
 } from '../destination/topod-destination-catalog-projection'
-import {
-  syncProjectHostSetupCompatibilityState,
-  type RepoLifecycleOperations
-} from '../../loading-store/project-catalog/repo-lifecycle-operations'
+import type { RepoCatalog } from '../../loading-store/project-catalog/repo-catalog'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 import {
   applyPreparedTopodMigrationDormantState,
@@ -92,14 +89,14 @@ export function prepareTopodMigrationCatalog(
 export function applyPreparedTopodMigrationCatalog(
   prepared: PreparedTopodMigrationCatalog,
   state: StoreRuntimeState['state'],
-  repos: RepoLifecycleOperations
+  repoCatalog: RepoCatalog
 ): void {
   state.projectGroups.push(...prepared.newProjectGroups)
   state.repos.push(...prepared.newRepositories)
   state.folderWorkspaces.push(...prepared.newFolderWorkspaces)
   applyPreparedTopodMigrationDormantState(prepared.dormantState, state)
   if (prepared.newRepositories.length > 0) {
-    syncProjectHostSetupCompatibilityState(repos)
+    repoCatalog.syncProjectHostSetups()
   }
 }
 

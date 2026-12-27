@@ -7,9 +7,9 @@ import type { BotWorkRuntime } from '../work/bot-work-runtime'
 import {
   disposePrRefreshPool,
   inspectBotItemCloseGuard,
-  type LivePrCheckResult,
-  type LivePrRefresher
+  type LivePrCheckResult
 } from './bot-item-close-guard'
+import type { LivePrRefresher } from './bot-item-pr-refresh-pool'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { BOT_ITEMS_WRITE_METHODS } from '../../runtime/rpc/methods/bots-items-write-methods'
 import type * as WriteSupport from '../../runtime/rpc/methods/bots-items-write-support'
@@ -73,17 +73,17 @@ describe('bot item close guard', () => {
   })
 
   function makeWorker(state: 'running' | 'completed' | 'failed'): string {
-    const task = db.createTask({ runId: 'run_legacy_local', spec: 'Work on PR' })
-    const { dispatch } = db.createStartingWorkerDispatch({
+    const task = db.tasks.createTask({ runId: 'run_legacy_local', spec: 'Work on PR' })
+    const { dispatch } = db.workerStarts.createStartingWorkerDispatch({
       creator: { kind: 'system' },
       maxDepth: 10,
       taskId: task.id,
       startOptions: { agent: 'codex' }
     })
     if (state === 'completed') {
-      db.completeDispatch(dispatch.id)
+      db.dispatchCompletion.completeDispatch(dispatch.id)
     } else if (state === 'failed') {
-      db.failDispatch(dispatch.id, 'Exited', { workerProcessExited: true })
+      db.dispatchCompletion.failDispatch(dispatch.id, 'Exited', { workerProcessExited: true })
     }
     return dispatch.id
   }
@@ -406,15 +406,15 @@ describe('bot item close guard', () => {
   })
 
   it('readCloseGuardLinkViews omits tasks.result upstream, promotes finished workers, and full views keep reports', async () => {
-    const task = db.createTask({ runId: 'run_legacy_local', spec: 'Work on PR' })
-    const { dispatch } = db.createStartingWorkerDispatch({
+    const task = db.tasks.createTask({ runId: 'run_legacy_local', spec: 'Work on PR' })
+    const { dispatch } = db.workerStarts.createStartingWorkerDispatch({
       creator: { kind: 'system' },
       maxDepth: 10,
       taskId: task.id,
       startOptions: { agent: 'codex' }
     })
-    db.completeDispatch(dispatch.id)
-    db.updateTaskStatus(
+    db.dispatchCompletion.completeDispatch(dispatch.id)
+    db.taskStatus.updateTaskStatus(
       task.id,
       'completed',
       JSON.stringify({ subject: 'Done', body: 'x'.repeat(4096) })
@@ -571,7 +571,7 @@ describe('bot item close guard', () => {
       .run()
     const refs: { kind: 'dispatch'; ref: string }[] = []
     for (let i = 0; i < 2; i++) {
-      const task = db.createTask({ runId: 'run_legacy_local', spec: `Remote task ${i}` })
+      const task = db.tasks.createTask({ runId: 'run_legacy_local', spec: `Remote task ${i}` })
       const dispatchId = `ctx_remote_${i}`
       db.db
         .prepare(

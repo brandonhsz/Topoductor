@@ -25,11 +25,11 @@ running anything; do not create a shell variable or run `TOPO` literally. This w
 same way in POSIX shells, PowerShell, and cmd.exe.
 
 If the selected executable cannot run, report its exact error and stop. Do not fall through
-to another executable, which could silently target a different Topo build. Exception: on
-Windows, when `TOPO_CLI_COMMAND` or `TOPO_TERMINAL_HANDLE` is set (Topo supplied the
-executable), a sandboxed shell that reports it as not recognized or access denied before
-Topo itself runs cannot read Topo's install. Re-run that command, and later Topo commands,
-with escalated permissions before giving up.
+to another executable, which could silently target a different Topo build. Exception: when
+`TOPO_CLI_COMMAND` or `TOPO_TERMINAL_HANDLE` is set (Topo supplied the executable), a
+sandboxed shell that reports it as not found (`No such file or directory`, exit 127), not
+recognized or access denied before Topo itself runs cannot read Topo's install. Re-run that
+command, and later Topo commands, with escalated permissions before giving up.
 
 Load the version-matched ticket workflow before reading or updating Jira:
 

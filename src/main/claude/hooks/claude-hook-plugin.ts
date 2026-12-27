@@ -17,7 +17,7 @@ import { hasSameManagedHookInvocation, type ClaudeCompatibleHookSettings } from 
 const PLUGIN_MANIFEST = {
   name: CLAUDE_HOOK_PLUGIN_NAME,
   version: '1.0.0',
-  description: 'Topo agent status hooks for Claude config folders Topo does not manage',
+  description: 'Topo agent status hooks for Claude config folders that have none',
   author: { name: 'Topo' },
   license: 'MIT'
 }
@@ -81,7 +81,7 @@ function buildClaudeHookPluginHooks(
   return hooks
 }
 
-/** A Claude started with a config folder Topo never hooked loads these through its pane's shell function. */
+/** A Claude started with a config folder that has no Topo hooks loads these through its pane's shell function. */
 export function publishClaudeHookPlugin(
   service: { agent: AgentHookInstallStatus['agent']; settings: ClaudeCompatibleHookSettings },
   merged: NonNullable<HooksConfig['hooks']>,

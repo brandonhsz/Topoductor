@@ -61,7 +61,9 @@ export type TopodMigrationDestinationCatalog = {
 
 export type TopodMigrationCutoverContext = {
   userDataPath: string
-  store: TopodMigrationPreflightStore & TopodMigrationSnapshotSource
+  store: TopodMigrationPreflightStore & {
+    parts: { topodSourceExport: TopodMigrationSnapshotSource }
+  }
   claims: SshTargetTopodClaims
   destination: TopodMigrationDestinationCatalog
   /** Rebuild copied stores for each check so concurrent edits remain visible. */
@@ -97,7 +99,7 @@ export async function stageTopodMigrationDestination(
   cutover = recordObservedState(context, cutover, state)
   if (state.state === 'staged') {
     await transferTopodMigrationSnapshots({
-      source: context.store,
+      source: context.store.parts.topodSourceExport,
       manifest: cutover.manifest,
       state,
       destination: { readState: destination.readState, stageChunk: destination.stageChunk }

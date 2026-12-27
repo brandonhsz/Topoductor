@@ -5,11 +5,6 @@ import type {
   AgentJournalRenderItem
 } from '../../shared/agent-session/journal/agent-session-journal-types'
 
-/** The owner's send from Topo, as the journal reads a person's send. */
-export const PERSON_SEND = {
-  origin: 'client',
-  source: { kind: 'user' }
-} satisfies Partial<AgentJournalSubmission>
 /** Topo's own continue after a restart or a usage limit. */
 export const TOPO_SEND = { origin: 'host' } satisfies Partial<AgentJournalSubmission>
 

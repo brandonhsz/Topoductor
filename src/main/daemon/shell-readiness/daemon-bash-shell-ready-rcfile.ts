@@ -125,7 +125,7 @@ __topo_osc133_epilogue() {
   # functrace runs DEBUG inside the adoption helpers; keep the prompt flag set so they cannot emit C.
   __topo_adopt_outer_debug_trap
   unset __topo_in_prompt_command
-  trap '__topo_osc133_preexec' DEBUG
+  trap '__topo_osc133_preexec "$_"' DEBUG
   # Readline renders PS1 after entering raw mode; prompt hooks still run in cooked mode.
   if [[ -n "$__topo_ready_marker" ]]; then
     # Attached ble.sh (0.3+) discards Bash's own prompt output and owns the TTY, so print directly.
@@ -151,7 +151,7 @@ __topo_had_functrace=""
 set +T
 __topo_debug_trap_spec="$(trap -p DEBUG)"
 [[ -z "$__topo_had_functrace" ]] || set -T
-if [[ -n "$__topo_debug_trap_spec" && "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec' DEBUG" ]]; then
+if [[ -n "$__topo_debug_trap_spec" && "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec"* ]]; then
   __topo_debug_trap_command="\${__topo_debug_trap_spec#trap -- }"
   __topo_debug_trap_command="\${__topo_debug_trap_command% DEBUG}"
   eval "__topo_user_debug_trap=$__topo_debug_trap_command"
@@ -162,7 +162,7 @@ unset __topo_prompt_command_normalized
 # Arm DEBUG after setup so rcfile commands cannot emit a fake lifecycle before the first prompt.
 unset __topo_want_markers
 __topo_initial_prompt=1
-trap '__topo_osc133_preexec' DEBUG
+trap '__topo_osc133_preexec "$_"' DEBUG
 unset __topo_initializing_wrapper
 else
 unset __topo_want_markers

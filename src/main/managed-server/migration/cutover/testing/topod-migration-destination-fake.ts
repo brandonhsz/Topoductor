@@ -95,17 +95,24 @@ export function storeBackedTopodMigrationDestination(server: Store): Catalog {
     return parseTopodMigrationManifest(raw)
   }
   return {
-    readState: async (manifest) => server.getTopodMigrationCatalogState(sent(manifest)),
-    stage: async (manifest) => server.stageTopodMigrationCatalog(sent(manifest)),
-    commit: async (manifest) => server.commitStagedTopodMigrationCatalog(sent(manifest)),
+    readState: async (manifest) =>
+      server.parts.topodCatalogImports.getTopodMigrationCatalogState(sent(manifest)),
+    stage: async (manifest) =>
+      server.parts.topodCatalogImports.stageTopodMigrationCatalog(sent(manifest)),
+    commit: async (manifest) =>
+      server.parts.topodCatalogImports.commitStagedTopodMigrationCatalog(sent(manifest)),
     abort: async (manifest) => {
-      const result = server.abortStagedTopodMigrationCatalog(sent(manifest))
+      const result = server.parts.topodCatalogImports.abortStagedTopodMigrationCatalog(
+        sent(manifest)
+      )
       return result.aborted ? result : { ...result, durableAbsent: true as const }
     },
     abortByReference: async (reference) =>
-      server.abortStagedTopodMigrationCatalogByReference(reference),
-    stageChunk: async (request) => server.stageTopodMigrationSnapshotChunk(request),
+      server.parts.topodCatalogImports.abortStagedTopodMigrationCatalogByReference(reference),
+    stageChunk: async (request) =>
+      server.parts.topodCatalogImports.stageTopodMigrationSnapshotChunk(request),
     readCapabilities: async () => advertisedTopodMigrationDestinationCapabilities(),
-    stageBlobChunk: async (request) => server.stageTopodMigrationBlobChunk(request)
+    stageBlobChunk: async (request) =>
+      server.parts.topodCatalogImports.stageTopodMigrationBlobChunk(request)
   }
 }

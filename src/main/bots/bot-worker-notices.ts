@@ -81,7 +81,7 @@ export class BotWorkerNotices {
     }
     const out: Candidate[] = []
     for (const dispatchId of ids) {
-      const row = db.getDispatchContextById(dispatchId)
+      const row = db.dispatches.getDispatchContextById(dispatchId)
       const kind = row ? noticeKindOf(row) : null
       if (!row || !kind || !this.markSeen(`${kind}:${dispatchId}`)) {
         continue

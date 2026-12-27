@@ -6,11 +6,6 @@ import type {
 } from '../../../../shared/topod-migration/topod-migration-manifest'
 import { MAX_TOPOD_MIGRATION_EVICTED_RECEIPTS } from '../../../../shared/topod-migration/topod-migration-evicted-receipts'
 import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
-import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
-import {
-  topodMigrationStagingKey,
-  type TopodMigrationRequestIdentity
-} from '../blob-transfer/topod-migration-staged-file'
 
 // Allow a week for clients that went offline mid-move.
 export const TOPOD_MIGRATION_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000
@@ -74,40 +69,5 @@ export function expireTopodMigrationStages(state: PersistedState, now: number): 
     return false
   }
   state.topodMigrationStagedCatalogs = live
-  return true
-}
-
-export type TopodMigrationCommitGenerationRuntime = Pick<
-  StoreRuntimeState,
-  'writeGeneration' | 'lastDurableWriteGeneration' | 'topodMigrationCommitWriteGenerations'
->
-
-/** Call right after the commit's `scheduleSave`; `generationBefore` is read just before it. */
-export function recordTopodMigrationCommitWriteGeneration(
-  runtime: TopodMigrationCommitGenerationRuntime,
-  migration: TopodMigrationRequestIdentity,
-  generationBefore: number
-): void {
-  // Suppressed saves never advance generation; only a disk-loaded receipt can prove durability.
-  runtime.topodMigrationCommitWriteGenerations.set(
-    topodMigrationStagingKey(migration),
-    runtime.writeGeneration > generationBefore ? runtime.writeGeneration : Number.POSITIVE_INFINITY
-  )
-}
-
-/** Require disk durability before consuming blobs a restart might need to retry. */
-export function isTopodMigrationCommitDurable(
-  runtime: TopodMigrationCommitGenerationRuntime,
-  migration: TopodMigrationRequestIdentity
-): boolean {
-  const key = topodMigrationStagingKey(migration)
-  const required = runtime.topodMigrationCommitWriteGenerations.get(key)
-  if (required === undefined) {
-    return true
-  }
-  if (runtime.lastDurableWriteGeneration < required) {
-    return false
-  }
-  runtime.topodMigrationCommitWriteGenerations.delete(key)
   return true
 }

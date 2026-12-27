@@ -12,6 +12,12 @@ export function isBridgedTerminalLinkConflict(error: unknown): boolean {
   return LINKED_PROJECT_TERMINALS.test(message) || UNOWNED_TERMINALS.test(message)
 }
 
+/** The folder the server already has as another project, when that is why it refused. */
+export function topodMigrationConflictPath(error: unknown): string | undefined {
+  const match = CONFLICT.exec(errorMessage(error))
+  return match?.[1] === 'repository_path' ? match[2] : undefined
+}
+
 /** Exclude transient staged claims from permanent-conflict guidance. */
 export function topodMigrationConflictGuidance(error: unknown): string | null {
   const message = errorMessage(error)

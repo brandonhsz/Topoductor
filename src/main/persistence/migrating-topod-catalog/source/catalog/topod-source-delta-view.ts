@@ -22,14 +22,18 @@ export type TopodMigrationDeltaView = {
   getRepos: () => Repo[]
   getFolderWorkspaces: () => FolderWorkspace[]
   getProjectGroups: () => ProjectGroup[]
-  collectTopodMigrationSourceDormantState: (
-    source: TopodMigrationManifestSource,
-    catalog: TopodMigrationCatalogPayload,
-    destinationEnvironmentId?: string
-  ) => TopodMigrationDormantStatePayload
-  inspectTopodMigrationUntransferredDependencies: (
-    manifest: TopodMigrationManifest
-  ) => TopodMigrationSourceDependencyCensus
+  parts: {
+    topodSourceExport: {
+      collectTopodMigrationSourceDormantState: (
+        source: TopodMigrationManifestSource,
+        catalog: TopodMigrationCatalogPayload,
+        destinationEnvironmentId?: string
+      ) => TopodMigrationDormantStatePayload
+      inspectTopodMigrationUntransferredDependencies: (
+        manifest: TopodMigrationManifest
+      ) => TopodMigrationSourceDependencyCensus
+    }
+  }
 }
 
 /** moved includes today's edits to previously migrated rows. */
@@ -47,15 +51,19 @@ export function createTopodMigrationDeltaView(
     getRepos: () => state.repos,
     getFolderWorkspaces: () => state.folderWorkspaces,
     getProjectGroups: () => state.projectGroups,
-    collectTopodMigrationSourceDormantState: (source, catalog, destinationEnvironmentId) =>
-      collectTopodMigrationSourceDormantState(
-        state,
-        source,
-        catalog,
-        storage,
-        destinationEnvironmentId
-      ).payload,
-    inspectTopodMigrationUntransferredDependencies: (manifest) =>
-      collectTopodMigrationUntransferredDependencyCensus(state, manifest, storage)
+    parts: {
+      topodSourceExport: {
+        collectTopodMigrationSourceDormantState: (source, catalog, destinationEnvironmentId) =>
+          collectTopodMigrationSourceDormantState(
+            state,
+            source,
+            catalog,
+            storage,
+            destinationEnvironmentId
+          ).payload,
+        inspectTopodMigrationUntransferredDependencies: (manifest) =>
+          collectTopodMigrationUntransferredDependencyCensus(state, manifest, storage)
+      }
+    }
   }
 }

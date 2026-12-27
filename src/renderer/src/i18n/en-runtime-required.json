@@ -140,10 +140,12 @@
         "activitySubagentCount_other": "{{count}} subagents running"
       },
       "NativeChatResumeToast": {
+        "agentsResumed_one": "{{count}} agent resumed",
+        "agentsResumed_other": "{{count}} agents resumed",
         "didntResumeOn_one": "{{count}} agent didn’t resume on {{machine}}.",
         "didntResumeOn_other": "{{count}} agents didn’t resume on {{machine}}.",
-        "failedSome_one": "Resume failed: {{count}}/{{total}}",
-        "failedSome_other": "Resume failed: {{count}}/{{total}}",
+        "failedCount_one": "{{count}} agent didn’t resume",
+        "failedCount_other": "{{count}} agents didn’t resume",
         "groupNeedsYou_one": "Needs you · {{count}}",
         "groupNeedsYou_other": "Need you · {{count}}",
         "groupResuming_one": "Resuming · {{count}}",
@@ -152,10 +154,9 @@
         "groupStopped_other": "Stopped · {{count}}",
         "needYou_one": "{{count}} needs you",
         "needYou_other": "{{count}} need you",
+        "promptsNotResent": "Resuming won’t send your prompts again.",
         "resumedCount_one": "Resumed {{count}}",
         "resumedCount_other": "Resumed {{count}}",
-        "resumedMany_one": "Resumed {{count}} agent",
-        "resumedMany_other": "Resumed {{count}} agents",
         "resuming_one": "Resuming {{count}} agent…",
         "resuming_other": "Resuming {{count}} agents…",
         "stoppedOn_one": "{{count}} agent stopped on {{machine}}.",
@@ -163,7 +164,11 @@
         "stoppedRestart_one": "{{count}} agent stopped when Topo closed.",
         "stoppedRestart_other": "{{count}} agents stopped when Topo closed.",
         "stoppedUpdate_one": "{{count}} agent stopped when Topo updated.",
-        "stoppedUpdate_other": "{{count}} agents stopped when Topo updated."
+        "stoppedUpdate_other": "{{count}} agents stopped when Topo updated.",
+        "stopped_one": "{{count}} agent stopped",
+        "stopped_other": "{{count}} agents stopped",
+        "waitingApproval_one": "{{count}} waiting for approval",
+        "waitingApproval_other": "{{count}} waiting for approval"
       },
       "PullRequestPage": {
         "statusChecksFailing_one": "{{count}} check failing",
@@ -3336,6 +3341,8 @@
           "blocked_other": "Save or close {{count}} unsaved files in {{name}} first",
           "closedToast_one": "Closed {{count}} file with unsaved edits from {{workspace}}",
           "closedToast_other": "Closed {{count}} files with unsaved edits from {{workspace}}",
+          "discardedWithServer_one": "Unsaved edits in {{count}} file on this host will be discarded.",
+          "discardedWithServer_other": "Unsaved edits in {{count}} files on this host will be discarded.",
           "discarded_one": "Unsaved edits in {{count}} file will be discarded:",
           "discarded_other": "Unsaved edits in {{count}} files will be discarded:",
           "line_one": "Unsaved edits in {{count}} file will be discarded: {{files}}",

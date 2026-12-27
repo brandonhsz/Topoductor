@@ -38,8 +38,6 @@ import {
 } from '../ownership/topod-fenced-automation'
 import { AutomationDispatchCancelledError } from './automation-dispatch-cancelled-error'
 
-export { AutomationDispatchCancelledError }
-
 type RunTarget = Extract<AutomationRunTargetResult, { ok: true }>
 
 type DispatchContext = Pick<

@@ -25,7 +25,9 @@ import type { TopodMigrationSnapshotSource } from '../transfers/topod-migration-
 import { collectUntransferredDependentBlockers } from '../../../ssh/targets/ssh-target-topod-dependents'
 import type { TopodMigrationPreflightStore } from '../../../ssh/targets/ssh-target-topod-preflight'
 
-export type TopodDeltaSourceStore = TopodMigrationPreflightStore & TopodMigrationSnapshotSource
+export type TopodDeltaSourceStore = TopodMigrationPreflightStore & {
+  parts: { topodSourceExport: TopodMigrationSnapshotSource }
+}
 
 export function unfinishedTopodDelta(
   chain: readonly TopodMigrationSourceCutover[]
@@ -87,14 +89,19 @@ export function topodSourceStoreWithout(
     destinationEnvironmentId,
     onlyCatalog: owned
   })
-  const view = store.createTopodMigrationDeltaView(ownedNow)
+  const view = store.parts.topodSourceExport.createTopodMigrationDeltaView(ownedNow)
   return {
     ...view,
     serverOwnedProjectGroupIds: serverGroupIds,
     getSshTarget: (id) => store.getSshTarget(id),
     getSshRemotePtyLeases: (id) => store.getSshRemotePtyLeases(id),
-    readTopodMigrationSourceSnapshotChunk: (...args) =>
-      store.readTopodMigrationSourceSnapshotChunk(...args)
+    parts: {
+      topodSourceExport: {
+        ...view.parts.topodSourceExport,
+        readTopodMigrationSourceSnapshotChunk: (...args) =>
+          store.parts.topodSourceExport.readTopodMigrationSourceSnapshotChunk(...args)
+      }
+    }
   }
 }
 
@@ -144,7 +151,7 @@ export function planTopodDeltaMove(
       current,
       moved.map((cutover) => cutover.manifest.payload)
     ),
-    blockers: collectUntransferredDependentBlockers(source, manifest),
+    blockers: collectUntransferredDependentBlockers(source.parts.topodSourceExport, manifest),
     manifest,
     moved,
     head,

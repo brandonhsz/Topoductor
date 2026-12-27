@@ -326,7 +326,8 @@ export async function activateBackendRuntime(
   await idleExitStartup.start({
     rpc,
     agentStates: () => agentHookServer.getStatusSnapshot(),
-    hasStagedMigration: () => profileStore.hasStagedTopodMigrationCatalog(),
+    hasStagedMigration: () =>
+      profileStore.parts.topodCatalogImports.hasStagedTopodMigrationCatalog(),
     automationsBusy: () => topodSchedulersKeepHostBusy(runtime, profileStore),
     emulatorsBusy: async () =>
       (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,

@@ -32,12 +32,7 @@ type NativePreflightHooks = {
   exit?: (code: number) => never
 }
 
-/** Abort proven load failures before native require; inconclusive probes may still boot. */
-export function runTopodNativePreflight(hooks: NativePreflightHooks = {}): boolean {
-  return runTopodNativePreflightVerdict(hooks) !== 'blocked'
-}
-
-/** As runTopodNativePreflight, reporting the verdict: only an 'ok' may qualify the slot. */
+/** Only an 'ok' may qualify the slot. */
 export function runTopodNativePreflightVerdict(
   hooks: NativePreflightHooks = {}
 ): NodePtyPreconditionVerdict['status'] {

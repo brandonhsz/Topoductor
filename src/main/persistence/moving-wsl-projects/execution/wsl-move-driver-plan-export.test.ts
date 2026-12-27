@@ -71,15 +71,19 @@ function setup(
         getSettings: () => state.settings,
         getFolderWorkspaces: () => state.folderWorkspaces,
         getProjectGroups: () => state.projectGroups,
-        inspectTopodMigrationSourceDormantState: (source, catalog, environmentId, scrollback) =>
-          collectTopodMigrationSourceDormantState(
-            state,
-            source,
-            catalog,
-            storage,
-            environmentId,
-            scrollback
-          )
+        parts: {
+          topodSourceExport: {
+            inspectTopodMigrationSourceDormantState: (source, catalog, environmentId, scrollback) =>
+              collectTopodMigrationSourceDormantState(
+                state,
+                source,
+                catalog,
+                storage,
+                environmentId,
+                scrollback
+              )
+          }
+        }
       },
       request
     )

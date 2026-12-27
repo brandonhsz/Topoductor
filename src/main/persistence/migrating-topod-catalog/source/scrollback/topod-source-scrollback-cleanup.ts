@@ -10,7 +10,7 @@ import { sessionPartitions } from '../sessions/topod-source-workspace-session-fr
 export function deleteUnreferencedTopodMigrationScrollback(
   runtime: Pick<
     StoreRuntimeState,
-    'state' | 'terminalScrollbackSnapshotStorage' | 'retainedScrollbackRefsByMigrationId'
+    'state' | 'terminalScrollbackSnapshotStorage' | 'migrationScrollback'
   >,
   refs: Iterable<string>
 ): void {
@@ -19,9 +19,7 @@ export function deleteUnreferencedTopodMigrationScrollback(
     ...sessionPartitions(runtime.state, LOCAL_EXECUTION_HOST_ID).flatMap(([, session]) => [
       ...collectTerminalScrollbackSnapshotRefs(session)
     ]),
-    ...[...runtime.retainedScrollbackRefsByMigrationId.values()].flatMap((retained) => [
-      ...retained
-    ])
+    ...runtime.migrationScrollback.refs
   ])
   for (const ref of refs) {
     if (!live.has(ref)) {

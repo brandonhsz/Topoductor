@@ -69,9 +69,9 @@ export const LINKED_THREAD_METHODS = [
     handler: (_params, { runtime }): { workers: LinkedThreadWorker[] } => {
       const db = runtime.getOrchestrationDb()
       return {
-        workers: db.listActiveFederatedDispatches().map((dispatch) => {
-          const context = db.getDispatchContextById(dispatch.dispatch_id)
-          const task = context ? db.getTask(context.task_id) : undefined
+        workers: db.federatedDispatches.listActiveFederatedDispatches().map((dispatch) => {
+          const context = db.dispatches.getDispatchContextById(dispatch.dispatch_id)
+          const task = context ? db.tasks.getTask(context.task_id) : undefined
           return {
             dispatchId: dispatch.dispatch_id,
             title: task?.task_title ?? null,

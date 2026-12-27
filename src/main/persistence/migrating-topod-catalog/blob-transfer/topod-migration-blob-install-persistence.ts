@@ -6,10 +6,8 @@ import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id
 import { getDaemonHistoryDir } from '../../../daemon/launch/daemon-launch-paths'
 import { getHistoryRoot } from '../../../pty/history/terminal-history-paths'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
-import {
-  findTopodMigrationImportReceipt,
-  isTopodMigrationCommitDurable
-} from '../catalog-commit/topod-catalog-receipt-ledger'
+import type { TopodCommitDurability } from '../catalog-commit/topod-commit-durability'
+import { findTopodMigrationImportReceipt } from '../catalog-commit/topod-catalog-receipt-ledger'
 import {
   installTopodMigrationReceivedBlobs,
   installTopodMigrationReceivedTerminalHistory,
@@ -23,14 +21,7 @@ import {
 
 type TopodMigrationBlobInstallRuntime = Pick<
   StoreRuntimeState,
-  | 'state'
-  | 'topodMigrationBlobRoot'
-  | 'topodTerminalRestoreHints'
-  | 'paneShellPath'
-  | 'deferredShellHistoryWorktreeIds'
-  | 'writeGeneration'
-  | 'lastDurableWriteGeneration'
-  | 'topodMigrationCommitWriteGenerations'
+  'state' | 'topodMigrationBlobRoot' | 'topodTerminalRestoreHints' | 'paneShellPath'
 >
 
 type ClockOptions = { now?: () => Date }
@@ -39,29 +30,24 @@ type InstallOptions = ClockOptions & {
   worktreeHasLiveShells?: (worktreeId: string) => boolean
 }
 
-const topodMigrationBlobInstallContext = Symbol('TopodMigrationBlobInstallPersistence')
-type TopodMigrationBlobInstallContext = {
-  runtime: TopodMigrationBlobInstallRuntime
-  /** One terminal-history install at a time, so two never race on a blob; it never rejects. */
-  terminalHistoryInstalls: Promise<void>
-  /** Migrations queued but not started: a repeated trigger (state polls) adds no second install. */
-  queuedTerminalHistory: Set<string>
-}
-
 export class TopodMigrationBlobInstallPersistence {
-  readonly [topodMigrationBlobInstallContext]: TopodMigrationBlobInstallContext
+  /** One terminal-history install at a time, so two never race on a blob; it never rejects. */
+  private terminalHistoryInstalls: Promise<void> = Promise.resolve()
 
-  constructor(runtime: TopodMigrationBlobInstallRuntime) {
-    this[topodMigrationBlobInstallContext] = {
-      runtime,
-      terminalHistoryInstalls: Promise.resolve(),
-      queuedTerminalHistory: new Set()
-    }
-  }
+  /** Worktrees whose shell history waits until their shells end. */
+  private readonly deferredShellHistoryWorktreeIds = new Set<string>()
+
+  /** Migrations queued but not started: a repeated trigger (state polls) adds no second install. */
+  private readonly queuedTerminalHistory = new Set<string>()
+
+  constructor(
+    private readonly runtime: TopodMigrationBlobInstallRuntime,
+    private readonly commits: TopodCommitDurability
+  ) {}
 
   /** Settles once every terminal-history install queued so far has finished or failed. */
   whenTopodMigrationTerminalHistoryInstalled(): Promise<void> {
-    return this[topodMigrationBlobInstallContext].terminalHistoryInstalls
+    return this.terminalHistoryInstalls
   }
 
   /** Wait for durable commit or a restart could lose both the catalog and its consumed blobs. */
@@ -69,26 +55,22 @@ export class TopodMigrationBlobInstallPersistence {
     manifest: TopodMigrationManifest,
     options: InstallOptions = {}
   ): void {
-    const receipt = findTopodMigrationImportReceipt(
-      this[topodMigrationBlobInstallContext].runtime.state,
-      manifest
-    )
+    const receipt = findTopodMigrationImportReceipt(this.runtime.state, manifest)
     if (receipt?.manifestSha256 !== manifest.manifestSha256) {
       return
     }
-    installCommitted(this[topodMigrationBlobInstallContext], manifest, options)
+    this.installCommitted(manifest, options)
   }
 
   /** Recover interrupted installs; disk-loaded receipts already prove durability. */
   installPendingTopodMigrationReceivedBlobs(options: InstallOptions = {}): void {
-    const context = this[topodMigrationBlobInstallContext]
-    const { runtime } = context
+    const { runtime } = this
     for (const receipt of [
       ...(runtime.state.topodMigrationImportReceipts ?? []),
       ...(runtime.state.topodMigrationEvictedReceipts ?? [])
     ]) {
       try {
-        installCommitted(context, receipt, options)
+        this.installCommitted(receipt, options)
       } catch (error) {
         console.error(
           `[topod-migration] installing received blobs for ${receipt.migrationId} failed:`,
@@ -100,7 +82,7 @@ export class TopodMigrationBlobInstallPersistence {
 
   /** Only the runtime installs pending shell history. */
   hasPendingTopodMigrationShellHistory(): boolean {
-    const { runtime } = this[topodMigrationBlobInstallContext]
+    const { runtime } = this
     return [
       ...(runtime.state.topodMigrationImportReceipts ?? []),
       ...(runtime.state.topodMigrationEvictedReceipts ?? [])
@@ -117,8 +99,7 @@ export class TopodMigrationBlobInstallPersistence {
     worktreeId: string,
     options: InstallOptions = {}
   ): void {
-    const { runtime } = this[topodMigrationBlobInstallContext]
-    if (runtime.deferredShellHistoryWorktreeIds.has(worktreeId)) {
+    if (this.deferredShellHistoryWorktreeIds.has(worktreeId)) {
       this.installPendingTopodMigrationReceivedBlobs(options)
     }
   }
@@ -129,74 +110,63 @@ export class TopodMigrationBlobInstallPersistence {
     worktreeId: string,
     options: ClockOptions = {}
   ): string | null {
-    return this[topodMigrationBlobInstallContext].runtime.topodTerminalRestoreHints.peek(
-      paneKey,
-      worktreeId,
-      clock(options)
-    )
+    return this.runtime.topodTerminalRestoreHints.peek(paneKey, worktreeId, clock(options))
   }
 
   /** Consume after spawn, even if it used a different cwd. */
   consumeTopodMigrationTerminalRestoreHint(paneKey: string, options: ClockOptions = {}): void {
-    this[topodMigrationBlobInstallContext].runtime.topodTerminalRestoreHints.consume(
-      paneKey,
-      clock(options)
-    )
+    this.runtime.topodTerminalRestoreHints.consume(paneKey, clock(options))
   }
-}
 
-function installCommitted(
-  context: TopodMigrationBlobInstallContext,
-  migration: TopodMigrationRequestIdentity,
-  options: InstallOptions
-): void {
-  if (!isTopodMigrationCommitDurable(context.runtime, migration)) {
-    return
-  }
-  const install = blobInstall(context.runtime, migration, options)
-  queueTerminalHistoryInstall(context, install)
-  installTopodMigrationReceivedBlobs(install)
-}
-
-function queueTerminalHistoryInstall(
-  context: TopodMigrationBlobInstallContext,
-  install: TopodMigrationBlobInstall
-): void {
-  const key = topodMigrationStagingKey(install.migration)
-  if (context.queuedTerminalHistory.has(key)) {
-    return
-  }
-  context.queuedTerminalHistory.add(key)
-  context.terminalHistoryInstalls = context.terminalHistoryInstalls.then(async () => {
-    context.queuedTerminalHistory.delete(key)
-    try {
-      await installTopodMigrationReceivedTerminalHistory(install)
-    } catch (error) {
-      console.error(
-        `[topod-migration] installing terminal history for ${install.migration.migrationId} failed:`,
-        error
-      )
+  private installCommitted(
+    migration: TopodMigrationRequestIdentity,
+    options: InstallOptions
+  ): void {
+    if (!this.commits.confirmDurable(migration)) {
+      return
     }
-  })
-}
+    const install = this.blobInstall(migration, options)
+    this.queueTerminalHistoryInstall(install)
+    installTopodMigrationReceivedBlobs(install)
+  }
 
-function blobInstall(
-  runtime: TopodMigrationBlobInstallRuntime,
-  migration: TopodMigrationRequestIdentity,
-  options: InstallOptions
-): TopodMigrationBlobInstall {
-  return {
-    migration,
-    root: runtime.topodMigrationBlobRoot,
-    terminalRestoreHints: runtime.topodTerminalRestoreHints,
-    shellHistoryRoot: getHistoryRoot(),
-    terminalHistoryRoot: getDaemonHistoryDir(),
-    paneShellPath: () => runtime.paneShellPath(runtime.state.settings?.terminalDefaultShell),
-    worktreeHasLiveShells: options.worktreeHasLiveShells,
-    deferredShellHistoryWorktreeIds: runtime.deferredShellHistoryWorktreeIds,
-    paneWorktreeId: (paneKey) => findPaneWorktreeId(runtime.state, paneKey),
-    workspacePath: (worktreeId) => findWorkspacePath(runtime.state, worktreeId),
-    now: clock(options)
+  private queueTerminalHistoryInstall(install: TopodMigrationBlobInstall): void {
+    const key = topodMigrationStagingKey(install.migration)
+    if (this.queuedTerminalHistory.has(key)) {
+      return
+    }
+    this.queuedTerminalHistory.add(key)
+    this.terminalHistoryInstalls = this.terminalHistoryInstalls.then(async () => {
+      this.queuedTerminalHistory.delete(key)
+      try {
+        await installTopodMigrationReceivedTerminalHistory(install)
+      } catch (error) {
+        console.error(
+          `[topod-migration] installing terminal history for ${install.migration.migrationId} failed:`,
+          error
+        )
+      }
+    })
+  }
+
+  private blobInstall(
+    migration: TopodMigrationRequestIdentity,
+    options: InstallOptions
+  ): TopodMigrationBlobInstall {
+    const { runtime } = this
+    return {
+      migration,
+      root: runtime.topodMigrationBlobRoot,
+      terminalRestoreHints: runtime.topodTerminalRestoreHints,
+      shellHistoryRoot: getHistoryRoot(),
+      terminalHistoryRoot: getDaemonHistoryDir(),
+      paneShellPath: () => runtime.paneShellPath(runtime.state.settings?.terminalDefaultShell),
+      worktreeHasLiveShells: options.worktreeHasLiveShells,
+      deferredShellHistoryWorktreeIds: this.deferredShellHistoryWorktreeIds,
+      paneWorktreeId: (paneKey) => findPaneWorktreeId(runtime.state, paneKey),
+      workspacePath: (worktreeId) => findWorkspacePath(runtime.state, worktreeId),
+      now: clock(options)
+    }
   }
 }
 

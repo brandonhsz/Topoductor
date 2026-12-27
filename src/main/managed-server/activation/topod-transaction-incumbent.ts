@@ -12,7 +12,7 @@ import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quo
 import { isWindowsRemoteHost, joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import {
   TOPOD_PID_FILENAME,
-  POSIX_NO_SUCH_PROCESS_CASE,
+  posixPidStateShellFunction,
   posixProcessArgsShellFunction
 } from '../install/topod-remote-host-support'
 import {
@@ -224,7 +224,7 @@ export async function restoreAfterRejectedCandidate(
           `if [ -e ${lockDir} ]; then echo UNKNOWN; exit 0; fi; ` +
           `topod_ldir=${slotDir}; topod_pid=${pidFile}; topod_launcher=${launcher}; topod_server=${server}; topod_standalone=${standalone}; topod_legacy_rt=${quotePosixShell(options.nodePath ?? '')}; ` +
           `${posixProcessArgsShellFunction()} ` +
-          `topod_pid_state() { topod_pe=$(LC_ALL=C kill -0 "$1" 2>&1) || { case "$topod_pe" in ${POSIX_NO_SUCH_PROCESS_CASE}) return 1;; *) return 2;; esac; }; topod_st=$(ps -o stat= -p "$1" 2>/dev/null) && [ -n "$topod_st" ] || topod_st=$(cat "/proc/$1/stat" 2>/dev/null) && topod_st=\${topod_st##*") "}; case "$topod_st" in Z*) return 1;; esac; return 0; }; ` +
+          `${posixPidStateShellFunction()} ` +
           `${posixSlotServerArgsMatchShellFunction()} ${posixSlotLivePidShellFunction()} ` +
           'topod_slot_live_pid; case $? in 1) ;; 0) echo LIVE; exit 0 ;; *) echo UNKNOWN; exit 0 ;; esac; ' +
           'topod_bp=$(cat "$topod_pid" 2>/dev/null); ' +

@@ -8,11 +8,7 @@ import {
   resolveEndpointCurlConfigLines
 } from './posix-hook-curl-config'
 
-export {
-  buildPosixFormHookPostCommand,
-  posixCurlCommand,
-  type PosixFormHookPostOptions
-} from './posix-hook-curl-config'
+export { buildPosixFormHookPostCommand } from './posix-hook-curl-config'
 
 const PACK_HOOK_METADATA = `printf '%s\\037%s\\037%s\\037%s\\037%s\\037%s' "$TOPO_PANE_KEY" "$TOPO_TAB_ID" "$TOPO_AGENT_LAUNCH_TOKEN" "$TOPO_WORKTREE_ID" "$TOPO_AGENT_HOOK_ENV" "$TOPO_AGENT_HOOK_VERSION" | base64 | tr -d '\\n'`
 

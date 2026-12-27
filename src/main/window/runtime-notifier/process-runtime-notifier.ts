@@ -21,8 +21,6 @@ import {
   type ProcessRuntimeNotifierState
 } from './runtime-notifier-targets'
 
-export type { ProcessRuntimeNotifierState }
-
 const notifierStateByRuntime = new WeakMap<TopoRuntimeService, ProcessRuntimeNotifierState>()
 
 export function ensureProcessRuntimeNotifier(

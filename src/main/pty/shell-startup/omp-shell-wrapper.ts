@@ -58,18 +58,28 @@ __topo_omp_cwd_is_usable() {
     [[ -d "$__topo_physical_cwd" && "$__topo_physical_cwd" -ef . ]]
   fi
 }
+__topo_omp_exec() {
+  if [[ "\${OSTYPE:-}" == darwin* ]]; then
+    # Why only omp: macOS gives it Topo's Dock icon, but Claude Code needs the ID to recognize its terminal (#21768).
+    # Why exec: macOS bash would stay the foreground process instead of omp. The last command keeps
+    # the shell's own not-found message, which automations read; an alias would hide that omp is missing.
+    ( unset -f omp; unalias omp 2>/dev/null || :; unset __CFBundleIdentifier; command -v omp >/dev/null && exec omp "$@"; command omp "$@" )
+  else
+    command omp "$@"
+  fi
+}
 __topo_omp_invoke() {
   local __topo_use_extension="$1"
   shift
   if [[ $__topo_use_extension -eq 1 && -n "\${TOPO_OMP_STATUS_EXTENSION:-}" && -f "\${TOPO_OMP_STATUS_EXTENSION}" ]]; then
     if [[ "\${1:-}" == "launch" ]]; then
       shift
-      command omp launch --extension "\${TOPO_OMP_STATUS_EXTENSION}" "$@"
+      __topo_omp_exec launch --extension "\${TOPO_OMP_STATUS_EXTENSION}" "$@"
     else
-      command omp --extension "\${TOPO_OMP_STATUS_EXTENSION}" "$@"
+      __topo_omp_exec --extension "\${TOPO_OMP_STATUS_EXTENSION}" "$@"
     fi
   else
-    command omp "$@"
+    __topo_omp_exec "$@"
   fi
 }
 __topo_omp() {

@@ -121,7 +121,10 @@ export async function startSshApplication({
 
   await ready
   void retainUnretainedTopodMigrationSources(getAppEnvironment().getPath('userData'), store)
-  installTopodMigrationScrollbackRetention(getAppEnvironment().getPath('userData'), store)
+  installTopodMigrationScrollbackRetention(
+    getAppEnvironment().getPath('userData'),
+    store.parts.topodSourceExport
+  )
   installManagedTopodStartStatus()
   return {
     connectionManager: connectionManager!,

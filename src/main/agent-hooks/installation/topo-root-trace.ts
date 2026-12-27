@@ -9,7 +9,7 @@ import {
 
 let traceAtEntry: TopoRootTrace = 'unknown'
 
-export { knownTopoAccountRoots, readTopoRootTrace, savedTopoProfileMarkers, type TopoRootTrace }
+export type { TopoRootTrace }
 
 export function captureTopoRootTraceAtEntry(
   roots: readonly string[],

@@ -43,6 +43,7 @@ import {
 } from '../../../persistence/migrating-topod-catalog/retained-source/topod-retained-source'
 import { collectTopodMigrationSourceCatalog } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-source-catalog'
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
+import { topodMigrationConflictPath } from './topod-migration-conflict-guidance'
 import { topodMigrationRefusalReason } from './topod-migration-refusal-reason'
 import { errorMessage } from '../../../../shared/errors/error-message'
 
@@ -147,7 +148,9 @@ async function commitDelta(
 ): Promise<TopodDeltaMoveResult> {
   const { userDataPath, store, target } = args
   // Clear the changed mark and freeze source for the move.
-  store.updateSshTarget(target.id, { topodFence: { environmentId: plan.environmentId } })
+  store.parts.sshTargets.updateSshTarget(target.id, {
+    topodFence: { environmentId: plan.environmentId }
+  })
   await args.claims.flush()
   // Record before any new/resumed commit so rollback cannot cross the migration.
   await recordManagedTopodMigration(userDataPath, plan.environmentId, now().toISOString())
@@ -175,7 +178,11 @@ async function commitDelta(
   } catch (error) {
     const released = await releaseUncommittedDelta(args, context, cutover, changedAt)
     if (released === 'released') {
-      return refuse('topod_delta_refused_by_server', errorMessage(error))
+      const conflictPath = topodMigrationConflictPath(error)
+      return {
+        ...refuse('topod_delta_refused_by_server', errorMessage(error)),
+        ...(conflictPath ? { conflictPath } : {})
+      }
     }
     if (released === 'kept') {
       throw error
@@ -211,7 +218,7 @@ async function restoreChangedMark(
   cutover: TopodMigrationSourceCutover,
   changedAt: string
 ): Promise<void> {
-  args.store.updateSshTarget(cutover.sshTargetId, {
+  args.store.parts.sshTargets.updateSshTarget(cutover.sshTargetId, {
     topodFence: { environmentId: cutover.destinationEnvironmentId, sourceChangedAt: changedAt }
   })
   await args.claims.flush()
@@ -241,7 +248,7 @@ export async function keepTopodServerVersion(args: {
     // Explicit reconcile accepts the current retained source as the new baseline.
     sourceBaselineFingerprint: topodCatalogFingerprint(current)
   })
-  args.store.updateSshTarget(args.target.id, { topodFence: { environmentId } })
+  args.store.parts.sshTargets.updateSshTarget(args.target.id, { topodFence: { environmentId } })
   await args.claims.flush()
 }
 

@@ -183,7 +183,7 @@ __topo_osc133_prompt_done() {
   # functrace runs DEBUG inside the adoption helpers; keep the prompt flag set so they cannot emit C.
   __topo_adopt_outer_debug_trap
   unset __topo_in_prompt_command
-  trap '__topo_osc133_preexec' DEBUG
+  trap '__topo_osc133_preexec "$_"' DEBUG
 }
 __topo_osc133_preexec() {
   if [[ -n "\${__topo_prompt_status_capture_command:-}" && "$BASH_COMMAND" == "$__topo_prompt_status_capture_command" ]]; then
@@ -252,7 +252,7 @@ __topo_had_functrace=""
 set +T
 __topo_debug_trap_spec="$(trap -p DEBUG)"
 [[ -z "$__topo_had_functrace" ]] || set -T
-if [[ -n "$__topo_debug_trap_spec" && "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec' DEBUG" ]]; then
+if [[ -n "$__topo_debug_trap_spec" && "$__topo_debug_trap_spec" != "trap -- '__topo_osc133_preexec"* ]]; then
   __topo_debug_trap_command="\${__topo_debug_trap_spec#trap -- }"
   __topo_debug_trap_command="\${__topo_debug_trap_command% DEBUG}"
   eval "__topo_user_debug_trap=$__topo_debug_trap_command"
@@ -262,7 +262,7 @@ unset -f __topo_normalize_prompt_command_part __topo_normalize_prompt_command __
 unset __topo_prompt_command_normalized
 # Arm DEBUG after wrapper setup to avoid fake foreground C/D events before the first prompt.
 __topo_initial_prompt=1
-trap '__topo_osc133_preexec' DEBUG
+trap '__topo_osc133_preexec "$_"' DEBUG
 unset __topo_initializing_wrapper
 `
 }

@@ -26,6 +26,8 @@ import {
   movedPaneHistorySessionId,
   topodMigrationTerminalHistoryKey
 } from '../terminal-history/topod-terminal-history-installer'
+import { UnsavedProfileChanges } from '../../loading-store/profile-writing/unsaved-profile-changes'
+import { TopodCommitDurability } from '../catalog-commit/topod-commit-durability'
 import { TopodTerminalRestoreHintStore } from '../terminal-history/topod-terminal-restore-hint-store'
 import { TopodMigrationBlobInstallPersistence } from './topod-migration-blob-install-persistence'
 import { getTopodMigrationReceivedBlobPath } from './topod-migration-blob-staging'
@@ -148,13 +150,12 @@ describe('TopodMigrationBlobInstallPersistence terminal history', () => {
       },
       topodMigrationBlobRoot: root,
       topodTerminalRestoreHints: new TopodTerminalRestoreHintStore(root),
-      paneShellPath: () => '/bin/bash',
-      deferredShellHistoryWorktreeIds: new Set<string>(),
-      writeGeneration: 0,
-      lastDurableWriteGeneration: 0,
-      topodMigrationCommitWriteGenerations: new Map<string, number>()
+      paneShellPath: () => '/bin/bash'
     }
-    const persistence = new TopodMigrationBlobInstallPersistence(runtime)
+    const persistence = new TopodMigrationBlobInstallPersistence(
+      runtime,
+      new TopodCommitDurability(new UnsavedProfileChanges())
+    )
     const historyRoot = getDaemonHistoryDir()
     const directoryFsync = directoryFsyncSupported(historyRoot)
     syscalls.length = 0
@@ -165,7 +166,7 @@ describe('TopodMigrationBlobInstallPersistence terminal history', () => {
       tab: { parentTabId: tabId, leafId },
       session: runtime.state.workspaceSession,
       resolveLaunchScope: async () => ({ connectionId: null }),
-      store: persistence
+      store: { parts: { topodBlobInstalls: persistence } }
     })
 
     const sessionId = movedPaneHistorySessionId(worktreeId, paneKey)

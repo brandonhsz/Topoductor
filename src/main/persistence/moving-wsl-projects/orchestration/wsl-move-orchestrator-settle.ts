@@ -47,6 +47,25 @@ export async function settleUnfinishedWslMove(
   return { record: dropped === settled ? settled : step.commit(dropped) }
 }
 
+/**
+ * Topo's own step stops here when nothing local could move: neither the host (Topo may have stopped
+ * it as idle) nor the window is asked. Also when the user acted meanwhile.
+ */
+export async function endsWithNothingToMove(
+  { ports, record, changedUnder, commit, apply }: WslMoveSettleStep,
+  distro: string
+): Promise<boolean> {
+  const mayHaveWork = await ports.mayHaveWork(distro).catch(() => true)
+  if (changedUnder(record)) {
+    return true
+  }
+  if (!mayHaveWork) {
+    const nothingNew: WslMoveRefusal = { outcome: 'refused', code: 'wsl_move_nothing_new' }
+    commit(apply(record, nothingNew), nothingNew)
+  }
+  return !mayHaveWork
+}
+
 /** A record read at startup, made true to what survived and to whether Topo's own moves are on. */
 export function adoptWslMoveRecord(
   ports: WslMoveOrchestratorPorts,

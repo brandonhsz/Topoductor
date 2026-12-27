@@ -1,10 +1,30 @@
 import type { Store } from '../../persistence/loading-store/store'
+import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import type { NativeChatPromptSuggestionSettingsSlice } from '../../../shared/native-chat/settings/native-chat-appearance-settings'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
 import type { VoiceSettings } from '../../../shared/speech/speech-types'
-import type { RuntimeStoreTopodMigration } from './runtime-store-topod-migration-contract'
 
-export type RuntimeStore = RuntimeStoreTopodMigration & {
+type StorePart<Name extends keyof StoreParts> = Partial<
+  Pick<StoreParts[Name], keyof StoreParts[Name]>
+>
+
+export type RuntimeStoreParts = {
+  sessionSnapshots?: StorePart<'sessionSnapshots'>
+  ptyBindings?: StorePart<'ptyBindings'>
+  remoteLayoutSnapshots?: StorePart<'remoteLayoutSnapshots'>
+  sessions?: StorePart<'sessions'>
+  topodCatalogImports?: StorePart<'topodCatalogImports'>
+  topodBlobInstalls?: StorePart<'topodBlobInstalls'>
+  layoutCommands?: StorePart<'layoutCommands'>
+  sparsePresets?: StorePart<'sparsePresets'>
+  bots?: StorePart<'bots'>
+  metadata?: StorePart<'metadata'>
+  projects?: StorePart<'projects'>
+  mobileTabSelections?: StorePart<'mobileTabSelections'>
+}
+
+export type RuntimeStore = {
+  parts?: RuntimeStoreParts
   getRepos: Store['getRepos']
   getSshTargets?: Store['getSshTargets']
   getSshTarget?: Store['getSshTarget']
@@ -76,32 +96,14 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
   onWorkspaceSessionOperationEnded?: Store['onWorkspaceSessionOperationEnded']
   onStateWritten?: Store['onStateWritten']
   onWorktreeMetaWritten?: Store['onWorktreeMetaWritten']
-  setWorkspaceSession?: Store['setWorkspaceSession']
-  patchWorkspaceSession?: Store['patchWorkspaceSession']
-  retireSleepingAgentSession?: Store['retireSleepingAgentSession']
-  retireTerminalSurfaceRows?: Store['retireTerminalSurfaceRows']
-  getRemoteLayoutSnapshots?: Store['getRemoteLayoutSnapshots']
-  readTerminalScrollbackSnapshotAsync?: Store['readTerminalScrollbackSnapshotAsync']
-  statTerminalScrollbackSnapshotSize?: Store['statTerminalScrollbackSnapshotSize']
-  getTerminalScrollbackSnapshotReadPaths?: Store['getTerminalScrollbackSnapshotReadPaths']
   runDurableMutation?: Store['runDurableMutation']
   flushOrThrow?: Store['flushOrThrow']
   flushPendingOrThrowAsync?: Store['flushPendingOrThrowAsync']
-  persistPtyBinding?: Store['persistPtyBinding']
-  retirePtyBinding?: Store['retirePtyBinding']
   getPtyBindingGeneration?: Store['getPtyBindingGeneration']
   getPtyBindingGenerations?: Store['getPtyBindingGenerations']
   getPtyBindingGenerationVersion?: Store['getPtyBindingGenerationVersion']
   getHeldLayouts?: Store['getHeldLayouts']
-  admitTerminalPane?: Store['admitTerminalPane']
-  withdrawTerminalPane?: Store['withdrawTerminalPane']
   applyLayoutCommand?: Store['applyLayoutCommand']
-  applyTabRenames?: Store['applyTabRenames']
-  applyChatTabBatch?: Store['applyChatTabBatch']
-  getLoadValidRepoIds?: Store['getLoadValidRepoIds']
-  moveTerminalLeafToNewTab?: Store['moveTerminalLeafToNewTab']
-  moveTabToWorkspaceAcrossPartitions?: Store['moveTabToWorkspaceAcrossPartitions']
-  applyEditorFileRenamesAcrossPartitions?: Store['applyEditorFileRenamesAcrossPartitions']
   getSshRemotePtyLeases?: Store['getSshRemotePtyLeases']
   getUI?: Store['getUI']
   getActivityMarkRecords?: Store['getActivityMarkRecords']
@@ -122,18 +124,11 @@ export type RuntimeStore = RuntimeStoreTopodMigration & {
   updateAutomation?: Store['updateAutomation']
   updateAutomations?: Store['updateAutomations']
   deleteAutomation?: Store['deleteAutomation']
-  getSparsePresets?: Store['getSparsePresets']
-  saveSparsePreset?: Store['saveSparsePreset']
   getBots?: Store['getBots']
   getBotsIncludingPending?: Store['getBotsIncludingPending']
   saveBot?: Store['saveBot']
   removeBot?: Store['removeBot']
-  getBotOfferRow?: Store['getBotOfferRow']
-  saveBotOfferRow?: Store['saveBotOfferRow']
   saveBotOfferDraft?: Store['saveBotOfferDraft']
-  removeSparsePreset?: Store['removeSparsePreset']
-  getMobileClientTabSelections?: Store['getMobileClientTabSelections']
-  setMobileClientTabSelections?: Store['setMobileClientTabSelections']
   getSettings(): Partial<Pick<GlobalSettings, 'uiLanguage'>> & {
     agentCliUpdateMode?: GlobalSettings['agentCliUpdateMode']
     checkAgentCliUpdates?: boolean
