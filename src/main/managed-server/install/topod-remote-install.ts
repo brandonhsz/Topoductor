@@ -240,6 +240,7 @@ export async function installTopodBundle(
       conn,
       host: options.host,
       localTopodDir: options.localTopodDir,
+      packed: options.packed,
       remoteDir,
       target: options.target,
       installModel,

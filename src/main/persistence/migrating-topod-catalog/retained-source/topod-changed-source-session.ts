@@ -1,12 +1,20 @@
 // The old SSH session of a host whose projects moved, once an older Topo changed it: windows read only the
-// projects no move took. The server's windows show the moved ones, and get the texts typed in the older Topo.
+// projects no move took. The server's windows show the moved ones, and get the texts typed in the older Topo,
+// also when it changed nothing else.
+import { toSshExecutionHostId } from '../../../../shared/execution-host/execution-host'
+import type { TopodMigrationSourceCutover } from '../../../../shared/topod-migration/topod-migration-source-cutover'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
 import { filterWorkspaceRows } from '../../../../shared/workspace-session/workspace-session-stranded-partition-adoption'
 import type { RemoteServerDesktopOverlayStore } from '../../../runtime/workspace-layout/remote-server-desktop-overlay-store'
 import type { Store } from '../../loading-store/store'
 import { appUserDataPath } from '../source/catalog/topod-source-visibility'
+import {
+  createTopodMigrationSourceScope,
+  topodMigrationOwnerMatchesScope,
+  topodMigrationPartitionScope
+} from '../source/catalog/topod-source-scope'
 import { topodMigrationDraftsOnServer } from '../source/worktrees/topod-source-draft-rename'
-import { movesOutOfChangedSource, workspacesMovedOutOf } from './topod-moved-source-workspaces'
+import { committedMovesOutOf, workspacesMovedOutOf } from './topod-moved-source-workspaces'
 import { reconcileManagedTopodSshTargets } from './topod-retained-source'
 
 type ServerTexts = Pick<RemoteServerDesktopOverlayStore, 'moved'>
@@ -55,6 +63,27 @@ export async function readyChangedSourceSessions(
   await ready
 }
 
+/** Once a project moved, only an older Topo still opens it in the old session. */
+function wasOpenedSince(
+  store: Store,
+  targetId: string,
+  { manifest, updatedAt }: TopodMigrationSourceCutover
+): boolean {
+  const hostId = toSshExecutionHostId(targetId)
+  const scope = topodMigrationPartitionScope(
+    createTopodMigrationSourceScope({
+      source: manifest.source,
+      catalog: manifest.payload,
+      repos: store.getRepos()
+    }),
+    hostId
+  )
+  const movedAt = Date.parse(updatedAt)
+  return Object.entries(store.getWorkspaceSession(hostId).lastVisitedAtByWorktreeId ?? {}).some(
+    ([key, visitedAt]) => visitedAt > movedAt && topodMigrationOwnerMatchesScope(key, scope)
+  )
+}
+
 async function handOverTextsOfChangedSources(
   store: Store,
   overlay: ServerTexts | undefined
@@ -67,16 +96,18 @@ async function handOverTextsOfChangedSources(
   } catch (error) {
     console.warn('[ssh] Could not check for hosts an older Topo changed:', error)
   }
-  for (const { id } of store.getSshTargets()) {
+  for (const { id, topodFence } of store.getSshTargets()) {
     try {
-      for (const { manifest, destinationEnvironmentId } of movesOutOfChangedSource(store, id)) {
-        overlay.moved.addFromOlderSession(
-          destinationEnvironmentId,
-          topodMigrationDraftsOnServer(
+      for (const move of topodFence ? committedMovesOutOf(id) : []) {
+        const { manifest, migrationId, destinationEnvironmentId } = move
+        overlay.moved.addFromOlderSession(destinationEnvironmentId, {
+          migrationId,
+          drafts: topodMigrationDraftsOnServer(
             store.parts.topodSourceExport.collectTopodMigrationSourceDrafts(manifest),
             destinationEnvironmentId
-          )
-        )
+          ),
+          wasUsed: topodFence?.sourceChangedAt !== undefined || wasOpenedSince(store, id, move)
+        })
       }
     } catch (error) {
       // The texts stay in the old session, so the next start tries again.

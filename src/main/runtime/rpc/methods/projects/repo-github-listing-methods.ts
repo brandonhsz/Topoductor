@@ -8,6 +8,7 @@ export const REPO_GITHUB_LISTING_METHODS = [
   defineMethod({
     name: 'repo.listGitHubRepos',
     ...notShared('workspace'),
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: RepoListGitHubRepos,
     handler: (params) => listCloneableRepositories(params)
   })

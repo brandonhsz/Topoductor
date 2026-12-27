@@ -17,7 +17,7 @@ import { c as createTar } from 'tar'
 import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_RUNTIMES_DIRNAME,
-  TOPOD_SERVER_ENTRY_FILENAME,
+  TOPOD_LAUNCHER_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR,
   TOPOD_VERSION_FILENAME,
@@ -206,7 +206,7 @@ exec "$root/${SLOT_DIR}/topod" --config=/dev/null --no-env-file "$root/${SLOT_DI
 function selectionEntryScript(standalone = false) {
   const selectionExpr = standalone
     ? `{ kind: 'topod', runtime: join(slot, 'topod'), entry: '', version }`
-    : `{ kind: 'topod', runtime: process.execPath, entry: join(slot, ${JSON.stringify(TOPOD_SERVER_ENTRY_FILENAME)}), version }`
+    : `{ kind: 'topod', runtime: process.execPath, entry: join(slot, ${JSON.stringify(TOPOD_LAUNCHER_FILENAME)}), version }`
   return `'use strict'
 // Answers \`topo serve\`'s runtime question for the server-only artifact (src/shared/topod-local-serve-selection.ts).
 const { readFileSync } = require('node:fs')

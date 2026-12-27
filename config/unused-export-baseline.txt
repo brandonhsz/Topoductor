@@ -419,14 +419,6 @@ strict-true-empty-worktree-listing.ts listWorktreesStrictAllowingTrueEmpty
 structured-agent-launch-composition.test-support.ts createAcpStructuredLaunchResolver
 structured-agent-launch-composition.test-support.ts createCodexStructuredLaunchResolver
 structured-agent-launch-composition.test-support.ts createPiRpcLaunchResolver
-structured-agent-session-account-move-queue.ts checkMoveWork
-structured-agent-session-account-move-queue.ts withdrawMoveCard
-structured-agent-session-account-move-transition.ts RestartSelection
-structured-agent-session-account-move-transition.ts admitMove
-structured-agent-session-account-move-transition.ts bindTarget
-structured-agent-session-account-move-transition.ts recordSuccessor
-structured-agent-session-account-move-transition.ts stopWriter
-structured-agent-session-account-move-transition.ts verifiedSuccessor
 structured-agent-session-catalog-listing-facts.ts withCatalogListingFacts
 structured-agent-session-model-placeholder.ts modelPlaceholder
 structured-agent-session-option-pick-book.ts beginStructuredOptionPick
@@ -455,7 +447,6 @@ terminal-launch-result.ts terminalLaunchFacts
 terminal-limit-availability.ts bindTerminalLimitAvailability
 terminal-limit-availability.ts watchLimitSignIn
 terminal-limit-availability.ts watchLimitUsage
-terminal-limit-eligibility.ts limitProjector
 terminal-limit-eligibility.ts limitScope
 terminal-pane-manager-options-test-context.ts createPaneManagerOptionsTestContext
 terminal-pane-visibility-test-harness.ts cleanupGlobalEffectsTestWindow

@@ -17,7 +17,7 @@ const { darkBuildDefines } = require('../../../dark-build-switches.cjs')
 export const TOPOD_ENTRY_POINT = 'src/main/topod/main.ts'
 export const TOPOD_LAUNCHER_ENTRY_POINT = 'src/main/topod/launcher.ts'
 export const TOPOD_SERVER_BUILD_TARGET = 'node24'
-// Host entry points must load before Topo selects its bundled runtime.
+// Old service commands may start the launcher with the host's own Node.
 const TOPOD_COMPAT_BUILD_TARGET = 'node18'
 export const TOPOD_CHILD_ENTRY_POINTS = {
   environmentStore:
@@ -270,7 +270,7 @@ export function buildTopodCli(outfile) {
     entryPoints: [join(root, 'src/cli/index.ts')],
     bundle: true,
     platform: 'node',
-    target: TOPOD_COMPAT_BUILD_TARGET,
+    target: TOPOD_SERVER_BUILD_TARGET,
     format: 'cjs',
     outfile,
     plugins: TOPOD_BUNDLE_PLUGINS,

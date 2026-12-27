@@ -19,17 +19,17 @@ import { appUserDataPath } from '../source/catalog/topod-source-visibility'
 
 type SshTargetStore = Partial<Pick<Store, 'getSshTargets'>>
 
-export function movesOutOfChangedSource(
+export const committedMovesOutOf = (targetId: string): TopodMigrationSourceCutover[] =>
+  listTopodMigrationCutoverChainForTarget(appUserDataPath(), targetId).filter(
+    ({ phase }) => phase === 'destination-committed' || phase === 'source-retired'
+  )
+
+function movesOutOfChangedSource(
   store: SshTargetStore,
   targetId: string
 ): TopodMigrationSourceCutover[] {
   const target = store.getSshTargets?.().find(({ id }) => id === targetId)
-  if (!target?.topodFence?.sourceChangedAt) {
-    return []
-  }
-  return listTopodMigrationCutoverChainForTarget(appUserDataPath(), targetId).filter(
-    ({ phase }) => phase === 'destination-committed' || phase === 'source-retired'
-  )
+  return target?.topodFence?.sourceChangedAt ? committedMovesOutOf(targetId) : []
 }
 
 type MovedOut = { moves: string; has: (workspaceId: string) => boolean }

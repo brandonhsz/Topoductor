@@ -16,6 +16,9 @@ import { listenForPortForward } from '../../ssh/port-forwarding/ssh2-port-forwar
 export const TOPOD_STDIO_BRIDGE_MAX_CHANNELS = 8
 const TOPOD_STDIO_BRIDGE_QUEUE_TIMEOUT_MS = 30_000
 
+/** Fails every waiting connection too: admitting them would ask again for the login that was just refused. */
+export class TopodStdioBridgeLoginLostError extends Error {}
+
 type TopodStdioBridgeChannelFactory = () => Promise<{
   channel: RemoteCommandChannel
   mode: TopodStdioBridgeMode
@@ -59,6 +62,11 @@ export async function listenTopodStdioBridge(
     } catch (error) {
       console.warn(`[ssh] topo stdio bridge channel open failed for ${options.connectionId}`, error)
       socket.destroy()
+      if (error instanceof TopodStdioBridgeLoginLostError) {
+        for (const refused of waiting.splice(0)) {
+          refused.socket.destroy()
+        }
+      }
       release()
       return
     }

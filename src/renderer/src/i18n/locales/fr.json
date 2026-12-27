@@ -9633,7 +9633,10 @@
           "hostKeepsWorkspaces_many": "Retire {{host}} et ses identifiants de cet ordinateur. Ses {{count}} espaces de travail restent dans Topo — les fichiers distants ne sont pas modifiés.",
           "alsoRemoveWorkspaces_one": "Retirer aussi cet espace de travail d’Topo",
           "alsoRemoveWorkspaces_other": "Retirer aussi ces {{count}} espaces de travail d’Topo",
-          "alsoRemoveWorkspaces_many": "Retirer aussi ces {{count}} espaces de travail d’Topo"
+          "alsoRemoveWorkspaces_many": "Retirer aussi ces {{count}} espaces de travail d’Topo",
+          "automationsStop_one": "{{count}} automatisation ne s’exécutera plus.",
+          "automationsStop_other": "{{count}} automatisations ne s’exécuteront plus.",
+          "automationsStop_many": "{{count}} automatisations ne s’exécuteront plus."
         },
         "HostRenameDialog": {
           "1a2b3c4d5e": "Renommer l'hôte",
@@ -29495,6 +29498,9 @@
     "copyCommitId": "Copier l’ID du commit"
   },
   "workspace": {
+    "sourceSearch": {
+      "failed": "Impossible de rechercher dans {{value0}}."
+    },
     "branchChoice": {
       "title": "Branche pour cet arbre de travail",
       "existing": "Branche existante",
@@ -31007,7 +31013,9 @@
       "move": "Déplacer vers l’hôte {{distro}}…",
       "openOnDrive": "Ouvrir à {{drivePath}}…",
       "remove": "Retirer d’Topo…",
-      "refusal": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo.",
+      "noLongerOpens": "Topo n’ouvre plus les projets WSL depuis Windows. Vos fichiers restent où ils sont.",
+      "finishRemoval": "Topo n’a pas pu terminer la suppression de l’hôte {{distro}}. Supprimez-le à nouveau dans les paramètres des hôtes WSL, puis déplacez ce projet.",
+      "refusal": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo. Si {{distro}} utilise WSL 1, convertissez-la d’abord : {{command}}",
       "driveRefusal": "Les projets sur un lecteur Windows ouverts via {{distro}} sont hors ligne. Ouvrez-les à leur chemin de lecteur Windows, ou retirez-les d’Topo.",
       "driveProjectRefusal": "Cet espace de travail se trouve dans {{distro}}, qu’Topo n’ouvre plus depuis Windows. Retirez-le d’Topo (ses fichiers restent dans {{distro}}) ou ouvrez-le depuis un terminal WSL.",
       "hostRefusal": "Topo sur l’ordinateur hôte ne peut pas ouvrir cet espace de travail tant que {{distro}} y est hors ligne. Retirez-le d’Topo sur cet ordinateur.",
@@ -31117,7 +31125,7 @@
       "agentInterrupted": "L'agent a été interrompu avant de terminer cette exécution.",
       "watchTimedOut": "Topo a cessé de surveiller cette exécution après 6 h sans signal de fin.",
       "wslDistroStopped": "La distribution WSL {{distro}} est arrêtée, donc cette exécution planifiée ne l’a pas démarrée. Démarrez la distribution ou utilisez Exécuter maintenant ; les exécutions suivantes ont lieu tant qu’elle tourne.",
-      "wslBridgeOffline": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo.",
+      "wslBridgeOffline": "Les projets de {{distro}} ouverts depuis Windows sont hors ligne. Déplacez-les vers l’hôte {{distro}} ou retirez-les d’Topo. Si {{distro}} utilise WSL 1, convertissez-la d’abord : {{command}}",
       "wslBridgeOfflineDrive": "Les projets sur un lecteur Windows ouverts via {{distro}} sont hors ligne. Ouvrez-les à leur chemin de lecteur Windows, ou retirez-les d’Topo.",
       "projectSetupState": {
         "notSetUp": "Le projet n’est pas configuré sur l’hôte sélectionné pour l’automatisation.",
@@ -36906,6 +36914,9 @@
     "noticeSettingsLink": "Paramètres › Agents",
     "turnOff": "Désactiver",
     "gotIt": "Compris"
+  },
+  "links": {
+    "openRequestFailed": "Topo n’a pas pu l’ouvrir. Réessayez."
   },
   "repoClone": {
     "guidance": {

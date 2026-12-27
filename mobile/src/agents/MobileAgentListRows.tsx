@@ -269,6 +269,7 @@ export const MobileAgentListRow = memo(function MobileAgentListRow(props: {
               <AgentSpinner
                 status={row.stale && props.staleStateEmpty ? null : GLYPH_STATUS[row.dotState]}
                 visibilityKey={props.visibilityKey}
+                largeQuestion
               />
             </View>
             <View style={[styles.text, row.stale && homeListStyles.rowDisabled]}>

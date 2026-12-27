@@ -209,8 +209,10 @@ function hasEnvProperty(node) {
 }
 
 const hostCalls = new Set([
+  'bootstrapHostProcess',
   'withHostProcessBootstrap',
   'dropInheritedTopoIdentityEnv',
+  'dropInheritedWin32OpenSshPosixFdStateEnv',
   'claimHostMallocTunables'
 ])
 const mutators = new Map([

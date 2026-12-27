@@ -203,7 +203,7 @@ export async function executeSupervisedTopodCutover(options: {
             kind: 'topod',
             runtime: runtime.runtime,
             // Node slots boot through the launcher (digest-verified); standalone Bun slots run their embedded server directly.
-            entry: runtime.launcherEntry,
+            entry: runtime.entry,
             version: candidateVersion
           },
           options.args,

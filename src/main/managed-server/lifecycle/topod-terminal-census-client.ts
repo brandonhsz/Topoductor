@@ -25,6 +25,7 @@ import { verifyTopodManagedServing } from './topod-managed-serving-verify'
 export type TopodTerminalCensusRequestOptions = {
   releaseFinishedAutomationTerminals?: boolean
   assessChatRestart?: boolean
+  keepRunningTurns?: boolean
   pauseChatSends?: boolean
   /** Close the server's terminal admission this long before counting; 0 reopens it. */
   closeAdmissionForMs?: number
@@ -85,6 +86,7 @@ export async function requestTopodTerminalCensus(
           ? { releaseFinishedAutomationTerminals: true }
           : {}),
         ...(options.assessChatRestart ? { assessChatRestart: true } : {}),
+        ...(options.keepRunningTurns ? { keepRunningTurns: true } : {}),
         ...(options.pauseChatSends ? { pauseChatSends: true } : {}),
         // Older servers safely omit both unsupported admission request and reply fields.
         ...(options.closeAdmissionForMs === undefined

@@ -9825,7 +9825,9 @@
           "hostKeepsWorkspaces_other": "{{host}} sunucusunu ve kimlik bilgilerini bu bilgisayardan kaldırır. Sunucudaki {{count}} çalışma alanı Topo'da kalır — uzak dosyalara dokunulmaz.",
           "hostKeepsWorkspaces_one": "{{host}} sunucusunu ve kimlik bilgilerini bu bilgisayardan kaldırır. Sunucudaki {{count}} çalışma alanı Topo'da kalır — uzak dosyalara dokunulmaz.",
           "alsoRemoveWorkspaces_other": "Bu {{count}} çalışma alanını da Topo'dan kaldır",
-          "alsoRemoveWorkspaces_one": "Bu çalışma alanını da Topo'dan kaldır"
+          "alsoRemoveWorkspaces_one": "Bu çalışma alanını da Topo'dan kaldır",
+          "automationsStop_one": "{{count}} otomasyon artık çalışmayacak.",
+          "automationsStop_other": "{{count}} otomasyon artık çalışmayacak."
         },
         "HostRenameDialog": {
           "1a2b3c4d5e": "Host'u yeniden adlandır",
@@ -30087,7 +30089,9 @@
       "move": "{{distro}} ana bilgisayarına taşı…",
       "openOnDrive": "{{drivePath}} konumundan aç…",
       "remove": "Topo'dan kaldır…",
-      "refusal": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın.",
+      "noLongerOpens": "Topo artık WSL projelerini Windows'tan açmıyor. Dosyalarınız olduğu yerde kalır.",
+      "finishRemoval": "Topo, {{distro}} ana bilgisayarını kaldırmayı tamamlayamadı. WSL ana bilgisayarı ayarlarından yeniden kaldırın, ardından bu projeyi taşıyın.",
+      "refusal": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın. {{distro}} WSL 1 kullanıyorsa önce onu dönüştürün: {{command}}",
       "driveRefusal": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bunları Windows sürücü yolundan açın veya Topo'dan kaldırın.",
       "driveProjectRefusal": "Bu çalışma alanı {{distro}} içinde ve Topo onu artık Windows'tan açmıyor. Onu Topo'dan kaldırın (dosyaları {{distro}} içinde kalır) veya bir WSL terminalinden açın.",
       "hostRefusal": "{{distro}} ana bilgisayarda çevrimdışıyken oradaki Topo bu çalışma alanını açamaz. Onu o bilgisayardaki Topo'dan kaldırın.",
@@ -30154,7 +30158,7 @@
       "agentNoCompletion": "Otomasyon ajanı tamamlanma bildirimi göndermedi.",
       "watchTimedOut": "Topo, 6 saat boyunca tamamlanma sinyali gelmeyince bu çalıştırmayı izlemeyi durdurdu.",
       "wslDistroStopped": "WSL dağıtımı {{distro}} durdurulmuş, bu yüzden bu zamanlanmış çalıştırma onu başlatmadı. Dağıtımı başlatın veya Şimdi çalıştır'ı kullanın; dağıtım çalıştığı sürece sonraki çalıştırmalar devam eder.",
-      "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın.",
+      "wslBridgeOffline": "{{distro}} içinde Windows'tan açılan projeler çevrimdışı. Bunları {{distro}} ana bilgisayarına taşıyın veya Topo'dan kaldırın. {{distro}} WSL 1 kullanıyorsa önce onu dönüştürün: {{command}}",
       "wslBridgeOfflineDrive": "{{distro}} üzerinden açılan Windows sürücüsü projeleri çevrimdışı. Bunları Windows sürücü yolundan açın veya Topo'dan kaldırın.",
       "projectSetupState": {
         "notSetUp": "Proje seçili otomasyon sunucusunda kurulu değil.",

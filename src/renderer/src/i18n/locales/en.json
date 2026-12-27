@@ -10476,7 +10476,9 @@
           "hostKeepsWorkspaces_one": "Removes {{host}} and its credentials from this computer. Its {{count}} workspace stays in Topo — remote files are not touched.",
           "hostKeepsWorkspaces_other": "Removes {{host}} and its credentials from this computer. Its {{count}} workspaces stay in Topo — remote files are not touched.",
           "alsoRemoveWorkspaces_one": "Also remove this workspace from Topo",
-          "alsoRemoveWorkspaces_other": "Also remove these {{count}} workspaces from Topo"
+          "alsoRemoveWorkspaces_other": "Also remove these {{count}} workspaces from Topo",
+          "automationsStop_one": "{{count}} automation will stop running.",
+          "automationsStop_other": "{{count}} automations will stop running."
         },
         "HostRenameDialog": {
           "1a2b3c4d5e": "Rename host",
@@ -30918,7 +30920,9 @@
       "move": "Move to {{distro}} host…",
       "openOnDrive": "Open at {{drivePath}}…",
       "remove": "Remove from Topo…",
-      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
+      "noLongerOpens": "Topo no longer opens WSL projects from Windows. Your files stay where they are.",
+      "finishRemoval": "Topo couldn’t finish removing the {{distro}} host. Remove it again in WSL hosts settings, then move this project.",
+      "refusal": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo. If {{distro}} uses WSL 1, convert it first: {{command}}",
       "driveRefusal": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.",
       "driveProjectRefusal": "This workspace is inside {{distro}}, which Topo no longer opens from Windows. Remove it from Topo (its files stay in {{distro}}), or open it from a WSL terminal.",
       "hostRefusal": "Topo on the host computer can't open this workspace while {{distro}} is offline there. Remove it from Topo on that computer.",
@@ -31901,7 +31905,7 @@
       "agentInterrupted": "The agent was interrupted before it finished this run.",
       "watchTimedOut": "Topo stopped watching this run after 6h without a completion signal.",
       "wslDistroStopped": "The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.",
-      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.",
+      "wslBridgeOffline": "Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo. If {{distro}} uses WSL 1, convert it first: {{command}}",
       "wslBridgeOfflineDrive": "Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.",
       "projectSetupState": {
         "notSetUp": "The project is not set up on the selected automation host.",

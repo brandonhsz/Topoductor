@@ -14,7 +14,8 @@ import {
 import { managedTopodSlot } from '../../lifecycle/topod-managed-runtime-context'
 import { resolveTopodRemoteContext } from '../../install/topod-remote-context'
 import { topodStopFreedTheHost } from '../../install/topod-remote-process-control'
-import { topodSlotDir, stopTopodSlot } from '../../activation/topod-recovery-slot'
+import { topodSlotDir } from '../../activation/topod-recovery-slot'
+import { stopTopodSlot } from '../../activation/topod-slot-stop'
 
 import {
   getSshConnectionManager,

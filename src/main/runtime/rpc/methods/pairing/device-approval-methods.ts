@@ -23,6 +23,7 @@ export const DEVICE_APPROVAL_METHODS = [
     name: DEVICE_APPROVALS_LIST_METHOD,
     permission: 'pairing-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (_params, ctx) => ({ requests: deviceApprovalsOf(ctx).list() })
   }),
@@ -30,6 +31,7 @@ export const DEVICE_APPROVAL_METHODS = [
     name: DEVICE_APPROVALS_APPROVE_METHOD,
     permission: 'pairing-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DeviceApprovalCodeParamsSchema,
     handler: (params, ctx) => deviceApprovalsOf(ctx).decide(params.code, 'approve')
   }),
@@ -37,6 +39,7 @@ export const DEVICE_APPROVAL_METHODS = [
     name: DEVICE_APPROVALS_DENY_METHOD,
     permission: 'pairing-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DeviceApprovalCodeParamsSchema,
     handler: (params, ctx) => deviceApprovalsOf(ctx).decide(params.code, 'deny')
   }),
@@ -44,6 +47,7 @@ export const DEVICE_APPROVAL_METHODS = [
     name: DEVICE_APPROVALS_GET_POLICY_METHOD,
     permission: 'pairing-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (_params, ctx) => deviceApprovalsOf(ctx).getPolicy()
   }),
@@ -51,6 +55,7 @@ export const DEVICE_APPROVAL_METHODS = [
     name: DEVICE_APPROVALS_SET_POLICY_METHOD,
     permission: 'pairing-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DeviceApprovalPolicyParamsSchema,
     handler: (params, ctx) => deviceApprovalsOf(ctx).setPolicy(params)
   })

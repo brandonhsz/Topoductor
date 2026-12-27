@@ -34,12 +34,14 @@ import {
   topodSlotDir,
   resolveTopodSlotIdentity,
   slotProvenStopped,
-  stopTopodSlot,
-  stopTopodSlotKillingStuckBun,
-  TOPOD_SLOT_STOP_WAIT_SECONDS,
   type TopodSlotIdentity,
   type TopodSlotOptions
 } from './topod-recovery-slot'
+import {
+  TOPOD_SLOT_STOP_WAIT_SECONDS,
+  stopTopodSlot,
+  stopTopodSlotKillingStuckBun
+} from './topod-slot-stop'
 import {
   recoverTopodIncumbent,
   type TopodIncumbentRecoveryOptions

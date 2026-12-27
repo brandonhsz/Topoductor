@@ -68,7 +68,7 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   wslDistroStopped:
     'The WSL distro {{distro}} is stopped, so this scheduled run did not start it. Start the distro or use Run now; later runs go ahead while it runs.',
   wslBridgeOffline:
-    'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo.',
+    'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo. If {{distro}} uses WSL 1, convert it first: {{command}}',
   wslBridgeOfflineDrive:
     'Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.',
   botsOff: 'Bots are turned off in Settings, so Topo skipped this run.',
@@ -137,8 +137,12 @@ export function automationRunFailure(
   params: { setupState: string }
 ): AutomationRunFailure
 export function automationRunFailure(
-  errorCode: 'wslDistroStopped' | 'wslBridgeOffline' | 'wslBridgeOfflineDrive',
+  errorCode: 'wslDistroStopped' | 'wslBridgeOfflineDrive',
   params: { distro: string }
+): AutomationRunFailure
+export function automationRunFailure(
+  errorCode: 'wslBridgeOffline',
+  params: { distro: string; command: string }
 ): AutomationRunFailure
 export function automationRunFailure(
   errorCode: 'managedHostServer',
