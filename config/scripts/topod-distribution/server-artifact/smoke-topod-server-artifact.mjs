@@ -143,7 +143,10 @@ try {
       const command = [topo, '--pairing-code', pairingCode, 'browser', ...args]
       const target = ['--worktree', `path:${projectRoot}`, '--json']
       const done = run([...command, ...target], clientProfile, { timeout: 90_000 })
-      assert(done.status === 0, `browser ${args[0]} failed:\n${done.stderr}\n${done.stdout}`)
+      assert(
+        done.status === 0,
+        `browser ${args[0]} failed:\n${done.stderr}\n${done.stdout}\n${serverLogTails()}`
+      )
       return done.stdout
     }
     inBrowser('tab', 'create', '--url', 'about:blank')
@@ -191,6 +194,14 @@ function run(command, profile, { timeout = 30_000 } = {}) {
   } finally {
     closeSync(fd)
   }
+}
+
+// The server's own stderr says why it declined a browser provider.
+function serverLogTails() {
+  return readdirSync(work)
+    .filter((name) => name.endsWith('.stderr.log'))
+    .map((name) => `--- ${name}\n${readFileSync(join(work, name), 'utf8').slice(-4000)}`)
+    .join('\n')
 }
 
 function findRunningTerminalHostPid(binaryPath) {
