@@ -1,6 +1,6 @@
 import type React from 'react'
 import type { Bot } from '../../../../shared/bot-types'
-import { BotPausedBanner } from './BotPausedBanner'
+import { BotPausedBanner } from './home-chat/BotPausedBanner'
 import { BotMirrorBanner } from './mirror/BotMirrorBanner'
 import { useBotMirror } from './mirror/bot-mirror-read'
 

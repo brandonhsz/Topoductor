@@ -46,7 +46,7 @@ import {
   requireChoicesCapability,
   signedOutError
 } from './connector-act-error'
-import { topoCloudNeedsSignIn } from '../../../../shared/bots/host-topo-sign-in'
+import { topoCloudNeedsSignIn } from '../../../../shared/bots/hosts/host-topo-sign-in'
 
 export { actFailure, ConnectorActError } from './connector-act-error'
 

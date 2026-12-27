@@ -6,7 +6,7 @@ import { botRefKey } from '@/lib/bot-hosts'
 import {
   readPublishedBotNeedsYou,
   subscribeBotNeedsYou
-} from '@/components/bots/bot-needs-you-published'
+} from '@/components/bots/needs-you/bot-needs-you-published'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useRepoMap } from '@/store/repos/use-repository-catalog'
 import { useAllWorktrees } from '@/store/slices/worktrees/listing/use-worktree-catalog'

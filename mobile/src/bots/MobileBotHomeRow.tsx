@@ -1,7 +1,7 @@
 import type React from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { ChevronDown, ChevronRight } from 'lucide-react-native'
-import type { BotSearchRange } from '../../../src/shared/bots/bot-sidebar-search'
+import type { BotSearchRange } from '../../../src/shared/bots/sidebar/bot-sidebar-search'
 import { BoldMatches } from './MobileBotPreviewMatches'
 import type { Worktree, WorktreeRowView } from '../worktree/workspace-list/workspace-list-types'
 import { formatTimeAgo } from '../worktree/agent-lineage/agent-row-display'

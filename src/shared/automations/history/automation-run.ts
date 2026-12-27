@@ -2,7 +2,7 @@ import type { SetupTrustMismatch } from '../../worktree/create-types'
 import type { AutomationRunWorkflow } from '../workflow/automation-run-workflow'
 import type { TaskSourceContext, WorkspaceRunContext } from '../../work-items/task-source-context'
 import type { AutomationRunEvent } from '../../automation-event-triggers'
-import type { AutomationTriggeredBy } from '../../bots/bot-acts-for'
+import type { AutomationTriggeredBy } from '../../bots/access/bot-acts-for'
 import { AUTOMATION_RUN_FAILURE_COPY } from './automation-run-failure-copy'
 
 export type AutomationRunStatus =

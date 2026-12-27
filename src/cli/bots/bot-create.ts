@@ -13,10 +13,10 @@ import {
   BOTS_CREATE_OFFER_LAUNCH_RUNTIME_CAPABILITY,
   BOTS_TEMPLATES_RUNTIME_CAPABILITY
 } from '../../shared/bot-runtime-capabilities'
-import type { BotLaunch } from '../../shared/bots/bot-launch'
+import type { BotLaunch } from '../../shared/bots/chats/bot-launch'
 import { applyBotAgentSetupEdit } from './bot-agent-setup-edit'
-import { BOT_TEMPLATES, botTemplate, type BotTemplate } from '../../shared/bots/bot-templates'
-import { proposalCreateParams } from '../../shared/bots/bot-proposal'
+import { BOT_TEMPLATES, botTemplate, type BotTemplate } from '../../shared/bots/create/bot-templates'
+import { proposalCreateParams } from '../../shared/bots/create/bot-proposal'
 import type { CommandHandler } from '../dispatch/dispatch'
 import {
   getOptionalStringFlag,

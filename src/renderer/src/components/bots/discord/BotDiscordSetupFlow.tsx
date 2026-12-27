@@ -35,7 +35,7 @@ import { signedOutHere } from '@/lib/host-copy/bot-host-copy'
 import { botErrorMessage } from '../bot-presentation'
 import type { useSetupStepAside } from '../connectors/connector-setup-surface'
 import { TopoCloudSignInDialogBody, topoCloudSignInReason } from '../connectors/topo-cloud-sign-in'
-import { useBotHostLabel } from '../use-bot-host-label'
+import { useBotHostLabel } from '../hosts/use-bot-host-label'
 import { botDiscordErrorMessage } from './bot-discord-copy'
 import {
   DiscordTwoStepView,

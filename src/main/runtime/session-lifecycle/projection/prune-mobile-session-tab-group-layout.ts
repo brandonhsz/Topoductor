@@ -1,5 +1,5 @@
 import { titledSessionTabs } from './titled-session-tabs'
-import { TopoRuntimeWithScheduleMobileSessionTabsChanged } from '../../session-tabs/publication/session-tabs-change-publication'
+import { RuntimeSessionTabsPublication } from '../../session-tabs/publication/runtime-session-tabs-publication'
 import {
   collectReturnedSessionTabIds,
   sanitizeMobileSessionTabGroups
@@ -36,14 +36,14 @@ import {
 } from './host-mobile-terminal-theme'
 import { createLazyRuntimeBrowserEngineSessionTabsReader } from '../../browser/installation/runtime-browser-commands-factory'
 
-export abstract class TopoRuntimeWithPruneMobileSessionTabGroupLayout extends TopoRuntimeWithScheduleMobileSessionTabsChanged {
+export abstract class TopoRuntimeWithPruneMobileSessionTabGroupLayout extends RuntimeSessionTabsPublication {
   private readonly hostMobileTerminalTheme = hostMobileTerminalTheme(this.store, () =>
     notifyHostMobileTerminalThemeSnapshots(
       this.mobileSessionTabListeners.size > 0,
       this.mobileSessionTabsByWorktree.values(),
-      () => this.createMobileSessionTabsDelivery(),
+      () => this.sessionTabsPublication.createDelivery(),
       (s) => this.toMobileSessionTabsResult(s),
-      () => ++this.mobileSessionTabsChangeSequence
+      () => this.sessionTabsPublication.nextSequence()
     )
   )
 
@@ -156,7 +156,7 @@ export abstract class TopoRuntimeWithPruneMobileSessionTabGroupLayout extends To
     const mainWrites = this.captureMainOwnership()
     const engineTabs = createLazyRuntimeBrowserEngineSessionTabsReader()
     return {
-      getRendererStatus: (paneKey) => this.mobileRendererStatus(paneKey),
+      getRendererStatus: (paneKey) => this.paneAgentStatuses.windowStatus(paneKey),
       tabs: this.tabs,
       leaves: this.leaves,
       ptysById: this.ptysById,

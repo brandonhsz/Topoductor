@@ -79,7 +79,7 @@ export async function deliverWorkerDispatchPreamble(args: {
     dispatchId: args.dispatchId,
     taskSpec: args.taskSpec,
     coordinatorHandle: topoSessionIdOrHandle(args.coordinatorHandle, args.db),
-    coordinatedFrom: args.db.getPeerRun(args.runId)?.home_label,
+    coordinatedFrom: args.db.peerRuns.getPeerRun(args.runId)?.home_label,
     // Its mailbox stays keyed by the handle; its commands name its Topo session ID, which binds to it.
     workerHandle:
       structuredSession && isTopoSessionId(structuredSession.identity.sessionId)

@@ -34,7 +34,7 @@ import {
 import { WebhookHooks } from './webhook-hooks'
 import { webhookNoticeText } from './webhook-notice-text'
 import { WebhookHostLedger } from './webhook-host-ledger'
-import { topoCloudNeedsSignIn } from '../../shared/bots/host-topo-sign-in'
+import { topoCloudNeedsSignIn } from '../../shared/bots/hosts/host-topo-sign-in'
 
 type TriggerDelivery = Extract<ConnectorDelivery, { kind: 'trigger' }>
 

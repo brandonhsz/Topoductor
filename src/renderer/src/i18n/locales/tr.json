@@ -15851,6 +15851,7 @@
           "forceUpdate": "Güncellemeyi zorla",
           "chip": "WSL",
           "notStartedAsWslHost": "Bu sunucuyu bir SSH cihazı başlattığı için projeler buraya taşınamaz. Düzeltmek için WSL cihazı olarak yeniden başlatın.",
+          "distroIdUnproven": "Bu sunucu, Windows'un bu dağıtıma verdiği kimlik olmadan başladığı için projeler buraya taşınamaz. Düzeltmek için yeniden başlatın.",
           "restartAsWslHost": {
             "button": "WSL cihazı olarak yeniden başlat",
             "title": "WSL cihazı olarak yeniden başlatılsın mı?",
@@ -23193,6 +23194,7 @@
         "accountNotMovedToUnknown": "Bu sohbet seçilen hesaba taşınamadı: {{reason}}",
         "forkedFrom": "Çatallandığı kaynak",
         "forkedFromUnknown": "Başka bir sohbetten çatallandı",
+        "forkedFromSchedules": "Zamanlanmış görevler asıl sohbette kaldı.",
         "restartContinued": "Topo, yeniden başlatmanın ardından ajandan devam etmesini istedi.",
         "restartContinueRefused": "Topo yeniden başlatmanın ardından bu sohbeti sürdüremedi. Devam etmek için bir mesaj gönderin.",
         "restartContinueUnconfirmed": "Topo yeniden başlatmanın ardından ajandan devam etmesini istedi ancak devam ettiğini doğrulayamadı. Yeni bir mesaj göndermeden önce son yanıtını kontrol edin.",
@@ -29865,6 +29867,7 @@
       "automationsPendingMany": "{{n}} otomasyon şimdilik ana makinede kapalı. Topo, ana makineden bunları yeniden açmasını istemeye devam ediyor.",
       "reset": "Taşıma durdu ve her şey eski hâline getirildi. Projeler bu bilgisayarda eskisi gibi çalışır; duraklatılan terminaller onları açtığınızda yeniden başlar.",
       "resetReason": "Durma nedeni: {{detail}}",
+      "resetHostNotProven": "{{distro}} içindeki Topo sunucusu bu dağıtımda çalıştığını doğrulayamadı. Topo’yı kapatıp yeniden açın, ardından Ayarlar’da {{distro}} cihazına bağlanın. “WSL cihazı olarak yeniden başlat” seçeneği görünürse seçin. Sonra yeniden deneyin.",
       "waiting": "Taşıma {{distro}} ana makinesine ulaşmış olabilir, ancak ana makine yanıt vermiyor. Bu projeler, ana makine yanıt verene kadar burada salt okunur kalır. Ana makineyi Ayarlar'dan bağlayın, ardından bu iletişim kutusunu yeniden açıp bir taşıma başlatın: Topo önce bu taşımayı tamamlar veya geri alır.",
       "reloading": "Yeniden yükleniyor…",
       "reload": "Şimdi yeniden yükle",
@@ -29913,14 +29916,17 @@
       "unknownTerminalService": "Topo, terminal hizmetinin başka bir sürümünün hâlâ çalışıp çalışmadığını belirleyemediği için hiçbir şey taşınmadı. Bir dakika sonra yeniden deneyin. Sorun devam ederse bilgisayarınızı yeniden başlatın.",
       "scopeChanged": "Taşıma hazırlanırken bir proje değiştiği için hiçbir şey taşınmadı. Projeleri kontrol edip tekrar deneyin.",
       "cancelled": "Taşıma iptal edildi. Hiçbir şey taşınmadı.",
+      "earlierMoveWaitsForText": "Bu taşıma başlamadı. Topo, {{distro}} konumuna yapılan önceki bir taşımayı hâlâ tamamlıyor ve aşağıdaki dosyalardaki kaydedilmemiş değişiklikleri bekliyor. Bu değişiklikleri kaydedin veya geri alın, ardından tekrar deneyin. Bir dosya açık değilse onu düzenlediğiniz değişiklikler görünümünü (örneğin Tüm değişiklikler) yeniden açın. Topo'yı yeniden başlatmak da önceki taşımayı tamamlar ancak bu değişiklikler kaybolabilir.",
       "cancelledAfterPause": "Taşıma iptal edildi. Hiçbir şey taşınmadı. Duraklatılan terminaller onları açtığınızda yeniden başlar.",
       "finishedEarlierMove": "Topo önce {{distro}} içine yapılan önceki bir taşımayı tamamladı. Pencereyi yeniden yükleyin, ardından bu taşımayı yeniden başlatın.",
       "hostLaunchUnproven": "{{distro}} içindeki Topo sunucusu uygulamayla aynı sürümde ancak bu projeleri devralamıyor; güncelleme sorunu çözmez. Sunucuyu WSL dışında bir ana bilgisayar, örneğin bir SSH ana bilgisayarı başlatmış olabilir. Ayarlar’dan {{distro}} ana bilgisayarını kaldırıp yeniden ekleyin.",
       "hostNotWslLaunched": "{{distro}} içindeki Topo sunucusu WSL ana bilgisayarı olarak başlatılmadığı için bu projeleri devralamıyor. Genellikle sunucuyu bu dağıtıma ait bir SSH ana bilgisayarı başlatmıştır. Güncelleme sorunu çözmez. Ayarlar’da {{distro}} için “WSL ana bilgisayarı olarak yeniden başlat”ı seçip yeniden deneyin.",
+      "hostDistroIdUnproven": "{{distro}} içindeki Topo sunucusu, Windows'un bu dağıtıma verdiği kimlik olmadan başladığı için bu projeleri devralamıyor. Ayarlar’da {{distro}} için “WSL cihazı olarak yeniden başlat”ı seçip yeniden deneyin.",
       "mappedDriveUnverifiable": "Topo bazı projelerin kayıtlı olduğu sürücünün harfini denetleyemedi. Sürücünün bağlı olduğundan emin olup yeniden deneyin.",
       "nothingMovable": "Henüz hiçbir proje {{distro}} ana bilgisayarına taşınamıyor. Her projenin gerekçesi ayrı gösterilir.",
-      "unsavedTextNotKept": "Taşıma bu dosyalardaki kaydedilmemiş değişiklikleri koruyamayacağı için hiçbir şey taşınmadı. Dosyaları kaydedin veya kapatın, ardından tekrar deneyin:",
-      "windowNotSaved": "Bir Topo penceresi kaydedilmemiş metnini zamanında kaydedemediği için hiçbir şey taşınmadı. Tekrar deneyin."
+      "unsavedTextNotKept": "Taşıma aşağıdaki dosyalardaki kaydedilmemiş değişiklikleri koruyamayacağı için hiçbir şey taşınmadı. Bu değişiklikleri kaydedin veya geri alın, ardından tekrar deneyin. Bir dosya açık değilse onu düzenlediğiniz değişiklikler görünümünü (örneğin Tüm değişiklikler) yeniden açın. Topo'yı yeniden başlatmak da taşımayı mümkün kılar ancak bu değişiklikler kaybolabilir.",
+      "windowNotSaved": "Bir Topo penceresi kaydedilmemiş metnini zamanında kaydedemediği için hiçbir şey taşınmadı. Tekrar deneyin.",
+      "windowNotPaused": "Topo “{{window}}” penceresini duraklatamadığı için hiçbir şey taşınmadı. Tekrar deneyin. Bu sorun devam ederse önce o pencereyi kapatın."
     },
     "step": {
       "preparing": "Hazırlanıyor",

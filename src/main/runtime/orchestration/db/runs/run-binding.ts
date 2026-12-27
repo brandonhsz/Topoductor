@@ -60,7 +60,7 @@ export function bindRun(
         }
       }
     }
-    const peerRun = this.getPeerRun(params.runId)
+    const peerRun = this.peerRuns.getPeerRun(params.runId)
     if (peerRun && !sameBinding) {
       // A paired Topo's Run has that Topo as its only consumer; it never binds anything here.
       throw new OrchestrationError(

@@ -50,7 +50,10 @@ import {
   type PostToOwnerResult
 } from '../local-connectors/post-to-owner'
 import { topoSignInServer } from './hosts/topo-sign-in-server'
-import { topoCloudNeedsSignIn, type TopoSignInServer } from '../../shared/bots/host-topo-sign-in'
+import {
+  topoCloudNeedsSignIn,
+  type TopoSignInServer
+} from '../../shared/bots/hosts/host-topo-sign-in'
 
 export type BotRunCompletion = Awaited<NonNullable<AutomationLaunch['completion']>>
 

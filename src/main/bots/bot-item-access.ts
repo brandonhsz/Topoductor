@@ -7,7 +7,7 @@
 import { isTopoSessionId } from '../../shared/agent-session/identity/topo-session-address'
 import type { BotShareCallerScope } from '../runtime/rpc/callers/rpc-caller-scope'
 import { canonicalTopoSessionId } from '../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
-import type { BotRequestAsker } from '../../shared/bots/bot-acts-for'
+import type { BotRequestAsker } from '../../shared/bots/access/bot-acts-for'
 import {
   readBotConversationActsFor,
   type BotConversationActsForSources

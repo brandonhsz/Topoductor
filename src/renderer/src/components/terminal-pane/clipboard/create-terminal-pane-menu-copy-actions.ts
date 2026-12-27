@@ -56,7 +56,7 @@ export function createTerminalPaneMenuCopyActions({
       if (!pane || !target) {
         return null
       }
-      const result = await callRuntimeRpc<{ topoSessionId: string | null }>(
+      const result = await callRuntimeRpc(
         target,
         'terminal.agentId',
         // The host matches its own pane keys, not this client's mirrored ones.

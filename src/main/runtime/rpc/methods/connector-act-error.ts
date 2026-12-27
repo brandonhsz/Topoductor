@@ -16,7 +16,7 @@ import {
   hostNotSignedIn,
   serverSignInSteps,
   type TopoSignInServer
-} from '../../../../shared/bots/host-topo-sign-in'
+} from '../../../../shared/bots/hosts/host-topo-sign-in'
 import type { ExternalConversationSeam } from '../../../external-conversations/external-conversation-seam'
 import { localReplyAccount } from '../../../external-conversations/local-connector-replies'
 

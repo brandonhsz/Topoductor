@@ -13,7 +13,7 @@ import type {
 } from '../../../../../shared/rpc-contract/orchestration/orchestration-peer-mail-params'
 import { parseTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
 import { botOfSession } from '../../../../bots/bot-session-tabs'
-import type { BotRequestAsker } from '../../../../../shared/bots/bot-acts-for'
+import type { BotRequestAsker } from '../../../../../shared/bots/access/bot-acts-for'
 import { z } from 'zod'
 import { lazyZodSchema } from '../../../../../shared/schema/lazy-zod-schema'
 import type { TopoRuntimeService } from '../../../topo-runtime'

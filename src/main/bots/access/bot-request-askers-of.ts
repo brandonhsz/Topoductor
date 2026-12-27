@@ -5,7 +5,7 @@ import {
   distinctAskers,
   OWNER_ACTS_FOR,
   type BotRequestAsker
-} from '../../../shared/bots/bot-acts-for'
+} from '../../../shared/bots/access/bot-acts-for'
 import type { BotActingTurn, BotRequestActsFor } from './bot-request-asker'
 import { typedInTopoByPerson, typedOnAnotherDevice, type PersonSends } from '../bot-typed-in-topo'
 

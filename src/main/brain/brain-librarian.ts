@@ -3,7 +3,7 @@
 import { z } from 'zod'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import { tidyUpSlot } from '../bots/bot-memory-tidy-up'
-import { redactBotText } from '../../shared/bots/bot-text-scan'
+import { redactBotText } from '../../shared/bots/sharing/bot-text-scan'
 import { BRAIN_BODY_MAX, BRAIN_TITLE_MAX } from '../../shared/rpc-contract/brain-params'
 import type { AiVaultSession } from '../../shared/ai-vault/contracts/ai-vault-types'
 

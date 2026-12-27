@@ -1,4 +1,4 @@
-import type { BotLinkOpenTarget } from '../../../shared/bots/bot-link-open-target'
+import type { BotLinkOpenTarget } from '../../../shared/bots/links/bot-link-open-target'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { InvalidArgumentError } from '../../runtime/rpc/core'
 import {

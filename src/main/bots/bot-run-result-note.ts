@@ -13,7 +13,7 @@ import {
   automationResultNoteClientMessageId,
   makeAutomationResultNote,
   type AutomationResultNote
-} from '../../shared/bots/bot-automation-result-note'
+} from '../../shared/bots/automations/bot-automation-result-note'
 import { writeStructuredAgentSessionTopoNote } from '../native-chat/agent-session-wire/structured-agent-session-topo-note'
 import { requireStructuredHost, type runtimeBotChats } from './bot-chat-session'
 import type { Bot } from '../../shared/bot-types'
@@ -29,7 +29,7 @@ import {
   hostNotSignedIn,
   serverSignInSteps,
   type TopoSignInServer
-} from '../../shared/bots/host-topo-sign-in'
+} from '../../shared/bots/hosts/host-topo-sign-in'
 import type { BotRunUnavailable } from './bot-run-turn-watch'
 import type { ConversationKey } from '../external-conversations/external-conversation-types'
 import { localReplyAccount } from '../external-conversations/local-connector-replies'

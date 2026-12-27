@@ -23,10 +23,10 @@ import {
   type BotChatsCloseResult,
   type BotChatsResult
 } from './bot-chats-format'
-import { topoCloudNeedsSignIn } from '../../shared/bots/host-topo-sign-in'
 import { followUpServerFlag } from '../hosts/remote-server-selection'
 import { formatBotAsks, type BotAsksResult } from './bot-asks-format'
 import { readInjectedBotToken } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import { topoCloudNeedsSignIn } from '../../shared/bots/hosts/host-topo-sign-in'
 
 export function callBots<TResult>(
   client: HandlerContext['client'],

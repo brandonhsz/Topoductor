@@ -1,4 +1,4 @@
-import { TopoRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
+import { TopoRuntimeWithWorktreeTerminalStops } from '../stop/runtime-worktree-terminal-stops'
 
 import {
   floatingWorkspaceToWorktree,
@@ -30,7 +30,6 @@ import type { ResolvedWorktree } from '../../workspaces/catalog/runtime-worktree
 import type { Worktree } from '../../../../shared/worktree/types'
 import { folderWorkspaceToWorktree } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
 import type { TerminalWorkspaceLaunchScope } from '../../orchestration/terminal-authority/structured-sessions/runtime-legacy-worker-terminal-recovery-types'
-import { resolveTerminalStartupCwd } from '../../../../shared/shell/launch/terminal-startup-cwd'
 
 import type { ResolvedTerminalWorkspaceLaunchTarget } from './terminal-workspace-launch-target'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/workspace/identity/floating-workspace-id'
@@ -43,21 +42,6 @@ import { WorktreeIdRequiresFullPathError } from '../../workspaces/lineage/worktr
 import { triggerWorktreeLaunchPushTargetMaterialization } from './runtime-terminal-spawn-push-target-materialization'
 import { resolveCreatedWorktreeTerminalTarget } from './runtime-created-worktree-terminal-target'
 import { ephemeralSetupTerminalSelectorId } from '../../../../shared/workspace-setup/ephemeral-setup-terminal-worktree-id'
-const AGENT_HOOK_RUNTIME_ENV_KEYS = [
-  'TOPO_AGENT_HOOK_PORT',
-  'TOPO_AGENT_HOOK_TOKEN',
-  'TOPO_AGENT_HOOK_ENV',
-  'TOPO_AGENT_HOOK_VERSION',
-  'TOPO_AGENT_HOOK_TRANSPORT',
-  'TOPO_AGENT_HOOK_ENDPOINT'
-] as const
-
-export type TerminalWorkspaceCreationEvidence = [
-  createdWorktree?: Worktree,
-  resolvedWorktree?: ResolvedWorktree,
-  resolvedFolder?: FolderWorkspace
-]
-
 // Why: folder and floating workspaces have no worktree row, so no parent, children or lineage.
 function withoutWorktreeLineage(worktree: Worktree): ResolvedWorktree {
   return {
@@ -75,7 +59,7 @@ function withoutWorktreeLineage(worktree: Worktree): ResolvedWorktree {
   }
 }
 
-export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends TopoRuntimeWithTransitionGraphReloadToTerminalState {
+export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends TopoRuntimeWithWorktreeTerminalStops {
   protected resolveBrowserNetworkExecutionHostForWorktree(worktree?: {
     id: string
     repoId?: string
@@ -125,13 +109,6 @@ export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
 
   protected folderWorkspaceToResolvedWorktree(folderWorkspace: FolderWorkspace): ResolvedWorktree {
     return withoutWorktreeLineage(folderWorkspaceToWorktree(folderWorkspace))
-  }
-
-  resolveWorkspaceTerminalStartupCwd(
-    workspace: Pick<TerminalWorkspaceLaunchScope, 'path'>,
-    requestedCwd?: string | null
-  ): string | undefined {
-    return resolveTerminalStartupCwd(workspace.path, requestedCwd)
   }
 
   async resolveTerminalWorkspaceLaunchScope(
@@ -211,32 +188,6 @@ export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
         folderWorkspace: null
       },
       managedWorktree: worktree
-    }
-  }
-
-  protected buildTerminalWorkspaceEnv(
-    scope: TerminalWorkspaceLaunchScope,
-    baseEnv: Record<string, string>,
-    agentTeamsEnv?: Record<string, string>
-  ): Record<string, string> {
-    const cleanBaseEnv = { ...baseEnv }
-    for (const key of AGENT_HOOK_RUNTIME_ENV_KEYS) {
-      delete cleanBaseEnv[key]
-    }
-    // Spawn stamps pane ids and jcode dir; match the window's TOPO_WORKSPACE_ID for every workspace kind.
-    const env = {
-      ...cleanBaseEnv,
-      ...agentTeamsEnv,
-      ...this.buildAgentHookPtyEnv?.(),
-      TOPO_WORKSPACE_ID: scope.id
-    }
-    if (!scope.folderWorkspace) {
-      return env
-    }
-    return {
-      ...env,
-      TOPO_PROJECT_GROUP_ID: scope.folderWorkspace.projectGroupId,
-      TOPO_WORKSPACE_ROOT: scope.folderWorkspace.folderPath
     }
   }
 

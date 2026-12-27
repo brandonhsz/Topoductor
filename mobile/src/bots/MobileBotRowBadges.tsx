@@ -1,6 +1,6 @@
 import { Text, View } from 'react-native'
 import { Gauge, Lightbulb } from 'lucide-react-native'
-import type { BotRowStatus } from '../../../src/shared/bots/bot-row-status'
+import type { BotRowStatus } from '../../../src/shared/bots/sidebar/bot-row-status'
 import type { WorktreeStatus } from '../../../src/shared/worktree/row-display/worktree-status-rollup'
 import { AgentSpinner } from '../agents/presentation/AgentSpinner'
 import { CountBadge } from '../components/feedback/CountBadge'

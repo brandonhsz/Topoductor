@@ -30,7 +30,7 @@ import type { TopodPeerDesktopsResult } from '../../../shared/remote-runtime/top
 import type { RpcBinarySender } from './transports/rpc-binary-sender'
 import type { RpcCallerScope } from './callers/rpc-caller-scope'
 import type { RpcMethodPermission } from './callers/rpc-method-permission'
-import type { RpcMethodShare } from '../../../shared/bots/bot-share-rpc-methods'
+import type { RpcMethodShare } from '../../../shared/bots/sharing/bot-share-rpc-methods'
 import type { TopodFeatureRequirement } from './startup/topod-readiness'
 import {
   runsOrchestrationAccessCheck,

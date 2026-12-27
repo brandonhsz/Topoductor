@@ -2,7 +2,7 @@ import type { MainLayoutRowClose } from './main-layout-row-close'
 import type { SavedBrowserTabClose } from './saved-browser-tab-close'
 import type { MobileBrowserTabClose } from './mobile-browser-tab-close'
 import type { MobileEditorSessionTab } from './close-mobile-editor-session-tab'
-import { TopoRuntimeWithRunningPaneMoves } from '../projection/running-pane-moves'
+import { TopoRuntimeWithRestartAgentPaneInPlace } from '../projection/restart-agent-pane-in-place'
 import { windowOwns } from '../../session-tabs/person/person-workspace-target'
 import { findAddressedSessionTab } from '../../session-tabs/layout/addressed-session-tab'
 import type { RuntimeMobileSessionTerminalTab } from '../../../../shared/remote-runtime/session-graph/runtime-mobile-session-tab-contracts'
@@ -24,7 +24,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import { closeMobileStructuredSessionPresentation } from '../../session-tabs/chat/structured-session-tab-presentation'
 import type { TopoRuntimeWithCloseStructuredAgentSessionTab as ChatPresentation } from '../../session-tabs/chat/structured-session-tab-close'
 
-export abstract class TopoRuntimeWithCloseMobileSessionTab extends TopoRuntimeWithRunningPaneMoves {
+export abstract class TopoRuntimeWithCloseMobileSessionTab extends TopoRuntimeWithRestartAgentPaneInPlace {
   abstract retireStructuredAgentSessionTabFromSnapshot(
     sessionId: string,
     expectedTabId?: string,
@@ -59,14 +59,16 @@ export abstract class TopoRuntimeWithCloseMobileSessionTab extends TopoRuntimeWi
     tabId: string,
     options: MobileSessionTabCloseOptions
   ): Promise<MobileSessionTabCloseOutcome> {
-    const graphFence = options.clientNavigationId ? this.captureRendererGraphFence() : undefined
+    const graphFence = options.clientNavigationId
+      ? this.graphAuthority.captureRendererFence()
+      : undefined
     const explicitWorktreeId = this.getExplicitSessionWorktreeIdSelector(worktreeSelector)
     const worktreeId =
       explicitWorktreeId ?? (await this.resolveWorkspaceSelector(worktreeSelector)).id
     this.hydrateHeadlessMobileSessionTabsFromWorkspaceSession(worktreeId)
     const observedPtyIds = await this.refreshMobileSessionPtyRecords()
     if (graphFence !== undefined) {
-      this.assertRendererGraphFence(graphFence)
+      this.graphAuthority.assertRendererFence(graphFence)
     }
     this.pairedRendererTerminals.restoreLive(worktreeId)
     const snapshot = this.mobileSessionTabsByWorktree.get(worktreeId)
@@ -198,7 +200,7 @@ export abstract class TopoRuntimeWithCloseMobileSessionTab extends TopoRuntimeWi
         // Commit the acknowledged identity even if renderer flush rebased its omission.
         const acknowledgeRetirement = this.captureTerminalTabRetirement(worktreeId, tab.parentTabId)
         // Await renderer pin guard, retirement and forced session flush.
-        const windowId = this.getAvailableAuthoritativeWindowId()
+        const windowId = this.graphAuthority.liveWindowId()
         const desktop = getRuntimeDesktopSurface()
         if (windowId !== null && !desktop.hasLiveRenderer(windowId)) {
           throw new Error('runtime_unavailable')

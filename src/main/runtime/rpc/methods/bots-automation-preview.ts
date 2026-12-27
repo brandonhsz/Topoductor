@@ -1,6 +1,6 @@
 // Try an automation: its prompt in a new chat of the bot's, held read-only, reporting what it would do.
 import { randomUUID } from 'node:crypto'
-import { OWNER_ACTS_FOR } from '../../../../shared/bots/bot-acts-for'
+import { OWNER_ACTS_FOR } from '../../../../shared/bots/access/bot-acts-for'
 import { BotAutomationPreviewStart } from '../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { automationRunPrompt } from '../../../automations/automation-event-prompt'

@@ -16,7 +16,7 @@ import {
   hostNotSignedIn,
   unknownHostSignInHint,
   withServerSignInSteps
-} from './bots/host-topo-sign-in'
+} from './bots/hosts/host-topo-sign-in'
 
 // An older host's bots omit the connectors it doesn't have. webhooks: whether the Topo Cloud of the
 // bot's host takes webhooks; a webhook needs no account, so the cloud alone decides.

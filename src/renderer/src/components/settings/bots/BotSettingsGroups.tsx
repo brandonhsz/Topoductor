@@ -26,7 +26,7 @@ import { useBotHostNeedsBot } from '@/lib/bot-host-page'
 import { botHostNeedsBotMessage } from '@/lib/host-copy/bot-host-copy'
 import { botHostTarget } from '@/lib/bot-hosts'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
-import { useBotHostLabel, useBotHostLabels } from '@/components/bots/use-bot-host-label'
+import { useBotHostLabel, useBotHostLabels } from '@/components/bots/hosts/use-bot-host-label'
 import {
   LOCAL_EXECUTION_HOST_ID,
   toRuntimeExecutionHostId,

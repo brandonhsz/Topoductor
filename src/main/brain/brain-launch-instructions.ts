@@ -2,7 +2,7 @@
 // and how to read, search and propose. Bot chats get none: they may act for teammates.
 import type { Bot } from '../../shared/bot-types'
 import type { BrainIndex } from '../../shared/brain/brain-types'
-import { botOfHomeWorkspace } from '../../shared/bots/bot-homes'
+import { botOfHomeWorkspace } from '../../shared/bots/workspaces/bot-homes'
 import { withTimeout } from '../../shared/concurrency/promise-timeout-fallback'
 import type { Repo } from '../../shared/repository/repo-types'
 import { brainCallerScopes } from './brain-caller-scope'

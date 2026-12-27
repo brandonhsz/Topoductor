@@ -122,11 +122,10 @@ async function retryMovedAutomations(
 ): Promise<void> {
   try {
     const pairingCode = encodePairingOffer(getPreferredPairingOffer(environment))
-    const options = environment.runtimeId ? { expectedRuntimeId: environment.runtimeId } : {}
     const leftDisabled = await enableMovedTopodAutomationsForTarget(
       userDataPath,
       targetId,
-      (automation) => enableRemoteTopodAutomation(pairingCode, automation, options)
+      (automation) => enableRemoteTopodAutomation(pairingCode, automation)
     )
     if (leftDisabled > 0) {
       recoveryHost?.publishAutomationsLeftDisabled(targetId, environment.id, leftDisabled)

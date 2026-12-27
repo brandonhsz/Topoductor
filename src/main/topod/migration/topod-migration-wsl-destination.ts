@@ -1,10 +1,11 @@
 // In-place WSL moves require the desktop-launched topod in the source distro to own the unchanged paths.
 import type { TopodMigrationManifestSource } from '../../../shared/topod-migration/topod-migration-manifest'
-import { isTopodMigrationLocalWslSource } from '../../../shared/topod-migration/topod-migration-source-kind'
+import {
+  isTopodMigrationLocalWslSource,
+  TOPOD_MIGRATION_SOURCE_NOT_THIS_HOST
+} from '../../../shared/topod-migration/topod-migration-source-kind'
 import { isWslHostTopodProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { TOPOD_WSL_DISTRO_GUID_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
-
-export const TOPOD_MIGRATION_SOURCE_NOT_THIS_HOST = 'topod_migration_source_not_this_host'
 
 export function servesLocalWslMigrationSource(
   env: NodeJS.ProcessEnv = process.env,

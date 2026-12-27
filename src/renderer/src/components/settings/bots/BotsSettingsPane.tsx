@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import type { GlobalSettings } from '../../../../../shared/settings/global-settings-types'
-import { botQueueFollowUps } from '../../../../../shared/bots/bot-follow-up-behavior'
+import { botQueueFollowUps } from '../../../../../shared/bots/settings/bot-follow-up-behavior'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
 import { useTranslate } from '@/i18n/use-translate'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'

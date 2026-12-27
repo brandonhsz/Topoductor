@@ -14,7 +14,7 @@ import { projectSavedChatContextItems } from '../native-chat/conversation-contex
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing/session-lineage/structured-session-lineage'
 import { botHomeLookup } from '../runtime/workspaces/process-listing/runtime-worktree-bot-home-lookup'
-import { botOfHomeWorkspace } from '../../shared/bots/bot-homes'
+import { botOfHomeWorkspace } from '../../shared/bots/workspaces/bot-homes'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { botTurns } from '../bots/bot-automation-sessions'
 import { receivedRef } from '../code-handoff/received-code'

@@ -14,7 +14,7 @@ import { resolveBrowserSessionTabTarget } from '../browser/browser-session-tab-t
 import { resolveWindowTabIdForHostTab } from '../session-tabs/host-session-tab-target'
 import { revealWorkspaceSurface } from '@/lib/workspace/activation/workspace-surface-reveal'
 import { CLOSE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
-import { isBotPage } from '@/components/bots/bot-workspace'
+import { isBotPage } from '@/components/bots/workspaces/bot-workspace'
 import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 // upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.

@@ -33,7 +33,7 @@ import { SshLeaseRecoveryOperations } from './ssh-state/ssh-lease-recovery-opera
 import { TopodSourceExportPersistence } from '../migrating-topod-catalog/source/catalog/topod-source-export'
 import { TopodCatalogImportPersistence } from '../migrating-topod-catalog/topod-catalog-import'
 import { areHostBotsEnabled } from '../../bots/access/bot-team-policy'
-import { botOfHomeWorkspace } from '../../../shared/bots/bot-homes'
+import { botOfHomeWorkspace } from '../../../shared/bots/workspaces/bot-homes'
 import { botHome } from '../../../shared/bots/bot-home-of'
 import { TopodMigrationBlobInstallPersistence } from '../migrating-topod-catalog/blob-transfer/topod-migration-blob-install-persistence'
 

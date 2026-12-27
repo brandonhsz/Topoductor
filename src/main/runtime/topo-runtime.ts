@@ -203,14 +203,14 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
     registerDetectedWorktreeScanInvalidation()
     registerWorktreeChangeInvalidator((repoId) => this.invalidateWorktreeCatalog(repoId))
     onWorktreeCatalogHeadsPatched(() => this.invalidateResolvedWorktreeCache())
-    registerWorktreeCatalogRoutes(this.store, (repoId) => this.notifyPublishedCatalog(repoId))
+    registerWorktreeCatalogRoutes(this.store, (id) => this.workspaceChanges.publishCatalog(id))
     publishWorkspaceViewChanges(this.store, (event) => this.emitClientEvent(event))
     withBotHosts((bots) => bots.publishBotViewChanges(this.store, this))
     publishNativeChatPreferenceChanges(this.store, (event) => this.emitClientEvent(event))
     publishSettingsChanges(this.store, (event) => this.emitClientEvent(event))
     watchManualAccountSwitches(this, this.store)
     this.wireActivityMarkChanges()
-    announceRuntimeHostEvents((event) => this.emitClientEvent(event), this)
+    announceRuntimeHostEvents((event) => this.emitClientEvent(event), this.workspaceChanges)
     this.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(this)
     withBotHosts((bots) => {
       this.botSessions = bots.botSessionHooks(this)
@@ -295,7 +295,7 @@ class TopoRuntimeService extends TopoRuntimeWithWindowOwnership {
     refreshRetainedSourceExclusions: (inv) => this.refreshRetainedSourcePartitionExclusions(inv),
     remoteTerminalHandle: (ptyId) => this.resolveRemotePaneTerminalHandle(ptyId),
     isQuitting: () => this.isFrozenForQuit(),
-    ...this.paneFactSources()
+    ...this.paneStarts.sources()
   })
 
   protected markPaneLiveTitlesDirty(ref: string): void {

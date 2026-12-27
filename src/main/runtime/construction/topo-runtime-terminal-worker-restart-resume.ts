@@ -13,7 +13,7 @@ import {
 import { RuntimeTopodMigrationImport } from '../hosts/migration/runtime-topod-migration-import'
 import { RuntimeClientScrollback } from '../terminal/output/runtime-client-scrollback'
 import { RuntimeWslMoveTerminalFacts } from '../workspaces/metadata/runtime-wsl-move-terminal-facts'
-import { TopoRuntimeWithWindowlessTerminalActivity } from '../sidebar-inputs/temporal/topo-runtime-windowless-terminal-activity'
+import { TopoRuntimeWithTerminalTurnStops } from '../terminal/stop/terminal-turn-stop-request'
 
 type RestartResumeRuntime = Pick<
   TopoRuntimeService,
@@ -125,7 +125,7 @@ function createTerminalWorkerRestartResume(
 }
 
 /** Holds what moves work across hosts and restarts, built once every terminal and launch method it uses exists. */
-export abstract class TopoRuntimeWithTerminalWorkerRestartResume extends TopoRuntimeWithWindowlessTerminalActivity {
+export abstract class TopoRuntimeWithTerminalWorkerRestartResume extends TopoRuntimeWithTerminalTurnStops {
   readonly clientScrollback = new RuntimeClientScrollback({
     getStore: () => this.store,
     resolveWorkspaceSelector: (selector) => this.resolveWorkspaceSelector(selector),
@@ -192,8 +192,8 @@ export abstract class TopoRuntimeWithTerminalWorkerRestartResume extends TopoRun
   })
 
   override onPtyExit(
-    ...args: Parameters<TopoRuntimeWithWindowlessTerminalActivity['onPtyExit']>
-  ): ReturnType<TopoRuntimeWithWindowlessTerminalActivity['onPtyExit']> {
+    ...args: Parameters<TopoRuntimeWithTerminalTurnStops['onPtyExit']>
+  ): ReturnType<TopoRuntimeWithTerminalTurnStops['onPtyExit']> {
     // Read first: the exit may prune the PTY's record.
     const worktreeId = this.ptysById.get(args[0])?.worktreeId
     const result = super.onPtyExit(...args)

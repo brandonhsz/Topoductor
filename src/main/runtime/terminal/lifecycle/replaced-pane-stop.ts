@@ -49,7 +49,6 @@ export abstract class RuntimeReplacedPaneStop extends RuntimePtyExitWorkerObserv
     pane: AgentLaunchPaneAddress,
     verdict: AgentLaunchPaneVerdict
   ): void
-  abstract waitForPtyExitRecord(ptyId: string, timeoutMs: number): Promise<boolean>
 
   /** Windows only: the writer-lock check a Codex Restart needs before its stop. Undefined, not a
    *  settled promise, for every other command, which must keep its ordering. */

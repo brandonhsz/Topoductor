@@ -1,7 +1,7 @@
 // The runtime's bot worker notices: a toast in this host's windows and in paired clients, and a
 // native banner while no window here has focus.
 import { chatPaneKey } from '../../shared/agent-session/view/structured-agent-session-projection'
-import { formatBotItemNumber } from '../../shared/bots/bot-items'
+import { formatBotItemNumber } from '../../shared/bots/items/bot-items'
 import {
   BOT_WORKER_NOTICE_CHANNEL,
   type BotWorkerNotice
