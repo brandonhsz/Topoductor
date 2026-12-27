@@ -91,7 +91,8 @@
       "showDetails": "Ayrıntıları göster",
       "loading": "Ajan oturumları yükleniyor…",
       "showAllAgents": "Tüm ajanları göster",
-      "needsNewerTopo": "Ajan oturum geçmişi için daha yeni bir sürüm gerekiyor."
+      "needsNewerTopo": "Ajan oturum geçmişi için daha yeni bir sürüm gerekiyor.",
+      "showAllSessions": "Tüm oturum türlerini göster"
     },
     "resumeTarget": {
       "differentHost": "Bu oturum farklı bir sunucuya ait. Devam ettirmek için aynı sunucuda bir çalışma alanı açın.",
@@ -106,7 +107,9 @@
       "messages_other": "{{count}} mesaj",
       "resumeSession": "Ajan oturumuna devam et",
       "continueInCli": "CLI'de Devam Et",
-      "thisWorkspace": "Bu çalışma alanı"
+      "thisWorkspace": "Bu çalışma alanı",
+      "topoWorker": "Topo çalışanı",
+      "subagent": "Alt ajan"
     },
     "useAgentHistoryState": {
       "hostUnreachable": "Sunucuya ulaşılamadı",
@@ -140,7 +143,11 @@
       "reset": "Sıfırla",
       "done": "Tamam",
       "sortBy": "Sıralama ölçütü",
-      "scope": "Oturum kaynağı"
+      "scope": "Oturum kaynağı",
+      "sessionType": "Oturum türü",
+      "allSessions": "Tüm oturumlar",
+      "mainSessions": "Yalnızca ana oturumlar",
+      "subagents": "Yalnızca alt ajanlar"
     },
     "actions": {
       "resume": "Sürdür"
@@ -411,7 +418,9 @@
     "card": {
       "savedForLater": "{{what}} · daha sonra bakmak üzere kaydedildi",
       "moreOptions": "Diğer seçenekler",
-      "notNow": "Şimdi değil"
+      "notNow": "Şimdi değil",
+      "copyLink": "Bağlantıyı kopyala",
+      "paste": "Yapıştır"
     },
     "botContext": {
       "soulUpdated": "Kişilik güncellendi",
@@ -494,7 +503,8 @@
       "antigravityOutdated": "Antigravity CLI sürümünüz 1.5.15'ten eski. Bu sohbet boşta kaldığında arka plandaki bir alt aracı durdurulabilir ve biten bir arka plan komutu bir sonraki mesajınıza kadar görünmeyebilir. \"agy update\" komutunu çalıştırın, ardından yeni bir sohbet başlatın.",
       "antigravityUpdated": "Antigravity CLI güncellendi. Yeni sürümü kullanmak için yeni bir sohbet başlatın.",
       "historyItemTooLarge": "Sohbetin bu bölümü gösterilemeyecek kadar büyüktü.",
-      "historyRepaired": "Bu sohbetin geçmişinin bir bölümü yüklenemedi."
+      "historyRepaired": "Bu sohbetin geçmişinin bir bölümü yüklenemedi.",
+      "dshSandboxKept": "Bu sohbet, DeepSeek Harness korumalı ortamı açıkken kaydedildi; bu nedenle komutlar ve dosya değişiklikleri korumalı ortamda başlar. Tam erişimde Topo, dışarıda çalıştırma isteklerini otomatik olarak onaylar. Korumalı ortam olmadan çalışmak için yeni bir sohbet başlatın."
     },
     "message": {
       "copyMessage": "Mesajı kopyala",
@@ -703,7 +713,11 @@
       "couldNotSend": "Gönderilemedi",
       "couldNotSendRetryAfterTurn": "Gönderilemedi · Bu turdan sonra yeniden deneyin",
       "sendFailedWaitForAgent": "Gönderilemedi — ajan bitirdiğinde yeniden denemek için Gönder’e dokunun",
-      "stoppedBeforeSent": "Gönderilmeden önce durduruldu"
+      "stoppedBeforeSent": "Gönderilmeden önce durduruldu",
+      "stopCommands": "{{agent}} ajanına geçmek için tüm komutları durdur",
+      "stopCommandsTitle": "Bu sohbet {{agent}} ajanına geçebilsin diye {{from}} tarafından çalıştırılan tüm arka plan komutları durdurulsun mu?",
+      "stopCommandsWarning": "Bu, Codex isteği işlerken çalışan her komutu içerir; onayınızdan sonra başlatılanlar da dahildir. Geliştirme sunucuları durabilir ve kendiliğinden yeniden başlamaz. Mesajınız sırada kalır.",
+      "stopCommandsConfirm": "Tüm komutları durdur"
     },
     "offlineQueue": {
       "failed": "Gönderilemedi — yeniden denemek için Gönder'e dokunun",
@@ -961,7 +975,8 @@
       "temporaryErrorWithHttpStatusRetryingIn": "Geçici hata · {{duration}} sonra yeniden deneniyor (HTTP {{httpStatus}})",
       "temporaryErrorWithHttpStatusRetryingAttempts": "Geçici hata · yeniden deneniyor ({{attempt}}/{{maxAttempts}}) (HTTP {{httpStatus}})",
       "temporaryErrorWithHttpStatusRetrying": "Geçici hata · yeniden deneniyor (HTTP {{httpStatus}})",
-      "retryWithAttemptNumber": "{{label}} (#{{attempt}})"
+      "retryWithAttemptNumber": "{{label}} (#{{attempt}})",
+      "waitingForYou": "Sizi bekliyor"
     },
     "usageLimit": {
       "reached": "{{agent}} kullanım sınırına ulaştı.",
@@ -1085,7 +1100,12 @@
       "restoreFilesDescription": "Bu turdan bu yana hem ajan tarafından hem de elle yapılan dosya düzenlemelerini geri alır.",
       "checkingSnapshot": "Dosya anlık görüntüsü kontrol ediliyor…",
       "filesRestoreFailedAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyaları geri yüklenemedi. Diskteki dosya değişiklikleri korundu.",
-      "filesRestorePartialAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyalarının geri yüklenmesi ve geri alma işlemi düzgün tamamlanmadı. Önceki dosyalarınızın yedeği diskte korundu."
+      "filesRestorePartialAfterRewind": "Sohbet geri alındı ancak çalışma alanı dosyalarının geri yüklenmesi ve geri alma işlemi düzgün tamamlanmadı. Önceki dosyalarınızın yedeği diskte korundu.",
+      "folderUnverified": "Topo bu sürücünün nereye götürdüğünü kontrol edemedi. Hiçbir şey değiştirilmedi. Yeniden deneyin. Bu durum sürekli olursa Topo'yı yeniden başlatın veya güncelleyin.",
+      "folderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor. Hiçbir şey değiştirilmedi.",
+      "unavailableFolderUnverified": "Topo bu sürücünün nereye götürdüğünü kontrol edemedi. Yeniden deneyin. Bu durum sürekli olursa Topo'yı yeniden başlatın veya güncelleyin.",
+      "unavailableFolderChanged": "Topo bu sürücü harfinin hâlâ anlık görüntünün alındığı klasöre gittiğini doğrulayamıyor.",
+      "filesPartlyRestored": "Sohbet geri alındı, ancak {{folder}} içindeki dosyalar yalnızca kısmen geri yüklenmiş olabilir. Önceki dosyalarınızın yedeği {{backupDir}} konumunda tutuldu."
     },
     "fork": {
       "busy": "Başka bir sohbet veya terminal açılıyor. Bekleyin, ardından {{agent}} sohbetini yeniden çatallayın.",
@@ -1181,7 +1201,9 @@
         "update": "Güncellemeyi gönderen:",
         "message": "Mesajı gönderen:",
         "notSentYet": "henüz gönderilmedi",
-        "workerWaiting": "Bekliyor"
+        "workerWaiting": "Bekliyor",
+        "notTakenYet": "Henüz alınmadı",
+        "namesAndMore": "{{names}} ve {{count}} tane daha"
       },
       "kind": {
         "started": "Başlatıldı",
@@ -1231,7 +1253,9 @@
         "pairedComputer": "Eşleştirilmiş bilgisayar",
         "notConnected": "Bağlı değildi",
         "declined": "Reddedildi",
-        "waitingOn": "{{computer}} üzerinde onay bekleniyor"
+        "waitingOn": "{{computer}} üzerinde onay bekleniyor",
+        "couldNotReach": "{{name}} adresine ulaşılamadı",
+        "waiting": "Yanıt bekleniyor"
       },
       "offer": {
         "unknownAgent": "{{bot}}, bu uygulamanın tanımadığı bir ajanı çalıştırıyor. Ajan seçmek için düzenleyin.",
@@ -1274,7 +1298,9 @@
         "agentOff": "{{computer}} üzerindeki Ajan ayarlarında kapalı",
         "cantRunOn": "{{computer}} üzerinde çalıştırılamıyor",
         "respondOnDesktop": "Yanıt vermek için bu sohbeti masaüstünde açın.",
-        "updateAndRespondOnDesktop": "Öneriyi yapan sunucuyu güncelleyin ve bu sohbeti masaüstünde açın."
+        "updateAndRespondOnDesktop": "Öneriyi yapan sunucuyu güncelleyin ve bu sohbeti masaüstünde açın.",
+        "fallbackTitle": "Yeni bot teklifi",
+        "createdCapsule": "{{name}} oluşturuldu"
       },
       "toolAdded": {
         "added": "Eklendi",
@@ -1294,7 +1320,15 @@
         "noCalls": "Henüz çağrı yok",
         "lastCall": "Son çağrı: {{ago}}",
         "copied": "Kopyalandı",
-        "copyFailed": "Kopyalamayı yeniden dene"
+        "copyFailed": "Kopyalamayı yeniden dene",
+        "named": "Webhook “{{name}}”",
+        "urlInSettings": "{{bot}} ayarlarında, Webhooks altında",
+        "urlOnComputer": "URL'sini bilgisayardaki Topo'dan kopyalayın",
+        "ready": "{{name}} hazır",
+        "gettingLink": "Bağlantısı alınıyor…",
+        "pasteLink": "Bağlantısını onu çağıran hizmete yapıştırın.",
+        "linkTitle": "Webhook bağlantısı",
+        "keyHidden": "Anahtarı burada gizli. Bağlantıyı kopyala seçeneği anahtarı da içerir."
       },
       "memory": {
         "added": "Eklendi",
@@ -1440,7 +1474,13 @@
       "importDone": {
         "title": "{{name}}, {{app}} uygulamasından aktarıldı",
         "unchanged": "{{app}} uygulamasında hiçbir şey değişmedi.",
-        "soulOnComputer": "Botun kişilik ve bellek dosyalarını bilgisayarınızda Topo ile açın."
+        "soulOnComputer": "Botun kişilik ve bellek dosyalarını bilgisayarınızda Topo ile açın.",
+        "automations_one": "{{count}} otomasyon",
+        "automations_other": "{{count}} otomasyon",
+        "pausedTitle": "{{things}} duraklatıldı",
+        "pausedWhy": "Eski {{name}} kapatıldığında bunları açın.",
+        "openAutomations": "Otomasyonları aç",
+        "stayedUnchanged": "{{things}}, {{app}} içinde değişmeden kaldı."
       },
       "composio": {
         "setUpTitle": "{{app}} için Composio’da bir kez kurulum yapmanız gerekir",
@@ -1469,16 +1509,70 @@
         "readyAs": "{{label}} olarak bağlısınız. Uygulamalarınızın oturum bilgilerini Composio saklar.",
         "custody": "Uygulamalarınızın oturum bilgilerini Composio saklar.",
         "browseOnComputer": "Daha fazla uygulama görmek için bilgisayarınızda Topo’yı açıp botun Araçlar bölümüne gidin.",
-        "browse": "Daha fazla uygulamaya göz at"
+        "browse": "Daha fazla uygulamaya göz at",
+        "setUpFirst": "{{app}} uygulamasını Composio'da kurun",
+        "notSetUpYet": "Henüz kurulmadı",
+        "setUpOnce": "Bunu bir kez yaparsınız",
+        "setUpMakeApp": "{{app}} için bir geliştirici uygulaması oluşturun. Composio'nun <b>{{app}} sayfası</b> nasıl yapılacağını gösterir",
+        "setUpAddConfig": "Composio'nun <b>Auth Configs</b> bölümünde, o uygulamanın anahtarlarıyla {{app}} için bir tane ekleyin",
+        "appGuideDoes": "Geliştirici uygulaması nasıl oluşturulur",
+        "finishInBrowser": "Tarayıcınızda tamamlayın",
+        "capsule": {
+          "connected": "{{app}} bağlandı",
+          "eventsDone": "Composio, {{trigger}} gerçekleştiğinde {{bot}} botunu çağırır",
+          "keyAdded": "Composio anahtarı eklendi",
+          "keyAddedChange": "Composio anahtarı eklendi, Değiştir"
+        },
+        "eventsStart": "{{bot}} botunu “{{trigger}}” üzerinde başlat",
+        "eventsWhy": "Composio her seferinde {{bot}} botuna haber verir.",
+        "eventsTakesOver": "Composio artık olaylarını başka bir adrese gönderiyor. O adres artık bunları almayacak.",
+        "replaceShort": "Değiştir",
+        "setUpShort": "Kur",
+        "byHandCopyLink": "<b>Bağlantıyı kopyala</b> seçeneğine dokunun",
+        "byHandPasteUrl": "Composio ayarlarında, <b>Webhooks</b> altına yapıştırın",
+        "byHandFinish": "Geri dönüp <b>Tamam</b> seçeneğine dokunun",
+        "eventsUseButtons": "Topo'nın kurmasına izin ver",
+        "setUpByHand": "Elle kur",
+        "yourComputer": "bilgisayarınız",
+        "keyStopped": "Eski anahtar çalışmayı durdurdu",
+        "fallbackTitle": "Composio kurulumu",
+        "connectKept": "Oturum açma bilgisini Topo değil, Composio saklar.",
+        "keyForAll": "Tüm botlarınız için. {{host}} üzerinde kalır.",
+        "stopWaiting": "Beklemeyi durdur"
       },
       "webhookSetup": {
         "headerKey": "Üstbilgi anahtarı",
         "copy": "Kopyala",
         "signingSecret": "İmzalama sırrı",
         "sampleCall": "Örnek çağrı",
-        "send": "Gönder"
+        "send": "Gönder",
+        "keysShort": "Anahtar ve gizli bilgi",
+        "notSet": "Yok",
+        "startsRealRun": "Gerçek bir çalıştırma başlatır"
       },
-      "finishOnComputer": "Bilgisayarınızdaki Topo’da tamamlayın"
+      "finishOnComputer": "Bilgisayarınızdaki Topo’da tamamlayın",
+      "tool": {
+        "needsSignIn": "{{tool}} için oturum açmanız gerekiyor",
+        "signInAgain": "{{tool}} için yeniden oturum açın",
+        "finishInBrowser": "{{tool}} oturum açmayı tarayıcınızda tamamlayın",
+        "finishing": "{{tool}} oturum açma tamamlanıyor…",
+        "cantReach": "{{tool}} adresine ulaşılamıyor",
+        "unsupported": "{{tool}} henüz desteklenmiyor",
+        "updateNeeded": "{{tool}} için Topo'nın daha yeni bir sürümü gerekiyor"
+      },
+      "importPlan": {
+        "bringAgain": "{{name}} öğesini {{app}} uygulamasından yeniden getir",
+        "bring": "{{name}} öğesini {{app}} uygulamasından getir",
+        "things": "{{count}} öğe geliyor.",
+        "nothingPicked": "Hiçbir şey seçilmedi.",
+        "pick": "Getirilecekleri seçin",
+        "bringOver": "Getir",
+        "bringing": "{{name}} getiriliyor",
+        "neverCopied": "Anahtarlar ve oturum açma bilgileri asla kopyalanmaz.",
+        "leftOutTitle": "Dahil edilmedi",
+        "alreadyTitle": "Zaten burada",
+        "staysTitle": "{{app}} içinde kalır"
+      }
     },
     "eventRow": {
       "running": "Çalışıyor",
@@ -1524,11 +1618,17 @@
     },
     "tidyUpOff": {
       "turnedOff_one": "Hafıza toparlama kapatıldı: son {{count}} toparlama başarısız oldu. {{error}}",
-      "turnedOff_other": "Hafıza toparlama kapatıldı: son {{count}} toparlama başarısız oldu. {{error}}"
+      "turnedOff_other": "Hafıza toparlama kapatıldı: son {{count}} toparlama başarısız oldu. {{error}}",
+      "title": "Toparlama kapalı",
+      "meta_one": "Son toparlama başarısız oldu",
+      "meta_other": "Son {{count}} toparlama başarısız oldu"
     },
     "lookAroundOff": {
       "turnedOff_one": "Etrafı inceleme kapatıldı: son {{count}} inceleme tamamlanamadı. Ayarlar bölümünden yeniden açın.",
-      "turnedOff_other": "Etrafı inceleme kapatıldı: son {{count}} inceleme tamamlanamadı. Ayarlar bölümünden yeniden açın."
+      "turnedOff_other": "Etrafı inceleme kapatıldı: son {{count}} inceleme tamamlanamadı. Ayarlar bölümünden yeniden açın.",
+      "title": "Etrafı inceleme kapalı",
+      "meta_one": "Son inceleme başarısız oldu",
+      "meta_other": "Son {{count}} inceleme başarısız oldu"
     },
     "sharedHeld": {
       "waiting": "{{owner}} kullanıcısının bilgisayarı bekleniyor",
@@ -1701,6 +1801,39 @@
       "wordsOnly": "Yalnızca metin yazılabilir. Sohbete dosya göndermek için bu çubuğu kapatın.",
       "noLongerOpen": "Artık yanıt gerekmiyor. Sohbete dönmek için bu çubuğu kapatın.",
       "openInItems": "Öğeler bölümünde aç"
+    },
+    "piGoal": {
+      "label": "Hedef",
+      "statusLabel": "Durum",
+      "objectiveLabel": "Hedef",
+      "usageLabel": "Kullanım",
+      "tokenUsage": "{{used}} / {{budget}} token",
+      "status": {
+        "active": "etkin",
+        "continuation": "devam ediyor",
+        "paused": "duraklatıldı",
+        "resumed": "devam ettirildi",
+        "cleared": "temizlendi",
+        "budgetLimited": "bütçe doldu",
+        "complete": "hedefe ulaşıldı"
+      }
+    },
+    "botNotice": {
+      "settings": "Ayarlar"
+    },
+    "automation": {
+      "waitingUntil": "{{time}} saatine kadar bekleniyor",
+      "updated": "Güncellendi",
+      "created": "Oluşturuldu",
+      "ran": "Çalıştırıldı"
+    },
+    "sessionDivider": {
+      "newAgentSession": "Yeni {{agent}} oturumu",
+      "newSession": "Yeni ajan oturumu",
+      "historyNotCarried": "Önceki mesajlar aktarılmadı",
+      "earlierMessages": "Önceki mesajlar",
+      "notCarriedOver": "Aktarılmadı",
+      "carriedOver": "Aktarıldı"
     }
   },
   "common": {
@@ -2330,7 +2463,8 @@
         "noAccess": "erişim yok",
         "earlierMessages_one": "Dizide önceki {{count}} mesaj",
         "earlierMessages_other": "Dizideki önceki {{count}} mesaj",
-        "via": "{{name}} · {{bot}} aracılığıyla"
+        "via": "{{name}} · {{bot}} aracılığıyla",
+        "itemPlace": "{{source}} {{place}}"
       },
       "slackMirror": {
         "copyText": "Metni kopyala",
@@ -3312,7 +3446,8 @@
       "status": "Durum",
       "handOff": "Devret",
       "handOffToAgent": "Bir ajana",
-      "handOffToBot": "Bir bota"
+      "handOffToBot": "Bir bota",
+      "workspaceKept": "“{{name}}” korundu"
     },
     "workspaceDetailsSheet": {
       "checksFailing": "Kontroller: Başarısız",
@@ -3414,7 +3549,8 @@
       "ignoredNamesCount": "{{names}} +{{value0}}",
       "ignoredUnchecked": "Yok sayılan dosyalar tam olarak kontrol edilemedi",
       "removeTitle": "Çalışma alanını kaldır",
-      "removeFolderMessage": "“{{name}}” Topo’dan kaldırılsın mı? Diskteki klasör korunur."
+      "removeFolderMessage": "“{{name}}” Topo’dan kaldırılsın mı? Diskteki klasör korunur.",
+      "archiveHookOnlyInCheckout": "Arşiv betiği çalışmayacak: checkout klasöründeki topo.yaml dosyasında tanımlı, ancak proje kökünde topo.yaml yok."
     },
     "hostBottomBar": {
       "workspaceOptions": "Çalışma alanı seçenekleri",
@@ -3432,6 +3568,10 @@
       "thisServer": "Bu sunucu",
       "keepReachable": "{{server}} erişilebilir kalsın",
       "evenWhenAsleep": "{{desktop}} uykudayken bile"
+    },
+    "worktreeDelete": {
+      "keptUnconfirmed": "Git ile kontrol edilemedi, bu yüzden Topo çalışma alanını korudu.",
+      "keptListed": "Git bu yolda bir checkout listelediği için Topo çalışma alanını korudu."
     }
   },
   "navigation": {
@@ -4184,7 +4324,9 @@
       "codexSystemHomeMissing": "Bu sohbet başlatılmaya çalışıldığında Codex'in System Default klasörü yoktu. Bu sohbeti çalıştıran bilgisayarda aynı HOME değerine sahip bir terminal açıp aynı desteklenen Codex kurulumuyla `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` komutunu çalıştırın. Codex ~/.codex klasörünü oluşturduktan sonra bu komutu durdurup sohbeti yeniden deneyin.",
       "conversationOpenElsewhere": "Bu konuşma başka bir Codex penceresinde, terminalde veya sohbette açık. Orada kapatıp yeniden deneyin.",
       "permissionCheckUnavailable": "{{agent}} araç izinlerini kontrol edemedi. Bazı işlemler çalıştırılmadı. Bu sohbette devam edebilirsiniz.",
-      "antigravityAuthUnreachable": "Antigravity, oturumunuzu doğrulamak için Google'a ulaşamadı."
+      "antigravityAuthUnreachable": "Antigravity, oturumunuzu doğrulamak için Google'a ulaşamadı.",
+      "hostDiskFull": "{{agent}}, bu sohbeti çalıştıran bilgisayardaki disk dolduğu için durdu.",
+      "conversationHeldByTopoServer": "Topo'nın kendi Codex sunucusu bu konuşmayı hâlâ tutuyor. Diğer Codex sohbetlerinizi kapatın, yaklaşık iki dakika bekleyin ve yeniden deneyin."
     },
     "fileReader": {
       "copyReviewNotes": "İnceleme notlarını kopyala",
@@ -6826,7 +6968,9 @@
         "approval": "Ajan bir işlemi onaylamanızı bekliyor.",
         "signIn": "Ajan oturum açmanızı bekliyor.",
         "prompt": "Ajan, yanıtınızı gerektiren bir soruda durdu."
-      }
+      },
+      "precheckExitLine": "Çıkış {{exitCode}} · {{line}}",
+      "agentStoppedOnError": "{{agent}} bu çalıştırmayı tamamlamadan bir hatayla durdu."
     },
     "eventsWontFire": "Yalnızca zamanlamasına göre çalışır: {{connectors}} bağlayıcısı gerekiyor",
     "wontFire": "Çalışmayacak: {{connectors}} bağlayıcısı gerekiyor",
@@ -7015,6 +7159,11 @@
                 "label": "Yenilemek için Vibe’ı çalıştırın",
                 "message": "Topo’nın çalıştığı bilgisayarda bir terminal açıp vibe komutunu çalıştırın. Başlamasını bekleyip kullanımı tekrar sorgulayın."
               }
+            },
+            "copilot": {
+              "cached": {
+                "label": "Önbelleğe alınmış kullanım"
+              }
             }
           },
           "StatusBar": {
@@ -7152,7 +7301,12 @@
           "antigravityCliTooOld": "Antigravity kullanımı için agy {{minVersion}} veya daha yeni bir sürüm gerekir (bulunan: {{detectedVersion}}). Kotayı durum çubuğunda görmek için agy CLI'ı güncelleyin.",
           "antigravityCliVersionUnreadable": "agy CLI sürümü okunamadığı için Antigravity kullanımı gösterilemiyor. agy'yi {{minVersion}} veya daha yeni bir sürüme güncelleyin.",
           "antigravityUnifiedSessionCliTooOld": "Etkin birleşik oturumda Antigravity kullanımı için agy {{minVersion}} veya daha yeni bir sürüm gerekir (bulunan: {{detectedVersion}}). Doğru kotayı görmek için `agy update` komutunu çalıştırın.",
-          "zcodeAccountChanged": "Yenileme sırasında ZCode Coding Plan hesabı değişti"
+          "zcodeAccountChanged": "Yenileme sırasında ZCode Coding Plan hesabı değişti",
+          "copilotCachedGhSignedOut": "Copilot CLI'nin önbelleğe alınmış kullanımı gösteriliyor. Yenilemek için `gh auth login` ile oturum açın.",
+          "copilotCachedGhMissing": "Copilot CLI'nin önbelleğe alınmış kullanımı gösteriliyor. Yenilemek için GitHub CLI'yi yükleyip oturum açın.",
+          "copilotCachedGhMismatch": "@{{copilotLogin}} için Copilot CLI'nin önbelleğe alınmış kullanımı gösteriliyor. GitHub CLI @{{ghLogin}} olarak oturum açmış.",
+          "copilotCachedRefreshFailed": "GitHub CLI, Copilot CLI'nin önbelleğe alınmış kullanımını yenileyemedi.",
+          "copilotCachedWslGhSetup": "Copilot CLI'nin WSL ({{distro}}) kaynaklı önbelleğe alınmış kullanımı gösteriliyor. Yenilemek için Windows'taki GitHub CLI'de @{{login}} olarak oturum açın."
         }
       },
       "codex": {
@@ -7913,7 +8067,8 @@
       "readFailed": "Yüklenemedi",
       "usingChatDefault": "Sohbet varsayılanınız kullanılıyor.",
       "tidyEveryDayLine": "Her gün {{time}} sonrası",
-      "tidyEveryWeekLine": "Her 7 günde bir {{time}} sonrası"
+      "tidyEveryWeekLine": "Her 7 günde bir {{time}} sonrası",
+      "backToChat": "Sohbete dön"
     },
     "newHomeChat": {
       "action": "Yeni Ana sohbet",
@@ -7944,7 +8099,19 @@
     },
     "connectorOffer": {
       "paused": "{{host}} üzerinde Topo oturumu açılana kadar duraklatıldı.",
-      "connect": "{{service}} hizmetine bağlan"
+      "connect": "{{service}} hizmetine bağlan",
+      "slackWhy": "Slack'ten {{bot}} botuna mesaj gönderin.",
+      "googleWhy": "Böylece {{bot}}, posta, takvim ve dosyalarınızı kullanabilir.",
+      "linearWhy": "{{bot}} botuna Linear'dan sorunlar verin.",
+      "githubWhy": "Sorunlarda ve pull request'lerde {{bot}} botundan bahsedin.",
+      "ghSignedOut": "{{host}} üzerinde GitHub oturumu kapatıldı",
+      "ghRunLogin": "Orada gh auth login komutunu çalıştırın.",
+      "copyCommand": "Komutu kopyala",
+      "addAccess": "Erişim ekle",
+      "addMore": "{{bot}} botuna {{service}} için daha fazla erişim ver",
+      "moreGitHub": "Daha fazla repository veya kuruluş",
+      "moreWorkspaces": "Başka bir çalışma alanı",
+      "connectedCapsule": "{{service}} bağlandı"
     },
     "groups": {
       "group": "Grup",
@@ -8606,7 +8773,8 @@
           "itemsDone_one": "{{count}} öğe tamamlandı",
           "itemsUpdated_other": "{{count}} öğe güncellendi",
           "itemsUpdated_one": "{{count}} öğe güncellendi",
-          "fromChat": "“{{chat}}” sohbetinden"
+          "fromChat": "“{{chat}}” sohbetinden",
+          "stateWith": "{{state}} · {{context}}"
         },
         "opensInItems": "Öğeler bölümünde açılır",
         "marked": "Tamamlandı olarak işaretledi: {{items}}",
@@ -8786,7 +8954,8 @@
         "heldImagesLimit": "Yanıtların tek bir yorum olarak gider ve bir yorum en fazla {{max}} fotoğraf alır. Birkaçını kaldırıp yeniden dene.",
         "heldSkillsLimit": "Yanıtların tek bir yorum olarak gider ve bir yorum en fazla {{max}} beceri alır. Birkaçını kaldırıp yeniden dene.",
         "heldTextLimit": "Yanıtların tek bir yorum olarak gider ve bir yorum en fazla {{max}} karakter alır. Bir yanıtı kısaltıp yeniden dene.",
-        "sending": "Gönderiliyor…"
+        "sending": "Gönderiliyor…",
+        "answeredCount": "{{total}} sorudan {{count}} tanesi yanıtlandı"
       },
       "commentTextLimit": "Bir yorum en fazla {{max}} karakter olabilir. Kısaltıp yeniden deneyin.",
       "commentWait": {
@@ -8814,7 +8983,8 @@
       "answer": "Yanıtla…",
       "changed": "Yanıtınız gönderilmeden önce değişti. Yeniden kontrol edin.",
       "alreadySent": "Zaten gönderildi.",
-      "questionWithCount": "{{question}} · {{count}} soru"
+      "questionWithCount": "{{question}} · {{count}} soru",
+      "outsideSandbox": "Korumalı ortamın dışında çalışır"
     },
     "waits": {
       "cancel": "İptal",
@@ -9143,7 +9313,9 @@
         "desktopOnly": "{{host}} üzerindeki Topo’dan oturum açın.",
         "denied": "Erişime izin verilmedi.",
         "expired": "Oturum açmanın süresi doldu. Yeniden deneyin.",
-        "couldNotSignIn": "Oturum açılamadı. Yeniden deneyin."
+        "couldNotSignIn": "Oturum açılamadı. Yeniden deneyin.",
+        "privateSignInServer": "Bu uygulamanın oturum açma sunucusu {{origin}}, özel bir adreste. Topo, genel adresli bir uygulama için bunu engeller.",
+        "noKeyring": "Bu bilgisayarda sistem anahtarlığı yok, bu nedenle Topo burada bir oturum açma bilgisini kaydedemez."
       },
       "edit": "Düzenle",
       "editTitle": "Aracı düzenle",
@@ -10306,6 +10478,75 @@
       "more": "{{count}} tane daha",
       "pullRequest": "Pull request {{state}}",
       "showFewer": "Daha az göster"
+    }
+  },
+  "account": {
+    "title": "Hesap",
+    "signIn": {
+      "title": "Topo'ya oturum açın",
+      "apple": "Apple ile devam et",
+      "google": "Google ile devam et",
+      "github": "GitHub ile devam et",
+      "email": "E-posta ile devam et",
+      "company": "Şirket SSO'su ile oturum açın",
+      "companyRequired": "Şirketiniz yalnızca SSO ile oturum açmaya izin veriyor.",
+      "unreachable": "Topo'ya ulaşılamıyor. İnternet bağlantınızı kontrol edin.",
+      "failed": "Oturum açılamadı. Lütfen yeniden deneyin."
+    },
+    "delete": {
+      "confirmEmail": "Onaylamak için e-postanızı yazın",
+      "title": "Topo hesabınız silinsin mi?",
+      "message": "Bu işlem {{email}} ve bulut verilerini kalıcı olarak siler. Bilgisayarlarınızdaki projeler ve dosyalar kalır.",
+      "action": "Hesabı sil",
+      "manualTitle": "Bu hesabı otomatik olarak silemiyoruz",
+      "manualMessage": "help@stably.ai adresine e-posta gönderin, hesabınızı silelim.",
+      "unnamedTeam": "bir ekip",
+      "ownerTitle": "Sahibi olduğunuz ekip: {{name}}",
+      "ownerMessage": "Başka birini sahip yapıp sizi ekipten çıkarmasını isteyin veya ekibi silin.",
+      "memberTitle": "{{name}} içindesiniz",
+      "memberMessage": "Sizi ekipten çıkarmasını bir ekip yöneticisinden isteyin, ardından hesabınızı silin.",
+      "startedTitle": "Silme işlemi başladı, ancak bir sorunla karşılaşıldı",
+      "startedMessage": "Yardıma ihtiyacınız varsa help@stably.ai adresine e-posta gönderin.",
+      "unsureTitle": "Silme işlemi doğrulanamadı",
+      "unsureMessage": "İnternet bağlantınızı kontrol edip yeniden deneyin veya help@stably.ai adresine e-posta gönderin.",
+      "failedTitle": "Hesabınız silinemedi",
+      "failedMessage": "Hiçbir şey değiştirilmedi. Yeniden deneyin veya help@stably.ai adresine e-posta gönderin.",
+      "failed": "Hesabınız silinemedi. Hiçbir şey değiştirilmedi. Yeniden deneyin veya help@stably.ai adresine e-posta gönderin."
+    },
+    "noComputer": {
+      "message": "Orada {{email}} ile oturum açın, burada görünecektir.",
+      "title": "Topo'yı\nbilgisayarınızda açın",
+      "scan": "Bunun yerine QR kodunu tarayın",
+      "waiting": "Bilgisayarınız bekleniyor"
+    },
+    "signOut": {
+      "title": "Topo oturumu kapatılsın mı?",
+      "message": "QR koduyla eşleştirdiğiniz bilgisayarlar bu telefonda kalır.",
+      "action": "Oturumu kapat"
+    },
+    "signedInAs": "Oturum açan:",
+    "start": {
+      "scan": "QR kodunu tara",
+      "or": "veya",
+      "title": "Ajanlarınız,\ntelefonunuzda",
+      "message": "Bilgisayarınızdaki Topo'da kodu tarayın veya oturum açın."
+    },
+    "workEmail": {
+      "placeholder": "E-posta",
+      "title": "İş e-postanızı girin",
+      "unknownCompany": "Bu e-posta şirketle oturum açma için ayarlanmamış."
+    }
+  },
+  "github": {
+    "hiddenComment": {
+      "abuse": "{{author}} yorumu kötüye kullanım olarak işaretlendi",
+      "duplicate": "{{author}} yorumu yinelenen olarak işaretlendi",
+      "lowQuality": "{{author}} yorumu düşük kaliteli olarak işaretlendi",
+      "offTopic": "{{author}} yorumu konu dışı olarak işaretlendi",
+      "outdated": "{{author}} yorumu güncelliğini yitirmiş olarak işaretlendi",
+      "resolved": "{{author}} yorumu çözüldü olarak işaretlendi",
+      "spam": "{{author}} yorumu spam olarak işaretlendi",
+      "hidden": "{{author}} tarafından yazılan gizli yorum"
     }
   }
 }

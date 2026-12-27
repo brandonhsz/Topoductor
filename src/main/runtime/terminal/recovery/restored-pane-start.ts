@@ -1,7 +1,11 @@
 // Share one main-owned restored-pane start across CLI, mobile and orchestration triggers; resume only from this workspace's stored terminal/agent.
 
 import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
-import type { PreKillPaneResume } from './pre-kill-pane-resume'
+import type {
+  AgentProviderSessionMetadata,
+  SleepingAgentLaunchConfig
+} from '../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import { worktreeIdentityKey } from '../../../../shared/worktree/id'
 import type { ResumedAgentSession } from '../../session-lifecycle/projection/agent-session-resume-claims'
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
@@ -11,7 +15,6 @@ import { withTimeoutResult } from '../../../../shared/concurrency/promise-timeou
 import { SPLIT_PANE_START_TIMEOUT_MS } from '../launch/terminal-split-wait-timeout'
 import { makePaneKey, parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import type { PaneResumeHint } from '../../../../shared/agent-session/lifecycle/resume/pane-resume-hint'
-import type { WindowsCodexPaneMove } from '../../../pty/host-env/windows-codex-pane-move'
 import { NEWER_DAEMON_HOLD_ERROR } from '../../../../shared/terminal/daemon/newer-daemon-hold'
 
 export type StartedPty = Pick<CreatedTerminal, 'startupCwdFallback'> & { id: string }
@@ -22,7 +25,18 @@ export type RestoredPaneStartPlan = {
   sessionId?: string
 }
 
-export type { PreKillPaneResume, PreKillPaneResumeLaunchConfig } from './pre-kill-pane-resume'
+export type PreKillPaneResumeLaunchConfig = {
+  agent: AgentStatusIpcPayload['agentType']
+  providerSession: AgentProviderSessionMetadata
+  config: SleepingAgentLaunchConfig
+}
+
+export type PreKillPaneResume =
+  | { refused: true }
+  | {
+      rows: readonly AgentStatusIpcPayload[]
+      launchConfig?: PreKillPaneResumeLaunchConfig
+    }
 
 /** Who asked, which the start keeps: an automatic probe is refused for a slept worktree. */
 export type RestoredPaneTrigger = {
@@ -39,10 +53,6 @@ export type RestoredPaneTrigger = {
   byLayoutCommand?: true
   /** restartPane's start: records the replacement as this pane's window start and replaces a launch's pane rather than waiting on it. */
   trackAsWindowStart?: true
-  /** The local Codex terminal a Restart stopped: its replacement moves accounts only after its exit. */
-  replacesPtyId?: string
-  /** Windows: that Codex's proven account move, finished by the same exit. */
-  windowsCodexMove?: WindowsCodexPaneMove
   /** A user open's client-held conversation, resumed only when the host holds no record. */
   resumeHint?: PaneResumeHint
   /** Resume facts captured before restartPane killed the old PTY (whose exit clears live hook rows). */

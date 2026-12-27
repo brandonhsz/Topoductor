@@ -3,7 +3,7 @@ import type {
   AgentJournalSubmission,
   AgentJournalItemBody,
   AgentJournalRenderItem
-} from '../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-journal-types'
 
 /** Topo's own continue after a restart or a usage limit. */
 export const TOPO_SEND = { origin: 'host' } satisfies Partial<AgentJournalSubmission>

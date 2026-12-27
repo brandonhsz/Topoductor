@@ -37,6 +37,9 @@ export function resolveProjectSubPage(
   if (!sectionId) {
     return null
   }
+  if (sectionId === 'hosts') {
+    return 'hosts'
+  }
   if (sectionId === 'project-secrets') {
     return 'secrets'
   }

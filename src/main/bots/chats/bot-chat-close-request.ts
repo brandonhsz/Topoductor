@@ -1,11 +1,11 @@
 // `topo bot chats close`: closes one of a bot's side chats on request, the way a finished one closes on
 // its own: its agent stops, its history stays and `topo bot chats open` brings it back.
-import { isTopoSessionId } from '../../../shared/agent-session/identity/topo-session-address'
-import type { Bot } from '../../../shared/bot-types'
-import { isBotGroupMemberSession } from '../../../shared/bots/groups/bot-group'
-import { botHomeOfSession } from '../../../shared/bots/chats/bot-home-of'
-import { botOfHomeWorkspace } from '../../../shared/bots/workspaces/bot-homes'
-import type { BotChatCloseOutcome } from '../../../shared/bots/chats/bot-chat-row'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
+import type { Bot } from '#shared/bot-types'
+import { isBotGroupMemberSession } from '#shared/bots/groups/bot-group'
+import { botHomeOfSession } from '#shared/bots/chats/bot-home-of'
+import { botOfHomeWorkspace } from '#shared/bots/workspaces/bot-homes'
+import type { BotChatCloseOutcome } from '#shared/bots/chats/bot-chat-row'
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { closeStructuredAgentSessionChild } from '../../runtime/agent-session/lifecycle/structured-agent-session-close'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'

@@ -19,6 +19,7 @@ import {
   type TopodSlotOptions
 } from './topod-recovery-slot'
 import type { TopodIncumbentRecoveryOptions } from './topod-incumbent-recovery'
+import { clearTopodFailedStarts } from './topod-failed-starts'
 import { isTopodLaunchFailure } from './topod-launch-failure'
 import { readTopodSlotProcess, waitOutInterruptedStart } from './topod-interrupted-start'
 import type { TopodSlotProcess } from '../install/topod-never-ready-process'
@@ -128,4 +129,5 @@ export async function commitReadyTopodCandidate(
     withTopodActivationCandidateReady(transaction, recordAfter, now)
   )
   await writeTopodActivationRecord(options, recordAfter)
+  await clearTopodFailedStarts(options)
 }

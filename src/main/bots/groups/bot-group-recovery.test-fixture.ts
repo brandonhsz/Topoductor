@@ -1,5 +1,5 @@
 import { onTestFinished } from 'vitest'
-import type { BotGroup } from '../../../shared/bots/groups/bot-group'
+import type { BotGroup } from '#shared/bots/groups/bot-group'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { runtimeBotGroups } from './bot-group-runtime'

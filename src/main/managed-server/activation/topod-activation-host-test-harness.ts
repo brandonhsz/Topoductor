@@ -40,6 +40,7 @@ export class FakeTopodHost {
   /** Process age the host reports; null when it cannot tell. */
   processAge: number | null = null
   runtimeFallback: string | null = null
+  failedStarts: string | null = null
   data = 'profiles-v1'
   readonly snapshots = new Map<string, string>()
   readonly commands: string[] = []
@@ -120,6 +121,8 @@ export class FakeTopodHost {
         this.record = contents
       } else if (path.endsWith('topod-runtime-fallback.json')) {
         this.runtimeFallback = contents
+      } else if (path.endsWith('topod-failed-starts.json')) {
+        this.failedStarts = contents
       }
     })
   }
@@ -188,8 +191,14 @@ export class FakeTopodHost {
         ? this.journal
         : command.includes('topod-runtime-fallback.json')
           ? this.runtimeFallback
-          : this.record
+          : command.includes('topod-failed-starts.json')
+            ? this.failedStarts
+            : this.record
       return value === null ? '__TOPOD_RECORD_ABSENT__\n' : `__TOPOD_RECORD_PRESENT__\n${value}`
+    }
+    if (command.startsWith('rm -f') && command.includes('topod-failed-starts.json')) {
+      this.failedStarts = null
+      return ''
     }
     if (command.includes('echo LOCKED || echo OPEN')) {
       return this.fence ? 'LOCKED' : 'OPEN'

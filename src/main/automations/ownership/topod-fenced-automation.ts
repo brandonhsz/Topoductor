@@ -1,9 +1,9 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import type { Automation } from '../../../shared/automations/automation-definition'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { Automation } from '#shared/automations/automation-definition'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../persistence/loading-store/store'
 import { isManagedTopodSshTarget } from '../../ssh/targets/ssh-target-runtime-ownership'
-import { moveProjectToManagedHostFirst } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import { moveProjectToManagedHostFirst } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import { listTopodMigrationCutoverChainForTarget } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 
 export const TOPOD_FENCED_AUTOMATION = "This automation now runs on its SSH host's Topo server."

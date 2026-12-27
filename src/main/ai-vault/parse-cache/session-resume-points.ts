@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readTranscriptSlice } from '../../native-chat/transcript-filesystem/wsl-transcript-fs-access'
 import { isZstdTranscriptPath } from '../../native-chat/transcript-streaming/transcript-zstd-decompression'
-import { isTopoJournalSessionPath } from '../../../shared/ai-vault/session-display/topo-journal-session-path'
+import { isTopoJournalSessionPath } from '#shared/ai-vault/session-display/topo-journal-session-path'
 import { waitForAiVaultScan } from '../scan-lifecycle/ai-vault-scan-cancellation'
 import { restoreCodexSessionResumeState } from '../scanners/codex/session-scanner-codex-resume-restore'
 import type { SessionFileCandidate } from '../session-scanner-types'

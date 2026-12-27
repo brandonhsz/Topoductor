@@ -51,21 +51,26 @@ export class LayoutCommandWrites {
     run?: RuntimeLayoutApplyRun
   ): Promise<LayoutApplyReply> {
     // Wait for live terminal placement before creating the first workspace surface.
-    const placing =
-      this.deps.queries().restoredTerminals.settledFor(command) ??
-      this.deps.restarts().proveReplacedCodexAccountMove(command)
+    const placing = this.deps.queries().restoredTerminals.settledFor(command)
     const apply = (): Promise<LayoutApplyReply> => this.apply(command, run)
     return this.answerLayoutWrite(
-      () =>
-        changesWhatRuns(command)
-          ? // Order sleep/wake/restartPane after previously accepted hook statuses.
-            this.deps.resume().inResumeRecordOrder(apply)
+      async () => {
+        const ordered = () => this.deps.resume().inResumeRecordOrder(apply)
+        if (
+          command.type === 'restartPane' &&
+          this.keepingOfflineBinding(command).type === 'restartPane'
+        ) {
+          return (await this.deps.restarts().restartCodexPane(command, ordered)) ?? ordered()
+        }
+        return changesWhatRuns(command)
+          ? ordered()
           : // Only main-owned layouts keep a reopen stack.
             recordingLayoutClose(
               this.deps.tabEdits().closedTabReopenHost(),
               command,
               () => placing?.then(apply) ?? apply()
-            ),
+            )
+      },
       'workspace' in command
         ? this.deps.browser.ownerWindowKeyForWorkspaceKey(command.workspace)
         : undefined

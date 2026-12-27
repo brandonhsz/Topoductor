@@ -1,5 +1,5 @@
 import { runProcess } from '@topo/process-host'
-import { emulatorFailureText } from '../../shared/emulator/emulator-failure-copy'
+import { emulatorFailureText } from '#shared/emulator/emulator-failure-copy'
 import { EmulatorError } from './emulator-errors'
 import { mapSimctlError } from './simctl-simulator-devices'
 

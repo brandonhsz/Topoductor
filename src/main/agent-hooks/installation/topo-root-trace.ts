@@ -5,7 +5,7 @@ import {
   readTopoRootTrace,
   savedTopoProfileMarkers,
   type TopoRootTrace
-} from '../../../shared/agent-hook-listener/configuration/topo-root-trace-read'
+} from '#shared/agent-hook-listener/configuration/topo-root-trace-read'
 
 let traceAtEntry: TopoRootTrace = 'unknown'
 

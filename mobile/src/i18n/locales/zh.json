@@ -803,9 +803,9 @@
       "noEffortLevels": "没有可用的推理强度选项",
       "toggleOption": "切换{{value0}}",
       "ultra": "极致",
+      "persistent": "持续",
       "xhigh": "Extra high",
-      "xhighShort": "XHigh",
-      "persistent": "持续"
+      "xhighShort": "XHigh"
     },
     "sessionOptionPickers": {
       "dispatchUnconfirmed": "已发送给智能体 — 尚未确认",
@@ -8428,6 +8428,7 @@
       "sent": "已发送“{{answer}}”",
       "answer": "回答…",
       "changed": "你的回答发送前内容已变更。请再确认一次。",
+      "outsideSandbox": "在沙盒外运行",
       "alreadySent": "已经发送了。",
       "questionWithCount": "{{question}} · {{count}} 个问题"
     },

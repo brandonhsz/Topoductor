@@ -31,6 +31,7 @@ import {
 import type { TopodManagedRefusal } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { resumeInterruptedTopodCandidate } from './topod-interrupted-candidate-resume'
 import { errorMessage } from '../../../shared/errors/error-message'
+import { noteTopodFailedStart } from './topod-failed-starts'
 import { isTopodLaunchFailure } from './topod-launch-failure'
 import { noteTopodBunFailure } from './topod-runtime-fallback-store'
 import {
@@ -254,6 +255,7 @@ async function reconcileTopodTransaction(
   }
   let launchFailure: Error | undefined
   let failedStart: TopodFailedStart | undefined
+  let blamedReason: string | undefined
   if (
     !options.skipIncumbentLaunch &&
     transaction.operation === 'activate' &&
@@ -266,6 +268,7 @@ async function reconcileTopodTransaction(
     if (readiness && 'startFailed' in readiness) {
       const { reason, process, blamesBuild } = readiness.startFailed
       launchFailure = readiness.startFailed.launchFailure
+      blamedReason = blamesBuild ? reason : undefined
       failedStart = {
         // A foreground candidate's own supervisor stops it.
         process: transaction.candidateProcess ? null : process,
@@ -297,6 +300,13 @@ async function reconcileTopodTransaction(
       transaction.operation === 'activate' ? transaction.candidateProcess : undefined,
     failedStart
   })
+  if (recovery.outcome === 'restored' && plan.activeVersion && blamedReason !== undefined) {
+    await noteTopodFailedStart(options, {
+      transactionId: transaction.transactionId,
+      build: plan.launchedVersion ?? '',
+      reason: blamedReason
+    })
+  }
   return recovery.outcome === 'refused'
     ? { ...recovery, ...(launchFailure ? { launchFailure } : {}) }
     : {

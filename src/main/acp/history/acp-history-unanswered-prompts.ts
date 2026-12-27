@@ -1,7 +1,7 @@
 import {
   isAntigravityTopoContextPrefix as isTopoContext,
   stripAntigravityTopoContextPrefix as stripTopoContext
-} from '../../../shared/agent-session/view/messages/antigravity-topo-context-prefix'
+} from '#shared/agent-session/view/messages/antigravity-topo-context-prefix'
 import { OrderedAvailability } from './acp-history-ordered-availability'
 import { acpWordsDigest, type AcpNativeTurn, type AcpPromptWords } from './acp-history-turn-content'
 

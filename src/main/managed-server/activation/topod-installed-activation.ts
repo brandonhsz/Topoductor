@@ -53,7 +53,9 @@ import {
   restoreAfterRejectedCandidate,
   stopTransactionIncumbent
 } from './topod-transaction-incumbent'
+import { clearTopodFailedStarts, noteTopodFailedStart } from './topod-failed-starts'
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
+import { heldDataRootOwnerFromTopodLog } from '#shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import { topodCandidateLaunchFailureCode } from '../../topod/diagnostics/topod-host-unavailable'
 import { errorMessage } from '../../../shared/errors/error-message'
 
@@ -288,6 +290,7 @@ export async function activateInstalledTopod(
               ? `The candidate did not start because ${describeTopodLaunchCheck(launchError.reason)} (launch check ${launchError.reason}).`
               : `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
+    let incumbentServing = false
     const restored = await restoreAfterRejectedCandidate(options, lock, {
       launchedDir: topodSlotDir(options, transaction.candidateVersion),
       launchedVersion: transaction.candidateVersion,
@@ -296,12 +299,28 @@ export async function activateInstalledTopod(
       restoreState: transaction.snapshot,
       leaveIncumbentStopped: leaveStopped,
       launchOwnership,
-      launchSpawnedPid
+      launchSpawnedPid,
+      onIncumbentServing: () => {
+        incumbentServing = true
+      }
     })
     const located =
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, TOPOD_LOG_FILENAME)}. ${restored}`
-    return notActivated(code, await withTopodLogTail(options, remoteDir, located), {
+    const explained = await withTopodLogTail(options, remoteDir, located)
+    if (
+      incumbentServing &&
+      launchError === undefined &&
+      verdict.code !== 'topod_activation_build_mismatch' &&
+      !heldDataRootOwnerFromTopodLog(explained)
+    ) {
+      await noteTopodFailedStart(options, {
+        transactionId: transaction.transactionId,
+        build: fullVersion,
+        reason: verdict.reason
+      })
+    }
+    return notActivated(code, explained, {
       startCheckFailed: true,
       ...(launchError instanceof TopodLaunchBlockedError && !incumbent
         ? { launchBlocked: launchError }
@@ -313,5 +332,6 @@ export async function activateInstalledTopod(
   transaction = withTopodActivationCandidateReady(transaction, recordAfter, now())
   await writeTopodActivationTransaction(options, transaction)
   await writeTopodActivationRecord(options, recordAfter)
+  await clearTopodFailedStarts(options)
   return { outcome: 'installed-and-activated', fullVersion, verdict }
 }

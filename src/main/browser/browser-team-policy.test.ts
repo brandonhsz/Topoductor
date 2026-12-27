@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   TOPO_CLOUD_TEAM_POLICY_FLAGS,
   TOPO_CLOUD_TEAM_SETTINGS
-} from '../../shared/topo-profiles/topo-cloud-team-policy'
+} from '#shared/topo-profiles/topo-cloud-team-policy'
 import { assertAgentBrowserPassthroughStaysOnPage } from './agent-browser/protocol/agent-browser-passthrough-arguments'
 import {
   assertTeamAllowsBrowserRpc,

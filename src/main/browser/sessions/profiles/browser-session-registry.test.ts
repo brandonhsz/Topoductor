@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest'
 import {
   DEFAULT_LOCAL_TOPO_PROFILE_ID,
   getTopoProfileBrowserSessionPartition
-} from '../../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { BROWSER_SESSION_META_FILE_NAME } from './browser-session-meta-store'
 import { ensureManagedBrowserProfile } from './browser-managed-session-profiles'
 import { browserSessionRegistry } from './browser-session-registry'

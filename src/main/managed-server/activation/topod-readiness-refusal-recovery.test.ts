@@ -7,6 +7,7 @@ import type * as InstallLockModule from '../install/remote-install-lock'
 import { RemoteInstallLockBusyError } from '../install/remote-install-lock'
 import type { TopodHostTransport } from '../install/topod-host-transport'
 import { FakeTopodHost, NEW, OLD } from './topod-activation-host-test-harness'
+import { noteTopodFailedStart, readTopodHeldBuild } from './topod-failed-starts'
 import { finishAnsweringTopodUpdate } from './topod-answering-update-finish'
 import { recoverInterruptedTopodActivation } from './topod-activation-recovery'
 import { serializeTopodActivationTransaction } from './topod-activation-transaction'
@@ -175,6 +176,7 @@ it.each([
     expect(now - START).toBe(observed)
     expect([...host.alive]).toEqual([OLD])
     expect(JSON.parse(host.runtimeFallback ?? '')).toMatchObject({ failed: { bun: HUNG } })
+    expect(host.failedStarts).toBeNull()
     expect(host.fence).toBe(false)
   }
 )
@@ -256,4 +258,27 @@ it('still finishes after the link drops at any step of finishing', async () => {
       ])
     }
   }
+})
+
+it('holds a Node build back after two updates it never became ready in, and keeps an older rollback mark', async () => {
+  const older = '0.1.9+dd01dd01dd01'
+  const first = interruptedStart()
+  first.processAge = 400
+  first.record = JSON.stringify({ ...JSON.parse(first.record ?? ''), rolledBackFrom: older })
+  await recoverInterruptedTopodActivation(slot)
+  expect(JSON.parse(first.failedStarts ?? '')).toMatchObject({ build: HUNG, count: 1 })
+  // An update already counted is not counted again.
+  const [transactionId, reason] = ['8410e076-1e4d-4010-ac88-a366563df21d', 'never ready']
+  await noteTopodFailedStart(slot, { transactionId, build: HUNG, reason })
+  expect(await readTopodHeldBuild(slot, HUNG)).toBeNull()
+  expect(JSON.parse(first.record ?? '')).toMatchObject({ active: OLD, rolledBackFrom: older })
+
+  await noteTopodFailedStart(slot, { transactionId: 'second', build: HUNG, reason })
+  expect(await readTopodHeldBuild(slot, HUNG)).toEqual({ held: 'start-failed', reason })
+  expect(await readTopodHeldBuild(slot, older)).toEqual({ held: 'rolled-back' })
+  expect(JSON.parse(first.record ?? '')).toMatchObject({ active: OLD, rolledBackFrom: HUNG })
+
+  await noteTopodFailedStart(slot, { transactionId: 'third', build: NEW, reason })
+  expect(await readTopodHeldBuild(slot, NEW)).toBeNull()
+  expect(await readTopodHeldBuild(slot, HUNG)).toEqual({ held: 'rolled-back' })
 })

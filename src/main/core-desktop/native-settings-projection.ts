@@ -1,6 +1,6 @@
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
-import type { PersistedUIState } from '../../shared/topo-profiles/persisted-ui-state-types'
-import { getDefaultSettings, getDefaultUIState } from '../../shared/topo-profiles/constants'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
+import type { PersistedUIState } from '#shared/topo-profiles/persisted-ui-state-types'
+import { getDefaultSettings, getDefaultUIState } from '#shared/topo-profiles/constants'
 import type { Store } from '../persistence/loading-store/store'
 
 /** Writes main's native code asks the core to make. */

@@ -8,7 +8,7 @@ import {
 import type { RuntimeNotifier } from '../../runtime/client/events/runtime-notifier-contract'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { Store } from '../../persistence/loading-store/store'
-import { parseWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 
 export type OwnerRelay = { via: 'window' | 'desktop' | 'phone'; name: string }
 
