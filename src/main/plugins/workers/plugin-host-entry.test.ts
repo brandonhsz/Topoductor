@@ -39,18 +39,18 @@ export default function activate(api) {
   setTimeout(() => {
     const deadline = Date.now() + 5000
     while (!existsSync(process.env.PARENT_KILLED) && Date.now() < deadline) {}
-    topo.log('parent is gone')
+    orca.log('parent is gone')
   })
 }
 export async function deactivate() {
-  topo.log('stopping child')
+  orca.log('stopping child')
   process.stdout.write('stopping child\\n')
   process.stderr.write('stopping child\\n')
   // Gives a write to a closed pipe time to raise its EPIPE before deactivate returns.
   await new Promise((r) => setTimeout(r, 50))
   let outcome = 'answered'
   try {
-    await topo.storage.get('state')
+    await orca.storage.get('state')
   } catch (error) {
     outcome = error.code
   }
