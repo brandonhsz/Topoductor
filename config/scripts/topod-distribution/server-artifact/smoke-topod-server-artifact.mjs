@@ -27,6 +27,7 @@ if (!argv.includes('--archive') || !archiveArg) {
 const archive = resolve(archiveArg)
 /** A Chromium for the server to drive, which it can do only with the bundled driver. */
 const browser = argv.includes('--browser') ? resolve(argv[argv.indexOf('--browser') + 1]) : null
+const BROWSER_START_LIMIT_MS = 60_000
 const work = realpathSync(mkdtempSync(join(tmpdir(), 'topo-server-smoke-')))
 const install = join(work, 'install')
 const projectRoot = join(work, 'project')
@@ -139,18 +140,31 @@ try {
     console.log(`PASS smoke terminal ${handle} running on topo-terminal-host pid ${hostPid}`)
   }
   if (browser) {
-    const inBrowser = (...args) => {
+    const ask = (...args) => {
       const command = [topo, '--pairing-code', pairingCode, 'browser', ...args]
       const target = ['--worktree', `path:${projectRoot}`, '--json']
-      const done = run([...command, ...target], clientProfile, { timeout: 90_000 })
+      return run([...command, ...target], clientProfile, { timeout: 90_000 })
+    }
+    const answered = (name, done) => {
       assert(
         done.status === 0,
-        `browser ${args[0]} failed:\n${done.stderr}\n${done.stdout}\n${serverLogTails()}`
+        `browser ${name} failed:\n${done.stderr}\n${done.stdout}\n${serverLogTails()}`
       )
       return done.stdout
     }
-    inBrowser('tab', 'create', '--url', 'about:blank')
-    const answer = inBrowser('eval', '--expression', "'smoke' + 6 * 7")
+    // The server answers browser_unavailable after 10 s while a slow browser is still starting.
+    const asked = Date.now()
+    let tries = 1
+    let tab = ask('tab', 'create', '--url', 'about:blank')
+    while (isBrowserUnavailable(tab) && Date.now() - asked < BROWSER_START_LIMIT_MS) {
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 1000)
+      tries++
+      tab = ask('tab', 'create', '--url', 'about:blank')
+    }
+    const took = `${Date.now() - asked} ms, ${tries} ${tries === 1 ? 'try' : 'tries'}`
+    answered(`tab (${took})`, tab)
+    console.log(`PASS the server opened a browser tab in ${took}`)
+    const answer = answered('eval', ask('eval', '--expression', "'smoke' + 6 * 7"))
     assert(answer.includes('smoke42'), `the page answered: ${answer}`)
     console.log('PASS the server drove a browser with its bundled driver')
   }
@@ -193,6 +207,14 @@ function run(command, profile, { timeout = 30_000 } = {}) {
     return { ...result, stderr: readFileSync(log, 'utf8').slice(-4000) }
   } finally {
     closeSync(fd)
+  }
+}
+
+function isBrowserUnavailable(done) {
+  try {
+    return JSON.parse(done.stdout).error?.code === 'browser_unavailable'
+  } catch {
+    return false
   }
 }
 
