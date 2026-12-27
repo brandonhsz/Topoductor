@@ -7,7 +7,7 @@ const { runProcess } = vi.hoisted(() => ({
 vi.mock('@topo/process-host', () => ({ runProcess }))
 vi.mock('node:fs/promises', () => ({ stat: vi.fn(async () => ({})) }))
 
-import { readAntigravityLinuxCredential } from './native-linux-credentials'
+import { readAntigravityLinuxCredential } from './credentials/native-linux-credentials'
 
 const platform = process.platform
 beforeAll(() => Object.defineProperty(process, 'platform', { value: 'linux' }))

@@ -9,7 +9,7 @@ import {
 } from '@/lib/workspace/ownership/window-ownership-client'
 // upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { readBotFolders, saveFolders } from '@/components/bots/folders/bot-folder-storage'
-import { botSidebarEntryKey } from '@/components/bots/bot-sidebar-entry-keys'
+import { botSidebarEntryKey } from '@/components/bots/hosts/bot-sidebar-entry-keys'
 import { computeUnmountedSidebarRows } from '@/components/sidebar/worktree-list/listing/visible-worktrees'
 import { useAppStore } from '@/store'
 import {

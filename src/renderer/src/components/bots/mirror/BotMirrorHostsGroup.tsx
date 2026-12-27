@@ -21,7 +21,7 @@ import {
 } from '../../../../../shared/bot-mirror/bot-mirror-contract'
 import type { Bot } from '../../../../../shared/bot-types'
 import { useAccountDevices } from '../../settings/runtime-environments/pairing/account-devices-section'
-import { botErrorMessage } from '../bot-presentation'
+import { botErrorMessage } from '../core/bot-presentation'
 import {
   SettingsControlsOffContext,
   SettingsInsetGroup,

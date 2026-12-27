@@ -4,7 +4,7 @@ import {
   isTopoSessionId,
   type TopoSessionId
 } from '../../../shared/agent-session/identity/topo-session-address'
-import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
+import { isBotGroupMemberSession } from '../../../shared/bots/groups/bot-group'
 import {
   LOCAL_EXECUTION_HOST_ID,
   normalizeExecutionHostId

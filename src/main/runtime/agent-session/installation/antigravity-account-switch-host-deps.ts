@@ -1,4 +1,4 @@
-import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/antigravity-chat-can-switch-account'
+import { hostAntigravityChatCanSwitchAccount } from '../../../antigravity/chat/antigravity-chat-can-switch-account'
 import type { GlobalSettings } from '../../../../shared/settings/global-settings-types'
 import type { StructuredAgentSessionRuntimeDeps } from './structured-agent-session-runtime-contract'
 

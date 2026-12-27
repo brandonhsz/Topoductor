@@ -111,7 +111,10 @@ export function prepareTopodMigrationDormantState(
         entry.registry
       )
     })),
-    workspaceSession: prepareTopodMigrationWorkspaceSession(payload.workspaceSession, state),
+    workspaceSession: prepareTopodMigrationWorkspaceSession(
+      payload.workspaceSession,
+      state.workspaceSession
+    ),
     automationState: prepareTopodMigrationAutomationState(
       payload.automations,
       payload.automationRuns,

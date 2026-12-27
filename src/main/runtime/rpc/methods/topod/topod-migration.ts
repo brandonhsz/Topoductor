@@ -2,7 +2,8 @@ import type { z } from 'zod'
 import {
   TopodMigrationCatalogParams,
   TopodMigrationCatalogReferenceParams,
-  TopodMigrationCommitCatalogParams
+  TopodMigrationCommitCatalogParams,
+  TopodMigrationStayedTabsParams
 } from '../../../../../shared/rpc-contract/host-management/topod-migration-params'
 import { parseTopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
 import { TopodMigrationSnapshotChunkRequestSchema } from '../../../../../shared/topod-migration/topod-migration-scrollback'
@@ -82,6 +83,19 @@ export const TOPOD_MIGRATION_METHODS = [
       return context.runtime.topodMigration.abortCatalogByReference(params, {
         signal: context.signal
       })
+    }
+  }),
+  defineMethod({
+    name: 'topod.migration.importStayedTabs',
+    permission: 'host-admin',
+    share: 'not-shared',
+    params: TopodMigrationStayedTabsParams,
+    handler: async ({ migrationId, worktreeId, session }, context) => {
+      requireMigrationRuntimeClient(context)
+      return context.runtime.topodMigration.importStayedTabs(
+        { migrationId, worktreeId, session },
+        { signal: context.signal }
+      )
     }
   }),
   defineMethod({

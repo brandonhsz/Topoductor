@@ -3,8 +3,8 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { callBotRpc } from '@/lib/bot-hosts'
 import type { Bot } from '../../../../shared/bot-types'
-import { openBotChatTab } from './bot-session-open'
-import { botErrorMessage } from './bot-presentation'
+import { openBotChatTab } from './chats/bot-session-open'
+import { botErrorMessage } from './core/bot-presentation'
 
 export async function startBotAutomationPreview(bot: Bot, automationId: string): Promise<void> {
   try {

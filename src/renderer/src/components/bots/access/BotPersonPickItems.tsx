@@ -5,7 +5,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from '@/components/ui/dropdow
 import { useTranslate } from '@/i18n/use-translate'
 import { useBotHostTopoAccount } from '@/lib/bot-host-topo-account'
 import type { Bot } from '../../../../../shared/bot-types'
-import { botAccountDisplayName } from '../../../../../shared/bots/bot-home-of'
+import { botAccountDisplayName } from '../../../../../shared/bots/chats/bot-home-of'
 import {
   botPeoplePicker,
   sameBotPersonPick,

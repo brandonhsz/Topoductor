@@ -1,4 +1,4 @@
-import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
+import { isBotGroupMemberSession } from '../../../shared/bots/groups/bot-group'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { InvalidArgumentError } from '../../runtime/rpc/core'
 import { loadedBotGroups } from './bot-group-runtime-registry'

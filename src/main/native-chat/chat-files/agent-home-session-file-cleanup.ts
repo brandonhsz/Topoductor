@@ -15,7 +15,7 @@ import { ANTIGRAVITY_ACP_HOME } from '../../../shared/agent-session/lifecycle/pr
 import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
 import { isDefinitiveAbsence } from '../../../shared/errors/definitive-filesystem-absence'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
-import { antigravityTopoHomeFolder } from '../../antigravity/antigravity-agy-topo-home'
+import { antigravityTopoHomeFolder } from '../../antigravity/topo-home/antigravity-agy-topo-home'
 import { inSessionFileTurn } from '../../hermes/hermes-session-file-queue'
 import { isRemovableTopoSessionFile, normalizeHomePath } from './agent-home-session-file-ownership'
 import type {

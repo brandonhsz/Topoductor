@@ -31,6 +31,7 @@ const MIGRATION_METHOD_NAMES = [
   'topod.migration.stageBlobChunk',
   'topod.migration.abortCatalog',
   'topod.migration.abortCatalogByReference',
+  'topod.migration.importStayedTabs',
   'topod.migration.catalogState'
 ] as const
 

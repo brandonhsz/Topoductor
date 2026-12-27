@@ -9,7 +9,7 @@ import {
 } from '../../persistence/scheduling-automations/automation-definition-update'
 import type { AutomationDefinitionOperations } from '../../persistence/scheduling-automations/automation-definition-operations'
 import { TopoRuntimeService } from '../../runtime/topo-runtime'
-import { makeTestBot } from '../bot.test-fixture'
+import { makeTestBot } from '../core/bot.test-fixture'
 
 function makeAutomation(id: string, overrides: Partial<Automation> = {}): Automation {
   return {

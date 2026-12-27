@@ -11,7 +11,7 @@ import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-deskto
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import type { TopoRuntimeWithBots } from '../runtime/topo-runtime-bots'
 import { dispatchItemUid, dispatchStarterBotId } from './items/bot-item-dispatch-facts'
-import { botOwnerNoticeText } from './bot-owner-notice-copy'
+import { botOwnerNoticeText } from './core/bot-owner-notice-copy'
 import { BotWorkerNotices } from './bot-worker-notices'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'

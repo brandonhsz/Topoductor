@@ -6,8 +6,8 @@ import type { BotRunChat } from '../../automations/bot-automation-launch'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { appendTopoChatCard } from '../../runtime/topo-chat-card'
 import { botChatTakingMail } from '../../runtime/rpc/methods/bots-chats'
-import { requireStructuredHost, type botChatSessions } from '../bot-chat-session'
-import type { BotHomeOf } from '../../../shared/bots/bot-home-of'
+import { requireStructuredHost, type botChatSessions } from '../chats/bot-chat-session'
+import type { BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
 
 export type BotRunNotStartedDependencies = {
   chats: Pick<ReturnType<typeof botChatSessions>, 'ensure'>

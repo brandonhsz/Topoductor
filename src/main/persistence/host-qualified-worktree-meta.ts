@@ -1,3 +1,4 @@
+import { noteWorkspaceRemovedInTopo } from '../workspaces/removal/workspaces-removed-in-topo'
 import {
   createRepoRowExecutionHostLookup,
   type RepoRowExecutionHostLookup
@@ -145,6 +146,7 @@ export function removeWorktreeMetaRow(
   hostId: ExecutionHostId | undefined
 ): void {
   const owner = hostId ?? store.getWorktreeMeta(worktreeId)?.hostId
+  noteWorkspaceRemovedInTopo(worktreeId, owner)
   if (owner) {
     store.removeWorktreeMeta(hostWorktreeTarget({ id: worktreeId, hostId: owner }))
   } else {

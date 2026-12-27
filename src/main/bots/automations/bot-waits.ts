@@ -11,7 +11,7 @@ import {
 import type { AutomationOnceEffects } from '../../automations/automation-trigger-runs'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { appendTopoChatCard } from '../../runtime/topo-chat-card'
-import { runtimeBotChats } from '../bot-chat-session'
+import { runtimeBotChats } from '../chats/bot-chat-session'
 import { botChatTakingMail } from '../../runtime/rpc/methods/bots-chats'
 import { automationHome } from '../access/bot-conversation-acts-for'
 

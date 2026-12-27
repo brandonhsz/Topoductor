@@ -30,7 +30,7 @@ import {
   BotGroupStop,
   BotGroupTurnRows,
   BotGroupUpdate
-} from '../bots/bot-group'
+} from '../bots/groups/bot-group'
 import { BotOfferAnswerParams } from '../bots/requests/bot-offer-answers'
 import {
   BotShareProvisionPhoneParams,
@@ -780,7 +780,8 @@ import { StatusGetParams } from './host-management/status-params'
 import {
   TopodMigrationCatalogParams,
   TopodMigrationCatalogReferenceParams,
-  TopodMigrationCommitCatalogParams
+  TopodMigrationCommitCatalogParams,
+  TopodMigrationStayedTabsParams
 } from './host-management/topod-migration-params'
 import { WslHostReconnectParams } from './host-management/wsl-host-reconnect-params'
 import { JiraFavouriteFilterParams } from './jira/jira-favourite-filter-params'
@@ -2830,6 +2831,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'topod.migration.abortCatalogByReference': TopodMigrationCatalogReferenceParams,
   'topod.migration.catalogState': TopodMigrationCatalogParams,
   'topod.migration.commitCatalog': TopodMigrationCommitCatalogParams,
+  'topod.migration.importStayedTabs': TopodMigrationStayedTabsParams,
   'topod.migration.stageBlobChunk': TopodMigrationBlobChunkRequestSchema,
   'topod.migration.stageCatalog': TopodMigrationCatalogParams,
   'topod.migration.stageSnapshotChunk': TopodMigrationSnapshotChunkRequestSchema,

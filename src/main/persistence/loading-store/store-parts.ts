@@ -32,11 +32,12 @@ import { RetiredWorktreeNamePersistence } from './project-catalog/retired-worktr
 import { SshLeaseRecoveryOperations } from './ssh-state/ssh-lease-recovery-operations'
 import { TopodSourceExportPersistence } from '../migrating-topod-catalog/source/catalog/topod-source-export'
 import { TopodCatalogImportPersistence } from '../migrating-topod-catalog/topod-catalog-import'
+import { TopodStayedTabImportPersistence } from '../migrating-topod-catalog/stayed-tabs/topod-stayed-tab-import'
 import { TopodCommitDurability } from '../migrating-topod-catalog/catalog-commit/topod-commit-durability'
 import { TopodMigrationBlobInstallPersistence } from '../migrating-topod-catalog/blob-transfer/topod-migration-blob-install-persistence'
 import { areHostBotsEnabled } from '../../bots/access/bot-team-policy'
 import { botOfHomeWorkspace } from '../../../shared/bots/workspaces/bot-homes'
-import { botHome } from '../../../shared/bots/bot-home-of'
+import { botHome } from '../../../shared/bots/chats/bot-home-of'
 
 export type StoreParts = ReturnType<typeof createStoreParts>
 
@@ -144,6 +145,7 @@ export function createStoreParts(runtime: StoreRuntimeState) {
       scheduling,
       topodCommits
     ),
-    topodBlobInstalls: new TopodMigrationBlobInstallPersistence(runtime, topodCommits)
+    topodBlobInstalls: new TopodMigrationBlobInstallPersistence(runtime, topodCommits),
+    topodStayedTabs: new TopodStayedTabImportPersistence(runtime, metadata, scheduling)
   }
 }

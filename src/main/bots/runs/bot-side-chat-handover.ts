@@ -6,7 +6,7 @@ import {
   isTopoSessionId,
   type TopoSessionId
 } from '../../../shared/agent-session/identity/topo-session-address'
-import { botHome, botHomeOfSession, type BotHomeOf } from '../../../shared/bots/bot-home-of'
+import { botHome, botHomeOfSession, type BotHomeOf } from '../../../shared/bots/chats/bot-home-of'
 import type { StructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { canonicalTopoSessionId } from '../../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'

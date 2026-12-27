@@ -14,7 +14,9 @@ export default defineConfig({
       // The directory, so subpath imports (push-contract/push-limits) resolve too.
       '@topo-cloud/push-contract': fileURLToPath(new URL('../../packages/push-contract/src', import.meta.url)),
       // Tests only: lets them import the relay's database module for the live schema.
-      '@topo-cloud/postgres-schema': fileURLToPath(new URL('../../packages/postgres-schema/src', import.meta.url))
+      '@topo-cloud/postgres-schema': fileURLToPath(
+        new URL('../../packages/postgres-schema/src', import.meta.url)
+      )
     }
   },
   test: { include: ['test/**/*.test.ts'] }

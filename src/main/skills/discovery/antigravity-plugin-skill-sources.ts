@@ -1,6 +1,6 @@
 import { readdir, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { lastAntigravityChatRunsInTopoHome } from '../../antigravity/antigravity-chat-route'
+import { lastAntigravityChatRunsInTopoHome } from '../../antigravity/chat/antigravity-chat-route'
 import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
 import {
   asRecord,

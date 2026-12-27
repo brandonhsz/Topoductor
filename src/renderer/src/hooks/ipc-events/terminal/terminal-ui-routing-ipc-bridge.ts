@@ -16,7 +16,7 @@ import { revealWorkspaceSurface } from '@/lib/workspace/activation/workspace-sur
 import { CLOSE_WORKSPACE_BOARD_EVENT } from '@/components/sidebar/workspace-board/surface/useWorkspaceBoardPanel'
 // upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { isBotPage } from '@/components/bots/workspaces/bot-workspace'
-import { isBotGroupMemberSession } from '../../../../../shared/bots/bot-group'
+import { isBotGroupMemberSession } from '../../../../../shared/bots/groups/bot-group'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
 // upward-import-ok: upstream Orca's layering; kept so syncs stay mechanical.
 import { writeNativeChatViewMemory } from '@/components/native-chat/pane/ownership/native-chat-view-memory'

@@ -1249,6 +1249,7 @@
     "topod.migration.abortCatalogByReference",
     "topod.migration.catalogState",
     "topod.migration.commitCatalog",
+    "topod.migration.importStayedTabs",
     "topod.migration.stageBlobChunk",
     "topod.migration.stageCatalog",
     "topod.migration.stageSnapshotChunk",

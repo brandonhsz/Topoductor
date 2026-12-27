@@ -1,5 +1,5 @@
 import type { TopoRuntimeWithBuildHeadlessMobileSessionBrowserTabs as SurfaceReads } from '../../session-lifecycle/projection/build-headless-mobile-session-browser-tabs'
-import type { Bot } from '#shared/bots/bot-record-schemas'
+import type { Bot } from '#shared/bots/core/bot-record-schemas'
 import type { SessionTabListOwners } from './session-tab-list-owners'
 import type { TeammateWorkspaceFrames } from './teammate-workspace-frame'
 import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'

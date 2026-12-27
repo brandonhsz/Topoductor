@@ -40,8 +40,8 @@ import {
 import { openBotAutomation } from './bot-automation-open'
 import { startBotAutomationPreview } from '../bot-automation-preview'
 import { botAutomationWhen } from './bot-automation-when'
-import { botErrorMessage } from '../bot-presentation'
-import { openBotSettings } from '../bot-settings-open'
+import { botErrorMessage } from '../core/bot-presentation'
+import { openBotSettings } from '../panel/bot-settings-open'
 import { ranText, upcomingAt } from './bot-upcoming-copy'
 import { waitRowDetail } from './bot-wait-copy'
 import {

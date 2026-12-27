@@ -50,7 +50,7 @@ export function startBotGroupsSoon(runtime: TopoRuntimeService, owns: () => bool
             return
           }
           groups.resumePending(isCurrent)
-          void import('../bot-group-latest')
+          void import('./bot-group-latest')
             .then(({ resumeBotGroupReplies }) =>
               isCurrent() ? resumeBotGroupReplies(groups, isCurrent) : undefined
             )

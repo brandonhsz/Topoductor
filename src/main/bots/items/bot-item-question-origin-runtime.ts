@@ -14,7 +14,7 @@ import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-w
 import { writeStructuredAgentSessionTopoNote } from '../../native-chat/agent-session-wire/structured-agent-session-topo-note'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { botChatMailReach, botChatTakingMail } from '../../runtime/rpc/methods/bots-chats'
-import { requireStructuredHost } from '../bot-chat-session'
+import { requireStructuredHost } from '../chats/bot-chat-session'
 import { resolveBotItemRuntimeHostId } from './bot-item-answer-format'
 import type { OriginThread } from './bot-item-question-origin-card'
 import { BotItemSlackDrain } from './bot-item-slack-drain'

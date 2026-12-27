@@ -1,4 +1,4 @@
-import { isAllowedPluginGitUrl } from '../installation/plugin-install-lockfile'
+import { isSafePluginGitUrl } from '../installation/plugin-git-url'
 import { isQualifiedPluginKey } from '../frames/plugin-tab-key'
 import {
   isOfficialMarketplaceGitSource,
@@ -41,7 +41,13 @@ export function pluginInstallLinkFromArguments(argv: readonly string[]): string 
 
 // Why only explicit URLs: Topo has no hosted catalog, and Orca's official/community ones are retired.
 function parseCatalog(value: string | null): PluginInstallLinkCatalog | null {
-  if (value === null || value.length > CATALOG_URL_MAX_LENGTH || !isAllowedPluginGitUrl(value)) {
+  if (value === null || value === 'official') {
+    return { kind: 'official' }
+  }
+  if (value === 'community') {
+    return { kind: 'community', source: COMMUNITY_MARKETPLACE_GIT_SOURCE }
+  }
+  if (value.length > CATALOG_URL_MAX_LENGTH || !isSafePluginGitUrl(value)) {
     return null
   }
   const source: PluginMarketplaceGitSource = { kind: 'git', url: value.trim(), ref: 'main' }

@@ -44,21 +44,18 @@ function forwardProjectEnvToWsl(
   }
 }
 
-/** Returns the project's own variables, which never replace ones the launch already set. */
-export async function injectTerminalProjectEnv(args: {
-  store: unknown
+export async function resolveTerminalProjectEnv(
+  store: unknown,
   worktreeId: string | undefined
-  spawnOptions: { env?: Record<string, string> }
-  env: Record<string, string> | undefined
-}): Promise<Record<string, string>> {
-  if (!args.worktreeId || !hasProjectSecretStoreMethods(args.store)) {
+): Promise<Record<string, string>> {
+  if (!worktreeId || !hasProjectSecretStoreMethods(store)) {
     return {}
   }
-  const repoId = getRepoIdFromWorktreeId(args.worktreeId)
+  const repoId = getRepoIdFromWorktreeId(worktreeId)
   const [cloudEnv, { env: projectEnv }] = await Promise.all([
-    resolveCloudAccountEnv(args.store, repoId, args.worktreeId),
+    resolveCloudAccountEnv(store, repoId, worktreeId),
     resolveProjectRuntimeContext({
-      store: args.store,
+      store,
       repoId,
       principal: { kind: 'user-terminal' },
       stage: 'runtime',
@@ -66,13 +63,7 @@ export async function injectTerminalProjectEnv(args: {
     })
   ])
   // Project secrets the user declared by name beat the cloud profile's defaults.
-  const env = { ...cloudEnv, ...projectEnv }
-  mergeProjectEnvDefaults(env, args.spawnOptions, args.env)
-  if (process.platform === 'win32') {
-    forwardProjectEnvToWsl(env, args.spawnOptions.env)
-    forwardProjectEnvToWsl(env, args.env)
-  }
-  return env
+  return { ...cloudEnv, ...projectEnv }
 }
 
 const CLOUD_ENV_BUDGET_MS = 1_500
@@ -107,5 +98,18 @@ async function resolveCloudAccountEnv(
     return {}
   } finally {
     clearTimeout(timer)
+  }
+}
+
+/** Adds the project's own variables, which never replace ones the launch already set. */
+export function injectTerminalProjectEnv(
+  projectEnv: Record<string, string>,
+  spawnOptions: { env?: Record<string, string> },
+  env: Record<string, string>
+): void {
+  mergeProjectEnvDefaults(projectEnv, spawnOptions, env)
+  if (process.platform === 'win32') {
+    forwardProjectEnvToWsl(projectEnv, spawnOptions.env)
+    forwardProjectEnvToWsl(projectEnv, env)
   }
 }

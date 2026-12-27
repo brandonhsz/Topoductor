@@ -31,7 +31,10 @@ import {
 } from '../../../bots/items/bot-items-mail-text'
 import type { BotItemMail } from '../../../bots/items/bot-items-schema'
 import type { TopoRuntimeService } from '../../topo-runtime'
-import { isBotItemChatQuestion, type BotItemChatQuestion } from '../../../bots/bot-items-input'
+import {
+  isBotItemChatQuestion,
+  type BotItemChatQuestion
+} from '../../../bots/items/bot-items-input'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { noteQuestionEdge } from '../../orchestration/db/messages/question-edges'
 import { botChatTakingMail } from './bots-chats'

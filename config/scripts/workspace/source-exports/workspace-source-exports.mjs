@@ -23,6 +23,11 @@ export function workspacePackageManifests(root) {
     .sort()
 }
 
+/** Native addons and vendored xterm load their built files, as packages from npm do. */
+function loadsBuiltFiles(manifest) {
+  return manifest.startsWith('native/') || manifest.startsWith('src/packages/xterm/')
+}
+
 function sourceTarget(root, manifest, target) {
   if (
     typeof target !== 'string' ||
@@ -69,7 +74,11 @@ export function createWorkspaceSourceResolver(root = process.cwd()) {
     if (typeof metadata.name !== 'string' || packages.has(metadata.name)) {
       throw new Error(`Missing or duplicate workspace package name: ${manifest}`)
     }
-    packages.set(metadata.name, { manifest, native: manifest.startsWith('native/') })
+    const built = loadsBuiltFiles(manifest)
+    packages.set(metadata.name, { manifest, built })
+    if (built) {
+      continue
+    }
     for (const [key, conditions] of packageExports(manifest, metadata)) {
       const condition =
         conditions && typeof conditions === 'object'
@@ -98,7 +107,7 @@ export function createWorkspaceSourceResolver(root = process.cwd()) {
       if (sources.has(specifier)) {
         return sources.get(specifier)
       }
-      if (workspace?.native || (!workspace && !specifier.startsWith('@topo/'))) {
+      if (workspace?.built || (!workspace && !specifier.startsWith('@topo/'))) {
         return null
       }
       throw new Error(`No public topo-source export for ${specifier}`)

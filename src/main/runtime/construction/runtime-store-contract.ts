@@ -15,6 +15,7 @@ export type RuntimeStoreParts = {
   sessions?: StorePart<'sessions'>
   topodCatalogImports?: StorePart<'topodCatalogImports'>
   topodBlobInstalls?: StorePart<'topodBlobInstalls'>
+  topodStayedTabs?: StorePart<'topodStayedTabs'>
   layoutCommands?: StorePart<'layoutCommands'>
   sparsePresets?: StorePart<'sparsePresets'>
   bots?: StorePart<'bots'>
