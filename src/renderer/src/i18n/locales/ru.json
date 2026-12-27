@@ -789,13 +789,6 @@
         "label": "Браузеры на этом устройстве",
         "destination": "Импорт в браузер для {{host}}.",
         "hostAgents": "Агенты на {{host}} могут использовать эти входы, но не могут читать файлы cookie."
-      },
-      "picker": {
-        "menuItem": "Импортировать файлы cookie…",
-        "search": "Поиск профилей",
-        "lastUsed": "Недавно использованные",
-        "noMatches": "Нет совпадений",
-        "googleNote": "Сеансы Google не переносятся"
       }
     },
     "passwords": {
@@ -1963,9 +1956,7 @@
         "chatsOnly": "Только для чатов",
         "terminalsOnly": "Только для терминалов",
         "launchOptions": "Модель и разрешения",
-        "savedModel": "Модель из настроек: {{value0}}",
-        "extraArgs": "Дополнительные аргументы CLI",
-        "savedLaunchOptions": "Сохранённые параметры: {{value0}}. Старые серверы используют собственные настройки разрешений."
+        "extraArgs": "Дополнительные аргументы CLI"
       }
     },
     "mcp": {
@@ -21629,7 +21620,6 @@
             "appearanceDark": "Тёмная",
             "fitWidth": "По ширине",
             "zoomPercent": "Масштаб {{value0}}%",
-            "56f94f4ffa": "Из файла…",
             "appearanceMatchTopo": "Как в Topo"
           },
           "GrabConfirmationSheet": {

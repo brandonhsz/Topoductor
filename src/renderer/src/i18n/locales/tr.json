@@ -723,13 +723,6 @@
         "label": "Bu cihazdaki tarayıcılar",
         "destination": "{{host}} tarayıcısına içe aktarır.",
         "hostAgents": "{{host}} üzerindeki ajanlar bu oturumları kullanabilir ancak çerezleri okuyamaz."
-      },
-      "picker": {
-        "menuItem": "Çerezleri İçe Aktar…",
-        "search": "Profillerde ara",
-        "lastUsed": "Son kullanılan",
-        "noMatches": "Eşleşme yok",
-        "googleNote": "Google oturumları içe aktarılmaz"
       }
     },
     "passwords": {
@@ -1818,9 +1811,7 @@
         "terminalsOnly": "Yalnızca terminaller için geçerlidir",
         "launchOptions": "Model ve izinler",
         "effort": "Çaba",
-        "savedModel": "Ayarlar bölümündeki model: {{value0}}",
-        "extraArgs": "Ek CLI argümanları",
-        "savedLaunchOptions": "Kaydedilen seçenekler: {{value0}}. Eski sunucular kendi izin ayarlarını kullanır."
+        "extraArgs": "Ek CLI argümanları"
       }
     },
     "mcp": {
@@ -20834,7 +20825,6 @@
             "appearanceDark": "Koyu",
             "fitWidth": "Genişliğe sığdır",
             "zoomPercent": "Yakınlaştırma %{{value0}}",
-            "56f94f4ffa": "Dosyadan…",
             "appearanceMatchTopo": "Topo ile eşleştir"
           },
           "GrabConfirmationSheet": {

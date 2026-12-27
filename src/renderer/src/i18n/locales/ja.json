@@ -764,9 +764,7 @@
         "chatsOnly": "チャットにのみ適用",
         "terminalsOnly": "ターミナルにのみ適用",
         "launchOptions": "モデルと権限",
-        "savedModel": "設定のモデル: {{value0}}",
-        "extraArgs": "追加の CLI 引数",
-        "savedLaunchOptions": "保存されたオプション: {{value0}}。古いサーバーでは、サーバー側の権限設定が使用されます。"
+        "extraArgs": "追加の CLI 引数"
       }
     },
     "ssh": {
@@ -19864,7 +19862,6 @@
             "appearanceDark": "ダーク",
             "fitWidth": "幅に合わせる",
             "zoomPercent": "ズーム {{value0}}%",
-            "56f94f4ffa": "ファイルから…",
             "appearanceMatchTopo": "Topo に合わせる"
           },
           "GrabConfirmationSheet": {
@@ -26257,13 +26254,6 @@
         "label": "このデバイスのブラウザ",
         "destination": "{{host}} 用のブラウザにインポートします。",
         "hostAgents": "{{host}} の Agent はこれらのサインインを使用できますが、Cookie を読み取ることはできません。"
-      },
-      "picker": {
-        "menuItem": "Cookie のインポート…",
-        "search": "プロファイルを検索",
-        "lastUsed": "前回使用",
-        "noMatches": "一致する項目がありません",
-        "googleNote": "Google ログインは対象外です"
       }
     },
     "passwords": {

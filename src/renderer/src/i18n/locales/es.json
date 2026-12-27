@@ -779,9 +779,7 @@
         "terminalsOnly": "Solo se aplica a las terminales",
         "launchOptions": "Modelo y permisos",
         "effort": "Esfuerzo",
-        "savedModel": "Modelo de Configuración: {{value0}}",
-        "extraArgs": "Argumentos CLI adicionales",
-        "savedLaunchOptions": "Opciones guardadas: {{value0}}. Los servidores antiguos usan su propia configuración de permisos."
+        "extraArgs": "Argumentos CLI adicionales"
       }
     },
     "ssh": {
@@ -20359,7 +20357,6 @@
             "569bce8eb1": "Crear",
             "bf648471c5": "Creando…",
             "appearanceMatchTopo": "Coincidir con Topo",
-            "56f94f4ffa": "Desde archivo…",
             "c5f0e4d3b2a1_one": "Se importó {{value0}} cookie de {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_many": "Se importaron {{value0}} cookies de {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_other": "Se importaron {{value0}} cookies de {{value1}} ({{value2}}).",
@@ -27246,13 +27243,6 @@
         "label": "Navegadores en este dispositivo",
         "destination": "Importa al navegador de {{host}}.",
         "hostAgents": "Los agentes en {{host}} pueden usar estos inicios de sesión, pero no pueden leer las cookies."
-      },
-      "picker": {
-        "menuItem": "Importar cookies…",
-        "search": "Buscar perfiles",
-        "lastUsed": "Usado por última vez",
-        "noMatches": "Sin coincidencias",
-        "googleNote": "No se importan sesiones de Google"
       }
     },
     "passwords": {

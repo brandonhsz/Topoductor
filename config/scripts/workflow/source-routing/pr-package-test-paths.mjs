@@ -297,7 +297,7 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   'src/main/runtime/rpc/server/pairing/',
   'src/main/ipc/ssh/ssh-passphrase',
   'src/main/ssh/remote-exec/ssh-remote-powershell',
-  'src/main/ssh/connection/ssh-connection-system-transport',
+  'src/main/ssh/connection/system-ssh-session',
   'src/main/ssh/system-transport/file-transfer/system-ssh-sftp-',
   'src/main/ssh/system-transport/forwarding/system-ssh-loopback-route-admission',
   'src/main/ssh/system-transport/system-ssh-args',

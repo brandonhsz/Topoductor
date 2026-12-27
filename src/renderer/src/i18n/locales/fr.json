@@ -315,13 +315,6 @@
         "label": "Navigateurs sur cet appareil",
         "destination": "Importe dans le navigateur de {{host}}.",
         "hostAgents": "Les agents sur {{host}} peuvent utiliser ces connexions, mais ne peuvent pas lire les cookies."
-      },
-      "picker": {
-        "menuItem": "Importer des cookies…",
-        "search": "Rechercher des profils",
-        "lastUsed": "Dernière utilisation",
-        "noMatches": "Aucun résultat",
-        "googleNote": "Connexions Google non importées"
       }
     },
     "passwords": {
@@ -1418,9 +1411,7 @@
         "chatsOnly": "S'applique uniquement aux chats",
         "terminalsOnly": "S'applique uniquement aux terminaux",
         "launchOptions": "Modèle et autorisations",
-        "savedModel": "Modèle des Réglages : {{value0}}",
-        "extraArgs": "Arguments CLI supplémentaires",
-        "savedLaunchOptions": "Options enregistrées : {{value0}}. Les anciens serveurs utilisent leurs propres réglages d’autorisations."
+        "extraArgs": "Arguments CLI supplémentaires"
       }
     },
     "ssh": {
@@ -20736,7 +20727,6 @@
             "569bce8eb1": "Créer",
             "bf648471c5": "Création…",
             "appearanceMatchTopo": "Comme Topo",
-            "56f94f4ffa": "Depuis un fichier…",
             "c5f0e4d3b2a1_one": "{{value0}} cookie importé depuis {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_many": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",
             "c5f0e4d3b2a1_other": "{{value0}} cookies importés depuis {{value1}} ({{value2}}).",

@@ -766,13 +766,6 @@
         "label": "Browsers on this device",
         "destination": "Imports into the browser for {{host}}.",
         "hostAgents": "Agents on {{host}} can use these sign-ins, but can’t read the cookies."
-      },
-      "picker": {
-        "menuItem": "Import Cookies…",
-        "search": "Search profiles",
-        "lastUsed": "Last used",
-        "noMatches": "No matches",
-        "googleNote": "Google logins aren’t imported"
       }
     },
     "passwords": {
@@ -1906,9 +1899,7 @@
         "chatsOnly": "Applies to chats only",
         "terminalsOnly": "Applies to terminals only",
         "launchOptions": "Model and permissions",
-        "savedModel": "Model from Settings: {{value0}}",
-        "extraArgs": "Extra CLI arguments",
-        "savedLaunchOptions": "Saved options: {{value0}}. Older servers use their own permission settings."
+        "extraArgs": "Extra CLI arguments"
       },
       "actionLabel": {
         "branchName": "Branch name",
@@ -21728,7 +21719,6 @@
             "appearanceDark": "Dark",
             "fitWidth": "Fit to Width",
             "zoomPercent": "Zoom {{value0}}%",
-            "56f94f4ffa": "From File…",
             "appearanceMatchTopo": "Match Topo"
           },
           "GrabConfirmationSheet": {
@@ -23438,13 +23428,6 @@
       "NativeChatResumeToast": {
         "resuming_one": "Resuming {{count}} agent…",
         "resuming_other": "Resuming {{count}} agents…",
-        "stoppedOn_one": "{{count}} agent stopped on {{machine}}.",
-        "stoppedOn_other": "{{count}} agents stopped on {{machine}}.",
-        "stoppedUpdate_one": "{{count}} agent stopped when Topo updated.",
-        "stoppedUpdate_other": "{{count}} agents stopped when Topo updated.",
-        "stoppedRestart_one": "{{count}} agent stopped when Topo closed.",
-        "stoppedRestart_other": "{{count}} agents stopped when Topo closed.",
-        "promptsNotResent": "Resuming won’t send your prompts again.",
         "resume": "Resume",
         "close": "Close",
         "listLabel": "Agents",
@@ -23457,16 +23440,6 @@
         "resumedOne": "Resumed {{name}}",
         "needYou_one": "{{count}} needs you",
         "needYou_other": "{{count}} need you",
-        "resumedCount_one": "Resumed {{count}}",
-        "resumedCount_other": "Resumed {{count}}",
-        "groupNeedsYou_one": "Needs you · {{count}}",
-        "groupNeedsYou_other": "Need you · {{count}}",
-        "groupResuming_one": "Resuming · {{count}}",
-        "groupResuming_other": "Resuming · {{count}}",
-        "groupStopped_one": "Stopped · {{count}}",
-        "groupStopped_other": "Stopped · {{count}}",
-        "didntResumeOn_one": "{{count}} agent didn’t resume on {{machine}}.",
-        "didntResumeOn_other": "{{count}} agents didn’t resume on {{machine}}.",
         "stopped_one": "{{count}} agent stopped",
         "stopped_other": "{{count}} agents stopped",
         "agentsResumed_one": "{{count}} agent resumed",

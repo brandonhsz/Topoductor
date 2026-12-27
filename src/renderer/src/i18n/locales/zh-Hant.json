@@ -728,13 +728,6 @@
         "label": "此裝置上的瀏覽器",
         "destination": "匯入到 {{host}} 的瀏覽器。",
         "hostAgents": "{{host}} 上的代理程式可以使用這些登入狀態，但無法讀取 Cookie。"
-      },
-      "picker": {
-        "menuItem": "匯入 Cookie…",
-        "search": "搜尋設定檔",
-        "lastUsed": "上次使用",
-        "noMatches": "沒有相符項目",
-        "googleNote": "Google 登入資訊未匯入"
       }
     },
     "passwords": {
@@ -1883,9 +1876,7 @@
         "chatsOnly": "僅適用於聊天",
         "terminalsOnly": "僅適用於終端機",
         "launchOptions": "模型與權限",
-        "savedModel": "「設定」中的模型：{{value0}}",
-        "extraArgs": "額外的 CLI 參數",
-        "savedLaunchOptions": "已儲存的選項：{{value0}}。舊版伺服器使用自身的權限設定。"
+        "extraArgs": "額外的 CLI 參數"
       },
       "actionLabel": {
         "branchName": "分支名稱",
@@ -21158,7 +21149,6 @@
             "appearanceDark": "深色",
             "fitWidth": "符合寬度",
             "zoomPercent": "縮放 {{value0}}%",
-            "56f94f4ffa": "從檔案…",
             "appearanceMatchTopo": "與 Topo 一致"
           },
           "GrabConfirmationSheet": {

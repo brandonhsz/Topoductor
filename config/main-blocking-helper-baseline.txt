@@ -18,10 +18,9 @@
 2 src/main/agent-hooks/installation/configuration/crash-nul-filled-hook-config-backup.ts # one-shot hook install/status read; the .bak is read only when a crash NUL-filled the hook config (#53927)
 3 src/main/agent-hooks/installation/configuration/hooks-json-read.ts # readCrashNulFilledHookConfigBackup: the .bak is read only when a crash NUL-filled the hook config (#53927)
 8 src/main/agent-hooks/installation/configuration/hooks-json-write.ts # renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
-1 src/main/agent-hooks/installation/topo-root-trace.ts # one-shot at process entry, consent builds only: must read Topo's folders before this process writes into them
 4 src/main/agent-hooks/installation/scripts/locked-executable-rename.ts # renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 2)
 6 src/main/agent-hooks/installation/scripts/managed-hook-script-write.ts
-2 src/main/agent-hooks/installation/topo-root-trace.ts # one-shot at process entry, consent builds only: must read Topo's folders before this process writes into them
+1 src/main/agent-hooks/installation/topo-root-trace.ts # one-shot at process entry, consent builds only: must read Topo's folders before this process writes into them
 2 src/main/agent-hooks/observations/windows-hook-root-evidence.ts # one-shot: shared table loader reads the relay addon once (cached); identity snapshots themselves are asynchronous
 4 src/main/agent-hooks/server/exits/windows-hook-agent-process.ts # one-shot: both Windows helpers reach the addon file read once on first load (cached); afterwards each call reads a flag or opens one process (microseconds)
 1 src/main/agent-hooks/server/transport/hook-server-runtime-env.ts
@@ -102,6 +101,7 @@
 5 src/main/bots/bot-tool-details.ts # +1 botToolDetailsOf: readBotToolDetails split so the host MCP list masks one id-keyed read; +2 withSavedBotToolHeaders moved from bot-tool-credentials.ts (its row went 16 to 14), read per edit
 6 src/main/bots/bot-tools-host.ts # +1 botOwnTools and botToolCredentialsReader: one credential store read per tools list and check instead of one per row
 1 src/main/bots/bot-turn-ended.ts
+2 src/main/bots/bot-turn-gate.ts # loadSavedHolds runs once per process, before any shared bot can run
 2 src/main/bots/chat-tree/bot-chat-tree-host.ts
 1 src/main/bots/chats/bot-chat-close-request.ts
 4 src/main/bots/chats/bot-chat-replacement.ts
@@ -119,7 +119,6 @@
 13 src/main/bots/requests/bot-replaced-home-requests.ts
 2 src/main/bots/runs/bot-side-chat-active-runs.ts
 13 src/main/bots/runs/bot-side-chat-handover.ts
-2 src/main/bots/bot-turn-gate.ts # loadSavedHolds runs once per process, before any shared bot can run
 1 src/main/bots/shared-with-me/shared-bot-host-store.ts # per pairing or held-message change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/bots/sharing/bot-package-apply.ts
 1 src/main/bots/sharing/bot-share-client.ts
@@ -144,9 +143,9 @@
 4 src/main/bots/tools/bot-tools-removal.ts
 4 src/main/bots/tools/bot-tools-sign-in.ts
 1 src/main/bots/tools/bot-tools-snapshot.ts # moved from bot-tools-file.ts with the snapshot read of the credential store
+1 src/main/bots/turn-gated-bot-controller.ts # botsWithTurnHolds reads the saved shared-bot list once per process
 1 src/main/bots/turns/bot-turn-for.ts
 1 src/main/bots/work/bot-work-runtime.ts
-1 src/main/bots/turn-gated-bot-controller.ts # botsWithTurnHolds reads the saved shared-bot list once per process
 4 src/main/browser-passwords/browser-password-chromium-import.ts
 3 src/main/browser-passwords/browser-password-store.ts
 1 src/main/browser-passwords/browser-password-vault-file.ts
@@ -798,100 +797,6 @@
 1 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task-entry.ts
 4 src/main/opencode/text-tasks/wsl/opencode-wsl-text-task.ts
 2 src/main/opencode/transcripts/opencode-transcript-import.ts
-7 src/main/topo-profiles/catalog/other-profile-workspace-catalog.ts
-2 src/main/topo-profiles/catalog/profile-project-presence.ts
-3 src/main/topo-profiles/cloud-auth/account-deletion-service.ts # click-time account deletion reads the profile index once
-11 src/main/topo-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts
-1 src/main/topo-profiles/cloud-auth/profile-cloud-auth-status.ts
-3 src/main/topo-profiles/cloud-auth/profile-cloud-capability-refresh.ts
-3 src/main/topo-profiles/cloud-auth/profile-cloud-code-sign-in.ts
-11 src/main/topo-profiles/cloud-auth/profile-cloud-dev-service.ts
-19 src/main/topo-profiles/cloud-auth/profile-cloud-index.ts
-26 src/main/topo-profiles/cloud-auth/profile-cloud-service.ts
-1 src/main/topo-profiles/cloud-console/cloud-console-link.ts # click-time console link reads the profile index once
-2 src/main/topo-profiles/cloud-org/profile-cloud-org-selection.ts
-9 src/main/topo-profiles/cloud-session/profile-cloud-session-commit.ts
-21 src/main/topo-profiles/cloud-session/profile-cloud-session-owner.ts
-6 src/main/topo-profiles/cloud-session/profile-cloud-session-refresh.ts
-6 src/main/topo-profiles/cloud-session/profile-cloud-session-store.ts
-10 src/main/topo-profiles/topo-account-service.ts # +1 openConsole, +2 accountDeletionPreview/Start: click-time actions read the profile index once
-1 src/main/topo-profiles/profile-account-user-id.ts
-21 src/main/topo-profiles/profile-index-store.ts # writeRollingFileBackup replaces copyFileSync (main-sync-fs 12 -> 11)
-1 src/main/topo-profiles/profile-storage-paths.ts
-6 src/main/topo-profiles/project-transfer/profile-active-transfer.ts
-2 src/main/topo-profiles/project-transfer/profile-project-domain-move-intent.ts
-10 src/main/topo-profiles/project-transfer/profile-project-domain-state.ts
-13 src/main/topo-profiles/project-transfer/profile-project-move-intent.ts
-2 src/main/topo-profiles/project-transfer/profile-project-move-record.ts
-14 src/main/topo-profiles/project-transfer/profile-project-state-file.ts
-2 src/main/topo-profiles/project-transfer/profile-project-transfer-migration.ts
-13 src/main/topo-profiles/project-transfer/profile-project-transfer.ts
-2 src/main/topo-profiles/storage/new-profile-state.ts
-3 src/main/topo-profiles/storage/profile-legacy-state-import.ts
-3 src/main/topod/account-launch/topod-account-services.ts
-2 src/main/topod/account-launch/topod-codex-account-homes.ts
-4 src/main/topod/account-launch/topod-host-account-launch-env-store.ts
-2 src/main/topod/account-launch/topod-wsl-host-claude-profile-refresh.ts
-3 src/main/topod/artifact-slots/topod-artifact-cache-retention.ts
-1 src/main/topod/artifact-slots/topod-artifact-identity.ts
-1 src/main/topod/artifact-slots/topod-artifact-materializer.ts
-3 src/main/topod/artifact-slots/topod-daemon-slot-pins.ts
-3 src/main/topod/browser-providers/topod-browser-provider.ts
-1 src/main/topod/browser-providers/topod-browser-startup.ts
-7 src/main/topod/credentials/topod-plaintext-credential-migration.ts
-7 src/main/topod/credentials/topod-secret-key-record.ts
-13 src/main/topod/credentials/topod-secret-key-resolution.ts # one-shot topod startup: adopts the pre-machine-id key record once
-2 src/main/topod/credentials/topod-secret-store-startup.ts
-3 src/main/topod/credentials/topod-secret-store.ts
-3 src/main/topod/daemon/topod-daemon-supervision.ts
-7 src/main/topod/diagnostics/topod-health.ts
-1 src/main/topod/diagnostics/topod-observability.ts
-2 src/main/topod/host-lifecycle/idle-exit/topod-idle-stop-record.ts
-9 src/main/topod/host-lifecycle/idle-exit/topod-managed-idle-exit-host.ts
-8 src/main/topod/host-lifecycle/managed-stop/topod-completed-stop-receipt.ts
-1 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-admission.ts
-3 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-cancellation.ts
-8 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-command.ts
-14 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-completion.ts
-3 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-decision.ts
-4 src/main/topod/host-lifecycle/managed-stop/topod-managed-stop-request.ts
-3 src/main/topod/host-lifecycle/managed-stop/topod-stop-request-listener.ts
-4 src/main/topod/host-lifecycle/topod-lifecycle.ts
-3 src/main/topod/host-runtime/topod-entry.ts
-5 src/main/topod/host-runtime/topod-host-adapters.ts
-2 src/main/topod/host-runtime/topod-runtime-rpc.ts
-2 src/main/topod/host-runtime/topod-session-scanner-idle.ts
-1 src/main/topod/host-runtime/topod-speech-services.ts
-2 src/main/topod/host-runtime/topod-wsl-host-login-environment.ts
-1 src/main/topod/instance-lock/topod-data-root-privacy.ts
-2 src/main/topod/instance-lock/topod-instance-lock-hold.ts # journal legacy retirement: <=2 reads of the small (64 KiB-capped) profile lock file per attempt; attempts back off 1m->1h and stop once retired or refused
-14 src/main/topod/instance-lock/topod-instance-lock-reclaim.ts
-1 src/main/topod/instance-lock/topod-instance-lock-record.ts
-24 src/main/topod/instance-lock/topod-instance-lock.ts # one-shot topod start: lock acquisition is synchronous by design; +4 for the ended-PID-namespace reclaim (WSL distro restarted by wsl --terminate)
-1 src/main/topod/instance-lock/topod-lock-clone-machine.ts
-8 src/main/topod/instance-lock/topod-lock-ended-pid-namespace.ts # one-shot topod start and the stale-lock reclaim tool: WSL checks and the /proc namespace view, only for a same-boot lock from another PID namespace; status reads place processes whose ns link is unreadable (systemd --user)
-2 src/main/topod/instance-lock/topod-lock-holder-locality.ts
-7 src/main/topod/instance-lock/topod-process-start-time.ts
-13 src/main/topod/instance-lock/topod-stale-lock-reclaim.ts # one-shot CLI reclaim tool: +1 for the ended-PID-namespace verdict a normal WSL host start would reach
-1 src/main/topod/instance-lock/topod-wsl-holder-release.ts
-2 src/main/topod/launcher.ts
-10 src/main/topod/main.ts # +1 one-shot: `--topod-native-preflight` prints one report and exits; the same node-pty check ran before behind a dynamic import this ratchet could not see
-1 src/main/topod/migration/topod-migration-destination-capabilities.ts
-3 src/main/topod/migration/topod-migration-wsl-destination.ts
-2 src/main/topod/native-runtime/node-pty-prebuilt-slot.ts
-2 src/main/topod/native-runtime/node-pty-precondition.ts
-3 src/main/topod/native-runtime/topod-native-preflight.ts # +1 one-shot: evaluateTopodNativePreflightReport is the `--topod-native-preflight` probe process's node-pty fallback, moved here from main.ts
-9 src/main/topod/native-runtime/topod-runtime-native-preflight.ts
-2 src/main/topod/profile-state/topod-host-identity-reset.ts
-3 src/main/topod/profile-state/topod-profile-state-startup.ts
-6 src/main/topod/runtime-launch/topod-bundled-runtime.ts
-10 src/main/topod/runtime-launch/topod-profile-preflight.ts # disposable preflight child only: a staging preflight records the startup qualification around its full check
-2 src/main/topod/runtime-launch/topod-startup-qualification.ts # disposable preflight child only: the key is taken before and after the full check
-3 src/main/topod/runtime-launch/windows-breakaway-launcher.ts
-6 src/main/topod/serve-startup/topod-cli-launcher.ts
-3 src/main/topod/serve-startup/topod-command-startup.ts
-2 src/main/topod/serve-startup/topod-ws-port-policy.ts
-3 src/main/topod/updates/topod-remote-updater-staging.ts # user-started update staging and its collector only, never startup or a poll: charged for installTopodBundle (held-fence token file) and the per-generation daemon probes, and the activation lock around the Bun pair record
 1 src/main/persistence/atomic-snapshot-writer.ts # quit-time writeSync: renameFileWithWindowsRetry replaces bare renameSync (main-sync-fs 6 -> 5)
 8 src/main/persistence/importing-orca-user-data/orca-database-snapshot.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 5 src/main/persistence/importing-orca-user-data/orca-user-data-import.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
@@ -1086,9 +991,9 @@
 1 src/main/runtime/client/settings/runtime-client-settings-hook-reconcile.ts # existing isWslHostTopodProcess check moved here from runtime-client-settings.ts
 1 src/main/runtime/client/settings/runtime-client-settings.ts
 3 src/main/runtime/construction/desktop-workspace-services.ts
+1 src/main/runtime/construction/runtime-agent-projections.ts
 1 src/main/runtime/construction/topo-runtime-agent-transitions.ts
 1 src/main/runtime/construction/topo-runtime-terminal-worker-restart-resume.ts
-1 src/main/runtime/construction/runtime-agent-projections.ts
 1 src/main/runtime/files/paths/runtime-kitty-file-reader.ts
 1 src/main/runtime/files/staged-file-saves.ts
 16 src/main/runtime/host-instance-identity.ts
@@ -1101,8 +1006,6 @@
 2 src/main/runtime/mobile-cloud-relay/pairing/relay-revoke-outbox.ts
 4 src/main/runtime/mobile-cloud-relay/region-selection/relay-region-preference.ts
 1 src/main/runtime/mobile-cloud-relay/relay-artifact-store-token.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
-2 src/main/runtime/topo-runtime-bots.ts
-4 src/main/runtime/topo-runtime.ts
 1 src/main/runtime/orchestration/addressing/orchestration-fleet-agent-status-snapshot.ts
 4 src/main/runtime/orchestration/addressing/orchestration-party-location.ts
 1 src/main/runtime/orchestration/coordinator/coordinator.ts
@@ -1340,11 +1243,6 @@
 1 src/main/runtime/orchestration/workers/launch/worker-runtime.ts
 1 src/main/runtime/orchestration/workers/launch/worker-start-card.ts
 2 src/main/runtime/orchestration/workers/lifecycle/context-only-dispatch-release.ts
-1 src/main/runtime/orchestration/workers/turn-stops/worker-presence-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
-1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-failure-settlement.ts # one savepoint per worker turn that ended on an unrecoverable provider failure, around orchestration DB writes that were already synchronous, so the settlement and its mail commit together
-1 src/main/runtime/orchestration/workers/turn-stops/worker-turn-stop-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
-1 src/main/runtime/push/account-web-push-cloud.ts # connectorAccountCloudCall token mint, same profile-index existsSync as connector-cloud
-1 src/main/runtime/push/account-web-push-registrations.ts # writeSecureFileAsync renames synchronously only on Windows; written only when account browsers change
 1 src/main/runtime/orchestration/workers/lifecycle/external-worker-terminal-exit.ts
 2 src/main/runtime/orchestration/workers/lifecycle/lifecycle-reconciliation.ts
 2 src/main/runtime/orchestration/workers/lifecycle/worker-created-terminal-owner.ts
@@ -1378,6 +1276,8 @@
 6 src/main/runtime/orchestration/workers/turn-stops/worker-turn-failure-settlement.ts # one savepoint per worker turn that ended on an unrecoverable provider failure, around orchestration DB writes that were already synchronous, so the settlement and its mail commit together
 3 src/main/runtime/orchestration/workers/turn-stops/worker-turn-stop-report.ts # one savepoint per real worker presence change, around orchestration DB writes that were already synchronous, so the report and its record commit together
 4 src/main/runtime/orchestration/workers/turn-stops/worker-working-observation.ts
+1 src/main/runtime/push/account-web-push-cloud.ts # connectorAccountCloudCall token mint, same profile-index existsSync as connector-cloud
+1 src/main/runtime/push/account-web-push-registrations.ts # writeSecureFileAsync renames synchronously only on Windows; written only when account browsers change
 2 src/main/runtime/push/push-unregister-outbox.ts
 2 src/main/runtime/repositories/runtime-nested-repo-import.ts
 1 src/main/runtime/repositories/runtime-project-host-setup-controller.ts
@@ -1398,9 +1298,9 @@
 1 src/main/runtime/rpc/methods/bots-request-outcome.ts
 1 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
 5 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
+2 src/main/runtime/rpc/methods/bots-update.ts
 1 src/main/runtime/rpc/methods/bots-usage.ts # fork: the chat-tree host reads paired-server asks from SQLite
 1 src/main/runtime/rpc/methods/bots-versions.ts # restoring a tools version writes through the bot tools file and its synchronous credential store, once per press, as bots-tools.ts does; each turn's save reads the file as text instead
-2 src/main/runtime/rpc/methods/bots-update.ts
 3 src/main/runtime/rpc/methods/bots.ts
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
 15 src/main/runtime/rpc/methods/computer/computer.ts
@@ -1413,15 +1313,6 @@
 2 src/main/runtime/rpc/methods/mcp-servers-send.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 1 src/main/runtime/rpc/methods/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 2 src/main/runtime/rpc/methods/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
-1 src/main/runtime/rpc/methods/orchestration/messaging/bot-request-outcome.ts # one savepoint per dropped question, around orchestration DB writes that were already synchronous, so the read and its take commit together
-2 src/main/runtime/rpc/methods/orchestration/messaging/bot-request-sender-notice.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
-1 src/main/runtime/rpc/methods/orchestration/messaging/check-mail-reconciliation.ts
-1 src/main/runtime/rpc/methods/orchestration/messaging/peer-mail-reply.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
-1 src/main/runtime/rpc/methods/orchestration/messaging/reply-method.ts # one savepoint around orchestration DB writes that were already synchronous, so an answer or notice and its mail commit together
-1 src/main/runtime/rpc/methods/orchestration/runs/runs.ts
-1 src/main/runtime/rpc/methods/terminal/session-terminal-scrollback.ts
-1 src/main/runtime/rpc/methods/topod/topod-migration.ts
-1 src/main/runtime/rpc/methods/topod/topod-migration.ts
 4 src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts
 4 src/main/runtime/rpc/methods/orchestration/access/peer-run-access.ts
 7 src/main/runtime/rpc/methods/orchestration/caller-show.ts
@@ -1519,9 +1410,11 @@
 1 src/main/runtime/rpc/methods/structured-sessions/conversation/structured-agent-session-delete-method.ts
 1 src/main/runtime/rpc/methods/terminal/session-terminal-scrollback.ts
 3 src/main/runtime/rpc/methods/terminal/terminal-lifecycle-methods.ts
+1 src/main/runtime/rpc/methods/topod/topod-migration.ts
 5 src/main/runtime/rpc/server/network-source-policy-store.ts
 3 src/main/runtime/rpc/server/pairing/bot-share-device-store.ts # startup load hardens and sets aside a corrupt file once; per share change writeSecureFileAsync keeps only its renameSync
 2 src/main/runtime/rpc/server/pairing/device-approval-policy-store.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
+2 src/main/runtime/rpc/server/pairing/device-approvals.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 12 src/main/runtime/rpc/server/pairing/device-registry-disk-merge.ts # writeAsync calls writeSecureFileAsync (sync guarded renameSync only; staging/fsync moved off-thread)
 2 src/main/runtime/rpc/server/pairing/device-registry-file-read.ts
 1 src/main/runtime/rpc/server/pairing/device-registry.ts # Topo device-approval policy read predates this upstream ratchet (re-sync grandfather)
@@ -1532,7 +1425,6 @@
 3 src/main/runtime/rpc/server/runtime-metadata.ts
 4 src/main/runtime/rpc/server/runtime-rpc-lifecycle.ts
 1 src/main/runtime/rpc/server/runtime-rpc-parts.ts # moved from runtime-rpc-share-dispatch.ts
-2 src/main/runtime/rpc/server/pairing/device-approvals.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 1 src/main/runtime/rpc/server/serve-network-source-policy.ts
 5 src/main/runtime/rpc/server/websocket-listener.ts # moved from runtime-rpc-lifecycle.ts and runtime-rpc-network-exposure.ts
 1 src/main/runtime/rpc/transports/websocket/static-web-client-handler.ts
@@ -1559,8 +1451,9 @@
 1 src/main/runtime/terminal/lifecycle/terminal-worker-model-wait.ts
 1 src/main/runtime/terminal/output/tail/terminal-history-last-output.ts
 2 src/main/runtime/terminal/output/terminal-kitty-file-read.ts
-2 src/main/runtime/topo-runtime-bots.ts
 1 src/main/runtime/terminal/output/terminal-orchestration-authority.ts
+2 src/main/runtime/topo-runtime-bots.ts
+4 src/main/runtime/topo-runtime.ts
 1 src/main/runtime/workspaces/catalog/repo-worktree-scans.ts
 1 src/main/runtime/workspaces/lineage/runtime-bot-worktree-lineage-controller.ts
 1 src/main/runtime/workspaces/process-listing/workspace-process-listing.ts
@@ -1771,7 +1664,7 @@
 3 src/main/topod/migration/topod-migration-wsl-destination.ts
 2 src/main/topod/native-runtime/node-pty-prebuilt-slot.ts
 2 src/main/topod/native-runtime/node-pty-precondition.ts
-4 src/main/topod/native-runtime/topod-native-preflight.ts # +1 one-shot: evaluateTopodNativePreflightReport is the `--topod-native-preflight` probe process's node-pty fallback, moved here from main.ts
+3 src/main/topod/native-runtime/topod-native-preflight.ts # +1 one-shot: evaluateTopodNativePreflightReport is the `--topod-native-preflight` probe process's node-pty fallback, moved here from main.ts
 9 src/main/topod/native-runtime/topod-runtime-native-preflight.ts
 2 src/main/topod/profile-state/topod-host-identity-reset.ts
 3 src/main/topod/profile-state/topod-profile-state-startup.ts

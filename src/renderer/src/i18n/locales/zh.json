@@ -764,9 +764,7 @@
         "terminalsOnly": "仅适用于终端",
         "launchOptions": "模型和权限",
         "effort": "推理强度",
-        "savedModel": "设置中的模型：{{value0}}",
-        "extraArgs": "额外 CLI 参数",
-        "savedLaunchOptions": "已保存的选项：{{value0}}。旧版服务器使用其自身的权限设置"
+        "extraArgs": "额外 CLI 参数"
       }
     },
     "ssh": {
@@ -19823,7 +19821,6 @@
             "appearanceDark": "深色",
             "fitWidth": "适应宽度",
             "zoomPercent": "缩放 {{value0}}%",
-            "56f94f4ffa": "从文件...",
             "appearanceMatchTopo": "与 Topo 一致"
           },
           "GrabConfirmationSheet": {
@@ -21512,16 +21509,7 @@
         "resumedOne": "已恢复 {{name}}",
         "needYou_other": "{{count}} 个需要你",
         "resuming_one": "正在恢复 {{count}} 个智能体…",
-        "stoppedOn_one": "{{count}} 个智能体已在 {{machine}} 上停止。",
-        "stoppedUpdate_one": "Topo 更新时有 {{count}} 个智能体已停止。",
-        "stoppedRestart_one": "Topo 关闭时有 {{count}} 个智能体已停止。",
         "needYou_one": "{{count}} 个需要你",
-        "resumedCount_one": "已恢复 {{count}} 个",
-        "groupNeedsYou_one": "需要你处理 · {{count}}",
-        "groupResuming_one": "正在恢复 · {{count}}",
-        "groupStopped_one": "已停止 · {{count}}",
-        "didntResumeOn_one": "{{machine}} 上有 {{count}} 个智能体未能恢复。",
-        "didntResumeOn_other": "{{machine}} 上有 {{count}} 个智能体未能恢复。",
         "stopped_other": "{{count}} 个智能体已停止",
         "stopped_one": "{{count}} 个智能体已停止",
         "agentsResumed_other": "已恢复 {{count}} 个智能体",
@@ -26273,13 +26261,6 @@
         "label": "此设备上的浏览器",
         "destination": "导入到 {{host}} 的浏览器",
         "hostAgents": "{{host}} 上的智能体可以使用这些登录状态，但无法读取 Cookie"
-      },
-      "picker": {
-        "menuItem": "导入 Cookie…",
-        "search": "搜索配置文件",
-        "lastUsed": "上次使用",
-        "noMatches": "无匹配项",
-        "googleNote": "Google 登录信息未导入"
       }
     },
     "googleCookieClear": {
