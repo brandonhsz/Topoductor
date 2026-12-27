@@ -1,4 +1,5 @@
 import { BotNoFolderZone } from './BotNoFolderZone'
+import { botRefKey } from '@/lib/bot-hosts'
 import { BotSidebarFilterHint } from './BotSidebarFilterHint'
 import { useBotSidebarRename } from './use-bot-sidebar-rename'
 import { BotFolderRow, BotPinnedHeader } from './BotFolderRow'
@@ -19,7 +20,7 @@ import type { SidebarBotsSectionProps } from './SidebarBotsSection'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { selectSidebarCycleOrigin } from '@/components/sidebar/worktree-list/navigation/sidebar-keyboard-cycle-state'
 import { botGroupMemberBots } from '../../../../shared/bots/bot-group-roster'
-import { lazyWithPreload } from '@/app-shell/startup/lazy-with-retry'
+import { BotEntry, BotEntryWithFallback } from './lazy-bot-sidebar-entry'
 import { BotSidebarDragFrame, BotSidebarDragContext } from './BotSidebarDragFrame'
 import { BotGroupRow } from './BotGroupRow'
 import { SharedBotRequestRows } from './sharing/SharedBotRequestRows'
@@ -27,7 +28,6 @@ import { useSharedBotRequests } from '@/runtime/hosts/shared-bot-hosts/shared-bo
 import { useBotGroupDelete } from './use-bot-group-delete'
 import { findBotGroupRoom, type BotGroup } from '../../../../shared/bots/bot-group'
 import { BotSidebarSectionHeader } from './BotSidebarSectionHeader'
-
 import { LazyBotGroupMembersDialog, LazyBotCreationDialog } from './create/lazy-bot-dialogs'
 import { summarizeBotPreview } from '../../../../shared/bots/bot-collapsed-preview'
 import { BotSidebarSearchHost } from './BotSidebarSearch'
@@ -50,13 +50,6 @@ import {
 } from './bot-window-scope'
 import { appStoreActions } from '@/store/actions'
 import * as cycle from './bots-keyboard-cycle-publication'
-
-const BotEntry = lazyWithPreload(
-  () => import('./BotSidebarEntry').then((module) => ({ default: module.BotSidebarEntry })),
-  { reloadKey: 'bot-sidebar-entry' }
-)
-
-const BotEntryWithFallback = React.memo(BotEntry.WithFallback)
 
 const cycleOriginFields = ['activeView', 'activeWorkspaceKey', 'activeWorktreeId'] as const
 
@@ -356,6 +349,7 @@ export function SidebarBotsSectionContent({
                         }
                         const props = {
                           bot: entry.bot,
+                          asks: list.permissions.get(botRefKey(entry.bot))?.length ?? 0,
                           home: entry.home,
                           rowRef,
                           isActive: isActiveHome(entry.bot, entry.home.id),

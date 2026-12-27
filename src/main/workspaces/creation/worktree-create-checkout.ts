@@ -10,7 +10,7 @@ import type {
   VerifiedWorktreeBase
 } from '../../git/worktrees/worktree-operation-options'
 import { resolveCreatedWorktree } from '../../ipc/worktrees/creation/created-worktree-reconciliation'
-import { runTopoWorktreeMutation } from '../../ipc/worktrees/listing/topo-worktree-mutation-echo'
+import { runTopoWorktreeMutation } from '../catalog/topo-worktree-mutation-echo'
 import type { RemoteTrackingBase } from '../../runtime/repositories/runtime-remote-fetch-controller'
 import type { Repo } from '../../../shared/repository/repo-types'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'

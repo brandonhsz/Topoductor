@@ -20,7 +20,10 @@ import {
   collectTopodMigrationSourceDormantState,
   type TopodMigrationSourceDormantInspection
 } from '../dormancy/topod-source-dormant-state'
-import { readTopodMigrationSourceScrollbackChunk } from '../scrollback/topod-source-scrollback-state'
+import {
+  type TopodMigrationScrollbackReading,
+  readTopodMigrationSourceScrollbackChunk
+} from '../scrollback/topod-source-scrollback-state'
 import {
   createTopodMigrationDeltaView,
   type TopodMigrationDeltaView
@@ -68,7 +71,7 @@ export class TopodSourceExportPersistence {
     source: TopodMigrationManifestSource,
     catalog: TopodMigrationCatalogPayload,
     destinationEnvironmentId?: string,
-    daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean,
+    scrollback?: TopodMigrationScrollbackReading,
     /** Reads this view of the saved state instead; it must leave the state it is given as it was.
      *  Conflicts in `unfolded` still refuse, since a view that joins rows can hide them. */
     viewOf: (state: PersistedState) => { state: PersistedState; unfolded: PersistedState } = (
@@ -83,7 +86,7 @@ export class TopodSourceExportPersistence {
       catalog,
       runtime.terminalScrollbackSnapshotStorage,
       destinationEnvironmentId,
-      daemonHistoryLeaf
+      scrollback
     )
     if (view !== unfolded) {
       const saved = inspectTopodSourceWorktreeMetadata(

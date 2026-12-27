@@ -18,10 +18,19 @@ export function resolveAstGrepBinary() {
 }
 
 /** Runs `ast-grep scan` and returns its JSON matches; exit status 1 only means error findings. */
-export function scanAstGrep(root, { filter, paths = AST_GREP_SCAN_PATHS } = {}) {
+export function scanAstGrep(
+  root,
+  { filter, paths = AST_GREP_SCAN_PATHS, globs = [], threads } = {}
+) {
   const args = ['scan', '--config', AST_GREP_CONFIG, '--json=stream', '--color', 'never']
   if (filter) {
     args.push('--filter', filter)
+  }
+  for (const glob of globs) {
+    args.push('--globs', glob)
+  }
+  if (threads) {
+    args.push('--threads', String(threads))
   }
   // Batches keep each argv under the OS limit (E2BIG) for very large explicit path lists.
   return batchPaths(paths).flatMap((batch) => scanAstGrepBatch(root, args, batch))

@@ -14,7 +14,7 @@ import type { WorkspaceCreationHandle } from '../lifecycle/workspace-lifecycle-c
 import { workspaceLifecycleKey } from '../lifecycle/workspace-lifecycle-commands'
 import { getRepoExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import { withProjectWorktreeCreate } from '../../../workspaces/creation/worktree-create-in-flight'
-import { extendTopoWorktreeSettle } from '../../../ipc/worktrees/listing/topo-worktree-mutation-echo'
+import { extendTopoWorktreeSettle } from '../../../workspaces/catalog/topo-worktree-mutation-echo'
 import { createdWorktreeLifecycleIdentity } from '../lifecycle/worktree-lifecycle-event'
 
 import type { ManagedWorktreeCreationHost } from './managed-worktree-creation-host'

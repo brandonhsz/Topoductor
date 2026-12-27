@@ -5,7 +5,7 @@ import { isTuiAgentEnabled } from '../../../../shared/agent-launch/catalog/tui-a
 import { getClaudeAgentViewService } from '../../../claude/agent-view/agent-view-service'
 import { getClaudeHookPluginDir } from '../../../claude/hooks/claude-hook-plugin'
 import type { WslHookRelayManager } from '../../../agent-hooks/wsl-relay/wsl-hook-relay-manager'
-import type { BuildPtyHostEnvOptions } from './types'
+import type { BuildPtyHostEnvOptions } from '../../../pty/host-env/types'
 
 /** Drop an inherited Topo plugin path (named by `markerKey`) so a nested Topo's panes don't load another Topo's plugin. */
 export function stripInheritedClaudePluginDir(

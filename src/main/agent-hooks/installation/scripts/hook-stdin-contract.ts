@@ -1,4 +1,39 @@
+import { TOPO_SCRUB_SAFE_PANE_ENV } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+
 export type PosixHookEmptyPayloadPolicy = 'exit' | 'empty-object'
+
+/** Canonical Topo pane identity environment variable. */
+export const TOPO_PANE_ENV = 'TOPO_PANE_KEY' as const
+
+export type PaneGuardOptions = {
+  /** Also admit `TOPO_AGENT_PANE` for callers/hosts that restore the scrub-safe alias. */
+  acceptScrubSafeAlias?: boolean
+  /** Exact neutral stdout line emitted via shell builtins before exiting 0 outside Topo. */
+  fallbackStdout?: string
+}
+
+/** One-line POSIX early exit outside Topo: exits 0 before stdin reads when both canonical and alias pane vars are absent. */
+export function buildPosixPaneEarlyExitCommand(): string {
+  return `[ -n "\${${TOPO_PANE_ENV}-}\${${TOPO_SCRUB_SAFE_PANE_ENV}-}" ] || exit 0`
+}
+
+/** Windows `cmd.exe` condition checking pane identity without expanding values. */
+export function buildWindowsCmdPaneGuardCondition(
+  options: Pick<PaneGuardOptions, 'acceptScrubSafeAlias'> = {}
+): string {
+  return options.acceptScrubSafeAlias
+    ? `if not defined ${TOPO_PANE_ENV} if not defined ${TOPO_SCRUB_SAFE_PANE_ENV}`
+    : `if not defined ${TOPO_PANE_ENV}`
+}
+
+/** Windows `.cmd` early exit outside Topo, placed before endpoint load or stdin reads. */
+export function buildWindowsCmdPaneEarlyExitLine(options: PaneGuardOptions = {}): string {
+  const check = buildWindowsCmdPaneGuardCondition(options)
+  if (options.fallbackStdout === undefined) {
+    return `${check} exit /b 0`
+  }
+  return `${check} (echo ${options.fallbackStdout}& exit /b 0)`
+}
 
 // Use the default PATH to drain stdin on stripped-PATH/NixOS hosts and avoid repo-local cat.
 export const POSIX_HOOK_STDIN_READER = '{ command -p cat 2>/dev/null || cat; }'
@@ -112,14 +147,16 @@ export const POSIX_HOOK_BOUNDED_STDIN: PosixHookStdinReader = {
   prelude: []
 }
 
-// POSIX hooks must drain stdin before any no-op exit to prevent agent-side broken pipes.
+// Exit immediately outside Topo before any reader prelude or stdin read; in-pane callers still capture stdin.
 export function buildPosixHookPayloadCapture(
   emptyPayloadPolicy: PosixHookEmptyPayloadPolicy = 'exit',
-  stdinReader: PosixHookStdinReader = { reader: POSIX_HOOK_STDIN_READER, prelude: [] }
+  stdinReader: PosixHookStdinReader = { reader: POSIX_HOOK_STDIN_READER, prelude: [] },
+  options: { guardPane?: boolean } = {}
 ): string[] {
   const emptyPayloadLines =
     emptyPayloadPolicy === 'empty-object' ? ["  payload='{}'"] : ['  exit 0']
   return [
+    ...(options.guardPane === false ? [] : [buildPosixPaneEarlyExitCommand()]),
     ...stdinReader.prelude,
     `payload=$(${stdinReader.reader})`,
     'if [ -z "$payload" ]; then',
@@ -200,13 +237,15 @@ export const WINDOWS_HOOK_STDIN_DRAIN_COMMAND = `${WINDOWS_HOOK_STDIN_READER} >n
 export const WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND =
   'set "TOPO_AGENT_HOOK_CURL_CONFIG="\r\nif defined TOPO_AGENT_HOOK_ENDPOINT if exist "%TOPO_AGENT_HOOK_ENDPOINT%" call "%%TOPO_AGENT_HOOK_ENDPOINT%%" 2>nul'
 
-const WINDOWS_HOOK_ENVIRONMENT_VARS = [
-  'TOPO_AGENT_HOOK_PORT',
-  'TOPO_AGENT_HOOK_TOKEN',
-  'TOPO_PANE_KEY'
-] as const
+const WINDOWS_HOOK_COORDINATE_VARS = ['TOPO_AGENT_HOOK_PORT', 'TOPO_AGENT_HOOK_TOKEN'] as const
+const WINDOWS_HOOK_ENVIRONMENT_VARS = [...WINDOWS_HOOK_COORDINATE_VARS, TOPO_PANE_ENV] as const
 
-// Windows callers may leave stdin open outside Topo: guard first; POSIX must capture first to avoid EPIPE.
+/** Check listener coordinates after pane admission and endpoint refresh. */
+export function buildWindowsHookCoordinateGuardLines(): string[] {
+  return WINDOWS_HOOK_COORDINATE_VARS.map((name) => `if "%${name}%"=="" exit /b 0`)
+}
+
+// Combined guard kept for callers whose pane admission is not yet split before endpoint refresh.
 export function buildWindowsHookEnvironmentGuardLines(): string[] {
   return WINDOWS_HOOK_ENVIRONMENT_VARS.map((name) => `if "%${name}%"=="" exit /b 0`)
 }

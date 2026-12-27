@@ -210,6 +210,7 @@ export class ClaudeStructuredSessionAdapter implements StructuredAgentSessionAda
       timeoutMs: this.deps.requestTimeoutMs
     })
   backgroundTaskStops = controlActions.claudeBackgroundTaskStops(this.sessions)
+  awaitsSchedule = controlActions.claudeAwaitsScheduleOf(this.sessions)
   relayOpenWork = controlActions.claudeRelayOpenWorkOf(this.sessions)
   readCommands = (id: string) => claudeMcpSkills.claudeSessionCommands(this.sessions.get(id))
   refreshCommands = (id: string) => claudeMcpSkills.refreshClaudeMcpSkills(this.sessions.get(id))

@@ -9,7 +9,7 @@ import {
   type HostProcessEntryKind,
   withLiveHostProcessToken
 } from './host-process-token'
-import { stripInheritedTopoIdentityEnv } from './inherited-topo-identity-env'
+import { stripInheritedTopoIdentityEnv } from '../../../pty/host-env/inherited-topo-identity-env'
 
 export type { HostProcessBootstrap, HostProcessEntryKind }
 

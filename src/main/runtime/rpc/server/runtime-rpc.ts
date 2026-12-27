@@ -184,6 +184,10 @@ export class TopoRuntimeRpcServer extends RuntimeRpcAccountDevices implements Bo
     return this.teammateDevices.isOwnerDevice(deviceId)
   }
 
+  isPairingGone(deviceId: string): boolean {
+    return this.teammateDevices.isPairingGone(deviceId)
+  }
+
   teammateOfDevice(deviceId: string): { botId: string; accountId: string } | null {
     return this.teammateDevices.teammateOf(deviceId)
   }

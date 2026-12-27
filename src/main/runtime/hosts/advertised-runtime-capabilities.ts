@@ -1,6 +1,7 @@
 import { isWindowsProcessStartTimeAvailable } from '../../windows/windows-process-table'
 import * as host from '../host-runtime-capabilities'
 import {
+  BROWSER_FIND_IN_PAGE_RUNTIME_CAPABILITY,
   BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY,
   BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY,
   BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY,
@@ -92,6 +93,7 @@ export type AdvertisedCapabilityFacts = {
 /** The capability list this host advertises, rebuilt only when an input it depends on changes. */
 export class AdvertisedRuntimeCapabilities {
   private mask = -1
+  private streamedFind = false
   private capabilities: Capabilities | null = null
 
   read(facts: AdvertisedCapabilityFacts): Capabilities {
@@ -106,6 +108,9 @@ export class AdvertisedRuntimeCapabilities {
     const supportsGoogleCookieClear = engineHas(BROWSER_GOOGLE_COOKIE_CLEAR_CAPABILITY)
     const supportsProfileCookieClear = engineHas(BROWSER_PROFILE_COOKIE_CLEAR_CAPABILITY)
     const supportsEngineScreencast = engineHas(BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY)
+    // topod's pages live in its sidecar app, which may be too old to search them.
+    const supportsStreamedFind =
+      !canBrowse && supportsEngineScreencast && engineHas(BROWSER_FIND_IN_PAGE_RUNTIME_CAPABILITY)
     const localStreamSidecar = canBrowse && isBrowserEngineSidecarLaunch()
     const disableSharedControl = process.env.TOPO_E2E_DISABLE_RUNTIME_SHARED_CONTROL === '1'
     const disablePairedParking = process.env.TOPO_E2E_DISABLE_PAIRED_TERMINAL_PARKING === '1'
@@ -166,7 +171,11 @@ export class AdvertisedRuntimeCapabilities {
       (reconnectsWslHosts ? 1 << 31 : 0)
 
     let capabilities = this.capabilities
-    if (capabilities === null || capabilitiesMask !== this.mask) {
+    if (
+      capabilities === null ||
+      capabilitiesMask !== this.mask ||
+      supportsStreamedFind !== this.streamedFind
+    ) {
       capabilities = RUNTIME_CAPABILITIES.filter(
         (capability) =>
           // The browser engine (an topod's sidecar app may be older) holds the profiles these clear.
@@ -211,6 +220,7 @@ export class AdvertisedRuntimeCapabilities {
         // Advertise only installed blob kinds; senders refuse unsupported kinds instead of silently losing staged data.
         ...advertisedTopodMigrationDestinationCapabilities(),
         ...(canBrowse ? PAGE_HOSTING_RUNTIME_CAPABILITIES : []),
+        ...(supportsStreamedFind ? [BROWSER_FIND_IN_PAGE_RUNTIME_CAPABILITY] : []),
         // Only an offscreen page swap keeps its viewers' streams; a window's webview remount does not yet.
         ...(hasOffscreen ? [BROWSER_TAB_PROFILE_SWITCH_RUNTIME_CAPABILITY] : []),
         ...(localStreamSidecar ? [BROWSER_SCREENCAST_LOCAL_STREAM_RUNTIME_CAPABILITY] : []),
@@ -229,6 +239,7 @@ export class AdvertisedRuntimeCapabilities {
       )
       Object.freeze(capabilities)
       this.mask = capabilitiesMask
+      this.streamedFind = supportsStreamedFind
       this.capabilities = capabilities
     }
     return capabilities

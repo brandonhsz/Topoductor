@@ -5007,9 +5007,9 @@
         "unreadableSkillSource": "技能資料夾沒有回應，因此此狀態可能不完整。"
       },
       "useMacosTccPromptNotice": {
-        "titleOne": "macOS 剛剛顯示了檔案存取提示",
+        "fileAccessTitle": "macOS 要求存取檔案",
         "titleMany": "macOS 已顯示 {{count}} 個檔案存取提示",
-        "subtitle": "開啟「完全取用磁碟」後就不會再出現這些提示。",
+        "subtitle": "開啟「完全取用磁碟」可減少這些提示。",
         "enable": "開啟「完全取用磁碟」",
         "close": "關閉",
         "dismiss": "不再顯示"
@@ -11635,7 +11635,7 @@
           "nestedWorkerDepthTitle": "工作者巢狀層數上限",
           "nestedWorkerDepthDescription": "設定工作者可執行的層數。設為 1 時，只有協調者能啟動工作者。",
           "7bc082f4de": "複製安裝命令",
-          "workerAutoReleaseTitle": "自動關閉已完成的工作代理程式",
+          "workerAutoReleaseTitle": "自動關閉已完成的工作者",
           "workerAutoReleaseDescription": "工作者完成 2 分鐘後，關閉它的終端機或聊天，除非你選擇「保持開啟」。若有更多工作，則重新計時。",
           "workerAutoReleaseKeywordClose": "關閉",
           "workerAutoReleaseKeywordRelease": "釋放",
@@ -20914,7 +20914,7 @@
                       "intro": {
                         "title": "帶上你的 Chrome 擴充功能",
                         "everydayTitle": "你常用的瀏覽器工具，盡在 Topo",
-                        "body": "從 Chrome Web Store 安裝擴充功能，並將其釘選在網址列旁。",
+                        "body": "從 Chrome Web Store 安裝擴充功能，並將其固定在網址列旁。",
                         "action": "開啟 Chrome Web Store",
                         "secondaryAction": "知道了"
                       }
@@ -23459,7 +23459,7 @@
         "updateTopoToKeepUsing": "請更新 Topo 以繼續使用這些聊天。",
         "chatSavedByNewerTopo": "此聊天由更新版本的 Topo 儲存。",
         "updateTopoToOpenChat": "請更新 Topo 以開啟它。",
-        "workerTaskOpen": "此對話仍有未完成的工作任務。",
+        "workerTaskOpen": "此對話仍有未完成的工作者任務。",
         "waitForWorkerTask": "請在該任務結束後再試一次。"
       },
       "taskList": {
@@ -25689,7 +25689,7 @@
           "right": "要關閉右側的分頁嗎？",
           "left": "要關閉左側的分頁嗎？",
           "editors": "要關閉所有編輯器分頁嗎？",
-          "description": "所選分頁將會關閉。已釘選的分頁會保持開啟。",
+          "description": "所選分頁將會關閉。已固定的分頁會保持開啟。",
           "confirm": "關閉分頁"
         },
         "chatRename": {
@@ -30445,6 +30445,7 @@
       "unknownTerminalService": "未移動任何內容，因為 Topo 無法判斷其終端機服務的另一個版本是否仍在執行。請於一分鐘後再試一次。如果持續發生，請重新啟動電腦。",
       "scopeChanged": "準備移動期間有專案發生變更，因此未移動任何內容。請檢查專案後再試一次。",
       "cancelled": "移動已取消。未移動任何內容。",
+      "cancelledAfterPause": "移動已取消。未移動任何內容。已暫停的終端機會在你開啟時重新啟動。",
       "finishedEarlierMove": "Topo 先完成了先前一次移至 {{distro}} 的操作。請重新載入視窗，然後重新開始此次移動。",
       "mappedDriveUnverifiable": "Topo 無法檢查部分專案所在的磁碟機代號。請確認該磁碟機已連線，然後再試一次。",
       "nothingMovable": "這些專案目前都還無法移至 {{distro}} 主機。每個專案都會說明原因。",
@@ -35347,7 +35348,6 @@
       "add": "加入 bots 或群組聊天",
       "delete": "刪除資料夾",
       "keep": "要刪除「{{name}}」嗎？bots 和群組聊天會移回最上層，所有對話都會保留。",
-      "destination": "移至",
       "moveInto": "將所選項目移至「{{name}}」。",
       "moveCount": "將所選項目移至新資料夾（{{count}}）。",
       "explain": "將相關的 bots 和群組聊天歸在一起，顯示在側邊欄中。",
@@ -35367,7 +35367,6 @@
       "imageError": "無法載入此圖片。請改用其他檔案。",
       "formats": "PNG、JPEG 或 WebP，上限 10 MB",
       "local": "這台電腦",
-      "find": "搜尋 bots 和群組聊天",
       "noMore": "沒有其他可用的 bots 或群組聊天。",
       "move": "移至資料夾",
       "up": "上移",
@@ -35990,7 +35989,7 @@
     "accessRequest": "{{name}} 要求存取權限",
     "accessContext": "存取要求 · {{source}}",
     "caughtUp": "都已處理完畢",
-    "caughtUpDetail": "等待你的代理程式、有待辦任務的 bots 以及已完成的工作會顯示在這裡。執行中的代理程式會留在工作區卡片上。",
+    "caughtUpDetail": "代理程式通知會顯示在這裡。",
     "itemNeedsYou": "需要你",
     "itemNoLongerNeedsYou": "不再需要你",
     "accessContextExpires": "存取要求 · {{source}} · 將於 {{left}} 後過期",

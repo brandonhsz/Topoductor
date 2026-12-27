@@ -4,6 +4,8 @@ import {
 } from '../../agent-hooks/installation/scripts/claude-background-job-guard'
 import { buildPosixFormHookPostCommand } from '../../agent-hooks/installation/scripts/hook-post-command'
 import {
+  buildPosixPaneEarlyExitCommand,
+  buildWindowsCmdPaneEarlyExitLine,
   WINDOWS_HOOK_ENDPOINT_LOAD_COMMAND,
   WINDOWS_HOOK_STDIN_READER
 } from '../../agent-hooks/installation/scripts/hook-stdin-contract'
@@ -31,9 +33,9 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
     return [
       '@echo off',
       'setlocal DisableDelayedExpansion',
+      // Endpoint refresh never sets the pane key, so this guard precedes background checks and stdin capture.
+      buildWindowsCmdPaneEarlyExitLine(),
       WINDOWS_CLAUDE_BACKGROUND_JOB_GUARD,
-      // Endpoint refresh never sets the pane key, so this guard can precede stdin capture.
-      'if "%TOPO_PANE_KEY%"=="" exit /b 0',
       // UUID suffixes and sanitized legacy delimiters keep filenames safe.
       'set "TOPO_STATUSLINE_PANE_ID=%TOPO_PANE_KEY:~-36%"',
       'set "TOPO_STATUSLINE_PANE_ID=%TOPO_STATUSLINE_PANE_ID::=_%"',
@@ -106,6 +108,7 @@ export function getManagedStatusLineScript(target: 'local' | 'posix' = 'local'):
 
   return [
     '#!/bin/sh',
+    buildPosixPaneEarlyExitCommand(),
     // Builtin capture avoids per-tick cat spawns.
     'payload=',
     'while IFS= read -r topo_statusline_line || [ -n "$topo_statusline_line" ]; do',

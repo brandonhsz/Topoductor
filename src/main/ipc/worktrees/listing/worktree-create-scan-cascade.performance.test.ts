@@ -35,7 +35,10 @@ vi.mock('../../../git/worktrees/catalog/worktree-list-reader', async (importOrig
 import { addWorktree } from '../../../git/worktrees/creation/worktree-add'
 import { listDetectedGitWorktrees } from './detected-worktree-scan-cache'
 import { registerDetectedWorktreeScanInvalidation } from './register-detected-worktree-scan-invalidation'
-import { extendTopoWorktreeSettle, runTopoWorktreeMutation } from './topo-worktree-mutation-echo'
+import {
+  extendTopoWorktreeSettle,
+  runTopoWorktreeMutation
+} from '../../../workspaces/catalog/topo-worktree-mutation-echo'
 import {
   closeWorktreeRemovalRecords,
   failedWorktreeRemovals,

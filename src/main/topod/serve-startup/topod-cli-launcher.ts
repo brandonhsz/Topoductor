@@ -15,6 +15,7 @@ import {
   resolveTopodInstallRoot,
   resolveUserDataPath
 } from '../host-runtime/topod-app-paths'
+import { topodCompileCacheEnv } from '../runtime-launch/topod-compile-cache'
 
 // The native Windows launcher selects server mode when this sibling config exists.
 export const TOPOD_WINDOWS_CLI_LAUNCHER_CONFIG_FILENAME = 'topo-launcher.cfg'
@@ -45,7 +46,9 @@ export async function prepareTopodCliLauncher(): Promise<void> {
     process.execPath,
     entry,
     userDataPath,
-    aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node'
+    aotRuntime ? 'bun-aot' : isBunCompiledExecutable() ? 'bun-compiled' : 'node',
+    undefined,
+    topodCompileCacheEnv(installRoot).NODE_COMPILE_CACHE
   )
   await mkdir(binDir, { recursive: true })
   // Older clients type the Linux desktop `topo-ide claude-teams` into server terminals.

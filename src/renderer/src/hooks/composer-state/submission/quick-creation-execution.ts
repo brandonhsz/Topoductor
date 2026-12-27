@@ -14,7 +14,7 @@ import { loadQuickStartupPlan } from './quick-startup-plan-loader'
 import {
   clearComposerMemberBaseBranches,
   getComposerMemberDraft
-} from '@/components/new-workspace/branch-selection/composer-member-base-branches-draft'
+} from '@/lib/workspace/creation/composer-member-base-branches-draft'
 import {
   buildQuickCreationRequest,
   quickLaunchRoutes,

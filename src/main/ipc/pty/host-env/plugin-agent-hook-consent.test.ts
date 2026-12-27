@@ -19,7 +19,7 @@ import { __resetShellStartupEnvCache } from '../../../pty/shell-startup/shell-st
 import { ptyHookSettings } from '../../../agent-hooks/installation/agent-hook-host-settings'
 import { refreshInstalledOpenCodeStatusPlugins } from '../../../opencode/status-hooks/opencode-status-plugin-startup-refresh'
 import { buildPtyHostEnv } from './assembly'
-import type { BuildPtyHostEnvOptions } from './types'
+import type { BuildPtyHostEnvOptions } from '../../../pty/host-env/types'
 
 const ISOLATED_ENV_KEYS =
   'HOME USERPROFILE HOMEDRIVE HOMEPATH SHELL PATH XDG_CONFIG_HOME XDG_DATA_HOME CODEX_HOME CLAUDE_CONFIG_DIR OPENCODE_CONFIG_DIR OPENCODE_DB OPENCODE_AUTH_CONTENT TOPO_OPENCODE_AGENT TOPO_OPENCODE_CONFIG_DIR TOPO_OPENCODE_SOURCE_CONFIG_DIR TOPO_OPENCODE_PLUGIN_API MIMOCODE_HOME MIMOCODE_CONFIG_DIR TOPO_MIMOCODE_HOME TOPO_MIMOCODE_SOURCE_HOME TOPO_MIMOCODE_CONFIG_DIR TOPO_MIMOCODE_SOURCE_CONFIG_DIR PI_CODING_AGENT_DIR TOPO_PI_SOURCE_AGENT_DIR TOPO_PI_CODING_AGENT_DIR TOPO_OMP_SOURCE_AGENT_DIR TOPO_OMP_CODING_AGENT_DIR TOPO_OMP_STATUS_EXTENSION PRIME_AGENT_CODING_AGENT_DIR TOPO_PRIME_AGENT_SOURCE_AGENT_DIR TOPO_PRIME_AGENT_STATUS_EXTENSION PI_CONFIG_DIR'.split(
