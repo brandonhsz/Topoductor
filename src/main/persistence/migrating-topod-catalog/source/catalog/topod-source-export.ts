@@ -141,7 +141,7 @@ export class TopodSourceExportPersistence {
     return readTopodMigrationSourceScrollbackChunk({
       state: runtime.state,
       descriptor,
-      retained: runtime.migrationScrollback.refs.has(ref),
+      retained: runtime.migrationScrollback.has(ref),
       offset,
       length: TOPOD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
       storage: runtime.terminalScrollbackSnapshotStorage

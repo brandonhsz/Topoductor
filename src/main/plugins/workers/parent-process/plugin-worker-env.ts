@@ -25,6 +25,7 @@ import {
 } from '../../../../shared/network/network-proxy'
 import { deleteEnvKeys } from '../../../../shared/runtime/install-sibling-require'
 import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
+import { prependTopoCliDirToChildPath } from '../../../cli/launchers/topo-cli-child-path'
 import { removeChromiumDisabledSessionBus } from '../../../pty/shell-startup/chromium-session-bus-env'
 import { PLUGIN_HOST_STRUCTURED_IPC_ENV } from '../../../../shared/plugins/workers/plugin-host-protocol'
 import {
@@ -187,8 +188,24 @@ export function buildPluginWorkerEnv(
 
 /** The environment a worker starts with, naming the profile this Topo runs from. */
 export function pluginWorkerEnv(): Record<string, string> {
-  const userDataPath = hasAppEnvironment() ? getAppEnvironment().getPath('userData') : undefined
-  return buildPluginWorkerEnv(process.env, process.platform, userDataPath)
+  if (!hasAppEnvironment()) {
+    return buildPluginWorkerEnv()
+  }
+  const app = getAppEnvironment()
+  const userDataPath = app.getPath('userData')
+  const env = buildPluginWorkerEnv(process.env, process.platform, userDataPath)
+  // Workers, like terminals and agent children, must reach this app's CLI, not a global install.
+  const isPackaged = app.isPackaged()
+  const cliCommand = prependTopoCliDirToChildPath(env, {
+    isPackaged,
+    userDataPath,
+    resourcesPath: process.resourcesPath ?? null
+  })
+  // The packaged macOS and Windows branch only returns the launcher; dev names none, as in terminals.
+  if (isPackaged && cliCommand) {
+    env.TOPO_CLI_COMMAND = cliCommand
+  }
+  return env
 }
 
 export function resolvePluginHostAotLaunch(): {

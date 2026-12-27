@@ -28,6 +28,7 @@ import {
   withTopodActivationLock
 } from '../activation/topod-activation-lock'
 import { activateInstalledTopod } from '../activation/topod-installed-activation'
+import type { TopodLaunchBlockedError } from '../activation/topod-launch-blocked'
 import { topodActivationFenceRefusal } from '../activation/topod-activation-fence-hold'
 
 export type TopodDeployOptions = {
@@ -85,6 +86,8 @@ export type TopodDeployResult =
       reason: string
       /** The candidate's own preflight or launch check failed; a deferral never sets this. */
       startCheckFailed?: true
+      /** The slot guard refused a first server's launch, so nothing runs. */
+      launchBlocked?: TopodLaunchBlockedError
       /** This deploy uploaded the slot rather than finding it already installed. */
       freshlyInstalled?: true
       /** Full force may pass this uncounted-census deferral once the candidate proves no daemon. */

@@ -222,6 +222,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/shared/agent-session/lifecycle/launch/agent-session-setup-commands.windows.test.ts',
   'src/main/external-editors/external-editor-launch.win32.test.ts',
   'src/cli/orchestration/recovery/orchestration-mutation-recovery.test.ts',
+  'src/cli/runtime/launch-cmd-shim.win32.test.ts',
   'src/main/cli/launchers/cli-dev-launcher.win32.test.ts',
   'src/main/native-chat/checkpoints/git-checkpoint-blocking-ancestor.test.ts',
   'src/main/native-chat/checkpoints/git-checkpoint-restore-preflight.test.ts',
@@ -230,7 +231,13 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/ssh/system-transport/system-ssh-askpass-answer-memory.test.ts',
   'src/main/ssh/system-transport/system-ssh-askpass.test.ts',
   'src/main/ssh/system-transport/system-ssh-askpass.win32.test.ts',
-  'src/main/ssh/system-transport/system-ssh-termination.win32.test.ts'
+  'src/main/ssh/system-transport/system-ssh-termination.win32.test.ts',
+  // The ubuntu unit shards skip these cases or cannot reproduce them (real NTFS junctions).
+  'src/main/agent-hooks/installation/testing/installer-contract.test.ts',
+  'src/main/cli/launchers/workspace-choice-argv-boundary.test.ts',
+  'src/main/daemon/executable-host/windows/testing/daemon-host-relocation.test.ts',
+  'src/main/grok/windows-grok-hook-script.test.ts',
+  'src/shared/shell/launch/powershell-native-argument.windows.test.ts'
 ]
 
 const WINDOWS_BOUNDARY_PREFIXES = [
@@ -263,21 +270,23 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   ...NATIVE_RUNTIME_PREFIXES,
   'src/packages/process-host/',
   'src/cli/orchestration/recovery/orchestration-mutation-recovery',
+  'src/cli/runtime/launch',
   'src/main/browser/network/tunnels/remote-browser-socks-client-owner',
   'src/main/cli/command-paths/cli-install-path-format',
   'src/main/cli/launchers/cli-dev-launcher',
   'src/main/cli/wsl/',
-  'src/main/agent-hooks/installation/commands/windows-agent-hook-post-command.ts',
-  'src/main/agent-hooks/installation/commands/windows-guarded-cmd-hook-command.ts',
+  'src/main/agent-hooks/installation/',
   'src/main/command-code/command-code-managed-script.ts',
   'src/main/jcode/hook-service.ts',
   'src/main/native-chat/checkpoints/git-checkpoint-blocking-ancestor',
   'src/main/native-chat/checkpoints/git-checkpoint-restore-preflight',
   'src/main/codex/hooks/',
+  'src/main/daemon/executable-host/windows/',
   'src/main/daemon/provider-relay/provider-relay-host.ts',
   'src/main/daemon/provider-relay/provider-relay-stdout-pipe.ts',
   'src/main/daemon/provider-relay/provider-relay-windows-jobs.ts',
   'src/main/external-editors/external-editor-launch',
+  'src/main/grok/windows-grok-hook-script',
   'src/main/managed-server/install/remote-install-lock-',
   'src/main/managed-server/install/remote-windows-script-file',
   'src/main/topo-profiles/',
@@ -306,7 +315,9 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   'src/shared/file-write/windows-',
   'src/shared/topo-profiles/',
   'src/shared/plugins/workers/plugin-host-protocol.ts',
-  'src/shared/secure-storage/'
+  'src/shared/secure-storage/',
+  'src/shared/shell/launch/agents/codex-shell-function',
+  'src/shared/shell/launch/powershell-native-argument'
 ]
 
 export function isWindowsBoundaryPath(file) {

@@ -12,6 +12,7 @@ import { registerSystemResumeBroadcast } from '../power/system-resume-broadcast'
 import { subscribeSystemPowerLifecycle } from '../power/system-power-lifecycle'
 import { getFanControlService } from '../power/fan-control-service-instance'
 import { registerFanControlHandlers } from '../ipc/fan-control'
+import { startPRRefreshEaseMonitor } from '../power/pr-refresh-ease-monitor'
 import { recordWakeSignal } from '../power/wake-signal-clock'
 import { installBackgroundRunAwakeHold } from '../power/background-run-awake-hold'
 import { holdPowerSaveBlocker } from '../power/power-save-blocker-hold'
@@ -78,7 +79,9 @@ export function initializeMainProcessObservers(store: Store): void {
       ? holdWindowsAwakeWithFallback('A Topo bot is working')
       : holdPowerSaveBlocker('prevent-app-suspension')
   })
-  state.stopDesktopPresenceReporter = startDesktopPresenceReporter({
+  const prRefreshEase = startPRRefreshEaseMonitor()
+  const stopPresenceReporter = startDesktopPresenceReporter({
+    onSample: prRefreshEase.sample,
     readAway: (recentInputSeconds) => readDesktopAwayState(powerMonitor, recentInputSeconds),
     listTargets: listCapableSharedControlSockets,
     subscribePowerEvents: ({ away, back }) => {
@@ -94,6 +97,10 @@ export function initializeMainProcessObservers(store: Store): void {
       }
     }
   })
+  state.stopDesktopPresenceReporter = () => {
+    stopPresenceReporter()
+    prRefreshEase.stop()
+  }
   if (process.platform === 'linux') {
     // Chromium 156 lazily sends ext_idle_notifier_v1.get_idle_notification(5000) without calling
     // connection_->Flush(); warming up before window creation lets first-window Wayland traffic flush it.

@@ -71,10 +71,7 @@ export async function activateInstalledTopod(
   const notActivated = (
     code: string,
     reason: string,
-    extra: Pick<
-      Outcome,
-      'startCheckFailed' | 'forceable' | 'liveTerminals' | 'firstBlockingChatTitle'
-    > = {}
+    extra: Omit<Outcome, 'outcome' | 'fullVersion' | 'code' | 'reason'> = {}
   ): Outcome => ({ outcome: 'installed-not-activated', fullVersion, code, reason, ...extra })
   const deferred = (defer: Extract<TopodUpdatePlan, { action: 'defer' }>): Outcome =>
     notActivated(defer.code, defer.reason, {
@@ -305,7 +302,10 @@ export async function activateInstalledTopod(
       `${reason} Candidate stderr is at ` +
       `${joinRemotePath(options.host, remoteDir, TOPOD_LOG_FILENAME)}. ${restored}`
     return notActivated(code, await withTopodLogTail(options, remoteDir, located), {
-      startCheckFailed: true
+      startCheckFailed: true,
+      ...(launchError instanceof TopodLaunchBlockedError && !incumbent
+        ? { launchBlocked: launchError }
+        : {})
     })
   }
 
