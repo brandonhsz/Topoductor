@@ -94,13 +94,6 @@
 1 src/main/bot-mirror/bot-mirror-records.ts # per record change writeSecureFileAsync keeps only its renameSync, as bot-share-device-store does
 1 src/main/bot-mirror/bot-mirror-service.ts # setBotTurnHold reads the saved shared-bot list once per process
 1 src/main/bots/access/bot-access-request-watch.ts
-2 src/main/bots/bot-chat-session.ts
-2 src/main/bots/bot-group-peer-requests.ts
-1 src/main/bots/bot-recent-chats.ts
-1 src/main/bots/bot-subsystems.ts # one-shot installConnectorHost, moved from topod-connector.ts and main-process-connector-startup.ts (1 each); net -1
-5 src/main/bots/bot-tool-details.ts # +1 botToolDetailsOf: readBotToolDetails split so the host MCP list masks one id-keyed read; +2 withSavedBotToolHeaders moved from bot-tool-credentials.ts (its row went 16 to 14), read per edit
-6 src/main/bots/bot-tools-host.ts # +1 botOwnTools and botToolCredentialsReader: one credential store read per tools list and check instead of one per row
-1 src/main/bots/bot-turn-ended.ts
 2 src/main/bots/bot-turn-gate.ts # loadSavedHolds runs once per process, before any shared bot can run
 2 src/main/bots/chat-tree/bot-chat-tree-host.ts
 1 src/main/bots/chats/bot-chat-close-request.ts

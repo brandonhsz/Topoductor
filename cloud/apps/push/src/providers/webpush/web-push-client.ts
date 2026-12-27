@@ -31,7 +31,9 @@ export class WebPushClient {
 
   async send(delivery: PushDelivery, device: WebPushDevice): Promise<PushProviderOutcome> {
     const now = (this.options.now ?? Date.now)()
-    if (delivery.expiresAt <= now) return { status: 'error', reason: 'expired' }
+    if (delivery.expiresAt <= now) {
+      return { status: 'error', reason: 'expired' }
+    }
     let result: WebPushSendResult
     try {
       result = await this.options.transport({
@@ -52,7 +54,9 @@ export class WebPushClient {
       }
     }
     const { statusCode, retryAfterMs } = result
-    if (statusCode >= 200 && statusCode < 300) return { status: 'sent' }
+    if (statusCode >= 200 && statusCode < 300) {
+      return { status: 'sent' }
+    }
     // The push service retired this subscription (unsubscribed, expired, or endpoint gone).
     if (statusCode === 404 || statusCode === 410) {
       return { status: 'dead', reason: `http_${statusCode}` }

@@ -1,4 +1,5 @@
 import { app } from 'electron'
+import { errorMessage } from '../../../shared/errors/error-message'
 import type { UpdateStatus } from '../../../shared/updater/update-status-types'
 import type { UpdateCheckRun } from '../checks/update-check-run'
 import { withInstallFailureCause } from '../lifecycle/install-failure-message'
@@ -44,7 +45,7 @@ export class UnsignedMacInstall {
       recordUpdaterLifecycle('unsigned_mac_update_staged', { version })
       publish({ state: 'downloaded', version })
     } catch (error) {
-      this.updater.status.sendError(error instanceof Error ? error.message : String(error))
+      this.updater.status.sendError(errorMessage(error))
     }
   }
 

@@ -10,7 +10,9 @@ if (process.env.NODE_ENV !== 'test') {
 
 const pattern = process.env.TOPO_RELAY_TEST_FAULT_SQL
 const clockFile = process.env.TOPO_RELAY_TEST_CLOCK_FILE
-if (!pattern && !clockFile) throw new Error('a test fault configuration is required')
+if (!pattern && !clockFile) {
+  throw new Error('a test fault configuration is required')
+}
 
 const config = loadRelayConfig()
 const realDatabase = await openRelayDatabase({
@@ -41,7 +43,9 @@ const database = wrap(realDatabase)
 const now = clockFile
   ? (): number => {
       const offset = Number(readFileSync(clockFile, 'utf8'))
-      if (!Number.isFinite(offset)) throw new Error('invalid test clock offset')
+      if (!Number.isFinite(offset)) {
+        throw new Error('invalid test clock offset')
+      }
       return Date.now() + offset
     }
   : Date.now

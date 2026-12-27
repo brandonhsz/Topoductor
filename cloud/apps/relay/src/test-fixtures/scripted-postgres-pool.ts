@@ -29,7 +29,9 @@ export function scriptedPostgresDatabase(
     connect: async () => {
       await beforeConnect()
       const client = checkouts.shift()
-      if (!client) throw new Error('scripted_pool_exhausted')
+      if (!client) {
+        throw new Error('scripted_pool_exhausted')
+      }
       // pg-pool assigns a fresh release on every checkout.
       client.release = () => undefined
       return client
