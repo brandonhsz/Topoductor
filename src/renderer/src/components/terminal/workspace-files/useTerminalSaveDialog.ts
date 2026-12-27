@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react'
 import type { OpenFile } from '@/store/slices/editor/types/open-file'
-import { TOPO_EDITOR_SAVE_AND_CLOSE_EVENT } from '@/components/editor/autosave/editor-autosave'
+import { TOPO_EDITOR_SAVE_AND_CLOSE_EVENT } from '@/lib/editor/autosave/editor-autosave'
 import { discardEditorFileChangesAndClose } from '@/components/editor/save/flush/discard-editor-file-changes'
 
 type UseTerminalSaveDialogParams = {

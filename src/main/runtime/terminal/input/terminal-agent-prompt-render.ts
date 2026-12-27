@@ -136,7 +136,7 @@ export abstract class TopoRuntimeWithCreateAgentPromptRenderGate extends TopoRun
   )
 
   private readonly renderGateHost: AgentPromptRenderGateHost = {
-    getPty: (ptyId) => this.ptysById.get(ptyId),
+    getPtyAgent: (ptyId) => this.getPtyAgent(ptyId),
     catchUpScreen: (ptyId) => this.readCurrentTerminalWaitScreen(ptyId),
     readComposerTypedText: (ptyId) => this.readCaughtUpComposerTypedText(ptyId),
     getTerminalSize: (ptyId) => this.getTerminalSize(ptyId),

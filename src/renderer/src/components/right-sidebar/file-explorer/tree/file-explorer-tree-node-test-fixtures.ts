@@ -1,4 +1,4 @@
-import type { TreeNode } from './file-explorer-types'
+import type { TreeNode } from '../../../../lib/files/explorer/file-explorer-types'
 
 export const directoryNode: TreeNode = {
   name: 'src',

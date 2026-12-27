@@ -10,7 +10,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { TopoSignInButton, TopoSignInWaitNotice } from '../../topo-profiles/TopoSignInProgress'
 import { useTopoTeamFeatureBlocked } from '@/lib/topo-team-policy'
 import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profiles/topo-cloud-team-policy'
-import type { SettingsHostScope } from '../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '@/runtime/hosts/selection/settings-host-scope'
 import {
   getHostSettingUnsupportedNote,
   getHostSettingUpdateFailedMessage,

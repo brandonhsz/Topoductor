@@ -4,7 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import type { Bot } from '../../../../../shared/bot-types'
 import { botUsageRowValue } from '../../settings/bots/BotUsageSection'
 import { useBotUsage } from '../use-bot-usage'
-import type { BotSettingsPage } from './bot-settings-place'
+import type { BotSettingsPage } from '../../../lib/bots/settings/bot-settings-place'
 import { SettingsInsetRow } from './BotSettingsRows'
 
 export function BotSettingsRecordRows({

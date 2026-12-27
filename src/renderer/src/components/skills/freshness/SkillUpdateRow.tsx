@@ -64,7 +64,7 @@ function ChoiceLine({
             />
             {t(
               'auto.components.skills.SkillUpdateRow.replaceWithTopo',
-              "Replace with Topo's copy (keeps a backup)"
+              "Replace with this Topo version's copy (keeps a backup)"
             )}
           </label>
           <span

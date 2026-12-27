@@ -7,7 +7,6 @@ import { startDesktopAgentHooks } from '../agent-hooks/installation/managed-agen
 import { bindFirstCliLaunch } from '../agent-hooks/installation/first-cli-launch-hook-notice'
 import { shouldInstallManagedHooks } from '../startup/configure-process'
 import { installFirstWorkRenameHookSubscription } from '../agent-hooks/first-work/first-work-rename-hook-subscription'
-import { installAgentTurnWorktreeActivity } from '../agent-hooks/runtime/agent-turn-worktree-activity'
 import { installExternalWorktreeLineageAdoption } from '../workspaces/lineage/external-worktree-lineage-adoption-hook'
 import { firstWorkRenameDeps } from '../agent-hooks/first-work/first-work-rename-runtime'
 import { initializeMainProcessAccountServices } from '../startup/agent-accounts/main-process-account-services'
@@ -144,7 +143,6 @@ export async function composeDesktopCore(
     isPackaged: paths.isPackaged
   })
   installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime))
-  installAgentTurnWorktreeActivity()
   installExternalWorktreeLineageAdoption(runtime, () => store)
   await setupMainProcessPlugins(core, store)
   startBrowserAutomation(core, runtime, native, paths.userData)

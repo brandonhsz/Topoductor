@@ -46,9 +46,6 @@ export async function attachTopodRuntimeServices(args: {
   const { firstWorkRenameDeps } =
     await import('../../agent-hooks/first-work/first-work-rename-runtime')
   registerCleanup(installFirstWorkRenameHookSubscription(firstWorkRenameDeps(store, runtime)))
-  const { installAgentTurnWorktreeActivity } =
-    await import('../../agent-hooks/runtime/agent-turn-worktree-activity')
-  registerCleanup(installAgentTurnWorktreeActivity())
   const { installExternalWorktreeLineageAdoption } =
     await import('../../workspaces/lineage/external-worktree-lineage-adoption-hook')
   registerCleanup(installExternalWorktreeLineageAdoption(runtime, () => store))

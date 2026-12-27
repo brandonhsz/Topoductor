@@ -170,7 +170,7 @@ overrides:
   css-what@>=2.0.0 <8.1.0: ^8.1.0
   domutils@>=2.8.0 <4.1.0: ^4.1.0
 
-pnpmfileChecksum: sha256-W3eNt7wfJyDVz4XlEQ9c44v7DQIpcrWFOYbdNHF8HI8=
+pnpmfileChecksum: sha256-hArnx56kGcxrsgESV+ySbk+vRjx/QYmdZj110Djgqmg=
 
 patchedDependencies:
   '@xterm/addon-webgl@0.20.0-beta.333': 5fbb11754f70da9df345be000ad05b3c821713bf83ed6830f5b4809652b4a938

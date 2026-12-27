@@ -65,6 +65,7 @@ export class TopoJournalSqliteWorkerClient {
   async discover(args: {
     dbPath: string
     folderWorkspacePathsById?: Readonly<Record<string, string>>
+    taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
     issues: AiVaultScanIssue[]
     signal?: AbortSignal
   }): Promise<TopoJournalDiscoveryRow[]> {
@@ -76,6 +77,9 @@ export class TopoJournalSqliteWorkerClient {
           dbPath: args.dbPath,
           ...(args.folderWorkspacePathsById
             ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
+            : {}),
+          ...(args.taskFolderRootsByWorkspaceId
+            ? { taskFolderRootsByWorkspaceId: args.taskFolderRootsByWorkspaceId }
             : {})
         }),
         DISCOVER_TIMEOUT_MS,
@@ -108,6 +112,7 @@ export class TopoJournalSqliteWorkerClient {
     platform: NodeJS.Platform
     fullFirstUserPrompt?: boolean
     folderWorkspacePathsById?: Readonly<Record<string, string>>
+    taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
     signal?: AbortSignal
   }): Promise<AiVaultSession | null> {
     const response = await this.dispatch(
@@ -120,6 +125,9 @@ export class TopoJournalSqliteWorkerClient {
         ...(args.fullFirstUserPrompt ? { fullFirstUserPrompt: true } : {}),
         ...(args.folderWorkspacePathsById
           ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
+          : {}),
+        ...(args.taskFolderRootsByWorkspaceId
+          ? { taskFolderRootsByWorkspaceId: args.taskFolderRootsByWorkspaceId }
           : {})
       }),
       PARSE_TIMEOUT_MS,
@@ -136,6 +144,7 @@ export class TopoJournalSqliteWorkerClient {
     topoSessionId: string
     platform: NodeJS.Platform
     folderWorkspacePathsById?: Readonly<Record<string, string>>
+    taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
     resume?: TopoJournalCaptureResume
     signal?: AbortSignal
   }): Promise<TopoJournalCaptureValue> {
@@ -148,6 +157,9 @@ export class TopoJournalSqliteWorkerClient {
         platform: args.platform,
         ...(args.folderWorkspacePathsById
           ? { folderWorkspacePathsById: args.folderWorkspacePathsById }
+          : {}),
+        ...(args.taskFolderRootsByWorkspaceId
+          ? { taskFolderRootsByWorkspaceId: args.taskFolderRootsByWorkspaceId }
           : {}),
         ...(args.resume ? { resume: args.resume } : {})
       }),
@@ -233,6 +245,7 @@ function reportMissingBundleOnce(message: string): void {
 export async function discoverTopoJournalRowsViaWorker(args: {
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   issues: AiVaultScanIssue[]
   signal?: AbortSignal
 }): Promise<TopoJournalDiscoveryRow[]> {
@@ -245,6 +258,7 @@ export async function parseTopoJournalSessionViaWorker(args: {
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   signal?: AbortSignal
 }): Promise<AiVaultSession | null> {
   return (await getTopoJournalSqliteClient()).parse(args)
@@ -255,6 +269,7 @@ export async function captureTopoJournalSessionViaWorker(args: {
   topoSessionId: string
   platform: NodeJS.Platform
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   resume?: TopoJournalCaptureResume
   signal?: AbortSignal
 }): Promise<TopoJournalCaptureValue> {

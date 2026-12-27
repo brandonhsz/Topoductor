@@ -74,6 +74,7 @@ export async function prepareTopoJournalDiscovery(
   const rows = await discoverTopoJournalRowsViaWorker({
     dbPath,
     folderWorkspacePathsById: options.folderWorkspacePathsById,
+    taskFolderRootsByWorkspaceId: options.taskFolderRootsByWorkspaceId,
     issues: dbIssues,
     signal: options.signal
   })

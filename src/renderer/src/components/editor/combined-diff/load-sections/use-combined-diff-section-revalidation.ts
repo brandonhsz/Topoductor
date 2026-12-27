@@ -4,7 +4,7 @@ import type { GitStatusEntry } from '../../../../../../shared/git/status/git-sta
 import {
   TOPO_EDITOR_EXTERNAL_FILE_CHANGE_EVENT,
   type EditorPathMutationTarget
-} from '../../autosave/editor-autosave'
+} from '@/lib/editor/autosave/editor-autosave'
 import { TOPO_WORKTREE_FILE_CHANGE_EVENT } from '@/runtime/files/watching/worktree-file-change-event'
 import { normalizeRuntimePathForComparison } from '../../../../../../shared/file-access/cross-platform-path'
 import { buildCombinedGitStatusSnapshot } from '../resolve-changes/combined-diff-git-status-signature'

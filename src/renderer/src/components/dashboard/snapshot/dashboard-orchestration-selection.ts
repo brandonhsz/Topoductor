@@ -4,8 +4,8 @@ import {
   releaseRuntimeAgentOrchestrationBatchCache,
   selectRuntimeAgentOrchestrationBatch
 } from '../../sidebar/workspace-card/activity/worktree-agent-orchestration-batch'
-import '../../sidebar/workspace-card/activity/worktree-agent-row-selectors'
-import { selectWorktreeAgentOrchestration as selectRuntimeAgentOrchestrationForWorktree } from '../../sidebar/workspace-card/activity/worktree-agent-orchestration-index'
+import '../../../lib/workspace/activity/worktree-agent-row-selectors'
+import { selectWorktreeAgentOrchestration as selectRuntimeAgentOrchestrationForWorktree } from '../../../runtime/agent-orchestration/worktree-agent-orchestration-index'
 
 export function selectDashboardOrchestration(
   state: DashboardSnapshotState,

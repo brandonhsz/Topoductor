@@ -3,8 +3,12 @@ import type { StorePartsPick } from '../../loading-store/store-parts'
 import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
 import type { TopodMigrationSourceCutover } from '../../../../shared/topod-migration/topod-migration-source-cutover'
 import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
+import type { RemoteServerDesktopOverlayStore } from '../../../runtime/workspace-layout/remote-server-desktop-overlay-store'
 import type { Store } from '../../loading-store/store'
-import { withRenamedTopodMigrationDrafts } from '../source/worktrees/topod-source-draft-rename'
+import {
+  topodMigrationDraftsOnServer,
+  withRenamedTopodMigrationDrafts
+} from '../source/worktrees/topod-source-draft-rename'
 import {
   listTopodMigrationSourceCutovers,
   writeTopodMigrationSourceCutover
@@ -19,6 +23,15 @@ type TopodMigrationDraftRenameStore = Pick<
     automations: 'disableAutomations'
     sessionSnapshots: 'setWorkspaceSession'
   }>
+
+type SettledServerDrafts = Pick<RemoteServerDesktopOverlayStore, 'ready' | 'addCommittedMoveDrafts'>
+
+let settledServerDrafts: SettledServerDrafts | null = null
+
+/** Where windows read unsaved edits once they settled on a server and no longer read its session. */
+export function installTopodMigrationSettledServerDrafts(drafts: SettledServerDrafts | null): void {
+  settledServerDrafts = drafts
+}
 
 // Serialize retains per migration so waiting callers observe completion.
 const retainsInFlight = new Map<string, Promise<TopodMigrationSourceCutover>>()
@@ -62,7 +75,17 @@ async function retainOnce(
       automationsToEnableOnServer: enabled.map(({ id }) => id)
     })
   }
+  await settledServerDrafts?.ready()
   await store.runDurableMutation(() => {
+    settledServerDrafts?.addCommittedMoveDrafts(cutover.destinationEnvironmentId, {
+      migrationId,
+      drafts: topodMigrationDraftsOnServer(
+        store.parts.topodSourceExport.collectTopodMigrationSourceDrafts(cutover.manifest),
+        cutover.destinationEnvironmentId
+      ),
+      // Only a first move's edits stay on screen in the open windows.
+      hiddenFromWindows: cutover.supersedesMigrationId !== undefined
+    })
     // A downgraded desktop would otherwise run the retained copy alongside the server.
     store.parts.automations.disableAutomations(moved)
     const renamed = renamedDestinationSession(store, cutover)

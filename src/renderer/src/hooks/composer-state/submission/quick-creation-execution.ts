@@ -10,10 +10,7 @@ import { runBackgroundWorktreeCreation } from '@/lib/workspace/creation/worktree
 import type { ComposerCreateHandoff } from '@/lib/workspace/creation/composer-create-handoff'
 import { translate } from '@/i18n/i18n'
 import { loadQuickStartupPlan } from './load-quick-startup-plan'
-import {
-  clearComposerMemberBaseBranches,
-  getComposerMemberDraft
-} from '@/lib/workspace/creation/composer-member-base-branches-draft'
+import * as composerMemberDrafts from '@/lib/workspace/creation/composer-member-base-branches-draft'
 import {
   buildEphemeralVmRecipeRequest,
   buildQuickCreationRequest,
@@ -83,7 +80,7 @@ export function useQuickCreationExecution(
           ? selectedWorkspaceTarget.target.projectId
           : null)
       const { memberBaseBranches, selectedGitMemberIds } =
-        memberDraft ?? getComposerMemberDraft(activeProjectId)
+        memberDraft ?? composerMemberDrafts.getComposerMemberDraft(activeProjectId)
       const prepared = await prepareQuickSubmit(
         smartGitHubResolution,
         requestedAgent,
@@ -239,7 +236,8 @@ export function useQuickCreationExecution(
             : undefined,
         linkedGitLabMR,
         linkedGitLabIssue,
-        includeGitLabLinks: smartGitHubResolution.kind === 'none',
+        includeGitLabLinks:
+          smartGitHubResolution.kind === 'none' || submitLinkedWorkItem?.type === 'mr',
         startup: quickStartup.backendStartup,
         hookPreparation: ephemeralVmRecipe
           ? {
@@ -267,7 +265,7 @@ export function useQuickCreationExecution(
       if (persistDraft) {
         clearNewWorkspaceDraft()
       }
-      clearComposerMemberBaseBranches(activeProjectId)
+      composerMemberDrafts.clearComposerMemberBaseBranches(activeProjectId)
 
       if (handoff) {
         handoff.start(request)

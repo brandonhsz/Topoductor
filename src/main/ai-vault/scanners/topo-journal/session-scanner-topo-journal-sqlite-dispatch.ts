@@ -30,6 +30,7 @@ export const TOPO_JOURNAL_DISCOVERY_PAGE_SIZE = 256
 export function readTopoJournalDiscoveryRows(args: {
   dbPath: string
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   pageSize?: number
   onSnapshot?: (durationMs: number) => void
 }): TopoJournalDiscoverValue {
@@ -124,7 +125,8 @@ export function readTopoJournalDiscoveryRows(args: {
               extractString(row.launch_directory),
               extractString(row.workspace_id),
               extractString(row.workspace_kind),
-              args.folderWorkspacePathsById
+              args.folderWorkspacePathsById,
+              args.taskFolderRootsByWorkspaceId
             )
             const lastActivity = Number(row.last_activity_at ?? 0)
             const recordUpdated = Number(row.record_updated_at ?? 0)
@@ -185,6 +187,7 @@ export function handleTopoJournalSqliteRequest(
         const value = readTopoJournalDiscoveryRows({
           dbPath: request.dbPath,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
+          taskFolderRootsByWorkspaceId: request.taskFolderRootsByWorkspaceId,
           onSnapshot
         })
         return {
@@ -202,6 +205,7 @@ export function handleTopoJournalSqliteRequest(
           platform: request.platform,
           fullFirstUserPrompt: request.fullFirstUserPrompt,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
+          taskFolderRootsByWorkspaceId: request.taskFolderRootsByWorkspaceId,
           onSnapshot
         })
         return {
@@ -218,6 +222,7 @@ export function handleTopoJournalSqliteRequest(
           topoSessionId: request.topoSessionId,
           platform: request.platform,
           folderWorkspacePathsById: request.folderWorkspacePathsById,
+          taskFolderRootsByWorkspaceId: request.taskFolderRootsByWorkspaceId,
           resume: request.resume,
           onSnapshot
         })

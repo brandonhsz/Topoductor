@@ -47,6 +47,7 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
     `instr(rows.session, '"agent":"cursor"') > 0 AND instr(rows.session, '"title":"<') > 0`
   ],
   ['topo_journal_context_clear_rows_version', "rows.path GLOB '*#topo-journal:*'"],
+  ['topo_journal_task_folder_cwd_rows_version', "rows.path GLOB '*#topo-journal:*'"],
   [
     'opencode_cache_tokens_rows_version',
     `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0`

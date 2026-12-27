@@ -3,7 +3,7 @@ import type { AgentStatusOrchestrationContext } from '../../../../../../shared/a
 import {
   EMPTY_WORKTREE_AGENT_ORCHESTRATION_INDEX,
   selectWorktreeAgentOrchestrationIndex
-} from './worktree-agent-orchestration-index'
+} from '../../../../runtime/agent-orchestration/worktree-agent-orchestration-index'
 
 type RuntimeOrchestrationState = Pick<
   AppState,

@@ -10,7 +10,7 @@ import {
   parseExecutionHostId
 } from '../../../../../../shared/execution-host/execution-host'
 import { SettingsRow, SettingsSwitchRow } from '../../form-controls/SettingsFormControls'
-import type { SettingsHostScope } from '../../host-scope/settings-host-scope'
+import type { SettingsHostScope } from '../../../../runtime/hosts/selection/settings-host-scope'
 import { useHostSetting } from '../../host-scope/use-host-setting'
 
 type CloudWebSessionScopeControlsProps = {

@@ -15,7 +15,7 @@ import { filterAiVaultSessions } from '../../../../../shared/ai-vault/session-di
 import { useAiVaultSessionRefresh } from '../ai-vault/scanning/ai-vault-session-refresh'
 import { useAiVaultExecutionHostScope } from '../ai-vault/scope/ai-vault-host-scope'
 import { useAiVaultPanelWorkspace } from '../ai-vault/scope/use-ai-vault-panel-workspace'
-import { DEFAULT_AI_VAULT_SESSION_LIMIT } from '../ai-vault/session-list/ai-vault-session-limit'
+import { DEFAULT_AI_VAULT_SESSION_LIMIT } from '../../../lib/agent-session/history/ai-vault-session-limit'
 
 export const WORKSPACE_SUMMARY_SESSION_LIMIT = 5
 

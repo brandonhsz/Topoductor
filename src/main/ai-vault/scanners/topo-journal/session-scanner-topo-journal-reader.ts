@@ -30,6 +30,7 @@ export async function readTopoJournalTranscript(args: {
     ...topoJournal,
     platform: args.platform,
     folderWorkspacePathsById: args.candidate.folderWorkspacePathsById,
+    taskFolderRootsByWorkspaceId: args.candidate.taskFolderRootsByWorkspaceId,
     signal: args.signal
   }
   const resume = args.allowResume ? transcriptResumableCursor(args.candidate) : null

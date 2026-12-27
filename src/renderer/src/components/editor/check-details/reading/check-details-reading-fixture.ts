@@ -11,7 +11,7 @@ import {
   checkJobIdentities,
   checkLogDigest,
   checkReadingLogKey
-} from './check-details-reading-cache'
+} from '../../../../lib/editor/view-state/check-details-reading-cache'
 
 export const readingCheck: PRCheckDetail = {
   name: 'verify',

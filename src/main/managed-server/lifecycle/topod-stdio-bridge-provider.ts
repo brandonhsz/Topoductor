@@ -21,6 +21,8 @@ export type TopodStdioBridgeDependencies = {
   resolveBridge: (conn: TopodHostTransport, port: number) => Promise<TopodStdioBridge>
   checkBridge: (conn: TopodHostTransport, bridge: TopodStdioBridge) => Promise<unknown>
   openChannel: (conn: TopodHostTransport, bridge: TopodStdioBridge) => Promise<RemoteCommandChannel>
+  /** The host answered that nothing listens on topod's port. */
+  onRefused?: (channel: RemoteCommandChannel) => void
 }
 
 export const TOPOD_STDIO_BRIDGE_DEPENDENCIES: TopodStdioBridgeDependencies = {
@@ -73,6 +75,7 @@ export async function startTopodStdioBridge(
       const resolved = await resolveBridge()
       return { channel: await deps.openChannel(host, resolved), mode: resolved.mode }
     },
-    maxChannels
+    maxChannels,
+    deps.onRefused
   )
 }

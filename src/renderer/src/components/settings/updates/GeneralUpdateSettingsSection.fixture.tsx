@@ -6,7 +6,7 @@ import {
   TOPOD_UPDATE_LEGACY_CHATS_CODE,
   topodUpdateConsent
 } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { managedServerOutcomeLabel } from '../runtime-environments/managed-servers/managed-server-copy'
+import { managedServerOutcomeLabel } from '@/runtime/hosts/updates/managed-server-copy'
 import { useAppStore } from '@/store'
 import {
   CARD_340_FRAME,

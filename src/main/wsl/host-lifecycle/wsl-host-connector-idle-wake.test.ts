@@ -1,7 +1,11 @@
 // #69749: a plain connect made while another waits out an idle-stopped topod's exit must share
 // that connect's replacement, not get the fenced incumbent the manager still names.
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
+import type {
+  WslTopodConnection,
+  WslTopodConnectionDependencies
+} from '../topod/wsl-topod-connection-types'
+import type { WslTopodStdioBridgeOptions } from '../topod/wsl-topod-stdio-bridge'
 import { noteWslHostIdleStop, withWslHostIdleStop } from './wsl-host-idle-stop'
 
 const manager = vi.hoisted(() => ({
@@ -14,6 +18,20 @@ vi.mock('../topod/wsl-topod-connection', () => ({
     get = manager.get
     ensure = manager.ensure
     isConnecting = manager.isConnecting
+    constructor(deps: WslTopodConnectionDependencies) {
+      wired.listen = deps.listen
+    }
+  }
+}))
+const wired = vi.hoisted(
+  (): {
+    listen?: WslTopodConnectionDependencies['listen']
+    bridge?: WslTopodStdioBridgeOptions
+  } => ({})
+)
+vi.mock('../topod/wsl-topod-stdio-bridge', () => ({
+  listenWslTopodStdioBridge: (_transport: unknown, options: WslTopodStdioBridgeOptions) => {
+    wired.bridge = options
   }
 }))
 const liveness = vi.hoisted(() => ({
@@ -21,6 +39,7 @@ const liveness = vi.hoisted(() => ({
   stop: vi.fn(async () => {}),
   dispose: vi.fn(async () => {}),
   noteHolderExit: vi.fn(),
+  noteBridgeRefused: vi.fn(),
   isSettling: () => false
 }))
 vi.mock('../topod/wsl-topod-liveness-wiring', () => ({
@@ -74,4 +93,18 @@ describe('concurrent connects to an idle-stopped WSL host', () => {
     expect(liveness.connect).toHaveBeenCalledOnce()
     expect(manager.ensure).not.toHaveBeenCalled()
   })
+})
+
+it("tells the distro's liveness check about a refused bridge", () => {
+  connector()
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the faked bridge never uses the transport.
+  void wired.listen?.({} as never, {
+    environmentId: 'wsl:ubuntu',
+    distro: DISTRO,
+    remotePort: 1,
+    localPort: 0,
+    label: DISTRO
+  })
+  wired.bridge?.onRefused?.(5)
+  expect(liveness.noteBridgeRefused).toHaveBeenCalledWith(DISTRO, 5)
 })

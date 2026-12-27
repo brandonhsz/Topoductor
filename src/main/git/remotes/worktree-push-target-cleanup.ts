@@ -197,14 +197,14 @@ function isBranchConfigSeparator(code: number): boolean {
 }
 
 // Deferred materialization may omit store flags; read the repo-local Topo-created marker too.
-async function remoteHasTopoProvenance(
+export async function remoteHasTopoProvenance(
   execGit: GitRemoteExec,
   repoPath: string,
   remoteName: string
 ): Promise<boolean> {
   try {
     const { stdout } = await execGit(
-      ['config', '--get', `remote.${remoteName}.topo-created`],
+      ['config', '--local', '--get', `remote.${remoteName}.topo-created`],
       repoPath
     )
     return stdout.trim() === 'true'

@@ -48,6 +48,9 @@ export function discoveryFileCandidates(
         : undefined,
     ...(discovery.topoJournal && options.folderWorkspacePathsById
       ? { folderWorkspacePathsById: options.folderWorkspacePathsById }
+      : {}),
+    ...(discovery.topoJournal && options.taskFolderRootsByWorkspaceId
+      ? { taskFolderRootsByWorkspaceId: options.taskFolderRootsByWorkspaceId }
       : {})
   }))
 }

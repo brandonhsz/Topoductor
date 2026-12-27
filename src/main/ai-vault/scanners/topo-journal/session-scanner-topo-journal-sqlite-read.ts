@@ -36,6 +36,7 @@ export type TopoJournalReadArgs = {
   platform: NodeJS.Platform
   fullFirstUserPrompt?: boolean
   folderWorkspacePathsById?: Readonly<Record<string, string>>
+  taskFolderRootsByWorkspaceId?: Readonly<Record<string, string>>
   onSnapshot?: (durationMs: number) => void
 }
 
@@ -66,7 +67,7 @@ function decodedTextParts(message: DecodedSessionMessage): string[] {
 
 function readTopoJournalHeader(
   db: SyncDatabase,
-  args: Pick<TopoJournalReadArgs, 'topoSessionId' | 'folderWorkspacePathsById' | 'onSnapshot'>
+  args: Omit<TopoJournalReadArgs, 'dbPath' | 'platform' | 'fullFirstUserPrompt'>
 ): TopoJournalHeader | null {
   if (
     !tableExists(db, 'agent_session_records') ||
@@ -124,7 +125,8 @@ function readTopoJournalHeader(
       extractString(parsedRecord.launchDirectory),
       location ? extractString(location.workspaceId) : null,
       location ? extractString(location.workspaceKind) : null,
-      args.folderWorkspacePathsById
+      args.folderWorkspacePathsById,
+      args.taskFolderRootsByWorkspaceId
     ),
     model: options ? extractString(options.model) : null,
     conversationName: extractString(parsedRecord.conversationName),
@@ -145,7 +147,7 @@ export type TopoJournalVisibleMessages = {
 /** Visible messages after the latest /clear; null when the chat has none. */
 export function readTopoJournalVisibleMessages(
   db: SyncDatabase,
-  args: Pick<TopoJournalReadArgs, 'topoSessionId' | 'folderWorkspacePathsById' | 'onSnapshot'>
+  args: Omit<TopoJournalReadArgs, 'dbPath' | 'platform' | 'fullFirstUserPrompt'>
 ): TopoJournalVisibleMessages | null {
   const header = readTopoJournalHeader(db, args)
   if (!header) {
