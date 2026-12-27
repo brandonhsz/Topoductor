@@ -24,7 +24,7 @@ export type WslHostConnector = {
    */
   startForAdd(distro: string): Promise<void>
   /** Runs in the distro, so it boots a stopped one: only after the user chose to. */
-  readTopodPublicKey(distro: string): Promise<string | null>
+  readTopodPublicKey(distro: string, noBoot?: boolean): Promise<string | null>
   /** User-initiated; may boot the distro. An intent retries or forces a skipped update. */
   connect(distro: string, options?: WslTopodConnectIntent): Promise<WslTopodConnection>
   /** Explicit retry must clear pairing-repair failures and spent caps. */

@@ -10,6 +10,7 @@ import {
   TopodManagedPairingRejectedError
 } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import { TopodManagedPairingRepairFailedError } from '../../managed-server/lifecycle/topod-managed-pairing-repair-failure'
+import { wslHostNotConnectedMessage } from './wsl-host-add-admission'
 import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
 import { noteWslHostFailure } from './wsl-host-failure-note'
 import { wslHostFailureReason } from './wsl-host-failure-reason'
@@ -45,6 +46,17 @@ export function settlingConnectFailure(distro: string): RemoteRuntimeClientError
   return noteWslHostFailure(
     notReachableYet(distro, 'it is still settling after its server exited'),
     'contact_lost'
+  )
+}
+
+/**
+ * Refused for now, not for good: a pane that asks before its window reports open work, or before the
+ * distro's state is known, retries. Each retry is another no-boot call.
+ */
+export function notConnectedYetFailure(distro: string): RemoteRuntimeClientError {
+  return noteWslHostFailure(
+    notReachableYet(distro, wslHostNotConnectedMessage(distro)),
+    'not_connected'
   )
 }
 

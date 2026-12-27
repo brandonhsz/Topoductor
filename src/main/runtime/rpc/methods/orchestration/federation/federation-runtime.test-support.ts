@@ -73,7 +73,7 @@ export function configureFederationWorkerRuntime(
     totalCount: 2,
     truncated: false
   })
-  vi.spyOn(runtime, 'waitForTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.input, 'waitForTerminal').mockResolvedValue({
     handle,
     condition: 'tui-idle',
     satisfied: true,
@@ -84,7 +84,7 @@ export function configureFederationWorkerRuntime(
     'tab_worker:bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb'
   )
   vi.spyOn(runtime, 'getTerminalProcessIncarnation').mockReturnValue('windows_runtime:pty:1')
-  vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({
+  vi.spyOn(runtime.parts.input, 'sendTerminalAgentPrompt').mockResolvedValue({
     handle,
     accepted: true,
     bytesWritten: 1

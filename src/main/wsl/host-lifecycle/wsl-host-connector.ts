@@ -37,7 +37,10 @@ import { createWslTopodLivenessSupervisor } from '../topod/wsl-topod-liveness-wi
 import type { WslTopodLivenessSupervisor } from '../topod/wsl-topod-liveness-supervisor'
 import { confirmsRunning } from '../topod/wsl-topod-liveness-evidence'
 import { requireConfirmedRunning } from '../topod/wsl-topod-connection-errors'
+import { whileBackgroundFenced } from '../topod/wsl-topod-connect-stop-fence'
+import { gateTransportOnBackgroundStops } from '../topod/wsl-topod-background-stop-fences'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
+import { noteWslHostFailure } from './wsl-host-failure-note'
 import { wslHostSwitchedOffRefusal } from './wsl-host-add-admission'
 import { wslHostServerStopReason } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 
@@ -196,7 +199,14 @@ export function createWslHostConnector(options: {
     startForAdd: async (distro) => {
       await holder.ensureHeld(distro)
     },
-    readTopodPublicKey: (distro) => readWslDistroTopodPublicKey(transportFor(distro)),
+    readTopodPublicKey: (distro, noBoot) =>
+      noBoot
+        ? whileBackgroundFenced(distro, () =>
+            readWslDistroTopodPublicKey(
+              gateTransportOnBackgroundStops(transportFor(distro), distro)
+            )
+          )
+        : readWslDistroTopodPublicKey(transportFor(distro)),
     connect: (distro, { noBoot, ...connectOptions } = {}) => {
       const options = noBoot ? { ...connectOptions, requireRunning } : connectOptions
       // Before the join below, which launches without liveness: every background launch is gated.
@@ -234,7 +244,7 @@ export function createWslHostConnector(options: {
           // the switch-off disconnect stopped this distro's.
           const switchedOff = wslHostSwitchedOffRefusal({ isEnabled })
           if (switchedOff) {
-            throw new Error(switchedOff.message)
+            throw noteWslHostFailure(new Error(switchedOff.message), 'switched_off')
           }
           return connectWslHostLiveness(liveness, distro, options, Boolean(noBoot))
         })

@@ -40,6 +40,7 @@ export type WslHostLaunchPort = {
     connection?: WslTopodConnection | null
   ) => void
   onStatusesChanged: (listener: () => void) => () => void
+  connectFailed: (record: WslHostDeploymentRecord, error: unknown) => void
 }
 
 export type WslHostLaunchSkip =
@@ -198,13 +199,20 @@ async function attemptWslHostLaunchConnect(
     }
     if (isNoBootRefusal(error)) {
       deferral.untilRunning(record)
-    } else if (!isFinalLaunchFailure(error)) {
+      return
+    }
+    const final = isFinalLaunchFailure(error)
+    // A retry may follow a wait that connected nothing: then this is the first failure.
+    if (final || (retry && shown?.state === 'failed')) {
+      port.connectFailed(record, error)
+    }
+    if (!final) {
       deferral.retryLater(record)
     }
   }
 }
 
-function isFinalLaunchFailure(error: unknown): boolean {
+export function isFinalLaunchFailure(error: unknown): boolean {
   const blocked = topodLaunchBlockedCause(error)
   if (blocked && topodLaunchBlockClearsItself(blocked.reason)) {
     return false

@@ -8,14 +8,14 @@ import {
   type AutomationRunTerminalHost
 } from './runtime-terminal-run-observer'
 
-type TerminalWait = AutomationRunTerminalHost['waitForTerminal']
+type TerminalWait = AutomationRunTerminalHost['parts']['input']['waitForTerminal']
 
 const BUSY = { satisfied: false }
 
 function observerFor(waitForTerminal: TerminalWait) {
   return createRuntimeAutomationRunTerminalObserver({
     getTerminalHandleForPaneKey: () => 'handle-1',
-    waitForTerminal,
+    parts: { input: { waitForTerminal } },
     readTerminal: async () => ({ tail: ['screen'] }),
     canOpenRunTerminals: () => true
   })
