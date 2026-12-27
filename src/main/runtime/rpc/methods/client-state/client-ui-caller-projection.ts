@@ -12,8 +12,7 @@ export function uiForCaller(
 ): PairedUiState & Pick<PersistedUIState, 'hideWorkspacesFromOtherDevices'> {
   const committedState: PersistedUIState = {
     ...state,
-    trustedTopoHooks:
-      context.runtime.getCommittedTrustedTopoHooks?.() ?? state.trustedTopoHooks ?? {}
+    trustedTopoHooks: context.runtime.parts.commands.getCommittedTrustedTopoHooks()
   }
   const ui = omitPairingLocalUiFields(committedState)
   // Presence tells the phone this host shares the filter; older hosts omit it, preserving the phone's local value.

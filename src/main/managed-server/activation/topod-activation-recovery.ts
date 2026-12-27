@@ -25,12 +25,14 @@ import { reconcileTopodDecommission } from '../lifecycle/topod-decommission-reco
 import { recoverFencedTopodStop } from '../lifecycle/topod-decommission-stop'
 import {
   recoverTopodIncumbent,
+  type TopodFailedStart,
   type TopodIncumbentRecoveryOptions
 } from './topod-incumbent-recovery'
 import type { TopodManagedRefusal } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { resumeInterruptedTopodCandidate } from './topod-interrupted-candidate-resume'
 import { errorMessage } from '../../../shared/errors/error-message'
 import { isTopodLaunchFailure } from './topod-launch-failure'
+import { noteTopodBunFailure } from './topod-runtime-fallback-store'
 import {
   clearTopodActivationFailure,
   lastTopodActivationFailure
@@ -251,6 +253,7 @@ async function reconcileTopodTransaction(
     }
   }
   let launchFailure: Error | undefined
+  let failedStart: TopodFailedStart | undefined
   if (
     !options.skipIncumbentLaunch &&
     transaction.operation === 'activate' &&
@@ -260,8 +263,18 @@ async function reconcileTopodTransaction(
     if (readiness && 'outcome' in readiness) {
       return readiness
     }
-    if (readiness && 'launchFailure' in readiness) {
-      launchFailure = readiness.launchFailure
+    if (readiness && 'startFailed' in readiness) {
+      const { reason, process, blamesBuild } = readiness.startFailed
+      launchFailure = readiness.startFailed.launchFailure
+      failedStart = {
+        // A foreground candidate's own supervisor stops it.
+        process: transaction.candidateProcess ? null : process,
+        onStopped: async () => {
+          if (blamesBuild) {
+            await noteFailedStart(options, transaction.candidateVersion, reason)
+          }
+        }
+      }
     } else if (readiness) {
       return {
         outcome: 'recovered',
@@ -281,7 +294,8 @@ async function reconcileTopodTransaction(
     restoreState: plan.restoreState,
     launchedFromState: plan.launchedFromState,
     candidateProcess:
-      transaction.operation === 'activate' ? transaction.candidateProcess : undefined
+      transaction.operation === 'activate' ? transaction.candidateProcess : undefined,
+    failedStart
   })
   return recovery.outcome === 'refused'
     ? { ...recovery, ...(launchFailure ? { launchFailure } : {}) }
@@ -291,4 +305,18 @@ async function reconcileTopodTransaction(
         activeVersion: fallbackIncumbent ? null : plan.activeVersion,
         readiness: recovery.readiness
       }
+}
+
+/** A connect that starts the same Bun build again would wait out the same failure; a Node build has no record to keep. */
+async function noteFailedStart(
+  options: TopodActivationRecoveryOptions,
+  version: string,
+  reason: string
+): Promise<void> {
+  const unsaved = (error: unknown): void =>
+    console.warn('[topod] Could not save the host runtime choice:', error)
+  // The way back to the previous build must not depend on this record.
+  await noteTopodBunFailure(options, version, { kind: 'conclusive', reason }, unsaved).catch(
+    unsaved
+  )
 }

@@ -26,6 +26,8 @@ import {
   type TopodRemoteExecTarget
 } from '../install/topod-remote-runtime-control'
 import { stopInterruptedBunSlot, stopTopodSlot } from './topod-slot-stop'
+import { stopNeverReadyTopodSlot } from './topod-interrupted-start'
+import type { TopodSlotProcess } from '../install/topod-never-ready-process'
 import { topodActivationTransactionRoot } from './topod-activation-transaction'
 import { heldDataRootOwnerFromTopodLog } from '../../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import {
@@ -147,7 +149,9 @@ export async function quiesceInterruptedTopodSlot(
   options: TopodSlotOptions,
   /** `null` when nothing was launched, so only `otherSlot` needs ruling out. */
   version: string | null,
-  otherSlot: TopodSlotIdentity | null
+  otherSlot: TopodSlotIdentity | null,
+  /** The journaled candidate's process, once it had a normal start's time and never became ready. */
+  neverReady: TopodSlotProcess | null = null
 ): Promise<TopodSlotQuiescence> {
   const remoteDir = version === null ? null : topodSlotDir(options, version)
   let stopped: TopodStopOutcome =
@@ -158,7 +162,10 @@ export async function quiesceInterruptedTopodSlot(
     (stopped === 'unknown' || stopped === 'still-running') &&
     (await slotLiveness(options, remoteDir)) === 'LIVE'
   ) {
-    stopped = await stopInterruptedBunSlot(options, remoteDir)
+    stopped =
+      neverReady && stopped === 'unknown'
+        ? await stopNeverReadyTopodSlot(options, remoteDir, neverReady)
+        : await stopInterruptedBunSlot(options, remoteDir)
   }
   let exited = topodStopFreedTheHost(stopped)
   if ((stopped === 'unknown' || stopped === 'unconfirmed') && remoteDir !== null) {

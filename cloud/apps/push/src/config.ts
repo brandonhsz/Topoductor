@@ -48,12 +48,22 @@ const EnvSchema = z.object({
   TOPO_PUSH_VAPID_SUBJECT: OptionalTextSchema,
   // How many proxies append to x-forwarded-for after the client. 0 is Cloud Run
   // alone; raise it to 1 when a load balancer fronts the service.
-  TOPO_PUSH_TRUSTED_PROXY_HOPS: z.coerce.number().int().nonnegative().max(8).default(0)
+  TOPO_PUSH_TRUSTED_PROXY_HOPS: z.coerce.number().int().nonnegative().max(8).default(0),
+  // Both or neither: the push edge (cloud/apps/push-edge) and the secret shared with it.
+  TOPO_PUSH_EDGE_URL: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().url().optional()
+  ),
+  TOPO_PUSH_EDGE_SECRET: z.preprocess(
+    (value) => (value === '' ? undefined : value),
+    z.string().min(32).optional()
+  )
 })
 
 export type ApnsCredentials = { keyPem: string; keyId: string; teamId: string }
 
 export type VapidCredentials = { publicKey: string; privateKey: string; subject: string }
+export type PushEdgeConfig = { origin: string; secret: string }
 
 export type PushConfig = {
   mode: 'active' | 'validation'
@@ -69,6 +79,7 @@ export type PushConfig = {
   fcmProjectId?: string
   webPush?: VapidCredentials
   trustedProxyHops: number
+  edge?: PushEdgeConfig
 }
 
 function canonicalOrigin(value: string, name: string): string {
@@ -131,6 +142,17 @@ function readVapidCredentials(parsed: z.infer<typeof EnvSchema>): VapidCredentia
   }
 }
 
+function readEdgeConfig(parsed: z.infer<typeof EnvSchema>): PushEdgeConfig | undefined {
+  const { TOPO_PUSH_EDGE_URL: origin, TOPO_PUSH_EDGE_SECRET: secret } = parsed
+  if (!origin && !secret) {
+    return undefined
+  }
+  if (!origin || !secret) {
+    throw new Error('TOPO_PUSH_EDGE_URL and TOPO_PUSH_EDGE_SECRET must be configured together')
+  }
+  return { origin: canonicalOrigin(origin, 'TOPO_PUSH_EDGE_URL'), secret }
+}
+
 export function loadPushConfig(env: NodeJS.ProcessEnv = process.env): PushConfig {
   const parsed = EnvSchema.parse(
     Object.fromEntries(
@@ -153,6 +175,7 @@ export function loadPushConfig(env: NodeJS.ProcessEnv = process.env): PushConfig
     apnsTopic: parsed.TOPO_PUSH_APNS_TOPIC,
     fcmProjectId: parsed.TOPO_PUSH_FCM_PROJECT_ID,
     webPush: readVapidCredentials(parsed),
-    trustedProxyHops: parsed.TOPO_PUSH_TRUSTED_PROXY_HOPS
+    trustedProxyHops: parsed.TOPO_PUSH_TRUSTED_PROXY_HOPS,
+    edge: readEdgeConfig(parsed)
   }
 }

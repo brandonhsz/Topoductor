@@ -1,14 +1,13 @@
-import { createHash } from 'node:crypto'
 import type { DurablePushStore, QueuedPushDelivery } from './durable-push-store.js'
 import type { ApnsClient } from '../providers/apns/apns-client.js'
-import type {
-  PushDeviceRegistryStore,
-  PushDeviceRegistration
-} from '../devices/device-registry-store.js'
+import type { PushDeviceRegistryStore } from '../devices/device-registry-store.js'
 import type { FcmClient } from '../providers/fcm/fcm-client.js'
 import type { WebPushClient, WebPushDevice } from '../providers/webpush/web-push-client.js'
 import { fingerprintLogPrefix } from '../host-auth/host-fingerprint.js'
 import { buildPushDelivery } from './push-delivery-message.js'
+import { receiptRecipient } from './receipt-recipient.js'
+import { edgeReceiptSlot } from '@topo-cloud/push-contract/edge-host-slot'
+import type { EdgeReceiptQuery } from '@topo-cloud/push-contract/edge-link-messages'
 import type { PushProviderOutcome } from '../providers/push-provider-outcome.js'
 
 export type PushDispatcherOptions = {
@@ -17,6 +16,8 @@ export type PushDispatcherOptions = {
   fcm?: FcmClient
   webPush?: WebPushClient
   onOutcome?: (outcome: PushProviderOutcome['status']) => void
+  // Asks the push edge about a receipt it issued.
+  edgeCovers?: (query: EdgeReceiptQuery) => Promise<boolean>
 }
 
 function parseWebPushDevice(token: string): WebPushDevice | null {
@@ -60,9 +61,9 @@ export class PushDispatcher {
     if (
       receipt &&
       receipt !== 'request' &&
-      (await store
-        .covers(receipt, receiptRecipient(receipt, device), delivery.sound)
-        .catch(() => false))
+      (await this.covers(store, receipt, receiptRecipient(receipt, device), delivery.sound).catch(
+        () => false
+      ))
     ) {
       return { status: 'covered' }
     }
@@ -104,5 +105,17 @@ export class PushDispatcher {
     return outcome.status === 'sent' && receipt === 'request'
       ? { ...outcome, recipient: receiptRecipient(queued.id, device) }
       : outcome
+  }
+
+  private async covers(
+    store: DurablePushStore,
+    receiptId: string,
+    recipient: string,
+    sound?: boolean
+  ): Promise<boolean> {
+    const { edgeCovers } = this.options
+    return edgeCovers && edgeReceiptSlot(receiptId) !== null
+      ? await edgeCovers({ receiptId, recipient, silent: sound === false })
+      : await store.covers(receiptId, recipient, sound)
   }
 }

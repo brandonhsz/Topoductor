@@ -5,7 +5,7 @@ import { writeTopodActivationRecord } from './topod-activation-record-store'
 import type { TopodActivateTransaction } from './topod-activation-transaction'
 import { writeTopodActivationTransaction } from './topod-activation-transaction-store'
 import { withTopodActivationCandidateReady } from './topod-activation-transaction-transitions'
-import { TopodActiveReadinessError } from './topod-active-readiness'
+import { TopodActiveReadinessError, TopodLaunchReadinessError } from './topod-active-readiness'
 import { topodLivenessProvenExited } from '../install/topod-remote-launch'
 import {
   TOPOD_RECOVERY_CHANGED_STATE_CODE,
@@ -19,12 +19,26 @@ import {
 } from './topod-recovery-slot'
 import type { TopodIncumbentRecoveryOptions } from './topod-incumbent-recovery'
 import { isTopodLaunchFailure } from './topod-launch-failure'
+import { readTopodSlotProcess, waitOutInterruptedStart } from './topod-interrupted-start'
+import type { TopodSlotProcess } from '../install/topod-never-ready-process'
+import { isWindowsRemoteHost } from '../../ssh/remote-host/ssh-remote-platform'
 
-/** Under the held fence, return null (or the candidate's launch failure) for undo; a refusal leaves the host untouched for an operator. */
+/** The candidate ran and did not pass its start; `process` is set while it may still run. */
+export type TopodCandidateStartFailure = {
+  startFailed: {
+    reason: string
+    process: TopodSlotProcess | null
+    launchFailure?: Error
+    /** False when the host named another cause, such as a data folder in use. */
+    blamesBuild: boolean
+  }
+}
+
+/** Under the held fence, return null (or how the candidate's start failed) for undo; a refusal leaves the host untouched for an operator. */
 export async function resumeInterruptedTopodCandidate(
   options: TopodIncumbentRecoveryOptions,
   transaction: TopodActivateTransaction
-): Promise<ServeReadiness | TopodManagedRefusal | { launchFailure: Error } | null> {
+): Promise<ServeReadiness | TopodManagedRefusal | TopodCandidateStartFailure | null> {
   const snapshotState = transaction.snapshot.state
   const incumbent = transaction.recordBefore.active
   if (
@@ -61,6 +75,10 @@ export async function resumeInterruptedTopodCandidate(
   if (candidateLiveness === 'UNKNOWN') {
     return null
   }
+  const watched =
+    candidateLiveness === 'LIVE' && !isWindowsRemoteHost(options.host)
+      ? await waitOutInterruptedStart(options, candidate.remoteDir, transaction.updatedAt)
+      : null
   let readiness: ServeReadiness
   try {
     readiness = await ensureTopodSlotServing(options, candidate)
@@ -68,7 +86,14 @@ export async function resumeInterruptedTopodCandidate(
     // Only candidate evidence permits undo; unanswered hosts retain the fence.
     if (error instanceof TopodActiveReadinessError && error.verdict !== 'unverifiable') {
       // Undo still follows; the failed candidate launch is a failed run all the same.
-      return isTopodLaunchFailure(error) ? { launchFailure: error } : null
+      const launchFailure = isTopodLaunchFailure(error) ? { launchFailure: error } : {}
+      const blamesBuild = !(error instanceof TopodLaunchReadinessError && error.code)
+      // A relaunch is a new process, which has just had its whole wait.
+      const process =
+        isTopodLaunchFailure(error) && !isWindowsRemoteHost(options.host)
+          ? await readTopodSlotProcess(options, candidate.remoteDir)
+          : watched
+      return { startFailed: { reason: error.message, process, blamesBuild, ...launchFailure } }
     }
     throw error
   }

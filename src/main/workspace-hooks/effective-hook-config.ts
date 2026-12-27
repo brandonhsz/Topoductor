@@ -138,19 +138,16 @@ export function resolveUnattendedSetupDecision(
   return resolveUnattendedSetupLaunch(repo, requested, trust).decision
 }
 
-/** Safely read persisted hook trust from a runtime service; fails closed when UI state is unavailable. */
-export function readUnattendedSetupTrustContext(runtime: {
-  getCommittedTrustedTopoHooks?: () => PersistedTrustedTopoHooks
-  getUIState?: () => { trustedTopoHooks?: PersistedTrustedTopoHooks }
-  listRepos?: () => readonly { id: string }[]
-}): UnattendedSetupTrustContext | undefined {
+/** Safely reads the saved hook trust; fails closed when it is unavailable. */
+export function readUnattendedSetupTrustContext(
+  commands: { getCommittedTrustedTopoHooks(): PersistedTrustedTopoHooks },
+  catalog: { listRepos(): readonly { id: string }[] }
+): UnattendedSetupTrustContext | undefined {
   try {
-    const trustedTopoHooks =
-      runtime.getCommittedTrustedTopoHooks?.() ?? runtime.getUIState?.()?.trustedTopoHooks
-    if (!trustedTopoHooks) {
-      return undefined
+    return {
+      trustedTopoHooks: commands.getCommittedTrustedTopoHooks(),
+      repos: catalog.listRepos()
     }
-    return { trustedTopoHooks, repos: runtime.listRepos?.() }
   } catch {
     return undefined
   }

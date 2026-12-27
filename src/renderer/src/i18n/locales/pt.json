@@ -4856,6 +4856,20 @@
           "localBaseRefNotUpdatedDirty": "Alterações não confirmadas em {{value0}}.",
           "localBaseRefNotUpdatedNotFastForward": "Commits apenas locais em {{value0}}.",
           "localBaseRefNotUpdatedError": "Erro do Git.",
+          "staleBaseTitle": "Não foi possível buscar {{value0}}",
+          "staleBaseTimedOutTitle": "O tempo para buscar {{value0}} esgotou",
+          "staleBaseMissingTitle": "{{value0}} não existe mais",
+          "staleBaseImpact": "Este espaço de trabalho pode estar desatualizado.",
+          "staleBaseCheckNetwork": "Verifique sua conexão de rede.",
+          "staleBaseCheckCredentials": "Verifique suas credenciais do Git para {{value0}}.",
+          "staleBaseCheckNetworkAndCredentials": "Verifique sua rede e suas credenciais do Git.",
+          "staleBaseChooseAnother": "Escolha outra branch base na próxima vez.",
+          "staleBaseTryAgain": "Tentar novamente",
+          "staleBaseFetching": "Buscando…",
+          "staleBaseUpdated": "Atualizado para a versão mais recente de {{value0}}",
+          "staleBaseFetched": "{{value0}} buscada",
+          "staleBaseNotMoved": "Este espaço de trabalho não foi alterado.",
+          "staleBaseRebase": "Para atualizá-lo, faça rebase de {{value0}} no Controle de código-fonte.",
           "c6cf133786": "Este espaço de trabalho não está mais disponível.",
           "5366d13eec": "Espaço de trabalho excluído, branch mantida",
           "2e17f825d4": "Worktree excluída, branch mantida",
@@ -5530,7 +5544,7 @@
         "wslDefault": "Padrão do WSL"
       },
       "sidebarWorktreeActivation": {
-        "wakeEphemeralVmFailed": "Falha ao ativar o espaço de trabalho de VM efêmera"
+        "wakeEphemeralVmFailed": "Falha ao despertar a VM"
       },
       "ephemeralVmWorkspaceTarget": {
         "projectRootRegistrationFailed": "Falha ao registrar no runtime a raiz do projeto criada pela receita.",
@@ -13291,7 +13305,6 @@
             "476b77745b": "Alterar Ref Base",
             "ed34038d0d": "Atualizar comparação de branch",
             "a9bf7c171a": "Falha no Commit",
-            "011f9713fc": "Commit bloqueado",
             "cc199ccc5f": "Mais ações de commit e remote",
             "4d6e1fd7f3": "Mais ações",
             "37a81f29ad": "Gerando mensagem de commit. Clique para parar.",
@@ -13441,7 +13454,6 @@
               "9e5ccd00aa": "Contexto da falha de push indisponível",
               "054ead86b1": "Corrigir Falha de Push Com IA",
               "15b7f210d7": "Escolha o agente e edite a entrada completa do comando antes de iniciar.",
-              "011f9713fc": "Push bloqueado",
               "60bd988f0b": "Correção por IA",
               "03d238218c": "Detalhes",
               "a9bf7c171a": "Falha no Push",
@@ -15653,7 +15665,7 @@
           }
         },
         "WorktreeCardPorts": {
-          "3240f320d7": "Portas em Tempo Real",
+          "3240f320d7": "Portas em tempo real",
           "2f854442ff": "Parar Processo",
           "c8067a829a": "Copiar {{value0}}",
           "33bc7d7495": "Abrir no Navegador",
@@ -24329,6 +24341,7 @@
         "permissionAsk": "Pedir aprovação",
         "permissionAskDescription": "Pede aprovação antes de edições e comandos que suas configurações não permitem",
         "permissionAskSharedDescription": "Pede aprovação antes de edições ou comandos que ainda não tem permissão para realizar",
+        "permissionAskMiniMaxDescription": "Edita arquivos do projeto sem pedir aprovação; pede aprovação antes de outras edições e de comandos mais arriscados",
         "permissionAcceptEdits": "Aceitar edições",
         "permissionAcceptEditsDescription": "Aprova edições e comandos de arquivo; pede aprovação para o restante",
         "permissionAcceptEditsAntigravityDescription": "Aprova edições de arquivo; pede aprovação para o restante",
@@ -24638,6 +24651,7 @@
         "copied": "Copiado",
         "copy": "Copiar mensagem"
       },
+      "scrollMessageToTop": "Rolar esta mensagem para o topo",
       "loadingEarlier": "Carregando…",
       "loadEarlier": "Carregar mensagens anteriores",
       "loadEarlierFailed": "Não foi possível carregar as mensagens anteriores.",
@@ -26408,7 +26422,9 @@
       },
       "tookOver": "Assumiu {{workspace}}",
       "notes": {
-        "add": "Adicionar",
+        "saveNote": "Salvar nota",
+        "keep": "Manter",
+        "discardAll": "Descartar suas notas?",
         "addNote": "Adicionar nota",
         "annotate": "Anotar",
         "annotateUnavailable": "Não é possível desenhar notas nesta imagem.",
@@ -26417,7 +26433,6 @@
         "captureFailed": "Não foi possível capturar este quadro. Marque de novo para tentar outra vez.",
         "clear": "Limpar",
         "close": "Fechar",
-        "closeEditor": "Fechar editor",
         "copied": "Copiada como PNG",
         "copy": "Copiar imagem",
         "discard": "Descartar",

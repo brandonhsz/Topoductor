@@ -127,7 +127,6 @@ bun-aot-runtime-lifecycle.ts findLiveDaemonPinnedBunAotVersions
 bun-aot-runtime-manager.ts BunAotBootInitResult
 bundled-skill-plan-fixtures.test-support.ts doneResult
 bundled-skill-plan-fixtures.test-support.ts planOf
-cdp-bridge.ts CdpBridge
 chat-worker-usage-limit-stall.ts USAGE_LIMIT_UNKNOWN_RESET_STALL_MS
 check-details-reading-fixture.ts measuredReadingNode
 check-details-reading-fixture.ts readingFixture

@@ -257,6 +257,7 @@ import {
   BotSlackTeam,
   BotTeamsBot,
   BotTeamsCompany,
+  BotTeamsSetUp,
   BotTelegramConnectToken,
   BotTelegramDisconnect,
   BotTelegramId,
@@ -736,8 +737,8 @@ import {
   CalendarSuggestTimeParams,
   CalendarUpdateParams,
   GmailDraftParams,
-  GmailModifyParams,
-  GmailSendParams
+  GmailDraftRefParams,
+  GmailModifyParams
 } from './google-write-params'
 import {
   HarnessFlowsGetParams,
@@ -1119,6 +1120,7 @@ import {
   GitRebaseFromBase,
   GitRemoteCommitUrl,
   GitRemoteFileUrl,
+  GitRetryStaleBase,
   GitSwitchBranch,
   GitTargetedRemote,
   GitUpstreamStatusParams
@@ -1812,7 +1814,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'bots.teamShares.remove': BotTeamSharesRemove,
   'bots.teamShares.resend': BotTeamSharesRemove,
   'bots.teams.disconnect': BotTeamsCompany,
-  'bots.teams.setUp': BotTeamsBot,
+  'bots.teams.setUp': BotTeamsSetUp,
   'bots.teams.state': BotTeamsBot,
   'bots.telegram.cancelPairing': BotTelegramPairingId,
   'bots.telegram.checkPrivacy': BotTelegramId,
@@ -2181,6 +2183,7 @@ export const RPC_PARAMS_BY_METHOD = {
   'git.remoteCommitUrl': GitRemoteCommitUrl,
   'git.remoteFileUrl': GitRemoteFileUrl,
   'git.resolveConflict': GitResolveConflict,
+  'git.retryStaleBase': GitRetryStaleBase,
   'git.revert': GitCommitAction,
   'git.sequencerAbort': GitSequencer,
   'git.sequencerContinue': GitSequencer,
@@ -2313,7 +2316,8 @@ export const RPC_PARAMS_BY_METHOD = {
   'google.gmail.modify': GmailModifyParams,
   'google.gmail.read': GmailReadParams,
   'google.gmail.search': GmailSearchParams,
-  'google.gmail.send': GmailSendParams,
+  'google.gmail.send': GmailDraftRefParams,
+  'google.gmail.trashDraft': GmailDraftRefParams,
   'google.readDownload': GoogleDownloadPartParams,
   'google.sheets.append': SheetsAppendParams,
   'google.sheets.create': SheetsCreateParams,

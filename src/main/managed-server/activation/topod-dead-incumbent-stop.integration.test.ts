@@ -1,6 +1,7 @@
 // Run the real stop and liveness scripts in /bin/sh against an incumbent that died before readiness (#52171).
-import { execFileSync, spawn, spawnSync } from 'node:child_process'
-import { mkdirSync, mkdtempSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
+import { execFileSync, spawn, spawnSync, type ChildProcess } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -28,6 +29,15 @@ import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform
 import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
 import { readWslTopodIncumbent } from '../../wsl/topod/wsl-topod-incumbent'
 import { emptyTopodActivationRecord } from './topod-activation-record'
+import { TOPOD_LAUNCHER_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import {
+  topodSlotProcessCommand,
+  parseTopodSlotProcess,
+  stopNeverReadyTopodCommand,
+  type TopodSlotProcess
+} from '../install/topod-never-ready-process'
+import { execTopodRemote } from '../install/topod-remote-runtime-control'
+import { TOPOD_FENCE_OWNER_FILENAME, runWithTopodFence } from './topod-activation-fence-scope'
 
 const describeOnPosix = process.platform === 'win32' ? describe.skip : describe
 let root = ''
@@ -208,3 +218,82 @@ describe.skipIf(process.platform !== 'linux')('recovering from an interrupted Bu
     }
   })
 })
+
+describe.skipIf(process.platform !== 'linux')(
+  'stopping a Node server that never became ready',
+  () => {
+    let server: ChildProcess
+    let target: TopodSlotProcess
+    const slot = () => ({
+      host: options().host,
+      remoteInstallDir: remoteDir,
+      nodePath: process.execPath
+    })
+    const send = (signal: 'TERM' | 'KILL', named = target) =>
+      execTopodRemote(options(), stopNeverReadyTopodCommand(slot(), named, signal, 1)).then((out) =>
+        out.trim().split('\n').at(-1)
+      )
+    const start = async (script: string): Promise<TopodSlotProcess> => {
+      writeFileSync(
+        script,
+        "process.on('SIGTERM', () => {}); console.log('up'); setInterval(() => {}, 1000)"
+      )
+      server = spawn(process.execPath, [script, '--json'], { stdio: ['ignore', 'pipe', 'ignore'] })
+      await once(server.stdout!, 'data')
+      writeFileSync(join(remoteDir, TOPOD_PID_FILENAME), String(server.pid))
+      const found = parseTopodSlotProcess(
+        await execTopodRemote(options(), topodSlotProcessCommand(slot()))
+      )
+      return found?.process ?? { pid: Number(server.pid), startedAt: 'none' }
+    }
+    const alive = () => server.exitCode === null && server.signalCode === null
+
+    beforeEach(async () => {
+      target = await start(join(remoteDir, TOPOD_LAUNCHER_FILENAME))
+    })
+    afterEach(() => {
+      server.kill('SIGKILL')
+    })
+
+    it('ends one that ignores SIGTERM', async () => {
+      expect(await send('TERM')).toBe('STILL_RUNNING')
+      expect(await send('KILL')).toBe('KILLED')
+    })
+
+    it.each(['TERM', 'KILL'] as const)(
+      'sends no %s to a server it must not stop',
+      async (signal) => {
+        const readiness = join(remoteDir, TOPOD_READINESS_FILENAME)
+        writeFileSync(readiness, `log line\n${JSON.stringify({ type: 'topo_server_ready' })}\n`)
+        expect(await send(signal)).toBe('UNKNOWN')
+        writeFileSync(readiness, '')
+
+        expect(await send(signal, { ...target, startedAt: '1' })).toBe('UNKNOWN')
+
+        server.kill('SIGSTOP')
+        await expect.poll(() => readFileSync(`/proc/${server.pid}/stat`, 'utf8')).toContain(') T ')
+        expect(await send(signal)).toBe('UNKNOWN')
+        server.kill('SIGCONT')
+
+        const lockDir = join(root, 'fence')
+        mkdirSync(lockDir)
+        writeFileSync(join(lockDir, TOPOD_FENCE_OWNER_FILENAME), 'another desktop')
+        await expect(
+          runWithTopodFence({ lockDir, token: 'ours' }, () => send(signal))
+        ).rejects.toThrow()
+        expect(alive()).toBe(true)
+      }
+    )
+
+    it('leaves a process with another command line alone', async () => {
+      server.kill('SIGKILL')
+      const named = await start(join(root, 'other.js'))
+      expect(named.startedAt).toBe('none')
+      const startedAt = readFileSync(`/proc/${server.pid}/stat`, 'utf8')
+        .split(') ')[1]
+        .split(' ')[19]
+      expect(await send('KILL', { pid: named.pid, startedAt })).toBe('UNKNOWN')
+      expect(alive()).toBe(true)
+    })
+  }
+)
