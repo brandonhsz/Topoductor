@@ -4,10 +4,12 @@ import {
   nativeChatVisualMarkdownImageSources
 } from '../../markdown/native-chat-markdown-image-sources'
 import { useContext, useDeferredValue, useMemo, useState } from 'react'
-import type { AgentSessionTurnRetryActivity } from '../../../../../../shared/agent-session/agent-session-wire'
 import { nativeChatLiveLine } from '../../../../../../shared/native-chat/transcript/row-content/native-chat-live-line'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
-import type { NativeChatTranscriptSlotsInput } from './native-chat-transcript-input'
+import type {
+  NativeChatTranscriptSlotsHookInput,
+  NativeChatTranscriptSlotsInput
+} from './native-chat-transcript-input'
 import { createNativeChatStreamedTranscript } from './native-chat-transcript-streamed-slots'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import { useNativeChatWorkers } from '../../native-chat-workers-context'
@@ -36,26 +38,7 @@ import {
 const ALWAYS_DRAW_USAGE_LIMIT = (): boolean => true
 
 const NO_ROWS: readonly NativeChatMessage[] = []
-export function useNativeChatTranscriptSlots(
-  input: Omit<
-    NativeChatTranscriptSlotsInput,
-    'liveReasoningId' | 'workers' | 'usageLimitNoticeDraws'
-  > & {
-    /** `messages` as of their last change other than a streaming reply's text, row for row. */
-    structureMessages?: readonly NativeChatMessage[]
-    agentName?: string
-    line: {
-      /** The row drawn under the transcript, if any. */
-      tailRow: 'awaiting-input' | 'activity' | null
-      thinking: boolean
-      stopping?: boolean
-      activityText?: string | null
-      retry?: AgentSessionTurnRetryActivity | null
-      waitingFor?: string | null
-      delivering?: boolean
-    }
-  }
-) {
+export function useNativeChatTranscriptSlots(input: NativeChatTranscriptSlotsHookInput) {
   const { line, structureMessages, agentName } = input
   const visualOwner = useContext(NativeChatVisualOwnerContext)
   const inSubagentSheet = useContext(NativeChatInSubagentSheet)
@@ -149,6 +132,7 @@ export function useNativeChatTranscriptSlots(
     claudeArtifacts,
     expandedTurnKeys,
     isWorking,
+    queueSendsNext,
     lifecycleWorking,
     subagentHeads,
     forkOffer,
@@ -230,6 +214,7 @@ export function useNativeChatTranscriptSlots(
       claudeArtifacts,
       expandedTurnKeys,
       isWorking,
+      queueSendsNext,
       lifecycleWorking,
       subagentHeads,
       liveReasoningId,
@@ -261,6 +246,7 @@ export function useNativeChatTranscriptSlots(
       imageSources,
       forkOffer,
       isWorking,
+      queueSendsNext,
       lifecycleWorking,
       liveReasoningId,
       liveTurnKey,

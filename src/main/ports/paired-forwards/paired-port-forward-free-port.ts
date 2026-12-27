@@ -26,6 +26,8 @@ export function addPairedForwardOnFirstFreePort(
       ),
     remove: (id) => manager.removeForwardAndWait(id),
     holdsIpv6Loopback: true,
-    reservedLocalPorts: reserved
+    // A forward that asked for any port keeps off the server's number, which local simulators start on.
+    reservedLocalPorts:
+      preferred.localPort === 0 ? new Set([...reserved, preferred.remotePort]) : reserved
   })
 }

@@ -51,12 +51,9 @@ export function useTopoChatHistoryDiskUsage(
     }
     const target = runtimeTargetForOwnerEnvironment(environmentId)
     let current = true
-    void callRuntimeRpc<TopoChatHistoryDiskUsage>(
-      target,
-      'workspaceCleanup.topoChatHistoryDiskUsage',
-      undefined,
-      { timeoutMs: DISK_USAGE_TIMEOUT_MS }
-    ).then(
+    void callRuntimeRpc(target, 'workspaceCleanup.topoChatHistoryDiskUsage', undefined, {
+      timeoutMs: DISK_USAGE_TIMEOUT_MS
+    }).then(
       (usage) => {
         if (current) {
           setState({ ownerKey, revision, usage })

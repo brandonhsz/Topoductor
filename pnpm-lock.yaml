@@ -215,7 +215,7 @@ patchedDependencies:
   '@xterm/addon-search@0.17.0-beta.334': 47b5ecf0a54fde28696aa1cce20566cd26fcd64b8e7f661da71bf270225d2e21
   '@xterm/addon-serialize@0.15.0-beta.334': 254884539239529b3a5e009e4ac715fdffcdd441f278244e0eb49ede8daf4ddb
   '@xterm/addon-webgl@0.20.0-beta.333': 4ff85ea7c6a24a55a2079e8180310af29c687ec591ede7bbde71096cc40f8c2c
-  '@xterm/headless@6.1.0-beta.338': ce9c8f1908d7c8fe15a6ab500718a50d808158abf72521f77b6ce6d5b9021dbe
+  '@xterm/headless@6.1.0-beta.338': 131ae63a979006aa0b882ab21137089377224c211376b513f2928c798068d393
   '@xterm/xterm@6.1.0-beta.340': d0ce9306d16654e0b54724b72ceab85e70bc1986ebc706749211f2a332518643
   app-builder-lib@26.15.3: 9f0d3984f8674cd743144772dd4585bc787803aa26b3389ec1f5a82ee6bdee52
   electron-updater@6.8.12: 3f11ad452f0b7d882cc5727fd4037faa5c1ae204192949f1fdc84d64fd2f29f6
@@ -468,7 +468,7 @@ importers:
         version: 0.20.0-beta.333(patch_hash=4ff85ea7c6a24a55a2079e8180310af29c687ec591ede7bbde71096cc40f8c2c)(@xterm/xterm@6.1.0-beta.340(patch_hash=d0ce9306d16654e0b54724b72ceab85e70bc1986ebc706749211f2a332518643))
       '@xterm/headless':
         specifier: 6.1.0-beta.338
-        version: 6.1.0-beta.338(patch_hash=ce9c8f1908d7c8fe15a6ab500718a50d808158abf72521f77b6ce6d5b9021dbe)
+        version: 6.1.0-beta.338(patch_hash=131ae63a979006aa0b882ab21137089377224c211376b513f2928c798068d393)
       '@xterm/xterm':
         specifier: 6.1.0-beta.340
         version: 6.1.0-beta.340(patch_hash=d0ce9306d16654e0b54724b72ceab85e70bc1986ebc706749211f2a332518643)
@@ -11274,7 +11274,7 @@ snapshots:
     dependencies:
       '@xterm/xterm': 6.1.0-beta.340(patch_hash=d0ce9306d16654e0b54724b72ceab85e70bc1986ebc706749211f2a332518643)
 
-  '@xterm/headless@6.1.0-beta.338(patch_hash=ce9c8f1908d7c8fe15a6ab500718a50d808158abf72521f77b6ce6d5b9021dbe)': {}
+  '@xterm/headless@6.1.0-beta.338(patch_hash=131ae63a979006aa0b882ab21137089377224c211376b513f2928c798068d393)': {}
 
   '@xterm/xterm@6.1.0-beta.340(patch_hash=d0ce9306d16654e0b54724b72ceab85e70bc1986ebc706749211f2a332518643)': {}
 

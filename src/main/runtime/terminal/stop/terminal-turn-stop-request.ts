@@ -326,6 +326,8 @@ export abstract class TopoRuntimeWithTerminalTurnStops extends TopoRuntimeWithRe
       lease.release(agent === 'antigravity')
       return
     }
+    // A stopped turn drops the check its pointer queued.
+    this.orchestrationMailboxPointerDelivery.holds.forgetPty(target.ptyId)
     let settlement: WriteSettlement
     try {
       settlement = await writeOrchestrationPointerWithSettlement({

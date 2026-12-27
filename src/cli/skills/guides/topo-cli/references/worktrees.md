@@ -68,3 +68,5 @@ TOPO workspace cleanup report --json
 These three only read. In `preview`, `rows[].evaluation` says what the user's rules would remove if they ran now, and why the rest stays; use it to answer what could go.
 
 `TOPO workspace cleanup run --json` applies the rules now: it checks each workspace again and removes what still matches. `TOPO workspace cleanup rules set --rule <rule> --on|--off --json` changes one rule for the whole host; a project's own setting still wins. A rule turned on can remove workspaces later by itself.
+
+In a general cleanup of Git worktrees or folders, never delete one that `TOPO worktree ps` lists for the same host, wherever it lies, unless the user asked to remove that workspace; compare real paths, not links. A missing row does not prove a folder is free: Topo can hide a worktree, `truncated: true` cuts the list, and hosts in `hostScope.omittedHostIds` were not read. When in doubt, keep it and tell the user.

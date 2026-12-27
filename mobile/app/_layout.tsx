@@ -41,6 +41,7 @@ import { consumeInitialLaunchIntent } from '../src/navigation/initial-launch-int
 import { recoverMobileRelayPairing } from '../src/pairing/mobile-relay-pairing-recovery'
 import { appUpdateChecker, isRetiredGithubAndroidApp } from '../src/app-update/app-update-runtime'
 import { hotUpdater } from '../src/app-update/hot-updater-client'
+import { phoneAccount } from '../src/account/phone-account'
 import { AppMoveScreen } from '../src/app-move/AppMoveScreen'
 import { SideSafeArea } from '../src/layout/side-safe-area'
 import { useBelowTopBarGestureResponseDistance } from '../src/navigation/below-top-bar-gesture-response-distance'
@@ -175,6 +176,7 @@ function RootLayout() {
   useEffect(() => appUpdateChecker.start(), [])
   useEffect(() => startAndroidForegroundPushPresentation(), [])
   useEffect(() => startJsStallWatch(), [])
+  useEffect(() => phoneAccount.start(), [])
 
   // Notification taps arrive through expo-notifications, not Linking; route both cold and warm responses to their host/worktree.
   useEffect(() => {

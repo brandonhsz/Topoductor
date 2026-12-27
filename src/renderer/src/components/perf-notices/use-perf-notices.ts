@@ -15,13 +15,9 @@ import {
 } from '../../../../shared/perf-notices/perf-notice-settings'
 import { canShowPerfNotice } from './perf-notice-ledger'
 import { isDiskAlmostFull } from '../../../../shared/diagnostics/perf-notice-signals'
-import {
-  TOPO_CHAT_HISTORY_NOTICE_BYTES,
-  type TopoChatHistoryDiskUsage
-} from '../../../../shared/workspace-cleanup/topo-chat-history-disk-usage'
+import { TOPO_CHAT_HISTORY_NOTICE_BYTES } from '../../../../shared/workspace-cleanup/topo-chat-history-disk-usage'
 import { HIDDEN_TAB_MIN } from './perf-notice-rules'
 import { memorySaverHours, showPerfNotice, type PerfNotice } from './perf-notice-toast'
-import type { OldTopoChatsPreview } from '../../../../shared/workspace-cleanup/old-topo-chats'
 import { withTimeout } from '../../../../shared/concurrency/promise-timeout-fallback'
 
 const MINUTE = 60_000
@@ -96,12 +92,9 @@ async function nextNotice(
   ) {
     const target = runtimeTargetForOwnerEnvironment(null)
     const usage = await withTimeout(
-      callRuntimeRpc<TopoChatHistoryDiskUsage>(
-        target,
-        'workspaceCleanup.topoChatHistoryDiskUsage',
-        undefined,
-        { timeoutMs: CHAT_HISTORY_TIMEOUT_MS }
-      ),
+      callRuntimeRpc(target, 'workspaceCleanup.topoChatHistoryDiskUsage', undefined, {
+        timeoutMs: CHAT_HISTORY_TIMEOUT_MS
+      }),
       CHAT_HISTORY_TIMEOUT_MS,
       null
     )
@@ -110,14 +103,9 @@ async function nextNotice(
     }
     tracking.chatHistoryMeasuredAt = Date.now()
     const preview = await withTimeout(
-      callRuntimeRpc<OldTopoChatsPreview | null>(
-        target,
-        'workspaceCleanup.oldTopoChats',
-        undefined,
-        {
-          timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
-        }
-      ),
+      callRuntimeRpc(target, 'workspaceCleanup.oldTopoChats', undefined, {
+        timeoutMs: OLD_CHATS_MEASURE_TIMEOUT_MS
+      }),
       OLD_CHATS_MEASURE_TIMEOUT_MS,
       null
     )
@@ -137,7 +125,7 @@ async function nextNotice(
       timeoutId = setTimeout(() => resolve(null), CHAT_HISTORY_TIMEOUT_MS)
     })
     const usage = await Promise.race([
-      callRuntimeRpc<TopoChatHistoryDiskUsage>(
+      callRuntimeRpc(
         runtimeTargetForOwnerEnvironment(null),
         'workspaceCleanup.topoChatHistoryDiskUsage',
         undefined,

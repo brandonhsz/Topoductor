@@ -5,7 +5,7 @@ import {
 } from '../../../../shared/ai-vault/contracts/ai-vault-types'
 import { buildTopoJournalSessionPath } from '../../../../shared/ai-vault/session-display/topo-journal-session-path'
 import { extractString } from '../../../../shared/text/trimmed-string'
-import { timedSqliteStatement } from '../../../native-chat/agent-session-journal/journal-read-snapshot-span'
+import { timedSqliteStatement } from '../../../native-chat/agent-session-journal/sql-reader/journal-read-snapshot-span'
 import type SyncDatabase from '../../../sqlite/sync-database'
 import { tableExists } from '../../../opencode-usage/schema-helpers'
 import { asRecord } from '../../parsing/session-record-fields'

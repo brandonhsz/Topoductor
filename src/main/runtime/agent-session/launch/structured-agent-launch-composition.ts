@@ -161,7 +161,7 @@ export function composeStructuredLaunch<L>(
     const resolved = await composedPart(definition, sources, part, input)
     try {
       const record = admittedRecord(definition, sources.store, identity.sessionId)
-      const sessionEnv = sources.resolveSessionEnv ? await sources.resolveSessionEnv(record) : null
+      const sessionEnv = (await sources.resolveSessionEnv?.(record, resolved)) ?? null
       const child = await structuredSessionChildEnv.sealStructuredLaunchChildAsync({
         agent: definition.agent,
         sessionId: identity.sessionId,

@@ -60,7 +60,7 @@ import { linkedSkillsSection } from '../../../native-chat/native-chat-skill-root
 import {
   nothingExchangedOn,
   type SavedProviderTurnReads
-} from '../../../native-chat/agent-session-journal/journal-provider-turn-saved'
+} from '../../../native-chat/agent-session-journal/chat-reads/journal-provider-turn-saved'
 
 export type CodexStructuredLaunchPartDeps = CodexTopoLaunchDeps & {
   resolveLaunchArgs: () => Promise<string[]> | string[]

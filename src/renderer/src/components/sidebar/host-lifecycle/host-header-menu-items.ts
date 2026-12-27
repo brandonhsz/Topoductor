@@ -32,7 +32,7 @@ export type HostHeaderMenuInput = {
   blockedReason?: RuntimeHostBlockedReason
   /** False for a server Topo pairs itself (over SSH), whose repair is Connect, not an access link. */
   repairableWithAccessLink?: boolean
-  /** A WSL host whose distro is stopped; Start is the one act that boots it (E9). */
+  /** A WSL host whose distro is stopped; Start is the one act that boots it. */
   wslDistroStopped?: boolean
   /** Desktop builds can open a host's screen; web and mobile clients cannot. */
   remoteDesktopSupported?: boolean

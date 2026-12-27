@@ -6,6 +6,7 @@ import {
   setMacInstallPreflightInProgress
 } from '../mac-install/updater-mac-install'
 import { recordUpdaterLifecycle } from '../updater-lifecycle-diagnostics'
+import { prestageBunAotRuntimeForUpdate } from '../../runtime/bun-aot-runtime-lifecycle'
 import { isExternallyManagedLinuxInstall } from '../linux-package/linux-update-package-type'
 import type {
   QuitAndInstallAdmission,
@@ -256,6 +257,7 @@ export abstract class UpdaterDownloadInstall extends UpdaterUnsignedMacInstall {
         this.downloadInFlight = false
         return
       }
+      void prestageBunAotRuntimeForUpdate(version)
       try {
         prepareElectronUpdaterProxySession()
         await this.getAutoUpdater().downloadUpdate()

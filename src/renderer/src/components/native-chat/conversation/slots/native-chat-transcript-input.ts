@@ -1,4 +1,5 @@
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
+import type { AgentSessionTurnRetryActivity } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import type { NativeChatResolvedPrompt } from '../../../../../../shared/native-chat/input/questions/native-chat-resolution-receipt'
 import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/tools/native-chat-turn-diffs'
@@ -30,6 +31,7 @@ export type NativeChatTranscriptSlotsInput = {
   /** Turns the reader opened. Everything else with a duration stays folded. */
   expandedTurnKeys: ReadonlySet<string>
   isWorking: boolean
+  queueSendsNext?: boolean
   /** Session-level lifecycle, which outlives a transcript that never said "done". */
   lifecycleWorking: boolean
   /** Only where `/btw` listens: find the newest response that offers Fork. */
@@ -56,4 +58,28 @@ export type NativeChatTranscriptSlotsInput = {
   /** Ask messages whose live items no longer wait on that ask, so they fold with updates. */
   resolvedAskMessageIds?: ReadonlySet<string>
   timedRows?: readonly { key: string; at: number }[]
+}
+
+export function parentQueueSendsNext(subagentId: string | null, queueSendsNext?: boolean): boolean {
+  return subagentId === null && Boolean(queueSendsNext)
+}
+
+/** What `useNativeChatTranscriptSlots` reads. */
+export type NativeChatTranscriptSlotsHookInput = Omit<
+  NativeChatTranscriptSlotsInput,
+  'liveReasoningId' | 'workers' | 'usageLimitNoticeDraws'
+> & {
+  /** `messages` as of their last change other than a streaming reply's text, row for row. */
+  structureMessages?: readonly NativeChatMessage[]
+  agentName?: string
+  line: {
+    /** The row drawn under the transcript, if any. */
+    tailRow: 'awaiting-input' | 'activity' | null
+    thinking: boolean
+    stopping?: boolean
+    activityText?: string | null
+    retry?: AgentSessionTurnRetryActivity | null
+    waitingFor?: string | null
+    delivering?: boolean
+  }
 }
