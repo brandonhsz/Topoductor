@@ -5,7 +5,11 @@ import type {
   DeviceApprovalsRpcContext
 } from '../../../../../shared/remote-runtime/pairing/device-approval-contract'
 import { readDeviceApprovalPolicy, writeDeviceApprovalPolicy } from './device-approval-policy-store'
-import { DeviceApprovalError, pendingDeviceApprovals, staleUnapprovedDevices } from './device-approval'
+import {
+  DeviceApprovalError,
+  pendingDeviceApprovals,
+  staleUnapprovedDevices
+} from './device-approval'
 import { admitSocketCaller } from '../runtime-rpc-socket-caller-admission'
 import { privateFolderRelayRefusal } from '../../callers/private-folder-admission'
 import type { DeviceEntry } from './device-entry'

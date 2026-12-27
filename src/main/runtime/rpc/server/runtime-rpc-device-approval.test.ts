@@ -126,7 +126,9 @@ describe('host approval for newly paired devices', () => {
         ok: false,
         error: { code: 'device_approval_denied' }
       })
-      expect(() => server.deviceApprovals.decide(approvalCode, 'approve')).toThrow('approval_denied')
+      expect(() => server.deviceApprovals.decide(approvalCode, 'approve')).toThrow(
+        'approval_denied'
+      )
     } finally {
       session.ws.close()
     }
@@ -146,7 +148,9 @@ describe('host approval for newly paired devices', () => {
         error: { code: 'device_approval_expired' }
       })
       expect(server.deviceApprovals.list()).toEqual([])
-      expect(() => server.deviceApprovals.decide(approvalCode, 'approve')).toThrow('approval_expired')
+      expect(() => server.deviceApprovals.decide(approvalCode, 'approve')).toThrow(
+        'approval_expired'
+      )
     } finally {
       session.ws.close()
     }

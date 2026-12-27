@@ -40,8 +40,7 @@ export class AccountDevices {
     return (
       this.host.identity.deviceRegistry !== null &&
       this.host.identity.e2eeKeypair !== null &&
-      (this.host.relayPairing.provider !== null ||
-        this.host.relayPairing.installer !== null)
+      (this.host.relayPairing.provider !== null || this.host.relayPairing.installer !== null)
     )
   }
 
@@ -176,7 +175,10 @@ export class AccountDevices {
 
   /** Rows admitted for the account's devices, for its device list. */
   listAccountDeviceRows(): readonly DeviceEntry[] {
-    return this.host.identity.deviceRegistry?.listDevices().filter((device) => device.accountDevice) ?? []
+    return (
+      this.host.identity.deviceRegistry?.listDevices().filter((device) => device.accountDevice) ??
+      []
+    )
   }
 }
 

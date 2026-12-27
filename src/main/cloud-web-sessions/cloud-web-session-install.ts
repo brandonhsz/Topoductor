@@ -33,10 +33,7 @@ const WILDCARD_HOSTS = new Set(['0.0.0.0', '[::]', '::'])
 export type CloudWebSessionInstallOptions = {
   rpcServer: Pick<
     TopoRuntimeRpcServer,
-    | 'getWebSocketEndpoint'
-    | 'createPairingOffer'
-    | 'revokeRuntimeAccess'
-    | 'deviceApprovals'
+    'getWebSocketEndpoint' | 'createPairingOffer' | 'revokeRuntimeAccess' | 'deviceApprovals'
   >
   settings: {
     getSettings: () => Pick<GlobalSettings, 'cloudWebSessionsEnabled'> &

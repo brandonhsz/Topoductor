@@ -16,9 +16,7 @@ import { BotWorkerNotices } from './bot-worker-notices'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 
-export function runtimeBotWorkerNotices(
-  base: TopoRuntimeWithBots
-): BotWorkerNotices {
+export function runtimeBotWorkerNotices(base: TopoRuntimeWithBots): BotWorkerNotices {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: that abstract base is only ever instantiated as TopoRuntimeService, its sole concrete subclass.
   const runtime = base as unknown as TopoRuntimeService
   // Notices follow Dispatch changes, so they only read an open database and never open one.
