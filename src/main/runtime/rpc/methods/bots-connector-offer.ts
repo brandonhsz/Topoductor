@@ -12,14 +12,14 @@ import {
   type ConnectorOffer
 } from '../../../../shared/bots/bot-connector-offer'
 import { BotConnectorOffer } from '../../../../shared/rpc-contract/bots-look-around-params'
-import { hostGoogleBotState } from '../../../bots/bot-google-access'
+import { hostGoogleBotState } from '../../../bots/connectors/bot-google-access'
 import { botOfSession } from '../../../bots/bot-session-tabs'
 import { LOOK_AROUND_REFUSAL } from '../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../bots/bot-group-session-access'
 import { getStructuredAgentSessionHost } from '../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TopoRuntimeService } from '../../topo-runtime'
 import { defineMethod, InvalidArgumentError } from '../core'
-import { topoSignInServer } from '../../../bots/topo-sign-in-server'
+import { topoSignInServer } from '../../../bots/hosts/topo-sign-in-server'
 import {
   connectorOfferThreadNote,
   type ConnectorOfferCardKind

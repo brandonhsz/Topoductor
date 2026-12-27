@@ -5,7 +5,7 @@ import type {
   AgentSessionExecutionLocation,
   AgentSessionRecord
 } from '../../../../shared/agent-session/lifecycle/agent-session-record'
-import { TopoRuntimeWithStructuredSessionAccountHome } from './structured-session-account-home'
+import { TopoRuntimeWithGetWorktreePs } from '../../workspaces/process-listing/workspace-process-listing'
 import {
   isNativeLocalLocation,
   LOCAL_EXECUTION_HOST_ID,
@@ -40,7 +40,7 @@ function workspaceIdOfSelector(selector: string): string {
   return selector.startsWith('id:') ? selector.slice('id:'.length) : selector
 }
 
-export abstract class StructuredSessionWorkspaceScope extends TopoRuntimeWithStructuredSessionAccountHome {
+export abstract class StructuredSessionWorkspaceScope extends TopoRuntimeWithGetWorktreePs {
   protected abstract resolveFolderWorkspaceSelector(
     ...args: Parameters<
       TopoRuntimeWithTransitionGraphReloadToTerminalState['resolveFolderWorkspaceSelector']
@@ -136,7 +136,7 @@ export abstract class StructuredSessionWorkspaceScope extends TopoRuntimeWithStr
           this.buildResolvedWorktreeFromId(toWorkspaceId)
         return worktree
           ? this.structuredAgentSessionLocationForTarget(
-              this.runtimeFileTargetForWorktree(worktree)
+              this.runtimeFileTargets.forWorktree(worktree)
             )
           : null
       }
@@ -146,7 +146,7 @@ export abstract class StructuredSessionWorkspaceScope extends TopoRuntimeWithStr
   protected async resolveStructuredAgentSessionLocation(
     worktreeSelector: string
   ): Promise<AgentSessionExecutionLocation> {
-    let target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveRuntimeFileTarget']>>
+    let target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveFileTarget']>>
     try {
       target = await this.resolveRuntimeFileTarget(worktreeSelector)
     } catch (error) {
@@ -199,7 +199,7 @@ export abstract class StructuredSessionWorkspaceScope extends TopoRuntimeWithStr
   }
 
   protected structuredAgentSessionLocationForTarget(
-    target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveRuntimeFileTarget']>>
+    target: Awaited<ReturnType<RuntimeWorkspaceFileTargets['resolveFileTarget']>>
   ) {
     const routing = resolveWorktreeHostRouting(this.store?.getRepos() ?? [], target.worktree)
     if (routing.kind === 'ambiguous') {
@@ -309,7 +309,7 @@ export abstract class StructuredSessionWorkspaceScope extends TopoRuntimeWithStr
       worktreeId = selector
     }
     const worktree = worktreeId ? this.buildResolvedWorktreeFromId(worktreeId) : null
-    return worktree ? this.runtimeFileTargetForWorktree(worktree) : null
+    return worktree ? this.runtimeFileTargets.forWorktree(worktree) : null
   }
 
   /** The folder a model catalog read may inspect for project settings; null when the selected

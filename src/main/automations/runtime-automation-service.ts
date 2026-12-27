@@ -19,7 +19,7 @@ import {
 } from './observation/runtime-terminal-run-observer'
 import { createRuntimeTerminalBlockedNotifier } from './observation/automation-run-owner-notice'
 import { bindBotAutomations, botAutomationServiceOptions } from './bot-automation-service-wiring'
-import { runtimeBotRunsNotLaunched } from '../bots/bot-could-not-finish'
+import { runtimeBotRunsNotLaunched } from '../bots/automations/bot-could-not-finish'
 import { automationSystemSettled } from './dispatch/automation-wake-settle'
 import { createAutomationLaunchDispatchers } from './automation-launch-dispatchers'
 import { sweepEarlierHookReviewRunTerminals } from './terminal-retention/hook-review-run-terminal-sweep'

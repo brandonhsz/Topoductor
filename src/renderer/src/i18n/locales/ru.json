@@ -8197,7 +8197,6 @@
             "earlierReading": "Более ранние данные: {{time}}",
             "modelWeeklyLimit": "Недельный лимит {{model}}: {{usage}}",
             "resetsIn": "Сброс через {{duration}}",
-            "resetsNow": "Сброс сейчас",
             "refreshProvider": "Обновить данные об использовании {{provider}}",
             "refreshing": "Обновление…",
             "apiSpendTokens": "{{tokens}} ток.",
@@ -8398,8 +8397,6 @@
             "accounts": "Аккаунты"
           },
           "InlineUsageBars": {
-            "now": "сейчас",
-            "resetsNow": "сброс сейчас",
             "resetsIn": "сброс через {{duration}}"
           },
           "UsageDisplayToggle": {
@@ -17233,8 +17230,10 @@
           "searchLanguages": "Поиск языков…"
         },
         "accountsPaneActionErrors": {
+          "codexSignInClosedEarly": "Вход в Codex не завершился",
           "codexSignInTimedOut": "Вход в Codex занял слишком много времени. Повторите попытку.",
           "codexSignInUnavailable": "Вход в Codex временно недоступен. Повторите попытку через минуту.",
+          "claudeSignInClosedEarly": "Вход в Claude не завершился",
           "claudeSignInFailed": "Не удалось войти в Claude. Повторите попытку.",
           "claudeCliNotFound": "CLI Claude Code не найден. Установите Claude Code и убедитесь, что команда `{{command}}` доступна через {{pathVariable}}. Если вы только что установили Claude Code, перезапустите Topo. Затем повторите попытку."
         },
@@ -25993,7 +25992,7 @@
         "statusCanContinueNow": "{{agent}} может продолжить работу сейчас.",
         "titleCanContinueNow": "{{agent}} может продолжить работу сейчас",
         "turnOnAutoContinue": "Автопродолжение после сброса",
-        "titleLimitHit": "{{agent}} достиг лимита",
+        "titleLimitHit": "Достигнут лимит учётной записи",
         "titleModelLimitHit": "Достигнут лимит {{model}}",
         "titleUnnamedModelLimitHit": "Достигнут лимит модели",
         "titleIsBack": "{{agent}} снова доступен",
@@ -30882,7 +30881,12 @@
     }
   },
   "wslHostWindowsDriveFolder": {
+    "added": "Проект {{name}} добавлен в {{distro}}",
+    "addedNext": "Запускайте агентов и терминалы из новой записи. Управление версиями, рабочие деревья и ветки остаются в записи Windows.",
+    "back": "Назад",
     "choice": "Оставить на {{drive}}, запускать агентов в {{distro}}",
+    "confirm": "Подтвердить",
+    "done": "Готово",
     "updateHost": "Обновите Topo в {{distro}}, чтобы запускать там агентов в папке на диске Windows.",
     "warning": "Только для агентов и терминалов. Управление версиями, рабочие деревья и ветки остаются в записи Windows. Изменения, сделанные в Windows, появляются при обновлении. Поиск и быстрое открытие в больших папках могут работать медленно или прерываться по тайм-ауту. Git, который агенты сами запускают там, может сообщать о ложных изменениях окончаний строк и работать медленно."
   },
@@ -31977,6 +31981,16 @@
       "keywordClipboard": "буфер обмена",
       "keywordCopy": "копировать",
       "keywordAndroid": "Android"
+    },
+    "boot": {
+      "androidGpu": "Графика Android",
+      "androidGpuDescription": "Средство отрисовки для виртуальных устройств Android, которые запускает Topo. «Настройка AVD» всегда следует графическому режиму каждого устройства. «Автоматически» — тоже, но на macOS использует GPU хоста для устройств, у которых режим автоматический или не задан.",
+      "gpuAuto": "Автоматически",
+      "gpuHost": "GPU хоста",
+      "gpuAvd": "Настройка AVD",
+      "androidGpuSearch": "Выберите, использовать ли GPU хоста для отрисовки виртуальных устройств Android.",
+      "keywordGpu": "gpu",
+      "keywordRenderer": "отрисовка"
     },
     "iosClipboard": {
       "label": "Копирование из iOS Simulator на этот компьютер",
@@ -37101,17 +37115,6 @@
       "switchedTitle": "Профиль переключён",
       "movedTitle": "Проект перемещён"
     },
-    "managedPolicy": {
-      "errors": {
-        "allowedOrgIdsWithoutSignIn": "Параметр allowedOrgIds нельзя задать, если requireSignIn имеет значение false.",
-        "invalidAllowedOrgIds": "Недопустимое значение allowedOrgIds в управляемой политике.",
-        "invalidDisableTelemetry": "Недопустимое значение disableTelemetry в управляемой политике.",
-        "invalidOfflineGraceHours": "Параметр offlineGraceHours должен быть целым числом от 1 до {{max}}.",
-        "invalidRequireSignIn": "Недопустимое значение requireSignIn в управляемой политике.",
-        "invalidSsoDomainHint": "Недопустимое значение ssoDomainHint в управляемой политике.",
-        "notObject": "Управляемая политика должна быть JSON-объектом или словарём."
-      }
-    },
     "auth": {
       "errors": {
         "differentAccount": "Сохранённый вход относится к другой учётной записи Topo. Войдите снова."
@@ -37127,6 +37130,17 @@
         "unsafeFormat": "Небезопасный формат сессии.",
         "readFailed": "Не удаётся прочитать сохранённую сессию учётной записи Topo: ошибка чтения.",
         "decryptFailed": "Не удалось расшифровать сохранённую сессию учётной записи Topo."
+      }
+    },
+    "managedPolicy": {
+      "errors": {
+        "allowedOrgIdsWithoutSignIn": "Параметр allowedOrgIds нельзя задать, если requireSignIn имеет значение false.",
+        "invalidAllowedOrgIds": "Недопустимое значение allowedOrgIds в управляемой политике.",
+        "invalidDisableTelemetry": "Недопустимое значение disableTelemetry в управляемой политике.",
+        "invalidOfflineGraceHours": "Параметр offlineGraceHours должен быть целым числом от 1 до {{max}}.",
+        "invalidRequireSignIn": "Недопустимое значение requireSignIn в управляемой политике.",
+        "invalidSsoDomainHint": "Недопустимое значение ssoDomainHint в управляемой политике.",
+        "notObject": "Управляемая политика должна быть JSON-объектом или словарём."
       }
     }
   },
@@ -37439,5 +37453,13 @@
   },
   "links": {
     "openRequestFailed": "Topo не удалось это открыть. Попробуйте ещё раз."
+  },
+  "repoClone": {
+    "guidance": {
+      "runsOnTargetHost": "Клонирование выполняется без взаимодействия с пользователем (BatchMode=yes) на компьютере, где будет храниться репозиторий. При этом используются SSH-ключи и агент на том компьютере, а не на этом.",
+      "sshPassphrase": "Ключ, защищённый парольной фразой, не может запросить её ввод на том компьютере. Загрузите ключ в агент на том компьютере (ssh-add) и повторите попытку.",
+      "untrustedHostKey": "На том компьютере этот ключ хоста ещё не считается доверенным — подключитесь один раз из оболочки на том компьютере, чтобы записать его в файл known_hosts.",
+      "httpsSignIn": "При этом клонировании нельзя запросить вход в учётную запись, поэтому Git нужны сохранённые учётные данные для этого хоста на компьютере, выполняющем клонирование (для GitHub войдите с помощью gh auth login, затем выполните gh auth setup-git). Если сохранено несколько учётных записей, укажите нужную в URL: https://<username>@<host>/<owner>/<repo>.git"
+    }
   }
 }

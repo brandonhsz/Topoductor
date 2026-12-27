@@ -15,7 +15,7 @@ import { WEB_SESSION_METHODS } from './web-session-methods'
 import { isPersonCaller } from '../orchestration/access/worker-approval-access'
 import { PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS } from '../../../../../shared/settings/host-owned-settings'
 import { keepSessionPicksOnBot } from '../../../../bots/bot-session-option-picks'
-import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/bot-team-policy'
+import { assertTeamAllowsBots, botsBlockedByTeam } from '../../../../bots/access/bot-team-policy'
 import { withoutSendCheckedEffortPicks } from '../../../../native-chat/agent-session-wire/options/send-checked-effort-picks'
 import { isHostOwnPhone } from '../../callers/host-own-phone'
 import { omitChatNamingForNonDesktopCaller } from '../../../client/settings/runtime-client-settings-shape'
@@ -249,7 +249,7 @@ export const CLIENT_UI_METHODS = [
       } as Partial<PersistedUIState>
       const persisted =
         updates.trustedTopoHooks !== undefined
-          ? await context.runtime.updateUIStateWithHookTrust(updates)
+          ? await context.runtime.clientUi.updateWithHookTrust(updates)
           : context.runtime.updateUIState(updates)
       return { ui: uiForCaller(persisted, context) }
     }
@@ -263,7 +263,7 @@ export const CLIENT_UI_METHODS = [
       if (context.plugin || !isPersonCaller(context)) {
         throw new InvalidArgumentError('Only a person can change topo.yaml hook trust.')
       }
-      const persisted = await context.runtime.mutateTopoHookTrust(params)
+      const persisted = await context.runtime.clientUi.mutateHookTrust(params)
       return { ui: uiForCaller(persisted, context) }
     }
   }),

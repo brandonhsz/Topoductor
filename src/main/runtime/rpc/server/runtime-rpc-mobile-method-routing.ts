@@ -8,10 +8,10 @@ import { MOBILE_AUTOMATION_RPC_METHODS } from './runtime-rpc-mobile-automation-m
 import { MOBILE_DESKTOP_PARITY_RPC_METHODS } from './runtime-rpc-mobile-desktop-parity-methods'
 import { MOBILE_TOPO_ACCOUNT_RPC_METHODS } from './runtime-rpc-mobile-topo-account-methods'
 import { MOBILE_PROJECT_RPC_METHODS } from './runtime-rpc-mobile-project-methods'
+import { MOBILE_SESSION_TAB_RPC_METHODS } from './runtime-rpc-mobile-session-tab-methods'
 import { DEFAULT_SCOPE_HOST_METHODS } from './runtime-rpc-mobile-tracker-methods'
 
-// Execution-host routes follow the configured target; paired-desktop routes stay with the relaying Mac;
-// default-scope-host routes follow the target, else the Mac's default host. This table also defines mobile allowlisting.
+// Routes: execution-host follows the target; paired-desktop stays on the Mac; default-scope-host falls back to the Mac's default host; this table is also the mobile allowlist.
 export type MobileRpcMethodRoute = 'execution-host' | 'paired-desktop' | 'default-scope-host'
 
 const taskFileMethods = [
@@ -60,6 +60,7 @@ export const EXECUTION_HOST_METHODS = [
   'agent.read',
   'agent.send',
   'agent.show',
+  'clientWrite.answer',
   'agent.wait',
   // Read state lives with the host whose worktree.ps reports it.
   'agentActivity.clear',
@@ -274,20 +275,7 @@ export const EXECUTION_HOST_METHODS = [
   // A targeted status is the server's own, so a server workspace gates on what that server supports.
   'status.get',
   'session.readTerminalScrollback',
-  'session.tabs.activate',
-  'session.tabs.close',
-  'session.tabs.closeLifecycle',
-  'session.tabs.createTerminal',
-  'session.tabs.list',
-  'session.tabs.openFile',
-  'session.tabs.terminalShellChoices',
-  'session.tabs.listAll',
-  'session.tabs.move',
-  ...(['session.tabs.reopenClosed'] as const),
-  'session.tabs.subscribe',
-  'session.tabs.subscribeAll',
-  'session.tabs.unsubscribe',
-  'session.tabs.unsubscribeAll',
+  ...MOBILE_SESSION_TAB_RPC_METHODS,
   ...MOBILE_AGENT_SESSION_RPC_METHODS,
   'terminal.ackOutput',
   'terminal.adoptOrphans',

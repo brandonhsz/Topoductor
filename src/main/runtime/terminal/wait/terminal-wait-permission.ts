@@ -1,4 +1,4 @@
-import { TopoRuntimeWithAgentPromptRequestCorrelation } from '../input/topo-runtime-agent-prompt-request-correlation'
+import { TopoRuntimeWithTerminalAgentStatus } from '../input/terminal-agent-status-and-submission'
 import type { RuntimeTerminalAgentStatusSnapshot } from '../query/runtime-terminal-agent-status-query'
 import type { AgentStatus } from '../../../../shared/agent-status/title/agent-title-core'
 import type { RuntimeTerminalWaitBlockedReason } from '../../../../shared/terminal/runtime/runtime-terminal-contracts'
@@ -46,7 +46,7 @@ export type TerminalInteractiveWaitEvidence = {
   unconfirmed: boolean
 }
 
-export abstract class TopoRuntimeWithResolveAuthoritativeTerminalWaitPermission extends TopoRuntimeWithAgentPromptRequestCorrelation {
+export abstract class TopoRuntimeWithResolveAuthoritativeTerminalWaitPermission extends TopoRuntimeWithTerminalAgentStatus {
   readOpenCodeStartupPromptOwner(ptyId: string, incarnationId: string, launchToken: string) {
     const pty = this.ptysById.get(ptyId)
     if (!pty || pty.incarnationId !== incarnationId) {

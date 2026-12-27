@@ -5,7 +5,8 @@ import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtim
 import { ensureRemoteTopodNodeRuntime } from '../install/topod-remote-node-runtime'
 import {
   installTopodWindowsHostScript,
-  topodRemoteBaseDir
+  topodRemoteBaseDir,
+  tagWindowsPreparationError
 } from '../install/topod-remote-windows-node'
 import { materializeNodeRuntimeArchive } from '../../node-runtime/pinned-runtime-materializer'
 import type { TopodHostTransport } from '../install/topod-host-transport'
@@ -32,6 +33,8 @@ export async function prepareWindowsTopodHost(options: {
         { signal: options.signal }
       ),
     signal: options.signal
+  }).catch((error: unknown) => {
+    throw tagWindowsPreparationError(error, 'windows_node_prepare')
   })
   await installTopodWindowsHostScript(options, baseDir)
 }

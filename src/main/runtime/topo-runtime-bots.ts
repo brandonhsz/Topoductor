@@ -1,20 +1,20 @@
+import type { RuntimeAutomationCommandSurface } from './integrations/automations/runtime-automation-command-surface'
 import type { BotSessionHooks } from '../bots/bot-turn-ended'
 import { UNSET_BOT_SESSION_HOOKS } from '../bots/bot-session-hooks-unset'
 import { join } from 'node:path'
 import type { AgentStatusOrchestrationContext } from '../../shared/agent-status/contracts/agent-status-types'
-import type { BotAccessRequestWatch } from '../bots/bot-access-request-watch'
+import type { BotAccessRequestWatch } from '../bots/access/bot-access-request-watch'
 import type { ConnectorGitHubInstallations } from '../connector-cloud/connector-github-installations'
 import type { InstalledTelegramHost, TelegramHostService } from '../telegram/telegram-host-install'
 import type { IMessageHost } from '../imessage/imessage-host'
 import type { InstalledLarkHost, LarkHostService } from '../lark/lark-host-install'
 import { botItemDispatchHoldsReader } from '../bots/bot-item-dispatch-holds'
 import { BotChangeNotices } from '../bots/bot-change-notices'
-import { deleteAutomationsOfBot } from '../bots/bot-automations-removal'
-import { syncBotAutomationAgents, type BotAutomationSync } from '../bots/bot-automation-agent-sync'
+import { deleteAutomationsOfBot } from '../bots/automations/bot-automations-removal'
+import { syncBotAutomationAgents } from '../bots/automations/bot-automation-agent-sync'
 import { TurnGatedBotController } from '../bots/turn-gated-bot-controller'
 import * as botLookAroundStore from '../bots/bot-look-around-store'
 import { botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
-import type { RuntimeAutomationUpdateInput } from './integrations/automations/runtime-automation-run-context'
 import { createBotVersions } from '../bots/bot-versions'
 import { createBotVersionsStore } from '../bots/bot-versions-store'
 import { journaledItemsNotice } from '../bots/bot-memory-journal-runtime'
@@ -32,11 +32,11 @@ import { brainStoreFile, type BrainRemote } from '../brain/brain-ops'
 import { profileAccountUserId } from '../topo-profiles/profile-account-user-id'
 import { getProfileUserDataPath } from '../topo-profiles/profile-storage-paths'
 import { TopoRuntimeWithBotTeamShare } from './topo-runtime-bot-team-share'
-import { watchBotSettingsChangeSources } from '../bots/bot-settings-change-sources'
+import { watchBotSettingsChangeSources } from '../bots/settings/bot-settings-change-sources'
 import type { BotChangeScope } from '../../shared/bots/bot-change-scope'
-import type { BotChatTreeIndex } from '../bots/bot-chat-tree-index'
-import { BotChatTreeWorkerCache } from '../bots/bot-chat-tree-worker-cache'
-import { pairedBotRosterCache } from '../bots/paired-bot-rosters'
+import type { BotChatTreeIndex } from '../bots/chat-tree/bot-chat-tree-index'
+import { BotChatTreeWorkerCache } from '../bots/chat-tree/bot-chat-tree-worker-cache'
+import { pairedBotRosterCache } from '../bots/hosts/paired-bot-rosters'
 import type { DispatchRowChange } from './orchestration/db/worker-status-notice'
 import { runtimeBotItems } from '../bots/runtime-bot-items'
 import { runtimeBotWorkerNotices } from '../bots/runtime-bot-worker-notices'
@@ -286,9 +286,9 @@ export abstract class TopoRuntimeWithBots extends TopoRuntimeWithBotTeamShare {
 
   protected readonly botItemDispatchHolds = botItemDispatchHoldsReader(() => this.botItems)
 
-  abstract deleteAutomation(id: string): Promise<{ removed: boolean; id: string }>
-  abstract updateAutomation(id: string, updates: RuntimeAutomationUpdateInput): Promise<unknown>
-  abstract updateAutomations(entries: BotAutomationSync['entries']): BotAutomationSync['results']
+  declare deleteAutomation: RuntimeAutomationCommandSurface['deleteAutomation']
+  declare updateAutomation: RuntimeAutomationCommandSurface['updateAutomation']
+  declare updateAutomations: RuntimeAutomationCommandSurface['updateAutomations']
   abstract notifyMcpServersChanged(): void
 
   protected abstract leaveBotGroups(botId: string): Promise<void>

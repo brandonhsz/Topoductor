@@ -1,7 +1,8 @@
-import { TopoRuntimeWithHandleMobileSubscribeInternal } from './mobile-terminal-subscribe-internal'
+import { TopoRuntimeWithHandleMobileSubscribe } from './mobile-terminal-subscribe'
+import { pickEarliestRestoreTarget, pickMostRecentActor } from './mobile-subscriber-picks'
 import { MOBILE_SOFT_LEAVE_GRACE_MS } from './mobile-terminal-presence-timing'
 
-export abstract class TopoRuntimeWithHandleMobileUnsubscribe extends TopoRuntimeWithHandleMobileSubscribeInternal {
+export abstract class TopoRuntimeWithHandleMobileUnsubscribe extends TopoRuntimeWithHandleMobileSubscribe {
   canReleaseMobilePresence(ptyId: string, clientId: string, owner: AbortSignal): boolean {
     const subscriber = this.mobileSubscribers.get(ptyId)?.get(clientId)
     return !subscriber || subscriber.presenceOwner === owner
@@ -31,7 +32,7 @@ export abstract class TopoRuntimeWithHandleMobileUnsubscribe extends TopoRuntime
       if (
         subscriber.previousCols != null &&
         subscriber.previousRows != null &&
-        !this.pickEarliestRestoreTarget(inner)
+        !pickEarliestRestoreTarget(inner)
       ) {
         let earliestSurvivor: { clientId: string; subscribedAt: number } | null = null
         for (const sub of inner.values()) {
@@ -50,7 +51,7 @@ export abstract class TopoRuntimeWithHandleMobileUnsubscribe extends TopoRuntime
       // Elect the surviving actor when the active phone leaves, keeping banner ownership and viewport aligned.
       const driver = this.getDriver(ptyId)
       if (driver.kind === 'mobile' && driver.clientId === clientId) {
-        const next = this.pickMostRecentActor(inner)
+        const next = pickMostRecentActor(inner)
         if (next) {
           this.setDriver(ptyId, { kind: 'mobile', clientId: next.clientId })
           // Fire-and-forget — handleMobileUnsubscribe stays sync; applyLayout
@@ -110,9 +111,7 @@ export abstract class TopoRuntimeWithHandleMobileUnsubscribe extends TopoRuntime
     })
 
     const pendingDesktopRestore = mode === 'desktop' && this.terminalFitOverrides.has(ptyId)
-    const pendingPhoneFit = this.layoutQueues
-      .get(ptyId)
-      ?.pending.some(({ target }) => target.kind === 'phone')
+    const pendingPhoneFit = this.layoutQueue.hasPendingPhoneFit(ptyId)
     if (
       (mode === 'auto' &&
         (wasResizedToPhone || this.terminalFitOverrides.has(ptyId) || pendingPhoneFit)) ||

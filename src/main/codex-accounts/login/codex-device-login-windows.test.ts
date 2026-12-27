@@ -7,6 +7,11 @@ vi.mock('../../codex-cli/command', () => ({
 vi.mock('../../wsl/execution/wsl-runner', () => ({
   runWslProcess: async () => ({ code: 0, environmentResolved: true, stderr: '', timedOut: false })
 }))
+// The stand-in login writes no auth.json; credential checks have their own tests.
+vi.mock('./codex-login-auth-snapshot', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  resolveCodexLoginCloseError: async () => null
+}))
 
 import { runCodexLoginSession } from './codex-login-session'
 import type { CodexLoginSpawnRequest } from './codex-login-types'

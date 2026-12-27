@@ -1,6 +1,8 @@
 import { useMemo } from 'react'
 import type { MobileSessionController } from '../../session/use-mobile-session-controller'
 
+export type OpenUrlInTopo = (url: string, onBusy?: (ready: Promise<boolean>) => void) => void
+
 export type OpenUrlInTopoController = Pick<
   MobileSessionController,
   | 'client'
@@ -16,17 +18,15 @@ export type OpenUrlInTopoController = Pick<
  * A browser tab needs a connected host known to stream it in this workspace, so the sheet never
  * shows a choice that would refuse.
  */
-export function useOpenUrlInTopo(
-  controller: OpenUrlInTopoController
-): ((url: string) => void) | undefined {
+export function useOpenUrlInTopo(controller: OpenUrlInTopoController): OpenUrlInTopo | undefined {
   const { handleCreateBrowserRef } = controller
   const canOpen =
     controller.client !== null &&
     controller.presentedConnState === 'connected' &&
     (!controller.isFloatingWorkspaceRoute || controller.browserHostSupport.floatingWorkspace) &&
     controller.browserScreencastSupported === true
-  return useMemo(
-    () => (canOpen ? (url: string) => void handleCreateBrowserRef.current?.(url) : undefined),
+  return useMemo<OpenUrlInTopo | undefined>(
+    () => (canOpen ? (...args) => void handleCreateBrowserRef.current?.(...args) : undefined),
     [canOpen, handleCreateBrowserRef]
   )
 }

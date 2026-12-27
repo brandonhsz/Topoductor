@@ -4,7 +4,6 @@ import type { TopodMigrationManifest } from '../../../../../shared/topod-migrati
 import { computeTopodMigrationManifestSha256 } from '../../../../topod/migration/topod-migration-manifest-digest'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'
-import '../rpc-method-registry'
 import { TOPOD_MIGRATION_METHODS } from './topod-migration'
 
 function manifest(): TopodMigrationManifest {
@@ -48,13 +47,12 @@ function migrationMethod(
 }
 
 function context(
-  stageTopodMigrationCatalog: ReturnType<typeof vi.fn>,
-  overrides: Partial<RpcContext> = {},
-  runtimeOverrides: Record<string, unknown> = {}
+  stageCatalog: ReturnType<typeof vi.fn>,
+  overrides: Partial<RpcContext> = {}
 ): RpcContext {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the migration methods call only the runtime members stubbed here.
-    runtime: { stageTopodMigrationCatalog, ...runtimeOverrides } as unknown as TopoRuntimeService,
+    runtime: { topodMigration: { stageCatalog } } as unknown as TopoRuntimeService,
     clientKind: 'runtime',
     pairedDeviceId: 'paired-desktop',
     ...overrides

@@ -211,7 +211,7 @@ export abstract class TopoRuntimeWithSplitPaneInMain extends TopoRuntimeWithSpli
       awaitTerminalLaunchPaint(createdPty, opts.command)
     }
     recordPtySurface(this.terminalIdentity, createdPty)
-    this.publishPtyBackedMobileSessionTerminal(source.worktreeId, createdPty, {
+    this.ptyBackedSessionTabs.publish(source.worktreeId, createdPty, {
       tabId: source.tabId,
       leafId,
       title: null,

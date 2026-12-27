@@ -1,4 +1,4 @@
-import type { ActiveDashboardWorkspace } from './dashboard-snapshot-workspaces'
+import type { ActiveDashboardWorkspace } from '../../../store/slices/agent-status/projection/dashboard-snapshot-workspaces'
 import type { DashboardSnapshotState } from './build-dashboard-snapshot'
 import {
   releaseRuntimeAgentOrchestrationBatchCache,

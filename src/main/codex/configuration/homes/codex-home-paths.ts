@@ -57,18 +57,19 @@ export function getTopoManagedCodexHomePath(): string {
   return managedHomePath
 }
 
-/** Config files a Topo-launched local Codex reads trust from, in the hook installer's lock order. */
+/**
+ * The config a Topo-launched local Codex reads trust from, then the ~/.codex one it is mirrored
+ * from, in the hook installer's lock order.
+ */
 export function getLocalCodexTrustConfigFiles(
   agentHome: string,
   launchCodexHome?: string | null
 ): string[] {
-  const files = [
-    join(getTopoManagedCodexHomePath(), 'config.toml'),
-    // Managed accounts launch on their own CODEX_HOME, the only config that launch reads (#27235).
-    ...(launchCodexHome ? [join(launchCodexHome, 'config.toml')] : []),
-    join(agentHome, '.codex', 'config.toml')
-  ]
-  return [...new Set(files)]
+  const systemHome = join(agentHome, '.codex')
+  // A launch without a Topo-selected home runs on ~/.codex, never on the shared managed home.
+  return [...new Set([launchCodexHome || systemHome, systemHome])].map((home) =>
+    join(home, 'config.toml')
+  )
 }
 
 export function getCodexSessionBackfillStateDirPath(): string {

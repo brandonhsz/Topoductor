@@ -6,7 +6,7 @@ import {
   CODEX_PET_DEFAULT_FPS,
   CODEX_PET_FRAME
 } from '../../../../shared/pets/codex-pet-sprite-defaults'
-import { GOPHER_PET_ID, TOPO_PET_ID, type BundledPetId } from './pet-model-ids'
+import { GOPHER_PET_ID, TOPO_PET_ID, type BundledPetId } from '../../store/slices/ui/pet-model-ids'
 
 type PetSprite = NonNullable<CustomPet['sprite']>
 

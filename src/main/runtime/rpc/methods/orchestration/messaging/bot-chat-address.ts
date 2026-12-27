@@ -13,7 +13,7 @@ import {
   type TopoSessionAddress
 } from '../../../../../../shared/agent-session/identity/topo-session-address'
 import { botOfSession } from '../../../../../bots/bot-session-tabs'
-import { botNotFound, isBotRequestPurpose } from '../../../../../bots/bot-request-policy'
+import { botNotFound, isBotRequestPurpose } from '../../../../../bots/requests/bot-request-policy'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
 import type { Bot } from '../../../../../../shared/bot-types'

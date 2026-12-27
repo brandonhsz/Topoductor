@@ -38,8 +38,8 @@ const BOT = {
 
 vi.mock('../../../bots/bot-session-tabs', () => ({ botOfSession: () => BOT }))
 vi.mock('../../../bots/bot-group-session-access', () => ({ refuseBotGroupRoomCard: () => {} }))
-vi.mock('../../../bots/topo-sign-in-server', () => ({ topoSignInServer: () => undefined }))
-vi.mock('../../../bots/bot-google-access', () => ({
+vi.mock('../../../bots/hosts/topo-sign-in-server', () => ({ topoSignInServer: () => undefined }))
+vi.mock('../../../bots/connectors/bot-google-access', () => ({
   hostGoogleBotState: async () => ({ allowed: true, host: 'connected' })
 }))
 vi.mock('../../../google/google-card-reach', () => ({ noWindowAnswersGoogleCards: () => false }))

@@ -19,7 +19,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageTopodMigrationCatalog(migrationManifest(params), {
+      return context.runtime.topodMigration.stageCatalog(migrationManifest(params), {
         signal: context.signal
       })
     }
@@ -31,7 +31,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationCommitCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.commitStagedTopodMigrationCatalog(migrationManifest(params), {
+      return context.runtime.topodMigration.commitCatalog(migrationManifest(params), {
         signal: context.signal,
         ...(params.expectedBlobs ? { expectedBlobs: params.expectedBlobs } : {})
       })
@@ -44,7 +44,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationSnapshotChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageTopodMigrationSnapshotChunk(params)
+      return context.runtime.topodMigration.stageSnapshotChunk(params)
     }
   }),
   // A separate method, not a field on stageSnapshotChunk: an older host would strip the field and
@@ -56,7 +56,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationBlobChunkRequestSchema,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.stageTopodMigrationBlobChunk(params)
+      return context.runtime.topodMigration.stageBlobChunk(params)
     }
   }),
   defineMethod({
@@ -66,7 +66,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.abortStagedTopodMigrationCatalog(migrationManifest(params), {
+      return context.runtime.topodMigration.abortCatalog(migrationManifest(params), {
         signal: context.signal
       })
     }
@@ -79,7 +79,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationCatalogReferenceParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.abortStagedTopodMigrationCatalogByReference(params, {
+      return context.runtime.topodMigration.abortCatalogByReference(params, {
         signal: context.signal
       })
     }
@@ -91,7 +91,7 @@ export const TOPOD_MIGRATION_METHODS = [
     params: TopodMigrationCatalogParams,
     handler: async (params, context) => {
       requireMigrationRuntimeClient(context)
-      return context.runtime.getTopodMigrationCatalogState(migrationManifest(params))
+      return context.runtime.topodMigration.getCatalogState(migrationManifest(params))
     }
   })
 ]

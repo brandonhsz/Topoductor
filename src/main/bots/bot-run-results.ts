@@ -26,7 +26,7 @@ import {
   notifyBotCouldNotFinish,
   runtimeBotOwnerNotice,
   type BotOwnerNoticeDeps
-} from './bot-could-not-finish'
+} from './automations/bot-could-not-finish'
 import { chatTookRunResult } from './bot-automation-sessions'
 import { botSessionAgent } from './bot-preamble'
 import { requireStructuredHost, runtimeBotChats } from './bot-chat-session'
@@ -38,7 +38,7 @@ import { tuiAgentDisplayName } from '../../shared/agent-launch/catalog/tui-agent
 import * as resultNote from './bot-run-result-note'
 import { BOT_RUN_RESULT_COPY as COPY } from './bot-run-result-note'
 import type { BotHomeOf } from '../../shared/bots/bot-home-of'
-import { automationHome } from './bot-conversation-acts-for'
+import { automationHome } from './access/bot-conversation-acts-for'
 import { writeStructuredAgentSessionTopoNote } from '../native-chat/agent-session-wire/structured-agent-session-topo-note'
 import { resultPlaceValue } from '../automations/bot-automation-place-refs'
 import { botTurnFailureFields } from './bot-turn-failure-fields'
@@ -49,7 +49,7 @@ import {
   type PostToOwnerInput,
   type PostToOwnerResult
 } from '../local-connectors/post-to-owner'
-import { topoSignInServer } from './topo-sign-in-server'
+import { topoSignInServer } from './hosts/topo-sign-in-server'
 import { topoCloudNeedsSignIn, type TopoSignInServer } from '../../shared/bots/host-topo-sign-in'
 
 export type BotRunCompletion = Awaited<NonNullable<AutomationLaunch['completion']>>

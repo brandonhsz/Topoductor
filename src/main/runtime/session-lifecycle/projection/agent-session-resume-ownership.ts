@@ -18,10 +18,8 @@ import type { SleepingAgentSessionRecord } from '../../../../shared/agent-sessio
 import type { AgentStatusIpcPayload } from '../../../../shared/agent-status/contracts/agent-status-ipc-payload'
 import type { PreKillPaneResume } from '../../terminal/recovery/restored-pane-start'
 import { agentProviderSessionsEqual } from '../../../../shared/agent-session/lifecycle/resume/agent-provider-session-equality'
-import type {
-  MobileTerminalResumeCommand,
-  TopoRuntimeWithResolveMobileSessionTerminalCommand as MobileTerminalStartup
-} from '../../terminal/launch/mobile-terminal-startup'
+import type { MobileTerminalResumeCommand } from '../../terminal/launch/mobile-terminal-startup'
+import type { TopoRuntimeWithCreateMobileSessionTerminal as MobileTerminalStartup } from '../../terminal/launch/mobile-terminal-create'
 import type { TopoRuntimeWithMarkPtyLivenessUnverifiable as PtyExitFloor } from '../../terminal/layout/terminal-input-floor'
 import type { TopoRuntimeWithStopTerminalsForWorktree as SessionEditHost } from '../../terminal/stop/worktree-terminal-stop'
 import { claimSleepRecordForPane, isUnclaimedRunningSleepRecord } from './sleep-record-pane-claim'

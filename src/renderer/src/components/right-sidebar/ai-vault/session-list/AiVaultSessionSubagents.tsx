@@ -19,8 +19,8 @@ import {
   type AiVaultSubagentRunStatus
 } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import { LOCAL_EXECUTION_HOST_ID } from '../../../../../../shared/execution-host/execution-host'
-import { canOpenAiVaultSessionLogInTopo } from '../session-actions/ai-vault-session-path-actions'
-import { openAiVaultSessionLogInTopo } from '../session-actions/ai-vault-session-log-open'
+import { canOpenAiVaultSessionLogInTopo } from '@/lib/agent-session/history/ai-vault-session-path-actions'
+import { openAiVaultSessionLogInTopo } from '@/lib/agent-session/history/ai-vault-session-log-open'
 import { useTranslate } from '@/i18n/use-translate'
 import {
   aiVaultSessionResumeLabel,

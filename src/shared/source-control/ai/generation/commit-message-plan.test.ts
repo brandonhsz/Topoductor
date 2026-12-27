@@ -15,4 +15,16 @@ describe('planCommitMessageGeneration', () => {
       }
     })
   })
+
+  it('sends a level the CLI reported for a model Topo only knows by ID', () => {
+    const result = planCommitMessageGeneration(
+      { agentId: 'pi', model: 'openai/gpt-5.6-luna', thinkingLevel: 'off' },
+      'Write a commit message.'
+    )
+
+    expect(result).toMatchObject({
+      ok: true,
+      plan: { args: expect.arrayContaining(['--thinking', 'off']) }
+    })
+  })
 })

@@ -32,6 +32,7 @@ import { resolveAiVaultSearchSettings } from '../../../shared/ai-vault/search/ai
 import { normalizeGiteaApiBaseUrlSetting } from '../../../shared/source-control/gitea-settings'
 import { normalizeDefaultWorktreeHostId } from '../../../shared/execution-host/default-worktree-host'
 import { normalizeTopoMcpServers } from '../../../shared/mcp/topo-mcp-server-types'
+import { trackAgentHookMasterSettingUpdate } from '../../telemetry/agent-hook-controls-telemetry'
 
 export type SettingsSetHostEffects = {
   confirmDisablePasswordReauth?: () => Promise<boolean>
@@ -222,6 +223,7 @@ export async function handleSettingsSet(
   }
   const saved = hooks?.finish(result)
   const before = saved?.before ?? initial
+  trackAgentHookMasterSettingUpdate(before, result, sanitizedArgs, 'desktop')
   if (args.theme) {
     hostEffects?.onThemeChanged?.(store.getSettings().theme)
   }

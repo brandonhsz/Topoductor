@@ -3,7 +3,7 @@ import {
   TerminalIdentityRawInputs,
   TerminalIdentityReadContext
 } from './terminal-identity-read-context'
-import { TopoRuntimeWithMailboxTerminalIdentity } from '../../orchestration/mailbox/routing/mailbox-terminal-identity'
+import { TopoRuntimeWithGetPtyRecordForPaneKey } from '../../orchestration/mailbox/routing/terminal-pane-mail-routing'
 import {
   type RuntimeLeafRecord,
   type RuntimePtyWorktreeRecord,
@@ -38,7 +38,7 @@ import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent
 import { isLaunchStarting } from '../launch/launch-evidence'
 import { unshownPtyTitle } from './unshown-pty-title'
 
-export abstract class TopoRuntimeWithBuildPtyTerminalSummary extends TopoRuntimeWithMailboxTerminalIdentity {
+export abstract class TopoRuntimeWithBuildPtyTerminalSummary extends TopoRuntimeWithGetPtyRecordForPaneKey {
   protected abstract bindPtyIncarnationHandle(
     retained: PtyIncarnationHandleRecord,
     leaf: RuntimeLeafRecord
