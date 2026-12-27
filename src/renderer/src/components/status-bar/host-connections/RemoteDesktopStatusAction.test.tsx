@@ -35,13 +35,14 @@ describe('remote desktop in a host status row', () => {
     expect(open).toHaveBeenCalledTimes(1)
   })
 
-  it('offers no desktop for a server that refused this client', () => {
+  it('still offers the desktop of a server whose Topo refused this client', () => {
     vi.stubGlobal('api', { remoteDesktop: {} })
+    const open = vi.fn()
     render(
       <RuntimeHostStatusRow
         label="Topoductor"
-        state="connected"
-        onOpenRemoteDesktop={vi.fn()}
+        state="disconnected"
+        onOpenRemoteDesktop={open}
         blocked={{
           label: 'Access revoked',
           summary: 'Access revoked',
@@ -51,7 +52,8 @@ describe('remote desktop in a host status row', () => {
       />
     )
 
-    expect(screen.queryByText('Desktop')).toBeNull()
+    fireEvent.click(screen.getByText('Desktop'))
+    expect(open).toHaveBeenCalledTimes(1)
   })
 
   it('offers no desktop on clients without the bridge', () => {
