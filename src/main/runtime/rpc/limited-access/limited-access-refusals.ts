@@ -85,6 +85,8 @@ export const LIMITED_ACCESS_REVIEWED_REFUSALS: readonly string[] = [
   'repo.create',
   'repo.gitAvailable',
   'repo.enclosingGitRepo',
+  'agentSession.adoptCodexThreadNames',
+  'clientWrite.answer',
   'repo.clone',
   'repo.checkCloneTarget',
   'repo.listGitHubRepos',
