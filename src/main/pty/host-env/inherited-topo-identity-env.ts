@@ -36,7 +36,7 @@ export const INHERITED_TOPO_IDENTITY_ENV_KEYS: readonly string[] = [
   // Shared Antigravity server exports these to child shells; strip so nested providers cannot inherit them.
   'ANTIGRAVITY_CONVERSATION_ID',
   'ANTIGRAVITY_APP_DATA_DIR',
-  // A pane's workspace scope (terminal-workspace-scope.ts).
+  // A pane's workspace scope (terminal-spawn-inputs.ts).
   'TOPO_WORKSPACE_ID',
   'TOPO_PROJECT_GROUP_ID',
   'TOPO_WORKSPACE_ROOT',

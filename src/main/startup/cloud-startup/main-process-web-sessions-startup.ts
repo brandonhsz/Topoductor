@@ -31,7 +31,7 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
         pairingUserDataPath: getCanonicalUserDataPath(),
         hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined,
         repos: () => runtime.listVisibleRepos(),
-        onRepoViewChanged: () => runtime.notifyRepoViewChanged(),
+        onRepoViewChanged: () => runtime.parts.events.emitClientEvent({ type: 'reposChanged' }),
         privateFolderWorkspace: (folder) => ensurePrivateFolderWorkspace(runtime, folder)
       })
       setCloudWebSessionHost(webSessions)

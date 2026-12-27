@@ -9,16 +9,13 @@ import {
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
-import type { TopoRuntimeWithBots } from '../runtime/topo-runtime-bots'
 import { dispatchItemUid, dispatchStarterBotId } from './items/bot-item-dispatch-facts'
 import { botOwnerNoticeText } from './core/bot-owner-notice-copy'
 import { BotWorkerNotices } from './bot-worker-notices'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 
-export function runtimeBotWorkerNotices(base: TopoRuntimeWithBots): BotWorkerNotices {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: that abstract base is only ever instantiated as TopoRuntimeService, its sole concrete subclass.
-  const runtime = base as unknown as TopoRuntimeService
+export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerNotices {
   // Notices follow Dispatch changes, so they only read an open database and never open one.
   const openDb = () => runtime['getOrchestrationDbIfAvailable']()
   return new BotWorkerNotices({

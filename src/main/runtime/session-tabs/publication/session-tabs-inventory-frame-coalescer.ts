@@ -35,7 +35,7 @@ import type {
   RuntimeLeafRecord,
   RuntimePtyWorktreeRecord
 } from '../../terminal/records/runtime-terminal-state-records'
-import type { TopoRuntimeWithRuntimeId } from '../../construction/runtime-identity-state'
+import type { TopoRuntimeService } from '../../topo-runtime'
 
 export type SessionTabsFrameCacheInputs = {
   readonly readHostMobileTerminalTheme: () => unknown
@@ -49,7 +49,7 @@ export type SessionTabsFrameCacheInputs = {
 }
 
 export type RuntimeSessionTabsFrameCollectorHost = {
-  readonly runtime: TopoRuntimeWithRuntimeId
+  readonly runtime: TopoRuntimeService
   readonly readGraphStatus: () => string
   readonly readAuthoritativeWindowId: () => number | null
   readonly readRendererGeneration: () => string | null

@@ -1,6 +1,6 @@
 import { assertWslBridgePathOnline } from '../../../wsl/host-lifecycle/wsl-bridge-offline'
 import { assertWorktreeRemovalOnline } from '../../../workspaces/removal/local-worktree-removal-admission'
-import type { TopoRuntimeWithResolveWorktreeRemovalTarget } from '../workspace-removal-target'
+import type { TopoRuntimeService } from '../../topo-runtime'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 import type { RuntimeWorktreeRemovalTarget } from '../catalog/runtime-worktree-selection'
 import type { Repo } from '../../../../shared/repository/repo-types'
@@ -38,7 +38,7 @@ import type { BeforeCallerStop } from './reply-before-caller-stop'
 
 export type WorkspaceRegistrationRemovalRuntime = WorktreeTeardownRuntime &
   Pick<
-    TopoRuntimeWithResolveWorktreeRemovalTarget,
+    TopoRuntimeService,
     | 'getLocalProvider'
     | 'onPtyStopped'
     | 'acquireFileWatcherRemoval'

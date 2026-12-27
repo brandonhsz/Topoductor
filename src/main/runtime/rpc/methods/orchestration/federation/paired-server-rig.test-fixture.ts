@@ -29,8 +29,6 @@ const PullParams = lazyZodSchema(() => z.record(z.string(), z.unknown()))
 // The asker is a chat on the server; Docs is a bot on this computer.
 export const ASKER = `topo_session_id:${RANGER_THREAD}`
 export const DOCS_HOME = `topo_session_id:${DOCS_CHAT}`
-export const BLOCKED =
-  "Alice's Mac doesn't let agents on Build Box message its bots. The owner can turn it on in Settings → Bots → Messages from other computers."
 
 type Side = { db: OrchestrationDb; runtime: TopoRuntimeService; dispatcher: RpcDispatcher }
 
@@ -97,11 +95,13 @@ export function usePairedServerRig() {
     const runtime = new TopoRuntimeService(null, undefined, {
       orchestrationEnvironmentTransport: transport
     })
-    vi.spyOn(runtime, 'readMachineName').mockReturnValue(machine)
-    vi.spyOn(runtime, 'getTerminalHandleForPaneKey').mockReturnValue(null)
+    vi.spyOn(runtime.parts.host, 'readMachineName').mockReturnValue(machine)
+    vi.spyOn(runtime.parts.records, 'getTerminalHandleForPaneKey').mockReturnValue(null)
     vi.spyOn(runtime.bots, 'list').mockReturnValue(bots)
     vi.spyOn(runtime.bots, 'enabled').mockReturnValue(true)
-    vi.spyOn(runtime, 'ensureStructuredAgentSessionHost').mockResolvedValue(undefined)
+    vi.spyOn(runtime.parts.chatHost, 'ensureStructuredAgentSessionHost').mockResolvedValue(
+      undefined
+    )
     vi.spyOn(runtime, 'listAutomationRuns').mockReturnValue([])
     runtime.setOrchestrationDb(db)
     return {

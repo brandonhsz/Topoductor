@@ -27,7 +27,7 @@ beforeEach(() => {
     typeof TopoRuntimeService
   >[0]
   const runtime = new TopoRuntimeService(store)
-  Object.assign(runtime, { imessageHost: host })
+  Object.assign(runtime.parts.bots, { imessageHost: host })
   dispatcher = new RpcDispatcher({ runtime, methods: ALL_RPC_METHODS })
 })
 

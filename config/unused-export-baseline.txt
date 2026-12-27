@@ -312,7 +312,6 @@ operation-mutations.ts operationMutation
 orchestration-mail.test-fixture.ts orchestrationMailFixture
 orchestration-worker-start-mode.ts downgradeWorkerStartModeForHost
 paired-server-ask-decisions.ts pairedServerName
-paired-server-rig.test-fixture.ts BLOCKED
 pairing-stage-deadline.ts createPairingStageDeadline
 palette-match-budget.ts PALETTE_MATCH_BUDGET
 pane-agent-evidence.ts resolvePaneAgentActivity
@@ -385,7 +384,6 @@ rpc-result-type-parity.ts RpcResultTypeParity
 run-recording.ts runRecordingMutant
 runtime-agent-sender-associations.ts TerminalHandleAccess
 runtime-agent-sender-worker-history.ts AGENT_SENDER_PANE_READS
-runtime-host-service-calls.ts CandidateResult
 runtime-paths.ts ClaudeRuntimePathResolver
 runtime-rpc-mobile-method-allowlist-fixtures.ts createMobileRpcSurfaceRuntime
 runtime-rpc-mobile-ws-test-harness.ts authenticateMobileWs

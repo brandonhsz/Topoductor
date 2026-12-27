@@ -10,7 +10,7 @@ export function installExternalWorktreeLineageAdoption(
 ): () => void {
   const adopter = createExternalWorktreeLineageAdopter({
     getStore,
-    listDetected: (repo) => runtime.listDetectedWorktreesForRepo(repo),
+    listDetected: (repo) => runtime.parts.catalog.listDetectedWorktreesForResolvedRepo(repo),
     onAdopted: (repoIds) => {
       runtime.invalidateResolvedWorktreeCache()
       for (const repoId of repoIds) {

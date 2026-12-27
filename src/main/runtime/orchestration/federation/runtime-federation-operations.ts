@@ -1,17 +1,26 @@
 import type { LinkedThreadOrigin } from '../../linked-threads/linked-thread-relay'
 import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
-import { RuntimeClaudeArtifactOperations } from '../../artifacts/runtime-claude-artifact-operations'
+import type { OrchestrationEnvironmentTransport } from './environment-transport'
 
-export abstract class RuntimeFederationOperations extends RuntimeClaudeArtifactOperations {
+export type RuntimeLinkedThreadOriginSurface = {
   /** A server this host is paired with, for relaying a read-only linked thread to a viewer. */
-  async resolveLinkedThreadOrigin(selector: string): Promise<LinkedThreadOrigin> {
-    const transport = this.orchestrationEnvironmentTransport
-    if (!transport?.pairedConnection) {
-      throw new RemoteRuntimeClientError(
-        'remote_runtime_unavailable',
-        'This host cannot reach other servers to show their threads.'
-      )
+  resolveLinkedThreadOrigin(selector: string): Promise<LinkedThreadOrigin>
+}
+
+export function installRuntimeLinkedThreadOriginSurface(
+  target: object,
+  transport: () => OrchestrationEnvironmentTransport | null | undefined
+): void {
+  Object.assign(target, {
+    resolveLinkedThreadOrigin: async (selector) => {
+      const paired = transport()
+      if (!paired?.pairedConnection) {
+        throw new RemoteRuntimeClientError(
+          'remote_runtime_unavailable',
+          'This host cannot reach other servers to show their threads.'
+        )
+      }
+      return paired.pairedConnection(selector)
     }
-    return transport.pairedConnection(selector)
-  }
+  } satisfies RuntimeLinkedThreadOriginSurface)
 }
