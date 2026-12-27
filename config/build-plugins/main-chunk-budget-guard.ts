@@ -135,7 +135,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   >
 > = {
   'runtime-environment-store-worker-entry': 1650 * 1024,
-  'bots-db-worker-entry': 1700 * 1024,
+  // Topo's bot versions, metrics and usage add ~10 KiB to the upstream closure.
+  'bots-db-worker-entry': 1720 * 1024,
   'foreign-sqlite-reader-entry': 1900 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
   'journal-sql-reader-entry': 2700 * 1024,

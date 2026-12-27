@@ -80,7 +80,7 @@ describe('orchestration delegate', () => {
 
   beforeEach(() => {
     calls.length = 0
-    vi.stubEnv('TOPO_TERMINAL_HANDLE', '')
+    vi.stubEnv('TOPO_TERMINAL_HANDLE', 'term_coord')
     vi.stubEnv('TOPO_PANE_KEY', '')
     vi.stubEnv('TOPO_AGENT_SESSION_ID', undefined)
     vi.stubEnv('TOPO_STRUCTURED_SESSION', '')
@@ -95,8 +95,8 @@ describe('orchestration delegate', () => {
       if (method === 'folderWorkspace.list') {
         return okFixture('req_folders', { folderWorkspaces: [] })
       }
-      if (method === 'terminal.resolveActive') {
-        return okFixture('req_active', { handle: 'term_coord' })
+      if (method === 'terminal.resolveIdentity') {
+        return okFixture('req_identity', { identity: { live: true } })
       }
       if (method === 'status.get') {
         return okFixture('req_status', {
@@ -142,7 +142,7 @@ describe('orchestration delegate', () => {
     expect(start?.params).toMatchObject({
       spec: 'Run the GPU benchmarks',
       on: 'linux-box',
-      worktree: 'new-top-level',
+      worktree: 'new-child',
       agent: 'claude',
       from: 'term_coord'
     })
