@@ -93,7 +93,7 @@ it('retires Topo binding from minified and BOM-prefixed keybindings without corr
     writeFileSync(
       join(legacy, '.claude-plugin', 'topo-managed.json'),
       JSON.stringify({
-        owner: 'stablyai/orca/claude-agent-view',
+        owner: 'brandonhsz/Topoductor/claude-agent-view',
         binding: { context: 'Chat', chord: 'ctrl+alt+g' }
       })
     )
