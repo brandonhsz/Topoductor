@@ -2,7 +2,6 @@
 # This is a RATCHET: sizes may only go DOWN. Split the file instead of raising one.
 # Prune after a fix: pnpm check:ratchets cloud-file-size --prune
 315 cloud/apps/push/src/push-server.ts # fork code that predates this ratchet
-306 cloud/apps/relay-edge/src/host-relay-base.ts
 762 cloud/apps/relay-edge/src/splice-relay.ts
 653 cloud/apps/relay/src/assignment/assignment-store.ts
 311 cloud/apps/relay/src/assignment/public-admission/public-assignment-admission.ts
