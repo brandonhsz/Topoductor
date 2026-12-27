@@ -7,12 +7,12 @@ import {
   resolveReadyDesktopBunAotRuntimePath
 } from '../../../shared/runtime/desktop-bun-aot-runtime'
 import { buildTopoInternalChildArgs } from '../../../shared/runtime/topod-internal-child'
-import { registerBunAotHelperProbe } from '../../runtime/bun-aot-helper-session-health'
+import { registerBunAotHelperProbe } from '../../bun-runtime/bun-aot-helper-session-health'
 import {
   recordBunAotStartupFailure,
   registerBunAotStartupChild,
   startBunAotHelperHealthProbe
-} from '../../runtime/bun-aot-runtime-health'
+} from '../../bun-runtime/bun-aot-runtime-health'
 import { existsSync } from 'node:fs'
 import { totalmem } from 'node:os'
 import { dirname } from 'node:path'

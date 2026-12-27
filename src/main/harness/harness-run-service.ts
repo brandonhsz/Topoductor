@@ -12,7 +12,7 @@ import type {
   HarnessRunSummary
 } from '../../shared/harness/harness-run-types'
 import { isHarnessRunResumable } from '../../shared/harness/harness-run-resume'
-import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../shared/validation/plain-record'
 import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
 import type { HarnessAgentLauncher } from './harness-agent-launcher'
 import { harnessChatInstructions } from '../../shared/harness/harness-chat-instructions'

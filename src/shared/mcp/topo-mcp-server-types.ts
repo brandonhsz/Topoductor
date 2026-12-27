@@ -1,4 +1,4 @@
-import { asRecord } from '../workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../validation/plain-record'
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../agent-launch/catalog/tui-agent-config'
 

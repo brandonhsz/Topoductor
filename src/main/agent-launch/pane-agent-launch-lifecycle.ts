@@ -24,6 +24,7 @@ import { agentLaunchFailureCode } from '../runtime/rpc/methods/agent-launch/agen
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import type { TerminalCreateOptions } from '../runtime/terminal/launch/terminal-create-options'
 import type { Store } from '../persistence/loading-store/store'
+import { toError } from '#shared/errors/to-error'
 
 export type PaneAgentLaunch = {
   runtime: TopoRuntimeService
@@ -204,10 +205,6 @@ function stopClosed(launch: PaneAgentLaunch): void {
     void launch.runtime.closeTerminal(handle).catch(() => {})
   }
   launch.running.finish({ kind: 'withdrawn' })
-}
-
-function toError(error: unknown): Error {
-  return error instanceof Error ? error : new Error(String(error))
 }
 
 function diagnosticFields(failure: TerminalStartFailure | undefined): {

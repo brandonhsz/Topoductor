@@ -167,7 +167,7 @@ export class RuntimeAutomationController {
         }),
         { destination: chosen, id, resolvedRepo: target.repo ?? undefined }
       )
-      await store.flushPendingOrThrowAsync?.({ drainToStableGeneration: false })
+      await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
       return automation
     })
   }
@@ -251,7 +251,7 @@ export class RuntimeAutomationController {
         ...options,
         resolvedRepo
       })
-      await store.flushPendingOrThrowAsync?.({ drainToStableGeneration: false })
+      await store.flushPendingOrThrowAsync({ drainToStableGeneration: false })
       return automation
     })
   }

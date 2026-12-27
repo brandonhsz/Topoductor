@@ -13,7 +13,7 @@ import {
 } from '../../../../../native-chat/agent-session-attachments/agent-session-attachment-store-registry'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
-import { botChatTakingMail } from '../../bots-chat-reach'
+import { botChatTakingMail } from '../../bots/chats/chat-reach'
 
 type ItemMail = {
   to: string

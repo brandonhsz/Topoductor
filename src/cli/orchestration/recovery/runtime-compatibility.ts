@@ -1,4 +1,5 @@
 import { basename } from 'node:path'
+import { isTopoDevProfile } from '#shared/cli/topo-dev-profile'
 import { RuntimeClientError } from '../../runtime/connection/types'
 
 // A packaged launcher and a shared tool process publish TOPO_CLI_COMMAND as their executable's path.
@@ -45,10 +46,7 @@ export async function flushOrchestrationStdout(): Promise<void> {
 }
 
 export function isDevCliInvocation(): boolean {
-  return (
-    process.env.TOPO_DEV_CLI_INVOCATION === '1' ||
-    (process.env.TOPO_USER_DATA_PATH?.includes('topo-dev') ?? false)
-  )
+  return process.env.TOPO_DEV_CLI_INVOCATION === '1' || isTopoDevProfile(process.env)
 }
 
 // Linux desktop installs the app CLI as `topo-ide` (GNOME's screen reader owns `orca`), while

@@ -156,6 +156,7 @@ export const LINUX_PACKAGE_PREFIXES = [
   'src/main/startup/quit/',
   'src/main/startup/serve-launch/',
   'src/main/server/',
+  'src/main/system/linux-rttime-limit.ts',
   'src/main/updater/linux-package/',
   'src/shared/remote-runtime/serve-supervisor/'
 ]
@@ -213,6 +214,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/browser-passwords/browser-password-blank-account.win32.test.ts',
   'src/main/git/worktrees/removal/worktree-removal-real-git.test.ts',
   'src/main/git/worktrees/removal/detached-worktree-removal-real-git.test.ts',
+  'src/main/text-generation/execution/source-control-agent-launch.win32.test.ts',
   'src/main/cli/wsl/wsl-cli-powershell-boundary.test.ts',
   'src/main/topo-profiles/profile-index-store.test.ts',
   'src/shared/secure-storage/secure-path-windows-acl.win32.test.ts',
@@ -310,6 +312,8 @@ const WINDOWS_BOUNDARY_PREFIXES = [
   'src/main/ssh/system-transport/system-ssh-login-process',
   'src/main/ssh/system-transport/system-ssh-termination',
   'src/main/ssh/system-transport/windows-askpass-program-env',
+  'src/main/text-generation/execution/source-control-agent-launch',
+  'src/main/text-generation/execution/source-control-agent-termination',
   'src/main/windows/',
   'src/shared/agent-launch/startup/setup-agent-sequencing',
   'src/shared/agent-launch/startup/windows-powershell-prompt-quotes',

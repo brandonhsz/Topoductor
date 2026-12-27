@@ -22,5 +22,5 @@ export async function restoreTopodTerminalAuthority(
 
   readiness.open('unshownPlacement')
   runtime.agentTransitions.seedRestoredRows()
-  void runtime.sidebarFacts?.reconcileSortStampTiers(localProvider())
+  void runtime.parts.sidebar.sidebarFacts?.reconcileSortStampTiers(localProvider())
 }

@@ -1,3 +1,4 @@
+import { groupedBy } from '../collections/grouped-by'
 import type { Worktree } from '../worktree/types'
 import type { SidebarRowPlanInputs } from './sidebar-row-plan-inputs'
 import { NO_HIDDEN_PROJECTS, withoutHiddenFilterRepoIds } from '../project/catalog/hidden-projects'
@@ -39,6 +40,7 @@ import {
 } from './folders/folder-workspace-occurrences'
 import type { Row } from './row-types'
 import { appendImportedWorktreeLines } from './sections/imported-worktree-lines'
+import { createProjectIconRepoLookup } from './sections/project-icon-repo'
 import { withRepoSectionDisplayLabels } from './sections/project-section-order'
 import { buildSidebarOccurrenceSections } from './sections/sidebar-row-plan-sections'
 
@@ -59,11 +61,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
     repoOrder,
     workspaceStatuses,
     projectOrderBy,
-    lineageById,
-    lineageParentIdentities,
     isDelegatedChild,
     worktreeMap,
-    nestLineage,
     projectGroups,
     placeholderRepoIds,
     importedWorktreesByRepo,
@@ -89,13 +88,13 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   const projectGroupPaths = getProjectGroupOccurrencePaths(projectGroups)
   // Folder rows are occurrences too, so a folder parent nests its children like any other row.
   const folders = getSidebarFolderOccurrences(renderableFolderWorkspaces, inputs.hiddenProjects)
-  const lineageChildren = nestLineage
+  const lineageChildren = inputs.nestLineage
     ? getSidebarLineageChildren(
         worktrees,
-        lineageById,
+        inputs.lineageById,
         worktreeMap,
         filterRepoIds,
-        lineageParentIdentities,
+        inputs.lineageParentIdentities,
         folders.rows
       )
     : EMPTY_LINEAGE_CHILDREN
@@ -133,7 +132,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
         repoOrder,
         projectOrderBy,
         renderableFolderWorkspaces: naturalFolders.renderable,
-        projectGroupPaths
+        projectGroupPaths,
+        activityOnlyWorktrees: inputs.activityOnlyWorktrees
       })
     }
   })
@@ -161,12 +161,14 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       defaultHostId
     )
     // Project ambiguity is independent of section/host filters; repoMap decides it, candidate maps gate notice eligibility.
+    const importedById = groupedBy([...importedWorktreesByRepo.values()], ({ repo }) => repo.id)
+    const inboxById = groupedBy(
+      [...newExternalWorktreesInboxByRepo.values()],
+      ({ repo }) => repo.id
+    )
     let noticeHostContextLabelByRepoId: ReturnType<typeof getNoticeHostContextLabels>
     if (importedWorktreesByRepo.size > 0 || newExternalWorktreesInboxByRepo.size > 0) {
-      const noticeRepoIds = new Set([
-        ...importedWorktreesByRepo.keys(),
-        ...newExternalWorktreesInboxByRepo.keys()
-      ])
+      const noticeRepoIds = new Set([...importedById.keys(), ...inboxById.keys()])
       noticeHostContextLabelByRepoId = getNoticeHostContextLabels(
         noticeRepoIds,
         repoMap.keys(),
@@ -234,8 +236,8 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
       defaultHostId,
       hostLabelById,
       projectIndex,
-      importedWorktreesByRepo,
-      newExternalWorktreesInboxByRepo,
+      importedById,
+      inboxById,
       pendingByRepo,
       mixedWorktreeHostContextLabels,
       noticeHostContextLabelByRepoId,
@@ -266,6 +268,12 @@ export function planSidebarRows(inputs: SidebarRowPlanInputs) {
   }
   // Only host sections read it, to place an empty group; built once per plan, on first use.
   const getProjectGroupHostIds = createProjectGroupHostLookup(repos, projectGroups, defaultHostId)
+  const getProjectIconRepo = createProjectIconRepoLookup(repos, repoMap, projectIndex)
   const hostIdOf = createSidebarRowHostLookup(folders.pairByIdentity, repoOf, defaultHostId)
-  return { occurrencePlan: { ...occurrencePlan, hostIdOf }, render, getProjectGroupHostIds }
+  return {
+    occurrencePlan: { ...occurrencePlan, hostIdOf },
+    render,
+    getProjectGroupHostIds,
+    getProjectIconRepo
+  }
 }

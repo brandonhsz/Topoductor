@@ -2,7 +2,7 @@ import { app, BrowserWindow, ipcMain } from 'electron'
 import type { TuiAgent } from '../../../shared/agent-launch/catalog/tui-agent'
 import { isTuiAgent } from '../../../shared/harness/harness-flow-normalize'
 import type { HarnessDecisionAnswer } from '../../../shared/harness/harness-run-types'
-import { asRecord } from '../../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../../shared/validation/plain-record'
 import {
   closeHarnessTablessSession,
   createHarnessAgentLauncher

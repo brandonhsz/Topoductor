@@ -43,7 +43,7 @@ export async function peekMigratedPaneRestoreCwd(
   let cwd: string | null
   try {
     cwd =
-      store?.parts?.topodBlobInstalls?.peekTopodMigrationTerminalRestoreHint?.(
+      store?.parts.topodBlobInstalls?.peekTopodMigrationTerminalRestoreHint?.(
         paneKey,
         workspace.id
       ) ?? null
@@ -62,7 +62,7 @@ export function consumeMigratedPaneRestoreHint(
   paneKey: string
 ): void {
   try {
-    store?.parts?.topodBlobInstalls?.consumeTopodMigrationTerminalRestoreHint?.(paneKey)
+    store?.parts.topodBlobInstalls?.consumeTopodMigrationTerminalRestoreHint?.(paneKey)
   } catch (error) {
     console.warn('[terminal-create] restore hint not consumed:', error)
   }

@@ -1,3 +1,4 @@
+import type { SessionTabEdits } from '../session-tab-edits-contract'
 import {
   normalizeMobileSessionTabSelection,
   selectMobileSessionTab
@@ -140,10 +141,8 @@ export type StructuredSessionRawPublicationInput = Pick<
 }
 
 export function projectStructuredSessionTab(
-  runtime: Pick<
-    TopoRuntimeService,
-    'mobileSessionTabsByWorktree' | 'storeMobileSessionSnapshot' | 'reopenClosedMobileSessionTab'
-  > &
+  runtime: Pick<TopoRuntimeService, 'mobileSessionTabsByWorktree' | 'storeMobileSessionSnapshot'> &
+    Pick<SessionTabEdits, 'reopenClosedMobileSessionTab'> &
     Partial<
       Pick<
         TopoRuntimeService,

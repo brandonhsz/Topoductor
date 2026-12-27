@@ -1,7 +1,7 @@
 import {
   captureLoginShellEnvironment,
   type LoginShellEnvironmentCapture
-} from '../startup/shell-environment/login-shell-environment'
+} from '../shell-environment/login-shell-environment'
 
 const TOKEN_VARIABLE = 'TOPO_GITEA_TOKEN'
 const SERVER_URL_VARIABLE = 'TOPO_GITEA_API_BASE_URL'

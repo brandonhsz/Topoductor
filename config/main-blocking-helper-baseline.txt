@@ -471,6 +471,7 @@
 2 src/main/devin/hook-config-json.ts # readDevinHooksConfig delegates to readDevinHooksSource (main-sync-fs 4 -> 2); the .bak is read only when a crash NUL-filled the hook config (#53927)
 6 src/main/devin/hook-service.ts
 2 src/main/diagnostics/main-thread-churn-probe.ts
+2 src/main/diagnostics/startup-diagnostics.ts
 2 src/main/droid/droid-hook-config-files.ts # hooks.json, or legacy hooks/hooks.json while it is absent, is read on the same one-shot startup install, toggle, status and uninstall paths as settings.json
 1 src/main/droid/droid-session-compaction.ts # one-shot per /compact: spawnManagedProviderProcess (sync existsSync runs only on ENOENT spawn failure)
 6 src/main/droid/hook-service.ts
@@ -1286,31 +1287,31 @@
 2 src/main/runtime/rpc/dispatcher.ts
 2 src/main/runtime/rpc/methods/accounts/accounts.ts
 3 src/main/runtime/rpc/methods/accounts/usage-credentials.ts
-1 src/main/runtime/rpc/methods/bot-write-turn.ts
-2 src/main/runtime/rpc/methods/bots-chat-tree.ts
-1 src/main/runtime/rpc/methods/bots-delete-cleanup.ts
-1 src/main/runtime/rpc/methods/bots-items-add.ts
-1 src/main/runtime/rpc/methods/bots-items-owner-methods.ts
-3 src/main/runtime/rpc/methods/bots-items-write-methods.ts
-1 src/main/runtime/rpc/methods/bots-list-facts.ts
-1 src/main/runtime/rpc/methods/bots-list.ts
-1 src/main/runtime/rpc/methods/bots-request-outcome.ts
-1 src/main/runtime/rpc/methods/bots-tools-owned-sign-in.ts
-5 src/main/runtime/rpc/methods/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
 2 src/main/runtime/rpc/methods/bots-update.ts
 1 src/main/runtime/rpc/methods/bots-usage.ts # fork: the chat-tree host reads paired-server asks from SQLite
 1 src/main/runtime/rpc/methods/bots-versions.ts # restoring a tools version writes through the bot tools file and its synchronous credential store, once per press, as bots-tools.ts does; each turn's save reads the file as text instead
 3 src/main/runtime/rpc/methods/bots.ts
+1 src/main/runtime/rpc/methods/bots/access/write-turn.ts
+2 src/main/runtime/rpc/methods/bots/chats/chat-tree.ts
+1 src/main/runtime/rpc/methods/bots/items/items-add.ts
+1 src/main/runtime/rpc/methods/bots/items/owner-methods.ts
+3 src/main/runtime/rpc/methods/bots/items/write-methods.ts
+1 src/main/runtime/rpc/methods/bots/requests/request-outcome.ts
+1 src/main/runtime/rpc/methods/bots/roster/bots-list.ts
+1 src/main/runtime/rpc/methods/bots/roster/delete-cleanup.ts
+1 src/main/runtime/rpc/methods/bots/roster/list-facts.ts
+5 src/main/runtime/rpc/methods/bots/tools/bots-tools.ts # +1 botOwnTool now reads the credential store in its own file; it always did, through botToolSignInState
+1 src/main/runtime/rpc/methods/bots/tools/owned-sign-in.ts
 1 src/main/runtime/rpc/methods/browser/browser-identity-rpc.ts
 15 src/main/runtime/rpc/methods/computer/computer.ts
-1 src/main/runtime/rpc/methods/connector-react.ts
+1 src/main/runtime/rpc/methods/connectors/connector-react.ts
 1 src/main/runtime/rpc/methods/connectors/connector.ts
-1 src/main/runtime/rpc/methods/google-files.ts
+1 src/main/runtime/rpc/methods/google/google-files.ts
 6 src/main/runtime/rpc/methods/harness/harness-flows.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 1 src/main/runtime/rpc/methods/harness/harness.ts # Topo-only feature code that predates this upstream ratchet (re-sync grandfather)
 2 src/main/runtime/rpc/methods/mcp-servers-send.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
-1 src/main/runtime/rpc/methods/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
-2 src/main/runtime/rpc/methods/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
+1 src/main/runtime/rpc/methods/mcp-servers/mcp-servers-sign-in.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
+2 src/main/runtime/rpc/methods/mcp-servers/mcp-servers.ts # the host MCP list reuses the bot tools file and its synchronous credential store, read per user action as bots-tools.ts does
 4 src/main/runtime/rpc/methods/orchestration/access/orchestration-method-access.ts
 4 src/main/runtime/rpc/methods/orchestration/access/peer-run-access.ts
 7 src/main/runtime/rpc/methods/orchestration/caller-show.ts
@@ -1454,6 +1455,7 @@
 1 src/main/runtime/workspaces/removal/runtime-nested-worktree-removal.ts
 1 src/main/runtime/workspaces/removal/workspace-removal-part.ts
 1 src/main/server/serve-pairing-readiness.ts
+3 src/main/shell-environment/windows-shell-path-hydration.ts
 2 src/main/skills/cloud/skill-cloud-auth.ts
 1 src/main/skills/cloud/skill-cloud-package-service.ts
 1 src/main/skills/discovery/claude-plugin-skill-sources-wsl.ts
@@ -1510,7 +1512,6 @@
 9 src/main/startup/configure-process.ts # one-time i915 driver probe before Wayland GPU launch; +1 one-shot at process entry, consent builds only: must read Topo's folders before this process writes into them
 10 src/main/startup/desktop-core-owner-store.ts # pre-Store startup read/crash-loop guard, one-shot ready/quit clear, and explicit user toggle for desktop-core-owner.json
 1 src/main/startup/diagnostics/event-loop-stall-probe.ts
-2 src/main/startup/diagnostics/startup-diagnostics.ts
 3 src/main/startup/gpu-recovery/gpu-fallback-marker.ts
 11 src/main/startup/gpu-recovery/gpu-lifecycle.ts
 31 src/main/startup/linux-display/ensure-virtual-display.ts # one-shot pre-ready Linux Xvfb startup and teardown
@@ -1518,7 +1519,6 @@
 3 src/main/startup/linux-display/xvfb-xauthority.ts # one-shot pre-ready Linux Xvfb Xauthority setup and teardown
 1 src/main/startup/linux-runtime/linux-dev-shm-policy.ts
 4 src/main/startup/linux-runtime/linux-realtime-scheduling-guard.ts
-2 src/main/startup/linux-runtime/linux-rttime-limit.ts
 1 src/main/startup/main-process-ipc-bootstrap.ts
 3 src/main/startup/main-process-observers.ts # Topo addition (fan control, Claude artifacts, solo relay) raised this one-shot startup/auth path (re-sync grandfather)
 1 src/main/startup/main-process-preflight-failure.ts
@@ -1548,7 +1548,6 @@
 2 src/main/startup/serve-launch/main-process-serve.ts
 3 src/main/startup/serve-launch/serve-cli-registration.ts
 1 src/main/startup/serve-launch/serve-user-data-path-guard.ts
-3 src/main/startup/shell-environment/windows-shell-path-hydration.ts
 1 src/main/startup/uninstall/agent-hooks-uninstall-preflight.ts
 1 src/main/startup/uninstall/wsl-holder-uninstall-preflight.ts
 3 src/main/startup/windows-install-permissions/windows-install-dir-acl-probe.ts
@@ -1560,6 +1559,7 @@
 1 src/main/startup/windows-startup/windows-std-handle-inheritance.ts
 5 src/main/startup/windows-startup/windows-user-data-acl.ts
 1 src/main/stats/collector.ts
+2 src/main/system/linux-rttime-limit.ts
 1 src/main/text-generation/agent-generation-request.ts
 1 src/main/text-generation/commit-message-text-generation.ts
 3 src/main/text-generation/execution/commit-message-agent-environment.ts

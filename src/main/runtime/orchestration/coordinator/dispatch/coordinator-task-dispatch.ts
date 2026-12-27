@@ -1,3 +1,4 @@
+import { isTopoDevProfile } from '#shared/cli/topo-dev-profile'
 import type { OrchestrationDb } from '../../db/orchestration-db'
 import type { TaskRow } from '../../db/orchestration-records'
 import { buildDispatchPreamble } from '../../workers/launch/worker-dispatch-preamble'
@@ -102,7 +103,7 @@ export async function dispatchTaskToWorker(params: {
   })
 
   // Dev workers need topo-dev to reach the dev socket.
-  const devMode = process.env.TOPO_USER_DATA_PATH?.includes('topo-dev')
+  const devMode = isTopoDevProfile(process.env)
   const cliTarget = runtime.getTerminalOrchestrationCliTarget?.(targetHandle)
   const preamble = buildDispatchPreamble({
     taskId: task.id,

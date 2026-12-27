@@ -2,8 +2,8 @@
 import { BotChat, BotMemoryUndo } from '../../../../shared/rpc-contract/bots-params'
 import type { BotVersionView } from '../../../../shared/bots/bot-versions'
 import { writeBotToolServers } from '../../../bots/tools/bot-tools-file'
-import { namedOrCallerBot } from './bots-caller-bot'
-import { readBotChats } from './bots-chat-list'
+import { namedOrCallerBot } from './bots/access/caller-bot'
+import { readBotChats } from './bots/chats/chat-list'
 import { defineMethod, InvalidArgumentError } from '../core'
 
 export const BOT_VERSION_METHODS = [
@@ -11,6 +11,7 @@ export const BOT_VERSION_METHODS = [
     name: 'bots.versions.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotChat,
     handler: async (params, context) => {
       const { runtime } = context
@@ -31,6 +32,7 @@ export const BOT_VERSION_METHODS = [
     name: 'bots.versions.restore',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotMemoryUndo,
     handler: async (params, context) => {
       context.runtime.bots.assertEnabled()

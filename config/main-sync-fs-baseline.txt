@@ -66,12 +66,11 @@
 1 src/main/claude-accounts/profiles/routing/claude-observed-config-dirs.ts
 1 src/main/claude-accounts/profiles/routing/claude-profile-launch-preparation.ts
 5 src/main/claude-accounts/profiles/routing/claude-profile-router.ts
-1 src/main/claude-accounts/profiles/setup/claude-profile-history.ts
 26 src/main/claude-accounts/profiles/setup/claude-profile-prompt-history.ts
 4 src/main/claude-accounts/profiles/setup/claude-profile-provisioning.ts
 1 src/main/claude-accounts/profiles/setup/claude-profile-settings.ts
 3 src/main/claude-accounts/profiles/setup/claude-profile-setup.ts # Only the setup worker checks for both the marker and home before resuming deferred hooks.
-12 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
+11 src/main/claude-accounts/profiles/setup/claude-profile-sharing.ts
 1 src/main/claude-accounts/runtime-auth/runtime-paths.ts
 3 src/main/claude-accounts/sign-in/claude-account-folder.ts
 3 src/main/claude/agent-view/agent-view-install.ts
@@ -183,6 +182,7 @@
 1 src/main/daemon/transport/client/daemon-client-token.ts
 2 src/main/daemon/transport/stream/daemon-stream-backlog-probe.ts
 2 src/main/devin/hook-config-json.ts
+1 src/main/diagnostics/startup-diagnostics.ts
 3 src/main/dsh/hook-service.ts
 1 src/main/emulator/android/android-sdk-host-discovery.ts
 6 src/main/emulator/android/scrcpy-server-download.ts
@@ -351,7 +351,7 @@
 1 src/main/runtime/orchestration/db/orchestration-database.ts
 3 src/main/runtime/orchestration/db/orchestration-db-file.ts # one-shot set-aside of a corrupt database at open: copy while the failed connection is open (its close checkpoints the WAL away), remove after close
 2 src/main/runtime/push/push-unregister-outbox.ts
-1 src/main/runtime/rpc/methods/bots-tools.ts
+1 src/main/runtime/rpc/methods/bots/tools/bots-tools.ts
 1 src/main/runtime/rpc/server/network-source-policy-store.ts
 1 src/main/runtime/rpc/server/pairing/bot-share-device-store.ts # one read at pairing-identity load (startup), beside the device registry; writes are async
 1 src/main/runtime/rpc/server/pairing/device-approval-policy-store.ts
@@ -385,7 +385,6 @@
 3 src/main/startup/cli-launch/cli-launch-redirect.ts
 2 src/main/startup/configure-process.ts
 1 src/main/startup/desktop-core-owner-store.ts # one-shot pre-Store startup read of desktop-core-owner.json
-1 src/main/startup/diagnostics/startup-diagnostics.ts
 4 src/main/startup/gpu-recovery/gpu-fallback-marker.ts
 2 src/main/startup/linux-display/abandoned-xauth-files.ts # one-shot procfs reads when a headless serve names its Xvfb auth file
 2 src/main/startup/linux-display/single-i915-gpu.ts # one-shot sysfs probe before Wayland GPU startup
@@ -393,7 +392,6 @@
 9 src/main/startup/linux-display/xvfb-xauthority.ts # one-shot pre-ready Linux Xvfb Xauthority setup and teardown
 1 src/main/startup/linux-runtime/linux-dev-shm-policy.ts
 4 src/main/startup/linux-runtime/linux-realtime-scheduling-guard.ts
-1 src/main/startup/linux-runtime/linux-rttime-limit.ts
 2 src/main/startup/network-compatibility/http1-compatibility-marker.ts
 5 src/main/startup/network-compatibility/http1-compatibility-profile-state.ts
 2 src/main/startup/profile-startup/profile-state-recovery-preflight.ts
@@ -406,6 +404,7 @@
 3 src/main/startup/windows-startup/windows-renderer-runtime-files.ts
 3 src/main/startup/windows-startup/windows-user-data-acl.ts
 2 src/main/stats/stats-file-loader.ts
+1 src/main/system/linux-rttime-limit.ts
 2 src/main/text-generation/prompts/source-control-prompt-files.ts
 3 src/main/topo-profiles/catalog/other-profile-workspace-catalog.ts
 3 src/main/topo-profiles/cloud-auth/profile-artifact-cloud-cleanup.ts

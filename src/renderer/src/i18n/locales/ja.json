@@ -36118,6 +36118,7 @@
     }
   },
   "installedBundleReplaced": {
+    "reopen": "ウィンドウを開くには Topo を再起動してください。「後で」を選ぶと、Topo はウィンドウを開かずに動作を続けます。",
     "title": "ディスク上の Topo が更新されました",
     "message": "実行中にこのコンピューター上の Topo が更新されました。",
     "detailWithVersions": "バージョン {{installedVersion}} がインストールされていますが、このウィンドウは引き続き {{runningVersion}} を実行しています。Topo を再起動するまで、一部のパネルやファイルを開けない場合があります。",

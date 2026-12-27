@@ -96,10 +96,13 @@ export async function writeAtomicTopodRemoteRecord(
       )
       return
     }
+    const partial = quotePosixShell(partialPath)
+    // Why: an unflushed rename can survive a power cut without its contents; hosts whose dd can't flush still write.
     await execTopodRemote(
       target,
-      `umask 077; printf %s ${quotePosixShell(contents)} > ${quotePosixShell(partialPath)} && ` +
-        `mv -f ${quotePosixShell(partialPath)} ${quotePosixShell(path)}`
+      `umask 077; record=${quotePosixShell(contents)}; ` +
+        `{ printf %s "$record" | dd of=${partial} conv=fsync 2>/dev/null || printf %s "$record" > ${partial}; } && ` +
+        `mv -f ${partial} ${quotePosixShell(path)}`
     )
   } catch (error) {
     // Unconfirmed writes may still be running; preserve their partial file.

@@ -475,6 +475,7 @@ module.exports = {
     'out/main/codex/**',
     // The CLI loads the socket-dir check; tsc-emitted output also needs its mode constants beside it.
     'out/main/daemon/endpoint/publication/daemon-{socket-endpoint-path,private-file-modes}.js',
+    'out/main/daemon/executable-host/linux/topod-node-partner-daemon.js',
     'out/main/copilot/**',
     'out/main/cursor/**',
     'out/main/droid/**',

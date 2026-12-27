@@ -1,4 +1,4 @@
-import { asRecord } from '../workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../validation/plain-record'
 
 export type HarnessWaveTask = {
   id: string

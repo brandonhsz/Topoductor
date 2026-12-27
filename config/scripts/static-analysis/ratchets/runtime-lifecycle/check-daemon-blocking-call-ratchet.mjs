@@ -11,7 +11,9 @@ import { isTestOnlySourcePath } from '../../process-boundaries/test-only-source-
 // The terminal daemon and topod serve every pane from one event loop; a blocking call there freezes all of them (#34410).
 
 const BASELINE_PATH = 'config/daemon-blocking-call-baseline.txt'
-const SCAN_ROOTS = ['src/main/daemon', 'src/main/pty', 'src/main/runtime', 'src/main/topod']
+const SCAN_ROOTS = ['daemon', 'pty', 'runtime', 'bun-runtime', 'topod'].map(
+  (folder) => `src/main/${folder}`
+)
 const PROCESS_ADVICE = 'use runProcess or spawnProcess from @topo/process-host'
 const WRITE_ADVICE = 'use an async write or a buffered stream'
 const BLOCKING_CALLS = [

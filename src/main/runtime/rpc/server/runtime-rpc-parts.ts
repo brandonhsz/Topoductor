@@ -214,6 +214,7 @@ export function createRuntimeRpcParts({
     remoteClientReady: onRemoteRuntimeClientReady,
     placeUnshownTerminals: () => void placeUnshownLiveTerminalsBestEffort(runtime),
     forgetPeerViewPicks: (device) => forgetPeerViewPicks(runtime, device),
+    sidebar: runtime.parts.sidebar,
     runtime
   })
 

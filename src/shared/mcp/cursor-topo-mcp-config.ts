@@ -1,4 +1,4 @@
-import { asRecord } from '../workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../validation/plain-record'
 import type { ResolvedTopoMcpServer, ResolvedTopoMcpValue } from './topo-mcp-resolution'
 
 // Cursor resolves ${env:NAME} in command, args, env, url and headers, so secrets stay out of the file.

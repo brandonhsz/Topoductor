@@ -114,7 +114,7 @@ describe('orchestration federation onto a server paired with limited access', ()
 
     expect(started.ok).toBe(true)
     expect(workerCalls).toContainEqual({ method: 'orchestration.federationAttachStart', ok: true })
-    expect(workerRuntime.createManagedWorktree).toHaveBeenCalledWith(
+    expect(workerRuntime.parts.workspaceCreation.createManagedWorktree).toHaveBeenCalledWith(
       expect.objectContaining({
         setupDecision: 'skip',
         creatorProvenance: { kind: 'paired-device', deviceId: HOME_DEVICE }
@@ -144,7 +144,7 @@ describe('orchestration federation onto a server paired with limited access', ()
       ok: false,
       code: 'forbidden'
     })
-    expect(workerRuntime.createManagedWorktree).not.toHaveBeenCalled()
+    expect(workerRuntime.parts.workspaceCreation.createManagedWorktree).not.toHaveBeenCalled()
   })
 
   // Provenance-based ownership is covered in limited-access.test.ts; any workspace not its own is refused.

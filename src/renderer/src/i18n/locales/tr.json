@@ -28159,7 +28159,7 @@
     },
     "claude": {
       "added": "Hesap eklendi. Başlatacağınız bir sonraki Claude'da kullanmak için bu hesabı seçin.",
-      "nextLaunch": "{{value0}} → {{value1}}. Başlatacağınız bir sonraki Claude bu hesabı kullanır. Çalışan oturumlar mevcut hesaplarını korur.",
+      "nextLaunch": "{{value0}} → {{value1}}. Başlatacağınız bir sonraki Claude terminali bu hesabı kullanır. Çalışan Claude terminalleri mevcut hesaplarını korur.",
       "systemDefault": "Sistem varsayılanı",
       "unnamedAccount": "Claude hesabı",
       "systemDefaultNamed": "Sistem varsayılanı: {{value0}}",
@@ -35758,6 +35758,7 @@
     }
   },
   "installedBundleReplaced": {
+    "reopen": "Pencere açmak için Topo’yı yeniden başlatın. “Daha sonra”yı seçerseniz Topo pencere açmadan çalışmaya devam eder.",
     "title": "Topo diskte güncellendi",
     "message": "Topo çalışırken bu bilgisayarda güncellendi.",
     "detailWithVersions": "Şu anda {{installedVersion}} sürümü yüklü ancak bu pencere hâlâ {{runningVersion}} sürümünü çalıştırıyor. Topo yeniden başlatılana kadar bazı paneller ve dosyalar açılmayabilir.",

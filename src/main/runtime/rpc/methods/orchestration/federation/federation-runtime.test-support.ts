@@ -31,7 +31,7 @@ export function configureFederationWorkerRuntime(
     badgeColor: 'blue',
     addedAt: 1
   })
-  vi.spyOn(runtime, 'createManagedWorktree').mockResolvedValue({
+  vi.spyOn(runtime.parts.workspaceCreation, 'createManagedWorktree').mockResolvedValue({
     worktree: {
       id: terminal.worktreeId,
       repoId: 'repo',

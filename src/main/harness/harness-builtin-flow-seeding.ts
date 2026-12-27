@@ -4,7 +4,7 @@ import {
   type HarnessBuiltinFlow
 } from '../../shared/harness/harness-builtin-flows'
 import type { HarnessFlow } from '../../shared/harness/harness-flow-types'
-import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../shared/validation/plain-record'
 
 /** Revision of a built-in flow last written, and its `updatedAt` then (to tell whether it was edited). */
 export type HarnessBuiltinSeed = { version: number; seededAt: number | null }

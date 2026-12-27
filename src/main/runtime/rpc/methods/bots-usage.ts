@@ -11,6 +11,7 @@ export const BOT_USAGE_METHODS = [
     name: 'bots.usage.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotUsageRead,
     handler: async (params, context) => {
       const { runtime } = context

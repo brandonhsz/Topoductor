@@ -34,6 +34,7 @@ export const HOST_PAIRED_ENVIRONMENT_METHODS = [
     // Paired desktops already learn peer desktop names; this adds the servers this host dials.
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: async () =>
       describePairedEnvironments(await listEnvironments(getAppEnvironment().getPath('userData')))

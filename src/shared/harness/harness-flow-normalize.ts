@@ -1,6 +1,6 @@
 import type { TuiAgent } from '../agent-launch/catalog/tui-agent'
 import { TUI_AGENT_DISPLAY_NAMES } from '../agent-launch/catalog/tui-agent-display-names'
-import { asRecord } from '../workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../validation/plain-record'
 import {
   HARNESS_FLOW_SCHEMA_VERSION,
   type HarnessEdge,
