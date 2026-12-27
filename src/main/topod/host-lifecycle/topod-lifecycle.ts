@@ -2,7 +2,7 @@ import { agentSessionRecordStoreHostServing } from '../../runtime/agent-session/
 import { closeEnvironmentStore } from '../../../shared/remote-runtime/host-store/runtime-environment-store-worker-client'
 import { worktreeRemovalLifetime } from '../../workspaces/removal/worktree-removal-lifetime'
 import { setRuntimeBrowserCommandsFactory } from '../../runtime/browser/installation/runtime-browser-commands-factory'
-import { markHostShuttingDown } from '../../startup/quit/host-shutdown-state'
+import { markHostShuttingDown } from '../../host/host-shutdown-state'
 import {
   isManagedDesktopBrowserBridgeHostEnv,
   setDesktopBrowserBridgeHostEnabled
@@ -17,7 +17,7 @@ import {
   topodRunFailed,
   recordTopodPreviousUnexpectedExit
 } from './topod-unexpected-exit'
-import { TOPOD_BUNDLED_LAUNCHER_ENV } from '../runtime-launch/topod-bundled-runtime'
+import { TOPOD_BUNDLED_LAUNCHER_ENV } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { topodCandidateUncommitted, topodSupervisorOwnsLifetime } from './topod-supervisor-channel'
 import { admitTopodToProfile } from './topod-candidate-profile-admission'
 import { resolveTopodExitCode } from '../serve-startup/topod-exit-code'

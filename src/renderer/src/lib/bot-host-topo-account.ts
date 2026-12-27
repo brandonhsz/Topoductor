@@ -33,6 +33,7 @@ import {
   type BotHostAccountEntry,
   type BotHostSignInView
 } from './bot-host-topo-account-entry'
+import { subscribeToNothing } from '#shared/collections/subscribe-to-nothing'
 
 export type { BotHostSignInView }
 
@@ -143,15 +144,13 @@ function followBotHostTopoAccount(hostId: ExecutionHostId): () => void {
   }
 }
 
-const noSubscribe = (): (() => void) => () => {}
-
 /** The host's Topo sign-in, read when first shown and again when its bots change (a sign-in change re-lists them).
  *  `read` false: none is read or followed, and it is null. */
 export function useBotHostTopoAccount(
   hostId: ExecutionHostId,
   read = true
 ): TopoAccountServerStatus | null {
-  const status = useSyncExternalStore(read ? listeners.subscribe : noSubscribe, () =>
+  const status = useSyncExternalStore(read ? listeners.subscribe : subscribeToNothing, () =>
     read ? (hosts.get(hostId)?.status ?? null) : null
   )
   useEffect(() => (read ? followBotHostTopoAccount(hostId) : undefined), [hostId, read])

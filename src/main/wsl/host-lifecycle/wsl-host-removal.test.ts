@@ -6,6 +6,7 @@ import { removeTempDirs } from '../../../shared/testing/remove-temp-dirs.test-su
 import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
 import type { WslHostConnector } from './wsl-host-connector-contract'
 import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../topod/wsl-topod-host-user'
+import { WslDistroReplacedError } from '../topod/wsl-topod-replaced-distro'
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 
 const store = vi.hoisted((): { removed: string[]; pending: string[] } => ({
@@ -122,6 +123,16 @@ describe('removing a WSL host whose server Topo cannot reach', () => {
       forgotten: true,
       reasonCode: 'serverIdentityReset'
     })
+    expect(store).toEqual({ removed: [record.environmentId], pending: [] })
+  })
+
+  it('removes it on the first Remove once its distro was replaced', async () => {
+    const connector = unreachableConnector()
+    connector.stopServer = async () => {
+      throw new WslDistroReplacedError(record.distro)
+    }
+    const removal = await removeWslHostServer(userDataPath, connector, record)
+    expect(removal).toEqual({ removed: true, serverStop: { stopped: true } })
     expect(store).toEqual({ removed: [record.environmentId], pending: [] })
   })
 

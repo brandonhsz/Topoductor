@@ -17,7 +17,12 @@ import {
 } from '../install/topod-remote-readiness-wait'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
-import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
+import {
+  isWindowsRemoteHost,
+  type RemoteHostPlatform
+} from '../../ssh/remote-host/ssh-remote-platform'
+
+export const TOPOD_ACTIVE_PROBE_SECTION_END = '__TOPO_ACTIVE_PROBE_END__'
 
 type TopodReadinessFailureVerdict = 'exited' | 'unverifiable' | 'rejected'
 
@@ -86,22 +91,61 @@ function topodDaemonCoverageRefusal(readiness: ServeReadiness): string | null {
   )
 }
 
+/** POSIX: liveness then readiness in one exec; each earlier section ends with a marker on its own line. */
+export function topodActiveProbeCommand(
+  host: RemoteHostPlatform,
+  remoteInstallDir: string,
+  ...further: string[]
+): string {
+  return [
+    topodLivenessProbeCommand(host, remoteInstallDir),
+    readTopodReadinessNowCommand(host, remoteInstallDir),
+    ...further
+  ].join(`\nprintf '\\n%s\\n' ${TOPOD_ACTIVE_PROBE_SECTION_END}\n`)
+}
+
+/** An answer cut short (or of any other shape) proves nothing about the process. */
+export function topodActiveProbeSections(
+  output: string,
+  count: number,
+  fullVersion: string
+): string[] {
+  const sections = output.split(`\n${TOPOD_ACTIVE_PROBE_SECTION_END}\n`)
+  if (sections.length !== count) {
+    throw new TopodActiveReadinessError(
+      'unverifiable',
+      `topod ${fullVersion} process state is unverifiable.`
+    )
+  }
+  return sections
+}
+
 export async function probeActiveTopodReadiness(
   target: TopodRemoteExecTarget & { remoteInstallDir: string },
   expectation: TopodActivationExpectation
 ): Promise<ServeReadiness> {
-  assertActiveTopodLive(
-    await execTopodRemote(target, topodLivenessProbeCommand(target.host, target.remoteInstallDir)),
-    expectation
-  )
-  const readiness = activeTopodReadinessFromOutput(
-    target.host,
-    await execTopodRemote(
+  const { host, remoteInstallDir } = target
+  let readinessOutput: string
+  if (isWindowsRemoteHost(host)) {
+    // Each Windows probe is its own powershell.exe command line.
+    assertActiveTopodLive(
+      await execTopodRemote(target, topodLivenessProbeCommand(host, remoteInstallDir)),
+      expectation
+    )
+    readinessOutput = await execTopodRemote(
       target,
-      readTopodReadinessNowCommand(target.host, target.remoteInstallDir)
-    ),
-    expectation
-  )
+      readTopodReadinessNowCommand(host, remoteInstallDir)
+    )
+  } else {
+    const [liveness = '', readiness = ''] = topodActiveProbeSections(
+      await execTopodRemote(target, topodActiveProbeCommand(host, remoteInstallDir)),
+      2,
+      expectation.fullVersion
+    )
+    assertActiveTopodLive(liveness, expectation)
+    readinessOutput = readiness
+  }
+  const readiness = activeTopodReadinessFromOutput(host, readinessOutput, expectation)
   // The active slot is live and ready: an earlier run of launch refusals on this host is over.
   endTopodLaunchBlockStreaksOn(target.conn)
   return readiness

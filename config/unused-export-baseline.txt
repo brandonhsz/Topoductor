@@ -74,7 +74,6 @@ automation-run-operations.ts snapshotAutomationRunWorkspaceDisplayName
 automation-scheduler-availability.ts DeferredAutomationScheduler
 automation-service-tick.test-fixture.ts startedAutomationService
 automation-workflow-steps.ts isAutomationWorkflow
-backend-media-preview-reader.ts BackendRuntimeMediaPreviewParams
 backend-window-graph-ipc-channels.ts BackendWindowGraphIpcInvokeChannel
 backend-window-host-contract.ts SerializableOwnershipReleaseResponse
 bind-first-pane.test-fixture.ts movePaneFirst
@@ -151,7 +150,6 @@ commit-failure-dialog-state.ts syncCommitFailureDialogState
 connector-bot-lark-contract.ts larkPermissionsImportJson
 connector-bot-telegram-contract.ts TELEGRAM_BOT_USERNAME_PATTERN
 connector-share-contract.ts ConnectorShareDeviceRequest
-connector-slack-card.ts SLACK_CARD_SERIES_CHART_KINDS
 connector-slack-mirror-contract.ts SLACK_MIRROR_ERRORS
 connector-webhook-contract.ts WEBHOOK_RUN_CAPS
 connector-webhook-contract.ts WebhookCallStartConflict
@@ -309,7 +307,6 @@ operation-mutations.ts operationMutation
 orchestration-mail.test-fixture.ts orchestrationMailFixture
 orchestration-worker-start-mode.ts downgradeWorkerStartModeForHost
 paired-server-ask-decisions.ts pairedServerName
-pairing-stage-deadline.ts createPairingStageDeadline
 palette-match-budget.ts PALETTE_MATCH_BUDGET
 pane-agent-evidence.ts resolvePaneAgentActivity
 pane-agent-identity-adapter.ts PaneReplacementProof
@@ -546,7 +543,6 @@ wsl-move-main-startup.ts ensureWslMoveStartupRegisteredInMain
 wsl-move-orchestrator-transitions.ts WSL_MOVE_ORCHESTRATOR_UNCOUNTED_RETRY_MS
 wsl-move-orchestrator-transitions.ts WSL_MOVE_ORCHESTRATOR_UNCOUNTED_WAIT_LIMIT
 wsl-move-orchestrator-types.ts WslMoveOrchestratorStateKind
-wsl-move-orchestrator.test-support.ts blocker
 wsl-move-out-of-store-dispositions.ts OUT_OF_STORE_DISPOSITIONS
 wsl-move-preflight.ts preflightWslMovePaths
 wsl-move-restore-hints-blob.ts buildWslMoveRestoreHintsBlob

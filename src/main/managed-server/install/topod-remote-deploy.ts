@@ -51,7 +51,7 @@ export type TopodDeployOptions = {
   census: TopodTerminalCensus
   /** Bind census to its incumbent record; a changed locked record makes earlier counts unverifiable. */
   censusRecord?: TopodActivationRecord
-  /** WSL only: the record and fence this connect read moments ago; skips the same pre-upload reads. */
+  /** The record and fence this connect read moments ago; skips the same pre-upload reads. */
   preRead?: { record: TopodActivationRecord; fenceOpen: boolean }
   /** WSL only: a same-version deploy skips its fence; the caller's wake re-checks under its own. */
   sameVersionFencedByCaller?: boolean
@@ -105,7 +105,7 @@ export async function deployTopod(
   const target =
     input.target ??
     (input.localTopodDir
-      ? readTopodBundleTarget(input.localTopodDir)
+      ? await readTopodBundleTarget(input.localTopodDir)
       : await resolveTopodRuntimeTarget(input))
   const runtimeCacheRoot =
     input.runtimeCacheRoot ?? join(getAppEnvironment().getPath('userData'), 'topod-artifacts')

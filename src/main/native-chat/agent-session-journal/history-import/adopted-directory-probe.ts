@@ -1,6 +1,8 @@
 import { dirname } from 'node:path'
 import { runProcess } from '@topo/process-host'
+import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
 import { nodeModeEnv } from '../../../../shared/runtime/install-sibling-require'
+import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
 import {
   pickAllowedEnv,
   RUNTIME_ENV_ALLOWLIST
@@ -91,7 +93,9 @@ export class AdoptedDirectoryProbes {
     try {
       const result = await runProcess({
         program: process.execPath,
-        args: ['-e', ADOPTED_DIRECTORY_PROBE_SOURCE],
+        args: isBunAotExecutable()
+          ? buildTopoInternalChildArgs('adopted-directory-probe')
+          : ['-e', ADOPTED_DIRECTORY_PROBE_SOURCE],
         cwd: dirname(process.execPath),
         env,
         input: JSON.stringify({ version: 1, workspaceCwd, sourceCwd }),

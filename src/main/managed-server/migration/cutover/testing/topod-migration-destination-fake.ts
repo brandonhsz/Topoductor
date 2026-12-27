@@ -7,7 +7,7 @@ import { parseTopodMigrationManifest } from '../../../../../shared/topod-migrati
 import { advertisedTopodMigrationDestinationCapabilities } from '../../../../topod/migration/topod-migration-destination-capabilities'
 import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
 import type { Store } from '../../../../persistence/loading-store/store'
-import type { TopodMigrationDestinationCatalog } from '../topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../../catalog/topod-migration-destination-catalog'
 
 type Catalog = TopodMigrationDestinationCatalog
 

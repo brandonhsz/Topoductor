@@ -71,6 +71,8 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
     'Projects in {{distro}} opened from Windows are offline. Move them to the {{distro}} host, or remove them from Topo. If {{distro}} uses WSL 1, convert it first: {{command}}',
   wslBridgeOfflineDrive:
     'Windows-drive projects opened through {{distro}} are offline. Open them at their Windows drive path, or remove them from Topo.',
+  wslBridgeOfflineDriveWorkspace:
+    'This workspace is inside {{distro}}, which Topo no longer opens from Windows. Remove it from Topo (its files stay in {{distro}}), or open it from a WSL terminal.',
   botsOff: 'Bots are turned off in Settings, so Topo skipped this run.',
   botsOffByTeam: 'Bots are turned off by your team, so Topo skipped this run.',
   botMissing: 'The bot this automation runs as no longer exists.',
@@ -125,6 +127,7 @@ export function automationRunFailure(
     | 'wslDistroStopped'
     | 'wslBridgeOffline'
     | 'wslBridgeOfflineDrive'
+    | 'wslBridgeOfflineDriveWorkspace'
     | 'managedHostServer'
     | 'botPaused'
     | AutomationLaunchStepTimeoutCode
@@ -137,7 +140,7 @@ export function automationRunFailure(
   params: { setupState: string }
 ): AutomationRunFailure
 export function automationRunFailure(
-  errorCode: 'wslDistroStopped' | 'wslBridgeOfflineDrive',
+  errorCode: 'wslDistroStopped' | 'wslBridgeOfflineDrive' | 'wslBridgeOfflineDriveWorkspace',
   params: { distro: string }
 ): AutomationRunFailure
 export function automationRunFailure(

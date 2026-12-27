@@ -6,7 +6,7 @@ import {
   profileStateRecoveryResponseSchema,
   type ProfileStateRecoveryRequest,
   type ProfileStateRollbackResult
-} from '../../../shared/topo-profiles/profile-state-recovery-command'
+} from '#shared/topo-profiles/profile-state-recovery-command'
 import {
   getExecutableAppArgs,
   resolveAppChildCwd,

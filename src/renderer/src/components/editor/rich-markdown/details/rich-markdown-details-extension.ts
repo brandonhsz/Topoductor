@@ -17,7 +17,7 @@ import {
   type DetailsHtmlToken,
   type ToggleHeadingVariant
 } from './details-markdown-html'
-import { wrapTopoDetailsNodeView } from './rich-markdown-details-node-view'
+import { createTopoDetailsNodeView } from './rich-markdown-details-node-view'
 import { encodeEdgeSpaces } from '../schema/rich-markdown-prose-entities'
 
 const TOGGLE_HEADING_PLACEHOLDERS: Record<ToggleHeadingVariant, readonly [string, string]> = {
@@ -225,8 +225,7 @@ const TopoDetails = Details.extend({
     }
   },
   addNodeView() {
-    const createParentView = this.parent?.()
-    return createParentView ? wrapTopoDetailsNodeView(createParentView) : null
+    return createTopoDetailsNodeView(this)
   },
   addKeyboardShortcuts() {
     const parentShortcuts = this.parent?.() ?? {}

@@ -14,6 +14,7 @@ import {
   buildWithPairingRepair,
   type ManagedTopodPairingRecovery
 } from '../../managed-server/lifecycle/topod-managed-tunnel-pairing-recovery'
+import { noteUnansweredWslServer } from './wsl-topod-runtime-choice'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 
 /** The managed repair gate a refused enrolled token goes through, for one WSL host. */
@@ -81,6 +82,7 @@ async function verifyWslTopodPairing(
     throw topodIdentityRefusal(launch.port, identity)
   }
   if (identity.verdict === 'unreachable') {
+    noteUnansweredWslServer(launch.distro)
     console.warn(
       `[wsl] Topo server in ${launch.distro} did not answer its bridge: ${identity.detail}`
     )

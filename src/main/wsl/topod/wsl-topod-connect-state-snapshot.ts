@@ -1,25 +1,21 @@
 /**
- * One read of the activation state a WSL connect checks before its fence: the activation record,
- * the transaction journal, the activation fence and topod's instance lock. Each consumer takes it
- * only as a hint that lets it skip a read whose answer would let it continue unchanged; anything
- * else, and every fenced decision, still reads the host.
+ * The connect snapshot of `topod-connect-state-snapshot`, plus topod's instance lock and the guest
+ * identity of the pid it names, which WSL adoption checks before its fence.
  */
-import {
-  emptyTopodActivationRecord,
-  parseTopodActivationRecord,
-  type TopodActivationReadResult,
-  type TopodActivationRecord
-} from '../../managed-server/activation/topod-activation-record'
-import {
-  topodActivationPath,
-  readTopodActivationRecord
-} from '../../managed-server/activation/topod-activation-record-store'
+import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
+import { topodActivationPath } from '../../managed-server/activation/topod-activation-record-store'
 import {
   topodActivationFenceLockDir,
-  topodActivationTransactionPath,
-  parseTopodActivationTransaction
+  topodActivationTransactionPath
 } from '../../managed-server/activation/topod-activation-transaction'
-import { execTopodRemote } from '../../managed-server/install/topod-remote-runtime-control'
+import {
+  createTopodConnectStateReader,
+  topodConnectStateFromSections,
+  topodConnectStateHints,
+  parseTopodStateFileSection,
+  readTopodStateFileSectionCommand,
+  type TopodConnectStateSnapshot
+} from '../../managed-server/activation/topod-connect-state-snapshot'
 import { probeInstallLockExistsCommand } from '../../managed-server/install/remote-install-lock-commands'
 import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
 import {
@@ -28,15 +24,8 @@ import {
   type WslGuestIdentity
 } from '../execution/wsl-guest-process-identity'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
-import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
-import {
-  isWindowsRemoteHost,
-  joinRemotePath,
-  type RemoteHostPlatform
-} from '../../ssh/remote-host/ssh-remote-platform'
+import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
-// The record stores' own caps; a larger file reads as unreadable, as theirs does.
-const RECORD_MAX_BYTES = 64 * 1024
 const SECTION_END = '__TOPO_WSL_CONNECT_STATE_END__'
 
 /** The guest's identity read for the pid the lock named, so liveness needs no second exec. */
@@ -46,12 +35,9 @@ export type WslTopodInstanceLockRead =
   | { state: 'absent' }
   | { state: 'present'; raw: string; holder?: WslTopodLockHolderIdentity }
 
-export type WslTopodConnectStateSnapshot = {
-  activation: TopodActivationReadResult
-  transactionAbsent: boolean
+export type WslTopodConnectStateSnapshot = TopodConnectStateSnapshot & {
   /** Null when the lock could not be read; the caller then reads it itself. */
   instanceLock: WslTopodInstanceLockRead | null
-  fenceOpen: boolean
 }
 
 type SnapshotPaths = {
@@ -74,17 +60,6 @@ export function wslTopodConnectStateCommand(
   host: RemoteHostPlatform,
   paths: SnapshotPaths
 ): string {
-  // PRESENT only when the whole file was read; a failed or oversized read is UNREADABLE.
-  // `$(cat)` drops trailing newlines, so raws are not byte-exact; every consumer parses JSON.
-  const read = (path: string): string => {
-    const file = quotePosixShell(path)
-    return (
-      `if [ ! -e ${file} ] && [ ! -L ${file} ]; then printf '%s' ABSENT; ` +
-      `elif [ -f ${file} ] && size=$(wc -c < ${file}) && [ "$size" -le ${RECORD_MAX_BYTES} ] && body=$(cat ${file}); ` +
-      `then printf 'PRESENT\\n%s' "$body"; else printf '%s' UNREADABLE; fi; ` +
-      `printf '\\n%s\\n' ${SECTION_END}`
-    )
-  }
   const lock = quotePosixShell(paths.instanceLock)
   // The pid as digits only; the parser drops the identity unless it matches the parsed lock.
   const holderIdentity =
@@ -93,24 +68,12 @@ export function wslTopodConnectStateCommand(
     `${wslGuestIdentityShellCommand('"$topo_lock_pid"')}; else printf '%s' NONE; fi; ` +
     `printf '\\n%s\\n' ${SECTION_END}`
   return [
-    read(paths.activation),
-    read(paths.transaction),
-    read(paths.instanceLock),
+    readTopodStateFileSectionCommand(paths.activation, SECTION_END),
+    readTopodStateFileSectionCommand(paths.transaction, SECTION_END),
+    readTopodStateFileSectionCommand(paths.instanceLock, SECTION_END),
     holderIdentity,
     probeInstallLockExistsCommand(host, paths.fence)
   ].join('; ')
-}
-
-type Section = { state: 'absent' } | { state: 'present'; raw: string } | { state: 'unreadable' }
-
-function parseSection(text: string): Section | null {
-  if (text === 'ABSENT') {
-    return { state: 'absent' }
-  }
-  if (text === 'UNREADABLE') {
-    return { state: 'unreadable' }
-  }
-  return text.startsWith('PRESENT\n') ? { state: 'present', raw: text.slice(8) } : null
 }
 
 function withHolderIdentity(
@@ -132,65 +95,31 @@ export function parseWslTopodConnectState(output: string): WslTopodConnectStateS
   if (parts.length !== 5) {
     return null
   }
-  const [activation, transaction, instanceLock] = parts.slice(0, 3).map(parseSection)
-  const fence = parts[4]?.trim()
-  if (!activation || !transaction || !instanceLock || (fence !== 'LOCKED' && fence !== 'OPEN')) {
+  const state = topodConnectStateFromSections(parts[0] ?? '', parts[1] ?? '', parts[4])
+  const instanceLock = parseTopodStateFileSection(parts[2] ?? '')
+  if (!state || !instanceLock) {
     return null
   }
   return {
-    activation:
-      activation.state === 'unreadable'
-        ? { state: 'unreadable', reason: 'the connect snapshot could not read it' }
-        : parseTopodActivationRecord(activation.state === 'present' ? activation.raw : null),
-    transactionAbsent:
-      transaction.state !== 'unreadable' &&
-      parseTopodActivationTransaction(transaction.state === 'present' ? transaction.raw : null)
-        .state === 'absent',
+    ...state,
     instanceLock:
       instanceLock.state === 'unreadable'
         ? null
         : instanceLock.state === 'present'
           ? withHolderIdentity(instanceLock, parts[3] ?? '')
-          : instanceLock,
-    fenceOpen: fence === 'OPEN'
+          : instanceLock
   }
 }
 
-/**
- * Reads the activation record through the snapshot, keeping the snapshot for later hints. Falls
- * back to the plain record read (which fails closed on an unreadable record) when it can't answer.
- */
 export function createWslTopodConnectStateReader() {
-  let snapshot: WslTopodConnectStateSnapshot | null = null
-  return {
-    // No hints when the record came from the fallback read rather than the snapshot.
-    snapshot: (): WslTopodConnectStateSnapshot | null =>
-      snapshot?.activation.state === 'unreadable' ? null : snapshot,
-    readActivationRecord: async (target: {
-      conn: TopodHostTransport
-      host: RemoteHostPlatform
-      signal?: AbortSignal
-      remoteHome: string
-      userDataDir: string
-    }): Promise<TopodActivationRecord> => {
-      if (!isWindowsRemoteHost(target.host)) {
-        const paths = snapshotPaths(target.host, target.remoteHome, target.userDataDir)
-        // A failed snapshot only costs the per-file reads; an aborted signal stops those too.
-        const output = await execTopodRemote(
-          target,
-          wslTopodConnectStateCommand(target.host, paths)
-        ).catch(() => null)
-        snapshot = output === null ? null : parseWslTopodConnectState(output)
-      }
-      const activation = snapshot?.activation
-      if (activation?.state === 'ok') {
-        return activation.record
-      }
-      return activation?.state === 'absent'
-        ? emptyTopodActivationRecord()
-        : readTopodActivationRecord(target)
-    }
-  }
+  return createTopodConnectStateReader({
+    command: (target) =>
+      wslTopodConnectStateCommand(
+        target.host,
+        snapshotPaths(target.host, target.remoteHome, target.userDataDir)
+      ),
+    parse: parseWslTopodConnectState
+  })
 }
 
 /** Later steps take the snapshot's hints only while the record it read is still the one acted on. */
@@ -198,13 +127,10 @@ export function wslTopodConnectStateHints(
   snapshot: WslTopodConnectStateSnapshot | null,
   snapshotRecord: TopodActivationRecord
 ) {
-  const current = (record: TopodActivationRecord) => (record === snapshotRecord ? snapshot : null)
+  const hints = topodConnectStateHints(snapshot, snapshotRecord)
   return {
     instanceLock: (record: TopodActivationRecord): WslTopodInstanceLockRead | undefined =>
-      current(record)?.instanceLock ?? undefined,
-    deployPreRead: (record: TopodActivationRecord) => {
-      const fresh = current(record)
-      return fresh ? { preRead: { record, fenceOpen: fresh.fenceOpen } } : {}
-    }
+      hints.current(record)?.instanceLock ?? undefined,
+    deployPreRead: hints.deployPreRead
   }
 }

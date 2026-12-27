@@ -4,7 +4,7 @@ import type { WslHostStatus } from '../../../shared/remote-runtime/wsl-hosts/wsl
 import {
   isRuntimeEnvironmentManuallyDisconnected,
   runtimeEnvironmentManualDisconnectCount
-} from '../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
+} from '../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
 import { readWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
 import { WslTopodNotInstalledError } from '../topod/wsl-topod-connection-errors'

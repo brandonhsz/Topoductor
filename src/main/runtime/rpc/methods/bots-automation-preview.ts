@@ -16,6 +16,7 @@ export const BOT_AUTOMATION_PREVIEW_METHODS = [
     name: 'bots.automations.preview',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotAutomationPreviewStart,
     handler: async (params, { runtime }) => {
       runtime.bots.assertEnabled()

@@ -52,10 +52,15 @@ export async function withoutBotHandover<T>(botId: string, fn: () => Promise<T>)
   }
 }
 
+/** What tells whether a closing chat is a bot's side chat; absent members mean no handover. */
+export type ClosingBotSideChatRuntime = Partial<
+  Pick<TopoRuntimeService, 'bots' | 'getOrchestrationDb' | 'lookAround'>
+>
+
 export function prepareClosingBotSideChatHandover(
   host: StructuredAgentSessionHost,
   sessionId: string,
-  rt?: Partial<TopoRuntimeService>,
+  rt?: ClosingBotSideChatRuntime,
   skip?: boolean
 ): (() => Promise<unknown>) | null {
   const bot =
@@ -155,8 +160,10 @@ export async function handOverBotChatToHome(
         return false
       }
       const activeDb = db
+      const opts = isRep ? { reopenQuestionsOf: fromIds.map((id) => `session:${id}`) } : undefined
       return (
-        fromIds.filter((f) => f !== to && handOverCoordinatorChatRuns(activeDb, f, to)).length > 0
+        fromIds.filter((f) => f !== to && handOverCoordinatorChatRuns(activeDb, f, to, opts))
+          .length > 0
       )
     }
     const autosOf = () => sideChatBoundAutomations(rt.listAutomations?.() ?? [], bot.id, matchIds)

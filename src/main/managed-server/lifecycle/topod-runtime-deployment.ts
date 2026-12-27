@@ -23,6 +23,11 @@ import {
   startTopodManagedTunnel
 } from './topod-managed-tunnel'
 import { recoverInterruptedTopodActivation } from '../activation/topod-activation-recovery'
+import {
+  createTopodConnectStateReader,
+  TOPOD_CONNECT_STATE_READ,
+  topodConnectStateHints
+} from '../activation/topod-connect-state-snapshot'
 import { wakeAlreadyActiveTopod } from './topod-already-active-wake'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { resolveTopodRemoteContext, type TopodRemoteContext } from '../install/topod-remote-context'
@@ -34,6 +39,7 @@ import {
 import { readLocalFullVersion } from '../install/remote-versioned-install'
 
 import { TOPOD_ACTIVATION_POLICY_REFUSED_CODE } from '../activation/topod-installed-activation'
+import type { TopodDeployOptions } from '../install/topod-remote-deploy'
 import { deployTopodForHost } from './topod-bun-deploy'
 import { pruneManagedTopodVersions } from './topod-managed-version-gc'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'
@@ -97,11 +103,17 @@ export async function createManagedTopodEnvironment(
       throw new Error('The saved Topo server for this host has a stale SSH target generation.')
     }
     let environmentRegistered = false
+    let wslHold: Awaited<ReturnType<typeof holdWslForSshUpgrade>> = null
     try {
       const connection = await connectionManager.connect(claimed)
-      let context = await resolveTopodRemoteContext(claimed, connection, args.signal)
+      const connectState = createTopodConnectStateReader(TOPOD_CONNECT_STATE_READ)
+      let context = await resolveTopodRemoteContext(claimed, connection, args.signal, undefined, {
+        readActivationRecord: connectState.readActivationRecord
+      })
+      const snapshot = connectState.snapshot()
+      const hints = topodConnectStateHints(snapshot, context.activationRecord)
       const slot = managedTopodSlot(context, TOPOD_MANAGED_REMOTE_PORT, args.signal)
-      const recovery = await recoverInterruptedTopodActivation(slot)
+      const recovery = await recoverInterruptedTopodActivation(slot, snapshot ?? undefined)
       if (recovery.outcome === 'pending' || recovery.outcome === 'refused') {
         // A guard refusal keeps its verdict, so a lasting one ends the retry ladder.
         throw topodRecoveryRefusalError(recovery)
@@ -135,21 +147,30 @@ export async function createManagedTopodEnvironment(
         // Wake may observe a peer's changed record; census admission must use that same record.
         context = { ...context, activationRecord: await readTopodActivationRecord(slot) }
       }
+      if (!adopted) {
+        // Windows can idle out a loopback WSL distro mid-upload; keep it running until version GC ends.
+        wslHold = await holdWslForSshUpgrade(context, args.signal)
+      }
       const serving: DeployedTopod | TopodManagedDeferral =
         adopted ??
-        (await deployOwnTopod(context, { ...slot, conn: connection }, localTopodDir, args))
+        (await deployOwnTopod(context, { ...slot, conn: connection }, localTopodDir, {
+          ...args,
+          ...hints.deployPreRead(context.activationRecord)
+        }))
       if ('outcome' in serving) {
         return serving
       }
       // Read the bound port: the preferred port may belong to another host process.
       const tunnel = deployedTopodTunnelChecks(serving.readiness, serving.reprobe)
+      // Version GC needs only the activated slot, so it runs while the tunnel logs in and pairs.
+      const pruning = serving.prune?.()
       const localPort = await startTopodManagedTunnel(
         environmentId,
         claimed,
         connection,
         tunnel.remotePort,
         { ...tunnel, preferredPort: TOPOD_MANAGED_REMOTE_PORT }
-      )
+      ).finally(() => pruning)
       const environment = await addManagedTopodEnvironment(userDataPath, {
         id: environmentId,
         name: args.name,
@@ -168,6 +189,7 @@ export async function createManagedTopodEnvironment(
         activeVersion: serving.version
       }
     } finally {
+      wslHold?.release()
       if (!environmentRegistered) {
         await closeTopodManagedTunnel(environmentId).catch(() => undefined)
       }
@@ -175,28 +197,17 @@ export async function createManagedTopodEnvironment(
   })
 }
 
-type DeployedTopod = TopodRunningAdoption & { created?: true }
+type DeployedTopod = TopodRunningAdoption & {
+  created?: true
+  /** Collects older versions now that this one serves; it never throws. */
+  prune?: () => Promise<boolean>
+}
 
 async function deployOwnTopod(
   context: TopodRemoteContext<SshTarget>,
   slot: ReturnType<typeof managedTopodSlot>,
   localTopodDir: string,
-  args: { force?: boolean; signal?: AbortSignal }
-): Promise<DeployedTopod | TopodManagedDeferral> {
-  // Windows can idle out a loopback WSL distro mid-upload; keep it running for this deploy.
-  const hold = await holdWslForSshUpgrade(context, args.signal)
-  try {
-    return await deployHeldTopod(context, slot, localTopodDir, args)
-  } finally {
-    hold?.release()
-  }
-}
-
-async function deployHeldTopod(
-  context: TopodRemoteContext<SshTarget>,
-  slot: ReturnType<typeof managedTopodSlot>,
-  localTopodDir: string,
-  args: { force?: boolean; signal?: AbortSignal }
+  args: Pick<TopodDeployOptions, 'force' | 'signal' | 'preRead'>
 ): Promise<DeployedTopod | TopodManagedDeferral> {
   const appVersion = getAppEnvironment().getVersion()
   const { result: deployResult, localTopodDir: deployedDir } = await deployTopodForHost({
@@ -205,6 +216,7 @@ async function deployHeldTopod(
     target: context.serverTarget,
     ...managedTopodDeployPolicy(context, appVersion, args.force ? 'force' : 'connect'),
     force: args.force,
+    preRead: args.preRead,
     appVersion
   })
   if (deployResult.outcome === 'installed-not-activated') {
@@ -227,16 +239,17 @@ async function deployHeldTopod(
   const reprobe = () =>
     probeManagedTopodReadiness(context, deployedDir, deployResult.fullVersion, args.signal)
   const readiness = await reprobe()
-  await pruneManagedTopodVersions({
-    slot,
-    serverTarget: context.serverTarget,
-    activeVersion: deployResult.fullVersion,
-    readiness
-  })
   return {
     version: deployResult.fullVersion,
     readiness,
     reprobe,
+    prune: () =>
+      pruneManagedTopodVersions({
+        slot,
+        serverTarget: context.serverTarget,
+        activeVersion: deployResult.fullVersion,
+        readiness
+      }),
     ...(deployResult.outcome === 'already-active' ? {} : { created: true as const })
   }
 }

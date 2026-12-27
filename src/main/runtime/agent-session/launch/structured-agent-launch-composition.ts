@@ -64,6 +64,7 @@ async function composedPart<L>(
   const refresh = sources.refreshAfterMissingProgram
   const readOnly = sources.readOnlySession?.(record.sessionId) ?? null
   const toolFree = toolFreeSession(readOnly)
+  const { suggestFromLook } = sources
   const basis: StructuredAgentLaunchBasis = {
     record,
     start,
@@ -126,6 +127,9 @@ async function composedPart<L>(
     ...(readOnly ? { permissionMode: 'ask' as const } : permissionMode ? { permissionMode } : {}),
     readOnly,
     actionRules: readOnly ? null : (sources.botActionRules?.(record) ?? null),
+    ...(readOnly === 'look-around' && suggestFromLook
+      ? { suggest: (input) => suggestFromLook(record.sessionId, input) }
+      : {}),
     toolFree
   }
   // A launch that resolves no tools leaves no earlier launch's pin behind.
@@ -227,6 +231,7 @@ export function structuredAgentLaunchSources(
       : {}),
     ...(deps.readOnlySession ? { readOnlySession: deps.readOnlySession } : {}),
     ...(deps.botActionRules ? { botActionRules: deps.botActionRules } : {}),
+    ...(deps.suggestFromLook ? { suggestFromLook: deps.suggestFromLook } : {}),
     ...(deps.resolveSessionToolServers
       ? { resolveToolServers: deps.resolveSessionToolServers }
       : {}),

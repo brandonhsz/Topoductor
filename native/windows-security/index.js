@@ -34,6 +34,7 @@ module.exports = {
   tcpClientOwnerAsync: (clientHost, clientPort, serverHost, serverPort) =>
     getAddon().tcpClientOwnerAsync(clientHost, clientPort, serverHost, serverPort),
   driveConnectionsAsync: (letters) => getAddon().driveConnectionsAsync(letters),
+  processResourcesAsync: () => getAddon().processResourcesAsync(),
   dpapiUnprotectData: (blob) => getAddon().dpapiUnprotectData(blob),
   dpapiProtectData: (data) => getAddon().dpapiProtectData(data),
   userConsentAvailabilityAsync: () => getAddon().userConsentAvailabilityAsync(),

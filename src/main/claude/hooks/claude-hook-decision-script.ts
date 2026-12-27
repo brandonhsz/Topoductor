@@ -20,7 +20,14 @@ export function buildPosixClaudeDecisionPreludeLines(): string[] {
     '  [ -z "$topo_hook_printed" ] || return 0',
     '  if [ -n "$topo_hook_answer" ]; then printf \'%s\\n\' "$topo_hook_answer"; else printf \'{}\\n\'; fi',
     '}',
-    'trap topo_hook_finish EXIT'
+    'trap topo_hook_finish EXIT',
+    // This reply makes Claude run the prompt hook async. `prompt_id` (2.1.196+) lets Topo order a late prompt;
+    // agents that import Claude's hooks still get `{}`. A tool payload matches early, so a large one is not searched.
+    'topo_hook_print_first() {',
+    '  topo_hook_printed=1',
+    '  case "$payload" in *\'"tool_name":\'*) ;; *\'"hook_event_name":"UserPromptSubmit"\'*) case "${GROK_HOOK_EVENT-}${CURSOR_PROJECT_DIR-}${DEVIN_PROJECT_DIR-}$payload" in \'{\'*\'"prompt_id":"\'*) printf \'{"async":true}\\n\'; return 0 ;; esac ;; esac',
+    "  printf '{}\\n'",
+    '}'
   ]
 }
 
@@ -41,9 +48,9 @@ export function buildPosixClaudeDecisionModeLines(): string[] {
     // Why 126 s: Topo answers within its 122 s hold; the managed entry's 130 s timeout outlasts both.
     // An async entry's output is ignored, so it answers `{}` first like any other event.
     `      *'"hook_event_name":"PermissionRequest"'*|*'"hook_event_name": "PermissionRequest"'*) if [ -n "\${TOPO_HOOK_ASYNC:-}" ]; then printf '{}\\n'; topo_hook_printed=1; else topo_hook_decides=${CLAUDE_PERMISSION_REQUEST_DECISION}; max_time=126; fi ;;`,
-    "      *) printf '{}\\n'; topo_hook_printed=1 ;;",
+    '      *) topo_hook_print_first ;;',
     '    esac ;;',
-    "  *) printf '{}\\n'; topo_hook_printed=1 ;;",
+    '  *) topo_hook_print_first ;;',
     'esac',
     'if [ -n "$topo_hook_lc" ]; then LC_ALL=$topo_hook_lc_all; else unset LC_ALL; fi'
   ]

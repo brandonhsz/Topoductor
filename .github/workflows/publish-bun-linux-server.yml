@@ -77,6 +77,8 @@ jobs:
       - name: Build and pack the server
         env:
           TOPO_TOPOD_STANDALONE_BUN: '1'
+          # Node servers get this driver from the app; without it a host's own browser stops working.
+          TOPOD_OMIT_AGENT_BROWSER: '0'
         run: |
           set -euo pipefail
           pnpm build:topod-template --targets "$TARGET"
@@ -86,7 +88,7 @@ jobs:
             node config/scripts/topod-distribution/server-artifact/pack-topod-server-artifact.mjs \
             --template out/topod-template --target "$TARGET" --expected-runtime standalone-bun
       - name: Start and pair on the runner
-        run: node config/scripts/topod-distribution/server-artifact/smoke-topod-server-artifact.mjs --archive "out/topo-server/$ARCHIVE"
+        run: node config/scripts/topod-distribution/server-artifact/smoke-topod-server-artifact.mjs --archive "out/topo-server/$ARCHIVE" --browser "$(command -v google-chrome)"
       # Bare images with no Node, display, GTK or X11.
       - name: Start and pair on minimal images
         run: |

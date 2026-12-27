@@ -3,10 +3,7 @@ import {
   projectGroupHookTrustKey
 } from '../../../../../../shared/workspace-setup/hooks/workspace-hook-owner'
 import { isWebClientLocation } from '@/app-shell/platform/web-client-location'
-import {
-  approvedTopoHookContentHashes,
-  isTopoHookRepoTrusted
-} from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
+import { approvedTopoHookContentHashes } from '../../../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
 import type { AppState } from '@/store/types'
 import {
   getRepoExecutionHostId,
@@ -65,7 +62,7 @@ export async function confirmWorkspaceSetupDecision<T extends SetupDecision | un
     (!ownerHostId || ownerHostId === 'local') &&
     state.repos.some((repo) => repo.id === repoId && getRepoExecutionHostId(repo) === 'local') &&
     (trust.value.projectSetupApproved ||
-      isTopoHookRepoTrusted(state.trustedTopoHooks, state.repos, repoId))
+      approvedTopoHookContentHashes(state.trustedTopoHooks, repoId, 'setup').length > 0)
   ) {
     // Send no approval. The bundled host checks committed trust against the created workspace.
     const hashes = approvedTopoHookContentHashes(state.trustedTopoHooks, repoId, 'setup')

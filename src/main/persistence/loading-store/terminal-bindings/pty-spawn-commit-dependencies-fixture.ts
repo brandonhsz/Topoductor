@@ -1,4 +1,4 @@
-import type { PtySpawnIpcDeps } from '../../../ipc/pty/ipc/spawn-types'
+import type { PtySpawnIpcDeps } from '../../../ipc/pty/spawn/spawn-types'
 import type { PtyRuntimeControllerDeps } from '../../../ipc/pty/runtime/controller-deps'
 import type { TopoRuntimeService } from '../../../runtime/topo-runtime'
 import type { Store } from '../store'

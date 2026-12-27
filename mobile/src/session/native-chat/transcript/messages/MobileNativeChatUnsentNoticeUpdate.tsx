@@ -2,9 +2,10 @@ import { Pressable, Text } from 'react-native'
 import { useHostUpdateToast } from '../../../../host-update-notice/HostUpdateNotice'
 import { pressedStyle, typography } from '../../../../theme/mobile-theme'
 import { themedStyleSheet, useThemedStyles } from '../../../../theme/themed-styles'
+import { chatMetaType } from './mobile-native-chat-message-styles'
 
 /** An unsent message's way forward when only a newer Topo on the chat's computer would take it. */
-export function MobileNativeChatUnsentNoticeUpdate() {
+export function MobileNativeChatUnsentNoticeUpdate({ fontScale }: { fontScale: number }) {
   const styles = useThemedStyles(stylesSheet)
   const { action } = useHostUpdateToast()
   // A server the computer updates has no phone action; its notice already names it.
@@ -18,7 +19,7 @@ export function MobileNativeChatUnsentNoticeUpdate() {
       onPress={action.onPress}
       style={({ pressed }) => [styles.link, pressed && pressedStyle]}
     >
-      <Text style={styles.label}>{action.label}</Text>
+      <Text style={[styles.label, chatMetaType(fontScale)]}>{action.label}</Text>
     </Pressable>
   )
 }

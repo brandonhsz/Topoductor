@@ -5,12 +5,12 @@ import { rejectRemoteSelectionFlags } from '../dispatch/remote-selection-flag-re
 import {
   TOPO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
   TOPO_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-} from '../../shared/topo-account-runtime-capabilities'
+} from '#shared/topo-account-runtime-capabilities'
 import {
   isTopoAccountApprovalPrompt,
   type TopoAccountServerStatus,
   type TopoAccountSignInStatus
-} from '../../shared/topo-account-server-sign-in'
+} from '#shared/topo-account-server-sign-in'
 import { type AuthInterruptSource, processInterrupts } from './auth-interrupts'
 import { assertHostCapability, driveHostSignIn } from './host-sign-in-driver'
 import { resolveInvokedCliCommand } from '../orchestration/recovery/runtime-compatibility'

@@ -1,6 +1,7 @@
 import { resolve } from 'node:path'
 import process from 'node:process'
 import { pathToFileURL } from 'node:url'
+import { runInlineScript } from '../../../../src/shared/runtime/inline-script'
 import type { TopoInternalChildName } from '../../../../src/shared/runtime/topod-internal-child'
 
 export async function dispatchTopodInternalMainChild(
@@ -58,6 +59,12 @@ export async function dispatchTopodInternalMainChild(
     case 'owner-admission': {
       const { runTopodInternalOwnerAdmission } = await import('./topod-internal-remote-probes')
       runTopodInternalOwnerAdmission(remainingArgs[0])
+      break
+    }
+    case 'adopted-directory-probe': {
+      const { ADOPTED_DIRECTORY_PROBE_SOURCE } =
+        await import('../../../../src/main/native-chat/agent-session-journal/history-import/adopted-directory-probe')
+      runInlineScript(ADOPTED_DIRECTORY_PROBE_SOURCE, remainingArgs)
       break
     }
     case 'cross-ns-socket-probe': {

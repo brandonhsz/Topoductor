@@ -3,7 +3,7 @@ import { appendFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { dirname, isAbsolute, join, resolve } from 'node:path'
 import { mergeCursorTopoMcpConfig } from '../../shared/mcp/cursor-topo-mcp-config'
 import type { ResolvedTopoMcpServer } from '../../shared/mcp/topo-mcp-resolution'
-import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../shared/validation/plain-record'
 import { gitExecFileAsync } from '../git/command-runner/git-exec-file'
 
 const CURSOR_MCP_FILE = '.cursor/mcp.json'

@@ -15,6 +15,7 @@ vi.mock('electron', () => ({
 }))
 
 import { TopoRuntimeService } from '../../topo-runtime'
+import { withInMemorySessions } from '../../construction/test-context/in-memory-session-store-fixture'
 
 const repo = (name: string) => ({
   id: `repo-${name}`,
@@ -72,7 +73,7 @@ function createRuntime(repos = REPOS): TopoRuntimeService {
     removeWorkspaceLineage: vi.fn()
   }
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: test double: the stub carries only the fields this test reads
-  return new TopoRuntimeService(store as never)
+  return new TopoRuntimeService(withInMemorySessions(store) as never)
 }
 
 beforeEach(() => {

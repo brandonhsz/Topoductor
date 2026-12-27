@@ -43,6 +43,7 @@ export const WEB_SESSION_METHODS = [
     name: 'settings.webSessionStart',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WebSessionStart,
     handler: async (params, context): Promise<WebSessionLink> => {
       const minted = await requireDesktopPerson(context).startSession(
@@ -56,6 +57,7 @@ export const WEB_SESSION_METHODS = [
     name: 'settings.webSessionLink',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WebSessionTarget,
     handler: async (params, context): Promise<WebSessionLink> => {
       const minted = await requireDesktopPerson(context).mintLink(params.sessionId)
@@ -66,6 +68,7 @@ export const WEB_SESSION_METHODS = [
     name: 'settings.webSessionStop',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: WebSessionTarget,
     handler: async (params, context) => {
       await requireDesktopPerson(context).stopSession(params.sessionId)
@@ -76,6 +79,7 @@ export const WEB_SESSION_METHODS = [
     name: 'settings.webSessionList',
     permission: 'host-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (): WebSessionListing => ({
       sessions: getCloudWebSessionHost()?.liveSessions() ?? []

@@ -4,9 +4,9 @@ import { DatabaseSync, type StatementSync } from 'node:sqlite'
 import pg from 'pg'
 import { parseIntoClientConfig } from 'pg-connection-string'
 import { createClient, type Client as LibsqlClient, type ResultSet as LibsqlResultSet, type Transaction as LibsqlTransactionHandle } from '@libsql/client'
-import { applyPostgresSchema, schemaLockTarget } from '@topo-cloud/postgres-schema'
+import { schemaLockTarget } from '@topo-cloud/postgres-schema'
+import { applyPostgresStartupSchema } from './postgres-startup-schema.js'
 import { PreparedStatements } from './prepared-statements.js'
-import { applyOwnedPostgresSchema } from './schema-migration-owner.js'
 
 const POSTGRES_LOCK_TIMEOUT_MS = 1_000
 const POSTGRES_CONNECTION_TIMEOUT_MS = 2_000
@@ -644,7 +644,7 @@ async function applySchemaOnUntimedPool(
   databaseUrl: string,
   input: OpenCloudDatabaseInput
 ): Promise<void> {
-  const { applicationName, service, schemaStatements, migrationOwner } = input
+  const { applicationName, service } = input
   const pool = new pg.Pool({
     connectionString: databaseUrl,
     max: 1,
@@ -657,31 +657,23 @@ async function applySchemaOnUntimedPool(
   absorbPostgresClientErrors(pool, service)
   const database = new PostgresDatabase(pool, service)
   try {
-    if (!migrationOwner) {
-      await applyPostgresSchema(schemaStatements, (statement) => database.query(statement), {
-        eventPrefix: `topo_${service}_postgres_schema`,
-        // No catalog pre-check: lock timeout cannot prove DDL already exists, so retain bounded retry.
-        retryLockTimeout: true
-      })
-      return
-    }
-    const client = await pool.connect()
-    let destroyError: Error | undefined
-    try {
-      await applyOwnedPostgresSchema({
-        session: new PostgresTransaction(client),
-        transaction: (operation) =>
-          runClientTransaction(client, operation, (destroyReason) => {
-            destroyError ??= destroyReason
-          }),
-        service,
-        schemaStatements,
-        lockTimeoutMs: POSTGRES_LOCK_TIMEOUT_MS,
-        ...migrationOwner
-      })
-    } finally {
-      client.release(destroyError)
-    }
+    await applyPostgresStartupSchema(
+      { ...input, lockTimeoutMs: POSTGRES_LOCK_TIMEOUT_MS },
+      database,
+      async (run) => {
+        const client = await pool.connect()
+        let destroyError: Error | undefined
+        try {
+          await run(new PostgresTransaction(client), (operation) =>
+            runClientTransaction(client, operation, (destroyReason) => {
+              destroyError ??= destroyReason
+            })
+          )
+        } finally {
+          client.release(destroyError)
+        }
+      }
+    )
   } finally {
     await database.close().catch(() => undefined)
   }
@@ -710,6 +702,8 @@ export type OpenCloudDatabaseInput = {
   // Names the SQLite file and every log event, e.g. 'push' -> topo-push.sqlite, topo_push_postgres_*.
   service: string
   schemaStatements: string[]
+  // PostgreSQL only, after schemaStatements: nullable columns, and indexes built CONCURRENTLY.
+  onlineSchemaStatements?: string[]
   databaseUrl?: string
   // Turso (libSQL): takes priority over databaseUrl/dataDir when set.
   tursoUrl?: string

@@ -6,7 +6,7 @@ import {
   ConnectorSlackMirrorStatus
 } from '../../../../../shared/rpc-contract/connectors/connector-params'
 import { defineMethod } from '../../core'
-import { ownerOnly } from '../bots-caller-gates'
+import { ownerOnly } from '../bots/access/caller-gates'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import type { SlackMirror } from '../../../../external-conversations/slack-mirror'
 

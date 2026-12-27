@@ -5,7 +5,7 @@ import {
   findTransport,
   getRuntimeMetadataPath,
   type RuntimeMetadata
-} from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+} from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { runtimeAccessDeniedError } from '../connection/runtime-access-denied'
 import { RuntimeClientError } from '../connection/types'
 
@@ -16,7 +16,8 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
     if (!metadata || !findTransport(metadata, 'unix', 'named-pipe') || !metadata.authToken) {
       throw new RuntimeClientError(
         'runtime_unavailable',
-        `Topo runtime metadata is incomplete at ${metadataPath}`
+        `Topo runtime metadata is incomplete at ${metadataPath}`,
+        { requestSent: false }
       )
     }
     return metadata
@@ -29,7 +30,8 @@ export function readMetadata(userDataPath: string): RuntimeMetadata {
       denied ??
       new RuntimeClientError(
         'runtime_unavailable',
-        `Could not read Topo runtime metadata at ${metadataPath}.`
+        `Could not read Topo runtime metadata at ${metadataPath}.`,
+        { requestSent: false }
       )
     )
   }

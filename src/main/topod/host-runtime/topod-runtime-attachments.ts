@@ -89,7 +89,7 @@ export async function attachTopodRuntimeServices(args: {
   )
   // A headless host dials its own paired servers; one removed by `topo environment rm` must stop.
   const { watchRemovedRuntimeEnvironmentTransports } =
-    await import('../../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
+    await import('../../runtime/environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(userDataPath))
   return relay
 }
@@ -128,7 +128,7 @@ export async function repairTopodDuplicatePtyPanes(
   const { repairDuplicatePtyPanesOnStart } =
     await import('../../runtime/terminal/identity/moved-pane-owner-rekey')
   // Wait behind earlier writes and persist repair before reconciliation/RPC admission.
-  await repairDuplicatePtyPanesOnStart(store.parts.layoutCommands, runtime)
+  await repairDuplicatePtyPanesOnStart(store.parts.layoutCommands, runtime.parts)
 }
 
 /** First RPC clients must see a fully published graph. */
@@ -138,11 +138,13 @@ export async function publishTopodRuntimeGraph(
 ): Promise<void> {
   const { publishHeadlessRuntimeGraph } =
     await import('../../runtime/session-graph/headless-runtime-graph')
-  publishHeadlessRuntimeGraph(runtime, options)
+  publishHeadlessRuntimeGraph(runtime.parts.graph, options)
   // Only the runtime can identify running shells and install deferred migrated history.
-  void runtime.topodMigration.installPendingShellHistory().catch((error: unknown) => {
-    console.error('[topod-migration] installing pending shell history failed:', error)
-  })
+  void runtime.parts.hostMoves.topodMigration
+    .installPendingShellHistory()
+    .catch((error: unknown) => {
+      console.error('[topod-migration] installing pending shell history failed:', error)
+    })
 }
 
 export async function startTopodManagedRuntimeReleases(runtime: TopoRuntimeService): Promise<void> {
@@ -179,10 +181,10 @@ export function registerTopodRuntimeShutdownSteps(
   registerCleanup: (cleanup: BackendServiceCleanup) => void
 ): void {
   // Run after RPC stops and before final profile flush; capture live agent resume records for restarts.
-  registerCleanup(() => persistLocalQuitResumeRecords(runtime, store))
+  registerCleanup(() => persistLocalQuitResumeRecords(runtime.parts.resume, store))
   // Run after RPC stops; later dismissal records save synchronously until exit.
   registerCleanup(() => runtime.closeNotificationDismissals())
   // Stop recovery retries before final profile flush.
   registerCleanup(() => runtime.stopRestoredMailRedrive())
-  registerCleanup(() => runtime.stopLegacyWorkerTerminalRecovery())
+  registerCleanup(() => runtime.parts.workers.stopLegacyWorkerTerminalRecovery())
 }

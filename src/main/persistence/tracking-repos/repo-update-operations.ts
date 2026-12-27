@@ -126,6 +126,9 @@ export class RepoUpdatePersistenceOperations {
     const previousExecutionHostId = getRepoExecutionHostId(repo)
     const previousKind = repo.kind
     const sanitizedUpdates = sanitizeRepoUpdatesForPersistence(updates)
+    if (!isFolderRepo(repo) || sanitizedUpdates.kind === 'git') {
+      delete repo.keepFolderKind
+    }
     applyExternalWorktreeImport(repo, sanitizedUpdates)
     if (
       'executionHostId' in updates &&
@@ -196,6 +199,10 @@ export class RepoUpdatePersistenceOperations {
     if ('worktreeBasePath' in sanitizedUpdates && sanitizedUpdates.worktreeBasePath === undefined) {
       delete repo.worktreeBasePath
       delete sanitizedUpdates.worktreeBasePath
+    }
+    if ('worktreeBaseRef' in sanitizedUpdates && sanitizedUpdates.worktreeBaseRef === undefined) {
+      delete repo.worktreeBaseRef
+      delete sanitizedUpdates.worktreeBaseRef
     }
     if (
       'externalWorktreeVisibility' in sanitizedUpdates &&

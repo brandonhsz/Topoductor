@@ -33,9 +33,9 @@ import { publishRuntimeEnvironmentCatalogChanged } from '../ipc/runtime-environm
 import {
   retireRemovedRuntimeEnvironment,
   type RemovedServerStore
-} from '../ipc/runtime-environments/catalog/runtime-environment-removal-cleanup'
-import { runBeforeRuntimeEnvironmentRemoval } from '../ipc/runtime-environments/catalog/runtime-environment-removal-hooks'
-import { clearRuntimeEnvironmentManualDisconnect } from '../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
+} from '../runtime/environments/catalog/runtime-environment-removal-cleanup'
+import { runBeforeRuntimeEnvironmentRemoval } from '../runtime/environments/catalog/runtime-environment-removal-hooks'
+import { clearRuntimeEnvironmentManualDisconnect } from '../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 import { deriveRelayHostId } from '../runtime/mobile-cloud-relay/director/relay-http-client'
 import { loadOrCreateHostInstallationId } from '../runtime/hosts/platform-probe/host-descriptor'
 import type { TopoRuntimeRpcServer } from '../runtime/rpc/server/runtime-rpc'

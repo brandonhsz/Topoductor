@@ -23,7 +23,7 @@ export function startMainProcessAccountDevices(
   // backend boot chunk must not contain (main-chunk-budget-guard).
   void Promise.all([
     import('../../account-devices/account-device-install'),
-    import('../../ipc/runtime-environments/runtime-environments'),
+    import('../../runtime/environments/saved-runtime-environments'),
     import('../../bot-mirror/bot-mirror-install')
   ])
     .then(

@@ -22,7 +22,7 @@ export function configureFederationWorkerRuntime(
     paneRuntimeId: 1,
     rendererGraphEpoch: 1
   }
-  vi.spyOn(runtime, 'validateOrchestrationAgentLauncher').mockImplementation(() => {})
+  vi.spyOn(runtime.parts.workers, 'validateOrchestrationAgentLauncher').mockImplementation(() => {})
   vi.spyOn(runtime, 'showRepo').mockResolvedValue({
     id: 'windows-repo',
     kind: 'git',
@@ -31,7 +31,7 @@ export function configureFederationWorkerRuntime(
     badgeColor: 'blue',
     addedAt: 1
   })
-  vi.spyOn(runtime, 'createManagedWorktree').mockResolvedValue({
+  vi.spyOn(runtime.parts.workspaceCreation, 'createManagedWorktree').mockResolvedValue({
     worktree: {
       id: terminal.worktreeId,
       repoId: 'repo',
@@ -90,7 +90,7 @@ export function configureFederationWorkerRuntime(
     bytesWritten: 1
   })
   vi.spyOn(runtime, 'showTerminal').mockResolvedValue(terminal)
-  vi.spyOn(runtime, 'getTerminalLivenessVerdict').mockReturnValue({
+  vi.spyOn(runtime.parts.registry, 'getTerminalLivenessVerdict').mockReturnValue({
     status: 'live',
     ptyIds: [handle]
   })
@@ -102,7 +102,7 @@ export function configureFederationWorkerRuntime(
     nextCursor: '1',
     limited: false
   })
-  vi.spyOn(runtime, 'closeTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.tabClose, 'closeTerminal').mockResolvedValue({
     handle,
     tabId: 'tab-windows-worker',
     ptyKilled: true

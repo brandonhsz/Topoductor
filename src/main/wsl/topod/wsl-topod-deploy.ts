@@ -12,6 +12,8 @@ import { readTopodActivationRecord } from '../../managed-server/activation/topod
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
 import { topodBoundPort } from '../../managed-server/lifecycle/topod-managed-bound-port'
+import { computeLocalTopodBuildHash } from '../../managed-server/install/topod-local-build-hash'
+import { resolveTopodSlotIdentity } from '../../managed-server/activation/topod-recovery-slot'
 import { managedTopodSlot } from '../../managed-server/lifecycle/topod-managed-runtime-context'
 import { isWaitingTopodUpdateDeferral } from '../../managed-server/lifecycle/topod-managed-auto-update'
 import { clearTopodUpdateFailedThisLaunch } from '../../managed-server/lifecycle/topod-managed-update-failure-memory'
@@ -20,14 +22,8 @@ import type { TopodActivationRecord } from '../../managed-server/activation/topo
 import { errorMessage } from '../../../shared/errors/error-message'
 import { pruneWslTopodVersionsUntilClean } from './wsl-topod-version-gc-memo'
 import { pruneSupersededTopodCandidates } from '../../managed-server/lifecycle/topod-managed-version-gc'
-import { wakeAlreadyActiveTopod } from '../../managed-server/lifecycle/topod-already-active-wake'
-import { TopodActiveReadinessError } from '../../managed-server/activation/topod-active-readiness'
-import { WslDistroNotRunningError } from './wsl-topod-connection-errors'
 import { refuseUninstalled } from './wsl-topod-install-refusal'
-import {
-  deployTopod,
-  type TopodDeployOptions
-} from '../../managed-server/install/topod-remote-deploy'
+import type { TopodDeployOptions } from '../../managed-server/install/topod-remote-deploy'
 import { isWslMoveUnderwayOnHost } from '../../persistence/moving-wsl-projects/orchestration/wsl-move-running-moves'
 import { readLocalFullVersion } from '../../managed-server/install/remote-versioned-install'
 import { createWslDistroHolder } from '../discovery/wsl-distro-holder'
@@ -40,6 +36,7 @@ import {
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
 import { holdWslDistroWithContext } from './wsl-topod-held-context'
+import { wakeThenProbeWslTopod } from './wsl-topod-active-wake'
 import { deployWslTopodWithOneFence } from './wsl-topod-one-fence-deploy'
 import { removeFailedFreshWslTopodInstall } from './wsl-topod-failed-install-removal'
 import { probeWslActiveTopod, readWslTopodPid } from './wsl-topod-active-probe'
@@ -55,6 +52,12 @@ import {
   wslTopodDeferralFailure,
   wslTopodDeployPolicy
 } from './wsl-topod-update-admission'
+import {
+  chooseWslTopodRuntime,
+  deployWslTopodRuntime,
+  leaveUnansweredWslBunServer,
+  wakeWslBunServer
+} from './wsl-topod-runtime-choice'
 import { withLeftoversSetAside } from './wsl-topod-set-aside-leftovers'
 import { withOwnBuildLaunchEnv } from './wsl-topod-own-build-launch-env'
 import { WSL_NODE_RUNTIME_DOWNLOAD_BUDGET } from '../execution/wsl-node-runtime-download-budget'
@@ -87,16 +90,19 @@ async function launchOverTransport(
   options: WslTopodDeployOptions
 ): Promise<WslTopodLaunch> {
   const { signal } = options
-  let ownBuildVersion: string | null = null
+  const ownBuildVersions = new Set<string>()
   // Set by the serving probe; readyLaunch reads the pid itself for any other version.
   let probed: { fullVersion: string; pid: number | null } | null = null
-  const conn = withOwnBuildLaunchEnv(transport, () => ownBuildVersion)
+  const conn = withOwnBuildLaunchEnv(transport, (version) => ownBuildVersions.has(version))
   // Acquire a holder before launch or WSL can idle-stop topod's distro.
   const holder = options.holder ?? createWslDistroHolder({ userDataPath: userDataPath() })
-  // Read GUID alongside deploy; failure leaves the record without one.
-  let distroId = (options.readRegistryId ?? readWslDistroRegistryIdShared)(name).catch(() => null)
+  // Read GUID alongside deploy; failure leaves the record without one. A cached one hides a replacement.
+  const readId = options.recordedDistroId
+    ? rereadWslDistroRegistryIdShared
+    : readWslDistroRegistryIdShared
+  let distroId = (options.readRegistryId ?? readId)(name).catch(() => null)
   // No starting-distro stage: the Add boots a cold distro and says so before this; holding one never boots it.
-  const first = await holdWslDistroWithContext(name, target, conn, holder, options)
+  const first = await holdWslDistroWithContext(name, target, conn, holder, options, distroId)
   const { connectState, launchIdentity } = first
   let context = first.context
   const hints = wslTopodConnectStateHints(connectState, context.activationRecord)
@@ -119,6 +125,10 @@ async function launchOverTransport(
   if (adoption.outcome === 'adopted') {
     context = { ...context, activationRecord: adoption.record }
   }
+  context = {
+    ...context,
+    activationRecord: await leaveUnansweredWslBunServer(slot, name, context.activationRecord)
+  }
   await refuseUninstalled(name, options, holder, launchIdentity, context)
   options.onStage?.('installing-server')
   const localTopodDir = await materializeTopodArtifact(context.serverTarget, {
@@ -127,9 +137,10 @@ async function launchOverTransport(
     ...(options.templateDir ? { templateDir: options.templateDir } : {})
   })
   const appVersion = getAppEnvironment().getVersion()
-  const candidateVersion = await readLocalFullVersion(localTopodDir)
-  ownBuildVersion = candidateVersion
   const failureHost = { kind: 'wsl', id: target.id } as const
+  const choice = await chooseWslTopodRuntime(context, await readLocalFullVersion(localTopodDir))
+  const { version: candidateVersion, switchesRuntime } = choice
+  ownBuildVersions.add(choice.bundled).add(candidateVersion)
   const intent = options.intent ?? 'connect'
   const admit = (record: TopodActivationRecord, admitIntent: TopodUpdateIntent) =>
     admitWslTopodLaunch(
@@ -158,12 +169,13 @@ async function launchOverTransport(
           context,
           slot,
           paired: options.pairedOffer ?? null,
-          assessChatRestart: intent !== 'connect',
+          assessChatRestart: intent !== 'connect' || switchesRuntime,
+          keepRunningTurns: switchesRuntime,
           candidateVersion
         })
       : null
-  const deployOnce = (extra: Partial<TopodDeployOptions>) =>
-    deployTopod({
+  const deployOnce = (extra: Partial<TopodDeployOptions>) => {
+    const input = {
       ...slot,
       conn,
       localTopodDir,
@@ -182,7 +194,8 @@ async function launchOverTransport(
       nodeRuntimeDownload: WSL_NODE_RUNTIME_DOWNLOAD_BUDGET,
       onInstallLockWait: options.onInstallLockWait,
       ...extra
-    }).catch((error: unknown) => {
+    }
+    return deployWslTopodRuntime(input, choice).catch((error: unknown) => {
       if (!signal?.aborted) {
         recordWslTopodUpdateFailure(failureHost, incumbentVersion, {
           code: 'topod_update_failed',
@@ -191,11 +204,14 @@ async function launchOverTransport(
       }
       throw error
     })
-  const { deployed, woken } = await deployWslTopodWithOneFence(
-    slot,
-    deployOnce,
-    hints.deployPreRead(context.activationRecord)
-  )
+  }
+  const { deployed, woken } =
+    (await wakeWslBunServer(slot, target, choice, incumbentVersion)) ??
+    (await deployWslTopodWithOneFence(
+      slot,
+      deployOnce,
+      hints.deployPreRead(context.activationRecord)
+    ))
   if (deployed.outcome === 'installed-not-activated') {
     await removeFailedFreshWslTopodInstall(slot, deployed)
     const failure = wslTopodDeferralFailure(deployed)
@@ -238,31 +254,19 @@ async function launchOverTransport(
   }
   clearTopodUpdateFailedThisLaunch(failureHost)
   options.onStage?.('connecting')
+  const buildHash =
+    deployed.fullVersion === choice.bundled
+      ? computeLocalTopodBuildHash(localTopodDir)
+      : (await resolveTopodSlotIdentity(slot, deployed.fullVersion)).buildHash
   const probe = async () => {
-    const answer = await probeWslActiveTopod(context, localTopodDir, deployed.fullVersion, signal)
+    const answer = await probeWslActiveTopod(context, buildHash, deployed.fullVersion, signal)
     probed = { fullVersion: deployed.fullVersion, pid: answer.pid }
     return answer
   }
-  let served: Awaited<ReturnType<typeof probe>>
-  if (deployed.outcome !== 'already-active') {
-    served = await probe()
-  } else {
-    // A stopped distro ended the active slot with it; the one-fence deploy already woke it.
-    await (woken ? null : wakeAlreadyActiveTopod(slot))
-    // Why once more: on a distro still booting, the topod the wake saw serving can exit before
-    // the probe; that is a stopped slot to start, not a failed connect.
-    served = await probe().catch(async (error: unknown) => {
-      if (!(error instanceof TopodActiveReadinessError) || error.verdict !== 'exited') {
-        throw error
-      }
-      // A `wsl --shutdown` during a no-boot connect must not be undone by this second wake.
-      if (options.requireRunning && !(await options.requireRunning())) {
-        throw new WslDistroNotRunningError(name)
-      }
-      await wakeAlreadyActiveTopod(slot)
-      return probe()
-    })
-  }
+  const served =
+    deployed.outcome === 'already-active'
+      ? await wakeThenProbeWslTopod({ slot, distro: name, woken }, options, probe)
+      : await probe()
   const relaunch = await relaunchUnlessMoveReady({
     environmentId: target.id,
     context,

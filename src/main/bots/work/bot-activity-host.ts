@@ -274,7 +274,9 @@ export function runtimeBotActivityHost(runtime: TopoRuntimeService): BotActivity
     handedWorktreeIds: async (bot) => {
       const home = folderWorkspaceKey(bot.folderWorkspaceId)
       return (
-        worktreesUnderHomes(await runtime.listWorkspaceLineage(), [home]).get(home) ?? new Set()
+        worktreesUnderHomes(await runtime.parts.projects.listWorkspaceLineage(), [home]).get(
+          home
+        ) ?? new Set()
       )
     },
     workspaceOriginChats: (bot, ids) => readLocalWorkspaceOriginChats(runtime, bot, ids),

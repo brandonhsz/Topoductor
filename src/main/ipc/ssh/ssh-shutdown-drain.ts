@@ -2,8 +2,11 @@ import {
   connectInFlight,
   invalidateConnectAttempt,
   testConnectionProbes
-} from './ssh-connect-attempt-registry'
-import { connectionManager, portForwardManager } from './ssh-ipc-context'
+} from '../../ssh/connection/ssh-connect-attempt-registry'
+import {
+  connectionManager,
+  portForwardManager
+} from '../../ssh/application/ssh-application-context'
 import { loadedManagedTopodTunnels } from '../../managed-server/lifecycle/topod-managed-loaded-state'
 import { runSshShutdownListeners } from './ssh-target-teardown-listeners'
 import { pendingSystemSshProxySweeps } from '../../ssh/system-transport/system-ssh-termination'

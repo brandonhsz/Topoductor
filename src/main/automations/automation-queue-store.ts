@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { writeSecureFileAsync } from '../../shared/secure-storage/secure-file-async-write'
-import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../shared/validation/plain-record'
 import {
   AUTOMATION_QUEUE_FINISHED_WINDOW_MS,
   MAX_AUTOMATION_QUEUE_ITEMS,

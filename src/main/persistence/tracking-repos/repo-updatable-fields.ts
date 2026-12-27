@@ -11,6 +11,7 @@ export type RepoUpdatableField =
   | 'worktreeBasePath'
   | 'kind'
   | 'folderUpgradeGitRootPath'
+  | 'keepFolderKind'
   | 'executionHostId'
   | 'symlinkPaths'
   | 'dictationTerms'

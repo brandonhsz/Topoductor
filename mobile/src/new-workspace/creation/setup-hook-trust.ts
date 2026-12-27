@@ -1,3 +1,4 @@
+import { hostRepoId } from '../../tasks/repositories/twin-repo-ids'
 import type { PersistedTrustedTopoHooks } from '../../../../src/shared/workspace-setup/topo-yaml-hook-types'
 import {
   canUseRepoWideTrust,
@@ -37,7 +38,12 @@ export function usesVersionedTopoHookTrust(
   repos: readonly { id: string }[] | null,
   repoId: string
 ): boolean {
-  return !repos || isTopoHookRepoIdOnSeveralHosts(repos, repoId)
+  return !repos || isTopoHookRepoIdOnSeveralHosts(asHostRepos(repos), hostRepoId(repoId))
+}
+
+/** Trust is the host's: an aliased twin still counts as one id on several hosts. */
+function asHostRepos<T extends { id: string }>(repos: readonly T[]): T[] {
+  return repos.map((repo) => ({ ...repo, id: hostRepoId(repo.id) }))
 }
 
 export function isTopoHookTrusted(
@@ -48,9 +54,10 @@ export function isTopoHookTrusted(
   contentHash: string,
   _options: { sharedFolderArchive?: boolean } = {}
 ): boolean {
+  const id = hostRepoId(repoId)
   return (
-    (repos !== null && canUseRepoWideTrust(trust, repos, repoId)) ||
-    isTopoHookContentApproved(trust, repoId, kind, contentHash)
+    (repos !== null && canUseRepoWideTrust(trust, asHostRepos(repos), id)) ||
+    isTopoHookContentApproved(trust, id, kind, contentHash)
   )
 }
 
@@ -59,7 +66,7 @@ export function wasTopoHookPreviouslyApproved(
   repoId: string,
   kind: TopoHookTrustKind
 ): boolean {
-  return Boolean(trust[repoId]?.[kind]?.contentHash)
+  return Boolean(trust[hostRepoId(repoId)]?.[kind]?.contentHash)
 }
 
 /** Setup may run unless skipped: explicitly, or by inheriting the project's run-by-default policy. */
@@ -91,7 +98,8 @@ export async function resolveCreateSetupApproval(args: {
   createSource: SetupHooksCreateSource
 }): Promise<{ approved: CreateSetupApproval } | { ask: TopoHookTrustPrompt }> {
   const repoId = args.repo.id
-  if (canUseRepoWideTrust(args.trust, args.repos, repoId)) {
+  const trustId = hostRepoId(repoId)
+  if (canUseRepoWideTrust(args.trust, asHostRepos(args.repos), trustId)) {
     return { approved: {} }
   }
   // Older hosts ignore createSource and report the project checkout's setup.
@@ -110,7 +118,7 @@ export async function resolveCreateSetupApproval(args: {
         reply.setupConfig === undefined ? {} : { approvedSetupHash: EMPTY_TOPO_HOOK_CONTENT_HASH }
     }
   }
-  if (isTopoHookContentApproved(args.trust, repoId, 'setup', setupTrust.contentHash)) {
+  if (isTopoHookContentApproved(args.trust, trustId, 'setup', setupTrust.contentHash)) {
     return { approved: { approvedSetupHash: setupTrust.contentHash } }
   }
   return {
@@ -160,11 +168,12 @@ function isMissingAtomicHookTrustMethod(
 export async function persistTopoHookTrustApproval(
   args: HookTrustApproval & { kind: TopoHookTrustKind }
 ): Promise<PersistedTrustedTopoHooks> {
-  const versionOnly = usesVersionedTopoHookTrust(args.repos, args.repoId)
+  const repoId = hostRepoId(args.repoId)
+  const versionOnly = usesVersionedTopoHookTrust(args.repos, repoId)
   const confirmed = versionOnly
-    ? withTopoHookScriptConfirmed(args.trust, args.repoId, args.kind, args.contentHash)
+    ? withTopoHookScriptConfirmed(args.trust, repoId, args.kind, args.contentHash)
     : args.trust
-  const next = args.alwaysTrust ? withTopoHookRepoAlwaysTrusted(confirmed, args.repoId) : confirmed
+  const next = args.alwaysTrust ? withTopoHookRepoAlwaysTrusted(confirmed, repoId) : confirmed
   if (next === args.trust) {
     return next
   }
@@ -173,13 +182,13 @@ export async function persistTopoHookTrustApproval(
       ? [
           {
             action: 'confirm' as const,
-            repoId: args.repoId,
+            repoId,
             kind: args.kind,
             contentHash: args.contentHash
           }
         ]
       : []),
-    ...(args.alwaysTrust ? [{ action: 'alwaysTrust' as const, repoId: args.repoId }] : [])
+    ...(args.alwaysTrust ? [{ action: 'alwaysTrust' as const, repoId }] : [])
   ]
   let persisted: PersistedTrustedTopoHooks | null = null
   for (const mutation of mutations) {
@@ -226,10 +235,10 @@ export async function persistTopoHookTrustApproval(
   }
   const latestTrust = parsedUi.trustedTopoHooks ?? {}
   const latestConfirmed = versionOnly
-    ? withTopoHookScriptConfirmed(latestTrust, args.repoId, args.kind, args.contentHash)
+    ? withTopoHookScriptConfirmed(latestTrust, repoId, args.kind, args.contentHash)
     : latestTrust
   const latestNext = args.alwaysTrust
-    ? withTopoHookRepoAlwaysTrusted(latestConfirmed, args.repoId)
+    ? withTopoHookRepoAlwaysTrusted(latestConfirmed, repoId)
     : latestConfirmed
   if (latestNext !== latestTrust) {
     taskUiStateWrite.interpret(

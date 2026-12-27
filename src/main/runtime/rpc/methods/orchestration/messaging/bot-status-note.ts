@@ -15,7 +15,7 @@ import { OrchestrationError } from '../../../../orchestration/orchestration-erro
 import type { TopoRuntimeService } from '../../../../topo-runtime'
 import type { RpcContext } from '../../../core'
 import { assertNoWaitingAsk, itemUidOfRequest } from './bot-status-waiting-ask'
-import { resolveItem } from '../../bots-items-write-support'
+import { resolveItem } from '../../bots/items/write-support'
 import {
   creatorSession,
   refuse,

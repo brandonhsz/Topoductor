@@ -6,9 +6,9 @@ import { closeTopodManagedTunnel } from '../../lifecycle/topod-managed-tunnel'
 import {
   abortTopodMigrationCutover,
   type TopodMigrationAbortResult,
-  type TopodMigrationCutoverContext,
-  type TopodMigrationDestinationCatalog
+  type TopodMigrationCutoverContext
 } from './topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../catalog/topod-migration-destination-catalog'
 import { findTopodMigrationSourceCutoverForTarget } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import {
   releaseTopodMigrationFence,

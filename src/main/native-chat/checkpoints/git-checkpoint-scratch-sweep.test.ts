@@ -27,11 +27,11 @@ describe('sweepStaleCheckpointScratch', () => {
     const gitCommonDir = await createGitCommonDir()
     const captureLock = path.join(
       gitCommonDir,
-      'orca-checkpoint-index-11111111-1111-4111-8111-111111111111.lock'
+      'topo-checkpoint-index-11111111-1111-4111-8111-111111111111.lock'
     )
     const bareCaptureIndex = path.join(
       gitCommonDir,
-      'orca-checkpoint-index-22222222-2222-4222-8222-222222222222'
+      'topo-checkpoint-index-22222222-2222-4222-8222-222222222222'
     )
     const userIndexLock = path.join(gitCommonDir, 'index.lock')
     await writeFile(captureLock, '')

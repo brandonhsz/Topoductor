@@ -1,7 +1,8 @@
 import process from 'node:process'
 import {
   isTopoInternalChildName,
-  TOPO_INTERNAL_CHILD_FLAG
+  TOPO_INTERNAL_CHILD_FLAG,
+  PROVIDER_SUPERVISOR_ENTRY
 } from '../../../../src/shared/runtime/topod-internal-child'
 import { enableZodJitlessForBunAot } from '../../../../src/shared/schema/lazy-zod-schema'
 import { excludeReservedMemoryFromCoreDumps } from '../../desktop-build/topo-runtime-core-dump'
@@ -15,6 +16,12 @@ if (typeof __TOPO_BUN_AOT__ === 'boolean' && __TOPO_BUN_AOT__) {
 }
 
 async function bootTopodBunBinary(): Promise<void> {
+  if (process.argv[2] === PROVIDER_SUPERVISOR_ENTRY) {
+    const { superviseProvider } =
+      await import('../../../../src/main/provider-process/provider-supervisor-entry')
+    superviseProvider()
+    return
+  }
   if (process.argv[2] === TOPO_INTERNAL_CHILD_FLAG) {
     const childName = process.argv[3] ?? ''
     const remainingArgs = process.argv.slice(4)

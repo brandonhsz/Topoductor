@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs'
+import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import {
   isNodeRuntimeTarget,
@@ -38,8 +38,10 @@ export async function resolveTopodDeploymentTargetFacts(options: {
 }
 
 /** Read the assembled bundle's recorded runtime target, including compatibility builds. */
-export function readTopodBundleTarget(localTopodDir: string): NodeRuntimeTarget {
-  const recorded = readFileSync(join(localTopodDir, TOPOD_SERVER_TARGET_FILENAME), 'utf8').trim()
+export async function readTopodBundleTarget(localTopodDir: string): Promise<NodeRuntimeTarget> {
+  const recorded = (
+    await readFile(join(localTopodDir, TOPOD_SERVER_TARGET_FILENAME), 'utf8')
+  ).trim()
   if (!isNodeRuntimeTarget(recorded)) {
     throw new Error(`The topod bundle names no known server target: ${recorded}`)
   }

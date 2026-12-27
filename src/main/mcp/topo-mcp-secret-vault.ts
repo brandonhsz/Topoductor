@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../shared/validation/plain-record'
 import { getSecretStore, hasSecretStore } from '../../shared/secure-storage/secret-store'
 import { isUnreadableError, writeSecureFile } from '../../shared/secure-storage/secure-file'
 

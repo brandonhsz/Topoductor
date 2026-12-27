@@ -7,14 +7,14 @@ import {
   assertSshConnectsNotFenced,
   connectInFlight,
   runSshTestConnectionProbe
-} from './ssh-connect-attempt-registry'
+} from '../../ssh/connection/ssh-connect-attempt-registry'
 import { connectTarget, legacyRelayBridgeRecoveryHooks } from './ssh-connect-flow'
-import { connectionManager } from './ssh-ipc-context'
-import { installManagedTopodMigrationRecoveryHost } from '../runtime-environments/managed-topod/managed-topod-migration-recovery'
-import { publishHostServerStatus } from '../runtime-environments/managed-topod/runtime-environment-managed-tunnel'
-import { noteAutomationsLeftDisabled } from '../runtime-environments/managed-topod/managed-server-notes-over-setup'
-import { getPublicSshState } from './ssh-renderer-broadcast'
-import { disconnectSshHostForUser } from './ssh-host-user-disconnect'
+import { connectionManager } from '../../ssh/application/ssh-application-context'
+import { installManagedTopodMigrationRecoveryHost } from '../../runtime/environments/managed-topod/managed-topod-migration-recovery'
+import { publishHostServerStatus } from '../../runtime/environments/managed-topod/runtime-environment-managed-tunnel'
+import { noteAutomationsLeftDisabled } from '../../runtime/environments/managed-topod/managed-server-notes-over-setup'
+import { getPublicSshState } from '../../ssh/application/ssh-renderer-broadcast'
+import { disconnectSshHostForUser } from '../../ssh/application/ssh-host-user-disconnect'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
   clearSshCredentialDeclined,

@@ -1,6 +1,6 @@
 import type { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../shared/agent-session/identity/topo-session-address-prefix'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 
 // Copy Tab ID copies the workspace tab id (`topoTabId`), while `--terminal`/`--to` expect a
 // terminal handle and `agent show`/`read`/`send` expect a Topo session id.

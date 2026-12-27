@@ -15,12 +15,12 @@ import { onAgentCliUpdateFinished } from '../../agent-cli-update/agent-cli-updat
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { getPublishedHostDescriptor } from '../../runtime/hosts/platform-probe/host-descriptor'
-import { onRuntimeEnvironmentRemoved } from '../runtime-environments/catalog/runtime-environment-removal-hooks'
-import { sharedControlConnections } from '../runtime-environments/connections/runtime-environment-connection-caches'
-import { getRuntimeEnvironmentTransportGeneration as generation } from '../runtime-environments/connections/runtime-environment-transport-generation'
+import { onRuntimeEnvironmentRemoved } from '../../runtime/environments/catalog/runtime-environment-removal-hooks'
+import { sharedControlConnections } from '../../runtime/environments/connections/runtime-environment-connection-caches'
+import { getRuntimeEnvironmentTransportGeneration as generation } from '../../runtime/environments/connections/runtime-environment-transport-generation'
 import { isFullTrustUIRendererMainFrame } from '../ui'
 import { sendToAllFullWindows } from '../../window/app-window-routing'
-import { receiptFeed } from './receipt-feed'
+import { receiptFeed } from '../../runtime/environments/status/receipt-feed'
 
 export function registerDesktopReceipts(runtime: TopoRuntimeService) {
   const root = getProfileUserDataPath()

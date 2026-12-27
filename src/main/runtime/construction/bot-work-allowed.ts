@@ -1,4 +1,4 @@
-import { isHostShuttingDown, pendingHostQuitVeto } from '../../startup/quit/host-shutdown-state'
+import { isHostShuttingDown, pendingHostQuitVeto } from '../../host/host-shutdown-state'
 import type { TopoRuntimeService } from '../topo-runtime'
 import { pendingWindowOwnershipResume } from '../window-ownership/window-ownership-resume'
 

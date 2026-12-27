@@ -13,6 +13,8 @@ import {
   type ClaudeReadOnlyOptions,
   claudeReadOnlyOptions
 } from '../../claude-structured-read-only-options'
+import type { StructuredAgentLaunchBasis } from '../../../runtime/agent-session/launch/structured-agent-launch-composition'
+import { claudeLookAroundSuggestServer } from './claude-look-around-suggest-server'
 import type { ClaudeLaunchFlags } from './claude-structured-launch-flags'
 import { claudeManagedMcpPresent } from '../../configuration/claude-managed-settings-file'
 
@@ -24,6 +26,7 @@ export async function claudeBotSessionOptions(
     instructions(linkedSkills?: string | null): Promise<string | null>
     readOnly?: ReadOnlySessionMode | null
     actionRules?: (() => BotActionRules | undefined) | null
+    suggest?: StructuredAgentLaunchBasis['suggest']
   },
   linked: LinkedSkills,
   tools: SessionMcpTools,
@@ -58,6 +61,8 @@ export async function claudeBotSessionOptions(
         : {}),
     ...(tools.servers.length > 0 && !toolsOff
       ? { mcpServers: await claudeServerConfigs(tools.servers), mcpServersDelivery }
-      : {})
+      : {}),
+    // Sent over the session's pipe, never as --mcp-config, so managed settings can't refuse the flag.
+    ...(basis.suggest ? { mcpServers: await claudeLookAroundSuggestServer(basis.suggest) } : {})
   }
 }

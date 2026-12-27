@@ -15,7 +15,7 @@ import type { Store } from '../../../persistence/loading-store/store'
 /** A moved history waits while a shell runs in its worktree: that shell would overwrite it. */
 type WorktreeHasLiveShells = (worktreeId: string) => boolean
 
-type TopodMigrationCatalogFlushStore = Partial<Pick<Store, 'flushPendingOrThrowAsync'>>
+type TopodMigrationCatalogFlushStore = Pick<Store, 'flushPendingOrThrowAsync'>
 type TopodMigrationBlobInstallStore = OptionalStorePartsPick<{
   topodBlobInstalls: 'installTopodMigrationReceivedBlobs'
 }>
@@ -121,8 +121,7 @@ function flushMigrationState(
   store: TopodMigrationCatalogFlushStore,
   signal?: AbortSignal
 ): Promise<void> {
-  // SAFETY: Returned or mutable Store slots retain their original native missing-method failure.
-  return store.flushPendingOrThrowAsync!({
+  return store.flushPendingOrThrowAsync({
     signal,
     drainToStableGeneration: false
   })

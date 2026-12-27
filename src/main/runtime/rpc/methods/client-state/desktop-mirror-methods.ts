@@ -16,6 +16,7 @@ export const DESKTOP_MIRROR_METHODS = [
     name: 'settings.getDesktopMirror',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }) => {
       const settings = runtime.requireStore().getSettings()
@@ -30,6 +31,7 @@ export const DESKTOP_MIRROR_METHODS = [
     name: 'settings.updateDesktopMirror',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DesktopMirrorPatch,
     handler: (params, { runtime }) => {
       const store = runtime.requireStore()
@@ -45,6 +47,7 @@ export const DESKTOP_MIRROR_METHODS = [
     name: 'settings.updateDesktopMirrorUi',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DesktopMirrorPatch,
     handler: (params, { runtime }) => {
       const patch = pickDesktopMirrorUi(params, runtime.getUIState())
@@ -56,6 +59,7 @@ export const DESKTOP_MIRROR_METHODS = [
     name: 'settings.setDesktopMirrorKeybinding',
     permission: 'settings-write',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: DesktopMirrorKeybindingSet,
     handler: (params) => {
       const keybindings = getDesktopMirrorKeybindings()

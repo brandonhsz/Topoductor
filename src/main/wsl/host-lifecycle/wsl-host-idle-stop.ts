@@ -1,5 +1,5 @@
 /** WSL hosts whose topod said it stopped idle (#46567): held down until a user's wake. */
-import { clearRuntimeEnvironmentContactLoss } from '../../ipc/runtime-environments/status/runtime-environment-contact-loss'
+import { clearRuntimeEnvironmentContactLoss } from '../../runtime/environments/status/runtime-environment-contact-loss'
 import type { WslTopodConnectionStatus } from '../topod/wsl-topod-connection-status'
 import type { WslTopodConnection } from '../topod/wsl-topod-connection-types'
 import { defaultWslTopodEnvironmentId } from '../topod/wsl-topod-environment-id'

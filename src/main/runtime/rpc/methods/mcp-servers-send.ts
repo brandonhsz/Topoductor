@@ -13,7 +13,7 @@ import {
 import { McpServersError } from '../../../mcp-servers/mcp-servers-error'
 import { isAgentRpcCaller } from '../callers/rpc-caller-identity'
 import { defineMethod, notShared, type RpcContext } from '../core'
-import { onHost } from './mcp-servers'
+import { onHost } from './mcp-servers/mcp-servers'
 
 /** Saved values leave this host only for a person's own app: never an agent, here or paired. */
 function assertPersonApp(context: RpcContext): void {

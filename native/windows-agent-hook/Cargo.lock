@@ -25,13 +25,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "topo-agent-hook"
-version = "0.0.0"
-dependencies = [
- "winresource",
-]
-
-[[package]]
 name = "proc-macro2"
 version = "1.0.107"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -127,6 +120,13 @@ name = "toml_writer"
 version = "1.1.2+spec-1.1.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "7d56353a2a665ad0f41a421187180aab746c8c325620617ad883a99a1cbe66d2"
+
+[[package]]
+name = "topo-agent-hook"
+version = "0.0.0"
+dependencies = [
+ "winresource",
+]
 
 [[package]]
 name = "unicode-ident"

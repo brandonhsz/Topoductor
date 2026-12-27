@@ -26,7 +26,7 @@ export type MergedExecutionHost = {
 
 /** The SSH target this environment is the managed Topo server for; null for any other server. */
 export function getManagedTopodSshTargetId(
-  environment: ManagedTopodEnvironmentSummary
+  environment: Pick<ManagedTopodEnvironmentSummary, 'topodDeployment'>
 ): string | null {
   const deployment = environment.topodDeployment
   return (deployment?.kind !== 'wsl' && deployment?.sshTargetId.trim()) || null

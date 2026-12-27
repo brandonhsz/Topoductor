@@ -13,7 +13,10 @@ import { findLinkForSession } from '../../external-conversations/external-conver
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { writeStructuredAgentSessionTopoNote } from '../../native-chat/agent-session-wire/structured-agent-session-topo-note'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
-import { botChatMailReach, botChatTakingMail } from '../../runtime/rpc/methods/bots-chats'
+import {
+  botChatMailReach,
+  botChatTakingMail
+} from '../../runtime/rpc/methods/bots/chats/chat-reach'
 import { requireStructuredHost } from '../chats/bot-chat-session'
 import { resolveBotItemRuntimeHostId } from './bot-item-answer-format'
 import type { OriginThread } from './bot-item-question-origin-card'

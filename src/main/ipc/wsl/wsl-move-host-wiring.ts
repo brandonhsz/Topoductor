@@ -13,7 +13,7 @@ import { stageRemoteTopodMigrationBlobChunk } from '../../managed-server/migrati
 import { listRemoteTopodFolderCatalog } from '../../managed-server/migration/linking/topod-server-folder-workspaces'
 import { getWslHostService } from '../../wsl/host-lifecycle/wsl-host-service-instance'
 import { defaultWslTopodEnvironmentId } from '../../wsl/topod/wsl-topod-deploy'
-import { getRuntimeEnvironmentStatus } from '../runtime-environments/status/runtime-environment-status-probe'
+import { getRuntimeEnvironmentStatus } from '../../runtime/environments/status/runtime-environment-status-probe'
 import {
   connectWslMoveHostService,
   wslMoveHostServerState,

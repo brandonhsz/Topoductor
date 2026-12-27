@@ -1,7 +1,7 @@
 /** The host options a supervisor uses for its own profile, and how it undoes an uncommitted cutover. */
 import { join } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import type { TopodCandidateProcess } from '../../../../main/managed-server/activation/topod-foreground-candidate-process'
 import type { TopodIncumbentRecoveryOptions } from '../../../../main/managed-server/activation/topod-incumbent-recovery'
 import type { TopodSlotOptions } from '../../../../main/managed-server/activation/topod-recovery-slot'

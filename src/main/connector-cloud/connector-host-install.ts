@@ -18,7 +18,7 @@ import {
   runtimeBotOwnerNotice
 } from '../bots/automations/bot-could-not-finish'
 import { WebhookHostService } from '../webhooks/webhook-host-service'
-import { installComposioUpkeep } from '../runtime/rpc/methods/bots-composio-upkeep'
+import { installComposioUpkeep } from '../runtime/rpc/methods/bots/composio/composio-upkeep'
 import { getTopoCloudAuthConfig } from '../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import type { Store } from '../persistence/loading-store/store'
@@ -269,6 +269,10 @@ export function installConnectorHost({
       getBots: () => store.getBots(),
       seam: () => runtime.getExternalConversationSeam(),
       host: () => runtimeConversationHost(runtime),
+      messageTriggers: {
+        automations: () => store.listAutomations(),
+        run: (automationId, event, gate) => runtime.runAutomationForEvent(automationId, event, gate)
+      },
       onStateChanged: () => runtime.notifyBotsChanged({ kinds: ['settings'] }),
       onOwnerPaired: async (botId, appId, ownerOpenId, metadata) => {
         await runtime.bots

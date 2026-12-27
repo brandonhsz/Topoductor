@@ -12,7 +12,7 @@ import {
 } from '../../../../../shared/bot-mirror/bot-mirror-contract'
 import { requireBotMirrorService as service } from '../../../../bot-mirror/bot-mirror-installed'
 import { defineMethod } from '../../core'
-import { ownerOnly } from '../bots-caller-gates'
+import { ownerOnly } from '../bots/access/caller-gates'
 
 const NOT_YOURS = 'Only the owner moves a bot between computers.'
 

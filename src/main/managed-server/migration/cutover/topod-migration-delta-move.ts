@@ -1,4 +1,5 @@
 /** Journal only additions made after conversion to the same server; retain the full journal chain and source rows. Stage conflicts leave the changed mark and source intact; uncertain outcomes keep the journal for resume. */
+import { whileTopodDeltaMoveRuns } from './topod-delta-moves-running'
 import {
   TOPOD_MIGRATION_SOURCE_CUTOVER_VERSION,
   type TopodMigrationSourceCutover
@@ -11,9 +12,9 @@ import type { Store } from '../../../persistence/loading-store/store'
 import {
   abortTopodMigrationCutover,
   commitTopodMigrationDestination,
-  type TopodMigrationCutoverContext,
-  type TopodMigrationDestinationCatalog
+  type TopodMigrationCutoverContext
 } from './topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../catalog/topod-migration-destination-catalog'
 import {
   findTopodMigrationSourceCutoverForTarget,
   listTopodMigrationCutoverChainForTarget,
@@ -102,7 +103,9 @@ export async function runTopodDeltaMove(args: TopodDeltaMoveArgs): Promise<Topod
       )
     }
     const cutover = plan.resumes ?? journalDelta(args, plan, planned, settled, now)
-    return commitDelta(args, plan, cutover, changedAt, now)
+    return whileTopodDeltaMoveRuns(target.id, () =>
+      commitDelta(args, plan, cutover, changedAt, now)
+    )
   })
 }
 

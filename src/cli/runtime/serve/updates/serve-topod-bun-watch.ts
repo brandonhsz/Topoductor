@@ -1,9 +1,9 @@
 /** Judges how a supervised Bun server ended or stopped answering. Node servers are never watched. */
 import { readFile } from 'node:fs/promises'
 import type { ChildProcess } from 'node:child_process'
-import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
-import type { TopodBunFailure } from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
-import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '#shared/app-lifecycle/launch/single-instance-exit-code'
+import type { TopodBunFailure } from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { TOPOD_EXIT_CONFIGURATION } from '../../../../main/managed-server/topod-serve-update-runtime'
 import { sendRequest } from '../../connection/transport'
 import { tryReadMetadata } from '../../profile/metadata'

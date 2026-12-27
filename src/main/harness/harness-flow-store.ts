@@ -7,7 +7,7 @@ import type {
   HarnessFlowAuthor,
   HarnessFlowChange
 } from '../../shared/harness/harness-flow-version-types'
-import { asRecord } from '../../shared/workspace-setup/setup-script-import-parsers'
+import { asPlainRecord as asRecord } from '../../shared/validation/plain-record'
 import { writeSecureJsonFile } from '../../shared/secure-storage/secure-file'
 import { createHarnessSerialQueue } from './harness-serial-queue'
 import { deleteHarnessFlowVersions, getHarnessFlowVersion } from './harness-flow-version-store'

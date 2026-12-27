@@ -38,6 +38,8 @@ export type WslTopodConnectionDependencies = {
   getPairingOffer?: (environmentId: string) => PairingOffer | null | Promise<PairingOffer | null>
   /** The bridge port the host's record saved: rebinding it keeps the pairing across app restarts. */
   recordedLocalPort?: (environmentId: string) => number | null | Promise<number | null>
+  /** The registry id the host's record was paired under. */
+  recordedDistroId?: (environmentId: string) => Promise<string | null>
   deployAndLaunch?: (distro: string, options: WslTopodDeployOptions) => Promise<WslTopodLaunch>
   createTransport?: (target: WslTopodHostTarget) => TopodHostTransport
   listen?: (

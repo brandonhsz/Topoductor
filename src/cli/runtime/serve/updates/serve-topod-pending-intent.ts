@@ -1,14 +1,14 @@
 /** The server asks for a cutover by leaving an intent and exiting cleanly; anything else that ends it is a failed install the next server must report. */
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
-import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '../../../../shared/app-lifecycle/launch/single-instance-exit-code'
+import { SINGLE_INSTANCE_ALREADY_RUNNING_EXIT_CODE } from '#shared/app-lifecycle/launch/single-instance-exit-code'
 import {
   topodPendingActivationPath,
   topodUpdateNoticePath,
   parseTopodPendingActivationIntent,
   type TopodPendingActivationIntent,
   type TopodUpdateFailureNotice
-} from '../../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 
 export type ServeChildExit = {
   pid: number | null

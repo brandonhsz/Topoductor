@@ -7,6 +7,8 @@ import type { WslTopodConnection } from './wsl-topod-connection-types'
 import type { WslTopodConnectionManager } from './wsl-topod-connection'
 import type { WslTopodConnectionStatus } from './wsl-topod-connection-status'
 import type { WslLivenessEvidence, WslLivenessTrigger } from './wsl-topod-liveness-verdict'
+import { defaultWslTopodEnvironmentId } from './wsl-topod-environment-id'
+import { getManagedTopodCrashLoopBrake } from '../../managed-server/lifecycle/topod-managed-crash-loop'
 import { WslTopodReconnectBackoff } from './wsl-topod-reconnect-backoff'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslTopodWatch } from './wsl-topod-watch'
@@ -201,6 +203,11 @@ export function deferSupervisedUntilRunning(
     : (deps.deferUntilRunning(entry.distro, `wsl-topod-liveness:${entry.key}`, verify) ?? null)
 }
 
+/** A stopped distro ends every process in it, so its server's exit is no crash of that server. */
+export function forgetExitsWithDistro(entry: Supervised): void {
+  getManagedTopodCrashLoopBrake().forget(defaultWslTopodEnvironmentId(entry.distro))
+}
+
 /**
  * A confirmed stop: publish it once (holder and watch exit together), retire the listener, and
  * stay down, even with visible work, until the user or (with `verify`) a running distro.
@@ -213,6 +220,7 @@ export async function retireStoppedSupervised(
 ): Promise<void> {
   disarmSupervised(entry)
   entry.launchRefusal = null
+  forgetExitsWithDistro(entry)
   if (entry.state !== 'distro-stopped') {
     publish({ state: 'distro-stopped', terminals: 'exited', recovering: false })
   }

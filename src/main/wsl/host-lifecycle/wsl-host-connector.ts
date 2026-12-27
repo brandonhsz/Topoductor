@@ -24,6 +24,7 @@ import type {
   WslTopodConnectionDependencies
 } from '../topod/wsl-topod-connection-types'
 import { defaultWslTopodEnvironmentId, deployAndLaunchWslTopod } from '../topod/wsl-topod-deploy'
+import { followWslServerSelection } from '../topod/wsl-topod-bun-preparation'
 import { createWslTopodHostTransport } from '../topod/wsl-topod-host-transport'
 import type { WslTopodHostTarget } from '../topod/wsl-topod-host-target'
 import {
@@ -95,11 +96,22 @@ export function createWslHostConnector(options: {
         : null,
     recordedLocalPort: async (environmentId) =>
       (await findWslHostDeployment(options.userDataPath, environmentId))?.localPort ?? null,
+    recordedDistroId: async (environmentId) =>
+      (await findWslHostDeployment(options.userDataPath, environmentId))?.distroId ?? null,
     onChange: options.onChange,
-    deployAndLaunch: async (distro, deployOptions) =>
-      (await options.isKnownDistro(distro))
-        ? deployAndLaunchWslTopod(distro, deployOptions)
-        : Promise.reject(refuseUnknown(distro))
+    deployAndLaunch: async (distro, deployOptions) => {
+      if (!(await options.isKnownDistro(distro))) {
+        throw refuseUnknown(distro)
+      }
+      const launch = await deployAndLaunchWslTopod(distro, deployOptions)
+      if (launch.outcome === 'ready') {
+        const id = deployOptions.environmentId ?? defaultWslTopodEnvironmentId(distro)
+        followWslServerSelection(distro, id).catch((error: unknown) =>
+          console.warn(`[wsl] The Bun server for ${distro} was not prepared:`, error)
+        )
+      }
+      return launch
+    }
   })
   const liveness = createWslTopodLivenessSupervisor({
     manager,

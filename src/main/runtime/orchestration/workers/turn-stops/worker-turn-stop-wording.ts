@@ -12,6 +12,7 @@ const LAST_OUTPUT_MAX_CHARS = 2_000
 
 export const WORKER_STOP_SUBJECTS: Record<WorkerTurnStopReason, string> = {
   finished: 'Worker stopped without reporting',
+  interrupted: 'Worker turn interrupted without reporting',
   errored: 'Worker stopped on an error without reporting',
   'needs-input': 'Worker is waiting on a prompt',
   exited: 'Worker exited without reporting',
@@ -153,6 +154,9 @@ export function describeStop(stop: WorkerTurnStop, context: StopContext): string
     ].join('\n')
   }
   const { task, dispatchId } = context
+  if (stop.reason === 'interrupted') {
+    return `Worker ${stop.from}'s last turn was stopped before it finished, and Topo has not seen it continue. It has not sent worker_done for task ${task}. The Dispatch is still open and its chat is kept. Check the worker, then send it a message to continue or stop it.`
+  }
   if (stop.reason === 'background-wait') {
     return describeBackgroundWait(stop, context)
   }
@@ -256,12 +260,12 @@ function describeNextStep(
     const start = `orchestration worker-start --task ${taskId}${taskReady ? '' : ` --retry-of ${dispatchId}`}`
     if (stop.reason === 'never-ready') {
       return [
-        `Its Dispatch is closed as failed. A retry (your Topo CLI's \`${start}\`, with the same placement and agent) starts a new agent, which helps when this one launch hung. If its screen below shows a sign-in, trust or other prompt, or this machine is overloaded, the retry stops at the same place, so tell the user instead.`,
+        `Its Dispatch is closed as failed. If you already started this work again, do not start it again. A retry (your Topo CLI's \`${start}\`, with the same placement and agent) starts a new agent, which helps when this one launch hung. If its screen below shows a sign-in, trust or other prompt, or this machine is overloaded, the retry stops at the same place, so tell the user instead.`,
         `Its terminal is left open so you can look; close it with \`orchestration worker-release --dispatch ${dispatchId}\`.`
       ]
     }
     return [
-      `Its Dispatch is closed as failed. Start it again with your Topo CLI's \`${start}\` and the same placement and agent, or tell the user.`
+      `Its Dispatch is closed as failed. If you already started this work again, do not start it again. Otherwise start it with your Topo CLI's \`${start}\` and the same placement and agent, or tell the user.`
     ]
   }
   if (stop.restartsOnMail) {

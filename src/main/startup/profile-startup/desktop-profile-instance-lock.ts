@@ -9,7 +9,7 @@ import { TopodInstanceLockError } from '../../topod/instance-lock/topod-data-roo
 import {
   writeStartupDiagnosticLine,
   type StartupDiagnosticSink
-} from '../diagnostics/startup-diagnostics'
+} from '../../diagnostics/startup-diagnostics'
 
 export type DesktopProfileLockResult =
   | { state: 'acquired'; lock: TopodInstanceLock }

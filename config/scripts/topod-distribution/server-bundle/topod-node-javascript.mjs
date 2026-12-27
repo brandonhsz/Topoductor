@@ -4,6 +4,7 @@ import { build } from 'esbuild'
 import {
   buildTopodEntry,
   buildTopodCli,
+  buildTopodBoot,
   buildTopodLauncher,
   TOPOD_SERVER_BUILD_TARGET,
   TOPOD_BUNDLE_PLUGINS,
@@ -14,6 +15,7 @@ import {
 import {
   TOPOD_CLI_ENTRY_FILENAME,
   TOPOD_CLI_PACKAGE_FILENAME,
+  TOPOD_BOOT_FILENAME,
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
@@ -73,17 +75,13 @@ export async function buildTopodNodeJavaScript(outDir) {
     commit: resolveBuildSourceCommit()
   }
   writeFileSync(join(outDir, TOPOD_CLI_PACKAGE_FILENAME), `${JSON.stringify(cliPackage)}\n`)
-  const launcherResult = await buildTopodLauncher(join(outDir, TOPOD_LAUNCHER_FILENAME))
+  const bootResult = await buildTopodBoot(join(outDir, TOPOD_BOOT_FILENAME))
+  buildTopodLauncher(join(outDir, TOPOD_LAUNCHER_FILENAME))
 
   const output = Object.values(result.metafile.outputs).find(
     (o) => o.entryPoint === 'src/main/topod/main.ts'
   )
-  const metafiles = [
-    launcherResult.metafile,
-    result.metafile,
-    cliResult.metafile,
-    children.metafile
-  ]
+  const metafiles = [bootResult.metafile, result.metafile, cliResult.metafile, children.metafile]
   const electronImporters = collectImporters(
     metafiles,
     (specifier) => specifier === 'electron' || specifier.startsWith('electron/')

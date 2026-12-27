@@ -130,7 +130,7 @@ export function useSourceControlPanelModel() {
       remoteStatus: remoteStatusForActions,
       topoRebase: foundation.topoRebase,
       branchName,
-      pushTarget: activeWorktree?.pushTarget,
+      pushTarget: foundation.reviewPushTarget,
       statusHead: activeGitStatusHead,
       topoRebaseApplies
     }

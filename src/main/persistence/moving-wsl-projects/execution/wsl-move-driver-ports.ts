@@ -24,7 +24,7 @@ import type {
   TopodMigrationBlobDestination,
   TopodMigrationBlobSource
 } from '../../../managed-server/migration/transfers/topod-migration-blob-coordinator'
-import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/cutover/topod-migration-cutover-coordinator'
+import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/catalog/topod-migration-destination-catalog'
 import type { TopodMigrationSnapshotSource } from '../../../managed-server/migration/transfers/topod-migration-snapshot-coordinator'
 import type { WslMoveHostHolding } from '../manifest-scope/wsl-move-delta-plan'
 import type {
@@ -116,6 +116,12 @@ export type WslMoveDriverDeps = {
   ) => Promise<WslMoveWindowsGitVerdict>
   /** Reads workspaces on a Windows drive; absent off Windows, where no project has one. */
   driveWorkspaces?: WslMoveDriveWorkspacePorts
+  /** Which of these Linux paths the connected host's distro has. Reads only; throws when it can't tell. */
+  foldersPresent: (
+    environmentId: string,
+    distro: string,
+    paths: readonly string[]
+  ) => Promise<ReadonlySet<string>>
   /** A fresh running check: the verdict's share reads would boot a stopped distro. */
   isDistroRunning?: (distro: string) => Promise<boolean>
   /** Busy, working, automation and dispatch facts for the scope, from their owning stores. */

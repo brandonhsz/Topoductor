@@ -58,6 +58,7 @@ const ALWAYS_PREFIXES = [
   'src/main/sqlite/',
   'src/main/topod/',
   'src/main/runtime/',
+  'src/main/bun-runtime/',
   'src/main/claude/',
   'src/main/daemon/pty-subprocess/conpty-startup-input-reader.ts',
   'src/main/daemon/pty-subprocess/daemon-pty-physical-owner.ts',
@@ -94,7 +95,12 @@ export function discoverNodeServerTests(root = ROOT) {
 export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {}) {
   const [
     { build },
-    { externalNativeAddons, TOPOD_CHILD_ENTRY_POINTS, TOPOD_LAUNCHER_ENTRY_POINT },
+    {
+      externalNativeAddons,
+      TOPOD_BOOT_ENTRY_POINT,
+      TOPOD_CHILD_ENTRY_POINTS,
+      TOPOD_LAUNCHER_ENTRY_POINT
+    },
     { createWorkspaceSourceResolver }
   ] = await Promise.all([
     import('esbuild'),
@@ -120,6 +126,7 @@ export async function collectNodeServerInputs({ root = ROOT, entryPoints } = {})
   // trace the launcher, child workers, build scripts, and node-server test suites here.
   const entries = entryPoints ?? [
     TOPOD_LAUNCHER_ENTRY_POINT,
+    TOPOD_BOOT_ENTRY_POINT,
     ...Object.values(TOPOD_CHILD_ENTRY_POINTS),
     ...BUILD_SCRIPTS,
     ...discoverNodeServerTests(root)

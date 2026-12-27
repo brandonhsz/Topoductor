@@ -1,4 +1,4 @@
-import { resolveTopodBindHost } from '../../../shared/remote-runtime/topod-lifecycle/topod-bind-address'
+import { resolveTopodBindHost } from '#shared/remote-runtime/topod-lifecycle/topod-bind-address'
 import { getPresentStringFlag } from '../../arguments/flags'
 import { RuntimeClientError } from '../connection/types'
 

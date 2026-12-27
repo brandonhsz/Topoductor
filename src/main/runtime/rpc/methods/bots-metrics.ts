@@ -1,7 +1,7 @@
 // A bot's last week, for the strip at the top of its Home.
 import { botMetrics } from '../../../../shared/bots/bot-metrics'
 import { BotUsageRead } from '../../../../shared/rpc-contract/bots-params'
-import { readBotChats } from './bots-chats'
+import { readBotChats } from './bots/chats/chat-list'
 import { defineMethod, InvalidArgumentError } from '../core'
 
 export const BOT_METRICS_METHODS = [
@@ -9,6 +9,7 @@ export const BOT_METRICS_METHODS = [
     name: 'bots.metrics.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BotUsageRead,
     handler: async (params, { runtime }) => {
       runtime.bots.assertEnabled()

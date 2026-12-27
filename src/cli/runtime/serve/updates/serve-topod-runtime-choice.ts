@@ -2,8 +2,8 @@
 import {
   topodRuntimePairOf,
   topodSlotToRun
-} from '../../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   moveTopodRecordToNode,
   noteTopodBunFailure,

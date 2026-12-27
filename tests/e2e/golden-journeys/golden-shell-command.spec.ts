@@ -45,8 +45,13 @@ test('seeded project terminal runs a typed shell command @golden', async ({ topo
       .not.toBe('')
     const shell = shellBasename(foregroundProcess)
     if (shell === 'cmd') {
-      const pwshAvailable = await topoPage.evaluate(() => window.api.pwsh.isAvailable())
-      expect(pwshAvailable, 'cmd.exe must not replace an available PowerShell default').toBe(false)
+      const pwsh = await topoPage.evaluate(() =>
+        window.api.runtime.call({ method: 'host.pwsh.isAvailable' })
+      )
+      expect(pwsh, 'cmd.exe must not replace an available PowerShell default').toMatchObject({
+        ok: true,
+        result: false
+      })
     }
     const begin = 'TOPO_E2E_PATH_BEGIN'
     const end = 'TOPO_E2E_PATH_END'

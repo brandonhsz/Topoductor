@@ -1,5 +1,5 @@
 import type { PtySpawnOptions } from '../../../providers/pty/provider-contract'
-import type { PtySpawnIpcArgs } from '../ipc/spawn-types'
+import type { PtySpawnIpcArgs } from './spawn-types'
 
 /** The spawn request fields that shape a PTY's launch options. */
 export type PtySpawnLaunchArgs = Pick<

@@ -13,7 +13,7 @@ import {
   findBunLinuxServer,
   type PackedTopodSlot
 } from '../../topod/bun-linux-server/bun-linux-server-delivery'
-import { linuxServerSelection } from '../../runtime/linux-server-selection'
+import { linuxServerSelection } from '../../bun-runtime/linux-server-selection'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
 import { readTopodRuntimeFallbackState } from '../activation/topod-runtime-fallback-store'
 import type { TopodHostTarget } from '../install/topod-host-transport'

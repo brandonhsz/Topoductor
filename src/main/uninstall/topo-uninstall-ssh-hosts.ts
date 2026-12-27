@@ -1,8 +1,8 @@
 import { getTopodSshDeployment } from '../../shared/remote-runtime/host-catalog/runtime-environments'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { TopoUninstallHostEntry } from '../../shared/uninstall/topo-uninstall-types'
-import { callRuntimeEnvironment } from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
-import { getRuntimeEnvironmentStatus } from '../ipc/runtime-environments/status/runtime-environment-status-probe'
+import { callRuntimeEnvironment } from '../runtime/environments/requests/runtime-environment-transport-routing'
+import { getRuntimeEnvironmentStatus } from '../runtime/environments/status/runtime-environment-status-probe'
 import { translateMain } from '../i18n/main-i18n'
 
 const STATUS_PROBE_TIMEOUT_MS = 4_000

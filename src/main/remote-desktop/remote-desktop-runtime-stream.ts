@@ -2,7 +2,7 @@ import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import {
   callRuntimeEnvironment,
   subscribeRuntimeEnvironment
-} from '../ipc/runtime-environments/requests/runtime-environment-transport-routing'
+} from '../runtime/environments/requests/runtime-environment-transport-routing'
 import type {
   RemoteDesktopRuntimeEvent,
   RemoteDesktopRuntimeStream

@@ -34,8 +34,8 @@ import { knownSshHostPlatform } from '../../ssh/remote-host/ssh-host-platform-me
 import { knownTopodTunnelTransport } from '../../managed-server/lifecycle/topod-tunnel-transport-memo'
 import { getSshTargetRegistryStore } from '../../ssh/targets/ssh-target-registry'
 import { releaseUnreachableTopodSetup } from '../../managed-server/migration/cutover/topod-unreachable-setup-release'
-import { broadcastSshState } from './ssh-renderer-broadcast'
-import { connectInFlight } from './ssh-connect-attempt-registry'
+import { broadcastSshState } from '../../ssh/application/ssh-renderer-broadcast'
+import { connectInFlight } from '../../ssh/connection/ssh-connect-attempt-registry'
 import { startLegacyRelayBridge } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-loaded'
 import { isBridgeableLease } from '../../ssh/legacy-relay/bridge/legacy-relay-bridge-leases'
 

@@ -122,6 +122,18 @@ That means:
 - creating a workspace on a remote host does not pull other connected desktops to it;
 - projects you delete on the server disappear from every paired client's sidebar (no permanent ghost rows).
 
+### Run a bot on the server
+
+A paired server can host a bot. The bot's folder, memory and agent stay on the server, so it keeps working while your laptop sleeps.
+
+1. In the sidebar's **Bots** section, select **+**, then **New bot**.
+1. Under **Host**, pick the server. Under **Agent**, pick an agent that is signed in there.
+1. Name the bot and select **Create**.
+
+If the server is listed as unavailable, select **Reconnect** when Topo can't reach it, or **Update** when its Topo is too old to run bots.
+
+An SSH host can host a bot too, once Topo has set up its [managed server](/docs/ssh#managed-topo-server) there. Until then the host shows **Needs Topo server** and can't be picked.
+
 ## Temporary web sessions from Topo Cloud
 
 Use a temporary web session to work on a host from any browser, without Tailscale, and shut it down when you finish.

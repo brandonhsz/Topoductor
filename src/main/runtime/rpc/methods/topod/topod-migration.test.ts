@@ -53,7 +53,9 @@ function context(
 ): RpcContext {
   return {
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the migration methods call only the runtime members stubbed here.
-    runtime: { topodMigration: { stageCatalog } } as unknown as TopoRuntimeService,
+    runtime: {
+      parts: { hostMoves: { topodMigration: { stageCatalog } } }
+    } as unknown as TopoRuntimeService,
     clientKind: 'runtime',
     pairedDeviceId: 'paired-desktop',
     ...overrides

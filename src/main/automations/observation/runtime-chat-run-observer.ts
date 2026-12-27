@@ -109,11 +109,11 @@ export async function observeChatPromptReply(
         do {
           dirty = false
           const current = () => !settled && !dirty
-          const snapshot = await host.automationRun(sessionId, messageId, [submissionId])
+          const snapshot = await host.reads.automationRun(sessionId, messageId, [submissionId])
           if (!current()) {
             continue
           }
-          const queued = await host.queuedSendAnswer(sessionId, messageId)
+          const queued = await host.reads.queuedSendAnswer(sessionId, messageId)
           if (!current()) {
             continue
           }

@@ -7,7 +7,7 @@ import {
   SKILL_UPLOAD_CHUNK_MAX_BYTES,
   SkillUploadBeginResultSchema
 } from '../../../shared/skills/sharing/skill-upload-session-contract'
-import { callRuntimeEnvironment } from '../../ipc/runtime-environments/requests/runtime-environment-transport-routing'
+import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import { downloadSkillPackageGrant } from '../package-download/skill-package-download'
 import { skillPackageDownloadOrigins } from '../package-download/skill-package-download-origins'
 import { startSkillPhaseOperation } from '../observability/skill-operation-observability'

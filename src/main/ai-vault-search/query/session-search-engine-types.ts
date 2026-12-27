@@ -66,6 +66,7 @@ export type SessionSearchHit = {
   cwd: string | null
   branch: string | null
   updatedAt: string | null
+  subagentSource?: 'codex' | 'topo'
   messageCount: number
   resumeCommand: string
   score: number

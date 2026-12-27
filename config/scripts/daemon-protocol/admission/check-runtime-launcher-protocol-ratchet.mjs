@@ -14,7 +14,8 @@ import {
 export const RUNTIME_LAUNCHER_PATHS = [
   // topod handoff to its bundled runtime, and the pinned runtimes it can hand off to.
   'src/main/topod/runtime-launch/topod-bundled-runtime.ts',
-  'src/main/topod/launcher.ts',
+  'src/main/topod/launcher.cjs',
+  'src/main/topod/boot.ts',
   'config/scripts/topod-distribution/server-bundle/topod-entry-build.mjs',
   'config/scripts/topod-distribution/server-bundle/topod-node-javascript.mjs',
   'src/shared/node-runtime/node-runtime-pin.ts',

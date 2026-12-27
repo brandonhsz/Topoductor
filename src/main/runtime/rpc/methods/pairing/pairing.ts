@@ -159,6 +159,7 @@ export const PAIRING_METHODS = [
     name: DECLARE_TOPO_ACCOUNT_METHOD,
     permission: 'device-self',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
     params: DeclareTopoAccountParamsSchema,
     handler: (params, ctx) => {
       ctx.deviceSelf?.declareTopoAccount(params.account, params.clientInstanceId)
@@ -196,6 +197,7 @@ export const PAIRING_METHODS = [
     // Paired desktops lack pairing-admin; they learn only other desktops' names, never credentials.
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodPeerDesktopsParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.peerDesktops) {
@@ -208,6 +210,7 @@ export const PAIRING_METHODS = [
     name: TOPOD_DECLARE_CLIENT_METHOD,
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: TopodDeclareClientParamsSchema,
     handler: (params, ctx) => {
       if (!ctx.peerDesktops) {

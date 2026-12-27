@@ -10,7 +10,7 @@ import {
 } from './topod-managed-loaded-state'
 import { TopodManagedTunnelManager } from './topod-managed-tunnel-manager'
 import { buildOnBindableLocalPort } from './topod-managed-tunnel-local-port'
-import { getRemoteRuntimeSharedControlAnsweredAt } from '../../ipc/runtime-environments/connections/runtime-environment-shared-control-answers'
+import { getRemoteRuntimeSharedControlAnsweredAt } from '../../runtime/environments/connections/runtime-environment-shared-control-answers'
 import {
   getSshConnectionManager,
   getSshTargetRegistryStore

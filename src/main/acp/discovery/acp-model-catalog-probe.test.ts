@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { acpLaunchSpecFor } from '../launch/acp-launch-registry'
+import { acpLaunchSpecFor } from '../../agent-acp/acp-launch-registry'
 import type { AcpLaunchSpec } from '../launch/acp-launch-contract'
 import { createAcpModelCatalogProbe } from './acp-model-catalog-probe'
 import { AcpSessionRuntime } from '../protocol/acp-session-runtime'

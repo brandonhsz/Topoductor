@@ -3,7 +3,7 @@ import { botGroupRoomMembers, type BotGroup } from '../../../shared/bots/groups/
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { pendingBotWorkResume } from '../../runtime/construction/bot-work-allowed'
-import { isHostShuttingDown } from '../../startup/quit/host-shutdown-state'
+import { isHostShuttingDown } from '../../host/host-shutdown-state'
 import {
   heldGroupMail,
   holdUnverifiedGroupMail,
