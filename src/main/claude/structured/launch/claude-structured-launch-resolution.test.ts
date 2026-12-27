@@ -12,6 +12,7 @@ import { installClaudeProfileRouter } from '../../../claude-accounts/profiles/ro
 import { ClaudeProfileRouter } from '../../../claude-accounts/profiles/routing/claude-profile-router'
 import { encodeClaudeProjectPaths } from '../../../ai-vault/scanners/claude/claude-project-dir-encoding'
 import { resolveClaudeLaunchPartFixture } from './claude-structured-launch-part.test-fixture'
+import { claudeSessionIdForTopoSession } from '../lifecycle/claude-structured-session-id'
 
 vi.mock('node:fs/promises', async (importOriginal) => {
   const actual = await importOriginal<typeof FsPromises>()
@@ -32,7 +33,7 @@ it('resumes the transcript a chat wrote before its first turn committed a handle
   roots.push(root)
   const accountHome = join(root, 'claude-home')
   const repo = join(root, 'repo')
-  const providerSessionId = '5cb2acdc-b8f7-42d0-a39f-296b59100b52'
+  const providerSessionId = claudeSessionIdForTopoSession('sess-first-turn-crash')
   const link = join(root, 'repo-link')
   mkdirSync(repo)
   symlinkSync(repo, link, 'junction')
