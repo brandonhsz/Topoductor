@@ -36,14 +36,6 @@ function parseWebPushDevice(token: string): WebPushDevice | null {
   }
 }
 
-function receiptRecipient(id: string, device: PushDeviceRegistration): string {
-  const environment =
-    device.platform === 'ios' ? (device.apnsEnvironment ?? 'production') : undefined
-  return createHash('sha256')
-    .update(JSON.stringify([id, device.platform, environment, device.token]))
-    .digest('hex')
-}
-
 // Retires the registration when the provider says the token is gone.
 export class PushDispatcher {
   constructor(private readonly options: PushDispatcherOptions) {}
