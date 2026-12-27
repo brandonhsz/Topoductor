@@ -26,6 +26,7 @@ export const BRAIN_SYNC_METHODS = [
     name: 'brain.sync.pull',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainSyncPullParams,
     handler: (params, { runtime, caller }): Promise<BrainSyncBatch> => {
       requireOwnerTopo(caller)
@@ -36,6 +37,7 @@ export const BRAIN_SYNC_METHODS = [
     name: 'brain.sync.push',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainSyncPushParams,
     handler: (params, { runtime, caller }): Promise<BrainIngestResult> => {
       requireOwnerTopo(caller)
@@ -46,6 +48,7 @@ export const BRAIN_SYNC_METHODS = [
     name: 'brain.restore',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: BrainPageActionParams,
     handler: (params, { runtime }): Promise<BrainPage> =>
       runtime.brain().restore(params.pageId, 'person')
@@ -54,6 +57,7 @@ export const BRAIN_SYNC_METHODS = [
     name: 'brain.searchMisses',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'execution-host', teammate: 'refused' },
     params: BrainSearchMissesParams,
     handler: (params, { runtime }): Promise<BrainSearchMiss[]> =>
       runtime.brain().searchMisses(params.limit)

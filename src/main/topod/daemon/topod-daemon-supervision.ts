@@ -35,7 +35,13 @@ export async function startTopodDaemon(
     await initDaemonPtyProvider(undefined, policy).catch((error: unknown) => {
       // Retry a cold-start miss once: managed activation refuses daemonless candidates.
       console.warn(`[topod] The terminal daemon did not start (${errorMessage(error)}); retrying`)
-      return initDaemonPtyProvider(undefined, policy)
+      return initDaemonPtyProvider(undefined, {
+        ...policy,
+        onOnlyOlderDaemonsAdopted: supervised
+          ? undefined
+          : (cause) =>
+              console.error(`[topod] The terminal daemon did not start: ${errorMessage(cause)}`)
+      })
     })
   } catch (error) {
     const reason = errorMessage(error)

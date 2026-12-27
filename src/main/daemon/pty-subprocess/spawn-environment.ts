@@ -240,6 +240,8 @@ export function finalizeDaemonPtyEnvironment(
     if (
       upper === 'TOPO_AGENT_HOOK_NODE' ||
       upper === 'TOPO_TERMINAL_HOST_BIN' ||
+      upper === 'TOPO_APPIMAGE_GENERATION_ROOT' ||
+      upper === 'TOPO_APPIMAGE_APP_VERSION' ||
       upper === 'TOPO_APP_RESOURCES_PATH'
     ) {
       delete env[key]

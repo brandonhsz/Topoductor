@@ -29,11 +29,7 @@ export function normalizeTopodMigrationStagedCatalogs(
       // Invalid staging cannot prove fencing; drop it fail-closed.
     }
   }
-  // Keep the migration journal runnable in the documented Node 18 rollback slot.
-  return staged.reduceRight<TopodMigrationStagedCatalog[]>((reversed, entry) => {
-    reversed.push(entry)
-    return reversed
-  }, [])
+  return staged.toReversed()
 }
 
 function parseStagedCatalog(value: unknown): TopodMigrationStagedCatalog {

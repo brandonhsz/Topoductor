@@ -74,6 +74,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.overview',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudAccountsOverviewParams,
     handler: (_params, { runtime }): Promise<CloudAccountsOverview> =>
       getCloudAccountService().overview(localRepos(runtime))
@@ -82,6 +83,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.profile.save',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudProfileSaveParams,
     handler: (params): Promise<CloudProfile> => getCloudAccountService().saveProfile(params)
   }),
@@ -89,6 +91,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.profile.remove',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudIdParams,
     handler: async (params): Promise<{ removed: string }> => {
       await getCloudAccountService().removeProfile(params.id)
@@ -99,6 +102,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.token.inspect',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudTokenInspectParams,
     handler: (params): Promise<CloudTokenInspection> =>
       getCloudAccountService().inspect(params.provider, params.token)
@@ -107,6 +111,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.account.add',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudAccountAddParams,
     handler: (params): Promise<CloudAccount> => getCloudAccountService().addAccount(params)
   }),
@@ -114,6 +119,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.account.remove',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudIdParams,
     handler: async (params): Promise<{ removed: string }> => {
       await getCloudAccountService().removeAccount(params.id)
@@ -124,6 +130,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.account.test',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudIdParams,
     handler: (params): Promise<CloudAccount> => getCloudAccountService().testAccount(params.id)
   }),
@@ -131,6 +138,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.rule.save',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudRuleSaveParams,
     handler: (params): Promise<CloudRule> => getCloudAccountService().saveRule(params)
   }),
@@ -138,6 +146,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.rule.remove',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudIdParams,
     handler: async (params): Promise<{ removed: string }> => {
       await getCloudAccountService().removeRule(params.id)
@@ -148,6 +157,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.project.get',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudProjectParams,
     handler: async (params, { runtime }): Promise<CloudProjectView> =>
       getCloudAccountService().projectView(await targetRepo(runtime, params))
@@ -156,6 +166,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.project.pin',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudProjectPinParams,
     handler: async (params, { runtime }): Promise<CloudProjectView> => {
       const repo = await targetRepo(runtime, params)
@@ -168,6 +179,7 @@ export const CLOUD_ACCOUNT_METHODS = [
     name: 'cloudAccounts.project.provider',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CloudProjectProviderParams,
     handler: async (params, { runtime }): Promise<CloudProjectView> => {
       const repo = await targetRepo(runtime, params)

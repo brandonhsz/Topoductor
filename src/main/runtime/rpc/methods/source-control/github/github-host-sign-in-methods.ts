@@ -35,6 +35,7 @@ export const GITHUB_HOST_SIGN_IN_METHODS = [
     name: 'github.hostSignInStart',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: GitHubHostSignInStartParams,
     handler: async (_params, ctx) =>
       githubSignInFlows(ctx.runtime).start(signInOwner(ctx), 'github')
@@ -43,6 +44,7 @@ export const GITHUB_HOST_SIGN_IN_METHODS = [
     name: 'github.hostSignInWait',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HostAccountSignInWaitParams,
     handler: async ({ flowId, afterRevision }, ctx) =>
       githubSignInFlows(ctx.runtime).wait(signInOwner(ctx), flowId, afterRevision, ctx.signal)
@@ -51,6 +53,7 @@ export const GITHUB_HOST_SIGN_IN_METHODS = [
     name: 'github.hostSignInCancel',
     permission: 'accounts-admin',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: HostAccountSignInFlowParams,
     handler: async ({ flowId }, ctx) =>
       githubSignInFlows(ctx.runtime).cancel(signInOwner(ctx), flowId)

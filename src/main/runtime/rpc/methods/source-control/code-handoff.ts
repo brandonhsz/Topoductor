@@ -19,6 +19,7 @@ export const CODE_HANDOFF_RPC_METHODS = [
     name: CODE_HANDOFF_METHODS.begin,
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CodeHandoffBegin,
     handler: async ({ repo: selector, candidates }, { runtime }) => {
       const repo = await runtime.showRepo(selector)
@@ -38,6 +39,7 @@ export const CODE_HANDOFF_RPC_METHODS = [
     name: CODE_HANDOFF_METHODS.chunk,
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CodeHandoffChunk,
     handler: async ({ uploadId, offset, contentBase64 }) =>
       receiveCodeChunk(uploadId, offset, contentBase64)
@@ -46,6 +48,7 @@ export const CODE_HANDOFF_RPC_METHODS = [
     name: CODE_HANDOFF_METHODS.commit,
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: CodeHandoffCommit,
     handler: async ({ uploadId, commit, label }) => commitReceivedCode(uploadId, commit, label)
   })

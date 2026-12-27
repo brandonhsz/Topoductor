@@ -51,6 +51,7 @@ export function createRemoteDesktopStreamMethods(
       name: 'remoteDesktop.stream',
       permission: 'desktop-control',
       share: 'not-shared',
+      callers: { phone: 'execution-host', teammate: 'refused' },
       params: RemoteDesktopStreamParams,
       handler: async (params, { runtime, connectionId, signal }, emit) => {
         const send = (event: RemoteDesktopStreamEvent): void => emit(event)
@@ -144,6 +145,7 @@ export function createRemoteDesktopStreamMethods(
       name: 'remoteDesktop.write',
       permission: 'desktop-control',
       share: 'not-shared',
+      callers: { phone: 'execution-host', teammate: 'refused' },
       params: RemoteDesktopWriteParams,
       handler: async (params, { connectionId }) => {
         const session = sessions.get(params.subscriptionId)
@@ -159,6 +161,7 @@ export function createRemoteDesktopStreamMethods(
       name: 'remoteDesktop.view',
       permission: 'desktop-control',
       share: 'not-shared',
+      callers: { phone: 'execution-host', teammate: 'refused' },
       params: RemoteDesktopViewParams,
       handler: async (params, { connectionId }) => {
         const session = sessions.get(params.subscriptionId)
@@ -185,6 +188,7 @@ export function createRemoteDesktopStreamMethods(
       name: 'remoteDesktop.close',
       permission: 'desktop-control',
       share: 'not-shared',
+      callers: { phone: 'execution-host', teammate: 'refused' },
       params: RemoteDesktopCloseParams,
       handler: async (params, { runtime, connectionId }) => ({
         closed: runtime.cleanupSubscriptionIfOwnedByConnection(params.subscriptionId, connectionId)

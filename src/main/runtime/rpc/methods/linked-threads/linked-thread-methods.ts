@@ -19,6 +19,7 @@ export const LINKED_THREAD_METHODS = [
     name: 'linkedThread.subscribe',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkedThreadSubscribeParams,
     handler: async (params, ctx, emit) => {
       assertLinkedThreadRelayable('stream', params.method)
@@ -48,6 +49,7 @@ export const LINKED_THREAD_METHODS = [
     name: 'linkedThread.read',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkedThreadReadParams,
     handler: async (params, ctx) => {
       assertLinkedThreadRelayable('read', params.method)
@@ -65,6 +67,7 @@ export const LINKED_THREAD_METHODS = [
     name: 'linkedThread.list',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }): { workers: LinkedThreadWorker[] } => {
       const db = runtime.getOrchestrationDb()
@@ -87,6 +90,7 @@ export const LINKED_THREAD_METHODS = [
     name: 'linkedThread.terminalChat',
     permission: 'workspace',
     share: 'not-shared',
+    callers: { phone: 'refused', teammate: 'refused' },
     params: LinkedThreadTerminalChatParams,
     handler: async (params, { runtime }) => {
       const terminal = await runtime.showTerminal(params.terminalHandle)
