@@ -20,6 +20,15 @@ describe('buildHostHeaderMenuModel remote desktop', () => {
     ).toContain('remote-desktop')
   })
 
+  it.each(['disconnected', 'blocked'] as const)(
+    'keeps remote desktop for a server whose Topo is %s',
+    (health) => {
+      expect(
+        buildHostHeaderMenuModel({ kind: 'runtime', health, remoteDesktopSupported: true }).actions
+      ).toContain('remote-desktop')
+    }
+  )
+
   it('hides remote desktop when the host cannot carry it', () => {
     const hidden = [
       {

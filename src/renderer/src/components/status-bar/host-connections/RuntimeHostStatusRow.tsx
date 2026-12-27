@@ -154,7 +154,7 @@ export function RuntimeHostStatusRow({
   onConnect,
   onDisconnect,
   onRecover,
-  onOpenRemoteDesktop
+  onOpenRemoteDesktop: openDesktop
 }: {
   label: string
   state: RuntimeHostConnectionState
@@ -165,7 +165,7 @@ export function RuntimeHostStatusRow({
   onConnect?: () => Promise<void>
   onDisconnect?: () => Promise<void>
   onRecover?: () => void
-  /** Offers the host's screen; omitted while the host refuses this client. */
+  /** Offers the host's screen in every state: its VNC server answers without Topo. */
   onOpenRemoteDesktop?: () => void
 }): React.JSX.Element {
   const t = useTranslate()
@@ -186,7 +186,6 @@ export function RuntimeHostStatusRow({
   const transportAction = isConnectedRuntimeHostState(state) ? onDisconnect : onConnect
   const action = repairs ? onRecover : transportAction
   const hasSubmenu = Boolean(detail || blocked)
-  const openDesktop = blocked ? undefined : onOpenRemoteDesktop
 
   const handleAction = useCallback(async () => {
     if (repairs) {
