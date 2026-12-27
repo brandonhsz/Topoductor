@@ -25632,7 +25632,13 @@
           "removeLabel": "Quitar el proveedor compatible con OpenAI",
           "setUp": "Configurar"
         },
-        "localOnlyNotice": "Dicta en cualquier panel de este equipo. {{host}} conserva sus propios ajustes."
+        "localOnlyNotice": "Dicta en cualquier panel de este equipo. {{host}} conserva sus propios ajustes.",
+        "systemWide": {
+          "shortcutTaken": "Otra app está usando este atajo. Elige uno diferente.",
+          "noShortcut": "Elige un atajo que incluya Ctrl, Alt o Cmd.",
+          "label": "Dictar en cualquier app",
+          "description": "Escribe lo que dices donde esté tu cursor, mientras Topo esté abierto."
+        }
       },
       "advanced": {
         "localOnlyNotice": "Los ajustes de compatibilidad solo se aplican a este equipo. {{host}} conserva sus propios ajustes."
@@ -26637,6 +26643,14 @@
       "DictationIndicator": {
         "cleaningUp": "Corrigiendo…",
         "skipCleanup": "Omitir la corrección"
+      },
+      "systemWide": {
+        "copied": "Copiado al portapapeles. Pégalo donde lo quieras.",
+        "permission": "Permite que Topo controle el teclado en los ajustes del sistema y vuelve a intentarlo.",
+        "unsupported": "Este escritorio no permite que Topo escriba en otras apps.",
+        "failed": "Topo no pudo empezar a dictar aquí.",
+        "notStarted": "El dictado no empezó. Abre Topo para ver por qué.",
+        "retryInTopo": "No se transcribió. Abre Topo para reintentar."
       }
     },
     "crash": {
@@ -30695,7 +30709,8 @@
       "botItemNext": "Elemento siguiente",
       "pageSearch": "Buscar en esta página",
       "editorNavigateBack": "Navegar hacia atrás",
-      "editorNavigateForward": "Navegar hacia adelante"
+      "editorNavigateForward": "Navegar hacia adelante",
+      "voiceDictationAnywhere": "Dictar en cualquier app"
     },
     "group": {
       "global": "Global",

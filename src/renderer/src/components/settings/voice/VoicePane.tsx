@@ -20,6 +20,7 @@ import type { SourceControlAiSettingsPatch } from '../../../../../shared/source-
 import { VoiceInputSettings } from './VoiceInputSettings'
 import { isSpeechModelDownloading } from './voice-speech-model-rows'
 import { VoiceDictationSettings } from './VoiceDictationSettings'
+import { VoiceSystemWideSettings } from './VoiceSystemWideSettings'
 import { startSpeechModelDownload } from './speech-model-download'
 import { VoiceModelUnloadSetting } from './VoiceModelUnloadSetting'
 import { VoiceSpeechModelSection } from './VoiceSpeechModelSection'
@@ -298,6 +299,11 @@ export function VoicePane({
         permissionStatus={permission.statusRegion}
         permissionPending={permissionPending}
         onToggleVoiceDictation={() => void toggleVoiceDictation()}
+        onUpdateVoiceSettings={updateVoiceSettings}
+      />
+
+      <VoiceSystemWideSettings
+        voiceSettings={voiceSettings}
         onUpdateVoiceSettings={updateVoiceSettings}
       />
 

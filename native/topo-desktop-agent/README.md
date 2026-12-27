@@ -26,6 +26,26 @@ On macOS, Topo needs **Screen Recording** and **Accessibility** permission.
 - The agent exits when its stdin closes, or after 30 s if no client connects.
 - Failures print `{"type":"error","message":"..."}` and exit non-zero.
 
+## Typing dictated text (`type`)
+
+`topo-desktop-agent type` types into whichever app has the keyboard focus, for Topo's system-wide dictation. It reads one JSON request per line, answers each with one line, and exits when its stdin closes:
+
+| Request                              | Reply                                                    |
+| ------------------------------------ | -------------------------------------------------------- |
+| `{"op":"begin","restoreToken":null}` | `{"type":"began","restoreToken":null}`, or `refused`     |
+| `{"op":"type","text":"hola"}`        | `{"type":"typed"}`, or `{"type":"refused","reason":"…"}` |
+
+- `begin` remembers the focused window. Once another one has focus, `type` answers `focus-changed`.
+- Line breaks and tabs are typed as spaces, so dictation can never submit a message or run a command.
+- Other reasons: `elevated` (a Windows app running as administrator), `permission`, `unsupported` and `failed`.
+
+| Platform      | How it types                                                                                           |
+| ------------- | ------------------------------------------------------------------------------------------------------ |
+| Windows       | `SendInput` Unicode events                                                                             |
+| macOS         | `CGEvent` Unicode strings; needs **Accessibility**                                                     |
+| Linux X11     | XTEST; characters the layout lacks borrow an unused keycode                                            |
+| Linux Wayland | The RemoteDesktop portal (GNOME, KDE), else `wtype` if installed. It can't see which window has focus. |
+
 ## Windows lock screen and UAC (`mode: "system"`)
 
 A normal process cannot see or drive the Winlogon (lock screen) and UAC secure desktops. The optional **Topo Desktop Agent** service makes that possible:

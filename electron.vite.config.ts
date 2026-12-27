@@ -304,6 +304,7 @@ export const electronViteConfig: UserConfig = {
         onwarn: ignoreIneffectiveDynamicImport,
         output: { charset: 'ascii' },
         input: {
+          'dictation-overlay': resolve('src/renderer/dictation-overlay.html'),
           index: resolve('src/renderer/index.html'),
           'pet-window': resolve('src/renderer/pet-window.html'),
           popout: resolve('src/renderer/popout.html'),

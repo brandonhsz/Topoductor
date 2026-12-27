@@ -65,6 +65,7 @@ import { avatarGenerationApi } from './api/avatar-generation-bridge'
 import { skillsApi } from './api/skills/skills-bridge'
 import { petApi } from './api/pets/pet-bridge'
 import { petWindowApi } from './api/pets/pet-window-bridge'
+import { systemDictationApi } from './api/speech/system-dictation-bridge'
 import { appIconApi } from './api/window-ui/app-icon-bridge'
 import { browserPasswordsApi } from './api/browser/browser-passwords-bridge'
 import { browserApi } from './api/browser/browser-bridge'
@@ -196,6 +197,7 @@ const api = {
   skills: skillsApi,
   pet: petApi,
   petWindow: petWindowApi,
+  systemDictation: systemDictationApi,
   appIcon: appIconApi,
   browser: browserApi,
   browserPasswords: browserPasswordsApi,

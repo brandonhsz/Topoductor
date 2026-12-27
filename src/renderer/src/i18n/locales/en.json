@@ -27075,7 +27075,13 @@
           "correctionWordDescription": "Say it to take back what you just said: “at four, {{word}}, at five”.",
           "correctionWordOff": "None"
         },
-        "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings."
+        "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings.",
+        "systemWide": {
+          "shortcutTaken": "Another app is using this shortcut. Choose a different one.",
+          "noShortcut": "Choose a shortcut that includes Ctrl, Alt or Cmd.",
+          "label": "Dictate in any app",
+          "description": "Types what you say wherever your cursor is, while Topo is running."
+        }
       },
       "advanced": {
         "localOnlyNotice": "Compatibility settings apply to this computer only. {{host}} keeps its own settings."
@@ -27926,6 +27932,14 @@
       "DictationIndicator": {
         "cleaningUp": "Cleaning up…",
         "skipCleanup": "Skip cleanup"
+      },
+      "systemWide": {
+        "copied": "Copied to the clipboard. Paste it where you want it.",
+        "permission": "Allow Topo to control the keyboard in your system settings, then try again.",
+        "unsupported": "This desktop doesn't let Topo type into other apps.",
+        "failed": "Topo couldn't start dictating here.",
+        "notStarted": "Dictation didn't start. Open Topo to see why.",
+        "retryInTopo": "Not transcribed. Open Topo to retry."
       }
     },
     "link": {
@@ -31351,7 +31365,8 @@
       "pageSearch": "Search this page",
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
-      "editorGoToSymbolInWorkspace": "Go to symbol in workspace"
+      "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "voiceDictationAnywhere": "Dictate in any app"
     },
     "group": {
       "global": "Global",

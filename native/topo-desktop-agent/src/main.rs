@@ -4,6 +4,7 @@ mod desktop;
 mod rfb;
 #[cfg(windows)]
 mod service;
+mod typing;
 
 use desktop::{DesktopHandle, FitBox, SasTrigger};
 use std::io::{BufRead, Write};
@@ -22,6 +23,7 @@ fn main() -> ExitCode {
     let result = match command {
         "open" => open(args.iter().any(|a| a == "--no-service")),
         "serve" => serve_from_args(&args),
+        "type" => typing::serve(),
         "version" => {
             println!("{}", env!("CARGO_PKG_VERSION"));
             Ok(())

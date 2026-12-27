@@ -121,6 +121,8 @@ export type VoiceSettings = {
   dictationLanguage: string
   dictationMode: DictationMode
   dictationHoldToRecord: boolean
+  /** A global shortcut dictates into whichever app has focus. Absent = off. */
+  systemWide?: boolean
   /** Drops "um", "uh" and their equivalents in the dictation language before text is inserted. */
   removeFillerWords: boolean
   terminalConfirmBeforeInsert: boolean

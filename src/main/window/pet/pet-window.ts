@@ -1,22 +1,18 @@
-import { join } from 'node:path'
 import {
-  app,
-  BaseWindow,
   screen,
-  WebContentsView,
+  type BaseWindow,
   type Point,
   type Rectangle,
   type Size,
-  type WebContents
+  type WebContents,
+  type WebContentsView
 } from 'electron'
 import {
   PET_WINDOW_BOB_PX,
   type PetWindowPresentation
 } from '../../../shared/pets/pet-window-types'
-import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
 import { isWindowlessLaunch } from '../activation/foreground-activation-policy'
-import { desktopRendererHtmlPath } from '../desktop-bundle-paths'
-import { installPrivilegedWindowNavigationPolicy } from '../security/privileged-window-navigation'
+import { createFloatingPanelWindow, loadFloatingPanelPage } from '../floating-panel-window'
 import {
   defaultPetWindowAnchor,
   petWindowAnchorOf,
@@ -137,58 +133,15 @@ export class PetWindow {
   }
 
   private create(): void {
-    const mac = process.platform === 'darwin'
-    const window = new BaseWindow({
+    const { window, view } = createFloatingPanelWindow({
       title: 'Topo Pet',
-      width: 1,
-      height: 1,
-      show: false,
-      frame: false,
-      transparent: true,
-      backgroundColor: '#00000000',
-      hasShadow: false,
-      resizable: false,
-      minimizable: false,
-      maximizable: false,
-      fullscreenable: false,
-      skipTaskbar: true,
-      // Petting it never takes the keyboard. On X11 this also exempts it from the window manager.
-      focusable: false,
-      acceptFirstMouse: true,
-      alwaysOnTop: true,
-      // A non-activating panel is the only macOS window that may float over fullscreen apps.
-      ...(mac ? { type: 'panel', hiddenInMissionControl: true } : {})
+      preload: 'pet-window-preload.js',
+      partition: 'topo-pet-window'
     })
-    window.setAlwaysOnTop(true, 'floating')
-    if (mac) {
-      // Why skipTransformProcessType: the default turns Topo into a Dock-less accessory app.
-      window.setVisibleOnAllWorkspaces(true, {
-        visibleOnFullScreen: true,
-        skipTransformProcessType: true
-      })
-    } else if (process.platform === 'linux') {
-      window.setVisibleOnAllWorkspaces(true)
-    }
-    const view = new WebContentsView({
-      webPreferences: {
-        preload: join(resolveMainBundleDir(__dirname), 'pet-window-preload.js'),
-        partition: 'topo-pet-window',
-        sandbox: true,
-        contextIsolation: true,
-        nodeIntegration: false
-      }
-    })
-    view.setBackgroundColor('#00000000')
-    window.contentView.addChildView(view)
     const contents = view.webContents
     const open: OpenPetWindow = { window, view, sprite: null, dragged: false }
     this.open = open
 
-    installPrivilegedWindowNavigationPolicy(contents)
-    contents.session.setPermissionRequestHandler((_contents, _permission, callback) =>
-      callback(false)
-    )
-    contents.session.setPermissionCheckHandler(() => false)
     contents.on('render-process-gone', () => this.recover(open))
 
     screen.on('display-added', this.place)
@@ -208,11 +161,7 @@ export class PetWindow {
       }
     })
 
-    const loading =
-      !app.isPackaged && process.env.ELECTRON_RENDERER_URL
-        ? contents.loadURL(`${process.env.ELECTRON_RENDERER_URL}/pet-window.html`)
-        : contents.loadFile(desktopRendererHtmlPath('pet-window.html'))
-    loading.catch((error: unknown) => {
+    loadFloatingPanelPage(contents, 'pet-window.html').catch((error: unknown) => {
       if (this.open === open) {
         console.warn('[pet-window] page failed to load', error)
         this.recover(open)
