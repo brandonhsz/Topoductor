@@ -12,19 +12,23 @@ import { botItemDispatchHoldsReader } from '../bots/bot-item-dispatch-holds'
 import { BotChangeNotices } from '../bots/bot-change-notices'
 import { deleteAutomationsOfBot } from '../bots/automations/bot-automations-removal'
 import { syncBotAutomationAgents } from '../bots/automations/bot-automation-agent-sync'
+import {
+  BotLookAroundStore,
+  lookAroundFileIo,
+  lookAroundStoreFile
+} from '../bots/look-around/bot-look-around-store'
+import { botsRootFolder, localBotHomeFilesystem } from '../bots/workspaces/bot-home'
+import { journaledItemsNotice } from '../bots/soul-memory/bot-memory-journal-runtime'
+import { botMemoryEditorSave } from '../bots/soul-memory/bot-memory-editor-save'
+import { hostSalvageStore } from '../bots/soul-memory/bot-memory-salvage-store'
 import { TurnGatedBotController } from '../bots/turn-gated-bot-controller'
-import * as botLookAroundStore from '../bots/bot-look-around-store'
-import { botsRootFolder, localBotHomeFilesystem } from '../bots/bot-home'
 import { createBotVersions } from '../bots/bot-versions'
 import { createBotVersionsStore } from '../bots/bot-versions-store'
-import { journaledItemsNotice } from '../bots/bot-memory-journal-runtime'
-import { botMemoryEditorSave } from '../bots/bot-memory-editor-save'
-import { hostSalvageStore } from '../bots/bot-memory-salvage-store'
 import type { BotSharePicksStore } from '../bots/sharing/bot-share-picks-store'
 import type { BotShareDownloadPolicy } from '../bots/sharing/bot-share-receive'
 import type { BotShareService } from '../bots/sharing/bot-share-service'
 import { LazyBotShareServices, type BotShareClientSource } from './topo-runtime-bot-shares'
-import { runtimeBotWork, type BotWorkRuntime } from '../bots/bot-work-runtime'
+import { runtimeBotWork, type BotWorkRuntime } from '../bots/work/bot-work-runtime'
 import { BotsDbWorkerClient } from '../bots/db-worker/bots-db-worker-client'
 import { brainStoreFile, type BrainRemote } from '../brain/brain-ops'
 import { profileAccountUserId } from '../topo-profiles/profile-account-user-id'
@@ -42,12 +46,12 @@ import type { BotChatTreeIndex } from '../bots/chat-tree/bot-chat-tree-index'
 import { BotChatTreeWorkerCache } from '../bots/chat-tree/bot-chat-tree-worker-cache'
 import { pairedBotRosterCache } from '../bots/hosts/paired-bot-rosters'
 import type { DispatchRowChange } from './orchestration/db/worker-status-notice'
-import { runtimeBotItems } from '../bots/runtime-bot-items'
+import { runtimeBotItems } from '../bots/items/runtime-bot-items'
+import { botItemOfReport } from '../bots/items/bot-item-report-fact'
+import { botItemOwnerOfMail } from '../bots/items/bot-item-owner-admission'
+import { UnsettledBotSessions } from '../bots/chats/bot-unsettled-sessions'
+import { ProjectBoundBotMcpScopes } from '../bots/tools/project-bound-bot-mcp-scopes'
 import { runtimeBotWorkerNotices } from '../bots/runtime-bot-worker-notices'
-import { botItemOfReport } from '../bots/bot-item-report-fact'
-import { botItemOwnerOfMail } from '../bots/bot-item-owner-admission'
-import { UnsettledBotSessions } from '../bots/bot-unsettled-sessions'
-import { ProjectBoundBotMcpScopes } from '../bots/project-bound-bot-mcp-scopes'
 
 export abstract class TopoRuntimeWithBots extends RuntimeWorkspaceCommands {
   /** The RPC server's teammate devices of shared bots, set as it is made; null without one. */
@@ -234,10 +238,8 @@ export abstract class TopoRuntimeWithBots extends RuntimeWorkspaceCommands {
   })
 
   /** Each bot's looks and Up next, on this host. */
-  readonly lookAround = new botLookAroundStore.BotLookAroundStore(
-    botLookAroundStore.lookAroundFileIo(() =>
-      botLookAroundStore.lookAroundStoreFile(getProfileUserDataPath())
-    ),
+  readonly lookAround = new BotLookAroundStore(
+    lookAroundFileIo(() => lookAroundStoreFile(getProfileUserDataPath())),
     (runSessions) => {
       // A look or tidy-up marks its run's chat as no chat of the bot's.
       this.botChatTreeIndex?.lookAroundChanged(runSessions)
@@ -290,12 +292,10 @@ export abstract class TopoRuntimeWithBots extends RuntimeWorkspaceCommands {
     orchestrationDb: () => this.getExistingOrchestrationDb()
   })
 
-  protected override structuredMailReportItem = botItemOfReport(this.botItems)
+  protected structuredMailReportItem = botItemOfReport(this.botItems)
 
   /** A toast in each window as a bot's chat starts (or finishes) a worker. */
-  private readonly botWorkerNotices = runtimeBotWorkerNotices(this, (notice) =>
-    this.emitClientEvent({ type: 'botWorkerNotice', notice })
-  )
+  private readonly botWorkerNotices = runtimeBotWorkerNotices(this)
 
   /** Called while fields initialize, so an override must not read its own class's fields. Its worker
    *  entry is build output; test runtimes run the same handler in process instead. */

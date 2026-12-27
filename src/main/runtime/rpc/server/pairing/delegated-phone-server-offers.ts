@@ -31,7 +31,7 @@ const DESKTOP_NO_LAN_ROUTE_GUIDANCE =
 const NO_ROUTE_GUIDANCE =
   'Sign this server in to Topo so your phone can reach it through Topo Relay while your computer sleeps.'
 
-type ChainedOfferServer = Pick<
+export type ChainedOfferServer = Pick<
   TopoRuntimeRpcServer,
   | 'createMobilePairingOffer'
   | 'getBoundWebSocketHost'

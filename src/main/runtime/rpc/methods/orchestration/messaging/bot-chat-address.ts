@@ -12,7 +12,7 @@ import {
   parseTopoSessionAddress,
   type TopoSessionAddress
 } from '../../../../../../shared/agent-session/identity/topo-session-address'
-import { botOfSession } from '../../../../../bots/bot-session-tabs'
+import { botOfSession } from '../../../../../bots/chats/bot-session-tabs'
 import { botNotFound, isBotRequestPurpose } from '../../../../../bots/requests/bot-request-policy'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { TopoRuntimeService } from '../../../../topo-runtime'

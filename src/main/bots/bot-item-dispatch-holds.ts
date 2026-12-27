@@ -1,5 +1,5 @@
 import type { BotItemDispatchHoldsReader } from '../runtime/orchestration/db/maintenance/settled-run-retirement-holds'
-import type { runtimeBotItems } from './runtime-bot-items'
+import type { runtimeBotItems } from './items/runtime-bot-items'
 
 /** Dispatches a bot item's cleanup still holds, so settled-run retirement keeps them. */
 export function botItemDispatchHoldsReader(

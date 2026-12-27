@@ -91,8 +91,8 @@ export abstract class RuntimeWorkspaceMetadata extends TopoRuntimeWithActivateMa
     showManagedWorktree: (selector) => this.showManagedWorktree(selector)
   })
 
-  /** Overridden by TopoRuntimeWithWindowOwnership to place newly created/re-created worktrees before terminals bind. */
-  protected async noteWorkspaceCreated(_worktree: Worktree): Promise<void> {}
+  /** Window ownership places newly created/re-created worktrees before terminals bind. */
+  protected abstract noteWorkspaceCreated(worktree: Worktree): Promise<void>
 
   createManagedWorktree(args: RuntimeManagedWorktreeCreateArgs): Promise<CreateWorktreeResult> {
     return this.worktreeCreation.create(args)

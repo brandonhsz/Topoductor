@@ -10,16 +10,14 @@ import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-sc
 import { getRuntimeDesktopSurface } from '../runtime/construction/runtime-desktop-surface'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import type { TopoRuntimeWithBots } from '../runtime/topo-runtime-bots'
-import { dispatchItemUid, dispatchStarterBotId } from './bot-item-dispatch-facts'
+import { dispatchItemUid, dispatchStarterBotId } from './items/bot-item-dispatch-facts'
 import { botOwnerNoticeText } from './bot-owner-notice-copy'
 import { BotWorkerNotices } from './bot-worker-notices'
 import { getStructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { SessionWorkersRuntime } from '../runtime/rpc/methods/orchestration/worker/session-workers-method'
 
 export function runtimeBotWorkerNotices(
-  base: TopoRuntimeWithBots,
-  /** To paired clients' client-event streams. */
-  emitToClients: (notice: BotWorkerNotice) => void
+  base: TopoRuntimeWithBots
 ): BotWorkerNotices {
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: that abstract base is only ever instantiated as TopoRuntimeService, its sole concrete subclass.
   const runtime = base as unknown as TopoRuntimeService
@@ -59,7 +57,8 @@ export function runtimeBotWorkerNotices(
     emit: (notice) => {
       const surface = getRuntimeDesktopSurface()
       surface.sendToRenderers?.(BOT_WORKER_NOTICE_CHANNEL, notice)
-      emitToClients(notice)
+      // To paired clients' client-event streams too.
+      runtime['emitClientEvent']({ type: 'botWorkerNotice', notice })
       if (surface.hasFocusedWindow?.() === false) {
         showNativeBotWorkerNotice(runtime, notice)
       }

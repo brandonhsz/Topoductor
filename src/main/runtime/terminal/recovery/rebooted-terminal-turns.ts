@@ -11,7 +11,7 @@ import { parseAppSshPtyId } from '../../../../shared/remote-runtime/ssh/ssh-pty-
 import type { RuntimeTerminalCreate } from '../../../../shared/terminal/runtime/runtime-terminal-create-contract'
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { resolveAgentWorkspaceExecutionHostId } from '../../../agent-hooks/observations/restored-status-dead-terminal-sweep'
-import type { EnrichedAgentHookEventPayload } from '../../../agent-hooks/server/server-types'
+import type { EnrichedAgentHookEventPayload } from '../../../agent-hooks/server/rows/status-row-types'
 import { sendRestartContinuePrompt } from '../../construction/topo-runtime-terminal-worker-restart-resume'
 import type { TopoRuntimeService } from '../../topo-runtime'
 import { findPaneSleepingRecord } from '../../session-lifecycle/projection/pane-sleeping-record'

@@ -54,7 +54,8 @@ export abstract class TopoRuntimeWithCloseMobileSessionTab extends TopoRuntimeWi
 
   declare browserTabClose: RuntimeEdgeCommandSurface['browserTabClose']
 
-  async closeMobileSessionTab(
+  /** Closes a tab of the list the selector names; `closeMobileSessionTab` picks the person's list. */
+  protected async closeTabInList(
     worktreeSelector: string,
     tabId: string,
     options: MobileSessionTabCloseOptions

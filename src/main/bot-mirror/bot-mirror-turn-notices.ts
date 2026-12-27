@@ -6,7 +6,7 @@ import { BOT_MIRROR_CHAT_FILE } from '../../shared/bot-mirror/bot-mirror-contrac
 import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import { runtimeBotChats } from '../bots/bot-chat-session'
-import { releaseHeldBotMail } from '../bots/bot-paused-mail'
+import { releaseHeldBotMail } from '../bots/chats/bot-paused-mail'
 import type { BotMirrorRecord } from './bot-mirror-records'
 import { readCopiedState, takeoverMessage } from './bot-mirror-takeover'
 import { keepUnsyncedWork } from './bot-mirror-unsynced-work'

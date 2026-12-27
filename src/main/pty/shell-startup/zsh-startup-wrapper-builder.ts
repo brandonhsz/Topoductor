@@ -159,8 +159,27 @@ ${joinBlocks([
     /\n$/,
     ''
   ),
-  `  if [[ -n "\${_topo_histfile:-}" ]]; then
-    HISTFILE="$_topo_histfile"
+  `  if [[ -n "\${_topo_histfile:-}" && "\${HISTFILE:-}" != "$_topo_histfile" ]]; then
+    # Before this hook, zsh loaded the file that the startup files named (macOS /etc/zshrc).
+    # fc -p assigns both sizes: an unset one would become 0, and restoring a readonly HISTSIZE would abort this hook.
+    if (( $+HISTSIZE && $+SAVEHIST )) && [[ -o share_history && -r "$_topo_histfile" && "\${(t)HISTSIZE}" != *readonly* ]]; then
+      # Only fc -p records where share_history's next import starts, or it would list this file again.
+      local _topo_startup_histfile="\${HISTFILE:-}" _topo_histsize="$HISTSIZE"
+      HISTFILE=""
+      builtin fc -p "$_topo_histfile" 1 "$SAVEHIST"
+      # A list holds at least one entry: fc -p leaves this file's last, older than the rest and evicted below.
+      local _topo_first_event="\${(k)history}"
+      HISTSIZE="$_topo_histsize"
+      [[ ! -r "$_topo_startup_histfile" ]] || builtin fc -R "$_topo_startup_histfile"
+      builtin fc -R
+      if (( \${+history[\${_topo_first_event:-0}]} )); then
+        HISTSIZE=$(( \${#history} - 1 ))
+        HISTSIZE="$_topo_histsize"
+      fi
+    else
+      HISTFILE="$_topo_histfile"
+      [[ ! -r "$HISTFILE" ]] || builtin fc -R
+    fi
   fi`,
   ZSH_MACOS_HOME_END_BLOCK,
   lineInitRegistration,

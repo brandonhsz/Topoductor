@@ -6,7 +6,7 @@ import type { PreKillPaneResume } from '../recovery/restored-pane-start'
 import {
   refusesPaneResume,
   type PaneAgentIdentity
-} from '../../../agent-hooks/server/pane-agent-identity'
+} from '../../../agent-hooks/server/panes/pane-agent-identity'
 
 /** The pane's local hook rows and launch config, read before a Restart's kill clears them. */
 function capturePreKillPaneResume(

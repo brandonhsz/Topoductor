@@ -1,13 +1,13 @@
 import type { Options as ClaudeAgentSdkOptions } from '@anthropic-ai/claude-agent-sdk'
-import { claudeServerConfigs } from '../../../bots/bot-tools-claude'
-import { botToolsOffInstruction } from '../../../bots/bot-launch-tools'
+import { claudeServerConfigs } from '../../../bots/tools/bot-tools-claude'
+import { botToolsOffInstruction } from '../../../bots/tools/bot-launch-tools'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
 import type { BotActionRules } from '../../../../shared/bots/bot-action-rules'
 import { claudeBotActionRulesOptions } from '../../claude-bot-action-rules-hook'
 import {
   linkedSkillsSection,
-  type LinkedSkillProject
+  type LinkedSkills
 } from '../../../native-chat/native-chat-skill-roots'
 import {
   type ClaudeReadOnlyOptions,
@@ -24,7 +24,7 @@ export async function claudeBotSessionOptions(
     readOnly?: ReadOnlySessionMode | null
     actionRules?: (() => BotActionRules | undefined) | null
   },
-  linked: readonly LinkedSkillProject[],
+  linked: LinkedSkills,
   tools: SessionMcpTools,
   { refused, mcpServersDelivery }: Pick<ClaudeLaunchFlags, 'refused' | 'mcpServersDelivery'>
 ): Promise<

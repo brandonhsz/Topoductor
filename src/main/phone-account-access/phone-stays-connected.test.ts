@@ -65,6 +65,7 @@ const identity = {
 const profile = { ...createDefaultLocalTopoProfile(1), cloud: identity }
 
 let root = ''
+let runtime: TopoRuntimeService
 let server: TopoRuntimeRpcServer
 let access: PhoneAccountAccess
 let accessWith: (phones: SignedInPhones) => PhoneAccountAccess
@@ -105,7 +106,7 @@ const signedInPhones = (): SignedInPhones =>
 
 beforeEach(async () => {
   root = mkdtempSync(join(tmpdir(), 'topo-phone-connected-'))
-  const runtime = new TopoRuntimeService()
+  runtime = new TopoRuntimeService()
   server = new TopoRuntimeRpcServer({
     runtime,
     userDataPath: root,
@@ -432,7 +433,7 @@ describe('a phone opened by sign-in, once connected', () => {
         }))
       }
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the share checks read only a bot's id and shares.
-      vi.spyOn(server['runtime'].bots, 'list').mockReturnValue([bot] as unknown as Bot[])
+      vi.spyOn(runtime.bots, 'list').mockReturnValue([bot] as unknown as Bot[])
     })
     const bobs = (over: Record<string, unknown> = {}) =>
       pass({ sub: 'bob', sid: 'rtf_bob', ...over })
@@ -459,7 +460,7 @@ describe('a phone opened by sign-in, once connected', () => {
       })
       await acceptBotShare(
         {
-          bots: server['runtime'].bots,
+          bots: runtime.bots,
           mintOffer: (ask) => server.mintBotShareOffer(ask),
           revokeDevices: async () => true,
           putOffer: async (_bot, _share, { sealedOffer }) => {
@@ -492,7 +493,7 @@ describe('a phone opened by sign-in, once connected', () => {
     /** The connections open now, by device. */
     const connected = () => {
       const open: string[] = []
-      server['mobileSocketWiring']!.closeSockets((socket) => {
+      server['parts'].sockets.current!.closeSockets((socket) => {
         open.push(socket.device.deviceId)
         return false
       })
@@ -539,15 +540,17 @@ describe('a phone opened by sign-in, once connected', () => {
       expect(await again.call('repo.list')).toBe('forbidden')
 
       // A host that has just started holds no pass.
-      const restarted = new TopoRuntimeRpcServer({ runtime: server['runtime'], userDataPath: root })
-      restarted['loadPairingIdentity']()
+      const restarted = new TopoRuntimeRpcServer({ runtime, userDataPath: root })
+      restarted['parts'].identity.load()
       const { accountPhone } = restarted.getBotShareDevices()!.get(deviceId)!
       expect(accountPhone).toEqual({
         accountId: 'bob',
         sessionId: 'rtf_bob',
         phoneKey: b64(phone.publicKey)
       })
-      expect(restarted['teammateDevices'].phones.refuses(accountPhone, 'status.get')).toBe(true)
+      expect(restarted['parts'].teammateDevices.phones.refuses(accountPhone, 'status.get')).toBe(
+        true
+      )
     })
 
     it('is cut off and deleted when its sign-in ends, and nothing else is', async () => {
@@ -669,9 +672,9 @@ describe('a phone opened by sign-in, once connected', () => {
       )
       const damaged = new BotShareDeviceStore(root, () => true).get(deviceId)!
       expect(damaged.accountPhone).toEqual({ accountId: '', sessionId: '', phoneKey: '' })
-      expect(server['teammateDevices'].phones.refuses(damaged.accountPhone, 'status.get')).toBe(
-        true
-      )
+      expect(
+        server['parts'].teammateDevices.phones.refuses(damaged.accountPhone, 'status.get')
+      ).toBe(true)
       expect(await access.teammates.check(damaged.accountPhone!, bobs())).toBe('not_this_account')
     })
   })

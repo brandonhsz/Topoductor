@@ -1,4 +1,4 @@
-import { loadStoredBotGroups } from '../../bots/bot-group-runtime-registry'
+import { loadStoredBotGroups } from '../../bots/groups/bot-group-runtime-registry'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { Store } from '../../persistence/loading-store/store'

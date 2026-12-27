@@ -2,8 +2,8 @@ import { LinkedThreadRelayError } from '../../linked-threads/linked-thread-relay
 import { BotFailureError } from '../../../../shared/bots/bot-failure-copy'
 import { HostCopyError } from '../../../../shared/host-copy/host-copy-error'
 import { BranchSwitchCollisionError } from '../../../git/worktrees/checkout/branch-switch-target'
-import { BotItemError } from '../../../bots/bot-item-error'
-import { BotSessionRefusedError } from '../../../bots/bot-session-refused-error'
+import { BotItemError } from '../../../bots/items/bot-item-error'
+import { BotSessionRefusedError } from '../../../bots/chats/bot-session-refused-error'
 import { AgentConversationRefusal } from '../../agent-conversations/agent-conversation-refusal'
 import { McpServersError } from '../../../mcp-servers/mcp-servers-error'
 import { SparsePresetValidationError } from '../../../../shared/worktree/creation/sparse-preset-failure'
@@ -41,6 +41,9 @@ import { errorMessage } from '../../../../shared/errors/error-message'
 export function successResponse(id: string, meta: RpcEnvelopeMeta, result: unknown): RpcSuccess {
   return { id, ok: true, result, _meta: meta }
 }
+
+/** An error answer already stamped with this runtime's id. */
+export type BuildRpcError = (id: string, code: string, message: string, data?: unknown) => RpcFailure
 
 export function errorResponse(
   id: string,

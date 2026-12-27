@@ -4,7 +4,7 @@ import { OWNER_ACTS_FOR } from '../../../../shared/bots/access/bot-acts-for'
 import { BotAutomationPreviewStart } from '../../../../shared/rpc-contract/bots-params'
 import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
 import { automationRunPrompt } from '../../../automations/automation-event-prompt'
-import { runtimeBotAutomationSessions } from '../../../bots/bot-automation-sessions'
+import { runtimeBotAutomationSessions } from '../../../bots/runs/bot-automation-sessions'
 import {
   automationPreviewPrompt,
   withAutomationPreview

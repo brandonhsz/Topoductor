@@ -136,14 +136,29 @@ describe('importPairedServerItem', () => {
       to_handle: `topo_session_id:${home}`
     })
 
-    // A throw keeps the item unacknowledged on the server, so it is pulled again.
-    await expect(reply('msg_closed_chat', `topo_session_id:${closed}`)).rejects.toMatchObject({
-      code: 'session_caller_not_live'
-    })
-    receiveBotHomeMail(runtime, botChat('Docs', home), { others })
-    await reply('msg_closed_chat', `topo_session_id:${closed}`)
-    expect(computer.getMessageById('msg_closed_chat')).toMatchObject({
+    await reply('msg_closed_no_run', `topo_session_id:${closed}`)
+    expect(computer.getMessageById('msg_closed_no_run')).toMatchObject({
       to_handle: `topo_session_id:${closed}`
     })
+
+    // Its ask waited in the mailbox of a Run the chat led, so that is where it took part.
+    const run = computer.createRun({
+      objective: 'earlier work',
+      coordinatorHandle: null,
+      coordinatorPaneKey: null,
+      coordinatorTopoSessionId: closed
+    })
+    computer.db
+      .prepare('UPDATE messages SET to_handle = ? WHERE id = ?')
+      .run(`run:${run.id}`, `msg_ask_${closed}`)
+    await reply('msg_closed_chat', `topo_session_id:${closed}`)
+    expect(computer.getMessageById('msg_closed_chat')).toMatchObject({ to_handle: `run:${run.id}` })
+
+    await reply('msg_to_run', `run:${run.id}`)
+    expect(computer.getMessageById('msg_to_run')).toMatchObject({ to_handle: `run:${run.id}` })
+
+    const stranger = createTopoSessionId(() => '44444444-4444-4444-8444-444444444444')
+    await reply('msg_stranger', `topo_session_id:${stranger}`)
+    expect(computer.getMessageById('msg_stranger')).toBeUndefined()
   })
 })

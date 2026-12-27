@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
-import { prepareGroupMailBinding } from '../../../../../bots/bot-group-peer-mail-binding'
+import { prepareGroupMailBinding } from '../../../../../bots/groups/bot-group-peer-mail-binding'
 import type { OrchestrationEntryCaller } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import type { OrchestrationCompatibilityCallerAuthority } from '../../../../orchestration/terminal-authority/orchestration-compatibility-authority'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'

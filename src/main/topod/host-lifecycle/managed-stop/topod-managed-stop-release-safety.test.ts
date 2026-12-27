@@ -10,7 +10,7 @@ import { topodManagedStopRequestPath } from './topod-managed-stop-request'
 import { completeTopodManagedStop } from './topod-managed-stop-completion'
 import { installTopodStopRequestListeners } from './topod-stop-request-listener'
 import { retireTopodDaemonIfIdle } from '../../daemon/topod-daemon-retirement'
-import type { DaemonIdleRetirementResult } from '../../../daemon/providers/adapter/daemon-pty-runtime-state'
+import type { DaemonIdleRetirementResult } from '../../../daemon/providers/adapter/daemon-pty-adapter-options'
 import type { TopodManagedStopRequest } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   TerminalUpdateAdmission,

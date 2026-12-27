@@ -16,7 +16,7 @@ import { readAgentSessionRecordStore } from '../runtime/orchestration/addressing
 import { botHomeLookup } from '../runtime/workspaces/process-listing/runtime-worktree-bot-home-lookup'
 import { botOfHomeWorkspace } from '../../shared/bots/workspaces/bot-homes'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
-import { botTurns } from '../bots/bot-automation-sessions'
+import { botTurns } from '../bots/runs/bot-automation-sessions'
 import { receivedRef } from '../code-handoff/received-code'
 import { snapshotWorktree } from '../../shared/code-handoff/worktree-snapshot'
 import type { BotMirrorActivity } from './bot-mirror-copy'

@@ -3,7 +3,7 @@ import type { StructuredAgentSessionHost } from '../../../../../native-chat/agen
 import { formatTopoSessionAddress } from '../../../../../../shared/agent-session/identity/topo-session-address'
 import { testTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
 import { folderWorkspaceKey } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { BotItemsStore } from '../../../../../bots/bot-items-store'
+import { BotItemsStore } from '../../../../../bots/items/bot-items-store'
 import { makeTestBot } from '../../../../../bots/bot.test-fixture'
 import { getFollowUpDispatch } from '../../../../orchestration/db/dispatch-context/worker-follow-up-lineage'
 import { getQuestionTaker } from '../../../../orchestration/db/messages/mail-taker'

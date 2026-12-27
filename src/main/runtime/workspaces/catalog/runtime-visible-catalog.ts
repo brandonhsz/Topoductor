@@ -24,7 +24,7 @@ import {
   visibleProjectHostSetups,
   visibleRepos
 } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-source-visibility'
-import { botsRootFolder, isBotsProjectGroup } from '../../../bots/bot-home'
+import { botsRootFolder, isBotsProjectGroup } from '../../../bots/workspaces/bot-home'
 import type { RuntimeStore } from '../../construction/runtime-store-contract'
 
 type CatalogSource = Pick<

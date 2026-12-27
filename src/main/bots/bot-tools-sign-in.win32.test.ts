@@ -3,14 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import type { RpcCallerIdentity } from '../runtime/rpc/callers/rpc-caller-identity'
-import { writeBotToolServers } from './bot-tools-file'
-import type { BotToolsCli } from './bot-tools-home'
+import { writeBotToolServers } from './tools/bot-tools-file'
+import type { BotToolsCli } from './tools/bot-tools-home'
 import {
   botToolSignInStatus,
   connectBotTool,
   finishBotToolSignIn,
   printedSignInPage
-} from './bot-tools-sign-in'
+} from './tools/bot-tools-sign-in'
 
 // Waits on its own callback like `claude mcp login`; `old` predates --no-browser.
 const FAKE_CLAUDE = `

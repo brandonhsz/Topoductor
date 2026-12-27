@@ -17,6 +17,7 @@ import { LOCAL_EXECUTION_HOST_ID } from '../../../../shared/execution-host/execu
 import { closeMainOwnedPaneByHandle } from '../layout/main-handle-close'
 import { ExplicitClosePtyStops, NO_STOP } from './explicit-terminal-close-pty-stops'
 import { ExplicitTabClose } from './explicit-tab-close'
+import type { TopoRuntimeWithClosedTabReopen } from '../reopen/closed-tab-reopen-runtime'
 import { TopoRuntimeWithMobileTerminals } from '../../terminal/launch/mobile-terminals-runtime'
 
 export abstract class TopoRuntimeWithStopExplicitlyClosedTabPtys extends TopoRuntimeWithMobileTerminals {
@@ -35,6 +36,10 @@ export abstract class TopoRuntimeWithStopExplicitlyClosedTabPtys extends TopoRun
     freshPtyIds?: ReadonlySet<string>,
     hostFence?: WorktreePtyHostFence
   ): Set<string>
+
+  abstract closeMobileSessionTab(
+    ...args: Parameters<TopoRuntimeWithClosedTabReopen['closeMobileSessionTab']>
+  ): ReturnType<TopoRuntimeWithClosedTabReopen['closeMobileSessionTab']>
 
   protected readonly explicitCloseStops = new ExplicitClosePtyStops({
     getIncarnationId: (ptyId) => this.ptysById.get(ptyId)?.incarnationId,

@@ -36,7 +36,7 @@ export type CloudWebSessionInstallOptions = {
     | 'getWebSocketEndpoint'
     | 'createPairingOffer'
     | 'revokeRuntimeAccess'
-    | 'setPairedVisibleRepoIds'
+    | 'deviceApprovals'
   >
   settings: {
     getSettings: () => Pick<GlobalSettings, 'cloudWebSessionsEnabled'> &
@@ -111,7 +111,7 @@ export function installCloudWebSessions(
       }),
     rescopeDevice: (deviceId, askedRepoIds) => {
       const repoIds = cloudWebSessionRepoIdsOf(options.settings.getSettings(), askedRepoIds)
-      rpcServer.setPairedVisibleRepoIds(deviceId, repoIds)
+      rpcServer.deviceApprovals.setVisibleRepoIds(deviceId, repoIds)
     },
     cloud: createCloudWebSessionCloud(auth.config, profileUserDataPath),
     machine: async () => ({

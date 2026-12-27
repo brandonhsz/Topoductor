@@ -39,6 +39,16 @@ export abstract class TopoRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
     }
   })
 
+  // Not async: with the sidebar off, a caller waits on the listing's own promise.
+  protected refreshPtyWorktreeRecordsWithControllerInventory(
+    ...args: Parameters<typeof this.readControllerInventory>
+  ): ReturnType<typeof this.readControllerInventory> {
+    const readInventory = () => this.readControllerInventory(...args)
+    return this.sidebarFacts
+      ? this.sidebarFacts.workspaceActivity.aroundInventory(readInventory)
+      : readInventory()
+  }
+
   protected refreshFloatingWorkspacePtyLiveness(): Set<string> | null {
     const controller = this.ptyController
     if (!controller?.hasPty) {
@@ -221,7 +231,7 @@ export abstract class TopoRuntimeWithRefreshFloatingWorkspacePtyLiveness extends
   }
 
   /** Mail for a bot group's room arrived; the runtime copies it into the room. */
-  protected botGroupRoomMailArrived(_groupId: string): void {}
+  protected abstract botGroupRoomMailArrived(groupId: string): void
 
   // Keep the notification hook on the runtime as well as on the installed
   // command surface: exit escalation can wake an in-flight --wait directly.

@@ -6,8 +6,8 @@ import type { BotToolInput, BotToolServer } from '../../shared/bot-tools'
 import type { McpServer } from '../../shared/mcp-servers/mcp-servers'
 import { BotFailureError } from '../../shared/bots/bot-failure-copy'
 import { resolveBotToolInput, withSavedBotToolHeaders } from '../bots/bot-tool-details'
-import { readBotToolOAuth } from '../bots/bot-tool-credentials'
-import { canSeal } from '../bots/bot-tool-credential-envelope'
+import { readBotToolOAuth } from '../bots/tools/bot-tool-credentials'
+import { canSeal } from '../bots/tools/bot-tool-credential-envelope'
 import { classifyAddedBotTool } from '../bots/tool-oauth/bot-tool-owned-sign-in'
 import {
   changeHostEntries,

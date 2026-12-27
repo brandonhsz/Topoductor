@@ -48,6 +48,22 @@ export function resolveTopoSessionParty(
   return party
 }
 
+/** Whether a session is a structured worker, even one that lost its identity; throws when that can't be read. */
+export function isStructuredWorkerSession(
+  topoSessionId: TopoSessionId,
+  db: SessionPartyReader | null | undefined,
+  store?: Parameters<typeof canonicalTopoSessionId>[1]
+): boolean {
+  try {
+    return resolveTopoSessionParty(topoSessionId, db, store).terminalHandle !== null
+  } catch (error) {
+    if (error instanceof OrchestrationError && error.code === CODES.notLive) {
+      return true
+    }
+    throw error
+  }
+}
+
 export function sessionPartyFromWorkerIdentity(
   id: TopoSessionId,
   worker: Pick<StructuredWorkerIdentity, 'handle' | 'paneKey'> | null,

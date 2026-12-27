@@ -14,10 +14,10 @@ import {
   unwrapShell,
   windowsLauncherWordRefusal,
   words
-} from './bot-look-around-shell-syntax'
-import { withBareTopoName } from './bot-topo-cli-command'
+} from './look-around/bot-look-around-shell-syntax'
+import { withBareTopoName } from './turns/bot-topo-cli-command'
 
-export type { LookAroundShell } from './bot-look-around-shell-syntax'
+export type { LookAroundShell } from './look-around/bot-look-around-shell-syntax'
 
 export const LOOK_AROUND_REFUSAL =
   'Looking around can only read. Suggest this as a next step instead.'

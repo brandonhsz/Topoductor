@@ -11,7 +11,7 @@ import { testTopoSessionId } from '../../../shared/agent-session/identity/topo-s
 import { formatTopoSessionAddress } from '../../../shared/agent-session/identity/topo-session-address'
 import { folderWorkspaceKey } from '../../../shared/workspace/identity/workspace-scope'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
-import { BotDispatchPlacement } from '../bot-chat-dispatches'
+import { BotDispatchPlacement } from '../work/bot-chat-dispatches'
 import { createBotChatTreeIndex } from './bot-chat-tree-index'
 import { makeTestBot } from '../bot.test-fixture'
 

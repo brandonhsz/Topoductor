@@ -1,5 +1,5 @@
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { botAccountSwitchBlocker } from '../bots/bot-account-switch-blocker'
+import { botAccountSwitchBlocker } from '../bots/chats/bot-account-switch-blocker'
 import { TopoAccountService } from '../topo-profiles/topo-account-service'
 import { flushUnsavedCloudSessions } from '../topo-profiles/cloud-session/profile-cloud-session-owner'
 import { installTopoServerSignIn, TopoServerSignIn } from '../topo-profiles/topo-server-sign-in'

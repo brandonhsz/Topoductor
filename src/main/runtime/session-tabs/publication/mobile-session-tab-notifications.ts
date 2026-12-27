@@ -156,6 +156,8 @@ export abstract class RuntimeMobileSessionTabNotifications extends TopoRuntimeWi
     }
     this.clientHostedPageReconciliation.forgetWorktree(worktreeId)
     this.clientSessionTabSelections.forgetWorktree(worktreeId)
+    this.sidebarFacts?.workspaceActivity.refreshWorkspaces([worktreeId])
+    this.closedTabs.drop(worktreeId)
   }
 
   notifyMobileSessionTabsChanged(worktreeId?: string, change?: 'metadata'): void {

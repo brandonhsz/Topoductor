@@ -12,7 +12,6 @@ export function useAutomationsListChrome(controller: AutomationsPageController) 
   const t = useTranslate()
   const { local, list, navigation } = controller
   const { hostCatalog } = list
-  const { isLoading } = local
   const label = t('auto.components.automations.AutomationsPage.77c2778945', 'Automations')
   const allHostsLoaded =
     hostCatalog.resolution.effective.kind === 'all' &&
@@ -24,7 +23,8 @@ export function useAutomationsListChrome(controller: AutomationsPageController) 
         (entry.catalogState === 'authoritative' && entry.authorityHealth === 'fresh')
     )
   const count =
-    !isLoading &&
+    // Not isLoading: an automatic refresh keeps the last count on screen.
+    local.hasCompletedInitialLoad &&
     allHostsLoaded &&
     !list.scopedExternal.loading &&
     list.scopedExternal.failures.length === 0 &&

@@ -1,5 +1,5 @@
 import type { StructuredAgentSessionRuntimeDeps } from '../runtime/agent-session/installation/structured-agent-session-runtime-contract'
-import type { BotRunSessionReads } from './bot-look-around-store'
+import type { BotRunSessionReads } from './look-around/bot-look-around-store'
 
 /** How a bot's look, tidy-up and automation-preview sessions run and end. */
 export function botRunSessionModes(

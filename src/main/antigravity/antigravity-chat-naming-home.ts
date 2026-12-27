@@ -44,7 +44,7 @@ export function antigravityChatNamingHome(
     home,
     spec: {
       ...topoHomeSpec,
-      scrubEnvironment: scrubAgyTopoHomeEnvironment,
+      scrubEnvironment: (env, inherited, auth) => scrubAgyTopoHomeEnvironment(env, inherited, auth),
       prepareSessionStore: undefined,
       prepareCopyStore: undefined,
       account: antigravityAgyNamingAccount(folder, chatAppDataDir),

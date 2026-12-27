@@ -27,7 +27,7 @@ import {
   createTopoSessionId,
   formatTopoSessionAddress
 } from '../../../../../shared/agent-session/identity/topo-session-address'
-import type { ClaudePermissionVerdict } from '../../../../agent-hooks/server/claude-permission-hook-hold'
+import type { ClaudePermissionVerdict } from '../../../../agent-hooks/server/claude/claude-permission-hook-hold'
 import { subscribeOrchestrationWorkerApprovals } from '../../crew/runtime-crew-read-model'
 import {
   approvalReportId,

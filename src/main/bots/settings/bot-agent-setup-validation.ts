@@ -29,7 +29,7 @@ import {
   type RpcCallerIdentity
 } from '../../runtime/rpc/callers/rpc-caller-identity'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
-import { botHomeFolder } from '../bot-home'
+import { botHomeFolder } from '../workspaces/bot-home'
 import {
   reconcileCarriedOptions,
   validateBotLaunch,

@@ -1,7 +1,7 @@
 // A bot's saved versions of its soul, own tools and automations, and putting one back.
 import { BotChat, BotMemoryUndo } from '../../../../shared/rpc-contract/bots-params'
 import type { BotVersionView } from '../../../../shared/bots/bot-versions'
-import { writeBotToolServers } from '../../../bots/bot-tools-file'
+import { writeBotToolServers } from '../../../bots/tools/bot-tools-file'
 import { namedOrCallerBot } from './bots-caller-bot'
 import { readBotChats } from './bots-chats'
 import { defineMethod, InvalidArgumentError } from '../core'

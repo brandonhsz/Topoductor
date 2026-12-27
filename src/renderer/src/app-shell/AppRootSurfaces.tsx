@@ -1,4 +1,3 @@
-/* eslint-disable max-lines -- Why: upstream Orca's root list plus the fork's release-notes host; kept in one place so syncs stay mechanical. */
 import { ModalBoundary, OverlayBoundary } from './root-surfaces/app-root-surface-boundaries'
 import { LazyBackgroundService } from './LazyBackgroundService'
 import { OnboardingLanguageLoading } from '../components/onboarding/OnboardingLanguageLoading'
@@ -25,7 +24,6 @@ import { WindowDropHighlightOverlay } from './chrome/WindowDropHighlightOverlay'
 import { WslHostSetAsideDialogHost } from '../components/wsl-host-set-aside/WslHostSetAsideDialogHost'
 import { SidebarModalHost } from '../components/sidebar/SidebarModalHost'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
-import { ReleaseNotesDialogHost } from '../components/release-notes/ReleaseNotesDialogHost'
 import { WslMoveTypingLockDialog } from '../components/wsl-move/WslMoveTypingLockDialog'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { AgentHookNotices } from '../components/agent-hooks/AgentHookNotices'
@@ -193,7 +191,6 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         </ModalBoundary>
         {/* Own store, not activeModal: another modal must never evict a running move. */}
         <WslMoveDialogHost />
-        <ReleaseNotesDialogHost />
         <WslHostSetAsideDialogHost />
         {/* Opened by toast, SSH host row and terminal pane. */}
         {activeModal === 'node-dist-mirror' ? (
