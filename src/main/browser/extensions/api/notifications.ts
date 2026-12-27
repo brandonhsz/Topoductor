@@ -131,8 +131,8 @@ function show(caller: BrowserExtensionCaller, id: string, entry: Shown): void {
     silent: options.silent === true,
     timeoutType: options.requireInteraction ? 'never' : 'default',
     ...(icon && !icon.isEmpty() ? { icon } : {}),
-    // Notification buttons exist only on macOS; elsewhere the body click still reaches the extension.
-    ...(process.platform === 'darwin' && options.buttons?.length
+    // Electron has no notification buttons on Linux; there the body click still reaches the extension.
+    ...(process.platform !== 'linux' && options.buttons?.length
       ? {
           actions: options.buttons.map((button) => ({
             type: 'button' as const,
