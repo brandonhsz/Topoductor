@@ -25067,6 +25067,9 @@
           "other": "事件",
           "lark": {
             "message": "訊息"
+          },
+          "telegram": {
+            "message": "訊息"
           }
         },
         "afterThirtyDays": "30 天後",
@@ -25090,7 +25093,8 @@
         "updatedAutomation": "已更新自動化",
         "waiting": "等待中",
         "waitsFor": "等待",
-        "lark": "Feishu / Lark"
+        "lark": "Feishu / Lark",
+        "telegram": "Telegram"
       },
       "slackMirror": {
         "ownDm": "同時張貼到你與 {{bot}} 的私訊",
@@ -30982,12 +30986,17 @@
         "larkGroup_other": "{{count}} 個 Feishu / Lark 群組",
         "larkApp_other": "{{count}} 個 Feishu / Lark 應用程式",
         "larkGroup_one": "一個 Feishu / Lark 群組",
-        "larkApp_one": "一個 Feishu / Lark 應用程式"
+        "larkApp_one": "一個 Feishu / Lark 應用程式",
+        "telegramGroup_other": "{{count}} 個 Telegram 群組",
+        "telegramBot_other": "{{count}} 個 Telegram 機器人",
+        "telegramGroup_one": "一個 Telegram 群組",
+        "telegramBot_one": "一個 Telegram 機器人"
       },
       "newDraft": "請設定自動化，觸發條件是 ",
       "addDraft": "請修改自動化「{{name}}」，新增的觸發條件是 ",
       "editDraft": "修改自動化「{{name}}」： ",
       "nextRun": "由事件觸發執行",
+      "telegramTopic": "在 {{group}} 的主題中",
       "except": "{{people}} 除外",
       "project": "在專案 {{projects}} 中",
       "orMore_one": "{{names}} 或另外 {{count}} 人"
@@ -33488,7 +33497,8 @@
         "webhookCall": "當其 Webhook 被呼叫時",
         "gmailNewEmail": "收到新郵件時",
         "calendarStartingSoon": "會議開始前",
-        "larkMessage": "收到 Feishu / Lark 訊息時"
+        "larkMessage": "收到 Feishu / Lark 訊息時",
+        "telegramMessage": "收到 Telegram 訊息時"
       },
       "google": {
         "minutesBefore": "{{count}} 分鐘前",
@@ -35408,7 +35418,10 @@
         "appNotEnabledDetail": "{{org}} 的組織管理員必須先啟用 {{name}}，私訊或 <code>@{{name}}</code> 提及才能生效。",
         "cantSendReplies": "無法傳送回覆",
         "cantSendRepliesDetail": "{{name}} 目前無法在 {{service}} 中回覆。請先開啟「以應用的身份發消息」（Send messages as an app）權限並發布應用程式。",
-        "openPermissions": "開啟 {{service}} 權限設定"
+        "openPermissions": "開啟 {{service}} 權限設定",
+        "planLimitReached": "已達到 {{service}} 方案上限",
+        "planLimitDetail": "貴公司的 {{service}} 方案本月已沒有剩餘的應用程式用量。",
+        "openAdmin": "開啟 {{service}} 管理後台"
       }
     },
     "toolOauth": {

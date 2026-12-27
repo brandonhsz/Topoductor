@@ -24839,6 +24839,9 @@
           "other": "Ereignis",
           "lark": {
             "message": "Nachricht"
+          },
+          "telegram": {
+            "message": "Nachricht"
           }
         },
         "afterThirtyDays": "Nach 30 Tagen",
@@ -24862,7 +24865,8 @@
         "updatedAutomation": "Automatisierung aktualisiert",
         "waiting": "Wartet",
         "waitsFor": "Wartet auf",
-        "lark": "Feishu / Lark"
+        "lark": "Feishu / Lark",
+        "telegram": "Telegram"
       },
       "slackMirror": {
         "ownDm": "Wird auch in deine DM mit {{bot}} gepostet",
@@ -30715,12 +30719,17 @@
         "larkGroup_one": "einer Feishu / Lark-Gruppe",
         "larkApp_one": "einer Feishu / Lark-App",
         "larkGroup_other": "{{count}} Feishu / Lark-Gruppen",
-        "larkApp_other": "{{count}} Feishu / Lark-Apps"
+        "larkApp_other": "{{count}} Feishu / Lark-Apps",
+        "telegramGroup_one": "einer Telegram-Gruppe",
+        "telegramBot_one": "einem Telegram-Bot",
+        "telegramGroup_other": "{{count}} Telegram-Gruppen",
+        "telegramBot_other": "{{count}} Telegram-Bots"
       },
       "newDraft": "Richte eine Automatisierung ein, die ausgeführt wird, wenn ",
       "addDraft": "Ändere die Automatisierung „{{name}}“ so, dass sie auch ausgeführt wird, wenn ",
       "editDraft": "Ändere die Automatisierung „{{name}}“: ",
       "nextRun": "Läuft bei Ereignissen",
+      "telegramTopic": "in einem Thema in {{group}}",
       "except": "außer von {{people}}",
       "project": "im Projekt {{projects}}"
     },
@@ -33200,7 +33209,8 @@
         "webhookCall": "Wenn der Webhook aufgerufen wird",
         "gmailNewEmail": "Bei einer neuen E-Mail",
         "calendarStartingSoon": "Bevor ein Meeting beginnt",
-        "larkMessage": "Bei einer Feishu / Lark-Nachricht"
+        "larkMessage": "Bei einer Feishu / Lark-Nachricht",
+        "telegramMessage": "Bei einer Telegram-Nachricht"
       },
       "google": {
         "minutesBefore": "{{count}} Min. vorher",
@@ -35072,7 +35082,10 @@
         "appNotEnabledDetail": "Ein Organisations-Admin in {{org}} muss {{name}} aktivieren, bevor Direktnachrichten oder <code>@{{name}}</code>-Erwähnungen funktionieren.",
         "cantSendReplies": "Antworten können nicht gesendet werden",
         "cantSendRepliesDetail": "{{name}} kann in {{service}} erst antworten, wenn „Send messages as an app“ aktiviert und die Änderung veröffentlicht wurde.",
-        "openPermissions": "Berechtigungen für {{service}} öffnen"
+        "openPermissions": "Berechtigungen für {{service}} öffnen",
+        "planLimitReached": "Limit des {{service}}-Tarifs erreicht",
+        "planLimitDetail": "Im {{service}}-Tarif deines Unternehmens ist die App-Nutzung für diesen Monat aufgebraucht.",
+        "openAdmin": "{{service}}-Verwaltung öffnen"
       }
     },
     "windowMenu": {

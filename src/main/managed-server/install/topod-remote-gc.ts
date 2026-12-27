@@ -29,12 +29,15 @@ import { topodWindowsHomeOpCommand } from './topod-remote-windows-node'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { TOPOD_INSTALL_COMPLETE_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { TOPOD_WINDOWS_LIVENESS_MANY_MARKER } from '../host-state/topod-windows-host-script'
+import { slotsWithRunningProcesses } from './topod-slot-processes'
 
 type TopodGcOptions = {
   conn: TopodHostTransport
   host: RemoteHostPlatform
   remoteHome: string
   currentDirAbsPath: string
+  /** Holds the terminal daemons' records. */
+  userDataDir: string
   record: TopodActivationRecord
   /** A live daemon can still execute an outgoing bundle no longer active or previous; keep its bytes. */
   liveDaemonVersion?: string | null
@@ -61,7 +64,7 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
     console.warn('[topod-gc] An activation transaction is unreadable or unjournaled; skipping GC.')
     return false
   }
-  let keptRecent = false
+  let keptForNow = false
   const versionsClean = await gcOldRemoteInstallVersions(
     options.conn,
     TOPOD_INSTALL_MODEL,
@@ -74,20 +77,15 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
         ...topodInstallDirNames(options.extraPinnedVersions ?? []),
         ...transaction.dirNames
       ],
-      // Screen Windows candidates together, then recheck dead candidates individually under the GC claim.
-      ...(isWindowsRemoteHost(options.host)
-        ? { resolveExtraPinnedDirNames: (candidates) => windowsLiveCandidates(options, candidates) }
-        : {
-            resolveExtraPinnedDirNames: async (candidates) => {
-              const recent =
-                keepDays === undefined
-                  ? []
-                  : await recentlyStagedCandidates(options, candidates, keepDays)
-              keptRecent = recent === null || recent.length > 0
-              const partners = recent && (await runtimePartnerPins(options))
-              return partners && [...recent, ...topodInstallDirNames(partners)]
-            }
-          }),
+      resolveExtraPinnedDirNames: async (candidates) => {
+        const kept = isWindowsRemoteHost(options.host)
+          ? await windowsLiveCandidates(options, candidates)
+          : await posixKeptCandidates(options, candidates)
+        keptForNow = kept === null || kept.length > 0
+        const partners =
+          kept && !isWindowsRemoteHost(options.host) ? await runtimePartnerPins(options) : []
+        return kept && partners && [...kept, ...topodInstallDirNames(partners)]
+      },
       isDirLive: (dir) => isTopodInstallDirLive(options, dir),
       ...(options.removeIncomplete ? { removeIncomplete: true } : {}),
       signal: options.signal
@@ -100,8 +98,8 @@ export async function gcOldTopodVersions(options: TopodGcOptions): Promise<boole
       signal: options.signal
     })
   }
-  // A recent build kept now still needs pruning once it ages.
-  return versionsClean && !keptRecent
+  // A slot kept for its age or a running daemon still needs pruning later.
+  return versionsClean && !keptForNow
 }
 
 /** Null when unreadable, which keeps every candidate. */
@@ -136,7 +134,18 @@ export async function isTopodInstallDirLive(
   }
 }
 
-/** Null means unknown host state and keeps every candidate; otherwise pin anything not proven dead. */
+/** Recently staged builds, and slots an older daemon or terminal host still runs from: readiness names only the newest daemon. */
+async function posixKeptCandidates(
+  options: TopodGcOptions,
+  candidates: readonly string[]
+): Promise<readonly string[] | null> {
+  const days = options.keepStagedWithinDays
+  const recent = days === undefined ? [] : await recentlyStagedCandidates(options, candidates, days)
+  const running = recent && (await slotsWithRunningProcesses(options, candidates))
+  return recent && running && [...recent, ...running]
+}
+
+/** Screens all candidates together. Null means unknown host state and keeps every candidate; otherwise pin anything not proven dead. */
 async function windowsLiveCandidates(
   options: TopodGcOptions,
   candidates: readonly string[]
@@ -148,7 +157,11 @@ async function windowsLiveCandidates(
   try {
     output = await execCommand(
       options.conn,
-      topodWindowsHomeOpCommand(options.host, options.remoteHome, 'liveness-many', dirs),
+      topodWindowsHomeOpCommand(options.host, options.remoteHome, 'liveness-many', [
+        options.userDataDir,
+        options.currentDirAbsPath,
+        ...dirs
+      ]),
       { wrapCommand: false, signal: options.signal }
     )
   } catch (error) {

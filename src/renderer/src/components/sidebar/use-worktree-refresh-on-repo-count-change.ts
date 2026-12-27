@@ -1,13 +1,13 @@
-import React, { useEffect } from 'react'
-import { useAppStoreKey } from '@/store/use-app-store-keys'
+import { useEffect, useRef } from 'react'
 import { appStoreActions } from '@/store/actions'
+import { useAppStoreKey } from '@/store/use-app-store-keys'
 
-/** Rescans worktrees when repos are added or removed after startup. */
-export function useRepoCountWorktreeRefresh(): void {
+/** Fetches every worktree again when the number of repos changes. */
+export function useWorktreeRefreshOnRepoCountChange(): void {
   const { fetchAllWorktrees } = appStoreActions
-  const repoCount = useAppStoreKey('repos', (s) => s.length)
+  const repoCount = useAppStoreKey('repos', (repos) => repos.length)
   const startupWorktreeRefreshCompleted = useAppStoreKey('startupWorktreeRefreshCompleted')
-  const previousRepoCountRef = React.useRef(repoCount)
+  const previousRepoCountRef = useRef(repoCount)
   useEffect(() => {
     const repoCountChanged = previousRepoCountRef.current !== repoCount
     previousRepoCountRef.current = repoCount

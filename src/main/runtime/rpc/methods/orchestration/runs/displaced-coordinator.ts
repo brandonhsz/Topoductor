@@ -11,7 +11,10 @@ import {
 } from '../../../../orchestration/addressing/orchestration-caller-identity'
 import { observeChatAssignee } from '../../../../orchestration/workers/lifecycle/chat-assignee'
 
-type CoordinatorLivenessRuntime = Pick<TopoRuntimeService, 'getLiveTerminalPaneKey'> & {
+type CoordinatorLivenessRuntime = Pick<
+  TopoRuntimeService,
+  'getLiveTerminalPaneKey' | 'getTerminalHandleForPaneKey'
+> & {
   parts: { registry: Pick<PtyRegistryPart, 'getTerminalLivenessVerdict'> }
 }
 
@@ -31,10 +34,19 @@ export function describeDisplacedCoordinator(
   if (address === null || address === mailboxAddressOf(caller)) {
     return undefined
   }
+  const liveness = coordinatorLiveness(runtime, db, previous)
+  // A pane restarted in place still coordinates its Run, under a new handle.
+  const paneHandle =
+    liveness !== 'live' && previous.topoSessionId === null && previous.paneKey !== null
+      ? runtime.getTerminalHandleForPaneKey(previous.paneKey)
+      : null
   return {
-    address,
+    address: paneHandle ?? address,
     consumerGeneration: before.consumer_generation,
-    liveness: coordinatorLiveness(runtime, db, previous)
+    liveness:
+      paneHandle === null
+        ? liveness
+        : coordinatorLiveness(runtime, db, { ...previous, terminalHandle: paneHandle })
   }
 }
 

@@ -100,7 +100,7 @@ export async function postTelegramPrompt(
       ? promptWithStatus(text, 'Answer in Topo to continue.')
       : sliceAtCodeUnitLimit(text, TELEGRAM_MAX_MESSAGE_CHARS),
     parseMode: topoOnly ? 'HTML' : undefined,
-    messageThreadId: target.kind === 'topic' ? target.threadId : undefined,
+    messageThreadId: target.threadId,
     replyMarkup: masked || topoOnly ? undefined : buildPromptKeyboard(token, options, isApproval)
   })
   if (masked) {

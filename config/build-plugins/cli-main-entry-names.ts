@@ -15,6 +15,10 @@ export const CLI_MAIN_ENTRY_NAMES = [
   'skills/bundled-skill-install/bundled-skill-local-host',
   'skills/bundled-skill-install/bundled-skill-installation',
   'filesystem/macos-tree-clone',
+  // `topo open` checks which process holds the profile lock.
+  'topod/instance-lock/topod-instance-lock',
+  'topod/instance-lock/topod-instance-lock-record',
+  'topod/instance-lock/topod-process-start-time',
   'topod/instance-lock/topod-stale-lock-reclaim',
   'topod/profile-state/topod-host-identity-reset',
   'managed-server/topod-serve-update-runtime',

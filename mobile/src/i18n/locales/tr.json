@@ -9739,6 +9739,9 @@
       "anyFallback": "Bir olay olduğunda",
       "lark": {
         "message": "Bir Feishu / Lark mesajı geldiğinde"
+      },
+      "telegram": {
+        "message": "Bir Telegram mesajı geldiğinde"
       }
     },
     "chatStartFailed": "Sohbet başlatılamadı",
