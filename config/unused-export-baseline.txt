@@ -80,7 +80,6 @@ bind-first-pane.test-fixture.ts movePaneFirst
 bot-activity-schema.ts botActivityView
 bot-chat-dispatches.ts botDispatches
 bot-group-list.ts withSavedGroup
-bot-group-peer-requests.ts wokenTurnOperation
 bot-group-store-db.ts UnreadBotGroupRoomMailRow
 bot-host-kept-lists.ts readKeptBotHostIds
 bot-item-operations.ts clearBotItemOnHost

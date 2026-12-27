@@ -287,7 +287,8 @@ export const AUTOMATION_METHODS = [
             { ...page, runs: await attachAutomationRunsWaiting(page.runs, waitingDeps) },
             context
           ),
-          remoteRpcContentBudget(requestId ?? '')
+          remoteRpcContentBudget(requestId ?? ''),
+          params.omitOutput
         )
       }
       if (params.limit !== undefined || params.cursor !== undefined) {
