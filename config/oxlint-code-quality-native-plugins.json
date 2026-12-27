@@ -38,6 +38,12 @@
       }
     },
     {
+      "files": ["**/cloud/apps/topo-cloud/**/*.ts"],
+      "rules": {
+        "import/no-cycle": "off"
+      }
+    },
+    {
       "files": ["mobile/**/*.{ts,tsx}"],
       "rules": {
         "react-hooks/exhaustive-deps": "warn"

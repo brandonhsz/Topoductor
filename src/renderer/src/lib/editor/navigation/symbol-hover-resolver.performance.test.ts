@@ -71,7 +71,7 @@ it('bounds a two-target alias barrel to one explicit hop', async () => {
         compilerOptions: { baseUrl: '.', paths: { '@/*': ['src/*', 'lib/*'] } }
       }),
       '/repo/src/components/index.ts':
-        "export * from '../../../components/ui/card'\nexport { Button } from '../../../components/ui/button'\n",
+        "export * from './card'\nexport { Button } from './button'\n",
       '/repo/src/components/button.ts': 'export function Button() {}\n',
       '/repo/src/app.ts': "import { Button } from '@/components'\nButton()\n"
     },

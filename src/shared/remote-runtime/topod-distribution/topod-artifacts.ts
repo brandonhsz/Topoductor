@@ -190,19 +190,19 @@ export const TOPOD_RIPGREP_LICENSE_ARTIFACTS = [
 
 /** `topo plugin types|test|check` read these from the CLI's app root, at their checkout paths. */
 export const TOPOD_PLUGIN_AUTHORING_ARTIFACTS = [
-  'declarative/topo.d.ts',
+  'declarative/orca.d.ts',
   'declarative/orca-components.d.ts',
   'declarative/orca-components-layout.d.ts',
   'declarative/orca-components-data.d.ts',
-  'declarative/topo-runtime.mjs',
-  'declarative/topo-testing.mjs',
-  'declarative/topo-test-hooks.mjs',
-  'declarative/topo-test-register.mjs',
-  'types/topo-host.d.ts',
-  'types/topo-frame.d.ts',
-  'types/topo-worker.d.ts',
+  'declarative/orca-runtime.mjs',
+  'declarative/orca-testing.mjs',
+  'declarative/orca-test-hooks.mjs',
+  'declarative/orca-test-register.mjs',
+  'types/orca-host.d.ts',
+  'types/orca-frame.d.ts',
+  'types/orca-worker.d.ts',
   'types/orca-services.d.ts',
-  'types/topo-testing.d.ts'
+  'types/orca-testing.d.ts'
 ].map((file) => `resources/plugins/${file}`)
 
 /** The skill plugin native-chat agents load by path; mirrors resources/native-chat-visuals. */
