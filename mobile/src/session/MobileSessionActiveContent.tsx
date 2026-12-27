@@ -117,7 +117,7 @@ export function MobileSessionActiveContent(props: {
   const { showLoadingState, showEmptyState } = controller.presentation
   const { keyboardLift, activeTerminalKeyboardLift } =
     useMobileSessionContentKeyboardLift(controller)
-  const openUrlInTopo = useOpenUrlInTopo(controller)
+  const openUrlInTopo = useOpenUrlInTopo(controller, true)
   const terminalLinks = useMobileTerminalLinkOpen(controller, openUrlInTopo)
   const hostProfile = useHostProfile(hostId)
   const hostTitle = useHostDisplay(hostProfile).title
