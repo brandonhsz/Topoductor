@@ -1,5 +1,6 @@
 import type { BotActionRules } from '../../../../shared/bots/bot-action-rules'
 import type { ReadOnlySessionMode } from '../../../bots/bot-look-around-policy'
+import type { SuggestInput, SuggestOutcome } from '../../../bots/look-around/bot-look-around-state'
 import type { SessionMcpTools } from '../../../mcp-servers/session-mcp-tools'
 import type { AgentSessionJournalIdentity } from '../../../../shared/agent-session/journal/agent-session-journal-identity'
 import type { AgentChatPermissionChoice } from '../../../../shared/agent-launch/permissions/agent-chat-permission-mode'
@@ -43,6 +44,8 @@ export type StructuredAgentLaunchSources = {
   refreshAfterMissingProgram?: (askedAt: number) => Promise<void>
   /** How a session may only read (a bot's look-around or tidy-up); absent or null: it isn't. */
   readOnlySession?: (sessionId: string) => ReadOnlySessionMode | null
+  /** Saves a look-around run's suggestion; it refuses any other session. */
+  suggestFromLook?: (sessionId: string, input: SuggestInput) => SuggestOutcome
   /** A bot chat's action rules, read live at each tool call; null for any other session. */
   botActionRules?: BotActionRulesOf
   /** Work every launch of this session waits for, read-only ones too; a rejection stops the launch. */
@@ -102,6 +105,8 @@ export type StructuredAgentLaunchBasis = Pick<
   permissionMode?: AgentChatPermissionChoice
   /** The session may only read: the agent's part adds its own enforcement of this mode. */
   readOnly: ReadOnlySessionMode | null
+  /** Set only for a look-around run: saves its suggestion without a shell. */
+  suggest?: (input: SuggestInput) => SuggestOutcome
   /** The bot's rules for actions it takes on its own, read live; null when it is no bot's chat. */
   actionRules?: (() => BotActionRules | undefined) | null
   /** The run needs no tools (`toolFreeSession`): it gets no skills either, and a part that can't

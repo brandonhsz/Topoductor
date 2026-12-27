@@ -17,7 +17,7 @@ import {
 } from '../topod/wsl-topod-account-facts'
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import type { WslTopodConnectIntent } from '../topod/wsl-topod-connection-status'
-import { isRuntimeEnvironmentManuallyDisconnected } from '../../ipc/runtime-environments/connectivity/runtime-environment-manual-disconnect'
+import { isRuntimeEnvironmentManuallyDisconnected } from '../../runtime/environments/connectivity/runtime-environment-manual-disconnect'
 import { rereadWslDistroRegistryIdShared } from '../discovery/wsl-distro-registry-id'
 import { connectReplacedWslDistro, replacedWslDistroGuid } from './wsl-host-replaced-distro-connect'
 

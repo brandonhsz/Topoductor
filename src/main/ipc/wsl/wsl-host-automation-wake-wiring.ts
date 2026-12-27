@@ -6,7 +6,7 @@ import {
   writeWslHostAutomationWakes
 } from '../../wsl/host-lifecycle/wsl-host-automation-wake-store'
 import type { WslHostService } from '../../wsl/host-lifecycle/wsl-host-service'
-import { callRuntimeEnvironment } from '../runtime-environments/requests/runtime-environment-transport-routing'
+import { callRuntimeEnvironment } from '../../runtime/environments/requests/runtime-environment-transport-routing'
 import { onWslTopodHostAutomationsChanged } from '../../wsl/topod/wsl-topod-host-environments'
 
 // A connected host's schedule can change from any client; re-read it this often.

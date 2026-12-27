@@ -20,7 +20,7 @@ import {
 } from '../../../managed-server/lifecycle/topod-runtime-conversion-wiring'
 import { enableMovedTopodAutomationsForTarget } from '../../../persistence/migrating-topod-catalog/retained-source/topod-migration-moved-automations'
 import { requiredString } from './topod-runtime-lifecycle-handlers'
-import { publishResolvedChangedHostStatus } from './runtime-environment-managed-tunnel'
+import { publishResolvedChangedHostStatus } from '../../../runtime/environments/managed-topod/runtime-environment-managed-tunnel'
 import { runTargetLifecycle } from '../../../ssh/targets/ssh-target-lifecycle-queue'
 
 export function registerTopodDeltaMoveHandlers(

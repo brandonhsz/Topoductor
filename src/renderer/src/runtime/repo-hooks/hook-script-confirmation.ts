@@ -9,7 +9,6 @@ import {
   canUseRepoWideTrust,
   isTopoHookContentApproved,
   isTopoHookRepoIdOnSeveralHosts,
-  isTopoHookRepoTrusted,
   type TopoHookTrustKind
 } from '../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
 import { projectGroupHookTrustKey } from '../../../../shared/workspace-setup/hooks/workspace-hook-owner'
@@ -63,15 +62,11 @@ function sharedArchiveFolder(
 export function isDesktopHookRepoTrusted(
   state: Pick<AppState, 'repos' | 'projectGroups' | 'trustedTopoHooks'>,
   repoId: string,
-  context: HookTrustContext,
-  scriptKind?: TopoHookTrustKind,
-  hostId?: ExecutionHostId
+  _context?: HookTrustContext,
+  _scriptKind?: TopoHookTrustKind,
+  _hostId?: ExecutionHostId
 ): boolean {
-  return context === 'vm' || scriptKind === 'setup'
-    ? canUseRepoWideTrust(state.trustedTopoHooks, state.repos, repoId)
-    : isTopoHookRepoTrusted(state.trustedTopoHooks, state.repos, repoId, {
-        sharedFolderArchive: sharedArchiveFolder(state, repoId, scriptKind, hostId) !== null
-      })
+  return canUseRepoWideTrust(state.trustedTopoHooks, state.repos, repoId)
 }
 
 const NEVER_CANCEL_TRUST_CHECK = (): boolean => false
@@ -219,10 +214,7 @@ export async function confirmScriptContent(
   if (
     !scriptContent ||
     (skippedSetupReview !== 'settings' &&
-      (versionOnly ||
-        pairedHost ||
-        sharedFolder !== null ||
-        (scriptKind === 'setup' && skippedSetupReview !== 'automation')) &&
+      !(scriptKind === 'setup' && skippedSetupReview === 'automation') &&
       existingHashes.includes(contentHash))
   ) {
     if (scriptKind === 'setup' && scriptContent) {

@@ -7,7 +7,7 @@ import {
   reclaimManagedTopodStaleLock,
   restartManagedTopod,
   type ManagedTopodActionOptions
-} from './managed-topod-actions'
+} from '../../../runtime/environments/managed-topod/managed-topod-actions'
 import { requiredString } from './topod-runtime-lifecycle-handlers'
 
 export function registerTopodRuntimeMaintenanceHandlers(

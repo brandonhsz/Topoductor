@@ -89,7 +89,7 @@ export async function attachTopodRuntimeServices(args: {
   )
   // A headless host dials its own paired servers; one removed by `topo environment rm` must stop.
   const { watchRemovedRuntimeEnvironmentTransports } =
-    await import('../../ipc/runtime-environments/catalog/runtime-environment-removed-transports')
+    await import('../../runtime/environments/catalog/runtime-environment-removed-transports')
   registerCleanup(watchRemovedRuntimeEnvironmentTransports(userDataPath))
   return relay
 }

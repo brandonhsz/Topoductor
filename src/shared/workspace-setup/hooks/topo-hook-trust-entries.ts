@@ -5,16 +5,6 @@ import type {
 
 export type TopoHookTrustKind = Exclude<keyof PersistedTrustedTopoHookRepo, 'all'>
 
-const TOPO_HOOK_TRUST_KINDS = [
-  'setup',
-  'initialize',
-  'refresh',
-  'commands',
-  'archive',
-  'issueCommand',
-  'vmRecipe'
-] as const satisfies readonly TopoHookTrustKind[]
-
 export function isTopoHookRepoIdOnSeveralHosts(
   repos: readonly { id: string }[],
   repoId: string
@@ -29,28 +19,6 @@ export function canUseRepoWideTrust(
 ): boolean {
   // Why: with the id on two hosts, trusting one row's script could run the other's unseen.
   return Boolean(trust[repoId]?.all) && !isTopoHookRepoIdOnSeveralHosts(repos, repoId)
-}
-
-/**
- * Repo-wide trust; on a single host, an approval of any hook kind also trusts the repo.
- * A folder's archive runs in the folder every workspace shares, so only Always trust covers it.
- */
-export function isTopoHookRepoTrusted(
-  trust: PersistedTrustedTopoHooks,
-  repos: readonly { id: string }[],
-  repoId: string,
-  { sharedFolderArchive = false }: { sharedFolderArchive?: boolean } = {}
-): boolean {
-  if (canUseRepoWideTrust(trust, repos, repoId)) {
-    return true
-  }
-  return (
-    !sharedFolderArchive &&
-    !isTopoHookRepoIdOnSeveralHosts(repos, repoId) &&
-    TOPO_HOOK_TRUST_KINDS.some(
-      (kind) => approvedTopoHookContentHashes(trust, repoId, kind).length > 0
-    )
-  )
 }
 
 // Bounded, so a long-lived repo can't accumulate every script it ever had; large enough that

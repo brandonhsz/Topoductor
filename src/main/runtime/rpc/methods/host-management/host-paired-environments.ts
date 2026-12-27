@@ -8,7 +8,7 @@ import {
   type HostPairedEnvironmentsResult
 } from '../../../../../shared/remote-runtime/host-catalog/paired-environments-contract'
 import { listEnvironments } from '../../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { publicRuntimeEnvironmentWithHostKey } from '../../../../ipc/runtime-environments/catalog/runtime-environment-host-key'
+import { publicRuntimeEnvironmentWithHostKey } from '../../../../runtime/environments/catalog/runtime-environment-host-key'
 import { defineMethod } from '../../core'
 
 /** Names and identities only; endpoints and credentials never leave this host. */

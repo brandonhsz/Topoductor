@@ -3438,6 +3438,7 @@
       "recipeResultPairingCodeInvalid": "Recipe result pairingCode is not a valid Topo pairing code.",
       "recipeResultProjectRootNotAbsolute": "Recipe result projectRoot must be an absolute runtime path.",
       "recipeTimedOut": "The recipe {{mode}} step did not finish within {{timeout}}, so Topo stopped it. Check the recipe output, or raise timeoutSeconds in topo.yaml if it needs longer.",
+      "recipeTrustMismatch": "Recipe {{recipeId}} changed in topo.yaml and needs approval before running.",
       "remoteRepoUnsupported": "Ephemeral VM recipes run on the local desktop host in v1.",
       "repoNotFound": "Repo not found: {{repoId}}",
       "resumeExited": "Resume exited with code {{exitCode}}.",

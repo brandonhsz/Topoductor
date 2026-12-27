@@ -24,7 +24,6 @@ import type {
   AutomationUpdatePreconditions
 } from '../../../../shared/automations/ownership/automation-owner-precondition'
 import type { EventRunOptions } from '../../../automations/automation-trigger-runs'
-import { paginateAutomationRuns } from '../../../../shared/automations/history/automation-run-cursor'
 import * as BatchUpdate from './runtime-automation-batch-update'
 import { runtimeAutomationCreateRecord } from './runtime-automation-create-record'
 import * as AutomationDelete from './runtime-automation-delete'
@@ -85,35 +84,31 @@ export class RuntimeAutomationController {
   }
 
   list(): Automation[] {
-    return this.store?.listAutomations ? this.store.listAutomations() : this.unavailable()
+    return this.store ? this.store.listAutomations() : this.unavailable()
   }
 
   listRuns(automationId?: string) {
-    return this.store?.listAutomationRuns
-      ? this.store.listAutomationRuns(automationId)
-      : this.unavailable()
+    return this.store ? this.store.listAutomationRuns(automationId) : this.unavailable()
   }
 
   listRunsByAutomation(automationIds: readonly string[]) {
-    return this.store?.listAutomationRunsByAutomation
+    return this.store
       ? this.store.listAutomationRunsByAutomation(automationIds)
       : this.unavailable()
   }
 
   listRunsPage(automationId?: string, limit?: number, cursor?: string) {
-    return this.store?.listAutomationRunsPage
+    return this.store
       ? this.store.listAutomationRunsPage(automationId, limit, cursor)
-      : paginateAutomationRuns(this.listRuns(automationId), limit, cursor)
-  }
-
-  listForScope(params: AutomationListParams = {}): AutomationListResult {
-    return this.store?.listAutomationsForScope
-      ? this.store.listAutomationsForScope(params)
       : this.unavailable()
   }
 
+  listForScope(params: AutomationListParams = {}): AutomationListResult {
+    return this.store ? this.store.listAutomationsForScope(params) : this.unavailable()
+  }
+
   ownerPrecondition(id: string): AutomationOwnerPrecondition | null {
-    return this.store?.automationOwnerPrecondition?.(id) ?? null
+    return this.store?.automationOwnerPrecondition(id) ?? null
   }
 
   show(id: string): Automation {
@@ -133,7 +128,7 @@ export class RuntimeAutomationController {
     pendingOfferBotId?: string
   ): Promise<Automation> {
     const store = this.store
-    if (!store?.createAutomation) {
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
     const [
@@ -178,10 +173,9 @@ export class RuntimeAutomationController {
     options?: AutomationUpdatePreconditions
   ): Promise<Automation> {
     const store = this.store
-    if (!store?.updateAutomation) {
+    if (!store) {
       throw new Error('runtime_unavailable')
     }
-    const updateAutomation = store.updateAutomation.bind(store)
     const current = this.show(id)
     const [
       { copyRuntimeAutomationPatchValues, hasRuntimeAutomationUpdateValue },
@@ -247,7 +241,7 @@ export class RuntimeAutomationController {
       // Checked with the write, so a pass that read it earlier never overwrites a newer edit.
       assertBotPlacesUnchanged(this.show(id), options?.unchangedSince)
       assertAutomationBotAtWrite(store, updates.bot)
-      const automation = updateAutomation(id, on ? { ...patch, on } : patch, {
+      const automation = store.updateAutomation(id, on ? { ...patch, on } : patch, {
         ...options,
         resolvedRepo
       })
@@ -308,7 +302,7 @@ export class RuntimeAutomationController {
     expectedOwner: AutomationOwnerPrecondition | undefined,
     operation: AutomationOwnerFenceOperation
   ): void {
-    if (!this.store?.assertAutomationOwnerFence) {
+    if (!this.store) {
       if (expectedOwner) {
         throw new Error('runtime_unavailable')
       }

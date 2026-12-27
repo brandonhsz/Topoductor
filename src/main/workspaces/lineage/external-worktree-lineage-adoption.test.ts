@@ -108,6 +108,7 @@ function setup(
   const store: AdoptionStore = {
     getRepos,
     getWorktreeMeta: (id) => meta.get(id),
+    getWorktreeMetaForHost: () => undefined,
     setWorktreeMeta,
     getWorktreeLineage: (id) => lineage.get(id),
     setWorktreeLineage

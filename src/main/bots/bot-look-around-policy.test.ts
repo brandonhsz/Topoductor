@@ -8,6 +8,11 @@ const ALLOW = 'allow'
 const BASH: readonly (readonly [string, string])[] = [
   ['gh pr view 12 --repo o/r', ALLOW],
   ['topo bot list', ALLOW],
+  ['topo discord read discord:710000000000000001:710000000000000002', ALLOW],
+  [
+    'topo discord read discord:710000000000000001:710000000000000002 --download 710000000000000501',
+    '"--download" makes "topo discord read" more than a read'
+  ],
   ['topo bot item show 3', ALLOW],
   ['topo bot chats --bot ranger', ALLOW],
   ['topo bot chats close chat:1 --bot ranger', 'changes which tabs are open'],
@@ -132,6 +137,11 @@ const BASH: readonly (readonly [string, string])[] = [
 
 const POWERSHELL: readonly (readonly [string, string])[] = [
   ['topo bot list', ALLOW],
+  ['topo discord read discord:710000000000000001:710000000000000002', ALLOW],
+  [
+    'topo discord read discord:710000000000000001:710000000000000002 --download 710000000000000501',
+    '"--download" makes "topo discord read" more than a read'
+  ],
   ['gh pr view 12 --repo o/r', ALLOW],
   ['git log -3; git status', ALLOW],
   ['git status && git log -3', ALLOW],
@@ -291,6 +301,12 @@ describe('lookAroundToolDecision', () => {
   it('names a refused tool', () => {
     const answer = lookAroundToolDecision('WebFetch', { url: 'https://example.com' })
     expect(answer.decision === 'deny' && answer.reason).toContain('the WebFetch tool')
+  })
+
+  it('allows no MCP tool but its own suggest', () => {
+    expect(lookAroundToolDecision('mcp__topo-suggestions__suggest', {}).decision).toBe('allow')
+    expect(lookAroundToolDecision('mcp__topo-suggestions__delete', {}).decision).toBe('deny')
+    expect(lookAroundToolDecision('mcp__github__suggest', {}).decision).toBe('deny')
   })
 
   it('refuses global server selector flags on topo commands without echoing values', () => {

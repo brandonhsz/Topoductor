@@ -3,7 +3,7 @@ import {
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment
 } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { disconnectRegisteredSshTarget } from '../../ipc/ssh/ssh-session-teardown'
+import { disconnectRegisteredSshTarget } from '../../ssh/application/ssh-session-teardown'
 import type { TopodMigrationDestinationCatalog } from '../migration/catalog/topod-migration-destination-catalog'
 import {
   abortRemoteTopodMigrationCatalog,
