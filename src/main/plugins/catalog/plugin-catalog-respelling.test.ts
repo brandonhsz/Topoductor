@@ -167,7 +167,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
           publisher: 'acme',
           name: 'Demo',
           version: '1.0.0',
-          engines: { topo: '>=1.0.0' },
+          engines: { orca: '>=1.0.0' },
           pluginApi: 1,
           contributes: { panels: [], commands: [], events: [] },
           capabilities: []
@@ -252,7 +252,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
           publisher: 'acme',
           name: 'Demo',
           version: '1.0.1',
-          engines: { topo: '>=1.0.0' },
+          engines: { orca: '>=1.0.0' },
           pluginApi: 1,
           contributes: { panels: [], commands: [], events: [] },
           capabilities: []
