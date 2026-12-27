@@ -11,6 +11,8 @@ import {
 } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import { TopodManagedPairingRepairFailedError } from '../../managed-server/lifecycle/topod-managed-pairing-repair-failure'
 import { topodLaunchBlockedCause } from '../../managed-server/activation/topod-launch-blocked'
+import { noteWslHostFailure } from './wsl-host-failure-note'
+import { wslHostFailureReason } from './wsl-host-failure-reason'
 
 /**
  * Liveness keeps reconnecting a running host whose connect failed, so a call that met the failure
@@ -32,12 +34,18 @@ export function retryableConnectFailure(distro: string, error: unknown): unknown
   ) {
     return error
   }
-  return notReachableYet(distro, errorMessage(error))
+  return noteWslHostFailure(
+    notReachableYet(distro, errorMessage(error)),
+    wslHostFailureReason(error)
+  )
 }
 
 /** Liveness is still deciding whether the distro stopped: a pane attaching now retries, never boots. */
 export function settlingConnectFailure(distro: string): RemoteRuntimeClientError {
-  return notReachableYet(distro, 'it is still settling after its server exited')
+  return noteWslHostFailure(
+    notReachableYet(distro, 'it is still settling after its server exited'),
+    'contact_lost'
+  )
 }
 
 function notReachableYet(distro: string, reason: string): RemoteRuntimeClientError {

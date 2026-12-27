@@ -69,7 +69,7 @@ async function readFolderWorkspaceRepos(
     return undefined
   }
   const [folders, groups, repos] = await Promise.all([
-    client.call<{ folderWorkspaces: FolderWorkspace[] }>('folderWorkspace.list'),
+    client.call('folderWorkspace.list'),
     client.call<{ groups: ProjectGroup[] }>('projectGroup.list'),
     client.call<{ repos: Repo[] }>('repo.list', {})
   ])
