@@ -1,4 +1,4 @@
-import { TopoRuntimeWithOnClientDisconnected } from '../layout/terminal-client-disconnect'
+import { TopoRuntimeWithHasRecentTerminalOutputPath } from '../output/terminal-output-path'
 import { PtyExitFacts } from './pty-exit-facts'
 import { PtyExitListeners } from './pty-exit-listeners'
 import { TerminalWorkerModelWait } from './terminal-worker-model-wait'
@@ -26,7 +26,7 @@ import { agentExitEnding, CLOSED_WORKER_GONE } from './agent-exit-ending'
 import { matchesProcessIncarnation } from '../../orchestration/terminal-authority/release/worker-terminal-process-liveness'
 
 /** A worker's terminal ending or losing its agent, told to the Dispatch it runs. */
-export abstract class RuntimePtyExitWorkerObservation extends TopoRuntimeWithOnClientDisconnected {
+export abstract class RuntimePtyExitWorkerObservation extends TopoRuntimeWithHasRecentTerminalOutputPath {
   abstract resolveTerminalPane(paneKey: string): RuntimeTerminalResolvePane
 
   protected readonly ptyExitFacts = new PtyExitFacts(
@@ -39,11 +39,12 @@ export abstract class RuntimePtyExitWorkerObservation extends TopoRuntimeWithOnC
     this.intentionalPtyStops
   )
 
-  protected readonly coordinatorPanes = new CoordinatorPaneRetirement(
+  readonly coordinatorPanes = new CoordinatorPaneRetirement(
     {
       getExistingDb: () => this.getExistingOrchestrationDb(),
       getWorkspaceSession: (worktreeId) => this.getWorkspaceSessionForWorktree(worktreeId),
-      getLeaves: () => this.leaves.values()
+      getLeaves: () => this.leaves.values(),
+      getProviderSessionRows: () => this.getAgentProviderSessionRows()
     },
     this.ptyExitFacts
   )

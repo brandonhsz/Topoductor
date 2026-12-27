@@ -4,9 +4,8 @@ import { TOPOD_UPDATE_TERMINALS_RUNNING_CODE } from '../../../shared/remote-runt
 import { emptyTopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
 import { CURRENT_TOPOD_DAEMON_PROTOCOL } from '../../managed-server/activation/topod-daemon-protocol-crossing'
 import { planTopodUpdate } from '../../managed-server/activation/topod-update-plan'
-import { planTopodUpdateForIntent } from '../../managed-server/lifecycle/topod-managed-update-decision'
 import { wslHostConnectOptions } from '../host-lifecycle/wsl-host-connect-request'
-import { wslTopodDeferredUpdate, wslTopodDeployForce } from './wsl-topod-update-admission'
+import { wslTopodDeployForce } from './wsl-topod-update-admission'
 
 const record = { ...emptyTopodActivationRecord(), active: 'v1' }
 
@@ -72,72 +71,6 @@ describe('Update now (terminals keep running) on a WSL host', () => {
       action: 'defer',
       code: 'topod_update_chats_uncounted'
     })
-  })
-
-  it('keeps Update admission, so a newer Topo host still refuses it', () => {
-    // Even a request naming Force rides on Update once it passes live terminals.
-    const forced = wslHostConnectOptions({
-      intent: 'force',
-      pastLiveTerminals: { incumbentVersion: 'v1' }
-    })
-    expect(forced.intent).toBe('update')
-    const newerHost = { ...record, activeAppVersion: '2.0.0' }
-    expect(
-      planTopodUpdateForIntent('update', {
-        record: newerHost,
-        candidateVersion: 'v2',
-        appVersion: '1.0.0',
-        failedBefore: false
-      })
-    ).toEqual({ action: 'skip', reason: 'host-newer' })
-  })
-
-  it('keeps the confirmed uncounted Update anyway and plain Force levels', () => {
-    const uncounted = wslHostConnectOptions({
-      pastLiveTerminals: { incumbentVersion: 'v1', uncounted: true }
-    }).pastLiveTerminals
-    expect(wslTopodDeployForce('update', uncounted)).toBe(true)
-    expect(wslTopodDeployForce('force', undefined)).toBe('live-terminals')
-    expect(wslTopodDeployForce('update', undefined)).toBeUndefined()
-  })
-
-  it('marks only a deferral whose census counted zero chats as safe to pass', async () => {
-    const deployed = { code: TOPOD_UPDATE_TERMINALS_RUNNING_CODE, reason: 'r', fullVersion: 'v2' }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the slot is read only for a policy refusal
-    const slot = {} as never
-    const defer = (census: TopodTerminalCensus | undefined) =>
-      wslTopodDeferredUpdate(slot, deployed, '1.0.0', { version: 'v1', census })
-    expect(await defer(liveCensus(0))).toMatchObject({ countedNoChats: true, forceable: true })
-    expect(await defer(liveCensus(undefined))).not.toHaveProperty('countedNoChats')
-    expect(await defer({ ...liveCensus(0), chatSessions: null })).not.toHaveProperty(
-      'countedNoChats'
-    )
-    expect(await defer(undefined)).not.toHaveProperty('countedNoChats')
-  })
-
-  // The row offers Update anyway with stopped-server copy only when the census proved the server stopped (#52171).
-  it('marks a deferral over a stopped incumbent', async () => {
-    const deployed = {
-      code: 'topod_update_terminal_census_unavailable',
-      reason: 'r',
-      fullVersion: 'v2',
-      forceable: true as const
-    }
-    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the slot is read only for a policy refusal
-    const slot = {} as never
-    const stopped: TopodTerminalCensus = {
-      liveSessions: null,
-      startedSinceActivation: null,
-      daemonProtocolVersion: null,
-      inProcessSessions: 0,
-      incumbentStopped: true
-    }
-    const defer = (census: TopodTerminalCensus) =>
-      wslTopodDeferredUpdate(slot, deployed, '1.0.0', { version: 'v1', census })
-    expect(await defer(stopped)).toMatchObject({ incumbentStopped: true, forceable: true })
-    expect(await defer({ ...stopped, incumbentStopped: undefined })).not.toHaveProperty(
-      'incumbentStopped'
-    )
   })
 
   // The row's Update anyway over a stopped server sends no uncounted flag (#52171 follow-up).

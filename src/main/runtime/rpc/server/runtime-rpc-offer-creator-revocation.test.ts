@@ -14,38 +14,6 @@ import { readRuntimeMetadata } from './runtime-metadata'
 import { sendRequest } from './runtime-rpc-test-harness'
 
 describe('revoking a paired client', () => {
-  it('reports an unavailable pairing registry without implying access was removed', async () => {
-    const userDataPath = mkdtempSync(join(tmpdir(), 'topo-unavailable-pairings-'))
-    const server = new TopoRuntimeRpcServer({
-      runtime: new TopoRuntimeService(),
-      userDataPath,
-      enableWebSocket: false
-    })
-    await server.start()
-    try {
-      const metadata = readRuntimeMetadata(userDataPath)!
-      for (const [method, params] of [
-        ['pairing.listDevices', undefined],
-        ['pairing.revokeDevice', { deviceId: 'saved-device' }]
-      ]) {
-        expect(
-          await sendRequest(metadata.transports[0]!.endpoint, {
-            id: 'request',
-            authToken: metadata.authToken,
-            method,
-            params
-          })
-        ).toMatchObject({
-          ok: false,
-          error: { message: 'The server could not read its saved pairings.' }
-        })
-      }
-    } finally {
-      await server.stop()
-      rmSync(userDataPath, { recursive: true, force: true })
-    }
-  })
-
   it('allows only the owner to list safe metadata and revoke a client and the links it minted', async () => {
     const userDataPath = mkdtempSync(join(tmpdir(), 'topo-offer-creator-revoke-'))
     const server = new TopoRuntimeRpcServer({

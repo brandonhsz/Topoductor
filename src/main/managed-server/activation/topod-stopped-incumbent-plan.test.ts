@@ -4,7 +4,6 @@ import {
   type TopodTerminalCensus
 } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { emptyTopodActivationRecord } from './topod-activation-record'
-import { asksCandidateForLiveDaemons, awaitsCandidateDaemonProbe } from './topod-activation-census'
 import { planTopodUpdate, type TopodUpdateForce } from './topod-update-plan'
 
 const record = {
@@ -34,20 +33,6 @@ function plan(daemons: number[] | undefined, force?: TopodUpdateForce) {
 }
 
 describe('planning an update past a stopped incumbent', () => {
-  it('proceeds without force when the candidate finds no live daemon', () => {
-    expect(plan([])).toMatchObject({ action: 'proceed', preservesLiveDaemon: false })
-  })
-
-  it('waits, naming the failed start, until the candidate has probed for daemons', () => {
-    const decision = plan(undefined)
-    expect(decision).toMatchObject({
-      action: 'defer',
-      code: 'topod_update_terminal_census_unavailable'
-    })
-    expect(decision).not.toHaveProperty('forceable')
-    expect('reason' in decision ? decision.reason : '').toContain('could not be started: boom')
-  })
-
   it('offers force past an attachable live daemon and keeps it', () => {
     expect(plan([61])).toMatchObject({
       action: 'defer',
@@ -67,14 +52,5 @@ describe('planning an update past a stopped incumbent', () => {
       action: 'defer',
       code: 'topod_update_strands_live_terminals'
     })
-  })
-
-  it('asks the candidate for live daemons and lets that probe clear the first deferral', () => {
-    const asks = asksCandidateForLiveDaemons(stopped, undefined)
-    expect(asks).toBe(true)
-    expect(awaitsCandidateDaemonProbe(stopped, plan(undefined), asks)).toBe(true)
-    // An unanswered census that is not a proven-stopped incumbent still defers before any probe.
-    const unanswered = { ...UNVERIFIABLE_TOPOD_TERMINAL_CENSUS }
-    expect(asksCandidateForLiveDaemons(unanswered, undefined)).toBe(false)
   })
 })

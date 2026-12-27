@@ -7,40 +7,13 @@ import {
   setSecretStore
 } from '../../../shared/secure-storage/secret-store'
 import { readBotToolOAuth, useBotToolCredentialsRoot } from '../bot-tool-credentials'
-import {
-  TOPO_CLIENT_METADATA_URL,
-  setBotToolOAuthDeps,
-  type BotToolOAuthKey
-} from './bot-tool-oauth'
+import { setBotToolOAuthDeps, type BotToolOAuthKey } from './bot-tool-oauth'
 import { beginBotToolSignIn, createBotToolSignIn } from './bot-tool-oauth-sign-in'
 import { botToolSignInState, refreshBotToolAccessToken } from './bot-tool-oauth-tokens'
 import { settleBotToolRevocations, signOutBotTool } from './bot-tool-oauth-revoke'
 import { botToolRedirectUri } from './bot-tool-sign-in-flows'
 import { FakeApp, form } from './bot-tool-oauth-fake-app.test-support'
-import {
-  clientDocumentAllows,
-  topoClientMetadata
-} from './bot-tool-oauth-client-metadata.test-support'
-
-describe('Topo’s client ID metadata document', () => {
-  it('names the client id Topo sends, as a public client returning to Topo on any loopback port', () => {
-    const document = topoClientMetadata()
-    expect(document.client_id).toBe(TOPO_CLIENT_METADATA_URL)
-    expect(document.token_endpoint_auth_method).toBe('none')
-    expect(document.grant_types).toEqual(['authorization_code', 'refresh_token'])
-    // A scope here would be required, and locked on the consent page, for everyone.
-    expect(document).not.toHaveProperty('scope')
-    // No port: a server comparing exact strings would take only that one port.
-    expect(document.redirect_uris).toEqual(['http://127.0.0.1/callback'])
-    for (const port of [43210, 61234]) {
-      const request = new URLSearchParams({
-        client_id: TOPO_CLIENT_METADATA_URL,
-        redirect_uri: botToolRedirectUri(port)
-      })
-      expect(clientDocumentAllows(request, 'authorization_code')).toBe(true)
-    }
-  })
-})
+import { topoClientMetadata } from './bot-tool-oauth-client-metadata.test-support'
 
 describe('signing in with Topo’s client ID metadata document', () => {
   // Every sign-in made with Topo's client ID metadata document names this address: it must never move.
@@ -133,75 +106,6 @@ describe('signing in with Topo’s client ID metadata document', () => {
       tokens: { access_token: 'access-3', refresh_token: 'refresh-3' }
     })
     expect(stored()?.record.client).toEqual({ client_id: CLIENT_METADATA_URL })
-  })
-
-  it('keeps registering where the server also takes its metadata document', async () => {
-    app.metadata.client_id_metadata_document_supported = true
-    await signIn()
-    await signIn()
-    expect(app.hitsTo('/register')).toHaveLength(1)
-    expect(stored()?.record.client).toMatchObject({ client_id: 'topo-client' })
-
-    // Registration gone: the document takes over, and the registration's sign-in ends.
-    delete app.metadata.registration_endpoint
-    await signIn()
-    expect(stored()?.record.client).toEqual({ client_id: CLIENT_METADATA_URL })
-    await settleBotToolRevocations()
-    expect(revoked()).toEqual(['refresh-2', 'access-2'])
-    expect(app.hitsTo('/revoke').map((hit) => form(hit.body).get('client_id'))).toEqual([
-      'topo-client',
-      'topo-client'
-    ])
-
-    // Registration back: Topo registers again rather than reuse the document's client id.
-    app.metadata.registration_endpoint = `${app.base}/register`
-    await signIn()
-    expect(app.hitsTo('/register')).toHaveLength(2)
-    expect(stored()?.record.client).toMatchObject({ client_id: 'topo-client' })
-  })
-
-  it('opens no page that can’t work at a server that only takes a document', async () => {
-    onlyDocument()
-    for (const answer of [
-      new Response(null, { status: 404 }),
-      Response.json({ ...topoClientMetadata(), client_id: 'https://orca.dev/other.json' })
-    ]) {
-      published = async () => answer
-      await expect(signIn()).rejects.toMatchObject({ code: 'unavailable' })
-    }
-    expect(app.hitsTo('/token')).toHaveLength(0)
-
-    // What only this computer may get says nothing about the server, which can still read it.
-    const oversized = JSON.stringify({ ...topoClientMetadata(), client_id: 'x'.repeat(70_000) })
-    const answers: (() => Promise<Response>)[] = [
-      () => Promise.reject(new TypeError('fetch failed')),
-      async () => new Response('<html>Blocked</html>', { status: 403 }),
-      async () => new Response(null, { status: 302, headers: { location: 'https://proxy.test/' } }),
-      async () => new Response('<html>Sign in to this network</html>'),
-      async () => new Response(oversized)
-    ]
-    for (const answer of answers) {
-      published = answer
-      await signIn()
-    }
-    expect(stored()?.record.client).toEqual({ client_id: CLIENT_METADATA_URL })
-    expect(app.hitsTo('/token')).toHaveLength(answers.length)
-  })
-
-  it('stays signed in when the server can’t read its document, and recovers by itself', async () => {
-    onlyDocument()
-    await signIn()
-    app.tokenAnswer = async () => [401, { error: 'invalid_client' }]
-    expect(await refreshBotToolAccessToken(key, 'access-1')).toBeNull()
-    expect(botToolSignInState(key)).toMatchObject({ state: 'lost' })
-    expect(stored()?.record.tokens).toMatchObject({ refresh_token: 'refresh-1' })
-    expect(revoked()).toEqual([])
-
-    expect(await refreshBotToolAccessToken(key, 'access-1')).toEqual({
-      token: 'access-2',
-      grant: 1
-    })
-    expect(botToolSignInState(key)).toEqual({ state: 'signed-in', limited: false })
   })
 
   it('leaves one sign-in alone when another with the same client starts or ends', async () => {

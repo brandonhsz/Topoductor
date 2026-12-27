@@ -1,4 +1,4 @@
-import { TopoRuntimeWithBrowserWorkspaceRouting } from '../../browser/client-pages/runtime-browser-workspace-routing'
+import { TopoRuntimeWithTransitionGraphReloadToTerminalState } from '../../session-graph/session-graph-authority'
 
 import {
   floatingWorkspaceToWorktree,
@@ -75,7 +75,7 @@ function withoutWorktreeLineage(worktree: Worktree): ResolvedWorktree {
   }
 }
 
-export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends TopoRuntimeWithBrowserWorkspaceRouting {
+export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktree extends TopoRuntimeWithTransitionGraphReloadToTerminalState {
   protected resolveBrowserNetworkExecutionHostForWorktree(worktree?: {
     id: string
     repoId?: string
@@ -108,7 +108,7 @@ export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
     const parsed = parseWorkspaceKey(selector.startsWith('id:') ? selector.slice(3) : selector)
     return parsed?.type === 'folder'
       ? folderWorkspaceKey(parsed.folderWorkspaceId)
-      : this.resolveEmulatorWorkspaceId(selector)
+      : this.workspaceSelection.resolveEmulatorId(selector)
   }
 
   // Floating terminals and chats must use the panel's configured floating directory.
@@ -175,7 +175,7 @@ export abstract class TopoRuntimeWithResolveBrowserNetworkExecutionHostForWorktr
       }
     }
 
-    const folderScope = await this.resolveFolderWorkspaceLaunchScope(
+    const folderScope = await this.workspaceSelection.folderLaunchScope(
       selector,
       options,
       resolvedFolder,

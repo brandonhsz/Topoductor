@@ -64,7 +64,7 @@ export abstract class TopoRuntimeWithSplitPtyBackedTerminal extends TopoRuntimeW
     await this.checkFreshTerminalStart(workspace, workspace.path, parentTabId, {
       command: opts.command
     })
-    const sourceAuthority = this.resolveTerminalSplitSourceAuthority(
+    const sourceAuthority = this.terminalSplitSources.resolve(
       list,
       parentTabId,
       parsedPaneKey.leafId,
@@ -166,7 +166,7 @@ export abstract class TopoRuntimeWithSplitPtyBackedTerminal extends TopoRuntimeW
 
     try {
       const revalidateSourceAuthority = (): void => {
-        const current = this.resolveTerminalSplitSourceAuthority(
+        const current = this.terminalSplitSources.resolve(
           list,
           parentTabId,
           parsedPaneKey.leafId,
@@ -224,7 +224,7 @@ export abstract class TopoRuntimeWithSplitPtyBackedTerminal extends TopoRuntimeW
       throw error
     }
     const committedSourceAuthority = sourceAuthority.persisted
-      ? this.resolveTerminalSplitSourceAuthority(
+      ? this.terminalSplitSources.resolve(
           workspace.id,
           parentTabId,
           parsedPaneKey.leafId,

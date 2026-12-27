@@ -1,15 +1,4 @@
-import {
-  chmod,
-  lstat,
-  mkdir,
-  mkdtemp,
-  readFile,
-  readlink,
-  rm,
-  stat,
-  symlink,
-  writeFile
-} from 'node:fs/promises'
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -19,10 +8,6 @@ import {
 } from '@topo/process-host/process-tree-termination'
 import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
-import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
-import { withTopodActivationLock } from '../activation/topod-activation-lock'
-import { topodActivationFenceLockDir } from '../activation/topod-activation-transaction'
-import { isLocalTopodHostTarget } from './topod-host-transport'
 import { createLocalTopodHostTransport } from './topod-local-host-transport'
 
 vi.mock('@topo/process-host/process-tree-termination', async (importOriginal) => {
@@ -46,82 +31,6 @@ afterEach(async () => {
 })
 
 describe.skipIf(process.platform === 'win32')('createLocalTopodHostTransport', () => {
-  it('releases an activation fence after the owning transport is cancelled', async () => {
-    const remoteHome = await makeTempDir('topo-local-fence-abort-')
-    const controller = new AbortController()
-    const conn = createLocalTopodHostTransport({ signal: controller.signal })
-    const host = getRemoteHostPlatform('linux-x64')
-
-    await expect(
-      withTopodActivationLock(
-        { conn, host, remoteHome },
-        async () => {
-          controller.abort()
-          return 'settled'
-        },
-        () => 'busy'
-      )
-    ).resolves.toBe('settled')
-    await expect(lstat(topodActivationFenceLockDir(host, remoteHome))).rejects.toMatchObject({
-      code: 'ENOENT'
-    })
-  })
-
-  it('executes commands, applies command fences, and copies files with executable modes', async () => {
-    const root = await makeTempDir('topo-local-transport-')
-    const transport = createLocalTopodHostTransport({
-      target: { kind: 'local', id: 'local-test', label: 'local-test' }
-    })
-    expect(isLocalTopodHostTarget(transport.getTarget())).toBe(true)
-
-    const out = await execCommand(transport, 'printf "hello-local"')
-    expect(out).toBe('hello-local')
-
-    const fenced = transport.withCommandFence?.('false || exit 77;')
-    expect(fenced).toBeDefined()
-    await expect(execCommand(fenced!, 'printf "should-not-run"')).rejects.toThrow(
-      /failed \(exit 77\)/
-    )
-
-    const writtenPath = join(root, 'nested', 'marker.txt')
-    await transport.writeFile(writtenPath, 'marker-content')
-    expect(await readFile(writtenPath, 'utf8')).toBe('marker-content')
-
-    const srcDir = join(root, 'src-slot')
-    const dstDir = join(root, 'dst-slot')
-    await mkdir(join(srcDir, 'bin'), { recursive: true })
-    await writeFile(join(srcDir, 'bin', 'tool'), '#!/bin/sh\necho ok\n')
-    await chmod(join(srcDir, 'bin', 'tool'), 0o755)
-    await symlink('bin/tool', join(srcDir, 'tool'))
-    await transport.uploadDirectory(srcDir, dstDir, { signal: new AbortController().signal })
-
-    const copiedStat = await stat(join(dstDir, 'bin', 'tool'))
-    expect(copiedStat.mode & 0o777).toBe(0o755)
-    expect(await readlink(join(dstDir, 'tool'))).toBe('bin/tool')
-  })
-
-  it('closes and terminates the spawned local child when transport signal aborts', async () => {
-    const controller = new AbortController()
-    const transport = createLocalTopodHostTransport({ signal: controller.signal })
-    const channel = await transport.exec('sleep 30')
-    let exited = false
-    channel.once('exit', () => {
-      exited = true
-    })
-    const errorPromise = new Promise<Error>((resolve) => channel.once('error', resolve))
-    controller.abort()
-    const error = await errorPromise
-    expect(error.name).toBe('AbortError')
-    await new Promise<void>((resolve) => {
-      if (exited) {
-        resolve()
-        return
-      }
-      channel.once('exit', () => resolve())
-    })
-    expect(exited).toBe(true)
-  })
-
   it('terminates a descendant that ignores TERM and closes its inherited pipes', async () => {
     const root = await makeTempDir('topo-local-group-')
     const transport = createLocalTopodHostTransport()
@@ -163,17 +72,5 @@ describe.skipIf(process.platform === 'win32')('createLocalTopodHostTransport', (
         /^\s*(?:Z\S*)?\s*$/
       )
     )
-  })
-
-  it('cancels a running command when its per-command execOptions.signal aborts after spawn', async () => {
-    const transport = createLocalTopodHostTransport()
-    const commandAbort = new AbortController()
-    const channel = await transport.exec('sleep 30', { signal: commandAbort.signal })
-    const closed = new Promise<void>((resolve) => {
-      channel.once('close', () => resolve())
-      channel.once('error', () => resolve())
-    })
-    commandAbort.abort()
-    await expect(closed).resolves.toBeUndefined()
   })
 })

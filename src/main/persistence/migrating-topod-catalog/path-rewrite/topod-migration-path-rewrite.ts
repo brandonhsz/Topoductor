@@ -33,12 +33,21 @@ export function rewriteTopodMigrationPayloadPaths(
   if (rewriter === IDENTITY_TOPOD_MIGRATION_PATH_REWRITER) {
     return copy
   }
-  for (const field of TOPOD_MIGRATION_PATH_FIELDS) {
+  rewriteTopodMigrationFieldPaths(copy, TOPOD_MIGRATION_PATH_FIELDS, rewriter)
+  return copy
+}
+
+/** Rewrites `fields` of `node` in place. */
+export function rewriteTopodMigrationFieldPaths(
+  node: object,
+  fields: typeof TOPOD_MIGRATION_PATH_FIELDS,
+  rewriter: TopodMigrationPathRewriter
+): void {
+  for (const field of fields) {
     const map = (value: string): string =>
       rewriteTopodMigrationPathValue(value, field.kind, rewriter)
-    visit(copy, parseFieldLocation(field.at), map)
+    visit(node, parseFieldLocation(field.at), map)
   }
-  return copy
 }
 
 type Step =

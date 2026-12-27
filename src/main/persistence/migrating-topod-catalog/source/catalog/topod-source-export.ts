@@ -10,6 +10,7 @@ import type {
   TopodMigrationManifestSource
 } from '../../../../../shared/topod-migration/topod-migration-manifest'
 import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
+import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import {
   collectTopodMigrationUntransferredDependencyCensus,
@@ -24,6 +25,8 @@ import {
   createTopodMigrationDeltaView,
   type TopodMigrationDeltaView
 } from './topod-source-delta-view'
+import { inspectTopodSourceWorktreeMetadata } from '../worktrees/topod-source-worktree-metadata'
+import { createTopodMigrationExportScope } from './topod-source-scope'
 import { syncTopodMigrationScrollbackRetention } from '../scrollback/topod-source-scrollback-retention'
 import { createTopodMigrationLeaveBehindView } from './topod-source-leave-behind-view'
 import {
@@ -65,17 +68,35 @@ export class TopodSourceExportPersistence {
     source: TopodMigrationManifestSource,
     catalog: TopodMigrationCatalogPayload,
     destinationEnvironmentId?: string,
-    daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean
+    daemonHistoryLeaf?: (tabId: string, leafId: string) => boolean,
+    /** Reads this view of the saved state instead; it must leave the state it is given as it was.
+     *  Conflicts in `unfolded` still refuse, since a view that joins rows can hide them. */
+    viewOf: (state: PersistedState) => { state: PersistedState; unfolded: PersistedState } = (
+      state
+    ) => ({ state, unfolded: state })
   ): TopodMigrationSourceDormantInspection {
     const runtime = this[topodSourceExportContext]
-    return collectTopodMigrationSourceDormantState(
-      runtime.state,
+    const { state: view, unfolded } = viewOf(runtime.state)
+    const inspection = collectTopodMigrationSourceDormantState(
+      view,
       source,
       catalog,
       runtime.terminalScrollbackSnapshotStorage,
       destinationEnvironmentId,
       daemonHistoryLeaf
     )
+    if (view !== unfolded) {
+      const saved = inspectTopodSourceWorktreeMetadata(
+        unfolded,
+        createTopodMigrationExportScope({ source, catalog, repos: unfolded.repos })
+      )
+      const { blockedCounts } = inspection
+      blockedCounts['worktree-metadata'] = Math.max(
+        blockedCounts['worktree-metadata'],
+        saved.blockedCount
+      )
+    }
+    return inspection
   }
 
   collectTopodMigrationSourceDrafts(manifest: TopodMigrationManifest): TopodMigrationSourceDrafts {

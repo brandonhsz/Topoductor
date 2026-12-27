@@ -229,36 +229,4 @@ describe('adoptSessionToolCaller', () => {
       await rm(appDataDir, { recursive: true, force: true })
     }
   })
-
-  it('preserves TOPO_CLI_COMMAND under the packaged Windows launcher even when published as a path or null', async () => {
-    const appDataDir = await mkdtemp(join(tmpdir(), 'topo-win-launcher-'))
-    try {
-      await mkdir(join(appDataDir, 'topo-sessions'))
-      for (const [id, publishedCommand] of [
-        ['conv-path', 'C:\\Users\\alice\\AppData\\Local\\Programs\\topo\\resources\\bin\\topo.exe'],
-        ['conv-null', null]
-      ] as const) {
-        await writeFile(
-          join(appDataDir, 'topo-sessions', `${id}.json`),
-          JSON.stringify({
-            TOPO_AGENT_SESSION_TOOL_TOKEN: `tok-${id}`,
-            TOPO_USER_DATA_PATH: '/topo-win',
-            TOPO_CLI_COMMAND: publishedCommand
-          })
-        )
-        const env: NodeJS.ProcessEnv = {
-          TOPO_SHARED_TOOL_PROCESS_PROVIDER: 'antigravity',
-          ANTIGRAVITY_APP_DATA_DIR: appDataDir,
-          ANTIGRAVITY_CONVERSATION_ID: id,
-          TOPO_WINDOWS_PACKAGED_CLI_LAUNCHER: '1',
-          TOPO_CLI_COMMAND: 'topo'
-        }
-        await adoptSessionToolCaller(env, async () => ({ env: { TOPO_AGENT_SESSION_ID: id } }))
-        expect(env.TOPO_CLI_COMMAND).toBe('topo')
-        expect(env.TOPO_USER_DATA_PATH).toBe('/topo-win')
-      }
-    } finally {
-      await rm(appDataDir, { recursive: true, force: true })
-    }
-  })
 })

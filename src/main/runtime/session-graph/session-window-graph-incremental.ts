@@ -1,6 +1,10 @@
 // Incremental window-graph install and shared post-install finalization for TopoRuntimeWithSyncWindowGraph.
 
-import { TopoRuntimeWithSleptLeafHandles } from './slept-leaf-handles'
+import type {
+  SessionTitleAuthority,
+  ScopedSessionTitleAuthority
+} from '../session-tabs/publication/session-title-publisher'
+import { TopoRuntimeWithAdmitWindowPublisher } from './session-window-publisher'
 import {
   HEADLESS_RUNTIME_WINDOW_ID,
   type RuntimeRendererSyncWindowGraph,
@@ -20,7 +24,7 @@ import * as windowGraphLeaves from './window-graph-stale-leaves'
 
 type Graph = RuntimeSyncWindowGraph
 
-export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeWithSleptLeafHandles {
+export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeWithAdmitWindowPublisher {
   protected readonly leafRecordReuse = new LeafRecordReuse()
   protected lastInstalledGraphToken: symbol | null = null
   protected lastInstalledGraphStructureVersion = -1
@@ -52,8 +56,8 @@ export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeW
   protected finishInstalledWindowGraph(
     args: FinishInstalledWindowGraphArgs<
       ReturnType<TopoRuntimeWithIncrementalWindowGraph['admitWindowPublisher']>,
-      ReturnType<TopoRuntimeWithIncrementalWindowGraph['beginScopedSessionTitleAuthority']>,
-      ReturnType<TopoRuntimeWithIncrementalWindowGraph['captureSessionTitleAuthority']> | null
+      ScopedSessionTitleAuthority | null,
+      SessionTitleAuthority | null
     >
   ): void {
     this.markGraphReady(args.windowId)
@@ -86,10 +90,7 @@ export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeW
     if (args.scopedTitleAuthority) {
       args.scopedTitleAuthority.republish(args.changedMobileWorktrees)
     } else if (args.previousTitleAuthority) {
-      this.republishSessionTitleAuthorityChanges(
-        args.previousTitleAuthority,
-        args.changedMobileWorktrees
-      )
+      this.sessionTitles.republishChanges(args.previousTitleAuthority, args.changedMobileWorktrees)
     }
     if (args.absorbedMobileAliases.size > 0) {
       this.emitAbsorbedMobileSessionAliases(args.absorbedMobileAliases, args.changedMobileWorktrees)
@@ -125,12 +126,8 @@ export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeW
     graphDelta: ComposedGraphDelta | null
     trackedMainOwned: ReadonlySet<string> | null
     rendererGeneration: ReturnType<TopoRuntimeWithIncrementalWindowGraph['admitWindowPublisher']>
-    scopedTitleAuthority: ReturnType<
-      TopoRuntimeWithIncrementalWindowGraph['beginScopedSessionTitleAuthority']
-    >
-    previousTitleAuthority: ReturnType<
-      TopoRuntimeWithIncrementalWindowGraph['captureSessionTitleAuthority']
-    > | null
+    scopedTitleAuthority: ScopedSessionTitleAuthority | null
+    previousTitleAuthority: SessionTitleAuthority | null
   }): Set<string> | null {
     const { windowId, graph, rendererGraph, graphDelta, rendererGeneration } = args
     const { scopedTitleAuthority, previousTitleAuthority } = args
@@ -238,7 +235,7 @@ export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeW
         )
       },
       retainOrInvalidateLeafHandle: (leafKey, nextLeaf, previousPtyId, ptyId, ptyGeneration) => {
-        if (!this.retainLeafHandle(nextLeaf, previousPtyId, ptyId, ptyGeneration)) {
+        if (!this.sleptLeafHandles.retain(nextLeaf, previousPtyId, ptyId, ptyGeneration)) {
           this.invalidateLeafHandle(leafKey)
         }
       },
@@ -255,10 +252,9 @@ export abstract class TopoRuntimeWithIncrementalWindowGraph extends TopoRuntimeW
           onProcesslessLeafDropped: this.leafRecordReuse.noteProcesslessChange,
           unbindLeaf: (leafKey) => this.terminalIdentity.unbindLeaf(leafKey),
           carrySleptLeafHandle: (leafKey) =>
-            this.carrySleptLeafHandleIncremental(leafKey, upsertedRecords, removedSet),
+            this.sleptLeafHandles.carryIncremental(leafKey, upsertedRecords, removedSet),
           invalidateLeafHandle: (leafKey) => this.invalidateLeafHandle(leafKey)
         }),
-      pruneSleptLeafHandles: () => this.pruneSleptLeafHandles(),
       followExportedPaneKeys: () => this.followExportedPaneKeys(),
       reconcilePtyIncarnationHandles: () => this.reconcilePtyIncarnationHandles(),
       bumpGraphOnlyMobileChangedWorktrees: (visibleChanged, changedMobile) =>

@@ -24,6 +24,7 @@ import { WindowDropHighlightOverlay } from './chrome/WindowDropHighlightOverlay'
 import { WslHostSetAsideDialogHost } from '../components/wsl-host-set-aside/WslHostSetAsideDialogHost'
 import { WslMoveDialogHost } from '../components/wsl-move/WslMoveDialog'
 import { ReleaseNotesDialogHost } from '../components/release-notes/ReleaseNotesDialogHost'
+import { WslMoveTypingLockDialog } from '../components/wsl-move/WslMoveTypingLockDialog'
 import { AgentCliUpdateFailedDialogHost } from '../components/agent-cli-update/AgentCliUpdateFailedDialogHost'
 import { AgentHookNotices } from '../components/agent-hooks/AgentHookNotices'
 import { TopoYamlTrustDialogHost } from '../components/sidebar/workspace-creation/hook-trust/TopoYamlTrustDialogHost'
@@ -295,6 +296,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces({
         onboardingVisible={onboardingGate.shouldRender}
       />
       <PluginInstallTrustDialogHost />
+      <WslMoveTypingLockDialog />
       {/* Mount once per session; the internal gate selects pre-telemetry users. */}
       <OverlayBoundary boundaryId="overlay.telemetry-first-launch" resetKey={telemetryOptedIn}>
         <TelemetryFirstLaunchSurface />

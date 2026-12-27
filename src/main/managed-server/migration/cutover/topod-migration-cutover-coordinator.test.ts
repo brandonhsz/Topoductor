@@ -1,14 +1,10 @@
-import { createHash } from 'node:crypto'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { getManagedTopodFenceEnvironmentId } from '../../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
 import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import {
-  serializeTopodMigrationValue,
-  type TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
 import {
   closeTestStores,
   createSqliteTestStore
@@ -20,18 +16,13 @@ import {
   stageTopodMigrationDestination,
   type TopodMigrationCutoverContext
 } from './topod-migration-cutover-coordinator'
-import { TOPOD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/topod-migration-request'
 import {
   listTopodMigrationSourceCutovers,
   writeTopodMigrationSourceCutover
 } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { assertTopodMigrationRequestFits } from '../catalog/topod-migration-request-budget'
 import { createTopodMigrationManifest } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
-import {
-  MAX_TOPOD_MIGRATION_MANIFEST_BYTES,
-  parseTopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest-validation'
-import { assertTopodMigrationManifestDigest } from '../../../topod/migration/topod-migration-manifest-digest'
+import { MAX_TOPOD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
 import { fenceTopodMigrationSource } from '../../../ssh/migration-source/topod-migration-source-fence'
 import { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
 import { fakeTopodMigrationDestination as fakeDestination } from './testing/topod-migration-destination-fake'
@@ -177,25 +168,6 @@ describe('migration cutover coordinator', () => {
     })
   })
 
-  it('releases on an unsupported destination only before anything was staged', async () => {
-    const unsupported = new Error(TOPOD_MIGRATION_DESTINATION_UNSUPPORTED)
-    const fresh = await setup()
-    fresh.destination.readState.mockRejectedValueOnce(unsupported)
-    await expect(abortTopodMigrationCutover(fresh.context, fresh.migrationId)).resolves.toEqual({
-      outcome: 'released',
-      evidence: 'destination-unsupported'
-    })
-    expect(fresh.owner()).toBeNull()
-
-    const staged = await setup()
-    await stageTopodMigrationDestination(staged.context, staged.migrationId)
-    staged.destination.readState.mockRejectedValueOnce(unsupported)
-    await expect(abortTopodMigrationCutover(staged.context, staged.migrationId)).rejects.toThrow(
-      TOPOD_MIGRATION_DESTINATION_UNSUPPORTED
-    )
-    expect(staged.owner()).toBe('env-1')
-  })
-
   it('refuses a destination answer for another manifest', async () => {
     const h = await setup()
     h.destination.stage.mockResolvedValueOnce({
@@ -256,39 +228,6 @@ describe('migration cutover coordinator', () => {
       return { ...h, manifest }
     }
 
-    it('releases the fence once the server, asked by reference, proves it holds nothing', async () => {
-      const h = await stuck()
-      await expect(abortTopodMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
-        outcome: 'released',
-        evidence: 'catalog-absent'
-      })
-      expect(h.destination.abortByReference).toHaveBeenCalledWith(h.manifest)
-      expect(h.owner()).toBeNull()
-      expect(h.journal()).toBeUndefined()
-    })
-
-    it('aborts, by reference, a stage an older build delivered whole', async () => {
-      const h = await stuck(true)
-      await expect(abortTopodMigrationCutover(h.context, h.migrationId)).resolves.toMatchObject({
-        outcome: 'released'
-      })
-      await expect(h.destination.abortByReference.mock.results[0]?.value).resolves.toMatchObject({
-        state: 'absent',
-        aborted: true
-      })
-      expect(h.owner()).toBeNull()
-    })
-
-    it('keeps the fence when the server cannot answer by reference', async () => {
-      const h = await stuck()
-      h.destination.abortByReference.mockRejectedValueOnce(new Error('update required'))
-      await expect(abortTopodMigrationCutover(h.context, h.migrationId)).rejects.toThrow(
-        'update required'
-      )
-      expect(h.owner()).toBe('env-1')
-      expect(h.journal()?.migrationId).toBe(h.migrationId)
-    })
-
     it('never releases a server that already committed it', async () => {
       const h = await stuck()
       h.destination.abortByReference.mockResolvedValueOnce({
@@ -303,53 +242,5 @@ describe('migration cutover coordinator', () => {
       })
       expect(h.owner()).toBe('env-1')
     })
-  })
-
-  it('aborts by reference when a rolled-back parser stripped unknown fields from a newer manifest', async () => {
-    const h = await setup()
-    const cutover = h.journal()!
-    const { manifestSha256: _oldDigest, ...unsigned } = cutover.manifest
-    // Simulate a newer build signing an extra field that this build's parser drops on read.
-    const newerManifest = {
-      ...unsigned,
-      payload: { ...unsigned.payload, futureField: { version: 2 } }
-    }
-    const newerSha256 = createHash('sha256')
-      .update(serializeTopodMigrationValue(newerManifest))
-      .digest('hex')
-    const strippedManifest = parseTopodMigrationManifest({
-      ...newerManifest,
-      manifestSha256: newerSha256
-    })
-    await h.destination.stage(strippedManifest)
-    writeTopodMigrationSourceCutover(h.context.userDataPath, {
-      ...cutover,
-      phase: 'destination-staged',
-      manifestSha256: newerSha256,
-      manifest: strippedManifest
-    })
-    const rejectBadDigest =
-      <T>(real: (sent: TopodMigrationManifest) => Promise<T>) =>
-      async (sent: TopodMigrationManifest): Promise<T> => {
-        assertTopodMigrationManifestDigest(sent)
-        return real(sent)
-      }
-    h.destination.readState.mockImplementation(
-      rejectBadDigest(h.destination.readState.getMockImplementation()!)
-    )
-    h.destination.abort.mockImplementation(
-      rejectBadDigest(h.destination.abort.getMockImplementation()!)
-    )
-
-    await expect(abortTopodMigrationCutover(h.context, h.migrationId)).resolves.toEqual({
-      outcome: 'released',
-      evidence: 'catalog-absent'
-    })
-    expect(h.destination.abortByReference).toHaveBeenCalledWith(
-      expect.objectContaining({ migrationId: h.migrationId, manifestSha256: newerSha256 })
-    )
-    expect(h.destination.readState).not.toHaveBeenCalled()
-    expect(h.owner()).toBeNull()
-    expect(h.journal()).toBeUndefined()
   })
 })

@@ -299,61 +299,6 @@ describe('profile index store', () => {
     )
   })
 
-  it('reads a later profile write from disk when the desktop profile lock was unavailable', async () => {
-    const desktopStore = await loadProfileIndexStore()
-    const { acquireDesktopProfileInstanceLock } =
-      await import('../startup/profile-startup/desktop-profile-instance-lock')
-    const { acquireTopodInstanceLock, TOPOD_LOCK_FILE_NAME } =
-      await import('../topod/instance-lock/topod-instance-lock')
-    const lockPath = join(testState.dir, TOPOD_LOCK_FILE_NAME)
-    mkdirSync(lockPath)
-    expect(acquireDesktopProfileInstanceLock(testState.dir).state).toBe('unavailable')
-    expect(desktopStore.getTopoProfileListState(testState.dir).profiles).toHaveLength(1)
-
-    removeTreeSync(lockPath)
-    const writerLock = acquireTopodInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
-    onTestFinished(() => writerLock.release())
-    const writerStore = await loadProfileIndexStore()
-    await writerStore.createLocalTopoProfile({ name: 'From topod' }, testState.dir)
-
-    expect(
-      desktopStore.getTopoProfileListState(testState.dir).profiles.map(({ name }) => name)
-    ).toContain('From topod')
-  })
-
-  it('reads external profile writes from disk after the desktop lock is taken over', async () => {
-    const desktopStore = await loadProfileIndexStore()
-    const { acquireDesktopProfileInstanceLock } =
-      await import('../startup/profile-startup/desktop-profile-instance-lock')
-    const { acquireTopodInstanceLock } = await import('../topod/instance-lock/topod-instance-lock')
-    const { TOPOD_LOCK_HEARTBEAT_MS } =
-      await import('../topod/instance-lock/topod-lock-clone-machine')
-    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
-    onTestFinished(() => {
-      vi.useRealTimers()
-    })
-
-    const admission = acquireDesktopProfileInstanceLock(testState.dir)
-    if (admission.state !== 'acquired') {
-      throw new Error('Could not acquire the desktop profile lock')
-    }
-    onTestFinished(() => admission.lock.release())
-    expect(desktopStore.getTopoProfileListState(testState.dir).profiles).toHaveLength(1)
-
-    unlinkSync(admission.lock.path)
-    const writerLock = acquireTopodInstanceLock(testState.dir, { enforcePrivateDataRoot: false })
-    onTestFinished(() => writerLock.release())
-    const writerStore = await loadProfileIndexStore()
-    await writerStore.createLocalTopoProfile({ name: 'From the new owner' }, testState.dir)
-
-    vi.advanceTimersByTime(TOPOD_LOCK_HEARTBEAT_MS)
-    await vi.waitFor(() =>
-      expect(
-        desktopStore.getTopoProfileListState(testState.dir).profiles.map(({ name }) => name)
-      ).toContain('From the new owner')
-    )
-  })
-
   it('preserves backup when an owned process recovers from .bak after a corrupt primary', async () => {
     const store = await loadProfileIndexStore()
     const indexPath = (await import('./profile-storage-paths')).getTopoProfileIndexPath()

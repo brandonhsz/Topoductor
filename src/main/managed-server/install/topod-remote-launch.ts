@@ -24,7 +24,8 @@ import {
   TOPOD_READINESS_FILENAME,
   TOPOD_READINESS_MAX_BYTES,
   posixProcessAliveShellFunction,
-  posixProcessArgsShellFunction
+  posixProcessArgsShellFunction,
+  posixSlotPidReusedShellFunction
 } from './topod-remote-host-support'
 import {
   TOPOD_LAUNCH_SPAWNED_MARKER,
@@ -251,14 +252,8 @@ export function topodLivenessProbeCommand(
   return [
     posixProcessAliveShellFunction({ refuseUnverifiable: true }),
     posixProcessArgsShellFunction(),
-    // PID reuse needs argv identity; absent ps leaves conservative liveness checks to decide.
     `topod_launcher=${launcher}; topod_server=${server}; topod_standalone=${standalone};`,
-    // The probe's own shell, or the shell wrapping it, carries the slot paths in its argv; after a
-    // restart either can hold the old PID. A shell elsewhere may be an older launcher's live parent.
-    // Match standalone server flag `--json` so BUN_BE_BUN child workers (detached daemon/CLI) never mimic server liveness.
-    'topod_reused() { { [ "$1" = "$$" ] || [ "$1" = "$PPID" ]; } && return 0; ' +
-      'args=$(topod_args "$1") && [ -n "$args" ] && ' +
-      'case "$args" in *"$topod_launcher"* | *"$topod_server"* | *"$topod_standalone --json"*) return 1;; *) return 0;; esac; };',
+    posixSlotPidReusedShellFunction(),
     posixSlotProcessScanShellFunction(),
     `pid=$(cat ${pidFile} 2>/dev/null);`,
     'case "$pid" in',

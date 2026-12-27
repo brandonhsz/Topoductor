@@ -1,3 +1,4 @@
+import type { BackendCoreHost } from '../../backend/core-runtime'
 import { createProfileStateStoreForStartup } from '../../persistence/profile-state/startup/profile-state-startup-authority'
 import type { ProfileStateStoreFactoryResult } from '../../persistence/profile-state/startup/profile-state-store-factory'
 import { ensureActiveTopoProfile } from '../../topo-profiles/profile-index-store'
@@ -50,8 +51,14 @@ type TopodProfileStateStartup = {
 
 export async function createTopodProfileStateStartup(
   userDataPath: string,
-  onPersistenceSaveDelayChanged?: (delayed: boolean) => void,
-  initializeHomeWorkspace = false
+  {
+    onPersistenceSaveDelayChanged,
+    initializeHomeWorkspace = false,
+    desktopProfile = false
+  }: Pick<
+    BackendCoreHost,
+    'onPersistenceSaveDelayChanged' | 'initializeHomeWorkspace' | 'desktopProfile'
+  > = {}
 ): Promise<TopodProfileStateStartup> {
   const wsl = desktopCoreWslStartup
   initTopoProfilePaths()
@@ -80,6 +87,7 @@ export async function createTopodProfileStateStartup(
     runtime: 'topod',
     storageAuthority: 'runtime',
     initializeHomeWorkspace,
+    leaveUsageSharingUnset: !desktopProfile,
     writerIdleStopMs: topodProfileWriterIdleStopMs(),
     ...(onPersistenceSaveDelayChanged ? { onPersistenceSaveDelayChanged } : {})
   })

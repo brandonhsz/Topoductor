@@ -2363,6 +2363,13 @@
     }
   },
   "components": {
+    "emulatorPane": {
+      "drop": {
+        "addedCount": "Added {{count}} files",
+        "addedCount_one": "Added {{count}} file",
+        "addedCount_other": "Added {{count}} files"
+      }
+    },
     "harness": {
       "chatProgress": {
         "summary": {
@@ -2371,13 +2378,6 @@
           "tabless_one": "{{count}} agent without a tab",
           "tabless_other": "{{count}} agents without a tab"
         }
-      }
-    },
-    "emulatorPane": {
-      "drop": {
-        "addedCount": "Added {{count}} files",
-        "addedCount_one": "Added {{count}} file",
-        "addedCount_other": "Added {{count}} files"
       }
     },
     "native-chat": {
@@ -4070,6 +4070,7 @@
     "wslHosts": {
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
+        "distroListUnavailable": "Windows didn’t give Topo its list of installed WSL distros. Try again in a moment.",
         "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
         "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
         "notRegistered": "{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.",
@@ -4091,7 +4092,6 @@
         "runsAsOtherUser": "Runs as {{user}}. To use {{defaultUser}}, remove the host and add it again.",
         "serverIdentityReset": "It runs a reset or reinstalled server, not the one this desktop paired with. Add the host again to pair with it.",
         "serviceUnconfirmed": "The WSL service did not confirm whether the distro runs.",
-        "topodUnanswered": "Topo’s server in the distro didn’t answer.",
         "setAsideContainer": "Topo couldn’t check {{distro}}: Topo is also running in a container there. Nothing was changed. Close it in the container, then try again.",
         "setAsideHolderUnproven": "Topo can’t confirm that the last server using this data has stopped. Close Topo anywhere else it’s connected to {{distro}}, then try again.",
         "setAsideMoveFailed": "Topo couldn’t check {{distro}}: the old files couldn’t be moved. Nothing was changed. Make sure its disk isn’t full or read-only, then try again.",
@@ -4103,7 +4103,8 @@
         "setAsidePortOtherDistro": "A program in another WSL distro is using port {{port}}. Close it, then try again.",
         "setAsideServerRunning": "A Topo server is still running in {{distro}} (process {{pid}}). Close Topo anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.",
         "setAsideUnanswered": "Topo couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Topo anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.",
-        "setAsideUnfinished": "Topo couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again."
+        "setAsideUnfinished": "Topo couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again.",
+        "topodUnanswered": "Topo’s server in the distro didn’t answer."
       }
     }
   },

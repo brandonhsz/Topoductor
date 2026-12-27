@@ -164,6 +164,7 @@ export function renewRuntimeMobileAgentStatusFromPtyTitle(
 
 export type RuntimeHookAgentRowLookup = {
   providerSession: AgentProviderSessionMetadata | null
+  executionHost: 'shared' | undefined
   /** The host's Topo id for that provider session's conversation (see `AgentStatusEntry`). */
   topoSessionId: string | null | undefined
   providerSessionAgentType: string | null
@@ -233,6 +234,7 @@ export function selectRuntimeHookAgentRowForPane(
   }
   return {
     providerSession: session?.providerSession ?? null,
+    executionHost: session?.executionHost,
     topoSessionId: session?.topoSessionId,
     providerSessionAgentType: session?.agentType ?? null,
     providerSessionReceivedAt: session?.receivedAt ?? null,

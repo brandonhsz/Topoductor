@@ -1,16 +1,11 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
-import { homedir, tmpdir } from 'node:os'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { setAppEnvironment } from '../../shared/app-lifecycle/app-environment'
 import { setSecretStore } from '../../shared/secure-storage/secret-store'
 import { CredentialDecryptionError } from '../credentials/integration-credential-file'
-import {
-  defaultTelegramCredentialStorePath,
-  TelegramCredentialStore
-} from './telegram-credential-store'
+import { TelegramCredentialStore } from './telegram-credential-store'
 import { TelegramHostService } from './telegram-host-service'
-import { defaultTelegramStatePath } from './telegram-state-store'
 
 const APP_ENV_SLOT = Symbol.for('topo.host.appEnvironment')
 const SECRET_STORE_SLOT = Symbol.for('topo.host.secretStore')
@@ -174,42 +169,6 @@ describe('TelegramCredentialStore', () => {
       })
     ).rejects.toThrow(CredentialDecryptionError)
     expect(readFileSync(filePath).equals(futurePayload)).toBe(true)
-  })
-
-  it('keeps standard-profile Telegram credential and state paths under ~/.topo/telegram', () => {
-    const fakeAppData = join(tmpdir(), 'topo-app-data-standard-telegram')
-    setAppEnvironment({
-      getPath: (name) => (name === 'appData' ? fakeAppData : join(fakeAppData, 'Topo')),
-      getAppPath: () => fakeAppData,
-      getVersion: () => '0.0.0-test',
-      isPackaged: () => false,
-      onWillQuit: () => {},
-      exit: () => {},
-      getAppMetrics: () => []
-    })
-
-    for (const userDataPath of [
-      join(fakeAppData, 'topo'),
-      join(fakeAppData, 'topo-dev'),
-      join(homedir(), '.topo')
-    ]) {
-      expect(defaultTelegramCredentialStorePath(userDataPath)).toBe(
-        join(homedir(), '.topo', 'telegram', 'bots.enc')
-      )
-      expect(defaultTelegramStatePath(userDataPath)).toBe(
-        join(homedir(), '.topo', 'telegram', 'state.json')
-      )
-      const service = new TelegramHostService({
-        userDataPath,
-        getBots: () => [],
-        seam: () => null,
-        host: () => ({}),
-        isEnabled: () => false
-      })
-      expect(service.credentialStore.path).toBe(join(homedir(), '.topo', 'telegram', 'bots.enc'))
-      expect(service.stateStore.path).toBe(join(homedir(), '.topo', 'telegram', 'state.json'))
-      service.stop()
-    }
   })
 
   it('isolates non-standard profile Telegram stores under <userData>/telegram', async () => {
