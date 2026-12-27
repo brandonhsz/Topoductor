@@ -76,8 +76,9 @@ export function buildHostHeaderMenuModel(input: HostHeaderMenuInput): HostHeader
 
   if (
     input.remoteDesktopSupported === true &&
-    input.health !== 'blocked' &&
-    ((input.kind === 'ssh' && input.sshConnected === true) || input.kind === 'runtime')
+    // A server's VNC answers even when its Topo is offline or refuses this client.
+    ((input.kind === 'ssh' && input.health !== 'blocked' && input.sshConnected === true) ||
+      input.kind === 'runtime')
   ) {
     actions.push('remote-desktop')
   }

@@ -1,5 +1,5 @@
 diff --git a/src/CellColorResolver.ts b/src/CellColorResolver.ts
-index 49fdf5b1bb4d6c1f602e36470248a10a690a3479..0d9f9d96d7f7e8dbfd549e3624381c5583cfdef5 100644
+index 49fdf5b1bb4d6c1f602e36470248a10a690a3479..d190b0ff536a2f58eeb98bc91ce11431abb3200e 100644
 --- a/src/CellColorResolver.ts
 +++ b/src/CellColorResolver.ts
 @@ -2,7 +2,7 @@ import { ISelectionRenderModel } from 'browser/renderer/shared/Types';
@@ -569,7 +569,7 @@ index 1e8e5247eacaf55b42d1c93d28dc136a6ca09422..59304420bdec10430e9948108e26fdfc
  
    public setDimensions(dimensions: IRenderDimensions): void {
 diff --git a/src/RectangleRenderer.ts b/src/RectangleRenderer.ts
-index eebfda3b3df9b4c8cefcc6a64692053ed5eaeefa..5d0e86b0b0fc42ab5ac8a58aad4a51870389fdf7 100644
+index eebfda3b3df9b4c8cefcc6a64692053ed5eaeefa..030b49384303c72f75b2d4f6e7e9419701005378 100644
 --- a/src/RectangleRenderer.ts
 +++ b/src/RectangleRenderer.ts
 @@ -147,7 +147,14 @@ export class RectangleRenderer extends Disposable {
@@ -643,7 +643,7 @@ index eebfda3b3df9b4c8cefcc6a64692053ed5eaeefa..5d0e86b0b0fc42ab5ac8a58aad4a5187
          this._updateRectangle(vertices, offset, currentFg, currentBg, currentStartX, terminal.cols, y);
        }
 diff --git a/src/TextureAtlas.ts b/src/TextureAtlas.ts
-index bad0be5dade246bc3b0003265e18e8991eb58e9e..027086f1a8c49c1d0ecf756982408d07d17ed5bc 100644
+index bad0be5dade246bc3b0003265e18e8991eb58e9e..69d55125581db876fca03dd3f0f53a21e13bfd15 100644
 --- a/src/TextureAtlas.ts
 +++ b/src/TextureAtlas.ts
 @@ -3,6 +3,7 @@
@@ -1259,7 +1259,7 @@ index bfd6fd76cebe8f55dce7bfad5406d4f7cd184320..dc31998bae93ad3efa7bb134bb8a506e
    /**
     * Incremented whenever cached glyph texture page mappings may be stale, such as after atlas page
 diff --git a/src/WebglRenderer.ts b/src/WebglRenderer.ts
-index 3c2091466fddc207a1656ff9ecf8e58fc3124c0b..625baaf8bab6c77fd4dcdbb4bdeb182f52ad59db 100644
+index 3c2091466fddc207a1656ff9ecf8e58fc3124c0b..d2459a46feaae5e6c94f1c1beb1a0b10669bd442 100644
 --- a/src/WebglRenderer.ts
 +++ b/src/WebglRenderer.ts
 @@ -130,6 +130,9 @@ export class WebglRenderer extends Disposable implements IRenderer {

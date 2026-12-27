@@ -8,6 +8,7 @@ import {
   type RemoteDesktopOpenResult
 } from '../../shared/remote-desktop/remote-desktop-contract'
 import type { RemoteDesktopRouteResult } from './remote-desktop-route'
+import { raceRemoteDesktopRoutes } from './remote-desktop-route-race'
 import { parseExecutionHostId } from '../../shared/execution-host/execution-host'
 import {
   connectRemoteDesktopRuntime,
@@ -82,18 +83,13 @@ export class RemoteDesktopSessionService<Conn extends RemoteDesktopConnection> {
     const parsed = parseExecutionHostId(hostId)
     const openRuntimeStream = this.dependencies.openRuntimeStream
     if (parsed?.kind === 'runtime' && openRuntimeStream) {
-      const viaRuntime = await this.openOverRuntime(
-        openRuntimeStream,
-        parsed.environmentId,
-        hostId,
+      return raceRemoteDesktopRoutes({
+        openRuntime: (attemptSink) =>
+          this.openOverRuntime(openRuntimeStream, parsed.environmentId, hostId, attemptSink),
+        openDirect: (attemptSink) => this.openDirect(hostId, attemptSink),
+        close: (sessionId) => this.close(sessionId),
         sink
-      )
-      if (viaRuntime.ok) {
-        return viaRuntime
-      }
-      // Older hosts, or ones without the agent, may still run a VNC server Topo reaches directly.
-      const direct = await this.openDirect(hostId, sink)
-      return direct.ok ? direct : viaRuntime
+      })
     }
     return this.openDirect(hostId, sink)
   }
@@ -147,7 +143,7 @@ export class RemoteDesktopSessionService<Conn extends RemoteDesktopConnection> {
       }
       return failure(
         'vnc_unreachable',
-        `Could not reach the screen sharing service (${describe(error)}). On a Mac, turn on Screen Sharing in System Settings > General > Sharing. On Windows or Linux, make sure a VNC server is installed and running.`
+        `Could not reach the screen sharing service${targetId ? '' : ` at ${host}:${port}`} (${describe(error)}). On a Mac, turn on Screen Sharing in System Settings > General > Sharing. On Windows or Linux, make sure a VNC server is installed and running.`
       )
     }
 
