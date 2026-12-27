@@ -5,11 +5,11 @@ import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_NODE_RUNTIME_WINDOWS_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   pinnedNodeRuntimeAsset,
   type NodeRuntimeTarget
-} from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/node-runtime/node-runtime-pin'
 import { randomUUID } from 'node:crypto'
 import type { TopodHostTransport } from './topod-host-transport'
 import {
@@ -23,7 +23,7 @@ import {
   remoteDirname,
   type RemoteHostPlatform
 } from '../../ssh/remote-host/ssh-remote-platform'
-import { quotePowerShellLiteral as powerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
+import { quotePowerShellLiteral as powerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
 import { TOPOD_WINDOWS_COMMAND_LINE_UNSAFE_CODE } from '../../topod/diagnostics/topod-host-unavailable'
 import {
   TOPOD_WINDOWS_HOST_SCRIPT,

@@ -1,7 +1,7 @@
 import {
   TOPO_ACCOUNT_APPROVE_IN_BROWSER_RUNTIME_CAPABILITY,
   TOPO_ACCOUNT_SERVER_SIGN_IN_RUNTIME_CAPABILITY
-} from '../../shared/topo-account-runtime-capabilities'
+} from '#shared/topo-account-runtime-capabilities'
 import type { TopoServerSignIn } from './topo-server-sign-in'
 
 export type TopoServerSignInSource = TopoServerSignIn | (() => Promise<TopoServerSignIn>)

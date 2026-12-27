@@ -19,7 +19,7 @@ import {
 import { openProfileStateDatabase } from '../../persistence/profile-state/database/profile-state-database'
 import { topodLivenessProbeCommand, parseTopodLiveness } from './topod-remote-launch'
 import { TOPOD_PID_FILENAME, TOPOD_READINESS_FILENAME } from './topod-remote-host-support'
-import { TOPOD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { TOPOD_STOP_REQUEST_FILENAME } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { parseTopodStopOutcome, stopTopodCommand } from './topod-remote-process-control'
 import {
   captureTopodStateSnapshotCommand,

@@ -1,11 +1,11 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SleepingAgentSessionRecord } from '../../../../../shared/agent-session/lifecycle/agent-session-resume'
+import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
 import {
   getDefaultPersistedState,
   getDefaultWorkspaceSession
-} from '../../../../../shared/topo-profiles/constants'
-import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/topo-profiles/constants'
+import type { TerminalTab } from '#shared/workspace-layout/terminal-tab-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { collectTopodMigrationSourceWorkspaceSession } from './topod-source-workspace-session'
 
 const NOW = 1_800_000_000_000

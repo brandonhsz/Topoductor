@@ -2,7 +2,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it, vi } from 'vitest'
-import { getAppEnvironment } from '../../../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { acquireTopodInstanceLock } from '../../../topod/instance-lock/topod-instance-lock'
 import {
   loadCachedRolloutConfig,

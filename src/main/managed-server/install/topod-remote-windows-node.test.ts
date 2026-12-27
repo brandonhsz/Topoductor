@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { TOPOD_PROFILE_PREFLIGHT_FLAG } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { TOPOD_PROFILE_PREFLIGHT_FLAG } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import {
   TOPOD_COMPLETE_MANAGED_STOP_FLAG,
   TOPOD_MANAGED_STOP_REQUEST_FILE_FLAG
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   TOPOD_WINDOWS_ENTRY_MARKER,
   TOPOD_WINDOWS_RUNTIME_MARKER

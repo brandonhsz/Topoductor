@@ -1,16 +1,16 @@
 import type {
   TopodMigrationClientStatePayload,
   TopodMigrationUiRoutingState
-} from '../../../../../shared/topod-migration/topod-migration-client-state'
+} from '#shared/topod-migration/topod-migration-client-state'
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationManifestSource
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import type {
   PersistedMobileClientTabSelection,
   PersistedState
-} from '../../../../../shared/topo-profiles/persisted-state-types'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/topo-profiles/persisted-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { sessionPartitions } from '../sessions/topod-source-workspace-session-fragments'
 import { collectCloseIntents } from './topod-source-client-browser-intents'
 import {
@@ -20,7 +20,7 @@ import {
   topodMigrationOwnsRepoId,
   unqualifyTopodMigrationOwnerKey
 } from '../catalog/topod-source-scope'
-import { paneBelongsToTabs } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
+import { paneBelongsToTabs } from '#shared/workspace-session/workspace-session-pane-ownership'
 
 export type TopodMigrationSourceClientStateInspection = {
   payload: TopodMigrationClientStatePayload | undefined

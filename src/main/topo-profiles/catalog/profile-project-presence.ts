@@ -1,7 +1,7 @@
 import type {
   FindTopoProfileProjectsByPathArgs,
   FindTopoProfileProjectsByPathResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { getTopoProfileListState } from '../profile-index-store'
 import { readProfileState } from '../project-transfer/profile-project-state-file'
 import { repoPhysicalKey } from '../project-transfer/profile-project-worktree-identity'

@@ -1,5 +1,5 @@
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { resolveTopodRuntimeTarget } from '../lifecycle/topod-runtime-target'
@@ -25,7 +25,7 @@ import {
 } from '../host-state/topod-machine-claim-command'
 import { execTopodRemote, type TopodRemoteExecTarget } from './topod-remote-runtime-control'
 import { readRemoteHomeCommand } from '../../ssh/remote-exec/ssh-remote-commands'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
   joinRemotePath,

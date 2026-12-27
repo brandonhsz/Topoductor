@@ -1,4 +1,4 @@
-import type { TopodManagedRestartResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodManagedRestartResult } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   topodLaunchSshSessionProbeCommand,
   parseTopodLaunchSshSession,
@@ -22,7 +22,7 @@ import { execTopodRemote } from '../install/topod-remote-runtime-control'
 import { collectManagedTerminalCensus } from './topod-terminal-census-client'
 import { updateTerminalCounts } from '../activation/topod-fenced-stop'
 import { stopIdleTopodForRestart } from './topod-idle-restart-stop'
-import { englishTranslate } from '../../../shared/i18n/english-translate'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 export async function readManagedTopodLaunchSshSession(

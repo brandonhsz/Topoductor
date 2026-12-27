@@ -3,7 +3,7 @@
 import { logTopodActivationOutcome } from '../activation/topod-activation-outcome-log'
 import type { TopodHostTransport } from './topod-host-transport'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { TopodActivationVerdict } from '../activation/topod-activation-gate'
 import type { TopodDaemonProtocolFacts } from '../activation/topod-daemon-protocol-crossing'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
@@ -14,7 +14,7 @@ import {
   withTopodActivationLock
 } from '../activation/topod-activation-lock'
 import { topodActivationFenceRefusal } from '../activation/topod-activation-fence-hold'
-import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+import { TOPOD_STARTUP_READINESS_TIMEOUT_MS } from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { rollbackTopodLocked } from '../lifecycle/topod-rollback-transition'
 
 export type TopodRollbackOptions = {

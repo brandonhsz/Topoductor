@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
-import { getDefaultPersistedState } from '../../../../shared/topo-profiles/constants'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import { getDefaultPersistedState } from '#shared/topo-profiles/constants'
+import type { Repo } from '#shared/repository/repo-types'
 import type { WslMappedDriveRead } from '../../../wsl/filesystem/wsl-mapped-drive-share'
 import { collectTopodMigrationSourceDormantState } from '../../migrating-topod-catalog/source/dormancy/topod-source-dormant-state'
 import {

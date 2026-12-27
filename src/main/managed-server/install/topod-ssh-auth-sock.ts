@@ -1,5 +1,5 @@
 // Runtime refresh and deferred takeover coordination for the stable managed-topod SSH_AUTH_SOCK symlink (#47388).
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { execCommand, isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { isSshTopodHostTarget, type TopodHostTransport } from './topod-host-transport'

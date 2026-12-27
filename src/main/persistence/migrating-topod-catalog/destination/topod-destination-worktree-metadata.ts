@@ -1,12 +1,12 @@
-import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 
 import {
   type TopodMigrationDormantStatePayload,
   serializeTopodMigrationValue
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import { canonicalWorktreeIdentity } from '../../../../shared/worktree/identity'
-import { composeWorktreeHostIdentity } from '../../../../shared/worktree/host-qualified-identity'
-import { omitDefaultWorktreeMetaFields } from '../../../../shared/worktree/metadata/meta-persisted-defaults'
+} from '#shared/topod-migration/topod-migration-manifest'
+import { canonicalWorktreeIdentity } from '#shared/worktree/identity'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import { omitDefaultWorktreeMetaFields } from '#shared/worktree/metadata/meta-persisted-defaults'
 
 export function assertTopodDestinationCanonicalMetadata(
   state: PersistedState,

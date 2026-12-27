@@ -1,5 +1,5 @@
-import { serializeTopodMigrationValue } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { Repo } from '../../../../shared/repository/repo-types'
+import { serializeTopodMigrationValue } from '#shared/topod-migration/topod-migration-manifest'
+import type { Repo } from '#shared/repository/repo-types'
 
 export function selectNewRows<T extends { id: string }>(
   incoming: T[],

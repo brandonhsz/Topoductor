@@ -2,12 +2,9 @@ import { spawnProcess } from '@topo/process-host'
 import { forkProcess } from '@topo/process-host/fork-process'
 import type { ChildProcess } from 'node:child_process'
 import { dirname } from 'node:path'
-import { isBunAotExecutable } from '../../../../shared/runtime/bun-compiled-executable'
-import {
-  installSiblingRequire,
-  nodeModeEnv
-} from '../../../../shared/runtime/install-sibling-require'
-import { buildTopoInternalChildArgs } from '../../../../shared/runtime/topod-internal-child'
+import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
+import { installSiblingRequire, nodeModeEnv } from '#shared/runtime/install-sibling-require'
+import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
 import type { WindowsPaneProcessInventory, WindowsProcessCandidate } from './process-rows'
 
 const CONPTY_PROCESS_LIST_TIMEOUT_MS = 3_000

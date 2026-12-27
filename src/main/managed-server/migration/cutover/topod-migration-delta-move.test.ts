@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, expect, it, vi } from 'vitest'
-import { addManagedTopodEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { encodePairingOffer } from '../../../../shared/remote-runtime/pairing/pairing'
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { addManagedTopodEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { encodePairingOffer } from '#shared/remote-runtime/pairing/pairing'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import {
   closeTestStores,
   createSqliteTestStore
@@ -24,9 +24,8 @@ import { fakeTopodMigrationDestination } from './testing/topod-migration-destina
 
 // The store's worker runs only in a built app.
 vi.mock(
-  '../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store',
-  () =>
-    import('../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-operations')
+  '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store',
+  () => import('#shared/remote-runtime/host-store/runtime-environment-managed-topod-operations')
 )
 
 const TARGET: SshTarget = {

@@ -5,8 +5,8 @@ import {
   compareTopodStateSnapshotCommand,
   topodSnapshotIsUnchanged
 } from '../host-state/topod-state-snapshot'
-import { TOPOD_RECOVERY_CHANGED_STATE_CODE } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { TOPOD_RECOVERY_CHANGED_STATE_CODE } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { errorMessage } from '#shared/errors/error-message'
 import { withTopodActivationLock } from './topod-activation-lock'
 import { withRolledBackVersion, type TopodActivationRecord } from './topod-activation-record'
 import {

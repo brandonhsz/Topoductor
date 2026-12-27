@@ -1,6 +1,6 @@
 // Decorate logged errors with a bounded redacted host tail, never telemetry; missing host evidence preserves the original failure.
-import { redactString } from '../../../shared/observability/redactor'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { redactString } from '#shared/observability/redactor'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { TOPOD_LOG_FILENAME } from './topod-remote-host-support'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import {

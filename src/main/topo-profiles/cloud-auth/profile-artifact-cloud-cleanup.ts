@@ -3,11 +3,11 @@ import { join } from 'node:path'
 import type {
   TopoProfileCloudSummary,
   TopoProfileSummary
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import {
   bestEffortFsyncDirectorySync,
   writeDurableSecureJsonFile
-} from '../../../shared/secure-storage/secure-file'
+} from '#shared/secure-storage/secure-file'
 import { clearArtifactCreateIntents } from '../../artifacts/artifact-create-intent-store'
 import { clearArtifactShareRecords } from '../../artifacts/artifact-share-record-store'
 import { getTopoProfileDirectory } from '../profile-storage-paths'

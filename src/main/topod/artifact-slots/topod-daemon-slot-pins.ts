@@ -9,7 +9,7 @@ import {
   type TopodPeerMachine
 } from '../instance-lock/topod-lock-holder-locality'
 import { topodDataRootIsOnLocalDisk } from '../instance-lock/topod-data-root-locality'
-import { isFileMissing } from '../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 export type TopodSlotPeerJudge = {
   self: TopodPeerMachine

@@ -5,7 +5,7 @@ import {
 } from './topod-managed-remote-stop'
 import { settleTopodDecommissionStop } from './topod-decommission-stop'
 import type { TopodSlotOptions } from '../activation/topod-recovery-slot'
-import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopRequest } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 type TopodRollbackBarrier =
   | { state: 'retired' }

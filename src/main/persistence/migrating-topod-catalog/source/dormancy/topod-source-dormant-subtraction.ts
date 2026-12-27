@@ -1,10 +1,10 @@
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import { subtractTopodSourceWorktreeMetadata } from '../worktrees/topod-source-worktree-metadata'
 import { subtractTopodMigrationSourceAutomationState } from '../automations/topod-source-automation-subtraction'
 import { subtractTopodMigrationSourceWorkspaceSession } from '../sessions/topod-source-workspace-session-subtraction'
 import { subtractTopodMigrationClientState } from '../clients/topod-source-client-subtraction'
-import type { WorkspaceLineage } from '../../../../../shared/worktree/lineage-types'
+import type { WorkspaceLineage } from '#shared/worktree/lineage-types'
 
 /** Mutate a delta-view copy only. */
 export function subtractTopodMigrationSourceDormantState(

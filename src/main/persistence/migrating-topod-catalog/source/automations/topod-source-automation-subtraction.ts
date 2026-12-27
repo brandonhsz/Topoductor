@@ -1,6 +1,6 @@
-import { getAutomationRunRepoId } from '../../../../../shared/automations/history/automation-run-identity'
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+import { getAutomationRunRepoId } from '#shared/automations/history/automation-run-identity'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import {
   createTopodMigrationSourceScope,
   topodMigrationOwnsRepoId

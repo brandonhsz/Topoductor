@@ -2,14 +2,14 @@
 import { servesWslMovedPaneHistory } from '../../../topod/migration/topod-migration-wsl-destination'
 import { readFileSync, rmSync } from 'node:fs'
 import { dirname } from 'node:path'
-import type { TopodMigrationBlobKind } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationBlobKind } from '#shared/topod-migration/topod-migration-blob-transfer'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import {
   TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS_KEY,
   parseTopodMigrationTerminalRestoreHintsText,
   type TopodMigrationTerminalRestoreHint
-} from '../../../../shared/topod-migration/topod-migration-terminal-restore-hints'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/topod-migration/topod-migration-terminal-restore-hints'
+import { errorMessage } from '#shared/errors/error-message'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
   getTopodMigrationReceivedBlobPath,

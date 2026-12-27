@@ -1,15 +1,15 @@
 // Repair over trusted host access, but accept only offers matching the desktop's pinned server key.
-import { parsePairingCode } from '../../../shared/remote-runtime/pairing/pairing'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import { refreshManagedTopodPairing } from '../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import { assertRuntimeEnvironmentNotReconciling } from '../../../shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
+import { errorMessage } from '#shared/errors/error-message'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import { refreshManagedTopodPairing } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { assertRuntimeEnvironmentNotReconciling } from '#shared/remote-runtime/host-catalog/runtime-environment-reconciliation-record'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   getTopodSshDeployment,
   getPreferredPairingOffer,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodHostTarget, TopodHostTransport } from '../install/topod-host-transport'
 import { tunneledTopodPairingCode } from './topod-tunneled-pairing'

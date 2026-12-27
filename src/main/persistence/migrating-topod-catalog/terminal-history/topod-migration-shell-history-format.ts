@@ -1,7 +1,7 @@
 // The JSON header carries the unhashed worktree ID needed for history GC; raw history follows.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import { TOPOD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { TOPOD_MIGRATION_BLOB_KIND_CONTRACTS } from '#shared/topod-migration/topod-migration-blob-transfer'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'
 
 // fish history lives outside Topo's store and cannot migrate.

@@ -4,12 +4,12 @@
  * keeps its claims on those projects for the stage's 7-day lifetime and refuses every retry. The
  * reset leaves this record; the next move into the distro aborts that stage by identity first.
  */
-import type { TopodMigrationCatalogReferenceAbortResult } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { WslMoveCutover } from '../../../../shared/wsl-move/wsl-move-cutover'
+import type { TopodMigrationCatalogReferenceAbortResult } from '#shared/topod-migration/topod-migration-manifest'
+import type { WslMoveCutover } from '#shared/wsl-move/wsl-move-cutover'
 import { createMigrationJournalDirectory } from '../../migrating-topod-catalog/cutover-journals/migration-journal-directory'
 import type { TopodMigrationDestinationCatalog } from '../../../managed-server/migration/catalog/topod-migration-destination-catalog'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { isPlainRecord } from '#shared/validation/plain-record'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type WslMoveOwedHostAbort = {
   migrationId: string

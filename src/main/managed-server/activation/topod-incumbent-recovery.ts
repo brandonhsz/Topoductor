@@ -27,7 +27,7 @@ import {
   type TopodSlotOptions
 } from './topod-recovery-slot'
 import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
-import { TOPOD_RECOVERY_CHANGED_STATE_CODE } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { TOPOD_RECOVERY_CHANGED_STATE_CODE } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 
 export type TopodIncumbentRecoveryOptions = TopodSlotOptions & {
   /** The operator accepted restoring the snapshot over state a launched build changed. */

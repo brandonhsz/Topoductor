@@ -4,11 +4,11 @@ import { mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promis
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach } from 'vitest'
-import { nodeRuntimeAsset } from '../../../../shared/node-runtime/node-runtime-pin'
+import { nodeRuntimeAsset } from '#shared/node-runtime/node-runtime-pin'
 import {
   TOPOD_MOBILE_WEB_MANIFEST,
   topodNodeRuntimeRelativePath
-} from '../../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   listTopodArtifactFilenames,
   readTopodArtifactIdentity

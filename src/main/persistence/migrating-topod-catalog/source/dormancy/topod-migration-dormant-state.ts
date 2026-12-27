@@ -1,4 +1,4 @@
-import type { TopodMigrationDormantStatePayload } from '../../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationDormantStatePayload } from '#shared/topod-migration/topod-migration-manifest'
 
 export function hasDormantState(state: TopodMigrationDormantStatePayload): boolean {
   return (

@@ -1,20 +1,20 @@
 // Let the active slot gather lock evidence and apply nonce-pinned confirmation; clients only relay it.
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   TOPOD_RECLAIM_STALE_LOCK_FLAG,
   TOPOD_STALE_LOCK_DATA_ROOT_FLAG,
   TOPOD_STALE_LOCK_EXPECT_NONCE_FLAG
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 import type {
   TopodManagedStaleLockReclaimRequest,
   TopodManagedStaleLockReclaimResult
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import { withTopodActivationLock } from '../activation/topod-activation-lock'
 import { readTopodActivationRecord } from '../activation/topod-activation-record-store'
 import { followLaunchedServerPort, withManagedTopodLifecycle } from './topod-managed-lifecycle'
@@ -26,7 +26,7 @@ import { joinRemotePath } from '../../ssh/remote-host/ssh-remote-platform'
 import { isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { wakeStoppedManagedTopod } from './topod-managed-wake'
 import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import { translateMain } from '../../i18n/main-i18n'
 
 const ReclaimStatusSchema = lazyZodSchema(() =>

@@ -1,8 +1,8 @@
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import {
   REMOTE_RUNTIME_MAX_INBOUND_REQUEST_JSON_BYTES,
   REMOTE_RUNTIME_REQUEST_ENVELOPE_RESERVE_BYTES
-} from '../../../../shared/remote-runtime/remote-runtime-memory-limits'
+} from '#shared/remote-runtime/remote-runtime-memory-limits'
 import { describeOversizedTopodMigrationPayload } from './topod-migration-payload-capacity'
 
 /** The largest catalog-request params that still fit the host's sealed inbound frame. */

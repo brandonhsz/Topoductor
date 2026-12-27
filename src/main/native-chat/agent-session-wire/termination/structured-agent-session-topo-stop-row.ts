@@ -1,17 +1,17 @@
-import { agentSessionFailureFact } from '../../../../shared/agent-session/failures/agent-session-failure'
+import { agentSessionFailureFact } from '#shared/agent-session/failures/agent-session-failure'
 import {
   AGENT_SESSION_TOPO_STOP_PRESENTATION,
   isAgentSessionTopoStopCause
-} from '../../../../shared/agent-session/lifecycle/stopping/agent-session-topo-stop'
-import type { AgentSessionResumeTrigger } from '../../../../shared/agent-session/lifecycle/resume/agent-session-resume-marker'
+} from '#shared/agent-session/lifecycle/stopping/agent-session-topo-stop'
+import type { AgentSessionResumeTrigger } from '#shared/agent-session/lifecycle/resume/agent-session-resume-marker'
 import {
   agentSessionFailureWords,
   type AgentSessionFailureWordsContext
-} from '../../../../shared/agent-session/failures/agent-session-failure-words'
-import { isRootAgentJournalItem } from '../../../../shared/agent-session/journal/agent-session-journal-producer'
-import { readAgentJournalTurn } from '../../../../shared/agent-session/lifecycle/records/agent-session-turn-record'
-import type { AgentJournalStatusItem } from '../../../../shared/agent-session/journal/agent-session-journal-types'
-import { topoShutdownRowClientMessageId } from '../../../../shared/native-chat/transcript/continuation/native-chat-topo-stop-cut'
+} from '#shared/agent-session/failures/agent-session-failure-words'
+import { isRootAgentJournalItem } from '#shared/agent-session/journal/agent-session-journal-producer'
+import { readAgentJournalTurn } from '#shared/agent-session/lifecycle/records/agent-session-turn-record'
+import type { AgentJournalStatusItem } from '#shared/agent-session/journal/agent-session-journal-types'
+import { topoShutdownRowClientMessageId } from '#shared/native-chat/transcript/continuation/native-chat-topo-stop-cut'
 import type { SqlAgentSessionJournal as AgentSessionJournal } from '../../agent-session-journal/store/journal-sql-store'
 import type { StructuredAgentSessionLogger } from '../host/structured-agent-session-logger'
 

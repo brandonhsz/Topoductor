@@ -1,21 +1,21 @@
-import { parseTopodMigrationSnapshotChunkResult } from '../../../../shared/topod-migration/topod-migration-scrollback'
+import { parseTopodMigrationSnapshotChunkResult } from '#shared/topod-migration/topod-migration-scrollback'
 import type {
   TopodMigrationSnapshotChunkRequest,
   TopodMigrationSnapshotChunkResult
-} from '../../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-scrollback'
 
 import {
   findUnsupportedMigrationBlobKind,
   topodMigrationBlobKindUnsupportedBlocker,
   parseTopodMigrationBlobChunkResult
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 
 import type {
   TopodMigrationBlobChunkRequest,
   TopodMigrationBlobChunkResult
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 
-import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
 import type { CatalogRequestOptions } from '../catalog/topod-migration-request'
 import { sendSupportedMigrationRequest } from '../catalog/topod-migration-request'
 

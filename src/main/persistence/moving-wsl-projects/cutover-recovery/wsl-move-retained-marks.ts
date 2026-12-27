@@ -2,13 +2,13 @@
  * Writes the `topodRetained` mark on local project rows (mover design, section 4.5). Only this
  * machine's rows: the WSL host's own row carries the same id and is never marked.
  */
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 import {
   sameTopodRetainedMarker,
   type TopodRetainedMarker
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-retained-marker'
-import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
+} from '#shared/remote-runtime/topod-lifecycle/topod-retained-marker'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { isLocalWslMoveRow } from '../quiescence/wsl-move-scope-guard'
 
 /** `marker: null` removes the mark. */

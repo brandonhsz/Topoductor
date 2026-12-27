@@ -1,9 +1,9 @@
 import {
   redactRuntimeEnvironment,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 
-import type { TopodManagedRollbackResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodManagedRollbackResult } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { probeActiveTopodReadiness } from '../activation/topod-active-readiness'
 import { CURRENT_TOPOD_DAEMON_PROTOCOL } from '../activation/topod-daemon-protocol-crossing'
 import {

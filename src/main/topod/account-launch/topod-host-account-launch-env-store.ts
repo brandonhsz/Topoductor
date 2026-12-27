@@ -5,7 +5,7 @@ import { join } from 'node:path'
 import {
   HostAccountLaunchEnvParams,
   type HostAccountLaunchEnv
-} from '../../../shared/agent-launch/startup/host-account-launch-env'
+} from '#shared/agent-launch/startup/host-account-launch-env'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { isWslHostTopodProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { createWslHostClaudeProfileRefresh } from './topod-wsl-host-claude-profile-refresh'

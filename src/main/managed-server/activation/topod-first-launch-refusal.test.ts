@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from 'vitest'
 import {
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS,
   type TopodTerminalCensus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type * as ExecCommandModule from '../../ssh/remote-exec/remote-exec-command'
 import { sshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { getRemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'

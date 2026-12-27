@@ -6,7 +6,7 @@ import {
   isAnsweredTopodTerminalCensus,
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   censusNeedsHostDaemonProtocols,
   CURRENT_TOPOD_DAEMON_PROTOCOL

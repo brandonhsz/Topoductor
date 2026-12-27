@@ -15,7 +15,7 @@ import {
   writeSync
 } from 'node:fs'
 import { join } from 'node:path'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 
 export const TOPOD_MIGRATION_STAGING_DIRECTORY = '.topod-migration-staging'

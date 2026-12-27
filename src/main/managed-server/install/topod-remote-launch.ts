@@ -3,9 +3,9 @@ import type { TopodLaunchEnvEntry, TopodLaunchOptions } from './topod-host-trans
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
@@ -19,7 +19,7 @@ import {
   HOST_MALLOC_TUNABLES_ENV
 } from '../../memory/host-malloc-tunables'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
-import { TOPOD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+import { TOPOD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 import {
   assertPosixTopodHost as assertPosixHost,
   TOPOD_LOG_FILENAME,
@@ -42,7 +42,7 @@ import { settleLeftoversCommand } from './topod-loopback-owner-gone-script'
 import { buildCompactSlotLaunchGuard, topodProbeMode } from './topod-cross-ns-probe'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { selectTopodSlotRuntimeCommand } from './topod-remote-runtime'
-import { TOPOD_STOP_REQUEST_FILENAME } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { TOPOD_STOP_REQUEST_FILENAME } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
 import {
   captureTopodLaunchSshSessionCommand,
@@ -53,8 +53,8 @@ import { topodLaunchSshAuthSockParts } from './topod-ssh-auth-sock'
 import {
   TOPOD_E2E_IDLE_TIMEOUT_ENV,
   readTopodE2EIdleTimeoutMs
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
-import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
+} from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 
 export type TopodLaunchSpec = {
   remoteInstallDir: string

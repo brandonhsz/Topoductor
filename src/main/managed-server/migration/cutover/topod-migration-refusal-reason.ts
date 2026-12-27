@@ -1,7 +1,7 @@
 import type {
   TopodMigrationBlocker,
   TopodMigrationDependencyKind
-} from '../../../../shared/topod-migration/topod-migration-preflight'
+} from '#shared/topod-migration/topod-migration-preflight'
 
 const DEPENDENCY_WORDS: Record<TopodMigrationDependencyKind, string> = {
   'saved-port-forward': 'saved port forwards',

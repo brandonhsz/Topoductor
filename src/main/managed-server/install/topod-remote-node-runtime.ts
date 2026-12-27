@@ -2,10 +2,10 @@
 import { randomBytes } from 'node:crypto'
 import { rm } from 'node:fs/promises'
 import { basename } from 'node:path'
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
-import { topodNodeRuntimeExecutable } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
+import { topodNodeRuntimeExecutable } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import { isLocalTopodHostTarget, type TopodHostTransport } from './topod-host-transport'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   execCommand,
   isUnconfirmedSshCommandTermination

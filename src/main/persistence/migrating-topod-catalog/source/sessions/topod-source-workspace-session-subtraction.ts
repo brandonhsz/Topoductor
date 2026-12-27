@@ -1,4 +1,4 @@
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { markdownFileIdCandidates } from '../../../../topo-profiles/project-transfer/profile-session-markdown-transfer'
 import { removeWorkspaceSessionOwners } from '../../../restoring-sessions/session-owner-removal'
 import {
@@ -11,10 +11,10 @@ import {
 import {
   LOCAL_EXECUTION_HOST_ID,
   parseExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import { collectSessionOwnerKeys } from './topod-source-workspace-session-fragments'
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 
 /** Mutate a delta-view copy only. */
 export function subtractTopodMigrationSourceWorkspaceSession(

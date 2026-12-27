@@ -1,11 +1,11 @@
-import { TOPOD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
-import type { TopodMigrationDormantStatePayload } from '../../../../shared/topod-migration/topod-migration-manifest'
+import { TOPOD_MIGRATION_MANIFEST_VERSION } from '#shared/topod-migration/topod-migration-manifest-validation'
+import type { TopodMigrationDormantStatePayload } from '#shared/topod-migration/topod-migration-manifest'
 import {
   wslMoveCutoverVersionFor,
   wslMoveJournalKey,
   type WslMoveCutover,
   type WslMoveCutoverPhase
-} from '../../../../shared/wsl-move/wsl-move-cutover'
+} from '#shared/wsl-move/wsl-move-cutover'
 import { computeTopodMigrationManifestSha256 } from '../../../topod/migration/topod-migration-manifest-digest'
 
 export function wslMoveCutoverFixture(

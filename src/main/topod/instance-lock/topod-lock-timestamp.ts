@@ -1,6 +1,6 @@
 import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
-import { readNodeFileHandleWithinLimit } from '../../../shared/file-content/node-bounded-file-reader'
+import { readNodeFileHandleWithinLimit } from '#shared/file-content/node-bounded-file-reader'
 import { MAX_TOPOD_LOCK_BYTES } from './topod-instance-lock-reclaim'
 import { parseTopodInstanceLockRecord, type TopodLockRecord } from './topod-instance-lock-record'
 

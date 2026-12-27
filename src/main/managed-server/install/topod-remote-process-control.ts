@@ -2,9 +2,9 @@
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
   joinRemotePath,
@@ -22,7 +22,7 @@ import { posixSlotServerArgsMatchShellFunction } from './topod-remote-pid-marker
 import {
   TOPOD_STOP_REQUEST_FILENAME,
   TOPOD_STOP_REQUESTS_CAPABILITY
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { selectTopodSlotRuntimeCommand } from './topod-remote-runtime'
 import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
 

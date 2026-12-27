@@ -1,6 +1,6 @@
-import { advertisedTopodMigrationBlobCapabilities } from '../../../shared/topod-migration/topod-migration-blob-transfer'
-import { SESSION_TERMINAL_SCROLLBACK_READ_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
-import { TOPOD_MIGRATION_STAYED_TABS_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { advertisedTopodMigrationBlobCapabilities } from '#shared/topod-migration/topod-migration-blob-transfer'
+import { SESSION_TERMINAL_SCROLLBACK_READ_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/session-tabs-runtime-capabilities'
+import { TOPOD_MIGRATION_STAYED_TABS_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
 import { servesWslMovedPaneHistory } from './topod-migration-wsl-destination'
 
 /**

@@ -60,7 +60,7 @@ async function resolveServerRepo(
   const caller = await local.call<{ repo: RepoIdentity }>('repo.show', {
     repo: `id:${shown.result.worktree.repoId}`
   })
-  const repos = readServerRepos((await server.call('repo.list')).result)
+  const repos = readServerRepos((await server.call<unknown>('repo.list')).result)
   const selected = selectMatchingServerRepo(caller.result.repo, repos)
   if ('repo' in selected) {
     return `id:${selected.repo.id}`

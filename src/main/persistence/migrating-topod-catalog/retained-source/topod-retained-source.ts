@@ -1,19 +1,19 @@
 import type { StorePartsPick } from '../../loading-store/store-parts'
 import { createHash } from 'node:crypto'
-import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
 import {
   MAX_TOPOD_MIGRATION_FOLDER_WORKSPACES,
   MAX_TOPOD_MIGRATION_REPOSITORIES
-} from '../../../../shared/topod-migration/topod-migration-manifest-fields'
+} from '#shared/topod-migration/topod-migration-manifest-fields'
 
 import {
   isRetainedTopodMigrationSourceCutover,
   type TopodMigrationSourceCutover
-} from '../../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-source-cutover'
 
-import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { getTopodSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { getTopodSshDeployment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../loading-store/store'
 import { collectTopodMigrationSourceCatalog } from '../source/catalog/topod-source-catalog'
 import {

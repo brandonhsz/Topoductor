@@ -2,9 +2,9 @@ import { expect, it } from 'vitest'
 import {
   topodUpdateConsent,
   readTopodUpdateConsent
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { managedTopodUpdateForce } from '../lifecycle/topod-managed-update-decision'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { emptyTopodActivationRecord } from './topod-activation-record'
 import {
   planTopodUpdate,

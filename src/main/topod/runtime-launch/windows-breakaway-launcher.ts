@@ -4,8 +4,8 @@ import { closeSync, openSync, readSync, renameSync, statSync, writeFileSync } fr
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
 import { quoteWindowsArgument } from '@topo/process-host/windows-command-line'
-import { isBunCompiledExecutable } from '../../../shared/runtime/bun-compiled-executable'
-import { deleteEnvKeys } from '../../../shared/runtime/install-sibling-require'
+import { isBunCompiledExecutable } from '#shared/runtime/bun-compiled-executable'
+import { deleteEnvKeys } from '#shared/runtime/install-sibling-require'
 import {
   formatWindowsBreakawayLaunchReport,
   WINDOWS_BREAKAWAY_ENV_FLAG,
@@ -17,8 +17,8 @@ import {
   WINDOWS_BREAKAWAY_STDOUT_FLAG,
   type WindowsBreakawayLaunchContract,
   type WindowsBreakawayLaunchReport
-} from '../../../shared/remote-runtime/topod-lifecycle/windows-breakaway-launch'
-import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-lifecycle/windows-breakaway-launch'
+import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 
 /** Both bundles stage the addon under this name beside their entry script. */
 const WINDOWS_PROCESS_TREE_ADDON = `./${TOPOD_WINDOWS_PROCESS_TREE_FILENAME}`

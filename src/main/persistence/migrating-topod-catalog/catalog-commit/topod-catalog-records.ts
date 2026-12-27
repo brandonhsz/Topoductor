@@ -1,13 +1,13 @@
-import type { FolderWorkspace } from '../../../../shared/folder-workspaces/folder-workspace-types'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
 import {
   serializeTopodMigrationValue,
   type TopodMigrationImportReceipt,
   type TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { ProjectGroup } from '../../../../shared/project/groups/project-group-types'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
-import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 import { assertTopodMigrationStagedCatalogClaims } from './topod-staged-catalog-claims'
 import {
   toTopodDestinationFolderWorkspace,

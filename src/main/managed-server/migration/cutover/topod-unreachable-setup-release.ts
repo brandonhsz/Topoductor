@@ -1,6 +1,6 @@
 /** Release conversion setups stranded before staging by refused SSH forwarding. Stop any activated slot, unregister, then use undeployed-fence release; source rows remain intact for retry. */
-import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
-import { removeManagedTopodEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
+import { removeManagedTopodEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
 import { findTopodMigrationSourceCutoverForTarget } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { releaseUndeployedMigrationFence } from '../../../ssh/migration-source/topod-migration-source-fence'
 import { closeTopodManagedTunnel } from '../../lifecycle/topod-managed-tunnel'
@@ -21,7 +21,7 @@ import {
   getSshConnectionManager,
   getSshTargetRegistryStore
 } from '../../../ssh/targets/ssh-target-registry'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 export async function releaseUnreachableTopodSetup(args: {
   userDataPath: string

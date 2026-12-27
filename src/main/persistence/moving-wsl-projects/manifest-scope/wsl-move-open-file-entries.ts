@@ -1,6 +1,6 @@
-import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { PersistedOpenFile } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { editorFileKey } from '../../../../shared/workspace-layout/editor-tabs/workspace-layout-editor-tab-file'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
+import type { PersistedOpenFile } from '#shared/workspace-session/workspace-session-state-types'
+import { editorFileKey } from '#shared/workspace-layout/editor-tabs/workspace-layout-editor-tab-file'
 
 /** A file opened as `C:\…\a.ts` and `C:/…/a.ts` is one path on the host, so it gets one entry there. */
 export function withOneEntryPerOpenFile(

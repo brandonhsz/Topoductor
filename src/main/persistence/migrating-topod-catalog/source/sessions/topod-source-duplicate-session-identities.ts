@@ -1,4 +1,4 @@
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { visitTopodMigrationSessionEntities } from '../../destination/topod-destination-workspace-session'
 import { worktreeLabel } from './topod-source-workspace-session-eligibility'
 

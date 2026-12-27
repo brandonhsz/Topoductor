@@ -1,5 +1,5 @@
 import { afterEach, expect, it } from 'vitest'
-import { testTopoSessionId } from '../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { setStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   HOST_TEST_LOCATION,

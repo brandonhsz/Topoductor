@@ -1,13 +1,13 @@
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS as flags } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS as flags } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { allowsTeamCatalogSource } from '../catalog/plugin-marketplace-team-policy'
 import type {
   PluginBlockNotice,
   PluginKillListEntry
-} from '../../../shared/plugins/catalog/plugin-kill-list'
+} from '#shared/plugins/catalog/plugin-kill-list'
 import type {
   PluginInstallSource,
   PluginLockEntry
-} from '../../../shared/plugins/installation/plugin-install-lockfile'
+} from '#shared/plugins/installation/plugin-install-lockfile'
 import { getActiveTeamCapabilities } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 import { requiredPluginInstallError } from './required-plugin-release-policy'
 

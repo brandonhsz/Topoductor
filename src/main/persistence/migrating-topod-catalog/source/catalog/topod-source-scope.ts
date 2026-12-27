@@ -1,27 +1,27 @@
 import {
   isTopodMigrationLocalWslSource,
   requireTopodMigrationSshSource
-} from '../../../../../shared/topod-migration/topod-migration-source-kind'
+} from '#shared/topod-migration/topod-migration-source-kind'
 import {
   getRepoExecutionHostId,
   LOCAL_EXECUTION_HOST_ID,
   toSshExecutionHostId
-} from '../../../../../shared/execution-host/execution-host'
+} from '#shared/execution-host/execution-host'
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationManifestSource
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import {
   normalizeWorkspaceSessionKeyToWorkspaceId,
   parseWorkspaceKey
-} from '../../../../../shared/workspace/identity/workspace-scope'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+} from '#shared/workspace/identity/workspace-scope'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import {
   getExecutionHostIdFromWorktreeHostIdentity,
   getWorktreeIdFromHostIdentity,
   isWorktreeHostIdentity
-} from '../../../../../shared/worktree/host-qualified-identity'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/worktree/host-qualified-identity'
+import type { Repo } from '#shared/repository/repo-types'
 import { ownerKeyBelongsToRepo } from '../../../../topo-profiles/project-transfer/profile-project-worktree-identity'
 import { repoBelongsToTopodSource } from './topod-source-ownership'
 

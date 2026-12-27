@@ -1,5 +1,5 @@
-import { redactRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { TopodManagedRecoveryResult } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { redactRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { TopodManagedRecoveryResult } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { recoverInterruptedTopodActivation } from '../activation/topod-activation-recovery'
 import { managedTopodSlot, resolveLinkedTopodContext } from './topod-managed-runtime-context'
 

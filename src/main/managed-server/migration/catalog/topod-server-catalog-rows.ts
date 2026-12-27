@@ -1,4 +1,4 @@
-import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
 import type { CatalogRequestOptions } from './topod-migration-request'
 import { sendSupportedMigrationRequest } from './topod-migration-request'
 

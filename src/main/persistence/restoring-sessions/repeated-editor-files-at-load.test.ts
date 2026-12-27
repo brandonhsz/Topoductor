@@ -5,7 +5,7 @@ import { expect, it } from 'vitest'
 import {
   getDefaultPersistedState,
   getDefaultWorkspaceSession
-} from '../../../shared/topo-profiles/constants'
+} from '#shared/topo-profiles/constants'
 import { Store } from '../loading-store/store'
 
 it('loads a file an older build saved twice as one record holding both drafts (#28302)', () => {

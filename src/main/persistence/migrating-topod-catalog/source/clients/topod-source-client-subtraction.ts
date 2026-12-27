@@ -1,18 +1,18 @@
 import {
   type TopodMigrationManifest,
   serializeTopodMigrationValue
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
-import { requireTopodMigrationSshSource } from '../../../../../shared/topod-migration/topod-migration-source-kind'
-import { parsePersistedAutomationHostFilter } from '../../../../../shared/automations/ownership/automation-host-filter'
-import { hostStableKey } from '../../../../../shared/automations/ownership/automation-owner-key'
-import { toRuntimeExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import { composeWorktreeHostIdentity } from '../../../../../shared/worktree/host-qualified-identity'
-import type { TopodMigrationClientStatePayload } from '../../../../../shared/topod-migration/topod-migration-client-state'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+} from '#shared/topod-migration/topod-migration-manifest'
+import { requireTopodMigrationSshSource } from '#shared/topod-migration/topod-migration-source-kind'
+import { parsePersistedAutomationHostFilter } from '#shared/automations/ownership/automation-host-filter'
+import { hostStableKey } from '#shared/automations/ownership/automation-owner-key'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
+import { composeWorktreeHostIdentity } from '#shared/worktree/host-qualified-identity'
+import type { TopodMigrationClientStatePayload } from '#shared/topod-migration/topod-migration-client-state'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import {
   MAX_CLIENT_HOSTED_BROWSER_CLOSE_INTENTS,
   type ClientHostedBrowserCloseIntent
-} from '../../../../../shared/workspace-session/client-hosted-browser-close-intent'
+} from '#shared/workspace-session/client-hosted-browser-close-intent'
 import {
   createTopodMigrationSourceScope,
   topodMigrationOwnerMatchesScope,

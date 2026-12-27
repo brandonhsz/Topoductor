@@ -11,7 +11,7 @@ import {
   withTopodDecommissionStopDispatched
 } from './topod-decommission-transaction'
 import { FakeTopodHost, NEW } from '../activation/topod-activation-host-test-harness'
-import type { TopodManagedStopRequest } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import type { TopodManagedStopRequest } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 
 const T = new Date('2026-02-02T00:00:00.000Z')
 const ID = '7f1c2a7e-6c1b-4a8e-9f0e-0a1b2c3d4e5f'

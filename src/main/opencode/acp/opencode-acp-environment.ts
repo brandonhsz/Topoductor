@@ -1,5 +1,5 @@
-import { restoreOrStripOverlayEnv } from '../../../shared/agent-launch/startup/agent-overlay-env'
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import { restoreOrStripOverlayEnv } from '#shared/agent-launch/startup/agent-overlay-env'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { isOpenCodeLegacySharedConfigDir } from '../status-hooks/legacy-shared-config-dir'
 
 const TOPO_ENV_PREFIXES = ['TOPO_OPENCODE_', 'TOPO_DATA_ACCOUNT_']

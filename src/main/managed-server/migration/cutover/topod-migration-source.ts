@@ -1,10 +1,10 @@
 /** Expose fenced-source checks/release through the cutover port; conversion owns terminal assessment, export and fence acquisition. */
-import type { TopodMigrationSourceKind } from '../../../../shared/topod-migration/topod-migration-source-kind'
+import type { TopodMigrationSourceKind } from '#shared/topod-migration/topod-migration-source-kind'
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { TopodMigrationSourceCutover } from '../../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationSourceCutover } from '#shared/topod-migration/topod-migration-source-cutover'
 import type {
   TopodMigrationExportedBlob,
   TopodMigrationManifestExportOptions

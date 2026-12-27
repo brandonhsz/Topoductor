@@ -6,7 +6,7 @@ import { topodCloneMachineHint, topodPeerIsLiveCloneMachine } from './topod-lock
 import {
   topodStaleLockReclaimCommand,
   type TopodReclaimHintRuntime
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 
 /** Same-boot Linux PIDs in another PID namespace are invisible locally; never treat absence as exit. */
 export function isSameBootForeignLinuxPidNamespace(

@@ -1,6 +1,6 @@
-import type { TopodMigrationClientHostedBrowserCloseIntent } from '../../../../../shared/topod-migration/topod-migration-client-state'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+import type { TopodMigrationClientHostedBrowserCloseIntent } from '#shared/topod-migration/topod-migration-client-state'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import {
   topodMigrationOwnerMatchesScope,
   unqualifyTopodMigrationOwnerKey,

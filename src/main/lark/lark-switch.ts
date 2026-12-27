@@ -1,6 +1,6 @@
 // Feishu/Lark is on by default, signed in or not. Topo Cloud can still turn it off for an account
 // by sending the flag as false, so the connector can be switched off without a release.
-import { TOPO_CLOUD_LARK_CONNECTOR_FLAG } from '../../shared/topo-profiles/topo-cloud-capabilities'
+import { TOPO_CLOUD_LARK_CONNECTOR_FLAG } from '#shared/topo-profiles/topo-cloud-capabilities'
 import {
   isActiveCloudFlagOff,
   onTeamCapabilitiesInvalidated

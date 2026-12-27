@@ -4,8 +4,8 @@ import process from 'node:process'
 import {
   formatServeRuntimeSelection,
   TOPOD_LOCAL_SERVE_SELECTION_FLAGS as FLAGS
-} from '../../shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
-import { errorMessage } from '../../shared/errors/error-message'
+} from '#shared/remote-runtime/serve-supervisor/topod-local-serve-selection'
+import { errorMessage } from '#shared/errors/error-message'
 import { selectServeRuntime } from './serve-startup/topod-local-serve-selection'
 import { pruneDesktopTopodArtifactCache } from './artifact-slots/topod-artifact-cache-retention'
 import { findAppImageNodeRuntime } from '../node-runtime/appimage-bundled-node-runtime'

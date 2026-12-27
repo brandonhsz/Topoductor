@@ -3,11 +3,11 @@ import { whileTopodDeltaMoveRuns } from './topod-delta-moves-running'
 import {
   TOPOD_MIGRATION_SOURCE_CUTOVER_VERSION,
   type TopodMigrationSourceCutover
-} from '../../../../shared/topod-migration/topod-migration-source-cutover'
-import type { TopodDeltaMoveResult } from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { recordManagedTopodMigration } from '../../../../shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
-import type { KnownRuntimeEnvironment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/topod-migration/topod-migration-source-cutover'
+import type { TopodDeltaMoveResult } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { recordManagedTopodMigration } from '#shared/remote-runtime/host-store/runtime-environment-managed-topod-store'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import {
   abortTopodMigrationCutover,
@@ -46,7 +46,7 @@ import { collectTopodMigrationSourceCatalog } from '../../../persistence/migrati
 import type { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
 import { topodMigrationConflictPath } from './topod-migration-conflict-guidance'
 import { topodMigrationRefusalReason } from './topod-migration-refusal-reason'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 type TopodDeltaMoveArgs = {
   userDataPath: string

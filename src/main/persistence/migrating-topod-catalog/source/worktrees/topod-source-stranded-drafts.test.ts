@@ -2,9 +2,9 @@ import { expect, it } from 'vitest'
 import {
   getDefaultPersistedState,
   getDefaultWorkspaceSession
-} from '../../../../../shared/topo-profiles/constants'
-import { foldRepeatedEditorFiles } from '../../../../../shared/workspace-session/repeated-editor-files'
-import type { PersistedOpenFile } from '../../../../../shared/workspace-session/workspace-session-state-types'
+} from '#shared/topo-profiles/constants'
+import { foldRepeatedEditorFiles } from '#shared/workspace-session/repeated-editor-files'
+import type { PersistedOpenFile } from '#shared/workspace-session/workspace-session-state-types'
 import { collectTopodMigrationSourceWorkspaceSession } from '../sessions/topod-source-workspace-session'
 import {
   collectTopodMigrationSourceDrafts,

@@ -1,13 +1,13 @@
 import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import {
   decodeTopodMigrationSnapshotChunk,
   type TopodMigrationSnapshotChunkRequest,
   type TopodMigrationSnapshotChunkResult,
   type TopodMigrationSnapshotUploadState,
   type TopodMigrationTerminalScrollbackSnapshot
-} from '../../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-scrollback'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
   getTerminalScrollbackSnapshotPath,

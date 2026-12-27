@@ -2,8 +2,8 @@ import { mainSessionFetch } from '../../network/main-session-fetch'
 import type {
   AccountDeletionPreviewResult,
   DesktopAccountDeletionStartResult
-} from '../../../shared/topo-profiles/account-deletion'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/topo-profiles/account-deletion'
+import { errorMessage } from '#shared/errors/error-message'
 import { ensureActiveTopoProfile, type ActiveTopoProfileState } from '../profile-index-store'
 import {
   runWithFreshTopoCloudSession,

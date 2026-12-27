@@ -2,8 +2,8 @@ import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_RUNTIMES_DIRNAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { RELAY_REMOTE_DIR } from './remote-install-root'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 

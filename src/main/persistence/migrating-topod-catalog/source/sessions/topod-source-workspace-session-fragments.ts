@@ -1,9 +1,9 @@
-import { serializeTopodMigrationValue } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+import { serializeTopodMigrationValue } from '#shared/topod-migration/topod-migration-manifest'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { mergeWorkspaceSessions } from '../../../../topo-profiles/project-transfer/profile-project-session-state'
 import { SESSION_FIELDS_PRUNED_BY_OWNER_KEY } from '../../../../topo-profiles/project-transfer/profile-project-session-field-disposition'
 import { withRequiredWorkspaceSessionMaps } from '../../../loading-store/workspace-sessions/workspace-session-required-maps'
-import { isTeammateHomesSessionPartition } from '../../../../../shared/workspace-session/teammate-homes-session-partition'
+import { isTeammateHomesSessionPartition } from '#shared/workspace-session/teammate-homes-session-partition'
 
 export function sessionPartitions(
   state: {

@@ -1,8 +1,8 @@
 import {
   topodMigrationAutomationRunHistoryBlob,
   withTopodMigrationAutomationRunHistory
-} from '../../../../shared/topod-migration/topod-migration-automation-run-history'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-automation-run-history'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import { readTopodMigrationBlob } from '../blob-transfer/topod-migration-blob-staging'
 
 /** The manifest signs the history's digest, so its rows import with the catalog or not at all. */

@@ -13,11 +13,11 @@ import {
   statSync
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { TOPOD_MIGRATION_BLOB_KIND_CONTRACTS } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
-import { projectGroupIdFromRepoId } from '../../../../shared/folder-workspaces/folder-workspace-worktree'
-import { folderWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
-import { splitWorktreeId } from '../../../../shared/worktree/id'
+import { TOPOD_MIGRATION_BLOB_KIND_CONTRACTS } from '#shared/topod-migration/topod-migration-blob-transfer'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
+import { projectGroupIdFromRepoId } from '#shared/folder-workspaces/folder-workspace-worktree'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
+import { splitWorktreeId } from '#shared/worktree/id'
 import {
   durableWriteTempPath,
   syncDirectoryDurablySync,
@@ -38,7 +38,7 @@ import {
   type TopodMigrationShellHistoryShell
 } from './topod-migration-shell-history-format'
 import type { TopodMigrationRequestIdentity } from '../blob-transfer/topod-migration-staged-file'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 type ShellHistoryCatalog = Pick<
   TopodMigrationManifest['payload'],

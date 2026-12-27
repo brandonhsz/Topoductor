@@ -1,13 +1,13 @@
 // Request shutdown without signaling; only kernel identity, owner change or PID absence proves exit.
 import { setTimeout as delay } from 'node:timers/promises'
-import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
+import { writeDurableSecureJsonFile } from '#shared/secure-storage/secure-file'
 import {
   TopodManagedStopRequestSchema,
   topodManagedStopRequestKey,
   type TopodManagedStopInstance,
   type TopodManagedStopRequest,
   type TopodManagedStopVerdict
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   compareTopodProcessIdentity,
   recordedTopodProcessIncarnation,
@@ -32,7 +32,7 @@ import {
   TOPOD_STOP_COMPLETION_POLL_ATTEMPTS,
   TOPOD_STOP_COMPLETION_POLL_MS
 } from './topod-stop-deadlines'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 type TopodProcessProbe = (pid: number) => 'alive' | 'missing' | 'unverifiable'
 

@@ -2,17 +2,17 @@
 import type {
   TopodDeltaMovePreview,
   TopodDeltaMoveRow
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import {
   isRetainedTopodMigrationSourceCutover,
   type TopodMigrationSourceCutover
-} from '../../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-source-cutover'
 
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../persistence/loading-store/store'
 import { collectTopodMigrationSourceCatalog } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-source-catalog'
 import { listTopodMigrationCutoverChainForTarget } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'

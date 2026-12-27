@@ -1,6 +1,6 @@
-import { MAX_TOPOD_MIGRATION_STAGED_CATALOGS } from '../../../shared/topod-migration/topod-migration-staged-catalog-validation'
+import { MAX_TOPOD_MIGRATION_STAGED_CATALOGS } from '#shared/topod-migration/topod-migration-staged-catalog-validation'
 import { TOPOD_CATALOG_COMMIT_DOMAINS } from './catalog-commit/topod-catalog-commit-domains'
-import { TOPOD_MIGRATION_MANIFEST_VERSION } from '../../../shared/topod-migration/topod-migration-manifest-validation'
+import { TOPOD_MIGRATION_MANIFEST_VERSION } from '#shared/topod-migration/topod-migration-manifest-validation'
 import type {
   TopodMigrationCatalogAbortResult,
   TopodMigrationCatalogReference,
@@ -8,16 +8,16 @@ import type {
   TopodMigrationCatalogState,
   TopodMigrationImportReceipt,
   TopodMigrationManifest
-} from '../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import type {
   TopodMigrationSnapshotChunkRequest,
   TopodMigrationSnapshotChunkResult
-} from '../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-scrollback'
 import type {
   TopodMigrationBlobChunkRequest,
   TopodMigrationBlobChunkResult,
   TopodMigrationBlobDescriptor
-} from '../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 import type { RepoCatalog } from '../loading-store/project-catalog/repo-catalog'
 import type { TopodCommitDurability } from './catalog-commit/topod-commit-durability'
 import type { StoreRuntimeState } from '../loading-store/store-runtime-state'

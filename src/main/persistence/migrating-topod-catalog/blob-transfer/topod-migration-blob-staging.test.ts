@@ -3,9 +3,9 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync, mkdirSync
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import type { TopodMigrationBlobDescriptor } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
-import { TOPOD_MIGRATION_MANIFEST_VERSION } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationBlobDescriptor } from '#shared/topod-migration/topod-migration-blob-transfer'
+import { TOPOD_MIGRATION_MANIFEST_VERSION } from '#shared/topod-migration/topod-migration-manifest-validation'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import {
   assertTopodMigrationBlobsReady,
   commitTopodMigrationBlobs,

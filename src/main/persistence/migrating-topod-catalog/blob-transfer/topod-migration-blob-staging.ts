@@ -13,8 +13,8 @@ import {
   type TopodMigrationBlobDescriptor,
   type TopodMigrationBlobKind,
   type TopodMigrationBlobUploadState
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import { syncDirectoryDurablySync } from '../../../filesystem/durable-file-write'
 import {
   appendTopodMigrationStagedChunk,

@@ -10,13 +10,13 @@
 import type {
   TopodMigrationCatalogReferenceAbortResult,
   TopodMigrationCatalogState
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import {
   WSL_MOVE_CUTOVER_PHASES,
   type WslMoveCutover,
   type WslMoveCutoverPhase
-} from '../../../../shared/wsl-move/wsl-move-cutover'
-import { errorMessage } from '../../../../shared/errors/error-message'
+} from '#shared/wsl-move/wsl-move-cutover'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   abortWithRecovery,
   confirmDurableCommit

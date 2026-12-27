@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { TopoCloudTeamPolicy } from '../../../shared/topo-profiles/topo-cloud-team-policy'
-import { createDefaultLocalTopoProfile } from '../../../shared/topo-profiles/topo-profiles'
+import type { TopoCloudTeamPolicy } from '#shared/topo-profiles/topo-cloud-team-policy'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession

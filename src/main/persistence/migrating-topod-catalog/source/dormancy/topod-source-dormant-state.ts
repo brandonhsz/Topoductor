@@ -2,13 +2,13 @@ import type {
   TopodMigrationCatalogPayload,
   TopodMigrationDormantStatePayload,
   TopodMigrationManifestSource
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { TopodMigrationDependencyKind } from '../../../../../shared/topod-migration/topod-migration-preflight'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationDependencyKind } from '#shared/topod-migration/topod-migration-preflight'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import type { TerminalScrollbackSnapshotStorage } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
-import { projectHostSetupProjectionFromRepos } from '../../../../../shared/project/host-setup/project-host-setup-projection'
-import { isEmptyRetiredNameRegistry } from '../../../../../shared/worktree/naming/retired-name-registry'
-import { getRepoIdFromWorktreeId } from '../../../../../shared/worktree/id'
+import { projectHostSetupProjectionFromRepos } from '#shared/project/host-setup/project-host-setup-projection'
+import { isEmptyRetiredNameRegistry } from '#shared/worktree/naming/retired-name-registry'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { toTopodDestinationRepository } from '../../destination/topod-destination-catalog-projection'
 import { collectTopodMigrationRetiredWorktreeNamespaces } from '../worktrees/topod-source-retired-worktree-names'
 import { collectTopodMigrationSourceAutomationState } from '../automations/topod-source-automation-state'
@@ -22,7 +22,7 @@ import {
 import { collectTopodMigrationSourceClientState } from '../clients/topod-source-client-state'
 import { inspectTopodSourceWorktreeMetadata } from '../worktrees/topod-source-worktree-metadata'
 import { compareKeys } from '../catalog/topod-source-key-order'
-import { assertNoCrossStoreLinkedWorkspaceInMove } from '../../../../../shared/worktree/lineage/cross-store-lineage-move-refusal'
+import { assertNoCrossStoreLinkedWorkspaceInMove } from '#shared/worktree/lineage/cross-store-lineage-move-refusal'
 
 export const TOPOD_MIGRATION_TRANSFERRED_DORMANT_KINDS = [
   'worktree-metadata',

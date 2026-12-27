@@ -1,7 +1,7 @@
 // Images cloned with one /etc/machine-id look like one machine to every PID check (#32918).
 import { statSync } from 'node:fs'
 import process from 'node:process'
-import { TOPO_MACHINE_NAME_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
+import { TOPO_MACHINE_NAME_ENV } from '#shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 import type { TopodPeerMachine } from './topod-lock-holder-locality'
 import { currentLinuxBootStartedAtMs } from '../../persistence/profile-state/access/profile-state-access-identity'
 

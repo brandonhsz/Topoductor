@@ -1,7 +1,7 @@
 /** Pair with an already-running foreign build before considering update; an unpaired first deploy cannot census its terminals. */
 import { topodRecoveryRefusalError } from './topod-launch-blocked'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import type { TopodManagedDeferral } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodManagedDeferral } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { topodActivationFenceRefusal } from './topod-activation-fence-hold'
 import { TopodActiveReadinessError, probeActiveTopodReadiness } from './topod-active-readiness'
 import type { TopodActivationRecord } from './topod-activation-record'

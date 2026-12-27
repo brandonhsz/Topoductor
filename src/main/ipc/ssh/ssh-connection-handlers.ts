@@ -15,7 +15,7 @@ import { publishHostServerStatus } from '../../runtime/environments/managed-topo
 import { noteAutomationsLeftDisabled } from '../../runtime/environments/managed-topod/managed-server-notes-over-setup'
 import { getPublicSshState } from '../../ssh/application/ssh-renderer-broadcast'
 import { disconnectSshHostForUser } from '../../ssh/application/ssh-host-user-disconnect'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 import {
   clearSshCredentialDeclined,
   isSshCredentialDeclined

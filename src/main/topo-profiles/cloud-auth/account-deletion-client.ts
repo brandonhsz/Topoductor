@@ -3,12 +3,12 @@ import type {
   AccountDeletionBlockerReason,
   AccountDeletionPreview,
   AccountDeletionTeamBlocker
-} from '../../../shared/topo-profiles/account-deletion'
+} from '#shared/topo-profiles/account-deletion'
 import { cancelUnreadResponseBody } from '../../lib/unread-response-body'
 import type { TopoCloudAuthConfig } from './profile-cloud-auth-config'
 import type { TopoCloudSession } from '../cloud-session/profile-cloud-session-store'
 import { TopoCloudRequestError } from './profile-cloud-client'
-import { isPlainRecord } from '../../../shared/validation/plain-record'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 export const ACCOUNT_DELETION_PATH = '/v1/desktop/account/deletion'
 const ACCOUNT_DELETION_PREVIEW_TIMEOUT_MS = 30_000

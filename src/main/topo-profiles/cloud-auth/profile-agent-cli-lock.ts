@@ -3,7 +3,7 @@ import type {
   TopoProfileCloudSummary,
   TopoProfileSummary,
   TopoProfileIndex
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import { observeActiveTeamProfile } from './active-team-capabilities'
 
 type CliLock = NonNullable<TopoProfileCloudSummary['lastAgentCliLock']>

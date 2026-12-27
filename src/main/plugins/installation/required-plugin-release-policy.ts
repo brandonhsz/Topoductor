@@ -1,11 +1,11 @@
 import { satisfies } from 'semver'
-import type { PluginMarketplaceGitSource } from '../../../shared/plugins/catalog/plugin-marketplace'
+import type { PluginMarketplaceGitSource } from '#shared/plugins/catalog/plugin-marketplace'
 import {
   isCommunityPluginChannel,
   isOfficialPluginChannel
 } from '../catalog/plugin-marketplace-team-policy'
-import type { PluginLockEntry } from '../../../shared/plugins/installation/plugin-install-lockfile'
-import type { RequiredPluginRule } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import type { PluginLockEntry } from '#shared/plugins/installation/plugin-install-lockfile'
+import type { RequiredPluginRule } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { getActiveTeamCapabilities } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 
 export function requiredPluginReleaseAllowed(

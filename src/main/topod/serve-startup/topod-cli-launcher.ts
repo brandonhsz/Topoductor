@@ -5,11 +5,11 @@ import { join } from 'node:path'
 import {
   TOPOD_CLI_ENTRY_FILENAME,
   TOPOD_WINDOWS_CLI_LAUNCHER_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { nodeFileContentsEqual } from '../../../shared/file-content/node-file-content-equality'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { nodeFileContentsEqual } from '#shared/file-content/node-file-content-equality'
 import { buildUnixCliLauncher } from '../../cli/launchers/cli-dev-launcher'
 import { writeFileAtomically } from '../../filesystem/atomic-file-publication'
-import { isBunAotExecutable } from '../../../shared/runtime/bun-compiled-executable'
+import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
 import {
   isBunCompiledExecutable,
   resolveTopodInstallRoot,

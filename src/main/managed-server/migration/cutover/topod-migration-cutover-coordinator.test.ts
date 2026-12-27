@@ -2,9 +2,9 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { getManagedTopodFenceEnvironmentId } from '../../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import type { SshTarget } from '../../../../shared/remote-runtime/ssh/ssh-types'
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import {
   closeTestStores,
   createSqliteTestStore
@@ -22,7 +22,7 @@ import {
 } from '../../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 import { assertTopodMigrationRequestFits } from '../catalog/topod-migration-request-budget'
 import { createTopodMigrationManifest } from '../../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
-import { MAX_TOPOD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
+import { MAX_TOPOD_MIGRATION_MANIFEST_BYTES } from '#shared/topod-migration/topod-migration-manifest-validation'
 import { fenceTopodMigrationSource } from '../../../ssh/migration-source/topod-migration-source-fence'
 import { SshTargetTopodClaims } from '../../../ssh/targets/ssh-target-topod-claims'
 import { fakeTopodMigrationDestination as fakeDestination } from './testing/topod-migration-destination-fake'

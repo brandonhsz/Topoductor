@@ -29,12 +29,13 @@ function turnEndsWithCards(
   )
 }
 
-/** The rows and turn bars quiet turns hide (a turn with a diff or an opened PR stays), split into
- *  those gone and those still fading out (`leavingTurnKeys`). */
+/** The rows and turn bars quiet turns hide (a turn with a diff, an opened PR or unloaded rows
+ *  stays), split into those gone and those still fading out (`leavingTurnKeys`). */
 function nativeChatQuietTurns(
   input: Pick<
     NativeChatTranscriptSlotsInput,
     | 'turnKeys'
+    | 'partialTurnKey'
     | 'turnDiffs'
     | 'openedPullRequests'
     | 'claudeArtifacts'
@@ -44,12 +45,12 @@ function nativeChatQuietTurns(
   >,
   rows: readonly NativeChatMessage[]
 ): { quiet: QuietTurns; leaving: QuietTurns } {
-  const { turnKeys, turnStatuses, leavingTurnKeys, botChat } = input
+  const { turnKeys, partialTurnKey, turnStatuses, leavingTurnKeys, botChat } = input
   const all = quietTurns(
     rows,
     turnKeys,
     turnStatuses.completedByTurn,
-    (key) => turnEndsWithCards(input, key),
+    (key) => key === partialTurnKey || turnEndsWithCards(input, key),
     { botChat }
   )
   if (!leavingTurnKeys?.size) {

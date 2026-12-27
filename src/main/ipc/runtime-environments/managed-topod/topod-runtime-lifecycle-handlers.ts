@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron'
 import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
-import type { TopodManagedRuntimeStatus } from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import type { TopodManagedRuntimeStatus } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { createManagedTopodEnvironment } from '../../../managed-server/lifecycle/topod-runtime-deployment'
 import { getManagedTopodRuntimeStatus } from '../../../managed-server/lifecycle/topod-runtime-status'
 

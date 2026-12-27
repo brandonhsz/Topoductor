@@ -9,8 +9,8 @@ import {
   TOPOD_INSTALL_COMPLETE_FILENAME,
   TOPOD_RUNTIMES_DIRNAME,
   TOPOD_VERSION_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { topodStandaloneArtifactFilenames } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { topodStandaloneArtifactFilenames } from '#shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
 import {
   isWindowsRemoteHost,
   type RemoteHostPlatform

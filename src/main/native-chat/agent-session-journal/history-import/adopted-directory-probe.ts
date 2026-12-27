@@ -1,7 +1,7 @@
 import { dirname } from 'node:path'
 import { runProcess } from '@topo/process-host'
 import { isBunAotExecutable } from '#shared/runtime/bun-compiled-executable'
-import { nodeModeEnv } from '../../../../shared/runtime/install-sibling-require'
+import { nodeModeEnv } from '#shared/runtime/install-sibling-require'
 import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
 import {
   pickAllowedEnv,

@@ -39,9 +39,9 @@ import {
   type TopodReclaimHintRuntime,
   type TopodStaleLockEvidence,
   type TopodStaleLockReclaimStatus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
-import { isFileMissing } from '../../../shared/errors/errno-code'
-import { errorMessage } from '../../../shared/errors/error-message'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
+import { isFileMissing } from '#shared/errors/errno-code'
+import { errorMessage } from '#shared/errors/error-message'
 
 export type TopodStaleLockReclaimHooks = TopodEndedNamespaceReclaimHooks & {
   now?: () => number

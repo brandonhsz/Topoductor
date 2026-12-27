@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS,
   type TopodTerminalCensus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { emptyTopodActivationRecord } from './topod-activation-record'
 import { planTopodUpdate, type TopodUpdateForce } from './topod-update-plan'
 

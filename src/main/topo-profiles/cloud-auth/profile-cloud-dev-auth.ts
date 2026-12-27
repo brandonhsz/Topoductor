@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto'
 import type {
   TopoCloudCapabilities,
   TopoCloudOrgSummary
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type { TopoCloudSessionExchangeResponse } from '../cloud-session/profile-cloud-session-exchange'
 
 const DEV_SESSION_TTL_MS = 7 * 24 * 60 * 60 * 1000

@@ -4,7 +4,7 @@ import {
   isRetainedTopodMigrationSourceCutover,
   parseTopodMigrationSourceCutover,
   type TopodMigrationSourceCutover
-} from '../../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-source-cutover'
 import {
   createMigrationJournalDirectory,
   orderMigrationJournalChain

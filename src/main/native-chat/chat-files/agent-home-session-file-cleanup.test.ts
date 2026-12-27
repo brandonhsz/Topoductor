@@ -17,7 +17,7 @@ import {
   SHARED_TOOL_PROCESS_BOT_FIELD,
   SHARED_TOOL_PROCESS_VISUALS_PROMPT_FIELD,
   TOPO_AGENT_SESSION_TOOL_TOKEN_ENV
-} from '../../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+} from '#shared/agent-session/lifecycle/launch/agent-session-caller-env'
 import { createAgentHomeSessionFileEntry } from './agent-home-session-file-cleanup'
 import { createChatFileCleanup, type ChatFileCleanupRecord } from './chat-file-cleanup'
 

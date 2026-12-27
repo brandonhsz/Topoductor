@@ -1,15 +1,15 @@
 // Consume clean idle-stop evidence once; discard failed stops so later crashes cannot inherit it.
 import { rmSync } from 'node:fs'
 import { join } from 'node:path'
-import { readNodeFileSyncWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
-import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
+import { readNodeFileSyncWithinLimit } from '#shared/file-content/node-bounded-file-reader'
+import { writeDurableSecureJsonFile } from '#shared/secure-storage/secure-file'
 import {
   TOPOD_IDLE_STOP_RECORD_FILENAME,
   TopodIdleStopRecordSchema,
   type TopodIdleStopRecord
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+} from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import type { TopodIdleExitEvidence } from './topod-idle-exit-monitor'
-import { isFileMissing } from '../../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 const RECORD_MAX_BYTES = 16 * 1024
 

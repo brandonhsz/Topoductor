@@ -1,20 +1,17 @@
 import { mkdir, mkdtemp, readdir, readFile, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import {
-  compareAppVersions,
-  isValidAppVersion
-} from '../../../shared/app-lifecycle/identity/app-version'
+import { compareAppVersions, isValidAppVersion } from '#shared/app-lifecycle/identity/app-version'
 import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
   TOPOD_NODE_RUNTIME_POSIX_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME,
   TOPOD_VERSION_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   TOPOD_REMOTE_DIRNAME,
   parseTopodServerTarballManifest
-} from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import {
   fetchWithVerifiedRedirects,
   topodLinuxServerAssetName,

@@ -1,15 +1,15 @@
 // Exclusive hard links arbitrate stop versus cancel; cancel cannot succeed once dispatch wins.
 import { linkSync, rmSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
-import { writeDurableSecureJsonFile } from '../../../../shared/secure-storage/secure-file'
+import { writeDurableSecureJsonFile } from '#shared/secure-storage/secure-file'
 import {
   TopodManagedStopDecisionSchema,
   TopodManagedStopRequestSchema,
   type TopodManagedStopDecision,
   type TopodManagedStopRequest
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { topodStopReceiptPath, readTopodStopReceipt } from './topod-completed-stop-receipt'
-import { hasErrorCode } from '../../../../shared/errors/errno-code'
+import { hasErrorCode } from '#shared/errors/errno-code'
 
 type TopodManagedStopDecisionValue = TopodManagedStopDecision['decision']
 

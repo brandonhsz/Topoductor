@@ -4,25 +4,25 @@ import { createHash, randomUUID } from 'node:crypto'
 import {
   TOPOD_MIGRATION_MANIFEST_VERSION,
   parseTopodMigrationManifest
-} from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
+} from '#shared/topod-migration/topod-migration-manifest-validation'
 
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationManifest
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 
 import {
   TOPOD_MIGRATION_BLOB_KIND_CONTRACTS,
   type TopodMigrationBlobDescriptor
-} from '../../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 
 import {
   topodMigrationAutomationRunHistoryBlob,
   serializeTopodMigrationAutomationRunHistory,
   withTopodMigrationAutomationRunHistory
-} from '../../../../../shared/topod-migration/topod-migration-automation-run-history'
+} from '#shared/topod-migration/topod-migration-automation-run-history'
 
-import type { SshTarget } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../loading-store/store'
 import { collectTopodMigrationSourceCatalog } from './topod-source-catalog'
 import { computeTopodMigrationManifestSha256 } from '../../../../topod/migration/topod-migration-manifest-digest'
@@ -37,7 +37,7 @@ import {
   describeOversizedTopodMigrationPayload
 } from '../../../../managed-server/migration/catalog/topod-migration-payload-capacity'
 
-import { formatFileSize } from '../../../../../shared/text/format-bytes'
+import { formatFileSize } from '#shared/text/format-bytes'
 
 import { hasDormantState } from '../dormancy/topod-migration-dormant-state'
 

@@ -6,9 +6,9 @@ import { tmpdir } from 'node:os'
 import { dirname, join, posix } from 'node:path'
 import { PassThrough } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
-import { isTopodExecutableArtifact } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import { isTopodExecutableArtifact } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   execCommand,
   isSshCommandExitError,

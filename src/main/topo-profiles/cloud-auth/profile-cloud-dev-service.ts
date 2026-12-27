@@ -1,7 +1,7 @@
 import type {
   CreateCloudLinkedTopoProfileArgs,
   TopoProfileListState
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type { ActiveTopoProfileState } from '../profile-index-store'
 import { createCloudLinkedTopoProfileRecord, linkTopoProfileToCloud } from './profile-cloud-index'
 import { readCloudSession, signInCloudSession } from '../cloud-session/profile-cloud-session-owner'

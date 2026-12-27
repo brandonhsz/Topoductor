@@ -1,4 +1,4 @@
-import type { NodeRuntimeTarget } from '../../../shared/node-runtime/node-runtime-pin'
+import type { NodeRuntimeTarget } from '#shared/node-runtime/node-runtime-pin'
 import { resolveTopodDeploymentTargetFacts } from '../install/topod-deployment-target'
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import type { TopodHostTransport } from '../install/topod-host-transport'

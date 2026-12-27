@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { lstatSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
-import { readNodeFileSyncWithinLimit } from '../../../../shared/file-content/node-bounded-file-reader'
+import { readNodeFileSyncWithinLimit } from '#shared/file-content/node-bounded-file-reader'
 import {
   TOPOD_MANAGED_STOP_REQUEST_MAX_BYTES,
   TOPOD_MANAGED_STOP_REQUEST_PREFIX,
@@ -9,7 +9,7 @@ import {
   type TopodManagedStopContext,
   type TopodManagedStopInstance,
   type TopodManagedStopRequest
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   readTopodInstanceLockRecord,
   type TopodLockRecord

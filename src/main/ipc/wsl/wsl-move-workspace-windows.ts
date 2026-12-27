@@ -2,8 +2,8 @@
 import type {
   ProjectMovePauseMessage,
   ProjectMoveResumeWhen
-} from '../../../shared/project/move/project-move-pause'
-import { MAIN_WINDOW_KEY } from '../../../shared/window-ownership/window-claims'
+} from '#shared/project/move/project-move-pause'
+import { MAIN_WINDOW_KEY } from '#shared/window-ownership/window-claims'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { appWindowByKey, mainWindow } from '../../window/app-window-registry'
 import { sendToAllFullWindows } from '../../window/app-window-routing'

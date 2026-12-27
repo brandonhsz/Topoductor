@@ -3,9 +3,9 @@
 // needs Topo behind the guest's `topo`.
 import { createHash } from 'node:crypto'
 import { access } from 'node:fs/promises'
-import type { BotToolServer } from '../../../shared/bot-tools'
-import { mcpServerWorkspaceKeyOf } from '../../../shared/mcp-servers/mcp-servers'
-import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
+import type { BotToolServer } from '#shared/bot-tools'
+import { mcpServerWorkspaceKeyOf } from '#shared/mcp-servers/mcp-servers'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import { thisAppTopoCliLauncher } from '../../cli/launchers/this-app-topo-cli-launcher'
 import { cmdShimArguments } from '../../windows/windows-cmd-shim-command'
 import {

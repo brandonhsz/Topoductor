@@ -1,6 +1,6 @@
 import { runProcess } from '@topo/process-host'
-import { canonicalEmail } from '../../shared/imessage-address'
-import type { IMessageAccess } from '../../shared/connector-imessage-contract'
+import { canonicalEmail } from '#shared/imessage-address'
+import type { IMessageAccess } from '#shared/connector-imessage-contract'
 
 // Ask TCC without sending an event or launching Messages during passive refreshes.
 const PREFLIGHT = `ObjC.import('Cocoa')

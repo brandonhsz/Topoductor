@@ -1,5 +1,5 @@
 import type { PreparedLaunchSshAuthSock } from './topod-ssh-auth-sock'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { WslTopodHostTarget } from '../../wsl/topod/wsl-topod-host-target'
 import type { RemoteInstallTransport } from './remote-install-transport'
 import type { TopodLaunchDetach } from './topod-remote-launch'

@@ -1,5 +1,5 @@
 /** Plans an update past an incumbent topod proven not running (#52171): only daemons can hold terminals then. */
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   describeDaemonProtocols,
   topodBuildCanAttachDaemon,
