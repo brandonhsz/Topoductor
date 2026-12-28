@@ -481,7 +481,6 @@ use-detail-card-scope.web.ts useDetailCardScope
 use-document-carousel-image-src.ts useDocumentCarouselImageSrc
 use-mcp-host-workspaces.ts useMcpHostWorkspacesLoading
 use-mobile-session-tab-summaries.ts MobileSessionTabSummariesController
-use-native-chat-media-viewer-focus.ts nominateNativeChatMediaViewerReplacement
 use-phone-bot-item-question-steps.ts useBotItemHeldAnswers
 use-source-control-launchable-agents.ts useSourceControlLaunchableAgents
 use-structured-agent-session-option-picks.ts useRememberSessionOptionPicks

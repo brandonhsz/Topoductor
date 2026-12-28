@@ -45,12 +45,12 @@ beforeEach(() => {
   vi.stubEnv('TOPO_USER_DATA_PATH', folder)
   installFakeAppEnvironment({ getPath: () => folder })
 })
-afterEach(() => {
+afterEach(async () => {
   Object.defineProperty(process, 'platform', { value: platform })
   vi.unstubAllEnvs()
   mainProcessState.core.codexRuntimeHome = null
   installWslTopodAccountEnvDependencies(null)
-  closeTestStores()
+  await closeTestStores()
   rmSync(folder, { recursive: true, force: true })
 })
 

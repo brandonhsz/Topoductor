@@ -2105,6 +2105,9 @@
       "pausedMatches_one": "{{count}} paused match",
       "pausedMatches_other": "{{count}} paused matches"
     },
+    "section": {
+      "title": "Topos"
+    },
     "settingsView": {
       "memoryFiles_one": "{{count}} file",
       "memoryFiles_other": "{{count}} files",
@@ -3836,6 +3839,8 @@
         "readChats_one": "read {{count}} chat",
         "readChats_other": "read {{count}} chats"
       },
+      "trackTasks": "Track tasks and questions",
+      "useWorkers": "Use worker agents",
       "versions": {
         "automationCount_one": "{{count}} automation",
         "automationCount_other": "{{count}} automations",
