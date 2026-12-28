@@ -138,7 +138,7 @@ export function topodServeProcessSpec(
     [SPEECH_RECOGNIZER_DIR_ENV]: speechRecognizerDir ?? '',
     [TOPO_SERVE_APPIMAGE_ENV]: appImagePath ?? '',
     // A service manager restarts this server, so it must not run terminals that die with it.
-    [TOPO_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '',
+    [TOPO_SERVE_SUPERVISED_ENV]: args.supervise === true ? '1' : '0',
     // The child clears both on start, so nothing it launches inherits this supervisor.
     ...(supervisor
       ? {

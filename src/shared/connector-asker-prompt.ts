@@ -129,8 +129,9 @@ function contextPart(
     case 'no_access':
       return `[Topo: from ${personText(source, item)}, who does not have access ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'issue':
+      return `[Topo: the issue as written ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'forwarded':
-      return `[Topo: ${item.kind === 'issue' ? 'the issue as written' : 'forwarded messages'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
+      return `[Topo: ${shownName(item.name) ? `forwarded message from ${shownName(item.name)}` : 'forwarded messages'} ${CONTEXT}]\n${fenceQuotedText(item.text)}`
     case 'unreadable':
       return '[Topo: the earlier messages in this thread couldn’t be read]'
     case 'quoted': {

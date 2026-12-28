@@ -124,6 +124,13 @@ export function worktreeMoveBlockerMessage(
         'Topo found no free folder name for it.'
       )
     case 'check-failed':
+      if (blocker.gitMessage) {
+        return t(
+          'wslDriveWorktreeMove.blocker.checkFailedGit',
+          'Topo couldn’t finish checking it. Git’s message: {{detail}}',
+          { detail: blocker.gitMessage }
+        )
+      }
       return t('wslDriveWorktreeMove.blocker.checkFailed', 'Topo couldn’t finish checking it.')
   }
 }

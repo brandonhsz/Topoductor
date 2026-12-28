@@ -229,7 +229,7 @@
 3 src/main/lib/hidden-probe-cwd.ts
 3 src/main/linear/accounts/linear-legacy-viewer-store.ts
 1 src/main/macos-permissions/macos-tcc-prompt-notice.ts
-3 src/main/managed-data-accounts/credential-capture.ts
+1 src/main/managed-data-accounts/credential-capture.ts
 18 src/main/managed-data-accounts/profile-removal.ts
 10 src/main/managed-data-accounts/service.ts
 1 src/main/managed-server/activation/topod-held-fence-tokens.ts

@@ -8236,6 +8236,7 @@
           "placementsChecked_many": "{{count}} emplacements vérifiés."
         },
         "SkillInstallTargetFields": {
+          "wslHost": "Hôte {{distro}}",
           "8e6a972229": "Aucun espace de travail connu sur cette machine.",
           "7a366323e7": "Dossier",
           "d628c416a2": "Worktree Git",
@@ -16016,6 +16017,10 @@
           "noServers": "Aucun serveur",
           "makeLocalDefault": "Ouvrir les nouveaux projets sur cet ordinateur",
           "updateArrow": "→ {{version}}",
+          "wslProjectsMoved": "Certains projets WSL ne s’ouvrent que dans son application Topo",
+          "wslProjectsMovedHelp": "L’application Topo sur cet ordinateur a déplacé certains projets vers un hôte WSL, et topo serve ne peut pas les ouvrir. Arrêtez topo serve sur cet ordinateur et ouvrez l’application Topo pour les utiliser.",
+          "wslProjectsNeedApp": "Ses projets WSL nécessitent l’application Topo",
+          "wslProjectsNeedAppHelp": "Ce serveur a des projets dans une distribution WSL. Les hôtes WSL ne fonctionnent que dans l’application Topo ; pour ces projets, utilisez l’application Topo de cet ordinateur comme serveur plutôt qu’topo serve.",
           "sharedLinks_one": "Partagé · {{count}} lien",
           "sharedLinks_many": "Partagé · {{count}} liens",
           "sharedLinks_other": "Partagé · {{count}} liens"
@@ -23208,7 +23213,10 @@
         "uploadNotSent": "Non envoyé : impossible de joindre {{host}}.",
         "uploadHostUnreachable": "Impossible de joindre {{host}}.",
         "uploadIncomplete": "Le téléversement de {{name}} n’a pas abouti. {{reason}}",
-        "searchBotChats": "Rechercher un chat"
+        "searchBotChats": "Rechercher un chat",
+        "preparingDrop": "Préparation des fichiers déposés…",
+        "imageReorderHint": "Faites glisser pour réorganiser, ou appuyez sur Maj avec la flèche gauche ou droite.",
+        "imageMoved": "Image déplacée à la position {{position}} sur {{total}}."
       },
       "tool": {
         "result": "Résultat",
@@ -31678,7 +31686,9 @@
       "listDevicesFailed": "Impossible de lister les appareils d’émulation.",
       "noDevices": "Aucun appareil d’émulation trouvé. Ajoutez un simulateur iOS dans Xcode ou un appareil virtuel Android dans Android Studio.",
       "startFailed": "Impossible de démarrer l’émulateur. Vérifiez que Xcode (iOS) ou Android Studio (Android) est configuré, puis essayez un autre appareil.",
-      "shutdownFailed": "Impossible d’arrêter l’émulateur. Réessayez ou arrêtez-le depuis votre gestionnaire d’émulateurs."
+      "shutdownFailed": "Impossible d’arrêter l’émulateur. Réessayez ou arrêtez-le depuis votre gestionnaire d’émulateurs.",
+      "retry": "Réessayer",
+      "loading": "Chargement…"
     },
     "settings": {
       "availabilityCheckFailed": "Impossible de vérifier la disponibilité de l’émulateur."
@@ -31696,9 +31706,7 @@
       "missing": "L’appareil enregistré ne se trouve plus sur cet ordinateur. Choisissez un autre appareil.",
       "unavailable": "L’environnement d’exécution de l’appareil enregistré est indisponible. Choisissez un autre appareil ou installez son environnement d’exécution.",
       "askPrompt": "Choisissez un appareil à ouvrir.",
-      "firstUse": "Choisissez votre premier appareil. Topo mémorisera les sélections réussies sur cet ordinateur.",
-      "missingOnServer": "L’appareil enregistré n’est plus sur {{host}}. Choisissez un autre appareil.",
-      "firstUseOnServer": "Choisissez votre premier appareil. Topo mémorisera les sélections réussies sur {{host}}."
+      "missingOnServer": "L’appareil enregistré n’est plus sur {{host}}. Choisissez un autre appareil."
     },
     "menu": {
       "chooseDevice": "Choisir un appareil d’émulateur…"
@@ -37198,7 +37206,8 @@
       "pathTooLong": "Le nouveau chemin serait trop long pour Windows : {{path}}.",
       "targetNotOnDrive": "Les nouveaux espaces de travail de ce projet ne vont pas sur un lecteur Windows. Changez d’abord le dossier dans les paramètres du projet.",
       "noFreeFolder": "Topo n’a trouvé aucun nom de dossier disponible.",
-      "checkFailed": "Topo n’a pas pu terminer la vérification."
+      "checkFailed": "Topo n’a pas pu terminer la vérification.",
+      "checkFailedGit": "Topo n’a pas pu terminer la vérification. Message de Git : {{detail}}"
     },
     "closeChatsFirst": "Fermez d’abord ces chats : {{names}}.",
     "untitledChat": "Chat sans titre",
