@@ -1,3 +1,6 @@
+import type { ControllerButton } from './dictation/controller-buttons'
+import type { DictationSnippet } from './dictation/dictation-snippets'
+import type { DictationTone, DictationToneRule } from './dictation/dictation-tone'
 import type { DictationTerm } from './dictation/dictation-dictionary'
 export type SpeechModelType =
   | 'transducer'
@@ -123,6 +126,18 @@ export type VoiceSettings = {
   dictationHoldToRecord: boolean
   /** A global shortcut dictates into whichever app has focus. Absent = off. */
   systemWide?: boolean
+  /** Game controller buttons that, held together, work like the global shortcut. Absent = none. */
+  systemWideControllerButtons?: ControllerButton[]
+  /** Keeps the floating pill away until a dictation starts. Absent = always on screen. */
+  systemWidePillOnlyWhileDictating?: boolean
+  /** Chimes when a system-wide dictation starts and ends. Absent = on. */
+  systemWideSounds?: boolean
+  /** Keeps what was dictated into other apps in a file on this computer. Absent = on. */
+  systemWideHistory?: boolean
+  /** Spoken triggers that write a longer text. */
+  dictationSnippets?: DictationSnippet[]
+  /** The tone AI cleanup writes in, by app. */
+  dictationToneRules?: DictationToneRule[]
   /** Drops "um", "uh" and their equivalents in the dictation language before text is inserted. */
   removeFillerWords: boolean
   terminalConfirmBeforeInsert: boolean
@@ -153,6 +168,8 @@ export type VoiceSettings = {
 
 /** Where a dictation goes: an engine in the desktop's own process takes repoTerms, a host resolves worktreeId itself. */
 export type DictationContext = {
+  /** How AI cleanup should write it. */
+  tone?: DictationTone
   worktreeId?: string
   repoTerms?: DictationTerm[]
   repoName?: string

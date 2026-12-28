@@ -8,6 +8,8 @@ mod linux_x11;
 mod macos;
 #[cfg(windows)]
 mod windows;
+#[cfg(windows)]
+mod windows_paste;
 
 use serde_json::{json, Value};
 use std::io::BufRead;
@@ -38,10 +40,24 @@ impl Refusal {
     }
 }
 
+/// The focused app, so Topo can match a tone to it. Empty where the platform hides it.
+#[derive(Default)]
+pub struct TargetApp {
+    pub name: String,
+    pub title: String,
+}
+
 pub trait Typist {
     /// Identifies the focused window, or None where the platform hides it (Wayland).
     fn focused(&mut self) -> Option<String>;
+    fn target_app(&mut self) -> TargetApp {
+        TargetApp::default()
+    }
     fn type_text(&mut self, text: &str) -> Result<(), Refusal>;
+    /// Whether the shortcut that started this is still down, or None where the platform hides it.
+    fn shortcut_held(&mut self) -> Option<bool> {
+        None
+    }
     /// Lets the next run skip the desktop's consent prompt.
     fn restore_token(&self) -> Option<String> {
         None
@@ -52,7 +68,7 @@ fn open_native(restore_token: Option<&str>) -> Result<Box<dyn Typist>, Refusal> 
     #[cfg(windows)]
     {
         let _ = restore_token;
-        Ok(Box::new(windows::WindowsTypist))
+        Ok(Box::new(windows::WindowsTypist::default()))
     }
     #[cfg(target_os = "macos")]
     {
@@ -82,10 +98,15 @@ pub fn serve() -> Result<(), String> {
         let request: Value = serde_json::from_str(&line).map_err(|e| e.to_string())?;
         let reply = match request["op"].as_str() {
             Some("begin") => match begin(request["restoreToken"].as_str()) {
-                Ok(began) => {
+                Ok(mut began) => {
+                    let app = began.typist.target_app();
                     let token = began.typist.restore_token();
                     session = Some(began);
-                    json!({ "type": "began", "restoreToken": token })
+                    json!({
+                        "type": "began",
+                        "restoreToken": token,
+                        "app": { "name": app.name, "title": app.title }
+                    })
                 }
                 Err(refusal) => refused(refusal),
             },
@@ -96,6 +117,10 @@ pub fn serve() -> Result<(), String> {
                 },
                 None => refused(Refusal::Failed),
             },
+            Some("held") => {
+                let held = session.as_mut().and_then(|it| it.typist.shortcut_held());
+                json!({ "type": "held", "held": held })
+            }
             _ => return Err("unknown typing request".into()),
         };
         crate::emit(&reply);

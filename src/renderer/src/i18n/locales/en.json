@@ -27076,11 +27076,51 @@
           "correctionWordOff": "None"
         },
         "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings.",
+        "snippets": {
+          "trigger": "When I say",
+          "text": "Write",
+          "title": "Snippets",
+          "description": "Say a short phrase and Topo writes the full text, such as your email address.",
+          "remove": "Remove {{trigger}}"
+        },
+        "tone": {
+          "formal": "Formal",
+          "casual": "Casual",
+          "veryCasual": "Very casual",
+          "app": "App or site, such as WhatsApp or Gmail",
+          "title": "Tone by app",
+          "description": "AI cleanup writes in the tone you choose for each app. Your window titles stay on this computer.",
+          "needsCleanup": "Turn on AI cleanup above to use tones.",
+          "remove": "Remove {{app}}",
+          "tone": "Tone"
+        },
+        "history": {
+          "search": "Search what you dictated",
+          "title": "History",
+          "keep": "Keep what I dictate",
+          "keepDescription": "The last 500 dictations into other apps, saved only on this computer.",
+          "clear": "Delete all",
+          "copy": "Copy",
+          "delete": "Delete",
+          "noMatch": "Nothing matches."
+        },
+        "controller": {
+          "label": "Controller buttons",
+          "capturing": "Press the buttons together, then let go.",
+          "description": "Games also receive these buttons, so choose ones you do not play with.",
+          "remove": "Remove controller buttons",
+          "cancel": "Cancel",
+          "choose": "Choose"
+        },
         "systemWide": {
           "shortcutTaken": "Another app is using this shortcut. Choose a different one.",
           "noShortcut": "Choose a shortcut that includes Ctrl, Alt or Cmd.",
           "label": "Dictate in any app",
-          "description": "Types what you say wherever your cursor is, while Topo is running."
+          "followsMode": "Writes what you say wherever your cursor is. Its shortcut follows the mode above.",
+          "pillAlways": "Always show the pill",
+          "pillAlwaysDescription": "Drag it anywhere, or click it to dictate. Off, it shows only while you dictate.",
+          "sounds": "Sounds",
+          "soundsDescription": "Plays a short sound when dictation starts and ends."
         }
       },
       "advanced": {
@@ -31669,6 +31709,15 @@
     }
   },
   "native": {
+    "dictation": {
+      "listening": "Listening…",
+      "copyLast": "Copy Last Dictation",
+      "onlyWhileDictating": "Show Only While Dictating",
+      "settings": "Dictation Settings…",
+      "start": "Dictate",
+      "finish": "Finish",
+      "cancel": "Cancel"
+    },
     "about": {
       "gpu": {
         "safeMode": "Disabled (Safe Graphics Mode)",

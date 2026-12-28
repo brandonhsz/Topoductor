@@ -38,7 +38,9 @@ function fakeAgent(replies: object[]) {
 describe('openFocusedAppTypist', () => {
   it('opens on the focused app, types, and reports why text was refused', async () => {
     const agent = fakeAgent([
-      { type: 'began', restoreToken: 'next' },
+      { type: 'began', restoreToken: 'next', app: { name: 'chrome', title: 'Gmail' } },
+      { type: 'held', held: true },
+      { type: 'held', held: null },
       { type: 'typed' },
       { type: 'refused', reason: 'focus-changed' }
     ])
@@ -47,10 +49,15 @@ describe('openFocusedAppTypist', () => {
       throw new Error(opened.refusal)
     }
     expect(opened.restoreToken).toBe('next')
+    expect(opened.app).toEqual({ name: 'chrome', title: 'Gmail' })
+    expect(await opened.typist.shortcutHeld()).toBe(true)
+    expect(await opened.typist.shortcutHeld()).toBeNull()
     expect(await opened.typist.type('hola')).toBeNull()
     expect(await opened.typist.type(' mundo')).toBe('focus-changed')
     expect(agent.requests).toEqual([
       { op: 'begin', restoreToken: 'saved' },
+      { op: 'held' },
+      { op: 'held' },
       { op: 'type', text: 'hola' },
       { op: 'type', text: ' mundo' }
     ])

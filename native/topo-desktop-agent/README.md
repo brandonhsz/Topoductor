@@ -33,18 +33,33 @@ On macOS, Topo needs **Screen Recording** and **Accessibility** permission.
 | Request                              | Reply                                                    |
 | ------------------------------------ | -------------------------------------------------------- |
 | `{"op":"begin","restoreToken":null}` | `{"type":"began","restoreToken":null}`, or `refused`     |
+| `{"op":"held"}`                      | `{"type":"held","held":true}`                            |
 | `{"op":"type","text":"hola"}`        | `{"type":"typed"}`, or `{"type":"refused","reason":"…"}` |
 
 - `begin` remembers the focused window. Once another one has focus, `type` answers `focus-changed`.
+- `began` also names the focused app: `"app":{"name":"chrome","title":"Inbox - Gmail"}`. macOS gives no title, and Wayland neither.
+- `held` tells whether Ctrl, Shift, Alt or the Windows/Command key is down, so Topo knows when a held shortcut is let go. It is `null` on Wayland.
 - Line breaks and tabs are typed as spaces, so dictation can never submit a message or run a command.
 - Other reasons: `elevated` (a Windows app running as administrator), `permission`, `unsupported` and `failed`.
 
 | Platform      | How it types                                                                                           |
 | ------------- | ------------------------------------------------------------------------------------------------------ |
-| Windows       | `SendInput` Unicode events                                                                             |
+| Windows       | Ctrl+V, then puts the clipboard back. Windows 11's Notepad garbles bursts of Unicode key events.       |
 | macOS         | `CGEvent` Unicode strings; needs **Accessibility**                                                     |
 | Linux X11     | XTEST; characters the layout lacks borrow an unused keycode                                            |
 | Linux Wayland | The RemoteDesktop portal (GNOME, KDE), else `wtype` if installed. It can't see which window has focus. |
+
+## Controller buttons (`controller`)
+
+`topo-desktop-agent controller` prints which game controller buttons are down, first at once and then on every change, whichever app has focus. It ends when stdin closes.
+
+```json
+{ "type": "buttons", "buttons": ["lb", "y1"] }
+```
+
+- Windows only. Every XInput controller counts, and presses from several are merged.
+- On the Legion Go S it also reads the device's own HID channel, the only one with the back (`y1`, `y2`) and Legion (`legion-left`, `legion-right`) buttons.
+- It only listens: games and other apps still get every press.
 
 ## Windows lock screen and UAC (`mode: "system"`)
 

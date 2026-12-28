@@ -1,23 +1,32 @@
-//! `SendInput` Unicode typing, so any keyboard layout types any character.
+//! Pastes with a simulated Ctrl+V. Typing the text as `SendInput` Unicode keys is not reliable: Windows 11's
+//! Notepad reads a burst of them as its last letter repeated.
 
-use super::{Refusal, Typist};
+use super::windows_paste::BorrowedClipboard;
+use super::{Refusal, TargetApp, Typist};
 use std::thread::sleep;
 use std::time::{Duration, Instant};
+use windows::core::PWSTR;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::Security::{GetTokenInformation, TokenElevation, TOKEN_ELEVATION, TOKEN_QUERY};
 use windows::Win32::System::Threading::{
-    GetCurrentProcess, OpenProcess, OpenProcessToken, PROCESS_QUERY_LIMITED_INFORMATION,
+    GetCurrentProcess, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW,
+    PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::UI::Input::KeyboardAndMouse::{
-    GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYEVENTF_KEYUP,
-    KEYEVENTF_UNICODE, VIRTUAL_KEY, VK_CONTROL, VK_LWIN, VK_MENU, VK_RWIN,
+    GetAsyncKeyState, SendInput, INPUT, INPUT_0, INPUT_KEYBOARD, KEYBDINPUT, KEYBD_EVENT_FLAGS,
+    KEYEVENTF_EXTENDEDKEY, KEYEVENTF_KEYUP, VIRTUAL_KEY, VK_CONTROL, VK_INSERT, VK_LWIN, VK_MENU,
+    VK_RWIN, VK_SHIFT, VK_V,
 };
-use windows::Win32::UI::WindowsAndMessaging::{GetForegroundWindow, GetWindowThreadProcessId};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GetClassNameW, GetForegroundWindow, GetWindowTextW, GetWindowThreadProcessId,
+};
 
 const MODIFIER_RELEASE_TIMEOUT: Duration = Duration::from_secs(3);
-const UNITS_PER_BATCH: usize = 64;
 
-pub struct WindowsTypist;
+#[derive(Default)]
+pub struct WindowsTypist {
+    borrowed: Option<BorrowedClipboard>,
+}
 
 impl Typist for WindowsTypist {
     fn focused(&mut self) -> Option<String> {
@@ -26,36 +35,100 @@ impl Typist for WindowsTypist {
         Some((window.0 as usize).to_string())
     }
 
+    fn target_app(&mut self) -> TargetApp {
+        TargetApp {
+            name: foreground_program().unwrap_or_default(),
+            title: foreground_title(),
+        }
+    }
+
     fn type_text(&mut self, text: &str) -> Result<(), Refusal> {
         if foreground_is_shielded() {
             return Err(Refusal::Elevated);
         }
         wait_for_modifier_release();
-        let units: Vec<u16> = text.encode_utf16().collect();
-        for batch in units.chunks(UNITS_PER_BATCH) {
-            let inputs: Vec<INPUT> = batch
-                .iter()
-                .flat_map(|unit| [unicode_key(*unit, true), unicode_key(*unit, false)])
-                .collect();
-            // SAFETY: `inputs` is a valid slice of fully initialized INPUT records.
-            let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
-            if sent as usize != inputs.len() {
-                return Err(Refusal::Failed);
-            }
-        }
-        Ok(())
+        // Restores the previous paste's clipboard first, so it is never saved as the user's own.
+        self.borrowed = None;
+        let mut borrowed = BorrowedClipboard::put(text)?;
+        let pasted = press_paste();
+        borrowed.pasted();
+        self.borrowed = Some(borrowed);
+        pasted
+    }
+
+    fn shortcut_held(&mut self) -> Option<bool> {
+        Some(modifiers_held())
     }
 }
 
-/// The dictation shortcut may still be held; typing under Ctrl, Alt or Win would trigger commands.
+fn press_paste() -> Result<(), Refusal> {
+    // Git Bash's terminal takes Ctrl+V as a control character.
+    let (modifier, key, flags) = if foreground_class() == "mintty" {
+        (VK_SHIFT, VK_INSERT, KEYEVENTF_EXTENDEDKEY)
+    } else {
+        (VK_CONTROL, VK_V, KEYBD_EVENT_FLAGS(0))
+    };
+    let inputs = [
+        key_input(modifier, KEYBD_EVENT_FLAGS(0)),
+        key_input(key, flags),
+        key_input(key, flags | KEYEVENTF_KEYUP),
+        key_input(modifier, KEYEVENTF_KEYUP),
+    ];
+    // SAFETY: `inputs` is a valid slice of fully initialized INPUT records.
+    let sent = unsafe { SendInput(&inputs, std::mem::size_of::<INPUT>() as i32) };
+    (sent as usize == inputs.len())
+        .then_some(())
+        .ok_or(Refusal::Failed)
+}
+
+fn foreground_title() -> String {
+    let mut title = [0u16; 512];
+    // SAFETY: the slice carries its own length; a null window yields an empty title.
+    let length = unsafe { GetWindowTextW(GetForegroundWindow(), &mut title) };
+    String::from_utf16_lossy(&title[..length.max(0) as usize])
+}
+
+/// The program's file name without `.exe`, such as `WhatsApp`.
+fn foreground_program() -> Option<String> {
+    let mut path = [0u16; 1024];
+    let mut length = path.len() as u32;
+    let mut pid = 0u32;
+    // SAFETY: every out-pointer outlives its call, `length` is the buffer's size, and the handle is closed.
+    unsafe {
+        GetWindowThreadProcessId(GetForegroundWindow(), Some(&mut pid));
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let read = QueryFullProcessImageNameW(
+            process,
+            PROCESS_NAME_WIN32,
+            PWSTR(path.as_mut_ptr()),
+            &mut length,
+        );
+        let _ = CloseHandle(process);
+        read.ok()?;
+    }
+    let path = String::from_utf16_lossy(&path[..length as usize]);
+    let name = std::path::Path::new(&path).file_stem()?;
+    Some(name.to_string_lossy().into_owned())
+}
+
+fn foreground_class() -> String {
+    let mut name = [0u16; 64];
+    // SAFETY: the slice carries its own length; a null window yields an empty name.
+    let length = unsafe { GetClassNameW(GetForegroundWindow(), &mut name) };
+    String::from_utf16_lossy(&name[..length.max(0) as usize])
+}
+
+fn modifiers_held() -> bool {
+    [VK_CONTROL, VK_SHIFT, VK_MENU, VK_LWIN, VK_RWIN]
+        .iter()
+        // SAFETY: GetAsyncKeyState has no preconditions.
+        .any(|key| unsafe { GetAsyncKeyState(key.0 as i32) } < 0)
+}
+
+/// The dictation shortcut may still be held; pasting under Alt or Win would trigger commands.
 fn wait_for_modifier_release() {
     let deadline = Instant::now() + MODIFIER_RELEASE_TIMEOUT;
-    while Instant::now() < deadline
-        && [VK_CONTROL, VK_MENU, VK_LWIN, VK_RWIN]
-            .iter()
-            // SAFETY: GetAsyncKeyState has no preconditions.
-            .any(|key| unsafe { GetAsyncKeyState(key.0 as i32) } < 0)
-    {
+    while Instant::now() < deadline && modifiers_held() {
         sleep(Duration::from_millis(15));
     }
 }
@@ -105,17 +178,13 @@ fn is_elevated(process: HANDLE) -> Option<bool> {
     read.ok().map(|()| elevation.TokenIsElevated != 0)
 }
 
-fn unicode_key(unit: u16, down: bool) -> INPUT {
-    let mut flags = KEYEVENTF_UNICODE;
-    if !down {
-        flags |= KEYEVENTF_KEYUP;
-    }
+fn key_input(key: VIRTUAL_KEY, flags: KEYBD_EVENT_FLAGS) -> INPUT {
     INPUT {
         r#type: INPUT_KEYBOARD,
         Anonymous: INPUT_0 {
             ki: KEYBDINPUT {
-                wVk: VIRTUAL_KEY(0),
-                wScan: unit,
+                wVk: key,
+                wScan: 0,
                 dwFlags: flags,
                 time: 0,
                 dwExtraInfo: 0,

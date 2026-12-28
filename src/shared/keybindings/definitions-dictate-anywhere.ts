@@ -10,7 +10,7 @@ export const DICTATE_ANYWHERE_DEFINITION: KeybindingDefinition = {
   // macOS switches input sources with Ctrl+Option+Space.
   defaultBindings: {
     darwin: ['Ctrl+Shift+Space'],
-    linux: ['Mod+Alt+Space'],
-    win32: ['Mod+Alt+Space']
+    linux: ['Mod+Shift+Space'],
+    win32: ['Mod+Shift+Space']
   }
 }

@@ -1,6 +1,6 @@
 //! XTEST typing. Characters the layout lacks borrow an unused keycode for as long as they are needed.
 
-use super::{Refusal, Typist};
+use super::{Refusal, TargetApp, Typist};
 use std::collections::HashMap;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
@@ -76,24 +76,58 @@ impl Typist for X11Typist {
         Some(window.to_string())
     }
 
+    fn shortcut_held(&mut self) -> Option<bool> {
+        self.modifiers().map(|mask| mask & held_modifiers() != 0)
+    }
+
+    fn target_app(&mut self) -> TargetApp {
+        let window = self.focused().and_then(|id| id.parse().ok()).unwrap_or(0);
+        // WM_CLASS is "instance\0Class\0".
+        let class = self.text_property(window, AtomEnum::WM_CLASS.into());
+        let title = self
+            .conn
+            .intern_atom(false, b"_NET_WM_NAME")
+            .ok()
+            .and_then(|cookie| cookie.reply().ok())
+            .map(|reply| self.text_property(window, reply.atom));
+        TargetApp {
+            name: class.split('\0').nth(1).unwrap_or_default().to_string(),
+            title: title.unwrap_or_default(),
+        }
+    }
+
     fn type_text(&mut self, text: &str) -> Result<(), Refusal> {
         self.wait_for_modifier_release();
         self.type_with_keymap(text).ok_or(Refusal::Failed)
     }
 }
 
+fn held_modifiers() -> u16 {
+    u16::from(KeyButMask::SHIFT | KeyButMask::CONTROL | KeyButMask::MOD1 | KeyButMask::MOD4)
+}
+
 impl X11Typist {
+    fn text_property(&self, window: Window, property: u32) -> String {
+        self.conn
+            .get_property(false, window, property, AtomEnum::ANY, 0, 128)
+            .ok()
+            .and_then(|cookie| cookie.reply().ok())
+            .map(|reply| String::from_utf8_lossy(&reply.value).into_owned())
+            .unwrap_or_default()
+    }
+
     fn modifiers(&self) -> Option<u16> {
         let reply = self.conn.query_pointer(self.root).ok()?.reply().ok()?;
         Some(u16::from(reply.mask))
     }
 
     fn wait_for_modifier_release(&self) {
-        let held = u16::from(
-            KeyButMask::SHIFT | KeyButMask::CONTROL | KeyButMask::MOD1 | KeyButMask::MOD4,
-        );
         let deadline = Instant::now() + MODIFIER_RELEASE_TIMEOUT;
-        while Instant::now() < deadline && self.modifiers().is_some_and(|mask| mask & held != 0) {
+        while Instant::now() < deadline
+            && self
+                .modifiers()
+                .is_some_and(|mask| mask & held_modifiers() != 0)
+        {
             sleep(Duration::from_millis(15));
         }
     }

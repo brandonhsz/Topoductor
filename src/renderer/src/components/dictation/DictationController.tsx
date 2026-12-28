@@ -4,7 +4,7 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { useAudioCapture } from '@/components/dictation/use-audio-capture'
 import { DictationIndicator } from './DictationIndicator'
 import { captureInsertionTarget, SYSTEM_TARGET } from './dictation-insertion-target'
-import { captureDictationContext } from './dictation-context'
+import { captureDictationContext, type SystemDictationStart } from './dictation-context'
 import { dictationPillAnchorFor, type DictationPillAnchor } from './dictation-pill-anchor'
 import {
   canRetryDictation,
@@ -89,7 +89,7 @@ export function DictationController() {
   const queuedSend = useDictationQueuedSend(sessionRef, keptRef)
   const { clear: clearQueuedSend, release: releaseQueuedSend } = queuedSend
   const cleanup = useDictationCleanup(keptRef)
-  const { land: landCleanup, interrupt: interruptCleanup } = cleanup
+  const { cleaning, land: landCleanup, interrupt: interruptCleanup } = cleanup
 
   const dispatch = useCallback(
     (event: DictationSessionEvent): DictationSession => {
@@ -105,7 +105,6 @@ export function DictationController() {
       if (next.phase !== previous.phase) {
         setDictationState(next.phase)
         if (next.phase === 'idle' || next.phase === 'error') {
-          keptRef.current?.deliver.endPreview()
           clearQueuedSend()
         }
         if (next.phase === 'idle') {
@@ -182,6 +181,9 @@ export function DictationController() {
 
   // Words that already landed stay; the engine drops the rest instead of transcribing it.
   const cancelDictation = useCallback(() => {
+    if (!cleaning && keptRef.current?.target?.kind === 'system') {
+      keptRef.current.deliver.discardHeld()
+    }
     // ✕ while cleaning up skips cleanup; the words then land as heard.
     if (interruptCleanup()) {
       return
@@ -197,7 +199,7 @@ export function DictationController() {
     }
     stopCapture()
     void stoppedSessions.cancel(previous.sessionId)
-  }, [dispatch, stopCapture, stoppedSessions, invalidatePendingStart, interruptCleanup])
+  }, [dispatch, stopCapture, stoppedSessions, invalidatePendingStart, interruptCleanup, cleaning])
 
   const stopDictation = useCallback(async () => {
     invalidatePendingStart()
@@ -215,7 +217,7 @@ export function DictationController() {
   }, [dispatch, finishCapture, finishDictationSession, invalidatePendingStart])
 
   const startDictation = useCallback(
-    async (systemWide = false) => {
+    async (systemApp?: SystemDictationStart) => {
       if (!canStartDictation(sessionRef.current.phase)) {
         return
       }
@@ -231,8 +233,8 @@ export function DictationController() {
         return
       }
 
-      const insertionTarget = systemWide ? SYSTEM_TARGET : captureInsertionTarget()
-      const context = systemWide ? {} : captureDictationContext()
+      const insertionTarget = systemApp ? SYSTEM_TARGET : captureInsertionTarget()
+      const context = captureDictationContext(systemApp)
       if (!(await readyToRecord(voice)) || !canStartDictation(sessionRef.current.phase)) {
         return
       }
@@ -390,10 +392,7 @@ export function DictationController() {
 
   useDictationSpeechEvents({
     currentSessionId: () => sessionRef.current.sessionId,
-    onLiveText: (text) => {
-      setLiveText(text)
-      keptRef.current?.deliver.preview(text.tentative, keptRef.current.target)
-    },
+    onLiveText: setLiveText,
     onFinal: (text) => {
       dispatch({ type: 'final-text' })
       deliverRef.current?.(text)
@@ -414,12 +413,12 @@ export function DictationController() {
 
   const systemWide = useSystemDictation({
     isUnderway: () => isDictationUnderway(sessionRef.current.phase),
-    start: () => startDictation(true),
+    start: startDictation,
     stop: () => void stopDictation(),
     cancel: cancelDictation
   })
   if (systemWide) {
-    return <SystemDictationPublisher captureLive={captureLive} cleaning={cleanup.cleaning} />
+    return <SystemDictationPublisher />
   }
   return (
     <DictationIndicator

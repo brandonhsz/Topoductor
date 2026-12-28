@@ -8,8 +8,9 @@ import type { SystemDictationShortcutStatus } from '../../../../../shared/speech
 import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
 import { Button } from '../../ui/button'
 import { Switch } from '../../ui/switch'
-import { SettingsRow } from '../form-controls/SettingsFormControls'
+import { SettingsRow, SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { VoiceControllerShortcutRow } from './VoiceControllerShortcutRow'
 
 function useShortcutStatus(): SystemDictationShortcutStatus {
   const [status, setStatus] = useState<SystemDictationShortcutStatus>('off')
@@ -72,8 +73,8 @@ export function VoiceSystemWideSettings({
       <SettingsRow
         label={label}
         description={t(
-          'components.settings.voice.systemWide.description',
-          'Types what you say wherever your cursor is, while Topo is running.'
+          'components.settings.voice.systemWide.followsMode',
+          'Writes what you say wherever your cursor is. Its shortcut follows the mode above.'
         )}
         control={
           <Switch
@@ -85,24 +86,54 @@ export function VoiceSystemWideSettings({
         }
       />
       {on ? (
-        <SettingsRow
-          label={t('components.settings.voice.input.shortcut', 'Shortcut')}
-          description={shortcutProblem(status, t)}
-          control={
-            <div className="flex items-center gap-2">
-              <ShortcutKeyCombo keys={shortcut.keys} doubleTap={shortcut.doubleTap} />
-              <Button
-                variant="ghost"
-                size="xs"
-                onClick={() =>
-                  appStoreActions.openSettingsTarget({ pane: 'shortcuts', repoId: null })
-                }
-              >
-                {t('components.settings.voice.input.changeShortcut', 'Change')}
-              </Button>
-            </div>
-          }
-        />
+        <>
+          <SettingsRow
+            label={t('components.settings.voice.input.shortcut', 'Shortcut')}
+            description={shortcutProblem(status, t)}
+            control={
+              <div className="flex items-center gap-2">
+                <ShortcutKeyCombo keys={shortcut.keys} doubleTap={shortcut.doubleTap} />
+                <Button
+                  variant="ghost"
+                  size="xs"
+                  onClick={() =>
+                    appStoreActions.openSettingsTarget({ pane: 'shortcuts', repoId: null })
+                  }
+                >
+                  {t('components.settings.voice.input.changeShortcut', 'Change')}
+                </Button>
+              </div>
+            }
+          />
+          {navigator.userAgent.includes('Windows') ? (
+            <VoiceControllerShortcutRow
+              buttons={voiceSettings.systemWideControllerButtons ?? []}
+              onChange={(systemWideControllerButtons) =>
+                onUpdateVoiceSettings({ systemWideControllerButtons })
+              }
+            />
+          ) : null}
+          <SettingsSwitchRow
+            label={t('components.settings.voice.systemWide.pillAlways', 'Always show the pill')}
+            description={t(
+              'components.settings.voice.systemWide.pillAlwaysDescription',
+              'Drag it anywhere, or click it to dictate. Off, it shows only while you dictate.'
+            )}
+            checked={voiceSettings.systemWidePillOnlyWhileDictating !== true}
+            onChange={(always) =>
+              onUpdateVoiceSettings({ systemWidePillOnlyWhileDictating: !always })
+            }
+          />
+          <SettingsSwitchRow
+            label={t('components.settings.voice.systemWide.sounds', 'Sounds')}
+            description={t(
+              'components.settings.voice.systemWide.soundsDescription',
+              'Plays a short sound when dictation starts and ends.'
+            )}
+            checked={voiceSettings.systemWideSounds !== false}
+            onChange={(systemWideSounds) => onUpdateVoiceSettings({ systemWideSounds })}
+          />
+        </>
       ) : null}
     </SettingsGroup>
   )

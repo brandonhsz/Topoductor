@@ -7,9 +7,13 @@ import {
   isDictationCleanupOn,
   type DictationCleanupResult
 } from '../../shared/speech/dictation/dictation-cleanup'
-import type { DictationTerm } from '../../shared/speech/dictation/dictation-dictionary'
+import {
+  dictationTermsFor,
+  type DictationTerm
+} from '../../shared/speech/dictation/dictation-dictionary'
+import { isDictationTone, type DictationTone } from '../../shared/speech/dictation/dictation-tone'
 import type { UiLanguage } from '../../shared/i18n/ui-language'
-import type { VoiceSettings } from '../../shared/speech/speech-types'
+import type { DictationContext, VoiceSettings } from '../../shared/speech/speech-types'
 import { getCommitMessageModel } from '../../shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   prepareLocalCommitMessageAgentEnv,
@@ -41,10 +45,34 @@ export function cancelDictationCleanup(requestId: string): void {
 // One folder for every run, so the agent reads no project and keeps one history bucket, not one per dictation.
 const cleanupFolder = (): string => join(tmpdir(), 'topo-dictation-cleanup')
 
+type DictationCleanupInput = {
+  text: string
+  terms: readonly DictationTerm[]
+  tone?: DictationTone
+  requestId?: string
+  /** The model the text was dictated with, when it isn't the stored one. */
+  modelId?: string
+}
+
+export function dictationCleanupInput(
+  args: { text: string; context?: DictationContext; requestId: string },
+  voice: VoiceSettings | undefined
+): DictationCleanupInput {
+  const { context } = args
+  return {
+    text: args.text,
+    terms: dictationTermsFor(voice, {
+      dictationTerms: context?.repoTerms,
+      displayName: context?.repoName
+    }),
+    tone: isDictationTone(context?.tone) ? context.tone : undefined,
+    requestId: typeof args.requestId === 'string' ? args.requestId : undefined
+  }
+}
+
 /** Runs the user's agent on dictated text, on this computer, in an empty folder of its own. */
 export async function cleanUpDictatedText(
-  /** `modelId`: the model the text was dictated with, when it isn't the stored one. */
-  input: { text: string; terms: readonly DictationTerm[]; requestId?: string; modelId?: string },
+  input: DictationCleanupInput,
   deps: DictationCleanupDeps
 ): Promise<DictationCleanupResult> {
   const settings = deps.getSettings()
@@ -90,6 +118,7 @@ export async function cleanUpDictatedText(
       text: input.text,
       voice: settings.voice,
       terms: input.terms,
+      tone: input.tone,
       params,
       target: { kind: 'local', cwd, laneId, ...(prepared.env ? { env: prepared.env } : {}) },
       shouldExecute: () => !isCloudVoiceBlockedByTeam()

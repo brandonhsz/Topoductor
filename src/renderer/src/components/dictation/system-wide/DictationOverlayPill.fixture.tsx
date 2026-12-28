@@ -1,39 +1,22 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { SystemDictationPresentation } from '../../../../../shared/speech/dictation/system-dictation-types'
+import type { SystemDictationOverlayState } from '../../../../../shared/speech/dictation/system-dictation-types'
 import { DictationOverlayPill } from './DictationOverlayRoot'
 
-const presentation: SystemDictationPresentation = {
-  phase: 'recording',
-  words: '',
-  status: 'Listening…',
-  level: 0.6,
-  dark: false,
-  finishLabel: 'Finish',
-  cancelLabel: 'Cancel'
-}
-const shot = (change: Partial<SystemDictationPresentation>) =>
+const shot = (change: Partial<SystemDictationOverlayState>) =>
   defineFixture({
     width: 440,
     render: () => (
-      <DictationOverlayPill presentation={{ ...presentation, ...change }} notice={null} />
+      <DictationOverlayPill
+        phase="idle"
+        level={0}
+        notice={null}
+        labels={{ start: 'Dictate', finish: 'Finish', cancel: 'Cancel' }}
+        {...change}
+      />
     )
   })
 
-export const listening = shot({})
-export const words = shot({
-  words: 'Hola, te escribo para confirmar la reunión de mañana a las diez con el equipo de diseño'
-})
-export const finishing = shot({
-  phase: 'finishing',
-  status: 'Finishing…',
-  words: 'Nos vemos mañana'
-})
-export const notice = defineFixture({
-  width: 440,
-  render: () => (
-    <DictationOverlayPill
-      presentation={null}
-      notice={{ text: 'Copied to the clipboard. Paste it where you want it.', dark: false }}
-    />
-  )
-})
+export const idle = shot({})
+export const recording = shot({ phase: 'recording', level: 0.6 })
+export const finishing = shot({ phase: 'finishing' })
+export const notice = shot({ notice: 'Copied to the clipboard. Paste it where you want it.' })

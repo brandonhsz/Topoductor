@@ -4,14 +4,19 @@ import { useAppStore } from '@/store'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
 import type {
   SystemDictationAction,
+  SystemDictationApp,
+  SystemDictationMenuRequest,
   SystemDictationRefusal
 } from '../../../../../shared/speech/dictation/system-dictation-types'
+import type { SystemDictationStart } from '../dictation-context'
+import { openVoiceSettings } from '../dictation-toasts'
+import { playDictationChime } from './dictation-chime'
 import { showSystemDictationNotice } from './system-dictation-notice'
 
 type SystemDictationHandlers = {
   isUnderway: () => boolean
   /** Resolves once recording is under way, or didn't start. */
-  start: () => Promise<void>
+  start: (target: SystemDictationStart) => Promise<void>
   stop: () => void
   cancel: () => void
 }
@@ -35,6 +40,29 @@ function refusalText(refusal: SystemDictationRefusal, t: Translate): string {
   }
 }
 
+function chime(cue: 'start' | 'end'): void {
+  if (useAppStore.getState().settings?.voice?.systemWideSounds !== false) {
+    playDictationChime(cue)
+  }
+}
+
+function answerMenu(request: SystemDictationMenuRequest): void {
+  if (request === 'open-settings') {
+    openVoiceSettings()
+    return
+  }
+  const { settings, updateSettings } = useAppStore.getState()
+  if (settings?.voice) {
+    const { voice } = settings
+    void updateSettings({
+      voice: {
+        ...voice,
+        systemWidePillOnlyWhileDictating: !voice.systemWidePillOnlyWhileDictating
+      }
+    })
+  }
+}
+
 /** Runs the dictations main's global shortcut asks for; true while one is on. */
 export function useSystemDictation(handlers: SystemDictationHandlers): boolean {
   const t = useTranslate()
@@ -49,7 +77,7 @@ export function useSystemDictation(handlers: SystemDictationHandlers): boolean {
     void window.api.systemDictation.present(null)
   }
 
-  const onStart = useEffectEvent(async () => {
+  const onStart = useEffectEvent(async (app: SystemDictationApp | null) => {
     if (handlers.isUnderway()) {
       // The same shortcut also finishes a dictation started inside Topo.
       handlers.stop()
@@ -58,7 +86,8 @@ export function useSystemDictation(handlers: SystemDictationHandlers): boolean {
     }
     endedByUserRef.current = false
     setActive(true)
-    await handlers.start()
+    chime('start')
+    await handlers.start({ app })
     if (useAppStore.getState().dictationState !== 'idle') {
       return
     }
@@ -77,6 +106,7 @@ export function useSystemDictation(handlers: SystemDictationHandlers): boolean {
     if (action === 'finish') {
       handlers.stop()
     } else {
+      chime('end')
       handlers.cancel()
     }
   })
@@ -85,10 +115,12 @@ export function useSystemDictation(handlers: SystemDictationHandlers): boolean {
   )
   useEffect(() => {
     const api = window.api.systemDictation
+    void api.attach()
     const stops = [
-      api.onStart(() => void onStart()),
+      api.onStart((app) => void onStart(app)),
       api.onAction((action) => onAction(action)),
-      api.onRefused((refusal) => onRefused(refusal))
+      api.onRefused((refusal) => onRefused(refusal)),
+      api.onMenuRequest(answerMenu)
     ]
     return () => {
       for (const stop of stops) {
@@ -96,6 +128,12 @@ export function useSystemDictation(handlers: SystemDictationHandlers): boolean {
       }
     }
   }, [])
+
+  useEffect(() => {
+    if (active && phase === 'stopping') {
+      chime('end')
+    }
+  }, [active, phase])
 
   const onPhaseLeft = useEffectEvent(() => {
     const next = useAppStore.getState().dictationState

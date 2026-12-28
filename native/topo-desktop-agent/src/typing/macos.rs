@@ -1,7 +1,7 @@
 //! Posted `CGEvent` typing. Needs the Accessibility permission of the app that launches us.
 
-use super::{Refusal, Typist};
-use core_foundation::base::TCFType;
+use super::{Refusal, TargetApp, Typist};
+use core_foundation::base::{CFType, TCFType};
 use core_foundation::boolean::CFBoolean;
 use core_foundation::dictionary::{CFDictionary, CFDictionaryRef};
 use core_foundation::number::CFNumber;
@@ -10,7 +10,7 @@ use core_graphics::event::{CGEvent, CGEventFlags, CGEventTapLocation};
 use core_graphics::event_source::{CGEventSource, CGEventSourceStateID};
 use core_graphics::window::{
     copy_window_info, kCGNullWindowID, kCGWindowLayer, kCGWindowListExcludeDesktopElements,
-    kCGWindowListOptionOnScreenOnly, kCGWindowNumber,
+    kCGWindowListOptionOnScreenOnly, kCGWindowNumber, kCGWindowOwnerName,
 };
 use std::thread::sleep;
 use std::time::Duration;
@@ -22,6 +22,7 @@ const UNITS_PER_EVENT: usize = 20;
 extern "C" {
     static kAXTrustedCheckOptionPrompt: CFStringRef;
     fn AXIsProcessTrustedWithOptions(options: CFDictionaryRef) -> bool;
+    fn CGEventSourceFlagsState(state: CGEventSourceStateID) -> u64;
 }
 
 struct MacTypist {
@@ -45,31 +46,64 @@ fn accessibility_allowed() -> bool {
     unsafe { AXIsProcessTrustedWithOptions(options.as_concrete_TypeRef()) }
 }
 
-impl Typist for MacTypist {
-    /// The frontmost normal window; floating panels such as Topo's own pill sit on higher layers.
-    fn focused(&mut self) -> Option<String> {
-        let windows = copy_window_info(
-            kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements,
-            kCGNullWindowID,
-        )?;
-        for entry in windows.get_all_values() {
-            // SAFETY: CGWindowListCopyWindowInfo returns an array of string-keyed dictionaries.
-            let info: CFDictionary<CFString, CFNumber> =
-                unsafe { CFDictionary::wrap_under_get_rule(entry.cast()) };
-            // SAFETY: both keys are constant CFStrings, and both values are documented as CFNumbers.
-            let (layer, number) = unsafe {
-                (
-                    info.find(CFString::wrap_under_get_rule(kCGWindowLayer)),
-                    info.find(CFString::wrap_under_get_rule(kCGWindowNumber)),
-                )
-            };
-            if layer.and_then(|value| value.to_i64()) == Some(0) {
-                return number
-                    .and_then(|value| value.to_i64())
-                    .map(|id| id.to_string());
-            }
+struct FrontWindow {
+    id: i64,
+    owner: String,
+}
+
+/// The frontmost normal window; floating panels such as Topo's own pill sit on higher layers.
+fn frontmost_window() -> Option<FrontWindow> {
+    let windows = copy_window_info(
+        kCGWindowListOptionOnScreenOnly | kCGWindowListExcludeDesktopElements,
+        kCGNullWindowID,
+    )?;
+    for entry in windows.get_all_values() {
+        // SAFETY: CGWindowListCopyWindowInfo returns an array of string-keyed dictionaries.
+        let info: CFDictionary<CFString, CFType> =
+            unsafe { CFDictionary::wrap_under_get_rule(entry.cast()) };
+        let number = |key: CFStringRef| {
+            // SAFETY: the keys passed below are constant CFStrings.
+            info.find(unsafe { CFString::wrap_under_get_rule(key) })
+                .and_then(|value| value.downcast::<CFNumber>())
+                .and_then(|value| value.to_i64())
+        };
+        // SAFETY: the constants are CFStrings owned by CoreGraphics.
+        let (layer, id, owner_key) =
+            unsafe { (kCGWindowLayer, kCGWindowNumber, kCGWindowOwnerName) };
+        if number(layer) == Some(0) {
+            let owner = info
+                // SAFETY: as above.
+                .find(unsafe { CFString::wrap_under_get_rule(owner_key) })
+                .and_then(|value| value.downcast::<CFString>())
+                .map(|value| value.to_string())
+                .unwrap_or_default();
+            return number(id).map(|id| FrontWindow { id, owner });
         }
-        None
+    }
+    None
+}
+
+impl Typist for MacTypist {
+    fn focused(&mut self) -> Option<String> {
+        frontmost_window().map(|window| window.id.to_string())
+    }
+
+    /// No title: macOS gives it only to apps with the Screen Recording permission.
+    fn target_app(&mut self) -> TargetApp {
+        TargetApp {
+            name: frontmost_window().map(|it| it.owner).unwrap_or_default(),
+            title: String::new(),
+        }
+    }
+
+    fn shortcut_held(&mut self) -> Option<bool> {
+        // SAFETY: CGEventSourceFlagsState has no preconditions.
+        let flags = unsafe { CGEventSourceFlagsState(CGEventSourceStateID::HIDSystemState) };
+        let modifiers = CGEventFlags::CGEventFlagShift
+            | CGEventFlags::CGEventFlagControl
+            | CGEventFlags::CGEventFlagAlternate
+            | CGEventFlags::CGEventFlagCommand;
+        Some(flags & modifiers.bits() != 0)
     }
 
     fn type_text(&mut self, text: &str) -> Result<(), Refusal> {

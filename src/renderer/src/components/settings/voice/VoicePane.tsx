@@ -15,6 +15,10 @@ import {
   voiceDictationPermissionToasts
 } from './voice-dictation-toggle'
 import { VoiceWordsSettings } from './VoiceWordsSettings'
+import { VoiceToneSettings } from './VoiceToneSettings'
+import { VoiceHistorySettings } from './VoiceHistorySettings'
+import { isDictationCleanupOn } from '../../../../../shared/speech/dictation/dictation-cleanup'
+import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { VoiceCleanupSettings } from './VoiceCleanupSettings'
 import type { SourceControlAiSettingsPatch } from '../../../../../shared/source-control/ai/settings/source-control-ai-settings-types'
 import { VoiceInputSettings } from './VoiceInputSettings'
@@ -374,6 +378,22 @@ export function VoicePane({
           writeSourceControlAiSettings={writeSourceControlAiSettings}
         />
       )}
+
+      {voiceSettings.systemWide && !isPairedWebClientWindow() ? (
+        <>
+          {cloudBlocked ? null : (
+            <VoiceToneSettings
+              voiceSettings={voiceSettings}
+              cleanupOn={isDictationCleanupOn(settings)}
+              onUpdateVoiceSettings={updateVoiceSettings}
+            />
+          )}
+          <VoiceHistorySettings
+            voiceSettings={voiceSettings}
+            onUpdateVoiceSettings={updateVoiceSettings}
+          />
+        </>
+      ) : null}
 
       <SettingsGroup title={t('components.settings.voice.advanced.title', 'Advanced')}>
         <VoiceSpeechGpuSetting

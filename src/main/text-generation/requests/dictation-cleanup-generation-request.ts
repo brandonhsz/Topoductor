@@ -2,6 +2,7 @@ import {
   buildDictationCleanupPrompt,
   sanitizeDictationCleanupOutput
 } from '../../../shared/speech/dictation/dictation-cleanup'
+import type { DictationTone } from '../../../shared/speech/dictation/dictation-tone'
 import type { DictationTerm } from '../../../shared/speech/dictation/dictation-dictionary'
 import { renderSourceControlActionCommandTemplate } from '../../../shared/source-control/ai/recipes/source-control-ai-actions'
 import type { ResolvedSourceControlAiGenerationParams } from '../../../shared/source-control/ai/source-control-ai-operation-resolution'
@@ -23,6 +24,7 @@ export async function generateDictationCleanup(input: {
   text: string
   voice: VoiceSettings | undefined
   terms: readonly DictationTerm[]
+  tone?: DictationTone
   params: ResolvedSourceControlAiGenerationParams
   target: CommitMessageGenerationTarget
   /** Read again right before the agent starts, so a rule that arrives meanwhile stops it. */

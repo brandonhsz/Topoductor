@@ -1,5 +1,6 @@
 //! `topo-desktop-agent`: Topo's built-in VNC server. See README.md for the stdio protocol.
 
+mod controller;
 mod desktop;
 mod rfb;
 #[cfg(windows)]
@@ -24,6 +25,7 @@ fn main() -> ExitCode {
         "open" => open(args.iter().any(|a| a == "--no-service")),
         "serve" => serve_from_args(&args),
         "type" => typing::serve(),
+        "controller" => controller::serve(),
         "version" => {
             println!("{}", env!("CARGO_PKG_VERSION"));
             Ok(())

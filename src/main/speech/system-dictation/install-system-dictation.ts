@@ -1,11 +1,17 @@
 import { app } from 'electron'
+import { z } from 'zod'
+import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import type { KeybindingOverrides } from '../../../shared/keybindings/types'
 import { getEffectiveKeybindingsForAction } from '../../../shared/keybindings/effective'
+import { dictationShortcutMode } from '../../../shared/speech/dictation/dictation-shortcut-mode'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
 import { registerLazyIpcHandleGroup } from '../../ipc/lazy-ipc-handle-group'
 import { onKeybindingsBroadcast } from '../../keybindings/keybindings-broadcast'
+import { quitAttemptCoordinator } from '../../window/quit-attempt-coordinator'
 import { sendToAllFullWindows } from '../../window/app-window-routing'
 import { SYSTEM_DICTATION_IPC_CHANNELS } from './system-dictation-ipc-channels'
+
+const Anchor = lazyZodSchema(() => z.object({ x: z.number().int(), y: z.number().int() }))
 
 /** Registers the shortcut while the setting is on; nothing heavier loads until then. */
 export function installSystemDictation(
@@ -17,20 +23,50 @@ export function installSystemDictation(
     return voice?.enabled === true && voice.systemWide === true
   }
   const create = async () => {
-    const [{ SystemDictation }, { SystemDictationShortcut }] = await Promise.all([
+    const [
+      { ControllerShortcut },
+      { DictationHistory },
+      { SystemDictation },
+      { SystemDictationShortcut }
+    ] = await Promise.all([
+      import('./controller-shortcut'),
+      import('./dictation-history'),
       import('./system-dictation'),
       import('./system-dictation-shortcut')
     ])
-    const dictation = new SystemDictation()
-    const shortcut = new SystemDictationShortcut(() => {
-      dictation
-        .press()
-        .catch((error: unknown) => console.warn('[system-dictation] could not start', error))
+    const history = new DictationHistory()
+    const dictation = new SystemDictation({
+      remember: (text, app) => {
+        if (nativeSettings.getSettings().voice?.systemWideHistory !== false) {
+          history
+            .add(text, app)
+            .catch((error: unknown) => console.warn('[system-dictation] history not saved', error))
+        }
+      },
+      shortcutMode: () => dictationShortcutMode(nativeSettings.getSettings().voice),
+      pillOnlyWhileDictating: () =>
+        nativeSettings.getSettings().voice?.systemWidePillOnlyWhileDictating === true,
+      readAnchor: () => {
+        // Saved state may be hand-edited or from another build; a bad anchor falls back to the default spot.
+        const anchor = Anchor.safeParse(nativeSettings.getUI().dictationPillAnchor)
+        return anchor.success ? anchor.data : null
+      },
+      saveAnchor: (dictationPillAnchor) =>
+        void nativeSettings.requestCoreWrite({ kind: 'ui', updates: { dictationPillAnchor } })
     })
+    // Quitting closes the pill before Topo's own windows can cancel the quit.
+    quitAttemptCoordinator.registerParticipant({ onQuitAttemptAborted: () => dictation.draw() })
+    const press = (isHeld?: () => boolean): void => {
+      dictation
+        .press(isHeld)
+        .catch((error: unknown) => console.warn('[system-dictation] could not start', error))
+    }
+    const shortcut = new SystemDictationShortcut(() => press())
+    const controller = new ControllerShortcut(press)
     const sync = (): void => {
-      if (!isEnabled()) {
-        dictation.dispose()
-      }
+      dictation.setEnabled(isEnabled())
+      const { voice } = nativeSettings.getSettings()
+      controller.sync((isEnabled() && voice?.systemWideControllerButtons) || [])
       const before = shortcut.status
       const status = shortcut.sync(
         isEnabled(),
@@ -46,9 +82,10 @@ export function installSystemDictation(
     }
     app.once('will-quit', () => {
       shortcut.release()
-      dictation.dispose()
+      controller.release()
+      dictation.setEnabled(false)
     })
-    return { dictation, shortcut, sync }
+    return { dictation, history, shortcut, controller, sync }
   }
   let loaded: ReturnType<typeof create> | null = null
   const load = (): ReturnType<typeof create> => (loaded ??= create())
@@ -66,7 +103,7 @@ export function installSystemDictation(
       load()
     ])
     service.sync()
-    registerSystemDictationHandlers(service.dictation, () => service.shortcut.status, ipc)
+    registerSystemDictationHandlers(service, ipc)
   })
   nativeSettings.onSettingsChanged((updates) => {
     if ('voice' in updates) {

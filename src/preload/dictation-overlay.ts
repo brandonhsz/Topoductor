@@ -12,7 +12,11 @@ const dictationOverlayHost: SystemDictationOverlayHost = {
     ipcRenderer.on('dictationOverlay:state', deliver)
     return () => ipcRenderer.off('dictationOverlay:state', deliver)
   },
-  act: (action) => ipcRenderer.invoke('dictationOverlay:act', action)
+  act: (action) => ipcRenderer.invoke('dictationOverlay:act', action),
+  fit: (size) => ipcRenderer.invoke('dictationOverlay:fit', size),
+  drag: (grabbed) => ipcRenderer.invoke('dictationOverlay:drag', grabbed),
+  endDrag: () => ipcRenderer.invoke('dictationOverlay:endDrag'),
+  openMenu: () => ipcRenderer.invoke('dictationOverlay:openMenu')
 }
 
 contextBridge.exposeInMainWorld('dictationOverlayHost', dictationOverlayHost)

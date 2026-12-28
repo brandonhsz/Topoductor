@@ -5,6 +5,7 @@ import { spawnProcess } from '@topo/process-host'
 import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
 import {
   SYSTEM_DICTATION_REFUSALS,
+  type SystemDictationApp,
   type SystemDictationRefusal
 } from '../../../shared/speech/dictation/system-dictation-types'
 import {
@@ -18,8 +19,13 @@ const TYPE_TIMEOUT_MS = 15_000
 
 const Reply = lazyZodSchema(() =>
   z.discriminatedUnion('type', [
-    z.object({ type: z.literal('began'), restoreToken: z.string().nullish() }),
+    z.object({
+      type: z.literal('began'),
+      restoreToken: z.string().nullish(),
+      app: z.object({ name: z.string(), title: z.string() }).nullish()
+    }),
     z.object({ type: z.literal('typed') }),
+    z.object({ type: z.literal('held'), held: z.boolean().nullable() }),
     z.object({
       type: z.literal('refused'),
       reason: z.enum(SYSTEM_DICTATION_REFUSALS).catch('failed')
@@ -31,11 +37,13 @@ type Reply = z.infer<typeof Reply>
 export type FocusedAppTypist = {
   /** Types into the window that had focus when this typist opened; null once typed. */
   type: (text: string) => Promise<SystemDictationRefusal | null>
+  /** Whether the shortcut's modifiers are still down; null where the platform hides it. */
+  shortcutHeld: () => Promise<boolean | null>
   close: () => void
 }
 
 export type OpenedTypist =
-  | { typist: FocusedAppTypist; restoreToken: string | null }
+  | { typist: FocusedAppTypist; app: SystemDictationApp | null; restoreToken: string | null }
   | { refusal: SystemDictationRefusal }
 
 /** Holds on to the focused window until closed, so text never lands in another one. */
@@ -62,11 +70,16 @@ export async function openFocusedAppTypist(
     return { refusal: began?.type === 'refused' ? began.reason : 'failed' }
   }
   return {
+    app: began.app ?? null,
     restoreToken: began.restoreToken ?? null,
     typist: {
       type: async (text) => {
         const reply = await agent.ask({ op: 'type', text }, TYPE_TIMEOUT_MS)
         return reply?.type === 'typed' ? null : reply?.type === 'refused' ? reply.reason : 'failed'
+      },
+      shortcutHeld: async () => {
+        const reply = await agent.ask({ op: 'held' }, TYPE_TIMEOUT_MS)
+        return reply?.type === 'held' ? reply.held : null
       },
       close: agent.close
     }
@@ -89,8 +102,8 @@ function createLineAgent(child: ChildProcess): {
   const close = (): void => {
     end()
     child.stdin?.end()
-    // stdin EOF ends the agent; this only covers a wedged one.
-    setTimeout(() => child.exitCode === null && child.kill(), 2_000).unref()
+    // stdin EOF ends the agent, once it has put back the user's clipboard; this only covers a wedged one.
+    setTimeout(() => child.exitCode === null && child.kill(), 5_000).unref()
   }
   child.once('close', end)
   child.once('error', end)
