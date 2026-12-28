@@ -1,3 +1,4 @@
+import { BotWorkChoicesEditSchema } from '../bots/settings/bot-work-choices'
 import { TIDY_UP_EVERY_CHOICES, TidyUpTimeSchema } from '../bots/soul-memory/bot-tidy-up'
 import { BotMaxWorkersSchema } from '../bots/bot-worker-limit'
 import { BotActionRulesSchema } from '../bots/bot-action-rules'
@@ -249,6 +250,7 @@ export const BotUpdate = lazyZodSchema(() =>
         actionRules: BotActionRulesSchema.optional(),
         // Null removes the limit.
         maxWorkers: BotMaxWorkersSchema.nullable().optional(),
+        ...BotWorkChoicesEditSchema.shape,
         slackMirror: z.boolean().optional(),
         telegramMirror: z.boolean().optional()
       })

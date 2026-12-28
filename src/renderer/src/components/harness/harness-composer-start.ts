@@ -98,9 +98,10 @@ export function resolveQuickCreationPrompt(args: {
   structuredLaunch: boolean
   linkedWorkItem: Parameters<typeof resolveQuickCreateLinkedWorkItemPrompt>[0]
   note: string
+  typedPrompt?: string
 }): { prompt: string; draftPrompt: string | null } {
   if (!args.harness) {
-    return resolveQuickCreateLinkedWorkItemPrompt(args.linkedWorkItem, args.note)
+    return resolveQuickCreateLinkedWorkItemPrompt(args.linkedWorkItem, args.note, args.typedPrompt)
   }
   // Not routed through the note resolver: it treats notes as comments and would drop the kickoff.
   return {

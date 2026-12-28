@@ -238,7 +238,8 @@ export function createBotTurnContext(
           memoryRecord: record.version(botId),
           skillProjects: linkedProjectsKey(
             linkedSkills.launchScanned(sessionId),
-            linkedSkills.launchDisabledSkills?.(sessionId)
+            linkedSkills.launchDisabledSkills?.(sessionId),
+            linkedSkills.launchCodeWork?.(sessionId)
           ),
           topoRules,
           prior: given.get(sessionId),

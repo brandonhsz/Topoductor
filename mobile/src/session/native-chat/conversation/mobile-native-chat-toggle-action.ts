@@ -8,6 +8,15 @@ type ToggleTab = MobileNativeChatTab & {
   terminal: string | null
 }
 
+function togglePresentation(isChat: boolean, t: Translate) {
+  return {
+    label: isChat
+      ? t('session.nativeChatToggleAction.switchToTerminalView', 'Switch to terminal')
+      : t('session.nativeChatToggleAction.switchToChatView', 'Switch to chat'),
+    icon: isChat ? SquareTerminal : MessageSquare
+  }
+}
+
 export function getMobileNativeChatToggleActions(args: {
   terminalHandle: string | null
   tabs: readonly ToggleTab[]
@@ -27,10 +36,7 @@ export function getMobileNativeChatToggleActions(args: {
   return [
     {
       id: 'toggleChatView',
-      label: isChat
-        ? args.t('session.nativeChatToggleAction.switchToTerminalView', 'Switch to terminal')
-        : args.t('session.nativeChatToggleAction.switchToChatView', 'Switch to chat'),
-      icon: isChat ? SquareTerminal : MessageSquare,
+      ...togglePresentation(isChat, args.t),
       onPress: () => {
         onToggle(tab.id)
       }

@@ -28,7 +28,11 @@ import {
 } from './inactive-sidebar-workspaces'
 import { foldInactiveWorkspaces } from '../../../../../../shared/sidebar-list/sections/inactive-workspace-fold'
 import { getActiveSidebarWorkspaceId } from '../../../../../../shared/workspace/identity/workspace-scope'
-import { computeRenderedSidebarRows } from './rendered-sidebar-worktree-order'
+import { listsThreadHomes, selectListedThreadHomes } from './no-project-rows'
+import {
+  computeRenderedSidebarRows,
+  withUnmountedNoProjectRows
+} from './rendered-sidebar-worktree-order'
 import {
   getPinnedWorktreeDisplayPolicy,
   type PinnedWorktreeDisplayPolicy
@@ -69,6 +73,8 @@ export type VisibleWorktreeShortcutTarget = {
   lineageGroupKey?: string
   /** Present for collapsed popped-out project marker rows; selecting focuses that window. */
   focusWindowKey?: string
+  /** Present for thread rows, since several can share one workspace. */
+  open?: () => void
 }
 /** Publish rendered order for shortcut parity; [] means no visible rows, null means the list is unmounted. */
 let _publishedVisibleShortcutTargets: VisibleWorktreeShortcutTarget[] | null = null
@@ -151,6 +157,37 @@ function computeUnmountedVisibleWorktrees(
   }).scopedWorktrees
 }
 
+// The mounted list folds these too, so a shortcut never lands on a row it hides.
+function foldUnmountedInactiveRows(
+  state: ReturnType<typeof useAppStore.getState>,
+  markedRows: HostSectionRow[],
+  input: {
+    visibleWorktrees: Parameters<typeof inactiveWorkspaceCandidates>[0]['worktrees']
+    repoMap: Parameters<typeof inactiveWorkspaceCandidates>[0]['repoMap']
+    defaultHostId: Parameters<typeof inactiveWorkspaceCandidates>[0]['defaultHostId']
+    collapsedGroups: Set<string> | undefined
+  }
+): HostSectionRow[] {
+  if (state.groupBy !== 'repo') {
+    return markedRows
+  }
+  const candidates = inactiveWorkspaceCandidates({
+    worktrees: input.visibleWorktrees,
+    repoMap: input.repoMap,
+    defaultHostId: input.defaultHostId,
+    keptIds: [getActiveSidebarWorkspaceId(state.activeWorkspaceKey, state.activeWorktreeId)],
+    now: Date.now()
+  })
+  return foldInactiveWorkspaces({
+    rows: markedRows,
+    inactiveIdentities: inactiveIdentitiesOf(
+      candidates,
+      createQuietCandidateSelector(candidates)(state)
+    ),
+    collapsedGroups: input.collapsedGroups ?? state.collapsedGroups
+  })
+}
+
 function computeUnmountedWorkspaceRows(
   state: ReturnType<typeof useAppStore.getState>,
   collapsedGroups?: Set<string>,
@@ -198,40 +235,42 @@ function computeUnmountedWorkspaceRows(
     options,
     collapsedGroups
   )
-  if (projectScope) {
-    return filterRowsForProjectWindow(rawRows, projectScope)
-  }
-  const markedRows = applySidebarWindowMarkers({
-    rows: rawRows,
-    visibleWorktrees,
-    groupBy: state.groupBy,
-    thisWindowKey,
-    ownership,
-    repoMap,
-    repos: state.repos,
-    collapsedGroups: collapsedGroups ?? state.collapsedGroups,
-    hasFilters,
-    hidePoppedOut
-  })
-  if (state.groupBy !== 'repo') {
-    return markedRows
-  }
-  // The mounted list folds these too, so a shortcut never lands on a row it hides.
-  const candidates = inactiveWorkspaceCandidates({
-    worktrees: visibleWorktrees,
-    repoMap,
-    defaultHostId: options.defaultHostId,
-    keptIds: [getActiveSidebarWorkspaceId(state.activeWorkspaceKey, state.activeWorktreeId)],
-    now: Date.now()
-  })
-  return foldInactiveWorkspaces({
-    rows: markedRows,
-    inactiveIdentities: inactiveIdentitiesOf(
-      candidates,
-      createQuietCandidateSelector(candidates)(state)
-    ),
-    collapsedGroups: collapsedGroups ?? state.collapsedGroups
-  })
+  const rows = projectScope
+    ? filterRowsForProjectWindow(rawRows, projectScope)
+    : foldUnmountedInactiveRows(
+        state,
+        applySidebarWindowMarkers({
+          rows: rawRows,
+          visibleWorktrees,
+          groupBy: state.groupBy,
+          thisWindowKey,
+          ownership,
+          repoMap,
+          repos: state.repos,
+          collapsedGroups: collapsedGroups ?? state.collapsedGroups,
+          hasFilters,
+          hidePoppedOut
+        }),
+        { visibleWorktrees, repoMap, defaultHostId: options.defaultHostId, collapsedGroups }
+      )
+  const homes = listsThreadHomes(state.settings, projectScope)
+    ? selectListedThreadHomes(state, {
+        hideWorkspacesFromOtherDevices: options.hideWorkspacesFromOtherDevices,
+        pairedDeviceIdsByEnvironment: options.pairedDeviceIdsByEnvironment,
+        hidePoppedOutWorkspaces: hidePoppedOut,
+        windowOwnership: ownership,
+        thisWindowKey,
+        relayedWslCopies: options.relayedWslCopies,
+        projectWindowScope: projectScope
+      })
+    : []
+  return withUnmountedNoProjectRows(
+    state,
+    statuses,
+    rows,
+    homes,
+    collapsedGroups ?? state.collapsedGroups
+  )
 }
 
 /** `onlyHeldHere` leaves out what main lists but other windows hold. */
