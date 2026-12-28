@@ -11,7 +11,7 @@ const GRID = { cols: 80, rows: 24 }
 
 function createRuntime(): TopoRuntimeService {
   const runtime = new TopoRuntimeService()
-  runtime.setPtyController({
+  runtime.parts.ptyHost.setPtyController({
     write: () => true,
     kill: () => true,
     getForegroundProcess: async () => null,

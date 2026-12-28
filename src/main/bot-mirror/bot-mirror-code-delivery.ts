@@ -18,7 +18,7 @@ export async function deliverBotCode(
   call: HostCall,
   code: BotMirrorCode
 ): Promise<void> {
-  const local = runtime.listRepos().find((repo) => repo.id === code.repoId)
+  const local = runtime.parts.catalog.listRepos().find((repo) => repo.id === code.repoId)
   if (!local) {
     return
   }

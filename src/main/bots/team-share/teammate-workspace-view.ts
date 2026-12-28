@@ -34,14 +34,20 @@ export async function teammateWorkspaceLists(
 ): Promise<TeammateWorkspaceLists | null> {
   const scope = workspaceTeammateOf(context)
   if (scope) {
-    const set = await readTeammateWorkspaceSet(context.runtime, scope)
+    const set = await readTeammateWorkspaceSet(context.runtime.parts.catalog, scope)
     return teammateWorkspaceListsOf(set, (id) => agentHasWorkspace(set, id))
   }
   const view = pairedRepoViewOf(context)
   if (!view) {
     return null
   }
-  const { set, has } = repoViewWorkspaceSet(context.runtime, view)
+  const { set, has } = repoViewWorkspaceSet(
+    {
+      listVisibleRepos: () => context.runtime.parts.catalog.listVisibleRepos(),
+      listVisibleFolderWorkspaces: () => context.runtime.listVisibleFolderWorkspaces()
+    },
+    view
+  )
   return teammateWorkspaceListsOf(set, has)
 }
 

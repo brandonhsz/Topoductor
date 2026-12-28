@@ -107,10 +107,10 @@ export async function readBotCode(
   bot: Bot,
   mirrorId: string
 ): Promise<BotMirrorWorkCode[]> {
-  const { worktrees } = await runtime.listManagedWorktrees(undefined, 500)
+  const { worktrees } = await runtime.parts.catalog.listManagedWorktrees(undefined, 500)
   const home = folderWorkspaceKey(bot.folderWorkspaceId)
   const homeOf = botHomeLookup(runtime.requireStore(), worktrees)
-  const repos = new Map(runtime.listRepos().map((repo) => [repo.id, repo]))
+  const repos = new Map(runtime.parts.catalog.listRepos().map((repo) => [repo.id, repo]))
   const found: BotMirrorWorkCode[] = []
   for (const worktree of worktrees) {
     const repo = repos.get(worktree.repoId)

@@ -1,3 +1,4 @@
+import type { NativeChatShownPauses } from '../turns/NativeChatLiveClock'
 import type { NativeChatMessage } from '../../../../../../shared/native-chat/native-chat-types'
 import type { AgentSessionTurnRetryActivity } from '../../../../../../shared/agent-session/agent-session-wire'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
@@ -6,6 +7,7 @@ import type { NativeChatTurnDiff } from '../../../../../../shared/native-chat/to
 import type { NativeChatOpenedPullRequest } from '../../../../../../shared/native-chat/tools/native-chat-opened-pull-requests'
 import type { NativeChatTurnClaudeArtifact } from '../../../../../../shared/native-chat/tools/native-chat-claude-artifacts'
 import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
+import type { useNativeChatLiveStep } from './native-chat-transcript-tail-row'
 import type { NativeChatRowTypography } from '../../viewport/virtualization/native-chat-row-height-estimate'
 import type {
   NativeChatLeavingTurns,
@@ -56,7 +58,9 @@ export type NativeChatTranscriptSlotsInput = {
   /** The turn last shown working, read as the list is built: if it just settled quiet, it leaves too. */
   turnWatch?: NativeChatTurnWatch
   /** The open reasoning block the live activity line discloses: its row takes no slot meanwhile. */
-  liveReasoningId?: string | null
+  liveThoughtIds?: readonly string[]
+  /** Read as the list is built: which finished thoughts stand under one line. */
+  shownPauses?: NativeChatShownPauses
   /** Agent rows here are a bot's answers, whose quiet marker never draws. */
   botAnswers?: boolean
   /** A bot's own chat: item bookkeeping leaves it, asks draw as Needs you cards, and background
@@ -77,16 +81,17 @@ export function parentQueueSendsNext(subagentId: string | null, queueSendsNext?:
 
 /** What `useNativeChatTranscriptSlots` reads. */
 export type NativeChatTranscriptSlotsHookInput = Omit<
-  NativeChatTranscriptSlotsInput,
-  'liveReasoningId' | 'workers' | 'usageLimitNoticeDraws'
+  NativeChatTranscriptSlotsInput & Parameters<typeof useNativeChatLiveStep>[1],
+  'liveThoughtIds' | 'workers' | 'usageLimitNoticeDraws' | 'heldUp'
 > & {
   /** `messages` as of their last change other than a streaming reply's text, row for row. */
   structureMessages?: readonly NativeChatMessage[]
   agentName?: string
+  /** The live turn is over, and only drawn as working until it folds. */
+  turnEnded: boolean
   line: {
     /** The row drawn under the transcript, if any. */
     tailRow: 'awaiting-input' | 'activity' | null
-    thinking: boolean
     stopping?: boolean
     activityText?: string | null
     retry?: AgentSessionTurnRetryActivity | null

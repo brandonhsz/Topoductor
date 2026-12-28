@@ -69,7 +69,7 @@ function showNativeBotWorkerNotice(runtime: TopoRuntimeService, notice: BotWorke
   if (
     !bot ||
     settings?.enabled === false ||
-    runtime.isWorkspaceNotificationMuted(folderWorkspaceKey(bot.folderWorkspaceId))
+    runtime.parts.catalog.isWorkspaceNotificationMuted(folderWorkspaceKey(bot.folderWorkspaceId))
   ) {
     return
   }

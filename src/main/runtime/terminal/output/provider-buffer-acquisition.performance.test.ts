@@ -48,7 +48,7 @@ function startTerminals(
     })
   )
   const runtime = new TopoRuntimeService(null)
-  runtime.setPtyController({
+  runtime.parts.ptyHost.setPtyController({
     write: () => true,
     kill: () => true,
     getForegroundProcess: async () => null,

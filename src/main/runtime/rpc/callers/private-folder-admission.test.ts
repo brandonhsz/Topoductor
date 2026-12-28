@@ -43,16 +43,18 @@ const scope: RpcCallerScope = {
 // The host's lookups: the guest's folder workspace and one project worktree, with a terminal and
 // an agent session in each.
 const runtime: PrivateFolderRuntime = {
-  showManagedWorktree: async (selector) => {
-    if (selector === 'name:ana' || selector === 'folder:ws-ana') {
-      return { id: 'folder:ws-ana' }
-    }
-    if (selector === 'name:topo' || selector === 'repo-a::/src/topo') {
-      return { id: 'repo-a::/src/topo' }
-    }
-    throw new Error('not found')
-  },
   parts: {
+    catalog: {
+      showManagedWorktree: async (selector) => {
+        if (selector === 'name:ana' || selector === 'folder:ws-ana') {
+          return { id: 'folder:ws-ana' }
+        }
+        if (selector === 'name:topo' || selector === 'repo-a::/src/topo') {
+          return { id: 'repo-a::/src/topo' }
+        }
+        throw new Error('not found')
+      }
+    },
     queries: {
       showTerminal: async (handle) => ({
         worktreeId: handle === 'term-guest' ? 'folder:ws-ana' : 'repo-a::/src/topo'

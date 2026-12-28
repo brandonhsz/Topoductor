@@ -5,7 +5,7 @@ import type {
   NativeChatSubagentEntry
 } from '../../../../../../shared/native-chat/native-chat-types'
 import { nativeChatAutomationTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-automation-turns'
-import { nativeChatActingTurnKeys } from '../../../../../../shared/native-chat/transcript/turns/native-chat-acting-turns'
+import { nativeChatQuietAnswers } from '../../../../../../shared/native-chat/transcript/turns/native-chat-acting-turns'
 import { isNativeChatTopoCard } from '../../../../../../shared/native-chat/native-chat-topo-card'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
@@ -109,6 +109,8 @@ export type NativeChatMessageSlot = {
   endsBlock?: boolean
   /** Its turn opens with an automation's row, which stands for a quiet reply. */
   inAutomationTurn?: boolean
+  /** In a quiet turn Find brings back, whose reply draws as stored. */
+  quietTurnFound?: boolean
   /** Its turn did something others see, such as changing an item or posting. */
   inActingTurn?: boolean
   /** In a turn: whether this row holds its response actions, even when tools or thoughts follow:
@@ -162,10 +164,11 @@ export function buildNativeChatTranscript(
     claudeArtifacts: claudeArtifactsByTurn,
     expandedTurnKeys,
     subagentHeads = NO_SUBAGENT_HEADS,
-    liveReasoningId = null,
+    liveThoughtIds,
     forkOffer,
     usageLimitNoticeDraws
   } = input
+  const liveThoughts = new Set(liveThoughtIds)
   const settledTurnKeys = new Set(
     Object.entries(turnStatuses.completedByTurn)
       .filter(([, status]) => status.workedSeconds != null)
@@ -174,7 +177,12 @@ export function buildNativeChatTranscript(
   const { quiet, leaving, messages } = nativeChatShownRows(input, settledTurnKeys, imageSources)
   unsettleNativeChatLeavingTurns(settledTurnKeys, leaving)
   const automationTurns = nativeChatAutomationTurnKeys(messages, turnKeys)
-  const actingTurns = nativeChatActingTurnKeys(messages, turnKeys)
+  const quietAnswers = nativeChatQuietAnswers(messages, turnKeys, {
+    changedFiles: (turnKey) => turnDiffs.has(turnKey),
+    // Find shows a bot's replies as stored, so only the exact marker is replaced.
+    botAnswers: input.botAnswers && !input.unfoldBotUpdates
+  })
+  const { actingTurns, markerAnswers } = quietAnswers
   const working = input.isWorking || input.lifecycleWorking
   const unsettledTurnKey = nativeChatUnsettledTurnKey(liveTurnKey, working, input.queueSendsNext)
   const workingRows = messages.map((message, index) =>
@@ -186,8 +194,8 @@ export function buildNativeChatTranscript(
     )
   )
   const undrawn = nativeChatUndrawnAnswerSlots(input, messages, {
+    ...quietAnswers,
     automationTurns,
-    actingTurns,
     workingRows,
     hidden: quiet.rows,
     leaving
@@ -207,6 +215,7 @@ export function buildNativeChatTranscript(
   )
   const { foldedRows, foldableTurnKeys } = nativeChatTurnFold({
     rows: foldRows,
+    markerAnswers,
     settledTurnKeys,
     expandedTurnKeys
   })
@@ -266,7 +275,7 @@ export function buildNativeChatTranscript(
         message.mergedInto === undefined &&
         (isNativeChatTopoCard(message) || nativeChatRowRendersContent(message.blocks)) &&
         drawsNonSuppressedUsageLimitRow(message, usageLimitNoticeDraws) &&
-        message.id !== liveReasoningId)
+        !liveThoughts.has(message.id))
     const cards = { turnDiff, openedPullRequests, claudeArtifacts }
     if (drawsRow || status || turnDiff || openedPullRequests || claudeArtifacts) {
       const slot: NativeChatMessageSlot = {
@@ -299,13 +308,19 @@ export function buildNativeChatTranscript(
       } else if (status !== undefined && leaving.turns.has(turnKey!)) {
         slot.leaving = 'bar'
       }
+      if (input.unfoldBotUpdates && (quiet.rows.has(index) || leaving.rows.has(index))) {
+        slot.quietTurnFound = true
+      }
       slots.push(slot)
     }
   }
   pushHeadsBefore(undefined)
   // A strip can lead a run when a command followed its last image.
   const strips = nativeChatImageViewSlots(slots, input)
-  const drawn = nativeChatGroupedSlots(nativeChatTranscriptWorkRuns(strips, typography), input)
+  const drawn = nativeChatGroupedSlots(
+    nativeChatTranscriptWorkRuns(strips, typography, input.shownPauses),
+    input
+  )
   placeNativeChatLeavingLines(drawn, leaving)
   // One action holder per turn: its last drawn response with words, else (when folding hid them)
   // its last drawn image response. Tools and thoughts never hold them.

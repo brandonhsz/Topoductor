@@ -209,7 +209,8 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
           const botLookup = createBotLookupIndex(() => store.getBots())
           return createService({
             readNotificationSettings: () => store.getSettings().notifications,
-            findActiveWindow: (request) => findNotificationTargetWindow(request, runtime),
+            findActiveWindow: (request) =>
+              findNotificationTargetWindow(request, runtime?.parts.catalog),
             isWindowVisible: isMainWindowVisible,
             isAppFocused: () => BaseWindow.getFocusedWindow() !== null,
             setTrayAttention,
@@ -221,7 +222,12 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
             recordDeliveryOutcome: recordNotificationDeliveryOutcome,
             readLastDeliveryOutcome: getLastObservedDeliveryOutcome,
             deliverNative: (args, notificationOptions, settings) =>
-              deliverNativeNotification(args, notificationOptions, settings, runtime),
+              deliverNativeNotification(
+                args,
+                notificationOptions,
+                settings,
+                runtime?.parts.catalog
+              ),
             platform: process.platform,
             now: () => Date.now(),
             wasRead: announced.wasRead,
@@ -294,7 +300,9 @@ export function registerNotificationHandlers(store: Store, runtime?: TopoRuntime
         return { delivered: false, reason: 'host-muted' }
       }
       const deliveryService = await getDeliveryService()
-      return deliveryService.dispatch(scopeNotificationRequestToOwner(event.sender, args, runtime))
+      return deliveryService.dispatch(
+        scopeNotificationRequestToOwner(event.sender, args, runtime?.parts.catalog)
+      )
     }
   )
 

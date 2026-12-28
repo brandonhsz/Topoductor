@@ -1,5 +1,6 @@
 import { isFolderRepo } from '../../../../../../../../shared/repository/repo-kind'
 import type { TopoRuntimeService } from '../../../../../../topo-runtime'
+import type { ResolvedWorktree } from '../../../../../../workspaces/catalog/runtime-worktree-path-identity'
 import { OrchestrationError } from '../../../../../../orchestration/orchestration-error'
 
 export async function assertOrchestrationWorktreeCreationSupported(args: {
@@ -21,9 +22,9 @@ export async function resolveExistingWorkerWorkspace(
   runtime: TopoRuntimeService,
   creationTarget: { repoSelector: string } | undefined,
   existingWorktree: string
-): Promise<Awaited<ReturnType<TopoRuntimeService['showManagedTerminalWorkspace']>> | undefined> {
+): Promise<ResolvedWorktree | undefined> {
   if (!creationTarget) {
-    return runtime.showManagedTerminalWorkspace(existingWorktree)
+    return runtime.parts.catalog.showManagedTerminalWorkspace(existingWorktree)
   }
   await assertOrchestrationWorktreeCreationSupported({
     runtime,

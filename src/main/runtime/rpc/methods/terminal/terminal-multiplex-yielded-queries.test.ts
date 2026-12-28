@@ -31,7 +31,7 @@ afterEach(() => {
 async function attachToHiddenPty() {
   const runtime = new TopoRuntimeService(partialRuntimeStore({ getSettings: () => ({}) }))
   const hostReplies: string[] = []
-  runtime.setPtyController({
+  runtime.parts.ptyHost.setPtyController({
     write: (_ptyId, data) => {
       hostReplies.push(data)
       return true

@@ -220,7 +220,7 @@ export async function activateBackendRuntime(
       }
     }
   })
-  bindTopodStopTerminalAdmission(runtime.terminalUpdateAdmission)
+  bindTopodStopTerminalAdmission(runtime.parts.ptyHost.terminalUpdateAdmission)
   profileShutdown.paneGrids = runtime.parts.views
   profileShutdown.browserMetadata = runtime.parts.browser
   profileShutdown.paintLedger = runtime.parts.output

@@ -13,12 +13,16 @@ import {
 } from '../../../../shared/workspace/identity/workspace-scope'
 import type { LimitedAccessRuntime } from '../limited-access/limited-access-ownership'
 
-export type PrivateFolderRuntime = Omit<LimitedAccessRuntime, 'showManagedWorktree'> & {
-  showManagedWorktree(
-    selector: string,
-    requiredHostId?: undefined,
-    options?: { matchFolders?: boolean }
-  ): Promise<{ id: string }>
+export type PrivateFolderRuntime = Pick<LimitedAccessRuntime, 'openAgentSessionRecordStore'> & {
+  parts: Pick<LimitedAccessRuntime['parts'], 'queries'> & {
+    catalog: {
+      showManagedWorktree(
+        selector: string,
+        requiredHostId?: undefined,
+        options?: { matchFolders?: boolean }
+      ): Promise<{ id: string }>
+    }
+  }
 }
 import type { RpcMethodPermission } from './rpc-method-permission'
 
@@ -238,7 +242,9 @@ async function inWorkspace(
     return true
   }
   try {
-    const { id } = await runtime.showManagedWorktree(selector, undefined, { matchFolders: true })
+    const { id } = await runtime.parts.catalog.showManagedWorktree(selector, undefined, {
+      matchFolders: true
+    })
     return workspaceKeyOfRow(id) === key
   } catch {
     // Unresolvable selectors must not reveal whether a workspace exists.
