@@ -174,7 +174,7 @@ export function prepareSentSessionRequest(
     const recipient =
       target &&
       agentMessageShownName(
-        runtime.orchestrationSenderNames.sender(formatTopoSessionAddress(target))
+        runtime.parts.mail.orchestrationSenderNames.sender(formatTopoSessionAddress(target))
       )
     return recipient
       ? {

@@ -1,3 +1,4 @@
+import type { AddedReplyField } from '#shared/rpc-contract/added-reply-field'
 import { stopHelperAfterStart } from './worker-stop'
 import { OrchestrationError } from '../../../../orchestration/orchestration-error'
 import type { z } from 'zod'
@@ -7,6 +8,7 @@ import { startFederatedWorker } from '../../../../orchestration/legacy-remote-ho
 import { withCallerRepoOnServer } from '../../../../orchestration/legacy-remote-home/federated-worker-repo-match'
 import { startLocalWorker } from './start/local-worker-start'
 import type { WorkerFollowUp } from './follow-up/worker-follow-up-placement'
+import type { WorkerStartReceipt } from '#shared/orchestration/workers/orchestration-worker-start-result'
 import { withWorkerStartNext } from '../receipt-next'
 import { resolveOrchestrationCaller } from '../runs/run-scope'
 import * as wsAuthority from './start/admission/worker-start-authority'
@@ -65,7 +67,7 @@ export async function startWorker(
   startParams: z.infer<typeof WorkerStartParams>,
   ctx: WorkerStartContext,
   startFollowUp?: WorkerFollowUp
-): Promise<unknown> {
+): Promise<WorkerStartReceipt> {
   const { runtime, orchestrationMutation, orchestrationCaller } = ctx
   if (startParams.origin !== undefined && startParams.on) {
     throw new OrchestrationError(
@@ -241,12 +243,15 @@ export async function prepareWorkerStart(
         taskReferences: [...(params.parent ? [params.parent] : []), ...(taskDeps ?? [])]
       })
   // Name the Run in every receipt so a reused, stale binding is visible.
-  const withRun = (receipt: unknown): unknown => {
+  const withRun = <T>(receipt: T): T => {
     if (!receipt || typeof receipt !== 'object') {
       return receipt
     }
     const { run, created } = bindRun()
-    return { ...receipt, run: { id: run.id, objective: run.objective, created } }
+    return {
+      ...receipt,
+      run: { id: run.id, objective: run.objective, created }
+    } satisfies AddedReplyField<WorkerStartReceipt, 'run'>
   }
   const existingTask = params.task ? db.tasks.getTask(params.task) : undefined
   // --task excludes --spec, so this never creates a Run.

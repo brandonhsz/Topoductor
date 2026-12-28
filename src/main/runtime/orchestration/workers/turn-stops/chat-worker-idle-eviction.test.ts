@@ -66,7 +66,7 @@ class MailRuntime extends TopoRuntimeService {
 
   stopMail(): void {
     this.parts.mail.mailPointerRepointScheduler.clear()
-    this.stopRestoredMailRedrive()
+    this.parts.mail.stopRestoredMailRedrive()
   }
 }
 

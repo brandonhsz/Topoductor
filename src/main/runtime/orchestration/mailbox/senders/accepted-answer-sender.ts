@@ -84,7 +84,7 @@ export function acceptedAnswerSender(
         terminalHandle: actor.terminalHandle,
         topoSessionId: actor.topoSessionId
       }
-      const snapshot = runtime.orchestrationSenderNames.snapshotOf(
+      const snapshot = runtime.parts.mail.orchestrationSenderNames.snapshotOf(
         caller ? { ...party, address: caller.address } : party
       )
       return JSON.stringify({

@@ -1,4 +1,5 @@
 import type { TopoRuntimeService } from '../../../topo-runtime'
+import type { AgentMailPart } from '../../mailbox/agent-mail-part'
 import type { PtyHostPart } from '../../../terminal/lifecycle/pty-host-part'
 import type { PtyRegistryPart } from '../../../terminal/lifecycle/pty-registry-part'
 import type { TerminalQueriesPart } from '../../../terminal/query/terminal-queries-part'
@@ -45,11 +46,9 @@ export type BoundTerminalCloseRuntime = Pick<
 export type WorkerTerminalReleaseRuntime = WorkerObservationRuntime &
   BoundTerminalCloseRuntime &
   StructuredSessionSurfaceRuntime &
-  Pick<
-    TopoRuntimeService,
-    'bots' | 'forgetStructuredSessionMail' | 'getExistingOrchestrationDb' | 'notifyMessageArrived'
-  > & {
+  Pick<TopoRuntimeService, 'bots' | 'getExistingOrchestrationDb'> & {
     parts: {
+      mail: Pick<AgentMailPart, 'forgetStructuredSessionMail' | 'notifyMessageArrived'>
       workers: Pick<AgentWorkersPart, 'getExactWorkerProviderSession' | 'isWorkerAgentInTurn'>
       tabs: Pick<SessionTabLists, 'listMobileSessionTabs'>
       workspaces: Pick<RuntimeWorkspacesPart, 'savedTabsForWorktree' | 'sleepWorkspaces'>

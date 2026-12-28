@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import { RpcDispatcher } from '../../dispatcher'
+import { noClientBrowserPages } from '../../testing/no-client-browser-pages.test-fixtures'
 import { PAIRING_METHODS } from './pairing'
 
 describe('device approval RPC methods', () => {
@@ -10,9 +11,12 @@ describe('device approval RPC methods', () => {
     options: NonNullable<Parameters<RpcDispatcher['dispatchStreaming']>[2]>
   ): Promise<Record<string, unknown>> {
     return new Promise((resolve) => {
-      const runtime = { getRuntimeId: () => 'test-runtime' }
+      const runtime = {
+        getRuntimeId: () => 'test-runtime',
+        parts: { browser: noClientBrowserPages }
+      }
       const dispatcher = new RpcDispatcher({
-        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Pairing handlers use the supplied contexts; the envelope reads only getRuntimeId.
+        // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Pairing handlers use the supplied contexts; the envelope reads only getRuntimeId and browser routing.
         runtime: runtime as TopoRuntimeService,
         methods: PAIRING_METHODS
       })
