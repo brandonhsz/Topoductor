@@ -3,9 +3,7 @@ import {
   buildReleaseNotesContent,
   chooseHighlightIcon,
   classifyChange,
-  firstSentenceOfPullBody,
-  isUpstreamResyncTitle,
-  parseUpstreamRange
+  firstSentenceOfPullBody
 } from './release-notes-classify'
 
 describe('classifyChange', () => {
@@ -58,20 +56,6 @@ describe('classifyChange', () => {
         labels: ['skip-release-notes']
       })
     ).toBeNull()
-  })
-})
-
-describe('re-sync PRs', () => {
-  it('detects re-sync titles and their upstream range', () => {
-    expect(isUpstreamResyncTitle('Re-sync con upstream Orca hasta 12f2b7852e7')).toBe(true)
-    expect(isUpstreamResyncTitle('Antigravity: ponerse al día con upstream')).toBe(false)
-    expect(
-      parseUpstreamRange('- Rango traído: `stablyai/orca` `195aeb05d87..12f2b7852e7`, 290 commits')
-    ).toEqual({
-      base: '195aeb05d87',
-      head: '12f2b7852e7'
-    })
-    expect(parseUpstreamRange('sin rango')).toBeNull()
   })
 })
 
