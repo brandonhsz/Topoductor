@@ -4,6 +4,7 @@ import type { MobileRelayHost } from '../../../../src/shared/remote-runtime/rela
 import type { RuntimeWorktreeAgentRow } from '../../../../src/shared/worktree/catalog/runtime-worktree-contracts'
 import type { WorkspaceLineage } from '../../../../src/shared/worktree/lineage-types'
 import { translate, type Translate } from '../../i18n/mobile-i18n'
+import { withoutEmptyChatRows } from '../row-presentation/worktree-host-row-identity'
 import type { MobileLineageStores } from '../agent-lineage/mobile-workspace-lineage'
 import type { Worktree } from '../workspace-list/workspace-list-types'
 import type { WorktreeCatalogSnapshot } from './worktree-catalog-snapshot-client'
@@ -65,10 +66,12 @@ export type HostWorktreeInfo = {
   rows?: readonly Worktree[]
   /** Rows of the hosts it relays to (its WSL hosts, its paired servers), read on this connection. */
   relayedRows?: readonly HomeRelayedHostRows[]
+  deletesSeen?: number
   botHomeWorktreeIds?: readonly string[]
   lineageStores?: MobileLineageStores
   wslWorkspaces?: readonly {
     hostId: MobileRelayHost['hostId']
+    deletesSeen?: number
     rows: readonly Worktree[]
   }[]
   workspaceLineage?: Readonly<Record<string, WorkspaceLineage>>
@@ -135,8 +138,10 @@ export type HomeWorktreeRead = {
     | {
         totalWorktrees: number
         activeCount: number
+        deletesSeen?: number
         agents: readonly HomeAgentEntry[]
         unreadWorktreeIds?: readonly string[]
+        botHomeWorktreeIds?: readonly string[]
         catalog?: WorktreeCatalogSnapshot
         folderRecords?: {
           ids: string | null
@@ -173,7 +178,13 @@ export function homeWorktreeInfo(
     activeCount: data.activeCount,
     ...(live ? { agents: data.agents } : agents ? { lastSeenAgents: agents } : {}),
     ...(live && data.unreadWorktreeIds ? { unreadWorktreeIds: data.unreadWorktreeIds } : {}),
-    ...(live && data.catalog ? { rows: data.catalog.worktrees } : {}),
+    ...(live && data.catalog
+      ? {
+          rows: failed ? withoutEmptyChatRows(data.catalog.worktrees) : data.catalog.worktrees,
+          deletesSeen: data.deletesSeen,
+          botHomeWorktreeIds: data.botHomeWorktreeIds
+        }
+      : {}),
     ...(live && data.folderRecords?.records
       ? { workspaceLineage: data.folderRecords.records }
       : {}),

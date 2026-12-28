@@ -66,7 +66,7 @@ function startCoreObservers(core: DesktopCore, store: Store, deps: DesktopCoreCo
   })
   core.uninstallHookStatusRepublish = installHookStatusSessionTabsRepublish(
     agentHookServer,
-    () => core.runtime
+    () => core.runtime?.parts.tabs
   )
   core.skillTransactionRecovery = startSkillTransactionRecovery(paths.userData)
   // Hydrate repo count before IPC/window tracking; cohort classification reads it synchronously.

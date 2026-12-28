@@ -72,7 +72,7 @@ describe('desktop-only browser tab retention', () => {
     const restarted = await reopenTopologyStore(store, directory)
     const firstStart = new TopoRuntimeService(restarted)
     dropUnhostedClientBrowserTabs(firstStart)
-    await firstStart.serveBrowserTabs.closesSettled()
+    await firstStart.parts.browser.serveBrowserTabs.closesSettled()
 
     const reloaded = await reopenTopologyStore(restarted, directory)
     const persisted = savedDesktopTabs(reloaded)
@@ -91,7 +91,7 @@ describe('desktop-only browser tab retention', () => {
     const applySpy = vi.spyOn(reloaded, 'applyLayoutCommand')
     const secondStart = new TopoRuntimeService(reloaded)
     dropUnhostedClientBrowserTabs(secondStart)
-    await secondStart.serveBrowserTabs.closesSettled()
+    await secondStart.parts.browser.serveBrowserTabs.closesSettled()
     expect(applySpy).not.toHaveBeenCalled()
   })
 })

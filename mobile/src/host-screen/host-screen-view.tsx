@@ -99,7 +99,7 @@ export function HostScreenView({ controller }: { controller: HostScreenControlle
       />
       <HostNoticeToast controller={controller} bottomBarHeight={bottomBarHeight} />
       <HostBottomBar controller={controller} onCoveredHeightChange={setBottomBarHeight} />
-      <HostScreenOverlays controller={controller} />
+      <HostScreenOverlays controller={controller} bottomBarHeight={bottomBarHeight} />
       {botGroupEditor.sheets}
     </View>
   )

@@ -93,6 +93,7 @@ export function restoreManagedDataAccountEnvironment(
     if (provider === 'opencode' || provider === 'muse') {
       delete environment.TOPO_DATA_ACCOUNT_PROVIDER
     }
+    delete environment.TOPO_DATA_ACCOUNT_CONFIG_HOME
     return
   }
   if (
