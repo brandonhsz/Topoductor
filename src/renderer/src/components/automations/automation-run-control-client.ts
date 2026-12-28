@@ -53,15 +53,11 @@ export async function controlAutomationRun(
     AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
     AUTOMATION_WORKFLOW_UPDATE_REQUIRED_MESSAGE
   )
-  const result = await callAuthority(
-    owner.authority,
-    METHODS[control.action],
-    {
-      automationId: run.automationId,
-      runId: run.id,
-      expectedOwner: owner.expectedOwner,
-      ...(control.action === 'approve' ? { choice: control.choice } : {})
-    }
-  )
+  const result = await callAuthority(owner.authority, METHODS[control.action], {
+    automationId: run.automationId,
+    runId: run.id,
+    expectedOwner: owner.expectedOwner,
+    ...(control.action === 'approve' ? { choice: control.choice } : {})
+  })
   return result.run
 }

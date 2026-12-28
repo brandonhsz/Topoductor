@@ -90,7 +90,7 @@ describe('slackMarkupShownText', () => {
       'topo&#45;mention:',
       'topo&#x2D;mention:',
       'topo&#45;mention&#58;',
-      '&#111;rca&#45;mention&colon;',
+      '&#116;opo&#45;mention&colon;',
       '<foo:x|topo-mention:>',
       'topo<foo:x|-mention:>',
       'topo\\<foo:x|-mention:>',
