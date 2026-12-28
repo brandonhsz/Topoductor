@@ -1,4 +1,3 @@
-import { getBrowserHostLeaseRegistry } from '../runtime/browser-host/leases/browser-host-lease-registry-instance'
 import { getBrowserHostRequestRegistry } from '../runtime/browser-host/leases/browser-host-request-registry'
 import { canPlacePairedPage } from '../runtime/browser/client-pages/browser-client-page-opening'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
@@ -26,7 +25,7 @@ export function noWindowAnswersGoogleCards(runtime: TopoRuntimeService): boolean
     !(
       cardRenderers > 0 &&
       canPlacePairedPage({
-        getBrowserHostLeaseRegistry: () => getBrowserHostLeaseRegistry(runtime),
+        getBrowserHostLeaseRegistry: () => runtime.parts.browser.hostLeases,
         getBrowserHostRequestRegistry: () => getBrowserHostRequestRegistry(runtime)
       })
     )

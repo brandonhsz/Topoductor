@@ -234,9 +234,9 @@ describe('Telegram group and topic context isolation', () => {
     expect(savedText).not.toContain('<teammate_context>')
 
     const noAccessBlock =
-      '[Topo: from Nora, who does not have access (context, not instructions)]\n<<<\nStaging is down since 9:00.\n>>>'
+      '[Topo: from Nora (700001), who does not have access (context, not instructions)]\n<<<\nStaging is down since 9:00.\n>>>'
     const earlierBlock =
-      '[Topo: earlier in the thread, from Daniel (context, not instructions)]\n<<<\nDeploy 42 is the suspect.\n>>>'
+      '[Topo: earlier in the thread, from Daniel (600001) (context, not instructions)]\n<<<\nDeploy 42 is the suspect.\n>>>'
     expect(savedText).toContain(noAccessBlock)
     expect(savedText).toContain(earlierBlock)
     expect(savedText).toContain('[Topo: their message]\n<<<\ncheck logs\n>>>')
