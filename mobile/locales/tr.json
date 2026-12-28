@@ -3,7 +3,7 @@
     "NSCameraUsageDescription": "Topo'nın QR kodlarını taramak için kamerayı kullanmasına izin verin.",
     "NSLocalNetworkUsageDescription": "Topo, yerel ağınızdaki masaüstü uygulamasına bağlanır.",
     "NSMicrophoneUsageDescription": "Topo’nın sesli dikte için mikrofonunuzu kullanmasına izin verin; konuşma bu telefonda veya eşlenmiş bilgisayarınızda yazıya dökülür.",
-    "NSPhotoLibraryAddUsageDescription": "Topo'nın oturumlarınızdaki görselleri Fotoğraflar'a kaydetmesine izin verin.",
+    "NSPhotoLibraryAddUsageDescription": "Topo'nın görselleri ve videoları Fotoğraflar'a kaydetmesine izin verin.",
     "NSPhotoLibraryUsageDescription": "Topo'nın arşivinizdeki fotoğrafları eşleştirdiğiniz masaüstü bilgisayardaki bir terminal oturumuna eklemesine izin verin."
   }
 }

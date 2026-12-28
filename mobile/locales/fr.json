@@ -3,7 +3,7 @@
     "NSCameraUsageDescription": "Autorisez Topo à utiliser l'appareil photo pour scanner des QR codes.",
     "NSLocalNetworkUsageDescription": "Topo se connecte à l'application sur votre ordinateur via votre LAN.",
     "NSMicrophoneUsageDescription": "Autorisez Topo à utiliser votre micro pour la dictée vocale, transcrite sur ce téléphone ou sur votre ordinateur associé.",
-    "NSPhotoLibraryAddUsageDescription": "Autorisez Topo à enregistrer des images de vos sessions dans Photos.",
+    "NSPhotoLibraryAddUsageDescription": "Autorisez Topo à enregistrer des images et des vidéos dans Photos.",
     "NSPhotoLibraryUsageDescription": "Autorisez Topo à joindre des photos de votre photothèque à une session de terminal sur votre ordinateur appairé."
   }
 }

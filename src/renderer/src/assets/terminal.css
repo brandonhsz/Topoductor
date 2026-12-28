@@ -104,7 +104,7 @@
 /* Each tab group is one square card; split terminal panes inside it share that card and divide
    with the divider lines above. A zoomed terminal pane fills the root edge to edge instead. */
 .terminal-pane-root {
-  background: var(--orca-pane-surface);
+  background: var(--topo-pane-surface);
 }
 
 /* Split panes paint their own surface so one pane (a native chat) can clear it while its neighbors keep theirs;
@@ -114,7 +114,7 @@
 }
 
 .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed]) .pane {
-  background: var(--orca-pane-surface);
+  background: var(--topo-pane-surface);
 }
 
 .pane-card-slot {
@@ -198,7 +198,7 @@
 :root:is([data-theme-background], [data-window-material])
   [data-flush-edges]
   .terminal-pane-root.has-multiple-panes:not([data-pane-zoomed], [data-terminal-chat-pane]) {
-  border-top-color: var(--orca-pane-surface);
+  border-top-color: var(--topo-pane-surface);
 }
 
 /* Activity is a full app page: its portaled terminal sits flush, not in a pane card. */
@@ -624,6 +624,11 @@
 
 .pane-title-bar[data-chromeless] :is(.pane-title-actions, .pane-title-recent-images) {
   pointer-events: auto;
+}
+
+/* Keep the transcript scrollbar outside the actions' hit area even when the thumb is hidden. */
+.pane-title-bar[data-chromeless] .pane-title-actions:has(> [data-chat-settings]) {
+  margin-right: 12px;
 }
 
 .pane-title-bar[data-chromeless] .pane-title-split-trigger,

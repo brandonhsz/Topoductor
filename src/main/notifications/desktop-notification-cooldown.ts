@@ -1,6 +1,9 @@
 import type { NotificationDispatchRequest } from '../../shared/notifications/notification-settings-types'
 import { isAgentNeedsInputAlert } from '../../shared/notifications/mobile-push-alert'
-import { reserveNotificationCooldown } from '../../shared/notifications/notification-burst-cooldown'
+import {
+  notificationSlotKey,
+  reserveNotificationCooldown
+} from '#shared/notifications/notification-burst-cooldown'
 
 /** Unkeyed worktree events collapse across sources, but a pane waiting for input yields only to its own alerts. */
 export function createDesktopNotificationCooldown(
@@ -14,7 +17,7 @@ export function createDesktopNotificationCooldown(
     if (request.attentionKey || !request.paneKey) {
       return reserveNotificationCooldown(recent, workspaceKey, at)
     }
-    const paneKey = JSON.stringify([workspaceKey, request.paneKey])
+    const paneKey = notificationSlotKey(workspaceKey, request.paneKey)
     const needsInput = isAgentNeedsInputAlert(request.source, request.agentState)
     if (!reserveNotificationCooldown(recent, needsInput ? paneKey : workspaceKey, at)) {
       return false

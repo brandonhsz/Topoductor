@@ -43,7 +43,7 @@ export function applyActivePaneStyles(
 
 export function applyRootBackground(root: HTMLElement, styleOptions: PaneStyleOptions): void {
   if (styleOptions.splitBackground) {
-    root.style.setProperty('--orca-pane-surface', styleOptions.splitBackground)
+    root.style.setProperty('--topo-pane-surface', styleOptions.splitBackground)
   }
   if (styleOptions.paddingX !== undefined) {
     root.style.setProperty('--pane-padding-x', `${styleOptions.paddingX}px`)

@@ -114,10 +114,13 @@ export const BROWSER_EXTENSION_API_SURFACE: BrowserExtensionSurface = {
   },
   tabs: {
     methods: {
-      // Electron answers url/title (with its permission checks); Topo adds window and activation.
+      // Electron provides native metadata and audio/mute/autoDiscardable filters; Topo handles
+      // url/title (covering optional grants, activeTab and redaction), window and activation.
       query: {
         native: {
           omitKeys: [
+            'url',
+            'title',
             'active',
             'highlighted',
             'currentWindow',
