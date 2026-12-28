@@ -1,5 +1,5 @@
 import type { BaseWindow, Point, Size, WebContents, WebContentsView } from 'electron'
-import type { SystemDictationOverlayState } from '../../../shared/speech/dictation/system-dictation-types'
+import type { SystemDictationOverlayState } from '#shared/speech/dictation/system-dictation-types'
 import { FloatingPanelPlacement, type FloatingPanelAnchorStore } from '../floating-panel-placement'
 import { createFloatingPanelWindow, loadFloatingPanelPage } from '../floating-panel-window'
 

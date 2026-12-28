@@ -1,4 +1,4 @@
-import { accentedLetterKeyToken, parseKeybinding } from '../../shared/keybindings/parser'
+import { accentedLetterKeyToken, parseKeybinding } from './parser'
 
 const ELECTRON_KEY_TOKENS: Record<string, string> = {
   BracketLeft: '[',

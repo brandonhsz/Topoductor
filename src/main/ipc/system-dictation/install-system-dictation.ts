@@ -1,11 +1,11 @@
 import { app } from 'electron'
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import type { KeybindingOverrides } from '../../../shared/keybindings/types'
-import { getEffectiveKeybindingsForAction } from '../../../shared/keybindings/effective'
-import { dictationShortcutMode } from '../../../shared/speech/dictation/dictation-shortcut-mode'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import type { KeybindingOverrides } from '#shared/keybindings/types'
+import { getEffectiveKeybindingsForAction } from '#shared/keybindings/effective'
+import { dictationShortcutMode } from '#shared/speech/dictation/dictation-shortcut-mode'
 import type { NativeSettingsProjection } from '../../core-desktop/native-settings-projection'
-import { registerLazyIpcHandleGroup } from '../../ipc/lazy-ipc-handle-group'
+import { registerLazyIpcHandleGroup } from '../lazy-ipc-handle-group'
 import { onKeybindingsBroadcast } from '../../keybindings/keybindings-broadcast'
 import { quitAttemptCoordinator } from '../../window/quit-attempt-coordinator'
 import { sendToAllFullWindows } from '../../window/app-window-routing'
@@ -29,10 +29,10 @@ export function installSystemDictation(
       { SystemDictation },
       { SystemDictationShortcut }
     ] = await Promise.all([
-      import('./controller-shortcut'),
-      import('./dictation-history'),
-      import('./system-dictation'),
-      import('./system-dictation-shortcut')
+      import('../../speech/system-dictation/controller-shortcut'),
+      import('../../speech/system-dictation/dictation-history'),
+      import('../../speech/system-dictation/system-dictation'),
+      import('../../speech/system-dictation/system-dictation-shortcut')
     ])
     const history = new DictationHistory()
     const dictation = new SystemDictation({

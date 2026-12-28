@@ -1,6 +1,6 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SystemDictationRefusal } from '../../../../shared/speech/dictation/system-dictation-types'
+import type { SystemDictationRefusal } from '#shared/speech/dictation/system-dictation-types'
 import { createDictationTranscriptDelivery } from './dictation-transcript-delivery'
 
 const target = { kind: 'system' } as const

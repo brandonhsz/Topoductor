@@ -1,5 +1,5 @@
 import { clipboard, Menu, type BaseWindow } from 'electron'
-import type { SystemDictationMenuRequest } from '../../../shared/speech/dictation/system-dictation-types'
+import type { SystemDictationMenuRequest } from '#shared/speech/dictation/system-dictation-types'
 import { translateMain } from '../../i18n/main-i18n'
 import { safelyRevealWindow } from '../../window/activation/focus-existing-window'
 import { mainWindowWebContents, windowOfSender } from '../../window/app-window-registry'

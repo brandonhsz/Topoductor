@@ -1,16 +1,24 @@
 import { EventEmitter } from 'node:events'
 import type { WebContents } from 'electron'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import type { SystemDictationOverlayState } from '../../../shared/speech/dictation/system-dictation-types'
-import type { DictationShortcutMode } from '../../../shared/speech/dictation/dictation-shortcut-mode'
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from 'vitest'
+import type { SystemDictationOverlayState } from '#shared/speech/dictation/system-dictation-types'
+import type { DictationShortcutMode } from '#shared/speech/dictation/dictation-shortcut-mode'
 import { SystemDictation } from './system-dictation'
 
-const fakes = vi.hoisted(() => ({
-  topo: null as unknown,
-  sent: [] as unknown[][],
-  shown: null as SystemDictationOverlayState | null,
+type Fakes = {
+  topo: unknown
+  sent: unknown[][]
+  shown: SystemDictationOverlayState | null
+  visible: boolean
+  shortcutDown: boolean | null
+  openTypist: Mock
+}
+const fakes = vi.hoisted<Fakes>(() => ({
+  topo: null,
+  sent: [],
+  shown: null,
   visible: false,
-  shortcutDown: false as boolean | null,
+  shortcutDown: false,
   openTypist: vi.fn()
 }))
 
@@ -18,7 +26,7 @@ vi.mock('electron', () => ({
   globalShortcut: { register: () => true, unregister: () => undefined },
   Notification: { isSupported: () => false }
 }))
-vi.mock('../../../shared/app-lifecycle/launch/linux-wayland-session', () => ({
+vi.mock('#shared/app-lifecycle/launch/linux-wayland-session', () => ({
   isLinuxWaylandSession: () => false
 }))
 vi.mock('../../i18n/main-i18n', () => ({ translateMain: (_key: string, text: string) => text }))

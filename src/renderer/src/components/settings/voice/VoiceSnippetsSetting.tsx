@@ -1,11 +1,11 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
+import type { VoiceSettings } from '#shared/speech/speech-types'
 import {
   MAX_DICTATION_SNIPPET_TEXT_LENGTH,
   MAX_DICTATION_SNIPPET_TRIGGER_LENGTH,
   MAX_DICTATION_SNIPPETS
-} from '../../../../../shared/speech/dictation/dictation-snippets'
+} from '#shared/speech/dictation/dictation-snippets'
 import { useTranslate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'

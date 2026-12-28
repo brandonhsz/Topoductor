@@ -2,11 +2,11 @@ import type { ChildProcess } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { z } from 'zod'
 import { spawnProcess } from '@topo/process-host'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   isControllerButton,
   type ControllerButton
-} from '../../../shared/speech/dictation/controller-buttons'
+} from '#shared/speech/dictation/controller-buttons'
 import {
   findDesktopAgentBinary,
   type DesktopAgentSpawner

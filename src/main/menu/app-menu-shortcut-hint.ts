@@ -1,5 +1,5 @@
 import { formatKeybindingList } from '../../shared/keybindings/formatting'
-import { toElectronAccelerator } from '../keybindings/electron-accelerator'
+import { toElectronAccelerator } from '#shared/keybindings/electron-accelerator'
 
 type ShortcutHintMenuItemFields = Pick<
   Electron.MenuItemConstructorOptions,

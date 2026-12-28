@@ -2,12 +2,12 @@ import type { ChildProcess } from 'node:child_process'
 import { createInterface } from 'node:readline'
 import { z } from 'zod'
 import { spawnProcess } from '@topo/process-host'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   SYSTEM_DICTATION_REFUSALS,
   type SystemDictationApp,
   type SystemDictationRefusal
-} from '../../../shared/speech/dictation/system-dictation-types'
+} from '#shared/speech/dictation/system-dictation-types'
 import {
   findDesktopAgentBinary,
   type DesktopAgentSpawner

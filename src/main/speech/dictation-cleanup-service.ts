@@ -6,23 +6,23 @@ import {
   DICTATION_CLEANUP_TIMEOUT_MS,
   isDictationCleanupOn,
   type DictationCleanupResult
-} from '../../shared/speech/dictation/dictation-cleanup'
+} from '#shared/speech/dictation/dictation-cleanup'
 import {
   dictationTermsFor,
   type DictationTerm
-} from '../../shared/speech/dictation/dictation-dictionary'
-import { isDictationTone, type DictationTone } from '../../shared/speech/dictation/dictation-tone'
-import type { UiLanguage } from '../../shared/i18n/ui-language'
-import type { DictationContext, VoiceSettings } from '../../shared/speech/speech-types'
-import { getCommitMessageModel } from '../../shared/source-control/ai/generation/commit-message-agent-spec'
+} from '#shared/speech/dictation/dictation-dictionary'
+import { isDictationTone, type DictationTone } from '#shared/speech/dictation/dictation-tone'
+import type { UiLanguage } from '#shared/i18n/ui-language'
+import type { DictationContext, VoiceSettings } from '#shared/speech/speech-types'
+import { getCommitMessageModel } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   prepareLocalCommitMessageAgentEnv,
   type CommitMessageAgentEnvironmentResolvers
 } from '../text-generation/execution/commit-message-agent-environment'
 import { resolveCommitMessageSettings as resolveTextGenerationParams } from '../text-generation/commit-message-text-generation'
 import { generateDictationCleanup } from '../text-generation/requests/dictation-cleanup-generation-request'
-import { textGenerationFailureCodeFields } from '../../shared/text-generation/text-generation-failure-copy'
-import { errorMessage } from '../../shared/errors/error-message'
+import { textGenerationFailureCodeFields } from '#shared/text-generation/text-generation-failure-copy'
+import { errorMessage } from '#shared/errors/error-message'
 import { isCloudVoiceBlockedByTeam } from './voice-team-policy'
 import { cancelLocalGeneration } from '../text-generation/execution/source-control-generation-lanes'
 import { dictationConverterFor } from './dictation-traditional-chinese'

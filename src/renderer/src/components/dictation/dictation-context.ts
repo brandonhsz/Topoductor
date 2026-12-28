@@ -1,8 +1,8 @@
 import { useAppStore } from '@/store'
 import { selectRepoByIdForActiveWorkspace } from '@/store/repos/active-workspace-repository'
 import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
-import { dictationToneFor } from '../../../../shared/speech/dictation/dictation-tone'
-import type { SystemDictationApp } from '../../../../shared/speech/dictation/system-dictation-types'
+import { dictationToneFor } from '#shared/speech/dictation/dictation-tone'
+import type { SystemDictationApp } from '#shared/speech/dictation/system-dictation-types'
 import type { DictationContext } from '../../../../shared/speech/speech-types'
 
 /** A dictation into another app, which some platforms don't name. */

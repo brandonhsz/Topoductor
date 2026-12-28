@@ -2,7 +2,7 @@ import { contextBridge, ipcRenderer, type IpcRendererEvent } from 'electron'
 import type {
   SystemDictationOverlayHost,
   SystemDictationOverlayState
-} from '../shared/speech/dictation/system-dictation-types'
+} from '#shared/speech/dictation/system-dictation-types'
 
 const dictationOverlayHost: SystemDictationOverlayHost = {
   getState: () => ipcRenderer.invoke('dictationOverlay:getState'),

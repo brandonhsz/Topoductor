@@ -7,7 +7,7 @@ import type {
   SystemDictationApp,
   SystemDictationMenuRequest,
   SystemDictationRefusal
-} from '../../../../../shared/speech/dictation/system-dictation-types'
+} from '#shared/speech/dictation/system-dictation-types'
 import type { SystemDictationStart } from '../dictation-context'
 import { openVoiceSettings } from '../dictation-toasts'
 import { playDictationChime } from './dictation-chime'

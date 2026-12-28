@@ -5,7 +5,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import {
   controllerButtonLabel,
   type ControllerButton
-} from '../../../../../shared/speech/dictation/controller-buttons'
+} from '#shared/speech/dictation/controller-buttons'
 import { Button } from '../../ui/button'
 import { SettingsRow } from '../form-controls/SettingsFormControls'
 

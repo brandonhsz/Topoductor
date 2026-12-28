@@ -1,7 +1,7 @@
 import { globalShortcut } from 'electron'
-import { parseKeybinding } from '../../../shared/keybindings/parser'
-import type { SystemDictationShortcutStatus } from '../../../shared/speech/dictation/system-dictation-types'
-import { toElectronAccelerator } from '../../keybindings/electron-accelerator'
+import { parseKeybinding } from '#shared/keybindings/parser'
+import type { SystemDictationShortcutStatus } from '#shared/speech/dictation/system-dictation-types'
+import { toElectronAccelerator } from '#shared/keybindings/electron-accelerator'
 
 /** The one chord that starts dictation while another app has focus. */
 export class SystemDictationShortcut {

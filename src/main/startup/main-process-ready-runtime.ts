@@ -43,7 +43,7 @@ import { installedBundleRestart, isQuittingOrUpdating } from './quit/installed-b
 import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-host-ports'
 import type { Store } from '../persistence/loading-store/store'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
-import { installSystemDictation } from '../speech/system-dictation/install-system-dictation'
+import { installSystemDictation } from '../ipc/system-dictation/install-system-dictation'
 import { windowHearsPty } from '../runtime/client/events/window-relay-guard'
 import { getWslHostService } from '../wsl/host-lifecycle/wsl-host-service-instance'
 

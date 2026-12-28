@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
+import type { VoiceSettings } from '#shared/speech/speech-types'
 import {
   DICTATION_TONES,
   MAX_DICTATION_TONE_APP_LENGTH,
   MAX_DICTATION_TONE_RULES,
   type DictationTone
-} from '../../../../../shared/speech/dictation/dictation-tone'
+} from '#shared/speech/dictation/dictation-tone'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'

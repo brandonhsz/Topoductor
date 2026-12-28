@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button'
 import type {
   SystemDictationOverlayHost,
   SystemDictationOverlayState
-} from '../../../../../shared/speech/dictation/system-dictation-types'
+} from '#shared/speech/dictation/system-dictation-types'
 import { DictationGrapes } from '../DictationGrapes'
 import { useDictationPillDrag } from './use-dictation-pill-drag'
 

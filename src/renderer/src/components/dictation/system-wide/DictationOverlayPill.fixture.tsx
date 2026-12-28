@@ -1,5 +1,5 @@
 import { defineFixture } from '../../../component-fixtures/component-fixture'
-import type { SystemDictationOverlayState } from '../../../../../shared/speech/dictation/system-dictation-types'
+import type { SystemDictationOverlayState } from '#shared/speech/dictation/system-dictation-types'
 import { DictationOverlayPill } from './DictationOverlayRoot'
 
 const shot = (change: Partial<SystemDictationOverlayState>) =>

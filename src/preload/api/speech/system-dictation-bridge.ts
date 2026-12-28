@@ -1,5 +1,5 @@
 import { ipcRenderer } from 'electron'
-import type { ControllerButton } from '../../../shared/speech/dictation/controller-buttons'
+import type { ControllerButton } from '#shared/speech/dictation/controller-buttons'
 import type {
   SystemDictationAction,
   SystemDictationApp,
@@ -9,7 +9,7 @@ import type {
   SystemDictationRefusal,
   SystemDictationShortcutStatus,
   SystemDictationTypeResult
-} from '../../../shared/speech/dictation/system-dictation-types'
+} from '#shared/speech/dictation/system-dictation-types'
 import { subscribeToIpc } from '../subscribe-to-ipc'
 
 /** Dictation into whichever app has focus; only the main window is asked to run it. */

@@ -1,14 +1,14 @@
 import { setTimeout as delay } from 'node:timers/promises'
 import { globalShortcut, Notification, type WebContents } from 'electron'
-import { isLinuxWaylandSession } from '../../../shared/app-lifecycle/launch/linux-wayland-session'
+import { isLinuxWaylandSession } from '#shared/app-lifecycle/launch/linux-wayland-session'
 import type {
   SystemDictationApp,
   SystemDictationOverlayState,
   SystemDictationPillAction,
   SystemDictationProgress,
   SystemDictationTypeResult
-} from '../../../shared/speech/dictation/system-dictation-types'
-import type { DictationShortcutMode } from '../../../shared/speech/dictation/dictation-shortcut-mode'
+} from '#shared/speech/dictation/system-dictation-types'
+import type { DictationShortcutMode } from '#shared/speech/dictation/dictation-shortcut-mode'
 import { translateMain } from '../../i18n/main-i18n'
 import { mainWindowWebContents } from '../../window/app-window-registry'
 import { sendToSenderWindow } from '../../window/app-window-routing'
