@@ -4909,9 +4909,7 @@
       },
       "emulator": {
         "androidSdkNotFound": "找不到 Android SDK。請安裝 Android Studio 並設定 ANDROID_HOME。",
-        "xcodeSimulatorToolsUnavailable": "無法使用 Xcode Simulator 工具。請安裝完整版 Xcode，開啟一次，然後使用 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 選取它。",
-        "targetUnavailable": "此執行主機無法使用工作區連接埠。",
-        "managementUnsupported": "目前連線的執行環境尚不支援管理工作區的連接埠。"
+        "xcodeSimulatorToolsUnavailable": "無法使用 Xcode Simulator 工具。請安裝完整版 Xcode，開啟一次，然後使用 `sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer` 選取它。"
       }
     },
     "hooks": {
@@ -7707,11 +7705,6 @@
             "resetMinuteSuffix": "分",
             "resetHourSuffix": "時",
             "resetDaySuffix": "天",
-            "claudeRetryResetTooltip": "重設未完成，重試不會再用掉一次重設。",
-            "claudeUseMultiKindTooltip_one": "使用 {{count}} 次重設中的 1 次",
-            "claudeUseMultiKindTooltip_other": "使用 {{count}} 次重設中的 1 次",
-            "claudeLimitResetsAvailable_one": "可重設 {{count}} 次",
-            "claudeLimitResetsAvailable_other": "可重設 {{count}} 次",
             "a95969101f_one": "額度：{{value0}}",
             "a95969101f_other": "額度：{{value0}}",
             "codexSignInSuccessOnRuntime": "已在 {{runtime}} 上登入 Codex",

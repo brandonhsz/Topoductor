@@ -9,7 +9,6 @@ import { REPO_SEARCH_REFS_MAX_LIMIT } from '../git/refs/repo-search-limits'
 import { parseJiraIssueUrl } from '../jira/jira-issue-url'
 import { buildJiraTextMatchJql } from '../jira/jira-search-input-jql'
 import type { GitHubIssueOrPRLink } from '../github/repositories/links'
-import type { TaskProvider } from '../work-items/task-providers'
 import {
   buildSmartWorkspaceUrlSourceRows,
   type SmartWorkspaceGitLabUrlIntent
@@ -24,7 +23,7 @@ export {
 } from './smart-workspace-source-result-hold'
 
 /** Every task connector is a mode, so a new provider cannot ship without its composer tab. */
-export type SmartNameMode = 'smart' | 'branches' | 'text' | TaskProvider
+export type SmartNameMode = 'smart' | 'github' | 'gitlab' | 'branches' | 'linear' | 'jira' | 'text'
 
 export type SmartWorkspaceSourceRow =
   | { kind: 'use-name'; value: string; name: string }
