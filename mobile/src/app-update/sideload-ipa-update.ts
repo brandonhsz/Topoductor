@@ -13,6 +13,8 @@ const DOWNLOADS_ORIGIN = 'https://topo-release-downloads.topoductor.workers.dev'
 const NOTIFIED_BUILD_KEY = 'topo:sideloadIpaNotifiedBuild'
 const CHECK_INTERVAL_MS = 60 * 60 * 1000
 const IPA_URL_DATA_KEY = 'topoSideloadIpaUrl'
+// Same offset the IPA workflow adds to its run number; keeps builds above the old repository's runs.
+const SIDELOAD_BUILD_NUMBER_OFFSET = 100
 
 const RELEASE_VERSION = /^\d+\.\d+\.\d+$/
 const LatestRunsSchema = z.object({
@@ -29,7 +31,7 @@ const AppJsonSchema = z.object({ expo: z.object({ version: z.string().regex(RELE
 export type SideloadIpaBuild = { buildNumber: number; url: string }
 type FetchJson = (url: string) => Promise<unknown>
 
-/** The IPA workflow stamps its run number as the iOS build number; other builds have none to compare. */
+/** The IPA workflow stamps its offset run number as the iOS build number; other builds have none to compare. */
 export function sideloadBuildNumber(buildNumber: unknown): number | null {
   const value = typeof buildNumber === 'string' ? Number(buildNumber) : Number.NaN
   return Number.isSafeInteger(value) && value > 0 ? value : null
@@ -58,7 +60,7 @@ export async function fetchLatestSideloadIpa(
     fetchJson(`${source}/mobile/app.json`)
   ])
   return {
-    buildNumber: run.run_number,
+    buildNumber: run.run_number + SIDELOAD_BUILD_NUMBER_OFFSET,
     url: sideloadIpaUrl(
       DesktopPackageSchema.parse(desktop).version,
       AppJsonSchema.parse(app).expo.version,

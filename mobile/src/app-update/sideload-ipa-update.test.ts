@@ -29,7 +29,7 @@ describe('fetchLatestSideloadIpa', () => {
   it('derives the download link the workflow uploaded', async () => {
     const fetchJson = fakeGithub([{ run_number: 5, head_sha: SHA }])
     await expect(fetchLatestSideloadIpa(fetchJson)).resolves.toEqual({
-      buildNumber: 5,
+      buildNumber: 105,
       url: IPA_URL
     })
     expect(fetchJson).toHaveBeenCalledWith(
