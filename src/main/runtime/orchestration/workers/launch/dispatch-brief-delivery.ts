@@ -13,7 +13,7 @@ import { isEquivalentPaneKey } from '../../db/pane-key-match'
 import { OrchestrationError } from '../../orchestration-error'
 import {
   resolveDispatchCliTarget,
-  type OrchestrationCliCommand,
+  type TopoCliName,
   type OrchestrationCliTarget
 } from './orchestration-cli-command'
 import {
@@ -34,7 +34,7 @@ export function shouldUseWindowsDispatchBriefPointer(args: {
 export function resolveBriefPointerCliCommand(
   cliTarget: Pick<OrchestrationCliTarget, 'cliCommand'>,
   devMode: boolean | undefined
-): OrchestrationCliCommand {
+): TopoCliName {
   return devMode ? 'topo-dev' : cliTarget.cliCommand
 }
 

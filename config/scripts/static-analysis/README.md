@@ -34,6 +34,10 @@ Locally, `react-compiler-compat` caches per-file results in the clone's Git dire
 `TOPO_REACT_COMPILER_RATCHET_CACHE=0` to turn it off. `lint:ast-grep-gates` does the same under
 `topo-cache/ast-grep-v1/`; `TOPO_AST_GREP_CACHE=0` turns that off.
 
+`older-host-reply` reuses a pass in the same checkout when the compiler still sees the same
+files, contents and resolution results for both versions. Set `TOPO_OLDER_HOST_REPLY_CACHE=0` to
+force a fresh comparison. CI always runs the comparison.
+
 When they run several ratchets, `run-ratchets.mjs` and `check:changed` read the tree once into a temporary
 file. Read sources through `readTrackedSources*` in `ratchet-baseline.mjs` to use it; the file is deleted when
 the run ends.

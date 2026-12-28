@@ -1,5 +1,5 @@
 import type { WorkerSelection } from '../../../../../shared/orchestration/workers/worker-settings'
-import type { OrchestrationCliCommand } from './orchestration-cli-command'
+import { agentTopoCli, type TopoCliName } from './orchestration-cli-command'
 import {
   AGENT_MAIL_ANSWER_RULE,
   AGENT_MAIL_QUOTING_RULE
@@ -22,7 +22,9 @@ export type PreambleParams = {
   workerHandle: string
   devMode?: boolean
   // Packaged Linux desktops and WSL use topo-ide; other hosts retain their existing launcher.
-  cliCommand?: OrchestrationCliCommand
+  cliCommand?: TopoCliName
+  cliPath?: string
+  agent?: string
   // Codex's Windows sandbox account cannot read Topo's install there (#49301).
   runsOnNativeWindows?: boolean
   // Antigravity's terminal sandbox blocks Topo runtime metadata/socket access (#55341).
@@ -127,7 +129,12 @@ function checkLines({
 // Place behavior rules beside CLI examples, where agent readers use them.
 export function buildDispatchPreamble(params: PreambleParams): string {
   // Dev agents must reach the dev socket through topo-dev.
-  const cli = params.devMode ? 'topo-dev' : (params.cliCommand ?? 'topo')
+  const { cliCommand = 'topo' } = params
+  // `cliPath` is `cliCommand`'s launcher, so a packaged app's path must not stand in for topo-dev.
+  const cli =
+    params.devMode && cliCommand !== 'topo-dev'
+      ? 'topo-dev'
+      : agentTopoCli({ ...params, cliCommand })
   const chat = isSessionHandle(params.workerHandle)
   const surface = chat ? 'chat' : 'terminal'
   const postDoneInstructions = buildPostWorkerDoneInstructions({

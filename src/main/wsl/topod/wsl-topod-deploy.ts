@@ -56,8 +56,10 @@ import {
   chooseWslTopodRuntime,
   deployWslTopodRuntime,
   leaveUnansweredWslBunServer,
+  noteUnansweredWslServer,
   wakeWslBunServer
 } from './wsl-topod-runtime-choice'
+import { TopodActiveReadinessError } from '../../managed-server/activation/topod-active-readiness'
 import { withLeftoversSetAside } from './wsl-topod-set-aside-leftovers'
 import { withOwnBuildLaunchEnv } from './wsl-topod-own-build-launch-env'
 import { WSL_NODE_RUNTIME_DOWNLOAD_BUDGET } from '../execution/wsl-node-runtime-download-budget'
@@ -78,6 +80,12 @@ export async function deployAndLaunchWslTopod(
   const conn = options.createTransport?.(target) ?? createWslTopodHostTransport({ target })
   try {
     return await launchOverTransport(name, target, withLeftoversSetAside(conn, options), options)
+  } catch (error) {
+    // Its process runs but published no usable readiness: the next connect checks whether it hangs.
+    if (error instanceof TopodActiveReadinessError && error.verdict === 'rejected') {
+      noteUnansweredWslServer(name)
+    }
+    throw error
   } finally {
     conn.dispose?.()
   }

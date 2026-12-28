@@ -68,7 +68,7 @@ export class AutomationService {
   private restartCatchUp: RestartCatchUp | null = null
   private readonly chatDispatcher: Launch.AutomationLauncher | null
   private readonly automationLanes = new Map<string, Promise<void>>()
-  private readonly precheckingRuns = new Map<string, string>()
+  private readonly precheckingRuns = new Map<string, { runId: string; abort: AbortController }>()
   private readonly precheckRemovals = new Map<string, Promise<void>>()
   /** Shares this service's lanes and tick; `drain` closes unused completed run terminals. */
   readonly runTerminalRetention: RunTerminalRetention | null
@@ -303,10 +303,19 @@ export class AutomationService {
     automationId: string,
     operation: (precheckingRunId?: string) => Promise<T>
   ): Promise<T> {
-    const runId = this.precheckingRuns.get(automationId)
-    return runId
-      ? runKeyedSerializedOperation(this.precheckRemovals, automationId, () => operation(runId))
-      : this.runInAutomationLane(automationId, operation)
+    const prechecking = this.precheckingRuns.get(automationId)
+    if (!prechecking) {
+      return this.runInAutomationLane(automationId, operation)
+    }
+    return runKeyedSerializedOperation(this.precheckRemovals, automationId, async () => {
+      try {
+        return await operation(prechecking.runId)
+      } finally {
+        if (!this.store.listAutomations().some((entry) => entry.id === automationId)) {
+          prechecking.abort.abort(new Error('The automation was removed during its precheck.'))
+        }
+      }
+    })
   }
 
   private requestDispatch(
@@ -331,13 +340,14 @@ export class AutomationService {
           ...(this.onRunRefused ? { onRunRefused: this.onRunRefused } : {}),
           onLaunchTimedOut: () => this.onRunNotLaunched?.(automation),
           runPrecheck: (signal) => {
-            this.precheckingRuns.set(automation.id, run.id)
+            const abort = new AbortController()
+            this.precheckingRuns.set(automation.id, { runId: run.id, abort })
             return runAutomationRequestPrecheck(
               this.store,
               automation.id,
               run.id,
               this.resolveTarget,
-              signal,
+              AbortSignal.any([signal, abort.signal]),
               this.botPrecheckHomeOf
             )
           },
