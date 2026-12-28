@@ -40,7 +40,7 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
         getOrchestrationFleetAgentStatusSnapshot: (...args) =>
           runtime.getOrchestrationFleetAgentStatusSnapshot(...args),
         ensureStructuredAgentSessionHost: async () => undefined,
-        checkTerminalAgentPresence: (...args) => runtime.checkTerminalAgentPresence(...args),
+        parts: { agents: runtime.parts.agents },
         getAgentStatusSnapshotFn: runtime.getAgentStatusSnapshotFn,
         resolveOrchestrationWorkerServer: (selector) =>
           runtime.resolveOrchestrationWorkerServer(selector),

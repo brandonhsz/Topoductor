@@ -94,7 +94,7 @@ export const LINKED_THREAD_METHODS = [
     params: LinkedThreadTerminalChatParams,
     handler: async (params, { runtime }) => {
       const terminal = await runtime.parts.queries.showTerminal(params.terminalHandle)
-      const rows = runtime
+      const rows = runtime.parts.agents
         .getAgentStatusRowsForPane(makePaneKey(terminal.tabId, terminal.leafId))
         .filter((row) => row.providerSession && row.agentType)
         .sort((a, b) => b.receivedAt - a.receivedAt)

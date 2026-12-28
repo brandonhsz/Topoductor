@@ -1,6 +1,7 @@
 import type { WebSocket } from 'ws'
 import { routeOwnerDeviceViewRequest } from '../../../bots/team-share/teammate-peer-view-request'
 import type { TopoRuntimeService } from '../../topo-runtime'
+import type { RuntimeWorkspacesPart } from '../../workspaces/runtime-workspaces-part'
 import type { RpcRequest } from '../core'
 import type { RpcDispatcher } from '../dispatcher'
 import type { AuthenticatedMobileSocket } from '../mobile/mobile-socket-wiring'
@@ -35,10 +36,8 @@ type WebSocketRequestsHost = {
   pairedDeviceContexts: Pick<PairedDeviceContexts, 'contextFor'>
   deviceApprovals: Pick<DeviceApprovals, 'admitCaller'>
   dispatcher: Pick<RpcDispatcher, 'ensureMethodLoaded'>
-  runtime: Pick<
-    TopoRuntimeService,
-    'bots' | 'getClientDefaultScopeHost' | 'ownsRecipeWorkspaceRemoval'
-  >
+  runtime: Pick<TopoRuntimeService, 'bots' | 'getClientDefaultScopeHost'>
+  workspaces: Pick<RuntimeWorkspacesPart, 'ownsRecipeWorkspaceRemoval'>
   buildError: BuildRpcError
 }
 
@@ -199,7 +198,7 @@ export class WebSocketRequests {
       const localRequest = relayPhoneRequest(
         {
           relay: this.host.serverRelay.relay,
-          runtime: this.host.runtime,
+          workspaces: this.host.workspaces,
           buildError: this.host.buildError
         },
         request,
