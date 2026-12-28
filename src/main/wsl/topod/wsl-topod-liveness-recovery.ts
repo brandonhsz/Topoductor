@@ -6,8 +6,8 @@ import {
   TopodManagedIdentityError,
   TopodManagedPairingRejectedError
 } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import { wslHostStatusDetailText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { wslHostStatusDetailText } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import { wslDistroHolderKey } from '../discovery/wsl-distro-holder-record'
 import type { WslTopodConnection } from './wsl-topod-connection-types'

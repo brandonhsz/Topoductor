@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
-import { TOPOD_MIGRATION_MANIFEST_VERSION } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
+import { TOPOD_MIGRATION_MANIFEST_VERSION } from '#shared/topod-migration/topod-migration-manifest-validation'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import { computeTopodMigrationManifestSha256 } from '../../../../topod/migration/topod-migration-manifest-digest'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import { eraseRpcMethods, isStreamingMethod, type RpcContext } from '../../core'

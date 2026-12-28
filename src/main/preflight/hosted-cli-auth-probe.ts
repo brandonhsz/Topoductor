@@ -1,5 +1,6 @@
 import { ghAuthStatusOutputIsSignedIn } from './gh-auth-status-output'
 import type { WslPreflightTarget } from './preflight-wsl-agent-detection'
+import { rethrowWslRefusal } from './preflight-wsl-stop-check'
 import { execCommandInWslOrThrow, execLocalPreflightCommandOrThrow } from './preflight-command-exec'
 import { quotePosixShell } from '../../shared/shell/launch/shell-argument-quoting'
 import {
@@ -89,6 +90,7 @@ export async function probeGhAuthentication(
     }
     return true
   } catch (error) {
+    rethrowWslRefusal(error)
     if (isTimeout(error)) {
       if (probe.wslTarget) {
         probe.onWslAuthTimeout?.()
@@ -162,6 +164,7 @@ export async function isGlabAuthenticated(probe: HostedCliAuthProbeTarget): Prom
     const output = `${stdout}\n${stderr}`
     return output.includes('Logged in') || !glabStatusReportsSignedOut(output)
   } catch (error) {
+    rethrowWslRefusal(error)
     if (isTimeout(error)) {
       if (probe.wslTarget) {
         probe.onWslAuthTimeout?.()

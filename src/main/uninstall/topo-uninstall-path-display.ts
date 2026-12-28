@@ -1,5 +1,5 @@
-import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
-import type { TopoUninstallPath } from '../../shared/uninstall/topo-uninstall-types'
+import { collapseHomePath } from '#shared/skills/bundled/bundled-skill-locations'
+import type { TopoUninstallPath } from '#shared/uninstall/topo-uninstall-types'
 
 const CODEX_ACCOUNT_HOME = /^codex-accounts[\\/][^\\/]+[\\/]home[\\/](.+)$/u
 

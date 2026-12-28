@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto'
 import {
   serializeTopodMigrationValue,
   type TopodMigrationManifest
-} from '../../../shared/topod-migration/topod-migration-manifest'
-import type { TopodMigrationSourceCutover } from '../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationSourceCutover } from '#shared/topod-migration/topod-migration-source-cutover'
 import {
   exportTopodMigrationManifest,
   type TopodMigrationExportedBlob

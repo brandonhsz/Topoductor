@@ -1,9 +1,9 @@
 import {
   TOPO_SCRUB_SAFE_LAUNCH_ENV,
   TOPO_SCRUB_SAFE_PANE_ENV
-} from '../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
-import { getAppEnvironment, hasAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { toLinuxPath } from '../../shared/file-access/wsl-paths'
+} from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { toLinuxPath } from '#shared/file-access/wsl-paths'
 import { prependTopoCliDirToChildPath } from '../cli/launchers/topo-cli-child-path'
 import { getManagedWslCliDir, getWslCliCommandName } from '../cli/wsl/wsl-managed-cli'
 import { WSL_MANAGED_CLI_PATH_RESTORE } from '../wsl/execution/wsl-managed-cli-path-restore'

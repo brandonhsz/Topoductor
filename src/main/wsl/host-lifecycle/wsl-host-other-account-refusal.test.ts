@@ -1,10 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
-import type { WslHostDeploymentRecord } from '../../../shared/remote-runtime/host-store/wsl-host-deployment-store'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { WslHostDeploymentRecord } from '#shared/remote-runtime/host-store/wsl-host-deployment-store'
 import { pinnedWslHostLinuxUser, pinWslHostLinuxUsers } from '../topod/wsl-topod-host-user'
 import { recoverWslTopod } from '../topod/wsl-topod-liveness-recovery'
 import { WslTopodReconnectBackoff } from '../topod/wsl-topod-reconnect-backoff'
-import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import { accountHoldingKey, connectAsPairedWslAccount } from './wsl-host-account-migration'
 const offer: PairingOffer = {

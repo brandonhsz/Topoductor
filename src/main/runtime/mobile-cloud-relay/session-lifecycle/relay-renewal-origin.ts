@@ -3,7 +3,7 @@ import { mainSessionFetch } from '../../../network/main-session-fetch'
 import { TopoCloudRequestError } from '../../../topo-profiles/cloud-auth/profile-cloud-client'
 import { RelayHttpError, type RelayAuthorization } from '../director/relay-http-client'
 import { authorizeRelay } from '../relay-host-key-authorization'
-import type { RelayHostCloseReason } from '../../../../shared/remote-runtime/relay/relay-host-close-reason'
+import type { RelayHostCloseReason } from '#shared/remote-runtime/relay/relay-host-close-reason'
 import { StaleRelayBrokerError } from './relay-session-broker-contract'
 import type { RelaySessionBrokerOptions } from './relay-session-broker-contract'
 

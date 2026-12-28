@@ -11,7 +11,7 @@ import '../attempt-outcome-projection'
 import {
   createTopoSessionId,
   type TopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import { bindWorkerTerminal, keepPaneOpen, paneAutoCloseState } from './worker-bound-terminals'
 import {
   closeStoppedWorkerTerminals,

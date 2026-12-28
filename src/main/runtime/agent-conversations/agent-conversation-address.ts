@@ -1,12 +1,12 @@
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../shared/agent-session/identity/topo-session-address-prefix'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 import {
   isTopoSessionId,
   parseTopoSessionAddress,
   type TopoSessionId
-} from '../../../shared/agent-session/identity/topo-session-address'
-import { isTerminalHandle } from '../../../shared/terminal/terminal-handle-prefix'
-import type { AgentSessionConversationView } from '../../../shared/agent-session/lifecycle/leases/agent-session-conversation-view'
-import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '../../../shared/agent-conversations/agent-conversation-contracts'
+} from '#shared/agent-session/identity/topo-session-address'
+import { isTerminalHandle } from '#shared/terminal/terminal-handle-prefix'
+import type { AgentSessionConversationView } from '#shared/agent-session/lifecycle/leases/agent-session-conversation-view'
+import { AGENT_CONVERSATION_REFUSAL_CODES as CODES } from '#shared/agent-conversations/agent-conversation-contracts'
 import { lookupTopoAgentSession } from '../orchestration/mailbox/routing/structured-session-mail-address'
 import {
   conversationRecordReader,

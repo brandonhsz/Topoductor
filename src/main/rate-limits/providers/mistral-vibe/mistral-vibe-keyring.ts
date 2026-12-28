@@ -1,6 +1,6 @@
 import { runProcess } from '@topo/process-host'
 import { secretServiceProcessEnvironment } from '../../../linux-secret-service/session-bus-environment'
-import { loadWindowsSecurityAsync } from '../../../../shared/secure-storage/windows-security-addon'
+import { loadWindowsSecurityAsync } from '#shared/secure-storage/windows-security-addon'
 
 const KEYRING_TIMEOUT_MS = 5_000
 

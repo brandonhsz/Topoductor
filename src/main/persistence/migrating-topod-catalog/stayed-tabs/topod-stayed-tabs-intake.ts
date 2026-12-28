@@ -2,17 +2,17 @@
 import {
   assertTopodMigrationDormantWorkspaceSessionReferences,
   parseTopodMigrationDormantWorkspaceSession
-} from '../../../../shared/topod-migration/topod-migration-dormant-session-validation'
-import { serializeTopodMigrationValue } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { TopodStayedTabNotTaken } from '../../../../shared/topod-migration/topod-stayed-tabs-import'
-import { getDefaultWorkspaceSession } from '../../../../shared/topo-profiles/constants'
-import { isPlainRecord } from '../../../../shared/validation/plain-record'
-import { editorTabShowsFile } from '../../../../shared/workspace-layout/editor-tabs/workspace-layout-editor-tab-file'
-import type { TerminalLayoutSnapshot } from '../../../../shared/workspace-layout/terminal-tab-types'
-import type { Tab } from '../../../../shared/workspace-layout/tab-groups/tab-types'
-import { filterWorkspaceSessionTabs } from '../../../../shared/workspace-session/workspace-session-tab-filter'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import { getRepoIdFromWorktreeId } from '../../../../shared/worktree/id'
+} from '#shared/topod-migration/topod-migration-dormant-session-validation'
+import { serializeTopodMigrationValue } from '#shared/topod-migration/topod-migration-manifest'
+import type { TopodStayedTabNotTaken } from '#shared/topod-migration/topod-stayed-tabs-import'
+import { getDefaultWorkspaceSession } from '#shared/topo-profiles/constants'
+import { isPlainRecord } from '#shared/validation/plain-record'
+import { editorTabShowsFile } from '#shared/workspace-layout/editor-tabs/workspace-layout-editor-tab-file'
+import type { TerminalLayoutSnapshot } from '#shared/workspace-layout/terminal-tab-types'
+import type { Tab } from '#shared/workspace-layout/tab-groups/tab-types'
+import { filterWorkspaceSessionTabs } from '#shared/workspace-session/workspace-session-tab-filter'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
 import { extractSessionOwnersForTransfer } from '../../../topo-profiles/project-transfer/profile-session-owner-transfer'
 import {
   withoutDesktopFocus,

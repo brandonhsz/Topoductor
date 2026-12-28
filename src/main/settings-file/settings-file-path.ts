@@ -1,7 +1,7 @@
 import { homedir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { DEFAULT_LOCAL_TOPO_PROFILE_ID } from '../../shared/topo-profiles/topo-profiles'
-import { SETTINGS_FILE_NAME } from '../../shared/settings/settings-file/settings-file-types'
+import { DEFAULT_LOCAL_TOPO_PROFILE_ID } from '#shared/topo-profiles/topo-profiles'
+import { SETTINGS_FILE_NAME } from '#shared/settings/settings-file/settings-file-types'
 import { getTopoProfileDirectory } from '../topo-profiles/profile-storage-paths'
 
 function defaultUserDataPath(home: string): string | null {

@@ -1,7 +1,7 @@
 import {
   isTopoSessionId,
   parseTopoSessionAddress
-} from '../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import { canonicalTopoSessionId } from '../addressing/session-lineage/canonical-topo-session-id'
 import {
   clearedInto,

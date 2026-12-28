@@ -1,15 +1,15 @@
-import type { OrchestrationPartyLocationResult } from '../../../../shared/orchestration/orchestration-caller-status'
+import type { OrchestrationPartyLocationResult } from '#shared/orchestration/orchestration-caller-status'
 import {
   parseTopoSessionAddress,
   type TopoSessionId
-} from '../../../../shared/agent-session/identity/topo-session-address'
-import { isStructuredWorkerHandle } from '../../../../shared/orchestration/workers/structured-worker-handle'
+} from '#shared/agent-session/identity/topo-session-address'
+import { isStructuredWorkerHandle } from '#shared/orchestration/workers/structured-worker-handle'
 import type { OrchestrationDb } from '../db/orchestration-db'
 import { resolveOrchestrationParty } from './orchestration-party'
 import { getRemoteDispatch } from '../db/remote-owned/remote-dispatch-records'
 import { getRemoteRunLink } from '../db/remote-owned/remote-run-links'
 import { OrchestrationError } from '../orchestration-error'
-import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '../../../../shared/orchestration/orchestration-session-caller-codes'
+import { ORCHESTRATION_SESSION_CALLER_ERROR_CODES as CODES } from '#shared/orchestration/orchestration-session-caller-codes'
 import {
   lineageLiveSession,
   type AgentSessionRecordReader

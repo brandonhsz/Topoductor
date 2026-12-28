@@ -1127,7 +1127,8 @@
       "filterNeedsYou": "Needs you only",
       "filterPaused": "Paused",
       "filterPausedLabel": "Show paused bots",
-      "clearSearchAndFilters": "Clear search and filters"
+      "clearSearchAndFilters": "Clear search and filters",
+      "cantReachMany": "Can’t reach {{count}} computers. Their bots show when they’re back."
     },
     "computers": {
       "pairComputer": "Pair a computer"
@@ -10039,7 +10040,6 @@
           "schedule": {
             "label": {
               "086a5a9fe2": "Invalid schedule",
-              "ba20c92073": "Custom schedule",
               "a95afb7483": "Hourly at :{{minute}}",
               "280ccd2701": "Daily {{time}}",
               "3f1422adc1": "Weekdays {{time}}",

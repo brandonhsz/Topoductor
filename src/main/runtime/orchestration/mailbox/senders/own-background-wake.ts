@@ -2,8 +2,8 @@
 import {
   parseTopoSessionAddress,
   type TopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
-import { isBackgroundWakeSender } from '../../../../../shared/orchestration/mailbox/background-wake-sender'
+} from '#shared/agent-session/identity/topo-session-address'
+import { isBackgroundWakeSender } from '#shared/orchestration/mailbox/background-wake-sender'
 import type { OrchestrationSessionCaller } from '../../addressing/orchestration-caller-identity'
 import { canonicalTopoSessionId } from '../../addressing/session-lineage/canonical-topo-session-id'
 import type { OrchestrationDb } from '../../db/orchestration-db'

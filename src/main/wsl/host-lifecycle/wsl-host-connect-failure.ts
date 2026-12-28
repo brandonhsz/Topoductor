@@ -1,5 +1,5 @@
-import { errorMessage } from '../../../shared/errors/error-message'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+import { errorMessage } from '#shared/errors/error-message'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import {
   WslDistroNotRunningError,

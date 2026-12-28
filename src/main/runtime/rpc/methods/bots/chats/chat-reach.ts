@@ -1,7 +1,7 @@
 // Whether one of a bot's chats takes mail, is confirmed closed, or is unavailable/unverifiable.
-import type { Bot } from '../../../../../../shared/bot-types'
-import { botOfHomeWorkspace } from '../../../../../../shared/bots/workspaces/bot-homes'
-import { isTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address'
+import type { Bot } from '#shared/bot-types'
+import { botOfHomeWorkspace } from '#shared/bots/workspaces/bot-homes'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { createCanonicalTopoSessionResolver } from '../../../../orchestration/addressing/session-lineage/canonical-topo-session-id'
 import {
   readAgentSessionRecordStore,

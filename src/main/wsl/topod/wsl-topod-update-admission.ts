@@ -4,7 +4,7 @@ import {
   TOPOD_UPDATE_WSL_MOVE_RUNNING_CODE,
   type WslHostDeferredUpdate,
   type WslHostPastLiveTerminals
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 import { refuseTopodHostDowngrade } from '../../managed-server/activation/topod-host-version-admission'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodActivationRecord } from '../../managed-server/activation/topod-activation-record'
@@ -40,7 +40,7 @@ import {
 import {
   topodUpdateChatBlockers,
   type TopodTerminalCensus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 
 type WslTopodReadyLaunch = Extract<WslTopodLaunch, { outcome: 'ready' }>
 

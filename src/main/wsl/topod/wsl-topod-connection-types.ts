@@ -1,5 +1,5 @@
-import type { WslHostDeferredUpdate } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { WslHostDeferredUpdate } from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { TopodTunnelIdentity } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'

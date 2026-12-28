@@ -5,8 +5,8 @@
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import { TopodHostGlibcUnsupportedError } from '../../managed-server/lifecycle/topod-runtime-target'
 import { RemoteNodeRuntimeSelfTestError } from '../../managed-server/install/topod-remote-node-runtime-report'
-import { wslHostAddRefusalText } from '../../../shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
-import { isWslDistroNotFoundText } from '../../../shared/terminal/pty/lifecycle/wsl-distro-not-found-output'
+import { wslHostAddRefusalText } from '#shared/remote-runtime/wsl-hosts/wsl-host-failure-copy'
+import { isWslDistroNotFoundText } from '#shared/terminal/pty/lifecycle/wsl-distro-not-found-output'
 
 /** Keeps TopodHostUnsupportedError's name, so callers that classify by name still see it. */
 export class WslDistroVersion1Error extends TopodHostUnsupportedError {

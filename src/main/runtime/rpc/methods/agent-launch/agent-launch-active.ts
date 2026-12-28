@@ -1,5 +1,5 @@
 // The replay-safe launches running on each runtime, so a retry with the same operation joins them.
-import type { AgentLaunchResult } from '../../../../../shared/agent-launch/contracts/agent-launch-intent'
+import type { AgentLaunchResult } from '#shared/agent-launch/contracts/agent-launch-intent'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 
 type ActiveAgentLaunch = {

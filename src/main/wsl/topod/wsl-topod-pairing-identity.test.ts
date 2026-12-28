@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import {
   PAIRING_OFFER_VERSION,
   type PairingOffer
-} from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { ServeReadiness } from '../../server/serve-readiness'
-import { encodePairingOffer } from '../../../shared/remote-runtime/pairing/pairing'
+import { encodePairingOffer } from '#shared/remote-runtime/pairing/pairing'
 import { TopodManagedIdentityError } from '../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import type { WslTopodLaunch } from './wsl-topod-launch-contract'
 import { resolveWslTopodPairing } from './wsl-topod-pairing-identity'

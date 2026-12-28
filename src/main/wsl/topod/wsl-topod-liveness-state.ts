@@ -1,5 +1,5 @@
 import { EXIT_SETTLE_MS } from './wsl-topod-liveness-evidence'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { SystemPowerLifecycleListener } from '../../power/system-power-lifecycle'
 import type { WslRunningDistrosRead } from '../discovery/wsl-background-distro-gate'
 import type { WslGuestIdentity } from '../execution/wsl-guest-process-identity'

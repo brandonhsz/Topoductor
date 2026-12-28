@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   noteWslDistroMayHaveStopped,
   type WslRunningDistrosRead

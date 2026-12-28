@@ -1,7 +1,7 @@
 // A background arm whose rechecks the test answers: generation safety, and what liveness does
 // with a refused or failed arm.
 import { describe, expect, it, vi } from 'vitest'
-import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import {
   WslDistroConfirmedStoppedError,
   WslDistroUnverifiableConnectError

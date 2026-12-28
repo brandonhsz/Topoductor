@@ -2,7 +2,7 @@
 import type {
   TopodManagedConversionResult,
   TopodManagedDeployResult
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type {
   SshManagedServerRelayReason,
   SshManagedServerLinkedProject,
@@ -10,7 +10,7 @@ import type {
   SshManagedServerServingNote,
   SshManagedServerUpdateNote,
   SshTarget
-} from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/ssh/ssh-types'
 import type { TopodManagedServing } from '../../managed-server/lifecycle/topod-managed-serving'
 import {
   checkManagedServerUpdate,

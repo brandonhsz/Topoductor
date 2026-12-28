@@ -6,7 +6,7 @@ import {
   parseWorktreePreparationOwnerMachine,
   parseWorktreePreparationOwnerPid,
   parseWorktreePreparationPathOwnerPid
-} from '../../../../shared/worktree/creation/create-preparation'
+} from '#shared/worktree/creation/create-preparation'
 import { topodDataRootIsOnLocalDisk } from '../../../topod/instance-lock/topod-data-root-locality'
 import { profileStateAccessMachineIdentity } from '../../../persistence/profile-state/access/profile-state-access-identity'
 import type { AddWorktreeOptions } from '../../../git/worktrees/worktree-operation-options'

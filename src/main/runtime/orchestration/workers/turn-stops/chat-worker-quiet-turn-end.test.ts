@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { formatTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { testTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { formatTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { OPENCODE_REACTIVE_ACP_DIALECT } from '../../../../acp/acp-dialects/opencode-dialect'
 import { AcpStructuredLane } from '../../../../acp/journal/acp-structured-lane'
 import type { ProviderTimelineEvent } from '../../../../native-chat/agent-session-timeline/provider-timeline-event'

@@ -1,10 +1,7 @@
 // `bots.chats.close`: `topo bot chats close`, for one or many of a bot's chats.
-import { parseTopoSessionAddress } from '../../../../../../shared/agent-session/identity/topo-session-address'
-import {
-  BOT_CHAT_ID_PREFIX,
-  type BotChatCloseOutcome
-} from '../../../../../../shared/bots/chats/bot-chat-row'
-import { BotChatsClose } from '../../../../../../shared/rpc-contract/bots-params'
+import { parseTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
+import { BOT_CHAT_ID_PREFIX, type BotChatCloseOutcome } from '#shared/bots/chats/bot-chat-row'
+import { BotChatsClose } from '#shared/rpc-contract/bots-params'
 import { closeBotChatOnRequest } from '../../../../../bots/chats/bot-chat-close-request'
 import { LOOK_AROUND_REFUSAL } from '../../../../../bots/bot-look-around-policy'
 import { chatPersonOf } from '../../../../../bots/team-share/chat-tab-person'

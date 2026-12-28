@@ -1,5 +1,5 @@
 import { AsyncLocalStorage } from 'node:async_hooks'
-import { isTopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import type { RpcCallerIdentity } from './rpc-caller-identity'
 
 export type ActiveRpcDesktopBridgeRequester = {

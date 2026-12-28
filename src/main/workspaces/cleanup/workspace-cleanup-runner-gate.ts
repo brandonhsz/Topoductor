@@ -1,7 +1,7 @@
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { WorkspaceCleanupRunner } from './workspace-cleanup-runner'
-import { memoizeSuccessfulLoad } from '../../../shared/concurrency/memoize-successful-load'
+import { memoizeSuccessfulLoad } from '#shared/concurrency/memoize-successful-load'
 import { getWorkspaceCleanupRunner } from './workspace-cleanup-runner-registry'
 import {
   hasWorkspaceCleanupWork,

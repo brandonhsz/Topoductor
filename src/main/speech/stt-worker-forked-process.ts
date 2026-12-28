@@ -1,12 +1,9 @@
 import { dirname } from 'node:path'
 import { spawnProcess } from '@topo/process-host'
 import { forkProcess } from '@topo/process-host/fork-process'
-import {
-  isBunAotExecutable,
-  isBunStandaloneRuntime
-} from '../../shared/runtime/bun-compiled-executable'
-import { nodeModeEnv } from '../../shared/runtime/install-sibling-require'
-import { buildTopoInternalChildArgs } from '../../shared/runtime/topod-internal-child'
+import { isBunAotExecutable, isBunStandaloneRuntime } from '#shared/runtime/bun-compiled-executable'
+import { nodeModeEnv } from '#shared/runtime/install-sibling-require'
+import { buildTopoInternalChildArgs } from '#shared/runtime/topod-internal-child'
 import { getSttWorkerPath } from './stt-worker-paths'
 import {
   logSttWorkerStderr,

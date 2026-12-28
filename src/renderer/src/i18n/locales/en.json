@@ -197,6 +197,7 @@
       "addErrors": {
         "alreadyAdded": "{{distro}} is already a host.",
         "distroStopped": "{{distro}} stopped since the list was read. Choose Start and add to start it.",
+        "distroStoppedInSetUp": "{{distro}} stopped while Topo was setting it up. Add it again to start it.",
         "distroUnverifiable": "WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.",
         "distroListUnavailable": "Windows didn’t give Topo its list of installed WSL distros. Try again in a moment.",
         "wsl1": "{{distro}} runs WSL 1, which Topo no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}",
@@ -10332,7 +10333,8 @@
               "unstoppedPtyLive": "This workspace still has running terminals, so Topo stopped before deleting any files. Force Delete will kill them and discard any uncommitted work they hold.",
               "runningAgentSession": "Topo could not confirm every agent session in this workspace has closed. Use Force Delete to remove it anyway.",
               "runningAgentSessionLive": "This workspace still has running agent sessions that Topo could not close. Force Delete will discard any work they hold.",
-              "submodules": "This workspace contains submodules, so Git deletes it only with Force Delete. Force Delete also permanently removes anything in those submodules that was never pushed: commits, local branches and stashes."
+              "submodules": "This workspace contains submodules, so Git deletes it only with Force Delete. Force Delete also permanently removes anything in those submodules that was never pushed: commits, local branches and stashes.",
+              "unchecked": "Topo couldn't check this workspace for uncommitted changes or submodules. Force Delete permanently removes everything in its folder, including uncommitted changes and submodule work that was never pushed."
             },
             "failure": {
               "archive": {
@@ -22149,7 +22151,6 @@
           "schedule": {
             "label": {
               "086a5a9fe2": "Invalid schedule",
-              "ba20c92073": "Custom schedule",
               "a95afb7483": "Hourly at :{{minute}}",
               "280ccd2701": "Daily at {{time}}",
               "3f1422adc1": "Weekdays at {{time}}",
@@ -30116,7 +30117,8 @@
       "lockedWithReason": "Locked by Git ({{reason}}). Run git worktree unlock <worktree-path>, then retry.",
       "lockedNoReason": "Locked by Git. Run git worktree unlock <worktree-path>, then retry.",
       "reason": {
-        "submodulesNoForce": "This workspace has submodules."
+        "submodulesNoForce": "This workspace has submodules.",
+        "uncheckedNoForce": "Topo couldn't check this workspace for uncommitted changes or submodules."
       },
       "notDeletedChildrenChanged": "Workspace not deleted: its child workspaces changed while this was open. Try again.",
       "notDeletedChildrenUpdateFailed": "Workspace not deleted: couldn't update its child workspaces. Try again.",
@@ -38168,6 +38170,7 @@
       "copied": "Path copied",
       "copyFailed": "Could not copy the path",
       "moved": "{{count}} workspaces are now on your Windows drive, and this project uses Git for Windows.",
+      "lineEndingsNotSet": "Topo could not set core.autocrlf in this project’s repository, so Git in WSL terminals may show every file as changed. To fix it, run git config core.autocrlf true there.",
       "oldFolders": "The old folders are still in {{distro}}. The branches are now checked out in the new folders only.",
       "ignoredFilesEnv": "Some ignored files exist only in the old folders. Copy the ones you need, such as .env.",
       "ignoredFiles": "Some ignored files exist only in the old folders. Copy the ones you need.",
@@ -38227,7 +38230,8 @@
       "newFolderGone": "No new folder is left at {{path}}.",
       "switchBack": "To go on with {{branch}} in the old folder, run “git switch {{branch}}” there once no other folder uses it.",
       "branchOnWindowsGit": "Topo took the move back, but couldn’t give {{branch}} back to {{path}} because a folder was changed meanwhile.",
-      "noBranchOnWindowsGit": "Topo couldn’t take the move of {{path}} back completely because a folder was changed meanwhile."
+      "noBranchOnWindowsGit": "Topo couldn’t take the move of {{path}} back completely because a folder was changed meanwhile.",
+      "keptNewFolder": "Topo took the move of {{path}} back, but kept the new folder because files in it were added, changed or in use."
     },
     "first": {
       "distroMissing": "Topo can’t find {{distro}}, so it can’t move these workspaces: {{paths}}. Make {{distro}} available again. If it is gone for good, set “Project runtime” above to Windows.",

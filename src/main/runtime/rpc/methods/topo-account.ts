@@ -9,7 +9,7 @@ import {
   TopoAccountSignInStartParams,
   TopoAccountSignInWaitParams,
   TopoAccountUnsubscribeParams
-} from '../../../../shared/rpc-contract/topo-account-params'
+} from '#shared/rpc-contract/topo-account-params'
 
 // Per-process counter: same-millisecond subscriptions must not evict each other's cleanup.
 let subscriptionSeq = 0

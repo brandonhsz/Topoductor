@@ -1,5 +1,5 @@
-import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
-import { resolveTopoCloudOrigin } from '../../../shared/network/topo-cloud-build-urls'
+import { cleanCloudServiceOrigin } from '#shared/network/cloud-service-url'
+import { resolveTopoCloudOrigin } from '#shared/network/topo-cloud-build-urls'
 
 // Substituted by electron.vite.config.ts; undeclared in builds that never bake it.
 declare const TOPO_PUSH_GATEWAY_URL: string | null | undefined

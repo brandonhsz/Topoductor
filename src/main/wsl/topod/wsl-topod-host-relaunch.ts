@@ -11,8 +11,8 @@ import {
   TOPOD_DISTRO_ID_UNPROVEN_DEFERRAL_CODE,
   TOPOD_NOT_WSL_HOST_LAUNCH_DEFERRAL_CODE,
   type WslHostDeferredUpdate
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import { readTopodActivationRecord } from '../../managed-server/activation/topod-activation-record-store'
 import type { TopodSlotOptions } from '../../managed-server/activation/topod-recovery-slot'
 import type { TopodRemoteContext } from '../../managed-server/install/topod-remote-context'
@@ -25,7 +25,7 @@ import type { ServeReadiness } from '../../server/serve-readiness'
 import {
   describeTopodLiveWork,
   type TopodTerminalCensus
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 
 /** What the connect serves after checking how its server was started. */
 export type WslTopodHostRelaunch =

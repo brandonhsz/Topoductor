@@ -51,6 +51,7 @@ import { findTopodNativeHelper } from './topod-native-helper-lookup.mjs'
 import { assertSafeTopodBunOutDir } from './topod-bun-out-dir-guard.mjs'
 import { stageTopodMacosSqlite, verifyTopodSqlite } from './topod-bundled-sqlite.mjs'
 import { stageTopodMobileWebBundle } from './topod-mobile-web-bundle.mjs'
+import { stageTopodPdfCharacterMaps } from './topod-pdf-character-maps.mjs'
 import { stageTopodWindowsCliLauncher } from './topod-windows-cli-launcher.mjs'
 import { stageTopodWindowsProcessTree } from './topod-windows-process-tree.mjs'
 import { stageTopodWindowsSecurity } from './topod-windows-security.mjs'
@@ -397,6 +398,7 @@ for (const artifact of TOPOD_PLUGIN_AUTHORING_ARTIFACTS) {
   mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
   copyFileSync(join(ROOT, artifact), join(outDir, artifact))
 }
+stageTopodPdfCharacterMaps(ROOT, outDir)
 for (const artifact of TOPOD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(outDir, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(outDir, ...artifact.split('/')))

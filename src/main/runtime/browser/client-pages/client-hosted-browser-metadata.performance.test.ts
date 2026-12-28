@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { TopoRuntimeService } from '../../topo-runtime'
 import { getRuntimeBrowserPageRegistry } from './runtime-browser-page-registry'
 

@@ -114,6 +114,8 @@ export const TOPOD_PARCEL_WATCHER_ENTRY = 'node_modules/@parcel/watcher/index.js
 export const TOPOD_PARCEL_WATCHER_NATIVE = 'node_modules/@parcel/watcher/watcher.node'
 export const TOPOD_EMOJI_SHORTCODE_DATASET =
   'node_modules/emojibase-data/en/shortcodes/emojibase.json'
+/** pdf.js's CJK character maps in one file; the PDF worker beside it unpacks them on first use. */
+export const TOPOD_PDF_CHARACTER_MAPS_FILENAME = 'google-pdf-character-maps.br'
 
 export const TOPOD_VERSION = '0.1.0'
 export const TOPOD_LAUNCHER_FILENAME = 'topod.js'
@@ -321,6 +323,7 @@ export const TOPOD_ARTIFACTS: readonly TopodArtifact[] = [
   { filename: 'stt-worker.js' },
   // Reads a Drive PDF's text off the event loop for `topo drive read`.
   { filename: 'google-pdf-text-worker-entry.js' },
+  { filename: TOPOD_PDF_CHARACTER_MAPS_FILENAME },
   // Lists sites with cookies in a source browser profile off the event loop.
   { filename: 'browser-cookie-source-sites-worker-entry.js' },
   // The forked computer sidecar finds platform runtimes beside itself (#31777).

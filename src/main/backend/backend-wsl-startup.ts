@@ -4,7 +4,7 @@
  */
 import type { WslMoveBrowserCookieCopyDependencies } from '../persistence/moving-wsl-projects/desktop-state/wsl-move-browser-cookie-copy'
 import type { ProfileStateWslStartup } from '../topod/profile-state/topod-profile-state-startup'
-import type { BackendBootstrap } from '../../shared/backend/backend-service-contract'
+import type { BackendBootstrap } from '#shared/backend/backend-service-contract'
 import { finishJournaledProjectMoves } from '../startup/wsl-startup/journaled-project-moves'
 import { adoptWslHostsGate, wslHostsServing } from '../wsl/host-lifecycle/wsl-host-gate'
 

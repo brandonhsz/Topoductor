@@ -1,4 +1,4 @@
-import { formatTopoSessionAddress } from '../../../../../../shared/agent-session/identity/topo-session-address'
+import { formatTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
 import type { AgentSessionRecordReader } from '../../../../orchestration/addressing/session-lineage/structured-session-lineage'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { ownerRunHasReader } from './recipient-owner-selection'

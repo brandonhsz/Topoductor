@@ -1,8 +1,8 @@
 import { app } from 'electron'
 import { z } from 'zod'
-import type { TopodStayedTabsImport } from '../../../shared/topod-migration/topod-stayed-tabs-import'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
-import { TOPOD_MIGRATION_STAYED_TABS_RUNTIME_CAPABILITY } from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
+import type { TopodStayedTabsImport } from '#shared/topod-migration/topod-stayed-tabs-import'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import { TOPOD_MIGRATION_STAYED_TABS_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
 import {
   readHostWorktreeListing,
   setWslHostWorktreeListingListener

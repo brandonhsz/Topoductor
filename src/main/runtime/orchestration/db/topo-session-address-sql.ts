@@ -1,4 +1,4 @@
-import { TOPO_SESSION_ADDRESS_PREFIX } from '../../../../shared/agent-session/identity/topo-session-address-prefix'
+import { TOPO_SESSION_ADDRESS_PREFIX } from '#shared/agent-session/identity/topo-session-address-prefix'
 
 /** Format bare ids as session addresses (NULL stays NULL); never strip addresses and risk matching handles or Runs. */
 export function topoSessionAddressSql(topoSessionIdSql: string): string {

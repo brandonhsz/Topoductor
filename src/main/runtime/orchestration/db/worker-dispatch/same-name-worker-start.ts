@@ -1,4 +1,4 @@
-import { getWorktreePathBasenameFromId } from '../../../../../shared/worktree/id'
+import { getWorktreePathBasenameFromId } from '#shared/worktree/id'
 import type { TopoRuntimeService } from '../../../topo-runtime'
 import { repoWorktreeHostScope } from '../../terminal-authority/release/terminal-less-worker-release'
 import type { OrchestrationDb } from '../orchestration-db'

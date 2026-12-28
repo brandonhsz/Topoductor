@@ -1,11 +1,11 @@
 import { basename, dirname, isAbsolute, join, relative, sep } from 'node:path'
-import { TOPOD_WINDOWS_REGISTRY_FILENAME } from '../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { isBunCompiledExecutable } from '../../shared/runtime/bun-compiled-executable'
+import { TOPOD_WINDOWS_REGISTRY_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { isBunCompiledExecutable } from '#shared/runtime/bun-compiled-executable'
 import {
   installSiblingDir,
   installSiblingRequire,
   TOPO_APP_RESOURCES_PATH_ENV
-} from '../../shared/runtime/install-sibling-require'
+} from '#shared/runtime/install-sibling-require'
 
 export type WindowsNativeRegistryValue = {
   name?: unknown

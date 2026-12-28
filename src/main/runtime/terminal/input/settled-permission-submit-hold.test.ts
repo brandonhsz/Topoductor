@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { TopoRuntimeService } from '../../topo-runtime'
-import { TOPO_DISPATCH_PROMPT_LEAD_LINE } from '../../../../shared/orchestration/workers/topo-dispatch-status-prompt'
-import { buildWindowsDispatchBriefPointer } from '../../../../shared/orchestration/workers/dispatch-brief-pointer'
+import { TOPO_DISPATCH_PROMPT_LEAD_LINE } from '#shared/orchestration/workers/topo-dispatch-status-prompt'
+import { buildWindowsDispatchBriefPointer } from '#shared/orchestration/workers/dispatch-brief-pointer'
 import { sendAgentTurn, type TerminalTurn } from '../../orchestration/turn-delivery/send-agent-turn'
 
 const PTY = 'pty-claude'

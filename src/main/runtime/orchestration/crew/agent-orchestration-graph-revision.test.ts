@@ -4,7 +4,7 @@ import '../db/contract-constants'
 import '../db/messages/mailbox-routing-page'
 import '../db/dispatch-row-writer'
 import '../db/attempt-outcome-projection'
-import { testTopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import {
   mintStructuredWorkerHandle,
   mintStructuredWorkerPaneKey,

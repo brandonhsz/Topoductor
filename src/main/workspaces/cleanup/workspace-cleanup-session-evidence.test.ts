@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import type { SleepingAgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-resume'
-import { getDefaultWorkspaceSession } from '../../../shared/topo-profiles/constants'
+import type { SleepingAgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-resume'
+import { getDefaultWorkspaceSession } from '#shared/topo-profiles/constants'
 import { partialRuntimeStore } from '../../runtime/construction/test-context/runtime-store-partial-fixture'
 import { TopoRuntimeService } from '../../runtime/topo-runtime'
 import { readCleanupSession, readCleanupSessions } from './workspace-cleanup-session-evidence'

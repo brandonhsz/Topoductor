@@ -28,7 +28,7 @@ export function useQuickCreationExecution(
     | 'sourceContextState'
     | 'workspaceIdentityState'
     | 'asyncComposerState'
-    | 'providerRuntimeSync'
+    | 'setupAgentStartupPolicy'
     | 'derivedComposerState'
     | 'multipleCreateReset'
     | 'quickSubmitPreparation'
@@ -58,7 +58,7 @@ export function useQuickCreationExecution(
   const { taskSourceContext } = groups.sourceContextState
   const { linkedGitLabIssue, linkedGitLabMR, parentWorktreeId } = groups.workspaceIdentityState
   const { createMultiple, sparseEnabled } = groups.asyncComposerState
-  const { persistSetupAgentStartupPolicy } = groups.providerRuntimeSync
+  const { savePolicy: saveSetupAgentStartupPolicy } = groups.setupAgentStartupPolicy
   const { effectivePresetId, normalizedSparseDirectories } = groups.derivedComposerState
   const { resetForNextCreate } = groups.multipleCreateReset
   const { prepareQuickSubmit } = groups.quickSubmitPreparation
@@ -119,7 +119,7 @@ export function useQuickCreationExecution(
       const { prompt: routePrompt, draftPrompt: quickDraftPrompt } = promptFor(true)
 
       const startupPolicySettlement = await settleComposerSubmit(
-        persistSetupAgentStartupPolicy(),
+        saveSetupAgentStartupPolicy(),
         isSubmissionCancelled
       )
 
@@ -299,10 +299,10 @@ export function useQuickCreationExecution(
       onCreated,
       parentWorktreeId,
       persistDraft,
-      persistSetupAgentStartupPolicy,
       prepareQuickSubmit,
       resetForNextCreate,
       resolvedInitialWorkspaceStatus,
+      saveSetupAgentStartupPolicy,
       selectedEphemeralVmRecipeId,
       selectedRepoAgentLaunchFact,
       selectedRepoExecutionHostId,

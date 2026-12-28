@@ -288,7 +288,7 @@ describe('plugin catalog re-registered under another URL spelling', () => {
       version: '2.0.0',
       execution: 'data',
       license: 'MIT',
-      engines: { topo: '>=1.0.0' },
+      engines: { orca: '>=1.0.0' },
       capabilities: [],
       contributes: {}
     })

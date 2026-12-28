@@ -51,7 +51,14 @@ function createPane(options: { tailReplayEnabled?: boolean; retainTail?: boolean
         removeListener: () => {}
       }
     }),
-    runtime: testDouble<TopoRuntimeService>({ getPtyOutputSequence: () => seq }),
+    runtime: testDouble<TopoRuntimeService>({
+      parts: {
+        output: {
+          getPtyOutputSequence: () => seq,
+          consumeLastPtyEscapeBoundary: () => undefined
+        }
+      }
+    }),
     getSettings: () =>
       testDouble<GlobalSettings>({
         terminalMainSideEffectAuthority: true,

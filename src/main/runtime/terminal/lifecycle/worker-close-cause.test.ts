@@ -1,7 +1,7 @@
 import { rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { afterEach, expect, it, vi } from 'vitest'
-import { createTopoSessionId } from '../../../../shared/agent-session/identity/topo-session-address'
+import { createTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { readWorkerDock } from '../../orchestration/dock/worker-dock-read'
 import {

@@ -5,12 +5,12 @@ import {
   listInstalledServeServiceUnits,
   removeServeServiceUnit,
   runServeServiceManager
-} from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
-import { collapseHomePath } from '../../shared/skills/bundled/bundled-skill-locations'
+} from '#shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
+import { collapseHomePath } from '#shared/skills/bundled/bundled-skill-locations'
 import type {
   TopoUninstallPlan,
   TopoUninstallSimpleEntry
-} from '../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 import { daemonRuntimeDirFor } from '../daemon/endpoint/publication/daemon-runtime-dir'
 import type { TopoUninstallHost } from './topo-uninstall-cleanup'
 import { translateMain } from '../i18n/main-i18n'

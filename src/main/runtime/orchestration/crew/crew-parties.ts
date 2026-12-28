@@ -1,12 +1,12 @@
 import { canonicalTopoSessionFromEdges } from '../addressing/session-lineage/canonical-topo-session-id'
-import type { AgentMessageSender } from '../../../../shared/agent-session/journal/agent-session-message-source'
+import type { AgentMessageSender } from '#shared/agent-session/journal/agent-session-message-source'
 import {
   formatTopoSessionAddress,
   isTopoSessionId,
   type TopoSessionId,
   parseTopoSessionAddress
-} from '../../../../shared/agent-session/identity/topo-session-address'
-import { isPublicOrchestrationAddress } from '../../../../shared/orchestration/mailbox/orchestration-agent-reference'
+} from '#shared/agent-session/identity/topo-session-address'
+import { isPublicOrchestrationAddress } from '#shared/orchestration/mailbox/orchestration-agent-reference'
 import {
   createCanonicalSessionPaneResolver,
   clearedInto

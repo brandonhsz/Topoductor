@@ -4,20 +4,20 @@ import type {
   TopodMigrationCatalogReferenceAbortResult,
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import type {
   TopodMigrationSnapshotChunkRequest,
   TopodMigrationSnapshotChunkResult
-} from '../../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-scrollback'
 import type {
   TopodMigrationBlobChunkRequest,
   TopodMigrationBlobChunkResult,
   TopodMigrationBlobDescriptor
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 import type {
   TopodStayedTabsRequest,
   TopodStayedTabsImportResult
-} from '../../../../shared/topod-migration/topod-stayed-tabs-import'
+} from '#shared/topod-migration/topod-stayed-tabs-import'
 import {
   abortStagedTopodMigrationCatalogByReferenceDurably,
   abortStagedTopodMigrationCatalogDurably,

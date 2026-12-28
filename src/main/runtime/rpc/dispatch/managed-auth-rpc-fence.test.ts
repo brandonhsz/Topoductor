@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalTopoProfile } from '../../../../shared/topo-profiles/topo-profiles'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
 import { initializeActiveTeamProfile } from '../../../topo-profiles/cloud-auth/active-team-capabilities'
 import {
   resetManagedPolicyStateForTests,

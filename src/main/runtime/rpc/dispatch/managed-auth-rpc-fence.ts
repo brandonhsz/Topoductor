@@ -1,4 +1,4 @@
-import type { TopoManagedAuthGateState } from '../../../../shared/topo-profiles/topo-managed-policy'
+import type { TopoManagedAuthGateState } from '#shared/topo-profiles/topo-managed-policy'
 import { getActiveManagedAuthGate } from '../../../topo-profiles/cloud-auth/active-team-capabilities'
 import type { RpcEnvelopeMeta, RpcRequest, RpcResponse } from '../core'
 import { errorResponse } from '../responses/rpc-response'

@@ -1,6 +1,6 @@
 // Whether a bot's mail lands in its own chat: the chats it may not mail, and the wake it may.
-import { isTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address'
-import { isBackgroundWakeSender } from '../../../../../../shared/orchestration/mailbox/background-wake-sender'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
+import { isBackgroundWakeSender } from '#shared/orchestration/mailbox/background-wake-sender'
 import { canonicalTopoSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-topo-session-id'
 import type { ActingMail, ReceivingBot } from './bot-recipient'
 

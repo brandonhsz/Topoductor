@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { getDefaultWorkspaceSession } from '../../../../shared/topo-profiles/constants'
+import { getDefaultWorkspaceSession } from '#shared/topo-profiles/constants'
 import { partialRuntimeStore } from '../../construction/test-context/runtime-store-partial-fixture'
 import { TopoRuntimeService } from '../../topo-runtime'
 import { makePty, makeRow } from '../../terminal/recovery/terminal-usage-limit.test-fixture'

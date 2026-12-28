@@ -5,13 +5,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   formatTopoSessionAddress,
   type TopoSessionId
-} from '../../../../../shared/agent-session/identity/topo-session-address'
-import { testTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+} from '#shared/agent-session/identity/topo-session-address'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import {
   orchestrationMailNotice,
   readAgentMessageSource
-} from '../../../../../shared/agent-session/journal/agent-session-message-source'
-import type { AgentJournalMessageItem } from '../../../../../shared/agent-session/journal/agent-session-journal-types'
+} from '#shared/agent-session/journal/agent-session-message-source'
+import type { AgentJournalMessageItem } from '#shared/agent-session/journal/agent-session-journal-types'
 import type {
   JournalMailAttempt,
   JournalMailObservation
