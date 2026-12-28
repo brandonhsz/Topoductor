@@ -1,0 +1,7 @@
+/* The window is only as large as the pill, and see-through around it. */
+html,
+body {
+  background: transparent !important;
+  overflow: hidden;
+  user-select: none;
+}

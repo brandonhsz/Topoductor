@@ -1,4 +1,5 @@
 import type { KeybindingDefinition } from './types'
+import { DICTATE_ANYWHERE_DEFINITION } from './definitions-dictate-anywhere'
 import { platformBindings } from './definitions-support'
 
 const WINDOWS_LINUX_TOGGLE_BINDINGS = ['Mod+Shift+F11', 'Mod+Shift+J']
@@ -252,5 +253,6 @@ export const KEYBINDING_DEFINITION_CORE_4: readonly KeybindingDefinition[] = [
     searchKeywords: ['shortcut', 'editor', 'symbol', 'workspace', 'outline', 'jump', 'search'],
     // Why: editor-pane-only shortcut so Mod+T stays `tab.newTerminal` across the app.
     defaultBindings: platformBindings(['Mod+Shift+S'])
-  }
+  },
+  DICTATE_ANYWHERE_DEFINITION
 ]

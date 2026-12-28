@@ -25758,7 +25758,53 @@
           "removeLabel": "Quitar el proveedor compatible con OpenAI",
           "setUp": "Configurar"
         },
-        "localOnlyNotice": "Dicta en cualquier panel de este equipo. {{host}} conserva sus propios ajustes."
+        "localOnlyNotice": "Dicta en cualquier panel de este equipo. {{host}} conserva sus propios ajustes.",
+        "snippets": {
+          "title": "Atajos de texto",
+          "description": "Di una frase corta y Topo escribe el texto completo, como tu correo.",
+          "trigger": "Cuando digo",
+          "text": "Escribe",
+          "remove": "Quitar {{trigger}}"
+        },
+        "tone": {
+          "title": "Tono según la app",
+          "description": "La corrección con IA escribe con el tono que elijas para cada app. Los títulos de tus ventanas no salen de este equipo.",
+          "needsCleanup": "Activa arriba la corrección con IA para usar los tonos.",
+          "app": "App o sitio, como WhatsApp o Gmail",
+          "tone": "Tono",
+          "formal": "Formal",
+          "casual": "Informal",
+          "veryCasual": "Muy informal",
+          "remove": "Quitar {{app}}"
+        },
+        "history": {
+          "title": "Historial",
+          "keep": "Guardar lo que dicto",
+          "keepDescription": "Los últimos 500 dictados en otras apps, guardados solo en este equipo.",
+          "search": "Busca en lo que dictaste",
+          "clear": "Borrar todo",
+          "copy": "Copiar",
+          "delete": "Borrar",
+          "noMatch": "No hay coincidencias."
+        },
+        "controller": {
+          "label": "Botones del mando",
+          "capturing": "Pulsa los botones a la vez y suéltalos.",
+          "description": "Los juegos también reciben estos botones, así que elige los que no uses al jugar.",
+          "remove": "Quitar los botones del mando",
+          "cancel": "Cancelar",
+          "choose": "Elegir"
+        },
+        "systemWide": {
+          "shortcutTaken": "Otra app está usando este atajo. Elige uno diferente.",
+          "noShortcut": "Elige un atajo que incluya Ctrl, Alt o Cmd.",
+          "label": "Dictar en cualquier app",
+          "followsMode": "Escribe lo que dices donde esté tu cursor. Su atajo sigue el modo elegido arriba.",
+          "pillAlways": "Mostrar siempre la píldora",
+          "pillAlwaysDescription": "Arrástrala a donde quieras o haz clic en ella para dictar. Si lo desactivas, solo aparece mientras dictas.",
+          "sounds": "Sonidos",
+          "soundsDescription": "Reproduce un sonido corto al empezar y al terminar de dictar."
+        }
       },
       "advanced": {
         "localOnlyNotice": "Los ajustes de compatibilidad solo se aplican a este equipo. {{host}} conserva sus propios ajustes."
@@ -26768,6 +26814,14 @@
       "DictationIndicator": {
         "cleaningUp": "Corrigiendo…",
         "skipCleanup": "Omitir la corrección"
+      },
+      "systemWide": {
+        "copied": "Copiado al portapapeles. Pégalo donde lo quieras.",
+        "permission": "Permite que Topo controle el teclado en los ajustes del sistema y vuelve a intentarlo.",
+        "unsupported": "Este escritorio no permite que Topo escriba en otras apps.",
+        "failed": "Topo no pudo empezar a dictar aquí.",
+        "notStarted": "El dictado no empezó. Abre Topo para ver por qué.",
+        "retryInTopo": "No se transcribió. Abre Topo para reintentar."
       }
     },
     "crash": {
@@ -30882,7 +30936,8 @@
       "botItemNext": "Elemento siguiente",
       "pageSearch": "Buscar en esta página",
       "editorNavigateBack": "Navegar hacia atrás",
-      "editorNavigateForward": "Navegar hacia adelante"
+      "editorNavigateForward": "Navegar hacia adelante",
+      "voiceDictationAnywhere": "Dictar en cualquier app"
     },
     "group": {
       "global": "Global",
@@ -31283,6 +31338,15 @@
     }
   },
   "native": {
+    "dictation": {
+      "listening": "Escuchando…",
+      "copyLast": "Copiar el último dictado",
+      "onlyWhileDictating": "Mostrar solo mientras dicto",
+      "settings": "Ajustes de dictado…",
+      "start": "Dictar",
+      "finish": "Terminar",
+      "cancel": "Cancelar"
+    },
     "about": {
       "gpu": {
         "unknownStatus": "Estado no disponible",

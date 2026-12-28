@@ -45,6 +45,7 @@
     "config/oxlint-plugins/**/*.{js,mjs,ts}",
     "tests/**/*.{ts,tsx,mjs}",
     "**/*.test.{ts,tsx,mjs}",
+    "src/preload/dictation-overlay.ts",
     "src/preload/doc-preview-link.ts",
     "src/preload/pet-window.ts",
     "src/preload/plugin-frame-guest.ts",

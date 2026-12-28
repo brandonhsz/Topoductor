@@ -2,6 +2,7 @@ import type { VoiceSettings } from '../../../../../shared/speech/speech-types'
 import { useTranslate } from '@/i18n/use-translate'
 import { SettingsSwitchRow } from '../form-controls/SettingsFormControls'
 import { SettingsGroup } from '../section-layout/SettingsGroup'
+import { VoiceSnippetsSetting } from './VoiceSnippetsSetting'
 import { VoiceVocabularySetting } from './VoiceVocabularySetting'
 
 type VoiceWordsSettingsProps = {
@@ -27,6 +28,12 @@ export function VoiceWordsSettings({
       />
       <div data-settings-row="" className="py-3">
         <VoiceVocabularySetting
+          voiceSettings={voiceSettings}
+          onUpdateVoiceSettings={onUpdateVoiceSettings}
+        />
+      </div>
+      <div data-settings-row="" className="py-3">
+        <VoiceSnippetsSetting
           voiceSettings={voiceSettings}
           onUpdateVoiceSettings={onUpdateVoiceSettings}
         />

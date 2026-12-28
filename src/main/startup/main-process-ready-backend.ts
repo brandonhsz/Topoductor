@@ -41,6 +41,7 @@ import { createBackendJiraImageReader } from '../jira/attachments/backend-image-
 import { handleElectronProxyLogin } from '../network/electron-proxy-credentials'
 import { installElectronProxyRequestGuard } from '../network/electron-proxy-request-guard'
 import { applyElectronProxySettings } from '../network/proxy-settings'
+import { installSystemDictation } from '../ipc/system-dictation/install-system-dictation'
 import { ensureActiveTopoProfile } from '../topo-profiles/profile-index-store'
 import { getCanonicalUserDataPath } from '../persistence/loading-store/user-data-path'
 import { registerSystemResumeBroadcast } from '../power/system-resume-broadcast'
@@ -216,6 +217,7 @@ export async function initializeBackendOwnedMainProcessReady(
     state.core.keybindings?.getOverrides()
   )
   registerLazyPetWindowHandlers(() => Promise.resolve(nativeSettings))
+  installSystemDictation(nativeSettings, () => state.core.keybindings?.getOverrides())
   terminalForwarder.register()
   // macOS app activation skips DOM focus events, so emit the AI Vault refresh signal from main.
   const onAiVaultWindowFocus = (_event: unknown, window: BrowserWindow): void => {

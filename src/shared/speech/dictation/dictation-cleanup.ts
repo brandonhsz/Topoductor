@@ -1,4 +1,5 @@
 import type { UiLanguage } from '../../i18n/ui-language'
+import { DICTATION_TONE_INSTRUCTIONS, type DictationTone } from './dictation-tone'
 import type { DictationTerm } from './dictation-dictionary'
 import { DICTATION_CLEANUP_PROMPT_OPENING } from '../../text-generation/text-task-prompt-openings'
 import {
@@ -90,6 +91,7 @@ export function buildDictationCleanupPrompt(input: {
   text: string
   voice: CleanupVoice | undefined
   terms: readonly DictationTerm[]
+  tone?: DictationTone
 }): string {
   const instructions =
     input.voice?.aiCleanupInstructions?.trim() || BUILT_IN_DICTATION_CLEANUP_INSTRUCTIONS
@@ -102,6 +104,9 @@ export function buildDictationCleanupPrompt(input: {
     DICTATION_CLEANUP_PROMPT_OPENING,
     `<instructions>\n${instructions}\n</instructions>`
   ]
+  if (input.tone) {
+    sections.push(DICTATION_TONE_INSTRUCTIONS[input.tone])
+  }
   if (cue) {
     const quoted = JSON.stringify(cue)
     sections.push(
