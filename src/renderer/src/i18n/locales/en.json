@@ -27075,7 +27075,53 @@
           "correctionWordDescription": "Say it to take back what you just said: “at four, {{word}}, at five”.",
           "correctionWordOff": "None"
         },
-        "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings."
+        "localOnlyNotice": "Dictate in any pane on this computer. {{host}} keeps its own settings.",
+        "snippets": {
+          "trigger": "When I say",
+          "text": "Write",
+          "title": "Snippets",
+          "description": "Say a short phrase and Topo writes the full text, such as your email address.",
+          "remove": "Remove {{trigger}}"
+        },
+        "tone": {
+          "formal": "Formal",
+          "casual": "Casual",
+          "veryCasual": "Very casual",
+          "app": "App or site, such as WhatsApp or Gmail",
+          "title": "Tone by app",
+          "description": "AI cleanup writes in the tone you choose for each app. Your window titles stay on this computer.",
+          "needsCleanup": "Turn on AI cleanup above to use tones.",
+          "remove": "Remove {{app}}",
+          "tone": "Tone"
+        },
+        "history": {
+          "search": "Search what you dictated",
+          "title": "History",
+          "keep": "Keep what I dictate",
+          "keepDescription": "The last 500 dictations into other apps, saved only on this computer.",
+          "clear": "Delete all",
+          "copy": "Copy",
+          "delete": "Delete",
+          "noMatch": "Nothing matches."
+        },
+        "controller": {
+          "label": "Controller buttons",
+          "capturing": "Press the buttons together, then let go.",
+          "description": "Games also receive these buttons, so choose ones you do not play with.",
+          "remove": "Remove controller buttons",
+          "cancel": "Cancel",
+          "choose": "Choose"
+        },
+        "systemWide": {
+          "shortcutTaken": "Another app is using this shortcut. Choose a different one.",
+          "noShortcut": "Choose a shortcut that includes Ctrl, Alt or Cmd.",
+          "label": "Dictate in any app",
+          "followsMode": "Writes what you say wherever your cursor is. Its shortcut follows the mode above.",
+          "pillAlways": "Always show the pill",
+          "pillAlwaysDescription": "Drag it anywhere, or click it to dictate. Off, it shows only while you dictate.",
+          "sounds": "Sounds",
+          "soundsDescription": "Plays a short sound when dictation starts and ends."
+        }
       },
       "advanced": {
         "localOnlyNotice": "Compatibility settings apply to this computer only. {{host}} keeps its own settings."
@@ -27926,6 +27972,14 @@
       "DictationIndicator": {
         "cleaningUp": "Cleaning up…",
         "skipCleanup": "Skip cleanup"
+      },
+      "systemWide": {
+        "copied": "Copied to the clipboard. Paste it where you want it.",
+        "permission": "Allow Topo to control the keyboard in your system settings, then try again.",
+        "unsupported": "This desktop doesn't let Topo type into other apps.",
+        "failed": "Topo couldn't start dictating here.",
+        "notStarted": "Dictation didn't start. Open Topo to see why.",
+        "retryInTopo": "Not transcribed. Open Topo to retry."
       }
     },
     "link": {
@@ -31351,7 +31405,8 @@
       "pageSearch": "Search this page",
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
-      "editorGoToSymbolInWorkspace": "Go to symbol in workspace"
+      "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
+      "voiceDictationAnywhere": "Dictate in any app"
     },
     "group": {
       "global": "Global",
@@ -31654,6 +31709,15 @@
     }
   },
   "native": {
+    "dictation": {
+      "listening": "Listening…",
+      "copyLast": "Copy Last Dictation",
+      "onlyWhileDictating": "Show Only While Dictating",
+      "settings": "Dictation Settings…",
+      "start": "Dictate",
+      "finish": "Finish",
+      "cancel": "Cancel"
+    },
     "about": {
       "gpu": {
         "safeMode": "Disabled (Safe Graphics Mode)",

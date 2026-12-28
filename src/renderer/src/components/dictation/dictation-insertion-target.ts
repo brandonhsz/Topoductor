@@ -38,6 +38,10 @@ export type DictationInsertionTarget =
   | { kind: 'browser'; browserPageId: string }
   | { kind: 'text'; element: HTMLInputElement | HTMLTextAreaElement }
   | { kind: 'contentEditable'; element: HTMLElement }
+  /** Whichever app has focus; main holds on to its window. */
+  | { kind: 'system' }
+
+export const SYSTEM_TARGET: DictationInsertionTarget = { kind: 'system' }
 
 const terminalTargets = new Map<string, TerminalInput>()
 
@@ -202,7 +206,7 @@ function readContentEditableNeighbours(element: HTMLElement): { before: string; 
 
 /**
  * Spaces dictated text from the text around where it lands, inserts it, and resolves whether it landed.
- * A terminal's line can't be read, so `previousText` (the session's last landed text) stands in for it.
+ * A terminal's line and another app's field can't be read, so `previousText` (the session's last landed text) stands in for it.
  */
 export async function insertText(
   text: string,
@@ -215,6 +219,10 @@ export async function insertText(
   if (target.kind === 'terminal') {
     const input = terminalTargets.get(target.tabId)
     return input ? input.insert(spaced(text, previousText, ''), target.paneId) : false
+  }
+  if (target.kind === 'system') {
+    const { refusal } = await window.api.systemDictation.type(spaced(text, previousText, ''))
+    return refusal === null
   }
   if (target.kind === 'browser') {
     // The page spaces the text from its own field.

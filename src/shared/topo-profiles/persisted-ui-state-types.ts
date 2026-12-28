@@ -361,6 +361,8 @@ export type PersistedUIState = {
   petOutsideWindow?: boolean
   /** Where that window's pet stands (bottom center, screen DIPs). Desktop-only. */
   petWindowAnchor?: { x: number; y: number } | null
+  /** Where the system-wide dictation pill floats (bottom center, screen DIPs). Desktop-only. */
+  dictationPillAnchor?: { x: number; y: number } | null
   /** Legacy keys from before the sidekick -> pet rename; read only during migration, new writes use pet* above. */
   sidekickVisible?: boolean
   sidekickId?: string
