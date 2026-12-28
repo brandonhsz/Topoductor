@@ -110,6 +110,11 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
   [
     'topo_worker_origin_and_title_rows_version',
     `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside Topo,') > 0 OR instr(rows.session, '"title":"You are a worker started by Topo,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my Topo coordinator') > 0`
+  ],
+  // Bot chats titled with the recent-chats list or worker warning Topo puts before the request.
+  [
+    'recent_chats_title_rows_version',
+    `instr(rows.session, '"title":"[Topo: your other chats active') > 0 OR instr(rows.session, '"title":"[Topo: Worker status') > 0`
   ]
 ]
 

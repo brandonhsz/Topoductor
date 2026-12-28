@@ -1,6 +1,7 @@
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { TOPOD_WATCHER_READINESS_TIMEOUT } from '#shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import {
   PtySpawnHealthTimeoutError,
   PTY_SPAWN_HEALTH_TIMEOUT_MS,
@@ -63,7 +64,7 @@ export async function preflightTopodNativeRuntime(
     // Observe early rejection while subscribe is still pending.
     void delivered.catch(() => {})
     timer = setTimeout(() => {
-      const error = new Error('Bundled file watcher readiness timed out')
+      const error = new Error(TOPOD_WATCHER_READINESS_TIMEOUT)
       cancellation.abort(error)
       rejectDelivery(error)
     }, WATCHER_READINESS_TIMEOUT_MS)

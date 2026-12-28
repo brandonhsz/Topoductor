@@ -43,7 +43,8 @@ export async function ignoreFolderSetupRunners(topoDirFsPath: string): Promise<v
   }).catch(() => undefined)
 }
 
-const RUNNER_FILE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(sh|cmd)$/
+const UUID = '[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}'
+const RUNNER_FILE = new RegExp(`^${UUID}\\.(sh|cmd)(\\.${UUID}\\.done(\\.tmp)?)?$`)
 
 /** Drops the runners and ignore file Topo wrote in a Task Folder root's `.topo/`, leaving anything else. */
 export async function removeTaskFolderSetupRunners(topoDir: string): Promise<void> {
