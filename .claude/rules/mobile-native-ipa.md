@@ -9,7 +9,7 @@ paths:
 
 The owner sideloads the iOS app (Signulous). OTA bundles only reach binaries whose native code matches `mobile/ota-native-baseline.json`, so a native change never arrives by OTA.
 
-A change moves native code when it touches `mobile/package.json` or `mobile/pnpm-lock.yaml` native deps, `mobile/patches`, `mobile/plugins`, `mobile/modules`, `mobile/packages`, `app.json`/`app.config.js` (except version and buildNumber), or the icon/splash assets. That includes upstream re-syncs that bump Expo or React Native. The Mobile OTA run on main confirms it with `ios: NATIVE CHANGED`.
+A change moves native code when it touches `mobile/package.json` or `mobile/pnpm-lock.yaml` native deps, `mobile/patches`, `mobile/plugins`, `mobile/modules`, `mobile/packages`, `app.json`/`app.config.js` (except version and buildNumber), or the icon/splash assets. That includes dependency bumps of Expo or React Native. The Mobile OTA run on main confirms it with `ios: NATIVE CHANGED`.
 
 Whenever such a change merges to main:
 

@@ -339,3 +339,5 @@ Windows code signing sponsored/provided by [SignPath.io](https://signpath.io), c
 ## License
 
 Topo is free and open source under the [MIT License](LICENSE).
+
+Topo was originally based on [Orca](https://github.com/stablyai/orca), also MIT-licensed; its copyright notice is kept in [LICENSE](LICENSE).

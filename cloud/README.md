@@ -32,7 +32,7 @@ the validation required before rolling out the updated images and host pins.
   the APNs key and sends to phones and browsers through APNs, FCM and Web Push,
   and its wire contract. Deployment is self-hosted on Fly.io, configured entirely from
   this directory — see "Single-owner push gateway" below.
-- `apps/topo-cloud`: the self-hosted sign-in service (Next.js on Vercel, Turso) the desktop
+- `apps/topo-cloud`: the self-hosted sign-in service (Next.js on Vercel or your own PC, Turso) the desktop
   uses in place of Topo Cloud when built with `TOPO_CLOUD_API_URL`. See its README.
 - `packages/connector-contract`: the wire contract between Topo and the
   connector service, which receives Slack, Linear and GitHub events for signed-in

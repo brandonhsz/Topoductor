@@ -1,0 +1,93 @@
+# Topo Cloud's two entrances on the owner's PC. install-windows-front.ps1 sets every {$NAME}.
+{
+	admin off
+	# Let's Encrypt checks the name through the login door, so no DNS credentials live on this PC.
+	http_port {$ACME_PORT}
+	cert_issuer acme {
+		dir {$ACME_DIRECTORY}
+		disable_tlsalpn_challenge
+	}
+}
+
+# Devices in the tailnet: all of Topo Cloud.
+https://{$CLOUD_HOST} {
+	bind {$TAILNET_IP}
+	reverse_proxy 127.0.0.1:{$CLOUD_PORT}
+}
+
+(login) {
+	request_body {
+		max_size 64KB
+	}
+	reverse_proxy 127.0.0.1:{$CLOUD_PORT} {
+		header_up Host {$CLOUD_HOST}
+		header_up X-Forwarded-Host {$CLOUD_HOST}
+		header_up X-Forwarded-Proto https
+		header_up X-Forwarded-For {http.request.header.X-Door-Client}
+		header_up -X-Real-Ip
+		header_up -X-Door-Key
+		header_up -X-Door-Client
+	}
+}
+
+# One refusal for everything: a 401 signs devices out and a 404 makes them forget queued work.
+(tailnet-only) {
+	header Cache-Control no-store
+	header Retry-After 120
+	@browser header Accept *text/html*
+	handle @browser {
+		header Content-Type "text/plain; charset=utf-8"
+		respond "Esta parte de Topo Cloud solo abre con Tailscale conectado." 503
+	}
+	handle {
+		header Content-Type application/json
+		respond `{"error":"tailnet_only"}` 503
+	}
+}
+
+# Everyone else, through Tailscale Funnel and the login door: signing in and staying signed in.
+http://:{$GATE_PORT} {
+	bind 127.0.0.1
+
+	route {
+		# The Funnel address is public too; only the door knows the key.
+		@stranger not header X-Door-Key {$DOOR_KEY}
+		handle @stranger {
+			import tailnet-only
+		}
+
+		# Next resolves %2e%2e, so /web/sign-in/%2e%2e/sign-up would open sign-up: plain spellings only.
+		@odd vars_regexp {http.request.uri} `^[^?]*(%|//|\\|;|/\.\.?(/|\?|$))`
+		handle @odd {
+			import tailnet-only
+		}
+
+		@acme path /.well-known/acme-challenge/*
+		handle @acme {
+			reverse_proxy {$TAILNET_IP}:{$ACME_PORT} {
+				header_up Host {$CLOUD_HOST}
+			}
+		}
+
+		@pages {
+			method GET HEAD
+			path / /sign-in /authorize /account /server-sign-in /v1/desktop/auth/authorize /v1/desktop/auth/clients/orca-server /_next/static/* /icon-192.png /apple-touch-icon.png
+		}
+		handle @pages {
+			import login
+		}
+
+		# No /web/sign-up: accounts are only made from inside the tailnet.
+		@calls {
+			method POST
+			path /web/sign-in /web/authorize /web/server-sign-in /web/sign-out /web/sign-out-everywhere /v1/server-sign-in/requests /v1/server-sign-in/requests/poll /v1/server-sign-in/requests/close /v1/desktop/auth/session /v1/desktop/auth/refresh /v1/desktop/auth/capabilities /v1/desktop/auth/logout /v1/desktop/auth/relay-token
+		}
+		handle @calls {
+			import login
+		}
+
+		handle {
+			import tailnet-only
+		}
+	}
+}

@@ -6,6 +6,8 @@ const workspaceRoot = join(import.meta.dirname, '../..')
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // The traced copy that scripts/package-self-host-release.mjs turns into a portable folder.
+  ...(process.env.TOPO_CLOUD_SELF_HOST_BUILD === '1' ? { output: 'standalone' } : {}),
   // Next's build-time check can't drive TypeScript 7 (tsgo); `pnpm typecheck` runs tsc instead.
   typescript: { ignoreBuildErrors: true },
   serverExternalPackages: ['@libsql/client', 'libsql'],
