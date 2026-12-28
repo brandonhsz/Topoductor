@@ -7223,8 +7223,6 @@
             "rateLimitResetsUnsupportedAntigravity_other": "{{count}} réinitialisations disponibles · à réclamer dans Antigravity",
             "useResetTooltip_many": "Utilise 1 réinitialisation sur {{count}}",
             "rateLimitResetsUnsupportedAntigravity_many": "{{count}} réinitialisations disponibles · à réclamer dans Antigravity",
-            "claudeUseMultiKindTooltip_many": "Utilise 1 réinitialisation sur {{count}}",
-            "claudeLimitResetsAvailable_many": "{{count}} réinitialisations disponibles",
             "codexSignInSuccessOnRuntime": "Connecté à Codex sur {{runtime}}",
             "codexSignInFailedOnRuntime": "Échec de la connexion à Codex sur {{runtime}}.",
             "a95969101f_one": "{{value0}} crédit",

@@ -6788,8 +6788,6 @@
             "resetDaySuffix": "d",
             "useResetTooltip_many": "Usa 1 de {{count}} reinicios",
             "rateLimitResetsUnsupportedAntigravity_many": "{{count}} reinicios disponibles · canjéalos en Antigravity",
-            "claudeUseMultiKindTooltip_many": "Usa 1 de {{count}} reinicios",
-            "claudeLimitResetsAvailable_many": "{{count}} reinicios disponibles",
             "codexSignInSuccessOnRuntime": "Sesión iniciada en Codex en {{runtime}}",
             "codexSignInFailedOnRuntime": "No se pudo iniciar sesión en Codex en {{runtime}}.",
             "a95969101f_one": "{{value0}} crédito",

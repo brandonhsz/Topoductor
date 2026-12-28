@@ -6467,8 +6467,6 @@
             "resetDaySuffix": "d",
             "useResetTooltip_many": "Usa 1 de {{count}} redefinições",
             "rateLimitResetsUnsupportedAntigravity_many": "{{count}} redefinições disponíveis · resgate no Antigravity",
-            "claudeUseMultiKindTooltip_many": "Usa 1 de {{count}} redefinições",
-            "claudeLimitResetsAvailable_many": "{{count}} redefinições disponíveis",
             "codexSignInSuccessOnRuntime": "Login realizado no Codex em {{runtime}}",
             "codexSignInFailedOnRuntime": "Falha no login do Codex em {{runtime}}.",
             "a95969101f_zero": "{{value0}} créditos",

@@ -16,10 +16,15 @@ function contextFor(repoIds?: readonly string[]): RpcContext {
       ...(repoIds ? { repoView: { repoIds } } : {})
     },
     runtime: {
-      listVisibleRepos: () => [
-        { id: 'repo-a', projectGroupId: 'g-a' },
-        { id: 'repo-b', projectGroupId: 'g-b' }
-      ]
+      parts: {
+        catalog: {
+          listVisibleRepos: () => [
+            { id: 'repo-a', projectGroupId: 'g-a' },
+            { id: 'repo-b', projectGroupId: 'g-b' }
+          ]
+        }
+      },
+      listVisibleFolderWorkspaces: () => []
     }
   } as unknown as RpcContext
 }
