@@ -22,15 +22,17 @@ jobs:
   build:
     runs-on: macos-26
     timeout-minutes: 90
-    env:
-      # app.config.js stamps it as CFBundleVersion; installed apps compare it to spot a newer IPA.
-      TOPO_IOS_BUILD_NUMBER: ${{ github.run_number }}
     defaults:
       run:
         working-directory: mobile
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      # app.config.js stamps it as CFBundleVersion; installed apps compare it to spot a newer IPA.
+      # Keep in sync with SIDELOAD_BUILD_NUMBER_OFFSET: the offset keeps builds above the old repository's runs.
+      - name: Set iOS build number
+        run: echo "TOPO_IOS_BUILD_NUMBER=$((GITHUB_RUN_NUMBER + 100))" >> "$GITHUB_ENV"
 
       - name: Select Xcode
         uses: maxim-lobanov/setup-xcode@v1
