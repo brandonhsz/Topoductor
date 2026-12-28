@@ -1,3 +1,4 @@
+import type { WslConnectStepReporter } from './wsl-topod-connect-step-times'
 import type { RuntimeDownload } from '../../node-runtime/pinned-runtime-materializer'
 import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type {
@@ -74,6 +75,8 @@ export type WslTopodDeployOptions = {
   onNodeDownload?: (download: RuntimeDownload | null) => void
   /** Each step of the launch as it starts, for an Add's progress. */
   onStage?: (stage: WslHostAddStage) => void
+  /** Each step as it starts, for the connect's trace line. */
+  onStep?: WslConnectStepReporter
 }
 
 /** What a bridge connect passes straight through to its deploy. */

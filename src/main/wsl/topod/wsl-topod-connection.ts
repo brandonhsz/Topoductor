@@ -29,6 +29,7 @@ import { resolveWslTopodPairing } from './wsl-topod-pairing-identity'
 import * as pairing from './wsl-topod-connect-pairing'
 import { trackWslTopodHostEnvironment } from './wsl-topod-host-environments'
 import { listenWslTopodStdioBridgeOnPreferredPort } from './wsl-topod-stdio-bridge'
+import { trackWslConnectSteps, type WslConnectStepReporter } from './wsl-topod-connect-step-times'
 import { refreshedWslTopodConnection } from './wsl-topod-connection-refresh'
 import { wslConnectDeploySpawns } from './wsl-topod-connect-stop-fence'
 import {
@@ -102,7 +103,13 @@ export class WslTopodConnectionManager {
       this.dependencies.onChange?.(name, this.get(name), status.pending)
     }
     const startedAt = this.generation(key)
-    const operation = this.connect(name, key, options, status).catch((failure: unknown) => {
+    const steps = trackWslConnectSteps(Boolean(options.requireRunning))
+    const connecting = this.connect(name, key, options, status, steps.onStep)
+    void connecting.then(
+      () => steps.finish('ready'),
+      () => steps.finish('not-ready')
+    )
+    const operation = connecting.catch((failure: unknown) => {
       // Closing it can make any step throw: that is the user's (or quit's) end, not a failure.
       const quiet =
         isQuietConnectFailure(failure) && !(failure instanceof WslDistroStoppedInSetUpError)
@@ -206,12 +213,15 @@ export class WslTopodConnectionManager {
     distro: string,
     key: string,
     options: WslTopodConnectOptions,
-    status: WslTopodConnectStatus
+    status: WslTopodConnectStatus,
+    onStep: WslConnectStepReporter
   ): Promise<WslTopodConnection> {
     // Taken before any await, so a close during the running-list read still supersedes this.
     const generation = this.generation(key)
     const stillCurrent = (): boolean => this.generation(key) === generation
+    onStep('running-check')
     await assertWslDistroMayStart(distro, options.requireRunning, stillCurrent)
+    onStep('prepare')
     const environmentId = options.environmentId ?? defaultWslTopodEnvironmentId(distro)
     const label = options.label ?? distro
     const target = { kind: 'wsl', id: environmentId, distro, label } as const
@@ -244,6 +254,7 @@ export class WslTopodConnectionManager {
         pairedOffer: options.freshPairing ? null : await this.enrolledOffer(key, environmentId),
         recordedDistroId: await pairing.distroIdToHold(this.dependencies, options, environmentId),
         signal: options.signal,
+        onStep,
         ...wslAddProgressReporter((pending) => {
           if (!quietProgress && !this.active.has(key) && stillCurrent()) {
             this.dependencies.onChange?.(distro, null, pending)
@@ -254,6 +265,7 @@ export class WslTopodConnectionManager {
       if (launch.outcome === 'deferred') {
         throw new WslTopodLaunchDeferredError(launch)
       }
+      onStep('pairing')
       await assertLive()
       const current = this.active.get(key)
       const enrolled = () => this.enrolledOffer(key, environmentId)

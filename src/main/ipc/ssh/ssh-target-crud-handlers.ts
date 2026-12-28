@@ -74,6 +74,7 @@ function publishRepoReadoptions(repoReadoptions: SshRepoReadoption[]): SshRepoRe
 function omitRendererSshTargetGeneration<
   T extends {
     generation?: unknown
+    portPinned?: unknown
     pendingWorkspaceCleanup?: unknown
     topodProvisioning?: unknown
     topodFence?: unknown
@@ -89,6 +90,7 @@ function omitRendererSshTargetGeneration<
 ): Omit<
   T,
   | 'generation'
+  | 'portPinned'
   | 'pendingWorkspaceCleanup'
   | 'topodProvisioning'
   | 'topodFence'
@@ -101,6 +103,7 @@ function omitRendererSshTargetGeneration<
 > {
   const {
     generation: _generation,
+    portPinned: _portPinned,
     pendingWorkspaceCleanup: _pendingWorkspaceCleanup,
     topodProvisioning: _topodProvisioning,
     topodFence: _topodFence,

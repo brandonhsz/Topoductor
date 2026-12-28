@@ -82,6 +82,7 @@ export type HostWorktreeInfo = {
   staleCounts?: boolean
   // Epoch ms of the last proven counts.
   countsProvenAt?: number
+  catalogRuntimeId?: string
 }
 
 // A WSL host's rows carry these too, so its agents list as the desktop's own do.
@@ -176,6 +177,7 @@ export function homeWorktreeInfo(
       ? { workspaceLineage: data.folderRecords.records }
       : {}),
     ...(failed ? { catalogUnavailable: true, staleCounts: true } : {}),
+    ...(data.catalog?.runtimeId ? { catalogRuntimeId: data.catalog.runtimeId } : {}),
     countsProvenAt: read.dataUpdatedAt
   }
 }

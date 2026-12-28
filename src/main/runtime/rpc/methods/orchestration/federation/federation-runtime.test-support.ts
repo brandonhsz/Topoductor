@@ -59,7 +59,7 @@ export function configureFederationWorkerRuntime(
       state: 'running'
     }
   })
-  vi.spyOn(runtime, 'listTerminals').mockResolvedValue({
+  vi.spyOn(runtime.parts.queries, 'listTerminals').mockResolvedValue({
     terminals: [
       terminal,
       {
@@ -89,12 +89,12 @@ export function configureFederationWorkerRuntime(
     accepted: true,
     bytesWritten: 1
   })
-  vi.spyOn(runtime, 'showTerminal').mockResolvedValue(terminal)
+  vi.spyOn(runtime.parts.queries, 'showTerminal').mockResolvedValue(terminal)
   vi.spyOn(runtime.parts.registry, 'getTerminalLivenessVerdict').mockReturnValue({
     status: 'live',
     ptyIds: [handle]
   })
-  vi.spyOn(runtime, 'readTerminal').mockResolvedValue({
+  vi.spyOn(runtime.parts.queries, 'readTerminal').mockResolvedValue({
     handle,
     status: 'running',
     tail: ['remote output'],

@@ -217,6 +217,7 @@ export const WINDOWS_BOUNDARY_TESTS = [
   'src/main/browser-passwords/browser-password-blank-account.win32.test.ts',
   'src/main/git/worktrees/removal/worktree-removal-real-git.test.ts',
   'src/main/git/worktrees/removal/detached-worktree-removal-real-git.test.ts',
+  'src/main/git/worktrees/removal/windows-worktree-removal-real-git.test.ts',
   'src/main/text-generation/execution/source-control-agent-launch.win32.test.ts',
   'src/main/cli/wsl/wsl-cli-powershell-boundary.test.ts',
   'src/main/topo-profiles/profile-index-store.test.ts',

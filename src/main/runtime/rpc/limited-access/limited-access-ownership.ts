@@ -8,7 +8,7 @@ export type LimitedAccessRuntime = {
     requiredHostId?: undefined,
     options?: { matchFolders?: boolean }
   ): Promise<{ creatorProvenance?: unknown }>
-  showTerminal(handle: string): Promise<{ worktreeId: string }>
+  parts: { queries: { showTerminal(handle: string): Promise<{ worktreeId: string }> } }
   openAgentSessionRecordStore(): Promise<{
     getRecord(sessionId: string): { location: { workspaceId: string } } | null
   }>
@@ -62,7 +62,9 @@ export function createLimitedAccessOwnership(
     requireTerminal: async (handle) =>
       requireWorkspace(
         handle
-          ? await workspaceOf(async () => `id:${(await runtime.showTerminal(handle)).worktreeId}`)
+          ? await workspaceOf(
+              async () => `id:${(await runtime.parts.queries.showTerminal(handle)).worktreeId}`
+            )
           : undefined
       ),
     requireAgentSession: async (sessionId) =>

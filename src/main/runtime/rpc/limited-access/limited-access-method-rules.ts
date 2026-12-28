@@ -174,6 +174,7 @@ export const LIMITED_ACCESS_METHOD_RULES: ReadonlyMap<string, LimitedAccessRule>
   ['terminal.clearBuffer', ownsTerminal],
   ['terminal.resetInputModes', ownsTerminal],
   ['terminal.send', ownsTerminal],
+  ['terminal.submitInput', ownsTerminal],
   ['terminal.wait', ownsTerminal],
   ['terminal.close', ownsTerminal],
   ['terminal.closeTab', ownsTerminal],

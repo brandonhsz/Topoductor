@@ -52,9 +52,13 @@ const runtime: PrivateFolderRuntime = {
     }
     throw new Error('not found')
   },
-  showTerminal: async (handle) => ({
-    worktreeId: handle === 'term-guest' ? 'folder:ws-ana' : 'repo-a::/src/topo'
-  }),
+  parts: {
+    queries: {
+      showTerminal: async (handle) => ({
+        worktreeId: handle === 'term-guest' ? 'folder:ws-ana' : 'repo-a::/src/topo'
+      })
+    }
+  },
   openAgentSessionRecordStore: async () => ({
     getRecord: (sessionId) =>
       sessionId === 'chat-guest'

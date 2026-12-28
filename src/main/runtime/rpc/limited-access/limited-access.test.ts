@@ -34,7 +34,9 @@ function fakeRuntime(): LimitedAccessRuntime {
       }
       return { creatorProvenance: WORKSPACES[selector] }
     },
-    showTerminal: async (handle) => ({ worktreeId: handle.replace(/^term-/, '') }),
+    parts: {
+      queries: { showTerminal: async (handle) => ({ worktreeId: handle.replace(/^term-/, '') }) }
+    },
     openAgentSessionRecordStore: async () => ({
       getRecord: (sessionId) =>
         sessionId.startsWith('session-')

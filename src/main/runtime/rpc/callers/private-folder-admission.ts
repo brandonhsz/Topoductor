@@ -252,7 +252,11 @@ async function terminalInWorkspace(
   handle: string
 ): Promise<boolean> {
   try {
-    return await inWorkspace(runtime, folder, (await runtime.showTerminal(handle)).worktreeId)
+    return await inWorkspace(
+      runtime,
+      folder,
+      (await runtime.parts.queries.showTerminal(handle)).worktreeId
+    )
   } catch {
     return false
   }

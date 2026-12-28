@@ -93,7 +93,7 @@ export const LINKED_THREAD_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: LinkedThreadTerminalChatParams,
     handler: async (params, { runtime }) => {
-      const terminal = await runtime.showTerminal(params.terminalHandle)
+      const terminal = await runtime.parts.queries.showTerminal(params.terminalHandle)
       const rows = runtime
         .getAgentStatusRowsForPane(makePaneKey(terminal.tabId, terminal.leafId))
         .filter((row) => row.providerSession && row.agentType)
