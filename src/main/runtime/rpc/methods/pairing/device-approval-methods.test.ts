@@ -17,7 +17,7 @@ describe('device approval RPC methods', () => {
       }
       const dispatcher = new RpcDispatcher({
         // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Pairing handlers use the supplied contexts; the envelope reads only getRuntimeId and browser routing.
-        runtime: runtime as TopoRuntimeService,
+        runtime: runtime as unknown as TopoRuntimeService,
         methods: PAIRING_METHODS
       })
       void dispatcher.dispatchStreaming(
