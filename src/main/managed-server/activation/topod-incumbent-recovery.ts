@@ -4,7 +4,7 @@ import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 import type { ServeReadiness } from '../../server/serve-readiness'
 import { RELAY_REMOTE_DIR } from '../install/remote-install-root'
 import { TOPOD_STATE_SNAPSHOT_DIR, type TopodActivationRecord } from './topod-activation-record'
-import type { TopodSnapshotVerdict } from './topod-activation-transaction'
+import type { TopodActivateTransaction, TopodSnapshotVerdict } from './topod-activation-transaction'
 import type {
   TopodCandidateProcess,
   TopodCandidateStop
@@ -40,6 +40,8 @@ export type TopodIncumbentRecoveryOptions = TopodSlotOptions & {
   stopForegroundCandidate?: (candidate: TopodCandidateProcess) => Promise<TopodCandidateStop>
   /** True only while that journaled foreground candidate is the last owner the state had: nothing but its start can have changed it. */
   changedOnlyByCandidate?: (candidate: TopodCandidateProcess) => Promise<boolean>
+  /** Told of an undone activation while its journal still exists, so a crash repeats the report instead of losing it. */
+  onActivationUndone?: (transaction: TopodActivateTransaction) => Promise<void>
   /** Excludes every other reader and writer of the state while it is checked and replaced. */
   holdExclusiveState?: <T>(run: () => Promise<T>) => Promise<T>
 }

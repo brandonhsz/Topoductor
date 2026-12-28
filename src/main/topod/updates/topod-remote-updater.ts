@@ -70,6 +70,14 @@ export async function createTopodRemoteUpdaterController(
     options.isSlotComplete ??
     ((remoteDir: string) => probeTopodSlotComplete(remoteDir, host, signal))
   let status: UpdateStatus = await readInitialTopodUpdateStatus(userDataPath)
+  // A manual install that reached the requested version leaves no failure to report.
+  if (
+    status.state === 'error' &&
+    status.version &&
+    compareAppVersions(getAppVersion(), status.version) >= 0
+  ) {
+    status = { state: 'idle' }
+  }
   let checkedRelease: TopodReleaseTarget | null = null
   /** With the release it was downloaded and verified from. */
   let stagedCandidate: (StagedTopodCandidate & { release: TopodReleaseTarget }) | null = null
