@@ -31,7 +31,7 @@ async function scopesOf(
 ): Promise<BrainCallerScopes> {
   const workspaceId = await callerWorkspace(runtime, caller)
   return brainCallerScopes(workspaceId, (repoId) =>
-    runtime
+    runtime.parts.host
       .requireStore()
       .getRepos()
       .find((repo) => repo.id === repoId)

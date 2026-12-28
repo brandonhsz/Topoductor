@@ -18,6 +18,7 @@ import { LOOK_AROUND_REFUSAL } from '../../../../../bots/bot-look-around-policy'
 import { refuseBotGroupRoomCard } from '../../../../../bots/groups/bot-group-session-access'
 import { getStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { TopoRuntimeService } from '../../../../topo-runtime'
+import type { RuntimeHostPart } from '../../../../construction/runtime-host-part'
 import type { ChatHostRuntime } from '../../../../session-tabs/chat/structured-chat-host-contract'
 import { defineMethod, InvalidArgumentError } from '../../../core'
 import { topoSignInServer } from '../../../../../bots/hosts/topo-sign-in-server'
@@ -51,7 +52,7 @@ export async function postConnectorOffer(
   callerSessionId: string,
   bot: Pick<Bot, 'name'>,
   offer: ConnectorOffer,
-  runtime: Pick<TopoRuntimeService, 'servesWithoutWindow'>
+  runtime: { parts: { host: Pick<RuntimeHostPart, 'servesWithoutWindow'> } }
 ): Promise<boolean> {
   refuseBotGroupRoomCard(callerSessionId)
   const host = getStructuredAgentSessionHost()
@@ -63,7 +64,7 @@ export async function postConnectorOffer(
   return host.appendAgentStart(
     destination,
     {
-      body: connectorOfferBody(offer, bot.name, topoSignInServer(runtime)),
+      body: connectorOfferBody(offer, bot.name, topoSignInServer(runtime.parts.host)),
       messageId: `connector-offer:${randomUUID()}`
     },
     Date.now()
@@ -78,11 +79,9 @@ export const CONNECTOR_OFFER_NOT_SHOWN =
  * answer says the card is only in Topo and gives the line that sends the owner to it.
  */
 export async function offerConnectorCard(
-  runtime: Pick<
-    TopoRuntimeService,
-    'servesWithoutWindow' | 'requireStore' | 'getExternalConversationSeam'
-  > &
-    ChatHostRuntime,
+  runtime: Pick<TopoRuntimeService, 'getExternalConversationSeam'> & {
+    parts: { host: Pick<RuntimeHostPart, 'servesWithoutWindow' | 'requireStore'> }
+  } & ChatHostRuntime,
   callerSessionId: string,
   bot: Pick<Bot, 'id' | 'name'>,
   offer: ConnectorOffer,
@@ -106,8 +105,9 @@ export async function offerConnectorCard(
 
 /** The bot's thread this turn answers, as its workers' reports go there; null for a turn in Topo. */
 function answeredThread(
-  runtime: Pick<TopoRuntimeService, 'requireStore' | 'getExternalConversationSeam'> &
-    ChatHostRuntime,
+  runtime: Pick<TopoRuntimeService, 'getExternalConversationSeam'> & {
+    parts: { host: Pick<RuntimeHostPart, 'requireStore'> }
+  } & ChatHostRuntime,
   sessionId: string,
   bot: Pick<Bot, 'id'>
 ) {
@@ -117,7 +117,7 @@ function answeredThread(
       return null
     }
     return (
-      findLinksForSession(runtime.requireStore(), sessionId).find(
+      findLinksForSession(runtime.parts.host.requireStore(), sessionId).find(
         (entry) => entry.link.bot?.botId === bot.id
       )?.link ?? null
     )
@@ -140,7 +140,7 @@ export const BOT_CONNECTOR_OFFER_METHOD = defineMethod({
       bot,
       source,
       runtime.getConnectorCloud()?.status(),
-      topoSignInServer(runtime)
+      topoSignInServer(runtime.parts.host)
     )
     if (signIn) {
       if (signIn.offered) {

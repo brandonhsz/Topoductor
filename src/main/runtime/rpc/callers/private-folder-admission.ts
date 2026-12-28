@@ -13,8 +13,8 @@ import {
 } from '../../../../shared/workspace/identity/workspace-scope'
 import type { LimitedAccessRuntime } from '../limited-access/limited-access-ownership'
 
-export type PrivateFolderRuntime = Pick<LimitedAccessRuntime, 'openAgentSessionRecordStore'> & {
-  parts: Pick<LimitedAccessRuntime['parts'], 'queries'> & {
+export type PrivateFolderRuntime = {
+  parts: Pick<LimitedAccessRuntime['parts'], 'queries' | 'host'> & {
     catalog: {
       showManagedWorktree(
         selector: string,
@@ -274,7 +274,7 @@ async function agentSessionInWorkspace(
   sessionId: string
 ): Promise<boolean> {
   try {
-    const record = (await runtime.openAgentSessionRecordStore()).getRecord(sessionId)
+    const record = (await runtime.parts.host.openAgentSessionRecordStore()).getRecord(sessionId)
     return record ? await inWorkspace(runtime, folder, record.location.workspaceId) : false
   } catch {
     return false

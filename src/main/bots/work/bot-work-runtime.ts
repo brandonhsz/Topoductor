@@ -8,7 +8,7 @@ import {
 } from '../../external-conversations/external-conversation-links'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
-import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeHostPart } from '../../runtime/construction/runtime-host-part'
 import type { RuntimeOrchestrationPart } from '../../runtime/orchestration/runtime-orchestration-part'
 import type { ChatHostRuntime } from '../../runtime/session-tabs/chat/structured-chat-host-contract'
 import type { PaneAgentsPart } from '../../runtime/agent-session/status/pane-agents-part'
@@ -43,21 +43,21 @@ import {
 
 type TurnMessage = Pick<AgentJournalMessageItem, 'origin'>
 
-export type BotWorkRuntime = Pick<TopoRuntimeService, 'getAgentStatusSnapshotFn'> &
-  ChatHostRuntime & {
-    parts: {
-      orchestration: Pick<
-        RuntimeOrchestrationPart,
-        | 'getOrchestrationDb'
-        | 'resolveOrchestrationWorkerServer'
-        | 'callOrchestrationWorkerServer'
-        | 'getOrchestrationFleetAgentStatusSnapshot'
-      >
-      agents: Pick<PaneAgentsPart, 'checkTerminalAgentPresence'>
-    }
-    showManagedTerminalWorkspace: BotWorkWorkspaceShow
-    linkStore: () => BotWorkLinkStore | null
+export type BotWorkRuntime = ChatHostRuntime & {
+  parts: {
+    host: Pick<RuntimeHostPart, 'getAgentStatusSnapshotFn'>
+    orchestration: Pick<
+      RuntimeOrchestrationPart,
+      | 'getOrchestrationDb'
+      | 'resolveOrchestrationWorkerServer'
+      | 'callOrchestrationWorkerServer'
+      | 'getOrchestrationFleetAgentStatusSnapshot'
+    >
+    agents: Pick<PaneAgentsPart, 'checkTerminalAgentPresence'>
   }
+  showManagedTerminalWorkspace: BotWorkWorkspaceShow
+  linkStore: () => BotWorkLinkStore | null
+}
 
 /** 'local', or the paired server a Dispatch runs on: federated, or the server's own. */
 export function botWorkHostOf(db: OrchestrationDb, dispatchId: string): BotWorkHost {

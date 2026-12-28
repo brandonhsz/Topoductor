@@ -39,9 +39,9 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
         parts: {
           orchestration: runtime.parts.orchestration,
           agents: runtime.parts.agents,
-          chatHost: { ensureStructuredAgentSessionHost: async () => undefined }
-        },
-        getAgentStatusSnapshotFn: runtime.getAgentStatusSnapshotFn
+          chatHost: { ensureStructuredAgentSessionHost: async () => undefined },
+          host: runtime.parts.host
+        }
       }
       return getStructuredAgentSessionHost()
         ? readDispatchWorkers(reads, dispatchIds, { lostTerminalsEnded: true })
@@ -62,7 +62,7 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
 
 function showNativeBotWorkerNotice(runtime: TopoRuntimeService, notice: BotWorkerNotice): void {
   const bot = runtime.bots.list().find((candidate) => candidate.id === notice.botId)
-  const settings = runtime.requireStore().getSettings().notifications
+  const settings = runtime.parts.host.requireStore().getSettings().notifications
   if (
     !bot ||
     settings?.enabled === false ||

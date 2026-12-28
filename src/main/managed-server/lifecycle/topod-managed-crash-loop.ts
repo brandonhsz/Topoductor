@@ -13,6 +13,7 @@ import { wakeLeavingFailedBun } from './topod-managed-bun-wake'
 import { readMachineBoot, type MachineBoot } from './topod-machine-boot'
 import { ManagedTopodEventWindow } from './topod-managed-event-window'
 import { onForgetManagedTopodAutomaticFailures } from './topod-managed-loaded-state'
+import { trackManagedTopodStart } from './topod-managed-start-tracking'
 import type { wakeStoppedManagedTopod } from './topod-managed-wake'
 
 export const MAX_FAILED_RUNS_PER_WINDOW = 3
@@ -184,6 +185,10 @@ export function wakeManagedTopodUnlessCrashLooping(
     return wakeUnlessEngaged(environmentId, epoch, hostLabel, slot, onStarting)
   })()
   wakes.set(environmentId, wake)
+  trackManagedTopodStart(
+    environmentId,
+    wake.then(({ outcome }) => outcome === 'started' || outcome === 'not-activated')
+  )
   void wake
     .catch(() => {})
     .finally(() => {

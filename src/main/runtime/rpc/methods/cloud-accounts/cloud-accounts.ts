@@ -50,7 +50,7 @@ async function targetRepo(
     )
   }
   const repo = localRepoRef(
-    runtime
+    runtime.parts.host
       .requireStore()
       .getRepos()
       .find((entry) => entry.id === repoId)
@@ -62,7 +62,7 @@ async function targetRepo(
 }
 
 function localRepos(runtime: TopoRuntimeService): CloudRepoRef[] {
-  return runtime
+  return runtime.parts.host
     .requireStore()
     .getRepos()
     .map(localRepoRef)

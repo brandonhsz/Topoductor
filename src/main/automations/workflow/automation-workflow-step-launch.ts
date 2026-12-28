@@ -22,7 +22,10 @@ export async function launchAutomationWorkflowStep(
     throw new Error('This run has no workspace to continue in.')
   }
   // A restart replays the same identity; an accepted prompt is observed, never sent again.
-  const receipt = readAutomationRunReceipt(await runtime.openAgentSessionRecordStore(), identity)
+  const receipt = readAutomationRunReceipt(
+    await runtime.parts.host.openAgentSessionRecordStore(),
+    identity
+  )
   if (receipt?.kind === 'chat' && receipt.accepted) {
     return { chatSessionId: receipt.sessionId, workspaceId: receipt.workspaceId }
   }

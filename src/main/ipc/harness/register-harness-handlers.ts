@@ -73,7 +73,7 @@ async function harnessChatProvider(
     return null
   }
   try {
-    const store = await runtime.openAgentSessionRecordStore()
+    const store = await runtime.parts.host.openAgentSessionRecordStore()
     const provider = store.getConversation(chatSessionId)?.provider
     return provider && isTuiAgent(provider) ? provider : null
   } catch {

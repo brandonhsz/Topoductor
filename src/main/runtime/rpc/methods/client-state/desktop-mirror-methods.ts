@@ -19,7 +19,7 @@ export const DESKTOP_MIRROR_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }) => {
-      const settings = runtime.requireStore().getSettings()
+      const settings = runtime.parts.host.requireStore().getSettings()
       return {
         settings: pickDesktopMirrorSettings(settings),
         ui: pickDesktopMirrorUi(runtime.parts.commands.getUIState()),
@@ -34,7 +34,7 @@ export const DESKTOP_MIRROR_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: DesktopMirrorPatch,
     handler: (params, { runtime }) => {
-      const store = runtime.requireStore()
+      const store = runtime.parts.host.requireStore()
       const current = store.getSettings()
       const patch = pickDesktopMirrorSettings(params, current)
       if (Object.keys(patch).length > 0) {

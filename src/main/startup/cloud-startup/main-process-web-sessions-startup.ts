@@ -26,7 +26,7 @@ export function startMainProcessCloudWebSessions(runtimeRpc: TopoRuntimeRpcServe
       webSessions = installCloudWebSessions({
         rpcServer: runtimeRpc,
         settings: store,
-        machineName: () => runtime.readMachineName(),
+        machineName: () => runtime.parts.host.readMachineName(),
         profileUserDataPath: getProfileUserDataPath(),
         pairingUserDataPath: getCanonicalUserDataPath(),
         hasWebClient: findBundledWebClientRoot(app.getAppPath()) !== undefined,

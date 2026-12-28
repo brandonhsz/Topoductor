@@ -88,7 +88,7 @@ function connectedCloud(runtime: RpcContext['runtime'], botName: string) {
   // Signed out, or a sign-in Topo Cloud refused after its hello (features stay cached): say so, and
   // on a headless server how it signs in, before calling a cloud that would refuse it.
   if (topoCloudNeedsSignIn(cloudStatus)) {
-    throw signedOutError({ server: topoSignInServer(runtime), botName })
+    throw signedOutError({ server: topoSignInServer(runtime.parts.host), botName })
   }
   if (!cloud || !features) {
     throw new ConnectorActError(
@@ -212,7 +212,7 @@ export async function actAsBot(request: ActRequest, context: RpcContext, turn?: 
   }
   if (!answer.ok) {
     throw actFailure(verb, ref, answer, {
-      server: topoSignInServer(runtime),
+      server: topoSignInServer(runtime.parts.host),
       botName: bot.name
     })
   }

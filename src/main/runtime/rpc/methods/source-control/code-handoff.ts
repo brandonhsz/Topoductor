@@ -28,7 +28,7 @@ export const CODE_HANDOFF_RPC_METHODS = [
           `code_handoff_unsupported: ${repo.displayName} is not a Git project on this host's own disk.`
         )
       }
-      const { wslDistro } = getLocalProjectWorktreeGitOptions(runtime.requireStore(), repo)
+      const { wslDistro } = getLocalProjectWorktreeGitOptions(runtime.parts.host.requireStore(), repo)
       return beginReceivingCode(
         { path: repo.path, ...(wslDistro ? { wslDistro } : {}) },
         candidates

@@ -59,16 +59,18 @@ const runtime: PrivateFolderRuntime = {
       showTerminal: async (handle) => ({
         worktreeId: handle === 'term-guest' ? 'folder:ws-ana' : 'repo-a::/src/topo'
       })
+    },
+    host: {
+      openAgentSessionRecordStore: async () => ({
+        getRecord: (sessionId) =>
+          sessionId === 'chat-guest'
+            ? { location: { workspaceId: 'folder:ws-ana' } }
+            : sessionId === 'chat-owner'
+              ? { location: { workspaceId: 'repo-a::/src/topo' } }
+              : null
+      })
     }
-  },
-  openAgentSessionRecordStore: async () => ({
-    getRecord: (sessionId) =>
-      sessionId === 'chat-guest'
-        ? { location: { workspaceId: 'folder:ws-ana' } }
-        : sessionId === 'chat-owner'
-          ? { location: { workspaceId: 'repo-a::/src/topo' } }
-          : null
-  })
+  }
 }
 
 const admit = (method: string, params: unknown) =>

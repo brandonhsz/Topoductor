@@ -38,7 +38,7 @@ export function startMainProcessAccountDevices(
         accountDevices = installAccountDevices({
           kind,
           rpcServer: runtimeRpc,
-          machineName: () => runtime.readMachineName(),
+          machineName: () => runtime.parts.host.readMachineName(),
           profileUserDataPath: getProfileUserDataPath(),
           environmentsUserDataPath: () => app.getPath('userData'),
           store,
@@ -49,7 +49,7 @@ export function startMainProcessAccountDevices(
             runtime,
             devices: accountDevices,
             profileUserDataPath: getProfileUserDataPath(),
-            machineName: () => runtime.readMachineName()
+            machineName: () => runtime.parts.host.readMachineName()
           })
         }
       }

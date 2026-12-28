@@ -158,11 +158,16 @@ function observeAfterRestart(chat: Chat, sentByRun: boolean) {
   } as never)
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: only the runtime calls the observer makes
   const runtime = {
-    parts: { chatHost: { ensureStructuredAgentSessionHost: async () => {} } },
-    openAgentSessionRecordStore: async () => ({
-      getOperationRow: () => chat.operationRow,
-      getConversation: () => ({ provider: 'claude', location: { workspaceId: 'ws-1' } })
-    })
+    parts: {
+      host: {
+        openAgentSessionRecordStore: async () => ({
+          getOperationRow: () => chat.operationRow,
+          getConversation: () => ({ provider: 'claude', location: { workspaceId: 'ws-1' } })
+        }),
+        requireStore: () => ({ listAutomations: () => [] })
+      },
+      chatHost: { ensureStructuredAgentSessionHost: async () => {} }
+    }
   } as unknown as TopoRuntimeService
   const controller = new AbortController()
   chat.cancel = () => controller.abort()
@@ -197,8 +202,11 @@ it('settles a run from its own turn after a restart, by how that turn ended', as
 })
 
 it('finds a room run by the same derived id', async () => {
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an empty room reads only its messages
-  const groups = { store: { roomMessages: () => [] }, runtime: {} } as unknown as BotGroupRuntime
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: an empty room reads only its messages and opens the db
+  const groups = {
+    store: { roomMessages: () => [], watchAppends: () => () => false },
+    runtime: { parts: { orchestration: { getOrchestrationDb: () => ({}) } } }
+  } as unknown as BotGroupRuntime
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reservation reads only these fields
   const room = { id: 'room-1', members: [{ botId: 'b1', sessionId: 'chat-1' }] } as BotGroup
   // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: reservation reads only these fields

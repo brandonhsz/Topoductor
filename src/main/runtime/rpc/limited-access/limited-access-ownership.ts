@@ -12,10 +12,12 @@ export type LimitedAccessRuntime = {
         options?: { matchFolders?: boolean }
       ): Promise<{ creatorProvenance?: unknown }>
     }
+    host: {
+      openAgentSessionRecordStore(): Promise<{
+        getRecord(sessionId: string): { location: { workspaceId: string } } | null
+      }>
+    }
   }
-  openAgentSessionRecordStore(): Promise<{
-    getRecord(sessionId: string): { location: { workspaceId: string } } | null
-  }>
 }
 
 export class LimitedAccessDenied extends Error {}
@@ -76,7 +78,9 @@ export function createLimitedAccessOwnership(
       requireWorkspace(
         sessionId
           ? await workspaceOf(async () => {
-              const record = (await runtime.openAgentSessionRecordStore()).getRecord(sessionId)
+              const record = (await runtime.parts.host.openAgentSessionRecordStore()).getRecord(
+                sessionId
+              )
               return record ? `id:${record.location.workspaceId}` : null
             })
           : undefined

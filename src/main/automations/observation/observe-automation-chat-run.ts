@@ -42,7 +42,7 @@ export async function observeAutomationChatRun(
   if (!run.chatSessionId) {
     throw new Error('Chat session unavailable')
   }
-  const store = await runtime.openAgentSessionRecordStore()
+  const store = await runtime.parts.host.openAgentSessionRecordStore()
   const agent =
     tuiAgentDisplayName(store.getConversation(run.chatSessionId)?.provider ?? 'Agent') ?? 'Agent'
   const messageId = resolveAutomationChatRunMessageId(store, run, sentByRun)
@@ -54,8 +54,8 @@ export async function observeAutomationChatRun(
   }
   const automation =
     options.automation ??
-    (typeof runtime.requireStore === 'function'
-      ? runtime
+    (typeof runtime.parts.host.requireStore === 'function'
+      ? runtime.parts.host
           .requireStore()
           .listAutomations?.()
           .find((entry) => entry.id === run.automationId)
