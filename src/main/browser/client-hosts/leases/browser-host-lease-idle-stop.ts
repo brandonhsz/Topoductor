@@ -1,12 +1,12 @@
 // A browser-host lease on a WSL host stays attached while it hosts pages (one hosting none is
 // released after two minutes): it must neither keep that host awake on its own nor wake it again
 // once its Topo stopped it idle.
-import { RemoteRuntimeClientError } from '../../../../shared/remote-runtime/remote-runtime-client-error'
-import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '../../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
+import { IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY } from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
 import {
   RUNTIME_IDLE_STOPPED_ERROR_CODE,
   RUNTIME_IDLE_STOPPED_MESSAGE
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-idle-stop-signal'
+} from '#shared/remote-runtime/topod-lifecycle/topod-idle-stop-signal'
 import { isWslTopodEnvironmentId } from '../../../wsl/topod/wsl-topod-environment-id'
 import { isWslHostIdleStopped } from '../../../wsl/host-lifecycle/wsl-host-idle-stop'
 

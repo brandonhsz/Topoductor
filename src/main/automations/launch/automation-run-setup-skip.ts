@@ -1,8 +1,8 @@
-import { scopeHooksToRepoKind } from '../../../shared/folder-workspaces/folder-workspace-hooks'
-import type { Automation } from '../../../shared/automations/automation-definition'
-import type { AutomationDispatchResult } from '../../../shared/automations/history/automation-run'
-import type { Repo } from '../../../shared/repository/repo-types'
-import { getSetupTrustContent } from '../../../shared/workspace-setup/hooks/topo-hook-setup-config'
+import { scopeHooksToRepoKind } from '#shared/folder-workspaces/folder-workspace-hooks'
+import type { Automation } from '#shared/automations/automation-definition'
+import type { AutomationDispatchResult } from '#shared/automations/history/automation-run'
+import type { Repo } from '#shared/repository/repo-types'
+import { getSetupTrustContent } from '#shared/workspace-setup/hooks/topo-hook-setup-config'
 import {
   checkCreatedWorktreeSetupTrust,
   hashTopoHookTrustContent,
@@ -11,16 +11,16 @@ import {
 import { readUnattendedSetupTrustContext } from '../../workspace-hooks/effective-hook-config'
 import { loadHooksAsync } from '../../workspace-hooks/hooks'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeCommands } from '../../runtime/construction/runtime-commands-contract'
 
 /**
  * Report on the run when its new workspace's setup was skipped because the branch's setup differs
  * from what was approved for the automation or lacks host trust; nobody is there to see a prompt.
  */
 export async function automationRunSetupSkip(
-  runtime: Pick<
-    TopoRuntimeService,
-    'showManagedWorktree' | 'getCommittedTrustedTopoHooks' | 'getUIState' | 'listRepos'
-  >,
+  runtime: Pick<TopoRuntimeService, 'showManagedWorktree' | 'listRepos'> & {
+    parts: { commands: Pick<RuntimeCommands, 'getCommittedTrustedTopoHooks'> }
+  },
   automation: Pick<Automation, 'workspaceMode' | 'setupDecision' | 'setupTrustHash'>,
   repo: Repo,
   workspaceId: string
@@ -44,7 +44,7 @@ export async function automationRunSetupSkip(
         yamlHooks,
         automation.setupDecision,
         {},
-        readUnattendedSetupTrustContext(runtime)
+        readUnattendedSetupTrustContext(runtime.parts.commands, runtime)
       )
     ) {
       const scriptContent = getSetupTrustContent(yamlHooks)

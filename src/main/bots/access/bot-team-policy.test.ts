@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createDefaultLocalTopoProfile } from '../../../shared/topo-profiles/topo-profiles'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/topo-profiles/topo-cloud-team-policy'
-import { BotsDisabledError } from '../../../shared/bots-switch'
+import { createDefaultLocalTopoProfile } from '#shared/topo-profiles/topo-profiles'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
+import { BotsDisabledError } from '#shared/bots-switch'
 import {
   initializeActiveTeamProfile,
   observeActiveTeamSession

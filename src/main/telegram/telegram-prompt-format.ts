@@ -94,13 +94,19 @@ export async function postTelegramPrompt(
           : prompt.question
   const options = prompt.kind === 'unsupported' ? [] : prompt.options
   const topoOnly = !masked && options.length === 0
+  // In a group a message that is no reply may never reach the assistant.
+  const typed = isPrivateTelegramChatId(target.chatId)
+    ? 'Type your answer here.'
+    : 'Reply to this message to answer.'
+  const how =
+    prompt.kind === 'unsupported' && prompt.byReply ? typed : 'Answer in Topo to continue.'
   const msg = await client.sendMessage({
     chatId: target.chatId,
     text: topoOnly
-      ? promptWithStatus(text, 'Answer in Topo to continue.')
+      ? promptWithStatus(text, how)
       : sliceAtCodeUnitLimit(text, TELEGRAM_MAX_MESSAGE_CHARS),
     parseMode: topoOnly ? 'HTML' : undefined,
-    messageThreadId: target.kind === 'topic' ? target.threadId : undefined,
+    messageThreadId: target.threadId,
     replyMarkup: masked || topoOnly ? undefined : buildPromptKeyboard(token, options, isApproval)
   })
   if (masked) {

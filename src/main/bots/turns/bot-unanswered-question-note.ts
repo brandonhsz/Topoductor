@@ -1,9 +1,9 @@
 // Every few person turns of a chat acting for the bot's owner: put a question they left unanswered on an item.
 // And the reverse: when the chat's own Needs you items change, list them so an answer in chat clears them.
-import { isTopoSessionId } from '../../../shared/agent-session/identity/topo-session-address'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { canonicalTopoSessionId } from '../../runtime/orchestration/addressing/session-lineage/canonical-topo-session-id'
 import { BOT_TOPO_CLI } from './bot-topo-cli-command'
-import { fenceQuotedText } from '../../../shared/quoted-text-fence'
+import { fenceQuotedText } from '#shared/quoted-text-fence'
 import type { BotNeedsYouItem } from '../chats/bot-active-work'
 import type { BotTurnNote } from '../items/bot-idle-items-note'
 

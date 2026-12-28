@@ -22,7 +22,7 @@ import {
   buildTopodCli,
   TOPOD_BUNDLE_PLUGINS,
   TOPOD_CHILD_ENTRY_POINTS,
-  TOPOD_COMMONJS_MODULE_OPTIONS,
+  TOPOD_BUN_COMMONJS_MODULE_OPTIONS,
   TOPOD_EXTERNAL_MODULES,
   TOPOD_PRODUCTION_DEFINES,
   TOPOD_SERVER_BUILD_TARGET,
@@ -302,7 +302,7 @@ if (targetPlatform === 'darwin') {
 await Promise.all([
   ...Object.values(TOPOD_CHILD_ENTRY_POINTS).map((entry) =>
     build({
-      ...TOPOD_COMMONJS_MODULE_OPTIONS,
+      ...TOPOD_BUN_COMMONJS_MODULE_OPTIONS,
       entryPoints: [join(ROOT, entry)],
       bundle: true,
       platform: 'node',
@@ -314,7 +314,7 @@ await Promise.all([
       minify: true,
       sourcemap: false,
       define: {
-        ...TOPOD_COMMONJS_MODULE_OPTIONS.define,
+        ...TOPOD_BUN_COMMONJS_MODULE_OPTIONS.define,
         'process.env.NODE_ENV': '"production"'
       },
       logLevel: 'error'

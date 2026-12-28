@@ -18,6 +18,8 @@ const BASH: readonly (readonly [string, string])[] = [
   ['topo bot chats close chat:1 --bot ranger', 'changes which tabs are open'],
   ['topo bot chats --bot ranger close chat:1', 'changes which tabs are open'],
   ['topo bot chats --json close chat:1', 'changes which tabs are open'],
+  ['topo bot chats -- close chat:1', 'changes which tabs are open'],
+  ['topo bot chats --h close chat:1 --help=false', 'changes which tabs are open'],
   ['topo bot chats open chat:1 --bot ranger --focus', 'changes which tabs are open'],
   ['topo bot chats --bot ranger open chat:1 --focus', 'changes which tabs are open'],
   ['topo bot chats --json open chat:1', 'changes which tabs are open'],

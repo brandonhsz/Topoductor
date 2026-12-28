@@ -1,8 +1,8 @@
 // How a bot's instructions name this app's Topo CLI, and how Look around reads that name back.
-import { getAppEnvironment, hasAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
-import { TOPO_CLI_SHELL_LAUNCHER } from '../../../shared/cli/topo-cli-display-command'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../shared/execution-host/execution-host'
+import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { AgentSessionRecord } from '#shared/agent-session/lifecycle/agent-session-record'
+import { TOPO_CLI_SHELL_LAUNCHER } from '#shared/cli/topo-cli-display-command'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
 import { thisAppTopoCliLauncher } from '../../cli/launchers/this-app-topo-cli-launcher'
 import { BOT_CLI_PREFIX, PLAIN_WORD } from '../look-around/bot-look-around-shell-syntax'
 

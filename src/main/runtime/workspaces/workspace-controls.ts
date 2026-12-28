@@ -149,12 +149,7 @@ function createWorkspaceArchive(
     removeManagedWorktree: (selector, options) =>
       workspaceRemoval.managedRemoval.remove(selector, options),
     getLocalGitExecutionOptionArgs: (repo) => catalog.getLocalGitExecutionOptionArgs(repo),
-    readSetupTrust: () =>
-      readUnattendedSetupTrustContext({
-        getCommittedTrustedTopoHooks: () => commands.getCommittedTrustedTopoHooks(),
-        getUIState: () => commands.getUIState(),
-        listRepos: () => catalog.listRepos()
-      }),
+    readSetupTrust: () => readUnattendedSetupTrustContext(commands, catalog),
     invalidateScan: (repoId) => {
       catalog.invalidateResolvedWorktreeCache()
       catalog.invalidateWorktreeScanCacheForRepo(repoId)

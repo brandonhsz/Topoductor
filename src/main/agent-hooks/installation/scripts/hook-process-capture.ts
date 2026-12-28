@@ -71,8 +71,15 @@ export function buildHookProcessCapture(
     '            topo_agent_stat_fields ${topo_agent_stat##*) }',
     '          fi ;; esac ;; esac ;; esac',
     '    IFS= read -r topo_agent_boot 2>/dev/null < /proc/sys/kernel/random/boot_id',
+    // A sandbox's own PID namespace numbers this PID, so the host must not look it up. Only the root
+    // namespace has kthreadd as PID 2; seeing it and this shell's own PID there saves the readlink fork.
+    '    topo_agent_ns= topo_agent_kthreadd= topo_agent_self=',
+    '    IFS= read -r topo_agent_kthreadd 2>/dev/null < /proc/2/comm',
+    '    IFS=" " read -r topo_agent_self topo_agent_line 2>/dev/null < /proc/self/stat',
+    '    [ "$topo_agent_kthreadd $topo_agent_self" = "kthreadd $$" ] || topo_agent_ns=$(readlink /proc/self/ns/pid 2>/dev/null)',
+    '    case "$topo_agent_ns" in "pid:["*"]") topo_agent_ns=",\\"pidNamespace\\":\\"$topo_agent_ns\\"" ;; *) topo_agent_ns= ;; esac',
     '    case "$topo_agent_start" in ""|*[!0-9]*) ;; *)',
-    '      [ -z "$topo_agent_boot" ] || topo_agent_process="{\\"pid\\":$topo_agent_pid,\\"platform\\":\\"linux\\",\\"startTime\\":\\"$topo_agent_boot:$topo_agent_start\\"}" ;; esac',
+    '      [ -z "$topo_agent_boot" ] || topo_agent_process="{\\"pid\\":$topo_agent_pid,\\"platform\\":\\"linux\\",\\"startTime\\":\\"$topo_agent_boot:$topo_agent_start\\"$topo_agent_ns}" ;; esac',
     // Bash sets OSTYPE on macOS; other shells still ask uname.
     '  elif case "${OSTYPE-}" in darwin*) ;; *) [ "$(uname -s 2>/dev/null)" = Darwin ] ;; esac; then',
     ...darwin,

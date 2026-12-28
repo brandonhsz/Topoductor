@@ -1690,6 +1690,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
     phone: 'execution-host',
     teammate: { class: 'scoped', hostWindow: 'none' }
   },
+  'git.retryStaleBase': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.revert': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.sequencerAbort': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
   'git.sequencerContinue': { phone: 'refused', teammate: { class: 'scoped', hostWindow: 'none' } },
@@ -2006,6 +2007,7 @@ export const DECLARED_RPC_CALLERS: Readonly<Record<string, RpcMethodCallers>> = 
   'google.gmail.read': { phone: 'refused', teammate: 'refused' },
   'google.gmail.search': { phone: 'refused', teammate: 'refused' },
   'google.gmail.send': { phone: 'refused', teammate: 'refused' },
+  'google.gmail.trashDraft': { phone: 'refused', teammate: 'refused' },
   'google.readDownload': { phone: 'refused', teammate: 'refused' },
   'google.sheets.append': { phone: 'refused', teammate: 'refused' },
   'google.sheets.create': { phone: 'refused', teammate: 'refused' },

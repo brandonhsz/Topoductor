@@ -42,7 +42,7 @@ export async function syncBunDaemonSwitch(
     return record.state === 'present' ? record.raw : null
   }
   const saved = await read(TOPOD_BUN_DAEMON_SWITCH_FILENAME)
-  const selection = linuxServerTerminalSelection()
+  const selection = linuxServerTerminalSelection(context.serverTarget)
   if (selection === 'on' && !(saved && isTopodBunDaemonOn(saved))) {
     await writeAtomicTopodRemoteRecord(
       target,

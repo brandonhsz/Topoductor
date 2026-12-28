@@ -13,6 +13,7 @@ import {
 } from '../../git/pr-diff-base/changed-sources.mjs'
 import { dropReverts } from '../../git/pr-diff-base/revert-history.mjs'
 import { runOxlintScan } from './oxlint-json-scan.mjs'
+import { typeAwareScanGroups } from '../../static-analysis/type-aware-lint/narrow-type-aware-projects.mjs'
 import { createExistingTypeAssertionMatcher } from '../../static-analysis/type-assertion-budget/existing-type-assertions.mjs'
 import { scanClassChainGrowth } from './class-chain-growth.mjs'
 import { scanFunctionGrowth } from './function-growth.mjs'
@@ -502,7 +503,11 @@ export function main(
 
   let failures = 0
   for (const scan of OXLINT_SCANS) {
-    const diagnostics = runOxlintScan(root, scan, files).filter(
+    const groups = scan.args.includes('--type-aware')
+      ? typeAwareScanGroups(root, files)
+      : [{ files, env: process.env }]
+    const found = groups.flatMap((group) => runOxlintScan(root, scan, group.files, root, group.env))
+    const diagnostics = found.filter(
       (diagnostic) =>
         !isSuppressedDiagnostic(diagnostic, root) &&
         !isCastingDirectiveUnusedWarning(diagnostic, root) &&

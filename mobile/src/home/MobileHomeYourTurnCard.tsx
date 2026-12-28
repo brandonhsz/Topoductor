@@ -11,7 +11,7 @@ import { MobileBotAvatar } from '../bots/avatars/MobileBotAvatar'
 import { mobileBotAvatarSource } from '../bots/host-bot-row-facts'
 import { hostBotsKey } from '../bots/core/host-bots-read'
 import { ChatAskAnswers, resolveChatAsk } from '../bots/items/MobileBotNeedsYouAnswers'
-import { NeedsYouButtons } from '../bots/items/MobileBotNeedsYouChips'
+import { NeedsYouButtons } from './MobileHomeYourTurnButtons'
 import type { NeedsYouAnswer } from '../bots/items/needs-you-held-answers'
 import { useWaitingChatRequest } from '../bots/items/waiting-chat-current-request'
 import { HostStatusGatesContext } from '../components/host-connection/host-protocol-gates-context'
@@ -161,7 +161,6 @@ function AgentCardBody(props: {
           sessionId={props.sessionId}
           request={request}
           summaryShownInRow
-          variant="buttons"
           title={row.title}
           client={props.client}
           disabled={row.offline}

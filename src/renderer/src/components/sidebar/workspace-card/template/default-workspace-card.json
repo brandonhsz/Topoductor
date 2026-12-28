@@ -86,7 +86,10 @@
                 },
                 {
                   "el": "Title",
-                  "props": { "dimWhenRead": "=vars.v1", "tooltip": "=!vars.hoverDetails" }
+                  "props": {
+                    "dimWhenRead": "=vars.v1",
+                    "tooltip": "=vars.hoverDetails ? 'top' : 'right'"
+                  }
                 },
                 {
                   "el": "RenameError",
@@ -236,7 +239,7 @@
                 {
                   "el": "IdentityLabel",
                   "when": "vars.identityInMeta",
-                  "props": { "tooltip": "=!vars.hoverDetails" }
+                  "props": { "tooltip": "=vars.hoverDetails ? 'bottom' : 'right'" }
                 },
                 {
                   "el": "FolderPath",
@@ -245,7 +248,7 @@
                 {
                   "el": "Branch",
                   "when": "!vars.identityInMeta && !(vars.folder && !vars.newStyle) && vars.branch",
-                  "props": { "tooltip": "=!vars.hoverDetails" }
+                  "props": { "tooltip": "=vars.hoverDetails ? 'bottom' : 'right'" }
                 },
                 {
                   "el": "DetachedHead",
@@ -322,11 +325,7 @@
           {
             "el": "DetailsHover",
             "when": "vars.hoverDetails",
-            "props": {
-              "branchName": "=vars.hoverBranch",
-              "workspaceTitle": "=vars.hoverTitle",
-              "closed": "=ws.isRenaming"
-            },
+            "props": { "branchName": "=vars.hoverBranch", "closed": "=ws.isRenaming" },
             "children": [{ "el": "IdentityBlock" }]
           },
           { "el": "IdentityBlock", "when": "!vars.hoverDetails" },

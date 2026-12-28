@@ -1,4 +1,4 @@
-import { TOPO_SCRUB_SAFE_PANE_ENV } from '../../../../shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
+import { TOPO_SCRUB_SAFE_PANE_ENV } from '#shared/agent-hook-listener/transport/agent-hook-scrub-safe-env'
 
 export type PosixHookEmptyPayloadPolicy = 'exit' | 'empty-object'
 

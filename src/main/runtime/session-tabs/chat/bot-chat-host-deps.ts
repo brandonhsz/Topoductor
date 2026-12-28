@@ -72,7 +72,7 @@ function wireBotSessions(
   }
   return wire({
     store,
-    botsAtInstall: host.store?.getBots?.() ?? [],
+    botsAtInstall: host.store?.getBots() ?? [],
     bots: bots.bots,
     rootOfSession: (sessionId) => createChatTopoSessionIdResolver()(sessionId),
     groupMemberBotId: (id) => loadedBotGroupMemberBotId(host.key, id),

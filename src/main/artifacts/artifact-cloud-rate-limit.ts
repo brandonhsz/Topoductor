@@ -1,6 +1,6 @@
-import { ARTIFACT_RATE_LIMITED_CODE } from '../../shared/artifacts/artifacts'
+import { ARTIFACT_RATE_LIMITED_CODE } from '#shared/artifacts/artifacts'
 import { TopoCloudRequestError } from '../topo-profiles/cloud-auth/profile-cloud-client'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import { isRecord } from '#shared/validation/record'
 
 const MAX_SERVER_MESSAGE_LENGTH = 300

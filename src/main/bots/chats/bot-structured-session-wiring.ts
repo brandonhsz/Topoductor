@@ -67,7 +67,7 @@ export function botStructuredSessionWiring(
   deps: BotProviderSwitchSyncOptions & {
     /** The host's bots, and its projects, which bots link for skills. */
     store: () => {
-      getBots?: () => readonly Bot[]
+      getBots: () => readonly Bot[]
       getRepos: () => readonly Repo[]
       getSettings?: () => Parameters<typeof botEffectiveLaunchOptions>[0] &
         NewChatPermissionSettings
@@ -125,7 +125,7 @@ export function botStructuredSessionWiring(
     | 'isBotHome'
   >
 > {
-  const lookup = createBotLookupIndex(() => deps.store().getBots?.() ?? [])
+  const lookup = createBotLookupIndex(() => deps.store().getBots())
   const botById = (botId: string) => lookup.byId(botId)
   const botOfRecord = (r: Pick<AgentSessionRecord, 'location'>) =>
     lookup.byHome(r.location.workspaceId)

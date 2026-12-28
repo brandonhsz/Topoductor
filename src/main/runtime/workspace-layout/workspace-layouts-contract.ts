@@ -83,23 +83,7 @@ export type WorkspaceLayoutsDeps = {
   resume: Late<AgentResume, 'inResumeRecordOrder'>
   restarts: Late<
     PaneRestarts,
-    'isPaneReplacing' | 'movePaneLaunchFacts' | 'pendingPaneMove' | 'proveReplacedCodexAccountMove'
+    'isPaneReplacing' | 'movePaneLaunchFacts' | 'pendingPaneMove' | 'restartCodexPane'
   >
   stops: Late<TerminalStops, 'stopLayoutCommandTerminals'>
 }
-
-/** What the runtime service offers its callers from here. */
-export const WORKSPACE_LAYOUTS_API = [
-  'answerLayoutWrite',
-  'applyLayoutCommand',
-  'getRemoteLayoutSnapshots',
-  'hasLayoutSubscription',
-  'noteWindowLayoutSubscriptionClosed',
-  'noteWindowLayoutSubscriptionOpened',
-  'onLayoutSubscriptionReady',
-  'remoteServerLayouts',
-  'splitWorkspaces',
-  'subscribeWorkspaceLayouts',
-  'subscribeWorkspaceLayoutsForWindow',
-  'workspaceLayoutReads'
-] as const

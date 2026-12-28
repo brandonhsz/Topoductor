@@ -26,6 +26,23 @@ import {
 import { selectTopodSlotRuntimeCommand } from './topod-remote-runtime'
 import { topodWindowsSlotOpCommand } from './topod-remote-windows-node'
 
+/** Defines `topod_args` and `topod_matches_args`, which accept only this slot's server command line. */
+export function posixSlotServerIdentityShell(
+  host: RemoteHostPlatform,
+  remoteInstallDir: string,
+  nodePath: string
+): string {
+  return [
+    posixProcessArgsShellFunction(),
+    `topod_runtime=$( { ${selectTopodSlotRuntimeCommand(host, remoteInstallDir, nodePath)}; } >/dev/null 2>&1 && printf "%s" "$topod_runtime" ) || topod_runtime=;`,
+    `topod_launcher=${quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_LAUNCHER_FILENAME))};`,
+    `topod_server=${quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_SERVER_ENTRY_FILENAME))};`,
+    `topod_standalone=${quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_STANDALONE_POSIX_EXECUTABLE))};`,
+    `topod_legacy_rt=${quotePosixShell(nodePath)};`,
+    posixSlotServerArgsMatchShellFunction()
+  ].join(' ')
+}
+
 /** Corroborate the readiness PID before stopping; justLaunched also covers pre-readiness exits. */
 export function stopTopodCommand(
   host: RemoteHostPlatform,
@@ -80,15 +97,11 @@ export function stopTopodCommand(
     'printf "%s\\n" "$topod_rl" | "$topod_runtime" --orca-internal-child read-readiness-pid /dev/stdin 2>/dev/null && exit 0;;',
     'esac; done; exit 1; }'
   ].join(' ')
-  const slotIdentitySetup = [
-    posixProcessArgsShellFunction(),
-    `topod_runtime=$( { ${selectTopodSlotRuntimeCommand(host, remoteInstallDir, options.nodePath ?? '')}; } >/dev/null 2>&1 && printf "%s" "$topod_runtime" ) || topod_runtime=;`,
-    `topod_launcher=${quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_LAUNCHER_FILENAME))};`,
-    `topod_server=${quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_SERVER_ENTRY_FILENAME))};`,
-    `topod_standalone=${quotePosixShell(joinRemotePath(host, remoteInstallDir, TOPOD_STANDALONE_POSIX_EXECUTABLE))};`,
-    `topod_legacy_rt=${quotePosixShell(options.nodePath ?? '')};`,
-    posixSlotServerArgsMatchShellFunction()
-  ].join(' ')
+  const slotIdentitySetup = posixSlotServerIdentityShell(
+    host,
+    remoteInstallDir,
+    options.nodePath ?? ''
+  )
   const waitSeconds = Math.max(0, Math.floor(options.waitSeconds))
   // Wait long enough for topod's 1s stop-request poll, then fall back to graceful SIGTERM (skipped when waitSeconds <= 1).
   const requestFallbackAt = Math.min(3, Math.max(1, Math.floor(waitSeconds / 2)))

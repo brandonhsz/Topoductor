@@ -1,6 +1,6 @@
-import { yieldToEventLoop } from '../../../shared/concurrency/event-loop-yield'
-import { isTopoJournalSessionPath } from '../../../shared/ai-vault/session-display/topo-journal-session-path'
-import type { createAiVaultScopeCwdMatcher } from '../../../shared/ai-vault/scanning/ai-vault-scope-cwd-match'
+import { yieldToEventLoop } from '#shared/concurrency/event-loop-yield'
+import { isTopoJournalSessionPath } from '#shared/ai-vault/session-display/topo-journal-session-path'
+import type { createAiVaultScopeCwdMatcher } from '#shared/ai-vault/scanning/ai-vault-scope-cwd-match'
 import {
   lookupSessionScopeCwds,
   resolveSessionScopeCwd,

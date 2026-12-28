@@ -1,14 +1,14 @@
 import type { BotChatBaseBuild } from '../chat-tree/bot-chat-tree-base'
-import type { Bot } from '../../../shared/bot-types'
+import type { Bot } from '#shared/bot-types'
 import {
   handedAgentRows,
   type BotHandedAgentObservation
-} from '../../../shared/bots/work/bot-activity-handed-agents'
-import type { BotChatTreeWorker } from '../../../shared/bots/chat-tree/bot-chat-tree'
+} from '#shared/bots/work/bot-activity-handed-agents'
+import type { BotChatTreeWorker } from '#shared/bots/chat-tree/bot-chat-tree'
 import type {
   BotChatTreeExtra,
   BotChatTreePlaced
-} from '../../../shared/bots/chat-tree/bot-chat-tree-model'
+} from '#shared/bots/chat-tree/bot-chat-tree-model'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 
 /** Retain worker chats for search while listing their dispatches under the originating chat. */

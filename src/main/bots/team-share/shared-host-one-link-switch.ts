@@ -1,5 +1,5 @@
-import { TOPO_CLOUD_SHARED_HOST_ONE_LINK_FLAG } from '../../../shared/topo-profiles/topo-cloud-capabilities'
-import { unshippedTestSwitchOn } from '../../../shared/app-lifecycle/unshipped-test-switch'
+import { TOPO_CLOUD_SHARED_HOST_ONE_LINK_FLAG } from '#shared/topo-profiles/topo-cloud-capabilities'
+import { unshippedTestSwitchOn } from '#shared/app-lifecycle/unshipped-test-switch'
 import {
   isActiveCloudFlagOn,
   onTeamCapabilitiesInvalidated

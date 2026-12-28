@@ -9,8 +9,8 @@ import {
 import { materializeTopodArtifact } from '../../topod/artifact-slots/topod-artifact-materializer'
 import { readTopodBunTemplate } from '../../topod/artifact-slots/topod-bun-template'
 import {
-  BUN_LINUX_SERVER_TARGET,
   findBunLinuxServer,
+  isBunLinuxServerTarget,
   type PackedTopodSlot
 } from '../../topod/bun-linux-server/bun-linux-server-delivery'
 import { linuxServerSelection } from '../../bun-runtime/linux-server-selection'
@@ -45,7 +45,7 @@ export async function readTopodBunOffer(
   target: NodeRuntimeTarget,
   signal?: AbortSignal
 ): Promise<TopodBunOffer | null> {
-  const selection = linuxServerSelection()
+  const selection = linuxServerSelection(target)
   if (selection === 'leave') {
     return null
   }
@@ -62,7 +62,7 @@ export async function readTopodBunOffer(
     }
   }
   const downloaded =
-    selection === 'on' && target === BUN_LINUX_SERVER_TARGET ? await findBunLinuxServer() : null
+    selection === 'on' && isBunLinuxServerTarget(target) ? await findBunLinuxServer(target) : null
   return (
     downloaded && {
       version: downloaded.version,
@@ -75,6 +75,7 @@ export async function readTopodBunOffer(
 
 export function isBunSlotInstalled(
   target: TopodRemoteExecTarget & { remoteHome: string },
+  serverTarget: NodeRuntimeTarget,
   version: string
 ): Promise<boolean> {
   return isRemoteInstallComplete(
@@ -82,7 +83,7 @@ export function isBunSlotInstalled(
     {
       ...TOPOD_STANDALONE_INSTALL_MODEL,
       requiredArtifacts: (host) =>
-        TOPOD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host, BUN_LINUX_SERVER_TARGET)
+        TOPOD_STANDALONE_INSTALL_MODEL.requiredArtifacts(host, serverTarget)
     },
     computeRemoteInstallDir(TOPOD_INSTALL_MODEL, target.remoteHome, version),
     target.host,
@@ -105,7 +106,7 @@ export async function topodForConnect(
   installed: string | null
 ): Promise<TopodConnectChoice> {
   const keep = { version: installed, switchesRuntime: false }
-  const selection = linuxServerSelection()
+  const selection = linuxServerSelection(context.serverTarget)
   if (selection === 'off' || !bundled || context.host.os !== 'linux') {
     return keep
   }
@@ -118,7 +119,7 @@ export async function topodForConnect(
   }
   // A new app version always lands on Node first, so a connect never waits for the Bun server.
   const offer = record.active === bundled ? await readTopodBunOffer(context.serverTarget) : null
-  if (!offer?.packed || !(await isBunSlotInstalled(target, offer.version))) {
+  if (!offer?.packed || !(await isBunSlotInstalled(target, context.serverTarget, offer.version))) {
     return keep
   }
   const state = await readTopodRuntimeFallbackState(target)

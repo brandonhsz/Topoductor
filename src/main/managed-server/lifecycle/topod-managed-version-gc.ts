@@ -40,6 +40,7 @@ export async function pruneManagedTopodVersions(args: ManagedTopodPruneArgs): Pr
       host: args.slot.host,
       remoteHome: args.slot.remoteHome,
       currentDirAbsPath: topodSlotDir(args.slot, args.activeVersion),
+      userDataDir: args.slot.userDataDir,
       record: await readTopodActivationRecord(args.slot),
       liveDaemonVersion,
       // Default and compat builds share one runtime store.

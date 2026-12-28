@@ -2,7 +2,7 @@
 
 import { dirname, isAbsolute } from 'node:path'
 import { runProcess } from '@topo/process-host'
-import { nodeModeEnv } from '../../../shared/runtime/install-sibling-require'
+import { nodeModeEnv } from '#shared/runtime/install-sibling-require'
 import type { DirectoryEnumerationOutcome } from './directory-enumeration-probe'
 
 export type FreshDaemonFolderAccess = DirectoryEnumerationOutcome | 'unknown'

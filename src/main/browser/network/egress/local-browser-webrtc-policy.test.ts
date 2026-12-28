@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { EventEmitter } from 'node:events'
 import { session } from 'electron'
-import { TOPO_BROWSER_PARTITION } from '../../../../shared/browser/browser-session-partition'
+import { TOPO_BROWSER_PARTITION } from '#shared/browser/browser-session-partition'
 import { PROXY_PROBE_URL } from '../../../network/proxy-policy-resolution'
 import { applyProxySettingsToSession } from '../../../network/proxy-settings'
 import {

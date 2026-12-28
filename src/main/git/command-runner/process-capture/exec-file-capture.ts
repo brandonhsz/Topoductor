@@ -1,6 +1,6 @@
 import { execFile, type ChildProcess } from 'node:child_process'
 import { recordSubprocessSpawn } from '../../../diagnostics/main-thread-churn-probe'
-import { endSubprocessStdin } from '../../../../shared/process-streams/subprocess-stdin-write'
+import { endSubprocessStdin } from '#shared/process-streams/subprocess-stdin-write'
 import { createPosixGroupTermination } from '@topo/process-host/posix-group-termination'
 import { nativeExecutableResolver } from '@topo/process-host/native-executable-resolution'
 import { spawnNativeProcess } from '@topo/process-host/native-process-spawn'

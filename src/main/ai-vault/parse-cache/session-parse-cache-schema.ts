@@ -105,6 +105,11 @@ const ROWS_REPAIR_ENTRIES: readonly [versionKey: string, rowFilter: string][] = 
   [
     'injected_block_title_rows_version',
     `(instr(rows.session, '"agent":"claude"') > 0 AND (instr(rows.session, '"<ide_') > 0 OR instr(rows.session, '"<terminal name=') > 0 OR instr(rows.session, '"<browser') > 0)) OR (instr(rows.session, '"agent":"codex"') > 0 AND instr(rows.session, '"<user_shell_command>') > 0)`
+  ],
+  // Topo worker sessions cached before non-Claude/Codex task titles and OpenCode/Hermes origin detection.
+  [
+    'topo_worker_origin_and_title_rows_version',
+    `instr(rows.session, '"agent":"opencode"') > 0 OR instr(rows.session, '"agent":"opencode2"') > 0 OR instr(rows.session, '"agent":"zcode"') > 0 OR instr(rows.session, '"agent":"hermes"') > 0 OR instr(rows.session, '"title":"You are working inside Topo,') > 0 OR instr(rows.session, '"title":"You are a worker started by Topo,') > 0 OR instr(rows.session, '"title":"Please carry out this task from my Topo coordinator') > 0`
   ]
 ]
 

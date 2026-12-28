@@ -11,9 +11,12 @@ export type OpenUrlInTopoController = Pick<
 /**
  * Opens a link as a browser tab in this workspace, or undefined where only the phone's browser fits.
  * A browser tab needs a connected host known to stream it in this workspace, so the sheet never
- * shows a choice that would refuse.
+ * shows a choice that would refuse. `tappedLink`: Back from the tab returns to where it was tapped.
  */
-export function useOpenUrlInTopo(controller: OpenUrlInTopoController): OpenUrlInTopo | undefined {
+export function useOpenUrlInTopo(
+  controller: OpenUrlInTopoController,
+  tappedLink = false
+): OpenUrlInTopo | undefined {
   const { handleCreateBrowserRef } = controller.selection
   const canOpen =
     controller.connection.client !== null &&
@@ -22,7 +25,10 @@ export function useOpenUrlInTopo(controller: OpenUrlInTopoController): OpenUrlIn
       controller.hostFeatures.browserHostSupport.floatingWorkspace) &&
     controller.hostFeatures.browserScreencastSupported === true
   return useMemo<OpenUrlInTopo | undefined>(
-    () => (canOpen ? (...args) => void handleCreateBrowserRef.current?.(...args) : undefined),
-    [canOpen, handleCreateBrowserRef]
+    () =>
+      canOpen
+        ? (url, onBusy) => void handleCreateBrowserRef.current?.(url, onBusy, tappedLink)
+        : undefined,
+    [canOpen, handleCreateBrowserRef, tappedLink]
   )
 }

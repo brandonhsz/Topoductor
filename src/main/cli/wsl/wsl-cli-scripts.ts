@@ -1,5 +1,5 @@
-import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
-import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
+import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
+import { quotePowerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
 
 const MANAGED_MARKER = '# Topo managed WSL CLI launcher'
 const BRIDGE_MANAGED_MARKER = '# Topo managed WSL CLI PowerShell bridge'

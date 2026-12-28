@@ -518,6 +518,9 @@ module.exports = {
     'out/main/computer-sidecar.js',
     'out/main/parcel-watcher-process-entry.js',
     'out/main/topod/topod-local-serve-selection-entry.js',
+    'out/main/topod/instance-lock/topod-instance-lock.js',
+    'out/main/topod/instance-lock/topod-instance-lock-record.js',
+    'out/main/topod/instance-lock/topod-process-start-time.js',
     'out/main/topod/instance-lock/topod-stale-lock-reclaim.js',
     'out/main/topod/profile-state/topod-host-identity-reset.js',
     'out/main/managed-server/topod-serve-update-runtime.js',
@@ -1066,8 +1069,8 @@ module.exports = {
         rank: 'Alternate'
       }))
     ],
-    // Set for ONNX Runtime (#22690, #39135), now gone; transcribe-cpp needs 11.0, Electron 12.0. Kept until
-    // Kelvin decides. The update-manifest gate reads this from Info.plist.
+    // Set for ONNX Runtime (#22690, #39135), now gone; transcribe-cpp needs 11.0, Electron 12.0. Not lowered
+    // since. The update-manifest gate reads this from Info.plist.
     minimumSystemVersion: '13.4',
     icon: 'resources/build/icon.icns',
     entitlements: 'resources/build/entitlements.mac.plist',

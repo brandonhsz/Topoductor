@@ -26,3 +26,8 @@ export function currentRunCoordinatorTopoSessionIdSql(row: string): string {
 export function currentRunCoordinatorSessionAddressSql(row: string): string {
   return topoSessionAddressSql(currentRunCoordinatorTopoSessionIdSql(row))
 }
+
+/** Every address the current coordinator of `row` sends mail from, as a SQL `IN` list. */
+export function currentRunCoordinatorAddressesSql(row: string): string {
+  return `(${row}.coordinator_handle, ${currentRunCoordinatorSessionAddressSql(row)})`
+}

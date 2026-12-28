@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { testTopoSessionId } from '../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import { chatPersonOf } from './chat-tab-person'
 

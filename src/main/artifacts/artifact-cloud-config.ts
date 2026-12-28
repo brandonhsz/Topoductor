@@ -1,5 +1,5 @@
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import { resolveTopoCloudOrigin } from '../../shared/network/topo-cloud-build-urls'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { resolveTopoCloudOrigin } from '#shared/network/topo-cloud-build-urls'
 
 function isPackaged(): boolean {
   try {

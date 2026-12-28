@@ -13,6 +13,7 @@ import {
   AutomationCreate,
   AutomationId,
   AutomationList,
+  AutomationRerun,
   AutomationRunNow,
   AutomationRunRef,
   AutomationRuns,
@@ -28,7 +29,7 @@ import {
   withCallerHome
 } from './runs-in-caller-chat'
 import { rememberClientWrite } from '../client-writes/client-write-answers'
-import { firedWaits, triggerOmissions } from './automation-trigger-omissions'
+import { firedWaits, hearingNotes, triggerOmissions } from './automation-trigger-omissions'
 import { withLiveBotChatTitle } from './live-bot-chat-title'
 import { getAppEnvironment } from '../../../../../shared/app-lifecycle/app-environment'
 import {
@@ -147,7 +148,8 @@ export const AUTOMATION_METHODS = [
       recordAutomationSavedCard(caller, 'created', automation)
       return {
         automation: automationForClient(withLiveBotChatTitle(automation), context),
-        ...(await triggerOmissions(context, [automation]))
+        ...(await triggerOmissions(context, [automation])),
+        ...(await hearingNotes(context, automation))
       }
     }
   }),
@@ -173,7 +175,8 @@ export const AUTOMATION_METHODS = [
       recordAutomationSavedCard(caller, 'updated', automation)
       return {
         automation: automationForClient(withLiveBotChatTitle(automation), context),
-        ...(await triggerOmissions(context, [automation]))
+        ...(await triggerOmissions(context, [automation])),
+        ...(params.updates.on ? await hearingNotes(context, automation) : {})
       }
     }
   }),
@@ -219,20 +222,21 @@ export const AUTOMATION_METHODS = [
     permission: 'workspace',
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
-    params: AutomationRunRef,
-    handler: async (params, context) => {
-      assertWslMoveAutomationRunsHere(
-        context.runtime.showAutomation(params.automationId),
-        userDataPath
-      )
-      return {
-        run: await context.runtime.rerunAutomation(
-          params.automationId,
-          params.runId,
-          mutationOwner(params.automationId, params.expectedOwner, context)
+    params: AutomationRerun,
+    handler: (params, context) =>
+      rememberClientWrite('automation.rerun', params.clientWriteId, context, async () => {
+        assertWslMoveAutomationRunsHere(
+          context.runtime.showAutomation(params.automationId),
+          userDataPath
         )
-      }
-    }
+        return {
+          run: await context.runtime.rerunAutomation(
+            params.automationId,
+            params.runId,
+            mutationOwner(params.automationId, params.expectedOwner, context)
+          )
+        }
+      })
   }),
   defineMethod({
     name: 'automation.cancelRun',
@@ -283,7 +287,8 @@ export const AUTOMATION_METHODS = [
             { ...page, runs: await attachAutomationRunsWaiting(page.runs, waitingDeps) },
             context
           ),
-          remoteRpcContentBudget(requestId ?? '')
+          remoteRpcContentBudget(requestId ?? ''),
+          params.omitOutput
         )
       }
       if (params.limit !== undefined || params.cursor !== undefined) {

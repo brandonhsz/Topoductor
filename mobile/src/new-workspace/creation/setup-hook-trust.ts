@@ -11,6 +11,8 @@ import {
 import { EMPTY_TOPO_HOOK_CONTENT_HASH } from '../../../../src/shared/hashing/topo-hook-content-hash'
 import type { SetupHooksCreateSource } from '../../../../src/shared/worktree/setup-hooks-create-source'
 import type { RpcClient } from '../../transport/rpc/rpc-client-contract'
+import type { RpcResponse } from '../../transport/rpc/rpc-wire-types'
+import type { SendRequestOptions } from '../../transport/rpc/unvalidated-rpc-request-port'
 import { translate } from '../../i18n/mobile-i18n'
 import type { TopoHookTrustPrompt } from '../../components/hook-trust/TopoHookTrustDrawer'
 import {
@@ -164,10 +166,27 @@ function isMissingAtomicHookTrustMethod(
   )
 }
 
+/** A guarded save that got no reply, unlike a host's refusal. */
+export class HookTrustUnansweredError extends Error {}
+
+async function answered(request: () => Promise<RpcResponse>): Promise<RpcResponse> {
+  try {
+    return await request()
+  } catch {
+    throw new HookTrustUnansweredError()
+  }
+}
+
 /** Run once stores nothing and Always trust stores repo trust; same-id repos also keep this version. */
 export async function persistTopoHookTrustApproval(
-  args: HookTrustApproval & { kind: TopoHookTrustKind }
+  args: HookTrustApproval & {
+    kind: TopoHookTrustKind
+    /** Sent with every request; one that then gets no reply throws HookTrustUnansweredError. */
+    guard?: Pick<SendRequestOptions, 'failWhenDisconnected' | 'beforeSend'>
+  }
 ): Promise<PersistedTrustedTopoHooks> {
+  const options: [SendRequestOptions?] = args.guard ? [args.guard] : []
+  const send = args.guard ? answered : (request: () => Promise<RpcResponse>) => request()
   const repoId = hostRepoId(args.repoId)
   const versionOnly = usesVersionedTopoHookTrust(args.repos, repoId)
   const confirmed = versionOnly
@@ -192,7 +211,9 @@ export async function persistTopoHookTrustApproval(
   ]
   let persisted: PersistedTrustedTopoHooks | null = null
   for (const mutation of mutations) {
-    const response = await topoHookTrustMutationWrite.request(args.client, mutation)
+    const response = await send(() =>
+      topoHookTrustMutationWrite.request(args.client, mutation, ...options)
+    )
     if (!response.ok && isMissingAtomicHookTrustMethod(response.error)) {
       persisted = null
       break
@@ -204,7 +225,7 @@ export async function persistTopoHookTrustApproval(
     return persisted
   }
   // Re-read authoritative trust before legacy ui.set fallback so concurrent revocations are not restored.
-  const readResponse = await taskUiStateRead.request(args.client, undefined)
+  const readResponse = await send(() => taskUiStateRead.request(args.client, undefined, ...options))
   if (!readResponse.ok) {
     throw new Error(readResponse.error?.message || approvalsLoadFailed())
   }
@@ -242,7 +263,9 @@ export async function persistTopoHookTrustApproval(
     : latestConfirmed
   if (latestNext !== latestTrust) {
     taskUiStateWrite.interpret(
-      await taskUiStateWrite.request(args.client, { trustedTopoHooks: latestNext })
+      await send(() =>
+        taskUiStateWrite.request(args.client, { trustedTopoHooks: latestNext }, ...options)
+      )
     )
   }
   return latestNext

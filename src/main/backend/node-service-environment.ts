@@ -1,6 +1,6 @@
 import { join } from 'node:path'
-import type { AppEnvironment } from '../../shared/app-lifecycle/app-environment'
-import type { BackendBootstrap } from '../../shared/backend/backend-service-contract'
+import type { AppEnvironment } from '#shared/app-lifecycle/app-environment'
+import type { BackendBootstrap } from '#shared/backend/backend-service-contract'
 import { resolveTopodPath } from '../topod/host-runtime/topod-app-paths'
 
 export function createDesktopBackendEnvironment(config: BackendBootstrap) {

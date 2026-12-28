@@ -175,6 +175,7 @@ export async function gcStandaloneTopodSlots(options: {
     host,
     remoteHome: userDataPath,
     currentDirAbsPath: options.installRoot,
+    userDataDir: userDataPath,
     record,
     extraPinnedVersions,
     nodeRuntimePins,

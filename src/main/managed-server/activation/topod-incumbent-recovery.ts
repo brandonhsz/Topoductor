@@ -17,6 +17,7 @@ import {
   restoreTopodStateSnapshotCommand
 } from '../host-state/topod-state-snapshot'
 import { execTopodRemote } from '../install/topod-remote-runtime-control'
+import type { TopodSlotProcess } from '../install/topod-never-ready-process'
 import {
   dataRootOwnerAdmission,
   ensureTopodSlotServing,
@@ -41,6 +42,12 @@ export type TopodIncumbentRecoveryOptions = TopodSlotOptions & {
   changedOnlyByCandidate?: (candidate: TopodCandidateProcess) => Promise<boolean>
   /** Excludes every other reader and writer of the state while it is checked and replaced. */
   holdExclusiveState?: <T>(run: () => Promise<T>) => Promise<T>
+}
+
+export type TopodFailedStart = {
+  process: TopodSlotProcess | null
+  /** Runs once the build is proven stopped, before the previous one starts. */
+  onStopped: () => Promise<void>
 }
 
 type TopodIncumbentRecovery =
@@ -70,6 +77,8 @@ export async function recoverTopodIncumbent(
     /** This run itself proved both slots exited, so no fresh liveness probe is needed. */
     slotsProvenExited?: boolean
     candidateProcess?: TopodCandidateProcess
+    /** The launched build failed its start, whose process may still run. */
+    failedStart?: TopodFailedStart
   }
 ): Promise<TopodIncumbentRecovery> {
   // With no state to check or replace there is nothing to exclude anyone from.
@@ -79,7 +88,15 @@ export async function recoverTopodIncumbent(
     const quiescence =
       input.slotsProvenExited || !input.restoreState
         ? 'exited'
-        : await quiesceInterruptedTopodSlot(options, input.launchedVersion, input.incumbent)
+        : await quiesceInterruptedTopodSlot(
+            options,
+            input.launchedVersion,
+            input.incumbent,
+            input.failedStart?.process
+          )
+    if (quiescence === 'exited') {
+      await input.failedStart?.onStopped()
+    }
     // With no incumbent there is no older reader to protect; the record names nothing to serve.
     if (quiescence === 'exited' && input.restoreState && input.incumbent) {
       // Slot PID files say nothing about a foreground server, so the profile's own owner records must be clear.

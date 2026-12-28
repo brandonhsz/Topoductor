@@ -1,5 +1,5 @@
-import { BotsDisabledError, isBotsEnabled } from '../../../shared/bots-switch'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../shared/topo-profiles/topo-cloud-team-policy'
+import { BotsDisabledError, isBotsEnabled } from '#shared/bots-switch'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import { isTeamFeatureBlocked } from '../../topo-profiles/cloud-auth/active-team-capabilities'
 
 export const BOTS_BLOCKED_BY_TEAM = 'Bots are turned off by your team.'

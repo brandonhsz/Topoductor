@@ -1,8 +1,8 @@
-import { cleanCloudServiceOrigin } from '../../shared/network/cloud-service-url'
+import { cleanCloudServiceOrigin } from '#shared/network/cloud-service-url'
 import {
   buildTopoConnectorUrl,
   DEFAULT_TOPO_CLOUD_ORIGIN
-} from '../../shared/network/topo-cloud-build-urls'
+} from '#shared/network/topo-cloud-build-urls'
 
 // Not Orca's connector.orca.dev: its GitHub/Slack/Linear apps are Orca's (GitHub showed "Authorize orca-bots").
 export const DEFAULT_CONNECTOR_ORIGIN = DEFAULT_TOPO_CLOUD_ORIGIN
