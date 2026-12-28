@@ -3,7 +3,6 @@ import {
   HOST_TOOLS_RUNTIME_CAPABILITY,
   type HostToolsReport
 } from '../../shared/execution-host/host-tools'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import { RuntimeClient } from '../runtime/client'
 import { RuntimeClientError } from '../runtime/connection/types'
 import type { HostListEntry } from './host-format'
@@ -15,7 +14,7 @@ export type HostToolsAnswer = { tools: HostToolsReport } | { toolsUnknown: strin
 
 export async function readHostTools(client: Pick<RuntimeClient, 'call'>): Promise<HostToolsAnswer> {
   try {
-    const { capabilities } = (await client.call<RuntimeStatus>('status.get')).result
+    const { capabilities } = (await client.call('status.get')).result
     if (!capabilities?.includes(HOST_TOOLS_RUNTIME_CAPABILITY)) {
       return { toolsUnknown: 'incompatible_runtime' }
     }

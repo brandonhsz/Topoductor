@@ -12,3 +12,5 @@
 1 src/renderer/src/runtime/skills/configuration/runtime-skills-client.ts # an older host omits the owner of a skill source
 1 src/renderer/src/runtime/source-control/git/runtime-git-model-discovery.ts # an older host omits catalogOrigin
 1 src/renderer/src/store/github/pull-requests/pull-request-execution.ts # an older host answers a bare PR
+5 src/cli/automations/automation-queue.ts # fork code that predates this ratchet
+2 src/renderer/src/components/automations/queue/automation-queue-client.ts # fork code that predates this ratchet

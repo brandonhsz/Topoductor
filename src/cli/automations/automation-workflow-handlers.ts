@@ -9,7 +9,6 @@ import {
   AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
   AUTOMATION_WORKFLOW_UPDATE_REQUIRED_MESSAGE
 } from '../../shared/automations/automation-runtime-capabilities'
-import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { CommandHandler } from '../dispatch/dispatch'
 import { formatAutomationRun } from './automation-format'
 import { printResult } from '../output/command-result-output'
@@ -75,7 +74,7 @@ export async function automationStepsFields(
 }
 
 export async function assertAutomationWorkflowSupported(client: RuntimeClient): Promise<void> {
-  const capabilities = (await client.call<RuntimeStatus>('status.get')).result.capabilities ?? []
+  const capabilities = (await client.call('status.get')).result.capabilities ?? []
   if (!capabilities.includes(AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY)) {
     throw new RuntimeClientError(
       'incompatible_runtime',
