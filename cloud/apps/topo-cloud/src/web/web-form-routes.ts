@@ -1,10 +1,5 @@
 import { z } from 'zod'
-import {
-  clearLoginFailures,
-  isLoginThrottled,
-  loginAttemptKey,
-  recordLoginFailure
-} from '../accounts/login-rate-limit'
+import { clearLoginAttempts, loginAttemptKey, takeLoginAttempt } from '../accounts/login-rate-limit'
 import { personalOrgId } from '../accounts/organizations'
 import { burnPasswordCheck, verifyPassword } from '../accounts/password-hashing'
 import {
@@ -135,7 +130,7 @@ export async function signInFromForm(request: Request): Promise<Response> {
     return back('invalid_credentials')
   }
   const attemptKey = loginAttemptKey('sign-in', email, clientIp(request))
-  if (await isLoginThrottled(attemptKey)) {
+  if (!(await takeLoginAttempt(attemptKey))) {
     return back('throttled')
   }
   const user = await findUserByEmail(email)
@@ -144,10 +139,9 @@ export async function signInFromForm(request: Request): Promise<Response> {
     await burnPasswordCheck(password)
   }
   if (!user || !valid) {
-    await recordLoginFailure(attemptKey)
     return back('invalid_credentials')
   }
-  await clearLoginFailures(attemptKey)
+  await clearLoginAttempts(attemptKey)
   return continueAfterSignIn(request, user, fields, await startWebSession(request, user))
 }
 
@@ -173,17 +167,15 @@ export async function signUpFromForm(request: Request): Promise<Response> {
         next: safeNextPath(fields.next)
       })
     )
-  const attemptKey = loginAttemptKey('sign-up', '', clientIp(request))
-  if (await isLoginThrottled(attemptKey)) {
-    return back('throttled')
-  }
   const parsed = SignUpFields.safeParse({ ...fields, email })
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0]
     return back(field === 'password' ? 'weak_password' : 'invalid_email')
   }
   // Every sign-up counts, so one address can't mint accounts in bulk.
-  await recordLoginFailure(attemptKey)
+  if (!(await takeLoginAttempt(loginAttemptKey('sign-up', '', clientIp(request))))) {
+    return back('throttled')
+  }
   let user: UserAccount
   try {
     user = await createUserAccount(parsed.data)

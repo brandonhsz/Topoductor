@@ -2,10 +2,11 @@
 
 The sign-in service the Topo desktop talks to in place of `login.onorca.dev`: accounts with email
 and password, the desktop's OAuth-style sign-in (authorization code + PKCE), server sign-in for
-headless hosts, and connector tokens. Next.js (App Router, Node runtime) on Vercel, with Turso
-(libSQL) as the database. It also runs the connector (each host's hello, poll, acks and events) and
-bot automation webhooks, and connects GitHub, Slack and Linear as producers on the same delivery
-queue ([Sources](#sources-github-slack-and-linear)).
+headless hosts, and connector tokens. Next.js (App Router, Node runtime) on
+[your own Windows PC](#run-it-on-your-own-windows-pc) or Vercel, with Turso (libSQL) as the database.
+It also runs the connector (each host's hello, poll, acks and events) and bot automation webhooks,
+and connects GitHub, Slack and Linear as producers on the same delivery queue
+([Sources](#sources-github-slack-and-linear)).
 
 ## Environment
 
@@ -83,6 +84,52 @@ their `dist/`, which this app imports; `pnpm typecheck` and `pnpm test` build th
 
 `next build` skips its own type check because it can't run TypeScript 7; `pnpm typecheck`
 (`tsc --noEmit`) is the check.
+
+## Run it on your own Windows PC
+
+For one owner whose devices share a Tailscale network, with no hosting bill. The PC has to stay on:
+while it is off, nobody can sign in and queued work waits.
+
+| Who asks | How it gets there | What it may open |
+| --- | --- | --- |
+| A device in the tailnet | Tailscale's split DNS gives the PC's address; Caddy answers with a Let's Encrypt certificate | Everything |
+| Anyone else | Public DNS → the login door (a Cloudflare Pages worker) → Tailscale Funnel → Caddy's gate | Signing in, staying signed in and relay tokens; the rest answers `503` |
+
+The gate's list is in [`self-host/Caddyfile`](self-host/Caddyfile). It answers `503` rather than
+`401` or `404`, which would sign apps out or make them forget queued work. Accounts can only be
+created from inside the tailnet.
+
+1. Build the release, then zip the folder's contents under a new name each time:
+
+   ```sh
+   TOPO_CLOUD_SELF_HOST_BUILD=1 pnpm build
+   node scripts/package-self-host-release.mjs ../topo-cloud-release
+   ```
+
+2. With `TURSO_DATABASE_URL`, `TURSO_AUTH_TOKEN` and `TOPO_PUSH_VAPID_PUBLIC_KEY` set, write the
+   settings once: `node self-host/write-production-env.mjs topo-cloud.env https://cloud.example.com`.
+   They hold new signing and sealing keys, so anything sealed on an earlier host has to be set up
+   again.
+3. On the PC, in an elevated PowerShell with Node installed and Tailscale connected:
+
+   ```powershell
+   self-host\install-windows-service.ps1 -ReleaseZip topo-cloud-1.zip -EnvFile topo-cloud.env
+   self-host\install-windows-front.ps1 -CloudHost cloud.example.com
+   ```
+
+   To update, run the first one again with a new zip and no `-EnvFile`. While trying things out,
+   give the second one Let's Encrypt's staging directory (`-AcmeDirectory`).
+4. Deploy [`self-host/login-door`](self-host/login-door) with `GATE_ORIGIN` set to the PC's Funnel
+   address on port 8443 and the secret `DOOR_KEY` from
+   `C:\ProgramData\TopoCloud\front\door.env`. Set the project to fail closed, add the domain to it,
+   then point the domain's `CNAME` at it. The certificate is issued through the door, so it only
+   arrives after this step.
+5. In Tailscale's admin console, under DNS, add the PC's Tailscale address as a nameserver
+   restricted to that one domain.
+6. Add the key from the new `GET /v1/relay/jwks` to the relay's `RELAY_CLOUD_JWKS`.
+
+Apps that were open during the move keep their old connection, and so the old server, until they
+restart.
 
 ## Point the desktop at it
 

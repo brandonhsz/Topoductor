@@ -1,0 +1,8 @@
+{
+  // Deploy: wrangler pages deploy --project-name <name>. Secret: DOOR_KEY, the same value as the
+  // gate's door.env on the PC (wrangler pages secret put DOOR_KEY).
+  "name": "topo-cloud-door",
+  "pages_build_output_dir": "./site",
+  "compatibility_date": "2026-11-01",
+  "vars": { "GATE_ORIGIN": "https://machine.tailnet.ts.net:8443" }
+}

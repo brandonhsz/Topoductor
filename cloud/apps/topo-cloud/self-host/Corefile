@@ -1,0 +1,12 @@
+# Tells tailnet devices that Topo Cloud's name is this PC (Tailscale admin console, DNS, a
+# nameserver restricted to that one name). Everyone else gets the public record.
+{$CLOUD_HOST}:53 {
+	bind {$TAILNET_IP}
+	template IN A {
+		answer "{{ .Name }} 60 IN A {$TAILNET_IP}"
+	}
+	template IN ANY {
+		rcode NOERROR
+	}
+	errors
+}

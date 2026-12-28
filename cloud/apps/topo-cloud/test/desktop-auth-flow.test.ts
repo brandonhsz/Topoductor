@@ -330,6 +330,19 @@ describe('web accounts', () => {
     expect(throttled.searchParams.get('error')).toBe('throttled')
   })
 
+  it('checks at most 10 passwords of a parallel burst', async () => {
+    await signUpThroughDesktop(new TestBrowser(), desktopPkce())
+    const guesser = new TestBrowser()
+    const errors = await Promise.all(
+      Array.from({ length: 15 }, async () =>
+        location(
+          await guesser.postForm('/web/sign-in', { email: 'ana@example.test', password: 'nope-nope' })
+        ).searchParams.get('error')
+      )
+    )
+    expect(errors.filter((error) => error === 'invalid_credentials')).toHaveLength(10)
+  })
+
   it('refuses a duplicate email and a short password', async () => {
     const browser = new TestBrowser()
     await signUpThroughDesktop(browser, desktopPkce())
