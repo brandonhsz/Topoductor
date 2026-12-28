@@ -27,7 +27,6 @@
       "config/scripts/topod-distribution/server-bundle/topod-bun-out-dir-guard.test.mjs": 35,
       "config/scripts/topod-distribution/template/packaged-topod-template.test.mjs": 144,
       "config/scripts/release/javascript-artifacts/release-javascript-parity.test.mjs": 46,
-      "config/scripts/release/publication/freeze-windows-legacy-manifests.test.mjs": 87,
       "config/scripts/release/publication/verify-release-required-assets.test.mjs": 54,
       "config/scripts/release/publication/windows-arm64-carry-forward.test.mjs": 68,
       "config/scripts/static-analysis/process-boundaries/main-blocking-import-graph.test.mjs": 1564,

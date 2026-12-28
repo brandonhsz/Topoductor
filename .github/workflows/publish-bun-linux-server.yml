@@ -1,21 +1,10 @@
 name: Publish Bun Linux Server
 
-# Runs after a release is out, never as part of cutting it. Without this file SSH hosts keep the Node server.
-# On a pull request it builds and checks the file but never publishes it.
+# Builds and checks the Bun Linux server on pull requests; it never publishes.
 on:
-  workflow_run:
-    workflows: [Cut Release]
-    types: [completed]
-  workflow_dispatch:
-    inputs:
-      tag:
-        description: Published desktop release to build for (e.g. v1.4.324). Empty means the newest three.
-        required: false
-        type: string
   pull_request:
     paths:
       - '.github/workflows/publish-bun-linux-server.yml'
-      - '.github/workflows/plan-daemon-jit-runtime.yml'
       - 'config/scripts/topod-distribution/server-artifact/**'
       - 'config/scripts/topod-distribution/server-bundle/build-topod-bun.mjs'
       - 'config/scripts/topod-distribution/template/build-topod-template.mjs'
@@ -27,23 +16,14 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  plan:
-    if: github.repository == 'stablyai/orca' && github.event_name != 'pull_request'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/plan-daemon-jit-runtime.yml
-    with:
-      platform: linux-server
-      tag: ${{ inputs.tag }}
-
-  # Runs the tag's code, so it holds no secrets and no write access.
+  # Holds no secrets and no write access.
   build:
-    needs: plan
-    if: ${{ !cancelled() && (github.event_name == 'pull_request' || (needs.plan.result == 'success' && needs.plan.outputs.builds != '[]')) }}
     strategy:
       fail-fast: false
       matrix:
-        include: ${{ fromJSON(needs.plan.outputs.builds || '[{"tag":"pull-request","arch":"x64"},{"tag":"pull-request","arch":"arm64"}]') }}
+        include:
+          - { tag: pull-request, arch: x64 }
+          - { tag: pull-request, arch: arm64 }
     # Bun compiles ahead of time only for the chip it runs on.
     runs-on: ${{ matrix.arch == 'arm64' && 'ubuntu-24.04-arm' || 'ubuntu-24.04' }}
     timeout-minutes: 40
@@ -139,31 +119,3 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: ${{ github.event_name == 'pull_request' && 7 || 1 }}
-
-  # Runs no repository code.
-  publish:
-    needs: [plan, build]
-    if: ${{ !cancelled() && github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && needs.plan.result == 'success' && needs.plan.outputs.builds != '[]' }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include: ${{ fromJSON(needs.plan.outputs.builds) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: bun-linux-server-${{ matrix.tag }}-${{ matrix.arch }}
-      - name: Add the server to the release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ matrix.tag }}
-          ASSET: topo-server-bun-linux-${{ matrix.arch }}.tar.zst
-        run: |
-          set -euo pipefail
-          # The second checksum is for the unpacked file, which only the app sees.
-          head -n 1 "$ASSET.sha256" | sha256sum --check --strict
-          # Without --clobber an existing file makes this fail instead of being replaced.
-          gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --repo "$GITHUB_REPOSITORY"
