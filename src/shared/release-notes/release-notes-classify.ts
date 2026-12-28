@@ -71,12 +71,6 @@ export function isUpstreamResyncTitle(title: string): boolean {
   return RESYNC_TITLE.test(title.trim())
 }
 
-/** The `base..head` upstream range a re-sync PR body names, e.g. "`stablyai/orca` `195aeb0..12f2b78`". */
-export function parseUpstreamRange(body: string): { base: string; head: string } | null {
-  const match = body.match(/\b([0-9a-f]{7,40})\.\.\.?([0-9a-f]{7,40})\b/i)
-  return match ? { base: match[1], head: match[2] } : null
-}
-
 function capitalize(text: string): string {
   return text ? text[0].toLocaleUpperCase() + text.slice(1) : text
 }

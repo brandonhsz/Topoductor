@@ -1,6 +1,6 @@
 // Builds the "Novedades" block for a release body from the PRs merged since the previous tag.
-// Deterministic (prefixes, labels and leading verbs; no LLM). Re-sync PRs expand into the upstream
-// Orca commits they brought. Edit the published body by hand with `gh release edit <tag> --notes-file`.
+// Deterministic (prefixes, labels and leading verbs; no LLM). Edit the published body by hand with
+// `gh release edit <tag> --notes-file`.
 //
 // Usage: node config/scripts/release/notes/build-release-notes.mjs --previous-tag v1.4.308 [--head HEAD] [--repo owner/name]
 import { execFileSync } from 'node:child_process'
@@ -8,14 +8,9 @@ import process from 'node:process'
 import { pathToFileURL } from 'node:url'
 import {
   buildReleaseNotesContent,
-  firstSentenceOfPullBody,
-  isUpstreamResyncTitle,
-  parseUpstreamRange
+  firstSentenceOfPullBody
 } from '../../../../src/shared/release-notes/release-notes-classify.ts'
 import { serializeReleaseNotesBlock } from '../../../../src/shared/release-notes/release-notes-markdown.ts'
-
-const UPSTREAM_REPO = 'stablyai/orca'
-const MAX_UPSTREAM_PAGES = 10
 
 function readArgs(argv) {
   const args = { head: 'HEAD', repo: process.env.GITHUB_REPOSITORY ?? 'brandonhsz/Topoductor' }
@@ -70,30 +65,8 @@ function readPull(repo, number) {
   }
 }
 
-function upstreamCommitTitles(range) {
-  const titles = []
-  for (let page = 1; page <= MAX_UPSTREAM_PAGES; page++) {
-    const json = run('gh', [
-      'api',
-      `repos/${UPSTREAM_REPO}/compare/${range.base}...${range.head}?per_page=100&page=${page}`,
-      '--jq',
-      '[.commits[].commit.message | split("\\n")[0]]'
-    ])
-    const batch = JSON.parse(json)
-    titles.push(...batch)
-    if (batch.length < 100) {
-      break
-    }
-  }
-  return titles
-}
-
-export function collectChanges(
-  { repo, previousTag, head },
-  io = { readPull, upstreamCommitTitles, mergedPullNumbers }
-) {
-  const topo = []
-  const orca = []
+export function collectChanges({ repo, previousTag, head }, io = { readPull, mergedPullNumbers }) {
+  const changes = []
   for (const number of io.mergedPullNumbers(previousTag, head)) {
     let pull
     try {
@@ -102,23 +75,14 @@ export function collectChanges(
       console.error(`Skipping #${number}: ${error.message}`)
       continue
     }
-    const range = isUpstreamResyncTitle(pull.title) ? parseUpstreamRange(pull.body) : null
-    if (range) {
-      try {
-        orca.push(...io.upstreamCommitTitles(range).map((title) => ({ title, origin: 'orca' })))
-        continue
-      } catch (error) {
-        console.error(`Could not expand re-sync #${number}: ${error.message}`)
-      }
-    }
-    topo.push({
+    changes.push({
       title: pull.title,
       labels: pull.labels,
-      origin: isUpstreamResyncTitle(pull.title) ? 'orca' : 'topo',
+      origin: 'topo',
       description: firstSentenceOfPullBody(pull.body)
     })
   }
-  return [...topo, ...orca]
+  return changes
 }
 
 export function main(argv = process.argv.slice(2)) {
