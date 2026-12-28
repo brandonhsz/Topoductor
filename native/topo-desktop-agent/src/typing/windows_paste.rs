@@ -204,8 +204,10 @@ mod tests {
     fn copied_text() -> Option<String> {
         let _open = OpenedClipboard::open().ok()?;
         let units: Vec<u16> = read(CF_UNICODETEXT)?
-            .chunks_exact(2)
-            .map(|pair| u16::from_le_bytes([pair[0], pair[1]]))
+            .as_chunks()
+            .0
+            .iter()
+            .map(|pair| u16::from_le_bytes(*pair))
             .take_while(|unit| *unit != 0)
             .collect();
         Some(String::from_utf16_lossy(&units))
