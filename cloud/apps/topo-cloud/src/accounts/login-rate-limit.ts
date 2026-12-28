@@ -4,9 +4,24 @@ import { hashToken } from '../auth/opaque-tokens'
 const WINDOW_MS = 15 * 60_000
 const MAX_ATTEMPTS = 10
 
-/** One bucket per email and client IP; the key is hashed so the table holds no addresses. */
+/** An IPv6 caller usually holds a whole /64, so changing address inside it must not reset the count. */
+function addressBlock(ip: string): string {
+  if (!ip.includes(':') || ip.includes('.')) {
+    return ip
+  }
+  const [head = '', tail] = ip.split('::')
+  const left = head ? head.split(':') : []
+  const right = tail ? tail.split(':') : []
+  const gap = tail === undefined ? 0 : Math.max(0, 8 - left.length - right.length)
+  return [...left, ...Array.from({ length: gap }, () => '0'), ...right]
+    .slice(0, 4)
+    .map((group) => group.toLowerCase().replace(/^0+(?=.)/, ''))
+    .join(':')
+}
+
+/** One bucket per email and client address; the key is hashed so the table holds no addresses. */
 export function loginAttemptKey(kind: 'sign-in' | 'sign-up', email: string, ip: string): string {
-  return hashToken(`${kind}\0${email.trim().toLowerCase()}\0${ip}`)
+  return hashToken(`${kind}\0${email.trim().toLowerCase()}\0${addressBlock(ip)}`)
 }
 
 /**

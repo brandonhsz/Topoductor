@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { loginAttemptKey } from '../src/accounts/login-rate-limit'
 import { CLOUD_CAPABILITY_FLAGS } from '../src/auth/cloud-capability-flags'
 import { resolveAccessToken } from '../src/auth/access-token-auth'
 import { REFRESH_ROTATION_GRACE_MS } from '../src/auth/desktop-sessions'
@@ -341,6 +342,13 @@ describe('web accounts', () => {
       )
     )
     expect(errors.filter((error) => error === 'invalid_credentials')).toHaveLength(10)
+  })
+
+  it('counts a whole IPv6 /64 as one address', () => {
+    const key = (ip: string) => loginAttemptKey('sign-in', 'ana@example.test', ip)
+    expect(key('2001:db8:0:7::1')).toBe(key('2001:0DB8::7:a:b:c:d'))
+    expect(key('2001:db8:0:7::1')).not.toBe(key('2001:db8:0:8::1'))
+    expect(key('192.0.2.1')).not.toBe(key('192.0.2.2'))
   })
 
   it('refuses a duplicate email and a short password', async () => {

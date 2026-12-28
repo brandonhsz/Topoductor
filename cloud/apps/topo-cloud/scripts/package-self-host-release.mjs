@@ -1,4 +1,5 @@
-// Turns the standalone build into one folder that runs from any path or PC. pnpm's links become
+// Turns the standalone build into one folder that runs from any path on this platform (its native
+// packages are the ones installed here). pnpm's links become
 // absolute junctions on Windows, so every traced package is copied into one flat node_modules.
 import { cpSync, existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, realpathSync } from 'node:fs'
 import { join, resolve } from 'node:path'

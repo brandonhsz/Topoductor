@@ -29,6 +29,9 @@ Add-Type -AssemblyName System.IO.Compression.FileSystem
 [IO.Compression.ZipFile]::ExtractToDirectory((Resolve-Path $ReleaseZip).Path, $release)
 $app = Join-Path $release 'apps\topo-cloud'
 if (-not (Test-Path (Join-Path $app 'server.js'))) { throw 'The zip has no apps\topo-cloud\server.js.' }
+if (-not (Test-Path (Join-Path $release 'node_modules\@libsql\win32-x64-msvc'))) {
+  throw 'The zip was not built on Windows x64: it lacks the database driver this PC needs.'
+}
 
 Stop-InstalledService 'topo-cloud'
 Install-ServiceUnderOwnAccount -Id 'topo-cloud' -Name 'Topo Cloud' -Root $Root `
@@ -36,14 +39,19 @@ Install-ServiceUnderOwnAccount -Id 'topo-cloud' -Name 'Topo Cloud' -Root $Root `
   -WorkingDirectory $app -Environment @{ HOSTNAME = '127.0.0.1'; PORT = $Port } `
   -Read $config, $releases
 
-$health = "http://127.0.0.1:$Port/v1/desktop/auth/clients/topo-desktop"
+# An unknown refresh token: only a server that reached its database answers 401.
+$probe = @{
+  Uri = "http://127.0.0.1:$Port/v1/desktop/auth/refresh"; Method = 'Post'; TimeoutSec = 10
+  ContentType = 'application/json'; Body = '{"refreshToken":"install-check"}'; UseBasicParsing = $true
+}
 foreach ($attempt in 1..30) {
   Start-Sleep -Seconds 1
-  try {
-    if ((Invoke-WebRequest $health -UseBasicParsing -TimeoutSec 5).StatusCode -eq 200) {
+  try { $last = "HTTP $((Invoke-WebRequest @probe).StatusCode)" } catch {
+    $last = $_.Exception.Message
+    if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 401) {
       "Topo Cloud is running from $release"
       return
     }
-  } catch { $last = $_.Exception.Message }
+  }
 }
 throw "Topo Cloud did not answer on port ${Port}: $last. See $Root\logs\topo-cloud."

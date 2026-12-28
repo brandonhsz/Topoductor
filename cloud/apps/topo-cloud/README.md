@@ -99,10 +99,11 @@ The gate's list is in [`self-host/Caddyfile`](self-host/Caddyfile). It answers `
 `401` or `404`, which would sign apps out or make them forget queued work. Accounts can only be
 created from inside the tailnet.
 
-1. Build the release, then zip the folder's contents under a new name each time:
+1. Build the release on Windows x64 (it carries that platform's database driver), then zip the
+   folder's contents under a new name each time:
 
-   ```sh
-   TOPO_CLOUD_SELF_HOST_BUILD=1 pnpm build
+   ```powershell
+   $env:TOPO_CLOUD_SELF_HOST_BUILD = '1'; pnpm build
    node scripts/package-self-host-release.mjs ../topo-cloud-release
    ```
 
@@ -113,6 +114,7 @@ created from inside the tailnet.
 3. On the PC, in an elevated PowerShell with Node installed and Tailscale connected:
 
    ```powershell
+   Set-ExecutionPolicy -Scope Process RemoteSigned
    self-host\install-windows-service.ps1 -ReleaseZip topo-cloud-1.zip -EnvFile topo-cloud.env
    self-host\install-windows-front.ps1 -CloudHost cloud.example.com
    ```

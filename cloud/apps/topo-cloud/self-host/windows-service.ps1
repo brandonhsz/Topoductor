@@ -43,7 +43,7 @@ function Stop-InstalledService([string]$Id) {
 function Install-ServiceUnderOwnAccount {
   param(
     [string]$Id, [string]$Name, [string]$Root, [string]$Executable, [string]$Arguments,
-    [string]$WorkingDirectory, [hashtable]$Environment = @{}, [string]$DependsOn,
+    [string]$WorkingDirectory, [hashtable]$Environment = @{},
     [string[]]$Read = @(), [string[]]$Write = @()
   )
   $service = Join-Path $Root 'service'
@@ -57,7 +57,6 @@ function Install-ServiceUnderOwnAccount {
   $variables = ($Environment.GetEnumerator() | Sort-Object Name | ForEach-Object {
       "  <env name=`"$($_.Name)`" value=`"$(& $xml "$($_.Value)")`" />"
     }) -join "`n"
-  $depend = if ($DependsOn) { "  <depend>$DependsOn</depend>" }
   @"
 <service>
   <id>$Id</id>
@@ -67,7 +66,6 @@ function Install-ServiceUnderOwnAccount {
   <arguments>$(& $xml $Arguments)</arguments>
   <workingdirectory>$WorkingDirectory</workingdirectory>
 $variables
-$depend
   <startmode>Automatic</startmode>
   <onfailure action="restart" delay="10 sec" />
   <logpath>$logs</logpath>
@@ -80,9 +78,10 @@ $depend
 
   if (-not (Get-Service $Id -ErrorAction SilentlyContinue)) {
     Invoke-Checked $wrapper @('install')
-    # A virtual account: no password, no rights beyond the folders granted here.
-    Invoke-Checked sc.exe @('config', $Id, 'obj=', "NT SERVICE\$Id")
   }
+  # A virtual account: no password, no rights beyond the folders granted here. Set on every run, or an
+  # install cut short here would leave the service as LocalSystem.
+  Invoke-Checked sc.exe @('config', $Id, 'obj=', "NT SERVICE\$Id")
   $account = "NT SERVICE\$Id"
   Invoke-Checked icacls @($Root, '/grant', "${account}:(RX)")
   foreach ($folder in @($service) + $Read) { Invoke-Checked icacls @($folder, '/grant', "${account}:(OI)(CI)RX") }
