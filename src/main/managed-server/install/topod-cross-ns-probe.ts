@@ -1,12 +1,12 @@
 import { createHash } from 'node:crypto'
-import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import { E2EE_KEYPAIR_FILENAME } from '../../../shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
+import { PRIMARY_RUNTIME_METADATA_FILE } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
+import { E2EE_KEYPAIR_FILENAME } from '#shared/remote-runtime/host-store/runtime-e2ee-keypair-file'
 import {
   TOPOD_LAUNCHER_FILENAME,
   TOPOD_SERVER_ENTRY_FILENAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
 import { joinRemotePath, type RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 import { TOPOD_READINESS_FILENAME, TOPOD_READINESS_MAX_BYTES } from './topod-remote-host-support'

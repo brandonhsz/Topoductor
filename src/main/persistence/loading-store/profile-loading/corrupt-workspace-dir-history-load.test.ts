@@ -9,8 +9,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest'
 import { rmSync, mkdtempSync } from 'node:fs'
 import { join } from 'node:path'
 import { homedir, tmpdir } from 'node:os'
-import { getDefaultPersistedState } from '../../../../shared/topo-profiles/constants'
-import { buildKnownTopoWorkspaceLayouts } from '../../../../shared/worktree/visibility/ownership'
+import { getDefaultPersistedState } from '#shared/topo-profiles/constants'
+import { buildKnownTopoWorkspaceLayouts } from '#shared/worktree/visibility/ownership'
 import {
   computeWorktreePath,
   getWorktreePathSettings

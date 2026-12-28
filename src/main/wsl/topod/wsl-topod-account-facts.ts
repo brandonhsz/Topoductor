@@ -2,6 +2,7 @@
 import { TopodHostUnsupportedError } from '../../topod/diagnostics/topod-host-unavailable'
 import { execCommand } from '../../ssh/remote-exec/remote-exec-command'
 import { createWslTopodHostTransport } from './wsl-topod-host-transport'
+import { endWithWslSetUp } from './wsl-topod-set-up-stop-fence'
 import { gateTransportOnBackgroundStops } from './wsl-topod-background-stop-fences'
 import { pinnedWslHostLinuxUser } from './wsl-topod-host-user'
 import { topodPublicKeyCommand } from '../host-lifecycle/wsl-host-ssh-topod-conflict'
@@ -126,8 +127,9 @@ export async function readWslDefaultUserBesidePin(
     return null
   }
   // Its own wsl.exe, unpinned: only the default user's shell can say who that is. Inside a no-boot
-  // connect it proves the distro runs first, as every background wsl.exe does.
+  // connect or a clicked set-up it proves the distro runs first, as every other wsl.exe there does.
   const transport = createWslTopodHostTransport({ target, user: null, commandLoops: false, signal })
+  endWithWslSetUp(target.distro, transport)
   try {
     const gated = gateTransportOnBackgroundStops(transport, target.distro)
     const name = (await execCommand(gated, 'id -un', { signal })).trim()

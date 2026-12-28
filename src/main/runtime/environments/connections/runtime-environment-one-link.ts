@@ -2,13 +2,13 @@ import {
   remoteRuntimeOneLinkLocallyDisabled,
   remoteRuntimeOneLinkTestSwitchOn,
   setRemoteRuntimeOneLink
-} from '../../../../shared/remote-runtime/control/remote-runtime-one-link'
-import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { TOPO_CLOUD_RELAY_ONE_LINK_FLAG } from '../../../../shared/topo-profiles/topo-cloud-capabilities'
+} from '#shared/remote-runtime/control/remote-runtime-one-link'
+import { isRuntimeRelayEndpoint } from '#shared/remote-runtime/pairing/runtime-relay-endpoint'
+import { TOPO_CLOUD_RELAY_ONE_LINK_FLAG } from '#shared/topo-profiles/topo-cloud-capabilities'
 import { isActiveCloudFlagOn } from '../../../topo-profiles/cloud-auth/active-team-capabilities'
-import type { RemoteRuntimeSharedControlConnection } from '../../../../shared/remote-runtime/control/remote-runtime-shared-control-connection'
-import type { PairedRuntimeConnection } from '../../../../shared/remote-runtime/pairing/paired-runtime-connection'
-import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from '../../../../shared/remote-runtime/protocol/runtime-binary-channel'
+import type { RemoteRuntimeSharedControlConnection } from '#shared/remote-runtime/control/remote-runtime-shared-control-connection'
+import type { PairedRuntimeConnection } from '#shared/remote-runtime/pairing/paired-runtime-connection'
+import { RUNTIME_BINARY_CHANNELS_CAPABILITY } from '#shared/remote-runtime/protocol/runtime-binary-channel'
 import { isWslTopodEnvironmentId } from '../../../wsl/topod/wsl-topod-environment-id'
 
 /**

@@ -3,7 +3,7 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   TopodManagedConversionResult,
   TopodManagedPendingMigrationRow
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { listPendingManagedTopodMigrations } from '../../../managed-server/lifecycle/topod-managed-migration-status'
 import { convertSshTargetToManagedTopod } from '../../../managed-server/lifecycle/topod-runtime-conversion'
 import { conversionCollaborators } from '../../../managed-server/lifecycle/topod-runtime-conversion-wiring'

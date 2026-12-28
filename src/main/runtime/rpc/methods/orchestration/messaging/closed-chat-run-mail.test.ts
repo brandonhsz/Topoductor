@@ -2,7 +2,7 @@ import { afterEach, beforeEach, expect, it } from 'vitest'
 import {
   createTopoSessionId,
   type TopoSessionId
-} from '../../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 import type { StructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { setStructuredAgentSessionHost } from '../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import { TopoRuntimeService } from '../../../../topo-runtime'

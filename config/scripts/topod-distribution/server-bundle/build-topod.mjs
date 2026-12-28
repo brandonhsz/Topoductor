@@ -31,6 +31,7 @@ import { stageTopodWindowsCliLauncher } from './topod-windows-cli-launcher.mjs'
 import { stageTopodWindowsSecurity } from './topod-windows-security.mjs'
 import { stageTopodWindowsRegistry } from './topod-windows-registry.mjs'
 import { stageTopodMobileWebBundle } from './topod-mobile-web-bundle.mjs'
+import { stageTopodPdfCharacterMaps } from './topod-pdf-character-maps.mjs'
 import {
   TOPOD_EMOJI_SHORTCODE_DATASET,
   TOPOD_CLI_ENTRY_FILENAME,
@@ -251,6 +252,7 @@ for (const artifact of TOPOD_PLUGIN_AUTHORING_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, artifact), join(OUT_DIR, artifact))
 }
+stageTopodPdfCharacterMaps(ROOT, OUT_DIR)
 for (const artifact of TOPOD_COMPUTER_USE_RUNTIME_ARTIFACTS) {
   mkdirSync(dirname(join(OUT_DIR, artifact)), { recursive: true })
   copyFileSync(join(ROOT, 'native', ...artifact.split('/')), join(OUT_DIR, ...artifact.split('/')))

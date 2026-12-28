@@ -7,7 +7,7 @@ import {
   type TopodManagedStopCancellation,
   type TopodManagedStopCompletion,
   type TopodManagedStopRequest
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { cancelTopodManagedStop } from './topod-managed-stop-cancellation'
 import { readTopodCompletedStopReceipt } from './topod-completed-stop-receipt'
 import { readTopodManagedStopRequest } from './topod-managed-stop-request'

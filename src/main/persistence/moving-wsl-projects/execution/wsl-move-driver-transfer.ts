@@ -3,12 +3,9 @@
  * the scrollback snapshots and blobs, then ask for the commit. Each step is journaled before the
  * next starts, and the commit is requested only from `blobs-transferred` (#29825's contract).
  */
-import type { TopodMigrationBlobDescriptor } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
-import type { TopodMigrationCatalogState } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type {
-  WslMoveCutover,
-  WslMoveCutoverPhase
-} from '../../../../shared/wsl-move/wsl-move-cutover'
+import type { TopodMigrationBlobDescriptor } from '#shared/topod-migration/topod-migration-blob-transfer'
+import type { TopodMigrationCatalogState } from '#shared/topod-migration/topod-migration-manifest'
+import type { WslMoveCutover, WslMoveCutoverPhase } from '#shared/wsl-move/wsl-move-cutover'
 import {
   transferTopodMigrationBlobs,
   type TopodMigrationBlobSource

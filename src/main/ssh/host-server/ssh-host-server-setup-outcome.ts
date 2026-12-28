@@ -1,5 +1,9 @@
 /** How a managed-server setup that did not finish ends: with SSH's own reason, or as an unserved status. */
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import {
+  TOPOD_STARTUP_FAILURE_PREFIX,
+  TOPOD_WATCHER_READINESS_TIMEOUT
+} from '#shared/remote-runtime/topod-lifecycle/topod-startup-failure'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type {
   HostServerOnConnectDeps,
   HostServerOnConnectResult
@@ -48,6 +52,17 @@ async function sshSessionStartFailed(
   throw error
 }
 
+function watcherTimeoutDetail(reason: string): string | null {
+  const start = reason.lastIndexOf(TOPOD_STARTUP_FAILURE_PREFIX)
+  if (start === -1) {
+    return null
+  }
+  // Bun may print source before the error. Linux can append an inotify hint.
+  const failure = reason.slice(start + TOPOD_STARTUP_FAILURE_PREFIX.length).trimStart()
+  const message = /^[Ee]rror: ([^\r\n]+)/m.exec(failure)?.[1]
+  return message?.split(';', 1)[0] === TOPOD_WATCHER_READINESS_TIMEOUT ? message : null
+}
+
 export function deferred(
   target: SshTarget,
   deps: HostServerOnConnectDeps,
@@ -55,9 +70,12 @@ export function deferred(
   empty: boolean
 ): Promise<HostServerOnConnectResult> {
   console.warn(`[ssh] Managed Topo server setup deferred (${result.code}):`, result.reason)
-  const unavailable = classifyTopodHostUnavailable({ code: result.code })
+  // The watcher can recover without an app update.
+  const timeout =
+    result.code === 'topod_candidate_preflight_failed' ? watcherTimeoutDetail(result.reason) : null
+  const unavailable = timeout ? null : classifyTopodHostUnavailable({ code: result.code })
   return unfinished(target, deps, unavailable, empty, 'deferred', {
-    detail: result.reason,
+    detail: timeout ?? result.reason,
     code: result.code
   })
 }

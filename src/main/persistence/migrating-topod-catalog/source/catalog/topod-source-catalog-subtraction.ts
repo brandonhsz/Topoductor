@@ -1,7 +1,7 @@
 // Delta-view copies only: remove still-owned manifest rows; retain groups referenced elsewhere.
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import { requireTopodMigrationSshSource } from '../../../../../shared/topod-migration/topod-migration-source-kind'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
+import { requireTopodMigrationSshSource } from '#shared/topod-migration/topod-migration-source-kind'
 import { topodSourceFolderWorkspaceIds, repoBelongsToTopodSource } from './topod-source-ownership'
 
 export function subtractTopodSourceCatalogState(

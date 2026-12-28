@@ -1,4 +1,4 @@
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import {
   readTerminalScrollbackStoredBytesSync,

@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { mainSessionFetch } from '../../network/main-session-fetch'
-import type { ChangelogData } from '../../../shared/updater/update-status-types'
+import type { ChangelogData } from '#shared/updater/update-status-types'
 import { compareVersions } from './updater-fallback'
 import { resolveTopoCloudOrigin } from '../../../shared/network/topo-cloud-build-urls'
 import { TOPO_RELEASES_URL } from '../../../shared/topo-project-links'

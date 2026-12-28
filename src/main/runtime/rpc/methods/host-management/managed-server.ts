@@ -3,13 +3,13 @@ import {
   ManagedServerSelector,
   ManagedServerStatus,
   ManagedServerUpdate
-} from '../../../../../shared/rpc-contract/host-management/managed-server-params'
+} from '#shared/rpc-contract/host-management/managed-server-params'
 import {
   getManagedServerActions,
   type ManagedServerActions
 } from '../../../hosts/management/managed-server-actions-registry'
 import { defineMethod } from '../../core'
-import { readTopodUpdateConsent } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { readTopodUpdateConsent } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 
 // Only desktop main registers actions; report absence like an older host's method_not_found.
 function actions(): ManagedServerActions {

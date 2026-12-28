@@ -1,6 +1,6 @@
 import { runProcess } from '@topo/process-host'
 import type { ProcessResult, ProcessSpec } from '@topo/process-host/process-spec'
-import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
+import { buildWslExecArgs } from '#shared/shell/wsl/wsl-login-shell-command'
 import { wslExeProcessSpec } from '../execution/wsl-exe-process'
 import { notifyWslDiscoveryChanged } from './wsl-discovery-change'
 import { readWslInstallation } from './wsl-installation'

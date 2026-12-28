@@ -3,9 +3,9 @@
  * abort carries it whole, and a reset that cannot carry it can only ask the host by identity.
  * Capping it when the move is recorded keeps new moves out of that gap entirely.
  */
-import type { TopodMigrationManifest } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import { TOPOD_MIGRATION_REQUEST_PARAMS_BUDGET_BYTES } from '../../../managed-server/migration/catalog/topod-migration-request-budget'
-import { formatFileSize } from '../../../../shared/text/format-bytes'
+import { formatFileSize } from '#shared/text/format-bytes'
 
 // Headroom for a host whose request limit is a little lower than this build's.
 const WSL_MOVE_MANIFEST_MARGIN_BYTES = 16 * 1024

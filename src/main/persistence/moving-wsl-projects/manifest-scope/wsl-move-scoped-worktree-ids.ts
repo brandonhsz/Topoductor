@@ -1,11 +1,11 @@
-import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { Repo } from '../../../../shared/repository/repo-types'
-import { parseWorkspaceKey } from '../../../../shared/workspace/identity/workspace-scope'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
+import type { Repo } from '#shared/repository/repo-types'
+import { parseWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import {
   composeWorktreeId,
   getRepoIdFromWorktreeId,
   getRepoMainWorktreeId
-} from '../../../../shared/worktree/id'
+} from '#shared/worktree/id'
 import { compareKeys } from '../../migrating-topod-catalog/source/catalog/topod-source-key-order'
 
 /** Every worktree id in scope the store names: each repo's main worktree and any saved for it. */

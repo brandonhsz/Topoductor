@@ -1,7 +1,7 @@
-import type { TopodMigrationCatalogPayload } from '../../../../../shared/topod-migration/topod-migration-manifest'
-import { withoutTopodRetainedMarker } from '../../../../../shared/remote-runtime/topod-lifecycle/topod-retained-marker'
-import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
-import type { SshTarget } from '../../../../../shared/remote-runtime/ssh/ssh-types'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
+import { withoutTopodRetainedMarker } from '#shared/remote-runtime/topod-lifecycle/topod-retained-marker'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { Store } from '../../../loading-store/store'
 import { topodSourceFolderWorkspaceIds, repoBelongsToTopodSource } from './topod-source-ownership'
 

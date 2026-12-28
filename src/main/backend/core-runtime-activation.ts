@@ -58,7 +58,7 @@ export async function activateBackendRuntime(
 ): Promise<Pick<TopodHandle, 'readiness'>> {
   const { time: timed, report } = createTopodStartupTimingForHost(host.onProgress)
   // Overlap login-shell probing with imports and store startup.
-  const loginEnvironment = adoptWslHostLoginEnvironmentLogged()
+  const loginEnvironment = timed('login-env', adoptWslHostLoginEnvironmentLogged)
   const { ready: daemonStartup } = await prepareBackendDaemon(
     loginEnvironment,
     timed,
@@ -73,6 +73,8 @@ export async function activateBackendRuntime(
   setObservabilityCleanup(installTopodObservability())
   const { ServeReadinessPublisher } = await import('../server/serve-readiness')
   const { servePublishMode } = await import('../server/serve-pairing-readiness')
+  const { markProfileServedByTopoServe } =
+    await import('../wsl/host-lifecycle/topo-serve-profile-marker')
   const { buildTopodServeReadiness } = await import('../topod/serve-startup/topod-serve-readiness')
   const { createTopodProfileStateStartup } =
     await import('../topod/profile-state/topod-profile-state-startup')
@@ -218,9 +220,14 @@ export async function activateBackendRuntime(
       }
     }
   })
-  bindTopodStopTerminalAdmission(runtime.terminalUpdateAdmission)
-  profileShutdown.paneGrids = profileShutdown.paintLedger = runtime
-  runtime.beginStructuredAgentSessionStartupOpen(chatJournal.maintenanceAfter, chatJournal.open)
+  bindTopodStopTerminalAdmission(runtime.parts.ptyHost.terminalUpdateAdmission)
+  profileShutdown.paneGrids = runtime.parts.views
+  profileShutdown.browserMetadata = runtime.parts.browser
+  profileShutdown.paintLedger = runtime.parts.output
+  runtime.parts.chats.beginStructuredAgentSessionStartupOpen(
+    chatJournal.maintenanceAfter,
+    chatJournal.open
+  )
   const relay = await attachTopodRuntimeServices({
     runtime,
     store: profileStore,
@@ -238,8 +245,10 @@ export async function activateBackendRuntime(
   await repairTopodDuplicatePtyPanes(profileStore, runtime)
 
   // Status changes must republish session.tabs to paired clients.
-  const getRuntime = () => runtime
-  uninstallHookStatusRepublish = installHookStatusSessionTabsRepublish(agentHookServer, getRuntime)
+  uninstallHookStatusRepublish = installHookStatusSessionTabsRepublish(
+    agentHookServer,
+    () => runtime.parts.tabs
+  )
   registerCleanup(runtime.attachAgentStatusStore(agentHookServer))
   host.installDesktopAgentStatusPublisher?.(runtime, agentHookServer, registerCleanup)
 
@@ -279,7 +288,7 @@ export async function activateBackendRuntime(
   const bindHost = resolveTopodBindHost(host.options.bind)
   const rpc = createTopodRuntimeRpcServer(runtime, runtimeUserDataPath, host.options, bindHost)
   pairedEnvironments.bindRpc(rpc)
-  runtime.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
+  runtime.parts.tabs.setAgentSenderPeerKey(() => rpc.getE2EEPublicKey())
   // Stop RPC before cleanup can tear down writers and runtime state.
   registerCleanup(() => rpc.stop())
   clearRuntimeMetadataAtStop(runtimeUserDataPath, runtime.getRuntimeId())
@@ -301,7 +310,7 @@ export async function activateBackendRuntime(
   rpc.openCommittedAdmission()
   await agentHookServer.openHeldIngress()
   void scheduleRebootRecovery(runtime, profileStore, agentHookServer, getDaemonProvider())
-  worktreeRemovalLifetime.resume(() => runtime.finishInterruptedWorktreeRemovals())
+  worktreeRemovalLifetime.resume(() => runtime.parts.workspaces.finishInterruptedWorktreeRemovals())
   sweepTopodWorktreeTrash(profileStore, worktreeRemovalLifetime.signal)
   const { automations } = startTopodSchedulers(runtime, profileStore, usageClients, registerCleanup)
   connector.connect()
@@ -311,12 +320,15 @@ export async function activateBackendRuntime(
 
   const readiness = await buildTopodServeReadiness({
     options: host.options,
-    runtimeId: runtime.getRuntimeId(),
+    runtime,
     rpc,
     collectHealth
   })
 
   await new ServeReadinessPublisher().publish(readiness, servePublishMode(host.options))
+  if (host.startedByTopoServe) {
+    await markProfileServedByTopoServe(runtimeUserDataPath)
+  }
   // Background chat-journal maintenance, CI-line watches and runtime release reclaim start once this host is serving.
   chatJournal.serving(runtime)
   await startTopodManagedRuntimeReleases(runtime)
@@ -330,7 +342,7 @@ export async function activateBackendRuntime(
       profileStore.parts.topodCatalogImports.hasStagedTopodMigrationCatalog(),
     automationsBusy: () => topodSchedulersKeepHostBusy(runtime, profileStore),
     emulatorsBusy: async () =>
-      (await runtime.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
+      (await runtime.parts.browser.getEmulatorBridge()?.hasLiveManagedSessions()) ?? false,
     registerCleanup
   })
   const codexRuntimeHome = accountLaunch?.codexRuntimeHome ?? null

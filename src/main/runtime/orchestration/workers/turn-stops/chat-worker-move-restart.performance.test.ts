@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
-import { formatTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { testTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { formatTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { rig } from '../../../../native-chat/agent-session-wire/host/structured-agent-session-manual-account-move.test-fixture'
 import { HOST_TEST_SESSION } from '../../../../native-chat/agent-session-wire/host/testing/structured-agent-session-host-test-data.test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'

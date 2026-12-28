@@ -1,7 +1,7 @@
 import type {
   TransferTopoProfileProjectArgs,
   TransferTopoProfileProjectResult
-} from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/topo-profiles'
 import type { Store } from '../../persistence/loading-store/store'
 import { transferTopoProfileProject } from './profile-project-transfer'
 import { hasTopoProfileStateDatabase } from '../profile-storage-paths'

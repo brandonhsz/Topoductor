@@ -1,6 +1,6 @@
 import type { StorePartsPick } from '../../persistence/loading-store/store-parts'
-import { TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '../../../shared/topod-migration/topod-migration-source-kind'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import { TOPOD_MIGRATION_SSH_RELAY_SOURCE_KIND } from '#shared/topod-migration/topod-migration-source-kind'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { collectTopodMigrationSourceCatalog } from '../../persistence/migrating-topod-catalog/source/catalog/topod-source-catalog'
 import type { Store } from '../../persistence/loading-store/store'
 import { createTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'

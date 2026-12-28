@@ -1,10 +1,10 @@
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationManifestSource
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
-import type { TopodMigrationTerminalScrollbackSnapshot } from '../../../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import type { TopodMigrationTerminalScrollbackSnapshot } from '#shared/topod-migration/topod-migration-scrollback'
 import {
   extractSessionOwnersForTransfer,
   hasTransferredSessionState
@@ -37,9 +37,9 @@ import {
   type SessionFragment
 } from './topod-source-session-copy-resolution'
 import { withoutTopodMigrationDrafts } from '../worktrees/topod-source-draft-rename'
-import { hasClosedTerminalTabRecord } from '../../../../../shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
-import { LOCAL_EXECUTION_HOST_ID } from '../../../../../shared/execution-host/execution-host'
-import { normalizeWorkspaceSessionKeyToWorkspaceId } from '../../../../../shared/workspace/identity/workspace-scope'
+import { hasClosedTerminalTabRecord } from '#shared/workspace-layout/terminal-surfaces/closed-terminal-tab-tombstones'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { normalizeWorkspaceSessionKeyToWorkspaceId } from '#shared/workspace/identity/workspace-scope'
 import { topodMigrationSessionPartitions } from './topod-source-session-partitions'
 import { collectDuplicateTopodMigrationSessionIdentities } from './topod-source-duplicate-session-identities'
 import {

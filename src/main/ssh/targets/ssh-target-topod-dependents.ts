@@ -1,21 +1,18 @@
 /** Empty-host claims refuse all referencing state; migrations block only state their manifest cannot carry. */
 import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import type { Store } from '../../persistence/loading-store/store'
-import { getDefaultWorkspaceSession } from '../../../shared/topo-profiles/constants'
-import {
-  toSshExecutionHostId,
-  type ExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { getRepoRegistrationHostIds } from '../../../shared/repository/repo-host-identity'
-import { getRepoIdFromWorktreeId } from '../../../shared/worktree/id'
-import { GLOBAL_WORKSPACE_SESSION_FIELDS } from '../../../shared/workspace-session/workspace-session-host-field-ownership'
+import { getDefaultWorkspaceSession } from '#shared/topo-profiles/constants'
+import { toSshExecutionHostId, type ExecutionHostId } from '#shared/execution-host/execution-host'
+import { getRepoRegistrationHostIds } from '#shared/repository/repo-host-identity'
+import { getRepoIdFromWorktreeId } from '#shared/worktree/id'
+import { GLOBAL_WORKSPACE_SESSION_FIELDS } from '#shared/workspace-session/workspace-session-host-field-ownership'
 import {
   TOPOD_MIGRATION_DEPENDENCY_KINDS,
   type TopodMigrationBlocker,
   type TopodMigrationDependency,
   type TopodMigrationDependencyKind
-} from '../../../shared/topod-migration/topod-migration-preflight'
-import type { TopodMigrationManifest } from '../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-preflight'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 
 export type DependentStateStore = Pick<
   Store,

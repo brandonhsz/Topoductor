@@ -1,4 +1,4 @@
-import { resolveEnvironment } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import type { TopodManagedServing } from './topod-managed-serving'
 import { verifyManagedTunnelServing } from './topod-managed-tunnel'
 

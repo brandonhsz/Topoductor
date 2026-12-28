@@ -1,5 +1,5 @@
-import { isRepoOnCatalogHost } from '../../../../shared/execution-host/execution-host'
-import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
 import type { TopodServerFolderCatalog } from './topod-server-folder-workspaces'
 
 /** Same-id groups match only on the server's own host, even when empty. */

@@ -160,7 +160,16 @@ const FILES_REPAIR_SQL =
   // Handed-off sessions titled with the opening of Topo's hand-off prompt.
   sessionFilesRepairSql(
     'handed_off_title_files_version',
-    `sessions.title LIKE 'Continue work from the prior Topo session%' OR sessions.title LIKE 'The saved chat history below provides context%'`
+    `sessions.title LIKE 'Continue work from the prior Topo session%'`
+  ) +
+  sessionFilesRepairSql(
+    'next_message_title_files_version',
+    `sessions.title LIKE 'The saved chat history below provides context%'`
+  ) +
+  // Bot chats titled with the recent-chats list or worker warning Topo puts before the request.
+  sessionFilesRepairSql(
+    'recent_chats_title_files_version',
+    `sessions.title LIKE '[Topo: your other chats active%' OR sessions.title LIKE '[Topo: Worker status%'`
   ) +
   // Claude titles opening with editor context, and Codex titles holding a `!` command's record.
   sessionFilesRepairSql(

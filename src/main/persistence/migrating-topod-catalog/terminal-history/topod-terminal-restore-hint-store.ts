@@ -2,15 +2,15 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { z } from 'zod'
-import { isDefinitiveAbsence } from '../../../../shared/errors/definitive-filesystem-absence'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
+import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import { durableWriteTempPath, writeFileDurableSync } from '../../../filesystem/durable-file-write'
 import {
   MAX_TOPOD_MIGRATION_TERMINAL_RESTORE_HINTS,
   isTopodMigrationTerminalRestoreHintCwd,
   isTopodMigrationTerminalRestoreHintPaneKey,
   type TopodMigrationTerminalRestoreHint
-} from '../../../../shared/topod-migration/topod-migration-terminal-restore-hints'
+} from '#shared/topod-migration/topod-migration-terminal-restore-hints'
 import { ensureTopodMigrationDirectory } from '../blob-transfer/topod-migration-staged-file'
 
 const STORE_VERSION = 2

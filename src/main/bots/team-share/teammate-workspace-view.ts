@@ -34,14 +34,20 @@ export async function teammateWorkspaceLists(
 ): Promise<TeammateWorkspaceLists | null> {
   const scope = workspaceTeammateOf(context)
   if (scope) {
-    const set = await readTeammateWorkspaceSet(context.runtime, scope)
+    const set = await readTeammateWorkspaceSet(context.runtime.parts.catalog, scope)
     return teammateWorkspaceListsOf(set, (id) => agentHasWorkspace(set, id))
   }
   const view = pairedRepoViewOf(context)
   if (!view) {
     return null
   }
-  const { set, has } = repoViewWorkspaceSet(context.runtime, view)
+  const { set, has } = repoViewWorkspaceSet(
+    {
+      listVisibleRepos: () => context.runtime.parts.catalog.listVisibleRepos(),
+      listVisibleFolderWorkspaces: () => context.runtime.listVisibleFolderWorkspaces()
+    },
+    view
+  )
   return teammateWorkspaceListsOf(set, has)
 }
 
@@ -89,14 +95,14 @@ export async function openTeammateTabStream(
   if (!tracker) {
     return null
   }
-  const onTabsChanged = context.runtime.onMobileSessionTabsChanged.bind(context.runtime)
+  const { tabs } = context.runtime.parts
   return {
     census: <I extends { snapshots: readonly { worktree: string }[] }>(inventory: I): I => ({
       ...inventory,
       snapshots: inventory.snapshots.filter((snapshot) => tracker.has(snapshot.worktree))
     }),
     onMobileSessionTabsChanged: ((listener, ...rest) =>
-      onTabsChanged(
+      tabs.onMobileSessionTabsChanged(
         (snapshot, ...args) =>
           tracker.after(() => {
             if (tracker.has(snapshot.worktree) || shown.has(snapshot.worktree)) {
@@ -104,7 +110,7 @@ export async function openTeammateTabStream(
             }
           }),
         ...rest
-      )) satisfies typeof onTabsChanged,
+      )) satisfies typeof tabs.onMobileSessionTabsChanged,
     dispose: () => tracker.dispose()
   }
 }

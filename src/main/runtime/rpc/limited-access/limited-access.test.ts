@@ -28,13 +28,17 @@ const WORKSPACES: Record<string, unknown> = {
 
 function fakeRuntime(): LimitedAccessRuntime {
   return {
-    showManagedWorktree: async (selector) => {
-      if (!(selector in WORKSPACES)) {
-        throw new Error('selector_not_found')
-      }
-      return { creatorProvenance: WORKSPACES[selector] }
+    parts: {
+      catalog: {
+        showManagedWorktree: async (selector) => {
+          if (!(selector in WORKSPACES)) {
+            throw new Error('selector_not_found')
+          }
+          return { creatorProvenance: WORKSPACES[selector] }
+        }
+      },
+      queries: { showTerminal: async (handle) => ({ worktreeId: handle.replace(/^term-/, '') }) }
     },
-    showTerminal: async (handle) => ({ worktreeId: handle.replace(/^term-/, '') }),
     openAgentSessionRecordStore: async () => ({
       getRecord: (sessionId) =>
         sessionId.startsWith('session-')

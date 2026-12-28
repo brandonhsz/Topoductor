@@ -1,6 +1,6 @@
 // Stop waking a managed topod that keeps dying; an explicit Connect re-arms automatic starts.
-import { TopodUnexpectedExitSchema } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
-import { RemoteRuntimeClientError } from '../../../shared/remote-runtime/remote-runtime-client-error'
+import { TopodUnexpectedExitSchema } from '#shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
+import { RemoteRuntimeClientError } from '#shared/remote-runtime/remote-runtime-client-error'
 import type { TopodHealth } from '../../topod/diagnostics/topod-health'
 import {
   isTopodLaunchFailure,

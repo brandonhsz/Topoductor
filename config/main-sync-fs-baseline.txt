@@ -164,6 +164,7 @@
 2 src/main/daemon/history/storage/terminal-history-metadata.ts
 6 src/main/daemon/history/storage/terminal-history-recovery-quarantine.ts
 1 src/main/daemon/history/storage/terminal-history-session-files.ts
+1 src/main/daemon/launch/bun-daemon-run-record.ts # removes the run record as the daemon stops
 1 src/main/daemon/launch/daemon-bundle-staleness.ts
 1 src/main/daemon/launch/daemon-generation-liveness.ts
 1 src/main/daemon/launch/daemon-launch-paths.ts
@@ -228,16 +229,15 @@
 3 src/main/lib/hidden-probe-cwd.ts
 3 src/main/linear/accounts/linear-legacy-viewer-store.ts
 1 src/main/macos-permissions/macos-tcc-prompt-notice.ts
-3 src/main/managed-data-accounts/credential-capture.ts
+1 src/main/managed-data-accounts/credential-capture.ts
 18 src/main/managed-data-accounts/profile-removal.ts
 10 src/main/managed-data-accounts/service.ts
 1 src/main/managed-server/activation/topod-held-fence-tokens.ts
 12 src/main/mimo/hook-service.ts
 1 src/main/muse/hook-config-json.ts
-4 src/main/muse/hook-service.ts
+3 src/main/muse/hook-service.ts
 2 src/main/native-chat/agent-session-attachments/agent-session-attachment-claims.ts
 1 src/main/native-chat/agent-session-journal/database/journal-host-database.ts
-2 src/main/native-chat/transcript-filesystem/process/wsl-transcript-fs-process-spawn.ts
 2 src/main/node-runtime/managed-runtime-release-install.ts
 5 src/main/node-runtime/managed-runtime-release.ts
 11 src/main/notebook/python-environments.ts

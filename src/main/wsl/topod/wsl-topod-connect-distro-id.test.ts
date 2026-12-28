@@ -2,7 +2,7 @@
 // A connect whose server lacks the distro's registry id restarts it, also right after installing it.
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { TopodHostTransport } from '../../managed-server/install/topod-host-transport'
-import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { UNVERIFIABLE_TOPOD_TERMINAL_CENSUS } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { WslDistroHolder } from '../discovery/wsl-distro-holder-types'
 import { deployAndLaunchWslTopod } from './wsl-topod-deploy'
 import type { readWslTopodIncumbent } from './wsl-topod-incumbent'
@@ -16,7 +16,7 @@ const guest = vi.hoisted((): { active: string | null; serverId: string | null; s
   stops: 0
 }))
 
-vi.mock('../../../shared/app-lifecycle/app-environment', () => ({
+vi.mock('#shared/app-lifecycle/app-environment', () => ({
   getAppEnvironment: () => ({ getVersion: () => '1.0.0', getPath: () => '/tmp/topo-user-data' })
 }))
 vi.mock('./wsl-topod-held-context', () => ({

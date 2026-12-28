@@ -1,9 +1,9 @@
-import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import type {
   TopodMigrationClientStatePayload,
   TopodMigrationUiRoutingState
-} from '../../../../shared/topod-migration/topod-migration-client-state'
-import { serializeTopodMigrationValue } from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-client-state'
+import { serializeTopodMigrationValue } from '#shared/topod-migration/topod-migration-manifest'
 
 export type PreparedTopodMigrationClientState = {
   incoming: TopodMigrationClientStatePayload | undefined

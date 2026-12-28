@@ -1,4 +1,4 @@
-import type { TopodMigrationCatalogState } from '../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationCatalogState } from '#shared/topod-migration/topod-migration-manifest'
 
 export async function resolveDurableTopodCatalogMutation(
   mutate: () => Promise<TopodMigrationCatalogState>,

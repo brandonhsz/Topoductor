@@ -2,9 +2,9 @@ import {
   TOPO_PROFILE_INDEX_SCHEMA_VERSION,
   type TopoProfileIndex,
   type TopoProfileSummary
-} from '../../shared/topo-profiles/topo-profiles'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
-import { isPlainRecord } from '../../shared/validation/plain-record'
+} from '#shared/topo-profiles/topo-profiles'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
+import { isPlainRecord } from '#shared/validation/plain-record'
 
 function isProfileSummary(value: unknown): value is TopoProfileSummary {
   if (!isPlainRecord(value)) {

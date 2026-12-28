@@ -47,18 +47,25 @@ const OBSERVE_DEADLINE_MS = 6 * 60 * 60 * 1000
 
 export type AutomationRunTerminalHost = {
   getTerminalHandleForPaneKey(paneKey: string): string | null
-  waitForTerminal(
-    handle: string,
-    options?: { condition?: 'tui-idle'; timeoutMs?: number; signal?: AbortSignal }
-  ): Promise<{ satisfied: boolean; blockedReason?: string }>
-  readTerminal(handle: string, opts?: { limit?: number }): Promise<{ tail: string[] }>
+  parts: {
+    input: {
+      waitForTerminal(
+        handle: string,
+        options?: { condition?: 'tui-idle'; timeoutMs?: number; signal?: AbortSignal }
+      ): Promise<{ satisfied: boolean; blockedReason?: string }>
+    }
+    queries: {
+      readTerminal(handle: string, opts?: { limit?: number }): Promise<{ tail: string[] }>
+    }
+  }
   /** False only once no window graph can hold the run's terminal; a reloading graph still can. */
   canOpenRunTerminals(): boolean
 }
 
 async function readTail(runtime: AutomationRunTerminalHost, handle: string): Promise<string[]> {
   try {
-    return (await runtime.readTerminal(handle, { limit: TERMINAL_SNAPSHOT_LIMIT })).tail
+    return (await runtime.parts.queries.readTerminal(handle, { limit: TERMINAL_SNAPSHOT_LIMIT }))
+      .tail
   } catch {
     return []
   }
@@ -249,7 +256,7 @@ async function observeTerminalRun(
   while (Date.now() < deadlineAt) {
     try {
       const timeoutMs = restoredWaitProbeMs(inputWait) ?? (judged ? HELD_DONE_SETTLE_MS : null)
-      const wait = await runtime.waitForTerminal(handle, {
+      const wait = await runtime.parts.input.waitForTerminal(handle, {
         condition: 'tui-idle',
         signal,
         ...(timeoutMs ? { timeoutMs } : {})

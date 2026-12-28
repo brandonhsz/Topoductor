@@ -1,11 +1,11 @@
 // Commit receipts remain authoritative indefinitely; abandoned stages expire.
-import { MAX_TOPOD_MIGRATION_IMPORT_RECEIPTS } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
+import { MAX_TOPOD_MIGRATION_IMPORT_RECEIPTS } from '#shared/topod-migration/topod-migration-manifest-validation'
 import type {
   TopodMigrationImportReceipt,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import { MAX_TOPOD_MIGRATION_EVICTED_RECEIPTS } from '../../../../shared/topod-migration/topod-migration-evicted-receipts'
-import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
+} from '#shared/topod-migration/topod-migration-manifest'
+import { MAX_TOPOD_MIGRATION_EVICTED_RECEIPTS } from '#shared/topod-migration/topod-migration-evicted-receipts'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 
 // Allow a week for clients that went offline mid-move.
 export const TOPOD_MIGRATION_STAGE_TTL_MS = 7 * 24 * 60 * 60 * 1000

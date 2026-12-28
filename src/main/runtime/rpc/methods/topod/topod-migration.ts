@@ -4,10 +4,10 @@ import {
   TopodMigrationCatalogReferenceParams,
   TopodMigrationCommitCatalogParams,
   TopodMigrationStayedTabsParams
-} from '../../../../../shared/rpc-contract/host-management/topod-migration-params'
-import { parseTopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
-import { TopodMigrationSnapshotChunkRequestSchema } from '../../../../../shared/topod-migration/topod-migration-scrollback'
-import { TopodMigrationBlobChunkRequestSchema } from '../../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/rpc-contract/host-management/topod-migration-params'
+import { parseTopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest-validation'
+import { TopodMigrationSnapshotChunkRequestSchema } from '#shared/topod-migration/topod-migration-scrollback'
+import { TopodMigrationBlobChunkRequestSchema } from '#shared/topod-migration/topod-migration-blob-transfer'
 import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
 import { assertTopodMigrationSourceServedHere } from '../../../../topod/migration/topod-migration-wsl-destination'
 import { defineMethod, type RpcContext } from '../../core'

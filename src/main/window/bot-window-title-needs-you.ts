@@ -1,11 +1,11 @@
-import { LOCAL_EXECUTION_HOST_ID } from '../../shared/execution-host/execution-host'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/topo-profiles/topo-cloud-team-policy'
+import { LOCAL_EXECUTION_HOST_ID } from '#shared/execution-host/execution-host'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import {
   MAIN_WINDOW_KEY,
   claimedBotHomesOf,
   workspaceIdentityOf
-} from '../../shared/window-ownership/window-claims'
-import { folderWorkspaceKey } from '../../shared/workspace/identity/workspace-scope'
+} from '#shared/window-ownership/window-claims'
+import { folderWorkspaceKey } from '#shared/workspace/identity/workspace-scope'
 import { onTeamFeatureBlockChanged } from '../topo-profiles/cloud-auth/active-team-capabilities'
 import type { TopoRuntimeService } from '../runtime/topo-runtime'
 import type { WindowTitleStatusCoordinator } from './window-title-status'

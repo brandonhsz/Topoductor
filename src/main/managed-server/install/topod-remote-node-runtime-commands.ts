@@ -4,13 +4,13 @@ import {
   NODE_RUNTIME_PIN,
   nodeRuntimeExecutablePath,
   type NodeRuntimeTarget
-} from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/node-runtime/node-runtime-pin'
 import {
   TOPOD_NODE_RUNTIME_DIR_PREFIX,
   TOPOD_NODE_RUNTIME_POSIX_EXECUTABLE,
   TOPOD_RUNTIMES_DIRNAME
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { remoteSha256Command } from './remote-sha256-command'
 import {
   isWindowsRemoteHost,

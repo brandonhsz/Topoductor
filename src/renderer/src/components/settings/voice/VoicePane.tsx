@@ -44,7 +44,7 @@ import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../../../../shared/topo-profile
 
 type VoicePaneProps = {
   settings: GlobalSettings
-  updateSettings: (updates: Partial<GlobalSettings>) => void
+  updateSettings: (updates: Partial<GlobalSettings>) => void | Promise<void>
   writeSourceControlAiSettings: (patch: SourceControlAiSettingsPatch) => Promise<void>
 }
 
@@ -87,14 +87,13 @@ export function VoicePane({
   }, [])
 
   const updateVoiceSettings = useCallback(
-    (updates: Partial<VoiceSettings>): void => {
+    (updates: Partial<VoiceSettings>): void | Promise<void> =>
       updateSettings({
         voice: {
           ...voiceSettingsRef.current,
           ...updates
         }
-      })
-    },
+      }),
     [updateSettings]
   )
 

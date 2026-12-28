@@ -1,10 +1,10 @@
 // Reread readiness after unanswered tunnels: another desktop may have restarted topod on a new port.
-import type { KnownRuntimeEnvironment } from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+import type { KnownRuntimeEnvironment } from '#shared/remote-runtime/host-catalog/runtime-environments'
 import type { TopodManagedServing } from './topod-managed-serving'
 import type { TopodManagedServingCheck } from './topod-managed-tunnel-resume'
 import type { ActiveTopodTunnel } from './topod-managed-tunnel-active'
 import type { SshPortForwardManager } from '../../ssh/port-forwarding/ssh-port-forward'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import type { TopodManagedTunnelTargeting } from './topod-managed-tunnel-target'
 
 export type TopodTunnelServing = TopodManagedServing & { rebind?: true }

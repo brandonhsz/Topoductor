@@ -1,5 +1,5 @@
 import { uptime } from 'node:os'
-import type { TopodUnexpectedExit } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
+import type { TopodUnexpectedExit } from '#shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
 import type { TopodLockRecord } from '../instance-lock/topod-instance-lock-record'
 
 /** A reclaimed topod lock from this boot means that run died; without boot evidence a reboot cannot be ruled out. */

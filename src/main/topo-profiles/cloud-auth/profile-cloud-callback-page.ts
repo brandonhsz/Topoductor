@@ -1,5 +1,5 @@
-import type { ConnectCurrentTopoProfileResult } from '../../../shared/topo-profiles/topo-profiles'
-import { englishTranslate } from '../../../shared/i18n/english-translate'
+import type { ConnectCurrentTopoProfileResult } from '#shared/topo-profiles/topo-profiles'
+import { englishTranslate } from '#shared/i18n/english-translate'
 import { getRuntimeDesktopSurface } from '../../runtime/construction/runtime-desktop-surface'
 
 const callbackTranslate = () => getRuntimeDesktopSurface().translateNotification ?? englishTranslate

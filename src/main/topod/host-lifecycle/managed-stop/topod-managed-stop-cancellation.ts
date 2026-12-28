@@ -2,7 +2,7 @@ import { rmSync } from 'node:fs'
 import type {
   TopodManagedStopCancellation,
   TopodManagedStopRequest
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { claimTopodManagedStopDecision } from './topod-managed-stop-decision'
 import {
   topodManagedStopRequestPath,

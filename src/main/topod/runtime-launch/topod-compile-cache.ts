@@ -1,7 +1,7 @@
 import { lstat, mkdir, readdir, rm, statfs, utimes } from 'node:fs/promises'
 import module from 'node:module'
 import { dirname, join } from 'node:path'
-import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
+import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
 import { resolveUserDataPath } from '../host-runtime/topod-app-paths'
 
 const TOPOD_COMPILE_CACHE_DIRNAME = '.topod-compile-cache'

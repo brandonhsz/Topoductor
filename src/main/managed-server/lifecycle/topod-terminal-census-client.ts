@@ -1,23 +1,23 @@
 /** Unknown failures, including older hosts without census support, stay unverifiable and never mean zero live terminals. */
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../shared/schema/lazy-zod-schema'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
 import {
   TOPOD_MANAGED_STOP_FENCE_RUNTIME_CAPABILITY,
   TOPOD_TERMINAL_CENSUS_RUNTIME_CAPABILITY
-} from '../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
-import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '../../../shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
-import type { PairedRuntimeConnection } from '../../../shared/remote-runtime/pairing/paired-runtime-connection'
+} from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { ELECTRON_REMOTE_RUNTIME_CLIENT_CAPABILITIES } from '#shared/remote-runtime/protocol/electron-remote-runtime-client-capabilities'
+import type { PairedRuntimeConnection } from '#shared/remote-runtime/pairing/paired-runtime-connection'
 import {
   getPreferredPairedRuntimeConnection,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import {
   TOPOD_TERMINAL_CENSUS_METHOD,
   TopodTerminalCensusSchema,
   type TopodTerminalCensus,
   UNVERIFIABLE_TOPOD_TERMINAL_CENSUS
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import { sendRemoteRuntimeRequestOnSocket } from '../../../shared/remote-runtime/requests/remote-runtime-request-socket'
+} from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { sendRemoteRuntimeRequestOnSocket } from '#shared/remote-runtime/requests/remote-runtime-request-socket'
 import type { TopodActivationRecord } from '../activation/topod-activation-record'
 import { ensureTopodManagedTunnel } from './topod-managed-tunnel'
 import { verifyTopodManagedServing } from './topod-managed-serving-verify'

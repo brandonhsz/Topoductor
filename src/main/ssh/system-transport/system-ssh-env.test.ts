@@ -1,7 +1,7 @@
 import { EventEmitter } from 'node:events'
 import { PassThrough } from 'node:stream'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { runSshG } from '../config/ssh-g-config-resolution'
 import { invalidatePersistedWindowsPathCache } from '../../pty/environment/windows-environment-path'
 import { spawnSystemSshCommand } from './system-ssh-command'

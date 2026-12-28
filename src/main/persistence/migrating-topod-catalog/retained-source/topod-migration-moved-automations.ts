@@ -1,9 +1,9 @@
 /** Moves carry automations disabled, which every server version accepts; re-enable those that ran here once the move commits. */
 import { z } from 'zod'
-import { lazyZodSchema } from '../../../../shared/schema/lazy-zod-schema'
-import type { Automation } from '../../../../shared/automations/automation-definition'
-import { isRetainedTopodMigrationSourceCutover } from '../../../../shared/topod-migration/topod-migration-source-cutover'
-import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
+import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'
+import type { Automation } from '#shared/automations/automation-definition'
+import { isRetainedTopodMigrationSourceCutover } from '#shared/topod-migration/topod-migration-source-cutover'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
 import {
   TOPOD_MIGRATION_DESTINATION_UNSUPPORTED,
   migrationRequestsToAnsweringServer,

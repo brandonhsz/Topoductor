@@ -1,7 +1,7 @@
 // Match POSIX state verdicts using staged directory snapshots; avoid extra tar processes and reject symlinks/junctions throughout.
-import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
+import { PRIMARY_RUNTIME_METADATA_FILE } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
 import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
-import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_WINDOWS_PROCESS_TREE_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import { TOPOD_INSTALL_MODEL } from '../install/remote-install-model'
 import { TOPOD_PROFILE_BACKUP_PREFIX } from './topod-profile-state-compare'
 import { PROFILE_STATE_BACKUP_ID_PATTERN } from '../../persistence/profile-state/backup/profile-state-backup-path'

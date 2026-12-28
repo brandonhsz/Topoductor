@@ -33,7 +33,7 @@ import {
   isSameBootForeignLinuxPidNamespace,
   type TopodPeerMachine
 } from './topod-lock-holder-locality'
-import { isFileMissing } from '../../../shared/errors/errno-code'
+import { isFileMissing } from '#shared/errors/errno-code'
 
 export type TopodEndedPidNamespaceHooks = {
   /** Test seam; production requires the guard-launched WSL host topod (TOPO_WSL_TOPOD_HOST=1). */

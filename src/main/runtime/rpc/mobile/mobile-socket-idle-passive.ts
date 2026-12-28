@@ -3,13 +3,13 @@ import {
   IDLE_HOLDING_BROWSER_STREAMS,
   IDLE_PASSIVE_CLIENT_CAPABILITY,
   IDLE_PASSIVE_CONTROL_CLIENT_CAPABILITY
-} from '../../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
-import { TOPOD_DECLARE_CLIENT_METHOD } from '../../../../shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
-import { DECLARE_TOPO_ACCOUNT_METHOD } from '../../../../shared/remote-runtime/pairing/paired-desktop-account-contract'
+} from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { TOPOD_DECLARE_CLIENT_METHOD } from '#shared/remote-runtime/topod-lifecycle/topod-peer-desktops-contract'
+import { DECLARE_TOPO_ACCOUNT_METHOD } from '#shared/remote-runtime/pairing/paired-desktop-account-contract'
 import {
   BinaryChannelOpcode,
   decodeBinaryChannelFrame
-} from '../../../../shared/remote-runtime/protocol/runtime-binary-channel'
+} from '#shared/remote-runtime/protocol/runtime-binary-channel'
 
 type CapabilityHolder = Pick<AuthenticatedMobileSocket, 'clientCapabilities'>
 

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { isTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import type { OrchestrationSessionCaller } from '../../addressing/orchestration-caller-identity'
 import { createRootDispatch } from '../../db/root-dispatch-test-fixture'
 import { structuredWorkerProcessIncarnation } from '../../terminal-authority/structured-sessions/structured-worker-incarnation'

@@ -1,4 +1,4 @@
-import type { TopodProfileStateAuthoritySelection } from '../../../shared/remote-runtime/topod-distribution/topod-health-types'
+import type { TopodProfileStateAuthoritySelection } from '#shared/remote-runtime/topod-distribution/topod-health-types'
 
 /** Exclude paths, profile IDs and serialized state from fleet telemetry. */
 export type { TopodProfileStateAuthoritySelection }

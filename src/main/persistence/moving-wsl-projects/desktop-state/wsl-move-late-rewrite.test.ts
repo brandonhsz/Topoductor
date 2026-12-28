@@ -9,10 +9,10 @@ import {
   WSL_MOVE_TYPING_LOCK_RESPONSE_CHANNEL,
   type WslMoveTypingLockRequest,
   type WslMoveUnsavedFile
-} from '../../../../shared/wsl-move/wsl-move-typing-lock'
-import { TOPOD_MIGRATION_DORMANT_STATE_VERSION } from '../../../../shared/topod-migration/topod-migration-dormant-state-validation'
-import { getDefaultWorkspaceSession } from '../../../../shared/topo-profiles/constants'
-import { toRuntimeExecutionHostId } from '../../../../shared/execution-host/execution-host'
+} from '#shared/wsl-move/wsl-move-typing-lock'
+import { TOPOD_MIGRATION_DORMANT_STATE_VERSION } from '#shared/topod-migration/topod-migration-dormant-state-validation'
+import { getDefaultWorkspaceSession } from '#shared/topo-profiles/constants'
+import { toRuntimeExecutionHostId } from '#shared/execution-host/execution-host'
 import { wslMoveReloadableWindow } from '../../../ipc/wsl/wsl-move-reloadable-window'
 import { wslMoveCutoverFixture } from '../../__fixtures__/wsl-mover/wsl-move-cutover-fixture'
 import { seedWslMoveCutover } from '../../__fixtures__/wsl-mover/wsl-move-journal-seeding'

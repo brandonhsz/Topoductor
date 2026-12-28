@@ -8,7 +8,7 @@ import {
   forceTerminateProcessTree,
   signalProcessTree
 } from '@topo/process-host/process-tree-termination'
-import { copyPath } from '../../../shared/copy-path'
+import { copyPath } from '#shared/copy-path'
 import {
   createSshOperationAbortError,
   type SshExecOptions

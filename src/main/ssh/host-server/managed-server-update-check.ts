@@ -1,8 +1,5 @@
-import type {
-  SshManagedServerUpdateNote,
-  SshTarget
-} from '../../../shared/remote-runtime/ssh/ssh-types'
-import { errorMessage } from '../../../shared/errors/error-message'
+import type { SshManagedServerUpdateNote, SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
+import { errorMessage } from '#shared/errors/error-message'
 import type { ManagedTopodAutoUpdateSkip } from '../../managed-server/lifecycle/topod-managed-update-decision'
 import type { ManagedTopodAutoUpdateOutcome } from '../../managed-server/lifecycle/topod-managed-auto-update'
 import type { HostServerUpdateReason } from './ssh-host-server-connect-events'

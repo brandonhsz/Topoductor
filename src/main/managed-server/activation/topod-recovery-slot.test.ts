@@ -9,7 +9,7 @@ import { setupFailure } from '../../ssh/host-server/ssh-host-server-setup-failur
 import {
   heldDataRootOwnerFromTopodLog,
   TOPOD_STARTUP_FAILURE_PREFIX
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-startup-failure'
+} from '#shared/remote-runtime/topod-lifecycle/topod-startup-failure'
 import {
   acquireTopodInstanceLock,
   TOPOD_LOCK_FILE_NAME

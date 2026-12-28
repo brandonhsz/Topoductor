@@ -3,8 +3,8 @@ import { mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import { topodPendingActivationPath } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { topodPendingActivationPath } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import type { LiveDaemonGeneration } from '../../daemon/launch/daemon-generation-liveness'
 import {
   TerminalUpdateAdmission,

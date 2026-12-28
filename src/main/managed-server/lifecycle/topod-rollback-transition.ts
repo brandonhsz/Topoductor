@@ -57,7 +57,7 @@ import {
   stopIncumbentBehindTerminalBarrier
 } from './topod-rollback-terminal-barrier'
 import { withTopodLogTail } from '../install/topod-remote-log-tail'
-import { errorMessage } from '../../../shared/errors/error-message'
+import { errorMessage } from '#shared/errors/error-message'
 
 async function stateWritesSinceActivation(options: TopodRollbackOptions): Promise<boolean | null> {
   const activatedAtSeconds = Math.floor(Date.parse(options.record.activatedAt ?? '') / 1000)

@@ -2,7 +2,7 @@ import { chmodSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { _resetSecretStoreForTests } from '../../../shared/secure-storage/secret-store'
+import { _resetSecretStoreForTests } from '#shared/secure-storage/secret-store'
 import type { TopodLegacyKeyringReader } from './topod-legacy-keyring-key'
 import type * as SecretKeyRecord from './topod-secret-key-record'
 import { topodSecretStateFileName } from './topod-secret-key-record'

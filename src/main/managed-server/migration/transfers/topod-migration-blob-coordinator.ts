@@ -9,11 +9,11 @@ import {
   topodMigrationBlobIdentity,
   topodMigrationBlobKindUnsupportedBlocker,
   sameTopodMigrationBlob
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 import type {
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 
 export type TopodMigrationBlobSource = {
   /** Return the descriptor's exact hashed bytes at offset, up to maxBytes. */

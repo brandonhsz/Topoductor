@@ -4,10 +4,10 @@ import { readFile, rename, stat, unlink, writeFile } from 'node:fs/promises'
 import { release } from 'node:os'
 import { basename, dirname, isAbsolute, join, relative } from 'node:path'
 import process from 'node:process'
-import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
-import { TOPOD_REMOTE_DIRNAME } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
-import { TOPOD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/topod-distribution/topod-node-runtime-identity'
-import { mapWithConcurrency } from '../../../shared/concurrency/map-with-concurrency'
+import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
+import { TOPOD_REMOTE_DIRNAME } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { TOPOD_NODE_RUNTIME_IDENTITY } from '#shared/remote-runtime/topod-distribution/topod-node-runtime-identity'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
 import {
   TOPOD_INSTALL_MODEL,
   remoteInstallVersionDirRegex

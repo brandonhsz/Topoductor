@@ -1,5 +1,5 @@
 /** The pairing a WSL connect verifies its server with, and whether a refusal may be repaired. */
-import type { PairingOffer } from '../../../shared/remote-runtime/pairing/mobile-relay-pairing-offer'
+import type { PairingOffer } from '#shared/remote-runtime/pairing/mobile-relay-pairing-offer'
 import type { WslTopodConnectionDependencies } from './wsl-topod-connection-types'
 import type { WslTopodConnectDeployOptions } from './wsl-topod-launch-contract'
 import { verifyWslTopodIdentity, type WslTopodPairingRecovery } from './wsl-topod-pairing-identity'

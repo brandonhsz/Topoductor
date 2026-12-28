@@ -6,7 +6,7 @@ import type { AgentSessionJournalReads } from '../../../../../native-chat/agent-
 import { hasPendingFollowUpMail } from '../../../../orchestration/mailbox/questions/question-reconcile'
 import { chatHandles, sessionMailboxes } from './bot-status-waiting-ask'
 import { canonicalTopoSessionId } from '../../../../orchestration/addressing/session-lineage/canonical-topo-session-id'
-import { isTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address'
+import { isTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 
 // The partial idx_dispatch_active_creator_topo_session holds only running dispatches, keyed by
 // creator: the check seeks this chat's own, reading neither its finished ones nor other chats'.

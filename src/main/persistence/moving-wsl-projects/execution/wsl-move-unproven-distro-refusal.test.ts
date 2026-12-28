@@ -1,5 +1,5 @@
 import { expect, it, vi } from 'vitest'
-import { TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { TOPOD_MIGRATION_LOCAL_WSL_SOURCE_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
 import type { WslMoveDriverDeps } from './wsl-move-driver-ports'
 import { prepareWslMove } from './wsl-move-driver-plan'
 

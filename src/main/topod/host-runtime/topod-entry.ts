@@ -25,6 +25,7 @@ export async function startTopod(options: TopodOptions = {}): Promise<TopodHandl
   return startBackendCore({
     userDataPath,
     supervised: process.env[TOPO_SERVE_SUPERVISED_ENV] === '1',
+    startedByTopoServe: process.env[TOPO_SERVE_SUPERVISED_ENV] !== undefined,
     options,
     prepareCliLauncher: prepareTopodCliLauncher,
     prepareSecrets: prepareTopodSecretStoreAndMigrate,

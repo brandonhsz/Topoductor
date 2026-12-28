@@ -1,8 +1,8 @@
-import { readTopodUpdateConsent } from '../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { readTopodUpdateConsent } from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import type {
   WslHostConnectIntent,
   WslHostPastLiveTerminals
-} from '../../../shared/remote-runtime/wsl-hosts/wsl-host-types'
+} from '#shared/remote-runtime/wsl-hosts/wsl-host-types'
 
 export type WslHostConnectRequest = {
   intent?: WslHostConnectIntent

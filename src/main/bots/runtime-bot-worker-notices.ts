@@ -40,6 +40,7 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
         getOrchestrationFleetAgentStatusSnapshot: (...args) =>
           runtime.getOrchestrationFleetAgentStatusSnapshot(...args),
         ensureStructuredAgentSessionHost: async () => undefined,
+        parts: { agents: runtime.parts.agents },
         getAgentStatusSnapshotFn: runtime.getAgentStatusSnapshotFn,
         resolveOrchestrationWorkerServer: (selector) =>
           runtime.resolveOrchestrationWorkerServer(selector),
@@ -68,7 +69,7 @@ function showNativeBotWorkerNotice(runtime: TopoRuntimeService, notice: BotWorke
   if (
     !bot ||
     settings?.enabled === false ||
-    runtime.isWorkspaceNotificationMuted(folderWorkspaceKey(bot.folderWorkspaceId))
+    runtime.parts.catalog.isWorkspaceNotificationMuted(folderWorkspaceKey(bot.folderWorkspaceId))
   ) {
     return
   }

@@ -8,7 +8,7 @@ import type {
   TopodManagedRollbackResult,
   TopodManagedRuntimeStatus,
   TopodManagedStopResult
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 
 export type ManagedServerActions = {
   /** `terminalCensus: false` reports terminals as uncounted instead of asking the server. */

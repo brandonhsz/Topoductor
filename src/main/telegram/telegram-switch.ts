@@ -1,6 +1,6 @@
 // Telegram is on by default, signed in or not. Set TOPO_TELEGRAM_CONNECTOR=0 (or false) locally,
 // or let Topo Cloud send bots.telegramConnector=false for a signed-in account to turn it off.
-import { TOPO_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '../../shared/topo-profiles/topo-cloud-capabilities'
+import { TOPO_CLOUD_TELEGRAM_CONNECTOR_FLAG } from '#shared/topo-profiles/topo-cloud-capabilities'
 import {
   isActiveCloudFlagOff,
   onTeamCapabilitiesInvalidated

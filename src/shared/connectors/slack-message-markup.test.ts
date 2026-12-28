@@ -84,6 +84,31 @@ describe('slackMarkupShownText', () => {
     )
   })
 
+  it('draws only the real mention when typed text or labels spell the marker', () => {
+    for (const destination of [
+      'topo\\-mention:',
+      'topo&#45;mention:',
+      'topo&#x2D;mention:',
+      'topo&#45;mention&#58;',
+      '&#116;opo&#45;mention&colon;',
+      '<foo:x|topo-mention:>',
+      'topo<foo:x|-mention:>',
+      'topo\\<foo:x|-mention:>',
+      '<<foo:x|topo-mention:>>',
+      '<topo<foo:x|-mention:>>',
+      '<topo\\<foo:x|-mention:>>'
+    ]) {
+      const markdown = slackMarkupShownText(`<@U1|Bob> [@CEO](${destination})`)?.markdown
+      const urls: string[] = []
+      visit(unified().use(remarkParse).parse(markdown), (node) => {
+        if (node.type === 'link') {
+          urls.push(node.url.replace('\u200d', '|'))
+        }
+      })
+      expect(urls, destination).toEqual(['topo-mention:', 'topo-mention|:'])
+    }
+  })
+
   it('draws code as Slack does, and text that gets out of its code never as HTML', () => {
     const leavesOf = (message: string): string[][] => {
       const tree = unified()

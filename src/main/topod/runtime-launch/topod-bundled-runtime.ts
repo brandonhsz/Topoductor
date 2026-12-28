@@ -6,9 +6,9 @@ import {
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION_FILENAME,
   topodNodeRuntimeRelativePath
-} from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { topodStandaloneExecutable } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
-import { NODE_RUNTIME_PIN, nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
+} from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { topodStandaloneExecutable } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { NODE_RUNTIME_PIN, nodeRuntimeAsset } from '#shared/node-runtime/node-runtime-pin'
 
 export class TopodBundledRuntimeError extends Error {}
 

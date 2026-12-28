@@ -6,7 +6,7 @@ import {
   TOPOD_STOP_REQUEST_FILENAME,
   type TopodManagedStopContext,
   type TopodManagedStopRequest
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
+} from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import {
   topodManagedStopRequestPath,
   validateTopodManagedStopRequest
@@ -17,11 +17,11 @@ import {
   holdTopodTerminalAdmissionUntilExit,
   ownsTopodStopAdmissionFence
 } from './topod-stop-terminal-admission'
-import { watchedDirectoryDeletionCheck } from '../../../../shared/file-watch/windows-deleted-directory-watch'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import { watchedDirectoryDeletionCheck } from '#shared/file-watch/windows-deleted-directory-watch'
+import { errorMessage } from '#shared/errors/error-message'
 import { TOPOD_MANAGED_STOP_PREPARE_DEADLINE_MS } from './topod-stop-deadlines'
 import { runBoundedTopodStopPrepare } from './topod-bounded-stop-prepare'
-import { hasErrorCode, isFileMissing } from '../../../../shared/errors/errno-code'
+import { hasErrorCode, isFileMissing } from '#shared/errors/errno-code'
 
 export type TopodStopRequestListener = { close(): void }
 

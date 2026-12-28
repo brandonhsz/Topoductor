@@ -1,6 +1,6 @@
-import type { TopoRuntimeService } from '../../topo-runtime'
+import type { ChatTabsPart } from './chat-tabs-part'
 
-export const availableRevealWorkspace: TopoRuntimeService['prepareStructuredAgentSessionRevealWorkspace'] =
+export const availableRevealWorkspace: ChatTabsPart['prepareStructuredAgentSessionRevealWorkspace'] =
   async () => ({
     current: () => true,
     check: () => {},

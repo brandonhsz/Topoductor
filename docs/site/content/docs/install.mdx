@@ -147,7 +147,7 @@ Which package manager appears depends on what your system actually has: `apt`, e
 On Linux the [Topo CLI](/docs/cli/reference) installs as **`topo-ide`**, not `topo`. The `.deb` and `.rpm` packages are named `topo-ide` too.
 
 - The `.deb` and `.rpm` put `topo-ide` on your `PATH` at install time, as `/usr/bin/topo-ide`.
-- With the AppImage, register the CLI from [Settings → General → Topo CLI](/docs/settings). That installs `~/.local/bin/topo-ide`.
+- With the AppImage, register the CLI from [Settings → General → Command line](/docs/settings). That installs `~/.local/bin/topo-ide`.
 - Inside Topo's own terminals, bare `topo` works. Topo puts a shim on the `PATH` of the terminals it manages, so agents and scripts running there use the same command as on macOS and Windows.
 - On a headless host, a packaged `topo serve` writes a bare `topo` into `~/.local/bin` as it starts, unless a file it does not own already holds that name. It writes that _during_ startup, so it is never what starts the server — the first launch is always [`topo-ide serve`](/docs/remote-servers).
 

@@ -1,12 +1,12 @@
 /** Persist journal, fence, then profile flush before remote calls. Crashes may leave a non-authoritative stale journal; a fence without a journal requires destination evidence before release. */
 import { randomUUID } from 'node:crypto'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import type { TopodMigrationBlocker } from '../../../shared/topod-migration/topod-migration-preflight'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import type { TopodMigrationBlocker } from '#shared/topod-migration/topod-migration-preflight'
 import {
   TOPOD_MIGRATION_SOURCE_CUTOVER_VERSION,
   type TopodMigrationSourceCutover
-} from '../../../shared/topod-migration/topod-migration-source-cutover'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/topod-migration/topod-migration-source-cutover'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { assertTopodMigrationRequestFits } from '../../managed-server/migration/catalog/topod-migration-request-budget'
 import { createTopodMigrationManifest } from '../../persistence/migrating-topod-catalog/source/catalog/topod-migration-manifest-export'
 import {

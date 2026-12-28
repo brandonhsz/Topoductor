@@ -1,7 +1,7 @@
 /** Before first activation, rule out hand-started topod/headless owners of the data root. Live, unreadable or unexpected PID records defer to avoid concurrent owners. */
 import { TOPOD_LOCK_FILE_NAME } from '../../topod/instance-lock/topod-instance-lock'
-import { PRIMARY_RUNTIME_METADATA_FILE } from '../../../shared/remote-runtime/bootstrap/runtime-bootstrap'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { PRIMARY_RUNTIME_METADATA_FILE } from '#shared/remote-runtime/bootstrap/runtime-bootstrap'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import { selectTopodSlotRuntimeCommand } from '../install/topod-remote-runtime'
 import {
   isWindowsRemoteHost,

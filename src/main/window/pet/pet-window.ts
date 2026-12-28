@@ -1,8 +1,5 @@
 import type { BaseWindow, Point, Size, WebContents, WebContentsView } from 'electron'
-import {
-  PET_WINDOW_BOB_PX,
-  type PetWindowPresentation
-} from '../../../shared/pets/pet-window-types'
+import { PET_WINDOW_BOB_PX, type PetWindowPresentation } from '#shared/pets/pet-window-types'
 import { createFloatingPanelWindow, loadFloatingPanelPage } from '../floating-panel-window'
 import { FloatingPanelPlacement, type FloatingPanelAnchorStore } from '../floating-panel-placement'
 import { defaultPetWindowAnchor } from './pet-window-placement'

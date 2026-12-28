@@ -24,14 +24,25 @@ export function buildPosixCommandPathLookupScript(
   // Builtins only: minimal distros ship no awk (#65477).
   const mountPrelude = options.skipWindowsMountDirs
     ? [
-        `[ "\${_topo_win_mounts+set}" = set ] || { _topo_win_mounts=; while read -r _topo_mount_source _topo_mount_dir _topo_mount_type _topo_mount_rest; do case "$_topo_mount_type" in drvfs | 9p | virtiofs) _topo_win_mounts="$_topo_win_mounts $_topo_mount_dir" ;; esac; done < ${quotePosixShell(options.mountTable ?? '/proc/mounts')}; } 2>/dev/null || :`
+        `[ "\${_topo_win_mounts+set}" = set ] || { _topo_win_mounts=; while IFS=' ' read -r _topo_mount_source _topo_mount_dir _topo_mount_type _topo_mount_rest; do case "$_topo_mount_type" in drvfs | 9p | virtiofs) _topo_win_mounts="\${_topo_win_mounts}\${_topo_win_mounts:+ }$_topo_mount_dir" ;; esac; done < ${quotePosixShell(options.mountTable ?? '/proc/mounts')}; } 2>/dev/null || :`
       ]
     : []
   const skipMountComponent = options.skipWindowsMountDirs
     ? [
-        '      for _topo_win_mount in $_topo_win_mounts; do',
+        '      _topo_win_rest=$_topo_win_mounts',
+        '      while [ -n "$_topo_win_rest" ]; do',
+        '        case "$_topo_win_rest" in',
+        "          *' '*)",
+        '            _topo_win_mount=${_topo_win_rest%% *}',
+        '            _topo_win_rest=${_topo_win_rest#* }',
+        '            ;;',
+        '          *)',
+        '            _topo_win_mount=$_topo_win_rest',
+        '            _topo_win_rest=',
+        '            ;;',
+        '        esac',
         '        case "$_topo_lookup_component/" in',
-        '          "$_topo_win_mount"/*) _topo_lookup_component= ;;',
+        '          "$_topo_win_mount"/*) _topo_lookup_component=; break ;;',
         '        esac',
         '      done',
         '      if [ -z "$_topo_lookup_component" ]; then',

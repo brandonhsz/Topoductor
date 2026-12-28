@@ -8,8 +8,8 @@ import type {
   TopodMigrationCatalogReferenceAbortResult,
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { TopodMigrationBlobDescriptor } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationBlobDescriptor } from '#shared/topod-migration/topod-migration-blob-transfer'
 import type { Store } from '../../../persistence/loading-store/store'
 
 /** A moved history waits while a shell runs in its worktree: that shell would overwrite it. */

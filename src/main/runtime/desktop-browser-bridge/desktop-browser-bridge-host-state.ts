@@ -6,10 +6,10 @@ import {
   type DesktopBrowserBridgeEvent,
   type DesktopBrowserBridgeResultParams,
   type DesktopBrowserBridgeUnroutedReason
-} from '../../../shared/browser/client-hosting/desktop-browser-bridge-protocol'
+} from '#shared/browser/client-hosting/desktop-browser-bridge-protocol'
 import type { StagedResultChunks } from '../browser-host/commands/staged-result-chunks'
-import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
-import { TOPOD_WSL_HOST_ENV } from '../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+import { TOPOD_MANAGED_ACTIVATION_ROOT_ENV } from '#shared/remote-runtime/serve-supervisor/topod-managed-launch-env'
+import { TOPOD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 
 export type DesktopBrowserBridgeForward = {
   method: string

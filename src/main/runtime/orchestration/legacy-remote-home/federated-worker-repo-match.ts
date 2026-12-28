@@ -73,7 +73,7 @@ export async function withCallerRepoOnServer(
   const repo = await resolveCallerRepoOnServer({
     callerWorktreeId,
     readCallerRepo: async () => {
-      const worktree = await runtime.showManagedWorktree(`id:${callerWorktreeId}`)
+      const worktree = await runtime.parts.catalog.showManagedWorktree(`id:${callerWorktreeId}`)
       return runtime.showRepo(`id:${worktree.repoId}`)
     },
     serverName: server.name,

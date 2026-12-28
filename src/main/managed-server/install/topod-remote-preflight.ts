@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto'
-import { TOPOD_NODE_RUNTIME_IDENTITY } from '../../../shared/remote-runtime/topod-distribution/topod-node-runtime-identity'
-import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
-import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-executable'
+import { TOPOD_NODE_RUNTIME_IDENTITY } from '#shared/remote-runtime/topod-distribution/topod-node-runtime-identity'
+import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_STANDALONE_POSIX_EXECUTABLE } from '#shared/remote-runtime/topod-distribution/topod-standalone-executable'
 import {
   TOPOD_PROFILE_PREFLIGHT_FLAG,
   TOPOD_PROFILE_PREFLIGHT_TIMEOUT_MS,
@@ -9,7 +9,7 @@ import {
   parseTopodProfilePreflight,
   type TopodPreflightRuntimeIdentity,
   type TopodProfilePreflightResponse
-} from '../../../shared/remote-runtime/topod-distribution/topod-profile-preflight'
+} from '#shared/remote-runtime/topod-distribution/topod-profile-preflight'
 import { assertPosixTopodHost } from './topod-remote-host-support'
 import {
   topodWindowsNodeCommandLine,
@@ -21,8 +21,8 @@ import { TOPOD_WINDOWS_RUNTIME_MARKER } from '../host-state/topod-windows-host-s
 import { topodNodeSlotRuntimeCommand, selectTopodSlotEntryCommand } from './topod-remote-runtime'
 import { execCommand, isSshCommandExitError } from '../../ssh/remote-exec/remote-exec-command'
 import { SYSTEM_SSH_TRANSPORT_EXIT_CODE } from '../../ssh/system-transport/system-ssh-operation-lifecycle'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { errorMessage } from '#shared/errors/error-message'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
   joinRemotePath,

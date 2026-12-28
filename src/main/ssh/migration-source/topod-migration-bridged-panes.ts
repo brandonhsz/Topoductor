@@ -1,7 +1,7 @@
-import type { TopodMigrationCatalogPayload } from '../../../shared/topod-migration/topod-migration-manifest'
-import type { SshRemotePtyLease } from '../../../shared/remote-runtime/ssh/ssh-types'
-import { collectLeafIds } from '../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
-import { normalizeWorkspaceSessionKeyToWorkspaceId } from '../../../shared/workspace/identity/workspace-scope'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
+import type { SshRemotePtyLease } from '#shared/remote-runtime/ssh/ssh-types'
+import { collectLeafIds } from '#shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
+import { normalizeWorkspaceSessionKeyToWorkspaceId } from '#shared/workspace/identity/workspace-scope'
 
 export type TopodMigrationPaneLeasePredicate = (lease: SshRemotePtyLease) => boolean
 

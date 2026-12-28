@@ -1,4 +1,4 @@
-import type { AgentStatusEntry } from '../../../../shared/agent-status/contracts/agent-status-types'
+import type { AgentStatusEntry } from '#shared/agent-status/contracts/agent-status-types'
 
 export type PublishedSessionSource = Pick<AgentStatusEntry, 'executionHost' | 'topoSessionId'> & {
   providerSession?: AgentStatusEntry['providerSession'] | null

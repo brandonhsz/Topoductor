@@ -285,7 +285,8 @@ describe('backend core IPC forwarding and host', () => {
 
     await expect(killHandler(event, { pid: process.pid, port: 9222 })).resolves.toEqual({
       ok: false,
-      reason: 'Topo cannot stop its own process.'
+      reason: 'Topo cannot stop its own process.',
+      reasonCode: 'workspacePortCannotStopSelf'
     })
     expect(callRuntimeControl).not.toHaveBeenCalled()
 

@@ -1,16 +1,13 @@
-import { getAppEnvironment } from '../../../shared/app-lifecycle/app-environment'
-import {
-  parseExecutionHostId,
-  toSshExecutionHostId
-} from '../../../shared/execution-host/execution-host'
-import { getManagedTopodFenceEnvironmentId } from '../../../shared/remote-runtime/ssh/managed-topod-ssh-owner'
-import { listEnvironments } from '../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
+import { parseExecutionHostId, toSshExecutionHostId } from '#shared/execution-host/execution-host'
+import { getManagedTopodFenceEnvironmentId } from '#shared/remote-runtime/ssh/managed-topod-ssh-owner'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import {
   getTopodSshDeployment,
   getRuntimeSshAccess,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
-import type { SshTarget } from '../../../shared/remote-runtime/ssh/ssh-types'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
+import type { SshTarget } from '#shared/remote-runtime/ssh/ssh-types'
 import { fingerprintRuntimeSshTarget } from '../../ssh/runtime-access/runtime-ssh-target-fingerprint'
 
 export type ListRuntimeEnvironments = () => Promise<

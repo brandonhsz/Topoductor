@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   TOPOD_WSL_HOLDER_BLOCKED_FILENAME,
   TOPOD_WSL_HOLDER_RELEASE_FILENAME
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+} from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
 import { buildWslDistroHolderScript, WSL_DISTRO_HOLDER_MARKER } from './wsl-distro-holder-command'
 
 // The script runs inside the distro; any POSIX sh here runs the same text. A fake /proc stands in

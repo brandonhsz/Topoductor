@@ -1,8 +1,8 @@
 import {
   TOPOD_WSL_HOLDER_BLOCKED_FILENAME,
   TOPOD_WSL_HOLDER_RELEASE_FILENAME
-} from '../../../shared/remote-runtime/topod-lifecycle/topod-idle-exit'
-import { buildWslExecArgs } from '../../../shared/shell/wsl/wsl-login-shell-command'
+} from '#shared/remote-runtime/topod-lifecycle/topod-idle-exit'
+import { buildWslExecArgs } from '#shared/shell/wsl/wsl-login-shell-command'
 import { spawnDetachedWithoutInheritance } from '@topo/process-host/isolated-detached-spawn'
 import { resolveWslInteropSpawnCwd } from '../execution/wsl-interop-spawn-directory'
 import { resolveWslExecutablePath } from '../execution/wsl-executable-path'

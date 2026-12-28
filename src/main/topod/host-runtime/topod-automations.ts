@@ -3,7 +3,7 @@ import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { AutomationService } from '../../automations/automation-service'
 import { requireLoadedBotSubsystems } from '../../runtime/construction/bot-subsystems-slot'
 import type { TopodUsageClients } from './topod-usage-service'
-import { isFinalAutomationRunStatus } from '../../../shared/automations/history/automation-run'
+import { isFinalAutomationRunStatus } from '#shared/automations/history/automation-run'
 
 type AutomationStore = Pick<Store, 'listAutomations' | 'listAutomationRuns'>
 

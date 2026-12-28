@@ -1,11 +1,11 @@
 import {
   isRetainedTopodMigrationSourceCutover,
   type TopodMigrationSourceCutover
-} from '../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-source-cutover'
 import {
   getTopodSshDeployment,
   type KnownRuntimeEnvironment
-} from '../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { listTopodMigrationSourceCutovers } from '../../persistence/migrating-topod-catalog/cutover-journals/topod-migration-cutover-journal'
 
 type TopodManagedPendingMigration = {

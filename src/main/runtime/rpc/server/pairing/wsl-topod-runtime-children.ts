@@ -1,4 +1,4 @@
-import { TOPOD_WSL_HOST_ENV } from '../../../../../shared/remote-runtime/serve-supervisor/topod-server-launch-env'
+import { TOPOD_WSL_HOST_ENV } from '#shared/remote-runtime/serve-supervisor/topod-server-launch-env'
 
 /** Runtime children live only on an topod a Windows desktop launched in its own WSL distro: it
  *  sets the WSL host marker, and WSL sets the distro variables (env only, never a blocking probe). */

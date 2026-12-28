@@ -1,6 +1,9 @@
 import type { TopoCloudAuthConfig } from '../../../topo-profiles/cloud-auth/profile-cloud-auth-config'
 import { ensureActiveTopoProfile } from '../../../topo-profiles/profile-index-store'
-import { readFreshTopoCloudSession } from '../../../topo-profiles/cloud-session/profile-cloud-session-refresh'
+import {
+  readFreshTopoCloudSession,
+  refreshAfterRejectedAccessToken
+} from '../../../topo-profiles/cloud-session/profile-cloud-session-refresh'
 import type { RelayAuthContext } from './relay-auth-identity'
 import type { E2EEKeypair } from '../../rpc/server/pairing/e2ee-keypair'
 import { deriveRelayHostId } from '../director/relay-http-client'
@@ -8,13 +11,24 @@ import { soloRelayAuthContext } from '../relay-host-key-authorization'
 
 export async function readRelayAuthContext(
   authConfig: TopoCloudAuthConfig,
-  userDataPath: string
+  userDataPath: string,
+  rejectedAccessToken?: string
 ): Promise<RelayAuthContext | null> {
   const active = ensureActiveTopoProfile(userDataPath)
   if (!active.profile.cloud) {
     return null
   }
-  const session = await readFreshTopoCloudSession(authConfig, active, userDataPath)
+  let session = await readFreshTopoCloudSession(authConfig, active, userDataPath)
+  if (session.status === 'found' && session.session.accessToken === rejectedAccessToken) {
+    // The local clock may call an expired token fresh; the server's 401 outranks it.
+    const refreshed = await refreshAfterRejectedAccessToken(
+      authConfig,
+      active,
+      userDataPath,
+      session.session
+    )
+    session = refreshed.status === 'skipped' ? session : refreshed
+  }
   if (session.status !== 'found') {
     return null
   }
@@ -40,15 +54,19 @@ export async function readRelayAuthContext(
 export function relayAuthContextReader(
   options: { authConfig: TopoCloudAuthConfig; userDataPath: string },
   keypair: E2EEKeypair
-): () => Promise<RelayAuthContext | null> {
+): (rejectedAccessToken?: string) => Promise<RelayAuthContext | null> {
   const hostKeyContext = (): RelayAuthContext =>
     soloRelayAuthContext(deriveRelayHostId(keypair.publicKey))
-  return async () => {
+  return async (rejectedAccessToken) => {
     const mode = options.authConfig.relayAuthMode
     if (mode === 'host-key') {
       return hostKeyContext()
     }
-    const session = await readRelayAuthContext(options.authConfig, options.userDataPath)
+    const session = await readRelayAuthContext(
+      options.authConfig,
+      options.userDataPath,
+      rejectedAccessToken
+    )
     return mode === 'auto' && !session?.relayEntitled ? hostKeyContext() : session
   }
 }

@@ -7,7 +7,7 @@ import {
   posixTopodFenceOwnedTest,
   type TopodFence
 } from '../activation/topod-activation-fence-scope'
-import { quotePosixShell } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
 import {
   isWindowsRemoteHost,
   joinRemotePath,

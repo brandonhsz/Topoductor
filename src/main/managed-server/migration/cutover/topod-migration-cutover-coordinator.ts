@@ -2,11 +2,11 @@
 import type {
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import type {
   TopodMigrationSourceCutover,
   TopodMigrationSourceCutoverPhase
-} from '../../../../shared/topod-migration/topod-migration-source-cutover'
+} from '#shared/topod-migration/topod-migration-source-cutover'
 import { resolveDurableTopodCatalogMutation } from './topod-catalog-durable-mutation'
 import { TOPOD_MIGRATION_DESTINATION_UNSUPPORTED } from '../catalog/topod-migration-request'
 import { topodMigrationRequestFits } from '../catalog/topod-migration-request-budget'

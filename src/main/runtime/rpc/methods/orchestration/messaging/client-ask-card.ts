@@ -2,7 +2,7 @@
 // card bot-to-bot requests leave, naming that computer, its outcome read from this Topo's own record.
 import { writeInChat } from '../../../../../bots/chats/bot-chat-status-line'
 import { isBotRequestPurpose } from '../../../../../bots/requests/bot-request-policy'
-import { isBotAnswer } from '../../../../../bots/groups/bot-group-remote-answers'
+import { isBotAnswer } from '#shared/bots/groups/bot-group-room-mail'
 import { parseBotAddress } from '../../../../../../shared/bot-roster'
 import { parseTopoSessionAddress } from '../../../../../../shared/agent-session/identity/topo-session-address'
 import {

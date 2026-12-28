@@ -3,12 +3,12 @@ import type { StoreParts } from '../../../persistence/loading-store/store-parts'
 import type {
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import {
   decodeTopodMigrationSnapshotChunk,
   type TopodMigrationSnapshotChunkRequest,
   type TopodMigrationSnapshotChunkResult
-} from '../../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-scrollback'
 
 export type TopodMigrationSnapshotSource = Pick<
   StoreParts['topodSourceExport'],

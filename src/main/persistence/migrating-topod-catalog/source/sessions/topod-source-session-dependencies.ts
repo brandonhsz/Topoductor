@@ -1,6 +1,6 @@
-import type { ExecutionHostId } from '../../../../../shared/execution-host/execution-host'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
-import type { WorkspaceSessionState } from '../../../../../shared/workspace-session/workspace-session-state-types'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
 import { sessionPartitions } from './topod-source-workspace-session-fragments'
 
 export type TopodMigrationSourceSessionInspection = {

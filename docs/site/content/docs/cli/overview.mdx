@@ -14,7 +14,7 @@ import { Callout, ImagePlaceholder } from '@/components/docs/prose'
 
 The Topo CLI is the `orca` command-line interface for scripting a running Topo editor from any shell. Use it to create and inspect worktrees, drive agent terminals, open files and diffs, automate the built-in browser, run scheduled automations, share HTML/Markdown artifacts, and control Topo-native tools from scripts or AI agents.
 
-It ships with the desktop app; register it under [Settings → General → Topo CLI](/docs/settings). On Linux the command is `topo-ide`, because GNOME Topo's screen reader already owns `/usr/bin/topo` — see [Install → Linux](/docs/install#linux). Topo keeps its own `orca` command first on a terminal's `PATH` even when a shell startup file adds an older global install, so scripts and agents call the CLI that matches the running app.
+It ships with the desktop app; register it under [Settings → General → Command line](/docs/settings). On Linux the command is `topo-ide`, because GNOME Topo's screen reader already owns `/usr/bin/topo` — see [Install → Linux](/docs/install#linux). Topo keeps its own `topo` command first on a terminal's `PATH` even when a shell startup file adds an older global install, so scripts and agents call the CLI that matches the running app.
 
 Agents can install the matching Topo CLI skill with the commands below. The `npx` command requires [Node.js 22.20 or later](/docs/cli/skills#installable-topo-skills).
 
@@ -88,7 +88,7 @@ Use `topo automations` to create, inspect, run, and remove scheduled Topo tasks 
 
 ## Artifacts
 
-Share HTML or Markdown as public view links through the signed-in Topo account (`topo artifacts share|update|list|delete`). Publishing follows **Settings → Artifacts → Allow publishing public artifact links**: on by default for new profiles, while profiles created before this default keep their previous setting. Command details: [CLI reference → Artifacts](/docs/cli/reference#artifacts).
+Share HTML or Markdown as public view links through the signed-in Topo account (`topo artifacts share|update|list|delete`). Publishing follows **Settings → Sharing → Artifacts → Allow publishing public artifact links**: on by default for new profiles, while profiles created before this default keep their previous setting. Command details: [CLI reference → Artifacts](/docs/cli/reference#artifacts).
 
 ## Browser automation
 

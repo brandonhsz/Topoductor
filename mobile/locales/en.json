@@ -3,7 +3,7 @@
     "NSCameraUsageDescription": "Allow Topo to use the camera for QR code scanning.",
     "NSLocalNetworkUsageDescription": "Topo connects to the desktop app on your LAN.",
     "NSMicrophoneUsageDescription": "Allow Topo to use your microphone for voice dictation, transcribed on this phone or on your paired computer.",
-    "NSPhotoLibraryAddUsageDescription": "Allow Topo to save images from your sessions to Photos.",
+    "NSPhotoLibraryAddUsageDescription": "Allow Topo to save images and videos to Photos.",
     "NSPhotoLibraryUsageDescription": "Allow Topo to attach photos from your library to a terminal session on your paired desktop."
   }
 }

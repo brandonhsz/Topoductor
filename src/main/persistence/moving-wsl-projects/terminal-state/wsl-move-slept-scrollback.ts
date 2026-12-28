@@ -3,7 +3,7 @@
  * Sleep and carries it as a `terminal-history` blob (checkpoint, cwd and size) for the host's own
  * daemon to cold-restore once. Each document is spooled to a file; only hashes stay in memory.
  */
-import type { WslMappedDrive } from '../../../../shared/wsl-move/wsl-mapped-drive-paths'
+import type { WslMappedDrive } from '#shared/wsl-move/wsl-mapped-drive-paths'
 import { createHash } from 'node:crypto'
 import { closeSync, mkdirSync, openSync, readSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
@@ -11,20 +11,20 @@ import { join } from 'node:path'
 import {
   type TopodMigrationBlobDescriptor,
   TOPOD_MIGRATION_BLOB_KIND_CONTRACTS
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 import {
   TOPOD_MIGRATION_TERMINAL_HISTORY_VERSION,
   type TopodMigrationTerminalHistoryDocument
-} from '../../../../shared/topod-migration/topod-migration-terminal-history'
+} from '#shared/topod-migration/topod-migration-terminal-history'
 import {
   isTerminalLeafId,
   makePaneKey,
   parsePaneKey
-} from '../../../../shared/workspace-layout/stable-pane-id'
-import type { WorkspaceSessionState } from '../../../../shared/workspace-session/workspace-session-state-types'
-import type { WslMoveRequest } from '../../../../shared/wsl-move/wsl-move-driver-types'
-import { parsePtySessionId } from '../../../../shared/terminal/pty/lifecycle/pty-session-id-format'
-import { collectLeafIds } from '../../../../shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
+} from '#shared/workspace-layout/stable-pane-id'
+import type { WorkspaceSessionState } from '#shared/workspace-session/workspace-session-state-types'
+import type { WslMoveRequest } from '#shared/wsl-move/wsl-move-driver-types'
+import { parsePtySessionId } from '#shared/terminal/pty/lifecycle/pty-session-id-format'
+import { collectLeafIds } from '#shared/workspace-layout/terminal-topology/terminal-pane-layout-tree'
 import type { ColdRestoreInfo } from '../../../daemon/history/restoration/terminal-history-cold-restore-info'
 import type { TerminalCheckpointFile } from '../../../daemon/protocol/daemon-checkpoint-file'
 import type { TopodMigrationBlobSource } from '../../../managed-server/migration/transfers/topod-migration-blob-coordinator'

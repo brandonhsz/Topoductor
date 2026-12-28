@@ -1,6 +1,6 @@
-import { MAX_TOPOD_MIGRATION_MANIFEST_BYTES } from '../../../../shared/topod-migration/topod-migration-manifest-validation'
-import type { TopodMigrationCatalogPayload } from '../../../../shared/topod-migration/topod-migration-manifest'
-import { formatFileSize } from '../../../../shared/text/format-bytes'
+import { MAX_TOPOD_MIGRATION_MANIFEST_BYTES } from '#shared/topod-migration/topod-migration-manifest-validation'
+import type { TopodMigrationCatalogPayload } from '#shared/topod-migration/topod-migration-manifest'
+import { formatFileSize } from '#shared/text/format-bytes'
 
 export const TOPOD_MIGRATION_MANIFEST_TOO_LARGE = 'topod_migration_manifest_too_large'
 

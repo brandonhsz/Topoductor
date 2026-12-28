@@ -1,18 +1,18 @@
 import type {
   TopodMigrationDormantStatePayload,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
-import type { SparsePreset } from '../../../../shared/worktree/create-types'
-import type { WorkspaceLineage, WorktreeLineage } from '../../../../shared/worktree/lineage-types'
-import type { WorktreeMeta } from '../../../../shared/worktree/meta-types'
-import { omitDefaultWorktreeMetaFields } from '../../../../shared/worktree/metadata/meta-persisted-defaults'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
+import type { SparsePreset } from '#shared/worktree/create-types'
+import type { WorkspaceLineage, WorktreeLineage } from '#shared/worktree/lineage-types'
+import type { WorktreeMeta } from '#shared/worktree/meta-types'
+import { omitDefaultWorktreeMetaFields } from '#shared/worktree/metadata/meta-persisted-defaults'
 import { assertTopodDestinationCanonicalMetadata } from './topod-destination-worktree-metadata'
 import { assertSameValue } from '../catalog-commit/topod-catalog-row-identity'
 import {
   mergeRetiredNameRegistries,
   type RetiredNameRegistry
-} from '../../../../shared/worktree/naming/retired-name-registry'
+} from '#shared/worktree/naming/retired-name-registry'
 import { recordRetirementNamespaceRegistry } from '../../../workspaces/removal/retirement/worktree-retirement-namespace'
 import {
   applyPreparedTopodMigrationWorkspaceSession,

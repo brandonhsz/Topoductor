@@ -2,8 +2,8 @@ import { vi, type Mock } from 'vitest'
 import type {
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
-import { parseTopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest-validation'
+} from '#shared/topod-migration/topod-migration-manifest'
+import { parseTopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest-validation'
 import { advertisedTopodMigrationDestinationCapabilities } from '../../../../topod/migration/topod-migration-destination-capabilities'
 import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
 import type { Store } from '../../../../persistence/loading-store/store'

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { journalDatabasePath } from '../../../../../../native-chat/agent-session-journal/database/journal-host-database'
-import { createTopoSessionId } from '../../../../../../../shared/agent-session/identity/topo-session-address'
+import { createTopoSessionId } from '#shared/agent-session/identity/topo-session-address'
 import { setStructuredAgentSessionHost } from '../../../../../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import {
   mintStructuredWorkerHandle,

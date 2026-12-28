@@ -3,7 +3,7 @@ import type {
   TopodMigrationCatalogReference,
   TopodMigrationCatalogReferenceAbortResult,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import type { StoreRuntimeState } from '../../loading-store/store-runtime-state'
 
 export function stagedManifests(state: StoreRuntimeState['state']): TopodMigrationManifest[] {

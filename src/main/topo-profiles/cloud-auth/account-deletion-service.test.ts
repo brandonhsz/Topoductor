@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { TopoCloudSession } from '../cloud-session/profile-cloud-session-store'
-import type { TopoProfileSummary } from '../../../shared/topo-profiles/topo-profiles'
+import type { TopoProfileSummary } from '#shared/topo-profiles/topo-profiles'
 
 const state = vi.hoisted(
   (): {

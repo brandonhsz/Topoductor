@@ -1,4 +1,4 @@
-import type { PersistedState } from '../../../../shared/topo-profiles/persisted-state-types'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 
 type WorktreeMetaState = Pick<
   PersistedState,

@@ -8,8 +8,8 @@ import {
   type ComputerRefusal,
   type ComputerRegisterRequest,
   type PendingComputerOpen
-} from '../../shared/connector-computer-contract'
-import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '../../shared/topo-profiles/topo-cloud-team-policy'
+} from '#shared/connector-computer-contract'
+import { TOPO_CLOUD_TEAM_POLICY_FLAGS } from '#shared/topo-profiles/topo-cloud-team-policy'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import type { ConnectorFailure } from '../connector-cloud/connector-cloud-request'
 import type { InviteWakeEvent } from '../connector-cloud/connector-invite-wake'

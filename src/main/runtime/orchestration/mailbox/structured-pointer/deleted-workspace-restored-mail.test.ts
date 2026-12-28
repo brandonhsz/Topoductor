@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { testTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
-import { orchestrationMailNotice } from '../../../../../shared/agent-session/journal/agent-session-message-source'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
+import { orchestrationMailNotice } from '#shared/agent-session/journal/agent-session-message-source'
 import type { JournalMailObservation } from '../../../../native-chat/agent-session-journal/submissions/journal-mail-observation'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import { currentRunCoordinatorTopoSessionId } from '../../db/runs/run-coordinator-topo-session'

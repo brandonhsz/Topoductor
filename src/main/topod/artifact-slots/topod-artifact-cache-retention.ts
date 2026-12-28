@@ -2,7 +2,7 @@
 // Unknown machine/boot ownership must preserve slots too.
 import { readdir, rm, stat } from 'node:fs/promises'
 import { join } from 'node:path'
-import { nodeRuntimeAsset } from '../../../shared/node-runtime/node-runtime-pin'
+import { nodeRuntimeAsset } from '#shared/node-runtime/node-runtime-pin'
 import { TOPOD_LOCK_FILE_NAME } from '../instance-lock/topod-instance-lock'
 import { readTopodInstanceLockRecord } from '../instance-lock/topod-instance-lock-record'
 import { topodPeerPidIsJudgeableHere } from '../instance-lock/topod-lock-holder-locality'

@@ -1,10 +1,10 @@
-import type { TuiAgent } from '../../../../shared/agent-launch/catalog/tui-agent'
+import type { TuiAgent } from '#shared/agent-launch/catalog/tui-agent'
 import {
   TOPO_IMAGE_PROTOCOL_ENV,
   TOPO_IMAGE_PROTOCOL_VALUE,
   TOPO_TERMINAL_IMAGE_VIEWER_ENV
-} from '../../../../shared/terminal/images/terminal-image-protocol'
-import { resolveTerminalInlineImagesEnabled } from '../../../../shared/terminal/images/terminal-inline-images-settings'
+} from '#shared/terminal/images/terminal-image-protocol'
+import { resolveTerminalInlineImagesEnabled } from '#shared/terminal/images/terminal-inline-images-settings'
 
 export function applyTerminalImageEnvironment(
   env: Record<string, string>,

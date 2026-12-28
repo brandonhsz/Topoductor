@@ -188,8 +188,6 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
     sidebarSectionsIntro?: SidebarSectionsIntro
     providerAccountOrder?: ProviderAccountOrder
     pausedAccounts?: PausedAccounts
-    /** Why: a Claude rate-limit reset spends a saved reset grant on the live account; applies only when one kind fits. */
-    skipClaudeRateLimitResetConfirm: boolean
     /** One-shot flag: profiles still on the pre-reskin app font or terminal themes move to the current defaults once; later picks stick. */
     reskinDefaultsMigrated?: boolean
     /** When true, Topo requests local awake assertions while hook-reported agents are working. */

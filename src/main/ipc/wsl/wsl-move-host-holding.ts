@@ -1,7 +1,7 @@
 /** What a distro's host holds, from its own repository and folder lists, for the move planner. */
 import type { TopodServerRepository } from '../../managed-server/migration/linking/topod-server-repositories'
 import type { WslMoveHostHolding } from '../../persistence/moving-wsl-projects/manifest-scope/wsl-move-delta-plan'
-import { isRepoOnCatalogHost } from '../../../shared/execution-host/execution-host'
+import { isRepoOnCatalogHost } from '#shared/execution-host/execution-host'
 
 export function wslMoveHostHolding(
   repositories: readonly TopodServerRepository[],

@@ -74,6 +74,7 @@ function publishRepoReadoptions(repoReadoptions: SshRepoReadoption[]): SshRepoRe
 function omitRendererSshTargetGeneration<
   T extends {
     generation?: unknown
+    portPinned?: unknown
     pendingWorkspaceCleanup?: unknown
     topodProvisioning?: unknown
     topodFence?: unknown
@@ -89,6 +90,7 @@ function omitRendererSshTargetGeneration<
 ): Omit<
   T,
   | 'generation'
+  | 'portPinned'
   | 'pendingWorkspaceCleanup'
   | 'topodProvisioning'
   | 'topodFence'
@@ -101,6 +103,7 @@ function omitRendererSshTargetGeneration<
 > {
   const {
     generation: _generation,
+    portPinned: _portPinned,
     pendingWorkspaceCleanup: _pendingWorkspaceCleanup,
     topodProvisioning: _topodProvisioning,
     topodFence: _topodFence,
@@ -175,11 +178,12 @@ function updateSshTarget(id: string, updates: SshTargetUpdateInput): SshTarget |
     setDesktopBrowserBridgeHostStopped(id, false)
   }
   const environmentId = getManagedTopodFenceEnvironmentId(updated ?? undefined)
-  if (environmentId && updated) {
-    // Edited managed hosts need fresh tunnels and transports; unserved hosts have no managed route to redial.
-    const redial =
-      !allowsDirectSshRelay(updated) &&
-      (!before || fingerprintRuntimeSshTarget(before) !== fingerprintRuntimeSshTarget(updated))
+  if (
+    environmentId &&
+    updated &&
+    (!before || fingerprintRuntimeSshTarget(before) !== fingerprintRuntimeSshTarget(updated))
+  ) {
+    const redial = !allowsDirectSshRelay(updated)
     void runTargetLifecycle(id, async () => {
       await loadedManagedTopodTunnels()?.close(environmentId)
       if (redial) {

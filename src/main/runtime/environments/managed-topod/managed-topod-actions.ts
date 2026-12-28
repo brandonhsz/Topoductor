@@ -8,13 +8,13 @@ import { getManagedTopodRuntimeStatus } from '../../../managed-server/lifecycle/
 import { recoverManagedTopodEnvironment } from '../../../managed-server/lifecycle/topod-managed-recovery'
 import { rollbackManagedTopodEnvironment } from '../../../managed-server/lifecycle/topod-managed-rollback'
 import { updateManagedTopodEnvironment } from '../../../managed-server/lifecycle/topod-runtime-maintenance'
-import { getTopodSshDeployment } from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { getTopodSshDeployment } from '#shared/remote-runtime/host-catalog/runtime-environments'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import type {
   TopodManagedRestartResult,
   TopodManagedStaleLockReclaimRequest,
   TopodManagedStaleLockReclaimResult
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
 import { restartManagedTopodEnvironment } from '../../../managed-server/lifecycle/topod-managed-launch-session'
 import { forgetManagedTopodAutomaticFailures } from '../../../managed-server/lifecycle/topod-managed-loaded-state'
 import { runManagedTopodStaleLockReclaim } from '../../../managed-server/lifecycle/topod-managed-stale-lock-reclaim'

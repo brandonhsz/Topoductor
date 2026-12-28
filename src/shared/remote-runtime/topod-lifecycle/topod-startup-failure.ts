@@ -1,5 +1,6 @@
 /** topod prints this before a startup error, so clients can read its verdict from topod.log. */
 export const TOPOD_STARTUP_FAILURE_PREFIX = 'topod: failed to start:'
+export const TOPOD_WATCHER_READINESS_TIMEOUT = 'Bundled file watcher readiness timed out'
 
 // Bounded so a hostile log tail cannot backtrack quadratically.
 const HELD_DATA_ROOT_OWNER =

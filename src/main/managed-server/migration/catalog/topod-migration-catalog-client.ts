@@ -1,28 +1,28 @@
-import { hasModernAutomationLaunchSetup } from '../../../../shared/automations/launch/automation-launch-setup'
-import { automationCanonicalLaunchSetup } from '../../../../shared/automations/launch/automation-canonical-launch-setup'
-import { AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY } from '../../../../shared/automations/automation-runtime-capabilities'
+import { hasModernAutomationLaunchSetup } from '#shared/automations/launch/automation-launch-setup'
+import { automationCanonicalLaunchSetup } from '#shared/automations/launch/automation-canonical-launch-setup'
+import { AUTOMATION_LAUNCH_SETUP_RUNTIME_CAPABILITY } from '#shared/automations/automation-runtime-capabilities'
 import {
   parseTopodMigrationCatalogAbortResult,
   parseTopodMigrationCatalogState
-} from '../../../../shared/topod-migration/topod-migration-catalog-state'
+} from '#shared/topod-migration/topod-migration-catalog-state'
 
 import type {
   TopodMigrationCatalogAbortResult,
   TopodMigrationCatalogState,
   TopodMigrationManifest
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 
 import {
   findUnsupportedMigrationBlobKind,
   topodMigrationBlobKindUnsupportedBlocker
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 
-import type { TopodMigrationBlobDescriptor } from '../../../../shared/topod-migration/topod-migration-blob-transfer'
-import { topodMigrationManifestBlobs } from '../../../../shared/topod-migration/topod-migration-automation-run-history'
-import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
+import type { TopodMigrationBlobDescriptor } from '#shared/topod-migration/topod-migration-blob-transfer'
+import { topodMigrationManifestBlobs } from '#shared/topod-migration/topod-migration-automation-run-history'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
 import { assertTopodMigrationRequestFits } from './topod-migration-request-budget'
-import { hasExtraAgentArgs } from '../../../../shared/agent-launch/startup/automation-extra-agent-args'
-import { requiredTopodMigrationSourceCapability } from '../../../../shared/topod-migration/topod-migration-source-kind'
+import { hasExtraAgentArgs } from '#shared/agent-launch/startup/automation-extra-agent-args'
+import { requiredTopodMigrationSourceCapability } from '#shared/topod-migration/topod-migration-source-kind'
 import type { CatalogRequestOptions } from './topod-migration-request'
 import { sendSupportedMigrationRequest } from './topod-migration-request'
 

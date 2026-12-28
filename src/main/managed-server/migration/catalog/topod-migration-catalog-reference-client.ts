@@ -1,11 +1,11 @@
-import { parseTopodMigrationCatalogReferenceAbortResult } from '../../../../shared/topod-migration/topod-migration-catalog-state'
+import { parseTopodMigrationCatalogReferenceAbortResult } from '#shared/topod-migration/topod-migration-catalog-state'
 import type {
   TopodMigrationCatalogReference,
   TopodMigrationCatalogReferenceAbortResult
-} from '../../../../shared/topod-migration/topod-migration-manifest'
-import { TOPOD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY } from '../../../../shared/remote-runtime/protocol/topod-runtime-capabilities'
-import { parsePairingCode } from '../../../../shared/remote-runtime/pairing/pairing'
-import type { RuntimeRpcResponse } from '../../../../shared/remote-runtime/rpc/runtime-rpc-envelope'
+} from '#shared/topod-migration/topod-migration-manifest'
+import { TOPOD_MIGRATION_CATALOG_ABORT_BY_REFERENCE_RUNTIME_CAPABILITY } from '#shared/remote-runtime/protocol/topod-runtime-capabilities'
+import { parsePairingCode } from '#shared/remote-runtime/pairing/pairing'
+import type { RuntimeRpcResponse } from '#shared/remote-runtime/rpc/runtime-rpc-envelope'
 import {
   TOPOD_MIGRATION_DESTINATION_UNSUPPORTED,
   sendSupportedMigrationRequest,

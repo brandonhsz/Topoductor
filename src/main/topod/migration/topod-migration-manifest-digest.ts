@@ -3,7 +3,7 @@ import {
   topodMigrationManifestHashInput,
   serializeTopodMigrationValue,
   type TopodMigrationManifest
-} from '../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 
 export function computeTopodMigrationManifestSha256(
   manifest: Omit<TopodMigrationManifest, 'manifestSha256'>

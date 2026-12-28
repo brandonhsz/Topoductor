@@ -2,15 +2,15 @@
 import {
   TOPOD_MIGRATION_SCROLLBACK_CHUNK_BYTES,
   type TopodMigrationTerminalScrollbackSnapshot
-} from '../../../../../shared/topod-migration/topod-migration-scrollback'
+} from '#shared/topod-migration/topod-migration-scrollback'
 import type {
   TopodMigrationCatalogPayload,
   TopodMigrationDormantStatePayload,
   TopodMigrationManifest,
   TopodMigrationManifestSource
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import { assertTopodMigrationManifestDigest } from '../../../../topod/migration/topod-migration-manifest-digest'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import {
   collectTopodMigrationUntransferredDependencyCensus,

@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
-import { hasControllingTty } from '../../../shared/terminal/pty/native-process/posix-controlling-terminal'
-import { waitForPromiseWithSignal } from '../../../shared/concurrency/abort-signal-reason'
+import { hasControllingTty } from '#shared/terminal/pty/native-process/posix-controlling-terminal'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
 import { runProcess, runProcessSync } from '@topo/process-host'
 import type { ProcessResult } from '@topo/process-host/process-spec'
 

@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { readFileSync, realpathSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { dirname, join } from 'node:path'
-import { TOPOD_SERVER_ENTRY_FILENAME } from '../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { TOPOD_SERVER_ENTRY_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import { assertTopodServerRuntime } from './runtime-launch/topod-bundled-runtime'
 import { enableTopodCompileCache } from './runtime-launch/topod-compile-cache'
 

@@ -3,11 +3,11 @@ import { dirname, join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import type * as MainI18n from '../i18n/main-i18n'
 import { translateMain } from '../i18n/main-i18n'
-import type { ServeServiceRun } from '../../shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
+import type { ServeServiceRun } from '#shared/remote-runtime/serve-supervisor/serve-service-unit-removal'
 import type {
   TopoUninstallPlan,
   TopoUninstallSimpleEntry
-} from '../../shared/uninstall/topo-uninstall-types'
+} from '#shared/uninstall/topo-uninstall-types'
 import { runBackgroundService, serviceEntry } from './topo-uninstall-background-processes'
 import type { TopoUninstallHost } from './topo-uninstall-cleanup'
 

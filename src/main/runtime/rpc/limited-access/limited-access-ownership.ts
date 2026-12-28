@@ -3,12 +3,16 @@ import type { LimitedPairedAccess } from '../callers/rpc-caller-scope'
 
 /** Runtime lookups ownership needs; workspace creator provenance is the persisted owner record. */
 export type LimitedAccessRuntime = {
-  showManagedWorktree(
-    selector: string,
-    requiredHostId?: undefined,
-    options?: { matchFolders?: boolean }
-  ): Promise<{ creatorProvenance?: unknown }>
-  showTerminal(handle: string): Promise<{ worktreeId: string }>
+  parts: {
+    queries: { showTerminal(handle: string): Promise<{ worktreeId: string }> }
+    catalog: {
+      showManagedWorktree(
+        selector: string,
+        requiredHostId?: undefined,
+        options?: { matchFolders?: boolean }
+      ): Promise<{ creatorProvenance?: unknown }>
+    }
+  }
   openAgentSessionRecordStore(): Promise<{
     getRecord(sessionId: string): { location: { workspaceId: string } } | null
   }>
@@ -37,8 +41,9 @@ export function createLimitedAccessOwnership(
     }
     let creator: unknown
     try {
-      creator = (await runtime.showManagedWorktree(selector, undefined, { matchFolders: true }))
-        .creatorProvenance
+      creator = (
+        await runtime.parts.catalog.showManagedWorktree(selector, undefined, { matchFolders: true })
+      ).creatorProvenance
     } catch {
       // Unresolvable selectors must not reveal whether a workspace exists.
       throw new LimitedAccessDenied(NOT_OWNED)
@@ -62,7 +67,9 @@ export function createLimitedAccessOwnership(
     requireTerminal: async (handle) =>
       requireWorkspace(
         handle
-          ? await workspaceOf(async () => `id:${(await runtime.showTerminal(handle)).worktreeId}`)
+          ? await workspaceOf(
+              async () => `id:${(await runtime.parts.queries.showTerminal(handle)).worktreeId}`
+            )
           : undefined
       ),
     requireAgentSession: async (sessionId) =>

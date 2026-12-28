@@ -3,7 +3,7 @@ import {
   typedEmailMatchesAccount,
   type AccountDeletionPreviewResult,
   type DesktopAccountDeletionStartResult
-} from '../../../shared/topo-profiles/account-deletion'
+} from '#shared/topo-profiles/account-deletion'
 import type { TopoAccountService } from '../../topo-profiles/topo-account-service'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 import { isFullTrustUIRendererMainFrame } from '../ui'

@@ -2,11 +2,11 @@ import {
   getPreferredPairedRuntimeConnection,
   getTopodSshDeployment,
   runtimePairingRepairRoute
-} from '../../../../shared/remote-runtime/host-catalog/runtime-environments'
+} from '#shared/remote-runtime/host-catalog/runtime-environments'
 import { runtimeEnvironmentConnectionPairingKey } from '../connections/runtime-environment-capability-evidence'
-import { errorMessage } from '../../../../shared/errors/error-message'
-import { isRuntimeRelayEndpoint } from '../../../../shared/remote-runtime/pairing/runtime-relay-endpoint'
-import { resolveEnvironment } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+import { errorMessage } from '#shared/errors/error-message'
+import { isRuntimeRelayEndpoint } from '#shared/remote-runtime/pairing/runtime-relay-endpoint'
+import { resolveEnvironment } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { managedTopodRefusalNeedingUserCode } from '../../../managed-server/lifecycle/topod-managed-tunnel-identity'
 import {
   managedTopodPairingFailureStands,

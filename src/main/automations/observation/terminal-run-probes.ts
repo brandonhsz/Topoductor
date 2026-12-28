@@ -108,7 +108,7 @@ export async function waitWhileBlocked(
     await sleep(INPUT_WAIT_POLL_INTERVAL_MS, signal)
     let current: string | undefined
     try {
-      const probe = await runtime.waitForTerminal(handle, {
+      const probe = await runtime.parts.input.waitForTerminal(handle, {
         condition: 'tui-idle',
         timeoutMs: AGENT_START_PROBE_TIMEOUT_MS,
         signal
@@ -150,7 +150,7 @@ export async function isTuiIdleSatisfiedNow(
   signal: AbortSignal
 ): Promise<boolean> {
   try {
-    const wait = await runtime.waitForTerminal(handle, {
+    const wait = await runtime.parts.input.waitForTerminal(handle, {
       condition: 'tui-idle',
       timeoutMs: AGENT_START_PROBE_TIMEOUT_MS,
       signal

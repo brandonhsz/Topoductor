@@ -1,6 +1,6 @@
 import { expect, it, onTestFinished, vi } from 'vitest'
-import { formatTopoSessionAddress } from '../../../../../shared/agent-session/identity/topo-session-address'
-import { testTopoSessionId } from '../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
+import { formatTopoSessionAddress } from '#shared/agent-session/identity/topo-session-address'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
 import { OrchestrationDb } from '../../db/orchestration-db'
 import { createRootDispatch } from '../../db/root-dispatch-test-fixture'
 import { writeWorkerPresence } from '../../db/worker-presence/worker-presence-store'

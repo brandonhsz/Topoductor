@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   topodSupervisorMessage,
   type TopodCandidateBound
-} from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 
 const TXN = '5f0c1f0e-7a52-4d0e-9a0b-2f6a3c1d9e11'
 

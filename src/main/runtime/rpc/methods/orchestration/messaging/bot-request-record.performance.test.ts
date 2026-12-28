@@ -1,10 +1,7 @@
 // STA-34740 (#81506): ordinary reports paid a second SQL read to expand absent handover notices.
 import { expect, it, vi } from 'vitest'
-import { testTopoSessionId } from '../../../../../../shared/agent-session/identity/topo-session-address-test-fixture'
-import {
-  countIo,
-  expectIoAtScale
-} from '../../../../../../shared/testing/operation-count.test-support'
+import { testTopoSessionId } from '#shared/agent-session/identity/topo-session-address-test-fixture'
+import { countIo, expectIoAtScale } from '#shared/testing/operation-count.test-support'
 import { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'
 import { requestIdsOfMail } from './bot-request-record'
 

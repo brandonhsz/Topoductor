@@ -12,9 +12,9 @@ export function installExternalWorktreeLineageAdoption(
     getStore,
     listDetected: (repo) => runtime.parts.catalog.listDetectedWorktreesForResolvedRepo(repo),
     onAdopted: (repoIds) => {
-      runtime.invalidateResolvedWorktreeCache()
+      runtime.parts.catalog.invalidateResolvedWorktreeCache()
       for (const repoId of repoIds) {
-        runtime.invalidateWorktreeScanCacheForRepo(repoId)
+        runtime.parts.catalog.invalidateWorktreeScanCacheForRepo(repoId)
         runtime.parts.events.workspaceChanges.notifyWorktreesChanged(repoId)
       }
     }

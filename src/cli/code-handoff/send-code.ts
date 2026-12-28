@@ -5,8 +5,7 @@ import {
 import type { RuntimeStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
 import {
   readServerRepos,
-  selectMatchingServerRepo,
-  type RepoIdentity
+  selectMatchingServerRepo
 } from '../../shared/repository/server-repo-match'
 import { getOptionalStringFlag, getRequiredStringFlag } from '../arguments/flags'
 import { quoteCliCommandArgument } from '../arguments/shell-command-quote'
@@ -56,11 +55,11 @@ async function resolveServerRepo(
   cwd: string
 ): Promise<string> {
   const worktree = await resolveCurrentWorktreeSelector(cwd, local)
-  const shown = await local.call<{ worktree: { repoId: string } }>('worktree.show', { worktree })
-  const caller = await local.call<{ repo: RepoIdentity }>('repo.show', {
+  const shown = await local.call('worktree.show', { worktree })
+  const caller = await local.call('repo.show', {
     repo: `id:${shown.result.worktree.repoId}`
   })
-  const repos = readServerRepos((await server.call('repo.list')).result)
+  const repos = readServerRepos((await server.call<unknown>('repo.list')).result)
   const selected = selectMatchingServerRepo(caller.result.repo, repos)
   if ('repo' in selected) {
     return `id:${selected.repo.id}`

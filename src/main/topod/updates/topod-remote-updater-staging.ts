@@ -1,8 +1,8 @@
 import { rm } from 'node:fs/promises'
-import { compareAppVersions } from '../../../shared/app-lifecycle/identity/app-version'
-import { errorMessage } from '../../../shared/errors/error-message'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
-import { topodCandidateAwaitsCommit } from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+import { compareAppVersions } from '#shared/app-lifecycle/identity/app-version'
+import { errorMessage } from '#shared/errors/error-message'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import { topodCandidateAwaitsCommit } from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { withTopodActivationLock } from '../../managed-server/activation/topod-activation-lock'
 import { readTopodActivationRecordStrict } from '../../managed-server/activation/topod-activation-record-store'
 import type { TopodDaemonProtocolFacts } from '../../managed-server/activation/topod-daemon-protocol-crossing'
@@ -19,7 +19,7 @@ import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platfo
 import {
   mayRunTopodOnBun,
   topodRuntimePairOf
-} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 import {
   noteTopodBunFailure,
   readTopodRuntimeFallbackState,

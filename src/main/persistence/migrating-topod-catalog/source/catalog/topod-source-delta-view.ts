@@ -4,10 +4,10 @@ import type {
   TopodMigrationDormantStatePayload,
   TopodMigrationManifest,
   TopodMigrationManifestSource
-} from '../../../../../shared/topod-migration/topod-migration-manifest'
-import type { FolderWorkspace } from '../../../../../shared/folder-workspaces/folder-workspace-types'
-import type { ProjectGroup } from '../../../../../shared/project/groups/project-group-types'
-import type { Repo } from '../../../../../shared/repository/repo-types'
+} from '#shared/topod-migration/topod-migration-manifest'
+import type { FolderWorkspace } from '#shared/folder-workspaces/folder-workspace-types'
+import type { ProjectGroup } from '#shared/project/groups/project-group-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { StoreRuntimeState } from '../../../loading-store/store-runtime-state'
 import { subtractTopodSourceCatalogState } from './topod-source-catalog-subtraction'
 import {

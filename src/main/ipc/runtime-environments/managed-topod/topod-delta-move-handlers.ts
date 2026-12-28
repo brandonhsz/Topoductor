@@ -4,8 +4,8 @@ import type { IpcHandleRegistrar } from '../../lazy-ipc-handle-group'
 import type {
   TopodDeltaMovePreview,
   TopodDeltaMoveResult
-} from '../../../../shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
-import { listEnvironments } from '../../../../shared/remote-runtime/host-store/runtime-environment-store'
+} from '#shared/remote-runtime/topod-lifecycle/topod-managed-runtime'
+import { listEnvironments } from '#shared/remote-runtime/host-store/runtime-environment-store'
 import { requireManagedTopodInfrastructure } from '../../../managed-server/lifecycle/topod-managed-runtime-context'
 import { ensureTopodManagedTunnel } from '../../../managed-server/lifecycle/topod-managed-tunnel'
 import {

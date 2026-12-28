@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import type { TopodTerminalCensus } from '../../../shared/remote-runtime/topod-lifecycle/topod-terminal-census'
+import type { TopodTerminalCensus } from '#shared/remote-runtime/topod-lifecycle/topod-terminal-census'
 import type { TopodSlotOptions } from '../../managed-server/activation/topod-recovery-slot'
 import type { TopodRemoteContext } from '../../managed-server/install/topod-remote-context'
 import type { ServeReadiness } from '../../server/serve-readiness'

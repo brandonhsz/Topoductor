@@ -1,8 +1,8 @@
-import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
+import { getAppEnvironment } from '#shared/app-lifecycle/app-environment'
 import {
   getTopoProfileDataFile as getSharedTopoProfileDataFile,
   getTopoProfileStateDatabaseFile as getSharedTopoProfileStateDatabaseFile
-} from '../../shared/topo-profiles/profile-state-storage-paths'
+} from '#shared/topo-profiles/profile-state-storage-paths'
 import { hasProfileStateDatabaseFiles } from '../persistence/profile-state/database/profile-state-storage-classification'
 import { join } from 'node:path'
 

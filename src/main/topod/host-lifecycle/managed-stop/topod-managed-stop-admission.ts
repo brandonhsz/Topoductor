@@ -1,5 +1,5 @@
-import type { TopodManagedStopRequest } from '../../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
-import { errorMessage } from '../../../../shared/errors/error-message'
+import type { TopodManagedStopRequest } from '#shared/remote-runtime/topod-lifecycle/topod-stop-request'
+import { errorMessage } from '#shared/errors/error-message'
 import { persistTopodDaemonRetirementRecord } from './topod-completed-stop-receipt'
 import type { TopodDaemonRetirement } from '../../daemon/topod-daemon-retirement'
 import { stopTopodAutomationScheduler } from '../../host-runtime/topod-automations'

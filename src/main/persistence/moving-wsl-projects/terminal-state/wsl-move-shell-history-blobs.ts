@@ -8,7 +8,7 @@ import {
   topodMigrationBlobIdentity,
   sameTopodMigrationBlob,
   type TopodMigrationBlobDescriptor
-} from '../../../../shared/topod-migration/topod-migration-blob-transfer'
+} from '#shared/topod-migration/topod-migration-blob-transfer'
 import type { TopodMigrationBlobSource } from '../../../managed-server/migration/transfers/topod-migration-blob-coordinator'
 import { getHistoryRootWsl } from '../../../pty/history/terminal-history-paths'
 import { hashWorktreeId } from '../../../pty/history/terminal-history-id'

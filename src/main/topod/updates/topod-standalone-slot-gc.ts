@@ -1,13 +1,13 @@
 /** Collects a standalone server's unused slots and runtimes. */
 import { readFile } from 'node:fs/promises'
 import { isAbsolute, join, relative, sep } from 'node:path'
-import { errorMessage } from '../../../shared/errors/error-message'
-import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
+import { errorMessage } from '#shared/errors/error-message'
+import { TOPOD_NODE_RUNTIME_MARKER_FILENAME } from '#shared/remote-runtime/topod-distribution/topod-artifacts'
 import {
   TOPOD_REMOTE_DIRNAME,
   topodPendingActivationPath,
   parseTopodPendingActivationIntent
-} from '../../../shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
+} from '#shared/remote-runtime/serve-supervisor/topod-supervised-update-handoff'
 import { canonicalPath } from '../../filesystem/nearest-existing-realpath'
 import { daemonRuntimeDirFor } from '../../daemon/endpoint/publication/daemon-runtime-dir'
 import { listLiveDaemonGenerations } from '../../daemon/launch/daemon-generation-liveness'
@@ -28,7 +28,7 @@ import {
   TOPOD_RUNTIME_FALLBACK_FILENAME,
   topodRuntimePairOf,
   parseTopodRuntimeFallbackState
-} from '../../../shared/remote-runtime/topod-distribution/topod-runtime-fallback'
+} from '#shared/remote-runtime/topod-distribution/topod-runtime-fallback'
 
 /** Every work command must observe the cancel, including on a transport the caller built without it. */
 export function cancellableTransport(

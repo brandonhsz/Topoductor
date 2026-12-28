@@ -1,8 +1,8 @@
-import { normalizeRuntimePathForComparison } from '../../../../shared/file-access/cross-platform-path'
+import { normalizeRuntimePathForComparison } from '#shared/file-access/cross-platform-path'
 import type {
   TopodMigrationManifest,
   TopodMigrationStagedCatalog
-} from '../../../../shared/topod-migration/topod-migration-manifest'
+} from '#shared/topod-migration/topod-migration-manifest'
 import { collectTopodMigrationSessionEntityOwners } from '../destination/topod-destination-workspace-session'
 
 export function assertTopodMigrationStagedCatalogClaims(

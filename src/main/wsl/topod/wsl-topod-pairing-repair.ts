@@ -15,6 +15,7 @@ import { TopodManagedPairingRepairFailedError } from '../../managed-server/lifec
 import { notifyManagedTopodPairingRepaired } from '../../managed-server/lifecycle/topod-managed-pairing-repaired-listener'
 import type { WslTopodHostTarget } from './wsl-topod-host-target'
 import { type WslTopodHostTransport, createWslTopodHostTransport } from './wsl-topod-host-transport'
+import { endWithWslSetUp } from './wsl-topod-set-up-stop-fence'
 import type { WslTopodPairingRecovery } from './wsl-topod-pairing-identity'
 import {
   assertBackgroundStillRunning,
@@ -54,6 +55,7 @@ export function liveWslTopodPairingRepairDeps(
           (requestedAt) => proveBackgroundRunningNow(target.distro, requestedAt)
         )
       }
+      endWithWslSetUp(target.distro, connection)
       return { target, connection }
     },
     readReadiness: async (access) => {

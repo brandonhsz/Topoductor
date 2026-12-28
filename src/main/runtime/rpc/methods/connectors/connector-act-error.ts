@@ -1,13 +1,13 @@
-import type { ConnectorActErrorCode } from '../../../../../shared/connector-action-contract'
+import type { ConnectorActErrorCode } from '#shared/connector-action-contract'
 import {
   CONNECTOR_SOURCE_NAMES,
   type ConnectorSource
-} from '../../../../../shared/connectors/external-conversation-link'
+} from '#shared/connectors/external-conversation-link'
 import {
   hostNotSignedIn,
   serverSignInSteps,
   type TopoSignInServer
-} from '../../../../../shared/bots/hosts/host-topo-sign-in'
+} from '#shared/bots/hosts/host-topo-sign-in'
 import type { ExternalConversationSeam } from '../../../../external-conversations/external-conversation-seam'
 import { localReplyAccount } from '../../../../external-conversations/local-connector-replies'
 

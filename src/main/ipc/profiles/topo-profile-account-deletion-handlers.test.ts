@@ -4,8 +4,8 @@ import type { BrowserWindow, IpcMainInvokeEvent, WebContents } from 'electron'
 import type {
   AccountDeletionPreviewResult,
   DesktopAccountDeletionStartResult
-} from '../../../shared/topo-profiles/account-deletion'
-import type { TopoProfileAuthStatus } from '../../../shared/topo-profiles/topo-profiles'
+} from '#shared/topo-profiles/account-deletion'
+import type { TopoProfileAuthStatus } from '#shared/topo-profiles/topo-profiles'
 
 const TRUSTED_WEB_CONTENTS_ID = 7
 

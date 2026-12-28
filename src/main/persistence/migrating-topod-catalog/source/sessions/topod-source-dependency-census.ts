@@ -1,9 +1,9 @@
-import type { TopodMigrationManifest } from '../../../../../shared/topod-migration/topod-migration-manifest'
+import type { TopodMigrationManifest } from '#shared/topod-migration/topod-migration-manifest'
 import {
   TOPOD_MIGRATION_DEPENDENCY_KINDS,
   type TopodMigrationDependencyKind
-} from '../../../../../shared/topod-migration/topod-migration-preflight'
-import type { PersistedState } from '../../../../../shared/topo-profiles/persisted-state-types'
+} from '#shared/topod-migration/topod-migration-preflight'
+import type { PersistedState } from '#shared/topo-profiles/persisted-state-types'
 import type { TerminalScrollbackSnapshotStorage } from '../../../../pty/scrollback/terminal-scrollback-snapshots'
 import {
   inspectTopodMigrationSourceSessions,
@@ -19,7 +19,7 @@ import {
   topodMigrationPartitionScope,
   type TopodMigrationSourceScope
 } from '../catalog/topod-source-scope'
-import { paneBelongsToTabs } from '../../../../../shared/workspace-session/workspace-session-pane-ownership'
+import { paneBelongsToTabs } from '#shared/workspace-session/workspace-session-pane-ownership'
 
 export type TopodMigrationSourceDependencyCensus = {
   totalCount: number

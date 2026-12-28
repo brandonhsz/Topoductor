@@ -6,7 +6,7 @@ import {
   formatTopoSessionAddress,
   isTopoSessionId,
   parseTopoSessionAddress
-} from '../../../../../shared/agent-session/identity/topo-session-address'
+} from '#shared/agent-session/identity/topo-session-address'
 
 // Coordinator chains are a few levels deep; the bound only stops a corrupt cycle.
 const MAX_CHAIN = 32
