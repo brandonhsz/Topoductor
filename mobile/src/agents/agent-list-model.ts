@@ -3,6 +3,7 @@ import {
   agentProjectPlace,
   type ComputerProjectCatalog
 } from '../worktree/project-sections/computer-project-place'
+import { foldSearchText } from '../../../src/shared/locale-lowercase-index'
 import { toComposedSearchQuery } from '../../../src/shared/quick-open/quick-open-path-search'
 import { agentListEntryMatches } from './agent-list-row-text'
 import {
@@ -153,8 +154,9 @@ export function buildAgentList(
     .map((host) => hostAgents(input, host.id))
   // With no desktop read this session, an empty list says nothing about running agents.
   const anyLive = hosts.some((host) => host.live)
-  const nameDesktop = input.hosts.length > 1 && options.hostFilter === null
-  const query = toComposedSearchQuery(options.query.trim())
+  // Paired isn't enough: with one computer's agents listed, its name on every row says nothing.
+  const nameDesktop = hosts.filter((host) => host.roots.length > 0).length > 1
+  const query = toComposedSearchQuery(foldSearchText(options.query.trim()))
 
   // Unread is the desktop's verdict, or a relayed host's own. Rows with neither stay: hiding them
   // would claim they were read. A coordinator stays for its unread worker.

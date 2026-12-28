@@ -27,10 +27,10 @@ export type PairedServerRoute = { serverKey: string; environmentId: string }
 
 /** The server's name as this computer's own catalog has it, for the decline its askers read. */
 export async function pairedServerName(
-  runtime: Pick<TopoRuntimeService, 'resolveOrchestrationWorkerServer'>,
+  runtime: Pick<TopoRuntimeService, 'parts'>,
   environmentId: string
 ): Promise<string> {
-  const name = await runtime
+  const name = await runtime.parts.orchestration
     .resolveOrchestrationWorkerServer(environmentId)
     .then((server) => toSafeDisplayLine(pairedServerLabel(server).name))
     .catch(() => '')
@@ -38,7 +38,11 @@ export async function pairedServerName(
 }
 
 function writeDecision<T>(runtime: TopoRuntimeService, fn: () => T): T {
-  return runLifecycleWriteTransaction(runtime.getOrchestrationDb().db, 'paired_server_decision', fn)
+  return runLifecycleWriteTransaction(
+    runtime.parts.orchestration.getOrchestrationDb().db,
+    'paired_server_decision',
+    fn
+  )
 }
 
 /** Writes the switch choice and updates waiting asks in one write; `stillWaiting` refuses it when
@@ -49,7 +53,7 @@ function applyAccess(
   allowed: boolean,
   stillWaiting?: () => boolean
 ): boolean {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const applied = writeDecision(runtime, () => {
     if (stillWaiting && !stillWaiting()) {
       return false
@@ -88,7 +92,7 @@ export async function setPairedServerAgentAccess(
 ): Promise<boolean> {
   // The last await: the write follows in the same step, and a removal drops the row after deleting
   // the pairing, so a write either lands before that drop or finds the pairing gone.
-  if (!(await runtime.isOrchestrationEnvironmentPaired(route.environmentId))) {
+  if (!(await runtime.parts.orchestration.isOrchestrationEnvironmentPaired(route.environmentId))) {
     return false
   }
   return applyAccess(runtime, route, allowed)
@@ -100,13 +104,13 @@ export async function decidePairedServerAsk(
   messageId: string,
   decision: PairedServerDecision
 ): Promise<boolean> {
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const card = getPairedServerAsk(db, messageId)
   if (card?.state !== 'card') {
     return false
   }
   // The last await, as for the switch.
-  if (!(await runtime.isOrchestrationEnvironmentPaired(card.environment_id))) {
+  if (!(await runtime.parts.orchestration.isOrchestrationEnvironmentPaired(card.environment_id))) {
     return false
   }
   if (decision === 'once') {

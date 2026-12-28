@@ -92,7 +92,7 @@ export async function startWorker(
   )
   const { params, followUp, coordinator, bindRun, helperCreator, taskDeps, existingTask, withRun } =
     prepared
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const { linkedParams, withLink } = prepareWorkerQuestionLink(
     db,
     params,
@@ -180,7 +180,18 @@ export async function prepareWorkerStart(
     )
   }
   if (!followUp && orchestrationCaller) {
-    await assertBotWorkerRoom(runtime, orchestrationCaller, params.on)
+    const { orchestration } = runtime.parts
+    await assertBotWorkerRoom(
+      {
+        bots: runtime.bots,
+        botWork: runtime.botWork,
+        listOrchestrationWorkerServers: () => orchestration.listOrchestrationWorkerServers(),
+        resolveOrchestrationWorkerServer: (selector) =>
+          orchestration.resolveOrchestrationWorkerServer(selector)
+      },
+      orchestrationCaller,
+      params.on
+    )
   }
   const placement = params.worktree ?? 'current'
   if (
@@ -205,7 +216,7 @@ export async function prepareWorkerStart(
   if (params.worktree !== undefined || !params.retryOf) {
     wsAuthority.assertPeerWorkerPlacement(orchestrationCaller, followUp, params, placement)
   }
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const coordinator = resolveOrchestrationCaller(runtime, {
     callerTerminalHandle: params.from,
     callerEvidence: orchestrationCompatibilityEvidence,

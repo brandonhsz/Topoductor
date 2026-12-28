@@ -9,6 +9,8 @@ import {
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import { getProfileUserDataPath } from '../../topo-profiles/profile-storage-paths'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeOrchestrationPart } from '../../runtime/orchestration/runtime-orchestration-part'
+import type { ChatHostRuntime } from '../../runtime/session-tabs/chat/structured-chat-host-contract'
 import type { PaneAgentsPart } from '../../runtime/agent-session/status/pane-agents-part'
 import type { OrchestrationDb } from '../../runtime/orchestration/db/orchestration-db'
 import {
@@ -41,19 +43,21 @@ import {
 
 type TurnMessage = Pick<AgentJournalMessageItem, 'origin'>
 
-export type BotWorkRuntime = Pick<
-  TopoRuntimeService,
-  | 'getOrchestrationDb'
-  | 'resolveOrchestrationWorkerServer'
-  | 'callOrchestrationWorkerServer'
-  | 'getOrchestrationFleetAgentStatusSnapshot'
-  | 'ensureStructuredAgentSessionHost'
-  | 'getAgentStatusSnapshotFn'
-> & {
-  parts: { agents: Pick<PaneAgentsPart, 'checkTerminalAgentPresence'> }
-  showManagedTerminalWorkspace: BotWorkWorkspaceShow
-  linkStore: () => BotWorkLinkStore | null
-}
+export type BotWorkRuntime = Pick<TopoRuntimeService, 'getAgentStatusSnapshotFn'> &
+  ChatHostRuntime & {
+    parts: {
+      orchestration: Pick<
+        RuntimeOrchestrationPart,
+        | 'getOrchestrationDb'
+        | 'resolveOrchestrationWorkerServer'
+        | 'callOrchestrationWorkerServer'
+        | 'getOrchestrationFleetAgentStatusSnapshot'
+      >
+      agents: Pick<PaneAgentsPart, 'checkTerminalAgentPresence'>
+    }
+    showManagedTerminalWorkspace: BotWorkWorkspaceShow
+    linkStore: () => BotWorkLinkStore | null
+  }
 
 /** 'local', or the paired server a Dispatch runs on: federated, or the server's own. */
 export function botWorkHostOf(db: OrchestrationDb, dispatchId: string): BotWorkHost {

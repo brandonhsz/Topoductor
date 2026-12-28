@@ -40,7 +40,7 @@ export async function observeChatPromptReply(
   signal: AbortSignal,
   inputWait: ChatPromptReplyWatch = {}
 ): Promise<AutomationRunCompletionObservation> {
-  await runtime.ensureStructuredAgentSessionHost()
+  await runtime.parts.chatHost.ensureStructuredAgentSessionHost()
   const host = getStructuredAgentSessionHost()
   if (!host) {
     throw new Error('Chat session unavailable')

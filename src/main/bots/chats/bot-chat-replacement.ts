@@ -52,9 +52,7 @@ export async function handOverReplacedBotChatRuns(
   const replacedIds = isTopoSessionId(replacedSessionId)
     ? [...new Set([canonicalTopoSessionId(replacedSessionId), replacedSessionId])]
     : []
-  const preHandoverDb = runtime.getExistingOrchestrationDb
-    ? runtime.getExistingOrchestrationDb()
-    : runtime.getOrchestrationDb()
+  const preHandoverDb = runtime.parts.orchestration.getExistingOrchestrationDb()
   const candidateRunIds = preHandoverDb
     ? [
         ...new Set(
@@ -76,9 +74,7 @@ export async function handOverReplacedBotChatRuns(
     ...(carried ? { readRequests: carried.read } : {})
   })
   if (handedOver && candidateRunIds.length > 0 && isTopoSessionId(nextSessionId)) {
-    const db = runtime.getExistingOrchestrationDb
-      ? runtime.getExistingOrchestrationDb()
-      : runtime.getOrchestrationDb()
+    const db = runtime.parts.orchestration.getExistingOrchestrationDb()
     if (db) {
       const resolveRoot = createCanonicalTopoSessionResolver(readAgentSessionRecordStore())
       const next = resolveRoot(nextSessionId)
@@ -134,7 +130,7 @@ export async function handOverReplacedBotChatRuns(
     deliverCarriedRequests(runtime, carried, notified)
   }
   // After a handover no Run is bound here; if handover returned early, retire as before.
-  retireChatRuns(runtime, replacedSessionId)
+  retireChatRuns(runtime.parts.orchestration, replacedSessionId)
   if (homeOf) {
     try {
       const runs = googleSetupRuns()

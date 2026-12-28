@@ -15,14 +15,12 @@ import type { StructuredAgentSessionHost } from '../../native-chat/agent-session
 import { getStructuredAgentSessionHost } from '../../native-chat/agent-session-wire/host/structured-agent-session-registry'
 import type { RuntimeStore } from '../../runtime/construction/runtime-store-contract'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeOrchestrationPart } from '../../runtime/orchestration/runtime-orchestration-part'
+import type { ChatHostRuntime } from '../../runtime/session-tabs/chat/structured-chat-host-contract'
 
-type HomePermissionRuntime = Pick<
-  TopoRuntimeService,
-  | 'bots'
-  | 'ensureStructuredAgentSessionHost'
-  | 'getExistingOrchestrationDbForReceipts'
-  | 'requireStore'
->
+type HomePermissionRuntime = Pick<TopoRuntimeService, 'bots' | 'requireStore'> & {
+  parts: { orchestration: Pick<RuntimeOrchestrationPart, 'getExistingOrchestrationDbForReceipts'> }
+} & ChatHostRuntime
 
 const permissionSyncQueues = new Map<string, Promise<void>>()
 const defaultPassQueue = new Map<string, Promise<void>>()

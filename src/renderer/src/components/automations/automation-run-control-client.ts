@@ -53,7 +53,7 @@ export async function controlAutomationRun(
     AUTOMATION_WORKFLOW_RUNTIME_CAPABILITY,
     AUTOMATION_WORKFLOW_UPDATE_REQUIRED_MESSAGE
   )
-  const result = await callAuthority<{ run: AutomationRun }>(
+  const result = await callAuthority(
     owner.authority,
     METHODS[control.action],
     {

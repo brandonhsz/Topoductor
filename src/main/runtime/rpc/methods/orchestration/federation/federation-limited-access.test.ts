@@ -93,7 +93,7 @@ describe('orchestration federation onto a server paired with limited access', ()
   })
 
   afterEach(() => {
-    homeRuntime.stopOrchestrationFederationRelay()
+    homeRuntime.parts.orchestration.stopOrchestrationFederationRelay()
     for (const db of databases.splice(0)) {
       db.close()
     }

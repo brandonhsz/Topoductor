@@ -36,15 +36,12 @@ export function runtimeBotWorkerNotices(runtime: TopoRuntimeService): BotWorkerN
         await import('../runtime/rpc/methods/orchestration/worker/session-workers-method')
       // A notice reads only what is open: it never opens the chat host, which may be closing.
       const reads: SessionWorkersRuntime = {
-        getOrchestrationDb: () => runtime.getOrchestrationDb(),
-        getOrchestrationFleetAgentStatusSnapshot: (...args) =>
-          runtime.getOrchestrationFleetAgentStatusSnapshot(...args),
-        ensureStructuredAgentSessionHost: async () => undefined,
-        parts: { agents: runtime.parts.agents },
-        getAgentStatusSnapshotFn: runtime.getAgentStatusSnapshotFn,
-        resolveOrchestrationWorkerServer: (selector) =>
-          runtime.resolveOrchestrationWorkerServer(selector),
-        callOrchestrationWorkerServer: (...args) => runtime.callOrchestrationWorkerServer(...args)
+        parts: {
+          orchestration: runtime.parts.orchestration,
+          agents: runtime.parts.agents,
+          chatHost: { ensureStructuredAgentSessionHost: async () => undefined }
+        },
+        getAgentStatusSnapshotFn: runtime.getAgentStatusSnapshotFn
       }
       return getStructuredAgentSessionHost()
         ? readDispatchWorkers(reads, dispatchIds, { lostTerminalsEnded: true })

@@ -115,7 +115,11 @@ export async function waitWhileBlocked(
       })
       current = probe.satisfied ? undefined : probe.blockedReason
     } catch (error) {
-      if (isGraphUnavailable(error) && !signal.aborted && runtime.canOpenRunTerminals()) {
+      if (
+        isGraphUnavailable(error) &&
+        !signal.aborted &&
+        runtime.parts.window.canOpenRunTerminals()
+      ) {
         continue
       }
       if (!isTerminalWaitTimeout(error)) {

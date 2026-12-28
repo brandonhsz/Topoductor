@@ -159,7 +159,7 @@ export async function maintainTopodOrchestrationDbAtQuit(
 ): Promise<void> {
   const { maintainOrchestrationDbAtQuit } =
     await import('../../runtime/orchestration/db/maintenance/orchestration-db-incremental-conversion')
-  await maintainOrchestrationDbAtQuit(runtime, { convert: false })
+  await maintainOrchestrationDbAtQuit(runtime.parts.orchestration, { convert: false })
 }
 
 export function sweepTopodWorktreeTrash(store: Store, signal: AbortSignal): void {

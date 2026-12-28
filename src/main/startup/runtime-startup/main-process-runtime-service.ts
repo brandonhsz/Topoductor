@@ -161,7 +161,7 @@ export function initializeMainProcessRuntime(
   bindTerminalPaneStatusLifecycle(runtime, store)
   core.runtime = runtime
   // Wire the single ownership reader at runtime creation so desktop, serve, and no-profile paths never run unwired.
-  setWindowOwnershipReader(runtime.windowOwnership)
+  setWindowOwnershipReader(runtime.parts.window.windowOwnership)
   deps.registerCleanup(() => setWindowOwnershipReader(null))
   providePairedDesktopComputerName(() => runtime.readMachineName())
   installDesktopWorkspaceVmWaker(runtime, () => userDataPath)
@@ -218,7 +218,7 @@ export function initializeMainProcessRuntime(
   attachSharedRuntimeHostPorts(runtime, {
     desktopHost: deps.desktopHost
   })
-  runtime.startupWorkerAuthority.begin()
+  runtime.parts.orchestration.startupWorkerAuthority.begin()
   const pairedServerAskRemoval = () =>
     import('../../runtime/orchestration/federation/paired-server-asks/paired-server-ask-removal')
   // Best effort while the credential still exists: what is owed goes back and the server hears it.
@@ -284,5 +284,16 @@ async function startDesktopBrainSync(runtime: TopoRuntimeService): Promise<void>
     import('../../brain/brain-sync-loop'),
     import('../../runtime/environments/connections/runtime-environment-connection-ready')
   ])
-  startBrainSyncLoop(runtime, onRemoteRuntimeConnectionReady)
+  const { orchestration } = runtime.parts
+  startBrainSyncLoop(
+    {
+      brain: () => runtime.brain(),
+      listOrchestrationWorkerServers: () => orchestration.listOrchestrationWorkerServers(),
+      resolveOrchestrationWorkerServer: (selector) =>
+        orchestration.resolveOrchestrationWorkerServer(selector),
+      callOrchestrationWorkerServer: (...args) =>
+        orchestration.callOrchestrationWorkerServer(...args)
+    },
+    onRemoteRuntimeConnectionReady
+  )
 }

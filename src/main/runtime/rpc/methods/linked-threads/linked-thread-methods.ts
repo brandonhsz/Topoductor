@@ -70,7 +70,7 @@ export const LINKED_THREAD_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: null,
     handler: (_params, { runtime }): { workers: LinkedThreadWorker[] } => {
-      const db = runtime.getOrchestrationDb()
+      const db = runtime.parts.orchestration.getOrchestrationDb()
       return {
         workers: db.federatedDispatches.listActiveFederatedDispatches().map((dispatch) => {
           const context = db.dispatches.getDispatchContextById(dispatch.dispatch_id)
