@@ -5,6 +5,7 @@ import {
   readInjectedAgentSessionId,
   readInjectedBotToken
 } from '../../shared/agent-session/lifecycle/launch/agent-session-caller-env'
+import type { RpcResultByMethod } from '#shared/rpc-contract/rpc-result-by-method'
 import { BOT_AGENTS, isBotAgent, type BotAgent } from '../../shared/bot-types'
 import {
   BOTS_CLI_CREATE_RUNTIME_CAPABILITY,
@@ -181,7 +182,7 @@ async function create({ flags, client, json }: Parameters<CommandHandler>[0]): P
   const projectId = getOptionalStringFlag(flags, 'project')
   const seed = seedFlags(flags, 'topo bot create')
   const callerSessionId = readInjectedAgentSessionId()
-  const result = await client.call('bots.create', undefined, {
+  const result = await client.call<RpcResultByMethod['bots.create']>('bots.create', undefined, {
     requestSelection: {
       paramsForStatus: (raw) => {
         const status = CreateHostStatus.safeParse(raw)
