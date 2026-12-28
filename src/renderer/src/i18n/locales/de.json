@@ -16248,9 +16248,9 @@
           "noServers": "Keine Server",
           "makeLocalDefault": "Neue Projekte auf diesem Computer öffnen",
           "updateArrow": "→ {{version}}",
-          "wslProjectsMoved": "Einige WSL-Projekte lassen sich nur in der Topo-App auf dem betreffenden Computer öffnen",
+          "wslProjectsMoved": "Einige WSL-Projekte nur in der Topo-App",
           "wslProjectsMovedHelp": "Die Topo-App auf dem betreffenden Computer hat einige Projekte auf einen WSL-Host verschoben, und topo serve kann sie nicht öffnen. Beende topo serve dort und öffne die Topo-App, um sie zu verwenden.",
-          "wslProjectsNeedApp": "Die WSL-Projekte dieses Servers benötigen die Topo-App",
+          "wslProjectsNeedApp": "WSL-Projekte benötigen die Topo-App",
           "wslProjectsNeedAppHelp": "Dieser Server enthält Projekte in einer WSL-Distribution. WSL-Hosts laufen nur in der Topo-App; verwende daher für diese Projekte die Topo-App auf dem betreffenden Computer als Server statt topo serve.",
           "sharedLinks_one": "Geteilt · {{count}} Link",
           "sharedLinks_other": "Geteilt · {{count}} Links"
@@ -23251,7 +23251,7 @@
         "autoPermissionUnavailable": "{{agent}} bietet „Genehmigen lassen“ auf diesem Computer oder in diesem Konto nicht an. Wähle eine andere Berechtigung und sende deine Nachricht dann erneut.",
         "conversationOpenElsewhere": "Ein anderes Codex-Fenster, ein Terminal oder ein Chat hält diese Unterhaltung geöffnet. Schließe sie dort und versuche es erneut.",
         "conversationHeldByTopoServer": "Topos eigener Codex-Server hält diese Unterhaltung noch geöffnet. Schließe deine anderen Codex-Chats, warte etwa zwei Minuten und versuche es dann erneut.",
-        "sessionBackendChanged": "Die Anmeldung bei Antigravity hat sich geändert, daher wird dieser Chat in einer neuen Unterhaltung fortgesetzt, die die früheren Nachrichten enthält.",
+        "sessionBackendChanged": "Dieser Chat wird in einer neuen Antigravity-Unterhaltung fortgesetzt.",
         "sessionRestoredWithHistory": "{{agent}} konnte die frühere Sitzung nicht wieder öffnen, daher wird dieser Chat in einer neuen Unterhaltung fortgesetzt, die die früheren Nachrichten enthält.",
         "agentSwitchUnavailable": "{{targetAgent}} ist auf dem Computer, auf dem dieser Chat läuft, nicht verfügbar. Der Chat bleibt bei {{agent}}. Installiere {{targetAgent}} dort oder wähle einen anderen Agenten.",
         "agentSwitchNoAccount": "Wechsel zu {{targetAgent}} nicht möglich: Hier fehlt die Anmeldung. Melde dich bei {{targetAgent}} an und sende diese Nachricht erneut. Dieser Chat bleibt bei {{agent}}.",
@@ -23259,7 +23259,10 @@
         "agentSwitchFailed": "Der Agent konnte nicht gewechselt werden. Dieser Chat bleibt bei {{agent}}.",
         "permissionCheckUnavailable": "{{agent}} konnte die Tool-Berechtigungen nicht prüfen. Einige Aktionen wurden nicht ausgeführt. Du kannst in diesem Chat fortfahren.",
         "sessionReplacedForMcpServers": "Die MCP-Serverkonfiguration der gespeicherten Unterhaltung ist möglicherweise veraltet, daher wird dieser Chat mit den bisherigen Nachrichten in einer neuen Unterhaltung fortgesetzt.",
-        "antigravityAuthUnreachable": "Antigravity konnte Google nicht erreichen, um deine Anmeldung zu überprüfen."
+        "antigravityAuthUnreachable": "Antigravity konnte Google nicht erreichen, um deine Anmeldung zu überprüfen.",
+        "sessionSignInChanged": "Die Anmeldeeinstellung hat sich geändert. Deshalb wird dieser Chat in einer neuen Antigravity-Unterhaltung fortgesetzt.",
+        "sessionModels": "Die verfügbaren Antigravity-Modelle passten nicht zur bisherigen Unterhaltung. Deshalb wird dieser Chat in einer neuen Unterhaltung fortgesetzt.",
+        "sessionUnreadable": "Topo konnte den gespeicherten Eintrag für diese Antigravity-Unterhaltung nicht lesen. Deshalb wird dieser Chat in einer neuen Unterhaltung fortgesetzt."
       },
       "writeNotice": {
         "notDoneReadHistory": "Der Verlauf dieses Chats konnte nicht geladen werden.",
@@ -24113,7 +24116,8 @@
         "unavailableExpired": "Der Datei-Snapshot für diese Nachricht ist nicht mehr verfügbar.",
         "filesRestoreFailedAfterRewind": "Der Chat wurde zurückgesetzt, aber die Arbeitsbereichsdateien konnten nicht wiederhergestellt werden. Dateiänderungen auf dem Datenträger wurden behalten.",
         "filesPartlyRestored": "Der Chat wurde zurückgesetzt, aber die Dateien in {{folder}} wurden möglicherweise nur teilweise wiederhergestellt. Eine Sicherung deiner vorherigen Dateien blieb in {{backupDir}} erhalten.",
-        "filesRestorePartialAfterRewind": "Der Chat wurde zurückgesetzt, aber Wiederherstellung und Rollback der Arbeitsbereichsdateien wurden nicht sauber abgeschlossen. Eine Sicherung deiner vorherigen Dateien blieb auf dem Datenträger erhalten."
+        "filesRestorePartialAfterRewind": "Der Chat wurde zurückgesetzt, aber Wiederherstellung und Rollback der Arbeitsbereichsdateien wurden nicht sauber abgeschlossen. Eine Sicherung deiner vorherigen Dateien blieb auf dem Datenträger erhalten.",
+        "filesKeptAfterRewind": "Einige Dateien wurden behalten, weil Topo nicht feststellen konnte, ob sie schon vor dieser Nachricht vorhanden waren."
       },
       "drop": {
         "messageTitle": "Ablegen, um Dateien an diese Nachricht anzuhängen",
@@ -32546,7 +32550,8 @@
         "intercom": "Unterhaltungen, Kontakte und Artikel durchsuchen",
         "discord": "Kanäle, Threads und Direktnachrichten",
         "telegram": "Gruppen, Themen und Direktnachrichten",
-        "lark": "Gruppen, Threads und Direktnachrichten"
+        "lark": "Gruppen, Threads und Direktnachrichten",
+        "teams": "Kanäle, Threads und Direktnachrichten"
       },
       "composioLine": {
         "outlook": "E-Mail, Kalender und Kontakte",
@@ -34419,7 +34424,8 @@
       "webhooksHostChat": "Für Webhooks muss {{host}} bei Topo Cloud angemeldet sein. Ich erstelle den Webhook, sobald das der Fall ist.",
       "eventsHostChat": "Für {{source}}-Ereignisse muss {{host}} bei Topo Cloud angemeldet sein. Ich speichere diese Regel, sobald das der Fall ist.",
       "webhooksNotReaching": "Topo Cloud erreicht {{name}} nicht. Deshalb lassen sich noch keine Webhooks erstellen.",
-      "discord": "Discord wird über Topo Cloud verbunden. Melde dich bei Topo an, um fortzufahren."
+      "discord": "Discord wird über Topo Cloud verbunden. Melde dich bei Topo an, um fortzufahren.",
+      "teams": "Microsoft Teams wird über Topo Cloud verbunden. Melde dich bei Topo an, um fortzufahren."
     },
     "tabs": {
       "homeDetail": "Home: der Hauptchat des Bots. Hier findest du sein Gedächtnis, seine Automatisierungen und die Anfragen anderer.",
@@ -34527,7 +34533,7 @@
       "toolNameTakenByCodexStdio": "Codex hat bereits ein Tool namens {{name}}. Benenne das Tool {{name}} dieses Bots um.",
       "toolNotUpdated": "Das Tool wurde nicht aktualisiert.",
       "toolSignInAddressIncomplete": "Füge die vollständige Adresse ein, auf der die Anmeldeseite geendet hat.",
-      "toolSignInAddressWrong": "Das ist nicht die Adresse, auf der diese Anmeldung endet. Öffne die Anmeldeseite erneut, melde dich an und füge dann die Adresse aus deinem Browser ein.",
+      "toolSignInAddressWrong": "Diese Adresse passt nicht zu dieser Anmeldung. Füge die letzte Adresse ein, die dein Browser nach der Anmeldung angezeigt hat, oder starte die Anmeldung erneut.",
       "toolSignInEnded": "Die Anmeldung war bereits beendet oder abgelaufen. Beginne mit „Anmelden“ noch einmal.",
       "toolNotFound": "Dieser Bot hat kein Tool namens {{name}}.",
       "toolNeedsNoSignIn": "{{name}} verwendet seine gespeicherten Werte und braucht keine Anmeldung.",
@@ -35511,6 +35517,51 @@
     "offlineSkills": {
       "inWsl": "Skills wurden nicht aus Offline-WSL-Projekten geladen: {{projects}}. Kopiere zum Verwenden ihre Skill-Ordner in die eigenen Skills von {{bot}} in dessen Einstellungen.",
       "onDrive": "Skills wurden nicht aus Offline-Projekten auf einem Windows-Laufwerk geladen: {{projects}}. Sieh dir jedes Projekt in der Seitenleiste an, um zu erfahren, wie du es öffnest, und starte dann einen neuen Chat."
+    },
+    "workIntro": {
+      "title": "Worker-Agenten und Aufgabenverfolgung sind jetzt optional",
+      "body": "Deine Bots können die Arbeit auch selbst erledigen und Aufgaben sowie Fragen nur im Chat behalten.",
+      "openSettings": "Einstellungen öffnen",
+      "keep": "Unverändert lassen",
+      "exampleRequest": "Login-Fehler beheben",
+      "exampleTask": "Ursache finden und beheben",
+      "exampleWorker": "Login-Problem beheben",
+      "exampleQuestion": "Node 18 entfernen?"
+    },
+    "teams": {
+      "setup": {
+        "checking": "Teams wird geprüft…",
+        "continue": "Weiter mit Microsoft",
+        "signedInAt": "angemeldet bei {{company}}",
+        "title": "Microsoft Teams verbinden",
+        "close": "Schließen",
+        "retry": "Erneut versuchen",
+        "details": "Details",
+        "waiting": "Schließe die Anmeldung bei Microsoft in deinem Browser ab…",
+        "nothingNew": "Noch nichts Neues von Teams."
+      },
+      "problem": {
+        "signInNext": "Verwende dein Geschäftskonto. Falls du das getan hast, hat dein Admin Topo vielleicht auf bestimmte Personen beschränkt: Bitte darum, hinzugefügt zu werden.",
+        "notTheMaker": "Jemand anderes hat bei {{company}} begonnen, {{name}} einzurichten.",
+        "notTheMakerUnnamed": "Jemand anderes in deiner Firma hat begonnen, {{name}} einzurichten.",
+        "notTheMakerNext": "Microsoft lässt nur diese Person weitermachen. Frag sie, oder melde dich mit dem Konto an, mit dem du begonnen hast.",
+        "anotherAccount": "Anderes Konto verwenden",
+        "signIn": "Die Anmeldung bei Microsoft wurde nicht abgeschlossen."
+      },
+      "prepare": {
+        "seen": "So sehen ihn andere in Teams.",
+        "check": "Prüfe zuerst Name und Bild. Spätere Änderungen brauchen wieder deinen Teams-Admin."
+      },
+      "unknown": "Topo kann {{name}} in Teams nicht prüfen.",
+      "errors": {
+        "off": "Microsoft Teams ist für dieses Topo-Konto nicht verfügbar.",
+        "unanswered": "Microsoft hat nicht geantwortet. Versuche es erneut.",
+        "rateLimited": "Zu viele Versuche. Warte eine Minute und versuche es dann erneut.",
+        "signedOut": "Melde dich bei Topo Cloud an, um Microsoft Teams zu verbinden.",
+        "unreachable": "Topo Cloud war nicht erreichbar. Prüfe deine Verbindung und versuche es erneut.",
+        "unknownBot": "Topo Cloud kennt diesen Assistenten nicht. Versuche es in einer Minute noch einmal.",
+        "otherHost": "Dieser Assistent gehört zu einem anderen Computer. Verbinde ihn dort."
+      }
     }
   },
   "plugins": {
