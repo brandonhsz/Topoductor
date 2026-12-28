@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { BottomDrawer } from '../../components/bottom-drawer/BottomDrawer'
 import { ListGroup, SectionHeader } from '../../components/list/ListGroup'
+import { botSearchTextMatcher } from '../../../../src/shared/bots/sidebar/bot-sidebar-search'
 import { BottomSearchBar } from '../../components/nav-bar/BottomSearchBar'
 import { SheetHeader } from '../../components/nav-bar/SheetHeader'
 import { SwitchRow } from '../../host-screen/workspace-options/workspace-option-rows'
@@ -23,30 +24,24 @@ export function homeBotsFilterCount(filter: HomeBotsFilter): number {
   ].filter(Boolean).length
 }
 
-/** The rows the search and filter leave: its name, its computer's or its folder's has the words typed. */
+/** The rows the search and filter leave: its name, its computer's or its folder's matches as on desktop. */
 export function filterHomeBotRows(
   rows: readonly HomeBotRow[],
   query: string,
   filter: HomeBotsFilter,
   folders: readonly HomeBotFolder[]
 ): readonly HomeBotRow[] {
-  const words = query.trim().toLowerCase()
-  if (words === '' && homeBotsFilterCount(filter) === 0) {
+  if (query.trim() === '' && homeBotsFilterCount(filter) === 0) {
     return rows
   }
+  const found = query.trim() === '' ? null : botSearchTextMatcher(query, new Map())
   const inFoundFolder =
-    words !== '' &&
-    new Set(
-      folders.flatMap((folder) => (folder.name.toLowerCase().includes(words) ? folder.keys : []))
-    )
+    found && new Set(folders.flatMap((folder) => (found(folder.name) ? folder.keys : [])))
   return rows.filter(
     (row) =>
       (!filter.needsYouOnly || row.needsYou > 0) &&
       (filter.showPaused || row.kind !== 'bot' || !row.bot.paused) &&
-      (!inFoundFolder ||
-        row.title.toLowerCase().includes(words) ||
-        row.hostLabel.toLowerCase().includes(words) ||
-        inFoundFolder.has(row.key))
+      (!found || found(row.title) || found(row.hostLabel) || inFoundFolder?.has(row.key) === true)
   )
 }
 

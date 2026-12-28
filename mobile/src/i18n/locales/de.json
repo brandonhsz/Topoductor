@@ -57,9 +57,7 @@
     },
     "signedOut": {
       "title": "Du bist abgemeldet",
-      "message": "Melde dich wieder an, um deine Computer zu sehen.",
-      "line": "Du wurdest von Topo abgemeldet.",
-      "signIn": "Anmelden"
+      "message": "Melde dich wieder an, um deine Computer zu sehen."
     },
     "computers": {
       "unreachable": "Topo ist nicht erreichbar",
@@ -3553,7 +3551,6 @@
     },
     "workspaceOptionControls": {
       "agentActivity": "Agentenaktivität",
-      "agentActivityLayout": "Layout der Agentenaktivität",
       "agentActivitySort": "Agentenaktivität",
       "agentActivitySortDescription": "Zuerst Agenten, die Aufmerksamkeit erfordern, dann nach letzter Aktivität.",
       "agentStatuses": "Agentenstatus",
@@ -3564,11 +3561,9 @@
       "branchName": "Branch-Name",
       "compact": "Kompakt",
       "detailed": "Detailliert",
-      "fullList": "Vollständige Liste",
       "githubIssues": "GitHub-Issues",
       "githubTicket": "GitHub-Ticket",
       "host": "Host",
-      "hover": "Bei Mauszeigerkontakt",
       "jiraIssue": "Jira-Issue",
       "jiraIssues": "Jira-Issues",
       "linearIssue": "Linear-Issue",

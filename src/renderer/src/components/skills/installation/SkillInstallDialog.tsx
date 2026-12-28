@@ -312,7 +312,7 @@ export function SkillInstallDialog({
           <>
             <SkillInstallOutcome result={result} />
             {hostBlock && ['partial', 'failed', 'cancelled'].includes(result.status) ? (
-              <SkillInstallHostBlockNotice block={hostBlock} onLeave={close} />
+              <SkillInstallHostBlockNotice block={hostBlock} busy={busy} onLeave={close} />
             ) : null}
           </>
         ) : (

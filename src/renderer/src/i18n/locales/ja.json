@@ -22644,6 +22644,7 @@
         "stepOf": "{{value0}} / {{value1}}",
         "back": "戻る",
         "skipAndSubmit": "スキップして送信",
+        "needsAnswer": "回答が必要です",
         "questionStepLabel": "{{value0}}、{{value1}} / {{value2}}",
         "attach": "ファイルを添付",
         "tooManyAttachments": "回答には最大 {{count}} 個のファイルを添付できます。",
@@ -22655,6 +22656,7 @@
         "question": "質問"
       },
       "approval": {
+        "needsApproval": "承認が必要です",
         "folderTrust": {
           "title": "このフォルダーを信頼しますか?",
           "hint": "Agent は、このフォルダー内のファイルを読み取り・編集・実行する前に確認を求めます。",
@@ -27034,7 +27036,7 @@
     },
     "hiddenProjects": {
       "hidden": "{{name}} を非表示にしました",
-      "hiddenDescription": "ターミナルと Agent は実行を続けます。一覧の下にある「非表示のプロジェクト」から再表示できます。",
+      "hiddenDescription": "ターミナルと Agent は実行を続けます。プロジェクト一覧の末尾から再表示できます。",
       "undo": "元に戻す",
       "hideFailed": "{{name}} を非表示にできませんでした。ホストの Topo を更新する必要がある可能性があります。",
       "showFailed": "{{name}} を再表示できませんでした。",
@@ -27048,8 +27050,9 @@
       "keywordHidden": "非表示",
       "keywordSidebar": "サイドバー",
       "hideFromSidebar": "サイドバーから非表示",
-      "sectionTitle": "非表示のプロジェクト ({{count}})",
-      "allHidden": "すべてのプロジェクトが非表示になっています。下の「非表示のプロジェクト」から表示してください。",
+      "sectionTitle_one": "{{count}} 件のプロジェクトを非表示中",
+      "sectionTitle_other": "{{count}} 件のプロジェクトを非表示中",
+      "allHidden": "すべてのプロジェクトが非表示になっています。下の一覧を展開してプロジェクトを再表示できます。",
       "undoGone": "{{name}} は Topo から削除されました。",
       "settingsGroup": "サイドバー",
       "showOnHostAriaLabel": "{{host}} の {{name}} をサイドバーに表示",

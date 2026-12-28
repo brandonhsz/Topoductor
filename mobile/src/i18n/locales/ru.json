@@ -3639,7 +3639,6 @@
     },
     "workspaceOptionControls": {
       "agentActivity": "Активность агентов",
-      "agentActivityLayout": "Вид активности агентов",
       "agentActivitySort": "Активность агентов",
       "agentActivitySortDescription": "Сначала агенты, требующие внимания, затем по недавней активности.",
       "agentStatuses": "Статусы агентов",
@@ -3650,11 +3649,9 @@
       "branchName": "Название ветки",
       "compact": "Компактно",
       "detailed": "Подробно",
-      "fullList": "Полный список",
       "githubIssues": "Задачи GitHub",
       "githubTicket": "Задача GitHub",
       "host": "Сервер",
-      "hover": "При наведении",
       "jiraIssue": "Задача Jira",
       "jiraIssues": "Задачи Jira",
       "linearIssue": "Задача Linear",
@@ -10976,9 +10973,7 @@
     },
     "signedOut": {
       "title": "Вы вышли из аккаунта",
-      "message": "Войдите снова, чтобы увидеть свои компьютеры.",
-      "line": "Вы вышли из Topo.",
-      "signIn": "Войти"
+      "message": "Войдите снова, чтобы увидеть свои компьютеры."
     },
     "computers": {
       "unreachable": "Не удаётся связаться с Topo",

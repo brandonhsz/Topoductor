@@ -868,7 +868,7 @@
     },
     "hiddenProjects": {
       "hidden": "{{name}} oculto",
-      "hiddenDescription": "Os terminais e agentes dele continuam em execução. Para mostrá-lo novamente, acesse Projetos ocultos abaixo da lista.",
+      "hiddenDescription": "Os terminais e agentes dele continuam em execução. Você pode exibi-lo novamente no fim da lista de projetos.",
       "undo": "Desfazer",
       "hideFailed": "Não foi possível ocultar {{name}}. O host dele pode precisar de uma atualização do Topo.",
       "showFailed": "Não foi possível mostrar {{name}} novamente.",
@@ -882,8 +882,10 @@
       "keywordHidden": "oculto",
       "keywordSidebar": "barra lateral",
       "hideFromSidebar": "Ocultar da barra lateral",
-      "sectionTitle": "Projetos ocultos ({{count}})",
-      "allHidden": "Todos os projetos estão ocultos. Mostre um em Projetos ocultos abaixo.",
+      "sectionTitle_one": "Ocultando {{count}} projeto",
+      "sectionTitle_other": "Ocultando {{count}} projetos",
+      "sectionTitle_many": "Ocultando {{count}} projetos",
+      "allHidden": "Todos os projetos estão ocultos. Expanda a lista abaixo para mostrar um projeto.",
       "undoGone": "{{name}} foi removido do Topo.",
       "settingsGroup": "Barra lateral",
       "showOnHostAriaLabel": "Mostrar {{name}} no host {{host}} na barra lateral",
@@ -24822,6 +24824,7 @@
         "stepOf": "{{value0}} de {{value1}}",
         "back": "Voltar",
         "skipAndSubmit": "Pular e enviar",
+        "needsAnswer": "Precisa da sua resposta",
         "questionStepLabel": "{{value0}}, {{value1}} de {{value2}}",
         "attach": "Anexar arquivos",
         "tooManyAttachments": "Uma resposta aceita até {{count}} arquivos.",
@@ -24848,6 +24851,16 @@
         "cancel": "Cancelar",
         "reason": "Motivo",
         "reasonSentAsMessage": "Motivo, enviado como mensagem",
+        "needsApproval": "Precisa da sua aprovação",
+        "folderTrust": {
+          "title": "Confiar nesta pasta?",
+          "hint": "O agente pede permissão antes de ler, editar e executar arquivos nesta pasta.",
+          "trust": "Confiar na pasta",
+          "exit": "Sair"
+        },
+        "startupMenu": {
+          "title": "{{value0}} está aguardando uma escolha no terminal"
+        },
         "plan": {
           "file": "Arquivo do plano",
           "reviewTitle": "Revisar plano proposto",
@@ -24888,15 +24901,6 @@
           "deniedUnnamed": "<tool>{{tool}}</tool> negado"
         },
         "needsAccess": "Precisa de acesso a",
-        "folderTrust": {
-          "title": "Confiar nesta pasta?",
-          "hint": "O agente pede permissão antes de ler, editar e executar arquivos nesta pasta.",
-          "trust": "Confiar na pasta",
-          "exit": "Sair"
-        },
-        "startupMenu": {
-          "title": "{{value0}} está aguardando uma escolha no terminal"
-        },
         "denyAndSend": "Negar e enviar",
         "sendAndKeepPlanning": "Enviar e continuar planejando",
         "declineWords": "Ou diga ao {{agent}} o que fazer em vez disso…",

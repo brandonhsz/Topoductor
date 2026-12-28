@@ -57,9 +57,7 @@
     },
     "signedOut": {
       "title": "Has cerrado sesión",
-      "message": "Vuelve a iniciar sesión para ver tus equipos.",
-      "line": "Se cerró tu sesión de Topo.",
-      "signIn": "Iniciar sesión"
+      "message": "Vuelve a iniciar sesión para ver tus equipos."
     },
     "computers": {
       "unreachable": "No se puede conectar con Topo",
@@ -3715,7 +3713,6 @@
     },
     "workspaceOptionControls": {
       "agentActivity": "Actividad de agentes",
-      "agentActivityLayout": "Diseño de actividad del agente",
       "agentActivitySort": "Actividad de agentes",
       "agentActivitySortDescription": "Agentes que necesitan atención, luego actividad más reciente.",
       "agentStatuses": "Estados de agentes",
@@ -3726,11 +3723,9 @@
       "branchName": "Nombre de rama",
       "compact": "Compacto",
       "detailed": "Detallado",
-      "fullList": "Lista completa",
       "githubIssues": "Issues de GitHub",
       "githubTicket": "Ticket de GitHub",
       "host": "Host",
-      "hover": "Al pasar el cursor",
       "jiraIssue": "Issue de Jira",
       "jiraIssues": "Issues de Jira",
       "linearIssue": "Issue de Linear",

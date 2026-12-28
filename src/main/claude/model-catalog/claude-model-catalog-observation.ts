@@ -18,7 +18,7 @@ export function readClaudeCatalogObservation(
   env: Readonly<Record<string, string>>,
   account: AgentSessionAccountKind
 ): AgentModelCatalogSuccess {
-  const listing = replies.get('topo-model-discovery')
+  const listing = replies.get('topo-model-discovery') ?? replies.get('topo-signin-discovery')
   const models = listedModels(listing)
   const settings = replies.get('topo-model-settings')
   const applied = asPlainRecord(asPlainRecord(settings)?.applied)

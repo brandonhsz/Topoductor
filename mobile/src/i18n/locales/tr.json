@@ -3467,7 +3467,6 @@
     },
     "workspaceOptionControls": {
       "agentActivity": "Ajan etkinliği",
-      "agentActivityLayout": "Ajan etkinliği düzeni",
       "agentActivitySort": "Ajan Etkinliği",
       "agentActivitySortDescription": "Önce ilgilenilmesi gereken ajanlar, ardından en son etkinlik.",
       "agentStatuses": "Ajan durumları",
@@ -3478,11 +3477,9 @@
       "branchName": "Branch adı",
       "compact": "Kompakt",
       "detailed": "Ayrıntılı",
-      "fullList": "Tam liste",
       "githubIssues": "GitHub sorunları",
       "githubTicket": "GitHub sorunu",
       "host": "Sunucu",
-      "hover": "Üzerine gelme",
       "jiraIssue": "Jira sorunu",
       "jiraIssues": "Jira sorunları",
       "linearIssue": "Linear sorunu",
@@ -10547,9 +10544,7 @@
     },
     "signedOut": {
       "title": "Oturumunuz kapalı",
-      "message": "Bilgisayarlarınızı görmek için yeniden oturum açın.",
-      "line": "Topo oturumunuz kapatıldı.",
-      "signIn": "Oturum aç"
+      "message": "Bilgisayarlarınızı görmek için yeniden oturum açın."
     },
     "computers": {
       "unreachable": "Topo’ya ulaşılamıyor",
