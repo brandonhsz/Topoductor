@@ -263,6 +263,7 @@ export const MOBILE_WEB_SESSION_SCENARIOS = [
       'bots.chatTree',
       'bots.composio.status',
       'bots.tools.list',
+      'botMirror.status',
       'folderWorkspace.list',
       'orchestration.workerDockRead',
       'worktree.lineageList'
