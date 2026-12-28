@@ -1,8 +1,11 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { describeClipboardWriteFailure } from '@/lib/clipboard/clipboard-write-failure'
+import { useAppStore } from '@/store'
+import { expandDictationSnippets } from '#shared/speech/dictation/dictation-snippets'
 import { appendDictationText } from '../../../../shared/speech/dictation/dictation-transcript-spacing'
 import { insertText, type DictationInsertionTarget } from './dictation-insertion-target'
+import { showSystemDictationNotice } from './system-wide/system-dictation-notice'
 
 export type DictationTranscriptDelivery = ((
   text: string,
@@ -14,6 +17,8 @@ export type DictationTranscriptDelivery = ((
   settled: () => Promise<boolean>
   /** What AI cleanup is holding back, or null when nothing is held. */
   held: () => string | null
+  /** Drops the held words: the user took the dictation back. */
+  discardHeld: () => void
   /** Stops holding: `text` (the cleaned words), else the held words as heard, lands once where they were going. */
   releaseHeld: (text?: string, fallback?: DictationInsertionTarget | null) => void
   /** Holds the finals that follow, as a retry of a failed session does while cleanup is on. */
@@ -29,7 +34,12 @@ export function createDictationTranscriptDelivery(hold = false): DictationTransc
   let holding = hold
   let held = ''
   let heldTarget: DictationInsertionTarget | null = null
-  const insert = (text: string, target: DictationInsertionTarget | null): void => {
+  const insert = (heard: string, target: DictationInsertionTarget | null): void => {
+    // After AI cleanup, which would reword them.
+    const text = expandDictationSnippets(
+      heard,
+      useAppStore.getState().settings?.voice?.dictationSnippets
+    )
     queue = queue.then(async () => {
       const landed = target ? await insertText(text, target, lastLanded).catch(() => false) : false
       if (landed) {
@@ -38,12 +48,13 @@ export function createDictationTranscriptDelivery(hold = false): DictationTransc
         return
       }
       missed = appendDictationText(missed, text)
-      await copyMissedDictation(missed, target !== null)
+      await copyMissedDictation(missed, target)
     })
   }
   const deliver = (text: string, target: DictationInsertionTarget | null): void => {
     // A shortcut can start before the editor gets focus. Keep those words together until finish.
-    if (!holding && target && !held) {
+    // Another app gets the whole dictation at once: the user isn't watching it, and each paste borrows the clipboard.
+    if (!holding && target && !held && target.kind !== 'system') {
       insert(text, target)
       return
     }
@@ -56,6 +67,9 @@ export function createDictationTranscriptDelivery(hold = false): DictationTransc
     held: () => (holding && held ? held : null),
     hold: (): void => {
       holding = true
+      held = ''
+    },
+    discardHeld: (): void => {
       held = ''
     },
     releaseHeld: (text = held, fallback: DictationInsertionTarget | null = null): void => {
@@ -71,7 +85,10 @@ export function createDictationTranscriptDelivery(hold = false): DictationTransc
   })
 }
 
-async function copyMissedDictation(text: string, hadTarget: boolean): Promise<void> {
+async function copyMissedDictation(
+  text: string,
+  target: DictationInsertionTarget | null
+): Promise<void> {
   // One toast per session's missed text, updated as more arrives.
   const id = 'dictation-missed-text'
   try {
@@ -86,8 +103,17 @@ async function copyMissedDictation(text: string, hadTarget: boolean): Promise<vo
     )
     return
   }
+  if (target?.kind === 'system') {
+    showSystemDictationNotice(
+      translate(
+        'components.dictation.systemWide.copied',
+        'Copied to the clipboard. Paste it where you want it.'
+      )
+    )
+    return
+  }
   toast.message(
-    hadTarget
+    target
       ? translate(
           'auto.components.dictation.dictation-transcript-delivery.copiedAfterFailedInsert',
           "Dictation couldn't be inserted, so it was copied to the clipboard."

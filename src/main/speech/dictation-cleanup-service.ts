@@ -6,19 +6,23 @@ import {
   DICTATION_CLEANUP_TIMEOUT_MS,
   isDictationCleanupOn,
   type DictationCleanupResult
-} from '../../shared/speech/dictation/dictation-cleanup'
-import type { DictationTerm } from '../../shared/speech/dictation/dictation-dictionary'
-import type { UiLanguage } from '../../shared/i18n/ui-language'
-import type { VoiceSettings } from '../../shared/speech/speech-types'
-import { getCommitMessageModel } from '../../shared/source-control/ai/generation/commit-message-agent-spec'
+} from '#shared/speech/dictation/dictation-cleanup'
+import {
+  dictationTermsFor,
+  type DictationTerm
+} from '#shared/speech/dictation/dictation-dictionary'
+import { isDictationTone, type DictationTone } from '#shared/speech/dictation/dictation-tone'
+import type { UiLanguage } from '#shared/i18n/ui-language'
+import type { DictationContext, VoiceSettings } from '#shared/speech/speech-types'
+import { getCommitMessageModel } from '#shared/source-control/ai/generation/commit-message-agent-spec'
 import {
   prepareLocalCommitMessageAgentEnv,
   type CommitMessageAgentEnvironmentResolvers
 } from '../text-generation/execution/commit-message-agent-environment'
 import { resolveCommitMessageSettings as resolveTextGenerationParams } from '../text-generation/commit-message-text-generation'
 import { generateDictationCleanup } from '../text-generation/requests/dictation-cleanup-generation-request'
-import { textGenerationFailureCodeFields } from '../../shared/text-generation/text-generation-failure-copy'
-import { errorMessage } from '../../shared/errors/error-message'
+import { textGenerationFailureCodeFields } from '#shared/text-generation/text-generation-failure-copy'
+import { errorMessage } from '#shared/errors/error-message'
 import { isCloudVoiceBlockedByTeam } from './voice-team-policy'
 import { cancelLocalGeneration } from '../text-generation/execution/source-control-generation-lanes'
 import { dictationConverterFor } from './dictation-traditional-chinese'
@@ -41,10 +45,34 @@ export function cancelDictationCleanup(requestId: string): void {
 // One folder for every run, so the agent reads no project and keeps one history bucket, not one per dictation.
 const cleanupFolder = (): string => join(tmpdir(), 'topo-dictation-cleanup')
 
+type DictationCleanupInput = {
+  text: string
+  terms: readonly DictationTerm[]
+  tone?: DictationTone
+  requestId?: string
+  /** The model the text was dictated with, when it isn't the stored one. */
+  modelId?: string
+}
+
+export function dictationCleanupInput(
+  args: { text: string; context?: DictationContext; requestId: string },
+  voice: VoiceSettings | undefined
+): DictationCleanupInput {
+  const { context } = args
+  return {
+    text: args.text,
+    terms: dictationTermsFor(voice, {
+      dictationTerms: context?.repoTerms,
+      displayName: context?.repoName
+    }),
+    tone: isDictationTone(context?.tone) ? context.tone : undefined,
+    requestId: typeof args.requestId === 'string' ? args.requestId : undefined
+  }
+}
+
 /** Runs the user's agent on dictated text, on this computer, in an empty folder of its own. */
 export async function cleanUpDictatedText(
-  /** `modelId`: the model the text was dictated with, when it isn't the stored one. */
-  input: { text: string; terms: readonly DictationTerm[]; requestId?: string; modelId?: string },
+  input: DictationCleanupInput,
   deps: DictationCleanupDeps
 ): Promise<DictationCleanupResult> {
   const settings = deps.getSettings()
@@ -90,6 +118,7 @@ export async function cleanUpDictatedText(
       text: input.text,
       voice: settings.voice,
       terms: input.terms,
+      tone: input.tone,
       params,
       target: { kind: 'local', cwd, laneId, ...(prepared.env ? { env: prepared.env } : {}) },
       shouldExecute: () => !isCloudVoiceBlockedByTeam()

@@ -17,6 +17,7 @@ import {
   installDevParentWatchdog,
   patchPackagedProcessPath
 } from './configure-process'
+import { enableWaylandGlobalShortcuts } from './linux-display/wayland-global-shortcuts'
 import * as serveUpdateHandoff from '../updater/serve-update-handoff'
 import {
   installUncaughtExceptionQuitGuard,
@@ -320,6 +321,7 @@ function initializeMainProcessPreflight(options: MainProcessPreflightOptions): b
   configureDisabledChromiumFeatures()
   configureElectronNetworkCompatibility()
   configureLinuxDevShmUsage()
+  enableWaylandGlobalShortcuts()
   maybeApplyGpuFallbackForThisLaunch()
   if (!state.gpuFallbackActiveThisLaunch) {
     enableMainProcessGpuFeatures()

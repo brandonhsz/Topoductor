@@ -43,6 +43,7 @@ import { installedBundleRestart, isQuittingOrUpdating } from './quit/installed-b
 import { createElectronRuntimeDesktopHostPorts } from '../host/electron-runtime-host-ports'
 import type { Store } from '../persistence/loading-store/store'
 import type { RuntimeDesktopWindowStatus } from '../../shared/remote-runtime/session-graph/runtime-session-contracts'
+import { installSystemDictation } from '../ipc/system-dictation/install-system-dictation'
 import { windowHearsPty } from '../runtime/client/events/window-relay-guard'
 import { getWslHostService } from '../wsl/host-lifecycle/wsl-host-service-instance'
 
@@ -97,6 +98,9 @@ function startProcessCrashObservers(): void {
 }
 
 function startThemeAndSpeech(store: Store, fallbackMs: number): void {
+  if (state.nativeSettings && !state.isServeMode) {
+    installSystemDictation(state.nativeSettings, () => state.core.keybindings?.getOverrides())
+  }
   // Load the dictation model after first paint only when voice dictation is enabled.
   runAfterFirstWindowShown(() => {
     let warmupStarted = false
