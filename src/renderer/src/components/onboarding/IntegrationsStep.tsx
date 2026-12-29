@@ -3,6 +3,7 @@ import { Check, Copy, Download, ExternalLink, Github, Terminal } from 'lucide-re
 import { toast } from 'sonner'
 import { LinearIcon } from '@/components/icons/LinearIcon'
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import { LinearApiKeyDialog } from '@/components/integrations/task-trackers/linear-api-key-dialog'
 import type { useAppStore } from '@/store/index'
 import { useAppStoreKey } from '@/store/use-app-store-keys'
@@ -241,7 +242,7 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
           />
         </div>
       ) : null}
-      {state === 'not-authenticated' && githubTerminalOpen ? (
+      <Collapse open={state === 'not-authenticated' && githubTerminalOpen}>
         <div className={cn(compact ? 'px-4 pb-4' : 'px-5 pb-5')}>
           <OnboardingInlineCommandTerminal
             command="gh auth login"
@@ -256,7 +257,7 @@ export function GitHubRow(props: { compact?: boolean } = {}): React.JSX.Element 
             )}
           />
         </div>
-      ) : null}
+      </Collapse>
     </div>
   )
 }

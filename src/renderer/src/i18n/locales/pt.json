@@ -28739,8 +28739,6 @@
       "title": "Combinar o Claude Code com o seu tema do Topo?",
       "description": "O Claude Code neste computador passaria a usar as cores do seu terminal e a acompanhar as mudanças de tema, inclusive fora do Topo. Você pode alterar isso nas Configurações.",
       "accept": "Combinar tema",
-      "accepted": "A sincronização de tema do Claude Code está ativada",
-      "acceptedDescription": "As novas sessões do Claude Code neste computador usam seu tema do Topo.",
       "decline": "Não, obrigado",
       "failed": "Não foi possível ativar a sincronização de tema do Claude Code",
       "failedDescription": "Ative-a nas Configurações."
@@ -29198,7 +29196,6 @@
       "notSignedIn": "{{agent}} ficou sem uso disponível. Suas outras contas precisam fazer login novamente antes que o Topo possa alternar.",
       "couldNotCheck": "Não foi possível verificar as outras contas de {{agent}}, então este chat permanece nesta conta.",
       "historyCannotMove": "{{agent}} ficou sem uso disponível, mas este chat não pode continuar em outra conta. Inicie um novo chat para usar outra conta.",
-      "onwardMoved": "{{from}} está desconectado. Alternado para {{to}}.",
       "onwardStopped": "{{from}} está desconectado e nenhuma outra conta de {{agent}} está pronta. Entre em {{from}} para continuar.",
       "staysOnProfile": "Este chat permanece em {{from}}. Novos chats usam {{to}}."
     },
@@ -30287,7 +30284,9 @@
       "pageSearch": "Buscar nesta página",
       "botItemBack": "Voltar aos itens",
       "editorNavigateBack": "Navegar para trás",
-      "editorNavigateForward": "Navegar para frente"
+      "editorNavigateForward": "Navegar para frente",
+      "chatIncreaseEffort": "Aumentar o esforço de raciocínio",
+      "chatDecreaseEffort": "Diminuir o esforço de raciocínio"
     },
     "group": {
       "global": "Global",

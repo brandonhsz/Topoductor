@@ -254,7 +254,7 @@ export async function activateBackendRuntime(
   // Restore prior desktop-pushed account selection before automations or CLI launches.
   const { restoreTopodHostAccountLaunchEnv } =
     await import('../topod/account-launch/topod-host-account-launch-env-store')
-  restoreTopodHostAccountLaunchEnv(runtime, runtimeUserDataPath)
+  restoreTopodHostAccountLaunchEnv(runtime.parts.host.accounts, runtimeUserDataPath)
   featureReadiness.open('accounts')
   sessionSearch = await startTopodHostSearchAndModels(profileStore, runtimeUserDataPath)
   featureReadiness.open('sessionSearch')

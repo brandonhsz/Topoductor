@@ -25,6 +25,20 @@ export const TOPOD_WORKTREE_COW_CLONE_SLOT_FILE = 'worktree-cow-clone/topo-workt
 export const topodTargetShipsWorktreeCowClone = (target: string): boolean =>
   target.startsWith('linux-') && target.endsWith('-glibc')
 
+/** native/process-query-macos: without it a Mac server falls back to rationed ps reads, and chat starts can fail. */
+export const TOPOD_PROCESS_QUERY_FILENAME = 'bin/topo-process-query'
+/** Read before each start of the helper, so altered bytes never run. */
+export const TOPOD_PROCESS_QUERY_SHA256_FILENAME = `${TOPOD_PROCESS_QUERY_FILENAME}.sha256`
+export const TOPOD_PROCESS_QUERY_SLOT_FILE = 'process-query/topo-process-query'
+export const topodTargetShipsProcessQuery = (target: string): boolean =>
+  target.startsWith('darwin-')
+
+/** The version hash covers the process reader by its checksum file: a lost or altered one must not stop the server. */
+export const topodIdentityFilenames = (filenames: readonly string[]): string[] =>
+  filenames.includes(TOPOD_PROCESS_QUERY_SHA256_FILENAME)
+    ? filenames.filter((filename) => filename !== TOPOD_PROCESS_QUERY_FILENAME)
+    : [...filenames]
+
 /** Files every install path must mark executable; SFTP and plain copies drop the mode. */
 export const isTopodExecutableArtifact = (filename: string): boolean =>
   /(?:^|\/)(?:topod|rg|spawn-helper|topo-provider-exec|topo-process-query|journal-file-lock|topo-terminal-host|topo-sidecar|topo-worktree-cow-clone)$/.test(
@@ -367,7 +381,10 @@ export function topodArtifactFilenames(
     : [
         TOPOD_PROVIDER_EXEC_FILENAME,
         ...(topodTargetShipsTerminalHost(target) ? [TOPOD_TERMINAL_HOST_FILENAME] : []),
-        ...(topodTargetShipsWorktreeCowClone(target) ? [TOPOD_WORKTREE_COW_CLONE_FILENAME] : [])
+        ...(topodTargetShipsWorktreeCowClone(target) ? [TOPOD_WORKTREE_COW_CLONE_FILENAME] : []),
+        ...(topodTargetShipsProcessQuery(target)
+          ? [TOPOD_PROCESS_QUERY_FILENAME, TOPOD_PROCESS_QUERY_SHA256_FILENAME]
+          : [])
       ]
   return [
     ...TOPOD_ARTIFACTS.filter((artifact) => !artifact.optional).map((a) => a.filename),

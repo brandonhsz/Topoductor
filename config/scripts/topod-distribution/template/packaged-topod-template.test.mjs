@@ -12,6 +12,8 @@ import {
   TOPOD_CLI_PACKAGE_FILENAME,
   TOPOD_MOBILE_WEB_MANIFEST,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
+  TOPOD_PROCESS_QUERY_FILENAME,
+  TOPOD_PROCESS_QUERY_SHA256_FILENAME,
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR,
@@ -127,6 +129,8 @@ function createHardLinkedTemplateFixture({ standalone = false } = {}) {
         content = Buffer.from(`${target}\n`)
       } else if (filename === TOPOD_NODE_RUNTIME_MARKER_FILENAME) {
         content = Buffer.from(`${pinnedNodeRuntimeAsset(target).executableSha256}\n`)
+      } else if (filename === TOPOD_PROCESS_QUERY_SHA256_FILENAME) {
+        content = Buffer.from(`${files[TOPOD_PROCESS_QUERY_FILENAME]}\n`)
       } else if (isTopodNativeBinaryArtifact(filename)) {
         content = minimalNativeBinary(target)
       } else {

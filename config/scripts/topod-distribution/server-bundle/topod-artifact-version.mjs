@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import {
   TOPOD_MOBILE_WEB_MANIFEST,
   TOPOD_VERSION,
-  topodArtifactFilenames
+  topodArtifactFilenames,
+  topodIdentityFilenames
 } from '../../../../src/shared/remote-runtime/topod-distribution/topod-artifacts.ts'
 import { topodStandaloneArtifactFilenames } from '../../../../src/shared/remote-runtime/topod-distribution/topod-standalone-artifacts.ts'
 import { readTopodMobileWebAssetFilenames } from './topod-mobile-web-bundle.mjs'
@@ -23,6 +24,7 @@ export function computeTopodFullVersion(
           : null
       )
     : topodArtifactFilenames(target, readTopodMobileWebAssetFilenames(artifactDir))
+  const identity = new Set(topodIdentityFilenames(filenames))
   for (const filename of filenames) {
     const artifactPath = join(artifactDir, filename)
     if (!existsSync(artifactPath)) {
@@ -34,7 +36,9 @@ export function computeTopodFullVersion(
           `but never emitted it. Add the build step, or drop it from ${manifestFile}.`
       )
     }
-    hash.update(readFileSync(artifactPath))
+    if (identity.has(filename)) {
+      hash.update(readFileSync(artifactPath))
+    }
   }
   if (agentBrowserFilename && existsSync(join(artifactDir, agentBrowserFilename))) {
     hash.update(readFileSync(join(artifactDir, agentBrowserFilename)))

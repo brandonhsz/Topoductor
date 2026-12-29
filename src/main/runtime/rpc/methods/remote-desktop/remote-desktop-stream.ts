@@ -104,9 +104,9 @@ export function createRemoteDesktopStreamMethods(
             end(error ?? { type: 'closed' })
             resolve()
           }
-          const onAbort = (): void => runtime.cleanupSubscription(subscriptionId)
+          const onAbort = (): void => runtime.parts.events.subscriptions.cleanup(subscriptionId)
           sessions.set(subscriptionId, { socket, connectionId, lease })
-          runtime.registerSubscriptionCleanup(subscriptionId, () => finish(), connectionId)
+          runtime.parts.events.subscriptions.register(subscriptionId, () => finish(), connectionId)
           signal?.addEventListener('abort', onAbort, { once: true })
           socket.setNoDelay(true)
           if (lease?.auth.kind === 'token') {
@@ -124,7 +124,7 @@ export function createRemoteDesktopStreamMethods(
               type: 'closed',
               error: { code: 'session_lost', message: 'The remote desktop connection closed.' }
             })
-            runtime.cleanupSubscription(subscriptionId)
+            runtime.parts.events.subscriptions.cleanup(subscriptionId)
           })
           send({
             type: 'ready',
@@ -191,7 +191,10 @@ export function createRemoteDesktopStreamMethods(
       callers: { phone: 'execution-host', teammate: 'refused' },
       params: RemoteDesktopCloseParams,
       handler: async (params, { runtime, connectionId }) => ({
-        closed: runtime.cleanupSubscriptionIfOwnedByConnection(params.subscriptionId, connectionId)
+        closed: runtime.parts.events.subscriptions.cleanupIfOwnedByConnection(
+          params.subscriptionId,
+          connectionId
+        )
       })
     })
   ] as const

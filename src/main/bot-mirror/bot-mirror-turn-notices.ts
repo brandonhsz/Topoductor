@@ -20,7 +20,7 @@ export type BotTurnNoticeContext = {
 }
 
 function notify(runtime: TopoRuntimeService, bot: Bot, id: string, title: string, body: string) {
-  runtime.dispatchOwnerNotice(
+  runtime.parts.events.mobileNotifications.dispatchOwnerNotice(
     {
       id: `bot-mirror:${bot.id}:${id}`,
       title,

@@ -8,6 +8,7 @@ import {
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_VERSION,
   topodArtifactFilenames,
+  topodIdentityFilenames,
   topodMobileWebAssetFilenames
 } from '../../../shared/remote-runtime/topod-distribution/topod-artifacts'
 import { topodStandaloneArtifactFilenames } from '../../../shared/remote-runtime/topod-distribution/topod-standalone-artifacts'
@@ -95,5 +96,5 @@ export async function listTopodArtifactFilenames(directory: string): Promise<str
   if (await pathExists(browser)) {
     filenames.push(browser)
   }
-  return filenames
+  return topodIdentityFilenames(filenames)
 }

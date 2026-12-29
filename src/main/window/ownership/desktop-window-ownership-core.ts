@@ -12,7 +12,7 @@ import type {
 import {
   settleHeldPtyInput,
   type MainHeldPtyInputSegment
-} from '../../ipc/pty/delivery/pty-window-holder-bridge'
+} from '../../runtime/terminal/pty/pty-window-holder-bridge'
 import type { TopoRuntimeService } from '../../runtime/topo-runtime'
 import type { SecondaryAppWindowKind } from '../window-list/window-list-types'
 import { waitUntilDesktopWindowReady } from './desktop-window-readiness'

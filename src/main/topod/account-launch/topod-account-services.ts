@@ -2,7 +2,7 @@ import type { AgentUsageLimitsPart } from '../../runtime/agent-session/agent-usa
 import { launchAccountFencedError } from '../../native-chat/agent-session-wire/providers/structured-agent-session-adapter-errors'
 import type { RuntimeConstructionDependencies } from '../../runtime/construction/runtime-construction-dependencies'
 import type { Store } from '../../persistence/loading-store/store'
-import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeAccountController } from '../../runtime/agent-session/environment/runtime-account-controller'
 import type {
   GetSelectedCodexHomePath,
   PrepareClaudeAuth,
@@ -45,12 +45,14 @@ type TopodAccountServices = {
     ) => Promise<AiVaultPrepareSessionResumeResult>
   }
   listCodexSessionHomes: () => string[]
-  attachToRuntime: (
-    runtime: Pick<
-      TopoRuntimeService,
-      'setAccountServices' | 'setCommitMessageAgentEnvironmentResolvers'
-    > & { parts: { usageLimits: Pick<AgentUsageLimitsPart, 'getAutomaticSwitchRuntime'> } }
-  ) => void
+  attachToRuntime: (runtime: {
+    parts: {
+      host: {
+        accounts: Pick<RuntimeAccountController, 'setServices' | 'setCommitMessageAgentEnvironment'>
+      }
+      usageLimits: Pick<AgentUsageLimitsPart, 'getAutomaticSwitchRuntime'>
+    }
+  }) => void
 }
 
 /** WSL accounts remain desktop-owned, including pushed CODEX_HOME and structured launch selection. */
@@ -150,12 +152,12 @@ export function createTopodAccountServices(args: {
     listCodexSessionHomes: () => codexRuntimeHome.getHostCodexHomePathsForSessionDiscovery(),
     attachToRuntime: (runtime) => {
       usageLimits = runtime.parts.usageLimits
-      runtime.setAccountServices({
+      runtime.parts.host.accounts.setServices({
         claudeAccounts: services.claudeAccounts,
         codexAccounts: services.codexAccounts,
         rateLimits: services.rateLimits
       })
-      runtime.setCommitMessageAgentEnvironmentResolvers({
+      runtime.parts.host.accounts.setCommitMessageAgentEnvironment({
         prepareForCodexLaunch: prepareCodexHome,
         prepareForClaudeLaunch: prepareClaudeAuth,
         resolveBaseEnvironment: () => resolveHostAgentBaseEnvironment(store.getSettings())

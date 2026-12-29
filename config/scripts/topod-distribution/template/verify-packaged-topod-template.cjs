@@ -4,6 +4,8 @@ const { basename, join, relative, sep } = require('node:path')
 const {
   TOPOD_MOBILE_WEB_MANIFEST,
   TOPOD_NODE_RUNTIME_MARKER_FILENAME,
+  TOPOD_PROCESS_QUERY_FILENAME,
+  TOPOD_PROCESS_QUERY_SHA256_FILENAME,
   TOPOD_SERVER_TARGET_FILENAME,
   TOPOD_TEMPLATE_MANIFEST_FILENAME,
   TOPOD_TEMPLATE_TARGETS_DIR,
@@ -253,6 +255,14 @@ function verifyTarget(resourcesDir, templateDir, target, value, schemaVersion, s
       join(targetDir, TOPOD_NODE_RUNTIME_MARKER_FILENAME),
       pinnedNodeRuntimeAsset(target).executableSha256,
       `${target} runtime reference`
+    )
+  }
+
+  if (Object.hasOwn(files, TOPOD_PROCESS_QUERY_SHA256_FILENAME)) {
+    requireContent(
+      join(targetDir, ...TOPOD_PROCESS_QUERY_SHA256_FILENAME.split('/')),
+      files[TOPOD_PROCESS_QUERY_FILENAME],
+      `${target} ${TOPOD_PROCESS_QUERY_SHA256_FILENAME}`
     )
   }
 

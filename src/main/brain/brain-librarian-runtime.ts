@@ -27,9 +27,15 @@ import { generateBrainLibrarianDraft } from '../text-generation/requests/brain-l
 const LIBRARIAN_FOLDER = 'topo-brain-librarian'
 
 export type BrainLibrarianRuntime = {
-  parts: { bots: { brain(): BrainRemote } }
+  parts: {
+    bots: { brain(): BrainRemote }
+    host: {
+      accounts: {
+        getCommitMessageAgentEnvironment(): CommitMessageAgentEnvironmentResolvers | undefined
+      }
+    }
+  }
   listAiVaultSessions(args?: AiVaultListArgs): Promise<{ sessions: AiVaultSession[] }>
-  getCommitMessageAgentEnvironmentResolvers(): CommitMessageAgentEnvironmentResolvers | undefined
 }
 
 export type BrainLibrarianOutcome =
@@ -75,7 +81,7 @@ export async function runBrainLibrarian(
     { worktreeId: 'brain-librarian', cwd },
     resolved.params.agentId,
     {
-      getAgentEnvResolvers: () => runtime.getCommitMessageAgentEnvironmentResolvers(),
+      getAgentEnvResolvers: () => runtime.parts.host.accounts.getCommitMessageAgentEnvironment(),
       getGenerationRuntime: () => ({ kind: 'host' })
     }
   )

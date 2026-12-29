@@ -28192,8 +28192,6 @@
       "title": "Claude Code teması Topo temanızla eşitlensin mi?",
       "description": "Bu bilgisayardaki Claude Code, Topo dışında da terminal renklerinizi kullanır ve tema değişikliklerini izler. Bu seçimi Ayarlar’dan değiştirebilirsiniz.",
       "accept": "Temayla eşleştir",
-      "accepted": "Claude Code tema eşitlemesi açık",
-      "acceptedDescription": "Bu bilgisayarda açılan yeni Claude Code oturumları Topo temanızı kullanır.",
       "decline": "Hayır, teşekkürler",
       "failed": "Claude Code tema eşitlemesi açılamadı",
       "failedDescription": "Bu özelliği Ayarlar’dan açın."
@@ -28637,7 +28635,6 @@
       "notSignedIn": "{{agent}} kullanım hakkı doldu. Topo'nın geçiş yapabilmesi için diğer hesaplarınızda yeniden oturum açmanız gerekiyor.",
       "couldNotCheck": "Diğer {{agent}} hesapları kontrol edilemediği için bu sohbet mevcut hesapta kalıyor.",
       "historyCannotMove": "{{agent}} kullanım hakkı doldu ancak bu sohbet başka bir hesapta devam edemez. Başka bir hesap kullanmak için yeni bir sohbet başlatın.",
-      "onwardMoved": "{{from}} oturumu kapalı. {{to}} hesabına geçildi.",
       "onwardStopped": "{{from}} oturumu kapalı ve kullanıma hazır başka bir {{agent}} hesabı yok. Devam etmek için {{from}} hesabında oturum açın.",
       "staysOnProfile": "Bu sohbet {{from}} profilinde kalır. Yeni sohbetler {{to}} kullanır.",
       "allCoolingDownModel": "Kayıtlı tüm {{agent}} hesaplarının {{model}} kullanım hakkı doldu. Bu sohbet, hesaplardan biri sıfırlandığında devam edecek.",
@@ -29793,7 +29790,9 @@
       "botItemBack": "Öğelere dön",
       "pageSearch": "Bu sayfada ara",
       "editorNavigateBack": "Geri git",
-      "editorNavigateForward": "İleri git"
+      "editorNavigateForward": "İleri git",
+      "chatIncreaseEffort": "Akıl yürütme düzeyini artır",
+      "chatDecreaseEffort": "Akıl yürütme düzeyini azalt"
     },
     "group": {
       "global": "Genel",

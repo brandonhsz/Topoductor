@@ -29,7 +29,7 @@ export const LINKED_THREAD_METHODS = [
       const subscriptionId = `linkedThread:${ctx.connectionId ?? 'local'}:${ctx.requestId ?? randomUUID()}`
       const end = (): void => ended.abort()
       ctx.signal?.addEventListener('abort', end, { once: true })
-      ctx.runtime.registerSubscriptionCleanup(subscriptionId, end, ctx.connectionId)
+      ctx.runtime.parts.events.subscriptions.register(subscriptionId, end, ctx.connectionId)
       try {
         await relayLinkedThreadStream({
           origin,
@@ -41,7 +41,7 @@ export const LINKED_THREAD_METHODS = [
         })
       } finally {
         ctx.signal?.removeEventListener('abort', end)
-        ctx.runtime.cleanupSubscription(subscriptionId)
+        ctx.runtime.parts.events.subscriptions.cleanup(subscriptionId)
       }
     }
   }),

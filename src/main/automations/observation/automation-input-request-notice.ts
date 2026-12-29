@@ -1,6 +1,6 @@
 import type { AutomationRun } from '../../../shared/automations/history/automation-run'
 import { chatPaneKey } from '../../../shared/agent-session/view/structured-agent-session-projection'
-import type { MobileNotificationDispatchEvent } from '../../runtime/push/notifications/runtime-mobile-notification-controller'
+import type { MobileNotificationDispatchEvent } from '#shared/notifications/mobile-notification-events'
 import {
   getRuntimeDesktopSurface,
   type RuntimeDesktopSurface
@@ -15,11 +15,15 @@ export type AutomationInputRequestNoticeDeps = {
 }
 
 export function runtimeInputNoticeDeps(runtime: {
-  dispatchMobileNotification: (event: MobileNotificationDispatchEvent) => void
+  parts: {
+    events: {
+      mobileNotifications: { dispatch: (event: MobileNotificationDispatchEvent) => void }
+    }
+  }
 }): AutomationInputRequestNoticeDeps {
   return {
     surface: getRuntimeDesktopSurface(),
-    dispatchMobileNotification: (event) => runtime.dispatchMobileNotification(event),
+    dispatchMobileNotification: (event) => runtime.parts.events.mobileNotifications.dispatch(event),
     now: Date.now
   }
 }

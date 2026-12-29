@@ -4181,7 +4181,8 @@
         "creatingWorktree": "Création du worktree…",
         "fetchingBaseBranch": "Récupération de la branche de base…",
         "checkingVmEnvironment": "Vérification de l'environnement de la VM…",
-        "vmChecksFailed": "Échec des vérifications de l'environnement"
+        "vmChecksFailed": "Échec des vérifications de l'environnement",
+        "creatingNewWorkspace": "Création d’un nouvel espace de travail"
       },
       "duplicatePairedServers": {
         "ambiguousSameServer": "{{value0}} et {{value1}} sont le même serveur associé deux fois. Supprimez-en un dans Paramètres > Serveurs Topo distants."
@@ -25280,7 +25281,10 @@
         "updateHostToSwitchAgents": "Le changement d’agent nécessite une version plus récente sur {{host}}",
         "hostOff": "Le changement d’agent n’est pas encore possible sur {{host}}",
         "serverOff": "Le changement d’agent n’est pas encore possible sur ce serveur",
-        "hostUnreachable": "Impossible de joindre {{host}}, le changement d’agent est donc indisponible pour le moment"
+        "hostUnreachable": "Impossible de joindre {{host}}, le changement d’agent est donc indisponible pour le moment",
+        "clearUnconfirmed": "Topo n’a pas pu confirmer que le changement d’agent en attente avait été effacé. Vérifiez le chat.",
+        "clearFailed": "Le changement d’agent en attente n’a pas été effacé.",
+        "saveFailed": "Impossible d’enregistrer le changement d’agent. Réessayez."
       },
       "attachment": {
         "preview": "Prévisualiser la pièce jointe"
@@ -28942,7 +28946,6 @@
       "notSignedIn": "{{agent}} n’a plus de quota. Vos autres comptes doivent être reconnectés avant qu’Topo puisse basculer.",
       "couldNotCheck": "Impossible de vérifier les autres comptes {{agent}} ; ce chat reste donc sur celui-ci.",
       "historyCannotMove": "{{agent}} n’a plus de quota, mais ce chat ne peut pas continuer sur un autre compte. Démarrez un nouveau chat pour en utiliser un.",
-      "onwardMoved": "{{from}} est déconnecté. Basculé sur {{to}}.",
       "onwardStopped": "{{from}} est déconnecté et aucun autre compte {{agent}} n’est prêt. Connectez-vous à {{from}} pour continuer.",
       "staysOnProfile": "Ce chat reste sur {{from}}. Les nouveaux chats utilisent {{to}}."
     },
@@ -29190,8 +29193,6 @@
       "title": "Accorder Claude Code à votre thème Topo ?",
       "description": "Claude Code sur cet ordinateur utiliserait les couleurs de votre terminal et suivrait les changements de thème, y compris en dehors d'Topo. Vous pouvez modifier ce choix dans les Paramètres.",
       "accept": "Accorder le thème",
-      "accepted": "La synchronisation du thème Claude Code est activée",
-      "acceptedDescription": "Les nouvelles sessions Claude Code sur cet ordinateur utilisent votre thème Topo.",
       "decline": "Non merci",
       "failed": "Impossible d'activer la synchronisation du thème Claude Code",
       "failedDescription": "Activez-la dans les Paramètres."
@@ -30294,7 +30295,9 @@
       "botItemNext": "Élément suivant",
       "pageSearch": "Rechercher dans cette page",
       "editorNavigateBack": "Naviguer en arrière",
-      "editorNavigateForward": "Naviguer en avant"
+      "editorNavigateForward": "Naviguer en avant",
+      "chatIncreaseEffort": "Augmenter l’effort de raisonnement",
+      "chatDecreaseEffort": "Réduire l’effort de raisonnement"
     },
     "group": {
       "global": "Global",

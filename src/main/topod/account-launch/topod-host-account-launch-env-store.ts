@@ -6,7 +6,7 @@ import {
   HostAccountLaunchEnvParams,
   type HostAccountLaunchEnv
 } from '#shared/agent-launch/startup/host-account-launch-env'
-import type { TopoRuntimeService } from '../../runtime/topo-runtime'
+import type { RuntimeAccountController } from '../../runtime/agent-session/environment/runtime-account-controller'
 import { isWslHostTopodProcess } from '../../wsl/filesystem/wsl-guest-windows-drive-path'
 import { createWslHostClaudeProfileRefresh } from './topod-wsl-host-claude-profile-refresh'
 
@@ -43,13 +43,13 @@ export function writeTopodHostAccountLaunchEnv(
 }
 
 export function restoreTopodHostAccountLaunchEnv(
-  runtime: Pick<TopoRuntimeService, 'restoreHostAccountLaunchEnv'>,
+  accounts: Pick<RuntimeAccountController, 'restoreHostLaunchEnv'>,
   userDataPath: string,
   isWslHost: () => boolean = isWslHostTopodProcess
 ): void {
   // Why only a WSL host: only there does a desktop push accounts into account folders in this distro.
   const wslHost = isWslHost()
-  runtime.restoreHostAccountLaunchEnv(
+  accounts.restoreHostLaunchEnv(
     readTopodHostAccountLaunchEnv(userDataPath),
     (launchEnv) => writeTopodHostAccountLaunchEnv(userDataPath, launchEnv),
     wslHost

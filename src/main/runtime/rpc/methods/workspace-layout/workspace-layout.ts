@@ -82,7 +82,7 @@ export const WORKSPACE_LAYOUT_METHODS = [
         await new Promise<void>((resolve) => {
           const subscriptionId = `layout-remote-${++layoutSubscriptionSeq}`
           const cleanupKey = layoutCleanupKey(connectionId, subscriptionId)
-          const release = (): void => runtime.cleanupSubscription(cleanupKey)
+          const release = (): void => runtime.parts.events.subscriptions.cleanup(cleanupKey)
           let ended = false
           const forward = (frame: WorkspaceLayoutStreamFrame): void => {
             if (frame.type === 'end') {
@@ -113,7 +113,7 @@ export const WORKSPACE_LAYOUT_METHODS = [
             resolve()
             return
           }
-          runtime.registerSubscriptionCleanup(
+          runtime.parts.events.subscriptions.register(
             cleanupKey,
             () => {
               sub.unsubscribe()
@@ -140,7 +140,7 @@ export const WORKSPACE_LAYOUT_METHODS = [
       await new Promise<void>((resolve) => {
         const subscriptionId = `layout-${connectionId ?? 'inproc'}-${++layoutSubscriptionSeq}`
         const cleanupKey = layoutCleanupKey(connectionId, subscriptionId)
-        const release = (): void => runtime.cleanupSubscription(cleanupKey)
+        const release = (): void => runtime.parts.events.subscriptions.cleanup(cleanupKey)
         const forward = (event: WorkspaceLayoutStreamEvent): void => {
           if (event.type === 'records') {
             // Emit even unrelated events so subscriber positions stay gapless.
@@ -161,7 +161,7 @@ export const WORKSPACE_LAYOUT_METHODS = [
         if (windowKey !== undefined) {
           layout.noteWindowLayoutSubscriptionOpened(windowKey)
         }
-        runtime.registerSubscriptionCleanup(
+        runtime.parts.events.subscriptions.register(
           cleanupKey,
           () => {
             unsubscribe()
@@ -197,7 +197,9 @@ export const WORKSPACE_LAYOUT_METHODS = [
     callers: { phone: 'refused', teammate: { class: 'own', hostWindow: 'none' } },
     params: LayoutUnsubscribeParams,
     handler: async (params, { runtime, connectionId }) => {
-      runtime.cleanupSubscription(layoutCleanupKey(connectionId, params.subscriptionId))
+      runtime.parts.events.subscriptions.cleanup(
+        layoutCleanupKey(connectionId, params.subscriptionId)
+      )
       return { unsubscribed: true }
     }
   }),

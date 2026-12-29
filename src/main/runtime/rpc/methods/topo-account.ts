@@ -114,7 +114,7 @@ export const TOPO_ACCOUNT_METHODS = [
       await new Promise<void>((resolve) => {
         const unsubscribe = account.onChanged((status) => emit({ type: 'status', status }))
         const subscriptionId = `topo-account-${connectionId ?? 'inproc'}-${++subscriptionSeq}`
-        runtime.registerSubscriptionCleanup(
+        runtime.parts.events.subscriptions.register(
           subscriptionId,
           () => {
             unsubscribe()
@@ -134,7 +134,7 @@ export const TOPO_ACCOUNT_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: TopoAccountUnsubscribeParams,
     handler: async ({ subscriptionId }, { runtime }) => {
-      runtime.cleanupSubscription(subscriptionId)
+      runtime.parts.events.subscriptions.cleanup(subscriptionId)
       return { unsubscribed: true }
     }
   })

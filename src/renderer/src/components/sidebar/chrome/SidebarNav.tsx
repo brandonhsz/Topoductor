@@ -103,6 +103,10 @@ const SidebarNav = React.memo(function SidebarNav({
   const openModal = appStoreActions.openModal
   const updateSettings = appStoreActions.updateSettings
   const highlightedPage = useHighlightedNavPage()
+  const showTasksButton = useAppStoreKey(
+    'settings',
+    (settings) => settings?.showTasksButton !== false
+  )
   const showAgentDashboardButton = useAppStoreKey('settings', (settings) =>
     shouldShowAgentDashboardButton(settings)
   )
@@ -201,11 +205,11 @@ const SidebarNav = React.memo(function SidebarNav({
       {projectScoped ? null : (
         <>
           <SetupGuideSidebarEntry />
-          {pagesLiveElsewhere ? null : (
+          {showTasksButton && !pagesLiveElsewhere ? (
             <React.Suspense fallback={null}>
               <LazySidebarTaskNavButton />
             </React.Suspense>
-          )}
+          ) : null}
           {showArtifactsButton && !pagesLiveElsewhere ? (
             <ContextMenu>
               <ContextMenuTrigger asChild>
@@ -297,7 +301,7 @@ const SidebarNav = React.memo(function SidebarNav({
             </ContextMenu>
           ) : null}
           {showAgentDashboardButton ? (
-            <React.Suspense fallback={null}>
+            <React.Suspense fallback={<div className="h-8" aria-hidden="true" />}>
               <AgentDashboardSidebarEntry />
             </React.Suspense>
           ) : null}

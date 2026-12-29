@@ -126,7 +126,7 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
     if (client.isRemote) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Run `topo pair mobile [target-host]` against your local Topo desktop (without --environment or --host) so the QR opens on screen.'
+        'Run `topo pair mobile [target-host]` against your local Topo desktop (with --environment local) so the QR opens on screen.'
       )
     }
     const targetHost = getOptionalStringFlag(flags, 'target-host')?.trim() || undefined

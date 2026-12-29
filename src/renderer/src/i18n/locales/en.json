@@ -23720,7 +23720,6 @@
       "errors": {
         "hostChangedInFlight": "The host changed while {{method}} was in flight; refresh to see whether it ran.",
         "linearFilterUpdateRequired": "This remote runtime must be updated to filter Linear issues.",
-        "quickOpenUpdateRequired": "Quick Open search requires a newer paired Topo host. Update the remote host and reconnect.",
         "remoteDownloadUpdateRequired": "Remote file download requires a newer Topo server. Update the headless server and try again."
       },
       "repoHooks": {
@@ -27045,7 +27044,8 @@
             "whisperTiny": "Smallest download. Good for trying dictation out.",
             "whisperTurbo": "Most languages, about 100. Slow without a GPU.",
             "senseVoice": "Fast. For Chinese, Japanese and Korean.",
-            "nemotron": "{{languages}} languages, including Arabic, Hindi and Japanese."
+            "nemotron": "{{languages}} languages, including Arabic, Hindi and Japanese.",
+            "qwen3Asr": "Automatically detects {{languages}} languages, including Cantonese and Hindi."
           },
           "teamLocalOnly": "Cloud speech models and AI cleanup are turned off by your team."
         },
@@ -27207,7 +27207,8 @@
           "pillAlwaysDescription": "Drag it anywhere, or click it to dictate. Off, it shows only while you dictate.",
           "sounds": "Sounds",
           "soundsDescription": "Plays a short sound when dictation starts and ends."
-        }
+        },
+        "setupFailed": "Could not set up dictation."
       },
       "advanced": {
         "localOnlyNotice": "Compatibility settings apply to this computer only. {{host}} keeps its own settings."
@@ -29524,8 +29525,6 @@
       "title": "Match Claude Code to your Topo theme?",
       "description": "Claude Code on this computer would use your terminal colors and follow theme changes, including outside Topo. You can change this in Settings.",
       "accept": "Match theme",
-      "accepted": "Claude Code theme sync is on",
-      "acceptedDescription": "New Claude Code sessions on this computer use your Topo theme.",
       "decline": "No thanks",
       "failed": "Could not turn on Claude Code theme sync",
       "failedDescription": "Turn it on in Settings."
@@ -29687,7 +29686,6 @@
       "notSignedIn": "{{agent}} is out of usage. Your other accounts need signing in again before Topo can switch.",
       "couldNotCheck": "Couldn't check the other {{agent}} accounts, so this chat stays on this one.",
       "historyCannotMove": "{{agent}} is out of usage, but this chat can't continue on another account. Start a new chat to use one.",
-      "onwardMoved": "{{from}} isn't signed in. Switched to {{to}}.",
       "staysOnProfile": "This chat stays on {{from}}. New chats use {{to}}.",
       "allCoolingDownModel": "All saved {{agent}} accounts are out of {{model}} usage. This chat will continue once one resets.",
       "allCoolingDownUnnamedModel": "All saved {{agent}} accounts are out of this model's usage. This chat will continue once one resets.",
@@ -31536,7 +31534,9 @@
       "editorNavigateBack": "Navigate back",
       "editorNavigateForward": "Navigate forward",
       "editorGoToSymbolInWorkspace": "Go to symbol in workspace",
-      "voiceDictationAnywhere": "Dictate in any app"
+      "voiceDictationAnywhere": "Dictate in any app",
+      "chatIncreaseEffort": "Increase reasoning effort",
+      "chatDecreaseEffort": "Decrease reasoning effort"
     },
     "group": {
       "global": "Global",

@@ -1,3 +1,4 @@
+import { HOSTS_BEFORE, isMethodMissing } from '#shared/older-versions/hosts-before'
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { waitForPromiseWithSignal } from '../../../../shared/concurrency/abort-signal-reason'
@@ -6,7 +7,6 @@ import {
   parseExecutionHostId,
   type ExecutionHostId
 } from '../../../../shared/execution-host/execution-host'
-import { hasRuntimeRpcErrorCode } from '../../../../shared/remote-runtime/rpc/runtime-rpc-error-code'
 import type { Repo } from '../../../../shared/repository/repo-types'
 import type { UiMutateTopoHookTrustParams } from '../../../../shared/rpc-contract/client-ui/client-ui-hook-trust-params'
 import { applyTopoHookTrustMutation } from '../../../../shared/workspace-setup/hooks/topo-hook-trust-entries'
@@ -231,7 +231,7 @@ export function mutatePairedHostTopoHookTrust(
         pairing
       )
     } catch (error) {
-      if (!hasRuntimeRpcErrorCode(error, 'method_not_found')) {
+      if (!isMethodMissing(error, HOSTS_BEFORE.v1_4_313)) {
         throw error
       }
       // Older paired servers lack `ui.mutateTopoHookTrust`; fall back to a serialized read-modify-write.
