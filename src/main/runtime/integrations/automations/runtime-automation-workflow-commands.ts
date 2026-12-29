@@ -17,6 +17,8 @@ type RunControl = (
   expectedOwner?: AutomationOwnerPrecondition
 ) => Promise<AutomationRun>
 
+export type RuntimeAutomationSurfaces = RuntimeAutomationCommands & RuntimeAutomationWorkflowSurface
+
 /** Workflow run controls and the automation work queue the runtime answers beside its automation API. */
 export type RuntimeAutomationWorkflowSurface = {
   resumeAutomationRun: RunControl

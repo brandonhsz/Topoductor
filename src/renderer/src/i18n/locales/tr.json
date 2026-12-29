@@ -3556,22 +3556,6 @@
           "projects": "projeler",
           "archive": "arşiv"
         }
-      },
-      "animationOffload": {
-        "copy": "Yükleme göstergeleri ve yanıp sönen göstergeler her kare için tüm pencereyi uyandırmadan hareket etmeye devam eder. Ajanlar çalışırken bu daha az CPU ve pil kullanır. Uygulamak için yeniden başlatın.",
-        "killSwitched": "Bilinen bir sorun nedeniyle Topo tarafından tüm kullanıcılar için duraklatıldı.",
-        "paused": "Grafik çökmelerinden sonra bu sürüm için duraklatıldı. Yeniden denemek için kapatıp tekrar açın.",
-        "active": "Bu oturumda etkin.",
-        "restartBanner": "Değişikliği uygulamak için Topo'yı yeniden başlatın.",
-        "restartNow": "Şimdi yeniden başlat",
-        "title": "Yerel animasyonlar",
-        "description": "Yükleme göstergeleri ve diğer yükleme animasyonları için daha az CPU ve pil kullanır.",
-        "kw": {
-          "spinner": "yükleme göstergesi",
-          "animation": "animasyon",
-          "battery": "pil",
-          "cpu": "cpu"
-        }
       }
     },
     "recoverServer": {
@@ -4610,7 +4594,8 @@
         "creatingWorktree": "Worktree oluşturuluyor…",
         "fetchingBaseBranch": "Temel branch getiriliyor…",
         "checkingVmEnvironment": "Sanal makine ortamı denetleniyor…",
-        "vmChecksFailed": "Ortam denetimleri başarısız oldu"
+        "vmChecksFailed": "Ortam denetimleri başarısız oldu",
+        "creatingNewWorkspace": "Yeni çalışma alanı oluşturuluyor"
       },
       "duplicatePairedServers": {
         "ambiguousSameServer": "{{value0}} ve {{value1}}, iki kez eşleştirilmiş aynı sunucudur. Ayarlar > Uzak Topo Sunucuları bölümünden birini kaldırın."
@@ -4931,7 +4916,8 @@
           "branch": "önceki: {{branch}}",
           "mr": "önceki: MR !{{number}}",
           "pr": "önceki: PR #{{number}}"
-        }
+        },
+        "setupChangedDuringCreate": "Kurulum betiği veya çalıştırma ayarı başka bir yerde değiştirildi. Kontrol edin, ardından yeniden oluşturun."
       },
       "useGlobalFileDrop": {
         "38c9f034ff": "Bırakılan dosyalar yüklenemedi.",
@@ -9277,10 +9263,6 @@
           "openTerminalWarning_one": "Bu projedeki {{count}} açık terminal kapatılacak.",
           "openTerminalWarning_other": "Bu projedeki {{count}} açık terminal kapatılacak."
         },
-        "SetupGuideSidebarEntry": {
-          "b0a7bfc34c": "Kenar çubuğundan gizle",
-          "88d402b71d": "Başlangıç kontrol listesi"
-        },
         "SetupScriptPromptCard": {
           "ff1e819a11": "Kurulum betiği ekle",
           "70715947fb": "Kurulum betiği boş olamaz",
@@ -10576,8 +10558,7 @@
         "guide": {
           "SetupGuideModal": {
             "3598a3ca0c": "Topo'yı paralel ajan çalışması için kullanışlı hale getiren temel iş akışlarını tamamlayın.",
-            "48a9e5ef2d": "Başlarken",
-            "f3b5ffb2a6": "Kontrol listesini gizle"
+            "48a9e5ef2d": "Başlarken"
           },
           "SetupGuideProgressRing": {
             "dac3a4724a": "{{value1}} kurulum adımından {{value0}} tanesi tamamlandı"
@@ -24186,13 +24167,10 @@
         "percentLabel": "Bağlamın %{{percent}} kadarı kullanıldı",
         "title": "Bağlam",
         "estimated": "Son yanıta göre tahmin edilmiştir.",
-        "deferredNote": "İhtiyaç olduğunda yüklenir. Kullanılan toplama dahil değildir.",
         "categories": {
           "systemPrompt": "Sistem istemi",
           "systemTools": "Sistem araçları",
-          "deferredSystemTools": "Sistem araçları (gerektikçe)",
           "mcpTools": "MCP araçları",
-          "deferredMcpTools": "MCP araçları (gerektikçe)",
           "mcpInstructions": "MCP talimatları",
           "customAgents": "Özel ajanlar",
           "memoryFiles": "Bellek dosyaları",
@@ -24201,7 +24179,8 @@
           "autocompactBuffer": "Otomatik sıkıştırma arabelleği",
           "compactBuffer": "Sıkıştırma arabelleği",
           "freeSpace": "Boş alan"
-        }
+        },
+        "onDemand": "Gerektikçe, sayılmaz"
       },
       "contextMenu": {
         "noSessionContext": "Sohbet bağlamı yok.",
@@ -25457,7 +25436,10 @@
         "updateHostToSwitchAgents": "Geçiş yapmak için {{host}} üzerinde daha yeni bir sürüm gerekiyor",
         "hostOff": "{{host}} üzerinde henüz ajan değiştirilemiyor",
         "serverOff": "Bu sunucuda henüz ajan değiştirilemiyor",
-        "hostUnreachable": "{{host}} ile bağlantı kurulamadığı için şu anda ajan değiştirilemiyor"
+        "hostUnreachable": "{{host}} ile bağlantı kurulamadığı için şu anda ajan değiştirilemiyor",
+        "clearUnconfirmed": "Topo, bekleyen ajan geçişinin temizlendiğini doğrulayamadı. Sohbeti kontrol edin.",
+        "clearFailed": "Bekleyen ajan geçişi temizlenmedi.",
+        "saveFailed": "Ajan geçişi kaydedilemedi. Yeniden deneyin."
       },
       "attachment": {
         "preview": "Eki önizle"
@@ -26106,7 +26088,8 @@
             "whisperTiny": "En küçük indirme. Dikteyi denemek için iyi.",
             "whisperTurbo": "En çok dil, yaklaşık 100. GPU olmadan yavaş.",
             "senseVoice": "Hızlı. Çince, Japonca ve Korece için.",
-            "nemotron": "Arapça, Hintçe ve Japonca dahil {{languages}} dil."
+            "nemotron": "Arapça, Hintçe ve Japonca dahil {{languages}} dil.",
+            "qwen3Asr": "Kantonca ve Hintçe dahil olmak üzere {{languages}} dili otomatik olarak algılar."
           }
         },
         "vocabulary": {
@@ -26239,7 +26222,8 @@
           "edit": "Düzenle",
           "removeLabel": "OpenAI uyumlu sağlayıcıyı kaldır",
           "setUp": "Kur"
-        }
+        },
+        "setupFailed": "Dikte ayarlanamadı."
       },
       "advanced": {
         "localOnlyNotice": "Uyumluluk ayarları yalnızca bu bilgisayar için geçerlidir. {{host}} kendi ayarlarını korur."
@@ -29827,11 +29811,6 @@
       "title": "Topo güvenli grafik modunda yeniden başlatılsın mı?",
       "message": "Topo'nın grafik işlemi art arda çöktü.",
       "detail": "Güvenli grafik modu, Topo'nın bu sürümünde donanım hızlandırmayı ve WebGL'yi devre dışı bırakır. Terminaller ve 3B içerik daha yavaş görüntülenebilir. Çalışmaya devam et seçeneği grafik ayarlarını değiştirmez."
-    },
-    "restartWithoutAnimationOffload": {
-      "restartButton": "Yeniden başlat",
-      "title": "Topo yerel animasyonlar olmadan yeniden başlatılsın mı?",
-      "detail": "Yerel animasyonlar deneyseldir ve sorunun nedeni olabilir. Topo güncellenene veya siz Ayarlar bölümünden yeniden açana kadar bir sonraki başlatmadan itibaren kapalı kalırlar."
     }
   },
   "localBuild": {
@@ -30453,7 +30432,11 @@
       "autoMovedNoticeSkipped_other": "{{count}} proje, klasörleri WSL ana makinesinde zaten bir proje olduğu için bu bilgisayarda kaldı. İhtiyacınız olmayan kopyayı kaldırın. Bunun yerine bu bilgisayardaki kopyayı tutmak için önce {{distro}} ana makinesindeki projeyi kaldırın, ardından Ayarlar’da o ana makine için Projeleri taşı seçeneğini kullanın.",
       "autoMovedNoticeSkippedNamed_one": "{{count}} proje, klasörü WSL ana makinesinde zaten bir proje olduğu için bu bilgisayarda kaldı: {{names}}. İhtiyacınız olmayan kopyayı kaldırın. Bunun yerine bu bilgisayardaki kopyayı tutmak için önce {{distro}} ana makinesindeki projeyi kaldırın, ardından Ayarlar’da o ana makine için Projeleri taşı seçeneğini kullanın.",
       "autoMovedNoticeSkippedNamed_other": "{{count}} proje, klasörleri WSL ana makinesinde zaten bir proje olduğu için bu bilgisayarda kaldı: {{names}}. İhtiyacınız olmayan kopyayı kaldırın. Bunun yerine bu bilgisayardaki kopyayı tutmak için önce {{distro}} ana makinesindeki projeyi kaldırın, ardından Ayarlar’da o ana makine için Projeleri taşı seçeneğini kullanın.",
-      "autoMovedNoticeSkippedNamesMore": "{{names}} ve {{others}} tane daha"
+      "autoMovedNoticeSkippedNamesMore": "{{names}} ve {{others}} tane daha",
+      "autoMovedNoticeChats_one": "Açık sohbetiniz hâlâ bu bilgisayarda. Kenar çubuğunda WSL ana makinelerine taşınanlar altında bulabilirsiniz.",
+      "showChats_one": "Sohbeti göster",
+      "autoMovedNoticeChats_other": "Açık sohbetleriniz hâlâ bu bilgisayarda. Kenar çubuğunda WSL ana makinelerine taşınanlar altında bulabilirsiniz.",
+      "showChats_other": "Sohbetleri göster"
     },
     "bridgePrompt": {
       "label": "Projeleri {{distro}} ana bilgisayarına taşı",
@@ -33573,7 +33556,8 @@
         "settingUp": "Kuruluyor",
         "reconnectAccount": "{{email}} hesabını yeniden bağla",
         "chooseAccounts": "Hesapları seç…",
-        "accounts": "Hesaplar"
+        "accounts": "Hesaplar",
+        "whoNoteOwner": "{{name}} botuna istekte bulunabilen herkes, {{owner}} adlı kişinin e-postalarını, takvimini ve dosyalarını bota okutabilir veya bunları bot aracılığıyla gönderebilir."
       },
       "copied": "Kopyalandı. Google yöneticinize gönderin.",
       "share": {
@@ -35502,6 +35486,11 @@
         "ask": "{{owner}} adlı kişiden Microsoft’ta bir kez oturum açmasını isteyin. O zamana kadar {{name}} Teams’te yanıt veremez.",
         "unnamed": "Bu botun sahibi Microsoft’ta bir kez oturum açmalı. O zamana kadar {{name}} Teams’te yanıt veremez."
       }
+    },
+    "member": {
+      "askAdmin": "Bunu yalnızca bir yönetici yapabilir. Şu kişilere sorun: {{names}}.",
+      "adminOnly": "Bunu yalnızca bir yönetici yapabilir.",
+      "teamPaused": "Bu ajanın bilgisayarı şu anda ekibinizi kontrol edemiyor. Kontrol edebildiğinde ajanı yeniden kullanabilirsiniz."
     }
   },
   "plugins": {
@@ -35631,7 +35620,6 @@
     "contactGroup": "Bot grubu",
     "contactBot": "Bot",
     "reasoning": "Akıl yürütme",
-    "openInTerminal": "Terminalde aç",
     "bots": "Botlar",
     "models": "Modeller",
     "searchBotsAndModels": "Bot ve model ara",
@@ -36435,8 +36423,7 @@
     "topoFail": "Topo güncellenemedi",
     "prep": "Hazırlanıyor…",
     "ready": "Topo hazır",
-    "readyTitle": "Topo v{{v}} hazır",
-    "restart": "Yeniden başlat"
+    "readyTitle": "Topo v{{v}} hazır"
   },
   "window": {
     "workspaceHeader": {
@@ -36947,6 +36934,10 @@
     "noMatchesHelp": "Daha az kelime deneyin veya bir bağlantı yapıştırın.",
     "showClosedIssues": "Kapatılan sorunları göster",
     "showClosedPullRequests": "Birleştirilenleri ve kapatılanları göster",
-    "noTypedSources": "Henüz sorun veya pull request yok"
+    "noTypedSources": "Henüz sorun veya pull request yok",
+    "openBrowser": "Tarayıcıyı aç",
+    "newFile": "Yeni dosya",
+    "alwaysStartNew": "Her zaman yeni bir çalışma alanında başlansın mı?",
+    "alwaysStartLast": "Her zaman son çalışma alanında başlansın mı?"
   }
 }

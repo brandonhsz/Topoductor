@@ -1,4 +1,5 @@
 import type { AutomationUsageClient } from '../../shared/backend/backend-service-contract'
+import { automationRunPlaces, type AutomationRunPlace } from './dispatch/automation-run-place'
 import { AutomationDispatchCancelledError } from './dispatch/automation-dispatch-cancelled-error'
 import type { Store } from '../persistence/loading-store/store'
 import type {
@@ -26,7 +27,7 @@ import { createAutomationRunWriter, type CancellableRunWriter } from './run-hist
 import { reportAutomationScheduleDrift } from './dispatch/schedule-drift-report'
 import {
   canDispatchTo,
-  describeScheduledTickRefusal,
+  describeAdmissionRefusal,
   recordRefusedAutomationRun
 } from './dispatch/dispatch-refusal'
 import type { RunTerminalRetention } from './terminal-retention/run-terminal-retention'
@@ -150,6 +151,13 @@ export class AutomationService {
     this.timer = null
   }
 
+  /** Empty when a manual run would start nothing on this computer or has no valid target. */
+  manualRunPlaces(automationId: string): AutomationRunPlace[] {
+    const automation = this.store.listAutomations().find((entry) => entry.id === automationId)
+    const target = automation && this.resolveTarget(automation)
+    return automation && target?.ok ? automationRunPlaces(this.store, automation, target) : []
+  }
+
   /** With `rerunRunId`, retries that finished run for its own time and event. */
   async runNow(id: string, by?: AutomationRunStarter, rerunRunId?: string): Promise<AutomationRun> {
     const generation = this.dispatchGeneration
@@ -265,12 +273,12 @@ export class AutomationService {
       runs: this.runs,
       wakeGateDelayMs,
       inLane: (automationId, operation) => this.runInAutomationLane(automationId, operation),
-      describeRefusal: (target) => {
+      describeRefusal: (target, automation, trigger) => {
         const canDispatch = canDispatchTo(
           { repo: Boolean(this.availableLauncher()), bot: Boolean(this.botDispatcher) },
           target
         )
-        return describeScheduledTickRefusal(this.store, { target, canDispatch })
+        return describeAdmissionRefusal(this.store, automation, trigger, { target, canDispatch })
       },
       resolveTarget: this.resolveTarget,
       atCapacity: (automation, scheduledFor) =>

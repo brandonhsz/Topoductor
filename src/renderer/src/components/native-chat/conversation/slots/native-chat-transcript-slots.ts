@@ -9,6 +9,7 @@ import { nativeChatAutomationTurnKeys } from '../../../../../../shared/native-ch
 import { nativeChatQuietAnswers } from '../../../../../../shared/native-chat/transcript/turns/native-chat-acting-turns'
 import { isNativeChatTopoCard } from '../../../../../../shared/native-chat/native-chat-topo-card'
 import type { NativeChatTurnStatus } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-status'
+import { isAgentSessionReplyBoundary } from '#shared/agent-session/journal/agent-session-reply-boundary'
 import { isNativeChatRowInLiveWorkingTurn } from '../../../../../../shared/native-chat/transcript/turns/native-chat-live-turn-membership'
 import { nativeChatTurnBarRows } from '../../../../../../shared/native-chat/transcript/turns/native-chat-turn-grouping'
 import {
@@ -34,6 +35,7 @@ import { nativeChatImageViewSlots } from './native-chat-image-view-slots'
 import { nativeChatGroupedSlots, type BotChatSlotFields } from './native-chat-bot-chat-folds'
 import {
   markNativeChatActivityJoins,
+  markNativeChatReplyBlockEnd,
   markNativeChatTurnContinuations
 } from './native-chat-activity-row-joins'
 import {
@@ -254,6 +256,9 @@ export function buildNativeChatTranscript(
     }
     pushHeadsBefore(message)
     const turnKey = turnKeys[index]
+    if (isAgentSessionReplyBoundary(message)) {
+      markNativeChatReplyBlockEnd(slots.at(-1), turnKey)
+    }
     const receipt = receipts.get(message.id)
     const bar = turnKey === undefined || turnKey === introTurn ? undefined : bars.get(turnKey)
     // A turn's bar draws at its first row, so a message folded into it (a steer) carries none.

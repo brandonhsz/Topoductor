@@ -10,7 +10,6 @@ import { useMobileSidebarOnboardingBadge } from './mobile-sidebar-onboarding-bad
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
-import { SetupGuideSidebarEntry } from '../../setup-guide/SetupGuideSidebarEntry'
 import { PluginPanelSidebarEntries } from '../PluginPanelSidebarEntries'
 import {
   HideSidebarMenu,
@@ -204,9 +203,8 @@ const SidebarNav = React.memo(function SidebarNav({
       )}
       {projectScoped ? null : (
         <>
-          <SetupGuideSidebarEntry />
           {showTasksButton && !pagesLiveElsewhere ? (
-            <React.Suspense fallback={null}>
+            <React.Suspense fallback={<div className="h-8" aria-hidden="true" />}>
               <LazySidebarTaskNavButton />
             </React.Suspense>
           ) : null}

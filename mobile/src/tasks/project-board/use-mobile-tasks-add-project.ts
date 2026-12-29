@@ -39,13 +39,14 @@ export function useMobileTasksAddProject(
     | 'hostId'
     | 'desktopClient'
     | 'hostCapabilities'
-    | 'projectRepoNotInTopo'
-    | 'setProjectRepoNotInTopo'
     | 'repoListReload'
     | 'repos'
     | 'githubProjectRepoSlugReady'
   > &
-    Pick<ProjectRowOwner, 'createWorkspaceFromProjectRow'>,
+    Pick<
+      ProjectRowOwner,
+      'createWorkspaceFromProjectRow' | 'projectRepoNotInTopo' | 'setProjectRepoNotInTopo'
+    >,
   workspaceFormTarget: WorkspaceCreation['form']['target']
 ) {
   const {

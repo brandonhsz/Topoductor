@@ -1,5 +1,4 @@
 import { announceAgentCliUpdatesFinished } from '../../agent-cli-update/agent-cli-update-events'
-import { setBrainLaunchAccess } from '../../brain/brain-launch-instructions'
 import { configureRuntimeAiVaultSessionSources } from '../../ai-vault/discovery/ai-vault-session-sources-registry'
 import { announceCodexHistorySizeChanges } from '../../codex/history/disk-usage/codex-history-size-events'
 import { installGitHubProjectAccounts } from '../../github/accounts/github-project-account'
@@ -17,6 +16,7 @@ import { publishWorkspaceViewChanges } from '../client/settings/runtime-workspac
 import * as BotHosts from '../construction/lazy-bot-runtime-hosts'
 import { installRuntimeTerminalViewAttributes } from '../construction/runtime-terminal-view-attributes'
 import { watchPairedServerAskListening } from '../orchestration/federation/paired-server-asks/paired-server-ask-listening'
+import { setBrainLaunchAccess } from '../../brain/brain-launch-instructions'
 import { botChatTakingMail } from '../rpc/methods/bots/chats/chat-reach'
 import { withLocalTriggerRefs } from '../../local-connectors/message-trigger-refs'
 import { registerConptyDa1OverrideInstaller } from '../terminal/output/terminal-model-query-authority'
@@ -32,9 +32,10 @@ export function startRuntimeSubscriptions(parts: RuntimeParts): void {
   parts.window.graphSyncCallbacks.push(() =>
     parts.recovery.terminalWorkerRestartResume.recheckHeldPanes()
   )
-  parts.commands.automation.botChat = (bot, id) => botChatTakingMail(parts.host.service, bot, id)
+  parts.commands.automationController.botChat = (bot, id) =>
+    botChatTakingMail(parts.host.service, bot, id)
   setBrainLaunchAccess(() => parts.host.service.parts.bots.brain())
-  parts.commands.automation.localTriggerRefs = (bot, on, saved) =>
+  parts.commands.automationController.localTriggerRefs = (bot, on, saved) =>
     withLocalTriggerRefs(parts.host.service, bot, on, saved)
   followAgentChanges(parts)
   publishHostChanges(parts)
@@ -106,11 +107,14 @@ function publishHostChanges({ host, catalog, events, commands, bots }: RuntimePa
   events.wireActivityMarkChanges()
   announceAgentCliUpdatesFinished(emit)
   announceCodexHistorySizeChanges(() => events.workspaceChanges.notifyCodexHistorySizeChanged())
-  commands.automation.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(service)
+  commands.automationController.promptsWithdrawn = BotHosts.settlesWithdrawnGroupTurns(service)
   withBotHosts((hosts) => {
     bots.setBotSessions(hosts.botSessionHooks(service))
     bots.setBotChatTree(hosts.runtimeBotChatTreeIndex(service))
-    commands.automation.botChat = hosts.withGroupRoomChats(service, commands.automation.botChat)
+    commands.automationController.botChat = hosts.withGroupRoomChats(
+      service,
+      commands.automationController.botChat
+    )
     hosts.followBotPermissionDefault(service, onSettingsChanged)
   })
   watchPairedServerAskListening(service, onSettingsChanged)

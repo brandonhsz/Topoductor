@@ -14,7 +14,7 @@ import type { MobileMarkdownTabs } from '../files/paths/runtime-markdown-tab-ope
 import type { RuntimeFileCommands } from '../files/runtime-file-commands'
 import { AdvertisedRuntimeCapabilities } from '../hosts/advertised-runtime-capabilities'
 import { createRuntimeAutomations } from '../integrations/automations/create-runtime-automations'
-import type { RuntimeAutomationSurfaces } from '../integrations/automations/runtime-automation-command-surface'
+import type { RuntimeAutomationSurfaces } from '../integrations/automations/runtime-automation-workflow-commands'
 import type { RuntimeAutomationController } from '../integrations/automations/runtime-automation-controller'
 import { createRuntimeGitCommands } from '../integrations/git/create-runtime-git-commands'
 import type { RuntimeGitCommands } from '../integrations/git/topo-runtime-git'
@@ -60,7 +60,7 @@ export class RuntimeCommandsPart implements RuntimeCommands {
 
   readonly clientSettings: RuntimeClientSettingsController
   readonly skillCommands: RuntimeSkillCommandOwner
-  readonly automation: RuntimeAutomationController
+  readonly automationController: RuntimeAutomationController
   readonly automations: RuntimeAutomationSurfaces
 
   readonly artifacts = new RuntimeArtifactController(() => this.deps.host.store?.getSettings?.())
@@ -118,8 +118,8 @@ export class RuntimeCommandsPart implements RuntimeCommands {
       },
       () => deps.window.authoritativeWindowId === HEADLESS_RUNTIME_WINDOW_ID
     )
-    const { automation, automations } = createRuntimeAutomations(deps)
-    this.automation = automation
+    const { automationController, automations } = createRuntimeAutomations(deps)
+    this.automationController = automationController
     this.automations = automations
   }
 

@@ -1,17 +1,36 @@
 import type { TopoRuntimeService } from '../../topo-runtime'
+import type { RpcContext } from '../core'
 
 type TerminalCaller = { paneKey?: string | null; terminalHandle?: string | null }
+
+/** Windows only: whether an agent Topo knows sent this command. False when Topo can't tell, as
+ *  for a person at a terminal, who may start a stopped WSL distro. */
+export async function isAgentCommand(context: RpcContext): Promise<boolean> {
+  const caller = context.orchestrationCompatibilityEvidence
+  if (process.platform !== 'win32' || !caller) {
+    return false
+  }
+  if (caller.agentSessionId) {
+    return true
+  }
+  const { runtime } = context
+  const handle = currentHandleOf(runtime, caller)
+  const dispatches = runtime.parts.orchestration.getExistingOrchestrationDb()?.dispatchLookup
+  return (
+    (!!handle && !!dispatches?.getActiveDispatchForTerminal(handle, caller.paneKey)) ||
+    isAgentTerminal(runtime, caller)
+  )
+}
 
 /** Whether Topo knows an agent runs in the calling terminal: Topo launched it there, or its own
  *  hooks reported it. A title proves nothing: a shell can show the typed command, `--agent claude`
  *  included. False when Topo can't tell. */
 export async function isAgentTerminal(
   runtime: TopoRuntimeService,
-  { paneKey, terminalHandle }: TerminalCaller
+  caller: TerminalCaller
 ): Promise<boolean> {
   const { records, agents } = runtime.parts
-  // A restart gives the pane a new handle; its shell keeps the old one.
-  const handle = (paneKey && records.getTerminalHandleForPaneKey(paneKey)) || terminalHandle
+  const handle = currentHandleOf(runtime, caller)
   const ptyId =
     handle && (records.getLivePtyForHandle(handle)?.record ?? records.handles.get(handle))?.ptyId
   if (!handle || !ptyId) {
@@ -26,4 +45,12 @@ export async function isAgentTerminal(
     !!records.ptysById.get(ptyId)?.launchAgent ||
     agents.getFreshExplicitAgentStatusForPty(handle, ptyId) !== null
   )
+}
+
+/** A restart gives the pane a new handle; its shell keeps the old one. */
+function currentHandleOf(
+  runtime: TopoRuntimeService,
+  { paneKey, terminalHandle }: TerminalCaller
+): string | null | undefined {
+  return (paneKey && runtime.parts.records.getTerminalHandleForPaneKey(paneKey)) || terminalHandle
 }

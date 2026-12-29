@@ -173,8 +173,9 @@ const WorktreeList = React.memo(function WorktreeList({
     [rowModel.occurrencePlan]
   )
   const effectiveCollapsedGroups = rowModel.effectiveCollapsedGroups
-  const { markedSectionRows: unfoldedSectionRows, projectCollapseKeys: markedCollapseKeys } =
-    useMarkedSidebarRows(rowModel, {
+  const { markedSectionRows: unfoldedSectionRows, projectCollapseKeys } = useMarkedSidebarRows(
+    rowModel,
+    {
       visibleWorktrees,
       groupBy,
       repoMap,
@@ -182,7 +183,8 @@ const WorktreeList = React.memo(function WorktreeList({
       hasFilters,
       hidePoppedOut: filterState.hidePoppedOutWorkspaces,
       projectWindowScope
-    })
+    }
+  )
   const revealWorktreeId = pendingRevealWorktree?.worktreeId ?? null
   const markedSectionRows = useFoldedInactiveRows(unfoldedSectionRows, {
     enabled: groupBy === 'repo' && !projectWindowScope,
@@ -194,12 +196,14 @@ const WorktreeList = React.memo(function WorktreeList({
     revealWorktreeId,
     agentSendTargetWorktreeId
   })
-  const { sectionRows, projectCollapseKeys, listedFolders } = useNoProjectRows({
+  const { sectionRows, listedFolders } = useNoProjectRows({
     enabled: listsThreadHomes(settings, projectWindowScope),
-    marked: { markedSectionRows, projectCollapseKeys: markedCollapseKeys },
+    rows: markedSectionRows,
     folderWorkspaces: visibleScope.visibleFolderWorkspacesForRows,
     collapsedGroups: effectiveCollapsedGroups,
     hostOptions: rowModel.hostOptions,
+    workspaceHostOrder: rowModel.workspaceHostOrder,
+    forceCollapseHosts: rowModel.hostDragActive,
     hidePoppedOut: filterState.hidePoppedOutWorkspaces,
     hideWorkspacesFromOtherDevices: filterState.hideWorkspacesFromOtherDevices,
     projectWindowScope

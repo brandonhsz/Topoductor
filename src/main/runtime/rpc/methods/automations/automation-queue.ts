@@ -15,7 +15,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueTarget,
     handler: async (params, { runtime }) => ({
-      items: await runtime.automationQueue(params.id).list(params.id)
+      items: await runtime.parts.commands.automations.automationQueue(params.id).list(params.id)
     })
   }),
   defineMethod({
@@ -25,7 +25,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueAdd,
     handler: async ({ id, index, ...item }, { runtime }) => {
-      const queue = runtime.automationQueue(id)
+      const queue = runtime.parts.commands.automations.automationQueue(id)
       const added = await queue.add(id, item, index)
       runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       return { item: added }
@@ -38,7 +38,9 @@ export const AUTOMATION_QUEUE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueItemTarget,
     handler: async (params, { runtime }) => {
-      const removed = await runtime.automationQueue(params.id).remove(params.id, params.itemId)
+      const removed = await runtime.parts.commands.automations
+        .automationQueue(params.id)
+        .remove(params.id, params.itemId)
       runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       return { removed, itemId: params.itemId }
     }
@@ -50,7 +52,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueMove,
     handler: async (params, { runtime }) => {
-      const items = await runtime
+      const items = await runtime.parts.commands.automations
         .automationQueue(params.id)
         .move(params.id, params.itemId, params.index)
       runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
@@ -64,7 +66,9 @@ export const AUTOMATION_QUEUE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueTarget,
     handler: async (params, { runtime }) => {
-      const item = await runtime.automationQueue(params.id).next(params.id)
+      const item = await runtime.parts.commands.automations
+        .automationQueue(params.id)
+        .next(params.id)
       if (item) {
         runtime.parts.events.notifyAutomationsChanged({ reason: 'definition' })
       }
@@ -78,7 +82,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueTarget,
     handler: async (params, { runtime }) => ({
-      status: await runtime.describeAutomationQueue(params.id)
+      status: await runtime.parts.commands.automations.describeAutomationQueue(params.id)
     })
   }),
   defineMethod({
@@ -87,6 +91,7 @@ export const AUTOMATION_QUEUE_METHODS = [
     share: 'not-shared',
     callers: { phone: 'refused', teammate: 'refused' },
     params: AutomationQueueStopFlow,
-    handler: (params, { runtime }) => runtime.stopAutomationQueueFlow(params.id, params.flowId)
+    handler: (params, { runtime }) =>
+      runtime.parts.commands.automations.stopAutomationQueueFlow(params.id, params.flowId)
   })
 ]

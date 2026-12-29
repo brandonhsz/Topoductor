@@ -11,7 +11,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: AutomationRunRef,
     handler: async (params, { runtime }) => ({
-      run: await runtime.resumeAutomationRun(
+      run: await runtime.parts.commands.automations.resumeAutomationRun(
         params.automationId,
         params.runId,
         params.expectedOwner
@@ -25,7 +25,11 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: AutomationRunRef,
     handler: async (params, { runtime }) => ({
-      run: await runtime.stopAutomationRun(params.automationId, params.runId, params.expectedOwner)
+      run: await runtime.parts.commands.automations.stopAutomationRun(
+        params.automationId,
+        params.runId,
+        params.expectedOwner
+      )
     })
   }),
   defineMethod({
@@ -35,7 +39,7 @@ export const AUTOMATION_RUN_CONTROL_METHODS = [
     callers: { phone: 'execution-host', teammate: 'refused' },
     params: AutomationRunApprove,
     handler: async (params, { runtime }) => ({
-      run: await runtime.approveAutomationRun(
+      run: await runtime.parts.commands.automations.approveAutomationRun(
         params.automationId,
         params.runId,
         params.choice,

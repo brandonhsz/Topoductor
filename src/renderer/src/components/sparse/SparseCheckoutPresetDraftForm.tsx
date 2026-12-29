@@ -1,4 +1,5 @@
 import { useId, useState } from 'react'
+import type { ExecutionHostId } from '#shared/execution-host/execution-host'
 import { ChevronRight, Loader2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -29,6 +30,7 @@ type SparseCheckoutPresetDraftFormProps = {
   onSave: () => void
   operationError?: string | null
   repoRootPath?: string
+  repoHostId: ExecutionHostId
   repoConnectionId?: string
 }
 
@@ -44,6 +46,7 @@ export function SparseCheckoutPresetDraftForm({
   onSave,
   operationError,
   repoRootPath,
+  repoHostId,
   repoConnectionId
 }: SparseCheckoutPresetDraftFormProps): React.JSX.Element {
   const t = useTranslate()
@@ -107,7 +110,9 @@ export function SparseCheckoutPresetDraftForm({
             )}
           </p>
           <SparseDirectoryPicker
+            key={JSON.stringify([repoHostId, repoConnectionId, repoRootPath])}
             rootPath={repoRootPath ?? ''}
+            hostId={repoHostId}
             connectionId={repoConnectionId}
             invalid={!!directoryError}
             selected={selectedDirectories}

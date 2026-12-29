@@ -17,11 +17,11 @@ export const BOT_METRICS_METHODS = [
       if (!bot) {
         throw new InvalidArgumentError('bot_not_found')
       }
-      const ids = runtime
-        .listAutomationsForScope()
+      const ids = runtime.parts.commands.automations
+        .listForScope()
         .automations.filter((automation) => automation.bot?.botId === bot.id)
         .map((automation) => automation.id)
-      const runs = [...runtime.listAutomationRunsByAutomation(ids).values()].flat()
+      const runs = [...runtime.parts.commands.automations.listRunsByAutomation(ids).values()].flat()
       const chats = await readBotChats(runtime, bot, null, true)
       return { metrics: botMetrics(runs, chats, Date.now()) }
     }
