@@ -105,6 +105,10 @@ export function buildWslInteractiveLoginShellCommand(): string {
     'elif [ -n "${TOPO_USER_DATA_PATH:-}" ]; then',
     '  _topo_shell_ready_root="${TOPO_USER_DATA_PATH%/}/shell-ready"',
     'fi',
+    // The guest default can be pinned too. Classify it before login profiles change HOME.
+    '_topo_codex_chosen="${TOPO_CODEX_HOME:-}"',
+    'if [ "$_topo_codex_chosen" = "${HOME%/}/.codex" ]; then _topo_codex_chosen=""; fi',
+    'if [ -n "$_topo_codex_chosen" ]; then export TOPO_CODEX_FILE_AUTH=1; else export TOPO_CODEX_FILE_AUTH=0; fi',
     '_topo_ready_pending=""',
     'case ",${TOPO_SHELL_FEATURES:-}," in',
     '  *,ready,*) _topo_ready_pending=1 ;;',
@@ -136,6 +140,12 @@ export function buildWslInteractiveLoginShellCommand(): string {
     '  zsh)',
     '    if [ -n "${_topo_shell_ready_root:-}" ] && [ -d "${_topo_shell_ready_root}/zsh" ]; then',
     '      export ZDOTDIR="${_topo_shell_ready_root}/zsh"',
+    // zsh's wrapper does only what is listed, and the host can't know the guest's shell to list it.
+    // A pane with neither stays free of OSC 133, as a plain zsh pane is on the host.
+    '      if [ -n "${_topo_ready_pending}${_topo_codex_chosen}${TOPO_OPENCODE_CONFIG_DIR:-}${TOPO_OMP_STATUS_EXTENSION:-}" ]; then',
+    '        export TOPO_SHELL_FEATURES="overlay,markers${_topo_ready_pending:+,ready}"',
+    '        if [ -z "$_topo_codex_chosen" ]; then TOPO_SHELL_FEATURES="$TOPO_SHELL_FEATURES,user-codex-home"; fi',
+    '      fi',
     '      _topo_ready_pending=""',
     '    fi',
     '    ;;',

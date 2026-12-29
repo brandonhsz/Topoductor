@@ -223,7 +223,8 @@ export function codexStructuredLaunchPart(
           prefixArgs,
           codexHome,
           [...args, ...(topoMcp?.configArgs ?? [])],
-          Boolean(basis.readOnly)
+          Boolean(basis.readOnly),
+          launchAccount.route === 'managed'
         ),
         codexHome: accountHome.path,
         launchAccount,

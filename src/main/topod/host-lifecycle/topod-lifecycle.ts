@@ -12,6 +12,7 @@ import { BackendServiceLifetime } from '../../backend/service-composition'
 import type { BackendServiceCleanup } from '../../backend/service-composition'
 import type { TopodManagedStopInstance } from '../../../shared/remote-runtime/topod-lifecycle/topod-stop-request'
 import { acquireTopodInstanceLock } from '../instance-lock/topod-instance-lock'
+import { endedContainerLockNonce } from '../instance-lock/topod-lock-holder-socket'
 import {
   markTopodRunFailed,
   topodRunFailed,
@@ -259,7 +260,9 @@ export async function startTopodWithHost<T extends object>(
   runQuitHandlers: () => void | Promise<void>,
   checkpoint: () => Promise<void> = async () => {}
 ): Promise<T & { stop(): Promise<void>; instance: TopodManagedStopInstance }> {
+  const endedNonce = await endedContainerLockNonce(userDataPath)
   const instanceLock = acquireTopodInstanceLock(userDataPath, {
+    reclaimConfirmed: (record, role) => role === 'holder' && record.nonce === endedNonce,
     // Yield the data root to the process that took its lock; supervisors stand by on this code.
     onExclusivityLost: () => {
       console.error('[topod] Stopping so only one runtime writes this data root.')

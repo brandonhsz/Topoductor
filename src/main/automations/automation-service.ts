@@ -63,6 +63,7 @@ export class AutomationService {
   private readonly terminalLauncher: Launch.AutomationTerminalLauncher | null
   private readonly botDispatcher: Launch.AutomationBotLauncher | null
   private readonly botPrecheckHomeOf: AutomationServiceOptions['botPrecheckHomeOf']
+  private readonly botPrecheckRefusal: AutomationServiceOptions['botPrecheckRefusal']
   private readonly onRunRefused: ((automation: Automation, error: string) => void) | null
   private readonly onRunNotLaunched: ((automation: Automation) => void) | null
   /** Settled by the first admitted pass: held rows rerun within Grace, stranded owners hear of it. */
@@ -97,6 +98,7 @@ export class AutomationService {
     this.terminalLauncher = opts.terminalLauncher ?? null
     this.botDispatcher = opts.botDispatcher ?? null
     this.botPrecheckHomeOf = opts.botPrecheckHomeOf
+    this.botPrecheckRefusal = opts.botPrecheckRefusal
     this.onRunRefused = opts.onRunRefused ?? null
     this.onRunNotLaunched = opts.onRunNotLaunched ?? null
     this.chatDispatcher = opts.chatDispatcher ?? null
@@ -356,7 +358,8 @@ export class AutomationService {
               run.id,
               this.resolveTarget,
               AbortSignal.any([signal, abort.signal]),
-              this.botPrecheckHomeOf
+              this.botPrecheckHomeOf,
+              this.botPrecheckRefusal
             )
           },
           finishPrecheck: async () => {

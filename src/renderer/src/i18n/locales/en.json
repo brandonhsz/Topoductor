@@ -484,7 +484,23 @@
       "filter": "Filter",
       "doneThreads": "Threads marked done",
       "plainTerminals": "Plain terminals",
-      "closedThreads": "Closed threads"
+      "closedThreads": "Closed threads",
+      "intro": {
+        "title": "Start anywhere, follow in Threads",
+        "body": "Type a task and pick where it runs. The new Threads view lists your chats from every workspace.",
+        "task": "Fix the checkout bug",
+        "workspace": "checkout-fix",
+        "otherTask": "Show the cart count",
+        "otherWorkspace": "cart-badge",
+        "threadsTitle": "New: Threads view",
+        "threadsBody": "All your chats in one list.",
+        "seeThreads": "Show threads",
+        "backTitle": "Switch back anytime",
+        "settingPath": "Settings › Experimental › Unified sidebar",
+        "close": "Close",
+        "failed": "Could not save the new sidebar. Try again.",
+        "laterTitle": "Try it anytime"
+      }
     }
   },
   "app": {
@@ -38341,7 +38357,38 @@
     "showMore": "Show more",
     "moreInHistory": "{{count}} more in Session History",
     "limited": "Limited",
-    "unconfirmed": "Unconfirmed"
+    "unconfirmed": "Unconfirmed",
+    "deleteMenu": "Delete Thread",
+    "deleteCountMenu": "Delete {{count}} Threads",
+    "deleteCount": "Delete {{count}} threads",
+    "deleteCountTitle": "Delete {{count}} threads?",
+    "deleteWorkspace": "This closes all tabs, stops running tasks and discards unsent messages. Saved sessions are kept.",
+    "filesKept": "Files made here are kept.",
+    "showFiles": "Show files",
+    "filesStayOnHost": "Files on {{hosts}} are kept.",
+    "hostPending": "Wait for Topo to verify this host, then try again.",
+    "snooze": {
+      "until": "Snooze until",
+      "time": "Time",
+      "pickLater": "Pick a later time",
+      "untilTime": "Snooze until {{time}}",
+      "action": "Snooze thread",
+      "menu": "Snooze",
+      "pick": "Pick a time…",
+      "forHours_one": "{{count}} hour",
+      "forHours_other": "{{count}} hours",
+      "tomorrow": "Tomorrow",
+      "nextWeek": "Next week",
+      "now": "now",
+      "inMinutes": "in {{minutes}}m",
+      "inHours": "in {{hours}}h",
+      "inDays": "in {{days}}d",
+      "wake": "Wake thread",
+      "woke": "Woke",
+      "section": "Snoozed",
+      "wokeFrom": "Woke from snooze",
+      "quarterHour": "15 minutes"
+    }
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL distro '{{distro}}' is not running.",
@@ -38714,6 +38761,20 @@
       "notSent": "Topo on {{host}} is updated, but your task wasn't sent. Check the choices under it, then send it."
     },
     "alwaysStartNew": "Always start in a new workspace?",
-    "alwaysStartLast": "Always start in your last workspace?"
+    "alwaysStartLast": "Always start in your last workspace?",
+    "moreProjects": "+{{count}} more",
+    "recentPlaces": "Recent",
+    "hostNeedsProject": "Needs a project",
+    "hostChanged": "This host changed. Choose a host again before sending.",
+    "chooseDraftHost": "Choose a host for this draft before sending.",
+    "hostUnavailable": "This host is unavailable. Choose another host."
+  },
+  "tabMove": {
+    "busy": "This tab is still starting. Try again in a moment.",
+    "stays": "This tab belongs to its workspace.",
+    "unsaved": "Save this file before moving it to another window.",
+    "alreadyOpen": "This file is already open in that workspace.",
+    "failed": "Could not move the tab to that workspace.",
+    "otherHost": "Tabs can only move between workspaces on the same host."
   }
 }

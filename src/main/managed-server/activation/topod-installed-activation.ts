@@ -1,5 +1,9 @@
 /** Journal durably before mutation so interrupted deploys can finish or recover. Release the fence only once the host is provably settled on one slot. */
-import { describeTopodLaunchCheck, TopodLaunchBlockedError } from './topod-launch-blocked'
+import {
+  describeTopodLaunchCheck,
+  leftoverFilesAdvice,
+  TopodLaunchBlockedError
+} from './topod-launch-blocked'
 import { topodRemoteBaseDir } from '../install/topod-remote-windows-node'
 import { randomUUID } from 'node:crypto'
 import type { TopodDeployOptions, TopodDeployResult } from '../install/topod-remote-deploy'
@@ -290,6 +294,11 @@ export async function activateInstalledTopod(
               ? `The candidate did not start because ${describeTopodLaunchCheck(launchError.reason)} (launch check ${launchError.reason}).`
               : `The candidate failed while starting: ${errorMessage(launchError)}`
           ]
+    // Last on its line: it ends with a command to copy.
+    const cleanUp =
+      launchError instanceof TopodLaunchBlockedError && !incumbent && !launchError.retry
+        ? leftoverFilesAdvice(launchError.reason, launchError, options.host.os)
+        : ''
     let incumbentServing = false
     const restored = await restoreAfterRejectedCandidate(options, lock, {
       launchedDir: topodSlotDir(options, transaction.candidateVersion),
@@ -306,7 +315,7 @@ export async function activateInstalledTopod(
     })
     const located =
       `${reason} Candidate stderr is at ` +
-      `${joinRemotePath(options.host, remoteDir, TOPOD_LOG_FILENAME)}. ${restored}`
+      `${joinRemotePath(options.host, remoteDir, TOPOD_LOG_FILENAME)}. ${restored}${cleanUp}`
     const explained = await withTopodLogTail(options, remoteDir, located)
     if (
       incumbentServing &&

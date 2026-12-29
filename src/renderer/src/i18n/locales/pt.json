@@ -26499,7 +26499,12 @@
         "workflowsRegion": "Fluxos de trabalho",
         "tasksRegion": "Tarefas em segundo plano",
         "doneCount": "Concluídos: {{count}}",
-        "workflowAgentCount": "{{done}}/{{total}} agentes"
+        "workflowAgentCount": "{{done}}/{{total}} agentes",
+        "copyFailed": "Não foi possível copiar",
+        "loadingCommand": "Carregando comando",
+        "output": "Saída",
+        "preview": "Prévia",
+        "commandUnavailable": "Comando indisponível"
       },
       "webhookSetup": {
         "heading": "Configurar um webhook",
@@ -27569,13 +27574,15 @@
           "removeLabel": "Remover provedor compatível com OpenAI",
           "setUp": "Configurar"
         },
-        "localOnlyNotice": "Dite em qualquer painel neste computador. {{host}} mantém suas próprias configurações."
+        "localOnlyNotice": "Dite em qualquer painel neste computador. {{host}} mantém suas próprias configurações.",
+        "setupFailed": "Não foi possível configurar o ditado."
       },
       "advanced": {
         "localOnlyNotice": "Configurações de compatibilidade valem apenas para este computador. {{host}} mantém suas próprias configurações."
       },
       "repositoryHooks": {
-        "availableEnvVars": "Variáveis de ambiente disponíveis"
+        "availableEnvVars": "Variáveis de ambiente disponíveis",
+        "saveFailed": "As configurações de hook de {{name}} podem não ter sido salvas. Verifique-as e tente novamente."
       },
       "RepositoryHooksSection": {
         "approveTopoYaml": "Aprovar",
@@ -29834,7 +29841,10 @@
       "deadline": "Reinicie até {{deadline}}. O Topo salva suas sessões antes de reiniciar.",
       "download": "Abrir downloads"
     },
-    "remoteUpdateBusy": "Este servidor já está sendo atualizado. Verifique novamente quando terminar."
+    "remoteUpdateBusy": "Este servidor já está sendo atualizado. Verifique novamente quando terminar.",
+    "ready": {
+      "cliBusy": "Aguardando a conclusão da atualização da CLI do agente local"
+    }
   },
   "jira": {
     "connect": {
@@ -34652,7 +34662,8 @@
       "errors": {
         "notFound": "Este webhook foi excluído.",
         "unavailable": "Webhooks não estão disponíveis no momento.",
-        "signedOut": "Pausado enquanto desconectado do Topo."
+        "signedOut": "Pausado enquanto desconectado do Topo.",
+        "goneOrNotShared": "Este webhook foi excluído ou não foi compartilhado com você."
       },
       "calls": {
         "refused": "Recusada ×{{count}}",
@@ -36319,7 +36330,12 @@
       "deleteOld": "Excluir modelo antigo",
       "deleteFailed": "Falha ao excluir {{model}}.",
       "dismiss": "Dispensar",
-      "cancelDownload": "Cancelar download"
+      "cancelDownload": "Cancelar download",
+      "english": "Inglês",
+      "european": "25 idiomas europeus",
+      "cjk": "CJK + inglês",
+      "allLanguages": "Todos os ~100 idiomas",
+      "advanced": "Configurações → Voz · Nuvem e avançado"
     }
   },
   "renderer": {
@@ -37364,7 +37380,15 @@
     "fewer": "Mostrar menos",
     "showMore": "Mostrar mais",
     "moreInHistory": "mais {{count}} no Histórico de Sessões",
-    "optionsActiveFilters_many": "Opções de threads ({{count}} filtros ativos)"
+    "optionsActiveFilters_many": "Opções de threads ({{count}} filtros ativos)",
+    "deleteMenu": "Excluir thread",
+    "deleteCountMenu": "Excluir {{count}} threads",
+    "deleteCount": "Excluir {{count}} threads",
+    "deleteCountTitle": "Excluir {{count}} threads?",
+    "deleteWorkspace": "Todas as abas serão fechadas, as tarefas em execução serão interrompidas e as mensagens não enviadas serão descartadas. As sessões salvas serão mantidas.",
+    "filesKept": "Os arquivos criados aqui são mantidos.",
+    "showFiles": "Mostrar arquivos",
+    "filesStayOnHost": "Os arquivos em {{hosts}} são mantidos."
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "A distribuição WSL '{{distro}}' não está em execução.",
@@ -37625,6 +37649,56 @@
     "openBrowser": "Abrir navegador",
     "newFile": "Novo arquivo",
     "alwaysStartNew": "Sempre começar em um novo espaço de trabalho?",
-    "alwaysStartLast": "Sempre começar no último espaço de trabalho?"
+    "alwaysStartLast": "Sempre começar no último espaço de trabalho?",
+    "moreProjects": "+{{count}} mais",
+    "recentPlaces": "Recentes",
+    "hostUpdate": {
+      "updateAndSend": "Atualizar e enviar",
+      "updateAndStart": "Atualizar e iniciar",
+      "retry": "Tentar atualização novamente",
+      "gettingReady": "Preparando",
+      "restarting": "Reiniciando",
+      "updating": "Atualizando",
+      "updatingProgress": "Atualizando {{percent}}%",
+      "stepDownload": "Em {{host}}, abra {{url}}",
+      "stepInstall": "Instale o Topo sobre a versão antiga",
+      "stepOpen": "Abra o Topo novamente",
+      "hostRestarting": "Reiniciando o Topo em {{host}}",
+      "hostUpdating": "Atualizando o Topo em {{host}}",
+      "checking": "Verificando atualizações para {{host}}…",
+      "checkFailed": "Não foi possível verificar atualizações para {{host}}",
+      "failed": "Não foi possível atualizar o Topo em {{host}}",
+      "chat": "Abre em um terminal em {{host}}",
+      "tooOld": "O Topo em {{host}} está muito desatualizado",
+      "dontSend": "Não enviar",
+      "sendsAfter": "Fique aqui para enviar quando {{host}} voltar",
+      "review": "Atualizar…",
+      "firstDisconnects_one": "Pode desconectar {{count}} terminal em {{host}}",
+      "firstDisconnects_many": "Pode desconectar {{count}} terminais em {{host}}",
+      "firstDisconnects_other": "Pode desconectar {{count}} terminais em {{host}}",
+      "first": "Atualiza o Topo em {{host}} primeiro",
+      "updateForChat": "Atualizar para conversar",
+      "update": "Atualizar",
+      "byHand": "Atualizar manualmente",
+      "details": "Detalhes",
+      "showSteps": "Mostrar etapas",
+      "title": "Atualizar o Topo em {{host}}",
+      "disconnects_one": "O Topo reinicia lá, o que pode desconectar {{count}} terminal aberto por um momento.",
+      "disconnects_many": "O Topo reinicia lá, o que pode desconectar {{count}} terminais abertos por um momento.",
+      "disconnects_other": "O Topo reinicia lá, o que pode desconectar {{count}} terminais abertos por um momento.",
+      "updateAnyway": "Atualizar mesmo assim",
+      "copyFailed": "Não foi possível copiar as etapas.",
+      "copied": "Copiado",
+      "copySteps": "Copiar etapas",
+      "notSent": "O Topo em {{host}} foi atualizado, mas sua tarefa não foi enviada. Verifique as opções abaixo da tarefa e envie-a."
+    }
+  },
+  "tabMove": {
+    "busy": "Esta aba ainda está iniciando. Tente novamente em instantes.",
+    "stays": "Esta aba pertence ao seu espaço de trabalho.",
+    "unsaved": "Salve este arquivo antes de movê-lo para outra janela.",
+    "alreadyOpen": "Este arquivo já está aberto nesse espaço de trabalho.",
+    "failed": "Não foi possível mover a aba para esse espaço de trabalho.",
+    "otherHost": "As abas só podem ser movidas entre espaços de trabalho do mesmo host."
   }
 }

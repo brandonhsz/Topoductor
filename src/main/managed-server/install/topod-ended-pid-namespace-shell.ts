@@ -1,3 +1,7 @@
+import {
+  TOPOD_RECLAIM_STALE_LOCK_FLAG,
+  TOPOD_STALE_LOCK_DATA_ROOT_FLAG
+} from '#shared/remote-runtime/topod-lifecycle/topod-stale-lock-reclaim'
 import type { RemoteHostPlatform } from '../../ssh/remote-host/ssh-remote-platform'
 
 /**
@@ -47,4 +51,21 @@ export function posixEndedPidNamespaceShellFunction(host: RemoteHostPlatform): s
       'topod_owner_ns_ended() { [ -n "$topod_pns" ] && [ -n "$topod_lboot" ] && [ -n "$topod_lmid" ] && [ "$3" = "$topod_lmid" ] && [ "${2%:*}" = "${topod_lboot%:*}" ] || return 1; ' +
       'case "$2" in */?*) ;; *) return 1 ;; esac; [ "${2##*/}" != "$topod_pns" ] && topod_path_is_local "$1" && topod_pns_ended "${2##*/}" "$1"; };'
   ]
+}
+
+/**
+ * `topod_lk_reclaimed`: the slot's own server proved that a same-boot lock's holder in another PID
+ * namespace (a killed container) is dead, and cleared exactly the lock it checked. The guard asks it
+ * instead of judging, so both agree, and no launch marker changes before that answer. Only a REFUSED
+ * socket is worth asking about, and a Node slot without the command would start serving.
+ */
+export function posixReclaimEndedHolderShellFunction(host: RemoteHostPlatform): string[] {
+  const reclaim = `${TOPOD_RECLAIM_STALE_LOCK_FLAG} ${TOPOD_STALE_LOCK_DATA_ROOT_FLAG} "$topod_ud" --yes`
+  return host.os === 'darwin'
+    ? []
+    : [
+        'topod_lk_reclaimed() { [ "${topod_leg_probe:-$topod_ns_probe}" = REFUSED ] || return 1; ' +
+          `( unset BUN_BE_BUN BUN_OPTIONS; if [ -x "$topod_standalone" ]; then "$topod_standalone" ${reclaim}; ` +
+          `else grep -qF -- ${TOPOD_RECLAIM_STALE_LOCK_FLAG} "$topod_server" && topod_pick_rt && "$topod_runtime" "$topod_launcher" ${reclaim}; fi ) >/dev/null 2>&1 </dev/null; };`
+      ]
 }

@@ -26,6 +26,7 @@ import { reclaimedUnexpectedExit } from '../host-lifecycle/topod-unexpected-exit
 import type { TopodUnexpectedExit } from '../../../shared/remote-runtime/topod-lifecycle/topod-unexpected-exit'
 import { errorMessage } from '../../../shared/errors/error-message'
 import {
+  isSameBootForeignLinuxPidNamespace,
   topodLockHolderLocality,
   topodLockHolderUnverifiableError
 } from './topod-lock-holder-locality'
@@ -257,7 +258,10 @@ export function acquireTopodInstanceLock(
     )
   }
   const holder = topodLockPeer(existing, lockPath)
-  if (namespaceEnded(existing, 'holder')) {
+  // A confirmed holder in another namespace is proven dead already; its PID means nothing in this one.
+  const provenDead =
+    isSameBootForeignLinuxPidNamespace(holder, self, platform) && judgedHere(existing, 'holder')
+  if (provenDead || namespaceEnded(existing, 'holder')) {
     reclaimAndPublish(lockPath, dataRoot, existingContents, publish, recoveryOwner)
     return lockFor(
       reclaimedUnexpectedExit(existing, record, self.bootStartedAtMs),

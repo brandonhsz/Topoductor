@@ -25196,7 +25196,12 @@
         "workflowsRegion": "Workflows",
         "tasksRegion": "Hintergrundaufgaben",
         "doneCount": "{{count}} fertig",
-        "workflowAgentCount": "{{done}}/{{total}} Agenten"
+        "workflowAgentCount": "{{done}}/{{total}} Agenten",
+        "copyFailed": "Kopieren fehlgeschlagen",
+        "loadingCommand": "Befehl wird geladen",
+        "output": "Ausgabe",
+        "preview": "Vorschau",
+        "commandUnavailable": "Befehl nicht verfügbar"
       },
       "webhookSetup": {
         "heading": "Webhook einrichten",
@@ -26275,7 +26280,8 @@
         "localOnlyNotice": "Kompatibilitätseinstellungen gelten nur für diesen Computer. {{host}} behält seine eigenen Einstellungen."
       },
       "repositoryHooks": {
-        "availableEnvVars": "Verfügbare Umgebungsvariablen"
+        "availableEnvVars": "Verfügbare Umgebungsvariablen",
+        "saveFailed": "Die Hook-Einstellungen für {{name}} wurden möglicherweise nicht gespeichert. Prüfe sie und versuche es erneut."
       },
       "RepositoryHooksSection": {
         "approveTopoYaml": "Genehmigen",
@@ -29317,7 +29323,10 @@
       "deadline": "Neustart bis {{deadline}}. Topo speichert die Sitzungen vor dem Neustart.",
       "download": "Downloads öffnen"
     },
-    "remoteUpdateBusy": "Dieser Server wird bereits aktualisiert. Prüfe erneut, sobald der Vorgang abgeschlossen ist."
+    "remoteUpdateBusy": "Dieser Server wird bereits aktualisiert. Prüfe erneut, sobald der Vorgang abgeschlossen ist.",
+    "ready": {
+      "cliBusy": "Warten auf den Abschluss der lokalen Agent-CLI-Aktualisierung"
+    }
   },
   "jira": {
     "connect": {
@@ -33647,7 +33656,8 @@
       "errors": {
         "notFound": "Dieser Webhook wurde gelöscht.",
         "unavailable": "Webhooks sind gerade nicht verfügbar.",
-        "signedOut": "Pausiert, solange du von Topo abgemeldet bist."
+        "signedOut": "Pausiert, solange du von Topo abgemeldet bist.",
+        "goneOrNotShared": "Dieser Webhook wurde gelöscht oder ist nicht für dich freigegeben."
       },
       "calls": {
         "refused": "Abgelehnt ×{{count}}",
@@ -35885,7 +35895,12 @@
       "deleteOld": "Altes Modell löschen",
       "deleteFailed": "{{model}} konnte nicht gelöscht werden.",
       "dismiss": "Schließen",
-      "cancelDownload": "Download abbrechen"
+      "cancelDownload": "Download abbrechen",
+      "english": "Englisch",
+      "european": "25 europäische Sprachen",
+      "cjk": "CJK + Englisch",
+      "allLanguages": "Alle ~100 Sprachen",
+      "advanced": "Einstellungen → Spracheingabe · Cloud und erweitert"
     }
   },
   "renderer": {
@@ -36760,7 +36775,15 @@
     "running": "Läuft",
     "fewer": "Weniger anzeigen",
     "showMore": "Mehr anzeigen",
-    "moreInHistory": "{{count}} weitere im Sitzungsverlauf"
+    "moreInHistory": "{{count}} weitere im Sitzungsverlauf",
+    "deleteMenu": "Thread löschen",
+    "deleteCountMenu": "{{count}} Threads löschen",
+    "deleteCount": "{{count}} Threads löschen",
+    "deleteCountTitle": "{{count}} Threads löschen?",
+    "deleteWorkspace": "Alle Tabs werden geschlossen, laufende Aufgaben beendet und nicht gesendete Nachrichten verworfen. Gespeicherte Sitzungen bleiben erhalten.",
+    "filesKept": "Hier erstellte Dateien bleiben erhalten.",
+    "showFiles": "Dateien anzeigen",
+    "filesStayOnHost": "Dateien auf {{hosts}} bleiben erhalten."
   },
   "repoBaseRefPicker": {
     "wslDistroStopped": "WSL-Distribution „{{distro}}“ läuft nicht.",
@@ -37016,6 +37039,54 @@
     "openBrowser": "Browser öffnen",
     "newFile": "Neue Datei",
     "alwaysStartNew": "Immer in einem neuen Arbeitsbereich starten?",
-    "alwaysStartLast": "Immer im letzten Arbeitsbereich starten?"
+    "alwaysStartLast": "Immer im letzten Arbeitsbereich starten?",
+    "moreProjects": "+{{count}} weitere",
+    "recentPlaces": "Zuletzt verwendet",
+    "hostUpdate": {
+      "updateAndSend": "Aktualisieren & senden",
+      "updateAndStart": "Aktualisieren & starten",
+      "retry": "Update erneut versuchen",
+      "gettingReady": "Wird vorbereitet",
+      "restarting": "Wird neu gestartet",
+      "updating": "Wird aktualisiert",
+      "updatingProgress": "Aktualisierung {{percent}} %",
+      "stepDownload": "Öffne auf {{host}} {{url}}",
+      "stepInstall": "Installiere Topo über die alte Version",
+      "stepOpen": "Öffne Topo erneut",
+      "hostRestarting": "Topo wird auf {{host}} neu gestartet",
+      "hostUpdating": "Topo wird auf {{host}} aktualisiert",
+      "checking": "{{host}} wird auf ein Update geprüft…",
+      "checkFailed": "{{host}} konnte nicht auf ein Update geprüft werden",
+      "failed": "Topo konnte auf {{host}} nicht aktualisiert werden",
+      "chat": "Öffnet sich in einem Terminal auf {{host}}",
+      "tooOld": "Topo auf {{host}} ist zu alt",
+      "dontSend": "Nicht senden",
+      "sendsAfter": "Bleib hier, um zu senden, sobald {{host}} wieder da ist",
+      "review": "Aktualisieren…",
+      "firstDisconnects_one": "Kann {{count}} Terminal auf {{host}} trennen",
+      "firstDisconnects_other": "Kann {{count}} Terminals auf {{host}} trennen",
+      "first": "Aktualisiert Topo zuerst auf {{host}}",
+      "updateForChat": "Für Chat aktualisieren",
+      "update": "Aktualisieren",
+      "byHand": "Manuell aktualisieren",
+      "details": "Details",
+      "showSteps": "Schritte anzeigen",
+      "title": "Topo auf {{host}} aktualisieren",
+      "disconnects_one": "Topo startet dort neu, wodurch {{count}} offenes Terminal kurz getrennt werden kann.",
+      "disconnects_other": "Topo startet dort neu, wodurch {{count}} offene Terminals kurz getrennt werden können.",
+      "updateAnyway": "Trotzdem aktualisieren",
+      "copyFailed": "Die Schritte konnten nicht kopiert werden.",
+      "copied": "Kopiert",
+      "copySteps": "Schritte kopieren",
+      "notSent": "Topo auf {{host}} ist aktualisiert, aber deine Aufgabe wurde nicht gesendet. Prüfe die Optionen darunter und sende sie dann."
+    }
+  },
+  "tabMove": {
+    "busy": "Dieser Tab wird noch gestartet. Versuche es gleich noch einmal.",
+    "stays": "Dieser Tab gehört zu seinem Arbeitsbereich.",
+    "unsaved": "Speichere diese Datei, bevor du sie in ein anderes Fenster verschiebst.",
+    "alreadyOpen": "Diese Datei ist in diesem Arbeitsbereich bereits geöffnet.",
+    "failed": "Der Tab konnte nicht in diesen Arbeitsbereich verschoben werden.",
+    "otherHost": "Tabs können nur zwischen Arbeitsbereichen auf demselben Host verschoben werden."
   }
 }
