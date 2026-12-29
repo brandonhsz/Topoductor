@@ -90,7 +90,10 @@ function encodePart(value: string | number): string {
 }
 
 function isBoundedComponentRepresentation(value: string): boolean {
-  return value.includes('~topo-oversized~') && BOUNDED_COMPONENT_PATTERN.test(value)
+  return (
+    (value.includes('~topo-oversized~') || value.includes('~orca-oversized~')) &&
+    BOUNDED_COMPONENT_PATTERN.test(value)
+  )
 }
 
 /** Codex resume renumbers item IDs: key by thread, turn and within-turn ordinal. Forks retain turn IDs, so keep thread identity; Claude forks copy UUIDs, so include session identity. Never key by text. */

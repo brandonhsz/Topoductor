@@ -189,7 +189,7 @@ function unmaskMentions(text: string, tag: string, mentions: readonly string[]):
 export const SLACK_MENTION_HREF = 'topo-mention:'
 // Each character of `topo-mention:` as typed, or as the escape or character reference markdown decodes to it.
 const TYPED_MARKER =
-  /(?:\\?o|&#0*111;|&#x0*6f;)(?:\\?r|&#0*114;|&#x0*72;)(?:\\?c|&#0*99;|&#x0*63;)(?:\\?a|&#0*97;|&#x0*61;)(?:\\?-|&#0*45;|&#x0*2d;)(?:\\?m|&#0*109;|&#x0*6d;)(?:\\?e|&#0*101;|&#x0*65;)(?:\\?n|&#0*110;|&#x0*6e;)(?:\\?t|&#0*116;|&#x0*74;)(?:\\?i|&#0*105;|&#x0*69;)(?:\\?o|&#0*111;|&#x0*6f;)(?:\\?n|&#0*110;|&#x0*6e;)(\\?:|&#0*58;|&#x0*3a;|&colon;)/gi
+  /(?:\\?t|&#0*116;|&#x0*74;)(?:\\?o|&#0*111;|&#x0*6f;)(?:\\?p|&#0*112;|&#x0*70;)(?:\\?o|&#0*111;|&#x0*6f;)(?:\\?-|&#0*45;|&#x0*2d;)(?:\\?m|&#0*109;|&#x0*6d;)(?:\\?e|&#0*101;|&#x0*65;)(?:\\?n|&#0*110;|&#x0*6e;)(?:\\?t|&#0*116;|&#x0*74;)(?:\\?i|&#0*105;|&#x0*69;)(?:\\?o|&#0*111;|&#x0*6f;)(?:\\?n|&#0*110;|&#x0*6e;)(\\?:|&#0*58;|&#x0*3a;|&colon;)/gi
 
 /** The asker's own text never forms the marker: a zero-width joiner breaks it, in the drawn form only. */
 function breakTypedMarker(typed: string): string {
